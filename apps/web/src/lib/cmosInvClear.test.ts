@@ -16,7 +16,7 @@ describe("sf.cmos-inv inspect contract", () => {
     const seeds = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
     const b = seeds.split('kind === "cmos-inv"')[1]?.split("if (kind ===")[0] ?? "";
     expect(b).toMatch(/C-INPUT/);
-    expect(b).toMatch(/C-OUTPUT/);
+    expect(b).toMatch(/C-LED/);
     expect(b).not.toMatch(/placeComponent\([^)]*C-NOT/);
     expect(b).toMatch(/armPlaceType/);
     expect(b).toMatch(/CMOS|double-click|Devices/i);

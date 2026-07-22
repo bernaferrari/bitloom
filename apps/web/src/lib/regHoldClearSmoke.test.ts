@@ -14,7 +14,7 @@ describe("reg-hold geometry clear", () => {
       { id: "d", typeId: "C-INPUT", x: 180, y: 200, label: "D" },
       { id: "c", typeId: "C-INPUT", x: 180, y: 280, label: "CLK" },
       { id: "r", typeId: "C-REGISTER", x: 360, y: 200, label: "" },
-      { id: "q", typeId: "C-OUTPUT", x: 560, y: 208, label: "Q" },
+      { id: "q", typeId: "C-LED", x: 560, y: 208, label: "Q" },
     ] as never[];
     const segs = regHoldBridgeSegments(comps as never)!;
     const wires = [

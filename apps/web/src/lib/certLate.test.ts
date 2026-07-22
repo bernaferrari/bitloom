@@ -42,7 +42,7 @@ describe("cert late blueprints and seq", () => {
       { id: "d", typeId: "C-INPUT", x: 180, y: 200, label: "D" },
       { id: "c", typeId: "C-INPUT", x: 180, y: 280, label: "CLK" },
       { id: "r", typeId: "C-REGISTER", x: 360, y: 202, label: "hold" },
-      { id: "q", typeId: "C-OUTPUT", x: 560, y: 208, label: "Q" },
+      { id: "q", typeId: "C-LED", x: 560, y: 208, label: "Q" },
     ] as never[];
     const wires = [
       W("w1", [{ x: 208, y: 214 }, { x: 360, y: 214 }]),
@@ -62,7 +62,7 @@ describe("cert late blueprints and seq", () => {
       { id: "c", typeId: "C-INPUT", x: 140, y: 290, label: "CLK" },
       { id: "x", typeId: "C-XOR", x: 320, y: 188, label: "" },
       { id: "r", typeId: "C-REGISTER", x: 480, y: 192, label: "Qreg" },
-      { id: "q", typeId: "C-OUTPUT", x: 640, y: 198, label: "Q" },
+      { id: "q", typeId: "C-LED", x: 640, y: 198, label: "Q" },
     ] as never[];
     const wires = [
       W("w1", [{ x: 168, y: 204 }, { x: 320, y: 200 }]),

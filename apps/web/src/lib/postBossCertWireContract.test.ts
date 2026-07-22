@@ -26,7 +26,7 @@ describe("post-boss cert stranger CTAs", () => {
       { id: "d", typeId: "C-INPUT", x: 180, y: 200, label: "D" },
       { id: "c", typeId: "C-INPUT", x: 180, y: 280, label: "CLK" },
       { id: "r", typeId: "C-REGISTER", x: 360, y: 200 },
-      { id: "q", typeId: "C-OUTPUT", x: 560, y: 208, label: "Q" },
+      { id: "q", typeId: "C-LED", x: 560, y: 208, label: "Q" },
     ];
     expect(needsRegHoldWireBridge("sf.reg-hold", board, [])).toBe(true);
     const segs = regHoldBridgeSegments(board)!;
@@ -34,7 +34,7 @@ describe("post-boss cert stranger CTAs", () => {
     expect(needsFirstLightWireBridge("sf.timing-delay", [
       { id: "a", typeId: "C-INPUT", x: 200, y: 220, label: "A" },
       { id: "n", typeId: "C-NOT", x: 360, y: 220 },
-      { id: "y", typeId: "C-OUTPUT", x: 560, y: 220, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 560, y: 220, label: "Y" },
     ], [])).toBe(true);
   });
 

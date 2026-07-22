@@ -31,7 +31,7 @@ const PT: Record<string, string> = {
   "JK needs REGISTER + 2×NOT + 2×AND + OR for D=(J∧¬Q)∨(¬K∧Q)": "JK precisa REGISTRADOR + 2×NOT + 2×AND + OR para D=(J∧¬Q)∨(¬K∧Q)",
   "Label the four registers r0..r3 (width arc storage)": "Rotule os quatro registradores r0..r3 (armazenamento do arco de largura)",
   "Mem bit needs REGISTER + NOT + 2×AND + OR (write-enable mux into D)": "Bit de memória precisa REGISTRADOR + NOT + 2×AND + OR (mux de habilitação de escrita em D)",
-  "Need labeled INPUT A and OUTPUT Y for sheet probe": "Precisa de ENTRADA A e SAÍDA Y rotuladas para a sonda da ficha",
+  "Need labeled INPUT A and OUTPUT/LED Y for sheet probe": "Precisa de entrada A e saída/LED Y rotulados para a sonda da folha",
   "Place a Code ROM (or XOR) implementing Y = A ⊕ B": "Coloque uma ROM de código (ou XOR) implementando Y = A ⊕ B",
   "Place mux/ALU structure (MUX2 or gate network)": "Coloque estrutura mux/ALU (MUX2 ou rede de portas)",
   "Priority enc needs NOT+AND+OR (Y1=A, Y0=¬A∧B, V=A∨B)": "Codificador de prioridade precisa NOT+AND+OR (Y1=A, Y0=¬A∧B, V=A∨B)",

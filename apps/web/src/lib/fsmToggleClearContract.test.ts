@@ -35,7 +35,7 @@ describe("sf.fsm-toggle cert spine", () => {
       { id: "clk", typeId: "C-INPUT", x: 140, y: 290, label: "CLK" },
       { id: "x", typeId: "C-XOR", x: 320, y: 188 },
       { id: "r", typeId: "C-REGISTER", x: 480, y: 192, label: "Qreg" },
-      { id: "q", typeId: "C-OUTPUT", x: 640, y: 198, label: "Q" },
+      { id: "q", typeId: "C-LED", x: 640, y: 198, label: "Q" },
     ] as never[];
     expect(shouldArmWireAfterPlace(m, "C-REGISTER", comps)).toBe(true);
     const wires = [

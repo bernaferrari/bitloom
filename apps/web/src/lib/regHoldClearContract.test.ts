@@ -32,7 +32,7 @@ describe("sf.reg-hold cert spine", () => {
       { id: "d", typeId: "C-INPUT", x: 180, y: 200, label: "D" },
       { id: "clk", typeId: "C-INPUT", x: 180, y: 280, label: "CLK" },
       { id: "r", typeId: "C-REGISTER", x: 360, y: 202, label: "hold" },
-      { id: "q", typeId: "C-OUTPUT", x: 560, y: 208, label: "Q" },
+      { id: "q", typeId: "C-LED", x: 560, y: 208, label: "Q" },
     ] as never[];
     expect(shouldArmWireAfterPlace(m, "C-REGISTER", comps)).toBe(true);
     const wires = [

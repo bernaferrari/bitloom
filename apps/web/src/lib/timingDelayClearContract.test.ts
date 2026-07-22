@@ -19,7 +19,7 @@ describe("sf.timing-delay cert spine", () => {
   it("seed is I/O-only and arms NOT", () => {
     const b = seeds.split('kind === "timing-not"')[1]?.split("if (kind ===")[0] ?? "";
     expect(b).toMatch(/C-INPUT/);
-    expect(b).toMatch(/C-OUTPUT/);
+    expect(b).toMatch(/C-LED/);
     expect(b).not.toMatch(/placeComponent\([^)]*C-NOT/);
     expect(b).toMatch(/armPlaceType/);
     expect(missionById("sf.timing-delay")!.seed).toBe("timing-not");

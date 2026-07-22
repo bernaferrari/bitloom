@@ -66,7 +66,7 @@ describe("sf.rv-decode Stage 5 open", () => {
       { id: "x", typeId: "C-XOR", x: 320, y: 160 },
       { id: "o", typeId: "C-OR", x: 320, y: 260 },
       { id: "m", typeId: "C-MUX2", x: 500, y: 200, label: "sel" },
-      { id: "y", typeId: "C-OUTPUT", x: 660, y: 218, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 660, y: 218, label: "Y" },
     ] as never[];
     // Try geometry from rvLab first by reading - use alu-or style wires adapted
     const wires = [

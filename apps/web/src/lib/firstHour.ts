@@ -954,7 +954,7 @@ export function shouldArmWireAfterPlace(
 
   // Single-device labs: arm wire only when this place completed the scaffold
   if (recommendedPlaceType(mission, board) != null) return false;
-  if (placedTypeId === "C-INPUT" || placedTypeId === "C-OUTPUT") return false;
+  if (placedTypeId === "C-INPUT" || isLampOutputType(placedTypeId)) return false;
   const logic = ["C-AND", "C-OR", "C-NOT", "C-NAND", "C-NOR", "C-XOR", "C-MUX2", "C-CODE"];
   return logic.includes(placedTypeId);
 }
@@ -1839,7 +1839,7 @@ export function needsCounter4Assemble(
 ): boolean {
   if (missionId !== "sf.counter4") return false;
   if (!components.some((c) => c.typeId === "C-INPUT")) return false;
-  if (components.filter((c) => c.typeId === "C-OUTPUT").length < 4) return false;
+  if (components.filter((c) => isLampOutputType(c.typeId)).length < 4) return false;
   const regs = components.filter((c) => c.typeId === "C-REGISTER").length;
   if (regs < 4) return true;
   if (!components.some((c) => c.typeId === "C-NOT")) return true;
@@ -1926,7 +1926,7 @@ export function needsRing3Assemble(
 ): boolean {
   if (missionId !== "sf.ring3") return false;
   if (!components.some((c) => c.typeId === "C-INPUT")) return false;
-  if (components.filter((c) => c.typeId === "C-OUTPUT").length < 3) return false;
+  if (components.filter((c) => isLampOutputType(c.typeId)).length < 3) return false;
   if (components.filter((c) => c.typeId === "C-REGISTER").length < 3) return true;
   return wires.length < 9;
 }
@@ -2039,7 +2039,7 @@ export function needsUartShiftAssemble(
 ): boolean {
   if (missionId !== "sf.uart-shift") return false;
   if (components.filter((c) => c.typeId === "C-INPUT").length < 2) return false;
-  if (components.filter((c) => c.typeId === "C-OUTPUT").length < 3) return false;
+  if (components.filter((c) => isLampOutputType(c.typeId)).length < 3) return false;
   if (components.filter((c) => c.typeId === "C-REGISTER").length < 3) return true;
   return wires.length < 9;
 }

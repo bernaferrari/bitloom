@@ -25,7 +25,7 @@ describe("coachFace title residue + SR/INPUT PT", () => {
     expect(sr.toLowerCase()).toMatch(/entrada|saída/);
     expect(sr).not.toMatch(/S\/R in/);
     const sheet = missionCheckMessageCopy(
-      "Need labeled INPUT A and OUTPUT Y for sheet probe",
+      "Need labeled INPUT A and OUTPUT/LED Y for sheet probe",
       "pt-BR",
     );
     expect(sheet.toLowerCase()).toMatch(/entrada|saída/);

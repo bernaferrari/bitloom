@@ -42,7 +42,7 @@ const buildBlocks = [
   { id: "dmem", typeId: "C-CODE", x: 680, y: 260, label: "DMEM", code: "y=a" },
   { id: "wb", typeId: "C-CODE", x: 520, y: 260, label: "WB_MUX", code: "y=a" },
   { id: "a", typeId: "C-INPUT", x: 80, y: 200, label: "A" },
-  { id: "y", typeId: "C-OUTPUT", x: 840, y: 200, label: "Y" },
+  { id: "y", typeId: "C-LED", x: 840, y: 200, label: "Y" },
   { id: "buf", typeId: "C-BUF", x: 200, y: 200 },
 ] as never[];
 
@@ -81,7 +81,7 @@ describe("RV32I lab path", () => {
       { id: "x", typeId: "C-XOR", x: 320, y: 170 },
       { id: "o", typeId: "C-OR", x: 320, y: 260 },
       { id: "m", typeId: "C-MUX2", x: 500, y: 210 },
-      { id: "y", typeId: "C-OUTPUT", x: 660, y: 218, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 660, y: 218, label: "Y" },
     ] as never[];
     const wires = [
       W("w1", [168, 184, 320, 182]),

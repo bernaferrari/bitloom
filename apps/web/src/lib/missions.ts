@@ -1294,11 +1294,15 @@ export function checkMission(
     }
     // Sheet probe: A and Y must exist; prefer live sim, else proximity path via BUF
     const hasA = components.some((c) => c.typeId === "C-INPUT" && c.label === "A");
-    const hasY = components.some((c) => c.typeId === "C-OUTPUT" && c.label === "Y");
+    const hasY = components.some(
+      (c) =>
+        (c.typeId === "C-OUTPUT" || c.typeId === "C-LED" || c.typeId === "C-PIXEL") &&
+        c.label === "Y",
+    );
     if (!hasA || !hasY) {
       return {
         ok: false,
-        message: "Need labeled INPUT A and OUTPUT Y for sheet probe",
+        message: "Need labeled INPUT A and OUTPUT/LED Y for sheet probe",
         cost: measureConstructionCost(components, wires),
       };
     }
@@ -1330,9 +1334,11 @@ export function checkMission(
         const aGate = nl.gates.find(
           (g) => g.kind === "INPUT" && components.find((c) => c.id === g.id)?.label === "A",
         );
-        const yGate = nl.gates.find(
-          (g) => g.kind === "OUTPUT" && components.find((c) => c.id === g.id)?.label === "Y",
-        );
+        const yGate = nl.gates.find((g) => {
+          const comp = components.find((c) => c.id === g.id);
+          if (!comp || comp.label !== "Y") return false;
+          return g.kind === "OUTPUT" || g.kind === "LED" || comp.typeId === "C-LED" || comp.typeId === "C-PIXEL";
+        });
         if (aGate && yGate) {
           eng.setInput(aGate.id, "1");
           const r = eng.settle();

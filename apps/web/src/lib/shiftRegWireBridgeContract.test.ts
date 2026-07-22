@@ -23,8 +23,8 @@ describe("shift-reg wire bridge", () => {
     { id: "c", typeId: "C-INPUT", x: 120, y: 300, label: "CLK" },
     { id: "r0", typeId: "C-REGISTER", x: 320, y: 190 },
     { id: "r1", typeId: "C-REGISTER", x: 480, y: 190 },
-    { id: "q0", typeId: "C-OUTPUT", x: 680, y: 206, label: "Q0" },
-    { id: "q1", typeId: "C-OUTPUT", x: 680, y: 280, label: "Q1" },
+    { id: "q0", typeId: "C-LED", x: 680, y: 206, label: "Q0" },
+    { id: "q1", typeId: "C-LED", x: 680, y: 280, label: "Q1" },
   ];
 
   it("needs 6 nets D→r0→r1", () => {

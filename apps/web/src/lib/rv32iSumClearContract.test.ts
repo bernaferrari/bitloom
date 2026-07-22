@@ -33,7 +33,7 @@ describe("sf.rv32i-sum cert finale", () => {
     const m = missionById("sf.rv32i-sum")!;
     const comps = [
       { id: "a", typeId: "C-INPUT", x: 200, y: 220, label: "A" },
-      { id: "y", typeId: "C-OUTPUT", x: 480, y: 220, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 480, y: 220, label: "Y" },
     ] as never[];
     const wires = [
       { id: "w1", points: [{ x: 228, y: 234 }, { x: 480, y: 234 }] },

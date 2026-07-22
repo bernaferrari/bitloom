@@ -19,7 +19,7 @@ describe("build rescue postboss", () => {
         components: [
           { typeId: "C-INPUT", label: "D" },
           { typeId: "C-INPUT", label: "CLK" },
-          { typeId: "C-OUTPUT", label: "Q" },
+          { typeId: "C-LED", label: "Q" },
         ],
         predictionLocked: true,
         wireCount: 0,

@@ -24,7 +24,7 @@ describe("timing-delay + blueprint honesty", () => {
     expect(recommendedPlaceType(m, [])).toBe("C-NOT");
     const io = [
       { id: "a", typeId: "C-INPUT", x: 200, y: 220, label: "A" },
-      { id: "y", typeId: "C-OUTPUT", x: 560, y: 220, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 560, y: 220, label: "Y" },
     ] as never[];
     const r = checkMission(m, io, [] as never[]);
     expect(r.ok).toBe(false);

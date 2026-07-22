@@ -19,7 +19,7 @@ describe("gate1-boss living wire + static model", () => {
     { id: "a", typeId: "C-INPUT", x: 180, y: 200, label: "A" },
     { id: "b", typeId: "C-INPUT", x: 180, y: 300, label: "B" },
     { id: "n", typeId: "C-NAND", x: 380, y: 240 },
-    { id: "y", typeId: "C-OUTPUT", x: 560, y: 246, label: "Y" },
+    { id: "y", typeId: "C-LED", x: 560, y: 246, label: "Y" },
   ];
 
   it("NAND bridge geometry + rescue", () => {

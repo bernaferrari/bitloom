@@ -37,8 +37,8 @@ describe("sf.shift-reg cert spine", () => {
       { id: "clk", typeId: "C-INPUT", x: 120, y: 300, label: "CLK" },
       { id: "r0", typeId: "C-REGISTER", x: 320, y: 200, label: "r0" },
       { id: "r1", typeId: "C-REGISTER", x: 500, y: 200, label: "r1" },
-      { id: "q0", typeId: "C-OUTPUT", x: 680, y: 180, label: "Q0" },
-      { id: "q1", typeId: "C-OUTPUT", x: 680, y: 260, label: "Q1" },
+      { id: "q0", typeId: "C-LED", x: 680, y: 180, label: "Q0" },
+      { id: "q1", typeId: "C-LED", x: 680, y: 260, label: "Q1" },
     ] as never[];
     expect(shouldArmWireAfterPlace(m, "C-REGISTER", comps)).toBe(true);
     const wires = [

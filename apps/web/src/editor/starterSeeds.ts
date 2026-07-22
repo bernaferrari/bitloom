@@ -61,7 +61,7 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
   if (kind === "cmos-inv") {
     // I/O only — place NOT, then open CMOS forge (inspect is the lesson)
     placeComponent(binding, "C-INPUT", { x: 200, y: 260 }, { label: "A" });
-    placeComponent(binding, "C-OUTPUT", { x: 520, y: 260 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 520, y: 260 }, { label: "Y" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("CMOS lab — place NOT, wire A→Y, double-click NOT to open Devices/CMOS", configuredLocale()));
     host.armPlaceType?.("C-NOT");
@@ -86,7 +86,7 @@ if (kind === "gate1-boss") {
     // Living half: I/O only — learner builds NAND (or AND+NOT) for Y=NOT(A∧B).
     placeComponent(binding, "C-INPUT", { x: 180, y: 200 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 180, y: 300 }, { label: "B" });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 246 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 560, y: 246 }, { label: "Y" });
     setSeededEmpty(true);
     host.armPlaceType?.("C-NAND");
     setStatus(coachToastCopy("Gate 1 boss living — place NAND (or AND+NOT), wire A·B → Y, lock prediction", configuredLocale()));
@@ -805,8 +805,8 @@ if (kind === "shift-reg") {
     // I/O only — learner places two registers D→r0→r1
     placeComponent(binding, "C-INPUT", { x: 120, y: 200 }, { label: "D" });
     placeComponent(binding, "C-INPUT", { x: 120, y: 300 }, { label: "CLK" });
-    placeComponent(binding, "C-OUTPUT", { x: 680, y: 206 }, { label: "Q0" });
-    placeComponent(binding, "C-OUTPUT", { x: 680, y: 280 }, { label: "Q1" });
+    placeComponent(binding, "C-LED", { x: 680, y: 206 }, { label: "Q0" });
+    placeComponent(binding, "C-LED", { x: 680, y: 280 }, { label: "Q1" });
     setSeededEmpty(true);
     host.armPlaceType?.("C-REGISTER");
     setStatus(coachToastCopy("Shift-reg lab — place two registers, wire D→r0→r1 with shared CLK", configuredLocale()));
@@ -860,7 +860,7 @@ if (kind === "mux21") {
     // I/O only — learner builds T-FF (XOR + register)
     placeComponent(binding, "C-INPUT", { x: 140, y: 190 }, { label: "T" });
     placeComponent(binding, "C-INPUT", { x: 140, y: 290 }, { label: "CLK" });
-    placeComponent(binding, "C-OUTPUT", { x: 640, y: 198 }, { label: "Q" });
+    placeComponent(binding, "C-LED", { x: 640, y: 198 }, { label: "Q" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("Toggle FF — place XOR+REGISTER so D=T⊕Q, wire CLK, lock prediction", configuredLocale()));
     host.armPlaceType?.("C-XOR");
@@ -873,7 +873,7 @@ if (kind === "reg-hold") {
     // I/O only — learner places the FF
     placeComponent(binding, "C-INPUT", { x: 180, y: 200 }, { label: "D" });
     placeComponent(binding, "C-INPUT", { x: 180, y: 280 }, { label: "CLK" });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 208 }, { label: "Q" });
+    placeComponent(binding, "C-LED", { x: 560, y: 208 }, { label: "Q" });
     setSeededEmpty(true);
     host.armPlaceType?.("C-REGISTER");
     setStatus(coachToastCopy("Register hold — place REGISTER, wire D/CLK → Q, lock prediction", configuredLocale()));
@@ -885,7 +885,7 @@ if (kind === "reg-hold") {
 if (kind === "timing-not") {
     // I/O only — learner places NOT; timed check measures delay on their gate
     placeComponent(binding, "C-INPUT", { x: 200, y: 220 }, { label: "A" });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 220 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 560, y: 220 }, { label: "Y" });
     setSeededEmpty(true);
     host.armPlaceType?.("C-NOT");
     setStatus(coachToastCopy("Timing lab — place NOT, wire A→Y, lock prediction, then Test (feel delay)", configuredLocale()));
@@ -896,7 +896,7 @@ if (kind === "timing-not") {
 
 if (kind === "rv32i-core") {
     placeComponent(binding, "C-INPUT", { x: 200, y: 220 }, { label: "A" });
-    placeComponent(binding, "C-OUTPUT", { x: 480, y: 220 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 480, y: 220 }, { label: "Y" });
     addWire(binding, [
       { x: 228, y: 234 },
       { x: 480, y: 234 },

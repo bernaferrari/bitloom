@@ -15,7 +15,7 @@ describe("cert finale", () => {
       { id: "a", typeId: "C-INPUT", x: 180, y: 200, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 180, y: 300, label: "B" },
       { id: "n", typeId: "C-NAND", x: 380, y: 240, label: "" },
-      { id: "y", typeId: "C-OUTPUT", x: 560, y: 246, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 560, y: 246, label: "Y" },
     ] as never[];
     const wires = [
       W("w1", [{ x: 208, y: 214 }, { x: 380, y: 252 }]),
@@ -40,7 +40,7 @@ describe("cert finale", () => {
     const comps = [
       { id: "a", typeId: "C-INPUT", x: 200, y: 220, label: "A" },
       { id: "n", typeId: "C-NOT", x: 380, y: 220, label: "" },
-      { id: "y", typeId: "C-OUTPUT", x: 560, y: 220, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 560, y: 220, label: "Y" },
     ] as never[];
     const wires = [
       W("w1", [{ x: 228, y: 234 }, { x: 380, y: 234 }]),
@@ -55,7 +55,7 @@ describe("cert finale", () => {
     const m = missionById("sf.rv32i-sum")!;
     const comps = [
       { id: "a", typeId: "C-INPUT", x: 200, y: 220, label: "A" },
-      { id: "y", typeId: "C-OUTPUT", x: 480, y: 220, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 480, y: 220, label: "Y" },
     ] as never[];
     const wires = [W("w1", [{ x: 228, y: 234 }, { x: 480, y: 234 }])] as never[];
     expect(checkMission(m, comps, wires).ok).toBe(false);

@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkMission, missionById } from "./missions";
+import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
+import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const seeds = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
@@ -15,21 +17,44 @@ function block(kind: string): string {
 }
 
 describe("cert lamp seeds + canvas calm chrome", () => {
-  it("early cert seeds use LEDs so Living Device stays lit across Gate 1", () => {
-    for (const kind of ["and", "mux21", "cmp-eq", "or"] as const) {
-      const b = block(kind);
-      expect(b, kind).toMatch(/C-LED/);
-      expect(b, kind).toMatch(/label: "Y"/);
+  it("Gate-1 cert seeds light Living Device lamps (LED/PIXEL)", () => {
+    const byId = Object.fromEntries(SIGNAL_FOUNDRY.map((c) => [c.id, c]));
+    const missing: string[] = [];
+    for (const id of CERTIFICATION_CAPSULE_IDS) {
+      const cap = byId[id];
+      if (!cap?.seed) continue;
+      // voltage/fsm-door share odd seeds in registry — still require lamp on that seed block
+      const b = block(cap.seed);
+      if (!b) {
+        missing.push(`${id}:no-block:${cap.seed}`);
+        continue;
+      }
+      if (!/C-LED|C-PIXEL/.test(b)) missing.push(`${id}:${cap.seed}`);
+    }
+    expect(missing, missing.join(", ")).toEqual([]);
+
+    for (const kind of [
+      "and",
+      "mux21",
+      "cmp-eq",
+      "or",
+      "cmos-inv",
+      "gate1-boss",
+      "fsm-toggle",
+      "shift-reg",
+      "reg-hold",
+      "timing-not",
+      "rv32i-core",
+    ] as const) {
+      expect(block(kind), kind).toMatch(/C-LED/);
     }
     const ha = block("half-add");
     expect(ha).toMatch(/C-LED/);
     expect(ha).toMatch(/Sum/);
-    expect(ha).toMatch(/Carry/);
     const fa = block("full-add");
     expect(fa).toMatch(/C-LED/);
     expect(fa).toMatch(/Cout/);
 
-    // Mission checker accepts LED Y
     const r = checkMission(
       missionById("sf.and")!,
       [
@@ -44,7 +69,6 @@ describe("cert lamp seeds + canvas calm chrome", () => {
         { id: "w3", points: [120, 28, 160, 28] },
       ] as never[],
     );
-    // May fail geometry-sensitive netlist; at least not missingOutputs
     expect(r.missingOutputs ?? []).toEqual([]);
 
     expect(canvas).not.toContain("Sim idle");

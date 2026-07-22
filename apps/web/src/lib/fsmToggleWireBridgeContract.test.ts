@@ -19,7 +19,7 @@ describe("T-FF toggle wire bridge", () => {
     { id: "c", typeId: "C-INPUT", x: 140, y: 290, label: "CLK" },
     { id: "x", typeId: "C-XOR", x: 320, y: 180 },
     { id: "r", typeId: "C-REGISTER", x: 460, y: 180 },
-    { id: "q", typeId: "C-OUTPUT", x: 640, y: 198, label: "Q" },
+    { id: "q", typeId: "C-LED", x: 640, y: 198, label: "Q" },
   ];
 
   it("needs 5 nets for T-FF topology", () => {

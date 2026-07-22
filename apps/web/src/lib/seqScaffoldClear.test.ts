@@ -31,7 +31,7 @@ describe("sequential cert I/O scaffolds", () => {
     const io = [
       { id: "d", typeId: "C-INPUT", x: 0, y: 0, label: "D" },
       { id: "c", typeId: "C-INPUT", x: 0, y: 40, label: "CLK" },
-      { id: "q", typeId: "C-OUTPUT", x: 200, y: 20, label: "Q" },
+      { id: "q", typeId: "C-LED", x: 200, y: 20, label: "Q" },
     ] as never[];
     const r = checkMission(hold, io, [] as never[]);
     expect(r.ok).toBe(false);

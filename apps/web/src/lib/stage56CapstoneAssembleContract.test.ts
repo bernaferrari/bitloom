@@ -40,7 +40,7 @@ describe("stage 5–6 curriculum capstone coaches", () => {
       { id: "a", typeId: "C-INPUT", x: 140, y: 170, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 140, y: 240, label: "B" },
       { id: "s", typeId: "C-INPUT", x: 140, y: 320, label: "S" },
-      { id: "y", typeId: "C-OUTPUT", x: 660, y: 218, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 660, y: 218, label: "Y" },
     ];
     const plan = rvDecodeTextbookPlan(io)!;
     const comps = [
@@ -65,7 +65,7 @@ describe("stage 5–6 curriculum capstone coaches", () => {
       { id: "dmem", typeId: "C-CODE", x: 680, y: 260, label: "DMEM", code: "y=a" },
       { id: "wb", typeId: "C-CODE", x: 520, y: 260, label: "WB_MUX", code: "y=a" },
       { id: "a", typeId: "C-INPUT", x: 80, y: 200, label: "A" },
-      { id: "y", typeId: "C-OUTPUT", x: 840, y: 200, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 840, y: 200, label: "Y" },
       { id: "buf", typeId: "C-BUF", x: 200, y: 200 },
     ];
     const wires = rv32iBuildSpineWires().map((pts, i) => ({
