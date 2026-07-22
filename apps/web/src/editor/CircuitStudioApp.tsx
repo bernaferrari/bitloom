@@ -925,7 +925,9 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [repMode, setRepMode] = createSignal<RepresentationMode>("structured_native");
   const [throughput, setThroughput] = createSignal<ThroughputSnapshot | null>(null);
   /** Living Device demand dial — display-first factory pressure. */
-  const [demandLevel, setDemandLevel] = createSignal<DemandLevel>(1);
+  const [demandLevel, setDemandLevel] = createSignal<DemandLevel>(0);
+  /** Once-per-session soft demand nudge after a clear (factory pressure, not FOMO). */
+  const [demandNudgeSeen, setDemandNudgeSeen] = createSignal(false);
   const demand = createMemo(() => demandProfile(demandLevel()));
   const livingEmitters = createMemo((): LivingEmitter[] => {
     const comps = components();
@@ -3068,12 +3070,14 @@ function buildNetlist(): Netlist | null {
           !!camp.pathId &&
           (teachingSpineComplete(completedForSync) ||
             highestClearedStageIndex(completedForSync) >= 6)});
+      maybeNudgeDemandAfterClear();
     } catch {
       setClearedToast({
         title: missionCopy(m.id, localeId(), m).title || m.title,
         takeaway: clearTakeaway(m),
         offerFold: shouldOfferFold(),
       });
+      maybeNudgeDemandAfterClear();
     }
 
     let ms = markCapsuleComplete(masteryState(), m.id);
@@ -7455,6 +7459,24 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     setBlueprints(listBlueprints());
     setStatus(t("status.blueprintSaved", localeId()).replace("{name}", bp.name));
     track({ type: "blueprint_save", count: bp.components.length });
+  }
+
+
+  function maybeNudgeDemandAfterClear() {
+    try {
+      if (demandNudgeSeen()) return;
+      if (demandLevel() > 1) return;
+      setDemandNudgeSeen(true);
+      // Soft raise one step so Living Device shows new empty sockets — invitation, not a timer.
+      const next = raiseDemand(demandLevel());
+      setDemandLevel(next.level as DemandLevel);
+      setNextUnlockToast(
+        `${t("living.clearDemandNudgeGoal", localeId())} · ${t("living.clearDemandNudgeBlurb", localeId())}`,
+      );
+      window.setTimeout(() => setNextUnlockToast(null), 5200);
+    } catch {
+      /* optional */
+    }
   }
 
   async function foldModule() {

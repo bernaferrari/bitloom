@@ -849,6 +849,7 @@ const tests = [
   "src/lib/certLampSeedContract.test.ts",
   "src/lib/spineLampSeedContract.test.ts",
   "src/lib/makeChipStampContract.test.ts",
+  "src/lib/makeChipLanguageContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
