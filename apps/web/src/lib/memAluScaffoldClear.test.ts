@@ -35,7 +35,7 @@ describe("mem-bit and alu-or I/O scaffolds", () => {
         { id: "d", typeId: "C-INPUT", x: 0, y: 0, label: "D" },
         { id: "w", typeId: "C-INPUT", x: 0, y: 40, label: "WE" },
         { id: "c", typeId: "C-INPUT", x: 0, y: 80, label: "CLK" },
-        { id: "q", typeId: "C-OUTPUT", x: 200, y: 40, label: "Q" },
+        { id: "q", typeId: "C-LED", x: 200, y: 40, label: "Q" },
       ] as never[],
       [] as never[],
     );
@@ -51,7 +51,7 @@ describe("mem-bit and alu-or I/O scaffolds", () => {
         { id: "a", typeId: "C-INPUT", x: 0, y: 0, label: "A" },
         { id: "b", typeId: "C-INPUT", x: 0, y: 40, label: "B" },
         { id: "op", typeId: "C-INPUT", x: 0, y: 80, label: "OP" },
-        { id: "y", typeId: "C-OUTPUT", x: 200, y: 40, label: "Y" },
+        { id: "y", typeId: "C-LED", x: 200, y: 40, label: "Y" },
       ] as never[],
       [] as never[],
     );

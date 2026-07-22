@@ -54,7 +54,7 @@ describe("sf.alu-or post-cert lab clear", () => {
       { id: "x", typeId: "C-XOR", x: 280, y: 140, label: "" },
       { id: "o", typeId: "C-OR", x: 280, y: 240, label: "" },
       { id: "mux", typeId: "C-MUX2", x: 460, y: 180, label: "sel" },
-      { id: "y", typeId: "C-OUTPUT", x: 640, y: 188, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 640, y: 188, label: "Y" },
     ] as never[];
     const wires = [
       W("w1", [{ x: 128, y: 154 }, { x: 280, y: 152 }]),

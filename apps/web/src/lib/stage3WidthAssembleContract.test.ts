@@ -64,7 +64,7 @@ describe("stage-3 width stranger coaches", () => {
       { id: "s1", typeId: "C-INPUT", x: 60, y: 360, label: "SEL1" },
       { id: "we", typeId: "C-INPUT", x: 60, y: 440, label: "WE" },
       { id: "clk", typeId: "C-INPUT", x: 60, y: 540, label: "CLK" },
-      { id: "q", typeId: "C-OUTPUT", x: 900, y: 300, label: "Q" },
+      { id: "q", typeId: "C-LED", x: 900, y: 300, label: "Q" },
     ];
     const plan = regW4TextbookPlan(io)!;
     expect(plan.places.length).toBeGreaterThan(10);

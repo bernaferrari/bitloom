@@ -36,7 +36,7 @@ describe("stage-4 structure stranger coaches", () => {
       { id: "pc4", typeId: "C-INPUT", x: 140, y: 160, label: "PC4" },
       { id: "tgt", typeId: "C-INPUT", x: 140, y: 240, label: "TGT" },
       { id: "tk", typeId: "C-INPUT", x: 140, y: 320, label: "TAKEN" },
-      { id: "n", typeId: "C-OUTPUT", x: 560, y: 210, label: "NEXT" },
+      { id: "n", typeId: "C-LED", x: 560, y: 210, label: "NEXT" },
     ];
     const bp = branchPcTextbookPlan(bIo)!;
     const bComps = [...bIo, { id: "mx", typeId: "C-MUX2", x: 360, y: 200, label: "npc" }];
@@ -48,7 +48,7 @@ describe("stage-4 structure stranger coaches", () => {
       { id: "sel", typeId: "C-INPUT", x: 80, y: 200, label: "SEL" },
       { id: "we", typeId: "C-INPUT", x: 80, y: 280, label: "WE" },
       { id: "clk", typeId: "C-INPUT", x: 80, y: 400, label: "CLK" },
-      { id: "q", typeId: "C-OUTPUT", x: 1020, y: 190, label: "Q" },
+      { id: "q", typeId: "C-LED", x: 1020, y: 190, label: "Q" },
     ];
     const rp = regfile2TextbookPlan(rIo)!;
     const rComps = [

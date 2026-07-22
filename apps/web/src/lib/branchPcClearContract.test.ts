@@ -57,7 +57,7 @@ describe("sf.branch-pc structure lab clear", () => {
       { id: "tgt", typeId: "C-INPUT", x: 140, y: 240, label: "TGT" },
       { id: "tk", typeId: "C-INPUT", x: 140, y: 320, label: "TAKEN" },
       { id: "mx", typeId: "C-MUX2", x: 360, y: 200, label: "npc" },
-      { id: "n", typeId: "C-OUTPUT", x: 560, y: 210, label: "NEXT" },
+      { id: "n", typeId: "C-LED", x: 560, y: 210, label: "NEXT" },
     ] as never[];
     const wires = [
       W("w1", [168, 174, 360, 210]),

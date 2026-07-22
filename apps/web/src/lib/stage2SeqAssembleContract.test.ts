@@ -41,9 +41,9 @@ describe("stage-2 sequential stranger coaches", () => {
     const io = [
       { id: "si", typeId: "C-INPUT", x: 100, y: 200, label: "SI" },
       { id: "clk", typeId: "C-INPUT", x: 100, y: 320, label: "CLK" },
-      { id: "q0", typeId: "C-OUTPUT", x: 280, y: 320, label: "Q0" },
-      { id: "q1", typeId: "C-OUTPUT", x: 460, y: 320, label: "Q1" },
-      { id: "q2", typeId: "C-OUTPUT", x: 640, y: 320, label: "Q2" },
+      { id: "q0", typeId: "C-LED", x: 280, y: 320, label: "Q0" },
+      { id: "q1", typeId: "C-LED", x: 460, y: 320, label: "Q1" },
+      { id: "q2", typeId: "C-LED", x: 640, y: 320, label: "Q2" },
     ];
     const plan = uartShiftTextbookPlan(io)!;
     const comps = [

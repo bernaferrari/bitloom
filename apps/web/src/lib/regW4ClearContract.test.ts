@@ -77,7 +77,7 @@ function regW4Board() {
     { id: "m0", typeId: "C-MUX2", x: 900, y: 140, label: "m0" },
     { id: "m1", typeId: "C-MUX2", x: 900, y: 380, label: "m1" },
     { id: "m2", typeId: "C-MUX2", x: 1040, y: 250, label: "m2" },
-    { id: "q", typeId: "C-OUTPUT", x: 1180, y: 260, label: "Q" },
+    { id: "q", typeId: "C-LED", x: 1180, y: 260, label: "Q" },
   ] as never[];
 
   // Approximate pin targets matching structureLab regfile2 style
@@ -187,7 +187,7 @@ describe("sf.reg-w4 honest width storage", () => {
       { id: "s1", typeId: "C-INPUT", x: 0, y: 0, label: "SEL1" },
       { id: "we", typeId: "C-INPUT", x: 0, y: 0, label: "WE" },
       { id: "clk", typeId: "C-INPUT", x: 0, y: 0, label: "CLK" },
-      { id: "q", typeId: "C-OUTPUT", x: 0, y: 0, label: "Q" },
+      { id: "q", typeId: "C-LED", x: 0, y: 0, label: "Q" },
       { id: "r0", typeId: "C-REGISTER", x: 0, y: 0, label: "r0" },
       { id: "r1", typeId: "C-REGISTER", x: 0, y: 0, label: "r1" },
       { id: "r2", typeId: "C-REGISTER", x: 0, y: 0, label: "r2" },

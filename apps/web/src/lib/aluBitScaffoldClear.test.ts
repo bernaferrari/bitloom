@@ -26,7 +26,7 @@ describe("sf.alu-bit I/O scaffold", () => {
       { id: "a", typeId: "C-INPUT", x: 0, y: 0, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 0, y: 40, label: "B" },
       { id: "op", typeId: "C-INPUT", x: 0, y: 80, label: "OP" },
-      { id: "y", typeId: "C-OUTPUT", x: 200, y: 40, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 200, y: 40, label: "Y" },
     ] as never[];
     const r = checkMission(m, io, [] as never[]);
     expect(r.ok).toBe(false);

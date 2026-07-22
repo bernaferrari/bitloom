@@ -26,7 +26,7 @@ describe("sf.sr-nor I/O scaffold", () => {
     const io = [
       { id: "s", typeId: "C-INPUT", x: 0, y: 0, label: "S" },
       { id: "r", typeId: "C-INPUT", x: 0, y: 40, label: "R" },
-      { id: "q", typeId: "C-OUTPUT", x: 200, y: 20, label: "Q" },
+      { id: "q", typeId: "C-LED", x: 200, y: 20, label: "Q" },
     ] as never[];
     expect(scaffoldMissingTaughtGate(m, io)).toBe(true);
     const fail = checkMission(m, io, [] as never[]);

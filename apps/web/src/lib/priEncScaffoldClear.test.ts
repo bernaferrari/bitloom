@@ -29,8 +29,8 @@ describe("sf.pri-enc I/O scaffold", () => {
     const io = [
       { id: "a", typeId: "C-INPUT", x: 0, y: 0, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 0, y: 40, label: "B" },
-      { id: "y1", typeId: "C-OUTPUT", x: 200, y: 0, label: "Y1" },
-      { id: "y0", typeId: "C-OUTPUT", x: 200, y: 40, label: "Y0" },
+      { id: "y1", typeId: "C-LED", x: 200, y: 0, label: "Y1" },
+      { id: "y0", typeId: "C-LED", x: 200, y: 40, label: "Y0" },
       { id: "v", typeId: "C-OUTPUT", x: 200, y: 80, label: "V" },
     ] as never[];
     const r = checkMission(m, io, [] as never[]);

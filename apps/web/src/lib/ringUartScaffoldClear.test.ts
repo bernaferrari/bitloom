@@ -48,9 +48,9 @@ describe("ring3 and uart-shift I/O scaffolds", () => {
         ...(id === "sf.uart-shift"
           ? [{ id: "clk", typeId: "C-INPUT", x: 0, y: 40, label: "CLK" }]
           : []),
-        { id: "q0", typeId: "C-OUTPUT", x: 200, y: 0, label: "Q0" },
-        { id: "q1", typeId: "C-OUTPUT", x: 200, y: 40, label: "Q1" },
-        { id: "q2", typeId: "C-OUTPUT", x: 200, y: 80, label: "Q2" },
+        { id: "q0", typeId: "C-LED", x: 200, y: 0, label: "Q0" },
+        { id: "q1", typeId: "C-LED", x: 200, y: 40, label: "Q1" },
+        { id: "q2", typeId: "C-LED", x: 200, y: 80, label: "Q2" },
       ] as never[];
       const r = checkMission(m, io, [] as never[]);
       expect(r.ok, id).toBe(false);

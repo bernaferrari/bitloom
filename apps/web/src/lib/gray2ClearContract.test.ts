@@ -65,8 +65,8 @@ describe("sf.gray2 sequential lab clear", () => {
         { id: "n", typeId: "C-NOT", x: 300, y: 160 },
         { id: "r0", typeId: "C-REGISTER", x: 460, y: 160, label: "r0" },
         { id: "r1", typeId: "C-REGISTER", x: 460, y: 280, label: "r1" },
-        { id: "q0", typeId: "C-OUTPUT", x: 660, y: 166, label: "Q0" },
-        { id: "q1", typeId: "C-OUTPUT", x: 660, y: 286, label: "Q1" },
+        { id: "q0", typeId: "C-LED", x: 660, y: 166, label: "Q0" },
+        { id: "q1", typeId: "C-LED", x: 660, y: 286, label: "Q1" },
       ] as never[],
       [
         W("c0", [128, 274, 460, 188]),

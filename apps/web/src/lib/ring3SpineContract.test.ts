@@ -22,9 +22,9 @@ describe("Ring of three elective stranger surface", () => {
     expect(appAll).toMatch(/m\.id === "sf\.ring3"\) return true/);
     const io = [
       { id: "clk", typeId: "C-INPUT", x: 100, y: 280, label: "CLK" },
-      { id: "q0", typeId: "C-OUTPUT", x: 640, y: 166, label: "Q0" },
-      { id: "q1", typeId: "C-OUTPUT", x: 640, y: 266, label: "Q1" },
-      { id: "q2", typeId: "C-OUTPUT", x: 640, y: 366, label: "Q2" },
+      { id: "q0", typeId: "C-LED", x: 640, y: 166, label: "Q0" },
+      { id: "q1", typeId: "C-LED", x: 640, y: 266, label: "Q1" },
+      { id: "q2", typeId: "C-LED", x: 640, y: 366, label: "Q2" },
     ];
     expect(needsRing3Assemble("sf.ring3", io, [])).toBe(true);
     const plan = ring3TextbookPlan(io);

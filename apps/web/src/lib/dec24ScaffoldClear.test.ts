@@ -26,10 +26,10 @@ describe("sf.dec24 I/O scaffold", () => {
     const io = [
       { id: "a", typeId: "C-INPUT", x: 0, y: 0, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 0, y: 40, label: "B" },
-      { id: "y0", typeId: "C-OUTPUT", x: 200, y: 0, label: "Y0" },
-      { id: "y1", typeId: "C-OUTPUT", x: 200, y: 40, label: "Y1" },
-      { id: "y2", typeId: "C-OUTPUT", x: 200, y: 80, label: "Y2" },
-      { id: "y3", typeId: "C-OUTPUT", x: 200, y: 120, label: "Y3" },
+      { id: "y0", typeId: "C-LED", x: 200, y: 0, label: "Y0" },
+      { id: "y1", typeId: "C-LED", x: 200, y: 40, label: "Y1" },
+      { id: "y2", typeId: "C-LED", x: 200, y: 80, label: "Y2" },
+      { id: "y3", typeId: "C-LED", x: 200, y: 120, label: "Y3" },
     ] as never[];
     const r = checkMission(m, io, [] as never[]);
     expect(r.ok).toBe(false);

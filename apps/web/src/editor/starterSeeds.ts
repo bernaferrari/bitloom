@@ -170,9 +170,9 @@ if (kind === "traffic") {
     // I/O only — learner decodes Q1Q0 → G/Y/R lamps
     placeComponent(binding, "C-INPUT", { x: 120, y: 180 }, { label: "Q0" });
     placeComponent(binding, "C-INPUT", { x: 120, y: 300 }, { label: "Q1" });
-    placeComponent(binding, "C-OUTPUT", { x: 620, y: 156 }, { label: "G" });
-    placeComponent(binding, "C-OUTPUT", { x: 620, y: 256 }, { label: "Y" });
-    placeComponent(binding, "C-OUTPUT", { x: 620, y: 340 }, { label: "R" });
+    placeComponent(binding, "C-LED", { x: 620, y: 156 }, { label: "G" });
+    placeComponent(binding, "C-LED", { x: 620, y: 256 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 620, y: 340 }, { label: "R" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("Traffic decode — place NOTs+ANDs: G=¬Q1¬Q0, Y=¬Q1Q0, R=Q1", configuredLocale()));
     host.armPlaceType?.("C-NOT");
@@ -184,10 +184,10 @@ if (kind === "traffic") {
 if (kind === "counter4") {
     // I/O only — learner builds 4-bit binary up-counter chain
     placeComponent(binding, "C-INPUT", { x: 80, y: 300 }, { label: "CLK" });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 106 }, { label: "Q0" });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 206 }, { label: "Q1" });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 306 }, { label: "Q2" });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 406 }, { label: "Q3" });
+    placeComponent(binding, "C-LED", { x: 560, y: 106 }, { label: "Q0" });
+    placeComponent(binding, "C-LED", { x: 560, y: 206 }, { label: "Q1" });
+    placeComponent(binding, "C-LED", { x: 560, y: 306 }, { label: "Q2" });
+    placeComponent(binding, "C-LED", { x: 560, y: 406 }, { label: "Q3" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("4-bit counter — place 4×REGISTER + NOT/XOR/AND chain on shared CLK", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
@@ -208,7 +208,7 @@ y3 = a3
     );
     placeComponent(binding, "C-CODE", { x: 320, y: 200 }, { label: "ALU4", code: src });
     ["Y0","Y1","Y2","Y3"].forEach((lab, i) =>
-      placeComponent(binding, "C-OUTPUT", { x: 560, y: 180 + i * 48 }, { label: lab }),
+      placeComponent(binding, "C-LED", { x: 560, y: 180 + i * 48 }, { label: lab }),
     );
     try {
       const box = layoutCodeBlock(parseCodeBlock(src));
@@ -220,7 +220,7 @@ y3 = a3
           const comp = listComponents(binding).find((c) => c.label === lab && c.typeId === "C-INPUT");
           if (comp) addWire(binding, [{ x: comp.x + 28, y: comp.y + 14 }, { x, y }]);
         } else {
-          const comp = listComponents(binding).find((c) => c.label === lab && c.typeId === "C-OUTPUT");
+          const comp = listComponents(binding).find((c) => c.label === lab && (c.typeId === "C-OUTPUT" || c.typeId === "C-LED" || c.typeId === "C-PIXEL"));
           if (comp) addWire(binding, [{ x, y }, { x: comp.x, y: comp.y + 14 }]);
         }
       }
@@ -249,7 +249,7 @@ cout = 0
     );
     placeComponent(binding, "C-CODE", { x: 320, y: 180 }, { label: "ADD4", code: src });
     ["S0","S1","S2","S3","Cout"].forEach((lab, i) =>
-      placeComponent(binding, "C-OUTPUT", { x: 560, y: 140 + i * 44 }, { label: lab }),
+      placeComponent(binding, "C-LED", { x: 560, y: 140 + i * 44 }, { label: lab }),
     );
     try {
       const box = layoutCodeBlock(parseCodeBlock(src));
@@ -261,7 +261,7 @@ cout = 0
           const comp = listComponents(binding).find((c) => c.label === lab && c.typeId === "C-INPUT");
           if (comp) addWire(binding, [{ x: comp.x + 28, y: comp.y + 14 }, { x, y }]);
         } else {
-          const comp = listComponents(binding).find((c) => c.label === lab && c.typeId === "C-OUTPUT");
+          const comp = listComponents(binding).find((c) => c.label === lab && (c.typeId === "C-OUTPUT" || c.typeId === "C-LED" || c.typeId === "C-PIXEL"));
           if (comp) addWire(binding, [{ x, y }, { x: comp.x, y: comp.y + 14 }]);
         }
       }
@@ -315,7 +315,7 @@ y7 = a7
     }
     placeComponent(binding, "C-CODE", { x: cx, y: cy }, { label: "ALU8", code: src });
     for (let i = 0; i < 8; i++) {
-      placeComponent(binding, "C-OUTPUT", { x: 560, y: 120 + i * 36 }, { label: `Y${i}` });
+      placeComponent(binding, "C-LED", { x: 560, y: 120 + i * 36 }, { label: `Y${i}` });
     }
     try {
       const box = layoutCodeBlock(parseCodeBlock(src));
@@ -379,7 +379,7 @@ y7 = a7
     placeComponent(binding, "C-INPUT", { x: 80, y: 240 }, { label: "SEL1" });
     placeComponent(binding, "C-INPUT", { x: 80, y: 300 }, { label: "WE" });
     placeComponent(binding, "C-INPUT", { x: 80, y: 380 }, { label: "CLK" });
-    placeComponent(binding, "C-OUTPUT", { x: 720, y: 240 }, { label: "Q" });
+    placeComponent(binding, "C-LED", { x: 720, y: 240 }, { label: "Q" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("Reg-w4 — place 4×REGISTER + MUX tree: SEL1/SEL0 pick slot, WE+CLK write", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
@@ -405,7 +405,7 @@ if (kind === "rv32i-build") {
       });
     }
     placeComponent(binding, "C-INPUT", { x: 80, y: 200 }, { label: "A" });
-    placeComponent(binding, "C-OUTPUT", { x: 840, y: 200 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 840, y: 200 }, { label: "Y" });
     placeComponent(binding, "C-BUF", { x: 200, y: 200 });
     setSeededEmpty(true);
     setStatus(coachToastCopy("RV spine blocks placed — wire PC→…→WB_MUX and A→BUF→Y, then Core lab Sum 1..3", configuredLocale()));
@@ -423,8 +423,8 @@ if (kind === "shift2") {
     placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "A0" });
     placeComponent(binding, "C-INPUT", { x: 100, y: 220 }, { label: "A1" });
     placeComponent(binding, "C-INPUT", { x: 100, y: 320 }, { label: "S" });
-    placeComponent(binding, "C-OUTPUT", { x: 640, y: 186 }, { label: "Y0" });
-    placeComponent(binding, "C-OUTPUT", { x: 640, y: 286 }, { label: "Y1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 186 }, { label: "Y0" });
+    placeComponent(binding, "C-LED", { x: 640, y: 286 }, { label: "Y1" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("Shift2 — place NOT+AND+MUX2: Y = S ? {A0,0} : {A1,A0}", configuredLocale()));
     host.armPlaceType?.("C-NOT");
@@ -436,8 +436,8 @@ if (kind === "shift2") {
 if (kind === "gray2") {
     // I/O only — learner builds 2-bit Gray counter (D0=¬Q1, D1=Q0)
     placeComponent(binding, "C-INPUT", { x: 100, y: 260 }, { label: "CLK" });
-    placeComponent(binding, "C-OUTPUT", { x: 640, y: 166 }, { label: "Q0" });
-    placeComponent(binding, "C-OUTPUT", { x: 640, y: 286 }, { label: "Q1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 166 }, { label: "Q0" });
+    placeComponent(binding, "C-LED", { x: 640, y: 286 }, { label: "Q1" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("Gray2 — place 2×REGISTER + NOT: D0=¬Q1, D1=Q0 on CLK", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
@@ -453,7 +453,7 @@ if (kind === "pla-sop") {
     placeComponent(binding, "C-INPUT", { x: 100, y: 220 }, { label: "B" });
     placeComponent(binding, "C-INPUT", { x: 100, y: 300 }, { label: "C" });
     placeComponent(binding, "C-CODE", { x: 300, y: 180 }, { label: "PLA", code: src });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 206 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 560, y: 206 }, { label: "Y" });
     try {
       const box = layoutCodeBlock(parseCodeBlock(src));
       const cx = 300, cy = 180;
@@ -483,9 +483,9 @@ if (kind === "uart-shift") {
     // I/O only — learner builds SI→r0→r1→r2 shift chain
     placeComponent(binding, "C-INPUT", { x: 100, y: 200 }, { label: "SI" });
     placeComponent(binding, "C-INPUT", { x: 100, y: 320 }, { label: "CLK" });
-    placeComponent(binding, "C-OUTPUT", { x: 640, y: 196 }, { label: "Q0" });
-    placeComponent(binding, "C-OUTPUT", { x: 640, y: 276 }, { label: "Q1" });
-    placeComponent(binding, "C-OUTPUT", { x: 640, y: 356 }, { label: "Q2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 196 }, { label: "Q0" });
+    placeComponent(binding, "C-LED", { x: 640, y: 276 }, { label: "Q1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 356 }, { label: "Q2" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("UART shift — place 3×REGISTER: SI→Q0→Q1→Q2 on shared CLK", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
@@ -500,7 +500,7 @@ if (kind === "regfile2") {
     placeComponent(binding, "C-INPUT", { x: 80, y: 200 }, { label: "SEL" });
     placeComponent(binding, "C-INPUT", { x: 80, y: 280 }, { label: "WE" });
     placeComponent(binding, "C-INPUT", { x: 80, y: 400 }, { label: "CLK" });
-    placeComponent(binding, "C-OUTPUT", { x: 760, y: 246 }, { label: "Q" });
+    placeComponent(binding, "C-LED", { x: 760, y: 246 }, { label: "Q" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("Regfile2 — place 2×REGISTER + decode/hold-mux: write SEL slot, read Q", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
@@ -518,7 +518,7 @@ safe = g
     placeComponent(binding, "C-INPUT", { x: 120, y: 240 }, { label: "Y" });
     placeComponent(binding, "C-INPUT", { x: 120, y: 320 }, { label: "R" });
     placeComponent(binding, "C-CODE", { x: 320, y: 200 }, { label: "SAFE", code: src });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 226 }, { label: "SAFE" });
+    placeComponent(binding, "C-LED", { x: 560, y: 226 }, { label: "SAFE" });
     try {
       const box = layoutCodeBlock(parseCodeBlock(src));
       const cx = 320, cy = 200;
@@ -546,7 +546,7 @@ if (kind === "branch-pc") {
     placeComponent(binding, "C-INPUT", { x: 140, y: 160 }, { label: "PC4" });
     placeComponent(binding, "C-INPUT", { x: 140, y: 240 }, { label: "TGT" });
     placeComponent(binding, "C-INPUT", { x: 140, y: 320 }, { label: "TAKEN" });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 208 }, { label: "NEXT" });
+    placeComponent(binding, "C-LED", { x: 560, y: 208 }, { label: "NEXT" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("Branch PC — place MUX2: NEXT = TAKEN ? TGT : PC4", configuredLocale()));
     host.armPlaceType?.("C-MUX2");
@@ -560,7 +560,7 @@ if (kind === "alu-or") {
     placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 100, y: 220 }, { label: "B" });
     placeComponent(binding, "C-INPUT", { x: 100, y: 320 }, { label: "OP" });
-    placeComponent(binding, "C-OUTPUT", { x: 640, y: 188 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 640, y: 188 }, { label: "Y" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("ALU OR path — place XOR+OR+MUX2: Y = OP ? (A∨B) : (A⊕B)", configuredLocale()));
     host.armPlaceType?.("C-XOR");
@@ -581,9 +581,9 @@ cout = 0
     placeComponent(binding, "C-INPUT", { x: 80, y: 260 }, { label: "B0" });
     placeComponent(binding, "C-INPUT", { x: 80, y: 320 }, { label: "B1" });
     placeComponent(binding, "C-CODE", { x: 300, y: 180 }, { label: "ADD2", code: src });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 140 }, { label: "S0" });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 220 }, { label: "S1" });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 300 }, { label: "Cout" });
+    placeComponent(binding, "C-LED", { x: 560, y: 140 }, { label: "S0" });
+    placeComponent(binding, "C-LED", { x: 560, y: 220 }, { label: "S1" });
+    placeComponent(binding, "C-LED", { x: 560, y: 300 }, { label: "Cout" });
     try {
       const box = layoutCodeBlock(parseCodeBlock(src));
       const cx = 300, cy = 180;
@@ -614,7 +614,7 @@ if (kind === "mem-bit") {
     placeComponent(binding, "C-INPUT", { x: 100, y: 160 }, { label: "D" });
     placeComponent(binding, "C-INPUT", { x: 100, y: 240 }, { label: "WE" });
     placeComponent(binding, "C-INPUT", { x: 100, y: 340 }, { label: "CLK" });
-    placeComponent(binding, "C-OUTPUT", { x: 700, y: 206 }, { label: "Q" });
+    placeComponent(binding, "C-LED", { x: 700, y: 206 }, { label: "Q" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("Mem bit — place NOT+2×AND+OR+REGISTER: D=(WE∧Din)∨(¬WE∧Q)", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
@@ -626,9 +626,9 @@ if (kind === "mem-bit") {
 if (kind === "ring3") {
     // I/O only — learner builds 3-bit one-hot ring
     placeComponent(binding, "C-INPUT", { x: 100, y: 280 }, { label: "CLK" });
-    placeComponent(binding, "C-OUTPUT", { x: 640, y: 166 }, { label: "Q0" });
-    placeComponent(binding, "C-OUTPUT", { x: 640, y: 266 }, { label: "Q1" });
-    placeComponent(binding, "C-OUTPUT", { x: 640, y: 366 }, { label: "Q2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 166 }, { label: "Q0" });
+    placeComponent(binding, "C-LED", { x: 640, y: 266 }, { label: "Q1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 366 }, { label: "Q2" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("Ring3 — place 3×REGISTER, circulate one-hot Q0→Q1→Q2→Q0 on CLK", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
@@ -642,7 +642,7 @@ if (kind === "jk-ff") {
     placeComponent(binding, "C-INPUT", { x: 100, y: 160 }, { label: "J" });
     placeComponent(binding, "C-INPUT", { x: 100, y: 240 }, { label: "K" });
     placeComponent(binding, "C-INPUT", { x: 100, y: 340 }, { label: "CLK" });
-    placeComponent(binding, "C-OUTPUT", { x: 800, y: 206 }, { label: "Q" });
+    placeComponent(binding, "C-LED", { x: 800, y: 206 }, { label: "Q" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("JK lab — place REGISTER + gates for D=(J∧¬Q)∨(¬K∧Q), wire CLK", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
@@ -655,10 +655,10 @@ if (kind === "dec24") {
     // I/O only — learner builds 2-to-4 one-hot decoder
     placeComponent(binding, "C-INPUT", { x: 100, y: 180 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 100, y: 300 }, { label: "B" });
-    placeComponent(binding, "C-OUTPUT", { x: 600, y: 126 }, { label: "Y0" });
-    placeComponent(binding, "C-OUTPUT", { x: 600, y: 206 }, { label: "Y1" });
-    placeComponent(binding, "C-OUTPUT", { x: 600, y: 286 }, { label: "Y2" });
-    placeComponent(binding, "C-OUTPUT", { x: 600, y: 366 }, { label: "Y3" });
+    placeComponent(binding, "C-LED", { x: 600, y: 126 }, { label: "Y0" });
+    placeComponent(binding, "C-LED", { x: 600, y: 206 }, { label: "Y1" });
+    placeComponent(binding, "C-LED", { x: 600, y: 286 }, { label: "Y2" });
+    placeComponent(binding, "C-LED", { x: 600, y: 366 }, { label: "Y3" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("Decoder lab — place 2×NOT + 4×AND for Y0..Y3 one-hot", configuredLocale()));
     host.armPlaceType?.("C-NOT");
@@ -671,9 +671,9 @@ if (kind === "pri-enc") {
     // I/O only — learner builds Y1=A, Y0=¬A∧B, V=A∨B
     placeComponent(binding, "C-INPUT", { x: 140, y: 180 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 140, y: 280 }, { label: "B" });
-    placeComponent(binding, "C-OUTPUT", { x: 600, y: 180 }, { label: "Y1" });
-    placeComponent(binding, "C-OUTPUT", { x: 600, y: 256 }, { label: "Y0" });
-    placeComponent(binding, "C-OUTPUT", { x: 600, y: 336 }, { label: "V" });
+    placeComponent(binding, "C-LED", { x: 600, y: 180 }, { label: "Y1" });
+    placeComponent(binding, "C-LED", { x: 600, y: 256 }, { label: "Y0" });
+    placeComponent(binding, "C-LED", { x: 600, y: 336 }, { label: "V" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("Priority enc — place NOT+AND+OR: Y1=A, Y0=¬A∧B, V=A∨B", configuredLocale()));
     host.armPlaceType?.("C-NOT");
@@ -686,7 +686,7 @@ if (kind === "sr-nor") {
     // I/O only — learner builds cross-coupled NOR SR (MIT, not free latch)
     placeComponent(binding, "C-INPUT", { x: 120, y: 180 }, { label: "S" });
     placeComponent(binding, "C-INPUT", { x: 120, y: 300 }, { label: "R" });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 176 }, { label: "Q" });
+    placeComponent(binding, "C-LED", { x: 560, y: 176 }, { label: "Q" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("SR latch — place two NORs, cross-couple, wire S/R → Q", configuredLocale()));
     host.armPlaceType?.("C-NOR");
@@ -699,7 +699,7 @@ if (kind === "cmp-gt") {
     // I/O only — learner builds Y = A ∧ ¬B
     placeComponent(binding, "C-INPUT", { x: 180, y: 200 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 180, y: 280 }, { label: "B" });
-    placeComponent(binding, "C-OUTPUT", { x: 620, y: 226 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 620, y: 226 }, { label: "Y" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("GT flag — place NOT+AND: Y = A AND NOT B", configuredLocale()));
     host.armPlaceType?.("C-NOT");
@@ -712,7 +712,7 @@ if (kind === "setup-live") {
     // I/O only — learner places REGISTER for setup/hold feel
     placeComponent(binding, "C-INPUT", { x: 180, y: 200 }, { label: "D" });
     placeComponent(binding, "C-INPUT", { x: 180, y: 280 }, { label: "CLK" });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 226 }, { label: "Q" });
+    placeComponent(binding, "C-LED", { x: 560, y: 226 }, { label: "Q" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("Setup live — place REGISTER, wire D/CLK → Q, lock prediction", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
@@ -725,7 +725,7 @@ if (kind === "edge-rise") {
     // I/O only — learner builds A delayed in REG, Y = A ∧ ¬prev
     placeComponent(binding, "C-INPUT", { x: 140, y: 180 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 140, y: 280 }, { label: "CLK" });
-    placeComponent(binding, "C-OUTPUT", { x: 680, y: 186 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 680, y: 186 }, { label: "Y" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("Edge detect — place REGISTER+NOT+AND so Y pulses only on 0→1 of A", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
@@ -738,7 +738,7 @@ if (kind === "seq-10") {
     // I/O only — learner builds Mealy 10 detector: Y = prev ∧ ¬A
     placeComponent(binding, "C-INPUT", { x: 140, y: 180 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 140, y: 280 }, { label: "CLK" });
-    placeComponent(binding, "C-OUTPUT", { x: 680, y: 206 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 680, y: 206 }, { label: "Y" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("Seq-10 — place REGISTER+NOT+AND: Y when prev was 1 and A is 0", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
@@ -751,7 +751,7 @@ if (kind === "rom-lut") {
     // I/O only — learner places CODE ROM or XOR for Y=A⊕B
     placeComponent(binding, "C-INPUT", { x: 180, y: 200 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 180, y: 280 }, { label: "B" });
-    placeComponent(binding, "C-OUTPUT", { x: 520, y: 226 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 520, y: 226 }, { label: "Y" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("ROM LUT — place XOR or CODE (y=a xor b), wire A·B → Y", configuredLocale()));
     host.armPlaceType?.("C-XOR");
@@ -763,8 +763,8 @@ if (kind === "rom-lut") {
 if (kind === "counter2") {
     // I/O only — learner builds 2-bit up-counter (D0=¬Q0, D1=Q0⊕Q1)
     placeComponent(binding, "C-INPUT", { x: 100, y: 260 }, { label: "CLK" });
-    placeComponent(binding, "C-OUTPUT", { x: 660, y: 160 }, { label: "Q0" });
-    placeComponent(binding, "C-OUTPUT", { x: 660, y: 280 }, { label: "Q1" });
+    placeComponent(binding, "C-LED", { x: 660, y: 160 }, { label: "Q0" });
+    placeComponent(binding, "C-LED", { x: 660, y: 280 }, { label: "Q1" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("Counter lab — place 2×REGISTER + NOT + XOR for binary up-count on CLK", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
@@ -820,7 +820,7 @@ if (kind === "alu-bit") {
     placeComponent(binding, "C-INPUT", { x: 140, y: 170 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 140, y: 240 }, { label: "B" });
     placeComponent(binding, "C-INPUT", { x: 140, y: 320 }, { label: "OP" });
-    placeComponent(binding, "C-OUTPUT", { x: 640, y: 218 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 640, y: 218 }, { label: "Y" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("ALU bit — place XOR + MUX2: Y = OP? B : (A⊕B)", configuredLocale()));
     host.armPlaceType?.("C-XOR");
@@ -834,7 +834,7 @@ if (kind === "rv-decode") {
     placeComponent(binding, "C-INPUT", { x: 140, y: 170 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 140, y: 240 }, { label: "B" });
     placeComponent(binding, "C-INPUT", { x: 140, y: 320 }, { label: "S" });
-    placeComponent(binding, "C-OUTPUT", { x: 660, y: 218 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 660, y: 218 }, { label: "Y" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("RV decode — place XOR+OR+MUX2: Y = S ? (A∨B) : (A⊕B)", configuredLocale()));
     host.armPlaceType?.("C-XOR");
@@ -915,8 +915,8 @@ if (kind === "rv32i-core") {
     // I/O only — classic SR needs cross-coupled NORs (not free NOT buffers)
     placeComponent(binding, "C-INPUT", { x: 80, y: 120 }, { label: "S" });
     placeComponent(binding, "C-INPUT", { x: 80, y: 220 }, { label: "R" });
-    placeComponent(binding, "C-OUTPUT", { x: 400, y: 120 }, { label: "Q" });
-    placeComponent(binding, "C-OUTPUT", { x: 400, y: 220 }, { label: "Qb" });
+    placeComponent(binding, "C-LED", { x: 400, y: 120 }, { label: "Q" });
+    placeComponent(binding, "C-LED", { x: 400, y: 220 }, { label: "Qb" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("SR spark — place two NORs cross-coupled (S/R in, Q/Qb out)", configuredLocale()));
     host.armPlaceType?.("C-NOR");

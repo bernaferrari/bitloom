@@ -59,8 +59,8 @@ describe("sf.shift2 boolean boss clear", () => {
       { id: "n", typeId: "C-NOT", x: 260, y: 310, label: "" },
       { id: "and", typeId: "C-AND", x: 380, y: 150, label: "" },
       { id: "mux", typeId: "C-MUX2", x: 380, y: 230, label: "y1" },
-      { id: "y0", typeId: "C-OUTPUT", x: 560, y: 156, label: "Y0" },
-      { id: "y1", typeId: "C-OUTPUT", x: 560, y: 236, label: "Y1" },
+      { id: "y0", typeId: "C-LED", x: 560, y: 156, label: "Y0" },
+      { id: "y1", typeId: "C-LED", x: 560, y: 236, label: "Y1" },
     ] as never[];
     const wires = [
       W("w1", [{ x: 128, y: 334 }, { x: 260, y: 324 }]),

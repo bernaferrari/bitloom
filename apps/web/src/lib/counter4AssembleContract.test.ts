@@ -18,10 +18,10 @@ const appSrcAll = appSrc + "\n" + appSrcCoach;
 describe("sf.counter4 stage-2 assemble", () => {
   const io = [
     { id: "clk", typeId: "C-INPUT", x: 80, y: 300, label: "CLK" },
-    { id: "q0", typeId: "C-OUTPUT", x: 560, y: 106, label: "Q0" },
-    { id: "q1", typeId: "C-OUTPUT", x: 560, y: 206, label: "Q1" },
-    { id: "q2", typeId: "C-OUTPUT", x: 560, y: 306, label: "Q2" },
-    { id: "q3", typeId: "C-OUTPUT", x: 560, y: 426, label: "Q3" },
+    { id: "q0", typeId: "C-LED", x: 560, y: 106, label: "Q0" },
+    { id: "q1", typeId: "C-LED", x: 560, y: 206, label: "Q1" },
+    { id: "q2", typeId: "C-LED", x: 560, y: 306, label: "Q2" },
+    { id: "q3", typeId: "C-LED", x: 560, y: 426, label: "Q3" },
   ];
 
   it("ripple plan clears and unlocks gray2", () => {

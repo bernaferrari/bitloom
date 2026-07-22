@@ -41,7 +41,7 @@ describe("regfile2 I/O scaffold", () => {
         { id: "s", typeId: "C-INPUT", x: 0, y: 40, label: "SEL" },
         { id: "w", typeId: "C-INPUT", x: 0, y: 80, label: "WE" },
         { id: "c", typeId: "C-INPUT", x: 0, y: 120, label: "CLK" },
-        { id: "q", typeId: "C-OUTPUT", x: 200, y: 40, label: "Q" },
+        { id: "q", typeId: "C-LED", x: 200, y: 40, label: "Q" },
       ] as never[],
       [] as never[],
     );

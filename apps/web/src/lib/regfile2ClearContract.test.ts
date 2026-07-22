@@ -76,7 +76,7 @@ describe("sf.regfile2 structure lab clear", () => {
       { id: "o1", typeId: "C-OR", x: 600, y: 260 },
       { id: "r1", typeId: "C-REGISTER", x: 700, y: 260, label: "r1" },
       { id: "mx", typeId: "C-MUX2", x: 860, y: 180, label: "rd" },
-      { id: "q", typeId: "C-OUTPUT", x: 1020, y: 190, label: "Q" },
+      { id: "q", typeId: "C-LED", x: 1020, y: 190, label: "Q" },
     ] as never[];
     const wires = [
       W("s1", [108, 214, 220, 204]),

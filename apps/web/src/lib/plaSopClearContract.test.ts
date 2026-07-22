@@ -38,7 +38,7 @@ describe("sf.pla-sop majority clear", () => {
       { id: "a", typeId: "C-INPUT", x: 100, y: 140, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 100, y: 220, label: "B" },
       { id: "c", typeId: "C-INPUT", x: 100, y: 300, label: "C" },
-      { id: "y", typeId: "C-OUTPUT", x: 560, y: 206, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 560, y: 206, label: "Y" },
     ];
     const wiresStub = [
       { id: "w1", points: [{ x: 128, y: 154 }, pinAt(stub, cx, cy, "a")] },

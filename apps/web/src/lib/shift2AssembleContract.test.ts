@@ -20,8 +20,8 @@ describe("sf.shift2 stage boss assemble", () => {
     { id: "a0", typeId: "C-INPUT", x: 100, y: 140, label: "A0" },
     { id: "a1", typeId: "C-INPUT", x: 100, y: 220, label: "A1" },
     { id: "s", typeId: "C-INPUT", x: 100, y: 320, label: "S" },
-    { id: "y0", typeId: "C-OUTPUT", x: 560, y: 156, label: "Y0" },
-    { id: "y1", typeId: "C-OUTPUT", x: 560, y: 236, label: "Y1" },
+    { id: "y0", typeId: "C-LED", x: 560, y: 156, label: "Y0" },
+    { id: "y1", typeId: "C-LED", x: 560, y: 236, label: "Y1" },
   ];
 
   it("plan places NOT+AND+MUX and clears", () => {

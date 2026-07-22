@@ -72,9 +72,9 @@ describe("sf.uart-shift sequential boss", () => {
         { id: "r0", typeId: "C-REGISTER", x: 280, y: 190, label: "r0" },
         { id: "r1", typeId: "C-REGISTER", x: 460, y: 190, label: "r1" },
         { id: "r2", typeId: "C-REGISTER", x: 640, y: 190, label: "r2" },
-        { id: "q0", typeId: "C-OUTPUT", x: 280, y: 320, label: "Q0" },
-        { id: "q1", typeId: "C-OUTPUT", x: 460, y: 320, label: "Q1" },
-        { id: "q2", typeId: "C-OUTPUT", x: 640, y: 320, label: "Q2" },
+        { id: "q0", typeId: "C-LED", x: 280, y: 320, label: "Q0" },
+        { id: "q1", typeId: "C-LED", x: 460, y: 320, label: "Q1" },
+        { id: "q2", typeId: "C-LED", x: 640, y: 320, label: "Q2" },
       ] as never[],
       [
         W("w1", [128, 214, 280, 202]),

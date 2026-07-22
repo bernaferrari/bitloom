@@ -28,7 +28,7 @@ describe("sf.seq-10 I/O scaffold", () => {
     const io = [
       { id: "a", typeId: "C-INPUT", x: 0, y: 0, label: "A" },
       { id: "c", typeId: "C-INPUT", x: 0, y: 40, label: "CLK" },
-      { id: "y", typeId: "C-OUTPUT", x: 200, y: 20, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 200, y: 20, label: "Y" },
     ] as never[];
     const r = checkMission(m, io, [] as never[]);
     expect(r.ok).toBe(false);

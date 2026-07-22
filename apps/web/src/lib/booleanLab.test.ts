@@ -41,7 +41,7 @@ describe("boolean lab path", () => {
       { id: "b", typeId: "C-INPUT", x: 100, y: 220, label: "B" },
       { id: "c", typeId: "C-INPUT", x: 100, y: 300, label: "C" },
       { id: "code", typeId: "C-CODE", x: cx, y: cy, label: "PLA", code: src },
-      { id: "y", typeId: "C-OUTPUT", x: 560, y: 200, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 560, y: 200, label: "Y" },
     ] as never[];
     const wires = [
       W("w1", [{ x: 128, y: 154 }, pin("a")]),
@@ -62,8 +62,8 @@ describe("boolean lab path", () => {
       { id: "n", typeId: "C-NOT", x: 260, y: 310, label: "" },
       { id: "and", typeId: "C-AND", x: 380, y: 150, label: "" },
       { id: "mux", typeId: "C-MUX2", x: 380, y: 230, label: "y1" },
-      { id: "y0", typeId: "C-OUTPUT", x: 560, y: 156, label: "Y0" },
-      { id: "y1", typeId: "C-OUTPUT", x: 560, y: 236, label: "Y1" },
+      { id: "y0", typeId: "C-LED", x: 560, y: 156, label: "Y0" },
+      { id: "y1", typeId: "C-LED", x: 560, y: 236, label: "Y1" },
     ] as never[];
     const wires = [
       W("w1", [{ x: 128, y: 334 }, { x: 260, y: 324 }]),

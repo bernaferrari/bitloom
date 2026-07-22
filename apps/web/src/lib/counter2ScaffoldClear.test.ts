@@ -35,8 +35,8 @@ describe("sf.counter2 I/O scaffold", () => {
     ).toBe("C-XOR");
     const io = [
       { id: "c", typeId: "C-INPUT", x: 0, y: 0, label: "CLK" },
-      { id: "q0", typeId: "C-OUTPUT", x: 200, y: 0, label: "Q0" },
-      { id: "q1", typeId: "C-OUTPUT", x: 200, y: 40, label: "Q1" },
+      { id: "q0", typeId: "C-LED", x: 200, y: 0, label: "Q0" },
+      { id: "q1", typeId: "C-LED", x: 200, y: 40, label: "Q1" },
     ] as never[];
     const r = checkMission(m, io, [] as never[]);
     expect(r.ok).toBe(false);

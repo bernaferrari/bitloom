@@ -34,8 +34,8 @@ describe("gray2 / branch-pc / shift2 I/O scaffolds", () => {
       g,
       [
         { id: "c", typeId: "C-INPUT", x: 0, y: 0, label: "CLK" },
-        { id: "q0", typeId: "C-OUTPUT", x: 200, y: 0, label: "Q0" },
-        { id: "q1", typeId: "C-OUTPUT", x: 200, y: 40, label: "Q1" },
+        { id: "q0", typeId: "C-LED", x: 200, y: 0, label: "Q0" },
+        { id: "q1", typeId: "C-LED", x: 200, y: 40, label: "Q1" },
       ] as never[],
       [] as never[],
     );
@@ -50,7 +50,7 @@ describe("gray2 / branch-pc / shift2 I/O scaffolds", () => {
         { id: "p", typeId: "C-INPUT", x: 0, y: 0, label: "PC4" },
         { id: "t", typeId: "C-INPUT", x: 0, y: 40, label: "TGT" },
         { id: "k", typeId: "C-INPUT", x: 0, y: 80, label: "TAKEN" },
-        { id: "n", typeId: "C-OUTPUT", x: 200, y: 40, label: "NEXT" },
+        { id: "n", typeId: "C-LED", x: 200, y: 40, label: "NEXT" },
       ] as never[],
       [] as never[],
     );
@@ -66,8 +66,8 @@ describe("gray2 / branch-pc / shift2 I/O scaffolds", () => {
         { id: "a0", typeId: "C-INPUT", x: 0, y: 0, label: "A0" },
         { id: "a1", typeId: "C-INPUT", x: 0, y: 40, label: "A1" },
         { id: "sel", typeId: "C-INPUT", x: 0, y: 80, label: "S" },
-        { id: "y0", typeId: "C-OUTPUT", x: 200, y: 0, label: "Y0" },
-        { id: "y1", typeId: "C-OUTPUT", x: 200, y: 40, label: "Y1" },
+        { id: "y0", typeId: "C-LED", x: 200, y: 0, label: "Y0" },
+        { id: "y1", typeId: "C-LED", x: 200, y: 40, label: "Y1" },
       ] as never[],
       [] as never[],
     );

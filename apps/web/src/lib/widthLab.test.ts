@@ -77,7 +77,7 @@ y3 = (a3 xor b3) if not op else (a3 or b3)
       { id: "s1", typeId: "C-INPUT", x: 0, y: 0, label: "SEL1" },
       { id: "we", typeId: "C-INPUT", x: 0, y: 0, label: "WE" },
       { id: "clk", typeId: "C-INPUT", x: 0, y: 0, label: "CLK" },
-      { id: "q", typeId: "C-OUTPUT", x: 0, y: 0, label: "Q" },
+      { id: "q", typeId: "C-LED", x: 0, y: 0, label: "Q" },
       { id: "r0", typeId: "C-REGISTER", x: 0, y: 0, label: "r0" },
       { id: "r1", typeId: "C-REGISTER", x: 0, y: 0, label: "r1" },
       { id: "r2", typeId: "C-REGISTER", x: 0, y: 0, label: "r2" },

@@ -46,7 +46,7 @@ describe("structure lab path", () => {
       { id: "tgt", typeId: "C-INPUT", x: 140, y: 240, label: "TGT" },
       { id: "tk", typeId: "C-INPUT", x: 140, y: 320, label: "TAKEN" },
       { id: "mx", typeId: "C-MUX2", x: 360, y: 200, label: "npc" },
-      { id: "n", typeId: "C-OUTPUT", x: 560, y: 210, label: "NEXT" },
+      { id: "n", typeId: "C-LED", x: 560, y: 210, label: "NEXT" },
     ] as never[];
     const wires = [
       W("w1", [168, 174, 360, 210]),
@@ -79,7 +79,7 @@ describe("structure lab path", () => {
       { id: "o1", typeId: "C-OR", x: 600, y: 260 },
       { id: "r1", typeId: "C-REGISTER", x: 700, y: 260, label: "r1" },
       { id: "mx", typeId: "C-MUX2", x: 860, y: 180, label: "rd" },
-      { id: "q", typeId: "C-OUTPUT", x: 1020, y: 190, label: "Q" },
+      { id: "q", typeId: "C-LED", x: 1020, y: 190, label: "Q" },
     ] as never[];
     const wires = [
       W("s1", [108, 214, 220, 204]),

@@ -19,7 +19,7 @@ describe("sf.alu-or stage-1 assemble", () => {
     { id: "a", typeId: "C-INPUT", x: 100, y: 140, label: "A" },
     { id: "b", typeId: "C-INPUT", x: 100, y: 220, label: "B" },
     { id: "op", typeId: "C-INPUT", x: 100, y: 320, label: "OP" },
-    { id: "y", typeId: "C-OUTPUT", x: 640, y: 188, label: "Y" },
+    { id: "y", typeId: "C-LED", x: 640, y: 188, label: "Y" },
   ];
 
   it("plans XOR+OR+MUX2 and clears", () => {

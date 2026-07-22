@@ -18,8 +18,8 @@ const appSrcAll = appSrc + "\n" + appSrcCoach;
 describe("sf.gray2 stage-2 assemble", () => {
   const io = [
     { id: "clk", typeId: "C-INPUT", x: 100, y: 260, label: "CLK" },
-    { id: "q0", typeId: "C-OUTPUT", x: 660, y: 166, label: "Q0" },
-    { id: "q1", typeId: "C-OUTPUT", x: 660, y: 286, label: "Q1" },
+    { id: "q0", typeId: "C-LED", x: 660, y: 166, label: "Q0" },
+    { id: "q1", typeId: "C-LED", x: 660, y: 286, label: "Q1" },
   ];
 
   it("Gray plan clears", () => {

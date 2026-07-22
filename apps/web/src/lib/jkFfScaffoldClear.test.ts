@@ -34,7 +34,7 @@ describe("sf.jk-ff I/O scaffold", () => {
       { id: "j", typeId: "C-INPUT", x: 0, y: 0, label: "J" },
       { id: "k", typeId: "C-INPUT", x: 0, y: 40, label: "K" },
       { id: "c", typeId: "C-INPUT", x: 0, y: 80, label: "CLK" },
-      { id: "q", typeId: "C-OUTPUT", x: 200, y: 40, label: "Q" },
+      { id: "q", typeId: "C-LED", x: 200, y: 40, label: "Q" },
     ] as never[];
     const r = checkMission(m, io, [] as never[]);
     expect(r.ok).toBe(false);
