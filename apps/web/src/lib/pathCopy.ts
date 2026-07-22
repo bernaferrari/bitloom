@@ -1,0 +1,127 @@
+/** Locale overlays for architecture path + difficulty chrome. */
+import type { LocaleId } from "./i18n";
+import type { ArchitecturePathId, PathDifficulty } from "./campaignPaths";
+
+type PathCopy = { title: string; short?: string; blurb: string };
+
+const PATH_PT: Record<string, PathCopy> = {
+  logic_only: {
+    title: "Ofício lógico",
+    short: "Portas",
+    blurb: "Fique em Booleano + HDL sem se comprometer com uma ISA de CPU ainda.",
+  },
+  riscv: {
+    title: "Caminho RISC-V",
+    short: "RV32I",
+    blurb: "ISA aberta; caminho estilo MIT 6.1910. Ciclo único limpo → história de pipeline.",
+  },
+  lc3: {
+    title: "Caminho LC-3",
+    short: "LC-3",
+    blurb: "Computador completo minúsculo — história de arquitetura mais gentil após a cert.",
+  },
+  arm: {
+    title: "Caminho ARM",
+    short: "ARM",
+    blurb: "Modelo mental classe phone: load/store, flags/NZCV, A64 depois.",
+  },
+  beta: {
+    title: "Caminho Beta",
+    short: "Beta",
+    blurb: "Beta histórico MIT/Jade — mantenha a linhagem viva como skin de lab.",
+  },
+  x86: {
+    title: "Caminho x86",
+    short: "x86",
+    blurb: "Visão CISC de ensino: decode de comprimento variável, micro-ops, legado + moderno.",
+  },
+};
+
+const DIFF_PT: Record<string, PathCopy> = {
+  gentle: {
+    title: "Suave",
+    blurb: "Mais dicas, esqueletos vivos ligados, sem pressão cronometrada.",
+  },
+  standard: {
+    title: "Padrão",
+    blurb: "Ritmo de oficina equilibrado — prever, montar, certificar.",
+  },
+  hardline: {
+    title: "Linha dura",
+    blurb: "Esqueleto primeiro, dicas mais finas, tabelas-verdade mais rígidas.",
+  },
+};
+
+export function pathCopy(
+  id: string | null | undefined,
+  locale: LocaleId,
+  base: { title?: string; short?: string; blurb?: string },
+): PathCopy {
+  const b: PathCopy = {
+    title: base.title ?? id ?? "",
+    short: base.short,
+    blurb: base.blurb ?? "",
+  };
+  if (locale !== "pt-BR" || !id) return b;
+  const o = PATH_PT[id];
+  if (!o) return b;
+  return {
+    title: o.title || b.title,
+    short: o.short || b.short,
+    blurb: o.blurb || b.blurb,
+  };
+}
+
+
+/** Topic chip labels on path cards. */
+const TOPIC_PT: Record<string, string> = {
+  "code blocks": "blocos de código",
+  "static transfer": "transferência estática",
+  "minimize": "minimizar",
+  "RV32I base": "base RV32I",
+  "fetch/decode/exec": "fetch/decode/exec",
+  "pipeline hazards": "riscos de pipeline",
+  "CSR later": "CSR depois",
+  "register file": "banco de regs",
+  "load/store": "load/store",
+  "flags/NZCV": "flags/NZCV",
+  "exception levels later": "níveis de exceção depois",
+  "decode complexity": "complexidade de decode",
+  "µop view": "visão de µop",
+  "flags": "flags",
+  "mem operand forms": "formas de operando mem",
+  "TRAPS": "TRAPS",
+  "PC-relative": "PC-relativo",
+  "simple datapath": "datapath simples",
+  "Beta datapath": "datapath Beta",
+  "cache labs later": "labs de cache depois",
+};
+
+export function pathTopicCopy(topic: string, locale: LocaleId): string {
+  if (locale !== "pt-BR" || !topic) return topic;
+  return TOPIC_PT[topic] ?? topic;
+}
+
+export function pathTopicCoverage(): string[] {
+  return Object.keys(TOPIC_PT);
+}
+
+export function difficultyCopy(
+  id: string | null | undefined,
+  locale: LocaleId,
+  base: { title?: string; blurb?: string },
+): PathCopy {
+  const b: PathCopy = { title: base.title ?? id ?? "", blurb: base.blurb ?? "" };
+  if (locale !== "pt-BR" || !id) return b;
+  const o = DIFF_PT[id];
+  if (!o) return b;
+  return { title: o.title || b.title, blurb: o.blurb || b.blurb };
+}
+
+export function pathCopyCoverageIds(): string[] {
+  return Object.keys(PATH_PT);
+}
+
+export function difficultyCopyCoverageIds(): string[] {
+  return Object.keys(DIFF_PT);
+}

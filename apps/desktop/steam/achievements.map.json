@@ -1,0 +1,196 @@
+{
+  "$schema_comment": "Map local Circuit Studio achievement ids → Steamworks API names. Fill steam_id after partner site setup.",
+  "appid": 0,
+  "achievements": [
+    {
+      "local_id": "first_light",
+      "steam_api": "ACH_FIRST_LIGHT",
+      "display": "First light"
+    },
+    {
+      "local_id": "predict_prove",
+      "steam_api": "ACH_PREDICT_PROVE",
+      "display": "Commit then verify"
+    },
+    {
+      "local_id": "both_agree",
+      "steam_api": "ACH_BOTH_AGREE",
+      "display": "Both must agree"
+    },
+    {
+      "local_id": "half_adder",
+      "steam_api": "ACH_HALF_ADDER",
+      "display": "Sum and carry"
+    },
+    {
+      "local_id": "code_is_structure",
+      "steam_api": "ACH_CODE_STRUCTURE",
+      "display": "Code is structure"
+    },
+    {
+      "local_id": "cmos_opened",
+      "steam_api": "ACH_CMOS_OPEN",
+      "display": "Open the atom"
+    },
+    {
+      "local_id": "gate1_clear",
+      "steam_api": "ACH_GATE1",
+      "display": "Gate 1 foundry"
+    },
+    {
+      "local_id": "factory_floor",
+      "steam_api": "ACH_FACTORY",
+      "display": "Factory floor"
+    },
+    {
+      "local_id": "debug_kit",
+      "steam_api": "ACH_DEBUG_KIT",
+      "display": "Instrument board"
+    },
+    {
+      "local_id": "layer_walker",
+      "steam_api": "ACH_LAYER_WALKER",
+      "display": "Layer walker"
+    },
+    {
+      "local_id": "core_runner",
+      "steam_api": "ACH_CORE_RUNNER",
+      "display": "It runs"
+    },
+    {
+      "local_id": "mux_master",
+      "steam_api": "ACH_MUX_MASTER",
+      "display": "Pick a lane"
+    },
+    {
+      "local_id": "fsm_pulse",
+      "steam_api": "ACH_FSM_PULSE",
+      "display": "State flips"
+    },
+    {
+      "local_id": "ring_master",
+      "steam_api": "ACH_RING_MASTER",
+      "display": "Hot potato"
+    },
+    {
+      "local_id": "path_walker",
+      "steam_api": "ACH_PATH_WALKER",
+      "display": "Choose your fighter"
+    },
+    {
+      "local_id": "width_nibble",
+      "steam_api": "ACH_WIDTH4",
+      "display": "Nibble time"
+    },
+    {
+      "local_id": "width_byte",
+      "steam_api": "ACH_WIDTH8",
+      "display": "Byte the dust"
+    },
+    {
+      "local_id": "rv_explain",
+      "steam_api": "ACH_RV_EXPLAIN",
+      "display": "Defend the spine"
+    },
+    {
+      "local_id": "rv_builder",
+      "steam_api": "ACH_RV_BUILD",
+      "display": "Core wright"
+    },
+    {
+      "local_id": "shift_muxer",
+      "steam_api": "ACH_SHIFT2",
+      "display": "Slide left"
+    },
+    {
+      "local_id": "handshake_pro",
+      "steam_api": "ACH_HANDSHAKE",
+      "display": "Ready and valid"
+    },
+    {
+      "local_id": "gray_walker",
+      "steam_api": "ACH_GRAY",
+      "display": "One bit at a time"
+    },
+    {
+      "local_id": "pla_cover",
+      "steam_api": "ACH_PLA",
+      "display": "Cover the ones"
+    },
+    {
+      "local_id": "kmap_folder",
+      "steam_api": "ACH_KMAP",
+      "display": "Group the ones"
+    },
+    {
+      "local_id": "meta_mind",
+      "steam_api": "ACH_META",
+      "display": "Two-flop habit"
+    },
+    {
+      "local_id": "uart_shifter",
+      "steam_api": "ACH_UART_SHIFT",
+      "display": "Bit walker"
+    },
+    {
+      "local_id": "float_sense",
+      "steam_api": "ACH_FLOAT_SENSE",
+      "display": "Not just bits"
+    },
+    {
+      "local_id": "regfile_wright",
+      "steam_api": "ACH_REGFILE",
+      "display": "File clerk"
+    },
+    {
+      "local_id": "mutex_guard",
+      "steam_api": "ACH_MUTEX",
+      "display": "One hot only"
+    },
+    {
+      "local_id": "datapath_cartographer",
+      "steam_api": "ACH_DATAPATH_MAP",
+      "display": "Map the cycle"
+    },
+    {
+      "local_id": "branch_steerer",
+      "steam_api": "ACH_BRANCH_STEER",
+      "display": "Steer the PC"
+    },
+    {
+      "local_id": "alu_muxer",
+      "steam_api": "ACH_ALU_MUXER",
+      "display": "Function select"
+    },
+    {
+      "local_id": "cache_sense",
+      "steam_api": "ACH_CACHE_SENSE",
+      "display": "Tag match"
+    },
+    {
+      "local_id": "counter_nibble",
+      "steam_api": "ACH_COUNTER_NIBBLE",
+      "display": "Nibble clock"
+    },
+    {
+      "local_id": "adder_chain",
+      "steam_api": "ACH_ADDER_CHAIN",
+      "display": "Carry the one"
+    },
+    {
+      "local_id": "exam_cleared",
+      "steam_api": "ACH_EXAM_CLEARED",
+      "display": "Exam cleared"
+    },
+    {
+      "local_id": "cpi_sense",
+      "steam_api": "ACH_CPI",
+      "display": "CPI sense"
+    }
+  ],
+  "notes": [
+    "Export unlocked ids from localStorage key circuit-studio.achievements.v1",
+    "On Steam boot, call SteamUserStats()->SetAchievement for each fresh unlock",
+    "Keep display strings in sync with apps/web/src/lib/achievements.ts"
+  ]
+}

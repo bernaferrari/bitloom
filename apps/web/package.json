@@ -1,0 +1,41 @@
+{
+  "name": "@circuit-studio/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@circuit-studio/agent-runtime": "workspace:*",
+    "@circuit-studio/collab": "workspace:*",
+    "@circuit-studio/components": "workspace:*",
+    "@circuit-studio/core": "workspace:*",
+    "@circuit-studio/hdl": "workspace:*",
+    "@circuit-studio/logisim-compat": "workspace:*",
+    "@circuit-studio/project-model": "workspace:*",
+    "@circuit-studio/renderer": "workspace:*",
+    "@circuit-studio/simulator-js": "workspace:*",
+    "@circuit-studio/simulator-wasm": "workspace:*",
+    "@circuit-studio/ui": "workspace:*",
+    "@solidjs/router": "^0.15.3",
+    "solid-js": "^1.9.7",
+    "yjs": "^13.6.27",
+    "@circuit-studio/starlark-wasm": "workspace:*"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.2",
+    "jsdom": "^26.1.0",
+    "tailwindcss": "^4.3.2",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vite-plugin-solid": "^2.11.6",
+    "vitest": "^3.1.4"
+  }
+}

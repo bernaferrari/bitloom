@@ -1,0 +1,52 @@
+{
+  "name": "circuit-studio",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Browser-first collaborative circuit design platform \u2014 a better Logisim for 2026",
+  "license": "MIT",
+  "packageManager": "pnpm@11.10.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @circuit-studio/web dev",
+    "dev:desktop": "pnpm --filter @circuit-studio/desktop dev",
+    "build": "pnpm --filter @circuit-studio/core build && pnpm --filter @circuit-studio/project-model build && pnpm --filter @circuit-studio/components build && pnpm --filter @circuit-studio/collab build && pnpm --filter @circuit-studio/renderer build && pnpm --filter @circuit-studio/simulator-js build && pnpm --filter @circuit-studio/hdl build && pnpm --filter @circuit-studio/agent-runtime build && pnpm --filter @circuit-studio/logisim-compat build && pnpm --filter @circuit-studio/ui build && pnpm --filter @circuit-studio/web build",
+    "build:all": "pnpm -r build",
+    "test": "pnpm -r --if-present test",
+    "test:unit": "pnpm -r --filter \"./packages/**\" --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "pnpm -r --if-present lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "validate:manifest": "node scripts/validate-manifest.mjs",
+    "gate1:smoke": "node scripts/gate1-smoke.mjs",
+    "soak:gate1": "node scripts/soak-gate1.mjs",
+    "smoke:web": "pnpm --filter @circuit-studio/web build",
+    "generate:docs": "node scripts/generate-docs.mjs",
+    "check": "pnpm validate:manifest && pnpm generate:docs && pnpm typecheck && pnpm test && pnpm smoke:seeds && pnpm test:rust && pnpm build",
+    "pipeline": "pnpm validate:manifest && pnpm generate:docs && pnpm typecheck && pnpm test && pnpm smoke:seeds && pnpm build",
+    "test:rust": "cargo test -p simulator-core",
+    "build:wasm": "wasm-pack build crates/simulator-wasm --target web --out-dir ../../packages/simulator-wasm/pkg --release",
+    "build:starlark-wasm": "RUSTFLAGS='--cfg getrandom_backend=\"wasm_js\"' wasm-pack build crates/starlark-wasm --target web --out-dir ../../packages/starlark-wasm/pkg --release",
+    "build:desktop": "pnpm --filter @circuit-studio/desktop build",
+    "pack:desktop": "cd apps/desktop && electron-vite build && electron-builder --dir --config electron-builder.yml",
+    "pack:steam": "pnpm pack:desktop && node apps/desktop/scripts/steam-pack-note.mjs && node scripts/steam-readiness.mjs",
+    "smoke:seeds": "node apps/web/scripts/smoke-seeds.mjs",
+    "spine:smoke": "node scripts/curriculum-spine-smoke.mjs",
+    "deck:preflight": "node scripts/deck-preflight-stamp.mjs",
+    "steam:readiness": "node scripts/steam-readiness.mjs",
+    "steam:appid": "node scripts/set-steam-appid.mjs",
+    "steam:readiness:strict": "node scripts/steam-readiness.mjs --strict",
+    "steam:ship-check": "node scripts/gate1-smoke.mjs && node scripts/curriculum-spine-smoke.mjs && node scripts/deck-preflight-stamp.mjs && node scripts/steam-readiness.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.21",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.4",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "yaml": "^2.8.0"
+  }
+}

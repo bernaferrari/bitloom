@@ -1,0 +1,91 @@
+/** Resolve starter seed for a mission id when catalog omits seed. */
+import type { StarterSpec } from "./starters";
+
+/** Seeds implemented in editor/starterSeeds.ts (source of truth). */
+const KNOWN = [
+  "add-w4",
+  "add2",
+  "alu-bit",
+  "alu-or",
+  "alu-w4",
+  "alu-w8",
+  "and",
+  "blink",
+  "branch-pc",
+  "cmos-inv",
+  "cmp-eq",
+  "cmp-gt",
+  "code-and",
+  "counter2",
+  "counter4",
+  "dec24",
+  "edge-rise",
+  "fsm-toggle",
+  "full-add",
+  "gate1-boss",
+  "gray2",
+  "half-add",
+  "inverter",
+  "jk-ff",
+  "mem-bit",
+  "mutex-light",
+  "mux21",
+  "not",
+  "or",
+  "pla-sop",
+  "pri-enc",
+  "reg-hold",
+  "reg-w4",
+  "regfile2",
+  "ring3",
+  "rom-lut",
+  "rv-decode",
+  "rv32i-build",
+  "rv32i-core",
+  "seq-10",
+  "setup-live",
+  "shift-reg",
+  "shift2",
+  "sr",
+  "sr-nor",
+  "timing-not",
+  "traffic",
+  "uart-shift",
+  "blank",
+] as const;
+
+export type MissionStarterSeed = (typeof KNOWN)[number] | StarterSpec["seed"];
+
+/** Id suffix → starter seed when mission.seed is absent. */
+const ALIAS: Record<string, MissionStarterSeed> = {
+  blink: "inverter",
+  "timing-delay": "timing-not",
+  "rv32i-sum": "rv32i-core",
+  kmap2: "pla-sop",
+  "setup-hold": "setup-live",
+  datapath1: "rv32i-core",
+  handshake: "mutex-light",
+  "code-and": "code-and",
+  "cmos-inv": "cmos-inv",
+  "cmos-nand": "cmos-inv", // I/O desk + NOT; forge is the lesson (same as cmos-inv)
+  "gate1-boss": "gate1-boss",
+  "fsm-door": "fsm-toggle",
+  "or-static": "or",
+  "voltage": "inverter",
+};
+
+export function seedForMissionId(
+  missionId: string | undefined | null,
+  catalogSeed?: string | null,
+): MissionStarterSeed | undefined {
+  if (catalogSeed && catalogSeed !== "blank") {
+    if ((KNOWN as readonly string[]).includes(catalogSeed)) {
+      return catalogSeed as MissionStarterSeed;
+    }
+  }
+  if (!missionId) return undefined;
+  const strip = missionId.startsWith("sf.") ? missionId.slice(3) : missionId;
+  if (ALIAS[strip]) return ALIAS[strip];
+  if ((KNOWN as readonly string[]).includes(strip)) return strip as MissionStarterSeed;
+  return undefined;
+}

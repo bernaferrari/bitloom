@@ -1,0 +1,121 @@
+> **Also in-app:** Home + Studio **Settings → Support** (collapsed by default — expand **Show answers**). Same short answers.
+>
+> Deep link in the web/desktop app: open Home with `#support` to expand the in-app FAQ.
+
+# Circuit Studio — Support FAQ (Steam)
+
+## Progress disappeared
+Progress is **local-first** (this device). There is no cloud save yet.
+
+1. **Home → Backup & recovery → Download local backup…** (or Studio settings)
+2. Includes missions, campaign, achievements, playtime, exam, Deck prefs
+2. On the new machine: Settings → **Restore local backup…**
+3. Desktop: do not delete app userData between sessions.
+
+## Crash reports (desktop)
+Electron writes:
+
+`{userData}/crashes/crashes.jsonl`
+
+- macOS typical: `~/Library/Application Support/Circuit Studio/crashes/crashes.jsonl`
+- Windows typical: `%APPDATA%/Circuit Studio/crashes/crashes.jsonl`
+
+Attach the last ~50 lines when filing a bug. Web builds keep a small ring buffer in `localStorage` key `circuit-studio.crashes.v1`.
+
+## Softlock / empty board
+1. Esc → pause → Resume
+2. If the board is empty on a seeded mission: **Restore seed** (stuck/rescue toast)
+3. Still stuck? Home → **Start certification over** (or Studio **?** → Softlock escape)
+   - Clears mission/campaign/exam (**including exam drafts + weak-domain handoff**)/onboarding/core-lab progress and the **live session**
+   - Also clears Continue-lab session pins (`cs:mission:*`, `cs:labHint:*`)
+   - Keeps circuit project files on disk
+   - Then **Start certification** for a clean First light
+4. Only wipe prefs if you also want mute/scale/theme reset (advanced)
+
+## Wrong mission stuck open
+If Quest shows an old capsule after reset: hard-refresh once, or use Softlock escape again — session state is cleared with progress.
+
+## Achievements
+Local unlocks save immediately. Steamworks mapping lives in `achievements.map.json` — they sync when AppID + partner depot are live (`appid` is `0` until then).
+
+## Controllers / Deck
+- Enable **Deck layout** and **UI scale 130–150%** in Studio settings
+- Steam Input: A Test · B Undo · Start Pause (see on-screen controller tip)
+
+## Is this official MIT software?
+No. Internal readiness language only — not MIT-affiliated or MIT credit.
+
+## Stuck on Test structure
+1. **Predict first** — lock Y for the first row (center coach or Quest → Predict), then **Test structure**.
+2. After 3 blocked Tests, **Stuck?** offers **Restore seed** / Open Quest.
+3. Softlock escape (Studio **?** or Home) is last resort — keeps project files; re-enter via **Start certification**.
+4. Deck: bottom hint shows controller mapping; Esc opens pause → **Keyboard & controller map**.
+
+## Exam failed
+Home → Gate 1 timed exam → after session: **Retry exam** or **Practice weak areas** (domain-filtered drill).
+Exam is a readiness badge — architecture paths unlock from lab cert (17/17), not the exam.
+
+## Path choice after certification
+Clear all 17 cert capsules → **Choose your architecture path** toast.
+**Continue · Boolean craft** is the MIT-default Stage 1 continue.
+
+## Português (pt-BR)
+See [`SUPPORT_FAQ.pt-BR.md`](./SUPPORT_FAQ.pt-BR.md) for the Brazilian Portuguese support FAQ.
+
+
+## Steam Deck / controller
+
+### Controls feel wrong or stick drift moves the canvas
+Open **Settings → Keyboard / controller**, confirm Deck glyphs, and recalibrate in Steam Input if needed. Reduce UI scale if hit targets feel tight. Motion can be reduced via **Reduce motion**.
+
+### I cannot click small buttons with the trackpad
+Enable **Deck UI scale** (larger tap targets) in Settings. Primary lab actions also map to controller shortcuts listed in the pause overlay.
+
+## Progress & softlocks
+
+### My lab progress vanished after an update
+Progress is local-first. Use **Home → Backup** to export before major updates. If a capsule is stuck, **Settings → Softlock recovery** resets the active lab without wiping the whole campaign (confirm dialog explains scope).
+
+### Exam draft will not clear / I am stuck on a failed form
+From the exam screen choose **Retry** or wipe the draft via the softlock recovery path documented above. Exams are readiness badges — they do not softlock the lab path.
+
+## Performance & crashes
+
+### Studio is slow after a long session
+Turn on **Perf mode**, hide unused floors, and clear the board of huge comment stacks. File a crash report from Analytics if the app restarts; offline queues flush when Steam is back.
+
+### Where do crash logs live?
+Desktop builds write `{userData}/crashes/crashes.jsonl`. The Analytics page can show recent entries without uploading unless you opt in later.
+
+## Language
+
+### How do I switch to Portuguese?
+Settings → Language → **pt-BR**. UI chrome, coach toasts, quizzes, and this FAQ have pt-BR coverage; report any remaining English-only string.
+
+## MIT loop (how the product teaches)
+1. **Place** parts (I/O first) → **Wire** pin-to-pin  
+2. **Predict** when the quest locks Test  
+3. **Test structure** — fail chips show which outputs broke  
+4. **Explain** on blueprint/static tracks (words, not only netlists)  
+5. **Budget / hierarchy** — correct and cheap; fold slices when the wall appears  
+
+Glossary is lookup only — it does not replace predicting a row.
+
+## BUILD / RUN / EXPLAIN
+- **BUILD** — assemble spine wires / living scaffold  
+- **RUN** — Core lab program expect (not “you designed a CPU”)  
+- **EXPLAIN** — Quest notes / static cert  
+
+Track badges appear on relevant labs. Path choice after cert is a depth track, not a permanent lock.
+
+pt-BR UI uses **MONTAR / RODAR / EXPLICAR** for the same three tracks (see `SUPPORT_FAQ.pt-BR.md`).
+
+## Free play feels empty
+Sandbox is intentional. Physics and budgets still apply. Start **Gate-1 → First light** for the MIT loop, or use **Continue lab** when a stage path is waiting.
+
+## Share / cloud
+Exports (PNG/SVG/Git) leave this device. There is **no silent Steam Cloud** until partner cloud is wired. Prefer **Download local backup** before switching PCs.
+
+## Mute / Deck comfort
+Studio settings: **Deck layout**, **UI scale 130–150%**, **Mute** clear chime, **Reduce motion**. Controller tip shows once per profile on first pad connect.
+

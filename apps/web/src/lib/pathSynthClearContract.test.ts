@@ -1,0 +1,66 @@
+
+import { describe, expect, it } from "vitest";
+import { missionById, scoreBlueprintAnswer, buildScaffoldHint } from "./missions";
+import {
+  nextLabPathStep,
+  highestClearedStageIndex,
+  CURRICULUM_STAGES,
+} from "./curriculumStages";
+import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
+import { blueprintMisses } from "./steamBridge";
+
+const prior = [
+  ...CERTIFICATION_CAPSULE_IDS,
+  "sf.alu-or",
+  "sf.kmap2",
+  "sf.pla-sop",
+  "sf.shift2",
+  "sf.counter4",
+  "sf.gray2",
+  "sf.setup-hold",
+  "sf.uart-shift",
+  "sf.alu-w4",
+  "sf.add-w4",
+  "sf.reg-w4",
+  "sf.alu-w8",
+  "sf.datapath1",
+  "sf.branch-pc",
+  "sf.regfile2",
+  "sf.handshake",
+  "sf.rv-decode",
+  "sf.rv32i-build",
+  "sf.rv-explain",
+  "sf.rv32i-sum",
+  "sf.pipe-hazard",
+  "sf.cpi-reflect",
+];
+
+describe("sf.path-synth spine encore", () => {
+  it("is optional lab path after CPI boss", () => {
+    expect(CURRICULUM_STAGES.find((s) => s.id === "pipeline")!.labPath[2]).toBe("sf.path-synth");
+    expect(nextLabPathStep(prior, "sf.cpi-reflect")).toBe("sf.path-synth");
+    const m = missionById("sf.path-synth")!;
+    expect(m.scaffold).toBe("blueprint");
+    expect(buildScaffoldHint(m) || m.hint || "").toMatch(/mux|hazard|setup|path/i);
+  });
+
+  it("accepts synthesis oral; rejects fluff", () => {
+    const m = missionById("sf.path-synth")!;
+    const good = scoreBlueprintAnswer(
+      "A mux implements ALU op select on the control bit. Timing: Tmin ≥ t_clk-q + t_pd + t_setup. Data hazard example: load-use; fix with stall bubble or forward.",
+      m.blueprint!,
+    );
+    expect(good.ok).toBe(true);
+    const bad = scoreBlueprintAnswer("everything is fine", m.blueprint!);
+    expect(bad.ok).toBe(false);
+    expect(blueprintMisses("everything is fine", m.blueprint!.keyPhrases).length).toBeGreaterThan(0);
+  });
+
+  it("full required spine leaves no incomplete required stage", () => {
+    // path-synth is elective on labPath but not always requiredIds
+    const st = CURRICULUM_STAGES.find((s) => s.id === "pipeline")!;
+    const requiredDone = [...prior]; // includes pipe-hazard + cpi-reflect
+    expect(st.requiredIds.every((id) => requiredDone.includes(id))).toBe(true);
+    expect(highestClearedStageIndex(requiredDone)).toBe(CURRICULUM_STAGES.length > 0 ? 6 : 0);
+  });
+});

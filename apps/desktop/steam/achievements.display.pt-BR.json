@@ -1,0 +1,266 @@
+{
+  "note": "Steamworks localization pack. Synced from apps/web/src/lib/achievementCopy.ts PT titles/blurbs. appid 0 until partner AppID.",
+  "appid": 0,
+  "source": "achievementCopy.ts PT",
+  "achievements": [
+    {
+      "local_id": "first_light",
+      "steam_api": "ACH_FIRST_LIGHT",
+      "display_en": "First light",
+      "display_pt_BR": "Primeira luz",
+      "blurb_pt_BR": "Conclua a missão do inversor."
+    },
+    {
+      "local_id": "predict_prove",
+      "steam_api": "ACH_PREDICT_PROVE",
+      "display_en": "Commit then verify",
+      "display_pt_BR": "Comprometa e prove",
+      "blurb_pt_BR": "Trave uma previsão antes de concluir."
+    },
+    {
+      "local_id": "both_agree",
+      "steam_api": "ACH_BOTH_AGREE",
+      "display_en": "Both must agree",
+      "display_pt_BR": "Ambos devem concordar",
+      "blurb_pt_BR": "Conclua a missão AND."
+    },
+    {
+      "local_id": "half_adder",
+      "steam_api": "ACH_HALF_ADDER",
+      "display_en": "Sum and carry",
+      "display_pt_BR": "Soma e vai-um",
+      "blurb_pt_BR": "Conclua o meio-somador."
+    },
+    {
+      "local_id": "code_is_structure",
+      "steam_api": "ACH_CODE_STRUCTURE",
+      "display_en": "Code is structure",
+      "display_pt_BR": "Código é estrutura",
+      "blurb_pt_BR": "Elabore código na placa."
+    },
+    {
+      "local_id": "cmos_opened",
+      "steam_api": "ACH_CMOS_OPEN",
+      "display_en": "Open the atom",
+      "display_pt_BR": "Abra o átomo",
+      "blurb_pt_BR": "Inspecione o interior CMOS de uma porta."
+    },
+    {
+      "local_id": "gate1_clear",
+      "steam_api": "ACH_GATE1",
+      "display_en": "Gate 1 foundry",
+      "display_pt_BR": "Fundição Gate 1",
+      "blurb_pt_BR": "Derrote o chefe do Gate 1."
+    },
+    {
+      "local_id": "factory_floor",
+      "steam_api": "ACH_FACTORY",
+      "display_en": "Factory floor",
+      "display_pt_BR": "Chão de fábrica",
+      "blurb_pt_BR": "Coloque uma fábrica de ensino RV32I."
+    },
+    {
+      "local_id": "debug_kit",
+      "steam_api": "ACH_DEBUG_KIT",
+      "display_en": "Instrument board",
+      "display_pt_BR": "Placa instrumentada",
+      "blurb_pt_BR": "Coloque um instrumento de debug."
+    },
+    {
+      "local_id": "layer_walker",
+      "steam_api": "ACH_LAYER_WALKER",
+      "display_en": "Layer walker",
+      "display_pt_BR": "Andarilho de camadas",
+      "blurb_pt_BR": "Troque andares espaciais."
+    },
+    {
+      "local_id": "core_runner",
+      "steam_api": "ACH_CORE_RUNNER",
+      "display_en": "It runs",
+      "display_pt_BR": "Roda",
+      "blurb_pt_BR": "Passe um mini programa RV32I."
+    },
+    {
+      "local_id": "mux_master",
+      "steam_api": "ACH_MUX_MASTER",
+      "display_en": "Pick a lane",
+      "display_pt_BR": "Escolha a trilha",
+      "blurb_pt_BR": "Conclua o lab de MUX 2:1."
+    },
+    {
+      "local_id": "fsm_pulse",
+      "steam_api": "ACH_FSM_PULSE",
+      "display_en": "State flips",
+      "display_pt_BR": "Estado vira",
+      "blurb_pt_BR": "Conclua a FSM toggle."
+    },
+    {
+      "local_id": "ring_master",
+      "steam_api": "ACH_RING_MASTER",
+      "display_en": "Hot potato",
+      "display_pt_BR": "Batata quente",
+      "blurb_pt_BR": "Conclua o contador em anel."
+    },
+    {
+      "local_id": "path_walker",
+      "steam_api": "ACH_PATH_WALKER",
+      "display_en": "Choose your fighter",
+      "display_pt_BR": "Escolha seu lutador",
+      "blurb_pt_BR": "Escolha um caminho de arquitetura."
+    },
+    {
+      "local_id": "width_nibble",
+      "steam_api": "ACH_WIDTH4",
+      "display_en": "Nibble time",
+      "display_pt_BR": "Hora do nibble",
+      "blurb_pt_BR": "Conclua ALU+add+reg de 4 bits."
+    },
+    {
+      "local_id": "width_byte",
+      "steam_api": "ACH_WIDTH8",
+      "display_en": "Byte the dust",
+      "display_pt_BR": "Byte na poeira",
+      "blurb_pt_BR": "Conclua a ALU de 8 bits."
+    },
+    {
+      "local_id": "rv_explain",
+      "steam_api": "ACH_RV_EXPLAIN",
+      "display_en": "Defend the spine",
+      "display_pt_BR": "Defenda o eixo",
+      "blurb_pt_BR": "Explique o fluxo do esqueleto RV."
+    },
+    {
+      "local_id": "rv_builder",
+      "steam_api": "ACH_RV_BUILD",
+      "display_en": "Core wright",
+      "display_pt_BR": "Artesão do core",
+      "blurb_pt_BR": "Monte o esqueleto do datapath RV."
+    },
+    {
+      "local_id": "shift_muxer",
+      "steam_api": "ACH_SHIFT2",
+      "display_en": "Slide left",
+      "display_pt_BR": "Deslize à esquerda",
+      "blurb_pt_BR": "Conclua o shift mux de 2 bits."
+    },
+    {
+      "local_id": "handshake_pro",
+      "steam_api": "ACH_HANDSHAKE",
+      "display_en": "Ready and valid",
+      "display_pt_BR": "Ready e valid",
+      "blurb_pt_BR": "Explique ready/valid."
+    },
+    {
+      "local_id": "gray_walker",
+      "steam_api": "ACH_GRAY",
+      "display_en": "One bit at a time",
+      "display_pt_BR": "Um bit por vez",
+      "blurb_pt_BR": "Conclua o contador Gray."
+    },
+    {
+      "local_id": "pla_cover",
+      "steam_api": "ACH_PLA",
+      "display_en": "Cover the ones",
+      "display_pt_BR": "Cubra os uns",
+      "blurb_pt_BR": "Conclua o PLA de maioria."
+    },
+    {
+      "local_id": "kmap_folder",
+      "steam_api": "ACH_KMAP",
+      "display_en": "Group the ones",
+      "display_pt_BR": "Agrupe os uns",
+      "blurb_pt_BR": "Conclua a simplificação K-map."
+    },
+    {
+      "local_id": "meta_mind",
+      "steam_api": "ACH_META",
+      "display_en": "Two-flop habit",
+      "display_pt_BR": "Hábito dois-flops",
+      "blurb_pt_BR": "Explique sync de metaestabilidade."
+    },
+    {
+      "local_id": "uart_shifter",
+      "steam_api": "ACH_UART_SHIFT",
+      "display_en": "Bit walker",
+      "display_pt_BR": "Andarilho de bits",
+      "blurb_pt_BR": "Conclua o shift de amostra UART."
+    },
+    {
+      "local_id": "float_sense",
+      "steam_api": "ACH_FLOAT_SENSE",
+      "display_en": "Not just bits",
+      "display_pt_BR": "Não é só bits",
+      "blurb_pt_BR": "Explique armadilhas de comparação em float."
+    },
+    {
+      "local_id": "regfile_wright",
+      "steam_api": "ACH_REGFILE",
+      "display_en": "File clerk",
+      "display_pt_BR": "Arquivista",
+      "blurb_pt_BR": "Conclua o regfile de dois slots."
+    },
+    {
+      "local_id": "mutex_guard",
+      "steam_api": "ACH_MUTEX",
+      "display_en": "One hot only",
+      "display_pt_BR": "Só one-hot",
+      "blurb_pt_BR": "Conclua o monitor SAFE one-hot."
+    },
+    {
+      "local_id": "datapath_cartographer",
+      "steam_api": "ACH_DATAPATH_MAP",
+      "display_en": "Map the cycle",
+      "display_pt_BR": "Mapeie o ciclo",
+      "blurb_pt_BR": "Explique estágios de ciclo único."
+    },
+    {
+      "local_id": "branch_steerer",
+      "steam_api": "ACH_BRANCH_STEER",
+      "display_en": "Steer the PC",
+      "display_pt_BR": "Desvie o PC",
+      "blurb_pt_BR": "Conclua o mux de next-PC."
+    },
+    {
+      "local_id": "alu_muxer",
+      "steam_api": "ACH_ALU_MUXER",
+      "display_en": "Function select",
+      "display_pt_BR": "Select de função",
+      "blurb_pt_BR": "Conclua o mux XOR/OR da ALU."
+    },
+    {
+      "local_id": "cache_sense",
+      "steam_api": "ACH_CACHE_SENSE",
+      "display_en": "Tag match",
+      "display_pt_BR": "Tag bate",
+      "blurb_pt_BR": "Explique hit vs miss de cache."
+    },
+    {
+      "local_id": "counter_nibble",
+      "steam_api": "ACH_COUNTER_NIBBLE",
+      "display_en": "Nibble clock",
+      "display_pt_BR": "Clock do nibble",
+      "blurb_pt_BR": "Conclua o contador de 4 bits."
+    },
+    {
+      "local_id": "adder_chain",
+      "steam_api": "ACH_ADDER_CHAIN",
+      "display_en": "Carry the one",
+      "display_pt_BR": "Leve o vai-um",
+      "blurb_pt_BR": "Conclua a soma ripple de 2 bits."
+    },
+    {
+      "local_id": "exam_cleared",
+      "steam_api": "ACH_EXAM_CLEARED",
+      "display_en": "Exam cleared",
+      "display_pt_BR": "Exame limpo",
+      "blurb_pt_BR": "Passe o exame de retenção do Gate 1."
+    },
+    {
+      "local_id": "cpi_sense",
+      "steam_api": "ACH_CPI",
+      "display_en": "CPI sense",
+      "display_pt_BR": "Conte as bolhas",
+      "blurb_pt_BR": "Relacione pausas ao CPI."
+    }
+  ]
+}

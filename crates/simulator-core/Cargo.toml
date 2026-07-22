@@ -1,0 +1,11 @@
+[package]
+name = "simulator-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Clean-room four-state event-driven circuit simulator"
+
+[dependencies]
+serde = { workspace = true }
+
+[dev-dependencies]

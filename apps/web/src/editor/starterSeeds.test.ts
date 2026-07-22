@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { applyStarterSeed, resetStarterSeedGuard } from "./starterSeeds";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const src = readFileSync(join(here, "starterSeeds.ts"), "utf8");
+
+describe("starterSeeds module", () => {
+  it("exports apply and reset guard", () => {
+    expect(typeof applyStarterSeed).toBe("function");
+    expect(typeof resetStarterSeedGuard).toBe("function");
+    resetStarterSeedGuard();
+  });
+
+  it("covers first-hour inverter and gate1-boss", () => {
+    expect(src).toMatch(/kind === "inverter"/);
+    const inv = src.split('kind === "inverter"')[1]?.split("if (kind ===")[0] ?? "";
+    expect(inv).toMatch(/C-INPUT/);
+    expect(inv).toMatch(/C-OUTPUT/);
+    // First light is I/O-only — learner places NOT
+    expect(inv).not.toMatch(/placeComponent\([^)]*C-NOT/);
+    expect(inv).not.toMatch(/addWire/);
+    expect(inv).toMatch(/armPlaceType/);
+    expect(src).toMatch(/kind === "gate1-boss"/);
+    const boss = src.split('kind === "gate1-boss"')[1]?.split("if (kind ===")[0] ?? "";
+    expect(boss).not.toMatch(/addWire/);
+  });
+
+  it("cmp-eq seed is I/O only — no free XNOR", () => {
+    const block = src.split('kind === "cmp-eq"')[1]?.split("if (kind ===")[0] ?? "";
+    expect(block).toMatch(/C-INPUT/);
+    expect(block).not.toMatch(/placeComponent\([^)]*C-XOR/);
+    expect(block).not.toMatch(/addWire/);
+  });
+
+  it("full-add seed is I/O only — no prebuilt adder", () => {
+    const block = src.split('kind === "full-add"')[1]?.split("if (kind ===")[0] ?? "";
+    expect(block).toMatch(/C-INPUT/);
+    expect(block).toMatch(/Sum/);
+    expect(block).toMatch(/Cout/);
+    expect(block).not.toMatch(/placeComponent\([^)]*C-XOR/);
+    expect(block).not.toMatch(/addWire/);
+  });
+
+  it("predict labs seed I/O only — learner places the gate", () => {
+    // and / mux21 / half-add must not pre-place the taught device
+    const andBlock = src.split('kind === "and"')[1]?.split("if (kind ===")[0] ?? "";
+    const muxBlock = src.split('kind === "mux21"')[1]?.split("if (kind ===")[0] ?? "";
+    const haBlock = src.split('kind === "half-add"')[1]?.split("if (kind ===")[0] ?? "";
+    expect(andBlock).toMatch(/C-INPUT/);
+    expect(andBlock).toMatch(/C-OUTPUT/);
+    expect(andBlock).not.toMatch(/placeComponent\([^)]*C-AND/);
+    expect(andBlock).toMatch(/armPlaceType/);
+    expect(muxBlock).toMatch(/C-INPUT/);
+    expect(muxBlock).not.toMatch(/placeComponent\([^)]*C-MUX2/);
+    expect(haBlock).toMatch(/Sum/);
+    expect(haBlock).not.toMatch(/placeComponent\([^)]*C-XOR/);
+    expect(haBlock).not.toMatch(/placeComponent\([^)]*C-AND/);
+  });
+
+  it("sr-nor seed is I/O only", () => {
+    const b = src.split('kind === "sr-nor"')[1]?.split("if (kind ===")[0] ?? "";
+    expect(b).toMatch(/C-INPUT/);
+    expect(b).not.toMatch(/placeComponent\([^)]*C-NOR/);
+    expect(b).not.toMatch(/addWire/);
+  });
+
+  it("or seed is I/O only like and", () => {
+    const b = src.split('kind === "or"')[1]?.split("if (kind ===")[0] ?? "";
+    expect(b).toMatch(/C-INPUT/);
+    expect(b).not.toMatch(/placeComponent\([^)]*C-OR/);
+    expect(b).not.toMatch(/addWire/);
+    expect(b).toMatch(/armPlaceType/);
+  });
+
+  it("timing-not seed is I/O only", () => {
+    const b = src.split('kind === "timing-not"')[1]?.split("if (kind ===")[0] ?? "";
+    expect(b).toMatch(/C-INPUT/);
+    expect(b).not.toMatch(/placeComponent\([^)]*C-NOT/);
+    expect(b).not.toMatch(/addWire/);
+    expect(b).toMatch(/armPlaceType/);
+  });
+
+  it("sequential cert seeds are I/O only", () => {
+    for (const k of ["reg-hold", "shift-reg", "fsm-toggle"]) {
+      const b = src.split(`kind === "${k}"`)[1]?.split("if (kind ===")[0] ?? "";
+      expect(b, k).toMatch(/C-INPUT/);
+      expect(b, k).not.toMatch(/placeComponent\([^)]*C-REGISTER/);
+      expect(b, k).not.toMatch(/addWire/);
+    }
+  });
+
+  it("does not call undefined seedDemo fallback", () => {
+    expect(src).not.toMatch(/\bseedDemo\(\)/);
+  });
+});

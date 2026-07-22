@@ -1,0 +1,26 @@
+
+import { describe, expect, it, beforeEach } from "vitest";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { t, setLocale } from "./i18n";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const home = readFileSync(join(here, "../pages/HomePage.tsx"), "utf8");
+
+describe("home feature cards i18n", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("store features and paths use t(); pt-BR differs", () => {
+    expect(home).toMatch(/data-store-features/);
+    expect(home).toMatch(/t\("home\.feat1t", localeId\(\)\)/);
+    expect(home).toMatch(/t\("home\.feat2b", localeId\(\)\)/);
+    expect(home).toMatch(/t\("home\.pathsTitle", localeId\(\)\)/);
+    expect(home).not.toMatch(/>MIT-paced labs</);
+    expect(home).not.toMatch(/Living truth tables/);
+    setLocale("pt-BR");
+    expect(t("home.feat1t")).toMatch(/MIT/i);
+    expect(t("home.feat1b")).toMatch(/Tabelas-verdade|prever/i);
+    expect(t("home.pathsTitle")).toMatch(/Caminhos/i);
+  });
+});

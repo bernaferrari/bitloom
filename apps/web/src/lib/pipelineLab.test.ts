@@ -1,0 +1,122 @@
+
+import { describe, expect, it } from "vitest";
+import { missionById, scoreBlueprintAnswer } from "./missions";
+import {
+  CURRICULUM_STAGES,
+  firstLabPathStep,
+  nextLabPathStep,
+  stageClearEvent,
+  highestClearedStageIndex,
+} from "./curriculumStages";
+import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
+
+/** Full spine prior to pipeline */
+const prior = [
+  ...CERTIFICATION_CAPSULE_IDS,
+  // boolean
+  "sf.alu-or",
+  "sf.kmap2",
+  "sf.pla-sop",
+  "sf.shift2",
+  // sequential
+  "sf.counter4",
+  "sf.gray2",
+  "sf.setup-hold",
+  "sf.uart-shift",
+  // width
+  "sf.alu-w4",
+  "sf.add-w4",
+  "sf.reg-w4",
+  "sf.alu-w8",
+  // structure
+  "sf.datapath1",
+  "sf.branch-pc",
+  "sf.regfile2",
+  "sf.handshake",
+  // rv32i (boss only required, but include path)
+  "sf.rv-decode",
+  "sf.rv32i-build",
+  "sf.rv-explain",
+  "sf.rv32i-sum",
+];
+
+describe("pipeline lab path (spine capstone)", () => {
+  it("pipe-hazard blueprint accepts load-use + forward + control", () => {
+    const m = missionById("sf.pipe-hazard")!;
+    const r = scoreBlueprintAnswer(
+      "lw then add is a load-use data hazard: MEM result not ready for EX, so stall/bubble. Forwarding fixes many ALU hazards from EX/MEM. Taken branch is a control hazard — still needs a bubble or flush even with forward.",
+      m.blueprint!,
+    );
+    expect(r.ok).toBe(true);
+  });
+
+  it("cpi-reflect blueprint accepts CPI math + mitigation", () => {
+    const m = missionById("sf.cpi-reflect")!;
+    const r = scoreBlueprintAnswer(
+      "Ideal CPI 1.0. If every 5th instruction needs one stall bubble, stall fraction 0.2 so CPI ≈ 1.2. Hardware fix: forwarding. Forwarding cannot fully save load-use when the load data arrives in MEM too late for the next EX — still need a bubble.",
+      m.blueprint!,
+    );
+    expect(r.ok).toBe(true);
+  });
+
+  it("path-synth blueprint connects mux timing hazard", () => {
+    const m = missionById("sf.path-synth")!;
+    const r = scoreBlueprintAnswer(
+      "A mux implements ALU op select on the control bit. Timing: Tmin ≥ t_clk-q + t_pd + t_setup. Data hazard example: load-use; fix with stall bubble or forward.",
+      m.blueprint!,
+    );
+    expect(r.ok).toBe(true);
+  });
+
+  it("lab path walks hazard → cpi → synth", () => {
+    expect(nextLabPathStep(prior)).toBe("sf.pipe-hazard");
+    expect(nextLabPathStep([...prior, "sf.pipe-hazard"], "sf.pipe-hazard")).toBe("sf.cpi-reflect");
+    expect(
+      nextLabPathStep([...prior, "sf.pipe-hazard", "sf.cpi-reflect"], "sf.cpi-reflect"),
+    ).toBe("sf.path-synth");
+  });
+
+  it("pipeline stage clear completes spine (index 6)", () => {
+    const before = [...prior];
+    // required: pipe-hazard + cpi-reflect
+    const mid = [...prior, "sf.pipe-hazard"];
+    expect(stageClearEvent(before, mid)).toBeNull();
+    const after = [...mid, "sf.cpi-reflect"];
+    const ev = stageClearEvent(mid, after)!;
+    expect(ev.cleared.id).toBe("pipeline");
+    expect(ev.next).toBeNull();
+    expect(highestClearedStageIndex(after)).toBe(6);
+    // path-synth elective still on lab path
+    const st = CURRICULUM_STAGES.find((s) => s.id === "pipeline")!;
+    expect(st.labPath).toEqual(["sf.pipe-hazard", "sf.cpi-reflect", "sf.path-synth"]);
+    expect(st.requiredIds).toEqual(["sf.pipe-hazard", "sf.cpi-reflect"]);
+    expect(firstLabPathStep(st)).toBe("sf.pipe-hazard");
+  });
+
+  it("full spine stage chain boolean→…→pipeline", () => {
+    let done = [...CERTIFICATION_CAPSULE_IDS];
+    const steps: string[] = [];
+    const clears = [
+      ["sf.alu-or", "sf.kmap2", "sf.pla-sop", "sf.shift2"],
+      ["sf.counter4", "sf.gray2", "sf.setup-hold", "sf.uart-shift"],
+      ["sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"],
+      ["sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.handshake"],
+      ["sf.rv32i-build"],
+      ["sf.pipe-hazard", "sf.cpi-reflect"],
+    ];
+    for (const batch of clears) {
+      const before = [...done];
+      done = [...done, ...batch];
+      const ev = stageClearEvent(before, done);
+      if (ev) steps.push(ev.cleared.id);
+    }
+    expect(steps).toEqual([
+      "boolean",
+      "sequential",
+      "width",
+      "structure",
+      "rv32i_build",
+      "pipeline",
+    ]);
+  });
+});

@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://circuit.studio/schemas/implementation-manifest.json",
+  "title": "Circuit Studio Implementation Manifest",
+  "type": "object",
+  "required": [
+    "manifest_version",
+    "product",
+    "license",
+    "schema_version_project",
+    "milestones",
+    "epics",
+    "requirements"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "manifest_version": { "type": "integer", "minimum": 1 },
+    "product": { "type": "string", "const": "circuit-studio" },
+    "license": { "type": "string", "const": "MIT" },
+    "schema_version_project": { "type": "integer", "minimum": 1 },
+    "milestones": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "phase", "epics"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string", "pattern": "^M[0-9]+$" },
+          "name": { "type": "string", "minLength": 1 },
+          "phase": { "type": "integer", "minimum": 0 },
+          "epics": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^E-[0-9]+$" }
+          },
+          "depends_on": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^M[0-9]+$" }
+          },
+          "exit_criteria": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "epics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "milestone", "requirements"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string", "pattern": "^E-[0-9]+$" },
+          "title": { "type": "string", "minLength": 1 },
+          "milestone": { "type": "string", "pattern": "^M[0-9]+$" },
+          "requirements": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^FR-[0-9]+$" }
+          },
+          "depends_on": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^E-[0-9]+$" }
+          },
+          "packages": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "milestone", "priority"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string", "pattern": "^FR-[0-9]+$" },
+          "title": { "type": "string", "minLength": 1 },
+          "milestone": { "type": "string", "pattern": "^M[0-9]+$" },
+          "priority": { "type": "string", "enum": ["P0", "P1", "P2"] }
+        }
+      }
+    },
+    "screens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "route", "milestone", "roles", "purpose", "states"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string", "pattern": "^S-" },
+          "route": { "type": "string" },
+          "milestone": { "type": "string", "pattern": "^M[0-9]+$" },
+          "roles": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["viewer", "editor", "owner"] }
+          },
+          "purpose": { "type": "string" },
+          "states": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["normal", "empty", "loading", "error", "offline", "permission"]
+            }
+          }
+        }
+      }
+    },
+    "components_p0": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "family", "milestone"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string", "pattern": "^C-" },
+          "family": { "type": "string" },
+          "milestone": { "type": "string", "pattern": "^M[0-9]+$" }
+        }
+      }
+    },
+    "quality_gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "milestone", "description"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string", "pattern": "^QG-" },
+          "milestone": { "type": "string", "pattern": "^M[0-9]+$" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "test_profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "description"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string", "pattern": "^TP-" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "ai_tools_preview": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "milestone"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string", "pattern": "^AT-" },
+          "milestone": { "type": "string", "pattern": "^M[0-9]+$" }
+        }
+      }
+    }
+  }
+}

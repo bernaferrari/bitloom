@@ -1,0 +1,145 @@
+# Steam Deck / couch playtest checklist
+
+## Automation preflight (before Deck session)
+
+Run on a laptop; paste build id into the footer when green.
+
+```bash
+pnpm gate1:smoke
+node scripts/steam-readiness.mjs
+# optional soak:
+# pnpm soak:gate1 3
+```
+
+Expect:
+- gate1 smoke exit 0
+- readiness: `foundry tip coverage 61/61` (or current mission count) in OK
+- readiness: `lab coaches locale-complete 38/38` (or current coach count) in OK
+- readiness: `stranger-quality contracts` pack all present
+- readiness: AppID blockers remain until partner AppID is set (honest)
+- optional: `node scripts/deck-preflight-stamp.mjs` → paste stamp into sign-off footer
+
+Human Deck rows below still required for any 90%+ claim.
+
+Software-complete support/store items are checked in `apps/desktop/steam/SHIP_CHECKLIST.md`; AppID, signing, Deck 2h soak, and stranger N≥10 remain human/partner.
+
+
+Use before any Steam build claim. Target: no progress loss, readable UI, honest RV wording.
+
+## Cold start
+- [ ] Launch cold → Home loads without crash
+- [ ] Create project → studio canvas appears
+- [ ] Reload studio URL / re-open project → mission + completed cert still present
+- [ ] Toggle offline (airplane) → offline badge; edit still works; reload keeps local progress
+
+## Spine UX
+
+> **Code-backed (still Deck-verify):** still-required, related locks, stage toast unlocks, track badges, fail vectors, deck comfort, pad tip-once, seed missions, and RV honesty are guarded in `gate1:smoke`. Human checks confirm feel on hardware.
+
+- [ ] After cert, Stage 1 shows lab path + still-required chips
+- [ ] Click still-required opens that mission
+- [ ] Completing a stage required set shows stage toast with unlock titles
+- [ ] Locked related chips do not navigate; show lock reason
+
+## Deck controls
+- [ ] UI scale 130% / 150% readable at arm length
+- [ ] Deck layout mode: bottom chrome thumb-safe
+- [ ] Pause (Esc) → Resume / Settings / Quit confirm
+- [ ] Mute clear chime
+- [ ] Reduce motion master stops large transitions
+- [ ] Controller tip appears once on first pad connect
+
+## RV honesty
+- [ ] `Assemble RV datapath` asks for spine wires + Core lab (not “you designed a core”)
+- [ ] Track badge shows BUILD vs RUN vs EXPLAIN
+- [ ] Explain blueprint available after assemble on stage lab path
+
+## Backup
+- [ ] Settings → Download local backup produces JSON (missions/campaign/achievements/playtime/prefs)
+- [ ] Settings → Restore local backup reloads progress on another profile
+- [ ] Cloud disclaimer visible (no silent cloud save)
+
+## Fail bar
+- [ ] Fail toast coach + failing vector chips
+- [ ] No uncaught exception overlay on seed missions: alu-or, counter4, alu-w4, rv32i-build
+
+## First 30 minutes (stranger path)
+
+Automated coverage:
+- [x] `firstThirty.test.ts` — blink/and/or openers + no lab-path leak
+- [x] Cold blink clearable (browser)
+- [x] `persistenceSmoke.test.ts` — mission/achievements/project local reload
+- [x] Offline badge (`data-offline`) in App shell
+- [x] Pre-cert spine copy: finish Gate-1 before lab stages
+
+Human Deck still required for thumbs/scale/pause.
+
+## Automated
+
+- [x] `gate1:smoke` — full lab spine + Steam review-killer + tip contracts (500+ files)
+- [x] Lab coaches locale-complete 38/38 (`coachLocaleCompleteContract` + steam-readiness)
+- [x] Lab coach chips/status face i18n (`labCoachChipFaceContract`, `labCoachStatusFaceContract`)
+- [x] Quiz prompt + foundry mastery i18n contracts green
+- [x] FPGA/STA path depth (CLB/bitstream/PR/slack/XDC) in held-out bank
+- [x] `pnpm soak:gate1` — repeat gate1 + spine + steam-readiness (repo — not a Deck substitute)
+- [x] `pnpm gate1:smoke` — cert + full spine geometry/blueprints
+- [x] `pnpm steam:readiness` — AppID/map/bridge honesty (blockers until real AppID)
+- [x] Cold blink clearable in browser smoke
+- [x] Spine-complete toast honest (no false “Ring of three”)
+- [x] Stuck helper + reseed path exists (`data-stuck-help`)
+- [x] Still-required chips open missions (`data-stage-required-id` + tip)
+- [x] Locked related chips show stage-gate reason (`data-related-lock-tip`)
+- [x] Stage toast includes unlock titles (`stageClearEvent` + `data-stage-toast-tip`)
+- [x] Track badge BUILD/RUN/EXPLAIN (`missionTrackOf` + `data-mission-track`)
+- [x] Explain handoff after assemble (`data-lab-hint-track` + nextLabPathStep)
+- [x] Fail toast coach + vector chips (`data-fail-vector`)
+- [x] Deck comfort settings tip (mute / reduce motion / deck / scale)
+- [x] Controller tip once per profile (`circuit-studio.padTip`)
+- [x] Offline badge + local-first share/backup tips
+- [x] Deck seed missions seeded without free solves (alu-or, counter4, alu-w4, rv32i-build)
+- [x] RV Core lab honesty tip (BUILD ≠ RUN ≠ invent CPU)
+- [x] Canvas empty/tool/palette first-hour tips
+
+Human Deck rows above remain required for thumbs, scale-at-arm, and 2h soak.
+
+## Protocol
+
+Full 90%+ gates: `apps/desktop/steam/SOAK_PROTOCOL.md`.
+Stranger N≥10 form: `apps/desktop/steam/STRANGER_PANEL.md`.
+
+## Sign-off (human / Deck — still required for Steam)
+- Build id / date:
+- Deck OS / Steam client:
+- Tester:
+- Result: pass / fail notes:
+
+## Support FAQ discoverability (software shipped)
+
+- [ ] Pause → Settings shows **Support** FAQ (collapsed — expand Show answers; softlock / Test structure / MIT honesty)
+- [ ] Home shows Support FAQ (`data-home-support`, collapsed) **above** reset controls; `/#support` expands it
+- [ ] pt-BR locale: Support section title reads **Suporte**
+- [ ] Tester can self-rescue softlock using FAQ without facilitator voice
+
+This is software-complete; still mark during Deck 2h so UX regressions are filed.
+
+## Latest software preflight stamp (auto)
+
+> Not a human Deck pass. Re-run `node scripts/deck-preflight-stamp.mjs` before a session.
+> Human Deck rows above remain required for Steam 90%+ claims.
+
+- Generated: 2026-07-22T14:19:28.235Z
+- AppID: 0
+- readyForPublicDepot: false
+- readyForNinetyPlusClaim: false (automation never claims 90%+)
+- foundry tip coverage 61/61
+- lab coaches locale-complete 38/38
+- stranger-quality contracts 149/149
+- STRANGER_PANEL template present
+- achievements steamworks CSV 37 rows
+- STORE_CAPSULE_CHECKLIST present
+- SHIP_CHECKLIST present
+- Blockers: achievements.map.json appid is 0 | Steam AppID is 0 — set Steamworks partner AppID before depot upload
+- Warnings: mac identity: null — notarization/signing not configured
+
+Human still required: Deck 2h checklist + STRANGER_PANEL.md (N≥10) + STORE_CAPSULE_CHECKLIST.md assets + SHIP_CHECKLIST.md.
+Paste under DECK_PLAYTEST_CHECKLIST sign-off. Still required: human Deck 2h + stranger N≥10.

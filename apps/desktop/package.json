@@ -1,0 +1,31 @@
+{
+  "name": "@circuit-studio/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "pack:dir": "electron-vite build && electron-builder --dir --config electron-builder.yml",
+    "dist": "electron-vite build && electron-builder --dir --config electron-builder.yml",
+    "pack:steam": "pnpm run pack:dir && node ./scripts/steam-pack-note.mjs"
+  },
+  "dependencies": {
+    "@circuit-studio/web": "workspace:*"
+  },
+  "devDependencies": {
+    "electron": "^36.3.1",
+    "electron-builder": "^26.15.3",
+    "electron-vite": "^3.1.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4"
+  },
+  "description": "Circuit Studio desktop shell (Electron) — Steam/offline entry",
+  "author": "Circuit Studio contributors"
+}

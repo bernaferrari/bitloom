@@ -1,0 +1,139 @@
+/** In-app Support FAQ — top Steam review-killer answers (calm, short). */
+import type { LocaleId } from "./i18n";
+
+export type SupportFaqId =
+  | "softlock"
+  | "testStructure"
+  | "progress"
+  | "crash"
+  | "exam"
+  | "deck"
+  | "mit"
+  | "emptyEndgame"
+  | "pathChoice"
+  | "achievements"
+  | "language";
+
+export type SupportFaqItem = {
+  id: SupportFaqId;
+  q: string;
+  a: string;
+};
+
+const EN: SupportFaqItem[] = [
+  {
+    id: "softlock",
+    q: "Board empty or mission stuck?",
+    a: "Settings → rescue softlock, or re-seed the mission from Quest. Progress is local until you export a backup.",
+  },
+  {
+    id: "testStructure",
+    q: "Stuck on Test structure?",
+    a: "Predict first — lock Y for the first row, then Test structure. Wrong rows open a fail wave + stuck tip — fix the bridge; do not spam Run.",
+  },
+  {
+    id: "progress",
+    q: "Progress disappeared?",
+    a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only.",
+  },
+  {
+    id: "crash",
+    q: "Studio crashed or froze?",
+    a: "Retry first — board state is often still local. Desktop writes userData/crashes.jsonl. Softlock reset is last resort; export a backup when Studio opens.",
+  },
+  {
+    id: "exam",
+    q: "Exam failed?",
+    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, or return Home — labs stay open.",
+  },
+  {
+    id: "deck",
+    q: "Steam Deck controls feel wrong?",
+    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime. Keyboard: ? keymap; Esc closes panels. This FAQ lives in Settings too.",
+  },
+  {
+    id: "mit",
+    q: "Is this official MIT software?",
+    a: "No. Circuit Foundry aligns with public 6.1910-style topics. Not MIT credit, endorsement, or partnership.",
+  },
+  {
+    id: "pathChoice",
+    q: "What happens after the Gate-1 exam?",
+    a: "Pick an architecture path (or logic craft). It deepens labs — not a permanent lock. Path transfer quizzes check the new depth; Home Support FAQ stays available.",
+  },
+  {
+    id: "achievements",
+    q: "Do achievements need Steam online?",
+    a: "No. They unlock locally and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot.",
+  },
+  {
+    id: "language",
+    q: "How do I switch to Portuguese?",
+    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, and this FAQ follow the locale.",
+  },
+  {
+    id: "emptyEndgame",
+    q: "Spine done — now what?",
+    a: "Pick an architecture path, run electives, open Arch layers, or import a Logisim .circ. Empty free-play is optional sandbox.",
+  },
+];
+
+const PT: Record<SupportFaqId, { q: string; a: string }> = {
+  softlock: {
+    q: "Placa vazia ou missão travada?",
+    a: "Ajustes → saída de trava/softlock, ou restaure a placa inicial da missão na Missão. Progresso é local até você exportar um backup.",
+  },
+  testStructure: {
+    q: "Travado em Testar estrutura?",
+    a: "Preveja primeiro — trave Y da primeira linha, depois Teste a estrutura. Linhas erradas abrem onda de falha + dica — conserte a ponte; não fique disparando Rodar em loop.",
+  },
+  progress: {
+    q: "Progresso sumiu?",
+    a: "Baixe backup em Ajustes antes de limpar o SO. No desktop os arquivos ficam offline; na web só neste perfil do navegador.",
+  },
+  crash: {
+    q: "Studio travou ou crashou?",
+    a: "Tente de novo primeiro — o estado da placa costuma continuar local. No desktop há userData/crashes.jsonl. Reset de trava/softlock é último recurso; exporte backup quando o Studio abrir.",
+  },
+  exam: {
+    q: "Exame reprovado?",
+    a: "É selo de prontidão, não trava dura. Tente de novo, pratique domínios fracos ou volte ao Início — labs ficam abertos.",
+  },
+  deck: {
+    q: "Controles no Steam Deck estranhos?",
+    a: "Ajustes → conforto Deck (alvos maiores), Reduzir movimento, Silenciar sino de clear. Teclado: ? para o mapa de teclas; Esc fecha painéis. Este FAQ também fica em Ajustes.",
+  },
+  mit: {
+    q: "Isto é software oficial do MIT?",
+    a: "Não. O Circuit Foundry alinha tópicos públicos estilo 6.1910. Não é crédito, endosso ou parceria do MIT.",
+  },
+  pathChoice: {
+    q: "O que acontece depois do exame Gate-1?",
+    a: "Escolha um caminho de arquitetura (ou ofício lógico). Aprofunda labs — não é trava permanente. Quizzes de transferência checam a nova profundidade; o FAQ de Suporte no Início continua disponível.",
+  },
+  achievements: {
+    q: "Conquistas precisam da Steam online?",
+    a: "Não. Elas desbloqueiam localmente e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot.",
+  },
+  language: {
+    q: "Como mudar para português?",
+    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões e este FAQ seguem o idioma.",
+  },
+  emptyEndgame: {
+    q: "Trilha principal concluída — e agora?",
+    a: "Escolha um caminho de arquitetura, rode eletivas, abra camadas Arq ou importe um .circ do Logisim. Jogo livre vazio é área livre opcional.",
+  },
+};
+
+
+export function supportFaqItems(locale: LocaleId): SupportFaqItem[] {
+  if (locale !== "pt-BR") return EN.map((x) => ({ ...x }));
+  return EN.map((x) => {
+    const o = PT[x.id];
+    return { id: x.id, q: o.q, a: o.a };
+  });
+}
+
+export function supportFaqCoverageIds(): SupportFaqId[] {
+  return EN.map((x) => x.id);
+}

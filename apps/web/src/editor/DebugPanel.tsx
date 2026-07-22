@@ -1,0 +1,195 @@
+export type WaveSample = { t: number; values: Record<string, string | number> };
+import { For, Show } from "solid-js";
+import { Badge, Button, SectionLabel } from "@circuit-studio/ui";
+import type { Logic, NodeExplanation } from "@circuit-studio/simulator-js";
+import { t, configuredLocale } from "../lib/i18n";
+
+export type ProbeRow = { node: string; name: string; val: Logic };
+
+export type SimStats = {
+  gateCount: number;
+  nodeCount: number;
+  high: number;
+  low: number;
+  unknown: number;
+  floating: number;
+  deltas: number;
+  oscillation: boolean;
+};
+
+function valClass(v: Logic) {
+  if (v === "1") return "font-semibold text-primary";
+  if (v === "X") return "text-amber-400";
+  if (v === "Z") return "text-sky-400";
+  return "text-muted-foreground";
+}
+
+export function DebugPanel(props: {
+  open: boolean;
+  stats: SimStats | null;
+  probes: ProbeRow[];
+  watches: string[];
+  explanation: NodeExplanation | null;
+  breakpoints?: string[];
+  breakArmed?: boolean;
+  watches?: string[];
+  [key: string]: unknown;
+  onToggleWatch: (node: string) => void;
+  onInspect: (node: string) => void;
+  onClose: () => void;
+}) {
+  const locale = () => configuredLocale();
+  const watched = () =>
+    props.probes.filter((p) => props.watches.includes(p.node) || props.watches.includes(p.name));
+
+  return (
+    <Show when={props.open}>
+      <div class="absolute bottom-12 left-2.5 z-20 flex w-[min(340px,calc(100%-1.25rem))] flex-col gap-2.5 rounded-2xl border border-border/90 bg-popover/95 p-3 shadow-2xl backdrop-blur-xl" role="region" aria-labelledby="debug-panel-title">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div id="debug-panel-title" class="text-[13px] font-semibold tracking-tight">{t("debug.title", locale())}</div>
+            <Badge variant="live">{t("debug.whyBadge", locale())}</Badge>
+          </div>
+          <Button variant="ghost" size="xs" onClick={() => props.onClose()}>
+            {t("debug.close", locale())}
+          </Button>
+        </div>
+        <p class="text-[10px] leading-snug text-muted-foreground" data-debug-tip>
+          {t("debug.tip", locale())}
+        </p>
+
+        <Show when={props.stats}>
+          {(s) => (
+            <div class="grid grid-cols-4 gap-1.5">
+              {(
+                [
+                  ["Δ", String(s().deltas), t("debug.deltaCycles", locale())],
+                  ["1", String(s().high), t("debug.drivenHigh", locale())],
+                  ["0", String(s().low), t("debug.drivenLow", locale())],
+                  ["X/Z", String(s().unknown + s().floating), t("debug.unknownFloat", locale())],
+                ] as const
+              ).map(([k, v, title]) => (
+                <div
+                  class="rounded-lg border border-border/80 bg-background/55 px-1.5 py-1.5 text-center"
+                  title={title}
+                >
+                  <div class="font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
+                    {k}
+                  </div>
+                  <div class="mt-0.5 font-mono text-sm font-semibold tabular-nums">{v}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Show>
+
+        <Show when={props.stats?.oscillation}>
+          <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-[12px] leading-snug text-amber-100">
+            {t("debug.oscillation", locale())}
+          </div>
+        </Show>
+
+        <div>
+          <SectionLabel class="mb-1.5">{t("debug.watchlist", locale())}</SectionLabel>
+          <Show
+            when={watched().length > 0}
+            fallback={
+              <p class="rounded-lg border border-dashed border-border/80 px-2.5 py-2 text-[11px] text-muted-foreground">
+                {t("debug.watchEmpty", locale())}
+              </p>
+            }
+          >
+            <ul class="space-y-0.5">
+              <For each={watched()}>
+                {(row) => (
+                  <li>
+                    <button
+                      type="button"
+                      class="flex w-full items-center justify-between rounded-lg px-2 py-1.5 font-mono text-[11px] hover:bg-muted/55"
+                      onClick={() => props.onInspect(row.node)}
+                    >
+                      <span class="text-muted-foreground">{row.name}</span>
+                      <span class={valClass(row.val)}>{row.val}</span>
+                    </button>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </Show>
+        </div>
+
+        <div>
+          <SectionLabel class="mb-1.5">{t("debug.allSignals", locale())}</SectionLabel>
+          <ul class="cs-scroll max-h-40 space-y-0.5 overflow-auto pr-0.5">
+            <For each={props.probes}>
+              {(row) => {
+                const on = () =>
+                  props.watches.includes(row.node) || props.watches.includes(row.name);
+                return (
+                  <li class="flex items-center gap-1">
+                    <button
+                      type="button"
+                      class="flex min-w-0 flex-1 items-center justify-between rounded-lg px-2 py-1.5 font-mono text-[11px] hover:bg-muted/55"
+                      onClick={() => props.onInspect(row.node)}
+                      title={t("debug.explainValue", locale())}
+                    >
+                      <span class="truncate text-muted-foreground">{row.name}</span>
+                      <span class={valClass(row.val)}>{row.val}</span>
+                    </button>
+                    <Button
+                      variant={on() ? "soft" : "ghost"}
+                      size="icon-xs"
+                      aria-label={on() ? t("debug.unwatch", locale()) : t("debug.watch", locale())}
+                      onClick={() => props.onToggleWatch(row.node)}
+                    >
+                      {on() ? "★" : "☆"}
+                    </Button>
+                  </li>
+                );
+              }}
+            </For>
+          </ul>
+        </div>
+
+        <Show when={props.explanation}>
+          {(ex) => (
+            <div class="rounded-xl border border-primary/20 bg-primary/5 p-2.5">
+              <SectionLabel class="mb-1.5">{t("debug.whyValue", locale())}</SectionLabel>
+              <p class="text-[12px] leading-relaxed text-foreground">{ex().summary}</p>
+              <Show when={ex().drivers.length > 0}>
+                <ul class="mt-2 space-y-1">
+                  <For each={ex().drivers}>
+                    {(d) => (
+                      <li class="rounded-lg border border-border/70 bg-background/40 px-2 py-1.5 font-mono text-[10px] text-muted-foreground">
+                        <span class="text-foreground">{d.kind}</span>
+                        <span>
+                          {" "}
+                          · {t("debug.drive", locale())} {d.drive}
+                        </span>
+                        <Show when={d.inputs.length > 0}>
+                          <span> ← {d.inputs.map((i) => i.value).join(", ")}</span>
+                        </Show>
+                      </li>
+                    )}
+                  </For>
+                </ul>
+              </Show>
+              <Show when={ex().fanoutGateIds.length > 0}>
+                <p class="mt-1.5 font-mono text-[10px] text-muted-foreground">
+                  {t("debug.fanout", locale())
+                    .replace("{n}", String(ex().fanoutGateIds.length))
+                    .replace(
+                      "{gates}",
+                      ex().fanoutGateIds.length === 1
+                        ? t("debug.gate", locale())
+                        : t("debug.gates", locale()),
+                    )}
+                </p>
+              </Show>
+            </div>
+          )}
+        </Show>
+      </div>
+    </Show>
+  );
+}

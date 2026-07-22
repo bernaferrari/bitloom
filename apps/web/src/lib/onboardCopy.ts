@@ -1,0 +1,24 @@
+/** Locale overlays for first-hour onboarding checklist. */
+import type { LocaleId } from "./i18n";
+import type { OnboardStepId } from "./onboardingChecklist";
+
+const PT: Record<OnboardStepId, { title: string; blurb: string }> = {
+  open_quest: { title: "Abrir Missão", blurb: "Sua missão fica no trilho da direita." },
+  predict: { title: "Preveja primeiro", blurb: "Trave Y antes da simulação — trave-e-verifique estilo MIT." },
+  place_or_seed: { title: "Monte a ponte", blurb: "Use a placa inicial ou coloque peças pela paleta." },
+  test_structure: { title: "Testar estrutura", blurb: "A tabela verdade deve valer dentro do orçamento." },
+  next_mission: { title: "Avançar", blurb: "Conclua este passo e pegue a próxima cápsula." },
+};
+
+export function onboardStepCopy(
+  id: OnboardStepId,
+  locale: LocaleId,
+  base: { title: string; blurb: string },
+): { title: string; blurb: string } {
+  if (locale !== "pt-BR") return base;
+  return PT[id] ?? base;
+}
+
+export function onboardStepCoverageIds(): string[] {
+  return Object.keys(PT);
+}

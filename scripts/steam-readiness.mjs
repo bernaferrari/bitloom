@@ -1,0 +1,764 @@
+#!/usr/bin/env node
+/**
+ * Steam ship readiness — honest blockers for 90%+ claims.
+ * Exit 0 always for local dev report; exit 2 if --strict and blockers remain.
+ */
+import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const strict = process.argv.includes("--strict");
+const blockers = [];
+const warnings = [];
+const ok = [];
+const next = [];
+
+function read(p) {
+  return readFileSync(join(root, p), "utf8");
+}
+function exists(p) {
+  return existsSync(join(root, p));
+}
+
+// AppID
+let appId = 0;
+let mapCount = 0;
+try {
+  const vdf = read("apps/desktop/steam/app_build.vdf");
+  const m = vdf.match(/"AppID"\s+"(\d+)"/);
+  if (m) appId = Number(m[1]);
+} catch {
+  blockers.push("missing apps/desktop/steam/app_build.vdf");
+}
+try {
+  const map = JSON.parse(read("apps/desktop/steam/achievements.map.json"));
+  if (!map.appid || map.appid === 0) blockers.push("achievements.map.json appid is 0");
+  else ok.push(`achievements map appid ${map.appid}`);
+  if (!Array.isArray(map.achievements) || map.achievements.length < 5) {
+    blockers.push("achievements map too thin");
+  } else {
+    mapCount = map.achievements.length;
+    ok.push(`${map.achievements.length} achievement mappings`);
+
+  // pt-BR Steamworks display pack (optional upload strings)
+  try {
+    const dpt = JSON.parse(read("apps/desktop/steam/achievements.display.pt-BR.json"));
+    const n = Array.isArray(dpt.achievements) ? dpt.achievements.length : 0;
+    const mapped = Array.isArray(map.achievements) ? map.achievements.length : 0;
+    if (n >= mapped && mapped > 0) {
+      const untranslated = dpt.achievements.filter(
+        (a) => a.display_en && a.display_pt_BR && a.display_en === a.display_pt_BR,
+      ).length;
+      ok.push(`achievements pt-BR display pack ${n}/${mapped}`);
+      if (untranslated > mapped * 0.25) {
+        warnings.push(`achievements pt-BR still EN-identical: ${untranslated}/${n}`);
+      }
+    } else {
+      warnings.push(`achievements.display.pt-BR.json thin (${n} vs map ${mapped})`);
+    }
+  } catch (e) {
+    warnings.push("achievements.display.pt-BR.json unreadable");
+  }
+
+  try {
+    if (exists("apps/desktop/steam/achievements.steamworks_import.csv")) {
+      const csv = read("apps/desktop/steam/achievements.steamworks_import.csv");
+      const lines = csv.split(/\n/).filter((l) => l.trim());
+      const mapped = Array.isArray(map.achievements) ? map.achievements.length : 0;
+      if (lines.length >= mapped + 1) ok.push(`achievements steamworks CSV ${mapped} rows`);
+      else warnings.push(`achievements CSV thin (${lines.length - 1} vs ${mapped})`);
+    } else warnings.push("achievements.steamworks_import.csv missing");
+  } catch (e) {
+    warnings.push("achievements CSV check failed: " + e.message);
+  }
+
+
+    const apis = map.achievements.map((a) => a.steam_api).filter(Boolean);
+    if (apis.length !== map.achievements.length) blockers.push("achievement missing steam_api");
+    if (new Set(apis).size !== apis.length) blockers.push("duplicate steam_api in achievements map");
+    const locals = map.achievements.map((a) => a.local_id).filter(Boolean);
+    if (new Set(locals).size !== locals.length) blockers.push("duplicate local_id in achievements map");
+  }
+  if (appId > 0 && map.appid && Number(map.appid) !== appId) {
+    blockers.push(`AppID mismatch: vdf=${appId} map=${map.appid}`);
+  }
+} catch (e) {
+  blockers.push(`achievements.map.json unreadable: ${e.message}`);
+}
+if (!appId || appId === 0) {
+  blockers.push("Steam AppID is 0 — set Steamworks partner AppID before depot upload");
+  next.push("node scripts/set-steam-appid.mjs <SteamworksAppID> --env");
+} else ok.push(`VDF AppID ${appId}`);
+
+// Bridge parity with map
+try {
+  const bridge = read("apps/web/src/lib/steamBridge.ts");
+  const map = JSON.parse(read("apps/desktop/steam/achievements.map.json"));
+  const br = new Map(
+    [...bridge.matchAll(/(\w+):\s*"(ACH_[^"]+)"/g)].map((m) => [m[1], m[2]]),
+  );
+  let miss = 0;
+  let mism = 0;
+  for (const a of map.achievements || []) {
+    if (!br.has(a.local_id)) miss += 1;
+    else if (br.get(a.local_id) !== a.steam_api) mism += 1;
+  }
+  if (miss) blockers.push(`steamBridge missing ${miss} map local_id(s)`);
+  if (mism) blockers.push(`steamBridge API mismatch on ${mism} id(s)`);
+  if (!miss && !mism) ok.push("steamBridge matches achievements.map.json");
+} catch (e) {
+  warnings.push(`bridge parity check skipped: ${e.message}`);
+}
+
+// Pack artifacts
+const release = join(root, "apps/desktop/release");
+if (!existsSync(release)) warnings.push("no apps/desktop/release — run pnpm pack:desktop");
+else ok.push("desktop release/ present");
+
+// Signing honesty
+const yml = read("apps/desktop/electron-builder.yml");
+if (/identity:\s*null/.test(yml)) {
+  warnings.push("mac identity: null — notarization/signing not configured");
+  next.push("set mac.identity / CSC_LINK (see SETUP_APPID.md) before public Mac/Win depot");
+}
+if (!/win:/.test(yml)) warnings.push("win target block missing");
+else ok.push("win target block present");
+if (exists("apps/desktop/steam/SIGNING.md")) ok.push("SIGNING.md present");
+else warnings.push("missing apps/desktop/steam/SIGNING.md");
+
+// Documented AppID path
+if (exists("apps/desktop/steam/SETUP_APPID.md")) ok.push("SETUP_APPID.md present");
+else blockers.push("missing apps/desktop/steam/SETUP_APPID.md");
+if (exists("scripts/set-steam-appid.mjs")) ok.push("set-steam-appid.mjs present");
+else warnings.push("missing scripts/set-steam-appid.mjs");
+if (exists("apps/desktop/steam/ENV.example")) {
+  const envEx = read("apps/desktop/steam/ENV.example");
+  if (/VITE_STEAM_APP_ID=\d{3,}/.test(envEx)) blockers.push("ENV.example hardcodes a real-looking AppID");
+  else ok.push("ENV.example present (no fictional AppID)");
+} else warnings.push("missing apps/desktop/steam/ENV.example");
+if (exists("apps/web/docs/STEAM_MIT_QUALITY_BAR.md") || exists("apps/web/docs/DECK_PLAYTEST_CHECKLIST.md")) {
+  ok.push("Deck/MIT quality docs present");
+}
+
+// Product gates documented
+if (!exists("apps/web/docs/STEAM_MIT_QUALITY_BAR.md")) blockers.push("missing STEAM_MIT_QUALITY_BAR.md");
+else ok.push("STEAM_MIT_QUALITY_BAR.md present");
+if (!exists("apps/desktop/steam/STORE_PAGE.md")) warnings.push("missing STORE_PAGE.md");
+else ok.push("STORE_PAGE.md present");
+if (exists("apps/desktop/steam/STORE_PAGE.pt-BR.md")) ok.push("STORE_PAGE.pt-BR.md present");
+else warnings.push("STORE_PAGE.pt-BR.md missing (BR store draft)");
+if (exists("apps/desktop/steam/STORE_CAPSULE_CHECKLIST.md")) ok.push("STORE_CAPSULE_CHECKLIST.md present");
+else warnings.push("STORE_CAPSULE_CHECKLIST.md missing");
+if (exists("apps/desktop/steam/SHIP_CHECKLIST.md")) ok.push("SHIP_CHECKLIST.md present");
+else warnings.push("SHIP_CHECKLIST.md missing");
+if (!exists("apps/desktop/steam/SUPPORT_FAQ.md")) warnings.push("missing SUPPORT_FAQ.md");
+else ok.push("SUPPORT_FAQ.md present");
+if (exists("apps/desktop/steam/SUPPORT_FAQ.pt-BR.md")) ok.push("SUPPORT_FAQ.pt-BR.md present");
+else warnings.push("SUPPORT_FAQ.pt-BR.md missing");
+if (!exists("apps/web/docs/DECK_PLAYTEST_CHECKLIST.md")) warnings.push("missing DECK_PLAYTEST_CHECKLIST.md");
+else ok.push("DECK_PLAYTEST_CHECKLIST.md present");
+if (!exists("apps/desktop/steam/SOAK_PROTOCOL.md")) warnings.push("missing SOAK_PROTOCOL.md");
+else ok.push("SOAK_PROTOCOL.md present");
+if (exists("apps/desktop/steam/STRANGER_PANEL.md") && exists("apps/desktop/steam/STRANGER_PANEL.csv"))
+  ok.push("STRANGER_PANEL template present");
+else warnings.push("STRANGER_PANEL.md/.csv missing");
+
+// steamStore never deep-links app 0
+const store = read("apps/web/src/lib/steamStore.ts");
+if (!/steamStoreReady/.test(store) || !/appId > 0/.test(store)) {
+  blockers.push("steamStore must refuse AppID 0 deep-links");
+} else ok.push("steamStore refuses AppID 0");
+
+// Human gates (never auto-clear)
+const humanGates = [
+  "Steamworks partner AppID live in VDF + map + VITE_STEAM_APP_ID",
+  "macOS notarization / Windows Authenticode configured",
+  "Human Deck 2h soak signed in DECK_PLAYTEST_CHECKLIST.md",
+  "≥10 stranger first-30-min playtests with zero softlock notes",
+];
+next.push("pnpm soak:gate1  # automated regression; not a Deck substitute");
+next.push("file human soak results in apps/web/docs/DECK_PLAYTEST_CHECKLIST.md");
+
+
+// Pedagogy / lab spine (in-repo quality — not a live Steam rating)
+try {
+  const tips = read("apps/web/src/lib/notTip.ts");
+  const tipIds = new Set([...(tips.matchAll(/sf\.[a-z0-9-]+/g) || [])].map((m) => m[0]));
+  const curr = read("apps/web/src/lib/foundryCurriculum.ts");
+  const missionIds = [...curr.matchAll(/id:\s*"(sf\.[^"]+)"/g)].map((m) => m[1]);
+  const missingTips = missionIds.filter((id) => !tipIds.has(id));
+  if (missingTips.length === 0 && missionIds.length >= 50) {
+    ok.push(`foundry tip coverage ${missionIds.length}/${missionIds.length}`);
+  } else if (missingTips.length) {
+    warnings.push(`missing stuck tips: ${missingTips.slice(0, 8).join(", ")}`);
+  }
+  if (exists("scripts/gate1-smoke.mjs")) ok.push("gate1-smoke script present");
+  if (exists("apps/web/docs/DECK_PLAYTEST_CHECKLIST.md")) ok.push("Deck playtest checklist present");
+  // Software stranger-quality contracts (not a Deck substitute)
+  const softContracts = [
+    "apps/web/src/lib/deckSoftwareSpineContract.test.ts",
+    "apps/web/src/lib/notTipI18nContract.test.ts",
+    "apps/web/src/lib/missionCheckCopyI18nContract.test.ts",
+    "apps/web/src/lib/missionFailStatusI18nContract.test.ts",
+    "apps/web/src/lib/contractFrameStatusI18nContract.test.ts",
+    "apps/web/src/lib/placeTokenCopyContract.test.ts",
+    "apps/web/src/lib/componentDisplayNameI18nContract.test.ts",
+    "apps/web/src/lib/whyFallbackI18nContract.test.ts",
+    "apps/web/src/lib/engineExplainContract.test.ts",
+    "apps/web/src/lib/explainSummaryCopyContract.test.ts",
+    "apps/web/src/lib/scaffoldHintCoverageContract.test.ts",
+    "apps/web/src/lib/cmosXnorStaticContract.test.ts",
+    "apps/web/src/lib/codeXnorElaborateContract.test.ts",
+    "apps/web/src/lib/minispecXnorContract.test.ts",
+    "apps/web/src/lib/xnorDepthLevelsContract.test.ts",
+    "apps/web/src/lib/xnorElaboratePlaceContract.test.ts",
+    "apps/web/src/lib/xnorPaletteSearchContract.test.ts",
+    "apps/web/src/lib/missionClearedTitleI18nContract.test.ts",
+    "apps/web/src/lib/clearedToastI18nContract.test.ts",
+    "apps/web/src/lib/freePlayI18nContract.test.ts",
+    "apps/web/src/lib/firstLightI18nContract.test.ts",
+    "apps/web/src/lib/nextMissionKeptI18nContract.test.ts",
+    "apps/web/src/lib/stageGateBlurbI18nContract.test.ts",
+    "apps/web/src/lib/buildRunExplainI18nContract.test.ts",
+    "apps/web/src/lib/softlockLoanwordI18nContract.test.ts",
+    "apps/web/src/lib/chromeVerbI18nContract.test.ts",
+    "apps/web/src/lib/seedLoanwordI18nContract.test.ts",
+    "apps/web/src/lib/emptyBoardWireI18nContract.test.ts",
+    "apps/web/src/lib/spineNextTipI18nContract.test.ts",
+    "apps/web/src/lib/projectPageEmptyI18nContract.test.ts",
+    "apps/web/src/lib/supportFaqPtRescueI18nContract.test.ts",
+    "apps/web/src/lib/placeTokenPtI18nContract.test.ts",
+    "apps/web/src/lib/depotSupportFaqPtContract.test.ts",
+    "apps/web/src/lib/storePageHonestyContract.test.ts",
+    "apps/web/src/lib/achievementCopyPtI18nContract.test.ts",
+    "apps/web/src/lib/halfAdderPtI18nContract.test.ts",
+    "apps/web/src/lib/missionStageCheckPtI18nContract.test.ts",
+    "apps/web/src/lib/checkSimPtI18nContract.test.ts",
+    "apps/web/src/lib/supportFaqPtLabTermsContract.test.ts",
+    "apps/web/src/lib/supportFaqInAppPtTermsContract.test.ts",
+    "apps/web/src/lib/pathCraftOficioI18nContract.test.ts",
+    "apps/web/src/lib/pathScaleCopyPtContract.test.ts",
+    "apps/web/src/lib/primaryNextPtTermsContract.test.ts",
+    "apps/web/src/lib/onboardPtTermsContract.test.ts",
+    "apps/web/src/lib/firstHourPtCarryFaceContract.test.ts",
+    "apps/web/src/lib/blueprintEsqueletoI18nContract.test.ts",
+    "apps/web/src/lib/missionBlueprintEsqueletoContract.test.ts",
+    "apps/web/src/lib/datapathProsePtContract.test.ts",
+    "apps/web/src/lib/rvSpinePtTermsContract.test.ts",
+    "apps/web/src/lib/nextPcRegfilePtContract.test.ts",
+    "apps/web/src/lib/pipeMemPathPtContract.test.ts",
+    "apps/web/src/lib/notTipPlaceTokenPtContract.test.ts",
+    "apps/web/src/lib/rvExplainEspinhaPtContract.test.ts",
+    "apps/web/src/lib/esqueletoScaffoldPtContract.test.ts",
+    "apps/web/src/lib/cmosDesignPlaceTokenPtContract.test.ts",
+    "apps/web/src/lib/commitThenVerifyPtContract.test.ts",
+    "apps/web/src/lib/staticFinaleProjetoPtContract.test.ts",
+    "apps/web/src/lib/missionCheckRegisterPtContract.test.ts",
+    "apps/web/src/lib/coachToastRegisterPtContract.test.ts",
+    "apps/web/src/lib/placeTokenHoldUartPtContract.test.ts",
+    "apps/web/src/lib/posedgeHazardPtContract.test.ts",
+    "apps/web/src/lib/coachFaceRegfilePosedgePtContract.test.ts",
+    "apps/web/src/lib/coachFaceHazardIffPtContract.test.ts",
+    "apps/web/src/lib/coachFaceSingleCyclePtContract.test.ts",
+    "apps/web/src/lib/writeEnableLiveToastPtContract.test.ts",
+    "apps/web/src/lib/missionCheckDecoderGtPtContract.test.ts",
+    "apps/web/src/lib/decoderMutexToastPtContract.test.ts",
+    "apps/web/src/lib/notTipDecoderOutPtContract.test.ts",
+    "apps/web/src/lib/coachFaceScreenshotPtContract.test.ts",
+    "apps/web/src/lib/coachFaceOpSetupPtContract.test.ts",
+    "apps/web/src/lib/coachFaceTitleResiduePtContract.test.ts",
+    "apps/web/src/lib/cmosHandshakePtContract.test.ts",
+    "apps/web/src/lib/labCoachFixHandshakePtContract.test.ts",
+    "apps/web/src/lib/setupHoldStatusPtContract.test.ts",
+    "apps/web/src/lib/coreRunCpiTitlePtContract.test.ts",
+    "apps/web/src/lib/cpiBlurbPtContract.test.ts",
+    "apps/web/src/lib/pipeDatapathPtContract.test.ts",
+    "apps/web/src/lib/membitWriteEnablePtContract.test.ts",
+    "apps/web/src/lib/branchPcTitlePtContract.test.ts",
+    "apps/web/src/lib/branchPcFallthroughPtContract.test.ts",
+    "apps/web/src/lib/scaffoldHintBuildPtContract.test.ts",
+    "apps/web/src/lib/rewardToastPtContract.test.ts",
+    "apps/web/src/lib/missionGoalProsePtContract.test.ts",
+    "apps/web/src/lib/missionAluPipeEdgePtContract.test.ts",
+    "apps/web/src/lib/pipeHazardBlurbPtContract.test.ts",
+    "apps/web/src/lib/lateSpineBlurbPtContract.test.ts",
+    "apps/web/src/lib/majorityBlueprintPtContract.test.ts",
+    "apps/web/src/lib/notTipHalfPlaPtContract.test.ts",
+    "apps/web/src/lib/add2BlueprintPtContract.test.ts",
+    "apps/web/src/lib/add2GeneratePropagatePtContract.test.ts",
+    "apps/web/src/lib/mispredictHoldSetPtContract.test.ts",
+    "apps/web/src/lib/branchPcPredicaoPtContract.test.ts",
+    "apps/web/src/lib/cpiMispredictTitlePtContract.test.ts",
+    "apps/web/src/lib/meioSomadorPluralPtContract.test.ts",
+    "apps/web/src/lib/srLatchMissionCheckPtContract.test.ts",
+    "apps/web/src/lib/mutexLightMissionPtContract.test.ts",
+    "apps/web/src/lib/factoryScoreGhostPtContract.test.ts",
+    "apps/web/src/lib/cmosNandJkRvCoachFirstFailContract.test.ts",
+    "apps/web/src/lib/widthPathCoachFirstFailContract.test.ts",
+    "apps/web/src/lib/curriculumTailCoachFirstFailContract.test.ts",
+    "apps/web/src/lib/aliasMissionCoachFirstFailContract.test.ts",
+    "apps/web/src/lib/placeTokenPtPolishContract.test.ts",
+    "apps/web/src/lib/foundryDomainPtContract.test.ts",
+    "apps/web/src/lib/hierarchyWallPtContract.test.ts",
+    "apps/web/src/lib/explainSummaryPhraseSafetyContract.test.ts",
+    "apps/web/src/lib/humanizeExplainLocaleContract.test.ts",
+    "apps/web/src/lib/coachFaceDontCarePtContract.test.ts",
+    "apps/web/src/lib/componentSubcircuitPtContract.test.ts",
+    "apps/web/src/lib/paletteFamilyI18nContract.test.ts",
+    "apps/web/src/lib/quizMissingKeysI18nContract.test.ts",
+    "apps/web/src/lib/predRiseIdentityPtContract.test.ts",
+    "apps/web/src/lib/coreRunFailedNoLeakContract.test.ts",
+    "apps/web/src/lib/statusErrorNoLeakContract.test.ts",
+    "apps/web/src/lib/missionCheckNoEnLeakPtContract.test.ts",
+    "apps/web/src/lib/statusToolFailedContract.test.ts",
+    "apps/web/src/lib/predStartEscIdentityPtContract.test.ts",
+    "apps/web/src/lib/menuDebuggerIdentityPtContract.test.ts",
+    "apps/web/src/lib/offlineHoldCmosIdentityPtContract.test.ts",
+    "apps/web/src/lib/shareErrScaleCpiPtContract.test.ts",
+    "apps/web/src/lib/homeBackupAlertNoLeakContract.test.ts",
+    "apps/web/src/lib/softlockTipEscapePtContract.test.ts",
+    "apps/web/src/lib/softlockResetCoverageContract.test.ts",
+    "apps/web/src/lib/unlockBlueprintsPtContract.test.ts",
+    "apps/web/src/lib/unlockMissionIdSyncContract.test.ts",
+    "apps/web/src/lib/unlockSyncMergedCompletionsContract.test.ts",
+    "apps/web/src/lib/mergedUnlockLockContract.test.ts",
+    "apps/web/src/lib/homeMergedCertProgressContract.test.ts",
+    "apps/web/src/lib/blankMissionSeedRestoreContract.test.ts",
+    "apps/web/src/lib/missionSeedResolveContract.test.ts",
+    "apps/web/src/lib/statusMissionTitleI18nContract.test.ts",
+    "apps/web/src/lib/pathHandoffI18nSeedContract.test.ts",
+    "apps/web/src/lib/labPathChromeI18nSeedContract.test.ts",
+    "apps/web/src/lib/relatedAndRailForceSeedContract.test.ts",
+    "apps/web/src/lib/resetAndStampI18nContract.test.ts",
+    "apps/web/src/lib/namedResourceI18nHomePathContract.test.ts",
+    "apps/web/src/lib/missionFailCoachI18nContract.test.ts",
+    "apps/web/src/lib/layersViaTipI18nContract.test.ts",
+    "apps/web/src/lib/predCoachBlurbI18nContract.test.ts",
+    "apps/web/src/lib/centerFailCoachI18nContract.test.ts",
+    "apps/web/src/lib/repModeCodeLabelI18nContract.test.ts",
+    "apps/web/src/lib/archIsaFactoryI18nContract.test.ts",
+    "apps/web/src/lib/palettePlaceStatusI18nContract.test.ts",
+    "apps/web/src/lib/selectStatusNameI18nContract.test.ts",
+    "apps/web/src/lib/layersAddFloorI18nContract.test.ts",
+    "apps/web/src/lib/layersFloorNameI18nContract.test.ts",
+    "apps/web/src/lib/pathHardnessAriaContract.test.ts",
+    "apps/web/src/lib/historyDiffI18nContract.test.ts",
+    "apps/web/src/lib/versionDiffEnrichI18nContract.test.ts",
+    "apps/web/src/lib/agentDraftDiffI18nContract.test.ts",
+    "apps/web/src/lib/homeSteamBrandI18nContract.test.ts",
+    "apps/web/src/lib/componentCopySeqMemContract.test.ts",
+    "apps/web/src/lib/designNamePlaceholderI18nContract.test.ts",
+    "apps/web/src/lib/missionSeedCmosCatalogContract.test.ts",
+    "apps/web/src/lib/unknownStarterSeedI18nContract.test.ts",
+    "apps/web/src/lib/starterSeedToastPtPolishContract.test.ts",
+    "apps/web/src/lib/coachReadyBridgePtContract.test.ts",
+    "apps/web/src/lib/blueprintPtKeyPhrasesContract.test.ts",
+    "apps/web/src/lib/blueprintModelAnswerI18nContract.test.ts",
+    "apps/web/src/lib/scaffoldNotAliasPtContract.test.ts",
+    "apps/web/src/lib/coachGrayFlipsI18nContract.test.ts",
+    "apps/web/src/lib/metaPhaseLabelI18nContract.test.ts",
+    "apps/web/src/lib/budgetFailStatusContract.test.ts",
+    "apps/web/src/lib/coreRunModeI18nContract.test.ts",
+    "apps/web/src/lib/coachMetricChipsI18nContract.test.ts",
+    "apps/web/src/lib/coachHitMissDomainI18nContract.test.ts",
+    "apps/web/src/lib/coachFaceLoadMemPtContract.test.ts",
+    "apps/web/src/lib/datapathCoachI18nContract.test.ts",
+    "apps/web/src/lib/pipeCoachTitleI18nContract.test.ts",
+    "apps/web/src/lib/hdlPinMicroTitleI18nContract.test.ts",
+    "apps/web/src/lib/microRvAnalogI18nContract.test.ts",
+    "apps/web/src/lib/setupHoldTitleToggleFpI18nContract.test.ts",
+    "apps/web/src/lib/ghostClearTitleI18nContract.test.ts",
+    "apps/web/src/lib/factoryDomainMemPtContract.test.ts",
+    "apps/web/src/lib/branchPcChipI18nContract.test.ts",
+    "apps/web/src/lib/stageNarrativeProgressI18nContract.test.ts",
+    "apps/web/src/lib/spineProgressLinePtContract.test.ts",
+    "apps/web/src/lib/syllabusHoursI18nContract.test.ts",
+    "apps/web/src/lib/coachStageNLabelI18nContract.test.ts",
+    "apps/web/src/lib/quizDomainHumanizeI18nContract.test.ts",
+    "apps/web/src/lib/debugDriveAssessPtContract.test.ts",
+    "apps/web/src/lib/foundryBrandPtContract.test.ts",
+    "apps/web/src/lib/pathPickerEnterI18nContract.test.ts",
+    "apps/web/src/lib/pathTopicChipI18nContract.test.ts",
+    "apps/web/src/lib/limpeVerbI18nContract.test.ts",
+    "apps/web/src/lib/boardLoanwordI18nContract.test.ts",
+    "apps/web/src/lib/spineLoanwordI18nContract.test.ts",
+    "apps/web/src/lib/scaleCopyBoardI18nContract.test.ts",
+    "apps/web/src/lib/clearChimeQuizI18nContract.test.ts",
+    "apps/web/src/lib/reviewPathLoanwordI18nContract.test.ts",
+    "apps/web/src/lib/pathChromeI18nContract.test.ts",
+    "apps/web/src/lib/finaleHeldoutI18nContract.test.ts",
+    "apps/web/src/lib/coachToastPathI18nContract.test.ts",
+    "apps/web/src/lib/perfLoanwordI18nContract.test.ts",
+    "apps/web/src/lib/chromeStudioI18nContract.test.ts",
+    "apps/web/src/lib/brandI18nContract.test.ts",
+    "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
+    "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
+    "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
+    "apps/web/src/lib/starlarkXnorContract.test.ts",
+    "apps/web/src/lib/rustXnorSimContract.test.ts",
+    "apps/web/src/lib/labCoachStatusI18nContract.test.ts",
+    "apps/web/src/lib/labCoachChipFaceContract.test.ts",
+    "apps/web/src/lib/labCoachStatusFaceContract.test.ts",
+    "apps/web/src/lib/coachLocaleCompleteContract.test.ts",
+    "apps/web/src/lib/effectivePredHardlineContract.test.ts",
+    "apps/web/src/lib/firstThirty.test.ts",
+    "apps/web/src/lib/quizPromptI18nContract.test.ts",
+    "apps/web/src/lib/foundryMasteryI18nContract.test.ts",
+    "apps/web/src/lib/strangerPanelTemplateContract.test.ts",
+    "apps/web/src/lib/achievementLocalePackContract.test.ts",
+    "apps/web/src/lib/achievementMapParityContract.test.ts",
+    "apps/web/src/lib/storeCapsuleChecklistContract.test.ts",
+    "apps/web/src/lib/shipChecklistContract.test.ts",
+    "apps/web/src/lib/pauseSupportFaqTipContract.test.ts",
+    "apps/web/src/lib/deckSoakSupportFaqContract.test.ts",
+    "apps/web/src/lib/i18nHomePtParityContract.test.ts",
+    "apps/web/src/lib/i18nCatalogParityContract.test.ts",
+    "apps/web/src/lib/lockGenericI18nContract.test.ts",
+    "apps/web/src/lib/quizSupportTipContract.test.ts",
+    "apps/web/src/lib/storeCapsuleSupportFaqContract.test.ts",
+    "apps/web/src/lib/examFailSupportFaqContract.test.ts",
+    "apps/web/src/lib/crashSupportFaqTipContract.test.ts",
+    "apps/web/src/lib/steamPackNoteShipCheckContract.test.ts",
+    "apps/web/src/lib/supportFaqDepotInAppNoteContract.test.ts",
+    "apps/web/src/lib/steamShipCheckScriptContract.test.ts",
+    "apps/web/src/lib/supportFaqMitLoopContract.test.ts",
+    "apps/web/src/lib/strangerPanelMitLoopContract.test.ts",
+    "apps/web/src/lib/soakSigningMitLoopContract.test.ts",
+    "apps/web/src/lib/achievementsDisplaySyncContract.test.ts",
+    "apps/web/src/lib/steamPackNoteHonestyContract.test.ts",
+    "apps/web/src/lib/steamVdfAppIdHonestyContract.test.ts",
+    "apps/web/src/lib/electronBuilderIdentityHonestyContract.test.ts",
+    "apps/web/src/lib/homeSteamCtaI18nContract.test.ts",
+    "apps/web/src/lib/steamEnvExampleHonestyContract.test.ts",
+    "apps/web/src/lib/setupAppIdDocHonestyContract.test.ts",
+    "apps/web/src/lib/foundryFloorI18nContract.test.ts",
+    "apps/web/src/lib/lensCoachLoanwordI18nContract.test.ts",
+    "apps/web/src/lib/setSteamAppIdScriptHonestyContract.test.ts",
+    "apps/web/src/lib/softlockResetLoanwordI18nContract.test.ts",
+    "apps/web/src/lib/packageSteamScriptsHonestyContract.test.ts",
+    "apps/web/src/lib/privacyCrashTipI18nContract.test.ts",
+    "apps/web/src/lib/ciSteamGateHonestyContract.test.ts",
+    "apps/web/src/lib/homeNetsRunI18nContract.test.ts",
+    "apps/web/src/lib/coreLabFailI18nContract.test.ts",
+    "apps/web/src/lib/questArchFactoriesI18nContract.test.ts",
+    "apps/web/src/lib/logicCraftStageI18nContract.test.ts",
+    "apps/web/src/lib/bossFinaleI18nContract.test.ts",
+    "apps/web/src/lib/blueprintTrackVerbI18nContract.test.ts",
+    "apps/web/src/lib/hardlineHazardI18nContract.test.ts",
+    "apps/web/src/lib/demoHazardBlueprintI18nContract.test.ts",
+    "apps/web/src/lib/seedIsaChromeI18nContract.test.ts",
+    "apps/web/src/lib/ioNetlistMissaoI18nContract.test.ts",
+    "apps/web/src/lib/wireShortcutCoachI18nContract.test.ts",
+    "apps/web/src/lib/canvasFanoutI18nContract.test.ts",
+    "apps/web/src/lib/spineEixoI18nContract.test.ts",
+    "apps/web/src/lib/loopQuenteWireUnitI18nContract.test.ts",
+    "apps/web/src/lib/emptyEndgameCopyI18nContract.test.ts",
+    "apps/web/src/lib/coachToastSpineCanvasI18nContract.test.ts",
+    "apps/web/src/lib/rootReadmeSteamBarContract.test.ts",
+    "apps/web/src/lib/foundryReadinessDocContract.test.ts",
+    "apps/web/src/lib/releaseScorecardContract.test.ts",
+    "apps/web/src/lib/freePlayHintI18nContract.test.ts",
+    "apps/web/src/lib/ciSteamSpineContract.test.ts",
+    "apps/web/src/lib/logisimImportReportI18nContract.test.ts",
+    "apps/web/src/lib/predShiftSuggestI18nContract.test.ts",
+    "apps/web/src/lib/supportFaqInAppContract.test.ts",
+    "apps/web/src/lib/supportFaqCollapsedContract.test.ts",
+    "apps/web/src/lib/supportFaqDocsCollapsedContract.test.ts",
+    "apps/web/src/lib/pauseOpensSupportFaqContract.test.ts",
+    "apps/web/src/lib/menuResetViaSupportContract.test.ts",
+    "apps/web/src/lib/menuSoftlockHelpLabelContract.test.ts",
+    "apps/web/src/lib/homeResetOpensSupportContract.test.ts",
+    "apps/web/src/lib/resetConfirmSupportCopyContract.test.ts",
+    "apps/web/src/lib/supportFaqHomeOrderContract.test.ts",
+    "apps/web/src/lib/homeSupportHashContract.test.ts",
+    "apps/web/src/lib/supportHashEntryPointsContract.test.ts",
+    "apps/web/src/lib/supportFaqSettingsOrderContract.test.ts",
+    "apps/web/src/lib/settingsSupportCrossLinkContract.test.ts",
+    "apps/web/src/lib/welcomeFreeplaySupportPointerContract.test.ts",
+    "apps/web/src/lib/supportFaqAchievementsLanguageContract.test.ts",
+    "apps/web/src/lib/examPrivacySupportPointerContract.test.ts",
+    "apps/web/src/lib/deckComfortSupportFaqContract.test.ts",
+    "apps/web/src/lib/pathChoiceSupportPointerContract.test.ts",
+    "apps/web/src/lib/offlinePracticeSupportPointerContract.test.ts",
+    "apps/web/src/lib/signingShipCheckContract.test.ts",
+    "apps/web/src/lib/crashBackupFailSupportPointerContract.test.ts",
+    "apps/web/src/lib/achievementsPathResetSupportPointerContract.test.ts",
+    "apps/web/src/lib/delayedPathPlaytimeSupportPointerContract.test.ts",
+    "apps/web/src/lib/spineLiveFaceSupportPointerContract.test.ts",
+    "apps/web/src/lib/certCompleteSupportPointerContract.test.ts",
+    "apps/web/src/lib/steamMitQualityBarSnapshotContract.test.ts",
+    "apps/web/src/lib/steamReadmeShipPathContract.test.ts",
+    "apps/web/src/lib/setSteamAppIdDisplayPackContract.test.ts",
+    "apps/web/src/lib/achievementToastBlurbContract.test.ts",
+  ];
+  const softOk = softContracts.filter((p) => exists(p));
+  if (softOk.length === softContracts.length) {
+    ok.push(`stranger-quality contracts ${softOk.length}/${softContracts.length}`);
+  } else {
+    warnings.push(
+      `stranger-quality contracts ${softOk.length}/${softContracts.length} (missing ${softContracts
+        .filter((p) => !exists(p))
+        .map((p) => p.split("/").pop())
+        .join(", ")})`,
+    );
+  }
+  // All lab *Coach.ts modules must be locale-aware (MIT BR dock)
+  try {
+    const coachFiles = readdirSync(join(root, "apps/web/src/lib")).filter((n) =>
+      n.endsWith("Coach.ts"),
+    );
+    const noLoc = [];
+    for (const name of coachFiles) {
+      const src = read(`apps/web/src/lib/${name}`);
+      if (!/LocaleId|locale\?:|from "\.\/i18n"/.test(src)) noLoc.push(name);
+    }
+    if (coachFiles.length >= 30 && noLoc.length === 0) {
+      ok.push(`lab coaches locale-complete ${coachFiles.length}/${coachFiles.length}`);
+    } else if (noLoc.length) {
+      warnings.push(`coaches missing locale: ${noLoc.slice(0, 8).join(", ")}`);
+    } else if (coachFiles.length < 30) {
+      warnings.push(`only ${coachFiles.length} coach modules found`);
+    }
+  } catch (e) {
+    warnings.push("coach locale scan failed: " + e.message);
+  }
+  // Lab coach status funnel must not scatter props.onStatus
+  try {
+    const dock = read("apps/web/src/editor/LabCoachDock.tsx");
+    const onStatusSites = (dock.match(/props\.onStatus/g) || []).length;
+    if (onStatusSites === 1 && dock.includes("localizeCoachFace(m, localeId())")) {
+      ok.push("lab coach status funnel localized");
+    } else if (onStatusSites > 1) {
+      warnings.push(`lab coach onStatus sites = ${onStatusSites} (want 1 funnel)`);
+    }
+  } catch {
+    /* optional */
+  }
+  if (exists("apps/web/docs/SOAK_PROTOCOL.md")) ok.push("web SOAK_PROTOCOL pointer present");
+  if (exists("apps/desktop/steam/SETUP_APPID.md")) ok.push("SETUP_APPID honesty doc present");
+} catch (e) {
+  warnings.push("pedagogy coverage check failed: " + e.message);
+}
+
+
+if (!blockers.some((b) => /AppID/i.test(b))) {
+  /* AppID clear — still need human gates */
+}
+next.push("Human Deck 2h soak + stranger panel (N≥10) before any 90%+ claim");
+
+
+// Root pnpm steam:ship-check convenience
+try {
+  const pkg = JSON.parse(read("package.json"));
+  const cmd = pkg.scripts?.["steam:ship-check"] || "";
+  if (/gate1-smoke/.test(cmd) && /steam-readiness/.test(cmd) && /deck-preflight/.test(cmd)) {
+    ok.push("pnpm steam:ship-check script present");
+  } else if (cmd) {
+    warnings.push("steam:ship-check script incomplete");
+  }
+} catch {
+  /* optional */
+}
+
+
+try {
+  if (exists("docs/CIRCUIT_FOUNDRY_READINESS.md")) {
+    const fr = read("docs/CIRCUIT_FOUNDRY_READINESS.md");
+    if (/steam:ship-check/.test(fr) && /not MIT credit/i.test(fr)) {
+      ok.push("foundry readiness doc links ship-check + MIT disclaimer");
+    } else {
+      warnings.push("foundry readiness doc missing ship-check or MIT disclaimer");
+    }
+  }
+} catch {
+  /* optional */
+}
+
+try {
+  if (exists("docs/release-scorecard.md")) {
+    const sc = read("docs/release-scorecard.md");
+    if (/not started/.test(sc) && /M1 Editor Core/.test(sc) && !/\*\*done\*\*/.test(sc)) {
+      warnings.push("release-scorecard.md still lists milestones as not started");
+    } else if (/steam:ship-check|gate1:smoke/.test(sc) && /STRANGER_PANEL|human only/i.test(sc)) {
+      ok.push("release-scorecard.md reflects product + Steam honesty");
+    }
+  }
+} catch {
+  /* optional */
+}
+
+try {
+  if (exists(".github/workflows/ci.yml")) {
+    const ci = read(".github/workflows/ci.yml");
+    const runs = [...ci.matchAll(/^\s*-?\s*run:\s*(.+)$/gm)].map((m) => m[1].trim());
+    const hasSpine = runs.some((r) => r === "pnpm spine:smoke");
+    const hasSteam = runs.some((r) => r === "pnpm steam:readiness");
+    const hasStrict = runs.some((r) => r.includes("steam:readiness:strict"));
+    if (hasSpine && hasSteam && !hasStrict) {
+      ok.push("CI runs spine:smoke + non-strict steam:readiness");
+    } else {
+      warnings.push("CI missing spine:smoke or non-strict steam:readiness");
+    }
+  }
+} catch {
+  /* optional */
+}
+
+try {
+  if (exists("apps/web/src/pages/HomePage.tsx")) {
+    const home = read("apps/web/src/pages/HomePage.tsx");
+    if (/data-home-support/.test(home) && /supportFaqItems/.test(home)) {
+      ok.push("home support FAQ teaser present");
+    } else {
+      warnings.push("home missing support FAQ teaser");
+    }
+  }
+} catch {
+  /* optional */
+}
+
+try {
+  if (exists("apps/web/docs/STEAM_MIT_QUALITY_BAR.md")) {
+    const qb = read("apps/web/docs/STEAM_MIT_QUALITY_BAR.md");
+    if (/838\+/.test(qb) && /1488\+/.test(qb) && /294\+/.test(qb) && /readyForNinetyPlusClaim/.test(qb) && /In-app support FAQ|supportFaqInAppContract/.test(qb)) {
+      ok.push("STEAM_MIT quality bar snapshot current");
+    } else {
+      warnings.push("STEAM_MIT quality bar snapshot stale vs automated spine");
+    }
+  }
+} catch {
+  /* optional */
+}
+
+try {
+  if (exists("apps/desktop/steam/README.md")) {
+    const rm = read("apps/desktop/steam/README.md");
+    if (/steam:ship-check/.test(rm) && /SHIP_CHECKLIST/.test(rm) && /data-home-support|In-app FAQ/i.test(rm)) {
+      ok.push("steam README ship-check + in-app FAQ path");
+    } else {
+      warnings.push("steam README missing ship-check or in-app FAQ");
+    }
+  }
+} catch {
+  /* optional */
+}
+
+try {
+  if (exists("README.md")) {
+    const rr = read("README.md");
+    if (/steam:ship-check/.test(rr) && /SUPPORT_FAQ/.test(rr) && /In-app|in-app/.test(rr)) {
+      ok.push("root README support FAQ + ship-check");
+    } else {
+      warnings.push("root README missing support FAQ or ship-check");
+    }
+  }
+} catch {
+  /* optional */
+}
+
+try {
+  if (exists("apps/desktop/steam/SHIP_CHECKLIST.md")) {
+    const sh = read("apps/desktop/steam/SHIP_CHECKLIST.md");
+    if (/steam:ship-check/.test(sh) && /data-home-support/.test(sh) && /data-settings-support/.test(sh)) {
+      ok.push("SHIP_CHECKLIST in-app FAQ + ship-check");
+    } else {
+      warnings.push("SHIP_CHECKLIST missing in-app FAQ markers");
+    }
+  }
+} catch {
+  /* optional */
+}
+
+try {
+  if (exists("apps/desktop/steam/STRANGER_PANEL.csv")) {
+    const csv = read("apps/desktop/steam/STRANGER_PANEL.csv");
+    if (/found_support_faq/.test(csv) && /critical_softlock/.test(csv)) {
+      ok.push("stranger panel CSV tracks Support FAQ find");
+    } else {
+      warnings.push("stranger panel CSV missing found_support_faq");
+    }
+  }
+} catch {
+  /* optional */
+}
+
+try {
+  if (exists("apps/desktop/steam/SUPPORT_FAQ.md")) {
+    const faq = read("apps/desktop/steam/SUPPORT_FAQ.md");
+    if (/Also in-app|in-app/i.test(faq) && /Support/i.test(faq)) {
+      ok.push("SUPPORT_FAQ.md notes in-app Support surface");
+    } else {
+      warnings.push("SUPPORT_FAQ.md missing in-app Support note");
+    }
+  }
+} catch {
+  /* optional */
+}
+
+try {
+  if (exists("apps/desktop/steam/SETUP_APPID.md")) {
+    const su = read("apps/desktop/steam/SETUP_APPID.md");
+    if (/steam:ship-check/.test(su)) ok.push("SETUP_APPID.md links steam:ship-check");
+    else warnings.push("SETUP_APPID.md missing steam:ship-check");
+  }
+} catch {
+  /* optional */
+}
+
+try {
+  if (exists("apps/desktop/steam/SIGNING.md")) {
+    const sg = read("apps/desktop/steam/SIGNING.md");
+    if (/steam:ship-check/.test(sg)) ok.push("SIGNING.md links steam:ship-check");
+    else warnings.push("SIGNING.md missing steam:ship-check");
+  }
+} catch {
+  /* optional */
+}
+
+try {
+  if (exists("apps/desktop/steam/ENV.example")) {
+    const ev = read("apps/desktop/steam/ENV.example");
+    if (/steam:ship-check/.test(ev) && /VITE_STEAM_APP_ID/.test(ev)) {
+      ok.push("ENV.example documents AppID + ship-check");
+    } else {
+      warnings.push("ENV.example missing ship-check or VITE_STEAM_APP_ID");
+    }
+  }
+} catch {
+  /* optional */
+}
+const report = {
+  ts: new Date().toISOString(),
+  appId,
+  achievementMappings: mapCount,
+  readyForPublicDepot: blockers.length === 0,
+  readyForNinetyPlusClaim: false, // always false until humans sign soak — never auto-claim
+  blockers,
+  warnings,
+  ok,
+  humanGates,
+  next,
+  note: "Human Deck/stranger 2h soak still required before 90%+ review claims. readyForNinetyPlusClaim stays false in automation.",
+};
+const outDir = join(root, ".local");
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, "steam-readiness.json"), JSON.stringify(report, null, 2));
+
+console.log("Circuit Studio · Steam readiness");
+for (const x of ok) console.log("  OK   ", x);
+for (const x of warnings) console.log("  WARN ", x);
+for (const x of blockers) console.log("  BLOCK", x);
+if (next.length) {
+  console.log("Next:");
+  for (const x of next) console.log("  →", x);
+}
+console.log(
+  report.readyForPublicDepot
+    ? "Depot gates: CLEAR (signing/soak still human — 90%+ NOT claimable yet)"
+    : "Depot gates: BLOCKED",
+);
+console.log("90%+ claim gate: NOT CLEAR (human soak required)");
+console.log("Wrote .local/steam-readiness.json");
+
+if (strict && blockers.length) process.exit(2);

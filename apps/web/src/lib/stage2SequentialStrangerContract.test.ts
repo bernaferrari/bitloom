@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { CURRICULUM_STAGES, nextLabPathStep } from "./curriculumStages";
+import { missionById, modelBlueprintAnswer, scoreBlueprintAnswer } from "./missions";
+import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+const appCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
+// include coach CTAs
+const appAll = app + "\n" + appCoach;
+
+
+const stage1Done = [
+  ...CERTIFICATION_CAPSULE_IDS,
+  "sf.alu-or",
+  "sf.kmap2",
+  "sf.pla-sop",
+  "sf.shift2",
+];
+
+describe("Stage-2 sequential stranger path", () => {
+  it("lab path counter4 → gray2 → setup-hold → uart-shift → alu-w4", () => {
+    const s2 = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
+    expect(s2.labPath).toEqual([
+      "sf.counter4",
+      "sf.gray2",
+      "sf.setup-hold",
+      "sf.uart-shift",
+    ]);
+    expect(s2.bossId).toBe("sf.uart-shift");
+    expect(missionById("sf.counter4")?.scaffold).toBe("living");
+    expect(missionById("sf.gray2")?.scaffold).toBe("living");
+    const sh = missionById("sf.setup-hold")!;
+    expect(sh.scaffold).toBe("blueprint");
+    expect(scoreBlueprintAnswer(modelBlueprintAnswer(sh.blueprint!), sh.blueprint!).ok).toBe(
+      true,
+    );
+    expect(missionById("sf.uart-shift")?.seed).toBe("uart-shift");
+    expect(nextLabPathStep(stage1Done, "sf.counter4")).toBe("sf.gray2");
+    expect(
+      nextLabPathStep(
+        [...stage1Done, "sf.counter4", "sf.gray2", "sf.setup-hold", "sf.uart-shift"],
+        "sf.uart-shift",
+      ),
+    ).toBe("sf.alu-w4");
+    expect(CURRICULUM_STAGES.find((s) => s.id === "width")?.labPath[0]).toBe("sf.alu-w4");
+    expect(appAll).toMatch(/sf\.counter4/);
+    expect(appAll).toMatch(/sf\.uart-shift/);
+  });
+});

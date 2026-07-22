@@ -1,0 +1,65 @@
+
+import { describe, expect, it } from "vitest";
+import { missionById, scoreBlueprintAnswer, buildScaffoldHint } from "./missions";
+import {
+  nextLabPathStep,
+  stageClearEvent,
+  firstLabPathStep,
+  CURRICULUM_STAGES,
+} from "./curriculumStages";
+import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
+import { blueprintMisses } from "./steamBridge";
+
+const prior = [
+  ...CERTIFICATION_CAPSULE_IDS,
+  "sf.alu-or",
+  "sf.kmap2",
+  "sf.pla-sop",
+  "sf.shift2",
+  "sf.counter4",
+  "sf.gray2",
+  "sf.setup-hold",
+  "sf.uart-shift",
+  "sf.alu-w4",
+  "sf.add-w4",
+  "sf.reg-w4",
+  "sf.alu-w8",
+  "sf.datapath1",
+  "sf.branch-pc",
+  "sf.regfile2",
+];
+
+describe("sf.handshake structure boss", () => {
+  it("is blueprint boss after regfile2", () => {
+    const st = CURRICULUM_STAGES.find((s) => s.id === "structure")!;
+    expect(st.bossId).toBe("sf.handshake");
+    expect(st.labPath[3]).toBe("sf.handshake");
+    expect(nextLabPathStep(prior, "sf.regfile2")).toBe("sf.handshake");
+    const m = missionById("sf.handshake")!;
+    expect(m.scaffold).toBe("blueprint");
+    expect(m.blueprint!.minPhrases).toBeGreaterThanOrEqual(4);
+    expect(buildScaffoldHint(m)).toMatch(/ready|valid|backpressure/i);
+  });
+
+  it("accepts ready/valid answer; rejects fluff", () => {
+    const m = missionById("sf.handshake")!;
+    const good = scoreBlueprintAnswer(
+      "Transfer fires when ready AND valid both true. Backpressure: consumer drops ready so producer stalls and holds data. Bare wire without ready is unsafe across modules.",
+      m.blueprint!,
+    );
+    expect(good.ok).toBe(true);
+    expect(good.hits.length).toBeGreaterThanOrEqual(4);
+    const bad = scoreBlueprintAnswer("just connect the wires bro", m.blueprint!);
+    expect(bad.ok).toBe(false);
+    expect(blueprintMisses("just connect the wires bro", m.blueprint!.keyPhrases).length).toBeGreaterThan(0);
+  });
+
+  it("structure clears into rv32i_build on rv-decode", () => {
+    const before = prior;
+    const after = [...prior, "sf.handshake"];
+    const ev = stageClearEvent(before, after)!;
+    expect(ev.cleared.id).toBe("structure");
+    expect(ev.next?.id).toBe("rv32i_build");
+    expect(firstLabPathStep(ev.next!)).toBe("sf.rv-decode");
+  });
+});

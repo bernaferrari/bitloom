@@ -1,0 +1,15 @@
+[package]
+name = "starlark-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Hermetic Starlark generator runtime for Circuit Studio"
+
+[dependencies]
+anyhow = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+starlark = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

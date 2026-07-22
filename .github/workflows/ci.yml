@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.10.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - name: gate1-smoke
+        run: pnpm gate1:smoke
+      - name: spine-smoke
+        run: pnpm spine:smoke
+      - name: steam-readiness
+        # Non-strict only. Strict AppID gate stays a human/release step, not PR CI.
+        run: pnpm steam:readiness
+      - name: soak-gate1
+        run: pnpm soak:gate1 2

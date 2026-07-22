@@ -1,0 +1,51 @@
+
+import { describe, expect, it } from "vitest";
+import { missionById, scoreBlueprintAnswer, buildScaffoldHint } from "./missions";
+import { nextLabPathStep, firstLabPathStep, CURRICULUM_STAGES } from "./curriculumStages";
+import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
+import { blueprintMisses } from "./steamBridge";
+
+const prior = [
+  ...CERTIFICATION_CAPSULE_IDS,
+  "sf.alu-or",
+  "sf.kmap2",
+  "sf.pla-sop",
+  "sf.shift2",
+  "sf.counter4",
+  "sf.gray2",
+  "sf.setup-hold",
+  "sf.uart-shift",
+  "sf.alu-w4",
+  "sf.add-w4",
+  "sf.reg-w4",
+  "sf.alu-w8",
+];
+
+describe("sf.datapath1 structure lab open", () => {
+  it("is blueprint first lab after width", () => {
+    const st = CURRICULUM_STAGES.find((s) => s.id === "structure")!;
+    expect(firstLabPathStep(st)).toBe("sf.datapath1");
+    expect(nextLabPathStep(prior, "sf.alu-w8")).toBe("sf.datapath1");
+    const m = missionById("sf.datapath1")!;
+    expect(m.scaffold).toBe("blueprint");
+    expect(m.blueprint!.minPhrases).toBeGreaterThanOrEqual(6);
+    expect(buildScaffoldHint(m)).toMatch(/IF|ID|EX|critical/i);
+  });
+
+  it("accepts five-stage map; rejects fluff", () => {
+    const m = missionById("sf.datapath1")!;
+    const good = scoreBlueprintAnswer(
+      "IF fetch instruction from imem[PC]. ID decode and register read. EX ALU operate. MEM data memory access. WB writeback to regfile. Clock period is the critical path of the slowest instruction.",
+      m.blueprint!,
+    );
+    expect(good.ok).toBe(true);
+    expect(good.hits.length).toBeGreaterThanOrEqual(6);
+    const bad = scoreBlueprintAnswer("cpu does stuff with wires", m.blueprint!);
+    expect(bad.ok).toBe(false);
+    expect(blueprintMisses("cpu does stuff with wires", m.blueprint!.keyPhrases).length).toBeGreaterThan(0);
+  });
+
+  it("next after datapath1 is branch-pc", () => {
+    expect(nextLabPathStep([...prior, "sf.datapath1"], "sf.datapath1")).toBe("sf.branch-pc");
+  });
+});

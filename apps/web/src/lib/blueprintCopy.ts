@@ -1,0 +1,176 @@
+/** Locale overlays for blueprint desk prompts (static MIT reviews). */
+import type { LocaleId } from "./i18n";
+
+export type BlueprintCopy = { prompt: string; hint?: string };
+
+const PT: Record<string, BlueprintCopy> = {
+  "sf.and": {"prompt": "Preencha Y para (A,B)=(1,0) no papel. Qual único flip de entrada liga Y a partir desse estado?", "hint": "Y é 1 só quando ambas entradas são 1."},
+  "sf.blink": {"prompt": "Sem rodar simulador: se A é 1, qual é Y num inversor? Em uma frase, por quê?", "hint": "Y é o complemento de A."},
+  "sf.cache-hit": {"prompt": "Cache direct-mapped: o que se compara (tag)? Por que bit valid? Num miss, o que acontece antes de servir a CPU?", "hint": "Tag+valid; miss busca bloco."},
+  "sf.cla-idea": {"prompt": "Para o bit i, defina Gi e Pi. Por que CLA calcula Cout mais rápido que ripple?", "hint": "Gi=Ai Bi; Pi=Ai⊕Bi; árvore em vez de ripple."},
+  "sf.cmos-inv": {"prompt": "Para um inversor CMOS estático: qual device está on quando A=1? Qual é Y? Por que a rede deve ser inversora?", "hint": "nMOS on puxa Y a 0; rede unitária CMOS é inversora."},
+  "sf.cmos-nand": {"prompt": "Por que AND não pode ser uma única porta CMOS estática? Como se obtém AND a partir de NAND?", "hint": "AND = NAND + inversor."},
+  "sf.code-and": {"prompt": "Se um bloco de código é def f(a,b,c)->(y,z), quantos pinos de entrada e de saída aparecem?", "hint": "3 entradas, 2 saídas — portas seguem a assinatura."},
+  "sf.cpi-reflect": {"prompt": "Se a cada 5 instruções há load-use com uma bolha, o que acontece com o CPI vs 1,0 ideal? Cite uma mitigação.", "hint": "CPI ≈ 1 + taxa_de_pausa. Encaminhamento ajuda; load-use ainda pode bolhar."},
+  "sf.datapath1": {"prompt": "CPU de ciclo único estilo MIPS: o que IF busca? Onde leem registradores? O que EX calcula? Por que o clock cobre o pior caminho?", "hint": "IF=imem[PC]; caminho longo manda no clock."},
+  "sf.fp-order": {"prompt": "Em IEEE-754 binary32: o que codificam sinal, expoente e fração? Por que comparar bits como inteiro signed erra a ordem?", "hint": "Expoente viesado; NaN unordered; −0/+0."},
+  "sf.fsm-door": {"prompt": "Uma trava deve abrir só depois dos bits 1 então 0 em A. Por que uma tabela verdade A→Y não basta? O que o estado adiciona?", "hint": "Combinacional não lembra o passado; estado carrega história."},
+  "sf.gate1-boss": {"prompt": "FINAL ESTÁTICO — sem simulação. 1) De Morgan: reescreva NOT(A AND B). 2) FETs do NAND2 CMOS estático? 3) Por que segurar Y entre ciclos precisa de registrador? 4) Se VOL=0.5 e VIH=3.5, VOH=3.0 é legal?", "hint": "¬(A∧B)=¬A∨¬B; 4 FETs; registrador=estado; VOH<VIH ilegal."},
+  "sf.half-add": {"prompt": "Para A=1,B=1: Soma=? Carry/vai-um=? Por que Soma e Carry/vai-um nunca podem ser ambos 1 num meio-somador?", "hint": "Soma=A⊕B, Carry/vai-um=A∧B."},
+  "sf.handshake": {"prompt": "Num handshake ready/valid: quando ocorre transferência? Quem trava sob contrapressão?", "hint": "Transfere quando ready∧valid; produtor segura dados se ready cair."},
+  "sf.kmap2": {"prompt": "Verdade: Y=1 para AB em {01,10,11}. Descreva o K-map 2-var. Quais células agrupam? Que expressão sai?", "hint": "Grupos dão Y=A+B."},
+  "sf.meta-sync": {"prompt": "O que é metaestabilidade num FF? Por que violar setup/hold aumenta a chance? Como dois flops ajudam?", "hint": "Segundo FF amostra após resolução; MTBF sobe."},
+  "sf.or-static": {"prompt": "Complete mentalmente a tabela OR. Quando Y=0? Dê o dual de De Morgan de OR com NOT e AND.", "hint": "Y=0 só se A=B=0. A∨B = ¬(¬A ∧ ¬B)."},
+  "sf.path-synth": {"prompt": "1) Como mux implementa seleção de operação da ALU? 2) Tmin ≥ t_clk-q + t_pd + t_setup. 3) Nomeie um risco e um conserto.", "hint": "Estrutura, timing, pipeline."},
+  "sf.pipe-hazard": {"prompt": "lw x1,0(x2); add x3,x1,x4 em pipe 5 estágios sem bypass. Por que pausa? O que o encaminhamento conserta?", "hint": "Load chega em MEM; EX precisa antes."},
+  "sf.rv-explain": {"prompt": "No esqueleto: o que o PC endereça? O que a IMEM devolve? Qual estágio lê o banco de regs? Quando escreve?", "hint": "Fetch→decode/read→execute→memory→writeback."},
+  "sf.setup-hold": {"prompt": "FF: t_setup=80ps, t_hold=25ps, t_clk-q=40ps. Lógica 100–300ps. (1) Período mín? (2) Hold ok se t_cd=20ps?", "hint": "Tmin ≥ clk-q + pdmax + setup; hold vs contaminação."},
+  "sf.voltage": {"prompt": "Se VOL máx=0,5V e VOH mín=4,0V, 0,4V é um 0 válido? 2,0V é válido? Um driver com VOH=3,5V pode dirigir um receptor com VIH mín=4,0V?", "hint": "0 válido abaixo de VOL; inválido entre limiares; VOH ≥ VIH."},
+  "sf.x86-micro": {"prompt": "Por que decode x86 é mais difícil que RV32I? Mencione comprimento, prefixos e micro-ops.", "hint": "RV 32-bit fixo; x86 precisa length decoder."},
+
+
+  "sf.alu-bit": {"prompt": "Uma fatia de ALU pode calcular SOMA=A⊕B ou repassar B. Em uma frase cada: (1) o que OP seleciona, (2) por que um mux após o XOR basta nesta fatia, (3) o que uma ALU mais larga reutiliza.", "hint": "OP escolhe caminho; mux após XOR; fatias se repetem na largura."},
+  "sf.rv-decode": {"prompt": "Lanes de opcode RV32I vs um monte de portas: nomeie os campos que guiam enables de ALU/RF/DMEM, e um erro de decode que corrompe o WB em silêncio.", "hint": "opcode/funct/rd/rs/imm → controles; WB enable errado corrompe regs."},
+  "sf.rv32i-sum": {"prompt": "Lab central Soma 1..3 termina com x5=6. Explique o loop: quais regs guardam a soma e a contagem, e o que faria x5 errado se WB estivesse desligado.", "hint": "Soma e contador em regs; sem WB a soma não grava."},
+
+  "sf.mux21": {"prompt": "Um mux 2:1 escolhe A quando S=0 e B quando S=1. Sem desenhar portas: (1) escreva Y como expressão booleana, (2) o que falha se S flutuar, (3) cite um lugar onde a CPU usa mux.", "hint": "Y=(¬S∧A)∨(S∧B); S flutuante → X; PC/ALU/WB usam mux."},
+  "sf.full-add": {"prompt": "Somador completo: Soma=A⊕B⊕Cin, Cout=maioria(A,B,Cin). Em uma frase cada: por que dois XORs para Soma e como Cout se liga aos carries do meio-somador.", "hint": "Dois meio-somadores + OR no carry; Soma é xor em cadeia."},
+  "sf.cmp-eq": {"prompt": "Igualdade de bits A e B: por que XNOR (ou NOT de XOR) é a porta natural, e o que igualdade multi-bit faz com esses iguais por bit?", "hint": "Y=¬(A⊕B); multi-bit AND de iguais."},
+  "sf.reg-hold": {"prompt": "Um registrador amostra D na subida do CLK e depois segura Q. O que ainda vale para Q se D mudar com CLK=0? Por que isso importa em pipelines?", "hint": "Q segura até a próxima borda; estágios isolam valores."},
+  "sf.sr-nor": {"prompt": "Latch SR NOR cruzado: qual entrada força Q=1, qual força Q=0, e por que S=R=1 é proibido na forma NOR clássica?", "hint": "S seta, R reseta; S=R=1 luta e quebra complementaridade."},
+  "sf.edge-rise": {"prompt": "Detector de borda de subida: Y pulsa quando A sobe. Por que precisa de uma cópia atrasada de A, e que combinação de portas faz um pulso de um ciclo?", "hint": "Reg atrasa A; Y=A∧¬prev."},
+  "sf.counter2": {"prompt": "Contador binário de 2 bits: escreva equações de próximo estado para Q1Q0 (LSB alterna a cada borda; MSB quando LSB era 1). Por que um laço só combinacional não é contador?", "hint": "D0=¬Q0; D1=Q0⊕Q1; precisa estado/clock."},
+  "sf.branch-pc": {"prompt": "Mux de próximo PC: NEXT = TAKEN ? TGT : PC+4. Nomeie as duas fontes, o que TAKEN significa num branch, e uma razão pela qual erro de predição dói no CPI.", "hint": "PC+4 vs alvo; TAKEN=branch tomado; flush/pausa sobe CPI."},
+  "sf.mutex-light": {"prompt": "Verifique one-hot de lâmpadas: por que exatamente uma de G/Y/R deve estar acesa, e que teste booleano pega multi-hot ou todas apagadas com segurança?", "hint": "Mutex: um termo true; some XOR/popcount==1."},
+  "sf.shift-reg": {"prompt": "Dois registradores em série compartilham CLK: após uma borda de subida, para onde foi o bit que estava em D do primeiro? Após duas bordas?", "hint": "1ª borda → Q0; 2ª → Q1; shift/pipeline."},
+
+  "sf.fsm-toggle": {"prompt": "Flip-flop T: na subida do CLK, Q ← T⊕Q. Por que T=0 segura e T=1 alterna? Por que o XOR deve alimentar um registrador e não um laço só combinacional?", "hint": "T=0 → Q; T=1 → ¬Q; estado precisa de clock."},
+  "sf.timing-delay": {"prompt": "NOT com atraso: Y fica no valor antigo até o delay passar. O que uma sim de atraso zero esconde, e por que corridas de timing ligam para contamination delay?", "hint": "Valor velho permanece; hold/race usam t_cd."},
+  "sf.alu-w4": {"prompt": "Fatia ALU 4 bits: Y = OP ? (A|B) : (A^B). Como o desenho bit-sliced reutiliza o esquema de 1 bit, e que controle deve ser idêntico em todos os bits?", "hint": "Mesmo OP em todas as fatias; XOR vs OR."},
+  "sf.add-w4": {"prompt": "Somador ripple 4 bits: explique como Cout do bit i vira Cin do i+1 e por que o caminho crítico cresce com a largura. Nomeie uma ideia mais rápida.", "hint": "Carry em cadeia; CLA/lookahead encurta."},
+  "sf.reg-w4": {"prompt": "Banco de regs 4 slots de 1 bit: SEL escolhe o slot, WE+CLK escreve. O que se lê com WE=0, e por que o decode de SEL precisa ser seguro one-hot?", "hint": "Leitura do slot SEL; write enable por slot."},
+  "sf.alu-w8": {"prompt": "ALU 8 bits via CODE/bus: a mesma história de OP do 1 bit, em vetores. Que bugs só aparecem na largura (ordem de bits, conexões parciais)?", "hint": "Endian/fatias; OP comum; buses completos."},
+  "sf.rv32i-build": {"prompt": "Esqueleto PC→IMEM→RF→ALU→DMEM→WB: nomeie a função de cada estágio numa palavra e um fio que, se cortado, impede Sum 1..3 de gravar x5.", "hint": "Fetch/decode/exec/mem/wb; WE/WB críticos."},
+  "sf.shift2": {"prompt": "Shift left 2 bits por mux: Y = S ? {A0,0} : {A1,A0}. Por que shift por mux é comum em ALUs, e o que se perde na saída esquerda?", "hint": "S escolhe caminho; LSB ganha 0; MSB sai."},
+  "sf.gray2": {"prompt": "Contador Gray 2 bits: só um bit muda por passo. Por que isso ajuda interfaces assíncronas, e dê D0/D1 em termos de Q?", "hint": "Um bit por transição; D0=¬Q1, D1=Q0 típico."},
+  "sf.pla-sop": {"prompt": "Maioria em SOP: Y=AB+AC+BC. Por que PLA encaixa bem, e quantos produtos no mínimo?", "hint": "Três produtos OR-ados; plano AND + plano OR."},
+  "sf.uart-shift": {"prompt": "Shift estilo UART 3 bits: Q0←SI, Q1←Q0, Q2←Q1 a cada borda de subida. Após 3 bordas, onde está o primeiro bit amostrado? Por que amostrar no meio do bit em UARTs reais?", "hint": "Primeiro bit chega em Q2; meio-bit evita borda."},
+  "sf.regfile2": {"prompt": "Banco de regs 2 slots: WE+SEL+CLK escreve, Q lê SEL. Contraste com dois registradores independentes que sempre atualizam.", "hint": "Só o slot SEL grava; leitura multiplexada."},
+  "sf.alu-or": {"prompt": "Y=(A⊕B) se OP=0 senão (A∨B). Conte o controle: uma unidade de op, um select. Quando OR substituiria ADD numa ALU didática?", "hint": "OP→mux; lógica vs aritmética."},
+  "sf.counter4": {"prompt": "Contador 4 bits: como a cadeia de enable (alterna quando bits baixos são 1) generaliza o caso 2 bits? Por que não fazer gate de clock em cada bit sem cuidado?", "hint": "T_i = AND dos bits baixos; skew/hazard."},
+  "sf.add2": {"prompt": "Ripple 2 bits: S0/C0 do meio/completo do LSB, depois S1/Cout. Escreva Cout em gera/propaga (G/P) ou nas portas que usou.", "hint": "Carry encadeado; Cout do estágio alto."},
+  "sf.mem-bit": {"prompt": "Célula com habilitação de escrita: D=(WE∧Din)∨(¬WE∧Q) num registrador. Por que isso é um mux, e o que acontece com WE=0 numa borda?", "hint": "Mux segura Q; WE=0 → hold."},
+  "sf.ring3": {"prompt": "Anel one-hot 3 bits: semente 100 e rotaciona a cada borda de subida. Por que evitar multi-hot ilegal, e como ressemear com segurança?", "hint": "Um 1 circula; reset/semente se corromper."},
+  "sf.jk-ff": {"prompt": "JK via D=(J∧¬Q)∨(¬K∧Q). Mapeie combos J/K para hold/set/reset/toggle (manter/setar/zerar/alternar). Por que JK é mais rico que D puro para ensinar entradas de FSM?", "hint": "00 hold/manter, 10 set, 01 reset, 11 toggle."},
+  "sf.dec24": {"prompt": "Decodificador 2-para-4: one-hot Y0..Y3 a partir de A,B. Escreva os quatro minterms e um uso em decode de endereço de memória.", "hint": "Y0=¬A¬B … Y3=AB; chip select."},
+  "sf.pri-enc": {"prompt": "Encoder de prioridade: A ganha de B. Explique Y1=A, Y0=¬A∧B, V=A∨B e o que V significa para “sem pedido”.", "hint": "A prioritário; V=0 ⇒ idle."},
+  "sf.cmp-gt": {"prompt": "1 bit A>B é A∧¬B. Como montar > unsigned multi-bit a partir do MSB e igualdade dos bits altos?", "hint": "MSB decide; se iguais, desce."},
+  "sf.setup-live": {"prompt": "Janela de captura: Q segue D só no 0→1. Por que D deve estar estável antes da borda (setup) e por que mudar D com CLK=1 não pode corromper Q?", "hint": "Setup antes da borda; nível alto não amostra de novo."},
+  "sf.traffic": {"prompt": "Lâmpadas a partir de Q1Q0: G=¬Q1¬Q0, Y=¬Q1Q0, R=Q1. Por que codificar fases em estado binário e decodificar para lâmpadas one-hot?", "hint": "Estado compacto; saídas one-hot amigáveis."},
+  "sf.seq-10": {"prompt": "Detector Mealy do padrão 10: Y=1 quando prev A era 1 e agora A é 0. Contraste saídas Mealy (entrada+estado) vs Moore (só estado).", "hint": "Mealy usa entrada atual; Moore só estado."},
+  "sf.rom-lut": {"prompt": "ROM/LUT de Y=A⊕B: quais linhas de endereço são A,B e quais linhas guardam 1? Por que LUTs são o tecido de FPGAs?", "hint": "Endereço=entradas; 01 e 10 → 1; função programável."},
+};
+
+
+/** Extra PT anchors so static desk answers in Portuguese still clear. */
+const PT_KEY_PHRASES: Record<string, string[]> = {
+  "sf.add-w4": ["ripple", "propagação", "propagacao", "cout", "vai-um", "cin", "carry", "vai um", "critical", "crítico", "critico", "path", "caminho", "cla", "lookahead", "width", "largura", "sum", "soma", "bit"],
+  "sf.add2": ["ripple", "propagação", "propagacao", "cout", "vai-um", "carry", "vai um", "half", "full"],
+  "sf.alu-or": ["xor", "ou exclusivo", "mux", "seleciona", "escolhe", "select", "alu", "logic", "op"],
+  "sf.alu-w4": ["slice", "fatia", "bit", "xor", "ou exclusivo", "mux", "seleciona", "escolhe", "reuse", "reuso", "control", "controle", "width", "largura", "op"],
+  "sf.alu-w8": ["width", "largura", "bus", "barramento", "vector", "vetor", "bit", "order", "ordem", "code", "código", "codigo", "xor", "ou exclusivo", "slice", "fatia", "op"],
+  "sf.and": ["ambas", "ambos", "os dois", "as duas", "and", "somente quando", "só quando", "so quando", "both"],
+  "sf.blink": ["não", "nao", "inverte", "inversor", "complemento", "complementa", "oposto", "oposta", "zero", "not", "invert", "complement", "opposite"],
+  "sf.branch-pc": ["mux", "seleciona", "escolhe", "taken", "tomado", "target", "alvo", "plus", "mais", "branch", "desvio", "stall", "parada", "bolha", "flush", "cpi", "next", "pc"],
+  "sf.cache-hit": ["tag", "valid", "válido", "valido", "compare", "miss", "falha", "hit", "acerto", "memory", "memória", "memoria", "line", "block", "write", "escrita", "escreve", "fetch", "busca", "index"],
+  "sf.cla-idea": ["generate", "gera", "propagate", "propaga", "parallel", "paralelo", "depth", "profundidade", "log", "ripple", "propagação", "propagacao", "carry", "vai-um", "vai um"],
+  "sf.cmos-inv": ["nmos", "pmos", "puxa", "zero", "inversora", "inversor", "complementar", "n-mos", "ground", "gnd", "invert", "complement", "pmos off", "off"],
+  "sf.cmos-nand": ["nand", "inversor", "and", "invert", "non-inverting", "not", "não", "nao", "inverte", "inverter", "complement"],
+  "sf.cmp-eq": ["igual", "iguais", "xnor", "xor", "ou exclusivo", "not", "não", "nao", "inverte", "inversor", "equal", "and", "ambas", "ambos", "bits", "same"],
+  "sf.cmp-gt": ["greater", "maior", "not", "não", "nao", "inverte", "inversor", "and", "ambas", "ambos", "msb", "equal", "unsigned", "sem sinal", "compare"],
+  "sf.code-and": ["código", "codigo", "função", "funcao", "portas", "three", "três", "tres", "two", "dois", "duas", "input", "entrada", "output", "saída", "saida"],
+  "sf.counter2": ["toggle", "alterna", "not", "não", "nao", "inverte", "inversor", "xor", "ou exclusivo", "register", "registrador", "reg", "state", "estado", "clock", "clk", "relógio", "relogio", "next", "edge", "borda"],
+  "sf.counter4": ["enable", "habilita", "toggle", "alterna", "chain", "cadeia", "and", "ambas", "ambos", "count", "clock", "clk", "relógio", "relogio"],
+  "sf.cpi-reflect": ["cpi", "stall", "parada", "bolha", "bubble", "load", "carga", "leitura", "forward", "adiantamento", "encaminha", "ideal", "1.2", "fraction", "fração", "fracao", "hazard", "risco", "use", "uso", "cannot"],
+  "sf.datapath1": ["fetch", "busca", "decode", "decodifica", "decod", "register", "registrador", "reg", "alu", "memory", "memória", "memoria", "writeback", "escrita", "clock", "clk", "relógio", "relogio", "critical", "crítico", "critico", "instruction", "instrução", "instrucao", "pc", "mem"],
+  "sf.dec24": ["decode", "decodifica", "decod", "one", "uma", "hot", "quente", "one-hot", "one hot", "minterm", "mintermo", "address", "endereço", "endereco", "and", "ambas", "ambos"],
+  "sf.edge-rise": ["delay", "atraso", "register", "registrador", "reg", "and", "ambas", "ambos", "not", "não", "nao", "inverte", "inversor", "pulse", "pulso", "edge", "borda", "prev", "anterior", "rising", "sample", "amostra"],
+  "sf.fp-order": ["sign", "sinal", "exponent", "expoente", "fraction", "fração", "fracao", "mantissa", "nan", "bias", "vies", "viés", "integer", "inteiro", "order", "ordem", "compare", "infinity"],
+  "sf.fsm-door": ["estado", "fsm", "transição", "transicao", "state", "memory", "memória", "memoria", "register", "registrador", "reg", "history", "previous", "sequential"],
+  "sf.fsm-toggle": ["toggle", "alterna", "estado", "xor", "ou exclusivo", "hold", "segura", "retenção", "retencao", "register", "registrador", "reg", "clock", "clk", "relógio", "relogio", "edge", "borda", "state", "loop"],
+  "sf.full-add": ["soma", "vai-um", "cin", "maioria", "xor", "ou exclusivo", "sum", "cout", "carry", "vai um", "majority", "half", "two", "dois", "duas", "and", "ambas", "ambos"],
+  "sf.gray2": ["gray", "grey", "cinza", "one", "uma", "bit", "change", "async", "assíncron", "assincron", "xor", "ou exclusivo"],
+  "sf.half-add": ["soma", "vai-um", "xor", "and", "ou exclusivo", "ambas", "ambos", "carry", "vai um", "sum"],
+  "sf.handshake": ["ready", "pronto", "valid", "válido", "valido", "transfer", "transferência", "transferencia", "and", "ambas", "ambos", "backpressure", "contra-pressão", "contrapressao", "stall", "parada", "bolha", "consumer", "consumidor", "producer", "produtor", "fire", "both", "unsafe"],
+  "sf.jk-ff": ["hold", "segura", "retenção", "retencao", "set", "liga", "seta", "reset", "zera", "reseta", "toggle", "alterna", "xor", "ou exclusivo", "fsm"],
+  "sf.kmap2": ["k-map", "kmap", "mapa-k", "mapa k", "group", "grupo", "agrupa", "adjacent", "adjacente", "minterm", "mintermo", "a+b", "simplify", "simplifica", "sop", "soma de produtos", "cover"],
+  "sf.mem-bit": ["mux", "seleciona", "escolhe", "hold", "segura", "retenção", "retencao", "din", "write", "escrita", "escreve", "register", "registrador", "reg", "edge", "borda", "memory", "memória", "memoria", "we"],
+  "sf.meta-sync": ["metastab", "metaestabilidade", "setup", "estabelecimento", "hold", "segura", "retenção", "retencao", "async", "assíncron", "assincron", "synchron", "sincron", "two", "dois", "duas", "flop", "flip-flop", "resol", "mtbf", "domain"],
+  "sf.mutex-light": ["one", "uma", "hot", "quente", "one-hot", "one hot", "mutex", "exclusão", "exclusao", "and", "ambas", "ambos", "xor", "ou exclusivo", "exactly", "exatamente", "multi", "múltipl", "multipl", "off", "safe"],
+  "sf.mux21": ["seleciona", "mux", "escolhe", "and", "ambas", "ambos", "not", "não", "nao", "inverte", "inversor", "select", "float", "cpu", "alu", "pc"],
+  "sf.or-static": ["qualquer", "uma", "both zero", "both", "zero", "ambos zero", "os dois zero", "both are 0", "are", "only when both", "only", "when", "de morgan", "morgan", "demorgan", "not and", "not", "não", "nao", "inverte", "inversor", "and", "ambas", "ambos", "nand of nots", "nand", "¬(¬a ∧ ¬b)", "~(~a & ~b)"],
+  "sf.path-synth": ["mux", "seleciona", "escolhe", "select", "setup", "estabelecimento", "clk-q", "period", "período", "periodo", "hazard", "risco", "load", "carga", "leitura", "forward", "adiantamento", "encaminha", "stall", "parada", "bolha", "bubble"],
+  "sf.pipe-hazard": ["load", "carga", "leitura", "use", "uso", "stall", "parada", "bolha", "bubble", "forward", "adiantamento", "encaminha", "hazard", "risco", "mem", "memória", "memoria", "branch", "desvio", "control", "controle", "data", "bypass"],
+  "sf.pla-sop": ["majority", "maioria", "sop", "soma de produtos", "pla", "product", "produto", "term", "termo", "and", "ambas", "ambos"],
+  "sf.pri-enc": ["priority", "prioridade", "valid", "válido", "valido", "request", "pedido", "requisição", "requisicao", "encode", "higher"],
+  "sf.reg-hold": ["hold", "segura", "we", "enable", "retenção", "retencao", "sample", "amostra", "edge", "borda", "clock", "clk", "relógio", "relogio", "stable", "estável", "estavel", "pipeline", "rising", "ignore"],
+  "sf.reg-w4": ["sel", "seleção", "selecao", "clock", "clk", "relógio", "relogio", "slot", "posição", "posicao", "read", "leitura", "write", "escrita", "escreve", "decode", "decodifica", "decod", "one", "uma", "hot", "quente", "one-hot", "one hot", "we"],
+  "sf.regfile2": ["sel", "seleção", "selecao", "two", "dois", "duas", "slot", "posição", "posicao", "write", "escrita", "escreve", "read", "leitura", "register", "registrador", "reg", "decode", "decodifica", "decod", "clock", "clk", "relógio", "relogio", "we"],
+  "sf.ring3": ["one", "uma", "hot", "quente", "one-hot", "one hot", "ring", "anel", "rotate", "rotaciona", "gira", "seed", "semente", "illegal", "ilegal", "multi", "múltipl", "multipl", "shift", "desloca", "deslocamento", "reset", "zera", "reseta"],
+  "sf.rom-lut": ["rom", "lut", "address", "endereço", "endereco", "xor", "ou exclusivo", "row", "fpga", "truth", "verdade", "table", "tabela"],
+  "sf.rv-explain": ["imem", "memória de instrução", "memoria de instrucao", "instruction", "instrução", "instrucao", "regfile", "banco", "registradores", "alu", "dmem", "memória de dados", "memoria de dados", "writeback", "escrita", "scaffold", "not", "não", "nao", "inverte", "inversor", "gate", "pc", "rd"],
+  "sf.rv32i-build": ["imem", "memória de instrução", "memoria de instrucao", "alu", "dmem", "memória de dados", "memoria de dados", "write", "escrita", "escreve", "stage", "sum", "soma", "pc"],
+  "sf.rv32i-sum": ["soma", "registrador", "add", "sum", "loop", "register", "reg", "write", "escrita", "escreve", "count", "six", "pc"],
+  "sf.seq-10": ["mealy", "moore", "prev", "anterior", "pattern", "padrão", "padrao", "state", "estado", "input", "entrada", "edge", "borda", "detect"],
+  "sf.setup-hold": ["period", "período", "periodo", "380", "420", "setup", "estabelecimento", "hold", "segura", "retenção", "retencao", "before", "antes", "stable", "estável", "estavel", "yes", "sim", "safe", "contamination", "300"],
+  "sf.setup-live": ["setup", "estabelecimento", "hold", "segura", "retenção", "retencao", "edge", "borda", "stable", "estável", "estavel", "clock", "clk", "relógio", "relogio", "capture", "captura", "corrupt", "window"],
+  "sf.shift-reg": ["shift", "desloca", "registrador", "deslocamento", "register", "reg", "series", "clock", "clk", "relógio", "relogio", "edge", "borda", "pipeline", "bit", "two", "dois", "duas"],
+  "sf.shift2": ["shift", "desloca", "deslocamento", "mux", "seleciona", "escolhe", "left", "esquerda", "zero", "alu", "fill"],
+  "sf.sr-nor": ["set", "liga", "seta", "reset", "zera", "reseta", "forbidden", "proibido", "inválido", "invalido", "invalid", "cross", "cruzado", "cruz", "nor", "hold", "segura", "retenção", "retencao", "memory", "memória", "memoria"],
+  "sf.timing-delay": ["atraso", "delay", "contaminação", "contaminacao", "prop", "old", "new", "race", "contamination", "hold", "segura", "retenção", "retencao", "timing", "not", "não", "nao", "inverte", "inversor", "instant"],
+  "sf.traffic": ["state", "estado", "decode", "decodifica", "decod", "one", "uma", "hot", "quente", "one-hot", "one hot", "green", "verde", "yellow", "amarelo", "red", "vermelho", "phase"],
+  "sf.uart-shift": ["shift", "desloca", "deslocamento", "sample", "amostra", "uart", "edge", "borda", "serial", "bit", "si"],
+  "sf.voltage": ["alto", "baixo", "limiar", "threshold", "inválido", "invalido", "valid 0", "valid", "válido", "valido", "0.4", "invalid", "2.0", "cannot", "noise margin", "noise", "margin", "vih", "voh", "3.5", "composition"],
+  "sf.x86-micro": ["variable", "variável", "variavel", "length", "comprimento", "prefix", "prefixo", "micro", "µop", "uop", "micro-op", "decode", "decodifica", "decod", "complex", "complexo", "stall", "parada", "bolha", "buffer", "tampão", "tampao", "cis"],
+};
+
+export function blueprintKeyPhrases(
+  id: string | null | undefined,
+  locale: LocaleId,
+  base: string[] | undefined | null,
+): string[] {
+  const b = Array.isArray(base) ? base.map(String) : [];
+  if (locale !== "pt-BR" || !id) return b;
+  const extra = PT_KEY_PHRASES[id] || [];
+  // Union EN anchors + PT anchors (dedupe, keep order)
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const p of [...b, ...extra]) {
+    const k = p.toLowerCase().trim();
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push(p);
+  }
+  return out;
+}
+
+export function blueprintCopy(
+  id: string | null | undefined,
+  locale: LocaleId,
+  base?: { prompt?: string; hint?: string } | null,
+): BlueprintCopy {
+  const b: BlueprintCopy = { prompt: base?.prompt ?? "", hint: base?.hint };
+  if (!id) return b;
+  if (locale === "pt-BR" && PT[id]) {
+    const o = PT[id]!;
+    return { prompt: o.prompt || b.prompt, hint: o.hint || b.hint };
+  }
+  // EN path: prefer base mission prompt
+  if (base?.prompt) return b;
+  if (PT[id]?.prompt) return { prompt: PT[id]!.prompt, hint: PT[id]!.hint };
+  return b;
+}
+
+export function blueprintCopyCoverageIds(): string[] {
+  return Object.keys(PT);
+}

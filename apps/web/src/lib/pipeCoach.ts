@@ -1,0 +1,235 @@
+/**
+ * Pipeline hazard coach — MIT 6.004-style intuition without a full CPU sim.
+ * Scenarios show stalls, forwarding, and CPI impact on a 5-stage strip.
+ */
+
+import type { LocaleId } from "./i18n";
+
+export type PipeStageName = "IF" | "ID" | "EX" | "MEM" | "WB";
+export type PipeScenarioId = "alu_raw" | "load_use" | "branch";
+
+export type PipeStageSlot = {
+  name: PipeStageName;
+  inst: string;
+  bubble?: boolean;
+  forwardFrom?: PipeStageName;
+};
+
+export type PipeCoachSnap = {
+  scenario: PipeScenarioId;
+  title: string;
+  forwarding: boolean;
+  stages: PipeStageSlot[];
+  hazard: "none" | "raw" | "load_use" | "control";
+  stalls: number;
+  blurb: string;
+  fix: string;
+  cpi: number;
+  cpiBlurb: string;
+};
+
+const SCENARIO_META: Record<
+  PipeScenarioId,
+  { title: string; producer: string; consumer: string }
+> = {
+  alu_raw: {
+    title: "ALU→ALU RAW",
+    producer: "add x1,x2,x3",
+    consumer: "sub x4,x1,x5",
+  },
+  load_use: {
+    title: "Load-use",
+    producer: "lw x1,0(x2)",
+    consumer: "add x3,x1,x4",
+  },
+  branch: {
+    title: "Control / branch",
+    producer: "beq x1,x2,L",
+    consumer: "add x3,x4,x5",
+  },
+};
+
+const TITLE_PT: Record<PipeScenarioId, string> = {
+  alu_raw: "RAW ALU→ALU",
+  load_use: "Load-use",
+  branch: "Controle / branch",
+};
+
+/** Ideal CPI 1.0; each stall in a 5-inst window adds 1/5. */
+export function pipeCpiEstimate(
+  stallsPerWindow: number,
+  window = 5,
+  locale: LocaleId = "en",
+): {
+  cpi: number;
+  blurb: string;
+} {
+  const pt = locale === "pt-BR";
+  const s = Math.max(0, stallsPerWindow);
+  const cpi = 1 + s / Math.max(1, window);
+  const rounded = Math.round(cpi * 100) / 100;
+  return {
+    cpi: rounded,
+    blurb:
+      s <= 0
+        ? pt
+          ? "CPI ≈ 1.0 — pipe cheio, sem bolhas nesta janela."
+          : "CPI ≈ 1.0 — pipe full, no bubbles in this window."
+        : pt
+          ? `CPI ≈ ${rounded} — ${s} bolha(s) de stall / ${window} slots de issue (ideal 1.0).`
+          : `CPI ≈ ${rounded} — ${s} stall bubble(s) / ${window} issue slots (ideal 1.0).`,
+  };
+}
+
+export function buildPipeSnapshot(
+  scenario: PipeScenarioId,
+  forwarding: boolean,
+  locale: LocaleId = "en",
+): PipeCoachSnap {
+  const pt = locale === "pt-BR";
+  const meta = SCENARIO_META[scenario];
+  const bubble = pt ? "bolha" : "bubble";
+  const stages: PipeStageSlot[] = [
+    { name: "IF", inst: "…" },
+    { name: "ID", inst: "…" },
+    { name: "EX", inst: "…" },
+    { name: "MEM", inst: "…" },
+    { name: "WB", inst: "…" },
+  ];
+
+  let hazard: PipeCoachSnap["hazard"] = "none";
+  let stalls = 0;
+  let blurb = "";
+  let fix = "";
+
+  if (scenario === "alu_raw") {
+    stages[4] = { name: "WB", inst: meta.producer };
+    stages[3] = { name: "MEM", inst: meta.producer };
+    stages[2] = {
+      name: "EX",
+      inst: meta.consumer,
+      forwardFrom: forwarding ? "MEM" : undefined,
+    };
+    stages[1] = { name: "ID", inst: "and x9,x8,x7" };
+    stages[0] = { name: "IF", inst: "or x10,x11,x12" };
+    if (forwarding) {
+      hazard = "none";
+      stalls = 0;
+      blurb = pt
+        ? "RAW existe, mas o encaminhamento EX←MEM entrega x1 antes do WB. Sem bolha."
+        : "RAW exists, but EX←MEM forwarding delivers x1 before WB. No bubble.";
+      fix = pt
+        ? "Mantenha caminhos de encaminhamento; ainda documente a dependência."
+        : "Keep forwarding paths; still document the dependence.";
+    } else {
+      hazard = "raw";
+      stalls = 2;
+      stages[2] = { name: "EX", inst: bubble, bubble: true };
+      stages[1] = { name: "ID", inst: meta.consumer };
+      stages[0] = { name: "IF", inst: "and x9,x8,x7" };
+      blurb = pt
+        ? "Sem encaminhamento, sub espera o add chegar ao WB — insira pausas."
+        : "Without forwarding, sub must wait until add reaches WB — insert stalls.";
+      fix = pt
+        ? "Ative encaminhamento EX/MEM (ou pausa de scoreboard só quando preciso)."
+        : "Enable EX/MEM forwarding (or scoreboard stall only when needed).";
+    }
+  } else if (scenario === "load_use") {
+    stages[4] = { name: "WB", inst: "…" };
+    stages[3] = { name: "MEM", inst: meta.producer };
+    stages[2] = { name: "EX", inst: meta.consumer };
+    stages[1] = { name: "ID", inst: "…" };
+    stages[0] = { name: "IF", inst: "…" };
+    hazard = "load_use";
+    stalls = 1;
+    stages[2] = { name: "EX", inst: bubble, bubble: true };
+    stages[1] = { name: "ID", inst: meta.consumer };
+    stages[0] = { name: "IF", inst: "xor x8,x9,x10" };
+    if (forwarding) {
+      blurb = pt
+        ? "Encaminhamento ajuda RAW de ALU, mas o dado do load chega no fim de MEM — ainda uma pausa load-use."
+        : "Forwarding helps ALU RAW, but load data arrives end of MEM — still one load-use stall.";
+      fix = pt
+        ? "Interlock + forward MEM→EX no próximo ciclo; ou agende inst independente."
+        : "Interlock + MEM→EX forward next cycle; or schedule independent inst.";
+    } else {
+      stalls = 2;
+      blurb = pt
+        ? "Sem encaminhamento: load-use espera mais. Interlock de hardware insere bolhas."
+        : "No forwarding: load-use waits longer. Hardware interlock inserts bubbles.";
+      fix = pt
+        ? "Adicione encaminhamento e detecção de risco load-use (interlock)."
+        : "Add forwarding and a load-use hazard detect (interlock).";
+    }
+  } else {
+    stages[4] = { name: "WB", inst: "…" };
+    stages[3] = { name: "MEM", inst: "…" };
+    stages[2] = { name: "EX", inst: meta.producer };
+    stages[1] = { name: "ID", inst: meta.consumer, bubble: !forwarding };
+    stages[0] = { name: "IF", inst: "sw x7,0(x8)", bubble: !forwarding };
+    hazard = "control";
+    if (forwarding) {
+      stalls = 1;
+      stages[1] = { name: "ID", inst: bubble, bubble: true };
+      stages[0] = { name: "IF", inst: bubble, bubble: true };
+      blurb = pt
+        ? "Branch resolve em EX — descarte fetch do caminho errado (1–2 bolhas) salvo predição."
+        : "Branch resolves in EX — squash wrong-path fetch (1–2 bubbles) unless predicted.";
+      fix = pt
+        ? "Predição + BTB; flush só no mispredict."
+        : "Predict + branch target buffer; flush only on mispredict.";
+    } else {
+      stalls = 3;
+      stages[1] = { name: "ID", inst: bubble, bubble: true };
+      stages[0] = { name: "IF", inst: bubble, bubble: true };
+      blurb = pt
+        ? "Hazard de controle stall-until-resolved drena a frente do pipe."
+        : "Stall-until-resolved control hazard drains the front of the pipe.";
+      fix = pt
+        ? "Prediga not-taken/taken; compare cedo; minimize a penalidade de mispredict."
+        : "Predict not-taken/taken; compare early; minimize mispredict penalty.";
+    }
+  }
+
+  const { cpi, blurb: cpiBlurb } = pipeCpiEstimate(stalls, 5, locale);
+  return {
+    scenario,
+    title: pt ? TITLE_PT[scenario] : meta.title,
+    forwarding,
+    stages,
+    hazard,
+    stalls,
+    blurb,
+    fix,
+    cpi,
+    cpiBlurb,
+  };
+}
+
+export function isPipeCoachMission(missionId: string | null | undefined): boolean {
+  if (!missionId) return false;
+  return (
+    missionId === "sf.pipe-hazard" ||
+    missionId === "sf.cpi-reflect" ||
+    missionId === "sf.datapath1" ||
+    missionId === "sf.branch-pc" ||
+    missionId === "sf.datapath"
+  );
+}
+
+export function nextPipeScenario(cur: PipeScenarioId): PipeScenarioId {
+  if (cur === "alu_raw") return "load_use";
+  if (cur === "load_use") return "branch";
+  return "alu_raw";
+}
+
+export function pipeHazardLabel(
+  h: PipeCoachSnap["hazard"],
+  locale: LocaleId = "en",
+): string {
+  const pt = locale === "pt-BR";
+  if (h === "none") return pt ? "risco: nenhum" : "hazard: none";
+  if (h === "raw") return pt ? "risco: RAW" : "hazard: RAW";
+  if (h === "load_use") return pt ? "risco: load-use" : "hazard: load-use";
+  return pt ? "risco: controle" : "hazard: control";
+}

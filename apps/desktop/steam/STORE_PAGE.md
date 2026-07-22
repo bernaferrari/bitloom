@@ -1,0 +1,57 @@
+# Circuit Studio — Steam store draft
+
+## Short description (300 chars)
+Build digital machines that teach back. Predict, construct, and prove circuits from gates to RV32I cores. MIT-style labs, Figma-smooth editing, offline desktop — a better Logisim for 2026.
+
+## About this game
+Circuit Studio is a browser-first, Steam-ready circuit foundry:
+
+- **Predict → build → test** missions (commit before the sim)
+- Living boards for combinational, sequential, FSM, and tiny CPU labs
+- Timed Gate-1 exam + delayed retrieval
+- Architecture paths (RISC-V, ARM, x86, logic craft)
+- Local achievements mapped for Steamworks
+- Offline Electron build with crash dumps for QA
+- **Local-first progress** (export/restore JSON backup; no silent cloud yet)
+- In-app Support FAQ on Home + Settings (collapsed; expand Show answers — softlock, Test structure, exam, Deck, MIT honesty)
+
+Not MIT-affiliated. Internal readiness standard aligned with topics from courses like 6.1910.
+
+## Capsule trailer script (30–45s)
+1. Cold open: dark grid, cursor places NOT, charge flows A→Y. VO: "Don't watch the answer. Predict it."
+2. Smash cut: truth table fails, bridge collapses toast. VO: "Prove the structure."
+3. Montage: half adder, register hold, counter, Core lab CPI ticks 1.0 → 1.16 on load-use.
+4. Path picker: RISC-V / x86. VO: "One studio. Harder machines."
+5. End card: Circuit Studio · Wishlist · "Build machines. Prove them."
+
+## Tags
+Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
+
+
+## Automated green (repo — not a substitute for Steamworks)
+
+- [x] `pnpm gate1:smoke` — cert + full teaching spine (**838+ files / 1488+ tests**, tip + review-killer contracts)
+- [x] Offline cold start / blink seed path covered in browser + unit smoke
+- [x] Stuck/seed rescue + Esc pause + local backup controls in product
+- [x] Crash JSONL path documented (`SUPPORT_FAQ.md`, `STEAM_RUN.md`)
+- [x] No "MIT official" claims in store draft (internal readiness language)
+- [x] RV BUILD / RUN / EXPLAIN track labels + Core lab honesty tips
+- [x] Foundry tip coverage **61/61** (`steam-readiness.mjs`)
+- [x] Stranger-quality contracts **294+** pack (`steam-readiness.mjs`)
+- [x] Lab coaches locale-complete **38/38** + BR dock chips/status (`steam-readiness.mjs`)
+- [x] Store draft pt-BR (`STORE_PAGE.pt-BR.md`) + support FAQ pt-BR
+- [x] Fail vectors, related lock reasons, stage unlock toasts, deck comfort tips
+- [x] Canvas / quiz / analytics / share local-first stranger surfaces tip-backed
+- [x] `steamStore` refuses AppID `0` (no fake wishlist deep-link)
+- [x] Path synthesis encore + stranger home first-run / Steam CTA pending honesty
+
+## Honest ship checklist (before 90%+ target)
+
+- [ ] Steam AppID + partner depot configured (`app_build.vdf` still `AppID 0`)
+- [ ] macOS notarization / Windows code signing
+- [ ] Steamworks achievements created matching `achievements.map.json`
+- [ ] Softlock paths re-verified on real Steam Deck hardware
+- [ ] Playtest: 10 strangers, first 30 minutes, zero critical softlocks (`STRANGER_PANEL.md`)
+- [ ] Store trailer + capsule screenshots final pass
+
+Until the human/Steamworks rows are green, store copy must stay **Early Access or demo-framed**.

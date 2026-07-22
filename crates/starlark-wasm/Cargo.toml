@@ -1,0 +1,20 @@
+[package]
+name = "starlark-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "WASM bindings for Circuit Studio Starlark generator runtime"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+starlark-runtime = { workspace = true }
+wasm-bindgen = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+console_error_panic_hook = { workspace = true }
+getrandom = { version = "0.4", features = ["wasm_js"] }
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false

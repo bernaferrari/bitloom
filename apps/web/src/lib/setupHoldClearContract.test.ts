@@ -1,0 +1,46 @@
+
+import { describe, expect, it } from "vitest";
+import { missionById, scoreBlueprintAnswer, buildScaffoldHint } from "./missions";
+import { nextLabPathStep, CURRICULUM_STAGES } from "./curriculumStages";
+import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
+import { blueprintMisses } from "./steamBridge";
+
+const open = [
+  ...CERTIFICATION_CAPSULE_IDS,
+  "sf.alu-or",
+  "sf.kmap2",
+  "sf.pla-sop",
+  "sf.shift2",
+  "sf.counter4",
+  "sf.gray2",
+];
+
+describe("sf.setup-hold timing desk", () => {
+  it("is blueprint after gray2 on sequential path", () => {
+    const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
+    expect(st.labPath[2]).toBe("sf.setup-hold");
+    expect(nextLabPathStep(open, "sf.gray2")).toBe("sf.setup-hold");
+    const m = missionById("sf.setup-hold")!;
+    expect(m.scaffold).toBe("blueprint");
+    expect(m.blueprint!.minPhrases).toBeGreaterThanOrEqual(4);
+    expect(buildScaffoldHint(m)).toMatch(/Timing|setup|period/i);
+  });
+
+  it("accepts MIT period/hold answer; rejects fluff", () => {
+    const m = missionById("sf.setup-hold")!;
+    const good = scoreBlueprintAnswer(
+      "Min period 420ps = 40 clk-q + 300 logic max + 80 setup. Hold safe yes: contamination 30+40 >= 25. D must be stable before the CLK edge.",
+      m.blueprint!,
+    );
+    expect(good.ok).toBe(true);
+    expect(good.hits.length).toBeGreaterThanOrEqual(4);
+
+    const bad = scoreBlueprintAnswer("clocks are fast sometimes", m.blueprint!);
+    expect(bad.ok).toBe(false);
+    expect(blueprintMisses("clocks are fast sometimes", m.blueprint!.keyPhrases).length).toBeGreaterThan(0);
+  });
+
+  it("next after setup-hold is uart-shift boss", () => {
+    expect(nextLabPathStep([...open, "sf.setup-hold"], "sf.setup-hold")).toBe("sf.uart-shift");
+  });
+});

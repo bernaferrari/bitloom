@@ -1,0 +1,401 @@
+# Circuit Studio — Implementation Manifest (authoritative for IDs)
+# schema: docs/IMPLEMENTATION_MANIFEST.schema.json
+
+manifest_version: 1
+product: circuit-studio
+license: MIT
+schema_version_project: 1
+
+milestones:
+  - id: M0
+    name: Foundation
+    phase: 0
+    epics: [E-001, E-002, E-003, E-004, E-005, E-006]
+    exit_criteria:
+      - manifest_validates
+      - traceability_generated
+      - monorepo_builds
+      - project_model_roundtrip
+      - web_smoke
+      - electron_smoke
+      - ci_green
+      - no_gpl_contamination
+  - id: M1
+    name: Editor Core
+    phase: 1
+    epics: [E-010, E-011, E-012, E-013]
+    depends_on: [M0]
+  - id: M2
+    name: Simulator
+    phase: 2
+    epics: [E-020, E-021, E-022]
+    depends_on: [M1]
+  - id: M3
+    name: Collaboration
+    phase: 3
+    epics: [E-030, E-031]
+    depends_on: [M1]
+  - id: M4
+    name: History and Git
+    phase: 4
+    epics: [E-040, E-041]
+    depends_on: [M1]
+  - id: M5
+    name: Components P0
+    phase: 5
+    epics: [E-050]
+    depends_on: [M2]
+  - id: M6
+    name: HDL and Generators
+    phase: 6
+    epics: [E-060]
+    depends_on: [M2]
+  - id: M7
+    name: AI Agents
+    phase: 7
+    epics: [E-070]
+    depends_on: [M3, M4]
+  - id: M8
+    name: Logisim Compatibility
+    phase: 8
+    epics: [E-080]
+    depends_on: [M5]
+  - id: M9
+    name: Polish and Parity
+    phase: 9
+    epics: [E-090]
+    depends_on: [M7, M8]
+
+epics:
+  - id: E-001
+    title: Repository bootstrap and tooling
+    milestone: M0
+    requirements: [FR-001, FR-002, FR-003]
+    packages: [repo-root]
+  - id: E-002
+    title: Authoritative docs and manifest validation
+    milestone: M0
+    requirements: [FR-004, FR-005]
+    packages: [docs]
+  - id: E-003
+    title: Core identity and schema types
+    milestone: M0
+    requirements: [FR-010, FR-011]
+    packages: ["@circuit-studio/core"]
+  - id: E-004
+    title: Deterministic project model codec
+    milestone: M0
+    requirements: [FR-012, FR-013, FR-014]
+    packages: ["@circuit-studio/project-model"]
+    depends_on: [E-003]
+  - id: E-005
+    title: Web application smoke shell
+    milestone: M0
+    requirements: [FR-020, FR-021, FR-022]
+    packages: ["@circuit-studio/web", "@circuit-studio/ui"]
+    depends_on: [E-004]
+  - id: E-006
+    title: Electron desktop smoke shell
+    milestone: M0
+    requirements: [FR-023, FR-024]
+    packages: ["@circuit-studio/desktop"]
+    depends_on: [E-005]
+  - id: E-010
+    title: Yjs project document
+    milestone: M1
+    requirements: [FR-030]
+    depends_on: [E-004]
+  - id: E-011
+    title: Canvas renderer scene graph
+    milestone: M1
+    requirements: [FR-031]
+    depends_on: [E-005]
+  - id: E-012
+    title: Place wire select tools
+    milestone: M1
+    requirements: [FR-032]
+    depends_on: [E-010, E-011]
+  - id: E-013
+    title: P0 component palette
+    milestone: M1
+    requirements: [FR-033]
+    depends_on: [E-012]
+  - id: E-020
+    title: Rust four-state simulator core
+    milestone: M2
+    requirements: [FR-040]
+    depends_on: [E-003]
+  - id: E-021
+    title: WASM bindings and worker
+    milestone: M2
+    requirements: [FR-041]
+    depends_on: [E-020]
+  - id: E-022
+    title: Live probe and run controls
+    milestone: M2
+    requirements: [FR-042]
+    depends_on: [E-021, E-012]
+  - id: E-030
+    title: Multiplayer awareness and sync
+    milestone: M3
+    requirements: [FR-050]
+    depends_on: [E-010]
+  - id: E-031
+    title: Offline IndexedDB persistence
+    milestone: M3
+    requirements: [FR-051]
+    depends_on: [E-010]
+  - id: E-040
+    title: Per-user undo and versions
+    milestone: M4
+    requirements: [FR-060]
+    depends_on: [E-010]
+  - id: E-041
+    title: Deterministic Git export
+    milestone: M4
+    requirements: [FR-061]
+    depends_on: [E-004]
+  - id: E-050
+    title: Core gates wiring IO library
+    milestone: M5
+    requirements: [FR-070]
+    depends_on: [E-022]
+  - id: E-060
+    title: Starlark generators and VHDL structural
+    milestone: M6
+    requirements: [FR-080]
+    depends_on: [E-020]
+  - id: E-070
+    title: AgentRuntime and proposal workflow
+    milestone: M7
+    requirements: [FR-090]
+    depends_on: [E-030, E-040]
+  - id: E-080
+    title: Logisim import export program
+    milestone: M8
+    requirements: [FR-100]
+    depends_on: [E-050]
+  - id: E-090
+    title: Accessibility performance parity gates
+    milestone: M9
+    requirements: [FR-110]
+    depends_on: [E-070, E-080]
+
+requirements:
+  - id: FR-001
+    title: pnpm monorepo with apps and packages
+    milestone: M0
+    priority: P0
+  - id: FR-002
+    title: TypeScript strict shared base config
+    milestone: M0
+    priority: P0
+  - id: FR-003
+    title: CI entry script validate typecheck test build
+    milestone: M0
+    priority: P0
+  - id: FR-004
+    title: Manifest validates against JSON Schema
+    milestone: M0
+    priority: P0
+  - id: FR-005
+    title: Traceability ADR and dependency graph docs
+    milestone: M0
+    priority: P0
+  - id: FR-010
+    title: Stable product IDs and branded types
+    milestone: M0
+    priority: P0
+  - id: FR-011
+    title: Schema version constants
+    milestone: M0
+    priority: P0
+  - id: FR-012
+    title: Create empty project with default circuit
+    milestone: M0
+    priority: P0
+  - id: FR-013
+    title: Validate project documents
+    milestone: M0
+    priority: P0
+  - id: FR-014
+    title: Canonical JSON serialize parse round-trip
+    milestone: M0
+    priority: P0
+  - id: FR-020
+    title: SolidJS Vite web app boots
+    milestone: M0
+    priority: P0
+  - id: FR-021
+    title: Project shell shows name and circuit list
+    milestone: M0
+    priority: P0
+  - id: FR-022
+    title: Empty loading error shell states
+    milestone: M0
+    priority: P0
+  - id: FR-023
+    title: Electron loads shared web UI
+    milestone: M0
+    priority: P0
+  - id: FR-024
+    title: Desktop exposes no raw fs to renderer
+    milestone: M0
+    priority: P0
+  - id: FR-030
+    title: Yjs root and per-circuit subdocs
+    milestone: M1
+    priority: P0
+  - id: FR-031
+    title: Canvas2D retained scene graph
+    milestone: M1
+    priority: P0
+  - id: FR-032
+    title: Place wire select tools
+    milestone: M1
+    priority: P0
+  - id: FR-033
+    title: Palette for gates and wiring
+    milestone: M1
+    priority: P0
+  - id: FR-040
+    title: Four-state event-driven simulator
+    milestone: M2
+    priority: P0
+  - id: FR-041
+    title: WASM simulator worker
+    milestone: M2
+    priority: P0
+  - id: FR-042
+    title: Live probes and run controls
+    milestone: M2
+    priority: P0
+  - id: FR-050
+    title: Multi-client Yjs sync and awareness
+    milestone: M3
+    priority: P0
+  - id: FR-051
+    title: Offline IndexedDB persistence
+    milestone: M3
+    priority: P0
+  - id: FR-060
+    title: Per-user undo and named versions
+    milestone: M4
+    priority: P0
+  - id: FR-061
+    title: Deterministic Git folder export
+    milestone: M4
+    priority: P0
+  - id: FR-070
+    title: P0 component behavioral suite
+    milestone: M5
+    priority: P0
+  - id: FR-080
+    title: Starlark and VHDL structural path
+    milestone: M6
+    priority: P1
+  - id: FR-090
+    title: Safe AI proposal workflow
+    milestone: M7
+    priority: P1
+  - id: FR-100
+    title: Logisim compatibility program
+    milestone: M8
+    priority: P0
+  - id: FR-110
+    title: Release quality gates
+    milestone: M9
+    priority: P0
+
+screens:
+  - id: S-HOME
+    route: /
+    milestone: M0
+    roles: [viewer, editor, owner]
+    purpose: Landing and recent projects entry
+    states: [normal, empty, loading, error]
+    requirements: [FR-020, FR-021, FR-022]
+  - id: S-PROJECT_SHELL
+    route: /project/:projectId
+    milestone: M0
+    roles: [viewer, editor, owner]
+    purpose: Project chrome with circuit list and canvas placeholder
+    states: [normal, empty, loading, error, offline, permission]
+    requirements: [FR-021, FR-022]
+  - id: S-EDITOR
+    route: /project/:projectId/circuit/:circuitId
+    milestone: M1
+    roles: [viewer, editor, owner]
+    purpose: Full circuit editor canvas
+    states: [normal, empty, loading, error, offline, permission]
+    requirements: [FR-031, FR-032]
+
+components_p0:
+  - id: C-WIRE
+    family: wiring
+    milestone: M1
+  - id: C-PIN
+    family: wiring
+    milestone: M1
+  - id: C-AND
+    family: gates
+    milestone: M1
+  - id: C-OR
+    family: gates
+    milestone: M1
+  - id: C-NOT
+    family: gates
+    milestone: M1
+  - id: C-INPUT
+    family: io
+    milestone: M1
+  - id: C-OUTPUT
+    family: io
+    milestone: M1
+  - id: C-LED
+    family: io
+    milestone: M2
+  - id: C-CLOCK
+    family: io
+    milestone: M2
+  - id: C-REGISTER
+    family: sequential
+    milestone: M2
+
+quality_gates:
+  - id: QG-MANIFEST
+    milestone: M0
+    description: Manifest validates against schema
+  - id: QG-CI
+    milestone: M0
+    description: pnpm ci passes
+  - id: QG-CODEC
+    milestone: M0
+    description: Project codec zero-diff round-trip
+  - id: QG-A11Y
+    milestone: M9
+    description: Primary flows axe clean and keyboard operable
+  - id: QG-PARITY
+    milestone: M9
+    description: Weighted Logisim parity threshold met
+  - id: QG-SECURITY
+    milestone: M8
+    description: Hardened parsers and permission tests green
+
+test_profiles:
+  - id: TP-UNIT
+    description: Vitest unit tests for pure logic
+  - id: TP-CODEC
+    description: Canonical serialize parse fixtures
+  - id: TP-SMOKE-WEB
+    description: Web app build and boot smoke
+  - id: TP-SMOKE-DESKTOP
+    description: Electron shell loads without raw fs leak
+
+ai_tools_preview:
+  - id: AT-INSPECT_CIRCUIT
+    milestone: M7
+  - id: AT-PLACE_COMPONENT
+    milestone: M7
+  - id: AT-CONNECT_PINS
+    milestone: M7

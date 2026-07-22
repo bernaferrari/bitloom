@@ -1,0 +1,61 @@
+/** First-hour cert checklist — Steam-friendly onboarding without a wall of text. */
+const KEY = "circuit-studio.onboarding.v1";
+
+export type OnboardStepId =
+  | "open_quest"
+  | "predict"
+  | "place_or_seed"
+  | "test_structure"
+  | "next_mission";
+
+export type OnboardState = {
+  dismissed: boolean;
+  done: OnboardStepId[];
+};
+
+export const ONBOARD_STEPS: {
+  id: OnboardStepId;
+  title: string;
+  blurb: string;
+}[] = [
+  { id: "open_quest", title: "Open Quest", blurb: "Your mission lives in the right rail." },
+  { id: "predict", title: "Predict first", blurb: "Lock Y before the sim — MIT commit-then-verify." },
+  { id: "place_or_seed", title: "Build the bridge", blurb: "Use the seed parts or place from the palette." },
+  { id: "test_structure", title: "Test structure", blurb: "Truth table must hold under the budget." },
+  { id: "next_mission", title: "Advance", blurb: "Clear the beat, then take the next capsule." },
+];
+
+export function loadOnboard(): OnboardState {
+  if (typeof localStorage === "undefined") return { dismissed: false, done: [] };
+  try {
+    const p = JSON.parse(localStorage.getItem(KEY) || "{}") as OnboardState;
+    return {
+      dismissed: !!p.dismissed,
+      done: Array.isArray(p.done) ? (p.done as OnboardStepId[]) : [],
+    };
+  } catch {
+    return { dismissed: false, done: [] };
+  }
+}
+
+export function saveOnboard(s: OnboardState): void {
+  if (typeof localStorage === "undefined") return;
+  localStorage.setItem(KEY, JSON.stringify(s));
+}
+
+export function markOnboardStep(id: OnboardStepId): OnboardState {
+  const s = loadOnboard();
+  if (!s.done.includes(id)) s.done = [...s.done, id];
+  saveOnboard(s);
+  return s;
+}
+
+export function dismissOnboard(): OnboardState {
+  const s = { ...loadOnboard(), dismissed: true };
+  saveOnboard(s);
+  return s;
+}
+
+export function onboardComplete(s: OnboardState = loadOnboard()): boolean {
+  return s.dismissed || ONBOARD_STEPS.every((st) => s.done.includes(st.id));
+}

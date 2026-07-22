@@ -1,0 +1,61 @@
+
+import { describe, expect, it } from "vitest";
+import {
+  CURRICULUM_STAGES,
+  nextLabPathStep,
+  teachingSpineComplete,
+  highestClearedStageIndex,
+} from "./curriculumStages";
+import { missionById, modelBlueprintAnswer, scoreBlueprintAnswer } from "./missions";
+import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
+
+const throughStage4 = [
+  ...CERTIFICATION_CAPSULE_IDS,
+  "sf.alu-or",
+  "sf.kmap2",
+  "sf.pla-sop",
+  "sf.shift2",
+  "sf.counter4",
+  "sf.gray2",
+  "sf.setup-hold",
+  "sf.uart-shift",
+  "sf.alu-w4",
+  "sf.add-w4",
+  "sf.reg-w4",
+  "sf.alu-w8",
+  "sf.datapath1",
+  "sf.branch-pc",
+  "sf.regfile2",
+  "sf.handshake",
+];
+
+const stage5 = ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.rv32i-sum"];
+const stage6 = ["sf.pipe-hazard", "sf.cpi-reflect", "sf.path-synth"];
+
+describe("Stage-5/6 RV + pipeline spine complete", () => {
+  it("Stage-5 lab path builds and explains RV then runs sum", () => {
+    const s5 = CURRICULUM_STAGES.find((s) => s.id === "rv32i_build")!;
+    expect(s5.labPath).toEqual(stage5);
+    expect(s5.bossId).toBe("sf.rv32i-build");
+    expect(missionById("sf.rv-decode")?.scaffold).toBe("living");
+    expect(missionById("sf.rv32i-build")?.scaffold).toBe("living");
+    const exp = missionById("sf.rv-explain")!;
+    expect(exp.scaffold).toBe("blueprint");
+    expect(scoreBlueprintAnswer(modelBlueprintAnswer(exp.blueprint!), exp.blueprint!).ok).toBe(true);
+    expect(nextLabPathStep(throughStage4, "sf.handshake")).toBe("sf.rv-decode");
+  });
+
+  it("Stage-6 hazards + CPI + synth complete teaching spine", () => {
+    const s6 = CURRICULUM_STAGES.find((s) => s.id === "pipeline")!;
+    expect(s6.labPath).toEqual(stage6);
+    for (const id of stage6) {
+      const m = missionById(id)!;
+      expect(m.scaffold).toBe("blueprint");
+      expect(scoreBlueprintAnswer(modelBlueprintAnswer(m.blueprint!), m.blueprint!).ok).toBe(true);
+    }
+    const full = [...throughStage4, ...stage5, ...stage6];
+    expect(teachingSpineComplete(full)).toBe(true);
+    expect(highestClearedStageIndex(full)).toBe(6);
+    expect(nextLabPathStep(full, "sf.path-synth")).toBeNull();
+  });
+});

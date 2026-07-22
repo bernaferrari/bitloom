@@ -1,0 +1,5097 @@
+/**
+ * Minimal localization foundation for Steam multi-language readiness.
+ * English + pt-BR ship; additional locales drop in without UI rewrites.
+ */
+
+export type LocaleId = "en" | "pt-BR";
+
+export type MessageKey =
+  | "chrome.offlineDesktop"
+  | "pause.keymapTitle"
+  | "welcome.title"
+  | "welcome.body"
+  | "welcome.enter"
+  | "welcome.startCert"
+  | "welcome.browse"
+    | "home.eyebrow"
+  | "home.welcomeAria"
+  | "home.hero1"
+  | "home.hero2"
+  | "home.hero3"
+  | "home.lede"
+  | "home.how1"
+  | "home.how2"
+  | "home.how3"
+  | "home.welcomeTipGoal"
+  | "home.welcomeTipBlurb"
+  | "home.loopTipGoal"
+  | "home.loopTipBlurb"
+  | "home.crashTip"
+  | "home.examTip"
+  | "home.delayedTip"
+  | "home.pathDelayedTip"
+  | "mission.blueprintTipGoal"
+  | "mission.blueprintTipBlurb"
+  | "core.runTip"
+  | "path.pickerTip"
+  | "path.enterPath"
+  | "path.isaSkinLine"
+  | "toast.pathChoiceGoal"
+  | "toast.pathChoiceBlurb"
+  | "toast.stageGateGoal"
+  | "toast.stageGateBlurb"
+  | "settings.privacyTip"
+  | "settings.historyTip"
+  | "settings.achievementsTip"
+  | "glossary.tip"
+  | "chrome.keyboardTipBlurb"
+  | "chrome.controllerTipBlurb"
+  | "pause.tipGoal"
+  | "pause.tipBlurb"
+  | "quit.tipGoal"
+  | "quit.tipBlurb"
+  | "fail.predictTipBlurb"
+  | "freePlay.tipBlurb"
+  | "spine.tipGoal"
+  | "spine.tipBlurb"
+  | "spine.labPathTip"
+  | "related.lockTip"
+  | "seq.tip"
+  | "research.tip"
+  | "arch.tipGoal"
+  | "arch.tipBlurb"
+  | "why.emptyTip"
+  | "exam.delayedTipGoal"
+  | "exam.delayedTipBlurb"
+  | "volt.tipGoal"
+  | "volt.tipBlurb"
+  | "quiz.modeExamGoal"
+  | "quiz.modeExamBlurb"
+  | "quiz.modeDelayedGoal"
+  | "quiz.modeDelayedBlurb"
+  | "quiz.modePathGoal"
+  | "quiz.modeHeldoutGoal"
+  | "quiz.modePracticeWeakGoal"
+  | "quiz.modePracticeGoal"
+  | "quiz.modePracticeBlurb"
+  | "exam.tipPracticeGoal"
+  | "exam.tipExamGoal"
+  | "exam.tipPracticeBlurb"
+  | "exam.tipExamBlurb"
+  | "exam.resultPassGoal"
+  | "exam.resultFailGoal"
+  | "exam.resultPassBlurb"
+  | "exam.resultFailBlurb"
+  | "layers.tip"
+  | "module.tip"
+  | "debug.tip"
+  | "cmos.forgeTip"
+  | "cmos.networkTip"
+  | "project.crashTip"
+  | "project.backHome"
+  | "rail.freePlayTip"
+  | "dock.clearedTip"
+  | "dock.clearedPathTip"
+  | "blueprint.emptyTip"
+  | "budget.failTipGoal"
+  | "budget.failTipBlurb"
+  | "hierarchy.tipBlurb"
+  | "ghost.tipGoal"
+  | "ghost.bestLine"
+  | "ghost.tipBlurb"
+  | "width.tipBlurb"
+  | "research.lockTipGoal"
+  | "research.lockTipBlurb"
+  | "stage.requiredTip"
+  | "code.tip"
+  | "analytics.tip"
+  | "analytics.crashLogTip"
+  | "home.steamLabel"
+  | "home.steamSoon"
+    | "home.feat1t"
+  | "home.feat1b"
+  | "home.feat2t"
+  | "home.feat2b"
+  | "home.feat3t"
+  | "home.feat3b"
+  | "home.stageCaption"
+  | "home.syllabusTitle"
+  | "home.pathsTitle"
+  | "home.pathsBlurb"
+  | "home.studioTime"
+    | "home.spineLabel"
+  | "home.backupTitle"
+  | "home.backupBlurb"
+  | "home.backupExport"
+  | "home.backupImport"
+  | "home.startGate1"
+  | "home.certProgress"
+  | "home.pathLabName"
+  | "home.pathDifficultyLabel"
+  | "home.pathStatusLine"
+  | "home.certificationProject"
+  | "home.untitledProject"
+  | "home.pathGatesSuffix"
+  | "home.climbLabs"
+  | "home.sharedSpine"
+  | "home.gate1Exam"
+  | "home.gate1ExamPassed"
+  | "home.foundryBasics"
+  | "analytics.title"
+  | "analytics.crashes"
+  | "analytics.noCrashes"
+  | "analytics.placed"
+  | "analytics.placeHint"
+  | "analytics.activity"
+  | "analytics.noActivity"
+    | "analytics.heading"
+  | "analytics.studioLabel"
+  | "analytics.sub"
+  | "analytics.home"
+  | "analytics.clear"
+  | "analytics.refresh"
+  | "analytics.empty"
+  | "analytics.sim"
+  | "analytics.runs"
+  | "analytics.avgDeltas"
+  | "analytics.comments"
+  | "analytics.crashHint"
+  | "analytics.studioTime"
+  | "analytics.missionsCleared"
+  | "analytics.achievements"
+    | "quiz.examTitle"
+  | "quiz.delayedTitle"
+  | "quiz.heldoutTitle"
+  | "quiz.pathTitle"
+  | "quiz.practiceTitle"
+  | "quiz.foundry"
+  | "quiz.disclaimer"
+  | "quiz.practiceWeakTitle"
+  | "quiz.focusing"
+  | "quiz.closedTool"
+  | "quiz.itemProgress"
+  | "quiz.newForm"
+  | "quiz.timeRemaining"
+  | "quiz.draftRestored"
+  | "quiz.practiceBlurb"
+  | "quiz.submit"
+  | "quiz.retry"
+  | "quiz.practiceWeak"
+  | "exam.badgeOnFile"
+  | "exam.certDonePath"
+  | "exam.takeGate1"
+  | "track.build"
+  | "track.run"
+  | "track.explain"
+  | "quiz.delayedSpacing"
+  | "quiz.delayedRemaining"
+  | "rail.pathDelayedReady"
+  | "status.logisimWarnSuffix"
+  | "status.scaffoldLabel"
+  | "coach.sec.pipe"
+  | "coach.ok"
+  | "coach.fail"
+  | "coach.sec.fsm"
+  | "coach.sec.cpi"
+  | "coach.sec.pathSynth"
+  | "coach.sec.core"
+  | "coach.sec.setupHold"
+  | "coach.sec.datapath"
+  | "coach.sec.hdl"
+  | "coach.sec.isa"
+  | "comment.newDefault"
+  | "status.seeShareReport"
+  | "budget.limitGatesArea"
+  | "quiz.home"
+  | "quiz.supportTipBlurb"
+  | "quiz.supportTipLink"
+  | "quiz.supportTipGoal"
+  | "quiz.passBadge"
+  | "quiz.notYetBadge"
+  | "quiz.overallNeed"
+  | "quiz.weakDomains"
+  | "quiz.readinessBadgeSaved"
+  | "quiz.rowOk"
+  | "quiz.rowWeak"
+  | "quiz.sessionComplete"
+  | "quiz.notYet"
+  | "quiz.priorPass"
+  | "quiz.finishCertFirst"
+  | "quiz.retakeMastery"
+  | "quiz.reasoning"
+  | "quiz.heldoutNote"
+  | "quiz.pathUnlockNote"
+  | "quiz.readinessDisclaimer"
+  | "clear.nextMission"
+  | "clear.keepReviewing"
+  | "clear.missionCleared"
+    | "clear.kicker"
+  | "clear.nextUp"
+  | "clear.certPickPath"
+  | "clear.reviewBoard"
+  | "clear.whyHolds"
+  | "clear.nextLabStep"
+  | "clear.nextMissionBtn"
+  | "clear.certComplete"
+    | "mission.ownership"
+  | "mission.ownedBorrowed"
+  | "mission.lockPredict"
+  | "mission.testStructure"
+  | "mission.fillNotes"
+  | "mission.submitStatic"
+    | "mission.predLocked"
+  | "mission.predictBefore"
+  | "mission.certCount"
+  | "mission.predCommitVerify"
+    | "coach.stepPredict"
+  | "coach.tab.counter"
+  | "coach.tab.datapath"
+  | "coach.tab.handshake"
+  | "coach.tab.priority"
+  | "coach.tab.setupHold"
+  | "coach.rfWrote"
+  | "coach.rfHold"
+  | "coach.yEquals"
+  | "coach.counterSnap"
+  | "coach.bitFlipped"
+  | "coach.grayFlips"
+  | "coach.grayBin"
+  | "coach.grayCode"
+  | "coach.grayPrev"
+  | "coach.runModeSingle"
+  | "coach.runModePipe5"
+  | "coach.runInst"
+  | "coach.runCyc"
+  | "coach.runStall"
+  | "coach.chip.stall"
+  | "coach.chip.state"
+  | "coach.chip.in"
+  | "coach.chip.miss"
+  | "coach.chip.hit"
+  | "coach.chip.xfer"
+  | "coach.chip.beats"
+  | "coach.chip.metaEvents"
+  | "coach.chip.ones"
+  | "coach.chip.sum"
+  | "coach.chip.rippleHops"
+  | "coach.chip.pop"
+  | "coach.chip.addr"
+  | "coach.chip.depth"
+  | "coach.chip.decode"
+  | "coach.chip.out"
+  | "coach.decodeCost.low"
+  | "coach.decodeCost.mid"
+  | "coach.decodeCost.high"
+  | "coach.isa.x86"
+  | "coach.isa.rv"
+  | "coach.isa.uop"
+  | "coach.isa.uops"
+  | "coach.mutex.toggle"
+  | "coach.npc.next"
+  | "coach.stageN"
+  | "coach.cache.last"
+  | "coach.cache.addr"
+  | "coach.cache.idx"
+  | "coach.cache.tag"
+  | "coach.npc.tgt"
+  | "coach.npc.pc"
+  | "coach.npc.taken"
+  | "coach.npc.fall"
+  | "coach.fp.rawBits"
+  | "coach.fp.sign"
+  | "coach.fp.exp"
+  | "coach.fp.frac"
+  | "coach.voltageProbe"
+  | "coach.lutToggled"
+  | "coach.capturedQ"
+  | "coach.stepToggle"
+  | "coach.stepTest"
+  | "coach.clickToPlace"
+  | "coach.clickToWire"
+  | "coach.firstHourRescue"
+  | "coach.boardEmpty"
+  | "coach.placeSeed"
+  | "coach.placeStarter"
+  | "coach.missionFallback"
+  | "exam.readyLabel"
+  | "exam.boostHint"
+  | "toolbar.testStructure"
+  | "mission.desireLabel"
+    | "mission.centerCoach"
+  | "mission.predictHelp"
+  | "mission.capsules"
+    | "rail.certPath"
+  | "rail.curriculumSpine"
+  | "rail.oneCapsule"
+  | "rail.less"
+  | "rail.details"
+  | "coach.firstHour"
+  | "mission.signalFoundry"
+  | "spine.finishGate1"
+  | "spine.stagesComplete"
+  | "spine.stageLine"
+    | "mission.scaffoldLiving"
+  | "mission.scaffoldBlueprint"
+    | "tab.quest"
+  | "tab.design"
+  | "tab.code"
+  | "tab.why"
+  | "tab.arch"
+  | "tab.tree"
+  | "tab.share"
+  | "palette.search"
+  | "palette.recents"
+  | "palette.basics"
+  | "palette.fullCatalog"
+  | "status.place"
+  | "status.seedApplyFailed"
+  | "status.seedApplied"
+  | "status.seedRestored"
+  | "status.hierarchyFoldHint"
+  | "status.placeClockRegister"
+  | "status.armedModule"
+  | "status.armModule"
+  | "status.foldRelief"
+  | "status.moduleName"
+  | "status.addClock"
+  | "status.ready"
+  | "status.stampWidth"
+  | "status.clockTreeEmpty"
+  | "status.clockTreeDone"
+  | "status.foundryFloorOpen"
+  | "status.foundryFloorBtn"
+  | "status.focusOn"
+  | "status.resetProgressSoft"
+  | "status.ghostKicker"
+  | "status.runStarlarkNamed"
+  | "status.fullCircuitExport"
+  | "status.copyBluespecFsm"
+  | "status.copyBluespecNetlist"
+  | "status.copyVerilogStructural"
+  | "status.failingVectorRow"
+  | "status.mismatchedOuts"
+  | "status.pocketModulesTitle"
+  | "status.pocketCoreNote"
+  | "status.pocketFrontier"
+  | "status.gate1Readiness"
+  | "status.assist.living"
+  | "status.pathModePredictFirst"
+  | "status.aiDisabledHardline"
+  | "status.cycleDifficultyTip"
+  | "status.pathChallenge"
+  | "status.pathChallengeTip"
+  | "status.difficultyNow"
+  | "status.pathModeLiving"
+  | "status.assist.blueprint"
+  | "status.assist.timed"
+  | "status.assist.limited"
+  | "status.assist.predict"
+  | "status.assist.delayed"
+  | "status.assist.creative"
+  | "status.assist.hardlineLiving"
+  | "status.assist.gentleLiving"
+  | "status.propsEmptyHdl"
+  | "status.edgeStepBtn"
+  | "status.edgeTickBtn"
+  | "status.waveIdle"
+  | "status.focusFull"
+  | "status.focusAuto"
+  | "status.foundryInvTitle"
+  | "status.foundryFloorFail"
+  | "status.edgeRise"
+  | "status.edgeFall"
+  | "status.edgeHold"
+  | "status.stampNoBoard"
+  | "status.stampNeedFold"
+  | "status.stampDone"
+  | "status.stampPartial"
+  | "status.chainNeedStamps"
+  | "status.chainDone"
+  | "coach.seq.dMatchesQ"
+  | "coach.seq.dDiffersQ"
+  | "status.chainWidth"
+  | "coach.rule.seqEdge"
+  | "coach.rule.addStamp"
+  | "status.simIdle"
+  | "status.simFrozenNote"
+  | "status.clockTree"
+  | "status.settledDeltas"
+  | "status.oscillationDeltas"
+  | "status.placeQ"
+  | "aria.designPanel"
+    | "rail.shapes"
+  | "rail.layers"
+  | "rail.history"
+  | "chrome.theme"
+  | "chrome.share"
+  | "chrome.toggleTheme"
+    | "palette.io"
+  | "palette.debug"
+  | "palette.gates"
+  | "palette.hdl"
+  | "palette.sequential"
+  | "palette.wiring"
+  | "palette.memory"
+  | "palette.plexers"
+  | "palette.other"
+    | "lens.label"
+  | "lens.why"
+  | "lens.whyTitle"
+  | "lens.vizAria"
+  | "lens.logic_propagation.title"
+  | "lens.logic_propagation.legend"
+  | "lens.teaching_electrons.title"
+  | "lens.teaching_electrons.legend"
+  | "lens.power.title"
+  | "lens.power.legend"
+  | "lens.instruction_transaction.title"
+  | "lens.instruction_transaction.legend"
+  | "lens.conventional_current.title"
+  | "lens.conventional_current.legend"
+  | "lens.voltage.title"
+  | "lens.voltage.legend"
+  | "hud.parts"
+  | "hud.gates"
+  | "hud.nets"
+  | "hud.area"
+  | "status.whySelect"
+  | "status.whyCausal"
+    | "module.up"
+  | "module.path"
+  | "clear.foldModule"
+  | "clear.foldHint"
+    | "stuck.kicker"
+  | "stuck.predictTitle"
+  | "stuck.failTitle"
+  | "stuck.predictNext"
+  | "stuck.failNext"
+  | "stuck.restoreSeed"
+  | "stuck.openQuest"
+  | "stuck.jumpPath"
+    | "stuck.labPath"
+  | "stuck.dismiss"
+    | "why.title"
+  | "why.blurb"
+  | "why.explainSelected"
+  | "why.runExplain"
+  | "why.empty"
+  | "why.fallbackNoProbe"
+  | "why.fallbackSummary"
+  | "why.placeholder"
+  | "why.thisValue"
+  | "why.drivenHigh"
+  | "why.drivenLow"
+  | "why.unknown"
+  | "why.summary"
+    | "empty.noSelection"
+  | "empty.designBody"
+  | "empty.noShapes"
+  | "empty.noShapesBody"
+  | "empty.noPart"
+  | "empty.noPartBody"
+  | "empty.boardEmpty"
+  | "empty.selectFirst"
+  | "empty.newBoard"
+  | "empty.newBoardBody"
+  | "empty.thinkingDesk"
+  | "empty.thinkingBody"
+    | "research.title"
+  | "research.help"
+  | "research.crystallized"
+  | "research.foldHint"
+  | "research.status"
+  | "arch.title"
+  | "arch.help"
+  | "arch.isaFamily"
+  | "arch.status"
+    | "menu.runSim"
+  | "menu.mission"
+  | "menu.debugger"
+  | "menu.exportVhdl"
+  | "menu.copyVerilog"
+  | "menu.copyBlif"
+  | "menu.aiAssist"
+  | "menu.saveBlueprint"
+  | "menu.foldModule"
+  | "menu.achievements"
+  | "menu.settings"
+  | "menu.resetProgress"
+  | "menu.checkpoint"
+  | "menu.achievementsStatus"
+  | "menu.more"
+    | "settings.aria"
+  | "settings.studio"
+  | "settings.title"
+  | "settings.supportBlurb"
+  | "settings.support"
+  | "settings.close"
+  | "settings.closeAria"
+  | "settings.web"
+  | "settings.keymap.move"
+  | "settings.keymap.wire"
+  | "settings.keymap.placeLast"
+  | "settings.keymap.palette"
+  | "settings.keymap.run"
+  | "settings.keymap.freeze"
+  | "settings.keymap.undo"
+  | "settings.keymap.redo"
+  | "settings.keymap.test"
+  | "settings.keymap.pan"
+  | "settings.keymap.cancel"
+  | "settings.keymap.thisHelp"
+  | "settings.keymap.controller"
+  | "settings.achievements"
+  | "settings.cleanMode"
+  | "settings.perfMode"
+  | "settings.stayOnClear"
+  | "settings.reduceMotion"
+  | "settings.mute"
+  | "settings.deck"
+  | "settings.cloud"
+  | "settings.backupOk"
+  | "settings.exportBackup"
+    | "settings.backupFail"
+    | "settings.unmuteChime"
+  | "settings.muteChime"
+  | "settings.unmuteSounds"
+  | "settings.muteSounds"
+  | "settings.downloadBackup"
+    | "share.badge"
+  | "share.panelAria"
+  | "share.cardLine"
+  | "share.localFirst"
+  | "share.quick"
+  | "share.copyCard"
+  | "share.copyRemix"
+  | "share.copied"
+  | "share.export"
+  | "share.png"
+  | "share.svg"
+  | "share.git"
+  | "share.vhdl"
+  | "share.logisim"
+  | "share.logisimHelp"
+  | "share.scanning"
+  | "share.importCirc"
+  | "share.importReport"
+  | "share.classSummary"
+  | "share.classUnsupported"
+  | "share.classOpaque"
+  | "share.classApproximated"
+  | "share.classEquivalent"
+  | "share.classExact"
+  | "share.warnTag"
+  | "share.errTag"
+  | "share.placeCount"
+  | "share.ok"
+  | "share.errors"
+  | "share.system"
+  | "pause.kicker"
+  | "pause.title"
+  | "pause.body"
+  | "pause.deck"
+  | "pause.resume"
+  | "pause.settings"
+  | "pause.aria"
+    | "banner.offlineAria"
+  | "banner.offline"
+  | "banner.viewerAria"
+  | "banner.viewer"
+  | "banner.viewerStatus"
+  | "banner.deckHint"
+  | "banner.controllerHint"
+    | "banner.viewerNoAccept"
+    | "fail.predictFirst"
+  | "fail.overBudget"
+  | "fail.bridgeCollapses"
+  | "fail.structureFailed"
+  | "fail.predictNext"
+  | "fail.rebuild"
+  | "fail.openQuestLock"
+  | "fail.row"
+    | "home.practiceQuiz"
+  | "home.timedExam"
+  | "home.pathDelayed"
+  | "home.pathDelayedBlurb"
+  | "home.delayedQuiz"
+  | "home.steamStore"
+  | "home.steamBrand"
+  | "home.certified"
+  | "home.certifyFirst"
+  | "home.teachingSpine"
+  | "home.recent"
+    | "home.enterPath"
+    | "dock.tools"
+  | "dock.assets"
+  | "dock.move"
+  | "dock.place"
+  | "dock.wire"
+  | "dock.hand"
+  | "dock.comment"
+  | "dock.commentOn"
+  | "dock.commentOff"
+  | "dock.delete"
+  | "dock.run"
+    | "sel.actions"
+  | "sel.duplicate"
+  | "sel.duplicated"
+  | "sel.flipBit"
+  | "sel.group"
+  | "sel.ungroup"
+  | "sel.bringFront"
+  | "sel.sendBack"
+  | "sel.lock"
+  | "layers.title"
+  | "layers.help"
+  | "layers.ghost"
+  | "layers.solo"
+  | "history.title"
+  | "history.help"
+    | "chrome.home"
+  | "chrome.undo"
+  | "chrome.redo"
+  | "chrome.pause"
+  | "chrome.pauseStudio"
+  | "chrome.rotate"
+  | "chrome.rotate90"
+  | "chrome.alignLeft"
+  | "chrome.snapGrid"
+  | "chrome.timedPath"
+  | "chrome.showValues"
+  | "chrome.debugger"
+  | "chrome.moreTools"
+  | "chrome.canvasControls"
+  | "chrome.zoomOut"
+  | "chrome.zoomIn"
+  | "chrome.resetZoom"
+  | "chrome.collapseInspector"
+  | "chrome.newCircuit"
+  | "chrome.switchCircuit"
+  | "chrome.circuitStudio"
+  | "chrome.budget"
+  | "chrome.codeLang"
+  | "board.title"
+  | "board.parts"
+  | "board.wires"
+  | "props.label"
+  | "props.rotation"
+  | "props.type"
+  | "props.locked"
+    | "design.liveSignals"
+  | "design.count"
+  | "design.name"
+  | "insp.typeIdAria"
+  | "design.namePlaceholder"
+  | "design.variant"
+  | "design.value"
+  | "design.child"
+  | "design.open"
+  | "code.lines"
+  | "code.titleFallback"
+  | "code.empty"
+    | "debug.title"
+  | "debug.whyBadge"
+  | "debug.close"
+  | "debug.deltaCycles"
+  | "debug.drivenHigh"
+  | "debug.drivenLow"
+  | "debug.unknownFloat"
+  | "debug.oscillation"
+  | "debug.watchlist"
+  | "debug.watchEmpty"
+  | "debug.allSignals"
+  | "debug.explainValue"
+  | "debug.watch"
+  | "debug.unwatch"
+  | "debug.whyValue"
+  | "debug.drive"
+  | "debug.fanout"
+  | "debug.gate"
+  | "debug.gates"
+  | "chrome.alignRight"
+  | "chrome.alignTop"
+  | "chrome.alignBottom"
+  | "chrome.distH"
+  | "chrome.distV"
+  | "chrome.rotateNeg90"
+  | "chrome.bringFront"
+  | "chrome.collapseInsp"
+  | "props.componentLabel"
+  | "props.variant"
+  | "props.componentCode"
+  | "props.vhdlExport"
+  | "props.logisimImport"
+  | "props.aiProposal"
+  | "props.representation"
+  | "props.glossaryExample"
+  | "props.inputWave"
+    | "status.copied"
+  | "status.deleted"
+  | "status.cut"
+  | "status.clipboardEmpty"
+  | "status.clipboardUnavailable"
+  | "status.deselectedAll"
+  | "status.fitToView"
+  | "status.centered"
+  | "status.broughtFront"
+  | "status.broughtForward"
+  | "status.sentBack"
+  | "status.clockRunning"
+  | "status.clockStopped"
+  | "status.breakpoint"
+  | "status.commentAdded"
+  | "status.componentCodeCopied"
+  | "status.componentCodeSource"
+  | "status.blifCopied"
+  | "status.backupRestored"
+  | "status.editProperties"
+  | "status.achievements"
+  | "status.buttonDown"
+  | "status.buttonUp"
+  | "status.couldNotFold"
+  | "status.selectPartsFold"
+  | "status.createCircuitFirst"
+  | "chrome.flipH"
+  | "chrome.flipV"
+  | "chrome.activeFloor"
+    | "path.choose"
+  | "mission.truthTable"
+  | "mission.readiness"
+    | "cmos.push"
+  | "cmos.minispec"
+  | "cmos.stimulus"
+  | "cmos.pmos"
+  | "cmos.nmos"
+  | "path.certComplete"
+  | "path.difficulty"
+  | "path.path"
+  | "rail.error"
+    | "canvas.selectToolHint"
+  | "canvas.tipPlace"
+  | "canvas.tipWire"
+  | "canvas.tipSelect"
+  | "canvas.tipPalette"
+  | "canvas.tipEmpty"
+  | "coach.liveFaceTip"
+  | "coach.dockTitle"
+  | "coach.tab.seq"
+  | "coach.tab.pipe"
+  | "coach.tab.fsm"
+  | "coach.tab.cache"
+  | "coach.tab.bits"
+  | "coach.tab.kmap"
+  | "coach.tab.cmos"
+  | "coach.tab.rv"
+  | "coach.tab.hs"
+  | "coach.tab.gray"
+  | "coach.tab.meta"
+  | "coach.tab.maj"
+  | "coach.tab.delay"
+  | "coach.tab.volt"
+  | "coach.tab.cla"
+  | "coach.tab.mutex"
+  | "coach.tab.pri"
+  | "coach.tab.sr"
+  | "coach.tab.rom"
+  | "coach.tab.ring"
+  | "coach.tab.fp"
+  | "coach.tab.cpi"
+  | "coach.tab.isa"
+  | "coach.tab.mux"
+  | "coach.tab.add"
+  | "coach.tab.rf"
+  | "coach.tab.alu"
+  | "coach.tab.mem"
+  | "coach.tab.shl"
+  | "coach.tab.npc"
+  | "coach.tab.hdl"
+  | "coach.tab.rip"
+  | "coach.tab.edge"
+  | "coach.tab.cnt"
+  | "coach.tab.dp"
+  | "coach.tab.su"
+  | "coach.tab.run"
+  | "coach.tab.syn"
+  | "coach.tab.nand"
+  | "coach.domain.bool"
+  | "coach.domain.seq"
+  | "coach.domain.arith"
+  | "coach.domain.path"
+  | "coach.domain.mem"
+  | "coach.domain.hdl"
+  | "coach.domain.abs"
+  | "coach.toggleA"
+  | "coach.toggleB"
+  | "coach.toggleS"
+  | "coach.toggleD"
+  | "coach.toggleDin"
+  | "coach.toggleWe"
+  | "coach.toggleValid"
+  | "coach.toggleReady"
+  | "coach.toggleA0"
+  | "coach.toggleB0"
+  | "coach.toggleAsync"
+  | "coach.sweepVin"
+  | "coach.posedgePlus1"
+  | "coach.pcPlus4"
+  | "coach.tgtPlus"
+  | "coach.paintAB"
+  | "coach.twoFlopSync"
+  | "coach.illegal11"
+  | "coach.s0xor"
+  | "coach.s1or"
+  | "coach.abEq1"
+  | "coach.nand.dmOk"
+  | "coach.nand.mismatch"
+  | "coach.jkEq1"
+  | "coach.transferIff"
+  | "coach.abCellsGray"
+  | "coach.more"
+  | "coach.moreCount"
+  | "coach.less"
+  | "coach.dockHint"
+  | "coach.proveS0"
+  | "coach.posedgeClk"
+  | "coach.demoShift"
+  | "coach.nextDemo"
+  | "coach.nextPhase"
+  | "coach.nextCase"
+  | "coach.nextBeat"
+  | "coach.nextOp"
+  | "coach.nextSel"
+  | "coach.nextHazard"
+  | "coach.nextInst"
+  | "coach.nextScenario"
+  | "coach.reset"
+  | "coach.reset0"
+  | "coach.clear"
+  | "coach.step"
+  | "coach.eval"
+  | "coach.holdFail"
+  | "coach.setupFail"
+  | "coach.runCore"
+  | "coach.seed100"
+  | "coach.force11"
+  | "coach.flipA"
+  | "coach.applyLabSeed"
+  | "coach.accessNext"
+  | "coach.legalWalk"
+  | "coach.bothReq"
+  | "coach.armWrap"
+  | "coach.loadXor"
+  | "coach.posedgeCapture"
+  | "coach.demoRise"
+  | "coach.proveHold"
+  | "coach.forceSample"
+  | "coach.forceTaken"
+  | "coach.forceMulti"
+  | "coach.stepVin"
+  | "coach.cycleFunct"
+  | "coach.family"
+  | "coach.mode"
+  | "coach.beat"
+  | "coach.mealy"
+  | "coach.set"
+  | "coach.clock"
+  | "coach.hold00"
+  | "coach.fire"
+  | "coach.all"
+  | "coach.cache"
+  | "coach.forwarding"
+  | "coach.dFfEdge"
+  | "coach.posedge"
+  | "coach.modelAnswer"
+  | "coach.revealModel"
+  | "coach.hideModel"
+  | "coach.nextPrompt"
+  | "coach.modelShown"
+  | "coach.hideModelStatus"
+  | "share.tipGoal"
+  | "share.tipBlurb"
+  | "banner.offlineTip"
+  | "banner.viewerTip"
+  | "settings.deckTipGoal"
+  | "settings.deckTipBlurb"
+  | "settings.backupTipGoal"
+  | "settings.backupTipBlurb"
+  | "settings.softlockTipGoal"
+  | "settings.softlockTipBlurb"
+  | "settings.studioTipGoal"
+  | "settings.studioTipBlurb"
+  | "canvas.wireEndpoint"
+  | "canvas.wireAdded"
+  | "canvas.selectionCleared"
+  | "canvas.selectTool"
+  | "coach.seqTitle"
+  | "coach.seqBody"
+  | "coach.boolTitle"
+  | "coach.boolBody"
+  | "coach.widthTitle"
+  | "coach.widthBody"
+  | "coach.structTitle"
+  | "coach.structBody"
+  | "coach.rvTitle"
+  | "coach.rvBody"
+  | "coach.pipeTitle"
+  | "coach.pipeBody"
+  | "rep.honestyTitle"
+  | "rep.kicker"
+    | "layers.onFloor"
+  | "layers.emptyFloor"
+  | "layers.viaTipKeys"
+  | "layers.viaTipMid"
+  | "layers.viaWord"
+  | "layers.viaTipBefore"
+  | "layers.addFloor"
+  | "layers.floorName"
+  | "layers.power"
+  | "layers.control"
+  | "layers.logic"
+  | "history.empty"
+  | "settings.uiScale"
+  | "ach.savedLocal"
+  | "core.title"
+  | "core.sumPass"
+  | "core.asmAria"
+    | "status.grouped"
+  | "status.lockedNotDeleted"
+  | "status.keyboardHelp"
+  | "status.moveOverStacked"
+  | "status.oneUnderCursor"
+  | "status.nUnderCursor"
+  | "status.certCompletePath"
+  | "status.coreLabExpectFailed"
+  | "status.coreLabRunFailed"
+  | "status.coreLabHint"
+  | "status.blueprintSharper"
+  | "status.deskMissing"
+  | "status.kmapDeskMissing"
+  | "status.bluespecFsm"
+  | "status.bluespecNetlist"
+  | "status.couldNotPlaceAnd"
+  | "status.editCodeBody"
+  | "status.gate1BossCleared"
+  | "status.livingHalfCleared"
+    | "status.needLabels"
+  | "status.needLabelsSeed"
+  | "status.nothingTo"
+  | "status.noCircuit"
+  | "status.noNetlist"
+  | "status.noSeedModule"
+  | "status.noStacked"
+  | "status.noStyleClipboard"
+  | "status.openCanceled"
+  | "status.noFurtherMissions"
+  | "status.firstLightHint"
+  | "status.firstLightWired"
+  | "status.codeMissingSeed"
+  | "status.plaMissingSeed"
+  | "status.staticFinaleSubmit"
+  | "status.staticFinaleQuest"
+  | "status.gate1BossStatic"
+  | "status.bossStaticNotes"
+  | "status.bossStaticDeskMissing"
+  | "status.kmapTransfer"
+  | "status.minispecFail"
+  | "status.actionCenter"
+  | "status.actionCopy"
+  | "status.actionCut"
+  | "status.actionDuplicate"
+  | "status.actionFrame"
+  | "status.actionInvert"
+    | "status.placeFirst"
+  | "status.placeBetween"
+  | "status.pickDifferentPort"
+  | "status.placeComponentFirst"
+  | "status.placeCodeFirst"
+  | "status.predictFirstLock"
+  | "status.openCmosFirst"
+  | "status.openedCmos"
+  | "status.inverterOpenCmos"
+  | "status.pngDownloaded"
+  | "status.pngFailed"
+  | "status.pathChosen"
+  | "status.pathLocked"
+  | "status.pathLogicCraft"
+  | "status.progressResetFirst"
+  | "status.progressResetHome"
+  | "status.progressResetQuest"
+  | "status.testing"
+    | "status.selectPartFirst"
+  | "status.selectPartsFirst"
+  | "status.select2Align"
+  | "status.select2Group"
+  | "status.select3Dist"
+  | "status.selectCopyStyle"
+  | "status.selectWireName"
+  | "status.selectGhost"
+  | "status.selectCopyText"
+  | "status.selectFlip"
+  | "status.selectLock"
+  | "status.selectReorder"
+  | "status.selectReplace"
+  | "status.selectRotate"
+  | "status.selectSnap"
+  | "status.selectStamp"
+  | "status.selectionCleared"
+  | "status.selectionLocked"
+  | "status.sentBackward"
+  | "status.sentBackCmd"
+  | "status.ungrouped"
+  | "status.zoom100"
+  | "status.svgDownloaded"
+  | "status.saveCanceled"
+  | "status.remixCopied"
+  | "status.verilogCopied"
+  | "status.verilogStructural"
+  | "status.verilogFailed"
+  | "status.starlarkCopied"
+  | "status.styleCopied"
+  | "status.simFrozen"
+  | "status.proposalRejected"
+  | "status.questReviewSubmit"
+  | "status.questArchCards"
+  | "status.questPickY"
+  | "status.runCoreLabSum"
+  | "status.predLockedAssemble"
+  | "status.blockNestAlu"
+  | "status.setupHoldDeskMissing"
+  | "status.setupHoldPass"
+  | "status.staticDeskMissing"
+  | "status.structureDeskMissing"
+  | "status.spineComplete"
+    | "status.placeArmedWire"
+  | "status.placeArmedNext"
+  | "status.placeArmed"
+  | "status.placeArmedShift"
+  | "status.clickPlace"
+  | "status.clickPlaceWire"
+  | "status.connectedPin"
+  | "status.connectedMsg"
+  | "status.connectedHolds"
+  | "status.connectedMatches"
+  | "status.mission"
+  | "status.missionCleared"
+  | "status.bridgeHolds"
+  | "status.scaffoldPaused"
+  | "status.notesIncomplete"
+  | "status.bossNotesIncomplete"
+  | "status.contractFrame"
+  | "status.pathCapsules"
+  | "status.blankCanvas"
+  | "status.freePlay"
+  | "status.lockedFixBoard"
+  | "status.oscillation"
+  | "status.live"
+  | "status.fromPickTarget"
+  | "status.savedNamed"
+  | "status.restoredNamed"
+  | "status.savedFile"
+  | "status.codeComponent"
+  | "status.achievement"
+    | "status.restoredSample"
+    | "status.diffVs"
+  | "status.grewTo"
+  | "status.cycle"
+  | "status.floor"
+  | "status.arrowNext"
+  | "status.snapPin"
+  | "status.copiedLines"
+  | "status.flipped"
+  | "status.rotated"
+  | "status.selectedOfType"
+  | "status.aligned"
+  | "status.distributed"
+  | "status.logisimImportFailed"
+  | "status.exportedFiles"
+  | "status.importedParts"
+  | "status.acceptedAi"
+  | "status.assignValue"
+  | "status.runningStarlark"
+  | "status.starlarkResult"
+  | "status.starlarkError"
+  | "status.openedPath"
+  | "status.fsmEdit"
+  | "status.fsmFailed"
+  | "status.bsvFailed"
+  | "status.elaborated"
+  | "status.codeToCircuit"
+  | "status.pocket"
+  | "status.unknownMission"
+  | "status.nextMissionKept"
+  | "status.blueprintSaved"
+  | "status.stampName"
+  | "status.circuitAria"
+  | "status.circuitName"
+  | "status.groupName"
+  | "status.versionName"
+  | "status.openModule"
+  | "status.created"
+  | "status.coreLabPassCpi"
+  | "status.coreLabPassX5"
+  | "status.coreLabPassPid"
+  | "status.kmapNotesIncomplete"
+  | "status.timingNotesIncomplete"
+  | "status.rvSpineTesting"
+  | "status.lensLine"
+  | "status.blueprintCertified"
+  | "status.pathLockedLab"
+  | "status.isa"
+  | "status.whyEq"
+  | "status.selectedName"
+    | "coach.budgetBroke"
+  | "coach.labelPins"
+  | "coach.andBuild"
+  | "coach.halfAdd"
+  | "coach.muxDrop"
+  | "coach.blinkNot"
+  | "coach.placeNot"
+  | "coach.buildFirst"
+  | "coach.regHold"
+  | "coach.timingDelay"
+  | "coach.rv32iSum"
+  | "coach.muxSelect"
+  | "coach.fsmToggle"
+  | "coach.aluBit"
+  | "coach.fullAdd"
+  | "coach.genericFail"
+  | "mission.predBeforeTest"
+  | "mission.teachingNotesPh"
+  | "home.whyCs"
+  | "home.fourWeek"
+  | "home.campaign"
+  | "home.recovery"
+  | "home.certification"
+  | "home.labContinue"
+  | "home.unlocksAfterCert"
+  | "home.couldNotCreate"
+  | "home.failedCreate"
+  | "home.backupFailed"
+  | "home.backupRestored"
+  | "home.restoreFailed"
+  | "home.setSteamAppId"
+  | "home.lightReact"
+    | "coach.cmpEq"
+  | "coach.codeAnd"
+  | "coach.cmosInv"
+  | "coach.gate1Boss"
+  | "coach.shiftReg"
+  | "coach.orStatic"
+  | "coach.voltage"
+  | "coach.fsmDoor"
+  | "coach.counter"
+  | "coach.srLatch"
+  | "coach.edgeRise"
+  | "coach.aluOr"
+  | "coach.branchPc"
+  | "coach.datapath1"
+  | "coach.pipeline"
+  | "coach.memBit"
+  | "coach.ring3"
+  | "coach.gray2"
+  | "coach.setupHold"
+  | "coach.handshake"
+  | "coach.cmosNand"
+  | "coach.rvExplain"
+  | "coach.jkFf"
+  | "coach.aluWidth"
+  | "coach.rippleAdd"
+  | "coach.regfilePick"
+  | "coach.rv32iBuild"
+  | "coach.metaSync"
+  | "coach.plaMajority"
+  | "coach.kmapOr"
+  | "coach.shift2"
+  | "coach.fpOrder"
+  | "coach.uartShift"
+  | "coach.cacheHit"
+  | "coach.pathSynth"
+  | "coach.claIdea"
+  | "coach.dec24"
+  | "coach.priEnc"
+  | "coach.srNor"
+  | "coach.cmpGt"
+  | "coach.setupLive"
+  | "coach.traffic"
+  | "coach.seq10"
+  | "coach.romLut"
+  | "coach.rvDecode"
+  | "coach.x86Micro"
+    | "mission.blueprintDesk"
+  | "mission.blueprintHelp"
+  | "mission.staticPass"
+  | "mission.staticBadge"
+  | "mission.staticNotYet"
+  | "mission.blueprintPromptLabel"
+  | "mission.blueprintHintLabel"
+    | "volt.gatehouse"
+  | "volt.valid0"
+  | "volt.valid1"
+  | "volt.invalid"
+  | "volt.vin"
+  | "volt.specCmos"
+  | "volt.specTtl"
+  | "onboard.title"
+  | "onboard.dismiss"
+  | "onboard.hide"
+    | "volt.specCmos5"
+  | "volt.specTtlLike"
+  | "volt.vinEq"
+    | "syllabus.pace"
+  | "syllabus.certLine"
+  | "syllabus.thisBeat"
+  | "syllabus.pathHours"
+  | "syllabus.pathTrack"
+  | "syllabus.pathNamed"
+  | "path.archHeader"
+  | "path.certDonePick"
+  | "path.chooseToast"
+  | "path.unlockStage1"
+  | "path.staticTip"
+  | "path.shapez"
+    | "toast.bridgeHolds"
+  | "toast.levelCleared"
+  | "toast.truthGreen"
+  | "toast.ioReady"
+  | "toast.editCodeStub"
+  | "toast.buildNext"
+  | "toast.unlockedPath"
+  | "toast.spineComplete"
+  | "cta.openQuestHint"
+  | "cta.openQuestLock"
+  | "cta.writeInQuest"
+  | "cta.placeStarter"
+  | "cta.continueBoolean"
+  | "cta.seeAllPaths"
+  | "cta.nestRv32i"
+  | "cta.backHome"
+  | "cta.quitHome"
+  | "cta.escStart"
+  | "chrome.keyboardDeck"
+  | "chrome.keyboardKeys"
+  | "chrome.keyboardDeckLoop"
+  | "chrome.partsLibrary"
+  | "chrome.whyPanel"
+  | "chrome.overlayDiff"
+  | "chrome.clearDiff"
+  | "chrome.componentCode"
+  | "chrome.controller"
+    | "cta.continueBooleanRec"
+  | "cta.quitHomeEllipsis"
+    | "core.help"
+  | "core.modeSingle"
+  | "core.modePipe5"
+  | "core.runProgram"
+  | "core.passRegs"
+  | "core.failRegs"
+  | "core.ranNoExpect"
+  | "core.cyclesLine"
+  | "core.stalls"
+  | "core.stallMark"
+  | "rail.spineFree"
+  | "rail.unlockStage1Mit"
+  | "rail.settings"
+  | "rail.inspector"
+  | "rail.toggleIconParts"
+  | "rail.toggleGrid"
+  | "rail.frameSelection"
+  | "rail.cleared"
+  | "rail.coreEfficiency"
+  | "rail.throughput"
+  | "metrics.cps"
+  | "budget.freeCost"
+  | "budget.gates"
+  | "budget.delay"
+  | "budget.area"
+  | "budget.nets"
+  | "budget.over"
+  | "shell.homeAria"
+  | "shell.commandPaletteAria"
+  | "shell.searchActions"
+  | "project.notFound"
+  | "project.noActiveCircuit"
+  | "canvas.editorToolsAria"
+  | "canvas.paletteAria"
+  | "versions.namePlaceholder"
+  | "versions.partsWires"
+  | "versions.diffSummary"
+  | "versions.kindNamed"
+  | "versions.kindAuto"
+  | "layers.namePlaceholder"
+  | "metrics.parts"
+  | "rail.activity"
+  | "rail.freePlay"
+  | "rail.startFirstLight"
+  | "rail.continueBothAgree"
+  | "rail.spineComplete"
+  | "rail.openElectiveRing"
+  | "rail.replayFirstLight"
+  | "rail.firstSession"
+  | "rail.openPathQuiz"
+  | "rail.stillRequired"
+  | "rail.labPath"
+  | "rail.labBoss"
+  | "rail.continueLab"
+  | "rail.gate1First"
+  | "rail.related"
+  | "rail.labGlossary"
+  | "glossary.exampleLabel"
+  | "rail.crystallize"
+  | "rail.promise"
+  | "rail.arrange"
+  | "rail.compare"
+  | "rail.restore"
+  | "rail.achievement"
+  | "home.tryAgain"
+  | "home.scaleLadder"
+  | "home.examCleared"
+  | "home.delayedRetrieval"
+  | "home.heldOutForm"
+  | "home.architecturePaths"
+  | "home.refresh"
+  | "lock.generic"
+  | "mission.prereqSoftGapHint"
+  | "mission.prereqSoftGap"
+  | "studio.freePlayHint"
+  | "studio.fsmPhotoBlurb"
+  | "studio.resetProgress"
+  | "studio.restoreLocalBackup"
+  | "studio.sandboxFirstLightHint"
+    | "rail.curriculumSpinePlain"
+  | "rail.stateMachines"
+  | "rail.placeTrafficFsm"
+  | "rail.placeCounterFsm"
+  | "rail.cpuFactories"
+  | "rail.hdlExport"
+  | "rail.openShareExports"
+  | "rail.runInverterStar"
+  | "rail.backToQuest"
+  | "rail.selection"
+  | "rail.viewStructuralHdl"
+  | "rail.structuralPinStub"
+  | "mission.firstStimulus"
+  | "mission.yourOutputs"
+  | "assess.backHome"
+  | "assess.simulateClosed"
+  | "home.brand"
+    | "share.localOnlySteam"
+  | "share.sandboxMode"
+  | "share.structuralVhdl"
+  | "share.generatedNetlist"
+  | "share.importLogisim"
+  | "share.aiAssist"
+  | "share.aiTypedTools"
+  | "share.draftAnd"
+  | "share.acceptAll"
+  | "share.acceptSelected"
+  | "share.semanticDiff"
+  | "share.ghostParts"
+  | "share.noRunsYet"
+    | "share.structuralPinView"
+  | "share.editDefLive"
+  | "share.logisimSecure"
+  | "home.pathsUnlockBlurb"
+  | "confirm.resetProgressApp"
+  | "confirm.resetCertShort"
+  | "confirm.resetCertDevice"
+  | "rail.allStagesClear"
+    | "a11y.skipMain"
+  | "app.brand"
+  | "project.studioFailed"
+  | "cmos.implDepth"
+  | "cmos.samePartDetail"
+  | "cmos.placeElaborated"
+  | "dock.missionCleared"
+  | "dock.reviewCircuit"
+  | "dock.centerToastNext"
+  | "dock.clearedWarm"
+  | "dock.certTrackDone"
+  | "dock.choosePath"
+  | "dock.nextMission"
+  | "railHost.archWorkbench"
+  | "railHost.spineDone"
+  | "canvas.saveVersion"
+  | "canvas.clickInputToggle"
+    | "research.earned"
+  | "research.on"
+  | "research.do"
+  | "research.researched"
+  | "research.researchedPlain"
+  | "research.factoryPreview"
+    | "research.factoryPreviewRec"
+    | "home.syllabusTeaser"
+  | "home.syllabusHoursHonesty"
+  | "home.scaleUnlockBlurb"
+  | "home.certSpineBlurb"
+  | "syllabus.week1Title"
+  | "syllabus.week1Focus"
+  | "syllabus.week2Title"
+  | "syllabus.week2Focus"
+  | "syllabus.week3Title"
+  | "syllabus.week3Focus"
+  | "syllabus.week4Title"
+  | "syllabus.week4Focus"
+  | "syllabus.weekLabel"
+  | "syllabus.hoursUnit"
+    | "cmos.elaborate"
+  | "cmos.codeToCircuit"
+  | "cmos.nestAlu"
+  | "cmos.editFetList"
+  | "cmos.addFet"
+  | "cmos.singleStatic"
+  | "readiness.disclaimer"
+  | "readiness.productName"
+  | "mission.done"
+  | "status.alreadyOnGrid"
+  | "status.snappedN"
+  | "status.wireNameCleared"
+  | "status.namedWire"
+  | "status.ungroupedN"
+  
+  | "status.lockedN"
+  | "status.unlockedN"
+  | "status.invertedN"
+  | "status.selectedWiresN"
+  | "status.selectedN"
+  | "status.nothingSelect"
+  | "status.styleAppliedN"
+  | "status.nothingUpdated"
+  | "status.replacedN"
+  | "status.nothingReplaced"
+  | "status.duplicatedInPlace"
+  | "status.mirroredH"
+  | "status.pastedInPlace"
+  | "status.hoverPinConnect"
+  | "status.clickPinStart"
+  | "status.selectedConnectedWires"
+    | "mission.skillsLine"
+  | "labels.signal"
+  | "labels.netPin"
+    | "status.selected"
+  | "status.wireDeselected"
+  | "status.wiresN"
+  | "status.shiftDragAdd"
+  | "status.dragToSelect"
+  | "status.framedSelection"
+  | "status.framedAll"
+  | "status.flowOn"
+  | "status.flowOff"
+  | "status.guidesOn"
+  | "status.guidesOff"
+  | "status.magnetOn"
+  | "status.magnetOff"
+  | "status.gridOn"
+  | "status.gridOff"
+  | "status.labelsOn"
+  | "status.labelsOff"
+  | "status.deletedParts"
+  | "status.movedParts"
+  | "status.logisimPlaceFailed"
+  | "status.importClassified"
+  | "status.importBlocked"
+  | "status.noExplanation"
+  | "status.svgExportFailed"
+  | "status.svgExportFailedMsg"
+  | "status.openFailed"
+  | "status.labelPinsMatch"
+  | "status.overBudget"
+  | "status.truthBridgeCollapse"
+  | "status.contractFrameClearSuffix"
+  | "status.scopedContractFrame"
+  | "status.blueprintColon"
+  | "status.labBoardColon"
+  | "status.soundMuted"
+  | "status.soundOn"
+  | "status.restoreFailed"
+  | "status.minispecPlaced"
+  | "status.explainEq"
+    | "status.nothingDeleted"
+  | "status.languagePt"
+  | "status.languageEn"
+  | "status.coreRunFailed"
+  | "status.readCoachTip"
+  | "status.checkFailingRow"
+  | "status.timedPathOn"
+  | "status.timedPathOff"
+  | "status.pinValuesOn"
+  | "status.pinValuesHidden"
+  | "status.logisimCirc"
+    | "status.blueprintDeskOffline"
+  | "status.livingModelRestored"
+  | "status.locked"
+  | "status.unlocked"
+    | "pred.q_0_before_first_rise"
+  | "pred.q_1_at_start"
+  | "pred.q_1_before_first_rise"
+  | "pred.sum_0_carry_0_if_a_b_0"
+  | "pred.sum_0_cout_0_if_all_inputs_0"
+  | "pred.sum_1_carry_1_if_a_b_0"
+  | "pred.sum_1_cout_1_if_all_inputs_0"
+  | "pred.y_0_if_a_0"
+  | "pred.y_0_if_a_b_0"
+  | "pred.y_0_if_a_b_0_and_in_code"
+  | "pred.y_0_if_a_b_0_and"
+  | "pred.y_0_if_a_b_op_0_xor_path"
+  | "pred.y_0_if_s_0_selects_a_0"
+  | "pred.y_1_if_a_0_cmos_inv"
+  | "pred.y_1_if_a_0_not"
+  | "pred.y_1_if_a_0_after_delay"
+  | "pred.y_1_if_a_b_0"
+  | "pred.y_1_if_a_b_0_nand"
+  | "pred.y_1_if_a_b_0_equal"
+  | "pred.y_1_if_a_b_op_0"
+  | "pred.y_1_if_s_0_selects_a_0"
+    | "pred.q_0_at_start_t0_clk0"
+  | "pred.q0_q1_0_before_first_edge"
+  | "pred.q0_q1_1_before_first_edge"
+    | "coach.blinkBackward"
+  | "coach.mutexMultiHot"
+    | "status.predLockedOk"
+  | "status.predLockedCompare"
+  | "status.openSupportBeforeReset"
+    | "fail.inPrefix"
+  | "fail.badPrefix"
+    | "canvas.toolSelect"
+  | "canvas.toolPlace"
+  | "canvas.toolWire"
+  | "canvas.undo"
+  | "canvas.simNodes"
+  | "canvas.inputDrive"
+  | "canvas.exportNeedsProject"
+  | "canvas.simOscillation"
+  | "canvas.simSettled"
+  | "canvas.placedType"
+  | "canvas.redo"
+  | "canvas.runSim"
+  | "canvas.exportGit"
+  | "mission.fillFirstRow"
+  | "mission.next"
+  | "path.section"
+  | "path.hardnessAria"
+  | "cmos.vdd"
+  | "cmos.gnd"
+  | "rail.freePlayPlain"
+  | "home.startCert"
+  | "home.newCert"
+  | "home.continue"
+  | "home.blank"
+  | "home.steamPending"
+  | "home.offline"
+  | "home.resetProgress"
+  | "home.resetBlurb"
+  | "home.supportBlurb"
+  | "settings.supportOpen"
+  | "home.supportOpen"
+  | "home.support"
+  | "settings.keyboard"
+  | "settings.playtime"
+  | "settings.playtimeHint"
+  | "settings.language"
+  | "settings.softlock"
+  | "settings.softlockBlurb"
+  | "settings.softlockBtn"
+  | "prompt.wireName"
+  | "tour.next"
+  | "tour.done"
+  | "chrome.steamInputMap"
+  | "chrome.controllerTipBody"
+  | "chrome.deckGlyphs"
+  | "home.steamWishlist"
+  | "home.steamLiveBlurb" | "cmd.home" | "cmd.new" | "cmd.analytics" | "cmd.toolMove" | "cmd.toolPlace" | "cmd.toolWire" | "cmd.runSim" | "cmd.debug" | "cmd.share" | "cmd.paletteAria" | "cmd.placeholder" | "cmd.noResults" | "project.retry" | "cta.quitHomeConfirm" | "cta.cancel" | "common.on" | "common.off" | "common.note" | "settings.softlockPrefsBtn" | "confirm.resetCertAndPrefs" | "home.resetProgressAndPrefs" | "home.resetPrefsBlurb" | "shell.analytics" | "home.crashTitle" | "home.crashBody" | "home.crashDismiss" | "home.crashReset" | "stuck.resetProgress" | "common.copy" | "status.partsCopied" | "share.fmtTxt" | "share.fmtJson" | "app.crashTitle" | "app.crashBody" | "app.crashRetry" | "app.crashHome" | "toast.gateArmed" | "toast.gateFallback" | "layers.showFloor" | "layers.hideFloor" | "status.partsWires" | "status.partsWiresPlus" | "status.crystallizedNamed" | "status.factoryCpi" | "status.factoryIsa" | "status.pathLab" | "lock.finishGate1" | "lock.clearStageFirst" | "lock.curriculumStage" | "status.foldedPorts" | "status.foldedOpen" | "status.codeError" | "status.codeDetail" | "status.codeOk" | "status.codeIoSummary" | "status.codeBlackbox" | "status.groupMove" | "studio.crashTitle" | "studio.crashBody" | "studio.crashRetry" | "common.close"
+  | "common.save"
+  | "common.next"
+  | "layers.active"
+  | "toast.stageKicker"
+  | "toast.stageOpens"
+  | "toast.stageClearedNext"
+  | "toast.nextMission"
+  | "toast.stageClearedSpine"
+  | "toast.stageStart"
+  | "mission.testLabel"
+  | "mission.testPass"
+  | "mission.testFail"
+  | "mission.testBudget"
+  | "tour.skip"
+  | "lab.resume"
+  | "insp.align"
+  | "insp.position"
+  | "insp.layer"
+  | "insp.function"
+  | "insp.code"
+  | "chrome.mobileCode" | "agent.proposedWires" | "agent.reject"
+  | "agent.draftReady" | "agent.accept" | "agent.acceptAll" | "agent.acceptSelected" | "agent.logAccepted" | "agent.logRejectedN" | "agent.logRejected";
+
+const en: Record<MessageKey, string> = {
+  "agent.logAccepted": "Accepted {n} parts + {w} wires (undoable).",
+  "agent.logRejectedN": "Rejected {n} ghost parts.",
+  "agent.logRejected": "Rejected.",
+
+  "common.close": "Close",
+  "common.save": "Save",
+  "common.next": "Next",
+  "chrome.mobileCode": "Code",
+  "insp.code": "Code",
+  "insp.function": "Function",
+  "insp.layer": "Layer",
+  "insp.position": "Position",
+  "insp.align": "Align",
+  "lab.resume": "Resume",
+  "tour.skip": "Skip",
+  "mission.testFail": "FAIL",
+  "mission.testBudget": "BUDGET",
+  "mission.testPass": "PASS",
+  "mission.testLabel": "Test",
+  "toast.stageKicker": "Stage",
+  "toast.stageOpens": ' · opens {list}',
+  "toast.stageClearedNext": 'Stage {index} {cleared} cleared → {next}{opens}',
+  "toast.nextMission": 'Next: {title}',
+  "toast.stageStart": 'Start',
+  "layers.active": "Active",
+  "agent.proposedWires": "+ {n} proposed wire(s)",
+  "agent.draftReady": "Proposal draft ready: {parts} parts, {wires} wires",
+  "agent.reject": "Reject",
+  "agent.accept": "Accept",
+  "agent.acceptAll": "Accept all",
+  "agent.acceptSelected": "Accept selected",
+
+  "studio.crashTitle": "Studio hit a snag",
+  "studio.crashRetry": "Retry studio",
+
+  "status.groupMove": "Group · {name}",
+
+  "status.codeBlackbox": "Could not elaborate structure — placed honest C-CODE black box",
+
+  "status.codeIoSummary": "{name} · {ins} in / {outs} out",
+
+  "status.codeError": "Code: {msg}",
+  "status.codeDetail": "{detail}",
+  "status.codeOk": "{detail}",
+
+  "status.foldedOpen": "Folded · {name} — double-click to open",
+
+  "status.foldedPorts": "Folded · {name} — {n} ports promoted · double-click to open",
+
+  "lock.generic": 'Locked',
+  "mission.prereqSoftGapHint": "still playable; expect a bumpier fight.",
+  "mission.prereqSoftGap": "Prereq soft-gap:",
+  "lock.curriculumStage": "Locked by curriculum stage",
+
+
+  "status.partsWires": "{p} part(s), {w} wire(s)",
+  "status.partsWiresPlus": "{p} part(s), {w} wire(s) (+)",
+  "status.crystallizedNamed": "Crystallized · {title}",
+  "status.factoryIsa": "Factory · {isa}",
+
+  "toast.gateFallback": "Gate",
+  "layers.showFloor": "Show floor",
+  "layers.hideFloor": "Hide floor",
+
+  "app.crashTitle": "Something broke on this screen",
+  "app.crashRetry": "Try again",
+
+  "common.copy": "Copy",
+  "status.partsCopied": "Copied {n} parts",
+  "share.fmtTxt": "TXT",
+  "share.classSummary": "classes {summary}",
+  "share.classUnsupported": "unsupported",
+  "share.classOpaque": "opaque preserved",
+  "share.classApproximated": "approximated",
+  "share.classEquivalent": "equivalent",
+  "share.classExact": "exact",
+  "share.warnTag": "WARN",
+  "share.errTag": "ERR",
+  "share.placeCount": "place {n}",
+  "share.ok": "OK",
+  "share.fmtJson": "JSON",
+
+  "home.crashTitle": "Recovered from a previous crash",
+  "home.support": "Support",
+  "home.crashDismiss": "Dismiss",
+  "home.crashReset": "Reset certification progress",
+  "studio.resetProgress": "Reset progress…",
+  "studio.restoreLocalBackup": "Restore local backup…",
+
+  "cmd.home": "Go home",
+  "cmd.new": "New project",
+  "cmd.analytics": "Open analytics",
+  "cmd.toolMove": "Tool: Move",
+  "cmd.toolPlace": "Tool: Place",
+  "cmd.toolWire": "Tool: Wire",
+  "cmd.runSim": "Run simulation",
+  "cmd.debug": "Open debugger",
+  "cmd.share": "Open share",
+  "cmd.paletteAria": "Command palette",
+  "cmd.placeholder": "Type a command…",
+  "cmd.noResults": "No matching commands",
+
+  "welcome.title": "Build machines. Prove them.",
+  "welcome.body":
+    "MIT-style predict → construct → test. Works offline on desktop. Achievements save locally until Steamworks maps them.",
+  "welcome.enter": "Enter the foundry",
+  "welcome.startCert": "Start certification",
+  "home.welcomeAria": 'Welcome',
+  "home.hero1": 'Digital circuits',
+  "home.hero2": ' that teach like MIT',
+  "home.hero3": 'and feel like a game you finish',
+  "home.lede": 'Predict, build, stress-test, open every part. Certify Gate 1 foundations, then grow into RISC-V, ARM, and machines — same studio, harder truth.',
+  "home.how1": '1 · Predict — commit the truth table before the sim helps.',
+  "home.how2": '2 · Build — place gates or turn code into structure when it elaborates.',
+  "home.how3": '3 · Test — budgets, collapse feedback, open CMOS inside the part.',
+  "home.loopTipGoal": 'MIT loop on every lab',
+  "home.loopTipBlurb": 'Place · wire · predict · test · explain. Progress is local — download a backup before you switch PCs. Stuck? Support FAQ on this page.',
+  "home.examTip": 'Closed-book Gate-1 exam. Practice weak domains first — pass is retrieval, not a coach speedrun. Fail is a map; Support FAQ covers retries.',
+  "home.delayedTip": 'Spaced check — wait the timer. MIT mastery is what sticks after a night, not what you just scrolled. Unsure why wait? Support FAQ on Home.',
+  "mission.blueprintTipGoal": 'Static cert — write the rule',
+  "toast.stageGateGoal": 'Stage gate cleared',
+  "glossary.tip": 'Hover a term for the MIT definition. Glossary is lookup, not a substitute for predicting the row.',
+  "chrome.keyboardTipBlurb": 'Once per profile. Esc pauses · R runs · ⌘Enter tests. On Deck, prefer the pad map after this.',
+  "chrome.controllerTipBlurb": 'Shown once per profile on first pad connect. Dismiss stores the tip so it stays out of your way.',
+  "pause.tipGoal": 'Progress lives on this device',
+  "quit.tipGoal": 'Progress stays on this device',
+  "quit.tipBlurb": 'Local autosave keeps the project. Download a backup in Settings before you wipe a profile.',
+  "fail.predictTipBlurb": 'Predict first — then build. {blurb}',
+  "freePlay.tipBlurb": 'Truth tables, budgets, and hierarchy still apply. Free play is not “ignore the rules” — it is choose your own machine.',
+  "spine.tipGoal": 'Spine first, electives second',
+  "related.lockTip": 'Dimmed related chips stay locked on purpose — hover for the stage gate reason.',
+  "seq.tip": 'Sequential tip: one engine across time — edges change state; levels between edges hold.',
+  "arch.tipGoal": 'ISA pick is a lens, not a finished core',
+  "why.emptyTip": 'MIT “why” is causal: click a net after Test fails to see which driver forced the value.',
+  "exam.delayedTipGoal": 'Spaced retrieval is the exam',
+  "volt.tipGoal": 'Valid levels ≠ ideal 0/1 symbols',
+  "volt.tipBlurb": 'Sweep Vin. Watch Vout, noise margins, and which FET path is on. Real gates fail in the gray band.',
+  "quiz.modeExamGoal": 'Closed-book Gate-1 exam',
+  "quiz.modeExamBlurb": 'No board peek. Reason from truth tables and timing, then submit under the clock.',
+  "quiz.modeDelayedGoal": 'Spaced retrieval check',
+  "quiz.modePracticeWeakGoal": 'Practice weak domains',
+  "quiz.modePracticeGoal": 'Open practice',
+  "exam.tipPracticeGoal": 'Practice = diagnose weak domains',
+  "exam.tipExamGoal": 'Closed-book exam = commit under time',
+  "exam.tipExamBlurb": 'No board peek. Reason from first principles — truth tables, timing, and encoding — then submit.',
+  "exam.resultFailGoal": 'Fail is a map, not a wall',
+  "layers.tip": 'Ghost other layers to focus a bus slice. Layers organize drawing — they do not change simulation connectivity.',
+  "module.tip": 'Hierarchy path — use Up to leave a black-box module. Fold working slices early (MIT abstraction).',
+  "debug.tip": 'Watch X/Z and drivers. Oscillation means a loop without a clocked break — MIT labs punish combinational cycles.',
+  "cmos.forgeTip": 'Complementary CMOS: pMOS pulls up, nMOS pulls down — never leave both hard-on. Valid levels need noise margin; midrail is a fight.',
+  "cmos.networkTip": 'Teaching schematic: VDD top, GND bottom. pMOS above, nMOS below. Y fights if both paths conduct.',
+  "dock.clearedTip": 'Review the board before Next. MIT loop: name why it holds, then advance. Stay on clear keeps the netlist if you enabled it.',
+  "budget.failTipGoal": 'Stay under budget — place the taught part',
+  "budget.failTipBlurb": 'MIT constraint: correct and cheap. Delete spare gates, then retest.',
+  "hierarchy.tipBlurb": 'Hierarchy wall — fold a working slice into a black box, then keep building.',
+  "ghost.tipGoal": 'Ghost cost — preview before place',
+  "ghost.tipBlurb": 'Preview the bill before you place. MIT designs count gates early.',
+  "research.lockTipGoal": 'Locked — finish prerequisites',
+  "stage.requiredTip": 'Tap a chip to open that lab. Stage unlock waits on these — electives can wait.',
+  "analytics.tip": 'Local telemetry only — playtime, clears, crashes on this device. Nothing uploads. Softlocks? Home → Support FAQ. Not a leaderboard.',
+  "analytics.crashLogTip": 'On-device ring buffer. Share only if you file a bug. Softlock rescue: Home/Settings → Support FAQ. Steam never auto-uploads.',
+  "home.steamLabel": 'STEAM',
+  "home.steamSoon": 'Steam page soon',
+  "home.feat1t": 'MIT-paced labs',
+  "home.feat2t": 'Figma-feel studio',
+  "home.feat3t": 'Desktop + Steam',
+  "home.feat3b": 'Electron shell, local files, achievements mapped for Steamworks, controller-friendly focus.',
+  "home.stageCaption": 'Same nets · World + Studio',
+  "home.syllabusTitle": 'Four-week Gate 1 plan',
+  "home.pathsTitle": 'Architecture paths',
+  "home.studioTime": 'Studio time',
+  "home.backupTitle": 'Backup & recovery',
+  "home.backupExport": 'Download local backup…',
+  "home.backupImport": 'Restore local backup…',
+  "home.startGate1": 'Start with Gate-1 certification',
+  "home.certProgress": 'Progress {done}/{total}',
+  "home.pathLabName": '{short} lab',
+  "home.pathDifficultyLabel": 'Path difficulty',
+  "home.certificationProject": 'Certification',
+  "home.untitledProject": 'Untitled',
+  "home.pathGatesSuffix": ' · gates',
+  "home.gate1Exam": 'Gate 1 timed exam',
+  "home.gate1ExamPassed": 'Gate 1 timed exam · passed',
+  "home.foundryBasics": 'Signal Foundry basics',
+  "analytics.title": 'Analytics',
+  "analytics.crashes": 'Local crash log',
+  "analytics.noCrashes": 'No crashes recorded.',
+  "analytics.placed": 'Components placed',
+  "analytics.placeHint": 'Place parts to populate.',
+  "analytics.activity": 'Recent activity',
+  "analytics.noActivity": 'No activity yet.',
+  "analytics.heading": 'Analytics',
+  "analytics.studioLabel": "Studio",
+  "analytics.sub": 'Local-only event summary for this browser profile (Steam QA — nothing uploaded).',
+  "analytics.home": 'Home',
+  "analytics.clear": 'Clear',
+  "analytics.refresh": 'Refresh',
+  "analytics.sim": 'Simulation',
+  "analytics.runs": 'Runs',
+  "analytics.avgDeltas": 'Avg deltas',
+  "analytics.comments": 'Comments',
+  "analytics.crashHint": 'Ring buffer for Steam diagnostics (desktop also writes userData/crashes.jsonl).',
+  "analytics.studioTime": 'studio time',
+  "analytics.missionsCleared": 'missions cleared',
+  "analytics.achievements": 'achievements',
+  "quiz.examTitle": 'Gate 1 timed exam',
+  "quiz.delayedTitle": 'Delayed retrieval',
+  "quiz.practiceTitle": 'Practice battery',
+  "quiz.focusing": 'Focusing: {domains}',
+  "quiz.practiceWeakTitle": 'Practice · weak domains',
+  "quiz.disclaimer": 'Not official MIT exam questions — mastery practice aligned with public 6.1910-style topics.',
+  "quiz.foundry": 'Circuit Foundry',
+  "quiz.closedTool": 'Closed-tool: no sim, no forge, no AI. Paper-style reasoning.',
+  "quiz.itemProgress": "Item {n} / {total} \u00b7 {domain}",
+  "quiz.newForm": "New form (different questions)",
+  "quiz.timeRemaining": "Time remaining: {t}",
+  "quiz.draftRestored": "Draft restored — your answers and remaining time are back.",
+  "quiz.submit": 'Submit answer',
+  "quiz.retry": 'Retry exam',
+  "quiz.practiceWeak": 'Practice weak areas',
+  "quiz.passBadge": 'PASS',
+  "quiz.notYetBadge": 'NOT YET',
+  "quiz.overallNeed": 'overall {pct}% (need {need}%, domain floor {floor}%)',
+  "quiz.weakDomains": 'Weak domains: {list}',
+  "quiz.readinessBadgeSaved": 'Readiness badge saved. Lab cert (17/17) still unlocks architecture paths.',
+  "quiz.rowOk": 'ok',
+  "quiz.rowWeak": 'weak',
+  "quiz.home": 'Home',
+  "quiz.supportTipGoal": "Stuck after a fail?",
+  "quiz.sessionComplete": 'Session complete',
+  "quiz.delayedRemaining": '{time} remaining',
+  "quiz.notYet": 'Not yet — spaced retrieval',
+  "quiz.priorPass": 'Prior exam pass on file.',
+  "quiz.finishCertFirst": 'Finish certification first',
+  "quiz.retakeMastery": 'Retake for mastery',
+  "quiz.reasoning": 'Reasoning…',
+  "quiz.readinessDisclaimer": "Internal readiness only — not MIT credit.",
+  "clear.nextMission": 'Next mission',
+  "clear.keepReviewing": 'Keep reviewing',
+  "clear.missionCleared": 'MISSION CLEARED',
+  "clear.kicker": 'MISSION CLEARED',
+  "clear.nextUp": 'Next up:',
+  "clear.certPickPath": 'Certification complete — pick an architecture path below.',
+  "clear.whyHolds": 'Why it holds. ',
+  "clear.nextLabStep": 'Next lab step',
+  "clear.nextMissionBtn": 'Next mission',
+  "clear.certComplete": 'Certification complete',
+  "mission.ownership": 'Ownership frontier',
+  "mission.ownedBorrowed": 'Owned {owned}/{total} · borrowed {borrowed}',
+  "mission.lockPredict": 'Lock prediction',
+  "mission.testStructure": 'Test structure',
+  "mission.fillNotes": 'Fill teaching notes',
+  "mission.submitStatic": 'Submit static answer',
+  "mission.predLocked": 'Prediction locked',
+  "mission.predictBefore": 'Predict before test',
+  "mission.predCommitVerify": "MIT-style commit-then-verify: name each output bit for the first stimulus, then lock before Test structure.",
+  "mission.certCount": "cert {done}/{total}",
+  "coach.stepPredict": '1. Predict',
+  "coach.stepToggle": '2. Toggle A',
+  "coach.clickToWire": 'Click pins to wire',
+  "exam.readyLabel": 'Exam readiness (internal)',
+  "exam.badgeOnFile": 'Exam badge on file.',
+  "exam.takeGate1": 'Optional: Take Gate 1 exam',
+  "coach.missionFallback": 'mission',
+  "toolbar.testStructure": 'Test structure',
+  "mission.desireLabel": "Desire.",
+  "mission.centerCoach": 'Center button locks Y and builds the gate — MIT commit-then-verify in one step.',
+  "mission.predictHelp": 'MIT-style commit-then-verify: name each output bit for the first stimulus, then lock before Test structure.',
+  "mission.capsules": 'Capsules',
+  "rail.certPath": 'Cert path',
+  "rail.oneCapsule": 'One capsule at a time — finish the center coach. Open Details for the map.',
+  "rail.less": 'Less',
+  "rail.details": 'Details',
+  "coach.firstHour": 'First hour',
+  "mission.signalFoundry": 'Signal Foundry',
+  "spine.finishGate1": 'Cert {done}/{total} · finish Gate-1 before lab stages',
+  "spine.stagesComplete": 'Cert {done}/{total} · Stages complete',
+  "spine.stageLine": 'Cert {done}/{total} · Stage {index}/{stages} · {reqDone}/{reqTotal} required',
+  "mission.scaffoldLiving": 'living',
+  "mission.scaffoldBlueprint": 'blueprint',
+  "tab.design": 'Design',
+  "tab.code": 'Code',
+  "tab.why": 'Why',
+  "tab.tree": 'Tree',
+  "tab.share": 'Share',
+  "palette.search": 'Search shapes…',
+  "palette.recents": 'Recents',
+  "palette.basics": 'Basics',
+  "palette.fullCatalog": 'searches full catalog',
+  "status.place": 'Place {name}',
+  "status.hierarchyFoldHint": 'Fold a slice to clear the hierarchy wall',
+  "status.placeClockRegister": 'Place C-CLOCK then a register',
+  "status.armedModule": 'Armed module {ref}',
+  "status.armModule": 'Arm module {ref}',
+  "status.foldRelief": 'Fold relief',
+  "status.moduleName": 'Module {n}',
+  "status.addClock": 'Add clock',
+  "status.ready": 'Ready',
+  "status.stampWidth": 'Stamp width',
+  "status.clockTreeEmpty": 'Clock tree empty — place a clock and FF/register cells first',
+  "status.clockTreeDone": 'Clock tree · {n} branch(es) routed — verify one edge samples all leaves',
+  "status.focusOn": 'Focus',
+  "status.ghostKicker": 'Ghost',
+  "status.runStarlarkNamed": 'Run {name}',
+  "status.fullCircuitExport": 'Full circuit export…',
+  "status.copyBluespecFsm": 'Copy Bluespec (FSM rules)',
+  "status.copyVerilogStructural": 'Copy Verilog (structural)',
+  "status.failingVectorRow": 'Failing vector · row {n}',
+  "status.mismatchedOuts": 'Mismatched: {outs}',
+  "status.pocketModulesTitle": 'Pocket modules (SoC)',
+  "status.propsEmptyHdl": 'Select a single part to view a structural stub of its ports (live net names when wired). Honest HDL: not hierarchical look-inside — use Share for full-circuit export.',
+  "status.edgeStepBtn": 'Edge step',
+  "status.waveIdle": 'wave',
+  "status.focusFull": 'Full',
+  "status.foundryInvTitle": 'Foundry inventory — click to arm',
+  "status.edgeRise": 'Edge step · rising 0→1 — sample D into Q on registers',
+  "status.edgeFall": 'Edge step · falling 1→0 — hold path; next rise samples',
+  "status.edgeHold": 'Edge step · no transition — toggle again for a clean edge',
+  "status.stampNoBoard": 'Open a circuit board first',
+  "status.stampNeedFold": 'Stamp failed — fold a module into Foundry first',
+  "status.chainNeedStamps": 'No chain links placed — stamp modules in a row first',
+  "coach.seq.dMatchesQ": 'D already matches Q — next rise is a quiet hold.',
+  "coach.seq.dDiffersQ": 'D differs from Q — next rising edge will sample the new D into Q.',
+  "status.chainWidth": 'Chain',
+  "coach.rule.seqEdge": 'Only the rising edge samples. Level while high does not keep tracking D.',
+  "status.simIdle": 'Sim idle',
+  "status.simFrozenNote": 'Sim frozen',
+  "status.clockTree": 'Clock tree',
+  "status.settledDeltas": 'Settled · {n}Δ',
+  "status.oscillationDeltas": 'Oscillation · {n}Δ',
+  "status.placeQ": 'Place {name} (Q)',
+  "aria.designPanel": 'Design',
+  "rail.shapes": 'Shapes',
+  "rail.layers": 'Layers',
+  "rail.history": 'History',
+  "chrome.theme": 'Theme',
+  "chrome.share": 'Share',
+  "chrome.toggleTheme": 'Toggle theme',
+  "palette.io": 'I/O',
+  "palette.debug": 'Debug kit',
+  "palette.gates": 'Gates',
+  "palette.hdl": 'Code',
+  "palette.sequential": 'Sequential',
+  "palette.wiring": 'Wiring',
+  "palette.memory": 'Memory',
+  "palette.plexers": 'Plexers',
+  "palette.other": "Other",
+  "lens.label": 'Lens',
+  "lens.why": 'Why?',
+  "lens.whyTitle": 'Explain selected signal causality',
+  "lens.vizAria": 'Visualization lens',
+  "lens.logic_propagation.title": 'Signal propagation',
+  "lens.logic_propagation.legend": 'Causality wavefronts — best for “why did this change?”',
+  "lens.teaching_electrons.title": 'Teaching electrons',
+  "lens.teaching_electrons.legend": 'Friendly moving dots for intuition. Pedagogical — not particle physics.',
+  "lens.power.title": 'Power activity',
+  "lens.instruction_transaction.title": 'Instructions & transactions',
+  "lens.instruction_transaction.legend": 'Architectural tokens (instr, cache line) — clearly not electrons.',
+  "lens.conventional_current.title": 'Conventional current',
+  "lens.conventional_current.legend": 'Higher → lower potential when an analog model exists.',
+  "lens.voltage.title": 'Voltage',
+  "lens.voltage.legend": 'Net color/pattern as voltage with thresholds.',
+  "hud.parts": 'Parts',
+  "hud.gates": 'Gates',
+  "hud.area": 'Area',
+  "status.whySelect": 'Why? · select a part or run sim first',
+  "status.whyCausal": 'Why? · causal explain',
+  "module.up": 'Up',
+  "module.path": 'Module path',
+  "clear.foldModule": 'Fold into module',
+  "clear.foldHint": 'Reuse this solution as a nested machine',
+  "stuck.kicker": 'Stuck?',
+  "stuck.predictTitle": 'Test blocked {n}× — lock prediction first',
+  "stuck.failTitle": 'Same board failed {n}×',
+  "stuck.jumpPath": 'Jump lab path',
+  "stuck.labPath": 'Lab path',
+  "stuck.dismiss": 'Dismiss',
+  "stuck.resetProgress": "Start certification over",
+  "why.title": 'Causal Why',
+  "why.blurb": 'MIT-style explain: pick a signal, then ask why it has this value — drive, contention, and provenance without black-box magic.',
+  "why.explainSelected": 'Explain selected part',
+  "why.runExplain": 'Run sim · explain a signal',
+  "why.empty": 'No live probes yet — place parts, run sim, or use the button above.',
+  "why.placeholder": 'Select a gate/output and click Explain to see why the engine drove 0 / 1 / X / Z — including which inputs won.',
+  "why.thisValue": 'Why this value',
+  "why.drivenHigh": 'Driven high: at least one strong 1 driver won resolution on this net.',
+  "why.drivenLow": 'Driven low: drivers resolved to 0 (AND needs all inputs 1 to rise).',
+  "why.unknown": 'Unknown/floating usually means a missing drive or disconnected input — check wires into this net.',
+  "why.summary": '{name} is {val}. {detail}',
+  "empty.noSelection": 'No selection',
+  "empty.designBody": 'Design edits one part at a time — labels, rotation, ports. Click a part on the board, or select the first part.',
+  "empty.noShapes": 'No shapes',
+  "empty.noShapesBody": 'Try AND, LED, or a TTL number.',
+  "empty.noPart": 'No part',
+  "empty.noPartBody": 'Select one component to view structural HDL.',
+  "empty.boardEmpty": 'Board is empty',
+  "empty.selectFirst": 'Select first part',
+  "empty.newBoard": 'New board',
+  "empty.thinkingDesk": 'Thinking desk',
+  "research.title": 'Research tree',
+  "research.help": 'Factorio-style unlocks toward RISC-V. Clear missions or research nodes — spend stars to open tracks early.',
+  "research.crystallized": 'Crystallized components',
+  "research.foldHint": 'Build → test → fold into a reusable block.',
+  "research.status": 'Research tree — crystallize unlocks',
+  "arch.title": 'Architecture workbench',
+  "arch.isaFamily": 'ISA family',
+  "menu.runSim": 'Run simulation',
+  "menu.mission": 'Mission',
+  "menu.debugger": 'Debugger',
+  "menu.exportVhdl": 'Export VHDL…',
+  "menu.copyVerilog": 'Copy Verilog',
+  "menu.copyBlif": 'Copy BLIF',
+  "menu.aiAssist": 'AI assist',
+  "menu.saveBlueprint": 'Save blueprint',
+  "menu.foldModule": 'Fold into module',
+  "menu.achievements": 'Achievements',
+  "menu.settings": 'Studio settings…',
+  "menu.checkpoint": 'Checkpoint',
+  "menu.achievementsStatus": 'Achievements in Layers panel',
+  "menu.more": 'More',
+  "settings.aria": 'Studio settings',
+  "settings.studio": 'Studio',
+  "settings.title": 'Settings',
+  "settings.close": 'Close',
+  "settings.closeAria": 'Close settings',
+  "settings.web": ' · web',
+  "settings.keymap.move": 'Move',
+  "settings.keymap.wire": 'Wire',
+  "settings.keymap.placeLast": 'Place last',
+  "settings.keymap.palette": 'Palette search',
+  "settings.keymap.run": 'Run sim',
+  "settings.keymap.freeze": 'Freeze',
+  "settings.keymap.undo": 'Undo',
+  "settings.keymap.redo": 'Redo',
+  "settings.keymap.test": 'Test',
+  "settings.keymap.pan": 'Pan',
+  "settings.keymap.cancel": 'Cancel/Pause',
+  "settings.keymap.thisHelp": 'This help',
+  "settings.keymap.controller": 'Controller: map face buttons to V/W/R via Steam Input',
+  "settings.achievements": 'Achievements',
+  "settings.perfMode": 'Performance mode (fewer animations)',
+  "settings.stayOnClear": 'Stay on board after mission clear',
+  "settings.reduceMotion": 'Reduce motion (master)',
+  "settings.deck": 'Deck layout (thumb-safe bottom dock)',
+  "settings.cloud": 'No cloud save yet — progress is local to this device. Export a backup before switching machines. Support FAQ: progress disappeared.',
+  "comment.newDefault": 'New comment',
+  "settings.backupOk": 'Local backup downloaded',
+  "settings.exportBackup": 'Export local backup',
+  "settings.backupFail": 'Backup failed',
+  "settings.unmuteSounds": 'Unmute sounds',
+  "settings.muteSounds": 'Mute sounds',
+  "settings.downloadBackup": 'Download local backup…',
+  "share.badge": 'share',
+  "share.panelAria": "Share and export",
+  "share.cardLine": '{project} · {circuit} — {parts} parts, {wires} wires · made in Circuit Studio',
+  "share.quick": 'Quick share',
+  "share.copyCard": 'Copy lab card',
+  "share.copyRemix": 'Copy remix JSON',
+  "share.copied": 'Copied',
+  "share.export": 'Export',
+  "share.png": 'Download PNG snapshot',
+  "share.svg": 'Download SVG (vector)',
+  "share.git": 'Export Git folder',
+  "share.vhdl": 'Export VHDL',
+  "share.logisim": 'Logisim import',
+  "share.logisimHelp": 'Secure .circ scan — every object is classified (exact / equivalent / approximated / opaque / unsupported). Nothing disappears silently.',
+  "share.scanning": 'Scanning…',
+  "share.importCirc": 'Import .circ report…',
+  "share.importReport": 'Import report',
+  "share.errors": 'ERRORS',
+  "share.system": 'System share…',
+  "pause.kicker": 'Paused',
+  "pause.title": 'Studio paused',
+  "pause.body": 'Hotkeys locked. Resume to keep building.',
+  "pause.deck": ' Deck: Start toggles pause.',
+  "pause.resume": 'Resume',
+  "pause.settings": 'Settings',
+  "pause.aria": 'Paused',
+  "banner.offlineAria": 'Offline',
+  "banner.viewerAria": 'Viewer mode',
+  "banner.viewer": 'View only — switch role to edit.',
+  "banner.viewerStatus": 'View only — editing disabled',
+  "banner.viewerNoAccept": 'View only — cannot accept proposals',
+  "fail.predictFirst": 'Predict first',
+  "fail.overBudget": 'Over budget',
+  "fail.bridgeCollapses": 'Bridge collapses',
+  "fail.structureFailed": 'Structure failed',
+  "fail.rebuild": 'Rebuild and test again',
+  "fail.row": 'Row {n}',
+  "home.practiceQuiz": 'Open practice quiz',
+  "home.timedExam": 'Open Gate 1 timed exam',
+  "home.delayedQuiz": 'Open delayed retrieval quiz',
+  "home.steamStore": 'Open Steam store',
+  "home.steamBrand": "Steam",
+  "home.certifyFirst": 'Certify first →',
+  "home.recent": 'Recent',
+  "home.enterPath": 'Enter path →',
+  "dock.tools": 'Tools',
+  "dock.assets": 'Assets',
+  "dock.move": 'Move',
+  "dock.place": 'Place',
+  "dock.wire": 'Wire',
+  "dock.hand": 'Hand',
+  "dock.comment": 'Comment',
+  "dock.commentOff": 'Comment mode off',
+  "dock.delete": 'Delete',
+  "dock.run": 'Run',
+  "sel.actions": 'Selection actions',
+  "sel.duplicate": 'Duplicate',
+  "sel.duplicated": 'Duplicated',
+  "sel.flipBit": 'Flip bit',
+  "sel.group": 'Group',
+  "sel.ungroup": 'Ungroup',
+  "sel.bringFront": 'Bring to front',
+  "sel.sendBack": 'Send to back',
+  "sel.lock": 'Lock',
+  "layers.title": 'Layer floors',
+  "layers.help": 'Floors are real spatial layers (each has a Z elevation). 2D shows the active floor — hide a floor to declutter multi-sheet labs without deleting work.',
+  "layers.ghost": 'Ghost other floors',
+  "layers.solo": 'Solo active floor',
+  "history.title": 'Circuit history',
+  "history.help": 'Figma-style named checkpoints for this circuit. Restore replaces the board — export a backup first if you are about to experiment.',
+  "chrome.home": 'Home',
+  "chrome.undo": 'Undo',
+  "chrome.redo": 'Redo',
+  "chrome.pause": 'Pause',
+  "chrome.pauseStudio": 'Pause studio',
+  "chrome.rotate": 'Rotate',
+  "chrome.rotate90": 'Rotate 90°',
+  "chrome.alignLeft": 'Align left',
+  "chrome.snapGrid": 'Snap to grid',
+  "chrome.timedPath": 'Timed path',
+  "chrome.showValues": 'Show values',
+  "chrome.debugger": 'Debugger',
+  "chrome.moreTools": 'More tools',
+  "chrome.zoomOut": 'Zoom out',
+  "chrome.zoomIn": 'Zoom in',
+  "chrome.resetZoom": 'Reset zoom 100%',
+  "chrome.collapseInspector": 'Collapse inspector',
+  "chrome.newCircuit": 'New circuit',
+  "chrome.switchCircuit": 'Switch circuit',
+  "chrome.budget": 'Construction budget',
+  "chrome.codeLang": 'Code language',
+  "board.title": 'Board',
+  "board.parts": 'Parts',
+  "board.wires": 'Wires',
+  "props.label": 'Label',
+  "props.rotation": 'Rotation',
+  "props.type": 'Type',
+  "props.locked": 'Locked',
+  "design.liveSignals": 'Live signals',
+  "design.count": 'Count',
+  "design.name": 'Name',
+  "design.namePlaceholder": "Part name",
+  "insp.typeIdAria": "{name} (type {id})",
+  "design.variant": 'Variant',
+  "design.value": 'Value',
+  "design.child": 'Child',
+  "design.open": 'Open',
+  "code.lines": '{n} lines',
+  "code.titleFallback": "CODE",
+  "code.empty": '// empty',
+  "debug.title": 'Debugger',
+  "debug.whyBadge": 'why?',
+  "debug.close": 'Close',
+  "debug.deltaCycles": 'delta cycles',
+  "debug.drivenHigh": 'driven high',
+  "debug.drivenLow": 'driven low',
+  "debug.unknownFloat": 'unknown / float',
+  "debug.oscillation": 'Oscillation suspected — check feedback loops or free-running clocks.',
+  "debug.watchlist": 'Watchlist',
+  "debug.watchEmpty": 'Star a signal to pin it. Click any row for a causal explanation.',
+  "debug.allSignals": 'All signals',
+  "debug.explainValue": 'Explain this value',
+  "debug.watch": 'Watch',
+  "debug.unwatch": 'Unwatch',
+  "debug.whyValue": 'Why this value',
+  "debug.drive": 'drive',
+  "debug.gate": 'gate',
+  "debug.gates": 'gates',
+  "chrome.alignRight": 'Align right',
+  "chrome.alignTop": 'Align top',
+  "chrome.alignBottom": 'Align bottom',
+  "chrome.distH": 'Distribute H',
+  "chrome.distV": 'Distribute V',
+  "chrome.rotateNeg90": 'Rotate -90°',
+  "chrome.bringFront": 'Bring to front',
+  "chrome.collapseInsp": 'Collapse inspector',
+  "props.componentLabel": 'Component label',
+  "props.variant": 'Variant',
+  "props.componentCode": 'Component code',
+  "props.vhdlExport": 'VHDL export',
+  "props.logisimImport": 'Logisim import',
+  "props.aiProposal": 'AI proposal',
+  "props.representation": 'Representation mode',
+  "props.glossaryExample": 'Glossary example',
+  "props.inputWave": 'Input waveform sample',
+  "status.copied": 'Copied',
+  "status.deleted": 'Deleted',
+  "status.cut": 'Cut to clipboard',
+  "status.clipboardEmpty": 'Clipboard empty',
+  "status.clipboardUnavailable": 'Clipboard unavailable',
+  "status.deselectedAll": 'Deselected all',
+  "status.fitToView": 'Fit to view',
+  "status.centered": 'Centered',
+  "status.broughtFront": 'Brought to front',
+  "status.sentBack": 'Sent to back',
+  "status.clockRunning": 'Clock running',
+  "status.clockStopped": 'Clock stopped',
+  "status.breakpoint": 'Breakpoint hit — clock paused',
+  "status.commentAdded": 'Comment added',
+  "status.componentCodeCopied": 'Component code copied',
+  "status.componentCodeSource": "{name} {lang} source",
+  "status.blifCopied": 'BLIF copied',
+  "status.backupRestored": 'Backup restored — reload recommended',
+  "status.editProperties": 'Edit properties',
+  "status.achievements": 'Achievements',
+  "status.buttonDown": 'Button down',
+  "status.buttonUp": 'Button up',
+  "status.couldNotFold": 'Could not fold selection',
+  "status.selectPartsFold": 'Select parts to fold into a module',
+  "status.createCircuitFirst": 'Create another circuit first, then place a Subcircuit',
+  "chrome.flipH": 'Flip H',
+  "chrome.flipV": 'Flip V',
+  "chrome.activeFloor": 'Active floor (spatial layer — Z reserved for 3D)',
+  "path.choose": 'Choose your architecture path',
+  "mission.truthTable": 'Truth table',
+  "mission.readiness": 'Readiness',
+  "cmos.push": 'Push toward CMOS',
+  "cmos.minispec": 'Minispec subset',
+  "cmos.stimulus": 'Stimulus',
+  "cmos.pmos": 'pMOS pull-up',
+  "cmos.nmos": 'nMOS pull-down',
+  "path.certComplete": 'Certification complete',
+  "path.difficulty": 'Difficulty',
+  "path.path": 'Path',
+  "rail.error": 'Mission rail error',
+  "canvas.tipPlace": 'Place: click board to drop the selected part',
+  "canvas.tipWire": 'Wire: click pin → pin; Esc cancels the rubber band',
+  "canvas.tipSelect": 'Select: drag to move · double-click opens props',
+  "canvas.tipPalette": 'Pick a part, then click the board. Prefer labeled I/O first — MIT boards start with ports, then gates.',
+  "canvas.tipEmpty": 'Empty board — place I/O from the palette, then gates, then wire pin-to-pin. Predict before Test when the quest asks.',
+  "coach.dockTitle": 'Lab coach',
+  "coach.tab.seq": 'Seq',
+  "coach.tab.pipe": 'Pipe',
+  "coach.tab.fsm": 'FSM',
+  "coach.tab.cache": 'Cache',
+  "coach.tab.bits": 'Bits',
+  "coach.tab.kmap": 'K-map',
+  "coach.tab.cmos": 'CMOS',
+  "coach.tab.rv": 'RV',
+  "coach.tab.hs": 'HS',
+  "coach.tab.gray": 'Gray',
+  "coach.tab.meta": 'Meta',
+  "coach.tab.maj": 'Maj',
+  "coach.tab.delay": 'Delay',
+  "coach.tab.volt": 'Volt',
+  "coach.tab.cla": 'CLA',
+  "coach.tab.mutex": '1-hot',
+  "coach.tab.pri": 'Pri',
+  "coach.tab.sr": 'SR/JK',
+  "coach.tab.rom": 'ROM',
+  "coach.tab.ring": 'Ring',
+  "coach.tab.fp": 'FP',
+  "coach.tab.cpi": 'CPI',
+  "coach.tab.isa": 'ISA',
+  "coach.tab.mux": 'Mux',
+  "coach.tab.add": 'Add',
+  "coach.tab.rf": 'RF',
+  "coach.tab.alu": 'ALU',
+  "coach.tab.mem": 'Mem',
+  "coach.tab.shl": 'Shl',
+  "coach.tab.npc": 'NPC',
+  "coach.tab.hdl": 'HDL',
+  "coach.tab.rip": 'Rip',
+  "coach.tab.edge": 'Edge',
+  "coach.tab.cnt": 'Cnt',
+  "coach.tab.dp": 'DP',
+  "coach.tab.su": 'S/H',
+  "coach.tab.syn": 'Syn',
+  "coach.tab.nand": 'NAND',
+  "coach.domain.bool": 'Bool',
+  "coach.domain.seq": 'Seq',
+  "coach.domain.arith": 'Arith',
+  "coach.domain.mem": 'Mem',
+  "coach.domain.hdl": 'HDL',
+  "coach.domain.abs": 'Abs',
+  "coach.toggleA": 'Toggle A',
+  "coach.toggleB": 'Toggle B',
+  "coach.toggleS": 'Toggle S',
+  "coach.toggleD": 'Toggle D',
+  "coach.toggleDin": 'Toggle Din',
+  "coach.toggleWe": 'Toggle WE',
+  "coach.toggleValid": 'Toggle VALID',
+  "coach.toggleReady": 'Toggle READY',
+  "coach.toggleA0": 'Toggle A0',
+  "coach.toggleB0": 'Toggle B0',
+  "coach.toggleAsync": 'Toggle async',
+  "coach.sweepVin": 'Sweep Vin',
+  "coach.posedgePlus1": 'Posedge +1',
+  "coach.pcPlus4": 'PC+=4',
+  "coach.tgtPlus": 'TGT+=0x10',
+  "coach.paintAB": 'Paint A+B',
+  "coach.twoFlopSync": 'Two-flop sync',
+  "coach.illegal11": 'illegal 11',
+  "coach.s0xor": 'S=0 XOR',
+  "coach.s1or": 'S=1 OR',
+  "coach.abEq1": 'A=B=1',
+  "coach.nand.dmOk": 'DM ok',
+  "coach.nand.mismatch": 'mismatch',
+  "coach.jkEq1": 'J=K=1',
+  "coach.abCellsGray": 'AB cells: 00 01 11 10 (Gray neighbors)',
+  "coach.more": 'More',
+  "coach.moreCount": 'More · {n}',
+  "coach.less": 'Less',
+  "coach.dockHint": 'Live faces · not a lecture',
+  "coach.proveS0": 'Prove S=0',
+  "coach.posedgeClk": 'Posedge CLK',
+  "coach.fixLabel": "Fix",
+  "coach.nextPhase": 'Next phase',
+  "coach.nextCase": 'Next case',
+  "coach.nextBeat": 'Next beat',
+  "coach.nextOp": 'Next OP',
+  "coach.nextSel": 'Next SEL',
+  "coach.nextInst": 'Next inst',
+  "coach.nextScenario": 'Next scenario',
+  "coach.clear": 'Clear',
+  "coach.step": 'Step',
+  "coach.eval": 'Eval',
+  "coach.holdFail": 'Hold fail',
+  "coach.setupFail": 'Setup fail',
+  "coach.runCore": 'Run core',
+  "coach.force11": 'Force 11',
+  "coach.flipA": 'Flip A',
+  "coach.accessNext": 'Access next',
+  "coach.legalWalk": 'Legal walk',
+  "coach.bothReq": 'Both req',
+  "coach.armWrap": 'Arm wrap',
+  "coach.loadXor": 'Load XOR',
+  "coach.posedgeCapture": 'Posedge capture',
+  "coach.proveHold": 'Prove hold',
+  "coach.forceSample": 'Force sample',
+  "coach.forceTaken": 'Force taken',
+  "coach.forceMulti": 'Force multi',
+  "coach.stepVin": 'Step Vin',
+  "coach.cycleFunct": 'Cycle funct',
+  "coach.family": 'Family',
+  "coach.mode": 'Mode',
+  "coach.beat": 'Beat',
+  "coach.mealy": 'Mealy',
+  "coach.set": 'Set',
+  "coach.clock": 'Clock',
+  "coach.hold00": 'Hold 00',
+  "coach.all": 'All',
+  "coach.cache": 'Cache',
+  "coach.dFfEdge": 'D FF · edge sample',
+  "coach.posedge": 'Posedge',
+  "coach.modelAnswer": 'Model answer',
+  "coach.revealModel": 'Reveal model',
+  "coach.hideModel": 'Hide model',
+  "coach.nextPrompt": 'Next prompt',
+  "coach.modelShown": 'Model answer shown',
+  "coach.hideModelStatus": 'Hide model',
+  "share.tipBlurb": 'PNG/SVG/Git export leave this device. Nothing uploads until you paste a link yourself — no silent Steam Cloud yet.',
+  "settings.backupTipBlurb": 'JSON backup holds missions, campaign, achievements, playtime, prefs. Restore on a new profile — cloud is not silent autosave. Support FAQ covers progress-disappeared cases.',
+  "canvas.wireEndpoint": 'Wire: click endpoint (Esc to cancel)',
+  "canvas.wireAdded": 'Wire added',
+  "canvas.selectionCleared": 'Selection cleared',
+  "canvas.selectTool": 'Select tool',
+  "coach.seqTitle": 'Sequential: state changes on clock edges; setup/hold are timing contracts.',
+  "coach.seqBody": 'Sequential coach: edges change state — levels between edges hold. Lab order is count → Gray → timing contract → UART sample.',
+  "coach.boolTitle": 'Boolean: algebra of 0/1 — mux selects, K-map compresses minterms, shift steers bits.',
+  "coach.boolBody": 'Boolean coach: control a function (mux/ALU), compress with K-map/PLA, then steer bits with a shift.',
+  "coach.widthTitle": 'Width: same control laws, parameterized bit-slice count.',
+  "coach.widthBody": "Width coach: same OP/WE laws at 4-bit then 8-bit — parameterize, don't invent new physics.",
+  "rep.honestyTitle": 'HDL honesty mode — we do not fake arbitrary round-trips',
+  "rep.kicker": 'Representation',
+  "layers.onFloor": 'On this floor',
+  "layers.emptyFloor": 'Empty floor — place parts while this floor is active',
+  "layers.addFloor": "+ Floor",
+  "layers.floorName": "Floor {n}",
+  "layers.logic": "Logic",
+  "layers.control": "Control",
+  "layers.power": "Power",
+  "layers.viaTipBefore": "Tip: place a",
+  "layers.viaWord": "Via",
+  "layers.viaTipMid": "to couple nets through floors. Keys",
+  "layers.viaTipKeys": "cycle floors.",
+  "history.empty": 'No versions yet',
+  "settings.uiScale": 'UI text scale (Big Picture / TV)',
+  "ach.savedLocal": 'Saved locally · Steam mapping later',
+  "core.asmAria": 'RV32I assembly',
+  "status.grouped": 'Grouped',
+  "status.lockedNotDeleted": 'Locked parts not deleted',
+  "status.keyboardHelp": 'Keyboard help — Settings',
+  "status.moveOverStacked": 'Move cursor over stacked parts',
+  "status.oneUnderCursor": '1 part under cursor',
+  "status.nUnderCursor": '{n} parts under cursor',
+  "status.certCompletePath": 'Certification complete — choose your architecture path',
+  "status.blueprintSharper": 'Blueprint needs sharper reasoning — try again',
+  "status.deskMissing": 'Desk missing blueprint',
+  "status.kmapDeskMissing": 'K-map desk missing blueprint',
+  "status.bluespecFsm": 'Bluespec FSM copied · source of truth is the bubble diagram',
+  "status.couldNotPlaceAnd": 'Could not place AND — grab it from Gates, then retry coach',
+  "status.editCodeBody": 'Edit Code body in Properties — replace the stub equation',
+  "status.needLabels": 'Need {labels}',
+  "status.nothingTo": 'Nothing to {action}',
+  "status.noCircuit": 'No circuit',
+  "status.noStacked": 'No stacked parts',
+  "status.noStyleClipboard": 'No style clipboard',
+  "status.openCanceled": 'Open canceled',
+  "status.firstLightHint": 'First light · invert A into Y · predict, then Test structure',
+  "status.firstLightWired": 'First light wired — testing…',
+  "status.minispecFail": 'Minispec subset could not elaborate that function',
+  "status.actionCenter": 'center',
+  "status.actionCopy": 'copy',
+  "status.actionCut": 'cut',
+  "status.actionDuplicate": 'duplicate',
+  "status.actionFrame": 'frame',
+  "status.actionInvert": 'invert',
+  "status.placeFirst": 'Place {what} first',
+  "status.placeBetween": 'Place {what} between {a} and {b} first',
+  "status.pickDifferentPort": 'Pick a different port',
+  "status.placeComponentFirst": 'Place a component first',
+  "status.placeCodeFirst": 'Place a Code block first',
+  "status.predictFirstLock": 'Predict first — lock Y for the first row, then Test structure',
+  "status.openCmosFirst": 'Open CMOS depth first — double-click the NOT gate (pMOS/nMOS)',
+  "status.openedCmos": 'Opened device depth (CMOS forge) — pMOS up, nMOS down',
+  "status.inverterOpenCmos": 'Inverter wired — open CMOS depth next',
+  "status.pngDownloaded": 'PNG downloaded',
+  "status.pngFailed": 'PNG export failed',
+  "status.pathLocked": 'Path locked in — next capsules unlocked',
+  "status.progressResetFirst": 'Progress reset — back to First light',
+  "status.progressResetHome": 'Progress reset — reload or Start certification from Home',
+  "status.testing": '{what} — testing…',
+  "status.selectPartFirst": 'Select a part first',
+  "status.selectPartsFirst": 'Select parts or wires first',
+  "status.select2Align": 'Select 2+ parts to align',
+  "status.select2Group": 'Select 2+ parts to group',
+  "status.select3Dist": 'Select 3+ parts to distribute',
+  "status.selectCopyStyle": 'Select a part to copy style',
+  "status.selectWireName": 'Select a wire to name (N)',
+  "status.selectGhost": 'Select ghost parts to accept',
+  "status.selectCopyText": 'Select parts to copy as text',
+  "status.selectFlip": 'Select parts to flip',
+  "status.selectLock": 'Select parts to lock/unlock',
+  "status.selectReorder": 'Select parts to reorder',
+  "status.selectReplace": 'Select parts to replace',
+  "status.selectRotate": 'Select parts to rotate',
+  "status.selectSnap": 'Select parts to snap',
+  "status.selectStamp": 'Select parts to stamp a blueprint',
+  "status.selectionCleared": 'Selection cleared',
+  "status.selectionLocked": 'Selection locked',
+  "status.sentBackward": 'Sent backward',
+  "status.sentBackCmd": 'Sent to back (⌘[)',
+  "status.ungrouped": 'Ungrouped',
+  "status.zoom100": 'Zoom 100%',
+  "status.svgDownloaded": 'SVG downloaded',
+  "status.saveCanceled": 'Save canceled',
+  "status.remixCopied": 'Remix JSON copied',
+  "status.verilogCopied": 'Verilog copied',
+  "status.verilogStructural": 'Verilog structural copied',
+  "status.verilogFailed": 'Verilog export failed',
+  "status.starlarkCopied": 'Starlark generator copied',
+  "status.styleCopied": 'Style copied (label/variant)',
+  "status.simFrozen": 'Simulation frozen (F8)',
+  "status.proposalRejected": 'Proposal rejected',
+  "status.predLockedAssemble": 'Prediction locked Y=0 — assembling ALU…',
+  "status.setupHoldDeskMissing": 'Setup/hold desk missing blueprint',
+  "status.staticDeskMissing": 'Static desk missing blueprint',
+  "status.structureDeskMissing": 'Structure desk missing blueprint',
+  "status.placeArmedWire": '+ {name} · click output pin, then input pin to wire',
+  "status.placeArmedNext": '+ {name} · next place {next} (still armed)',
+  "status.placeArmed": '+ {name}',
+  "status.placeArmedShift": '+ {name} · shift keeps placing',
+  "status.connectedPin": 'Connected · {dst}',
+  "status.connectedMsg": 'Connected · {message}',
+  "status.connectedHolds": 'Connected · structure holds — Next when ready',
+  "status.mission": 'Mission: {title}',
+  "status.missionCleared": 'MISSION CLEARED · {title}',
+  "status.notesIncomplete": 'Notes incomplete ({n} hits)',
+  "status.contractFrame": 'Contract frame · {title}',
+  "status.pathCapsules": 'Path: {name} — new capsules unlocked',
+  "status.lockedFixBoard": 'Locked — fix the board, then Test structure',
+  "status.oscillation": 'Oscillation',
+  "status.live": 'Live',
+  "status.fromPickTarget": 'From {src} → pick target',
+  "status.savedNamed": 'Saved “{name}”',
+  "status.restoredNamed": 'Restored “{name}”',
+  "status.savedFile": 'Saved {name}',
+  "status.codeComponent": 'Code · {name}',
+  "status.achievement": 'Achievement · {title}',
+  "status.restoredSample": 'Restored sample t={t}',
+  "status.diffVs": 'Diff vs “{name}”: {summary}',
+  "status.grewTo": 'Grew to {parts} part(s), {wires} wire(s)',
+  "status.cycle": 'Cycle {a}/{b}',
+  "status.floor": 'Floor · {name}',
+  "status.arrowNext": '{name} → {next}',
+  "status.snapPin": 'Snap {dst}',
+  "status.copiedLines": 'Copied {n} line(s) as text',
+  "status.flipped": 'Flipped {n} ({axis})',
+  "status.rotated": 'Rotated {n} · {deg}° (R / ⇧R)',
+  "status.selectedOfType": 'Selected {n} of type',
+  "status.aligned": 'Aligned {n} ({mode})',
+  "status.distributed": 'Distributed {n} ({axis})',
+  "status.logisimImportFailed": 'Logisim import failed — {err}',
+  "status.exportedFiles": 'Exported {n} files',
+  "status.importedParts": 'Imported {parts} parts · {wires} wires',
+  "status.acceptedAi": 'Accepted AI proposal ({n} parts)',
+  "status.assignValue": '{pretty} = {value}',
+  "status.runningStarlark": 'Running Starlark {label}…',
+  "status.starlarkResult": 'Starlark {label}: {parts} parts, {wires} wires',
+  "status.starlarkError": 'Starlark error: {err}',
+  "status.fsmEdit": 'FSM · {name} (edit bubbles next — AND plane is generated)',
+  "status.fsmFailed": 'FSM compile failed: {err}',
+  "status.bsvFailed": 'BSV export failed: {err}',
+  "status.elaborated": 'Elaborated {expr} + labeled auto-route',
+  "status.codeToCircuit": 'Code→circuit · {expr} · area≈{area} τ≈{delay}',
+  "status.pocket": 'Pocket · {label} ({id})',
+  "status.pocketCoreNote": '{label} — black box until you assemble RV32I on the factory path',
+  "status.pocketFrontier": 'Owned {owned}/{total} · borrowed/observed {borrowed}',
+  "status.gate1Readiness": 'Gate 1 readiness {pct}%',
+  "coach.counterSnap": 'Counter → {bits}',
+  "coach.ok": 'ok',
+  "coach.fail": 'FAIL',
+  "status.scaffoldLabel": 'Scaffold',
+  "coach.sec.pipe": 'Pipe',
+  "coach.sec.fsm": 'FSM',
+  "coach.sec.cpi": 'CPI',
+  "coach.sec.core": 'Core',
+  "coach.sec.setupHold": 'S/H',
+  "coach.sec.datapath": 'DP',
+  "coach.sec.hdl": 'HDL',
+  "coach.sec.isa": 'ISA',
+  "coach.tab.counter": 'Cnt',
+  "coach.tab.datapath": 'DP',
+  "coach.tab.handshake": 'HS',
+  "coach.tab.priority": 'Pri',
+  "coach.tab.setupHold": 'S/H',
+  "coach.rfWrote": 'RF wrote D into slot {slot}',
+  "coach.rfHold": 'RF hold (WE=0)',
+  "coach.yEquals": 'Y={y}',
+  "coach.grayFlips": 'flipped bit(s): {bits}',
+  "coach.grayBin": 'bin',
+  "coach.grayCode": 'gray',
+  "coach.grayPrev": 'prev',
+  "coach.runModeSingle": 'single-cycle',
+  "coach.runModePipe5": '5-stage pipe',
+  "coach.runInst": 'inst',
+  "coach.runCyc": 'cyc',
+  "coach.runStall": 'stall',
+  "coach.chip.stall": 'stall',
+  "coach.chip.state": 'state',
+  "coach.chip.in": 'in',
+  "coach.chip.miss": 'miss',
+  "coach.chip.hit": 'hit',
+  "coach.chip.xfer": 'xfer',
+  "coach.chip.beats": 'beats',
+  "coach.chip.metaEvents": 'meta events',
+  "coach.chip.ones": 'ones',
+  "coach.chip.sum": 'sum',
+  "coach.chip.rippleHops": 'ripple hops',
+  "coach.chip.pop": 'pop',
+  "coach.chip.addr": 'addr',
+  "coach.chip.depth": 'depth',
+  "coach.chip.decode": 'decode',
+  "coach.decodeCost.low": 'low',
+  "coach.decodeCost.mid": 'mid',
+  "coach.decodeCost.high": 'high',
+  "coach.isa.x86": 'x86',
+  "coach.isa.rv": 'RV',
+  "coach.isa.uop": 'µop',
+  "coach.isa.uops": 'µops',
+  "coach.mutex.toggle": 'Toggle',
+  "coach.npc.next": 'NEXT',
+  "coach.stageN": 'Stage {n}',
+  "coach.cache.last": 'last',
+  "coach.cache.addr": 'addr',
+  "coach.cache.idx": 'idx',
+  "coach.cache.tag": 'tag',
+  "coach.npc.tgt": 'TGT',
+  "coach.npc.pc": 'PC',
+  "coach.npc.taken": 'taken',
+  "coach.npc.fall": 'fall-through',
+  "coach.fp.rawBits": 'raw bits/int',
+  "coach.fp.sign": 's',
+  "coach.fp.exp": 'e',
+  "coach.fp.frac": 'f',
+  "coach.chip.out": 'out',
+  "coach.bitFlipped": '{bit} flipped',
+  "coach.voltageProbe": '{v}V · {note}',
+  "coach.lutToggled": 'LUT[{addr}] toggled',
+  "coach.capturedQ": 'Captured Q={q}',
+  "status.pathModePredictFirst": 'predict first',
+  "status.pathChallenge": 'χ{score}',
+  "status.pathChallengeTip": 'Path challenge score (hardness × difficulty)',
+  "status.difficultyNow": 'Difficulty: {diff}',
+  "status.pathModeLiving": 'living lab',
+  "status.assist.living": 'Living model',
+  "status.assist.blueprint": 'Static / closed-tool',
+  "status.assist.timed": 'Timed delay probe',
+  "status.assist.limited": 'Limited instrumentation',
+  "status.assist.predict": 'Prediction lock',
+  "status.assist.delayed": 'Delayed transfer',
+  "status.assist.creative": 'Creative',
+  "status.assist.gentleLiving": 'Living + gentle assist',
+  "status.unknownMission": 'Unknown mission {id}',
+  "status.nextMissionKept": 'Next mission loaded — board kept for review ({title})',
+  "status.blueprintSaved": 'Blueprint saved: {name}',
+  "status.stampName": "Stamp {n}",
+  "status.versionName": "Version {n}",
+  "status.groupName": "Group {n}",
+  "status.circuitName": "Circuit {n}",
+  "status.circuitAria": "Circuit {name}",
+  "status.openModule": 'Open module · {name}',
+  "status.created": 'Created {name}',
+  "status.kmapNotesIncomplete": 'K-map notes incomplete ({n} hits)',
+  "status.timingNotesIncomplete": 'Timing notes incomplete ({n} hits)',
+  "status.lensLine": '{title}: {legend}',
+  "status.blueprintCertified": 'Blueprint certified: {title}',
+  "status.pathLockedLab": 'Path locked in — lab board: {step}',
+  "status.isa": 'ISA · {id}',
+  "status.whyEq": 'Why? · {sig} = {val}',
+  "status.selectedName": 'Selected {name}',
+  "coach.budgetBroke": 'Budget broke the bridge — remove unused gates or share work between paths.',
+  "coach.labelPins": 'Label pins to match the mission sheet before trusting the truth table.',
+  "coach.muxDrop": 'Drop MUX2 from the palette (or build with gates). S picks A vs B onto Y.',
+  "coach.buildFirst": 'Build first, then re-test. Status bar names the missing piece.',
+  "coach.regHold": 'Posedge FF: Q captures D only on 0→1 CLK. Between edges Q must hold even if D changes.',
+  "coach.timingDelay": 'Delay is real: Y is NOT A only after the gate’s transport delay elapses.',
+  "coach.muxSelect": 'Select S chooses the lane: S=0 → A, S=1 → B. Trace Y back to the selected input.',
+  "coach.fsmToggle": 'Toggle needs feedback: D = T XOR Q. When T=0, Q must hold across CLK changes.',
+  "mission.predBeforeTest": 'Prediction before test',
+  "mission.teachingNotesPh": 'Teaching notes…',
+  "home.whyCs": 'Why Circuit Studio',
+  "home.fourWeek": 'Four-week syllabus',
+  "home.campaign": 'Campaign',
+  "home.recovery": 'Recovery',
+  "home.certification": 'Certification',
+  "home.labContinue": 'Lab continue',
+  "home.unlocksAfterCert": 'Unlocks after certification',
+  "home.couldNotCreate": 'Could not create project',
+  "home.failedCreate": 'Failed to create project',
+  "home.backupFailed": 'Backup failed',
+  "home.restoreFailed": 'Restore failed',
+  "home.setSteamAppId": 'Set VITE_STEAM_APP_ID when the Steamworks app is live',
+  "home.lightReact": 'Light react',
+  "coach.cmpEq": 'Y is 1 only when A equals B — XNOR: XOR then NOT onto Y.',
+  "coach.codeAnd": 'Edit the Code body to y = a and b, then Test structure — ports stay wired.',
+  "coach.cmosInv": 'Double-click the NOT to open CMOS depth — name pMOS up / nMOS down paths.',
+  "coach.shiftReg": 'Chain two registers: D→r0→r1 with shared CLK. Labels r0/r1 or Q0/Q1.',
+  "coach.orStatic": 'Static desk: reason about OR policy without live values, then Submit.',
+  "coach.voltage": 'Classify legal 0/1 levels vs illegal bands — digital is a contract on voltage.',
+  "coach.fsmDoor": 'A pure A→Y table can’t remember a secret sequence — you need state.',
+  "coach.counter": 'Binary count: D0=NOT Q0; each higher bit toggles when lower bits are 1.',
+  "coach.srLatch": 'Cross-coupled NORs: S sets, R resets. Forbidden 11 — hold is 00.',
+  "coach.edgeRise": 'Edge not level: delay A in a register; Y = A AND NOT prev on the same cycle.',
+  "coach.aluOr": 'XOR and OR in parallel; MUX2 on OP selects the lane onto Y.',
+  "coach.branchPc": 'Next-PC mux: TAKEN steers TGT vs PC+4.',
+  "coach.memBit": 'Write-enable bit: mux Din vs Q with WE, capture on CLK.',
+  "coach.ring3": 'One-hot token: three regs Q0→Q1→Q2→Q0 on each posedge.',
+  "coach.gray2": 'Gray walk: only one bit flips per edge — use NOT carefully between bits.',
+  "coach.setupHold": 'Setup/hold desk: period ≥ clk-q + logic_max + setup; hold vs contamination.',
+  "coach.handshake": 'Transfer when ready∧valid; backpressure stalls the producer.',
+  "coach.cmosNand": 'Series nMOS pull-down, parallel pMOS pull-up — Y=0 only when A=B=1. Trace the failing row from Y.',
+  "coach.rvExplain": 'Defend PC→IMEM→RF→ALU→DMEM→WB in words: who writes the regfile, and on which edge?',
+  "coach.jkFf": 'JK on a D FF: D=(J∧¬Q)∨(¬K∧Q). Map 00 hold, 10 set, 01 reset, 11 toggle on the clock edge.',
+  "coach.kmapOr": '2-var K-map: group adjacent 1s into the simplest OR-of-ANDs. Power-of-two rectangles only.',
+  "coach.shift2": 'S selects: pass {A1,A0} or shift-left zero-fill {A0,0}. Check both S=0 and S=1 rows before rewiring.',
+  "coach.fpOrder": 'IEEE float is not integer magnitude: sign/exponent/fraction + NaN/−0 pitfalls. Name one compare trap.',
+  "coach.uartShift": 'UART sample chain: each baud posedge shifts SI→Q0→Q1→Q2. Trace the bit that is one sample late.',
+  "coach.cacheHit": "Hit needs valid=1 and tag match. A miss must stall/refill — don't treat invalid as data.",
+  "coach.pathSynth": 'Connect the dots: ALU select law, one timing constraint, one pipeline hazard. Blueprint phrases beat wire soup.',
+  "coach.claIdea": 'G=A∧B generate, P=A⊕B propagate. CLA computes carries from G/P in parallel — shorter than ripple.',
+  "coach.dec24": '2-to-4 one-hot: exactly one Yi is 1. Y0=¬A¬B … Y3=A∧B. Multi-hot means a missing inverter.',
+  "coach.priEnc": 'Priority: A beats B. Y1=A, Y0=¬A∧B, V=A∨B. If both request, output must still show A.',
+  "coach.srNor": 'Cross-coupled NORs: S sets Q, R resets, 00 holds, 11 is forbidden. Same story as SR latch lab.',
+  "coach.cmpGt": "1-bit A>B is only A=1,B=0 → Y=A∧¬B. Check the A=0 rows aren't stuck high.",
+  "coach.setupLive": 'Posedge capture: Q samples D only on 0→1. After the edge, Q must hold while D wiggles — that is the setup window story.',
+  "coach.traffic": 'Phase Q1Q0 → lamps: G=¬Q1¬Q0, Y=¬Q1Q0, R=Q1. Never two greens — one-hot decode of the counter.',
+  "coach.seq10": 'Mealy 10-detector: remember prior A, fire Y when history was 1 and current is 0. State is the previous bit.',
+  "coach.romLut": "ROM is a table: address AB → Y. For Y=A⊕B, entries 01 and 10 are 1 — don't rebuild XOR in gates unless asked.",
+  "coach.rvDecode": 'Toy opcode lane: S=0 → XOR path, S=1 → OR path. Decode selects the ALU op — trace S to the mux/OP pin.',
+  "coach.x86Micro": 'CISC → micro-ops: variable-length x86 needs more decode state than fixed-length RV. Name one split (load+op, etc.).',
+  "coach.plaMajority": "Majority-of-3 is SOP of the three pairwise ANDs (AB∨AC∨BC). Cover the 1s — don't enumerate every minterm gate.",
+  "coach.metaSync": 'One FF on an async button can go metastable. Two flops in series (same clock) is the standard sync fix — name MTBF tradeoff.',
+  "coach.rv32iBuild": 'Wire the labeled spine PC→IMEM→RF→ALU→DMEM→WB, then Core lab Sum 1..3. Structure first, program second.',
+  "coach.regfilePick": 'SEL picks the slot; WE∧CLK writes D into that cell; read always follows SEL. Trace the failing bit to one slot.',
+  "coach.rippleAdd": 'Ripple: Cout of bit i is Cin of bit i+1. Critical path grows with width — name why CLA shortens carry.',
+  "coach.aluWidth": "Same OP law on every bit: Y[i] = OP ? (A|B)[i] : (A^B)[i]. Slice once, stamp width — don't redraw four schemas.",
+  "mission.staticPass": 'Static pass · score {score}',
+  "mission.staticBadge": "static",
+  "mission.staticNotYet": 'Not yet · score {score}',
+  "mission.blueprintHintLabel": 'Coach hint',
+  "volt.gatehouse": 'Voltage Gatehouse',
+  "volt.valid0": 'valid 0',
+  "volt.valid1": 'valid 1',
+  "volt.invalid": 'invalid',
+  "volt.vin": 'Vin',
+  "volt.specCmos": 'CMOS levels',
+  "volt.specTtl": 'TTL levels',
+  "onboard.title": 'First hour',
+  "onboard.dismiss": 'Got it',
+  "onboard.hide": 'Hide checklist',
+  "volt.specCmos5": 'CMOS 5V',
+  "volt.specTtlLike": 'TTL-like',
+  "volt.vinEq": 'Vin = {v} V',
+  "syllabus.pace": 'Syllabus pace · internal hours',
+  "syllabus.certLine": 'Cert {done}/{total} · ~{doneH}h done · ~{leftH}h left',
+  "syllabus.thisBeat": 'This beat ≈ {h}h · not MIT credit',
+  "syllabus.pathHours": '{label} · arc ~{h}h',
+  "syllabus.pathTrack": 'Path track ~{h}+h after cert',
+  "path.chooseToast": 'Choose your architecture path',
+  "toast.levelCleared": 'Level cleared',
+  "toast.bridgeHolds": 'Bridge holds',
+  "toast.truthGreen": 'Truth table green · structure stood under test',
+  "toast.editCodeStub": 'Edit the Code block — body is still a stub',
+  "toast.buildNext": 'Build next',
+  "cta.escStart": 'Esc / Start',
+  "chrome.keyboardDeck": 'Keyboard · Deck-ready',
+  "chrome.keyboardKeys": 'Space pan · W wire · Del delete · ⌘Z undo · ⌘Enter test · Esc pause · ? help',
+  "chrome.keyboardDeckLoop": 'Same loop on Steam Deck via the on-screen pad map.',
+  "chrome.partsLibrary": 'Parts library',
+  "chrome.whyPanel": 'Why panel',
+  "chrome.overlayDiff": 'Overlay diff',
+  "chrome.componentCode": 'Component code',
+  "chrome.controller": 'Controller',
+  "cta.cancel": "Cancel",
+  "common.on": "On",
+  "common.off": "Off",
+  "common.note": "Note",
+  "core.runProgram": 'Run program',
+  "rail.settings": 'Settings',
+  "rail.inspector": 'Inspector',
+  "rail.toggleIconParts": 'Toggle icon parts',
+  "rail.toggleGrid": 'Toggle grid',
+  "rail.frameSelection": 'Frame selection',
+  "rail.cleared": 'Cleared',
+  "rail.coreEfficiency": 'Core efficiency',
+  "shell.homeAria": 'Circuit Studio home',
+  "shell.analytics": "Analytics",
+  "shell.commandPaletteAria": 'Command palette',
+  "shell.searchActions": 'Search actions…',
+  "project.notFound": 'Project not found',
+  "project.noActiveCircuit": 'No active circuit',
+  "canvas.editorToolsAria": 'Editor tools',
+  "canvas.paletteAria": 'Component palette',
+  "versions.namePlaceholder": 'Version name',
+  "versions.kindAuto": "auto",
+  "versions.kindNamed": "named",
+  "versions.partsWires": "{parts} parts · {wires} wires",
+  "versions.diffSummary": "+{added} / −{removed} / ↔{moved}",
+  "layers.namePlaceholder": 'Layer name',
+  "status.seeShareReport": 'see Share report',
+  "status.logisimWarnSuffix": ' · {n} warn',
+  "budget.limitGatesArea": '/ limit {g}g · area {a}',
+  "budget.freeCost": 'Bridge cost · {g}g · {w}n · delay≈{d}',
+  "budget.gates": 'gates {g}/{max}{over}',
+  "budget.delay": 'delay {d}/{max}{over}',
+  "budget.area": 'area cap {max}',
+  "budget.nets": '{w} nets',
+  "budget.over": ' OVER',
+  "metrics.cps": 'CPS',
+  "metrics.parts": 'Parts',
+  "rail.throughput": 'Throughput',
+  "rail.activity": 'Activity',
+  "rail.freePlay": 'Free play',
+  "rail.startFirstLight": 'Start First light',
+  "rail.continueBothAgree": 'Continue · Both must agree',
+  "rail.openElectiveRing": 'Open elective · Ring of three',
+  "rail.replayFirstLight": 'Replay First light',
+  "rail.firstSession": 'First session',
+  "rail.openPathQuiz": 'Open path transfer quiz',
+  "rail.stillRequired": 'Still required — click to open',
+  "rail.gate1First": 'Gate-1 certification first — lab stages unlock after 17/17.',
+  "rail.related": 'Related',
+  "glossary.exampleLabel": 'Example:',
+  "rail.labGlossary": 'Lab glossary',
+  "rail.crystallize": 'Crystallize',
+  "rail.promise": 'Promise',
+  "rail.arrange": 'Arrange',
+  "rail.compare": 'Compare',
+  "rail.restore": 'Restore',
+  "rail.achievement": 'Achievement',
+  "home.tryAgain": 'Try again',
+  "home.scaleLadder": 'Scale ladder',
+  "home.examCleared": 'Exam cleared',
+  "home.delayedRetrieval": 'Delayed retrieval',
+  "home.architecturePaths": 'Architecture paths',
+  "home.refresh": 'Refresh',
+  "rail.stateMachines": 'State machines',
+  "rail.placeCounterFsm": 'Place 2-bit counter FSM',
+  "rail.hdlExport": 'HDL export',
+  "rail.openShareExports": 'Open Share exports',
+  "rail.runInverterStar": 'Run inverter.star',
+  "rail.selection": 'Selection',
+  "rail.viewStructuralHdl": 'View structural HDL',
+  "rail.structuralPinStub": 'Structural pin stub · not full-circuit export.',
+  "mission.firstStimulus": 'First stimulus',
+  "mission.yourOutputs": 'Your outputs',
+  "assess.simulateClosed": 'Simulate closed-tool',
+  "home.brand": 'Circuit Studio',
+  "share.localOnlySteam": 'Local-only data. Steam maps achievements via steam/achievements.map.json.',
+  "share.structuralVhdl": 'Structural VHDL',
+  "share.importLogisim": 'Import Logisim',
+  "share.aiAssist": 'AI assist',
+  "share.aiTypedTools": 'Typed tools on a proposal document — never raw project JSON.',
+  "share.draftAnd": 'Draft AND gate',
+  "share.acceptAll": 'Accept all',
+  "share.acceptSelected": 'Accept selected',
+  "share.semanticDiff": 'Semantic diff',
+  "share.ghostParts": 'Ghost parts',
+  "share.noRunsYet": 'No runs yet.',
+  "share.structuralPinView": 'Structural pin view · simulator owns real behavior for sequential / complex parts.',
+  "share.editDefLive": 'Edit the def — inputs/outputs on the block update immediately. Wire them and run sim.',
+  "share.logisimSecure": 'Secure parse with classification — unknown pieces are preserved, never dropped silently.',
+  "rail.allStagesClear": 'All stages cleared — pipeline electives open.',
+  "a11y.skipMain": 'Skip to main content',
+  "app.brand": 'Circuit Studio',
+  "project.studioFailed": 'Studio failed to open',
+  "project.retry": "Retry",
+  "cmos.implDepth": 'Implementation depth',
+  "cmos.samePartDetail": 'Same part, chosen detail — not a separate game. CMOS is inside the block.',
+  "cmos.placeElaborated": 'Place elaborated net on board',
+  "dock.missionCleared": 'Mission cleared',
+  "dock.reviewCircuit": 'Review circuit',
+  "dock.clearedWarm": "The living model matches the truth table. Keep going while the circuit is warm.",
+  "dock.certTrackDone": "Certification track finished. Next: choose how hard the machine story gets.",
+  "dock.choosePath": "Choose path",
+  "dock.nextMission": "Next mission",
+  "railHost.archWorkbench": 'Architecture workbench',
+  "canvas.saveVersion": 'Save version',
+  "canvas.clickInputToggle": 'Click an Input to toggle 0/1, then Run sim.',
+  "research.earned": 'Earned',
+  "research.on": 'ON',
+  "research.do": 'Research',
+  "research.researched": 'Researched · {title}',
+  "research.researchedPlain": 'Researched',
+  "home.syllabusTeaser": 'MIT-paced boolean → sequential → datapath. Weekly hour map unlocks after a few capsules.',
+  "home.syllabusHoursHonesty": 'MIT-paced boolean → sequential → datapath. Hours are internal estimates, not MIT credit.',
+  "syllabus.week1Title": 'Boolean + gates',
+  "syllabus.week1Focus": 'AND/OR/NOT, mux, K-maps, first living truths',
+  "syllabus.week2Title": 'Arithmetic + CMOS intuition',
+  "syllabus.week2Focus": 'Adders, compare, CODE blocks, static CMOS sanity',
+  "syllabus.week3Title": 'Sequential + timing',
+  "syllabus.week3Focus": 'Latches, FF, counters, setup/hold, UART shift',
+  "syllabus.weekLabel": 'Week {n}',
+  "syllabus.hoursUnit": '{h}h',
+  "cmos.elaborate": 'Elaborate',
+  "cmos.codeToCircuit": 'Code → circuit (structure when feasible)',
+  "cmos.editFetList": 'Edit FET list (advanced)',
+  "cmos.addFet": '+ FET',
+  "cmos.singleStatic": 'Single static CMOS?',
+  "readiness.disclaimer": 'Internal MIT 6.1910–aligned readiness standard. Not MIT credit, approval, or endorsement.',
+  "readiness.productName": 'Circuit Foundry',
+  "mission.done": 'Done',
+  "status.alreadyOnGrid": 'Already on grid',
+  "status.snappedN": 'Snapped {n} to grid',
+  "status.wireNameCleared": 'Wire name cleared',
+  "status.namedWire": 'Named wire “{name}”',
+  "status.ungroupedN": 'Ungrouped {n} (⌘⇧G)',
+  "status.broughtForward": 'Brought forward (⌘])',
+  "status.lockedN": 'Locked {n} (⌘L)',
+  "status.unlockedN": 'Unlocked {n} (⌘L)',
+  "status.invertedN": 'Inverted ({n})',
+  "status.selectedWiresN": 'Selected {n} wire(s) (⌘⇧A)',
+  "status.selectedN": 'Selected {n}',
+  "status.nothingSelect": 'Nothing to select',
+  "status.styleAppliedN": 'Style applied to {n}',
+  "status.nothingUpdated": 'Nothing updated',
+  "status.replacedN": 'Replaced {n} → {name}',
+  "status.nothingReplaced": 'Nothing replaced',
+  "status.duplicatedInPlace": 'Duplicated in place ({n})',
+  "status.mirroredH": 'Mirrored duplicate (H)',
+  "status.pastedInPlace": 'Pasted in place ({n})',
+  "status.hoverPinConnect": 'Hover a pin to connect',
+  "status.clickPinStart": 'Click a pin to start',
+  "status.selectedConnectedWires": 'Selected {n} connected wire(s)',
+  "mission.skillsLine": 'Skills {ready}/{total}',
+  "labels.signal": 'signal',
+  "labels.netPin": 'net · {pin}',
+  "status.selected": 'Selected',
+  "status.wireDeselected": 'Wire deselected',
+  "status.wiresN": '{n} wire(s)',
+  "status.shiftDragAdd": '⇧-drag: add to selection',
+  "status.dragToSelect": 'Drag to select',
+  "status.framedSelection": 'Framed selection',
+  "status.framedAll": 'Framed all',
+  "status.flowOn": 'Flow animation on',
+  "status.flowOff": 'Flow animation off',
+  "status.guidesOn": 'Guides on',
+  "status.guidesOff": 'Guides off',
+  "status.magnetOn": 'Magnet on',
+  "status.magnetOff": 'Magnet off',
+  "status.gridOn": 'Grid on',
+  "status.gridOff": 'Grid off',
+  "status.labelsOn": 'Labels on',
+  "status.labelsOff": 'Labels off',
+  "status.deletedParts": 'Deleted {detail}',
+  "status.movedParts": 'Moved {n} part(s) (grid {step}px)',
+  "status.logisimPlaceFailed": 'Logisim place failed',
+  "status.importClassified": 'Import classified (nothing to place)',
+  "status.importBlocked": 'Import blocked',
+  "status.noExplanation": 'No explanation for this net yet',
+  "status.svgExportFailed": 'SVG export failed',
+  "status.svgExportFailedMsg": 'SVG export failed: {msg}',
+  "status.openFailed": 'Open failed',
+  "status.labelPinsMatch": 'Label pins to match the mission',
+  "status.overBudget": 'Over budget — trim the bridge',
+  "status.blueprintColon": 'Blueprint: {title}',
+  "status.soundMuted": 'Sound muted',
+  "status.soundOn": 'Sound on',
+  "status.restoreFailed": 'Restore failed',
+  "status.minispecPlaced": 'Minispec {name} Bit#({w}) → {parts} parts, area≈{area}, delay≈{delay}',
+  "status.explainEq": '{pretty} = {val}',
+  "status.nothingDeleted": 'Nothing deleted',
+  "status.languagePt": 'Language: Português (Brasil)',
+  "status.languageEn": 'Language: English',
+  "status.coreRunFailed": 'Core run failed',
+  "status.readCoachTip": 'Read the coach tip',
+  "status.pinValuesOn": 'Pin values on (alt-mode)',
+  "status.pinValuesHidden": 'Pin values hidden',
+  "status.logisimCirc": 'Logisim .circ ({profile})',
+  "status.livingModelRestored": 'Living model restored',
+  "status.locked": 'Locked',
+  "status.unlocked": 'Unlocked',
+  "pred.q_0_before_first_rise": 'Q=0 before first rise',
+  "pred.q_1_at_start": 'Q=1 at start',
+  "pred.q_1_before_first_rise": 'Q=1 before first rise',
+  "pred.y_0_if_a_0": 'Y=0 if A=0',
+  "pred.y_0_if_a_b_0": 'Y=0 if A=B=0',
+  "pred.y_0_if_a_b_0_and_in_code": 'Y=0 if A=B=0 (AND in code)',
+  "pred.y_0_if_a_b_0_and": 'Y=0 if A=B=0 (AND)',
+  "pred.y_0_if_s_0_selects_a_0": 'Y=0 if S=0 selects A=0',
+  "pred.y_1_if_a_0_cmos_inv": 'Y=1 if A=0 (CMOS INV)',
+  "pred.y_1_if_a_0_not": 'Y=1 if A=0 (NOT)',
+  "pred.y_1_if_a_0_after_delay": 'Y=1 if A=0 (after delay)',
+  "pred.y_1_if_a_b_0": 'Y=1 if A=B=0',
+  "pred.y_1_if_a_b_0_nand": 'Y=1 if A=B=0 (NAND)',
+  "pred.y_1_if_a_b_0_equal": 'Y=1 if A=B=0 (equal)',
+  "pred.y_1_if_a_b_op_0": 'Y=1 if A=B=OP=0',
+  "pred.y_1_if_s_0_selects_a_0": 'Y=1 if S=0 selects A=0',
+  "pred.q_0_at_start_t0_clk0": 'Q=0 at start (T=0,CLK=0)',
+  "coach.mutexMultiHot": 'SAFE is multi-hot/unsafe when two lamps are 1 — exactly one of G/Y/R may be hot.',
+  "status.predLockedOk": 'Prediction locked — looks right. Run it.',
+  "status.predLockedCompare": 'Prediction locked — compare with the machine.',
+  "fail.inPrefix": ' · in {bits}',
+  "fail.badPrefix": ' · bad {outs}',
+  "canvas.toolSelect": 'Select (V)',
+  "canvas.toolPlace": 'Place (P)',
+  "canvas.toolWire": 'Wire (W)',
+  "canvas.undo": 'Undo',
+  "canvas.simNodes": 'Sim: {n} nodes',
+  "canvas.inputDrive": 'Input {id}… = {val}',
+  "canvas.exportNeedsProject": 'Export needs a saved project',
+  "canvas.simOscillation": 'Oscillation? deltas={n}',
+  "canvas.simSettled": 'Settled in {n} delta(s)',
+  "canvas.placedType": 'Placed {name}',
+  "canvas.redo": 'Redo',
+  "canvas.runSim": 'Run sim',
+  "canvas.exportGit": 'Export Git',
+  "mission.next": 'Next',
+  "cmos.vdd": 'VDD',
+  "cmos.gnd": 'GND',
+  "rail.freePlayPlain": 'Free play',
+  "home.startCert": "Start certification",
+  "home.newCert": "New certification",
+  "home.continue": "Continue",
+  "home.blank": "Blank canvas",
+  "home.offline": "Offline — local only",
+  "home.resetProgress": "Start certification over",
+  "settings.keyboard": "Keyboard",
+  "settings.support": "Support",
+  "settings.playtime": "Studio time",
+  "settings.language": "Language",
+  "settings.softlock": "Softlock escape",
+  "settings.softlockBtn": "Start certification over…",
+  "settings.softlockPrefsBtn": "Reset progress + preferences…",
+  "home.resetProgressAndPrefs": "Reset progress + preferences",
+  "pause.keymapTitle": "Keyboard & controller map",
+  "chrome.offlineDesktop": "Offline desktop",
+  "prompt.wireName": "Wire / net name",
+  "tour.next": "Next",
+  "tour.done": "Done",
+  "chrome.steamInputMap": "Map in Steam Input if faces differ.",
+  "chrome.controllerTipBody": "First pad detected. Steam Deck glyphs:",
+  "chrome.deckGlyphs": "[A] Test · [B] Undo · [☰] Pause · [L]/[R] zoom",
+  "home.steamWishlist": "Wishlist on Steam",
+  "pred.q0_q1_0_before_first_edge": "Q0=Q1=0 before first edge",
+  "pred.q0_q1_1_before_first_edge": "Q0=Q1=1 before first edge",
+  "banner.offline": "Offline — edits stay on this device (Steam Deck / plane mode OK). Progress is local; Support FAQ covers backup if you switch machines.",
+  "settings.historyTip": "Name a version before risky refactors. Figma-style checkpoints are not Git — export Git when you want a real commit. Backup + Support FAQ before wipes.",
+  "exam.tipPracticeBlurb": "Wrong answers name the domain to re-lab. MIT mastery is retrieval, not rereading the coach. Stuck looping? Home → Support FAQ.",
+  "quiz.modePracticeBlurb": "Wrong answers name domains to re-lab. MIT mastery is repair, not a perfect first try. Support FAQ covers exam retries without shame.",
+  "studio.crashBody": "Error: {msg}. Retry keeps you in this project. Circuits should still be on disk. Softlock? Settings → Support FAQ.",
+  "home.crashBody": "Last error: {msg}. Circuits should still be on this device. If a lab is stuck, Support FAQ → softlock, or reset certification only as last resort.",
+  "coach.genericFail": "Structure still disagrees — read the first failing row, fix that pin, re-test. Looping? Support FAQ → Test structure.",
+  "banner.offlineTip": "Edits stay local. Reload keeps progress — sync is not required to learn. Switching devices? Support FAQ → backup.",
+  "settings.achievementsTip": "Steam achievements mirror mastery, not loot. Grey rows are still ahead — earn them by clearing labs. Online? Support FAQ → achievements.",
+  "home.resetBlurb": "Clears certification progress, exam, and onboarding on this device. Saved circuits stay. Softlock first-aid: Support FAQ before you wipe.",
+  "settings.softlockBlurb": "Clears certification progress on this device. Saved circuits stay. Same control as Home → Start certification over. Read Support FAQ → softlock first.",
+  "home.resetPrefsBlurb": "Also clears UI scale, mute, deck layout, motion, and locale prefs if a softlock leaves the lab unusable. Support FAQ covers Deck comfort without a full wipe.",
+  "quiz.pathUnlockNote": "Exam is a readiness badge — architecture paths unlock after lab cert (17/17). Not a permanent lock; Support FAQ → path choice.",
+  "home.pathsBlurb": "Harder paths share the studio — they demand sharper reasoning after cert. Depth track, not a wall; Support FAQ → path choice.",
+  "banner.deckHint": "Deck layout · larger hit targets · map A/B/Start in Steam Input · Support FAQ → Deck controls",
+  "banner.controllerHint": "Controller · A Test · B Undo · Start Pause · Esc/Start map in Steam Input · Support FAQ → Deck",
+  "quiz.modeDelayedBlurb": "Waited on purpose. If it is green, prove the idea stuck — do not cram the coach first. Why wait? Support FAQ on Home.",
+  "settings.playtimeHint": "Local session clock — Steam playtime syncs when AppID is live. Achievements also stay local until then; Support FAQ → achievements.",
+  "coach.liveFaceTip": "Toggle inputs on the face. Read Y. Guess next. The coach mirrors the board — it does not replace Test structure. Stuck? Support FAQ → Test structure.",
+  "quiz.practiceBlurb": "Practice with keyword autograde — not MIT questions. Fail maps domains to re-lab; Support FAQ covers exam retries without shame.",
+  "settings.backupTipGoal": "Export before you trust another machine — Support FAQ if progress vanishes",
+  "settings.softlockTipGoal": "Softlock escape, not a skill shortcut — read Support FAQ first",
+  "home.pathDelayedBlurb": "Closed-tool battery after stage spacing — timer green only. Support FAQ if the wait confuses you.",
+  "exam.boostHint": "Optional: Gate 1 exam boosts readiness. Fail is a map — Support FAQ covers retries.",
+  "settings.deckTipGoal": "Deck comfort = thumbs + calm motion · Support FAQ on this panel",
+  "settings.studioTipGoal": "Studio modes for long sessions · Support FAQ for Deck thrash",
+  "settings.supportBlurb": "Fast answers for softlocks, Test structure, exam, Deck, achievements, language, and MIT honesty.",
+  "banner.viewerTip": "View-only — edits are disabled. Open your own project to build. Softlock in your copy? Support FAQ on Home.",
+  "home.welcomeTipGoal": "First hour = place → wire → predict → test (Support FAQ on Home if stuck later)",
+  "home.supportOpen": "Show answers",
+  "settings.supportOpen": "Show answers",
+  "quiz.supportTipLink": "Open Support FAQ on Home →",
+  "exam.resultFailBlurb": "Open weak domains above, rebuild those labs, then retry. Home → Support FAQ (#support) if you feel stuck — MIT mastery is repair, not shame.",
+  "project.backHome": "Back home",
+  "status.openSupportBeforeReset": "Support FAQ opened — read softlock help before wiping progress.",
+  "confirm.resetCertDevice": "Support FAQ is open for softlock help. Reset certification progress on this device? Saved circuits are kept. This cannot be undone.",
+  "confirm.resetCertAndPrefs": "Support FAQ is open for softlock help. Reset certification progress and UI preferences (scale, mute, deck, locale, theme)? Saved circuits are kept. This cannot be undone.",
+  "menu.resetProgress": "Softlock help…",
+  "confirm.resetCertShort": "Support FAQ is open. Reset certification progress? Circuits on disk stay. This clears missions/campaign progress and cannot be undone.",
+  "status.scopedContractFrame": "scoped to contract frame",
+  "status.contractFrameClearSuffix": "contract frame clear",
+  "status.truthBridgeCollapse": "Truth table {passed}/{total} — bridge collapses",
+  "why.fallbackSummary": "{pretty} is currently {val}. Run sim after wiring drives; Why walks drivers when the engine has provenance for this net.",
+  "why.fallbackNoProbe": "{pretty} has no live probe value yet. Place/wire a drive, run sim, then Ask why.",
+  "status.freePlay": "Free play — build without a quest",
+  "home.welcomeTipBlurb": "Start Certification. Clear First light before opening every panel. Stuck later? Support FAQ on this page (#support).",
+  "toast.stageGateBlurb": "New labs unlock in order. Prefer BUILD → RUN → EXPLAIN on the path chips before diving electives. Softlock? Support FAQ.",
+  "path.unlockStage1": "Unlock Stage 1 labs — Boolean craft is the MIT-default warm-up. Softlock? Support FAQ → softlock / Test structure.",
+  "track.build": "Track · BUILD (scaffold)",
+  "track.explain": "Track · EXPLAIN",
+  "spine.labPathTip": "Stage path order: BUILD → RUN → EXPLAIN when present. Skip ahead only after the gate teaches the prior skill.",
+  "studio.fsmPhotoBlurb": "Your 2014 Logisim FSM photo → bubbles + table here, gates emitted for you. Import stuck? Share → Logisim report; Support FAQ for softlocks.",
+  "pause.tipBlurb": "Settings → Support FAQ for softlocks (or press ?). Download local backup before you switch machines.",
+  "quiz.supportTipBlurb": "Home → Support FAQ (#support) covers exam retries, softlocks, and MIT honesty — labs stay open.",
+  "exam.delayedTipBlurb": "MIT-style mastery waits on purpose. Keep building labs; the delayed check proves retention, not speed. Softlock? Support FAQ.",
+  "coach.placeSeed": "Place the lab seed so Predict → Test is fair. You can still rebuild from scratch after.",
+  "status.seedApplyFailed": "Could not apply lab seed",
+  "coach.seed100": "Seed 100",
+  "status.needLabelsSeed": "Need {labels} — restore seed",
+  "status.noSeedModule": "No seed for module",
+  "status.codeMissingSeed": "CODE block missing — restore seed",
+  "status.plaMissingSeed": "PLA CODE block missing — restore seed",
+  "empty.newBoardBody": "Drag parts from the left. Press",
+  "empty.newBoardWire": "and connect pin to pin.",
+  "coach.placeStarter": "Place starter for",
+  "cta.placeStarter": "Place starter",
+  "coach.boardEmpty": "Board is empty — mission has a starter. Use first-hour rescue / seed, or Support FAQ → softlock.",
+  "project.missingLocalBody": "This project is not in local storage. Progress is device-local — restore a JSON backup if you switched profiles.",
+  "spine.tipBlurb": "Clear required chips on the path. Locked chips stay locked for a reason — finish the gate, then branch.",
+  "mission.blueprintHelp": "Write the teaching notes that prove you own this static idea, then submit. Next living lab will put the idea on a live clocked board.",
+  "status.labBoardColon": "Lab board: {title}",
+  "settings.mute": "Mute clear chime (shared spaces / library)",
+  "settings.unmuteChime": "Unmute clear chime",
+  "settings.muteChime": "Mute clear chime",
+  "mission.blueprintPromptLabel": "Review prompt",
+  "path.archHeader": "Architecture path",
+  "lock.clearStageFirst": "Locked — clear Stage {n} ({title}) required set first",
+  "analytics.empty": "No studio events yet — place a gate or clear a mission, then Refresh.",
+  "status.noFurtherMissions": "No further unlocked missions — clear stage requirements or pick electives",
+  "path.staticTip": "Tip: clear a static capsule (Blueprint OR, Voltage, or Gate 1 review) before a hard path — that is the warm-up. Softlock? Support FAQ.",
+  "home.pathDelayedTip": "Path delayed = after-stage retrieval. Open only when the timer is green — cramming voids the point. Path anxiety? Support FAQ → after Gate-1 exam.",
+  "quiz.modePathGoal": "After-stage path check",
+  "home.pathDelayed": "Path delayed transfer",
+  "coach.domain.path": "Path",
+  "coach.sec.pathSynth": "Path synth",
+  "syllabus.pathNamed": "{id} path ~{h}h internal after cert",
+  "toast.unlockedPath": "Unlocked path",
+  "rail.pathDelayedReady": "Path transfer ready — closed-tool battery after stage spacing (MIT delayed retrieval).",
+  "rail.labPath": "Lab path",
+  "rail.labBoss": "Boss:",
+  "rail.continueLab": "Continue lab:",
+  "status.timedPathOff": "Timed path off",
+  "path.section": "Path",
+  "path.hardnessAria": "Difficulty {n} of 5",
+  "exam.resultPassBlurb": "Re-run a weak lab later. Spaced practice beats one lucky exam. Paths unlock after cert — Support FAQ explains path choice.",
+  "exam.certDonePath": "Cert done — pick a path to unlock ALU, timing, and ISA labs. Support FAQ explains path choice vs logic craft.",
+  "path.certDonePick": "Cert done — pick a path to unlock ALU, timing, and machine stories. Support FAQ → path choice if you freeze.",
+  "home.certified": "Certified — architecture paths unlocked. Support FAQ → path choice if you freeze on the picker.",
+  "toast.pathChoiceGoal": "Cert complete — pick a depth track (Support FAQ → path choice)",
+  "exam.resultPassGoal": "Badge earned — keep retrieval warm (Support FAQ → path choice next)",
+  "confirm.resetProgressApp": "Support FAQ is open above. Reset mission progress, campaign path, exam pass, and achievements on this device? Prefer softlock help if a lab is merely stuck.",
+  "home.supportBlurb": "Softlock, Test structure, exam, Deck, achievements, language, path choice, MIT honesty — same answers as Studio Settings.",
+  "pred.y_0_if_a_b_op_0_xor_path": "Y=0 if A=B=OP=0 (XOR path)",
+  "status.openedPath": "Opened {path}",
+  "status.pathLab": "{path} — Lab {n}: {lab}",
+  "home.pathStatusLine": "{path} · {diff}",
+  "settings.deckTipBlurb": "Deck layout lifts bottom chrome. Mute stops clear chimes. Reduce motion kills big transitions. UI scale 130-150% at arm length. Controller thrash? Support FAQ on this panel.",
+  "quiz.modeHeldoutGoal": "Held-out items",
+  "quiz.heldoutTitle": "Held-out review",
+  "quiz.pathTitle": "Path transfer (held-out)",
+  "quiz.heldoutNote": "Held-out items never appear in missions.",
+  "home.heldOutForm": "Held-out form",
+  "quiz.delayedSpacing": "MIT-style spacing: this held-out battery unlocks about 12 hours after Gate-1 certification, then stays available. Timer grey? Home → Support FAQ.",
+  "status.timedPathOn": "Timed path on — gate delayPs",
+  "settings.studioTipBlurb": "Clean hides chrome. Perf lowers effects on Deck. Stay on clear keeps the board after a win so you can study the netlist. Deck thrash? Support FAQ on this panel.",
+  "chrome.circuitStudio": "Circuit studio",
+  "chrome.clearDiff": "Clear diff",
+  "coach.clickToPlace": "Click to place",
+  "coach.firstHourRescue": "First hour rescue",
+  "coach.stepTest": "3. Test structure",
+  "status.foundryFloorOpen": "Foundry floor open — fold modules land here as inventory + stamps",
+  "status.foundryFloorFail": "Could not open Foundry floor — create a project circuit first",
+  "status.foundryFloorBtn": "Foundry floor",
+  "lens.power.legend": "Switching energy / hot nets — dynamic activity, not steady ‘1’ dots.",
+  "status.edgeTickBtn": "Tick",
+  "coach.reset": "Reset",
+  "coach.reset0": "Reset 0",
+  "coach.fire": "FIRE",
+  "settings.softlockTipBlurb": "Export a backup first. Reset clears mission/campaign progress on this device so you can re-enter the spine — it does not wipe circuit files. See Support FAQ above for when to use it.",
+  "status.focusAuto": "Auto",
+  "home.eyebrow": "From CMOS to CPUs · local-first",
+  "share.localFirst": "Local-first: exports download to this device. No cloud gallery yet — perfect for Deck offline labs.",
+  "share.tipGoal": "Share is local-first",
+  "home.crashTip": "Progress is local. Dismiss if the board reloads fine. Softlock reset only if a quest is stuck — or open Home/Settings → Support FAQ first.",
+  "project.crashTip": "Local crash — board state may still be in storage. Retry first. Softlock reset is last resort; Home Support FAQ (#support), then export backup when Studio opens.",
+  "home.backupBlurb": "Progress is local-first (no cloud yet). Export before switching machines — or reset if a lab softlocks. Support FAQ covers both paths.",
+  "settings.privacyTip": "Local-first privacy: telemetry stays on-device. Reset progress is permanent on this profile — export a backup first. Support FAQ explains softlock vs wipe.",
+  "app.crashBody": "Error: {msg}. Try again, or return home. Your local circuits should still be saved.",
+  "app.crashHome": "Go home",
+  "welcome.browse": "Browse home first",
+  "status.resetProgressSoft": "Reset progress (softlock escape)",
+  "hud.nets": "Nets",
+  "coach.tab.run": "Run",
+  "cta.backHome": "Back to home",
+  "cta.quitHome": "Quit to home",
+  "cta.quitHomeEllipsis": "Quit to home…",
+  "cta.quitHomeConfirm": "Leave studio for home?",
+  "assess.backHome": "Back to home",
+  "status.coreLabPassPid": "Core lab PASS · {pid}",
+  "core.passRegs": "PASS · x-regs match · CPI {cpi}",
+  "arch.help": "Multi-ISA lab: RISC-V, ARM, x86, LC-3, Beta. Flat sheets are first-class. Core lab proves a program ran — not just a diagram.",
+  "core.title": "Core lab · RV32I mini",
+  "status.coreLabExpectFailed": "Core lab expect failed",
+  "core.failRegs": "FAIL · {detail}",
+  "status.coreLabRunFailed": "Core lab run failed expect — open Arch → Core lab",
+  "arch.status": "Architecture workbench — factories & Core lab",
+  "clear.reviewBoard": "Review the board or open Quest for the path ahead.",
+  "cta.openQuestHint": "Open Quest hint",
+  "cta.openQuestLock": "Open Quest · lock prediction",
+  "cta.writeInQuest": "Write in Quest",
+  "empty.thinkingBody": "Sim is paused so you can reason first. Coach or Quest fills teaching notes.",
+  "fail.openQuestLock": "Open Quest · lock prediction",
+  "fail.predictNext": "Lock your forecast in Quest, then test the living model",
+  "path.shapez": "Like shapez2 after the tutorial: the early track was shared. Now pick a machine story and how hard you want the next factories. Support FAQ → path choice.",
+  "rail.backToQuest": "Back to Quest",
+  "rail.placeTrafficFsm": "Place traffic FSM factory",
+  "research.lockTipBlurb": "Requires earlier research. Spine gates depth so factories stay honest.",
+  "research.tip": "Research spends stars to unlock factories. Locked nodes need prerequisites — hover the dim chips for the stage gate.",
+  "spine.nextExplainTip": "Next is EXPLAIN — open Quest notes / blueprint. Wiring alone is not the whole lab.",
+  "status.connectedMatches": "Connected · circuit matches — lock prediction in Quest, then Test structure",
+  "status.questArchCards": "Quest → Architecture path cards",
+  "status.questPickY": "Quest → pick Y for the first stimulus, then Lock prediction",
+  "status.questReviewSubmit": "Quest — review teaching notes, then Submit static answer",
+  "stuck.failNext": "Restore the lab seed, open Quest coach, or jump the lab path.",
+  "stuck.openQuest": "Open Quest",
+  "stuck.predictNext": "Use the center coach (locks predict + builds), or open Quest.",
+  "tab.arch": "Arch",
+  "tab.quest": "Quest",
+  "rail.cpuFactories": "CPU factories",
+  "status.stampDone": "Stamped {n}×",
+  "status.stampPartial": "Stamped {n}/{need}×",
+  "cta.continueBoolean": "Continue · Boolean craft",
+  "cta.continueBooleanRec": "Continue · Boolean craft (recommended)",
+  "cta.seeAllPaths": "See all paths in Quest",
+  "dock.clearedPathTip": "Cert track done — pick Logic craft or open Quest for CPU/HDL/silicon depth. You can switch later.",
+  "mission.fillFirstRow": "Fill first-row expected bits (after a failed check)",
+  "rail.unlockStage1Mit": "Unlock Stage 1 labs — Boolean craft is the MIT-default continue.",
+  "research.factoryPreview": "Factory preview · research {name}",
+  "research.factoryPreviewRec": "Factory preview · research recommended",
+  "status.kmapTransfer": "K-map transfer pass — Stage 1 continues",
+  "status.pathChosen": "Path chosen — open Stage 1 from Quest",
+  "status.pathLogicCraft": "Path: Logic craft — Stage 1 Boolean craft",
+  "status.progressResetQuest": "Progress reset — reload to refresh quest state",
+  "syllabus.week4Title": "Datapath + exam",
+  "toast.pathChoiceBlurb": "Logic craft keeps Boolean/ALU depth. Open Quest for CPU, HDL, and silicon paths. You can switch later — Support FAQ covers post-exam paths.",
+  "track.run": "Track · RUN (core lab)",
+  "home.climbLabs": "Certify the first hour, then climb six labs — boolean → sequential → width → structure → RV → pipe.",
+  "core.modeSingle": "Single-cycle",
+  "cta.nestRv32i": "Nest into RV32I single-cycle",
+  "lock.finishGate1": "Finish Gate 1 certification first",
+  "status.bossNotesIncomplete": "Boss notes incomplete ({n} hits)",
+  "status.bossStaticDeskMissing": "Boss static desk missing",
+  "status.bossStaticNotes": "Boss STATIC FINALE — teaching notes ready, then Submit",
+  "status.coreLabPassCpi": "Core lab PASS · x5={x5} · CPI {cpi} — cert finale…",
+  "status.coreLabPassX5": "Core lab PASS · x5={x5} — cert finale…",
+  "status.gate1BossCleared": "Gate-1 boss cleared — post-boss cert continues",
+  "status.setupHoldPass": "Setup/hold transfer pass — UART boss next",
+  "status.staticFinaleQuest": "STATIC FINALE — submit design review in Quest to finish boss",
+  "status.staticFinaleSubmit": "STATIC FINALE — submit the design-review answer in Quest (no sim)",
+  "arch.tipBlurb": "BUILD the datapath wires, RUN a Core lab program, EXPLAIN the encoding. Switching family never claims you designed silicon.",
+  "coach.gate1Boss": "Living NAND first (truth table), then Blueprint static finale in Quest.",
+  "core.stalls": " · stalls {n}",
+  "mission.blueprintDesk": "Blueprint desk",
+  "status.blueprintDeskOffline": "Blueprint Desk — sim and live values offline",
+  "status.livingHalfCleared": "Living half cleared — STATIC FINALE unlocked in Blueprint Desk",
+  "coach.forwarding": "Forwarding",
+  "coach.rvBody": "RV coach: decode → assemble → explain control → summarize. The board must execute a real slice, not a poster.",
+  "core.stallMark": " · stall",
+  "home.feat2b": "Instant wire, undo, clean screenshot mode, and a quest rail that coaches the first wrong row.",
+  "settings.cleanMode": "Screenshot clean mode (hide rails)",
+  "status.aiDisabledHardline": "Hardline path — AI agent is off. Predict, build, and use Why? instead.",
+  "status.assist.hardlineLiving": "Hardline — predict first",
+  "status.cycleDifficultyTip": "Cycle path difficulty (gentle → standard → hardline)",
+  "coach.demoRise": "Demo rise",
+  "coach.demoShift": "Demo <<1",
+  "coach.nextDemo": "Next demo",
+  "coach.nextHazard": "Next hazard",
+  "coach.pipeBody": "Pipeline coach: name the hazard, price it in CPI, then defend the path — speed without accounting is cosplay.",
+  "coach.pipeTitle": "Pipeline: hazards cost bubbles; CPI = average cycles per instruction.",
+  "core.cyclesLine": "cycles {cycles} · inst {inst} · CPI {cpi} · IPC {ipc}",
+  "core.ranNoExpect": "Ran · CPI {cpi} (no expect table on this demo)",
+  "core.runTip": "RUN track: passing a demo proves the program, not that you invented a CPU. BUILD wires + RUN expect + EXPLAIN encoding stay separate.",
+  "home.feat1b": "Living truth tables, predict-before-test, setup/hold, hazards, and path synthesis — not toy blinkenlights.",
+  "status.factoryCpi": "Factory · {isa} · {cpi} · IPC≈{ipc}",
+  "syllabus.week4Focus": "ALU, hazards, single-cycle map, held-out exam",
+  "width.tipBlurb": "Width wall — stamp a bit-slice module, then chain it. Don\\",
+  "coach.pipeline": "Name the hazard: load-use needs stall/bubble; forwarding helps ALU; CPI rises with stalls.",
+  "coach.structBody": "Structure coach: paper map → PC mux → regfile → ready/valid. Blueprints first, living boards for control.",
+  "coach.structTitle": "Datapath: IF/ID/EX/MEM/WB jobs even in single-cycle; ready/valid for flow control.",
+  "coach.transferIff": "transfer iff VALID AND READY same cycle",
+  "core.help": "Real execute — not a poster. Single-cycle CPI≈1; Pipe5 pays stalls on load-use and taken branches. Mission sf.rv32i-sum needs Sum 1..3 (x5=6).",
+  "core.modePipe5": "Pipe5 + hazards",
+  "path.pickerTip": "Depth track, not a permanent lock. Logic craft stays Boolean/ALU-heavy; CPU paths still require BUILD honesty. Details: Support FAQ → path choice.",
+  "path.enterPath": 'Enter path — {name}',
+  "path.isaSkinLine": 'Current ISA lab skin: {isa}. Harder paths keep the same tools — they ask more of your reasoning.',
+  "coach.applyLabSeed": "Apply lab seed to board",
+  "stuck.restoreSeed": "Restore seed",
+  "status.seedRestored": "Lab seed restored — rebuild from the taught parts",
+  "status.seedApplied": "Lab seed applied to board",
+  "blueprint.emptyTip": "EXPLAIN track: write the rule in words before you chase another netlist. Quest notes are graded like an MIT oral.",
+  "code.tip": "HDL/export view is read-out of the netlist. Edit structure on the board or in Quest code blocks — this pane does not silently rewrite the circuit.",
+  "mission.blueprintTipBlurb": "Write the rule in words, then Fill model notes. MIT exams grade reasoning, not only the netlist.",
+  "share.generatedNetlist": "Generated from the live netlist.",
+  "spine.nextRunTip": "Next is RUN — Core lab program pass, not another netlist trophy.",
+  "status.bluespecNetlist": "Bluespec netlist skeleton copied",
+  "status.copyBluespecNetlist": "Copy Bluespec (netlist skeleton)",
+  "status.noNetlist": "No netlist",
+  "toast.ioReady": "I/O is ready — place the taught gate",
+  "coach.andBuild": "I/O is seeded — you still build the gate. Palette → Gates → AND, then W for pin-to-pin wires.",
+  "coach.blinkNot": "First light: place NOT between A and Y, then W-wire pin-to-pin (A→NOT.in, NOT.out→Y). Re-test.",
+  "canvas.selectToolHint": "Select a tool, then click the canvas",
+  "chrome.canvasControls": "Canvas controls",
+  "coach.placeNot": "Palette → Gates → NOT. Click the canvas between A and Y, then arm W for wires.",
+  "debug.fanout": "fans out to {n} {gates}",
+  "dock.commentOn": "Comment mode — click canvas",
+  "project.emptyCircuitBody": "Add or select a circuit in the project. Empty projects cannot open the studio canvas.",
+  "status.blankCanvas": "Blank canvas — free play",
+  "status.clickPlace": "Click canvas to place {name}",
+  "status.clickPlaceWire": "Click canvas to place {name} · then wire pin-to-pin",
+  "toast.gateArmed": "{gate} is armed (sky ring in Gates). Click the canvas, then drag from pin to pin.",
+  "coach.rvTitle": "RV32I: decode control, assemble spine, prove a program — not a screenshot.",
+  "home.backupRestored": "Backup restored — reload if the home spine looks stale. Still stuck? Support FAQ → progress disappeared.",
+  "home.pathsUnlockBlurb": "RV32I, LC-3, ARM, and friends unlock after Gate-1 cert — one shared Boolean spine first. Support FAQ explains path choice.",
+  "home.scaleUnlockBlurb": "Device → gate → block → core → machine — opens after you certify the Boolean spine. What next? Support FAQ → path choice / empty endgame.",
+  "home.spineLabel": "Your spine · ",
+  "home.teachingSpine": "Teaching spine",
+  "rail.curriculumSpine": "Curriculum spine",
+  "rail.curriculumSpinePlain": "Curriculum spine",
+  "rail.spineComplete": "Teaching spine complete",
+  "spine.nextBuildTip": "Next is BUILD — assemble the spine wires before you claim the machine.",
+  "status.rvSpineTesting": "RV spine wired · Core lab x5={x5} — testing…",
+  "home.sharedSpine": "One shared Boolean spine. Architecture paths open after you certify — CMOS to machines stays one organism. Path freeze? Support FAQ → path choice.",
+  "dock.centerToastNext": "Center toast has Next — one click keeps the loop warm.",
+  "ghost.bestLine": "Best {gates}g · {wires}n · τ{delay}",
+  "railHost.spineDone": "Teaching spine done. Electives and Arch keep the loop warm.",
+  "status.bridgeHolds": "Bridge holds — {title} · {gates}g/{wires}n",
+  "home.steamLiveBlurb": "Open the Steam store page — offline desktop build matches this lab spine. AppID still pending? Play now; Support FAQ → achievements.",
+  "home.steamPending": "Depot AppID is not live yet. Play the web/desktop build now — achievements already map for Steamworks.",
+  "studio.freePlayHint": "Teaching spine done. Empty endgame is a review killer — electives and Arch keep the loop warm. Support FAQ is in Settings if you stall.",
+  "toast.stageClearedSpine": "Stage {index} {cleared} cleared — spine complete. Electives next; Support FAQ → empty endgame if you stall.",
+  "rail.spineFree": "Teaching spine complete · free build",
+  "status.spineComplete": "Teaching spine complete — free build unlocked",
+  "toast.spineComplete": "Teaching spine complete — electives & free build unlocked. Empty endgame kills reviews; Support FAQ → spine done.",
+  "rail.freePlayTip": "Sandbox still has physics. When you want the MIT loop, start Gate-1 First light.",
+  "share.sandboxMode": "Sandbox mode — build anything. Electives, factories, and Core lab stay open.",
+  "studio.sandboxFirstLightHint": "Sandbox is open. First light teaches predict → build → test — start there. Stuck empty? Support FAQ → softlock.",
+  "home.certSpineBlurb": "NOT → AND → half-adder. Generic skills every path needs. No ISA commitment yet. Softlock on First light? Support FAQ.",
+  "cmos.nestAlu": "Nest 1-bit ALU block (Sum/Carry)",
+  "status.blockNestAlu": "Block nest · 1-bit ALU (Sum/Carry) — drop into RV32I factory next",
+  "pred.sum_0_carry_0_if_a_b_0": "Sum=0 Carry=0 if A=B=0",
+  "pred.sum_0_cout_0_if_all_inputs_0": "Sum=0 Cout=0 if all inputs 0",
+  "pred.sum_1_carry_1_if_a_b_0": "Sum=1 Carry=1 if A=B=0",
+  "pred.sum_1_cout_1_if_all_inputs_0": "Sum=1 Cout=1 if all inputs 0",
+  "core.sumPass": "Sum 1..3 → PASS",
+  "coach.rv32iSum": "Open Arch → Core lab and Run Sum 1..3 until x5=6. The board check is the program, not paper.",
+  "status.coreLabHint": "Core lab · Arch tab → Run Sum 1..3 (x5=6)",
+  "status.runCoreLabSum": "Run Core lab · Sum 1..3 until x5=6 (Arch tab)",
+  "coach.datapath1": "Wire the labeled spine PC→IMEM→REGFILE→ALU→DMEM→WB, then Core lab Sum 1..3.",
+  "coach.aluBit": "OP selects the lane: OP=0 is A⊕B (sum bit), OP=1 passes B. Check the mux select pin.",
+  "coach.blinkBackward": "Trace Y backward: check NOT orientation and pin-to-pin wires (A→NOT.in, NOT.out→Y).",
+  "coach.fullAdd": "Sum is A⊕B⊕Cin; Cout is majority(A,B,Cin). Check the failing output pin first.",
+  "status.checkFailingRow": "Check the first failing row",
+  "status.gate1BossStatic": "Gate 1 boss · STATIC FINALE — Blueprint Desk only, sim frozen",
+  "status.scaffoldPaused": "Scaffold: {title} — sim paused",
+  "status.chainDone": "Chained {n} carry/link wire(s) — finish bit I/O",
+  "coach.halfAdd": "Two outputs: Sum is A⊕B (XOR), Carry is A∧B (AND). Fan-out A and B to both gates.",
+  "coach.rule.addStamp": "Sum = A⊕B(+Cin) · Carry = majority. Build the bit, then stamp width — do not redraw every column.",
+};
+
+const ptBR: Record<MessageKey, string> = {
+  "agent.logAccepted": "Aceitou {n} partes + {w} fios (desfazível).",
+  "agent.logRejectedN": "Rejeitou {n} partes ghost.",
+  "agent.logRejected": "Rejeitado.",
+
+  "common.close": "Fechar",
+  "common.save": "Salvar",
+  "common.next": "Próximo",
+  "chrome.mobileCode": "Código",
+  "insp.code": "Código",
+  "insp.function": "Função",
+  "insp.layer": "Camada",
+  "insp.position": "Posição",
+  "insp.align": "Alinhar",
+  "lab.resume": "Retomar",
+  "tour.skip": "Pular",
+  "mission.testFail": "FALHA",
+  "mission.testBudget": "ORÇAMENTO",
+  "mission.testPass": "OK",
+  "mission.testLabel": "Teste",
+  "toast.stageKicker": "Estágio",
+  "toast.stageOpens": " · abre {list}",
+  "toast.stageClearedNext": "Estágio {index} {cleared} concluído → {next}{opens}",
+  "toast.nextMission": "Próximo: {title}",
+  "toast.stageStart": "Começar",
+  "layers.active": "Ativo",
+  "agent.proposedWires": "+ {n} fio(s) proposto(s)",
+  "agent.draftReady": "Rascunho pronto: {parts} peças, {wires} fios",
+  "agent.reject": "Rejeitar",
+  "agent.accept": "Aceitar",
+  "agent.acceptAll": "Aceitar tudo",
+  "agent.acceptSelected": "Aceitar selecionados",
+
+  "studio.crashTitle": "O Studio tropeçou",
+  "studio.crashRetry": "Tentar studio de novo",
+
+  "status.groupMove": "Grupo · {name}",
+
+  "status.codeBlackbox": "Não deu para elaborar a estrutura — colocou black box C-CODE honesta",
+
+  "status.codeIoSummary": "{name} · {ins} ent. / {outs} saídas",
+
+  "status.codeError": "Código: {msg}",
+  "status.codeDetail": "{detail}",
+  "status.codeOk": "{detail}",
+
+  "status.foldedOpen": "Dobrado · {name} — clique duplo para abrir",
+
+  "status.foldedPorts": "Dobrado · {name} — {n} portas promovidas · clique duplo para abrir",
+
+  "lock.generic": "Bloqueado",
+  "mission.prereqSoftGapHint": "ainda jogável; espere uma luta mais dura.",
+  "mission.prereqSoftGap": "Pré-req flexível:",
+  "lock.curriculumStage": "Travado pelo estágio do currículo",
+
+
+  "status.partsWires": "{p} parte(s), {w} fio(s)",
+  "status.partsWiresPlus": "{p} parte(s), {w} fio(s) (+)",
+  "status.crystallizedNamed": "Cristalizado · {title}",
+  "status.factoryIsa": "Fábrica · {isa}",
+
+  "toast.gateFallback": "Porta",
+  "layers.showFloor": "Mostrar andar",
+  "layers.hideFloor": "Ocultar andar",
+
+  "app.crashTitle": "Algo quebrou nesta tela",
+  "app.crashRetry": "Tentar de novo",
+
+  "common.copy": "Copiar",
+  "status.partsCopied": "Copiou {n} partes",
+  "share.fmtTxt": "TXT",
+  "share.classSummary": "classificação {summary}",
+  "share.classUnsupported": "sem suporte",
+  "share.classOpaque": "opaco preservado",
+  "share.classApproximated": "aproximado",
+  "share.classEquivalent": "equivalente",
+  "share.classExact": "exato",
+  "share.warnTag": "AVISO",
+  "share.errTag": "ERRO",
+  "share.placeCount": "{n} colocáveis",
+  "share.ok": "OK",
+  "share.fmtJson": "JSON",
+
+  "home.crashTitle": "Recuperado de uma falha anterior",
+  "home.support": "Suporte",
+  "home.crashDismiss": "Dispensar",
+  "home.crashReset": "Recomeçar certificação",
+  "studio.resetProgress": "Zerar progresso…",
+  "studio.restoreLocalBackup": "Restaurar backup local…",
+
+  "cmd.home": "Ir para início",
+  "cmd.new": "Novo projeto",
+  "cmd.analytics": "Abrir analytics",
+  "cmd.toolMove": "Ferramenta: Mover",
+  "cmd.toolPlace": "Ferramenta: Colocar",
+  "cmd.toolWire": "Ferramenta: Fio",
+  "cmd.runSim": "Rodar simulação",
+  "cmd.debug": "Abrir debugger",
+  "cmd.share": "Abrir compartilhar",
+  "cmd.paletteAria": "Paleta de comandos",
+  "cmd.placeholder": "Digite um comando…",
+  "cmd.noResults": "Nenhum comando correspondente",
+
+  "welcome.title": "Construa máquinas. Prove-as.",
+  "welcome.body":
+    "Estilo MIT: prever → construir → testar. Funciona offline no desktop. Conquistas ficam locais até o Steamworks mapear.",
+  "welcome.enter": "Entrar na fundição",
+  "welcome.startCert": "Começar certificação",
+  "home.welcomeAria": "Bem-vindo",
+  "home.hero1": "Circuitos digitais",
+  "home.hero2": " que ensinam como no MIT",
+  "home.hero3": "e parecem um jogo que você termina",
+  "home.lede": "Preveja, construa, teste no limite, abra cada peça. Certifique as bases do Gate 1 e cresça até RISC-V, ARM e máquinas — mesmo estúdio, verdade mais dura.",
+  "home.how1": "1 · Prever — comprometa a tabela-verdade antes da sim ajudar.",
+  "home.how2": "2 · Construir — coloque portas ou transforme código em estrutura quando elaborar.",
+  "home.how3": "3 · Testar — orçamentos, feedback de colapso, abra o CMOS dentro da peça.",
+  "home.loopTipGoal": "Loop MIT em cada laboratório",
+  "home.loopTipBlurb": "Colocar · ligar · prever · testar · explicar. Progresso é local — baixe um backup antes de trocar de PC. Travou? FAQ de Suporte nesta página.",
+  "home.examTip": "Prova Gate-1 sem consulta. Pratique domínios fracos primeiro — passar é recuperação, não speedrun dos coaches. Falha é mapa; o FAQ de Suporte cobre novas tentativas.",
+  "home.delayedTip": "Checagem espaçada — espere o timer. Maestria MIT é o que gruda depois de uma noite, não o que você acabou de rolar. Dúvida do timer? FAQ de Suporte no Início.",
+  "mission.blueprintTipGoal": "Cert estática — escreva a regra",
+  "toast.stageGateGoal": "Trava de estágio liberada",
+  "glossary.tip": "Passe o cursor num termo para a definição MIT. Glossário é consulta, não substitui prever a linha.",
+  "chrome.keyboardTipBlurb": "Uma vez por perfil. Esc pausa · R roda · ⌘Enter testa. No Deck, prefira o mapa do controle depois.",
+  "chrome.controllerTipBlurb": "Mostrado uma vez por perfil no primeiro pad. Dispensar guarda o tip para não atrapalhar.",
+  "pause.tipGoal": "Progresso fica neste dispositivo",
+  "quit.tipGoal": "Progresso permanece neste dispositivo",
+  "quit.tipBlurb": "Autosave local mantém o projeto. Baixe um backup em Ajustes antes de apagar um perfil.",
+  "fail.predictTipBlurb": "Preveja primeiro — depois monte. {blurb}",
+  "freePlay.tipBlurb": "Tabelas-verdade, orçamentos e hierarquia ainda valem. Jogo livre não é “ignorar regras” — é escolher sua máquina.",
+  "spine.tipGoal": "Trilha principal primeiro, eletivas depois",
+  "related.lockTip": "Chips relacionados esmaecidos ficam travados de propósito — passe o mouse para o motivo da trava de estágio.",
+  "seq.tip": "Dica sequencial: um motor no tempo — bordas mudam estado; níveis entre bordas seguram.",
+  "arch.tipGoal": "Escolha de ISA é lente, não um core pronto",
+  "why.emptyTip": "O “por quê” MIT é causal: clique num net após Test falhar para ver qual driver forçou o valor.",
+  "exam.delayedTipGoal": "Recuperação espaçada é a prova",
+  "volt.tipGoal": "Níveis válidos ≠ símbolos ideais 0/1",
+  "volt.tipBlurb": "Varra Vin. Veja Vout, margens de ruído e qual caminho FET está on. Portas reais falham na faixa cinza.",
+  "quiz.modeExamGoal": "Prova Gate-1 sem consulta",
+  "quiz.modeExamBlurb": "Sem espiar a placa. Raciocine com tabelas-verdade e timing, depois envie no relógio.",
+  "quiz.modeDelayedGoal": "Checagem de recuperação espaçada",
+  "quiz.modePracticeWeakGoal": "Pratique domínios fracos",
+  "quiz.modePracticeGoal": "Prática aberta",
+  "exam.tipPracticeGoal": "Prática = diagnosticar domínios fracos",
+  "exam.tipExamGoal": "Prova sem consulta = comprometa-se no tempo",
+  "exam.tipExamBlurb": "Sem espiar a placa. Raciocine por primeiros princípios — tabelas-verdade, timing e encoding — e envie.",
+  "exam.resultFailGoal": "Falha é mapa, não muro",
+  "layers.tip": "Ghost outras camadas para focar um fatia do barramento. Camadas organizam o desenho — não mudam a conectividade da simulação.",
+  "module.tip": "Caminho hierárquico — use Up para sair de um módulo caixa-preta. Dobre fatias que funcionam cedo (abstração MIT).",
+  "debug.tip": "Observe X/Z e drivers. Oscilação é laço sem quebra por clock — labs MIT punem ciclos combinacionais.",
+  "cmos.forgeTip": "CMOS complementar: pMOS puxa para cima, nMOS puxa para baixo — nunca deixe ambos firmemente ligados. Níveis válidos precisam de margem de ruído; meio-trilho é briga.",
+  "cmos.networkTip": "Esquema didático: VDD em cima, GND embaixo. pMOS acima, nMOS abaixo. Y briga se ambos os caminhos conduzem.",
+  "dock.clearedTip": "Revise a placa antes de Avançar. Loop MIT: diga por que se sustenta, depois avance. Fique no caminho de certificação.",
+  "budget.failTipGoal": "Fique no orçamento — coloque a peça ensinada",
+  "budget.failTipBlurb": "Restrição MIT: correto e barato. Apague portas sobrando e reteste.",
+  "hierarchy.tipBlurb": "Muro de hierarquia — dobre uma fatia que funciona em caixa-preta e continue montando.",
+  "ghost.tipGoal": "Custo ghost — prévia antes de colocar",
+  "ghost.tipBlurb": "Veja a conta antes de colocar. Projetos MIT contam portas cedo.",
+  "research.lockTipGoal": "Travado — termine pré-requisitos",
+  "stage.requiredTip": "Toque um chip para abrir o lab. O desbloqueio do estágio espera por estes — eletivas podem esperar.",
+  "analytics.tip": "Telemetria só local — tempo, clears e crashes neste dispositivo. Nada sobe. Trava/softlock? Início → FAQ de Suporte. Não é ranking.",
+  "analytics.crashLogTip": "Buffer circular no dispositivo. Compartilhe só se abrir um bug. Resgate de trava/softlock: Início/Ajustes → FAQ de Suporte. Steam nunca faz upload automático.",
+  "home.steamLabel": "STEAM",
+  "home.steamSoon": "Página Steam em breve",
+  "home.feat1t": "Labs no ritmo do MIT",
+  "home.feat2t": "Estúdio com feeling de Figma",
+  "home.feat3t": "Desktop + Steam",
+  "home.feat3b": "Shell Electron, arquivos locais, conquistas mapeadas para Steamworks, foco amigável a controle.",
+  "home.stageCaption": "Mesmas redes · World + Studio",
+  "home.syllabusTitle": "Plano Gate 1 de quatro semanas",
+  "home.pathsTitle": "Caminhos de arquitetura",
+  "home.studioTime": "Tempo de estúdio",
+  "home.backupTitle": "Backup e recuperação",
+  "home.backupExport": "Baixar backup local…",
+  "home.backupImport": "Restaurar backup local…",
+  "home.startGate1": "Comece pela certificação Gate-1",
+  "home.certProgress": "Progresso {done}/{total}",
+  "home.pathLabName": "Lab {short}",
+  "home.pathDifficultyLabel": "Dificuldade do caminho",
+  "home.certificationProject": "Certificação",
+  "home.untitledProject": "Sem título",
+  "home.pathGatesSuffix": " · portas",
+  "home.gate1Exam": "Exame cronometrado Gate 1",
+  "home.gate1ExamPassed": "Exame cronometrado Gate 1 · aprovado",
+  "home.foundryBasics": "Fundamentos da Fundição Signal",
+  "analytics.title": "Analytics (análises)",
+  "analytics.crashes": "Log local de crashes",
+  "analytics.noCrashes": "Nenhum crash registrado.",
+  "analytics.placed": "Componentes colocados",
+  "analytics.placeHint": "Coloque peças para preencher.",
+  "analytics.activity": "Atividade recente",
+  "analytics.noActivity": "Nenhuma atividade ainda.",
+  "analytics.heading": "Analytics (análises)",
+  "analytics.studioLabel": "Estúdio",
+  "analytics.sub": "Resumo local de eventos deste perfil (QA Steam — nada enviado).",
+  "analytics.home": "Início",
+  "analytics.clear": "Limpar",
+  "analytics.refresh": "Atualizar",
+  "analytics.sim": "Simulação",
+  "analytics.runs": "Execuções",
+  "analytics.avgDeltas": "Deltas médios",
+  "analytics.comments": "Comentários",
+  "analytics.crashHint": "Buffer circular para diagnóstico Steam (desktop também grava userData/crashes.jsonl).",
+  "analytics.studioTime": "tempo de estúdio",
+  "analytics.missionsCleared": "missões limpas",
+  "analytics.achievements": "conquistas",
+  "quiz.examTitle": "Exame cronometrado Gate 1",
+  "quiz.delayedTitle": "Recuperação espaçada",
+  "quiz.practiceTitle": "Bateria de prática",
+  "quiz.focusing": "Foco: {domains}",
+  "quiz.practiceWeakTitle": "Prática · domínios fracos",
+  "quiz.disclaimer": "Não são questões oficiais do MIT — prática de maestria alinhada a tópicos públicos estilo 6.1910.",
+  "quiz.foundry": "Fundição Circuit",
+  "quiz.closedTool": "Ferramentas fechadas: sem simulação, forge ou IA. Raciocínio no papel.",
+  "quiz.itemProgress": "Questão {n} / {total} · {domain}",
+  "quiz.newForm": "Nova prova (outras questões)",
+  "quiz.timeRemaining": "Tempo restante: {t}",
+  "quiz.draftRestored": "Rascunho restaurado — suas respostas e o tempo restante voltaram.",
+  "quiz.submit": "Enviar resposta",
+  "quiz.retry": "Refazer exame",
+  "quiz.practiceWeak": "Praticar áreas fracas",
+  "quiz.passBadge": "PASSOU",
+  "quiz.notYetBadge": "AINDA NÃO",
+  "quiz.overallNeed": "geral {pct}% (precisa {need}%, piso de domínio {floor}%)",
+  "quiz.weakDomains": "Domínios fracos: {list}",
+  "quiz.readinessBadgeSaved": "Selo de prontidão salvo. A cert do lab (17/17) ainda destrava caminhos de arquitetura.",
+  "quiz.rowOk": "ok",
+  "quiz.rowWeak": "fraco",
+  "quiz.home": "Início",
+  "quiz.supportTipGoal": "Travou depois de falhar?",
+  "quiz.sessionComplete": "Sessão concluída",
+  "quiz.delayedRemaining": "{time} restantes",
+  "quiz.notYet": "Ainda não — recuperação espaçada",
+  "quiz.priorPass": "Aprovação anterior registrada.",
+  "quiz.finishCertFirst": "Termine a certificação primeiro",
+  "quiz.retakeMastery": "Refazer para domínio",
+  "quiz.reasoning": "Raciocínio…",
+  "quiz.readinessDisclaimer": "Somente prontidão interna — não é crédito MIT.",
+  "clear.nextMission": "Próxima missão",
+  "clear.keepReviewing": "Continuar revisando",
+  "clear.missionCleared": "MISSÃO CONCLUÍDA",
+  "clear.kicker": "MISSÃO CONCLUÍDA",
+  "clear.nextUp": "A seguir:",
+  "clear.certPickPath": "Certificação completa — escolha um caminho de arquitetura abaixo.",
+  "clear.whyHolds": "Por que se sustenta. ",
+  "clear.nextLabStep": "Próximo passo do lab",
+  "clear.nextMissionBtn": "Próxima missão",
+  "clear.certComplete": "Certificação completa",
+  "mission.ownership": "Fronteira de domínio",
+  "mission.ownedBorrowed": "Dominado {owned}/{total} · emprestado {borrowed}",
+  "mission.lockPredict": "Travar previsão",
+  "mission.testStructure": "Testar estrutura",
+  "mission.fillNotes": "Preencher notas de ensino",
+  "mission.submitStatic": "Enviar resposta estática",
+  "mission.predLocked": "Previsão travada",
+  "mission.predictBefore": "Preveja antes do teste",
+  "mission.predCommitVerify": "Estilo MIT: comprometa-se e verifique — nomeie cada bit de saída no primeiro estímulo e trave antes de Testar estrutura.",
+  "mission.certCount": "cert {done}/{total}",
+  "coach.stepPredict": "1. Prever",
+  "coach.stepToggle": "2. Alternar A",
+  "coach.clickToWire": "Clique nos pinos para ligar",
+  "exam.readyLabel": "Prontidão de exame (interno)",
+  "exam.badgeOnFile": "Selo de exame no arquivo.",
+  "exam.takeGate1": "Opcional: fazer exame Gate 1",
+  "coach.missionFallback": "missão",
+  "toolbar.testStructure": "Testar estrutura",
+  "mission.desireLabel": "Desejo.",
+  "mission.centerCoach": "O botão central trava Y e monta a porta — trave-e-verifique MIT num passo.",
+  "mission.predictHelp": "Trave-e-verifique estilo MIT: nomeie cada bit de saída do primeiro estímulo e trave antes de Testar estrutura.",
+  "mission.capsules": "Cápsulas",
+  "rail.certPath": "Caminho cert",
+  "rail.oneCapsule": "Uma cápsula por vez — termine o coach central. Abra Detalhes para o mapa.",
+  "rail.less": "Menos",
+  "rail.details": "Detalhes",
+  "coach.firstHour": "Primeira hora",
+  "mission.signalFoundry": "Fundição Signal",
+  "spine.finishGate1": "Cert {done}/{total} · termine Gate-1 antes dos labs",
+  "spine.stagesComplete": "Cert {done}/{total} · Stages completos",
+  "spine.stageLine": "Cert {done}/{total} · Stage {index}/{stages} · {reqDone}/{reqTotal} obrigatórios",
+  "mission.scaffoldLiving": "vivo",
+  "mission.scaffoldBlueprint": "esqueleto",
+  "tab.design": "Desenho",
+  "tab.code": "Código",
+  "tab.why": "Por quê",
+  "tab.tree": "Árvore",
+  "tab.share": "Compartilhar",
+  "palette.search": "Buscar formas…",
+  "palette.recents": "Recentes",
+  "palette.basics": "Básicos",
+  "palette.fullCatalog": "busca o catálogo completo",
+  "status.place": "Colocar {name}",
+  "status.hierarchyFoldHint": "Dobre um recorte para limpar o muro de hierarquia",
+  "status.placeClockRegister": "Coloque C-CLOCK e depois um registrador",
+  "status.armedModule": "Módulo armado {ref}",
+  "status.armModule": "Armar módulo {ref}",
+  "status.foldRelief": "Alívio de dobra",
+  "status.moduleName": "Módulo {n}",
+  "status.addClock": "Adicionar clock",
+  "status.ready": "Pronto",
+  "status.stampWidth": "Carimbar largura",
+  "status.clockTreeEmpty": "Árvore de clock vazia — coloque um clock e células FF/registrador primeiro",
+  "status.clockTreeDone": "Árvore de clock · {n} ramo(s) roteados — verifique uma borda amostrando todas as folhas",
+  "status.focusOn": "Foco",
+  "status.ghostKicker": "Fantasma",
+  "status.runStarlarkNamed": "Rodar {name}",
+  "status.fullCircuitExport": "Exportar circuito completo…",
+  "status.copyBluespecFsm": "Copiar Bluespec (regras FSM)",
+  "status.copyVerilogStructural": "Copiar Verilog (estrutural)",
+  "status.failingVectorRow": "Vetor que falhou · linha {n}",
+  "status.mismatchedOuts": "Divergente: {outs}",
+  "status.pocketModulesTitle": "Módulos de bolso (SoC)",
+  "status.propsEmptyHdl": "Selecione uma única parte para ver um stub estrutural das portas (nomes de net ao vivo quando ligados). HDL honesto: não é olhar hierárquico por dentro — use Compartilhar para exportar o circuito completo.",
+  "status.edgeStepBtn": "Passo de borda",
+  "status.waveIdle": "onda",
+  "status.focusFull": "Completo",
+  "status.foundryInvTitle": "Inventário Foundry — clique para armar",
+  "status.edgeRise": "Passo de borda · subida 0→1 — amostra D em Q nos registradores",
+  "status.edgeFall": "Passo de borda · descida 1→0 — caminho de hold; a próxima subida amostra",
+  "status.edgeHold": "Passo de borda · sem transição — alterne de novo para uma borda limpa",
+  "status.stampNoBoard": "Abra uma placa de circuito primeiro",
+  "status.stampNeedFold": "Falha ao carimbar — dobre um módulo na Foundry primeiro",
+  "status.chainNeedStamps": "Nenhum elo de cadeia — carimbe módulos em fila primeiro",
+  "coach.seq.dMatchesQ": "D já coincide com Q — a próxima subida é um hold quieto.",
+  "coach.seq.dDiffersQ": "D difere de Q — a próxima borda de subida amostra o novo D em Q.",
+  "status.chainWidth": "Encadear",
+  "coach.rule.seqEdge": "Só a borda de subida amostra. Nível alto não fica rastreando D.",
+  "status.simIdle": "Sim ociosa",
+  "status.simFrozenNote": "Sim congelada",
+  "status.clockTree": "Árvore de clock",
+  "status.settledDeltas": "Estável · {n}Δ",
+  "status.oscillationDeltas": "Oscilação · {n}Δ",
+  "status.placeQ": "Colocar {name} (Q)",
+  "aria.designPanel": "Desenho",
+  "rail.shapes": "Formas",
+  "rail.layers": "Camadas",
+  "rail.history": "Histórico",
+  "chrome.theme": "Tema",
+  "chrome.share": "Compartilhar",
+  "chrome.toggleTheme": "Alternar tema",
+  "palette.io": "E/S",
+  "palette.debug": "Kit de debug",
+  "palette.gates": "Portas",
+  "palette.hdl": "Código",
+  "palette.sequential": "Sequencial",
+  "palette.wiring": "Fiação",
+  "palette.memory": "Memória",
+  "palette.plexers": "Plexers (seletores)",
+  "palette.other": "Outros",
+  "lens.label": "Lente",
+  "lens.why": "Por quê?",
+  "lens.whyTitle": "Explicar causalidade do sinal selecionado",
+  "lens.vizAria": "Lente de visualização",
+  "lens.logic_propagation.title": "Propagação de sinal",
+  "lens.logic_propagation.legend": "Frentes de causalidade — ideal para “por que mudou?”",
+  "lens.teaching_electrons.title": "Elétrons didáticos",
+  "lens.teaching_electrons.legend": "Pontos em movimento para intuição. Pedagógico — não física de partículas.",
+  "lens.power.title": "Atividade de potência",
+  "lens.instruction_transaction.title": "Instruções e transações",
+  "lens.instruction_transaction.legend": "Tokens arquiteturais (instr, linha de cache) — claramente não elétrons.",
+  "lens.conventional_current.title": "Corrente convencional",
+  "lens.conventional_current.legend": "Maior → menor potencial quando há modelo analógico.",
+  "lens.voltage.title": "Tensão",
+  "lens.voltage.legend": "Cor/padrão do net como tensão com limiares.",
+  "hud.parts": "Peças",
+  "hud.gates": "Portas",
+  "hud.area": "Área",
+  "status.whySelect": "Por quê? · selecione uma peça ou rode a sim primeiro",
+  "status.whyCausal": "Por quê? · explicação causal",
+  "module.up": "Subir",
+  "module.path": "Caminho do módulo",
+  "clear.foldModule": "Dobrar em módulo",
+  "clear.foldHint": "Reutilize esta solução como máquina aninhada",
+  "stuck.kicker": "Travado?",
+  "stuck.predictTitle": "Teste bloqueado {n}× — trave a previsão primeiro",
+  "stuck.failTitle": "Mesma placa falhou {n}×",
+  "stuck.jumpPath": "Pular caminho lab",
+  "stuck.labPath": "Caminho lab",
+  "stuck.dismiss": "Fechar",
+  "stuck.resetProgress": "Recomeçar certificação",
+  "why.title": "Por quê causal",
+  "why.blurb": "Explicação estilo MIT: escolha um sinal e pergunte por que tem esse valor — drive, contenda e proveniência, sem caixa-preta.",
+  "why.explainSelected": "Explicar peça selecionada",
+  "why.runExplain": "Rodar sim · explicar um sinal",
+  "why.empty": "Ainda sem sondas — coloque peças, rode a sim ou use o botão acima.",
+  "why.placeholder": "Selecione uma porta/saída e clique Explicar para ver por que o motor gerou 0 / 1 / X / Z — e quais entradas venceram.",
+  "why.thisValue": "Por que este valor",
+  "why.drivenHigh": "Em alto: pelo menos um driver forte em 1 venceu a resolução neste net.",
+  "why.drivenLow": "Em baixo: drivers resolveram para 0 (AND precisa de todas as entradas em 1).",
+  "why.unknown": "X/Z costuma ser drive ausente ou entrada desconectada — confira fios neste net.",
+  "why.summary": "{name} = {val}. {detail}",
+  "empty.noSelection": "Nada selecionado",
+  "empty.designBody": "Desenho edita uma peça por vez — rótulos, rotação, portas. Clique numa peça ou selecione a primeira.",
+  "empty.noShapes": "Sem formas",
+  "empty.noShapesBody": "Tente AND, LED ou um TTL.",
+  "empty.noPart": "Sem peça",
+  "empty.noPartBody": "Selecione um componente para ver HDL estrutural.",
+  "empty.boardEmpty": "Placa vazia",
+  "empty.selectFirst": "Selecionar primeira peça",
+  "empty.newBoard": "Nova placa",
+  "empty.thinkingDesk": "Mesa de raciocínio",
+  "research.title": "Árvore de pesquisa",
+  "research.help": "Desbloqueios estilo Factorio rumo ao RISC-V. Conclua missões ou nós — gaste estrelas para abrir trilhas cedo.",
+  "research.crystallized": "Componentes cristalizados",
+  "research.foldHint": "Monte → teste → dobre num bloco reutilizável.",
+  "research.status": "Árvore de pesquisa — cristalize desbloqueios",
+  "arch.title": "Bancada de arquitetura",
+  "arch.isaFamily": "Família ISA",
+  "menu.runSim": "Rodar simulação",
+  "menu.mission": "Missão",
+  "menu.debugger": "Debugger (depurador)",
+  "menu.exportVhdl": "Exportar VHDL…",
+  "menu.copyVerilog": "Copiar Verilog",
+  "menu.copyBlif": "Copiar BLIF",
+  "menu.aiAssist": "Assistente IA",
+  "menu.saveBlueprint": "Salvar esqueleto",
+  "menu.foldModule": "Dobrar em módulo",
+  "menu.achievements": "Conquistas",
+  "menu.settings": "Ajustes do estúdio…",
+  "menu.checkpoint": "Checkpoint (ponto de verificação)",
+  "menu.achievementsStatus": "Conquistas no painel Camadas",
+  "menu.more": "Mais",
+  "settings.aria": "Ajustes do estúdio",
+  "settings.studio": "Estúdio",
+  "settings.title": "Ajustes",
+  "settings.close": "Fechar",
+  "settings.closeAria": "Fechar ajustes",
+  "settings.web": " · web",
+  "settings.keymap.move": "Mover",
+  "settings.keymap.wire": "Fio",
+  "settings.keymap.placeLast": "Última peça",
+  "settings.keymap.palette": "Buscar paleta",
+  "settings.keymap.run": "Rodar sim",
+  "settings.keymap.freeze": "Congelar",
+  "settings.keymap.undo": "Desfazer",
+  "settings.keymap.redo": "Refazer",
+  "settings.keymap.test": "Testar",
+  "settings.keymap.pan": "Pan",
+  "settings.keymap.cancel": "Cancelar/Pausar",
+  "settings.keymap.thisHelp": "Esta ajuda",
+  "settings.keymap.controller": "Controle: mapeie botões para V/W/R no Steam Input",
+  "settings.achievements": "Conquistas",
+  "settings.perfMode": "Modo desempenho (menos animações)",
+  "settings.stayOnClear": "Ficar na placa após limpar missão",
+  "settings.reduceMotion": "Reduzir movimento (geral)",
+  "settings.deck": "Layout Deck (dock inferior para polegares)",
+  "settings.cloud": "Ainda sem nuvem — progresso é local neste aparelho. Exporte backup antes de trocar de máquina. FAQ de Suporte: progresso sumiu.",
+  "comment.newDefault": "Novo comentário",
+  "settings.backupOk": "Backup local baixado",
+  "settings.exportBackup": "Exportar backup local",
+  "settings.backupFail": "Falha ao exportar o backup local",
+  "settings.unmuteSounds": "Reativar sons",
+  "settings.muteSounds": "Silenciar sons",
+  "settings.downloadBackup": "Baixar backup local…",
+  "share.badge": "compartilhar",
+  "share.panelAria": "Compartilhar e exportar",
+  "share.cardLine": "{project} · {circuit} — {parts} peças, {wires} fios · feito no Circuit Studio",
+  "share.quick": "Compartilhar rápido",
+  "share.copyCard": "Copiar cartão do lab",
+  "share.copyRemix": "Copiar JSON remix",
+  "share.copied": "Copiado",
+  "share.export": "Exportar",
+  "share.png": "Baixar PNG",
+  "share.svg": "Baixar SVG (vetor)",
+  "share.git": "Exportar pasta Git",
+  "share.vhdl": "Exportar VHDL",
+  "share.logisim": "Importar Logisim",
+  "share.logisimHelp": "Scan seguro de .circ — cada objeto é classificado (exato / equivalente / aproximado / opaco / sem suporte). Nada some em silêncio.",
+  "share.scanning": "Analisando…",
+  "share.importCirc": "Importar relatório .circ…",
+  "share.importReport": "Relatório de importação",
+  "share.errors": "ERROS",
+  "share.system": "Compartilhar do sistema…",
+  "pause.kicker": "Pausado",
+  "pause.title": "Estúdio pausado",
+  "pause.body": "Atalhos bloqueados. Continuar para seguir montando.",
+  "pause.deck": " Deck: Start alterna a pausa.",
+  "pause.resume": "Continuar",
+  "pause.settings": "Ajustes",
+  "pause.aria": "Pausado",
+  "banner.offlineAria": "Offline (sem conexão)",
+  "banner.viewerAria": "Modo visualização",
+  "banner.viewer": "Somente leitura — mude o papel para editar.",
+  "banner.viewerStatus": "Somente leitura — edição desativada",
+  "banner.viewerNoAccept": "Somente leitura — não é possível aceitar propostas",
+  "fail.predictFirst": "Preveja primeiro",
+  "fail.overBudget": "Acima do orçamento",
+  "fail.bridgeCollapses": "A ponte cai",
+  "fail.structureFailed": "Estrutura falhou",
+  "fail.rebuild": "Remonte e teste de novo",
+  "fail.row": "Linha {n}",
+  "home.timedExam": "Abrir exame cronometrado Gate 1",
+  "home.delayedQuiz": "Abrir quiz de recuperação atrasada",
+  "home.steamStore": "Abrir loja Steam",
+  "home.steamBrand": "Steam",
+  "home.certifyFirst": "Certifique primeiro →",
+  "home.recent": "Recentes",
+  "home.enterPath": "Entrar no caminho →",
+  "dock.tools": "Ferramentas",
+  "dock.assets": "Ativos",
+  "dock.move": "Mover",
+  "dock.place": "Colocar",
+  "dock.wire": "Fio",
+  "dock.hand": "Mão",
+  "dock.comment": "Comentário",
+  "dock.commentOff": "Modo comentário off",
+  "dock.delete": "Apagar",
+  "dock.run": "Rodar",
+  "sel.actions": "Ações da seleção",
+  "sel.duplicate": "Duplicar",
+  "sel.duplicated": "Duplicado",
+  "sel.flipBit": "Inverter bit",
+  "sel.group": "Agrupar",
+  "sel.ungroup": "Desagrupar",
+  "sel.bringFront": "Trazer para frente",
+  "sel.sendBack": "Enviar para trás",
+  "sel.lock": "Travar",
+  "layers.title": "Andares de camada",
+  "layers.help": "Andares são camadas espaciais reais (cada uma com elevação Z). O 2D mostra o andar ativo — oculte um andar para limpar labs multi-folha sem apagar trabalho.",
+  "layers.ghost": "Fantasma outros andares",
+  "layers.solo": "Só andar ativo",
+  "history.title": "Histórico do circuito",
+  "history.help": "Checkpoints nomeados estilo Figma neste circuito. Restaurar substitui a placa — exporte um backup antes de experimentar.",
+  "chrome.home": "Início",
+  "chrome.undo": "Desfazer",
+  "chrome.redo": "Refazer",
+  "chrome.pause": "Pausar",
+  "chrome.pauseStudio": "Pausar estúdio",
+  "chrome.rotate": "Girar",
+  "chrome.rotate90": "Girar 90°",
+  "chrome.alignLeft": "Alinhar à esquerda",
+  "chrome.snapGrid": "Encaixar na grade",
+  "chrome.timedPath": "Caminho com tempo",
+  "chrome.showValues": "Mostrar valores",
+  "chrome.debugger": "Debugger (depurador)",
+  "chrome.moreTools": "Mais ferramentas",
+  "chrome.zoomOut": "Afastar",
+  "chrome.zoomIn": "Aproximar",
+  "chrome.resetZoom": "Zoom 100%",
+  "chrome.collapseInspector": "Recolher inspetor",
+  "chrome.newCircuit": "Novo circuito",
+  "chrome.switchCircuit": "Trocar circuito",
+  "chrome.budget": "Orçamento de construção",
+  "chrome.codeLang": "Linguagem de código",
+  "board.title": "Placa",
+  "board.parts": "Peças",
+  "board.wires": "Fios",
+  "props.label": "Rótulo",
+  "props.rotation": "Rotação",
+  "props.type": "Tipo",
+  "props.locked": "Travado",
+  "design.liveSignals": "Sinais ao vivo",
+  "design.count": "Contagem",
+  "design.name": "Nome",
+  "design.namePlaceholder": "Nome da peça",
+  "insp.typeIdAria": "{name} (tipo {id})",
+  "design.variant": "Variante",
+  "design.value": "Valor",
+  "design.child": "Filho",
+  "design.open": "Abrir",
+  "code.lines": "{n} linhas",
+  "code.titleFallback": "CÓDIGO",
+  "code.empty": "// vazio",
+  "debug.title": "Debugger (depurador)",
+  "debug.whyBadge": "por quê?",
+  "debug.close": "Fechar",
+  "debug.deltaCycles": "ciclos delta",
+  "debug.drivenHigh": "em alto",
+  "debug.drivenLow": "em baixo",
+  "debug.unknownFloat": "desconhecido / float",
+  "debug.oscillation": "Oscilação suspeita — confira loops de feedback ou clocks livres.",
+  "debug.watchlist": "Lista de observação",
+  "debug.watchEmpty": "Marque um sinal com estrela. Clique numa linha para explicação causal.",
+  "debug.allSignals": "Todos os sinais",
+  "debug.explainValue": "Explicar este valor",
+  "debug.watch": "Observar",
+  "debug.unwatch": "Parar de observar",
+  "debug.whyValue": "Por que este valor",
+  "debug.drive": "acionamento",
+  "debug.gate": "porta",
+  "debug.gates": "portas",
+  "chrome.alignRight": "Alinhar à direita",
+  "chrome.alignTop": "Alinhar ao topo",
+  "chrome.alignBottom": "Alinhar à base",
+  "chrome.distH": "Distribuir H",
+  "chrome.distV": "Distribuir V",
+  "chrome.rotateNeg90": "Girar -90°",
+  "chrome.bringFront": "Trazer para frente",
+  "chrome.collapseInsp": "Recolher inspetor",
+  "props.componentLabel": "Rótulo do componente",
+  "props.variant": "Variante",
+  "props.componentCode": "Código do componente",
+  "props.vhdlExport": "Exportação VHDL",
+  "props.logisimImport": "Importação Logisim",
+  "props.aiProposal": "Proposta de IA",
+  "props.representation": "Modo de representação",
+  "props.glossaryExample": "Exemplo do glossário",
+  "props.inputWave": "Amostra de forma de onda",
+  "status.copied": "Copiado",
+  "status.deleted": "Apagado",
+  "status.cut": "Recortado para a área de transferência",
+  "status.clipboardEmpty": "Área de transferência vazia",
+  "status.clipboardUnavailable": "Área de transferência indisponível",
+  "status.deselectedAll": "Seleção limpa",
+  "status.fitToView": "Ajustar à vista",
+  "status.centered": "Centralizado",
+  "status.broughtFront": "Trazido para frente",
+  "status.sentBack": "Enviado para trás",
+  "status.clockRunning": "Clock rodando",
+  "status.clockStopped": "Clock parado",
+  "status.breakpoint": "Breakpoint — clock pausado",
+  "status.commentAdded": "Comentário adicionado",
+  "status.componentCodeCopied": "Código do componente copiado",
+  "status.componentCodeSource": "fonte {lang} de {name}",
+  "status.blifCopied": "BLIF copiado",
+  "status.backupRestored": "Backup restaurado — recarregue se possível",
+  "status.editProperties": "Editar propriedades",
+  "status.achievements": "Conquistas",
+  "status.buttonDown": "Botão pressionado",
+  "status.buttonUp": "Botão solto",
+  "status.couldNotFold": "Não foi possível dobrar a seleção",
+  "status.selectPartsFold": "Selecione peças para dobrar em um módulo",
+  "status.createCircuitFirst": "Crie outro circuito primeiro e então coloque um Subcircuit",
+  "chrome.flipH": "Espelhar H",
+  "chrome.flipV": "Espelhar V",
+  "chrome.activeFloor": "Andar ativo (camada espacial — Z reservado para 3D)",
+  "path.choose": "Escolha seu caminho de arquitetura",
+  "mission.truthTable": "Tabela verdade",
+  "mission.readiness": "Prontidão",
+  "cmos.push": "Empurre para CMOS",
+  "cmos.minispec": "Subconjunto Minispec",
+  "cmos.stimulus": "Estímulo",
+  "cmos.pmos": "pMOS pull-up (puxa para cima)",
+  "cmos.nmos": "nMOS pull-down (puxa para baixo)",
+  "path.certComplete": "Certificação completa",
+  "path.difficulty": "Dificuldade",
+  "path.path": "Caminho",
+  "rail.error": "Erro no rail de missão",
+  "canvas.tipPlace": "Colocar: clique na placa para soltar a peça",
+  "canvas.tipWire": "Fio: clique pino → pino; Esc cancela o elástico",
+  "canvas.tipSelect": "Selecionar: arraste para mover · clique duplo abre props",
+  "canvas.tipPalette": "Escolha uma peça e clique na placa. Prefira E/S rotulada primeiro — placas MIT começam por portas, depois portas lógicas.",
+  "canvas.tipEmpty": "Placa vazia — coloque E/S da paleta, depois portas, depois fio pino a pino. Preveja antes de Testar quando a missão pedir.",
+  "coach.dockTitle": "Coach de lab",
+  "coach.tab.seq": "Seq",
+  "coach.tab.pipe": "Pipe",
+  "coach.tab.fsm": "FSM",
+  "coach.tab.cache": "Cache",
+  "coach.tab.bits": "Bits",
+  "coach.tab.kmap": "Mapa-K",
+  "coach.tab.cmos": "CMOS",
+  "coach.tab.rv": "RV",
+  "coach.tab.hs": "HS",
+  "coach.tab.gray": "Gray",
+  "coach.tab.meta": "Meta",
+  "coach.tab.maj": "Maj",
+  "coach.tab.delay": "Atraso",
+  "coach.tab.volt": "Volt",
+  "coach.tab.cla": "CLA",
+  "coach.tab.mutex": "1-hot",
+  "coach.tab.pri": "Pri",
+  "coach.tab.sr": "SR/JK",
+  "coach.tab.rom": "ROM",
+  "coach.tab.ring": "Anel",
+  "coach.tab.fp": "FP",
+  "coach.tab.cpi": "CPI",
+  "coach.tab.isa": "ISA",
+  "coach.tab.mux": "Mux",
+  "coach.tab.add": "Soma",
+  "coach.tab.rf": "RF",
+  "coach.tab.alu": "ALU",
+  "coach.tab.mem": "Mem",
+  "coach.tab.shl": "Shl",
+  "coach.tab.npc": "NPC",
+  "coach.tab.hdl": "HDL",
+  "coach.tab.rip": "Rip",
+  "coach.tab.edge": "Borda",
+  "coach.tab.cnt": "Cnt",
+  "coach.tab.dp": "DP",
+  "coach.tab.su": "S/H",
+  "coach.tab.syn": "Syn",
+  "coach.tab.nand": "NAND",
+  "coach.domain.bool": "Lógica",
+  "coach.domain.seq": "Sequencial",
+  "coach.domain.arith": "Arit",
+  "coach.domain.mem": "Memória",
+  "coach.domain.hdl": "HDL",
+  "coach.domain.abs": "Abstração",
+  "coach.toggleA": "Alternar A",
+  "coach.toggleB": "Alternar B",
+  "coach.toggleS": "Alternar S",
+  "coach.toggleD": "Alternar D",
+  "coach.toggleDin": "Alternar Din",
+  "coach.toggleWe": "Alternar WE",
+  "coach.toggleValid": "Alternar VALID",
+  "coach.toggleReady": "Alternar READY",
+  "coach.toggleA0": "Alternar A0",
+  "coach.toggleB0": "Alternar B0",
+  "coach.toggleAsync": "Alternar async",
+  "coach.sweepVin": "Varrer Vin",
+  "coach.posedgePlus1": "Borda↑ +1",
+  "coach.pcPlus4": "PC+=4",
+  "coach.tgtPlus": "TGT+=0x10",
+  "coach.paintAB": "Pintar A+B",
+  "coach.twoFlopSync": "Sync dois flops",
+  "coach.illegal11": "ilegal 11",
+  "coach.s0xor": "S=0 XOR",
+  "coach.s1or": "S=1 OR",
+  "coach.abEq1": "A=B=1",
+  "coach.nand.dmOk": "DM ok",
+  "coach.nand.mismatch": "divergente",
+  "coach.jkEq1": "J=K=1",
+  "coach.abCellsGray": "Células AB: 00 01 11 10 (vizinhos Gray)",
+  "coach.more": "Mais",
+  "coach.moreCount": "Mais · {n}",
+  "coach.less": "Menos",
+  "coach.dockHint": "Faces ao vivo · não é aula",
+  "coach.proveS0": "Prove S=0 (demonstre)",
+  "coach.posedgeClk": "CLK borda↑",
+  "coach.fixLabel": "Correção",
+  "coach.nextPhase": "Próx. fase",
+  "coach.nextCase": "Próx. caso",
+  "coach.nextBeat": "Próx. passo",
+  "coach.nextOp": "Próx. OP",
+  "coach.nextSel": "Próx. SEL",
+  "coach.nextInst": "Próx. inst",
+  "coach.nextScenario": "Próx. cenário",
+  "coach.clear": "Limpar",
+  "coach.step": "Passo",
+  "coach.eval": "Avaliar",
+  "coach.holdFail": "Falha hold",
+  "coach.setupFail": "Falha setup",
+  "coach.runCore": "Rodar core",
+  "coach.force11": "Forçar 11",
+  "coach.flipA": "Inverter A",
+  "coach.accessNext": "Próximo acesso",
+  "coach.legalWalk": "Caminhada legal",
+  "coach.bothReq": "Ambos pedem",
+  "coach.armWrap": "Armar wrap",
+  "coach.loadXor": "Carregar XOR",
+  "coach.posedgeCapture": "Captura borda↑",
+  "coach.proveHold": "Provar hold",
+  "coach.forceSample": "Forçar amostra",
+  "coach.forceTaken": "Forçar tomado",
+  "coach.forceMulti": "Forçar multi",
+  "coach.stepVin": "Passo Vin",
+  "coach.cycleFunct": "Ciclar funct",
+  "coach.family": "Família",
+  "coach.mode": "Modo",
+  "coach.beat": "Passo",
+  "coach.mealy": "Mealy",
+  "coach.set": "Set",
+  "coach.clock": "Clock",
+  "coach.hold00": "Hold 00 (segurar)",
+  "coach.all": "Todos",
+  "coach.cache": "Cache",
+  "coach.dFfEdge": "D FF · amostra na borda",
+  "coach.posedge": "Borda↑",
+  "coach.modelAnswer": "Resposta modelo",
+  "coach.revealModel": "Mostrar modelo",
+  "coach.hideModel": "Ocultar modelo",
+  "coach.nextPrompt": "Próximo prompt",
+  "coach.modelShown": "Resposta modelo mostrada",
+  "coach.hideModelStatus": "Ocultar modelo",
+  "share.tipBlurb": "Exportações PNG/SVG/Git saem deste dispositivo. Nada sobe até você colar um link — ainda não há Steam Cloud silencioso.",
+  "settings.backupTipBlurb": "Backup JSON guarda missões, campanha, conquistas, tempo e prefs. Restaure em outro perfil — nuvem não é autosave silencioso. O FAQ de Suporte cobre casos de progresso sumido.",
+  "canvas.wireEndpoint": "Fio: clique o endpoint (Esc cancela)",
+  "canvas.wireAdded": "Fio adicionado",
+  "canvas.selectionCleared": "Seleção limpa",
+  "canvas.selectTool": "Ferramenta selecionar",
+  "coach.seqTitle": "Sequencial: estado muda em bordas de clock; setup/hold são contratos de timing.",
+  "coach.seqBody": "Coach sequencial: bordas mudam estado — níveis entre bordas mantêm. Ordem: contador → Gray → contrato de timing → amostra UART.",
+  "coach.boolTitle": "Booleano: álgebra 0/1 — mux seleciona, K-map comprime mintermos, shift direciona bits.",
+  "coach.boolBody": "Coach booleano: controle uma função (mux/ALU), comprima com K-map/PLA e direcione bits com shift.",
+  "coach.widthTitle": "Largura: mesmas leis de controle, contagem de fatias parametrizada.",
+  "coach.widthBody": "Coach de largura: mesmas leis OP/WE em 4 e 8 bits — parametrize, não invente física nova.",
+  "rep.honestyTitle": "Modo honestidade HDL — não inventamos round-trips arbitrários",
+  "rep.kicker": "Representação",
+  "layers.onFloor": "Neste andar",
+  "layers.emptyFloor": "Andar vazio — coloque peças com este andar ativo",
+  "layers.addFloor": "+ Andar",
+  "layers.floorName": "Andar {n}",
+  "layers.logic": "Lógica",
+  "layers.control": "Controle",
+  "layers.power": "Potência",
+  "layers.viaTipBefore": "Dica: coloque um",
+  "layers.viaWord": "Via",
+  "layers.viaTipMid": "para acoplar redes entre andares. Teclas",
+  "layers.viaTipKeys": "ciclam andares.",
+  "history.empty": "Ainda sem versões",
+  "settings.uiScale": "Escala de texto da UI (Big Picture / TV)",
+  "ach.savedLocal": "Salvo localmente · mapeamento Steam depois",
+  "core.asmAria": "Assembly RV32I",
+  "status.grouped": "Agrupado",
+  "status.lockedNotDeleted": "Peças travadas não apagadas",
+  "status.keyboardHelp": "Ajuda de teclado — Ajustes",
+  "status.moveOverStacked": "Mova o cursor sobre peças empilhadas",
+  "status.oneUnderCursor": "1 peça sob o cursor",
+  "status.nUnderCursor": "{n} peças sob o cursor",
+  "status.certCompletePath": "Certificação completa — escolha seu caminho de arquitetura",
+  "status.blueprintSharper": "Esqueleto precisa de raciocínio mais afiado — tente de novo",
+  "status.deskMissing": "Mesa sem esqueleto",
+  "status.kmapDeskMissing": "Mesa K-map sem esqueleto",
+  "status.bluespecFsm": "FSM Bluespec copiada · a verdade é o diagrama de bolhas",
+  "status.couldNotPlaceAnd": "Não deu para colocar AND — pegue em Portas e tente o coach de novo",
+  "status.editCodeBody": "Edite o corpo do Code em Propriedades — troque a equação stub",
+  "status.needLabels": "Precisa de {labels}",
+  "status.nothingTo": "Nada para {action}",
+  "status.noCircuit": "Sem circuito",
+  "status.noStacked": "Sem peças empilhadas",
+  "status.noStyleClipboard": "Sem estilo na área de transferência",
+  "status.openCanceled": "Abertura cancelada",
+  "status.firstLightHint": "Primeira luz · inverta A em Y · preveja e Teste a estrutura",
+  "status.firstLightWired": "Primeira luz ligada — testando…",
+  "status.minispecFail": "Minispec não conseguiu elaborar essa função",
+  "status.actionCenter": "centralizar",
+  "status.actionCopy": "copiar",
+  "status.actionCut": "recortar",
+  "status.actionDuplicate": "duplicar",
+  "status.actionFrame": "enquadrar",
+  "status.actionInvert": "inverter",
+  "status.placeFirst": "Coloque {what} primeiro",
+  "status.placeBetween": "Coloque {what} entre {a} e {b} primeiro",
+  "status.pickDifferentPort": "Escolha outra porta",
+  "status.placeComponentFirst": "Coloque um componente primeiro",
+  "status.placeCodeFirst": "Coloque um bloco Code primeiro",
+  "status.predictFirstLock": "Preveja primeiro — trave Y da primeira linha e Teste a estrutura",
+  "status.openCmosFirst": "Abra a profundidade CMOS primeiro — clique duplo no NOT (pMOS/nMOS)",
+  "status.openedCmos": "Profundidade do dispositivo aberta (forja CMOS) — pMOS em cima, nMOS embaixo",
+  "status.inverterOpenCmos": "Inversor ligado — abra a profundidade CMOS em seguida",
+  "status.pngDownloaded": "PNG baixado",
+  "status.pngFailed": "Falha ao exportar PNG",
+  "status.pathLocked": "Caminho travado — próximas cápsulas liberadas",
+  "status.progressResetFirst": "Progresso zerado — de volta à Primeira luz",
+  "status.progressResetHome": "Progresso zerado — recarregue ou Começar certificação em Início",
+  "status.testing": "{what} — testando…",
+  "status.selectPartFirst": "Selecione uma peça primeiro",
+  "status.selectPartsFirst": "Selecione peças ou fios primeiro",
+  "status.select2Align": "Selecione 2+ peças para alinhar",
+  "status.select2Group": "Selecione 2+ peças para agrupar",
+  "status.select3Dist": "Selecione 3+ peças para distribuir",
+  "status.selectCopyStyle": "Selecione uma peça para copiar o estilo",
+  "status.selectWireName": "Selecione um fio para nomear (N)",
+  "status.selectGhost": "Selecione peças fantasma para aceitar",
+  "status.selectCopyText": "Selecione peças para copiar como texto",
+  "status.selectFlip": "Selecione peças para espelhar",
+  "status.selectLock": "Selecione peças para travar/destravar",
+  "status.selectReorder": "Selecione peças para reordenar",
+  "status.selectReplace": "Selecione peças para substituir",
+  "status.selectRotate": "Selecione peças para girar",
+  "status.selectSnap": "Selecione peças para encaixar",
+  "status.selectStamp": "Selecione peças para carimbar um esqueleto",
+  "status.selectionCleared": "Seleção limpa",
+  "status.selectionLocked": "Seleção travada",
+  "status.sentBackward": "Enviado para trás",
+  "status.sentBackCmd": "Enviado para o fundo (⌘[)",
+  "status.ungrouped": "Desagrupado",
+  "status.zoom100": "Zoom 100%",
+  "status.svgDownloaded": "SVG baixado",
+  "status.saveCanceled": "Salvamento cancelado",
+  "status.remixCopied": "JSON remix copiado",
+  "status.verilogCopied": "Verilog copiado",
+  "status.verilogStructural": "Verilog estrutural copiado",
+  "status.verilogFailed": "Falha ao exportar Verilog",
+  "status.starlarkCopied": "Gerador Starlark copiado",
+  "status.styleCopied": "Estilo copiado (rótulo/variante)",
+  "status.simFrozen": "Simulação congelada (F8)",
+  "status.proposalRejected": "Proposta rejeitada",
+  "status.predLockedAssemble": "Previsão travada Y=0 — montando ALU…",
+  "status.setupHoldDeskMissing": "Mesa setup/hold sem esqueleto",
+  "status.staticDeskMissing": "Mesa estática sem esqueleto",
+  "status.structureDeskMissing": "Mesa de estrutura sem esqueleto",
+  "status.placeArmedWire": "+ {name} · clique no pino de saída, depois no de entrada",
+  "status.placeArmedNext": "+ {name} · próximo: {next} (ainda armado)",
+  "status.placeArmed": "+ {name}",
+  "status.placeArmedShift": "+ {name} · Shift mantém colocando",
+  "status.connectedPin": "Conectado · {dst}",
+  "status.connectedMsg": "Conectado · {message}",
+  "status.connectedHolds": "Conectado · estrutura ok — Avançar quando estiver pronto",
+  "status.mission": "Missão: {title}",
+  "status.missionCleared": "MISSÃO CONCLUÍDA · {title}",
+  "status.notesIncomplete": "Notas incompletas ({n} acertos)",
+  "status.contractFrame": "Quadro de contrato · {title}",
+  "status.pathCapsules": "Caminho: {name} — novas cápsulas liberadas",
+  "status.lockedFixBoard": "Travado — corrija a placa e Teste a estrutura",
+  "status.oscillation": "Oscilação",
+  "status.live": "Ao vivo",
+  "status.fromPickTarget": "De {src} → escolha o alvo",
+  "status.savedNamed": "Salvo “{name}”",
+  "status.restoredNamed": "Restaurado “{name}”",
+  "status.savedFile": "Salvo {name}",
+  "status.codeComponent": "Código · {name}",
+  "status.achievement": "Conquista · {title}",
+  "status.restoredSample": "Amostra restaurada t={t}",
+  "status.diffVs": "Diff em relação a “{name}”: {summary}",
+  "status.grewTo": "Cresceu para {parts} peça(s), {wires} fio(s)",
+  "status.cycle": "Ciclo {a}/{b}",
+  "status.floor": "Andar · {name}",
+  "status.arrowNext": "{name} → {next}",
+  "status.snapPin": "Encaixe {dst}",
+  "status.copiedLines": "Copiou {n} linha(s) como texto",
+  "status.flipped": "Espelhou {n} ({axis})",
+  "status.rotated": "Girou {n} · {deg}° (R / ⇧R)",
+  "status.selectedOfType": "Selecionou {n} do tipo",
+  "status.aligned": "Alinhou {n} ({mode})",
+  "status.distributed": "Distribuiu {n} ({axis})",
+  "status.logisimImportFailed": "Falha na importação Logisim — {err}",
+  "status.exportedFiles": "Exportou {n} arquivos",
+  "status.importedParts": "Importou {parts} peças · {wires} fios",
+  "status.acceptedAi": "Proposta de IA aceita ({n} peças)",
+  "status.assignValue": "{pretty} = {value}",
+  "status.runningStarlark": "Rodando Starlark {label}…",
+  "status.starlarkResult": "Starlark {label}: {parts} peças, {wires} fios",
+  "status.starlarkError": "Erro Starlark: {err}",
+  "status.fsmEdit": "FSM · {name} (edite bolhas em seguida — plano AND gerado)",
+  "status.fsmFailed": "Falha ao compilar FSM: {err}",
+  "status.bsvFailed": "Falha ao exportar BSV: {err}",
+  "status.elaborated": "Elaborou {expr} + auto-rota rotulada",
+  "status.codeToCircuit": "Code→circuito · {expr} · área≈{area} τ≈{delay}",
+  "status.pocket": "Bolso · {label} ({id})",
+  "status.pocketCoreNote": "{label} — caixa-preta até você montar RV32I no caminho de fábrica",
+  "status.pocketFrontier": "De sua autoria {owned}/{total} · emprestado/observado {borrowed}",
+  "status.gate1Readiness": "Prontidão Gate 1 {pct}%",
+  "coach.counterSnap": "Contador → {bits}",
+  "coach.ok": "ok",
+  "coach.fail": "FALHA",
+  "status.scaffoldLabel": "Esqueleto",
+  "coach.sec.pipe": "Pipe",
+  "coach.sec.fsm": "FSM",
+  "coach.sec.cpi": "CPI",
+  "coach.sec.core": "Núcleo",
+  "coach.sec.setupHold": "S/H",
+  "coach.sec.datapath": "DP",
+  "coach.sec.hdl": "HDL",
+  "coach.sec.isa": "ISA",
+  "coach.tab.counter": "Cnt",
+  "coach.tab.datapath": "DP",
+  "coach.tab.handshake": "HS",
+  "coach.tab.priority": "Pri",
+  "coach.tab.setupHold": "S/H",
+  "coach.rfWrote": "RF escreveu D no slot {slot}",
+  "coach.rfHold": "RF em espera (WE=0)",
+  "coach.yEquals": "Y={y}",
+  "coach.grayFlips": "bit(s) que viraram: {bits}",
+  "coach.grayBin": "bin",
+  "coach.grayCode": "gray",
+  "coach.grayPrev": "ant",
+  "coach.runModeSingle": "ciclo único",
+  "coach.runModePipe5": "pipe 5 estágios",
+  "coach.runInst": "inst",
+  "coach.runCyc": "ciclos",
+  "coach.runStall": "stall",
+  "coach.chip.stall": "stall",
+  "coach.chip.state": "estado",
+  "coach.chip.in": "ent",
+  "coach.chip.miss": "miss",
+  "coach.chip.hit": "hit",
+  "coach.chip.xfer": "xfer",
+  "coach.chip.beats": "batidas",
+  "coach.chip.metaEvents": "eventos meta",
+  "coach.chip.ones": "uns",
+  "coach.chip.sum": "soma",
+  "coach.chip.rippleHops": "saltos ripple",
+  "coach.chip.pop": "pop",
+  "coach.chip.addr": "end",
+  "coach.chip.depth": "prof",
+  "coach.chip.decode": "decode",
+  "coach.decodeCost.low": "baixo",
+  "coach.decodeCost.mid": "médio",
+  "coach.decodeCost.high": "alto",
+  "coach.isa.x86": "x86",
+  "coach.isa.rv": "RV",
+  "coach.isa.uop": "µop",
+  "coach.isa.uops": "µops",
+  "coach.mutex.toggle": "Alternar",
+  "coach.npc.next": "PRÓX",
+  "coach.stageN": "Estágio {n}",
+  "coach.cache.last": "últ",
+  "coach.cache.addr": "end",
+  "coach.cache.idx": "idx",
+  "coach.cache.tag": "tag",
+  "coach.npc.tgt": "ALVO",
+  "coach.npc.pc": "PC",
+  "coach.npc.taken": "tomado",
+  "coach.npc.fall": "queda",
+  "coach.fp.rawBits": "bits brutos/int",
+  "coach.fp.sign": "s",
+  "coach.fp.exp": "e",
+  "coach.fp.frac": "f",
+  "coach.chip.out": "sai",
+  "coach.bitFlipped": "{bit} alternado",
+  "coach.voltageProbe": "{v}V · {note}",
+  "coach.lutToggled": "LUT[{addr}] alternada",
+  "coach.capturedQ": "Q capturado={q}",
+  "status.pathModePredictFirst": "preveja primeiro",
+  "status.pathChallenge": "χ{score}",
+  "status.pathChallengeTip": "Pontuação de desafio do caminho (dureza × dificuldade)",
+  "status.difficultyNow": "Dificuldade: {diff}",
+  "status.pathModeLiving": "lab vivo",
+  "status.assist.living": "Modelo vivo",
+  "status.assist.blueprint": "Estático / ferramenta fechada",
+  "status.assist.timed": "Sonda de atraso temporizado",
+  "status.assist.limited": "Instrumentação limitada",
+  "status.assist.predict": "Trava de previsão",
+  "status.assist.delayed": "Transferência atrasada",
+  "status.assist.creative": "Criativo",
+  "status.assist.gentleLiving": "Vivo + ajuda suave",
+  "status.unknownMission": "Missão desconhecida {id}",
+  "status.nextMissionKept": "Próxima missão carregada — placa mantida para revisão ({title})",
+  "status.blueprintSaved": "Esqueleto salvo: {name}",
+  "status.stampName": "Carimbo {n}",
+  "status.versionName": "Versão {n}",
+  "status.groupName": "Grupo {n}",
+  "status.circuitName": "Circuito {n}",
+  "status.circuitAria": "Circuito {name}",
+  "status.openModule": "Abrir módulo · {name}",
+  "status.created": "Criou {name}",
+  "status.kmapNotesIncomplete": "Notas K-map incompletas ({n} acertos)",
+  "status.timingNotesIncomplete": "Notas de timing incompletas ({n} acertos)",
+  "status.lensLine": "{title}: {legend}",
+  "status.blueprintCertified": "Esqueleto certificado: {title}",
+  "status.pathLockedLab": "Caminho travado — lab: {step}",
+  "status.isa": "ISA · {id}",
+  "status.whyEq": "Por quê? · {sig} = {val}",
+  "status.selectedName": "Selecionou {name}",
+  "coach.budgetBroke": "Orçamento quebrou a ponte — remova portas sem uso ou compartilhe caminhos.",
+  "coach.labelPins": "Rotule os pinos como na ficha da missão antes de confiar na tabela verdade.",
+  "coach.muxDrop": "Coloque MUX2 da paleta (ou monte com portas). S escolhe A vs B em Y.",
+  "coach.buildFirst": "Monte primeiro, depois reteste. A barra de status nomeia o que falta.",
+  "coach.regHold": "FF na subida: Q captura D só no 0→1 do CLK. Entre bordas Q segura mesmo se D mudar.",
+  "coach.timingDelay": "Atraso é real: Y = NOT A só depois do atraso de transporte da porta.",
+  "coach.muxSelect": "Select S escolhe a trilha: S=0 → A, S=1 → B. Siga Y até a entrada selecionada.",
+  "coach.fsmToggle": "Toggle precisa de feedback: D = T XOR Q. Com T=0, Q segura entre clocks.",
+  "mission.predBeforeTest": "Previsão antes do teste",
+  "mission.teachingNotesPh": "Notas de ensino…",
+  "home.whyCs": "Por que Circuit Studio",
+  "home.fourWeek": "Programa de quatro semanas",
+  "home.campaign": "Campanha",
+  "home.recovery": "Recuperação",
+  "home.labContinue": "Continuar lab",
+  "home.unlocksAfterCert": "Desbloqueia após a certificação",
+  "home.couldNotCreate": "Não foi possível criar o projeto",
+  "home.failedCreate": "Falha ao criar projeto",
+  "home.backupFailed": "Falha ao exportar o backup local",
+  "home.restoreFailed": "Falha ao restaurar o backup local",
+  "home.setSteamAppId": "Defina VITE_STEAM_APP_ID quando o app Steamworks estiver ao vivo",
+  "home.lightReact": "Reação leve",
+  "coach.cmpEq": "Y=1 só quando A=B — XNOR: XOR e depois NOT em Y.",
+  "coach.codeAnd": "Edite o Code para y = a and b e Teste a estrutura — as portas ficam ligadas.",
+  "coach.cmosInv": "Clique duplo no NOT para abrir a profundidade CMOS — nomeie pMOS em cima / nMOS embaixo.",
+  "coach.shiftReg": "Encadeie dois registradores: D→r0→r1 com CLK compartilhado. Rótulos r0/r1 ou Q0/Q1.",
+  "coach.orStatic": "Mesa estática: raciocine a política OR sem valores ao vivo e envie.",
+  "coach.voltage": "Classifique níveis 0/1 legais vs faixas ilegais — digital é um contrato de tensão.",
+  "coach.fsmDoor": "Uma tabela A→Y pura não lembra uma sequência secreta — você precisa de estado.",
+  "coach.counter": "Contagem binária: D0=NOT Q0; cada bit superior alterna quando os inferiores são 1.",
+  "coach.srLatch": "NORs cruzados: S seta, R reseta. 11 é proibido — hold é 00.",
+  "coach.edgeRise": "Borda, não nível: atrase A num registrador; Y = A AND NOT prev no mesmo ciclo.",
+  "coach.aluOr": "XOR e OR em paralelo; MUX2 em OP escolhe a trilha para Y.",
+  "coach.branchPc": "Mux de próximo PC: TAKEN (tomado) escolhe TGT vs PC+4.",
+  "coach.memBit": "Bit com habilitação de escrita: mux Din vs Q com WE, captura no CLK.",
+  "coach.ring3": "Token one-hot: três regs Q0→Q1→Q2→Q0 a cada borda de subida.",
+  "coach.gray2": "Caminhada Gray: só um bit muda por borda — use NOT com cuidado entre bits.",
+  "coach.setupHold": "Mesa setup/hold: período ≥ clk-q + logic_max + setup; hold vs contaminação.",
+  "coach.handshake": "Transferência quando ready∧valid; a contrapressão trava o produtor.",
+  "coach.cmosNand": "nMOS em série no pull-down, pMOS em paralelo no pull-up — Y=0 só quando A=B=1. Siga a linha que falha a partir de Y.",
+  "coach.rvExplain": "Defenda PC→IMEM→RF→ALU→DMEM→WB em palavras: quem escreve o banco de registradores, e em qual borda?",
+  "coach.jkFf": "JK num FF D: D=(J∧¬Q)∨(¬K∧Q). Mapeie 00 hold, 10 set, 01 reset, 11 toggle na borda do clock.",
+  "coach.aluWidth": "Mesma lei OP em cada bit: Y[i] = OP ? (A|B)[i] : (A^B)[i]. Monte o slice uma vez e carimbe a largura — não redesenhe quatro esquemas.",
+  "coach.rippleAdd": "Ripple: Cout do bit i vira Cin do bit i+1. O caminho crítico cresce com a largura — diga por que CLA encurta o vai-um.",
+  "coach.regfilePick": "SEL escolhe o slot; WE∧CLK escreve D na célula; a leitura sempre segue SEL. Siga o bit que falha até um slot.",
+  "coach.rv32iBuild": "Ligue o eixo rotulado PC→IMEM→RF→ALU→DMEM→WB, depois Lab central Soma 1..3. Estrutura primeiro, programa depois.",
+  "coach.metaSync": "Um FF num botão assíncrono pode ficar metaestável. Dois flops em série (mesmo clock) é o sync clássico — nomeie o tradeoff de MTBF.",
+  "coach.plaMajority": "Maioria-de-3 é SOP dos três ANDs por par (AB∨AC∨BC). Cubra os 1s — não enumere cada mintermo como porta.",
+  "coach.kmapOr": "K-map 2 vars: agrupe 1s adjacentes no OR-de-ANDs mais simples. Só retângulos potência de dois.",
+  "coach.shift2": "S escolhe: passa {A1,A0} ou shift à esquerda com zero {A0,0}. Confira linhas S=0 e S=1 antes de religar.",
+  "coach.fpOrder": "Float IEEE não é magnitude inteira: sinal/expoente/fração + armadilhas NaN/−0. Nomeie uma armadilha de compare.",
+  "coach.uartShift": "Cadeia UART: cada posedge de baud desloca SI→Q0→Q1→Q2. Siga o bit que está um sample atrasado.",
+  "coach.cacheHit": "Hit precisa valid=1 e tag igual. Miss deve pausar/recarregar — não trate inválido como dado.",
+  "coach.pathSynth": "Ligue os pontos: lei de select da ALU, uma restrição de timing, um risco de pipeline. Frases do blueprint > sopa de fios.",
+  "coach.claIdea": "G=A∧B gera, P=A⊕B propaga. CLA calcula vai-uns a partir de G/P em paralelo — mais curto que ripple.",
+  "coach.dec24": "2-para-4 one-hot: exatamente um Yi é 1. Y0=¬A¬B … Y3=A∧B. Multi-hot = falta um inversor.",
+  "coach.priEnc": "Prioridade: A vence B. Y1=A, Y0=¬A∧B, V=A∨B. Se ambos pedem, a saída ainda mostra A.",
+  "coach.srNor": "NORs cruzados: S seta Q, R reseta, 00 segura, 11 é proibido. Mesma história do lab de latch SR.",
+  "coach.cmpGt": "A>B de 1 bit só quando A=1,B=0 → Y=A∧¬B. Confira se linhas A=0 não ficam presas em 1.",
+  "coach.setupLive": "Captura na subida: Q amostra D só no 0→1. Depois da borda, Q deve segurar enquanto D mexe — essa é a janela de setup.",
+  "coach.traffic": "Fase Q1Q0 → lâmpadas: G=¬Q1¬Q0, Y=¬Q1Q0, R=Q1. Nunca dois verdes — decode one-hot do contador.",
+  "coach.seq10": "Detector Mealy de 10: lembre A anterior, dispare Y quando o histórico era 1 e o atual é 0. Estado = bit anterior.",
+  "coach.romLut": "ROM é tabela: endereço AB → Y. Para Y=A⊕B, entradas 01 e 10 são 1 — não remonte XOR em portas salvo pedido.",
+  "coach.rvDecode": "Trilha de opcode toy: S=0 → caminho XOR, S=1 → OR. Decode escolhe a op da ALU — siga S até o pino mux/OP.",
+  "coach.x86Micro": "CISC → micro-ops: x86 de tamanho variável precisa de mais estado de decode que RV fixo. Nomeie uma divisão (load+op, etc.).",
+  "mission.staticPass": "Passe estático · score {score}",
+  "mission.staticBadge": "estático",
+  "mission.staticNotYet": "Ainda não · score {score}",
+  "mission.blueprintHintLabel": "Dica do coach",
+  "volt.gatehouse": "Portaria de tensão",
+  "volt.valid0": "0 válido",
+  "volt.valid1": "1 válido",
+  "volt.invalid": "inválido",
+  "volt.vin": "Vin",
+  "volt.specCmos": "Níveis CMOS",
+  "volt.specTtl": "Níveis TTL",
+  "onboard.title": "Primeira hora",
+  "onboard.dismiss": "Entendi",
+  "onboard.hide": "Ocultar checklist",
+  "volt.specCmos5": "CMOS 5V (família lógica)",
+  "volt.specTtlLike": "estilo TTL",
+  "volt.vinEq": "Vin = {v} V",
+  "syllabus.pace": "Ritmo do syllabus · horas internas",
+  "syllabus.certLine": "Cert {done}/{total} · ~{doneH}h feitas · ~{leftH}h restantes",
+  "syllabus.thisBeat": "Este beat ≈ {h}h · não é crédito MIT",
+  "syllabus.pathHours": "{label} · arco ~{h}h",
+  "syllabus.pathTrack": "Trilha do caminho ~{h}+h após a cert",
+  "path.chooseToast": "Escolha seu caminho de arquitetura",
+  "toast.levelCleared": "Nível limpo",
+  "toast.bridgeHolds": "Ponte ok",
+  "toast.truthGreen": "Tabela verdade verde · estrutura aguentou o teste",
+  "toast.editCodeStub": "Edite o bloco Code — o corpo ainda é stub",
+  "toast.buildNext": "Monte o próximo",
+  "cta.escStart": "Esc / Start (iniciar)",
+  "chrome.keyboardDeck": "Teclado · pronto para Deck",
+  "chrome.keyboardKeys": "Espaço pan · W fio · Del apagar · ⌘Z desfazer · ⌘Enter testar · Esc pausar · ? ajuda",
+  "chrome.keyboardDeckLoop": "O mesmo loop no Steam Deck pelo mapa do pad na tela.",
+  "chrome.partsLibrary": "Biblioteca de peças",
+  "chrome.whyPanel": "Painel Por quê",
+  "chrome.overlayDiff": "Diff em overlay",
+  "chrome.componentCode": "Código do componente",
+  "chrome.controller": "Controle",
+  "cta.cancel": "Cancelar",
+  "common.on": "Ligado",
+  "common.off": "Desligado",
+  "common.note": "Nota",
+  "core.runProgram": "Rodar programa",
+  "rail.settings": "Ajustes",
+  "rail.inspector": "Inspetor",
+  "rail.toggleIconParts": "Alternar ícones de peças",
+  "rail.toggleGrid": "Alternar grade",
+  "rail.frameSelection": "Enquadrar seleção",
+  "rail.cleared": "Limpo",
+  "rail.coreEfficiency": "Eficiência do core",
+  "shell.homeAria": "Início do Circuit Studio",
+  "shell.analytics": "Análises",
+  "shell.commandPaletteAria": "Paleta de comandos",
+  "shell.searchActions": "Buscar ações…",
+  "project.notFound": "Projeto não encontrado",
+  "project.noActiveCircuit": "Nenhum circuito ativo",
+  "canvas.editorToolsAria": "Ferramentas do editor",
+  "canvas.paletteAria": "Paleta de componentes",
+  "versions.namePlaceholder": "Nome da versão",
+  "versions.kindAuto": "auto",
+  "versions.kindNamed": "nomeada",
+  "versions.partsWires": "{parts} peças · {wires} fios",
+  "versions.diffSummary": "+{added} / −{removed} / ↔{moved}",
+  "layers.namePlaceholder": "Nome da camada",
+  "status.seeShareReport": "ver relatório Compartilhar",
+  "status.logisimWarnSuffix": " · {n} avisos",
+  "budget.limitGatesArea": "/ limite {g}g · área {a}",
+  "budget.freeCost": "Custo da ponte · {g}g · {w}n · atraso≈{d}",
+  "budget.gates": "portas {g}/{max}{over}",
+  "budget.delay": "atraso {d}/{max}{over}",
+  "budget.area": "teto de área {max}",
+  "budget.nets": "{w} redes",
+  "budget.over": " ESTOURO",
+  "metrics.cps": "CPS",
+  "metrics.parts": "Peças",
+  "rail.throughput": "Throughput (vazão)",
+  "rail.activity": "Atividade",
+  "rail.freePlay": "Jogo livre",
+  "rail.startFirstLight": "Começar Primeira luz",
+  "rail.continueBothAgree": "Continuar · Ambos devem concordar",
+  "rail.openElectiveRing": "Abrir eletiva · Anel de três",
+  "rail.replayFirstLight": "Repetir Primeira luz",
+  "rail.firstSession": "Primeira sessão",
+  "rail.openPathQuiz": "Abrir quiz de transferência do caminho",
+  "rail.stillRequired": "Ainda falta — clique para abrir",
+  "rail.gate1First": "Certificação Gate-1 primeiro — stages de lab liberam após 17/17.",
+  "rail.related": "Relacionado",
+  "glossary.exampleLabel": "Exemplo:",
+  "rail.labGlossary": "Glossário do lab",
+  "rail.crystallize": "Cristalizar",
+  "rail.promise": "Promessa",
+  "rail.arrange": "Organizar",
+  "rail.compare": "Comparar",
+  "rail.restore": "Restaurar",
+  "rail.achievement": "Conquista",
+  "rail.stateMachines": "Máquinas de estado",
+  "rail.placeCounterFsm": "Colocar FSM contador 2 bits",
+  "rail.hdlExport": "Exportar HDL",
+  "rail.openShareExports": "Abrir exports do Compartilhar",
+  "rail.runInverterStar": "Rodar inverter.star",
+  "rail.selection": "Seleção",
+  "rail.viewStructuralHdl": "Ver HDL estrutural",
+  "rail.structuralPinStub": "Stub de pino estrutural · não é export completo do circuito.",
+  "mission.firstStimulus": "Primeiro estímulo",
+  "mission.yourOutputs": "Suas saídas",
+  "assess.simulateClosed": "Simular prova fechada",
+  "home.brand": "Circuit Studio",
+  "share.localOnlySteam": "Dados só locais. Steam mapeia conquistas via steam/achievements.map.json.",
+  "share.structuralVhdl": "VHDL estrutural",
+  "share.importLogisim": "Importar Logisim",
+  "share.aiAssist": "Assistente de IA",
+  "share.aiTypedTools": "Ferramentas tipadas num documento de proposta — nunca JSON cru do projeto.",
+  "share.draftAnd": "Rascunhar porta AND",
+  "share.acceptAll": "Aceitar tudo",
+  "share.acceptSelected": "Aceitar selecionados",
+  "share.semanticDiff": "Diff semântico",
+  "share.ghostParts": "Peças fantasma",
+  "share.noRunsYet": "Nenhuma execução ainda.",
+  "share.structuralPinView": "Vista de pino estrutural · o simulador manda no comportamento real de partes sequenciais/complexas.",
+  "share.editDefLive": "Edite o def — entradas/saídas no bloco atualizam na hora. Ligue e rode a sim.",
+  "share.logisimSecure": "Parse seguro com classificação — peças desconhecidas são preservadas, nunca somem em silêncio.",
+  "rail.allStagesClear": "Todos os stages limpos — eletivas de pipeline abertas.",
+  "a11y.skipMain": "Ir para o conteúdo principal",
+  "app.brand": "Circuit Studio",
+  "project.studioFailed": "O Studio não abriu",
+  "project.retry": "Tentar de novo",
+  "cmos.implDepth": "Profundidade de implementação",
+  "cmos.samePartDetail": "Mesma peça, detalhe escolhido — não é outro jogo. CMOS está dentro do bloco.",
+  "cmos.placeElaborated": "Colocar net elaborada na placa",
+  "dock.missionCleared": "Missão concluída",
+  "dock.clearedWarm": "O modelo vivo casa com a tabela verdade. Siga enquanto o circuito está acesa.",
+  "dock.certTrackDone": "Trilha de certificação concluída. Em seguida: escolha o quão difícil fica a história da máquina.",
+  "dock.choosePath": "Escolher caminho",
+  "dock.nextMission": "Próxima missão",
+  "dock.reviewCircuit": "Revisar circuito",
+  "railHost.archWorkbench": "Bancada de arquitetura",
+  "canvas.saveVersion": "Salvar versão",
+  "canvas.clickInputToggle": "Clique num Input para alternar 0/1 e rode a sim.",
+  "research.earned": "Conquistado",
+  "research.on": "ON",
+  "research.do": "Pesquisar",
+  "research.researched": "Pesquisado · {title}",
+  "research.researchedPlain": "Pesquisado",
+  "home.syllabusTeaser": "Ritmo estilo MIT: booleano → sequencial → caminho de dados. O mapa semanal de horas libera após algumas cápsulas.",
+  "home.syllabusHoursHonesty": "Ritmo estilo MIT: booleano → sequencial → caminho de dados. Horas são estimativas internas, não crédito MIT.",
+  "syllabus.week1Title": "Booleano + portas",
+  "syllabus.week1Focus": "AND/OR/NOT, mux, K-maps, primeiras verdades vivas",
+  "syllabus.week2Title": "Aritmética + intuição CMOS",
+  "syllabus.week2Focus": "Somadores, compare, blocos CODE, sanidade CMOS estática",
+  "syllabus.week3Title": "Sequencial + timing",
+  "syllabus.week3Focus": "Latches, FF, contadores, setup/hold, shift UART",
+  "syllabus.weekLabel": "Semana {n}",
+  "syllabus.hoursUnit": "{h}h",
+  "cmos.elaborate": "Elaborar",
+  "cmos.codeToCircuit": "Código → circuito (estrutura quando possível)",
+  "cmos.editFetList": "Editar lista de FETs (avançado)",
+  "cmos.addFet": "+ FET",
+  "cmos.singleStatic": "CMOS estático unitário?",
+  "readiness.disclaimer": "Padrão interno de prontidão alinhado a MIT 6.1910. Não é crédito, aprovação ou endosso do MIT.",
+  "readiness.productName": "Fundição Circuit",
+  "mission.done": "Feito",
+  "status.alreadyOnGrid": "Já na grade",
+  "status.snappedN": "Encaixou {n} na grade",
+  "status.wireNameCleared": "Nome do fio limpo",
+  "status.namedWire": "Fio nomeado “{name}”",
+  "status.ungroupedN": "Desagrupou {n} (⌘⇧G)",
+  "status.broughtForward": "Trouxe para frente (⌘])",
+  "status.lockedN": "Travou {n} (⌘L)",
+  "status.unlockedN": "Destravou {n} (⌘L)",
+  "status.invertedN": "Inverteu ({n})",
+  "status.selectedWiresN": "Selecionou {n} fio(s) (⌘⇧A)",
+  "status.selectedN": "Selecionou {n}",
+  "status.nothingSelect": "Nada para selecionar",
+  "status.styleAppliedN": "Estilo aplicado a {n}",
+  "status.nothingUpdated": "Nada atualizado",
+  "status.replacedN": "Substituiu {n} → {name}",
+  "status.nothingReplaced": "Nada substituído",
+  "status.duplicatedInPlace": "Duplicou no lugar ({n})",
+  "status.mirroredH": "Duplicata espelhada (H)",
+  "status.pastedInPlace": "Colou no lugar ({n})",
+  "status.hoverPinConnect": "Passe o mouse num pino para conectar",
+  "status.clickPinStart": "Clique num pino para começar",
+  "status.selectedConnectedWires": "Selecionou {n} fio(s) conectado(s)",
+  "mission.skillsLine": "Habilidades {ready}/{total}",
+  "labels.signal": "sinal",
+  "labels.netPin": "rede · {pin}",
+  "status.selected": "Selecionado",
+  "status.wireDeselected": "Fio desmarcado",
+  "status.wiresN": "{n} fio(s)",
+  "status.shiftDragAdd": "⇧-arrastar: somar à seleção",
+  "status.dragToSelect": "Arraste para selecionar",
+  "status.framedSelection": "Seleção enquadrada",
+  "status.framedAll": "Tudo enquadrado",
+  "status.flowOn": "Animação de fluxo ligada",
+  "status.flowOff": "Animação de fluxo desligada",
+  "status.guidesOn": "Guias ligadas",
+  "status.guidesOff": "Guias desligadas",
+  "status.magnetOn": "Ímã ligado",
+  "status.magnetOff": "Ímã desligado",
+  "status.gridOn": "Grade ligada",
+  "status.gridOff": "Grade desligada",
+  "status.labelsOn": "Rótulos ligados",
+  "status.labelsOff": "Rótulos desligados",
+  "status.deletedParts": "Apagou {detail}",
+  "status.movedParts": "Moveu {n} peça(s) (grade {step}px)",
+  "status.logisimPlaceFailed": "Falha ao colocar o circuito Logisim",
+  "status.importClassified": "Importação classificada (nada para colocar)",
+  "status.importBlocked": "Importação bloqueada",
+  "status.noExplanation": "Ainda sem explicação para este net",
+  "status.svgExportFailed": "Falha ao exportar SVG",
+  "status.svgExportFailedMsg": "Falha ao exportar SVG: {msg}",
+  "status.openFailed": "Falha ao abrir o projeto",
+  "status.labelPinsMatch": "Rotule pinos como na missão",
+  "status.overBudget": "Acima do orçamento — enxugue a ponte",
+  "status.blueprintColon": "Esqueleto: {title}",
+  "status.soundMuted": "Som mudo",
+  "status.soundOn": "Som ligado",
+  "status.restoreFailed": "Falha ao restaurar o backup",
+  "status.minispecPlaced": "Minispec {name} Bit#({w}) → {parts} peças, área≈{area}, atraso≈{delay}",
+  "status.explainEq": "{pretty} = {val}",
+  "status.nothingDeleted": "Nada apagado",
+  "status.languagePt": "Idioma: Português (Brasil)",
+  "status.languageEn": "Idioma: English",
+  "status.coreRunFailed": "Falha ao rodar o Lab central",
+  "status.readCoachTip": "Leia a dica do coach",
+  "status.pinValuesOn": "Valores de pino ligados (alt-mode)",
+  "status.pinValuesHidden": "Valores de pino ocultos",
+  "status.logisimCirc": "Circuito Logisim .circ ({profile})",
+  "status.livingModelRestored": "Modelo vivo restaurado",
+  "status.locked": "Travado",
+  "status.unlocked": "Destravado",
+  "pred.q_0_before_first_rise": "Q=0 antes da primeira borda de subida",
+  "pred.q_1_at_start": "Q=1 no início",
+  "pred.q_1_before_first_rise": "Q=1 antes da primeira borda de subida",
+  "pred.y_0_if_a_0": "Y=0 se A=0",
+  "pred.y_0_if_a_b_0": "Y=0 se A=B=0",
+  "pred.y_0_if_a_b_0_and_in_code": "Y=0 se A=B=0 (AND no código)",
+  "pred.y_0_if_a_b_0_and": "Y=0 se A=B=0 (AND)",
+  "pred.y_0_if_s_0_selects_a_0": "Y=0 se S=0 seleciona A=0",
+  "pred.y_1_if_a_0_cmos_inv": "Y=1 se A=0 (CMOS INV)",
+  "pred.y_1_if_a_0_not": "Y=1 se A=0 (NOT)",
+  "pred.y_1_if_a_0_after_delay": "Y=1 se A=0 (após atraso)",
+  "pred.y_1_if_a_b_0": "Y=1 se A=B=0",
+  "pred.y_1_if_a_b_0_nand": "Y=1 se A=B=0 (NAND)",
+  "pred.y_1_if_a_b_0_equal": "Y=1 se A=B=0 (iguais)",
+  "pred.y_1_if_a_b_op_0": "Y=1 se A=B=OP=0",
+  "pred.y_1_if_s_0_selects_a_0": "Y=1 se S=0 seleciona A=0",
+  "pred.q_0_at_start_t0_clk0": "Q=0 no início (T=0,CLK=0)",
+  "coach.mutexMultiHot": "SAFE fica multi-hot/inseguro quando duas lâmpadas são 1 — exatamente uma de G/Y/R pode estar acesa.",
+  "status.predLockedOk": "Previsão travada — parece certo. Rode.",
+  "status.predLockedCompare": "Previsão travada — compare com a máquina.",
+  "fail.inPrefix": " · entradas {bits}",
+  "fail.badPrefix": " · saídas {outs}",
+  "canvas.toolSelect": "Selecionar (V)",
+  "canvas.toolPlace": "Colocar (P)",
+  "canvas.toolWire": "Fio (W)",
+  "canvas.undo": "Desfazer",
+  "canvas.simNodes": "Sim: {n} nós",
+  "canvas.inputDrive": "Entrada {id}… = {val}",
+  "canvas.exportNeedsProject": "Exportação precisa de um projeto salvo",
+  "canvas.simOscillation": "Oscilação? deltas={n}",
+  "canvas.simSettled": "Estabilizou em {n} delta(s)",
+  "canvas.placedType": "Colocou {name}",
+  "canvas.redo": "Refazer",
+  "canvas.runSim": "Rodar sim",
+  "canvas.exportGit": "Exportar Git",
+  "mission.next": "Próximo",
+  "cmos.vdd": "VDD",
+  "cmos.gnd": "GND",
+  "rail.freePlayPlain": "Jogo livre",
+  "home.startCert": "Começar certificação",
+  "home.newCert": "Nova certificação",
+  "home.continue": "Continuar",
+  "home.blank": "Tela em branco",
+  "home.offline": "Offline — só local",
+  "home.resetProgress": "Recomeçar certificação",
+  "settings.keyboard": "Teclado",
+  "settings.support": "Suporte",
+  "settings.playtime": "Tempo de estúdio",
+  "settings.language": "Idioma",
+  "settings.softlock": "Saída de trava/softlock",
+  "settings.softlockBtn": "Recomeçar certificação…",
+  "settings.softlockPrefsBtn": "Zerar progresso + preferências…",
+  "home.resetProgressAndPrefs": "Zerar progresso + preferências",
+  "pause.keymapTitle": "Mapa de teclado e controle",
+  "chrome.offlineDesktop": "Desktop offline",
+  "prompt.wireName": "Nome do fio / net",
+  "tour.next": "Próximo",
+  "tour.done": "Concluir",
+  "chrome.steamInputMap": "Mapeie no Steam Input se os botões forem diferentes.",
+  "chrome.controllerTipBody": "Primeiro controle detectado. Glifos Steam Deck:",
+  "chrome.deckGlyphs": "[A] Testar · [B] Desfazer · [☰] Pausar · [L]/[R] zoom",
+  "home.steamWishlist": "Lista de desejos na Steam",
+  "pred.q0_q1_0_before_first_edge": "Q0=Q1=0 antes da primeira borda",
+  "pred.q0_q1_1_before_first_edge": "Q0=Q1=1 antes da primeira borda",
+  "home.architecturePaths": "Trilhas de arquitetura",
+  "home.certification": "Certificação",
+  "home.delayedRetrieval": "Recuperação espaçada",
+  "home.examCleared": "Exame concluído",
+  "home.practiceQuiz": "Abrir quiz de prática",
+  "home.refresh": "Atualizar",
+  "home.scaleLadder": "Escada de escala",
+  "home.tryAgain": "Tentar de novo",
+  "banner.offline": "Offline — edições ficam neste aparelho (Steam Deck / modo avião OK). Progresso é local; o FAQ de Suporte cobre backup se trocar de máquina.",
+  "settings.historyTip": "Nomeie uma versão antes de refactors arriscados. Checkpoints estilo Figma não são Git — exporte Git para commit de verdade. Backup + FAQ de Suporte antes de apagar.",
+  "exam.tipPracticeBlurb": "Erros nomeiam o domínio para re-lab. Maestria MIT é recuperação, não reler o coach. Loop infinito? Início → FAQ de Suporte.",
+  "quiz.modePracticeBlurb": "Erros nomeiam domínios para re-lab. Maestria MIT é reparo, não acerto na primeira. O FAQ de Suporte cobre novas tentativas de exame sem vergonha.",
+  "studio.crashBody": "Erro: {msg}. Tentar de novo mantém você neste projeto. Circuitos devem continuar no disco. Trava/softlock? Ajustes → FAQ de Suporte.",
+  "home.crashBody": "Último erro: {msg}. Circuitos devem continuar neste aparelho. Se o lab travar, FAQ de Suporte → softlock, ou recomece a certificação só como último recurso.",
+  "coach.genericFail": "A estrutura ainda discorda — leia a primeira linha que falha, corrija o pino, re-teste. Em loop? FAQ de Suporte → Testar estrutura.",
+  "banner.offlineTip": "Edições ficam locais. Recarregar mantém o progresso — sync não é obrigatório para aprender. Trocar de aparelho? FAQ de Suporte → backup.",
+  "settings.achievementsTip": "Conquistas Steam espelham maestria, não loot. Linhas cinza ainda vêm — ganhe limpando labs. Online? FAQ de Suporte → conquistas.",
+  "home.resetBlurb": "Apaga progresso de certificação, exame e onboarding neste aparelho. Circuitos salvos ficam. Primeiros socorros de trava/softlock: FAQ de Suporte antes de apagar.",
+  "settings.softlockBlurb": "Apaga o progresso de certificação neste aparelho. Circuitos salvos ficam. Mesmo controle de Início → Recomeçar certificação. Leia o FAQ de Suporte → trava/softlock antes.",
+  "home.resetPrefsBlurb": "Também limpa escala de UI, mudo, layout Deck, motion e locale se um trava/softlock deixar o lab inutilizável. O FAQ de Suporte cobre conforto Deck sem apagar tudo.",
+  "quiz.pathUnlockNote": "O exame é um selo de prontidão — caminhos de arquitetura desbloqueiam após a cert do lab (17/17). Não é trava permanente; FAQ de Suporte → escolha de caminho.",
+  "home.pathsBlurb": "Caminhos mais duros compartilham o estúdio — exigem raciocínio mais afiado após a cert. Trilha de profundidade, não muro; FAQ de Suporte → escolha de caminho.",
+  "banner.deckHint": "Layout Deck · alvos maiores · mapeie A/B/Start no Steam Input · FAQ de Suporte → controles Deck",
+  "banner.controllerHint": "Controle · A Testar · B Desfazer · Start Pausar · Esc/Start no Steam Input · FAQ de Suporte → Deck",
+  "quiz.modeDelayedBlurb": "Espera de propósito. Se estiver verde, prove que grudou — não decore o coach antes. Por que esperar? FAQ de Suporte no Início.",
+  "settings.playtimeHint": "Relógio de sessão local — playtime Steam sincroniza quando o AppID estiver ao vivo. Conquistas também ficam locais até lá; FAQ de Suporte → conquistas.",
+  "coach.liveFaceTip": "Alterne entradas no rosto. Leia Y. Adivinhe o próximo. O coach espelha a placa — não substitui Testar estrutura. Travou? FAQ de Suporte → Testar estrutura.",
+  "quiz.practiceBlurb": "Pratique com autograde por palavras-chave — não são questões do MIT. Falha mapeia domínios para re-lab; o FAQ de Suporte cobre novas tentativas sem vergonha.",
+  "settings.backupTipGoal": "Exporte antes de confiar em outra máquina — FAQ de Suporte se o progresso sumir",
+  "settings.softlockTipGoal": "Saída de trava/softlock, não atalho de habilidade — leia o FAQ de Suporte primeiro",
+  "home.pathDelayedBlurb": "Bateria de ferramenta fechada após espaçamento de estágio — só com timer verde. FAQ de Suporte se a espera confundir.",
+  "exam.boostHint": "Opcional: o exame Gate 1 aumenta a prontidão. Falha é mapa — o FAQ de Suporte cobre novas tentativas.",
+  "settings.deckTipGoal": "Conforto no Deck = polegares + movimento calmo · FAQ de Suporte neste painel",
+  "settings.studioTipGoal": "Modos de estúdio para sessões longas · FAQ de Suporte se o Deck estranhar",
+  "settings.supportBlurb": "Respostas rápidas para trava/softlock, Testar estrutura, exame, Deck, conquistas, idioma e honestidade MIT.",
+  "banner.viewerTip": "Somente leitura — edições desativadas. Abra seu próprio projeto para montar. trava/softlock na sua cópia? FAQ de Suporte no Início.",
+  "home.welcomeTipGoal": "Primeira hora = colocar → ligar → prever → testar (FAQ de Suporte em Início se travar depois)",
+  "home.supportOpen": "Mostrar respostas",
+  "settings.supportOpen": "Mostrar respostas",
+  "quiz.supportTipLink": "Abrir FAQ de Suporte no Início →",
+  "exam.resultFailBlurb": "Abra os domínios fracos acima, reconstrua esses labs e tente de novo. Início → FAQ de Suporte (#support) se travar — maestria MIT é reparo, não vergonha.",
+  "project.backHome": "Voltar ao início",
+  "status.openSupportBeforeReset": "FAQ de Suporte aberto — leia a ajuda de trava/softlock antes de apagar o progresso.",
+  "confirm.resetCertDevice": "O FAQ de Suporte está aberto para ajuda de trava/softlock. Zerar progresso de certificação neste dispositivo? Circuitos salvos ficam. Não dá para desfazer.",
+  "confirm.resetCertAndPrefs": "O FAQ de Suporte está aberto para ajuda de trava/softlock. Zerar progresso de certificação e preferências de UI (escala, mudo, deck, idioma, tema)? Circuitos salvos ficam. Não dá para desfazer.",
+  "menu.resetProgress": "Ajuda de trava/softlock…",
+  "confirm.resetCertShort": "O FAQ de Suporte está aberto. Zerar progresso de certificação? Circuitos no disco ficam. Isso apaga missões/campanha e não dá para desfazer.",
+  "status.scopedContractFrame": "limitado ao frame do contrato",
+  "status.contractFrameClearSuffix": "frame do contrato ok",
+  "status.truthBridgeCollapse": "Tabela verdade {passed}/{total} — ponte colapsa",
+  "why.fallbackSummary": "{pretty} está em {val} agora. Rode a sim depois de ligar os drives; o Por quê percorre drivers quando o motor tem proveniência deste net.",
+  "why.fallbackNoProbe": "{pretty} ainda não tem valor de sonda. Coloque/ligue um drive, rode a sim e pergunte por quê.",
+  "status.freePlay": "Jogo livre — monte sem uma missão",
+  "home.welcomeTipBlurb": "Comece a Certificação. Passe Primeira luz antes de abrir todos os painéis. Travou depois? FAQ de Suporte nesta página.",
+  "toast.stageGateBlurb": "Novos labs abrem em ordem. Prefira MONTAR → RODAR → EXPLICAR nos chips do caminho antes das eletivas. Trava/softlock? FAQ de Suporte.",
+  "path.unlockStage1": "Liberar labs do Estágio 1 — ofício booleano é o aquecimento padrão estilo MIT. Trava/softlock? FAQ de Suporte → softlock / Testar estrutura.",
+  "track.build": "Trilha · MONTAR (esqueleto)",
+  "track.explain": "Trilha · EXPLICAR",
+  "spine.labPathTip": "Ordem do caminho: MONTAR → RODAR → EXPLICAR quando houver. Pule só depois que a trava de estágio ensinar a regra. Trava/softlock? FAQ de Suporte.",
+  "studio.fsmPhotoBlurb": "Sua foto de FSM do Logisim 2014 → bolhas + tabela aqui, portas emitidas para você. Importação travou? Compartilhar → relatório Logisim; FAQ de Suporte para trava/softlocks.",
+  "pause.tipBlurb": "Ajustes → FAQ de Suporte para trava/softlocks (ou tecla ?). Baixe backup local antes de trocar de máquina.",
+  "quiz.supportTipBlurb": "Início → FAQ de Suporte (#support) cobre novas tentativas de exame, trava/softlocks e honestidade MIT — labs ficam abertos.",
+  "exam.delayedTipBlurb": "Maestria estilo MIT espera de propósito. Siga montando labs; a checagem atrasada prova retenção, não velocidade. Trava/softlock? FAQ de Suporte.",
+  "coach.placeSeed": "Coloque a placa inicial do lab para Prever → Testar ser justo. Você ainda pode reconstruir depois.",
+  "status.seedApplyFailed": "Não foi possível aplicar a placa inicial do lab",
+  "coach.seed100": "Placa inicial 100",
+  "status.needLabelsSeed": "Precisa de {labels} — restaurar placa inicial",
+  "status.noSeedModule": "Sem placa inicial para o módulo",
+  "status.codeMissingSeed": "Bloco CODE ausente — restaurar placa inicial",
+  "status.plaMissingSeed": "Bloco CODE PLA ausente — restaurar placa inicial",
+  "empty.newBoardBody": "Arraste peças da esquerda. Pressione",
+  "empty.newBoardWire": "e ligue pino a pino.",
+  "coach.placeStarter": "Colocar base de",
+  "cta.placeStarter": "Colocar base",
+  "coach.boardEmpty": "Placa vazia — a missão tem um circuito inicial. Use o resgate da primeira hora / placa inicial, ou FAQ de Suporte → trava/softlock.",
+  "project.missingLocalBody": "Este projeto não está no armazenamento local. Progresso é por dispositivo — restaure um backup JSON se trocou de perfil.",
+  "spine.tipBlurb": "Conclua os chips obrigatórios no caminho. Chips travados ficam travados por um motivo — termine a trava de estágio, depois as eletivas.",
+  "mission.blueprintHelp": "Escreva as notas que provam que você domina esta ideia estática e envie. O próximo lab vivo coloca a ideia numa placa com clock.",
+  "status.labBoardColon": "Lab: {title}",
+  "settings.mute": "Silenciar sino de conclusão (biblioteca / espaços compartilhados)",
+  "settings.unmuteChime": "Reativar sino de conclusão",
+  "settings.muteChime": "Silenciar sino de conclusão",
+  "mission.blueprintPromptLabel": "Prompt da revisão",
+  "path.archHeader": "Caminho de arquitetura",
+  "lock.clearStageFirst": "Travado — conclua o conjunto obrigatório do Estágio {n} ({title}) primeiro",
+  "analytics.empty": "Ainda sem eventos do estúdio — coloque uma porta ou conclua uma missão e Atualize.",
+  "status.noFurtherMissions": "Sem mais missões desbloqueadas — conclua requisitos do stage ou escolha eletivas",
+  "path.staticTip": "Dica: conclua uma cápsula estática (OR esqueleto, Tensão ou revisão Gate 1) antes de um caminho difícil — esse é o aquecimento. Trava/softlock? FAQ de Suporte.",
+  "home.pathDelayedTip": "Transferência atrasada = recuperação pós-estágio. Abra só com o timer verde — decorar na véspera anula o ponto. Ansiedade no timer? FAQ de Suporte.",
+  "quiz.modePathGoal": "Checagem de caminho pós-estágio",
+  "home.pathDelayed": "Transferência atrasada de caminho",
+  "coach.domain.path": "Caminho",
+  "coach.sec.pathSynth": "Síntese de caminho",
+  "syllabus.pathNamed": "Caminho {id} ~{h}h internas após a cert",
+  "toast.unlockedPath": "Caminho liberado",
+  "rail.pathDelayedReady": "Transferência de caminho pronta — bateria de ferramenta fechada após espaçamento de estágio (retrieval MIT atrasa de propósito). FAQ de Suporte se o timer confundir.",
+  "rail.labPath": "Caminho do lab",
+  "rail.labBoss": "Chefe:",
+  "rail.continueLab": "Continuar lab:",
+  "status.timedPathOff": "Caminho temporizado desligado",
+  "path.section": "Caminho",
+  "path.hardnessAria": "Dificuldade {n} de 5",
+  "exam.resultPassBlurb": "Refaça um lab fraco depois. Prática espaçada vence uma prova de sorte. Caminhos liberam após a cert — o FAQ de Suporte explica a escolha.",
+  "exam.certDonePath": "Cert pronta — escolha um caminho para liberar ALU, timing e labs de ISA. O FAQ de Suporte explica caminho vs ofício lógico.",
+  "path.certDonePick": "Cert pronta — escolha um caminho para liberar ALU, timing e histórias de máquina. FAQ de Suporte → escolha de caminho.",
+  "home.certified": "Certificado — caminhos de arquitetura liberados. FAQ de Suporte → escolha de caminho se travar no seletor.",
+  "toast.pathChoiceGoal": "Cert completa — escolha uma trilha de profundidade (FAQ de Suporte → escolha de caminho)",
+  "exam.resultPassGoal": "Selo conquistado — mantenha a recuperação aquecida (FAQ de Suporte → caminho em seguida)",
+  "confirm.resetProgressApp": "O FAQ de Suporte está aberto acima. Zerar progresso de missões, caminho da campanha, exame e conquistas neste dispositivo. Circuitos salvos ficam.",
+  "home.supportBlurb": "Trava/softlock, Testar estrutura, exame, Deck, conquistas, idioma, escolha de caminho, honestidade MIT — leia antes de resetar.",
+  "pred.y_0_if_a_b_op_0_xor_path": "Y=0 se A=B=OP=0 (caminho XOR)",
+  "status.openedPath": "Abriu {path}",
+  "status.pathLab": "{path} — Aula {n}: {lab}",
+  "home.pathStatusLine": "{path} · {diff}",
+  "settings.deckTipBlurb": "Layout Deck sobe a interface inferior. Mudo para o sino de conclusão. Reduzir movimento corta transições grandes. Escala 130-150% à distância do braço. Controle estranho? FAQ de Suporte neste painel.",
+  "quiz.modeHeldoutGoal": "Itens de retenção",
+  "quiz.heldoutTitle": "Revisão de retenção",
+  "quiz.pathTitle": "Transferência de caminho (retenção)",
+  "quiz.heldoutNote": "Itens de retenção nunca aparecem nas missões.",
+  "home.heldOutForm": "Formulário de retenção",
+  "quiz.delayedSpacing": "Espaçamento estilo MIT: esta bateria de retenção destrava cerca de 12 horas após a certificação Gate-1 e permanece disponível. Timer cinza? Início → FAQ de Suporte.",
+  "status.timedPathOn": "Caminho temporizado ligado — atraso (ps) da porta",
+  "settings.studioTipBlurb": "Limpo esconde a interface. Desempenho reduz efeitos no Deck. Ficar na conclusão mantém a placa após vencer para estudar o netlist. Deck estranho? FAQ de Suporte neste painel.",
+  "chrome.circuitStudio": "Estúdio de circuitos",
+  "chrome.clearDiff": "Limpar diferença",
+  "coach.clickToPlace": "Clique para colocar",
+  "coach.firstHourRescue": "Resgate da primeira hora",
+  "coach.stepTest": "3. Teste a estrutura",
+  "status.foundryFloorOpen": "Piso da fundição aberto — módulos dobrados chegam aqui como inventário + carimbos",
+  "status.foundryFloorFail": "Não abriu o piso da fundição — crie um circuito do projeto primeiro",
+  "status.foundryFloorBtn": "Piso da fundição",
+  "lens.power.legend": "Energia de comutação / redes quentes — atividade dinâmica, não pontos de “1” estático.",
+  "status.edgeTickBtn": "Pulso",
+  "coach.reset": "Reiniciar",
+  "coach.reset0": "Reiniciar 0",
+  "coach.fire": "DISPARAR",
+  "settings.softlockTipBlurb": "Exporte um backup primeiro. O reinício limpa progresso de missão/campanha neste dispositivo para reentrar na trilha — não apaga arquivos de circuito. Veja o FAQ de Suporte acima para quando usar.",
+  "status.focusAuto": "Automático",
+  "home.eyebrow": "Do CMOS a CPUs · local primeiro",
+  "share.localFirst": "Local primeiro: exportações baixam neste aparelho. Ainda sem galeria na nuvem — ideal para labs offline no Deck.",
+  "share.tipGoal": "Compartilhar é local primeiro",
+  "home.crashTip": "Progresso é local. Dispense se a placa recarregar bem. Reinício de trava/softlock só se a missão travar — ou abra Início/Ajustes → FAQ de Suporte primeiro.",
+  "project.crashTip": "Falha local — o estado da placa ainda pode estar no armazenamento. Tente de novo primeiro. Reinício de trava/softlock é último recurso; FAQ de Suporte no Início (#support), depois exporte um backup quando o Studio abrir.",
+  "home.backupBlurb": "Progresso é local primeiro (ainda sem nuvem). Exporte antes de trocar de máquina — ou reinicie se o lab trava/softlock. O FAQ de Suporte cobre os dois caminhos.",
+  "settings.privacyTip": "Privacidade local primeiro: a telemetria fica no dispositivo. Reinício de progresso é permanente neste perfil — exporte um backup antes. O FAQ de Suporte explica trava/softlock vs apagar.",
+  "app.crashBody": "Erro: {msg}. Tente de novo ou volte ao Início. Seus circuitos locais devem continuar salvos.",
+  "app.crashHome": "Ir para o Início",
+  "welcome.browse": "Ver o Início primeiro",
+  "status.resetProgressSoft": "Reiniciar progresso (escape de trava/softlock)",
+  "hud.nets": "Redes",
+  "coach.tab.run": "Rodar",
+  "cta.backHome": "Voltar ao Início",
+  "cta.quitHome": "Sair para o Início",
+  "cta.quitHomeEllipsis": "Sair para o Início…",
+  "cta.quitHomeConfirm": "Sair do studio para o Início?",
+  "assess.backHome": "Voltar ao Início",
+  "status.coreLabPassPid": "Lab central OK · {pid}",
+  "core.passRegs": "OK · regs-x ok · CPI {cpi}",
+  "arch.help": "Lab multi-ISA: RISC-V, ARM, x86, LC-3, Beta. Folhas planas em primeiro plano. Lab central prova que um programa rodou — não só um diagrama.",
+  "core.title": "Lab central · RV32I mini",
+  "status.coreLabExpectFailed": "Lab central: expectativa falhou",
+  "core.failRegs": "FALHOU · {detail}",
+  "status.coreLabRunFailed": "Falha no Lab central — abra Arq → Lab central e rode Soma 1..3",
+  "arch.status": "Bancada de arquitetura — fábricas e Lab central",
+  "clear.reviewBoard": "Revise a placa ou abra Missão para o caminho à frente.",
+  "cta.openQuestHint": "Abrir dica da Missão",
+  "cta.openQuestLock": "Abrir Missão · travar previsão",
+  "cta.writeInQuest": "Escrever em Missão",
+  "empty.thinkingBody": "A sim está pausada para você raciocinar. Coach ou Missão preenchem as notas.",
+  "fail.openQuestLock": "Abrir Missão · travar previsão",
+  "fail.predictNext": "Trave a previsão em Missão e teste o modelo vivo",
+  "path.shapez": "Como shapez2 depois do tutorial: a trilha inicial era compartilhada. Agora escolha uma história de máquina e o quão duro quer as próximas fábricas. FAQ de Suporte → escolha de caminho.",
+  "rail.backToQuest": "Voltar à Missão",
+  "rail.placeTrafficFsm": "Colocar fábrica FSM de semáforo",
+  "research.lockTipBlurb": "Exige pesquisa anterior. A trilha trava profundidade para fábricas ficarem honestas.",
+  "research.tip": "Pesquisa gasta estrelas para liberar fábricas. Nós travados precisam de pré-requisitos — passe o mouse nos esmaecidos.",
+  "spine.nextExplainTip": "Próximo é EXPLICAR — abra notas Missão / esqueleto. Só fiação não fecha o lab.",
+  "status.connectedMatches": "Conectado · circuito ok — trave a previsão em Missão e Teste a estrutura",
+  "status.questArchCards": "Missão → cartões de caminho de arquitetura",
+  "status.questPickY": "Missão → escolha Y do primeiro estímulo e Trave a previsão",
+  "status.questReviewSubmit": "Missão — revise as notas e envie a resposta estática",
+  "stuck.failNext": "Restaure a placa inicial do lab, abra o coach Missão ou pule no caminho.",
+  "stuck.openQuest": "Abrir Missão",
+  "stuck.predictNext": "Use o coach central (trava previsão e monta) ou abra Missão.",
+  "tab.arch": "Arq",
+  "tab.quest": "Missão",
+  "rail.cpuFactories": "Fábricas de CPU",
+  "status.stampDone": "Carimbou {n}×",
+  "status.stampPartial": "Carimbou {n}/{need}×",
+  "cta.continueBoolean": "Continuar · Ofício lógico",
+  "cta.continueBooleanRec": "Continuar · Ofício lógico (recomendado)",
+  "cta.seeAllPaths": "Ver todos os caminhos em Missão",
+  "dock.clearedPathTip": "Trilha de cert feita — escolha Ofício lógico ou abra Missão para profundidade CPU/HDL/silício. Você pode trocar depois.",
+  "mission.fillFirstRow": "Preencha bits esperados da 1ª linha (após uma checagem falha)",
+  "rail.unlockStage1Mit": "Libere labs do Estágio 1 — Ofício lógico é a continuação padrão estilo MIT.",
+  "research.factoryPreview": "Prévia da fábrica · pesquise {name}",
+  "research.factoryPreviewRec": "Prévia da fábrica · pesquisa recomendada",
+  "status.kmapTransfer": "Transferência K-map ok — Estágio 1 continua",
+  "status.pathChosen": "Caminho escolhido — abra Estágio 1 em Missão",
+  "status.pathLogicCraft": "Caminho: Ofício lógico — Estágio 1 booleano",
+  "status.progressResetQuest": "Progresso zerado — recarregue para atualizar a missão",
+  "syllabus.week4Title": "Caminho de dados + exame",
+  "toast.pathChoiceBlurb": "Ofício lógico mantém profundidade booleano/ALU. Abra Missão para CPU, HDL e silício. Você pode trocar depois — o FAQ de Suporte se travar.",
+  "track.run": "Trilha · RODAR (lab central)",
+  "home.climbLabs": "Certifique a primeira hora, depois suba seis labs — booleano → sequencial → largura → estrutura → RV → pipe.",
+  "core.modeSingle": "Ciclo único",
+  "cta.nestRv32i": "Aninhar no RV32I de ciclo único",
+  "lock.finishGate1": "Conclua a certificação do Gate 1 primeiro",
+  "status.bossNotesIncomplete": "Notas do chefe incompletas ({n} acertos)",
+  "status.bossStaticDeskMissing": "Mesa estática do chefe ausente",
+  "status.bossStaticNotes": "Chefe · final estático — notas prontas, depois Enviar",
+  "status.coreLabPassCpi": "Lab central OK · x5={x5} · CPI {cpi} — final da cert…",
+  "status.coreLabPassX5": "Lab central OK · x5={x5} — final da cert…",
+  "status.gate1BossCleared": "Chefe Gate 1 concluído — cert pós-chefe continua",
+  "status.setupHoldPass": "Transferência setup/hold ok — chefe UART em seguida",
+  "status.staticFinaleQuest": "Final estático — envie a revisão de projeto em Missão para fechar o chefe",
+  "status.staticFinaleSubmit": "Final estático — envie a resposta da revisão de projeto em Missão (sem simulação)",
+  "arch.tipBlurb": "Monte os fios do caminho de dados, rode um programa do Lab central, explique o encoding. Trocar família não apaga o que você aprendeu.",
+  "coach.gate1Boss": "NAND vivo primeiro (tabela-verdade), depois o final estático na Mesa de esqueleto em Missão.",
+  "core.stalls": " · pausas {n}",
+  "mission.blueprintDesk": "Mesa de esqueleto",
+  "status.blueprintDeskOffline": "Mesa de esqueleto — simulação e valores ao vivo offline",
+  "status.livingHalfCleared": "Metade viva limpa — final estático liberado na Mesa de esqueleto",
+  "coach.forwarding": "Encaminhamento",
+  "coach.rvBody": "Coach RV: decodifique → monte → explique o controle → resuma. A placa deve executar um recorte real, não uma captura de tela.",
+  "core.stallMark": " · pausa",
+  "home.feat2b": "Fio instantâneo, desfazer, modo de captura limpo e trilha de missão que treina a primeira linha errada.",
+  "settings.cleanMode": "Modo limpo para captura (esconder trilhos)",
+  "status.aiDisabledHardline": "Caminho rígido — agente de IA desligado. Preveja, monte e use Por quê?.",
+  "status.assist.hardlineLiving": "Rígido — preveja primeiro",
+  "status.cycleDifficultyTip": "Alternar dificuldade (suave → padrão → rígido)",
+  "coach.demoRise": "Exemplo · borda de subida",
+  "coach.demoShift": "Exemplo · <<1",
+  "coach.nextDemo": "Próx. exemplo",
+  "coach.nextHazard": "Próx. risco",
+  "coach.pipeBody": "Coach de pipeline: nomeie o risco, precifique em CPI e defenda o caminho — velocidade sem conta é culto vazio.",
+  "coach.pipeTitle": "Pipeline: riscos custam bolhas; CPI = ciclos médios por instrução.",
+  "core.cyclesLine": "ciclos {cycles} · inst {inst} · CPI {cpi} · IPC {ipc}",
+  "core.ranNoExpect": "Rodou · CPI {cpi} (sem tabela de expectativa neste exemplo)",
+  "core.runTip": "Trilha RODAR: passar um exemplo prova o programa, não que você inventou uma CPU. Monte fios + rode. Trava/softlock? FAQ de Suporte.",
+  "home.feat1b": "Tabelas-verdade vivas, prever-antes-de-testar, setup/hold, riscos e síntese de caminho — não luzinhas de brinquedo.",
+  "status.factoryCpi": "Fábrica · {isa} · CPI {cpi} · IPC≈{ipc}",
+  "syllabus.week4Focus": "ALU, riscos, mapa de ciclo único, exame de retenção",
+  "width.tipBlurb": "Muro de largura — carimbe um módulo bit a bit e encadeie. Não copie bit a bit à mão.",
+  "coach.pipeline": "Nomeie o risco: dependência load-use precisa de pausa/bolha; encaminhamento ajuda a ALU; o CPI sobe com pausas.",
+  "coach.structBody": "Coach de estrutura: mapa no papel → mux de PC → banco de registradores → ready/valid. Esboços primeiro; placas vivas para controle e riscos.",
+  "coach.structTitle": "Caminho de dados: tarefas IF/ID/EX/MEM/WB mesmo em ciclo único; ready/valid para o fluxo.",
+  "coach.transferIff": "só transfere com VALID e READY",
+  "core.help": "Execução real — não é pôster. CPI≈1 em ciclo único; Pipe5 paga pausas em dependências load-use e desvios tomados. A missão sf.rv32i-sum prova o programa.",
+  "core.modePipe5": "Pipe5 + riscos",
+  "path.pickerTip": "Trilha de profundidade, não trava permanente. Ofício lógico fica em booleano/ALU; caminhos de ISA/arquitetura abrem depois. Trava/softlock? FAQ de Suporte.",
+  "path.enterPath": "Entrar no caminho — {name}",
+  "path.isaSkinLine": "Skin de lab ISA atual: {isa}. Caminhos mais duros usam as mesmas ferramentas — pedem mais raciocínio.",
+  "coach.applyLabSeed": "Aplicar placa inicial do lab",
+  "stuck.restoreSeed": "Restaurar placa inicial",
+  "status.seedRestored": "Placa inicial do lab restaurada — remonte a partir das partes ensinadas",
+  "status.seedApplied": "Placa inicial do lab aplicada",
+  "blueprint.emptyTip": "Trilha EXPLICAR: escreva a regra em palavras antes de perseguir outro netlist. Notas na Missão. Trava/softlock? FAQ de Suporte.",
+  "code.tip": "Vista HDL/export lê o netlist. Edite a estrutura na placa ou em blocos de código da Missão — este painel não reescreve o circuito sozinho.",
+  "mission.blueprintTipBlurb": "Escreva a regra em palavras e preencha as notas. Provas MIT cobram raciocínio, não só o diagrama de fios.",
+  "share.generatedNetlist": "Gerado a partir do netlist ao vivo.",
+  "spine.nextRunTip": "Próximo é RODAR — passar o programa do Lab central, não só mais um netlist.",
+  "status.bluespecNetlist": "Esqueleto de netlist Bluespec copiado",
+  "status.copyBluespecNetlist": "Copiar Bluespec (esqueleto de netlist)",
+  "status.noNetlist": "Sem netlist",
+  "toast.ioReady": "E/S pronta — coloque a porta ensinada",
+  "coach.andBuild": "E/S já está na placa — você ainda monta a porta. Paleta → Portas → AND, depois ligue pino a pino (atalho W).",
+  "coach.blinkNot": "Primeira luz: coloque NOT entre A e Y, depois ligue pino a pino (A→NOT.in, NOT.out→Y; atalho W). Reteste.",
+  "canvas.selectToolHint": "Selecione uma ferramenta e clique na área de desenho",
+  "chrome.canvasControls": "Controles da área de desenho",
+  "coach.placeNot": "Paleta → Portas → NOT. Clique na área de desenho entre A e Y, depois arme o fio (W) para ligar.",
+  "debug.fanout": "distribui para {n} {gates}",
+  "dock.commentOn": "Modo comentário — clique na área de desenho",
+  "project.emptyCircuitBody": "Adicione ou selecione um circuito no projeto. Projetos vazios não abrem a área de desenho do estúdio.",
+  "status.blankCanvas": "Área de desenho em branco — jogo livre",
+  "status.clickPlace": "Clique na área de desenho para colocar {name}",
+  "status.clickPlaceWire": "Clique na área de desenho para colocar {name} · depois ligue pino a pino",
+  "toast.gateArmed": "{gate} armado (anel azul em Portas). Clique na área de desenho e arraste de pino a pino.",
+  "coach.rvTitle": "RV32I: controle de decodificação, monte o eixo, prove um programa — não uma captura de tela.",
+  "home.backupRestored": "Backup restaurado — recarregue se o eixo do Início parecer antigo. Ainda travado? FAQ de Suporte → progresso sumiu.",
+  "home.pathsUnlockBlurb": "RV32I, LC-3, ARM e amigos liberam após a cert Gate-1 — primeiro um eixo booleano compartilhado. O FAQ de Suporte cobre escolha de caminho.",
+  "home.scaleUnlockBlurb": "Dispositivo → porta → bloco → núcleo → máquina — abre após certificar o eixo booleano. E agora? FAQ de Suporte → escolha de caminho.",
+  "home.spineLabel": "Seu eixo · ",
+  "home.teachingSpine": "Eixo de ensino",
+  "rail.curriculumSpine": "Eixo do currículo",
+  "rail.curriculumSpinePlain": "Eixo do currículo",
+  "rail.spineComplete": "Eixo de ensino completo",
+  "spine.nextBuildTip": "Próximo é MONTAR — ligue os fios do eixo antes de reivindicar a máquina.",
+  "status.rvSpineTesting": "Eixo RV ligado · Lab central x5={x5} — testando…",
+  "home.sharedSpine": "Um eixo booleano compartilhado. Caminhos de arquitetura abrem após certificar — CMOS até máquinas continua um organismo. Caminho travou? FAQ de Suporte → escolha de caminho.",
+  "dock.centerToastNext": "O aviso central tem Avançar — um clique mantém o ritmo.",
+  "ghost.bestLine": "Melhor {gates}g · {wires}n · τ{delay}",
+  "railHost.spineDone": "Eixo de ensino feito. Eletivas e Arq mantêm o ritmo.",
+  "status.bridgeHolds": "Ponte ok — {title} · {gates}g/{wires}n",
+  "home.steamLiveBlurb": "Abra a página na Steam — o build desktop offline segue o mesmo eixo de labs. AppID ainda pendente? FAQ de Suporte / Ajustes.",
+  "home.steamPending": "O AppID da loja ainda não está ativo. Jogue o build web ou desktop agora — conquistas ficam locais até o AppID. FAQ de Suporte se travar.",
+  "studio.freePlayHint": "Eixo de ensino concluído. Continue com eletivas e Arq para manter o ritmo. FAQ de Suporte nos Ajustes se travar.",
+  "toast.stageClearedSpine": "Estágio {index} {cleared} limpo — eixo completo. Eletivas em seguida; FAQ de Suporte se travar depois do eixo.",
+  "rail.spineFree": "Eixo de ensino completo · montagem livre",
+  "status.spineComplete": "Eixo de ensino completo — montagem livre liberada",
+  "toast.spineComplete": "Eixo de ensino completo — eletivas e montagem livre liberadas. Continue com labs abertos para manter o ritmo; FAQ de Suporte → eixo concluído.",
+  "rail.freePlayTip": "A área livre ainda tem física. Quando quiser o ciclo MIT, comece Gate-1 Primeira luz.",
+  "share.sandboxMode": "Modo área livre — monte qualquer coisa. Eletivas, fábricas e Lab central ficam abertos.",
+  "studio.sandboxFirstLightHint": "Área livre aberta. Primeira luz ensina prever → montar → testar — comece por aí. Travou vazio? FAQ de Suporte: dicas de trava/softlock.",
+  "home.certSpineBlurb": "NOT → AND → meio-somador. Habilidades genéricas que todo caminho precisa. Sem compromisso de ISA ainda. Trava/softlock na Primeira luz? FAQ de Suporte.",
+  "cmos.nestAlu": "Aninhar bloco ALU 1-bit (Soma/Carry)",
+  "status.blockNestAlu": "Bloco aninhado · ALU 1-bit (Soma/Carry) — solte na fábrica RV32I em seguida",
+  "pred.sum_0_carry_0_if_a_b_0": "Soma=0 Carry=0 se A=B=0",
+  "pred.sum_0_cout_0_if_all_inputs_0": "Soma=0 Cout=0 se todas as entradas forem 0",
+  "pred.sum_1_carry_1_if_a_b_0": "Soma=1 Carry=1 se A=B=0",
+  "pred.sum_1_cout_1_if_all_inputs_0": "Soma=1 Cout=1 se todas as entradas forem 0",
+  "core.sumPass": "Soma 1..3 → OK",
+  "coach.rv32iSum": "Abra Arq → Lab central e rode Soma 1..3 até x5=6. A checagem é o programa, não o papel.",
+  "status.coreLabHint": "Lab central · aba Arq → Rodar Soma 1..3 (x5=6)",
+  "status.runCoreLabSum": "Rode Lab central · Soma 1..3 até x5=6 (aba Arq)",
+  "coach.datapath1": "Ligue o eixo PC→IMEM→banco de regs→ALU→DMEM→WB e rode Lab central Soma 1..3.",
+  "coach.aluBit": "OP escolhe a trilha: OP=0 é A⊕B (bit de soma), OP=1 passa B. Verifique o pino select do mux.",
+  "coach.blinkBackward": "Siga Y para trás: verifique orientação do NOT e fios pino a pino (A→NOT.in, NOT.out→Y).",
+  "coach.fullAdd": "Soma = A⊕B⊕Cin; Cout é maioria(A,B,Cin). Verifique primeiro a saída que falhou.",
+  "status.checkFailingRow": "Verifique a primeira linha que falhou",
+  "status.gate1BossStatic": "Chefe Gate 1 · final estático — só Mesa de esqueleto, simulação congelada",
+  "status.scaffoldPaused": "Esqueleto: {title} — simulação pausada",
+  "status.chainDone": "Encadeou {n} fio(s) de carry/ligação — termine E/S dos bits",
+  "coach.halfAdd": "Duas saídas: Soma = A⊕B (XOR), Carry/vai-um = A∧B (AND). Espalhe A e B para as duas portas.",
+  "coach.rule.addStamp": "Soma = A⊕B(+Cin) · Carry/vai-um = maioria. Monte o bit, depois carimbe a largura — não redesenhe cada coluna.",
+};
+
+const catalogs: Record<LocaleId, Record<MessageKey, string>> = {
+  en,
+  "pt-BR": ptBR,
+};
+
+const LS_KEY = "circuit-studio.locale";
+
+function normalizeLocale(raw: string | null | undefined): LocaleId | null {
+  if (!raw) return null;
+  const s = raw.trim();
+  if (s === "en") return "en";
+  if (s === "pt-BR" || s === "pt" || s === "pt_BR" || s.toLowerCase() === "pt-br") return "pt-BR";
+  return null;
+}
+
+export function detectBrowserLocale(): LocaleId {
+  try {
+    const nav = typeof navigator !== "undefined" ? navigator.language || "" : "";
+    if (nav.toLowerCase().startsWith("pt")) return "pt-BR";
+  } catch {
+    /* */
+  }
+  return "en";
+}
+
+export function configuredLocale(): LocaleId {
+  try {
+    const ls = normalizeLocale(localStorage.getItem(LS_KEY));
+    if (ls) return ls;
+  } catch {
+    /* */
+  }
+  return detectBrowserLocale();
+}
+
+export function setLocale(id: LocaleId): void {
+  try {
+    localStorage.setItem(LS_KEY, id);
+  } catch {
+    /* */
+  }
+}
+
+export function t(key: MessageKey, locale: LocaleId = configuredLocale()): string {
+  const cat = catalogs[locale] ?? catalogs.en;
+  return cat[key] ?? catalogs.en[key] ?? key;
+}
+
+export function availableLocales(): { id: LocaleId; label: string }[] {
+  return [
+    { id: "en", label: "English" },
+    { id: "pt-BR", label: "Português (Brasil)" },
+  ];
+}

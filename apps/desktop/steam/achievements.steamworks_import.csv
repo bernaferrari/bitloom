@@ -1,0 +1,38 @@
+api_name,local_id,display_name_en,description_en,display_name_pt_BR,description_pt_BR,hidden,progress
+ACH_FIRST_LIGHT,first_light,First light,Complete the inverter mission.,Primeira luz,Conclua a missão do inversor.,0,0
+ACH_PREDICT_PROVE,predict_prove,Commit then verify,Lock a prediction before the structure clears.,Comprometa e prove,Trave uma previsão antes de concluir.,0,0
+ACH_BOTH_AGREE,both_agree,Both must agree,Complete the AND mission.,Ambos devem concordar,Conclua a missão AND.,0,0
+ACH_HALF_ADDER,half_adder,Sum and carry,Complete the half-adder mission.,Soma e vai-um,Conclua o meio-somador.,0,0
+ACH_CODE_STRUCTURE,code_is_structure,Code is structure,Elaborate code onto the living board.,Código é estrutura,Elabore código na placa.,0,0
+ACH_CMOS_OPEN,cmos_opened,Open the atom,Inspect the CMOS interior of a gate.,Abra o átomo,Inspecione o interior CMOS de uma porta.,0,0
+ACH_GATE1,gate1_clear,Gate 1 foundry,Defeat the Gate 1 boss.,Fundição Gate 1,Derrote o chefe do Gate 1.,0,0
+ACH_FACTORY,factory_floor,Factory floor,Place an RV32I teaching factory.,Chão de fábrica,Coloque uma fábrica de ensino RV32I.,0,0
+ACH_DEBUG_KIT,debug_kit,Instrument board,Place a debug instrument on the living board.,Placa instrumentada,Coloque um instrumento de debug.,0,0
+ACH_LAYER_WALKER,layer_walker,Layer walker,Switch spatial floors.,Andarilho de camadas,Troque andares espaciais.,0,0
+ACH_CORE_RUNNER,core_runner,It runs,Pass a mini RV32I program.,Roda,Passe um mini programa RV32I.,0,0
+ACH_MUX_MASTER,mux_master,Pick a lane,Complete the 2:1 MUX lab.,Escolha a trilha,Conclua o lab de MUX 2:1.,0,0
+ACH_FSM_PULSE,fsm_pulse,State flips,Complete the toggle FSM lab.,Estado vira,Conclua a FSM toggle.,0,0
+ACH_RING_MASTER,ring_master,Hot potato,Complete the ring counter lab.,Batata quente,Conclua o contador em anel.,0,0
+ACH_PATH_WALKER,path_walker,Choose your fighter,Pick an architecture path.,Escolha seu lutador,Escolha um caminho de arquitetura.,0,0
+ACH_WIDTH4,width_nibble,Nibble time,Complete 4-bit ALU + add + reg.,Hora do nibble,Conclua ALU+add+reg de 4 bits.,0,0
+ACH_WIDTH8,width_byte,Byte the dust,Complete 8-bit ALU.,Byte na poeira,Conclua a ALU de 8 bits.,0,0
+ACH_RV_EXPLAIN,rv_explain,Defend the spine,Explain RV scaffold dataflow.,Defenda o eixo,Explique o fluxo do esqueleto RV.,0,0
+ACH_RV_BUILD,rv_builder,Core wright,Assemble RV datapath scaffold.,Artesão do core,Monte o esqueleto do datapath RV.,0,0
+ACH_SHIFT2,shift_muxer,Slide left,Complete 2-bit mux shift.,Deslize à esquerda,Conclua o shift mux de 2 bits.,0,0
+ACH_HANDSHAKE,handshake_pro,Ready and valid,Explain ready/valid.,Ready e valid,Explique ready/valid.,0,0
+ACH_GRAY,gray_walker,One bit at a time,Complete Gray counter.,Um bit por vez,Conclua o contador Gray.,0,0
+ACH_PLA,pla_cover,Cover the ones,Complete majority PLA.,Cubra os uns,Conclua o PLA de maioria.,0,0
+ACH_KMAP,kmap_folder,Group the ones,Complete K-map simplification.,Agrupe os uns,Conclua a simplificação K-map.,0,0
+ACH_META,meta_mind,Two-flop habit,Explain metastability sync.,Hábito dois-flops,Explique sync de metaestabilidade.,0,0
+ACH_UART_SHIFT,uart_shifter,Bit walker,Complete UART sample shift.,Andarilho de bits,Conclua o shift de amostra UART.,0,0
+ACH_FLOAT_SENSE,float_sense,Not just bits,Explain float compare pitfalls.,Não é só bits,Explique armadilhas de comparação em float.,0,0
+ACH_REGFILE,regfile_wright,File clerk,Complete two-slot regfile.,Arquivista,Conclua o regfile de dois slots.,0,0
+ACH_MUTEX,mutex_guard,One hot only,Complete one-hot SAFE monitor.,Só one-hot,Conclua o monitor SAFE one-hot.,0,0
+ACH_DATAPATH_MAP,datapath_cartographer,Map the cycle,Explain single-cycle stages.,Mapeie o ciclo,Explique estágios de ciclo único.,0,0
+ACH_BRANCH_STEER,branch_steerer,Steer the PC,Complete next-PC mux.,Desvie o PC,Conclua o mux de next-PC.,0,0
+ACH_ALU_MUXER,alu_muxer,Function select,Complete ALU XOR/OR mux.,Select de função,Conclua o mux XOR/OR da ALU.,0,0
+ACH_CACHE_SENSE,cache_sense,Tag match,Explain cache hit vs miss.,Tag bate,Explique hit vs miss de cache.,0,0
+ACH_COUNTER_NIBBLE,counter_nibble,Nibble clock,Complete the 4-bit counter.,Clock do nibble,Conclua o contador de 4 bits.,0,0
+ACH_ADDER_CHAIN,adder_chain,Carry the one,Complete two-bit ripple add.,Leve o vai-um,Conclua a soma ripple de 2 bits.,0,0
+ACH_EXAM_CLEARED,exam_cleared,Exam cleared,Pass the Gate 1 held-out exam.,Exame limpo,Passe o exame de retenção do Gate 1.,0,0
+ACH_CPI,cpi_sense,CPI sense,Relate stalls to CPI.,Conte as bolhas,Relacione pausas ao CPI.,0,0

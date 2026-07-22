@@ -1,0 +1,49 @@
+
+import { describe, expect, it } from "vitest";
+import { CURRICULUM_STAGES, nextLabPathStep } from "./curriculumStages";
+import { missionById, modelBlueprintAnswer, scoreBlueprintAnswer } from "./missions";
+import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
+
+const throughStage3 = [
+  ...CERTIFICATION_CAPSULE_IDS,
+  "sf.alu-or",
+  "sf.kmap2",
+  "sf.pla-sop",
+  "sf.shift2",
+  "sf.counter4",
+  "sf.gray2",
+  "sf.setup-hold",
+  "sf.uart-shift",
+  "sf.alu-w4",
+  "sf.add-w4",
+  "sf.reg-w4",
+  "sf.alu-w8",
+];
+
+describe("Stage-4 processor structure stranger path", () => {
+  it("lab path datapath1 → branch-pc → regfile2 → handshake → rv-decode", () => {
+    const s4 = CURRICULUM_STAGES.find((s) => s.id === "structure")!;
+    expect(s4.labPath).toEqual([
+      "sf.datapath1",
+      "sf.branch-pc",
+      "sf.regfile2",
+      "sf.handshake",
+    ]);
+    expect(s4.bossId).toBe("sf.handshake");
+    const map = missionById("sf.datapath1")!;
+    expect(map.scaffold).toBe("blueprint");
+    expect(scoreBlueprintAnswer(modelBlueprintAnswer(map.blueprint!), map.blueprint!).ok).toBe(true);
+    expect(missionById("sf.branch-pc")?.scaffold).toBe("living");
+    expect(missionById("sf.regfile2")?.scaffold).toBe("living");
+    const hs = missionById("sf.handshake")!;
+    expect(hs.scaffold).toBe("blueprint");
+    expect(scoreBlueprintAnswer(modelBlueprintAnswer(hs.blueprint!), hs.blueprint!).ok).toBe(true);
+    expect(nextLabPathStep(throughStage3, "sf.alu-w8")).toBe("sf.datapath1");
+    expect(
+      nextLabPathStep(
+        [...throughStage3, "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.handshake"],
+        "sf.handshake",
+      ),
+    ).toBe("sf.rv-decode");
+  });
+});
