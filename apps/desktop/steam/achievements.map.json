@@ -1,5 +1,5 @@
 {
-  "$schema_comment": "Map local Circuit Studio achievement ids → Steamworks API names. Fill steam_id after partner site setup.",
+  "$schema_comment": "Map local Signal Foundry achievement ids → Steamworks API names. Fill steam_id after partner site setup.",
   "appid": 0,
   "achievements": [
     {

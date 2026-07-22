@@ -393,6 +393,9 @@ export function HomePage() {
             </p>
 
             <ol class="mb-5 max-w-xl space-y-1.5 text-[12.5px] leading-snug text-muted-foreground" data-how-it-plays>
+              <p class="text-[12px] font-600 tracking-wide text-emerald-300/90" data-home-loop-factory>
+                {t("home.loopFactory", localeId())}
+              </p>
               <li>{t("home.how1", localeId())}</li>
               <li>{t("home.how2", localeId())}</li>
               <li>{t("home.how3", localeId())}</li>

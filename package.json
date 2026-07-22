@@ -2,7 +2,7 @@
   "name": "circuit-studio",
   "private": true,
   "version": "0.1.0",
-  "description": "Browser-first collaborative circuit design platform \u2014 a better Logisim for 2026",
+  "description": "Signal Foundry \u2014 zen signal factory and serious digital-systems studio",
   "license": "MIT",
   "packageManager": "pnpm@11.10.0",
   "engines": {

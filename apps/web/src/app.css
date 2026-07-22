@@ -373,3 +373,41 @@
   border-bottom: 2px solid currentColor;
   transform: rotate(45deg);
 }
+
+
+/* Living Device + Demand Dial (Signal Foundry factory loop) */
+.cs-living-device {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 12;
+  width: min(16.5rem, calc(100% - 1.5rem));
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--border, #334) 80%, #34d399 20%);
+  background: color-mix(in oklab, var(--panel, #0b1220) 92%, #064e3b 8%);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+  pointer-events: auto;
+}
+.cs-living-device__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+.cs-living-device__blurb,
+.cs-living-device__tip {
+  margin: 0.25rem 0 0.45rem;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  color: var(--muted-foreground, #94a3b8);
+}
+.cs-living-device__actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+.cs-living-device__actions .cs-btn {
+  flex: 1;
+}

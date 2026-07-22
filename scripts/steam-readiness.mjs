@@ -392,6 +392,8 @@ try {
     "apps/web/src/lib/perfLoanwordI18nContract.test.ts",
     "apps/web/src/lib/chromeStudioI18nContract.test.ts",
     "apps/web/src/lib/brandI18nContract.test.ts",
+    "apps/web/src/lib/signalFoundryLoopContract.test.ts",
+    "apps/web/src/lib/demandDial.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
@@ -745,7 +747,7 @@ const outDir = join(root, ".local");
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "steam-readiness.json"), JSON.stringify(report, null, 2));
 
-console.log("Circuit Studio · Steam readiness");
+console.log("Signal Foundry · Steam readiness");
 for (const x of ok) console.log("  OK   ", x);
 for (const x of warnings) console.log("  WARN ", x);
 for (const x of blockers) console.log("  BLOCK", x);

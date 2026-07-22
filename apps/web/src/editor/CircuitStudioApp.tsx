@@ -380,6 +380,15 @@ import { isaFamilyCopy } from "../lib/isaCopy";
 import { cpuFactoryCopy } from "../lib/cpuFactoryCopy";
 import { computeThroughput, formatRate, type ThroughputSnapshot } from "../lib/throughput";
 import {
+  demandMet,
+  demandProfile,
+  easeDemand,
+  estimatePixelHz,
+  raiseDemand,
+  type DemandLevel,
+  type DemandProfile,
+} from "../lib/demandDial";
+import {
   NORTH_STAR,
   VIZ_LENSES,
   type VizLens,
@@ -909,6 +918,18 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [simMode, setSimMode] = createSignal<SimMode>("four_state");
   const [repMode, setRepMode] = createSignal<RepresentationMode>("structured_native");
   const [throughput, setThroughput] = createSignal<ThroughputSnapshot | null>(null);
+  /** Living Device demand dial — display-first factory pressure. */
+  const [demandLevel, setDemandLevel] = createSignal<DemandLevel>(1);
+  const demand = createMemo(() => demandProfile(demandLevel()));
+  const demandSatisfied = createMemo(() => {
+    const th = throughput();
+    const d = demand();
+    // Until a real pixel pipeline exists, treat sustained sim cps as a proxy capacity.
+    const approxPxPerCycle = Math.max(1, Math.floor((d.resolution * d.resolution) / 64));
+    const measured = th ? estimatePixelHz(th.cps, approxPxPerCycle) : 0;
+    return demandMet(d, measured);
+  });
+
   let thrWindow = { t0: 0, cycles: 0, toggles: 0 };
   const [missionCheck, setMissionCheck] = createSignal<MissionCheck | null>(null);
   const [missionOpen, setMissionOpen] = createSignal(true);
@@ -5907,7 +5928,7 @@ function inspectNode(node: string) {
     if (!binding) return "comment(\"empty\")\n";
     const comps = listComponents(binding);
     const wires = listWires(binding);
-    const lines: string[] = ['comment("exported from Circuit Studio")'];
+    const lines: string[] = ['comment("exported from Signal Foundry")'];
     for (const c of comps) {
       const name = c.label ? `, name = ${JSON.stringify(c.label)}` : "";
       lines.push(`place(${JSON.stringify(c.typeId)}, ${c.x}, ${c.y}${name})`);
@@ -8384,7 +8405,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 <div class="text-[10px] font-700 uppercase tracking-wide text-muted-foreground">{t("settings.studio", localeId())}</div>
                 <h2 class="text-lg font-650 tracking-tight">{t("settings.title", localeId())}</h2>
                 <div class="mt-0.5 font-mono text-[10px] text-muted-foreground" data-app-version>
-                  Circuit Studio v0.1.0
+                  Signal Foundry v0.1.0
                   {desktopInfo()
                     ? ` · ${desktopInfo()!.name ?? "desktop"} ${desktopInfo()!.version ?? ""} (${desktopInfo()!.platform ?? ""})`
                     : t("settings.web", localeId())}
@@ -12480,6 +12501,52 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               </Show>
             </div>
           </Show>
+
+
+          <div class="cs-living-device" data-living-device data-demand-dial>
+            <div class="cs-living-device__head">
+              <div class="cs-metrics-title">{t("living.deviceTitle", localeId())}</div>
+              <span class="cs-badge" data-demand-status>
+                {demandSatisfied()
+                  ? t("living.demandMet", localeId())
+                  : t("living.demandStarved", localeId())}
+              </span>
+            </div>
+            <p class="cs-living-device__blurb">{t("living.deviceBlurb", localeId())}</p>
+            <div class="cs-metrics-row">
+              <span>{t("living.demandLabel", localeId())}</span>
+              <span data-demand-level>{demand().level}</span>
+            </div>
+            <div class="cs-metrics-row">
+              <span>{t("living.resolution", localeId()).replace("{n}", String(demand().resolution)).replace("{n}", String(demand().resolution))}</span>
+              <span>{t("living.refresh", localeId()).replace("{n}", String(demand().refreshHz))}</span>
+            </div>
+            <div class="cs-metrics-row">
+              <span>{t("living.colorDepth", localeId()).replace("{n}", String(demand().colorBits))}</span>
+              <span>{demand().pixelHz.toLocaleString()} px·Hz</span>
+            </div>
+            <div class="cs-living-device__actions">
+              <button
+                type="button"
+                class="cs-btn cs-btn--sm"
+                data-demand-ease
+                disabled={demandLevel() <= 0}
+                onClick={() => setDemandLevel(easeDemand(demandLevel()).level as DemandLevel)}
+              >
+                {t("living.demandEase", localeId())}
+              </button>
+              <button
+                type="button"
+                class="cs-btn cs-btn--sm cs-btn--primary"
+                data-demand-raise
+                disabled={demandLevel() >= 5}
+                onClick={() => setDemandLevel(raiseDemand(demandLevel()).level as DemandLevel)}
+              >
+                {t("living.demandRaise", localeId())}
+              </button>
+            </div>
+            <p class="cs-living-device__tip">{t("living.makeChipTip", localeId())}</p>
+          </div>
 
           <Show when={simRunning() && throughput()}>
             {(th) => (

@@ -1,6 +1,6 @@
 appId: com.circuitstudio.app
-productName: Circuit Studio
-copyright: Copyright © Circuit Studio contributors
+productName: Signal Foundry
+copyright: Copyright © Signal Foundry contributors
 directories:
   output: release
   buildResources: build

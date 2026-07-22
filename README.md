@@ -1,14 +1,22 @@
-# Circuit Studio (Circuit Foundry)
+# Signal Foundry
 
-MIT 6.1910–**aligned** readiness path (Signal Foundry / Gate 1). See `docs/CIRCUIT_FOUNDRY_READINESS.md`. Not MIT credit or endorsement.
+Zen factory game **and** serious digital-systems studio: shape live information flows, **Make Chip**, raise demand, and grow from one lamp to RISC‑V computers — on one exact circuit model.
 
+MIT 6.1910–**aligned** Academy route is optional (Gate 1 readiness). See `docs/CIRCUIT_FOUNDRY_READINESS.md` and `docs/ADR/0003-signal-foundry-product.md`. Not MIT credit or endorsement.
 
-Browser-first, collaborative circuit design platform — a better Logisim for 2026.
-Figma-inspired UX, clean-room simulator, Yjs collaboration, safe AI tools, and
-Logisim compatibility as a formal program.
+> **Build → watch → raise demand → redesign → Make Chip → stamp at scale.**
 
-> **Active workspace:** `~/Documents/logigood`  
-> (If `~/Downloads/logigood` is TCC-locked on macOS, use Documents.)
+## Locked product decisions
+
+| Pillar | Choice |
+|---|---|
+| Name | **Signal Foundry** |
+| World | One recursive workbench (hierarchy), not planets |
+| Demand | Living Device + Demand Dial (display-first) |
+| Automation | Make Chip (seal → stamp → revise definition) |
+| ISA | RISC‑V canonical |
+| Mastery | Academy optional, closed-tool rigorous |
+| Truth | One simulator for play, HDL, exams, FPGA |
 
 ## Status (vertical slices)
 
@@ -23,7 +31,7 @@ Logisim compatibility as a formal program.
 | M6 HDL | done (Starlark IR + VHDL structural) |
 | M7 AI agents | done (typed tools + proposal doc + permissions) |
 | M8 Logisim compat | done (secure XML shell + classification) |
-| M9 Polish / full parity | in progress |
+| M9 Display Foundry / Steam polish | in progress |
 
 ## Locked stack
 
@@ -40,7 +48,7 @@ Logisim compatibility as a formal program.
 ## Quick start
 
 ```bash
-cd ~/Documents/logigood
+cd ~/Downloads/logigood   # or your checkout
 pnpm install
 pnpm check          # validate manifest, typecheck, test, rust tests, build
 pnpm dev            # http://127.0.0.1:5173
@@ -51,36 +59,26 @@ pnpm build:wasm     # optional WASM package
 ## Monorepo
 
 ```text
-apps/web                 SolidJS product
-apps/desktop             Electron shell
-packages/core            IDs, schema, Result
-packages/project-model   Codec + Git folder export
-packages/collab          Yjs circuit docs, awareness, undo, versions
-packages/renderer        Canvas2D scene graph
-packages/components      P0(+ ) component catalog
-packages/simulator-js    Browser four-state engine
-packages/hdl             Starlark (starlark-rust WASM) + VHDL/Verilog export
-packages/starlark-wasm   WASM bindings for starlark-rust generator runtime
-crates/starlark-runtime  Hermetic Starlark builtins (place/connect/gates)
-crates/starlark-wasm     wasm-bindgen crate
-packages/agent-runtime   Safe AI tools / proposal workflow
-packages/logisim-compat  Secure .circ parse + classification
-packages/ui              Shared Solid UI
-crates/simulator-core    Rust simulator
-crates/simulator-wasm    wasm-bindgen API
+apps/web                 SolidJS product (Signal Foundry)
+apps/desktop             Electron + Steam shell
+packages/*               shared libraries (@circuit-studio/* scopes — rename deferred)
+crates/*                 Rust simulator + Starlark
 docs/                    Specs, ADRs, milestones, tickets
 ```
 
 ## Product principles
 
-- Vertical slices with real states — not 82 empty screens
+- Vertical slices with real states — not empty screens
 - Tests ship with behavior (`pnpm check`)
+- Play and engineering share one exact truth
+- Make Chip is the automation fantasy; demand creates bottlenecks
 - AI never edits raw project JSON / `.circ` under normal operation
 - Nothing disappears silently on Logisim import
-- Transient sim/presence state never enters durable Yjs snapshots
-
+- No dark-pattern engagement systems
 
 ## Steam + MIT quality bar (honest)
+
+
 
 Teaching spine is **in-repo product-complete** (Gate-1 → pipeline). Steam **90%+ is not claimable** from automation.
 

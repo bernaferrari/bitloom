@@ -2,7 +2,7 @@
 >
 > Deep link in the web/desktop app: open Home with `#support` to expand the in-app FAQ.
 
-# Circuit Studio — Support FAQ (Steam)
+# Signal Foundry — Support FAQ (Steam)
 
 ## Progress disappeared
 Progress is **local-first** (this device). There is no cloud save yet.
@@ -17,8 +17,8 @@ Electron writes:
 
 `{userData}/crashes/crashes.jsonl`
 
-- macOS typical: `~/Library/Application Support/Circuit Studio/crashes/crashes.jsonl`
-- Windows typical: `%APPDATA%/Circuit Studio/crashes/crashes.jsonl`
+- macOS typical: `~/Library/Application Support/Signal Foundry/crashes/crashes.jsonl`
+- Windows typical: `%APPDATA%/Signal Foundry/crashes/crashes.jsonl`
 
 Attach the last ~50 lines when filing a bug. Web builds keep a small ring buffer in `localStorage` key `circuit-studio.crashes.v1`.
 

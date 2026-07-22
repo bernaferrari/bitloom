@@ -26,6 +26,6 @@
     "vite": "^6.3.5",
     "vitest": "^3.1.4"
   },
-  "description": "Circuit Studio desktop shell (Electron) — Steam/offline entry",
-  "author": "Circuit Studio contributors"
+  "description": "Signal Foundry desktop shell (Electron) — Steam/offline entry",
+  "author": "Signal Foundry contributors"
 }

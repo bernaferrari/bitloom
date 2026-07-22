@@ -1,5 +1,5 @@
 /**
- * Circuit Foundry — MIT 6.1910–aligned readiness blueprint (Gate 1 / Signal Foundry).
+ * Signal Foundry — MIT 6.1910–aligned readiness blueprint (Gate 1 / Signal Foundry).
  * This is an internal competency model, not MIT credit or endorsement.
  */
 
@@ -2516,7 +2516,7 @@ export const READINESS = {
   internalTimed: 0.8,
   internalDomainFloor: 0.7,
   delayed: 0.75,
-  productName: "Circuit Foundry",
+  productName: "Signal Foundry",
   disclaimer:
     "Internal MIT 6.1910–aligned readiness standard. Not MIT credit, approval, or endorsement.",
 } as const;

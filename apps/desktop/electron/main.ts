@@ -16,7 +16,7 @@ function createWindow(): BrowserWindow {
     height: 840,
     minWidth: 900,
     minHeight: 600,
-    title: "Circuit Studio",
+    title: "Signal Foundry",
     backgroundColor: "#0c0e12",
     webPreferences: {
       preload: join(__dirname, "preload.mjs"),

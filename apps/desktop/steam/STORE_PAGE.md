@@ -1,10 +1,10 @@
-# Circuit Studio — Steam store draft
+# Signal Foundry — Steam store draft
 
 ## Short description (300 chars)
 Build digital machines that teach back. Predict, construct, and prove circuits from gates to RV32I cores. MIT-style labs, Figma-smooth editing, offline desktop — a better Logisim for 2026.
 
 ## About this game
-Circuit Studio is a browser-first, Steam-ready circuit foundry:
+Signal Foundry is a browser-first, Steam-ready circuit foundry:
 
 - **Predict → build → test** missions (commit before the sim)
 - Living boards for combinational, sequential, FSM, and tiny CPU labs
@@ -22,7 +22,7 @@ Not MIT-affiliated. Internal readiness standard aligned with topics from courses
 2. Smash cut: truth table fails, bridge collapses toast. VO: "Prove the structure."
 3. Montage: half adder, register hold, counter, Core lab CPI ticks 1.0 → 1.16 on load-use.
 4. Path picker: RISC-V / x86. VO: "One studio. Harder machines."
-5. End card: Circuit Studio · Wishlist · "Build machines. Prove them."
+5. End card: Signal Foundry · Wishlist · "Build machines. Prove them."
 
 ## Tags
 Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration

@@ -1,6 +1,6 @@
 # Stranger first-30 panel (required for 90%+)
 
-Automation cannot pass this gate. Use this form for **N ≥ 10** people who did **not** ship Circuit Studio.
+Automation cannot pass this gate. Use this form for **N ≥ 10** people who did **not** ship Signal Foundry.
 
 ## Protocol
 - **Duration:** first **30 minutes** only

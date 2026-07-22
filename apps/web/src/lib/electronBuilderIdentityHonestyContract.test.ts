@@ -11,7 +11,7 @@ describe("electron-builder identity honesty", () => {
     const yml = readFileSync(join(root, "apps/desktop/electron-builder.yml"), "utf8");
     const sign = readFileSync(join(root, "apps/desktop/steam/SIGNING.md"), "utf8");
     expect(yml).toMatch(/identity:\s*null/);
-    expect(yml).toMatch(/Circuit Studio/);
+    expect(yml).toMatch(/Signal Foundry/);
     expect(yml).toMatch(/public\.app-category\.education|category: Education/);
     expect(sign).toMatch(/identity: null|identity: null/i);
     expect(sign).toMatch(/CSC_LINK|notar/i);

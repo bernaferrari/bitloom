@@ -1,4 +1,4 @@
-# Circuit Studio — ship checklist (honest)
+# Signal Foundry — ship checklist (honest)
 
 One page. Automation cannot claim Steam 90%+.
 

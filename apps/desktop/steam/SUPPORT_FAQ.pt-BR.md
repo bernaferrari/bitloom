@@ -2,7 +2,7 @@
 >
 > Deep link no app: abra o Início com `#support` para expandir o FAQ no app.
 
-# Circuit Studio — FAQ de suporte (Steam)
+# Signal Foundry — FAQ de suporte (Steam)
 
 ## O progresso sumiu
 O progresso é **local-first** (neste aparelho). Ainda não há save na nuvem.

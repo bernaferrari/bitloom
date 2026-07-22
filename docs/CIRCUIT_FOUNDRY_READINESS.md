@@ -1,4 +1,4 @@
-# Circuit Foundry — readiness claim (internal)
+# Signal Foundry — readiness claim (internal)
 
 ## Product goal
 
@@ -6,7 +6,7 @@
 
 ## Falsifiable target (not yet measured)
 
-> Among learners who earned the Circuit Foundry readiness certificate and used no outside instruction, X% scored at least Y% on unseen 6.1910-aligned examinations under proctored conditions.
+> Among learners who earned the Signal Foundry readiness certificate and used no outside instruction, X% scored at least Y% on unseen 6.1910-aligned examinations under proctored conditions.
 
 Until that study runs, the product ships the **software** readiness spine below — not a published efficacy claim.
 

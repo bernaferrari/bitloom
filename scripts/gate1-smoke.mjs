@@ -846,6 +846,7 @@ const tests = [
   "src/lib/firstLightE2eContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
+  "src/lib/demandDial.test.ts",
 ];
 
 console.log("Gate-1 smoke: running focused cert + lab suites…");

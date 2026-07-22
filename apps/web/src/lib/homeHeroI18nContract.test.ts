@@ -1,4 +1,3 @@
-
 import { describe, expect, it, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -11,16 +10,19 @@ const home = readFileSync(join(here, "../pages/HomePage.tsx"), "utf8");
 describe("home hero i18n", () => {
   beforeEach(() => localStorage.clear());
 
-  it("hero and how-it-plays use t() and pt-BR differs", () => {
+  it("hero and factory loop use t() with Signal Foundry fantasy", () => {
     expect(home).toMatch(/data-home-hero/);
     expect(home).toMatch(/t\("home\.hero1", localeId\(\)\)/);
     expect(home).toMatch(/t\("home\.lede", localeId\(\)\)/);
     expect(home).toMatch(/t\("home\.how1", localeId\(\)\)/);
+    expect(home).toMatch(/home\.loopFactory|data-home-loop-factory/);
     expect(home).not.toMatch(/>Digital circuits</);
     setLocale("en");
-    expect(t("home.hero1")).toMatch(/Digital circuits/i);
+    expect(t("home.hero1")).toMatch(/Shape live signals|live signals/i);
+    expect(t("home.loopFactory")).toMatch(/Make Chip/);
     setLocale("pt-BR");
-    expect(t("home.hero1")).toMatch(/Circuitos digitais/i);
-    expect(t("home.how1", "pt-BR")).toMatch(/Prever/i);
+    expect(t("home.hero1")).toMatch(/sinais|Modele/i);
+    expect(t("home.how1", "pt-BR")).toMatch(/Construa|observe|Dispositivo/i);
+    expect(t("home.how3", "pt-BR")).toMatch(/Make Chip|chip/i);
   });
 });
