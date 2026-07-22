@@ -9850,10 +9850,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   {(mod) => (
                     <button
                       type="button"
-                      class="cs-chip cs-chip--xs"
+                      class={`cs-chip cs-chip--xs${armedFoundryMod()?.id === mod.id || armedFoundryMod()?.ref === mod.ref ? " is-armed" : ""}`}
                       data-foundry-module={mod.id}
                       data-foundry-module-ref={mod.ref}
                       data-foundry-stamp-chip
+                      data-stamp-armed={armedFoundryMod()?.id === mod.id || armedFoundryMod()?.ref === mod.ref ? "1" : "0"}
                       title={t("status.foundryStampTitle", localeId()).replace("{name}", mod.name || mod.ref)}
                       onClick={() => armFoundryModule(mod.id)}
                     >

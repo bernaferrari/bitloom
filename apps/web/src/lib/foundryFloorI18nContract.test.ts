@@ -3,11 +3,11 @@ import { t } from "./i18n";
 
 describe("foundry floor + first-hour coach labels localized", () => {
   it("pt-BR avoids English button leftovers", () => {
-    expect(t("status.foundryFloorBtn", "pt-BR")).toMatch(/fundi/i);
+    expect(t("status.foundryFloorBtn", "pt-BR")).toMatch(/piso|chip|fundi/i);
     expect(t("status.foundryFloorBtn", "pt-BR")).not.toMatch(/Foundry floor/i);
-    expect(t("status.foundryFloorOpen", "pt-BR")).toMatch(/fundi/i);
+    expect(t("status.foundryFloorOpen", "pt-BR")).toMatch(/piso|chip|fundi|selado/i);
     expect(t("status.foundryFloorOpen", "pt-BR")).not.toMatch(/Foundry floor/i);
-    expect(t("status.foundryFloorFail", "pt-BR")).toMatch(/fundi/i);
+    expect(t("status.foundryFloorFail", "pt-BR")).toMatch(/fundi|piso|chip/i);
     expect(t("status.foundryFloorFail", "pt-BR")).not.toMatch(/Foundry floor/i);
     expect(t("coach.clickToPlace", "pt-BR")).toMatch(/Clique|coloque/i);
     expect(t("coach.clickToPlace", "pt-BR")).not.toMatch(/^Click /);

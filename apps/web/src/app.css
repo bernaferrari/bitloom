@@ -464,3 +464,11 @@
   letter-spacing: 0.02em;
   color: #fef3c7;
 }
+
+/* Foundry stamp inventory — armed chip */
+[data-foundry-inventory] .cs-chip.is-armed,
+[data-foundry-stamp-chip][data-stamp-armed="1"] {
+  border-color: color-mix(in oklab, #34d399 70%, transparent);
+  background: color-mix(in oklab, #064e3b 55%, var(--panel, #0b1220) 45%);
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35), 0 0 12px rgba(16, 185, 129, 0.25);
+}

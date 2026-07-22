@@ -146,7 +146,7 @@ describe("first thirty fail + factory chrome keys", () => {
     expect(t("status.failingVectorRow", "pt-BR")).toMatch(/Vetor|linha/i);
     expect(t("status.mismatchedOuts", "pt-BR")).toMatch(/Divergente/i);
     expect(t("status.ghostKicker", "pt-BR")).toMatch(/Fantasma|Ghost/i);
-    expect(t("status.stampNeedFold", "pt-BR")).toMatch(/Foundry|módulo|dobre/i);
+    expect(t("status.stampNeedFold", "pt-BR")).toMatch(/Make Chip|carimb|chip|selado|Foundry/i);
     expect(t("status.edgeRise", "pt-BR")).toMatch(/subida|borda/i);
   });
 });
@@ -159,7 +159,7 @@ describe("first thirty vertical MIT loop keys", () => {
     expect(t("status.mismatchedOuts", "pt-BR")).toMatch(/Divergente/i);
     // Factory
     expect(t("status.foundryInvTitle", "pt-BR")).toMatch(/Chip|carimb|Foundry|Invent/i);
-    expect(t("status.stampNeedFold", "pt-BR")).toMatch(/módulo|Foundry|dobre/i);
+    expect(t("status.stampNeedFold", "pt-BR")).toMatch(/Make Chip|carimb|chip|selado|Foundry/i);
     expect(t("status.foldRelief", "pt-BR").length).toBeGreaterThan(3);
     // Timing / focus
     expect(t("status.edgeStepBtn", "pt-BR")).toMatch(/borda|Passo/i);

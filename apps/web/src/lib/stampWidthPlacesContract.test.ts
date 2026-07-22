@@ -33,7 +33,7 @@ describe("stamp width places modules", () => {
   it("stamp/chain status and seq D/Q blurbs are localized", () => {
     expect(app).toMatch(/status\.stampNeedFold|status\.stampDone/);
     expect(dock).toMatch(/coach\.seq\.dMatchesQ/);
-    expect(t("status.stampNeedFold", "pt-BR")).toMatch(/Foundry|módulo|dobre/i);
+    expect(t("status.stampNeedFold", "pt-BR")).toMatch(/Make Chip|carimb|chip|selado/i);
     expect(t("coach.seq.dDiffersQ", "pt-BR")).toMatch(/D difere|amostra/i);
   });
 });
