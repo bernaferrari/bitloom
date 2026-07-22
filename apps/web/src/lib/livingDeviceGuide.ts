@@ -1,6 +1,6 @@
 /**
- * Display Foundry coach — calm, once-per-beat hints that connect the board
- * to Demand Dial → Make Chip without turning first hour into a tutorial wall.
+ * Display Foundry guide — calm, once-per-beat hints that connect the board
+ * to Demand Dial → Make Chip → Stamp without turning first hour into a wall.
  */
 import type { LocaleId } from "./i18n";
 import type { LivingDeviceSnapshot } from "./livingDevice";
@@ -10,6 +10,7 @@ export type LivingGuideKind =
   | "raise_demand"
   | "starved_fabric"
   | "flowing_seal"
+  | "stamp_inventory"
   | "idle_place";
 
 export type LivingGuideTip = {
@@ -23,6 +24,8 @@ export type LivingGuideInput = {
   living: LivingDeviceSnapshot;
   demandLevel: number;
   simRunning: boolean;
+  /** Sealed chips waiting to stamp. */
+  moduleCount?: number;
   /** Mission ids where we keep the dock ultra-quiet. */
   missionId?: string | null;
   /** Tips already shown this session (kind keys). */
@@ -50,6 +53,10 @@ function copy(locale: LocaleId): Record<LivingGuideKind, { goal: string; blurb: 
         goal: "Fluindo — sele o chip",
         blurb: "A demanda está atendida. Selecione a região e Make Chip para reutilizar em escala.",
       },
+      stamp_inventory: {
+        goal: "Carimbe seu chip",
+        blurb: "Um chip selado está armado — clique na placa ou no inventário para carimbar em escala.",
+      },
       idle_place: {
         goal: "Acenda o display",
         blurb: "Ligue um LED ou Output e rode a sim — o Dispositivo Vivo é o motor de demanda.",
@@ -73,6 +80,10 @@ function copy(locale: LocaleId): Record<LivingGuideKind, { goal: string; blurb: 
       goal: "Flowing — seal a chip",
       blurb: "Demand is met. Select the region and Make Chip to reuse it at larger scale.",
     },
+    stamp_inventory: {
+      goal: "Stamp your chip",
+      blurb: "A sealed chip is armed — click the board or the inventory chip to stamp at scale.",
+    },
     idle_place: {
       goal: "Light the display",
       blurb: "Drive an LED or Output and run sim — the Living Device is the demand engine.",
@@ -95,12 +106,17 @@ export function livingDeviceGuide(input: LivingGuideInput): LivingGuideTip | nul
     return { kind, ...c[kind] };
   };
 
-  // Priority: celebrate glow → seal when flowing → starve guidance → raise → idle
+  // Priority: celebrate glow → seal when flowing → stamp inventory → starve → raise → idle
   if (living.litCount > 0 && demandLevel === 0 && !seen.has("first_glow")) {
     return take("first_glow");
   }
   if (living.flowing && demandLevel >= 1) {
-    return take("flowing_seal");
+    const seal = take("flowing_seal");
+    if (seal) return seal;
+  }
+  if ((input.moduleCount ?? 0) > 0) {
+    const stamp = take("stamp_inventory");
+    if (stamp) return stamp;
   }
   if (demandLevel >= 1 && !living.coverageMet) {
     return take("starved_fabric");
@@ -108,12 +124,7 @@ export function livingDeviceGuide(input: LivingGuideInput): LivingGuideTip | nul
   if (living.litCount > 0 && demandLevel === 0 && living.coverageMet) {
     return take("raise_demand");
   }
-  if (
-    !quietFirstHour &&
-    simRunning &&
-    living.emitterCount === 0 &&
-    demandLevel >= 1
-  ) {
+  if (!quietFirstHour && simRunning && living.emitterCount === 0 && demandLevel >= 1) {
     return take("idle_place");
   }
   return null;

@@ -396,6 +396,9 @@ export type MessageKey =
   | "status.waveIdle"
   | "status.focusFull"
   | "status.focusAuto"
+  | "status.foundryInvHint"
+  | "status.foundryStampTitle"
+  | "status.makeChipArmedStamp"
   | "status.foundryInvTitle"
   | "status.foundryFloorFail"
   | "status.edgeRise"
@@ -1972,7 +1975,10 @@ const en: Record<MessageKey, string> = {
   "status.edgeStepBtn": 'Edge step',
   "status.waveIdle": 'wave',
   "status.focusFull": 'Full',
-  "status.foundryInvTitle": 'Foundry inventory — click to arm',
+  "status.foundryInvTitle": 'Chips — click to stamp',
+  "status.makeChipArmedStamp": "Make Chip · {name} sealed and armed — click the board to stamp",
+  "status.foundryStampTitle": "Stamp {name}",
+  "status.foundryInvHint": "After Make Chip, the latest seal arms automatically. Click the board to stamp.",
   "status.edgeRise": 'Edge step · rising 0→1 — sample D into Q on registers',
   "status.edgeFall": 'Edge step · falling 1→0 — hold path; next rise samples',
   "status.edgeHold": 'Edge step · no transition — toggle again for a clean edge',
@@ -3717,7 +3723,10 @@ const ptBR: Record<MessageKey, string> = {
   "status.edgeStepBtn": "Passo de borda",
   "status.waveIdle": "onda",
   "status.focusFull": "Completo",
-  "status.foundryInvTitle": "Inventário Foundry — clique para armar",
+  "status.foundryInvTitle": "Chips — clique para carimbar",
+  "status.makeChipArmedStamp": "Make Chip · {name} selado e armado — clique na placa para carimbar",
+  "status.foundryStampTitle": "Carimbar {name}",
+  "status.foundryInvHint": "Depois do Make Chip, o último selo arma sozinho. Clique na placa para carimbar.",
   "status.edgeRise": "Passo de borda · subida 0→1 — amostra D em Q nos registradores",
   "status.edgeFall": "Passo de borda · descida 1→0 — caminho de hold; a próxima subida amostra",
   "status.edgeHold": "Passo de borda · sem transição — alterne de novo para uma borda limpa",

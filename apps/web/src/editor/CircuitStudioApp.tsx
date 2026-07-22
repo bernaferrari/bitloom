@@ -970,6 +970,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
       living,
       demandLevel: demandLevel(),
       simRunning: simRunning(),
+      moduleCount: foundryFloor().modules.length,
       missionId,
       seen,
     });
@@ -7554,6 +7555,15 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           fromMissionId: activeMission()?.id,
         }),
       );
+      // Factory loop: seal → immediately arm stamp so the next click places the chip.
+      try {
+        armFoundryModule(result.childCircuitId);
+        setStatus(
+          t("status.makeChipArmedStamp", localeId()).replace("{name}", result.childName),
+        );
+      } catch {
+        /* arm is best-effort */
+      }
     } catch {
       /* */
     }
@@ -9829,7 +9839,12 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               class="pointer-events-auto absolute bottom-28 right-3 z-30 max-w-[220px]"
               data-foundry-inventory
             >
-              <div class="mb-0.5 text-[9px] font-650 opacity-90">{t("status.foundryInvTitle", localeId())}</div>
+              <div class="mb-0.5 text-[9px] font-650 opacity-90" data-foundry-inv-title>
+                {t("status.foundryInvTitle", localeId())}
+              </div>
+              <div class="mb-1 text-[9px] leading-snug opacity-75" data-foundry-inv-hint>
+                {t("status.foundryInvHint", localeId())}
+              </div>
               <div class="flex flex-wrap gap-1">
                 <For each={foundryFloor().modules.slice(0, 8)}>
                   {(mod) => (
@@ -9838,7 +9853,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       class="cs-chip cs-chip--xs"
                       data-foundry-module={mod.id}
                       data-foundry-module-ref={mod.ref}
-                      title={mod.name}
+                      data-foundry-stamp-chip
+                      title={t("status.foundryStampTitle", localeId()).replace("{name}", mod.name || mod.ref)}
                       onClick={() => armFoundryModule(mod.id)}
                     >
                       {mod.name || mod.ref}

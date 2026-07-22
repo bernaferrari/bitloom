@@ -158,7 +158,7 @@ describe("first thirty vertical MIT loop keys", () => {
     expect(t("status.failingVectorRow", "pt-BR")).toMatch(/Vetor|linha/i);
     expect(t("status.mismatchedOuts", "pt-BR")).toMatch(/Divergente/i);
     // Factory
-    expect(t("status.foundryInvTitle", "pt-BR")).toMatch(/Inventário|Foundry|armar/i);
+    expect(t("status.foundryInvTitle", "pt-BR")).toMatch(/Chip|carimb|Foundry|Invent/i);
     expect(t("status.stampNeedFold", "pt-BR")).toMatch(/módulo|Foundry|dobre/i);
     expect(t("status.foldRelief", "pt-BR").length).toBeGreaterThan(3);
     // Timing / focus

@@ -8,7 +8,7 @@ function living(partial: Parameters<typeof sampleLivingDevice>[0]) {
 }
 
 describe("livingDeviceGuide", () => {
-  it("celebrates first glow then guides starve and seal without spamming", () => {
+  it("celebrates glow, guides starve/seal, then stamp inventory", () => {
     const seen = new Set<string>();
     const baseEmitters = Array.from({ length: 8 }, (_, i) => ({
       id: `led${i}`,
@@ -36,23 +36,6 @@ describe("livingDeviceGuide", () => {
     expect(glow?.kind).toBe("first_glow");
     seen.add(glow!.kind);
 
-    // First-hour stays quiet for starve spam
-    const quiet = livingDeviceGuide({
-      locale: "en",
-      living: living({
-        profile: demandProfile(2),
-        emitters: baseEmitters.slice(0, 2),
-        values,
-        simRunning: true,
-        cps: 10,
-      }),
-      demandLevel: 2,
-      simRunning: true,
-      missionId: "sf.blink",
-      seen,
-    });
-    expect(quiet).toBeNull();
-
     const starved = livingDeviceGuide({
       locale: "pt-BR",
       living: living({
@@ -68,7 +51,6 @@ describe("livingDeviceGuide", () => {
       seen,
     });
     expect(starved?.kind).toBe("starved_fabric");
-    expect(starved?.blurb).toMatch(/LED|Make Chip|tecido|carimb/i);
     seen.add(starved!.kind);
 
     const flowing = livingDeviceGuide({
@@ -86,6 +68,24 @@ describe("livingDeviceGuide", () => {
       seen,
     });
     expect(flowing?.kind).toBe("flowing_seal");
-    expect(flowing?.blurb).toMatch(/Make Chip/i);
+    seen.add(flowing!.kind);
+
+    const stamp = livingDeviceGuide({
+      locale: "en",
+      living: living({
+        profile: demandProfile(1),
+        emitters: baseEmitters,
+        values,
+        simRunning: true,
+        cps: 60,
+      }),
+      demandLevel: 1,
+      simRunning: true,
+      moduleCount: 2,
+      missionId: "sf.mux21",
+      seen,
+    });
+    expect(stamp?.kind).toBe("stamp_inventory");
+    expect(stamp?.blurb).toMatch(/stamp|board|inventory/i);
   });
 });

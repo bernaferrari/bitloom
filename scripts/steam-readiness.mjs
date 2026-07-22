@@ -400,6 +400,7 @@ try {
     "apps/web/src/lib/canvasChromeI18nContract.test.ts",
     "apps/web/src/lib/certLampSeedContract.test.ts",
     "apps/web/src/lib/spineLampSeedContract.test.ts",
+    "apps/web/src/lib/makeChipStampContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

@@ -15,11 +15,13 @@ describe("foundry inventory UI", () => {
     expect(app).toMatch(/foundryFloor\(\)\.modules/);
   });
 
-  it("foundry floor button and inventory title are localized", () => {
+  it("foundry floor button and inventory title are localized stamp chrome", () => {
     expect(app).toMatch(/status\.foundryFloorBtn/);
     expect(app).not.toMatch(/>\s*Foundry floor\s*</);
     expect(app).toMatch(/status\.foundryInvTitle/);
-    expect(t("status.foundryInvTitle", "pt-BR")).toMatch(/Inventário|armar/i);
+    expect(app).toMatch(/status\.foundryInvHint|data-foundry-inv-hint/);
+    expect(t("status.foundryInvTitle", "pt-BR")).toMatch(/Chip|carimb/i);
+    expect(t("status.foundryInvHint", "en")).toMatch(/Make Chip|stamp/i);
   });
 
   it("armFoundryModule reads reactive foundryFloor signal", () => {
