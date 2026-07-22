@@ -1632,6 +1632,12 @@ export type MessageKey =
   | "living.colorDepth"
   | "living.makeChipTip"
   | "home.loopFactory"
+  | "living.coachFirstGlowGoal"
+  | "living.coachFirstGlowBlurb"
+  | "living.coachStarvedGoal"
+  | "living.coachStarvedBlurb"
+  | "living.coachFlowingGoal"
+  | "living.coachFlowingBlurb"
   | "living.coverage"
   | "living.coverageDetail"
   | "living.matrixAria"
@@ -2861,6 +2867,12 @@ const en: Record<MessageKey, string> = {
   "living.refresh": "{n} Hz",
   "living.colorDepth": "{n}-bit color",
   "living.makeChipTip": "When it works, Make Chip and stamp it into a larger machine.",
+  "living.coachFlowingBlurb": "Demand is met. Select the region and Make Chip to reuse it at larger scale.",
+  "living.coachFlowingGoal": "Flowing — seal a chip",
+  "living.coachStarvedBlurb": "Place more LED/Pixel/Output, or Make Chip and stamp what already works.",
+  "living.coachStarvedGoal": "Fabric starved",
+  "living.coachFirstGlowBlurb": "The Living Device saw your light. Raise demand when you want to feel the bottleneck.",
+  "living.coachFirstGlowGoal": "First glow",
   "toast.makeChipBlurb": "{name} is now a reusable machine — stamp it to scale.",
   "toast.makeChipGoal": "Chip sealed",
   "status.chipName": "Chip {n}",
@@ -4587,6 +4599,12 @@ const ptBR: Record<MessageKey, string> = {
   "living.refresh": "{n} Hz",
   "living.colorDepth": "cor {n} bits",
   "living.makeChipTip": "Quando funcionar, Make Chip e carimbe numa máquina maior.",
+  "living.coachFlowingBlurb": "Demanda atendida. Selecione a região e Make Chip para reutilizar em escala.",
+  "living.coachFlowingGoal": "Fluindo — sele o chip",
+  "living.coachStarvedBlurb": "Coloque mais LED/Pixel/Output, ou Make Chip e carimbe o que já funciona.",
+  "living.coachStarvedGoal": "Tecido insuficiente",
+  "living.coachFirstGlowBlurb": "O Dispositivo Vivo viu o brilho. Suba a demanda quando quiser sentir o gargalo.",
+  "living.coachFirstGlowGoal": "Primeira luz",
   "toast.makeChipBlurb": "{name} agora é uma máquina reutilizável — carimbe para escalar.",
   "toast.makeChipGoal": "Chip selado",
   "status.chipName": "Chip {n}",

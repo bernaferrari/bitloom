@@ -59,6 +59,8 @@ describe("Signal Foundry product loop", () => {
     expect(app).toMatch(/sampleLivingDevice/);
     expect(app).toMatch(/status\.makeChipSealed|toast\.makeChipGoal/);
     expect(app).toMatch(/demandDial/);
+    expect(app).toMatch(/livingDeviceGuide|data-living-guide/);
+    expect(app).toMatch(/data-living-matrix/);
     expect(home).toMatch(/home\.loopFactory|home\.lede/);
   });
 });

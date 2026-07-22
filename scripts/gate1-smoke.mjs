@@ -848,6 +848,7 @@ const tests = [
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
   "src/lib/livingDevice.test.ts",
+  "src/lib/livingDeviceGuide.test.ts",
 ];
 
 console.log("Gate-1 smoke: running focused cert + lab suites…");

@@ -393,6 +393,7 @@ import {
   sampleLivingDevice,
   type LivingEmitter,
 } from "../lib/livingDevice";
+import { livingDeviceGuide, type LivingGuideKind } from "../lib/livingDeviceGuide";
 import {
   NORTH_STAR,
   VIZ_LENSES,
@@ -958,6 +959,31 @@ export function CircuitStudio(props: CircuitStudioProps) {
     }),
   );
   const demandSatisfied = createMemo(() => livingDevice().flowing);
+  const [livingGuideSeen, setLivingGuideSeen] = createSignal<Record<string, true>>({});
+  const [livingGuideTip, setLivingGuideTip] = createSignal<{ goal: string; blurb: string; kind: LivingGuideKind } | null>(null);
+  createEffect(() => {
+    const living = livingDevice();
+    const missionId = activeMission()?.id ?? null;
+    const seen = new Set(Object.keys(livingGuideSeen()));
+    const tip = livingDeviceGuide({
+      locale: localeId(),
+      living,
+      demandLevel: demandLevel(),
+      simRunning: simRunning(),
+      missionId,
+      seen,
+    });
+    if (!tip) return;
+    setLivingGuideTip(tip);
+    setLivingGuideSeen((prev) => ({ ...prev, [tip.kind]: true }));
+    try {
+      setNextUnlockToast(`${tip.goal} · ${tip.blurb}`);
+      window.setTimeout(() => setNextUnlockToast(null), 5200);
+    } catch {
+      /* */
+    }
+  });
+
 
   let thrWindow = { t0: 0, cycles: 0, toggles: 0 };
   const [missionCheck, setMissionCheck] = createSignal<MissionCheck | null>(null);
@@ -12620,6 +12646,14 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 {t("living.demandRaise", localeId())}
               </button>
             </div>
+            <Show when={livingGuideTip()}>
+              {(tip) => (
+                <div class="cs-living-guide" data-living-guide data-living-guide-kind={tip().kind}>
+                  <strong>{tip().goal}</strong>
+                  <span>{tip().blurb}</span>
+                </div>
+              )}
+            </Show>
             <p class="cs-living-device__tip">{t("living.makeChipTip", localeId())}</p>
           </div>
 
