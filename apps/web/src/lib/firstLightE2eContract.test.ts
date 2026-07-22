@@ -15,14 +15,14 @@ describe("first-light e2e contract", () => {
     const m = missionById("sf.blink")!;
     const io = [
       { typeId: "C-INPUT" },
-      { typeId: "C-OUTPUT" },
+      { typeId: "C-LED" },
     ];
     expect(recommendedPlaceType(m, io)).toBe("C-NOT");
 
     const afterNot = [
       { id: "a", typeId: "C-INPUT", x: 200, y: 260, label: "A" },
       { id: "n", typeId: "C-NOT", x: 360, y: 260, label: "" },
-      { id: "y", typeId: "C-OUTPUT", x: 520, y: 260, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 520, y: 260, label: "Y" },
     ] as never[];
     expect(shouldArmWireAfterPlace(m, "C-NOT", afterNot)).toBe(true);
     expect(wireMagnetPx("sf.blink")).toBeGreaterThanOrEqual(40);

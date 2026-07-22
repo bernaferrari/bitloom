@@ -29,11 +29,13 @@ describe("mission check message i18n", () => {
     expect(pt.length).toBeGreaterThan(10);
     // known static map should flip language for place NOT
     const placeNot = missionCheckMessageCopy(
-      "Place a NOT between A and Y (first light is yours to build)",
+      "Place a NOT between A and LED Y (first light is yours to build)",
       "pt-BR",
     );
-    expect(placeNot).toMatch(/Coloque|NOT/);
-    expect(placeNot).not.toBe("Place a NOT between A and Y (first light is yours to build)");
+    expect(placeNot).toMatch(/Coloque|NOT|LED/);
+    expect(placeNot).not.toBe(
+      "Place a NOT between A and LED Y (first light is yours to build)",
+    );
     expect(app).toMatch(/missionCheckMessageCopy\(/);
   });
 

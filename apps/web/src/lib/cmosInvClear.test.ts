@@ -59,7 +59,7 @@ describe("sf.cmos-inv inspect contract", () => {
     const comps = [
       { id: "i", typeId: "C-INPUT", x: 200, y: 260, label: "A" },
       { id: "n", typeId: "C-NOT", x: 360, y: 260, label: "" },
-      { id: "o", typeId: "C-OUTPUT", x: 520, y: 260, label: "Y" },
+      { id: "o", typeId: "C-LED", x: 520, y: 260, label: "Y" },
     ] as never[];
     const wires = [
       { id: "w1", points: [{ x: 228, y: 274 }, { x: 360, y: 274 }] },

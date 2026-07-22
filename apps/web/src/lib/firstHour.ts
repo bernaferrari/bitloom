@@ -1,3 +1,7 @@
+function isLampOutputType(typeId: string | undefined): boolean {
+  return typeId === "C-OUTPUT" || typeId === "C-LED" || typeId === "C-PIXEL";
+}
+
 /** First-hour rescue heuristics (Steam review-killer: softlock). */
 import type { Mission } from "./missions";
 
@@ -518,7 +522,7 @@ export function needsBuildRescue(opts: {
   ) {
     if (
       opts.components.some((c) => c.typeId === "C-INPUT") &&
-      opts.components.some((c) => c.typeId === "C-OUTPUT") &&
+      opts.components.some((c) => isLampOutputType(c.typeId)) &&
       (!opts.components.some((c) => c.typeId === "C-NOT") || (opts.wireCount ?? 0) < 2)
     ) {
       return true;
@@ -1034,7 +1038,9 @@ export function needsFirstLightWireBridge(
     return false;
   }
   const hasIn = components.some((c) => c.typeId === "C-INPUT" && (c.label === "A" || !c.label));
-  const hasOut = components.some((c) => c.typeId === "C-OUTPUT" && (c.label === "Y" || !c.label));
+  const hasOut = components.some(
+    (c) => isLampOutputType(c.typeId) && (c.label === "Y" || !c.label),
+  );
   const nots = components.filter((c) => c.typeId === "C-NOT");
   if (!hasIn || !hasOut || nots.length < 1) return false;
   // 2 pin-to-pin segments expected; allow any wires but treat <2 as incomplete
@@ -1049,7 +1055,7 @@ export function firstLightBridgeSegments(
   components: WireBridgeComp[],
 ): { aToNot: { x: number; y: number }[]; notToY: { x: number; y: number }[] } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outputs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
   const nots = components.filter((c) => c.typeId === "C-NOT");
   if (!inputs.length || !outputs.length || !nots.length) return null;
   const a =
@@ -1462,7 +1468,7 @@ export function needsCmosOpen(opts: {
   if (opts.forgeOpened || opts.implLevel === "cmos") return false;
   const hasNot = opts.components.some((c) => c.typeId === "C-NOT");
   const hasIn = opts.components.some((c) => c.typeId === "C-INPUT");
-  const hasOut = opts.components.some((c) => c.typeId === "C-OUTPUT");
+  const hasOut = opts.components.some((c) => isLampOutputType(c.typeId));
   if (!hasNot || !hasIn || !hasOut) return false;
   // structure present (wires optional if still placing)
   return true;
@@ -2324,7 +2330,7 @@ export function needsFirstLightAssemble(
     return false;
   }
   const hasIn = components.some((c) => c.typeId === "C-INPUT");
-  const hasOut = components.some((c) => c.typeId === "C-OUTPUT");
+  const hasOut = components.some((c) => isLampOutputType(c.typeId));
   if (!hasIn || !hasOut) return false;
   if (!components.some((c) => c.typeId === "C-NOT")) return true;
   return wires.length < 2;
@@ -2335,7 +2341,7 @@ export function firstLightTextbookPlan(components: WireBridgeComp[]): {
   wires: { x: number; y: number }[][];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outputs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
   if (!inputs.length || !outputs.length) return null;
   const a =
     inputs.find((c) => (c.label || "").toUpperCase() === "A") ??

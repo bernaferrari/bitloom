@@ -37,7 +37,7 @@ function notTipForMissionEn(
       missionId,
       title: "First light",
       goal: "Y = NOT A",
-      place: "Place C-NOT between input A and output Y",
+      place: "Place C-NOT between input A and LED Y",
       truth: "A=0 -> Y=1 · A=1 -> Y=0",
       blurb: "One wire in, inverted out — feel the button flip the lamp.",
     };

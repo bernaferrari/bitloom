@@ -16,7 +16,7 @@ describe("first-light wire bridge (stranger 5‑min cliff)", () => {
   const board = [
     { id: "a", typeId: "C-INPUT", x: 200, y: 260, label: "A" },
     { id: "n", typeId: "C-NOT", x: 360, y: 260 },
-    { id: "y", typeId: "C-OUTPUT", x: 520, y: 260, label: "Y" },
+    { id: "y", typeId: "C-LED", x: 520, y: 260, label: "Y" },
   ];
 
   it("needs bridge when NOT placed and wires thin", () => {

@@ -18,7 +18,7 @@ describe("mission fail coach i18n", () => {
     expect(t("mission.staticBadge", "pt-BR")).toMatch(/estático|estatico/i);
     expect(
       missionCheckMessageCopy(
-        "Place a NOT between A and Y (first light is yours to build)",
+        "Place a NOT between A and LED Y (first light is yours to build)",
         "pt-BR",
       ),
     ).toMatch(/NOT|inversor|Coloque/i);

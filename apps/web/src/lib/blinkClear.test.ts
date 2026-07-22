@@ -11,7 +11,7 @@ describe("blink clear contract", () => {
       m,
       [
         { id: "i1", typeId: "C-INPUT", x: 200, y: 260, label: "A" },
-        { id: "o1", typeId: "C-OUTPUT", x: 520, y: 260, label: "Y" },
+        { id: "o1", typeId: "C-LED", x: 520, y: 260, label: "Y" },
       ] as never[],
       [] as never[],
     );
@@ -22,7 +22,7 @@ describe("blink clear contract", () => {
   const comps = [
     { id: "i1", typeId: "C-INPUT", x: 200, y: 260, label: "A" },
     { id: "n1", typeId: "C-NOT", x: 360, y: 260, label: "" },
-    { id: "o1", typeId: "C-OUTPUT", x: 520, y: 260, label: "Y" },
+    { id: "o1", typeId: "C-LED", x: 520, y: 260, label: "Y" },
   ] as never[];
   const wiresObj = [
     { id: "w1", points: [{ x: 228, y: 274 }, { x: 360, y: 274 }] },

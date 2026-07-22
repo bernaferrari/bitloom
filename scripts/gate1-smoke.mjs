@@ -844,6 +844,7 @@ const tests = [
   "src/lib/codeStubScaffoldClear.test.ts",
   "src/lib/firstLightPlaceArm.test.ts",
   "src/lib/firstLightE2eContract.test.ts",
+  "src/lib/firstLightLedLivingContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

@@ -18,7 +18,8 @@ describe("starterSeeds module", () => {
     expect(src).toMatch(/kind === "inverter"/);
     const inv = src.split('kind === "inverter"')[1]?.split("if (kind ===")[0] ?? "";
     expect(inv).toMatch(/C-INPUT/);
-    expect(inv).toMatch(/C-OUTPUT/);
+    expect(inv).toMatch(/C-LED/);
+    expect(inv).toMatch(/Living Device|LED Y/);
     // First light is I/O-only — learner places NOT
     expect(inv).not.toMatch(/placeComponent\([^)]*C-NOT/);
     expect(inv).not.toMatch(/addWire/);

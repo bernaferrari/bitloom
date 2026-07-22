@@ -25,7 +25,7 @@ describe("first thirty minutes openers", () => {
     const comps = [
       { id: "i1", typeId: "C-INPUT", x: 200, y: 260, label: "A" },
       { id: "n1", typeId: "C-NOT", x: 360, y: 260, label: "" },
-      { id: "o1", typeId: "C-OUTPUT", x: 520, y: 260, label: "Y" },
+      { id: "o1", typeId: "C-LED", x: 520, y: 260, label: "Y" },
     ] as never[];
     const wires = [
       { id: "w1", points: [228, 274, 360, 274] },
@@ -64,7 +64,7 @@ describe("first thirty minutes openers", () => {
         mission: missionById("sf.blink")!,
         components: [
           { typeId: "C-INPUT", label: "A" },
-          { typeId: "C-OUTPUT", label: "Y" },
+          { typeId: "C-LED", label: "Y" },
         ],
         predictionLocked: true,
         wireCount: 0,

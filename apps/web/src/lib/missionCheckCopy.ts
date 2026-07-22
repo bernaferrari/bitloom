@@ -3,7 +3,7 @@ import type { LocaleId } from "./i18n";
 
 const PT: Record<string, string> = {
   "Label A and Y, wire a NOT between them": "Rotule A e Y, ligue um NOT entre eles",
-  "Place a NOT between A and Y (first light is yours to build)": "Coloque um NOT entre A e Y (a primeira luz é sua para montar)",
+  "Place a NOT between A and LED Y (first light is yours to build)": "Coloque um NOT entre A e o LED Y (a primeira luz é você quem monta)",
   "Place at least one inverting gate (NOT/NAND/NOR)": "Coloque pelo menos uma porta inversora (NOT/NAND/NOR)",
   "Place AND from Gates (or NAND+NOT), wire A·B → Y pin-to-pin": "Coloque AND em Portas (ou NAND+NOT), ligue A·B → Y pino a pino",
   "Half-adder needs XOR→Sum and AND→Carry (share A,B)": "Meio-somador precisa XOR→Soma e AND→Carry/vai-um (compartilhe A,B)",

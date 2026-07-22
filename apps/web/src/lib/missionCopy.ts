@@ -4,7 +4,7 @@ import type { LocaleId } from "./i18n";
 export type MissionCopy = { title: string; desire: string; goal: string; blurb: string; reward?: string };
 
 const PT: Record<string, MissionCopy> = {
-  'sf.blink': { title: 'Primeira luz', desire: 'Um botão deve fazer uma luz fazer o oposto.', goal: 'Y = NOT A', blurb: 'Ligue um inversor. Sinta a causalidade.' },
+  'sf.blink': { title: 'Primeira luz', desire: 'Um botão deve fazer uma lâmpada fazer o oposto — olhe o Dispositivo Vivo.', goal: 'Y = NOT A', blurb: 'Ligue um inversor no LED. Sinta a causalidade no Dispositivo Vivo.' },
   'sf.and': { title: 'Ambos devem concordar', desire: 'A porta só abre quando as duas chaves giram.', goal: 'Y = A AND B', blurb: 'Conjunção como regra que o mundo sente.' },
   'sf.half-add': { title: 'Some dois bits', desire: 'O placar precisa de soma de 1 bit e vai-um.', goal: 'Soma = A⊕B, Carry/vai-um = A∧B', blurb: 'O átomo da ALU.' },
   'sf.code-and': { title: 'Código é estrutura', desire: 'Pare de redesenhar a mesma regra — escreva a função uma vez.', goal: 'Bloco C-CODE com y = a and b, totalmente ligado', blurb: 'Portas seguem o texto.' },

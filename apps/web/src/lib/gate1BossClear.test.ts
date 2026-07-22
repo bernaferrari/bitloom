@@ -26,7 +26,7 @@ describe("sf.gate1-boss living contract", () => {
     expect(scaffoldMissingTaughtGate(m, [
       { typeId: "C-INPUT" },
       { typeId: "C-INPUT" },
-      { typeId: "C-OUTPUT" },
+      { typeId: "C-LED" },
     ])).toBe(true);
     const io = [
       { id: "a", typeId: "C-INPUT", x: 180, y: 200, label: "A" },

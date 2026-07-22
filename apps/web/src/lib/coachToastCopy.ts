@@ -52,7 +52,7 @@ const PT: Record<string, string> = {
   "Equality lab — place XNOR (or XOR→NOT), wire A·B → Y, lock prediction": "Lab igualdade — coloque XNOR (ou XOR→NOT), ligue A·B → Y e trave a predição",
   "Fan A/B into XOR→Sum and AND→Carry — or one click below.": "Espalhe A/B em XOR→Soma e AND→Carry/vai-um — ou um clique abaixo.",
   "Fill K-map notes · submit": "Preencha notas de K-map · enviar",
-  "First light — place NOT between A and Y, then toggle A": "Primeira luz — coloque NOT entre A e Y, depois alterne A",
+  "First light — place NOT between A and LED Y, then toggle A": "Primeira luz — coloque NOT entre A e Y, depois alterne A",
   "Focus Code block": "Focar bloco Code",
   "Full adder — assemble the netlist": "Somador completo — monte a netlist",
   "Full-adder lab — place XOR/AND/OR network for Sum & Cout, then lock prediction": "Lab somador completo — coloque rede XOR/AND/OR para Soma & Cout, depois trave a previsão",

@@ -21,7 +21,7 @@ describe("first-light place arm", () => {
     expect(
       recommendedPlaceType(m, [
         { typeId: "C-INPUT" },
-        { typeId: "C-OUTPUT" },
+        { typeId: "C-LED" },
       ]),
     ).toBe("C-NOT");
   });

@@ -16,7 +16,7 @@ const appSrcAll = appSrc + "\n" + appSrcCoach;
 describe("first-light stranger one-click", () => {
   const io = [
     { id: "a", typeId: "C-INPUT", x: 200, y: 220, label: "A" },
-    { id: "y", typeId: "C-OUTPUT", x: 480, y: 220, label: "Y" },
+    { id: "y", typeId: "C-LED", x: 480, y: 220, label: "Y" },
   ];
 
   it("places NOT and clears", () => {

@@ -186,7 +186,11 @@ function findDriverOutput(
 ): { id: string; typeId: string } | null {
   const out = labeled(components, "C-OUTPUT", label);
   if (out) return { id: out.id as string, typeId: out.typeId };
-  // allow code-block driven nets labeled as outputs in mission via C-OUTPUT only for now
+  // Living Device emitters — same probe semantics as OUTPUT (driven net on pin a).
+  for (const typeId of ["C-LED", "C-PIXEL"] as const) {
+    const em = labeled(components, typeId, label);
+    if (em) return { id: em.id as string, typeId: em.typeId };
+  }
   return null;
 }
 
@@ -747,7 +751,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "Place a NOT between A and Y (first light is yours to build)",
+        message: "Place a NOT between A and LED Y (first light is yours to build)",
       };
     }
   }

@@ -71,11 +71,11 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
   }
 
 if (kind === "inverter" || kind === "not" || kind === "blink") {
-    // I/O only — first light is place-the-NOT (not a free inverter)
+    // I/O only — first light is place-the-NOT; Y is an LED so Living Device glows.
     placeComponent(binding, "C-INPUT", { x: 200, y: 260 }, { label: "A" });
-    placeComponent(binding, "C-OUTPUT", { x: 520, y: 260 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 520, y: 260 }, { label: "Y" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("First light — place NOT between A and Y, then toggle A", configuredLocale()));
+    setStatus(coachToastCopy("First light — place NOT between A and LED Y, then toggle A", configuredLocale()));
     host.armPlaceType?.("C-NOT");
     queueMicrotask(() => fitCircuitToView());
     refresh();

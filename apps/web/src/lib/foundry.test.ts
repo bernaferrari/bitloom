@@ -228,7 +228,7 @@ describe("elaborate place", () => {
     const p = placementFromNetwork(net);
     expect(p.components.some((c) => c.typeId === "C-INPUT")).toBe(true);
     expect(p.components.some((c) => c.typeId === "C-NOT")).toBe(true);
-    expect(p.components.some((c) => c.typeId === "C-OUTPUT")).toBe(true);
+    expect(p.components.some((c) => c.typeId === "C-LED" || c.typeId === "C-OUTPUT")).toBe(true);
     expect(p.wires.length).toBeGreaterThan(0);
     expect(p.wires.every((w) => (Array.isArray(w) ? w : w.points).length >= 2)).toBe(true);
   });
