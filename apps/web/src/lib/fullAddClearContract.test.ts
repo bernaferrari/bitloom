@@ -59,8 +59,8 @@ describe("full-add cert spine contract", () => {
       { id: "a0", typeId: "C-AND", x: 280, y: 240, label: "" },
       { id: "a1", typeId: "C-AND", x: 280, y: 320, label: "" },
       { id: "o", typeId: "C-OR", x: 440, y: 280, label: "" },
-      { id: "sum", typeId: "C-OUTPUT", x: 600, y: 166, label: "Sum" },
-      { id: "cout", typeId: "C-OUTPUT", x: 600, y: 286, label: "Cout" },
+      { id: "sum", typeId: "C-LED", x: 600, y: 166, label: "Sum" },
+      { id: "cout", typeId: "C-LED", x: 600, y: 286, label: "Cout" },
     ] as never[];
     const wires = [
       W("w1", [{ x: 128, y: 154 }, { x: 280, y: 152 }]),

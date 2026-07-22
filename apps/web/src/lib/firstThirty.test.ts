@@ -101,7 +101,7 @@ describe("first thirty minutes openers", () => {
       { id: "a", typeId: "C-INPUT", x: 200, y: 200, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 200, y: 280, label: "B" },
       { id: "g", typeId: "C-AND", x: 380, y: 232, label: "" },
-      { id: "y", typeId: "C-OUTPUT", x: 560, y: 238, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 560, y: 238, label: "Y" },
     ] as never[];
     const wires = [
       {

@@ -32,7 +32,7 @@ describe("sf.timing-delay cert spine", () => {
     const comps = [
       { id: "a", typeId: "C-INPUT", x: 200, y: 220, label: "A" },
       { id: "n", typeId: "C-NOT", x: 380, y: 220 },
-      { id: "y", typeId: "C-OUTPUT", x: 560, y: 220, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 560, y: 220, label: "Y" },
     ] as never[];
     expect(shouldArmWireAfterPlace(m, "C-NOT", comps)).toBe(true);
     const wires = [

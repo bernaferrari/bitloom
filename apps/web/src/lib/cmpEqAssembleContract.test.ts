@@ -19,7 +19,7 @@ describe("sf.cmp-eq stranger assemble", () => {
       { id: "a", typeId: "C-INPUT", x: 160, y: 200, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 160, y: 280, label: "B" },
       { id: "g", typeId: "C-XNOR", x: 340, y: 220 },
-      { id: "y", typeId: "C-OUTPUT", x: 620, y: 230, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 620, y: 230, label: "Y" },
     ];
     const segs = cmpEqBridgeSegments(comps)!;
     const wires = [segs.aToXor, segs.bToXor, segs.notToY].map((pts, i) => ({
@@ -36,7 +36,7 @@ describe("sf.cmp-eq stranger assemble", () => {
       { id: "b", typeId: "C-INPUT", x: 160, y: 280, label: "B" },
       { id: "x", typeId: "C-XOR", x: 340, y: 220 },
       { id: "n", typeId: "C-NOT", x: 480, y: 230 },
-      { id: "y", typeId: "C-OUTPUT", x: 620, y: 230, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 620, y: 230, label: "Y" },
     ];
     const segs = cmpEqBridgeSegments(comps)!;
     const wires = [

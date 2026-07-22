@@ -22,8 +22,8 @@ describe("full-adder textbook assemble", () => {
     { id: "a", typeId: "C-INPUT", x: 100, y: 140, label: "A" },
     { id: "b", typeId: "C-INPUT", x: 100, y: 220, label: "B" },
     { id: "c", typeId: "C-INPUT", x: 100, y: 300, label: "Cin" },
-    { id: "s", typeId: "C-OUTPUT", x: 600, y: 166, label: "Sum" },
-    { id: "co", typeId: "C-OUTPUT", x: 600, y: 286, label: "Cout" },
+    { id: "s", typeId: "C-LED", x: 600, y: 166, label: "Sum" },
+    { id: "co", typeId: "C-LED", x: 600, y: 286, label: "Cout" },
   ];
 
   it("plans 5 gates and 12 wires from I/O-only board", () => {

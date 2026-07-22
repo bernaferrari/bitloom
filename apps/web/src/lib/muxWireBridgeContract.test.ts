@@ -15,7 +15,7 @@ describe("MUX pick-a-lane wire bridge", () => {
     { id: "b", typeId: "C-INPUT", x: 160, y: 240, label: "B" },
     { id: "s", typeId: "C-INPUT", x: 160, y: 300, label: "S" },
     { id: "m", typeId: "C-MUX2", x: 360, y: 200 },
-    { id: "y", typeId: "C-OUTPUT", x: 560, y: 204, label: "Y" },
+    { id: "y", typeId: "C-LED", x: 560, y: 204, label: "Y" },
   ];
 
   it("needs 4 nets and routes A/B/S/Y", () => {

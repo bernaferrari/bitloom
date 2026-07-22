@@ -31,7 +31,7 @@ describe("sf.gate1-boss living contract", () => {
     const io = [
       { id: "a", typeId: "C-INPUT", x: 180, y: 200, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 180, y: 300, label: "B" },
-      { id: "y", typeId: "C-OUTPUT", x: 560, y: 246, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 560, y: 246, label: "Y" },
     ] as never[];
     const fail = checkMission(m, io, [] as never[]);
     expect(fail.ok).toBe(false);
@@ -57,7 +57,7 @@ describe("sf.gate1-boss living contract", () => {
     const comps = [
       { id: "a", typeId: "C-INPUT", x: 180, y: 200, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 180, y: 300, label: "B" },
-      { id: "y", typeId: "C-OUTPUT", x: 560, y: 246, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 560, y: 246, label: "Y" },
       { id: "n", typeId: "C-NAND", x: 380, y: 240, label: "" },
     ] as never[];
     const wires = [

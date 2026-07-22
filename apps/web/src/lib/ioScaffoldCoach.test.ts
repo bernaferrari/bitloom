@@ -8,7 +8,7 @@ describe("I/O scaffold structure coaches", () => {
     const comps = [
       { id: "a", typeId: "C-INPUT", x: 0, y: 0, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 0, y: 40, label: "B" },
-      { id: "y", typeId: "C-OUTPUT", x: 200, y: 20, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 200, y: 20, label: "Y" },
     ] as never[];
     const r = checkMission(m, comps, [] as never[]);
     expect(r.ok).toBe(false);
@@ -22,8 +22,8 @@ describe("I/O scaffold structure coaches", () => {
     const comps = [
       { id: "a", typeId: "C-INPUT", x: 0, y: 0, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 0, y: 40, label: "B" },
-      { id: "s", typeId: "C-OUTPUT", x: 200, y: 0, label: "Sum" },
-      { id: "c", typeId: "C-OUTPUT", x: 200, y: 40, label: "Carry" },
+      { id: "s", typeId: "C-LED", x: 200, y: 0, label: "Sum" },
+      { id: "c", typeId: "C-LED", x: 200, y: 40, label: "Carry" },
     ] as never[];
     const r = checkMission(m, comps, [] as never[]);
     expect(r.ok).toBe(false);
@@ -36,7 +36,7 @@ describe("I/O scaffold structure coaches", () => {
       { id: "a", typeId: "C-INPUT", x: 0, y: 0, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 0, y: 40, label: "B" },
       { id: "s", typeId: "C-INPUT", x: 0, y: 80, label: "S" },
-      { id: "y", typeId: "C-OUTPUT", x: 200, y: 40, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 200, y: 40, label: "Y" },
     ] as never[];
     const r = checkMission(m, comps, [] as never[]);
     expect(r.ok).toBe(false);
@@ -51,8 +51,8 @@ describe("I/O scaffold structure coaches", () => {
       { id: "a", typeId: "C-INPUT", x: 0, y: 0, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 0, y: 40, label: "B" },
       { id: "c", typeId: "C-INPUT", x: 0, y: 80, label: "Cin" },
-      { id: "s", typeId: "C-OUTPUT", x: 200, y: 0, label: "Sum" },
-      { id: "co", typeId: "C-OUTPUT", x: 200, y: 40, label: "Cout" },
+      { id: "s", typeId: "C-LED", x: 200, y: 0, label: "Sum" },
+      { id: "co", typeId: "C-LED", x: 200, y: 40, label: "Cout" },
     ] as never[];
     const r = checkMission(m, comps, [] as never[]);
     expect(r.ok).toBe(false);

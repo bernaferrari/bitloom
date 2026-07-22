@@ -14,7 +14,7 @@ const wired = {
     { id: "b", typeId: "C-INPUT", x: 180, y: 280, label: "B" },
     { id: "x", typeId: "C-XOR", x: 360, y: 220, label: "" },
     { id: "n", typeId: "C-NOT", x: 480, y: 228, label: "" },
-    { id: "y", typeId: "C-OUTPUT", x: 620, y: 228, label: "Y" },
+    { id: "y", typeId: "C-LED", x: 620, y: 228, label: "Y" },
   ] as never[],
   wires: [
     { id: "w1", points: [{ x: 208, y: 214 }, { x: 360, y: 232 }] },
@@ -90,7 +90,7 @@ describe("sf.cmp-eq clear contract", () => {
       { id: "a", typeId: "C-INPUT", x: 180, y: 200, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 180, y: 280, label: "B" },
       { id: "g", typeId: "C-XNOR", x: 360, y: 220, label: "" },
-      { id: "y", typeId: "C-OUTPUT", x: 620, y: 228, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 620, y: 228, label: "Y" },
     ] as never[];
     const xnorWires = [
       { id: "w1", points: [{ x: 208, y: 214 }, { x: 360, y: 232 }] },

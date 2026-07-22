@@ -14,7 +14,7 @@ describe("AND second-beat wire bridge", () => {
     { id: "a", typeId: "C-INPUT", x: 200, y: 200, label: "A" },
     { id: "b", typeId: "C-INPUT", x: 200, y: 280, label: "B" },
     { id: "g", typeId: "C-AND", x: 380, y: 220 },
-    { id: "y", typeId: "C-OUTPUT", x: 560, y: 238, label: "Y" },
+    { id: "y", typeId: "C-LED", x: 560, y: 238, label: "Y" },
   ];
 
   it("needs 3 nets and builds A/B/Y segments", () => {

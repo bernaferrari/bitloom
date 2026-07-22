@@ -51,7 +51,7 @@ describe("starterSeeds module", () => {
     const muxBlock = src.split('kind === "mux21"')[1]?.split("if (kind ===")[0] ?? "";
     const haBlock = src.split('kind === "half-add"')[1]?.split("if (kind ===")[0] ?? "";
     expect(andBlock).toMatch(/C-INPUT/);
-    expect(andBlock).toMatch(/C-OUTPUT/);
+    expect(andBlock).toMatch(/C-LED/);
     expect(andBlock).not.toMatch(/placeComponent\([^)]*C-AND/);
     expect(andBlock).toMatch(/armPlaceType/);
     expect(muxBlock).toMatch(/C-INPUT/);

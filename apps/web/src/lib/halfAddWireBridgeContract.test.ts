@@ -23,8 +23,8 @@ describe("half-adder wire bridge", () => {
     { id: "b", typeId: "C-INPUT", x: 180, y: 300, label: "B" },
     { id: "x", typeId: "C-XOR", x: 360, y: 180 },
     { id: "d", typeId: "C-AND", x: 360, y: 280 },
-    { id: "s", typeId: "C-OUTPUT", x: 560, y: 194, label: "Sum" },
-    { id: "c", typeId: "C-OUTPUT", x: 560, y: 294, label: "Carry" },
+    { id: "s", typeId: "C-LED", x: 560, y: 194, label: "Sum" },
+    { id: "c", typeId: "C-LED", x: 560, y: 294, label: "Carry" },
   ];
 
   it("needs 6 nets and fans A/B to both gates", () => {

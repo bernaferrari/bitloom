@@ -15,7 +15,7 @@ describe("cmp-eq XNOR wire bridge", () => {
     { id: "b", typeId: "C-INPUT", x: 180, y: 280, label: "B" },
     { id: "x", typeId: "C-XOR", x: 360, y: 220 },
     { id: "n", typeId: "C-NOT", x: 480, y: 220 },
-    { id: "y", typeId: "C-OUTPUT", x: 620, y: 228, label: "Y" },
+    { id: "y", typeId: "C-LED", x: 620, y: 228, label: "Y" },
   ];
 
   it("needs 4 nets A/B→XOR→NOT→Y", () => {
@@ -37,7 +37,7 @@ describe("cmp-eq XNOR wire bridge", () => {
       { id: "a", typeId: "C-INPUT", x: 180, y: 200, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 180, y: 280, label: "B" },
       { id: "g", typeId: "C-XNOR", x: 360, y: 220 },
-      { id: "y", typeId: "C-OUTPUT", x: 620, y: 228, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 620, y: 228, label: "Y" },
     ];
     expect(needsCmpEqWireBridge("sf.cmp-eq", xnorBoard, [])).toBe(true);
     expect(

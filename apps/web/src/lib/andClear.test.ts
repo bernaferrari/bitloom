@@ -8,7 +8,7 @@ const andComps = [
   { id: "a", typeId: "C-INPUT", x: 200, y: 200, label: "A" },
   { id: "b", typeId: "C-INPUT", x: 200, y: 280, label: "B" },
   { id: "g", typeId: "C-AND", x: 380, y: 232, label: "" },
-  { id: "y", typeId: "C-OUTPUT", x: 560, y: 238, label: "Y" },
+  { id: "y", typeId: "C-LED", x: 560, y: 238, label: "Y" },
 ] as never[];
 
 const andWires = [
@@ -66,7 +66,7 @@ describe("sf.mux21 clear contract", () => {
       { id: "b", typeId: "C-INPUT", x: 160, y: 240, label: "B" },
       { id: "s", typeId: "C-INPUT", x: 160, y: 300, label: "S" },
       { id: "m", typeId: "C-MUX2", x: 360, y: 196, label: "" },
-      { id: "y", typeId: "C-OUTPUT", x: 560, y: 204, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 560, y: 204, label: "Y" },
     ] as never[];
     const wires = [
       {
@@ -117,8 +117,8 @@ describe("sf.half-add clear contract", () => {
       { id: "b", typeId: "C-INPUT", x: 180, y: 300, label: "B" },
       { id: "x", typeId: "C-XOR", x: 360, y: 188, label: "" },
       { id: "and", typeId: "C-AND", x: 360, y: 288, label: "" },
-      { id: "sum", typeId: "C-OUTPUT", x: 560, y: 194, label: "Sum" },
-      { id: "c", typeId: "C-OUTPUT", x: 560, y: 294, label: "Carry" },
+      { id: "sum", typeId: "C-LED", x: 560, y: 194, label: "Sum" },
+      { id: "c", typeId: "C-LED", x: 560, y: 294, label: "Carry" },
     ] as never[];
     const wires = [
       { id: "w1", points: [{ x: 208, y: 214 }, { x: 360, y: 200 }] },

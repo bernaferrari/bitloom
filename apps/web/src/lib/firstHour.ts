@@ -531,7 +531,7 @@ export function needsBuildRescue(opts: {
   if (mid === "sf.and") {
     if (
       opts.components.filter((c) => c.typeId === "C-INPUT").length >= 2 &&
-      opts.components.some((c) => c.typeId === "C-OUTPUT") &&
+      opts.components.some((c) => isLampOutputType(c.typeId)) &&
       (!opts.components.some((c) => c.typeId === "C-AND") || (opts.wireCount ?? 0) < 3)
     )
       return true;
@@ -539,7 +539,7 @@ export function needsBuildRescue(opts: {
   if (mid === "sf.mux21") {
     if (
       opts.components.filter((c) => c.typeId === "C-INPUT").length >= 3 &&
-      opts.components.some((c) => c.typeId === "C-OUTPUT") &&
+      opts.components.some((c) => isLampOutputType(c.typeId)) &&
       (!opts.components.some((c) => c.typeId === "C-MUX2") || (opts.wireCount ?? 0) < 4)
     )
       return true;
@@ -547,7 +547,7 @@ export function needsBuildRescue(opts: {
   if (mid === "sf.half-add") {
     if (
       opts.components.filter((c) => c.typeId === "C-INPUT").length >= 2 &&
-      opts.components.filter((c) => c.typeId === "C-OUTPUT").length >= 2 &&
+      opts.components.filter((c) => isLampOutputType(c.typeId)).length >= 2 &&
       (!opts.components.some((c) => c.typeId === "C-XOR") ||
         !opts.components.some((c) => c.typeId === "C-AND") ||
         (opts.wireCount ?? 0) < 6)
@@ -558,7 +558,7 @@ export function needsBuildRescue(opts: {
     mid === "sf.and" &&
     opts.components.some((c) => c.typeId === "C-AND") &&
     opts.components.filter((c) => c.typeId === "C-INPUT").length >= 2 &&
-    opts.components.some((c) => c.typeId === "C-OUTPUT") &&
+    opts.components.some((c) => isLampOutputType(c.typeId)) &&
     (opts.wireCount ?? 0) < 3
   ) {
     return true;
@@ -567,7 +567,7 @@ export function needsBuildRescue(opts: {
     mid === "sf.mux21" &&
     opts.components.some((c) => c.typeId === "C-MUX2") &&
     opts.components.filter((c) => c.typeId === "C-INPUT").length >= 3 &&
-    opts.components.some((c) => c.typeId === "C-OUTPUT") &&
+    opts.components.some((c) => isLampOutputType(c.typeId)) &&
     (opts.wireCount ?? 0) < 4
   ) {
     return true;
@@ -577,7 +577,7 @@ export function needsBuildRescue(opts: {
     opts.components.some((c) => c.typeId === "C-XOR") &&
     opts.components.some((c) => c.typeId === "C-AND") &&
     opts.components.filter((c) => c.typeId === "C-INPUT").length >= 2 &&
-    opts.components.filter((c) => c.typeId === "C-OUTPUT").length >= 2 &&
+    opts.components.filter((c) => isLampOutputType(c.typeId)).length >= 2 &&
     (opts.wireCount ?? 0) < 6
   ) {
     return true;
@@ -1017,7 +1017,8 @@ function pinCenter(
   which: "out" | "in",
 ): { x: number; y: number } {
   if (c.typeId === "C-INPUT") return { x: c.x + 28, y: c.y + 14 };
-  if (c.typeId === "C-OUTPUT") return { x: c.x + 0, y: c.y + 14 };
+  if (c.typeId === "C-OUTPUT" || c.typeId === "C-LED" || c.typeId === "C-PIXEL")
+    return { x: c.x + 0, y: c.y + 14 };
   if (c.typeId === "C-NOT") {
     return which === "in" ? { x: c.x + 0, y: c.y + 14 } : { x: c.x + 40, y: c.y + 14 };
   }
@@ -1090,7 +1091,7 @@ export function needsAndWireBridge(
 ): boolean {
   if (missionId !== "sf.and") return false;
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   const ands = components.filter((c) => c.typeId === "C-AND");
   if (inputs.length < 2 || outs.length < 1 || ands.length < 1) return false;
   return wires.length < 3;
@@ -1101,7 +1102,7 @@ export function andBridgeSegments(
   components: WireBridgeComp[],
 ): { aToAnd: { x: number; y: number }[]; bToAnd: { x: number; y: number }[]; andToY: { x: number; y: number }[] } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outputs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
   const ands = components.filter((c) => c.typeId === "C-AND");
   if (inputs.length < 2 || !outputs.length || !ands.length) return null;
   const byLabel = (lab: string) =>
@@ -1136,7 +1137,7 @@ export function needsMuxWireBridge(
 ): boolean {
   if (missionId !== "sf.mux21") return false;
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   const mux = components.filter((c) => c.typeId === "C-MUX2");
   if (inputs.length < 3 || outs.length < 1 || mux.length < 1) return false;
   return wires.length < 4;
@@ -1152,7 +1153,7 @@ export function muxBridgeSegments(
   mToY: { x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outputs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
   const muxes = components.filter((c) => c.typeId === "C-MUX2");
   if (inputs.length < 3 || !outputs.length || !muxes.length) return null;
   const lab = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
@@ -1192,7 +1193,7 @@ export function needsHalfAddWireBridge(
   const hasXor = components.some((c) => c.typeId === "C-XOR");
   const hasAnd = components.some((c) => c.typeId === "C-AND");
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   if (!hasXor || !hasAnd || inputs.length < 2 || outs.length < 2) return false;
   return wires.length < 6;
 }
@@ -1209,7 +1210,7 @@ export function halfAddBridgeSegments(
   andToCarry: { x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outputs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
   const xors = components.filter((c) => c.typeId === "C-XOR");
   const ands = components.filter((c) => c.typeId === "C-AND");
   if (inputs.length < 2 || outputs.length < 2 || !xors.length || !ands.length) return null;
@@ -1255,7 +1256,7 @@ export function fullAdderTextbookPlan(
   components: WireBridgeComp[],
 ): FullAdderPlan | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outputs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
   if (inputs.length < 3 || outputs.length < 2) return null;
   const labI = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
   const labO = (L: string) => outputs.find((c) => (c.label || "").toUpperCase() === L);
@@ -1327,7 +1328,7 @@ export function needsFullAddAssemble(
 ): boolean {
   if (missionId !== "sf.full-add") return false;
   const inputs = components.filter((c) => c.typeId === "C-INPUT").length;
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT").length;
+  const outs = components.filter((c) => isLampOutputType(c.typeId)).length;
   if (inputs < 3 || outs < 2) return false;
   const xors = components.filter((c) => c.typeId === "C-XOR").length;
   const ands = components.filter((c) => c.typeId === "C-AND").length;
@@ -1343,7 +1344,7 @@ export function needsCmpEqWireBridge(
 ): boolean {
   if (missionId !== "sf.cmp-eq") return false;
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   if (inputs.length < 2 || outs.length < 1) return false;
   if (components.some((c) => c.typeId === "C-XNOR")) return wires.length < 3;
   const hasXor = components.some((c) => c.typeId === "C-XOR");
@@ -1363,7 +1364,7 @@ export function cmpEqBridgeSegments(
   notToY: { x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outputs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
   if (inputs.length < 2 || !outputs.length) return null;
   const lab = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
   const sorted = inputs.slice().sort((p, q) => p.y - q.y);
@@ -1483,7 +1484,7 @@ export function needsFsmToggleWireBridge(
   const hasXor = components.some((c) => c.typeId === "C-XOR");
   const hasReg = components.some((c) => c.typeId === "C-REGISTER");
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   if (!hasXor || !hasReg || inputs.length < 2 || outs.length < 1) return false;
   return wires.length < 5;
 }
@@ -1502,7 +1503,7 @@ export function fsmToggleBridgeSegments(
   qToOut: { x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outputs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
   const xors = components.filter((c) => c.typeId === "C-XOR");
   const regs = components.filter((c) => c.typeId === "C-REGISTER");
   if (inputs.length < 2 || !outputs.length || !xors.length || !regs.length) return null;
@@ -1543,7 +1544,7 @@ export function needsShiftRegWireBridge(
   if (missionId !== "sf.shift-reg") return false;
   const regs = components.filter((c) => c.typeId === "C-REGISTER");
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   if (regs.length < 2 || inputs.length < 2 || outs.length < 2) return false;
   return wires.length < 6;
 }
@@ -1562,7 +1563,7 @@ export function shiftRegBridgeSegments(
   r1Id: string;
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outputs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
   const regs = components
     .filter((c) => c.typeId === "C-REGISTER")
     .slice()
@@ -1609,7 +1610,7 @@ export function needsGate1BossWireBridge(
     components.some((c) => c.typeId === "C-NOT");
   if (!hasNand && !hasAndNot) return false;
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   if (inputs.length < 2 || outs.length < 1) return false;
   // NAND path: 3 nets; AND+NOT needs more — still coach until 3+
   return wires.length < 3;
@@ -1624,7 +1625,7 @@ export function gate1BossNandBridgeSegments(
   nToY: { x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outputs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
   const nands = components.filter((c) => c.typeId === "C-NAND");
   if (inputs.length < 2 || !outputs.length || !nands.length) return null;
   const lab = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
@@ -1657,7 +1658,7 @@ export function needsRegHoldWireBridge(
   if (missionId !== "sf.reg-hold") return false;
   if (!components.some((c) => c.typeId === "C-REGISTER")) return false;
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   if (inputs.length < 2 || outs.length < 1) return false;
   return wires.length < 3;
 }
@@ -1670,7 +1671,7 @@ export function regHoldBridgeSegments(
   qToOut: { x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outputs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
   const regs = components.filter((c) => c.typeId === "C-REGISTER");
   if (inputs.length < 2 || !outputs.length || !regs.length) return null;
   const labI = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
@@ -1709,7 +1710,7 @@ export function needsAluOrAssemble(
 ): boolean {
   if (missionId !== "sf.alu-or") return false;
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   if (inputs.length < 3 || outs.length < 1) return false;
   const x = components.some((c) => c.typeId === "C-XOR");
   const o = components.some((c) => c.typeId === "C-OR");
@@ -1724,7 +1725,7 @@ export function aluOrTextbookPlan(components: WireBridgeComp[]): {
   wires: { x: number; y: number }[][];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outputs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
   if (inputs.length < 3 || !outputs.length) return null;
   const labI = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
   const sorted = inputs.slice().sort((p, q) => p.y - q.y);
@@ -1779,7 +1780,7 @@ export function needsShift2Assemble(
 ): boolean {
   if (missionId !== "sf.shift2") return false;
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   if (inputs.length < 3 || outs.length < 2) return false;
   const has =
     components.some((c) => c.typeId === "C-NOT") &&
@@ -1798,7 +1799,7 @@ export function shift2TextbookPlan(components: WireBridgeComp[]): {
   snaps: { id?: string; label?: string; typeId: string; x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outputs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
   if (inputs.length < 3 || outputs.length < 2) return null;
 
   const places: { typeId: string; x: number; y: number; label?: string }[] = [];
@@ -1855,7 +1856,7 @@ export function counter4TextbookPlan(components: WireBridgeComp[]): {
   const clk = components.find(
     (c) => c.typeId === "C-INPUT" && ((c.label || "").toUpperCase() === "CLK" || !c.label),
   );
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   if (!clk || outs.length < 4) return null;
 
   const places: { typeId: string; x: number; y: number; label?: string }[] = [];
@@ -1939,7 +1940,7 @@ export function ring3TextbookPlan(components: WireBridgeComp[]): {
   const clk = components.find(
     (c) => c.typeId === "C-INPUT" && ((c.label || "").toUpperCase() === "CLK" || !c.label),
   );
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   if (!clk || outs.length < 3) return null;
 
   const places: { typeId: string; x: number; y: number; label?: string }[] = [];
@@ -1989,7 +1990,7 @@ export function needsGray2Assemble(
 ): boolean {
   if (missionId !== "sf.gray2") return false;
   if (!components.some((c) => c.typeId === "C-INPUT")) return false;
-  if (components.filter((c) => c.typeId === "C-OUTPUT").length < 2) return false;
+  if (components.filter((c) => isLampOutputType(c.typeId)).length < 2) return false;
   if (components.filter((c) => c.typeId === "C-REGISTER").length < 2) return true;
   if (!components.some((c) => c.typeId === "C-NOT")) return true;
   return wires.length < 7;
@@ -2002,7 +2003,7 @@ export function gray2TextbookPlan(components: WireBridgeComp[]): {
   snaps: { id?: string; x: number; y: number }[];
 } | null {
   const clk = components.find((c) => c.typeId === "C-INPUT");
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   if (!clk || outs.length < 2) return null;
   const places: { typeId: string; x: number; y: number; label?: string }[] = [];
   const regs = components.filter((c) => c.typeId === "C-REGISTER").length;
@@ -2050,7 +2051,7 @@ export function uartShiftTextbookPlan(components: WireBridgeComp[]): {
   snaps: { id?: string; x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   if (inputs.length < 2 || outs.length < 3) return null;
   const places: { typeId: string; x: number; y: number; label?: string }[] = [];
   const regs = components.filter((c) => c.typeId === "C-REGISTER").length;
@@ -2160,7 +2161,7 @@ export function needsRegW4Assemble(
 ): boolean {
   if (missionId !== "sf.reg-w4") return false;
   if (components.filter((c) => c.typeId === "C-INPUT").length < 5) return false;
-  if (!components.some((c) => c.typeId === "C-OUTPUT")) return false;
+  if (!components.some((c) => isLampOutputType(c.typeId))) return false;
   if (components.filter((c) => c.typeId === "C-REGISTER").length < 4) return true;
   return wires.length < 40;
 }
@@ -2171,7 +2172,7 @@ export function regW4TextbookPlan(components: WireBridgeComp[]): {
   snaps: { id?: string; x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   if (inputs.length < 5 || outs.length < 1) return null;
   const lab = (list: WireBridgeComp[], L: string) =>
     list.find((c) => (c.label || "").toUpperCase() === L);
@@ -2195,7 +2196,7 @@ export function needsBranchPcAssemble(
 ): boolean {
   if (missionId !== "sf.branch-pc") return false;
   if (components.filter((c) => c.typeId === "C-INPUT").length < 3) return false;
-  if (!components.some((c) => c.typeId === "C-OUTPUT")) return false;
+  if (!components.some((c) => isLampOutputType(c.typeId))) return false;
   if (!components.some((c) => c.typeId === "C-MUX2")) return true;
   return wires.length < 4;
 }
@@ -2206,7 +2207,7 @@ export function branchPcTextbookPlan(components: WireBridgeComp[]): {
   snaps: { id?: string; x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   if (inputs.length < 3 || !outs.length) return null;
   const lab = (list: WireBridgeComp[], L: string) =>
     list.find((c) => (c.label || "").toUpperCase() === L);
@@ -2230,7 +2231,7 @@ export function needsRegfile2Assemble(
 ): boolean {
   if (missionId !== "sf.regfile2") return false;
   if (components.filter((c) => c.typeId === "C-INPUT").length < 4) return false;
-  if (!components.some((c) => c.typeId === "C-OUTPUT")) return false;
+  if (!components.some((c) => isLampOutputType(c.typeId))) return false;
   if (components.filter((c) => c.typeId === "C-REGISTER").length < 2) return true;
   return wires.length < 20;
 }
@@ -2241,7 +2242,7 @@ export function regfile2TextbookPlan(components: WireBridgeComp[]): {
   snaps: { id?: string; x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   if (inputs.length < 4 || !outs.length) return null;
   const lab = (list: WireBridgeComp[], L: string) =>
     list.find((c) => (c.label || "").toUpperCase() === L);
@@ -2264,7 +2265,7 @@ export function needsRvDecodeAssemble(
 ): boolean {
   if (missionId !== "sf.rv-decode") return false;
   if (components.filter((c) => c.typeId === "C-INPUT").length < 3) return false;
-  if (!components.some((c) => c.typeId === "C-OUTPUT")) return false;
+  if (!components.some((c) => isLampOutputType(c.typeId))) return false;
   const has =
     components.some((c) => c.typeId === "C-XOR") &&
     components.some((c) => c.typeId === "C-OR") &&
@@ -2279,7 +2280,7 @@ export function rvDecodeTextbookPlan(components: WireBridgeComp[]): {
   snaps: { id?: string; x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
   if (inputs.length < 3 || !outs.length) return null;
   const lab = (list: WireBridgeComp[], L: string) =>
     list.find((c) => (c.label || "").toUpperCase() === L);
@@ -2374,7 +2375,7 @@ export function needsAndAssemble(
 ): boolean {
   if (missionId !== "sf.and") return false;
   if (components.filter((c) => c.typeId === "C-INPUT").length < 2) return false;
-  if (!components.some((c) => c.typeId === "C-OUTPUT")) return false;
+  if (!components.some((c) => isLampOutputType(c.typeId))) return false;
   if (!components.some((c) => c.typeId === "C-AND")) return true;
   return wires.length < 3;
 }
@@ -2384,7 +2385,7 @@ export function andTextbookPlan(components: WireBridgeComp[]): {
   wires: { x: number; y: number }[][];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outputs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
   if (inputs.length < 2 || !outputs.length) return null;
   const lab = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
   const sorted = inputs.slice().sort((p, q) => p.y - q.y);
@@ -2420,7 +2421,7 @@ export function needsMuxAssemble(
 ): boolean {
   if (missionId !== "sf.mux21") return false;
   if (components.filter((c) => c.typeId === "C-INPUT").length < 3) return false;
-  if (!components.some((c) => c.typeId === "C-OUTPUT")) return false;
+  if (!components.some((c) => isLampOutputType(c.typeId))) return false;
   if (!components.some((c) => c.typeId === "C-MUX2")) return true;
   return wires.length < 4;
 }
@@ -2430,7 +2431,7 @@ export function muxTextbookPlan(components: WireBridgeComp[]): {
   wires: { x: number; y: number }[][];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outputs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
   if (inputs.length < 3 || !outputs.length) return null;
   const lab = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
   const sorted = inputs.slice().sort((p, q) => p.y - q.y);
@@ -2473,7 +2474,7 @@ export function needsHalfAddAssemble(
 ): boolean {
   if (missionId !== "sf.half-add") return false;
   if (components.filter((c) => c.typeId === "C-INPUT").length < 2) return false;
-  if (components.filter((c) => c.typeId === "C-OUTPUT").length < 2) return false;
+  if (components.filter((c) => isLampOutputType(c.typeId)).length < 2) return false;
   if (!components.some((c) => c.typeId === "C-XOR") || !components.some((c) => c.typeId === "C-AND"))
     return true;
   return wires.length < 6;
@@ -2484,7 +2485,7 @@ export function halfAddTextbookPlan(components: WireBridgeComp[]): {
   wires: { x: number; y: number }[][];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
-  const outputs = components.filter((c) => c.typeId === "C-OUTPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
   if (inputs.length < 2 || outputs.length < 2) return null;
   const labI = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
   const labO = (L: string) => outputs.find((c) => (c.label || "").toUpperCase() === L);

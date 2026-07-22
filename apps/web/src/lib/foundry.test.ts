@@ -306,7 +306,7 @@ describe("construction budget", () => {
     const compsOk = [
       { id: "a", typeId: "C-INPUT", x: 100, y: 100, label: "A" },
       { id: "n1", typeId: "C-NOT", x: 200, y: 100 },
-      { id: "y", typeId: "C-OUTPUT", x: 320, y: 100, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 320, y: 100, label: "Y" },
     ] as any;
     const wOk = [
       { id: "w1", points: [128, 114, 200, 114] },
@@ -480,7 +480,7 @@ describe("sequential + timing cert path", () => {
     const components = [
       { id: "a", typeId: "C-INPUT", x: 200, y: 220, label: "A" },
       { id: "n", typeId: "C-NOT", x: 380, y: 220 },
-      { id: "y", typeId: "C-OUTPUT", x: 560, y: 220, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 560, y: 220, label: "Y" },
     ] as any;
     const wires = [
       { id: "w1", points: [228, 234, 380, 234] },
@@ -570,7 +570,7 @@ describe("mux mission", () => {
       { id: "b", typeId: "C-INPUT", x: 160, y: 240, label: "B" },
       { id: "s", typeId: "C-INPUT", x: 160, y: 300, label: "S" },
       { id: "m", typeId: "C-MUX2", x: 360, y: 196 },
-      { id: "y", typeId: "C-OUTPUT", x: 560, y: 204, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 560, y: 204, label: "Y" },
     ] as any;
     const wires = [
       { id: "w1", points: [188, 194, 360, 206] },
@@ -629,7 +629,7 @@ describe("post-cert path content", () => {
       { id: "op", typeId: "C-INPUT", x: 140, y: 320, label: "OP" },
       { id: "x", typeId: "C-XOR", x: 320, y: 180 },
       { id: "m", typeId: "C-MUX2", x: 480, y: 210 },
-      { id: "y", typeId: "C-OUTPUT", x: 640, y: 218, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 640, y: 218, label: "Y" },
     ] as any;
     const wires = [
       { id: "w1", points: [168, 184, 320, 192] },
@@ -674,7 +674,7 @@ describe("living labs volume", () => {
       { id: "b", typeId: "C-INPUT", x: 180, y: 280, label: "B" },
       { id: "x", typeId: "C-XOR", x: 360, y: 220 },
       { id: "n", typeId: "C-NOT", x: 480, y: 228 },
-      { id: "y", typeId: "C-OUTPUT", x: 620, y: 228, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 620, y: 228, label: "Y" },
     ] as any;
     const wires = [
       { id: "w1", points: [208, 214, 360, 232] },
@@ -717,8 +717,8 @@ describe("living labs volume", () => {
       { id: "a0", typeId: "C-AND", x: 300, y: 250 },
       { id: "a1", typeId: "C-AND", x: 300, y: 320 },
       { id: "o0", typeId: "C-OR", x: 480, y: 280 },
-      { id: "sum", typeId: "C-OUTPUT", x: 640, y: 186, label: "Sum" },
-      { id: "cout", typeId: "C-OUTPUT", x: 640, y: 286, label: "Cout" },
+      { id: "sum", typeId: "C-LED", x: 640, y: 186, label: "Sum" },
+      { id: "cout", typeId: "C-LED", x: 640, y: 286, label: "Cout" },
     ] as any;
     const wires = [
       { id: "w1", points: [148, 174, 300, 172] },
@@ -762,7 +762,7 @@ describe("memory and counter path labs", () => {
       { id: "a", typeId: "C-INPUT", x: 180, y: 200, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 180, y: 280, label: "B" },
       { id: "x", typeId: "C-XOR", x: 360, y: 220, label: "ROM" },
-      { id: "y", typeId: "C-OUTPUT", x: 520, y: 226, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 520, y: 226, label: "Y" },
     ] as any;
     const wires = [
       { id: "w1", points: [208, 214, 360, 232] },
@@ -824,7 +824,7 @@ describe("sequence detector", () => {
       { id: "n", typeId: "C-NOT", x: 320, y: 170 },
       { id: "r", typeId: "C-REGISTER", x: 320, y: 260, label: "prev" },
       { id: "and", typeId: "C-AND", x: 500, y: 200 },
-      { id: "y", typeId: "C-OUTPUT", x: 680, y: 206, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 680, y: 206, label: "Y" },
     ] as any;
     const wires = [
       { id: "w1", points: [168, 194, 320, 184] },
@@ -854,7 +854,7 @@ describe("traffic decode", () => {
       { id: "g", typeId: "C-AND", x: 440, y: 150 },
       { id: "y", typeId: "C-AND", x: 440, y: 250 },
       { id: "og", typeId: "C-OUTPUT", x: 620, y: 156, label: "G" },
-      { id: "oy", typeId: "C-OUTPUT", x: 620, y: 256, label: "Y" },
+      { id: "oy", typeId: "C-LED", x: 620, y: 256, label: "Y" },
       { id: "or", typeId: "C-OUTPUT", x: 620, y: 356, label: "R" },
     ] as any;
     const wires = [
@@ -898,7 +898,7 @@ describe("edge rise detector", () => {
       { id: "r", typeId: "C-REGISTER", x: 320, y: 260, label: "prev" },
       { id: "n", typeId: "C-NOT", x: 480, y: 250 },
       { id: "and", typeId: "C-AND", x: 500, y: 180 },
-      { id: "y", typeId: "C-OUTPUT", x: 680, y: 186, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 680, y: 186, label: "Y" },
     ] as any;
     const wires = [
       { id: "w1", points: [168, 194, 320, 272] },
@@ -921,7 +921,7 @@ describe("cmp-gt and setup-live", () => {
       { id: "b", typeId: "C-INPUT", x: 180, y: 280, label: "B" },
       { id: "n", typeId: "C-NOT", x: 340, y: 270 },
       { id: "and", typeId: "C-AND", x: 460, y: 220 },
-      { id: "y", typeId: "C-OUTPUT", x: 620, y: 226, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 620, y: 226, label: "Y" },
     ] as any;
     const wires = [
       { id: "w1", points: [208, 214, 460, 232] },
@@ -1126,7 +1126,7 @@ cout = (a1 and b1) or (t and c0)
       { id: "c", typeId: "C-CODE", x: 280, y: 180, label: "ADD2", code: src },
       { id: "s0", typeId: "C-OUTPUT", x: 520, y: 160, label: "S0" },
       { id: "s1", typeId: "C-OUTPUT", x: 520, y: 220, label: "S1" },
-      { id: "co", typeId: "C-OUTPUT", x: 520, y: 280, label: "Cout" },
+      { id: "co", typeId: "C-LED", x: 520, y: 280, label: "Cout" },
     ] as any;
     // wire by label proximity is not enough — netlist uses wire points to pins
     // Use direct pin geometry from layoutCodeBlock defaults: left inputs top-down, right outs
@@ -1262,7 +1262,7 @@ describe("alu-or and cache-hit", () => {
       { id: "x", typeId: "C-XOR", x: 280, y: 140 },
       { id: "o", typeId: "C-OR", x: 280, y: 240 },
       { id: "m", typeId: "C-MUX2", x: 460, y: 180, label: "sel" },
-      { id: "y", typeId: "C-OUTPUT", x: 640, y: 190, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 640, y: 190, label: "Y" },
     ] as any;
     const wires = [
       { id: "w1", points: [128, 154, 280, 152] },
@@ -1458,7 +1458,7 @@ y = (a and b) or (a and c) or (b and c)
       { id: "b", typeId: "C-INPUT", x: 100, y: 220, label: "B" },
       { id: "c", typeId: "C-INPUT", x: 100, y: 300, label: "C" },
       { id: "p", typeId: "C-CODE", x: cx, y: cy, label: "PLA", code: src },
-      { id: "y", typeId: "C-OUTPUT", x: 520, y: 200, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 520, y: 200, label: "Y" },
     ] as any;
     const wires = [
       { id: "w1", points: [128, 154, pin("a").x, pin("a").y] },
@@ -1864,7 +1864,7 @@ describe("honest RV assemble", () => {
     { id: "dmem", typeId: "C-CODE", x: 680, y: 260, label: "DMEM", code: "y=a" },
     { id: "wb", typeId: "C-CODE", x: 520, y: 260, label: "WB_MUX", code: "y=a" },
     { id: "a", typeId: "C-INPUT", x: 80, y: 200, label: "A" },
-    { id: "y", typeId: "C-OUTPUT", x: 840, y: 200, label: "Y" },
+    { id: "y", typeId: "C-LED", x: 840, y: 200, label: "Y" },
     { id: "buf", typeId: "C-BUF", x: 200, y: 200 },
   ] as any;
   const spineWires = [

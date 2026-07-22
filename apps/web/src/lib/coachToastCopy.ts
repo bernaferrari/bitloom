@@ -2,6 +2,12 @@
 import type { LocaleId } from "./i18n";
 
 const PT: Record<string, string> = {
+  "Full-adder lab — place XOR/AND/OR network for Sum & Cout LEDs, then lock prediction": "Lab somador completo — monte XOR/AND/OR para LEDs Sum e Cout, depois trave a previsão",
+  "Half-adder lab — place XOR→Sum LED and AND→Carry LED, then lock prediction": "Lab meio-somador — coloque XOR→LED Sum e AND→LED Carry, depois trave a previsão",
+  "Equality lab — place XNOR (or XOR→NOT), wire A·B → LED Y, lock prediction": "Lab igualdade — coloque XNOR (ou XOR→NOT), ligue A·B → LED Y, trave a previsão",
+  "Mux lab — place 2:1 MUX, wire A/B/S → LED Y, then lock prediction": "Lab mux — coloque MUX 2:1, ligue A/B/S → LED Y, depois trave a previsão",
+  "OR playground — place OR from Gates, wire A+B → LED Y": "Playground OR — coloque OR em Portas, ligue A+B → LED Y",
+  "AND lab — place AND from Gates, wire A·B → LED Y, then lock prediction": "Lab AND — coloque AND em Portas, ligue A·B → LED Y, depois trave a previsão",
   " · predict before run": " · preveja antes de rodar",
   " · Why? disabled": " · Por quê? desativado",
   "4-bit ALU written — testing…": "ALU 4 bits escrita — testando…",

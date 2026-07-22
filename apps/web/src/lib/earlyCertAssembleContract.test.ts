@@ -25,7 +25,7 @@ describe("early cert stranger assemble", () => {
     const io = [
       { id: "a", typeId: "C-INPUT", x: 200, y: 200, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 200, y: 280, label: "B" },
-      { id: "y", typeId: "C-OUTPUT", x: 480, y: 240, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 480, y: 240, label: "Y" },
     ];
     expect(needsAndAssemble("sf.and", io, [])).toBe(true);
     const p0 = andTextbookPlan(io)!;
@@ -40,7 +40,7 @@ describe("early cert stranger assemble", () => {
       { id: "a", typeId: "C-INPUT", x: 160, y: 180, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 160, y: 240, label: "B" },
       { id: "s", typeId: "C-INPUT", x: 160, y: 300, label: "S" },
-      { id: "y", typeId: "C-OUTPUT", x: 520, y: 230, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 520, y: 230, label: "Y" },
     ];
     expect(needsMuxAssemble("sf.mux21", muxIo, [])).toBe(true);
     const mp0 = muxTextbookPlan(muxIo)!;

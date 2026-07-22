@@ -99,9 +99,9 @@ if (kind === "or") {
     // I/O only — free-play OR matches MIT AND scaffold (learner places OR)
     placeComponent(binding, "C-INPUT", { x: 200, y: 200 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 200, y: 280 }, { label: "B" });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 238 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 560, y: 238 }, { label: "Y" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("OR playground — place OR from Gates, wire A+B → Y", configuredLocale()));
+    setStatus(coachToastCopy("OR playground — place OR from Gates, wire A+B → LED Y", configuredLocale()));
     host.armPlaceType?.("C-OR");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -114,7 +114,7 @@ if (kind === "code-and") {
     placeComponent(binding, "C-INPUT", { x: 160, y: 200 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 160, y: 280 }, { label: "B" });
     placeComponent(binding, "C-CODE", { x: 340, y: 220 }, { label: "CODE", code: src });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 234 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 560, y: 234 }, { label: "Y" });
     try {
       const box = layoutCodeBlock(parseCodeBlock(src));
       const cx = 340, cy = 220;
@@ -144,9 +144,9 @@ if (kind === "and") {
     // Predict scaffold: I/O only — learner places AND + wires (MIT build, not free pass).
     placeComponent(binding, "C-INPUT", { x: 200, y: 200 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 200, y: 280 }, { label: "B" });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 238 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 560, y: 238 }, { label: "Y" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("AND lab — place AND from Gates, wire A·B → Y, then lock prediction", configuredLocale()));
+    setStatus(coachToastCopy("AND lab — place AND from Gates, wire A·B → LED Y, then lock prediction", configuredLocale()));
     host.armPlaceType?.("C-AND");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -156,10 +156,10 @@ if (kind === "and") {
     // Predict scaffold: I/O only — learner builds XOR/AND half-adder.
     placeComponent(binding, "C-INPUT", { x: 180, y: 200 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 180, y: 300 }, { label: "B" });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 194 }, { label: "Sum" });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 294 }, { label: "Carry" });
+    placeComponent(binding, "C-LED", { x: 560, y: 194 }, { label: "Sum" });
+    placeComponent(binding, "C-LED", { x: 560, y: 294 }, { label: "Carry" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Half-adder lab — place XOR→Sum and AND→Carry, then lock prediction", configuredLocale()));
+    setStatus(coachToastCopy("Half-adder lab — place XOR→Sum LED and AND→Carry LED, then lock prediction", configuredLocale()));
     host.armPlaceType?.("C-XOR");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -778,11 +778,11 @@ if (kind === "full-add") {
     placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 100, y: 220 }, { label: "B" });
     placeComponent(binding, "C-INPUT", { x: 100, y: 300 }, { label: "Cin" });
-    placeComponent(binding, "C-OUTPUT", { x: 600, y: 166 }, { label: "Sum" });
-    placeComponent(binding, "C-OUTPUT", { x: 600, y: 286 }, { label: "Cout" });
+    placeComponent(binding, "C-LED", { x: 600, y: 166 }, { label: "Sum" });
+    placeComponent(binding, "C-LED", { x: 600, y: 286 }, { label: "Cout" });
     setSeededEmpty(true);
     host.armPlaceType?.("C-XOR");
-    setStatus(coachToastCopy("Full-adder lab — place XOR/AND/OR network for Sum & Cout, then lock prediction", configuredLocale()));
+    setStatus(coachToastCopy("Full-adder lab — place XOR/AND/OR network for Sum & Cout LEDs, then lock prediction", configuredLocale()));
     queueMicrotask(() => fitCircuitToView());
     refresh();
     return;
@@ -792,10 +792,10 @@ if (kind === "cmp-eq") {
     // Living scaffold: I/O only — learner builds equality with C-XNOR (XOR→NOT still valid).
     placeComponent(binding, "C-INPUT", { x: 180, y: 200 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 180, y: 280 }, { label: "B" });
-    placeComponent(binding, "C-OUTPUT", { x: 620, y: 228 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 620, y: 228 }, { label: "Y" });
     setSeededEmpty(true);
     host.armPlaceType?.("C-XNOR");
-    setStatus(coachToastCopy("Equality lab — place XNOR (or XOR→NOT), wire A·B → Y, lock prediction", configuredLocale()));
+    setStatus(coachToastCopy("Equality lab — place XNOR (or XOR→NOT), wire A·B → LED Y, lock prediction", configuredLocale()));
     queueMicrotask(() => fitCircuitToView());
     refresh();
     return;
@@ -848,9 +848,9 @@ if (kind === "mux21") {
     placeComponent(binding, "C-INPUT", { x: 160, y: 180 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 160, y: 240 }, { label: "B" });
     placeComponent(binding, "C-INPUT", { x: 160, y: 300 }, { label: "S" });
-    placeComponent(binding, "C-OUTPUT", { x: 560, y: 204 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 560, y: 204 }, { label: "Y" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Mux lab — place 2:1 MUX, wire A/B/S → Y, then lock prediction", configuredLocale()));
+    setStatus(coachToastCopy("Mux lab — place 2:1 MUX, wire A/B/S → LED Y, then lock prediction", configuredLocale()));
     host.armPlaceType?.("C-MUX2");
     queueMicrotask(() => fitCircuitToView());
     refresh();

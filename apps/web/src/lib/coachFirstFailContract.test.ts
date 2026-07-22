@@ -9,7 +9,7 @@ describe("first-fail coach (Steam review soft language)", () => {
       m,
       [
         { id: "a", typeId: "C-INPUT", x: 0, y: 0, label: "A" },
-        { id: "y", typeId: "C-OUTPUT", x: 80, y: 0, label: "Y" },
+        { id: "y", typeId: "C-LED", x: 80, y: 0, label: "Y" },
       ] as never[],
       [] as never[],
     );

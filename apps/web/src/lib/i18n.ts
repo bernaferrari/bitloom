@@ -771,6 +771,11 @@ export type MessageKey =
   | "canvas.tipWire"
   | "canvas.tipSelect"
   | "canvas.tipPalette"
+  | "canvas.peers"
+  | "canvas.paletteTitle"
+  | "canvas.versionsTitle"
+  | "canvas.probesTitle"
+  | "canvas.paletteP0"
   | "canvas.tipEmpty"
   | "coach.liveFaceTip"
   | "coach.dockTitle"
@@ -2295,6 +2300,11 @@ const en: Record<MessageKey, string> = {
   "canvas.tipSelect": 'Select: drag to move · double-click opens props',
   "canvas.tipPalette": 'Pick a part, then click the board. Prefer labeled I/O first — MIT boards start with ports, then gates.',
   "canvas.tipEmpty": 'Empty board — place I/O from the palette, then gates, then wire pin-to-pin. Predict before Test when the quest asks.',
+  "canvas.paletteP0": "P0 gates & I/O",
+  "canvas.probesTitle": "Probes",
+  "canvas.versionsTitle": "Versions",
+  "canvas.paletteTitle": "Palette",
+  "canvas.peers": "{n} peer(s)",
   "coach.dockTitle": 'Lab coach',
   "coach.tab.seq": 'Seq',
   "coach.tab.pipe": 'Pipe',
@@ -4034,6 +4044,11 @@ const ptBR: Record<MessageKey, string> = {
   "canvas.tipSelect": "Selecionar: arraste para mover · clique duplo abre props",
   "canvas.tipPalette": "Escolha uma peça e clique na placa. Prefira E/S rotulada primeiro — placas MIT começam por portas, depois portas lógicas.",
   "canvas.tipEmpty": "Placa vazia — coloque E/S da paleta, depois portas, depois fio pino a pino. Preveja antes de Testar quando a missão pedir.",
+  "canvas.paletteP0": "Portas P0 e E/S",
+  "canvas.probesTitle": "Sondas",
+  "canvas.versionsTitle": "Versões",
+  "canvas.paletteTitle": "Paleta",
+  "canvas.peers": "{n} peer(s)",
   "coach.dockTitle": "Coach de lab",
   "coach.tab.seq": "Seq",
   "coach.tab.pipe": "Pipe",

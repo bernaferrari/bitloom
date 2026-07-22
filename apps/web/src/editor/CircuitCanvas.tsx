@@ -75,7 +75,7 @@ export function CircuitCanvas(props: CircuitCanvasProps) {
   const [simValues, setSimValues] = createSignal<Record<string, Logic>>({});
   const [simRunning, setSimRunning] = createSignal(false);
   const [inputDrives, setInputDrives] = createSignal<Record<string, Logic>>({});
-  const [simNote, setSimNote] = createSignal("Sim idle");
+  const [simNote, setSimNote] = createSignal(t("status.simIdle", configuredLocale()));
   const [peers, setPeers] = createSignal<
     { clientID: number; name: string; color: string; x: number; y: number }[]
   >([]);
@@ -443,7 +443,7 @@ export function CircuitCanvas(props: CircuitCanvasProps) {
         <span class="cs-badge" data-canvas-status>{status()}</span>
         <span class="cs-badge" data-canvas-sim>{simNote()}</span>
         <span class="cs-badge" data-canvas-counts>
-          {components().length} parts · {wireCount()} wires
+          {t("status.partsWires", localeId()).replace("{p}", String(components().length)).replace("{w}", String(wireCount()))}
         </span>
         <span class="cs-badge" data-canvas-tool-tip>
           {tool() === "place"
@@ -453,15 +453,15 @@ export function CircuitCanvas(props: CircuitCanvasProps) {
               : t("canvas.tipSelect", localeId())}
         </span>
         <Show when={peers().length > 0}>
-          <span class="cs-badge">{peers().length} peer(s)</span>
+          <span class="cs-badge">{t("canvas.peers", localeId()).replace("{n}", String(peers().length))}</span>
         </Show>
       </div>
 
       <div class="editor-body">
         <aside class="cs-panel palette" aria-label={t("canvas.paletteAria", localeId())}>
-          <h2>Palette</h2>
+          <h2>{t("canvas.paletteTitle", localeId())}</h2>
           <p class="cs-muted" style={{ margin: "0 0 0.5rem", "font-size": "0.8rem" }}>
-            P0 gates &amp; I/O
+            {t("canvas.paletteP0", localeId())}
           </p>
           <p class="cs-muted" style={{ margin: "0 0 0.5rem", "font-size": "0.75rem" }} data-canvas-palette-tip>
             {t("canvas.tipPalette", localeId())}
@@ -488,7 +488,7 @@ export function CircuitCanvas(props: CircuitCanvasProps) {
             </For>
           </ul>
           <Show when={versions().length > 0}>
-            <h2 style={{ "margin-top": "1rem" }}>Versions</h2>
+            <h2 style={{ "margin-top": "1rem" }}>{t("canvas.versionsTitle", localeId())}</h2>
             <ul class="palette-list">
               <For each={versions()}>
                 {(v) => (
@@ -520,7 +520,7 @@ export function CircuitCanvas(props: CircuitCanvasProps) {
           </Show>
 <Show when={simRunning()}>
             <div class="probe-panel" aria-live="polite">
-              <strong>Probes</strong>
+              <strong>{t("canvas.probesTitle", localeId())}</strong>
               <ul>
                 <For each={Object.entries(simValues()).slice(0, 24)}>
                   {([node, val]) => (

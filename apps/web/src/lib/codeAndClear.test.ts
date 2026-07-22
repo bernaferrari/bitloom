@@ -19,7 +19,7 @@ function board(code: string) {
     { id: "a", typeId: "C-INPUT", x: 160, y: 200, label: "A" },
     { id: "b", typeId: "C-INPUT", x: 160, y: 280, label: "B" },
     { id: "c", typeId: "C-CODE", x: cx, y: cy, label: "CODE", code },
-    { id: "y", typeId: "C-OUTPUT", x: 560, y: 234, label: "Y" },
+    { id: "y", typeId: "C-LED", x: 560, y: 234, label: "Y" },
   ] as never[];
   const pa = pin("a"), pb = pin("b"), py = pin("y");
   const wires = [

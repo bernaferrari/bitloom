@@ -16,7 +16,7 @@ describe("cert mid seeds", () => {
       { id: "b", typeId: "C-INPUT", x: 180, y: 280, label: "B" },
       { id: "x", typeId: "C-XOR", x: 360, y: 220, label: "" },
       { id: "n", typeId: "C-NOT", x: 480, y: 228, label: "" },
-      { id: "y", typeId: "C-OUTPUT", x: 620, y: 228, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 620, y: 228, label: "Y" },
     ] as never[];
     const wires = [
       W("w1", [{ x: 208, y: 214 }, { x: 360, y: 232 }]),
@@ -41,7 +41,7 @@ describe("cert mid seeds", () => {
       { id: "a", typeId: "C-INPUT", x: 160, y: 200, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 160, y: 280, label: "B" },
       { id: "code", typeId: "C-CODE", x: cx, y: cy, label: "CODE", code: src },
-      { id: "y", typeId: "C-OUTPUT", x: 560, y: 234, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 560, y: 234, label: "Y" },
     ] as never[];
     const pa = pin("a"), pb = pin("b"), py = pin("y");
     const wires = [

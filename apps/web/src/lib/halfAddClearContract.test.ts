@@ -36,8 +36,8 @@ describe("half-add cert spine contract", () => {
       { id: "b", typeId: "C-INPUT", x: 180, y: 300, label: "B" },
       { id: "x", typeId: "C-XOR", x: 360, y: 200, label: "" },
       { id: "g", typeId: "C-AND", x: 360, y: 300, label: "" },
-      { id: "s", typeId: "C-OUTPUT", x: 560, y: 194, label: "Sum" },
-      { id: "c", typeId: "C-OUTPUT", x: 560, y: 294, label: "Carry" },
+      { id: "s", typeId: "C-LED", x: 560, y: 194, label: "Sum" },
+      { id: "c", typeId: "C-LED", x: 560, y: 294, label: "Carry" },
     ] as never[];
 
     // Wire arm only after AND exists (not on first XOR alone)

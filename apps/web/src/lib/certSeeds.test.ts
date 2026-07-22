@@ -16,7 +16,7 @@ describe("cert living seed geometries", () => {
       { id: "b", typeId: "C-INPUT", x: 160, y: 240, label: "B" },
       { id: "s", typeId: "C-INPUT", x: 160, y: 300, label: "S" },
       { id: "m", typeId: "C-MUX2", x: 360, y: 196, label: "" },
-      { id: "y", typeId: "C-OUTPUT", x: 560, y: 204, label: "Y" },
+      { id: "y", typeId: "C-LED", x: 560, y: 204, label: "Y" },
     ] as never[];
     const wires = [
       W("w1", [{ x: 188, y: 194 }, { x: 300, y: 194 }, { x: 300, y: 206 }, { x: 360, y: 206 }]),
@@ -36,8 +36,8 @@ describe("cert living seed geometries", () => {
       { id: "b", typeId: "C-INPUT", x: 180, y: 300, label: "B" },
       { id: "x", typeId: "C-XOR", x: 360, y: 188, label: "" },
       { id: "and", typeId: "C-AND", x: 360, y: 288, label: "" },
-      { id: "sum", typeId: "C-OUTPUT", x: 560, y: 194, label: "Sum" },
-      { id: "c", typeId: "C-OUTPUT", x: 560, y: 294, label: "Carry" },
+      { id: "sum", typeId: "C-LED", x: 560, y: 194, label: "Sum" },
+      { id: "c", typeId: "C-LED", x: 560, y: 294, label: "Carry" },
     ] as never[];
     // pins: A out 208,214; B 208,314; XOR a 360,200 b 360,216 y 408,208; AND a 360,300 b 360,316 y 408,308
     const wires = [
@@ -63,8 +63,8 @@ describe("cert living seed geometries", () => {
       { id: "a0", typeId: "C-AND", x: 280, y: 240, label: "" },
       { id: "a1", typeId: "C-AND", x: 280, y: 320, label: "" },
       { id: "o", typeId: "C-OR", x: 440, y: 280, label: "" },
-      { id: "sum", typeId: "C-OUTPUT", x: 600, y: 166, label: "Sum" },
-      { id: "cout", typeId: "C-OUTPUT", x: 600, y: 286, label: "Cout" },
+      { id: "sum", typeId: "C-LED", x: 600, y: 166, label: "Sum" },
+      { id: "cout", typeId: "C-LED", x: 600, y: 286, label: "Cout" },
     ] as never[];
     const wires = [
       W("w1", [{ x: 128, y: 154 }, { x: 280, y: 152 }]),
