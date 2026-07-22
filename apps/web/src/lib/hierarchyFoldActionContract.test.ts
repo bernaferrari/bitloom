@@ -18,8 +18,10 @@ describe("hierarchy fold action", () => {
     expect(window).toMatch(/status\.hierarchyFoldHint/);
   });
 
-  it("default folded module name is localized", () => {
+  it("default sealed chip name is localized Make Chip chrome", () => {
     expect(app).toMatch(/status\.moduleName/);
-    expect(t("status.moduleName", "pt-BR")).toMatch(/Módulo/);
+    expect(t("status.moduleName", "en")).toMatch(/Chip/i);
+    expect(t("status.moduleName", "pt-BR")).toMatch(/Chip/i);
+    expect(t("menu.foldModule", "en")).toBe("Make Chip");
   });
 });

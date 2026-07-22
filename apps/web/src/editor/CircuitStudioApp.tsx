@@ -389,6 +389,11 @@ import {
   type DemandProfile,
 } from "../lib/demandDial";
 import {
+  isLivingEmitterType,
+  sampleLivingDevice,
+  type LivingEmitter,
+} from "../lib/livingDevice";
+import {
   NORTH_STAR,
   VIZ_LENSES,
   type VizLens,
@@ -921,14 +926,38 @@ export function CircuitStudio(props: CircuitStudioProps) {
   /** Living Device demand dial — display-first factory pressure. */
   const [demandLevel, setDemandLevel] = createSignal<DemandLevel>(1);
   const demand = createMemo(() => demandProfile(demandLevel()));
-  const demandSatisfied = createMemo(() => {
-    const th = throughput();
-    const d = demand();
-    // Until a real pixel pipeline exists, treat sustained sim cps as a proxy capacity.
-    const approxPxPerCycle = Math.max(1, Math.floor((d.resolution * d.resolution) / 64));
-    const measured = th ? estimatePixelHz(th.cps, approxPxPerCycle) : 0;
-    return demandMet(d, measured);
+  const livingEmitters = createMemo((): LivingEmitter[] => {
+    const comps = components();
+    const pinMap = nodeByCompPin();
+    const out: LivingEmitter[] = [];
+    for (const c of comps) {
+      if (!isLivingEmitterType(c.typeId)) continue;
+      const nodeKey =
+        pinMap[`${c.id}.a`] ??
+        pinMap[`${c.id}.A`] ??
+        pinMap[`${c.id}.in`] ??
+        pinMap[`${c.id}.y`] ??
+        undefined;
+      out.push({
+        id: String(c.id),
+        typeId: c.typeId,
+        x: Number(c.x) || 0,
+        y: Number(c.y) || 0,
+        nodeKey,
+      });
+    }
+    return out;
   });
+  const livingDevice = createMemo(() =>
+    sampleLivingDevice({
+      profile: demand(),
+      emitters: livingEmitters(),
+      values: simValues() as Record<string, string>,
+      cps: throughput()?.cps ?? 0,
+      simRunning: simRunning(),
+    }),
+  );
+  const demandSatisfied = createMemo(() => livingDevice().flowing);
 
   let thrWindow = { t0: 0, cycles: 0, toggles: 0 };
   const [missionCheck, setMissionCheck] = createSignal<MissionCheck | null>(null);
@@ -7474,11 +7503,20 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     }
     setStatus(
       promoted > 0
-        ? t("status.foldedPorts", localeId())
+        ? t("status.makeChipSealedPorts", localeId())
             .replace("{name}", result.childName)
             .replace("{n}", String(promoted))
-        : t("status.foldedOpen", localeId()).replace("{name}", result.childName),
+        : t("status.makeChipSealed", localeId()).replace("{name}", result.childName),
     );
+    // Seal celebration — first-class Make Chip moment for the factory loop.
+    try {
+      const sealMsg = `${t("toast.makeChipGoal", localeId())} · ${t("toast.makeChipBlurb", localeId()).replace("{name}", result.childName)}`;
+      setNextUnlockToast(sealMsg);
+      window.setTimeout(() => setNextUnlockToast(null), 4800);
+    } catch {
+      /* toast rail optional */
+    }
+
     track({ type: "module_fold", count: result.componentCount });
     try {
       patchFoundry(
@@ -12513,17 +12551,54 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               </span>
             </div>
             <p class="cs-living-device__blurb">{t("living.deviceBlurb", localeId())}</p>
+            <div
+              class="cs-living-matrix"
+              data-living-matrix
+              role="img"
+              aria-label={t("living.matrixAria", localeId())}
+              style={{
+                "--living-grid": String(livingDevice().grid),
+              }}
+            >
+              <For each={livingDevice().cells}>
+                {(cell) => (
+                  <i
+                    class={`cs-living-cell${cell.lit ? " is-lit" : ""}${cell.emitterId ? "" : " is-empty"}`}
+                    data-living-cell
+                    data-lit={cell.lit ? "1" : "0"}
+                    data-empty={cell.emitterId ? "0" : "1"}
+                    title={
+                      cell.emitterId
+                        ? `${cell.emitterId}: ${cell.lit ? t("living.lit", localeId()) : t("living.dark", localeId())}`
+                        : t("living.emptySocket", localeId())
+                    }
+                  />
+                )}
+              </For>
+            </div>
+            <div class="cs-metrics-row">
+              <span>{t("living.coverage", localeId())}</span>
+              <span data-living-coverage>
+                {t("living.coverageDetail", localeId())
+                  .replace("{have}", String(livingDevice().emitterCount))
+                  .replace("{need}", String(livingDevice().socketsNeeded))}
+              </span>
+            </div>
             <div class="cs-metrics-row">
               <span>{t("living.demandLabel", localeId())}</span>
               <span data-demand-level>{demand().level}</span>
             </div>
             <div class="cs-metrics-row">
-              <span>{t("living.resolution", localeId()).replace("{n}", String(demand().resolution)).replace("{n}", String(demand().resolution))}</span>
+              <span>
+                {t("living.resolution", localeId())
+                  .replace("{n}", String(demand().resolution))
+                  .replace("{n}", String(demand().resolution))}
+              </span>
               <span>{t("living.refresh", localeId()).replace("{n}", String(demand().refreshHz))}</span>
             </div>
             <div class="cs-metrics-row">
               <span>{t("living.colorDepth", localeId()).replace("{n}", String(demand().colorBits))}</span>
-              <span>{demand().pixelHz.toLocaleString()} px·Hz</span>
+              <span data-living-pxhz>{Math.round(livingDevice().measuredPixelHz).toLocaleString()} px·Hz</span>
             </div>
             <div class="cs-living-device__actions">
               <button

@@ -1,0 +1,160 @@
+/**
+ * Living Device — maps board emitters (LED / PIXEL / OUTPUT) onto the
+ * Demand Dial grid so display pressure is visible and measurable.
+ */
+import type { DemandProfile } from "./demandDial";
+import { demandMet, estimatePixelHz } from "./demandDial";
+
+export type LivingLogic = "0" | "1" | "X" | "Z" | string;
+
+export type LivingEmitter = {
+  id: string;
+  typeId: string;
+  x: number;
+  y: number;
+  /** Optional pin/node key into sim values. */
+  nodeKey?: string;
+};
+
+export type LivingCell = {
+  /** Emitter id when mapped; null = empty socket (starved coverage). */
+  emitterId: string | null;
+  lit: boolean;
+  value: LivingLogic | null;
+};
+
+export type LivingDeviceSnapshot = {
+  /** UI grid edge (capped for legibility). */
+  grid: number;
+  /** Demand-native resolution edge. */
+  demandResolution: number;
+  cells: LivingCell[];
+  emitterCount: number;
+  litCount: number;
+  /** How many sockets the current demand tier wants lit-capable. */
+  socketsNeeded: number;
+  /** Emitters covering sockets (capped at socketsNeeded). */
+  coverage: number;
+  /** True when enough emitters exist for this demand tier. */
+  coverageMet: boolean;
+  /** Throughput-style score used with demandMet(). */
+  measuredPixelHz: number;
+  flowing: boolean;
+};
+
+const EMITTER_TYPES = new Set(["C-LED", "C-PIXEL", "C-OUTPUT"]);
+
+/** Cap on-screen matrix so 128× demand still fits a calm HUD. */
+export const LIVING_GRID_CAP = 16;
+
+export function isLivingEmitterType(typeId: string): boolean {
+  return EMITTER_TYPES.has(typeId);
+}
+
+export function sortEmitters(emitters: LivingEmitter[]): LivingEmitter[] {
+  return emitters.slice().sort((a, b) => (a.y - b.y) || (a.x - b.x) || a.id.localeCompare(b.id));
+}
+
+/**
+ * Resolve a sim value for an emitter using explicit node key, then id-prefix scan.
+ */
+export function resolveEmitterValue(
+  emitter: LivingEmitter,
+  values: Record<string, LivingLogic> | null | undefined,
+): LivingLogic | null {
+  if (!values) return null;
+  if (emitter.nodeKey && emitter.nodeKey in values) return values[emitter.nodeKey] ?? null;
+  const direct = values[emitter.id];
+  if (direct != null) return direct;
+  // Common engine keys: `${id}.a`, `${id}:a`, label pins
+  const hit = Object.keys(values).find(
+    (k) => k === emitter.id || k.startsWith(`${emitter.id}.`) || k.startsWith(`${emitter.id}:`),
+  );
+  return hit ? (values[hit] ?? null) : null;
+}
+
+export function isLitValue(v: LivingLogic | null | undefined): boolean {
+  if (v == null) return false;
+  return v === "1" || v === 1 || v === "true" || v === true as unknown as string;
+}
+
+export function socketsForDemand(profile: DemandProfile): number {
+  const full = Math.max(1, profile.resolution * profile.resolution);
+  // Soft coverage ladder: empty sockets still visualize pressure, but Act I does not
+  // require dropping 64 discrete LEDs before the first Make Chip.
+  const softByLevel = [1, 8, 16, 32, 64, 64] as const;
+  const soft = softByLevel[Math.max(0, Math.min(5, profile.level))] ?? full;
+  return Math.min(full, soft, LIVING_GRID_CAP * LIVING_GRID_CAP);
+}
+
+export function gridEdgeForDemand(profile: DemandProfile): number {
+  // Visual matrix follows demand resolution (capped). Coverage uses the soft ladder.
+  return Math.max(1, Math.min(LIVING_GRID_CAP, profile.resolution));
+}
+
+export function sampleLivingDevice(args: {
+  profile: DemandProfile;
+  emitters: LivingEmitter[];
+  values?: Record<string, LivingLogic> | null;
+  /** Sim cycles/sec proxy from throughput HUD; 0 if idle. */
+  cps?: number;
+  simRunning?: boolean;
+}): LivingDeviceSnapshot {
+  const profile = args.profile;
+  const sorted = sortEmitters(args.emitters.filter((e) => isLivingEmitterType(e.typeId)));
+  const socketsNeeded = socketsForDemand(profile);
+  const grid = gridEdgeForDemand(profile);
+  const cellCount = grid * grid;
+  const values = args.values ?? null;
+
+  const cells: LivingCell[] = [];
+  let litCount = 0;
+  for (let i = 0; i < cellCount; i++) {
+    const em = sorted[i];
+    if (!em) {
+      cells.push({ emitterId: null, lit: false, value: null });
+      continue;
+    }
+    const value = resolveEmitterValue(em, values);
+    const lit = isLitValue(value);
+    if (lit) litCount += 1;
+    cells.push({ emitterId: em.id, lit, value });
+  }
+
+  const coverage = Math.min(sorted.length, socketsNeeded);
+  const coverageMet = sorted.length >= socketsNeeded;
+
+  // Soft demand target: sockets × refresh (not full resolution²) so Act I stays fair.
+  const targetPixelHz = Math.max(1, socketsNeeded * profile.refreshHz);
+  const pixelsPerCycle = Math.max(1, coverage);
+  const cps = Math.max(0, args.cps ?? 0);
+  let measuredPixelHz = 0;
+  if (args.simRunning && cps > 0) {
+    measuredPixelHz = estimatePixelHz(cps, pixelsPerCycle);
+  } else if (coverageMet) {
+    // Preview: fabric in place counts as meeting refresh until sim proves otherwise.
+    measuredPixelHz = targetPixelHz;
+  } else {
+    measuredPixelHz = estimatePixelHz(profile.refreshHz, coverage);
+  }
+
+  // Flowing: enough emitters for this tier. While sim runs, also require the soft target.
+  const glowing = !args.simRunning || litCount > 0 || cps > 0;
+  const flowing =
+    coverageMet &&
+    glowing &&
+    (args.simRunning ? measuredPixelHz + 1e-6 >= targetPixelHz : true);
+
+  return {
+    grid,
+    demandResolution: profile.resolution,
+    cells,
+    emitterCount: sorted.length,
+    litCount,
+    socketsNeeded,
+    coverage,
+    coverageMet,
+    measuredPixelHz,
+    flowing,
+  };
+}

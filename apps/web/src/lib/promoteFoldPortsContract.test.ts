@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -11,6 +10,6 @@ describe("fold promotes ports", () => {
   it("foldModule calls promoteFoldPorts when child has I/O", () => {
     expect(app).toMatch(/promoteFoldPorts/);
     expect(app).toMatch(/childHasIoPorts/);
-    expect(app).toContain('status.foldedPorts');
+    expect(app).toMatch(/status\.makeChipSealedPorts|status\.foldedPorts/);
   });
 });

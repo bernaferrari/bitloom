@@ -1632,6 +1632,17 @@ export type MessageKey =
   | "living.colorDepth"
   | "living.makeChipTip"
   | "home.loopFactory"
+  | "living.coverage"
+  | "living.coverageDetail"
+  | "living.matrixAria"
+  | "living.emptySocket"
+  | "living.lit"
+  | "living.dark"
+  | "status.makeChipSealed"
+  | "status.makeChipSealedPorts"
+  | "status.chipName"
+  | "toast.makeChipGoal"
+  | "toast.makeChipBlurb"
 
 | "agent.logRejected";
 
@@ -1681,9 +1692,9 @@ const en: Record<MessageKey, string> = {
   "status.codeDetail": "{detail}",
   "status.codeOk": "{detail}",
 
-  "status.foldedOpen": "Folded · {name} — double-click to open",
+  "status.foldedOpen": "Make Chip · sealed {name} — double-click to open",
 
-  "status.foldedPorts": "Folded · {name} — {n} ports promoted · double-click to open",
+  "status.foldedPorts": "Make Chip · sealed {name} — {n} ports promoted · double-click to open",
 
   "lock.generic": 'Locked',
   "mission.prereqSoftGapHint": "still playable; expect a bumpier fight.",
@@ -1931,7 +1942,7 @@ const en: Record<MessageKey, string> = {
   "status.armedModule": 'Armed module {ref}',
   "status.armModule": 'Arm module {ref}',
   "status.foldRelief": 'Fold relief',
-  "status.moduleName": 'Module {n}',
+  "status.moduleName": 'Chip {n}',
   "status.addClock": 'Add clock',
   "status.ready": 'Ready',
   "status.stampWidth": 'Stamp width',
@@ -2850,6 +2861,17 @@ const en: Record<MessageKey, string> = {
   "living.refresh": "{n} Hz",
   "living.colorDepth": "{n}-bit color",
   "living.makeChipTip": "When it works, Make Chip and stamp it into a larger machine.",
+  "toast.makeChipBlurb": "{name} is now a reusable machine — stamp it to scale.",
+  "toast.makeChipGoal": "Chip sealed",
+  "status.chipName": "Chip {n}",
+  "status.makeChipSealedPorts": "Make Chip · sealed {name} · {n} ports — double-click to open",
+  "status.makeChipSealed": "Make Chip · sealed {name} — stamp it from the foundry floor",
+  "living.dark": "off",
+  "living.lit": "on",
+  "living.emptySocket": "empty",
+  "living.matrixAria": "Living Device pixel matrix",
+  "living.coverageDetail": "{have}/{need} emitters",
+  "living.coverage": "Display fabric",
   "home.loopFactory": "Build → watch → demand → redesign → Make Chip → scale",
   "share.localOnlySteam": 'Local-only data. Steam maps achievements via steam/achievements.map.json.',
   "share.structuralVhdl": 'Structural VHDL',
@@ -3404,9 +3426,9 @@ const ptBR: Record<MessageKey, string> = {
   "status.codeDetail": "{detail}",
   "status.codeOk": "{detail}",
 
-  "status.foldedOpen": "Dobrado · {name} — clique duplo para abrir",
+  "status.foldedOpen": "Make Chip · selou {name} — clique duplo para abrir",
 
-  "status.foldedPorts": "Dobrado · {name} — {n} portas promovidas · clique duplo para abrir",
+  "status.foldedPorts": "Make Chip · selou {name} — {n} portas promovidas · clique duplo para abrir",
 
   "lock.generic": "Bloqueado",
   "mission.prereqSoftGapHint": "ainda jogável; espere uma luta mais dura.",
@@ -3654,7 +3676,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.armedModule": "Módulo armado {ref}",
   "status.armModule": "Armar módulo {ref}",
   "status.foldRelief": "Alívio de dobra",
-  "status.moduleName": "Módulo {n}",
+  "status.moduleName": "Chip {n}",
   "status.addClock": "Adicionar clock",
   "status.ready": "Pronto",
   "status.stampWidth": "Carimbar largura",
@@ -4565,6 +4587,17 @@ const ptBR: Record<MessageKey, string> = {
   "living.refresh": "{n} Hz",
   "living.colorDepth": "cor {n} bits",
   "living.makeChipTip": "Quando funcionar, Make Chip e carimbe numa máquina maior.",
+  "toast.makeChipBlurb": "{name} agora é uma máquina reutilizável — carimbe para escalar.",
+  "toast.makeChipGoal": "Chip selado",
+  "status.chipName": "Chip {n}",
+  "status.makeChipSealedPorts": "Make Chip · selou {name} · {n} portas — clique duplo para abrir",
+  "status.makeChipSealed": "Make Chip · selou {name} — carimbe no piso da fundição",
+  "living.dark": "apagado",
+  "living.lit": "aceso",
+  "living.emptySocket": "vazio",
+  "living.matrixAria": "Matriz de pixels do Dispositivo Vivo",
+  "living.coverageDetail": "{have}/{need} emissores",
+  "living.coverage": "Tecido do display",
   "home.loopFactory": "Construa → observe → demanda → redesenhe → Make Chip → escale",
   "share.localOnlySteam": "Dados só locais. Steam mapeia conquistas via steam/achievements.map.json.",
   "share.structuralVhdl": "VHDL estrutural",

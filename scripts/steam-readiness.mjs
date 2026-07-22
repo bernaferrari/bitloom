@@ -394,6 +394,7 @@ try {
     "apps/web/src/lib/brandI18nContract.test.ts",
     "apps/web/src/lib/signalFoundryLoopContract.test.ts",
     "apps/web/src/lib/demandDial.test.ts",
+    "apps/web/src/lib/livingDevice.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
