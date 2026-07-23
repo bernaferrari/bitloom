@@ -409,6 +409,7 @@ try {
     "apps/web/src/lib/qualityBarFactoryLoopContract.test.ts",
     "apps/web/src/lib/deckFactoryLoopChecklistContract.test.ts",
     "apps/web/src/lib/pauseFactoryTipContract.test.ts",
+    "apps/web/src/lib/homeWelcomeFactoryTipContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
