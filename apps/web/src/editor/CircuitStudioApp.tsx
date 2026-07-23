@@ -5940,7 +5940,6 @@ function exportGit() {
   function askWhy() {
     // Prefer selected component output net, else first probe
     const one = selectedOne();
-    const names = signalNames();
     let node: string | null = null;
     if (one) {
       const pinMap = nodeByCompPin();
@@ -5967,6 +5966,113 @@ function exportGit() {
     setInspectorTab("debug");
     setRightPanelOpen(true);
     setStatus(t("status.whyCausal", localeId()));
+  }
+
+  /** Map a mission I/O label to a board component id (inputs or living emitters). */
+  function componentIdByLabel(
+    label: string,
+    kinds: ReadonlySet<string>,
+  ): string | null {
+    if (!binding) return null;
+    const want = label.toUpperCase();
+    for (const c of listComponents(binding)) {
+      if (!kinds.has(c.typeId)) continue;
+      if (String((c as { label?: string }).label ?? "").toUpperCase() === want) {
+        return String(c.id);
+      }
+    }
+    return null;
+  }
+
+  /** Resolve the net feeding a labeled output/LED so Why can explain the miss. */
+  function resolveLabeledEmitterNode(label: string): string | null {
+    if (!binding) return null;
+    const pinMap = nodeByCompPin();
+    const id = componentIdByLabel(
+      label,
+      new Set(["C-OUTPUT", "C-LED", "C-PIXEL", "C-BITBAR"]),
+    );
+    if (id) {
+      const keys = Object.keys(pinMap).filter((k) => k.startsWith(`${id}.`));
+      const prefer =
+        keys.find((k) => /\.(a|d|in|y|q)$/i.test(k)) ?? keys[0] ?? null;
+      if (prefer) return pinMap[prefer] ?? null;
+    }
+    const want = label.toUpperCase();
+    const row = probeRows().find(
+      (r) =>
+        String(r.name ?? "").toUpperCase() === want ||
+        String(r.node ?? "").toUpperCase() === want,
+    );
+    return row?.node ?? null;
+  }
+
+  /**
+   * Fail toast → Why: replay the failing input vector on Living Device inputs,
+   * then open causal explain on the first bad output net (MIT-style debug).
+   */
+  function askWhyOnFail(outLabel?: string) {
+    const ck = missionCheck();
+    const trace = lastFailTrace();
+    const failIn = ck?.failIn ?? trace?.inn;
+    if (failIn && binding) {
+      const inputKinds = new Set(["C-INPUT", "C-BUTTON", "C-CLOCK", "C-CLOCKEN"]);
+      const next = { ...inputDrives() };
+      let applied = false;
+      for (const [lab, bit] of Object.entries(failIn)) {
+        if (bit !== "0" && bit !== "1") continue;
+        const id = componentIdByLabel(lab, inputKinds);
+        if (!id) continue;
+        next[id] = bit as Logic;
+        applied = true;
+      }
+      if (applied) setInputDrives(next);
+    }
+
+    if (!simRunning()) setSimRunning(true);
+    try {
+      runSim();
+    } catch {
+      /* */
+    }
+
+    const outs =
+      outLabel != null && outLabel.length > 0
+        ? [outLabel]
+        : (ck?.failOutputs ?? trace?.outs ?? []);
+    let node: string | null = null;
+    let hitLabel: string | null = null;
+    for (const o of outs) {
+      node = resolveLabeledEmitterNode(o);
+      if (node) {
+        hitLabel = o;
+        const id = componentIdByLabel(
+          o,
+          new Set(["C-OUTPUT", "C-LED", "C-PIXEL", "C-BITBAR"]),
+        );
+        if (id) setSelectedIds([id]);
+        break;
+      }
+    }
+
+    if (!node) {
+      askWhy();
+      setStatus(t("status.checkFailingRow", localeId()));
+      return;
+    }
+
+    inspectNode(node);
+    setInspectorTab("debug");
+    setRightPanelOpen(true);
+    const row = ck?.failRow ?? trace?.row;
+    setStatus(
+      row != null
+        ? t("status.failingVectorRow", localeId()).replace(
+            "{n}",
+            String(row + 1),
+          ) + (hitLabel ? ` · ${hitLabel}` : "")
+        : t("status.whyCausal", localeId()),
+    );
   }
 
   function crystallizeUnlock(id: Parameters<typeof crystallize>[1]) {
@@ -12034,19 +12140,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       type="button"
                       class="cs-btn cs-btn--sm"
                       data-fail-open-why
-                      onClick={() => {
-                        setInspectorTab("debug");
-                        setRightPanelOpen(true);
-                        if (!simRunning()) setSimRunning(true);
-                        queueMicrotask(() => {
-                          try {
-                            runSim();
-                          } catch {
-                            /* */
-                          }
-                        });
-                        setStatus(t("status.checkFailingRow", localeId()));
-                      }}
+                      onClick={() => askWhyOnFail()}
                     >
                       {t("chrome.whyPanel", localeId())}
                     </button>
@@ -12075,9 +12169,15 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   <div class="mt-1 flex flex-wrap gap-1" data-fail-vectors>
                     <For each={missionCheck()!.failOutputs!}>
                       {(out) => (
-                        <span class="cs-chip cs-chip--xs" data-fail-vector={out}>
+                        <button
+                          type="button"
+                          class="cs-chip cs-chip--xs"
+                          data-fail-vector={out}
+                          title={t("chrome.whyPanel", localeId())}
+                          onClick={() => askWhyOnFail(out)}
+                        >
                           {t("fail.vectorBad", localeId()).replace("{out}", out)}
-                        </span>
+                        </button>
                       )}
                     </For>
                     <Show when={missionCheck()?.failIn}>
@@ -12107,19 +12207,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     type="button"
                     class="cs-btn cs-btn--sm"
                     data-fail-open-why
-                    onClick={() => {
-                      setInspectorTab("debug");
-                      setRightPanelOpen(true);
-                      if (!simRunning()) setSimRunning(true);
-                      queueMicrotask(() => {
-                        try {
-                          runSim();
-                        } catch {
-                          /* */
-                        }
-                      });
-                      setStatus(t("status.checkFailingRow", localeId()));
-                    }}
+                    onClick={() => askWhyOnFail()}
                   >
                     {t("chrome.whyPanel", localeId())}
                   </button>
