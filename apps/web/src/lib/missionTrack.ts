@@ -68,11 +68,11 @@ export function missionTrackI18nKey(track: MissionTrack): "track.build" | "track
 export function missionWantsSeqLabels(m: MissionTrackInput | null | undefined): boolean {
   if (!m) return false;
   const blob = `${m.id ?? ""} ${m.title ?? ""} ${m.scaffold ?? ""} ${m.kind ?? ""}`.toLowerCase();
-  if (/g1\.seq\.|seq\.|setup_hold|setup-hold|flip|latch|counter|edge|fsm|jk|sr\b|shift|regfile|timing|gray|ring|uart|mutex|traffic|door|dff|tff/.test(blob)) {
+  if (/g1\.seq\.|seq\.|seq-?\d|seq10|setup_hold|setup-hold|setup-live|setup|hold|capture|flip|latch|counter|edge|fsm|jk|sr\b|shift|regfile|timing|gray|ring|uart|mutex|traffic|door|dff|tff|meta-sync|two.?flops/.test(blob)) {
     return true;
   }
   // RUN-track sequential commissions often omit "seq" in the id
-  if (missionTrackOf(m) === "run" && /clock|state|register|hold|sample/.test(blob)) {
+  if (missionTrackOf(m) === "run" && /clock|state|register|hold|sample|capture|edge/.test(blob)) {
     return true;
   }
   return false;
@@ -84,7 +84,7 @@ export function missionWantsPinValues(m: MissionTrackInput | null | undefined): 
   if (missionWantsSeqLabels(m)) return true;
   const blob = `${m.id ?? ""} ${m.title ?? ""}`.toLowerCase();
   // Half/full add, compare, ripple — need S/Cout intermediate nets visible.
-  if (/half-?add|full-?add|adder|g1\.arith|sf\.add|sf\.half|sf\.full|sf\.cmp|ripple|carry|mux|sf\.mux|g1\.bool\.mux|branch-pc|kmap|sf\.kmap|g1\.bool\.kmap|sop|pla|sr-?nor|jk-?ff|latch|sf\.sr|sf\.jk|g1\.seq\.sr|g1\.seq\.jk|counter|sf\.counter|nand|de.?morgan|gate1-boss|sf\.and|gray|sf\.gray|fsm|sf\.fsm|traffic|door|seq10|cla|lookahead|sf\.cla|sf\.alu|pri|priority|encoder|arbiter|majority|pla-sop|sf\.pri|sf\.pla|sf\.dec|mutex|one-?hot|delay|tcd|tpd|shift2|sf\.shift|sf\.mutex|sf\.delay|cmos|sf\.cmos|mem-bit|write-?enable|sf\.mem|sf\.reg-hold|ring|uart|handshake|valid|ready|regfile|sf\.ring|sf\.hs|sf\.regfile|cpi|hazard|datapath|rv32i|sf\.cpi|sf\.datapath|sf\.pipe|sf\.rv|rom|lut|sf\.rom|bits|sf\.bits|sf\.rv|decode|cache|sf\.cache|voltage|ttl|levels|sf\.voltage/.test(blob)) {
+  if (/half-?add|full-?add|adder|g1\.arith|sf\.add|sf\.half|sf\.full|sf\.cmp|ripple|carry|mux|sf\.mux|g1\.bool|branch-pc|branch.?ctrl|kmap|sf\.kmap|sop|pla|sr-?nor|jk-?ff|latch|sf\.sr|sf\.jk|g1\.seq|counter|sf\.counter|nand|de.?morgan|gate1-boss|sf\.and|gray|sf\.gray|fsm|sf\.fsm|traffic|door|seq10|seq-?\d|cla|lookahead|sf\.cla|sf\.alu|pri|priority|encoder|arbiter|majority|pla-sop|sf\.pri|sf\.pla|sf\.dec|mutex|one-?hot|delay|tcd|tpd|shift2|sf\.shift|sf\.mutex|sf\.delay|cmos|sf\.cmos|g1\.cmos|mem-bit|mem\.bit|write-?enable|sf\.mem|sf\.reg-hold|ring|uart|handshake|valid|ready|regfile|sf\.ring|sf\.hs|sf\.regfile|cpi|hazard|datapath|rv32i|sf\.cpi|sf\.datapath|sf\.pipe|sf\.rv|rom|lut|sf\.rom|bits|sf\.bits|decode|cache|sf\.cache|voltage|ttl|levels|sf\.voltage|g1\.abs|g1\.hdl|g1\.mem|g1\.path|truth|inverter|minimize|compose|code.?block|gated.?bit|alu.?or|path.?synth|cmp.?gt|equality|magnitude|sf\.blink|first.?light|sf\.code|code.?is.?structure|sf\.setup|sf\.seq|sf\.meta|sf\.path-synth|sf\.x86|micro-?op|path\.alu|path\.rv|path\.branch|path\.synth|bool\.not|bool\.and|bool\.truth|bool\.minimize|bool\.cmp|and_or|xor_arith|valid_levels/.test(blob)) {
     return true;
   }
   return false;
