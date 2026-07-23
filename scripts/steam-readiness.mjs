@@ -483,6 +483,7 @@ try {
     "apps/web/src/lib/coreLabFreeplayLivingContract.test.ts",
     "apps/web/src/lib/pathPinLivingChromeContract.test.ts",
     "apps/web/src/lib/bossImportHomeLivingContract.test.ts",
+    "apps/web/src/lib/quizPlaceMissionLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
