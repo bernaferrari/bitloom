@@ -641,21 +641,23 @@ export class CanvasRenderer {
     const on = c.value === "1";
     const cx = c.x + c.width / 2;
     const cy = c.y + c.height / 2;
-    const r = Math.min(c.width, c.height) * 0.38;
+    // Deck arm-length: larger body + longer halo so first glow stays readable at 130–150% UI scale.
+    const r = Math.min(c.width, c.height) * 0.44;
     if (on) {
-      const g = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, r * 1.8);
-      g.addColorStop(0, "rgba(204, 251, 241, 0.95)");
-      g.addColorStop(0.45, colors.ledOn);
-      g.addColorStop(1, "rgba(15, 118, 110, 0.15)");
+      const g = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, r * 2.35);
+      g.addColorStop(0, "rgba(204, 251, 241, 0.98)");
+      g.addColorStop(0.4, colors.ledOn);
+      g.addColorStop(0.75, "rgba(45, 212, 191, 0.35)");
+      g.addColorStop(1, "rgba(15, 118, 110, 0.08)");
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(cx, cy, r * 1.55, 0, Math.PI * 2);
+      ctx.arc(cx, cy, r * 1.85, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.beginPath();
     ctx.fillStyle = on ? colors.ledOn : colors.ledOff;
     ctx.strokeStyle = stroke;
-    ctx.lineWidth = 1.7;
+    ctx.lineWidth = 1.9;
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();

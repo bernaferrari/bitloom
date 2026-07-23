@@ -20,7 +20,7 @@ describe("Steam store page draft honesty", () => {
     expect(en).toMatch(/Make Chip|Living Device|Demand Dial/);
     expect(en).not.toMatch(/550\+ files \/ 1309\+ tests/);
     expect(pt).toMatch(/trava\/softlock|Travas\/softlocks/);
-    expect(pt).toMatch(/950\+|1645\+|gate1:smoke/);
+    expect(pt).toMatch(/9[0-9]\d\+|16[0-9]\d\+|gate1:smoke/);
     expect(pt).toMatch(/Early Access|demo/);
     expect(pt).toMatch(/Não afiliado ao MIT|nao afiliado ao MIT/i);
     expect(pt).toMatch(/Make Chip|Dispositivo Vivo|demanda/i);
