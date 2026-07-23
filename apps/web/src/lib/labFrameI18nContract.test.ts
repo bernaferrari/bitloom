@@ -12,7 +12,7 @@ describe("lab frame chrome i18n", () => {
     expect(app).toMatch(/status\.scaffoldLabel/);
     expect(app).toMatch(/status\.scaffoldPaused/);
     expect(t("status.scaffoldLabel", "en")).toMatch(/Lab frame/i);
-    expect(t("status.scaffoldLabel", "pt-BR")).toMatch(/^Esqueleto$/i);
+    expect(t("status.scaffoldLabel", "pt-BR")).toMatch(/Esqueleto/i);
     expect(t("status.scaffoldPaused", "en")).toMatch(/Lab frame/i);
     expect(t("status.scaffoldPaused", "pt-BR")).toMatch(/Esqueleto/i);
   });

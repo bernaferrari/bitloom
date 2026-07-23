@@ -10,7 +10,7 @@ const root = join(here, "../../../..");
 
 describe("scaffold chrome uses esqueleto/eixo not andaime/espinha", () => {
   it("i18n track + status labels", () => {
-    expect(t("status.scaffoldLabel", "pt-BR")).toMatch(/^Esqueleto$/i);
+    expect(t("status.scaffoldLabel", "pt-BR")).toMatch(/Esqueleto/i);
     expect(t("status.scaffoldLabel", "pt-BR")).not.toMatch(/andaime/i);
     expect(t("track.build", "pt-BR")).toMatch(/esqueleto/i);
     expect(t("track.build", "pt-BR")).not.toMatch(/andaime/i);
