@@ -453,7 +453,7 @@ export function foreshadowHierarchyWall(
     return `${wall.jobTitle}: ${board.gates}/${wall.maxFlatGates} flat gates — Make Chip a slice soon. ${wall.wallBlurb}`;
   }
   if (wall.requireModules != null && board.modules < wall.requireModules) {
-    return `${wall.jobTitle}: wants ${wall.requireModules} module(s) on the board (have ${board.modules}). ${wall.wallBlurb}`;
+    return `${wall.jobTitle}: wants ${wall.requireModules} chip(s) on the board (have ${board.modules}). ${wall.wallBlurb}`;
   }
   if (wall.requireFoldedInventory != null && floor.stats.folds < wall.requireFoldedInventory) {
     return `${wall.jobTitle}: foundry inventory ${floor.stats.folds}/${wall.requireFoldedInventory} folds. ${wall.wallBlurb}`;
@@ -788,9 +788,9 @@ export function translateFlatPoints(points: number[], dx: number, dy: number): n
 
 export function floorBayStatusLine(jobTitle: string, placed: "right" | "below" | "stay", moduleCount: number): string {
   if (moduleCount <= 0) return jobTitle;
-  if (placed === "stay") return jobTitle + " · floor bay ready · " + moduleCount + " module(s)";
-  if (placed === "below") return jobTitle + " · new row under factory · wire modules up";
-  return jobTitle + " · job bay right of modules · wire them in";
+  if (placed === "stay") return jobTitle + " · floor bay ready · " + moduleCount + " chip(s)";
+  if (placed === "below") return jobTitle + " · new row under factory · wire chips up";
+  return jobTitle + " · job bay right of chips · wire them in";
 }
 
 
@@ -1041,7 +1041,7 @@ export function stampIoFanSegments(
 }
 
 export function chainStatusLine(links: number): string {
-  if (links <= 0) return "No chain links placed — stamp modules in a row first";
+  if (links <= 0) return "No chain links placed — stamp chips in a row first";
   return `Chained ${links} carry/link wire(s) — finish bit I/O, then Check`;
 }
 

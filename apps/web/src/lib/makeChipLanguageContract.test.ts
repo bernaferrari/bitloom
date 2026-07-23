@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
+import { floorBayStatusLine, chainStatusLine } from "./foundryFloor";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
@@ -18,7 +19,11 @@ describe("Make Chip factory language", () => {
     expect(t("living.clearDemandNudgeBlurb", "en")).toMatch(/Demand Dial|bottleneck/i);
     expect(app).toMatch(/maybeNudgeDemandAfterClear/);
     expect(app).toMatch(/raiseDemand\(/);
-    expect(app).toMatch(/createSignal<DemandLevel>\(0\)/);
     expect(app).toMatch(/living\.clearDemandNudge|clearDemandNudge/);
+    expect(app).toMatch(/createSignal<DemandLevel>\(0\)/);
+    expect(t("status.pocketModulesTitle", "en")).toMatch(/chip/i);
+    expect(t("status.pocketModulesTitle", "pt-BR")).toMatch(/[Cc]hip/);
+    expect(floorBayStatusLine("Job", "stay", 2)).toMatch(/chip/);
+    expect(chainStatusLine(0)).toMatch(/chip/i);
   });
 });

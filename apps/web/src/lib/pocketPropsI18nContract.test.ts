@@ -12,7 +12,7 @@ describe("pocket + props empty i18n", () => {
     expect(app).toMatch(/status\.pocketModulesTitle/);
     expect(app).toMatch(/data-pocket-title/);
     expect(app).not.toMatch(/>\s*Pocket modules \(SoC\)\s*</);
-    expect(t("status.pocketModulesTitle", "pt-BR")).toMatch(/Módulos|bolso|SoC/i);
+    expect(t("status.pocketModulesTitle", "pt-BR")).toMatch(/Chip|bolso|SoC/i);
   });
 
   it("props empty HDL honesty uses t()", () => {
