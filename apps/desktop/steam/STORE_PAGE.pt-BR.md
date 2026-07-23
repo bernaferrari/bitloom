@@ -20,9 +20,9 @@ Signal Foundry é uma **fábrica de sinais** e estúdio de sistemas digitais, fi
 Não afiliado ao MIT. Padrão interno de prontidão alinhado a tópicos de cursos como 6.1910.
 
 ## Roteiro do trailer cápsula (30–45s)
-1. Abertura fria: grade escura, cursor coloca NOT, carga flui A→Y. VO: "Não assista a resposta. Preveja."
+1. Abertura fria: grade escura, LED Y acende no Dispositivo Vivo. VO: "Não assista a resposta. Preveja."
 2. Corte: tabela verdade falha, toast de colapso. VO: "Prove a estrutura."
-3. Montagem: meio somador, hold de registrador, contador, Lab central CPI 1.0 → 1.16 no load-use.
+3. Seletor de demanda sobe; Make Chip sela uma fatia e carimba cópias no Dispositivo Vivo. Montagem: meio somador → contador → Lab central CPI.
 4. Seletor de trilha: RISC-V / x86. VO: "Um estúdio. Máquinas mais difíceis."
 5. Card final: Signal Foundry · Wishlist · "Construa máquinas. Prove-as."
 

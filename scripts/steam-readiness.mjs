@@ -458,6 +458,7 @@ try {
     "apps/web/src/lib/stampInventoryLivingContract.test.ts",
     "apps/web/src/lib/whyPredictLivingContract.test.ts",
     "apps/web/src/lib/supportFaqLivingRescueContract.test.ts",
+    "apps/web/src/lib/homeHeroLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
