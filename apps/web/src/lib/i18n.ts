@@ -1138,6 +1138,7 @@ export type MessageKey =
   | "status.versionName"
   | "status.crumbChip"
   | "status.upToParent"
+  | "status.chipSelected"
   | "status.openModule"
   | "status.created"
   | "status.coreLabPassCpi"
@@ -2713,6 +2714,7 @@ const en: Record<MessageKey, string> = {
   "status.circuitName": "Circuit {n}",
   "status.circuitAria": "Circuit {name}",
   "status.openModule": 'Inside chip · {name} — edit guts; Up returns to parent Living Device fabric',
+  "status.chipSelected": "Chip instance · wire ports into Living Device · double-click or Open chip guts for internals",
   "status.upToParent": "Back on parent fabric · Living Device shows this level",
   "status.crumbChip": "Hierarchy · {name} — Living Device fabric at this level",
   "status.created": 'Created {name}',
@@ -4486,6 +4488,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.circuitName": "Circuito {n}",
   "status.circuitAria": "Circuito {name}",
   "status.openModule": "Dentro do chip · {name} — edite as entranhas; Subir volta ao tecido pai do Dispositivo Vivo",
+  "status.chipSelected": "Instância de chip · ligue portas no Dispositivo Vivo · clique duplo ou Abrir entranhas para o interior",
   "status.upToParent": "De volta ao tecido pai · o Dispositivo Vivo mostra este nível",
   "status.crumbChip": "Hierarquia · {name} — tecido do Dispositivo Vivo neste nível",
   "status.created": "Criou {name}",

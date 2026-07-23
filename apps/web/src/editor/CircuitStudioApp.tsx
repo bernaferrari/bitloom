@@ -4816,6 +4816,12 @@ function replaceSelectionType() {
           : [...selectedIds(), hit]
         : [hit];
       setSelectedIds(next);
+      if (!e.shiftKey && next.length === 1 && binding) {
+        const sel = listComponents(binding).find((c) => c.id === hit);
+        if (sel?.typeId === "C-SUBCIRCUIT") {
+          setStatus(t("status.chipSelected", localeId()));
+        }
+      }
       awareness?.setLocalStateField("selection", next);
       awareness?.setLocalStateField("softLock", hit);
       const comp = components().find((c) => c.id === hit);
