@@ -1133,6 +1133,7 @@ export type MessageKey =
   | "status.circuitName"
   | "status.groupName"
   | "status.versionName"
+  | "status.crumbChip"
   | "status.upToParent"
   | "status.openModule"
   | "status.created"
@@ -2244,7 +2245,7 @@ const en: Record<MessageKey, string> = {
   "design.variant": 'Variant',
   "design.value": 'Value',
   "design.child": 'Child',
-  "design.open": 'Open',
+  "design.open": 'Open chip guts',
   "code.lines": '{n} lines',
   "code.titleFallback": "CODE",
   "code.empty": '// empty',
@@ -2707,6 +2708,7 @@ const en: Record<MessageKey, string> = {
   "status.circuitAria": "Circuit {name}",
   "status.openModule": 'Inside chip · {name} — edit guts; Up returns to parent Living Device fabric',
   "status.upToParent": "Back on parent fabric · Living Device shows this level",
+  "status.crumbChip": "Hierarchy · {name} — Living Device fabric at this level",
   "status.created": 'Created {name}',
   "status.kmapNotesIncomplete": 'K-map notes incomplete ({n} hits)',
   "status.timingNotesIncomplete": 'Timing notes incomplete ({n} hits)',
@@ -4013,7 +4015,7 @@ const ptBR: Record<MessageKey, string> = {
   "design.variant": "Variante",
   "design.value": "Valor",
   "design.child": "Filho",
-  "design.open": "Abrir",
+  "design.open": "Abrir entranhas do chip",
   "code.lines": "{n} linhas",
   "code.titleFallback": "CÓDIGO",
   "code.empty": "// vazio",
@@ -4476,6 +4478,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.circuitAria": "Circuito {name}",
   "status.openModule": "Dentro do chip · {name} — edite as entranhas; Subir volta ao tecido pai do Dispositivo Vivo",
   "status.upToParent": "De volta ao tecido pai · o Dispositivo Vivo mostra este nível",
+  "status.crumbChip": "Hierarquia · {name} — tecido do Dispositivo Vivo neste nível",
   "status.created": "Criou {name}",
   "status.kmapNotesIncomplete": "Notas K-map incompletas ({n} acertos)",
   "status.timingNotesIncomplete": "Notas de timing incompletas ({n} acertos)",

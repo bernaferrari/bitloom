@@ -8365,6 +8365,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                         const root = projectLive().circuits[0]?.id;
                         setModuleStack(navigateModuleStack(props.project.id, id, root));
                         props.onSelectCircuit(id);
+                        const name =
+                          projectLive().circuits.find((c) => c.id === id)?.name ?? id;
+                        setStatus(
+                          t("status.crumbChip", localeId()).replace("{name}", name),
+                        );
                       }}
                     >
                       {projectLive().circuits.find((c) => c.id === id)?.name ?? "···"}
@@ -14727,11 +14732,24 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       <Show when={c().typeId === "C-SUBCIRCUIT" && c().refCircuitId}>
                         <div class="cs-fig-row">
                           <span class="cs-fig-label">{t("design.child", localeId())}</span>
-                          <button type="button" class="cs-fig-link" onClick={() => {
-                            const stack = pushModuleParent(props.project.id, props.circuitId);
-                            setModuleStack(stack);
-                            props.onSelectCircuit(c().refCircuitId!);
-                          }}>{t("design.open", localeId())}</button>
+                          <button
+                            type="button"
+                            class="cs-fig-link"
+                            data-open-chip-guts
+                            onClick={() => {
+                              const stack = pushModuleParent(props.project.id, props.circuitId);
+                              setModuleStack(stack);
+                              props.onSelectCircuit(c().refCircuitId!);
+                              setStatus(
+                                t("status.openModule", localeId()).replace(
+                                  "{name}",
+                                  c().label || c().refCircuitId || "chip",
+                                ),
+                              );
+                            }}
+                          >
+                            {t("design.open", localeId())}
+                          </button>
                         </div>
                       </Show>
                     </div>

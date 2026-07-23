@@ -20,5 +20,10 @@ describe("hierarchy chip open/up Living Device pedagogy", () => {
     expect(t("status.upToParent", "en")).toMatch(/parent|Living Device/i);
     expect(t("module.up", "en")).toMatch(/Up|parent/i);
     expect(t("module.tip", "en")).toMatch(/Make Chip|Living Device/i);
+    expect(app).toMatch(/status\.crumbChip|data-module-crumb/);
+    expect(app).toMatch(/data-open-chip-guts|design\.open/);
+    expect(t("status.crumbChip", "en")).toMatch(/Living Device|Hierarchy/i);
+    expect(t("design.open", "en")).toMatch(/chip guts|Open chip/i);
+    expect(t("design.open", "pt-BR")).toMatch(/chip|entranhas/i);
   });
 });
