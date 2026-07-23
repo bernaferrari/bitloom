@@ -47,16 +47,16 @@ export function buildRomSnap(opts: {
   const isXor =
     mem[0] === 0 && mem[1] === 1 && mem[2] === 1 && mem[3] === 0;
   let blurb = pt
-    ? "ROM/LUT: endereço escolhe a linha; data out é verdade fio — fabric FPGA é LUTs."
-    : "ROM/LUT: address selects a row; data out is wired truth — FPGA fabric is LUTs.";
+    ? "ROM/LUT: endereço escolhe a linha; data out é verdade fio no Dispositivo Vivo — fabric FPGA é LUTs."
+    : "ROM/LUT: address selects a row; data out is wired truth on Living Device — FPGA fabric is LUTs.";
   if (isXor) {
     blurb = pt
-      ? `Addr ${rows[addr]!.ab} → Y=${y}. Tabela é A⊕B (1s em 01 e 10).`
-      : `Addr ${rows[addr]!.ab} → Y=${y}. Table is A⊕B (1s at 01 and 10).`;
+      ? `Addr ${rows[addr]!.ab} → Y=${y} no Dispositivo Vivo. Tabela é A⊕B (1s em 01 e 10).`
+      : `Addr ${rows[addr]!.ab} → Y=${y} on Living Device. Table is A⊕B (1s at 01 and 10).`;
   } else {
     blurb = pt
-      ? `Addr ${rows[addr]!.ab} → Y=${y}. Alterne células para reprogramar a LUT.`
-      : `Addr ${rows[addr]!.ab} → Y=${y}. Toggle cells to reprogram the LUT.`;
+      ? `Addr ${rows[addr]!.ab} → Y=${y} no Dispositivo Vivo. Alterne células para reprogramar a LUT.`
+      : `Addr ${rows[addr]!.ab} → Y=${y} on Living Device. Toggle cells to reprogram the LUT.`;
   }
   return {
     a: opts.a,
@@ -65,7 +65,7 @@ export function buildRomSnap(opts: {
     mem,
     y,
     blurb,
-    title: pt ? "ROM · LUT 2→1" : "ROM · 2→1 LUT",
+    title: pt ? "ROM · LUT 2→1 · Y" : "ROM · 2→1 LUT · Y",
     rows,
   };
 }

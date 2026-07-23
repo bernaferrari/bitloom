@@ -549,6 +549,7 @@ try {
     "apps/web/src/lib/cmosMembitLivingPedagogyContract.test.ts",
     "apps/web/src/lib/ringHsRegfileLivingPedagogyContract.test.ts",
     "apps/web/src/lib/cpiDatapathLivingPedagogyContract.test.ts",
+    "apps/web/src/lib/romRvBitsLivingPedagogyContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

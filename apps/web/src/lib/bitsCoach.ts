@@ -76,31 +76,31 @@ export function buildBitsSnap(
   const maxS = (1 << (width - 1)) - 1;
   const maxU = (1 << width) - 1;
   let overflowNote = pt
-    ? `Sem sinal 0…${maxU} · com sinal ${minS}…${maxS}.`
-    : `Unsigned 0…${maxU} · signed ${minS}…${maxS}.`;
+    ? `Sem sinal 0…${maxU} · com sinal ${minS}…${maxS} · bits no Dispositivo Vivo.`
+    : `Unsigned 0…${maxU} · signed ${minS}…${maxS} · bits on Living Device.`;
   // pedagogical: if all ones signed -1, etc.
   if (bits.every((b) => b === 1)) {
     overflowNote += pt
-      ? " Todos-1 é −1 em complemento de dois, não o 'negativo maior'."
-      : " All-1s is −1 in two's complement, not 'biggest negative'.";
+      ? " Todos-1 é −1 em complemento de dois no Dispositivo Vivo, não o 'negativo maior'."
+      : " All-1s is −1 in two's complement on Living Device, not 'biggest negative'.";
   } else if (bits[0] === 1 && bits.slice(1).every((b) => b === 0)) {
     overflowNote += pt
-      ? " Só MSB é o valor mais negativo (faixa assimétrica)."
-      : " MSB-only is the most-negative value (asymmetric range).";
+      ? " Só MSB é o valor mais negativo (faixa assimétrica) no Dispositivo Vivo."
+      : " MSB-only is the most-negative value (asymmetric range) on Living Device.";
   } else if (unsigned === maxU) {
     overflowNote += pt
-      ? " Máx sem sinal — próximo +1 envolve para 0."
-      : " Unsigned max — next +1 wraps to 0.";
+      ? " Máx sem sinal — próximo +1 envolve para 0 no Dispositivo Vivo."
+      : " Unsigned max — next +1 wraps to 0 on Living Device.";
   }
 
   const blurb =
     signed < 0
       ? pt
-        ? `MSB=1 → negativo em complemento de dois · sinal ${signed}, sem sinal ${unsigned}.`
-        : `MSB=1 → negative two's · signed ${signed}, unsigned ${unsigned}.`
+        ? `MSB=1 → negativo em complemento de dois no Dispositivo Vivo · sinal ${signed}, sem sinal ${unsigned}.`
+        : `MSB=1 → negative two's on Living Device · signed ${signed}, unsigned ${unsigned}.`
       : pt
-        ? `MSB=0 → não negativo · valor ${signed} (sem sinal ${unsigned}).`
-        : `MSB=0 → non-negative · value ${signed} (unsigned ${unsigned}).`;
+        ? `MSB=0 → não negativo no Dispositivo Vivo · valor ${signed} (sem sinal ${unsigned}).`
+        : `MSB=0 → non-negative on Living Device · value ${signed} (unsigned ${unsigned}).`;
 
   return {
     width,

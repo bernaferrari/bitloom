@@ -997,6 +997,7 @@ const tests = [
   "src/lib/cmosMembitLivingPedagogyContract.test.ts",
   "src/lib/ringHsRegfileLivingPedagogyContract.test.ts",
   "src/lib/cpiDatapathLivingPedagogyContract.test.ts",
+  "src/lib/romRvBitsLivingPedagogyContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

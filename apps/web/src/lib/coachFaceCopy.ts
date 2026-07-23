@@ -2,6 +2,11 @@
 import type { LocaleId } from "./i18n";
 
 const PT: Record<string, string> = {
+  "ROM/LUT: address selects a row; data out is wired truth on Living Device — FPGA fabric is LUTs.": "ROM/LUT: endereço escolhe a linha; data out é verdade fio no Dispositivo Vivo — fabric FPGA é LUTs.",
+  "ROM/LUT: endereço escolhe a linha; data out é verdade fio no Dispositivo Vivo — fabric FPGA é LUTs.": "ROM/LUT: endereço escolhe a linha; data out é verdade fio no Dispositivo Vivo — fabric FPGA é LUTs.",
+  "Decode is a control mux on Living Device: opcode/funct pick the datapath operation.": "Decode é um mux de controle no Dispositivo Vivo: opcode/funct escolhe a operação do datapath.",
+  "Decode é um mux de controle no Dispositivo Vivo: opcode/funct escolhe a operação do datapath.": "Decode é um mux de controle no Dispositivo Vivo: opcode/funct escolhe a operação do datapath.",
+
   "No hazards → CPI ≈ 1.0 once the pipe is full (ignore fill/drain). Living Device throughput is cycles per instruction.": "Sem riscos → CPI ≈ 1.0 com o pipe cheio. Throughput do Dispositivo Vivo = ciclos por instrução.",
   "Sem riscos → CPI ≈ 1.0 com o pipe cheio. Throughput do Dispositivo Vivo = ciclos por instrução.": "Sem riscos → CPI ≈ 1.0 com o pipe cheio. Throughput do Dispositivo Vivo = ciclos por instrução.",
   "If 1/5 of insts are load-use needing one bubble, stalls ≈ 20 on 100 insts — Living Device pays idle cycles.": "Se 1/5 das insts são load-use com uma bolha, pausas ≈ 20 em 100 insts — o Dispositivo Vivo paga ciclos ociosos.",

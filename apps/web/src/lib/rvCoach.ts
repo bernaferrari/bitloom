@@ -66,26 +66,26 @@ export function buildRvSnap(opts: {
     : `funct=${opts.funct} → ${op} · Y=${y} (A=${opts.a & 15}, B=${opts.b & 15})`;
   const pcLine = opts.branch
     ? pt
-      ? `branch tomado · NEXT=TARGET ${opts.target}`
-      : `branch taken · NEXT=TARGET ${opts.target}`
+      ? `branch tomado · NEXT=TARGET ${opts.target} · Dispositivo Vivo`
+      : `branch taken · NEXT=TARGET ${opts.target} · Living Device`
     : pt
-      ? `queda sequencial · NEXT=PC+4 ${opts.pc}+4=${npc}`
-      : `fall-through · NEXT=PC+4 ${opts.pc}+4=${npc}`;
+      ? `queda sequencial · NEXT=PC+4 ${opts.pc}+4=${npc} · Dispositivo Vivo`
+      : `fall-through · NEXT=PC+4 ${opts.pc}+4=${npc} · Living Device`;
   let blurb = pt
-    ? "Decode é um mux de controle: opcode/funct escolhe a operação do datapath."
-    : "Decode is a mux of control: opcode/funct pick the datapath operation.";
+    ? "Decode é um mux de controle no Dispositivo Vivo: opcode/funct escolhe a operação do datapath."
+    : "Decode is a control mux on Living Device: opcode/funct pick the datapath operation.";
   if (opts.branch) {
     blurb = pt
-      ? "Primo do hazard de controle: branch tomado direciona NEXT-PC ao TARGET; senão PC+4 sequencial."
-      : "Control hazard cousin: taken branch steers NEXT-PC to TARGET; else sequential PC+4.";
+      ? `Primo do hazard de controle: branch tomado → NEXT=${npc} (TARGET) no Dispositivo Vivo; senão PC+4.`
+      : `Control hazard cousin: taken branch → NEXT=${npc} (TARGET) on Living Device; else sequential PC+4.`;
   } else if (op === "ADD") {
     blurb = pt
-      ? "Caminho ALU ADD selecionado — mesma ideia do ADD RV sem o ROM completo de decode."
-      : "ALU ADD path selected — same idea as RV ADD without the full decoder ROM.";
+      ? `Caminho ALU ADD · Y=${y} no Dispositivo Vivo — mesma ideia do ADD RV sem o ROM completo de decode.`
+      : `ALU ADD path · Y=${y} on Living Device — same idea as RV ADD without the full decoder ROM.`;
   } else if (op === "XOR") {
     blurb = pt
-      ? "Faixa XOR — útil para fatias de compare/toggle num core-brinquedo."
-      : "XOR lane — useful for compare/toggle slices in a toy core.";
+      ? `Faixa XOR · Y=${y} no Dispositivo Vivo — compare/toggle num core-brinquedo.`
+      : `XOR lane · Y=${y} on Living Device — compare/toggle slices in a toy core.`;
   }
 
   return {
