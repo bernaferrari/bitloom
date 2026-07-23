@@ -562,6 +562,7 @@ try {
     "apps/web/src/lib/canvasChromeLivingContract.test.ts",
     "apps/web/src/lib/onboardRailLivingContract.test.ts",
     "apps/web/src/lib/edgeRailSettingsLivingContract.test.ts",
+    "apps/web/src/lib/demandDialLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
