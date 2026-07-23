@@ -1278,10 +1278,12 @@ const [timedSim, setTimedSim] = createSignal(false);
     const comps = listComponents(binding).filter(
       (c) => c.typeId !== CONTRACT_TYPE && c.typeId !== "C-SUBCIRCUIT",
     );
+    // Multi-part clear: Make Chip must be discoverable without facilitator (Deck checklist).
     if (comps.length >= 2) return true;
     try {
       const snap = boardCostSnap();
-      if (snap.gates >= 5 && snap.modules === 0) return comps.length >= 1;
+      // Gate-heavy single-module boards (e.g. wide ALU before seal) still get the CTA.
+      if (snap.gates >= 3 && snap.modules === 0) return comps.length >= 1;
     } catch {
       /* */
     }
@@ -10222,6 +10224,19 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       {t("clear.foldHint", localeId())}
                     </span>
                   </button>
+                </Show>
+                <Show when={!clearedToast()!.offerFold}>
+                  <div
+                    class="mt-1 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-1 text-[9px] leading-snug"
+                    data-clear-factory-tip
+                  >
+                    <div class="font-650 opacity-90" data-clear-factory-tip-goal>
+                      {t("living.makeChipTip", localeId())}
+                    </div>
+                    <div class="opacity-80" data-clear-factory-tip-blurb>
+                      {t("clear.foldHint", localeId())}
+                    </div>
+                  </div>
                 </Show>
                 <Show when={!!clearedToast()!.nextId}>
                   <button
