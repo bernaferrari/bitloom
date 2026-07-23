@@ -32,14 +32,14 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
 ## Automated green (repo — not a substitute for Steamworks)
 
-- [x] `pnpm gate1:smoke` — cert + full teaching spine (**964+ files / 1659+ tests**, tip + review-killer contracts)
+- [x] `pnpm gate1:smoke` — cert + full teaching spine (**965+ files / 1660+ tests**, tip + review-killer contracts)
 - [x] Offline cold start / blink seed path covered in browser + unit smoke
 - [x] Stuck/seed rescue + Esc pause + local backup controls in product
 - [x] Crash JSONL path documented (`SUPPORT_FAQ.md`, `STEAM_RUN.md`)
 - [x] No "MIT official" claims in store draft (internal readiness language)
 - [x] RV BUILD / RUN / EXPLAIN track labels + Core lab honesty tips
 - [x] Foundry tip coverage **61/61** (`steam-readiness.mjs`)
-- [x] Stranger-quality contracts **422+** pack (`steam-readiness.mjs`)
+- [x] Stranger-quality contracts **423+** pack (`steam-readiness.mjs`)
 - [x] Lab coaches locale-complete **38/38** + BR dock chips/status (`steam-readiness.mjs`)
 - [x] Store draft pt-BR (`STORE_PAGE.pt-BR.md`) + support FAQ pt-BR
 - [x] Fail vectors, related lock reasons, stage unlock toasts, deck comfort tips

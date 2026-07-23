@@ -520,6 +520,7 @@ try {
     "apps/web/src/lib/pipeMetaLivingCoachContract.test.ts",
     "apps/web/src/lib/coachDockLivingChromeContract.test.ts",
     "apps/web/src/lib/lockPathLivingChromeContract.test.ts",
+    "apps/web/src/lib/cmosForgeTrackHomeContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

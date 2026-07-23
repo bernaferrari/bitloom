@@ -1,4 +1,5 @@
 import { loadFirstRun, markWelcomeSeen, loadCrashes, type CrashNote } from "../lib/telemetry";
+import { missionTrackOf } from "../lib/missionTrack";
 import { weeklySyllabusPlan } from "../lib/syllabusHours";
 import { CURRICULUM_STAGES, spineProgressLine, currentStage, remainingRequiredInCurrentStage, capsuleTitle } from "../lib/curriculumStages";
 import { stageCopy } from "../lib/stageCopy";
@@ -621,6 +622,7 @@ export function HomePage() {
                         type="button"
                         class="rounded-md border border-amber-500/40 bg-background/50 px-2 py-1 text-left text-[11px] text-foreground hover:border-amber-400/70"
                         data-home-still-required-chip={x.id}
+                        data-home-still-required-track={missionTrackOf(x) || undefined}
                         onClick={() => {
                           openLab(
                             x.title || x.id,
@@ -629,7 +631,21 @@ export function HomePage() {
                           );
                         }}
                       >
-                        {x.title || x.id}
+                        <span class="block font-650">{x.title || x.id}</span>
+                        <Show when={missionTrackOf(x)}>
+                          {(tr) => (
+                            <span
+                              class="mt-0.5 block text-[9px] uppercase tracking-wide opacity-80"
+                              data-home-still-required-track-label
+                            >
+                              {tr() === "run"
+                                ? t("track.run", localeId())
+                                : tr() === "explain"
+                                  ? t("track.explain", localeId())
+                                  : t("track.build", localeId())}
+                            </span>
+                          )}
+                        </Show>
                       </button>
                     )}
                   </For>

@@ -3015,6 +3015,7 @@ function buildNetlist(): Netlist | null {
         implLevel: implLevel()})
     ) {
       setStatus(t("status.openCmosFirst", localeId()));
+      focusCmosForge();
       setMissionCheck({
         ok: false,
         missingInputs: [],
@@ -6799,7 +6800,23 @@ function seedMissionBoard(m: Mission, opts?: { force?: boolean }) {
   }
 
   /** Softlock / fail: open Quest predict coach so strangers can lock a forecast. */
-  function focusPredictCoach() {
+  
+  /** CMOS inspect lab: select NOT and open props so strangers find pMOS/nMOS depth. */
+  function focusCmosForge() {
+    if (!binding) return;
+    const nots = listComponents(binding).filter((c) => c.typeId === "C-NOT" || c.typeId === "C-NAND");
+    const hit = nots[0];
+    if (hit) {
+      setSelectedIds([String(hit.id)]);
+      setSelectedWireIds([]);
+    }
+    setInspectorTab("props");
+    setRightPanelOpen(true);
+    setTool("select");
+    setStatus(t("status.openCmosFirst", localeId()));
+  }
+
+function focusPredictCoach() {
     setInspectorTab("mission");
     setRightPanelOpen(true);
     queueMicrotask(() => {
@@ -12428,6 +12445,21 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       }}
                     >
                       {t("fail.openQuestLock", localeId())}
+                    </button>
+                  </Show>
+                  <Show
+                    when={
+                      activeMission()?.id === "sf.cmos-inv" &&
+                      !hasCmosForgeOpened()
+                    }
+                  >
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--sm cs-btn--primary"
+                      data-fail-cmos-forge
+                      onClick={() => focusCmosForge()}
+                    >
+                      {t("cta.openCmosForge", localeId())}
                     </button>
                   </Show>
                   <Show when={failKind() !== "predict"}>

@@ -1284,6 +1284,7 @@ export type MessageKey =
   | "toast.spineComplete"
   | "cta.openQuestHint"
   | "cta.openQuestLock"
+  | "cta.openCmosForge"
   | "cta.writeInQuest"
   | "cta.placeStarter"
   | "cta.continueBoolean"
@@ -3330,6 +3331,7 @@ const en: Record<MessageKey, string> = {
   "clear.reviewBoard": "Review Living Device lamps or open Quest for the path ahead.",
   "cta.openQuestHint": "Open Quest hint · Living Device coach",
   "cta.openQuestLock": "Open Quest · lock prediction · Living Device mirrors after Test",
+  "cta.openCmosForge": "Open CMOS depth · double-click NOT on Living Device",
   "cta.writeInQuest": "Write in Quest · Living Device stays dark on closed-tool desks",
   "empty.thinkingBody": "Sim is paused so you can reason first. Coach or Quest fills teaching notes. Living Device stays dark until you Run.",
   "fail.openQuestLock": "Open Quest · lock prediction · Living Device mirrors",
@@ -5120,6 +5122,7 @@ const ptBR: Record<MessageKey, string> = {
   "clear.reviewBoard": "Revise as lâmpadas do Dispositivo Vivo ou abra a Missão para o caminho à frente.",
   "cta.openQuestHint": "Abrir dica da Missão · coach do Dispositivo Vivo",
   "cta.openQuestLock": "Abrir Missão · trave a previsão · o Dispositivo Vivo espelha após o Teste",
+  "cta.openCmosForge": "Abrir profundidade CMOS · clique duplo no NOT no Dispositivo Vivo",
   "cta.writeInQuest": "Escrever na Missão · o Dispositivo Vivo fica apagado em mesas de ferramenta fechada",
   "empty.thinkingBody": "A sim está pausada para você raciocinar. Coach ou Missão preenchem as notas. O Dispositivo Vivo fica apagado até você rodar.",
   "fail.openQuestLock": "Abrir Missão · trave a previsão · o Dispositivo Vivo espelha",
