@@ -407,6 +407,7 @@ try {
     "apps/web/src/lib/storeFactoryPitchContract.test.ts",
     "apps/web/src/lib/welcomeFactoryPitchContract.test.ts",
     "apps/web/src/lib/qualityBarFactoryLoopContract.test.ts",
+    "apps/web/src/lib/deckFactoryLoopChecklistContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

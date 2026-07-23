@@ -855,6 +855,7 @@ const tests = [
   "src/lib/storeFactoryPitchContract.test.ts",
   "src/lib/welcomeFactoryPitchContract.test.ts",
   "src/lib/qualityBarFactoryLoopContract.test.ts",
+  "src/lib/deckFactoryLoopChecklistContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

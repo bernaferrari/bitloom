@@ -24,7 +24,7 @@ Human Deck rows below still required for any 90%+ claim.
 Software-complete support/store items are checked in `apps/desktop/steam/SHIP_CHECKLIST.md`; AppID, signing, Deck 2h soak, and stranger N≥10 remain human/partner.
 
 
-Use before any Steam build claim. Target: no progress loss, readable UI, honest RV wording.
+Use before any Steam build claim. Target: no progress loss, readable UI, honest RV wording, factory loop feel (Living Device → demand → Make Chip → stamp).
 
 ## Cold start
 - [ ] Launch cold → Home loads without crash
@@ -71,6 +71,17 @@ Automated coverage:
 - [x] `persistenceSmoke.test.ts` — mission/achievements/project local reload
 - [x] Offline badge (`data-offline`) in App shell
 - [x] Pre-cert spine copy: finish Gate-1 before lab stages
+- [x] First light seeds **LED** for Living Device (`firstLightLedLivingContract`, spine lamp contracts)
+- [x] Demand Dial defaults to lamp tier + calm post-clear nudge (`makeChipLanguageContract`)
+- [x] Make Chip → auto-arm stamp + inventory chrome (`makeChipStampContract`)
+- [x] Welcome + store + FAQ factory pitch (`welcomeFactoryPitchContract`, `storeFactoryPitchContract`)
+
+### Human Deck — factory loop feel (still required for 90%+)
+- [ ] Living Device visible on first light; LED glow readable at arm length
+- [ ] Demand Dial / empty sockets understandable without facilitator
+- [ ] Make Chip CTA discoverable after a multi-part clear (or inventory after seal)
+- [ ] Stamp arm highlight / board place works with pad or mouse
+- [ ] Factory loop did not cause a critical softlock
 
 Human Deck still required for thumbs/scale/pause.
 
