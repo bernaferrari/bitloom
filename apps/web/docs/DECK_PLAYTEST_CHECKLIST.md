@@ -39,6 +39,7 @@ These behaviors are **implemented and contract-tested**. Keep the human `[ ]` ro
 | Edge step samples D→Q | `data-seq-edge-step` + `status.edgeStepTip` / rise-fall status |
 | X vs Z stats split | `data-sim-stat-x` / `data-sim-stat-z` + `why.xzSplitTip` |
 | Magnet / pin values Living Device | `status.magnetOn`/`Off`, `status.pinValuesHidden`, `status.snapPin` |
+| Adder pin values on | `missionWantsPinValues` → `html[data-pin-values]` + half/full-add coach |
 | Lab coach Living Device face | `LabCoachDock` `faceLiving` suffix |
 | Deck mode global | `html[data-deck-mode]` via `applyDeckMode` |
 | Demand max → Make Chip | `data-demand-max-tip` |

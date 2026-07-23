@@ -294,7 +294,7 @@ import {
   primaryNextAction,
   primaryNextVerb,
 } from "../lib/labCoachPolicy";
-import { missionTrackOf, missionWantsSeqLabels } from "../lib/missionTrack";
+import { missionTrackOf, missionWantsSeqLabels, missionWantsPinValues } from "../lib/missionTrack";
 import {
   analyzeEdgeTiming,
   chainStatusLine,
@@ -1404,15 +1404,21 @@ const [timedSim, setTimedSim] = createSignal(false);
       if (!m) {
         delete document.documentElement.dataset.jobTitle;
         delete document.documentElement.dataset.seqLabels;
+        delete document.documentElement.dataset.pinValues;
         return;
       }
       document.documentElement.dataset.jobTitle = jobTitleForMission(m.id, m.title);
       if (missionWantsSeqLabels(m)) {
         document.documentElement.dataset.seqLabels = "1";
-        // MIT setup/hold: D/Q/CLK must be readable without hunting the Values toggle.
-        setShowValues(true);
       } else {
         delete document.documentElement.dataset.seqLabels;
+      }
+      if (missionWantsPinValues(m)) {
+        document.documentElement.dataset.pinValues = "1";
+        // MIT arithmetic + capture: S/Cout/D/Q nets readable without hunting Values.
+        setShowValues(true);
+      } else {
+        delete document.documentElement.dataset.pinValues;
       }
     } catch {
       /* */

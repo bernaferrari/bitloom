@@ -78,3 +78,15 @@ export function missionWantsSeqLabels(m: MissionTrackInput | null | undefined): 
   return false;
 }
 
+/** Pin 0/1/X/Z labels for MIT arithmetic + sequential capture labs. */
+export function missionWantsPinValues(m: MissionTrackInput | null | undefined): boolean {
+  if (!m) return false;
+  if (missionWantsSeqLabels(m)) return true;
+  const blob = `${m.id ?? ""} ${m.title ?? ""}`.toLowerCase();
+  // Half/full add, compare, ripple — need S/Cout intermediate nets visible.
+  if (/half-?add|full-?add|adder|g1\.arith|sf\.add|sf\.half|sf\.full|sf\.cmp|ripple|carry/.test(blob)) {
+    return true;
+  }
+  return false;
+}
+

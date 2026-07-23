@@ -102,15 +102,15 @@ export function buildAddSnap(opts: {
       formula: "S=A XOR B · C=A AND B",
       blurb: cout
         ? pt
-          ? "Ambos 1 → carry out. Bit de soma é 0 — valor de posição vai à esquerda."
-          : "Both 1 -> carry out. Sum bit is 0 - place-value moves left."
+          ? "Ambos 1 → carry out. Bit de soma é 0 no Dispositivo Vivo — valor de posição vai à esquerda (lâmpada C)."
+          : "Both 1 → carry out. Sum bit is 0 on Living Device — place-value moves left (C lamp)."
         : sum
           ? pt
-            ? "Ímpares de uns → soma 1, sem carry."
-            : "Odd ones -> sum 1, no carry."
+            ? "Ímpares de uns → S=1 no Dispositivo Vivo, C=0 — XOR das entradas."
+            : "Odd ones → S=1 on Living Device, C=0 — XOR of inputs."
           : pt
-            ? "Zero uns → soma e carry quietos."
-            : "Zero ones -> quiet sum and carry.",
+            ? "Zero uns → S e C quietos no Dispositivo Vivo (0,0)."
+            : "Zero ones → S and C quiet on Living Device (0,0).",
       title: pt ? "Meio somador" : "Half adder",
     };
   }
@@ -125,11 +125,11 @@ export function buildAddSnap(opts: {
     formula: "S=A XOR B XOR Cin · Cout=majority(A,B,Cin)",
     blurb: cout
       ? pt
-        ? "Dois ou três 1s entre A/B/Cin → Cout. Encadeie para largura ripple."
-        : "Two or three 1s among A/B/Cin -> Cout. Chain these for ripple width."
+        ? "Dois ou três 1s entre A/B/Cin → Cout no Dispositivo Vivo. Encadeie somadores completos para largura ripple."
+        : "Two or three 1s among A/B/Cin → Cout on Living Device. Chain full adders for ripple width."
       : pt
-        ? "No máximo um 1 entre A/B/Cin → sem Cout."
-        : "At most one 1 among A/B/Cin -> no Cout.",
+        ? "No máximo um 1 entre A/B/Cin → sem Cout no Dispositivo Vivo; S é a paridade dos três."
+        : "At most one 1 among A/B/Cin → no Cout on Living Device; S is the parity of the three.",
     title: pt ? "Somador completo" : "Full adder",
   };
 }
