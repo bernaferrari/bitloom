@@ -13,8 +13,9 @@ describe("stuck softlock rescue offers Why on failing Living Device vectors", ()
     expect(app).toMatch(/function askWhyOnFail\(/);
     expect(app).toMatch(/data-stuck-reseed/);
     expect(app).toMatch(/data-stuck-why/);
+    expect(app).toMatch(/data-stuck-osc-why/);
     expect(app).toMatch(/data-stuck-reseed[\s\S]{0,200}restoreActiveMissionSeed\(/);
-    expect(app).toMatch(/data-stuck-why[\s\S]{0,160}askWhyOnFail\(/);
+    expect(app).toMatch(/data-stuck-why[\s\S]{0,400}askWhyOnFail\(/);
     expect(app).toMatch(/lastSig !== "predict-first"/);
     expect(t("stuck.failNext", "en")).toMatch(/Living Device|Why|Quest/i);
     expect(t("stuck.restoreSeed", "en")).toMatch(/seed|Living Device/i);

@@ -18,5 +18,7 @@ describe("stuck titles + oscillation name Living Device", () => {
     expect(t("coach.srNor", "en")).toMatch(/Living Device|NOR|forbidden|11/i);
     // rescue path still present
     expect(t("stuck.failNext", "en")).toMatch(/Living Device|Support FAQ|seed/i);
+    expect(t("stuck.oscTitle", "en")).toMatch(/Living Device|Oscillation/i);
+    expect(t("stuck.oscNext", "en")).toMatch(/Living Device|feedback|clock/i);
   });
 });

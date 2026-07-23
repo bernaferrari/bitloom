@@ -469,6 +469,8 @@ export type MessageKey =
     | "stuck.kicker"
   | "stuck.predictTitle"
   | "stuck.failTitle"
+  | "stuck.oscTitle"
+  | "stuck.oscNext"
   | "stuck.predictNext"
   | "stuck.failNext"
   | "stuck.restoreSeed"
@@ -2099,6 +2101,8 @@ const en: Record<MessageKey, string> = {
   "stuck.kicker": 'Stuck? · Living Device rescue',
   "stuck.predictTitle": 'Test blocked {n}× — lock prediction first · Living Device waits',
   "stuck.failTitle": 'Same board failed {n}× · Living Device still shows the miss',
+  "stuck.oscTitle": "Oscillation {n}× · Living Device thrashing — break the feedback loop",
+  "stuck.oscNext": "Kill free-running clocks or ring loops, open Why/Debug on the thrashing net, or restore the lab seed. Living Device will not settle until one driver owns each net.",
   "stuck.jumpPath": 'Jump lab path · Living Device follows',
   "stuck.labPath": 'Lab path · Living Device spine',
   "stuck.dismiss": 'Dismiss · back to Living Device',
@@ -3909,6 +3913,8 @@ const ptBR: Record<MessageKey, string> = {
   "stuck.kicker": "Travado? · resgate do Dispositivo Vivo",
   "stuck.predictTitle": "Teste bloqueado {n}× — trave a previsão primeiro · o Dispositivo Vivo espera",
   "stuck.failTitle": "A mesma placa falhou {n}× · o Dispositivo Vivo ainda mostra o erro",
+  "stuck.oscTitle": "Oscilação {n}× · Dispositivo Vivo em loop — quebre o feedback",
+  "stuck.oscNext": "Mate clocks livres ou anéis, abra Por quê/Debug no net em loop, ou restaure a placa do lab. O Dispositivo Vivo não estabiliza até um driver dono de cada net.",
   "stuck.jumpPath": "Pular caminho lab · o Dispositivo Vivo acompanha",
   "stuck.labPath": "Caminho lab · eixo do Dispositivo Vivo",
   "stuck.dismiss": "Dispensar · voltar ao Dispositivo Vivo",

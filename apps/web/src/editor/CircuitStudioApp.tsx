@@ -3412,6 +3412,12 @@ function runSim() {
         : t("status.settledDeltas", localeId()).replace("{n}", String(result.deltas ?? 0)),
     );
     setStatus(result.oscillation ? t("status.oscillation", localeId()) : t("status.live", localeId()));
+    // MIT: oscillation is a softlock-class failure — surface rescue before strangers thrash forever.
+    if (result.oscillation && activeMission()) {
+      const st = noteMissionCheckFail(stuckState(), activeMission()!.id, "oscillation");
+      setStuckState(st);
+      if (stuckThreshold(st, 2)) setStuckOpen(true);
+    }
     if (missionOpen() && activeMission() && !celebrate()) {
       // Soft truth-table feedback. Auto-clear only when prediction rules allow.
       queueMicrotask(() => {
@@ -11909,12 +11915,16 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   <span class="cs-toast-title">
                     {stuckState().lastSig === "predict-first"
                       ? t("stuck.predictTitle", localeId()).replace("{n}", String(stuckState().fails))
-                      : t("stuck.failTitle", localeId()).replace("{n}", String(stuckState().fails))}
+                      : stuckState().lastSig === "oscillation"
+                        ? t("stuck.oscTitle", localeId()).replace("{n}", String(stuckState().fails))
+                        : t("stuck.failTitle", localeId()).replace("{n}", String(stuckState().fails))}
                   </span>
                   <span class="cs-toast-next">
                     {stuckState().lastSig === "predict-first"
                       ? t("stuck.predictNext", localeId())
-                      : t("stuck.failNext", localeId())}
+                      : stuckState().lastSig === "oscillation"
+                        ? t("stuck.oscNext", localeId())
+                        : t("stuck.failNext", localeId())}
                   </span>
                 </div>
                 
@@ -11979,18 +11989,25 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   <Show
                     when={
                       stuckState().lastSig !== "predict-first" &&
-                      !!(
-                        missionCheck()?.failOutputs?.length ||
-                        lastFailTrace()?.outs?.length
-                      )
+                      (stuckState().lastSig === "oscillation" ||
+                        !!(
+                          missionCheck()?.failOutputs?.length ||
+                          lastFailTrace()?.outs?.length
+                        ))
                     }
                   >
                     <button
                       type="button"
                       class="cs-btn cs-btn--sm"
                       data-stuck-why
+                      data-stuck-osc-why={stuckState().lastSig === "oscillation" ? "1" : undefined}
                       onClick={() => {
-                        askWhyOnFail();
+                        if (stuckState().lastSig === "oscillation") {
+                          setInspectorTab("debug");
+                          setRightPanelOpen(true);
+                        } else {
+                          askWhyOnFail();
+                        }
                         setStuckOpen(false);
                       }}
                     >
