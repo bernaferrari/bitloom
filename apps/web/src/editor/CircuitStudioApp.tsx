@@ -5426,14 +5426,19 @@ function replaceSelectionType() {
         setStatus(t("dock.commentOff", localeId()));
         return;
       }
-      if (hadDraft || hadSel || tool() !== "select") {
+      if (hadDraft || hadSel || tool() !== "select" || armedFoundryMod()) {
         setBlueprintStamp(null);
         setTool("select");
         setDrag(null);
         setSelectedIds([]);
         setSelectedWireIds([]);
         setSelectedGroupId(null);
-        setStatus(t("status.selectionCleared", localeId()));
+        if (armedFoundryMod()) {
+          setArmedFoundryMod(null);
+          setStatus(t("chrome.stampModeCancel", localeId()));
+        } else {
+          setStatus(t("status.selectionCleared", localeId()));
+        }
         e.preventDefault();
         return;
       }
@@ -9857,7 +9862,27 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           </Show>
           
           <Show when={foundryFloor().modules.length > 0}>
-            <div
+            
+          <Show when={armedFoundryMod()}>
+            {(mod) => (
+              <div
+                class="pointer-events-none absolute left-1/2 top-3 z-30 max-w-[min(22rem,calc(100%-2rem))] -translate-x-1/2"
+                data-stamp-mode-banner
+                role="status"
+              >
+                <div class="rounded-xl border border-emerald-400/40 bg-emerald-950/90 px-3 py-2 text-center shadow-lg backdrop-blur-sm">
+                  <div class="text-[11px] font-700 tracking-wide text-emerald-100" data-stamp-mode-goal>
+                    {t("chrome.stampModeGoal", localeId()).replace("{name}", mod().name)}
+                  </div>
+                  <div class="mt-0.5 text-[10px] leading-snug text-emerald-50/90" data-stamp-mode-blurb>
+                    {t("chrome.stampModeBlurb", localeId())}
+                  </div>
+                </div>
+              </div>
+            )}
+          </Show>
+
+<div
               class="pointer-events-auto absolute bottom-28 right-3 z-30 max-w-[min(16.5rem,calc(100%-1.5rem))]" data-foundry-inventory-panel
               data-foundry-inventory
             >
