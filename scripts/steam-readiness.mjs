@@ -491,6 +491,7 @@ try {
     "apps/web/src/lib/clearWhyDebugLivingContract.test.ts",
     "apps/web/src/lib/examLivingDeviceChromeContract.test.ts",
     "apps/web/src/lib/pauseBackupOfflineLivingContract.test.ts",
+    "apps/web/src/lib/demandStampOscLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
