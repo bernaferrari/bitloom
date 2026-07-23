@@ -9925,8 +9925,6 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             </div>
           </Show>
           
-          <Show when={foundryFloor().modules.length > 0}>
-            
           <Show when={armedFoundryMod()}>
             {(mod) => (
               <div
@@ -9978,9 +9976,10 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             </div>
           </Show>
 
-
-<div
-              class="pointer-events-auto absolute bottom-28 right-3 z-30 max-w-[min(16.5rem,calc(100%-1.5rem))]" data-foundry-inventory-panel
+          <Show when={foundryFloor().modules.length > 0}>
+            <div
+              class="pointer-events-auto absolute bottom-28 right-3 z-30 max-w-[min(16.5rem,calc(100%-1.5rem))]"
+              data-foundry-inventory-panel
               data-foundry-inventory
             >
               <div class="mb-0.5 text-[10px] font-650 opacity-95" data-foundry-inv-title>
