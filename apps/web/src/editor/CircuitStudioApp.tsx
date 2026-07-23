@@ -7411,6 +7411,22 @@ const seqCoachSnap = createMemo(() => {
         ? t("status.chainNeedStamps", localeId())
         : t("status.chainDone", localeId()).replace("{n}", String(links)),
     );
+    // Factory loop: after carry chain, arm Wire so bit I/O can light Living Device lamps.
+    if (links > 0) {
+      try {
+        setTool("wire");
+        if (!simRunning()) setSimRunning(true);
+        queueMicrotask(() => {
+          try {
+            runSim();
+          } catch {
+            /* */
+          }
+        });
+      } catch {
+        /* */
+      }
+    }
     refresh();
     return segs;
   }
@@ -7437,6 +7453,21 @@ const seqCoachSnap = createMemo(() => {
         ? t("status.clockTreeEmpty", localeId())
         : t("status.clockTreeDone", localeId()).replace("{n}", String(links)),
     );
+    // Sequential fabric: clock tree without an edge leaves Living Device dark — arm Edge step.
+    if (links > 0) {
+      try {
+        setEdgeWave([]);
+        if (!simRunning()) setSimRunning(true);
+        setStatus(
+          `${t("status.clockTreeDone", localeId()).replace("{n}", String(links))} · ${t("status.seqEdgeOpen", localeId()).replace("{title}", t("status.clockTree", localeId()))}`,
+        );
+        queueMicrotask(() => {
+          document.querySelector<HTMLElement>("[data-seq-edge-step]")?.focus();
+        });
+      } catch {
+        /* */
+      }
+    }
     refresh();
     return segs;
   }

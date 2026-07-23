@@ -1021,6 +1021,7 @@ const tests = [
   "src/lib/blueprintMissConceptsContract.test.ts",
   "src/lib/failLampsSelectContract.test.ts",
   "src/lib/xzUnsettledStatusContract.test.ts",
+  "src/lib/cmosFactoryLoopLivingContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
