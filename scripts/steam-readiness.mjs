@@ -497,6 +497,7 @@ try {
     "apps/web/src/lib/missionCopyLivingEnContract.test.ts",
     "apps/web/src/lib/coachToastLivingContract.test.ts",
     "apps/web/src/lib/missionCheckScaffoldLivingContract.test.ts",
+    "apps/web/src/lib/whyStageLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

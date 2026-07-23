@@ -14,6 +14,51 @@ const PT: Record<string, StageCopy> = {
   "foundations": {"title": "Fundamentos", "blurb": "Cert Gate-1 — Boolean, CMOS, timing e o primeiro run do Lab central. Dispositivo Vivo acende desde a primeira luz.", "narrative": "Certificação — da primeira luz ao Lab central. Preveja, monte, prove."},
 };
 
+const EN: Record<string, Partial<StageCopy>> = {
+  boolean: {
+    blurb:
+      "Mux, SOP/PLA, K-map, shifts — clean combinational thinking. Make Chip when a slice is reusable on Living Device.",
+    narrative:
+      "Lab 1 — From select to cover on Living Device: build an ALU mux (XOR/OR), simplify with a K-map, implement majority as PLA/SOP, then a mux shift. One story: control a function, compress logic, then steer bits — lamps stay the honesty check.",
+  },
+  sequential: {
+    blurb:
+      "State, edges, counters, UART sample, timing contracts. Living Device still shows clocks and lamps.",
+    narrative:
+      "Lab 2 — Time becomes state on Living Device: registers, edge detectors, counters, UART sample. Clock is not decoration — it is the contract lamps must obey.",
+  },
+  width: {
+    blurb:
+      "Same ideas at 4 and 8 bits — stamp Make Chip slices on Living Device, not new magic.",
+    narrative:
+      "Lab 3 — Width is a parameter on Living Device: ALU and adders at nibble/byte. Stamp Make Chip slices — same laws, more wires, same lamp truth.",
+  },
+  structure: {
+    blurb:
+      "Single-cycle map, PC mux, regfile, handshakes, cache intuition. Seal blocks under Living Device demand.",
+    narrative:
+      "Lab 4 — Name the cycle on Living Device: IF/ID/EX/MEM/WB, next-PC, regfile, ready/valid contracts before pipeline pressure.",
+  },
+  rv32i_build: {
+    blurb:
+      "Assemble a single-cycle RV datapath on the board — do not only run Core lab. Same Living Device fabric.",
+    narrative:
+      "Lab 5 — Living spine on Living Device: PC→IMEM→RF→ALU→DMEM→WB on the canvas, then prove with Core lab Sum 1..3.",
+  },
+  pipeline: {
+    blurb:
+      "Hazards, CPI, and what comes after a working single-cycle core — Living Device still pays stalls.",
+    narrative:
+      "Lab 6 — Pipeline honesty on Living Device: name load-use stalls, forwarding, and branch cost. CPI is a living measurement, not a poster.",
+  },
+  foundations: {
+    blurb:
+      "First-hour Boolean spine — Living Device lamps from first light.",
+    narrative:
+      "Foundations — wire, predict, test, and watch Living Device before post-cert paths open.",
+  },
+};
+
 export function stageCopy(
   id: string | null | undefined,
   locale: LocaleId,
@@ -24,13 +69,36 @@ export function stageCopy(
     blurb: base.blurb,
     narrative: base.narrative,
   };
-  if (locale !== "pt-BR" || !id) return b;
-  const o = PT[id];
-  if (!o) return b;
+  if (!id) return b;
+  if (locale === "pt-BR") {
+    const o = PT[id];
+    if (!o) return b;
+    let blurb = o.blurb || b.blurb;
+    let narrative = o.narrative || b.narrative;
+    const text = `${blurb} ${narrative}`;
+    if (!/Dispositivo Vivo/i.test(text)) {
+      blurb = `${blurb.replace(/[.\s]+$/, "")} · Dispositivo Vivo`;
+    }
+    return {
+      title: o.title || b.title,
+      blurb,
+      narrative,
+    };
+  }
+  const en = EN[id];
+  if (!en) {
+    // still stamp Living Device on base EN stage blurbs
+    let blurb = b.blurb;
+    let narrative = b.narrative;
+    if (!/Living Device/i.test(`${blurb} ${narrative}`)) {
+      blurb = `${blurb.replace(/[.\s]+$/, "")} · Living Device`;
+    }
+    return { title: b.title, blurb, narrative };
+  }
   return {
-    title: o.title || b.title,
-    blurb: o.blurb || b.blurb,
-    narrative: o.narrative || b.narrative,
+    title: b.title,
+    blurb: en.blurb || b.blurb,
+    narrative: en.narrative || b.narrative,
   };
 }
 

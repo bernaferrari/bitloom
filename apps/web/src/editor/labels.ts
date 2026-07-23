@@ -69,5 +69,19 @@ export function humanizeExplainText(
   if (locale === "pt-BR") {
     out = out.replace(/\bpart\b/g, "peça");
   }
+  // Why panel: keep stranger factory vocabulary on causal chains.
+  const causal =
+    /\b(drives?|driven|high|low|pulls?|asserts?|from|gate|net|peça|excita|alto|baixo|aciona)\b/i.test(
+      out,
+    );
+  if (causal) {
+    if (locale === "pt-BR") {
+      if (!/Dispositivo Vivo/i.test(out)) {
+        out = `${out.replace(/[.\s]+$/, "")} · no Dispositivo Vivo`;
+      }
+    } else if (!/Living Device/i.test(out)) {
+      out = `${out.replace(/[.\s]+$/, "")} · on Living Device`;
+    }
+  }
   return out;
 }

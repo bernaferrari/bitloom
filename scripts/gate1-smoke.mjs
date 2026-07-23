@@ -945,6 +945,7 @@ const tests = [
   "src/lib/missionCopyLivingEnContract.test.ts",
   "src/lib/coachToastLivingContract.test.ts",
   "src/lib/missionCheckScaffoldLivingContract.test.ts",
+  "src/lib/whyStageLivingContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
