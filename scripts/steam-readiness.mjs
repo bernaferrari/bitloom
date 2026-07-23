@@ -735,7 +735,7 @@ try {
 try {
   if (exists("apps/web/docs/STEAM_MIT_QUALITY_BAR.md")) {
     const qb = read("apps/web/docs/STEAM_MIT_QUALITY_BAR.md");
-    if (/85\d\+/.test(qb) && /15[4-9]\d\+/.test(qb) && /3\d{2}\+/.test(qb) && /readyForNinetyPlusClaim/.test(qb) && /In-app support FAQ|supportFaqInAppContract/.test(qb) && /Make Chip|Living Device/.test(qb)) {
+    if (/9[0-9]\d\+/.test(qb) && /16[0-9]\d\+/.test(qb) && /4\d{2}\+/.test(qb) && /readyForNinetyPlusClaim/.test(qb) && /In-app support FAQ|supportFaqInAppContract/.test(qb) && /Make Chip|Living Device/.test(qb)) {
       ok.push("STEAM_MIT quality bar snapshot current");
     } else {
       warnings.push("STEAM_MIT quality bar snapshot stale vs automated spine");

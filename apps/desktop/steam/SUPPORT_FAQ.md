@@ -5,7 +5,7 @@
 # Signal Foundry — Support FAQ (Steam)
 
 ## Progress disappeared
-Progress is **local-first** (this device). There is no cloud save yet.
+Progress is **local-first** (this device), including **Living Device** spine state and sealed chips. There is no cloud save yet.
 
 1. **Home → Backup & recovery → Download local backup…** (or Studio settings)
 2. Includes missions, campaign, achievements, playtime, exam, Deck prefs
@@ -63,7 +63,7 @@ No. Internal readiness language only — not MIT-affiliated or MIT credit.
 5. Deck: bottom hint shows controller mapping; Esc opens pause → **Keyboard & controller map**.
 
 ## Exam failed
-Home → Gate 1 timed exam → after session: **Retry exam** or **Practice weak areas** (domain-filtered drill).
+It is a readiness badge, not a hard lock. Retry, practice weak domains, or return Home — **Living Device labs stay open**.
 Exam is a readiness badge — architecture paths unlock from lab cert (17/17), not the exam.
 
 ## Path choice after certification
@@ -122,6 +122,8 @@ Track badges appear on relevant labs. Path choice after cert is a depth track, n
 pt-BR UI uses **MONTAR / RODAR / EXPLICAR** for the same three tracks (see `SUPPORT_FAQ.pt-BR.md`).
 
 ## Free play feels empty
+**Living Device still enforces physics** after the spine — pick a path, electives, or import Logisim.
+
 Sandbox is intentional. Physics and budgets still apply. Start **Gate-1 → First light** for the MIT loop, or use **Continue lab** when a stage path is waiting.
 
 ## Share / cloud

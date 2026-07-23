@@ -11,8 +11,8 @@ describe("Steam store page draft honesty", () => {
     const en = readFileSync(join(root, "apps/desktop/steam/STORE_PAGE.md"), "utf8");
     const pt = readFileSync(join(root, "apps/desktop/steam/STORE_PAGE.pt-BR.md"), "utf8");
     // Floors track gate1/stranger packs — keep rising, never claim live Steam 90%+
-    expect(en).toMatch(/85\d\+/);
-    expect(en).toMatch(/15[4-9]\d\+/);
+    expect(en).toMatch(/9[0-9]\d\+/);
+    expect(en).toMatch(/16[0-9]\d\+/);
     expect(en).toMatch(/90%\+/);
     expect(en).toMatch(/Early Access|demo-framed|AppID 0/i);
     expect(en).toMatch(/Not MIT-affiliated|Not MIT/i);
@@ -20,7 +20,7 @@ describe("Steam store page draft honesty", () => {
     expect(en).toMatch(/Make Chip|Living Device|Demand Dial/);
     expect(en).not.toMatch(/550\+ files \/ 1309\+ tests/);
     expect(pt).toMatch(/trava\/softlock|Travas\/softlocks/);
-    expect(pt).toMatch(/850\+|1545\+|gate1:smoke/);
+    expect(pt).toMatch(/950\+|1645\+|gate1:smoke/);
     expect(pt).toMatch(/Early Access|demo/);
     expect(pt).toMatch(/Não afiliado ao MIT|nao afiliado ao MIT/i);
     expect(pt).toMatch(/Make Chip|Dispositivo Vivo|demanda/i);
