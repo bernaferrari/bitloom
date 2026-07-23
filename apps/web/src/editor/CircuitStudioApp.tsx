@@ -12703,6 +12703,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               </span>
             </div>
             <p class="cs-living-device__blurb">{t("living.deviceBlurb", localeId())}</p>
+            <Show when={!simRunning()}>
+              <p class="cs-living-device__tip" data-living-sim-off>
+                {t("living.simOffHint", localeId())}
+              </p>
+            </Show>
             <div
               class="cs-living-matrix"
               data-living-matrix

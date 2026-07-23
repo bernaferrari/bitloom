@@ -1640,6 +1640,7 @@ export type MessageKey =
   | "chrome.mobileCode" | "agent.proposedWires" | "agent.reject"
   | "agent.draftReady" | "agent.accept" | "agent.acceptAll" | "agent.acceptSelected" | "agent.logAccepted" | "agent.logRejectedN" 
   | "living.deviceTitle"
+  | "living.simOffHint"
   | "living.deviceBlurb"
   | "living.tier.lamp"
   | "living.tier.matrix"
@@ -2911,6 +2912,7 @@ const en: Record<MessageKey, string> = {
 
   "living.deviceTitle": "Living Device",
   "living.deviceBlurb": "Your display is the demand engine — raise it until the design must grow.",
+  "living.simOffHint": "Sim off — wire a lamp or run sim to light the fabric",
   "living.demandLabel": "Demand dial",
   "living.demandEaseAria": "Ease demand on the Living Device",
   "living.demandRaiseAria": "Raise demand toward larger Living Device fabric",
@@ -4680,6 +4682,7 @@ const ptBR: Record<MessageKey, string> = {
 
   "living.deviceTitle": "Dispositivo Vivo",
   "living.deviceBlurb": "O display é o motor de demanda — aumente até o projeto precisar crescer.",
+  "living.simOffHint": "Sim desligada — ligue uma lâmpada ou rode a sim para acender o tecido",
   "living.demandLabel": "Seletor de demanda",
   "living.demandEaseAria": "Reduzir a demanda no Dispositivo Vivo",
   "living.demandRaiseAria": "Aumentar demanda rumo a um tecido maior do Dispositivo Vivo",
