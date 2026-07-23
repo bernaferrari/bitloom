@@ -8332,6 +8332,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   type="button"
                   class="cs-btn cs-btn--ghost cs-btn--sm shrink-0 px-1.5"
                   data-module-up
+                  aria-label={t("module.up", localeId())}
+                  title={t("module.tip", localeId())}
                   onClick={() => {
                     const stack = moduleStack();
                     const parentId = stack[stack.length - 1];
@@ -8348,7 +8350,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       /* */
                     }
                     props.onSelectCircuit(parentId);
-                    setStatus(t("module.up", localeId()));
+                    setStatus(t("status.upToParent", localeId()));
                   }}
                 >
                   ← {t("module.up", localeId())}

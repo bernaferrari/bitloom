@@ -1133,6 +1133,7 @@ export type MessageKey =
   | "status.circuitName"
   | "status.groupName"
   | "status.versionName"
+  | "status.upToParent"
   | "status.openModule"
   | "status.created"
   | "status.coreLabPassCpi"
@@ -2052,7 +2053,7 @@ const en: Record<MessageKey, string> = {
   "hud.area": 'Area',
   "status.whySelect": 'Why? · select a part or run sim first',
   "status.whyCausal": 'Why? · causal explain',
-  "module.up": 'Up',
+  "module.up": 'Up · parent',
   "module.path": 'Chip hierarchy',
   "clear.foldModule": 'Make Chip',
   "clear.foldHint": 'Seal into a chip, then stamp copies wherever demand needs them',
@@ -2704,7 +2705,8 @@ const en: Record<MessageKey, string> = {
   "status.groupName": "Group {n}",
   "status.circuitName": "Circuit {n}",
   "status.circuitAria": "Circuit {name}",
-  "status.openModule": 'Open chip · {name}',
+  "status.openModule": 'Inside chip · {name} — edit guts; Up returns to parent Living Device fabric',
+  "status.upToParent": "Back on parent fabric · Living Device shows this level",
   "status.created": 'Created {name}',
   "status.kmapNotesIncomplete": 'K-map notes incomplete ({n} hits)',
   "status.timingNotesIncomplete": 'Timing notes incomplete ({n} hits)',
@@ -3821,7 +3823,7 @@ const ptBR: Record<MessageKey, string> = {
   "hud.area": "Área",
   "status.whySelect": "Por quê? · selecione uma peça ou rode a sim primeiro",
   "status.whyCausal": "Por quê? · explicação causal",
-  "module.up": "Subir",
+  "module.up": "Subir · pai",
   "module.path": "Hierarquia de chips",
   "clear.foldModule": "Make Chip",
   "clear.foldHint": "Sele num chip e carimbe cópias onde a demanda precisar",
@@ -4472,7 +4474,8 @@ const ptBR: Record<MessageKey, string> = {
   "status.groupName": "Grupo {n}",
   "status.circuitName": "Circuito {n}",
   "status.circuitAria": "Circuito {name}",
-  "status.openModule": "Abrir chip · {name}",
+  "status.openModule": "Dentro do chip · {name} — edite as entranhas; Subir volta ao tecido pai do Dispositivo Vivo",
+  "status.upToParent": "De volta ao tecido pai · o Dispositivo Vivo mostra este nível",
   "status.created": "Criou {name}",
   "status.kmapNotesIncomplete": "Notas K-map incompletas ({n} acertos)",
   "status.timingNotesIncomplete": "Notas de timing incompletas ({n} acertos)",

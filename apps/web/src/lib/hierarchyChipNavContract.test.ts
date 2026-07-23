@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { t } from "./i18n";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
+describe("hierarchy chip open/up Living Device pedagogy", () => {
+  it("double-click opens chip; Up returns to parent fabric with clear status", () => {
+    expect(app).toMatch(/onCanvasDblClick|onDblClick=\{onCanvasDblClick\}/);
+    expect(app).toMatch(/C-SUBCIRCUIT/);
+    expect(app).toMatch(/status\.openModule/);
+    expect(app).toMatch(/data-module-up/);
+    expect(app).toMatch(/status\.upToParent/);
+    expect(app.match(/← \{t\("module\.up"/g)?.length ?? 0).toBe(1);
+    expect(t("status.openModule", "en")).toMatch(/Inside chip|Living Device|Up/i);
+    expect(t("status.openModule", "pt-BR")).toMatch(/chip|Dispositivo Vivo|Subir/i);
+    expect(t("status.upToParent", "en")).toMatch(/parent|Living Device/i);
+    expect(t("module.up", "en")).toMatch(/Up|parent/i);
+    expect(t("module.tip", "en")).toMatch(/Make Chip|Living Device/i);
+  });
+});
