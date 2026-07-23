@@ -13,8 +13,11 @@ describe("Why panel i18n", () => {
     expect(app).toMatch(/t\("why\.title", localeId\(\)\)/);
     expect(app).toMatch(/t\("why\.empty", localeId\(\)\)/);
     expect(app).toMatch(/t\("why\.runExplain", localeId\(\)\)/);
-    expect(app).toMatch(/t\("why\.summary", localeId\(\)\)/);
+    expect(app).toMatch(/t\("why\.drivers", localeId\(\)\)/);
+    expect(app).toMatch(/t\("why\.walkIn", localeId\(\)\)/);
+    expect(app).toMatch(/data-why-drivers/);
     expect(t("why.title", "pt-BR")).toMatch(/Por quê/);
     expect(t("why.empty", "pt-BR")).toMatch(/sondas/);
+    expect(t("why.drivers", "pt-BR")).toMatch(/Drivers|Dispositivo Vivo/i);
   });
 });

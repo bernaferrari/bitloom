@@ -14403,6 +14403,16 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               class="cs-btn cs-btn--sm w-full"
               data-why-run-ask
               onClick={() => {
+                // Prefer selection / failing outs via askWhy paths; else first useful probe.
+                // Keep engine explain (drivers + summary) — do not overwrite with a shallow card.
+                if (selectedOne() || missionCheck()?.failOutputs?.length || lastFailTrace()?.outs?.length) {
+                  if (missionCheck()?.failOutputs?.length || lastFailTrace()?.outs?.length) {
+                    askWhyOnFail();
+                  } else {
+                    askWhy();
+                  }
+                  return;
+                }
                 runSim();
                 queueMicrotask(() => {
                   const rows = probeRows();
@@ -14414,27 +14424,10 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     try {
                       inspectNode(prefer.node);
                     } catch {
-                      /* engine optional */
-                    }
-                    const val = String(prefer.val);
-                    // Always surface a readable Why card for strangers
-                    {
-                      const detail =
-                        val === "X" || val === "Z"
-                          ? t("why.unknown", localeId())
-                          : val === "1"
-                            ? t("why.drivenHigh", localeId())
-                            : t("why.drivenLow", localeId());
-                      setExplanation({
-                        summary: t("why.summary", localeId())
-                          .replace("{name}", prefer.name)
-                          .replace("{val}", val)
-                          .replace("{detail}", detail),
-                        value: val} as never);
+                      askWhy();
                     }
                     setInspectorTab("debug");
                     setRightPanelOpen(true);
-                    setStatus(t("status.whyEq", localeId()).replace("{sig}", prefer.name).replace("{val}", String(val)));
                   } else {
                     askWhy();
                   }
@@ -14520,6 +14513,85 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     {t("why.thisValue", localeId())}
                   </div>
                   <p class="text-[12px] leading-relaxed text-sky-50/95">{ex().summary}</p>
+                  <Show
+                    when={
+                      Array.isArray((ex() as { drivers?: unknown }).drivers) &&
+                      ((ex() as { drivers: { gateId: string; kind: string; contribution: string; inputs?: { node: string; value: string }[] }[] }).drivers?.length ?? 0) > 0
+                    }
+                  >
+                    <div class="mt-2 space-y-1.5" data-why-drivers>
+                      <div class="text-[10px] font-700 uppercase tracking-wide text-sky-100/80">
+                        {t("why.drivers", localeId())}
+                      </div>
+                      <For
+                        each={
+                          (ex() as {
+                            drivers: {
+                              gateId: string;
+                              kind: string;
+                              contribution: string;
+                              inputs?: { node: string; value: string }[];
+                            }[];
+                          }).drivers
+                        }
+                      >
+                        {(d) => (
+                          <div
+                            class="rounded-lg border border-sky-400/20 bg-sky-950/40 px-2 py-1.5"
+                            data-why-driver={d.gateId}
+                          >
+                            <button
+                              type="button"
+                              class="flex w-full items-center justify-between gap-2 text-left text-[11px] text-sky-50/95 hover:text-primary"
+                              data-why-driver-select={d.gateId}
+                              onClick={() => {
+                                try {
+                                  setSelectedIds([d.gateId]);
+                                } catch {
+                                  /* */
+                                }
+                                const fan = d.inputs?.find((x) => x.node)?.node;
+                                if (fan) inspectNode(fan);
+                                setStatus(
+                                  t("status.whyDriver", localeId())
+                                    .replace("{kind}", d.kind)
+                                    .replace("{val}", String(d.contribution)),
+                                );
+                              }}
+                            >
+                              <span class="font-650">
+                                {d.kind}
+                                <span class="ml-1 font-mono opacity-80">{d.contribution}</span>
+                              </span>
+                              <span class="text-[10px] opacity-70">{t("why.walkIn", localeId())}</span>
+                            </button>
+                            <Show when={(d.inputs?.length ?? 0) > 0}>
+                              <div class="mt-1 flex flex-wrap gap-1" data-why-driver-inputs>
+                                <For each={d.inputs ?? []}>
+                                  {(inp) => (
+                                    <button
+                                      type="button"
+                                      class="cs-chip cs-chip--xs"
+                                      data-why-driver-input={inp.node}
+                                      onClick={() => {
+                                        inspectNode(inp.node);
+                                        setInspectorTab("debug");
+                                        setRightPanelOpen(true);
+                                      }}
+                                    >
+                                      {(signalNames()[inp.node] ?? humanizeNode(inp.node)) +
+                                        "=" +
+                                        String(inp.value)}
+                                    </button>
+                                  )}
+                                </For>
+                              </div>
+                            </Show>
+                          </div>
+                        )}
+                      </For>
+                    </div>
+                  </Show>
                 </div>
               )}
             </Show>

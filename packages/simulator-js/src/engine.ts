@@ -71,7 +71,13 @@ export type NodeExplanation = {
   summary: string;
   value: Logic;
   node: string;
-  drivers: { gateId: string; kind: string; contribution: Logic }[];
+  drivers: {
+    gateId: string;
+    kind: string;
+    contribution: Logic;
+    /** Fan-in nets for causal walk (MIT Why). */
+    inputs?: { node: string; value: Logic }[];
+  }[];
 };
 
 
@@ -170,7 +176,12 @@ export class JsEngine {
       else if (g.kind === "OUTPUT" || g.kind === "BUF" || g.kind === "LED" || g.kind === "PROBE")
         contribution = g.inputs[0] ? this.get(g.inputs[0]) : "X";
       else contribution = this.get(g.output);
-      drivers.push({ gateId: g.id, kind: g.kind, contribution });
+      drivers.push({
+        gateId: g.id,
+        kind: g.kind,
+        contribution,
+        inputs: (g.inputs ?? []).map((n) => ({ node: n, value: this.get(n) })),
+      });
     }
     // Also surface fan-in gates that write via multi-output? already covered.
     const driveMap = this.drives.get(node);
@@ -178,7 +189,12 @@ export class JsEngine {
       for (const [gateId, contribution] of driveMap) {
         if (!drivers.some((d) => d.gateId === gateId)) {
           const g = this.netlist.gates.find((x) => x.id === gateId);
-          drivers.push({ gateId, kind: g?.kind ?? "?", contribution });
+          drivers.push({
+            gateId,
+            kind: g?.kind ?? "?",
+            contribution,
+            inputs: (g?.inputs ?? []).map((n) => ({ node: n, value: this.get(n) })),
+          });
         }
       }
     }

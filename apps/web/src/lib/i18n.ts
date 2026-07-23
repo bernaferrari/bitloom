@@ -459,6 +459,7 @@ export type MessageKey =
   | "hud.area"
   | "status.whySelect"
   | "status.whyCausal"
+  | "status.whyDriver"
     | "module.up"
   | "module.path"
   | "clear.foldModule"
@@ -482,6 +483,8 @@ export type MessageKey =
   | "why.fallbackSummary"
   | "why.placeholder"
   | "why.thisValue"
+  | "why.walkIn"
+  | "why.drivers"
   | "why.drivenHigh"
   | "why.drivenLow"
   | "why.unknown"
@@ -2067,6 +2070,7 @@ const en: Record<MessageKey, string> = {
   "hud.area": 'Area',
   "status.whySelect": 'Why? · select a part or run sim first — Living Device must show a value',
   "status.whyCausal": 'Why? · causal explain · Living Device',
+  "status.whyDriver": "Why driver · {kind} contributes {val} on Living Device",
   "module.up": 'Up · parent Living Device fabric',
   "module.path": 'Chip hierarchy · Living Device guts',
   "clear.foldModule": 'Make Chip',
@@ -2085,6 +2089,8 @@ const en: Record<MessageKey, string> = {
   "why.empty": 'No live probes yet — place parts, watch Living Device, run sim, or use the button above.',
   "why.placeholder": 'Select a gate/output and click Explain to see why the engine drove 0 / 1 / X / Z — match it against Living Device lamps and which inputs won.',
   "why.thisValue": 'Why this value on Living Device',
+  "why.walkIn": "Walk in",
+  "why.drivers": "Drivers on this net · click to walk Living Device cause",
   "why.drivenHigh": 'Driven high: at least one strong 1 driver won resolution on this net — Living Device lamp should read 1.',
   "why.drivenLow": 'Driven low: drivers resolved to 0 (AND needs all inputs 1 to rise) — Living Device lamp should read 0.',
   "why.unknown": 'Unknown/floating usually means a missing drive or disconnected input — check wires into this net; Living Device stays dark or X.',
@@ -3853,6 +3859,7 @@ const ptBR: Record<MessageKey, string> = {
   "hud.area": "Área",
   "status.whySelect": "Por quê? · selecione uma peça ou rode a sim primeiro — o Dispositivo Vivo precisa mostrar um valor",
   "status.whyCausal": "Por quê? · explicação causal · Dispositivo Vivo",
+  "status.whyDriver": "Driver Why · {kind} contribui {val} no Dispositivo Vivo",
   "module.up": "Subir · tecido pai do Dispositivo Vivo",
   "module.path": "Hierarquia de chip · entranhas do Dispositivo Vivo",
   "clear.foldModule": "Make Chip",
@@ -3871,6 +3878,8 @@ const ptBR: Record<MessageKey, string> = {
   "why.empty": "Ainda sem sondas — coloque peças, olhe o Dispositivo Vivo, rode a sim ou use o botão acima.",
   "why.placeholder": "Selecione uma porta/saída e clique Explicar para ver por que o motor gerou 0 / 1 / X / Z — confira com as lâmpadas do Dispositivo Vivo e quais entradas venceram.",
   "why.thisValue": "Por que este valor no Dispositivo Vivo",
+  "why.walkIn": "Entrar",
+  "why.drivers": "Drivers neste net · clique para seguir a causa no Dispositivo Vivo",
   "why.drivenHigh": "Puxado para alto: pelo menos um driver forte 1 venceu a resolução nesta net — a lâmpada do Dispositivo Vivo deve ler 1.",
   "why.drivenLow": "Puxado para baixo: drivers resolveram 0 (AND precisa de todas as entradas 1 para subir) — a lâmpada do Dispositivo Vivo deve ler 0.",
   "why.unknown": "Desconhecido/flutuante costuma ser drive faltando ou entrada desligada — confira os fios nesta net; o Dispositivo Vivo fica apagado ou em X.",
