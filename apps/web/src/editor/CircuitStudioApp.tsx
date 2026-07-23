@@ -6824,6 +6824,20 @@ function seedMissionBoard(m: Mission, opts?: { force?: boolean }) {
   }
 
 
+  function missionWantsTimedPath(m: Mission | null | undefined): boolean {
+    if (!m) return false;
+    const id = m.id;
+    return (
+      id === "sf.timing-delay" ||
+      id === "sf.setup-hold" ||
+      id === "sf.setup-live" ||
+      id === "sf.reg-hold" ||
+      id === "sf.edge-rise" ||
+      id === "sf.pipe-hazard" ||
+      /timing|setup|hold|edge-rise|pipe-hazard/i.test(id)
+    );
+  }
+
   function syncMissionUi(m: Mission | null) {
     if (!m) return;
     resetPredGate(effectiveRequirePrediction());
@@ -6833,6 +6847,11 @@ function seedMissionBoard(m: Mission, opts?: { force?: boolean }) {
       /* optional signal */
     }
     setActiveMissionId(m.id);
+    // MIT timing spine: gate delay path on for setup/hold/edge labs (stranger-discoverable).
+    if (missionWantsTimedPath(m) && !timedSim()) {
+      setTimedSim(true);
+      setStatus(t("status.timedPathOn", localeId()));
+    }
     patchSession({
       missionId: m.id,
       check: null,
@@ -7311,29 +7330,87 @@ const seqCoachSnap = createMemo(() => {
     return segs;
   }
 
+  /** Live D/Q (and friends) for setup/hold edge pedagogy — not a fake Q bit. */
+  function sampleSeqLabeledValues(): Record<string, string> {
+    const values: Record<string, string> = {};
+    const want = (lab: string) => {
+      const u = lab.toUpperCase();
+      return (
+        u === "D" ||
+        u === "Q" ||
+        u === "CLK" ||
+        /^D\d+$/.test(u) ||
+        /^Q\d+$/.test(u)
+      );
+    };
+    try {
+      for (const row of probeRows()) {
+        const name = String(row.name ?? "");
+        if (!want(name)) continue;
+        values[name.toUpperCase()] = String(row.val ?? "X");
+      }
+    } catch {
+      /* */
+    }
+    if (!binding) return values;
+    try {
+      const pinMap = nodeByCompPin();
+      const drives = inputDrives();
+      for (const c of listComponents(binding)) {
+        const lab = String((c as { label?: string }).label ?? "").toUpperCase();
+        if (!lab || !want(lab)) continue;
+        if (lab in values && values[lab] !== "X" && values[lab] !== "?") continue;
+        if (c.typeId === "C-INPUT" || c.typeId === "C-BUTTON") {
+          values[lab] = String(drives[c.id] ?? "0");
+          continue;
+        }
+        const keys = Object.keys(pinMap).filter((k) => k.startsWith(`${c.id}.`));
+        const prefer =
+          keys.find((k) => /\.(q|d|y|a|out)$/i.test(k)) ?? keys[0] ?? null;
+        if (prefer && lastEngine) {
+          const node = pinMap[prefer];
+          if (node) values[lab] = String(lastEngine.get(node) ?? "X");
+        }
+      }
+    } catch {
+      /* */
+    }
+    return values;
+  }
+
   function stepClockEdge() {
     const before = clockPhase();
     const after = before === "0" ? "1" : "0";
+    // Sample D (and prior Q) before the edge so setup detector sees late arrivals.
+    if (!simRunning()) setSimRunning(true);
+    try {
+      runSim();
+    } catch {
+      /* */
+    }
+    const beforeVals = sampleSeqLabeledValues();
     setClockPhase(after);
-    // Drive edge-sensitive pedagogy + live sim when running
+    try {
+      runSim();
+    } catch {
+      /* */
+    }
+    const afterVals = sampleSeqLabeledValues();
+    const values: Record<string, string> = {
+      ...beforeVals,
+      ...afterVals,
+      CLK: after,
+    };
+    // Prefer post-edge Q (capture) and pre-edge D (setup) when both exist.
+    if (beforeVals.D != null) values.D = beforeVals.D;
+    if (afterVals.Q != null) values.Q = afterVals.Q;
     setEdgeWave((w) =>
       pushEdgeWaveSample(w, {
         t: (w.at(-1)?.t ?? 0) + 1,
         edge: edgeKind(String(before), String(after)),
-        values: {
-          CLK: after,
-          Q: String(seqCoachSnap()?.hasSeqCell ? 1 : 0),
-        },
+        values,
       }),
     );
-    if (!simRunning()) setSimRunning(true);
-    queueMicrotask(() => {
-      try {
-        runSim();
-      } catch {
-        /* */
-      }
-    });
     const edgeKey =
       before === "0" && after === "1"
         ? "status.edgeRise"

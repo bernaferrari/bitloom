@@ -964,6 +964,7 @@ const tests = [
   "src/lib/whyDriversCausalContract.test.ts",
   "src/lib/predictLockStuckFailContract.test.ts",
   "src/lib/contentionExplainClearContract.test.ts",
+  "src/lib/edgeLiveSampleTimedContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
