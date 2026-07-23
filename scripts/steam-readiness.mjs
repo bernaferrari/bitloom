@@ -414,6 +414,7 @@ try {
     "apps/web/src/lib/canvasLivingDeviceTipContract.test.ts",
     "apps/web/src/lib/statusFirstLightLivingContract.test.ts",
     "apps/web/src/lib/whyLivingDeviceTipContract.test.ts",
+    "apps/web/src/lib/predictLivingDeviceTipContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
