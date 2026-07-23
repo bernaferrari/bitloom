@@ -1287,6 +1287,24 @@ const [timedSim, setTimedSim] = createSignal(false);
     }
     return false;
   };
+  const leaveParentModule = () => {
+    const stack = moduleStack();
+    const parentId = stack[stack.length - 1];
+    if (!parentId) return;
+    const next = stack.slice(0, -1);
+    setModuleStack(next);
+    try {
+      sessionStorage.setItem(
+        `cs:moduleStack:${props.project.id}`,
+        JSON.stringify(next),
+      );
+    } catch {
+      /* */
+    }
+    props.onSelectCircuit(parentId);
+    setStatus(t("status.upToParent", localeId()));
+  };
+
   const clearTakeaway = (m: Mission) => {
     const copy = missionCopy(m.id, localeId(), m);
     const goal = (copy.goal || m.goal || "").trim();
@@ -8350,24 +8368,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   data-module-up
                   aria-label={t("module.up", localeId())}
                   title={t("module.tip", localeId())}
-                  onClick={() => {
-                    const stack = moduleStack();
-                    const parentId = stack[stack.length - 1];
-                    if (!parentId) return;
-                    const next = stack.slice(0, -1);
-                    setModuleStack(next);
-                    // persist truncated stack
-                    try {
-                      sessionStorage.setItem(
-                        `cs:moduleStack:${props.project.id}`,
-                        JSON.stringify(next),
-                      );
-                    } catch {
-                      /* */
-                    }
-                    props.onSelectCircuit(parentId);
-                    setStatus(t("status.upToParent", localeId()));
-                  }}
+                  onClick={() => leaveParentModule()}
                 >
                   ← {t("module.up", localeId())}
                 </button>
@@ -8956,9 +8957,26 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                           </>
                         )}
                       </p>
-                      <Button size="sm" variant="soft" class="mt-4" onClick={() => seedDemo()}>
-                        {t("cta.placeStarter", localeId())}
-                      </Button>
+                      <Show
+                        when={moduleStack().length > 0}
+                        fallback={
+                          <Button size="sm" variant="soft" class="mt-4" onClick={() => seedDemo()}>
+                            {t("cta.placeStarter", localeId())}
+                          </Button>
+                        }
+                      >
+                        <Button
+                          size="sm"
+                          variant="soft"
+                          class="mt-4"
+                          data-empty-chip-up
+                          aria-label={t("module.up", localeId())}
+                          title={t("module.tip", localeId())}
+                          onClick={() => leaveParentModule()}
+                        >
+                          ← {t("module.up", localeId())}
+                        </Button>
+                      </Show>
                     </>
                   }
                 >

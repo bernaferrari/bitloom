@@ -14,7 +14,9 @@ describe("hierarchy chip open/up Living Device pedagogy", () => {
     expect(app).toMatch(/status\.openModule/);
     expect(app).toMatch(/data-module-up/);
     expect(app).toMatch(/status\.upToParent/);
-    expect(app.match(/← \{t\("module\.up"/g)?.length ?? 0).toBe(1);
+    expect(app.match(/← \{t\("module\.up"/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+    expect(app).toMatch(/data-empty-chip-up/);
+    expect(app).toMatch(/leaveParentModule/);
     expect(t("status.openModule", "en")).toMatch(/Inside chip|Living Device|Up/i);
     expect(t("status.openModule", "pt-BR")).toMatch(/chip|Dispositivo Vivo|Subir/i);
     expect(t("status.upToParent", "en")).toMatch(/parent|Living Device/i);
