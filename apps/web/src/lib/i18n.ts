@@ -392,7 +392,7 @@ export type MessageKey =
   | "status.assist.hardlineLiving"
   | "status.assist.gentleLiving"
   | "status.propsEmptyHdl"
-  | "status.edgeStepBtn"
+  | "status.edgeStepBtn" | "status.edgeStepTip" | "status.edgeStepAria"
   | "status.edgeTickBtn"
   | "status.waveIdle"
   | "status.focusFull"
@@ -2009,7 +2009,7 @@ const en: Record<MessageKey, string> = {
   "status.armModule": 'Arm stamp · {ref} → Living Device',
   "status.foldRelief": 'Make Chip relief',
   "status.moduleName": 'Chip {n}',
-  "status.addClock": 'Add clock',
+  "status.addClock": 'Add clock · Living Device edge',
   "status.ready": 'Ready',
   "status.stampWidth": 'Stamp width',
   "status.clockTreeEmpty": 'Clock tree empty — place a clock and FF/register cells first · Living Device needs an edge',
@@ -2024,8 +2024,10 @@ const en: Record<MessageKey, string> = {
   "status.mismatchedOuts": 'Mismatched: {outs} · Living Device shows the miss',
   "status.pocketModulesTitle": 'Pocket chips (SoC) · Living Device hierarchy',
   "status.propsEmptyHdl": 'Select a single part to view a structural stub of its ports (live net names when wired). Honest HDL: not hierarchical look-inside — use Share export or open chip guts on Living Device.',
-  "status.edgeStepBtn": 'Edge step',
-  "status.waveIdle": 'wave',
+  "status.edgeStepBtn": 'Edge step · sample D→Q',
+  "status.edgeStepTip": 'Rising edge samples D into Q on Living Device. Falling edge is the hold path — Q holds until the next rise.',
+  "status.edgeStepAria": 'Step clock edge — sample D into Q on Living Device',
+  "status.waveIdle": 'wave · press Edge step',
   "status.focusFull": 'Full',
   "status.foundryInvTitle": 'Chips — click to stamp into Living Device',
   "status.makeChipArmedStamp": "Make Chip · {name} sealed and armed — click the board to stamp",
@@ -2043,7 +2045,7 @@ const en: Record<MessageKey, string> = {
   "coach.rule.seqEdge": 'Only the rising edge samples. Level while high does not keep tracking D — Living Device Q freezes between edges.',
   "status.simIdle": 'Sim idle — Run to light Living Device lamps',
   "status.simFrozenNote": 'Sim frozen — Run again to refresh Living Device',
-  "status.clockTree": 'Clock tree',
+  "status.clockTree": 'Clock tree · Living Device edges',
   "status.settledDeltas": 'Settled · {n}Δ',
   "status.oscillationDeltas": 'Oscillation · {n}Δ · Living Device thrash',
   "status.placeQ": 'Place {name} (Q) · Living Device',
@@ -3315,7 +3317,7 @@ const en: Record<MessageKey, string> = {
   "status.foundryFloorFail": "Could not open chip floor — create a project circuit first · Living Device needs a board",
   "status.foundryFloorBtn": "Chip floor",
   "lens.power.legend": "Switching energy / hot nets — dynamic activity, not steady ‘1’ dots.",
-  "status.edgeTickBtn": "Tick",
+  "status.edgeTickBtn": "Tick · one edge",
   "coach.reset": "Reset",
   "coach.reset0": "Reset 0",
   "coach.fire": "FIRE",
@@ -3810,7 +3812,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.armModule": "Armar carimbo · {ref} → Dispositivo Vivo",
   "status.foldRelief": "Alívio Make Chip",
   "status.moduleName": "Chip {n}",
-  "status.addClock": "Adicionar clock",
+  "status.addClock": "Adicionar clock · borda do Dispositivo Vivo",
   "status.ready": "Pronto",
   "status.stampWidth": "Carimbar largura",
   "status.clockTreeEmpty": "Árvore de clock vazia — coloque um clock e células FF/registrador primeiro · o Dispositivo Vivo precisa de uma borda",
@@ -3825,8 +3827,10 @@ const ptBR: Record<MessageKey, string> = {
   "status.mismatchedOuts": "Divergentes: {outs} · o Dispositivo Vivo mostra o erro",
   "status.pocketModulesTitle": "Chips de bolso (SoC) · hierarquia do Dispositivo Vivo",
   "status.propsEmptyHdl": "Selecione uma só parte para ver stub estrutural das portas (nomes de net ao vivo quando ligados). HDL honesto: sem olhar hierárquico — use exportar em Compartilhar ou abra as entranhas no Dispositivo Vivo.",
-  "status.edgeStepBtn": "Passo de borda",
-  "status.waveIdle": "onda",
+  "status.edgeStepBtn": "Passo de borda · amostra D→Q",
+  "status.edgeStepTip": "Borda de subida amostra D em Q no Dispositivo Vivo. Borda de descida é o caminho de hold — Q segura até a próxima subida.",
+  "status.edgeStepAria": "Passo de borda do clock — amostra D em Q no Dispositivo Vivo",
+  "status.waveIdle": "onda · aperte Passo de borda",
   "status.focusFull": "Completo",
   "status.foundryInvTitle": "Chips — clique para carimbar no Dispositivo Vivo",
   "status.makeChipArmedStamp": "Make Chip · {name} selado e armado — clique na placa para carimbar",
@@ -3844,7 +3848,7 @@ const ptBR: Record<MessageKey, string> = {
   "coach.rule.seqEdge": "Só a borda de subida amostra. Nível em alto não fica seguindo D — Q no Dispositivo Vivo congela entre bordas.",
   "status.simIdle": "Sim ociosa — rode para acender as lâmpadas do Dispositivo Vivo",
   "status.simFrozenNote": "Sim congelada — rode de novo para atualizar o Dispositivo Vivo",
-  "status.clockTree": "Árvore de clock",
+  "status.clockTree": "Árvore de clock · bordas do Dispositivo Vivo",
   "status.settledDeltas": "Estável · {n}Δ",
   "status.oscillationDeltas": "Oscilação · {n}Δ · Dispositivo Vivo em loop",
   "status.placeQ": "Coloque {name} (Q) · Dispositivo Vivo",
@@ -5116,7 +5120,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.foundryFloorFail": "Não deu para abrir o piso de chips — crie um circuito do projeto primeiro · o Dispositivo Vivo precisa de uma placa",
   "status.foundryFloorBtn": "Piso de chips",
   "lens.power.legend": "Energia de comutação / redes quentes — atividade dinâmica, não pontos de “1” estático.",
-  "status.edgeTickBtn": "Pulso",
+  "status.edgeTickBtn": "Pulso · uma borda",
   "coach.reset": "Reiniciar",
   "coach.reset0": "Reiniciar 0",
   "coach.fire": "DISPARAR",

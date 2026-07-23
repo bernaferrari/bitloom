@@ -36,6 +36,7 @@ These behaviors are **implemented and contract-tested**. Keep the human `[ ]` ro
 | Still-required chips open lab | Home `data-home-still-required-chip` / Studio `data-stage-required-id` + `forceSeed` |
 | Gate arm toast | `toast.gateArmed` + `toast.gateFallback` (Gates tray) |
 | Seq D/Q/CLK labels on | `missionWantsSeqLabels` → `showValues` + `html[data-seq-labels]` |
+| Edge step samples D→Q | `data-seq-edge-step` + `status.edgeStepTip` / rise-fall status |
 | Lab coach Living Device face | `LabCoachDock` `faceLiving` suffix |
 | Deck mode global | `html[data-deck-mode]` via `applyDeckMode` |
 | Demand max → Make Chip | `data-demand-max-tip` |

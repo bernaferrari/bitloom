@@ -532,6 +532,7 @@ try {
     "apps/web/src/lib/deckModeGlobalContract.test.ts",
     "apps/web/src/lib/coachFaceLivingSuffixContract.test.ts",
     "apps/web/src/lib/seqLabelsShowValuesContract.test.ts",
+    "apps/web/src/lib/seqEdgeStepPedagogyContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

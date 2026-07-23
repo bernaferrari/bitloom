@@ -10374,10 +10374,18 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 type="button"
                 class="cs-btn cs-btn--xs ml-1"
                 data-seq-edge-step
+                data-seq-labels-edge={missionWantsSeqLabels(activeMission()) ? "1" : "0"}
+                title={t("status.edgeStepTip", localeId())}
+                aria-label={t("status.edgeStepAria", localeId())}
                 onClick={() => stepClockEdge()}
               >
                 {t("status.edgeStepBtn", localeId())}
               </button>
+              <Show when={missionWantsSeqLabels(activeMission())}>
+                <p class="mt-0.5 max-w-[16rem] text-[8px] leading-snug opacity-80" data-seq-edge-tip>
+                  {t("status.edgeStepTip", localeId())}
+                </p>
+              </Show>
               <div class="mt-1" data-edge-wave data-timing-coach>
                 <span class="opacity-80">{edgeWaveStrip().edges.join("") || t("status.waveIdle", localeId())}</span>
                 <button
