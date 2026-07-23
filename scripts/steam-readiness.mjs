@@ -449,6 +449,7 @@ try {
     "apps/web/src/lib/stageFactoryBlurbContract.test.ts",
     "apps/web/src/lib/datapathCoachLivingContract.test.ts",
     "apps/web/src/lib/pipelineCoachFactoryContract.test.ts",
+    "apps/web/src/lib/domainCoachFactoryContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
