@@ -493,6 +493,7 @@ try {
     "apps/web/src/lib/pauseBackupOfflineLivingContract.test.ts",
     "apps/web/src/lib/demandStampOscLivingContract.test.ts",
     "apps/web/src/lib/deckThumbLivingLayoutContract.test.ts",
+    "apps/web/src/lib/quitStuckPathLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
