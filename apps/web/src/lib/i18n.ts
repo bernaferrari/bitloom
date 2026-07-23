@@ -1110,6 +1110,7 @@ export type MessageKey =
   | "status.bridgeHolds"
   | "status.scaffoldPaused"
   | "status.notesIncomplete"
+  | "status.blueprintNeedConcepts"
   | "status.bossNotesIncomplete"
   | "status.contractFrame"
   | "status.pathCapsules"
@@ -2640,6 +2641,7 @@ const en: Record<MessageKey, string> = {
   "status.mission": 'Mission: {title} · Living Device',
   "status.missionCleared": 'MISSION CLEARED · {title} · Living Device held the law',
   "status.notesIncomplete": 'Notes incomplete ({n} hits) · Living Device stays dark until leave desk',
+  "status.blueprintNeedConcepts": "Need concepts on Living Device desk: {list}",
   "status.contractFrame": 'Contract frame · {title} · Living Device must still match the law',
   "status.pathCapsules": 'Path: {name} — new capsules unlocked · Living Device pressure stays on',
   "status.lockedFixBoard": 'Locked — fix the board, then Test structure · Living Device shows the miss',
@@ -4452,6 +4454,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.mission": "Missão: {title} · Dispositivo Vivo",
   "status.missionCleared": "MISSÃO LIMPA · {title} · o Dispositivo Vivo segurou a lei",
   "status.notesIncomplete": "Notas incompletas ({n} hits) · o Dispositivo Vivo fica apagado até sair da mesa",
+  "status.blueprintNeedConcepts": "Faltam conceitos na mesa do Dispositivo Vivo: {list}",
   "status.contractFrame": "Quadro de contrato · {title} · o Dispositivo Vivo ainda deve bater com a lei",
   "status.pathCapsules": "Caminho: {name} — novas cápsulas liberadas · a pressão do Dispositivo Vivo continua",
   "status.lockedFixBoard": "Travado — conserte a placa e Teste a estrutura · o Dispositivo Vivo mostra o erro",

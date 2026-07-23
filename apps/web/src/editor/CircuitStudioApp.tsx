@@ -98,7 +98,7 @@ import {
 import { Button } from "@circuit-studio/ui";
 import {
   modelBlueprintAnswer,
-  scoreBlueprintAnswer, missionById,
+  scoreBlueprintAnswer, blueprintFailStatus, missionById,
   checkMission,
   markMissionComplete,
   loadMissionProgress,
@@ -11114,7 +11114,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                         document.documentElement.dataset.bpParent = `${m.id}:${result.ok ? "1" : "0"}`;
                       } catch { /* */ }
                       if (!result.ok) {
-                        setStatus(t("status.notesIncomplete", localeId()).replace("{n}", String(result.hits.length)));
+                        setStatus(blueprintFailStatus(result, localeId(), "notes"));
                         return;
                       }
                       try {
@@ -11228,7 +11228,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                           document.documentElement.dataset.bpParent = `${m.id}:${result.ok ? "1" : "0"}`;
                         } catch { /* */ }
                         if (!result.ok) {
-                          setStatus(t("status.bossNotesIncomplete", localeId()).replace("{n}", String(result.hits.length)));
+                          setStatus(blueprintFailStatus(result, localeId(), "boss"));
                           return;
                         }
                         try {
@@ -11425,7 +11425,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                         /* */
                       }
                       if (!result.ok) {
-                        setStatus(t("status.kmapNotesIncomplete", localeId()).replace("{n}", String(result.hits.length)));
+                        setStatus(blueprintFailStatus(result, localeId(), "kmap"));
                         return;
                       }
                       try {
@@ -11594,7 +11594,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                         /* */
                       }
                       if (!result.ok) {
-                        setStatus(t("status.timingNotesIncomplete", localeId()).replace("{n}", String(result.hits.length)));
+                        setStatus(blueprintFailStatus(result, localeId(), "timing"));
                         return;
                       }
                       try {
@@ -11724,7 +11724,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                         /* */
                       }
                       if (!result.ok) {
-                        setStatus(t("status.notesIncomplete", localeId()).replace("{n}", String(result.hits.length)));
+                        setStatus(blueprintFailStatus(result, localeId(), "notes"));
                         return;
                       }
                       try {
@@ -11893,7 +11893,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                         /* */
                       }
                       if (!result.ok) {
-                        setStatus(t("status.notesIncomplete", localeId()).replace("{n}", String(result.hits.length)));
+                        setStatus(blueprintFailStatus(result, localeId(), "notes"));
                         return;
                       }
                       try {

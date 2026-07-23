@@ -199,26 +199,47 @@ export function scoreBlueprintAnswer(
   answer: string,
   blueprint: NonNullable<Mission["blueprint"]>,
   phrases?: string[] | null,
-): { ok: boolean; hits: string[]; score: number } {
+): { ok: boolean; hits: string[]; misses: string[]; score: number } {
   const text = answer.toLowerCase();
   const pool = (phrases && phrases.length ? phrases : blueprint.keyPhrases) || [];
   // Prefer multi-word / longer anchors — 1–2 char tokens freepass Steam reviews
-  const hits = pool.filter((p) => {
-    const needle = p.toLowerCase().trim();
-    if (!needle) return false;
-    if (needle.length <= 2) return false;
-    return text.includes(needle);
-  });
+  const eligible = pool.filter((p) => String(p).trim().length > 2);
+  const hits = eligible.filter((p) => text.includes(p.toLowerCase().trim()));
+  const misses = eligible.filter((p) => !text.includes(p.toLowerCase().trim()));
   // Score against the original English bank size so PT extras don't inflate the denominator.
   const denom = Math.max(1, (blueprint.keyPhrases || []).filter((p) => String(p).trim().length > 2).length);
   const score = Math.min(1, hits.length / denom);
   return {
     ok: hits.length >= blueprint.minPhrases,
     hits,
+    misses,
     score,
   };
 }
 
+/** MIT desk fail: name missing concept anchors so strangers know what to reason about. */
+export function blueprintFailStatus(
+  result: { hits: string[]; misses?: string[]; ok: boolean },
+  locale: LocaleId,
+  kind: "notes" | "boss" | "kmap" | "timing" = "notes",
+): string {
+  const baseKey =
+    kind === "boss"
+      ? "status.bossNotesIncomplete"
+      : kind === "kmap"
+        ? "status.kmapNotesIncomplete"
+        : kind === "timing"
+          ? "status.timingNotesIncomplete"
+          : "status.notesIncomplete";
+  const base = t(baseKey as never, locale).replace("{n}", String(result.hits.length));
+  const misses = (result.misses ?? []).slice(0, 4);
+  if (!misses.length) return base;
+  const tip = t("status.blueprintNeedConcepts" as never, locale).replace(
+    "{list}",
+    misses.join(" · "),
+  );
+  return `${base} — ${tip}`;
+}
 
 const IO_SKIP = new Set([
   "C-INPUT",
