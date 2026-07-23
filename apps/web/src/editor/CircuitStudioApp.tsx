@@ -12015,6 +12015,26 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     >
                       {t("cta.openQuestHint", localeId())}
                     </button>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--sm"
+                      data-fail-open-why
+                      onClick={() => {
+                        setInspectorTab("debug");
+                        setRightPanelOpen(true);
+                        if (!simRunning()) setSimRunning(true);
+                        queueMicrotask(() => {
+                          try {
+                            runSim();
+                          } catch {
+                            /* */
+                          }
+                        });
+                        setStatus(t("status.checkFailingRow", localeId()));
+                      }}
+                    >
+                      {t("chrome.whyPanel", localeId())}
+                    </button>
                   </div>
                 </Show>
                 <Show when={missionCheck()?.failRow != null && !missionCheck()?.budgetFail}>
@@ -12068,8 +12088,19 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   <button
                     type="button"
                     class="cs-btn cs-btn--sm"
+                    data-fail-open-why
                     onClick={() => {
-                      setInspectorTab("debug"); setRightPanelOpen(true);
+                      setInspectorTab("debug");
+                      setRightPanelOpen(true);
+                      if (!simRunning()) setSimRunning(true);
+                      queueMicrotask(() => {
+                        try {
+                          runSim();
+                        } catch {
+                          /* */
+                        }
+                      });
+                      setStatus(t("status.checkFailingRow", localeId()));
                     }}
                   >
                     {t("chrome.whyPanel", localeId())}
