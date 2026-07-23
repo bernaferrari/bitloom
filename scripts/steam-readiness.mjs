@@ -559,6 +559,7 @@ try {
     "apps/web/src/lib/homeChromeLivingContract.test.ts",
     "apps/web/src/lib/emptyBoardLivingContract.test.ts",
     "apps/web/src/lib/quizShareLivingContract.test.ts",
+    "apps/web/src/lib/canvasChromeLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
@@ -788,7 +789,7 @@ try {
 try {
   if (exists("apps/web/docs/STEAM_MIT_QUALITY_BAR.md")) {
     const qb = read("apps/web/docs/STEAM_MIT_QUALITY_BAR.md");
-    if (/(?:9[0-9]\d+|1[0-9]{3})\+/.test(qb) && /16[0-9]\d\+/.test(qb) && /4\d{2}\+/.test(qb) && /readyForNinetyPlusClaim/.test(qb) && /In-app support FAQ|supportFaqInAppContract/.test(qb) && /Make Chip|Living Device/.test(qb)) {
+    if (/(?:9[0-9]\d+|1[0-9]{3})\+/.test(qb) && /1[6-9][0-9]\d\+/.test(qb) && /4\d{2}\+/.test(qb) && /readyForNinetyPlusClaim/.test(qb) && /In-app support FAQ|supportFaqInAppContract/.test(qb) && /Make Chip|Living Device/.test(qb)) {
       ok.push("STEAM_MIT quality bar snapshot current");
     } else {
       warnings.push("STEAM_MIT quality bar snapshot stale vs automated spine");

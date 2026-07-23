@@ -16,8 +16,8 @@ describe("high-traffic status chrome names Living Device", () => {
     expect(t("status.focusAuto", "en")).toMatch(/Living Device/i);
     expect(t("status.selected", "pt-BR")).toMatch(/Dispositivo Vivo/i);
     expect(t("status.stampWidth", "pt-BR")).toMatch(/Dispositivo Vivo|Make Chip/i);
-    // button chrome may stay short
-    expect(t("chrome.undo", "en").length).toBeLessThan(20);
-    expect(t("chrome.home", "en").length).toBeLessThan(20);
+    // toolbar chrome still names Living Device
+    expect(t("chrome.undo", "en")).toMatch(/Undo.*Living Device|Living Device/i);
+    expect(t("chrome.home", "en")).toMatch(/Home.*Living Device|Living Device/i);
   });
 });

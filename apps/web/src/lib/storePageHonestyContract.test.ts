@@ -12,7 +12,7 @@ describe("Steam store page draft honesty", () => {
     const pt = readFileSync(join(root, "apps/desktop/steam/STORE_PAGE.pt-BR.md"), "utf8");
     // Floors track gate1/stranger packs — keep rising, never claim live Steam 90%+
     expect(en).toMatch(/9[0-9]\d\+|1[0-9]{3}\+/);
-    expect(en).toMatch(/16[0-9]\d\+/);
+    expect(en).toMatch(/1[6-9][0-9]\d\+/);
     expect(en).toMatch(/90%\+/);
     expect(en).toMatch(/Early Access|demo-framed|AppID 0/i);
     expect(en).toMatch(/Not MIT-affiliated|Not MIT/i);
