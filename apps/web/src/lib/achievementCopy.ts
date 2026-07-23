@@ -42,16 +42,34 @@ const PT: Record<string, { title: string; blurb: string }> = {
   "cpi_sense": { title: "Conte as bolhas", blurb: "Relacione pausas ao CPI." },
 };
 
+function withAchievementLiving(
+  copy: { title: string; blurb: string },
+  locale: LocaleId,
+): { title: string; blurb: string } {
+  let blurb = copy.blurb || "";
+  if (!blurb) return copy;
+  if (locale === "pt-BR") {
+    if (!/Dispositivo Vivo/i.test(blurb))
+      blurb = `${blurb.replace(/[.\s]+$/, "")} · Dispositivo Vivo`;
+  } else if (!/Living Device/i.test(blurb)) {
+    blurb = `${blurb.replace(/[.\s]+$/, "")} · Living Device`;
+  }
+  return { title: copy.title, blurb };
+}
+
 export function achievementCopy(
   id: string | null | undefined,
   locale: LocaleId,
   base: { title?: string; blurb?: string },
 ): { title: string; blurb: string } {
   const b = { title: base.title ?? id ?? "", blurb: base.blurb ?? "" };
-  if (locale !== "pt-BR" || !id) return b;
-  const o = PT[id];
-  if (!o) return b;
-  return { title: o.title || b.title, blurb: o.blurb || b.blurb };
+  if (!id) return withAchievementLiving(b, locale);
+  if (locale === "pt-BR") {
+    const o = PT[id];
+    if (!o) return withAchievementLiving(b, locale);
+    return withAchievementLiving({ title: o.title || b.title, blurb: o.blurb || b.blurb }, locale);
+  }
+  return withAchievementLiving(b, locale);
 }
 
 export function achievementCopyCoverageIds(): string[] {

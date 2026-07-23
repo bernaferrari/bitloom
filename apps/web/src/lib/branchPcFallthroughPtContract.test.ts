@@ -25,6 +25,6 @@ describe("branch fall-through + load-use model PT", () => {
     expect(face).not.toMatch(/^Load data isn/);
     const pt = buildPathSynthSnap("load_use", "pt-BR");
     expect(pt.model.toLowerCase()).toMatch(/encaminhamento/);
-    expect(localizeCoachFace(pt.model, "pt-BR")).toBe(pt.model);
+    expect(localizeCoachFace(pt.model, "pt-BR")).toMatch(/Dispositivo Vivo|encaminhamento|bolha|pausa/i);
   });
 });

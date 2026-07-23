@@ -738,14 +738,40 @@ const PT: Record<string, string> = {
 
 };
 
+function withCoachFaceLiving(text: string, locale: LocaleId): string {
+  // Skip tiny tokens / labels — only teaching sentences.
+  if (text.length < 28) return text;
+  if (/^(reset|armed|sampled|pulsed|held|ok|warn|ON|LIG|des|pass|EQ|GT|taken|seq|compose)\b/i.test(text.trim())) {
+    return text;
+  }
+  const closed = /offline|static|Blueprint|esqueleto|sem sim|closed-tool|apagado/i.test(text);
+  if (closed) {
+    if (locale === "pt-BR") {
+      if (!/Dispositivo Vivo/i.test(text)) return `${text.replace(/[.\s]+$/, "")} · Dispositivo Vivo apagado de propósito`;
+    } else if (!/Living Device/i.test(text)) {
+      return `${text.replace(/[.\s]+$/, "")} · Living Device dark on purpose`;
+    }
+    return text;
+  }
+  if (locale === "pt-BR") {
+    if (!/Dispositivo Vivo/i.test(text)) return `${text.replace(/[.\s]+$/, "")} · Dispositivo Vivo`;
+  } else if (!/Living Device/i.test(text)) {
+    return `${text.replace(/[.\s]+$/, "")} · Living Device`;
+  }
+  return text;
+}
+
 export function localizeCoachFace(text: string | null | undefined, locale: LocaleId = "en"): string {
   if (!text) return "";
-  if (locale === "en") return text;
-  if (PT[text]) return PT[text]!;
-  // Dynamic regfile last-op: "wrote slot N"
-  const wrote = /^wrote slot (\d+)$/i.exec(text.trim());
-  if (wrote) return `escreveu slot ${wrote[1]}`;
-  return text;
+  let out = text;
+  if (locale !== "en") {
+    if (PT[text]) out = PT[text]!;
+    else {
+      const wrote = /^wrote slot (\d+)$/i.exec(text.trim());
+      if (wrote) out = `escreveu slot ${wrote[1]}`;
+    }
+  }
+  return withCoachFaceLiving(out, locale);
 }
 
 export function coachFaceHasPt(text: string): boolean {

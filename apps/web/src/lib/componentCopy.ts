@@ -85,18 +85,40 @@ const PT_DESC: Record<string, string> = {
   "C-TFF": "Flip-flop T (toggle)",
 };
 
+const EN_DESC: Record<string, string> = {
+  "C-LED": "Lamp on Living Device fabric",
+  "C-INPUT": "Interactive input pin for Living Device",
+  "C-OUTPUT": "Output probe on Living Device",
+  "C-CLOCK": "Clock edge source for Living Device",
+  "C-PROBE": "Net probe on Living Device",
+  "C-REGISTER": "Edge-triggered bit on Living Device",
+};
+
+const PT_DESC_LIVE: Record<string, string> = {
+  "C-LED": "Lâmpada no tecido do Dispositivo Vivo",
+  "C-INPUT": "Pino de entrada interativo do Dispositivo Vivo",
+  "C-OUTPUT": "Sonda de saída no Dispositivo Vivo",
+  "C-CLOCK": "Fonte de borda de clock do Dispositivo Vivo",
+  "C-PROBE": "Sonda de net no Dispositivo Vivo",
+  "C-REGISTER": "Bit na borda no Dispositivo Vivo",
+};
+
 export function componentCopy(
   typeId: string | null | undefined,
   locale: LocaleId,
   base: { name?: string; description?: string },
 ): ComponentCopy {
   const name = base.name ?? typeId?.replace(/^C-/, "") ?? "";
-  const description = base.description ?? "";
-  if (locale !== "pt-BR" || !typeId) return { name, description };
-  return {
-    name: PT_NAME[typeId] || name,
-    description: PT_DESC[typeId] || description,
-  };
+  let description = base.description ?? "";
+  if (!typeId) return { name, description };
+  if (locale === "pt-BR") {
+    return {
+      name: PT_NAME[typeId] || name,
+      description: PT_DESC_LIVE[typeId] || PT_DESC[typeId] || description,
+    };
+  }
+  if (EN_DESC[typeId]) description = EN_DESC[typeId]!;
+  return { name, description };
 }
 
 export function componentCopyCoverageIds(): string[] {

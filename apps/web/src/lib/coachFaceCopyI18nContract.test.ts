@@ -32,7 +32,8 @@ describe("coach face copy i18n", () => {
 
   it("localizes sample faces and keeps EN identity", () => {
     const sample = "Clocks don't forgive — timing is an edge neighborhood contract.";
-    expect(localizeCoachFace(sample, "en")).toBe(sample);
+    expect(localizeCoachFace(sample, "en")).toMatch(/Living Device/i);
+    expect(localizeCoachFace(sample, "en")).toMatch(/Clocks don't forgive|timing/i);
     expect(localizeCoachFace(sample, "pt-BR")).toMatch(/Clocks não perdoam|vizinhança da borda/);
     expect(localizeCoachFace("Predict first", "pt-BR")).toBe("Preveja primeiro");
   });

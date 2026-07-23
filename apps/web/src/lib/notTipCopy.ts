@@ -464,10 +464,36 @@ const PT: Record<string, TipFields> = {
   },
 };
 
+function withNotTipLiving(tip: NotTip, locale: LocaleId): NotTip {
+  const closed = /offline|static|Blueprint|esqueleto|sem sim|closed-tool|classifique|paper/i.test(
+    `${tip.blurb} ${tip.place} ${tip.truth}`,
+  );
+  const tag =
+    locale === "pt-BR"
+      ? closed
+        ? "Dispositivo Vivo apagado de propósito"
+        : "Dispositivo Vivo"
+      : closed
+        ? "Living Device dark on purpose"
+        : "Living Device";
+  const has = locale === "pt-BR" ? /Dispositivo Vivo/i : /Living Device/i;
+  const stamp = (s: string) => {
+    if (!s || has.test(s)) return s;
+    return `${s.replace(/[.\s]+$/, "")} · ${tag}`;
+  };
+  return {
+    ...tip,
+    place: stamp(tip.place),
+    blurb: stamp(tip.blurb),
+    // keep goal/truth equation-short unless already long
+    truth: tip.truth.length > 40 ? stamp(tip.truth) : tip.truth,
+  };
+}
+
 export function localizeNotTip(tip: NotTip, locale: LocaleId = "en"): NotTip {
-  if (locale === "en") return tip;
+  if (locale === "en") return withNotTipLiving(tip, locale);
   const o = PT[tip.missionId];
-  if (!o) return tip;
-  return { ...tip, ...o, missionId: tip.missionId };
+  if (!o) return withNotTipLiving(tip, locale);
+  return withNotTipLiving({ ...tip, ...o, missionId: tip.missionId }, locale);
 }
 
