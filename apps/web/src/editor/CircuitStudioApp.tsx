@@ -281,7 +281,7 @@ import { markCoreLabPass, subscribeCoreLab, coreLabPassed, resetCoreLabPass } fr
 import { DEMO_PROGRAMS, runProgram, checkExpect } from "../lib/rv32iMini";
 import { patchSession, getStudioSession, markCmosForgeOpened, hasCmosForgeOpened } from "../lib/studioSession";
 
-import { setPredLocked, setPredDraft, resetPredGate, getPredictionLocked, getPredictionDraft, setMissionCheckGate, setActiveMissionId, subscribePredGate } from "../lib/predGate";
+import { setPredLocked, setPredDraft, resetPredGate, getPredictionLocked, getPredictionDraft, setMissionCheckGate, setActiveMissionId, subscribePredGate, predictionMismatchLines } from "../lib/predGate";
 import { SymbolIcon } from "../components/SymbolIcon";
 import { LabCoachDock } from "./LabCoachDock";
 import {
@@ -6070,6 +6070,29 @@ function exportGit() {
   }
 
   /** Select failing Living Device lamps/outputs so the bad pin is on-canvas, not only in the toast. */
+  function formatPredMismatchStatus(result: {
+    failOutputs?: string[];
+    failRow?: number;
+    rows?: { actual?: Record<string, string>; expected?: Record<string, string> }[];
+  }): string | null {
+    if (!getPredictionLocked()) return null;
+    const draft = getPredictionDraft();
+    const row =
+      result.failRow != null && result.rows && result.rows[result.failRow]
+        ? result.rows[result.failRow]
+        : result.rows?.find((r) => r && (r as { ok?: boolean }).ok === false) ?? null;
+    const actual = (row?.actual ?? null) as Record<string, string> | null;
+    const expected = (row?.expected ?? null) as Record<string, string> | null;
+    const lines = predictionMismatchLines(draft, result.failOutputs, actual, expected);
+    if (!lines.length) return null;
+    const first = lines[0]!;
+    const head = t("status.predMismatch", localeId())
+      .replace("{out}", first.out)
+      .replace("{predicted}", first.predicted)
+      .replace("{actual}", first.actual);
+    return `${head} · ${t("status.predMismatchHint", localeId())}`;
+  }
+
   function selectFailOutputs(outs: string[] | null | undefined): boolean {
     if (!outs?.length || !binding) return false;
     const kinds = new Set(["C-OUTPUT", "C-LED", "C-PIXEL", "C-BITBAR"]);
@@ -6795,15 +6818,19 @@ function inspectNode(node: string) {
       playFailPulse();
       setFailKind(result.budgetFail ? "budget" : "test");
       setCollapse(true);
-      setStatus(
+      let failStatus =
         result.budgetFail
           ? missionCheckMessageCopy(result.message, localeId()) || t("status.overBudget", localeId())
           : missionCheckMessageCopy(result.message, localeId()) ||
               t("coach.genericFail", localeId()) ||
               t("status.truthBridgeCollapse", localeId())
                 .replace("{passed}", String(result.passed))
-                .replace("{total}", String(result.total)),
-      );
+                .replace("{total}", String(result.total));
+      if (!result.budgetFail) {
+        const predTip = formatPredMismatchStatus(result as never);
+        if (predTip) failStatus = `${predTip} · ${failStatus}`;
+      }
+      setStatus(failStatus);
       // MIT: put the failing stimulus on Living Device lamps immediately (Why still deep-dives).
       if (!result.budgetFail && result.failIn && Object.keys(result.failIn).length > 0) {
         applyFailVectorDrives(result.failIn);

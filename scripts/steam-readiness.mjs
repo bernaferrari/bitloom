@@ -574,6 +574,7 @@ try {
     "apps/web/src/lib/failLampsSelectContract.test.ts",
     "apps/web/src/lib/xzUnsettledStatusContract.test.ts",
     "apps/web/src/lib/cmosFactoryLoopLivingContract.test.ts",
+    "apps/web/src/lib/predMismatchLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

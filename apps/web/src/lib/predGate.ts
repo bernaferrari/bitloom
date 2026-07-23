@@ -103,3 +103,38 @@ export function setActiveMissionId(id: string | null) {
 export function getActiveMissionId() {
   return gate().missionId;
 }
+
+
+/** Compare locked forecast to first failing Living Device row (MIT commit-then-verify). */
+export function predictionMismatchLines(
+  draft: PredDraft,
+  failOutputs: string[] | null | undefined,
+  actual: Record<string, string> | null | undefined,
+  expected?: Record<string, string> | null,
+): { out: string; predicted: string; actual: string; expected?: string }[] {
+  if (!draft || !failOutputs?.length || !actual) return [];
+  const lines: { out: string; predicted: string; actual: string; expected?: string }[] = [];
+  for (const out of failOutputs) {
+    const key = Object.keys(draft).find((k) => k.toUpperCase() === out.toUpperCase()) ?? out;
+    const predicted = draft[key] ?? draft[out];
+    if (predicted !== "0" && predicted !== "1") continue;
+    const act =
+      actual[out] ??
+      actual[out.toUpperCase()] ??
+      actual[out.toLowerCase()] ??
+      Object.entries(actual).find(([k]) => k.toUpperCase() === out.toUpperCase())?.[1];
+    if (act !== "0" && act !== "1" && act !== "X" && act !== "Z") continue;
+    if (String(act) === predicted) continue;
+    const exp =
+      expected?.[out] ??
+      expected?.[out.toUpperCase()] ??
+      Object.entries(expected ?? {}).find(([k]) => k.toUpperCase() === out.toUpperCase())?.[1];
+    lines.push({
+      out,
+      predicted,
+      actual: String(act),
+      ...(exp === "0" || exp === "1" ? { expected: exp } : {}),
+    });
+  }
+  return lines;
+}
