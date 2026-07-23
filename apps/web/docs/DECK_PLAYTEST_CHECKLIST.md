@@ -37,6 +37,7 @@ These behaviors are **implemented and contract-tested**. Keep the human `[ ]` ro
 | Gate arm toast | `toast.gateArmed` + `toast.gateFallback` (Gates tray) |
 | Seq D/Q/CLK labels on | `missionWantsSeqLabels` → `showValues` + `html[data-seq-labels]` |
 | Edge step samples D→Q | `data-seq-edge-step` + `status.edgeStepTip` / rise-fall status |
+| X vs Z stats split | `data-sim-stat-x` / `data-sim-stat-z` + `why.xzSplitTip` |
 | Lab coach Living Device face | `LabCoachDock` `faceLiving` suffix |
 | Deck mode global | `html[data-deck-mode]` via `applyDeckMode` |
 | Demand max → Make Chip | `data-demand-max-tip` |

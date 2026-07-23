@@ -981,6 +981,7 @@ const tests = [
   "src/lib/coachFaceLivingSuffixContract.test.ts",
   "src/lib/seqLabelsShowValuesContract.test.ts",
   "src/lib/seqEdgeStepPedagogyContract.test.ts",
+  "src/lib/simXzSplitPedagogyContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

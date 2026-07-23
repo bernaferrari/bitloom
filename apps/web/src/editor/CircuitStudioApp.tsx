@@ -14789,13 +14789,32 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     <div class="font-mono text-[9px] text-muted-foreground">0</div>
                     <div class="font-mono text-sm font-semibold tabular-nums">{s().low}</div>
                   </div>
-                  <div class="rounded-lg bg-muted/35 px-1 py-1.5 text-center">
-                    <div class="font-mono text-[9px] text-muted-foreground">X</div>
-                    <div class="font-mono text-sm font-semibold tabular-nums">
-                      {s().unknown + s().floating}
+                  <div
+                    class="rounded-lg bg-muted/35 px-1 py-1.5 text-center"
+                    data-sim-stat-x
+                    title={t("why.statXTip", localeId())}
+                  >
+                    <div class="font-mono text-[9px] text-muted-foreground">{t("why.statX", localeId())}</div>
+                    <div class="font-mono text-sm font-semibold tabular-nums" data-sim-stat-x-n>
+                      {s().unknown}
+                    </div>
+                  </div>
+                  <div
+                    class="rounded-lg bg-muted/35 px-1 py-1.5 text-center"
+                    data-sim-stat-z
+                    title={t("why.statZTip", localeId())}
+                  >
+                    <div class="font-mono text-[9px] text-muted-foreground">{t("why.statZ", localeId())}</div>
+                    <div class="font-mono text-sm font-semibold tabular-nums" data-sim-stat-z-n>
+                      {s().floating}
                     </div>
                   </div>
                 </div>
+                <Show when={(s().unknown ?? 0) + (s().floating ?? 0) > 0}>
+                  <p class="mt-1 text-[8px] leading-snug opacity-80" data-sim-xz-tip>
+                    {t("why.xzSplitTip", localeId())}
+                  </p>
+                </Show>
               )}
             </Show>
             <ul class="space-y-0.5" data-why-probes>

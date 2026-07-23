@@ -490,6 +490,11 @@ export type MessageKey =
   | "why.drivenHigh"
   | "why.drivenLow"
   | "why.unknown"
+  | "why.statXTip"
+  | "why.statZTip"
+  | "why.statX"
+  | "why.statZ"
+  | "why.xzSplitTip"
   | "why.summary"
     | "empty.noSelection"
   | "empty.designBody"
@@ -2110,6 +2115,11 @@ const en: Record<MessageKey, string> = {
   "why.drivenHigh": 'Driven high: at least one strong 1 driver won resolution on this net — Living Device lamp should read 1.',
   "why.drivenLow": 'Driven low: drivers resolved to 0 (AND needs all inputs 1 to rise) — Living Device lamp should read 0.',
   "why.unknown": 'Unknown/floating usually means a missing drive or disconnected input — check wires into this net; Living Device stays dark or X.',
+  "why.statXTip": 'X = contention or unknown drive fight — two strong drivers disagree; Living Device lamp is not a legal 0/1',
+  "why.statZTip": 'Z = high-impedance / undriven — no driver owns the net; Living Device stays dark until something drives',
+  "why.statX": 'X',
+  "why.statZ": 'Z',
+  "why.xzSplitTip": 'X ≠ Z on Living Device: X is a fight, Z is silence. Click a probe, then Why.',
   "why.summary": '{name} is {val} on Living Device. {detail}',
   "empty.noSelection": 'No selection',
   "empty.designBody": 'Design edits one part at a time — labels, rotation, ports. Click a part on the board, or select the first part.',
@@ -3912,7 +3922,12 @@ const ptBR: Record<MessageKey, string> = {
   "why.drivers": "Drivers neste net · clique para seguir a causa no Dispositivo Vivo",
   "why.drivenHigh": "Puxado para alto: pelo menos um driver forte 1 venceu a resolução nesta net — a lâmpada do Dispositivo Vivo deve ler 1.",
   "why.drivenLow": "Puxado para baixo: drivers resolveram 0 (AND precisa de todas as entradas 1 para subir) — a lâmpada do Dispositivo Vivo deve ler 0.",
-  "why.unknown": "Desconhecido/flutuante costuma ser drive faltando ou entrada desligada — confira os fios nesta net; o Dispositivo Vivo fica apagado ou em X.",
+  "why.unknown": "Desconhecido/flutuante costuma ser drive faltando ou entrada desligada — confira os fios nesta net; o Dispositivo Vivo fica escuro ou X.",
+  "why.statXTip": "X = contenda ou drive desconhecido — dois drivers fortes discordam; a lâmpada do Dispositivo Vivo não é 0/1 legal",
+  "why.statZTip": "Z = alta impedância / sem drive — ninguém dono do net; o Dispositivo Vivo fica escuro até alguém dirigir",
+  "why.statX": "X",
+  "why.statZ": "Z",
+  "why.xzSplitTip": "X ≠ Z no Dispositivo Vivo: X é briga, Z é silêncio. Clique numa sonda e use Por quê.",
   "why.summary": "{name} é {val} no Dispositivo Vivo. {detail}",
   "empty.noSelection": "Nada selecionado",
   "empty.designBody": "Desenho edita uma peça por vez — rótulos, rotação, portas. Clique numa peça ou selecione a primeira.",
