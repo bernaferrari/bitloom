@@ -47,6 +47,7 @@ These behaviors are **implemented and contract-tested**. Keep the human `[ ]` ro
 | Edge Mealy + setup/hold window | `edgeCoach` Y=A∧¬Q; `setupHoldCoach` t_su/t_h on Living Device Q |
 | Gray adjacency + FSM state | `grayCoach` 1-bit; `fsmCoach` state memory on Living Device |
 | Ripple vs CLA GP | `rippleCoach` serial carry; `claCoach` g/p parallel depth on Living Device |
+| Priority encode + majority PLA | `priEncCoach` A>B·V; `majorityCoach` AB+AC+BC = Living Device Y |
 | Lab coach Living Device face | `LabCoachDock` `faceLiving` suffix |
 | Deck mode global | `html[data-deck-mode]` via `applyDeckMode` |
 | Demand max → Make Chip | `data-demand-max-tip` |

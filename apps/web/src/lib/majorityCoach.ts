@@ -69,20 +69,20 @@ export function buildMajSnap(
   }
   const firing = terms.filter((t) => t.on).map((t) => t.expr);
   let blurb = pt
-    ? "Maioria: pelo menos dois 1s. Cobertura SOP são três produtos — o plano AND da PLA adora isso."
-    : "Majority: at least two 1s. SOP cover is three products — PLA's AND plane loves this.";
+    ? "Maioria: ≥2 uns. SOP AB+AC+BC — plano AND da PLA. Y no Dispositivo Vivo deve casar a OR dos produtos."
+    : "Majority: ≥2 ones. SOP AB+AC+BC — PLA AND plane. Living Device Y must match the OR of products.";
   if (onesCount >= 2) {
     blurb = pt
-      ? `Y=1 · produtos ativos: ${firing.join(" ∨ ") || "—"}. Plano OR afirma.`
-      : `Y=1 · products firing: ${firing.join(" ∨ ") || "—"}. OR plane asserts.`;
+      ? `Y=1 no Dispositivo Vivo · produtos: ${firing.join(" ∨ ") || "—"}. Plano OR afirma.`
+      : `Y=1 on Living Device · products: ${firing.join(" ∨ ") || "—"}. OR plane asserts.`;
   } else if (onesCount === 1) {
     blurb = pt
-      ? "Só um 1 — nenhum produto ON. Precisa de um segundo voto."
-      : "Only one 1 — no product term ON. Need a second vote.";
+      ? "Só um 1 — nenhum produto ON; Y=0 no Dispositivo Vivo. Precisa de um segundo voto."
+      : "Only one 1 — no product ON; Y=0 on Living Device. Need a second vote.";
   } else {
     blurb = pt
-      ? "Tudo zero — plano silencioso. Vire dois inputs para ver AB/AC/BC acenderem."
-      : "All zero — silent plane. Flip two inputs to see AB/AC/BC light up.";
+      ? "Tudo zero — Y escuro no Dispositivo Vivo. Vire dois inputs para AB/AC/BC acenderem."
+      : "All zero — Y dark on Living Device. Flip two inputs so AB/AC/BC light up.";
   }
 
   return {
@@ -93,7 +93,7 @@ export function buildMajSnap(
     onesCount,
     rows,
     blurb,
-    title: pt ? "Maioria · PLA SOP" : "Majority · PLA SOP",
+    title: pt ? "Maioria · PLA SOP · Y" : "Majority · PLA SOP · Y",
     plaLine: `AND:{${terms.map((t) => `${t.expr}=${t.on ? 1 : 0}`).join(",")}} → OR → Y=${y}`,
   };
 }

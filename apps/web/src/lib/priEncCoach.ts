@@ -45,20 +45,20 @@ export function buildPriSnap(
     }
   }
   let blurb = pt
-    ? "A tem prioridade sobre B. V diz se há pedido; Y é o índice do vencedor."
-    : "A has priority over B. V says any request; Y is the winner index.";
+    ? "A tem prioridade sobre B. V=pedido válido; Y=índice do vencedor nas lâmpadas do Dispositivo Vivo."
+    : "A has priority over B. V=valid request; Y=winner index on Living Device lamps.";
   if (!v)
     blurb = pt
-      ? "Sem pedido (A=B=0) — V=0, código inválido/don't-care."
-      : "No request (A=B=0) — V=0, code invalid/don't-care.";
+      ? "Sem pedido (A=B=0) — V=0 no Dispositivo Vivo; código Y don't-care (não confie em Y1Y0)."
+      : "No request (A=B=0) — V=0 on Living Device; Y code is don't-care (do not trust Y1Y0).";
   else if (inputs.a)
     blurb = pt
-      ? "A vence mesmo se B também for 1 — Y=10. Fatia clássica de árbitro."
-      : "A wins even if B is also 1 — Y=10. Classic arbiter slice.";
+      ? "A vence mesmo se B=1 — Y=10 no Dispositivo Vivo. Fatia clássica de árbitro (prioridade fixa)."
+      : "A wins even if B=1 — Y=10 on Living Device. Classic arbiter slice (fixed priority).";
   else
     blurb = pt
-      ? "Só B — Y=01. Prioridade menor atendida quando A idle."
-      : "Only B — Y=01. Lower priority served when A idle.";
+      ? "Só B — Y=01 no Dispositivo Vivo. Prioridade menor só quando A está idle."
+      : "Only B — Y=01 on Living Device. Lower priority served only when A is idle.";
 
   return {
     inputs,
@@ -67,7 +67,7 @@ export function buildPriSnap(
     v,
     code,
     blurb,
-    title: pt ? "Encode de prioridade · A>B" : "Priority encode · A>B",
+    title: pt ? "Encode de prioridade · A>B · V" : "Priority encode · A>B · V",
     table,
   };
 }
