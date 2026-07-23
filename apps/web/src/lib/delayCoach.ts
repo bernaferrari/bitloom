@@ -100,7 +100,7 @@ export function buildDelaySnap(opts: {
     tpd,
     phase: t < 0 ? "settled" : phase,
     blurb,
-    title: pt ? "Atraso de porta · NOT · Dispositivo Vivo" : "Gate delay · NOT · Living Device",
+    title: pt ? "Atraso de porta · NOT" : "Gate delay · NOT",
     timeline,
   };
 }

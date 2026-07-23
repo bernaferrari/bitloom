@@ -54,7 +54,7 @@ describe("core run / CPI / micro title PT", () => {
     expect(cpi.mitigation.toLowerCase()).toMatch(/perfil do pipe|pausa|stall/);
     expect(cpi.mitigation.toLowerCase()).not.toMatch(/profile o pipe/);
     expect(buildCpiSnap("ideal", "pt-BR").title.toLowerCase()).toMatch(/ideal|pipe/);
-    expect(buildCpiSnap("ideal", "pt-BR").title).not.toBe("Ideal pipe");
+    expect(buildCpiSnap("ideal", "pt-BR").title).not.toMatch(/Ideal pipe/);
     expect(buildCpiSnap("load_use", "pt-BR").title.toLowerCase()).toMatch(/a cada|5/);
     expect(buildCpiSnap("load_use", "pt-BR").title).not.toBe("Load-use every 5th");
 

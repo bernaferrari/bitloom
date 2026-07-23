@@ -73,24 +73,24 @@ export function buildCoreRunSnap(opts: {
     }
   }
   let blurb = pt
-    ? "Core Lab roda um subconjunto minúsculo de RV32I — a prova é o estado dos regs, não uma captura de tela."
-    : "Core Lab runs a tiny RV32I subset — proof is register state, not a screenshot.";
+    ? "Core Lab roda um subconjunto minúsculo de RV32I no Dispositivo Vivo — a prova é o estado dos regs, não uma captura de tela."
+    : "Core Lab runs a tiny RV32I subset on Living Device — proof is register state, not a screenshot.";
   if (opts.demoId === "sum3") {
     blurb = pt
-      ? "Soma 1..3: li três constantes, some em x5. Sucesso é x5=6 após halt."
-      : "Sum 1..3: li three constants, add into x5. Success is x5=6 after halt.";
+      ? "Soma 1..3 no Dispositivo Vivo: li três constantes, some em x5. Sucesso é x5=6 após halt."
+      : "Sum 1..3 on Living Device: li three constants, add into x5. Success is x5=6 after halt.";
   } else if (opts.demoId === "load_use") {
     blurb = pt
-      ? "Modo pipe pode stall em load-use — ciclos > instruções, CPI > 1."
-      : "Pipe mode may stall on load-use — cycles > instructions, CPI > 1.";
+      ? "Modo pipe no Dispositivo Vivo pode stall em load-use — ciclos > instruções, CPI > 1."
+      : "Pipe mode on Living Device may stall on load-use — cycles > instructions, CPI > 1.";
   } else if (opts.demoId === "branch_count") {
     blurb = pt
       ? "Branches direcionam o PC — conte voltas do loop em x4."
-      : "Branches steer PC — count loop trips in x4.";
+      : "Branches steer PC on Living Device — count loop trips in x4.";
   } else if (opts.demoId === "xor_swap") {
     blurb = pt
       ? "Swap via XOR sem temp — confira o estado final dos regs."
-      : "XOR swap without a temp — check final register state.";
+      : "XOR swap without a temp on Living Device — check final register state.";
   }
   const takeaway = result
     ? pt
@@ -102,7 +102,7 @@ export function buildCoreRunSnap(opts: {
         }`
     : pt
       ? "Aperte Run no core de ensino — aritmética no papel não conta."
-      : "Press Run on the teaching core — paper arithmetic doesn't count.";
+      : "Press Run on the Living Device teaching core — paper arithmetic doesn't count.";
   const title = pt
     ? (DEMO_TITLE_PT[opts.demoId as CoreDemoId] ?? demo.title)
     : demo.title;

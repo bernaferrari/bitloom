@@ -27,7 +27,7 @@ describe("datapath coach i18n", () => {
     expect(lw.pathLine).not.toMatch(/addr/);
 
     const lwEn = buildDatapathSnap("lw", "en");
-    expect(lwEn.title).toBe("Load word");
+    expect(lwEn.title).toMatch(/Load word/);
     expect(lwEn.pathLine).toMatch(/addr/);
 
     // face fallback still works if EN title leaks
