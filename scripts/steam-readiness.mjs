@@ -471,6 +471,7 @@ try {
     "apps/web/src/lib/stampHandoffLivingContract.test.ts",
     "apps/web/src/lib/modeBannerIndependenceContract.test.ts",
     "apps/web/src/lib/stuckOscillationLivingContract.test.ts",
+    "apps/web/src/lib/debugAluLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
