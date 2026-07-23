@@ -876,14 +876,24 @@ html[data-ui-scale="150"] .cs-chip,
 
 
 /* Steam Deck thumb-safe spacing */
+html[data-deck-mode="true"] .cs-home-secondary,
+html[data-deck-mode="true"] .cs-btn,
+html[data-deck-mode="true"] button.cs-home-secondary {
+  min-height: 2.5rem;
+}
+
+html[data-deck-mode="true"],
 [data-deck-mode="true"] {
   --deck-pad: 18px;
 }
+html[data-deck-mode="true"] .cs-studio-bottom,
 [data-deck-mode="true"] .cs-studio-bottom,
 [data-deck-mode="true"] [data-gamepad-hint],
 [data-deck-mode="true"] .cs-toast-wrap {
   margin-bottom: var(--deck-pad);
 }
+html[data-deck-mode="true"] .cs-btn,
+html[data-deck-mode="true"] .cs-tab,
 [data-deck-mode="true"] .cs-btn,
 [data-deck-mode="true"] .cs-tab {
   min-height: 2.5rem;

@@ -31,10 +31,17 @@ export function defaultDeckMode(ua?: string): boolean {
   return looksLikeSteamDeck(ua);
 }
 
+export function applyDeckMode(on: boolean): void {
+  if (typeof document === "undefined") return;
+  document.documentElement.dataset.deckMode = on ? "true" : "false";
+}
+
 export function persistDeckMode(on: boolean): void {
-  if (typeof localStorage === "undefined") return;
+  applyDeckMode(on);
   try {
-    localStorage.setItem("circuit-studio.deck", on ? "1" : "0");
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem("circuit-studio.deck", on ? "1" : "0");
+    }
   } catch {
     /* */
   }

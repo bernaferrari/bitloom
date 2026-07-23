@@ -214,7 +214,7 @@ import { missionCopy,
 import { componentCopy } from "../lib/componentCopy";
 import { applyLocalBackup, collectLocalBackup, parseBackupJson } from "../lib/localBackup";
 import { resetLocalProgress } from "../lib/softlockRecovery";
-import { defaultDeckMode, persistDeckMode } from "../lib/deckDetect";
+import { defaultDeckMode, persistDeckMode, applyDeckMode, persistDeckMode } from "../lib/deckDetect";
 import { defaultMuteSimSound } from "../lib/muteDefault";
 import { applyUiScale, persistUiScale, readUiScale } from "../lib/uiScale";
 import { applyReduceMotion, persistReduceMotion, readReduceMotion } from "../lib/reduceMotion";
@@ -697,21 +697,20 @@ export function CircuitStudio(props: CircuitStudioProps) {
   })());
   createEffect(() => applyUiScale(uiScale()));
   const [quitConfirm, setQuitConfirm] = createSignal(false);
-  const [deckMode, setDeckMode] = createSignal(defaultDeckMode());
+  const [deckMode, setDeckMode] = createSignal((() => {
+    const v = defaultDeckMode();
+    applyDeckMode(v);
+    return v;
+  })());
+  createEffect(() => applyDeckMode(deckMode()));
   const [localeId, setLocaleId] = createSignal<LocaleId>(configuredLocale());
   const [glossaryFocus, setGlossaryFocus] = createSignal<{ term: string; def: string; example: string } | null>(null);
   const [forceReduceMotion, setForceReduceMotion] = createSignal((() => {
-    if (typeof localStorage === "undefined") return false;
-    const v = localStorage.getItem("circuit-studio.reduceMotion");
-    if (v === "1") return true;
-    if (v === "0") return false;
-    // First run: honor OS/Deck accessibility preference until the player chooses.
-    try {
-      return !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    } catch {
-      return false;
-    }
+    const v = readReduceMotion();
+    applyReduceMotion(v);
+    return v;
   })());
+  createEffect(() => applyReduceMotion(forceReduceMotion()));
   const [muteSimSound, setMuteSimSound] = createSignal(defaultMuteSimSound());
   const [lastFailTrace, setLastFailTrace] = createSignal<{
     row: number;

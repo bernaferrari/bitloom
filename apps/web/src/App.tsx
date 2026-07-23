@@ -8,7 +8,7 @@ import { initTheme } from "./lib/theme";
 import { installGlobalCrashHandlers, markLaunch, isOffline } from "./lib/telemetry";
 import { applyUiScale, readUiScale } from "./lib/uiScale";
 import { applyReduceMotion, readReduceMotion } from "./lib/reduceMotion";
-import { defaultDeckMode } from "./lib/deckDetect";
+import { applyDeckMode, defaultDeckMode } from "./lib/deckDetect";
 
 const localeId = () => configuredLocale() as LocaleId;
 
@@ -25,6 +25,11 @@ export function App(props: RouteSectionProps) {
     applyReduceMotion(readReduceMotion());
   } catch {
     applyReduceMotion(false);
+  }
+  try {
+    applyDeckMode(defaultDeckMode());
+  } catch {
+    applyDeckMode(false);
   }
   const navigate = useNavigate();
   const location = useLocation();

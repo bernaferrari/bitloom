@@ -529,6 +529,7 @@ try {
     "apps/web/src/lib/boardFoundryEndgameContract.test.ts",
     "apps/web/src/lib/pauseSupportFaqContract.test.ts",
     "apps/web/src/lib/demandMaxMakeChipTipContract.test.ts",
+    "apps/web/src/lib/deckModeGlobalContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

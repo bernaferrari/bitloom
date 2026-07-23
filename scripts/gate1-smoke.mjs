@@ -977,6 +977,7 @@ const tests = [
   "src/lib/boardFoundryEndgameContract.test.ts",
   "src/lib/pauseSupportFaqContract.test.ts",
   "src/lib/demandMaxMakeChipTipContract.test.ts",
+  "src/lib/deckModeGlobalContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
