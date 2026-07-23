@@ -1633,6 +1633,15 @@ export type MessageKey =
   | "agent.draftReady" | "agent.accept" | "agent.acceptAll" | "agent.acceptSelected" | "agent.logAccepted" | "agent.logRejectedN" 
   | "living.deviceTitle"
   | "living.deviceBlurb"
+  | "living.tier.lamp"
+  | "living.tier.matrix"
+  | "living.tier.color"
+  | "living.tier.panel"
+  | "living.tier.console"
+  | "living.tier.computer"
+  | "living.demandLevelAria"
+  | "living.demandRaiseAria"
+  | "living.demandEaseAria"
   | "living.demandLabel"
   | "living.demandRaise"
   | "living.demandEase"
@@ -2885,6 +2894,15 @@ const en: Record<MessageKey, string> = {
   "living.deviceTitle": "Living Device",
   "living.deviceBlurb": "Your display is the demand engine — raise it until the design must grow.",
   "living.demandLabel": "Demand dial",
+  "living.demandEaseAria": "Ease demand on the Living Device",
+  "living.demandRaiseAria": "Raise demand toward larger Living Device fabric",
+  "living.demandLevelAria": "Demand level {n} · {tier}",
+  "living.tier.computer": "Computer",
+  "living.tier.console": "Console",
+  "living.tier.panel": "Display panel",
+  "living.tier.color": "Color panel",
+  "living.tier.matrix": "Matrix",
+  "living.tier.lamp": "Lamp",
   "living.demandRaise": "Raise demand",
   "living.demandEase": "Ease demand",
   "living.demandMet": "Flowing — demand met",
@@ -4635,6 +4653,15 @@ const ptBR: Record<MessageKey, string> = {
   "living.deviceTitle": "Dispositivo Vivo",
   "living.deviceBlurb": "O display é o motor de demanda — aumente até o projeto precisar crescer.",
   "living.demandLabel": "Seletor de demanda",
+  "living.demandEaseAria": "Reduzir a demanda no Dispositivo Vivo",
+  "living.demandRaiseAria": "Aumentar demanda rumo a um tecido maior do Dispositivo Vivo",
+  "living.demandLevelAria": "Nível de demanda {n} · {tier}",
+  "living.tier.computer": "Computador",
+  "living.tier.console": "Console",
+  "living.tier.panel": "Painel de display",
+  "living.tier.color": "Painel colorido",
+  "living.tier.matrix": "Matriz",
+  "living.tier.lamp": "Lâmpada",
   "living.demandRaise": "Aumentar demanda",
   "living.demandEase": "Reduzir demanda",
   "living.demandMet": "Fluindo — demanda atendida",

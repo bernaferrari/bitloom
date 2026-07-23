@@ -12681,7 +12681,43 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             </div>
             <div class="cs-metrics-row">
               <span>{t("living.demandLabel", localeId())}</span>
-              <span data-demand-level>{demand().level}</span>
+              <span
+                data-demand-level
+                data-demand-tier={demand().tier}
+                aria-label={t("living.demandLevelAria", localeId())
+                  .replace("{n}", String(demand().level))
+                  .replace(
+                    "{tier}",
+                    t(
+                      (
+                        {
+                          lamp: "living.tier.lamp",
+                          matrix: "living.tier.matrix",
+                          color: "living.tier.color",
+                          panel: "living.tier.panel",
+                          console: "living.tier.console",
+                          computer: "living.tier.computer",
+                        } as const
+                      )[demand().tier],
+                      localeId(),
+                    ),
+                  )}
+              >
+                {demand().level} ·{" "}
+                {t(
+                  (
+                    {
+                      lamp: "living.tier.lamp",
+                      matrix: "living.tier.matrix",
+                      color: "living.tier.color",
+                      panel: "living.tier.panel",
+                      console: "living.tier.console",
+                      computer: "living.tier.computer",
+                    } as const
+                  )[demand().tier],
+                  localeId(),
+                )}
+              </span>
             </div>
             <div class="cs-metrics-row">
               <span>
@@ -12700,6 +12736,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 type="button"
                 class="cs-btn cs-btn--sm"
                 data-demand-ease
+                aria-label={t("living.demandEaseAria", localeId())}
+                title={t("living.demandEaseAria", localeId())}
                 disabled={demandLevel() <= 0}
                 onClick={() => setDemandLevel(easeDemand(demandLevel()).level as DemandLevel)}
               >
@@ -12709,6 +12747,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 type="button"
                 class="cs-btn cs-btn--sm cs-btn--primary"
                 data-demand-raise
+                aria-label={t("living.demandRaiseAria", localeId())}
+                title={t("living.demandRaiseAria", localeId())}
                 disabled={demandLevel() >= 5}
                 onClick={() => setDemandLevel(raiseDemand(demandLevel()).level as DemandLevel)}
               >
