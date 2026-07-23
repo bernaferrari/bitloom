@@ -30,6 +30,10 @@ export function explainSummaryCopy(summary: string, locale: LocaleId): string {
     [/\bDriver\(s\) holding low:/gi, "Driver(s) segurando em baixo:"],
     [/\bafter resolution among\b/gi, "após resolução entre"],
     [/\b\(contention or unknown\)\./gi, "(contenda ou desconhecido)."],
+    [
+      /\bis X — contention: strong-1 \(([^)]*)\) fights strong-0 \(([^)]*)\)\. Remove or isolate one driver; two gates may not legally fight on one net\./gi,
+      "está X — contenda: forte-1 ($1) luta com forte-0 ($2). Remova ou isole um driver; duas portas não podem lutar no mesmo net.",
+    ],
     [/\bDrivers:/gi, "Drivers:"],
     [/\bdriver\(s\):/gi, "driver(s):"],
     [/\bEquality: Y=1 iff inputs match\./gi, "Igualdade: Y=1 sse as entradas coincidem."],

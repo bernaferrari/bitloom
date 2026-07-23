@@ -10392,11 +10392,40 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     </div>
                   </div>
                 </Show>
+                <Show
+                  when={
+                    !!clearedToast()!.nextId &&
+                    missionTrackOf(
+                      MISSIONS.find((x) => x.id === clearedToast()!.nextId) || {
+                        id: clearedToast()!.nextId!,
+                      },
+                    ) === "explain"
+                  }
+                >
+                  <div
+                    class="mt-1 rounded border border-sky-500/25 bg-sky-500/10 px-2 py-1 text-[9px] leading-snug"
+                    data-clear-explain-tip
+                  >
+                    <div class="font-650 opacity-90" data-clear-explain-tip-goal>
+                      {t("spine.nextExplainTip", localeId())}
+                    </div>
+                    <div class="opacity-80" data-clear-explain-tip-blurb>
+                      {t("clear.explainDeskBlurb", localeId())}
+                    </div>
+                  </div>
+                </Show>
                 <Show when={!!clearedToast()!.nextId}>
                   <button
                     type="button"
                     class="cs-btn cs-btn--sm w-full"
                     data-next-mission
+                    data-next-mission-track={
+                      missionTrackOf(
+                        MISSIONS.find((x) => x.id === clearedToast()!.nextId) || {
+                          id: clearedToast()!.nextId!,
+                        },
+                      ) ?? "lab"
+                    }
                     onClick={() => {
                       const id = clearedToast()!.nextId;
                       setClearedToast(null);

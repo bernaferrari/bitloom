@@ -222,7 +222,15 @@ export class JsEngine {
         ? `${node} is 0. Driver(s) holding low: ${who}.`
         : `${node} is 0 after resolution among ${drivers.length} driver(s): ${drivers.map((d) => `${d.kind}=${d.contribution}`).join(", ")}.`;
     } else if (value === "X") {
-      summary = `${node} is X (contention or unknown). Drivers: ${drivers.map((d) => `${d.kind}:${d.gateId}=${d.contribution}`).join(", ") || "none"}.`;
+      const highs = drivers.filter((d) => d.contribution === "1");
+      const lows = drivers.filter((d) => d.contribution === "0");
+      if (highs.length > 0 && lows.length > 0) {
+        const h = highs.map((d) => `${d.kind}:${d.gateId}`).join(", ");
+        const l = lows.map((d) => `${d.kind}:${d.gateId}`).join(", ");
+        summary = `${node} is X — contention: strong-1 (${h}) fights strong-0 (${l}). Remove or isolate one driver; two gates may not legally fight on one net.`;
+      } else {
+        summary = `${node} is X (contention or unknown). Drivers: ${drivers.map((d) => `${d.kind}:${d.gateId}=${d.contribution}`).join(", ") || "none"}.`;
+      }
     } else {
       summary = `${node} is Z (undriven/high-Z). Check wires into this net.`;
     }

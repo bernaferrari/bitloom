@@ -464,6 +464,7 @@ export type MessageKey =
   | "module.path"
   | "clear.foldModule"
   | "clear.foldHint"
+  | "clear.explainDeskBlurb"
     | "stuck.kicker"
   | "stuck.predictTitle"
   | "stuck.failTitle"
@@ -2075,6 +2076,7 @@ const en: Record<MessageKey, string> = {
   "module.path": 'Chip hierarchy · Living Device guts',
   "clear.foldModule": 'Make Chip',
   "clear.foldHint": 'Seal into a chip, stamp into Living Device fabric, raise demand when sockets starve',
+  "clear.explainDeskBlurb": "Open the blueprint desk — wiring alone is not the whole Living Device lab.",
   "stuck.kicker": 'Stuck? · Living Device rescue',
   "stuck.predictTitle": 'Test blocked {n}× — lock prediction first · Living Device waits',
   "stuck.failTitle": 'Same board failed {n}× · Living Device still shows the miss',
@@ -3864,6 +3866,7 @@ const ptBR: Record<MessageKey, string> = {
   "module.path": "Hierarquia de chip · entranhas do Dispositivo Vivo",
   "clear.foldModule": "Make Chip",
   "clear.foldHint": "Sele num chip, carimbe no tecido do Dispositivo Vivo, suba a demanda quando soquetes famintos",
+  "clear.explainDeskBlurb": "Abra a mesa de esqueleto — só fiação não fecha o lab do Dispositivo Vivo.",
   "stuck.kicker": "Travado? · resgate do Dispositivo Vivo",
   "stuck.predictTitle": "Teste bloqueado {n}× — trave a previsão primeiro · o Dispositivo Vivo espera",
   "stuck.failTitle": "A mesma placa falhou {n}× · o Dispositivo Vivo ainda mostra o erro",

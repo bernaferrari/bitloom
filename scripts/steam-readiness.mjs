@@ -515,6 +515,7 @@ try {
     "apps/web/src/lib/failVectorInWhyContract.test.ts",
     "apps/web/src/lib/whyDriversCausalContract.test.ts",
     "apps/web/src/lib/predictLockStuckFailContract.test.ts",
+    "apps/web/src/lib/contentionExplainClearContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

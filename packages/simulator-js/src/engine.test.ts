@@ -44,8 +44,6 @@ describe("JsEngine", () => {
     expect(outGate).toBeTruthy();
     expect(eng.get(outGate!.output)).toBe("1");
   });
-});
-
 
   it("XNOR equality gate: Y=1 iff A==B", () => {
     const nl = netlistFromCircuit(
@@ -102,3 +100,23 @@ describe("JsEngine", () => {
     expect(ex.drivers.length).toBeGreaterThan(0);
   });
 
+  it("explain reports multi-driver contention on X", () => {
+    const nl = {
+      nodes: ["a", "b", "y"],
+      gates: [
+        { id: "inA", kind: "INPUT" as const, inputs: [] as string[], output: "a", drive: "1" as const },
+        { id: "inB", kind: "INPUT" as const, inputs: [] as string[], output: "b", drive: "0" as const },
+        { id: "d1", kind: "BUF" as const, inputs: ["a"], output: "y" },
+        { id: "d2", kind: "BUF" as const, inputs: ["b"], output: "y" },
+      ],
+    };
+    const eng = new JsEngine(nl as never);
+    eng.setInput("inA", "1");
+    eng.setInput("inB", "0");
+    eng.settle();
+    const ex = eng.explain("y");
+    expect(ex.value).toBe("X");
+    expect(ex.summary).toMatch(/contention|fights/i);
+    expect(ex.drivers.length).toBeGreaterThanOrEqual(2);
+  });
+});
