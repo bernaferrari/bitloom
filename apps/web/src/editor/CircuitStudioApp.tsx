@@ -7079,6 +7079,15 @@ const seqCoachSnap = createMemo(() => {
       try {
         setTool("wire");
         setArmedFoundryMod(null);
+        // Keep sim warm so the first pin-to-pin path can light fabric immediately.
+        if (!simRunning()) setSimRunning(true);
+        queueMicrotask(() => {
+          try {
+            runSim();
+          } catch {
+            /* */
+          }
+        });
       } catch {
         /* */
       }
