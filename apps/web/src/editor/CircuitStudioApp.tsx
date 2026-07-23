@@ -8473,7 +8473,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" data-menu-ai-assist onClick={() => { runAgentBuilder(); setMoreOpen(false); }}>{t("menu.aiAssist", localeId())}</button>
                 </Show>
                 <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { saveBlueprint(); setMoreOpen(false); }}>{t("menu.saveBlueprint", localeId())}</button>
-                <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" data-fold-module onClick={() => { void foldModule(); setMoreOpen(false); }}>{t("menu.foldModule", localeId())}</button>
+                <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" data-fold-module data-make-chip onClick={() => { void foldModule(); setMoreOpen(false); }}>{t("menu.foldModule", localeId())}</button>
                 <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { setLeftPanel("layers"); setMoreOpen(false); setStatus(t("menu.achievementsStatus", localeId())); }}>{t("menu.achievements", localeId())}</button>
                 <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { setSettingsOpen(true); setMoreOpen(false); }}>{t("menu.settings", localeId())}</button>
                 <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] text-rose-200/90 hover:bg-accent" onClick={() => { setSettingsSupportOpen(true); setSettingsOpen(true); setMoreOpen(false); setStatus(t("status.openSupportBeforeReset", localeId())); }} data-menu-reset-via-support>{t("menu.resetProgress", localeId())}</button>
@@ -10082,6 +10082,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     type="button"
                     class="cs-btn cs-btn--sm w-full"
                     data-clear-fold-module
+                    data-make-chip
+                    data-fold-module-clear
                     onClick={() => {
                       // Select all foldable parts then fold
                       if (!binding) return;
