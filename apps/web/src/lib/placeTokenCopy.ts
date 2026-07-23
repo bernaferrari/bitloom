@@ -76,12 +76,27 @@ const LABELS_PT: Record<string, string> = {
   "T/CLK, XOR, REGISTER, Q": "T/CLK, XOR, REGISTRADOR, Q",
 };
 
-export function placeWhatCopy(token: string, locale: LocaleId): string {
-  if (locale === "pt-BR") return WHAT_PT[token] ?? token;
+function withPlaceLiving(token: string, locale: LocaleId): string {
+  if (!token) return token;
+  // Keep pure labels (AND, NOT) short; stamp longer wired/assembled success lines.
+  if (token.length < 12 && !/wired|assembled|open|ready|montad|ligad|abert/i.test(token)) {
+    return token;
+  }
+  if (locale === "pt-BR") {
+    if (!/Dispositivo Vivo/i.test(token)) return `${token.replace(/[.\s]+$/, "")} · Dispositivo Vivo`;
+  } else if (!/Living Device/i.test(token)) {
+    return `${token.replace(/[.\s]+$/, "")} · Living Device`;
+  }
   return token;
 }
 
+export function placeWhatCopy(token: string, locale: LocaleId): string {
+  const base = locale === "pt-BR" ? WHAT_PT[token] ?? token : token;
+  return withPlaceLiving(base, locale);
+}
+
 export function placeLabelsCopy(token: string, locale: LocaleId): string {
+  // Port label lists stay short (A/B and Y) — no Living Device trailer.
   if (locale === "pt-BR") return LABELS_PT[token] ?? token;
   return token;
 }
