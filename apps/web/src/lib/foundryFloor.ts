@@ -889,7 +889,7 @@ export function wallBudgetMeter(
       canStamp: inv > 0,
       blurb:
         inv > 0
-          ? `Stamp ${need}× module from inventory — width is copy, not redraw.`
+          ? `Stamp ${need}× chip from inventory — width is copy, not redraw.`
           : `Make Chip a bit-slice first, then stamp ×${need} for width.`,
     };
   }

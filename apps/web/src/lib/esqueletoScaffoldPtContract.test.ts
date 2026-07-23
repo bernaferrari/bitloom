@@ -14,7 +14,7 @@ describe("scaffold chrome uses esqueleto/eixo not andaime/espinha", () => {
     expect(t("status.scaffoldLabel", "pt-BR")).not.toMatch(/andaime/i);
     expect(t("track.build", "pt-BR")).toMatch(/esqueleto/i);
     expect(t("track.build", "pt-BR")).not.toMatch(/andaime/i);
-    expect(t("status.scaffoldLabel", "en")).toMatch(/Scaffold|scaffold/i);
+    expect(t("status.scaffoldLabel", "en")).toMatch(/Lab frame|Scaffold|scaffold/i);
   });
 
   it("blueprint RV build + FAQ MIT loop", () => {

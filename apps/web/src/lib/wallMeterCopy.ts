@@ -45,15 +45,15 @@ export function localizeWallMeter(
     let label = ch.label;
     if (ch.id === "mod") label = label.replace(/^mod /, "mód ");
     else if (ch.id === "flat") label = label.replace(/^flat /, "plano ");
-    else if (ch.id === "inv") label = label.replace(/^fold /, "dobra ");
+    else if (ch.id === "inv") label = label.replace(/^chips /, "chips ");
     // delay τ and area A stay symbolic
     return { ...ch, label };
   });
   let stamp = meter.stamp;
   if (stamp) {
     const blurb = stamp.canStamp
-      ? `Carimbe ${stamp.need}× módulo do inventário — largura é cópia, não redesenho.`
-      : `Dobre um bit-slice primeiro, depois carimbe ×${stamp.need} para a largura.`;
+      ? `Carimbe ${stamp.need}× chip do inventário — largura é cópia, não redesenho.`
+      : `Faça Make Chip de um bit-slice primeiro, depois carimbe ×${stamp.need} para a largura.`;
     stamp = { ...stamp, blurb };
   }
   return {
