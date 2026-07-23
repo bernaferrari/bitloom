@@ -13221,6 +13221,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             class="cs-living-device"
             data-living-device
             data-demand-dial
+            data-demand-level={String(demandLevel())}
+            data-demand-max={demandLevel() >= 5 ? "1" : "0"}
             data-sim-running={simRunning() ? "1" : "0"}
             data-living-flowing={demandSatisfied() ? "1" : "0"}
           >
@@ -13351,6 +13353,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 type="button"
                 class="cs-btn cs-btn--sm cs-btn--primary"
                 data-demand-raise
+                data-demand-raise-maxed={demandLevel() >= 5 ? "1" : "0"}
                 aria-label={t("living.demandRaiseAria", localeId())}
                 title={
                   demandLevel() >= 5
@@ -13363,6 +13366,19 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 {t("living.demandRaise", localeId())}
               </button>
             </div>
+            <Show when={demandLevel() >= 5}>
+              <div
+                class="mt-1 rounded border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[9px] leading-snug"
+                data-demand-max-tip
+              >
+                <div class="font-650 opacity-90" data-demand-max-tip-goal>
+                  {t("living.demandMaxHint", localeId())}
+                </div>
+                <div class="opacity-85" data-demand-max-tip-blurb>
+                  {t("living.demandMaxMakeChip", localeId())}
+                </div>
+              </div>
+            </Show>
             <Show when={livingGuideTip()}>
               {(tip) => (
                 <div class="cs-living-guide" data-living-guide data-living-guide-kind={tip().kind}>

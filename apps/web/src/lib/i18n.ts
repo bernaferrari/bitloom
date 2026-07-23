@@ -1670,6 +1670,7 @@ export type MessageKey =
   | "living.tier.computer"
   | "living.demandLevelAria"
   | "living.demandMaxHint"
+  | "living.demandMaxMakeChip"
   | "living.demandMinHint"
   | "living.demandRaiseAria"
   | "living.demandEaseAria"
@@ -2957,6 +2958,7 @@ const en: Record<MessageKey, string> = {
   "living.demandRaiseAria": "Raise Living Device demand one tier",
   "living.demandMinHint": "Minimum demand · Lamp tier — raise when you want empty sockets on Living Device",
   "living.demandMaxHint": "Max demand · Computer tier — Make Chip and stamp width instead of cranking further",
+  "living.demandMaxMakeChip": "Next growth is Make Chip → stamp width into Living Device fabric — not a higher demand crank.",
   "living.demandLevelAria": "Demand level {n} · {tier} · Living Device",
   "living.tier.computer": "Computer",
   "living.tier.console": "Console",
@@ -4746,6 +4748,7 @@ const ptBR: Record<MessageKey, string> = {
   "living.demandRaiseAria": "Aumentar a demanda do Dispositivo Vivo em um nível",
   "living.demandMinHint": "Demanda mínima · nível Lâmpada — suba quando quiser soquetes vazios no Dispositivo Vivo",
   "living.demandMaxHint": "Demanda máxima · nível Computador — faça Make Chip e carimbe largura em vez de subir mais",
+  "living.demandMaxMakeChip": "O próximo crescimento é Make Chip → carimbar largura no tecido do Dispositivo Vivo — não subir mais a demanda.",
   "living.demandLevelAria": "Nível de demanda {n} · {tier} · Dispositivo Vivo",
   "living.tier.computer": "Computador",
   "living.tier.console": "Console",
