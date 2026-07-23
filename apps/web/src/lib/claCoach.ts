@@ -73,20 +73,20 @@ export function buildClaSnap(opts: {
   const gpLine = bits.map((b) => `g${b.i}=${b.g}/p${b.i}=${b.p}`).join(" ");
 
   let blurb = pt
-    ? "g=A∧B gera carry; p=A⊕B propaga Cin. CLA calcula carries a partir de GP em paralelo."
-    : "g=A∧B generates carry; p=A⊕B propagates Cin. CLA computes carries from GP in parallel.";
+    ? "g=A∧B gera carry; p=A⊕B propaga Cin. CLA calcula carries a partir de GP em paralelo — confira S/Cout no Dispositivo Vivo."
+    : "g=A∧B generates carry; p=A⊕B propagates Cin. CLA computes carries from GP in parallel — match S/Cout on Living Device.";
   if (gStar) {
     blurb = pt
-      ? `G de grupo=1 — o bloco gera Cout independentemente de C0. Ripple precisa ~${rippleDepth} hops; CLA mira profundidade ~${claDepth}.`
-      : `Group G=1 — block generates Cout regardless of C0. Ripple needs ~${rippleDepth} hops; CLA target depth ~${claDepth}.`;
+      ? `G de grupo=1 — o bloco gera Cout independentemente de C0. Ripple ~${rippleDepth} hops no Dispositivo Vivo; CLA mira profundidade ~${claDepth}.`
+      : `Group G=1 — block generates Cout regardless of C0. Ripple ~${rippleDepth} hops on Living Device; CLA target depth ~${claDepth}.`;
   } else if (pStar) {
     blurb = pt
-      ? `P de grupo=1 — o bloco propaga C0 até Cout. Ainda mais rápido com GP pré-computado em árvores paralelas.`
-      : `Group P=1 — block propagates C0 to Cout. Still faster when GP is precomputed in parallel trees.`;
+      ? `P de grupo=1 — o bloco propaga C0 até Cout no Dispositivo Vivo. GP pré-computado em árvores paralelas encurta o caminho crítico.`
+      : `Group P=1 — block propagates C0 to Cout on Living Device. Precomputed GP in parallel trees shortens the critical path.`;
   } else {
     blurb = pt
-      ? `GP misto. Soma=${sumValue}. Sinta como Cout depende de longas cadeias de p no ripple.`
-      : `Mixed GP. Sum=${sumValue}. Feel how Cout depends on long p-chains in ripple.`;
+      ? `GP misto. Soma=${sumValue} no Dispositivo Vivo. Cout no ripple depende de longas cadeias de p — sinta a latência serial.`
+      : `Mixed GP. Sum=${sumValue} on Living Device. Ripple Cout depends on long p-chains — feel the serial latency.`;
   }
 
   return {
@@ -99,7 +99,7 @@ export function buildClaSnap(opts: {
     rippleDepth,
     claDepth,
     blurb,
-    title: pt ? `Ideia GP / CLA ${width}-bit` : `${width}-bit GP / CLA idea`,
+    title: pt ? `Ideia GP / CLA ${width}-bit · vs ripple` : `${width}-bit GP / CLA idea · vs ripple`,
     gpLine,
   };
 }

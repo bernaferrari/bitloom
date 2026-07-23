@@ -60,15 +60,17 @@ export function buildRippleSnap(
     cout: r.cout,
     carries: r.carries,
     bitSums: r.bitSums,
-    formula: `S=0x${r.sum.toString(16).toUpperCase()} Cout=${r.cout}`,
+    formula: pt
+      ? `S=0x${r.sum.toString(16).toUpperCase()} Cout=${r.cout} · lâmpadas do Dispositivo Vivo`
+      : `S=0x${r.sum.toString(16).toUpperCase()} Cout=${r.cout} · Living Device lamps`,
     blurb: r.cout
       ? pt
-        ? `Carry percorreu todas as ${depth} fatias e escapou — Cout=1. Profundidade ripple ≈ largura.`
-        : `Carry walked all ${depth} slices and escaped — Cout=1. Ripple depth ≈ width.`
+        ? `Carry percorreu todas as ${depth} fatias e escapou — Cout=1 no Dispositivo Vivo. Profundidade ripple ≈ largura (cada FA espera o anterior).`
+        : `Carry walked all ${depth} slices and escaped — Cout=1 on Living Device. Ripple depth ≈ width (each FA waits for the prior carry).`
       : pt
-        ? `Carry morreu dentro do nibble — cadeia mais longa ainda ≤ ${depth} atrasos de FA.`
-        : `Carry died inside the nibble — longest chain still ≤ ${depth} FA delays.`,
-    title: pt ? "Soma ripple 4-bit" : "4-bit ripple add",
+        ? `Carry morreu dentro do nibble — Cout=0 no Dispositivo Vivo. Cadeia mais longa ainda ≤ ${depth} atrasos de FA.`
+        : `Carry died inside the nibble — Cout=0 on Living Device. Longest chain still ≤ ${depth} FA delays.`,
+    title: pt ? "Soma ripple 4-bit · carry serial" : "4-bit ripple add · serial carry",
     depth,
   };
 }
