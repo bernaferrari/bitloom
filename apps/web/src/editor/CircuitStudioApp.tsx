@@ -6036,23 +6036,28 @@ function exportGit() {
    * Fail toast → Why: replay the failing input vector on Living Device inputs,
    * then open causal explain on the first bad output net (MIT-style debug).
    */
+  /** Drive Living Device inputs to a failing vector so lamps show the miss. */
+  function applyFailVectorDrives(failIn: Record<string, string> | null | undefined): boolean {
+    if (!failIn || !binding) return false;
+    const inputKinds = new Set(["C-INPUT", "C-BUTTON", "C-CLOCK", "C-CLOCKEN"]);
+    const next = { ...inputDrives() };
+    let applied = false;
+    for (const [lab, bit] of Object.entries(failIn)) {
+      if (bit !== "0" && bit !== "1") continue;
+      const id = componentIdByLabel(lab, inputKinds);
+      if (!id) continue;
+      next[id] = bit as Logic;
+      applied = true;
+    }
+    if (applied) setInputDrives(next);
+    return applied;
+  }
+
   function askWhyOnFail(outLabel?: string) {
     const ck = missionCheck();
     const trace = lastFailTrace();
     const failIn = ck?.failIn ?? trace?.inn;
-    if (failIn && binding) {
-      const inputKinds = new Set(["C-INPUT", "C-BUTTON", "C-CLOCK", "C-CLOCKEN"]);
-      const next = { ...inputDrives() };
-      let applied = false;
-      for (const [lab, bit] of Object.entries(failIn)) {
-        if (bit !== "0" && bit !== "1") continue;
-        const id = componentIdByLabel(lab, inputKinds);
-        if (!id) continue;
-        next[id] = bit as Logic;
-        applied = true;
-      }
-      if (applied) setInputDrives(next);
-    }
+    applyFailVectorDrives(failIn);
 
     if (!simRunning()) setSimRunning(true);
     try {
@@ -6768,6 +6773,11 @@ function inspectNode(node: string) {
                 .replace("{passed}", String(result.passed))
                 .replace("{total}", String(result.total)),
       );
+      // MIT: put the failing stimulus on Living Device lamps immediately (Why still deep-dives).
+      if (!result.budgetFail && result.failIn && Object.keys(result.failIn).length > 0) {
+        applyFailVectorDrives(result.failIn);
+        if (!simRunning()) setSimRunning(true);
+      }
       window.setTimeout(() => setCollapse(false), 1800);
     }
     // always refresh sim so values match last checked row's last settle visually
