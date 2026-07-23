@@ -88,24 +88,24 @@ export function buildCmosSnap(vin: VinNorm, locale: LocaleId = "en"): CmosSnap {
 
   const pt = locale === "pt-BR";
   let blurb = pt
-    ? "pMOS em cima, nMOS embaixo — caminhos complementares restauram os trilhos (lógica restauradora)."
-    : "pMOS up, nMOS down — complementary paths restore full rails (restoring logic).";
+    ? "pMOS em cima, nMOS embaixo — caminhos complementares restauram os trilhos. Y no Dispositivo Vivo é a lâmpada digital."
+    : "pMOS up, nMOS down — complementary paths restore full rails. Living Device Y is the digital lamp.";
   if (regionIn === "invalid") {
     blurb = pt
-      ? "Vin na faixa proibida — saídas ficam moles. Fique fora de VIL…VIH para níveis válidos."
-      : "Vin in the forbidden band — outputs go mushy. Stay outside VIL…VIH for valid levels.";
+      ? "Vin na faixa proibida — Y mole/X no Dispositivo Vivo. Fique fora de VIL…VIH para níveis válidos."
+      : "Vin in the forbidden band — Living Device Y goes mushy/X. Stay outside VIL…VIH for valid levels.";
   } else if (path === "pullup") {
     blurb = pt
-      ? "Vin baixo → pMOS ON, nMOS OFF → pull-up a VDD. Y em 1 válido."
-      : "Vin low → pMOS ON, nMOS OFF → pull-up to VDD. Y driven valid 1.";
+      ? "Vin baixo → pMOS ON, nMOS OFF → pull-up a VDD. Y=1 válido no Dispositivo Vivo."
+      : "Vin low → pMOS ON, nMOS OFF → pull-up to VDD. Living Device Y driven valid 1.";
   } else if (path === "pulldown") {
     blurb = pt
-      ? "Vin alto → nMOS ON, pMOS OFF → pull-down a GND. Y em 0 válido."
-      : "Vin high → nMOS ON, pMOS OFF → pull-down to GND. Y driven valid 0.";
+      ? "Vin alto → nMOS ON, pMOS OFF → pull-down a GND. Y=0 válido no Dispositivo Vivo."
+      : "Vin high → nMOS ON, pMOS OFF → pull-down to GND. Living Device Y driven valid 0.";
   } else if (path === "fight") {
     blurb = pt
-      ? "Ambos parcialmente ligados perto do meio — crowbar / borda lenta. Evite segurar Vin aqui."
-      : "Both devices partly on near midrail — crowbar / slow edge. Avoid holding Vin here.";
+      ? "Ambos parcialmente ligados no meio — crowbar / borda lenta. Y no Dispositivo Vivo não é 0/1 limpo — não segure Vin aqui."
+      : "Both devices partly on near midrail — crowbar / slow edge. Living Device Y is not a clean 0/1 — don't hold Vin here.";
   }
 
   const pct = (v: number) => `${Math.round(v * 100)}%VDD`;
@@ -123,7 +123,7 @@ export function buildCmosSnap(vin: VinNorm, locale: LocaleId = "en"): CmosSnap {
     noiseMarginLow: Math.round(NML * 100) / 100,
     noiseMarginHigh: Math.round(NMH * 100) / 100,
     blurb,
-    title: pt ? "CMOS INV · níveis" : "CMOS INV · levels",
+    title: pt ? "CMOS INV · níveis · Y" : "CMOS INV · levels · Y",
     yLogic,
   };
 }

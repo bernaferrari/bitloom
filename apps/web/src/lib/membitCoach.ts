@@ -34,15 +34,17 @@ export function buildMembitSnap(opts: {
     din: opts.din,
     q: opts.q,
     dNext,
-    formula: "D=(WE∧Din)∨(¬WE∧Q)",
+    formula: pt
+      ? "D=(WE∧Din)∨(¬WE∧Q) · borda no Dispositivo Vivo"
+      : "D=(WE∧Din)∨(¬WE∧Q) · Living Device edge",
     blurb: opts.we
       ? pt
-        ? `WE=1 · próxima borda de subida carrega Din=${opts.din} (sobrescreve).`
-        : `WE=1 · next posedge loads Din=${opts.din} (overwrite).`
+        ? `WE=1 · próxima borda de subida carrega Din=${opts.din} em Q no Dispositivo Vivo (sobrescreve).`
+        : `WE=1 · next posedge loads Din=${opts.din} into Living Device Q (overwrite).`
       : pt
-        ? `WE=0 · próxima borda de subida segura Q=${opts.q} (recircula).`
-        : `WE=0 · next posedge holds Q=${opts.q} (recirculate).`,
-    title: pt ? "Bit com habilitação de escrita" : "Write-enable bit",
+        ? `WE=0 · próxima borda de subida segura Q=${opts.q} no Dispositivo Vivo (recircula — Din ignorado).`
+        : `WE=0 · next posedge holds Q=${opts.q} on Living Device (recirculate — Din ignored).`,
+    title: pt ? "Bit com habilitação de escrita · WE" : "Write-enable bit · load/hold",
     lastOp: opts.lastOp ?? "idle",
   };
 }
