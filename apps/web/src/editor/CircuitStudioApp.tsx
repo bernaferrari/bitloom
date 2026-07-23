@@ -8923,11 +8923,21 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   when={blueprintMode() || activeMission()?.scaffold === "blueprint"}
                   fallback={
                     <>
-                      <h2 class="text-[15px] font-semibold tracking-tight text-foreground">{t("empty.newBoard", localeId())}</h2>
-                      <p class="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground">
-                        {t("empty.newBoardBody", localeId())}{" "}
-                        <kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[10px]">W</kbd>{" "}
-                        {t("empty.newBoardWire", localeId())}
+                      <h2 class="text-[15px] font-semibold tracking-tight text-foreground" data-empty-board-title>
+                        {moduleStack().length > 0
+                          ? t("empty.insideChip", localeId())
+                          : t("empty.newBoard", localeId())}
+                      </h2>
+                      <p class="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground" data-empty-board-body>
+                        {moduleStack().length > 0 ? (
+                          t("empty.insideChipBlurb", localeId())
+                        ) : (
+                          <>
+                            {t("empty.newBoardBody", localeId())}{" "}
+                            <kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[10px]">W</kbd>{" "}
+                            {t("empty.newBoardWire", localeId())}
+                          </>
+                        )}
                       </p>
                       <Button size="sm" variant="soft" class="mt-4" onClick={() => seedDemo()}>
                         {t("cta.placeStarter", localeId())}

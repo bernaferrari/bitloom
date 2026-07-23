@@ -494,6 +494,8 @@ export type MessageKey =
   | "empty.noPartBody"
   | "empty.boardEmpty"
   | "empty.selectFirst"
+  | "empty.insideChip"
+  | "empty.insideChipBlurb"
   | "empty.newBoard"
   | "empty.newBoardBody"
   | "empty.thinkingDesk"
@@ -779,6 +781,7 @@ export type MessageKey =
   | "canvas.versionsTitle"
   | "canvas.probesTitle"
   | "canvas.paletteP0"
+  | "canvas.tipEmptyInside"
   | "canvas.tipEmpty"
   | "coach.liveFaceTip"
   | "coach.dockTitle"
@@ -2085,6 +2088,8 @@ const en: Record<MessageKey, string> = {
   "empty.boardEmpty": 'Board is empty',
   "empty.selectFirst": 'Select first part',
   "empty.newBoard": 'New board',
+  "empty.insideChipBlurb": "Build the black-box internals here. Up returns to the parent Living Device fabric.",
+  "empty.insideChip": "Inside chip guts",
   "empty.thinkingDesk": 'Thinking desk',
   "research.title": 'Research tree',
   "research.help": 'Factorio-style unlocks toward RISC-V. Clear missions or research nodes — spend stars to open tracks early.',
@@ -2244,7 +2249,7 @@ const en: Record<MessageKey, string> = {
   "insp.typeIdAria": "{name} (type {id})",
   "design.variant": 'Variant',
   "design.value": 'Value',
-  "design.child": 'Child',
+  "design.child": 'Child chip',
   "design.open": 'Open chip guts',
   "code.lines": '{n} lines',
   "code.titleFallback": "CODE",
@@ -2329,6 +2334,7 @@ const en: Record<MessageKey, string> = {
   "canvas.tipSelect": 'Select: drag to move · double-click opens props',
   "canvas.tipPalette": 'Pick a part, then click the board. Prefer labeled I/O first — MIT boards start with ports, then gates. Lamps feed the Living Device.',
   "canvas.tipEmpty": 'Empty board — place I/O from the palette, then gates, then wire pin-to-pin. Living Device mirrors board lamps. Predict before Test when the quest asks.',
+  "canvas.tipEmptyInside": "Inside a chip — place ports and gates for the black box. Up returns to parent Living Device fabric.",
   "canvas.paletteP0": "P0 gates & I/O",
   "canvas.probesTitle": "Probes",
   "canvas.versionsTitle": "Versions",
@@ -3856,6 +3862,8 @@ const ptBR: Record<MessageKey, string> = {
   "empty.boardEmpty": "Placa vazia",
   "empty.selectFirst": "Selecionar primeira peça",
   "empty.newBoard": "Nova placa",
+  "empty.insideChipBlurb": "Monte o interior da caixa-preta aqui. Subir volta ao tecido pai do Dispositivo Vivo.",
+  "empty.insideChip": "Dentro das entranhas do chip",
   "empty.thinkingDesk": "Mesa de raciocínio",
   "research.title": "Árvore de pesquisa",
   "research.help": "Desbloqueios estilo Factorio rumo ao RISC-V. Conclua missões ou nós — gaste estrelas para abrir trilhas cedo.",
@@ -4014,7 +4022,7 @@ const ptBR: Record<MessageKey, string> = {
   "insp.typeIdAria": "{name} (tipo {id})",
   "design.variant": "Variante",
   "design.value": "Valor",
-  "design.child": "Filho",
+  "design.child": "Chip filho",
   "design.open": "Abrir entranhas do chip",
   "code.lines": "{n} linhas",
   "code.titleFallback": "CÓDIGO",
@@ -4099,6 +4107,7 @@ const ptBR: Record<MessageKey, string> = {
   "canvas.tipSelect": "Selecionar: arraste para mover · clique duplo abre props",
   "canvas.tipPalette": "Escolha uma peça e clique na placa. Prefira E/S rotulada primeiro — placas MIT começam com portas, depois gates. Lâmpadas alimentam o Dispositivo Vivo.",
   "canvas.tipEmpty": "Placa vazia — coloque E/S da paleta, depois portas, depois ligue pino a pino. O Dispositivo Vivo espelha as lâmpadas da placa. Preveja antes de Testar quando a missão pedir.",
+  "canvas.tipEmptyInside": "Dentro de um chip — coloque portas e gates da caixa-preta. Subir volta ao tecido pai do Dispositivo Vivo.",
   "canvas.paletteP0": "Portas P0 e E/S",
   "canvas.probesTitle": "Sondas",
   "canvas.versionsTitle": "Versões",
