@@ -7770,6 +7770,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       role="application"
       data-panning={drag()?.kind === "pan" ? "true" : "false"}
       data-stamp-mode={armedFoundryMod() ? "1" : "0"}
+      data-wire-mode={tool() === "wire" ? "1" : "0"}
       onKeyDown={onKeyDown}
       onKeyUp={onKeyUp}
       onPointerDown={(e) => {
@@ -8929,6 +8930,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           class="absolute inset-0 overflow-hidden bg-canvas"
           data-board-surface
           data-stamp-mode={armedFoundryMod() ? "1" : "0"}
+          data-wire-mode={tool() === "wire" ? "1" : "0"}
           onPointerDown={() => moreOpen() && setMoreOpen(false)}
         >
           <Show when={isEmpty() && !clearedToast()}>
@@ -9916,6 +9918,23 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               </div>
             )}
           </Show>
+          <Show when={tool() === "wire" && !armedFoundryMod() && !pausedStudio()}>
+            <div
+              class="pointer-events-none absolute left-1/2 top-3 z-30 max-w-[min(22rem,calc(100%-2rem))] -translate-x-1/2"
+              data-wire-mode-banner
+              role="status"
+            >
+              <div class="rounded-xl border border-sky-400/40 bg-sky-950/90 px-3 py-2 text-center shadow-lg backdrop-blur-sm">
+                <div class="text-[11px] font-700 tracking-wide text-sky-100" data-wire-mode-goal>
+                  {t("chrome.wireModeGoal", localeId())}
+                </div>
+                <div class="mt-0.5 text-[10px] leading-snug text-sky-50/90" data-wire-mode-blurb>
+                  {t("chrome.wireModeBlurb", localeId())}
+                </div>
+              </div>
+            </div>
+          </Show>
+
 
 <div
               class="pointer-events-auto absolute bottom-28 right-3 z-30 max-w-[min(16.5rem,calc(100%-1.5rem))]" data-foundry-inventory-panel

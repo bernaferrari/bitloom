@@ -773,6 +773,8 @@ export type MessageKey =
   | "rail.error"
     | "canvas.selectToolHint"
   | "canvas.tipPlace"
+  | "chrome.wireModeGoal"
+  | "chrome.wireModeBlurb"
   | "canvas.tipWire"
   | "canvas.tipSelect"
   | "canvas.tipPalette"
@@ -2332,6 +2334,8 @@ const en: Record<MessageKey, string> = {
   "rail.error": 'Mission rail error',
   "canvas.tipPlace": 'Place: click board to drop the selected part',
   "canvas.tipWire": 'Wire: click pin → pin (chip ports too). Esc cancels the rubber band. Living Device needs driven lamps.',
+  "chrome.wireModeBlurb": "Click output pin, then input pin. Chip ports count. Esc cancels the rubber band.",
+  "chrome.wireModeGoal": "Wire mode · connect pins into Living Device",
   "canvas.tipSelect": 'Select: drag to move · double-click opens props',
   "canvas.tipPalette": 'Pick a part, then click the board. Prefer labeled I/O first — MIT boards start with ports, then gates. Lamps feed the Living Device.',
   "canvas.tipEmpty": 'Empty board — place I/O from the palette, then gates, then wire pin-to-pin. Living Device mirrors board lamps. Predict before Test when the quest asks.',
@@ -4106,6 +4110,8 @@ const ptBR: Record<MessageKey, string> = {
   "rail.error": "Erro no rail de missão",
   "canvas.tipPlace": "Colocar: clique na placa para soltar a peça",
   "canvas.tipWire": "Fio: clique pino → pino (portas de chip também). Esc cancela a banda. O Dispositivo Vivo precisa de lâmpadas acionadas.",
+  "chrome.wireModeBlurb": "Clique no pino de saída e depois no de entrada. Portas de chip contam. Esc cancela a banda.",
+  "chrome.wireModeGoal": "Modo fio · ligue pinos no Dispositivo Vivo",
   "canvas.tipSelect": "Selecionar: arraste para mover · clique duplo abre props",
   "canvas.tipPalette": "Escolha uma peça e clique na placa. Prefira E/S rotulada primeiro — placas MIT começam com portas, depois gates. Lâmpadas alimentam o Dispositivo Vivo.",
   "canvas.tipEmpty": "Placa vazia — coloque E/S da paleta, depois portas, depois ligue pino a pino. O Dispositivo Vivo espelha as lâmpadas da placa. Preveja antes de Testar quando a missão pedir.",

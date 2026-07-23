@@ -431,6 +431,7 @@ try {
     "apps/web/src/lib/chipSelectedTipContract.test.ts",
     "apps/web/src/lib/makeChipSealNextStepsContract.test.ts",
     "apps/web/src/lib/stampWireHandoffContract.test.ts",
+    "apps/web/src/lib/wireModeChromeContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
