@@ -31,21 +31,17 @@ export function buildMuxSnap(
     b,
     s,
     y,
-    formula: s
-      ? pt
-        ? "Y = B (S=1)"
-        : "Y = B (S=1)"
-      : pt
-        ? "Y = A (S=0)"
-        : "Y = A (S=0)",
+    formula: pt
+      ? "Y = S ? B : A  ·  S é controle, não dado"
+      : "Y = S ? B : A  ·  S is control, not data",
     blurb: s
       ? pt
-        ? "Select direciona o caminho B — A é ignorado neste ciclo."
-        : "Select steers the B path — A is ignored this cycle."
+        ? `S=1 → Y segue B=${b} no Dispositivo Vivo (A=${a} fora do caminho). Select direciona o caminho — não é dado.`
+        : `S=1 → Y follows B=${b} on Living Device (A=${a} off-path). Select steers the path address — not a third data bit.`
       : pt
-        ? "Select direciona o caminho A — B espera fora do caminho."
-        : "Select steers the A path — B waits off-path.",
-    title: pt ? "Mux 2:1" : "2:1 Mux",
+        ? `S=0 → Y segue A=${a} no Dispositivo Vivo (B=${b} espera). Mude o select S e veja a lâmpada Y trocar o dono do caminho.`
+        : `S=0 → Y follows A=${a} on Living Device (B=${b} waits). Flip select S and watch lamp Y change which input owns the path.`,
+    title: pt ? "Mux 2:1 · select controla" : "2:1 Mux · select steers",
   };
 }
 
