@@ -877,6 +877,7 @@ const tests = [
   "src/lib/hierarchyChipNavContract.test.ts",
   "src/lib/insideChipEmptyBoardContract.test.ts",
   "src/lib/chipSelectedTipContract.test.ts",
+  "src/lib/makeChipSealNextStepsContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
