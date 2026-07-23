@@ -15,5 +15,10 @@ describe("curriculum stage blurbs keep factory language", () => {
       expect(pt.blurb, s.id + " pt").toMatch(rePt);
     }
     expect(t("toast.stageClearedSpine", "en")).toMatch(/Living Device|factory|Support FAQ/i);
+    const width = CURRICULUM_STAGES.find((s) => s.id === "width")!;
+    expect(width.narrative).toMatch(/Make Chip|stamp/i);
+    expect(stageCopy("width", "pt-BR", width).narrative).toMatch(/Make Chip|carimb/i);
+    const rv = CURRICULUM_STAGES.find((s) => s.id === "rv32i_build")!;
+    expect(rv.narrative).toMatch(/Living Device/i);
   });
 });

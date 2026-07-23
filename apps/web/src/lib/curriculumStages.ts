@@ -103,7 +103,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     title: "N-bit datapath",
     blurb: "The same ideas at 4- and 8-bit width — stamp Make Chip slices, not new magic.",
     narrative:
-      "Lab 3 — Width is a parameter: 4-bit ALU, 4-bit add, 4-slot regfile, then 8-bit ALU to prove the pattern scales. Same OP/WE stories — more wires, same laws.",
+      "Lab 3 — Width is a parameter: 4-bit ALU, 4-bit add, 4-slot regfile, then 8-bit ALU to prove the pattern scales. Stamp Make Chip bit-slices — more wires, same laws.",
     labPath: ["sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"],
     bossId: "sf.alu-w8",
     capsuleIds: [
@@ -142,7 +142,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     title: "Build RV32I slice",
     blurb: "Assemble a single-cycle RV datapath on the board — not only run Core lab. Same Living Device fabric.",
     narrative:
-      "Lab 5 — Decode a slice of RV32I, assemble the single-cycle datapath scaffold, defend the control table in writing, then sum what you built. Boss is the living build — a program must run, not only a diagram.",
+      "Lab 5 — Decode a slice of RV32I, assemble the single-cycle datapath scaffold, defend the control table in writing, then sum what you built. Boss is the living build on Living Device fabric — a program must run, not only a diagram.",
     labPath: ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.rv32i-sum"],
     bossId: "sf.rv32i-build",
     capsuleIds: ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.rv32i-sum"],
@@ -154,7 +154,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     title: "Pipeline & systems",
     blurb: "Hazards, CPI, and what comes after a working single-cycle core. Factory pressure still rewards clean chips.",
     narrative:
-      "Lab 6 — Speed has a bill: explain load-use bubbles, connect stalls to CPI, then synthesize path hazards with a short written defense. Performance is part of digital design, not a sequel.",
+      "Lab 6 — Speed has a bill: explain load-use bubbles, connect stalls to CPI, then synthesize path hazards with a short written defense. Performance is part of digital design — factory pressure still rewards clean chips.",
     labPath: ["sf.pipe-hazard", "sf.cpi-reflect", "sf.path-synth"],
     bossId: "sf.cpi-reflect",
     capsuleIds: ["sf.pipe-hazard", "sf.cpi-reflect", "sf.path-synth"],
