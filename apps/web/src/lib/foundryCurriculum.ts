@@ -667,7 +667,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       minPhrases: 2,
     },
     budget: { maxGates: 1, maxArea: 3, maxDelay: 2 },
-    hint: "Y is 1 only when both inputs are 1.",
+    hint: "Y is 1 only when both inputs are 1 · Living Device.",
     reward: "AND gate crystallizes",
   },
   {
@@ -696,7 +696,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       minPhrases: 3,
     },
     budget: { maxGates: 2, maxArea: 7, maxDelay: 3 },
-    hint: "XOR → Sum, AND → Carry.",
+    hint: "XOR → Sum, AND → Carry · Living Device.",
     reward: "Half adder crystallizes",
   },
   {
@@ -723,7 +723,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       minPhrases: 2,
     },
     budget: { maxGates: 1, maxArea: 4 },
-    hint: "Place a Code block, set def block(a,b)->(y): y=a and b, wire A,B,Y.",
+    hint: "Place a Code block, set def block(a,b)->(y): y=a and b, wire A,B,Y · Living Device.",
     reward: "Function blocks unlocked",
   },
   {
@@ -751,7 +751,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       keyPhrases: ["both zero", "both are 0", "only when both", "de morgan", "not and", "nand of nots", "¬(¬a ∧ ¬b)", "~(~a & ~b)"],
       minPhrases: 2,
     },
-    hint: "Y is 0 only when both inputs are 0. Dual: NOT(NOT A AND NOT B).",
+    hint: "Y is 0 only when both inputs are 0. Dual: NOT(NOT A AND NOT B) · Living Device.",
     reward: "Static OR certified",
   },
   {
@@ -778,7 +778,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       keyPhrases: ["nmos", "n-mos", "0", "ground", "gnd", "invert", "complement", "pmos off"],
       minPhrases: 3,
     },
-    hint: "Select the NOT → Design → Devices. Toggle A and watch Y.",
+    hint: "Select the NOT → Design → Devices. Toggle A and watch Y · Living Device.",
     reward: "CMOS inverter opened",
   },
   {
@@ -806,7 +806,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       keyPhrases: ["invert", "non-inverting", "nand", "not", "inverter", "complement"],
       minPhrases: 3,
     },
-    hint: "Place NAND if available, or reason from the Devices panel single-static table.",
+    hint: "Place NAND if available, or reason from the Devices panel single-static table · Living Device dark on purpose.",
     reward: "NAND cell understood",
   },
   {
@@ -840,7 +840,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       ],
       minPhrases: 3,
     },
-    hint: "Valid 0 is below VOL; invalid sits between thresholds; composition needs VOH ≥ VIH.",
+    hint: "Valid 0 is below VOL; invalid sits between thresholds; composition needs VOH ≥ VIH · Living Device.",
     reward: "Abstraction certified",
   },
   {
@@ -866,7 +866,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       keyPhrases: ["state", "memory", "register", "history", "previous", "fsm", "sequential"],
       minPhrases: 2,
     },
-    hint: "Same input A can require different Y depending on the past.",
+    hint: "Same input A can require different Y depending on the past · Living Device.",
     reward: "State is necessary",
   },
   {
@@ -899,7 +899,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       { in: { T: "1", CLK: "1" }, out: { Q: "0" } },
     ],
     budget: { maxGates: 10, maxArea: 48 },
-    hint: "Posedge Register + XOR feedback: D = T XOR Q. Toggle on rising CLK when T=1.",
+    hint: "Posedge Register + XOR feedback: D = T XOR Q. Toggle on rising CLK when T=1 · Living Device.",
     reward: "FSM pulse unlocked",
   },
 
@@ -931,7 +931,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       { in: { A: "0", B: "1", Cin: "1" }, out: { Sum: "0", Cout: "1" } },
     ],
     budget: { maxGates: 12, maxArea: 56 },
-    hint: "Two half-adders + OR for Cout, or XOR/AND tree. Label Sum and Cout.",
+    hint: "Two half-adders + OR for Cout, or XOR/AND tree. Label Sum and Cout · Living Device.",
     reward: "Full adder crystallizes",
   },
   {
@@ -961,7 +961,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       { in: { A: "1", B: "1" }, out: { Y: "1" } },
     ],
     budget: { maxGates: 6, maxArea: 28 },
-    hint: "XNOR = NOT(XOR), or OR of AND terms. Budget is tight.",
+    hint: "XNOR = NOT(XOR), or OR of AND terms. Budget is tight · Living Device.",
     reward: "Comparator unlocked",
   },
   {
@@ -993,7 +993,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       { in: { D: "1", CLK: "1" }, out: { Q0: "1", Q1: "0" } },
     ],
     budget: { maxGates: 8, maxArea: 40 },
-    hint: "Two Registers in series. Q0→D of second. Predict after each edge.",
+    hint: "Two Registers in series. Q0→D of second. Predict after each edge · Living Device.",
     reward: "Shift chain unlocked",
   },
   {
@@ -1037,7 +1037,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       ],
       minPhrases: 5,
     },
-    hint: "Living board: AND then NOT (open CMOS). Clear truth table, then submit Blueprint static finale.",
+    hint: "Living board: AND then NOT (open CMOS). Clear truth table, then submit Blueprint static finale · Living Device dark on purpose.",
     reward: "Gate 1 boss cleared",
   },
   {
@@ -1067,7 +1067,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       { in: { A: "1", B: "0", S: "1" }, out: { Y: "0" } },
     ],
     budget: { maxGates: 6, maxArea: 36 },
-    hint: "Place 2:1 Mux (or AND/OR/NOT). Wire A,B,S → Y. Predict each row first.",
+    hint: "Place 2:1 Mux (or AND/OR/NOT). Wire A,B,S → Y. Predict each row first · Living Device.",
     reward: "Datapath select unlocked",
   },
   {
@@ -1099,7 +1099,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 8, maxArea: 40 },
-    hint: "Place Register (posedge FF). Wire D, CLK → Q. Q captures D on 0→1 clock; holds while CLK low.",
+    hint: "Place Register (posedge FF). Wire D, CLK → Q. Q captures D on 0→1 clock; holds while CLK low · Living Device.",
     reward: "State crystallizes",
   },
   {
@@ -1127,7 +1127,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 4, maxArea: 20 },
-    hint: "Simple inverter chain. Test structure runs a timed settle — Y must invert after delay.",
+    hint: "Simple inverter chain. Test structure runs a timed settle — Y must invert after delay · Living Device.",
     reward: "Delay intuition unlocked",
   },
   {
@@ -1149,7 +1149,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 48, maxArea: 140 },
-    hint: "Open Core lab (Arch tab or after factory). Run Sum 1..3. For board Test, wire A through BUF/CODE to Y.",
+    hint: "Open Core lab (Arch tab or after factory). Run Sum 1..3. For board Test, wire A through BUF/CODE to Y · Living Device.",
     reward: "Core rung crystallizes",
     blueprint: {
       prompt:
@@ -1182,7 +1182,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       minPhrases: 4,
     
     },
-    hint: "CPI ≈ 1 + stall_rate. Forwarding helps ALU→ALU; load-use often still needs a bubble.",
+    hint: "CPI ≈ 1 + stall_rate. Forwarding helps ALU→ALU; load-use often still needs a bubble · Living Device.",
     reward: "CPI intuition unlocked",
   },
 
@@ -1208,7 +1208,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       keyPhrases: ["pc", "imem", "instruction", "regfile", "alu", "dmem", "writeback", "rd", "scaffold", "not", "gate"],
       minPhrases: 5,
     },
-    hint: "Fetch→decode/read→execute→memory→writeback. Be honest: labels+wires+runner ≠ synthesized RV32I.",
+    hint: "Fetch→decode/read→execute→memory→writeback. Be honest: labels+wires+runner ≠ synthesized RV32I · Living Device.",
     reward: "RV spine explained",
   },
 
@@ -1241,7 +1241,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 40, maxArea: 120 },
-    hint: "CODE block with 8 data inputs + OP is honest PLA/ALU microcode. Or four 1-bit ALU slices sharing OP.",
+    hint: "CODE block with 8 data inputs + OP is honest PLA/ALU microcode. Or four 1-bit ALU slices sharing OP · Living Device.",
     reward: "4-bit ALU unlocked",
   },
   {
@@ -1273,7 +1273,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 48, maxArea: 140 },
-    hint: "Ripple four full-adders or one CODE nibble adder. Check Cout on 0xF+0x1.",
+    hint: "Ripple four full-adders or one CODE nibble adder. Check Cout on 0xF+0x1 · Living Device.",
     reward: "4-bit add unlocked",
   },
   {
@@ -1310,7 +1310,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 36, maxArea: 120 },
-    hint: "Decode SEL to 4 write-enables; four WE-bit cells; read mux 4:1 (or CODE model).",
+    hint: "Decode SEL to 4 write-enables; four WE-bit cells; read mux 4:1 (or CODE model) · Living Device.",
     reward: "4-slot regfile unlocked",
   },
   {
@@ -1341,7 +1341,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       { in: { A0: "1", A1: "1", A2: "0", A3: "0", A4: "1", A5: "0", A6: "0", A7: "0", B0: "0", B1: "1", B2: "0", B3: "0", B4: "1", B5: "0", B6: "0", B7: "0", OP: "0" }, out: { Y0: "1", Y1: "0", Y2: "0", Y3: "0", Y4: "0", Y5: "0", Y6: "0", Y7: "0" } },
     ],
     budget: { maxGates: 80, maxArea: 200 },
-    hint: "One CODE byte-ALU is the intended path — prove OP fans out across width.",
+    hint: "One CODE byte-ALU is the intended path — prove OP fans out across width · Living Device.",
     reward: "8-bit ALU unlocked",
   },
   {
@@ -1368,7 +1368,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [{ in: { A: "0" }, out: { Y: "0" } }],
     budget: { maxGates: 80, maxArea: 240 },
-    hint: "Seed labels PC/IMEM/REGFILE/ALU/DMEM/WB_MUX — you wire the spine + A→BUF→Y. Then Core lab Sum 1..3 (x5=6).",
+    hint: "Seed labels PC/IMEM/REGFILE/ALU/DMEM/WB_MUX — you wire the spine + A→BUF→Y. Then Core lab Sum 1..3 (x5=6) · Living Device.",
     reward: "RV32I builder unlocked",
   },
 
@@ -1403,7 +1403,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 10, maxArea: 40 },
-    hint: "Y0 = S ? 0 : A0. Y1 = S ? A0 : A1. Constants via grounded input or open with pull — use AND with NOT S for zero fill.",
+    hint: "Y0 = S ? 0 : A0. Y1 = S ? A0 : A1. Constants via grounded input or open with pull — use AND with NOT S for zero fill · Living Device.",
     reward: "Mux shift unlocked",
   },
   {
@@ -1429,7 +1429,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       minPhrases: 4,
     
     },
-    hint: "Transfer when ready∧valid. If consumer drops ready, producer must hold data (or buffer).",
+    hint: "Transfer when ready∧valid. If consumer drops ready, producer must hold data (or buffer) · Living Device.",
     reward: "Handshake unlocked",
   },
 
@@ -1465,7 +1465,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 14, maxArea: 60 },
-    hint: "Q0 toggles every edge (D0=¬Q0). Q1 toggles when Q0=1 (D1=Q1⊕Q0) — same T-chain as binary actually yields binary; for Gray: D0=¬Q1, D1=Q0 (reflected).",
+    hint: "Q0 toggles every edge (D0=¬Q0). Q1 toggles when Q0=1 (D1=Q1⊕Q0) — same T-chain as binary actually yields binary; for Gray: D0=¬Q1, D1=Q0 (reflected) · Living Device.",
     reward: "Gray counter unlocked",
   },
   {
@@ -1499,7 +1499,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 12, maxArea: 48 },
-    hint: "Three AND terms AB, AC, BC into an OR — or one CODE block as PLA.",
+    hint: "Three AND terms AB, AC, BC into an OR — or one CODE block as PLA · Living Device.",
     reward: "PLA cover unlocked",
   },
 
@@ -1524,7 +1524,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       keyPhrases: ["k-map", "kmap", "group", "adjacent", "minterm", "a+b", "or", "simplify", "sop", "cover"],
       minPhrases: 3,
     },
-    hint: "Cells 01,10,11 cover three 1s; largest power-of-two groups give Y=A+B (or A∨B).",
+    hint: "Cells 01,10,11 cover three 1s; largest power-of-two groups give Y=A+B (or A∨B) · Living Device.",
     reward: "K-map unlocked",
   },
   {
@@ -1548,7 +1548,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       keyPhrases: ["metastab", "setup", "hold", "async", "synchron", "two", "flop", "resol", "mtbf", "domain"],
       minPhrases: 4,
     },
-    hint: "First flop may go metastable; second samples after resolve time. MTBF multiplies — never 100% safe.",
+    hint: "First flop may go metastable; second samples after resolve time. MTBF multiplies — never 100% safe · Living Device.",
     reward: "Synchronizer intuition unlocked",
   },
 
@@ -1573,7 +1573,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       keyPhrases: ["sign", "exponent", "fraction", "mantissa", "nan", "bias", "integer", "order", "compare", "infinity"],
       minPhrases: 4,
     },
-    hint: "Biased exponent + sign-magnitude-ish layout. NaN compares unordered. −0 and +0 are equal as floats.",
+    hint: "Biased exponent + sign-magnitude-ish layout. NaN compares unordered. −0 and +0 are equal as floats · Living Device.",
     reward: "Float compare intuition unlocked",
   },
   {
@@ -1606,7 +1606,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 10, maxArea: 48 },
-    hint: "Three registers in series. SI→D0, Q0→D1, Q1→D2; all share CLK.",
+    hint: "Three registers in series. SI→D0, Q0→D1, Q1→D2; all share CLK · Living Device.",
     reward: "UART shift unlocked",
   },
 
@@ -1642,7 +1642,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 18, maxArea: 80 },
-    hint: "Two WE-bit cells (WE0=WE∧¬SEL, WE1=WE∧SEL) + read mux on SEL.",
+    hint: "Two WE-bit cells (WE0=WE∧¬SEL, WE1=WE∧SEL) + read mux on SEL · Living Device.",
     reward: "Regfile unlocked",
   },
   {
@@ -1677,7 +1677,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 14, maxArea: 48 },
-    hint: "SAFE = (G∧¬Y∧¬R) ∨ (¬G∧Y∧¬R) ∨ (¬G∧¬Y∧R).",
+    hint: "SAFE = (G∧¬Y∧¬R) ∨ (¬G∧Y∧¬R) ∨ (¬G∧¬Y∧R) · Living Device.",
     reward: "Mutex monitor unlocked",
   },
 
@@ -1703,7 +1703,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       minPhrases: 6,
     
     },
-    hint: "IF=imem[PC]; ID=regfile; EX=ALU; MEM=dmem; WB=reg write. Clock ≥ longest path (often load).",
+    hint: "IF=imem[PC]; ID=regfile; EX=ALU; MEM=dmem; WB=reg write. Clock ≥ longest path (often load) · Living Device.",
     reward: "Single-cycle map unlocked",
   },
   {
@@ -1735,7 +1735,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 6, maxArea: 24 },
-    hint: "2:1 mux: A=PC4, B=TGT, S=TAKEN. Control hazard = wrong NEXT until resolve.",
+    hint: "2:1 mux: A=PC4, B=TGT, S=TAKEN. Control hazard = wrong NEXT until resolve · Living Device.",
     reward: "Branch PC unlocked",
   },
 
@@ -1770,7 +1770,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 10, maxArea: 40 },
-    hint: "I/O ready — place XOR + OR + MUX2. Wire A/B into both gates, OP to mux select, mux Y out.",
+    hint: "I/O ready — place XOR + OR + MUX2. Wire A/B into both gates, OP to mux select, mux Y out · Living Device.",
     reward: "ALU mux unlocked",
   },
   {
@@ -1794,7 +1794,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       keyPhrases: ["tag", "valid", "compare", "miss", "hit", "memory", "line", "block", "write", "fetch", "index"],
       minPhrases: 4,
     },
-    hint: "Index picks the set/line; tag must match and valid=1 for a hit. Miss → fetch block, update line, then retry.",
+    hint: "Index picks the set/line; tag must match and valid=1 for a hit. Miss → fetch block, update line, then retry · Living Device.",
     reward: "Cache intuition unlocked",
   },
 
@@ -1838,7 +1838,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 20, maxArea: 90 },
-    hint: "T-FF chain: D0=¬Q0; D1=Q1⊕Q0; D2=Q2⊕(Q1∧Q0); D3=Q3⊕(Q2∧Q1∧Q0).",
+    hint: "T-FF chain: D0=¬Q0; D1=Q1⊕Q0; D2=Q2⊕(Q1∧Q0); D3=Q3⊕(Q2∧Q1∧Q0) · Living Device.",
     reward: "4-bit counter unlocked",
   },
 
@@ -1871,7 +1871,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 24, maxArea: 100 },
-    hint: "Two full adders: bit0 Cin=0, Cout0 feeds Cin1. Or CODE block for each sum bit.",
+    hint: "Two full adders: bit0 Cin=0, Cout0 feeds Cin1. Or CODE block for each sum bit · Living Device.",
     reward: "Ripple adder unlocked",
   },
   {
@@ -1904,7 +1904,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 10, maxArea: 40 },
-    hint: "Register with D = (WE AND Din) OR (NOT WE AND Q). Seed places skeleton.",
+    hint: "Register with D = (WE AND Din) OR (NOT WE AND Q). Seed places skeleton · Living Device.",
     reward: "Memory cell unlocked",
   },
   {
@@ -1928,7 +1928,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       keyPhrases: ["mux", "select", "setup", "clk-q", "period", "hazard", "load", "forward", "stall", "bubble"],
       minPhrases: 5,
     },
-    hint: "Three short answers — structure, timing, pipeline.",
+    hint: "Three short answers — structure, timing, pipeline · Living Device.",
     reward: "Path synthesis cleared",
   },
 
@@ -1962,7 +1962,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 12, maxArea: 60 },
-    hint: "Three registers in a loop: D0=Q2, D1=Q0, D2=Q1. Init Q0=1 via first pattern (engine seeds first FF).",
+    hint: "Three registers in a loop: D0=Q2, D1=Q0, D2=Q1. Init Q0=1 via first pattern (engine seeds first FF) · Living Device.",
     reward: "Ring counter unlocked",
   },
   {
@@ -1986,7 +1986,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       keyPhrases: ["generate", "propagate", "gi", "pi", "parallel", "depth", "log", "ripple", "carry"],
       minPhrases: 3,
     },
-    hint: "Gi = Ai Bi; Pi = Ai ⊕ Bi. Lookahead uses Pi/Gi trees instead of waiting bit-by-bit.",
+    hint: "Gi = Ai Bi; Pi = Ai ⊕ Bi. Lookahead uses Pi/Gi trees instead of waiting bit-by-bit · Living Device.",
     reward: "CLA intuition unlocked",
   },
 
@@ -2021,7 +2021,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 12, maxArea: 56 },
-    hint: "Register + next-state logic: D = (J AND NOT Q) OR (NOT K AND Q). Seed places skeleton.",
+    hint: "Register + next-state logic: D = (J AND NOT Q) OR (NOT K AND Q). Seed places skeleton · Living Device.",
     reward: "JK unlocked",
   },
   {
@@ -2051,7 +2051,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 10, maxArea: 48 },
-    hint: "Two NOTs + four ANDs. Exactly one Y high per address.",
+    hint: "Two NOTs + four ANDs. Exactly one Y high per address · Living Device.",
     reward: "Decoder unlocked",
   },
 
@@ -2082,7 +2082,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 6, maxArea: 28 },
-    hint: "Y1 is just A. Y0 is B only when A is low. V is OR.",
+    hint: "Y1 is just A. Y0 is B only when A is low. V is OR · Living Device.",
     reward: "Priority unlocked",
   },
   {
@@ -2113,7 +2113,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 4, maxArea: 20 },
-    hint: "Two NORs cross-coupled. Q = NOR(R, Qb), Qb = NOR(S, Q). Seed places the skeleton.",
+    hint: "Two NORs cross-coupled. Q = NOR(R, Qb), Qb = NOR(S, Q). Seed places the skeleton · Living Device.",
     reward: "SR latch unlocked",
   },
 
@@ -2144,7 +2144,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 4, maxArea: 20 },
-    hint: "NOT B, AND with A. Tight budget.",
+    hint: "NOT B, AND with A. Tight budget · Living Device.",
     reward: "GT flag unlocked",
   },
   {
@@ -2176,7 +2176,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 4, maxArea: 24 },
-    hint: "One Register. After a rising edge, wiggling D while CLK=1 must leave Q unchanged.",
+    hint: "One Register. After a rising edge, wiggling D while CLK=1 must leave Q unchanged · Living Device.",
     reward: "Capture window felt",
   },
 
@@ -2210,7 +2210,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 8, maxArea: 36 },
-    hint: "Register samples A on CLK. Y = A AND NOT Q. Pulse only on the rising transition.",
+    hint: "Register samples A on CLK. Y = A AND NOT Q. Pulse only on the rising transition · Living Device.",
     reward: "Edge detector unlocked",
   },
 
@@ -2241,7 +2241,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 10, maxArea: 48 },
-    hint: "Treat Q1Q0 as phase inputs (or wire from a counter). Decode with NOT/AND. R can be just Q1.",
+    hint: "Treat Q1Q0 as phase inputs (or wire from a counter). Decode with NOT/AND. R can be just Q1 · Living Device.",
     reward: "Traffic encoder unlocked",
   },
 
@@ -2275,7 +2275,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 8, maxArea: 40 },
-    hint: "Register samples A on CLK. Y = Q AND NOT A. Seed places skeleton.",
+    hint: "Register samples A on CLK. Y = Q AND NOT A. Seed places skeleton · Living Device.",
     reward: "Sequence detector unlocked",
   },
 
@@ -2306,7 +2306,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 6, maxArea: 36 },
-    hint: "Place a Code block as ROM. Ports A,B → Y with y = a xor b (or gate XNOR/XOR).",
+    hint: "Place a Code block as ROM. Ports A,B → Y with y = a xor b (or gate XNOR/XOR) · Living Device.",
     reward: "ROM literacy unlocked",
   },
   {
@@ -2340,7 +2340,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 12, maxArea: 56 },
-    hint: "D0=NOT Q0, D1=Q0 XOR Q1. Two Registers + XOR + NOT. Seed places skeleton.",
+    hint: "D0=NOT Q0, D1=Q0 XOR Q1. Two Registers + XOR + NOT. Seed places skeleton · Living Device.",
     reward: "Counter unlocked",
   },
 
@@ -2366,7 +2366,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 8, maxArea: 40 },
-    hint: "XOR for sum bit, Mux OP selects XOR vs B. Keep under gate budget.",
+    hint: "XOR for sum bit, Mux OP selects XOR vs B. Keep under gate budget · Living Device.",
     reward: "ALU slice unlocked",
     blueprint: {
       prompt:
@@ -2396,7 +2396,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       keyPhrases: ["period", "380", "420", "setup", "hold", "before", "stable", "yes", "safe", "contamination", "300", "80", "40"],
       minPhrases: 4,
     },
-    hint: "T_min ≥ t_clk-q + t_pdmax + t_setup. Hold checks t_cd + t_clk-q ≥ t_hold.",
+    hint: "T_min ≥ t_clk-q + t_pdmax + t_setup. Hold checks t_cd + t_clk-q ≥ t_hold · Living Device.",
     reward: "Timing contract certified",
   },
   {
@@ -2433,7 +2433,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       ],
       minPhrases: 5,
     },
-    hint: "Load data arrives late in MEM; EX needs it earlier. Branches redirect PC after resolve.",
+    hint: "Load data arrives late in MEM; EX needs it earlier. Branches redirect PC after resolve · Living Device.",
     reward: "Hazard literacy unlocked",
   },
   {
@@ -2458,7 +2458,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: true,
     budget: { maxGates: 10, maxArea: 48 },
-    hint: "Build XOR and OR, mux with S. RISC-V path decode toy.",
+    hint: "Build XOR and OR, mux with S. RISC-V path decode toy · Living Device.",
     reward: "RV decode lane",
     blueprint: {
       prompt:
@@ -2488,7 +2488,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       keyPhrases: ["variable", "length", "prefix", "micro", "decode", "complex", "stall", "buffer", "cis"],
       minPhrases: 3,
     },
-    hint: "Fixed 32-bit RV is easy to fetch; x86 needs a length decoder before even knowing the next PC.",
+    hint: "Fixed 32-bit RV is easy to fetch; x86 needs a length decoder before even knowing the next PC · Living Device.",
     reward: "x86 decode humility",
   },
 ];
