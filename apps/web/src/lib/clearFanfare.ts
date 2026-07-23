@@ -200,9 +200,9 @@ export function clearFanfareLabel(kind: FanfareKind, locale: "en" | "pt-BR" = "e
   if (locale === "pt-BR") {
     if (kind === "perfect") return "Orçamento perfeito";
     if (kind === "streak") return "Sequência quente";
-    return "Ponte firme";
+    return "Ponte firme · lâmpadas vivas";
   }
   if (kind === "perfect") return "Under budget";
   if (kind === "streak") return "On a roll";
-  return "Bridge holds";
+  return "Bridge holds · lamps live";
 }
