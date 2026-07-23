@@ -6053,6 +6053,21 @@ function exportGit() {
     return applied;
   }
 
+  /** Select failing Living Device lamps/outputs so the bad pin is on-canvas, not only in the toast. */
+  function selectFailOutputs(outs: string[] | null | undefined): boolean {
+    if (!outs?.length || !binding) return false;
+    const kinds = new Set(["C-OUTPUT", "C-LED", "C-PIXEL", "C-BITBAR"]);
+    const ids: string[] = [];
+    for (const lab of outs) {
+      const id = componentIdByLabel(lab, kinds);
+      if (id) ids.push(id);
+    }
+    if (!ids.length) return false;
+    setSelectedIds(ids);
+    setSelectedWireIds([]);
+    return true;
+  }
+
   function askWhyOnFail(outLabel?: string) {
     const ck = missionCheck();
     const trace = lastFailTrace();
@@ -6776,7 +6791,14 @@ function inspectNode(node: string) {
       // MIT: put the failing stimulus on Living Device lamps immediately (Why still deep-dives).
       if (!result.budgetFail && result.failIn && Object.keys(result.failIn).length > 0) {
         applyFailVectorDrives(result.failIn);
+        const lit = selectFailOutputs(result.failOutputs);
         if (!simRunning()) setSimRunning(true);
+        if (lit) {
+          setStatus((s) => {
+            const tip = t("status.failLampsSelected", localeId());
+            return s && !s.includes(tip.slice(0, 18)) ? `${s} · ${tip}` : s || tip;
+          });
+        }
       }
       window.setTimeout(() => setCollapse(false), 1800);
     }

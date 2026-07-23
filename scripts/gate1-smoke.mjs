@@ -1019,6 +1019,7 @@ const tests = [
   "src/lib/failVectorAutoReplayContract.test.ts",
   "src/lib/seqEdgeOpenCoachContract.test.ts",
   "src/lib/blueprintMissConceptsContract.test.ts",
+  "src/lib/failLampsSelectContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
