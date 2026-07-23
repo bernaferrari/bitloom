@@ -925,6 +925,7 @@ const tests = [
   "src/lib/datapathAluLivingCoachContract.test.ts",
   "src/lib/foundationCoachLivingContract.test.ts",
   "src/lib/decoderRvLivingCoachContract.test.ts",
+  "src/lib/pathPlaceLivingChromeContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

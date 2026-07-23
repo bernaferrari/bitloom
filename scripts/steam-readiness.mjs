@@ -477,6 +477,7 @@ try {
     "apps/web/src/lib/datapathAluLivingCoachContract.test.ts",
     "apps/web/src/lib/foundationCoachLivingContract.test.ts",
     "apps/web/src/lib/decoderRvLivingCoachContract.test.ts",
+    "apps/web/src/lib/pathPlaceLivingChromeContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
