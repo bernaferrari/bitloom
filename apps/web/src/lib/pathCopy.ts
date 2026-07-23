@@ -8,7 +8,7 @@ const PATH_PT: Record<string, PathCopy> = {
   logic_only: {
     title: "Ofício lógico",
     short: "Portas",
-    blurb: "Fique em Booleano + HDL sem se comprometer com uma ISA de CPU ainda.",
+    blurb: "Fique em Booleano + HDL sem se comprometer com uma ISA de CPU ainda. Dispositivo Vivo + Make Chip ainda escalam.",
   },
   riscv: {
     title: "Caminho RISC-V",
@@ -40,15 +40,15 @@ const PATH_PT: Record<string, PathCopy> = {
 const DIFF_PT: Record<string, PathCopy> = {
   gentle: {
     title: "Suave",
-    blurb: "Mais dicas, esqueletos vivos ligados, sem pressão cronometrada.",
+    blurb: "Mais dicas, esqueletos vivos ligados, sem pressão cronometrada. A demanda do Dispositivo Vivo ainda ensina crescimento.",
   },
   standard: {
     title: "Padrão",
-    blurb: "Ritmo de oficina equilibrado — prever, montar, certificar.",
+    blurb: "Ritmo de oficina equilibrado — prever, montar, certificar; Make Chip quando o recorte se sustenta.",
   },
   hardline: {
     title: "Linha dura",
-    blurb: "Esqueleto primeiro, dicas mais finas, tabelas-verdade mais rígidas.",
+    blurb: "Esqueleto primeiro, dicas mais finas, tabelas-verdade mais rígidas. O seletor de demanda ainda expõe gargalos.",
   },
 };
 
