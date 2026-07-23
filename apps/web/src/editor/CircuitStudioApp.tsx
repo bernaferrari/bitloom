@@ -14812,26 +14812,50 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     <div class="font-mono text-[9px] text-muted-foreground">0</div>
                     <div class="font-mono text-sm font-semibold tabular-nums">{s().low}</div>
                   </div>
-                  <div
-                    class="rounded-lg bg-muted/35 px-1 py-1.5 text-center"
+                  <button
+                    type="button"
+                    class="rounded-lg bg-muted/35 px-1 py-1.5 text-center hover:bg-muted/55"
                     data-sim-stat-x
                     title={t("why.statXTip", localeId())}
+                    aria-label={t("why.statXTip", localeId())}
+                    onClick={() => {
+                      setStatus(t("why.statXTip", localeId()));
+                      const row = probeRows().find((r) => r.val === "X" || r.val === "x");
+                      if (row?.node) {
+                        inspectNode(row.node);
+                      } else {
+                        setInspectorTab("debug");
+                        setRightPanelOpen(true);
+                      }
+                    }}
                   >
                     <div class="font-mono text-[9px] text-muted-foreground">{t("why.statX", localeId())}</div>
                     <div class="font-mono text-sm font-semibold tabular-nums" data-sim-stat-x-n>
                       {s().unknown}
                     </div>
-                  </div>
-                  <div
-                    class="rounded-lg bg-muted/35 px-1 py-1.5 text-center"
+                  </button>
+                  <button
+                    type="button"
+                    class="rounded-lg bg-muted/35 px-1 py-1.5 text-center hover:bg-muted/55"
                     data-sim-stat-z
                     title={t("why.statZTip", localeId())}
+                    aria-label={t("why.statZTip", localeId())}
+                    onClick={() => {
+                      setStatus(t("why.statZTip", localeId()));
+                      const row = probeRows().find((r) => r.val === "Z" || r.val === "z");
+                      if (row?.node) {
+                        inspectNode(row.node);
+                      } else {
+                        setInspectorTab("debug");
+                        setRightPanelOpen(true);
+                      }
+                    }}
                   >
                     <div class="font-mono text-[9px] text-muted-foreground">{t("why.statZ", localeId())}</div>
                     <div class="font-mono text-sm font-semibold tabular-nums" data-sim-stat-z-n>
                       {s().floating}
                     </div>
-                  </div>
+                  </button>
                 </div>
                 <Show when={(s().unknown ?? 0) + (s().floating ?? 0) > 0}>
                   <p class="mt-1 text-[8px] leading-snug opacity-80" data-sim-xz-tip>
