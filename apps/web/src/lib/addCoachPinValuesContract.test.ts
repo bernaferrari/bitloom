@@ -16,7 +16,8 @@ describe("half/full add pin values + Living Device formulas", () => {
     expect(missionWantsPinValues({ id: "sf.full-add" })).toBe(true);
     expect(missionWantsPinValues({ id: "g1.seq.setup_hold" })).toBe(true);
     expect(missionWantsSeqLabels({ id: "sf.half-add" })).toBe(false);
-    expect(missionWantsPinValues({ id: "sf.and", scaffold: "living" })).toBe(false);
+    expect(missionWantsPinValues({ id: "sf.and", scaffold: "living" })).toBe(true);
+    expect(missionWantsPinValues({ id: "sf.or", scaffold: "living" })).toBe(false);
     expect(halfAdd(1, 1)).toEqual({ sum: 0, cout: 1 });
     expect(fullAdd(1, 1, 1)).toEqual({ sum: 1, cout: 1 });
     const ha = buildAddSnap({ mode: "half", a: 1, b: 1, locale: "en" });

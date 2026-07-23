@@ -539,6 +539,7 @@ try {
     "apps/web/src/lib/muxSelectControlPedagogyContract.test.ts",
     "apps/web/src/lib/kmapSopLivingPedagogyContract.test.ts",
     "apps/web/src/lib/srJkLivingPedagogyContract.test.ts",
+    "apps/web/src/lib/counterNandLivingPedagogyContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

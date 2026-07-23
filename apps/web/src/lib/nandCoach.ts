@@ -37,16 +37,18 @@ export function buildNandSnap(
     nand,
     demorgan,
     match: nand === demorgan,
-    formula: "Y=¬(A∧B) = ¬A∨¬B",
+    formula: pt
+      ? "Y=¬(A∧B) = ¬A∨¬B  ·  lâmpada do Dispositivo Vivo"
+      : "Y=¬(A∧B) = ¬A∨¬B  ·  Living Device lamp",
     blurb:
       nand === 0
         ? pt
-          ? "Ambos 1 → NAND 0. Só a linha tudo-verdadeiro mata a saída."
-          : "Both 1 → NAND 0. Only the all-true row kills the output."
+          ? "Ambos 1 → NAND 0 no Dispositivo Vivo. Só a linha tudo-verdadeiro apaga Y — De Morgan bate (¬A∨¬B=0)."
+          : "Both 1 → NAND 0 on Living Device. Only the all-true row kills Y — De Morgan matches (¬A∨¬B=0)."
         : pt
-          ? "Pelo menos um 0 → NAND 1. De Morgan empurra bolha: OR dos inputs invertidos."
-          : "At least one 0 → NAND 1. De Morgan bubble-push: OR of inverted inputs.",
-    title: pt ? "NAND · De Morgan" : "NAND · De Morgan",
+          ? "Pelo menos um 0 → NAND 1 no Dispositivo Vivo. De Morgan empurra bolha: OR dos inputs invertidos acende Y."
+          : "At least one 0 → NAND 1 on Living Device. De Morgan bubble-push: OR of inverted inputs lights Y.",
+    title: pt ? "NAND · De Morgan · Y" : "NAND · De Morgan · Y",
   };
 }
 

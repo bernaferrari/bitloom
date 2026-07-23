@@ -40,23 +40,23 @@ export function buildCounterSnap(opts: {
     next,
     nextBits: toBits(next, width),
     formula: pt
-      ? `Q ← (Q+1) mod ${m + 1}`
-      : `Q ← (Q+1) mod ${m + 1}`,
+      ? `Q ← (Q+1) mod ${m + 1}  ·  borda no Dispositivo Vivo`
+      : `Q ← (Q+1) mod ${m + 1}  ·  Living Device edge`,
     blurb:
       next === 0
         ? pt
-          ? `Wrap: ${toBits(q, width)} → ${toBits(0, width)}. Tempo binário é modular.`
-          : `Wrap: ${toBits(q, width)} → ${toBits(0, width)}. Binary time is modular.`
+          ? `Wrap: ${toBits(q, width)} → ${toBits(0, width)} no Dispositivo Vivo. Tempo binário é modular (mod ${m + 1}) — Edge step amostra o rollover.`
+          : `Wrap: ${toBits(q, width)} → ${toBits(0, width)} on Living Device. Binary time is modular (mod ${m + 1}) — Edge step samples the rollover.`
         : pt
-          ? `Próxima borda de subida: ${toBits(q, width)} → ${toBits(next, width)}. Vários bits podem virar (diferente de Gray).`
-          : `Next posedge: ${toBits(q, width)} → ${toBits(next, width)}. Several bits may flip (unlike Gray).`,
+          ? `Próxima borda: ${toBits(q, width)} → ${toBits(next, width)} no Dispositivo Vivo. Vários bits podem virar juntos (≠ Gray de um bit).`
+          : `Next posedge: ${toBits(q, width)} → ${toBits(next, width)} on Living Device. Several bits may flip together (≠ one-bit Gray).`,
     title: pt
       ? width === 4
-        ? "Contador up 4-bit"
-        : "Contador up 2-bit"
+        ? "Contador up 4-bit · borda"
+        : "Contador up 2-bit · borda"
       : width === 4
-        ? "4-bit up-counter"
-        : "2-bit up-counter",
+        ? "4-bit up-counter · edge"
+        : "2-bit up-counter · edge",
   };
 }
 
