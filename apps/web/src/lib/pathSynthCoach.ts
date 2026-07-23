@@ -30,25 +30,25 @@ const CASES: Record<PathSynthId, { en: CaseCopy; pt: CaseCopy }> = {
       title: "ALU select",
       prompt: "How does a single OP/control bit choose XOR vs OR on the same A,B wires?",
       model:
-        "OP steers a mux of function lanes. Same operands fan into XOR and OR; the mux picks which result becomes Y. Decode is control, not a second arithmetic unit.",
+        "OP steers a mux of function lanes on Living Device. Same operands fan into XOR and OR; the mux picks which result becomes Y. Decode is control, not a second arithmetic unit.",
       checklist: [
         "OP is mux select / control",
         "A,B shared across lanes",
         "Y is one selected function",
       ],
-      blurb: "Datapath reuse — width grows the buses, not the number of OP stories.",
+      blurb: "Datapath reuse on Living Device — width grows the buses, not the number of OP stories.",
     },
     pt: {
       title: "Select da ALU",
       prompt: "Como um único bit OP/controle escolhe XOR vs OR nos mesmos fios A,B?",
       model:
-        "OP direciona um mux de faixas de função. Os mesmos operandos alimentam XOR e OR; o mux escolhe qual resultado vira Y. Decode é controle, não uma segunda unidade aritmética.",
+        "OP direciona um mux de faixas de função no Dispositivo Vivo. Os mesmos operandos alimentam XOR e OR; o mux escolhe qual resultado vira Y. Decode é controle, não uma segunda unidade aritmética.",
       checklist: [
         "OP é select/controle do mux",
         "A,B compartilhados entre faixas",
         "Y é uma função selecionada",
       ],
-      blurb: "Reúso do caminho de dados — a largura cresce os barramentos, não o número de histórias de OP.",
+      blurb: "Reúso do caminho de dados no Dispositivo Vivo — a largura cresce os barramentos, não o número de histórias de OP.",
     },
   },
   setup_period: {
@@ -62,7 +62,7 @@ const CASES: Record<PathSynthId, { en: CaseCopy; pt: CaseCopy }> = {
         "Hold is post-edge stability",
         "Period helps setup, not hold",
       ],
-      blurb: "Clocks don't forgive — timing is an edge neighborhood contract.",
+      blurb: "Clocks don't forgive — Living Device timing is an edge neighborhood contract.",
     },
     pt: {
       title: "Contrato de timing",
@@ -74,7 +74,7 @@ const CASES: Record<PathSynthId, { en: CaseCopy; pt: CaseCopy }> = {
         "Hold é estabilidade pós-borda",
         "Período ajuda setup, não hold",
       ],
-      blurb: "Clocks não perdoam — timing é contrato da vizinhança da borda.",
+      blurb: "Clocks não perdoam — timing do Dispositivo Vivo é contrato da vizinhança da borda.",
     },
   },
   load_use: {
@@ -88,7 +88,7 @@ const CASES: Record<PathSynthId, { en: CaseCopy; pt: CaseCopy }> = {
         "Use needs it in EX earlier",
         "Stall/bubble or schedule around it",
       ],
-      blurb: "Forwarding isn't magic — some producer→consumer gaps are structural.",
+      blurb: "Forwarding isn't magic on Living Device — some producer→consumer gaps are structural.",
     },
     pt: {
       title: "Risco de pipe",
@@ -100,7 +100,7 @@ const CASES: Record<PathSynthId, { en: CaseCopy; pt: CaseCopy }> = {
         "Uso precisa dele em EX antes",
         "Pausa/bolha ou agende em volta",
       ],
-      blurb: "Encaminhamento não é mágica — alguns gaps produtor→consumidor são estruturais.",
+      blurb: "Encaminhamento não é mágica no Dispositivo Vivo — alguns gaps produtor→consumidor são estruturais.",
     },
   },
 };

@@ -53,42 +53,42 @@ const COPY: Record<
     en: {
       title: "AND as a function",
       blurb:
-        "The signature is the pinout. Body is the combinational rule — no hand-drawn AND required.",
-      takeaway: "Edit code → ports move. Structure is not a separate drawing.",
+        "The signature is the pinout on Living Device. Body is the combinational rule — no hand-drawn AND required.",
+      takeaway: "Edit code → ports move on Living Device. Structure is not a separate drawing.",
     },
     pt: {
       title: "AND como função",
       blurb:
-        "A assinatura é o pinout. O corpo é a regra combinacional — não precisa de AND desenhado à mão.",
-      takeaway: "Edite o código → portas se movem. Estrutura não é um desenho separado.",
+        "A assinatura é o pinout no Dispositivo Vivo. O corpo é a regra combinacional — não precisa de AND desenhado à mão.",
+      takeaway: "Edite o código → portas se movem no Dispositivo Vivo. Estrutura não é um desenho separado.",
     },
   },
   pins_count: {
     en: {
       title: "Count the pins",
       blurb:
-        "Args before -> are inputs; tuple after -> are outputs. Names become labels on the block.",
-      takeaway: "If the def lists c, a pin appears — even if the body is trivial.",
+        "Args before -> are inputs; tuple after -> are outputs. Names become labels on the Living Device block.",
+      takeaway: "If the def lists c, a pin appears on Living Device — even if the body is trivial.",
     },
     pt: {
       title: "Conte os pinos",
       blurb:
-        "Args antes de -> são entradas; a tupla depois de -> são saídas. Nomes viram rótulos no bloco.",
-      takeaway: "Se o def lista c, aparece um pino — mesmo se o corpo for trivial.",
+        "Args antes de -> são entradas; a tupla depois de -> são saídas. Nomes viram rótulos no bloco do Dispositivo Vivo.",
+      takeaway: "Se o def lista c, aparece um pino no Dispositivo Vivo — mesmo se o corpo for trivial.",
     },
   },
   add_port: {
     en: {
       title: "Refactor pins",
       blurb:
-        "Adding en grows the left side of the box. Wires that targeted old pins must be re-aimed.",
-      takeaway: "Code refactors are schematic refactors — that's the point of C-CODE.",
+        "Adding en grows the left side of the box on Living Device. Wires that targeted old pins must be re-aimed.",
+      takeaway: "Code refactors are schematic refactors on Living Device — that's the point of C-CODE.",
     },
     pt: {
       title: "Refatore pinos",
       blurb:
-        "Adicionar en cresce o lado esquerdo da caixa. Fios que miravam pinos antigos precisam ser reapontados.",
-      takeaway: "Refactors de código são refactors de esquemático — esse é o ponto do C-CODE.",
+        "Adicionar en cresce o lado esquerdo da caixa no Dispositivo Vivo. Fios que miravam pinos antigos precisam ser reapontados.",
+      takeaway: "Refactors de código são refactors de esquemático no Dispositivo Vivo — esse é o ponto do C-CODE.",
     },
   },
 };

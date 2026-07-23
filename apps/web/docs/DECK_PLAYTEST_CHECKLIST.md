@@ -55,6 +55,7 @@ These behaviors are **implemented and contract-tested**. Keep the human `[ ]` ro
 | CPI hazards + single-cycle datapath | `cpiCoach` stalls; `datapathCoach` add/lw/sw/beq on Living Device |
 | ROM LUT + RV decode/PC + twos bits | `romCoach` wired truth; `rvCoach` NEXT; `bitsCoach` twos complement |
 | DM cache hit/miss + voltage levels | `cacheCoach` tag/AMAT; `voltageCoach` VIL/VIH contract on Living Device |
+| All lab coaches Living Device | Every `*Coach.ts` names Living Device / Dispositivo Vivo |
 | Lab coach Living Device face | `LabCoachDock` `faceLiving` suffix |
 | Deck mode global | `html[data-deck-mode]` via `applyDeckMode` |
 | Demand max → Make Chip | `data-demand-max-tip` |

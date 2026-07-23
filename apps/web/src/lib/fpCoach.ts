@@ -45,9 +45,9 @@ const FP_BASE: FpCaseBase[] = [
     fieldsA: { s: "1", e: "01111111", f: "000…" },
     fieldsB: { s: "0", e: "01111111", f: "000…" },
     blurbEn:
-      "Integer/sign-magnitude bit compare can rank −1 above +1. IEEE compare uses signed magnitude of fields — negatives are less.",
+      "Integer/sign-magnitude bit compare can rank −1 above +1 on Living Device. IEEE compare uses signed magnitude of fields — negatives are less.",
     blurbPt:
-      "Comparar bits como int/sign-magnitude pode ranquear −1 acima de +1. IEEE usa magnitude com sinal dos campos — negativos são menores.",
+      "Comparar bits como int/sign-magnitude pode ranquear −1 acima de +1 no Dispositivo Vivo. IEEE usa magnitude com sinal dos campos — negativos são menores.",
   },
   {
     id: "neg_mags",
@@ -60,9 +60,9 @@ const FP_BASE: FpCaseBase[] = [
     fieldsA: { s: "1", e: "10000000", f: "100…" },
     fieldsB: { s: "1", e: "01111111", f: "000…" },
     blurbEn:
-      "Among negatives, larger magnitude is more negative → smaller in IEEE order. Don't sort floats as raw ints.",
+      "Among negatives, larger magnitude is more negative → smaller in IEEE order on Living Device. Don't sort floats as raw ints.",
     blurbPt:
-      "Entre negativos, maior magnitude é mais negativo → menor na ordem IEEE. Não ordene floats como ints crus.",
+      "Entre negativos, maior magnitude é mais negativo → menor na ordem IEEE no Dispositivo Vivo. Não ordene floats como ints crus.",
   },
   {
     id: "plus_minus_zero",
@@ -75,9 +75,9 @@ const FP_BASE: FpCaseBase[] = [
     fieldsA: { s: "0", e: "00000000", f: "000…" },
     fieldsB: { s: "1", e: "00000000", f: "000…" },
     blurbEn:
-      "IEEE: +0 and −0 compare equal (==), but bit patterns differ (sign). totalOrder can still distinguish.",
+      "IEEE: +0 and −0 compare equal (==) on Living Device, but bit patterns differ (sign). totalOrder can still distinguish.",
     blurbPt:
-      "IEEE: +0 e −0 comparam iguais (==), mas os padrões de bits diferem (sinal). totalOrder ainda pode distinguir.",
+      "IEEE: +0 e −0 comparam iguais (==) no Dispositivo Vivo, mas os padrões de bits diferem (sinal). totalOrder ainda pode distinguir.",
   },
   {
     id: "nan",
@@ -90,9 +90,9 @@ const FP_BASE: FpCaseBase[] = [
     fieldsA: { s: "0", e: "11111111", f: "nonzero" },
     fieldsB: { s: "0", e: "01111111", f: "000…" },
     blurbEn:
-      "NaN: exp all-1s, frac≠0. Comparisons are unordered — (NaN < x) is false and (NaN == x) is false.",
+      "NaN: exp all-1s, frac≠0. Comparisons are unordered on Living Device — (NaN < x) is false and (NaN == x) is false.",
     blurbPt:
-      "NaN: exp tudo-1s, frac≠0. Comparações são unordered — (NaN < x) é falso e (NaN == x) é falso.",
+      "NaN: exp tudo-1s, frac≠0. Comparações são unordered no Dispositivo Vivo — (NaN < x) é falso e (NaN == x) é falso.",
   },
   {
     id: "inf",
@@ -105,9 +105,9 @@ const FP_BASE: FpCaseBase[] = [
     fieldsA: { s: "0", e: "11111111", f: "000…" },
     fieldsB: { s: "0", e: "high", f: "…" },
     blurbEn:
-      "Inf: exp all-1s, frac=0. +∞ is greater than all finites; −∞ less. Still not a raw int sort.",
+      "Inf: exp all-1s, frac=0. +∞ is greater than all finites on Living Device; −∞ less. Still not a raw int sort.",
     blurbPt:
-      "Inf: exp tudo-1s, frac=0. +∞ é maior que todos os finitos; −∞ menor. Ainda não é sort de int cru.",
+      "Inf: exp tudo-1s, frac=0. +∞ é maior que todos os finitos no Dispositivo Vivo; −∞ menor. Ainda não é sort de int cru.",
   },
 ];
 
@@ -154,8 +154,8 @@ export function buildFpSnap(
         ? `Armadilha: ordem bit/int ${c.intOrder} ≠ IEEE ${c.ieeeOrder}.`
         : `Pitfall: bit/int order ${c.intOrder} ≠ IEEE ${c.ieeeOrder}.`
       : pt
-        ? "Aqui o rank de bits acidentalmente concorda com IEEE — não generalize."
-        : "Here bit-pattern rank accidentally agrees with IEEE — don't generalize.";
+        ? "Aqui o rank de bits acidentalmente concorda com IEEE no Dispositivo Vivo — não generalize."
+        : "Here bit-pattern rank accidentally agrees with IEEE on Living Device — don't generalize.";
   return {
     caseId: c.id,
     c,

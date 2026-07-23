@@ -999,6 +999,7 @@ const tests = [
   "src/lib/cpiDatapathLivingPedagogyContract.test.ts",
   "src/lib/romRvBitsLivingPedagogyContract.test.ts",
   "src/lib/cacheVoltageLivingPedagogyContract.test.ts",
+  "src/lib/finalCoachesLivingPedagogyContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
