@@ -500,6 +500,7 @@ try {
     "apps/web/src/lib/whyStageLivingContract.test.ts",
     "apps/web/src/lib/blueprintFoundryLivingContract.test.ts",
     "apps/web/src/lib/coachNotTipAchievementLivingContract.test.ts",
+    "apps/web/src/lib/glossaryLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

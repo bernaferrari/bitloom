@@ -2462,12 +2462,31 @@ const GLOSSARY_PT: Record<string, GlossaryEntry> = {
   "interpolant": { def: "Separador de A∧B unsat para CEGAR.", example: "Refina abstração." },
 };
 
+function withGlossaryLiving(entry: GlossaryEntry, locale: LocaleId): GlossaryEntry {
+  const tag =
+    locale === "pt-BR"
+      ? "No Dispositivo Vivo, a lâmpada/net é a prova."
+      : "On Living Device, the lamp/net is the proof.";
+  const has = locale === "pt-BR" ? /Dispositivo Vivo/i : /Living Device/i;
+  let def = entry.def || "";
+  let example = entry.example || "";
+  // Keep short defs readable — stamp example first, else def trailer.
+  if (example && !has.test(example)) {
+    example = `${example.replace(/[.\s]+$/, "")} ${tag}`;
+  } else if (def && !has.test(def) && !has.test(example)) {
+    def = `${def.replace(/[.\s]+$/, "")} ${tag}`;
+  }
+  return { ...entry, def, example };
+}
+
 export function glossaryEntryCopy(term: string, locale: LocaleId): GlossaryEntry | null {
   const base = GLOSSARY[term] ?? GLOSSARY[term.toLowerCase()];
   if (!base) return null;
-  if (locale !== "pt-BR") return base;
-  const o = GLOSSARY_PT[term] ?? GLOSSARY_PT[term.toLowerCase()];
-  return o ?? base;
+  if (locale === "pt-BR") {
+    const o = GLOSSARY_PT[term] ?? GLOSSARY_PT[term.toLowerCase()];
+    return withGlossaryLiving(o ?? base, locale);
+  }
+  return withGlossaryLiving(base, locale);
 }
 
 export function glossaryCoverageIds(): string[] {
