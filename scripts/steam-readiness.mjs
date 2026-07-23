@@ -554,6 +554,7 @@ try {
     "apps/web/src/lib/finalCoachesLivingPedagogyContract.test.ts",
     "apps/web/src/lib/statusChromeLivingContract.test.ts",
     "apps/web/src/lib/editStatusLivingContract.test.ts",
+    "apps/web/src/lib/cmdPaletteLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
