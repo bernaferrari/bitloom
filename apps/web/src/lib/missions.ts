@@ -1260,7 +1260,8 @@ export function checkMission(
     if (missing.length) {
       return {
         ok: false,
-        message: `Assemble scaffold blocks (labels): missing ${missing.join(", ")}`,
+        // Honesty: labeled spine blocks + later Core lab — never claim a finished CPU core.
+        message: `Place labeled spine blocks (not a finished core): missing ${missing.join(", ")}`,
         cost: measureConstructionCost(components, wires),
       };
     }
@@ -1280,7 +1281,7 @@ export function checkMission(
         .join(", ");
       return {
         ok: false,
-        message: `Wire the datapath spine (near block bodies): need ${show}`,
+        message: `Wire the datapath spine on Living Device (near block bodies): need ${show}`,
         cost: measureConstructionCost(components, wires),
       };
     }
@@ -1288,7 +1289,7 @@ export function checkMission(
     if (!coreLabPassed("sum3") && !coreLabPassed()) {
       return {
         ok: false,
-        message: "Spine wired — run Core lab · Sum 1..3 until x5=6 (assemble + run)",
+        message: "Spine wired on Living Device — run Core lab · Sum 1..3 until x5=6 (assemble + run, not a paper core)",
         cost: measureConstructionCost(components, wires),
       };
     }

@@ -20,7 +20,7 @@ describe("RV spine PT avoids bare datapath/REGFILE/commit-then-verify", () => {
     expect(pred.toLowerCase()).toMatch(/trave-e-verifique/);
     expect(pred.toLowerCase()).not.toMatch(/commit-then-verify/);
     const wire = missionCheckMessageCopy(
-      "Wire the datapath spine (near block bodies): need PC→IMEM",
+      "Wire the datapath spine on Living Device (near block bodies): need PC→IMEM",
       "pt-BR",
     );
     expect(wire.toLowerCase()).toMatch(/caminho de dados/);

@@ -66,7 +66,7 @@ describe("mission check message i18n", () => {
     ).toMatch(/Atraso sentido|estabilizou/);
     expect(
       missionCheckMessageCopy(
-        "Wire the datapath spine (near block bodies): need PC→IMEM",
+        "Wire the datapath spine on Living Device (near block bodies): need PC→IMEM",
         "pt-BR",
       ),
     ).toMatch(/eixo|espinha|datapath/);

@@ -41,7 +41,7 @@ const PT: Record<string, string> = {
   "Seq-10 needs REGISTER + NOT + AND (Y when prev=1 and A=0)": "Seq-10 precisa REGISTRADOR + NOT + AND (Y quando prev=1 e A=0)",
   "Shift2 needs NOT + AND + MUX2 (Y = S ? {A0,0} : {A1,A0})": "Deslocador-2 precisa NOT + AND + MUX2 (Y = S ? {A0,0} : {A1,A0})",
   "Single-cycle RV datapath labeled + Core lab green": "Caminho de dados RV de ciclo único rotulado + Lab central verde",
-  "Spine wired — run Core lab · Sum 1..3 until x5=6 (assemble + run)": "Eixo ligado — rode Lab central · Soma 1..3 até x5=6 (monte + rode)",
+  "Spine wired on Living Device — run Core lab · Sum 1..3 until x5=6 (assemble + run, not a paper core)": "Eixo ligado no Dispositivo Vivo — rode Lab central · Soma 1..3 até x5=6 (monte + rode, não é core no papel)",
   "Traffic decode needs 2×NOT + 2×AND (G=¬Q1¬Q0, Y=¬Q1Q0, R=Q1)": "Decode de tráfego precisa 2×NOT + 2×AND (G=¬Q1¬Q0, Y=¬Q1Q0, R=Q1)",
   "Wire A through to Y (BUF/CODE) so the sheet can probe the board": "Ligue A até Y (BUF/CODE) para a ficha sondar a placa",
   "Wire the RF: WE×SEL decode into each r*, hold path, MUX tree → Q (≥12 nets)": "Ligue o RF: decode WE×SEL em cada r*, caminho de hold, árvore MUX → Q (≥12 redes)",
@@ -55,12 +55,12 @@ const PT: Record<string, string> = {
 /** Prefix patterns with ${} dynamic tails. */
 const PT_PREFIX: { re: RegExp; to: (m: RegExpMatchArray) => string }[] = [
   {
-    re: /^Assemble scaffold blocks \(labels\): missing (.+)$/,
-    to: (m) => `Monte blocos do esqueleto (rótulos): faltando ${m[1]}`,
+    re: /^Place labeled spine blocks \(not a finished core\): missing (.+)$/,
+    to: (m) => `Coloque blocos rotulados do eixo (não é um core pronto): faltando ${m[1]}`,
   },
   {
-    re: /^Wire the datapath spine \(near block bodies\): need (.+)$/,
-    to: (m) => `Ligue o eixo do caminho de dados (perto dos blocos): precisa ${m[1]}`,
+    re: /^Wire the datapath spine on Living Device \(near block bodies\): need (.+)$/,
+    to: (m) => `Ligue o eixo do caminho de dados no Dispositivo Vivo (perto dos blocos): precisa ${m[1]}`,
   },
   {
     re: /^Holds, but over budget — (.+)$/,
