@@ -43,7 +43,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     id: "boolean",
     index: 1,
     title: "Boolean craft",
-    blurb: "Mux, SOP/PLA, K-map, shifts — clean combinational thinking.",
+    blurb: "Mux, SOP/PLA, K-map, shifts — clean combinational thinking. Make Chip when a slice is reusable.",
     narrative:
       "Lab 1 — From select to cover: build an ALU mux (XOR/OR), simplify with a K-map, implement majority as PLA/SOP, then a mux shift. One story: control a function, then compress logic, then steer bits.",
     labPath: ["sf.alu-or", "sf.kmap2", "sf.pla-sop", "sf.shift2"],
@@ -68,7 +68,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     id: "sequential",
     index: 2,
     title: "Sequential & timing",
-    blurb: "State, edges, counters, UART sample, timing contracts.",
+    blurb: "State, edges, counters, UART sample, timing contracts. Living Device still shows the clocks and lamps.",
     narrative:
       "Lab 2 — Time is a wire: binary count, Gray (one-bit flips), setup/hold contract, then sample serial bits into a shift chain. State machines earn the right to talk off-chip.",
     labPath: ["sf.counter4", "sf.gray2", "sf.setup-hold", "sf.uart-shift"],
@@ -101,7 +101,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     id: "width",
     index: 3,
     title: "N-bit datapath",
-    blurb: "The same ideas at 4- and 8-bit width — bitslices, not new magic.",
+    blurb: "The same ideas at 4- and 8-bit width — stamp Make Chip slices, not new magic.",
     narrative:
       "Lab 3 — Width is a parameter: 4-bit ALU, 4-bit add, 4-slot regfile, then 8-bit ALU to prove the pattern scales. Same OP/WE stories — more wires, same laws.",
     labPath: ["sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"],
@@ -120,7 +120,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     id: "structure",
     index: 4,
     title: "Processor structure",
-    blurb: "Single-cycle map, PC mux, regfile, handshakes, cache intuition.",
+    blurb: "Single-cycle map, PC mux, regfile, handshakes, cache intuition. Seal blocks under Living Device demand.",
     narrative:
       "Lab 4 — Walk the single-cycle path: (1) map IF→ID→EX→MEM→WB on paper, (2) PC mux for branch/jump, (3) 2-port-ish regfile writeback, (4) ready/valid handshake so stalls are structural. Boss is the handshake — structure without flow control is a lie.",
     labPath: ["sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.handshake"],
@@ -140,7 +140,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     id: "rv32i_build",
     index: 5,
     title: "Build RV32I slice",
-    blurb: "Assemble a single-cycle RV datapath on the board — not only run Core lab.",
+    blurb: "Assemble a single-cycle RV datapath on the board — not only run Core lab. Same Living Device fabric.",
     narrative:
       "Lab 5 — Decode a slice of RV32I, assemble the single-cycle datapath scaffold, defend the control table in writing, then sum what you built. Boss is the living build — a program must run, not only a diagram.",
     labPath: ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.rv32i-sum"],
@@ -152,7 +152,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     id: "pipeline",
     index: 6,
     title: "Pipeline & systems",
-    blurb: "Hazards, CPI, and what comes after a working single-cycle core.",
+    blurb: "Hazards, CPI, and what comes after a working single-cycle core. Factory pressure still rewards clean chips.",
     narrative:
       "Lab 6 — Speed has a bill: explain load-use bubbles, connect stalls to CPI, then synthesize path hazards with a short written defense. Performance is part of digital design, not a sequel.",
     labPath: ["sf.pipe-hazard", "sf.cpi-reflect", "sf.path-synth"],
