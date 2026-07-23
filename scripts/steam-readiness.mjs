@@ -434,6 +434,7 @@ try {
     "apps/web/src/lib/wireModeChromeContract.test.ts",
     "apps/web/src/lib/wireConnectedLivingContract.test.ts",
     "apps/web/src/lib/livingDeviceSimStateContract.test.ts",
+    "apps/web/src/lib/supportFaqFactoryLoopContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

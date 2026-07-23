@@ -25,7 +25,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "factory",
     q: "What are Living Device, Demand Dial, and Make Chip?",
-    a: "Living Device shows your board lamps as a display fabric. Demand Dial raises pressure (empty sockets = starved). Make Chip seals a working region into a reusable chip and arms stamp so you can place copies at scale.",
+    a: "Living Device shows your board lamps as a display fabric. Demand Dial raises pressure (empty sockets = starved). Make Chip seals a working region into a reusable chip and arms stamp. After stamp, Wire connects ports so lamps light; double-click / Open chip guts edits the black box; Up returns to the parent fabric.",
   },
   {
     id: "softlock",
@@ -87,7 +87,7 @@ const EN: SupportFaqItem[] = [
 const PT: Record<SupportFaqId, { q: string; a: string }> = {
   factory: {
     q: "O que são Dispositivo Vivo, demanda e Make Chip?",
-    a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. O seletor de demanda sobe a pressão (soquetes vazios = faminto). Make Chip sela uma região que funciona num chip reutilizável e arma o carimbo para copiar em escala.",
+    a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. O seletor de demanda sobe a pressão (soquetes vazios = faminto). Make Chip sela uma região que funciona num chip reutilizável e arma o carimbo. Depois do carimbo, Fio liga as portas para as lâmpadas acenderem; clique duplo / Abrir entranhas edita a caixa-preta; Subir volta ao tecido pai.",
   },
   softlock: {
     q: "Placa vazia ou missão travada?",
