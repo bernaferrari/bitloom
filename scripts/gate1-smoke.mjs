@@ -1006,6 +1006,7 @@ const tests = [
   "src/lib/pauseSettingsLivingContract.test.ts",
   "src/lib/homeChromeLivingContract.test.ts",
   "src/lib/emptyBoardLivingContract.test.ts",
+  "src/lib/quizShareLivingContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

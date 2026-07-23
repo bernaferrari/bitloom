@@ -558,6 +558,7 @@ try {
     "apps/web/src/lib/pauseSettingsLivingContract.test.ts",
     "apps/web/src/lib/homeChromeLivingContract.test.ts",
     "apps/web/src/lib/emptyBoardLivingContract.test.ts",
+    "apps/web/src/lib/quizShareLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
