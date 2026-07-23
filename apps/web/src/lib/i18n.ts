@@ -1030,6 +1030,7 @@ export type MessageKey =
   | "status.placeCodeFirst"
   | "status.predictFirstLock"
   | "status.openCmosFirst"
+  | "status.offlineBackupHint"
   | "status.openedCmos"
   | "status.inverterOpenCmos"
   | "status.pngDownloaded"
@@ -1287,6 +1288,7 @@ export type MessageKey =
   | "cta.openQuestHint"
   | "cta.openQuestLock"
   | "cta.openCmosForge"
+  | "cta.offlineBackup"
   | "cta.writeInQuest"
   | "cta.placeStarter"
   | "cta.continueBoolean"
@@ -2557,6 +2559,7 @@ const en: Record<MessageKey, string> = {
   "status.placeCodeFirst": 'Place a Code block first · Living Device waits for the seal law',
   "status.predictFirstLock": 'Predict first — lock Y for the first row, then Test structure (Living Device will mirror the lamps)',
   "status.openCmosFirst": 'Open CMOS depth first — double-click the NOT gate (pMOS/nMOS) · Living Device still shows Y as light',
+  "status.offlineBackupHint": "Offline — export a local backup before switching machines · Living Device progress stays on this device",
   "status.openedCmos": 'Opened device depth (CMOS forge) — pMOS up, nMOS down · Living Device Y still the lamp truth',
   "status.inverterOpenCmos": 'Inverter wired — open CMOS depth next · Living Device Y is lit',
   "status.pngDownloaded": 'PNG downloaded · Living Device lamps travel with proof',
@@ -3183,7 +3186,7 @@ const en: Record<MessageKey, string> = {
   "studio.crashBody": "Error: {msg}. Retry keeps you in this project. Circuits should still be on disk. Softlock? Settings → Support FAQ.",
   "home.crashBody": "Last error: {msg}. Circuits should still be on this device. If a lab is stuck, Support FAQ → softlock, or reset certification only as last resort.",
   "coach.genericFail": "Structure still disagrees — read the first failing row, fix that pin on Living Device lamps, re-test. Looping? Support FAQ → Test structure.",
-  "banner.offlineTip": "Edits stay local. Reload keeps progress — sync is not required to learn. Switching devices? Support FAQ → backup.",
+  "banner.offlineTip": "Edits stay local on Living Device. Reload keeps progress. Switching devices? Support FAQ → backup, or use Local backup in Settings.",
   "settings.achievementsTip": "Steam achievements mirror mastery, not loot. Grey rows are still ahead — earn them by clearing labs. Online? Support FAQ → achievements.",
   "home.resetBlurb": "Clears certification progress, exam, and onboarding on this device. Saved circuits stay. Softlock first-aid: Support FAQ before you wipe.",
   "settings.softlockBlurb": "Clears certification progress on this device. Saved circuits stay. Same control as Home → Start certification over. Watch Living Device first (dark fabric = sim off or missing wires), then Support FAQ → softlock.",
@@ -3336,6 +3339,7 @@ const en: Record<MessageKey, string> = {
   "cta.openQuestHint": "Open Quest hint · Living Device coach",
   "cta.openQuestLock": "Open Quest · lock prediction · Living Device mirrors after Test",
   "cta.openCmosForge": "Open CMOS depth · double-click NOT on Living Device",
+  "cta.offlineBackup": "Local backup · Settings",
   "cta.writeInQuest": "Write in Quest · Living Device stays dark on closed-tool desks",
   "empty.thinkingBody": "Sim is paused so you can reason first. Coach or Quest fills teaching notes. Living Device stays dark until you Run.",
   "fail.openQuestLock": "Open Quest · lock prediction · Living Device mirrors",
@@ -4349,6 +4353,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.placeCodeFirst": "Coloque um bloco Code primeiro · o Dispositivo Vivo espera a lei do selo",
   "status.predictFirstLock": "Preveja primeiro — trave Y da primeira linha e Teste a estrutura (o Dispositivo Vivo espelha as lâmpadas)",
   "status.openCmosFirst": "Abra a profundidade CMOS primeiro — clique duplo no NOT (pMOS/nMOS) · o Dispositivo Vivo ainda mostra Y como luz",
+  "status.offlineBackupHint": "Offline — exporte um backup local antes de trocar de máquina · o progresso do Dispositivo Vivo fica neste aparelho",
   "status.openedCmos": "Profundidade do dispositivo aberta (forja CMOS) — pMOS sobe, nMOS desce · Y no Dispositivo Vivo ainda é a verdade da lâmpada",
   "status.inverterOpenCmos": "Inversor ligado — abra a profundidade CMOS em seguida · Y no Dispositivo Vivo está aceso",
   "status.pngDownloaded": "PNG baixado · lâmpadas do Dispositivo Vivo viajam com a prova",
@@ -4976,7 +4981,7 @@ const ptBR: Record<MessageKey, string> = {
   "studio.crashBody": "Erro: {msg}. Tentar de novo mantém você neste projeto. Circuitos devem continuar no disco. Trava/softlock? Ajustes → FAQ de Suporte.",
   "home.crashBody": "Último erro: {msg}. Circuitos devem continuar neste aparelho. Se o lab travar, FAQ de Suporte → softlock, ou recomece a certificação só como último recurso.",
   "coach.genericFail": "A estrutura ainda discorda — leia a primeira linha que falha, corrija o pino nas lâmpadas do Dispositivo Vivo, re-teste. Em loop? FAQ de Suporte → Testar estrutura.",
-  "banner.offlineTip": "Edições ficam locais. Recarregar mantém o progresso — sync não é obrigatório para aprender. Trocar de aparelho? FAQ de Suporte → backup.",
+  "banner.offlineTip": "Edições ficam locais no Dispositivo Vivo. Recarregar mantém o progresso. Trocar de aparelho? FAQ de Suporte → backup, ou Backup local em Ajustes.",
   "settings.achievementsTip": "Conquistas Steam espelham maestria, não loot. Linhas cinza ainda vêm — ganhe limpando labs. Online? FAQ de Suporte → conquistas.",
   "home.resetBlurb": "Apaga progresso de certificação, exame e onboarding neste aparelho. Circuitos salvos ficam. Primeiros socorros de trava/softlock: FAQ de Suporte antes de apagar.",
   "settings.softlockBlurb": "Apaga o progresso de certificação neste aparelho. Circuitos salvos ficam. Mesmo controle de Início → Recomeçar certificação. Olhe o Dispositivo Vivo primeiro (tecido apagado = sim desligada ou fios faltando), depois FAQ de Suporte → trava/softlock.",
@@ -5129,6 +5134,7 @@ const ptBR: Record<MessageKey, string> = {
   "cta.openQuestHint": "Abrir dica da Missão · coach do Dispositivo Vivo",
   "cta.openQuestLock": "Abrir Missão · trave a previsão · o Dispositivo Vivo espelha após o Teste",
   "cta.openCmosForge": "Abrir profundidade CMOS · clique duplo no NOT no Dispositivo Vivo",
+  "cta.offlineBackup": "Backup local · Ajustes",
   "cta.writeInQuest": "Escrever na Missão · o Dispositivo Vivo fica apagado em mesas de ferramenta fechada",
   "empty.thinkingBody": "A sim está pausada para você raciocinar. Coach ou Missão preenchem as notas. O Dispositivo Vivo fica apagado até você rodar.",
   "fail.openQuestLock": "Abrir Missão · trave a previsão · o Dispositivo Vivo espelha",

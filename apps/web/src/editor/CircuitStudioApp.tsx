@@ -6845,6 +6845,28 @@ function focusPredictCoach() {
   }
 
 
+  /** Offline stranger path: Settings → local backup export/import. */
+  function focusOfflineBackup() {
+    setSettingsOpen(true);
+    setSettingsSupportOpen(false);
+    queueMicrotask(() => {
+      try {
+        document
+          .querySelector<HTMLElement>("[data-backup-export], [data-settings-backup-tip]")
+          ?.scrollIntoView({ block: "nearest" });
+      } catch {
+        /* */
+      }
+      try {
+        document.querySelector<HTMLElement>("[data-backup-export]")?.focus?.();
+      } catch {
+        /* */
+      }
+    });
+    setStatus(t("status.offlineBackupHint", localeId()));
+  }
+
+
   function missionWantsTimedPath(m: Mission | null | undefined): boolean {
     if (!m) return false;
     const id = m.id;
@@ -8097,6 +8119,14 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           <span class="mt-0.5 block text-[10px] opacity-90" data-offline-tip>
             {t("banner.offlineTip", localeId())}
           </span>
+          <button
+            type="button"
+            class="cs-btn cs-btn--xs mt-1"
+            data-offline-backup
+            onClick={() => focusOfflineBackup()}
+          >
+            {t("cta.offlineBackup", localeId())}
+          </button>
         </div>
       </Show>
       <Show when={role() === "viewer"}>
