@@ -28,31 +28,33 @@ export function buildEdgeSnap(opts: {
   const pt = opts.locale === "pt-BR";
   const y = edgeY(opts.a, opts.q);
   let blurb = pt
-    ? "Detecção Mealy de subida: pulso só no 0→1 de A. A alto em nível não deve manter Y=1."
-    : "Mealy rise detect: pulse only on 0→1 of A. Level-high A alone must not keep Y=1.";
+    ? "Detecção Mealy de subida: Y pulsa só no 0→1 de A no Dispositivo Vivo. A alto em nível não deve manter Y=1."
+    : "Mealy rise detect: Y pulses only on 0→1 of A on Living Device. Level-high A alone must not keep Y=1.";
   if (y)
     blurb = pt
-      ? "Subida capturada — A é 1 enquanto Q ainda lembra 0. No próximo clock Q←A mata o pulso."
-      : "Rise caught — A is 1 while Q still remembers 0. Next clock Q←A kills the pulse.";
+      ? "Subida capturada — A=1 enquanto Q ainda lembra 0; Y acende no Dispositivo Vivo. Próximo clock Q←A mata o pulso."
+      : "Rise caught — A=1 while Q still remembers 0; Y lights on Living Device. Next clock Q←A kills the pulse.";
   else if (opts.a && opts.q)
     blurb = pt
-      ? "A ficou alto — Q já é 1, então Y=0 (não é borda nova)."
-      : "A stayed high — Q already 1, so Y=0 (not a new edge).";
+      ? "A ficou alto — Q já é 1, Y=0 no Dispositivo Vivo (não é borda nova)."
+      : "A stayed high — Q already 1, Y=0 on Living Device (not a new edge).";
   else if (!opts.a && opts.q)
     blurb = pt
-      ? "A desceu — sem subida. Q limpa na próxima borda."
-      : "A fell — no rise. Q will clear on the next edge.";
+      ? "A desceu — sem subida. Y apagado; Q limpa na próxima borda no Dispositivo Vivo."
+      : "A fell — no rise. Y dark; Q clears on the next Living Device edge.";
   else
     blurb = pt
-      ? "Ambos baixos — quieto. Suba A para armar um pulso de subida."
-      : "Both low — quiet. Raise A to arm a rise pulse.";
+      ? "Ambos baixos — quieto no Dispositivo Vivo. Suba A para armar um pulso de subida."
+      : "Both low — quiet on Living Device. Raise A to arm a rise pulse.";
   return {
     a: opts.a,
     q: opts.q,
     y,
-    formula: "Y = A ∧ ¬Q   (Q ← A on posedge)",
+    formula: pt
+      ? "Y = A ∧ ¬Q   (Q ← A na borda) · lâmpada Y"
+      : "Y = A ∧ ¬Q   (Q ← A on posedge) · Living Device Y",
     blurb,
-    title: pt ? "Pulso de borda de subida" : "Rising-edge pulse",
+    title: pt ? "Pulso de borda de subida · Mealy" : "Rising-edge pulse · Mealy",
     lastOp: opts.lastOp ?? "idle",
   };
 }

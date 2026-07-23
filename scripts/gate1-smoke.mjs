@@ -988,6 +988,7 @@ const tests = [
   "src/lib/kmapSopLivingPedagogyContract.test.ts",
   "src/lib/srJkLivingPedagogyContract.test.ts",
   "src/lib/counterNandLivingPedagogyContract.test.ts",
+  "src/lib/edgeSetupHoldLivingPedagogyContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
