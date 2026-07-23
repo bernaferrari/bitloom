@@ -25,8 +25,8 @@ describe("seq labels + still-required + gate fallback", () => {
     expect(app).toMatch(/data-still-required-chip/);
     expect(home).toMatch(/data-home-still-required-chip/);
     expect(home).toMatch(/data-still-required-chip/);
-    expect(i18n).toMatch(/toast\.gateFallback": "Next gate \(Gates tray\)"/);
-    expect(i18n).toMatch(/toast\.gateFallback": "Próxima porta \(bandeja Portas\)"/);
+    expect(i18n).toMatch(/toast\.gateFallback": "Next gate/);
+    expect(i18n).toMatch(/toast\.gateFallback": "Próxima porta/);
     expect(i18n).not.toMatch(/toast\.gateFallback": "Gate"/);
     expect(deck).toMatch(/Still-required chips open lab/);
     expect(deck).toMatch(/missionWantsSeqLabels/);

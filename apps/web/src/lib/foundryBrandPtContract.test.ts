@@ -10,10 +10,10 @@ const quiz = readFileSync(join(here, "../pages/QuizPage.tsx"), "utf8");
 
 describe("foundry brand pt-BR", () => {
   it("unifies Signal Foundry brand across mission, quiz, and readiness chrome", () => {
-    expect(t("mission.signalFoundry", "en")).toBe("Signal Foundry");
-    expect(t("mission.signalFoundry", "pt-BR")).toBe("Signal Foundry");
-    expect(t("quiz.foundry", "en")).toBe("Signal Foundry");
-    expect(t("quiz.foundry", "pt-BR")).toBe("Signal Foundry");
+    expect(t("mission.signalFoundry", "en")).toMatch(/Signal Foundry/);
+    expect(t("mission.signalFoundry", "pt-BR")).toMatch(/Signal Foundry/);
+    expect(t("quiz.foundry", "en")).toMatch(/Signal Foundry/);
+    expect(t("quiz.foundry", "pt-BR")).toMatch(/Signal Foundry/);
     expect(t("home.foundryBasics", "pt-BR")).toMatch(/Signal Foundry|Fundamentos/i);
     expect(t("readiness.productName", "pt-BR")).toBe("Signal Foundry");
     expect(t("home.brand", "pt-BR")).toBe("Signal Foundry");

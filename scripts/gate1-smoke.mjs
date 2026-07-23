@@ -1009,6 +1009,7 @@ const tests = [
   "src/lib/quizShareLivingContract.test.ts",
   "src/lib/canvasChromeLivingContract.test.ts",
   "src/lib/onboardRailLivingContract.test.ts",
+  "src/lib/edgeRailSettingsLivingContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
