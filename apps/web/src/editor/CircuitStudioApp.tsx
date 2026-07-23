@@ -7754,6 +7754,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       aria-label={t("chrome.circuitStudio", localeId())}
       role="application"
       data-panning={drag()?.kind === "pan" ? "true" : "false"}
+      data-stamp-mode={armedFoundryMod() ? "1" : "0"}
       onKeyDown={onKeyDown}
       onKeyUp={onKeyUp}
       onPointerDown={(e) => {
@@ -8904,6 +8905,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
 
         <div
           class="absolute inset-0 overflow-hidden bg-canvas"
+          data-board-surface
+          data-stamp-mode={armedFoundryMod() ? "1" : "0"}
           onPointerDown={() => moreOpen() && setMoreOpen(false)}
         >
           <Show when={isEmpty() && !clearedToast()}>
