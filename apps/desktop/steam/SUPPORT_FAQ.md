@@ -23,14 +23,15 @@ Electron writes:
 Attach the last ~50 lines when filing a bug. Web builds keep a small ring buffer in `localStorage` key `circuit-studio.crashes.v1`.
 
 ## Softlock / empty board
-1. Esc → pause → Resume
-2. If the board is empty on a seeded mission: **Restore seed** (stuck/rescue toast)
-3. Still stuck? Home → **Start certification over** (or Studio **?** → Softlock escape)
+1. Watch **Living Device** first — dark fabric usually means sim off or missing wires.
+2. Esc → pause → Resume
+3. If the board is empty on a seeded mission: **Restore seed** (stuck/rescue toast)
+4. Still stuck? Home → **Start certification over** (or Studio **?** → Softlock escape)
    - Clears mission/campaign/exam (**including exam drafts + weak-domain handoff**)/onboarding/core-lab progress and the **live session**
    - Also clears Continue-lab session pins (`cs:mission:*`, `cs:labHint:*`)
    - Keeps circuit project files on disk
    - Then **Start certification** for a clean First light
-4. Only wipe prefs if you also want mute/scale/theme reset (advanced)
+5. Only wipe prefs if you also want mute/scale/theme reset (advanced)
 
 
 ## Living Device / Demand Dial / Make Chip
@@ -56,9 +57,10 @@ No. Internal readiness language only — not MIT-affiliated or MIT credit.
 
 ## Stuck on Test structure
 1. **Predict first** — lock Y for the first row (center coach or Quest → Predict), then **Test structure**.
-2. After 3 blocked Tests, **Stuck?** offers **Restore seed** / Open Quest.
-3. Softlock escape (Studio **?** or Home) is last resort — keeps project files; re-enter via **Start certification**.
-4. Deck: bottom hint shows controller mapping; Esc opens pause → **Keyboard & controller map**.
+2. Wrong rows light a fail wave on **Living Device** lamps — fix that pin, ask **Why** on the bad net; do not spam Run.
+3. After 3 blocked Tests, **Stuck?** offers **Restore seed** / Open Quest.
+4. Softlock escape (Studio **?** or Home) is last resort — keeps project files; re-enter via **Start certification**.
+5. Deck: bottom hint shows controller mapping; Esc opens pause → **Keyboard & controller map**.
 
 ## Exam failed
 Home → Gate 1 timed exam → after session: **Retry exam** or **Practice weak areas** (domain-filtered drill).

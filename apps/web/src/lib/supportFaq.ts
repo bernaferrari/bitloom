@@ -30,12 +30,12 @@ const EN: SupportFaqItem[] = [
   {
     id: "softlock",
     q: "Board empty or mission stuck?",
-    a: "Settings → rescue softlock, or re-seed the mission from Quest. Progress is local until you export a backup.",
+    a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Settings → rescue softlock, or restore the mission seed from Quest. Progress is local until you export a backup. Full wipe is last resort.",
   },
   {
     id: "testStructure",
     q: "Stuck on Test structure?",
-    a: "Predict first — lock Y for the first row, then Test structure. Wrong rows open a fail wave + stuck tip — fix the bridge; do not spam Run.",
+    a: "Predict first — lock Y for the first row, then Test structure. Wrong rows open a fail wave on Living Device lamps + stuck tip — fix that pin, ask Why on the bad net; do not spam Run.",
   },
   {
     id: "progress",
@@ -91,11 +91,11 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   softlock: {
     q: "Placa vazia ou missão travada?",
-    a: "Ajustes → saída de trava/softlock, ou restaure a placa inicial da missão na Missão. Progresso é local até você exportar um backup.",
+    a: "Olhe o Dispositivo Vivo primeiro — tecido apagado costuma ser sim desligada ou fios faltando. Ajustes → saída de trava/softlock, ou restaure a placa inicial da missão na Missão. Progresso é local até você exportar um backup. Apagar tudo é último recurso.",
   },
   testStructure: {
     q: "Travado em Testar estrutura?",
-    a: "Preveja primeiro — trave Y da primeira linha, depois Teste a estrutura. Linhas erradas abrem onda de falha + dica — conserte a ponte; não fique disparando Rodar em loop.",
+    a: "Preveja primeiro — trave Y da primeira linha, depois Teste a estrutura. Linhas erradas abrem onda de falha nas lâmpadas do Dispositivo Vivo + dica — conserte o pino, pergunte Por quê na net ruim; não fique disparando Rodar em loop.",
   },
   progress: {
     q: "Progresso sumiu?",

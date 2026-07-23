@@ -13,10 +13,11 @@ O progresso é **local-first** (neste aparelho). Ainda não há save na nuvem.
 4. Desktop: não apague o userData do app entre sessões se quiser manter o progresso
 
 ## Travou / trava/softlock no meio do lab
-1. No Studio: toast de ajuda → **Recomeçar certificação neste dispositivo** (confirma)
-2. Ou Início → recuperação de trava/softlock → **Zerar progresso de certificação**
-3. Circuitos salvos no projeto **não** são apagados por esse reset
-4. Backup antes se estiver em dúvida
+1. Olhe o **Dispositivo Vivo** primeiro — tecido apagado costuma ser sim desligada ou fios faltando.
+2. No Studio: toast de ajuda → **Recomeçar certificação neste dispositivo** (confirma)
+3. Ou Início → recuperação de trava/softlock → **Zerar progresso de certificação**
+4. Circuitos salvos no projeto **não** são apagados por esse reset
+5. Backup antes se estiver em dúvida
 
 
 ## Dispositivo Vivo / demanda / Make Chip
@@ -96,9 +97,10 @@ O glossário é consulta — não substitui prever uma linha.
 
 ## Travado em Testar estrutura
 1. **Preveja primeiro** — trave a previsão (coach central ou Missão), depois **Teste a estrutura**.  
-2. Após 3 testes bloqueados, **Travado?** oferece **Restaurar placa inicial** / Abrir Missão.  
-3. Saída de trava/softlock (Studio **?** ou Início) é último recurso — mantém arquivos do projeto.  
-4. Deck: dica inferior mostra o mapeamento do controle; Esc abre pausa → mapa de teclado/controle.
+2. Linhas erradas acendem onda de falha nas lâmpadas do **Dispositivo Vivo** — conserte o pino, pergunte **Por quê** na net ruim; não dispare Rodar em loop.  
+3. Após 3 testes bloqueados, **Travado?** oferece **Restaurar placa inicial** / Abrir Missão.  
+4. Saída de trava/softlock (Studio **?** ou Início) é último recurso — mantém arquivos do projeto.  
+5. Deck: dica inferior mostra o mapeamento do controle; Esc abre pausa → mapa de teclado/controle.
 
 ## MONTAR / RODAR / EXPLICAR
 - **MONTAR** — montar fios do eixo / esqueleto vivo  

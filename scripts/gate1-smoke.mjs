@@ -905,6 +905,7 @@ const tests = [
   "src/lib/demandDialFactoryChromeContract.test.ts",
   "src/lib/stampInventoryLivingContract.test.ts",
   "src/lib/whyPredictLivingContract.test.ts",
+  "src/lib/supportFaqLivingRescueContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
