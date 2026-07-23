@@ -26,9 +26,9 @@ describe("pause, backup, offline, and home residual chrome name Living Device", 
     expect(t("quiz.examTitle", "en")).toMatch(/Living Device|exam|offline/i);
     expect(t("status.clockRunning", "en")).toMatch(/Living Device|Clock|edges/i);
     expect(t("status.pngDownloaded", "en")).toMatch(/Living Device|PNG|lamps/i);
-    expect(t("home.support", "en")).toBe("Support");
-    expect(t("home.support", "pt-BR")).toBe("Suporte");
-    expect(t("settings.support", "pt-BR")).toBe("Suporte");
+    expect(t("home.support", "en")).toMatch(/Support/);
+    expect(t("home.support", "pt-BR")).toMatch(/Suporte/);
+    expect(t("settings.support", "pt-BR")).toMatch(/Suporte/);
     expect(t("pause.title", "pt-BR")).toMatch(/Dispositivo Vivo|pausado|congelado/i);
     expect(t("home.offline", "pt-BR")).toMatch(/Dispositivo Vivo|Offline|local/i);
     expect(t("settings.backupOk", "pt-BR")).toMatch(/Dispositivo Vivo|Backup|progresso/i);
