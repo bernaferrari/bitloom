@@ -1765,10 +1765,10 @@ const en: Record<MessageKey, string> = {
   "cmd.placeholder": "Type a command…",
   "cmd.noResults": "No matching commands",
 
-  "welcome.title": "Build machines. Prove them.",
+  "welcome.title": "Shape signals. Seal chips. Raise demand.",
   "welcome.body":
-    "MIT-style predict → construct → test. Works offline on desktop. Achievements save locally until Steamworks maps them.",
-  "welcome.enter": "Enter the foundry",
+    "Build → watch → Demand Dial → Make Chip → stamp at scale. Living Device shows your lamps. Academy optional. Works offline; progress stays local until you export a backup.",
+  "welcome.enter": "Enter Signal Foundry",
   "welcome.startCert": "Start certification",
   "home.welcomeAria": 'Welcome',
   "home.hero1": 'Shape live signals',
@@ -3515,10 +3515,10 @@ const ptBR: Record<MessageKey, string> = {
   "cmd.placeholder": "Digite um comando…",
   "cmd.noResults": "Nenhum comando correspondente",
 
-  "welcome.title": "Construa máquinas. Prove-as.",
+  "welcome.title": "Modele sinais. Sele chips. Aumente a demanda.",
   "welcome.body":
-    "Estilo MIT: prever → construir → testar. Funciona offline no desktop. Conquistas ficam locais até o Steamworks mapear.",
-  "welcome.enter": "Entrar na fundição",
+    "Construa → observe → seletor de demanda → Make Chip → carimbe em escala. O Dispositivo Vivo mostra suas lâmpadas. Academia opcional. Funciona offline; progresso local até você exportar backup.",
+  "welcome.enter": "Entrar na fundição Signal Foundry",
   "welcome.startCert": "Começar certificação",
   "home.welcomeAria": "Bem-vindo",
   "home.hero1": "Modele sinais ao vivo",

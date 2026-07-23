@@ -405,6 +405,7 @@ try {
     "apps/web/src/lib/hierarchyWallMakeChipContract.test.ts",
     "apps/web/src/lib/labFrameI18nContract.test.ts",
     "apps/web/src/lib/storeFactoryPitchContract.test.ts",
+    "apps/web/src/lib/welcomeFactoryPitchContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
