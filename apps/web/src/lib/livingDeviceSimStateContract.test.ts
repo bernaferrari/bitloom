@@ -19,6 +19,8 @@ describe("Living Device sim state + full factory quality bar", () => {
     expect(app).toMatch(/data-living-flowing=/);
     expect(app).toMatch(/data-living-device/);
     expect(app).toMatch(/data-living-sim-off|living\.simOffHint/);
+    expect(app).toMatch(/data-living-run/);
+    expect(app).toMatch(/onClick=\{\(\) => runSim\(\)\}/);
     expect(css).toMatch(/data-sim-running="0"/);
     expect(bar).toMatch(/Stamp → Wire|Wire ports/);
     expect(bar).toMatch(/open guts|Hierarchy/i);

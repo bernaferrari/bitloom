@@ -403,6 +403,29 @@
   line-height: 1.35;
   color: var(--muted-foreground, #94a3b8);
 }
+button.cs-living-device__tip-run {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid color-mix(in oklab, #34d399 35%, transparent);
+  border-radius: 0.45rem;
+  background: color-mix(in oklab, #064e3b 42%, transparent);
+  color: #d1fae5;
+  padding: 0.4rem 0.5rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+button.cs-living-device__tip-run:hover,
+button.cs-living-device__tip-run:focus-visible {
+  border-color: color-mix(in oklab, #6ee7b7 55%, transparent);
+  background: color-mix(in oklab, #065f46 55%, transparent);
+  outline: none;
+}
+button.cs-living-device__tip-run:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in oklab, #34d399 45%, transparent);
+}
 .cs-living-device__actions {
   display: flex;
   gap: 0.4rem;

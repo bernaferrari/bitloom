@@ -12706,9 +12706,17 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             </div>
             <p class="cs-living-device__blurb">{t("living.deviceBlurb", localeId())}</p>
             <Show when={!simRunning()}>
-              <p class="cs-living-device__tip" data-living-sim-off>
+              <button
+                type="button"
+                class="cs-living-device__tip cs-living-device__tip-run"
+                data-living-sim-off
+                data-living-run
+                aria-label={t("dock.runAria", localeId())}
+                title={t("dock.runAria", localeId())}
+                onClick={() => runSim()}
+              >
                 {t("living.simOffHint", localeId())}
-              </p>
+              </button>
             </Show>
             <div
               class="cs-living-matrix"
