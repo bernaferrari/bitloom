@@ -872,6 +872,7 @@ const tests = [
   "src/lib/foundryInventoryDeckContract.test.ts",
   "src/lib/stampModeBannerContract.test.ts",
   "src/lib/stampModeCursorContract.test.ts",
+  "src/lib/stampDoneFactoryTipContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

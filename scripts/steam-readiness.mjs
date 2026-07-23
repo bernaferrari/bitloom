@@ -424,6 +424,7 @@ try {
     "apps/web/src/lib/foundryInventoryDeckContract.test.ts",
     "apps/web/src/lib/stampModeBannerContract.test.ts",
     "apps/web/src/lib/stampModeCursorContract.test.ts",
+    "apps/web/src/lib/stampDoneFactoryTipContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
