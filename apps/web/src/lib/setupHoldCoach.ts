@@ -57,7 +57,7 @@ function packFor(phase: ShPhase, locale: LocaleId): Pack {
   switch (phase) {
     case "idle":
       return {
-        title: pt ? "Quieto antes de armar" : "Quiet before arm",
+        title: pt ? "Quieto antes de armar · Dispositivo Vivo" : "Quiet before arm · Living Device",
         clk: 0, d: 0, q: 0, setupOk: true, holdOk: true,
         blurb: pt
           ? "CLK baixo, D baixo, Q mantém o anterior. Ainda sem borda."
@@ -81,7 +81,7 @@ function packFor(phase: ShPhase, locale: LocaleId): Pack {
       };
     case "at_edge":
       return {
-        title: pt ? "Borda de subida captura" : "Rising edge captures",
+        title: pt ? "Borda de subida captura · Dispositivo Vivo" : "Rising edge captures · Living Device",
         clk: 1, d: 1, q: 1, setupOk: true, holdOk: true,
         blurb: pt
           ? "0→1 no CLK amostra D=1 em Q. Depois disso, Q deve ignorar D até a próxima borda."
@@ -105,7 +105,7 @@ function packFor(phase: ShPhase, locale: LocaleId): Pack {
       };
     case "hold_fail":
       return {
-        title: pt ? "Violação de hold" : "Hold violation",
+        title: pt ? "Violação de hold · Dispositivo Vivo" : "Hold violation · Living Device",
         clk: 1, d: 0, q: 0, setupOk: true, holdOk: false,
         blurb: pt
           ? "D mudou cedo demais após a subida — o FF pode capturar lixo / metastabilidade. Falha de hold."
@@ -117,7 +117,7 @@ function packFor(phase: ShPhase, locale: LocaleId): Pack {
       };
     case "setup_fail":
       return {
-        title: pt ? "Violação de setup" : "Setup violation",
+        title: pt ? "Violação de setup · Dispositivo Vivo" : "Setup violation · Living Device",
         clk: 1, d: 1, q: 0, setupOk: false, holdOk: true,
         blurb: pt
           ? "D ainda mudava na borda — Q não recebeu o valor novo com confiança. Falha de setup."

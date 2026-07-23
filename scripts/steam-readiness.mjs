@@ -518,6 +518,7 @@ try {
     "apps/web/src/lib/contentionExplainClearContract.test.ts",
     "apps/web/src/lib/edgeLiveSampleTimedContract.test.ts",
     "apps/web/src/lib/pipeMetaLivingCoachContract.test.ts",
+    "apps/web/src/lib/coachDockLivingChromeContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

@@ -123,7 +123,7 @@ export function buildCmosSnap(vin: VinNorm, locale: LocaleId = "en"): CmosSnap {
     noiseMarginLow: Math.round(NML * 100) / 100,
     noiseMarginHigh: Math.round(NMH * 100) / 100,
     blurb,
-    title: pt ? "CMOS INV · níveis" : "CMOS INV · levels",
+    title: pt ? "CMOS INV · níveis · Dispositivo Vivo" : "CMOS INV · levels · Living Device",
     yLogic,
   };
 }

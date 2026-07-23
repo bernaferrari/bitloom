@@ -16,7 +16,7 @@ describe("setup/hold titles + toggle/fp chrome i18n", () => {
     const hold = buildSetupHoldSnap("hold_fail", "pt-BR");
     expect(hold.title.toLowerCase()).toMatch(/hold|viola/);
     expect(hold.title).not.toBe("Hold violation");
-    expect(buildSetupHoldSnap("idle", "en").title).toBe("Quiet before arm");
+    expect(buildSetupHoldSnap("idle", "en").title).toMatch(/Quiet before arm/);
 
     expect(t("coach.mutex.toggle", "pt-BR")).toMatch(/alternar/i);
     expect(t("coach.fp.rawBits", "pt-BR")).toMatch(/bruto|bit/i);
