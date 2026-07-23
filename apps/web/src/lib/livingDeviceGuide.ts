@@ -2,7 +2,7 @@
  * Display Foundry guide — calm, once-per-beat hints that connect the board
  * to Demand Dial → Make Chip → Stamp without turning first hour into a wall.
  */
-import type { LocaleId } from "./i18n";
+import { t, type LocaleId } from "./i18n";
 import type { LivingDeviceSnapshot } from "./livingDevice";
 
 export type LivingGuideKind =
@@ -34,61 +34,25 @@ export type LivingGuideInput = {
 
 const FIRST_HOUR = new Set(["sf.blink", "sf.first-light", "sf.and", "sf.or-static"]);
 
+const GUIDE_I18N: Record<LivingGuideKind, { goal: string; blurb: string }> = {
+  first_glow: { goal: "living.coachFirstGlowGoal", blurb: "living.coachFirstGlowBlurb" },
+  raise_demand: { goal: "living.demandRaise", blurb: "living.raiseDemandGuideBlurb" },
+  starved_fabric: { goal: "living.coachStarvedGoal", blurb: "living.coachStarvedBlurb" },
+  flowing_seal: { goal: "living.coachFlowingGoal", blurb: "living.coachFlowingBlurb" },
+  stamp_inventory: { goal: "living.stampGuideGoal", blurb: "living.stampGuideBlurb" },
+  idle_place: { goal: "living.idleGuideGoal", blurb: "living.idleGuideBlurb" },
+};
+
 function copy(locale: LocaleId): Record<LivingGuideKind, { goal: string; blurb: string }> {
-  if (locale === "pt-BR") {
-    return {
-      first_glow: {
-        goal: "Primeira luz",
-        blurb: "O Dispositivo Vivo viu o brilho. Suba a demanda quando quiser sentir o gargalo.",
-      },
-      raise_demand: {
-        goal: "Aumentar demanda",
-        blurb: "Gire o seletor de demanda — o tecido do display precisa crescer com a pressão.",
-      },
-      starved_fabric: {
-        goal: "Tecido insuficiente",
-        blurb: "Coloque mais LED/Pixel/Output na placa, ou Make Chip e carimbe o bloco que já funciona.",
-      },
-      flowing_seal: {
-        goal: "Fluindo — sele o chip",
-        blurb: "A demanda está atendida. Selecione a região e Make Chip para reutilizar em escala.",
-      },
-      stamp_inventory: {
-        goal: "Carimbe seu chip",
-        blurb: "Um chip selado está armado — clique na placa ou no inventário para carimbar em escala.",
-      },
-      idle_place: {
-        goal: "Acenda o display",
-        blurb: "Ligue um LED ou Output e rode a sim — o Dispositivo Vivo é o motor de demanda.",
-      },
+  const out = {} as Record<LivingGuideKind, { goal: string; blurb: string }>;
+  for (const kind of Object.keys(GUIDE_I18N) as LivingGuideKind[]) {
+    const keys = GUIDE_I18N[kind];
+    out[kind] = {
+      goal: t(keys.goal as any, locale),
+      blurb: t(keys.blurb as any, locale),
     };
   }
-  return {
-    first_glow: {
-      goal: "First glow",
-      blurb: "The Living Device saw your light. Raise demand when you want to feel the bottleneck.",
-    },
-    raise_demand: {
-      goal: "Raise demand",
-      blurb: "Turn the Demand Dial — display fabric must grow with pressure.",
-    },
-    starved_fabric: {
-      goal: "Fabric starved",
-      blurb: "Place more LED/Pixel/Output on the board, or Make Chip and stamp what already works.",
-    },
-    flowing_seal: {
-      goal: "Flowing — seal a chip",
-      blurb: "Demand is met. Select the region and Make Chip to reuse it at larger scale.",
-    },
-    stamp_inventory: {
-      goal: "Stamp your chip",
-      blurb: "A sealed chip is armed — click the board or the inventory chip to stamp at scale.",
-    },
-    idle_place: {
-      goal: "Light the display",
-      blurb: "Drive an LED or Output and run sim — the Living Device is the demand engine.",
-    },
-  };
+  return out;
 }
 
 /**

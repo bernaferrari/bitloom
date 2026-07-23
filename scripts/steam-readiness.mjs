@@ -419,6 +419,7 @@ try {
     "apps/web/src/lib/hierarchyMakeChipTipContract.test.ts",
     "apps/web/src/lib/onboardLivingDeviceTipContract.test.ts",
     "apps/web/src/lib/supportFactoryBlurbContract.test.ts",
+    "apps/web/src/lib/livingDeviceDeckContrastContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

@@ -1642,6 +1642,11 @@ export type MessageKey =
   | "living.clearDemandNudgeBlurb"
   | "living.makeChipTip"
   | "home.loopFactory"
+  | "living.stampGuideGoal"
+  | "living.stampGuideBlurb"
+  | "living.idleGuideGoal"
+  | "living.idleGuideBlurb"
+  | "living.raiseDemandGuideBlurb"
   | "living.coachFirstGlowGoal"
   | "living.coachFirstGlowBlurb"
   | "living.coachStarvedGoal"
@@ -2892,6 +2897,11 @@ const en: Record<MessageKey, string> = {
   "living.coachStarvedBlurb": "Place more LED/Pixel/Output, or Make Chip and stamp what already works.",
   "living.coachStarvedGoal": "Fabric starved",
   "living.coachFirstGlowBlurb": "The Living Device saw your light. Raise demand when you want to feel the bottleneck.",
+  "living.raiseDemandGuideBlurb": "Turn the Demand Dial — display fabric must grow with pressure on the Living Device.",
+  "living.idleGuideBlurb": "Drive an LED or Output and run sim — the Living Device is the demand engine.",
+  "living.idleGuideGoal": "Light the display",
+  "living.stampGuideBlurb": "A sealed chip is armed — click the board or the inventory chip to stamp into Living Device fabric.",
+  "living.stampGuideGoal": "Stamp your chip",
   "living.coachFirstGlowGoal": "First glow",
   "toast.makeChipBlurb": "{name} is now a reusable machine — stamp it to scale.",
   "toast.makeChipGoal": "Chip sealed",
@@ -4634,6 +4644,11 @@ const ptBR: Record<MessageKey, string> = {
   "living.coachStarvedBlurb": "Coloque mais LED/Pixel/Output, ou Make Chip e carimbe o que já funciona.",
   "living.coachStarvedGoal": "Tecido insuficiente",
   "living.coachFirstGlowBlurb": "O Dispositivo Vivo viu o brilho. Suba a demanda quando quiser sentir o gargalo.",
+  "living.raiseDemandGuideBlurb": "Gire o seletor de demanda — o tecido do display precisa crescer com a pressão no Dispositivo Vivo.",
+  "living.idleGuideBlurb": "Ligue um LED ou Output e rode a sim — o Dispositivo Vivo é o motor de demanda.",
+  "living.idleGuideGoal": "Acenda o display",
+  "living.stampGuideBlurb": "Um chip selado está armado — clique na placa ou no inventário para carimbar no tecido do Dispositivo Vivo.",
+  "living.stampGuideGoal": "Carimbe seu chip",
   "living.coachFirstGlowGoal": "Primeira luz",
   "toast.makeChipBlurb": "{name} agora é uma máquina reutilizável — carimbe para escalar.",
   "toast.makeChipGoal": "Chip selado",
