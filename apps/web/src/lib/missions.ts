@@ -1774,12 +1774,52 @@ export function coachFirstFailKey(check: MissionCheck, mission?: Mission | null)
   if (mission?.id === "sf.datapath") return "coach.datapath1";
   if (mission?.id === "sf.cache-sense") return "coach.cacheHit";
   if (mission?.id === "sf.mux-chain") return "coach.muxSelect";
+  // Combinational/sequential check produced a concrete failing vector — teach backward trace.
+  if (
+    check.failOutputs?.length &&
+    check.failIn &&
+    Object.keys(check.failIn).length > 0 &&
+    !msg.includes("place") &&
+    !msg.includes("missing")
+  ) {
+    return "coach.vectorBackward";
+  }
   return "coach.genericFail";
+}
+
+function formatFailVector(check: MissionCheck): { out: string; vector: string } {
+  const out = (check.failOutputs ?? []).slice(0, 4).join(", ");
+  const vector = Object.entries(check.failIn ?? {})
+    .map(([k, v]) => `${k}=${v}`)
+    .join(" ");
+  return { out, vector };
 }
 
 export function coachFirstFail(check: MissionCheck, mission?: Mission | null, locale: LocaleId = "en"): string {
   const key = coachFirstFailKey(check, mission);
   if (!key) return "";
-  return t(key as never, locale);
+  let line = t(key as never, locale);
+  const { out, vector } = formatFailVector(check);
+  if (key === "coach.vectorBackward" && out && vector) {
+    return line.replaceAll("{out}", out).replaceAll("{vector}", vector);
+  }
+  // MIT habit: every first-fail with a concrete vector names the bad pin + stimulus.
+  if (
+    out &&
+    vector &&
+    key !== "coach.budgetBroke" &&
+    key !== "coach.labelPins" &&
+    key !== "coach.buildFirst" &&
+    !line.includes(vector) &&
+    !line.includes("{vector}")
+  ) {
+    const tip = t("coach.failVectorTip" as never, locale)
+      .replaceAll("{out}", out)
+      .replaceAll("{vector}", vector);
+    if (tip && !line.includes(tip.slice(0, 24))) {
+      line = `${line} ${tip}`.trim();
+    }
+  }
+  return line;
 }
 

@@ -1189,7 +1189,7 @@ export type MessageKey =
   | "coach.fsmToggle"
   | "coach.aluBit"
   | "coach.fullAdd"
-  | "coach.genericFail"
+  | "coach.genericFail" | "coach.vectorBackward" | "coach.failVectorTip"
   | "mission.predBeforeTest"
   | "mission.teachingNotesPh"
   | "home.whyCs"
@@ -3005,7 +3005,7 @@ const en: Record<MessageKey, string> = {
   "status.makeChipSealedPorts": "Make Chip · sealed {name} · {n} ports — stamp copies, wire ports, or double-click guts",
   "status.makeChipSealed": "Make Chip · sealed {name} — armed to stamp into Living Device fabric (Esc cancels arm)",
   "living.dark": "off · Living Device dark",
-  "living.lit": "on",
+  "living.lit": "on · Living Device",
   "living.emptySocket": "empty · raise demand, stamp Make Chip, or wire lamps",
   "living.matrixAria": "Living Device pixel matrix",
   "living.coverageDetail": "{have}/{need} emitters · Living Device coverage",
@@ -3210,6 +3210,8 @@ const en: Record<MessageKey, string> = {
   "studio.crashBody": "Error: {msg}. Retry keeps you in this project. Circuits should still be on disk. Softlock? Settings → Support FAQ.",
   "home.crashBody": "Last error: {msg}. Circuits should still be on this device. If a lab is stuck, Support FAQ → softlock, or reset certification only as last resort.",
   "coach.genericFail": "Structure still disagrees — read the first failing row, fix that pin on Living Device lamps, re-test. Looping? Support FAQ → Test structure.",
+  "coach.vectorBackward": "Bad {out} on Living Device for {vector} — trace that output backward pin-to-pin, fix the first wrong gate, re-test. Why panel names the drivers.",
+  "coach.failVectorTip": "Fail vector {vector} → bad {out} on Living Device (open Why on the chip).",
   "banner.offlineTip": "Edits stay local on Living Device. Reload keeps progress. Switching devices? Support FAQ → backup, or use Local backup in Settings.",
   "settings.achievementsTip": "Steam achievements mirror mastery, not loot. Grey rows are still ahead — earn them by clearing labs. Online? Support FAQ → achievements.",
   "home.resetBlurb": "Clears certification progress, exam, and onboarding on this device. Saved circuits stay. Softlock first-aid: Support FAQ before you wipe.",
@@ -3292,7 +3294,7 @@ const en: Record<MessageKey, string> = {
   "toast.unlockedPath": "Unlocked path · Living Device factory continues",
   "rail.pathDelayedReady": "Path transfer ready — closed-tool battery after stage spacing (MIT delayed retrieval). Living Device stays for living labs.",
   "rail.labPath": "Lab path · Living Device",
-  "rail.labBoss": "Boss:",
+  "rail.labBoss": "Boss · Living Device:",
   "rail.continueLab": "Continue lab on Living Device:",
   "status.timedPathOff": "Timed path off — Living Device settles instantly",
   "path.section": "Path",
@@ -3318,8 +3320,8 @@ const en: Record<MessageKey, string> = {
   "quiz.delayedSpacing": "MIT-style spacing: this held-out battery unlocks about 12 hours after Gate-1 certification, then stays available. Timer grey? Home → Support FAQ.",
   "status.timedPathOn": "Timed path on — Living Device waits gate delayPs",
   "settings.studioTipBlurb": "Clean hides chrome. Perf lowers effects on Deck. Stay on clear keeps the board after a win so you can Make Chip or study the netlist. Deck thrash? Support FAQ on this panel.",
-  "chrome.circuitStudio": "Signal Foundry",
-  "chrome.clearDiff": "Clear diff",
+  "chrome.circuitStudio": "Signal Foundry · Living Device",
+  "chrome.clearDiff": "Clear diff · Living Device",
   "coach.clickToPlace": "Click to place on Living Device fabric",
   "coach.firstHourRescue": "First hour rescue",
   "coach.stepTest": "3. Test structure · Living Device",
@@ -4802,7 +4804,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.makeChipSealedPorts": "Make Chip · selou {name} · {n} portas — carimbe cópias, ligue portas ou clique duplo nas entranhas",
   "status.makeChipSealed": "Make Chip · selou {name} — armado para carimbar no tecido do Dispositivo Vivo (Esc cancela)",
   "living.dark": "apagado · Dispositivo Vivo escuro",
-  "living.lit": "aceso",
+  "living.lit": "aceso · Dispositivo Vivo",
   "living.emptySocket": "vazio · suba demanda, carimbe Make Chip ou ligue lâmpadas",
   "living.matrixAria": "Matriz de pixels do Dispositivo Vivo",
   "living.coverageDetail": "{have}/{need} emissores · cobertura do Dispositivo Vivo",
@@ -5018,6 +5020,8 @@ const ptBR: Record<MessageKey, string> = {
   "studio.crashBody": "Erro: {msg}. Tentar de novo mantém você neste projeto. Circuitos devem continuar no disco. Trava/softlock? Ajustes → FAQ de Suporte.",
   "home.crashBody": "Último erro: {msg}. Circuitos devem continuar neste aparelho. Se o lab travar, FAQ de Suporte → softlock, ou recomece a certificação só como último recurso.",
   "coach.genericFail": "A estrutura ainda discorda — leia a primeira linha que falha, corrija o pino nas lâmpadas do Dispositivo Vivo, re-teste. Em loop? FAQ de Suporte → Testar estrutura.",
+  "coach.vectorBackward": "{out} ruim no Dispositivo Vivo para {vector} — trace essa saída de trás pra frente pino a pino, conserte o primeiro gate errado, re-teste. O painel Por quê nomeia os drivers.",
+  "coach.failVectorTip": "Vetor que falha {vector} → {out} ruim no Dispositivo Vivo (abra Por quê no chip).",
   "banner.offlineTip": "Edições ficam locais no Dispositivo Vivo. Recarregar mantém o progresso. Trocar de aparelho? FAQ de Suporte → backup, ou Backup local em Ajustes.",
   "settings.achievementsTip": "Conquistas Steam espelham maestria, não loot. Linhas cinza ainda vêm — ganhe limpando labs. Online? FAQ de Suporte → conquistas.",
   "home.resetBlurb": "Apaga progresso de certificação, exame e onboarding neste aparelho. Circuitos salvos ficam. Primeiros socorros de trava/softlock: FAQ de Suporte antes de apagar.",
@@ -5100,7 +5104,7 @@ const ptBR: Record<MessageKey, string> = {
   "toast.unlockedPath": "Caminho liberado · a fábrica do Dispositivo Vivo continua",
   "rail.pathDelayedReady": "Transferência de caminho pronta — bateria de ferramenta fechada após espaçamento de estágio (recuperação espaçada MIT). O Dispositivo Vivo fica para labs vivos.",
   "rail.labPath": "Caminho do lab · Dispositivo Vivo",
-  "rail.labBoss": "Chefe:",
+  "rail.labBoss": "Chefe · Dispositivo Vivo:",
   "rail.continueLab": "Continuar lab no Dispositivo Vivo:",
   "status.timedPathOff": "Caminho temporizado desligado — o Dispositivo Vivo estabiliza na hora",
   "path.section": "Caminho",
@@ -5126,8 +5130,8 @@ const ptBR: Record<MessageKey, string> = {
   "quiz.delayedSpacing": "Espaçamento estilo MIT: esta bateria de retenção destrava cerca de 12 horas após a certificação Gate-1 e permanece disponível. Timer cinza? Início → FAQ de Suporte.",
   "status.timedPathOn": "Caminho temporizado ligado — o Dispositivo Vivo espera o atraso (ps) da porta",
   "settings.studioTipBlurb": "Limpo esconde a interface. Desempenho reduz efeitos no Deck. Ficar na conclusão mantém a placa após vencer para Make Chip ou estudar o netlist. Deck estranho? FAQ de Suporte neste painel.",
-  "chrome.circuitStudio": "Signal Foundry",
-  "chrome.clearDiff": "Limpar diferença",
+  "chrome.circuitStudio": "Signal Foundry · Dispositivo Vivo",
+  "chrome.clearDiff": "Limpar diferença · Dispositivo Vivo",
   "coach.clickToPlace": "Clique para colocar no tecido do Dispositivo Vivo",
   "coach.firstHourRescue": "Resgate da primeira hora",
   "coach.stepTest": "3. Teste a estrutura · Dispositivo Vivo",
