@@ -1374,6 +1374,9 @@ export type MessageKey =
   | "rail.achievement"
   | "home.tryAgain"
   | "home.scaleLadder"
+  | "home.boardFoundryTeaserTitle"
+  | "home.boardFoundryTeaserBlurb"
+  | "home.boardFoundryTeaserLock"
   | "home.examCleared"
   | "home.delayedRetrieval"
   | "home.heldOutForm"
@@ -2922,6 +2925,9 @@ const en: Record<MessageKey, string> = {
   "rail.achievement": 'Achievement',
   "home.tryAgain": 'Try again',
   "home.scaleLadder": 'Scale ladder · Living Device growth',
+  "home.boardFoundryTeaserTitle": "Hardware Bridge · Board Foundry (optional endgame)",
+  "home.boardFoundryTeaserBlurb": "After your RISC-V system lives: FPGA pins → carrier board → physical product. Not the next mandatory chapter — Signal Foundry digital excellence comes first. Living Device stays the brain of the board.",
+  "home.boardFoundryTeaserLock": "Locked specialization — unlock path: own a programmable core, then FPGA bridge. See docs/BOARD_FOUNDRY_ENDGAME.md",
   "home.examCleared": 'Exam cleared · Living Device lab cert still unlocks paths',
   "home.delayedRetrieval": 'Delayed retrieval',
   "home.architecturePaths": 'Architecture paths · Living Device factory',
@@ -4973,6 +4979,9 @@ const ptBR: Record<MessageKey, string> = {
   "home.practiceQuiz": "Abrir quiz de prática · labs do Dispositivo Vivo continuam a checagem honesta",
   "home.refresh": "Atualizar",
   "home.scaleLadder": "Escada de escala · crescimento do Dispositivo Vivo",
+  "home.boardFoundryTeaserTitle": "Hardware Bridge · Board Foundry (fim de jogo opcional)",
+  "home.boardFoundryTeaserBlurb": "Depois que seu sistema RISC-V viver: pinos FPGA → placa portadora → produto físico. Não é o próximo capítulo obrigatório — a excelência digital do Signal Foundry vem primeiro. O Dispositivo Vivo continua o cérebro da placa.",
+  "home.boardFoundryTeaserLock": "Especialização trancada — caminho: possua um core programável, depois ponte FPGA. Veja docs/BOARD_FOUNDRY_ENDGAME.md",
   "home.tryAgain": "Tentar de novo",
   "banner.offline": "Offline — edições ficam neste aparelho (Steam Deck / modo avião OK). Progresso é local; o FAQ de Suporte cobre backup se trocar de máquina.",
   "settings.historyTip": "Nomeie uma versão antes de refactors arriscados. Checkpoints estilo Figma não são Git — exporte Git para commit de verdade. Backup + FAQ de Suporte antes de apagar.",

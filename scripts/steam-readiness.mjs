@@ -525,6 +525,8 @@ try {
     "apps/web/src/lib/rvAssembleHonestyContract.test.ts",
     "apps/web/src/lib/uiScaleGlobalContract.test.ts",
     "apps/web/src/lib/offlineBackupCtaContract.test.ts",
+    "apps/web/src/lib/reduceMotionGlobalContract.test.ts",
+    "apps/web/src/lib/boardFoundryEndgameContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

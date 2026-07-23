@@ -972,6 +972,10 @@ html[data-ui-scale="150"] .cs-chip,
 
 
 /* Master reduce-motion (settings) */
+/* Master switch on documentElement (Home + Studio) + OS preference */
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after,
 [data-reduce-motion="true"] *,
 [data-reduce-motion="true"] *::before,
 [data-reduce-motion="true"] *::after {

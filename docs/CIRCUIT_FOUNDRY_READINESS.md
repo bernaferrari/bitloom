@@ -58,3 +58,5 @@ Software can be Steam-ready while AppID/signing/human soaks remain open:
 
 Internal alignment with public 6.1910 topics and quiz *structure*.  
 Not MIT credit, approval, or branding partnership.
+
+| Board Foundry (optional PCB endgame) | `docs/BOARD_FOUNDRY_ENDGAME.md` — not a Steam gate |

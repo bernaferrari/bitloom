@@ -95,3 +95,19 @@ A player can point at a light on the pocket computer and, without leaving the pr
 - **Block nest** — 1-bit ALU (Sum/Carry) placeable; owned via `alu_bit`
 - **Core** — RV32I single-cycle / pipe factories with real catalog parts; **CPI HUD**
 - **SoC pocket** — Layers panel module compose; ownership unlocks on capsules
+
+## Optional outward rungs (not mandatory campaign)
+
+After **SoC / pocket computer** is owned, the product may zoom further **without** forcing a second game:
+
+| # | Rung | Player fantasy | Notes |
+|---|------|----------------|-------|
+| 8 | **Package** | Pins, balls, voltage domains | Hardware Bridge |
+| 9 | **FPGA board** | Dev board → custom carrier | Bridge before PCB |
+| 10 | **PCB / product** | Power, connectors, fab | Board Foundry (optional) |
+
+**Rule:** Board Foundry is a **specialization endgame**, not the next required chapter after Gate-1.  
+Full architecture: [`docs/BOARD_FOUNDRY_ENDGAME.md`](../../docs/BOARD_FOUNDRY_ENDGAME.md).
+
+Digital ladder rungs 0–7 remain the Steam / MIT teaching spine. PCB must not delay Living Device excellence.
+

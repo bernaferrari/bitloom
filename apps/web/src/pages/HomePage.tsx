@@ -788,6 +788,21 @@ export function HomePage() {
               </For>
             </div>
           </div>
+            <div
+              class="mt-3 rounded-2xl border border-border/50 bg-black/15 px-3 py-2.5 opacity-95"
+              data-board-foundry-teaser
+              data-board-foundry-locked="1"
+            >
+              <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+                {t("home.boardFoundryTeaserTitle", localeId())}
+              </div>
+              <p class="mt-1 text-[11px] leading-snug text-muted-foreground">
+                {t("home.boardFoundryTeaserBlurb", localeId())}
+              </p>
+              <p class="mt-1 text-[10px] leading-snug text-amber-100/80" data-board-foundry-lock>
+                {t("home.boardFoundryTeaserLock", localeId())}
+              </p>
+            </div>
           </Show>
 
           <div class="mb-6 rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4">

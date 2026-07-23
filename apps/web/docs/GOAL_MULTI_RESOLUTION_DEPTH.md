@@ -47,6 +47,12 @@ CMOS is the **inner world of a part** (open the chip), not a fork of the product
 | **D** Gate 1 breadth | Voltage, FSM, boss capsules | Quest unlocks after path |
 | **E** Readiness | Practice generators + held-out form | Internal bank exists |
 
+## Optional later zoom (Board Foundry)
+
+Physical PCB / FPGA carrier design is an **optional endgame** after a programmable system exists.
+See `docs/BOARD_FOUNDRY_ENDGAME.md`. It must not fork the product into a second mandatory game
+or delay CMOS→gate→core depth.
+
 ## Non-goals (for now)
 
 - Separate CMOS app/game

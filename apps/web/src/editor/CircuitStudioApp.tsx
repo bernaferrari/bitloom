@@ -217,6 +217,7 @@ import { resetLocalProgress } from "../lib/softlockRecovery";
 import { defaultDeckMode, persistDeckMode } from "../lib/deckDetect";
 import { defaultMuteSimSound } from "../lib/muteDefault";
 import { applyUiScale, persistUiScale, readUiScale } from "../lib/uiScale";
+import { applyReduceMotion, persistReduceMotion, readReduceMotion } from "../lib/reduceMotion";
 import { playClearFanfare, isUnderBudgetClear, bumpClearStreak, resetClearStreak, clearFanfareLabel, type FanfareKind } from "../lib/clearFanfare";
 import { defaultPerfMode } from "../lib/perfDefault";
 import { pulseHaptic } from "../lib/haptics";
@@ -8951,7 +8952,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 onChange={(e) => {
                   const v = e.currentTarget.checked;
                   setForceReduceMotion(v);
-                  try { localStorage.setItem("circuit-studio.reduceMotion", v ? "1" : "0"); } catch { /* */ }
+                  persistReduceMotion(v);
                 }}
               />
               {t("settings.reduceMotion", localeId())}
