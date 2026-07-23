@@ -13,27 +13,27 @@ const PATH_PT: Record<string, PathCopy> = {
   riscv: {
     title: "Caminho RISC-V",
     short: "RV32I",
-    blurb: "ISA aberta; caminho estilo MIT 6.1910. Ciclo único limpo → história de pipeline.",
+    blurb: "ISA aberta; caminho estilo MIT 6.1910. Ciclo único limpo → história de pipeline. A demanda do Dispositivo Vivo ainda força selos limpos no datapath.",
   },
   lc3: {
     title: "Caminho LC-3",
     short: "LC-3",
-    blurb: "Computador completo minúsculo — história de arquitetura mais gentil após a cert.",
+    blurb: "Computador completo minúsculo — história de arquitetura mais gentil após a cert. Mesmo tecido do Dispositivo Vivo.",
   },
   arm: {
     title: "Caminho ARM",
     short: "ARM",
-    blurb: "Modelo mental classe phone: load/store, flags/NZCV, A64 depois.",
+    blurb: "Modelo mental classe phone: load/store, flags/NZCV, A64 depois. Mesma fábrica Make Chip sob demanda crescente.",
   },
   beta: {
     title: "Caminho Beta",
     short: "Beta",
-    blurb: "Beta histórico MIT/Jade — mantenha a linhagem viva como skin de lab.",
+    blurb: "Beta histórico MIT/Jade — mantenha a linhagem viva como skin de lab. Loop de fábrica inalterado.",
   },
   x86: {
     title: "Caminho x86",
     short: "x86",
-    blurb: "Visão CISC de ensino: decode de comprimento variável, micro-ops, legado + moderno.",
+    blurb: "Visão CISC de ensino: decode de comprimento variável, micro-ops, legado + moderno. O Dispositivo Vivo ainda escala a máquina.",
   },
 };
 

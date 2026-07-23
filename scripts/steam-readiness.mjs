@@ -445,6 +445,7 @@ try {
     "apps/web/src/lib/certFactoryGrowthContract.test.ts",
     "apps/web/src/lib/pathPickerFactoryContract.test.ts",
     "apps/web/src/lib/pathDifficultyFactoryContract.test.ts",
+    "apps/web/src/lib/isaPathFactoryContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
