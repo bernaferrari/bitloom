@@ -167,7 +167,7 @@ function stepTraffic(state: string, _en: "0" | "1", pt: boolean): StepResult {
       y: "Y",
       note: pt
         ? "Verde → Amarelo. A fase binária avança como estado."
-        : "Green → Yellow. Binary phase advances as state.",
+        : "Green → Yellow. Binary phase advances as state — Living Device lamps stay one-hot.",
     };
   }
   if (state === "Y") {
@@ -175,16 +175,16 @@ function stepTraffic(state: string, _en: "0" | "1", pt: boolean): StepResult {
       stateId: "R",
       y: "R",
       note: pt
-        ? "Amarelo → Vermelho. Nunca dois verdes — códigos ilegais evitados."
-        : "Yellow → Red. Never two greens — illegal codes avoided.",
+        ? "Amarelo → Vermelho. Nunca dois verdes no Dispositivo Vivo — códigos multi-hot ilegais evitados."
+        : "Yellow → Red. Never two greens on Living Device — illegal multi-hot codes avoided.",
     };
   }
   return {
     stateId: "G",
     y: "G",
     note: pt
-      ? "Vermelho → Verde. Lâmpadas decodificam dos bits de estado."
-      : "Red → Green. Lamps decode from state bits.",
+      ? "Vermelho → Verde. Lâmpadas decodificam dos bits de estado no Dispositivo Vivo."
+      : "Red → Green. Lamps decode from state bits on Living Device.",
   };
 }
 
@@ -251,26 +251,28 @@ export function buildFsmSnap(opts: {
   const nodes = fsmNodes(opts.machine, locale);
   const cur = nodes.find((n) => n.id === opts.stateId) ?? nodes[0]!;
   let whyState = pt
-    ? "Estado são o(s) bit(s) que lembram o que a lógica combinacional esquece."
-    : "State is the bit(s) that remember what combinational logic forgets.";
+    ? "Estado são o(s) bit(s) que lembram o que a lógica combinacional esquece — leia no Dispositivo Vivo."
+    : "State is the bit(s) that remember what combinational logic forgets — read them on Living Device.";
   if (opts.machine === "door") {
     whyState = pt
-      ? "Só o estado sabe 'já vimos 10' — portas só em A não conseguem."
-      : "Only state can know 'we already saw 10' — gates on A alone cannot.";
+      ? "Só o estado sabe 'já vimos 10' — portas só em A não conseguem. O Dispositivo Vivo carrega o histórico."
+      : "Only state can know 'we already saw 10' — gates on A alone cannot. Living Device carries the history bits.";
   } else if (opts.machine === "toggle") {
     whyState = pt
-      ? "Q é estado: próximo Q = T⊕Q na borda do clock, hold entre bordas."
-      : "Q is state: next Q = T⊕Q at the clock edge, hold between edges.";
+      ? "Q é estado: próximo Q = T⊕Q na borda; hold entre bordas. Edge step no Dispositivo Vivo amostra Q."
+      : "Q is state: next Q = T⊕Q at the clock edge; hold between edges. Edge step on Living Device samples Q.";
   } else if (opts.machine === "seq10") {
     whyState = pt
-      ? "Mealy: Y depende de entrada+estado; Moore atrasaria Y um ciclo."
-      : "Mealy Y depends on input+state; Moore would delay Y one cycle.";
+      ? "Mealy: Y depende de entrada+estado no mesmo ciclo; Moore atrasaria Y. Olhe Y no Dispositivo Vivo ao mudar entrada."
+      : "Mealy: Y depends on input+state same cycle; Moore would delay Y. Watch Living Device Y as input changes.";
   } else {
     whyState = pt
-      ? "Estado do contador de fase decodifica lâmpadas — códigos mutuamente exclusivos."
-      : "Phase counter state decodes to lamps — mutually exclusive codes.";
+      ? "Estado de fase decodifica lâmpadas mutuamente exclusivas no Dispositivo Vivo — nunca dois verdes."
+      : "Phase state decodes mutually exclusive lamps on Living Device — never two greens.";
   }
-  const blurb = `${cur.label}${cur.out ? ` · ${cur.out}` : ""} · in=${opts.input} · Y=${opts.lastY}`;
+  const blurb = pt
+    ? `${cur.label}${cur.out ? ` · ${cur.out}` : ""} · in=${opts.input} · Y=${opts.lastY} · Dispositivo Vivo`
+    : `${cur.label}${cur.out ? ` · ${cur.out}` : ""} · in=${opts.input} · Y=${opts.lastY} · Living Device`;
   return {
     machine: opts.machine,
     title: fsmTitle(opts.machine, locale),

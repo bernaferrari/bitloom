@@ -81,20 +81,20 @@ export function buildGraySnap(opts: {
   const singleBit = index === 0 ? true : flipped.length === 1;
 
   let blurb = pt
-    ? "Código Gray muda um bit por passo — mais seguro para handoff async e encoding rotativo."
-    : "Gray code changes one bit per step — safer for async handoff and rotary encoding.";
+    ? "Código Gray muda um bit por passo — handoff async e encoding rotativo. No Dispositivo Vivo, só uma lâmpada de bit deve trocar."
+    : "Gray code changes one bit per step — async handoff and rotary encoding. On Living Device, only one bit-lamp should change.";
   if (index > 0 && singleBit) {
     blurb = pt
-      ? `Passo ${index}: só o bit ${flipped[0]} virou (${prevGrayBits} → ${grayBits}).`
-      : `Step ${index}: only bit ${flipped[0]} flipped (${prevGrayBits} → ${grayBits}).`;
+      ? `Passo ${index}: só o bit ${flipped[0]} virou (${prevGrayBits} → ${grayBits}) no Dispositivo Vivo — adjacência Gray OK.`
+      : `Step ${index}: only bit ${flipped[0]} flipped (${prevGrayBits} → ${grayBits}) on Living Device — Gray adjacency OK.`;
   } else if (index === 0) {
     blurb = pt
-      ? `Início ${grayBits}. Ande no círculo — cada aresta é um flip.`
-      : `Start ${grayBits}. Walk the circle — each edge is one flip.`;
+      ? `Início ${grayBits} no Dispositivo Vivo. Ande no círculo — cada aresta é um flip (≠ contador binário multi-bit).`
+      : `Start ${grayBits} on Living Device. Walk the circle — each edge is one flip (≠ binary counter multi-bit).`;
   } else {
     blurb = pt
-      ? `Salto multi-bit ilegal (${flipped.length} bits) — não é Gray adjacente.`
-      : `Illegal multi-bit jump (${flipped.length} bits) — not adjacent Gray.`;
+      ? `Salto multi-bit ilegal (${flipped.length} bits) no Dispositivo Vivo — não é Gray adjacente (pareceria glitch async).`
+      : `Illegal multi-bit jump (${flipped.length} bits) on Living Device — not adjacent Gray (looks like an async glitch).`;
   }
 
   return {
