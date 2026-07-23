@@ -79,6 +79,7 @@ Automated coverage:
 ### Human Deck — factory loop feel (still required for 90%+)
 - [ ] Living Device visible on first light; LED glow readable at arm length
 - [ ] Demand Dial / empty sockets understandable without facilitator
+- [ ] Demand Dial shows tier labels (Lamp → Computer) and max-demand tip points at Make Chip
 - [ ] Make Chip CTA discoverable after a multi-part clear (or inventory after seal)
 - [ ] Stamp arm highlight / board place works with pad or mouse
 - [ ] Factory loop did not cause a critical softlock

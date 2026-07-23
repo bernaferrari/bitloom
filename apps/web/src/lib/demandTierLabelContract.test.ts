@@ -37,5 +37,10 @@ describe("demand dial tier labels + a11y", () => {
     expect(t("living.demandRaiseAria", "en")).toMatch(/Living Device|demand/i);
     expect(t("living.demandEaseAria", "pt-BR")).toMatch(/Dispositivo Vivo|demanda/i);
     expect(t("living.demandLevelAria", "en")).toMatch(/\{n\}|\{tier\}/);
+    expect(t("living.demandMaxHint", "en")).toMatch(/Make Chip|Computer|Max demand/i);
+    expect(t("living.demandMaxHint", "pt-BR")).toMatch(/Make Chip|Computador|máxima/i);
+    expect(t("living.demandMinHint", "en")).toMatch(/Lamp|Minimum|raise/i);
+    expect(app).toMatch(/living\.demandMaxHint/);
+    expect(app).toMatch(/living\.demandMinHint/);
   });
 });

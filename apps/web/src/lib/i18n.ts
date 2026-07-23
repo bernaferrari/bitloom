@@ -1640,6 +1640,8 @@ export type MessageKey =
   | "living.tier.console"
   | "living.tier.computer"
   | "living.demandLevelAria"
+  | "living.demandMaxHint"
+  | "living.demandMinHint"
   | "living.demandRaiseAria"
   | "living.demandEaseAria"
   | "living.demandLabel"
@@ -2896,6 +2898,8 @@ const en: Record<MessageKey, string> = {
   "living.demandLabel": "Demand dial",
   "living.demandEaseAria": "Ease demand on the Living Device",
   "living.demandRaiseAria": "Raise demand toward larger Living Device fabric",
+  "living.demandMinHint": "Minimum demand · Lamp tier — raise when you want empty sockets to appear",
+  "living.demandMaxHint": "Max demand · Computer tier — Make Chip and stamp width instead of cranking further",
   "living.demandLevelAria": "Demand level {n} · {tier}",
   "living.tier.computer": "Computer",
   "living.tier.console": "Console",
@@ -4655,6 +4659,8 @@ const ptBR: Record<MessageKey, string> = {
   "living.demandLabel": "Seletor de demanda",
   "living.demandEaseAria": "Reduzir a demanda no Dispositivo Vivo",
   "living.demandRaiseAria": "Aumentar demanda rumo a um tecido maior do Dispositivo Vivo",
+  "living.demandMinHint": "Demanda mínima · nível Lâmpada — suba quando quiser ver soquetes vazios",
+  "living.demandMaxHint": "Demanda máxima · nível Computador — faça Make Chip e carimbe largura em vez de subir mais",
   "living.demandLevelAria": "Nível de demanda {n} · {tier}",
   "living.tier.computer": "Computador",
   "living.tier.console": "Console",

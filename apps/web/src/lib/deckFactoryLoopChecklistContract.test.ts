@@ -11,6 +11,7 @@ describe("Deck playtest checklist factory loop", () => {
     const deck = readFileSync(join(root, "apps/web/docs/DECK_PLAYTEST_CHECKLIST.md"), "utf8");
     expect(deck).toMatch(/Living Device/);
     expect(deck).toMatch(/Demand Dial|demand nudge/i);
+    expect(deck).toMatch(/Lamp.*Computer|tier labels/i);
     expect(deck).toMatch(/Make Chip/);
     expect(deck).toMatch(/auto-arm stamp|stamp/);
     // human rows remain open

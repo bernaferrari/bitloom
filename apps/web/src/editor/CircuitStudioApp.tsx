@@ -12737,7 +12737,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 class="cs-btn cs-btn--sm"
                 data-demand-ease
                 aria-label={t("living.demandEaseAria", localeId())}
-                title={t("living.demandEaseAria", localeId())}
+                title={
+                  demandLevel() <= 0
+                    ? t("living.demandMinHint", localeId())
+                    : t("living.demandEaseAria", localeId())
+                }
                 disabled={demandLevel() <= 0}
                 onClick={() => setDemandLevel(easeDemand(demandLevel()).level as DemandLevel)}
               >
@@ -12748,7 +12752,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 class="cs-btn cs-btn--sm cs-btn--primary"
                 data-demand-raise
                 aria-label={t("living.demandRaiseAria", localeId())}
-                title={t("living.demandRaiseAria", localeId())}
+                title={
+                  demandLevel() >= 5
+                    ? t("living.demandMaxHint", localeId())
+                    : t("living.demandRaiseAria", localeId())
+                }
                 disabled={demandLevel() >= 5}
                 onClick={() => setDemandLevel(raiseDemand(demandLevel()).level as DemandLevel)}
               >
