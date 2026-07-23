@@ -638,6 +638,7 @@ export type MessageKey =
   | "dock.delete"
   | "dock.runAria"
   | "dock.wireAria"
+  | "dock.placeAria"
   | "dock.run"
     | "sel.actions"
   | "sel.duplicate"
@@ -1796,7 +1797,7 @@ const en: Record<MessageKey, string> = {
   "cmd.placeholder": "Type a command…",
   "cmd.noResults": "No matching commands",
 
-  "welcome.title": "Shape signals. Seal chips. Raise demand.",
+  "welcome.title": "Shape signals on Living Device. Seal chips. Raise demand.",
   "welcome.body":
     "Build → watch → Demand Dial → Make Chip → stamp at scale. Living Device shows your lamps. Academy optional. Works offline; progress stays local until you export a backup.",
   "welcome.enter": "Enter Signal Foundry",
@@ -2208,6 +2209,7 @@ const en: Record<MessageKey, string> = {
   "dock.run": 'Run',
   "dock.runAria": "Run sim — light Living Device lamps (R)",
   "dock.wireAria": "Wire pins into Living Device (W)",
+  "dock.placeAria": "Place parts for Living Device (P)",
   "sel.actions": 'Selection actions',
   "sel.duplicate": 'Duplicate',
   "sel.duplicated": 'Duplicated',
@@ -2232,7 +2234,7 @@ const en: Record<MessageKey, string> = {
   "chrome.rotate90": 'Rotate 90°',
   "chrome.alignLeft": 'Align left',
   "chrome.snapGrid": 'Snap to grid',
-  "chrome.timedPath": 'Timed path',
+  "chrome.timedPath": 'Timed path · real gate delay',
   "chrome.showValues": 'Show values',
   "chrome.debugger": 'Debugger',
   "chrome.moreTools": 'More tools',
@@ -2813,7 +2815,7 @@ const en: Record<MessageKey, string> = {
   "volt.vin": 'Vin',
   "volt.specCmos": 'CMOS levels',
   "volt.specTtl": 'TTL levels',
-  "onboard.title": 'First hour',
+  "onboard.title": 'First hour · Living Device',
   "onboard.dismiss": 'Got it',
   "onboard.hide": 'Hide checklist',
   "volt.specCmos5": 'CMOS 5V',
@@ -3220,7 +3222,7 @@ const en: Record<MessageKey, string> = {
   "empty.newBoardBody": "Drag parts from the left. Press",
   "empty.newBoardWire": "and connect pin to pin — Living Device mirrors the lamps.",
   "coach.placeStarter": "Place starter for",
-  "cta.placeStarter": "Place starter",
+  "cta.placeStarter": "Place starter · light Living Device",
   "coach.boardEmpty": "Board is empty — mission has a starter. Use first-hour rescue / seed, or Support FAQ → softlock. Living Device stays dark until lamps exist.",
   "project.missingLocalBody": "This project is not in local storage. Progress is device-local — restore a JSON backup if you switched profiles.",
   "spine.tipBlurb": "Clear required chips on the path. Locked chips stay locked for a reason — finish the gate, then branch.",
@@ -3246,7 +3248,7 @@ const en: Record<MessageKey, string> = {
   "rail.labPath": "Lab path",
   "rail.labBoss": "Boss:",
   "rail.continueLab": "Continue lab:",
-  "status.timedPathOff": "Timed path off",
+  "status.timedPathOff": "Timed path off — Living Device settles instantly",
   "path.section": "Path",
   "path.hardnessAria": "Difficulty {n} of 5",
   "exam.resultPassBlurb": "Re-run a weak lab later. Spaced practice beats one lucky exam. Paths unlock after cert — Support FAQ explains path choice.",
@@ -3268,7 +3270,7 @@ const en: Record<MessageKey, string> = {
   "quiz.heldoutNote": "Held-out items never appear in missions.",
   "home.heldOutForm": "Held-out form",
   "quiz.delayedSpacing": "MIT-style spacing: this held-out battery unlocks about 12 hours after Gate-1 certification, then stays available. Timer grey? Home → Support FAQ.",
-  "status.timedPathOn": "Timed path on — gate delayPs",
+  "status.timedPathOn": "Timed path on — Living Device waits gate delayPs",
   "settings.studioTipBlurb": "Clean hides chrome. Perf lowers effects on Deck. Stay on clear keeps the board after a win so you can Make Chip or study the netlist. Deck thrash? Support FAQ on this panel.",
   "chrome.circuitStudio": "Signal Foundry",
   "chrome.clearDiff": "Clear diff",
@@ -3577,7 +3579,7 @@ const ptBR: Record<MessageKey, string> = {
   "cmd.placeholder": "Digite um comando…",
   "cmd.noResults": "Nenhum comando correspondente",
 
-  "welcome.title": "Modele sinais. Sele chips. Aumente a demanda.",
+  "welcome.title": "Modele sinais no Dispositivo Vivo. Sele chips. Aumente a demanda.",
   "welcome.body":
     "Construa → observe → seletor de demanda → Make Chip → carimbe em escala. O Dispositivo Vivo mostra suas lâmpadas. Academia opcional. Funciona offline; progresso local até você exportar backup.",
   "welcome.enter": "Entrar na fundição Signal Foundry",
@@ -3988,6 +3990,7 @@ const ptBR: Record<MessageKey, string> = {
   "dock.run": "Rodar",
   "dock.runAria": "Rodar sim — acender lâmpadas do Dispositivo Vivo (R)",
   "dock.wireAria": "Ligar pinos no Dispositivo Vivo (W)",
+  "dock.placeAria": "Colocar peças para o Dispositivo Vivo (P)",
   "sel.actions": "Ações da seleção",
   "sel.duplicate": "Duplicar",
   "sel.duplicated": "Duplicado",
@@ -4012,7 +4015,7 @@ const ptBR: Record<MessageKey, string> = {
   "chrome.rotate90": "Girar 90°",
   "chrome.alignLeft": "Alinhar à esquerda",
   "chrome.snapGrid": "Encaixar na grade",
-  "chrome.timedPath": "Caminho com tempo",
+  "chrome.timedPath": "Caminho com tempo · atraso real de porta",
   "chrome.showValues": "Mostrar valores",
   "chrome.debugger": "Debugger (depurador)",
   "chrome.moreTools": "Mais ferramentas",
@@ -4592,7 +4595,7 @@ const ptBR: Record<MessageKey, string> = {
   "volt.vin": "Vin",
   "volt.specCmos": "Níveis CMOS",
   "volt.specTtl": "Níveis TTL",
-  "onboard.title": "Primeira hora",
+  "onboard.title": "Primeira hora · Dispositivo Vivo",
   "onboard.dismiss": "Entendi",
   "onboard.hide": "Ocultar checklist",
   "volt.specCmos5": "CMOS 5V (família lógica)",
@@ -5001,7 +5004,7 @@ const ptBR: Record<MessageKey, string> = {
   "empty.newBoardBody": "Arraste peças da esquerda. Pressione",
   "empty.newBoardWire": "e ligue pino a pino — o Dispositivo Vivo espelha as lâmpadas.",
   "coach.placeStarter": "Colocar base de",
-  "cta.placeStarter": "Colocar base",
+  "cta.placeStarter": "Colocar base · acender Dispositivo Vivo",
   "coach.boardEmpty": "Placa vazia — a missão tem um início. Use resgate da primeira hora / semente, ou FAQ de Suporte → trava/softlock. O Dispositivo Vivo fica escuro até existirem lâmpadas.",
   "project.missingLocalBody": "Este projeto não está no armazenamento local. Progresso é por dispositivo — restaure um backup JSON se trocou de perfil.",
   "spine.tipBlurb": "Conclua os chips obrigatórios no caminho. Chips travados ficam travados por um motivo — termine a trava de estágio, depois as eletivas.",
@@ -5027,7 +5030,7 @@ const ptBR: Record<MessageKey, string> = {
   "rail.labPath": "Caminho do lab",
   "rail.labBoss": "Chefe:",
   "rail.continueLab": "Continuar lab:",
-  "status.timedPathOff": "Caminho temporizado desligado",
+  "status.timedPathOff": "Caminho temporizado desligado — o Dispositivo Vivo estabiliza na hora",
   "path.section": "Caminho",
   "path.hardnessAria": "Dificuldade {n} de 5",
   "exam.resultPassBlurb": "Refaça um lab fraco depois. Prática espaçada vence uma prova de sorte. Caminhos liberam após a cert — o FAQ de Suporte explica a escolha.",
@@ -5049,7 +5052,7 @@ const ptBR: Record<MessageKey, string> = {
   "quiz.heldoutNote": "Itens de retenção nunca aparecem nas missões.",
   "home.heldOutForm": "Formulário de retenção",
   "quiz.delayedSpacing": "Espaçamento estilo MIT: esta bateria de retenção destrava cerca de 12 horas após a certificação Gate-1 e permanece disponível. Timer cinza? Início → FAQ de Suporte.",
-  "status.timedPathOn": "Caminho temporizado ligado — atraso (ps) da porta",
+  "status.timedPathOn": "Caminho temporizado ligado — o Dispositivo Vivo espera o atraso (ps) da porta",
   "settings.studioTipBlurb": "Limpo esconde a interface. Desempenho reduz efeitos no Deck. Ficar na conclusão mantém a placa após vencer para Make Chip ou estudar o netlist. Deck estranho? FAQ de Suporte neste painel.",
   "chrome.circuitStudio": "Signal Foundry",
   "chrome.clearDiff": "Limpar diferença",

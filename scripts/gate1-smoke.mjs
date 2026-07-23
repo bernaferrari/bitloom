@@ -910,6 +910,7 @@ const tests = [
   "src/lib/livingDeviceRunCtaContract.test.ts",
   "src/lib/emptyChipUpContract.test.ts",
   "src/lib/wireTestLivingChromeContract.test.ts",
+  "src/lib/welcomeTimedPlaceLivingContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
