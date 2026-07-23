@@ -467,6 +467,7 @@ try {
     "apps/web/src/lib/toggleSeedLivingChromeContract.test.ts",
     "apps/web/src/lib/placeModeLivingBannerContract.test.ts",
     "apps/web/src/lib/firstHourToastLivingContract.test.ts",
+    "apps/web/src/lib/railFirstSessionLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
