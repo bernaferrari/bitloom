@@ -154,21 +154,39 @@ export function blueprintKeyPhrases(
   return out;
 }
 
+function withBlueprintLiving(copy: BlueprintCopy, locale: LocaleId): BlueprintCopy {
+  let prompt = copy.prompt || "";
+  let hint = copy.hint || "";
+  if (!prompt && !hint) return copy;
+  const tag =
+    locale === "pt-BR"
+      ? "Dispositivo Vivo apagado de propósito nesta mesa fechada"
+      : "Living Device dark on purpose on this closed-tool desk";
+  const has =
+    locale === "pt-BR" ? /Dispositivo Vivo/i.test(`${prompt} ${hint}`) : /Living Device/i.test(`${prompt} ${hint}`);
+  if (!has) {
+    // Prefer hint trailer so exam-style prompts stay short and contracts keep key phrases.
+    if (hint) hint = `${hint.replace(/[.\s]+$/, "")}. ${tag}.`;
+    else prompt = `${prompt.replace(/[.\s]+$/, "")} (${tag}.)`;
+  }
+  return { prompt, hint: hint || undefined };
+}
+
 export function blueprintCopy(
   id: string | null | undefined,
   locale: LocaleId,
   base?: { prompt?: string; hint?: string } | null,
 ): BlueprintCopy {
   const b: BlueprintCopy = { prompt: base?.prompt ?? "", hint: base?.hint };
-  if (!id) return b;
+  if (!id) return withBlueprintLiving(b, locale);
   if (locale === "pt-BR" && PT[id]) {
     const o = PT[id]!;
-    return { prompt: o.prompt || b.prompt, hint: o.hint || b.hint };
+    return withBlueprintLiving({ prompt: o.prompt || b.prompt, hint: o.hint || b.hint }, locale);
   }
   // EN path: prefer base mission prompt
-  if (base?.prompt) return b;
-  if (PT[id]?.prompt) return { prompt: PT[id]!.prompt, hint: PT[id]!.hint };
-  return b;
+  if (base?.prompt) return withBlueprintLiving(b, locale);
+  if (PT[id]?.prompt) return withBlueprintLiving({ prompt: PT[id]!.prompt, hint: PT[id]!.hint }, locale);
+  return withBlueprintLiving(b, locale);
 }
 
 export function blueprintCopyCoverageIds(): string[] {
