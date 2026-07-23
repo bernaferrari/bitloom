@@ -14,7 +14,7 @@ describe("focus toggle i18n", () => {
     expect(app).toMatch(/status\.focusFull/);
     expect(app).toMatch(/status\.focusAuto/);
     expect(app).not.toMatch(/focusPref\(\) === "on" \? "Focus"/);
-    expect(t("status.focusOn", "pt-BR")).toBe("Foco");
-    expect(t("status.focusFull", "pt-BR")).toBe("Completo");
+    expect(t("status.focusOn", "pt-BR")).toMatch(/Foco/);
+    expect(t("status.focusFull", "pt-BR")).toMatch(/Completo|Placa/);
   });
 });

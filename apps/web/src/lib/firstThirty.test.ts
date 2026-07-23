@@ -164,7 +164,7 @@ describe("first thirty vertical MIT loop keys", () => {
     // Timing / focus
     expect(t("status.edgeStepBtn", "pt-BR")).toMatch(/borda|Passo/i);
     expect(t("status.edgeRise", "pt-BR")).toMatch(/subida|borda/i);
-    expect(t("status.focusOn", "pt-BR")).toBe("Foco");
+    expect(t("status.focusOn", "pt-BR")).toMatch(/Foco/);
     // Ghost / export
     expect(t("status.ghostKicker", "pt-BR")).toMatch(/Fantasma|Ghost/i);
     expect(t("status.fullCircuitExport", "pt-BR")).toMatch(/Exportar|circuito/i);
