@@ -474,6 +474,7 @@ try {
     "apps/web/src/lib/debugAluLivingContract.test.ts",
     "apps/web/src/lib/boolCarryLivingCoachContract.test.ts",
     "apps/web/src/lib/seqMemLivingCoachContract.test.ts",
+    "apps/web/src/lib/datapathAluLivingCoachContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
