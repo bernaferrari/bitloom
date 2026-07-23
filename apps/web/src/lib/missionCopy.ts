@@ -5,30 +5,30 @@ export type MissionCopy = { title: string; desire: string; goal: string; blurb: 
 
 const PT: Record<string, MissionCopy> = {
   'sf.blink': { title: 'Primeira luz', desire: 'Um botão deve fazer uma lâmpada fazer o oposto — olhe o Dispositivo Vivo.', goal: 'Y = NOT A', blurb: 'Ligue um inversor no LED. Sinta a causalidade no Dispositivo Vivo.' },
-  'sf.and': { title: 'Ambos devem concordar', desire: 'A porta só abre quando as duas chaves giram.', goal: 'Y = A AND B', blurb: 'Conjunção como regra que o mundo sente.' },
-  'sf.half-add': { title: 'Some dois bits', desire: 'O placar precisa de soma de 1 bit e vai-um.', goal: 'Soma = A⊕B, Carry/vai-um = A∧B', blurb: 'O átomo da ALU.' },
-  'sf.code-and': { title: 'Código é estrutura', desire: 'Pare de redesenhar a mesma regra — escreva a função uma vez.', goal: 'Bloco C-CODE com y = a and b, totalmente ligado', blurb: 'Portas seguem o texto.' },
-  'sf.or-static': { title: 'Esqueleto: qualquer caminho', desire: 'Revisão de projeto — ferramentas offline. Aprove a política OR.', goal: 'Raciocínio estático: Y = A OR B', blurb: 'Sem valores ao vivo. Prove que entendeu.' },
-  'sf.cmos-inv': { title: 'Abra o inversor', desire: 'O NOT é um chip selado — abra até a história do silício.', goal: 'Inspecione CMOS INV: 2 FETs, caminhos complementares', blurb: 'Detalhe de dispositivo.' },
-  'sf.cmos-nand': { title: 'Quatro transistores', desire: 'NAND é o tijolo universal — veja nMOS em série e pMOS em paralelo.', goal: 'Explique a rede NAND2; Y=0 só quando ambas entradas são 1', blurb: 'CMOS universal.' },
-  'sf.voltage': { title: 'Válido ou não', desire: 'Sensores cospem tensões bagunçadas — quando um nível é 0/1 legal?', goal: 'Classifique níveis e composição sem a placa ao vivo', blurb: 'Digital é um contrato.' },
-  'sf.fsm-door': { title: 'Lembre da porta', desire: 'A porta só abre depois do padrão secreto — história importa.', goal: 'Explique por que lógica combinacional não lembra sequência', blurb: 'Estado é o recurso que falta.' },
-  'sf.fsm-toggle': { title: 'Toggle no clock', desire: 'A cada enable de subida, o bit vira — estado é o Q anterior.', goal: 'Monte T flip-flop: na borda CLK, Q ← T XOR Q; segura entre bordas', blurb: 'Menor FSM interessante.' },
-  'sf.full-add': { title: 'Somador completo', desire: 'Três bits entram — soma e vai-um. A primeira fatia real da ALU.', goal: 'Somador completo: Soma = A⊕B⊕Cin, Cout maioria', blurb: 'Aritmética viva.' },
-  'sf.cmp-eq': { title: 'Bits iguais', desire: 'EQ é 1 só quando A e B batem.', goal: 'Y = 1 sse A == B (XNOR)', blurb: 'Comparar aparece em todo branch.' },
-  'sf.shift-reg': { title: 'Ande o bit', desire: 'A cada borda de subida o bit move D→Q0→Q1.', goal: 'Shift de 2 bits: Q0 captura D, Q1 captura Q0 na borda de subida', blurb: 'Serial-in, base de SPI.' },
-  'sf.gate1-boss': { title: 'Revisão Gate 1', desire: 'Política na placa, depois revisão offline — vivo e depois estático.', goal: 'Vivo: Y=NOT(A∧B). Depois final estático sem sim', blurb: 'Chefe multi-domínio.' },
-  'sf.mux21': { title: 'Escolha a trilha', desire: 'Duas pistas de dados, um seletor — leve o bit certo a Y.', goal: 'MUX 2:1: Y=A se S=0, Y=B se S=1', blurb: 'O select é o coração do caminho de dados.' },
-  'sf.reg-hold': { title: 'Segure um bit', desire: 'Y deve lembrar D depois que CLK cai — combinacional sozinho esquece.', goal: 'Registrador na subida: Q captura D na subida, segura o resto', blurb: 'Estado sequencial.' },
-  'sf.timing-delay': { title: 'Não é instantâneo', desire: 'Inversor real demora — atraso de contaminação antes de Y mover.', goal: 'Monte Y = NOT A e passe a sonda de delay (Y ainda antigo no primeiro sample)', blurb: 'Intuição de timing.' },
-  'sf.rv32i-sum': { title: 'Rode: soma no Core', desire: 'O pocket computer precisa x5 = 1+2+3 — rode no core, não no papel.', goal: 'Rode Soma 1..3 no Lab central até x5=6 (fábrica RV32I ok)', blurb: 'Prova de programa no core.' },
+  'sf.and': { title: 'Ambos devem concordar', desire: 'A porta só abre quando as duas chaves giram — lâmpadas do Dispositivo Vivo impõem AND.', goal: 'Y = A AND B', blurb: 'Conjunção como regra que o Dispositivo Vivo sente.' },
+  'sf.half-add': { title: 'Some dois bits', desire: 'O placar precisa de soma de 1 bit e vai-um — prove nos dois no Dispositivo Vivo.', goal: 'Soma = A⊕B, Carry/vai-um = A∧B', blurb: 'O átomo da ALU no Dispositivo Vivo.' },
+  'sf.code-and': { title: 'Código é estrutura', desire: 'Pare de redesenhar a mesma regra — escreva a função uma vez; o Dispositivo Vivo ainda checa as lâmpadas.', goal: 'Bloco C-CODE com y = a and b, totalmente ligado', blurb: 'Portas seguem o texto; o Dispositivo Vivo é a honestidade.' },
+  'sf.or-static': { title: 'Esqueleto: qualquer caminho', desire: 'Revisão de projeto — ferramentas offline. Aprove a política OR; o Dispositivo Vivo fica apagado de propósito.', goal: 'Raciocínio estático: Y = A OR B', blurb: 'Sem valores ao vivo. Prove que entendeu antes do estresse no Dispositivo Vivo.' },
+  'sf.cmos-inv': { title: 'Abra o inversor', desire: 'O NOT é um chip selado — abra até a história do silício; Y no Dispositivo Vivo ainda é a lei.', goal: 'Inspecione CMOS INV: 2 FETs, caminhos complementares', blurb: 'Profundidade de dispositivo sob honestidade do Dispositivo Vivo.' },
+  'sf.cmos-nand': { title: 'Quatro transistores', desire: 'NAND é o tijolo universal — nMOS em série e pMOS em paralelo; Y no Dispositivo Vivo só cai com ambas entradas 1.', goal: 'Explique a rede NAND2; Y=0 só quando ambas entradas são 1', blurb: 'CMOS universal sob o Dispositivo Vivo.' },
+  'sf.voltage': { title: 'Válido ou não', desire: 'Sensores cospem tensões bagunçadas — quando um nível é 0/1 legal? O Dispositivo Vivo fica apagado nesta mesa fechada.', goal: 'Classifique níveis e composição sem a placa ao vivo', blurb: 'Digital é um contrato — depois o Dispositivo Vivo impõe ao vivo.' },
+  'sf.fsm-door': { title: 'Lembre da porta', desire: 'A porta só abre depois do padrão secreto — história importa no estado do Dispositivo Vivo.', goal: 'Explique por que lógica combinacional não lembra sequência', blurb: 'Estado é o recurso que falta — o Dispositivo Vivo deve lembrar entre bordas.' },
+  'sf.fsm-toggle': { title: 'Toggle no clock', desire: 'A cada enable de subida, o bit vira — estado é o Q anterior no Dispositivo Vivo.', goal: 'Monte T flip-flop: na borda CLK, Q ← T XOR Q; segura entre bordas', blurb: 'Menor FSM interessante nas bordas do Dispositivo Vivo.' },
+  'sf.full-add': { title: 'Somador completo', desire: 'Três bits entram — soma e vai-um. A primeira fatia real da ALU no Dispositivo Vivo.', goal: 'Somador completo: Soma = A⊕B⊕Cin, Cout maioria', blurb: 'Aritmética viva nas lâmpadas do Dispositivo Vivo.' },
+  'sf.cmp-eq': { title: 'Bits iguais', desire: 'EQ é 1 só quando A e B batem — confira Y no Dispositivo Vivo.', goal: 'Y = 1 sse A == B (XNOR)', blurb: 'Comparar aparece em todo branch — lâmpadas do Dispositivo Vivo.' },
+  'sf.shift-reg': { title: 'Ande o bit', desire: 'A cada borda de subida o bit move D→Q0→Q1 — veja lâmpadas Q no Dispositivo Vivo.', goal: 'Shift de 2 bits: Q0 captura D, Q1 captura Q0 na borda de subida', blurb: 'Serial-in, base de SPI no Dispositivo Vivo.' },
+  'sf.gate1-boss': { title: 'Chefe Gate 1', desire: 'NAND vivo primeiro (tabela-verdade no Dispositivo Vivo), depois final estático multi-hot offline na Mesa de esqueleto.', goal: 'Vivo: Y=NOT(A∧B). Depois final estático.', blurb: 'Vivo e depois estático no Chefe — MIT commit-then-verify no Dispositivo Vivo.' },
+  'sf.mux21': { title: 'Escolha a trilha', desire: 'Duas pistas de dados, um seletor — leve o bit certo a Y no Dispositivo Vivo.', goal: 'MUX 2:1: Y=A se S=0, Y=B se S=1', blurb: 'O select é o coração do caminho de dados no Dispositivo Vivo.' },
+  'sf.reg-hold': { title: 'Segure um bit', desire: 'Y deve lembrar D depois que CLK cai — combinacional sozinho esquece; Q no Dispositivo Vivo segura.', goal: 'Registrador na subida: Q captura D na subida, segura o resto', blurb: 'Memória é borda + hold no Dispositivo Vivo.' },
+  'sf.timing-delay': { title: 'Não é instantâneo', desire: 'Um inversor de verdade demora — atraso de contaminação antes de Y mover no Dispositivo Vivo.', goal: 'Monte Y = NOT A e passe a sonda de delay (Y ainda antigo no primeiro sample)', blurb: 'Tempo faz parte da lei no Dispositivo Vivo.' },
+  'sf.rv32i-sum': { title: 'Rode: soma no Core', desire: 'O computador de bolso precisa x5=1+2+3 — rode no core do Dispositivo Vivo, não no papel.', goal: 'Rode Soma 1..3 no Lab central até x5=6 (fábrica RV32I ok)', blurb: 'Lab central é execução real no Dispositivo Vivo.' },
   'sf.cpi-reflect': { title: 'CPI depois da bolha', desire: 'Você nomeou a pausa — agora ligue isso a ciclos por instrução.', goal: 'Relacione pausas de load-use ao CPI e uma mitigação', blurb: 'Desempenho honesto.' },
   'sf.rv-explain': { title: 'Explique seu eixo RV', desire: 'Você montou blocos — agora defenda o fluxo de dados em palavras.', goal: 'Explique PC→IMEM→RF→ALU→DMEM→WB e quando o regfile escreve', blurb: 'Explicação > screenshots.' },
   'sf.alu-w4': { title: 'Fatia ALU de 4 bits', desire: 'OP escolhe XOR vs OR num nibble — quatro bits, um controle.', goal: 'Y de 4 bits = OP ? (A|B) : (A^B)', blurb: 'Arco de largura: ALU 1-bit vira bus.' },
   'sf.add-w4': { title: 'Soma ripple de 4 bits', desire: 'Some dois nibbles — Sum e vai-um.', goal: 'A[3:0]+B[3:0] → S[3:0], Cout', blurb: 'Aritmética de largura — estenda o adder de 2 bits.' },
   'sf.reg-w4': { title: 'Banco de regs de 4 slots', desire: 'Dois bits de endereço escolhem qual de quatro células 1-bit ler/escrever.', goal: 'RF 4×1-bit: SEL1,SEL0 escolhem slot; WE+CLK escreve; Q lê', blurb: 'Banco de registradores em miniatura.' },
   'sf.alu-w8': { title: 'ALU de 8 bits (CODE)', desire: 'A mesma história de OP num byte — ainda um bit de controle.', goal: 'Y de 8 bits = OP ? (A|B) : (A^B) via CODE/bus', blurb: 'Cheque de transferência: largura é parâmetro.' },
-  'sf.rv32i-build': { title: 'Monte o caminho de dados RV (esqueleto)', desire: 'Ligue um eixo de ciclo único rotulado na placa e prove um programa.', goal: 'Esqueleto PC→IMEM→banco de regs→ALU→DMEM→WB + Lab central', blurb: 'Montar antes de otimizar.' },
+  'sf.rv32i-build': { title: 'Monte o caminho de dados RV (esqueleto)', desire: 'Ligue o eixo PC→IMEM→RF→ALU→DMEM→WB no tecido do Dispositivo Vivo e depois Lab central Soma 1..3.', goal: 'Esqueleto PC→IMEM→banco de regs→ALU→DMEM→WB + Lab central', blurb: 'Datapath é máquina viva, não pôster.' },
   'sf.shift2': { title: 'Shift esquerdo de 2 bits', desire: 'S escolhe passar ou shift left (preenche zero).', goal: 'Y = S ? {A0,0} : {A1,A0}', blurb: 'Barrel minúsculo: mux em cada bit de saída.' },
   'sf.handshake': { title: 'Ready encontra valid', desire: 'Produtor e consumidor precisam de contrato — não só um fio.', goal: 'Explique transferência ready/valid e contrapressão', blurb: 'Estilo MIT de interfaces.' },
   'sf.gray2': { title: 'Caminhada Gray', desire: 'Conte 00→01→11→10→00 — um bit muda por borda.', goal: 'Contador Gray de 2 bits na borda de subida', blurb: 'Binário glitcha multi-bit; Gray é limpo.' },
@@ -41,7 +41,7 @@ const PT: Record<string, MissionCopy> = {
   'sf.mutex-light': { title: 'Verifique one-hot de lâmpadas', desire: 'Exatamente uma de G/Y/R pode estar acesa — marque SAFE.', goal: 'SAFE=1 sse exatamente uma lâmpada acesa (one-hot / mutex)', blurb: 'Monitor de segurança de FSM.' },
   'sf.datapath1': { title: 'Mapa de ciclo único', desire: 'Nomeie os estágios mesmo quando o clock é um longo ciclo.', goal: 'Mapeie trabalhos IF/ID/EX/MEM/WB numa máquina ciclo único', blurb: 'Antes do pipeline.' },
   'sf.branch-pc': { title: 'Mux de Próx.-PC', desire: 'Branch tomado manda PC ao alvo; senão queda contínua.', goal: 'NEXT = TAKEN ? TGT : PC4  (raiz do risco de controle)', blurb: 'O mux que todo core esconde.' },
-  'sf.alu-or': { title: 'ALU: XOR ou OR', desire: 'OP escolhe a função — a história do mux da ALU.', goal: 'Y = (A XOR B) se OP=0, Y = (A OR B) se OP=1', blurb: 'Duas unidades + mux 2:1.' },
+  'sf.alu-or': { title: 'ALU: XOR ou OR', desire: 'Mesma lei OP em todo caminho — XOR vs OR sob select; Y no Dispositivo Vivo deve bater.', goal: 'Y = (A XOR B) se OP=0, Y = (A OR B) se OP=1', blurb: 'Honestidade de fatia ALU no Dispositivo Vivo.' },
   'sf.cache-hit': { title: 'Hit ou miss?', desire: 'A CPU pediu um endereço — a linha bateu?', goal: 'Explique compare de tag, bit valid e o que um miss deve fazer', blurb: 'Cache é memória com política.' },
   'sf.counter4': { title: 'Contagem de 4 bits', desire: 'Um nibble anda 0→7 em bordas sucessivas — tempo binário.', goal: 'Up-counter 4 bits Q3..Q0: 0000→0001→…→0111 nas bordas de subida', blurb: 'Ripple no tempo.' },
   'sf.add2': { title: 'Soma ripple de 2 bits', desire: 'Some dois números de 2 bits — Sum e vai-um.', goal: 'A1A0 + B1B0 → S1S0, Cout (ripple)', blurb: 'Eixo aritmética antes do CLA.' },
@@ -56,13 +56,13 @@ const PT: Record<string, MissionCopy> = {
   'sf.cmp-gt': { title: 'Maior que', desire: 'GT é 1 só quando A é 1 e B é 0.', goal: 'Y = A ∧ ¬B (1-bit A>B)', blurb: 'Magnitude unsigned — primo da flag da ALU.' },
   'sf.setup-live': { title: 'Janela de captura', desire: 'Dados prontos antes da borda — depois Q segura mesmo se D mexer com CLK alto.', goal: 'Captura na subida: Q segue D só na subida', blurb: 'Setup/hold ao vivo.' },
   'sf.edge-rise': { title: 'Borda de subida', desire: 'Um pulso de um ciclo quando A sobe — não enquanto A fica alto.', goal: 'Detector Mealy de subida: Y = A ∧ ¬Q onde Q é A atrasado uma borda de subida', blurb: 'Borda ≠ nível.' },
-  'sf.traffic': { title: 'Fases do semáforo', desire: 'Contador de fase de 2 bits deve acender G, depois Y, depois R — nunca dois verdes.', goal: 'De Q1Q0: G=¬Q1¬Q0, Y=¬Q1Q0, R=Q1 (lâmpadas one-hot)', blurb: 'FSM de tráfego clássica.' },
+  'sf.traffic': { title: 'Fases do semáforo', desire: 'Nunca dois verdes — decode one-hot do contador nas lâmpadas do Dispositivo Vivo.', goal: 'De Q1Q0: G=¬Q1¬Q0, Y=¬Q1Q0, R=Q1 (lâmpadas one-hot)', blurb: 'História mutex light no Dispositivo Vivo.' },
   'sf.seq-10': { title: 'Pegue o 10', desire: 'Destrave só depois dos bits 1 então 0 — história decide Y.', goal: 'Detector Mealy: Y=1 quando A anterior era 1 e A atual é 0', blurb: 'Menor reconhecedor de sequência.' },
   'sf.rom-lut': { title: 'Lookup ROM', desire: 'Uma tabelinha mapeia endereço AB em dado Y — memória de função pura.', goal: 'CODE ROM: Y = A XOR B (lookup 01 e 10 são 1)', blurb: 'Memória sem estado de escrita.' },
   'sf.counter2': { title: 'Conte as bordas', desire: 'Cada borda de subida avança uma contagem binária de 2 bits.', goal: 'Up-counter 2 bits: 00→01→10→11→00 em bordas de subida sucessivas', blurb: 'O heartbeat digital.' },
   'sf.alu-bit': { title: 'Fatia de bit da ALU', desire: 'Um bit da máquina: soma ou passa B, escolhido por OP.', goal: 'Y = A XOR B se OP=0 (bit SOMA), Y = B se OP=1 (passa)', blurb: 'Átomo do caminho de dados.' },
-  'sf.setup-hold': { title: 'Contrato setup & hold', desire: 'Clocks não perdoam — dados devem chegar e ficar.', goal: 'Explique setup/hold e um período legal sem a placa ao vivo', blurb: 'Mesa de timing.' },
-  'sf.pipe-hazard': { title: 'Por que a bolha?', desire: 'Pipe5 rodou load-use e o CPI subiu — nomeie a pausa.', goal: 'Explique o risco load-use e por que bolha (ou encaminhamento) é necessária', blurb: 'Honestidade de pipeline.' },
+  'sf.setup-hold': { title: 'Contrato setup & hold', desire: 'Mesa de timing — período ≥ clk-q + lógica + setup; o Dispositivo Vivo fica apagado até sair da ferramenta fechada.', goal: 'Explique setup/hold e um período legal sem a placa ao vivo', blurb: 'Timing de ferramenta fechada, depois bordas no Dispositivo Vivo.' },
+  'sf.pipe-hazard': { title: 'Por que a bolha?', desire: 'Pipe5 rodou load-use e o CPI subiu — nomeie a pausa no Dispositivo Vivo.', goal: 'Explique o risco load-use e por que bolha/encaminhamento.', blurb: 'Honestidade de pipeline: riscos custam tempo real no Dispositivo Vivo.' },
   'sf.rv-decode': { title: 'Trilhas de opcode RV', desire: 'Dois bits funct escolhem ops estilo ADD vs OR numa fatia toy.', goal: 'Y = A XOR B se S=0, Y = A OR B se S=1', blurb: 'Path RISC-V — decode vira mux.' },
   'sf.x86-micro': { title: 'Mentalidade micro-op', desire: 'x86 parece complexo — quebre CISC em ops simples.', goal: 'Explique por que decode de comprimento variável precisa de mais estado que RV 32-bit fixo', blurb: 'Contraste ISA honesto.' },
 };
@@ -131,6 +131,34 @@ const REWARD_PT: Record<string, string> = {
   'sf.x86-micro': "Humildade do decode x86",
 };
 
+const EN: Record<string, Partial<MissionCopy>> = {
+  'sf.blink': { desire: 'A button should make a lamp do the opposite — watch the Living Device.', blurb: 'Wire an inverter to the LED. Feel causality on the Living Device.' },
+  'sf.and': { desire: 'The door opens only when two keys turn — Living Device lamps enforce AND.', blurb: 'Conjunction as a rule the Living Device feels.' },
+  'sf.or': { desire: 'Either key opens the door — Living Device Y lights on A or B.', blurb: 'Disjunction on Living Device fabric.' },
+  'sf.half-add': { desire: 'The score needs a 1-bit sum and carry — prove both on Living Device lamps.', blurb: 'The ALU atom on Living Device.' },
+  'sf.full-add': { desire: 'Three bits in — sum and carry out. First real ALU slice on Living Device.', blurb: 'Live arithmetic on Living Device lamps.' },
+  'sf.code-and': { desire: 'Stop redrawing the same rule — write the function once; Living Device still checks lamps.', blurb: 'Gates follow the text; Living Device is honesty.' },
+  'sf.or-static': { desire: 'Design review — tools offline. Approve the OR policy; Living Device stays dark on purpose.', blurb: 'No live values. Prove you understand before Living Device stress.' },
+  'sf.cmos-inv': { desire: 'The NOT is a sealed chip — open to the silicon story; Y on Living Device still the law.', blurb: 'Device depth under Living Device honesty.' },
+  'sf.cmos-nand': { desire: 'NAND is the universal brick — series nMOS, parallel pMOS; Living Device Y only falls when both inputs are 1.', blurb: 'Universal CMOS under Living Device.' },
+  'sf.voltage': { desire: 'Sensors spit messy voltages — when is a level a legal 0/1? Living Device stays dark on this closed desk.', blurb: 'Digital is a contract — then Living Device enforces it live.' },
+  'sf.fsm-door': { desire: 'The door opens only after the secret pattern — history matters on Living Device state.', blurb: 'State is the missing resource — Living Device must remember across edges.' },
+  'sf.fsm-toggle': { desire: 'Each rising enable, the bit flips — state is previous Q on Living Device.', blurb: 'Smallest interesting FSM on Living Device edges.' },
+  'sf.cmp-eq': { desire: 'EQ is 1 only when A and B match — check Living Device Y.', blurb: 'Compare shows up in every branch — Living Device lamps.' },
+  'sf.shift-reg': { desire: 'On each rising edge the bit moves D→Q0→Q1 — watch Living Device Q lamps.', blurb: 'Serial-in base of SPI on Living Device.' },
+  'sf.mux21': { desire: 'Two data lanes, one select — route the right bit to Y on Living Device.', blurb: 'Steering bits on Living Device fabric.' },
+  'sf.reg-hold': { desire: 'Y must remember D after CLK falls — combinational alone forgets; Living Device Q holds.', blurb: 'Memory is edge + hold on Living Device.' },
+  'sf.timing-delay': { desire: 'A real inverter takes time — contamination delay before Y moves on Living Device.', blurb: 'Time is part of the law on Living Device.' },
+  'sf.gate1-boss': { desire: 'Living NAND first (truth table on Living Device), then Blueprint static finale offline.', blurb: 'Living Device then static — MIT commit-then-verify.' },
+  'sf.rv32i-sum': { desire: 'The pocket computer needs x5=1+2+3 — run it on the Living Device core, not on paper.', blurb: 'Core lab is real execute on Living Device.' },
+  'sf.rv32i-build': { desire: 'Wire the spine PC→IMEM→RF→ALU→DMEM→WB on Living Device fabric, then Core lab Sum 1..3.', blurb: 'Datapath is a Living Device machine, not a poster.' },
+  'sf.counter': { desire: 'Binary count on Q lamps — stamp the bit once; Living Device shows the walk.', blurb: 'Count is edge + toggle law on Living Device.' },
+  'sf.traffic': { desire: 'Never two greens — one-hot decode of the counter on Living Device lamps.', blurb: 'Mutex light story on Living Device.' },
+  'sf.alu-or': { desire: 'Same OP law on every path — XOR vs OR under select; Living Device Y must match.', blurb: 'Bit-slice ALU honesty on Living Device.' },
+  'sf.pipe-hazard': { desire: 'Name the hazard: load-use needs stall/bubble; Living Device CPI rises with stalls.', blurb: 'Hazards are real cost on Living Device time.' },
+  'sf.setup-hold': { desire: 'Timing desk — period ≥ clk-q + logic + setup; Living Device stays dark until you leave closed tool.', blurb: 'Closed-tool timing, then Living Device edges.' },
+};
+
 export function missionCopy(
   id: string | null | undefined,
   locale: LocaleId,
@@ -143,15 +171,26 @@ export function missionCopy(
     blurb: base.blurb ?? "",
     reward: base.reward ?? "",
   };
-  if (locale !== "pt-BR" || !id) return b;
-  const o = PT[id];
-  if (!o) return b;
+  if (!id) return b;
+  if (locale === "pt-BR") {
+    const o = PT[id];
+    if (!o) return b;
+    return {
+      title: o.title || b.title,
+      desire: o.desire || b.desire,
+      goal: o.goal || b.goal,
+      blurb: o.blurb || b.blurb,
+      reward: (o as MissionCopy).reward || REWARD_PT[id] || b.reward,
+    };
+  }
+  const en = EN[id];
+  if (!en) return b;
   return {
-    title: o.title || b.title,
-    desire: o.desire || b.desire,
-    goal: o.goal || b.goal,
-    blurb: o.blurb || b.blurb,
-    reward: (o as MissionCopy).reward || REWARD_PT[id] || b.reward,
+    title: b.title,
+    desire: en.desire || b.desire,
+    goal: b.goal,
+    blurb: en.blurb || b.blurb,
+    reward: b.reward,
   };
 }
 
