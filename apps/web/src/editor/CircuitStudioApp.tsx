@@ -7056,6 +7056,15 @@ const seqCoachSnap = createMemo(() => {
               .replace("{need}", String(need))
               .replace("{name}", mod.name);
     setStatus(msg);
+    // Factory handoff: after a completed stamp burst, arm Wire so ports reach Living Device lamps.
+    if (placed > 0 && placed >= need) {
+      try {
+        setTool("wire");
+        setArmedFoundryMod(null);
+      } catch {
+        /* */
+      }
+    }
     refresh();
     return origins;
   }
