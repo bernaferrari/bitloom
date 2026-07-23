@@ -662,6 +662,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [nextUnlockToast, setNextUnlockToast] = createSignal<string | null>(null);
   const [stageToast, setStageToast] = createSignal<string | null>(null);
   const [stageToastNextId, setStageToastNextId] = createSignal<string | null>(null);
+  const [stageToastUnlocks, setStageToastUnlocks] = createSignal<string[]>([]);
   const [labHint, setLabHint] = createSignal<{ stageId: string; stepId: string } | null>(null);
   const [clearNextLabId, setClearNextLabId] = createSignal<string | null>(null);
   const [stuckState, setStuckState] = createSignal<StuckState>(emptyStuck());
@@ -3152,6 +3153,7 @@ function buildNetlist(): Netlist | null {
               .replace("{index}", String(ev.cleared.index))
               .replace("{cleared}", clearedTitle);
         setStageToast(msg);
+        setStageToastUnlocks([...(ev.unlockedTitles ?? [])].slice(0, 6));
         try {
           markStageForPathDelay(ev.cleared.id);
         } catch {
@@ -3170,6 +3172,7 @@ function buildNetlist(): Netlist | null {
         window.setTimeout(() => {
           setStageToast(null);
           setStageToastNextId(null);
+          setStageToastUnlocks([]);
         }, 8000);
       }
       const campNow = campaignForUnlocks();
@@ -12000,6 +12003,20 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       {t("toast.stageGateBlurb", localeId())}
                     </div>
                   </div>
+                  <Show when={stageToastUnlocks().length > 0}>
+                    <div class="mt-1 flex flex-wrap gap-1" data-stage-toast-unlocks>
+                      <span class="basis-full text-[9px] font-700 uppercase tracking-wide opacity-80">
+                        {t("toast.stageUnlocksLabel", localeId())}
+                      </span>
+                      <For each={stageToastUnlocks()}>
+                        {(title) => (
+                          <span class="cs-chip cs-chip--xs" data-stage-toast-unlock>
+                            {title}
+                          </span>
+                        )}
+                      </For>
+                    </div>
+                  </Show>
                 </div>
                 <Show when={stageToastNextId()}>
                   <button
@@ -12011,6 +12028,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       if (id) openMissionById(id, { forceSeed: true });
                       setStageToast(null);
                       setStageToastNextId(null);
+                      setStageToastUnlocks([]);
                     }}
                   >
                     {t("toast.stageStart", localeId())} {capsuleTitle(stageToastNextId()!, localeId())}

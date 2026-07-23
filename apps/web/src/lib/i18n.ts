@@ -39,6 +39,7 @@ export type MessageKey =
   | "toast.pathChoiceGoal"
   | "toast.pathChoiceBlurb"
   | "toast.stageGateGoal"
+  | "toast.stageUnlocksLabel"
   | "toast.stageGateBlurb"
   | "settings.privacyTip"
   | "settings.historyTip"
@@ -1823,6 +1824,7 @@ const en: Record<MessageKey, string> = {
   "home.delayedTip": 'Spaced check — wait the timer. MIT mastery is what sticks after a night, not what you just scrolled. Unsure why wait? Support FAQ on Home.',
   "mission.blueprintTipGoal": 'Static cert — write the rule · Living Device stays dark until Submit',
   "toast.stageGateGoal": 'Stage gate cleared · Living Device grows',
+  "toast.stageUnlocksLabel": "Unlocked on Living Device path",
   "glossary.tip": 'Hover a term for the MIT definition. Glossary is lookup, not a substitute for predicting the row on Living Device.',
   "chrome.keyboardTipBlurb": 'Once per profile. Esc pauses · R runs Living Device · ⌘Enter tests. On Deck, prefer the pad map after this.',
   "chrome.controllerTipBlurb": 'Shown once per profile on first pad connect. Living Device is top-right. Softlock? Support FAQ in Settings.',
@@ -3614,6 +3616,7 @@ const ptBR: Record<MessageKey, string> = {
   "home.delayedTip": "Checagem espaçada — espere o timer. Maestria MIT é o que gruda depois de uma noite, não o que você acabou de rolar. Dúvida do timer? FAQ de Suporte no Início.",
   "mission.blueprintTipGoal": "Cert estática — escreva a regra · o Dispositivo Vivo fica apagado até Enviar",
   "toast.stageGateGoal": "Trava de estágio liberada · Dispositivo Vivo cresce",
+  "toast.stageUnlocksLabel": "Desbloqueados no caminho do Dispositivo Vivo",
   "glossary.tip": "Passe o cursor num termo para a definição MIT. Glossário é consulta, não substitui prever a linha no Dispositivo Vivo.",
   "chrome.keyboardTipBlurb": "Uma vez por perfil. Esc pausa · R roda o Dispositivo Vivo · ⌘Enter testa. No Deck, prefira o mapa do controle depois.",
   "chrome.controllerTipBlurb": "Mostrado uma vez por perfil no primeiro pad. Dispositivo Vivo no canto superior direito. Softlock/trava? FAQ de Suporte nos Ajustes.",
