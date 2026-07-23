@@ -886,6 +886,7 @@ const tests = [
   "src/lib/dockRunLivingContract.test.ts",
   "src/lib/keymapFactoryLoopContract.test.ts",
   "src/lib/testPaletteLivingContract.test.ts",
+  "src/lib/predictBudgetFactoryContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

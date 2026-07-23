@@ -438,6 +438,7 @@ try {
     "apps/web/src/lib/dockRunLivingContract.test.ts",
     "apps/web/src/lib/keymapFactoryLoopContract.test.ts",
     "apps/web/src/lib/testPaletteLivingContract.test.ts",
+    "apps/web/src/lib/predictBudgetFactoryContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
