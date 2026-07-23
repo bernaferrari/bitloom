@@ -45,42 +45,42 @@ const COPY: Record<
 > = {
   ideal: {
     en: {
-      blurb: "No hazards → CPI ≈ 1.0 once the pipe is full (ignore fill/drain).",
-      mitigation: "Keep forwarding + predict healthy; schedule independent work.",
+      blurb: "No hazards → CPI ≈ 1.0 once the pipe is full (ignore fill/drain). Living Device throughput is cycles per instruction.",
+      mitigation: "Keep forwarding + predict healthy; schedule independent work on Living Device paths.",
     },
     pt: {
-      blurb: "Sem riscos → CPI ≈ 1.0 com o pipe cheio (ignore enchimento/esvaziamento).",
-      mitigation: "Mantenha encaminhamento + predição saudáveis; agende trabalho independente.",
+      blurb: "Sem riscos → CPI ≈ 1.0 com o pipe cheio. Throughput do Dispositivo Vivo = ciclos por instrução.",
+      mitigation: "Mantenha encaminhamento + predição saudáveis; agende trabalho independente nos caminhos do Dispositivo Vivo.",
     },
   },
   load_use: {
     en: {
-      blurb: "If 1/5 of insts are load-use needing one bubble, stalls ≈ 20 on 100 insts.",
-      mitigation: "Forwarding can't always hide load-use — interlock + compiler schedule.",
+      blurb: "If 1/5 of insts are load-use needing one bubble, stalls ≈ 20 on 100 insts — Living Device pays idle cycles.",
+      mitigation: "Forwarding can't always hide load-use — interlock + compiler schedule on Living Device data paths.",
     },
     pt: {
-      blurb: "Se 1/5 das insts são load-use com uma bolha, pausas ≈ 20 em 100 insts.",
-      mitigation: "Encaminhamento nem sempre esconde load-use — interlock + agenda do compilador.",
+      blurb: "Se 1/5 das insts são load-use com uma bolha, pausas ≈ 20 em 100 insts — o Dispositivo Vivo paga ciclos ociosos.",
+      mitigation: "Encaminhamento nem sempre esconde load-use — interlock + agenda do compilador nos caminhos do Dispositivo Vivo.",
     },
   },
   branch_mispred: {
     en: {
-      blurb: "Mispredict penalty × rate dominates control CPI. 8×3=24 extra cycles here.",
-      mitigation: "Better predictors, shorter front-end, delayed branch effects.",
+      blurb: "Mispredict penalty × rate dominates control CPI. 8×3=24 extra cycles — wrong-path work on Living Device is waste.",
+      mitigation: "Better predictors, shorter front-end, delayed branch effects — protect Living Device fetch.",
     },
     pt: {
-      blurb: "Penalidade de erro de predição × taxa domina o CPI de controle. 8×3=24 ciclos extras aqui.",
-      mitigation: "Melhores preditores, front-end mais curto, efeitos de branch atrasados.",
+      blurb: "Penalidade de erro de predição × taxa domina o CPI de controle. 8×3=24 ciclos extras — caminho errado no Dispositivo Vivo é desperdício.",
+      mitigation: "Melhores preditores, front-end mais curto, efeitos de branch atrasados — proteja o fetch do Dispositivo Vivo.",
     },
   },
   mixed: {
     en: {
-      blurb: "Hazards add. CPI = 1 + stalls/insts — performance is a first-class digital outcome.",
-      mitigation: "Attack the biggest stall source first (profile the pipe).",
+      blurb: "Hazards add. CPI = 1 + stalls/insts — Living Device performance is a first-class digital outcome.",
+      mitigation: "Attack the biggest stall source first (profile the Living Device pipe).",
     },
     pt: {
-      blurb: "Riscos somam. CPI = 1 + pausas/insts — desempenho é resultado digital de primeira classe.",
-      mitigation: "Ataque primeiro a maior fonte de pausa (perfil do pipe).",
+      blurb: "Riscos somam. CPI = 1 + pausas/insts — desempenho do Dispositivo Vivo é resultado digital de primeira classe.",
+      mitigation: "Ataque primeiro a maior fonte de pausa (perfil do pipe do Dispositivo Vivo).",
     },
   },
 };
@@ -96,8 +96,8 @@ export function buildCpiSnap(
   const cpi = Math.round((totalCycles / s.n) * 100) / 100;
   const formula =
     locale === "pt-BR"
-      ? `CPI = ciclos/inst = ${totalCycles}/${s.n} = ${cpi}`
-      : `CPI = cycles/inst = ${totalCycles}/${s.n} = ${cpi}`;
+      ? `CPI = ciclos/inst = ${totalCycles}/${s.n} = ${cpi} · Dispositivo Vivo`
+      : `CPI = cycles/inst = ${totalCycles}/${s.n} = ${cpi} · Living Device`;
   return {
     scenario,
     title: locale === "pt-BR" ? TITLE_PT[scenario] : s.title,

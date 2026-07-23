@@ -65,42 +65,42 @@ const COPY: Record<
 > = {
   add: {
     en: {
-      blurb: "One beat: fetch, read two regs, ALU, write rd. No DMEM.",
-      takeaway: "Single-cycle still has five jobs — they just share one clock.",
+      blurb: "One beat on Living Device: fetch, read two regs, ALU, write rd. No DMEM.",
+      takeaway: "Single-cycle still has five jobs on Living Device — they just share one clock.",
     },
     pt: {
-      blurb: "Um ciclo: busca, lê dois regs, ALU, escreve rd. Sem DMEM.",
-      takeaway: "Ciclo único ainda tem cinco trabalhos — só compartilham um clock.",
+      blurb: "Um ciclo no Dispositivo Vivo: busca, lê dois regs, ALU, escreve rd. Sem DMEM.",
+      takeaway: "Ciclo único ainda tem cinco trabalhos no Dispositivo Vivo — só compartilham um clock.",
     },
   },
   lw: {
     en: {
-      blurb: "ALU makes the address; memory returns data; RF writeback is from DMEM.",
-      takeaway: "Load uses every major block — critical path often through memory.",
+      blurb: "ALU makes the address; memory returns data; RF writeback from DMEM lights Living Device path.",
+      takeaway: "Load uses every major Living Device block — critical path often through memory.",
     },
     pt: {
-      blurb: "ALU faz o endereço; memória devolve o dado; writeback do RF vem do DMEM.",
-      takeaway: "Load usa todos os blocos grandes — caminho crítico muitas vezes pela memória.",
+      blurb: "ALU faz o endereço; memória devolve o dado; writeback do RF do DMEM ilumina o caminho no Dispositivo Vivo.",
+      takeaway: "Load usa todos os blocos grandes do Dispositivo Vivo — caminho crítico muitas vezes pela memória.",
     },
   },
   sw: {
     en: {
-      blurb: "No RF writeback. Data path splits: address vs store data.",
-      takeaway: "Store is a side exit — control must not also write the regfile.",
+      blurb: "No RF writeback. Living Device data path splits: address vs store data.",
+      takeaway: "Store is a side exit on Living Device — control must not also write the regfile.",
     },
     pt: {
-      blurb: "Sem writeback no RF. O caminho de dados se divide: endereço vs dado de store.",
-      takeaway: "Store é saída lateral — o controle não pode também escrever no regfile.",
+      blurb: "Sem writeback no RF. O caminho do Dispositivo Vivo se divide: endereço vs dado de store.",
+      takeaway: "Store é saída lateral no Dispositivo Vivo — o controle não pode também escrever no regfile.",
     },
   },
   beq: {
     en: {
-      blurb: "Same RF+ALU compare as datapath; control steers fetch for the *next* beat.",
-      takeaway: "Branch is why Next-PC is a mux — control hazard root before pipelining.",
+      blurb: "Same RF+ALU compare as datapath; control steers Living Device fetch for the *next* beat.",
+      takeaway: "Branch is why Next-PC is a mux on Living Device — control hazard root before pipelining.",
     },
     pt: {
-      blurb: "Mesmo compare RF+ALU do caminho de dados; o controle direciona a busca do *próximo* ciclo.",
-      takeaway: "Branch explica o mux de Próx.-PC — raiz do risco de controle antes do pipeline.",
+      blurb: "Mesmo compare RF+ALU do caminho de dados; o controle direciona a busca do *próximo* ciclo no Dispositivo Vivo.",
+      takeaway: "Branch explica o mux de Próx.-PC no Dispositivo Vivo — raiz do risco de controle antes do pipeline.",
     },
   },
 };

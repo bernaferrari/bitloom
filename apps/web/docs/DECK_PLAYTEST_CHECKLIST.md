@@ -52,6 +52,7 @@ These behaviors are **implemented and contract-tested**. Keep the human `[ ]` ro
 | ALU OP lanes + Next-PC TAKEN | `aluCoach` mux lanes; `branchPcCoach` NEXT=TGT|PC+4 on Living Device |
 | CMOS restoring + WE mem bit | `cmosCoach` pull-up/down; `membitCoach` load/hold on Living Device Q |
 | Ring token + VALID/READY + regfile | `ringCoach` one-hot; `handshakeCoach` fire/stall; `regfileCoach` SEL mux |
+| CPI hazards + single-cycle datapath | `cpiCoach` stalls; `datapathCoach` add/lw/sw/beq on Living Device |
 | Lab coach Living Device face | `LabCoachDock` `faceLiving` suffix |
 | Deck mode global | `html[data-deck-mode]` via `applyDeckMode` |
 | Demand max → Make Chip | `data-demand-max-tip` |
