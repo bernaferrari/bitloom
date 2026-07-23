@@ -392,7 +392,8 @@ export type MessageKey =
   | "status.assist.hardlineLiving"
   | "status.assist.gentleLiving"
   | "status.propsEmptyHdl"
-  | "status.edgeStepBtn" | "status.edgeStepTip" | "status.edgeStepAria"
+  | "status.edgeStepBtn"
+  | "status.seqEdgeOpen" | "status.edgeStepTip" | "status.edgeStepAria"
   | "status.edgeTickBtn"
   | "status.waveIdle"
   | "status.focusFull"
@@ -2032,6 +2033,7 @@ const en: Record<MessageKey, string> = {
   "status.pocketModulesTitle": 'Pocket chips (SoC) · Living Device hierarchy',
   "status.propsEmptyHdl": 'Select a single part to view a structural stub of its ports (live net names when wired). Honest HDL: not hierarchical look-inside — use Share export or open chip guts on Living Device.',
   "status.edgeStepBtn": 'Edge step · sample D→Q on Living Device',
+  "status.seqEdgeOpen": "Seq lab: {title} · press Edge step so Living Device samples D→Q (setup before rise, hold after)",
   "status.edgeStepTip": 'Rising edge samples D into Q on Living Device. Falling edge is the hold path — Q holds until the next rise.',
   "status.edgeStepAria": 'Step clock edge — sample D into Q on Living Device',
   "status.waveIdle": 'wave · press Edge step on Living Device',
@@ -3844,6 +3846,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.pocketModulesTitle": "Chips de bolso (SoC) · hierarquia do Dispositivo Vivo",
   "status.propsEmptyHdl": "Selecione uma só parte para ver stub estrutural das portas (nomes de net ao vivo quando ligados). HDL honesto: sem olhar hierárquico — use exportar em Compartilhar ou abra as entranhas no Dispositivo Vivo.",
   "status.edgeStepBtn": "Passo de borda · amostra D→Q no Dispositivo Vivo",
+  "status.seqEdgeOpen": "Lab seq: {title} · aperte Passo de borda para o Dispositivo Vivo amostrar D→Q (setup antes da subida, hold depois)",
   "status.edgeStepTip": "Borda de subida amostra D em Q no Dispositivo Vivo. Borda de descida é o caminho de hold — Q segura até a próxima subida.",
   "status.edgeStepAria": "Passo de borda do clock — amostra D em Q no Dispositivo Vivo",
   "status.waveIdle": "onda · aperte Passo de borda no Dispositivo Vivo",

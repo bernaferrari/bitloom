@@ -569,6 +569,7 @@ try {
     "apps/web/src/lib/oscillationStuckRescueContract.test.ts",
     "apps/web/src/lib/xzStatClickWhyContract.test.ts",
     "apps/web/src/lib/failVectorAutoReplayContract.test.ts",
+    "apps/web/src/lib/seqEdgeOpenCoachContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

@@ -7666,13 +7666,31 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     setMissionCheck(null);
     setInspectorTab("mission");
     setRightPanelOpen(true);
-    setStatus(isBlue ? t("status.blueprintColon", localeId()).replace("{title}", missionCopy(m.id, localeId(), m).title || m.title) : t("status.labBoardColon", localeId()).replace("{title}", missionCopy(m.id, localeId(), m).title || m.title));
+    const title = missionCopy(m.id, localeId(), m).title || m.title;
+    const seqLab = !isBlue && missionWantsSeqLabels(m);
+    if (seqLab) {
+      // MIT sequential: edge-step is the instrument — clear prior wave and arm sim.
+      setEdgeWave([]);
+      if (!simRunning()) setSimRunning(true);
+      setStatus(t("status.seqEdgeOpen", localeId()).replace("{title}", title));
+    } else {
+      setStatus(
+        isBlue
+          ? t("status.blueprintColon", localeId()).replace("{title}", title)
+          : t("status.labBoardColon", localeId()).replace("{title}", title),
+      );
+    }
     // First-hour / any living mission: Quest stays the teaching surface
     setInspectorTab("mission");
     setRightPanelOpen(true);
     if (isBlue) {
       queueMicrotask(() => {
         document.querySelector<HTMLTextAreaElement>("[data-blueprint-answer]")?.focus();
+      });
+    } else if (seqLab) {
+      queueMicrotask(() => {
+        document.querySelector<HTMLElement>("[data-seq-edge-step]")?.focus();
+        document.querySelector<HTMLElement>("[data-timing-coach]")?.scrollIntoView({ block: "nearest" });
       });
     } else if (effectiveRequirePrediction()) {
       queueMicrotask(() => {

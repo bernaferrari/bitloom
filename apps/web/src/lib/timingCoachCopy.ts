@@ -9,18 +9,18 @@ export type TimingCoachLike = {
 };
 
 const PT_BLURB: Record<string, string> = {
-  "Step Edge a few times (and toggle D between edges) to judge setup/hold.":
-    "Dê alguns passos de borda (e alterne D entre bordas) para julgar setup/hold.",
-  "Need a rising edge sample — press Edge (0→1) with D driven.":
-    "Precisa de amostra de borda de subida — pressione Borda (0→1) com D dirigido.",
-  "Hold risk: D moved while CLK still high after a rise. Keep D stable through the hold window.":
-    "Risco de hold: D mudou com CLK ainda alto após a subida. Mantenha D estável na janela de hold.",
-  "Setup risk: D changed immediately before a rising edge. Stabilize D, then Edge.":
-    "Risco de setup: D mudou imediatamente antes da borda de subida. Estabilize D, depois Borda.",
-  "Clean edges — Q follows D on rise. That's the capture window.":
-    "Bordas limpas — Q segue D na subida. Essa é a janela de captura.",
-  "No setup/hold red flags on the wave yet. Toggle D between edges, then Edge.":
-    "Sem alertas de setup/hold na onda ainda. Alterne D entre bordas, depois Borda.",
+  "Step Edge a few times on Living Device (toggle D between edges) to judge setup/hold.":
+    "Dê alguns passos de borda no Dispositivo Vivo (e alterne D entre bordas) para julgar setup/hold.",
+  "Need a rising edge sample on Living Device — press Edge (0→1) with D driven.":
+    "Precisa de amostra de borda de subida no Dispositivo Vivo — pressione Borda (0→1) com D dirigido.",
+  "Hold risk on Living Device: D moved while CLK still high after a rise. Keep D stable through the hold window.":
+    "Risco de hold no Dispositivo Vivo: D mudou com CLK ainda alto após a subida. Mantenha D estável na janela de hold.",
+  "Setup risk on Living Device: D changed immediately before a rising edge. Stabilize D, then Edge.":
+    "Risco de setup no Dispositivo Vivo: D mudou imediatamente antes da borda de subida. Estabilize D, depois Borda.",
+  "Clean edges on Living Device — Q follows D on rise. That's the capture window.":
+    "Bordas limpas no Dispositivo Vivo — Q segue D na subida. Essa é a janela de captura.",
+  "No setup/hold red flags on Living Device wave yet. Toggle D between edges, then Edge.":
+    "Sem alertas de setup/hold na onda do Dispositivo Vivo ainda. Alterne D entre bordas, depois Borda.",
 };
 
 const PT_LABEL: Record<string, string> = {

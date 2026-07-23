@@ -1353,7 +1353,7 @@ export function analyzeEdgeTiming(samples: EdgeWaveSample[]): TimingCoach {
     return {
       level: "warn",
       code: "need_edges",
-      blurb: "Step Edge a few times (and toggle D between edges) to judge setup/hold.",
+      blurb: "Step Edge a few times on Living Device (toggle D between edges) to judge setup/hold.",
       chips: [{ id: "need", label: "need edges", ok: false }],
     };
   }
@@ -1362,7 +1362,7 @@ export function analyzeEdgeTiming(samples: EdgeWaveSample[]): TimingCoach {
     return {
       level: "warn",
       code: "need_edges",
-      blurb: "Need a rising edge sample — press Edge (0→1) with D driven.",
+      blurb: "Need a rising edge sample on Living Device — press Edge (0→1) with D driven.",
       chips: [{ id: "rise", label: "need ↑", ok: false }],
     };
   }
@@ -1426,7 +1426,7 @@ export function analyzeEdgeTiming(samples: EdgeWaveSample[]): TimingCoach {
       level: "blocked",
       code: "hold",
       blurb:
-        "Hold risk: D moved while CLK still high after a rise. Keep D stable through the hold window.",
+        "Hold risk on Living Device: D moved while CLK still high after a rise. Keep D stable through the hold window.",
       chips,
     };
   }
@@ -1435,7 +1435,7 @@ export function analyzeEdgeTiming(samples: EdgeWaveSample[]): TimingCoach {
       level: "warn",
       code: "setup",
       blurb:
-        "Setup risk: D changed immediately before a rising edge. Stabilize D, then Edge.",
+        "Setup risk on Living Device: D changed immediately before a rising edge. Stabilize D, then Edge.",
       chips,
     };
   }
@@ -1443,14 +1443,14 @@ export function analyzeEdgeTiming(samples: EdgeWaveSample[]): TimingCoach {
     return {
       level: "ok",
       code: "capture_ok",
-      blurb: "Clean edges — Q follows D on rise. That's the capture window.",
+      blurb: "Clean edges on Living Device — Q follows D on rise. That's the capture window.",
       chips,
     };
   }
   return {
     level: "ok",
     code: "ok",
-    blurb: "No setup/hold red flags on the wave yet. Toggle D between edges, then Edge.",
+    blurb: "No setup/hold red flags on Living Device wave yet. Toggle D between edges, then Edge.",
     chips,
   };
 }
