@@ -537,6 +537,7 @@ try {
     "apps/web/src/lib/wireMagnetPinValuesI18nContract.test.ts",
     "apps/web/src/lib/addCoachPinValuesContract.test.ts",
     "apps/web/src/lib/muxSelectControlPedagogyContract.test.ts",
+    "apps/web/src/lib/kmapSopLivingPedagogyContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

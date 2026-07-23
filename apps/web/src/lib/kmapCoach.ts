@@ -167,31 +167,31 @@ export function buildKMapSnap(
   const sop = sopFromGroups(groups);
   const ones = cells.filter((c) => c === 1).length;
   let blurb = pt
-    ? "Ligue minterms ON e leia o SOP dos maiores grupos potência-de-dois."
-    : "Click minterms ON, then read the SOP from largest power-of-two groups.";
+    ? "Ligue minterms ON (ordem Gray 00·01·11·10). Leia o SOP dos maiores grupos potência-de-dois — o Dispositivo Vivo deve casar Y com essa soma."
+    : "Click minterms ON (Gray order 00·01·11·10). Read SOP from largest power-of-two groups — Living Device Y must match that sum-of-products.";
   if (ones === 0)
     blurb = pt
-      ? "Mapa vazio → Y = 0. Pinte o ON-set (1s)."
-      : "Empty map → Y = 0. Paint the ON-set (1s).";
+      ? "Mapa vazio → Y = 0 no Dispositivo Vivo. Pinte o ON-set (1s); adjacência Gray permite fundir literais."
+      : "Empty map → Y = 0 on Living Device. Paint the ON-set (1s); Gray adjacency lets you drop literals.";
   else if (sop === "1")
     blurb = pt
-      ? "Todas as células 1 → tautologia Y = 1 (um grupo de 4)."
-      : "All cells 1 → tautology Y = 1 (one group of 4).";
+      ? "Todas as células 1 → tautologia Y = 1 (grupo de 4). Qualquer entrada no Dispositivo Vivo acende Y."
+      : "All cells 1 → tautology Y = 1 (group of 4). Any input on Living Device lights Y.";
   else if (sop === "A + B" || sop === "B + A")
     blurb = pt
-      ? "Clássico: três 1s costumam agrupar em Y = A + B (abertura MIT de kmap)."
-      : "Classic: three 1s often group to Y = A + B (MIT kmap opener).";
+      ? "Clássico MIT: três 1s → Y = A + B. Confira no Dispositivo Vivo: Y apaga só em A=B=0."
+      : "Classic MIT opener: three 1s → Y = A + B. Check Living Device: Y is dark only when A=B=0.";
   else
     blurb = pt
-      ? `Grupos → Y = ${sop}. Grupos maiores = menos literais.`
-      : `Groups → Y = ${sop}. Larger groups = fewer literals.`;
+      ? `Grupos → Y = ${sop} no Dispositivo Vivo. Grupo maior = menos literais; adjacência Gray (não decimal) manda.`
+      : `Groups → Y = ${sop} on Living Device. Larger group = fewer literals; Gray adjacency (not decimal order) rules.`;
 
   return {
     cells,
     groups,
     sop,
     blurb,
-    title: pt ? "K-map 2 vars" : "2-var K-map",
+    title: pt ? "K-map 2 vars · SOP" : "2-var K-map · SOP",
     covered: ones === 0 || groups.length > 0,
   };
 }

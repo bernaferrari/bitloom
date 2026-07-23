@@ -985,6 +985,7 @@ const tests = [
   "src/lib/wireMagnetPinValuesI18nContract.test.ts",
   "src/lib/addCoachPinValuesContract.test.ts",
   "src/lib/muxSelectControlPedagogyContract.test.ts",
+  "src/lib/kmapSopLivingPedagogyContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

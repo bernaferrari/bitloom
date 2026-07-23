@@ -84,7 +84,7 @@ export function missionWantsPinValues(m: MissionTrackInput | null | undefined): 
   if (missionWantsSeqLabels(m)) return true;
   const blob = `${m.id ?? ""} ${m.title ?? ""}`.toLowerCase();
   // Half/full add, compare, ripple — need S/Cout intermediate nets visible.
-  if (/half-?add|full-?add|adder|g1\.arith|sf\.add|sf\.half|sf\.full|sf\.cmp|ripple|carry|mux|sf\.mux|g1\.bool\.mux|branch-pc/.test(blob)) {
+  if (/half-?add|full-?add|adder|g1\.arith|sf\.add|sf\.half|sf\.full|sf\.cmp|ripple|carry|mux|sf\.mux|g1\.bool\.mux|branch-pc|kmap|sf\.kmap|g1\.bool\.kmap|sop|pla/.test(blob)) {
     return true;
   }
   return false;
