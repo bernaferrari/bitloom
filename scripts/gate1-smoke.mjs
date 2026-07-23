@@ -955,6 +955,7 @@ const tests = [
   "src/lib/residualStatusAchievementLivingContract.test.ts",
   "src/lib/placeTokenSteamLivingContract.test.ts",
   "src/lib/makeChipClearDiscoverabilityContract.test.ts",
+  "src/lib/hierarchyEmptyChipLivingContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

@@ -507,6 +507,7 @@ try {
     "apps/web/src/lib/residualStatusAchievementLivingContract.test.ts",
     "apps/web/src/lib/placeTokenSteamLivingContract.test.ts",
     "apps/web/src/lib/makeChipClearDiscoverabilityContract.test.ts",
+    "apps/web/src/lib/hierarchyEmptyChipLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
