@@ -900,6 +900,7 @@ const tests = [
   "src/lib/domainCoachFactoryContract.test.ts",
   "src/lib/seqCoachFactoryContract.test.ts",
   "src/lib/cacheCmosCoachFactoryContract.test.ts",
+  "src/lib/failLoopLivingContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
