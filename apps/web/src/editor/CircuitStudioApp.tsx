@@ -12061,15 +12061,18 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     <For each={missionCheck()!.failOutputs!}>
                       {(out) => (
                         <span class="cs-chip cs-chip--xs" data-fail-vector={out}>
-                          {out} bad
+                          {t("fail.vectorBad", localeId()).replace("{out}", out)}
                         </span>
                       )}
                     </For>
                     <Show when={missionCheck()?.failIn}>
                       <span class="cs-chip cs-chip--xs" data-fail-vector-in>
-                        {Object.entries(missionCheck()!.failIn!)
-                          .map(([k, v]) => `${k}=${v}`)
-                          .join(" ")}
+                        {t("fail.vectorIn", localeId()).replace(
+                          "{bits}",
+                          Object.entries(missionCheck()!.failIn!)
+                            .map(([k, v]) => `${k}=${v}`)
+                            .join(" "),
+                        )}
                       </span>
                     </Show>
                   </div>
