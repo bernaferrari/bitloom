@@ -42,6 +42,7 @@ These behaviors are **implemented and contract-tested**. Keep the human `[ ]` ro
 | Adder pin values on | `missionWantsPinValues` → `html[data-pin-values]` + half/full-add coach |
 | Mux select control | `muxCoach` Y=S?B:A + pin values on `sf.mux21` |
 | K-map SOP Living Device | `kmapCoach` Gray groups → SOP must match Y lamps |
+| SR illegal + JK edge | `srCoach` S=R=1 → X; JK edge-samples Q on Living Device |
 | Lab coach Living Device face | `LabCoachDock` `faceLiving` suffix |
 | Deck mode global | `html[data-deck-mode]` via `applyDeckMode` |
 | Demand max → Make Chip | `data-demand-max-tip` |

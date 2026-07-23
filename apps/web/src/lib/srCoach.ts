@@ -55,24 +55,24 @@ export function buildSrSnap(opts: {
   const pt = opts.locale === "pt-BR";
   const st = stepSr(opts);
   let blurb = pt
-    ? "NORs cruzados: S força Q=1, R força Q=0, 00 segura — nunca dirija 11."
-    : "Cross-coupled NORs: S forces Q=1, R forces Q=0, 00 holds — never drive 11.";
+    ? "NORs cruzados: S força Q=1, R força Q=0, 00 segura — nunca dirija 11. Leia Q no Dispositivo Vivo."
+    : "Cross-coupled NORs: S forces Q=1, R forces Q=0, 00 holds — never drive 11. Read Q on Living Device.";
   if (st.mode === "set")
     blurb = pt
-      ? "S=1 R=0 → set. Q dirigido a 1 (async, sem clock)."
-      : "S=1 R=0 → set. Q driven 1 (async, no clock).";
+      ? "S=1 R=0 → set. Q=1 no Dispositivo Vivo (async, sem clock) — memória nível-sensível."
+      : "S=1 R=0 → set. Q=1 on Living Device (async, no clock) — level-sensitive memory.";
   else if (st.mode === "reset")
     blurb = pt
-      ? "S=0 R=1 → reset. Q dirigido a 0."
-      : "S=0 R=1 → reset. Q driven 0.";
+      ? "S=0 R=1 → reset. Q=0 no Dispositivo Vivo — R vence o caminho de hold."
+      : "S=0 R=1 → reset. Q=0 on Living Device — R wins the hold path.";
   else if (st.mode === "illegal")
     blurb = pt
-      ? "S=R=1 ilegal no NOR SR — ambas saídas caem; soltar vira corrida → metaestabilidade."
-      : "S=R=1 illegal for NOR SR — both outputs fall; release race → metastability.";
+      ? "S=R=1 ilegal no NOR SR — Q e Q̄ caem (X no Dispositivo Vivo). Soltar juntos vira corrida → metaestabilidade."
+      : "S=R=1 illegal for NOR SR — Q and Q̄ both fall (X on Living Device). Release together → race/metastability.";
   else
     blurb = pt
-      ? "S=R=0 hold — memória sem borda de clock."
-      : "S=R=0 hold — memory without a clock edge.";
+      ? "S=R=0 hold — Q no Dispositivo Vivo guarda o bit sem borda de clock."
+      : "S=R=0 hold — Living Device Q keeps the bit with no clock edge.";
 
   return {
     s: opts.s,
@@ -81,10 +81,10 @@ export function buildSrSnap(opts: {
     qb: st.qb,
     mode: st.mode,
     blurb,
-    title: pt ? "Latch SR NOR" : "NOR SR latch",
+    title: pt ? "Latch SR NOR · async" : "NOR SR latch · async",
     norLine: pt
-      ? "Q=¬(R∨Q̄) · Q̄=¬(S∨Q)  (evite S=R=1)"
-      : "Q=¬(R∨Q̄) · Q̄=¬(S∨Q)  (avoid S=R=1)",
+      ? "Q=¬(R∨Q̄) · Q̄=¬(S∨Q)  · evite S=R=1 no Dispositivo Vivo"
+      : "Q=¬(R∨Q̄) · Q̄=¬(S∨Q)  · avoid S=R=1 on Living Device",
   };
 }
 
@@ -110,18 +110,24 @@ export function buildJkSnap(opts: {
   const pt = opts.locale === "pt-BR";
   const { qNext, action, d } = jkNext(opts.j, opts.k, opts.q);
   let blurb = pt
-    ? "JK na borda via D=(J∧¬Q)∨(¬K∧Q) — hold/set/reset/toggle numa célula."
-    : "JK on posedge via D=(J∧¬Q)∨(¬K∧Q) — hold/set/reset/toggle in one cell.";
+    ? "JK na borda via D=(J∧¬Q)∨(¬K∧Q) — hold/set/reset/toggle. Edge step no Dispositivo Vivo amostra o próximo Q."
+    : "JK on posedge via D=(J∧¬Q)∨(¬K∧Q) — hold/set/reset/toggle. Edge step on Living Device samples next Q.";
   if (action === "toggle")
     blurb = pt
-      ? "J=K=1 → toggle. Próximo Q=¬Q na borda de subida."
-      : "J=K=1 → toggle. Next Q=¬Q on the rising edge.";
+      ? `J=K=1 → toggle. Após borda, Q no Dispositivo Vivo vira ${qNext} (¬Q atual).`
+      : `J=K=1 → toggle. After the edge, Living Device Q becomes ${qNext} (¬ current Q).`;
   else if (action === "set")
-    blurb = pt ? "J=1 K=0 → set na borda." : "J=1 K=0 → set on edge.";
+    blurb = pt
+      ? "J=1 K=0 → set na borda — Q sobe para 1 no Dispositivo Vivo."
+      : "J=1 K=0 → set on edge — Q rises to 1 on Living Device.";
   else if (action === "reset")
-    blurb = pt ? "J=0 K=1 → reset na borda." : "J=0 K=1 → reset on edge.";
+    blurb = pt
+      ? "J=0 K=1 → reset na borda — Q cai para 0 no Dispositivo Vivo."
+      : "J=0 K=1 → reset on edge — Q falls to 0 on Living Device.";
   else
-    blurb = pt ? "J=K=0 → hold através da borda." : "J=K=0 → hold through the edge.";
+    blurb = pt
+      ? "J=K=0 → hold através da borda — Q no Dispositivo Vivo não muda."
+      : "J=K=0 → hold through the edge — Living Device Q stays put.";
   return {
     j: opts.j,
     k: opts.k,
@@ -130,7 +136,7 @@ export function buildJkSnap(opts: {
     action,
     d,
     blurb,
-    title: pt ? "Próximo estado JK" : "JK next-state",
+    title: pt ? "Próximo estado JK · borda" : "JK next-state · edge",
   };
 }
 
