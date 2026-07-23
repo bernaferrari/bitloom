@@ -903,6 +903,7 @@ const tests = [
   "src/lib/failLoopLivingContract.test.ts",
   "src/lib/emptyPlaceLivingContract.test.ts",
   "src/lib/demandDialFactoryChromeContract.test.ts",
+  "src/lib/stampInventoryLivingContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
