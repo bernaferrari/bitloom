@@ -1013,6 +1013,7 @@ const tests = [
   "src/lib/demandDialLivingContract.test.ts",
   "src/lib/missionPinSeqSpineContract.test.ts",
   "src/lib/coachVectorBackwardContract.test.ts",
+  "src/lib/pathSpineLivingContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

@@ -565,6 +565,7 @@ try {
     "apps/web/src/lib/demandDialLivingContract.test.ts",
     "apps/web/src/lib/missionPinSeqSpineContract.test.ts",
     "apps/web/src/lib/coachVectorBackwardContract.test.ts",
+    "apps/web/src/lib/pathSpineLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
