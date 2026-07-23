@@ -19,9 +19,9 @@ export const ONBOARD_STEPS: {
   blurb: string;
 }[] = [
   { id: "open_quest", title: "Open Quest", blurb: "Your mission lives in the right rail." },
-  { id: "predict", title: "Predict first", blurb: "Lock Y before the sim — MIT commit-then-verify." },
+  { id: "predict", title: "Predict first", blurb: "Lock Y before the sim — MIT commit-then-verify. Living Device mirrors the result." },
   { id: "place_or_seed", title: "Build the bridge", blurb: "Use the seed parts or place from the palette." },
-  { id: "test_structure", title: "Test structure", blurb: "Truth table must hold under the budget." },
+  { id: "test_structure", title: "Test structure", blurb: "Truth table must hold under the budget. Check Living Device lamps." },
   { id: "next_mission", title: "Advance", blurb: "Clear the beat, then take the next capsule." },
 ];
 
