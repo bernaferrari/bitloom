@@ -489,6 +489,7 @@ try {
     "apps/web/src/lib/failVectorLivingContract.test.ts",
     "apps/web/src/lib/softlockCoreSelectLivingContract.test.ts",
     "apps/web/src/lib/clearWhyDebugLivingContract.test.ts",
+    "apps/web/src/lib/examLivingDeviceChromeContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
