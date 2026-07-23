@@ -993,6 +993,7 @@ const tests = [
   "src/lib/rippleClaLivingPedagogyContract.test.ts",
   "src/lib/priMajLivingPedagogyContract.test.ts",
   "src/lib/mutexDelayShiftLivingPedagogyContract.test.ts",
+  "src/lib/aluBranchLivingPedagogyContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

@@ -49,6 +49,7 @@ These behaviors are **implemented and contract-tested**. Keep the human `[ ]` ro
 | Ripple vs CLA GP | `rippleCoach` serial carry; `claCoach` g/p parallel depth on Living Device |
 | Priority encode + majority PLA | `priEncCoach` A>B·V; `majorityCoach` AB+AC+BC = Living Device Y |
 | Mutex one-hot + tcd/tpd + shift wire | `mutexCoach` SAFE; `delayCoach` contamination; `shiftCoach` wiring |
+| ALU OP lanes + Next-PC TAKEN | `aluCoach` mux lanes; `branchPcCoach` NEXT=TGT|PC+4 on Living Device |
 | Lab coach Living Device face | `LabCoachDock` `faceLiving` suffix |
 | Deck mode global | `html[data-deck-mode]` via `applyDeckMode` |
 | Demand max → Make Chip | `data-demand-max-tip` |

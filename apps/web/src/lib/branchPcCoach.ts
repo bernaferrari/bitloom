@@ -34,19 +34,19 @@ export function buildBranchPcSnap(opts: {
     next,
     formula: opts.taken
       ? pt
-        ? "NEXT = TGT (tomado)"
-        : "NEXT = TGT (taken)"
+        ? `NEXT = TGT=${opts.tgt} (tomado) · Dispositivo Vivo`
+        : `NEXT = TGT=${opts.tgt} (taken) · Living Device`
       : pt
-        ? "NEXT = PC+4 (queda sequencial)"
-        : "NEXT = PC+4 (fall-through)",
+        ? `NEXT = PC+4=${opts.pc + 4} (queda sequencial) · Dispositivo Vivo`
+        : `NEXT = PC+4=${opts.pc + 4} (fall-through) · Living Device`,
     blurb: opts.taken
       ? pt
-        ? "Controle redireciona o fetch para o alvo — pipes depois pagam custo de redirect / bolha."
-        : "Control steers fetch to the target — later pipes pay a redirect / bubble cost."
+        ? `Controle redireciona o fetch para TGT=${opts.tgt} (NEXT=${next}) no Dispositivo Vivo — pipes pagam redirect/bolha.`
+        : `Control steers fetch to TGT=${opts.tgt} (NEXT=${next}) on Living Device — later pipes pay redirect/bubble cost.`
       : pt
-        ? "Fetch sequencial — mesma ideia da queda sequencial RV até um branch tomado."
-        : "Sequential fetch — same idea as RV fall-through until a taken branch.",
-    title: pt ? "Mux de Próx.-PC" : "Next-PC mux",
+        ? `Fetch sequencial NEXT=${next} no Dispositivo Vivo — queda RV até um branch tomado.`
+        : `Sequential fetch NEXT=${next} on Living Device — RV fall-through until a taken branch.`,
+    title: pt ? "Mux de Próx.-PC · TAKEN" : "Next-PC mux · TAKEN",
   };
 }
 
