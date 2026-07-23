@@ -416,6 +416,7 @@ try {
     "apps/web/src/lib/whyLivingDeviceTipContract.test.ts",
     "apps/web/src/lib/predictLivingDeviceTipContract.test.ts",
     "apps/web/src/lib/makeChipDiscoverabilityContract.test.ts",
+    "apps/web/src/lib/hierarchyMakeChipTipContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
