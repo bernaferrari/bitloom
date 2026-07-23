@@ -469,6 +469,23 @@
 
 /* Foundry stamp inventory — armed chip */
 [data-foundry-inventory] .cs-chip.is-armed,
+/* Foundry inventory — Deck thumb + couch readable */
+[data-foundry-inventory],
+[data-foundry-inventory-panel] {
+  padding: 0.45rem 0.5rem;
+  border-radius: 0.65rem;
+  border: 1px solid color-mix(in oklab, #34d399 28%, transparent);
+  background: color-mix(in oklab, #0b1220 88%, #064e3b 12%);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+[data-foundry-stamp-chip] {
+  min-height: 2rem;
+  min-width: 2.75rem;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
 [data-foundry-stamp-chip][data-stamp-armed="1"] {
   border-color: color-mix(in oklab, #34d399 70%, transparent);
   background: color-mix(in oklab, #064e3b 55%, var(--panel, #0b1220) 45%);

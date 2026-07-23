@@ -9858,13 +9858,13 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           
           <Show when={foundryFloor().modules.length > 0}>
             <div
-              class="pointer-events-auto absolute bottom-28 right-3 z-30 max-w-[220px]"
+              class="pointer-events-auto absolute bottom-28 right-3 z-30 max-w-[min(16.5rem,calc(100%-1.5rem))]" data-foundry-inventory-panel
               data-foundry-inventory
             >
-              <div class="mb-0.5 text-[9px] font-650 opacity-90" data-foundry-inv-title>
+              <div class="mb-0.5 text-[10px] font-650 opacity-95" data-foundry-inv-title>
                 {t("status.foundryInvTitle", localeId())}
               </div>
-              <div class="mb-1 text-[9px] leading-snug opacity-75" data-foundry-inv-hint>
+              <div class="mb-1 text-[10px] leading-snug opacity-75" data-foundry-inv-hint>
                 {t("status.foundryInvHint", localeId())}
               </div>
               <div class="flex flex-wrap gap-1">
