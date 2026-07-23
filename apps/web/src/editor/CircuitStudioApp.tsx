@@ -12687,7 +12687,13 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           </Show>
 
 
-          <div class="cs-living-device" data-living-device data-demand-dial>
+          <div
+            class="cs-living-device"
+            data-living-device
+            data-demand-dial
+            data-sim-running={simRunning() ? "1" : "0"}
+            data-living-flowing={demandSatisfied() ? "1" : "0"}
+          >
             <div class="cs-living-device__head">
               <div class="cs-metrics-title">{t("living.deviceTitle", localeId())}</div>
               <span class="cs-badge" data-demand-status>

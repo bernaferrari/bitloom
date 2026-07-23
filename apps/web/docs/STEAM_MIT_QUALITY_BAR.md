@@ -28,7 +28,7 @@ Desire → Predict → Build → Live observe → Test structure → Transfer (B
 ## Steam delight loop (Signal Foundry factory)
 
 ```
-Build → Living Device glow → Raise demand → Expose bottleneck → Redesign → Make Chip → Stamp → Scale
+Build → Living Device glow → Raise demand → Expose bottleneck → Redesign → Make Chip → Stamp → Wire ports → Lamps → Scale (open guts / Up parent)
 ```
 
 ## Curriculum spine (in-repo)
@@ -40,6 +40,8 @@ Build → Living Device glow → Raise demand → Expose bottleneck → Redesign
 - [x] Automated regression: `pnpm gate1:smoke`, `pnpm spine:smoke`, `pnpm soak:gate1`
 - [x] **Living Device + Demand Dial** (LED fabric, soft post-clear demand nudge, first-hour quiet guide)
 - [x] **Make Chip → auto-arm stamp** + chip inventory chrome
+- [x] **Stamp → Wire handoff** + wire-mode chrome; connected wires run sim → Living Device lamps
+- [x] **Hierarchy open guts / Up parent** + inside-chip empty board copy
 - [x] Hierarchy walls + factory score speak seal/stamp (not fold/module leftovers)
 - [x] Cert + spine seeds light LEDs for Living Device continuity
 - [x] Welcome + Steam store + Support FAQ pitch factory loop (honesty floors intact)

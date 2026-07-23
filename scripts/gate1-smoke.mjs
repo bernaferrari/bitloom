@@ -881,6 +881,7 @@ const tests = [
   "src/lib/stampWireHandoffContract.test.ts",
   "src/lib/wireModeChromeContract.test.ts",
   "src/lib/wireConnectedLivingContract.test.ts",
+  "src/lib/livingDeviceSimStateContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
