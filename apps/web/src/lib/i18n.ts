@@ -778,6 +778,8 @@ export type MessageKey =
   | "canvas.tipPlace"
   | "chrome.wireModeGoal"
   | "chrome.wireModeBlurb"
+  | "chrome.placeModeGoal"
+  | "chrome.placeModeBlurb"
   | "canvas.tipWire"
   | "canvas.tipSelect"
   | "canvas.tipPalette"
@@ -2343,6 +2345,8 @@ const en: Record<MessageKey, string> = {
   "canvas.tipPlace": 'Place: click board to drop the selected part — Living Device will light when wired.',
   "canvas.tipWire": 'Wire: click pin → pin (chip ports too). Esc cancels the rubber band. Living Device needs driven lamps.',
   "chrome.wireModeBlurb": "Click output pin, then input pin. Chip ports count. Paths light Living Device lamps — Esc cancels the rubber band.",
+  "chrome.placeModeGoal": "Place mode · drop parts for Living Device",
+  "chrome.placeModeBlurb": "Click the board to place. Arm W to wire pins — lamps need a path. Esc cancels place.",
   "chrome.wireModeGoal": "Wire mode · connect pins into Living Device",
   "canvas.tipSelect": 'Select: drag to move · double-click opens props',
   "canvas.tipPalette": 'Pick a part, then click the board. Prefer labeled I/O first — MIT boards start with ports, then gates. Lamps feed the Living Device.',
@@ -3167,7 +3171,7 @@ const en: Record<MessageKey, string> = {
   "banner.offlineTip": "Edits stay local. Reload keeps progress — sync is not required to learn. Switching devices? Support FAQ → backup.",
   "settings.achievementsTip": "Steam achievements mirror mastery, not loot. Grey rows are still ahead — earn them by clearing labs. Online? Support FAQ → achievements.",
   "home.resetBlurb": "Clears certification progress, exam, and onboarding on this device. Saved circuits stay. Softlock first-aid: Support FAQ before you wipe.",
-  "settings.softlockBlurb": "Clears certification progress on this device. Saved circuits stay. Same control as Home → Start certification over. Read Support FAQ → softlock first.",
+  "settings.softlockBlurb": "Clears certification progress on this device. Saved circuits stay. Same control as Home → Start certification over. Watch Living Device first (dark fabric = sim off or missing wires), then Support FAQ → softlock.",
   "home.resetPrefsBlurb": "Also clears UI scale, mute, deck layout, motion, and locale prefs if a softlock leaves the lab unusable. Support FAQ covers Deck comfort without a full wipe.",
   "quiz.pathUnlockNote": "Exam is a readiness badge — architecture paths unlock after lab cert (17/17). Not a permanent lock; Support FAQ → path choice.",
   "home.pathsBlurb": "Harder paths share the studio — they demand sharper reasoning after cert. Depth track, not a wall; factory loop stays. Support FAQ → path choice if you freeze.",
@@ -3285,7 +3289,7 @@ const en: Record<MessageKey, string> = {
   "coach.reset": "Reset",
   "coach.reset0": "Reset 0",
   "coach.fire": "FIRE",
-  "settings.softlockTipBlurb": "Export a backup first. Reset clears mission/campaign progress on this device so you can re-enter the spine — it does not wipe circuit files. See Support FAQ above for when to use it.",
+  "settings.softlockTipBlurb": "Export a backup first. Softlock reset clears mission/campaign progress on this device so you can re-enter the spine — it does not wipe circuits. Dark Living Device? Run sim or restore seed before wipe. Support FAQ first.",
   "status.focusAuto": "Auto",
   "home.eyebrow": "From CMOS to CPUs · local-first",
   "share.localFirst": "Local-first: exports download to this device. No cloud gallery yet — perfect for Deck offline labs.",
@@ -4124,6 +4128,8 @@ const ptBR: Record<MessageKey, string> = {
   "canvas.tipPlace": "Colocar: clique na placa para soltar a peça — o Dispositivo Vivo acende quando ligado.",
   "canvas.tipWire": "Fio: clique pino → pino (portas de chip também). Esc cancela a banda. O Dispositivo Vivo precisa de lâmpadas acionadas.",
   "chrome.wireModeBlurb": "Clique no pino de saída e depois no de entrada. Portas de chip contam. Caminhos acendem as lâmpadas do Dispositivo Vivo — Esc cancela a banda.",
+  "chrome.placeModeGoal": "Modo colocar · solte peças para o Dispositivo Vivo",
+  "chrome.placeModeBlurb": "Clique na placa para colocar. Arme W para ligar pinos — lâmpadas precisam de caminho. Esc cancela.",
   "chrome.wireModeGoal": "Modo fio · ligue pinos no Dispositivo Vivo",
   "canvas.tipSelect": "Selecionar: arraste para mover · clique duplo abre props",
   "canvas.tipPalette": "Escolha uma peça e clique na placa. Prefira E/S rotulada primeiro — placas MIT começam com portas, depois gates. Lâmpadas alimentam o Dispositivo Vivo.",
@@ -4949,7 +4955,7 @@ const ptBR: Record<MessageKey, string> = {
   "banner.offlineTip": "Edições ficam locais. Recarregar mantém o progresso — sync não é obrigatório para aprender. Trocar de aparelho? FAQ de Suporte → backup.",
   "settings.achievementsTip": "Conquistas Steam espelham maestria, não loot. Linhas cinza ainda vêm — ganhe limpando labs. Online? FAQ de Suporte → conquistas.",
   "home.resetBlurb": "Apaga progresso de certificação, exame e onboarding neste aparelho. Circuitos salvos ficam. Primeiros socorros de trava/softlock: FAQ de Suporte antes de apagar.",
-  "settings.softlockBlurb": "Apaga o progresso de certificação neste aparelho. Circuitos salvos ficam. Mesmo controle de Início → Recomeçar certificação. Leia o FAQ de Suporte → trava/softlock antes.",
+  "settings.softlockBlurb": "Apaga o progresso de certificação neste aparelho. Circuitos salvos ficam. Mesmo controle de Início → Recomeçar certificação. Olhe o Dispositivo Vivo primeiro (tecido apagado = sim desligada ou fios faltando), depois FAQ de Suporte → trava/softlock.",
   "home.resetPrefsBlurb": "Também limpa escala de UI, mudo, layout Deck, motion e locale se um trava/softlock deixar o lab inutilizável. O FAQ de Suporte cobre conforto Deck sem apagar tudo.",
   "quiz.pathUnlockNote": "O exame é um selo de prontidão — caminhos de arquitetura desbloqueiam após a cert do lab (17/17). Não é trava permanente; FAQ de Suporte → escolha de caminho.",
   "home.pathsBlurb": "Trilhas mais duras compartilham o estúdio — pedem raciocínio mais afiado após a cert. Trilha de profundidade, não muro; o loop de fábrica permanece. FAQ de Suporte → escolha de trilha se travar.",
@@ -5067,7 +5073,7 @@ const ptBR: Record<MessageKey, string> = {
   "coach.reset": "Reiniciar",
   "coach.reset0": "Reiniciar 0",
   "coach.fire": "DISPARAR",
-  "settings.softlockTipBlurb": "Exporte um backup primeiro. O reinício limpa progresso de missão/campanha neste dispositivo para reentrar na trilha — não apaga arquivos de circuito. Veja o FAQ de Suporte acima para quando usar.",
+  "settings.softlockTipBlurb": "Exporte um backup primeiro. O reinício de trava/softlock apaga progresso de missão/campanha neste aparelho para reentrar na trilha — não apaga circuitos. Dispositivo Vivo apagado? Rode a sim ou restaure a placa inicial antes de apagar. FAQ de Suporte primeiro.",
   "status.focusAuto": "Automático",
   "home.eyebrow": "Do CMOS a CPUs · local primeiro",
   "share.localFirst": "Local primeiro: exportações baixam neste aparelho. Ainda sem galeria na nuvem — ideal para labs offline no Deck.",

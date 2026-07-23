@@ -9952,6 +9952,22 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               </div>
             </div>
           </Show>
+          <Show when={tool() === "place" && !armedFoundryMod() && !pausedStudio()}>
+            <div
+              class="pointer-events-none absolute left-1/2 top-3 z-30 max-w-[min(22rem,calc(100%-2rem))] -translate-x-1/2"
+              data-place-mode-banner
+              role="status"
+            >
+              <div class="rounded-xl border border-violet-400/40 bg-violet-950/90 px-3 py-2 text-center shadow-lg backdrop-blur-sm">
+                <div class="text-[11px] font-700 tracking-wide text-violet-100" data-place-mode-goal>
+                  {t("chrome.placeModeGoal", localeId())}
+                </div>
+                <div class="mt-0.5 text-[10px] leading-snug text-violet-50/90" data-place-mode-blurb>
+                  {t("chrome.placeModeBlurb", localeId())}
+                </div>
+              </div>
+            </div>
+          </Show>
 
 
 <div
