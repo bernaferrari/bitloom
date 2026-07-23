@@ -82,6 +82,7 @@ Automated coverage:
 - [ ] Demand Dial shows tier labels (Lamp → Computer) and max-demand tip points at Make Chip
 - [ ] Make Chip CTA discoverable after a multi-part clear (or inventory after seal)
 - [ ] Stamp arm highlight / board place works with pad or mouse
+- [ ] After stamp burst completes, Wire tool arms and lamps can light on Living Device
 - [ ] Double-click / Open chip guts enters black-box; Up returns to parent fabric
 - [ ] Inside-chip empty board copy differs from root New board
 - [ ] Factory loop did not cause a critical softlock
