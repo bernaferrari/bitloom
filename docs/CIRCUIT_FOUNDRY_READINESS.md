@@ -29,8 +29,8 @@ pnpm steam:ship-check   # gate1 + spine + deck stamp + readiness
 
 ## Teaching loop (product)
 
-Desire → Predict → Build → Live observe → Test structure → Transfer (Blueprint) → Own module  
-(`requirePrediction` before Test structure; fail vectors + stuck helper)
+Desire → Predict → Build → Live observe (Living Device) → Test structure → Transfer (Blueprint) → Make Chip / stamp  
+(`requirePrediction` before Test structure; fail vectors + stuck helper; Demand Dial is optional pressure)
 
 ## Internal certificate thresholds
 

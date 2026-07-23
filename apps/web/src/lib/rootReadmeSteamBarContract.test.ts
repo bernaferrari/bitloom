@@ -18,8 +18,8 @@ describe("root README Steam + MIT honesty", () => {
     expect(readme).toMatch(/SUPPORT_FAQ|Support FAQ/);
     expect(readme).toMatch(/In-app|in-app|collapsed|Show answers/i);
     expect(readme).toMatch(/#support/);
-    expect(readme).toMatch(/294\+|stranger-quality/);
-    expect(readme).toMatch(/838\+|gate1:smoke/);
+    expect(readme).toMatch(/309\+|stranger-quality/);
+    expect(readme).toMatch(/850\+|gate1:smoke/);
     expect(readme).toMatch(/apps\/desktop\/steam\/README/);
     const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
     expect(pkg.scripts?.["steam:ship-check"]).toMatch(/gate1-smoke/);

@@ -406,6 +406,7 @@ try {
     "apps/web/src/lib/labFrameI18nContract.test.ts",
     "apps/web/src/lib/storeFactoryPitchContract.test.ts",
     "apps/web/src/lib/welcomeFactoryPitchContract.test.ts",
+    "apps/web/src/lib/qualityBarFactoryLoopContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
@@ -635,7 +636,7 @@ try {
 try {
   if (exists("apps/web/docs/STEAM_MIT_QUALITY_BAR.md")) {
     const qb = read("apps/web/docs/STEAM_MIT_QUALITY_BAR.md");
-    if (/838\+/.test(qb) && /1488\+/.test(qb) && /294\+/.test(qb) && /readyForNinetyPlusClaim/.test(qb) && /In-app support FAQ|supportFaqInAppContract/.test(qb)) {
+    if (/85\d\+/.test(qb) && /15[4-9]\d\+/.test(qb) && /3\d{2}\+/.test(qb) && /readyForNinetyPlusClaim/.test(qb) && /In-app support FAQ|supportFaqInAppContract/.test(qb) && /Make Chip|Living Device/.test(qb)) {
       ok.push("STEAM_MIT quality bar snapshot current");
     } else {
       warnings.push("STEAM_MIT quality bar snapshot stale vs automated spine");

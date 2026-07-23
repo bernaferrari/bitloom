@@ -35,6 +35,10 @@ Ops narrative: [`README.md`](./README.md) in this folder.
 - [x] Smoke: Home + Settings Support is **collapsed** by default; expand “Show answers” / “Mostrar respostas” — lists softlock / Test structure / exam / Deck / MIT (contracts)
 - [x] Smoke: open `/#support` expands Home Support FAQ (contracts)
 - [x] Support sits **above** Home reset and Settings softlock controls (contracts)
+- [x] Store EN/pt-BR pitch Living Device / Demand Dial / Make Chip (`storeFactoryPitchContract`)
+- [x] In-app Support FAQ includes factory item (Living Device / Make Chip)
+- [x] Stranger panel first-30 checks Living Device + demand + Make Chip
+- [x] Welcome chrome sells factory loop (`welcomeFactoryPitchContract`)
 
 ## Humans (required for 90%+ claims)
 

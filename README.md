@@ -86,9 +86,9 @@ Teaching spine is **in-repo product-complete** (Gate-1 → pipeline). Steam **90
 |---|---|
 | Lab coaches locale (pt-BR) | 38/38 + dock chips/status |
 | Foundry tips | 61/61 missions |
-| Stranger-quality contracts | via `pnpm steam:readiness` (**294+** pack) |
+| Stranger-quality contracts | via `pnpm steam:readiness` (**309+** pack) |
 | Support FAQ | **In-app** Home + Settings **collapsed** (Show answers); deep link `/#support` + depot markdown |
-| gate1 / spine smoke | `pnpm gate1:smoke` (**838+** contract files / **1488+** tests) · `pnpm spine:smoke` |
+| gate1 / spine smoke | `pnpm gate1:smoke` (**850+** contract files / **1545+** tests) · `pnpm spine:smoke` |
 | Steam AppID | **0** until partner sets real ID |
 | Signing / notarization | not configured (`identity: null`) |
 | Deck 2h + stranger N≥10 | human — templates in `apps/desktop/steam/` |
