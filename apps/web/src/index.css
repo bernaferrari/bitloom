@@ -892,6 +892,64 @@ button.cs-home-path:focus-visible,
   font-size: 13px;
   padding: 0.85rem 1rem;
 }
+/* Deck thumb-safe factory chrome */
+[data-deck-mode="true"] .cs-dock {
+  bottom: 1.35rem;
+  transform: translateX(-50%) scale(1.06);
+  transform-origin: bottom center;
+  padding: 0.35rem 0.45rem;
+  gap: 0.2rem;
+}
+[data-deck-mode="true"] .cs-rail-btn {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+[data-deck-mode="true"] .cs-dock-sep {
+  min-height: 2rem;
+}
+/* Living Device: arm-length + clear of bottom thumb zone */
+[data-deck-mode="true"] .cs-living-device {
+  top: 0.55rem;
+  right: 0.55rem;
+  width: min(20rem, calc(100% - 1rem));
+  padding: 0.75rem 0.85rem;
+  font-size: 0.95em;
+}
+[data-deck-mode="true"] .cs-living-matrix {
+  gap: 5px;
+  padding: 0.5rem;
+}
+[data-deck-mode="true"] .cs-living-cell {
+  min-width: 0.65rem;
+  min-height: 0.65rem;
+  border-radius: 3px;
+}
+[data-deck-mode="true"] .cs-living-device__actions .cs-btn,
+[data-deck-mode="true"] [data-demand-raise],
+[data-deck-mode="true"] [data-demand-ease] {
+  min-height: 2.5rem;
+  min-width: 2.5rem;
+}
+/* Keep right-side floating tips above thumb bezel */
+[data-deck-mode="true"] .pointer-events-auto.absolute.bottom-14,
+[data-deck-mode="true"] .pointer-events-auto.absolute.bottom-28 {
+  bottom: 5.5rem;
+}
+[data-deck-mode="true"] .cs-pill.absolute.bottom-4 {
+  bottom: 5.25rem;
+}
+/* Stamp inventory chips already armed — bump for thumbs */
+[data-deck-mode="true"] [data-foundry-stamp-chip] {
+  min-height: 2.75rem;
+  min-width: 3rem;
+  font-size: 0.8rem;
+}
+[data-deck-mode="true"] [data-make-chip],
+[data-deck-mode="true"] [data-fold-module],
+[data-deck-mode="true"] [data-clear-fold-module] {
+  min-height: 2.75rem;
+}
+
 
 
 
