@@ -636,6 +636,7 @@ export type MessageKey =
   | "dock.commentOn"
   | "dock.commentOff"
   | "dock.delete"
+  | "dock.runAria"
   | "dock.run"
     | "sel.actions"
   | "sel.duplicate"
@@ -2019,8 +2020,8 @@ const en: Record<MessageKey, string> = {
   "coach.seq.dDiffersQ": 'D differs from Q — next rising edge will sample the new D into Q.',
   "status.chainWidth": 'Chain',
   "coach.rule.seqEdge": 'Only the rising edge samples. Level while high does not keep tracking D.',
-  "status.simIdle": 'Sim idle',
-  "status.simFrozenNote": 'Sim frozen',
+  "status.simIdle": 'Sim idle — Run to light Living Device lamps',
+  "status.simFrozenNote": 'Sim frozen — Run again to refresh Living Device',
   "status.clockTree": 'Clock tree',
   "status.settledDeltas": 'Settled · {n}Δ',
   "status.oscillationDeltas": 'Oscillation · {n}Δ',
@@ -2203,6 +2204,7 @@ const en: Record<MessageKey, string> = {
   "dock.commentOff": 'Comment mode off',
   "dock.delete": 'Delete',
   "dock.run": 'Run',
+  "dock.runAria": "Run sim — light Living Device lamps (R)",
   "sel.actions": 'Selection actions',
   "sel.duplicate": 'Duplicate',
   "sel.duplicated": 'Duplicated',
@@ -2569,7 +2571,7 @@ const en: Record<MessageKey, string> = {
   "status.verilogFailed": 'Verilog export failed',
   "status.starlarkCopied": 'Starlark generator copied',
   "status.styleCopied": 'Style copied (label/variant)',
-  "status.simFrozen": 'Simulation frozen (F8)',
+  "status.simFrozen": 'Simulation frozen (F8) — Living Device holds last lamps',
   "status.proposalRejected": 'Proposal rejected',
   "status.predLockedAssemble": 'Prediction locked Y=0 — assembling ALU…',
   "status.setupHoldDeskMissing": 'Setup/hold desk missing blueprint',
@@ -3797,8 +3799,8 @@ const ptBR: Record<MessageKey, string> = {
   "coach.seq.dDiffersQ": "D difere de Q — a próxima borda de subida amostra o novo D em Q.",
   "status.chainWidth": "Encadear",
   "coach.rule.seqEdge": "Só a borda de subida amostra. Nível alto não fica rastreando D.",
-  "status.simIdle": "Sim ociosa",
-  "status.simFrozenNote": "Sim congelada",
+  "status.simIdle": "Sim ociosa — rode para acender as lâmpadas do Dispositivo Vivo",
+  "status.simFrozenNote": "Sim congelada — rode de novo para atualizar o Dispositivo Vivo",
   "status.clockTree": "Árvore de clock",
   "status.settledDeltas": "Estável · {n}Δ",
   "status.oscillationDeltas": "Oscilação · {n}Δ",
@@ -3980,6 +3982,7 @@ const ptBR: Record<MessageKey, string> = {
   "dock.commentOff": "Modo comentário off",
   "dock.delete": "Apagar",
   "dock.run": "Rodar",
+  "dock.runAria": "Rodar sim — acender lâmpadas do Dispositivo Vivo (R)",
   "sel.actions": "Ações da seleção",
   "sel.duplicate": "Duplicar",
   "sel.duplicated": "Duplicado",
@@ -4346,7 +4349,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.verilogFailed": "Falha ao exportar Verilog",
   "status.starlarkCopied": "Gerador Starlark copiado",
   "status.styleCopied": "Estilo copiado (rótulo/variante)",
-  "status.simFrozen": "Simulação congelada (F8)",
+  "status.simFrozen": "Simulação congelada (F8) — o Dispositivo Vivo mantém as últimas lâmpadas",
   "status.proposalRejected": "Proposta rejeitada",
   "status.predLockedAssemble": "Previsão travada Y=0 — montando ALU…",
   "status.setupHoldDeskMissing": "Mesa setup/hold sem esqueleto",

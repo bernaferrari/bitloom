@@ -12281,8 +12281,10 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             <div class="cs-dock-sep" aria-hidden="true" />
             <button
               type="button"
-              title={`${t("dock.run", localeId())} (R)`}
-              aria-label={t("dock.run", localeId())}
+              data-dock-run
+              title={t("dock.runAria", localeId())}
+              aria-label={t("dock.runAria", localeId())}
+              data-dock-run-label={t("dock.run", localeId())}
               class="cs-rail-btn text-primary"
               onClick={() => runSim()}
             >

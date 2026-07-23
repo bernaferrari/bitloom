@@ -78,6 +78,7 @@ Automated coverage:
 
 ### Human Deck — factory loop feel (still required for 90%+)
 - [ ] Living Device visible on first light; LED glow readable at arm length
+- [ ] Run (R) / auto-sim after wire lights Living Device fabric
 - [ ] Demand Dial / empty sockets understandable without facilitator
 - [ ] Demand Dial shows tier labels (Lamp → Computer) and max-demand tip points at Make Chip
 - [ ] Make Chip CTA discoverable after a multi-part clear (or inventory after seal)
