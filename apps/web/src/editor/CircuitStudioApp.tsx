@@ -12237,11 +12237,33 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     data-pause-settings
                     onClick={() => {
                       setPausedStudio(false);
-                      setSettingsSupportOpen(true);
+                      setSettingsSupportOpen(false);
                       setSettingsOpen(true);
                     }}
                   >
                     {t("rail.settings", localeId())}
+                  </button>
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--sm w-full"
+                    data-pause-support
+                    onClick={() => {
+                      setPausedStudio(false);
+                      setSettingsSupportOpen(true);
+                      setSettingsOpen(true);
+                      setStatus(t("status.openSupportFaq", localeId()));
+                      queueMicrotask(() => {
+                        try {
+                          document
+                            .querySelector<HTMLElement>("[data-settings-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      });
+                    }}
+                  >
+                    {t("pause.supportFaq", localeId())}
                   </button>
                   <a
                     class="cs-btn cs-btn--ghost cs-btn--sm w-full text-center"

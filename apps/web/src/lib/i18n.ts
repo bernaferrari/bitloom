@@ -601,6 +601,7 @@ export type MessageKey =
   | "pause.body"
   | "pause.deck"
   | "pause.resume"
+  | "pause.supportFaq"
   | "pause.settings"
   | "pause.aria"
     | "banner.offlineAria"
@@ -1031,6 +1032,7 @@ export type MessageKey =
   | "status.predictFirstLock"
   | "status.openCmosFirst"
   | "status.offlineBackupHint"
+  | "status.openSupportFaq"
   | "status.openedCmos"
   | "status.inverterOpenCmos"
   | "status.pngDownloaded"
@@ -2195,6 +2197,7 @@ const en: Record<MessageKey, string> = {
   "pause.body": 'Hotkeys locked. Resume to keep shaping signals on Living Device.',
   "pause.deck": ' Deck: Start toggles pause · Living Device loop stays the same.',
   "pause.resume": 'Resume',
+  "pause.supportFaq": "Support FAQ · softlock / Test / MIT honesty",
   "pause.settings": 'Settings',
   "pause.aria": 'Paused · Living Device studio',
   "banner.offlineAria": 'Offline',
@@ -2563,6 +2566,7 @@ const en: Record<MessageKey, string> = {
   "status.predictFirstLock": 'Predict first — lock Y for the first row, then Test structure (Living Device will mirror the lamps)',
   "status.openCmosFirst": 'Open CMOS depth first — double-click the NOT gate (pMOS/nMOS) · Living Device still shows Y as light',
   "status.offlineBackupHint": "Offline — export a local backup before switching machines · Living Device progress stays on this device",
+  "status.openSupportFaq": "Support FAQ open · Living Device self-rescue without a facilitator",
   "status.openedCmos": 'Opened device depth (CMOS forge) — pMOS up, nMOS down · Living Device Y still the lamp truth',
   "status.inverterOpenCmos": 'Inverter wired — open CMOS depth next · Living Device Y is lit',
   "status.pngDownloaded": 'PNG downloaded · Living Device lamps travel with proof',
@@ -3993,6 +3997,7 @@ const ptBR: Record<MessageKey, string> = {
   "pause.body": "Atalhos travados. Retome para continuar moldando sinais no Dispositivo Vivo.",
   "pause.deck": " Deck: Start alterna a pausa · o loop do Dispositivo Vivo é o mesmo.",
   "pause.resume": "Continuar",
+  "pause.supportFaq": "FAQ de Suporte · trava / Teste / honestidade MIT",
   "pause.settings": "Ajustes",
   "pause.aria": "Pausado · studio do Dispositivo Vivo",
   "banner.offlineAria": "Offline (sem conexão)",
@@ -4360,6 +4365,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.predictFirstLock": "Preveja primeiro — trave Y da primeira linha e Teste a estrutura (o Dispositivo Vivo espelha as lâmpadas)",
   "status.openCmosFirst": "Abra a profundidade CMOS primeiro — clique duplo no NOT (pMOS/nMOS) · o Dispositivo Vivo ainda mostra Y como luz",
   "status.offlineBackupHint": "Offline — exporte um backup local antes de trocar de máquina · o progresso do Dispositivo Vivo fica neste aparelho",
+  "status.openSupportFaq": "FAQ de Suporte aberto · resgate no Dispositivo Vivo sem facilitador",
   "status.openedCmos": "Profundidade do dispositivo aberta (forja CMOS) — pMOS sobe, nMOS desce · Y no Dispositivo Vivo ainda é a verdade da lâmpada",
   "status.inverterOpenCmos": "Inversor ligado — abra a profundidade CMOS em seguida · Y no Dispositivo Vivo está aceso",
   "status.pngDownloaded": "PNG baixado · lâmpadas do Dispositivo Vivo viajam com a prova",

@@ -12,7 +12,7 @@ node scripts/steam-readiness.mjs
 ```
 
 Expect:
-- gate1 smoke exit 0
+- gate1 smoke exit 0 (currently ~971 files / ~1666 tests — floors rise)
 - readiness: `foundry tip coverage 61/61` (or current mission count) in OK
 - readiness: `lab coaches locale-complete 38/38` (or current coach count) in OK
 - readiness: `stranger-quality contracts` pack all present
@@ -20,6 +20,31 @@ Expect:
 - optional: `node scripts/deck-preflight-stamp.mjs` → paste stamp into sign-off footer
 
 Human Deck rows below still required for any 90%+ claim.
+
+## Software-backed map (gate1 / stranger contracts)
+
+These behaviors are **implemented and contract-tested**. Keep the human `[ ]` rows above for Deck *feel*, but do not treat missing product code as the gap:
+
+| Deck theme | Evidence (repo) |
+|------------|-----------------|
+| Offline badge + local progress | `data-offline` / `data-offline-studio` + `focusOfflineBackup` |
+| Mute clear chime | `muteSimSound` → `playClearFanfare({ muted })` |
+| UI scale 130/150 arm-length | `uiScale.ts` → `html[data-ui-scale]` |
+| Reduce motion master | `reduceMotion.ts` → `html[data-reduce-motion]` |
+| Track BUILD/RUN/EXPLAIN | `data-mission-track`, home `data-home-still-required-track` |
+| Fail toast + vectors + Why | `askWhyOnFail`, `data-fail-vector`, causal drivers |
+| Make Chip / stamp → wire | `shouldOfferFold`, `status.stampDone` + `setTool("wire")` |
+| RV assemble honesty | spine labels + Core lab Sum 1..3 (not a finished core) |
+| Stage unlock titles | `data-stage-toast-unlocks` |
+| Pause → Support FAQ | `data-pause-support` → Settings support details |
+| Home Support above reset | `data-home-support` before `data-reset-progress` |
+| Controller tip once | `circuit-studio.padTip` + `data-controller-tip-once` |
+| Local backup export/import | `data-backup-export` / `data-backup-import` |
+| Board Foundry | Optional endgame only — `docs/BOARD_FOUNDRY_ENDGAME.md` |
+
+**Still human-only for 90%+:** Deck 2h soak, stranger panel N≥10, Steam AppID, mac/Windows signing.
+
+
 
 Software-complete support/store items are checked in `apps/desktop/steam/SHIP_CHECKLIST.md`; AppID, signing, Deck 2h soak, and stranger N≥10 remain human/partner.
 
