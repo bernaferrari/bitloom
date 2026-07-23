@@ -120,11 +120,11 @@ export function cacheStats(
     amatBlurb:
       total === 0
         ? pt
-          ? "AMAT = hit + missRate×penalidade — rode acessos para medir."
-          : "AMAT = hit + missRate×penalty — run accesses to measure."
+          ? "AMAT = hit + missRate×penalidade no Dispositivo Vivo — rode acessos para medir."
+          : "AMAT = hit + missRate×penalty on Living Device — run accesses to measure."
         : pt
-          ? `AMAT ≈ ${am} ciclos (hit=${hitTime}, missRate=${mr}%, penalidade=${missPenalty}).`
-          : `AMAT ≈ ${am} cycles (hit=${hitTime}, missRate=${mr}%, penalty=${missPenalty}).`,
+          ? `AMAT ≈ ${am} ciclos no Dispositivo Vivo (hit=${hitTime}, missRate=${mr}%, penalidade=${missPenalty}).`
+          : `AMAT ≈ ${am} cycles on Living Device (hit=${hitTime}, missRate=${mr}%, penalty=${missPenalty}).`,
   };
 }
 
@@ -138,16 +138,16 @@ export function buildCacheSnap(opts: {
   const pt = opts.locale === "pt-BR";
   const st = cacheStats(opts.hits, opts.misses, { locale: opts.locale });
   let blurb = pt
-    ? "Mapeamento direto: o índice escolhe a única linha que pode guardar o bloco; o compare de tag decide hit."
-    : "Direct-mapped: index picks the only line that may hold a block; tag compare decides hit.";
+    ? "Mapeamento direto: o índice escolhe a única linha; o compare de tag decide hit no Dispositivo Vivo."
+    : "Direct-mapped: index picks the only line; tag compare decides hit on Living Device.";
   if (opts.last) {
     blurb = opts.last.hit
       ? pt
-        ? `Último addr ${opts.last.addr} → HIT @ linha ${opts.last.index} (tag ${opts.last.tag}).`
-        : `Last addr ${opts.last.addr} → HIT @ line ${opts.last.index} (tag ${opts.last.tag}).`
+        ? `Último addr ${opts.last.addr} → HIT @ linha ${opts.last.index} no Dispositivo Vivo (tag ${opts.last.tag}).`
+        : `Last addr ${opts.last.addr} → HIT @ line ${opts.last.index} on Living Device (tag ${opts.last.tag}).`
       : pt
-        ? `Último addr ${opts.last.addr} → MISS @ linha ${opts.last.index} (tag pedida ${opts.last.tag}).`
-        : `Last addr ${opts.last.addr} → MISS @ line ${opts.last.index} (wanted tag ${opts.last.tag}).`;
+        ? `Último addr ${opts.last.addr} → MISS @ linha ${opts.last.index} no Dispositivo Vivo (tag pedida ${opts.last.tag}).`
+        : `Last addr ${opts.last.addr} → MISS @ line ${opts.last.index} on Living Device (wanted tag ${opts.last.tag}).`;
   }
   return {
     lines: opts.lines,
@@ -158,7 +158,7 @@ export function buildCacheSnap(opts: {
     amat: st.amat,
     amatBlurb: st.amatBlurb,
     blurb,
-    title: pt ? "Cache DM · 4 linhas" : "DM cache · 4 lines",
+    title: pt ? "Cache DM · 4 linhas · hit/miss" : "DM cache · 4 lines · hit/miss",
   };
 }
 

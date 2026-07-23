@@ -54,6 +54,7 @@ These behaviors are **implemented and contract-tested**. Keep the human `[ ]` ro
 | Ring token + VALID/READY + regfile | `ringCoach` one-hot; `handshakeCoach` fire/stall; `regfileCoach` SEL mux |
 | CPI hazards + single-cycle datapath | `cpiCoach` stalls; `datapathCoach` add/lw/sw/beq on Living Device |
 | ROM LUT + RV decode/PC + twos bits | `romCoach` wired truth; `rvCoach` NEXT; `bitsCoach` twos complement |
+| DM cache hit/miss + voltage levels | `cacheCoach` tag/AMAT; `voltageCoach` VIL/VIH contract on Living Device |
 | Lab coach Living Device face | `LabCoachDock` `faceLiving` suffix |
 | Deck mode global | `html[data-deck-mode]` via `applyDeckMode` |
 | Demand max → Make Chip | `data-demand-max-tip` |

@@ -61,20 +61,20 @@ export function buildVoltageSnap(opts: {
   const comp = canCompose(spec, receiver);
 
   let blurb = pt
-    ? "Níveis digitais são um contrato: receptores definem VIL/VIH; drivers prometem VOL/VOH."
-    : "Digital levels are a contract: receivers define VIL/VIH; drivers promise VOL/VOH.";
+    ? "Níveis digitais são um contrato no Dispositivo Vivo: receptores definem VIL/VIH; drivers prometem VOL/VOH."
+    : "Digital levels are a contract on Living Device: receivers define VIL/VIH; drivers promise VOL/VOH.";
   if (cls === "invalid") {
     blurb = pt
-      ? `${v.toFixed(1)}V é proibido nesta família — não é 0 nem 1 legal no pino de entrada.`
-      : `${v.toFixed(1)}V is forbidden for this family — not a legal 0 or 1 at the input pin.`;
+      ? `${v.toFixed(1)}V é proibido nesta família — não é 0 nem 1 legal no Dispositivo Vivo.`
+      : `${v.toFixed(1)}V is forbidden for this family — not a legal 0 or 1 on Living Device.`;
   } else if (cls === "valid0") {
     blurb = pt
-      ? `${v.toFixed(1)}V ≤ VIL=${spec.vilMax}V → 0 válido. NML=${nml}V de margem de ruído acima de VOL.`
-      : `${v.toFixed(1)}V ≤ VIL=${spec.vilMax}V → valid 0. NML=${nml}V of noise room above VOL.`;
+      ? `${v.toFixed(1)}V ≤ VIL=${spec.vilMax}V → 0 válido no Dispositivo Vivo. NML=${nml}V acima de VOL.`
+      : `${v.toFixed(1)}V ≤ VIL=${spec.vilMax}V → valid 0 on Living Device. NML=${nml}V noise room above VOL.`;
   } else {
     blurb = pt
-      ? `${v.toFixed(1)}V ≥ VIH=${spec.vihMin}V → 1 válido. NMH=${nmh}V de margem de ruído abaixo de VOH.`
-      : `${v.toFixed(1)}V ≥ VIH=${spec.vihMin}V → valid 1. NMH=${nmh}V of noise room below VOH.`;
+      ? `${v.toFixed(1)}V ≥ VIH=${spec.vihMin}V → 1 válido no Dispositivo Vivo. NMH=${nmh}V abaixo de VOH.`
+      : `${v.toFixed(1)}V ≥ VIH=${spec.vihMin}V → valid 1 on Living Device. NMH=${nmh}V noise room below VOH.`;
   }
   if (!comp.ok) {
     const reason0 = comp.reasons[0] ?? "";
@@ -83,7 +83,7 @@ export function buildVoltageSnap(opts: {
           .replace("high level not recognized.", "nível alto não reconhecido.")
           .replace("low level not recognized.", "nível baixo não reconhecido.")
       : reason0;
-    blurb += pt ? " Aviso de composição: " + reason : " Compose warn: " + reason;
+    blurb += pt ? " Aviso de composição no Dispositivo Vivo: " + reason : " Compose warn on Living Device: " + reason;
   }
 
   const probes = [

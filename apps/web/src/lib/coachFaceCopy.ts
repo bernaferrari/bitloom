@@ -2,6 +2,13 @@
 import type { LocaleId } from "./i18n";
 
 const PT: Record<string, string> = {
+  "Direct-mapped: index picks the only line; tag compare decides hit on Living Device.": "Mapeamento direto: o índice escolhe a única linha; o compare de tag decide hit no Dispositivo Vivo.",
+  "Mapeamento direto: o índice escolhe a única linha; o compare de tag decide hit no Dispositivo Vivo.": "Mapeamento direto: o índice escolhe a única linha; o compare de tag decide hit no Dispositivo Vivo.",
+  "Digital levels are a contract on Living Device: receivers define VIL/VIH; drivers promise VOL/VOH.": "Níveis digitais são um contrato no Dispositivo Vivo: receptores definem VIL/VIH; drivers prometem VOL/VOH.",
+  "Níveis digitais são um contrato no Dispositivo Vivo: receptores definem VIL/VIH; drivers prometem VOL/VOH.": "Níveis digitais são um contrato no Dispositivo Vivo: receptores definem VIL/VIH; drivers prometem VOL/VOH.",
+  "AMAT = hit + missRate×penalty on Living Device — run accesses to measure.": "AMAT = hit + missRate×penalidade no Dispositivo Vivo — rode acessos para medir.",
+  "AMAT = hit + missRate×penalidade no Dispositivo Vivo — rode acessos para medir.": "AMAT = hit + missRate×penalidade no Dispositivo Vivo — rode acessos para medir.",
+
   "ROM/LUT: address selects a row; data out is wired truth on Living Device — FPGA fabric is LUTs.": "ROM/LUT: endereço escolhe a linha; data out é verdade fio no Dispositivo Vivo — fabric FPGA é LUTs.",
   "ROM/LUT: endereço escolhe a linha; data out é verdade fio no Dispositivo Vivo — fabric FPGA é LUTs.": "ROM/LUT: endereço escolhe a linha; data out é verdade fio no Dispositivo Vivo — fabric FPGA é LUTs.",
   "Decode is a control mux on Living Device: opcode/funct pick the datapath operation.": "Decode é um mux de controle no Dispositivo Vivo: opcode/funct escolhe a operação do datapath.",
