@@ -40,47 +40,47 @@ const EN: SupportFaqItem[] = [
   {
     id: "progress",
     q: "Progress disappeared?",
-    a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only.",
+    a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only. Living Device spine and sealed chips travel with the backup file.",
   },
   {
     id: "crash",
     q: "Studio crashed or froze?",
-    a: "Retry first — board state is often still local. Desktop writes userData/crashes.jsonl. Softlock reset is last resort; export a backup when Studio opens.",
+    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl. Softlock reset is last resort; export a backup when Studio opens.",
   },
   {
     id: "exam",
     q: "Exam failed?",
-    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, or return Home — labs stay open.",
+    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, or return Home — Living Device labs stay open.",
   },
   {
     id: "deck",
     q: "Steam Deck controls feel wrong?",
-    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime. Keyboard: ? keymap; Esc closes panels. This FAQ lives in Settings too.",
+    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime. Living Device stays top-right; Demand Dial + Make Chip seal the factory loop. Keyboard: ? keymap; Esc closes panels. This FAQ lives in Settings too.",
   },
   {
     id: "mit",
     q: "Is this official MIT software?",
-    a: "No. Signal Foundry aligns with public 6.1910-style topics. Not MIT credit, endorsement, or partnership.",
+    a: "No. Signal Foundry aligns with public 6.1910-style topics on Living Device labs. Not MIT credit, endorsement, or partnership.",
   },
   {
     id: "pathChoice",
     q: "What happens after the Gate-1 exam?",
-    a: "Pick an architecture path (or logic craft). It deepens labs — not a permanent lock. Path transfer quizzes check the new depth; Home Support FAQ stays available.",
+    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — not a permanent lock. Path transfer quizzes check the new depth; Home Support FAQ stays available.",
   },
   {
     id: "achievements",
     q: "Do achievements need Steam online?",
-    a: "No. They unlock locally and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot.",
+    a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot.",
   },
   {
     id: "language",
     q: "How do I switch to Portuguese?",
-    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, and this FAQ follow the locale.",
+    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device chrome, and this FAQ follow the locale.",
   },
   {
     id: "emptyEndgame",
     q: "Spine done — now what?",
-    a: "Pick an architecture path, run electives, open Arch layers, or import a Logisim .circ. Empty free-play is optional sandbox.",
+    a: "Pick an architecture path, run electives, open Arch layers, or import a Logisim .circ onto Living Device fabric. Empty free-play is optional sandbox — physics still holds.",
   },
 ];
 
@@ -99,39 +99,39 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   progress: {
     q: "Progresso sumiu?",
-    a: "Baixe backup em Ajustes antes de limpar o SO. No desktop os arquivos ficam offline; na web só neste perfil do navegador.",
+    a: "Baixe backup em Ajustes antes de limpar o SO. No desktop os arquivos ficam offline; na web só neste perfil do navegador. O eixo do Dispositivo Vivo e chips selados viajam no arquivo de backup.",
   },
   crash: {
     q: "Studio travou ou crashou?",
-    a: "Tente de novo primeiro — o estado da placa costuma continuar local. No desktop há userData/crashes.jsonl. Reset de trava/softlock é último recurso; exporte backup quando o Studio abrir.",
+    a: "Tente de novo primeiro — o estado da placa do Dispositivo Vivo costuma continuar local. No desktop há userData/crashes.jsonl. Reset de trava/softlock é último recurso; exporte backup quando o Studio abrir.",
   },
   exam: {
     q: "Exame reprovado?",
-    a: "É selo de prontidão, não trava dura. Tente de novo, pratique domínios fracos ou volte ao Início — labs ficam abertos.",
+    a: "É selo de prontidão, não trava dura. Tente de novo, pratique domínios fracos ou volte ao Início — labs do Dispositivo Vivo ficam abertos.",
   },
   deck: {
     q: "Controles no Steam Deck estranhos?",
-    a: "Ajustes → conforto Deck (alvos maiores), Reduzir movimento, Silenciar sino de clear. Teclado: ? para o mapa de teclas; Esc fecha painéis. Este FAQ também fica em Ajustes.",
+    a: "Ajustes → conforto Deck (alvos maiores), Reduzir movimento, Silenciar sino de clear. O Dispositivo Vivo fica no canto superior direito; demanda + Make Chip selam o loop de fábrica. Teclado: ? para o mapa; Esc fecha painéis. Este FAQ também fica em Ajustes.",
   },
   mit: {
     q: "Isto é software oficial do MIT?",
-    a: "Não. O Signal Foundry alinha tópicos públicos estilo 6.1910. Não é crédito, endosso ou parceria do MIT.",
+    a: "Não. O Signal Foundry alinha tópicos públicos estilo 6.1910 nos labs do Dispositivo Vivo. Não é crédito, endosso ou parceria do MIT.",
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1?",
-    a: "Escolha um caminho de arquitetura (ou ofício lógico). Aprofunda labs — não é trava permanente. Quizzes de transferência checam a nova profundidade; o FAQ de Suporte no Início continua disponível.",
+    a: "Escolha um caminho de arquitetura (ou ofício lógico). Aprofunda labs no Dispositivo Vivo — não é trava permanente. Quizzes de transferência checam a nova profundidade; o FAQ de Suporte no Início continua disponível.",
   },
   achievements: {
     q: "Conquistas precisam da Steam online?",
-    a: "Não. Elas desbloqueiam localmente e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot.",
+    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot.",
   },
   language: {
     q: "Como mudar para português?",
-    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões e este FAQ seguem o idioma.",
+    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, cromo do Dispositivo Vivo e este FAQ seguem o idioma.",
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora?",
-    a: "Escolha um caminho de arquitetura, rode eletivas, abra camadas Arq ou importe um .circ do Logisim. Jogo livre vazio é área livre opcional.",
+    a: "Escolha um caminho de arquitetura, rode eletivas, abra camadas Arq ou importe um .circ do Logisim no tecido do Dispositivo Vivo. Jogo livre vazio é área livre opcional — a física ainda vale.",
   },
 };
 

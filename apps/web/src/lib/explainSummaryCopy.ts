@@ -8,9 +8,10 @@ import type { LocaleId } from "./i18n";
  * Prefer phrase-level replacements over bare word swaps (`is`/`from`) that mangle prose.
  */
 export function explainSummaryCopy(summary: string, locale: LocaleId): string {
-  if (locale !== "pt-BR" || !summary) return summary;
+  if (!summary) return summary;
   let s = summary;
-  const pairs: [RegExp, string][] = [
+  if (locale === "pt-BR") {
+    const pairs: [RegExp, string][] = [
     // Long / specific phrases first
     [
       /\bwith no recorded drivers — floating or not yet settled\./gi,
@@ -50,5 +51,10 @@ export function explainSummaryCopy(summary: string, locale: LocaleId): string {
     [/\bnone\b/g, "nenhum"],
   ];
   for (const [re, rep] of pairs) s = s.replace(re, rep);
+  }
+  // PT Why panel: keep fabric honesty if humanize did not already stamp it.
+  if (locale === "pt-BR" && !/Dispositivo Vivo/i.test(s)) {
+    s = `${s.replace(/[.\s]+$/, "")} · no Dispositivo Vivo`;
+  }
   return s;
 }
