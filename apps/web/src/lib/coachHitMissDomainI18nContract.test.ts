@@ -19,7 +19,7 @@ describe("coach HIT/MISS + domain labels i18n", () => {
     expect(t("coach.domain.abs", "pt-BR")).toMatch(/abstra/i);
     expect(t("coach.domain.path", "pt-BR")).toMatch(/caminho|path/i);
     // dock still routes cache face through localizeCoachFace
-    expect(dock).toMatch(/localizeCoachFace\("HIT"/);
-    expect(dock).toMatch(/localizeCoachFace\("MISS"/);
+    expect(dock).toMatch(/faceLiving\("HIT"/);
+    expect(dock).toMatch(/faceLiving\("MISS"/);
   });
 });

@@ -24,6 +24,6 @@ describe("lab coach locale completeness", () => {
     // Dock must thread locale into snapshot builders (not only face-wrap)
     expect(dock).toMatch(/localeId\(\)/);
     expect(dock.match(/localeId\(\)/g)!.length).toBeGreaterThan(40);
-    expect(dock).toMatch(/localizeCoachFace\(/);
+    expect(dock).toMatch(/faceLiving\(/);
   });
 });

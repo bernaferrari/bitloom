@@ -32,7 +32,7 @@ describe("datapath coach i18n", () => {
 
     // face fallback still works if EN title leaks
     expect(localizeCoachFace("R-type ADD", "pt-BR")).toMatch(/ADD|tipo R/i);
-    expect(dock).toMatch(/localizeCoachFace\(dpSnap\(\)!\.title/);
-    expect(dock).toMatch(/localizeCoachFace\(dpSnap\(\)!\.ctrlLine/);
+    expect(dock).toMatch(/faceLiving\(dpSnap\(\)!\.title/);
+    expect(dock).toMatch(/faceLiving\(dpSnap\(\)!\.ctrlLine/);
   });
 });

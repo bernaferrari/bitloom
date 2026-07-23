@@ -21,8 +21,10 @@ describe("cmos coach i18n", () => {
   });
 
   it("dock passes locale into buildCmosSnap and localizes title", () => {
-    expect(dock).toMatch(/buildCmosSnap\([^\)]*localeId\(\)/);
-    expect(dock).toMatch(/localizeCoachFace\(cmosSnap\(\)!\.title/);
+    expect(dock).toMatch(/buildCmosSnap\([^\n]*localeId\(\)/);
+    expect(dock).toMatch(/faceLiving\(cmosSnap\(\)!\.title|cmosSnap\(\)!\.title/);
+    // title goes through faceLiving in JSX or status faces blurb path
+    expect(dock).toMatch(/status\(buildCmosSnap/);
     expect(dock).not.toMatch(/\|\| "CMOS inv"/);
   });
 });

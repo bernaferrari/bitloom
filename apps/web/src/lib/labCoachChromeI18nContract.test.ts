@@ -10,14 +10,14 @@ const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("lab coach chrome i18n", () => {
   it("titles and takeaways go through localizeCoachFace", () => {
-    expect(dock).toMatch(/localizeCoachFace\(bitsSnap\(\)!\.title/);
-    expect(dock).toMatch(/localizeCoachFace\(kmapSnap\(\)!\.title/);
-    expect(dock).toMatch(/localizeCoachFace\(voltSnap\(\)!\.title/);
-    expect(dock).toMatch(/localizeCoachFace\(runSnap\(\)!\.takeaway/);
-    expect(dock).toMatch(/localizeCoachFace\(suSnap\(\)!\.takeaway/);
-    expect(dock).toMatch(/localizeCoachFace\(dpSnap\(\)!\.takeaway/);
-    expect(dock).toMatch(/localizeCoachFace\(hdlSnap\(\)!\.takeaway/);
-    expect(dock).toMatch(/localizeCoachFace\(microSnap\(\)!\.takeaway/);
+    expect(dock).toMatch(/faceLiving\(bitsSnap\(\)!\.title/);
+    expect(dock).toMatch(/faceLiving\(kmapSnap\(\)!\.title/);
+    expect(dock).toMatch(/faceLiving\(voltSnap\(\)!\.title/);
+    expect(dock).toMatch(/faceLiving\(runSnap\(\)!\.takeaway/);
+    expect(dock).toMatch(/faceLiving\(suSnap\(\)!\.takeaway/);
+    expect(dock).toMatch(/faceLiving\(dpSnap\(\)!\.takeaway/);
+    expect(dock).toMatch(/faceLiving\(hdlSnap\(\)!\.takeaway/);
+    expect(dock).toMatch(/faceLiving\(microSnap\(\)!\.takeaway/);
     expect(dock).not.toMatch(/\|\| "Bits"\}/);
     expect(dock).not.toMatch(/\|\| "Volt"\}/);
     expect(localizeCoachFace("Majority", "pt-BR")).toMatch(/Maioria/i);

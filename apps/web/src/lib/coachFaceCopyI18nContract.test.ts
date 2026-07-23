@@ -40,12 +40,12 @@ describe("coach face copy i18n", () => {
 
   it("dock wraps face blurbs through localizeCoachFace", () => {
     const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-    expect(dock).toMatch(/localizeCoachFace/);
+    expect(dock).toMatch(/faceLiving/);
     expect(dock).toMatch(/coachFaceCopy/);
-    expect(dock).toMatch(/localizeCoachFace\([\s\S]*?\.blurb/);
-    expect(dock).not.toMatch(/localizeCoachFace\(localizeCoachFace/);
+    expect(dock).toMatch(/faceLiving\([\s\S]*?\.blurb/);
+    expect(dock).not.toMatch(/faceLiving\(faceLiving/);
     // titles also localized on live faces
-    expect(dock).toMatch(/localizeCoachFace\([\s\S]*?\.title/);
+    expect(dock).toMatch(/faceLiving\([\s\S]*?\.title/);
   });
 
   it("keeps empty safe", () => {

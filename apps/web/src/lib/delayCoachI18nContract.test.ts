@@ -23,8 +23,10 @@ describe("delay coach i18n", () => {
     expect(done.blurb).toMatch(/estabilizou|Seguro/);
   });
 
-  it("dock passes locale into buildDelaySnap", () => {
+  it("dock passes locale into buildDelaySnap; status faces blurb", () => {
     expect(dock).toMatch(/buildDelaySnap\(\{[^}]*locale:\s*localeId\(\)/);
+    expect(dock).toMatch(/status\(buildDelaySnap/);
+    expect(dock).toMatch(/props\.onStatus\?\.\(faceLiving\(m\)\)/);
   });
 
   it("CMOS static blurbs have coachFace PT", () => {

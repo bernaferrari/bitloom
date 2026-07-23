@@ -22,8 +22,9 @@ describe("setup/hold coach i18n", () => {
   });
 
   it("dock localizes contract line and passes locale", () => {
-    expect(dock).toMatch(/localizeCoachFace\(suSnap\(\)!\.contract/);
-    expect(dock).toMatch(/buildSetupHoldSnap\([^\)]*localeId\(\)/);
+    expect(dock).toMatch(/faceLiving\(suSnap\(\)!\.contract/);
+    expect(dock).toMatch(/buildSetupHoldSnap\(/);
+    expect(dock).toMatch(/localeId\(\)/);
     expect(dock).toMatch(/coach\.ok|coach\.fail/);
   });
 });

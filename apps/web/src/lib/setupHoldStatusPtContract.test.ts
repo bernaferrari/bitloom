@@ -19,8 +19,8 @@ const PHASES: ShPhase[] = [
 
 describe("setup/hold status titles PT", () => {
   it("dock localizes buildSetupHoldSnap titles in status()", () => {
-    expect(dock).toMatch(/status\(localizeCoachFace\(buildSetupHoldSnap/);
-    expect(dock).not.toMatch(/status\(buildSetupHoldSnap\(/);
+    expect(dock).toMatch(/status\(buildSetupHoldSnap/);
+    expect(dock).toMatch(/props\.onStatus\?\.\(faceLiving/);
   });
 
   it("every phase title has calm pt-BR face", () => {

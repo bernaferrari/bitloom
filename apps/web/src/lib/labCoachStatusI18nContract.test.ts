@@ -20,13 +20,15 @@ describe("lab coach interactive status i18n", () => {
     expect(t("coach.capturedQ", "pt-BR")).toMatch(/capturado/i);
   });
 
-  it("routes coach status through status() + face localizer", () => {
+  it("routes coach status through status() + faceLiving", () => {
     expect(dock).toMatch(/const status = /);
-    expect(dock).toMatch(/localizeCoachFace\(m, localeId\(\)\)/);
+    expect(dock).toMatch(/props\.onStatus\?\.\(faceLiving\(m\)\)/);
     // only the helper should touch props.onStatus
     expect(dock.split("props.onStatus").length - 1).toBe(1);
     expect(dock).toMatch(/coach\.rfWrote|coach\.rfHold/);
-    expect(dock).toMatch(/localizeCoachFace\(buildCmosSnap|status\(buildCmosSnap/);
+    expect(dock).toMatch(/status\(buildCmosSnap|faceLiving\(buildCmosSnap/);
     expect(dock).toMatch(/buildDelaySnap\(\{[^}]*locale:\s*localeId\(\)/);
+    // no double face inside status()
+    expect(dock).not.toMatch(/status\(faceLiving\(/);
   });
 });

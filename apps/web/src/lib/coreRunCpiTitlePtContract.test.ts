@@ -12,11 +12,9 @@ const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("core run / CPI / micro title PT", () => {
   it("dock localizes core-run takeaway·expect status", () => {
-    expect(dock).toMatch(
-      /status\(localizeCoachFace\(s\.takeaway,\s*localeId\(\)\)/,
-    );
-    expect(dock).toMatch(/localizeCoachFace\(s\.expectLine/);
-    expect(dock).not.toMatch(/status\(s\.takeaway\s*\+/);
+    expect(dock).toMatch(/status\(s\.takeaway \+ " · " \+ s\.expectLine\)/);
+    expect(dock).toMatch(/props\.onStatus\?\.\(faceLiving\(m\)\)/);
+    expect(dock).not.toMatch(/status\(s\.takeaway\)\s*\+/);
   });
 
   it("pt-BR titles and core blurb calm", () => {
@@ -30,14 +28,12 @@ describe("core run / CPI / micro title PT", () => {
     expect(run.takeaway.toLowerCase()).toMatch(/aperte run|rode|core/);
     expect(run.blurb.toLowerCase()).toMatch(/soma|x5|halt|constantes/);
     expect(run.blurb.toLowerCase()).not.toMatch(/screenshot/);
-    // generic core blurb (non-sum demo) avoids EN screenshot loan
     const generic = buildCoreRunSnap({
       demoId: "xor_swap",
       mode: "single",
       ran: false,
       locale: "pt-BR",
     });
-    // xor has its own blurb; force through face map on default EN core blurb
     expect(
       localizeCoachFace(
         "Core Lab runs a tiny RV32I subset — proof is register state, not a screenshot.",

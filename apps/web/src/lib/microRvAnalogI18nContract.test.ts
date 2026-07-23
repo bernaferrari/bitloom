@@ -22,7 +22,7 @@ describe("micro rvAnalog + ISA chrome i18n", () => {
     expect(t("coach.isa.uop", "pt-BR")).toMatch(/µop|uop/i);
     expect(dock).toMatch(/coach\.isa\.x86/);
     expect(dock).toMatch(/coach\.isa\.rv/);
-    expect(dock).toMatch(/localizeCoachFace\(microSnap\(\)!\.rvAnalog/);
+    expect(dock).toMatch(/faceLiving\(microSnap\(\)!\.rvAnalog/);
     expect(dock).not.toMatch(/>\s*x86:\s*\{microSnap/);
     expect(dock).not.toMatch(/>\s*RV:\s*\{microSnap/);
   });

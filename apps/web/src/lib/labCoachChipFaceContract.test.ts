@@ -27,7 +27,7 @@ describe("lab coach chip face i18n", () => {
       "ok",
       "warn",
     ]) {
-      expect(dock, k).toMatch(new RegExp(`localizeCoachFace\\("${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
+      expect(dock, k).toMatch(new RegExp(`faceLiving\\("${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
     }
     expect(localizeCoachFace("PASS", "pt-BR")).toMatch(/PASSOU|PASS/i);
     expect(localizeCoachFace("FAIL", "pt-BR")).toMatch(/FALHOU|FAIL/i);
