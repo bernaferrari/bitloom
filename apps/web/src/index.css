@@ -838,22 +838,40 @@ button.cs-home-path:focus-visible,
 
 
 /* Big Picture / TV text scale */
+/* UI scale on documentElement (Home + Studio). Deck defaults to 130. */
+html[data-ui-scale="115"],
 [data-ui-scale="115"] {
   font-size: 106%;
 }
+html[data-ui-scale="130"],
 [data-ui-scale="130"] {
-  font-size: 112%;
-}
-[data-ui-scale="130"] .cs-tab,
-[data-ui-scale="150"] .cs-tab {
-  min-height: 2rem;
-  padding-inline: 0.75rem;
-}
-[data-ui-scale="150"] {
   font-size: 118%;
 }
+html[data-ui-scale="130"] .cs-tab,
+html[data-ui-scale="150"] .cs-tab,
+[data-ui-scale="130"] .cs-tab,
+[data-ui-scale="150"] .cs-tab {
+  min-height: 2.15rem;
+  padding-inline: 0.8rem;
+}
+html[data-ui-scale="150"],
+[data-ui-scale="150"] {
+  font-size: 128%;
+}
+html[data-ui-scale="150"] .cs-btn,
 [data-ui-scale="150"] .cs-btn {
-  min-height: 2.25rem;
+  min-height: 2.4rem;
+  padding-inline: 0.9rem;
+}
+html[data-ui-scale="130"] .cs-btn,
+[data-ui-scale="130"] .cs-btn {
+  min-height: 2.15rem;
+}
+html[data-ui-scale="130"] .cs-chip,
+html[data-ui-scale="150"] .cs-chip,
+[data-ui-scale="130"] .cs-chip,
+[data-ui-scale="150"] .cs-chip {
+  font-size: 0.95em;
 }
 
 

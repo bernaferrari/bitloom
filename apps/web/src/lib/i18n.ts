@@ -972,6 +972,7 @@ export type MessageKey =
   | "layers.logic"
   | "history.empty"
   | "settings.uiScale"
+  | "settings.uiScaleTip"
   | "ach.savedLocal"
   | "core.title"
   | "core.sumPass"
@@ -2518,6 +2519,7 @@ const en: Record<MessageKey, string> = {
   "layers.viaTipKeys": "cycle floors.",
   "history.empty": 'No versions yet',
   "settings.uiScale": 'UI text scale (Big Picture / TV) · Living Device readable at arm length',
+  "settings.uiScaleTip": "130–150% keeps Living Device chrome readable at arm length (Deck / couch). Canvas zoom is separate (scroll).",
   "ach.savedLocal": 'Saved locally · Living Device progress · Steam mapping later',
   "core.asmAria": 'RV32I assembly',
   "status.grouped": 'Grouped',
@@ -4309,6 +4311,7 @@ const ptBR: Record<MessageKey, string> = {
   "layers.viaTipKeys": "ciclam andares.",
   "history.empty": "Ainda sem versões",
   "settings.uiScale": "Escala de texto da UI (Big Picture / TV) · Dispositivo Vivo legível à distância do braço",
+  "settings.uiScaleTip": "130–150% mantém o chrome do Dispositivo Vivo legível à distância do braço (Deck / sofá). Zoom da tela é separado (scroll).",
   "ach.savedLocal": "Salvo localmente · progresso do Dispositivo Vivo · mapeamento Steam depois",
   "core.asmAria": "Assembly RV32I",
   "status.grouped": "Agrupado",

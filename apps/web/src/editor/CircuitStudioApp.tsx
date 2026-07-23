@@ -216,6 +216,7 @@ import { applyLocalBackup, collectLocalBackup, parseBackupJson } from "../lib/lo
 import { resetLocalProgress } from "../lib/softlockRecovery";
 import { defaultDeckMode, persistDeckMode } from "../lib/deckDetect";
 import { defaultMuteSimSound } from "../lib/muteDefault";
+import { applyUiScale, persistUiScale, readUiScale } from "../lib/uiScale";
 import { playClearFanfare, isUnderBudgetClear, bumpClearStreak, resetClearStreak, clearFanfareLabel, type FanfareKind } from "../lib/clearFanfare";
 import { defaultPerfMode } from "../lib/perfDefault";
 import { pulseHaptic } from "../lib/haptics";
@@ -683,17 +684,17 @@ export function CircuitStudio(props: CircuitStudioProps) {
     typeof localStorage !== "undefined" && localStorage.getItem("circuit-studio.stayOnClear") === "1",
   );
     const [uiScale, setUiScale] = createSignal((() => {
-    if (typeof localStorage === "undefined") return "100";
-    const saved = localStorage.getItem("circuit-studio.uiScale");
-    if (saved) return saved;
-    // Steam Deck / first-run: larger chrome until the player picks a scale.
+    let deck = false;
     try {
-      if (defaultDeckMode()) return "130";
+      deck = defaultDeckMode();
     } catch {
       /* */
     }
-    return "100";
+    const v = readUiScale(undefined, deck);
+    applyUiScale(v);
+    return v;
   })());
+  createEffect(() => applyUiScale(uiScale()));
   const [quitConfirm, setQuitConfirm] = createSignal(false);
   const [deckMode, setDeckMode] = createSignal(defaultDeckMode());
   const [localeId, setLocaleId] = createSignal<LocaleId>(configuredLocale());
@@ -9130,14 +9131,17 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 onChange={(e) => {
                   const v = e.currentTarget.value;
                   setUiScale(v);
-                  try { localStorage.setItem("circuit-studio.uiScale", v); } catch { /* */ }
+                  persistUiScale(v);
                 }}
               >
                 <option value="100">100% — default</option>
                 <option value="115">115% — comfortable</option>
                 <option value="130">130% — Big Picture</option>
-                <option value="150">150% — couch / TV</option>
+                <option value="150">150% — couch / TV / arm length</option>
               </select>
+              <p class="mt-1 text-[10px] leading-snug text-muted-foreground" data-ui-scale-tip>
+                {t("settings.uiScaleTip", localeId())}
+              </p>
             </label>
             <p class="mt-3 text-[10px] leading-snug text-muted-foreground" data-privacy-note>
               Crash notes stay on this device (local ring buffer). Desktop may write userData/crashes.jsonl — nothing is uploaded unless you share it.

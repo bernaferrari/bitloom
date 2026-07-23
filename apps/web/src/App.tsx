@@ -6,6 +6,8 @@ import { Button, Kbd, cn } from "@circuit-studio/ui";
 import { track } from "./lib/analytics";
 import { initTheme } from "./lib/theme";
 import { installGlobalCrashHandlers, markLaunch, isOffline } from "./lib/telemetry";
+import { applyUiScale, readUiScale } from "./lib/uiScale";
+import { defaultDeckMode } from "./lib/deckDetect";
 
 const localeId = () => configuredLocale() as LocaleId;
 
@@ -13,6 +15,11 @@ type Cmd = { id: string; label: string; hint?: string; run: () => void };
 
 export function App(props: RouteSectionProps) {
   initTheme();
+  try {
+    applyUiScale(readUiScale(undefined, defaultDeckMode()));
+  } catch {
+    applyUiScale(readUiScale());
+  }
   const navigate = useNavigate();
   const location = useLocation();
   const [cmdOpen, setCmdOpen] = createSignal(false);
