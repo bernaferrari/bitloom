@@ -60,31 +60,31 @@ export function buildRingSnap(opts: {
   let blurb =
     opts.mode === "ring"
       ? pt
-        ? "Anel: um token circula a cada borda de subida — semeie 100 e ande."
-        : "Ring: one token circulates on each posedge — seed 100 then walk."
+        ? "Anel: um token circula a cada borda no Dispositivo Vivo — semeie 100 e ande."
+        : "Ring: one token circulates each Living Device posedge — seed 100 then walk."
       : pt
-        ? "Shift: cada borda puxa SI em Q0 e anda bits mais fundo (amostra UART)."
-        : "Shift: each edge pulls SI into Q0 and walks bits deeper (UART sample).";
+        ? "Shift: cada borda no Dispositivo Vivo puxa SI em Q0 e anda bits (amostra UART)."
+        : "Shift: each Living Device edge pulls SI into Q0 and walks bits deeper (UART sample).";
   if (opts.mode === "ring") {
     if (!oneHot) {
       blurb =
         pc === 0
           ? pt
-            ? "Zero-hot — anel morreu. Resemeie 100."
-            : "Zero-hot — ring died. Reseed 100."
+            ? "Zero-hot no Dispositivo Vivo — anel morreu. Resemeie 100."
+            : "Zero-hot on Living Device — ring died. Reseed 100."
           : pt
-            ? "Multi-hot — anel corrompido; mutex quebrado. Resemeie."
-            : "Multi-hot — corrupted ring; mutex broken. Reseed.";
+            ? "Multi-hot no Dispositivo Vivo — anel corrompido; mutex quebrado. Resemeie."
+            : "Multi-hot on Living Device — corrupted ring; mutex broken. Reseed.";
     } else {
       const hot = q.findIndex((b) => b === 1);
       blurb = pt
-        ? `Token em Q${hot}. Próxima borda rotaciona one-hot Q0→Q1→Q2→Q0.`
-        : `Token on Q${hot}. Next edge rotates one-hot Q0→Q1→Q2→Q0.`;
+        ? `Token em Q${hot} no Dispositivo Vivo. Próxima borda rotaciona one-hot Q0→Q1→Q2→Q0.`
+        : `Token on Q${hot} on Living Device. Next edge rotates one-hot Q0→Q1→Q2→Q0.`;
     }
   } else {
     blurb = pt
-      ? `SI=${si} · cadeia ${q.join("")}. Borda: Q0←SI, Qi←Q{i-1}.`
-      : `SI=${si} · chain ${q.join("")}. Edge: Q0←SI, Qi←Q{i-1}.`;
+      ? `SI=${si} · cadeia ${q.join("")} no Dispositivo Vivo. Borda: Q0←SI, Qi←Q{i-1}.`
+      : `SI=${si} · chain ${q.join("")} on Living Device. Edge: Q0←SI, Qi←Q{i-1}.`;
   }
   return {
     mode: opts.mode,
@@ -95,11 +95,11 @@ export function buildRingSnap(opts: {
     blurb,
     title: pt
       ? opts.mode === "ring"
-        ? "Contador em anel · 3"
+        ? "Contador em anel · 3 · token"
         : "Shift serial · 3"
       : opts.mode === "ring"
-        ? "Ring counter · 3"
-        : "Serial shift · 3",
+        ? "Ring counter · 3 · token"
+        : "Serial shift · 3 · SI",
     bitsLine,
   };
 }

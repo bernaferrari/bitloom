@@ -69,19 +69,19 @@ export function buildRegfileSnap(opts: {
   let blurb =
     width === 4
       ? pt
-        ? "SEL1,SEL0 escolhem uma de quatro células 1-bit. WE+CLK escreve; Q é mux de leitura 4:1."
-        : "SEL1,SEL0 pick one of four 1-bit cells. WE+CLK writes; Q is a 4:1 read mux."
+        ? "SEL1,SEL0 escolhem uma de quatro células 1-bit no Dispositivo Vivo. WE+CLK escreve; Q é mux 4:1."
+        : "SEL1,SEL0 pick one of four 1-bit cells on Living Device. WE+CLK writes; Q is a 4:1 read mux."
       : pt
-        ? "RF = array de storage + write-enable + mux de leitura. SEL escolhe o slot de Q e de escrita."
-        : "RF = storage array + write enable + read mux. SEL picks the slot for Q and for writes.";
+        ? "RF = storage + WE + mux de leitura no Dispositivo Vivo. SEL escolhe slot de Q e de escrita."
+        : "RF = storage array + write enable + read mux on Living Device. SEL picks the slot for Q and writes.";
   if (opts.we) {
     blurb = pt
-      ? `WE=1 · próxima borda de subida escreve D=${opts.d} no slot ${sel} (sel ${selBits}).`
-      : `WE=1 · next rising edge writes D=${opts.d} into slot ${sel} (sel ${selBits}).`;
+      ? `WE=1 · próxima borda de subida escreve D=${opts.d} no slot ${sel} do Dispositivo Vivo (sel ${selBits}).`
+      : `WE=1 · next rising edge writes D=${opts.d} into Living Device slot ${sel} (sel ${selBits}).`;
   } else {
     blurb = pt
-      ? `WE=0 · hold. Q=${q} do slot ${sel} — leitura por mux, não segunda porta de escrita.`
-      : `WE=0 · hold. Q=${q} from slot ${sel} — mux read, not a second write port.`;
+      ? `WE=0 · hold. Q=${q} do slot ${sel} no Dispositivo Vivo — leitura por mux, não segunda porta de escrita.`
+      : `WE=0 · hold. Q=${q} from Living Device slot ${sel} — mux read, not a second write port.`;
   }
   return {
     width,

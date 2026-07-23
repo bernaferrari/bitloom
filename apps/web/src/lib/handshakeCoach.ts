@@ -36,24 +36,24 @@ export function buildHsSnap(opts: {
   const phase = phaseOf(opts.valid, opts.ready);
   const fire = phase === "transfer";
   let blurb = pt
-    ? "Transferência quando VALID∧READY no mesmo ciclo — senão backpressure segura o dado."
-    : "Transfer when VALID∧READY in the same cycle — else backpressure holds data.";
+    ? "Transferência quando VALID∧READY no mesmo ciclo no Dispositivo Vivo — senão backpressure segura o dado."
+    : "Transfer when VALID∧READY same cycle on Living Device — else backpressure holds data.";
   if (phase === "transfer") {
     blurb = pt
-      ? "FIRE: ambos altos — um ciclo de payload se move. Produtor pode baixar VALID em seguida."
-      : "FIRE: both high — one beat of payload moves. Producer may drop VALID next.";
+      ? "FIRE: VALID∧READY altos — um beat de payload no Dispositivo Vivo. Produtor pode baixar VALID em seguida."
+      : "FIRE: both high — one beat of payload moves on Living Device. Producer may drop VALID next.";
   } else if (phase === "stall") {
     blurb = pt
-      ? "STALL: VALID sem READY — produtor deve manter o dado estável (backpressure)."
-      : "STALL: VALID without READY — producer must hold data stable (backpressure).";
+      ? "STALL: VALID sem READY — produtor mantém dado estável no Dispositivo Vivo (backpressure)."
+      : "STALL: VALID without READY — producer holds data stable on Living Device (backpressure).";
   } else if (!opts.valid && opts.ready) {
     blurb = pt
-      ? "Consumidor pronto, produtor quieto — sem transferência (idle). Não é erro."
-      : "Consumer ready, producer quiet — no transfer (idle). Not an error.";
+      ? "Consumidor pronto, produtor quieto — idle no Dispositivo Vivo. Não é erro."
+      : "Consumer ready, producer quiet — idle on Living Device. Not an error.";
   } else {
     blurb = pt
-      ? "Ambos baixos — link idle. Suba VALID com dado bom; READY quando o sink puder receber."
-      : "Both low — link idle. Raise VALID when data is good; READY when sink can take it.";
+      ? "Ambos baixos — link idle no Dispositivo Vivo. Suba VALID com dado bom; READY quando o sink puder receber."
+      : "Both low — link idle on Living Device. Raise VALID when data is good; READY when sink can take it.";
   }
 
   return {

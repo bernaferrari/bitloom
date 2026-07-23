@@ -547,6 +547,7 @@ try {
     "apps/web/src/lib/mutexDelayShiftLivingPedagogyContract.test.ts",
     "apps/web/src/lib/aluBranchLivingPedagogyContract.test.ts",
     "apps/web/src/lib/cmosMembitLivingPedagogyContract.test.ts",
+    "apps/web/src/lib/ringHsRegfileLivingPedagogyContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
