@@ -213,16 +213,16 @@ export function scoreFactory(state: FoundryFloorState): FactoryScore {
     area * 0.2 + delay * 0.15 + reuse * 0.3 + hierarchy * 0.25 + clears * 0.1,
   );
   let label = "Workbench";
-  let blurb = "Clear jobs. Fold what repeats. Beat your ghost.";
+  let blurb = "Clear jobs. Make Chip what repeats. Beat your ghost.";
   if (total >= 75) {
     label = "Foundry";
-    blurb = "Modules ship between jobs. Spaghetti is a choice, not a fate.";
+    blurb = "Chips ship between jobs. Spaghetti is a choice, not a fate.";
   } else if (total >= 45) {
     label = "Pilot shop";
-    blurb = "You're folding under pressure. Keep the inventory warm.";
+    blurb = "You're sealing under pressure. Keep the chip inventory warm.";
   } else if (state.stats.spaghettiClears > state.stats.folds) {
     label = "Spaghetti lab";
-    blurb = "It works — until width and timing walls arrive. Fold early.";
+    blurb = "It works — until width and timing walls arrive. Make Chip early.";
   }
   return { total, area, delay, reuse, hierarchy, clears, label, blurb };
 }
@@ -253,7 +253,7 @@ export const HIERARCHY_WALLS: HierarchyWall[] = [
     maxFlatGates: 14,
     maxDelay: 8,
     jobTitle: "Full-adder cell fab",
-    wallBlurb: "If the board balloons past 14 gates flat, fold the half-adder and reuse it.",
+    wallBlurb: "If the board balloons past 14 gates flat, Make Chip the half-adder and stamp it.",
   },
   {
     missionId: "sf.counter4",
@@ -261,20 +261,20 @@ export const HIERARCHY_WALLS: HierarchyWall[] = [
     maxFlatGates: 12,
     maxDelay: 10,
     jobTitle: "Nibble counter line",
-    wallBlurb: "A toggle cell folded once beats four copy-pasted FF messes.",
+    wallBlurb: "A toggle cell sealed once with Make Chip beats four copy-pasted FF messes.",
   },
   {
     missionId: "sf.counter2",
     requireModules: 1,
     maxFlatGates: 10,
     jobTitle: "Two-bit counter cell",
-    wallBlurb: "Fold a toggle/FF slice before you widen the counter.",
+    wallBlurb: "Make Chip a toggle/FF slice before you widen the counter.",
   },
   {
     missionId: "sf.mux-chain",
     maxFlatGates: 12,
     jobTitle: "Mux tree assembly",
-    wallBlurb: "Fold a 2:1 mux leaf; grow the tree by instancing, not redrawing.",
+    wallBlurb: "Make Chip a 2:1 mux leaf; grow the tree by stamping, not redrawing.",
   },
   {
     missionId: "sf.add-w4",
@@ -283,7 +283,7 @@ export const HIERARCHY_WALLS: HierarchyWall[] = [
     maxDelay: 10,
     maxArea: 48,
     jobTitle: "Nibble adder contract",
-    wallBlurb: "Width jobs demand a folded bit-slice — not one giant flat adder.",
+    wallBlurb: "Width jobs demand a Make Chip bit-slice — not one giant flat adder.",
   },
   {
     missionId: "sf.reg-w4",
@@ -292,7 +292,7 @@ export const HIERARCHY_WALLS: HierarchyWall[] = [
     maxDelay: 8,
     maxArea: 40,
     jobTitle: "Nibble register bay",
-    wallBlurb: "Fold a FF/register cell, then stamp width.",
+    wallBlurb: "Make Chip a FF/register cell, then stamp width.",
   },
   {
     missionId: "sf.alu-w4",
@@ -301,7 +301,7 @@ export const HIERARCHY_WALLS: HierarchyWall[] = [
     maxDelay: 12,
     maxArea: 56,
     jobTitle: "Nibble ALU contract",
-    wallBlurb: "Flat 4-bit spaghetti won't ship — fold a bit-slice module first.",
+    wallBlurb: "Flat 4-bit spaghetti won't ship — Make Chip a bit-slice first.",
   },
   {
     missionId: "sf.alu-w8",
@@ -311,14 +311,14 @@ export const HIERARCHY_WALLS: HierarchyWall[] = [
     maxDelay: 14,
     maxArea: 80,
     jobTitle: "Byte ALU production",
-    wallBlurb: "Reuse two bit-slice modules. Width is a factory problem now.",
+    wallBlurb: "Reuse two stamped bit-slice chips. Width is a factory problem now.",
   },
   {
     missionId: "sf.regfile2",
     requireModules: 1,
     maxFlatGates: 12,
     jobTitle: "Register file cell",
-    wallBlurb: "Fold a storage cell; instantiate, don't redraw.",
+    wallBlurb: "Make Chip a storage cell; stamp instances, don't redraw.",
   },
   {
     missionId: "sf.datapath1",
@@ -326,59 +326,59 @@ export const HIERARCHY_WALLS: HierarchyWall[] = [
     maxDelay: 16,
     maxArea: 72,
     jobTitle: "Datapath stage-1 bay",
-    wallBlurb: "Stage blocks as modules before you wire the highway.",
+    wallBlurb: "Stage blocks as sealed chips before you wire the highway.",
   },
   {
     missionId: "sf.datapath",
     requireModules: 1,
     jobTitle: "Datapath assembly",
-    wallBlurb: "Stage blocks as subcircuits — the path is a pipeline of modules.",
+    wallBlurb: "Stage blocks as sealed chips — the path is a pipeline of chips.",
   },
   {
     missionId: "sf.cache-hit",
     requireModules: 1,
     jobTitle: "Cache compare tile",
-    wallBlurb: "Fold compare/mux before scaling sets and ways.",
+    wallBlurb: "Make Chip compare/mux before scaling sets and ways.",
   },
   {
     missionId: "sf.cache-sense",
     requireModules: 1,
     jobTitle: "Cache tile job",
-    wallBlurb: "Compare/mux tile should be a folded block before you scale sets.",
+    wallBlurb: "Compare/mux tile should be a sealed chip before you scale sets.",
   },
   {
     missionId: "sf.handshake",
     maxFlatGates: 14,
     jobTitle: "Link bay · ready/valid",
-    wallBlurb: "A folded handshake leaf keeps control from drowning in gates.",
+    wallBlurb: "A sealed handshake chip keeps control from drowning in gates.",
   },
   {
     missionId: "sf.rv32i-sum",
     requireFoldedInventory: 1,
     maxFlatGates: 18,
     jobTitle: "Core sum bring-up",
-    wallBlurb: "Bring at least one folded module into inventory before core sum chaos.",
+    wallBlurb: "Bring at least one sealed chip into inventory before core sum chaos.",
   },
   {
     missionId: "sf.rv32i-build",
     requireModules: 2,
     requireFoldedInventory: 2,
     jobTitle: "Core integration bay",
-    wallBlurb: "A core is composed modules — ALU/decode blocks, not one flat netlist.",
+    wallBlurb: "A core is composed chips — ALU/decode blocks, not one flat netlist.",
   },
   {
     missionId: "sf.fsm-toggle",
     maxFlatGates: 10,
     maxDelay: 8,
     jobTitle: "Toggle cell bay",
-    wallBlurb: "Edge-triggered toggle is a folded FF cell — not a pile of gates without a clock.",
+    wallBlurb: "Edge-triggered toggle is a sealed FF chip — not a pile of gates without a clock.",
   },
   {
     missionId: "sf.fsm-door",
     maxFlatGates: 14,
     requireModules: 1,
     jobTitle: "Door FSM bay",
-    wallBlurb: "Fold the state cell; the door is a machine with a clocked core.",
+    wallBlurb: "Make Chip the state cell; the door is a machine with a clocked core.",
   },
   {
     missionId: "sf.shift-reg",
@@ -386,21 +386,21 @@ export const HIERARCHY_WALLS: HierarchyWall[] = [
     maxFlatGates: 12,
     maxDelay: 10,
     jobTitle: "Shift chain fab",
-    wallBlurb: "Stamp FF cells and chain Q→D — shift is width in time.",
+    wallBlurb: "Stamp FF chips and chain Q→D — shift is width in time.",
   },
   {
     missionId: "sf.shift2",
     requireModules: 1,
     maxFlatGates: 10,
     jobTitle: "Two-bit shift bay",
-    wallBlurb: "Two stamped FF modules beat redrawing the chain.",
+    wallBlurb: "Two stamped FF chips beat redrawing the chain.",
   },
   {
     missionId: "sf.reg-hold",
     maxFlatGates: 8,
     maxDelay: 6,
     jobTitle: "Hold register bay",
-    wallBlurb: "One clocked register cell — prove hold with edge, not combo loops.",
+    wallBlurb: "One clocked register chip — prove hold with edge, not combo loops.",
   },
   {
     missionId: "sf.setup-hold",
@@ -413,28 +413,28 @@ export const HIERARCHY_WALLS: HierarchyWall[] = [
     missionId: "sf.jk-ff",
     maxFlatGates: 10,
     jobTitle: "JK cell fab",
-    wallBlurb: "JK is a folded sequential cell; keep the clock sacred.",
+    wallBlurb: "JK is a sealed sequential chip; keep the clock sacred.",
   },
   {
     missionId: "sf.seq-10",
     requireModules: 1,
     maxFlatGates: 14,
     jobTitle: "Sequence detector bay",
-    wallBlurb: "State cell first, then the recognizer around it.",
+    wallBlurb: "State chip first, then the recognizer around it.",
   },
   {
     missionId: "sf.traffic",
     requireModules: 1,
     maxFlatGates: 16,
     jobTitle: "Traffic controller bay",
-    wallBlurb: "Controller = clocked state module + output decode — fold the state core.",
+    wallBlurb: "Controller = clocked state chip + output decode — Make Chip the state core.",
   },
   {
     missionId: "sf.uart-shift",
     requireModules: 1,
     maxFlatGates: 14,
     jobTitle: "UART shift bay",
-    wallBlurb: "Serial is a stamped shift chain under a clock — fold the FF leaf.",
+    wallBlurb: "Serial is a stamped shift chain under a clock — Make Chip the FF leaf.",
   },
 ];
 
@@ -450,7 +450,7 @@ export function foreshadowHierarchyWall(
   if (!hard.ok) return hard.message;
   // approaching flat cap
   if (wall.maxFlatGates != null && board.modules === 0 && board.gates >= wall.maxFlatGates - 3) {
-    return `${wall.jobTitle}: ${board.gates}/${wall.maxFlatGates} flat gates — fold a slice soon. ${wall.wallBlurb}`;
+    return `${wall.jobTitle}: ${board.gates}/${wall.maxFlatGates} flat gates — Make Chip a slice soon. ${wall.wallBlurb}`;
   }
   if (wall.requireModules != null && board.modules < wall.requireModules) {
     return `${wall.jobTitle}: wants ${wall.requireModules} module(s) on the board (have ${board.modules}). ${wall.wallBlurb}`;
@@ -459,10 +459,10 @@ export function foreshadowHierarchyWall(
     return `${wall.jobTitle}: foundry inventory ${floor.stats.folds}/${wall.requireFoldedInventory} folds. ${wall.wallBlurb}`;
   }
   if (wall.maxDelay != null && board.delay != null && board.delay >= wall.maxDelay - 1 && board.delay <= wall.maxDelay) {
-    return `${wall.jobTitle}: τ${board.delay}/${wall.maxDelay} — path is tight; fold before it blows.`;
+    return `${wall.jobTitle}: τ${board.delay}/${wall.maxDelay} — path is tight; Make Chip before it blows.`;
   }
   if (wall.maxArea != null && board.area != null && board.area >= wall.maxArea - 8 && board.area <= wall.maxArea) {
-    return `${wall.jobTitle}: area ${board.area}/${wall.maxArea} — fold repeated structure soon.`;
+    return `${wall.jobTitle}: area ${board.area}/${wall.maxArea} — Make Chip repeated structure soon.`;
   }
   return null;
 }
@@ -496,7 +496,7 @@ export function checkHierarchyWall(
       code: "need_inventory",
       wall,
       relief: "fold",
-      message: `${wall.jobTitle}: fold ${wall.requireFoldedInventory}+ modules into your foundry inventory first. ${wall.wallBlurb}`,
+      message: `${wall.jobTitle}: Make Chip ${wall.requireFoldedInventory}+ sealed chips into inventory first. ${wall.wallBlurb}`,
     };
   }
   if (wall.requireModules != null && board.modules < wall.requireModules) {
@@ -505,7 +505,7 @@ export function checkHierarchyWall(
       code: "need_modules",
       wall,
       relief: floor.modules.length > 0 ? "place_module" : "fold",
-      message: `${wall.jobTitle}: need ${wall.requireModules}+ subcircuit module(s) on the board (have ${board.modules}). ${wall.wallBlurb}`,
+      message: `${wall.jobTitle}: need ${wall.requireModules}+ sealed chip(s) on the board (have ${board.modules}). ${wall.wallBlurb}`,
     };
   }
   if (
@@ -518,7 +518,7 @@ export function checkHierarchyWall(
       code: "flat_cap",
       wall,
       relief: "fold",
-      message: `${wall.jobTitle}: ${board.gates} gates with zero modules (cap ${wall.maxFlatGates} flat). Fold a slice, then instantiate. ${wall.wallBlurb}`,
+      message: `${wall.jobTitle}: ${board.gates} gates with zero chips (cap ${wall.maxFlatGates} flat). Make Chip a slice, then stamp instances. ${wall.wallBlurb}`,
     };
   }
   if (wall.maxDelay != null && board.delay != null && board.delay > wall.maxDelay) {
@@ -527,7 +527,7 @@ export function checkHierarchyWall(
       code: "delay_cap",
       wall,
       relief: board.modules === 0 ? "fold" : "fold",
-      message: `${wall.jobTitle}: critical path τ${board.delay} > budget τ${wall.maxDelay}. Fold deep logic into a module and shorten the path. ${wall.wallBlurb}`,
+      message: `${wall.jobTitle}: critical path τ${board.delay} > budget τ${wall.maxDelay}. Make Chip deep logic and shorten the path. ${wall.wallBlurb}`,
     };
   }
   if (wall.maxArea != null && board.area != null && board.area > wall.maxArea) {
@@ -536,27 +536,27 @@ export function checkHierarchyWall(
       code: "area_cap",
       wall,
       relief: "fold",
-      message: `${wall.jobTitle}: area ${board.area} > budget ${wall.maxArea}. Fold repeated structure — width is a stamp problem. ${wall.wallBlurb}`,
+      message: `${wall.jobTitle}: area ${board.area} > budget ${wall.maxArea}. Make Chip repeated structure — width is a stamp problem. ${wall.wallBlurb}`,
     };
   }
   return { ok: true };
 }
 
 export function hierarchyReliefLabel(result: HierarchyGateResult): string {
-  if (result.ok) return "Fold module";
-  if (result.relief === "place_module") return "Place module from Foundry";
-  return "Fold selection into module";
+  if (result.ok) return "Make Chip";
+  if (result.relief === "place_module") return "Stamp chip from inventory";
+  return "Make Chip from selection";
 }
 
 export function hierarchyReliefHint(result: HierarchyGateResult): string {
   if (result.ok) return "";
   if (result.relief === "place_module") {
-    return "Place a Foundry module from your inventory, then recheck.";
+    return "Stamp a chip from your inventory, then recheck.";
   }
   if (result.relief === "inventory") {
-    return "Fold anything solid into inventory, then place it on this job.";
+    return "Make Chip anything solid into inventory, then stamp it on this job.";
   }
-  return "Select the repeated slice → Fold module → place instances.";
+  return "Select the repeated slice → Make Chip → stamp instances.";
 }
 
 
@@ -829,7 +829,7 @@ export function wallBudgetMeter(
     const warn = !ok && board.modules > 0;
     chips.push({
       id: "mod",
-      label: `mod ${board.modules}/${wall.requireModules}`,
+      label: `chips ${board.modules}/${wall.requireModules}`,
       ok,
       warn,
     });
@@ -868,7 +868,7 @@ export function wallBudgetMeter(
     const ok = floor.stats.folds >= wall.requireFoldedInventory;
     chips.push({
       id: "inv",
-      label: `fold ${floor.stats.folds}/${wall.requireFoldedInventory}`,
+      label: `chips ${floor.stats.folds}/${wall.requireFoldedInventory}`,
       ok,
       warn: !ok,
     });
@@ -890,7 +890,7 @@ export function wallBudgetMeter(
       blurb:
         inv > 0
           ? `Stamp ${need}× module from inventory — width is copy, not redraw.`
-          : `Fold a bit-slice first, then stamp ×${need} for width.`,
+          : `Make Chip a bit-slice first, then stamp ×${need} for width.`,
     };
   }
 
@@ -957,7 +957,7 @@ export function stampRowOrigins(opts: {
 }
 
 export function stampStatusLine(name: string, placed: number, need: number): string {
-  if (placed <= 0) return "Stamp failed — fold a module into Foundry first";
+  if (placed <= 0) return "Stamp failed — Make Chip first, then stamp from inventory";
   if (placed >= need) return `Stamped ${placed}× “${name}” — wire width slices, then Check`;
   return `Stamped ${placed}/${need}× “${name}” — stamp again or wire what you have`;
 }
@@ -1124,7 +1124,7 @@ export function sequentialCoach(
   if (!hasClock && !hasSeqCell) {
     level = "blocked";
     cta = "add_clock";
-    blurb = "Sequential lab: place a clock and a register/FF cell (or stamp a folded one).";
+    blurb = "Sequential lab: place a clock and a register/FF chip (or stamp a sealed one).";
   } else if (!hasClock) {
     level = "blocked";
     cta = "add_clock";
@@ -1139,7 +1139,7 @@ export function sequentialCoach(
   ) {
     level = "warn";
     cta = "fold_seq";
-    blurb = "Fold the FF/toggle cell, then stamp width in time (shift/counter).";
+    blurb = "Make Chip the FF/toggle cell, then stamp width in time (shift/counter).";
   } else if (mid === "sf.setup-hold") {
     level = "ok";
     cta = "check_edge";

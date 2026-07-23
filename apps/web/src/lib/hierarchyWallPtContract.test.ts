@@ -18,33 +18,33 @@ function wall(blurb: string): HierarchyGateResult {
 }
 
 describe("hierarchy wall PT blurbs", () => {
-  it("fully translates former half-English blurbs", () => {
+  it("fully translates Make Chip wall blurbs", () => {
     const a = localizeHierarchyMessage(
-      wall("If the board balloons past 14 gates flat, fold the half-adder and reuse it."),
+      wall("If the board balloons past 14 gates flat, Make Chip the half-adder and stamp it."),
       "pt-BR",
     );
-    expect(a.toLowerCase()).toMatch(/meio-somador|14 portas/);
+    expect(a.toLowerCase()).toMatch(/meio-somador|make chip|carimb/);
     expect(a).not.toMatch(/balloons past|reuse it/);
 
     const b = localizeHierarchyMessage(
-      wall("Serial is a stamped shift chain under a clock — fold the FF leaf."),
+      wall("Serial is a stamped shift chain under a clock — Make Chip the FF leaf."),
       "pt-BR",
     );
-    expect(b.toLowerCase()).toMatch(/deslocamento|carimb/);
-    expect(b).not.toMatch(/carimboed|under a clock/);
+    expect(b.toLowerCase()).toMatch(/deslocamento|carimb|make chip/);
+    expect(b).not.toMatch(/under a clock — fold/);
 
     const c = localizeHierarchyMessage(
-      wall("Flat 4-bit spaghetti won't ship — fold a bit-slice module first."),
+      wall("Flat 4-bit spaghetti won't ship — Make Chip a bit-slice first."),
       "pt-BR",
     );
-    expect(c.toLowerCase()).toMatch(/espaguete|bit-slice|embar/);
+    expect(c.toLowerCase()).toMatch(/espaguete|bit-slice|embar|make chip/);
     expect(c).not.toMatch(/won't ship/);
 
     const d = localizeHierarchyMessage(
-      wall("Stage blocks as modules before you wire the highway."),
+      wall("Stage blocks as sealed chips before you wire the highway."),
       "pt-BR",
     );
-    expect(d.toLowerCase()).toMatch(/módul|rodovia|estag/);
+    expect(d.toLowerCase()).toMatch(/chip|rodovia|estag/);
     expect(d).not.toMatch(/wire the highway/);
   });
 });

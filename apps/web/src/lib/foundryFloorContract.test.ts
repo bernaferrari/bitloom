@@ -91,7 +91,7 @@ describe("foundry floor — persistent factory loop", () => {
     if (!wall.ok) {
       expect(wall.message.length).toBeGreaterThan(0);
       expect(wall.relief).toBe("fold");
-      expect(hierarchyReliefLabel(wall)).toMatch(/Fold/i);
+      expect(hierarchyReliefLabel(wall)).toMatch(/Make Chip|Stamp/i);
       expect(hierarchyReliefHint(wall).length).toBeGreaterThan(0);
     }
     const ok = checkHierarchyWall("sf.alu-w4", { gates: 4, modules: 1, delay: 1, area: 4 }, emptyFoundryFloor());

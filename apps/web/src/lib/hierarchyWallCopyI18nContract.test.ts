@@ -18,7 +18,7 @@ describe("hierarchy wall copy i18n", () => {
     expect(flat.ok).toBe(false);
     if (flat.ok) return;
     const pt = localizeHierarchyMessage(flat, "pt-BR");
-    expect(pt).toMatch(/portas|módulos|Dobre/i);
+    expect(pt).toMatch(/portas|chip|Make Chip/i);
     expect(pt).not.toEqual(flat.message);
     expect(localizeHierarchyMessage(flat, "en")).toBe(flat.message);
 
@@ -37,6 +37,7 @@ describe("hierarchy wall copy i18n", () => {
     const blocked = checkHierarchyWall("sf.alu-w4", { gates: 20, modules: 0 }, emptyFoundryFloor());
     const label = hierarchyReliefLabel(blocked);
     const hint = hierarchyReliefHint(blocked);
+    expect(label).toMatch(/Make Chip|Stamp/i);
     expect(localizeHierarchyReliefLabel(label, "pt-BR")).not.toEqual(label);
     expect(localizeHierarchyReliefHint(hint, "pt-BR")).not.toEqual(hint);
   });

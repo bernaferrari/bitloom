@@ -10,14 +10,14 @@ const PT_LABEL: Record<string, string> = {
 };
 
 const PT_BLURB: Record<string, string> = {
-  "Clear jobs. Fold what repeats. Beat your ghost.":
-    "Conclua jobs. Dobre o que se repete. Bata seu fantasma (ghost).",
-  "Modules ship between jobs. Spaghetti is a choice, not a fate.":
-    "Módulos viajam entre jobs. Espaguete é escolha, não destino.",
-  "You're folding under pressure. Keep the inventory warm.":
-    "Você dobra sob pressão. Mantenha o inventário em fluxo.",
-  "It works — until width and timing walls arrive. Fold early.":
-    "Funciona — até os muros de largura e timing chegarem. Dobre cedo.",
+  "Clear jobs. Make Chip what repeats. Beat your ghost.":
+    "Conclua jobs. Faça Make Chip do que se repete. Bata seu fantasma (ghost).",
+  "Chips ship between jobs. Spaghetti is a choice, not a fate.":
+    "Chips viajam entre jobs. Espaguete é escolha, não destino.",
+  "You're sealing under pressure. Keep the chip inventory warm.":
+    "Você sela sob pressão. Mantenha o inventário de chips em fluxo.",
+  "It works — until width and timing walls arrive. Make Chip early.":
+    "Funciona — até os muros de largura e timing chegarem. Faça Make Chip cedo.",
 };
 
 export function localizeFactoryScore(score: FactoryScore, locale: LocaleId = "en"): FactoryScore {

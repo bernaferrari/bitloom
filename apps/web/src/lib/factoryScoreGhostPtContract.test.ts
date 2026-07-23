@@ -10,7 +10,7 @@ const base: FactoryScore = {
   hierarchy: 1,
   clears: 0,
   label: "Workbench",
-  blurb: "Clear jobs. Fold what repeats. Beat your ghost.",
+  blurb: "Clear jobs. Make Chip what repeats. Beat your ghost.",
 };
 
 describe("factory score PT ghost/warm", () => {
@@ -21,13 +21,13 @@ describe("factory score PT ghost/warm", () => {
     const b = localizeFactoryScore(
       {
         ...base,
-        label: "Spaghetti lab",
-        blurb: "You're folding under pressure. Keep the inventory warm.",
+        label: "Pilot shop",
+        blurb: "You're sealing under pressure. Keep the chip inventory warm.",
       },
       "pt-BR",
     );
     expect(b.blurb.toLowerCase()).toMatch(/fluxo|inventário/);
     expect(b.blurb.toLowerCase()).not.toMatch(/quente/);
-    expect(b.label.toLowerCase()).toMatch(/espaguete/);
+    expect(b.label.toLowerCase()).toMatch(/oficina|piloto/);
   });
 });
