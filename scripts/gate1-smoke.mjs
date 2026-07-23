@@ -960,6 +960,7 @@ const tests = [
   "src/lib/spinePathLivingDeviceContract.test.ts",
   "src/lib/failWhyInspectContract.test.ts",
   "src/lib/stuckWhyFailInspectContract.test.ts",
+  "src/lib/failVectorInWhyContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

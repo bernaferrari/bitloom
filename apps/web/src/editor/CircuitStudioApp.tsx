@@ -12207,14 +12207,20 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       )}
                     </For>
                     <Show when={missionCheck()?.failIn}>
-                      <span class="cs-chip cs-chip--xs" data-fail-vector-in>
+                      <button
+                        type="button"
+                        class="cs-chip cs-chip--xs"
+                        data-fail-vector-in
+                        title={t("chrome.whyPanel", localeId())}
+                        onClick={() => askWhyOnFail()}
+                      >
                         {t("fail.vectorIn", localeId()).replace(
                           "{bits}",
                           Object.entries(missionCheck()!.failIn!)
                             .map(([k, v]) => `${k}=${v}`)
                             .join(" "),
                         )}
-                      </span>
+                      </button>
                     </Show>
                   </div>
                 </Show>

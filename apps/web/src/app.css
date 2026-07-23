@@ -515,9 +515,13 @@ button.cs-living-device__tip-run:focus-visible {
   font-weight: 650;
 }
 [data-foundry-stamp-chip][data-stamp-armed="1"] {
-  border-color: color-mix(in oklab, #34d399 70%, transparent);
-  background: color-mix(in oklab, #064e3b 55%, var(--panel, #0b1220) 45%);
-  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35), 0 0 12px rgba(16, 185, 129, 0.25);
+  border-color: color-mix(in oklab, #6ee7b7 85%, transparent);
+  background: color-mix(in oklab, #065f46 62%, var(--panel, #0b1220) 38%);
+  /* Deck arm-length: thicker ring + longer halo so stamp arm stays obvious at 130–150% UI. */
+  box-shadow:
+    0 0 0 2px rgba(52, 211, 153, 0.55),
+    0 0 0 5px rgba(16, 185, 129, 0.18),
+    0 0 18px rgba(16, 185, 129, 0.4);
 }
 
 
