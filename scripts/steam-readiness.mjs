@@ -464,6 +464,7 @@ try {
     "apps/web/src/lib/wireTestLivingChromeContract.test.ts",
     "apps/web/src/lib/welcomeTimedPlaceLivingContract.test.ts",
     "apps/web/src/lib/missionCoachLivingChromeContract.test.ts",
+    "apps/web/src/lib/toggleSeedLivingChromeContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
