@@ -84,7 +84,7 @@ export function missionWantsPinValues(m: MissionTrackInput | null | undefined): 
   if (missionWantsSeqLabels(m)) return true;
   const blob = `${m.id ?? ""} ${m.title ?? ""}`.toLowerCase();
   // Half/full add, compare, ripple — need S/Cout intermediate nets visible.
-  if (/half-?add|full-?add|adder|g1\.arith|sf\.add|sf\.half|sf\.full|sf\.cmp|ripple|carry|mux|sf\.mux|g1\.bool\.mux|branch-pc|kmap|sf\.kmap|g1\.bool\.kmap|sop|pla|sr-?nor|jk-?ff|latch|sf\.sr|sf\.jk|g1\.seq\.sr|g1\.seq\.jk|counter|sf\.counter|nand|de.?morgan|gate1-boss|sf\.and|gray|sf\.gray|fsm|sf\.fsm|traffic|door|seq10|cla|lookahead|sf\.cla|sf\.alu|pri|priority|encoder|arbiter|majority|pla-sop|sf\.pri|sf\.pla|sf\.dec/.test(blob)) {
+  if (/half-?add|full-?add|adder|g1\.arith|sf\.add|sf\.half|sf\.full|sf\.cmp|ripple|carry|mux|sf\.mux|g1\.bool\.mux|branch-pc|kmap|sf\.kmap|g1\.bool\.kmap|sop|pla|sr-?nor|jk-?ff|latch|sf\.sr|sf\.jk|g1\.seq\.sr|g1\.seq\.jk|counter|sf\.counter|nand|de.?morgan|gate1-boss|sf\.and|gray|sf\.gray|fsm|sf\.fsm|traffic|door|seq10|cla|lookahead|sf\.cla|sf\.alu|pri|priority|encoder|arbiter|majority|pla-sop|sf\.pri|sf\.pla|sf\.dec|mutex|one-?hot|delay|tcd|tpd|shift2|sf\.shift|sf\.mutex|sf\.delay/.test(blob)) {
     return true;
   }
   return false;

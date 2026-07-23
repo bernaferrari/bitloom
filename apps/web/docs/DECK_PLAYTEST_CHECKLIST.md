@@ -48,6 +48,7 @@ These behaviors are **implemented and contract-tested**. Keep the human `[ ]` ro
 | Gray adjacency + FSM state | `grayCoach` 1-bit; `fsmCoach` state memory on Living Device |
 | Ripple vs CLA GP | `rippleCoach` serial carry; `claCoach` g/p parallel depth on Living Device |
 | Priority encode + majority PLA | `priEncCoach` A>B·V; `majorityCoach` AB+AC+BC = Living Device Y |
+| Mutex one-hot + tcd/tpd + shift wire | `mutexCoach` SAFE; `delayCoach` contamination; `shiftCoach` wiring |
 | Lab coach Living Device face | `LabCoachDock` `faceLiving` suffix |
 | Deck mode global | `html[data-deck-mode]` via `applyDeckMode` |
 | Demand max → Make Chip | `data-demand-max-tip` |

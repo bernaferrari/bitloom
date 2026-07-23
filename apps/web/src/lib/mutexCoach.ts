@@ -40,21 +40,21 @@ export function buildMutexSnap(
   const safe = (kind === "one" ? 1 : 0) as 0 | 1;
   const popcount = popcount3(lamps);
   let blurb = pt
-    ? "SAFE iff exatamente uma lâmpada acesa — checagem de mutex / one-hot."
-    : "SAFE iff exactly one lamp is hot — mutex / one-hot encoding check.";
+    ? "SAFE iff exatamente uma lâmpada acesa no Dispositivo Vivo — mutex / one-hot."
+    : "SAFE iff exactly one lamp is hot on Living Device — mutex / one-hot encoding check.";
   if (kind === "one") {
     const which = lamps.g ? "G" : lamps.y ? "Y" : "R";
     blurb = pt
-      ? `SAFE=1 · só ${which} acesa. Tráfego legal / estado one-hot.`
-      : `SAFE=1 · only ${which} hot. Legal traffic / one-hot state.`;
+      ? `SAFE=1 · só ${which} acesa no Dispositivo Vivo. Tráfego legal / estado one-hot.`
+      : `SAFE=1 · only ${which} hot on Living Device. Legal traffic / one-hot state.`;
   } else if (kind === "zero") {
     blurb = pt
-      ? "SAFE=0 · zero-hot — nenhuma fase dirigida (travado / ilegal)."
-      : "SAFE=0 · zero-hot — no phase driven (stuck / illegal).";
+      ? "SAFE=0 · zero-hot no Dispositivo Vivo — nenhuma fase dirigida (travado / ilegal)."
+      : "SAFE=0 · zero-hot on Living Device — no phase driven (stuck / illegal).";
   } else {
     blurb = pt
-      ? "SAFE=0 · multi-hot — bug classe dois verdes; pegue com lógica mutex."
-      : "SAFE=0 · multi-hot — two greens class bug; catch with mutex logic.";
+      ? "SAFE=0 · multi-hot no Dispositivo Vivo — bug classe dois verdes; pegue com lógica mutex."
+      : "SAFE=0 · multi-hot on Living Device — two-greens class bug; catch with mutex logic.";
   }
   const boolLine =
     "SAFE = (G∧¬Y∧¬R) ∨ (¬G∧Y∧¬R) ∨ (¬G∧¬Y∧R)";
@@ -65,7 +65,7 @@ export function buildMutexSnap(
     safe,
     popcount,
     blurb,
-    title: pt ? "Mutex one-hot" : "One-hot mutex",
+    title: pt ? "Mutex one-hot · SAFE · SAFE" : "One-hot mutex · SAFE · SAFE",
     boolLine,
   };
 }

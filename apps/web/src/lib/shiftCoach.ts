@@ -41,19 +41,19 @@ export function buildShiftSnap(
     y0,
     formula: s
       ? pt
-        ? "Y={A0,0}  (<<1, zero fill)"
-        : "Y={A0,0}  (<<1, zero fill)"
+        ? "Y={A0,0}  (<<1, zero fill) · Dispositivo Vivo"
+        : "Y={A0,0}  (<<1, zero fill) · Living Device"
       : pt
-        ? "Y={A1,A0}  (pass)"
-        : "Y={A1,A0}  (pass)",
+        ? "Y={A1,A0}  (pass) · Dispositivo Vivo"
+        : "Y={A1,A0}  (pass) · Living Device",
     blurb: s
       ? pt
-        ? "Shift left é fiação: alto recebe o low antigo; low recebe 0. Sem ADD na ALU."
-        : "Left shift is wiring: high gets old low; low gets 0. No ALU add required."
+        ? "Shift left é fiação no Dispositivo Vivo: alto←low antigo; low←0. Sem ADD na ALU."
+        : "Left shift is wiring on Living Device: high←old low; low←0. No ALU add required."
       : pt
-        ? "S=0 pass-through — mesmos bits, caminho identidade do mux."
-        : "S=0 pass-through — same bits, identity path of the mux.",
-    title: pt ? "Mux de shift 2-bit" : "2-bit shift mux",
+        ? "S=0 pass-through no Dispositivo Vivo — mesmos bits, caminho identidade do mux."
+        : "S=0 pass-through on Living Device — same bits, identity path of the mux.",
+    title: pt ? "Mux de shift 2-bit · fiação" : "2-bit shift mux · wiring",
   };
 }
 

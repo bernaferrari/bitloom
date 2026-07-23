@@ -65,24 +65,24 @@ export function buildDelaySnap(opts: {
   const pt = opts.locale === "pt-BR";
 
   let blurb = pt
-    ? "tcd: mais cedo Y pode mudar (contaminação). tpd: mais tarde Y deve valer (propagação)."
-    : "tcd: earliest Y may move (contamination). tpd: latest Y must be valid (propagation).";
+    ? "tcd: mais cedo Y pode mudar (contaminação). tpd: mais tarde Y deve valer (propagação). Olhe Y no Dispositivo Vivo."
+    : "tcd: earliest Y may move (contamination). tpd: latest Y must be valid (propagation). Watch Y on Living Device.";
   if (t < 0) {
     blurb = pt
-      ? `Estável: A=${a} → Y=${yFinal}. Inverta A para ver as janelas de atraso.`
-      : `Steady: A=${a} → Y=${yFinal}. Flip A to watch delay windows.`;
+      ? `Estável no Dispositivo Vivo: A=${a} → Y=${yFinal}. Inverta A para ver tcd/tpd.`
+      : `Steady on Living Device: A=${a} → Y=${yFinal}. Flip A to watch tcd/tpd windows.`;
   } else if (phase === "hold") {
     blurb = pt
-      ? `t=${t} < tcd=${tcd}: Y ainda ${yOld} (antigo). Contaminação ainda não.`
-      : `t=${t} < tcd=${tcd}: Y still ${yOld} (old). Contamination not yet.`;
+      ? `t=${t} < tcd=${tcd}: Y ainda ${yOld} no Dispositivo Vivo (antigo). Contaminação ainda não.`
+      : `t=${t} < tcd=${tcd}: Living Device Y still ${yOld} (old). Contamination not yet.`;
   } else if (phase === "contaminate") {
     blurb = pt
-      ? `tcd ≤ t < tpd: Y pode ser X — não amostrar aqui (primo de hold/setup).`
-      : `tcd ≤ t < tpd: Y may be X — don't sample here (hold/setup cousin).`;
+      ? `tcd ≤ t < tpd: Y pode ser X no Dispositivo Vivo — não amostrar (primo de hold/setup).`
+      : `tcd ≤ t < tpd: Living Device Y may be X — don't sample (hold/setup cousin).`;
   } else {
     blurb = pt
-      ? `t ≥ tpd=${tpd}: Y estabilizou em ${yFinal}. Seguro capturar num caminho lento o bastante.`
-      : `t ≥ tpd=${tpd}: Y settled to ${yFinal}. Safe to capture on a slow enough path.`;
+      ? `t ≥ tpd=${tpd}: Y estabilizou em ${yFinal} no Dispositivo Vivo. Seguro capturar se o caminho for lento o bastante.`
+      : `t ≥ tpd=${tpd}: Living Device Y settled to ${yFinal}. Safe to capture on a slow enough path.`;
   }
 
   const timeline = [
