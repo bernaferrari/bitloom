@@ -495,6 +495,7 @@ try {
     "apps/web/src/lib/deckThumbLivingLayoutContract.test.ts",
     "apps/web/src/lib/quitStuckPathLivingContract.test.ts",
     "apps/web/src/lib/missionCopyLivingEnContract.test.ts",
+    "apps/web/src/lib/coachToastLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

@@ -155,8 +155,32 @@ const PT: Record<string, string> = {
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
   if (!message) return "";
-  if (locale !== "pt-BR") return message;
-  return PT[message] ?? message;
+  let out = message;
+  if (locale === "pt-BR") {
+    out = PT[message] ?? message;
+  }
+  // Stranger factory vocabulary: living labs name the lamp fabric.
+  const looksLive =
+    /\b(LED|lamp|predict|wire|place|Test|clock|Sum|Carry|register|MUX|ALU|Core lab|Living)\b/i.test(
+      out,
+    ) || /lâmpada|previsão|ligue|coloque|Teste|borda|Soma|Carry|registrador/i.test(out);
+  const closed =
+    /offline|static|Blueprint|closed-tool|no live|sem simulação|Mesa de esqueleto|offline/i.test(out);
+  if (looksLive && !closed) {
+    if (locale === "pt-BR") {
+      if (!/Dispositivo Vivo/i.test(out)) out = `${out.replace(/[.\s]+$/, "")} · Dispositivo Vivo`;
+    } else if (!/Living Device/i.test(out)) {
+      out = `${out.replace(/[.\s]+$/, "")} · Living Device`;
+    }
+  } else if (closed) {
+    if (locale === "pt-BR") {
+      if (!/Dispositivo Vivo/i.test(out))
+        out = `${out.replace(/[.\s]+$/, "")} · Dispositivo Vivo apagado de propósito`;
+    } else if (!/Living Device/i.test(out)) {
+      out = `${out.replace(/[.\s]+$/, "")} · Living Device dark on purpose`;
+    }
+  }
+  return out;
 }
 
 export function coachToastCoverage(): string[] {

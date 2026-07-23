@@ -132,31 +132,67 @@ const REWARD_PT: Record<string, string> = {
 };
 
 const EN: Record<string, Partial<MissionCopy>> = {
-  'sf.blink': { desire: 'A button should make a lamp do the opposite — watch the Living Device.', blurb: 'Wire an inverter to the LED. Feel causality on the Living Device.' },
-  'sf.and': { desire: 'The door opens only when two keys turn — Living Device lamps enforce AND.', blurb: 'Conjunction as a rule the Living Device feels.' },
-  'sf.or': { desire: 'Either key opens the door — Living Device Y lights on A or B.', blurb: 'Disjunction on Living Device fabric.' },
-  'sf.half-add': { desire: 'The score needs a 1-bit sum and carry — prove both on Living Device lamps.', blurb: 'The ALU atom on Living Device.' },
-  'sf.full-add': { desire: 'Three bits in — sum and carry out. First real ALU slice on Living Device.', blurb: 'Live arithmetic on Living Device lamps.' },
-  'sf.code-and': { desire: 'Stop redrawing the same rule — write the function once; Living Device still checks lamps.', blurb: 'Gates follow the text; Living Device is honesty.' },
-  'sf.or-static': { desire: 'Design review — tools offline. Approve the OR policy; Living Device stays dark on purpose.', blurb: 'No live values. Prove you understand before Living Device stress.' },
-  'sf.cmos-inv': { desire: 'The NOT is a sealed chip — open to the silicon story; Y on Living Device still the law.', blurb: 'Device depth under Living Device honesty.' },
-  'sf.cmos-nand': { desire: 'NAND is the universal brick — series nMOS, parallel pMOS; Living Device Y only falls when both inputs are 1.', blurb: 'Universal CMOS under Living Device.' },
-  'sf.voltage': { desire: 'Sensors spit messy voltages — when is a level a legal 0/1? Living Device stays dark on this closed desk.', blurb: 'Digital is a contract — then Living Device enforces it live.' },
-  'sf.fsm-door': { desire: 'The door opens only after the secret pattern — history matters on Living Device state.', blurb: 'State is the missing resource — Living Device must remember across edges.' },
-  'sf.fsm-toggle': { desire: 'Each rising enable, the bit flips — state is previous Q on Living Device.', blurb: 'Smallest interesting FSM on Living Device edges.' },
-  'sf.cmp-eq': { desire: 'EQ is 1 only when A and B match — check Living Device Y.', blurb: 'Compare shows up in every branch — Living Device lamps.' },
-  'sf.shift-reg': { desire: 'On each rising edge the bit moves D→Q0→Q1 — watch Living Device Q lamps.', blurb: 'Serial-in base of SPI on Living Device.' },
-  'sf.mux21': { desire: 'Two data lanes, one select — route the right bit to Y on Living Device.', blurb: 'Steering bits on Living Device fabric.' },
-  'sf.reg-hold': { desire: 'Y must remember D after CLK falls — combinational alone forgets; Living Device Q holds.', blurb: 'Memory is edge + hold on Living Device.' },
-  'sf.timing-delay': { desire: 'A real inverter takes time — contamination delay before Y moves on Living Device.', blurb: 'Time is part of the law on Living Device.' },
-  'sf.gate1-boss': { desire: 'Living NAND first (truth table on Living Device), then Blueprint static finale offline.', blurb: 'Living Device then static — MIT commit-then-verify.' },
-  'sf.rv32i-sum': { desire: 'The pocket computer needs x5=1+2+3 — run it on the Living Device core, not on paper.', blurb: 'Core lab is real execute on Living Device.' },
-  'sf.rv32i-build': { desire: 'Wire the spine PC→IMEM→RF→ALU→DMEM→WB on Living Device fabric, then Core lab Sum 1..3.', blurb: 'Datapath is a Living Device machine, not a poster.' },
-  'sf.counter': { desire: 'Binary count on Q lamps — stamp the bit once; Living Device shows the walk.', blurb: 'Count is edge + toggle law on Living Device.' },
-  'sf.traffic': { desire: 'Never two greens — one-hot decode of the counter on Living Device lamps.', blurb: 'Mutex light story on Living Device.' },
-  'sf.alu-or': { desire: 'Same OP law on every path — XOR vs OR under select; Living Device Y must match.', blurb: 'Bit-slice ALU honesty on Living Device.' },
-  'sf.pipe-hazard': { desire: 'Name the hazard: load-use needs stall/bubble; Living Device CPI rises with stalls.', blurb: 'Hazards are real cost on Living Device time.' },
-  'sf.setup-hold': { desire: 'Timing desk — period ≥ clk-q + logic + setup; Living Device stays dark until you leave closed tool.', blurb: 'Closed-tool timing, then Living Device edges.' },
+  'sf.add-w4': { desire: 'Add two nibbles — Sum and carry out — on the Living Device.', blurb: 'Width arc arithmetic — extend the 2-bit adder on the Living Device.' },
+  'sf.add2': { desire: 'Add two 2-bit numbers — Sum and carry out — on the Living Device.', blurb: 'Arithmetic spine before CLA on the Living Device.' },
+  'sf.alu-bit': { desire: 'One bit of the machine: add or pass B, selected by OP — on the Living Device.', blurb: 'Datapath heart — XOR + mux under budget on the Living Device.' },
+  'sf.alu-or': { desire: 'OP chooses the function — the ALU mux story — on the Living Device.', blurb: 'Two function units + 2:1 mux — classic 1-bit ALU slice on the Living Device.' },
+  'sf.alu-w4': { desire: 'OP picks XOR vs OR on a nibble — four bits, one control — on the Living Device.', blurb: 'Width arc: the 1-bit ALU becomes a bus on the Living Device.' },
+  'sf.alu-w8': { desire: 'Same OP story on a byte — still one control bit — on the Living Device.', blurb: 'Transfer check: width is parameterization on the Living Device.' },
+  'sf.and': { desire: 'The door opens only when two keys are turned — on the Living Device.', blurb: 'Conjunction as a rule the world can feel on the Living Device.' },
+  'sf.blink': { desire: 'A button should make a lamp do the opposite — watch the Living Device.', blurb: 'Wire an inverter into the LED. Feel causality on the Living Device.' },
+  'sf.branch-pc': { desire: 'Taken branch steers PC to the target; otherwise fall through — on the Living Device.', blurb: 'The mux every pipeline later fights over on the Living Device.' },
+  'sf.cache-hit': { desire: 'The CPU asked for an address — did the line match?; Living Device stays dark on this closed-tool desk.', blurb: 'Cache is just compare + mux — MIT memory hierarchy opener — Living Device offline on purpose.' },
+  'sf.cla-idea': { desire: 'Ripple carry is simple — and slow. Name the faster idea; Living Device stays dark on this closed-tool desk.', blurb: 'MIT arithmetic speed story without full CLA schematic — Living Device offline on purpose.' },
+  'sf.cmos-inv': { desire: 'The NOT gate is a sealed chip — open it to the silicon story — on the Living Device.', blurb: 'Detail is inside the part. pMOS up, nMOS down on the Living Device.' },
+  'sf.cmos-nand': { desire: 'NAND is the universal brick — see series nMOS and parallel pMOS — on the Living Device.', blurb: 'Series pull-down, parallel pull-up on the Living Device.' },
+  'sf.cmp-eq': { desire: 'EQ is 1 only when A and B match — on the Living Device.', blurb: 'Compare is everywhere in branch logic on the Living Device.' },
+  'sf.cmp-gt': { desire: 'GT is 1 only when A is 1 and B is 0 — on the Living Device.', blurb: 'Unsigned magnitude — ALU flag cousin on the Living Device.' },
+  'sf.code-and': { desire: 'Stop redrawing the same rule — write the function once — on the Living Device.', blurb: 'Ports follow the def. Edit code → pins move on the Living Device.' },
+  'sf.counter2': { desire: 'Each rising clock advances a 2-bit binary count — on the Living Device.', blurb: 'The heartbeat of digital time on the Living Device.' },
+  'sf.counter4': { desire: 'A nibble walks 0→7 on successive edges — binary time — on the Living Device.', blurb: 'Ripple T-chain: each bit toggles when lower bits are all 1 on the Living Device.' },
+  'sf.cpi-reflect': { desire: 'You named the stall — now connect it to cycles per instruction; Living Device stays dark on this closed-tool desk.', blurb: 'Lab 6 debrief — performance is a first-class digital outcome — Living Device offline on purpose.' },
+  'sf.datapath1': { desire: 'Name the stages even when the clock is one long beat; Living Device stays dark on this closed-tool desk.', blurb: 'Before pipelining — understand the whole path — Living Device offline on purpose.' },
+  'sf.dec24': { desire: 'Address AB lights exactly one of four lines — on the Living Device.', blurb: 'Memory chip select starts as a decoder on the Living Device.' },
+  'sf.edge-rise': { desire: 'A single-cycle pulse when A rises — not while A stays high — on the Living Device.', blurb: 'Edge, not level — the other half of sequence work on the Living Device.' },
+  'sf.fp-order': { desire: 'Integer magnitude order is not IEEE order — especially around sign and NaN; Living Device stays dark on this closed-tool desk.', blurb: 'MIT numerical methods meets digital — bitfields before FPU — Living Device offline on purpose.' },
+  'sf.fsm-door': { desire: 'A door unlocks only after the secret pattern — history matters; Living Device stays dark on this closed-tool desk.', blurb: 'State is the resource combinational logic lacks — Living Device offline on purpose.' },
+  'sf.fsm-toggle': { desire: 'Each rising enable, the bit flips — state is the previous Q — on the Living Device.', blurb: 'Smallest interesting FSM on the board on the Living Device.' },
+  'sf.full-add': { desire: 'Three bits in — sum and carry out. The ALU\'s first real slice — on the Living Device.', blurb: 'Living arithmetic — half adder was the warmup on the Living Device.' },
+  'sf.gate1-boss': { desire: 'Climate policy on the board, then offline design review — living then static; Living Device stays dark on this closed-tool desk.', blurb: 'Multi-domain boss: Boolean policy, CMOS inverter, register hold, then Blueprint Desk — Living Device offline on purpose.' },
+  'sf.gray2': { desire: 'Count 00→01→11→10→00 — one bit flip per edge — on the Living Device.', blurb: 'Binary counters glitch multi-bit; Gray is the lab-safe walk on the Living Device.' },
+  'sf.half-add': { desire: 'The score counter needs a one-bit sum and carry — on the Living Device.', blurb: 'The ALU atom on the Living Device.' },
+  'sf.handshake': { desire: 'A producer and consumer need a contract — not just a wire; Living Device stays dark on this closed-tool desk.', blurb: 'MIT-style interconnect hygiene before SoC labs — Living Device offline on purpose.' },
+  'sf.jk-ff': { desire: 'One cell that can set, reset, hold, or toggle on the clock — on the Living Device.', blurb: 'The universal edge-triggered bit on the Living Device.' },
+  'sf.kmap2': { desire: 'Four minterms want fewer gates — group them; Living Device stays dark on this closed-tool desk.', blurb: 'Classic MIT boolean simplification before SOP wall-clock grind — Living Device offline on purpose.' },
+  'sf.mem-bit': { desire: 'Store a bit when WE is high; hold when WE is low — on the Living Device.', blurb: 'Register file cell — the heart of memory write on the Living Device.' },
+  'sf.meta-sync': { desire: 'An async button into one FF can go metastable — name the fix; Living Device stays dark on this closed-tool desk.', blurb: 'Every MIT lab that crosses clock domains hits this eventually — Living Device offline on purpose.' },
+  'sf.mutex-light': { desire: 'Exactly one of G/Y/R may be hot — flag SAFE — on the Living Device.', blurb: 'FSM safety monitor — MIT lab mutual exclusion on the Living Device.' },
+  'sf.mux21': { desire: 'Two data lanes, one select — route the right bit to Y — on the Living Device.', blurb: 'Select is the heart of datapaths on the Living Device.' },
+  'sf.or-static': { desire: 'Design review — tools offline. Approve the OR policy; Living Device stays dark on this closed-tool desk.', blurb: 'No live values. Prove you can think without the animation — Living Device offline on purpose.' },
+  'sf.path-synth': { desire: 'Before you leave the path — prove you can connect the dots; Living Device stays dark on this closed-tool desk.', blurb: 'End-of-path oral without the sim — Living Device offline on purpose.' },
+  'sf.pipe-hazard': { desire: 'Pipe5 ran load-use and CPI rose — name the stall; Living Device stays dark on this closed-tool desk.', blurb: 'Pipeline intuition tied to Core lab CPI — Living Device offline on purpose.' },
+  'sf.pla-sop': { desire: 'Three inputs — Y is 1 when at least two are 1 — on the Living Device.', blurb: 'ROM/PLA thinking: enumerate product terms, OR the covers on the Living Device.' },
+  'sf.pri-enc': { desire: 'Two requests — A beats B. Report which line and if any request is active — on the Living Device.', blurb: 'Interrupt controllers start here on the Living Device.' },
+  'sf.reg-hold': { desire: 'Y must remember D after CLK falls — combinational alone forgets — on the Living Device.', blurb: 'Register as state — first sequential beat on the Living Device.' },
+  'sf.reg-w4': { desire: 'Two address bits pick which of four 1-bit cells to write/read — on the Living Device.', blurb: 'Width arc storage — address space grows before bit width of each word on the Living Device.' },
+  'sf.regfile2': { desire: 'Write D into slot SEL; always read the selected slot — on the Living Device.', blurb: 'The ID/WB heart of every CPU datapath on the Living Device.' },
+  'sf.ring3': { desire: 'A single hot token walks Q0→Q1→Q2→Q0 on each edge — on the Living Device.', blurb: 'Timing and sequencing without binary weight on the Living Device.' },
+  'sf.rom-lut': { desire: 'A tiny table maps address AB to data Y — pure function memory — on the Living Device.', blurb: 'Memory without clocks — the other half of computers on the Living Device.' },
+  'sf.rv-decode': { desire: 'Two funct bits pick ADD vs OR style ops on a toy slice — on the Living Device.', blurb: 'RISC-V path — decode selects ALU op on the Living Device.' },
+  'sf.rv-explain': { desire: 'You assembled blocks — now defend the dataflow in words; Living Device stays dark on this closed-tool desk.', blurb: 'BUILD track debrief — MIT oral without claiming full silicon — Living Device offline on purpose.' },
+  'sf.rv32i-build': { desire: 'Wire a labeled single-cycle spine on the board, then prove a program runs — on the Living Device.', blurb: 'BUILD track — assemble & connect (not a full gate-level core) on the Living Device.' },
+  'sf.rv32i-sum': { desire: 'The pocket computer needs x5 = 1+2+3 — run it on the core, not on paper — on the Living Device.', blurb: 'RUN track — program proof on the teaching core on the Living Device.' },
+  'sf.seq-10': { desire: 'Unlock only after bits 1 then 0 — history decides Y — on the Living Device.', blurb: 'Smallest useful FSM beyond toggle on the Living Device.' },
+  'sf.setup-hold': { desire: 'Clocks don\'t forgive — data must arrive and stay; Living Device stays dark on this closed-tool desk.', blurb: 'Timing contract — MIT 6.1910 staple — Living Device offline on purpose.' },
+  'sf.setup-live': { desire: 'Data must be ready before the edge — after capture, Q holds even if D moves while CLK stays high — on the Living Device.', blurb: 'Living setup/hold intuition on a real FF on the Living Device.' },
+  'sf.shift-reg': { desire: 'On each rising clock, the bit moves D→Q0→Q1 — on the Living Device.', blurb: 'Serial-in state — foundation of SPI and pipelines on the Living Device.' },
+  'sf.shift2': { desire: 'S chooses pass-through vs shift left (zero fill) — on the Living Device.', blurb: 'Tiny barrel: mux each output bit on the Living Device.' },
+  'sf.sr-nor': { desire: 'Set and reset a bit with cross-coupled NORs — no clock edge — on the Living Device.', blurb: 'The original memory cell on the Living Device.' },
+  'sf.timing-delay': { desire: 'A real inverter takes time — contamination delay before Y moves — on the Living Device.', blurb: 'Transport delay — MIT timing intuition without full STA on the Living Device.' },
+  'sf.traffic': { desire: 'A 2-bit phase counter should light G, then Y, then R — never two greens — on the Living Device.', blurb: 'FSM outputs as decoded colors — classic MIT lab flavor on the Living Device.' },
+  'sf.uart-shift': { desire: 'Each baud sample clocks the next serial bit deeper into the chain — on the Living Device.', blurb: 'The sampler behind every UART RX — start with the chain on the Living Device.' },
+  'sf.voltage': { desire: 'Sensors spit messy voltages — when is a level a legal 0 or 1?; Living Device stays dark on this closed-tool desk.', blurb: 'Digital abstraction is a contract between modules — Living Device offline on purpose.' },
+  'sf.x86-micro': { desire: 'x86 looks complex — split CISC into simple ops; Living Device stays dark on this closed-tool desk.', blurb: 'x86 path — decode cost intuition — Living Device offline on purpose.' },
 };
 
 export function missionCopy(
@@ -175,11 +211,30 @@ export function missionCopy(
   if (locale === "pt-BR") {
     const o = PT[id];
     if (!o) return b;
+    let desire = o.desire || b.desire;
+    let blurb = o.blurb || b.blurb;
+    const text = `${desire} ${blurb}`;
+    const closed =
+      /offline|estático|esqueleto|sem simulação|ferramenta fechada|apagado/i.test(text) ||
+      /static|offline|blueprint/i.test(`${b.desire} ${b.blurb}`);
+    if (!/Dispositivo Vivo/i.test(text)) {
+      if (closed) {
+        if (desire && !/Dispositivo Vivo/i.test(desire))
+          desire = `${desire.replace(/[.\s]+$/, "")} — Dispositivo Vivo apagado de propósito.`;
+        else if (blurb && !/Dispositivo Vivo/i.test(blurb))
+          blurb = `${blurb.replace(/[.\s]+$/, "")} — Dispositivo Vivo apagado de propósito.`;
+      } else {
+        if (desire && !/Dispositivo Vivo/i.test(desire))
+          desire = `${desire.replace(/[.\s]+$/, "")} — no Dispositivo Vivo.`;
+        else if (blurb && !/Dispositivo Vivo/i.test(blurb))
+          blurb = `${blurb.replace(/[.\s]+$/, "")} no Dispositivo Vivo.`;
+      }
+    }
     return {
       title: o.title || b.title,
-      desire: o.desire || b.desire,
+      desire,
       goal: o.goal || b.goal,
-      blurb: o.blurb || b.blurb,
+      blurb,
       reward: (o as MissionCopy).reward || REWARD_PT[id] || b.reward,
     };
   }
