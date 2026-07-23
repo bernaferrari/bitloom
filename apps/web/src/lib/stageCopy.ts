@@ -11,7 +11,7 @@ const PT: Record<string, StageCopy> = {
   "structure": {"title": "Estrutura de processador", "blurb": "Mapa de ciclo único, mux de PC, banco de regs, handshakes, intuição de cache. Sele blocos sob demanda do Dispositivo Vivo.", "narrative": "Lab 4 — Nomeie o ciclo: IF/ID/EX/MEM/WB, próx.-PC, banco de regs e contratos ready/valid antes do pipeline."},
   "rv32i_build": {"title": "Monte fatia RV32I", "blurb": "Monte um caminho de dados RV de ciclo único na placa — não só rode o Lab central. Mesmo tecido do Dispositivo Vivo.", "narrative": "Lab 5 — Eixo vivo no Dispositivo Vivo: PC→IMEM→RF→ALU→DMEM→WB na área de desenho, depois prove com Lab central Soma 1..3."},
   "pipeline": {"title": "Pipeline e sistemas", "blurb": "Riscos, CPI e o que vem depois de um core de ciclo único funcionando. A pressão de fábrica ainda premia chips limpos.", "narrative": "Lab 6 — Custo da velocidade: load-use, encaminhamento, bolhas e CPI. Defenda o caminho completo — pressão de fábrica ainda premia chips limpos."},
-  "foundations": {"title": "Fundamentos", "blurb": "Cert Gate-1 — Boolean, CMOS, timing e o primeiro run do Lab central.", "narrative": "Certificação — da primeira luz ao Lab central. Preveja, monte, prove."},
+  "foundations": {"title": "Fundamentos", "blurb": "Cert Gate-1 — Boolean, CMOS, timing e o primeiro run do Lab central. Dispositivo Vivo acende desde a primeira luz.", "narrative": "Certificação — da primeira luz ao Lab central. Preveja, monte, prove."},
 };
 
 export function stageCopy(
