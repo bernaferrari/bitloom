@@ -33,6 +33,12 @@ These behaviors are **implemented and contract-tested**. Keep the human `[ ]` ro
 | Reduce motion master | `reduceMotion.ts` → `html[data-reduce-motion]` |
 | Track BUILD/RUN/EXPLAIN | `data-mission-track`, home `data-home-still-required-track` |
 | Fail toast + vectors + Why | `askWhyOnFail`, `data-fail-vector`, causal drivers |
+| Still-required chips open lab | Home `data-home-still-required-chip` / Studio `data-stage-required-id` + `forceSeed` |
+| Gate arm toast | `toast.gateArmed` + `toast.gateFallback` (Gates tray) |
+| Seq D/Q/CLK labels on | `missionWantsSeqLabels` → `showValues` + `html[data-seq-labels]` |
+| Lab coach Living Device face | `LabCoachDock` `faceLiving` suffix |
+| Deck mode global | `html[data-deck-mode]` via `applyDeckMode` |
+| Demand max → Make Chip | `data-demand-max-tip` |
 | Make Chip / stamp → wire | `shouldOfferFold`, `status.stampDone` + `setTool("wire")` |
 | RV assemble honesty | spine labels + Core lab Sum 1..3 (not a finished core) |
 | Stage unlock titles | `data-stage-toast-unlocks` |

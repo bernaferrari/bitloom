@@ -63,3 +63,18 @@ export function missionTrackI18nKey(track: MissionTrack): "track.build" | "track
   if (track === "explain") return "track.explain";
   return "track.build";
 }
+
+/** Edge/state labs: keep D/Q/CLK live values on for setup/hold pedagogy. */
+export function missionWantsSeqLabels(m: MissionTrackInput | null | undefined): boolean {
+  if (!m) return false;
+  const blob = `${m.id ?? ""} ${m.title ?? ""} ${m.scaffold ?? ""} ${m.kind ?? ""}`.toLowerCase();
+  if (/g1\.seq\.|seq\.|setup_hold|setup-hold|flip|latch|counter|edge|fsm|jk|sr\b|shift|regfile|timing|gray|ring|uart|mutex|traffic|door|dff|tff/.test(blob)) {
+    return true;
+  }
+  // RUN-track sequential commissions often omit "seq" in the id
+  if (missionTrackOf(m) === "run" && /clock|state|register|hold|sample/.test(blob)) {
+    return true;
+  }
+  return false;
+}
+

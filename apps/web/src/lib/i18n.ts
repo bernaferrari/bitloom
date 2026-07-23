@@ -1772,7 +1772,7 @@ const en: Record<MessageKey, string> = {
   "status.crystallizedNamed": "Crystallized · {title} · Living Device unlock",
   "status.factoryIsa": "Factory · {isa} · Living Device",
 
-  "toast.gateFallback": "Gate",
+  "toast.gateFallback": "Next gate (Gates tray)",
   "layers.showFloor": "Show floor",
   "layers.hideFloor": "Hide floor",
 
@@ -3573,7 +3573,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.crystallizedNamed": "Cristalizado · {title} · desbloqueio do Dispositivo Vivo",
   "status.factoryIsa": "Fábrica · {isa} · Dispositivo Vivo",
 
-  "toast.gateFallback": "Porta",
+  "toast.gateFallback": "Próxima porta (bandeja Portas)",
   "layers.showFloor": "Mostrar andar",
   "layers.hideFloor": "Ocultar andar",
 

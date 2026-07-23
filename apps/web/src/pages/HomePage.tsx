@@ -622,6 +622,7 @@ export function HomePage() {
                         type="button"
                         class="rounded-md border border-amber-500/40 bg-background/50 px-2 py-1 text-left text-[11px] text-foreground hover:border-amber-400/70"
                         data-home-still-required-chip={x.id}
+                        data-still-required-chip
                         data-home-still-required-track={missionTrackOf(x) || undefined}
                         onClick={() => {
                           openLab(

@@ -294,7 +294,7 @@ import {
   primaryNextAction,
   primaryNextVerb,
 } from "../lib/labCoachPolicy";
-import { missionTrackOf } from "../lib/missionTrack";
+import { missionTrackOf, missionWantsSeqLabels } from "../lib/missionTrack";
 import {
   analyzeEdgeTiming,
   chainStatusLine,
@@ -1403,9 +1403,17 @@ const [timedSim, setTimedSim] = createSignal(false);
     try {
       if (!m) {
         delete document.documentElement.dataset.jobTitle;
+        delete document.documentElement.dataset.seqLabels;
         return;
       }
       document.documentElement.dataset.jobTitle = jobTitleForMission(m.id, m.title);
+      if (missionWantsSeqLabels(m)) {
+        document.documentElement.dataset.seqLabels = "1";
+        // MIT setup/hold: D/Q/CLK must be readable without hunting the Values toggle.
+        setShowValues(true);
+      } else {
+        delete document.documentElement.dataset.seqLabels;
+      }
     } catch {
       /* */
     }
@@ -13797,6 +13805,9 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                           type="button"
                           class="rounded-full border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[10px] font-600 text-amber-50 hover:border-amber-400/60"
                           data-stage-required-id={x.id}
+                          data-stage-required-track={missionTrackOf(x) || undefined}
+                          data-still-required-chip
+                          title={t("rail.stillRequired", localeId())}
                           onClick={() => openMissionById(x.id, { forceSeed: true })}
                         >
                           {x.title}
