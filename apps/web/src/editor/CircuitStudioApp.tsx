@@ -10323,9 +10323,24 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   class="cs-btn cs-btn--xs ml-1"
                   data-edge-wave-data-tick
                   onClick={() => {
+                    if (!simRunning()) setSimRunning(true);
+                    try {
+                      runSim();
+                    } catch {
+                      /* */
+                    }
+                    const vals = sampleSeqLabeledValues();
                     setEdgeWave([]);
                     setEdgeWave((w) =>
-                      pushEdgeWaveSample(w, { t: 1, edge: "tick", values: { CLK: "0", D: "0" } }),
+                      pushEdgeWaveSample(w, {
+                        t: 1,
+                        edge: "tick",
+                        values: {
+                          ...vals,
+                          CLK: String(clockPhase()),
+                          D: vals.D ?? vals.d ?? "0",
+                        },
+                      }),
                     );
                   }}
                 >

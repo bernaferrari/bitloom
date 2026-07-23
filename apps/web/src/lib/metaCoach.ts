@@ -38,24 +38,24 @@ export function buildMetaSnap(opts: {
   const pt = opts.locale === "pt-BR";
   const safeOut = opts.ff2;
   let blurb = pt
-    ? "Entrada async num FF pode cair em M (metaestável). O segundo FF compra tempo de resolução."
-    : "Async input into one FF can land in M (metastable). A second FF buys resolve time.";
+    ? "Entrada async num FF no Dispositivo Vivo pode cair em M (metaestável). O segundo FF compra tempo de resolução."
+    : "Async input into one FF on Living Device can land in M (metastable). A second FF buys resolve time.";
   if (opts.phase === "async_arrive") {
     blurb = pt
-      ? "Borda async/botão presente — não alinhada ao clk. A próxima amostra pode pegar nível limpo ou M."
-      : "Button/async edge present — not aligned to clk. Next sample may catch a clean level or M.";
+      ? "Borda async/botão no Dispositivo Vivo — não alinhada ao clk. A próxima amostra pode pegar nível limpo ou M."
+      : "Button/async edge on Living Device — not aligned to clk. Next sample may catch a clean level or M.";
   } else if (opts.phase === "sample_meta") {
     blurb = pt
-      ? "FF1 amostrado na transição → M. Não espalhe isso em combo/controle ainda."
-      : "FF1 sampled during transition → M. Do not fan this into combo/control yet.";
+      ? "FF1 no Dispositivo Vivo amostrado na transição → M. Não espalhe isso em combo/controle ainda."
+      : "FF1 on Living Device sampled during transition → M. Do not fan this into combo/control yet.";
   } else if (opts.phase === "resolved0" || opts.phase === "resolved1") {
     blurb = pt
-      ? `FF1 resolveu para ${opts.ff1}. FF2 ainda guarda o anterior — mais uma borda para sincronizar.`
-      : `FF1 resolved to ${opts.ff1}. FF2 still holds prior — one more edge to sync.`;
+      ? `FF1 no Dispositivo Vivo resolveu para ${opts.ff1}. FF2 ainda guarda o anterior — mais uma borda para sincronizar.`
+      : `FF1 on Living Device resolved to ${opts.ff1}. FF2 still holds prior — one more edge to sync.`;
   } else if (opts.phase === "synced") {
     blurb = pt
-      ? "Cadeia de dois FF: FF2 entrega um bit estável no domínio do clock. MTBF sobe com tempo de resolução."
-      : "Two-flop chain: FF2 outputs a stable domain-crossing bit. MTBF rises with resolve time.";
+      ? "Cadeia de dois FF no Dispositivo Vivo: FF2 entrega um bit estável no domínio do clock. MTBF sobe com tempo de resolução."
+      : "Two-flop chain on Living Device: FF2 outputs a stable domain-crossing bit. MTBF rises with resolve time.";
   }
 
   return {
@@ -67,10 +67,10 @@ export function buildMetaSnap(opts: {
     beats: opts.beats,
     metaEvents: opts.metaEvents,
     blurb,
-    title: pt ? "Sync de dois FF" : "Two-flop sync",
+    title: pt ? "Sync de dois FF · Dispositivo Vivo" : "Two-flop sync · Living Device",
     whyTwo: pt
-      ? "Um FF: risco de M na lógica. Dois FF: o primeiro pode ir a M; o segundo amostra depois do settle."
-      : "One FF: risk of M into logic. Two FF: first may go M; second samples after settle.",
+      ? "Um FF no Dispositivo Vivo: risco de M na lógica. Dois FF: o primeiro pode ir a M; o segundo amostra depois do settle."
+      : "One FF on Living Device: risk of M into logic. Two FF: first may go M; second samples after settle.",
   };
 }
 

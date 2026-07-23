@@ -73,11 +73,11 @@ export function pipeCpiEstimate(
     blurb:
       s <= 0
         ? pt
-          ? "CPI ≈ 1.0 — pipe cheio, sem bolhas nesta janela."
-          : "CPI ≈ 1.0 — pipe full, no bubbles in this window."
+          ? "CPI ≈ 1.0 — pipe cheio no Dispositivo Vivo, sem bolhas nesta janela."
+          : "CPI ≈ 1.0 — pipe full on Living Device, no bubbles in this window."
         : pt
-          ? `CPI ≈ ${rounded} — ${s} bolha(s) de stall / ${window} slots de issue (ideal 1.0).`
-          : `CPI ≈ ${rounded} — ${s} stall bubble(s) / ${window} issue slots (ideal 1.0).`,
+          ? `CPI ≈ ${rounded} — ${s} bolha(s) de stall / ${window} slots de issue no Dispositivo Vivo (ideal 1.0).`
+          : `CPI ≈ ${rounded} — ${s} stall bubble(s) / ${window} issue slots on Living Device (ideal 1.0).`,
   };
 }
 
@@ -116,11 +116,11 @@ export function buildPipeSnapshot(
       hazard = "none";
       stalls = 0;
       blurb = pt
-        ? "RAW existe, mas o encaminhamento EX←MEM entrega x1 antes do WB. Sem bolha."
-        : "RAW exists, but EX←MEM forwarding delivers x1 before WB. No bubble.";
+        ? "RAW existe no datapath do Dispositivo Vivo, mas o encaminhamento EX←MEM entrega x1 antes do WB. Sem bolha."
+        : "RAW exists on Living Device datapath, but EX←MEM forwarding delivers x1 before WB. No bubble.";
       fix = pt
-        ? "Mantenha caminhos de encaminhamento; ainda documente a dependência."
-        : "Keep forwarding paths; still document the dependence.";
+        ? "Mantenha caminhos de encaminhamento no Dispositivo Vivo; ainda documente a dependência."
+        : "Keep forwarding paths on Living Device; still document the dependence.";
     } else {
       hazard = "raw";
       stalls = 2;
@@ -128,11 +128,11 @@ export function buildPipeSnapshot(
       stages[1] = { name: "ID", inst: meta.consumer };
       stages[0] = { name: "IF", inst: "and x9,x8,x7" };
       blurb = pt
-        ? "Sem encaminhamento, sub espera o add chegar ao WB — insira pausas."
-        : "Without forwarding, sub must wait until add reaches WB — insert stalls.";
+        ? "Sem encaminhamento no Dispositivo Vivo, sub espera o add chegar ao WB — insira pausas."
+        : "Without forwarding on Living Device, sub must wait until add reaches WB — insert stalls.";
       fix = pt
-        ? "Ative encaminhamento EX/MEM (ou pausa de scoreboard só quando preciso)."
-        : "Enable EX/MEM forwarding (or scoreboard stall only when needed).";
+        ? "Ative encaminhamento EX/MEM no Dispositivo Vivo (ou pausa de scoreboard só quando preciso)."
+        : "Enable EX/MEM forwarding on Living Device (or scoreboard stall only when needed).";
     }
   } else if (scenario === "load_use") {
     stages[4] = { name: "WB", inst: "…" };
@@ -147,19 +147,19 @@ export function buildPipeSnapshot(
     stages[0] = { name: "IF", inst: "xor x8,x9,x10" };
     if (forwarding) {
       blurb = pt
-        ? "Encaminhamento ajuda RAW de ALU, mas o dado do load chega no fim de MEM — ainda uma pausa load-use."
-        : "Forwarding helps ALU RAW, but load data arrives end of MEM — still one load-use stall.";
+        ? "Encaminhamento ajuda RAW de ALU no Dispositivo Vivo, mas o dado do load chega no fim de MEM — ainda uma pausa load-use."
+        : "Forwarding helps ALU RAW on Living Device, but load data arrives end of MEM — still one load-use stall.";
       fix = pt
-        ? "Interlock + forward MEM→EX no próximo ciclo; ou agende inst independente."
-        : "Interlock + MEM→EX forward next cycle; or schedule independent inst.";
+        ? "Interlock + forward MEM→EX no próximo ciclo no Dispositivo Vivo; ou agende inst independente."
+        : "Interlock + MEM→EX forward next cycle on Living Device; or schedule independent inst.";
     } else {
       stalls = 2;
       blurb = pt
-        ? "Sem encaminhamento: load-use espera mais. Interlock de hardware insere bolhas."
-        : "No forwarding: load-use waits longer. Hardware interlock inserts bubbles.";
+        ? "Sem encaminhamento no Dispositivo Vivo: load-use espera mais. Interlock de hardware insere bolhas."
+        : "No forwarding on Living Device: load-use waits longer. Hardware interlock inserts bubbles.";
       fix = pt
-        ? "Adicione encaminhamento e detecção de risco load-use (interlock)."
-        : "Add forwarding and a load-use hazard detect (interlock).";
+        ? "Adicione encaminhamento e detecção de risco load-use (interlock) no Dispositivo Vivo."
+        : "Add forwarding and a load-use hazard detect (interlock) on Living Device.";
     }
   } else {
     stages[4] = { name: "WB", inst: "…" };
@@ -173,21 +173,21 @@ export function buildPipeSnapshot(
       stages[1] = { name: "ID", inst: bubble, bubble: true };
       stages[0] = { name: "IF", inst: bubble, bubble: true };
       blurb = pt
-        ? "Branch resolve em EX — descarte fetch do caminho errado (1–2 bolhas) salvo predição."
-        : "Branch resolves in EX — squash wrong-path fetch (1–2 bubbles) unless predicted.";
+        ? "Branch resolve em EX no Dispositivo Vivo — descarte fetch do caminho errado (1–2 bolhas) salvo predição."
+        : "Branch resolves in EX on Living Device — squash wrong-path fetch (1–2 bubbles) unless predicted.";
       fix = pt
-        ? "Predição + BTB; flush só no mispredict."
-        : "Predict + branch target buffer; flush only on mispredict.";
+        ? "Predição + BTB no Dispositivo Vivo; flush só no mispredict."
+        : "Predict + branch target buffer on Living Device; flush only on mispredict.";
     } else {
       stalls = 3;
       stages[1] = { name: "ID", inst: bubble, bubble: true };
       stages[0] = { name: "IF", inst: bubble, bubble: true };
       blurb = pt
-        ? "Hazard de controle stall-until-resolved drena a frente do pipe."
-        : "Stall-until-resolved control hazard drains the front of the pipe.";
+        ? "Hazard de controle stall-until-resolved drena a frente do pipe do Dispositivo Vivo."
+        : "Stall-until-resolved control hazard drains the front of the Living Device pipe.";
       fix = pt
-        ? "Prediga not-taken/taken; compare cedo; minimize a penalidade de mispredict."
-        : "Predict not-taken/taken; compare early; minimize mispredict penalty.";
+        ? "Prediga not-taken/taken no Dispositivo Vivo; compare cedo; minimize a penalidade de mispredict."
+        : "Predict not-taken/taken on Living Device; compare early; minimize mispredict penalty.";
     }
   }
 
