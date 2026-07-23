@@ -10,5 +10,9 @@ describe("path picker keeps factory loop after cert", () => {
     expect(t("home.pathsBlurb", "en")).toMatch(/factory|Support FAQ|cert/i);
     expect(t("path.pickerTip", "en")).toMatch(/Make Chip|Living Device|Support FAQ/i);
     expect(t("toast.pathChoiceGoal", "en")).toMatch(/factory/i);
+    expect(t("path.enterPath", "en")).toMatch(/Living Device|Enter path|\{name\}/i);
+    expect(t("path.unlockStage1", "en")).toMatch(/Living Device|Make Chip|Support FAQ/i);
+    expect(t("path.staticTip", "en")).toMatch(/Living Device|Support FAQ|warm-up/i);
+    expect(t("path.chooseToast", "en")).toMatch(/factory|architecture/i);
   });
 });
