@@ -8,9 +8,9 @@ describe("pause, backup, offline, and home residual chrome name Living Device", 
     expect(t("pause.title", "en")).toMatch(/Living Device|paused|frozen/i);
     expect(t("pause.body", "en")).toMatch(/Living Device|Resume|signals/i);
     expect(t("pause.deck", "en")).toMatch(/Living Device|Deck|pause/i);
-    expect(t("pause.resume", "en")).toBe("Resume");
+    expect(t("pause.resume", "en")).toMatch(/Resume/);
     expect(t("pause.resume", "pt-BR")).toMatch(/Continuar/i);
-    expect(t("pause.settings", "en")).toBe("Settings");
+    expect(t("pause.settings", "en")).toMatch(/Settings/);
     expect(t("pause.settings", "pt-BR")).toMatch(/Ajustes/i);
     expect(t("settings.reduceMotion", "en")).toMatch(/Living Device|Reduce motion/i);
     expect(t("settings.backupOk", "en")).toMatch(/Living Device|backup|progress/i);

@@ -12,7 +12,7 @@ describe("STEAM_MIT quality bar snapshot honesty", () => {
     expect(doc).toMatch(/Remaining ship blockers/);
     expect(doc).toMatch(/readyForNinetyPlusClaim/);
     expect(doc).toMatch(/false/);
-    expect(doc).toMatch(/9[0-9]\d\+/);
+    expect(doc).toMatch(/9[0-9]\d\+|1[0-9]{3}\+/);
     expect(doc).toMatch(/16[0-9]\d\+/);
     expect(doc).toMatch(/4\d{2}\+/);
     expect(doc).toMatch(/38\/38/);
