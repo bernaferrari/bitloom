@@ -32,6 +32,15 @@ Attach the last ~50 lines when filing a bug. Web builds keep a small ring buffer
    - Then **Start certification** for a clean First light
 4. Only wipe prefs if you also want mute/scale/theme reset (advanced)
 
+
+## Living Device / Demand Dial / Make Chip
+- **Living Device** (studio corner) samples LEDs/Pixels/Outputs on your board.
+- **Demand Dial** raises display pressure (resolution/refresh). Empty sockets mean fabric is starved — place more lamps or redesign.
+- **Make Chip** seals a working selection into a reusable chip, then **auto-arms stamp** so the next board click places instances.
+- Chip inventory (bottom-right when you have seals): click a chip to arm stamp.
+- Hierarchy walls later force seal/stamp width — that is the factory pressure, not a dead end.
+
+
 ## Wrong mission stuck open
 If Quest shows an old capsule after reset: hard-refresh once, or use Softlock escape again — session state is cleared with progress.
 

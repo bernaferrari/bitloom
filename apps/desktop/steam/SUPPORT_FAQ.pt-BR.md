@@ -18,6 +18,15 @@ O progresso é **local-first** (neste aparelho). Ainda não há save na nuvem.
 3. Circuitos salvos no projeto **não** são apagados por esse reset
 4. Backup antes se estiver em dúvida
 
+
+## Dispositivo Vivo / demanda / Make Chip
+- O **Dispositivo Vivo** (canto do estúdio) amostra LEDs/Pixels/Outputs da placa.
+- O **seletor de demanda** sobe a pressão do display. Soquetes vazios = tecido faminto — coloque mais lâmpadas ou redesenhe.
+- **Make Chip** sela uma seleção que funciona num chip reutilizável e **arma o carimbo** para o próximo clique na placa.
+- Inventário de chips (canto quando houver selos): clique num chip para armar o carimbo.
+- Muros de hierarquia depois exigem selar/carimbar largura — é pressão de fábrica, não beco sem saída.
+
+
 ## Crash / tela branca
 1. Reinicie o app; na Início pode aparecer banner da última falha
 2. Desktop grava crashes em `{userData}/crashes/crashes.jsonl`

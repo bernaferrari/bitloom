@@ -1,15 +1,17 @@
 # Signal Foundry — rascunho da loja Steam (pt-BR)
 
 ## Descrição curta (300 chars)
-Construa máquinas digitais que ensinam de volta. Preveja, monte e prove circuitos de portas a núcleos RV32I. Labs estilo MIT, edição fluida, desktop offline — um Logisim melhor para 2026.
+Modele sinais ao vivo, Make Chip, aumente a demanda, cresça de uma lâmpada a RISC‑V. Fábrica zen + estúdio sério — um modelo exato de circuito. Academia estilo MIT opcional.
 
 ## Sobre este jogo
-Signal Foundry é uma foundry de circuitos first-browser, pronta para Steam:
+Signal Foundry é uma **fábrica de sinais** e estúdio de sistemas digitais, first-browser, pronta para Steam:
 
-- Missões **Prever → montar → testar** (comprometa-se antes do sim)
+- **Construa → observe → aumente a demanda → Make Chip → carimbe em escala**
+- **Dispositivo Vivo + seletor de demanda** — tecido de display que fica faminto quando o projeto não acompanha
+- Missões **Prever → montar → testar** (comprometa-se antes do sim); Academia fechada opcional
 - Placas vivas para labs combinacionais, sequenciais, FSM e mini-CPU
 - Exame Gate-1 cronometrado + recuperação espaçada
-- Trilhas de arquitetura (RISC-V, ARM, x86, craft lógico)
+- Trilhas de arquitetura e caminho de dados (RISC-V, ARM, x86, craft lógico)
 - Conquistas locais mapeadas para Steamworks
 - Build Electron offline com dumps de crash para QA
 - **Progresso local-first** (exportar/restaurar backup JSON; ainda sem nuvem silenciosa)

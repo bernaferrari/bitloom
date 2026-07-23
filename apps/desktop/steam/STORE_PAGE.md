@@ -1,12 +1,14 @@
 # Signal Foundry — Steam store draft
 
 ## Short description (300 chars)
-Build digital machines that teach back. Predict, construct, and prove circuits from gates to RV32I cores. MIT-style labs, Figma-smooth editing, offline desktop — a better Logisim for 2026.
+Shape live signals, Make Chip, raise demand, grow from one lamp to RISC‑V. Zen factory game + serious digital studio — one exact circuit model. MIT-aligned Academy optional.
 
 ## About this game
-Signal Foundry is a browser-first, Steam-ready circuit foundry:
+Signal Foundry is a browser-first, Steam-ready **signal factory** and digital-systems studio:
 
-- **Predict → build → test** missions (commit before the sim)
+- **Build → watch → raise demand → Make Chip → stamp at scale**
+- **Living Device + Demand Dial** — display fabric that starves when designs cannot keep up
+- **Predict → build → test** missions (commit before the sim); Academy closed-tool route optional
 - Living boards for combinational, sequential, FSM, and tiny CPU labs
 - Timed Gate-1 exam + delayed retrieval
 - Architecture paths (RISC-V, ARM, x86, logic craft)
@@ -18,9 +20,9 @@ Signal Foundry is a browser-first, Steam-ready circuit foundry:
 Not MIT-affiliated. Internal readiness standard aligned with topics from courses like 6.1910.
 
 ## Capsule trailer script (30–45s)
-1. Cold open: dark grid, cursor places NOT, charge flows A→Y. VO: "Don't watch the answer. Predict it."
+1. Cold open: dark grid, LED Y glows on the Living Device. VO: "Don't watch the answer. Predict it."
 2. Smash cut: truth table fails, bridge collapses toast. VO: "Prove the structure."
-3. Montage: half adder, register hold, counter, Core lab CPI ticks 1.0 → 1.16 on load-use.
+3. Demand Dial climbs; Make Chip seals a slice and stamps copies. Montage: half adder → counter → Core lab CPI.
 4. Path picker: RISC-V / x86. VO: "One studio. Harder machines."
 5. End card: Signal Foundry · Wishlist · "Build machines. Prove them."
 

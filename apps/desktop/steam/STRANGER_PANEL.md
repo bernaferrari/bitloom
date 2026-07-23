@@ -22,12 +22,15 @@ T+0–5  (Home → first mission)
 - Knew what to click? Y/N
 - Softlock? Y/N  notes:
 
-T+5–15 (Predict → build → test)
+T+5–15 (Predict → build → test + Living Device)
 - Understood Predict-before-Test? Y/N
+- Saw LED on Living Device? Y/N
 - Fail toast helpful? Y/N
 - Softlock? Y/N  notes:
 
-T+15–30 (progress / stuck / backup awareness)
+T+15–30 (demand / Make Chip / progress)
+- Noticed Demand Dial or empty sockets after clear? Y/N
+- Tried Make Chip or saw chip inventory? Y/N (OK if N in first 30)
 - Found next mission? Y/N
 - Used stuck helper? Y/N
 - Found Support FAQ (Home or Settings — may be collapsed; expand “Show answers” / “Mostrar respostas”; deep link `/#support`)? Y/N

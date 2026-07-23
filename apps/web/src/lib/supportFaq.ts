@@ -12,7 +12,8 @@ export type SupportFaqId =
   | "emptyEndgame"
   | "pathChoice"
   | "achievements"
-  | "language";
+  | "language"
+  | "factory";
 
 export type SupportFaqItem = {
   id: SupportFaqId;
@@ -21,6 +22,11 @@ export type SupportFaqItem = {
 };
 
 const EN: SupportFaqItem[] = [
+  {
+    id: "factory",
+    q: "What are Living Device, Demand Dial, and Make Chip?",
+    a: "Living Device shows your board lamps as a display fabric. Demand Dial raises pressure (empty sockets = starved). Make Chip seals a working region into a reusable chip and arms stamp so you can place copies at scale.",
+  },
   {
     id: "softlock",
     q: "Board empty or mission stuck?",
@@ -79,6 +85,10 @@ const EN: SupportFaqItem[] = [
 ];
 
 const PT: Record<SupportFaqId, { q: string; a: string }> = {
+  factory: {
+    q: "O que são Dispositivo Vivo, demanda e Make Chip?",
+    a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. O seletor de demanda sobe a pressão (soquetes vazios = faminto). Make Chip sela uma região que funciona num chip reutilizável e arma o carimbo para copiar em escala.",
+  },
   softlock: {
     q: "Placa vazia ou missão travada?",
     a: "Ajustes → saída de trava/softlock, ou restaure a placa inicial da missão na Missão. Progresso é local até você exportar um backup.",
