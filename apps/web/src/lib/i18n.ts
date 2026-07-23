@@ -1424,6 +1424,7 @@ export type MessageKey =
   | "dock.clearedWarm"
   | "dock.certTrackDone"
   | "dock.choosePath"
+  | "dock.nextMissionAria"
   | "dock.nextMission"
   | "railHost.archWorkbench"
   | "railHost.spineDone"
@@ -1714,7 +1715,7 @@ const en: Record<MessageKey, string> = {
   "toast.stageKicker": "Stage",
   "toast.stageOpens": ' · opens {list}',
   "toast.stageClearedNext": 'Stage {index} {cleared} cleared → {next}{opens}',
-  "toast.nextMission": 'Next: {title}',
+  "toast.nextMission": 'Next: {title} — grow the Living Device',
   "toast.stageStart": 'Start',
   "layers.active": "Active",
   "agent.proposedWires": "+ {n} proposed wire(s)",
@@ -2713,7 +2714,7 @@ const en: Record<MessageKey, string> = {
   "status.assist.creative": 'Creative',
   "status.assist.gentleLiving": 'Living + gentle assist',
   "status.unknownMission": 'Unknown mission {id}',
-  "status.nextMissionKept": 'Next mission loaded — board kept for review ({title})',
+  "status.nextMissionKept": 'Next mission loaded — board kept for review ({title}); keep Living Device lamps honest',
   "status.blueprintSaved": 'Blueprint saved: {name}',
   "status.stampName": "Stamp {n}",
   "status.versionName": "Version {n}",
@@ -2988,6 +2989,7 @@ const en: Record<MessageKey, string> = {
   "dock.certTrackDone": "Certification track finished. Next: choose how hard the machine story gets.",
   "dock.choosePath": "Choose path",
   "dock.nextMission": "Next mission",
+  "dock.nextMissionAria": "Next mission — keep growing Living Device fabric",
   "railHost.archWorkbench": 'Architecture workbench',
   "canvas.saveVersion": 'Save version',
   "canvas.clickInputToggle": 'Click an Input to toggle 0/1, then Run sim.',
@@ -3493,7 +3495,7 @@ const ptBR: Record<MessageKey, string> = {
   "toast.stageKicker": "Estágio",
   "toast.stageOpens": " · abre {list}",
   "toast.stageClearedNext": "Estágio {index} {cleared} concluído → {next}{opens}",
-  "toast.nextMission": "Próximo: {title}",
+  "toast.nextMission": "Próximo: {title} — faça o Dispositivo Vivo crescer",
   "toast.stageStart": "Começar",
   "layers.active": "Ativo",
   "agent.proposedWires": "+ {n} fio(s) proposto(s)",
@@ -4491,7 +4493,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.assist.creative": "Criativo",
   "status.assist.gentleLiving": "Vivo + ajuda suave",
   "status.unknownMission": "Missão desconhecida {id}",
-  "status.nextMissionKept": "Próxima missão carregada — placa mantida para revisão ({title})",
+  "status.nextMissionKept": "Próxima missão carregada — placa mantida para revisão ({title}); mantenha as lâmpadas do Dispositivo Vivo honestas",
   "status.blueprintSaved": "Esqueleto salvo: {name}",
   "status.stampName": "Carimbo {n}",
   "status.versionName": "Versão {n}",
@@ -4758,6 +4760,7 @@ const ptBR: Record<MessageKey, string> = {
   "dock.certTrackDone": "Trilha de certificação concluída. Em seguida: escolha o quão difícil fica a história da máquina.",
   "dock.choosePath": "Escolher caminho",
   "dock.nextMission": "Próxima missão",
+  "dock.nextMissionAria": "Próxima missão — continue expandindo o tecido do Dispositivo Vivo",
   "dock.reviewCircuit": "Revisar circuito",
   "railHost.archWorkbench": "Bancada de arquitetura",
   "canvas.saveVersion": "Salvar versão",
