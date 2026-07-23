@@ -637,6 +637,7 @@ export type MessageKey =
   | "dock.commentOff"
   | "dock.delete"
   | "dock.runAria"
+  | "dock.wireAria"
   | "dock.run"
     | "sel.actions"
   | "sel.duplicate"
@@ -1957,7 +1958,7 @@ const en: Record<MessageKey, string> = {
   "exam.badgeOnFile": 'Exam badge on file.',
   "exam.takeGate1": 'Optional: Take Gate 1 exam',
   "coach.missionFallback": 'mission',
-  "toolbar.testStructure": 'Test structure',
+  "toolbar.testStructure": 'Test structure · Living Device',
   "mission.desireLabel": "Desire.",
   "mission.centerCoach": 'Center button locks Y and builds the gate — MIT commit-then-verify in one step. Living Device mirrors the result.',
   "mission.predictHelp": 'MIT-style commit-then-verify: name each output bit for the first stimulus, lock, then watch Living Device match your forecast.',
@@ -2206,6 +2207,7 @@ const en: Record<MessageKey, string> = {
   "dock.delete": 'Delete',
   "dock.run": 'Run',
   "dock.runAria": "Run sim — light Living Device lamps (R)",
+  "dock.wireAria": "Wire pins into Living Device (W)",
   "sel.actions": 'Selection actions',
   "sel.duplicate": 'Duplicate',
   "sel.duplicated": 'Duplicated',
@@ -2338,7 +2340,7 @@ const en: Record<MessageKey, string> = {
   "rail.error": 'Mission rail error',
   "canvas.tipPlace": 'Place: click board to drop the selected part — Living Device will light when wired.',
   "canvas.tipWire": 'Wire: click pin → pin (chip ports too). Esc cancels the rubber band. Living Device needs driven lamps.',
-  "chrome.wireModeBlurb": "Click output pin, then input pin. Chip ports count. Esc cancels the rubber band.",
+  "chrome.wireModeBlurb": "Click output pin, then input pin. Chip ports count. Paths light Living Device lamps — Esc cancels the rubber band.",
   "chrome.wireModeGoal": "Wire mode · connect pins into Living Device",
   "canvas.tipSelect": 'Select: drag to move · double-click opens props',
   "canvas.tipPalette": 'Pick a part, then click the board. Prefer labeled I/O first — MIT boards start with ports, then gates. Lamps feed the Living Device.',
@@ -2704,7 +2706,7 @@ const en: Record<MessageKey, string> = {
   "status.pathChallenge": 'χ{score}',
   "status.pathChallengeTip": 'Path challenge score (hardness × difficulty)',
   "status.difficultyNow": 'Difficulty: {diff}',
-  "status.pathModeLiving": 'living lab',
+  "status.pathModeLiving": 'Living Device lab',
   "status.assist.living": 'Living model',
   "status.assist.blueprint": 'Static / closed-tool',
   "status.assist.timed": 'Timed delay probe',
@@ -3737,7 +3739,7 @@ const ptBR: Record<MessageKey, string> = {
   "exam.badgeOnFile": "Selo de exame no arquivo.",
   "exam.takeGate1": "Opcional: fazer exame Gate 1",
   "coach.missionFallback": "missão",
-  "toolbar.testStructure": "Testar estrutura",
+  "toolbar.testStructure": "Testar estrutura · Dispositivo Vivo",
   "mission.desireLabel": "Desejo.",
   "mission.centerCoach": "O botão central trava Y e monta a porta — trave-e-verifique MIT num passo. O Dispositivo Vivo espelha o resultado.",
   "mission.predictHelp": "Estilo MIT trave-e-verifique: nomeie cada bit de saída do primeiro estímulo, trave e veja o Dispositivo Vivo bater com a previsão.",
@@ -3985,6 +3987,7 @@ const ptBR: Record<MessageKey, string> = {
   "dock.delete": "Apagar",
   "dock.run": "Rodar",
   "dock.runAria": "Rodar sim — acender lâmpadas do Dispositivo Vivo (R)",
+  "dock.wireAria": "Ligar pinos no Dispositivo Vivo (W)",
   "sel.actions": "Ações da seleção",
   "sel.duplicate": "Duplicar",
   "sel.duplicated": "Duplicado",
@@ -4117,7 +4120,7 @@ const ptBR: Record<MessageKey, string> = {
   "rail.error": "Erro no rail de missão",
   "canvas.tipPlace": "Colocar: clique na placa para soltar a peça — o Dispositivo Vivo acende quando ligado.",
   "canvas.tipWire": "Fio: clique pino → pino (portas de chip também). Esc cancela a banda. O Dispositivo Vivo precisa de lâmpadas acionadas.",
-  "chrome.wireModeBlurb": "Clique no pino de saída e depois no de entrada. Portas de chip contam. Esc cancela a banda.",
+  "chrome.wireModeBlurb": "Clique no pino de saída e depois no de entrada. Portas de chip contam. Caminhos acendem as lâmpadas do Dispositivo Vivo — Esc cancela a banda.",
   "chrome.wireModeGoal": "Modo fio · ligue pinos no Dispositivo Vivo",
   "canvas.tipSelect": "Selecionar: arraste para mover · clique duplo abre props",
   "canvas.tipPalette": "Escolha uma peça e clique na placa. Prefira E/S rotulada primeiro — placas MIT começam com portas, depois gates. Lâmpadas alimentam o Dispositivo Vivo.",
@@ -4483,7 +4486,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.pathChallenge": "χ{score}",
   "status.pathChallengeTip": "Pontuação de desafio do caminho (dureza × dificuldade)",
   "status.difficultyNow": "Dificuldade: {diff}",
-  "status.pathModeLiving": "lab vivo",
+  "status.pathModeLiving": "Lab do Dispositivo Vivo",
   "status.assist.living": "Modelo vivo",
   "status.assist.blueprint": "Estático / ferramenta fechada",
   "status.assist.timed": "Sonda de atraso temporizado",

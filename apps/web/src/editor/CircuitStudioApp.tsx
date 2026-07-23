@@ -12266,8 +12266,15 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             ).map(([id, kbd, titleKey, d]) => (
               <button
                 type="button"
-                title={`${t(titleKey, localeId())} (${kbd})`}
-                aria-label={t(titleKey, localeId())}
+                data-dock-tool={id}
+                title={
+                  id === "wire"
+                    ? t("dock.wireAria", localeId())
+                    : `${t(titleKey, localeId())} (${kbd})`
+                }
+                aria-label={
+                  id === "wire" ? t("dock.wireAria", localeId()) : t(titleKey, localeId())
+                }
                 aria-pressed={tool() === id && !commentMode()}
                 class="cs-rail-btn"
                 onClick={() => {
