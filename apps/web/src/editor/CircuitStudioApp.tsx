@@ -6798,6 +6798,32 @@ function seedMissionBoard(m: Mission, opts?: { force?: boolean }) {
     return true;
   }
 
+  /** Softlock / fail: open Quest predict coach so strangers can lock a forecast. */
+  function focusPredictCoach() {
+    setInspectorTab("mission");
+    setRightPanelOpen(true);
+    queueMicrotask(() => {
+      try {
+        document
+          .querySelector<HTMLElement>("[data-pred-coach]")
+          ?.scrollIntoView({ block: "nearest" });
+      } catch {
+        /* */
+      }
+      try {
+        document
+          .querySelector<HTMLElement>(
+            "[data-pred-outputs] button, [data-pred-out] button, [data-pred-coach] button",
+          )
+          ?.focus?.();
+      } catch {
+        /* */
+      }
+    });
+    setStatus(t("fail.openQuestLock", localeId()));
+  }
+
+
   function syncMissionUi(m: Mission | null) {
     if (!m) return;
     resetPredGate(effectiveRequirePrediction());
@@ -11740,6 +11766,19 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   >
                     {t("stuck.openQuest", localeId())}
                   </button>
+                  <Show when={stuckState().lastSig === "predict-first"}>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--sm cs-btn--primary"
+                      data-stuck-predict-lock
+                      onClick={() => {
+                        focusPredictCoach();
+                        setStuckOpen(false);
+                      }}
+                    >
+                      {t("fail.openQuestLock", localeId())}
+                    </button>
+                  </Show>
                   <Show
                     when={
                       stuckState().lastSig !== "predict-first" &&
@@ -12150,6 +12189,29 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     </div>
                   </div>
                 </Show>
+                <Show when={missionCheck() && failKind() === "predict"}>
+                  <div class="pointer-events-auto mt-2 flex flex-wrap gap-2" data-fail-recovery data-fail-predict-recovery>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--sm cs-btn--primary"
+                      data-fail-predict-lock
+                      onClick={() => focusPredictCoach()}
+                    >
+                      {t("fail.openQuestLock", localeId())}
+                    </button>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--sm"
+                      onClick={() => {
+                        setInspectorTab("mission");
+                        setRightPanelOpen(true);
+                        setStatus(t("stuck.predictNext", localeId()));
+                      }}
+                    >
+                      {t("stuck.openQuest", localeId())}
+                    </button>
+                  </div>
+                </Show>
                 <Show when={missionCheck() && failKind() !== "predict" && missionCheck()?.failRow == null}>
                   <div class="pointer-events-auto mt-2 flex flex-wrap gap-2" data-fail-recovery>
                     <button
@@ -12235,14 +12297,28 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   >
                     {t("cta.openQuestHint", localeId())}
                   </button>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm"
-                    data-fail-open-why
-                    onClick={() => askWhyOnFail()}
-                  >
-                    {t("chrome.whyPanel", localeId())}
-                  </button>
+                  <Show when={failKind() === "predict"}>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--sm cs-btn--primary"
+                      data-fail-predict-lock
+                      onClick={() => {
+                        focusPredictCoach();
+                      }}
+                    >
+                      {t("fail.openQuestLock", localeId())}
+                    </button>
+                  </Show>
+                  <Show when={failKind() !== "predict"}>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--sm"
+                      data-fail-open-why
+                      onClick={() => askWhyOnFail()}
+                    >
+                      {t("chrome.whyPanel", localeId())}
+                    </button>
+                  </Show>
                 </div>
 
                 <span class="cs-toast-budget">
