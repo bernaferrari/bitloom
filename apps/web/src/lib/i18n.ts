@@ -394,7 +394,8 @@ export type MessageKey =
   | "status.propsEmptyHdl"
   | "status.edgeStepBtn"
   | "status.seqEdgeOpen"
-  | "status.failLampsSelected" | "status.edgeStepTip" | "status.edgeStepAria"
+  | "status.failLampsSelected"
+  | "status.xzUnsettled" | "status.edgeStepTip" | "status.edgeStepAria"
   | "status.edgeTickBtn"
   | "status.waveIdle"
   | "status.focusFull"
@@ -2648,6 +2649,7 @@ const en: Record<MessageKey, string> = {
   "status.pathCapsules": 'Path: {name} — new capsules unlocked · Living Device pressure stays on',
   "status.lockedFixBoard": 'Locked — fix the board, then Test structure · Living Device shows the miss',
   "status.oscillation": 'Oscillation · Living Device unstable',
+  "status.xzUnsettled": "Living Device not settled · X={x} Z={z} — click X/Z chips or Why (X=fight, Z=silence)",
   "status.live": 'Live · Living Device sim',
   "status.fromPickTarget": 'From {src} → pick target · Living Device wire path',
   "status.savedNamed": 'Saved “{name}” · Living Device project local',
@@ -4462,6 +4464,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.pathCapsules": "Caminho: {name} — novas cápsulas liberadas · a pressão do Dispositivo Vivo continua",
   "status.lockedFixBoard": "Travado — conserte a placa e Teste a estrutura · o Dispositivo Vivo mostra o erro",
   "status.oscillation": "Oscilação · Dispositivo Vivo instável",
+  "status.xzUnsettled": "Dispositivo Vivo não estabilizou · X={x} Z={z} — clique nos chips X/Z ou Por quê (X=luta, Z=silêncio)",
   "status.live": "Ao vivo · sim do Dispositivo Vivo",
   "status.fromPickTarget": "De {src} → escolha o alvo · caminho de fio do Dispositivo Vivo",
   "status.savedNamed": "Salvo “{name}” · projeto do Dispositivo Vivo local",

@@ -3411,7 +3411,23 @@ function runSim() {
         ? t("status.oscillationDeltas", localeId()).replace("{n}", String(result.deltas ?? 0))
         : t("status.settledDeltas", localeId()).replace("{n}", String(result.deltas ?? 0)),
     );
-    setStatus(result.oscillation ? t("status.oscillation", localeId()) : t("status.live", localeId()));
+    if (result.oscillation) {
+      setStatus(t("status.oscillation", localeId()));
+    } else if (!collapse()) {
+      // MIT four-state literacy: X≠Z — tip when fabric is not fully legal 0/1 (don't clobber fail toast).
+      const st = simStats();
+      const x = Number(st?.unknown ?? 0);
+      const z = Number(st?.floating ?? 0);
+      if (x + z > 0) {
+        setStatus(
+          t("status.xzUnsettled", localeId())
+            .replace("{x}", String(x))
+            .replace("{z}", String(z)),
+        );
+      } else {
+        setStatus(t("status.live", localeId()));
+      }
+    }
     // MIT: oscillation is a softlock-class failure — surface rescue before strangers thrash forever.
     if (result.oscillation && activeMission()) {
       const st = noteMissionCheckFail(stuckState(), activeMission()!.id, "oscillation");
