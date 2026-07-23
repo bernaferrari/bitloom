@@ -316,13 +316,35 @@ const HINT_PT: Record<string, string> = {
   'sf.x86-micro': 'Esqueleto: por que decode CISC precisa de mais estado que RV fixo.',
 };
 
+function withLivingDeviceHint(message: string, locale: LocaleId): string {
+  if (!message) return message;
+  const closed =
+    /Blueprint|static|offline|esqueleto|estático|sem sim|closed-tool|Mesa de/i.test(message);
+  if (closed) {
+    if (locale === "pt-BR") {
+      if (!/Dispositivo Vivo/i.test(message))
+        return `${message.replace(/[.\s]+$/, "")} · Dispositivo Vivo apagado de propósito`;
+    } else if (!/Living Device/i.test(message)) {
+      return `${message.replace(/[.\s]+$/, "")} · Living Device dark on purpose`;
+    }
+    return message;
+  }
+  if (locale === "pt-BR") {
+    if (!/Dispositivo Vivo/i.test(message))
+      return `${message.replace(/[.\s]+$/, "")} · Dispositivo Vivo`;
+  } else if (!/Living Device/i.test(message)) {
+    return `${message.replace(/[.\s]+$/, "")} · Living Device`;
+  }
+  return message;
+}
+
 export function scaffoldHintCopy(
   id: string | null | undefined,
   locale: LocaleId,
   fallback: string,
 ): string {
-  if (locale === "pt-BR" && id && HINT_PT[id]) return HINT_PT[id]!;
-  return fallback;
+  if (locale === "pt-BR" && id && HINT_PT[id]) return withLivingDeviceHint(HINT_PT[id]!, locale);
+  return withLivingDeviceHint(fallback, locale);
 }
 
 /** Test helper — covered mission ids in PT overlay. */

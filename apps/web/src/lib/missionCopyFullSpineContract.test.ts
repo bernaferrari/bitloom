@@ -40,6 +40,7 @@ describe("mission copy full spine i18n", () => {
     const pt = scaffoldHintCopy("sf.and", "pt-BR", en);
     expect(pt).not.toBe(en);
     expect(pt.toLowerCase()).toMatch(/and/);
-    expect(scaffoldHintCopy("sf.and", "en", en)).toBe(en);
+    expect(scaffoldHintCopy("sf.and", "en", en)).toMatch(/Living Device/i);
+    expect(scaffoldHintCopy("sf.and", "en", en)).toMatch(/AND|Wire|prediction/i);
   });
 });

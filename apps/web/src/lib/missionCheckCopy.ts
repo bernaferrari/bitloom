@@ -84,13 +84,39 @@ const PT_PREFIX: { re: RegExp; to: (m: RegExpMatchArray) => string }[] = [
   },
 ];
 
+function withLivingDeviceCheck(message: string, locale: LocaleId): string {
+  const closed =
+    /Blueprint Desk|static prompt|no live sim|Mesa de esqueleto|sem simulação|offline/i.test(message);
+  if (closed) {
+    if (locale === "pt-BR") {
+      if (!/Dispositivo Vivo/i.test(message))
+        return `${message.replace(/[.\s]+$/, "")} · Dispositivo Vivo apagado de propósito`;
+    } else if (!/Living Device/i.test(message)) {
+      return `${message.replace(/[.\s]+$/, "")} · Living Device dark on purpose`;
+    }
+    return message;
+  }
+  const looksBuild =
+    /\b(Place|wire|Label|LED|Register|REGISTER|NOT|AND|OR|XOR|MUX|gate|pin|Test|re-test|build)\b/i.test(
+      message,
+    ) || /Coloque|ligue|Rotule|LED|Registrador|porta|pino|Teste|reteste/i.test(message);
+  if (!looksBuild) return message;
+  if (locale === "pt-BR") {
+    if (!/Dispositivo Vivo/i.test(message))
+      return `${message.replace(/[.\s]+$/, "")} · Dispositivo Vivo`;
+  } else if (!/Living Device/i.test(message)) {
+    return `${message.replace(/[.\s]+$/, "")} · Living Device`;
+  }
+  return message;
+}
+
 export function missionCheckMessageCopy(message: string | null | undefined, locale: LocaleId): string {
   if (!message) return "";
-  if (locale !== "pt-BR") return message;
-  if (PT[message]) return PT[message]!;
+  if (locale !== "pt-BR") return withLivingDeviceCheck(message, locale);
+  if (PT[message]) return withLivingDeviceCheck(PT[message]!, locale);
   for (const p of PT_PREFIX) {
     const m = message.match(p.re);
-    if (m) return p.to(m);
+    if (m) return withLivingDeviceCheck(p.to(m), locale);
   }
   // Unmapped EN checker strings must not leak into pt-BR chrome — callers supply a calm fallback.
   return "";
