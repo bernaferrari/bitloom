@@ -6776,6 +6776,28 @@ function seedMissionBoard(m: Mission, opts?: { force?: boolean }) {
     applyStarterSeed(seed);
   }
 
+  /** Softlock / stuck rescue: reopen mission and force the taught seed onto the board. */
+  function restoreActiveMissionSeed(): boolean {
+    const m = activeMission();
+    if (!m) return false;
+    try {
+      openMissionById(m.id, { forceSeed: true });
+    } catch {
+      /* */
+    }
+    try {
+      seedMissionBoard(m, { force: true });
+    } catch {
+      try {
+        seedMissionBoard(m);
+      } catch {
+        /* */
+      }
+    }
+    setStatus(t("status.seedRestored", localeId()));
+    return true;
+  }
+
   function syncMissionUi(m: Mission | null) {
     if (!m) return;
     resetPredGate(effectiveRequirePrediction());
@@ -11699,24 +11721,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     class="cs-btn cs-btn--sm"
                     data-stuck-reseed
                     onClick={() => {
-                      const m = activeMission();
-                      if (m) {
-                        try {
-                          openMissionById(m.id, { forceSeed: true });
-                        } catch {
-                          /* */
-                        }
-                        try {
-                          seedMissionBoard(m, { force: true });
-                        } catch {
-                          try {
-                            seedMissionBoard(m);
-                          } catch {
-                            /* */
-                          }
-                        }
-                        setStatus(t("status.seedRestored", localeId()));
-                      }
+                      restoreActiveMissionSeed();
                       setStuckState(emptyStuck());
                       setStuckOpen(false);
                     }}
@@ -11735,6 +11740,27 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   >
                     {t("stuck.openQuest", localeId())}
                   </button>
+                  <Show
+                    when={
+                      stuckState().lastSig !== "predict-first" &&
+                      !!(
+                        missionCheck()?.failOutputs?.length ||
+                        lastFailTrace()?.outs?.length
+                      )
+                    }
+                  >
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--sm"
+                      data-stuck-why
+                      onClick={() => {
+                        askWhyOnFail();
+                        setStuckOpen(false);
+                      }}
+                    >
+                      {t("chrome.whyPanel", localeId())}
+                    </button>
+                  </Show>
                   <Show when={clearNextLabId() || labHint()?.stepId}>
                     <button
                       type="button"

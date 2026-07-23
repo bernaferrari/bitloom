@@ -17,9 +17,10 @@ describe("or-static + stuck reseed", () => {
 
   it("stuck reseed force-seeds board", () => {
     expect(app).toMatch(/data-stuck-reseed/);
+    expect(app).toMatch(/function restoreActiveMissionSeed\(/);
     expect(app).toMatch(/seedMissionBoard\(m,\s*\{\s*force:\s*true\s*\}\)/);
-    // near stuck reseed
+    // near stuck reseed — uses shared restore helper (still force-seeds)
     const i = app.indexOf("data-stuck-reseed");
-    expect(app.slice(i, i + 600)).toMatch(/seedMissionBoard/);
+    expect(app.slice(i, i + 600)).toMatch(/restoreActiveMissionSeed/);
   });
 });

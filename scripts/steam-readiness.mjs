@@ -511,6 +511,7 @@ try {
     "apps/web/src/lib/firstGlowDemandPathLivingContract.test.ts",
     "apps/web/src/lib/spinePathLivingDeviceContract.test.ts",
     "apps/web/src/lib/failWhyInspectContract.test.ts",
+    "apps/web/src/lib/stuckWhyFailInspectContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
