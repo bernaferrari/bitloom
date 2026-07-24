@@ -602,6 +602,7 @@ export type MessageKey =
   | "share.svg"
   | "share.git"
   | "share.vhdl"
+  | "share.verilog"
   | "share.logisim"
   | "share.logisimHelp"
   | "share.scanning"
@@ -1155,6 +1156,7 @@ export type MessageKey =
   | "status.distributed"
   | "status.logisimImportFailed"
   | "status.exportedFiles"
+  | "status.vhdlReady"
   | "status.importedParts"
   | "status.acceptedAi"
   | "status.assignValue"
@@ -2231,6 +2233,7 @@ const en: Record<MessageKey, string> = {
   "share.svg": 'Download SVG (vector) · Living Device fabric outline',
   "share.git": 'Export Git folder · deterministic Living Device project files (circuit-project.json + circuits/)',
   "share.vhdl": 'Export VHDL · structural netlist from Living Device (not a full sim substitute)',
+  "share.verilog": "Export Verilog · structural netlist from Living Device (not a full sim substitute)",
   "share.logisim": 'Logisim import · Living Device fabric',
   "share.logisimHelp": 'Secure .circ scan — every object is classified (exact / equivalent / approximated / opaque / unsupported). Nothing disappears silently. Living Device fabric receives only what classified.',
   "share.scanning": 'Scanning Living Device…',
@@ -2646,7 +2649,7 @@ const en: Record<MessageKey, string> = {
   "status.svgDownloaded": 'SVG downloaded · Living Device fabric outline',
   "status.saveCanceled": 'Save canceled · Living Device fabric unchanged',
   "status.remixCopied": 'Remix JSON copied · Living Device',
-  "status.verilogCopied": 'Verilog copied · Living Device',
+  "status.verilogCopied": 'Verilog structural netlist copied · Living Device export (sim still in-app)',
   "status.verilogStructural": 'Verilog structural copied · Living Device netlist snapshot',
   "status.verilogFailed": 'Verilog export failed · Living Device fabric unchanged',
   "status.starlarkCopied": 'Starlark generator copied · Living Device fabric is the compiled result',
@@ -2701,6 +2704,7 @@ const en: Record<MessageKey, string> = {
   "status.distributed": 'Distributed {n} ({axis}) · Living Device layout',
   "status.logisimImportFailed": 'Logisim import failed — {err} · Living Device fabric unchanged',
   "status.exportedFiles": 'Exported {n} Git files · circuit-project.json + circuits/ left this device (Living Device local-first)',
+  "status.vhdlReady": "VHDL structural netlist ready · Living Device export (sim still in-app)",
   "status.importedParts": 'Imported {parts} parts · {wires} wires · Living Device nets need Test structure',
   "status.acceptedAi": 'Accepted AI proposal ({n} parts) · Living Device fabric grew',
   "status.assignValue": '{pretty} = {value} · Living Device',
@@ -4080,6 +4084,7 @@ const ptBR: Record<MessageKey, string> = {
   "share.svg": "Baixar SVG (vetor) · contorno do tecido do Dispositivo Vivo",
   "share.git": "Exportar pasta Git · arquivos determinísticos do Dispositivo Vivo (circuit-project.json + circuits/)",
   "share.vhdl": "Exportar VHDL · netlist estrutural do Dispositivo Vivo (não substitui sim completa)",
+  "share.verilog": "Exportar Verilog · netlist estrutural do Dispositivo Vivo (não substitui sim completa)",
   "share.logisim": "Importação Logisim · tecido do Dispositivo Vivo",
   "share.logisimHelp": "Varredura segura .circ — cada objeto é classificado (exato / equivalente / aproximado / opaco / sem suporte). Nada some em silêncio. O tecido do Dispositivo Vivo só recebe o classificado.",
   "share.scanning": "Analisando Dispositivo Vivo…",
@@ -4494,7 +4499,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.svgDownloaded": "SVG baixado · contorno do tecido do Dispositivo Vivo",
   "status.saveCanceled": "Salvar cancelado · tecido do Dispositivo Vivo intacto",
   "status.remixCopied": "JSON remix copiado · Dispositivo Vivo",
-  "status.verilogCopied": "Verilog copiado · Dispositivo Vivo",
+  "status.verilogCopied": "Netlist Verilog estrutural copiada · export do Dispositivo Vivo (sim continua no app)",
   "status.verilogStructural": "Verilog estrutural copiado · snapshot do netlist do Dispositivo Vivo",
   "status.verilogFailed": "Exportação Verilog falhou · tecido do Dispositivo Vivo intacto",
   "status.starlarkCopied": "Gerador Starlark copiado · o tecido do Dispositivo Vivo é o resultado compilado",
@@ -4549,6 +4554,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.distributed": "Distribuiu {n} ({axis}) · layout do Dispositivo Vivo",
   "status.logisimImportFailed": "Importação Logisim falhou — {err} · tecido do Dispositivo Vivo intacto",
   "status.exportedFiles": "Exportados {n} arquivos Git · circuit-project.json + circuits/ saíram deste aparelho (Dispositivo Vivo local-first)",
+  "status.vhdlReady": "Netlist VHDL estrutural pronta · export do Dispositivo Vivo (sim continua no app)",
   "status.importedParts": "Importados {parts} partes · {wires} fios · nets do Dispositivo Vivo pedem Teste a estrutura",
   "status.acceptedAi": "Proposta de IA aceita ({n} partes) · o tecido do Dispositivo Vivo cresceu",
   "status.assignValue": "{pretty} = {value} · Dispositivo Vivo",

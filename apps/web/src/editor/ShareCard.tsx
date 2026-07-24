@@ -47,6 +47,7 @@ export function ShareCard(props: {
   onExportSvg?: () => void;
   onExportGit: () => void;
   onExportVhdl: () => void;
+  onExportVerilog?: () => void;
   onCopyRemix: () => Promise<void> | void;
   onClose?: () => void;
   /** Web vs desktop — share stays local-first until Steam Cloud exists. */
@@ -168,6 +169,11 @@ export function ShareCard(props: {
           <Button variant="outline" class="w-full" data-share-export-vhdl onClick={() => props.onExportVhdl()}>
             {t("share.vhdl", locale())}
           </Button>
+          <Show when={!!props.onExportVerilog}>
+            <Button variant="outline" class="w-full" data-share-export-verilog onClick={() => props.onExportVerilog?.()}>
+              {t("share.verilog", locale())}
+            </Button>
+          </Show>
         </div>
       </div>
 

@@ -5875,6 +5875,7 @@ function exportGit() {
     const text = netlistToVhdl(props.circuitName.replace(/\W+/g, "_") || "circuit", nl);
     setVhdlText(text);
     setVhdlOpen(true);
+    setStatus(t("status.vhdlReady", localeId()));
     track({ type: "export", kind: "vhdl" });
   }
 
@@ -15660,6 +15661,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               onExportSvg={exportSvg}
               onExportGit={exportGit}
               onExportVhdl={exportVhdl}
+              onExportVerilog={exportVerilog}
               onCopyRemix={copyRemixJson}
               onImportCirc={importCircFile}
               importReport={circImportReport()}
