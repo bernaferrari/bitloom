@@ -602,6 +602,7 @@ try {
     "apps/web/src/lib/pathFactoryLivingContract.test.ts",
     "apps/web/src/lib/foundryCapsuleLivingContract.test.ts",
     "apps/web/src/lib/hierarchySyllabusLivingContract.test.ts",
+    "apps/web/src/lib/syllabusGlossaryLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

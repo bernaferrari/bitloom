@@ -1,3 +1,6 @@
+import type { LocaleId } from "./i18n";
+
+export type GlossaryEntry = { def: string; example?: string };
 export const GLOSSARY: Record<string, GlossaryEntry> = {
   "mux": { def: "Multiplexer — routes one of several inputs to the output using select bits.", example: "2:1: Y = S ? B : A; the ALU op select is a mux over functional units." },
   "register file": { def: "Array of registers with address ports for read/write — the CPU's ID/WB storage.", example: "Read ports rs1/rs2 plus write-enable on rd at the clock edge." },
@@ -2492,4 +2495,3 @@ export function glossaryEntryCopy(term: string, locale: LocaleId): GlossaryEntry
 export function glossaryCoverageIds(): string[] {
   return Object.keys(GLOSSARY);
 }
-
