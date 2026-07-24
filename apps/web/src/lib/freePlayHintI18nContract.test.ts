@@ -23,7 +23,7 @@ describe("studio stranger chrome i18n", () => {
       expect(t(key, "pt-BR")).not.toBe(t(key, "en"));
     }
     expect(app).not.toMatch(/Empty endgame is a review killer/);
-    expect(app).not.toMatch(/Sandbox is open\. First light teaches/);
+    expect(app).not.toMatch(/Sandbox is open(?: on Living Device)?\. First light teaches/);
     expect(app).not.toMatch(/Restore local backup…/);
     expect(app).not.toMatch(/Your 2014 Logisim FSM photo/);
     expect(app).not.toMatch(/>\s*Reset progress…\s*</);

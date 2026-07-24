@@ -26,7 +26,7 @@ describe("post-spine free play + Steam honesty", () => {
     expect(app).toMatch(/data-free-play-tree/);
     expect(app).toMatch(/data-free-play-replay/);
     expect(app).toMatch(/Spine cleared — sandbox open/);
-    expect(host).toMatch(/coachToastCopy\("Spine cleared — sandbox open"/);
+    expect(host).toMatch(/coachToastCopy\("Spine cleared — sandbox open[^"]*"/);
     expect(host).toMatch(/role="complementary"/);
   });
 

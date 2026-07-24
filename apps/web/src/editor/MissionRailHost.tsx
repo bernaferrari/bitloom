@@ -87,8 +87,8 @@ export function MissionRailHost(props: HostProps) {
                     ...loadMissionProgress().completed,
                   ];
                   return teachingSpineComplete(done) || highestClearedStageIndex(done) >= 6
-                    ? coachToastCopy("Spine cleared — sandbox open", localeId())
-                    : coachToastCopy("Blank canvas", localeId());
+                    ? coachToastCopy("Spine cleared — sandbox open · Living Device free build", localeId())
+                    : coachToastCopy("Blank canvas · Living Device", localeId());
                 })()}
               </div>
               <p class="mt-2 text-[12px] leading-relaxed text-muted-foreground" data-free-play-blurb>
@@ -99,8 +99,8 @@ export function MissionRailHost(props: HostProps) {
                     ...loadMissionProgress().completed,
                   ];
                   return teachingSpineComplete(done) || highestClearedStageIndex(done) >= 6
-                    ? coachToastCopy("Build machines freely, open electives, or re-run any lab. Quest is optional now.", localeId())
-                    : coachToastCopy("Build anything. When you want the MIT-style loop, start Gate-1 with First light.", localeId());
+                    ? coachToastCopy("Build machines freely, open electives, or re-run any lab on Living Device. Quest is optional now.", localeId())
+                    : coachToastCopy("Build anything on Living Device. When you want the MIT-style loop, start Gate-1 with First light.", localeId());
                 })()}
               </p>
               <p class="mt-2 text-[11px] leading-snug text-muted-foreground" data-free-play-rail-tip>
@@ -159,7 +159,7 @@ export function MissionRailHost(props: HostProps) {
                         data-free-play-hint
                       >
                         
-                        {coachToastCopy("Sandbox is open. First light teaches predict → build → test — start there before free-building machines.", localeId())}
+                        {coachToastCopy("Sandbox is open on Living Device. First light teaches predict → build → test — start there before free-building machines.", localeId())}
                       </p>
                     </Show>
                   </>

@@ -596,6 +596,7 @@ try {
     "apps/web/src/lib/examWeakDomainLivingLabContract.test.ts",
     "apps/web/src/lib/missionCheckLivingDeviceContract.test.ts",
     "apps/web/src/lib/coachToastLivingDeviceContract.test.ts",
+    "apps/web/src/lib/notTipLivingDeviceContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
