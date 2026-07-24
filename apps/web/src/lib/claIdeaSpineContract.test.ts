@@ -63,7 +63,7 @@ describe("cla-idea on width spine (MIT arithmetic critical-path pedagogy)", () =
 
     const m = missionById("sf.cla-idea")!;
     expect(m.scaffold).toBe("blueprint");
-    expect(m.blueprint!.minPhrases).toBeGreaterThanOrEqual(3);
+    expect(m.blueprint!.minPhrases).toBeGreaterThanOrEqual(4);
     expect(buildScaffoldHint(m)).toMatch(/generate|propagate|CLA|Lookahead|Gi|Pi/i);
     const ans =
       "Gi = Ai AND Bi generates carry; Pi = Ai XOR Bi propagates. CLA computes carry in parallel log depth instead of ripple bit-by-bit.";

@@ -1665,7 +1665,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     blueprint: {
       prompt: "Truth: Y=1 for AB in {01,10,11}. Draw/describe the 2-var K-map. Which cells group? What simplified sum-of-products do you get? Why is that fewer gates than three minterms? Living Device stays dark on this closed-tool desk.",
       keyPhrases: ["k-map", "kmap", "group", "adjacent", "minterm", "a+b", "or", "simplify", "sop", "cover"],
-      minPhrases: 3,
+      minPhrases: 4,
     },
     hint: "Cells 01,10,11 cover three 1s; largest power-of-two groups give Y=A+B (or A∨B) · Living Device.",
     reward: "K-map unlocked",
@@ -2231,7 +2231,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     blueprint: {
       prompt: "For bit i, define generate Gi and propagate Pi. Why can CLA compute Cout faster than ripple? One sentence on wire/gate depth — Living Device stays dark on this closed-tool desk.",
       keyPhrases: ["generate", "propagate", "gi", "pi", "parallel", "depth", "log", "ripple", "carry"],
-      minPhrases: 3,
+      minPhrases: 4,
     },
     hint: "Gi = Ai Bi; Pi = Ai ⊕ Bi. Lookahead uses Pi/Gi trees instead of waiting bit-by-bit · Living Device.",
     reward: "CLA intuition unlocked",
@@ -2731,7 +2731,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     blueprint: {
       prompt: "Why is x86 decode harder than RV32I? Mention length, prefixes, and micro-ops. What simple pipeline problem does that create? Living Device stays dark on this closed-tool desk.",
       keyPhrases: ["variable", "length", "prefix", "micro", "decode", "complex", "stall", "buffer", "cis"],
-      minPhrases: 3,
+      minPhrases: 4,
     },
     hint: "Fixed 32-bit RV is easy to fetch; x86 needs a length decoder before even knowing the next PC · Living Device.",
     reward: "x86 decode humility",

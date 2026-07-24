@@ -82,7 +82,7 @@ describe("x86-micro on RV spine (MIT ISA/decode pedagogy)", () => {
 
     const m = missionById("sf.x86-micro")!;
     expect(m.scaffold).toBe("blueprint");
-    expect(m.blueprint!.minPhrases).toBeGreaterThanOrEqual(3);
+    expect(m.blueprint!.minPhrases).toBeGreaterThanOrEqual(4);
     expect(buildScaffoldHint(m)).toMatch(/decode|length|micro|x86|RV/i);
     const ans =
       "x86 has variable-length instructions and prefixes so decode is complex; it cracks CISC into micro-ops. Fixed 32-bit RV needs far less decode state and fewer front-end stalls.";

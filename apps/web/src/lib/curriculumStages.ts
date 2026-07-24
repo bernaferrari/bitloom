@@ -290,14 +290,14 @@ export function stageProgressSummary(
   const beatEn = beat
     ? beat.stepInBeat >= beat.beatSize &&
       current!.labPath.every((id) => done.has(id))
-      ? ` · beats complete`
-      : ` · beat ${beat.beat}/${beat.beats}`
+      ? ` · beats complete · Living Device`
+      : ` · beat ${beat.beat}/${beat.beats} · Living Device`
     : "";
   const beatPt = beat
     ? beat.stepInBeat >= beat.beatSize &&
       current!.labPath.every((id) => done.has(id))
-      ? ` · batidas ok`
-      : ` · batida ${beat.beat}/${beat.beats}`
+      ? ` · batidas ok · Dispositivo Vivo`
+      : ` · batida ${beat.beat}/${beat.beats} · Dispositivo Vivo`
     : "";
   const label = current
     ? locale === "pt-BR"
@@ -447,9 +447,16 @@ export function spineProgressLine(
       : `Cert ${certDone}/${certTotal} · Stages complete · ${board}`;
   }
   const n = CURRICULUM_STAGES.length;
+  const beat = labBeatProgress(s.current, completed);
+  const beatBit =
+    beat == null
+      ? ""
+      : loc === "pt-BR"
+        ? ` · batida ${beat.beat}/${beat.beats}`
+        : ` · beat ${beat.beat}/${beat.beats}`;
   return loc === "pt-BR"
-    ? `Cert ${certDone}/${certTotal} · Estágio ${s.current.index}/${n} · ${s.currentRequiredDone}/${s.currentRequiredTotal} obrigatórios · ${board}`
-    : `Cert ${certDone}/${certTotal} · Stage ${s.current.index}/${n} · ${s.currentRequiredDone}/${s.currentRequiredTotal} required · ${board}`;
+    ? `Cert ${certDone}/${certTotal} · Estágio ${s.current.index}/${n} · ${s.currentRequiredDone}/${s.currentRequiredTotal} obrigatórios${beatBit} · ${board}`
+    : `Cert ${certDone}/${certTotal} · Stage ${s.current.index}/${n} · ${s.currentRequiredDone}/${s.currentRequiredTotal} required${beatBit} · ${board}`;
 }
 
 /** Next incomplete lab-path step for the current stage, or null if done/none. */

@@ -25,5 +25,14 @@ describe("spine progress line anchors Living Device", () => {
     expect(postPt).toMatch(/Estágio/);
     expect(postPt).toMatch(/Dispositivo Vivo/i);
     expect(postPt).toMatch(/obrigatórios/);
+
+    const mid = spineProgressLine(
+      [...CERTIFICATION_CAPSULE_IDS, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop"],
+      certN,
+      certN,
+      { certificationComplete: true, locale: "en" },
+    );
+    expect(mid).toMatch(/beat 2\/3/);
+    expect(mid).toMatch(/Living Device/i);
   });
 });

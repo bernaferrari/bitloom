@@ -39,10 +39,12 @@ describe("lab beat progress on stage labels (MIT stranger pacing)", () => {
     const sum = stageProgressSummary(afterCover, "en");
     expect(sum.label).toMatch(/Stage /);
     expect(sum.label).toMatch(/beat 2\/3/);
+    expect(sum.label).toMatch(/Living Device/i);
 
     const sumPt = stageProgressSummary(afterCover, "pt-BR");
     expect(sumPt.label).toMatch(/Estágio /);
     expect(sumPt.label).toMatch(/batida 2\/3/);
+    expect(sumPt.label).toMatch(/Dispositivo Vivo/i);
   });
 
   it("covers every post-cert stage beat table", () => {

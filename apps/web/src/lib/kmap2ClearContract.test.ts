@@ -23,7 +23,7 @@ describe("sf.kmap2 lab clear", () => {
   it("accepts MIT-style grouping answer; rejects fluff", () => {
     const m = missionById("sf.kmap2")!;
     expect(m.scaffold).toBe("blueprint");
-    expect(m.blueprint?.minPhrases).toBeGreaterThanOrEqual(3);
+    expect(m.blueprint?.minPhrases).toBeGreaterThanOrEqual(4);
     const good = scoreBlueprintAnswer(
       "2-var K-map: group adjacent minterms 01,10,11; cover simplifies to Y = A + B (OR/SOP). Fewer gates than three separate products.",
       m.blueprint!,
