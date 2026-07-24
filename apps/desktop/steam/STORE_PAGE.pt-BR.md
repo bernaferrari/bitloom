@@ -34,7 +34,7 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
 - [x] `pnpm gate1:smoke` — cert + trilha completa (**1161+ arquivos / 1931+ testes**)
 - [x] Living-spine MIT softlock pack **7/7** + cert spine MIT pack **3/3** + post-cert MIT pack **6/6** (`steam-readiness.mjs`)
-- [x] Contratos stranger-quality **621+** (`steam-readiness.mjs`)
+- [x] Contratos stranger-quality **620+** (`steam-readiness.mjs`)
 - [x] FAQ de Suporte no app + depot (`SUPPORT_FAQ.pt-BR.md`)
 - [x] `steamStore` recusa AppID `0` (sem deep-link falso de wishlist)
 - [x] Trilhas MONTAR / RODAR / EXPLICAR + dicas honestas de Lab central
