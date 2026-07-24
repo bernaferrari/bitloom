@@ -589,6 +589,7 @@ try {
     "apps/web/src/lib/shareQuizHeldoutLivingContract.test.ts",
     "apps/web/src/lib/paletteLivingChromeContract.test.ts",
     "apps/web/src/lib/hierarchyWallLivingContract.test.ts",
+    "apps/web/src/lib/homeExamDelayedLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
