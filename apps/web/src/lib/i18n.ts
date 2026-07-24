@@ -1843,14 +1843,14 @@ const en: Record<MessageKey, string> = {
 
   "welcome.title": "Shape signals on Living Device. Seal chips. Raise demand.",
   "welcome.body":
-    "Build → watch → Demand Dial → Make Chip → stamp at scale. Living Device shows your lamps. Academy optional. Works offline; progress stays local until you export a backup.",
+    "Build → watch → Predict → test on Living Device. Demand Dial is optional pressure; Make Chip → stamp at scale. Academy optional. Offline; progress stays local until you export a backup.",
   "welcome.enter": "Enter Signal Foundry",
   "welcome.startCert": "Start certification",
   "home.welcomeAria": 'Welcome · Living Device home',
   "home.hero1": 'Shape live signals on Living Device',
   "home.hero2": 'Make Chip · raise demand · stamp fabric',
   "home.hero3": 'grow lamps into real computers · one Living Device fabric',
-  "home.lede": 'Build → watch → raise demand → redesign → Make Chip → stamp at scale. One exact circuit model from the first lamp to RISC‑V systems. MIT-aligned Academy optional — the factory is the game.',
+  "home.lede": 'Build → watch → Predict → test → optional Demand Dial → Make Chip → stamp at scale. One exact circuit model from the first lamp to RISC‑V. MIT-aligned Academy optional — the factory is the game.',
   "home.how1": '1 · Build & watch — place parts; the Living Device responds immediately.',
   "home.how2": '2 · Raise demand — turn up resolution, refresh, or workload until Living Device shows a bottleneck.',
   "home.how3": '3 · Make Chip — seal a working region, stamp it, and scale the factory.',
@@ -3692,14 +3692,14 @@ const ptBR: Record<MessageKey, string> = {
 
   "welcome.title": "Modele sinais no Dispositivo Vivo. Sele chips. Aumente a demanda.",
   "welcome.body":
-    "Construa → observe → seletor de demanda → Make Chip → carimbe em escala. O Dispositivo Vivo mostra suas lâmpadas. Academia opcional. Funciona offline; progresso local até você exportar backup.",
+    "Construa → observe → Preveja → teste no Dispositivo Vivo. Seletor de demanda é pressão opcional; Make Chip → carimbe em escala. Academia opcional. Offline; progresso local até exportar backup.",
   "welcome.enter": "Entrar na fundição Signal Foundry",
   "welcome.startCert": "Começar certificação",
   "home.welcomeAria": "Bem-vindo · início do Dispositivo Vivo",
   "home.hero1": "Modele sinais ao vivo no Dispositivo Vivo",
   "home.hero2": "Make Chip · suba demanda · carimbe o tecido",
   "home.hero3": "cresça lâmpadas em computadores de verdade · um tecido de Dispositivo Vivo",
-  "home.lede": "Construa → observe → aumente a demanda → redesenhe → Make Chip → carimbe em escala. Um modelo exato de circuito da primeira lâmpada a sistemas RISC‑V. Academia alinhada ao MIT é opcional — a fábrica é o jogo.",
+  "home.lede": "Construa → observe → Preveja → teste → seletor de demanda opcional → Make Chip → carimbe em escala. Um modelo exato de circuito da primeira lâmpada a RISC‑V. Academia alinhada ao MIT é opcional — a fábrica é o jogo.",
   "home.how1": "1 · Construa e observe — coloque peças; o Dispositivo Vivo responde na hora.",
   "home.how2": "2 · Suba a demanda — aumente resolução, refresh ou carga até o Dispositivo Vivo mostrar um gargalo.",
   "home.how3": "3 · Make Chip — sele uma região que funciona, carimbe e escale a fábrica.",
