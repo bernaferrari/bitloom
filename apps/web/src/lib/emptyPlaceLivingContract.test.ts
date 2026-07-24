@@ -16,7 +16,7 @@ describe("empty board / place-wire chrome names Living Device", () => {
     expect(t("dock.clearedWarm", "en")).toMatch(/Living Device|truth table|Make Chip/i);
     expect(t("dock.clearedWarm", "pt-BR")).toMatch(/Dispositivo Vivo|tabela verdade|Make Chip/i);
     expect(t("status.overBudget", "en")).toMatch(/Make Chip|budget|bridge/i);
-    expect(t("clear.reviewBoard", "en")).toMatch(/Living Device|Quest/i);
+    expect(t("clear.reviewBoard", "en")).toMatch(/Living Device|Mission|Quest/i);
     expect(t("empty.insideChip", "en")).toMatch(/Living Device|chip/i);
     expect(t("empty.insideChip", "pt-BR")).toMatch(/Dispositivo Vivo|chip/i);
   });

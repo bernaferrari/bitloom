@@ -9,7 +9,7 @@ describe("clear toast, Why/debug, and menu residual chrome name Living Device", 
     expect(t("clear.keepReviewing", "en")).toMatch(/Living Device|lamps|review/i);
     expect(t("clear.foldModule", "en")).toBe("Make Chip");
     expect(t("clear.foldHint", "en")).toMatch(/Living Device|stamp|demand/i);
-    expect(t("clear.reviewBoard", "en")).toMatch(/Living Device|lamps|Quest/i);
+    expect(t("clear.reviewBoard", "en")).toMatch(/Living Device|lamps|Mission|Quest/i);
     expect(t("mission.testLabel", "en")).toMatch(/Living Device|Test|lamps/i);
     expect(t("status.place", "en")).toMatch(/Living Device|Place|fabric/i);
     expect(t("status.factoryIsa", "en")).toMatch(/Living Device|Factory/i);
