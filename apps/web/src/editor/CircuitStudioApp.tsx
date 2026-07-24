@@ -8708,6 +8708,33 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   }
                 }}
               />
+              <p class="mt-1.5 text-[10px] leading-snug text-muted-foreground" data-palette-tip>
+                {t("palette.tip", localeId())}
+              </p>
+              <button
+                type="button"
+                class="cs-btn cs-btn--xs mt-1 w-full"
+                data-palette-support-faq
+                onClick={() => {
+                  setSettingsSupportOpen(true);
+                  setSettingsOpen(true);
+                  setStatus(t("status.openSupportFaq", localeId()));
+                  queueMicrotask(() => {
+                    try {
+                      document
+                        .querySelector<HTMLElement>("[data-settings-support]")
+                        ?.scrollIntoView({ block: "nearest" });
+                      document
+                        .querySelector<HTMLElement>('[data-support-faq="softlock"]')
+                        ?.scrollIntoView({ block: "nearest" });
+                    } catch {
+                      /* */
+                    }
+                  });
+                }}
+              >
+                {t("palette.supportFaq", localeId())}
+              </button>
               <Show when={!assetQuery().trim()}>
                 <p class="mt-1.5 px-0.5 text-[10px] leading-snug text-muted-foreground">
                   {t("palette.basics", localeId())} · / {t("palette.fullCatalog", localeId())}
@@ -9448,6 +9475,32 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" data-fold-module data-make-chip onClick={() => { void foldModule(); setMoreOpen(false); }}>{t("menu.foldModule", localeId())}</button>
                 <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { setLeftPanel("layers"); setMoreOpen(false); setStatus(t("menu.achievementsStatus", localeId())); }}>{t("menu.achievements", localeId())}</button>
                 <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { setSettingsOpen(true); setMoreOpen(false); }}>{t("menu.settings", localeId())}</button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent"
+                  data-menu-support-faq
+                  onClick={() => {
+                    setSettingsSupportOpen(true);
+                    setSettingsOpen(true);
+                    setMoreOpen(false);
+                    setStatus(t("status.openSupportFaq", localeId()));
+                    queueMicrotask(() => {
+                      try {
+                        document
+                          .querySelector<HTMLElement>("[data-settings-support]")
+                          ?.scrollIntoView({ block: "nearest" });
+                        document
+                          .querySelector<HTMLElement>('[data-support-faq="softlock"]')
+                          ?.scrollIntoView({ block: "nearest" });
+                      } catch {
+                        /* */
+                      }
+                    });
+                  }}
+                >
+                  {t("menu.supportFaq", localeId())}
+                </button>
                 <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] text-rose-200/90 hover:bg-accent" onClick={() => { setSettingsSupportOpen(true); setSettingsOpen(true); setMoreOpen(false); setStatus(t("status.openSupportBeforeReset", localeId())); }} data-menu-reset-via-support>{t("menu.resetProgress", localeId())}</button>
                 <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { saveVersion(); setMoreOpen(false); }}>{t("menu.checkpoint", localeId())}</button>
               </div>

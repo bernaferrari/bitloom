@@ -418,6 +418,8 @@ export type MessageKey =
   | "tab.tree"
   | "tab.share"
   | "palette.search"
+  | "palette.supportFaq"
+  | "palette.tip"
   | "palette.recents"
   | "palette.basics"
   | "palette.fullCatalog"
@@ -634,6 +636,7 @@ export type MessageKey =
   | "menu.foldModule"
   | "menu.achievements"
   | "menu.settings"
+  | "menu.supportFaq"
   | "menu.resetProgress"
   | "menu.checkpoint"
   | "menu.achievementsStatus"
@@ -2191,6 +2194,8 @@ const en: Record<MessageKey, string> = {
   "tab.tree": 'Tree',
   "tab.share": 'Share',
   "palette.search": 'Search gates, I/O, chips for Living Device…',
+  "palette.supportFaq": "Support FAQ · palette on Living Device",
+  "palette.tip": "Search places parts on Living Device — I/O first, then gates, then wire (W). Softlock? Support FAQ.",
   "palette.recents": "Recents · Living Device",
   "palette.basics": "Basics · Living Device first light",
   "palette.fullCatalog": "searches full Living Device catalog",
@@ -2358,9 +2363,10 @@ const en: Record<MessageKey, string> = {
   "menu.copyBlif": 'Copy BLIF · Living Device',
   "menu.aiAssist": 'AI assist · Living Device',
   "menu.saveBlueprint": 'Save blueprint · Living Device stress later',
-  "menu.foldModule": 'Make Chip',
+  "menu.foldModule": "Make Chip · seal slice on Living Device",
   "menu.achievements": 'Achievements · Living Device',
   "menu.settings": 'Studio settings… · Living Device',
+  "menu.supportFaq": "Support FAQ · Living Device help",
   "menu.checkpoint": 'Checkpoint · Living Device',
   "menu.achievementsStatus": 'Achievements in Layers panel · Living Device progress',
   "menu.more": 'More · Living Device',
@@ -4159,6 +4165,8 @@ const ptBR: Record<MessageKey, string> = {
   "tab.tree": "Árvore",
   "tab.share": "Compartilhar",
   "palette.search": "Buscar portas, E/S, chips para o Dispositivo Vivo…",
+  "palette.supportFaq": "FAQ de Suporte · paleta no Dispositivo Vivo",
+  "palette.tip": "A busca coloca peças no Dispositivo Vivo — E/S primeiro, depois portas, depois fio (W). Travou? FAQ de Suporte.",
   "palette.recents": "Recentes · Dispositivo Vivo",
   "palette.basics": "Básicos · primeira luz do Dispositivo Vivo",
   "palette.fullCatalog": "busca o catálogo completo do Dispositivo Vivo",
@@ -4326,9 +4334,10 @@ const ptBR: Record<MessageKey, string> = {
   "menu.copyBlif": "Copiar BLIF · Dispositivo Vivo",
   "menu.aiAssist": "Assistente IA · Dispositivo Vivo",
   "menu.saveBlueprint": "Salvar esqueleto · o Dispositivo Vivo estressa depois",
-  "menu.foldModule": "Make Chip",
+  "menu.foldModule": "Make Chip · selar fatia no Dispositivo Vivo",
   "menu.achievements": "Conquistas · Dispositivo Vivo",
   "menu.settings": "Ajustes do estúdio… · Dispositivo Vivo",
+  "menu.supportFaq": "FAQ de Suporte · ajuda no Dispositivo Vivo",
   "menu.checkpoint": "Checkpoint (ponto de verificação) · Dispositivo Vivo",
   "menu.achievementsStatus": "Conquistas no painel Camadas · progresso do Dispositivo Vivo",
   "menu.more": "Mais · Dispositivo Vivo",
