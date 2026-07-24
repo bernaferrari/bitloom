@@ -63,7 +63,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "deck",
     q: "Steam Deck controls feel wrong on Living Device?",
-    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime. Living Device stays top-right; Demand Dial + Make Chip seal the factory loop. Map A=Test, B=Undo, Start=Pause in Steam Input. Keyboard: ? keymap; Esc closes panels. This FAQ lives in Settings too — open it from the controller hint bar anytime. Support FAQ → softlock if a lab feels stuck on Deck. Edge step and Test still use the same MIT loop. Law: Deck is layout chrome, not a different curriculum.",
+    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime. Layout chrome is comfort — not a different curriculum. Living Device stays top-right; Steam Input: [A] Test · [B] Undo · Start pause. Edge step and MIT loop (Predict → Test → Why) stay the same on pad. Support FAQ self-rescues softlock without a facilitator. Optional Demand Dial is pressure, not a fail timer. Law: thumb-safe chrome, same digital laws.",
   },
   {
     id: "mit",
@@ -133,7 +133,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   deck: {
     q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
-    a: "Ajustes → conforto Deck (alvos maiores), Reduzir movimento, Silenciar sino de clear. O Dispositivo Vivo fica no canto superior direito; demanda + Make Chip selam o loop de fábrica. Mapeie A=Testar, B=Desfazer, Start=Pausar no Steam Input. Teclado: ? para o mapa; Esc fecha painéis. Este FAQ também fica em Ajustes — abra pela barra de dica do controle a qualquer hora. FAQ de Suporte → trava se um lab parecer preso no Deck. Passo de borda e Teste ainda usam o mesmo loop MIT. Lei: Deck é cromo de layout, não outro currículo.",
+    a: "Ajustes → Conforto Deck (alvos maiores), Reduzir movimento, Mutar sino de clear. O chrome de layout é conforto — não um currículo diferente. O Dispositivo Vivo fica no canto superior direito; Steam Input: [A] Testar · [B] Desfazer · Start pausa. Passo de borda e loop MIT (Prever → Testar → Por quê?) são os mesmos no controle. O FAQ de Suporte resgata softlock sem facilitador. Seletor de demanda é pressão opcional, não timer de falha. Lei: chrome para o polegar, mesmas leis digitais.",
   },
   mit: {
     q: "Isto é software oficial do MIT no Dispositivo Vivo?",
