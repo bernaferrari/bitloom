@@ -1325,6 +1325,7 @@ export type MessageKey =
     | "toast.bridgeHolds"
   | "toast.levelCleared"
   | "toast.truthGreen"
+  | "toast.celebrateSupport"
   | "toast.ioReady"
   | "toast.editCodeStub"
   | "toast.buildNext"
@@ -1914,8 +1915,8 @@ const en: Record<MessageKey, string> = {
   "cmos.forgeTip": 'Complementary CMOS on Living Device depth: pMOS pulls up, nMOS pulls down — never leave both hard-on. Midrail is a fight; Y lamp is the truth after levels settle.',
   "cmos.networkTip": 'Living Device teaching schematic: VDD top, GND bottom. pMOS above, nMOS below. Y fights if both paths conduct — lamp goes X.',
   "dock.clearedTip": 'Review the Living Device board before Next. Name why it holds — optional Make Chip if the slice is reusable. Stay on clear keeps the netlist if you enabled it.',
-  "budget.failTipGoal": 'Stay under budget — place the taught part',
-  "budget.failTipBlurb": 'MIT constraint: correct and cheap. Delete spare gates, then retest.',
+  "budget.failTipGoal": 'Stay under budget on Living Device — place the taught part',
+  "budget.failTipBlurb": 'MIT constraint on Living Device: correct and cheap. Delete spare gates, then retest.',
   "hierarchy.tipBlurb": "Hierarchy on Living Device — Make Chip a working slice into a black box (MIT abstraction), then keep building the fabric when you want width. Up returns to the parent board.",
   "ghost.tipGoal": 'Ghost cost — preview before place · Living Device bill',
   "ghost.tipBlurb": 'Preview the bill before you place. MIT designs count gates early. Living Device will charge every gate under demand.',
@@ -2947,6 +2948,7 @@ const en: Record<MessageKey, string> = {
   "toast.levelCleared": 'Level cleared · Living Device held',
   "toast.bridgeHolds": 'Bridge holds · Living Device saw the lamps',
   "toast.truthGreen": 'Truth table green · Living Device lamps held under test',
+  "toast.celebrateSupport": "Support FAQ · next labs on Living Device",
   "toast.editCodeStub": 'Edit the Code block — body is still a stub · Living Device stays honest black-box until filled',
   "toast.buildNext": 'Build next · Living Device labs stay open at your pace',
   "cta.escStart": 'Esc / Start · Living Device pause',
@@ -2987,7 +2989,7 @@ const en: Record<MessageKey, string> = {
   "status.seeShareReport": 'see Share report · Living Device',
   "status.logisimWarnSuffix": ' · {n} Living Device warn',
   "budget.limitGatesArea": '/ limit {g}g · area {a}',
-  "budget.freeCost": 'Bridge cost · {g}g · {w}n · delay≈{d}',
+  "budget.freeCost": 'Bridge cost on Living Device · {g}g · {w}n · delay≈{d}',
   "budget.gates": 'gates {g}/{max}{over}',
   "budget.delay": 'delay {d}/{max}{over}',
   "budget.area": 'area cap {max}',
@@ -3785,8 +3787,8 @@ const ptBR: Record<MessageKey, string> = {
   "cmos.forgeTip": "CMOS complementar na profundidade do Dispositivo Vivo: pMOS puxa para cima, nMOS puxa para baixo — nunca deixe ambos firmemente ligados. Meio-trilho é briga; a lâmpada Y é a verdade após os níveis estabilizarem.",
   "cmos.networkTip": "Esquema didático do Dispositivo Vivo: VDD em cima, GND embaixo. pMOS acima, nMOS abaixo. Y briga se ambos os caminhos conduzem — a lâmpada vai a X.",
   "dock.clearedTip": "Revise a placa do Dispositivo Vivo antes de Avançar. Diga por que se sustenta — Make Chip opcional se o recorte for reutilizável. Ficar na conclusão mantém o netlist se você ativou.",
-  "budget.failTipGoal": "Fique no orçamento — coloque a peça ensinada",
-  "budget.failTipBlurb": "Restrição MIT: correto e barato. Apague portas sobrando e reteste.",
+  "budget.failTipGoal": "Fique no orçamento no Dispositivo Vivo — coloque a peça ensinada",
+  "budget.failTipBlurb": "Restrição MIT no Dispositivo Vivo: correto e barato. Apague portas sobrando e reteste.",
   "hierarchy.tipBlurb": "Hierarquia no Dispositivo Vivo — faça Make Chip de uma fatia que funciona numa caixa-preta (abstração MIT) e continue montando o tecido quando quiser largura. Subir volta à placa pai.",
   "ghost.tipGoal": "Custo fantasma — prévia antes de colocar · conta do Dispositivo Vivo",
   "ghost.tipBlurb": "Veja a conta antes de colocar. Projetos MIT contam portas cedo. O Dispositivo Vivo cobra cada porta sob demanda.",
@@ -4816,6 +4818,7 @@ const ptBR: Record<MessageKey, string> = {
   "toast.levelCleared": "Nível limpo · Dispositivo Vivo aguentou",
   "toast.bridgeHolds": "Ponte ok · o Dispositivo Vivo viu as lâmpadas",
   "toast.truthGreen": "Tabela verdade verde · lâmpadas do Dispositivo Vivo aguentaram o teste",
+  "toast.celebrateSupport": "FAQ de Suporte · próximos labs no Dispositivo Vivo",
   "toast.editCodeStub": "Edite o bloco Code — corpo ainda é stub · o Dispositivo Vivo fica caixa-preta honesta até preencher",
   "toast.buildNext": "Monte o próximo · labs do Dispositivo Vivo ficam abertos no seu ritmo",
   "cta.escStart": "Esc / Start · pausa do Dispositivo Vivo",
@@ -4856,7 +4859,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.seeShareReport": "ver relatório · Dispositivo Vivo",
   "status.logisimWarnSuffix": " · {n} avisos do Dispositivo Vivo",
   "budget.limitGatesArea": "/ limite {g}g · área {a}",
-  "budget.freeCost": "Custo da ponte · {g}g · {w}n · atraso≈{d}",
+  "budget.freeCost": "Custo da ponte no Dispositivo Vivo · {g}g · {w}n · atraso≈{d}",
   "budget.gates": "portas {g}/{max}{over}",
   "budget.delay": "atraso {d}/{max}{over}",
   "budget.area": "teto de área {max}",

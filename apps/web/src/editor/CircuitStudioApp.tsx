@@ -9873,6 +9873,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     })()}
                   </button>
                 </Show>
+                <button
+                  type="button"
+                  class="cs-btn cs-btn--sm w-full"
+                  data-celebrate-support-faq
+                  onClick={() => {
+                    setSettingsSupportOpen(true);
+                    setSettingsOpen(true);
+                    setStatus(t("status.openSupportFaq", localeId()));
+                    queueMicrotask(() => {
+                      try {
+                        document
+                          .querySelector<HTMLElement>("[data-settings-support]")
+                          ?.scrollIntoView({ block: "nearest" });
+                        document
+                          .querySelector<HTMLElement>('[data-support-faq="progress"]')
+                          ?.scrollIntoView({ block: "nearest" });
+                      } catch {
+                        /* */
+                      }
+                    });
+                  }}
+                >
+                  {t("toast.celebrateSupport", localeId())}
+                </button>
               </div>
             </div>
             <div
