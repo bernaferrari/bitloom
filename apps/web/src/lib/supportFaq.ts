@@ -43,7 +43,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "testStructure",
     q: "Stuck on Test structure on Living Device?",
-    a: "Predict first — lock the first row, then Test structure. Fail toasts name the MIT coach (majority CODE, one-hot SAFE, ripple add, forwarding…). Fix that pin or edit CODE, ask Why on the bad net. Over budget is Living Device physics — trim spare gates before Make Chip seal; do not spam Run.",
+    a: "Predict first — lock the first row, then Test structure. Fail toasts name the MIT coach (majority CODE, one-hot SAFE, ripple add, forwarding…). Fix that pin or law on Living Device lamps, then re-test the same row. Why probes explain drivers after a fail. Over-budget fails are physics, not FOMO — trim gates or Make Chip a reusable slice. Support FAQ → softlock if the board looks empty.",
   },
   {
     id: "progress",
@@ -68,7 +68,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "mit",
     q: "Is this official MIT software on Living Device?",
-    a: "No. Signal Foundry aligns with public 6.1910-style topics on Living Device labs — combinational laws, sequential timing, memory hierarchy ideas, and a small CPU path. Loop: Predict → Test structure → Why on nets → Make Chip when the law is reusable. Not MIT credit, endorsement, or partnership.",
+    a: "No. Signal Foundry aligns with public 6.1910-style topics on Living Device labs — combinational laws, sequential timing, memory hierarchy ideas, and a small CPU path. Loop: Predict → Test structure → Why on nets → Make Chip when the law is reusable. Not MIT credit, endorsement, or partnership. Coaches lead with the law before the fix step.",
   },
   {
     id: "pathChoice",
@@ -117,7 +117,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   testStructure: {
     q: "Travado em Testar estrutura no Dispositivo Vivo?",
-    a: "Previsão primeiro — trave a primeira linha, depois o teste de estrutura. Toasts de falha nomeiam o coach MIT (majority CODE, SAFE one-hot, ripple, forwarding…). Corrija o pino ou edite CODE, pergunte Por quê na rede ruim. Acima do orçamento é física do Dispositivo Vivo — enxugue portas sobrando antes de selar no Make Chip; não dispare Rodar em loop.",
+    a: "Preveja primeiro — trave a primeira linha, depois Teste estrutura. Toasts de falha nomeiam o coach MIT (CODE de maioria, SAFE one-hot, soma ripple, encaminhamento…). Corrija esse pino ou lei nas lâmpadas do Dispositivo Vivo e re-teste a mesma linha. Por quê? explica drivers após falha. Falhas de orçamento são física, não FOMO — corte portas ou Make Chip numa fatia reutilizável. FAQ de Suporte → trava se a placa parecer vazia.",
   },
   progress: {
     q: "Progresso sumiu no Dispositivo Vivo?",
@@ -137,7 +137,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   mit: {
     q: "Isto é software oficial do MIT no Dispositivo Vivo?",
-    a: "Não. A Signal Foundry alinha tópicos no estilo público 6.1910 nos labs do Dispositivo Vivo — leis combinacionais, timing sequencial, ideias de hierarquia de memória e um caminho de CPU pequeno. Loop: Prever → Estrutura de teste → Por quê? nas redes → Make Chip quando a lei for reutilizável. Não é crédito, endosso ou parceria do MIT.",
+    a: "Não. A Signal Foundry alinha tópicos no estilo público 6.1910 nos labs do Dispositivo Vivo — leis combinacionais, timing sequencial, ideias de hierarquia de memória e um caminho de CPU pequeno. Loop: Prever → Estrutura de teste → Por quê? nas redes → Make Chip quando a lei for reutilizável. Não é crédito, endosso ou parceria do MIT. Coaches começam pela lei antes do passo de correção.",
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",
