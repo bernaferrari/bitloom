@@ -74,6 +74,7 @@ const postCertPack = [
   "welcomeMitPredictContract.test.ts",
   "demandDialOptionalInviteContract.test.ts",
   "quizGlueFreepassContract.test.ts",
+  "agentProposalSafetyI18nContract.test.ts",
 ];
 const postPresent = postCertPack.filter((n) => existsSync(join(coachDir, n)));
 const postCertOk =
