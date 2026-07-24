@@ -212,6 +212,7 @@ export type MessageKey =
   | "coach.sec.hdl"
   | "coach.sec.isa"
   | "comment.newDefault"
+  | "comment.byAuthor"
   | "status.seeShareReport"
   | "budget.limitGatesArea"
   | "quiz.home"
@@ -2222,6 +2223,7 @@ const en: Record<MessageKey, string> = {
   "settings.deck": 'Deck layout (thumb-safe bottom dock · Living Device readable)',
   "settings.cloud": "No cloud save yet — Living Device progress is local to this device. Export a backup before switching machines. Support FAQ: progress disappeared.",
   "comment.newDefault": 'New comment',
+  "comment.byAuthor": "Comment by {name} on Living Device",
   "settings.backupOk": 'Local backup downloaded · Living Device progress safe',
   "settings.exportBackup": 'Export local backup · Living Device progress',
   "settings.backupFail": 'Backup failed · Living Device progress still local',
@@ -4078,6 +4080,7 @@ const ptBR: Record<MessageKey, string> = {
   "settings.deck": "Layout Deck (dock inferior para polegares · Dispositivo Vivo legível)",
   "settings.cloud": "Ainda sem nuvem — o progresso do Dispositivo Vivo é local neste aparelho. Exporte backup antes de trocar de máquina. FAQ de Suporte: progresso sumiu.",
   "comment.newDefault": "Novo comentário",
+  "comment.byAuthor": "Comentário de {name} no Dispositivo Vivo",
   "settings.backupOk": "Backup local baixado · progresso do Dispositivo Vivo seguro",
   "settings.exportBackup": "Exportar backup local · progresso do Dispositivo Vivo",
   "settings.backupFail": "Backup falhou · progresso do Dispositivo Vivo ainda local",

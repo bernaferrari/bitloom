@@ -13619,7 +13619,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   type="button"
                   class="absolute z-[7] grid size-[22px] -translate-x-1/2 -translate-y-full place-items-center rounded-[999px_999px_999px_4px] border-2 bg-popover font-mono text-[11px] font-bold shadow-lg"
                   style={{ left: scr().left, top: scr().top, "border-color": th.comments[0]?.authorColor ?? "#6c8cff" }}
-                  aria-label={`Comment by ${th.comments[0]?.authorName}`}
+                  aria-label={t("comment.byAuthor", localeId()).replace("{name}", th.comments[0]?.authorName ?? "")}
                   onClick={(e) => {
                     e.stopPropagation();
                     setActiveThreadId(th.id);
@@ -14575,7 +14575,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       <div class="text-[10px] font-700 uppercase tracking-wide text-sky-200">{t("rail.firstSession", localeId())}</div>
                       <p class="mt-0.5 text-[12px] text-sky-50/95">
                         {tourStep() === 0 && coachToastCopy("Mission rail holds your brief — predict Y before you test.", localeId())}
-                        {tourStep() === 1 && coachToastCopy("Place parts or use the seed skeleton on the canvas.", localeId())}
+                        {tourStep() === 1 && coachToastCopy("Place parts or use the seed skeleton on the Living Device board.", localeId())}
                         {tourStep() === 2 && coachToastCopy("Hit Test structure — green rows mean the bridge holds.", localeId())}
                         {tourStep() === 3 && coachToastCopy("Clear a Living Device beat, then Advance to the next capsule.", localeId())}
                       </p>
