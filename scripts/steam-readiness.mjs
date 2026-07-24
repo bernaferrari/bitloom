@@ -771,6 +771,7 @@ try {
     "apps/web/src/lib/researchLockSupportFaqContract.test.ts",
     "apps/web/src/lib/onboardMasterySupportFaqContract.test.ts",
     "apps/web/src/lib/spineTipSupportFaqContract.test.ts",
+    "apps/web/src/lib/stageRequiredPathDelayedSupportFaqContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

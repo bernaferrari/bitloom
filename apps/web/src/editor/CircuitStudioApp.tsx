@@ -15242,6 +15242,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     >
                       {t("rail.openPathQuiz", localeId())}
                     </button>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--xs mt-1 w-full"
+                      data-path-delayed-support-faq
+                      onClick={() => {
+                        setSettingsSupportOpen(true);
+                        setSettingsOpen(true);
+                        setStatus(t("status.openSupportFaq", localeId()));
+                        queueMicrotask(() => {
+                          try {
+                            document
+                              .querySelector<HTMLElement>("[data-settings-support]")
+                              ?.scrollIntoView({ block: "nearest" });
+                            document
+                              .querySelector<HTMLElement>('[data-support-faq="exam"]')
+                              ?.scrollIntoView({ block: "nearest" });
+                          } catch {
+                            /* */
+                          }
+                        });
+                      }}
+                    >
+                      {t("rail.pathDelayedSupport", localeId())}
+                    </button>
                   </div>
                 </Show>
                 <Show when={remainingRequiredInCurrentStage(completedMissions(), localeId()).length}>
@@ -15250,6 +15274,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     <p class="mt-0.5 text-[9px] leading-snug text-amber-50/80" data-stage-required-tip>
                       {t("stage.requiredTip", localeId())}
                     </p>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--xs mt-1 w-full"
+                      data-stage-required-support-faq
+                      onClick={() => {
+                        setSettingsSupportOpen(true);
+                        setSettingsOpen(true);
+                        setStatus(t("status.openSupportFaq", localeId()));
+                        queueMicrotask(() => {
+                          try {
+                            document
+                              .querySelector<HTMLElement>("[data-settings-support]")
+                              ?.scrollIntoView({ block: "nearest" });
+                            document
+                              .querySelector<HTMLElement>('[data-support-faq="progress"]')
+                              ?.scrollIntoView({ block: "nearest" });
+                          } catch {
+                            /* */
+                          }
+                        });
+                      }}
+                    >
+                      {t("stage.requiredSupport", localeId())}
+                    </button>
                     <div class="mt-1 flex flex-wrap gap-1">
                       {remainingRequiredInCurrentStage(completedMissions(), localeId()).map((x) => (
                         <button

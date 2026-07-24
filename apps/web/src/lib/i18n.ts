@@ -126,6 +126,7 @@ export type MessageKey =
   | "research.requiresTitle"
   | "research.earlier"
   | "stage.requiredTip"
+  | "stage.requiredSupport"
   | "code.tip"
   | "analytics.tip"
   | "analytics.crashLogTip"
@@ -1427,6 +1428,7 @@ export type MessageKey =
   | "rail.replayFirstLight"
   | "rail.firstSession"
   | "rail.openPathQuiz"
+  | "rail.pathDelayedSupport"
   | "rail.stillRequired"
   | "rail.labPath"
   | "rail.labBoss"
@@ -1951,6 +1953,7 @@ const en: Record<MessageKey, string> = {
   "ghost.tipBlurb": 'Preview the bill before you place. MIT designs count gates early. Living Device will charge every gate under demand.',
   "research.lockTipGoal": 'Locked — finish prerequisites · Living Device spine first',
   "stage.requiredTip": 'Tap a chip to open that lab on Living Device. Stage unlock waits on these — electives can wait.',
+  "stage.requiredSupport": "Support FAQ · required stage labs on Living Device",
   "analytics.tip": 'Local telemetry only — playtime, clears, crashes on this device. Nothing uploads. Softlocks? Home → Support FAQ. Not a leaderboard.',
   "analytics.crashLogTip": 'On-device ring buffer. Share only if you file a bug. Softlock rescue: Home/Settings → Support FAQ. Steam never auto-uploads.',
   "home.steamLabel": 'STEAM',
@@ -3047,6 +3050,7 @@ const en: Record<MessageKey, string> = {
   "rail.replayFirstLight": 'Replay First light · Living Device',
   "rail.firstSession": 'First session · light Living Device',
   "rail.openPathQuiz": 'Open path transfer quiz · Living Device offline during closed tool',
+  "rail.pathDelayedSupport": "Support FAQ · delayed path quiz on Living Device",
   "rail.stillRequired": 'Still required — click to open · Living Device waits',
   "rail.requiredBeat": "Beat {beat}/{beats}{theme} · Living Device",
   "rail.gate1First": 'Gate-1 certification first — Living Device spine unlocks lab stages after 17/17.',
@@ -3849,6 +3853,7 @@ const ptBR: Record<MessageKey, string> = {
   "ghost.tipBlurb": "Veja a conta antes de colocar. Projetos MIT contam portas cedo. O Dispositivo Vivo cobra cada porta sob demanda.",
   "research.lockTipGoal": "Travado — termine os pré-requisitos · eixo do Dispositivo Vivo primeiro",
   "stage.requiredTip": "Toque num chip para abrir esse lab no Dispositivo Vivo. O desbloqueio do estágio espera estes — eletivas podem esperar.",
+  "stage.requiredSupport": "FAQ de Suporte · labs obrigatórios do estágio no Dispositivo Vivo",
   "analytics.tip": "Telemetria só local — tempo, clears e crashes neste dispositivo. Nada sobe. Trava/softlock? Início → FAQ de Suporte. Não é ranking.",
   "analytics.crashLogTip": "Buffer circular no dispositivo. Compartilhe só se abrir um bug. Resgate de trava/softlock: Início/Ajustes → FAQ de Suporte. Steam nunca faz upload automático.",
   "home.steamLabel": "STEAM",
@@ -4943,6 +4948,7 @@ const ptBR: Record<MessageKey, string> = {
   "rail.replayFirstLight": "Repetir Primeira luz · Dispositivo Vivo",
   "rail.firstSession": "Primeira sessão · acenda o Dispositivo Vivo",
   "rail.openPathQuiz": "Abrir quiz de transferência do caminho · Dispositivo Vivo offline na ferramenta fechada",
+  "rail.pathDelayedSupport": "FAQ de Suporte · quiz de caminho adiado no Dispositivo Vivo",
   "rail.stillRequired": "Ainda obrigatório — clique para abrir · o Dispositivo Vivo espera",
   "rail.requiredBeat": "Batida {beat}/{beats}{theme} · Dispositivo Vivo",
   "rail.gate1First": "Certificação Gate-1 primeiro — o eixo do Dispositivo Vivo libera os estágios de lab após 17/17.",
