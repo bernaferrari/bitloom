@@ -1912,7 +1912,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     budget: { maxGates: 6, maxArea: 24 },
     hint: "2:1 mux: A=PC4, B=TGT, S=TAKEN. Control hazard = wrong NEXT until resolve · Living Device.",
     reward: "Branch PC unlocked",
-    relatedIds: ["sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.datapath1"],
+    relatedIds: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.datapath1"],
   },
 
   {
@@ -2134,7 +2134,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
     hint: "Three short answers — structure, timing, pipeline · Living Device.",
     reward: "Path synthesis cleared",
-    relatedIds: ["sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.cpi-reflect"],
+    relatedIds: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect"],
   },
 
   {

@@ -135,7 +135,7 @@ describe("RV32I lab path", () => {
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("rv32i_build");
     expect(ev.next?.id).toBe("pipeline");
-    expect(firstLabPathStep(ev.next!)).toBe("sf.pipe-hazard");
+    expect(firstLabPathStep(ev.next!)).toBe("sf.forward-mux");
     const st = CURRICULUM_STAGES.find((s) => s.id === "rv32i_build")!;
     expect(st.requiredIds).toEqual(["sf.rv32i-build"]);
   });

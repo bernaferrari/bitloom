@@ -71,31 +71,40 @@ describe("pipeline lab path (spine capstone)", () => {
     expect(r.ok).toBe(true);
   });
 
-  it("lab path walks hazard → forward → stall → cpi → synth", () => {
-    expect(nextLabPathStep(prior)).toBe("sf.pipe-hazard");
-    expect(nextLabPathStep([...prior, "sf.pipe-hazard"], "sf.pipe-hazard")).toBe("sf.forward-mux");
+  it("lab path walks forward → stall → hazard desk → cpi → synth", () => {
+    expect(nextLabPathStep(prior)).toBe("sf.forward-mux");
+    expect(nextLabPathStep([...prior, "sf.forward-mux"], "sf.forward-mux")).toBe(
+      "sf.load-use-stall",
+    );
     expect(
-      nextLabPathStep([...prior, "sf.pipe-hazard", "sf.forward-mux"], "sf.forward-mux"),
-    ).toBe("sf.load-use-stall");
+      nextLabPathStep(
+        [...prior, "sf.forward-mux", "sf.load-use-stall"],
+        "sf.load-use-stall",
+      ),
+    ).toBe("sf.pipe-hazard");
     expect(
-      nextLabPathStep([...prior, "sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall"], "sf.load-use-stall"),
+      nextLabPathStep(
+        [...prior, "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard"],
+        "sf.pipe-hazard",
+      ),
     ).toBe("sf.cpi-reflect");
     expect(
       nextLabPathStep(
-        [...prior, "sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.cpi-reflect"],
+        [...prior, "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect"],
         "sf.cpi-reflect",
       ),
     ).toBe("sf.path-synth");
   });
 
+  
   it("pipeline stage clear completes spine (index 6)", () => {
     const before = [...prior];
     // required: pipe-hazard + forward-mux + load-use-stall + cpi-reflect
-    const mid = [...prior, "sf.pipe-hazard"];
+    const mid = [...prior, "sf.forward-mux"];
     expect(stageClearEvent(before, mid)).toBeNull();
-    const mid2 = [...mid, "sf.forward-mux"];
+    const mid2 = [...mid, "sf.load-use-stall"];
     expect(stageClearEvent(mid, mid2)).toBeNull();
-    const mid3 = [...mid2, "sf.load-use-stall"];
+    const mid3 = [...mid2, "sf.pipe-hazard"];
     expect(stageClearEvent(mid2, mid3)).toBeNull();
     const after = [...mid3, "sf.cpi-reflect"];
     const ev = stageClearEvent(mid3, after)!;
@@ -104,9 +113,9 @@ describe("pipeline lab path (spine capstone)", () => {
     expect(highestClearedStageIndex(after)).toBe(6);
     // path-synth elective still on lab path
     const st = CURRICULUM_STAGES.find((s) => s.id === "pipeline")!;
-    expect(st.labPath).toEqual(["sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.cpi-reflect", "sf.path-synth"]);
-    expect(st.requiredIds).toEqual(["sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.cpi-reflect"]);
-    expect(firstLabPathStep(st)).toBe("sf.pipe-hazard");
+    expect(st.labPath).toEqual(["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect", "sf.path-synth"]);
+    expect(st.requiredIds).toEqual(["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect"]);
+    expect(firstLabPathStep(st)).toBe("sf.forward-mux");
   });
 
   it("full spine stage chain boolean→…→pipeline", () => {
@@ -118,7 +127,7 @@ describe("pipeline lab path (spine capstone)", () => {
       ["sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"],
       ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.ready-valid", "sf.handshake"],
       ["sf.rv32i-build"],
-      ["sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.cpi-reflect"],
+      ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect"],
     ];
     for (const batch of clears) {
       const before = [...done];

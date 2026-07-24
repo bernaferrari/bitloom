@@ -55,7 +55,7 @@ describe("stage lab handoff", () => {
     expect(nextLabPathStep(afterBuild, "sf.rv32i-build")).toBe("sf.rv-explain");
     const afterExplain = [...afterBuild, "sf.rv-explain"];
     // sum already in cert completed list — skip to first undone pipeline lab
-    expect(nextLabPathStep(afterExplain, "sf.rv-explain")).toBe("sf.pipe-hazard");
+    expect(nextLabPathStep(afterExplain, "sf.rv-explain")).toBe("sf.forward-mux");
   });
 
   it("after path-synth lab story ends cleanly", () => {
@@ -64,7 +64,7 @@ describe("stage lab handoff", () => {
       "sf.rv-decode",
       "sf.rv32i-build",
       "sf.rv-explain",
-      "sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.cpi-reflect",
+      "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect",
       "sf.path-synth",
     ];
     expect(nextLabPathStep(done, "sf.path-synth")).toBeNull();

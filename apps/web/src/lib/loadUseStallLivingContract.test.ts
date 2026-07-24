@@ -20,9 +20,9 @@ describe("living load-use stall lab (interlock pedagogy)", () => {
 
     const pipe = CURRICULUM_STAGES.find((s) => s.id === "pipeline")!;
     expect(pipe.labPath).toEqual([
-      "sf.pipe-hazard",
       "sf.forward-mux",
       "sf.load-use-stall",
+      "sf.pipe-hazard",
       "sf.cpi-reflect",
       "sf.path-synth",
     ]);

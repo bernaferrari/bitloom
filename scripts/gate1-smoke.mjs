@@ -1065,6 +1065,7 @@ const tests = [
   "src/lib/twoFfLivingContract.test.ts",
   "src/lib/orCoverLivingContract.test.ts",
   "src/lib/wbMuxLivingContract.test.ts",
+  "src/lib/pipelineLivingFirstContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

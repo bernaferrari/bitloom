@@ -39,11 +39,11 @@ const prior = [
 ];
 
 describe("Stage 6 pipeline spine capstone", () => {
-  it("opens on pipe-hazard after RV build", () => {
+  it("opens on forward-mux Living Device after RV build", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "pipeline")!;
-    expect(firstLabPathStep(st)).toBe("sf.pipe-hazard");
+    expect(firstLabPathStep(st)).toBe("sf.forward-mux");
     expect(st.bossId).toBe("sf.cpi-reflect");
-    expect(nextLabPathStep(prior, "sf.rv32i-build")).toBe("sf.pipe-hazard");
+    expect(nextLabPathStep(prior, "sf.rv32i-build")).toBe("sf.forward-mux");
     expect(buildScaffoldHint(missionById("sf.pipe-hazard")!)).toMatch(/load-use|bubble|forward/i);
   });
 
@@ -67,17 +67,15 @@ describe("Stage 6 pipeline spine capstone", () => {
       cpi.blueprint!,
     );
     expect(r.ok).toBe(true);
-    expect(nextLabPathStep([...prior, "sf.pipe-hazard"], "sf.pipe-hazard")).toBe("sf.forward-mux");
-    expect(nextLabPathStep([...prior, "sf.pipe-hazard", "sf.forward-mux"], "sf.forward-mux")).toBe("sf.load-use-stall");
-    expect(nextLabPathStep([...prior, "sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall"], "sf.load-use-stall")).toBe("sf.cpi-reflect");
-    const before = [...prior, "sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall"];
+    expect(nextLabPathStep([...prior, "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard"], "sf.pipe-hazard")).toBe("sf.cpi-reflect");
+    const before = [...prior, "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard"];
     const after = [...before, "sf.cpi-reflect"];
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("pipeline");
     // full curriculum stages cleared
     const allDone = [
       ...prior,
-      "sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.cpi-reflect",
+      "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect",
       "sf.path-synth",
     ];
     expect(highestClearedStageIndex(allDone)).toBe(CURRICULUM_STAGES.length);

@@ -107,6 +107,6 @@ describe("sf.rv32i-build Stage 5 boss", () => {
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("rv32i_build");
     expect(ev.next?.id).toBe("pipeline");
-    expect(firstLabPathStep(ev.next!)).toBe("sf.pipe-hazard");
+    expect(firstLabPathStep(ev.next!)).toBe("sf.forward-mux");
   });
 });

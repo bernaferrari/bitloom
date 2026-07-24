@@ -151,11 +151,11 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     index: 6,
     title: "Pipeline & systems",
     blurb: "Hazards, CPI, and what comes after a working single-cycle core. Factory pressure still rewards clean chips on Living Device.",
-    narrative: "Lab 6 — Speed has a bill: explain load-use bubbles, connect stalls to CPI, then synthesize path hazards with a short written defense. Performance is part of digital design — factory pressure still rewards clean chips on Living Device.",
-    labPath: ["sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.cpi-reflect", "sf.path-synth"],
+    narrative: "Lab 6 — Speed has a bill: wire forward and load-use stall on Living Device, then name the hazard and CPI on paper, then synthesize path hazards with a short written defense. Performance is part of digital design — factory pressure still rewards clean chips on Living Device.",
+    labPath: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect", "sf.path-synth"],
     bossId: "sf.cpi-reflect",
-    capsuleIds: ["sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.cpi-reflect", "sf.path-synth"],
-    requiredIds: ["sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.cpi-reflect"],
+    capsuleIds: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect", "sf.path-synth"],
+    requiredIds: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect"],
   },
 ];
 
