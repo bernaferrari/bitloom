@@ -3521,7 +3521,7 @@ const en: Record<MessageKey, string> = {
   "status.seedRestored": "Lab seed restored — rebuild from the taught parts; Living Device waits for wires",
   "status.seedApplied": "Lab seed applied — wire into Living Device lamps",
   "blueprint.emptyTip": "EXPLAIN track: write the rule in words before you chase another netlist. Quest notes are graded like an MIT oral — then Living Device labs put the idea under demand.",
-  "code.tip": "HDL/export view is read-out of the netlist. Edit structure on the board or in Quest code blocks — this pane does not silently rewrite the circuit.",
+  "code.tip": "HDL/export view is read-out of the netlist. Edit structure on the board or in Mission code blocks — this pane does not silently rewrite the circuit.",
   "mission.blueprintTipBlurb": "Write the rule in words, then Fill model notes. MIT exams grade reasoning, not only the netlist. Living labs will stress it under Living Device demand.",
   "share.generatedNetlist": "Generated from the live Living Device netlist.",
   "spine.nextRunTip": "Next is RUN — Core lab program pass on Living Device, not another netlist trophy.",
