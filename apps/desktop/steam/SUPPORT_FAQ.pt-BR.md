@@ -91,7 +91,7 @@ Ajustes → Idioma → **pt-BR**. Chrome da UI, toasts do coach, quizzes e este 
 2. **Preveja primeiro** — trave Y da primeira linha quando o Teste bloquear  
 3. **Teste a estrutura** — chips de falha mostram quais saídas quebraram  
 4. **Explique** em trilhas de esqueleto/estáticas (palavras, não só netlist)  
-5. **Orçamento / hierarquia** — correto e barato; dobre fatias quando a parede aparecer  
+5. **Orçamento / hierarquia** — correto e barato no Dispositivo Vivo; Make Chip / carimbo quando quiser largura (demanda opcional, sem FOMO)  
 
 O glossário é consulta — não substitui prever uma linha.
 

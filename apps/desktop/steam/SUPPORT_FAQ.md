@@ -107,7 +107,7 @@ Settings → Language → **pt-BR**. UI chrome, coach toasts, quizzes, and this 
 2. **Predict** when the mission locks Test  
 3. **Test structure** — fail chips show which outputs broke  
 4. **Explain** on blueprint/static tracks (words, not only netlists)  
-5. **Budget / hierarchy** — correct and cheap; fold slices when the wall appears  
+5. **Budget / hierarchy** — correct and cheap on Living Device; Make Chip / stamp when you want width (optional Demand Dial, not FOMO)  
 
 Glossary is lookup only — it does not replace predicting a row.
 

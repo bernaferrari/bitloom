@@ -35,7 +35,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "testStructure",
     q: "Stuck on Test structure on Living Device?",
-    a: "Predict first — lock the first row, then Test structure. Fail toasts name the MIT coach (majority CODE, one-hot SAFE, ripple add, forwarding…). Fix that pin or edit CODE, ask Why on the bad net; do not spam Run on Living Device.",
+    a: "Predict first — lock the first row, then Test structure. Fail toasts name the MIT coach (majority CODE, one-hot SAFE, ripple add, forwarding…). Fix that pin or edit CODE, ask Why on the bad net. Over budget is Living Device physics — trim spare gates before Make Chip seal; do not spam Run.",
   },
   {
     id: "progress",
@@ -95,7 +95,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   testStructure: {
     q: "Travado em Testar estrutura no Dispositivo Vivo?",
-    a: "Previsão primeiro — trave a primeira linha, depois o teste de estrutura. Toasts de falha nomeiam o coach MIT (majority CODE, SAFE one-hot, ripple, forwarding…). Corrija o pino ou edite CODE, pergunte Por quê na rede ruim; não dispare Rodar em loop no Dispositivo Vivo.",
+    a: "Previsão primeiro — trave a primeira linha, depois o teste de estrutura. Toasts de falha nomeiam o coach MIT (majority CODE, SAFE one-hot, ripple, forwarding…). Corrija o pino ou edite CODE, pergunte Por quê na rede ruim. Acima do orçamento é física do Dispositivo Vivo — enxugue portas sobrando antes de selar no Make Chip; não dispare Rodar em loop.",
   },
   progress: {
     q: "Progresso sumiu no Dispositivo Vivo?",
