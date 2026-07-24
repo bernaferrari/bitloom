@@ -1,5 +1,5 @@
 import { Show, createSignal } from "solid-js";
-import { useNavigate, useSearchParams } from "@solidjs/router";
+import { useNavigate, useSearchParams, A} from "@solidjs/router";
 import { AssessmentPanel } from "../editor/AssessmentPanel";
 import { t, configuredLocale, type LocaleId } from "../lib/i18n";
 import { domainById } from "../lib/foundryCurriculum";
@@ -96,6 +96,9 @@ export function QuizPage() {
                   ? t("quiz.modeDelayedBlurb", localeId())
                   : t("quiz.modePracticeBlurb", localeId())}
             </div>
+          <A href="/#support" class="cs-btn cs-btn--xs mt-1.5 inline-flex" data-quiz-mode-support-faq>
+            {t("quiz.modeSupport", localeId())}
+          </A>
           </div>
           <Show when={mode() === "practice" && domainIds().length > 0}>
             <p class="mt-1 text-[11px] text-amber-100/90" data-practice-domains>

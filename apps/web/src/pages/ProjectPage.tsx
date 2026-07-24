@@ -64,6 +64,9 @@ export function ProjectPage() {
                 title={t("project.noActiveCircuit", localeId())}
                 description={t("project.emptyCircuitBody", localeId())}
               />
+              <A href="/#support" class="cs-btn cs-btn--xs mt-2 inline-flex" data-project-empty-support-faq>
+                {t("project.emptySupport", localeId())}
+              </A>
             </div>
           }
         >
@@ -80,6 +83,9 @@ export function ProjectPage() {
                   <p class="mt-3 font-sans text-[11px] leading-snug text-rose-50/85" data-studio-crash-tip>
                     {t("project.crashTip", localeId())}
                   </p>
+                  <A href="/#support" class="cs-btn cs-btn--xs mt-2 inline-flex" data-project-crash-support-faq>
+                    {t("project.crashSupport", localeId())}
+                  </A>
                   <button type="button" class="cs-btn mt-4" onClick={() => reset()}>
                     {t("project.retry", localeId())}
                   </button>

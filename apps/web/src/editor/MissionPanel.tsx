@@ -300,6 +300,18 @@ export function MissionPanel(props: {
           <p class="mt-2 text-[11px] leading-snug text-sky-100/90" data-scaffold-hint>
             {scaffoldHintCopy(liveMission().id, localeId(), scaffoldHint())}
           </p>
+          <button
+            type="button"
+            class="cs-btn cs-btn--xs mt-1.5 w-full"
+            data-scaffold-support-faq
+            onClick={() => {
+              window.dispatchEvent(
+                new CustomEvent("cs:open-support", { detail: { topic: "testStructure" } }),
+              );
+            }}
+          >
+            {t("mission.scaffoldSupport", localeId())}
+          </button>
         </Show>
       </div>
 
@@ -971,6 +983,18 @@ export function MissionPanel(props: {
               {props.mastery ? ` · ${scaleProgressLabelCopy(inferScaleRung(props.mastery), localeId())}` : ""}
             </p>
             <p class="mt-1 text-[10px] text-muted-foreground/90">{t("readiness.disclaimer", localeId())}</p>
+            <button
+              type="button"
+              class="cs-btn cs-btn--xs mt-1.5 w-full"
+              data-readiness-support-faq
+              onClick={() => {
+                window.dispatchEvent(
+                  new CustomEvent("cs:open-support", { detail: { topic: "progress" } }),
+                );
+              }}
+            >
+              {t("mission.readinessSupport", localeId())}
+            </button>
           </div>
         </Show>
 

@@ -20,6 +20,10 @@ function CrashLogPanel(props: { locale: LocaleId }) {
       <p class="mt-1 text-[10px] leading-snug text-muted-foreground" data-crash-log-tip>
         {t("analytics.crashLogTip", props.locale)}
       </p>
+      <A href="/#support" class="cs-btn cs-btn--xs mt-1.5 inline-flex" data-crash-log-support-faq>
+        {t("analytics.crashSupport", props.locale)}
+      </A>
+
       <Show
         when={rows().length > 0}
         fallback={<div class="mt-2 text-[12px] text-muted-foreground">{t("analytics.noCrashes", props.locale)}</div>}
@@ -71,6 +75,14 @@ export function AnalyticsPage() {
             <p class="mt-2 max-w-xl text-[12px] leading-snug text-muted-foreground" data-analytics-tip>
               {t("analytics.tip", localeId())}
             </p>
+            <A
+              href="/#support"
+              class="cs-btn cs-btn--xs mt-1.5 inline-flex"
+              data-analytics-support-faq
+            >
+              {t("analytics.supportFaq", localeId())}
+            </A>
+
           </div>
           <div class="flex gap-2">
             <A href="/#support">

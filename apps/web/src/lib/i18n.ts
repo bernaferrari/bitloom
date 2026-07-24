@@ -118,6 +118,8 @@ export type MessageKey =
   | "cmos.forgeSupport"
   | "cmos.networkTip"
   | "project.crashTip"
+  | "project.emptySupport"
+  | "project.crashSupport"
   | "project.backHome"
   | "rail.freePlayTip"
   | "rail.freePlaySupport"
@@ -161,7 +163,9 @@ export type MessageKey =
   | "stage.narrativeSupport"
   | "code.tip"
   | "analytics.tip"
+  | "analytics.supportFaq"
   | "analytics.crashLogTip"
+  | "analytics.crashSupport"
   | "home.steamLabel"
   | "home.steamSoon"
     | "home.feat1t"
@@ -263,6 +267,7 @@ export type MessageKey =
   | "quiz.supportTipBlurb"
   | "quiz.supportTipLink"
   | "quiz.supportTipGoal"
+  | "quiz.modeSupport"
   | "quiz.passBadge"
   | "quiz.notYetBadge"
   | "quiz.overallNeed"
@@ -382,6 +387,7 @@ export type MessageKey =
   | "toolbar.testStructure"
   | "mission.desireLabel"
     | "mission.centerCoach"
+  | "mission.scaffoldSupport"
   | "mission.predictHelp"
   | "mission.capsules"
     | "rail.certPath"
@@ -868,6 +874,7 @@ export type MessageKey =
     | "path.choose"
   | "mission.truthTable"
   | "mission.readiness"
+  | "mission.readinessSupport"
     | "cmos.push"
   | "cmos.minispec"
   | "cmos.stimulus"
@@ -999,6 +1006,7 @@ export type MessageKey =
   | "coach.flipA"
   | "coach.applyLabSeed"
   | "coach.dockSupport"
+  | "coach.dockTestSupport"
   | "coach.accessNext"
   | "coach.legalWalk"
   | "coach.bothReq"
@@ -2030,7 +2038,9 @@ const en: Record<MessageKey, string> = {
   "stage.labCoachSupport": "Support FAQ · stage coach on Living Device",
   "stage.narrativeSupport": "Support FAQ · stage story on Living Device",
   "analytics.tip": "Local telemetry only — playtime, clears, crashes on this device. Nothing uploads. Softlocks? Home → Support FAQ. Living Device labs stay open.",
+  "analytics.supportFaq": "Support FAQ · analytics on Living Device",
   "analytics.crashLogTip": "On-device ring buffer. Share only if you file a bug. Softlock rescue: Home/Settings → Support FAQ. Living Device boards stay on disk.",
+  "analytics.crashSupport": "Support FAQ · crash log on Living Device",
   "home.steamLabel": 'STEAM',
   "home.steamSoon": 'Steam page soon · Living Device playable now',
   "home.feat1t": 'Living signal factory · Living Device',
@@ -2103,6 +2113,7 @@ const en: Record<MessageKey, string> = {
   "quiz.rowWeak": 'weak · re-light Living Device',
   "quiz.home": 'Home · Living Device spine',
   "quiz.supportTipGoal": "Stuck after a fail? · Why on Living Device, then Support FAQ",
+  "quiz.modeSupport": "Support FAQ · quiz modes on Living Device",
   "quiz.sessionComplete": 'Session complete · Living Device path',
   "quiz.delayedRemaining": '{time} remaining · Living Device',
   "quiz.notYet": 'Not yet — spaced retrieval · rebuild on Living Device',
@@ -2146,6 +2157,7 @@ const en: Record<MessageKey, string> = {
   "toolbar.testStructure": 'Test structure · Living Device',
   "mission.desireLabel": "Desire · Living Device goal",
   "mission.centerCoach": 'Center button locks Y and builds the gate — MIT commit-then-verify in one step. Living Device mirrors the result.',
+  "mission.scaffoldSupport": "Support FAQ · scaffold on Living Device",
   "mission.predictHelp": 'MIT-style commit-then-verify: name each output bit for the first stimulus, lock, then watch Living Device match your forecast.',
   "mission.capsules": 'Capsules · Living Device path',
   "rail.certPath": 'Cert path · Living Device',
@@ -2556,6 +2568,7 @@ const en: Record<MessageKey, string> = {
   "path.choose": 'Choose your architecture path · Living Device stays',
   "mission.truthTable": 'Truth table · Living Device check',
   "mission.readiness": 'Readiness · Living Device spine',
+  "mission.readinessSupport": "Support FAQ · readiness on Living Device",
   "cmos.push": 'Push toward CMOS · Living Device depth',
   "cmos.minispec": 'Minispec subset · Living Device',
   "cmos.stimulus": 'Stimulus · drive Living Device input A',
@@ -3575,6 +3588,7 @@ const en: Record<MessageKey, string> = {
   "share.tipGoal": "Share is local-first · Living Device proof",
   "home.crashTip": "Living Device progress is local. Dismiss if the board reloads fine. Softlock reset only if a mission is stuck — Support FAQ first.",
   "project.crashTip": "Local crash — board state may still be in storage. Retry first on Living Device. Softlock reset is last resort; Home Support FAQ (#support), then export backup when Studio opens.",
+  "project.crashSupport": "Support FAQ · studio crash on Living Device",
   "home.backupBlurb": "Progress is local-first (no cloud yet). Export before switching machines — or reset if a lab softlocks. Living Device spine is in the file. Support FAQ if progress vanishes.",
   "settings.privacyTip": "Local-first privacy: Living Device telemetry stays on-device. Reset progress is permanent on this profile — export a backup first. Support FAQ explains softlock vs wipe.",
   "settings.privacySupport": "Support FAQ · privacy wipe on Living Device",
@@ -3712,6 +3726,7 @@ const en: Record<MessageKey, string> = {
   "path.isaSkinLine": 'Current ISA lab skin: {isa}. Harder paths keep the same tools — they ask more of your reasoning. Living Device fabric stays the honesty engine.',
   "coach.applyLabSeed": "Apply lab seed to board · Living Device starts from the scaffold",
   "coach.dockSupport": "Support FAQ · Living Device lab coach",
+  "coach.dockTestSupport": "Support FAQ · Test structure coach on Living Device",
   "stuck.restoreSeed": "Restore seed · reset Living Device path",
   "status.seedRestored": "Lab seed restored — rebuild from the taught parts; Living Device waits for wires",
   "status.seedApplied": "Lab seed applied — wire into Living Device lamps",
@@ -3733,6 +3748,7 @@ const en: Record<MessageKey, string> = {
   "debug.fanout": "fans out to {n} {gates} on Living Device",
   "dock.commentOn": "Comment mode — click Living Device fabric · notes ride Living Device fabric, not the sim",
   "project.emptyCircuitBody": "Add or select a circuit in the project. Empty projects cannot open the studio board. Living Device needs a board.",
+  "project.emptySupport": "Support FAQ · empty project on Living Device",
   "status.blankCanvas": "Blank board — free play · light Living Device when ready",
   "status.clickPlace": "Click the Living Device board to place {name} · lamps light after Wire + Run",
   "status.armPlacement": "Arm {name} placement on Living Device",
@@ -3981,7 +3997,9 @@ const ptBR: Record<MessageKey, string> = {
   "stage.labCoachSupport": "FAQ de Suporte · coach de estágio no Dispositivo Vivo",
   "stage.narrativeSupport": "FAQ de Suporte · história do estágio no Dispositivo Vivo",
   "analytics.tip": "Telemetria só local — tempo, clears e crashes neste dispositivo. Nada sobe. Trava/softlock? Início → FAQ de Suporte. Labs do Dispositivo Vivo ficam abertos.",
+  "analytics.supportFaq": "FAQ de Suporte · analytics no Dispositivo Vivo",
   "analytics.crashLogTip": "Buffer circular no dispositivo. Compartilhe só se abrir um bug. Resgate de trava/softlock: Início/Ajustes → FAQ de Suporte. Placas do Dispositivo Vivo ficam no disco.",
+  "analytics.crashSupport": "FAQ de Suporte · log de crash no Dispositivo Vivo",
   "home.steamLabel": "STEAM",
   "home.steamSoon": "Página Steam em breve · Dispositivo Vivo jogável agora",
   "home.feat1t": "Fábrica de sinais vivos · Dispositivo Vivo",
@@ -4054,6 +4072,7 @@ const ptBR: Record<MessageKey, string> = {
   "quiz.rowWeak": "fraco · reacenda o Dispositivo Vivo",
   "quiz.home": "Início · eixo do Dispositivo Vivo",
   "quiz.supportTipGoal": "Travou após um erro? · Por quê no Dispositivo Vivo e depois FAQ de Suporte",
+  "quiz.modeSupport": "FAQ de Suporte · modos de quiz no Dispositivo Vivo",
   "quiz.sessionComplete": "Sessão concluída · caminho do Dispositivo Vivo",
   "quiz.delayedRemaining": "{time} restantes · Dispositivo Vivo",
   "quiz.notYet": "Ainda não — recuperação espaçada · reconstrua no Dispositivo Vivo",
@@ -4097,6 +4116,7 @@ const ptBR: Record<MessageKey, string> = {
   "toolbar.testStructure": "Testar estrutura · Dispositivo Vivo",
   "mission.desireLabel": "Desejo · meta no Dispositivo Vivo",
   "mission.centerCoach": "O botão central trava Y e monta a porta — trave-e-verifique MIT num passo. O Dispositivo Vivo espelha o resultado.",
+  "mission.scaffoldSupport": "FAQ de Suporte · andaime no Dispositivo Vivo",
   "mission.predictHelp": "Estilo MIT trave-e-verifique: nomeie cada bit de saída do primeiro estímulo, trave e veja o Dispositivo Vivo bater com a previsão.",
   "mission.capsules": "Cápsulas · caminho do Dispositivo Vivo",
   "rail.certPath": "Caminho de cert · Dispositivo Vivo",
@@ -4506,6 +4526,7 @@ const ptBR: Record<MessageKey, string> = {
   "path.choose": "Escolha seu caminho de arquitetura · o Dispositivo Vivo fica",
   "mission.truthTable": "Tabela verdade · checagem do Dispositivo Vivo",
   "mission.readiness": "Prontidão · eixo do Dispositivo Vivo",
+  "mission.readinessSupport": "FAQ de Suporte · prontidão no Dispositivo Vivo",
   "cmos.push": "Empurre para CMOS · profundidade do Dispositivo Vivo",
   "cmos.minispec": "Subconjunto Minispec",
   "cmos.stimulus": "Estímulo · dirija entrada A do Dispositivo Vivo",
@@ -5526,6 +5547,7 @@ const ptBR: Record<MessageKey, string> = {
   "share.tipGoal": "Compartilhar é local primeiro · prova no Dispositivo Vivo",
   "home.crashTip": "Progresso do Dispositivo Vivo é local. Dispense se a placa recarregar bem. Reinício de trava/softlock só se uma missão travar — FAQ de Suporte primeiro.",
   "project.crashTip": "Falha local — o estado da placa ainda pode estar no armazenamento. Tente de novo no Dispositivo Vivo primeiro. Reinício por softlock é último recurso; FAQ de Suporte no Início (#support), depois exporte backup quando o Studio abrir.",
+  "project.crashSupport": "FAQ de Suporte · crash do studio no Dispositivo Vivo",
   "home.backupBlurb": "Progresso é local primeiro (ainda sem nuvem). Exporte antes de trocar de máquina — ou reinicie se um lab travar. O eixo do Dispositivo Vivo está no arquivo. FAQ de Suporte se o progresso sumir.",
   "settings.privacyTip": "Privacidade local primeiro: telemetria do Dispositivo Vivo fica no aparelho. Reinício de progresso é permanente neste perfil — exporte backup antes. O FAQ de Suporte explica softlock vs apagar.",
   "settings.privacySupport": "FAQ de Suporte · privacidade e wipe no Dispositivo Vivo",
@@ -5664,6 +5686,7 @@ const ptBR: Record<MessageKey, string> = {
   "path.isaSkinLine": "Skin de lab ISA atual: {isa}. Caminhos mais duros usam as mesmas ferramentas — pedem mais raciocínio. O tecido do Dispositivo Vivo continua o motor de honestidade.",
   "coach.applyLabSeed": "Aplicar placa inicial do lab · o Dispositivo Vivo começa no andaime",
   "coach.dockSupport": "FAQ de Suporte · coach de lab no Dispositivo Vivo",
+  "coach.dockTestSupport": "FAQ de Suporte · coach de Testar estrutura no Dispositivo Vivo",
   "stuck.restoreSeed": "Restaurar placa inicial · reiniciar caminho do Dispositivo Vivo",
   "status.seedRestored": "Placa inicial do lab restaurada — remonte com as peças ensinadas; o Dispositivo Vivo espera os fios",
   "status.seedApplied": "Placa inicial do lab aplicada — ligue até as lâmpadas do Dispositivo Vivo",
@@ -5685,6 +5708,7 @@ const ptBR: Record<MessageKey, string> = {
   "debug.fanout": "distribui para {n} {gates} no Dispositivo Vivo",
   "dock.commentOn": "Modo comentário — clique no tecido do Dispositivo Vivo · notas no tecido, não na simulação",
   "project.emptyCircuitBody": "Adicione ou selecione um circuito no projeto. Projetos vazios não abrem a placa do estúdio. O Dispositivo Vivo precisa de uma placa.",
+  "project.emptySupport": "FAQ de Suporte · projeto vazio no Dispositivo Vivo",
   "status.blankCanvas": "Placa em branco — jogo livre · acenda o Dispositivo Vivo quando quiser",
   "status.clickPlace": "Clique na placa do Dispositivo Vivo para colocar {name} · as lâmpadas acendem após Fio + Rodar",
   "status.armPlacement": "Armar colocação de {name} no Dispositivo Vivo",
