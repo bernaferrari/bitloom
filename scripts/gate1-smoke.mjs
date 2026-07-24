@@ -330,6 +330,7 @@ const tests = [
   "src/lib/storeAboutMitLoopContract.test.ts",
   "src/lib/deckChecklistPacksContract.test.ts",
   "src/lib/failVectorMitTraceContract.test.ts",
+  "src/lib/gitExportHonestyContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",

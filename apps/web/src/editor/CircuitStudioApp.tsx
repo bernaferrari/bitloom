@@ -5862,7 +5862,7 @@ function exportGit() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${props.project.name.replace(/\s+/g, "-").toLowerCase()}-export.txt`;
+    a.download = `${props.project.name.replace(/\s+/g, "-").toLowerCase()}-git-folder.txt`;
     a.click();
     URL.revokeObjectURL(url);
     setStatus(t("status.exportedFiles", localeId()).replace("{n}", String(files.length)));
