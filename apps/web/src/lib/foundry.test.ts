@@ -1536,7 +1536,7 @@ describe("stage-locked spine", () => {
   it("structure stage ends on handshake boss", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "structure")!;
     expect(st.bossId).toBe("sf.handshake");
-    expect(st.labPath[0]).toBe("sf.datapath1");
+    expect(st.labPath[0]).toBe("sf.wb-mux");
     expect(st.labPath.at(-1)).toBe("sf.handshake");
     expect(st.narrative).toMatch(/handshake/i);
   });
@@ -1553,7 +1553,7 @@ describe("stage-locked spine", () => {
 
   it("structure lab path mixes blueprint and living", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "structure")!;
-    expect(st.labPath[0]).toBe("sf.datapath1");
+    expect(st.labPath[0]).toBe("sf.wb-mux");
     expect(missionById("sf.datapath1")!.scaffold).toBe("blueprint");
     expect(missionById("sf.branch-pc")!.seed).toBeTruthy();
     expect(missionById("sf.regfile2")!.seed).toBeTruthy();
@@ -1582,7 +1582,7 @@ describe("stage-locked spine", () => {
 
   it("firstLabPathStep handoff after boolean", () => {
     const seq = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
-    expect(firstLabPathStep(seq)).toBe("sf.counter4");
+    expect(firstLabPathStep(seq)).toBe("sf.counter2");
     expect(firstLabPathStep(null)).toBeNull();
   });
 
@@ -1729,7 +1729,7 @@ describe("stage-locked spine", () => {
 it("nextLabPathStep walks boolean lab", () => {
     const cert = [...CERTIFICATION_CAPSULE_IDS];
     expect(nextLabPathStep(cert)).toBe("sf.alu-or");
-    expect(nextLabPathStep([...cert, "sf.alu-or"], "sf.alu-or")).toBe("sf.kmap2");
+    expect(nextLabPathStep([...cert, "sf.alu-or"], "sf.alu-or")).toBe("sf.or-cover");
     expect(nextLabPathStep([...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.rom-lut", "sf.cmp-gt", "sf.fp-order", "sf.shift2"])).not.toBe("sf.alu-or");
   });
 
