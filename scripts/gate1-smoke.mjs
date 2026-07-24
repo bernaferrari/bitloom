@@ -284,6 +284,7 @@ const tests = [
   "src/lib/examResultI18nContract.test.ts",
   "src/lib/metricsHudI18nContract.test.ts",
   "src/lib/shellChromeI18nContract.test.ts",
+  "src/lib/layersVersionsLivingChromeContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
   "src/lib/glossaryDepthContract.test.ts",
