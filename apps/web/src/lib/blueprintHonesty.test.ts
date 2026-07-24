@@ -20,7 +20,7 @@ describe("static cert blueprint honesty", () => {
     expect(scoreBlueprintAnswer("state", m.blueprint!).ok).toBe(false);
     expect(
       scoreBlueprintAnswer(
-        "Combinational cannot remember a previous input — the door needs state/memory (a register) for history.",
+        "Combinational cannot remember a previous input — the door needs state/memory (a register memory history bit) so open depends on history, not A alone.",
         m.blueprint!,
       ).ok,
     ).toBe(true);

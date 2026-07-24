@@ -5,7 +5,7 @@ import { nextMissionAfterClear } from "./nextMission";
 import { canAwardMissionClear } from "./firstHour";
 
 const STRONG =
-  "Combinational cannot remember a previous input — the door needs state/memory (a register) for history.";
+  "Combinational cannot remember a previous input — the door needs state/memory (a register memory history bit) so open depends on history, not A alone.";
 
 describe("sf.fsm-door blueprint cert", () => {
   it("is blueprint reasoning about state", () => {

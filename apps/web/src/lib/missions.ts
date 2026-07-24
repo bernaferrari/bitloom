@@ -212,6 +212,8 @@ export function isEligibleBlueprintPhrase(phrase: string): boolean {
     "nand", "xnor",
     "cover", "group", "float", "logic", "stall", "bubble", "hazard", "data",
     "path", "time", "next", "stage", "wire", "gate", "term", "cell",
+    "sum", "sel", "tag", "hit", "hot", "one", "two", "yes", "set", "hold",
+    "edge", "flop", "read", "write", "count", "state", "safe", "open", "line",
   ]);
   return !freepass.has(s.toLowerCase());
 }

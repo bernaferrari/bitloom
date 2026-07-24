@@ -857,8 +857,8 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     blueprint: {
       prompt: "A lock should open only after bits 1 then 0 on A. Why is a truth table of A→Y insufficient? What extra element do you need? Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["state", "memory", "register", "history", "previous", "fsm", "sequential"],
-      minPhrases: 2,
+      keyPhrases: ["combinational cannot", "previous input", "needs state", "register memory", "history bit", "door open"],
+      minPhrases: 3,
     },
     hint: "Same input A can require different Y depending on the past · Living Device.",
     reward: "State is necessary",
@@ -875,7 +875,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     goal: "Build T flip-flop: on rising CLK, Q becomes T XOR Q; holds between edges",
     blueprint: {
       prompt: "T flip-flop: on rising CLK, Q \u2190 T\u2295Q. Why does T=0 hold and T=1 toggle? Why must the XOR feed a register rather than a pure combo loop? Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["t", "xor", "q", "toggle", "hold", "register", "clock", "edge", "state", "loop"],
+      keyPhrases: ["toggle next", "t flip", "xor feedback", "edge clock", "q bar", "state bit"],
       minPhrases: 4,
     },
     blurb: "Smallest interesting FSM on the board on Living Device.",
@@ -1141,7 +1141,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Core rung crystallizes",
     blueprint: {
       prompt: "Core lab Sum 1..3 ends with x5=6. Explain the loop: which regs hold the running sum and trip count, and what would make x5 wrong if WB were disabled — Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["x5", "sum", "loop", "register", "wb", "write", "pc", "add", "count", "six", "6"],
+      keyPhrases: ["sum 1..3", "x5 equals", "core lab", "writeback x5", "loop add", "program counter"],
       minPhrases: 4,
     },
 
@@ -1438,7 +1438,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     goal: "Scaffold PC→IMEM→REGFILE→ALU→DMEM→WB_MUX wired + Core lab Sum 1..3 (x5=6)",
     blueprint: {
       prompt: "Scaffold PC\u2192IMEM\u2192RF\u2192ALU\u2192DMEM\u2192WB: name each stage\u2019s job in one word and one wire that, if cut, stops Sum 1..3 from writing x5 — Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["pc", "imem", "rf", "alu", "dmem", "wb", "write", "x5", "stage", "sum"],
+      keyPhrases: ["program counter", "instruction memory", "regfile", "alu result", "data memory", "writeback mux", "single-cycle", "datapath spine"],
       minPhrases: 5,
     },
     blurb: "BUILD track — assemble & connect (not a full gate-level core) on Living Device.",
@@ -1725,7 +1725,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     blueprint: {
       prompt: "What is metastability in an edge-triggered FF? Why does violating setup/hold raise the odds? How does a two-flop synchronizer reduce (not eliminate) the risk when sampling an async input? Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["metastab", "setup", "hold", "async", "synchron", "two", "flop", "resol", "mtbf", "domain"],
+      keyPhrases: ["two-flop", "metastability", "destination clock", "mtbf", "async input", "synchronizer chain"],
       minPhrases: 4,
     },
     hint: "First flop may go metastable; second samples after resolve time. MTBF multiplies — never 100% safe · Living Device.",
@@ -1802,7 +1802,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     goal: "2×1-bit RF: WE+SEL+CLK write; Q reads SEL",
     blueprint: {
       prompt: "2-slot regfile: WE+SEL+CLK write, Q reads SEL. Contrast with two independent registers that both always update — Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["sel", "we", "two", "slot", "write", "read", "register", "decode", "q", "clock"],
+      keyPhrases: ["two slots", "write port", "read select", "address decode", "register file", "we gated"],
       minPhrases: 3,
     },
     blurb: "The ID/WB heart of every CPU datapath on Living Device.",
@@ -2038,7 +2038,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     blueprint: {
       prompt: "Direct-mapped cache: what is compared on a lookup (tag)? Why is a valid bit required? On a miss, what two actions follow before the load completes? Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["tag", "valid", "compare", "cache miss", "tag hit", "memory", "line", "block", "write", "fetch", "index"],
+      keyPhrases: ["tag compare", "valid bit", "direct-mapped", "cache miss", "line index", "hit only if"],
       minPhrases: 4,
     },
     hint: "Index picks the set/line; tag must match and valid=1 for a hit. Miss → fetch block, update line, then retry · Living Device.",
@@ -2132,7 +2132,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     goal: "Posedge load when WE=1: D=(WE∧D_in)∨(¬WE∧Q)",
     blueprint: {
       prompt: "Write-enable bit cell: D=(WE\u2227Din)\u2228(\u00acWE\u2227Q) into a register. Why is this a mux, and what happens on WE=0 across a clock edge? Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["we", "mux", "hold", "din", "q", "write", "register", "edge", "memory", "d"],
+      keyPhrases: ["write enable", "hold when we=0", "d input", "posedge capture", "bit cell", "read after write"],
       minPhrases: 4,
     },
     blurb: "Register file cell — the heart of memory write on Living Device.",
@@ -2282,7 +2282,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     goal: "Y0=¬A¬B, Y1=A¬B, Y2=¬A B, Y3=A B",
     blueprint: {
       prompt: "2-to-4 decoder: one-hot Y0..Y3 from A,B. Write the four minterms and one use in memory address decode — Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["decode", "one", "hot", "minterm", "y0", "y1", "y2", "y3", "address", "and"],
+      keyPhrases: ["one-hot", "2-to-4", "only one y", "binary select", "decoder", "mutually exclusive"],
       minPhrases: 4,
     },
     blurb: "Memory chip select starts as a decoder on Living Device.",

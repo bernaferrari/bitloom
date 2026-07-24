@@ -30,7 +30,7 @@ describe("cert late blueprints and seq", () => {
     const m = missionById("sf.fsm-door")!;
     expect(m.scaffold).toBe("blueprint");
     const r = scoreBlueprintAnswer(
-      "Truth table of A alone lacks history — need a register/state for the previous bit (FSM).",
+      "Combinational cannot remember a previous input — the door needs state/memory (a register memory history bit) so open depends on history, not A alone.",
       m.blueprint!,
     );
     expect(r.ok).toBe(true);

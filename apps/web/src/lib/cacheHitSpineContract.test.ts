@@ -77,7 +77,7 @@ describe("cache-hit on structure spine (MIT memory hierarchy pedagogy)", () => {
     expect(m.blueprint!.minPhrases).toBeGreaterThanOrEqual(4);
     expect(buildScaffoldHint(m)).toMatch(/tag|valid|miss|hit|index/i);
     const ans =
-      "Direct-mapped: index selects the line; tag compare plus valid bit decide hit. On miss fetch the block from memory, write the line, then complete the load.";
+      "Direct-mapped: line index selects the set; tag compare plus valid bit is hit only if both match; cache miss fetches the block into the line.";
     expect(scoreBlueprintAnswer(ans, m.blueprint!).ok).toBe(true);
     expect(scoreBlueprintAnswer("noise only fluff", m.blueprint!).ok).toBe(false);
   });

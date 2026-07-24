@@ -49,6 +49,24 @@ describe("blueprint oral freepass hardening (MIT desks)", () => {
     }
   });
 
+  it("state/memory/cache oral desks reject generic register soup", () => {
+    const glue =
+      "one hot two flop tag hit write enable select bit sum path carry next state edge detect shift register program counter writeback memory control data hazard forward stall bubble setup hold gray code async metastability";
+    for (const id of [
+      "sf.fsm-door",
+      "sf.fsm-toggle",
+      "sf.rv32i-sum",
+      "sf.meta-sync",
+      "sf.mem-bit",
+      "sf.regfile2",
+      "sf.cache-hit",
+    ] as const) {
+      const m = missionById(id)!;
+      expect(scoreBlueprintAnswer(glue, m.blueprint!).ok, id).toBe(false);
+      expect(blueprintModelPasses(m.blueprint!), id).toBe(true);
+    }
+  });
+
   it("every path blueprint model still clears minPhrases", () => {
     const paths = CURRICULUM_STAGES.flatMap((s) => s.labPath ?? []);
     const ids = [...CERTIFICATION_CAPSULE_IDS, ...paths];
