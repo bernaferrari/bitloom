@@ -1,7 +1,7 @@
 # Signal Foundry — Steam store draft
 
 ## Short description (300 chars)
-Shape live signals, Make Chip, raise demand, grow from one lamp to RISC‑V. Zen factory game + serious digital studio — one exact circuit model. MIT-aligned Academy optional.
+Predict before the sim, shape live signals, Make Chip, optional Demand Dial, grow lamp → RISC‑V. Zen factory + serious digital studio. MIT-aligned Academy optional — not MIT official.
 
 ## About this game
 Signal Foundry is a browser-first, Steam-ready **signal factory** and digital-systems studio:
@@ -32,7 +32,7 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
 ## Automated green (repo — not a substitute for Steamworks)
 
-- [x] `pnpm gate1:smoke` — cert + full teaching spine (**1132+ files / 1883+ tests**, tip + review-killer contracts)
+- [x] `pnpm gate1:smoke` — cert + full teaching spine (**1133+ files / 1884+ tests**, tip + review-killer contracts)
 - [x] Offline cold start / blink seed path covered in browser + unit smoke
 - [x] Stuck/seed rescue + Esc pause + local backup controls in product
 - [x] Crash JSONL path documented (`SUPPORT_FAQ.md`, `STEAM_RUN.md`)
@@ -40,7 +40,7 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 - [x] RV BUILD / RUN / EXPLAIN track labels + Core lab honesty tips
 - [x] Foundry tip coverage **69/69** (`steam-readiness.mjs`)
 - [x] Living-spine MIT softlock pack **7/7** + cert spine MIT pack **3/3** + post-cert MIT pack **4/4** (`steam-readiness.mjs`)
-- [x] Stranger-quality contracts **591+** pack (`steam-readiness.mjs`)
+- [x] Stranger-quality contracts **592+** pack (`steam-readiness.mjs`)
 - [x] Lab coaches locale-complete **38/38** + BR dock chips/status (`steam-readiness.mjs`)
 - [x] Store draft pt-BR (`STORE_PAGE.pt-BR.md`) + support FAQ pt-BR
 - [x] Fail vectors, related lock reasons, stage unlock toasts, deck comfort tips

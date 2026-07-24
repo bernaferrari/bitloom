@@ -684,6 +684,7 @@ try {
     "apps/web/src/lib/welcomeMitPredictContract.test.ts",
     "apps/web/src/lib/pathQuizFreepassContract.test.ts",
     "apps/web/src/lib/practiceQuizMinPhraseContract.test.ts",
+    "apps/web/src/lib/storeShortMitPredictContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

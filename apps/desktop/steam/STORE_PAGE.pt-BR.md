@@ -1,7 +1,7 @@
 # Signal Foundry — rascunho da loja Steam (pt-BR)
 
 ## Descrição curta (300 chars)
-Modele sinais ao vivo, Make Chip, aumente a demanda, cresça de uma lâmpada a RISC‑V. Fábrica zen + estúdio sério — um modelo exato de circuito. Academia estilo MIT opcional.
+Preveja antes da sim, modele sinais ao vivo, Make Chip, seletor de demanda opcional, da lâmpada ao RISC‑V. Fábrica zen + estúdio digital sério. Academia alinhada ao MIT opcional — não é MIT oficial.
 
 ## Sobre este jogo
 Signal Foundry é uma **fábrica de sinais** e estúdio de sistemas digitais, first-browser, pronta para Steam:
@@ -32,9 +32,9 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
 ## Automatizado verde (repo — não substitui Steamworks)
 
-- [x] `pnpm gate1:smoke` — cert + trilha completa (**1132+ arquivos / 1883+ testes**)
+- [x] `pnpm gate1:smoke` — cert + trilha completa (**1133+ arquivos / 1884+ testes**)
 - [x] Living-spine MIT softlock pack **7/7** + cert spine MIT pack **3/3** + post-cert MIT pack **4/4** (`steam-readiness.mjs`)
-- [x] Contratos stranger-quality **591+** (`steam-readiness.mjs`)
+- [x] Contratos stranger-quality **592+** (`steam-readiness.mjs`)
 - [x] FAQ de Suporte no app + depot (`SUPPORT_FAQ.pt-BR.md`)
 - [x] `steamStore` recusa AppID `0` (sem deep-link falso de wishlist)
 - [x] Trilhas MONTAR / RODAR / EXPLICAR + dicas honestas de Lab central
