@@ -101,6 +101,7 @@ export type MessageKey =
   | "ghost.bestLine"
   | "ghost.tipBlurb"
   | "width.tipBlurb"
+  | "status.widthOpen"
   | "research.lockTipGoal"
   | "research.lockTipBlurb"
   | "stage.requiredTip"
@@ -2653,7 +2654,7 @@ const en: Record<MessageKey, string> = {
   "status.oscillation": 'Oscillation · Living Device unstable',
   "status.xzUnsettled": "Living Device not settled · X={x} Z={z} — click X/Z chips or Why (X=fight, Z=silence)",
   "status.predMismatch": "Forecast {out}={predicted} but Living Device shows {actual}",
-  "status.predMismatchHint": "Commit-then-verify: revise the board or unlock prediction and re-forecast · Why traces the bad net",
+  "status.predMismatchHint": "Commit-then-verify on Living Device: revise the board or unlock prediction and re-forecast · Why traces the bad net",
   "status.live": 'Live · Living Device sim',
   "status.fromPickTarget": 'From {src} → pick target · Living Device wire path',
   "status.savedNamed": 'Saved “{name}” · Living Device project local',
@@ -3458,7 +3459,8 @@ const en: Record<MessageKey, string> = {
   "home.feat1b": "Throughput pressure from a real display Demand Dial — not XP bars. Correct first, then Flowing and Efficient on Living Device.",
   "status.factoryCpi": "Factory · {isa} · {cpi} · IPC≈{ipc} · Living Device",
   "syllabus.week4Focus": "ALU, hazards, single-cycle map, held-out exam",
-  "width.tipBlurb": "Width wall — stamp a bit-slice module, then chain it. Don\\",
+  "width.tipBlurb": "Width wall — Make Chip a bit-slice, stamp width, then chain carry on Living Device. Don't redraw bit-by-bit by hand.",
+  "status.widthOpen": "Width lab: {title} · Make Chip one bit-slice, stamp width, chain carry — Living Device checks each bit lamp",
   "coach.pipeline": "Name the hazard: load-use needs stall/bubble; forwarding helps ALU; CPI rises with stalls. Clean Make Chip blocks keep Living Device honest.",
   "coach.structBody": "Structure coach: paper map → PC mux → regfile → ready/valid. Blueprints first, living boards for control on Living Device fabric.",
   "coach.structTitle": "Datapath: IF/ID/EX/MEM/WB jobs even in single-cycle; ready/valid for flow control. Living Device still shows the machine running.",
@@ -4470,7 +4472,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.oscillation": "Oscilação · Dispositivo Vivo instável",
   "status.xzUnsettled": "Dispositivo Vivo não estabilizou · X={x} Z={z} — clique nos chips X/Z ou Por quê (X=luta, Z=silêncio)",
   "status.predMismatch": "Previsão {out}={predicted} mas o Dispositivo Vivo mostra {actual}",
-  "status.predMismatchHint": "Trave-e-verifique: revise a placa ou destrave a previsão e refaça · Por quê traça o net ruim",
+  "status.predMismatchHint": "Trave-e-verifique no Dispositivo Vivo: revise a placa ou destrave a previsão e refaça · Por quê traça o net ruim",
   "status.live": "Ao vivo · sim do Dispositivo Vivo",
   "status.fromPickTarget": "De {src} → escolha o alvo · caminho de fio do Dispositivo Vivo",
   "status.savedNamed": "Salvo “{name}” · projeto do Dispositivo Vivo local",
@@ -5276,7 +5278,8 @@ const ptBR: Record<MessageKey, string> = {
   "home.feat1b": "Pressão de vazão de um Seletor de Demanda real — não barras de XP. Acerte primeiro, depois Fluindo e Eficiente no Dispositivo Vivo.",
   "status.factoryCpi": "Fábrica · {isa} · {cpi} · IPC≈{ipc} · Dispositivo Vivo",
   "syllabus.week4Focus": "ALU, riscos, mapa de ciclo único, exame de retenção",
-  "width.tipBlurb": "Muro de largura — carimbe um módulo bit a bit e encadeie. Não copie bit a bit à mão.",
+  "width.tipBlurb": "Muro de largura — Make Chip numa fatia de bit, carimbe largura e encadeie carry no Dispositivo Vivo. Não redesenhe bit a bit à mão.",
+  "status.widthOpen": "Lab de largura: {title} · Make Chip numa fatia, carimbe largura, encadeie carry — o Dispositivo Vivo checa cada lâmpada de bit",
   "coach.pipeline": "Nomeie o risco: load-use pede pausa/bolha; encaminhamento ajuda a ALU; CPI sobe com pausas. Blocos Make Chip limpos mantêm o Dispositivo Vivo honesto.",
   "coach.structBody": "Coach de estrutura: mapa no papel → mux de PC → banco de registradores → ready/valid. Esboços primeiro; placas vivas no tecido do Dispositivo Vivo.",
   "coach.structTitle": "Caminho de dados: tarefas IF/ID/EX/MEM/WB mesmo em ciclo único; ready/valid para o fluxo. O Dispositivo Vivo ainda mostra a máquina rodando.",

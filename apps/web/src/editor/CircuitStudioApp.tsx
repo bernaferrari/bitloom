@@ -7783,11 +7783,20 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     setRightPanelOpen(true);
     const title = missionCopy(m.id, localeId(), m).title || m.title;
     const seqLab = !isBlue && missionWantsSeqLabels(m);
+    const widthLab =
+      !isBlue &&
+      !seqLab &&
+      /alu-w|add-w|add2|sf\.alu-w|sf\.add-w|sf\.add2|width|ripple|stamp|chain|sf\.reg-w|regfile/i.test(
+        `${m.id} ${m.title ?? ""}`,
+      );
     if (seqLab) {
       // MIT sequential: edge-step is the instrument — clear prior wave and arm sim.
       setEdgeWave([]);
       if (!simRunning()) setSimRunning(true);
       setStatus(t("status.seqEdgeOpen", localeId()).replace("{title}", title));
+    } else if (widthLab) {
+      // MIT bit-slice factory: one sealed slice → stamp → chain, not redraw-by-hand.
+      setStatus(t("status.widthOpen", localeId()).replace("{title}", title));
     } else {
       setStatus(
         isBlue
@@ -7806,6 +7815,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       queueMicrotask(() => {
         document.querySelector<HTMLElement>("[data-seq-edge-step]")?.focus();
         document.querySelector<HTMLElement>("[data-timing-coach]")?.scrollIntoView({ block: "nearest" });
+      });
+    } else if (widthLab) {
+      queueMicrotask(() => {
+        document.querySelector<HTMLElement>("[data-width-wall-tip], [data-width-tip]")?.scrollIntoView({ block: "nearest" });
+        document.querySelector<HTMLElement>("[data-stamp-width], [data-make-chip], [data-fold-module]")?.focus?.();
       });
     } else if (effectiveRequirePrediction()) {
       queueMicrotask(() => {
