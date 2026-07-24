@@ -10042,7 +10042,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                                               ? coachToastCopy("Two registers: D→r0→r1, shared CLK, probe Q0/Q1 — or one click below.", localeId())
                                               : activeMission()?.id === "sf.gate1-boss"
                                                 ? typeof bossPhase === "function" && bossPhase() === "static"
-                                                  ? coachToastCopy("Sim frozen — multi-domain static review in Quest.", localeId())
+                                                  ? coachToastCopy("Sim frozen — multi-domain static review in Mission.", localeId())
                                                   : coachToastCopy("Y=NOT(A∧B): place/wire NAND, then static finale unlocks.", localeId())
                                                 : activeMission()?.id === "sf.reg-hold"
                                                   ? coachToastCopy("D and CLK into REGISTER, Q out — holds between edges.", localeId())
@@ -10052,7 +10052,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                                                       ? coachToastCopy("Arch → Core lab: Run Sum 1..3 until x5=6 (one click runs it).", localeId())
                                                       : activeMission()?.scaffold === "blueprint" ||
                                                           activeMission()?.kind === "static_cert"
-                                                        ? coachToastCopy("No live board — write the transfer answer in Quest (teaching notes available).", localeId())
+                                                        ? coachToastCopy("No live board — write the transfer answer in Mission (teaching notes available).", localeId())
                                                         : coachToastCopy("Connect A→NOT→Y (pin to pin), or use Wire A→NOT→Y below.", localeId())}
                           </span>
                         </Show>
@@ -14358,7 +14358,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   <p class="mt-2 text-[12px] leading-relaxed text-muted-foreground" data-free-play-blurb>
                     {teachingSpineComplete(completedMissions()) ||
                     highestClearedStageIndex(completedMissions()) >= 6
-                      ? coachToastCopy("Build machines freely, open electives, or re-run any lab. Quest is optional now.", localeId())
+                      ? coachToastCopy("Build machines freely, open electives, or re-run any lab. Mission rail is optional now.", localeId())
                       : coachToastCopy("Build anything. When you want the MIT-style loop, start Gate-1 with First light.", localeId())}
                   </p>
                   <div
@@ -14495,7 +14495,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     <div>
                       <div class="text-[10px] font-700 uppercase tracking-wide text-sky-200">{t("rail.firstSession", localeId())}</div>
                       <p class="mt-0.5 text-[12px] text-sky-50/95">
-                        {tourStep() === 0 && coachToastCopy("Quest holds your mission — predict Y before you test.", localeId())}
+                        {tourStep() === 0 && coachToastCopy("Mission rail holds your brief — predict Y before you test.", localeId())}
                         {tourStep() === 1 && coachToastCopy("Place parts or use the seed skeleton on the canvas.", localeId())}
                         {tourStep() === 2 && coachToastCopy("Hit Test structure — green rows mean the bridge holds.", localeId())}
                         {tourStep() === 3 && coachToastCopy("Clear a Living Device beat, then Advance to the next capsule.", localeId())}

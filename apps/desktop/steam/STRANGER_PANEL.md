@@ -29,7 +29,7 @@ T+5–15 (Predict → build → test + Living Device)
 - Softlock? Y/N  notes:
 
 T+15–30 (demand / Make Chip / progress)
-- Noticed Demand Dial or empty sockets after clear? Y/N
+- Noticed optional Demand Dial or empty sockets after clear? Y/N (OK if ignored — not FOMO)
 - Tried Make Chip or saw chip inventory? Y/N (OK if N in first 30)
 - After stamp, did Wire arm / could light Living Device lamps? Y/N (OK if no stamp yet)
 - Found next mission? Y/N

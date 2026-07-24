@@ -99,7 +99,7 @@ export function MissionRailHost(props: HostProps) {
                     ...loadMissionProgress().completed,
                   ];
                   return teachingSpineComplete(done) || highestClearedStageIndex(done) >= 6
-                    ? coachToastCopy("Build machines freely, open electives, or re-run any lab on Living Device. Quest is optional now.", localeId())
+                    ? coachToastCopy("Build machines freely, open electives, or re-run any lab on Living Device. Mission rail is optional now.", localeId())
                     : coachToastCopy("Build anything on Living Device. When you want the MIT-style loop, start Gate-1 with First light.", localeId());
                 })()}
               </p>

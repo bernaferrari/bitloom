@@ -717,6 +717,7 @@ try {
     "apps/web/src/lib/factoryDemandOptionalHomeContract.test.ts",
     "apps/web/src/lib/clearReviewPathStaticOptionalContract.test.ts",
     "apps/web/src/lib/spineExplainMissionTipContract.test.ts",
+    "apps/web/src/lib/coachToastMissionInstructionalContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
