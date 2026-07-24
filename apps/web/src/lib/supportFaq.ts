@@ -80,7 +80,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "emptyEndgame",
     q: "Spine done — now what on Living Device?",
-    a: "Teaching spine done is not the end — electives, Arch, free play, and Make Chip stay open on Living Device. Empty endgame kills reviews; pick a path or elective when ready. Support FAQ → path choice if free-play feels blank.",
+    a: "Teaching spine done is not the end — electives, architecture, free play, and Make Chip stay open on Living Device. Empty endgame kills reviews; pick a path or elective when ready. Support FAQ → path choice if free-play feels blank.",
   },
 ];
 
