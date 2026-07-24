@@ -28,7 +28,7 @@ describe("demand/stamp/oscillation/softlock residual chrome name Living Device",
     expect(t("living.demandStarved", "pt-BR")).toMatch(/Dispositivo Vivo|Faminto|carimb|lâmpad/i);
     expect(t("canvas.simOscillation", "pt-BR")).toMatch(/Dispositivo Vivo|Oscilação|deltas/i);
     expect(t("settings.softlock", "pt-BR")).toMatch(/Dispositivo Vivo|softlock|trava|eixo/i);
-    expect(t("home.blank", "pt-BR")).toMatch(/Dispositivo Vivo|área de desenho|livre/i);
+    expect(t("home.blank", "pt-BR")).toMatch(/Dispositivo Vivo|placa|livre|branco/i);
     expect(t("settings.uiScale", "pt-BR")).toMatch(/Dispositivo Vivo|Escala|braço/i);
   });
 });
