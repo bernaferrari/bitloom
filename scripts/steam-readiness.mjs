@@ -661,6 +661,7 @@ try {
     "apps/web/src/lib/stageToastBeatGoContract.test.ts",
     "apps/web/src/lib/primaryAssembleSpineContract.test.ts",
     "apps/web/src/lib/orCoverAssembleCoachContract.test.ts",
+    "apps/web/src/lib/livingSpinePlaceTypeContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
     "apps/web/src/lib/srNorSpineContract.test.ts",

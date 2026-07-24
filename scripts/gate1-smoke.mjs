@@ -300,6 +300,7 @@ const tests = [
   "src/lib/stageToastBeatGoContract.test.ts",
   "src/lib/primaryAssembleSpineContract.test.ts",
   "src/lib/orCoverAssembleCoachContract.test.ts",
+  "src/lib/livingSpinePlaceTypeContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
   "src/lib/glossaryDepthContract.test.ts",

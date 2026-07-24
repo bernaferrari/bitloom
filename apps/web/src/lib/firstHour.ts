@@ -261,6 +261,26 @@ export function recommendedPlaceType(
       if (countType(components, "C-AND") >= 1) return "C-NOT";
       return "C-NAND";
     }
+    case "sf.forward-mux":
+    case "sf.wb-mux":
+      return countType(components, "C-MUX2") >= 1 ? null : "C-MUX2";
+    case "sf.load-use-stall":
+    case "sf.ready-valid":
+    case "sf.tag-hit":
+      return countType(components, "C-AND") >= 1 ? null : "C-AND";
+    case "sf.stall-tax":
+      return countType(components, "C-OR") >= 1 ? null : "C-OR";
+    case "sf.two-ff":
+      return countType(components, "C-REGISTER") >= 2 ? null : "C-REGISTER";
+    case "sf.meta-sync":
+      // closed-tool oral desk — no place target
+      return null;
+    case "sf.rv32i-build":
+      // scaffold uses CODE blocks for PC/IMEM/RF/ALU/DMEM/WB — prefer CODE if none
+      return countType(components, "C-CODE") >= 4 ? null : "C-CODE";
+    case "sf.rv32i-sum":
+      // Core lab run — optional factory CODE
+      return countType(components, "C-CODE") >= 1 ? null : "C-CODE";
     default:
       return null;
   }
@@ -450,6 +470,22 @@ export function scaffoldMissingTaughtGate(
     if (!code) return true;
     const body = String(code.code || "").toLowerCase();
     return !(/\band\b/.test(body) && /\ba\b/.test(body) && /\bb\b/.test(body));
+  }
+  if (mission.id === "sf.forward-mux" || mission.id === "sf.wb-mux") {
+    return countType(components, "C-MUX2") < 1;
+  }
+  if (
+    mission.id === "sf.load-use-stall" ||
+    mission.id === "sf.ready-valid" ||
+    mission.id === "sf.tag-hit"
+  ) {
+    return countType(components, "C-AND") < 1;
+  }
+  if (mission.id === "sf.stall-tax") {
+    return countType(components, "C-OR") < 1;
+  }
+  if (mission.id === "sf.two-ff") {
+    return countType(components, "C-REGISTER") < 2;
   }
   return false;
 }
@@ -703,6 +739,22 @@ export function needsBuildRescue(opts: {
     )
       return true;
   }
+  if (mid === "sf.forward-mux" || mid === "sf.wb-mux") {
+    if (!opts.components.some((c) => c.typeId === "C-MUX2") || (opts.wireCount ?? 0) < 4)
+      return true;
+  }
+  if (mid === "sf.load-use-stall" || mid === "sf.ready-valid" || mid === "sf.tag-hit") {
+    if (!opts.components.some((c) => c.typeId === "C-AND") || (opts.wireCount ?? 0) < 3)
+      return true;
+  }
+  if (mid === "sf.stall-tax") {
+    if (!opts.components.some((c) => c.typeId === "C-OR") || (opts.wireCount ?? 0) < 3)
+      return true;
+  }
+  if (mid === "sf.two-ff") {
+    if (opts.components.filter((c) => c.typeId === "C-REGISTER").length < 2 || (opts.wireCount ?? 0) < 4)
+      return true;
+  }
   if (mid === "sf.kmap2") {
     if (!opts.blueprintComplete) return true;
   }
@@ -844,6 +896,22 @@ export function shouldArmWireAfterPlace(
   }
   if (mission.id === "sf.or-cover") {
     return countType(board, "C-OR") >= 1 && placedTypeId === "C-OR";
+  }
+  if (mission.id === "sf.forward-mux" || mission.id === "sf.wb-mux") {
+    return countType(board, "C-MUX2") >= 1 && placedTypeId === "C-MUX2";
+  }
+  if (
+    mission.id === "sf.load-use-stall" ||
+    mission.id === "sf.ready-valid" ||
+    mission.id === "sf.tag-hit"
+  ) {
+    return countType(board, "C-AND") >= 1 && placedTypeId === "C-AND";
+  }
+  if (mission.id === "sf.stall-tax") {
+    return countType(board, "C-OR") >= 1 && placedTypeId === "C-OR";
+  }
+  if (mission.id === "sf.two-ff") {
+    return countType(board, "C-REGISTER") >= 2 && placedTypeId === "C-REGISTER";
   }
   if (mission.id === "sf.sr-nor") {
     return countType(board, "C-NOR") >= 2 && placedTypeId === "C-NOR";
