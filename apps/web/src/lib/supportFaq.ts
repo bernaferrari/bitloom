@@ -30,12 +30,12 @@ const EN: SupportFaqItem[] = [
   {
     id: "softlock",
     q: "Board empty or mission stuck on Living Device?",
-    a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Settings → rescue softlock, or restore the mission seed from Quest. Progress is local until you export a backup. Full wipe is last resort.",
+    a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Use the mission coach (one-click textbook/CODE) or Restore seed from Quest. Softlock reset resumes the correct MIT lab beat on this device — not a skill skip. Export a backup first.",
   },
   {
     id: "testStructure",
     q: "Stuck on Test structure on Living Device?",
-    a: "Predict first — lock Y for the first row, then Test structure. Wrong rows open a fail wave on Living Device lamps + stuck tip — fix that pin, ask Why on the bad net; do not spam Run.",
+    a: "Predict first — lock the first row, then Test structure. Fail toasts name the MIT coach (majority CODE, one-hot SAFE, ripple add, forwarding…). Fix that pin or edit CODE, ask Why on the bad net; do not spam Run on Living Device.",
   },
   {
     id: "progress",
@@ -91,11 +91,11 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   softlock: {
     q: "Placa vazia ou missão travada no Dispositivo Vivo?",
-    a: "Olhe o Dispositivo Vivo primeiro — tecido apagado costuma ser sim desligada ou fios faltando. Ajustes → saída de trava/softlock, ou restaure a placa inicial da missão na Missão. Progresso é local até você exportar um backup. Apagar tudo é último recurso.",
+    a: "Olhe o Dispositivo Vivo primeiro — tecido escuro costuma ser sim desligada ou fios faltando. Use o coach da missão (textbook/CODE em um clique) ou restaure a placa inicial na Missão. O reinício da trava/softlock retoma a batida MIT certa neste aparelho — não é atalho de habilidade. Exporte um backup antes.",
   },
   testStructure: {
     q: "Travado em Testar estrutura no Dispositivo Vivo?",
-    a: "Preveja primeiro — trave Y da primeira linha, depois Teste a estrutura. Linhas erradas abrem onda de falha nas lâmpadas do Dispositivo Vivo + dica — conserte o pino, pergunte Por quê na net ruim; não fique disparando Rodar em loop.",
+    a: "Previsão primeiro — trave a primeira linha, depois o teste de estrutura. Toasts de falha nomeiam o coach MIT (majority CODE, SAFE one-hot, ripple, forwarding…). Corrija o pino ou edite CODE, pergunte Por quê na rede ruim; não dispare Rodar em loop no Dispositivo Vivo.",
   },
   progress: {
     q: "Progresso sumiu no Dispositivo Vivo?",

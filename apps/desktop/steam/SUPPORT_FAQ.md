@@ -25,13 +25,12 @@ Attach the last ~50 lines when filing a bug. Web builds keep a small ring buffer
 ## Softlock / empty board
 1. Watch **Living Device** first — dark fabric usually means sim off or missing wires.
 2. Esc → pause → Resume
-3. If the board is empty on a seeded mission: **Restore seed** (stuck/rescue toast)
+3. If the board is empty on a seeded mission: **Restore seed** (stuck/rescue toast) or the mission **coach** (one-click textbook/CODE)
 4. Still stuck? Home → **Start certification over** (or Studio **?** → Softlock escape)
    - Clears mission/campaign/exam (**including exam drafts + weak-domain handoff**)/onboarding/core-lab progress and the **live session**
-   - Also clears Continue-lab session pins (`cs:mission:*`, `cs:labHint:*`)
-   - Keeps circuit project files on disk
-   - Then **Start certification** for a clean First light
-5. Only wipe prefs if you also want mute/scale/theme reset (advanced)
+   - Resumes the correct **MIT lab beat** on this device — not a skill skip
+   - Export a backup first
+5. Progress is local until you export a backup. Full wipe is last resort.
 
 
 ## Living Device / Demand Dial / Make Chip

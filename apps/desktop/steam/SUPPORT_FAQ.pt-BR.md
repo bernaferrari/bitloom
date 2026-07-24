@@ -1,6 +1,6 @@
-> Também no app: **Início** e **Ajustes → Suporte** (recolhido por padrão — expanda **Mostrar respostas**).
+> **Também no app:** Início + Estúdio **Ajustes → Suporte** (recolhido por padrão — expanda **Mostrar respostas**). Mesmas respostas curtas.
 >
-> Deep link no app: abra o Início com `#support` para expandir o FAQ no app.
+> Link profundo no app web/desktop: abra Início com `#support` para expandir o FAQ no app.
 
 # Signal Foundry — FAQ de suporte (Steam)
 
@@ -95,12 +95,15 @@ Ajustes → Idioma → **pt-BR**. Chrome da UI, toasts do coach, quizzes e este 
 
 O glossário é consulta — não substitui prever uma linha.
 
-## Travado em Testar estrutura
-1. **Preveja primeiro** — trave a previsão (coach central ou Missão), depois **Teste a estrutura**.  
-2. Linhas erradas acendem onda de falha nas lâmpadas do **Dispositivo Vivo** — conserte o pino, pergunte **Por quê** na net ruim; não dispare Rodar em loop.  
-3. Após 3 testes bloqueados, **Travado?** oferece **Restaurar placa inicial** / Abrir Missão.  
-4. Saída de trava/softlock (Studio **?** ou Início) é último recurso — mantém arquivos do projeto.  
-5. Deck: dica inferior mostra o mapeamento do controle; Esc abre pausa → mapa de teclado/controle.
+## Softlock / placa vazia
+1. Olhe o **Dispositivo Vivo** — tecido escuro costuma ser sim desligada ou fios faltando.
+2. Esc → pausa → Continuar
+3. Placa vazia em missão com semente: **restaurar placa inicial** (toast de trava) ou **coach** da missão (textbook/CODE)
+4. Ainda preso? Início → **Recomeçar certificação** (ou Estúdio **?** → saída da trava/softlock)
+   - Limpa missão/campanha/exame neste aparelho
+   - Retoma a **batida MIT** certa — não é atalho de habilidade
+   - Exporte um backup antes
+
 
 ## MONTAR / RODAR / EXPLICAR
 - **MONTAR** — montar fios do eixo / esqueleto vivo  
