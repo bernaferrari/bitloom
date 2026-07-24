@@ -1721,6 +1721,7 @@ export type MessageKey =
   | "living.demandEaseAria"
   | "living.demandLabel"
   | "living.demandRaise"
+  | "living.demandSupport"
   | "living.demandEase"
   | "living.demandMet"
   | "living.demandStarved"
@@ -3054,6 +3055,7 @@ const en: Record<MessageKey, string> = {
   "living.tier.matrix": "Matrix · Living Device lamps",
   "living.tier.lamp": "Lamp · Living Device first light",
   "living.demandRaise": "Raise demand when ready · optional Living Device pressure",
+  "living.demandSupport": "Support FAQ · Demand Dial on Living Device",
   "living.demandEase": "Ease demand · Living Device",
   "living.demandMet": "Flowing — demand met on Living Device · optional Make Chip to scale when you want width",
   "living.demandStarved": "Starved — bottleneck on Living Device · optional stamp chips or add lamps when you want width",
@@ -4913,6 +4915,7 @@ const ptBR: Record<MessageKey, string> = {
   "living.tier.matrix": "Matriz · lâmpadas do Dispositivo Vivo",
   "living.tier.lamp": "Lâmpada · primeira luz do Dispositivo Vivo",
   "living.demandRaise": "Aumentar demanda quando quiser · pressão opcional no Dispositivo Vivo",
+  "living.demandSupport": "FAQ de Suporte · seletor de demanda no Dispositivo Vivo",
   "living.demandEase": "Reduzir demanda · Dispositivo Vivo",
   "living.demandMet": "Fluindo — demanda atendida no Dispositivo Vivo · Make Chip opcional para escalar quando quiser largura",
   "living.demandStarved": "Faminto — gargalo no Dispositivo Vivo · carimbe chips ou adicione lâmpadas quando quiser largura (opcional)",

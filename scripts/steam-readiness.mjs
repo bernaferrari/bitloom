@@ -755,6 +755,7 @@ try {
     "apps/web/src/lib/wallMeterSupportFaqContract.test.ts",
     "apps/web/src/lib/seqCoachSupportFaqContract.test.ts",
     "apps/web/src/lib/labCoachSupportFaqContract.test.ts",
+    "apps/web/src/lib/demandDialSupportFaqContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

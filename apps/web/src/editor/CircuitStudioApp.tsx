@@ -14602,6 +14602,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               >
                 {t("living.demandRaise", localeId())}
               </button>
+              <button
+                type="button"
+                class="cs-btn cs-btn--sm"
+                data-demand-support-faq
+                onClick={() => {
+                  setSettingsSupportOpen(true);
+                  setSettingsOpen(true);
+                  setStatus(t("status.openSupportFaq", localeId()));
+                  queueMicrotask(() => {
+                    try {
+                      document
+                        .querySelector<HTMLElement>("[data-settings-support]")
+                        ?.scrollIntoView({ block: "nearest" });
+                      document
+                        .querySelector<HTMLElement>('[data-support-faq="progress"]')
+                        ?.scrollIntoView({ block: "nearest" });
+                    } catch {
+                      /* */
+                    }
+                  });
+                }}
+              >
+                {t("living.demandSupport", localeId())}
+              </button>
             </div>
             <Show when={demandLevel() >= 5}>
               <div
