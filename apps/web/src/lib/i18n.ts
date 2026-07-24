@@ -326,6 +326,7 @@ export type MessageKey =
   | "coach.placeSeed"
   | "coach.placeStarter"
   | "coach.seedRescueSupport"
+  | "coach.buildRescueSupport"
   | "coach.missionFallback"
   | "exam.readyLabel"
   | "exam.boostHint"
@@ -1122,6 +1123,7 @@ export type MessageKey =
   | "status.placeArmed"
   | "status.placeArmedShift"
   | "status.clickPlace"
+  | "status.armPlacement"
   | "status.clickPlaceWire"
   | "status.connectedPin"
   | "status.connectedMsg"
@@ -3330,6 +3332,7 @@ const en: Record<MessageKey, string> = {
   "empty.newBoardWire": "and connect pin to pin — Living Device mirrors the lamps.",
   "coach.placeStarter": "Place starter for Living Device scaffold",
   "coach.seedRescueSupport": "Support FAQ · Living Device empty-board rescue",
+  "coach.buildRescueSupport": "Support FAQ · Living Device build rescue",
   "cta.placeStarter": "Place starter · light Living Device",
   "coach.boardEmpty": "Board is empty — mission has a starter. Use coach / Restore seed, or Support FAQ → softlock. Living Device stays dark until lamps exist.",
   "project.missingLocalBody": "This project is not in local storage. Progress is device-local — restore a JSON backup if you switched profiles. Living Device spine lives in the backup.",
@@ -3551,6 +3554,7 @@ const en: Record<MessageKey, string> = {
   "project.emptyCircuitBody": "Add or select a circuit in the project. Empty projects cannot open the studio canvas. Living Device needs a board.",
   "status.blankCanvas": "Blank canvas — free play · light Living Device when ready",
   "status.clickPlace": "Click canvas to place {name} · Living Device lights after Wire + Run",
+  "status.armPlacement": "Arm {name} placement on Living Device",
   "status.clickPlaceWire": "Click canvas to place {name} · then wire pin-to-pin for Living Device light",
   "toast.gateArmed": "{gate} is armed (sky ring in Gates). Click the canvas, then drag pin to pin — Living Device needs the path.",
   "coach.rvTitle": "RV32I: decode control, assemble spine, prove a program on Living Device — not a screenshot.",
@@ -5188,6 +5192,7 @@ const ptBR: Record<MessageKey, string> = {
   "empty.newBoardWire": "e ligue pino a pino — o Dispositivo Vivo espelha as lâmpadas.",
   "coach.placeStarter": "Coloque a placa inicial do esqueleto do Dispositivo Vivo",
   "coach.seedRescueSupport": "FAQ de Suporte · resgate de placa vazia no Dispositivo Vivo",
+  "coach.buildRescueSupport": "FAQ de Suporte · resgate de montagem no Dispositivo Vivo",
   "cta.placeStarter": "Colocar base · acender Dispositivo Vivo",
   "coach.boardEmpty": "Placa vazia — a missão tem um início. Use o coach / restaurar placa inicial, ou FAQ de Suporte → trava/softlock. O Dispositivo Vivo fica escuro até existirem lâmpadas.",
   "project.missingLocalBody": "Este projeto não está no armazenamento local. Progresso é local no aparelho — restaure um backup JSON se trocou de perfil. O eixo do Dispositivo Vivo vive no backup.",
@@ -5409,6 +5414,7 @@ const ptBR: Record<MessageKey, string> = {
   "project.emptyCircuitBody": "Adicione ou selecione um circuito no projeto. Projetos vazios não abrem a área de desenho do studio. O Dispositivo Vivo precisa de uma placa.",
   "status.blankCanvas": "Área de desenho em branco — jogo livre · acenda o Dispositivo Vivo quando quiser",
   "status.clickPlace": "Clique na área de desenho para colocar {name} · o Dispositivo Vivo acende após Fio + Rodar",
+  "status.armPlacement": "Armar colocação de {name} no Dispositivo Vivo",
   "status.clickPlaceWire": "Clique na área de desenho para colocar {name} · depois ligue pino a pino para a luz do Dispositivo Vivo",
   "toast.gateArmed": "{gate} armado (anel céu em Portas). Clique na área e arraste pino a pino — o Dispositivo Vivo precisa do caminho.",
   "coach.rvTitle": "RV32I: decode o controle, monte o eixo, prove um programa no Dispositivo Vivo — não um print.",

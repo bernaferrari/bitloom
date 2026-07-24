@@ -10142,8 +10142,35 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     }}
                   >
                     {recommendedPlaceType(activeMission(), components())
-                      ? `Arm ${recommendedPlaceType(activeMission(), components())!.replace(/^C-/, "")} placement`
+                      ? t("status.armPlacement", localeId()).replace(
+                          "{name}",
+                          recommendedPlaceType(activeMission(), components())!.replace(/^C-/, ""),
+                        )
                       : coachToastCopy("Focus Code block", localeId())}
+                  </button>
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--sm w-full"
+                    data-build-rescue-support-faq
+                    onClick={() => {
+                      setSettingsSupportOpen(true);
+                      setSettingsOpen(true);
+                      setStatus(t("status.openSupportFaq", localeId()));
+                      queueMicrotask(() => {
+                        try {
+                          document
+                            .querySelector<HTMLElement>("[data-settings-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                          document
+                            .querySelector<HTMLElement>('[data-support-faq="softlock"]')
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      });
+                    }}
+                  >
+                    {t("coach.buildRescueSupport", localeId())}
                   </button>
                   <Show when={notTipSnap()}>
                     <div
