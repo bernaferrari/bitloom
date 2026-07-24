@@ -38,6 +38,7 @@ describe("living edge-rise on sequential spine (MIT edge pedagogy)", () => {
       "sf.setup-live",
       "sf.setup-hold",
       "sf.two-ff",
+      "sf.meta-sync",
       "sf.uart-shift",
     ]);
     expect(st.requiredIds).toContain("sf.edge-rise");

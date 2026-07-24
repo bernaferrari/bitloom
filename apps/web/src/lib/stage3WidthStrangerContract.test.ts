@@ -28,6 +28,7 @@ const throughStage2 = [
   "sf.setup-live",
   "sf.setup-hold",
   "sf.two-ff",
+  "sf.meta-sync",
   "sf.uart-shift",
 ];
 

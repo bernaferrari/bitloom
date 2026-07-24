@@ -47,6 +47,7 @@ describe("living ring3 on sequential spine (MIT one-hot state pedagogy)", () => 
       "sf.setup-live",
       "sf.setup-hold",
       "sf.two-ff",
+      "sf.meta-sync",
       "sf.uart-shift",
     ]);
     expect(st.requiredIds).toContain("sf.ring3");

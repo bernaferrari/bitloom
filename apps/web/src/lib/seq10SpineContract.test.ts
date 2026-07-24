@@ -41,6 +41,7 @@ describe("living seq-10 Mealy detector on sequential spine (MIT FSM pedagogy)", 
       "sf.setup-live",
       "sf.setup-hold",
       "sf.two-ff",
+      "sf.meta-sync",
       "sf.uart-shift",
     ]);
     expect(st.requiredIds).toContain("sf.seq-10");

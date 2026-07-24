@@ -132,7 +132,7 @@ describe("sequential lab path", () => {
   it("lab path and sequential stage clear → width", () => {
     expect(nextLabPathStep(boolDone)).toBe("sf.counter2");
     expect(nextLabPathStep([...boolDone, "sf.counter4"], "sf.counter4")).toBe("sf.gray2");
-    const after = [...boolDone, "sf.counter2", "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.uart-shift"];
+    const after = [...boolDone, "sf.counter2", "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.meta-sync", "sf.uart-shift"];
     const before = [...boolDone, "sf.counter2", "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold"];
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("sequential");

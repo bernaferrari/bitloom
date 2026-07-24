@@ -43,6 +43,7 @@ const spine = [
   "sf.setup-live",
   "sf.setup-hold",
   "sf.two-ff",
+  "sf.meta-sync",
 ];
 
 describe("stage-2 sequential stranger coaches", () => {

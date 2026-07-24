@@ -38,6 +38,7 @@ describe("living counter2 on sequential spine (MIT binary count pedagogy)", () =
       "sf.setup-live",
       "sf.setup-hold",
       "sf.two-ff",
+      "sf.meta-sync",
       "sf.uart-shift",
     ]);
     expect(st.requiredIds).toContain("sf.counter2");

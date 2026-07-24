@@ -41,6 +41,7 @@ describe("living mutex-light on sequential spine (MIT one-hot pedagogy)", () => 
       "sf.setup-live",
       "sf.setup-hold",
       "sf.two-ff",
+      "sf.meta-sync",
       "sf.uart-shift",
     ]);
     expect(st.requiredIds).toContain("sf.mutex-light");

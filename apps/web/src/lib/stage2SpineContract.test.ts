@@ -12,7 +12,7 @@ const appCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 const appAll = app + "\n" + appCoach;
 
 
-const STAGE2 = ["sf.counter2", "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.uart-shift"] as const;
+const STAGE2 = ["sf.counter2", "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.meta-sync", "sf.uart-shift"] as const;
 
 describe("Stage 2 sequential stranger surface", () => {
   it("living assemble + setup/hold static coaches exist", () => {

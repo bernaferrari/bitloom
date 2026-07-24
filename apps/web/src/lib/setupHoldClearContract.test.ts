@@ -66,12 +66,18 @@ describe("sf.setup-hold timing desk", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("next after setup-hold is two-ff then uart-shift boss", () => {
+  it("next after setup-hold is two-ff then meta-sync then uart-shift boss", () => {
     expect(
       nextLabPathStep([...open, "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold"], "sf.setup-hold"),
     ).toBe("sf.two-ff");
     expect(
       nextLabPathStep([...open, "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff"], "sf.two-ff"),
+    ).toBe("sf.meta-sync");
+    expect(
+      nextLabPathStep(
+        [...open, "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.meta-sync"],
+        "sf.meta-sync",
+      ),
     ).toBe("sf.uart-shift");
   });
 });

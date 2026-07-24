@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -16,7 +15,7 @@ import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 const here = dirname(fileURLToPath(import.meta.url));
 const seedSrc = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
 
-const seqPath = [
+const boolDone = [
   ...CERTIFICATION_CAPSULE_IDS,
   "sf.alu-or",
   "sf.or-cover",
@@ -27,19 +26,16 @@ const seqPath = [
   "sf.rom-lut",
   "sf.cmp-gt",
   "sf.shift2",
-  "sf.counter2",
-  "sf.counter4",
-  "sf.gray2",
-  "sf.ring3",
-  "sf.edge-rise",
-  "sf.traffic",
-  "sf.mutex-light",
-  "sf.seq-10",
-  "sf.sr-nor",
-  "sf.jk-ff",
-  "sf.setup-live",
-  "sf.setup-hold",
-  "sf.two-ff",
+];
+
+const seqLab = CURRICULUM_STAGES.find((s) => s.id === "sequential")!.labPath;
+const throughTwoFf = [
+  ...boolDone,
+  ...seqLab.filter((id) => id !== "sf.meta-sync" && id !== "sf.uart-shift"),
+];
+const throughMeta = [
+  ...boolDone,
+  ...seqLab.filter((id) => id !== "sf.uart-shift"),
 ];
 
 function W(id: string, pts: number[]) {
@@ -55,9 +51,17 @@ describe("sf.uart-shift sequential boss", () => {
     expect(b).not.toMatch(/addWire/);
     expect(b).not.toMatch(/placeComponent\([^)]*C-REGISTER/);
     expect(buildScaffoldHint(missionById("sf.uart-shift")!)).toMatch(/Serial|SI|Q0/i);
-    expect(CURRICULUM_STAGES.find((s) => s.id === "sequential")!.bossId).toBe("sf.uart-shift");
-    expect(nextLabPathStep(seqPath, "sf.two-ff")).toBe("sf.uart-shift");
-    expect(nextLabPathStep(seqPath.filter((id) => id !== "sf.two-ff"), "sf.setup-hold")).toBe("sf.two-ff");
+    expect(CURRICULUM_STAGES.find((s) => s.id === "sequential")!.bossId).toBe(
+      "sf.uart-shift",
+    );
+    expect(nextLabPathStep(throughTwoFf, "sf.two-ff")).toBe("sf.meta-sync");
+    expect(nextLabPathStep(throughMeta, "sf.meta-sync")).toBe("sf.uart-shift");
+    expect(
+      nextLabPathStep(
+        throughTwoFf.filter((id) => id !== "sf.two-ff"),
+        "sf.setup-hold",
+      ),
+    ).toBe("sf.two-ff");
   });
 
   it("needs 3×REGISTER before wire arm", () => {
@@ -105,8 +109,8 @@ describe("sf.uart-shift sequential boss", () => {
       ] as never[],
     );
     expect(r.ok, r.message).toBe(true);
-    const before = seqPath;
-    const after = [...seqPath, "sf.uart-shift"];
+    const before = throughMeta;
+    const after = [...throughMeta, "sf.uart-shift"];
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("sequential");
     expect(ev.next?.id).toBe("width");

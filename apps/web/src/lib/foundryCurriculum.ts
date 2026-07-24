@@ -1729,7 +1729,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
     hint: "First flop may go metastable; second samples after resolve time. MTBF multiplies — never 100% safe · Living Device.",
     reward: "Synchronizer intuition unlocked",
-    relatedIds: ["sf.two-ff", "sf.setup-live", "sf.setup-hold"],
+    relatedIds: ["sf.uart-shift", "sf.two-ff", "sf.setup-live", "sf.setup-hold"],
   },
 
   {
@@ -1770,6 +1770,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       minPhrases: 4,
     },
     blurb: "The sampler behind every UART RX — start with the chain on Living Device.",
+    relatedIds: ["sf.meta-sync"],
     seed: "uart-shift",
     difficulty: 3,
     inputs: ["SI", "CLK"],

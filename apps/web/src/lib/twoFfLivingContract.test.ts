@@ -35,7 +35,7 @@ const open = [
 ];
 
 describe("living two-flop synchronizer (MIT CDC pedagogy)", () => {
-  it("wires ASYNC→S1→SYNC on sequential spine before UART boss", () => {
+  it("wires ASYNC→S1→SYNC on sequential spine before meta-sync desk + UART boss", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
     expect(st.labPath).toContain("sf.two-ff");
     expect(st.labPath.indexOf("sf.two-ff")).toBeGreaterThan(
@@ -45,6 +45,9 @@ describe("living two-flop synchronizer (MIT CDC pedagogy)", () => {
     expect(st.requiredIds).toContain("sf.two-ff");
     expect(nextLabPathStep(open, "sf.setup-hold")).toBe("sf.two-ff");
     expect(nextLabPathStep([...open, "sf.two-ff"], "sf.two-ff")).toBe(
+      "sf.meta-sync",
+    );
+    expect(nextLabPathStep([...open, "sf.two-ff", "sf.meta-sync"], "sf.meta-sync")).toBe(
       "sf.uart-shift",
     );
 

@@ -32,6 +32,7 @@ const throughStructure = [
   "sf.setup-live",
   "sf.setup-hold",
   "sf.two-ff",
+  "sf.meta-sync",
   "sf.uart-shift",
   "sf.alu-bit",
   "sf.alu-w4",

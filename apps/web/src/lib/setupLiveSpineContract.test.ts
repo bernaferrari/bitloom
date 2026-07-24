@@ -43,6 +43,7 @@ describe("living setup-live on sequential spine (MIT timing pedagogy)", () => {
       "sf.setup-live",
       "sf.setup-hold",
       "sf.two-ff",
+      "sf.meta-sync",
       "sf.uart-shift",
     ]);
     expect(st.requiredIds).toContain("sf.setup-live");
