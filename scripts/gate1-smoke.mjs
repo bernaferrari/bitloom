@@ -1085,6 +1085,7 @@ const tests = [
   "src/lib/cacheHitSpineContract.test.ts",
   "src/lib/x86MicroSpineContract.test.ts",
   "src/lib/fpOrderSpineContract.test.ts",
+  "src/lib/coachToggleLivingChromeContract.test.ts",
   "src/lib/jkFfSpineContract.test.ts",
   "src/lib/srNorSpineContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
