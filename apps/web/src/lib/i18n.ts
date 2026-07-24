@@ -51,11 +51,14 @@ export type MessageKey =
   | "settings.achievementsSupport"
   | "glossary.tip"
   | "chrome.keyboardTipBlurb"
+  | "chrome.keyboardTipSupport"
   | "chrome.controllerTipBlurb"
+  | "chrome.controllerTipSupport"
   | "pause.tipGoal"
   | "pause.tipBlurb"
   | "quit.tipGoal"
   | "quit.tipBlurb"
+  | "quit.tipSupport"
   | "fail.predictTipBlurb"
   | "freePlay.tipBlurb"
   | "spine.tipGoal"
@@ -71,6 +74,7 @@ export type MessageKey =
   | "arch.tipBlurb"
   | "arch.supportFaq"
   | "why.emptyTip"
+  | "why.emptySupport"
   | "exam.delayedTipGoal"
   | "exam.delayedTipBlurb"
   | "exam.delayedSupport"
@@ -114,12 +118,14 @@ export type MessageKey =
   | "budget.failTipGoal"
   | "budget.failTipBlurb"
   | "hierarchy.tipBlurb"
+  | "width.tipBlurb"
+  | "hierarchy.tipSupport"
   | "ghost.tipGoal"
   | "ghost.bestLine"
   | "celebrate.tipSupport"
   | "ghost.tipBlurb"
   | "ghost.tipSupport"
-  | "width.tipBlurb"
+  | "width.tipSupport"
   | "status.widthOpen"
   | "status.pipeOpen"
   | "status.cacheOpen"
@@ -1009,6 +1015,7 @@ export type MessageKey =
   | "banner.offlineTip"
   | "banner.offlineSupport"
   | "banner.viewerTip"
+  | "banner.viewerSupport"
   | "settings.deckTipGoal"
   | "settings.deckTipBlurb"
   | "settings.deckTipSupport"
@@ -1936,10 +1943,13 @@ const en: Record<MessageKey, string> = {
   "toast.stageUnlocksLabel": "Unlocked on Living Device path",
   "glossary.tip": 'Hover a term for the MIT definition. Glossary is lookup, not a substitute for predicting the row on Living Device.',
   "chrome.keyboardTipBlurb": 'Once per profile. Esc pauses · R runs Living Device · ⌘Enter tests. On Deck, prefer the pad map after this.',
+  "chrome.keyboardTipSupport": "Support FAQ · keyboard loop on Living Device",
   "chrome.controllerTipBlurb": 'Shown once per profile on first pad connect. Living Device is top-right. Softlock? Support FAQ in Settings.',
+  "chrome.controllerTipSupport": "Support FAQ · controller on Living Device",
   "pause.tipGoal": 'MIT loop on Living Device · Predict → test → Make Chip',
   "quit.tipGoal": 'Chips and progress stay on this device · Living Device local-first',
   "quit.tipBlurb": 'Local autosave keeps the project and sealed chips. Download a backup in Settings before you wipe a profile. Living Device spine travels with the file — Support FAQ if progress vanishes.',
+  "quit.tipSupport": "Support FAQ · quit safely on Living Device",
   "fail.predictTipBlurb": 'Predict first — then build. Living Device will mirror your forecast. {blurb}',
   "freePlay.tipBlurb": 'Truth tables, budgets, hierarchy, and Predict→test still apply on Living Device. Free play is not ignore-the-rules mode — build your own machine under the same physics. Stuck? Support FAQ.',
   "spine.tipGoal": 'Spine first on Living Device, electives second',
@@ -1948,6 +1958,7 @@ const en: Record<MessageKey, string> = {
   "seq.tip": 'Sequential tip: one engine across time on Living Device — edges change state; levels between edges hold.',
   "arch.tipGoal": 'ISA pick is a lens on Living Device, not a finished core',
   "why.emptyTip": 'MIT “why” is causal: watch Living Device lamps, then click a net after Test fails to see which driver forced the value.',
+  "why.emptySupport": "Support FAQ · Why probes on Living Device",
   "exam.delayedTipGoal": 'Spaced retrieval is the exam · Living Device offline on purpose',
   "volt.tipGoal": 'Valid levels ≠ ideal 0/1 · Living Device rails',
   "volt.tipBlurb": 'Sweep Vin on Living Device depth. Watch Vout, noise margins, and which FET path is on. Real gates fail in the gray band — lamp truth needs legal levels.',
@@ -1974,9 +1985,12 @@ const en: Record<MessageKey, string> = {
   "budget.failTipGoal": 'Stay under budget on Living Device — place the taught part',
   "budget.failTipBlurb": 'MIT constraint on Living Device: correct and cheap. Delete spare gates, then retest.',
   "hierarchy.tipBlurb": "Hierarchy on Living Device — Make Chip a working slice into a black box (MIT abstraction), then keep building the fabric when you want width. Up returns to the parent board.",
+  "hierarchy.tipSupport": "Support FAQ · hierarchy on Living Device",
   "ghost.tipGoal": 'Ghost cost — preview before place · Living Device bill',
   "ghost.tipBlurb": 'Preview the bill before you place. MIT designs count gates early. Living Device will charge every gate under demand.',
+    "width.tipBlurb": "Width wall — Make Chip a bit-slice, stamp width, then chain carry on Living Device. Don't redraw eight full adders by hand.",
   "ghost.tipSupport": "Support FAQ · ghost bill on Living Device",
+  "width.tipSupport": "Support FAQ · width wall on Living Device",
   "research.lockTipGoal": 'Locked — finish prerequisites · Living Device spine first',
   "stage.requiredTip": 'Tap a chip to open that lab on Living Device. Stage unlock waits on these — electives can wait.',
   "stage.requiredSupport": "Support FAQ · required stage labs on Living Device",
@@ -3395,6 +3409,7 @@ const en: Record<MessageKey, string> = {
   "settings.studioTipGoal": "Studio modes for long Living Device sessions · Support FAQ for Deck thrash",
   "settings.supportBlurb": "Fast answers for softlocks, Test structure, exam, Deck, Living Device / Demand Dial / Make Chip, hierarchy walls, achievements, language, path choice, and MIT honesty. Expand Show answers anytime.",
   "banner.viewerTip": "View-only — edits disabled on this Living Device share. Open your own project to build. Softlock in your copy? Support FAQ on Home.",
+  "banner.viewerSupport": "Support FAQ · viewer mode on Living Device",
   "home.welcomeTipGoal": "First hour = place → wire → predict → test · Living Device lamps (Support FAQ if stuck later)",
   "home.supportOpen": "Show answers · Living Device FAQ",
   "settings.supportOpen": "Show answers · Living Device FAQ",
@@ -3626,7 +3641,6 @@ const en: Record<MessageKey, string> = {
   "home.feat1b": "Throughput pressure from a real display Demand Dial — not XP bars. Correct first, then Flowing and Efficient on Living Device.",
   "status.factoryCpi": "Factory · {isa} · {cpi} · IPC≈{ipc} · Living Device",
   "syllabus.week4Focus": "ALU, hazards, single-cycle map, held-out exam · Living Device rebuild after",
-  "width.tipBlurb": "Width wall — Make Chip a bit-slice, stamp width, then chain carry on Living Device. Don't redraw bit-by-bit by hand.",
   "status.widthOpen": "Width lab: {title} · Make Chip one bit-slice, stamp width, chain carry — Living Device checks each bit lamp",
   "status.pipeOpen": "Pipe lab: {title} · name the hazard, price CPI bubbles — Living Device coach strip is the instrument",
   "status.cacheOpen": "Cache lab: {title} · tag+valid, HIT/MISS, AMAT — Living Device coach is the instrument",
@@ -3856,10 +3870,13 @@ const ptBR: Record<MessageKey, string> = {
   "toast.stageUnlocksLabel": "Desbloqueados no caminho do Dispositivo Vivo",
   "glossary.tip": "Passe o cursor num termo para a definição MIT. Glossário é consulta, não substitui prever a linha no Dispositivo Vivo.",
   "chrome.keyboardTipBlurb": "Uma vez por perfil. Esc pausa · R roda o Dispositivo Vivo · ⌘Enter testa. No Deck, prefira o mapa do controle depois.",
+  "chrome.keyboardTipSupport": "FAQ de Suporte · teclado no Dispositivo Vivo",
   "chrome.controllerTipBlurb": "Mostrado uma vez por perfil no primeiro pad. Dispositivo Vivo no canto superior direito. Softlock/trava? FAQ de Suporte nos Ajustes.",
+  "chrome.controllerTipSupport": "FAQ de Suporte · controle no Dispositivo Vivo",
   "pause.tipGoal": "Loop MIT no Dispositivo Vivo · Prever → testar → Make Chip",
   "quit.tipGoal": "Chips e progresso permanecem neste aparelho · Dispositivo Vivo local primeiro",
   "quit.tipBlurb": "Autosave local mantém o projeto e os chips selados. Baixe um backup em Ajustes antes de apagar um perfil. O eixo do Dispositivo Vivo viaja no arquivo — FAQ de Suporte se o progresso sumir.",
+  "quit.tipSupport": "FAQ de Suporte · sair com segurança no Dispositivo Vivo",
   "fail.predictTipBlurb": "Preveja primeiro — depois monte. O Dispositivo Vivo espelha a previsão. {blurb}",
   "freePlay.tipBlurb": 'Tabelas-verdade, orçamentos, hierarquia e Prever→testar ainda valem no Dispositivo Vivo. Jogo livre não é ignorar regras — monte sua máquina sob a mesma física. Travou? FAQ de Suporte.',
   "spine.tipGoal": "Eixo primeiro no Dispositivo Vivo, eletivas depois",
@@ -3868,6 +3885,7 @@ const ptBR: Record<MessageKey, string> = {
   "seq.tip": "Dica sequencial: um motor no tempo no Dispositivo Vivo — bordas mudam estado; níveis entre bordas seguram.",
   "arch.tipGoal": "Escolha de ISA é lente no Dispositivo Vivo, não um core pronto",
   "why.emptyTip": "O “por quê” MIT é causal: olhe as lâmpadas do Dispositivo Vivo e clique num net após o Teste falhar para ver qual driver forçou o valor.",
+  "why.emptySupport": "FAQ de Suporte · sondas Why no Dispositivo Vivo",
   "exam.delayedTipGoal": "Recuperação espaçada é o exame · Dispositivo Vivo offline de propósito",
   "volt.tipGoal": "Níveis válidos ≠ símbolos ideais 0/1 · trilhos do Dispositivo Vivo",
   "volt.tipBlurb": "Varra Vin na profundidade do Dispositivo Vivo. Veja Vout, margens de ruído e qual caminho FET está on. Portas reais falham na faixa cinza — a lâmpada exige níveis legais.",
@@ -3894,9 +3912,11 @@ const ptBR: Record<MessageKey, string> = {
   "budget.failTipGoal": "Fique no orçamento no Dispositivo Vivo — coloque a peça ensinada",
   "budget.failTipBlurb": "Restrição MIT no Dispositivo Vivo: correto e barato. Apague portas sobrando e reteste.",
   "hierarchy.tipBlurb": "Hierarquia no Dispositivo Vivo — faça Make Chip de uma fatia que funciona numa caixa-preta (abstração MIT) e continue montando o tecido quando quiser largura. Subir volta à placa pai.",
+  "hierarchy.tipSupport": "FAQ de Suporte · hierarquia no Dispositivo Vivo",
   "ghost.tipGoal": "Custo fantasma — prévia antes de colocar · conta do Dispositivo Vivo",
   "ghost.tipBlurb": "Veja a conta antes de colocar. Projetos MIT contam portas cedo. O Dispositivo Vivo cobra cada porta sob demanda.",
   "ghost.tipSupport": "FAQ de Suporte · conta fantasma no Dispositivo Vivo",
+  "width.tipSupport": "FAQ de Suporte · muro de largura no Dispositivo Vivo",
   "research.lockTipGoal": "Travado — termine os pré-requisitos · eixo do Dispositivo Vivo primeiro",
   "stage.requiredTip": "Toque num chip para abrir esse lab no Dispositivo Vivo. O desbloqueio do estágio espera estes — eletivas podem esperar.",
   "stage.requiredSupport": "FAQ de Suporte · labs obrigatórios do estágio no Dispositivo Vivo",
@@ -5315,6 +5335,7 @@ const ptBR: Record<MessageKey, string> = {
   "settings.studioTipGoal": "Modos de estúdio para sessões longas no Dispositivo Vivo · FAQ de Suporte se o Deck estranhar",
   "settings.supportBlurb": "Respostas rápidas para travas/softlock, Testar estrutura, exame, Deck, Dispositivo Vivo / demanda / Make Chip, muros de hierarquia, conquistas, idioma, escolha de trilha e honestidade MIT. Expanda Mostrar respostas a qualquer momento.",
   "banner.viewerTip": "Somente leitura — edições desativadas neste compartilhamento do Dispositivo Vivo. Abra seu próprio projeto para montar. Trava/softlock na sua cópia? FAQ de Suporte no Início.",
+  "banner.viewerSupport": "FAQ de Suporte · modo visualização no Dispositivo Vivo",
   "home.welcomeTipGoal": "Primeira hora = colocar → ligar → prever → testar · lâmpadas no Dispositivo Vivo (FAQ de Suporte se travar depois)",
   "home.supportOpen": "Mostrar respostas · FAQ do Dispositivo Vivo",
   "settings.supportOpen": "Mostrar respostas · FAQ do Dispositivo Vivo",

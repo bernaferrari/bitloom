@@ -779,6 +779,7 @@ try {
     "apps/web/src/lib/freePlayCmosDockSupportFaqContract.test.ts",
     "apps/web/src/lib/assessCanvasSupportFaqContract.test.ts",
     "apps/web/src/lib/settingsChromeSupportFaqContract.test.ts",
+    "apps/web/src/lib/deckChromeSupportFaqContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

@@ -418,6 +418,7 @@ const tests = [
   "src/lib/freePlayCmosDockSupportFaqContract.test.ts",
   "src/lib/assessCanvasSupportFaqContract.test.ts",
   "src/lib/settingsChromeSupportFaqContract.test.ts",
+  "src/lib/deckChromeSupportFaqContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
