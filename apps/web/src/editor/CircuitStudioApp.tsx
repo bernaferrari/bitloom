@@ -245,6 +245,10 @@ import {
   muxBridgeSegments,
   muxTextbookPlan,
   needsAndWireBridge,
+  orCoverTextbookPlan,
+  needsOrCoverAssemble,
+  orCoverBridgeSegments,
+  needsOrCoverWireBridge,
   needsBuildRescue,
   needsCmosOpen,
   needsCmpEqWireBridge,
@@ -9925,7 +9929,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                             const ws = Array.from({ length: wireCount() }, () => ({ points: [0, 0, 1, 1] }));
                             return (
                               needsFirstLightWireBridge(activeMission()?.id, comps, ws) ||
-                              needsAndWireBridge(activeMission()?.id, comps, ws)
+                              needsAndWireBridge(activeMission()?.id, comps, ws) ||
+                        needsOrCoverWireBridge(activeMission()?.id, comps, ws)
                             );
                           })()}
                           fallback={
@@ -10107,6 +10112,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       return (
                         needsFirstLightWireBridge(activeMission()?.id, comps, ws) ||
                         needsAndWireBridge(activeMission()?.id, comps, ws) ||
+                        needsOrCoverWireBridge(activeMission()?.id, comps, ws) ||
                         needsMuxWireBridge(activeMission()?.id, comps, ws) ||
                         needsHalfAddWireBridge(activeMission()?.id, comps, ws) ||
                         needsFullAddAssemble(activeMission()?.id, comps, ws) ||
@@ -10191,6 +10197,17 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                           addWire(binding, segs.andToY);
                           setTool("select");
                           setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('Bridge wired A·B→AND→Y', localeId())));
+                        } else if (mid === "sf.or-cover") {
+                          const segs = orCoverBridgeSegments(comps);
+                          if (!segs) {
+                            setStatus(t("status.placeBetween", localeId()).replace("{what}", placeWhatCopy("OR", localeId())).replace("{a}", "A/B").replace("{b}", "Y"));
+                            return;
+                          }
+                          addWire(binding, segs.aToOr);
+                          addWire(binding, segs.bToOr);
+                          addWire(binding, segs.orToY);
+                          setTool("select");
+                          setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('Bridge wired A·B→OR→Y', localeId())));
                         } else if (mid === "sf.mux21") {
                           const segs = muxBridgeSegments(comps);
                           if (!segs) {
@@ -11315,6 +11332,43 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       for (const w of plan.wires) addWire(binding, w);
                       setTool("select");
                       setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('AND gate wired', localeId())));
+                    } else if (mid === "sf.or-cover") {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      let plan = orCoverTextbookPlan(comps);
+                      if (!plan) { setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy('A/B and Y', localeId()))); return; }
+                      for (const p of plan.places) {
+                        placeComponent(binding, p.typeId, { x: p.x, y: p.y });
+                      }
+                      // Yjs/place can lag one tick — re-list and force OR if missing
+                      let comps2 = listComponents(binding).map((c) => ({
+                        id: String(c.id),
+                        typeId: c.typeId,
+                        x: c.x,
+                        y: c.y,
+                        label: c.label}));
+                      if (!comps2.some((c) => c.typeId === "C-OR") && plan.places[0]) {
+                        const p0 = plan.places[0]!;
+                        placeComponent(binding, "C-OR", { x: p0.x, y: p0.y });
+                        comps2 = listComponents(binding).map((c) => ({
+                          id: String(c.id),
+                          typeId: c.typeId,
+                          x: c.x,
+                          y: c.y,
+                          label: c.label}));
+                      }
+                      if (!comps2.some((c) => c.typeId === "C-OR")) {
+                        setStatus(t("status.couldNotPlaceAnd", localeId()));
+                        return;
+                      }
+                      plan = orCoverTextbookPlan(comps2);
+                      if (!plan) return;
+                      for (const w of plan.wires) addWire(binding, w);
+                      setTool("select");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('OR gate wired', localeId())));
                     } else if (mid === "sf.mux21") {
                       if (!getPredictionLocked()) {
                         setPredDraft({ Y: "0" });

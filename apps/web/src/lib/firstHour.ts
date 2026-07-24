@@ -171,6 +171,8 @@ export function recommendedPlaceType(
       if (countType(components, "C-MUX2") < 1) return "C-MUX2";
       return null;
     }
+    case "sf.or-cover":
+      return countType(components, "C-OR") >= 1 ? null : "C-OR";
     case "sf.rom-lut": {
       const hasXor = countType(components, "C-XOR") >= 1;
       const hasCode = countType(components, "C-CODE") >= 1;
@@ -424,6 +426,9 @@ export function scaffoldMissingTaughtGate(
       countType(components, "C-OR") < 1 ||
       countType(components, "C-MUX2") < 1
     );
+  }
+  if (mission.id === "sf.or-cover") {
+    return countType(components, "C-OR") < 1;
   }
   if (mission.id === "sf.reg-hold") {
     return countType(components, "C-REGISTER") < 1;
@@ -690,6 +695,14 @@ export function needsBuildRescue(opts: {
     if (!x || !o || !m) return true;
     if ((opts.wireCount ?? 0) < 8) return true;
   }
+  if (mid === "sf.or-cover") {
+    if (
+      opts.components.filter((c) => c.typeId === "C-INPUT").length >= 2 &&
+      opts.components.some((c) => isLampOutputType(c.typeId)) &&
+      (!opts.components.some((c) => c.typeId === "C-OR") || (opts.wireCount ?? 0) < 3)
+    )
+      return true;
+  }
   if (mid === "sf.kmap2") {
     if (!opts.blueprintComplete) return true;
   }
@@ -829,6 +842,9 @@ export function shouldArmWireAfterPlace(
       (placedTypeId === "C-XOR" || placedTypeId === "C-OR" || placedTypeId === "C-MUX2")
     );
   }
+  if (mission.id === "sf.or-cover") {
+    return countType(board, "C-OR") >= 1 && placedTypeId === "C-OR";
+  }
   if (mission.id === "sf.sr-nor") {
     return countType(board, "C-NOR") >= 2 && placedTypeId === "C-NOR";
   }
@@ -959,6 +975,9 @@ export function shouldArmWireAfterPlace(
       countType(board, "C-OR") >= 1 &&
       countType(board, "C-MUX2") >= 1;
     return ready && ["C-XOR", "C-OR", "C-MUX2"].includes(placedTypeId);
+  }
+  if (mission.id === "sf.or-cover") {
+    return countType(board, "C-OR") >= 1 && placedTypeId === "C-OR";
   }
   if (mission.id === "sf.reg-hold") {
     return countType(board, "C-REGISTER") >= 1 && placedTypeId === "C-REGISTER";
@@ -1732,6 +1751,91 @@ export function needsCoreLabSum(
   coreLabOk: boolean,
 ): boolean {
   return missionId === "sf.rv32i-sum" && !coreLabOk;
+}
+
+
+/** OR-cover living lab: single OR replaces three minterms (A∨B). */
+export function needsOrCoverWireBridge(
+  missionId: string | null | undefined,
+  components: WireBridgeComp[],
+  wires: WireBridgeWire[],
+): boolean {
+  if (missionId !== "sf.or-cover") return false;
+  const inputs = components.filter((c) => c.typeId === "C-INPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
+  const ors = components.filter((c) => c.typeId === "C-OR");
+  if (inputs.length < 2 || outs.length < 1 || ors.length < 1) return false;
+  return wires.length < 3;
+}
+
+/** A→OR.a, B→OR.b, OR.y→Y */
+export function orCoverBridgeSegments(
+  components: WireBridgeComp[],
+): { aToOr: { x: number; y: number }[]; bToOr: { x: number; y: number }[]; orToY: { x: number; y: number }[] } | null {
+  const inputs = components.filter((c) => c.typeId === "C-INPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
+  const ors = components.filter((c) => c.typeId === "C-OR");
+  if (inputs.length < 2 || !outputs.length || !ors.length) return null;
+  const byLabel = (lab: string) =>
+    inputs.find((c) => (c.label || "").toUpperCase() === lab);
+  const a = byLabel("A") ?? inputs.slice().sort((p, q) => p.y - q.y)[0]!;
+  const b =
+    byLabel("B") ??
+    inputs.filter((c) => c.id !== a.id).slice().sort((p, q) => p.y - q.y)[0]!;
+  const y =
+    outputs.find((c) => (c.label || "").toUpperCase() === "Y") ??
+    outputs.slice().sort((p, q) => q.x - p.x)[0]!;
+  const or = ors[0]!;
+  const pin = (c: WireBridgeComp, dx: number, dy: number) => ({ x: c.x + dx, y: c.y + dy });
+  return {
+    aToOr: [pin(a, 48, 16), pin(or, 0, 12)],
+    bToOr: [pin(b, 48, 16), pin(or, 0, 28)],
+    orToY: [pin(or, 48, 20), pin(y, 0, 16)],
+  };
+}
+
+export function needsOrCoverAssemble(
+  missionId: string | null | undefined,
+  components: WireBridgeComp[],
+  wires: WireBridgeWire[],
+): boolean {
+  if (missionId !== "sf.or-cover") return false;
+  if (components.filter((c) => c.typeId === "C-INPUT").length < 2) return false;
+  if (!components.some((c) => isLampOutputType(c.typeId))) return false;
+  if (!components.some((c) => c.typeId === "C-OR")) return true;
+  return wires.length < 3;
+}
+
+export function orCoverTextbookPlan(components: WireBridgeComp[]): {
+  places: { typeId: string; x: number; y: number }[];
+  wires: { x: number; y: number }[][];
+} | null {
+  const inputs = components.filter((c) => c.typeId === "C-INPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
+  if (inputs.length < 2 || !outputs.length) return null;
+  const byLabel = (lab: string) =>
+    inputs.find((c) => (c.label || "").toUpperCase() === lab);
+  const a = byLabel("A") ?? inputs.slice().sort((p, q) => p.y - q.y)[0]!;
+  const b =
+    byLabel("B") ??
+    inputs.filter((c) => c.id !== a.id).slice().sort((p, q) => p.y - q.y)[0]!;
+  const y =
+    outputs.find((c) => (c.label || "").toUpperCase() === "Y") ??
+    outputs.slice().sort((p, q) => q.x - p.x)[0]!;
+  const ors = components.filter((c) => c.typeId === "C-OR");
+  const places: { typeId: string; x: number; y: number }[] = [];
+  if (!ors.length) places.push({ typeId: "C-OR", x: 300, y: 180 });
+  const or = ors[0] ?? { id: "or", typeId: "C-OR", x: 300, y: 180 };
+  const pin = (c: { x: number; y: number }, dx: number, dy: number) => ({
+    x: c.x + dx,
+    y: c.y + dy,
+  });
+  const wires = [
+    [pin(a, 48, 16), pin(or, 0, 12)],
+    [pin(b, 48, 16), pin(or, 0, 28)],
+    [pin(or, 48, 20), pin(y, 0, 16)],
+  ];
+  return { places, wires };
 }
 
 export function needsAluOrAssemble(
