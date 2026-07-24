@@ -33,6 +33,7 @@ describe("spine progress line anchors Living Device", () => {
       { certificationComplete: true, locale: "en" },
     );
     expect(mid).toMatch(/beat 2\/3/);
+    expect(mid).toMatch(/encode|decode|memory|select/i);
     expect(mid).toMatch(/Living Device/i);
   });
 });

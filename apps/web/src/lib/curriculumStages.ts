@@ -323,17 +323,23 @@ export function stageProgressSummary(
   const currentRequiredDone = req.filter((id) => done.has(id)).length;
   const n = CURRICULUM_STAGES.length;
   const beat = labBeatProgress(current, completed);
+  const themeEn = current ? labBeatHint(current, beat?.beat ?? 1, "en") : null;
+  const themePt = current ? labBeatHint(current, beat?.beat ?? 1, "pt-BR") : null;
   const beatEn = beat
     ? beat.stepInBeat >= beat.beatSize &&
       current!.labPath.every((id) => done.has(id))
       ? ` · beats complete · Living Device`
-      : ` · beat ${beat.beat}/${beat.beats} · Living Device`
+      : themeEn
+        ? ` · beat ${beat.beat}/${beat.beats} · ${themeEn} · Living Device`
+        : ` · beat ${beat.beat}/${beat.beats} · Living Device`
     : "";
   const beatPt = beat
     ? beat.stepInBeat >= beat.beatSize &&
       current!.labPath.every((id) => done.has(id))
       ? ` · batidas ok · Dispositivo Vivo`
-      : ` · batida ${beat.beat}/${beat.beats} · Dispositivo Vivo`
+      : themePt
+        ? ` · batida ${beat.beat}/${beat.beats} · ${themePt} · Dispositivo Vivo`
+        : ` · batida ${beat.beat}/${beat.beats} · Dispositivo Vivo`
     : "";
   const label = current
     ? locale === "pt-BR"
@@ -484,12 +490,18 @@ export function spineProgressLine(
   }
   const n = CURRICULUM_STAGES.length;
   const beat = labBeatProgress(s.current, completed);
+  const theme =
+    beat == null ? null : labBeatHint(s.current, beat.beat, loc === "pt-BR" ? "pt-BR" : "en");
   const beatBit =
     beat == null
       ? ""
       : loc === "pt-BR"
-        ? ` · batida ${beat.beat}/${beat.beats}`
-        : ` · beat ${beat.beat}/${beat.beats}`;
+        ? theme
+          ? ` · batida ${beat.beat}/${beat.beats} · ${theme}`
+          : ` · batida ${beat.beat}/${beat.beats}`
+        : theme
+          ? ` · beat ${beat.beat}/${beat.beats} · ${theme}`
+          : ` · beat ${beat.beat}/${beat.beats}`;
   return loc === "pt-BR"
     ? `Cert ${certDone}/${certTotal} · Estágio ${s.current.index}/${n} · ${s.currentRequiredDone}/${s.currentRequiredTotal} obrigatórios${beatBit} · ${board}`
     : `Cert ${certDone}/${certTotal} · Stage ${s.current.index}/${n} · ${s.currentRequiredDone}/${s.currentRequiredTotal} required${beatBit} · ${board}`;
