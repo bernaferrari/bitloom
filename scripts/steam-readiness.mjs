@@ -730,6 +730,7 @@ try {
     "apps/web/src/lib/hierarchyNeedModulesInviteContract.test.ts",
     "apps/web/src/lib/supportFaqHierarchyInviteContract.test.ts",
     "apps/web/src/lib/livingDemandOptionalNudgeContract.test.ts",
+    "apps/web/src/lib/pathIsaSkinHonestyContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

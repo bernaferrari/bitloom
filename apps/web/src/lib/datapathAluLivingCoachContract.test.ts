@@ -17,7 +17,7 @@ describe("datapath ALU/cmp/regfile coaches name Living Device", () => {
     expect(t("coach.seq10", "en")).toMatch(/Living Device|Mealy|state/i);
     expect(t("coach.cacheHit", "en")).toMatch(/Living Device|valid|tag|miss/i);
     expect(t("path.chooseToast", "en")).toMatch(/Living Device|factory|ISA/i);
-    expect(t("path.isaSkinLine", "en")).toMatch(/Living Device|ISA|demand/i);
+    expect(t("path.isaSkinLine", "en")).toMatch(/Living Device|ISA|honesty|demand|reasoning/i);
     expect(t("coach.aluBit", "pt-BR")).toMatch(/Dispositivo Vivo|OP/i);
     expect(t("coach.regfilePick", "pt-BR")).toMatch(/Dispositivo Vivo|SEL/i);
   });
