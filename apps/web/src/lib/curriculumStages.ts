@@ -68,8 +68,8 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     index: 2,
     title: "Sequential & timing",
     blurb: "State, edges, counters, UART sample, timing contracts. Living Device still shows the clocks and lamps.",
-    narrative: "Lab 2 — Time is a wire: binary count, Gray (one-bit flips), rising-edge pulse on Living Device, traffic-phase decode on Living Device, one-hot SAFE check, Mealy 10-detector, NOR SR latch, JK universal FF, capture window, setup/hold contract, two-flop async sync, then sample serial bits into a shift chain. State machines earn the right to talk off-chip on Living Device.",
-    labPath: ["sf.counter4", "sf.gray2", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.uart-shift"],
+    narrative: "Lab 2 — Time is a wire: binary count, Gray (one-bit flips), one-hot ring rotate, rising-edge pulse on Living Device, traffic-phase decode on Living Device, one-hot SAFE check, Mealy 10-detector, NOR SR latch, JK universal FF, capture window, setup/hold contract, two-flop async sync, then sample serial bits into a shift chain. State machines earn the right to talk off-chip on Living Device.",
+    labPath: ["sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.uart-shift"],
     bossId: "sf.uart-shift",
     capsuleIds: [
       "sf.reg-hold",
@@ -93,7 +93,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
       "sf.fsm-toggle",
       "sf.fsm-door",
     ],
-    requiredIds: ["sf.counter4", "sf.gray2", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.uart-shift"],
+    requiredIds: ["sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.uart-shift"],
   },
   {
     id: "width",

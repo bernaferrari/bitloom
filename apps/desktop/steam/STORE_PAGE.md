@@ -32,7 +32,7 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
 ## Automated green (repo — not a substitute for Steamworks)
 
-- [x] `pnpm gate1:smoke` — cert + full teaching spine (**1076+ files / 1779+ tests**, tip + review-killer contracts)
+- [x] `pnpm gate1:smoke` — cert + full teaching spine (**1076+ files / 1780+ tests**, tip + review-killer contracts)
 - [x] Offline cold start / blink seed path covered in browser + unit smoke
 - [x] Stuck/seed rescue + Esc pause + local backup controls in product
 - [x] Crash JSONL path documented (`SUPPORT_FAQ.md`, `STEAM_RUN.md`)

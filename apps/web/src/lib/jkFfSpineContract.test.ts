@@ -16,6 +16,7 @@ const prior = [
   "sf.shift2",
   "sf.counter4",
   "sf.gray2",
+  "sf.ring3",
   "sf.edge-rise",
   "sf.traffic",
   "sf.mutex-light",
@@ -28,6 +29,7 @@ describe("living jk-ff on sequential spine (MIT universal FF pedagogy)", () => {
     expect(st.labPath).toEqual([
       "sf.counter4",
       "sf.gray2",
+      "sf.ring3",
       "sf.edge-rise",
       "sf.traffic",
       "sf.mutex-light",

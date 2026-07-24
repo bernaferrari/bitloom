@@ -18,6 +18,7 @@ const afterEdge = [
   "sf.shift2",
   "sf.counter4",
   "sf.gray2",
+  "sf.ring3",
   "sf.edge-rise",
 ];
 
@@ -29,6 +30,7 @@ describe("living setup-live on sequential spine (MIT timing pedagogy)", () => {
     expect(st.labPath).toEqual([
       "sf.counter4",
       "sf.gray2",
+      "sf.ring3",
       "sf.edge-rise",
       "sf.traffic",
       "sf.mutex-light",

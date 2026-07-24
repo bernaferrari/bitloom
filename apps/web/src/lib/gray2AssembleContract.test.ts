@@ -47,7 +47,8 @@ describe("sf.gray2 stage-2 assemble", () => {
       "sf.counter4",
       "sf.gray2",
     ];
-    expect(nextLabPathStep(done, "sf.gray2")).toBe("sf.edge-rise");
+    expect(nextLabPathStep(done, "sf.gray2")).toBe("sf.ring3");
+    expect(nextLabPathStep([...done, "sf.ring3"], "sf.ring3")).toBe("sf.edge-rise");
   });
 
   it("UI", () => {

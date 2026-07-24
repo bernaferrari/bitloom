@@ -28,6 +28,7 @@ const seqPath = [
   "sf.shift2",
   "sf.counter4",
   "sf.gray2",
+  "sf.ring3",
   "sf.edge-rise",
   "sf.traffic",
   "sf.mutex-light",

@@ -17,6 +17,7 @@ const prior = [
   "sf.shift2",
   "sf.counter4",
   "sf.gray2",
+  "sf.ring3",
   "sf.edge-rise",
   "sf.traffic",
 ];
@@ -27,6 +28,7 @@ describe("living mutex-light on sequential spine (MIT one-hot pedagogy)", () => 
     expect(st.labPath).toEqual([
       "sf.counter4",
       "sf.gray2",
+      "sf.ring3",
       "sf.edge-rise",
       "sf.traffic",
       "sf.mutex-light",

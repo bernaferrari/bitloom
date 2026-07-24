@@ -25,6 +25,7 @@ describe("living edge-rise on sequential spine (MIT edge pedagogy)", () => {
     expect(st.labPath).toEqual([
       "sf.counter4",
       "sf.gray2",
+      "sf.ring3",
       "sf.edge-rise",
       "sf.traffic",
       "sf.mutex-light",
@@ -37,7 +38,8 @@ describe("living edge-rise on sequential spine (MIT edge pedagogy)", () => {
       "sf.uart-shift",
     ]);
     expect(st.requiredIds).toContain("sf.edge-rise");
-    expect(nextLabPathStep(open, "sf.gray2")).toBe("sf.edge-rise");
+    expect(nextLabPathStep(open, "sf.gray2")).toBe("sf.ring3");
+    expect(nextLabPathStep([...open, "sf.ring3"], "sf.ring3")).toBe("sf.edge-rise");
     expect(nextLabPathStep([...open, "sf.edge-rise"], "sf.edge-rise")).toBe(
       "sf.traffic",
     );

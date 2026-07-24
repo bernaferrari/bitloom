@@ -83,6 +83,7 @@ describe("sf.gray2 sequential lab clear", () => {
       ] as never[],
     );
     expect(r.ok, r.message).toBe(true);
-    expect(nextLabPathStep([...seqOpen, "sf.gray2"], "sf.gray2")).toBe("sf.edge-rise");
+    expect(nextLabPathStep([...seqOpen, "sf.gray2"], "sf.gray2")).toBe("sf.ring3");
+    expect(nextLabPathStep([...seqOpen, "sf.gray2", "sf.ring3"], "sf.ring3")).toBe("sf.edge-rise");
   });
 });

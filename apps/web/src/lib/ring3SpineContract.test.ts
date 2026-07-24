@@ -1,19 +1,66 @@
-
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
+import { CURRICULUM_STAGES, nextLabPathStep } from "./curriculumStages";
+import { seedForMissionId } from "./missionSeed";
+import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 import { needsRing3Assemble, ring3TextbookPlan, hasPrimaryAssembleCoach } from "./firstHour";
 import { missionById } from "./missions";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 const appCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
 const appAll = app + "\n" + appCoach;
 
+const prior = [
+  ...CERTIFICATION_CAPSULE_IDS,
+  "sf.alu-or",
+  "sf.or-cover",
+  "sf.kmap2",
+  "sf.pla-sop",
+  "sf.pri-enc",
+  "sf.dec24",
+  "sf.rom-lut",
+  "sf.shift2",
+  "sf.counter4",
+  "sf.gray2",
+];
 
-describe("Ring of three elective stranger surface", () => {
+describe("living ring3 on sequential spine (MIT one-hot state pedagogy)", () => {
+  it("places one-hot ring after Gray and before edge-rise", () => {
+    const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
+    expect(st.labPath).toEqual([
+      "sf.counter4",
+      "sf.gray2",
+      "sf.ring3",
+      "sf.edge-rise",
+      "sf.traffic",
+      "sf.mutex-light",
+      "sf.seq-10",
+      "sf.sr-nor",
+      "sf.jk-ff",
+      "sf.setup-live",
+      "sf.setup-hold",
+      "sf.two-ff",
+      "sf.uart-shift",
+    ]);
+    expect(st.requiredIds).toContain("sf.ring3");
+    expect(nextLabPathStep(prior, "sf.gray2")).toBe("sf.ring3");
+    expect(nextLabPathStep([...prior, "sf.ring3"], "sf.ring3")).toBe(
+      "sf.edge-rise",
+    );
+
+    const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.ring3")!;
+    expect(cap.scaffold).toBe("living");
+    expect(cap.domainId).toBe("sequential_timing");
+    expect(cap.goal).toMatch(/one-hot|ring|rotate|100/i);
+    expect(`${cap.desire} ${cap.blurb}`).toMatch(/Living Device/i);
+    expect(seedForMissionId("sf.ring3")).toBe("ring3");
+    expect(cap.rows.some((r) => r.out.Q0 === "1")).toBe(true);
+  });
+
   it("mission + coach assemble plan exist", () => {
     expect(missionById("sf.ring3")?.seed).toBe("ring3");
     expect(hasPrimaryAssembleCoach("sf.ring3")).toBe(true);
