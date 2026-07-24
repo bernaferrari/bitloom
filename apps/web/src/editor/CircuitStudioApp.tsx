@@ -6418,8 +6418,8 @@ function inspectNode(node: string) {
       URL.revokeObjectURL(url);
       setStatus(t("status.svgDownloaded", localeId()));
       track({ type: "export", kind: "svg" });
-    } catch {
-      setStatus(t("status.svgFailed", localeId()));
+    } catch (err) {
+      setStatus(statusToolFailed("svg", err, localeId()));
     }
   }
 

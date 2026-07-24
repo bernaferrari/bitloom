@@ -18,10 +18,11 @@ describe("free play keeps MIT physics + Predict loop invitation", () => {
     expect(en).not.toBe(pt);
   });
 
-  it("SVG export failure has Living Device status key", () => {
+  it("SVG export failure surfaces Living Device honesty", () => {
     expect(t("status.svgFailed", "en")).toMatch(/Living Device|SVG/i);
     expect(t("status.svgFailed", "pt-BR")).toMatch(/Dispositivo Vivo|SVG/i);
+    expect(t("status.svgDownloaded", "en")).toMatch(/Living Device/i);
     const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/status\.svgFailed/);
+    expect(app).toMatch(/statusToolFailed\("svg"|status\.svgFailed/);
   });
 });
