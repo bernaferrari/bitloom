@@ -53,7 +53,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "crash",
     q: "Studio crashed or froze on Living Device?",
-    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl (share last lines only if filing a bug). Softlock reset is last resort and can clear mission rows — export a Settings backup before. After restart, reopen Support FAQ → Progress if seals look missing. Prefer Restore seed from Mission before wiping.",
+    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl (share last lines only if filing a bug). Softlock reset is last resort and can clear mission rows — export a Settings backup before. After restart, reopen Support FAQ → Progress if seals look missing. Prefer Restore seed from Mission before wiping. If oscillation was thrashing, kill free clocks before retrying Test.",
   },
   {
     id: "exam",
@@ -68,7 +68,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "mit",
     q: "Is this official MIT software on Living Device?",
-    a: "No. Signal Foundry aligns with public 6.1910-style topics on Living Device labs — combinational laws, sequential timing, memory hierarchy ideas, and a small CPU path. Loop: Predict → Test structure → Why on nets → Make Chip when the law is reusable. Not MIT credit, endorsement, or partnership. Coaches lead with the law before the fix step.",
+    a: "No. Signal Foundry aligns with public 6.1910-style topics on Living Device labs — combinational laws, sequential timing, memory hierarchy ideas, and a small CPU path. Loop: Predict → Test structure → Why on nets → Make Chip when the law is reusable. Not MIT credit, endorsement, or partnership. Coaches lead with the law before the fix step. Edge step and budget coaches teach setup/hold and area as real physics.",
   },
   {
     id: "pathChoice",
@@ -78,7 +78,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "achievements",
     q: "Do achievements need Steam online on Living Device?",
-    a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot. Softlock reset can clear progress rows; export a backup first. Toast links and Settings → Achievements open this FAQ when a row stays grey after a clear. Online Steam is optional for local unlocks.",
+    a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot. Softlock reset can clear progress rows; export a backup first. Toast links and Settings → Achievements open this FAQ when a row stays grey after a clear. Online Steam is optional for local unlocks. Mastery tracks sealed laws, not grind timers.",
   },
   {
     id: "language",
@@ -125,7 +125,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   crash: {
     q: "Studio travou ou crashou no Dispositivo Vivo?",
-    a: "Tente de novo primeiro — o estado do Dispositivo Vivo costuma continuar local. No desktop, userData/crashes.jsonl (compartilhe só as últimas linhas se for bug). Reset de trava/softlock é último recurso e pode limpar missões — exporte backup em Ajustes antes. Depois de reiniciar, reabra FAQ → Progresso se selos sumirem. Prefira Restaurar placa inicial na Missão antes de apagar.",
+    a: "Tente de novo primeiro — o estado do Dispositivo Vivo costuma continuar local. No desktop, userData/crashes.jsonl (compartilhe só as últimas linhas se for bug). Reset de trava/softlock é último recurso e pode limpar missões — exporte backup em Ajustes antes. Depois de reiniciar, reabra FAQ → Progresso se selos sumirem. Prefira Restaurar placa inicial na Missão antes de apagar. Se oscilação estava em thrash, mate clocks livres antes de retentar o Teste.",
   },
   exam: {
     q: "Exame reprovado no Dispositivo Vivo?",
@@ -137,7 +137,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   mit: {
     q: "Isto é software oficial do MIT no Dispositivo Vivo?",
-    a: "Não. A Signal Foundry alinha tópicos no estilo público 6.1910 nos labs do Dispositivo Vivo — leis combinacionais, timing sequencial, ideias de hierarquia de memória e um caminho de CPU pequeno. Loop: Prever → Estrutura de teste → Por quê? nas redes → Make Chip quando a lei for reutilizável. Não é crédito, endosso ou parceria do MIT. Coaches começam pela lei antes do passo de correção.",
+    a: "Não. A Signal Foundry alinha tópicos no estilo público 6.1910 nos labs do Dispositivo Vivo — leis combinacionais, timing sequencial, ideias de hierarquia de memória e um caminho de CPU pequeno. Loop: Prever → Estrutura de teste → Por quê? nas redes → Make Chip quando a lei for reutilizável. Não é crédito, endosso ou parceria do MIT. Coaches começam pela lei antes do passo de correção. Passo de borda e coaches de orçamento ensinam setup/hold e área como física real.",
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",
@@ -145,7 +145,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   achievements: {
     q: "Conquistas precisam da Steam online no Dispositivo Vivo?",
-    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot. Reset de trava/softlock pode limpar linhas; exporte backup antes. Toasts e Ajustes → Conquistas abrem este FAQ quando uma linha fica cinza depois de um clear. Steam online é opcional para desbloqueios locais.",
+    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot. Reset de trava/softlock pode limpar linhas; exporte backup antes. Toasts e Ajustes → Conquistas abrem este FAQ quando uma linha fica cinza depois de um clear. Steam online é opcional para desbloqueios locais. Maestria rastreia leis seladas, não timers de grind.",
   },
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",

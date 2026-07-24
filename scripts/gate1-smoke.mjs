@@ -453,6 +453,8 @@ const tests = [
   "src/lib/whyDebugPredictLawPrefixContract.test.ts",
   "src/lib/supportFaqSoftlockExamPathEndgameDepthContract.test.ts",
   "src/lib/stuckSeqLawPrefixContract.test.ts",
+  "src/lib/supportFaqCrashMitAchievementsDepthContract.test.ts",
+  "src/lib/edgeCanvasBudgetLawPrefixContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
