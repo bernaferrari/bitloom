@@ -48,7 +48,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "progress",
     q: "Progress disappeared on Living Device?",
-    a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only. Living Device spine, sealed chips, and mission clears ride that store — another browser or private window looks empty. After restore, reopen Support FAQ if seals look missing; softlock reset is last resort.",
+    a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only. Living Device spine, sealed chips, and mission clears ride that store — another browser or private window looks empty. After restore, reopen Support FAQ if seals look missing; softlock reset is last resort. Prefer Restore seed from Mission before wiping a stuck board.",
   },
   {
     id: "crash",
@@ -63,7 +63,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "deck",
     q: "Steam Deck controls feel wrong on Living Device?",
-    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime. Living Device stays top-right; Demand Dial + Make Chip seal the factory loop. Map A=Test, B=Undo, Start=Pause in Steam Input. Keyboard: ? keymap; Esc closes panels. This FAQ lives in Settings too — open it from the controller hint bar anytime.",
+    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime. Living Device stays top-right; Demand Dial + Make Chip seal the factory loop. Map A=Test, B=Undo, Start=Pause in Steam Input. Keyboard: ? keymap; Esc closes panels. This FAQ lives in Settings too — open it from the controller hint bar anytime. Support FAQ → softlock if a lab feels stuck on Deck.",
   },
   {
     id: "mit",
@@ -121,7 +121,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   progress: {
     q: "Progresso sumiu no Dispositivo Vivo?",
-    a: "Baixe backup em Ajustes antes de limpeza do SO. Desktop guarda arquivos offline; web usa só este perfil do navegador. A trilha do Dispositivo Vivo, chips selados e clears de missão andam nesse store — outro navegador ou janela anônima parece vazio. Depois de restaurar, reabra o FAQ de Suporte se selos sumirem; reset de softlock é último recurso.",
+    a: "Baixe backup em Ajustes antes de limpeza do SO. Desktop guarda arquivos offline; web usa só este perfil do navegador. O eixo do Dispositivo Vivo, chips selados e clears de missão andam nesse store — outro navegador ou janela anônima parece vazio. Depois de restaurar, reabra o FAQ de Suporte se selos sumirem; reset de trava/softlock é último recurso. Prefira Restaurar placa inicial na Missão antes de apagar uma placa travada.",
   },
   crash: {
     q: "Studio travou ou crashou no Dispositivo Vivo?",
@@ -133,7 +133,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   deck: {
     q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
-    a: "Ajustes → conforto Deck (alvos maiores), Reduzir movimento, Silenciar sino de clear. O Dispositivo Vivo fica no canto superior direito; demanda + Make Chip selam o loop de fábrica. Mapeie A=Testar, B=Desfazer, Start=Pausar no Steam Input. Teclado: ? para o mapa; Esc fecha painéis. Este FAQ também fica em Ajustes — abra pela barra de dica do controle a qualquer hora.",
+    a: "Ajustes → conforto Deck (alvos maiores), Reduzir movimento, Silenciar sino de clear. O Dispositivo Vivo fica no canto superior direito; demanda + Make Chip selam o loop de fábrica. Mapeie A=Testar, B=Desfazer, Start=Pausar no Steam Input. Teclado: ? para o mapa; Esc fecha painéis. Este FAQ também fica em Ajustes — abra pela barra de dica do controle a qualquer hora. FAQ de Suporte → trava se um lab parecer preso no Deck.",
   },
   mit: {
     q: "Isto é software oficial do MIT no Dispositivo Vivo?",
