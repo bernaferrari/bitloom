@@ -29,6 +29,7 @@ describe("living traffic phases on sequential spine (MIT FSM pedagogy)", () => {
       "sf.gray2",
       "sf.edge-rise",
       "sf.traffic",
+      "sf.mutex-light",
       "sf.seq-10",
       "sf.setup-live",
       "sf.setup-hold",
@@ -38,9 +39,9 @@ describe("living traffic phases on sequential spine (MIT FSM pedagogy)", () => {
     expect(st.requiredIds).toContain("sf.traffic");
     expect(nextLabPathStep(open, "sf.edge-rise")).toBe("sf.traffic");
     expect(nextLabPathStep([...open, "sf.traffic"], "sf.traffic")).toBe(
-      "sf.seq-10",
+      "sf.mutex-light",
     );
-    expect(nextLabPathStep([...open, "sf.traffic", "sf.seq-10"], "sf.seq-10")).toBe(
+    expect(nextLabPathStep([...open, "sf.traffic", "sf.mutex-light", "sf.seq-10"], "sf.seq-10")).toBe(
       "sf.setup-live",
     );
 

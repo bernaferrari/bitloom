@@ -291,7 +291,7 @@ export function machineForMission(missionId: string | null | undefined): FsmMach
   if (missionId === "sf.fsm-door") return "door";
   if (missionId === "sf.fsm-toggle") return "toggle";
   if (missionId === "sf.seq-10") return "seq10";
-  if (missionId === "sf.traffic") return "traffic";
+  if (missionId === "sf.traffic" || missionId === "sf.mutex-light") return "traffic";
   return null;
 }
 

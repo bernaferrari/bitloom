@@ -22,18 +22,18 @@ describe("sf.setup-hold timing desk", () => {
     expect(st.labPath).toContain("sf.setup-live");
     expect(st.labPath[2]).toBe("sf.edge-rise");
     expect(st.labPath[3]).toBe("sf.traffic");
-    expect(st.labPath[5]).toBe("sf.setup-live");
-    expect(st.labPath[6]).toBe("sf.setup-hold");
+    expect(st.labPath[6]).toBe("sf.setup-live");
+    expect(st.labPath[7]).toBe("sf.setup-hold");
     expect(nextLabPathStep(open, "sf.gray2")).toBe("sf.edge-rise");
     expect(nextLabPathStep([...open, "sf.edge-rise"], "sf.edge-rise")).toBe(
       "sf.traffic",
     );
     expect(
       nextLabPathStep([...open, "sf.edge-rise", "sf.traffic"], "sf.traffic"),
-    ).toBe("sf.seq-10");
+    ).toBe("sf.mutex-light");
     expect(
       nextLabPathStep(
-        [...open, "sf.edge-rise", "sf.traffic", "sf.seq-10", "sf.setup-live"],
+        [...open, "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.setup-live"],
         "sf.setup-live",
       ),
     ).toBe("sf.setup-hold");
@@ -61,10 +61,10 @@ describe("sf.setup-hold timing desk", () => {
 
   it("next after setup-hold is two-ff then uart-shift boss", () => {
     expect(
-      nextLabPathStep([...open, "sf.edge-rise", "sf.traffic", "sf.seq-10", "sf.setup-live", "sf.setup-hold"], "sf.setup-hold"),
+      nextLabPathStep([...open, "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.setup-live", "sf.setup-hold"], "sf.setup-hold"),
     ).toBe("sf.two-ff");
     expect(
-      nextLabPathStep([...open, "sf.edge-rise", "sf.traffic", "sf.seq-10", "sf.setup-live", "sf.setup-hold", "sf.two-ff"], "sf.two-ff"),
+      nextLabPathStep([...open, "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.setup-live", "sf.setup-hold", "sf.two-ff"], "sf.two-ff"),
     ).toBe("sf.uart-shift");
   });
 });

@@ -15,6 +15,7 @@ const throughRv = [
   "sf.gray2",
   "sf.edge-rise",
   "sf.traffic",
+  "sf.mutex-light",
   "sf.seq-10",
   "sf.setup-live",
   "sf.setup-hold",

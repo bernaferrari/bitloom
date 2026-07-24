@@ -28,6 +28,7 @@ describe("living setup-live on sequential spine (MIT timing pedagogy)", () => {
       "sf.gray2",
       "sf.edge-rise",
       "sf.traffic",
+      "sf.mutex-light",
       "sf.seq-10",
       "sf.setup-live",
       "sf.setup-hold",
@@ -36,9 +37,10 @@ describe("living setup-live on sequential spine (MIT timing pedagogy)", () => {
     ]);
     expect(st.requiredIds).toContain("sf.setup-live");
     expect(nextLabPathStep(afterEdge, "sf.edge-rise")).toBe("sf.traffic");
-    expect(nextLabPathStep(afterTraffic, "sf.traffic")).toBe("sf.seq-10");
+    expect(nextLabPathStep(afterTraffic, "sf.traffic")).toBe("sf.mutex-light");
+    expect(nextLabPathStep([...afterTraffic, "sf.mutex-light"], "sf.mutex-light")).toBe("sf.seq-10");
     expect(
-      nextLabPathStep([...afterTraffic, "sf.seq-10", "sf.setup-live"], "sf.setup-live"),
+      nextLabPathStep([...afterTraffic, "sf.mutex-light", "sf.seq-10", "sf.setup-live"], "sf.setup-live"),
     ).toBe("sf.setup-hold");
 
     const live = SIGNAL_FOUNDRY.find((c) => c.id === "sf.setup-live")!;

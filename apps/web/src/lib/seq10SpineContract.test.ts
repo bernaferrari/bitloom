@@ -26,6 +26,7 @@ describe("living seq-10 Mealy detector on sequential spine (MIT FSM pedagogy)", 
       "sf.gray2",
       "sf.edge-rise",
       "sf.traffic",
+      "sf.mutex-light",
       "sf.seq-10",
       "sf.setup-live",
       "sf.setup-hold",
@@ -33,8 +34,8 @@ describe("living seq-10 Mealy detector on sequential spine (MIT FSM pedagogy)", 
       "sf.uart-shift",
     ]);
     expect(st.requiredIds).toContain("sf.seq-10");
-    expect(nextLabPathStep(prior, "sf.traffic")).toBe("sf.seq-10");
-    expect(nextLabPathStep([...prior, "sf.seq-10"], "sf.seq-10")).toBe(
+    expect(nextLabPathStep(prior, "sf.traffic")).toBe("sf.mutex-light");
+    expect(nextLabPathStep([...prior, "sf.mutex-light", "sf.seq-10"], "sf.seq-10")).toBe(
       "sf.setup-live",
     );
 
