@@ -16164,6 +16164,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                                   <div class="opacity-85" data-research-lock-tip-blurb>
                                     {(node.requires || []).length ? (node.requires || []).join(" · ") + " · " : ""}{t("research.lockTipBlurb", localeId())}
                                   </div>
+                                  <button
+                                    type="button"
+                                    class="cs-btn cs-btn--xs mt-1 w-full"
+                                    data-research-lock-support-faq
+                                    onClick={() => {
+                                      setSettingsSupportOpen(true);
+                                      setSettingsOpen(true);
+                                      setStatus(t("status.openSupportFaq", localeId()));
+                                      queueMicrotask(() => {
+                                        try {
+                                          document
+                                            .querySelector<HTMLElement>("[data-settings-support]")
+                                            ?.scrollIntoView({ block: "nearest" });
+                                          document
+                                            .querySelector<HTMLElement>('[data-support-faq="progress"]')
+                                            ?.scrollIntoView({ block: "nearest" });
+                                        } catch {
+                                          /* */
+                                        }
+                                      });
+                                    }}
+                                  >
+                                    {t("research.lockSupport", localeId())}
+                                  </button>
                                 </div>
                               </Show>
                             </div>
@@ -16176,7 +16200,14 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                                 variant="soft"
                                 data-research-do={node.id}
                                 disabled={locked()}
-                                title={locked() ? `Requires ${(node.requires || []).join(", ") || "earlier research"}` : undefined}
+                                title={
+                                  locked()
+                                    ? t("research.requiresTitle", localeId()).replace(
+                                        "{list}",
+                                        (node.requires || []).join(", ") || t("research.earlier", localeId()),
+                                      )
+                                    : undefined
+                                }
                                 onClick={() => doResearch(node.id)}
                               >{t("research.do", localeId())}</Button>
                             </Show>

@@ -120,6 +120,9 @@ export type MessageKey =
   | "status.relatedLockedTip"
   | "research.lockTipGoal"
   | "research.lockTipBlurb"
+  | "research.lockSupport"
+  | "research.requiresTitle"
+  | "research.earlier"
   | "stage.requiredTip"
   | "code.tip"
   | "analytics.tip"
@@ -3500,6 +3503,9 @@ const en: Record<MessageKey, string> = {
   "rail.backToQuest": "Back to Quest · Living Device path",
   "rail.placeTrafficFsm": "Place traffic FSM factory · Living Device shows state lamps",
   "research.lockTipBlurb": "Requires earlier research. Spine gates depth so Living Device factories stay honest.",
+  "research.lockSupport": "Support FAQ · research lock on Living Device",
+  "research.requiresTitle": "Requires {list} · Living Device spine",
+  "research.earlier": "earlier research",
   "research.tip": "Research spends stars to unlock factories. Locked nodes need prerequisites — hover the dim chips for why. Living Device still runs physics.",
   "research.supportFaq": "Support FAQ · Research spine on Living Device",
   "spine.nextExplainTip": "Next is EXPLAIN — open Mission notes / blueprint. Wiring alone is not the whole Living Device lab.",
@@ -5392,6 +5398,9 @@ const ptBR: Record<MessageKey, string> = {
   "rail.backToQuest": "Voltar à Missão · caminho do Dispositivo Vivo",
   "rail.placeTrafficFsm": "Colocar fábrica FSM de trânsito · o Dispositivo Vivo mostra lâmpadas de estado",
   "research.lockTipBlurb": "Exige pesquisa anterior. O eixo limita a profundidade para as fábricas do Dispositivo Vivo ficarem honestas.",
+  "research.lockSupport": "FAQ de Suporte · trava de pesquisa no Dispositivo Vivo",
+  "research.requiresTitle": "Exige {list} · eixo do Dispositivo Vivo",
+  "research.earlier": "pesquisa anterior",
   "research.tip": "Pesquisa gasta estrelas para liberar fábricas. Nós travados pedem pré-requisitos — passe o cursor nos chips apagados para o porquê. O Dispositivo Vivo ainda roda a física.",
   "research.supportFaq": "FAQ de Suporte · eixo de pesquisa no Dispositivo Vivo",
   "spine.nextExplainTip": "Próximo é EXPLICAR — abra notas Missão / esqueleto. Só fiação não fecha o lab do Dispositivo Vivo.",
