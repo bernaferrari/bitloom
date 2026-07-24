@@ -53,12 +53,12 @@ const EN: SupportFaqItem[] = [
   {
     id: "crash",
     q: "Studio crashed or froze on Living Device?",
-    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl (share last lines only if filing a bug). Softlock reset is last resort; export a backup when Studio opens, then reopen the MIT lab beat.",
+    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl (share last lines only if filing a bug). Softlock reset is last resort and can clear mission rows — export a Settings backup before. After restart, reopen Support FAQ → Progress if seals look missing.",
   },
   {
     id: "exam",
     q: "Exam failed on Living Device?",
-    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Delayed retrieval waits on purpose (MIT spacing), not FOMO.",
+    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Transfer quizzes and delayed retrieval check depth later; this FAQ and Home Support stay available after a fail.",
   },
   {
     id: "deck",
@@ -73,7 +73,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "pathChoice",
     q: "What happens after the Gate-1 exam on Living Device?",
-    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — not a permanent lock. Path transfer quizzes and delayed retrieval check the new depth; Home Support FAQ stays available if the rail feels blank after Gate-1.",
+    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — not a permanent lock. Path transfer quizzes and delayed retrieval check the new depth; Support FAQ on Home stays if the rail feels empty after Gate-1. You can switch paths later without wiping sealed chips.",
   },
   {
     id: "achievements",
@@ -98,7 +98,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "emptyEndgame",
     q: "Spine done — now what on Living Device?",
-    a: "Teaching spine done is not the end — electives, architecture, free play, and Make Chip stay open on Living Device. Empty endgame kills reviews; pick a path or elective when ready. Support FAQ → path choice if free-play feels blank.",
+    a: "Teaching spine done is not the end — electives, architecture, free play, and Make Chip stay open on Living Device. Empty endgame kills reviews; pick a path or elective when ready. Support FAQ → path choice if free-play feels blank. Export a backup before long free-play sessions.",
   },
 ];
 
@@ -125,11 +125,11 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   crash: {
     q: "Studio travou ou crashou no Dispositivo Vivo?",
-    a: "Tente de novo primeiro — o estado da placa do Dispositivo Vivo costuma continuar local. No desktop há userData/crashes.jsonl (compartilhe só as últimas linhas se abrir bug). Reset de trava/softlock é último recurso; exporte backup quando o Studio abrir e reabra a batida MIT.",
+    a: "Tente de novo primeiro — o estado do Dispositivo Vivo costuma continuar local. No desktop, userData/crashes.jsonl (compartilhe só as últimas linhas se for bug). Reset de softlock é último recurso e pode limpar missões — exporte backup em Ajustes antes. Depois de reiniciar, reabra FAQ → Progresso se selos sumirem.",
   },
   exam: {
     q: "Exame reprovado no Dispositivo Vivo?",
-    a: "É selo de prontidão, não trava dura. Tente de novo, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo no mapa de falha, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Recuperação espaçada espera de propósito (espaçamento MIT), não é FOMO.",
+    a: "É um selo de prontidão, não trava dura. Refaça, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo no mapa de falha, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Quizzes de transferência e recuperação espaçada checam profundidade depois; este FAQ e o Suporte do Início continuam após uma falha.",
   },
   deck: {
     q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
@@ -141,7 +141,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",
-    a: "Escolha um caminho de arquitetura (ou ofício lógico). Aprofunda labs no Dispositivo Vivo — não é trava permanente. Quizzes de transferência e recuperação espaçada checam a nova profundidade; o FAQ de Suporte no Início continua se o trilho parecer vazio após Gate-1.",
+    a: "Escolha um caminho de arquitetura (ou ofício lógico). Aprofunda labs no Dispositivo Vivo — não é trava permanente. Quizzes de transferência e recuperação espaçada checam a nova profundidade; o FAQ de Suporte no Início continua se o trilho parecer vazio após Gate-1. Dá para trocar de caminho depois sem apagar chips selados.",
   },
   achievements: {
     q: "Conquistas precisam da Steam online no Dispositivo Vivo?",
@@ -161,7 +161,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora no Dispositivo Vivo?",
-    a: "Trilha de ensino concluída não é o fim — eletivas, arquitetura, jogo livre e Make Chip ficam abertos no Dispositivo Vivo. Fim vazio mata avaliações; escolha uma trilha ou eletiva quando quiser. FAQ de Suporte → escolha de trilha se o jogo livre parecer em branco.",
+    a: "Trilha de ensino concluída não é o fim — eletivas, arquitetura, jogo livre e Make Chip ficam abertos no Dispositivo Vivo. Fim vazio mata avaliações; escolha uma trilha ou eletiva quando quiser. FAQ de Suporte → escolha de trilha se o jogo livre parecer em branco. Exporte backup antes de sessões longas de jogo livre.",
   },
 };
 

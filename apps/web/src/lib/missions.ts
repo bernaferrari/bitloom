@@ -1804,41 +1804,41 @@ export function buildScaffoldHint(mission?: Mission | null): string {
     case "sf.code-and":
       return "Edit Code: change y = a into y = a and b. Ports stay wired — prove the table.";
     case "sf.cmos-inv":
-      return "Double-click NOT → CMOS depth. Name pMOS/nMOS paths, then lock prediction + Test.";
+      return "Law: complementary CMOS — pMOS up, nMOS down. Double-click NOT → name paths, lock prediction + Test.";
     case "sf.gate1-boss":
-      return "Boss living: build NAND (or AND→NOT). Clear truth, then Blueprint static finale.";
+      return "Law: NAND = NOT(A∧B). Boss living: build NAND (or AND→NOT). Clear truth, then Blueprint static finale.";
     case "sf.reg-hold":
-      return "Place REGISTER: D and CLK in, Q out. Q updates only on rising CLK.";
+      return "Law: Q⁺ = D on rising CLK. Place REGISTER: D and CLK in, Q out — holds between edges.";
     case "sf.shift-reg":
-      return "Place two registers: D→r0→r1, shared CLK. Labels r0/r1 or Q0/Q1.";
+      return "Law: chain D→Q each edge. Place two registers: D→r0→r1, shared CLK. Labels r0/r1 or Q0/Q1.";
     case "sf.fsm-toggle":
-      return "T-FF: XOR(T,Q) into REGISTER D, CLK on edge — Q toggles when T=1.";
+      return "Law: Q⁺ = T⊕Q. T-FF: XOR(T,Q) into REGISTER D, CLK on edge — Q toggles when T=1.";
     case "sf.timing-delay":
-      return "Place NOT between A and Y. Test structure samples before/after transport delay.";
+      return "Law: transport delay is not logic. Place NOT between A and Y; Test samples before/after delay.";
     case "sf.sr-nor":
-      return "Two NORs cross-coupled: S sets Q, R resets. Forbidden 11 — hold is 00.";
+      return "Law: S sets, R resets; forbid SR=11. Two NORs cross-coupled — hold is 00.";
     case "sf.edge-rise":
-      return "Edge not level: delay A in a REGISTER, Y = A AND NOT prev on the same cycle.";
+      return "Law: rising edge ≠ level. Delay A in a REGISTER; Y = A AND NOT prev on the same cycle.";
     case "sf.counter2":
-      return "Binary up-count: two regs, D0=NOT Q0, D1=Q0 XOR Q1, shared CLK.";
+      return "Law: binary +1 each edge. Two regs, D0=NOT Q0, D1=Q0 XOR Q1, shared CLK.";
     case "sf.counter4":
-      return "Nibble counter: four regs on CLK; each bit toggles when lower bits are 1.";
+      return "Law: bit k toggles when lower bits are 1. Four regs on CLK — nibble up-count.";
     case "sf.jk-ff":
-      return "JK universal bit: D=(J AND NOT Q) OR (NOT K AND Q) into REGISTER on CLK.";
+      return "Law: Q⁺ = J¬Q + ¬K Q. JK into REGISTER D on CLK — universal bit cell.";
     case "sf.traffic":
-      return "Decode lamps: G=NOT Q1 AND NOT Q0, Y=NOT Q1 AND Q0, R=Q1 (never two greens).";
+      return "Law: one-hot lamps from state. G=¬Q1¬Q0, Y=¬Q1 Q0, R=Q1 — never two greens.";
     case "sf.dec24":
-      return "One-hot: Y0=¬A¬B, Y1=A¬B, Y2=¬A B, Y3=A B — exactly one lamp.";
+      return "Law: one-hot decode. Y0=¬A¬B, Y1=A¬B, Y2=¬A B, Y3=A B — exactly one lamp.";
     case "sf.alu-bit":
-      return "Slice: XOR for sum-bit, MUX2 selects B when OP=1 else A⊕B.";
+      return "Law: OP selects path. XOR sum-bit; MUX2 selects B when OP=1 else A⊕B.";
     case "sf.seq-10":
-      return "Catch 10: sample A into REGISTER; Y = prev AND NOT A (falling edge of A).";
+      return "Law: detect 1→0. Sample A into REGISTER; Y = prev AND NOT A (falling edge).";
     case "sf.pri-enc":
-      return "A beats B: Y1=A, Y0=NOT A AND B, V=A OR B.";
+      return "Law: A beats B. Y1=A, Y0=¬A∧B, V=A∨B.";
     case "sf.cmp-gt":
-      return "1-bit greater-than: Y = A AND NOT B.";
+      return "Law: Y = A∧¬B. 1-bit greater-than — place AND + NOT on B.";
     case "sf.rom-lut":
-      return "LUT/ROM: XOR or CODE with y = a xor b — pure function memory.";
+      return "Law: memory as pure function. LUT/ROM or CODE y = a xor b.";
     case "sf.rv-decode":
       return "Decode path: XOR and OR under MUX — S picks OR vs XOR.";
     case "sf.rv32i-build":
@@ -1850,35 +1850,35 @@ export function buildScaffoldHint(mission?: Mission | null): string {
     case "sf.path-synth":
       return "Blueprint: connect mux/timing path with a named hazard fix.";
     case "sf.setup-live":
-      return "Setup/hold: place REGISTER, D and CLK in, Q out.";
+      return "Law: meet setup/hold at the flop. Place REGISTER, D and CLK in, Q out.";
     case "sf.mem-bit":
-      return "Write-enable bit: mux Din vs Q with WE, capture on CLK.";
+      return "Law: Q⁺ = WE?Din:Q on CLK. Mux Din vs Q with WE, capture on edge.";
     case "sf.alu-or":
       return "Law: Y = OP ? (A∨B) : (A⊕B). XOR and OR in parallel, then MUX2 (OP select).";
     case "sf.ring3":
-      return "One-hot token: three regs Q0→Q1→Q2→Q0 on each posedge.";
+      return "Law: one-hot token rotates. Three regs Q0→Q1→Q2→Q0 on each posedge.";
     case "sf.uart-shift":
-      return "Serial chain: SI clocks into Q0, then Q1, then Q2.";
+      return "Law: serial in shifts right each CLK. SI→Q0→Q1→Q2.";
     case "sf.datapath1":
       return "Blueprint: name IF/ID/EX/MEM/WB jobs and why clock ≥ critical path.";
     case "sf.handshake":
       return "Blueprint: transfer = ready∧valid; backpressure stalls the producer.";
     case "sf.gray2":
-      return "Gray walk: two regs + NOT so only one bit flips per edge.";
+      return "Law: only one bit flips per edge. Two regs + NOT for Gray walk.";
     case "sf.setup-hold":
       return "Timing desk: period ≥ clk-q + logic_max + setup; hold vs contamination.";
     case "sf.branch-pc":
-      return "Next-PC: MUX2 steers TGT vs PC+4 on TAKEN.";
+      return "Law: next PC = TAKEN?TGT:PC+4. MUX2 steers TGT vs PC+4 on TAKEN.";
     case "sf.shift2":
-      return "Left shift: NOT/AND/MUX pick pass-through vs {A0,0}.";
+      return "Law: left shift vs pass. NOT/AND/MUX pick pass-through vs {A0,0}.";
     case "sf.regfile2":
       return "Two-slot RF: decode WE×SEL, hold-mux into regs, MUX read Q.";
     case "sf.reg-w4":
       return "4-slot RF: four regs + MUX tree on SEL1/SEL0; WE+CLK write.";
     case "sf.pla-sop":
-      return "Majority: edit CODE or gates — Y = AB + AC + BC.";
+      return "Law: majority Y=AB+AC+BC. Edit CODE or gates — SOP cover.";
     case "sf.mutex-light":
-      return "One-hot SAFE: edit CODE so exactly one of G/Y/R is hot.";
+      return "Law: one-hot SAFE. Edit CODE so exactly one of G/Y/R is hot.";
     case "sf.add2":
       return "2-bit add: edit CODE (or ripple gates) for S1S0 and Cout.";
     case "sf.alu-w4":
@@ -1891,23 +1891,23 @@ export function buildScaffoldHint(mission?: Mission | null): string {
     case "sf.inverter":
     case "sf.blink":
     case "sf.first-light":
-      return "First light: place NOT between A and Y — then toggle A.";
+      return "Law: Y=¬A. First light: place NOT between A and Y — then toggle A.";
     case "sf.or-static":
       return "Blueprint Desk: reason Y = A OR B from duals (no live board required).";
     case "sf.voltage":
-      return "Classify: valid 0 below VOL, invalid between thresholds, composition needs VOH ≥ VIH.";
+      return "Law: valid 0 below VOL; invalid band; need VOH ≥ VIH for composition.";
     case "sf.cmos-nand":
-      return "Four transistors: series NMOS pull-down, parallel PMOS pull-up — Y=0 only when A=B=1.";
+      return "Law: NAND = series nMOS, parallel pMOS. Y=0 only when A=B=1.";
     case "sf.kmap2":
-      return "2-var K-map: group the 1s for Y=A+B (OR-of-ANDs / cover).";
+      return "Law: cover the 1s. 2-var K-map groups for Y=A+B (OR-of-ANDs).";
     case "sf.fsm-door":
-      return "Door memory: combinational Y(A) cannot remember past — need state (register/latch).";
+      return "Law: combinational Y(A) has no memory. Door needs state (register/latch).";
     case "sf.cla-idea":
-      return "CLA idea: G=A∧B, P=A⊕B; carry lookahead shortens ripple critical path.";
+      return "Law: G=A∧B, P=A⊕B. Carry lookahead shortens ripple critical path.";
     case "sf.cache-hit":
       return "Cache: compare tag + valid bit; miss must fetch then refill (or stall).";
     case "sf.meta-sync":
-      return "Two-flop sync: first flop may go metastable; second samples a settled value.";
+      return "Law: two-flop sync. First may go metastable; second samples a settled value.";
     case "sf.fp-order":
       return "Float compare: sign/exp/frac roles — NaN and −0 are classic pitfalls.";
     case "sf.rv-explain":
