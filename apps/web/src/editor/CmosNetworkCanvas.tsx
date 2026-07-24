@@ -55,6 +55,18 @@ export function CmosNetworkCanvas(props: {
       <p class="text-[10px] leading-snug text-muted-foreground" data-cmos-network-tip>
         {t("cmos.networkTip", localeId())}
       </p>
+      <button
+        type="button"
+        class="cs-btn cs-btn--xs w-full"
+        data-cmos-network-support-faq
+        onClick={() => {
+          window.dispatchEvent(
+            new CustomEvent("cs:open-support", { detail: { topic: "hierarchy" } }),
+          );
+        }}
+      >
+        {t("cmos.networkSupport", localeId())}
+      </button>
       <svg
       viewBox={`0 0 ${w()} ${h()}`}
       class="w-full rounded-xl border border-border/60 bg-[#0b1220]"
