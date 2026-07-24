@@ -689,6 +689,7 @@ export type MessageKey =
   | "share.verilog"
   | "share.logisim"
   | "share.logisimHelp"
+  | "share.logisimSupport"
   | "share.scanning"
   | "share.importCirc"
   | "share.importReport"
@@ -2409,6 +2410,7 @@ const en: Record<MessageKey, string> = {
   "share.verilog": "Export Verilog · structural netlist from Living Device (not a full sim substitute)",
   "share.logisim": 'Logisim import · Living Device fabric',
   "share.logisimHelp": 'Secure .circ scan — every object is classified (exact / equivalent / approximated / opaque / unsupported). Nothing disappears silently. Living Device fabric receives only what classified.',
+  "share.logisimSupport": "Support FAQ · Logisim import on Living Device",
   "share.scanning": 'Scanning Living Device…',
   "share.importCirc": 'Import .circ report… · classify onto Living Device fabric',
   "share.importReport": 'Import report · Living Device classification',
@@ -4374,6 +4376,7 @@ const ptBR: Record<MessageKey, string> = {
   "share.verilog": "Exportar Verilog · netlist estrutural do Dispositivo Vivo (não substitui sim completa)",
   "share.logisim": "Importação Logisim · tecido do Dispositivo Vivo",
   "share.logisimHelp": "Varredura segura .circ — cada objeto é classificado (exato / equivalente / aproximado / opaco / sem suporte). Nada some em silêncio. O tecido do Dispositivo Vivo só recebe o classificado.",
+  "share.logisimSupport": "FAQ de Suporte · importação Logisim no Dispositivo Vivo",
   "share.scanning": "Analisando Dispositivo Vivo…",
   "share.importCirc": "Importar relatório .circ… · classificar no tecido do Dispositivo Vivo",
   "share.importReport": "Relatório de importação · classificação do Dispositivo Vivo",

@@ -195,6 +195,18 @@ export function ShareCard(props: {
           <p class="mb-1.5 text-[11px] leading-snug text-muted-foreground" data-logisim-import-help>
             {t("share.logisimHelp", locale())}
           </p>
+          <button
+            type="button"
+            class="cs-btn cs-btn--xs mb-1.5 w-full"
+            data-logisim-import-support-faq
+            onClick={() => {
+              window.dispatchEvent(
+                new CustomEvent("cs:open-support", { detail: { topic: "hierarchy" } }),
+              );
+            }}
+          >
+            {t("share.logisimSupport", locale())}
+          </button>
           <label class="cs-btn cs-btn--sm flex w-full cursor-pointer items-center justify-center">
             <span>{importing() ? t("share.scanning", locale()) : t("share.importCirc", locale())}</span>
             <input
@@ -213,6 +225,18 @@ export function ShareCard(props: {
           <Show when={importErr()}>
             <div class="mt-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-[11px] text-rose-100" data-logisim-import-error>
               {importErr()}
+              <button
+                type="button"
+                class="cs-btn cs-btn--xs mt-1.5 w-full"
+                data-logisim-import-error-support-faq
+                onClick={() => {
+                  window.dispatchEvent(
+                    new CustomEvent("cs:open-support", { detail: { topic: "softlock" } }),
+                  );
+                }}
+              >
+                {t("share.logisimSupport", locale())}
+              </button>
             </div>
           </Show>
           <Show when={props.importReport}>

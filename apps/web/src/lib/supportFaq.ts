@@ -46,12 +46,12 @@ const EN: SupportFaqItem[] = [
   {
     id: "progress",
     q: "Progress disappeared on Living Device?",
-    a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only. Living Device spine and sealed chips travel with the backup file.",
+    a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only. Living Device spine, sealed chips, and mission progress travel with the backup file — export before a softlock reset or machine move.",
   },
   {
     id: "crash",
     q: "Studio crashed or froze on Living Device?",
-    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl. Softlock reset is last resort; export a backup when Studio opens.",
+    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl (share last lines only if filing a bug). Softlock reset is last resort; export a backup when Studio opens, then reopen the MIT lab beat.",
   },
   {
     id: "exam",
@@ -71,17 +71,17 @@ const EN: SupportFaqItem[] = [
   {
     id: "pathChoice",
     q: "What happens after the Gate-1 exam on Living Device?",
-    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — not a permanent lock. Path transfer quizzes check the new depth; Home Support FAQ stays available.",
+    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — not a permanent lock. Path transfer quizzes and delayed retrieval check the new depth; Home Support FAQ stays available if the rail feels blank after Gate-1.",
   },
   {
     id: "achievements",
     q: "Do achievements need Steam online on Living Device?",
-    a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot.",
+    a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot. Softlock reset can clear progress rows; export a backup first.",
   },
   {
     id: "language",
     q: "How do I switch to Portuguese on Living Device?",
-    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device chrome, and this FAQ follow the locale.",
+    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device chrome, exam copy, and this FAQ follow the locale — switch anytime without wiping progress.",
   },
   {
     id: "emptyEndgame",
@@ -109,11 +109,11 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   progress: {
     q: "Progresso sumiu no Dispositivo Vivo?",
-    a: "Baixe backup em Ajustes antes de limpar o SO. No desktop os arquivos ficam offline; na web só neste perfil do navegador. O eixo do Dispositivo Vivo e chips selados viajam no arquivo de backup.",
+    a: "Baixe backup em Ajustes antes de limpar o SO. No desktop os arquivos ficam offline; na web só neste perfil do navegador. O eixo do Dispositivo Vivo, chips selados e progresso de missões viajam no arquivo de backup — exporte antes de reset de trava/softlock ou troca de máquina.",
   },
   crash: {
     q: "Studio travou ou crashou no Dispositivo Vivo?",
-    a: "Tente de novo primeiro — o estado da placa do Dispositivo Vivo costuma continuar local. No desktop há userData/crashes.jsonl. Reset de trava/softlock é último recurso; exporte backup quando o Studio abrir.",
+    a: "Tente de novo primeiro — o estado da placa do Dispositivo Vivo costuma continuar local. No desktop há userData/crashes.jsonl (compartilhe só as últimas linhas se abrir bug). Reset de trava/softlock é último recurso; exporte backup quando o Studio abrir e reabra a batida MIT.",
   },
   exam: {
     q: "Exame reprovado no Dispositivo Vivo?",
@@ -129,15 +129,15 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",
-    a: "Escolha um caminho de arquitetura (ou ofício lógico). Aprofunda labs no Dispositivo Vivo — não é trava permanente. Quizzes de transferência checam a nova profundidade; o FAQ de Suporte no Início continua disponível.",
+    a: "Escolha um caminho de arquitetura (ou ofício lógico). Aprofunda labs no Dispositivo Vivo — não é trava permanente. Quizzes de transferência e recuperação espaçada checam a nova profundidade; o FAQ de Suporte no Início continua se o trilho parecer vazio após Gate-1.",
   },
   achievements: {
     q: "Conquistas precisam da Steam online no Dispositivo Vivo?",
-    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot.",
+    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot. Reset de trava/softlock pode limpar linhas; exporte backup antes.",
   },
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",
-    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, cromo do Dispositivo Vivo e este FAQ seguem o idioma.",
+    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, cromo do Dispositivo Vivo, textos de exame e este FAQ seguem o idioma — troque a qualquer hora sem apagar progresso.",
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora no Dispositivo Vivo?",
