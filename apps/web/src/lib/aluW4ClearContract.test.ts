@@ -41,8 +41,8 @@ function pinAt(src: string, cx: number, cy: number, id: string) {
 describe("sf.alu-w4 width lab open", () => {
   it("stub CODE seed focuses editor — not free nibble ALU", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "width")!;
-    expect(firstLabPathStep(st)).toBe("sf.alu-w4");
-    expect(nextLabPathStep(prior, "sf.uart-shift")).toBe("sf.alu-w4");
+    expect(firstLabPathStep(st)).toBe("sf.alu-bit");
+    expect(nextLabPathStep(prior, "sf.uart-shift")).toBe("sf.alu-bit");
     const b = seedSrc.split('kind === "alu-w4"')[1]?.split("if (kind ===")[0] ?? "";
     expect(b).toMatch(/y0 = a0/);
     expect(b).not.toMatch(/a0 xor b0\) if not op/);

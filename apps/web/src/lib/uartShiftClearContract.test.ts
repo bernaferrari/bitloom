@@ -100,6 +100,6 @@ describe("sf.uart-shift sequential boss", () => {
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("sequential");
     expect(ev.next?.id).toBe("width");
-    expect(firstLabPathStep(ev.next!)).toBe("sf.alu-w4");
+    expect(firstLabPathStep(ev.next!)).toBe("sf.alu-bit");
   });
 });

@@ -23,7 +23,7 @@ const stage1Done = [
 ];
 
 describe("Stage-2 sequential stranger path", () => {
-  it("lab path counter4 → gray2 → setup-live → setup-hold → two-ff → uart-shift → alu-w4", () => {
+  it("lab path counter4 → gray2 → … → uart-shift → alu-bit", () => {
     const s2 = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
     expect(s2.labPath).toEqual([
       "sf.counter4",
@@ -51,8 +51,8 @@ describe("Stage-2 sequential stranger path", () => {
         [...stage1Done, "sf.counter4", "sf.gray2", "sf.edge-rise", "sf.traffic", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.uart-shift"],
         "sf.uart-shift",
       ),
-    ).toBe("sf.alu-w4");
-    expect(CURRICULUM_STAGES.find((s) => s.id === "width")?.labPath[0]).toBe("sf.alu-w4");
+    ).toBe("sf.alu-bit");
+    expect(CURRICULUM_STAGES.find((s) => s.id === "width")?.labPath[0]).toBe("sf.alu-bit");
     expect(appAll).toMatch(/sf\.counter4/);
     expect(appAll).toMatch(/sf\.uart-shift/);
   });

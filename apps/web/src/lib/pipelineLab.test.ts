@@ -29,6 +29,7 @@ const prior = [
   "sf.two-ff",
   "sf.uart-shift",
   // width
+  "sf.alu-bit",
   "sf.alu-w4",
   "sf.add-w4",
   "sf.reg-w4",
@@ -141,7 +142,7 @@ describe("pipeline lab path (spine capstone)", () => {
     const clears = [
       ["sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.shift2"],
       ["sf.counter4", "sf.gray2", "sf.edge-rise", "sf.traffic", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.uart-shift"],
-      ["sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"],
+      ["sf.alu-bit", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"],
       ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.tag-hit", "sf.ready-valid", "sf.handshake"],
       ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain"],
       ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect"],

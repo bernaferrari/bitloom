@@ -2137,7 +2137,7 @@ export function needsWidthCodeFix(
   missionId: string | null | undefined,
   components: { typeId: string; code?: string }[],
 ): boolean {
-  if (!missionId || !["sf.alu-w4", "sf.add-w4", "sf.alu-w8"].includes(missionId)) return false;
+  if (!missionId || !["sf.alu-bit", "sf.alu-w4", "sf.add-w4", "sf.alu-w8"].includes(missionId)) return false;
   const code = components.find((c) => c.typeId === "C-CODE");
   if (!code) return true;
   return !widthCodeBodyOk(missionId, code.code);

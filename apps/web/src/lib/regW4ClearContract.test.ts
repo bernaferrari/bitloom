@@ -26,6 +26,7 @@ const prior = [
   "sf.setup-hold",
   "sf.two-ff",
   "sf.uart-shift",
+  "sf.alu-bit",
   "sf.alu-w4",
   "sf.add-w4",
 ];
@@ -168,7 +169,7 @@ function regW4Board() {
 
 describe("sf.reg-w4 honest width storage", () => {
   it("I/O seed arms REGISTER — path after add-w4", () => {
-    expect(CURRICULUM_STAGES.find((s) => s.id === "width")!.labPath[2]).toBe("sf.reg-w4");
+    expect(CURRICULUM_STAGES.find((s) => s.id === "width")!.labPath[3]).toBe("sf.reg-w4");
     expect(nextLabPathStep(prior, "sf.add-w4")).toBe("sf.reg-w4");
     const b = seedSrc.split('kind === "reg-w4"')[1]?.split("if (kind ===")[0] ?? "";
     expect(b).toMatch(/armPlaceType/);

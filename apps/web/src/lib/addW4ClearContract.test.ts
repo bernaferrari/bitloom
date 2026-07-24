@@ -26,6 +26,7 @@ const prior = [
   "sf.setup-hold",
   "sf.two-ff",
   "sf.uart-shift",
+  "sf.alu-bit",
   "sf.alu-w4",
 ];
 
@@ -91,7 +92,7 @@ function board(src: string) {
 
 describe("sf.add-w4 width lab clear", () => {
   it("stub seed focuses CODE — not free ripple", () => {
-    expect(CURRICULUM_STAGES.find((s) => s.id === "width")!.labPath[1]).toBe("sf.add-w4");
+    expect(CURRICULUM_STAGES.find((s) => s.id === "width")!.labPath[2]).toBe("sf.add-w4");
     expect(nextLabPathStep(prior, "sf.alu-w4")).toBe("sf.add-w4");
     const b = seedSrc.split('kind === "add-w4"')[1]?.split("if (kind ===")[0] ?? "";
     expect(b).toMatch(/s0 = a0/);

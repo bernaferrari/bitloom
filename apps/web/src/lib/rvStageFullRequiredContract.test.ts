@@ -23,6 +23,7 @@ const throughStructure = [
   "sf.setup-hold",
   "sf.two-ff",
   "sf.uart-shift",
+  "sf.alu-bit",
   "sf.alu-w4",
   "sf.add-w4",
   "sf.reg-w4",

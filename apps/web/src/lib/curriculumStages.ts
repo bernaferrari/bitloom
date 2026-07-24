@@ -100,10 +100,11 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     index: 3,
     title: "N-bit datapath",
     blurb: "The same ideas at 4- and 8-bit width — stamp Make Chip slices, not new magic on Living Device.",
-    narrative: "Lab 3 — Width is a parameter: 4-bit ALU, 4-bit add, 4-slot regfile, then 8-bit ALU to prove the pattern scales. Stamp Make Chip bit-slices — more wires, same laws on Living Device.",
-    labPath: ["sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"],
+    narrative: "Lab 3 — Width is a parameter: one ALU bit-slice on Living Device, then 4-bit ALU, 4-bit add, 4-slot regfile, then 8-bit ALU to prove the pattern scales. Stamp Make Chip bit-slices — more wires, same laws on Living Device.",
+    labPath: ["sf.alu-bit", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"],
     bossId: "sf.alu-w8",
     capsuleIds: [
+      "sf.alu-bit",
       "sf.add2",
       "sf.alu-w4",
       "sf.add-w4",
@@ -111,7 +112,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
       "sf.alu-w8",
       "sf.cla-idea",
     ],
-    requiredIds: ["sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"],
+    requiredIds: ["sf.alu-bit", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"],
   },
   {
     id: "structure",

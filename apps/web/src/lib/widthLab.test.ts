@@ -149,9 +149,9 @@ y7 = (a7 xor b7) if not op else (a7 or b7)
   });
 
   it("width lab path then structure handoff", () => {
-    expect(nextLabPathStep(prior)).toBe("sf.alu-w4");
-    const after = [...prior, "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"];
-    const before = [...prior, "sf.alu-w4", "sf.add-w4", "sf.reg-w4"];
+    expect(nextLabPathStep(prior)).toBe("sf.alu-bit");
+    const after = [...prior, "sf.alu-bit", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"];
+    const before = [...prior, "sf.alu-bit", "sf.alu-w4", "sf.add-w4", "sf.reg-w4"];
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("width");
     expect(ev.next?.id).toBe("structure");
