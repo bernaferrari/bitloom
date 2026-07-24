@@ -106,6 +106,6 @@ y3 = (a3 xor b3) if not op else (a3 or b3)
       wiresFor(good) as never[],
     );
     expect(ok.ok, ok.message).toBe(true);
-    expect(nextLabPathStep([...prior, "sf.alu-w4"], "sf.alu-w4")).toBe("sf.add-w4");
+    expect(nextLabPathStep([...prior, "sf.alu-w4"], "sf.alu-w4")).toBe("sf.add2");
   });
 });

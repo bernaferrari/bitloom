@@ -22,9 +22,9 @@ const throughStage2 = [
 ];
 
 describe("Stage-3 N-bit datapath stranger path", () => {
-  it("lab path alu-w4 → add-w4 → reg-w4 → alu-w8 → datapath1", () => {
+  it("lab path alu-bit → alu-w4 → add2 → add-w4 → reg-w4 → alu-w8 → structure", () => {
     const s3 = CURRICULUM_STAGES.find((s) => s.id === "width")!;
-    expect(s3.labPath).toEqual(["sf.alu-bit", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"]);
+    expect(s3.labPath).toEqual(["sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"]);
     expect(s3.bossId).toBe("sf.alu-w8");
     for (const id of s3.labPath) {
       expect(missionById(id)?.scaffold).toBe("living");
@@ -33,7 +33,7 @@ describe("Stage-3 N-bit datapath stranger path", () => {
     expect(missionById("sf.alu-w8")?.seed).toBe("alu-w8");
     expect(nextLabPathStep(throughStage2, "sf.uart-shift")).toBe("sf.alu-bit");
     expect(
-      nextLabPathStep([...throughStage2, "sf.alu-bit", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"], "sf.alu-w8"),
+      nextLabPathStep([...throughStage2, "sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"], "sf.alu-w8"),
     ).toBe("sf.wb-mux");
   });
 });

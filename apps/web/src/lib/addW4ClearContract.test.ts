@@ -28,6 +28,7 @@ const prior = [
   "sf.uart-shift",
   "sf.alu-bit",
   "sf.alu-w4",
+  "sf.add2",
 ];
 
 const STUB = `# ports: in a0, in a1, in a2, in a3, in b0, in b1, in b2, in b3, out s0, out s1, out s2, out s3, out cout
@@ -92,8 +93,9 @@ function board(src: string) {
 
 describe("sf.add-w4 width lab clear", () => {
   it("stub seed focuses CODE — not free ripple", () => {
-    expect(CURRICULUM_STAGES.find((s) => s.id === "width")!.labPath[2]).toBe("sf.add-w4");
-    expect(nextLabPathStep(prior, "sf.alu-w4")).toBe("sf.add-w4");
+    expect(CURRICULUM_STAGES.find((s) => s.id === "width")!.labPath[3]).toBe("sf.add-w4");
+    expect(nextLabPathStep(prior.filter((id) => id !== "sf.add2"), "sf.alu-w4")).toBe("sf.add2");
+    expect(nextLabPathStep(prior, "sf.add2")).toBe("sf.add-w4");
     const b = seedSrc.split('kind === "add-w4"')[1]?.split("if (kind ===")[0] ?? "";
     expect(b).toMatch(/s0 = a0/);
     expect(b).toMatch(/cout = 0/);

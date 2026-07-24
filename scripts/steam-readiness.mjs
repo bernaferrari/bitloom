@@ -623,6 +623,7 @@ try {
     "apps/web/src/lib/trafficSpineContract.test.ts",
     "apps/web/src/lib/stallTaxLivingContract.test.ts",
     "apps/web/src/lib/aluBitSpineContract.test.ts",
+    "apps/web/src/lib/add2SpineContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

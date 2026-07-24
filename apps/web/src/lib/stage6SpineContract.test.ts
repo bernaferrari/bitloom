@@ -34,6 +34,7 @@ const throughS6 = [
   "sf.uart-shift",
   "sf.alu-bit",
   "sf.alu-w4",
+  "sf.add2",
   "sf.add-w4",
   "sf.reg-w4",
   "sf.alu-w8",
