@@ -26,7 +26,7 @@ const PT_NAME: Record<string, string> = {
   "C-SPEAKER": "Alto-falante",
   "C-PIXEL": "Pixel",
   "C-CONTRACT": "Contrato",
-  "C-SUBCIRCUIT": "Subcircuito",
+  "C-SUBCIRCUIT": "Módulo subcircuito",
   "C-AND": "AND",
   "C-NAND": "NAND",
   "C-NOR": "NOR",
@@ -86,21 +86,85 @@ const PT_DESC: Record<string, string> = {
 };
 
 const EN_DESC: Record<string, string> = {
-  "C-LED": "Lamp on Living Device fabric",
-  "C-INPUT": "Interactive input pin for Living Device",
+  "C-INPUT": "Interactive drive pin on Living Device",
   "C-OUTPUT": "Output probe on Living Device",
+  "C-NOT": "Inverter — Y=NOT A on Living Device",
+  "C-AND": "AND gate — all inputs high lights Living Device",
+  "C-NAND": "NAND gate — universal brick on Living Device",
+  "C-NOR": "NOR gate on Living Device",
+  "C-OR": "OR gate — any high lights Living Device",
+  "C-XOR": "XOR — parity / sum bit on Living Device",
+  "C-XNOR": "XNOR — equality on Living Device",
+  "C-MUX2": "2:1 mux Y=S?B:A on Living Device",
+  "C-LED": "Lamp instrument on Living Device fabric",
+  "C-VIA": "Through-hole via — couples nets between Living Device floors",
+  "C-PROBE": "No-load net probe on Living Device",
+  "C-HEXDIG": "4-bit hex digit instrument on Living Device",
+  "C-SEVEN_SEG": "Seven-segment a–g instrument on Living Device",
+  "C-BITBAR": "4-bit bar instrument on Living Device",
+  "C-SCOPE": "Net sparkline instrument on Living Device",
+  "C-ASSERT": "Assert A==1 — green when Living Device proves the expect",
+  "C-LABEL": "Annotation label on Living Device board",
   "C-CLOCK": "Clock edge source for Living Device",
-  "C-PROBE": "Net probe on Living Device",
   "C-REGISTER": "Edge-triggered bit on Living Device",
+  "C-NOTE": "Sticky note on Living Device board",
+  "C-CODE": "Code block — ports follow the def on Living Device",
+  "C-SPEAKER": "Speaker instrument on Living Device",
+  "C-PIXEL": "Pixel instrument on Living Device",
+  "C-CONTRACT": "Contract frame on Living Device",
+  "C-SUBCIRCUIT": "Sealed Make Chip instance on Living Device",
+  "C-ADDER": "Adder cell on Living Device",
+  "C-ALU8": "8-bit ALU slice on Living Device",
+  "C-BUF": "Buffer on Living Device",
+  "C-DFF": "D flip-flop on Living Device edge",
+  "C-JKFF": "JK flip-flop on Living Device edge",
+  "C-LATCH": "Level latch on Living Device",
+  "C-RAM512": "RAM block on Living Device",
+  "C-REGISTER_FILE": "Register file on Living Device",
+  "C-ROM256": "ROM / LUT on Living Device",
+  "C-SR": "SR latch on Living Device",
+  "C-TFF": "T flip-flop on Living Device edge"
 };
 
 const PT_DESC_LIVE: Record<string, string> = {
-  "C-LED": "Lâmpada no tecido do Dispositivo Vivo",
   "C-INPUT": "Pino de entrada interativo do Dispositivo Vivo",
   "C-OUTPUT": "Sonda de saída no Dispositivo Vivo",
-  "C-CLOCK": "Fonte de borda de clock do Dispositivo Vivo",
+  "C-NOT": "Inversor — Y=NOT A no Dispositivo Vivo",
+  "C-AND": "Porta AND — todas altas acendem o Dispositivo Vivo",
+  "C-NAND": "Porta NAND — tijolo universal no Dispositivo Vivo",
+  "C-NOR": "Porta NOR no Dispositivo Vivo",
+  "C-OR": "Porta OR — qualquer alta acende o Dispositivo Vivo",
+  "C-XOR": "XOR — paridade / bit de soma no Dispositivo Vivo",
+  "C-XNOR": "XNOR — igualdade no Dispositivo Vivo",
+  "C-MUX2": "Mux 2:1 Y=S?B:A no Dispositivo Vivo",
+  "C-LED": "Lâmpada no tecido do Dispositivo Vivo",
+  "C-VIA": "Via through-hole — acopla nets entre andares do Dispositivo Vivo",
   "C-PROBE": "Sonda de net no Dispositivo Vivo",
+  "C-HEXDIG": "Dígito hex de 4 bits no Dispositivo Vivo",
+  "C-SEVEN_SEG": "Display de sete segmentos no Dispositivo Vivo",
+  "C-BITBAR": "Faixa de 4 bits no Dispositivo Vivo",
+  "C-SCOPE": "Sparkline de net no Dispositivo Vivo",
+  "C-ASSERT": "Assert A==1 — verde quando o Dispositivo Vivo prova a expectativa",
+  "C-LABEL": "Rótulo de anotação no Dispositivo Vivo",
+  "C-CLOCK": "Fonte de borda de clock do Dispositivo Vivo",
   "C-REGISTER": "Bit na borda no Dispositivo Vivo",
+  "C-NOTE": "Nota adesiva no Dispositivo Vivo",
+  "C-CODE": "Bloco de código — portas seguem a def no Dispositivo Vivo",
+  "C-SPEAKER": "Alto-falante no Dispositivo Vivo",
+  "C-PIXEL": "Pixel no Dispositivo Vivo",
+  "C-CONTRACT": "Quadro de contrato no Dispositivo Vivo",
+  "C-SUBCIRCUIT": "Módulo Make Chip selado (subcircuito) no Dispositivo Vivo",
+  "C-ADDER": "Célula somador no Dispositivo Vivo",
+  "C-ALU8": "Fatia ALU 8 bits no Dispositivo Vivo",
+  "C-BUF": "Buffer no Dispositivo Vivo",
+  "C-DFF": "Flip-flop D na borda do Dispositivo Vivo",
+  "C-JKFF": "Flip-flop JK na borda do Dispositivo Vivo",
+  "C-LATCH": "Latch de nível no Dispositivo Vivo",
+  "C-RAM512": "Bloco RAM no Dispositivo Vivo",
+  "C-REGISTER_FILE": "Banco de registradores no Dispositivo Vivo",
+  "C-ROM256": "ROM / LUT no Dispositivo Vivo",
+  "C-SR": "Latch SR no Dispositivo Vivo",
+  "C-TFF": "Flip-flop T na borda do Dispositivo Vivo"
 };
 
 export function componentCopy(
@@ -112,12 +176,20 @@ export function componentCopy(
   let description = base.description ?? "";
   if (!typeId) return { name, description };
   if (locale === "pt-BR") {
+    const d = PT_DESC_LIVE[typeId] || PT_DESC[typeId] || description;
     return {
       name: PT_NAME[typeId] || name,
-      description: PT_DESC_LIVE[typeId] || PT_DESC[typeId] || description,
+      description: /Dispositivo Vivo/i.test(d)
+        ? d
+        : d
+          ? `${d.replace(/[.\s]+$/, "")} · Dispositivo Vivo`
+          : d,
     };
   }
   if (EN_DESC[typeId]) description = EN_DESC[typeId]!;
+  else if (description && !/Living Device/i.test(description)) {
+    description = `${description.replace(/[.\s]+$/, "")} · Living Device`;
+  }
   return { name, description };
 }
 

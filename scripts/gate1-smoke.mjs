@@ -1051,6 +1051,7 @@ const tests = [
   "src/lib/foundryCapsuleLivingContract.test.ts",
   "src/lib/hierarchySyllabusLivingContract.test.ts",
   "src/lib/syllabusGlossaryLivingContract.test.ts",
+  "src/lib/componentCopyLivingContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
