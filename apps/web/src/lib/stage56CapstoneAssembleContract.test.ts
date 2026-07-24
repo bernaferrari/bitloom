@@ -57,7 +57,7 @@ describe("stage 5–6 curriculum capstone coaches", () => {
     expect(checkMission(missionById("sf.rv-decode")!, comps as never[], wires as never[]).ok).toBe(true);
   });
 
-  it("rv32i-build spine+core clears stage into pipeline", () => {
+  it("rv32i-build spine+core then explain clears stage into pipeline", () => {
     const blocks = [
       { id: "pc", typeId: "C-CODE", x: 200, y: 120, label: "PC", code: "y=a" },
       { id: "imem", typeId: "C-CODE", x: 360, y: 120, label: "IMEM", code: "y=a" },
@@ -77,13 +77,17 @@ describe("stage 5–6 curriculum capstone coaches", () => {
     const r = checkMission(missionById("sf.rv32i-build")!, blocks as never[], wires as never[]);
     expect(r.ok, r.message).toBe(true);
     const before = [...throughStructure, "sf.rv-decode"];
-    const ev = stageClearEvent(before, [...before, "sf.rv32i-build"])!;
+    expect(stageClearEvent(before, [...before, "sf.rv32i-build"])).toBeNull();
+    const ev = stageClearEvent(
+      [...before, "sf.rv32i-build"],
+      [...before, "sf.rv32i-build", "sf.rv-explain"],
+    )!;
     expect(ev.cleared.id).toBe("rv32i_build");
     expect(ev.next?.id).toBe("pipeline");
   });
 
   it("stage6 blueprints + full spine UI", () => {
-    for (const id of ["sf.rv-explain", "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect", "sf.path-synth"] as const) {
+    for (const id of ["sf.rv-explain", "sf.rv32i-sum", "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect", "sf.path-synth"] as const) {
       const m = missionById(id)!;
       expect(scoreBlueprintAnswer(modelBlueprintAnswer(m.blueprint!), m.blueprint!).ok).toBe(true);
     }

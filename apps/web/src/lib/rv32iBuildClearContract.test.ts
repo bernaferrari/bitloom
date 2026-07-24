@@ -93,7 +93,7 @@ describe("sf.rv32i-build Stage 5 boss", () => {
     expect(buildScaffoldHint(missionById("sf.rv32i-build")!)).toMatch(/Wire|spine|Core lab/i);
   });
 
-  it("blocks alone fail; spine without core fails; wired+core clears; stage→pipeline", () => {
+  it("blocks alone fail; spine without core fails; wired+core clears; explain required before pipeline", () => {
     const m = missionById("sf.rv32i-build")!;
     expect(checkMission(m, buildBlocks, [] as never[]).ok).toBe(false);
     expect(checkMission(m, buildBlocks, [] as never[]).message || "").toMatch(/Wire|spine/i);
@@ -104,8 +104,11 @@ describe("sf.rv32i-build Stage 5 boss", () => {
     const ok = checkMission(m, buildBlocks, spineWires);
     expect(ok.ok, ok.message).toBe(true);
     const before = prior;
-    const after = [...prior, "sf.rv32i-build"];
-    const ev = stageClearEvent(before, after)!;
+    const afterBuild = [...prior, "sf.rv32i-build"];
+    expect(stageClearEvent(before, afterBuild)).toBeNull();
+    expect(nextLabPathStep(afterBuild, "sf.rv32i-build")).toBe("sf.rv-explain");
+    const after = [...afterBuild, "sf.rv-explain"];
+    const ev = stageClearEvent(afterBuild, after)!;
     expect(ev.cleared.id).toBe("rv32i_build");
     expect(ev.next?.id).toBe("pipeline");
     expect(firstLabPathStep(ev.next!)).toBe("sf.forward-mux");

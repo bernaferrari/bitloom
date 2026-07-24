@@ -42,6 +42,7 @@ const throughS6 = [
   "sf.rv-decode",
   "sf.rv32i-build",
   "sf.rv-explain",
+  "sf.rv32i-sum",
   "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect",
   "sf.path-synth",
 ];

@@ -29,7 +29,10 @@ const throughS4 = [
   "sf.wb-mux",
   "sf.datapath1",
   "sf.branch-pc",
-  "sf.regfile2", "sf.tag-hit", "sf.ready-valid", "sf.handshake",
+  "sf.regfile2",
+  "sf.tag-hit",
+  "sf.ready-valid",
+  "sf.handshake",
 ];
 
 describe("stage lab handoff", () => {
@@ -51,11 +54,11 @@ describe("stage lab handoff", () => {
     expect(nextLabPathStep([...cert], "sf.rv32i-sum")).toBe("sf.alu-or");
   });
 
-  it("after RV build (required), still continues explain before pipeline", () => {
+  it("after RV build, requires explain before pipeline", () => {
     const afterBuild = [...throughS4, "sf.rv-decode", "sf.rv32i-build"];
     expect(nextLabPathStep(afterBuild, "sf.rv32i-build")).toBe("sf.rv-explain");
     const afterExplain = [...afterBuild, "sf.rv-explain"];
-    // sum already in cert completed list — skip to first undone pipeline lab
+    // sum usually already in cert — next undone is pipeline living lab
     expect(nextLabPathStep(afterExplain, "sf.rv-explain")).toBe("sf.forward-mux");
   });
 
@@ -65,7 +68,10 @@ describe("stage lab handoff", () => {
       "sf.rv-decode",
       "sf.rv32i-build",
       "sf.rv-explain",
-      "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect",
+      "sf.forward-mux",
+      "sf.load-use-stall",
+      "sf.pipe-hazard",
+      "sf.cpi-reflect",
       "sf.path-synth",
     ];
     expect(nextLabPathStep(done, "sf.path-synth")).toBeNull();

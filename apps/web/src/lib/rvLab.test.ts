@@ -128,16 +128,18 @@ describe("RV32I lab path", () => {
     expect(checkMission(m, [], []).ok).toBe(true);
   });
 
-  it("lab path and stage clear → pipeline (boss is build)", () => {
+  it("lab path and stage clear → pipeline (build boss; explain required)", () => {
     expect(nextLabPathStep(prior)).toBe("sf.rv-decode");
     // stage requiredIds is only build boss
     const before = [...prior, "sf.rv-decode"];
-    const after = [...before, "sf.rv32i-build"];
-    const ev = stageClearEvent(before, after)!;
+    const afterBuild = [...before, "sf.rv32i-build"];
+    expect(stageClearEvent(before, afterBuild)).toBeNull();
+    const after = [...afterBuild, "sf.rv-explain"];
+    const ev = stageClearEvent(afterBuild, after)!;
     expect(ev.cleared.id).toBe("rv32i_build");
     expect(ev.next?.id).toBe("pipeline");
     expect(firstLabPathStep(ev.next!)).toBe("sf.forward-mux");
     const st = CURRICULUM_STAGES.find((s) => s.id === "rv32i_build")!;
-    expect(st.requiredIds).toEqual(["sf.rv32i-build"]);
+    expect(st.requiredIds).toEqual(["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain"]);
   });
 });

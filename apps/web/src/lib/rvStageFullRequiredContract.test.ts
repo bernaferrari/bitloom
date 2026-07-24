@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+import {
+  CURRICULUM_STAGES,
+  nextLabPathStep,
+  stageClearEvent,
+  firstLabPathStep,
+} from "./curriculumStages";
+import { missionById } from "./missions";
+import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
+
+const throughStructure = [
+  ...CERTIFICATION_CAPSULE_IDS,
+  "sf.alu-or",
+  "sf.or-cover",
+  "sf.kmap2",
+  "sf.pla-sop",
+  "sf.shift2",
+  "sf.counter4",
+  "sf.gray2",
+  "sf.edge-rise",
+  "sf.setup-live",
+  "sf.setup-hold",
+  "sf.two-ff",
+  "sf.uart-shift",
+  "sf.alu-w4",
+  "sf.add-w4",
+  "sf.reg-w4",
+  "sf.alu-w8",
+  "sf.wb-mux",
+  "sf.datapath1",
+  "sf.branch-pc",
+  "sf.regfile2",
+  "sf.tag-hit",
+  "sf.ready-valid",
+  "sf.handshake",
+];
+
+describe("RV stage full required path (MIT build + oral)", () => {
+  it("requires decode, build, and explain — not build alone", () => {
+    const st = CURRICULUM_STAGES.find((s) => s.id === "rv32i_build")!;
+    expect(st.labPath).toEqual([
+      "sf.rv-decode",
+      "sf.rv32i-build",
+      "sf.rv-explain",
+      "sf.rv32i-sum",
+    ]);
+    expect(st.requiredIds).toEqual([
+      "sf.rv-decode",
+      "sf.rv32i-build",
+      "sf.rv-explain",
+    ]);
+    expect(st.bossId).toBe("sf.rv32i-build");
+    expect(firstLabPathStep(st)).toBe("sf.rv-decode");
+
+    expect(missionById("sf.rv-decode")?.scaffold).toBe("living");
+    expect(missionById("sf.rv32i-build")?.scaffold).toBe("living");
+    expect(missionById("sf.rv-explain")?.scaffold).toBe("blueprint");
+    expect(missionById("sf.rv32i-sum")?.scaffold).toBe("living");
+
+    const onlyBuild = [...throughStructure, "sf.rv-decode", "sf.rv32i-build"];
+    expect(stageClearEvent(throughStructure, onlyBuild)).toBeNull();
+    expect(nextLabPathStep(onlyBuild, "sf.rv32i-build")).toBe("sf.rv-explain");
+
+    const withExplain = [...onlyBuild, "sf.rv-explain"];
+    const ev = stageClearEvent(onlyBuild, withExplain)!;
+    expect(ev.cleared.id).toBe("rv32i_build");
+    expect(ev.next?.id).toBe("pipeline");
+    expect(firstLabPathStep(ev.next!)).toBe("sf.forward-mux");
+    expect(nextLabPathStep(withExplain, "sf.rv-explain")).toBe("sf.forward-mux");
+  });
+});

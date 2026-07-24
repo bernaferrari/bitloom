@@ -1249,7 +1249,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     goal: "Explain PC→IMEM→RF→ALU→DMEM→WB and when regfile writes",
     blurb: "BUILD track debrief — MIT oral without claiming full silicon on Living Device.",
     difficulty: 3,
-    relatedIds: ["sf.rv32i-build", "sf.datapath1", "sf.rv32i-sum"],
+    relatedIds: ["sf.rv-decode", "sf.rv32i-build", "sf.datapath1", "sf.rv32i-sum"],
     inputs: ["A"],
     outputs: ["Y"],
     rows: [{ in: { A: "0" }, out: { Y: "0" } }],

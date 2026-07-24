@@ -140,11 +140,11 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     title: "Build RV32I slice",
     blurb: "Assemble a single-cycle RV datapath on the board — not only run Core lab. Same Living Device fabric.",
     narrative:
-      "Lab 5 — Decode a slice of RV32I, assemble the single-cycle datapath scaffold, defend the control table in writing, then sum what you built. Boss is the living build on Living Device fabric — a program must run, not only a diagram.",
+      "Lab 5 — Decode a slice of RV32I, assemble the single-cycle datapath scaffold, defend the control table in writing, then sum what you built. Decode and assemble on Living Device, then defend the spine in writing — boss remains the living build; oral defense is required before pipeline. Sum run stays on the path (often already certified).",
     labPath: ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.rv32i-sum"],
     bossId: "sf.rv32i-build",
     capsuleIds: ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.rv32i-sum"],
-    requiredIds: ["sf.rv32i-build"],
+    requiredIds: ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain"],
   },
   {
     id: "pipeline",
