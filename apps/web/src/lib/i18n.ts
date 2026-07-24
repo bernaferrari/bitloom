@@ -5318,7 +5318,7 @@ const ptBR: Record<MessageKey, string> = {
   "mission.blueprintDesk": "Mesa de esqueleto · Dispositivo Vivo",
   "status.blueprintDeskOffline": "Mesa de esqueleto — simulação e valores ao vivo offline · o Dispositivo Vivo fica apagado de propósito",
   "status.livingHalfCleared": "Metade viva limpa — FINAL ESTÁTICO liberado na Mesa de esqueleto · o Dispositivo Vivo apaga para as notas",
-  "coach.forwarding": "Mux de forwarding: valor de estágio posterior contorna a espera do regfile. Nomeie caminhos EX/MEM→EX; load-use ainda precisa stall. Lâmpadas no Dispositivo Vivo.",
+  "coach.forwarding": "Encaminhamento (forwarding) mux: valor de estágio posterior contorna a espera do regfile. Nomeie caminhos EX/MEM→EX; load-use ainda precisa stall/bolha. Lâmpadas no Dispositivo Vivo.",
   "coach.rvBody": "Coach RV: decode → monte → explique o controle → resuma. A placa deve executar uma fatia real no tecido do Dispositivo Vivo, não um pôster.",
   "core.stallMark": " · pausa",
   "home.feat2b": "Faça Make Chip de uma região comprovada num chip reutilizável, carimbe instâncias e abra qualquer abstração depois.",
