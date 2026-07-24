@@ -92,6 +92,7 @@ export type MessageKey =
   | "project.backHome"
   | "rail.freePlayTip"
   | "dock.clearedTip"
+  | "dock.primaryNextSupport"
   | "dock.clearedPathTip"
   | "blueprint.emptyTip"
   | "budget.failTipGoal"
@@ -3466,6 +3467,7 @@ const en: Record<MessageKey, string> = {
   "cta.continueBooleanRec": "Continue · Boolean craft (recommended) · Living Device",
   "cta.seeAllPaths": "See all paths in Mission · Living Device factory",
   "dock.clearedPathTip": "Cert track done — pick Logic craft or open Mission for CPU/HDL/silicon depth on Living Device. Demand Dial + Make Chip stay optional as machines grow. You can switch later.",
+  "dock.primaryNextSupport": "Support FAQ · Living Device next step",
   "mission.fillFirstRow": "Fill first-row expected bits (after a failed check) — match Living Device lamps",
   "rail.unlockStage1Mit": "Unlock Stage 1 labs — Boolean craft is the MIT-default continue on Living Device.",
   "research.factoryPreview": "Factory preview · research {name} · Living Device fabric",
@@ -5330,6 +5332,7 @@ const ptBR: Record<MessageKey, string> = {
   "cta.continueBooleanRec": "Continuar · Ofício lógico (recomendado) · Dispositivo Vivo",
   "cta.seeAllPaths": "Ver todas as trilhas na Missão · fábrica do Dispositivo Vivo",
   "dock.clearedPathTip": "Trilha de cert feita — escolha Ofício lógico ou abra Missão para profundidade CPU/HDL/silício no Dispositivo Vivo. Seletor de demanda + Make Chip ficam opcionais conforme as máquinas crescem. Dá para trocar depois.",
+  "dock.primaryNextSupport": "FAQ de Suporte · próximo passo no Dispositivo Vivo",
   "mission.fillFirstRow": "Preencha os bits esperados da 1ª linha (após falha) — bata com as lâmpadas do Dispositivo Vivo",
   "rail.unlockStage1Mit": "Desbloquear labs do Estágio 1 — ofício booleano é o continuar padrão MIT no Dispositivo Vivo.",
   "research.factoryPreview": "Prévia de fábrica · pesquisa {name} · tecido do Dispositivo Vivo",

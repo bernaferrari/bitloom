@@ -10696,6 +10696,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               >
                 {localizePrimaryNextDetail(primaryNext()!.detail, localeId())}
               </div>
+              <button
+                type="button"
+                class="cs-btn cs-btn--xs mt-0.5"
+                data-primary-next-support-faq
+                onClick={() => {
+                  setSettingsSupportOpen(true);
+                  setSettingsOpen(true);
+                  setStatus(t("status.openSupportFaq", localeId()));
+                  queueMicrotask(() => {
+                    try {
+                      document
+                        .querySelector<HTMLElement>("[data-settings-support]")
+                        ?.scrollIntoView({ block: "nearest" });
+                      document
+                        .querySelector<HTMLElement>('[data-support-faq="progress"]')
+                        ?.scrollIntoView({ block: "nearest" });
+                    } catch {
+                      /* */
+                    }
+                  });
+                }}
+              >
+                {t("dock.primaryNextSupport", localeId())}
+              </button>
             </div>
           </Show>
           <Show when={primaryNext() && notTipSnap()}>
