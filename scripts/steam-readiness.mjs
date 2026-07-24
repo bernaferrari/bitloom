@@ -741,6 +741,7 @@ try {
     "apps/web/src/lib/blueprintStampArmI18nContract.test.ts",
     "apps/web/src/lib/commentByAuthorLivingContract.test.ts",
     "apps/web/src/lib/pauseSupportFaqHierarchyContract.test.ts",
+    "apps/web/src/lib/seedRescueSupportFaqContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

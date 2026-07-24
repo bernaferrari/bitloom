@@ -325,6 +325,7 @@ export type MessageKey =
   | "coach.boardEmpty"
   | "coach.placeSeed"
   | "coach.placeStarter"
+  | "coach.seedRescueSupport"
   | "coach.missionFallback"
   | "exam.readyLabel"
   | "exam.boostHint"
@@ -3328,6 +3329,7 @@ const en: Record<MessageKey, string> = {
   "empty.newBoardBody": "Drag parts from the left. Press W, wire pin-to-pin until Living Device lamps move.",
   "empty.newBoardWire": "and connect pin to pin — Living Device mirrors the lamps.",
   "coach.placeStarter": "Place starter for Living Device scaffold",
+  "coach.seedRescueSupport": "Support FAQ · Living Device empty-board rescue",
   "cta.placeStarter": "Place starter · light Living Device",
   "coach.boardEmpty": "Board is empty — mission has a starter. Use coach / Restore seed, or Support FAQ → softlock. Living Device stays dark until lamps exist.",
   "project.missingLocalBody": "This project is not in local storage. Progress is device-local — restore a JSON backup if you switched profiles. Living Device spine lives in the backup.",
@@ -5185,6 +5187,7 @@ const ptBR: Record<MessageKey, string> = {
   "empty.newBoardBody": "Arraste peças da esquerda. Aperte W e ligue pino a pino até as lâmpadas do Dispositivo Vivo mexerem.",
   "empty.newBoardWire": "e ligue pino a pino — o Dispositivo Vivo espelha as lâmpadas.",
   "coach.placeStarter": "Coloque a placa inicial do esqueleto do Dispositivo Vivo",
+  "coach.seedRescueSupport": "FAQ de Suporte · resgate de placa vazia no Dispositivo Vivo",
   "cta.placeStarter": "Colocar base · acender Dispositivo Vivo",
   "coach.boardEmpty": "Placa vazia — a missão tem um início. Use o coach / restaurar placa inicial, ou FAQ de Suporte → trava/softlock. O Dispositivo Vivo fica escuro até existirem lâmpadas.",
   "project.missingLocalBody": "Este projeto não está no armazenamento local. Progresso é local no aparelho — restaure um backup JSON se trocou de perfil. O eixo do Dispositivo Vivo vive no backup.",

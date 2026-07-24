@@ -9925,6 +9925,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 >
                   {t("coach.placeStarter", localeId())}{" "}{activeMission() ? missionCopy(activeMission()!.id, localeId(), activeMission()!).title : t("coach.missionFallback", localeId())}
                 </button>
+                <button
+                  type="button"
+                  class="cs-btn cs-btn--sm w-full"
+                  data-seed-rescue-support-faq
+                  onClick={() => {
+                    setSettingsSupportOpen(true);
+                    setSettingsOpen(true);
+                    setStatus(t("status.openSupportFaq", localeId()));
+                    queueMicrotask(() => {
+                      try {
+                        document
+                          .querySelector<HTMLElement>("[data-settings-support]")
+                          ?.scrollIntoView({ block: "nearest" });
+                        document
+                          .querySelector<HTMLElement>('[data-support-faq="softlock"]')
+                          ?.scrollIntoView({ block: "nearest" });
+                      } catch {
+                        /* */
+                      }
+                    });
+                  }}
+                >
+                  {t("coach.seedRescueSupport", localeId())}
+                </button>
               </div>
             </div>
           </Show>
