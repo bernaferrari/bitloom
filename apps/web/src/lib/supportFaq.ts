@@ -83,7 +83,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "language",
     q: "How do I switch to Portuguese on Living Device?",
-    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device chrome, exam copy, Deck tips, AI/Logisim import copy, and this FAQ follow the locale — switch anytime without wiping progress or sealed chips. Reopen Support FAQ after switching to reread answers in the new language. Mission progress stays on the same profile.",
+    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device chrome, exam copy, Deck tips, AI/Logisim import copy, and this FAQ follow the locale — switch anytime without wiping progress or sealed chips. Reopen Support FAQ after switching to reread answers in the new language. Mission progress stays on the same profile. Law-first coaches (Law:/Lei:) stay aligned across locales.",
   },
   {
     id: "ai",
@@ -149,7 +149,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",
-    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, cromo do Dispositivo Vivo, textos de exame, dicas Deck, textos de IA/importação Logisim e este FAQ seguem o idioma — troque a qualquer hora sem apagar progresso ou chips selados. Reabra o FAQ de Suporte depois de trocar para reler as respostas no novo idioma. O progresso da missão fica no mesmo perfil.",
+    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, cromo do Dispositivo Vivo, textos de exame, dicas Deck, textos de IA/importação Logisim e este FAQ seguem o idioma — troque a qualquer hora sem apagar progresso ou chips selados. Reabra o FAQ de Suporte depois de trocar para reler as respostas no novo idioma. O progresso da missão fica no mesmo perfil. Coaches Lei: (Law:) ficam alinhados entre idiomas.",
   },
   ai: {
     q: "IA é permitida nos labs do Dispositivo Vivo?",
