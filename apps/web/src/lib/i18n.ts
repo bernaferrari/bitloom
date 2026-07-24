@@ -24,13 +24,19 @@ export type MessageKey =
   | "home.how3"
   | "home.welcomeTipGoal"
   | "home.welcomeTipBlurb"
+  | "home.welcomeTipSupport"
   | "onboard.tipSupport"
   | "home.loopTipGoal"
   | "home.loopTipBlurb"
+  | "home.loopTipSupport"
   | "home.crashTip"
+  | "home.crashTipSupport"
   | "home.examTip"
+  | "home.examTipSupport"
   | "home.delayedTip"
+  | "home.delayedTipSupport"
   | "home.pathDelayedTip"
+  | "home.pathDelayedTipSupport"
   | "mission.blueprintTipGoal"
   | "mission.blueprintTipBlurb"
   | "core.runTip"
@@ -1969,8 +1975,11 @@ const en: Record<MessageKey, string> = {
   "home.how3": '3 · Make Chip — seal a working region on Living Device, stamp it, and scale the factory when you want width.',
   "home.loopTipGoal": 'MIT loop · Living Device on every lab',
   "home.loopTipBlurb": 'Place · wire · predict · test · explain. Living Device mirrors board lamps. Progress is local — download a backup before you switch PCs. Stuck? Support FAQ on this page.',
+  "home.loopTipSupport": "Support FAQ · MIT loop on Living Device",
   "home.examTip": "Closed-book Gate-1 exam. Practice weak domains first — pass is retrieval, not a coach speedrun. Living Device stays offline on purpose. Fail is a map; Support FAQ covers retries.",
+  "home.examTipSupport": "Support FAQ · exam on Living Device",
   "home.delayedTip": "Spaced check — wait the timer. MIT mastery is what sticks after a night on Living Device, not what you just scrolled. Unsure why wait? Support FAQ on Home.",
+  "home.delayedTipSupport": "Support FAQ · delayed retrieval on Living Device",
   "mission.blueprintTipGoal": 'Static cert — write the rule · Living Device stays dark until Submit',
   "toast.stageGateGoal": 'Stage gate cleared · Living Device labs stay open',
   "toast.stageUnlocksLabel": "Unlocked on Living Device path",
@@ -3485,6 +3494,7 @@ const en: Record<MessageKey, string> = {
   "why.fallbackNoProbe": "{pretty} has no live probe value yet. Place/wire a drive, run sim until Living Device lights, then Ask why.",
   "status.freePlay": "Free play — build without a quest · Living Device still enforces physics",
   "home.welcomeTipBlurb": "Start Certification. Clear First light (LED Y) on Living Device before opening every panel. Demand Dial and Make Chip come after the board is honest. Stuck? Support FAQ (#support).",
+  "home.welcomeTipSupport": "Support FAQ · first hour on Living Device",
   "onboard.tipSupport": "Support FAQ · first hour on Living Device",
   "toast.stageGateBlurb": "New labs unlock in order. Prefer BUILD → RUN → EXPLAIN on path chips; finish each MIT lab beat before electives. Keep Make Chip + Living Device pressure warm. Softlock? Support FAQ.",
   "toast.stageGateSupport": "Support FAQ · stage gate on Living Device",
@@ -3529,6 +3539,7 @@ const en: Record<MessageKey, string> = {
   "status.noFurtherMissions": "No further unlocked missions — clear stage requirements or pick electives · Living Device free build stays open",
   "path.staticTip": "Tip: clear a static capsule (Blueprint OR, Voltage, or Gate 1 review) before a hard path — that is the warm-up. Then optional Living Device demand when you want pressure. Softlock? Support FAQ.",
   "home.pathDelayedTip": "Path delayed = after-stage Living Device retrieval. Open only when the timer is green — cramming voids the point. Path anxiety? Support FAQ → after Gate-1 exam.",
+  "home.pathDelayedTipSupport": "Support FAQ · path delayed on Living Device",
   "quiz.modePathGoal": "After-stage path check · Living Device offline on purpose",
   "home.pathDelayed": "Path delayed transfer · Living Device offline on closed tool",
   "coach.domain.path": "Path",
@@ -3587,6 +3598,7 @@ const en: Record<MessageKey, string> = {
   "share.localFirst": "Local-first: exports download to this device. No cloud gallery yet — perfect for Deck offline labs. Living Device proof stays on-device.",
   "share.tipGoal": "Share is local-first · Living Device proof",
   "home.crashTip": "Living Device progress is local. Dismiss if the board reloads fine. Softlock reset only if a mission is stuck — Support FAQ first.",
+  "home.crashTipSupport": "Support FAQ · crash recover on Living Device",
   "project.crashTip": "Local crash — board state may still be in storage. Retry first on Living Device. Softlock reset is last resort; Home Support FAQ (#support), then export backup when Studio opens.",
   "project.crashSupport": "Support FAQ · studio crash on Living Device",
   "home.backupBlurb": "Progress is local-first (no cloud yet). Export before switching machines — or reset if a lab softlocks. Living Device spine is in the file. Support FAQ if progress vanishes.",
@@ -3929,8 +3941,11 @@ const ptBR: Record<MessageKey, string> = {
   "home.how3": "3 · Make Chip — sele uma região que funciona no Dispositivo Vivo, carimbe e escale a fábrica quando quiser largura.",
   "home.loopTipGoal": "Loop MIT · Dispositivo Vivo em cada lab",
   "home.loopTipBlurb": "Colocar · ligar · prever · testar · explicar. O Dispositivo Vivo espelha as lâmpadas da placa. Progresso é local — baixe um backup antes de trocar de PC. Travou? FAQ de Suporte nesta página.",
+  "home.loopTipSupport": "FAQ de Suporte · loop MIT no Dispositivo Vivo",
   "home.examTip": "Prova Gate-1 sem consulta. Pratique domínios fracos primeiro — passar é recuperação, não speedrun dos coaches. O Dispositivo Vivo fica offline de propósito. Falha é mapa; o FAQ de Suporte cobre novas tentativas.",
+  "home.examTipSupport": "FAQ de Suporte · exame no Dispositivo Vivo",
   "home.delayedTip": "Checagem espaçada — espere o timer. Maestria MIT é o que gruda depois de uma noite no Dispositivo Vivo, não o que você acabou de rolar. Dúvida do timer? FAQ de Suporte no Início.",
+  "home.delayedTipSupport": "FAQ de Suporte · recuperação espaçada no Dispositivo Vivo",
   "mission.blueprintTipGoal": "Cert estática — escreva a regra · o Dispositivo Vivo fica apagado até Enviar",
   "toast.stageGateGoal": "Trava de estágio liberada · labs do Dispositivo Vivo seguem abertos",
   "toast.stageUnlocksLabel": "Desbloqueados no caminho do Dispositivo Vivo",
@@ -5444,6 +5459,7 @@ const ptBR: Record<MessageKey, string> = {
   "why.fallbackNoProbe": "{pretty} ainda não tem valor de sonda. Coloque/ligue um drive, rode a sim até o Dispositivo Vivo acender e pergunte por quê.",
   "status.freePlay": "Jogo livre — monte sem missão · o Dispositivo Vivo ainda impõe a física",
   "home.welcomeTipBlurb": "Comece a Certificação. Passe Primeira luz (LED Y) no Dispositivo Vivo antes de abrir todos os painéis. Seletor de demanda e Make Chip vêm depois que a placa está honesta. Travou? FAQ de Suporte (#support).",
+  "home.welcomeTipSupport": "FAQ de Suporte · primeira hora no Dispositivo Vivo",
   "onboard.tipSupport": "FAQ de Suporte · primeira hora no Dispositivo Vivo",
   "toast.stageGateBlurb": "Novos labs abrem em ordem. Prefira MONTAR → RODAR → EXPLICAR nos chips do caminho; feche cada batida MIT antes das eletivas. Mantenha Make Chip + Dispositivo Vivo aquecidos. Trava/softlock? FAQ de Suporte.",
   "toast.stageGateSupport": "FAQ de Suporte · portão de estágio no Dispositivo Vivo",
@@ -5488,6 +5504,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.noFurtherMissions": "Sem mais missões liberadas — limpe requisitos de estágio ou escolha eletivas · a montagem livre do Dispositivo Vivo continua aberta",
   "path.staticTip": "Dica: passe uma cápsula estática (Esqueleto OR, Tensão ou revisão Gate 1) antes de uma trilha dura — é o aquecimento. Depois demanda opcional no Dispositivo Vivo quando quiser pressão. Softlock? FAQ de Suporte.",
   "home.pathDelayedTip": "Transferência atrasada = recuperação pós-estágio no Dispositivo Vivo. Abra só com o timer verde — decorar na véspera anula o ponto. Ansiedade no timer? FAQ de Suporte.",
+  "home.pathDelayedTipSupport": "FAQ de Suporte · path delayed no Dispositivo Vivo",
   "quiz.modePathGoal": "Checagem de caminho pós-estágio · Dispositivo Vivo offline de propósito",
   "home.pathDelayed": "Transferência espaçada do caminho · Dispositivo Vivo offline na ferramenta fechada",
   "coach.domain.path": "Caminho",
@@ -5546,6 +5563,7 @@ const ptBR: Record<MessageKey, string> = {
   "share.localFirst": "Local primeiro: exportações baixam neste aparelho. Ainda sem galeria na nuvem — perfeito para labs offline no Deck. A prova do Dispositivo Vivo fica no aparelho.",
   "share.tipGoal": "Compartilhar é local primeiro · prova no Dispositivo Vivo",
   "home.crashTip": "Progresso do Dispositivo Vivo é local. Dispense se a placa recarregar bem. Reinício de trava/softlock só se uma missão travar — FAQ de Suporte primeiro.",
+  "home.crashTipSupport": "FAQ de Suporte · recuperação de crash no Dispositivo Vivo",
   "project.crashTip": "Falha local — o estado da placa ainda pode estar no armazenamento. Tente de novo no Dispositivo Vivo primeiro. Reinício por softlock é último recurso; FAQ de Suporte no Início (#support), depois exporte backup quando o Studio abrir.",
   "project.crashSupport": "FAQ de Suporte · crash do studio no Dispositivo Vivo",
   "home.backupBlurb": "Progresso é local primeiro (ainda sem nuvem). Exporte antes de trocar de máquina — ou reinicie se um lab travar. O eixo do Dispositivo Vivo está no arquivo. FAQ de Suporte se o progresso sumir.",

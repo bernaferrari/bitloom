@@ -335,6 +335,26 @@ export function HomePage() {
             <div class="opacity-85" data-welcome-tip-blurb>
               {t("home.welcomeTipBlurb", localeId())}
             </div>
+            <button
+              type="button"
+              class="cs-btn cs-btn--xs mt-1.5 w-full"
+              data-welcome-tip-support-faq
+              onClick={() => {
+                try {
+                  location.hash = "support";
+                  document
+                    .querySelector<HTMLElement>("[data-home-support]")
+                    ?.scrollIntoView({ block: "nearest" });
+                  document
+                    .querySelector<HTMLElement>('[data-support-faq="softlock"]')
+                    ?.scrollIntoView({ block: "nearest" });
+                } catch {
+                  /* */
+                }
+              }}
+            >
+              {t("home.welcomeTipSupport", localeId())}
+            </button>
           </div>
           <button
             type="button"
@@ -381,6 +401,26 @@ export function HomePage() {
         <p class="mt-2 text-[11px] leading-snug text-rose-50/80" data-home-crash-tip>
           {t("home.crashTip", localeId())}
         </p>
+        <button
+          type="button"
+          class="cs-btn cs-btn--xs mt-1.5 w-full"
+          data-home-crash-tip-support-faq
+          onClick={() => {
+            try {
+              location.hash = "support";
+              document
+                .querySelector<HTMLElement>("[data-home-support]")
+                ?.scrollIntoView({ block: "nearest" });
+              document
+                .querySelector<HTMLElement>('[data-support-faq="crash"]')
+                ?.scrollIntoView({ block: "nearest" });
+            } catch {
+              /* */
+            }
+          }}
+        >
+          {t("home.crashTipSupport", localeId())}
+        </button>
         <div class="mt-3 flex flex-wrap gap-2">
           <button type="button" class="cs-btn cs-btn--sm" data-home-crash-dismiss onClick={() => dismissCrashBanner()}>
             {t("home.crashDismiss", localeId())}
@@ -434,6 +474,26 @@ export function HomePage() {
               <div class="opacity-85" data-home-loop-tip-blurb>
                 {t("home.loopTipBlurb", localeId())}
               </div>
+              <button
+                type="button"
+                class="cs-btn cs-btn--xs mt-1.5 w-full"
+                data-home-loop-tip-support-faq
+                onClick={() => {
+                  try {
+                    location.hash = "support";
+                    document
+                      .querySelector<HTMLElement>("[data-home-support]")
+                      ?.scrollIntoView({ block: "nearest" });
+                    document
+                      .querySelector<HTMLElement>('[data-support-faq="mit"]')
+                      ?.scrollIntoView({ block: "nearest" });
+                  } catch {
+                    /* */
+                  }
+                }}
+              >
+                {t("home.loopTipSupport", localeId())}
+              </button>
             </div>
             <div class="cs-home-actions">
               <Show
@@ -953,6 +1013,26 @@ export function HomePage() {
                     <p class="text-center text-[10px] leading-snug text-muted-foreground" data-home-exam-tip>
                       {t("home.examTip", localeId())}
                     </p>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--xs mt-1.5 w-full"
+                      data-home-exam-tip-support-faq
+                      onClick={() => {
+                        try {
+                          location.hash = "support";
+                          document
+                            .querySelector<HTMLElement>("[data-home-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                          document
+                            .querySelector<HTMLElement>('[data-support-faq="exam"]')
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      }}
+                    >
+                      {t("home.examTipSupport", localeId())}
+                    </button>
                   </div>
                 </Show>
                 <a
@@ -969,6 +1049,26 @@ export function HomePage() {
                   <span class="mt-0.5 block text-[10px] leading-snug text-muted-foreground" data-home-delayed-tip>
                     {t("home.delayedTip", localeId())}
                   </span>
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--xs mt-1.5 w-full"
+                    data-home-delayed-tip-support-faq
+                    onClick={() => {
+                      try {
+                        location.hash = "support";
+                        document
+                          .querySelector<HTMLElement>("[data-home-support]")
+                          ?.scrollIntoView({ block: "nearest" });
+                        document
+                          .querySelector<HTMLElement>('[data-support-faq="exam"]')
+                          ?.scrollIntoView({ block: "nearest" });
+                      } catch {
+                        /* */
+                      }
+                    }}
+                  >
+                    {t("home.delayedTipSupport", localeId())}
+                  </button>
                 </a>
                 <Show when={pathDelayedReady()}>
                   <a
@@ -991,6 +1091,26 @@ export function HomePage() {
                     <span class="mt-0.5 block text-[10px] leading-snug text-muted-foreground" data-home-path-delayed-tip>
                       {t("home.pathDelayedTip", localeId())}
                     </span>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--xs mt-1.5 w-full"
+                      data-home-path-delayed-tip-support-faq
+                      onClick={() => {
+                        try {
+                          location.hash = "support";
+                          document
+                            .querySelector<HTMLElement>("[data-home-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                          document
+                            .querySelector<HTMLElement>('[data-support-faq="pathChoice"]')
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      }}
+                    >
+                      {t("home.pathDelayedTipSupport", localeId())}
+                    </button>
                   </a>
                 </Show>
                 <Show
