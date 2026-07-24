@@ -18,6 +18,7 @@ const widthDone = [
   "sf.shift2",
   "sf.counter4",
   "sf.gray2",
+  "sf.edge-rise",
   "sf.setup-live",
   "sf.setup-hold",
   "sf.two-ff",

@@ -618,6 +618,7 @@ try {
     "apps/web/src/lib/orCoverLivingContract.test.ts",
     "apps/web/src/lib/wbMuxLivingContract.test.ts",
     "apps/web/src/lib/pipelineLivingFirstContract.test.ts",
+    "apps/web/src/lib/edgeRiseSpineContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

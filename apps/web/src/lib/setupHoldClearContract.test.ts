@@ -20,10 +20,12 @@ describe("sf.setup-hold timing desk", () => {
   it("is blueprint after living capture window on sequential path", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
     expect(st.labPath).toContain("sf.setup-live");
-    expect(st.labPath[2]).toBe("sf.setup-live");
-    expect(st.labPath[3]).toBe("sf.setup-hold");
-    expect(nextLabPathStep(open, "sf.gray2")).toBe("sf.setup-live");
-    expect(nextLabPathStep([...open, "sf.setup-live"], "sf.setup-live")).toBe(
+    expect(st.labPath[2]).toBe("sf.edge-rise");
+    expect(st.labPath[3]).toBe("sf.setup-live");
+    expect(st.labPath[4]).toBe("sf.setup-hold");
+    expect(nextLabPathStep(open, "sf.gray2")).toBe("sf.edge-rise");
+    expect(nextLabPathStep([...open, "sf.edge-rise"], "sf.edge-rise")).toBe("sf.setup-live");
+    expect(nextLabPathStep([...open, "sf.edge-rise", "sf.setup-live"], "sf.setup-live")).toBe(
       "sf.setup-hold",
     );
     const m = missionById("sf.setup-hold")!;
@@ -50,10 +52,10 @@ describe("sf.setup-hold timing desk", () => {
 
   it("next after setup-hold is two-ff then uart-shift boss", () => {
     expect(
-      nextLabPathStep([...open, "sf.setup-live", "sf.setup-hold"], "sf.setup-hold"),
+      nextLabPathStep([...open, "sf.edge-rise", "sf.setup-live", "sf.setup-hold"], "sf.setup-hold"),
     ).toBe("sf.two-ff");
     expect(
-      nextLabPathStep([...open, "sf.setup-live", "sf.setup-hold", "sf.two-ff"], "sf.two-ff"),
+      nextLabPathStep([...open, "sf.edge-rise", "sf.setup-live", "sf.setup-hold", "sf.two-ff"], "sf.two-ff"),
     ).toBe("sf.uart-shift");
   });
 });
