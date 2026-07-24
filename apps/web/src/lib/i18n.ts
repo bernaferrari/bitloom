@@ -102,6 +102,7 @@ export type MessageKey =
   | "ghost.tipBlurb"
   | "width.tipBlurb"
   | "status.widthOpen"
+  | "status.pipeOpen"
   | "research.lockTipGoal"
   | "research.lockTipBlurb"
   | "stage.requiredTip"
@@ -3245,7 +3246,7 @@ const en: Record<MessageKey, string> = {
   "settings.backupTipGoal": "Export before you trust another machine — Support FAQ if Living Device progress vanishes",
   "settings.softlockTipGoal": "Softlock escape, not a skill shortcut — read Support FAQ first",
   "home.pathDelayedBlurb": "Closed-tool Living Device battery after stage spacing — timer green only. Support FAQ if the wait confuses you.",
-  "exam.boostHint": "Optional: Gate 1 exam boosts readiness. Fail is a map — Support FAQ covers retries.",
+  "exam.boostHint": "Optional: Gate 1 exam boosts readiness. Fail is a map — Living Device labs stay open; Support FAQ covers retries.",
   "settings.deckTipGoal": "Deck comfort = thumbs + calm motion · Living Device readable · Support FAQ on this panel",
   "settings.studioTipGoal": "Studio modes for long sessions · Support FAQ for Deck thrash",
   "settings.supportBlurb": "Fast answers for softlocks, Test structure, exam, Deck, Living Device / Demand Dial / Make Chip, achievements, language, and MIT honesty.",
@@ -3439,7 +3440,7 @@ const en: Record<MessageKey, string> = {
   "mission.blueprintDesk": "Blueprint desk · Living Device",
   "status.blueprintDeskOffline": "Blueprint Desk — sim and live values offline · Living Device stays dark on purpose",
   "status.livingHalfCleared": "Living half cleared — STATIC FINALE unlocked in Blueprint Desk · Living Device goes dark for notes",
-  "coach.forwarding": "Forwarding",
+  "coach.forwarding": "Forwarding · Living Device",
   "coach.rvBody": "RV coach: decode → assemble → explain control → summarize. The board must execute a real slice on Living Device fabric, not a poster.",
   "core.stallMark": " · stall",
   "home.feat2b": "Make Chip a proven region into a reusable chip, stamp instances, open any abstraction later.",
@@ -3450,7 +3451,7 @@ const en: Record<MessageKey, string> = {
   "coach.demoRise": "Demo rise",
   "coach.demoShift": "Demo <<1",
   "coach.nextDemo": "Next demo",
-  "coach.nextHazard": "Next hazard",
+  "coach.nextHazard": "Next hazard · Living Device",
   "coach.pipeBody": "Pipeline coach: name the hazard, price it in CPI, then defend the path — speed without accounting is cosplay. Living Device still shows the machine running.",
   "coach.pipeTitle": "Pipeline: hazards cost bubbles; CPI = average cycles per instruction. Factory pressure still rewards clean chips on Living Device.",
   "core.cyclesLine": "cycles {cycles} · inst {inst} · CPI {cpi} · IPC {ipc} · Living Device",
@@ -3461,6 +3462,7 @@ const en: Record<MessageKey, string> = {
   "syllabus.week4Focus": "ALU, hazards, single-cycle map, held-out exam",
   "width.tipBlurb": "Width wall — Make Chip a bit-slice, stamp width, then chain carry on Living Device. Don't redraw bit-by-bit by hand.",
   "status.widthOpen": "Width lab: {title} · Make Chip one bit-slice, stamp width, chain carry — Living Device checks each bit lamp",
+  "status.pipeOpen": "Pipe lab: {title} · name the hazard, price CPI bubbles — Living Device coach strip is the instrument",
   "coach.pipeline": "Name the hazard: load-use needs stall/bubble; forwarding helps ALU; CPI rises with stalls. Clean Make Chip blocks keep Living Device honest.",
   "coach.structBody": "Structure coach: paper map → PC mux → regfile → ready/valid. Blueprints first, living boards for control on Living Device fabric.",
   "coach.structTitle": "Datapath: IF/ID/EX/MEM/WB jobs even in single-cycle; ready/valid for flow control. Living Device still shows the machine running.",
@@ -5064,7 +5066,7 @@ const ptBR: Record<MessageKey, string> = {
   "settings.backupTipGoal": "Exporte antes de confiar noutro aparelho — FAQ de Suporte se o progresso do Dispositivo Vivo sumir",
   "settings.softlockTipGoal": "Saída de trava/softlock, não atalho de habilidade — leia o FAQ de Suporte primeiro",
   "home.pathDelayedBlurb": "Bateria de ferramenta fechada do Dispositivo Vivo após espaçamento de estágio — só com timer verde. FAQ de Suporte se a espera confundir.",
-  "exam.boostHint": "Opcional: o exame Gate 1 aumenta a prontidão. Falha é mapa — o FAQ de Suporte cobre novas tentativas.",
+  "exam.boostHint": "Opcional: o exame Gate 1 sobe a prontidão. Falha é mapa — labs do Dispositivo Vivo ficam abertos; FAQ de Suporte cobre tentativas.",
   "settings.deckTipGoal": "Conforto Deck = polegares + movimento calmo · Dispositivo Vivo legível · FAQ de Suporte neste painel",
   "settings.studioTipGoal": "Modos de estúdio para sessões longas · FAQ de Suporte se o Deck estranhar",
   "settings.supportBlurb": "Respostas rápidas para travas/softlock, Testar estrutura, exame, Deck, Dispositivo Vivo / seletor de demanda / Make Chip, conquistas, idioma e honestidade MIT.",
@@ -5258,7 +5260,7 @@ const ptBR: Record<MessageKey, string> = {
   "mission.blueprintDesk": "Mesa de esqueleto · Dispositivo Vivo",
   "status.blueprintDeskOffline": "Mesa de esqueleto — simulação e valores ao vivo offline · o Dispositivo Vivo fica apagado de propósito",
   "status.livingHalfCleared": "Metade viva limpa — FINAL ESTÁTICO liberado na Mesa de esqueleto · o Dispositivo Vivo apaga para as notas",
-  "coach.forwarding": "Encaminhamento",
+  "coach.forwarding": "Encaminhamento · Dispositivo Vivo",
   "coach.rvBody": "Coach RV: decode → monte → explique o controle → resuma. A placa deve executar uma fatia real no tecido do Dispositivo Vivo, não um pôster.",
   "core.stallMark": " · pausa",
   "home.feat2b": "Faça Make Chip de uma região comprovada num chip reutilizável, carimbe instâncias e abra qualquer abstração depois.",
@@ -5269,7 +5271,7 @@ const ptBR: Record<MessageKey, string> = {
   "coach.demoRise": "Exemplo · borda de subida",
   "coach.demoShift": "Exemplo · <<1",
   "coach.nextDemo": "Próx. exemplo",
-  "coach.nextHazard": "Próx. risco",
+  "coach.nextHazard": "Próx. risco · Dispositivo Vivo",
   "coach.pipeBody": "Coach de pipeline: nomeie o risco, precifique em CPI e defenda o caminho — velocidade sem conta é culto vazio. O Dispositivo Vivo ainda mostra a máquina rodando.",
   "coach.pipeTitle": "Pipeline: riscos custam bolhas; CPI = ciclos médios por instrução. A pressão de fábrica ainda premia chips limpos no Dispositivo Vivo.",
   "core.cyclesLine": "ciclos {cycles} · inst {inst} · CPI {cpi} · IPC {ipc} · Dispositivo Vivo",
@@ -5280,6 +5282,7 @@ const ptBR: Record<MessageKey, string> = {
   "syllabus.week4Focus": "ALU, riscos, mapa de ciclo único, exame de retenção",
   "width.tipBlurb": "Muro de largura — Make Chip numa fatia de bit, carimbe largura e encadeie carry no Dispositivo Vivo. Não redesenhe bit a bit à mão.",
   "status.widthOpen": "Lab de largura: {title} · Make Chip numa fatia, carimbe largura, encadeie carry — o Dispositivo Vivo checa cada lâmpada de bit",
+  "status.pipeOpen": "Lab de pipe: {title} · nomeie o risco, precifique bolhas de CPI — a faixa do coach do Dispositivo Vivo é o instrumento",
   "coach.pipeline": "Nomeie o risco: load-use pede pausa/bolha; encaminhamento ajuda a ALU; CPI sobe com pausas. Blocos Make Chip limpos mantêm o Dispositivo Vivo honesto.",
   "coach.structBody": "Coach de estrutura: mapa no papel → mux de PC → banco de registradores → ready/valid. Esboços primeiro; placas vivas no tecido do Dispositivo Vivo.",
   "coach.structTitle": "Caminho de dados: tarefas IF/ID/EX/MEM/WB mesmo em ciclo único; ready/valid para o fluxo. O Dispositivo Vivo ainda mostra a máquina rodando.",

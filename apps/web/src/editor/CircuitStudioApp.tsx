@@ -295,6 +295,7 @@ import {
   primaryNextVerb,
 } from "../lib/labCoachPolicy";
 import { missionTrackOf, missionWantsSeqLabels, missionWantsPinValues } from "../lib/missionTrack";
+import { isPipeCoachMission } from "../lib/pipeCoach";
 import {
   analyzeEdgeTiming,
   chainStatusLine,
@@ -7789,11 +7790,15 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       /alu-w|add-w|add2|sf\.alu-w|sf\.add-w|sf\.add2|width|ripple|stamp|chain|sf\.reg-w|regfile/i.test(
         `${m.id} ${m.title ?? ""}`,
       );
+    const pipeLab = !isBlue && isPipeCoachMission(m.id);
     if (seqLab) {
       // MIT sequential: edge-step is the instrument — clear prior wave and arm sim.
       setEdgeWave([]);
       if (!simRunning()) setSimRunning(true);
       setStatus(t("status.seqEdgeOpen", localeId()).replace("{title}", title));
+    } else if (pipeLab) {
+      // MIT pipeline literacy: name hazard → price CPI → defend path (closed-tool desk stays honest).
+      setStatus(t("status.pipeOpen", localeId()).replace("{title}", title));
     } else if (widthLab) {
       // MIT bit-slice factory: one sealed slice → stamp → chain, not redraw-by-hand.
       setStatus(t("status.widthOpen", localeId()).replace("{title}", title));
@@ -7815,6 +7820,10 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       queueMicrotask(() => {
         document.querySelector<HTMLElement>("[data-seq-edge-step]")?.focus();
         document.querySelector<HTMLElement>("[data-timing-coach]")?.scrollIntoView({ block: "nearest" });
+      });
+    } else if (pipeLab) {
+      queueMicrotask(() => {
+        document.querySelector<HTMLElement>("[data-pipe-coach], [data-lab-coach]")?.scrollIntoView({ block: "nearest" });
       });
     } else if (widthLab) {
       queueMicrotask(() => {

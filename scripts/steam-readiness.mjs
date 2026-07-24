@@ -577,6 +577,7 @@ try {
     "apps/web/src/lib/predMismatchLivingContract.test.ts",
     "apps/web/src/lib/edgeStepSetupHoldStatusContract.test.ts",
     "apps/web/src/lib/widthLabOpenCoachContract.test.ts",
+    "apps/web/src/lib/pipeLabOpenCoachContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
