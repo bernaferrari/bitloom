@@ -5,8 +5,8 @@ import type { CurriculumStage } from "./curriculumStages";
 type StageCopy = { title: string; blurb: string; narrative: string };
 
 const PT: Record<string, StageCopy> = {
-  "boolean": {"title": "Oficina booleana", "blurb": "Mux, SOP/PLA, K-map, shifts — pensamento combinacional limpo. Make Chip quando o recorte for reutilizável no Dispositivo Vivo.", "narrative": "Lab 1 — Do select à cobertura: monte um mux de ALU (XOR/OR), simplifique com K-map, implemente maioria como PLA/SOP, depois um shift com mux. Uma história: controle uma função, comprima a lógica, depois desvie bits no Dispositivo Vivo."},
-  "sequential": {"title": "Sequencial e timing", "blurb": "Estado, bordas, contadores, amostra UART, contratos de timing. O Dispositivo Vivo ainda mostra clocks e lâmpadas.", "narrative": "Lab 2 — Tempo vira estado: registradores, detectores de borda, contadores e UART sample. O clock não é decoração — é o contrato no Dispositivo Vivo."},
+  "boolean": {"title": "Oficina booleana", "blurb": "Mux, SOP/PLA, K-map, shifts — pensamento combinacional limpo. Make Chip quando o recorte for reutilizável no Dispositivo Vivo.", "narrative": "Lab 1 — Combinacional no Dispositivo Vivo em três batidas: (1) select→cobertura — mux ALU XOR/OR, OR-de-ANDs, K-map, maioria PLA; (2) codificar/decodificar/memória — prioridade, 2-para-4 one-hot, ROM/LUT; (3) comparar e desviar — GT de 1 bit, mesa de ordem float IEEE, depois boss shift2. Controle uma função, comprima, desvie bits — lâmpadas são a prova."},
+  "sequential": {"title": "Sequencial e timing", "blurb": "Estado, bordas, contadores, amostra UART, contratos de timing. O Dispositivo Vivo ainda mostra clocks e lâmpadas.", "narrative": "Lab 2 — Tempo no Dispositivo Vivo em quatro batidas MIT: (1) contar/codificar — 2 bits→4 bits→Gray→anel one-hot; (2) bordas e FSMs — subida, semáforo, mutex SAFE, Mealy-10; (3) células e timing — latch SR, JK, janela de captura, mesa setup/hold; (4) CDC e fora do chip — dois flops, mesa de metastabilidade, shift UART. O clock é o contrato das lâmpadas — feche uma batida antes de correr pro boss."},
   "width": {"title": "Caminho de dados N-bit", "blurb": "As mesmas ideias em 4 e 8 bits — carimbe fatias Make Chip, não mágica nova no Dispositivo Vivo.", "narrative": "Lab 3 — Largura é parâmetro: ALU e somadores em nibble/byte. Carimbe fatias Make Chip — mesmas leis, mais fios no Dispositivo Vivo."},
   "structure": {"title": "Estrutura de processador", "blurb": "Mapa de ciclo único, mux de PC, banco de regs, handshakes, intuição de cache. Sele blocos sob demanda do Dispositivo Vivo.", "narrative": "Lab 4 — Nomeie o ciclo: IF/ID/EX/MEM/WB, próx.-PC, banco de regs e contratos ready/valid antes do pipeline no Dispositivo Vivo."},
   "rv32i_build": {"title": "Monte fatia RV32I", "blurb": "Monte um caminho de dados RV de ciclo único na placa — não só rode o Lab central. Mesmo tecido do Dispositivo Vivo.", "narrative": "Lab 5 — Eixo vivo no Dispositivo Vivo: PC→IMEM→RF→ALU→DMEM→WB na área de desenho, depois prove com Lab central Soma 1..3."},
@@ -19,13 +19,13 @@ const EN: Record<string, Partial<StageCopy>> = {
     blurb:
       "Mux, SOP/PLA, K-map, shifts — clean combinational thinking. Make Chip when a slice is reusable on Living Device.",
     narrative:
-      "Lab 1 — From select to cover on Living Device: build an ALU mux (XOR/OR), simplify with a K-map, implement majority as PLA/SOP, then a mux shift. One story: control a function, compress logic, then steer bits — lamps stay the honesty check.",
+      "Lab 1 — Combinational craft on Living Device in three beats: (1) select→cover — ALU XOR/OR, OR-of-ANDs, K-map, PLA majority; (2) encode/decode/memory — priority encode, 2-to-4 one-hot, ROM/LUT; (3) compare & steer — 1-bit GT, IEEE float-order desk, then shift2 boss. Control a function, compress it, then steer bits — lamps stay the honesty check.",
   },
   sequential: {
     blurb:
       "State, edges, counters, UART sample, timing contracts. Living Device still shows clocks and lamps.",
     narrative:
-      "Lab 2 — Time becomes state on Living Device: registers, edge detectors, counters, UART sample. Clock is not decoration — it is the contract lamps must obey.",
+      "Lab 2 — Time on Living Device in four MIT beats: (1) count/encode — 2-bit→4-bit→Gray→one-hot ring; (2) edges & FSMs — rise detect, traffic, mutex SAFE, Mealy-10; (3) memory cells & timing — SR latch, JK, capture window, setup/hold desk; (4) CDC & off-chip — two-flop sync, metastability desk, UART sample shift. Clock is the contract lamps obey — finish a beat before rushing the boss.",
   },
   width: {
     blurb:

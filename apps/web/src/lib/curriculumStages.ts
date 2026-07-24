@@ -44,7 +44,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     index: 1,
     title: "Boolean craft",
     blurb: "Mux, SOP/PLA, K-map, shifts — clean combinational thinking. Make Chip when a slice is reusable on Living Device.",
-    narrative: "Lab 1 — From select to cover: build an ALU mux (XOR/OR), simplify with a K-map, implement majority as PLA/SOP, priority-encode requests, 2-to-4 decode one-hot lines, ROM/LUT truth table, 1-bit greater-than flag, IEEE float-order desk, then a mux shift. One story: control a function, then compress logic, then steer bits on Living Device. Wire the simplified OR cover on Living Device before the K-map desk.",
+    narrative: "Lab 1 — Combinational craft on Living Device in three beats: (1) select→cover — ALU XOR/OR, OR-of-ANDs, K-map, PLA majority; (2) encode/decode/memory — priority encode, 2-to-4 one-hot, ROM/LUT; (3) compare & steer — 1-bit GT, IEEE float-order desk, then shift2 boss. Control a function, compress it, then steer bits — lamps stay the honesty check.",
     labPath: ["sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.rom-lut", "sf.cmp-gt", "sf.fp-order", "sf.shift2"],
     bossId: "sf.shift2",
     capsuleIds: [
@@ -68,7 +68,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     index: 2,
     title: "Sequential & timing",
     blurb: "State, edges, counters, UART sample, timing contracts. Living Device still shows the clocks and lamps.",
-    narrative: "Lab 2 — Time is a wire: 2-bit then 4-bit binary count, Gray (one-bit flips), one-hot ring rotate, rising-edge pulse on Living Device, traffic-phase decode on Living Device, one-hot SAFE check, Mealy 10-detector, NOR SR latch, JK universal FF, capture window, setup/hold contract, two-flop async sync, metastability desk, then sample serial bits into a shift chain. State machines earn the right to talk off-chip on Living Device.",
+    narrative: "Lab 2 — Time on Living Device in four MIT beats: (1) count/encode — 2-bit→4-bit→Gray→one-hot ring; (2) edges & FSMs — rise detect, traffic, mutex SAFE, Mealy-10; (3) memory cells & timing — SR latch, JK, capture window, setup/hold desk; (4) CDC & off-chip — two-flop sync, metastability desk, UART sample shift. Clock is the contract lamps obey — finish a beat before rushing the boss.",
     labPath: ["sf.counter2", "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.meta-sync", "sf.uart-shift"],
     bossId: "sf.uart-shift",
     capsuleIds: [
