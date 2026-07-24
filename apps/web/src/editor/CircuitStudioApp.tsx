@@ -15222,6 +15222,44 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     {t("coach.pipeBody", localeId())}
                   </p>
                 </Show>
+                <Show
+                  when={
+                    !!stageProgressSummary(completedMissions(), localeId()).current &&
+                    [
+                      "sequential",
+                      "boolean",
+                      "width",
+                      "structure",
+                      "rv32i_build",
+                      "pipeline",
+                    ].includes(stageProgressSummary(completedMissions(), localeId()).current!.id)
+                  }
+                >
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--xs mt-1 w-full"
+                    data-stage-lab-coach-support-faq
+                    onClick={() => {
+                      setSettingsSupportOpen(true);
+                      setSettingsOpen(true);
+                      setStatus(t("status.openSupportFaq", localeId()));
+                      queueMicrotask(() => {
+                        try {
+                          document
+                            .querySelector<HTMLElement>("[data-settings-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                          document
+                            .querySelector<HTMLElement>('[data-support-faq="progress"]')
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      });
+                    }}
+                  >
+                    {t("stage.labCoachSupport", localeId())}
+                  </button>
+                </Show>
                 <Show when={pathDelayedReady()}>
                   <div class="mt-1 rounded border border-violet-500/30 bg-violet-500/10 px-2 py-1.5" data-path-delayed>
                     <p class="text-[10px] leading-snug text-violet-50/95">
