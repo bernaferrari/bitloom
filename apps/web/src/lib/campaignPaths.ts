@@ -68,13 +68,13 @@ export const PATH_DIFFICULTIES: {
   {
     id: "standard",
     title: "Standard",
-    blurb: "Balanced foundry pace — predict, build, certify; Make Chip when slices hold.",
+    blurb: "Balanced foundry pace — predict, build, certify; Make Chip when slices hold on Living Device.",
     factor: 1,
   },
   {
     id: "hardline",
     title: "Hardline",
-    blurb: "Blueprint-first, thinner hints, tighter truth tables. Demand Dial still exposes bottlenecks.",
+    blurb: "Blueprint-first, thinner hints, tighter truth tables. Demand Dial still exposes bottlenecks on Living Device.",
     factor: 1.35,
   },
 ];
@@ -133,7 +133,7 @@ export const ARCHITECTURE_PATHS: ArchitecturePath[] = [
     id: "x86",
     title: "x86 path",
     short: "x86",
-    blurb: "Harder decode story — variable-length, micro-ops mindset. Factory demand still forces clean seals.",
+    blurb: "Harder decode story — variable-length, micro-ops mindset. Factory demand still forces clean seals on Living Device.",
     hardness: 4,
     isaId: "x86",
     unlockCapsuleIds: ["sf.alu-bit", "sf.setup-hold", "sf.pipe-hazard", "sf.cpi-reflect", "sf.rom-lut", "sf.counter2", "sf.seq-10", "sf.traffic", "sf.edge-rise", "sf.cmp-gt", "sf.setup-live", "sf.pri-enc", "sf.sr-nor", "sf.jk-ff", "sf.dec24", "sf.ring3", "sf.cla-idea", "sf.add2", "sf.mem-bit", "sf.path-synth", "sf.counter4", "sf.alu-or", "sf.cache-hit", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.mutex-light", "sf.fp-order", "sf.uart-shift", "sf.kmap2", "sf.meta-sync", "sf.gray2", "sf.pla-sop", "sf.shift2", "sf.handshake", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro"],

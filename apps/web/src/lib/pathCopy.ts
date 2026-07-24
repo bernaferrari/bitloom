@@ -23,12 +23,12 @@ const PATH_PT: Record<string, PathCopy> = {
   arm: {
     title: "Caminho ARM",
     short: "ARM",
-    blurb: "Modelo mental classe phone: load/store, flags/NZCV, A64 depois. Mesma fábrica Make Chip sob demanda crescente.",
+    blurb: "Modelo mental classe phone: load/store, flags/NZCV, A64 depois. Mesma fábrica Make Chip sob demanda crescente no Dispositivo Vivo.",
   },
   beta: {
     title: "Caminho Beta",
     short: "Beta",
-    blurb: "Beta histórico MIT/Jade — mantenha a linhagem viva como skin de lab. Loop de fábrica inalterado.",
+    blurb: "Beta histórico MIT/Jade — mantenha a linhagem viva como skin de lab. Loop de fábrica inalterado no Dispositivo Vivo.",
   },
   x86: {
     title: "Caminho x86",
@@ -44,13 +44,28 @@ const DIFF_PT: Record<string, PathCopy> = {
   },
   standard: {
     title: "Padrão",
-    blurb: "Ritmo de oficina equilibrado — prever, montar, certificar; Make Chip quando o recorte se sustenta.",
+    blurb: "Ritmo de oficina equilibrado — prever, montar, certificar; Make Chip quando o recorte se sustenta no Dispositivo Vivo.",
   },
   hardline: {
     title: "Linha dura",
-    blurb: "Esqueleto primeiro, dicas mais finas, tabelas-verdade mais rígidas. O seletor de demanda ainda expõe gargalos.",
+    blurb: "Esqueleto primeiro, dicas mais finas, tabelas-verdade mais rígidas. O seletor de demanda ainda expõe gargalos no Dispositivo Vivo.",
   },
 };
+
+
+function withPathLivingBlurb(blurb: string, locale: LocaleId): string {
+  if (!blurb) return blurb;
+  if (locale === "pt-BR") {
+    if (/Dispositivo Vivo/i.test(blurb)) return blurb;
+    return /[.!?]$/.test(blurb.trim())
+      ? `${blurb.trim().replace(/[.!?]\s*$/, "")} no Dispositivo Vivo.`
+      : `${blurb} · Dispositivo Vivo`;
+  }
+  if (/Living Device/i.test(blurb)) return blurb;
+  return /[.!?]$/.test(blurb.trim())
+    ? `${blurb.trim().replace(/[.!]\s*$/, "")} on Living Device.`
+    : `${blurb} · Living Device`;
+}
 
 export function pathCopy(
   id: string | null | undefined,
@@ -60,7 +75,7 @@ export function pathCopy(
   const b: PathCopy = {
     title: base.title ?? id ?? "",
     short: base.short,
-    blurb: base.blurb ?? "",
+    blurb: withPathLivingBlurb(base.blurb ?? "", locale),
   };
   if (locale !== "pt-BR" || !id) return b;
   const o = PATH_PT[id];
@@ -68,7 +83,7 @@ export function pathCopy(
   return {
     title: o.title || b.title,
     short: o.short || b.short,
-    blurb: o.blurb || b.blurb,
+    blurb: withPathLivingBlurb(o.blurb || base.blurb || "", locale),
   };
 }
 
@@ -111,11 +126,11 @@ export function difficultyCopy(
   locale: LocaleId,
   base: { title?: string; blurb?: string },
 ): PathCopy {
-  const b: PathCopy = { title: base.title ?? id ?? "", blurb: base.blurb ?? "" };
+  const b: PathCopy = { title: base.title ?? id ?? "", blurb: withPathLivingBlurb(base.blurb ?? "", locale) };
   if (locale !== "pt-BR" || !id) return b;
   const o = DIFF_PT[id];
   if (!o) return b;
-  return { title: o.title || b.title, blurb: o.blurb || b.blurb };
+  return { title: o.title || b.title, blurb: withPathLivingBlurb(o.blurb || base.blurb || "", locale) };
 }
 
 export function pathCopyCoverageIds(): string[] {

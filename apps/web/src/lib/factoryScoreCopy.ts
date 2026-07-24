@@ -10,14 +10,15 @@ const PT_LABEL: Record<string, string> = {
 };
 
 const PT_BLURB: Record<string, string> = {
-  "Clear jobs. Make Chip what repeats. Beat your ghost.":
-    "Conclua jobs. Faça Make Chip do que se repete. Bata seu fantasma (ghost).",
-  "Chips ship between jobs. Spaghetti is a choice, not a fate.":
-    "Chips viajam entre jobs. Espaguete é escolha, não destino.",
-  "You're sealing under pressure. Keep the chip inventory warm.":
-    "Você sela sob pressão. Mantenha o inventário de chips em fluxo.",
-  "It works — until width and timing walls arrive. Make Chip early.":
-    "Funciona — até os muros de largura e timing chegarem. Faça Make Chip cedo.",
+  "Clear jobs. Make Chip what repeats. Beat your ghost on Living Device.": "Conclua jobs. Faça Make Chip do que se repete. Bata seu fantasma (ghost) no Dispositivo Vivo.",
+  "Chips ship between jobs. Spaghetti is a choice, not a fate on Living Device.": "Chips viajam entre jobs. Espaguete é escolha, não destino no Dispositivo Vivo.",
+  "You're sealing under pressure. Keep the chip inventory warm on Living Device.": "Você sela sob pressão. Mantenha o inventário de chips em fluxo no Dispositivo Vivo.",
+  "It works — until width and timing walls arrive. Make Chip early on Living Device.": "Funciona — até os muros de largura e timing chegarem. Faça Make Chip cedo no Dispositivo Vivo.",
+  "Clear jobs. Make Chip what repeats. Beat your ghost.": "Conclua jobs. Faça Make Chip do que se repete. Bata seu fantasma (ghost) no Dispositivo Vivo.",
+  "Chips ship between jobs. Spaghetti is a choice, not a fate.": "Chips viajam entre jobs. Espaguete é escolha, não destino no Dispositivo Vivo.",
+  "You're sealing under pressure. Keep the chip inventory warm.": "Você sela sob pressão. Mantenha o inventário de chips em fluxo no Dispositivo Vivo.",
+  "It works — until width and timing walls arrive. Make Chip early.": "Funciona — até os muros de largura e timing chegarem. Faça Make Chip cedo no Dispositivo Vivo."
+
 };
 
 export function localizeFactoryScore(score: FactoryScore, locale: LocaleId = "en"): FactoryScore {

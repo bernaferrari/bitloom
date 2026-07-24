@@ -213,16 +213,16 @@ export function scoreFactory(state: FoundryFloorState): FactoryScore {
     area * 0.2 + delay * 0.15 + reuse * 0.3 + hierarchy * 0.25 + clears * 0.1,
   );
   let label = "Workbench";
-  let blurb = "Clear jobs. Make Chip what repeats. Beat your ghost.";
+  let blurb = "Clear jobs. Make Chip what repeats. Beat your ghost on Living Device.";
   if (total >= 75) {
     label = "Foundry";
-    blurb = "Chips ship between jobs. Spaghetti is a choice, not a fate.";
+    blurb = "Chips ship between jobs. Spaghetti is a choice, not a fate on Living Device.";
   } else if (total >= 45) {
     label = "Pilot shop";
-    blurb = "You're sealing under pressure. Keep the chip inventory warm.";
+    blurb = "You're sealing under pressure. Keep the chip inventory warm on Living Device.";
   } else if (state.stats.spaghettiClears > state.stats.folds) {
     label = "Spaghetti lab";
-    blurb = "It works — until width and timing walls arrive. Make Chip early.";
+    blurb = "It works — until width and timing walls arrive. Make Chip early on Living Device.";
   }
   return { total, area, delay, reuse, hierarchy, clears, label, blurb };
 }
