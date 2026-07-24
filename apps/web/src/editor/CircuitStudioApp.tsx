@@ -9256,6 +9256,32 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 </span>
                 <button
                   type="button"
+                  class="cs-btn cs-btn--ghost cs-btn--xs shrink-0 px-1.5"
+                  data-module-tip-support-faq
+                  title={t("module.tipSupport", localeId())}
+                  aria-label={t("module.tipSupport", localeId())}
+                  onClick={() => {
+                    setSettingsSupportOpen(true);
+                    setSettingsOpen(true);
+                    setStatus(t("status.openSupportFaq", localeId()));
+                    queueMicrotask(() => {
+                      try {
+                        document
+                          .querySelector<HTMLElement>("[data-settings-support]")
+                          ?.scrollIntoView({ block: "nearest" });
+                        document
+                          .querySelector<HTMLElement>('[data-support-faq="hierarchy"]')
+                          ?.scrollIntoView({ block: "nearest" });
+                      } catch {
+                        /* */
+                      }
+                    });
+                  }}
+                >
+                  ?
+                </button>
+                <button
+                  type="button"
                   class="cs-btn cs-btn--ghost cs-btn--sm shrink-0 px-1.5"
                   data-module-up
                   aria-label={t("module.up", localeId())}
@@ -9898,6 +9924,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             <p class="mt-2 text-[10px] leading-snug text-muted-foreground" data-privacy-tip>
               {t("settings.privacyTip", localeId())}
             </p>
+            <button
+              type="button"
+              class="cs-btn cs-btn--xs mt-1 w-full"
+              data-privacy-tip-support-faq
+              onClick={() => {
+                setSettingsSupportOpen(true);
+                setSettingsOpen(true);
+                setStatus(t("status.openSupportFaq", localeId()));
+                queueMicrotask(() => {
+                  try {
+                    document
+                      .querySelector<HTMLElement>("[data-settings-support]")
+                      ?.scrollIntoView({ block: "nearest" });
+                    document
+                      .querySelector<HTMLElement>('[data-support-faq="softlock"]')
+                      ?.scrollIntoView({ block: "nearest" });
+                  } catch {
+                    /* */
+                  }
+                });
+              }}
+            >
+              {t("settings.privacySupport", localeId())}
+            </button>
             <button
               type="button"
               class="cs-btn cs-btn--sm mt-3 w-full text-rose-100"
@@ -11581,6 +11631,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 <p class="mt-0.5 max-w-[16rem] text-[8px] leading-snug opacity-80" data-seq-edge-tip>
                   {t("status.edgeStepTip", localeId())}
                 </p>
+                <button
+                  type="button"
+                  class="cs-btn cs-btn--xs mt-1 w-full"
+                  data-seq-edge-tip-support-faq
+                  onClick={() => {
+                    setSettingsSupportOpen(true);
+                    setSettingsOpen(true);
+                    setStatus(t("status.openSupportFaq", localeId()));
+                    queueMicrotask(() => {
+                      try {
+                        document
+                          .querySelector<HTMLElement>("[data-settings-support]")
+                          ?.scrollIntoView({ block: "nearest" });
+                        document
+                          .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
+                          ?.scrollIntoView({ block: "nearest" });
+                      } catch {
+                        /* */
+                      }
+                    });
+                  }}
+                >
+                  {t("status.edgeStepSupport", localeId())}
+                </button>
               </Show>
               <div class="mt-1" data-edge-wave data-timing-coach>
                 <span class="opacity-80">{edgeWaveStrip().edges.join("") || t("status.waveIdle", localeId())}</span>
@@ -13604,6 +13678,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       <div class="mt-0.5 opacity-75" data-not-tip-blurb>
                         {notTipSnap()!.blurb}
                       </div>
+                      <button
+                        type="button"
+                        class="cs-btn cs-btn--xs mt-1 w-full"
+                        data-not-tip-support-faq
+                        onClick={() => {
+                          setSettingsSupportOpen(true);
+                          setSettingsOpen(true);
+                          setStatus(t("status.openSupportFaq", localeId()));
+                          queueMicrotask(() => {
+                            try {
+                              document
+                                .querySelector<HTMLElement>("[data-settings-support]")
+                                ?.scrollIntoView({ block: "nearest" });
+                              document
+                                .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
+                                ?.scrollIntoView({ block: "nearest" });
+                            } catch {
+                              /* */
+                            }
+                          });
+                        }}
+                      >
+                        {t("stuck.notTipSupport", localeId())}
+                      </button>
                     </div>
                   </Show>
 <div class="flex flex-wrap gap-2">

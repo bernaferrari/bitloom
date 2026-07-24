@@ -47,6 +47,7 @@ export type MessageKey =
   | "toast.stageGateBlurb"
   | "toast.stageGateSupport"
   | "settings.privacyTip"
+  | "settings.privacySupport"
   | "settings.historyTip"
   | "history.supportFaq"
   | "settings.achievementsTip"
@@ -76,6 +77,7 @@ export type MessageKey =
   | "mission.relatedSupport"
   | "seq.tip"
   | "seq.tipSupport"
+  | "status.edgeStepSupport"
   | "research.tip"
   | "research.supportFaq"
   | "arch.tipGoal"
@@ -110,6 +112,7 @@ export type MessageKey =
   | "layers.tip"
   | "layers.tipSupport"
   | "module.tip"
+  | "module.tipSupport"
   | "debug.tip"
   | "cmos.forgeTip"
   | "cmos.forgeSupport"
@@ -554,6 +557,7 @@ export type MessageKey =
     | "stuck.labPath"
   | "stuck.dismiss"
   | "stuck.supportFaq"
+  | "stuck.notTipSupport"
     | "why.title"
   | "why.blurb"
   | "why.supportFaq"
@@ -1977,6 +1981,7 @@ const en: Record<MessageKey, string> = {
   "mission.relatedSupport": "Support FAQ · related labs on Living Device",
   "seq.tip": 'Sequential tip: one engine across time on Living Device — edges change state; levels between edges hold.',
   "seq.tipSupport": "Support FAQ · sequential edges on Living Device",
+  "status.edgeStepSupport": "Support FAQ · edge timing on Living Device",
   "arch.tipGoal": 'ISA pick is a lens on Living Device, not a finished core',
   "why.emptyTip": 'MIT “why” is causal: watch Living Device lamps, then click a net after Test fails to see which driver forced the value.',
   "why.emptySupport": "Support FAQ · Why probes on Living Device",
@@ -1997,6 +2002,7 @@ const en: Record<MessageKey, string> = {
   "layers.tip": 'Ghost other layers to focus a bus slice on Living Device. Layers organize drawing — they do not change simulation connectivity.',
   "layers.tipSupport": "Support FAQ · floors on Living Device",
   "module.tip": 'Hierarchy path — use Up to leave a black-box chip. Make Chip on working slices early (MIT abstraction). Living Device stays one machine.',
+  "module.tipSupport": "Support FAQ · chip hierarchy on Living Device",
   "debug.tip": 'Watch X/Z and drivers on Living Device nets. Oscillation means a loop without a clocked break — MIT labs punish combinational cycles.',
   "cmos.forgeTip": 'Complementary CMOS on Living Device depth: pMOS pulls up, nMOS pulls down — never leave both hard-on. Midrail is a fight; Y lamp is the truth after levels settle.',
   "cmos.forgeSupport": "Support FAQ · CMOS depth on Living Device",
@@ -2268,6 +2274,7 @@ const en: Record<MessageKey, string> = {
   "stuck.labPathBeat": "MIT lab beat: use the mission coach (one-click textbook/CODE), Restore seed, or Mission panel — then Advance when the gate clears on Living Device.",
   "stuck.dismiss": 'Dismiss · back to Living Device',
   "stuck.supportFaq": "Support FAQ · Living Device self-rescue",
+  "stuck.notTipSupport": "Support FAQ · stuck coach on Living Device",
   "stuck.resetProgress": "Start certification over · last resort after Living Device check · Support FAQ",
   "why.title": 'Causal Why · Living Device',
   "why.blurb": 'MIT-style explain: Living Device shows the symptom; pick a signal and ask why — drive, contention, and provenance without black-box magic.',
@@ -3447,7 +3454,7 @@ const en: Record<MessageKey, string> = {
   "confirm.resetCertDevice": "Support FAQ is open for softlock help. Reset certification progress on this device? Saved circuits and Living Device boards stay.",
   "confirm.resetCertAndPrefs": "Support FAQ is open for softlock help. Reset certification progress and UI preferences (scale, mute, deck) on this device? Living Device boards stay.",
   "menu.resetProgress": "Softlock help… · Support FAQ · Living Device",
-  "confirm.resetCertShort": "Support FAQ is open. Reset certification progress? Circuits on disk stay. This clears missions/campaign progress and cannot be undone.",
+  "confirm.resetCertShort": "Support FAQ is open. Reset certification progress? Circuits on disk stay. This clears missions/campaign progress on Living Device and cannot be undone.",
   "status.scopedContractFrame": "scoped to contract frame · Living Device still the lamp truth",
   "status.contractFrameClearSuffix": "contract frame clear · Living Device still the lamp truth",
   "status.truthBridgeCollapse": "Truth table {passed}/{total} — bridge collapses · Living Device lamps must match every row",
@@ -3560,6 +3567,7 @@ const en: Record<MessageKey, string> = {
   "project.crashTip": "Local crash — board state may still be in storage. Retry first on Living Device. Softlock reset is last resort; Home Support FAQ (#support), then export backup when Studio opens.",
   "home.backupBlurb": "Progress is local-first (no cloud yet). Export before switching machines — or reset if a lab softlocks. Living Device spine is in the file. Support FAQ if progress vanishes.",
   "settings.privacyTip": "Local-first privacy: Living Device telemetry stays on-device. Reset progress is permanent on this profile — export a backup first. Support FAQ explains softlock vs wipe.",
+  "settings.privacySupport": "Support FAQ · privacy wipe on Living Device",
   "app.crashBody": "Error: {msg}. Try again, or return home. Your local Living Device circuits should still be saved. Softlock loop? Support FAQ on Home.",
   "app.crashHome": "Go home · Living Device hub",
   "welcome.browse": "See Home first · Living Device paths",
@@ -3920,6 +3928,7 @@ const ptBR: Record<MessageKey, string> = {
   "mission.relatedSupport": "FAQ de Suporte · labs relacionados no Dispositivo Vivo",
   "seq.tip": "Dica sequencial: um motor no tempo no Dispositivo Vivo — bordas mudam estado; níveis entre bordas seguram.",
   "seq.tipSupport": "FAQ de Suporte · bordas sequenciais no Dispositivo Vivo",
+  "status.edgeStepSupport": "FAQ de Suporte · timing de borda no Dispositivo Vivo",
   "arch.tipGoal": "Escolha de ISA é lente no Dispositivo Vivo, não um core pronto",
   "why.emptyTip": "O “por quê” MIT é causal: olhe as lâmpadas do Dispositivo Vivo e clique num net após o Teste falhar para ver qual driver forçou o valor.",
   "why.emptySupport": "FAQ de Suporte · sondas Why no Dispositivo Vivo",
@@ -3940,6 +3949,7 @@ const ptBR: Record<MessageKey, string> = {
   "layers.tip": "Ghost outras camadas para focar um fatia do barramento no Dispositivo Vivo. Camadas organizam o desenho — não mudam a conectividade da simulação.",
   "layers.tipSupport": "FAQ de Suporte · andares no Dispositivo Vivo",
   "module.tip": "Caminho de hierarquia — use Subir para sair de um chip caixa-preta. Make Chip cedo em fatias que funcionam (abstração MIT). O Dispositivo Vivo continua uma máquina só.",
+  "module.tipSupport": "FAQ de Suporte · hierarquia de chip no Dispositivo Vivo",
   "debug.tip": "Olhe X/Z e drivers nas nets do Dispositivo Vivo. Oscilação é loop sem quebra por clock — labs MIT punem ciclos combinacionais.",
   "cmos.forgeTip": "CMOS complementar na profundidade do Dispositivo Vivo: pMOS puxa para cima, nMOS puxa para baixo — nunca deixe ambos firmemente ligados. Meio-trilho é briga; a lâmpada Y é a verdade após os níveis estabilizarem.",
   "cmos.forgeSupport": "FAQ de Suporte · profundidade CMOS no Dispositivo Vivo",
@@ -4210,6 +4220,7 @@ const ptBR: Record<MessageKey, string> = {
   "stuck.labPathBeat": "Batida MIT do lab: use o coach da missão (textbook/CODE em um clique), restaure a placa inicial ou o painel Missão — depois Avance quando o gate limpar no Dispositivo Vivo.",
   "stuck.dismiss": "Dispensar · voltar ao Dispositivo Vivo",
   "stuck.supportFaq": "FAQ de Suporte · resgate no Dispositivo Vivo",
+  "stuck.notTipSupport": "FAQ de Suporte · coach travado no Dispositivo Vivo",
   "stuck.resetProgress": "Recomeçar a certificação · último recurso após checar o Dispositivo Vivo · FAQ de Suporte",
   "why.title": "Por quê causal · Dispositivo Vivo",
   "why.blurb": "Explicação estilo MIT: o Dispositivo Vivo mostra o sintoma; escolha um sinal e pergunte por quê — drive, contenda e proveniência, sem caixa-preta.",
@@ -5389,7 +5400,7 @@ const ptBR: Record<MessageKey, string> = {
   "confirm.resetCertDevice": "O FAQ de Suporte está aberto para ajuda de trava/softlock. Zerar progresso de certificação neste dispositivo? Circuitos salvos e placas do Dispositivo Vivo ficam.",
   "confirm.resetCertAndPrefs": "O FAQ de Suporte está aberto para ajuda de trava/softlock. Zerar progresso de certificação e preferências de UI (escala, mudo, deck) neste dispositivo? Placas do Dispositivo Vivo ficam.",
   "menu.resetProgress": "Ajuda de softlock / trava… · FAQ de Suporte · Dispositivo Vivo",
-  "confirm.resetCertShort": "O FAQ de Suporte está aberto. Zerar progresso de certificação? Circuitos no disco ficam. Isso apaga missões/campanha e não dá para desfazer.",
+  "confirm.resetCertShort": "O FAQ de Suporte está aberto. Zerar progresso de certificação? Circuitos no disco ficam. Isso apaga missões/campanha no Dispositivo Vivo e não dá para desfazer.",
   "status.scopedContractFrame": "escopo no quadro de contrato · o Dispositivo Vivo ainda é a verdade da lâmpada",
   "status.contractFrameClearSuffix": "quadro de contrato limpo · o Dispositivo Vivo ainda é a verdade da lâmpada",
   "status.truthBridgeCollapse": "Tabela-verdade {passed}/{total} — a ponte cai · lâmpadas do Dispositivo Vivo devem bater em cada linha",
@@ -5502,6 +5513,7 @@ const ptBR: Record<MessageKey, string> = {
   "project.crashTip": "Falha local — o estado da placa ainda pode estar no armazenamento. Tente de novo no Dispositivo Vivo primeiro. Reinício por softlock é último recurso; FAQ de Suporte no Início (#support), depois exporte backup quando o Studio abrir.",
   "home.backupBlurb": "Progresso é local primeiro (ainda sem nuvem). Exporte antes de trocar de máquina — ou reinicie se um lab travar. O eixo do Dispositivo Vivo está no arquivo. FAQ de Suporte se o progresso sumir.",
   "settings.privacyTip": "Privacidade local primeiro: telemetria do Dispositivo Vivo fica no aparelho. Reinício de progresso é permanente neste perfil — exporte backup antes. O FAQ de Suporte explica softlock vs apagar.",
+  "settings.privacySupport": "FAQ de Suporte · privacidade e wipe no Dispositivo Vivo",
   "app.crashBody": "Erro: {msg}. Tente de novo, ou volte ao início. Seus circuitos locais do Dispositivo Vivo devem continuar salvos. Loop de trava? FAQ de Suporte no Início.",
   "app.crashHome": "Ir para o Início · hub do Dispositivo Vivo",
   "welcome.browse": "Ver o Início primeiro · caminhos do Dispositivo Vivo",

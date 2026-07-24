@@ -118,3 +118,7 @@ O glossário é consulta — não substitui prever uma linha.
 - **EXPLICAR** — notas Missão / cert estática  
 
 Os chips de trilha usam esses verbos. Escolha de caminho após a cert é profundidade, não trava permanente.
+
+## Exame / prontidão
+
+Falha é mapa: reconstrua domínios fracos nos labs do Dispositivo Vivo. Recuperação espaçada espera de propósito (espaçamento MIT), não é FOMO.

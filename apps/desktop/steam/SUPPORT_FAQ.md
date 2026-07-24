@@ -69,6 +69,9 @@ No. Internal readiness language only — not MIT-affiliated or MIT credit.
 5. Deck: bottom hint shows controller mapping; Esc opens pause → **Keyboard & controller map**.
 
 ## Exam failed
+
+Fail is a map: rebuild weak domains on Living Device labs. Delayed retrieval waits on purpose (MIT spacing), not FOMO.
+
 It is a readiness badge, not a hard lock. Retry, practice weak domains, or return Home — **Living Device labs stay open**.
 Exam is a readiness badge — architecture paths unlock from lab cert (17/17), not the exam.
 

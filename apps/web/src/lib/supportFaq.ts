@@ -56,7 +56,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "exam",
     q: "Exam failed on Living Device?",
-    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, or return Home — Living Device labs stay open.",
+    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Delayed retrieval waits on purpose (MIT spacing), not FOMO.",
   },
   {
     id: "deck",
@@ -66,7 +66,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "mit",
     q: "Is this official MIT software on Living Device?",
-    a: "No. Signal Foundry aligns with public 6.1910-style topics on Living Device labs. Not MIT credit, endorsement, or partnership.",
+    a: "No. Signal Foundry aligns with public 6.1910-style topics on Living Device labs — Predict → Test structure → Make Chip when the law is reusable. Not MIT credit, endorsement, or partnership.",
   },
   {
     id: "pathChoice",
@@ -117,7 +117,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   exam: {
     q: "Exame reprovado no Dispositivo Vivo?",
-    a: "É selo de prontidão, não trava dura. Tente de novo, pratique domínios fracos ou volte ao Início — labs do Dispositivo Vivo ficam abertos.",
+    a: "É selo de prontidão, não trava dura. Tente de novo, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo no mapa de falha, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Recuperação espaçada espera de propósito (espaçamento MIT), não é FOMO.",
   },
   deck: {
     q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
@@ -125,7 +125,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   mit: {
     q: "Isto é software oficial do MIT no Dispositivo Vivo?",
-    a: "Não. O Signal Foundry alinha tópicos públicos estilo 6.1910 nos labs do Dispositivo Vivo. Não é crédito, endosso ou parceria do MIT.",
+    a: "Não. O Signal Foundry alinha tópicos públicos estilo 6.1910 nos labs do Dispositivo Vivo — Prever → Testar estrutura → Make Chip quando a lei for reutilizável. Não é crédito, endosso ou parceria do MIT.",
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",
