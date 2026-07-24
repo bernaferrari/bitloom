@@ -14244,6 +14244,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               {deckMode() && !gamepadConnected()
                 ? t("banner.deckHint", localeId())
                 : t("banner.controllerHint", localeId())}
+              <button
+                type="button"
+                class="pointer-events-auto ml-2 underline"
+                data-gamepad-hint-support-faq
+                onClick={() => {
+                  setSettingsSupportOpen(true);
+                  setSettingsOpen(true);
+                  setStatus(t("status.openSupportFaq", localeId()));
+                  queueMicrotask(() => {
+                    try {
+                      document
+                        .querySelector<HTMLElement>("[data-settings-support]")
+                        ?.scrollIntoView({ block: "nearest" });
+                      document
+                        .querySelector<HTMLElement>('[data-support-faq="deck"]')
+                        ?.scrollIntoView({ block: "nearest" });
+                    } catch {
+                      /* */
+                    }
+                  });
+                }}
+              >
+                {t("banner.gamepadSupport", localeId())}
+              </button>
               <Show when={controllerTip()}>
                 <button
                   type="button"

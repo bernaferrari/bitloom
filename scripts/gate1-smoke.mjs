@@ -432,6 +432,7 @@ const tests = [
   "src/lib/livingAchToastSupportFaqContract.test.ts",
   "src/lib/questCalqueCodeViewSupportFaqContract.test.ts",
   "src/lib/budgetCoachLivingDeviceContract.test.ts",
+  "src/lib/gamepadHintSupportFaqContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",

@@ -726,6 +726,7 @@ export type MessageKey =
   | "banner.viewerStatus"
   | "banner.deckHint"
   | "banner.controllerHint"
+  | "banner.gamepadSupport"
     | "banner.viewerNoAccept"
     | "fail.predictFirst"
   | "fail.overBudget"
@@ -3479,6 +3480,7 @@ const en: Record<MessageKey, string> = {
   "home.pathsBlurb": "Harder paths share the Living Device studio — sharper reasoning after cert. Depth track, not a wall; factory loop stays. Support FAQ → path choice if you freeze.",
   "banner.deckHint": "Deck layout · larger hit targets · map A/B/Start in Steam Input · Living Device top-right · Support FAQ → Deck controls",
   "banner.controllerHint": "Controller · A Test · B Undo · Start Pause · Living Device top-right · Esc/Start in Steam Input · Support FAQ → Deck",
+  "banner.gamepadSupport": "Support FAQ · Deck controls on Living Device",
   "quiz.modeDelayedBlurb": "Waited on purpose. If it is green, prove the idea stuck — do not cram the coach first. Living Device stays offline here. Why wait? Support FAQ on Home.",
   "settings.playtimeHint": "Local session clock — Steam playtime syncs when AppID is live. Living Device achievements also stay local until then; Support FAQ → achievements.",
   "coach.liveFaceTip": "Toggle inputs on the Living Device face. Read Y. Guess next. The coach mirrors the board — it does not replace Test structure. Stuck? Support FAQ → Test structure.",
@@ -5453,6 +5455,7 @@ const ptBR: Record<MessageKey, string> = {
   "home.pathsBlurb": "Trilhas mais duras compartilham o estúdio do Dispositivo Vivo — raciocínio mais afiado após a cert. Trilha de profundidade, não muro; o loop de fábrica permanece. FAQ de Suporte → escolha de trilha se travar.",
   "banner.deckHint": "Layout Deck · alvos maiores · mapeie A/B/Start no Steam Input · Dispositivo Vivo no canto superior direito · FAQ de Suporte → controles Deck",
   "banner.controllerHint": "Controle · A Testar · B Desfazer · Start Pausar · Dispositivo Vivo no canto · Esc/Start no Steam Input · FAQ de Suporte → Deck",
+  "banner.gamepadSupport": "FAQ de Suporte · controles Deck no Dispositivo Vivo",
   "quiz.modeDelayedBlurb": "Espera de propósito. Se estiver verde, prove que a ideia grudou — não decore o coach antes. O Dispositivo Vivo fica offline aqui. Por que esperar? FAQ de Suporte no Início.",
   "settings.playtimeHint": "Relógio de sessão local — o playtime Steam sincroniza quando o AppID estiver vivo. Conquistas do Dispositivo Vivo também ficam locais até lá; FAQ de Suporte → conquistas.",
   "coach.liveFaceTip": "Alterne entradas no rosto do Dispositivo Vivo. Leia Y. Adivinhe o próximo. O coach espelha a placa — não substitui Testar estrutura. Travou? FAQ de Suporte → Testar estrutura.",
