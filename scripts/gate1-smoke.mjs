@@ -364,6 +364,7 @@ const tests = [
   "src/lib/supportFaqBudgetLivingContract.test.ts",
   "src/lib/coreLabArchTabNavContract.test.ts",
   "src/lib/stuckKickerLivingContract.test.ts",
+  "src/lib/hierarchyFoldOptionalContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
