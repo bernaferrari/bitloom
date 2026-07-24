@@ -8,6 +8,14 @@ import {
 } from "./foundryCurriculum";
 import { syncCampaignFromMissions } from "./campaignPaths";
 import { coreLabPassed } from "./coreLabGate";
+import {
+  plaSopBodyOk,
+  mutexLightBodyOk,
+  add2BodyOk,
+  aluWidthBodyOk,
+  addWidthBodyOk,
+  codeBlockSource,
+} from "./codeLabBody";
 
 export type Bit = "0" | "1";
 
@@ -400,6 +408,90 @@ function checkRegisterHold(
       message: "Place a Register and wire D, CLK → Q · Living Device",
     };
   }
+
+  // CODE living labs — fail-fast on stub bodies (table still authoritative)
+  if (
+    mission.id === "sf.pla-sop" ||
+    mission.id === "sf.mutex-light" ||
+    mission.id === "sf.add2" ||
+    mission.id === "sf.alu-w4" ||
+    mission.id === "sf.add-w4" ||
+    mission.id === "sf.alu-w8"
+  ) {
+    const src = codeBlockSource(components as { typeId: string; code?: string }[]);
+    const gateNet =
+      components.filter((c) =>
+        ["C-AND", "C-OR", "C-NOT", "C-NAND", "C-NOR", "C-XOR", "C-XNOR", "C-MUX2"].includes(
+          c.typeId,
+        ),
+      ).length >= 3;
+    if (mission.id === "sf.pla-sop") {
+      if (!plaSopBodyOk(src) && !gateNet) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message:
+            "Majority CODE: y = (a and b) or (a and c) or (b and c) — or build the gate SOP · Living Device",
+        };
+      }
+    } else if (mission.id === "sf.mutex-light") {
+      if (!mutexLightBodyOk(src) && !gateNet) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message:
+            "One-hot SAFE CODE: exactly one of g,y,r hot — edit the stub, then re-test · Living Device",
+        };
+      }
+    } else if (mission.id === "sf.add2") {
+      if (!add2BodyOk(src) && !gateNet) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message:
+            "2-bit add CODE (s0/s1/cout) or ripple gates — stub will not clear · Living Device",
+        };
+      }
+    } else if (mission.id === "sf.alu-w4" || mission.id === "sf.alu-w8") {
+      if (!aluWidthBodyOk(src) && !gateNet) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message:
+            "Width ALU CODE: OP selects XOR vs OR (or gate the bit-slice) · Living Device",
+        };
+      }
+    } else if (mission.id === "sf.add-w4") {
+      if (!addWidthBodyOk(src) && !gateNet) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message: "Width add CODE needs sum bits + cout (ripple) · Living Device",
+        };
+      }
+    }
+  }
+
   const inputIds = Object.fromEntries(
     mission.inputs.map((label) => [label, labeled(components, "C-INPUT", label)!.id as string]),
   );

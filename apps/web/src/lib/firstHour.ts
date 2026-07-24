@@ -1,4 +1,12 @@
 import { missionById, type Mission } from "./missions";
+import {
+  plaSopBodyOk as plaSopBodyOkImpl,
+  mutexLightBodyOk,
+  add2BodyOk,
+  aluWidthBodyOk,
+  addWidthBodyOk,
+  codeBlockSource,
+} from "./codeLabBody";
 
 function isLampOutputType(typeId: string | undefined): boolean {
   return typeId === "C-OUTPUT" || typeId === "C-LED" || typeId === "C-PIXEL";
@@ -1566,18 +1574,9 @@ export const PLA_SOP_SOLUTION =
   "def block(a, b, c) -> (y):\n  y = (a and b) or (a and c) or (b and c)\n";
 
 export function plaSopBodyOk(code: string | undefined): boolean {
-  if (!code) return false;
-  const n = code
-    .toLowerCase()
-    .replace(/&&/g, " and ")
-    .replace(/\|\|/g, " or ")
-    .replace(/\s+/g, " ");
-  const hasAB = n.includes("a and b");
-  const hasAC = n.includes("a and c");
-  const hasBC = n.includes("b and c");
-  const hasOr = n.includes(" or ");
-  return hasAB && hasAC && hasBC && hasOr;
+  return plaSopBodyOkImpl(code);
 }
+export { mutexLightBodyOk, add2BodyOk, aluWidthBodyOk, addWidthBodyOk, codeBlockSource } from "./codeLabBody";
 
 export function needsPlaSopFix(
   components: { typeId: string; code?: string }[],
