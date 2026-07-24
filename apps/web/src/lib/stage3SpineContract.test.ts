@@ -12,7 +12,7 @@ const appCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 const appAll = app + "\n" + appCoach;
 
 
-const STAGE3 = ["sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"] as const;
+const STAGE3 = ["sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.cla-idea", "sf.reg-w4", "sf.alu-w8"] as const;
 
 describe("Stage 3 width stranger surface", () => {
   it("CODE ALU/add + regfile assemble coaches exist", () => {

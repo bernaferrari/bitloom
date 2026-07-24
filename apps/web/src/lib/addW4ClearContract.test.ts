@@ -121,6 +121,6 @@ describe("sf.add-w4 width lab clear", () => {
     const okb = board(GOOD);
     const r = checkMission(m, okb.comps as never[], okb.wires as never[]);
     expect(r.ok, r.message).toBe(true);
-    expect(nextLabPathStep([...prior, "sf.add-w4"], "sf.add-w4")).toBe("sf.reg-w4");
+    expect(nextLabPathStep([...prior, "sf.add-w4"], "sf.add-w4")).toBe("sf.cla-idea");
   });
 });

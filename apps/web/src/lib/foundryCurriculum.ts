@@ -1376,7 +1376,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     blurb: "Width arc storage — address space grows before bit width of each word on Living Device.",
     seed: "reg-w4",
     difficulty: 4,
-    relatedIds: ["sf.regfile2", "sf.alu-w4", "sf.rv32i-build"],
+    relatedIds: ["sf.cla-idea", "sf.regfile2", "sf.alu-w4", "sf.rv32i-build"],
     inputs: ["D", "SEL0", "SEL1", "WE", "CLK"],
     outputs: ["Q"],
     rows: [
@@ -2219,6 +2219,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     desire: "Ripple carry is simple — and slow. Name the faster idea on Living Device.",
     goal: "Explain generate/propagate and why CLA shortens critical path",
     blurb: "MIT arithmetic speed story without full CLA schematic on Living Device.",
+    relatedIds: ["sf.add-w4", "sf.add2", "sf.alu-w4", "sf.reg-w4"],
     difficulty: 3,
     inputs: ["A"],
     outputs: ["Y"],

@@ -45,6 +45,7 @@ const prior = [
   "sf.alu-w4",
   "sf.add2",
   "sf.add-w4",
+  "sf.cla-idea",
   "sf.reg-w4",
 ];
 

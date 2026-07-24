@@ -55,6 +55,7 @@ const EARLY_DOCK_ALLOW = new Set([
   "sf.branch-pc",
   "sf.code-and",
   "sf.add-w4",
+  "sf.cla-idea",
   "sf.reg-w4",
   "sf.edge-rise",
   "sf.shift-reg",

@@ -179,9 +179,10 @@ function regW4Board() {
 }
 
 describe("sf.reg-w4 honest width storage", () => {
-  it("I/O seed arms REGISTER — path after add-w4", () => {
-    expect(CURRICULUM_STAGES.find((s) => s.id === "width")!.labPath[4]).toBe("sf.reg-w4");
-    expect(nextLabPathStep(prior, "sf.add-w4")).toBe("sf.reg-w4");
+  it("I/O seed arms REGISTER — path after CLA desk", () => {
+    expect(CURRICULUM_STAGES.find((s) => s.id === "width")!.labPath[4]).toBe("sf.cla-idea");
+    expect(CURRICULUM_STAGES.find((s) => s.id === "width")!.labPath[5]).toBe("sf.reg-w4");
+    expect(nextLabPathStep(prior, "sf.add-w4")).toBe("sf.cla-idea");
     const b = seedSrc.split('kind === "reg-w4"')[1]?.split("if (kind ===")[0] ?? "";
     expect(b).toMatch(/armPlaceType/);
     expect(b).toMatch(/C-REGISTER/);

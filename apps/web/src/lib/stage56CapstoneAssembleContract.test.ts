@@ -25,7 +25,7 @@ const throughStructure = [
   "sf.counter2",
   "sf.counter4","sf.gray2","sf.ring3","sf.edge-rise", "sf.traffic","sf.mutex-light","sf.seq-10","sf.sr-nor","sf.jk-ff","sf.fsm-toggle","sf.setup-live","sf.setup-hold","sf.two-ff","sf.uart-shift",
   "sf.alu-bit",
-  "sf.alu-w4","sf.add2","sf.add-w4","sf.reg-w4","sf.alu-w8",
+  "sf.alu-w4","sf.add2","sf.add-w4","sf.cla-idea","sf.reg-w4","sf.alu-w8",
   "sf.wb-mux",
   "sf.datapath1","sf.branch-pc","sf.mem-bit","sf.regfile2", "sf.tag-hit", "sf.ready-valid", "sf.handshake",
 ];

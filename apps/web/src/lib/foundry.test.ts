@@ -1544,7 +1544,7 @@ describe("stage-locked spine", () => {
 
   it("width lab path living steps seedable", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "width")!;
-    expect(st.labPath).toEqual(["sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"]);
+    expect(st.labPath).toEqual(["sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.cla-idea", "sf.reg-w4", "sf.alu-w8"]);
     for (const mid of st.labPath) {
       const m = missionById(mid)!;
       if (m.scaffold === "living") expect(m.seed, mid).toBeTruthy();

@@ -41,6 +41,7 @@ describe("living add2 on width spine (MIT ripple-add pedagogy)", () => {
       "sf.alu-w4",
       "sf.add2",
       "sf.add-w4",
+      "sf.cla-idea",
       "sf.reg-w4",
       "sf.alu-w8",
     ]);
