@@ -702,6 +702,7 @@ try {
     "apps/web/src/lib/toastMakeChipOptionalContract.test.ts",
     "apps/web/src/lib/toastStagePaceContract.test.ts",
     "apps/web/src/lib/livingDeviceBlurbOptionalContract.test.ts",
+    "apps/web/src/lib/supportFaqFactoryOptionalContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

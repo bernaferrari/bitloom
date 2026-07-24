@@ -25,7 +25,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "factory",
     q: "What are Living Device, Demand Dial, and Make Chip?",
-    a: "Living Device shows your board lamps as a display fabric. Demand Dial raises pressure (empty sockets = starved). Make Chip seals a working region into a reusable chip and arms stamp. After stamp, Wire connects ports so lamps light; double-click / Open chip guts edits the black box; Up returns to the parent fabric.",
+    a: "Living Device shows your board lamps as a display fabric. Demand Dial is optional pressure (empty sockets can look starved — invitation to scale, not a FOMO timer). Make Chip seals a working region into a reusable chip and arms stamp when you want width. After stamp, Wire connects ports so lamps light; double-click / Open chip guts edits the black box; Up returns to the parent fabric.",
   },
   {
     id: "softlock",
@@ -80,14 +80,14 @@ const EN: SupportFaqItem[] = [
   {
     id: "emptyEndgame",
     q: "Spine done — now what on Living Device?",
-    a: "Pick an architecture path, run electives, open Arch layers, or import a Logisim .circ onto Living Device fabric. Empty free-play is optional sandbox — physics still holds.",
+    a: "Teaching spine done is not the end — electives, Arch, free play, and Make Chip stay open on Living Device. Empty endgame kills reviews; pick a path or elective when ready. Support FAQ → path choice if free-play feels blank.",
   },
 ];
 
 const PT: Record<SupportFaqId, { q: string; a: string }> = {
   factory: {
     q: "O que são Dispositivo Vivo, demanda e Make Chip?",
-    a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. O seletor de demanda sobe a pressão (soquetes vazios = faminto). Make Chip sela uma região que funciona num chip reutilizável e arma o carimbo. Depois do carimbo, Fio liga as portas para as lâmpadas acenderem; clique duplo / Abrir entranhas edita a caixa-preta; Subir volta ao tecido pai.",
+    a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. O seletor de demanda é pressão opcional (soquetes vazios podem parecer famintos — convite a escalar, não timer de FOMO). Make Chip sela uma região que funciona num chip reutilizável e arma o carimbo quando quiser largura. Depois do carimbo, Fio liga portas para as lâmpadas acenderem; clique duplo / Abrir miolo edita a caixa-preta; Subir volta ao tecido pai.",
   },
   softlock: {
     q: "Placa vazia ou missão travada no Dispositivo Vivo?",
@@ -131,7 +131,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora no Dispositivo Vivo?",
-    a: "Escolha um caminho de arquitetura, rode eletivas, abra camadas Arq ou importe um .circ do Logisim no tecido do Dispositivo Vivo. Jogo livre vazio é área livre opcional — a física ainda vale.",
+    a: "Trilha de ensino concluída não é o fim — eletivas, Arch, jogo livre e Make Chip ficam abertos no Dispositivo Vivo. Fim vazio mata avaliações; escolha uma trilha ou eletiva quando quiser. FAQ de Suporte → escolha de trilha se o jogo livre parecer em branco.",
   },
 };
 
