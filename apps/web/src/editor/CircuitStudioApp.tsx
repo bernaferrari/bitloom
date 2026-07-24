@@ -15776,6 +15776,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     {t("exam.certDonePath", localeId())}{" "}
                     {examPassed() ? t("exam.badgeOnFile", localeId()) : t("exam.boostHint", localeId())}
                   </p>
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--xs mt-1.5 w-full"
+                    data-path-handoff-support-faq
+                    onClick={() => {
+                      setSettingsSupportOpen(true);
+                      setSettingsOpen(true);
+                      setStatus(t("status.openSupportFaq", localeId()));
+                      queueMicrotask(() => {
+                        try {
+                          document
+                            .querySelector<HTMLElement>("[data-settings-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                          document
+                            .querySelector<HTMLElement>('[data-support-faq="pathChoice"]')
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      });
+                    }}
+                  >
+                    {t("path.handoffSupport", localeId())}
+                  </button>
                   <div class="mt-2 flex flex-col gap-1">
                     <Show when={!examPassed()}>
                       <button

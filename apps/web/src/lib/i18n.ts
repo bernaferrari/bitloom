@@ -1331,6 +1331,7 @@ export type MessageKey =
   | "path.certDonePick"
   | "path.chooseToast"
   | "path.choiceSupport"
+  | "path.handoffSupport"
   | "path.unlockStage1"
   | "path.staticTip"
   | "path.shapez"
@@ -2615,7 +2616,7 @@ const en: Record<MessageKey, string> = {
   "coach.boolBody": 'Boolean coach: control a function (mux/ALU), compress with K-map/PLA, then steer bits with a shift. Make Chip when the law is reusable on Living Device.',
   "coach.widthTitle": "Width: same control laws, parameterized bit-slice count — stamp Make Chip, don’t redraw · Living Device checks every bit",
   "coach.widthBody": "Width coach: same OP/WE laws at 4-bit then 8-bit — parameterize, stamp Make Chip slices, don’t redraw · Living Device lamps scale with width",
-  "rep.honestyTitle": 'HDL honesty mode — we do not fake arbitrary round-trips',
+  "rep.honestyTitle": 'HDL honesty mode on Living Device — we do not fake arbitrary round-trips',
   "rep.kicker": 'Representation',
   "layers.onFloor": 'On this floor · Living Device',
   "layers.emptyFloor": 'Empty floor — place parts on Living Device while this floor is active',
@@ -2970,6 +2971,7 @@ const en: Record<MessageKey, string> = {
   "syllabus.pathTrack": "Path track ~{h}+h after cert · Living Device labs",
   "path.chooseToast": 'Choose your architecture path — factory loop continues on every ISA · Living Device still runs',
   "path.choiceSupport": "Support FAQ · path choice on Living Device",
+  "path.handoffSupport": "Support FAQ · post-cert path on Living Device",
   "toast.levelCleared": 'Level cleared · Living Device held',
   "toast.bridgeHolds": 'Bridge holds · Living Device saw the lamps',
   "toast.truthGreen": 'Truth table green · Living Device lamps held under test',
@@ -4502,7 +4504,7 @@ const ptBR: Record<MessageKey, string> = {
   "coach.boolBody": "Coach booleano: controle uma função (mux/ALU), comprima com K-map/PLA e direcione bits com shift. Make Chip quando a lei for reutilizável no Dispositivo Vivo.",
   "coach.widthTitle": "Largura: mesmas leis de controle, contagem parametrizada de fatias — carimbe Make Chip, não redesenhe · o Dispositivo Vivo checa cada bit",
   "coach.widthBody": "Coach de largura: mesmas leis OP/WE em 4 bits e depois 8 — parametrize, carimbe fatias Make Chip, não redesenhe · lâmpadas do Dispositivo Vivo escalam com a largura",
-  "rep.honestyTitle": "Modo honestidade HDL — não inventamos round-trips arbitrários",
+  "rep.honestyTitle": "Modo honestidade HDL no Dispositivo Vivo — não inventamos round-trips arbitrários",
   "rep.kicker": "Representação",
   "layers.onFloor": "Neste andar · Dispositivo Vivo",
   "layers.emptyFloor": "Andar vazio — coloque peças no Dispositivo Vivo com este andar ativo",
@@ -4856,6 +4858,7 @@ const ptBR: Record<MessageKey, string> = {
   "syllabus.pathTrack": "Trilha do caminho ~{h}+h após a cert · labs do Dispositivo Vivo",
   "path.chooseToast": "Escolha seu caminho de arquitetura — o loop de fábrica continua em cada ISA · o Dispositivo Vivo ainda roda",
   "path.choiceSupport": "FAQ de Suporte · escolha de caminho no Dispositivo Vivo",
+  "path.handoffSupport": "FAQ de Suporte · caminho pós-cert no Dispositivo Vivo",
   "toast.levelCleared": "Nível limpo · Dispositivo Vivo aguentou",
   "toast.bridgeHolds": "Ponte ok · o Dispositivo Vivo viu as lâmpadas",
   "toast.truthGreen": "Tabela verdade verde · lâmpadas do Dispositivo Vivo aguentaram o teste",
