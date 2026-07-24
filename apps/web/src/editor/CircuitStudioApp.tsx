@@ -3333,6 +3333,19 @@ function runSim() {
           // soft OK — mission fail toasts can overwrite on next Test
           setStatus(t("status.assertAllOk", localeId()));
         }
+      } else {
+        // Four-state pedagogy when fabric is unsettled (no asserts on board)
+        const st = result.stats as { unknown?: number; floating?: number } | undefined;
+        const u = Number(st?.unknown ?? 0);
+        const f = Number(st?.floating ?? 0);
+        if (u + f > 0 && result.oscillation !== true) {
+          const vals = Object.values(result.values as Record<string, string>);
+          const hasX = vals.some((v) => v === "X");
+          const hasZ = vals.some((v) => v === "Z");
+          if (hasX || hasZ) {
+            setStatus(t("status.fourStateTip", localeId()));
+          }
+        }
       }
     } catch {
       /* binding/node map */
@@ -4826,6 +4839,9 @@ function replaceSelectionType() {
       track({ type: "component_place", typeId: placeType() });
       if (["C-LED","C-PROBE","C-HEXDIG","C-SEVEN_SEG","C-BITBAR","C-SCOPE","C-ASSERT","C-LABEL","C-VIA"].includes(placeType())) {
         grantAchievement("debug_kit");
+      }
+      if (placeType() === "C-ASSERT") {
+        setStatus(t("status.assertPlaced", localeId()));
       }
       if (placeType() === "C-NOT" || placeType() === "C-NAND") {
         /* CMOS open is UI — grant when forge CMOS level chosen below */
