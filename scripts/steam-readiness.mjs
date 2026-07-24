@@ -605,6 +605,7 @@ try {
     "apps/web/src/lib/syllabusGlossaryLivingContract.test.ts",
     "apps/web/src/lib/componentCopyLivingContract.test.ts",
     "apps/web/src/lib/supportFaqLivingContract.test.ts",
+    "apps/web/src/lib/stageCopyLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
