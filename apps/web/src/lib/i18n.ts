@@ -111,6 +111,7 @@ export type MessageKey =
   | "status.rvOpen"
   | "status.coachTabOpen"
   | "status.clearNextLab"
+  | "status.relatedLockedTip"
   | "research.lockTipGoal"
   | "research.lockTipBlurb"
   | "stage.requiredTip"
@@ -1784,7 +1785,7 @@ const en: Record<MessageKey, string> = {
 
   "status.foldedPorts": "Make Chip · sealed {name} — {n} ports promoted · stamp, wire, or open guts",
 
-  "lock.generic": 'Locked',
+  "lock.generic": 'Locked · Living Device curriculum gate',
   "mission.prereqSoftGapHint": "still playable; expect a bumpier fight on Living Device",
   "mission.prereqSoftGap": "Prereq soft-gap · Living Device still runs",
   "lock.curriculumStage": "Locked by curriculum stage on Living Device path",
@@ -2958,7 +2959,7 @@ const en: Record<MessageKey, string> = {
   "rail.stillRequired": 'Still required — click to open · Living Device waits',
   "rail.gate1First": 'Gate-1 certification first — Living Device spine unlocks lab stages after 17/17.',
   "rail.related": 'Related · Living Device path',
-  "glossary.exampleLabel": 'Example:',
+  "glossary.exampleLabel": 'Example · Living Device:',
   "rail.labGlossary": 'Lab glossary · Living Device terms',
   "rail.crystallize": 'Crystallize · seal Living Device law',
   "rail.promise": 'Promise · Living Device contract',
@@ -3479,6 +3480,7 @@ const en: Record<MessageKey, string> = {
   "status.rvOpen": "RV lab: {title} · decode lanes and Y — Living Device coach keeps the ISA honest",
   "status.coachTabOpen": "Lab: {title} · Living Device coach “{tab}” is the instrument — name the law, then Test",
   "status.clearNextLab": "Next on Living Device path: {title} — Continue lab or open from still-required",
+  "status.relatedLockedTip": "Living Device path waits on stage required labs first",
   "coach.pipeline": "Name the hazard: load-use needs stall/bubble; forwarding helps ALU; CPI rises with stalls. Clean Make Chip blocks keep Living Device honest.",
   "coach.structBody": "Structure coach: paper map → PC mux → regfile → ready/valid. Blueprints first, living boards for control on Living Device fabric.",
   "coach.structTitle": "Datapath: IF/ID/EX/MEM/WB jobs even in single-cycle; ready/valid for flow control. Living Device still shows the machine running.",
@@ -3612,7 +3614,7 @@ const ptBR: Record<MessageKey, string> = {
 
   "status.foldedPorts": "Make Chip · selou {name} — {n} portas promovidas · carimbe, ligue ou abra entranhas",
 
-  "lock.generic": "Bloqueado",
+  "lock.generic": "Bloqueado · porta do currículo do Dispositivo Vivo",
   "mission.prereqSoftGapHint": "ainda jogável; espere luta mais dura no Dispositivo Vivo",
   "mission.prereqSoftGap": "Lacuna suave de pré-req · o Dispositivo Vivo ainda roda",
   "lock.curriculumStage": "Travado pelo estágio do currículo no caminho do Dispositivo Vivo",
@@ -4784,7 +4786,7 @@ const ptBR: Record<MessageKey, string> = {
   "rail.stillRequired": "Ainda obrigatório — clique para abrir · o Dispositivo Vivo espera",
   "rail.gate1First": "Certificação Gate-1 primeiro — o eixo do Dispositivo Vivo libera os estágios de lab após 17/17.",
   "rail.related": "Relacionado · caminho do Dispositivo Vivo",
-  "glossary.exampleLabel": "Exemplo:",
+  "glossary.exampleLabel": "Exemplo · Dispositivo Vivo:",
   "rail.labGlossary": "Glossário · termos do Dispositivo Vivo",
   "rail.crystallize": "Cristalizar · selar lei do Dispositivo Vivo",
   "rail.promise": "Promessa · contrato do Dispositivo Vivo",
@@ -5307,6 +5309,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.rvOpen": "Lab RV: {title} · faixas de decode e Y — o coach do Dispositivo Vivo mantém a ISA honesta",
   "status.coachTabOpen": "Lab: {title} · coach “{tab}” do Dispositivo Vivo é o instrumento — nomeie a lei, depois Teste",
   "status.clearNextLab": "Próximo no caminho do Dispositivo Vivo: {title} — Continuar lab ou abrir em ainda obrigatório",
+  "status.relatedLockedTip": "o caminho do Dispositivo Vivo espera os labs obrigatórios do estágio primeiro",
   "coach.pipeline": "Nomeie o risco: load-use pede pausa/bolha; encaminhamento ajuda a ALU; CPI sobe com pausas. Blocos Make Chip limpos mantêm o Dispositivo Vivo honesto.",
   "coach.structBody": "Coach de estrutura: mapa no papel → mux de PC → banco de registradores → ready/valid. Esboços primeiro; placas vivas no tecido do Dispositivo Vivo.",
   "coach.structTitle": "Caminho de dados: tarefas IF/ID/EX/MEM/WB mesmo em ciclo único; ready/valid para o fluxo. O Dispositivo Vivo ainda mostra a máquina rodando.",

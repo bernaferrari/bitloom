@@ -15,7 +15,7 @@ describe("curriculum lock + still-required path stays on Living Device", () => {
     expect(app).toMatch(/data-related-locked/);
     expect(app).toMatch(/data-related-lock-tip/);
     expect(app).toMatch(/disabled=\{!open\}/);
-    expect(app).toMatch(/if \(!open\) \{[\s\S]*setStatus\(why\)/);
+    expect(app).toMatch(/if \(!open\) \{[\s\S]*setStatus\([\s\S]*why/);
     expect(app).toMatch(/capsuleLockedReason/);
     expect(home).toMatch(/data-home-still-required/);
     expect(home).toMatch(/data-home-still-required-chip/);

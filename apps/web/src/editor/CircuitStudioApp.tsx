@@ -14364,7 +14364,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                           disabled={!open}
                           onClick={() => {
                             if (!open) {
-                              setStatus(why);
+                              setStatus(
+                                why +
+                                  " · " +
+                                  t("status.relatedLockedTip", localeId()),
+                              );
                               return;
                             }
                             openMissionById(r.id, { forceSeed: true });

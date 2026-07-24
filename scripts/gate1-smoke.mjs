@@ -1029,6 +1029,7 @@ const tests = [
   "src/lib/pathLabOpenCoachContract.test.ts",
   "src/lib/coachTabOpenContract.test.ts",
   "src/lib/homeSpineFoundryLivingContract.test.ts",
+  "src/lib/relatedLockLivingContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
