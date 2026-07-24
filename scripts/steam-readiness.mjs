@@ -630,6 +630,7 @@ try {
     "apps/web/src/lib/priEncSpineContract.test.ts",
     "apps/web/src/lib/dec24SpineContract.test.ts",
     "apps/web/src/lib/romLutSpineContract.test.ts",
+    "apps/web/src/lib/cmpGtSpineContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
     "apps/web/src/lib/srNorSpineContract.test.ts",
     "apps/web/src/lib/ring3SpineContract.test.ts",

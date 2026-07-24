@@ -13,6 +13,7 @@ const throughStage2 = [
   "sf.pri-enc",
   "sf.dec24",
   "sf.rom-lut",
+  "sf.cmp-gt",
   "sf.shift2",
   "sf.counter4",
   "sf.gray2",
