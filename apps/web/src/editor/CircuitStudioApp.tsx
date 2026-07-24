@@ -250,6 +250,12 @@ import {
   orCoverBridgeSegments,
   needsOrCoverWireBridge,
   twoFfTextbookPlan,
+  counter2TextbookPlan,
+  needsCounter2Assemble,
+  srNorTextbookPlan,
+  needsSrNorAssemble,
+  edgeRiseTextbookPlan,
+  needsEdgeRiseAssemble,
   needsTwoFfAssemble,
   muxSpineSpec,
   muxSpineTextbookPlan,
@@ -11478,6 +11484,55 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       for (const w of plan.wires) addWire(binding, w);
                       setTool("select");
                       setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("Two-flop sync assembled", localeId())));
+
+                    } else if (mid === "sf.edge-rise") {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      let plan = edgeRiseTextbookPlan(comps);
+                      if (!plan) { setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy("A/CLK and Y", localeId()))); return; }
+                      for (const p of plan.places) placeComponent(binding, p.typeId, { x: p.x, y: p.y });
+                      let comps2 = listComponents(binding).map((c) => ({
+                        id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
+                      plan = edgeRiseTextbookPlan(comps2);
+                      if (!plan) return;
+                      for (const w of plan.wires) addWire(binding, w);
+                      setTool("select");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("Rising edge detector assembled", localeId())));
+                    } else if (mid === "sf.sr-nor") {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      let plan = srNorTextbookPlan(comps);
+                      if (!plan) { setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy("S/R and Q", localeId()))); return; }
+                      for (const p of plan.places) placeComponent(binding, p.typeId, { x: p.x, y: p.y });
+                      let comps2 = listComponents(binding).map((c) => ({
+                        id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
+                      plan = srNorTextbookPlan(comps2);
+                      if (!plan) return;
+                      for (const w of plan.wires) addWire(binding, w);
+                      setTool("select");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("NOR SR latch assembled", localeId())));
+                    } else if (mid === "sf.counter2") {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      let plan = counter2TextbookPlan(comps);
+                      if (!plan) { setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy("CLK and Q0/Q1", localeId()))); return; }
+                      for (const p of plan.places) placeComponent(binding, p.typeId, { x: p.x, y: p.y });
+                      let comps2 = listComponents(binding).map((c) => ({
+                        id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
+                      plan = counter2TextbookPlan(comps2);
+                      if (!plan) return;
+                      for (const w of plan.wires) addWire(binding, w);
+                      setTool("select");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("2-bit counter assembled", localeId())));
 } else if (mid === "sf.mux21") {
                       if (!getPredictionLocked()) {
                         setPredDraft({ Y: "0" });

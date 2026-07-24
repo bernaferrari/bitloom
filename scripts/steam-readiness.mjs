@@ -663,6 +663,7 @@ try {
     "apps/web/src/lib/orCoverAssembleCoachContract.test.ts",
     "apps/web/src/lib/livingSpinePlaceTypeContract.test.ts",
     "apps/web/src/lib/spineBinaryMuxCoachContract.test.ts",
+    "apps/web/src/lib/seqSpineTextbookCoachContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
     "apps/web/src/lib/srNorSpineContract.test.ts",
