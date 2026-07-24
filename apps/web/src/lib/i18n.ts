@@ -3418,7 +3418,7 @@ const en: Record<MessageKey, string> = {
   "cta.openCmosForge": "Open CMOS depth · double-click NOT on Living Device",
   "cta.offlineBackup": "Local backup · Living Device Settings",
   "cta.writeInQuest": "Write in Quest · Living Device stays dark on closed-tool desks",
-  "empty.thinkingBody": "Sim is paused so you can reason first. Coach or Quest fills teaching notes. Living Device stays dark until you Run.",
+  "empty.thinkingBody": "Sim is paused so you can reason first. Coach or Mission fills teaching notes. Living Device stays dark until you Run.",
   "fail.openQuestLock": "Open Quest · lock prediction · Living Device mirrors",
   "fail.predictNext": "Lock your forecast in Mission, then Test structure — Living Device shows pass/miss lamps.",
   "path.shapez": "Like shapez2 after the tutorial: the early track was shared. Now pick a machine story — Living Device demand still forces growth on every path. Support FAQ → path choice.",
