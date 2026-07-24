@@ -646,6 +646,7 @@ try {
     "apps/web/src/lib/analyticsLivingChromeContract.test.ts",
     "apps/web/src/lib/projectErrorLivingChromeContract.test.ts",
     "apps/web/src/lib/layersVersionsLivingChromeContract.test.ts",
+    "apps/web/src/lib/inspTourHistoryLivingChromeContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
     "apps/web/src/lib/srNorSpineContract.test.ts",
