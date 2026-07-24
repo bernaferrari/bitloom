@@ -20,6 +20,6 @@ describe("starter seed status i18n", () => {
       // must not fall back to identical English for lab coaching strings
       expect(pt, m).not.toBe(m);
     }
-    expect(coachToastCopy("Blank canvas", "pt-BR")).toMatch(/branco|Canvas/i);
+    expect(coachToastCopy("Blank board", "pt-BR")).toMatch(/branco|Placa|Dispositivo/i);
   });
 });

@@ -389,7 +389,7 @@ export const STARTERS: StarterSpec[] = [
   },
   {
     id: "blank",
-    title: "Blank canvas",
+    title: "Blank board",
     blurb: "Empty grid. Build the machine in your head.",
     tag: "free",
     accent: "from-zinc-400/10 to-transparent",

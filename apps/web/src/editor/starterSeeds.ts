@@ -55,7 +55,7 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
   const seedDemo = host.seedDemo ?? (() => setStatus(coachToastCopy("Unknown starter seed: {kind} — blank board · Living Device", configuredLocale()).replace("{kind}", String(kind))));
 
   if (kind === "blank") {
-    setStatus(coachToastCopy("Blank canvas · Living Device", configuredLocale()));
+    setStatus(coachToastCopy("Blank board · Living Device", configuredLocale()));
     return;
   }
   if (kind === "cmos-inv") {

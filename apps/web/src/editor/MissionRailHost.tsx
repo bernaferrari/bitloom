@@ -88,7 +88,7 @@ export function MissionRailHost(props: HostProps) {
                   ];
                   return teachingSpineComplete(done) || highestClearedStageIndex(done) >= 6
                     ? coachToastCopy("Spine cleared — sandbox open · Living Device free build", localeId())
-                    : coachToastCopy("Blank canvas · Living Device", localeId());
+                    : coachToastCopy("Blank board · Living Device", localeId());
                 })()}
               </div>
               <p class="mt-2 text-[12px] leading-relaxed text-muted-foreground" data-free-play-blurb>

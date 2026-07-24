@@ -10635,6 +10635,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                                                       ? coachToastCopy("Open Quest · static answer", localeId())
                                                       : coachToastCopy("Wire A→NOT→Y", localeId())}
                     </button>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--sm w-full"
+                      data-wire-bridge-support-faq
+                      onClick={() => {
+                        setSettingsSupportOpen(true);
+                        setSettingsOpen(true);
+                        setStatus(t("status.openSupportFaq", localeId()));
+                        queueMicrotask(() => {
+                          try {
+                            document
+                              .querySelector<HTMLElement>("[data-settings-support]")
+                              ?.scrollIntoView({ block: "nearest" });
+                            document
+                              .querySelector<HTMLElement>('[data-support-faq="softlock"]')
+                              ?.scrollIntoView({ block: "nearest" });
+                          } catch {
+                            /* */
+                          }
+                        });
+                      }}
+                    >
+                      {t("coach.wireBridgeSupport", localeId())}
+                    </button>
                     <Show when={notTipSnap()}>
                       <div
                         class="mt-1 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[9px] leading-snug"
@@ -14487,7 +14511,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     {teachingSpineComplete(completedMissions()) ||
                     highestClearedStageIndex(completedMissions()) >= 6
                       ? coachToastCopy("Spine cleared — sandbox open", localeId())
-                      : coachToastCopy("Blank canvas", localeId())}
+                      : coachToastCopy("Blank board", localeId())}
                   </div>
                   <p class="mt-2 text-[12px] leading-relaxed text-muted-foreground" data-free-play-blurb>
                     {teachingSpineComplete(completedMissions()) ||

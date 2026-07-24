@@ -327,6 +327,7 @@ export type MessageKey =
   | "coach.placeStarter"
   | "coach.seedRescueSupport"
   | "coach.buildRescueSupport"
+  | "coach.wireBridgeSupport"
   | "coach.missionFallback"
   | "exam.readyLabel"
   | "exam.boostHint"
@@ -1902,7 +1903,7 @@ const en: Record<MessageKey, string> = {
   "debug.tip": 'Watch X/Z and drivers on Living Device nets. Oscillation means a loop without a clocked break — MIT labs punish combinational cycles.',
   "cmos.forgeTip": 'Complementary CMOS on Living Device depth: pMOS pulls up, nMOS pulls down — never leave both hard-on. Midrail is a fight; Y lamp is the truth after levels settle.',
   "cmos.networkTip": 'Living Device teaching schematic: VDD top, GND bottom. pMOS above, nMOS below. Y fights if both paths conduct — lamp goes X.',
-  "dock.clearedTip": 'Review the board before Next. Name why it holds — optional Make Chip if the slice is reusable. Stay on clear keeps the netlist if you enabled it.',
+  "dock.clearedTip": 'Review the Living Device board before Next. Name why it holds — optional Make Chip if the slice is reusable. Stay on clear keeps the netlist if you enabled it.',
   "budget.failTipGoal": 'Stay under budget — place the taught part',
   "budget.failTipBlurb": 'MIT constraint: correct and cheap. Delete spare gates, then retest.',
   "hierarchy.tipBlurb": "Hierarchy on Living Device — Make Chip a working slice into a black box (MIT abstraction), then keep building the fabric when you want width. Up returns to the parent board.",
@@ -3093,7 +3094,7 @@ const en: Record<MessageKey, string> = {
   "cmos.samePartDetail": 'Same part, chosen detail — not a separate game. CMOS is inside the Living Device block.',
   "cmos.placeElaborated": 'Place elaborated net on Living Device board',
   "dock.missionCleared": 'Mission cleared · Living Device held the law',
-  "dock.reviewCircuit": 'Review circuit',
+  "dock.reviewCircuit": 'Review Living Device circuit',
   "dock.clearedWarm": "Living Device lamps match the truth table. Keep going while the circuit is warm — Make Chip if the slice is reusable.",
   "dock.certTrackDone": "Certification track finished. Next: choose how hard the machine story gets · Living Device factory continues",
   "dock.choosePath": "Choose path",
@@ -3333,6 +3334,7 @@ const en: Record<MessageKey, string> = {
   "coach.placeStarter": "Place starter for Living Device scaffold",
   "coach.seedRescueSupport": "Support FAQ · Living Device empty-board rescue",
   "coach.buildRescueSupport": "Support FAQ · Living Device build rescue",
+  "coach.wireBridgeSupport": "Support FAQ · Living Device wire-bridge rescue",
   "cta.placeStarter": "Place starter · light Living Device",
   "coach.boardEmpty": "Board is empty — mission has a starter. Use coach / Restore seed, or Support FAQ → softlock. Living Device stays dark until lamps exist.",
   "project.missingLocalBody": "This project is not in local storage. Progress is device-local — restore a JSON backup if you switched profiles. Living Device spine lives in the backup.",
@@ -3457,7 +3459,7 @@ const en: Record<MessageKey, string> = {
   "cta.continueBoolean": "Continue · Boolean craft · Living Device",
   "cta.continueBooleanRec": "Continue · Boolean craft (recommended) · Living Device",
   "cta.seeAllPaths": "See all paths in Mission · Living Device factory",
-  "dock.clearedPathTip": "Cert track done — pick Logic craft or open Mission for CPU/HDL/silicon depth. Demand Dial + Make Chip stay optional as machines grow. You can switch later.",
+  "dock.clearedPathTip": "Cert track done — pick Logic craft or open Mission for CPU/HDL/silicon depth on Living Device. Demand Dial + Make Chip stay optional as machines grow. You can switch later.",
   "mission.fillFirstRow": "Fill first-row expected bits (after a failed check) — match Living Device lamps",
   "rail.unlockStage1Mit": "Unlock Stage 1 labs — Boolean craft is the MIT-default continue on Living Device.",
   "research.factoryPreview": "Factory preview · research {name} · Living Device fabric",
@@ -3762,7 +3764,7 @@ const ptBR: Record<MessageKey, string> = {
   "debug.tip": "Olhe X/Z e drivers nas nets do Dispositivo Vivo. Oscilação é loop sem quebra por clock — labs MIT punem ciclos combinacionais.",
   "cmos.forgeTip": "CMOS complementar na profundidade do Dispositivo Vivo: pMOS puxa para cima, nMOS puxa para baixo — nunca deixe ambos firmemente ligados. Meio-trilho é briga; a lâmpada Y é a verdade após os níveis estabilizarem.",
   "cmos.networkTip": "Esquema didático do Dispositivo Vivo: VDD em cima, GND embaixo. pMOS acima, nMOS abaixo. Y briga se ambos os caminhos conduzem — a lâmpada vai a X.",
-  "dock.clearedTip": "Revise a placa antes de Avançar. Diga por que se sustenta — Make Chip opcional se o recorte for reutilizável. Ficar na conclusão mantém o netlist se você ativou.",
+  "dock.clearedTip": "Revise a placa do Dispositivo Vivo antes de Avançar. Diga por que se sustenta — Make Chip opcional se o recorte for reutilizável. Ficar na conclusão mantém o netlist se você ativou.",
   "budget.failTipGoal": "Fique no orçamento — coloque a peça ensinada",
   "budget.failTipBlurb": "Restrição MIT: correto e barato. Apague portas sobrando e reteste.",
   "hierarchy.tipBlurb": "Hierarquia no Dispositivo Vivo — faça Make Chip de uma fatia que funciona numa caixa-preta (abstração MIT) e continue montando o tecido quando quiser largura. Subir volta à placa pai.",
@@ -4947,7 +4949,7 @@ const ptBR: Record<MessageKey, string> = {
   "dock.choosePath": "Escolher caminho",
   "dock.nextMission": "Próxima missão · Dispositivo Vivo",
   "dock.nextMissionAria": "Próxima missão · o Dispositivo Vivo ainda impõe a física",
-  "dock.reviewCircuit": "Revisar circuito",
+  "dock.reviewCircuit": "Revisar circuito do Dispositivo Vivo",
   "railHost.archWorkbench": "Bancada de arquitetura",
   "canvas.saveVersion": "Salvar versão · checkpoint do Dispositivo Vivo",
   "canvas.clickInputToggle": "Clique num Input para alternar 0/1 e rode a sim — o Dispositivo Vivo espelha Y.",
@@ -5193,6 +5195,7 @@ const ptBR: Record<MessageKey, string> = {
   "coach.placeStarter": "Coloque a placa inicial do esqueleto do Dispositivo Vivo",
   "coach.seedRescueSupport": "FAQ de Suporte · resgate de placa vazia no Dispositivo Vivo",
   "coach.buildRescueSupport": "FAQ de Suporte · resgate de montagem no Dispositivo Vivo",
+  "coach.wireBridgeSupport": "FAQ de Suporte · resgate de ponte de fios no Dispositivo Vivo",
   "cta.placeStarter": "Colocar base · acender Dispositivo Vivo",
   "coach.boardEmpty": "Placa vazia — a missão tem um início. Use o coach / restaurar placa inicial, ou FAQ de Suporte → trava/softlock. O Dispositivo Vivo fica escuro até existirem lâmpadas.",
   "project.missingLocalBody": "Este projeto não está no armazenamento local. Progresso é local no aparelho — restaure um backup JSON se trocou de perfil. O eixo do Dispositivo Vivo vive no backup.",
@@ -5317,7 +5320,7 @@ const ptBR: Record<MessageKey, string> = {
   "cta.continueBoolean": "Continuar · Ofício lógico · Dispositivo Vivo",
   "cta.continueBooleanRec": "Continuar · Ofício lógico (recomendado) · Dispositivo Vivo",
   "cta.seeAllPaths": "Ver todas as trilhas na Missão · fábrica do Dispositivo Vivo",
-  "dock.clearedPathTip": "Trilha de cert feita — escolha Ofício lógico ou abra Missão para profundidade CPU/HDL/silício. Seletor de demanda + Make Chip ficam opcionais conforme as máquinas crescem. Dá para trocar depois.",
+  "dock.clearedPathTip": "Trilha de cert feita — escolha Ofício lógico ou abra Missão para profundidade CPU/HDL/silício no Dispositivo Vivo. Seletor de demanda + Make Chip ficam opcionais conforme as máquinas crescem. Dá para trocar depois.",
   "mission.fillFirstRow": "Preencha os bits esperados da 1ª linha (após falha) — bata com as lâmpadas do Dispositivo Vivo",
   "rail.unlockStage1Mit": "Desbloquear labs do Estágio 1 — ofício booleano é o continuar padrão MIT no Dispositivo Vivo.",
   "research.factoryPreview": "Prévia de fábrica · pesquisa {name} · tecido do Dispositivo Vivo",

@@ -8,7 +8,7 @@ describe("free-play quest rail", () => {
     const app = readFileSync(join(__dirname, "CircuitStudioApp.tsx"), "utf8");
     expect(app).toMatch(/freePlaySeed/);
     expect(app).toMatch(/freePlaySeed \? null/);
-    expect(app).toMatch(/Blank canvas|status\.blankCanvas/);
+    expect(app).toMatch(/Blank board|status\.blankCanvas/);
     expect(app).toMatch(/Free play — build without a quest|status\.freePlay/);
   });
 

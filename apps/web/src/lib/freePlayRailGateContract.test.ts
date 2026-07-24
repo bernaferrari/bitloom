@@ -20,7 +20,7 @@ describe("free-play rail does not skip First light", () => {
     expect(app).toMatch(/completedMissions\(\)\.includes\("sf\.blink"\)/);
     expect(host).toMatch(/loadMissionProgress\(\)\.completed\.includes\("sf\.blink"\)/);
     expect(host).toMatch(/coachToastCopy\("Spine cleared — sandbox open[^"]*"/);
-    expect(host).toMatch(/coachToastCopy\("Blank canvas[^"]*"/);
+    expect(host).toMatch(/coachToastCopy\("Blank board[^"]*"/);
     expect(host).not.toMatch(/\? "Spine cleared — sandbox open[^"]*"/);
     expect(host).not.toMatch(/>\s*Sandbox is open(?: on Living Device)?\. First light/);
   });
