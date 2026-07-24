@@ -726,6 +726,7 @@ try {
     "apps/web/src/lib/coreLabArchTabNavContract.test.ts",
     "apps/web/src/lib/stuckKickerLivingContract.test.ts",
     "apps/web/src/lib/hierarchyFoldOptionalContract.test.ts",
+    "apps/web/src/lib/makeChipFoldStatusLivingContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
