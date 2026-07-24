@@ -699,6 +699,7 @@ try {
     "apps/web/src/lib/hierarchyEmptyPtClarityContract.test.ts",
     "apps/web/src/lib/pathDifficultyMitHardlineContract.test.ts",
     "apps/web/src/lib/pauseControllerMitDeckContract.test.ts",
+    "apps/web/src/lib/toastMakeChipOptionalContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
