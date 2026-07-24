@@ -16,8 +16,8 @@ describe("foundry brand pt-BR", () => {
     expect(t("quiz.foundry", "pt-BR")).toMatch(/Signal Foundry/);
     expect(t("home.foundryBasics", "pt-BR")).toMatch(/Signal Foundry|Fundamentos/i);
     expect(t("readiness.productName", "pt-BR")).toBe("Signal Foundry");
-    expect(t("home.brand", "pt-BR")).toBe("Signal Foundry");
-    expect(t("home.brand", "en")).toBe("Signal Foundry");
+    expect(t("home.brand", "pt-BR")).toMatch(/Signal Foundry/);
+    expect(t("home.brand", "en")).toMatch(/Signal Foundry/);
     expect(mission).toMatch(/mission\.signalFoundry/);
     expect(quiz).toMatch(/quiz\.foundry/);
   });

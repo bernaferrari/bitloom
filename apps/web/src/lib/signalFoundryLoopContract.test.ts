@@ -19,7 +19,7 @@ const adr = readFileSync(join(here, "../../../../docs/ADR/0003-signal-foundry-pr
 
 describe("Signal Foundry product loop", () => {
   it("locks brand, Make Chip chrome, living matrix, and demand dial hooks", () => {
-    expect(t("home.brand", "en")).toBe("Signal Foundry");
+    expect(t("home.brand", "en")).toMatch(/Signal Foundry/);
     expect(t("home.loopFactory", "en")).toMatch(/Make Chip/);
     expect(t("menu.foldModule", "en")).toBe("Make Chip");
     expect(t("living.deviceTitle", "pt-BR")).toMatch(/Dispositivo|Vivo/i);

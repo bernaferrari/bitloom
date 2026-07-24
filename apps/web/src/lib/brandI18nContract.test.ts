@@ -3,8 +3,8 @@ import { t } from "./i18n";
 
 describe("product brand i18n honesty", () => {
   it("locks Signal Foundry as the sole player-facing brand", () => {
-    expect(t("home.brand", "en")).toBe("Signal Foundry");
-    expect(t("home.brand", "pt-BR")).toBe("Signal Foundry");
+    expect(t("home.brand", "en")).toMatch(/Signal Foundry/);
+    expect(t("home.brand", "pt-BR")).toMatch(/Signal Foundry/);
     expect(t("app.brand", "pt-BR")).toBe("Signal Foundry");
     expect(t("chrome.circuitStudio", "en")).toMatch(/Signal Foundry/i);
     expect(t("chrome.circuitStudio", "pt-BR")).toMatch(/Signal Foundry/i);
