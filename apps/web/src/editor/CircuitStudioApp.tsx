@@ -14209,11 +14209,27 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                           class="rounded-full border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[10px] font-600 text-amber-50 hover:border-amber-400/60"
                           data-stage-required-id={x.id}
                           data-stage-required-track={missionTrackOf(x) || undefined}
+                          data-stage-required-beat={x.beat != null ? String(x.beat) : undefined}
                           data-still-required-chip
-                          title={t("rail.stillRequired", localeId())}
+                          title={
+                            x.beat != null
+                              ? t("rail.requiredBeat", localeId())
+                                  .replace("{beat}", String(x.beat))
+                                  .replace("{beats}", String(x.beats ?? ""))
+                                  .replace("{theme}", x.beatTheme ? ` · ${x.beatTheme}` : "")
+                              : t("rail.stillRequired", localeId())
+                          }
                           onClick={() => openMissionById(x.id, { forceSeed: true })}
                         >
-                          {x.title}
+                          <span class="block">{x.title}</span>
+                          <Show when={x.beat != null}>
+                            <span class="block text-[8px] font-700 uppercase tracking-wide opacity-80" data-stage-required-beat-label>
+                              {t("rail.requiredBeat", localeId())
+                                .replace("{beat}", String(x.beat))
+                                .replace("{beats}", String(x.beats ?? ""))
+                                .replace("{theme}", x.beatTheme ? ` · ${x.beatTheme}` : "")}
+                            </span>
+                          </Show>
                         </button>
                       ))}
                     </div>

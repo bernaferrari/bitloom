@@ -678,6 +678,7 @@ export function HomePage() {
                         data-home-still-required-chip={x.id}
                         data-still-required-chip
                         data-home-still-required-track={missionTrackOf(x) || undefined}
+                        data-home-still-required-beat={x.beat != null ? String(x.beat) : undefined}
                         onClick={() => {
                           openLab(
                             x.title || x.id,
@@ -687,6 +688,17 @@ export function HomePage() {
                         }}
                       >
                         <span class="block font-650">{x.title || x.id}</span>
+                        <Show when={x.beat != null}>
+                          <span
+                            class="mt-0.5 block text-[9px] font-700 uppercase tracking-wide text-primary/90"
+                            data-home-still-required-beat-label
+                          >
+                            {t("rail.requiredBeat", localeId())
+                              .replace("{beat}", String(x.beat))
+                              .replace("{beats}", String(x.beats ?? ""))
+                              .replace("{theme}", x.beatTheme ? ` · ${x.beatTheme}` : "")}
+                          </span>
+                        </Show>
                         <Show when={missionTrackOf(x)}>
                           {(tr) => (
                             <span

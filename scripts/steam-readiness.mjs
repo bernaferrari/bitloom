@@ -653,6 +653,7 @@ try {
     "apps/web/src/lib/labBeatClearToastContract.test.ts",
     "apps/web/src/lib/labPathBeatGroupsContract.test.ts",
     "apps/web/src/lib/homeSpineBeatPacingContract.test.ts",
+    "apps/web/src/lib/stillRequiredBeatContextContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
     "apps/web/src/lib/srNorSpineContract.test.ts",

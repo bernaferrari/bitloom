@@ -432,13 +432,35 @@ export function capsuleLockedReason(
 export function remainingRequiredInCurrentStage(
   completed: string[],
   locale: LocaleId = configuredLocale() as LocaleId,
-): { id: string; title: string }[] {
+): {
+  id: string;
+  title: string;
+  beat: number | null;
+  beats: number | null;
+  beatTheme: string | null;
+}[] {
   const cur = currentStage(completed);
   if (!cur) return [];
   const done = new Set(completed);
+  const chunks = labPathBeatChunks(cur, locale);
+  const beatOf = new Map<string, { beat: number; beats: number; theme: string | null }>();
+  for (const ch of chunks) {
+    for (const id of ch.ids) {
+      beatOf.set(id, { beat: ch.beat, beats: ch.beats, theme: ch.theme });
+    }
+  }
   return cur.requiredIds
     .filter((id) => !done.has(id))
-    .map((id) => ({ id, title: capsuleTitle(id, locale) }));
+    .map((id) => {
+      const b = beatOf.get(id);
+      return {
+        id,
+        title: capsuleTitle(id, locale),
+        beat: b?.beat ?? null,
+        beats: b?.beats ?? null,
+        beatTheme: b?.theme ?? null,
+      };
+    });
 }
 
 const CAPSULE_TITLES: Record<string, string> = {
