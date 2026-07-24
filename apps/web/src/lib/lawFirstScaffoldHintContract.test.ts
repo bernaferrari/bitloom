@@ -25,18 +25,31 @@ const LAW_IDS = [
   "sf.mutex-light",
   "sf.meta-sync",
   "sf.cmos-nand",
+  "sf.rv-decode",
+  "sf.regfile2",
+  "sf.setup-hold",
+  "sf.cache-hit",
+  "sf.fp-order",
+  "sf.add2",
+  "sf.alu-w4",
+  "sf.rv32i-sum",
 ] as const;
 
-describe("spine scaffold hints lead with the boolean/timing law", () => {
-  it("EN Law: and PT Lei: before placement steps on core spine", () => {
+describe("spine scaffold hints lead with the boolean/timing/arch law", () => {
+  it("EN Law: and PT Lei: before placement steps on core + arch spine", () => {
     for (const id of LAW_IDS) {
-      const m = missionById(id)!;
-      const en = buildScaffoldHint(m);
+      const m = missionById(id);
+      expect(m, id).toBeTruthy();
+      const en = buildScaffoldHint(m!);
       expect(en.length, id).toBeGreaterThan(12);
       expect(en, id).toMatch(/^Law:/);
       const pt = scaffoldHintCopy(id, "pt-BR", en);
       expect(pt, id).toMatch(/^Lei:/);
       expect(scaffoldHintCopy(id, "en", en), id).toMatch(/Living Device/);
+      // no English Next-PC leak in PT
+      if (id === "sf.branch-pc") {
+        expect(pt).not.toMatch(/Next-PC/i);
+      }
     }
   });
 });

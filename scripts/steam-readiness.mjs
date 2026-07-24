@@ -799,6 +799,7 @@ try {
     "apps/web/src/lib/supportFaqDeckAchievementsLanguageDepthContract.test.ts",
     "apps/web/src/lib/lawFirstScaffoldHintContract.test.ts",
     "apps/web/src/lib/supportFaqThinTopicsDepthContract.test.ts",
+    "apps/web/src/lib/supportFaqProgressDepthContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

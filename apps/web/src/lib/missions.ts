@@ -1840,9 +1840,9 @@ export function buildScaffoldHint(mission?: Mission | null): string {
     case "sf.rom-lut":
       return "Law: memory as pure function. LUT/ROM or CODE y = a xor b.";
     case "sf.rv-decode":
-      return "Decode path: XOR and OR under MUX — S picks OR vs XOR.";
+      return "Law: S selects OR vs XOR. Decode path: XOR and OR under MUX — S picks OR vs XOR.";
     case "sf.rv32i-build":
-      return "Wire labeled spine PC→IMEM→REGFILE→ALU→DMEM→WB_MUX, A→BUF→Y, Core lab Sum 1..3.";
+      return "Law: PC→IMEM→RF→ALU→DMEM→WB spine. Wire labeled path + A→BUF→Y; Core lab Sum 1..3.";
     case "sf.pipe-hazard":
       return "Blueprint: load-use needs stall/bubble; forwarding helps ALU; branch is control.";
     case "sf.cpi-reflect":
@@ -1866,27 +1866,27 @@ export function buildScaffoldHint(mission?: Mission | null): string {
     case "sf.gray2":
       return "Law: only one bit flips per edge. Two regs + NOT for Gray walk.";
     case "sf.setup-hold":
-      return "Timing desk: period ≥ clk-q + logic_max + setup; hold vs contamination.";
+      return "Law: period ≥ clk→q + logic_max + setup; hold vs contamination. Timing desk — name both bounds.";
     case "sf.branch-pc":
       return "Law: next PC = TAKEN?TGT:PC+4. MUX2 steers TGT vs PC+4 on TAKEN.";
     case "sf.shift2":
       return "Law: left shift vs pass. NOT/AND/MUX pick pass-through vs {A0,0}.";
     case "sf.regfile2":
-      return "Two-slot RF: decode WE×SEL, hold-mux into regs, MUX read Q.";
+      return "Law: write port + read MUX. Two-slot RF: decode WE×SEL, hold-mux into regs, MUX read Q.";
     case "sf.reg-w4":
-      return "4-slot RF: four regs + MUX tree on SEL1/SEL0; WE+CLK write.";
+      return "Law: decode SEL, write on WE∧CLK. 4-slot RF: four regs + MUX tree on SEL1/SEL0.";
     case "sf.pla-sop":
       return "Law: majority Y=AB+AC+BC. Edit CODE or gates — SOP cover.";
     case "sf.mutex-light":
       return "Law: one-hot SAFE. Edit CODE so exactly one of G/Y/R is hot.";
     case "sf.add2":
-      return "2-bit add: edit CODE (or ripple gates) for S1S0 and Cout.";
+      return "Law: ripple Sum/Cout. 2-bit add: edit CODE (or gates) for S1S0 and Cout.";
     case "sf.alu-w4":
-      return "4-bit ALU: edit CODE — OP picks XOR vs OR per bit.";
+      return "Law: OP picks XOR vs OR per bit. 4-bit ALU: edit CODE at nibble width.";
     case "sf.add-w4":
-      return "4-bit add: edit CODE for ripple S3..S0 and Cout.";
+      return "Law: ripple S3..S0 + Cout. 4-bit add: edit CODE for the full nibble sum.";
     case "sf.alu-w8":
-      return "8-bit ALU: edit CODE — same OP story at byte width.";
+      return "Law: same OP story at byte width. 8-bit ALU: edit CODE — XOR vs OR per bit.";
     case "sf.not":
     case "sf.inverter":
     case "sf.blink":
@@ -1905,17 +1905,17 @@ export function buildScaffoldHint(mission?: Mission | null): string {
     case "sf.cla-idea":
       return "Law: G=A∧B, P=A⊕B. Carry lookahead shortens ripple critical path.";
     case "sf.cache-hit":
-      return "Cache: compare tag + valid bit; miss must fetch then refill (or stall).";
+      return "Law: hit = tag match ∧ valid. Miss must fetch then refill (or stall).";
     case "sf.meta-sync":
       return "Law: two-flop sync. First may go metastable; second samples a settled value.";
     case "sf.fp-order":
-      return "Float compare: sign/exp/frac roles — NaN and −0 are classic pitfalls.";
+      return "Law: float order ≠ int order. Sign/exp/frac roles — NaN and −0 are classic pitfalls.";
     case "sf.rv-explain":
-      return "RV spine: PC→IMEM→decode→RF→ALU→DMEM→WB; regfile writes on WB when rd valid.";
+      return "Law: fetch→decode→RF→ALU→DMEM→WB. Regfile writes on WB when rd valid.";
     case "sf.rv32i-sum":
-      return "Core lab: open Arch → Core lab, run Sum 1..3 until x5=6 (RV32I factory optional).";
+      return "Law: x5=6 proves the path. Core lab: Arch → Core lab, run Sum 1..3 (RV32I factory optional).";
     case "sf.x86-micro":
-      return "x86 mindset: variable-length decode needs more front-end state than fixed 32-bit RV.";
+      return "Law: variable-length decode needs more front-end state than fixed 32-bit RV.";
     default:
       return "";
   }

@@ -48,7 +48,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "progress",
     q: "Progress disappeared on Living Device?",
-    a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only. Living Device spine, sealed chips, and mission progress travel with the backup file — export before a softlock reset or machine move.",
+    a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only. Living Device spine, sealed chips, and mission clears ride that store — another browser or private window looks empty. After restore, reopen Support FAQ if seals look missing; softlock reset is last resort.",
   },
   {
     id: "crash",
@@ -121,7 +121,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   progress: {
     q: "Progresso sumiu no Dispositivo Vivo?",
-    a: "Baixe backup em Ajustes antes de limpar o SO. No desktop os arquivos ficam offline; na web só neste perfil do navegador. O eixo do Dispositivo Vivo, chips selados e progresso de missões viajam no arquivo de backup — exporte antes de reset de trava/softlock ou troca de máquina.",
+    a: "Baixe backup em Ajustes antes de limpeza do SO. Desktop guarda arquivos offline; web usa só este perfil do navegador. A trilha do Dispositivo Vivo, chips selados e clears de missão andam nesse store — outro navegador ou janela anônima parece vazio. Depois de restaurar, reabra o FAQ de Suporte se selos sumirem; reset de softlock é último recurso.",
   },
   crash: {
     q: "Studio travou ou crashou no Dispositivo Vivo?",
