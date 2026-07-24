@@ -32,6 +32,7 @@ describe("living jk-ff on sequential spine (MIT universal FF pedagogy)", () => {
       "sf.traffic",
       "sf.mutex-light",
       "sf.seq-10",
+      "sf.sr-nor",
       "sf.jk-ff",
       "sf.setup-live",
       "sf.setup-hold",
@@ -39,7 +40,7 @@ describe("living jk-ff on sequential spine (MIT universal FF pedagogy)", () => {
       "sf.uart-shift",
     ]);
     expect(st.requiredIds).toContain("sf.jk-ff");
-    expect(nextLabPathStep(prior, "sf.seq-10")).toBe("sf.jk-ff");
+    expect(nextLabPathStep(prior, "sf.seq-10")).toBe("sf.sr-nor");
     expect(nextLabPathStep([...prior, "sf.jk-ff"], "sf.jk-ff")).toBe(
       "sf.setup-live",
     );

@@ -31,6 +31,7 @@ describe("living seq-10 Mealy detector on sequential spine (MIT FSM pedagogy)", 
       "sf.traffic",
       "sf.mutex-light",
       "sf.seq-10",
+      "sf.sr-nor",
       "sf.jk-ff",
       "sf.setup-live",
       "sf.setup-hold",
@@ -40,7 +41,7 @@ describe("living seq-10 Mealy detector on sequential spine (MIT FSM pedagogy)", 
     expect(st.requiredIds).toContain("sf.seq-10");
     expect(nextLabPathStep(prior, "sf.traffic")).toBe("sf.mutex-light");
     expect(nextLabPathStep([...prior, "sf.mutex-light", "sf.seq-10"], "sf.seq-10")).toBe(
-      "sf.jk-ff",
+      "sf.sr-nor",
     );
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.seq-10")!;

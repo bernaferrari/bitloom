@@ -25,6 +25,7 @@ const open = [
   "sf.traffic",
   "sf.mutex-light",
   "sf.seq-10",
+  "sf.sr-nor",
   "sf.jk-ff",
   "sf.setup-live",
   "sf.setup-hold",
