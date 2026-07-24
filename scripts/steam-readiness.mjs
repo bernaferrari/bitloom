@@ -638,6 +638,7 @@ try {
     "apps/web/src/lib/x86MicroSpineContract.test.ts",
     "apps/web/src/lib/fpOrderSpineContract.test.ts",
     "apps/web/src/lib/coachToggleLivingChromeContract.test.ts",
+    "apps/web/src/lib/labCoachDockLivingChromeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
     "apps/web/src/lib/srNorSpineContract.test.ts",
     "apps/web/src/lib/ring3SpineContract.test.ts",
