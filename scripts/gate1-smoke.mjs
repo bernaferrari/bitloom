@@ -1043,6 +1043,7 @@ const tests = [
   "src/lib/microarchDomainTaxonomyContract.test.ts",
   "src/lib/examWeakDomainLivingLabContract.test.ts",
   "src/lib/missionCheckLivingDeviceContract.test.ts",
+  "src/lib/coachToastLivingDeviceContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

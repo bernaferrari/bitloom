@@ -52,10 +52,10 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
   const setInspectorTab = host.setInspectorTab ?? ((_t: string) => {});
   const setSelectedIds = host.setSelectedIds ?? ((_ids: string[]) => {});
   const setRightPanelOpen = host.setRightPanelOpen ?? ((_o: boolean) => {});
-  const seedDemo = host.seedDemo ?? (() => setStatus(coachToastCopy("Unknown starter seed: {kind} — blank board", configuredLocale()).replace("{kind}", String(kind))));
+  const seedDemo = host.seedDemo ?? (() => setStatus(coachToastCopy("Unknown starter seed: {kind} — blank board · Living Device", configuredLocale()).replace("{kind}", String(kind))));
 
   if (kind === "blank") {
-    setStatus(coachToastCopy("Blank canvas", configuredLocale()));
+    setStatus(coachToastCopy("Blank canvas · Living Device", configuredLocale()));
     return;
   }
   if (kind === "cmos-inv") {
@@ -63,7 +63,7 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     placeComponent(binding, "C-INPUT", { x: 200, y: 260 }, { label: "A" });
     placeComponent(binding, "C-LED", { x: 520, y: 260 }, { label: "Y" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("CMOS lab — place NOT, wire A→Y, double-click NOT to open Devices/CMOS", configuredLocale()));
+    setStatus(coachToastCopy("CMOS lab — place NOT, wire A→Y, double-click NOT to open Devices/CMOS · Living Device", configuredLocale()));
     host.armPlaceType?.("C-NOT");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -75,7 +75,7 @@ if (kind === "inverter" || kind === "not" || kind === "blink") {
     placeComponent(binding, "C-INPUT", { x: 200, y: 260 }, { label: "A" });
     placeComponent(binding, "C-LED", { x: 520, y: 260 }, { label: "Y" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("First light — place NOT between A and LED Y, then toggle A", configuredLocale()));
+    setStatus(coachToastCopy("First light — place NOT between A and LED Y, then toggle A · Living Device", configuredLocale()));
     host.armPlaceType?.("C-NOT");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -89,7 +89,7 @@ if (kind === "gate1-boss") {
     placeComponent(binding, "C-LED", { x: 560, y: 246 }, { label: "Y" });
     setSeededEmpty(true);
     host.armPlaceType?.("C-NAND");
-    setStatus(coachToastCopy("Gate 1 boss living — place NAND (or AND+NOT), wire A·B → Y, lock prediction", configuredLocale()));
+    setStatus(coachToastCopy("Gate 1 boss living — place NAND (or AND+NOT), wire A·B → Y, lock prediction · Living Device", configuredLocale()));
     queueMicrotask(() => fitCircuitToView());
     refresh();
     return;
@@ -101,7 +101,7 @@ if (kind === "or") {
     placeComponent(binding, "C-INPUT", { x: 200, y: 280 }, { label: "B" });
     placeComponent(binding, "C-LED", { x: 560, y: 238 }, { label: "Y" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("OR playground — place OR from Gates, wire A+B → LED Y", configuredLocale()));
+    setStatus(coachToastCopy("OR playground — place OR from Gates, wire A+B → LED Y · Living Device", configuredLocale()));
     host.armPlaceType?.("C-OR");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -134,7 +134,7 @@ if (kind === "code-and") {
       addWire(binding, [{ x: 420, y: 240 }, { x: 560, y: 248 }]);
     }
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Code AND — edit block to y = a and b, lock prediction, Test structure", configuredLocale()));
+    setStatus(coachToastCopy("Code AND — edit block to y = a and b, lock prediction, Test structure · Living Device", configuredLocale()));
     queueMicrotask(() => fitCircuitToView());
     refresh();
     return;
@@ -146,7 +146,7 @@ if (kind === "and") {
     placeComponent(binding, "C-INPUT", { x: 200, y: 280 }, { label: "B" });
     placeComponent(binding, "C-LED", { x: 560, y: 238 }, { label: "Y" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("AND lab — place AND from Gates, wire A·B → LED Y, then lock prediction", configuredLocale()));
+    setStatus(coachToastCopy("AND lab — place AND from Gates, wire A·B → LED Y, then lock prediction · Living Device", configuredLocale()));
     host.armPlaceType?.("C-AND");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -159,7 +159,7 @@ if (kind === "and") {
     placeComponent(binding, "C-LED", { x: 560, y: 194 }, { label: "Sum" });
     placeComponent(binding, "C-LED", { x: 560, y: 294 }, { label: "Carry" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Half-adder lab — place XOR→Sum LED and AND→Carry LED, then lock prediction", configuredLocale()));
+    setStatus(coachToastCopy("Half-adder lab — place XOR→Sum LED and AND→Carry LED, then lock prediction · Living Device", configuredLocale()));
     host.armPlaceType?.("C-XOR");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -174,7 +174,7 @@ if (kind === "traffic") {
     placeComponent(binding, "C-LED", { x: 620, y: 256 }, { label: "Y" });
     placeComponent(binding, "C-LED", { x: 620, y: 340 }, { label: "R" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Traffic decode — place NOTs+ANDs: G=¬Q1¬Q0, Y=¬Q1Q0, R=Q1", configuredLocale()));
+    setStatus(coachToastCopy("Traffic decode — place NOTs+ANDs: G=¬Q1¬Q0, Y=¬Q1Q0, R=Q1 · Living Device", configuredLocale()));
     host.armPlaceType?.("C-NOT");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -189,7 +189,7 @@ if (kind === "counter4") {
     placeComponent(binding, "C-LED", { x: 560, y: 306 }, { label: "Q2" });
     placeComponent(binding, "C-LED", { x: 560, y: 406 }, { label: "Q3" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("4-bit counter — place 4×REGISTER + NOT/XOR/AND chain on shared CLK", configuredLocale()));
+    setStatus(coachToastCopy("4-bit counter — place 4×REGISTER + NOT/XOR/AND chain on shared CLK · Living Device", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -230,7 +230,7 @@ y3 = a3
     if (code) setSelectedIds([String(code.id)]);
     setInspectorTab("props");
     setRightPanelOpen(true);
-    setStatus(coachToastCopy("alu-w4 — edit CODE stub to implement the width equation", configuredLocale()));
+    setStatus(coachToastCopy("alu-w4 — edit CODE stub to implement the width equation · Living Device", configuredLocale()));
     queueMicrotask(() => fitCircuitToView());
     refresh();
     queueMicrotask(() => runSim());
@@ -271,7 +271,7 @@ cout = 0
     if (code) setSelectedIds([String(code.id)]);
     setInspectorTab("props");
     setRightPanelOpen(true);
-    setStatus(coachToastCopy("add-w4 — edit CODE stub to implement the width equation", configuredLocale()));
+    setStatus(coachToastCopy("add-w4 — edit CODE stub to implement the width equation · Living Device", configuredLocale()));
     queueMicrotask(() => fitCircuitToView());
     refresh();
     queueMicrotask(() => runSim());
@@ -364,7 +364,7 @@ y7 = a7
     if (code) setSelectedIds([String(code.id)]);
     setInspectorTab("props");
     setRightPanelOpen(true);
-    setStatus(coachToastCopy("alu-w8 — edit CODE stub to implement the width equation", configuredLocale()));
+    setStatus(coachToastCopy("alu-w8 — edit CODE stub to implement the width equation · Living Device", configuredLocale()));
     queueMicrotask(() => fitCircuitToView());
     refresh();
     queueMicrotask(() => runSim());
@@ -381,7 +381,7 @@ y7 = a7
     placeComponent(binding, "C-INPUT", { x: 80, y: 380 }, { label: "CLK" });
     placeComponent(binding, "C-LED", { x: 720, y: 240 }, { label: "Q" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Reg-w4 — place 4×REGISTER + MUX tree: SEL1/SEL0 pick slot, WE+CLK write", configuredLocale()));
+    setStatus(coachToastCopy("Reg-w4 — place 4×REGISTER + MUX tree: SEL1/SEL0 pick slot, WE+CLK write · Living Device", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -408,7 +408,7 @@ if (kind === "rv32i-build") {
     placeComponent(binding, "C-LED", { x: 840, y: 200 }, { label: "Y" });
     placeComponent(binding, "C-BUF", { x: 200, y: 200 });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("RV spine blocks placed — wire PC→…→WB_MUX and A→BUF→Y, then Core lab Sum 1..3", configuredLocale()));
+    setStatus(coachToastCopy("RV spine blocks placed — wire PC→…→WB_MUX and A→BUF→Y, then Core lab Sum 1..3 · Living Device", configuredLocale()));
     queueMicrotask(() => {
       fitCircuitToView();
       setInspectorTab?.("arch");
@@ -426,7 +426,7 @@ if (kind === "shift2") {
     placeComponent(binding, "C-LED", { x: 640, y: 186 }, { label: "Y0" });
     placeComponent(binding, "C-LED", { x: 640, y: 286 }, { label: "Y1" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Shift2 — place NOT+AND+MUX2: Y = S ? {A0,0} : {A1,A0}", configuredLocale()));
+    setStatus(coachToastCopy("Shift2 — place NOT+AND+MUX2: Y = S ? {A0,0} : {A1,A0} · Living Device", configuredLocale()));
     host.armPlaceType?.("C-NOT");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -439,7 +439,7 @@ if (kind === "gray2") {
     placeComponent(binding, "C-LED", { x: 640, y: 166 }, { label: "Q0" });
     placeComponent(binding, "C-LED", { x: 640, y: 286 }, { label: "Q1" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Gray2 — place 2×REGISTER + NOT: D0=¬Q1, D1=Q0 on CLK", configuredLocale()));
+    setStatus(coachToastCopy("Gray2 — place 2×REGISTER + NOT: D0=¬Q1, D1=Q0 on CLK · Living Device", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -469,7 +469,7 @@ if (kind === "pla-sop") {
       /* layout optional */
     }
     setSeededEmpty(true);
-    setStatus(coachToastCopy("PLA majority — edit CODE: Y = AB + AC + BC (or build gates)", configuredLocale()));
+    setStatus(coachToastCopy("PLA majority — edit CODE: Y = AB + AC + BC (or build gates) · Living Device", configuredLocale()));
     const code = listComponents(binding).find((c) => c.typeId === "C-CODE");
     if (code) setSelectedIds([String(code.id)]);
     setInspectorTab("props");
@@ -487,7 +487,7 @@ if (kind === "uart-shift") {
     placeComponent(binding, "C-LED", { x: 640, y: 276 }, { label: "Q1" });
     placeComponent(binding, "C-LED", { x: 640, y: 356 }, { label: "Q2" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("UART shift — place 3×REGISTER: SI→Q0→Q1→Q2 on shared CLK", configuredLocale()));
+    setStatus(coachToastCopy("UART shift — place 3×REGISTER: SI→Q0→Q1→Q2 on shared CLK · Living Device", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -502,7 +502,7 @@ if (kind === "regfile2") {
     placeComponent(binding, "C-INPUT", { x: 80, y: 400 }, { label: "CLK" });
     placeComponent(binding, "C-LED", { x: 760, y: 246 }, { label: "Q" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Regfile2 — place 2×REGISTER + decode/hold-mux: write SEL slot, read Q", configuredLocale()));
+    setStatus(coachToastCopy("Regfile2 — place 2×REGISTER + decode/hold-mux: write SEL slot, read Q · Living Device", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -534,7 +534,7 @@ safe = g
       /* layout optional */
     }
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Mutex — edit CODE: SAFE iff exactly one of G/Y/R is hot", configuredLocale()));
+    setStatus(coachToastCopy("Mutex — edit CODE: SAFE iff exactly one of G/Y/R is hot · Living Device", configuredLocale()));
     host.armPlaceType?.("C-CODE");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -548,7 +548,7 @@ if (kind === "branch-pc") {
     placeComponent(binding, "C-INPUT", { x: 140, y: 320 }, { label: "TAKEN" });
     placeComponent(binding, "C-LED", { x: 560, y: 208 }, { label: "NEXT" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Branch PC — place MUX2: NEXT = TAKEN ? TGT : PC4", configuredLocale()));
+    setStatus(coachToastCopy("Branch PC — place MUX2: NEXT = TAKEN ? TGT : PC4 · Living Device", configuredLocale()));
     host.armPlaceType?.("C-MUX2");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -562,7 +562,7 @@ if (kind === "alu-or") {
     placeComponent(binding, "C-INPUT", { x: 100, y: 320 }, { label: "OP" });
     placeComponent(binding, "C-LED", { x: 640, y: 188 }, { label: "Y" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("ALU OR path — place XOR+OR+MUX2: Y = OP ? (A∨B) : (A⊕B)", configuredLocale()));
+    setStatus(coachToastCopy("ALU OR path — place XOR+OR+MUX2: Y = OP ? (A∨B) : (A⊕B) · Living Device", configuredLocale()));
     host.armPlaceType?.("C-XOR");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -602,7 +602,7 @@ cout = 0
       /* layout optional */
     }
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Add2 — edit CODE (or gates): A1A0+B1B0 → S1S0, Cout", configuredLocale()));
+    setStatus(coachToastCopy("Add2 — edit CODE (or gates): A1A0+B1B0 → S1S0, Cout · Living Device", configuredLocale()));
     host.armPlaceType?.("C-CODE");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -616,7 +616,7 @@ if (kind === "mem-bit") {
     placeComponent(binding, "C-INPUT", { x: 100, y: 340 }, { label: "CLK" });
     placeComponent(binding, "C-LED", { x: 700, y: 206 }, { label: "Q" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Mem bit — place NOT+2×AND+OR+REGISTER: D=(WE∧Din)∨(¬WE∧Q)", configuredLocale()));
+    setStatus(coachToastCopy("Mem bit — place NOT+2×AND+OR+REGISTER: D=(WE∧Din)∨(¬WE∧Q) · Living Device", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -630,7 +630,7 @@ if (kind === "ring3") {
     placeComponent(binding, "C-LED", { x: 640, y: 266 }, { label: "Q1" });
     placeComponent(binding, "C-LED", { x: 640, y: 366 }, { label: "Q2" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Ring3 — place 3×REGISTER, circulate one-hot Q0→Q1→Q2→Q0 on CLK", configuredLocale()));
+    setStatus(coachToastCopy("Ring3 — place 3×REGISTER, circulate one-hot Q0→Q1→Q2→Q0 on CLK · Living Device", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -644,7 +644,7 @@ if (kind === "jk-ff") {
     placeComponent(binding, "C-INPUT", { x: 100, y: 340 }, { label: "CLK" });
     placeComponent(binding, "C-LED", { x: 800, y: 206 }, { label: "Q" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("JK lab — place REGISTER + gates for D=(J∧¬Q)∨(¬K∧Q), wire CLK", configuredLocale()));
+    setStatus(coachToastCopy("JK lab — place REGISTER + gates for D=(J∧¬Q)∨(¬K∧Q), wire CLK · Living Device", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -660,7 +660,7 @@ if (kind === "dec24") {
     placeComponent(binding, "C-LED", { x: 600, y: 286 }, { label: "Y2" });
     placeComponent(binding, "C-LED", { x: 600, y: 366 }, { label: "Y3" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Decoder lab — place 2×NOT + 4×AND for Y0..Y3 one-hot", configuredLocale()));
+    setStatus(coachToastCopy("Decoder lab — place 2×NOT + 4×AND for Y0..Y3 one-hot · Living Device", configuredLocale()));
     host.armPlaceType?.("C-NOT");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -675,7 +675,7 @@ if (kind === "pri-enc") {
     placeComponent(binding, "C-LED", { x: 600, y: 256 }, { label: "Y0" });
     placeComponent(binding, "C-LED", { x: 600, y: 336 }, { label: "V" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Priority enc — place NOT+AND+OR: Y1=A, Y0=¬A∧B, V=A∨B", configuredLocale()));
+    setStatus(coachToastCopy("Priority enc — place NOT+AND+OR: Y1=A, Y0=¬A∧B, V=A∨B · Living Device", configuredLocale()));
     host.armPlaceType?.("C-NOT");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -688,7 +688,7 @@ if (kind === "sr-nor") {
     placeComponent(binding, "C-INPUT", { x: 120, y: 300 }, { label: "R" });
     placeComponent(binding, "C-LED", { x: 560, y: 176 }, { label: "Q" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("SR latch — place two NORs, cross-couple, wire S/R → Q", configuredLocale()));
+    setStatus(coachToastCopy("SR latch — place two NORs, cross-couple, wire S/R → Q · Living Device", configuredLocale()));
     host.armPlaceType?.("C-NOR");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -701,7 +701,7 @@ if (kind === "cmp-gt") {
     placeComponent(binding, "C-INPUT", { x: 180, y: 280 }, { label: "B" });
     placeComponent(binding, "C-LED", { x: 620, y: 226 }, { label: "Y" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("GT flag — place NOT+AND: Y = A AND NOT B", configuredLocale()));
+    setStatus(coachToastCopy("GT flag — place NOT+AND: Y = A AND NOT B · Living Device", configuredLocale()));
     host.armPlaceType?.("C-NOT");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -714,7 +714,7 @@ if (kind === "setup-live") {
     placeComponent(binding, "C-INPUT", { x: 180, y: 280 }, { label: "CLK" });
     placeComponent(binding, "C-LED", { x: 560, y: 226 }, { label: "Q" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Setup live — place REGISTER, wire D/CLK → Q, lock prediction", configuredLocale()));
+    setStatus(coachToastCopy("Setup live — place REGISTER, wire D/CLK → Q, lock prediction · Living Device", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -727,7 +727,7 @@ if (kind === "edge-rise") {
     placeComponent(binding, "C-INPUT", { x: 140, y: 280 }, { label: "CLK" });
     placeComponent(binding, "C-LED", { x: 680, y: 186 }, { label: "Y" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Edge detect — place REGISTER+NOT+AND so Y pulses only on 0→1 of A", configuredLocale()));
+    setStatus(coachToastCopy("Edge detect — place REGISTER+NOT+AND so Y pulses only on 0→1 of A · Living Device", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -740,7 +740,7 @@ if (kind === "seq-10") {
     placeComponent(binding, "C-INPUT", { x: 140, y: 280 }, { label: "CLK" });
     placeComponent(binding, "C-LED", { x: 680, y: 206 }, { label: "Y" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Seq-10 — place REGISTER+NOT+AND: Y when prev was 1 and A is 0", configuredLocale()));
+    setStatus(coachToastCopy("Seq-10 — place REGISTER+NOT+AND: Y when prev was 1 and A is 0 · Living Device", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -753,7 +753,7 @@ if (kind === "rom-lut") {
     placeComponent(binding, "C-INPUT", { x: 180, y: 280 }, { label: "B" });
     placeComponent(binding, "C-LED", { x: 520, y: 226 }, { label: "Y" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("ROM LUT — place XOR or CODE (y=a xor b), wire A·B → Y", configuredLocale()));
+    setStatus(coachToastCopy("ROM LUT — place XOR or CODE (y=a xor b), wire A·B → Y · Living Device", configuredLocale()));
     host.armPlaceType?.("C-XOR");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -766,7 +766,7 @@ if (kind === "counter2") {
     placeComponent(binding, "C-LED", { x: 660, y: 160 }, { label: "Q0" });
     placeComponent(binding, "C-LED", { x: 660, y: 280 }, { label: "Q1" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Counter lab — place 2×REGISTER + NOT + XOR for binary up-count on CLK", configuredLocale()));
+    setStatus(coachToastCopy("Counter lab — place 2×REGISTER + NOT + XOR for binary up-count on CLK · Living Device", configuredLocale()));
     host.armPlaceType?.("C-REGISTER");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -782,7 +782,7 @@ if (kind === "full-add") {
     placeComponent(binding, "C-LED", { x: 600, y: 286 }, { label: "Cout" });
     setSeededEmpty(true);
     host.armPlaceType?.("C-XOR");
-    setStatus(coachToastCopy("Full-adder lab — place XOR/AND/OR network for Sum & Cout LEDs, then lock prediction", configuredLocale()));
+    setStatus(coachToastCopy("Full-adder lab — place XOR/AND/OR network for Sum & Cout LEDs, then lock prediction · Living Device", configuredLocale()));
     queueMicrotask(() => fitCircuitToView());
     refresh();
     return;
@@ -795,7 +795,7 @@ if (kind === "cmp-eq") {
     placeComponent(binding, "C-LED", { x: 620, y: 228 }, { label: "Y" });
     setSeededEmpty(true);
     host.armPlaceType?.("C-XNOR");
-    setStatus(coachToastCopy("Equality lab — place XNOR (or XOR→NOT), wire A·B → LED Y, lock prediction", configuredLocale()));
+    setStatus(coachToastCopy("Equality lab — place XNOR (or XOR→NOT), wire A·B → LED Y, lock prediction · Living Device", configuredLocale()));
     queueMicrotask(() => fitCircuitToView());
     refresh();
     return;
@@ -809,7 +809,7 @@ if (kind === "shift-reg") {
     placeComponent(binding, "C-LED", { x: 680, y: 280 }, { label: "Q1" });
     setSeededEmpty(true);
     host.armPlaceType?.("C-REGISTER");
-    setStatus(coachToastCopy("Shift-reg lab — place two registers, wire D→r0→r1 with shared CLK", configuredLocale()));
+    setStatus(coachToastCopy("Shift-reg lab — place two registers, wire D→r0→r1 with shared CLK · Living Device", configuredLocale()));
     queueMicrotask(() => fitCircuitToView());
     refresh();
     return;
@@ -822,7 +822,7 @@ if (kind === "alu-bit") {
     placeComponent(binding, "C-INPUT", { x: 140, y: 320 }, { label: "OP" });
     placeComponent(binding, "C-LED", { x: 640, y: 218 }, { label: "Y" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("ALU bit — place XOR + MUX2: Y = OP? B : (A⊕B)", configuredLocale()));
+    setStatus(coachToastCopy("ALU bit — place XOR + MUX2: Y = OP? B : (A⊕B) · Living Device", configuredLocale()));
     host.armPlaceType?.("C-XOR");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -836,7 +836,7 @@ if (kind === "rv-decode") {
     placeComponent(binding, "C-INPUT", { x: 140, y: 320 }, { label: "S" });
     placeComponent(binding, "C-LED", { x: 660, y: 218 }, { label: "Y" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("RV decode — place XOR+OR+MUX2: Y = S ? (A∨B) : (A⊕B)", configuredLocale()));
+    setStatus(coachToastCopy("RV decode — place XOR+OR+MUX2: Y = S ? (A∨B) : (A⊕B) · Living Device", configuredLocale()));
     host.armPlaceType?.("C-XOR");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -850,7 +850,7 @@ if (kind === "mux21") {
     placeComponent(binding, "C-INPUT", { x: 160, y: 300 }, { label: "S" });
     placeComponent(binding, "C-LED", { x: 560, y: 204 }, { label: "Y" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Mux lab — place 2:1 MUX, wire A/B/S → LED Y, then lock prediction", configuredLocale()));
+    setStatus(coachToastCopy("Mux lab — place 2:1 MUX, wire A/B/S → LED Y, then lock prediction · Living Device", configuredLocale()));
     host.armPlaceType?.("C-MUX2");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -862,7 +862,7 @@ if (kind === "mux21") {
     placeComponent(binding, "C-INPUT", { x: 140, y: 290 }, { label: "CLK" });
     placeComponent(binding, "C-LED", { x: 640, y: 198 }, { label: "Q" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Toggle FF — place XOR+REGISTER so D=T⊕Q, wire CLK, lock prediction", configuredLocale()));
+    setStatus(coachToastCopy("Toggle FF — place XOR+REGISTER so D=T⊕Q, wire CLK, lock prediction · Living Device", configuredLocale()));
     host.armPlaceType?.("C-XOR");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -876,7 +876,7 @@ if (kind === "reg-hold") {
     placeComponent(binding, "C-LED", { x: 560, y: 208 }, { label: "Q" });
     setSeededEmpty(true);
     host.armPlaceType?.("C-REGISTER");
-    setStatus(coachToastCopy("Register hold — place REGISTER, wire D/CLK → Q, lock prediction", configuredLocale()));
+    setStatus(coachToastCopy("Register hold — place REGISTER, wire D/CLK → Q, lock prediction · Living Device", configuredLocale()));
     queueMicrotask(() => fitCircuitToView());
     refresh();
     return;
@@ -888,7 +888,7 @@ if (kind === "timing-not") {
     placeComponent(binding, "C-LED", { x: 560, y: 220 }, { label: "Y" });
     setSeededEmpty(true);
     host.armPlaceType?.("C-NOT");
-    setStatus(coachToastCopy("Timing lab — place NOT, wire A→Y, lock prediction, then Test (feel delay)", configuredLocale()));
+    setStatus(coachToastCopy("Timing lab — place NOT, wire A→Y, lock prediction, then Test (feel delay) · Living Device", configuredLocale()));
     queueMicrotask(() => fitCircuitToView());
     refresh();
     return;
@@ -902,7 +902,7 @@ if (kind === "rv32i-core") {
       { x: 480, y: 234 },
     ]);
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Core lab · open Arch → Run Sum 1..3 until x5=6", configuredLocale()));
+    setStatus(coachToastCopy("Core lab · open Arch → Run Sum 1..3 until x5=6 · Living Device", configuredLocale()));
     queueMicrotask(() => {
       fitCircuitToView();
       setInspectorTab("arch");
@@ -918,14 +918,14 @@ if (kind === "rv32i-core") {
     placeComponent(binding, "C-LED", { x: 400, y: 120 }, { label: "Q" });
     placeComponent(binding, "C-LED", { x: 400, y: 220 }, { label: "Qb" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("SR spark — place two NORs cross-coupled (S/R in, Q/Qb out)", configuredLocale()));
+    setStatus(coachToastCopy("SR spark — place two NORs cross-coupled (S/R in, Q/Qb out) · Living Device", configuredLocale()));
     host.armPlaceType?.("C-NOR");
     queueMicrotask(() => fitCircuitToView());
     refresh();
     return;
   }
 
-  setStatus(coachToastCopy("Unknown starter seed: {kind} — blank board", configuredLocale()).replace("{kind}", String(kind)));
+  setStatus(coachToastCopy("Unknown starter seed: {kind} — blank board · Living Device", configuredLocale()).replace("{kind}", String(kind)));
   setSeededEmpty(true);
   queueMicrotask(() => fitCircuitToView());
   refresh();
