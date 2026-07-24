@@ -48,7 +48,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "progress",
     q: "Progress disappeared on Living Device?",
-    a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only. Living Device spine, sealed chips, and mission clears ride that store — another browser or private window looks empty. After restore, reopen Support FAQ if seals look missing; softlock reset is last resort. Prefer Restore seed from Mission before wiping a stuck board. Closed-tool dark desks are intentional, not lost progress. Law: local-first progress — export before you switch machines. Import still needs Predict → Test.",
+    a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only. Living Device spine, sealed chips, and mission clears ride that store — another browser or private window looks empty. After restore, reopen Support FAQ if seals look missing; softlock reset is last resort. Prefer Restore seed from Mission before wiping a stuck board. Closed-tool dark desks and Gate-1 static boss are intentional, not lost progress. Steam AppID pending does not wipe local mastery. Law: local-first progress — export before you switch machines. Import still needs Predict → Test.",
   },
   {
     id: "crash",
@@ -83,7 +83,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "language",
     q: "How do I switch to Portuguese on Living Device?",
-    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device tips, and Support FAQ switch together on the same profile. Sealed chips and progress stay. Law: and Support FAQ phrasing stay aligned with the locale — Lei: and FAQ de Suporte in pt-BR. Path labels, ofício wording, and Mission/beat chrome follow the same switch. Four-state, setup/hold, two-flop sync, CMOS pMOS/nMOS, and Predict → Test copy switch with the tongue. Law: same profile, same fabric, switched tongue.",
+    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device tips, and Support FAQ switch together on the same profile. Sealed chips and progress stay. Law: and Support FAQ phrasing stay aligned with the locale — Lei: and FAQ de Suporte in pt-BR. Path labels, ofício wording, Mission/beat chrome, and climb-labs spine copy follow the same switch. Four-state, setup/hold, two-flop sync, CMOS pMOS/nMOS, and Predict → Test copy switch with the tongue. Law: same profile, same fabric, switched tongue.",
   },
   {
     id: "ai",
@@ -121,7 +121,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   progress: {
     q: "Progresso sumiu no Dispositivo Vivo?",
-    a: "Baixe backup em Ajustes antes de limpeza do SO. Desktop guarda arquivos offline; web usa só este perfil do navegador. O eixo do Dispositivo Vivo, chips selados e clears de missão andam nesse store — outro navegador ou janela anônima parece vazio. Depois de restaurar, reabra o FAQ de Suporte se selos sumirem; reinício de trava/softlock é último recurso. Prefira Restaurar placa inicial na Missão antes de apagar uma placa travada. Mesas de ferramenta fechada apagadas são intencionais, não progresso perdido. Lei: progresso local primeiro — exporte antes de trocar de máquina. Importação ainda precisa Prever → Testar.",
+    a: "Baixe backup em Ajustes antes de limpeza do SO. Desktop guarda arquivos offline; web usa só este perfil do navegador. O eixo do Dispositivo Vivo, chips selados e clears de missão andam nesse store — outro navegador ou janela anônima parece vazio. Depois de restaurar, reabra o FAQ de Suporte se selos sumirem; reinício de trava/softlock é último recurso. Prefira Restaurar placa inicial na Missão antes de apagar uma placa travada. Mesas de ferramenta fechada apagadas e chefe estático Gate-1 são intencionais, não progresso perdido. AppID Steam pendente não apaga maestria local. Lei: progresso local primeiro — exporte antes de trocar de máquina. Importação ainda precisa Prever → Testar.",
   },
   crash: {
     q: "Studio travou ou crashou no Dispositivo Vivo?",
@@ -149,7 +149,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",
-    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, dicas do Dispositivo Vivo e FAQ de Suporte trocam juntos no mesmo perfil. Chips selados e progresso ficam. Lei: e o FAQ de Suporte acompanham o idioma — Law: e Support FAQ em inglês. Rótulos de caminho, ofício e chrome de Missão/batimento seguem a mesma troca. Quatro estados, setup/hold, sync de dois flops, CMOS pMOS/nMOS e Prever → Testar trocam com a língua. Lei: mesmo perfil, mesmo tecido, língua trocada.",
+    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, dicas do Dispositivo Vivo e FAQ de Suporte trocam juntos no mesmo perfil. Chips selados e progresso ficam. Lei: e o FAQ de Suporte acompanham o idioma — Law: e Support FAQ em inglês. Rótulos de caminho, ofício, chrome de Missão/batida e cópia de subir labs seguem a mesma troca. Quatro estados, setup/hold, sync de dois flops, CMOS pMOS/nMOS e Prever → Testar trocam com a língua. Lei: mesmo perfil, mesmo tecido, língua trocada.",
   },
   ai: {
     q: "IA é permitida nos labs do Dispositivo Vivo?",
