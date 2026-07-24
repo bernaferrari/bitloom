@@ -370,7 +370,7 @@ function checkRegisterHold(
       rows: [],
       passed: 0,
       total: mission.rows.length,
-      message: "Place a Register and wire D, CLK → Q",
+      message: "Place a Register and wire D, CLK → Q · Living Device",
     };
   }
   const inputIds = Object.fromEntries(
@@ -487,7 +487,7 @@ function checkTimedInverter(
       rows: [],
       passed: 0,
       total: mission.rows.length,
-      message: "Label A and Y, wire a NOT between them",
+      message: "Label A and Y, wire a NOT between them · Living Device",
     };
   }
   const hasNot = components.some((c) => c.typeId === "C-NOT" || c.typeId === "C-NAND" || c.typeId === "C-NOR");
@@ -499,7 +499,7 @@ function checkTimedInverter(
       rows: [],
       passed: 0,
       total: mission.rows.length,
-      message: "Place at least one inverting gate (NOT/NAND/NOR)",
+      message: "Place at least one inverting gate (NOT/NAND/NOR) · Living Device",
     };
   }
   const inputIds = Object.fromEntries(
@@ -564,7 +564,7 @@ function checkTimedInverter(
       rows,
       passed: mission.rows.length,
       total: mission.rows.length,
-      message: "Could not resolve A/Y nodes for timed probe",
+      message: "Could not resolve A/Y nodes for timed probe · Living Device",
     };
   }
   const eng0 = new JsEngine(nl, { timed: true, defaultDelayPs: 100 });
@@ -621,7 +621,7 @@ function checkSrLatch(
       rows: [],
       passed: 0,
       total: mission.rows.length,
-      message: "Label S, R inputs and Q output",
+      message: "Label S, R inputs and Q output · Living Device",
     };
   }
   const nors = components.filter((c) => c.typeId === "C-NOR" || c.typeId === "C-NAND");
@@ -633,7 +633,7 @@ function checkSrLatch(
       rows: [],
       passed: 0,
       total: mission.rows.length,
-      message: "Place two cross-coupled NOR (or NAND) gates for the latch",
+      message: "Place two cross-coupled NOR (or NAND) gates for the latch · Living Device",
     };
   }
   const inputIds = Object.fromEntries(
@@ -758,7 +758,7 @@ export function checkMission(
       rows: [],
       passed: 0,
       total: mission.rows.length,
-      message: "Blueprint Desk — answer the static prompt (no live sim required).",
+      message: "Blueprint Desk — answer the static prompt (no live sim required) on Living Device.",
     };
   }
 
@@ -772,7 +772,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "Place a NOT between A and LED Y (first light is yours to build)",
+        message: "Place a NOT between A and LED Y (first light is yours to build) · Living Device",
       };
     }
   }
@@ -786,7 +786,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "SR latch needs two cross-coupled NORs (S/R in, Q out)",
+        message: "SR latch needs two cross-coupled NORs (S/R in, Q out) · Living Device",
       };
     }
     return checkSrLatch(mission, components, wires);
@@ -801,7 +801,7 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "Place a REGISTER and wire D/CLK → Q",
+          message: "Place a REGISTER and wire D/CLK → Q · Living Device",
         };
       }
     }
@@ -814,7 +814,7 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "Shift-reg needs two REGISTERs (D→r0→r1) on a shared CLK",
+          message: "Shift-reg needs two REGISTERs (D→r0→r1) on a shared CLK · Living Device",
         };
       }
     }
@@ -829,7 +829,7 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "Toggle FF needs XOR (T⊕Q) feeding a REGISTER",
+          message: "Toggle FF needs XOR (T⊕Q) feeding a REGISTER · Living Device",
         };
       }
     }
@@ -845,7 +845,7 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "Edge detect needs REGISTER (delay A) + NOT + AND so Y = A ∧ ¬prev",
+          message: "Edge detect needs REGISTER (delay A) + NOT + AND so Y = A ∧ ¬prev · Living Device",
         };
       }
     }
@@ -861,7 +861,7 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "2-bit counter needs 2×REGISTER + NOT + XOR (D0=¬Q0, D1=Q0⊕Q1)",
+          message: "2-bit counter needs 2×REGISTER + NOT + XOR (D0=¬Q0, D1=Q0⊕Q1) · Living Device",
         };
       }
     }
@@ -877,7 +877,7 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "4-bit counter needs 4×REGISTER + NOT/XOR (and AND for enable chain)",
+          message: "4-bit counter needs 4×REGISTER + NOT/XOR (and AND for enable chain) · Living Device",
         };
       }
     }
@@ -894,7 +894,7 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "JK needs REGISTER + 2×NOT + 2×AND + OR for D=(J∧¬Q)∨(¬K∧Q)",
+          message: "JK needs REGISTER + 2×NOT + 2×AND + OR for D=(J∧¬Q)∨(¬K∧Q) · Living Device",
         };
       }
     }
@@ -910,7 +910,7 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "Seq-10 needs REGISTER + NOT + AND (Y when prev=1 and A=0)",
+          message: "Seq-10 needs REGISTER + NOT + AND (Y when prev=1 and A=0) · Living Device",
         };
       }
     }
@@ -923,7 +923,7 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "Place a REGISTER and wire D/CLK → Q for setup/hold",
+          message: "Place a REGISTER and wire D/CLK → Q for setup/hold · Living Device",
         };
       }
     }
@@ -940,7 +940,7 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "Mem bit needs REGISTER + NOT + 2×AND + OR (write-enable mux into D)",
+          message: "Mem bit needs REGISTER + NOT + 2×AND + OR (write-enable mux into D) · Living Device",
         };
       }
     }
@@ -972,7 +972,7 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "Gray2 needs 2×REGISTER + NOT (D0=¬Q1, D1=Q0)",
+          message: "Gray2 needs 2×REGISTER + NOT (D0=¬Q1, D1=Q0) · Living Device",
         };
       }
     }
@@ -989,7 +989,7 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "Regfile2 needs 2×REGISTER + MUX2 + NOT + 2×AND (write decode + read)",
+          message: "Regfile2 needs 2×REGISTER + MUX2 + NOT + 2×AND (write decode + read) · Living Device",
         };
       }
     }
@@ -1007,7 +1007,7 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "ALU bit needs XOR + MUX2 (Y = OP ? B : A⊕B)",
+          message: "ALU bit needs XOR + MUX2 (Y = OP ? B : A⊕B) · Living Device",
         };
       }
     } else if (mission.id === "sf.rv-decode" || mission.id === "sf.alu-or") {
@@ -1037,7 +1037,7 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "Branch PC needs MUX2 (NEXT = TAKEN ? TGT : PC4)",
+          message: "Branch PC needs MUX2 (NEXT = TAKEN ? TGT : PC4) · Living Device",
         };
       }
     } else if (mission.id === "sf.shift2") {
@@ -1052,7 +1052,7 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "Shift2 needs NOT + AND + MUX2 (Y = S ? {A0,0} : {A1,A0})",
+          message: "Shift2 needs NOT + AND + MUX2 (Y = S ? {A0,0} : {A1,A0}) · Living Device",
         };
       }
     } else {
@@ -1070,7 +1070,7 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "Place mux/ALU structure (MUX2 or gate network)",
+          message: "Place mux/ALU structure (MUX2 or gate network) · Living Device",
         };
       }
     }
@@ -1089,7 +1089,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "Place AND from Gates (or NAND+NOT), wire A·B → Y pin-to-pin",
+        message: "Place AND from Gates (or NAND+NOT), wire A·B → Y pin-to-pin · Living Device",
       };
     }
   }
@@ -1106,7 +1106,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "Half-adder needs XOR→Sum and AND→Carry (share A,B)",
+        message: "Half-adder needs XOR→Sum and AND→Carry (share A,B) · Living Device",
       };
     }
   }
@@ -1122,7 +1122,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "Full-adder needs 2×XOR, 2×AND, and OR (Sum = A⊕B⊕Cin, Cout = majority)",
+        message: "Full-adder needs 2×XOR, 2×AND, and OR (Sum = A⊕B⊕Cin, Cout = majority) · Living Device",
       };
     }
   }
@@ -1138,7 +1138,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "Equality needs XNOR (or XOR→NOT): Y=1 iff A==B",
+        message: "Equality needs XNOR (or XOR→NOT): Y=1 iff A==B · Living Device",
       };
     }
   }
@@ -1153,7 +1153,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "Traffic decode needs 2×NOT + 2×AND (G=¬Q1¬Q0, Y=¬Q1Q0, R=Q1)",
+        message: "Traffic decode needs 2×NOT + 2×AND (G=¬Q1¬Q0, Y=¬Q1Q0, R=Q1) · Living Device",
       };
     }
   }
@@ -1168,7 +1168,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "2-to-4 decoder needs 2×NOT + 4×AND (one-hot Y0..Y3)",
+        message: "2-to-4 decoder needs 2×NOT + 4×AND (one-hot Y0..Y3) · Living Device",
       };
     }
   }
@@ -1184,7 +1184,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "Priority enc needs NOT+AND+OR (Y1=A, Y0=¬A∧B, V=A∨B)",
+        message: "Priority enc needs NOT+AND+OR (Y1=A, Y0=¬A∧B, V=A∨B) · Living Device",
       };
     }
   }
@@ -1199,7 +1199,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "GT needs NOT+AND: Y = A AND NOT B",
+        message: "GT needs NOT+AND: Y = A AND NOT B · Living Device",
       };
     }
   }
@@ -1216,7 +1216,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "Boss living half: place NAND (or AND+NOT) so Y = NOT(A AND B)",
+        message: "Boss living half: place NAND (or AND+NOT) so Y = NOT(A AND B) · Living Device",
       };
     }
   }
@@ -1238,7 +1238,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "Reg-w4 needs 4×REGISTER + 3×MUX2 (2-bit select tree)",
+        message: "Reg-w4 needs 4×REGISTER + 3×MUX2 (2-bit select tree) · Living Device",
         cost: measureConstructionCost(components, wires),
       };
     }
@@ -1252,7 +1252,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "Label the four registers r0..r3 (width arc storage)",
+        message: "Label the four registers r0..r3 (width arc storage) · Living Device",
         cost: measureConstructionCost(components, wires),
       };
     }
@@ -1265,7 +1265,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "Wire the RF: WE×SEL decode into each r*, hold path, MUX tree → Q (≥12 nets)",
+        message: "Wire the RF: WE×SEL decode into each r*, hold path, MUX tree → Q (≥12 nets) · Living Device",
         cost: measureConstructionCost(components, wires),
       };
     }
@@ -1324,7 +1324,7 @@ export function checkMission(
     if (!hasA || !hasY) {
       return {
         ok: false,
-        message: "Need labeled INPUT A and OUTPUT/LED Y for sheet probe",
+        message: "Need labeled INPUT A and OUTPUT/LED Y for sheet probe · Living Device",
         cost: measureConstructionCost(components, wires),
       };
     }
@@ -1374,14 +1374,14 @@ export function checkMission(
     if (!ayOk) {
       return {
         ok: false,
-        message: "Wire A through to Y (BUF/CODE) so the sheet can probe the board",
+        message: "Wire A through to Y (BUF/CODE) so the sheet can probe the board · Living Device",
         cost: measureConstructionCost(components, wires),
       };
     }
 
     return {
       ok: true,
-      message: "Single-cycle RV datapath labeled + Core lab green",
+      message: "Single-cycle RV datapath labeled + Core lab green · Living Device",
       cost: measureConstructionCost(components, wires),
     };
   }
@@ -1395,7 +1395,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: 1,
-        message: "Run Core lab · Sum 1..3 until x5=6 (Arch tab → Core lab)",
+        message: "Run Core lab · Sum 1..3 until x5=6 (Arch tab → Core lab) · Living Device",
       };
     }
     return {
@@ -1405,7 +1405,7 @@ export function checkMission(
       rows: [],
       passed: 1,
       total: 1,
-      message: "Core program passed · structure holds",
+      message: "Core program passed · structure holds · Living Device",
       cost: measureConstructionCost(components),
     };
   }
@@ -1441,7 +1441,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "Place a Code ROM (or XOR) implementing Y = A ⊕ B",
+        message: "Place a Code ROM (or XOR) implementing Y = A ⊕ B · Living Device",
       };
     }
     if (mission.id === "sf.code-and" && !code) {
@@ -1452,7 +1452,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "Place a Code block and wire A,B → block → Y",
+        message: "Place a Code block and wire A,B → block → Y · Living Device",
       };
     }
     if (mission.id === "sf.code-and" && code) {
@@ -1468,7 +1468,7 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "Edit the Code block: y = a and b (both inputs), then re-test",
+          message: "Edit the Code block: y = a and b (both inputs), then re-test · Living Device",
         };
       }
     }
