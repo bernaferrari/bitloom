@@ -28,7 +28,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "factory",
     q: "What are Living Device, Demand Dial, and Make Chip?",
-    a: "Living Device shows your board lamps as a display fabric. Demand Dial is optional pressure (empty sockets can look starved — invitation to scale, not a FOMO timer). Make Chip seals a working region into a reusable chip and arms stamp when you want width. After stamp, Wire connects ports so lamps light; double-click / Open chip guts edits the black box; Up returns to the parent fabric.",
+    a: "Living Device shows your board lamps as a display fabric. Demand Dial is optional pressure (empty sockets can look starved — invitation to scale, not a FOMO timer). Make Chip seals a working region into a reusable chip and arms stamp when you want width. After stamp, Wire connects ports so lamps light; double-click / Open chip guts edits the black box; Up returns to the parent fabric. Law: seal once, stamp width — do not redraw every column.",
   },
   {
     id: "hierarchy",
@@ -43,12 +43,12 @@ const EN: SupportFaqItem[] = [
   {
     id: "testStructure",
     q: "Stuck on Test structure on Living Device?",
-    a: "Predict first — lock the first row, then Test structure. Fail toasts name the MIT coach (majority CODE, one-hot SAFE, ripple add, forwarding…). Fix that pin or law on Living Device lamps, then re-test the same row. Why probes explain drivers after a fail. Over-budget fails are physics, not FOMO — trim gates or Make Chip a reusable slice. Support FAQ → softlock if the board looks empty.",
+    a: "Predict first — lock the first row, then Test structure. Fail toasts name the MIT coach (majority CODE, one-hot SAFE, ripple add, forwarding…). Fix that pin or law on Living Device lamps, then re-test the same row. Why probes explain drivers after a fail. Over-budget fails are physics, not FOMO — trim gates or Make Chip a reusable slice. Support FAQ → softlock if the board looks empty. Law: one failing row is enough.",
   },
   {
     id: "progress",
     q: "Progress disappeared on Living Device?",
-    a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only. Living Device spine, sealed chips, and mission clears ride that store — another browser or private window looks empty. After restore, reopen Support FAQ if seals look missing; softlock reset is last resort. Prefer Restore seed from Mission before wiping a stuck board.",
+    a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only. Living Device spine, sealed chips, and mission clears ride that store — another browser or private window looks empty. After restore, reopen Support FAQ if seals look missing; softlock reset is last resort. Prefer Restore seed from Mission before wiping a stuck board. Law: local-first progress — export before you switch machines.",
   },
   {
     id: "crash",
@@ -105,7 +105,7 @@ const EN: SupportFaqItem[] = [
 const PT: Record<SupportFaqId, { q: string; a: string }> = {
   factory: {
     q: "O que são Dispositivo Vivo, demanda e Make Chip?",
-    a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. O seletor de demanda é pressão opcional (soquetes vazios podem parecer famintos — convite a escalar, não timer de FOMO). Make Chip sela uma região que funciona num chip reutilizável e arma o carimbo quando quiser largura. Depois do carimbo, Fio liga portas para as lâmpadas acenderem; clique duplo / Abrir miolo edita a caixa-preta; Subir volta ao tecido pai.",
+    a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. O seletor de demanda é pressão opcional (soquetes vazios podem parecer famintos — convite a escalar, não timer de FOMO). Make Chip sela uma região que funciona num chip reutilizável e arma carimbo quando você quer largura. Depois do carimbo, Fio liga portas para as lâmpadas acenderem; clique duplo / Abrir entranhas edita a caixa-preta; Up volta ao tecido pai. Lei: sele uma vez, carimbe largura — não redesenhe cada coluna.",
   },
   hierarchy: {
     q: "Hierarquia ou muro de portas planas no Dispositivo Vivo?",
@@ -117,11 +117,11 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   testStructure: {
     q: "Travado em Testar estrutura no Dispositivo Vivo?",
-    a: "Preveja primeiro — trave a primeira linha, depois Teste estrutura. Toasts de falha nomeiam o coach MIT (CODE de maioria, SAFE one-hot, soma ripple, encaminhamento…). Corrija esse pino ou lei nas lâmpadas do Dispositivo Vivo e re-teste a mesma linha. Por quê? explica drivers após falha. Falhas de orçamento são física, não FOMO — corte portas ou Make Chip numa fatia reutilizável. FAQ de Suporte → trava se a placa parecer vazia.",
+    a: "Preveja primeiro — trave a primeira linha, depois Teste estrutura. Toasts de falha nomeiam o coach MIT (CODE de maioria, SAFE one-hot, soma ripple, encaminhamento…). Corrija esse pino ou lei nas lâmpadas do Dispositivo Vivo e re-teste a mesma linha. Por quê? explica drivers após falha. Falhas de orçamento são física, não FOMO — corte portas ou Make Chip numa fatia reutilizável. FAQ de Suporte → trava se a placa parecer vazia. Lei: uma linha que falha basta.",
   },
   progress: {
     q: "Progresso sumiu no Dispositivo Vivo?",
-    a: "Baixe backup em Ajustes antes de limpeza do SO. Desktop guarda arquivos offline; web usa só este perfil do navegador. O eixo do Dispositivo Vivo, chips selados e clears de missão andam nesse store — outro navegador ou janela anônima parece vazio. Depois de restaurar, reabra o FAQ de Suporte se selos sumirem; reset de trava/softlock é último recurso. Prefira Restaurar placa inicial na Missão antes de apagar uma placa travada.",
+    a: "Baixe backup em Ajustes antes de limpeza do SO. Desktop guarda arquivos offline; web usa só este perfil do navegador. O eixo do Dispositivo Vivo, chips selados e clears de missão andam nesse store — outro navegador ou janela anônima parece vazio. Depois de restaurar, reabra o FAQ de Suporte se selos sumirem; reset de trava/softlock é último recurso. Prefira Restaurar placa inicial na Missão antes de apagar uma placa travada. Lei: progresso local primeiro — exporte antes de trocar de máquina.",
   },
   crash: {
     q: "Studio travou ou crashou no Dispositivo Vivo?",
