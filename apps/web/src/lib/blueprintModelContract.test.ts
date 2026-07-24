@@ -31,7 +31,7 @@ describe("static blueprint teaching notes", () => {
     expect(missionSrc).toMatch(/data-blueprint-model/);
     expect(missionSrc).toMatch(/Fill teaching notes|mission\.fillNotes|Preencher notas/);
     expect(missionSrc).toMatch(/data-blueprint-submit|Submit static answer|mission\.submitStatic/);
-    expect(appSrc).toMatch(/Open Quest · static answer/);
+    expect(appSrc).toMatch(/Open Mission · static answer/);
     expect(appSrc).toMatch(/completedIds:\s*loadMissionProgress/);
     expect(appSrc).toMatch(/loadMissionProgress\(\)\.completed/);
     expect(appSrc).toMatch(/data-postboss-coach/);

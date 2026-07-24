@@ -750,6 +750,7 @@ try {
     "apps/web/src/lib/stampModeSupportFaqContract.test.ts",
     "apps/web/src/lib/homeWelcomeLivingDeviceContract.test.ts",
     "apps/web/src/lib/primaryNextSupportFaqContract.test.ts",
+    "apps/web/src/lib/foundryInvSupportFaqContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

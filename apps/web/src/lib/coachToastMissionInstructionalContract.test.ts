@@ -21,7 +21,7 @@ describe("coach toast instructional copy uses Mission not bare Quest", () => {
       expect(pt, s).not.toMatch(/\bQuest\b/);
     }
     // product CTA chrome may still say Open Quest
-    expect(coachToastCopy("Open Quest · static answer", "pt-BR")).toMatch(/Missão/i);
+    expect(coachToastCopy("Open Mission · static answer", "pt-BR")).toMatch(/Missão/i);
   });
 
   it("app emitters use Mission instructional strings", () => {

@@ -9,7 +9,7 @@ const KEYS = [
   "Boss static finale",
   "Core lab — run the sum",
   "Run Core lab Sum 1..3",
-  "Open Quest · boss static finale",
+  "Open Mission · boss static finale",
   "Mission rail holds your brief — predict Y before you test.",
   " · predict before run",
   "CPI defense pass — curriculum spine complete",

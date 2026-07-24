@@ -10618,7 +10618,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                                         ? coachToastCopy("Wire shift chain (2×REG)", localeId())
                                         : activeMission()?.id === "sf.gate1-boss"
                                           ? typeof bossPhase === "function" && bossPhase() === "static"
-                                            ? coachToastCopy("Open Quest · boss static finale", localeId())
+                                            ? coachToastCopy("Open Mission · boss static finale", localeId())
                                             : coachToastCopy("Wire boss NAND", localeId())
                                           : activeMission()?.id === "sf.reg-hold"
                                             ? coachToastCopy("Build register hold · lock Q=0", localeId())
@@ -10632,7 +10632,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                                                     ? coachToastCopy("Fill K-map notes · submit", localeId())
                                                     : activeMission()?.scaffold === "blueprint" ||
                                                         activeMission()?.kind === "static_cert"
-                                                      ? coachToastCopy("Open Quest · static answer", localeId())
+                                                      ? coachToastCopy("Open Mission · static answer", localeId())
                                                       : coachToastCopy("Wire A→NOT→Y", localeId())}
                     </button>
                     <button
@@ -10950,6 +10950,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               <div class="mb-1 text-[10px] leading-snug opacity-75" data-foundry-inv-hint>
                 {t("status.foundryInvHint", localeId())}
               </div>
+              <button
+                type="button"
+                class="cs-btn cs-btn--xs mb-1 w-full"
+                data-foundry-inv-support-faq
+                onClick={() => {
+                  setSettingsSupportOpen(true);
+                  setSettingsOpen(true);
+                  setStatus(t("status.openSupportFaq", localeId()));
+                  queueMicrotask(() => {
+                    try {
+                      document
+                        .querySelector<HTMLElement>("[data-settings-support]")
+                        ?.scrollIntoView({ block: "nearest" });
+                      document
+                        .querySelector<HTMLElement>('[data-support-faq="factory"]')
+                        ?.scrollIntoView({ block: "nearest" });
+                    } catch {
+                      /* */
+                    }
+                  });
+                }}
+              >
+                {t("status.foundryInvSupport", localeId())}
+              </button>
               <div class="flex flex-wrap gap-1">
                 <For each={foundryFloor().modules.slice(0, 8)}>
                   {(mod) => (

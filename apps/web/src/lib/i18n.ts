@@ -420,6 +420,7 @@ export type MessageKey =
   | "status.focusFull"
   | "status.focusAuto"
   | "status.foundryInvHint"
+  | "status.foundryInvSupport"
   | "status.foundryStampTitle"
   | "status.makeChipArmedStamp"
   | "status.foundryInvTitle"
@@ -2085,6 +2086,7 @@ const en: Record<MessageKey, string> = {
   "status.makeChipArmedStamp": "Make Chip · {name} sealed and armed — click Living Device board to stamp width",
   "status.foundryStampTitle": "Stamp {name} into Living Device",
   "status.foundryInvHint": "After Make Chip, the latest seal arms automatically. Click the board to stamp copies into the Living Device fabric.",
+  "status.foundryInvSupport": "Support FAQ · Make Chip / stamp on Living Device",
   "status.edgeRise": 'Edge step · rising 0→1 — sample D into Q on registers · Living Device Q updates',
   "status.edgeFall": 'Edge step · falling 1→0 — hold path; next rise samples · Living Device Q holds',
   "status.edgeHold": 'Edge step · no transition — toggle again for a clean edge · Living Device waits',
@@ -3950,6 +3952,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.makeChipArmedStamp": "Make Chip · {name} selado e armado — clique na placa do Dispositivo Vivo para carimbar largura",
   "status.foundryStampTitle": "Carimbar {name} no Dispositivo Vivo",
   "status.foundryInvHint": "Depois do Make Chip, o último selo arma automaticamente. Clique na placa para carimbar cópias no tecido do Dispositivo Vivo.",
+  "status.foundryInvSupport": "FAQ de Suporte · Make Chip / carimbo no Dispositivo Vivo",
   "status.edgeRise": "Passo de borda · subida 0→1 — amostra D em Q nos registradores · Q no Dispositivo Vivo atualiza",
   "status.edgeFall": "Passo de borda · descida 1→0 — caminho de hold; próxima subida amostra · Q no Dispositivo Vivo segura",
   "status.edgeHold": "Passo de borda · sem transição — alterne de novo para borda limpa · o Dispositivo Vivo espera",
