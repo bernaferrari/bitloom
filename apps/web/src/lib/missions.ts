@@ -1927,6 +1927,16 @@ export function coachFirstFailKey(check: MissionCheck, mission?: Mission | null)
   if (check.budgetFail) return "coach.budgetBroke";
   if (check.missingInputs?.length || check.missingOutputs?.length) return "coach.labelPins";
   const msg = (check.message || "").toLowerCase();
+  // CODE stub / body fail-fast (checkMission structure gates)
+  if (msg.includes("majority code") || msg.includes("pairwise") || (mission?.id === "sf.pla-sop" && msg.includes("sop")))
+    return "coach.plaMajority";
+  if (msg.includes("one-hot") || msg.includes("safe code") || (mission?.id === "sf.mutex-light" && msg.includes("safe")))
+    return "coach.mutexMultiHot";
+  if (msg.includes("2-bit add") || msg.includes("ripple") || msg.includes("s0/s1/cout"))
+    return "coach.rippleAdd";
+  if (msg.includes("width alu") || msg.includes("op selects") || (mission?.id === "sf.alu-w4" || mission?.id === "sf.alu-w8") && msg.includes("xor"))
+    return "coach.aluWidth";
+  if (msg.includes("width add") && msg.includes("cout")) return "coach.rippleAdd";
   // Combinational fail with a concrete row: teach backward tracing from the bad output.
   if (
     mission?.id === "sf.blink" &&
