@@ -594,6 +594,19 @@ if (kind === "ready-valid") {
     return;
   }
 
+if (kind === "tag-hit") {
+    placeComponent(binding, "C-INPUT", { x: 160, y: 180 }, { label: "TAG_EQ" });
+    placeComponent(binding, "C-INPUT", { x: 160, y: 280 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 560, y: 220 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Cache tag hit — place AND: HIT = TAG_EQ ∧ VALID · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
 
 
 

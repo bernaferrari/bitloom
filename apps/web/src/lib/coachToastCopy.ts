@@ -2,6 +2,7 @@
 import type { LocaleId } from "./i18n";
 
 const PT: Record<string, string> = {
+  "Cache tag hit — place AND: HIT = TAG_EQ ∧ VALID · Living Device": "Hit de tag de cache — coloque AND: HIT = TAG_EQ ∧ VALID · Dispositivo Vivo",
   "Ready/valid — place AND: FIRE = VALID ∧ READY · Living Device": "Ready/valid — coloque AND: FIRE = VALID ∧ READY · Dispositivo Vivo",
   "Load-use stall — place AND: BUBBLE = LOAD ∧ USE · Living Device": "Stall load-use — coloque AND: BUBBLE = LOAD ∧ USE · Dispositivo Vivo",
   "Forward mux — place MUX2: Y = FWD ? EX : RF · Living Device": "Mux de forward — coloque MUX2: Y = FWD ? EX : RF · Dispositivo Vivo",

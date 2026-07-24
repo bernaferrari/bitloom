@@ -19,7 +19,7 @@ const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
     "sf.cpi-reflect",
     "sf.rv32i-build",
   ],
-  memory_systems: ["sf.cache-hit", "sf.mem-bit", "sf.regfile2", "sf.rom-lut"],
+  memory_systems: ["sf.tag-hit", "sf.cache-hit", "sf.mem-bit", "sf.regfile2", "sf.rom-lut"],
   interconnect: ["sf.ready-valid", "sf.handshake"],
   computer_org: ["sf.datapath1", "sf.fp-order", "sf.rv-explain"],
 };

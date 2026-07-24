@@ -5,6 +5,14 @@ import type { NotTip } from "./notTip";
 type TipFields = Pick<NotTip, "title" | "goal" | "place" | "truth" | "blurb">;
 
 const PT: Record<string, TipFields> = {
+  "sf.tag-hit": {
+    title: "Lâmpada de hit de tag",
+    goal: "HIT = TAG_EQ ∧ VALID",
+    place: "Coloque C-AND; TAG_EQ e VALID in, HIT out · Dispositivo Vivo",
+    truth: "HIT=1 só quando a tag casa e a linha é válida · Dispositivo Vivo",
+    blurb: "Hit de cache é match E presente — a lâmpada do Dispositivo Vivo é o bit de hit.",
+  },
+
   "sf.ready-valid": {
     title: "Fogo ready/valid",
     goal: "FIRE = VALID ∧ READY",

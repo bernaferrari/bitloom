@@ -166,6 +166,7 @@ export function isCacheCoachMission(missionId: string | null | undefined): boole
   if (!missionId) return false;
   return (
     missionId === "sf.cache-hit" ||
+    missionId === "sf.tag-hit" ||
     missionId === "sf.mem-bit" ||
     missionId === "sf.cache-sense" ||
     /cache|mem/i.test(missionId)

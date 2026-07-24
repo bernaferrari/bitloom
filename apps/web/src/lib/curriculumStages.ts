@@ -127,6 +127,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
       "sf.regfile2",
       "sf.ready-valid",
       "sf.handshake",
+      "sf.tag-hit",
       "sf.cache-hit",
       "sf.path-synth",
       "sf.fp-order",

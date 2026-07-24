@@ -2,6 +2,7 @@
 import type { LocaleId } from "./i18n";
 
 const EN: Record<string, string> = {
+  "sf.tag-hit": "Build cache tag hit · Living Device",
   "sf.ready-valid": "Build ready/valid fire · Living Device",
   "sf.load-use-stall": "Build load-use interlock · Living Device",
   "sf.add-w4": "Write 4-bit ripple in CODE · Living Device",
@@ -70,6 +71,7 @@ const EN: Record<string, string> = {
 };
 
 const PT: Record<string, string> = {
+  "sf.tag-hit": "Monte hit de tag de cache · Dispositivo Vivo",
   "sf.ready-valid": "Monte o fogo ready/valid · Dispositivo Vivo",
   "sf.load-use-stall": "Monte o interlock load-use · Dispositivo Vivo",
   "sf.forward-mux": "Monte o mux de forward · Dispositivo Vivo",
@@ -155,6 +157,7 @@ export function gate1BossCtaLabel(phase: string | null | undefined, locale: Loca
 }
 
 const TITLE_EN: Record<string, string> = {
+  "sf.tag-hit": "Hit when tag matches and valid",
   "sf.ready-valid": "Fire when VALID and READY",
   "sf.load-use-stall": "Stall when load meets use",
   "sf.forward-mux": "Forward the EX result",
@@ -222,6 +225,7 @@ const TITLE_EN: Record<string, string> = {
 };
 
 const TITLE_PT: Record<string, string> = {
+  "sf.tag-hit": "Hit quando tag casa e é válida",
   "sf.ready-valid": "Fogo quando VALID e READY",
   "sf.load-use-stall": "Pause quando load encontra uso",
   "sf.forward-mux": "Encaminhe o resultado EX",

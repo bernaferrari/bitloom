@@ -1076,6 +1076,18 @@ export function checkMission(
           message: "Ready/valid needs AND (FIRE = VALID ∧ READY) · Living Device",
         };
       }
+    } else if (mission.id === "sf.tag-hit") {
+      if (!components.some((c) => c.typeId === "C-AND" || c.typeId === "C-NAND")) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message: "Cache tag hit needs AND (HIT = TAG_EQ ∧ VALID) · Living Device",
+        };
+      }
     } else if (mission.id === "sf.shift2") {
       const hasNot = components.some((c) => c.typeId === "C-NOT");
       const hasAnd = components.some((c) => c.typeId === "C-AND");

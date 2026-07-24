@@ -585,6 +585,17 @@ function notTipForMissionEn(
       blurb: "Handshake transfer is agreement — Living Device lights only on both high.",
     };
   }
+
+  if (missionId === "sf.tag-hit") {
+    return {
+      missionId,
+      title: "Tag hit lamp",
+      goal: "HIT = TAG_EQ ∧ VALID",
+      place: "Place C-AND; TAG_EQ and VALID in, HIT out · Living Device",
+      truth: "HIT=1 only when tag matches and line is valid · Living Device",
+      blurb: "Cache hit is match AND present — Living Device lamp is the hit bit.",
+    };
+  }
   return null;
 }
 

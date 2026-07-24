@@ -4,6 +4,8 @@ import type { LocaleId } from "./i18n";
 export type BlueprintCopy = { prompt: string; hint?: string };
 
 const PT: Record<string, BlueprintCopy> = {
+  "sf.tag-hit": {"prompt": "Hit direct-mapped: o que se compara (tag)? Por que bit valid? No miss, o que acontece antes de servir a CPU?", "hint": "Tag+valid; miss busca bloco."},
+
   "sf.ready-valid": {"prompt": "Ready/valid: quando ocorre transferência? Quem segura dados sob contrapressão?", "hint": "Transfere com ready∧valid; produtor segura se ready cair."},
 
   "sf.load-use-stall": {"prompt": "Interlock load-use: BUBBLE = LOAD AND USE. Por que forward EX/MEM conserta ALU-ALU mas nem sempre lw→add? O que a bolha insere?", "hint": "Load chega em MEM; USE na próxima EX; bolha = NOP/interlock."},

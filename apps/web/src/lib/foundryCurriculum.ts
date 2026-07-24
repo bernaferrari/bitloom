@@ -1840,6 +1840,39 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "I/O ready — place XOR + OR + MUX2. Wire A/B into both gates, OP to mux select, mux Y out · Living Device.",
     reward: "ALU mux unlocked",
   },
+  
+  {
+    id: "sf.tag-hit",
+    title: "Tag hit lamp",
+    kind: "commission",
+    domainId: "memory_systems",
+    skillIds: ["g1.mem.cache", "g1.bool.and_or"],
+    scaffold: "living",
+    desire: "A cache line is useful only when the tag matches and the line is valid — HIT on Living Device.",
+    goal: "HIT = TAG_EQ ∧ VALID  (direct-mapped hit)",
+    blueprint: {
+      prompt: "Direct-mapped hit: what is compared (tag)? Why a valid bit? On miss, what happens before serving the CPU? Living Device stays dark on this closed-tool desk.",
+      keyPhrases: ["tag", "valid", "hit", "miss", "compare", "and", "block", "line", "cache", "index"],
+      minPhrases: 3,
+    },
+    blurb: "Hit = match and present — memory hierarchy honesty on Living Device.",
+    seed: "tag-hit",
+    difficulty: 2,
+    inputs: ["TAG_EQ", "VALID"],
+    outputs: ["HIT"],
+    rows: [
+      { in: { TAG_EQ: "0", VALID: "0" }, out: { HIT: "0" } },
+      { in: { TAG_EQ: "0", VALID: "1" }, out: { HIT: "0" } },
+      { in: { TAG_EQ: "1", VALID: "0" }, out: { HIT: "0" } },
+      { in: { TAG_EQ: "1", VALID: "1" }, out: { HIT: "1" } },
+    ],
+    requirePrediction: true,
+    budget: { maxGates: 4, maxArea: 16 },
+    hint: "AND the hit: tag compare equal and valid line · Living Device lamp is the hit/miss bit.",
+    reward: "Cache hit lamp unlocked",
+    relatedIds: ["sf.cache-hit", "sf.mem-bit", "sf.rom-lut", "sf.regfile2"],
+  },
+
   {
     id: "sf.cache-hit",
     title: "Hit or miss?",
@@ -1862,6 +1895,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
     hint: "Index picks the set/line; tag must match and valid=1 for a hit. Miss → fetch block, update line, then retry · Living Device.",
     reward: "Cache intuition unlocked",
+    relatedIds: ["sf.tag-hit", "sf.mem-bit", "sf.rom-lut"],
   },
 
   {

@@ -2,6 +2,8 @@
 import type { LocaleId } from "./i18n";
 
 const PT: Record<string, string> = {
+  "Cache tag hit needs AND (HIT = TAG_EQ ∧ VALID) · Living Device": "Hit de tag de cache precisa de AND (HIT = TAG_EQ ∧ VALID) · Dispositivo Vivo",
+  "Cache tag hit needs AND (HIT = TAG_EQ ∧ VALID)": "Hit de tag de cache precisa de AND (HIT = TAG_EQ ∧ VALID) · Dispositivo Vivo",
   "Ready/valid needs AND (FIRE = VALID ∧ READY) · Living Device": "Ready/valid precisa de AND (FIRE = VALID ∧ READY) · Dispositivo Vivo",
   "Ready/valid needs AND (FIRE = VALID ∧ READY)": "Ready/valid precisa de AND (FIRE = VALID ∧ READY) · Dispositivo Vivo",
   "Load-use stall needs AND (BUBBLE = LOAD ∧ USE) · Living Device": "Stall load-use precisa de AND (BUBBLE = LOAD ∧ USE) · Dispositivo Vivo",

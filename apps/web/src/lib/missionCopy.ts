@@ -4,6 +4,8 @@ import type { LocaleId } from "./i18n";
 export type MissionCopy = { title: string; desire: string; goal: string; blurb: string; reward?: string };
 
 const PT: Record<string, MissionCopy> = {
+  'sf.tag-hit': { title: 'Lâmpada de hit de tag', desire: 'Linha de cache só serve se a tag casa e é válida — HIT no Dispositivo Vivo.', goal: 'HIT = TAG_EQ ∧ VALID  (hit direct-mapped)', blurb: 'Hit = match e presente — honestidade da hierarquia no Dispositivo Vivo.' },
+
   'sf.ready-valid': { title: 'Fogo ready/valid', desire: 'Dados só andam quando os dois lados concordam — VALID∧READY é o fogo no Dispositivo Vivo.', goal: 'FIRE = VALID ∧ READY  (transferência handshake)', blurb: 'Controle de fluxo sem FSM compartilhada — stalls estruturais no Dispositivo Vivo.' },
 
   'sf.blink': { title: 'Primeira luz', desire: 'Um botão deve fazer uma lâmpada fazer o oposto — olhe o Dispositivo Vivo.', goal: 'Y = NOT A', blurb: 'Ligue um inversor no LED. Sinta a causalidade no Dispositivo Vivo.' },
