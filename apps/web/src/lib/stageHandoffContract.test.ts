@@ -47,6 +47,7 @@ const throughS4 = [
   "sf.mem-bit",
   "sf.regfile2",
   "sf.tag-hit",
+  "sf.cache-hit",
   "sf.ready-valid",
   "sf.handshake",
 ];

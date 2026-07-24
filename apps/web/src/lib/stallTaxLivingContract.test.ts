@@ -48,6 +48,7 @@ const prior = [
   "sf.mem-bit",
   "sf.regfile2",
   "sf.tag-hit",
+  "sf.cache-hit",
   "sf.ready-valid",
   "sf.handshake",
   "sf.rv-decode",

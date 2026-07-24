@@ -1515,7 +1515,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     budget: { maxGates: 4, maxArea: 16 },
     hint: "AND the contract: FIRE only when producer VALID and consumer READY · Living Device.",
     reward: "Handshake fire unlocked",
-    relatedIds: ["sf.handshake", "sf.datapath1", "sf.pipe-hazard", "sf.regfile2"],
+    relatedIds: ["sf.cache-hit", "sf.handshake", "sf.datapath1", "sf.pipe-hazard", "sf.regfile2"],
   },
 
   {
@@ -2041,7 +2041,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
     hint: "Index picks the set/line; tag must match and valid=1 for a hit. Miss → fetch block, update line, then retry · Living Device.",
     reward: "Cache intuition unlocked",
-    relatedIds: ["sf.tag-hit", "sf.mem-bit", "sf.rom-lut"],
+    relatedIds: ["sf.ready-valid", "sf.tag-hit", "sf.mem-bit", "sf.rom-lut"],
   },
 
   {

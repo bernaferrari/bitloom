@@ -49,6 +49,7 @@ describe("Stage-4 processor structure stranger path", () => {
       "sf.mem-bit",
       "sf.regfile2",
       "sf.tag-hit",
+      "sf.cache-hit",
       "sf.ready-valid",
       "sf.handshake",
     ]);
@@ -73,6 +74,7 @@ describe("Stage-4 processor structure stranger path", () => {
           "sf.branch-pc",
           "sf.regfile2",
           "sf.tag-hit",
+          "sf.cache-hit",
           "sf.ready-valid",
           "sf.handshake",
         ],

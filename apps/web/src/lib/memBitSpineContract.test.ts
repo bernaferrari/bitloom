@@ -54,6 +54,7 @@ describe("living mem-bit on structure spine (MIT RF cell pedagogy)", () => {
       "sf.mem-bit",
       "sf.regfile2",
       "sf.tag-hit",
+      "sf.cache-hit",
       "sf.ready-valid",
       "sf.handshake",
     ]);

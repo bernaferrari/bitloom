@@ -12,7 +12,7 @@ const appCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 const appAll = app + "\n" + appCoach;
 
 
-const STAGE4 = ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.mem-bit", "sf.regfile2", "sf.tag-hit", "sf.ready-valid", "sf.handshake"] as const;
+const STAGE4 = ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.mem-bit", "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake"] as const;
 
 describe("Stage 4 structure stranger surface", () => {
   it("static map/handshake + living PC/regfile coaches exist", () => {

@@ -46,7 +46,7 @@ const throughStage4 = [
   "sf.datapath1",
   "sf.branch-pc",
   "sf.mem-bit",
-  "sf.regfile2", "sf.tag-hit", "sf.ready-valid", "sf.handshake",
+  "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake",
 ];
 
 const stage5 = ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.rv32i-sum"];

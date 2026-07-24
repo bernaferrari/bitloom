@@ -51,7 +51,7 @@ const prior = [
 ];
 
 describe("living cache tag-hit on structure spine (MIT memory pedagogy)", () => {
-  it("wires HIT = TAG_EQ ∧ VALID before ready/valid and handshake boss", () => {
+  it("wires HIT = TAG_EQ ∧ VALID before cache-hit desk, ready/valid, and handshake boss", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "structure")!;
     expect(st.labPath).toEqual([
       "sf.wb-mux",
@@ -60,12 +60,16 @@ describe("living cache tag-hit on structure spine (MIT memory pedagogy)", () => 
       "sf.mem-bit",
       "sf.regfile2",
       "sf.tag-hit",
+      "sf.cache-hit",
       "sf.ready-valid",
       "sf.handshake",
     ]);
     expect(st.requiredIds).toContain("sf.tag-hit");
     expect(nextLabPathStep(prior, "sf.regfile2")).toBe("sf.tag-hit");
     expect(nextLabPathStep([...prior, "sf.tag-hit"], "sf.tag-hit")).toBe(
+      "sf.cache-hit",
+    );
+    expect(nextLabPathStep([...prior, "sf.tag-hit", "sf.cache-hit"], "sf.cache-hit")).toBe(
       "sf.ready-valid",
     );
 

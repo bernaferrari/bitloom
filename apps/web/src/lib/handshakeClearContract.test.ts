@@ -56,7 +56,8 @@ describe("sf.handshake structure boss", () => {
     expect(st.bossId).toBe("sf.handshake");
     expect(st.labPath).toContain("sf.ready-valid");
     expect(st.labPath.at(-1)).toBe("sf.handshake");
-    expect(nextLabPathStep(prior, "sf.regfile2", "sf.tag-hit")).toBe("sf.ready-valid");
+    expect(nextLabPathStep([...prior, "sf.tag-hit"], "sf.tag-hit")).toBe("sf.cache-hit");
+    expect(nextLabPathStep([...prior, "sf.tag-hit", "sf.cache-hit"], "sf.cache-hit")).toBe("sf.ready-valid");
     expect(nextLabPathStep([...prior, "sf.ready-valid"], "sf.ready-valid")).toBe("sf.handshake");
     const m = missionById("sf.handshake")!;
     expect(m.scaffold).toBe("blueprint");
@@ -78,7 +79,7 @@ describe("sf.handshake structure boss", () => {
   });
 
   it("structure clears into rv32i_build on rv-decode", () => {
-    const before = [...prior, "sf.ready-valid"];
+    const before = [...prior, "sf.tag-hit", "sf.cache-hit", "sf.ready-valid"];
     const after = [...before, "sf.handshake"];
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("structure");

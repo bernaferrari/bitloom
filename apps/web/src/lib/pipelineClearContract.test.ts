@@ -48,7 +48,7 @@ const prior = [
   "sf.datapath1",
   "sf.branch-pc",
   "sf.mem-bit",
-  "sf.regfile2", "sf.tag-hit", "sf.ready-valid", "sf.handshake",
+  "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake",
   "sf.rv-decode",
   "sf.rv32i-build",
   "sf.rv-explain",
