@@ -387,6 +387,7 @@ const tests = [
   "src/lib/wireBridgeSupportFaqContract.test.ts",
   "src/lib/wirePlaceModeSupportFaqContract.test.ts",
   "src/lib/stampModeSupportFaqContract.test.ts",
+  "src/lib/homeWelcomeLivingDeviceContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
