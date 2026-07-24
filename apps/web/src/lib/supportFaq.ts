@@ -68,7 +68,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "mit",
     q: "Is this official MIT software on Living Device?",
-    a: "No. Not MIT problem sets. Signal Foundry aligns with public 6.1910-style topics on Living Device labs — combinational laws (De Morgan, Karnaugh/minterm covers), static-1 and dynamic hazards/glitches, Gray codes for async interfaces, two-flop synchronizers against metastability, sequential timing (setup/hold, contamination, clk-to-q), Mealy vs Moore FSMs, one-hot safety, hierarchy/Make Chip, pipeline hazards priced in CPI, and Predict → Test honesty — not a copy of MIT problem sets. Fail maps name domains to re-lab; transfer quizzes check depth later. Softlock escape and Support FAQ stay available. Four-state X=fight / Z=silence still apply. Law: MIT-aligned laws, original boards.",
+    a: "No. Not MIT problem sets. Signal Foundry aligns with public 6.1910-style topics on Living Device labs — combinational laws (De Morgan, Karnaugh/minterm covers), static-1 and dynamic hazards/glitches, noise margins (Vih/Vil) and fanout, pull-up/open-drain/tri-state drive, Gray codes for async interfaces, two-flop synchronizers against metastability, sequential timing (setup/hold, contamination, clk-to-q), Mealy vs Moore FSMs, one-hot safety, hierarchy/Make Chip, pipeline hazards priced in CPI, and Predict → Test honesty — not a copy of MIT problem sets. Fail maps name domains to re-lab; transfer quizzes check depth later. Softlock escape and Support FAQ stay available. Four-state X=fight / Z=silence still apply. Law: MIT-aligned laws, original boards.",
   },
   {
     id: "pathChoice",
@@ -137,7 +137,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   mit: {
     q: "Isto é software oficial do MIT no Dispositivo Vivo?",
-    a: "Não. Não é lista MIT. O Signal Foundry alinha com tópicos públicos estilo 6.1910 nos labs do Dispositivo Vivo — leis combinacionais (De Morgan, coberturas Karnaugh/minterm), hazards static-1 e dinâmicos/glitches, códigos Gray para interfaces async, sincronizadores de dois flops contra metastabilidade, timing sequencial (setup/hold, contaminação, clk-to-q), FSMs Mealy vs Moore, segurança one-hot, hierarquia/Make Chip, hazards de pipeline precificados em CPI e honestidade Prever → Testar — não é cópia de listas MIT. Mapas de falha nomeiam domínios para re-lab; quizzes de transferência checam profundidade depois. Escape de softlock e FAQ de Suporte ficam disponíveis. Quatro estados X=briga / Z=silêncio ainda valem. Lei: leis alinhadas ao MIT, placas originais.",
+    a: "Não. Não é lista MIT. O Signal Foundry alinha com tópicos públicos estilo 6.1910 nos labs do Dispositivo Vivo — leis combinacionais (De Morgan, coberturas Karnaugh/minterm), hazards static-1 e dinâmicos/glitches, margens de ruído (Vih/Vil) e fanout, drive pull-up/open-drain/tri-state, códigos Gray para interfaces async, sincronizadores de dois flops contra metastabilidade, timing sequencial (setup/hold, contaminação, clk-to-q), FSMs Mealy vs Moore, segurança one-hot, hierarquia/Make Chip, hazards de pipeline precificados em CPI e honestidade Prever → Testar — não é cópia de listas MIT. Mapas de falha nomeiam domínios para re-lab; quizzes de transferência checam profundidade depois. Escape de softlock e FAQ de Suporte ficam disponíveis. Quatro estados X=briga / Z=silêncio ainda valem. Lei: leis alinhadas ao MIT, placas originais.",
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",

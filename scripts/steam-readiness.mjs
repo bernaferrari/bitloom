@@ -853,6 +853,8 @@ try {
     "apps/web/src/lib/coreLabCoachPassLawPrefixContract.test.ts",
     "apps/web/src/lib/supportFaqDeMorganDynamicHazardDepthContract.test.ts",
     "apps/web/src/lib/blueprintChainPathStaticLawPrefixContract.test.ts",
+    "apps/web/src/lib/supportFaqNoiseMarginDriveDepthContract.test.ts",
+    "apps/web/src/lib/keymapArchHomeLawPrefixContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
