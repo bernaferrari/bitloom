@@ -53,7 +53,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "crash",
     q: "Studio crashed or froze on Living Device?",
-    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl (share last lines only if filing a bug). Softlock reset is last resort and can clear mission rows — export a Settings backup before. After restart, reopen Support FAQ → Progress if seals look missing.",
+    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl (share last lines only if filing a bug). Softlock reset is last resort and can clear mission rows — export a Settings backup before. After restart, reopen Support FAQ → Progress if seals look missing. Prefer Restore seed from Mission before wiping.",
   },
   {
     id: "exam",
@@ -78,17 +78,17 @@ const EN: SupportFaqItem[] = [
   {
     id: "achievements",
     q: "Do achievements need Steam online on Living Device?",
-    a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot. Softlock reset can clear progress rows; export a backup first. Toast links and Settings → Achievements open this FAQ when a row stays grey after a clear.",
+    a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot. Softlock reset can clear progress rows; export a backup first. Toast links and Settings → Achievements open this FAQ when a row stays grey after a clear. Online Steam is optional for local unlocks.",
   },
   {
     id: "language",
     q: "How do I switch to Portuguese on Living Device?",
-    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device chrome, exam copy, Deck tips, AI/Logisim import copy, and this FAQ follow the locale — switch anytime without wiping progress or sealed chips. Reopen Support FAQ after switching to reread answers in the new language.",
+    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device chrome, exam copy, Deck tips, AI/Logisim import copy, and this FAQ follow the locale — switch anytime without wiping progress or sealed chips. Reopen Support FAQ after switching to reread answers in the new language. Mission progress stays on the same profile.",
   },
   {
     id: "ai",
     q: "Is AI allowed on Living Device labs?",
-    a: "AI assist is optional and off on hardline / exam paths. When enabled, the agent only uses typed tools on a sandbox proposal — never raw project JSON. Review the semantic diff, then Accept or Reject; apply is an explicit Living Device undoable transaction. Prefer Predict → Test → Why first so the law sticks.",
+    a: "AI assist is optional and off on hardline / exam paths. When enabled, the agent only uses typed tools on a sandbox proposal — never raw project JSON. Review the semantic diff, then Accept or Reject; apply is an explicit Living Device undoable transaction. Prefer Predict → Test → Why first so the law sticks. Support FAQ → Test structure if the agent draft confuses the board.",
   },
   {
     id: "logisim",
@@ -125,7 +125,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   crash: {
     q: "Studio travou ou crashou no Dispositivo Vivo?",
-    a: "Tente de novo primeiro — o estado do Dispositivo Vivo costuma continuar local. No desktop, userData/crashes.jsonl (compartilhe só as últimas linhas se for bug). Reset de softlock é último recurso e pode limpar missões — exporte backup em Ajustes antes. Depois de reiniciar, reabra FAQ → Progresso se selos sumirem.",
+    a: "Tente de novo primeiro — o estado do Dispositivo Vivo costuma continuar local. No desktop, userData/crashes.jsonl (compartilhe só as últimas linhas se for bug). Reset de trava/softlock é último recurso e pode limpar missões — exporte backup em Ajustes antes. Depois de reiniciar, reabra FAQ → Progresso se selos sumirem. Prefira Restaurar placa inicial na Missão antes de apagar.",
   },
   exam: {
     q: "Exame reprovado no Dispositivo Vivo?",
@@ -145,15 +145,15 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   achievements: {
     q: "Conquistas precisam da Steam online no Dispositivo Vivo?",
-    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot. Reset de trava/softlock pode limpar linhas; exporte backup antes. Toasts e Ajustes → Conquistas abrem este FAQ quando uma linha fica cinza depois de um clear.",
+    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot. Reset de trava/softlock pode limpar linhas; exporte backup antes. Toasts e Ajustes → Conquistas abrem este FAQ quando uma linha fica cinza depois de um clear. Steam online é opcional para desbloqueios locais.",
   },
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",
-    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, cromo do Dispositivo Vivo, textos de exame, dicas Deck, textos de IA/importação Logisim e este FAQ seguem o idioma — troque a qualquer hora sem apagar progresso ou chips selados. Reabra o FAQ de Suporte depois de trocar para reler as respostas no novo idioma.",
+    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, cromo do Dispositivo Vivo, textos de exame, dicas Deck, textos de IA/importação Logisim e este FAQ seguem o idioma — troque a qualquer hora sem apagar progresso ou chips selados. Reabra o FAQ de Suporte depois de trocar para reler as respostas no novo idioma. O progresso da missão fica no mesmo perfil.",
   },
   ai: {
     q: "IA é permitida nos labs do Dispositivo Vivo?",
-    a: "Assistente de IA é opcional e fica desligado em hardline / exame. Quando ativo, o agente só usa ferramentas tipadas numa proposta isolada — nunca JSON bruto do projeto. Revise o diff semântico e Aceite ou Rejeite; aplicar é transação explícita e desfazível no Dispositivo Vivo. Prefira Prever → Testar → Por quê? primeiro para a lei grudar.",
+    a: "Assistente de IA é opcional e fica desligado em caminho rígido / exame. Quando ativo, o agente só usa ferramentas tipadas numa proposta isolada — nunca JSON bruto do projeto. Revise o diff semântico e Aceite ou Rejeite; aplicar é transação explícita e desfazível no Dispositivo Vivo. Prefira Prever → Testar → Por quê? primeiro para a lei grudar. FAQ de Suporte → Estrutura de teste se o rascunho da IA confundir a placa.",
   },
   logisim: {
     q: "Posso importar circuitos Logisim no Dispositivo Vivo?",

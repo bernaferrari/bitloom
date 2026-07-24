@@ -12,7 +12,7 @@ node scripts/steam-readiness.mjs
 ```
 
 Expect:
-- gate1 smoke exit 0 (currently ~1256 files / ~2036 tests — floors rise)
+- gate1 smoke exit 0 (currently ~1258 files / ~2038 tests — floors rise)
 - readiness: `foundry tip coverage (see readiness OK)` (or current mission count) in OK
 - readiness: `lab coaches locale-complete (living spine locked; 40+ path coaches)` (or current coach count) in OK
 - readiness: `stranger-quality contracts` + packs:
@@ -198,7 +198,7 @@ This is software-complete; still mark during Deck 2h so UX regressions are filed
 > Not a human Deck pass. Re-run `node scripts/deck-preflight-stamp.mjs` before a session.
 > Human Deck rows above remain required for Steam 90%+ claims.
 
-- Generated: 2036-07-22T14:19:28.235Z
+- Generated: 2038-07-22T14:19:28.235Z
 - AppID: 0
 - readyForPublicDepot: false
 - readyForNinetyPlusClaim: false (automation never claims 90%+)
