@@ -538,6 +538,7 @@ export type MessageKey =
     | "empty.noSelection"
   | "empty.designBody"
   | "empty.designSupport"
+  | "empty.codeSupport"
   | "empty.noShapes"
   | "empty.noShapesBody"
   | "empty.noPart"
@@ -2213,6 +2214,7 @@ const en: Record<MessageKey, string> = {
   "empty.noSelection": 'No selection · click a Living Device part',
   "empty.designBody": 'Design edits one part at a time — labels, rotation, ports. Click a part on the board, or select the first part. Living Device is the lamp truth.',
   "empty.designSupport": "Support FAQ · design selection on Living Device",
+  "empty.codeSupport": "Support FAQ · Code empty on Living Device",
   "empty.noShapes": 'No shapes on Living Device',
   "empty.noShapesBody": 'Try AND, LED, or a TTL — light the Living Device.',
   "empty.noPart": 'No part selected on Living Device',
@@ -4104,6 +4106,7 @@ const ptBR: Record<MessageKey, string> = {
   "empty.noSelection": "Nada selecionado · clique numa peça do Dispositivo Vivo",
   "empty.designBody": "Desenho edita uma peça por vez — rótulos, rotação, portas. Clique numa peça ou selecione a primeira. O Dispositivo Vivo é a verdade da lâmpada.",
   "empty.designSupport": "FAQ de Suporte · seleção de desenho no Dispositivo Vivo",
+  "empty.codeSupport": "FAQ de Suporte · Código vazio no Dispositivo Vivo",
   "empty.noShapes": "Sem formas no Dispositivo Vivo",
   "empty.noShapesBody": "Tente AND, LED ou um TTL — acenda o Dispositivo Vivo.",
   "empty.noPart": "Nenhuma peça selecionada no Dispositivo Vivo",

@@ -16719,6 +16719,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     </button>
                     <button
                       type="button"
+                      class="cs-btn cs-btn--sm w-full"
+                      data-code-empty-support-faq
+                      onClick={() => {
+                        setSettingsSupportOpen(true);
+                        setSettingsOpen(true);
+                        setStatus(t("status.openSupportFaq", localeId()));
+                        queueMicrotask(() => {
+                          try {
+                            document
+                              .querySelector<HTMLElement>("[data-settings-support]")
+                              ?.scrollIntoView({ block: "nearest" });
+                            document
+                              .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
+                              ?.scrollIntoView({ block: "nearest" });
+                          } catch {
+                            /* */
+                          }
+                        });
+                      }}
+                    >
+                      {t("empty.codeSupport", localeId())}
+                    </button>
+                    <button
+                      type="button"
                       class="cs-btn cs-btn--ghost cs-btn--sm w-full"
                       data-code-open-share
                       onClick={() => {

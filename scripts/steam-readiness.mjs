@@ -767,6 +767,7 @@ try {
     "apps/web/src/lib/researchCodeRelatedSupportFaqContract.test.ts",
     "apps/web/src/lib/pathHandoffRepHonestyContract.test.ts",
     "apps/web/src/lib/shareDesignSupportFaqContract.test.ts",
+    "apps/web/src/lib/codeEmptySupportFaqContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
