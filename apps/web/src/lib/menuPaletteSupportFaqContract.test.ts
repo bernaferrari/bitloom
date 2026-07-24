@@ -23,7 +23,7 @@ describe("more-menu + palette self-serve Support FAQ", () => {
     expect(t("palette.tip", "en")).toMatch(/Living Device|wire|Support FAQ/i);
     expect(t("palette.tip", "pt-BR")).toMatch(/Dispositivo Vivo|fio|FAQ de Suporte/i);
     expect(t("palette.supportFaq", "en")).toMatch(/Support FAQ|palette|Living Device/i);
-    expect(t("menu.foldModule", "en")).toMatch(/Make Chip|Living Device/i);
-    expect(t("menu.foldModule", "pt-BR")).toMatch(/Make Chip|Dispositivo Vivo/i);
+    expect(t("menu.foldModule", "en")).toBe("Make Chip");
+    expect(t("menu.foldModule", "pt-BR")).toBe("Make Chip");
   });
 });
