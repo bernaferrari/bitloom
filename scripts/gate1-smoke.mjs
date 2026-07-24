@@ -496,6 +496,8 @@ const tests = [
   "src/lib/keymapArchHomeLawPrefixContract.test.ts",
   "src/lib/supportFaqFactoryCmosFightDepthContract.test.ts",
   "src/lib/cmosVoltLawPrefixContract.test.ts",
+  "src/lib/supportFaqThinRescueDepthContract.test.ts",
+  "src/lib/quizModeGoalLawPrefixContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
