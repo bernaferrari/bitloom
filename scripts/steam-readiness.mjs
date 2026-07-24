@@ -723,6 +723,7 @@ try {
     "apps/web/src/lib/pathMissionEixoArchContract.test.ts",
     "apps/web/src/lib/failOverBudgetLivingContract.test.ts",
     "apps/web/src/lib/supportFaqBudgetLivingContract.test.ts",
+    "apps/web/src/lib/coreLabArchTabNavContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
