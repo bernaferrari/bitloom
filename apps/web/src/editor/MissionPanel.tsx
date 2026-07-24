@@ -28,6 +28,7 @@ import {
   loadCampaign,
   unlockedCapsuleIds,
 } from "../lib/campaignPaths";
+import { currentStage, labBeatForCapsule } from "../lib/curriculumStages";
 import {
   getPredictionLocked,
   getMissionCheck,
@@ -258,6 +259,26 @@ export function MissionPanel(props: {
             <div id="mission-panel-title" class="mt-1 text-[15px] font-semibold tracking-tight text-foreground">
               {copy().title}
             </div>
+            <Show
+              when={labBeatForCapsule(
+                currentStage(Array.from(completed())),
+                liveMission().id,
+                localeId(),
+              )}
+            >
+              {(b) => (
+                <p
+                  class="mt-0.5 text-[10px] font-700 uppercase tracking-wide text-primary/90"
+                  data-mission-beat
+                  data-mission-beat-n={String(b().beat)}
+                >
+                  {t("mission.labBeat", localeId())
+                    .replace("{beat}", String(b().beat))
+                    .replace("{beats}", String(b().beats))
+                    .replace("{theme}", b().theme ? ` · ${b().theme}` : "")}
+                </p>
+              )}
+            </Show>
             <Show when={copy().goal}>
               <p class="mt-0.5 font-mono text-[11px] text-primary/90" data-mission-goal>
                 {copy().goal}

@@ -32,8 +32,8 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
 ## Automatizado verde (repo — não substitui Steamworks)
 
-- [x] `pnpm gate1:smoke` — cert + trilha completa (**1102+ arquivos / 1816+ testes**)
-- [x] Contratos stranger-quality **561+** (`steam-readiness.mjs`)
+- [x] `pnpm gate1:smoke` — cert + trilha completa (**1103+ arquivos / 1819+ testes**)
+- [x] Contratos stranger-quality **562+** (`steam-readiness.mjs`)
 - [x] FAQ de Suporte no app + depot (`SUPPORT_FAQ.pt-BR.md`)
 - [x] `steamStore` recusa AppID `0` (sem deep-link falso de wishlist)
 - [x] Trilhas MONTAR / RODAR / EXPLICAR + dicas honestas de Lab central

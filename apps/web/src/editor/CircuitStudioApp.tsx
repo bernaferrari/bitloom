@@ -3242,11 +3242,16 @@ function buildNetlist(): Netlist | null {
         pathId: campNow.pathId});
       const next = nextId ? MISSIONS.find((x) => x.id === nextId) : undefined;
       if (next) {
+        const nb = labBeatForCapsule(currentStage(completedForSync), next.id, localeId());
+        const nextTitle = capsuleTitle(next.id, localeId()) || next.title;
         setNextUnlockToast(
-          t("toast.nextMission", localeId()).replace(
-            "{title}",
-            capsuleTitle(next.id, localeId()) || next.title,
-          ),
+          nb
+            ? t("toast.nextMissionBeat", localeId())
+                .replace("{title}", nextTitle)
+                .replace("{beat}", String(nb.beat))
+                .replace("{beats}", String(nb.beats))
+                .replace("{theme}", nb.theme ? ` · ${nb.theme}` : "")
+            : t("toast.nextMission", localeId()).replace("{title}", nextTitle),
         );
         window.setTimeout(() => setNextUnlockToast(null), 4200);
       } else if (highestClearedStageIndex(completedForSync) >= 6) {
@@ -9785,7 +9790,20 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       setCelebrate(false);
                     }}
                   >
-                    {t("clear.nextLabStep", localeId())} · {capsuleTitle(clearNextLabId()!, localeId())}
+                    {(() => {
+                      const id = clearNextLabId()!;
+                      const b = labBeatForCapsule(
+                        currentStage(completedMissions()),
+                        id,
+                        localeId(),
+                      );
+                      const title = capsuleTitle(id, localeId());
+                      if (!b) return `${t("clear.nextLabStep", localeId())} · ${title}`;
+                      return `${t("clear.nextLabBeat", localeId())
+                        .replace("{beat}", String(b.beat))
+                        .replace("{beats}", String(b.beats))
+                        .replace("{theme}", b.theme ? ` · ${b.theme}` : "")} · ${title}`;
+                    })()}
                   </button>
                 </Show>
               </div>
@@ -12392,7 +12410,19 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                         setStuckOpen(false);
                       }}
                     >
-                      {t("stuck.labPath", localeId())}
+                      {(() => {
+                        const id = clearNextLabId() || labHint()?.stepId;
+                        const b = labBeatForCapsule(
+                          currentStage(completedMissions()),
+                          id,
+                          localeId(),
+                        );
+                        if (!b) return t("stuck.labPath", localeId());
+                        return t("stuck.labPathBeat", localeId())
+                          .replace("{beat}", String(b.beat))
+                          .replace("{beats}", String(b.beats))
+                          .replace("{theme}", b.theme ? ` · ${b.theme}` : "");
+                      })()}
                     </button>
                   </Show>
                   <button
