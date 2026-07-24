@@ -10799,6 +10799,32 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   <div class="mt-0.5 text-[10px] leading-snug text-emerald-50/90" data-stamp-mode-blurb>
                     {t("chrome.stampModeBlurb", localeId())}
                   </div>
+                  <div class="pointer-events-auto mt-1.5">
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--sm w-full"
+                      data-stamp-mode-support-faq
+                      onClick={() => {
+                        setSettingsSupportOpen(true);
+                        setSettingsOpen(true);
+                        setStatus(t("status.openSupportFaq", localeId()));
+                        queueMicrotask(() => {
+                          try {
+                            document
+                              .querySelector<HTMLElement>("[data-settings-support]")
+                              ?.scrollIntoView({ block: "nearest" });
+                            document
+                              .querySelector<HTMLElement>('[data-support-faq="factory"]')
+                              ?.scrollIntoView({ block: "nearest" });
+                          } catch {
+                            /* */
+                          }
+                        });
+                      }}
+                    >
+                      {t("chrome.stampModeSupport", localeId())}
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

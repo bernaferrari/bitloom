@@ -1670,6 +1670,7 @@ export type MessageKey =
   | "chrome.stampModeCancel"
   | "chrome.stampModeGoal"
   | "chrome.stampModeBlurb"
+  | "chrome.stampModeSupport"
   | "chrome.blueprintStampArm"
   | "chrome.controllerTipBody"
   | "chrome.deckGlyphs"
@@ -3101,7 +3102,7 @@ const en: Record<MessageKey, string> = {
   "dock.reviewCircuit": 'Review Living Device circuit',
   "dock.clearedWarm": "Living Device lamps match the truth table. Keep going while the circuit is warm — Make Chip if the slice is reusable.",
   "dock.certTrackDone": "Certification track finished. Next: choose how hard the machine story gets · Living Device factory continues",
-  "dock.choosePath": "Choose path",
+  "dock.choosePath": "Choose path · Living Device",
   "dock.nextMission": "Next mission · Living Device",
   "dock.nextMissionAria": "Next mission · Living Device still enforces physics",
   "railHost.archWorkbench": 'Architecture workbench',
@@ -3262,6 +3263,7 @@ const en: Record<MessageKey, string> = {
   "chrome.steamInputMap": "Map face buttons in Steam Input. Living Device is top-right — Demand Dial + Make Chip seal the factory loop.",
   "chrome.controllerTipBody": "First pad detected. Steam Deck glyphs: Living Device is top-right. [A] Test · [B] Undo · Start Pause.",
   "chrome.stampModeBlurb": "Click the board to place copies into Living Device fabric. Esc cancels arm.",
+  "chrome.stampModeSupport": "Support FAQ · stamp chips on Living Device",
   "chrome.blueprintStampArm": "Click the Living Device board to place “{name}” into Living Device fabric · Esc cancels",
   "chrome.stampModeCancel": "Stamp arm cleared · Living Device stamp cancelled",
   "chrome.stampModeGoal": "Stamp mode · {name} armed for Living Device",
@@ -4952,7 +4954,7 @@ const ptBR: Record<MessageKey, string> = {
   "dock.missionCleared": "Missão limpa · o Dispositivo Vivo segurou a lei",
   "dock.clearedWarm": "O modelo vivo (Dispositivo Vivo) bate com a tabela verdade. Siga enquanto o circuito está quente — Make Chip se a fatia for reutilizável.",
   "dock.certTrackDone": "Trilha de certificação concluída. Depois: escolha quão dura fica a história da máquina · a fábrica do Dispositivo Vivo continua",
-  "dock.choosePath": "Escolher caminho",
+  "dock.choosePath": "Escolher caminho · Dispositivo Vivo",
   "dock.nextMission": "Próxima missão · Dispositivo Vivo",
   "dock.nextMissionAria": "Próxima missão · o Dispositivo Vivo ainda impõe a física",
   "dock.reviewCircuit": "Revisar circuito do Dispositivo Vivo",
@@ -5114,6 +5116,7 @@ const ptBR: Record<MessageKey, string> = {
   "chrome.steamInputMap": "Mapeie botões no Steam Input. Dispositivo Vivo no canto superior direito — seletor de demanda + Make Chip fecham o loop de fábrica.",
   "chrome.controllerTipBody": "Primeiro controle detectado. Glifos do Steam Deck: Dispositivo Vivo no canto superior direito. [A] Testar · [B] Desfazer · Start pausa.",
   "chrome.stampModeBlurb": "Clique na placa para colocar cópias no tecido do Dispositivo Vivo. Esc cancela o armamento.",
+  "chrome.stampModeSupport": "FAQ de Suporte · carimbar chips no Dispositivo Vivo",
   "chrome.blueprintStampArm": "Clique na placa do Dispositivo Vivo para colocar “{name}” no tecido do Dispositivo Vivo · Esc cancela",
   "chrome.stampModeCancel": "Armamento de carimbo limpo · carimbo do Dispositivo Vivo cancelado",
   "chrome.stampModeGoal": "Modo carimbo · {name} armado para o Dispositivo Vivo",
