@@ -29,57 +29,57 @@ const EN: SupportFaqItem[] = [
   },
   {
     id: "softlock",
-    q: "Board empty or mission stuck?",
+    q: "Board empty or mission stuck on Living Device?",
     a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Settings → rescue softlock, or restore the mission seed from Quest. Progress is local until you export a backup. Full wipe is last resort.",
   },
   {
     id: "testStructure",
-    q: "Stuck on Test structure?",
+    q: "Stuck on Test structure on Living Device?",
     a: "Predict first — lock Y for the first row, then Test structure. Wrong rows open a fail wave on Living Device lamps + stuck tip — fix that pin, ask Why on the bad net; do not spam Run.",
   },
   {
     id: "progress",
-    q: "Progress disappeared?",
+    q: "Progress disappeared on Living Device?",
     a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only. Living Device spine and sealed chips travel with the backup file.",
   },
   {
     id: "crash",
-    q: "Studio crashed or froze?",
+    q: "Studio crashed or froze on Living Device?",
     a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl. Softlock reset is last resort; export a backup when Studio opens.",
   },
   {
     id: "exam",
-    q: "Exam failed?",
+    q: "Exam failed on Living Device?",
     a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, or return Home — Living Device labs stay open.",
   },
   {
     id: "deck",
-    q: "Steam Deck controls feel wrong?",
+    q: "Steam Deck controls feel wrong on Living Device?",
     a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime. Living Device stays top-right; Demand Dial + Make Chip seal the factory loop. Keyboard: ? keymap; Esc closes panels. This FAQ lives in Settings too.",
   },
   {
     id: "mit",
-    q: "Is this official MIT software?",
+    q: "Is this official MIT software on Living Device?",
     a: "No. Signal Foundry aligns with public 6.1910-style topics on Living Device labs. Not MIT credit, endorsement, or partnership.",
   },
   {
     id: "pathChoice",
-    q: "What happens after the Gate-1 exam?",
+    q: "What happens after the Gate-1 exam on Living Device?",
     a: "Pick an architecture path (or logic craft). It deepens Living Device labs — not a permanent lock. Path transfer quizzes check the new depth; Home Support FAQ stays available.",
   },
   {
     id: "achievements",
-    q: "Do achievements need Steam online?",
+    q: "Do achievements need Steam online on Living Device?",
     a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot.",
   },
   {
     id: "language",
-    q: "How do I switch to Portuguese?",
+    q: "How do I switch to Portuguese on Living Device?",
     a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device chrome, and this FAQ follow the locale.",
   },
   {
     id: "emptyEndgame",
-    q: "Spine done — now what?",
+    q: "Spine done — now what on Living Device?",
     a: "Pick an architecture path, run electives, open Arch layers, or import a Logisim .circ onto Living Device fabric. Empty free-play is optional sandbox — physics still holds.",
   },
 ];
@@ -90,47 +90,47 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
     a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. O seletor de demanda sobe a pressão (soquetes vazios = faminto). Make Chip sela uma região que funciona num chip reutilizável e arma o carimbo. Depois do carimbo, Fio liga as portas para as lâmpadas acenderem; clique duplo / Abrir entranhas edita a caixa-preta; Subir volta ao tecido pai.",
   },
   softlock: {
-    q: "Placa vazia ou missão travada?",
+    q: "Placa vazia ou missão travada no Dispositivo Vivo?",
     a: "Olhe o Dispositivo Vivo primeiro — tecido apagado costuma ser sim desligada ou fios faltando. Ajustes → saída de trava/softlock, ou restaure a placa inicial da missão na Missão. Progresso é local até você exportar um backup. Apagar tudo é último recurso.",
   },
   testStructure: {
-    q: "Travado em Testar estrutura?",
+    q: "Travado em Testar estrutura no Dispositivo Vivo?",
     a: "Preveja primeiro — trave Y da primeira linha, depois Teste a estrutura. Linhas erradas abrem onda de falha nas lâmpadas do Dispositivo Vivo + dica — conserte o pino, pergunte Por quê na net ruim; não fique disparando Rodar em loop.",
   },
   progress: {
-    q: "Progresso sumiu?",
+    q: "Progresso sumiu no Dispositivo Vivo?",
     a: "Baixe backup em Ajustes antes de limpar o SO. No desktop os arquivos ficam offline; na web só neste perfil do navegador. O eixo do Dispositivo Vivo e chips selados viajam no arquivo de backup.",
   },
   crash: {
-    q: "Studio travou ou crashou?",
+    q: "Studio travou ou crashou no Dispositivo Vivo?",
     a: "Tente de novo primeiro — o estado da placa do Dispositivo Vivo costuma continuar local. No desktop há userData/crashes.jsonl. Reset de trava/softlock é último recurso; exporte backup quando o Studio abrir.",
   },
   exam: {
-    q: "Exame reprovado?",
+    q: "Exame reprovado no Dispositivo Vivo?",
     a: "É selo de prontidão, não trava dura. Tente de novo, pratique domínios fracos ou volte ao Início — labs do Dispositivo Vivo ficam abertos.",
   },
   deck: {
-    q: "Controles no Steam Deck estranhos?",
+    q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
     a: "Ajustes → conforto Deck (alvos maiores), Reduzir movimento, Silenciar sino de clear. O Dispositivo Vivo fica no canto superior direito; demanda + Make Chip selam o loop de fábrica. Teclado: ? para o mapa; Esc fecha painéis. Este FAQ também fica em Ajustes.",
   },
   mit: {
-    q: "Isto é software oficial do MIT?",
+    q: "Isto é software oficial do MIT no Dispositivo Vivo?",
     a: "Não. O Signal Foundry alinha tópicos públicos estilo 6.1910 nos labs do Dispositivo Vivo. Não é crédito, endosso ou parceria do MIT.",
   },
   pathChoice: {
-    q: "O que acontece depois do exame Gate-1?",
+    q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",
     a: "Escolha um caminho de arquitetura (ou ofício lógico). Aprofunda labs no Dispositivo Vivo — não é trava permanente. Quizzes de transferência checam a nova profundidade; o FAQ de Suporte no Início continua disponível.",
   },
   achievements: {
-    q: "Conquistas precisam da Steam online?",
+    q: "Conquistas precisam da Steam online no Dispositivo Vivo?",
     a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot.",
   },
   language: {
-    q: "Como mudar para português?",
+    q: "Como mudar para português no Dispositivo Vivo?",
     a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, cromo do Dispositivo Vivo e este FAQ seguem o idioma.",
   },
   emptyEndgame: {
-    q: "Trilha principal concluída — e agora?",
+    q: "Trilha principal concluída — e agora no Dispositivo Vivo?",
     a: "Escolha um caminho de arquitetura, rode eletivas, abra camadas Arq ou importe um .circ do Logisim no tecido do Dispositivo Vivo. Jogo livre vazio é área livre opcional — a física ainda vale.",
   },
 };
