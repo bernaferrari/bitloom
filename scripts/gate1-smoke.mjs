@@ -518,6 +518,8 @@ const tests = [
   "src/lib/freePlayElectiveRunBeatLawPrefixContract.test.ts",
   "src/lib/supportFaqSoftlockAchievementsRescueDepthContract.test.ts",
   "src/lib/exportShareCommentLawPrefixContract.test.ts",
+  "src/lib/supportFaqLogisimHierarchyClassifyDepthContract.test.ts",
+  "src/lib/livingClearWhyLawPrefixContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",

@@ -33,7 +33,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "hierarchy",
     q: "Hierarchy or flat-gate wall on Living Device?",
-    a: "That is MIT abstraction pressure, not a fail timer. Select a working slice → Make Chip → stamp instances when you want width; place sealed chips on the board if the flat gate wall is the pain. Double-click / Open chip guts edits the black box; Up returns to the parent Living Device fabric. Ownership frontier tracks owned vs borrowed hierarchy on fabric. Support FAQ → Test structure if sealed pins fail after stamp. Hierarchy is how MIT scales laws without redrawing every gate. Law: seal once, stamp width. X/Z on sealed pins still mean fight or silence.",
+    a: "That is MIT abstraction pressure, not a fail timer. Select a working slice → Make Chip → stamp instances when you want width; place sealed chips on the board if the flat gate wall is the pain. Double-click / Open chip guts to edit; Test structure still runs on Living Device lamps. Ownership frontier: seal once when the law held, then stamp width — do not re-seal every instance. X/Z and four-state still show on stamped instances. Predict → Test before seal. Support FAQ · factory for Demand Dial optional pressure; softlock if fabric goes dark. Law: hierarchy is seal-once stamp-width — lamps still decide.",
   },
   {
     id: "softlock",
@@ -93,7 +93,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "logisim",
     q: "Can I import Logisim circuits onto Living Device?",
-    a: "Yes — Share / Import Logisim (.circ/.xml). Parsing is sandboxed; every object is classified Exact / Equivalent / Approximated / Opaque / Unsupported — nothing silent. Read the import report, then Test on Living Device. Classic and evolution profiles differ; unknown attributes are preserved when possible. Export is best-effort, not a byte-identical round trip. Prefer Predict → Test after import so imported nets earn the same MIT loop. Reject or revise AI proposals the same way — agent never silent-edits. Law: classification honesty beats silent drops.",
+    a: "Yes — Share / Import Logisim (.circ/.xml). Parsing is sandboxed; every object is classified Exact / Equivalent / Approximated / Opaque / Unsupported — classification honesty, never silent drops. Read the import report, then Predict → Test on Living Device lamps. Unsupported stays labeled; nothing disappears. Custom appearances and memory contents map when possible; unknown attributes are preserved for round-trip. After import, R runs sim and Why explains net provenance. Support FAQ · hierarchy for Make Chip after a working slice. Law: import is classified fabric — lamps still decide.",
   },
   {
     id: "emptyEndgame",
@@ -109,7 +109,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   hierarchy: {
     q: "Hierarquia ou muro de portas planas no Dispositivo Vivo?",
-    a: "Isso é pressão de abstração MIT, não timer de falha. Selecione um recorte que funciona → Make Chip → carimbe instâncias quando quiser largura; coloque chips selados na placa se a parede de portas planas for a dor. Clique duplo / Abrir entranhas edita a caixa-preta; Up volta ao tecido pai do Dispositivo Vivo. A fronteira de posse rastreia hierarquia própria vs emprestada no tecido. FAQ de Suporte → Estrutura de teste se pinos selados falharem após o carimbo. Hierarquia é como o MIT escala leis sem redesenhar cada porta. Lei: sele uma vez, carimbe largura. X/Z em pinos selados ainda significam briga ou silêncio.",
+    a: "Isso é pressão de abstração MIT, não timer de falha. Selecione um pedaço que funciona → Make Chip → carimbe instâncias quando quiser largura; coloque chips selados na placa se a parede plana de portas for a dor. Clique duplo / Abrir miolo do chip para editar; Testar estrutura ainda roda nas lâmpadas do Dispositivo Vivo. Fronteira de posse: sele uma vez quando a lei segurou, depois carimbe largura — não resele cada instância. X/Z e quatro estados ainda aparecem nas instâncias carimbadas. Prever → Testar antes de selar. FAQ de Suporte · factory para pressão opcional do Seletor de demanda; softlock se o tecido apagar. Lei: hierarquia é selar uma vez e carimbar largura — lâmpadas ainda decidem.",
   },
   softlock: {
     q: "Placa vazia ou missão travada no Dispositivo Vivo?",
@@ -157,7 +157,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   logisim: {
     q: "Posso importar circuitos Logisim no Dispositivo Vivo?",
-    a: "Sim — Compartilhar / Importar Logisim (.circ/.xml). O parse é isolado; cada objeto é classificado Exato / Equivalente / Aproximado / Opaco / Sem suporte — nada some em silêncio. Leia o relatório e Teste no Dispositivo Vivo. Perfis classic e evolution diferem; atributos desconhecidos são preservados quando possível. Exportação é melhor esforço, não round-trip byte a byte. Prefira Prever → Testar após importar para as redes ganharem o mesmo loop MIT. Rejeite ou revise propostas de IA do mesmo jeito — o agente nunca edita em silêncio. Lei: honestidade de classificação vence sumiço silencioso.",
+    a: "Sim — Compartilhar / Importar Logisim (.circ/.xml). O parse é isolado; cada objeto é classificado Exato / Equivalente / Aproximado / Opaco / Sem suporte — honestidade de classificação, nunca some em silêncio. Leia o relatório de importação, depois Prever → Testar nas lâmpadas do Dispositivo Vivo. Sem suporte fica rotulado; nada desaparece. Aparências custom e conteúdos de memória mapeiam quando possível; atributos desconhecidos se preservam no round-trip. Depois da importação, R roda a sim e Por quê? explica a proveniência da rede. FAQ de Suporte · hierarchy para Make Chip após um pedaço que funciona. Lei: importação é tecido classificado — lâmpadas ainda decidem.",
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora no Dispositivo Vivo?",
