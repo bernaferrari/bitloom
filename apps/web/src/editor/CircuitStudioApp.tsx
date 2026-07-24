@@ -15174,6 +15174,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   <p class="mt-1 text-[11px] text-muted-foreground" data-rail-chrome-compact>
                     {t("rail.oneCapsule", localeId())}
                   </p>
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--xs mt-1 w-full"
+                    data-rail-compact-support-faq
+                    onClick={() => {
+                      setSettingsSupportOpen(true);
+                      setSettingsOpen(true);
+                      setStatus(t("status.openSupportFaq", localeId()));
+                      queueMicrotask(() => {
+                        try {
+                          document
+                            .querySelector<HTMLElement>("[data-settings-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                          document
+                            .querySelector<HTMLElement>('[data-support-faq="softlock"]')
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      });
+                    }}
+                  >
+                    {t("rail.compactSupport", localeId())}
+                  </button>
                 </Show>
                 <Show when={showFullRailChrome()}>
 

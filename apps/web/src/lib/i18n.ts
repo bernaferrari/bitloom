@@ -355,6 +355,7 @@ export type MessageKey =
     | "rail.certPath"
   | "rail.curriculumSpine"
   | "rail.oneCapsule"
+  | "rail.compactSupport"
   | "rail.less"
   | "rail.details"
   | "coach.firstHour"
@@ -2077,6 +2078,7 @@ const en: Record<MessageKey, string> = {
   "mission.capsules": 'Capsules · Living Device path',
   "rail.certPath": 'Cert path · Living Device',
   "rail.oneCapsule": 'One capsule at a time — finish the center coach. Living Device mirrors the board. Open Details for the map.',
+  "rail.compactSupport": "Support FAQ · compact rail on Living Device",
   "rail.less": 'Less · Living Device rail',
   "rail.details": 'Details · Living Device',
   "coach.firstHour": "First hour · Living Device",
@@ -3979,6 +3981,7 @@ const ptBR: Record<MessageKey, string> = {
   "mission.capsules": "Cápsulas · caminho do Dispositivo Vivo",
   "rail.certPath": "Caminho de cert · Dispositivo Vivo",
   "rail.oneCapsule": "Uma cápsula por vez — termine o coach central. O Dispositivo Vivo espelha a placa. Abra Detalhes para o mapa.",
+  "rail.compactSupport": "FAQ de Suporte · trilho compacto no Dispositivo Vivo",
   "rail.less": "Menos · trilho do Dispositivo Vivo",
   "rail.details": "Detalhes · Dispositivo Vivo",
   "coach.firstHour": "Primeira hora · Dispositivo Vivo",
