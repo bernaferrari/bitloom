@@ -883,6 +883,8 @@ try {
     "apps/web/src/lib/livingClearWhyLawPrefixContract.test.ts",
     "apps/web/src/lib/supportFaqTestStructureAiHonestRowDepthContract.test.ts",
     "apps/web/src/lib/bossCoachSoftlockCapsuleLawPrefixContract.test.ts",
+    "apps/web/src/lib/supportFaqFactoryEmptyEndgameScaleDepthContract.test.ts",
+    "apps/web/src/lib/staticDeskPathClearCertLawPrefixContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

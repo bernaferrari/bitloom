@@ -28,7 +28,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "factory",
     q: "What are Living Device, Demand Dial, and Make Chip?",
-    a: "Living Device shows your board lamps as a display fabric. Demand Dial is optional pressure (empty sockets can look starved — invitation to scale, not a FOMO timer). Make Chip seals a working region into a reusable chip and arms stamp when you want width. After stamp, Wire connects ports so lamps light; double-click / Open chip guts edits the black box; Up returns to the parent fabric. CMOS depth (pMOS up / nMOS down) still lives inside sealed blocks — fight both paths ligados com força and Y goes X. Law: seal once, stamp width — do not redraw every column. Four-state lamps (0/1/X/Z) stay honest after stamp.",
+    a: "Living Device shows your board lamps as a display fabric. Demand Dial is optional pressure (empty sockets can look starved — invitation to scale, not a FOMO timer). Make Chip seals a working region into a black box; stamp width after seal once — ownership frontier. Four-state: 0/1 drive, X=fight, Z=silence still show on stamped instances. CMOS fight: pMOS/nMOS contention reads as X until one side wins. Seal once, stamp width, then Test structure. Support FAQ · hierarchy for Make Chip guts; testStructure for Predict → Why. Law: factory is optional scale on honest lamps.",
   },
   {
     id: "hierarchy",
@@ -98,14 +98,14 @@ const EN: SupportFaqItem[] = [
   {
     id: "emptyEndgame",
     q: "Spine done — now what on Living Device?",
-    a: "Teaching spine done is not the end — electives, architecture, free play, and Make Chip stamps stay open. Living Device factory still runs; Demand Dial is optional pressure / optional scale. First light and free-play physics entry stay available after spine clear. Transfer quizzes and delayed retrieval check depth later. Export a backup before long free-play campaigns. Softlock escape remains in Settings if a lab strand sticks. Achievements stay mastery-mapped, not loot. Support FAQ stays open for path choice and rescue. Law: spine complete opens the factory, not a credits wall.",
+    a: "Teaching spine done is not the end — electives, architecture, free play, and Make Chip stamps stay open. Living Device factory still runs; Demand Dial is optional pressure / optional scale, not a fail wall. First light still enforces physics on lamps. Backup before OS wipes; electives and Make Chip keep depth open. Opens the factory — not a credits wall. Support FAQ · pathChoice for architecture depth; progress for backup. Law: spine done opens the factory — lamps still decide.",
   },
 ];
 
 const PT: Record<SupportFaqId, { q: string; a: string }> = {
   factory: {
     q: "O que são Dispositivo Vivo, demanda e Make Chip?",
-    a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. O seletor de demanda é pressão opcional (soquetes vazios podem parecer famintos — convite a escalar, não timer de FOMO). Make Chip sela uma região que funciona num chip reutilizável e arma carimbo quando você quer largura. Depois do carimbo, Fio liga portas para as lâmpadas acenderem; clique duplo / Abrir entranhas edita a caixa-preta; Up volta ao tecido pai. Profundidade CMOS (pMOS sobe / nMOS desce) ainda vive dentro de blocos selados — brigue ambos os caminhos ligados com força e Y vira X. Lei: sele uma vez, carimbe largura — não redesenhe cada coluna. Lâmpadas de quatro estados (0/1/X/Z) continuam honestas após o carimbo.",
+    a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. Seletor de demanda é pressão opcional (soquetes vazios podem parecer famintos — convite a escalar, não timer de FOMO). Make Chip sela uma região que funciona num black box; carimbe largura depois de selar uma vez — fronteira de posse. Quatro estados: drive 0/1, X=briga, Z=silêncio ainda aparecem nas instâncias carimbadas. Briga CMOS: contenção pMOS/nMOS lê X até um lado vencer. Sele uma vez, carimbe largura, depois Testar estrutura. FAQ de Suporte · hierarchy para miolo do Make Chip; testStructure para Prever → Por quê?. Lei: fábrica é escala opcional em lâmpadas honestas.",
   },
   hierarchy: {
     q: "Hierarquia ou muro de portas planas no Dispositivo Vivo?",
@@ -161,7 +161,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora no Dispositivo Vivo?",
-    a: "Eixo de ensino concluído não é o fim — eletivas, arquitetura, free play e carimbos Make Chip ficam abertos. A fábrica do Dispositivo Vivo ainda roda; o seletor de demanda é pressão opcional / escala opcional. Primeira luz e entrada de física em free play ficam disponíveis após limpar o eixo. Quizzes de transferência e recuperação espaçada checam profundidade depois. Exporte backup antes de campanhas longas de free play. Escape de softlock continua em Ajustes se um fio de lab travar. Conquistas seguem mapeadas à maestria, não loot. O FAQ de Suporte fica aberto para escolha de caminho e resgate. Lei: eixo completo abre a fábrica, não uma parede de créditos.",
+    a: "Eixo de ensino feito não é o fim — eletivas, arquitetura, jogo livre e carimbos Make Chip ficam abertos. A fábrica do Dispositivo Vivo ainda roda; Seletor de demanda é pressão opcional / escala opcional, não parede de falha. Primeira luz ainda aplica física nas lâmpadas. Backup antes de limpeza de SO; eletivas e Make Chip mantêm profundidade aberta. Abre a fábrica — não é parede de créditos. FAQ de Suporte · pathChoice para profundidade de arquitetura; progress para backup. Lei: eixo feito abre a fábrica — lâmpadas ainda decidem.",
   },
 };
 
