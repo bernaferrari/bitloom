@@ -314,6 +314,7 @@ const tests = [
   "src/lib/livingSpineFailCoachContract.test.ts",
   "src/lib/deckPreflightLivingSpineContract.test.ts",
   "src/lib/supportFaqSoftlockBeatContract.test.ts",
+  "src/lib/stuckLabBeatCoachContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
   "src/lib/glossaryDepthContract.test.ts",

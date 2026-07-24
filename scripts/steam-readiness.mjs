@@ -675,6 +675,7 @@ try {
     "apps/web/src/lib/livingSpineFailCoachContract.test.ts",
     "apps/web/src/lib/deckPreflightLivingSpineContract.test.ts",
     "apps/web/src/lib/supportFaqSoftlockBeatContract.test.ts",
+    "apps/web/src/lib/stuckLabBeatCoachContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
     "apps/web/src/lib/srNorSpineContract.test.ts",
@@ -785,6 +786,28 @@ try {
   } else {
     warnings.push(
       `stranger-quality contracts ${softOk.length}/${softContracts.length} (missing ${softContracts
+        .filter((p) => !exists(p))
+        .map((p) => p.split("/").pop())
+        .join(", ")})`,
+    );
+  }
+
+  // Living-spine MIT softlock pack (coach coverage / freepass / CODE body / fail coaches)
+  const livingSpinePack = [
+    "apps/web/src/lib/livingSpineCoachCoverageContract.test.ts",
+    "apps/web/src/lib/livingSpineFailCoachContract.test.ts",
+    "apps/web/src/lib/livingPathEmptyFreepassContract.test.ts",
+    "apps/web/src/lib/codeLabBodyFreepassContract.test.ts",
+    "apps/web/src/lib/codeCoachFailI18nContract.test.ts",
+    "apps/web/src/lib/remainingSpineCoachContract.test.ts",
+    "apps/web/src/lib/softlockBeatTipContract.test.ts",
+  ];
+  const livingOk = livingSpinePack.filter((p) => exists(p));
+  if (livingOk.length === livingSpinePack.length) {
+    ok.push(`living-spine MIT softlock pack ${livingOk.length}/${livingSpinePack.length}`);
+  } else {
+    warnings.push(
+      `living-spine MIT softlock pack ${livingOk.length}/${livingSpinePack.length} (missing ${livingSpinePack
         .filter((p) => !exists(p))
         .map((p) => p.split("/").pop())
         .join(", ")})`,
