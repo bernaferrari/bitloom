@@ -50,8 +50,8 @@ describe("mission/path/rail/static-finale tips lead with Law/Lei on Living Devic
     expect(t("status.staticFinaleSubmit", "pt-BR")).toMatch(/apagado|Missão/i);
     expect(t("rail.backToQuest", "pt-BR")).toMatch(/Missão/i);
     expect(t("settings.mute", "pt-BR")).toMatch(/Silenciar|conclusão|lâmpadas/i);
-    expect(t("toast.beatCleared", "en")).toMatch(/^Beat \{beat\}\/\{beats\} complete/);
-    expect(t("toast.beatCleared", "pt-BR")).toMatch(/^Batida/);
+    expect(t("toast.beatCleared", "en")).toMatch(/^Law:.*Beat \{beat\}\/\{beats\} complete/);
+    expect(t("toast.beatCleared", "pt-BR")).toMatch(/^Lei:.*Batida/);
     expect(t("rail.labBeat", "pt-BR")).toMatch(/Batida/);
     expect(t("status.pathLogicCraft", "pt-BR")).toMatch(/Ofício lógico/);
   });

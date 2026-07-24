@@ -514,6 +514,8 @@ const tests = [
   "src/lib/pathUnlockIsaQuizFactoryLawPrefixContract.test.ts",
   "src/lib/supportFaqLanguageDeckPostCertDepthContract.test.ts",
   "src/lib/dockClearCoreSingleLawPrefixContract.test.ts",
+  "src/lib/supportFaqCrashPathFreePlayDepthContract.test.ts",
+  "src/lib/freePlayElectiveRunBeatLawPrefixContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",

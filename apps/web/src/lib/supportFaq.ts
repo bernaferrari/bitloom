@@ -53,7 +53,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "crash",
     q: "Studio crashed or froze on Living Device?",
-    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl; export a backup before hard reset. Oscillation and FSM compile fails leave fabric for Why/debug — do not wipe first. Restore seed from Mission if the board is nonsense. Softlock escape is last resort after Support FAQ rescue. Core lab path misses, static finale dark desks, closed-tool offline boards, and held-out quiz offline are lamp truth, not a crash. Predict → Test still applies after recover. Law: export before hard reset.",
+    a: "Retry first — Living Device board state is often still local. Desktop writes use atomic temp→rename; web keeps IndexedDB drafts. Download backup from Settings before OS wipes; crashes.jsonl helps support. Export before hard reset. Restore seed from Mission if the board is toast. Free play and electives still enforce physics after a crash — lamps are the honesty check, not the quest chrome. Core lab and closed-tool / static finale dark desks are curriculum pressure, not a softlock — escape the trap with Predict → Test, not a wipe. Oscillation and Why stay on the fabric. R runs sim; Esc pauses. If lamps stay dark after reload: wire pins, turn sim on, then Predict → Test. Support FAQ · softlock covers dark fabric; progress covers cloud vs local. AppID 0 / Steam pending never wipes sealed chips. Held-out quiz offline still wants export before hard reset. Law: crash is a process event — fabric truth survives when the write path held.",
   },
   {
     id: "exam",
@@ -73,7 +73,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "pathChoice",
     q: "What happens after the Gate-1 exam on Living Device?",
-    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — K-maps, De Morgan, and mux laws stay, then timing, hazards, datapath/cache/handshake stories — not a permanent lock-out of other paths. You can change later from Home / path picker; sealed chips and spine progress stay. Path choice is curriculum depth, not a paywall. Hardline still means Predict first on that path's labs. Support FAQ stays available on every path. Four-state lamps and Make Chip stamps still apply after you switch. Law: path is depth, not a wall.",
+    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — De Morgan, K-maps, mux, one-hot FSMs, single-cycle CPI≈1, datapath, cache AMAT, valid/ready handshake — path is depth, not a wall, and not a fail timer. After Gate-1 cert you can climb boolean → sequential → width → structure → RV → p1, or stay in Logic craft. Electives (Ring of three) and free play still run physics on lamps. ISA skin changes the lab lens, not the honesty engine. Make Chip / stamp still wants Predict → Test before seal. Sealed chips stay when you switch paths. Optional Demand Dial is pressure when you want it. Support FAQ · hierarchy for Make Chip pressure; climb-labs for the six-spin spine. Law: path choice is depth — lamps still decide.",
   },
   {
     id: "achievements",
@@ -125,7 +125,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   crash: {
     q: "Studio travou ou crashou no Dispositivo Vivo?",
-    a: "Tente de novo primeiro — o estado da placa do Dispositivo Vivo costuma continuar local. Desktop grava userData/crashes.jsonl; exporte backup antes de reset duro. Oscilação e falhas de compile FSM deixam o tecido para Por quê?/debug — não apague primeiro. Restaure a placa inicial na Missão se a placa estiver sem sentido. Escape de softlock é último recurso após o resgate do FAQ de Suporte. Erros de caminho do Lab central, finais estáticos apagados, placas offline de ferramenta fechada e quiz reservado offline são verdade das lâmpadas, não crash. Prever → Testar ainda vale após recuperar. Lei: exporte antes de reset duro.",
+    a: "Tente de novo primeiro — o estado da placa do Dispositivo Vivo costuma continuar local. Desktop grava com temp→rename atômico; web mantém rascunhos no IndexedDB. Baixe backup em Ajustes antes de limpeza de SO; crashes.jsonl ajuda o suporte. Exporte antes de hard reset. Restaure a semente na Missão se a placa morrer. Jogo livre e eletivas ainda aplicam física depois de um crash — lâmpadas são a checagem honesta, não o chrome da quest. Lab central e finais estáticos / ferramenta fechada com mesa escura são pressão de currículo, não softlock — saia da armadilha com Prever → Testar, não com wipe. Oscilação e Por quê? ficam no tecido. R roda a sim; Esc pausa. Se as lâmpadas ficarem apagadas após recarregar: ligue pinos, ligue a sim, depois Prever → Testar. FAQ de Suporte · softlock cobre tecido escuro; progress cobre nuvem vs local. AppID 0 / Steam pendente nunca apaga chips selados. Quiz held-out offline ainda pede exportar antes de hard reset. Lei: crash é evento de processo — a verdade do tecido sobrevive quando o caminho de gravação segurou.",
   },
   exam: {
     q: "Exame reprovado no Dispositivo Vivo?",
@@ -141,7 +141,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",
-    a: "Escolha um caminho de arquitetura (ou ofício lógico). Ele aprofunda labs do Dispositivo Vivo — K-maps, De Morgan e leis de mux ficam, depois timing, riscos, histórias de datapath/cache/handshake — não é trava permanente dos outros caminhos. Dá para mudar depois no Início / seletor de caminho; chips selados e progresso do eixo ficam. Escolha de caminho é profundidade de currículo, não paywall. Rígido ainda significa Prever primeiro nos labs daquele caminho. O FAQ de Suporte fica disponível em todo caminho. Lâmpadas de quatro estados e carimbos Make Chip ainda valem depois de trocar. Lei: caminho é profundidade, não parede.",
+    a: "Escolha um caminho de arquitetura (ou ofício lógico). Ele aprofunda labs do Dispositivo Vivo — De Morgan, mapas K, mux, FSMs one-hot, ciclo único CPI≈1, caminho de dados, cache AMAT, handshake valid/ready — caminho é profundidade, não parede, e não timer de falha. Depois do cert Gate-1 você pode subir boolean → sequencial → largura → estrutura → RV → p1, ou ficar no Ofício lógico. Eletivas (Anel de três) e jogo livre ainda rodam física nas lâmpadas. Skin de ISA muda a lente do lab, não o motor de honestidade. Make Chip / carimbo ainda quer Prever → Testar antes de selar. Chips selados ficam quando você troca de caminho. Seletor de demanda é pressão opcional quando você quiser. FAQ de Suporte · hierarchy para pressão de Make Chip; climb-labs para o eixo de seis giros. Lei: escolha de caminho é profundidade — lâmpadas ainda decidem.",
   },
   achievements: {
     q: "Conquistas precisam da Steam online no Dispositivo Vivo?",

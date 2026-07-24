@@ -9,16 +9,16 @@ import {
   currentStage,
 } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
+import { t } from "./i18n";
 
 describe("lab beat clear toast (MIT stranger pacing)", () => {
   it("exposes toast.beatCleared EN/PT with theme + Living Device chrome", () => {
-    const i18n = readFileSync(join(__dirname, "i18n.ts"), "utf8");
-    expect(i18n).toMatch(
-      /"toast\.beatCleared":\s*"Beat \{beat\}\/\{beats\} complete · \{theme\} · Living Device path"/,
-    );
-    expect(i18n).toMatch(
-      /"toast\.beatCleared":\s*"Batida \{beat\}\/\{beats\} concluída · \{theme\} · caminho do Dispositivo Vivo"/,
-    );
+    const en = t("toast.beatCleared", "en");
+    const pt = t("toast.beatCleared", "pt-BR");
+    expect(en).toMatch(/^Law:/);
+    expect(pt).toMatch(/^Lei:/);
+    expect(en).toMatch(/Beat \{beat\}\/\{beats\} complete · \{theme\} · Living Device path/);
+    expect(pt).toMatch(/Batida \{beat\}\/\{beats\} completa · \{theme\} · caminho do Dispositivo Vivo/);
   });
 
   it("wires labBeatProgress + labBeatHint theme on beat-boundary toast", () => {
