@@ -225,6 +225,8 @@ import { queueSteamUnlock, emptyStuck, noteMissionCheckFail, stuckThreshold, typ
 import {
   CODE_AND_SOLUTION,
   PLA_SOP_SOLUTION,
+  ADD2_SOLUTION,
+  MUTEX_LIGHT_SOLUTION,
   aluOrTextbookPlan,
   andBridgeSegments,
   andTextbookPlan,
@@ -253,6 +255,12 @@ import {
   counter2TextbookPlan,
   romLutTextbookPlan,
   memBitTextbookPlan,
+  trafficTextbookPlan,
+  needsTrafficAssemble,
+  jkFfTextbookPlan,
+  needsJkFfAssemble,
+  aluBitTextbookPlan,
+  needsAluBitAssemble,
   needsMemBitAssemble,
   dec24TextbookPlan,
   needsDec24Assemble,
@@ -11661,6 +11669,74 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       for (const w of plan.wires) addWire(binding, w);
                       setTool("select");
                       setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("Write-enable bit cell assembled", localeId())));
+
+                    } else if (mid === "sf.alu-bit") {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      let plan = aluBitTextbookPlan(comps);
+                      if (!plan) { setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy("A/B/OP and Y", localeId()))); return; }
+                      for (const p of plan.places) placeComponent(binding, p.typeId, { x: p.x, y: p.y });
+                      let comps2 = listComponents(binding).map((c) => ({
+                        id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
+                      plan = aluBitTextbookPlan(comps2);
+                      if (!plan) return;
+                      for (const w of plan.wires) addWire(binding, w);
+                      setTool("select");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("ALU bit slice assembled", localeId())));
+                    } else if (mid === "sf.jk-ff") {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      let plan = jkFfTextbookPlan(comps);
+                      if (!plan) { setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy("J/K/CLK and Q", localeId()))); return; }
+                      for (const p of plan.places) placeComponent(binding, p.typeId, { x: p.x, y: p.y });
+                      let comps2 = listComponents(binding).map((c) => ({
+                        id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
+                      plan = jkFfTextbookPlan(comps2);
+                      if (!plan) return;
+                      for (const w of plan.wires) addWire(binding, w);
+                      setTool("select");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("JK flip-flop assembled", localeId())));
+                    } else if (mid === "sf.traffic") {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      let plan = trafficTextbookPlan(comps);
+                      if (!plan) { setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy("Q0/Q1 and G/Y/R", localeId()))); return; }
+                      for (const p of plan.places) placeComponent(binding, p.typeId, { x: p.x, y: p.y });
+                      let comps2 = listComponents(binding).map((c) => ({
+                        id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
+                      plan = trafficTextbookPlan(comps2);
+                      if (!plan) return;
+                      for (const w of plan.wires) addWire(binding, w);
+                      setTool("select");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("Traffic lamps assembled", localeId())));
+                    } else if (mid === "sf.add2" || mid === "sf.mutex-light") {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      const code = listComponents(binding).find((c) => c.typeId === "C-CODE");
+                      const sol = mid === "sf.add2" ? ADD2_SOLUTION : MUTEX_LIGHT_SOLUTION;
+                      if (!code) {
+                        setStatus(t("status.codeMissingSeed", localeId()));
+                        return;
+                      }
+                      setComponentFields(binding, code.id as never, {
+                        code: sol,
+                        label: mid === "sf.add2" ? "ADD2" : "MUTEX",
+                      });
+                      setSelectedIds([code.id as string]);
+                      setInspectorTab("props");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy(mid === "sf.add2" ? "2-bit ripple written" : "One-hot SAFE written", localeId())));
 } else if (mid === "sf.mux21") {
                       if (!getPredictionLocked()) {
                         setPredDraft({ Y: "0" });

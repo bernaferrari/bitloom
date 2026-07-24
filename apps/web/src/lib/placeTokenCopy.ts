@@ -15,6 +15,11 @@ const WHAT_PT: Record<string, string> = {
   "2-bit counter assembled": "Contador de 2 bits montado",
   "XOR LUT assembled": "LUT XOR montada",
   "Write-enable bit cell assembled": "Célula de bit com WE montada",
+  "One-hot SAFE written": "SAFE one-hot escrito",
+  "2-bit ripple written": "Ripple de 2 bits escrito",
+  "Traffic lamps assembled": "Lâmpadas de tráfego montadas",
+  "JK flip-flop assembled": "Flip-flop JK montado",
+  "ALU bit slice assembled": "Fatia ALU de 1 bit montada",
   "2-to-4 decoder assembled": "Decodificador 2-para-4 montado",
   "Priority encoder assembled": "Codificador de prioridade montado",
   "Seq-10 detector assembled": "Detector seq-10 montado",
@@ -65,6 +70,8 @@ const WHAT_PT: Record<string, string> = {
 };
 
 const LABELS_PT: Record<string, string> = {
+  "Q0/Q1 and G/Y/R": "Q0/Q1 e G/Y/R",
+  "J/K/CLK and Q": "J/K/CLK e Q",
   "D/WE/CLK and Q": "D/WE/CLK e Q",
   "A/B and Y0..Y3": "A/B e Y0..Y3",
   "A/B and Y1/Y0/V": "A/B e Y1/Y0/V",
