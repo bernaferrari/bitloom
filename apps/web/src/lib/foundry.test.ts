@@ -1730,7 +1730,7 @@ it("nextLabPathStep walks boolean lab", () => {
     const cert = [...CERTIFICATION_CAPSULE_IDS];
     expect(nextLabPathStep(cert)).toBe("sf.alu-or");
     expect(nextLabPathStep([...cert, "sf.alu-or"], "sf.alu-or")).toBe("sf.kmap2");
-    expect(nextLabPathStep([...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.shift2"])).not.toBe("sf.alu-or");
+    expect(nextLabPathStep([...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.shift2"])).not.toBe("sf.alu-or");
   });
 
   it("pipeline stage includes CPI reflection", () => {

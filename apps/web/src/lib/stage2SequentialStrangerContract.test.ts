@@ -19,6 +19,7 @@ const stage1Done = [
   "sf.or-cover",
   "sf.kmap2",
   "sf.pla-sop",
+  "sf.pri-enc",
   "sf.shift2",
 ];
 

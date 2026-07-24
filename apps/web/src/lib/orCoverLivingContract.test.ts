@@ -18,6 +18,7 @@ describe("living OR-cover before K-map desk (MIT boolean pedagogy)", () => {
       "sf.or-cover",
       "sf.kmap2",
       "sf.pla-sop",
+      "sf.pri-enc",
       "sf.shift2",
     ]);
     expect(st.requiredIds).toContain("sf.or-cover");

@@ -22,6 +22,7 @@ const seqPath = [
   "sf.or-cover",
   "sf.kmap2",
   "sf.pla-sop",
+  "sf.pri-enc",
   "sf.shift2",
   "sf.counter4",
   "sf.gray2",

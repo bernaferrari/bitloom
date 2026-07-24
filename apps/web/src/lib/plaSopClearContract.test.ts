@@ -72,6 +72,6 @@ describe("sf.pla-sop majority clear", () => {
         [...CERTIFICATION_CAPSULE_IDS, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop"],
         "sf.pla-sop",
       ),
-    ).toBe("sf.shift2");
+    ).toBe("sf.pri-enc");
   });
 });
