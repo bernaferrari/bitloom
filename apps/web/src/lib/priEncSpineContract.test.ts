@@ -13,7 +13,7 @@ const prior = [
 ];
 
 describe("living pri-enc on boolean spine (MIT interrupt pedagogy)", () => {
-  it("places priority encoder after PLA majority and before shift2 boss", () => {
+  it("places priority encoder after PLA majority and before decode + shift", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "boolean")!;
     expect(st.labPath).toEqual([
       "sf.alu-or",
@@ -21,13 +21,14 @@ describe("living pri-enc on boolean spine (MIT interrupt pedagogy)", () => {
       "sf.kmap2",
       "sf.pla-sop",
       "sf.pri-enc",
+      "sf.dec24",
       "sf.shift2",
     ]);
     expect(st.requiredIds).toContain("sf.pri-enc");
     expect(st.bossId).toBe("sf.shift2");
     expect(nextLabPathStep(prior, "sf.pla-sop")).toBe("sf.pri-enc");
     expect(nextLabPathStep([...prior, "sf.pri-enc"], "sf.pri-enc")).toBe(
-      "sf.shift2",
+      "sf.dec24",
     );
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.pri-enc")!;

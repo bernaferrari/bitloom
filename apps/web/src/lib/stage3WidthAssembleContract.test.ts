@@ -73,7 +73,7 @@ describe("stage-3 width stranger coaches", () => {
   // width required starts with alu-bit
 
       ...CERTIFICATION_CAPSULE_IDS,
-      "sf.alu-or","sf.or-cover","sf.kmap2","sf.pla-sop","sf.pri-enc","sf.shift2",
+      "sf.alu-or","sf.or-cover","sf.kmap2","sf.pla-sop","sf.pri-enc","sf.dec24","sf.shift2",
       "sf.counter4","sf.gray2","sf.edge-rise", "sf.traffic","sf.mutex-light","sf.seq-10","sf.fsm-toggle","sf.setup-live","sf.setup-hold","sf.two-ff","sf.uart-shift",
       "sf.alu-bit","sf.alu-w4","sf.add2","sf.add-w4","sf.reg-w4",
     ];

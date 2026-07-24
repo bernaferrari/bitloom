@@ -44,8 +44,8 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     index: 1,
     title: "Boolean craft",
     blurb: "Mux, SOP/PLA, K-map, shifts — clean combinational thinking. Make Chip when a slice is reusable on Living Device.",
-    narrative: "Lab 1 — From select to cover: build an ALU mux (XOR/OR), simplify with a K-map, implement majority as PLA/SOP, priority-encode requests, then a mux shift. One story: control a function, then compress logic, then steer bits on Living Device. Wire the simplified OR cover on Living Device before the K-map desk.",
-    labPath: ["sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.shift2"],
+    narrative: "Lab 1 — From select to cover: build an ALU mux (XOR/OR), simplify with a K-map, implement majority as PLA/SOP, priority-encode requests, 2-to-4 decode one-hot lines, then a mux shift. One story: control a function, then compress logic, then steer bits on Living Device. Wire the simplified OR cover on Living Device before the K-map desk.",
+    labPath: ["sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.shift2"],
     bossId: "sf.shift2",
     capsuleIds: [
       "sf.alu-bit",
@@ -61,7 +61,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
       "sf.cmp-eq",
       "sf.code-and",
     ],
-    requiredIds: ["sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.shift2"],
+    requiredIds: ["sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.shift2"],
   },
   {
     id: "sequential",

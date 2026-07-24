@@ -26,7 +26,7 @@ describe("stageClearEvent unlock title i18n", () => {
     }
     // Prefer a real clear if available via boolean lab spine
     const cert = [...CERTIFICATION_CAPSULE_IDS];
-    const afterBool = [...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.shift2"];
+    const afterBool = [...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.shift2"];
     const clear = stageClearEvent(cert, afterBool, "en");
     const clearPt = stageClearEvent(cert, afterBool, "pt-BR");
     if (clear && clearPt && clear.unlockedTitles.length) {

@@ -10,7 +10,7 @@ import {
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
 const cert = [...CERTIFICATION_CAPSULE_IDS];
-const boolDone = [...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.shift2"];
+const boolDone = [...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.shift2"];
 
 function W(id: string, pts: number[]) {
   return { id, points: pts };

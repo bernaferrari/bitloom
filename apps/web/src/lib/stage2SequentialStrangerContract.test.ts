@@ -20,6 +20,7 @@ const stage1Done = [
   "sf.kmap2",
   "sf.pla-sop",
   "sf.pri-enc",
+  "sf.dec24",
   "sf.shift2",
 ];
 
