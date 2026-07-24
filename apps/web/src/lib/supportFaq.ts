@@ -43,7 +43,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "testStructure",
     q: "Stuck on Test structure on Living Device?",
-    a: "Predict first — lock the first row, then Test structure. Fail toasts name the MIT coach (mission) and Why on the miss. One failing row is enough to learn; over-budget width is a Make Chip invitation, not a fail wall. Living Device lamps stay the truth after Test. Softlock rescue and Restore seed stay available if the board sticks. Support FAQ stays open mid-lab. Four-state lamps (0/1/X/Z) stay honest — X=fight, Z=silence. Law: one honest row beats a green wash.",
+    a: "Predict first — lock the first row, then Test structure. Fail toasts name the MIT coach (mission) and Why on the miss. One failing row is enough to learn; over-budget width is a Make Chip invitation, not a fail wall. Living Device lamps stay the truth after Test — including glitch/hazard misses and four-state X=fight / Z=silence. Softlock rescue and Restore seed stay available if the board sticks. Support FAQ stays open mid-lab. Law: one honest row beats a green wash.",
   },
   {
     id: "progress",
@@ -68,7 +68,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "mit",
     q: "Is this official MIT software on Living Device?",
-    a: "No. Not MIT problem sets. Signal Foundry aligns with public 6.1910-style topics on Living Device labs — combinational laws, sequential timing (setup/hold), hierarchy/Make Chip, and Predict → Test honesty — not a copy of MIT problem sets. Fail maps name domains to re-lab; transfer quizzes check depth later. Softlock escape and Support FAQ stay available. Four-state X=fight / Z=silence still apply. Law: MIT-aligned laws, original boards.",
+    a: "No. Not MIT problem sets. Signal Foundry aligns with public 6.1910-style topics on Living Device labs — combinational laws, Karnaugh/minterm covers, static-1 hazards and glitches, sequential timing (setup/hold), hierarchy/Make Chip, pipeline hazards priced in CPI, and Predict → Test honesty — not a copy of MIT problem sets. Fail maps name domains to re-lab; transfer quizzes check depth later. Softlock escape and Support FAQ stay available. Four-state X=fight / Z=silence still apply. Law: MIT-aligned laws, original boards.",
   },
   {
     id: "pathChoice",
@@ -117,7 +117,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   testStructure: {
     q: "Travado em Testar estrutura no Dispositivo Vivo?",
-    a: "Prever primeiro — trave a primeira linha, depois Teste estrutura. Toasts de falha nomeiam o coach MIT (missão) e Por quê? no erro. Uma linha falhando basta para aprender; largura acima do orçamento é convite Make Chip, não parede de falha. Lâmpadas do Dispositivo Vivo continuam a verdade após o Teste. Resgate de softlock e Restaurar placa inicial ficam disponíveis se a placa travar. O FAQ de Suporte fica aberto no meio do lab. Lâmpadas de quatro estados (0/1/X/Z) ficam honestas — X=briga, Z=silêncio. Lei: uma linha honesta vence um verde lavado.",
+    a: "Prever primeiro — trave a primeira linha, depois Teste estrutura. Toasts de falha nomeiam o coach MIT (missão) e Por quê? no erro. Uma linha falhando basta para aprender; largura acima do orçamento é convite Make Chip, não parede de falha. Lâmpadas do Dispositivo Vivo continuam a verdade após o Teste — inclusive erros de glitch/hazard e quatro estados X=briga / Z=silêncio. Resgate de softlock e Restaurar placa inicial ficam disponíveis se a placa travar. O FAQ de Suporte fica aberto no meio do lab. Lei: uma linha honesta vence um verde lavado.",
   },
   progress: {
     q: "Progresso sumiu no Dispositivo Vivo?",
@@ -137,7 +137,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   mit: {
     q: "Isto é software oficial do MIT no Dispositivo Vivo?",
-    a: "Não. Não é lista MIT. O Signal Foundry alinha com tópicos públicos estilo 6.1910 nos labs do Dispositivo Vivo — leis combinacionais, timing sequencial (setup/hold), hierarquia/Make Chip e honestidade Prever → Testar — não é cópia de listas MIT. Mapas de falha nomeiam domínios para re-lab; quizzes de transferência checam profundidade depois. Escape de softlock e FAQ de Suporte ficam disponíveis. Quatro estados X=briga / Z=silêncio ainda valem. Lei: leis alinhadas ao MIT, placas originais.",
+    a: "Não. Não é lista MIT. O Signal Foundry alinha com tópicos públicos estilo 6.1910 nos labs do Dispositivo Vivo — leis combinacionais, coberturas Karnaugh/minterm, hazards static-1 e glitches, timing sequencial (setup/hold), hierarquia/Make Chip, hazards de pipeline precificados em CPI e honestidade Prever → Testar — não é cópia de listas MIT. Mapas de falha nomeiam domínios para re-lab; quizzes de transferência checam profundidade depois. Escape de softlock e FAQ de Suporte ficam disponíveis. Quatro estados X=briga / Z=silêncio ainda valem. Lei: leis alinhadas ao MIT, placas originais.",
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",
