@@ -66,6 +66,7 @@ export type MessageKey =
   | "chrome.controllerTipSupport"
   | "pause.tipGoal"
   | "pause.tipBlurb"
+  | "pause.tipSupport"
   | "quit.tipGoal"
   | "quit.tipBlurb"
   | "quit.tipSupport"
@@ -610,6 +611,7 @@ export type MessageKey =
   | "empty.insideChipBlurb"
   | "empty.newBoard"
   | "empty.newBoardBody"
+  | "empty.boardSupport"
   | "empty.thinkingDesk"
   | "empty.thinkingBody"
     | "research.title"
@@ -3507,6 +3509,7 @@ const en: Record<MessageKey, string> = {
   "spine.labPathSupport": "Support FAQ · lab path on Living Device",
   "studio.fsmPhotoBlurb": "Your 2014 Logisim FSM photo → bubbles + table here, gates emitted for you. Import stuck? Support FAQ · Share → Logisim report. Living Device still enforces the laws.",
   "pause.tipBlurb": "Resume → Predict → wire → Test → Make Chip when the law is reusable. Settings holds Support FAQ for softlocks. Living Device stays the lamp truth.",
+  "pause.tipSupport": "Support FAQ · pause menu on Living Device",
   "quiz.supportTipBlurb": "Home → Support FAQ (#support) covers exam retries, softlocks, and MIT honesty — Living Device labs stay open.",
   "exam.delayedTipBlurb": "MIT-style mastery waits on purpose — not FOMO. Keep building Living Device labs; the delayed check proves retention after spacing. Support FAQ if the wait confuses.",
   "exam.delayedSupport": "Support FAQ · delayed retrieval on Living Device",
@@ -3517,7 +3520,8 @@ const en: Record<MessageKey, string> = {
   "status.noSeedModule": "No seed for this chip · open guts on Living Device hierarchy",
   "status.codeMissingSeed": "CODE block missing — restore seed · Living Device needs the scaffold",
   "status.plaMissingSeed": "PLA CODE block missing — restore seed · Living Device needs the scaffold",
-  "empty.newBoardBody": "Drag parts from the left. Press W, wire pin-to-pin until Living Device lamps move.",
+  "empty.newBoardBody": "Drag parts from the left. Press W, wire pin-to-pin until Living Device lamps move. MIT loop: place → wire → predict → test.",
+  "empty.boardSupport": "Support FAQ · empty board on Living Device",
   "empty.newBoardWire": "and connect pin to pin — Living Device mirrors the lamps.",
   "coach.placeStarter": "Place starter for Living Device scaffold",
   "coach.seedRescueSupport": "Support FAQ · Living Device empty-board rescue",
@@ -5473,6 +5477,7 @@ const ptBR: Record<MessageKey, string> = {
   "spine.labPathSupport": "FAQ de Suporte · caminho de lab no Dispositivo Vivo",
   "studio.fsmPhotoBlurb": "Sua foto de FSM do Logisim 2014 → bolhas + tabela aqui, portas emitidas para você. Importação travou? FAQ de Suporte · Compartilhar → relatório Logisim. O Dispositivo Vivo ainda impõe as leis.",
   "pause.tipBlurb": "Retome → Preveja → ligue → Teste → Make Chip quando a lei for reutilizável. Ajustes tem o FAQ de Suporte para softlocks. O Dispositivo Vivo continua a verdade da lâmpada.",
+  "pause.tipSupport": "FAQ de Suporte · menu de pausa no Dispositivo Vivo",
   "quiz.supportTipBlurb": "Início → FAQ de Suporte (#support) cobre refazer a prova, softlocks e honestidade MIT — labs do Dispositivo Vivo continuam abertos.",
   "exam.delayedTipBlurb": "Maestria estilo MIT espera de propósito — não é FOMO. Continue nos labs do Dispositivo Vivo; a checagem atrasada prova retenção após o espaçamento. FAQ de Suporte se a espera confundir.",
   "exam.delayedSupport": "FAQ de Suporte · recuperação espaçada no Dispositivo Vivo",
@@ -5483,7 +5488,8 @@ const ptBR: Record<MessageKey, string> = {
   "status.noSeedModule": "Sem seed/módulo para este chip · abra as entranhas na hierarquia do Dispositivo Vivo",
   "status.codeMissingSeed": "Bloco CODE ausente — restaure a semente · o Dispositivo Vivo precisa do andaime",
   "status.plaMissingSeed": "Bloco CODE PLA ausente — restaure a semente · o Dispositivo Vivo precisa do andaime",
-  "empty.newBoardBody": "Arraste peças da esquerda. Aperte W e ligue pino a pino até as lâmpadas do Dispositivo Vivo mexerem.",
+  "empty.newBoardBody": "Arraste peças da esquerda. Pressione W, ligue pino a pino até as lâmpadas do Dispositivo Vivo se moverem. Loop MIT: colocar → fio → prever → testar.",
+  "empty.boardSupport": "FAQ de Suporte · placa vazia no Dispositivo Vivo",
   "empty.newBoardWire": "e ligue pino a pino — o Dispositivo Vivo espelha as lâmpadas.",
   "coach.placeStarter": "Coloque a placa inicial do esqueleto do Dispositivo Vivo",
   "coach.seedRescueSupport": "FAQ de Suporte · resgate de placa vazia no Dispositivo Vivo",

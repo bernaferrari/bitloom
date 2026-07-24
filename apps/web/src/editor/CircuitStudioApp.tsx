@@ -10066,6 +10066,34 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                           ← {t("module.up", localeId())}
                         </Button>
                       </Show>
+                      <button
+                        type="button"
+                        class="cs-btn cs-btn--xs mt-2 w-full"
+                        data-board-empty-support-faq
+                        onClick={() => {
+                          setSettingsSupportOpen(true);
+                          setSettingsOpen(true);
+                          setStatus(t("status.openSupportFaq", localeId()));
+                          queueMicrotask(() => {
+                            try {
+                              document
+                                .querySelector<HTMLElement>("[data-settings-support]")
+                                ?.scrollIntoView({ block: "nearest" });
+                              document
+                                .querySelector<HTMLElement>(
+                                  moduleStack().length > 0
+                                    ? '[data-support-faq="hierarchy"]'
+                                    : '[data-support-faq="softlock"]',
+                                )
+                                ?.scrollIntoView({ block: "nearest" });
+                            } catch {
+                              /* */
+                            }
+                          });
+                        }}
+                      >
+                        {t("empty.boardSupport", localeId())}
+                      </button>
                     </>
                   }
                 >
@@ -14181,6 +14209,31 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   <div class="opacity-85" data-pause-tip-blurb>
                     {t("pause.tipBlurb", localeId())}
                   </div>
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--xs mt-1.5 w-full"
+                    data-pause-tip-support-faq
+                    onClick={() => {
+                      setPausedStudio(false);
+                      setSettingsSupportOpen(true);
+                      setSettingsOpen(true);
+                      setStatus(t("status.openSupportFaq", localeId()));
+                      queueMicrotask(() => {
+                        try {
+                          document
+                            .querySelector<HTMLElement>("[data-settings-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                          document
+                            .querySelector<HTMLElement>('[data-support-faq="softlock"]')
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      });
+                    }}
+                  >
+                    {t("pause.tipSupport", localeId())}
+                  </button>
                 </div>
                 <div class="mt-4 flex flex-col gap-2">
                   <button
