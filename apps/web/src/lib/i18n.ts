@@ -73,8 +73,10 @@ export type MessageKey =
   | "why.emptyTip"
   | "exam.delayedTipGoal"
   | "exam.delayedTipBlurb"
+  | "exam.delayedSupport"
   | "volt.tipGoal"
   | "volt.tipBlurb"
+  | "volt.panelSupport"
   | "quiz.modeExamGoal"
   | "quiz.modeExamBlurb"
   | "quiz.modeDelayedGoal"
@@ -86,6 +88,7 @@ export type MessageKey =
   | "quiz.modePracticeBlurb"
   | "exam.tipPracticeGoal"
   | "exam.tipExamGoal"
+  | "exam.panelSupport"
   | "exam.tipPracticeBlurb"
   | "exam.tipExamBlurb"
   | "exam.resultPassGoal"
@@ -861,6 +864,7 @@ export type MessageKey =
   | "canvas.paletteP0"
   | "canvas.tipEmptyInside"
   | "canvas.tipEmpty"
+  | "canvas.emptySupport"
   | "coach.liveFaceTip"
   | "coach.dockTitle"
   | "coach.tab.seq"
@@ -1939,6 +1943,7 @@ const en: Record<MessageKey, string> = {
   "exam.delayedTipGoal": 'Spaced retrieval is the exam · Living Device offline on purpose',
   "volt.tipGoal": 'Valid levels ≠ ideal 0/1 · Living Device rails',
   "volt.tipBlurb": 'Sweep Vin on Living Device depth. Watch Vout, noise margins, and which FET path is on. Real gates fail in the gray band — lamp truth needs legal levels.',
+  "volt.panelSupport": "Support FAQ · voltage levels on Living Device",
   "quiz.modeExamGoal": 'Closed-book Gate-1 exam · Living Device offline on purpose',
   "quiz.modeExamBlurb": 'No board peek. Reason from truth tables and timing, then submit under the clock. Living Device stays dark until you return to lab.',
   "quiz.modeDelayedGoal": 'Spaced retrieval check · Living Device offline on purpose',
@@ -1946,6 +1951,7 @@ const en: Record<MessageKey, string> = {
   "quiz.modePracticeGoal": 'Open practice · Living Device labs stay the honesty check',
   "exam.tipPracticeGoal": 'Practice = diagnose weak domains · rebuild on Living Device',
   "exam.tipExamGoal": 'Closed-book exam = commit under time · Living Device offline on purpose',
+  "exam.panelSupport": "Support FAQ · exam modes on Living Device",
   "exam.tipExamBlurb": 'No board peek. Reason from first principles — truth tables, timing, and encoding — then submit. Living Device labs stay open after.',
   "exam.resultFailGoal": 'Fail is a map, not a wall · Living Device labs stay open',
   "layers.tip": 'Ghost other layers to focus a bus slice on Living Device. Layers organize drawing — they do not change simulation connectivity.',
@@ -2504,6 +2510,7 @@ const en: Record<MessageKey, string> = {
   "canvas.tipSelect": 'Select: drag to move · double-click opens props or chip guts · Living Device stays lit',
   "canvas.tipPalette": 'Pick a part, then click the board. Prefer labeled I/O first — MIT boards start with ports, then gates. Lamps feed the Living Device.',
   "canvas.tipEmpty": 'Empty root board — place I/O from the palette, then gates, then wire pin-to-pin. Living Device mirrors board lamps. Predict before Test.',
+  "canvas.emptySupport": "Support FAQ · empty board on Living Device",
   "canvas.tipEmptyInside": "Inside a chip — empty black-box board. Place ports and gates here, not root I/O. Up returns to parent Living Device fabric.",
   "canvas.paletteP0": "P0 gates & I/O · Living Device starters",
   "canvas.probesTitle": "Probes · Living Device nets",
@@ -3404,6 +3411,7 @@ const en: Record<MessageKey, string> = {
   "pause.tipBlurb": "Resume → Predict → wire → Test → Make Chip when the law is reusable. Settings holds Support FAQ for softlocks. Living Device stays the lamp truth.",
   "quiz.supportTipBlurb": "Home → Support FAQ (#support) covers exam retries, softlocks, and MIT honesty — Living Device labs stay open.",
   "exam.delayedTipBlurb": "MIT-style mastery waits on purpose — not FOMO. Keep building Living Device labs; the delayed check proves retention after spacing. Support FAQ if the wait confuses.",
+  "exam.delayedSupport": "Support FAQ · delayed retrieval on Living Device",
   "coach.placeSeed": "Place the lab seed so Predict → Test is fair on Living Device. You can still rebuild from scratch after.",
   "status.seedApplyFailed": "Could not apply Living Device lab seed — try Restore seed or Support FAQ",
   "coach.seed100": "Seed 100 · Living Device",
@@ -3847,6 +3855,7 @@ const ptBR: Record<MessageKey, string> = {
   "exam.delayedTipGoal": "Recuperação espaçada é o exame · Dispositivo Vivo offline de propósito",
   "volt.tipGoal": "Níveis válidos ≠ símbolos ideais 0/1 · trilhos do Dispositivo Vivo",
   "volt.tipBlurb": "Varra Vin na profundidade do Dispositivo Vivo. Veja Vout, margens de ruído e qual caminho FET está on. Portas reais falham na faixa cinza — a lâmpada exige níveis legais.",
+  "volt.panelSupport": "FAQ de Suporte · níveis de tensão no Dispositivo Vivo",
   "quiz.modeExamGoal": "Prova Portão 1 de livro fechado · Dispositivo Vivo offline de propósito",
   "quiz.modeExamBlurb": "Sem espiar a placa. Raciocine com tabelas-verdade e timing e envie no relógio. O Dispositivo Vivo fica apagado até voltar ao lab.",
   "quiz.modeDelayedGoal": "Checagem de recuperação espaçada · Dispositivo Vivo offline de propósito",
@@ -3854,6 +3863,7 @@ const ptBR: Record<MessageKey, string> = {
   "quiz.modePracticeGoal": "Abrir prática · labs do Dispositivo Vivo continuam a checagem honesta",
   "exam.tipPracticeGoal": "Prática = diagnosticar domínios fracos · reconstrua no Dispositivo Vivo",
   "exam.tipExamGoal": "Prova de livro fechado = compromisso no relógio · Dispositivo Vivo offline de propósito",
+  "exam.panelSupport": "FAQ de Suporte · modos de exame no Dispositivo Vivo",
   "exam.tipExamBlurb": "Sem espiar a placa. Raciocine por primeiros princípios — tabelas-verdade, timing e encoding — e envie. Labs do Dispositivo Vivo ficam abertos depois.",
   "exam.resultFailGoal": "Falha é mapa, não muro · labs do Dispositivo Vivo continuam abertos",
   "layers.tip": "Ghost outras camadas para focar um fatia do barramento no Dispositivo Vivo. Camadas organizam o desenho — não mudam a conectividade da simulação.",
@@ -4411,6 +4421,7 @@ const ptBR: Record<MessageKey, string> = {
   "canvas.tipSelect": "Selecionar: arraste para mover · clique duplo abre props ou entranhas do chip · o Dispositivo Vivo continua aceso",
   "canvas.tipPalette": "Escolha uma peça e clique na placa. Prefira E/S rotulada primeiro — placas MIT começam com portas, depois gates. Lâmpadas alimentam o Dispositivo Vivo.",
   "canvas.tipEmpty": "Placa raiz vazia — coloque I/O na paleta, depois portas, depois fio pino a pino. O Dispositivo Vivo espelha as lâmpadas. Preveja antes de Testar.",
+  "canvas.emptySupport": "FAQ de Suporte · placa vazia no Dispositivo Vivo",
   "canvas.tipEmptyInside": "Dentro de um chip — placa caixa-preta vazia. Coloque pinos e portas lógicas aqui, não I/O da raiz. Subir volta ao tecido pai do Dispositivo Vivo.",
   "canvas.paletteP0": "Portas e I/O P0 · starters do Dispositivo Vivo",
   "canvas.probesTitle": "Sondas · nets do Dispositivo Vivo",
@@ -5312,6 +5323,7 @@ const ptBR: Record<MessageKey, string> = {
   "pause.tipBlurb": "Retome → Preveja → ligue → Teste → Make Chip quando a lei for reutilizável. Ajustes tem o FAQ de Suporte para softlocks. O Dispositivo Vivo continua a verdade da lâmpada.",
   "quiz.supportTipBlurb": "Início → FAQ de Suporte (#support) cobre refazer a prova, softlocks e honestidade MIT — labs do Dispositivo Vivo continuam abertos.",
   "exam.delayedTipBlurb": "Maestria estilo MIT espera de propósito — não é FOMO. Continue nos labs do Dispositivo Vivo; a checagem atrasada prova retenção após o espaçamento. FAQ de Suporte se a espera confundir.",
+  "exam.delayedSupport": "FAQ de Suporte · recuperação espaçada no Dispositivo Vivo",
   "coach.placeSeed": "Coloque a base do lab para Prever → Testar ser justo no Dispositivo Vivo. Ainda dá para remontar do zero depois.",
   "status.seedApplyFailed": "Não foi possível aplicar a placa inicial do Dispositivo Vivo — tente Restaurar placa inicial ou FAQ de Suporte",
   "coach.seed100": "Placa inicial 100 · Dispositivo Vivo",

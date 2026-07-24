@@ -513,8 +513,20 @@ export function CircuitCanvas(props: CircuitCanvasProps) {
               class="pointer-events-none absolute inset-0 z-10 flex items-start justify-center p-4"
               data-canvas-empty-tip
             >
-              <div class="rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-[11px] leading-snug text-sky-50/95 shadow-lg">
-                {t("canvas.tipEmpty", localeId())}
+              <div class="pointer-events-auto rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-[11px] leading-snug text-sky-50/95 shadow-lg">
+                <p>{t("canvas.tipEmpty", localeId())}</p>
+                <button
+                  type="button"
+                  class="cs-btn cs-btn--xs mt-1.5 w-full"
+                  data-canvas-empty-support-faq
+                  onClick={() => {
+                    window.dispatchEvent(
+                      new CustomEvent("cs:open-support", { detail: { topic: "softlock" } }),
+                    );
+                  }}
+                >
+                  {t("canvas.emptySupport", localeId())}
+                </button>
               </div>
             </div>
           </Show>

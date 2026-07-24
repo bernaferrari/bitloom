@@ -344,6 +344,18 @@ return (
               ? t("exam.tipPracticeBlurb", localeId())
               : t("exam.tipExamBlurb", localeId())}
           </div>
+          <button
+            type="button"
+            class="cs-btn cs-btn--xs mt-1.5 w-full"
+            data-exam-tip-support-faq
+            onClick={() => {
+              window.dispatchEvent(
+                new CustomEvent("cs:open-support", { detail: { topic: "exam" } }),
+              );
+            }}
+          >
+            {t("exam.panelSupport", localeId())}
+          </button>
         </div>
       <Show when={!!bootDraft && !examSummary()}>
         <div
@@ -380,6 +392,18 @@ return (
             <div class="opacity-85" data-delayed-tip-blurb>
               {t("exam.delayedTipBlurb", localeId())}
             </div>
+            <button
+              type="button"
+              class="cs-btn cs-btn--xs mt-1.5 w-full"
+              data-delayed-tip-support-faq
+              onClick={() => {
+                window.dispatchEvent(
+                  new CustomEvent("cs:open-support", { detail: { topic: "exam" } }),
+                );
+              }}
+            >
+              {t("exam.delayedSupport", localeId())}
+            </button>
           </div>
           <div class="mt-2 font-mono text-[11px] text-amber-100/90" data-delayed-countdown>
             {delayedStatus() === "locked_no_cert"
@@ -622,6 +646,18 @@ export function VoltagePanel() {
         <div class="opacity-85" data-voltage-tip-blurb>
           {t("volt.tipBlurb", localeId())}
         </div>
+        <button
+          type="button"
+          class="cs-btn cs-btn--xs mt-1.5 w-full"
+          data-voltage-tip-support-faq
+          onClick={() => {
+            window.dispatchEvent(
+              new CustomEvent("cs:open-support", { detail: { topic: "hierarchy" } }),
+            );
+          }}
+        >
+          {t("volt.panelSupport", localeId())}
+        </button>
       </div>
       <div class="flex gap-2">
         <button
