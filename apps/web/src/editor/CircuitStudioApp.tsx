@@ -119,7 +119,7 @@ import { coachToastCopy } from "../lib/coachToastCopy";
 import { syllabusSummary, hoursForMission, pathHoursLabel } from "../lib/syllabusHours";
 import { glossaryTermsIn, glossaryEntryCopy } from "../lib/glossary";
 import { missingSkillPrereqs, relatedMissionLinks } from "../lib/prereqs";
-import { capsuleLockedReason, capsuleTitle, CURRICULUM_STAGES, remainingRequiredInCurrentStage, spineProgressLine, stageClearEvent, stageProgressSummary, currentStage, nextLabPathStep, firstLabPathStep, highestClearedStageIndex,
+import { capsuleLockedReason, capsuleTitle, CURRICULUM_STAGES, remainingRequiredInCurrentStage, spineProgressLine, stageClearEvent, stageProgressSummary, currentStage, nextLabPathStep, firstLabPathStep, highestClearedStageIndex, labBeatProgress,
   teachingSpineComplete} from "../lib/curriculumStages";
 import { stageCopy } from "../lib/stageCopy";
 import { MASTERY_DIMS } from "../lib/foundryCurriculum";
@@ -3197,6 +3197,28 @@ function buildNetlist(): Netlist | null {
           setStageToastNextId(null);
           setStageToastUnlocks([]);
         }, 8000);
+      } else {
+        // MIT lab-beat pacing: celebrate when a beat boundary clears without a full stage flip
+        const beforeBeat = labBeatProgress(currentStage(before), before);
+        const afterBeat = labBeatProgress(currentStage(prog.completed), prog.completed);
+        if (
+          beforeBeat &&
+          afterBeat &&
+          afterBeat.beat > beforeBeat.beat &&
+          !stageToast()
+        ) {
+          const beatMsg = t("toast.beatCleared", localeId())
+            .replace("{beat}", String(beforeBeat.beat))
+            .replace("{beats}", String(beforeBeat.beats));
+          setStageToast(beatMsg);
+          setStageToastUnlocks([]);
+          setStageToastNextId(nextLabPathStep(prog.completed));
+          window.setTimeout(() => {
+            setStageToast(null);
+            setStageToastNextId(null);
+            setStageToastUnlocks([]);
+          }, 5200);
+        }
       }
       const campNow = campaignForUnlocks();
       const unlocked = unlockedCapsuleIds(campNow);
@@ -13990,7 +14012,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                         {tourStep() === 0 && coachToastCopy("Quest holds your mission — predict Y before you test.", localeId())}
                         {tourStep() === 1 && coachToastCopy("Place parts or use the seed skeleton on the canvas.", localeId())}
                         {tourStep() === 2 && coachToastCopy("Hit Test structure — green rows mean the bridge holds.", localeId())}
-                        {tourStep() === 3 && coachToastCopy("Clear a beat, then Advance to the next capsule.", localeId())}
+                        {tourStep() === 3 && coachToastCopy("Clear a Living Device beat, then Advance to the next capsule.", localeId())}
                       </p>
                     </div>
                     <div class="flex shrink-0 flex-col gap-1">

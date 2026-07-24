@@ -78,6 +78,7 @@ const PT: Record<string, string> = {
   "Build timed NOT · lock Y=1": "Monte NOT temporizado · trave Y=1 · Dispositivo Vivo",
   "Clear a beat, then Advance to the next capsule on Living Device.": "Conclua um beat e avance para a próxima cápsula no Dispositivo Vivo.",
   "Clear a beat, then Advance to the next capsule.": "Conclua um beat e avance para a próxima cápsula no Dispositivo Vivo.",
+  "Clear a Living Device beat, then Advance to the next capsule.": "Conclua uma batida do Dispositivo Vivo e avance para a próxima cápsula.",
   "CMOS depth open — pMOS up, nMOS down · Living Device": "Profundidade CMOS aberta — pMOS em cima, nMOS embaixo · Dispositivo Vivo",
   "CMOS depth open — pMOS up, nMOS down": "Profundidade CMOS aberta — pMOS em cima, nMOS embaixo · Dispositivo Vivo",
   "CMOS inverter path ready — open Design for pMOS/nMOS · Living Device": "Caminho do inversor CMOS pronto — abra Desenho para pMOS/nMOS · Dispositivo Vivo",
