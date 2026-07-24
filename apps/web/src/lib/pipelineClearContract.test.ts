@@ -69,15 +69,15 @@ describe("Stage 6 pipeline spine capstone", () => {
       cpi.blueprint!,
     );
     expect(r.ok).toBe(true);
-    expect(nextLabPathStep([...prior, "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard"], "sf.pipe-hazard")).toBe("sf.cpi-reflect");
-    const before = [...prior, "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard"];
+    expect(nextLabPathStep([...prior, "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard"], "sf.pipe-hazard")).toBe("sf.stall-tax");
+    const before = [...prior, "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax"];
     const after = [...before, "sf.cpi-reflect"];
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("pipeline");
     // full curriculum stages cleared
     const allDone = [
       ...prior,
-      "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect",
+      "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect",
       "sf.path-synth",
     ];
     expect(highestClearedStageIndex(allDone)).toBe(CURRICULUM_STAGES.length);

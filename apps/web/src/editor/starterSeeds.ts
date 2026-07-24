@@ -596,6 +596,19 @@ if (kind === "load-use-stall") {
     return;
   }
 
+if (kind === "stall-tax") {
+    placeComponent(binding, "C-INPUT", { x: 160, y: 180 }, { label: "LU" });
+    placeComponent(binding, "C-INPUT", { x: 160, y: 280 }, { label: "BR" });
+    placeComponent(binding, "C-LED", { x: 560, y: 220 }, { label: "EXTRA" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Stall tax — place OR: EXTRA = LU ∨ BR · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
 if (kind === "ready-valid") {
     placeComponent(binding, "C-INPUT", { x: 160, y: 180 }, { label: "VALID" });
     placeComponent(binding, "C-INPUT", { x: 160, y: 280 }, { label: "READY" });

@@ -36,7 +36,7 @@ const prior = [
   "sf.rv32i-build",
   "sf.rv-explain",
   "sf.rv32i-sum",
-  "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect",
+  "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect",
 ];
 
 describe("sf.path-synth spine encore", () => {

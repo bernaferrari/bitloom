@@ -4,6 +4,8 @@ import type { LocaleId } from "./i18n";
 export type MissionCopy = { title: string; desire: string; goal: string; blurb: string; reward?: string };
 
 const PT: Record<string, MissionCopy> = {
+  'sf.stall-tax': { title: 'Lâmpada de imposto de stall', desire: 'Cada hazard com bolha sobe o CPI — OR dos impostos no Dispositivo Vivo.', goal: 'EXTRA = LU ∨ BR', blurb: 'Imposto aditivo de hazard no Dispositivo Vivo.' },
+
   'sf.wb-mux': { title: 'Mux de writeback', desire: 'Depois de EX/MEM, um mux escolhe o que entra no banco — resultado da ALU ou dado da memória no Dispositivo Vivo.', goal: 'WD = MEMTOREG ? MEM : ALU  (writeback single-cycle)', blurb: 'Estágio WB como porta — MemToReg escolhe o dado de escrita no Dispositivo Vivo.' },
 
   'sf.or-cover': { title: 'OR cobre três 1s', desire: 'Três mintermos ON colapsam em um OR — sinta a cobertura simplificada no Dispositivo Vivo.', goal: 'Y = A ∨ B  (cobre AB∈{01,10,11}; apagado só em 00)', blurb: 'Payoff do K-map em portas — um OR no lugar de três mintermos no Dispositivo Vivo.' },
@@ -81,6 +83,7 @@ const PT: Record<string, MissionCopy> = {
 };
 
 const REWARD_PT: Record<string, string> = {
+  'sf.stall-tax': "Lâmpada de imposto de stall desbloqueada",
   'sf.add-w4': "Soma de 4 bits desbloqueada",
   'sf.add2': 'Somador ripple desbloqueado',
   'sf.alu-bit': "Fatia de ALU desbloqueada",

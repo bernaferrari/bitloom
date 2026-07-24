@@ -5,6 +5,14 @@ import type { NotTip } from "./notTip";
 type TipFields = Pick<NotTip, "title" | "goal" | "place" | "truth" | "blurb">;
 
 const PT: Record<string, TipFields> = {
+  "sf.stall-tax": {
+    title: "Lâmpada de imposto de stall",
+    goal: "EXTRA = LU ∨ BR",
+    place: "Coloque C-OR; LU e BR in, EXTRA out · Dispositivo Vivo",
+    truth: "Qualquer hazard insere bolha — CPI ≈ 1 + taxa(EXTRA) · Dispositivo Vivo",
+    blurb: "Sinta o imposto antes da mesa de CPI no Dispositivo Vivo.",
+  },
+
   "sf.wb-mux": {
     title: "Mux de writeback",
     goal: "WD = MEMTOREG ? MEM : ALU",

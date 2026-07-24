@@ -209,6 +209,8 @@ export function buildPipeSnapshot(
 export function isPipeCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
   return (
+    missionId === "sf.stall-tax" ||
+    
     missionId === "sf.pipe-hazard" ||
     missionId === "sf.forward-mux" ||
     missionId === "sf.load-use-stall" ||

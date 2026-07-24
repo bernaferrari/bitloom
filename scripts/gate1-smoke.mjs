@@ -1069,6 +1069,7 @@ const tests = [
   "src/lib/edgeRiseSpineContract.test.ts",
   "src/lib/rvStageFullRequiredContract.test.ts",
   "src/lib/trafficSpineContract.test.ts",
+  "src/lib/stallTaxLivingContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

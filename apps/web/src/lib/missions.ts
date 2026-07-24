@@ -1125,6 +1125,18 @@ export function checkMission(
           message: "Writeback mux needs MUX2 (WD = MEMTOREG ? MEM : ALU) · Living Device",
         };
       }
+    } else if (mission.id === "sf.stall-tax") {
+      if (!components.some((c) => c.typeId === "C-OR" || c.typeId === "C-NOR")) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message: "Stall tax needs OR (EXTRA = LU ∨ BR) · Living Device",
+        };
+      }
     } else if (mission.id === "sf.shift2") {
       const hasNot = components.some((c) => c.typeId === "C-NOT");
       const hasAnd = components.some((c) => c.typeId === "C-AND");

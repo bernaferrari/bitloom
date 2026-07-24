@@ -4,6 +4,8 @@ import type { LocaleId } from "./i18n";
 export type BlueprintCopy = { prompt: string; hint?: string };
 
 const PT: Record<string, BlueprintCopy> = {
+  "sf.stall-tax": {"prompt": "CPI ≈ 1 + fração de stall. EXTRA = LU OR BR — por quê?", "hint": "Impostos se somam."},
+
   "sf.wb-mux": {"prompt": "Writeback single-cycle: WD = MEMTOREG ? MEM : ALU. Quando MEMTOREG=1? Por que o caminho de memória ainda limita o clock?", "hint": "Loads; período ≥ caminho mais lento."},
 
   "sf.or-cover": {"prompt": "Verdade Y=1 para AB em {01,10,11}. Por que Y=A∨B basta? Quantos produtos você evitou vs três mintermos?", "hint": "Um OR; off só em 00."},

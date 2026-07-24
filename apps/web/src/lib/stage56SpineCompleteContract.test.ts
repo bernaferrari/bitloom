@@ -35,7 +35,7 @@ const throughStage4 = [
 ];
 
 const stage5 = ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.rv32i-sum"];
-const stage6 = ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect", "sf.path-synth"];
+const stage6 = ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"];
 
 describe("Stage-5/6 RV + pipeline spine complete", () => {
   it("Stage-5 lab path builds and explains RV then runs sum", () => {
@@ -55,7 +55,7 @@ describe("Stage-5/6 RV + pipeline spine complete", () => {
     expect(s6.labPath).toEqual(stage6);
     for (const id of stage6) {
       const m = missionById(id)!;
-      if (id === "sf.forward-mux" || id === "sf.load-use-stall") {
+      if (id === "sf.forward-mux" || id === "sf.load-use-stall" || id === "sf.stall-tax") {
         expect(m.scaffold).toBe("living");
         expect(m.rows?.length ?? 0).toBeGreaterThan(0);
       } else {

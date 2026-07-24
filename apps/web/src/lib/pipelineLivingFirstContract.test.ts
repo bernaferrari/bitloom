@@ -42,6 +42,7 @@ describe("pipeline living-first hazard spine (MIT pipe pedagogy)", () => {
       "sf.forward-mux",
       "sf.load-use-stall",
       "sf.pipe-hazard",
+      "sf.stall-tax",
       "sf.cpi-reflect",
       "sf.path-synth",
     ]);
@@ -62,16 +63,31 @@ describe("pipeline living-first hazard spine (MIT pipe pedagogy)", () => {
         [...throughRv, "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard"],
         "sf.pipe-hazard",
       ),
+    ).toBe("sf.stall-tax");
+    expect(
+      nextLabPathStep(
+        [
+          ...throughRv,
+          "sf.forward-mux",
+          "sf.load-use-stall",
+          "sf.pipe-hazard",
+          "sf.stall-tax",
+        ],
+        "sf.stall-tax",
+      ),
     ).toBe("sf.cpi-reflect");
 
     const fwd = SIGNAL_FOUNDRY.find((c) => c.id === "sf.forward-mux")!;
     const stall = SIGNAL_FOUNDRY.find((c) => c.id === "sf.load-use-stall")!;
+    const tax = SIGNAL_FOUNDRY.find((c) => c.id === "sf.stall-tax")!;
     const haz = SIGNAL_FOUNDRY.find((c) => c.id === "sf.pipe-hazard")!;
     expect(fwd.scaffold).toBe("living");
     expect(stall.scaffold).toBe("living");
+    expect(tax.scaffold).toBe("living");
     expect(haz.scaffold).toBe("blueprint");
     expect(isPipeCoachMission("sf.forward-mux")).toBe(true);
     expect(isPipeCoachMission("sf.load-use-stall")).toBe(true);
+    expect(isPipeCoachMission("sf.stall-tax")).toBe(true);
     expect(haz.relatedIds ?? []).toEqual(
       expect.arrayContaining(["sf.forward-mux", "sf.load-use-stall"]),
     );

@@ -72,6 +72,7 @@ describe("stage lab handoff", () => {
       "sf.forward-mux",
       "sf.load-use-stall",
       "sf.pipe-hazard",
+      "sf.stall-tax",
       "sf.cpi-reflect",
       "sf.path-synth",
     ];

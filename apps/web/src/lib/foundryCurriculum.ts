@@ -1213,6 +1213,39 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     relatedIds: ["sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect", "sf.branch-pc"],
   },
 
+  
+  {
+    id: "sf.stall-tax",
+    title: "Stall tax lamp",
+    kind: "commission",
+    domainId: "microarchitecture",
+    skillIds: ["g1.path.hazard", "g1.bool.and_or"],
+    scaffold: "living",
+    desire: "Every hazard class that inserts a bubble raises effective CPI — OR the taxes on Living Device.",
+    goal: "EXTRA = LU ∨ BR  (load-use or branch penalty cycle)",
+    blueprint: {
+      prompt: "CPI ≈ 1 + stall fraction. If load-use (LU) and branch (BR) each can insert a bubble, why is EXTRA = LU OR BR the per-instruction tax bit? When do both fire? Living Device stays dark on this closed-tool desk.",
+      keyPhrases: ["cpi", "stall", "bubble", "load", "branch", "or", "fraction", "extra", "hazard", "ideal"],
+      minPhrases: 4,
+    },
+    blurb: "Performance is additive hazard tax — feel EXTRA before the CPI desk on Living Device.",
+    seed: "stall-tax",
+    difficulty: 2,
+    inputs: ["LU", "BR"],
+    outputs: ["EXTRA"],
+    rows: [
+      { in: { LU: "0", BR: "0" }, out: { EXTRA: "0" } },
+      { in: { LU: "0", BR: "1" }, out: { EXTRA: "1" } },
+      { in: { LU: "1", BR: "0" }, out: { EXTRA: "1" } },
+      { in: { LU: "1", BR: "1" }, out: { EXTRA: "1" } },
+    ],
+    requirePrediction: true,
+    budget: { maxGates: 4, maxArea: 16 },
+    hint: "Single OR: LU and BR in, EXTRA out · Living Device.",
+    reward: "Stall tax lamp unlocked",
+    relatedIds: ["sf.cpi-reflect", "sf.load-use-stall", "sf.pipe-hazard", "sf.forward-mux", "sf.branch-pc"],
+  },
+
   {
     id: "sf.cpi-reflect",
     title: "CPI after the bubble",
@@ -1224,7 +1257,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     goal: "Relate load-use stalls to CPI and one mitigation",
     blurb: "Lab 6 debrief — performance is a first-class digital outcome on Living Device.",
     difficulty: 3,
-    relatedIds: ["sf.pipe-hazard", "sf.path-synth", "sf.rv32i-sum"],
+    relatedIds: ["sf.stall-tax", "sf.pipe-hazard", "sf.path-synth", "sf.rv32i-sum"],
     inputs: ["A"],
     outputs: ["Y"],
     rows: [{ in: { A: "0" }, out: { Y: "0" } }],
@@ -2135,7 +2168,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
     hint: "Three short answers — structure, timing, pipeline · Living Device.",
     reward: "Path synthesis cleared",
-    relatedIds: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.cpi-reflect"],
+    relatedIds: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect"],
   },
 
   {

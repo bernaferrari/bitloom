@@ -23,6 +23,7 @@ describe("living load-use stall lab (interlock pedagogy)", () => {
       "sf.forward-mux",
       "sf.load-use-stall",
       "sf.pipe-hazard",
+      "sf.stall-tax",
       "sf.cpi-reflect",
       "sf.path-synth",
     ]);

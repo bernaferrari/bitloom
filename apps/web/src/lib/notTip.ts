@@ -629,6 +629,17 @@ function notTipForMissionEn(
       blurb: "Single-cycle WB stage is one mux — Living Device before the stage-map desk.",
     };
   }
+
+  if (missionId === "sf.stall-tax") {
+    return {
+      missionId,
+      title: "Stall tax lamp",
+      goal: "EXTRA = LU ∨ BR",
+      place: "Place C-OR; LU and BR in, EXTRA out · Living Device",
+      truth: "Either hazard class inserts a bubble cycle — CPI ≈ 1 + rate(EXTRA) · Living Device",
+      blurb: "Feel the tax bit before the CPI desk — Living Device OR of load-use and branch penalties.",
+    };
+  }
   return null;
 }
 
