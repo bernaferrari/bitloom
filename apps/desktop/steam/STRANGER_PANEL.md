@@ -66,7 +66,7 @@ CSV alternative: `STRANGER_PANEL.csv` (same columns; includes `found_support_faq
 
 ## Facilitator note (software already shipped)
 
-In-app **Support FAQ** lives on Home + Studio Settings (softlock, Test structure, exam, Deck, MIT honesty).  
+In-app **Support FAQ** lives on Home + Studio Settings (softlock, Test structure, exam, Deck, hierarchy/Make Chip, MIT honesty).  
 If testers never find it, that is a UX fail — file under T+15–30 even when no softlock.
 
 Product already teaches the MIT loop in-UI:

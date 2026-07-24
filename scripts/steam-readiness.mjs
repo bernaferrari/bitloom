@@ -733,6 +733,7 @@ try {
     "apps/web/src/lib/pathIsaSkinHonestyContract.test.ts",
     "apps/web/src/lib/qualityBarMissionHandoffContract.test.ts",
     "apps/web/src/lib/codeTipMissionBlocksContract.test.ts",
+    "apps/web/src/lib/supportBlurbHierarchyContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
