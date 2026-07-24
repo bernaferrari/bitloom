@@ -68,7 +68,7 @@ export const DOMAINS: Domain[] = [
     quiz: 1,
     title: "Digital abstraction",
     chapter: "Voltage Gatehouse",
-    blurb: "Valid levels, noise margins, and when composition is legal — then Living Device enforces live.",
+    blurb: "Law: valid levels and noise margins before composition is legal. Valid levels, noise margins, and when composition is legal — then Living Device enforces live.",
   },
   {
     id: "boolean_algebra",
@@ -76,7 +76,7 @@ export const DOMAINS: Domain[] = [
     quiz: 1,
     title: "Boolean algebra",
     chapter: "Logic Routing Yard",
-    blurb: "Truth tables, identities, minimal forms, NAND/NOR universality on Living Device.",
+    blurb: "Law: truth tables and NAND/NOR universality before minimal forms. Truth tables, identities, minimal forms, NAND/NOR universality on Living Device.",
   },
   {
     id: "cmos",
@@ -84,7 +84,7 @@ export const DOMAINS: Domain[] = [
     quiz: 1,
     title: "CMOS logic",
     chapter: "CMOS Forge",
-    blurb: "Complementary networks, inverting functions, transistor budgets under Living Device.",
+    blurb: "Law: complementary networks and transistor budgets under lamp honesty. Complementary networks, inverting functions, transistor budgets under Living Device.",
   },
   {
     id: "combinational_hdl",
@@ -100,7 +100,7 @@ export const DOMAINS: Domain[] = [
     quiz: 1,
     title: "Sequential timing",
     chapter: "Clockworks",
-    blurb: "Setup/hold, contamination, skew, minimum period — edges on Living Device.",
+    blurb: "Law: setup/hold, contamination, skew set the minimum period on edges. Setup/hold, contamination, skew, minimum period — edges on Living Device.",
   },
   {
     id: "fsm",
@@ -108,7 +108,7 @@ export const DOMAINS: Domain[] = [
     quiz: 1,
     title: "Finite-state machines",
     chapter: "Control District",
-    blurb: "State as memory, Moore/Mealy, complete transition coverage on Living Device.",
+    blurb: "Law: state is memory; Moore/Mealy and full transition coverage on lamps. State as memory, Moore/Mealy, complete transition coverage on Living Device.",
   },
   {
     id: "microarchitecture",
@@ -116,7 +116,7 @@ export const DOMAINS: Domain[] = [
     quiz: 2,
     title: "Microarchitecture",
     chapter: "Pipeworks",
-    blurb: "Pipelines, hazards, CPI, predictors, OOO commit, SIMD lanes on Living Device fabric.",
+    blurb: "Law: pipelines price hazards in CPI — predictors are control-hazard depth. Pipelines, hazards, CPI, predictors, OOO commit, SIMD lanes on Living Device fabric.",
   },
   {
     id: "memory_systems",
@@ -198,7 +198,7 @@ export const GATE1_SKILLS: AtomicSkill[] = [
     id: "g1.bool.minimize",
     title: "Algebraic rewrite",
     domainId: "boolean_algebra",
-    blurb: "Simplify expressions; De Morgan on Living Device.",
+    blurb: "Law: algebraic rewrite includes De Morgan duals on lamps. Simplify expressions; De Morgan on Living Device.",
     requires: ["g1.bool.and_or"],
     requiredDims: ["recognize", "explain", "transfer"],
   },

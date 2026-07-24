@@ -3,7 +3,7 @@ import { SIGNAL_FOUNDRY, type ChallengeCapsule } from "./foundryCurriculum";
 
 /** Preferred living (or blueprint) labs when a domain shows weak on exam. */
 const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
-  boolean_algebra: ["sf.or-cover", "sf.blink", "sf.and", "sf.mux21", "sf.half-add", "sf.full-add"],
+  boolean_algebra: ["sf.or-cover", "sf.and", "sf.gate1-boss", "sf.cmos-nand", "sf.blink", "sf.mux21", "sf.half-add", "sf.full-add"],
   digital_abstraction: ["sf.voltage", "sf.or-static"],
   cmos: ["sf.cmos-inv", "sf.cmos-nand"],
   combinational_hdl: ["sf.code-and", "sf.add2", "sf.rom-lut"],

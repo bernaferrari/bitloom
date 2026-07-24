@@ -38,16 +38,16 @@ export function buildNandSnap(
     demorgan,
     match: nand === demorgan,
     formula: pt
-      ? "Y=¬(A∧B) = ¬A∨¬B  ·  lâmpada do Dispositivo Vivo"
-      : "Y=¬(A∧B) = ¬A∨¬B  ·  Living Device lamp",
+      ? "Lei: Y=¬(A∧B)=¬A∨¬B na lâmpada. Y=¬(A∧B) = ¬A∨¬B  ·  lâmpada do Dispositivo Vivo"
+      : "Law: Y=¬(A∧B)=¬A∨¬B on the lamp. Y=¬(A∧B) = ¬A∨¬B  ·  Living Device lamp",
     blurb:
       nand === 0
         ? pt
-          ? "Ambos 1 → NAND 0 no Dispositivo Vivo. Só a linha tudo-verdadeiro apaga Y — De Morgan bate (¬A∨¬B=0)."
-          : "Both 1 → NAND 0 on Living Device. Only the all-true row kills Y — De Morgan matches (¬A∨¬B=0)."
+          ? "Lei: só a linha tudo-verdadeiro apaga Y — De Morgan bate. Ambos 1 → NAND 0 no Dispositivo Vivo. Só a linha tudo-verdadeiro apaga Y — De Morgan bate (¬A∨¬B=0)."
+          : "Law: only the all-true row kills Y — De Morgan matches. Both 1 → NAND 0 on Living Device. Only the all-true row kills Y — De Morgan matches (¬A∨¬B=0)."
         : pt
-          ? "Pelo menos um 0 → NAND 1 no Dispositivo Vivo. De Morgan empurra bolha: OR dos inputs invertidos acende Y."
-          : "At least one 0 → NAND 1 on Living Device. De Morgan bubble-push: OR of inverted inputs lights Y.",
+          ? "Lei: De Morgan empurra a bolha — OR dos NOT acende Y. Pelo menos um 0 → NAND 1 no Dispositivo Vivo. De Morgan empurra bolha: OR dos inputs invertidos acende Y."
+          : "Law: De Morgan bubble-push — OR of NOTs lights Y. At least one 0 → NAND 1 on Living Device. De Morgan bubble-push: OR of inverted inputs lights Y.",
     title: pt ? "NAND · De Morgan · Y" : "NAND · De Morgan · Y",
   };
 }
