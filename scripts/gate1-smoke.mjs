@@ -1091,6 +1091,7 @@ const tests = [
   "src/lib/coachDemoNextLivingChromeContract.test.ts",
   "src/lib/menuCoachLivingChromeContract.test.ts",
   "src/lib/spineProgressLivingChromeContract.test.ts",
+  "src/lib/analyticsLivingChromeContract.test.ts",
   "src/lib/jkFfSpineContract.test.ts",
   "src/lib/srNorSpineContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
