@@ -524,6 +524,8 @@ const tests = [
   "src/lib/bossCoachSoftlockCapsuleLawPrefixContract.test.ts",
   "src/lib/supportFaqFactoryEmptyEndgameScaleDepthContract.test.ts",
   "src/lib/staticDeskPathClearCertLawPrefixContract.test.ts",
+  "src/lib/supportFaqExamReadinessBadgeDepthContract.test.ts",
+  "src/lib/pathToastBossDemandLawPrefixContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",

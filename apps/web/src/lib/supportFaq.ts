@@ -58,7 +58,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "exam",
     q: "Exam failed on Living Device?",
-    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Architecture paths unlock after lab cert (17/17), not the exam badge alone. Transfer quizzes and delayed retrieval check depth later; this FAQ and Home Support stay available after a fail. Export a backup before long exam retries. Predict → Test habits still apply on every rebuild. Delayed mode waits on purpose — do not cram the coach first. Closed-book modes keep the board offline on purpose. Held-out items never appear in missions. Law: exam measures readiness, not a permanent wall.",
+    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Architecture paths stay reachable. Closed-book / offline on purpose during the attempt — readiness, not a permanent wall. Delayed / held-out path transfer still wants Predict and a backup before OS wipes. 17+ domains map to spine labs; grey rows are curriculum ahead. Support FAQ · progress for backup; pathChoice for depth after cert. Law: exam is readiness badge — lamps still teach.",
   },
   {
     id: "deck",
@@ -129,7 +129,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   exam: {
     q: "Exame reprovado no Dispositivo Vivo?",
-    a: "É um selo de prontidão, não trava dura. Refaça, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo no mapa de falha, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Caminhos de arquitetura destravam após cert de lab (17/17), não só o selo de exame. Quizzes de transferência e recuperação espaçada checam profundidade depois; este FAQ e o Suporte do Início continuam após uma falha. Exporte backup antes de retentativas longas de exame. O hábito Prever → Testar ainda vale em cada reconstrução. O modo atrasado espera de propósito — não decore o coach primeiro. Modos fechados mantêm a placa offline de propósito. Itens reservados nunca aparecem em missões. Lei: exame mede prontidão, não parede permanente.",
+    a: "É um selo de prontidão, não um bloqueio duro. Tente de novo, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo a partir do mapa de falhas, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Caminhos de arquitetura continuam alcançáveis. Closed-book / offline de propósito durante a tentativa — prontidão, não parede permanente. Transferência atrasada / held-out ainda quer Prever e um backup antes de limpeza de SO. 17+ domínios mapeiam labs do eixo; linhas cinzas são currículo à frente. FAQ de Suporte · progress para backup; pathChoice para profundidade após o cert. Lei: exame é selo de prontidão — lâmpadas ainda ensinam.",
   },
   deck: {
     q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
