@@ -78,7 +78,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "achievements",
     q: "Do achievements need Steam online on Living Device?",
-    a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot. Softlock reset can clear progress rows; export a backup first. Toast links and Settings → Achievements open this FAQ when a row stays grey after a clear. Online Steam is optional for local unlocks. Mastery tracks sealed laws, not grind timers.",
+    a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot. Softlock reset can clear progress rows; export a backup first. Toast links and Settings → Achievements open this FAQ when a row stays grey after a clear. Online Steam is optional for local unlocks. Mastery tracks sealed laws, not grind timers. Law: grey is curriculum remaining, not a paywall.",
   },
   {
     id: "language",
@@ -98,7 +98,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "emptyEndgame",
     q: "Spine done — now what on Living Device?",
-    a: "Teaching spine done is not the end — electives, architecture, free play, and Make Chip stay open on Living Device. Empty endgame kills reviews; pick a path or elective when ready. Support FAQ → path choice if free-play feels blank. Export a backup before long free-play sessions, and keep Predict → Test habits so sealed chips stay honest. Factory pressure is optional scale, not a fail wall.",
+    a: "Teaching spine done is not the end — electives, architecture, free play, and Make Chip stay open on Living Device. Empty endgame kills reviews; pick a path or elective when ready. Support FAQ → path choice if free-play feels blank. Export a backup before long free-play sessions, and keep Predict → Test habits so sealed chips stay honest. Factory pressure is optional scale, not a fail wall. Law: free play still has physics — First light remains the MIT loop entry.",
   },
 ];
 
@@ -145,7 +145,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   achievements: {
     q: "Conquistas precisam da Steam online no Dispositivo Vivo?",
-    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot. Reset de trava/softlock pode limpar linhas; exporte backup antes. Toasts e Ajustes → Conquistas abrem este FAQ quando uma linha fica cinza depois de um clear. Steam online é opcional para desbloqueios locais. Maestria rastreia leis seladas, não timers de grind.",
+    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot. Reset de trava/softlock pode limpar linhas; exporte backup antes. Toasts e Ajustes → Conquistas abrem este FAQ quando uma linha fica cinza depois de um clear. Steam online é opcional para desbloqueios locais. Maestria rastreia leis seladas, não timers de grind. Lei: cinza é currículo restante, não paywall.",
   },
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",
@@ -161,7 +161,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora no Dispositivo Vivo?",
-    a: "Trilha de ensino concluída não é o fim — eletivas, arquitetura, jogo livre e Make Chip ficam abertos no Dispositivo Vivo. Fim vazio mata avaliações; escolha uma trilha ou eletiva quando quiser. FAQ de Suporte → escolha de trilha se o jogo livre parecer em branco. Exporte backup antes de sessões longas e mantenha Prever → Testar para chips selados ficarem honestos. Pressão de fábrica é escala opcional, não parede de falha.",
+    a: "Trilha de ensino concluída não é o fim — eletivas, arquitetura, jogo livre e Make Chip ficam abertos no Dispositivo Vivo. Fim vazio mata avaliações; escolha uma trilha ou eletiva quando quiser. FAQ de Suporte → escolha de trilha se o jogo livre parecer em branco. Exporte backup antes de sessões longas e mantenha Prever → Testar para chips selados ficarem honestos. Pressão de fábrica é escala opcional, não parede de falha. Lei: jogo livre ainda tem física — Primeira luz continua a entrada do loop MIT.",
   },
 };
 

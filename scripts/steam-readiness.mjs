@@ -824,6 +824,8 @@ try {
     "apps/web/src/lib/homeRailFoldLawPrefixContract.test.ts",
     "apps/web/src/lib/supportFaqFactoryTestProgressDepthContract.test.ts",
     "apps/web/src/lib/firstLightPlaceStatusLawPrefixContract.test.ts",
+    "apps/web/src/lib/supportFaqAchievementsEndgameDepthContract.test.ts",
+    "apps/web/src/lib/predictPlaceCmosStatusLawPrefixContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
