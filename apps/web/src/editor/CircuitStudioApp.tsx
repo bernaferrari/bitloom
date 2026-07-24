@@ -10669,6 +10669,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               >
                 {t("status.foldRelief", localeId())}
               </button>
+              <button
+                type="button"
+                class="cs-btn cs-btn--ghost cs-btn--xs mt-1 ml-1"
+                data-hierarchy-support-faq
+                onClick={() => {
+                  setSettingsSupportOpen(true);
+                  setSettingsOpen(true);
+                  setStatus(t("status.openSupportFaq", localeId()));
+                  queueMicrotask(() => {
+                    try {
+                      document
+                        .querySelector<HTMLElement>("[data-settings-support]")
+                        ?.scrollIntoView({ block: "nearest" });
+                      document
+                        .querySelector<HTMLElement>('[data-support-faq="hierarchy"]')
+                        ?.scrollIntoView({ block: "nearest" });
+                    } catch {
+                      /* */
+                    }
+                  });
+                }}
+              >
+                {t("status.hierarchySupportFaq", localeId())}
+              </button>
               <Show when={notTipSnap()}>
                 <div
                   class="mt-1 max-w-[220px] rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[9px] leading-snug"

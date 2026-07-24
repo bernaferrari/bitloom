@@ -360,6 +360,7 @@ export type MessageKey =
   | "status.seedApplied"
   | "status.seedRestored"
   | "status.hierarchyFoldHint"
+  | "status.hierarchySupportFaq"
   | "status.placeClockRegister"
   | "status.armedModule"
   | "status.armModule"
@@ -2040,6 +2041,7 @@ const en: Record<MessageKey, string> = {
   "palette.fullCatalog": "searches full Living Device catalog",
   "status.place": 'Place {name} · Living Device fabric',
   "status.hierarchyFoldHint": "Select a working Living Device slice, then Make Chip when you want width — hierarchy invites stamp on your pace",
+  "status.hierarchySupportFaq": "Support FAQ · hierarchy on Living Device",
   "status.placeClockRegister": 'Place C-CLOCK then a register · Living Device needs the edge',
   "status.armedModule": 'Stamp armed · {ref} — click the board (Living Device fabric). Esc cancels.',
   "status.armModule": 'Arm stamp · {ref} → Living Device',
@@ -3892,6 +3894,7 @@ const ptBR: Record<MessageKey, string> = {
   "palette.fullCatalog": "busca o catálogo completo do Dispositivo Vivo",
   "status.place": "Colocar {name} · tecido do Dispositivo Vivo",
   "status.hierarchyFoldHint": "Selecione uma fatia que funciona no Dispositivo Vivo e faça Make Chip quando quiser largura — a hierarquia convida o carimbo no seu ritmo",
+  "status.hierarchySupportFaq": "FAQ de Suporte · hierarquia no Dispositivo Vivo",
   "status.placeClockRegister": "Coloque C-CLOCK e depois um registrador · o Dispositivo Vivo precisa da borda",
   "status.armedModule": "Carimbo armado · {ref} — clique na placa (tecido do Dispositivo Vivo). Esc cancela.",
   "status.armModule": "Armar carimbo · {ref} → Dispositivo Vivo",
