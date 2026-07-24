@@ -947,6 +947,18 @@ export function MissionPanel(props: {
               <p class="mt-2 text-[11px] leading-snug text-amber-100/90" data-fail-coach>
                 {failCoach()}
               </p>
+              <button
+                type="button"
+                class="cs-btn cs-btn--xs mt-1.5 w-full"
+                data-fail-coach-support-faq
+                onClick={() => {
+                  window.dispatchEvent(
+                    new CustomEvent("cs:open-support", { detail: { topic: "testStructure" } }),
+                  );
+                }}
+              >
+                {t("mission.failCoachSupport", localeId())}
+              </button>
             </Show>
           </div>
         </Show>
@@ -968,6 +980,18 @@ export function MissionPanel(props: {
             <p class="mt-1 text-muted-foreground">
               {t("mission.ownedBorrowed", localeId()).replace("{owned}", String(frontier()!.owned)).replace("{total}", String(frontier()!.total)).replace("{borrowed}", String(frontier()!.borrowed))}
             </p>
+            <button
+              type="button"
+              class="cs-btn cs-btn--xs mt-1.5 w-full"
+              data-ownership-support-faq
+              onClick={() => {
+                window.dispatchEvent(
+                  new CustomEvent("cs:open-support", { detail: { topic: "hierarchy" } }),
+                );
+              }}
+            >
+              {t("mission.ownershipSupport", localeId())}
+            </button>
           </div>
         </Show>
 

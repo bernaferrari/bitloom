@@ -8985,6 +8985,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   .replace("{total}", String(ownershipFrontierSnap().total))
                   .replace("{borrowed}", String(ownershipFrontierSnap().borrowed))}
               </div>
+              <button
+                type="button"
+                class="cs-btn cs-btn--xs mt-1 w-full"
+                data-pocket-support-faq
+                onClick={() => {
+                  setSettingsSupportOpen(true);
+                  setSettingsOpen(true);
+                  setStatus(t("status.openSupportFaq", localeId()));
+                  queueMicrotask(() => {
+                    try {
+                      document
+                        .querySelector<HTMLElement>("[data-settings-support]")
+                        ?.scrollIntoView({ block: "nearest" });
+                      document
+                        .querySelector<HTMLElement>('[data-support-faq="hierarchy"]')
+                        ?.scrollIntoView({ block: "nearest" });
+                    } catch {
+                      /* */
+                    }
+                  });
+                }}
+              >
+                {t("status.pocketSupport", localeId())}
+              </button>
               <div class="flex flex-col gap-1">
                 <For each={POCKET_MODULES}>
                   {(m) => (
@@ -11190,6 +11214,32 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               </div>
               <div class="font-mono opacity-80" data-not-tip-primary-truth>
                 {notTipSnap()!.truth}
+              </div>
+              <div class="pointer-events-auto mt-1">
+                <button
+                  type="button"
+                  class="cs-btn cs-btn--xs mt-1 w-full"
+                  data-not-tip-primary-support-faq
+                  onClick={() => {
+                    setSettingsSupportOpen(true);
+                    setSettingsOpen(true);
+                    setStatus(t("status.openSupportFaq", localeId()));
+                    queueMicrotask(() => {
+                      try {
+                        document
+                          .querySelector<HTMLElement>("[data-settings-support]")
+                          ?.scrollIntoView({ block: "nearest" });
+                        document
+                          .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
+                          ?.scrollIntoView({ block: "nearest" });
+                      } catch {
+                        /* */
+                      }
+                    });
+                  }}
+                >
+                  {t("chrome.notTipPrimarySupport", localeId())}
+                </button>
               </div>
             </div>
           </Show>
@@ -17559,6 +17609,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   <p class="mt-1 text-[8px] leading-snug opacity-80" data-sim-xz-tip>
                     {t("why.xzSplitTip", localeId())}
                   </p>
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--xs mt-1 w-full"
+                    data-sim-xz-tip-support-faq
+                    onClick={() => {
+                      setSettingsSupportOpen(true);
+                      setSettingsOpen(true);
+                      setStatus(t("status.openSupportFaq", localeId()));
+                      queueMicrotask(() => {
+                        try {
+                          document
+                            .querySelector<HTMLElement>("[data-settings-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                          document
+                            .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      });
+                    }}
+                  >
+                    {t("why.xzTipSupport", localeId())}
+                  </button>
                 </Show>
               )}
             </Show>

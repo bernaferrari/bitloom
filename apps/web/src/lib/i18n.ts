@@ -291,6 +291,7 @@ export type MessageKey =
   | "clear.nextMissionBtn"
   | "clear.certComplete"
     | "mission.ownership"
+  | "mission.ownershipSupport"
   | "mission.ownedBorrowed"
   | "mission.lockPredict"
   | "mission.testStructure"
@@ -301,6 +302,7 @@ export type MessageKey =
   | "mission.certCount"
   | "mission.predCommitVerify"
   | "mission.predSupport"
+  | "mission.failCoachSupport"
     | "coach.stepPredict"
   | "coach.tab.counter"
   | "coach.tab.datapath"
@@ -437,6 +439,7 @@ export type MessageKey =
   | "status.mismatchedOuts"
   | "status.failWaveSupport"
   | "status.pocketModulesTitle"
+  | "status.pocketSupport"
   | "status.pocketCoreNote"
   | "status.pocketFrontier"
   | "status.gate1Readiness"
@@ -558,6 +561,7 @@ export type MessageKey =
   | "stuck.dismiss"
   | "stuck.supportFaq"
   | "stuck.notTipSupport"
+  | "chrome.notTipPrimarySupport"
     | "why.title"
   | "why.blurb"
   | "why.supportFaq"
@@ -578,6 +582,7 @@ export type MessageKey =
   | "why.statX"
   | "why.statZ"
   | "why.xzSplitTip"
+  | "why.xzTipSupport"
   | "why.summary"
     | "empty.noSelection"
   | "empty.designBody"
@@ -2118,6 +2123,7 @@ const en: Record<MessageKey, string> = {
   "clear.nextMissionBtn": 'Next mission · Living Device',
   "clear.certComplete": 'Certification complete · Living Device unlocked deeper paths',
   "mission.ownership": 'Ownership frontier · Living Device hierarchy',
+  "mission.ownershipSupport": "Support FAQ · ownership frontier on Living Device",
   "mission.ownedBorrowed": 'Owned {owned}/{total} · borrowed {borrowed} · Living Device fabric',
   "mission.lockPredict": 'Lock prediction · then watch Living Device',
   "mission.testStructure": 'Test structure · Living Device',
@@ -2127,6 +2133,7 @@ const en: Record<MessageKey, string> = {
   "mission.predictBefore": 'Predict before test — Living Device mirrors after lock',
   "mission.predCommitVerify": "MIT-style commit-then-verify: name each output bit for the first stimulus, then lock before Test structure. Living Device mirrors after lock.",
   "mission.predSupport": "Support FAQ · Predict before Test on Living Device",
+  "mission.failCoachSupport": "Support FAQ · fail coach on Living Device",
   "mission.certCount": "cert {done}/{total} · Living Device spine",
   "coach.stepPredict": '1. Predict · Living Device',
   "coach.stepToggle": '2. Toggle A · watch Living Device',
@@ -2187,6 +2194,7 @@ const en: Record<MessageKey, string> = {
   "status.mismatchedOuts": 'Mismatched: {outs} · Living Device shows the miss',
   "status.failWaveSupport": "Support FAQ · failing vector on Living Device",
   "status.pocketModulesTitle": 'Pocket chips (SoC) · Living Device hierarchy',
+  "status.pocketSupport": "Support FAQ · pocket modules on Living Device",
   "status.propsEmptyHdl": 'Select a single part to view a structural stub of its ports (live net names when wired). Honest HDL: not hierarchical look-inside — use Share export or open chip guts on Living Device.',
   "code.supportFaq": "Support FAQ · Code / HDL on Living Device",
   "status.edgeStepBtn": 'Edge step · sample D→Q on Living Device',
@@ -2275,6 +2283,7 @@ const en: Record<MessageKey, string> = {
   "stuck.dismiss": 'Dismiss · back to Living Device',
   "stuck.supportFaq": "Support FAQ · Living Device self-rescue",
   "stuck.notTipSupport": "Support FAQ · stuck coach on Living Device",
+  "chrome.notTipPrimarySupport": "Support FAQ · board coach on Living Device",
   "stuck.resetProgress": "Start certification over · last resort after Living Device check · Support FAQ",
   "why.title": 'Causal Why · Living Device',
   "why.blurb": 'MIT-style explain: Living Device shows the symptom; pick a signal and ask why — drive, contention, and provenance without black-box magic.',
@@ -2294,6 +2303,7 @@ const en: Record<MessageKey, string> = {
   "why.statX": 'X',
   "why.statZ": 'Z',
   "why.xzSplitTip": 'X ≠ Z on Living Device: X is a fight, Z is silence. Click a probe, then Why.',
+  "why.xzTipSupport": "Support FAQ · X vs Z on Living Device",
   "why.summary": '{name} is {val} on Living Device. {detail}',
   "empty.noSelection": 'No selection · click a Living Device part',
   "empty.designBody": 'Design edits one part at a time — labels, rotation, ports. Click a part on the board, or select the first part. Living Device is the lamp truth.',
@@ -4064,6 +4074,7 @@ const ptBR: Record<MessageKey, string> = {
   "clear.nextMissionBtn": "Próxima missão · Dispositivo Vivo",
   "clear.certComplete": "Certificação completa · o Dispositivo Vivo liberou caminhos mais profundos",
   "mission.ownership": "Fronteira de posse · hierarquia do Dispositivo Vivo",
+  "mission.ownershipSupport": "FAQ de Suporte · fronteira de posse no Dispositivo Vivo",
   "mission.ownedBorrowed": "Próprios {owned}/{total} · emprestados {borrowed} · tecido do Dispositivo Vivo",
   "mission.lockPredict": "Travar previsão · depois olhe o Dispositivo Vivo",
   "mission.testStructure": "Testar estrutura · Dispositivo Vivo",
@@ -4073,6 +4084,7 @@ const ptBR: Record<MessageKey, string> = {
   "mission.predictBefore": "Preveja antes do teste — o Dispositivo Vivo espelha após travar",
   "mission.predCommitVerify": "Estilo MIT trave-e-verifique: nomeie cada bit de saída do primeiro estímulo e trave antes de Testar estrutura. O Dispositivo Vivo espelha depois de travar.",
   "mission.predSupport": "FAQ de Suporte · Prever antes de Testar no Dispositivo Vivo",
+  "mission.failCoachSupport": "FAQ de Suporte · coach de falha no Dispositivo Vivo",
   "mission.certCount": "cert {done}/{total} · eixo do Dispositivo Vivo",
   "coach.stepPredict": "1. Prever · Dispositivo Vivo",
   "coach.stepToggle": "2. Alterne A · olhe o Dispositivo Vivo",
@@ -4133,6 +4145,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.mismatchedOuts": "Divergentes: {outs} · o Dispositivo Vivo mostra o erro",
   "status.failWaveSupport": "FAQ de Suporte · vetor que falhou no Dispositivo Vivo",
   "status.pocketModulesTitle": "Chips de bolso (SoC) · hierarquia do Dispositivo Vivo",
+  "status.pocketSupport": "FAQ de Suporte · módulos de bolso no Dispositivo Vivo",
   "status.propsEmptyHdl": "Selecione uma só parte para ver stub estrutural das portas (nomes de net ao vivo quando ligados). HDL honesto: sem olhar hierárquico — use exportar em Compartilhar ou abra as entranhas no Dispositivo Vivo.",
   "code.supportFaq": "FAQ de Suporte · Código / HDL no Dispositivo Vivo",
   "status.edgeStepBtn": "Passo de borda · amostra D→Q no Dispositivo Vivo",
@@ -4221,6 +4234,7 @@ const ptBR: Record<MessageKey, string> = {
   "stuck.dismiss": "Dispensar · voltar ao Dispositivo Vivo",
   "stuck.supportFaq": "FAQ de Suporte · resgate no Dispositivo Vivo",
   "stuck.notTipSupport": "FAQ de Suporte · coach travado no Dispositivo Vivo",
+  "chrome.notTipPrimarySupport": "FAQ de Suporte · coach da placa no Dispositivo Vivo",
   "stuck.resetProgress": "Recomeçar a certificação · último recurso após checar o Dispositivo Vivo · FAQ de Suporte",
   "why.title": "Por quê causal · Dispositivo Vivo",
   "why.blurb": "Explicação estilo MIT: o Dispositivo Vivo mostra o sintoma; escolha um sinal e pergunte por quê — drive, contenda e proveniência, sem caixa-preta.",
@@ -4240,6 +4254,7 @@ const ptBR: Record<MessageKey, string> = {
   "why.statX": "X",
   "why.statZ": "Z",
   "why.xzSplitTip": "X ≠ Z no Dispositivo Vivo: X é briga, Z é silêncio. Clique numa sonda e use Por quê.",
+  "why.xzTipSupport": "FAQ de Suporte · X vs Z no Dispositivo Vivo",
   "why.summary": "{name} é {val} no Dispositivo Vivo. {detail}",
   "empty.noSelection": "Nada selecionado · clique numa peça do Dispositivo Vivo",
   "empty.designBody": "Desenho edita uma peça por vez — rótulos, rotação, portas. Clique numa peça ou selecione a primeira. O Dispositivo Vivo é a verdade da lâmpada.",
