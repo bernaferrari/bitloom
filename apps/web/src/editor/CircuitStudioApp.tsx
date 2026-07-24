@@ -251,6 +251,14 @@ import {
   needsOrCoverWireBridge,
   twoFfTextbookPlan,
   counter2TextbookPlan,
+  romLutTextbookPlan,
+  needsRomLutAssemble,
+  seq10TextbookPlan,
+  needsSeq10Assemble,
+  setupLiveTextbookPlan,
+  needsSetupLiveAssemble,
+  cmpGtTextbookPlan,
+  needsCmpGtAssemble,
   needsCounter2Assemble,
   srNorTextbookPlan,
   needsSrNorAssemble,
@@ -11533,6 +11541,71 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       for (const w of plan.wires) addWire(binding, w);
                       setTool("select");
                       setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("2-bit counter assembled", localeId())));
+
+                    } else if (mid === "sf.cmp-gt") {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      let plan = cmpGtTextbookPlan(comps);
+                      if (!plan) { setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy("A/B and Y", localeId()))); return; }
+                      for (const p of plan.places) placeComponent(binding, p.typeId, { x: p.x, y: p.y });
+                      let comps2 = listComponents(binding).map((c) => ({
+                        id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
+                      plan = cmpGtTextbookPlan(comps2);
+                      if (!plan) return;
+                      for (const w of plan.wires) addWire(binding, w);
+                      setTool("select");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("GT comparator assembled", localeId())));
+                    } else if (mid === "sf.setup-live" || mid === "sf.reg-hold") {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      let plan = setupLiveTextbookPlan(comps);
+                      if (!plan) { setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy("D/CLK and Q", localeId()))); return; }
+                      for (const p of plan.places) placeComponent(binding, p.typeId, { x: p.x, y: p.y });
+                      let comps2 = listComponents(binding).map((c) => ({
+                        id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
+                      plan = setupLiveTextbookPlan(comps2);
+                      if (!plan) return;
+                      for (const w of plan.wires) addWire(binding, w);
+                      setTool("select");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("Register hold assembled", localeId())));
+                    } else if (mid === "sf.seq-10") {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      let plan = seq10TextbookPlan(comps);
+                      if (!plan) { setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy("A/CLK and Y", localeId()))); return; }
+                      for (const p of plan.places) placeComponent(binding, p.typeId, { x: p.x, y: p.y });
+                      let comps2 = listComponents(binding).map((c) => ({
+                        id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
+                      plan = seq10TextbookPlan(comps2);
+                      if (!plan) return;
+                      for (const w of plan.wires) addWire(binding, w);
+                      setTool("select");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("Seq-10 detector assembled", localeId())));
+                    } else if (mid === "sf.rom-lut") {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      let plan = romLutTextbookPlan(comps);
+                      if (!plan) { setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy("A/B and Y", localeId()))); return; }
+                      for (const p of plan.places) placeComponent(binding, p.typeId, { x: p.x, y: p.y });
+                      let comps2 = listComponents(binding).map((c) => ({
+                        id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
+                      plan = romLutTextbookPlan(comps2);
+                      if (!plan) return;
+                      for (const w of plan.wires) addWire(binding, w);
+                      setTool("select");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("XOR LUT assembled", localeId())));
 } else if (mid === "sf.mux21") {
                       if (!getPredictionLocked()) {
                         setPredDraft({ Y: "0" });
