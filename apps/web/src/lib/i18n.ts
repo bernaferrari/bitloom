@@ -1326,6 +1326,7 @@ export type MessageKey =
   | "toast.levelCleared"
   | "toast.truthGreen"
   | "toast.celebrateSupport"
+  | "toast.nextUnlockSupport"
   | "toast.ioReady"
   | "toast.editCodeStub"
   | "toast.buildNext"
@@ -2949,6 +2950,7 @@ const en: Record<MessageKey, string> = {
   "toast.bridgeHolds": 'Bridge holds · Living Device saw the lamps',
   "toast.truthGreen": 'Truth table green · Living Device lamps held under test',
   "toast.celebrateSupport": "Support FAQ · next labs on Living Device",
+  "toast.nextUnlockSupport": "Support FAQ · path choice on Living Device",
   "toast.editCodeStub": 'Edit the Code block — body is still a stub · Living Device stays honest black-box until filled',
   "toast.buildNext": 'Build next · Living Device labs stay open at your pace',
   "cta.escStart": 'Esc / Start · Living Device pause',
@@ -4819,6 +4821,7 @@ const ptBR: Record<MessageKey, string> = {
   "toast.bridgeHolds": "Ponte ok · o Dispositivo Vivo viu as lâmpadas",
   "toast.truthGreen": "Tabela verdade verde · lâmpadas do Dispositivo Vivo aguentaram o teste",
   "toast.celebrateSupport": "FAQ de Suporte · próximos labs no Dispositivo Vivo",
+  "toast.nextUnlockSupport": "FAQ de Suporte · escolha de caminho no Dispositivo Vivo",
   "toast.editCodeStub": "Edite o bloco Code — corpo ainda é stub · o Dispositivo Vivo fica caixa-preta honesta até preencher",
   "toast.buildNext": "Monte o próximo · labs do Dispositivo Vivo ficam abertos no seu ritmo",
   "cta.escStart": "Esc / Start · pausa do Dispositivo Vivo",

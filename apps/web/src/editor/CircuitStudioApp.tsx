@@ -9908,7 +9908,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
 
           <Show when={nextUnlockToast() && !clearedToast()}>
             <div class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-28 z-40 flex justify-center" data-next-unlock>
-              <div class="cs-toast flex max-w-[min(360px,92vw)] flex-col gap-1" role="status">
+              <div class="cs-toast pointer-events-auto flex max-w-[min(360px,92vw)] flex-col gap-1" role="status">
                 <span class="cs-toast-kicker">{t("toast.unlockedPath", localeId())}</span>
                 <span class="cs-toast-title">{nextUnlockToast()}</span>
                 <Show when={notTipSnap()}>
@@ -9925,6 +9925,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     </div>
                   </div>
                 </Show>
+                <button
+                  type="button"
+                  class="cs-btn cs-btn--sm w-full"
+                  data-next-unlock-support-faq
+                  onClick={() => {
+                    setSettingsSupportOpen(true);
+                    setSettingsOpen(true);
+                    setStatus(t("status.openSupportFaq", localeId()));
+                    queueMicrotask(() => {
+                      try {
+                        document
+                          .querySelector<HTMLElement>("[data-settings-support]")
+                          ?.scrollIntoView({ block: "nearest" });
+                        document
+                          .querySelector<HTMLElement>('[data-support-faq="pathChoice"]')
+                          ?.scrollIntoView({ block: "nearest" });
+                      } catch {
+                        /* */
+                      }
+                    });
+                  }}
+                >
+                  {t("toast.nextUnlockSupport", localeId())}
+                </button>
               </div>
             </div>
           </Show>
