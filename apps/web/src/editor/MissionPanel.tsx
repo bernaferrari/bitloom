@@ -836,6 +836,18 @@ export function MissionPanel(props: {
             <p class="mt-1 text-[11px] leading-snug text-muted-foreground" data-blueprint-help>
               {t("mission.blueprintHelp", localeId())}
             </p>
+            <button
+              type="button"
+              class="cs-btn cs-btn--xs mt-1.5 w-full"
+              data-blueprint-support-faq
+              onClick={() => {
+                window.dispatchEvent(
+                  new CustomEvent("cs:open-support", { detail: { topic: "testStructure" } }),
+                );
+              }}
+            >
+              {t("mission.blueprintSupport", localeId())}
+            </button>
             <Show when={blueprintCopy(liveMission().id, localeId(), liveMission().blueprint).prompt}>
               {(prompt) => (
                 <div class="mt-2 rounded-lg border border-violet-400/20 bg-black/20 p-2" data-blueprint-prompt>

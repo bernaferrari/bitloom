@@ -63,6 +63,7 @@ export type MessageKey =
   | "research.tip"
   | "arch.tipGoal"
   | "arch.tipBlurb"
+  | "arch.supportFaq"
   | "why.emptyTip"
   | "exam.delayedTipGoal"
   | "exam.delayedTipBlurb"
@@ -1298,6 +1299,7 @@ export type MessageKey =
   | "coach.x86Micro"
     | "mission.blueprintDesk"
   | "mission.blueprintHelp"
+  | "mission.blueprintSupport"
   | "mission.staticPass"
   | "mission.staticBadge"
   | "mission.staticNotYet"
@@ -1908,7 +1910,7 @@ const en: Record<MessageKey, string> = {
   "spine.tipGoal": 'Spine first on Living Device, electives second',
   "related.lockTip": 'Dimmed related chips stay locked on purpose — hover or click for the stage gate reason. Living Device path stays honest.',
   "seq.tip": 'Sequential tip: one engine across time on Living Device — edges change state; levels between edges hold.',
-  "arch.tipGoal": 'ISA pick is a lens, not a finished core',
+  "arch.tipGoal": 'ISA pick is a lens on Living Device, not a finished core',
   "why.emptyTip": 'MIT “why” is causal: watch Living Device lamps, then click a net after Test fails to see which driver forced the value.',
   "exam.delayedTipGoal": 'Spaced retrieval is the exam · Living Device offline on purpose',
   "volt.tipGoal": 'Valid levels ≠ ideal 0/1 · Living Device rails',
@@ -3382,6 +3384,7 @@ const en: Record<MessageKey, string> = {
   "project.missingLocalBody": "This project is not in local storage. Progress is device-local — restore a JSON backup if you switched profiles. Living Device spine lives in the backup.",
   "spine.tipBlurb": "Clear required chips on the Living Device path. Locked chips stay locked for a reason — finish the gate, then branch.",
   "mission.blueprintHelp": "Write the teaching notes that prove you own this static idea, then submit. Next living lab puts the idea on Living Device under demand.",
+  "mission.blueprintSupport": "Support FAQ · Blueprint desk on Living Device",
   "status.labBoardColon": "Lab board: {title} · Living Device",
   "settings.mute": "Mute clear chime (library / exam hall) · Living Device lamps still prove the circuit",
   "settings.unmuteChime": "Unmute clear chime · Living Device still lights",
@@ -3464,12 +3467,12 @@ const en: Record<MessageKey, string> = {
   "assess.backHome": "Back to home",
   "status.coreLabPassPid": "Core lab PASS · {pid} · Living Device held the program",
   "core.passRegs": "PASS · x-regs match · CPI {cpi} · Living Device register file honest",
-  "arch.help": "Multi-ISA lab: RISC-V, ARM, x86, LC-3, Beta. Flat sheets are first-class. Core lab proves a program ran — not just a diagram.",
+  "arch.help": "Multi-ISA lab on Living Device: RISC-V, ARM, x86, LC-3, Beta. Flat sheets are first-class. Core lab proves a program ran — not just a diagram.",
   "core.title": "Core lab · RV32I mini · Living Device",
   "status.coreLabExpectFailed": "Core lab expect failed · Living Device path or x5 miss — open Arch tab → Core lab",
   "core.failRegs": "FAIL · {detail} · Living Device register miss",
   "status.coreLabRunFailed": "Core lab run failed expect — open Arch tab → Core lab · check Living Device path",
-  "arch.status": "Architecture workbench — factories & Core lab",
+  "arch.status": "Architecture workbench on Living Device — factories & Core lab",
   "clear.reviewBoard": "Review Living Device lamps or open Mission for the path ahead.",
   "cta.openQuestHint": "Open Mission hint · Living Device coach",
   "cta.openQuestLock": "Open Mission · lock prediction · Living Device mirrors after Test",
@@ -3529,7 +3532,8 @@ const en: Record<MessageKey, string> = {
   "status.setupHoldPass": "Setup/hold transfer pass — UART boss next · Living Device still shows capture edges",
   "status.staticFinaleQuest": "STATIC FINALE — submit design review in Mission to finish boss · Living Device offline until leave desk",
   "status.staticFinaleSubmit": "STATIC FINALE — submit the design review in Mission (no sim) · Living Device stays dark until leave desk",
-  "arch.tipBlurb": "BUILD the datapath wires, RUN a Core lab program, EXPLAIN the encoding. Switching family never claims you designed silicon.",
+  "arch.tipBlurb": "BUILD the datapath wires on Living Device, RUN a Core lab program, EXPLAIN the encoding. Switching family never claims you designed silicon.",
+  "arch.supportFaq": "Support FAQ · Arch tab on Living Device",
   "coach.gate1Boss": "Living NAND first (truth table on Living Device), then Blueprint static finale in Mission.",
   "core.stalls": " · stalls {n}",
   "mission.blueprintDesk": "Blueprint desk · Living Device",
@@ -3791,7 +3795,7 @@ const ptBR: Record<MessageKey, string> = {
   "spine.tipGoal": "Eixo primeiro no Dispositivo Vivo, eletivas depois",
   "related.lockTip": "Chips relacionados esmaecidos ficam travados de propósito — passe o mouse ou clique para o motivo da trava de estágio. O caminho do Dispositivo Vivo permanece honesto.",
   "seq.tip": "Dica sequencial: um motor no tempo no Dispositivo Vivo — bordas mudam estado; níveis entre bordas seguram.",
-  "arch.tipGoal": "Escolha de ISA é lente, não um core pronto",
+  "arch.tipGoal": "Escolha de ISA é lente no Dispositivo Vivo, não um core pronto",
   "why.emptyTip": "O “por quê” MIT é causal: olhe as lâmpadas do Dispositivo Vivo e clique num net após o Teste falhar para ver qual driver forçou o valor.",
   "exam.delayedTipGoal": "Recuperação espaçada é o exame · Dispositivo Vivo offline de propósito",
   "volt.tipGoal": "Níveis válidos ≠ símbolos ideais 0/1 · trilhos do Dispositivo Vivo",
@@ -5265,6 +5269,7 @@ const ptBR: Record<MessageKey, string> = {
   "project.missingLocalBody": "Este projeto não está no armazenamento local. Progresso é local no aparelho — restaure um backup JSON se trocou de perfil. O eixo do Dispositivo Vivo vive no backup.",
   "spine.tipBlurb": "Conclua chips obrigatórios no caminho do Dispositivo Vivo. Chips trancados ficam trancados por motivo — feche o gate e só então ramifique.",
   "mission.blueprintHelp": "Escreva as notas de ensino que provam que você domina esta ideia estática e envie. O próximo lab vivo coloca a ideia no Dispositivo Vivo sob demanda.",
+  "mission.blueprintSupport": "FAQ de Suporte · mesa de esqueleto no Dispositivo Vivo",
   "status.labBoardColon": "Placa lab: {title} · Dispositivo Vivo",
   "settings.mute": "Silenciar sino de conclusão (biblioteca / sala de prova) · lâmpadas do Dispositivo Vivo ainda provam o circuito",
   "settings.unmuteChime": "Reativar sino de conclusão · o Dispositivo Vivo ainda acende",
@@ -5347,12 +5352,12 @@ const ptBR: Record<MessageKey, string> = {
   "assess.backHome": "Voltar ao Início",
   "status.coreLabPassPid": "Lab central OK · {pid} · o Dispositivo Vivo segurou o programa",
   "core.passRegs": "PASSOU · x-regs batem · CPI {cpi} · banco de registradores do Dispositivo Vivo honesto",
-  "arch.help": "Lab multi-ISA: RISC-V, ARM, x86, LC-3, Beta. Folhas planas em primeiro plano. Lab central prova que um programa rodou — não só um diagrama.",
+  "arch.help": "Lab multi-ISA no Dispositivo Vivo: RISC-V, ARM, x86, LC-3, Beta. Folhas planas em primeiro plano. Lab central prova que um programa rodou — não só um diagrama.",
   "core.title": "Lab central · RV32I mini · Dispositivo Vivo",
   "status.coreLabExpectFailed": "Expectativa do Lab central falhou · caminho no Dispositivo Vivo ou x5 errado — abra aba Arq → Lab central",
   "core.failRegs": "FALHOU · {detail} · erro de registrador no Dispositivo Vivo",
   "status.coreLabRunFailed": "Execução do Lab central falhou na expectativa — abra aba Arq → Lab central · confira o caminho no Dispositivo Vivo",
-  "arch.status": "Bancada de arquitetura — fábricas e Lab central",
+  "arch.status": "Bancada de arquitetura no Dispositivo Vivo — fábricas e Lab central",
   "clear.reviewBoard": "Revise as lâmpadas do Dispositivo Vivo ou abra a Missão para o caminho à frente.",
   "cta.openQuestHint": "Dica Abrir Missão · coach do Dispositivo Vivo",
   "cta.openQuestLock": "Abrir Missão · trave a previsão · o Dispositivo Vivo espelha após o Teste",
@@ -5412,7 +5417,8 @@ const ptBR: Record<MessageKey, string> = {
   "status.setupHoldPass": "Transferência setup/hold OK — chefe UART em seguida · o Dispositivo Vivo ainda mostra bordas de captura",
   "status.staticFinaleQuest": "FINAL ESTÁTICO — envie a revisão de projeto na Missão para fechar o chefão · Dispositivo Vivo offline até sair da mesa",
   "status.staticFinaleSubmit": "FINAL ESTÁTICO — envie a revisão de projeto na Missão (sem simulação) · Dispositivo Vivo fica apagado até sair da mesa",
-  "arch.tipBlurb": "Monte os fios do caminho de dados, rode um programa do Lab central, explique o encoding. Trocar família não apaga o que você aprendeu.",
+  "arch.tipBlurb": "Monte os fios do caminho de dados no Dispositivo Vivo, rode um programa do Lab central, explique o encoding. Trocar família não apaga o que você aprendeu.",
+  "arch.supportFaq": "FAQ de Suporte · aba Arch no Dispositivo Vivo",
   "coach.gate1Boss": "NAND vivo primeiro (tabela-verdade no Dispositivo Vivo), depois final estático na Mesa de esqueleto na Missão.",
   "core.stalls": " · pausas {n}",
   "mission.blueprintDesk": "Mesa de esqueleto · Dispositivo Vivo",

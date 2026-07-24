@@ -16133,6 +16133,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   <div class="opacity-85" data-arch-tip-blurb>
                     {t("arch.tipBlurb", localeId())}
                   </div>
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--xs mt-1.5 w-full"
+                    data-arch-support-faq
+                    onClick={() => {
+                      setSettingsSupportOpen(true);
+                      setSettingsOpen(true);
+                      setStatus(t("status.openSupportFaq", localeId()));
+                      queueMicrotask(() => {
+                        try {
+                          document
+                            .querySelector<HTMLElement>("[data-settings-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                          document
+                            .querySelector<HTMLElement>('[data-support-faq="pathChoice"]')
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      });
+                    }}
+                  >
+                    {t("arch.supportFaq", localeId())}
+                  </button>
                 </div>
                 <div class="cs-fig-section-title">{t("arch.isaFamily", localeId())}</div>
                 <div class="mb-3 flex flex-wrap gap-1.5" data-arch-isa>
