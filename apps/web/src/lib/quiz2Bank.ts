@@ -17,100 +17,101 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
   {
     domainId: "microarchitecture",
     bankId: "path.alu_bit",
-    prompt: "One-bit ALU: write Y when OP selects A⊕B vs pass-B — answer with Living Device honesty.",
-    keyPhrases: ["xor", "mux", "op", "b", "select"],
-    minPhrases: 2,
+    prompt: "One-bit ALU on Living Device: write Y when OP selects A⊕B vs pass-B. Name the mux select story.",
+    keyPhrases: ["xor", "pass-b", "mux select", "op bit", "sum bit"],
+    minPhrases: 3,
     difficulty: 2,
   },
   {
     domainId: "sequential_timing",
     bankId: "path.tmin",
-    prompt: "State the inequality for minimum clock period with t_clk-q, t_pdmax, t_setup — answer with Living Device honesty.",
-    keyPhrases: ["period", "setup", "clk-q", "pd", "sum", "+"],
-    minPhrases: 2,
+    prompt: "Minimum clock period on Living Device: state the inequality with t_clk-q, t_pdmax, and t_setup.",
+    keyPhrases: ["clock period", "clk-to-q", "setup time", "combinational delay", "critical path"],
+    minPhrases: 3,
     difficulty: 3,
   },
   {
     domainId: "sequential_timing",
     bankId: "path.hold_fast",
-    prompt: "Hold time failure: is the path too fast or too slow? Which delay helps hold on Living Device?",
-    keyPhrases: ["fast", "contamination", "hold", "min", "cd"],
-    minPhrases: 2,
+    prompt: "Hold time failure on Living Device: is the path too fast or too slow? Which delay helps hold?",
+    keyPhrases: ["too fast", "hold time", "contamination delay", "min delay", "clk-to-q"],
+    minPhrases: 3,
     difficulty: 3,
   },
   {
     domainId: "microarchitecture",
     bankId: "path.load_use",
-    prompt: "Load-use hazard: which stages conflict and what is one fix on Living Device?",
-    keyPhrases: ["load", "use", "mem", "ex", "stall", "forward", "bubble"],
-    minPhrases: 2,
+    prompt: "Load-use hazard on Living Device: which stages conflict and what is one fix?",
+    keyPhrases: ["load-use", "data hazard", "stall bubble", "forwarding", "mem stage"],
+    minPhrases: 3,
     difficulty: 2,
   },
   {
     domainId: "microarchitecture",
     bankId: "path.rv_fetch",
     prompt: "Why does RV32I fetch stay simple compared to x86 on Living Device?",
-    keyPhrases: ["fixed", "32", "length", "variable", "decode"],
-    minPhrases: 2,
+    keyPhrases: ["fixed length", "32-bit", "variable length", "decode complexity", "prefix"],
+    minPhrases: 3,
     difficulty: 2,
   },
   {
     domainId: "fsm",
     bankId: "path.mealy_moore",
-    prompt: "Mealy vs Moore: which can react to input in the same cycle on the output on Living Device?",
-    keyPhrases: ["mealy", "input", "same", "cycle", "moore"],
-    minPhrases: 1,
+    prompt: "Mealy vs Moore on Living Device: which can change output in the same cycle as an input change?",
+    keyPhrases: ["mealy", "same cycle", "moore", "state only", "input path"],
+    minPhrases: 3,
     difficulty: 2,
   },
   {
     domainId: "boolean_algebra",
     bankId: "path.mux21",
-    prompt: "Build a 2:1 mux equation Y(S,A,B) — answer with Living Device honesty.",
-    keyPhrases: ["s", "a", "b", "and", "or", "not"],
-    minPhrases: 2,
+    prompt: "2:1 mux equation Y(S,A,B) on Living Device — name select and data product terms.",
+    keyPhrases: ["select", "and-or", "not s", "data a", "data b"],
+    minPhrases: 3,
     difficulty: 1,
   },
   {
     domainId: "microarchitecture",
     bankId: "path.cpi_data",
-    prompt: "CPI rose on pipe5 load-use — is that a data or control hazard primary on Living Device?",
-    keyPhrases: ["data", "load", "hazard", "stall"],
-    minPhrases: 2,
-    difficulty: 1,
+    prompt: "CPI rose on pipe5 load-use on Living Device — data or control hazard primary, and why?",
+    keyPhrases: ["data hazard", "load-use", "stall", "cpi", "forwarding limit"],
+    minPhrases: 3,
+    difficulty: 2,
   },
   {
     domainId: "cmos",
     bankId: "path.nand_series",
-    prompt: "Static CMOS NAND2: series or parallel nMOS? When is the output driven low on Living Device?",
-    keyPhrases: ["series", "nmos", "both", "low", "0", "parallel", "pmos"],
+    prompt: "Static CMOS NAND2 on Living Device: series or parallel nMOS? When is the output driven low?",
+    keyPhrases: ["series nmos", "both inputs", "driven low", "parallel pmos", "pull-down"],
     minPhrases: 3,
     difficulty: 2,
   },
   {
     domainId: "boolean_algebra",
     bankId: "path.majority",
-    prompt: "Majority(A,B,C) as SOP — name the three product terms — answer with Living Device honesty.",
-    keyPhrases: ["ab", "ac", "bc", "majority", "or"],
+    prompt: "Majority(A,B,C) as SOP on Living Device — name the three pairwise product terms.",
+    keyPhrases: ["a and b", "a and c", "b and c", "majority", "sum-of-products"],
     minPhrases: 3,
     difficulty: 2,
   },
   {
     domainId: "sequential_timing",
     bankId: "path.two_flop",
-    prompt: "Why does a two-flop synchronizer reduce metastability risk at the domain crossing on Living Device?",
-    keyPhrases: ["meta", "second", "sample", "settle", "async", "flop"],
-    minPhrases: 2,
+    prompt: "Why does a two-flop synchronizer reduce metastability risk at a clock-domain crossing on Living Device?",
+    keyPhrases: ["metastability", "second sample", "async input", "mtbf", "destination clock"],
+    minPhrases: 3,
     difficulty: 3,
   },
   {
     domainId: "fsm",
     bankId: "path.one_hot",
     prompt: "Why is multi-hot illegal for one-hot traffic lamp outputs on Living Device?",
-    keyPhrases: ["one", "hot", "exactly", "one", "illegal", "multi", "mutex"],
-    minPhrases: 2,
-    difficulty: 1,
+    keyPhrases: ["one-hot", "exactly one", "multi-hot", "mutex", "illegal encoding"],
+    minPhrases: 3,
+    difficulty: 2,
   },
 ];
+
 
 export function generatePathQuiz(seed: number, n = 6): QuizItem[] {
   const rnd = mulberry32(seed);
@@ -126,12 +127,32 @@ export function pathQuizBankIds(): string[] {
   return PATH_POOL.map((p) => p.bankId);
 }
 
+/** Drop glue tokens so "or and mux" cannot freepass path transfer. */
+function pathEligiblePhrases(phrases: string[]): string[] {
+  return phrases.filter((p) => {
+    const t = p.trim().toLowerCase();
+    if (t.length < 3) return false;
+    if (/^(or|and|not|xor|mux|alu|cpi|sop|op|ex|mem|wb|pc|a|b|s)$/i.test(t)) return false;
+    return true;
+  });
+}
+
+export function scorePathQuizAnswer(item: QuizItem, answer: string): { ok: boolean; score: number; hits: string[] } {
+  const text = answer.toLowerCase();
+  const eligible = pathEligiblePhrases(item.keyPhrases);
+  const pool = eligible.length ? eligible : item.keyPhrases;
+  const hits = pool.filter((p) => text.includes(p.toLowerCase()));
+  const need = Math.min(item.minPhrases, pool.length);
+  const score = pool.length ? hits.length / pool.length : 0;
+  return { ok: hits.length >= need, score, hits };
+}
+
 export function scorePathQuiz(
   items: QuizItem[],
   answers: Record<string, string>,
 ): { overall: number; pass: boolean; itemResults: { id: string; ok: boolean; score: number }[] } {
   const itemResults = items.map((it) => {
-    const r = scoreQuizAnswer(it, answers[it.id] ?? "");
+    const r = scorePathQuizAnswer(it, answers[it.id] ?? "");
     return { id: it.id, ok: r.ok, score: r.score };
   });
   const overall =
