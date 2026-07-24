@@ -176,11 +176,11 @@ export const P0_CATALOG: readonly ComponentDef[] = [
   },
   {
     typeId: "C-ASSERT",
-    name: "Assert lamp",
+    name: "Assert (expect 1)",
     family: "debug",
     width: 48,
     height: 32,
-    description: "Green when A==1 (expect high); red otherwise (instrument)",
+    description: "Verification lamp on Living Device — green when A==1 (expect high); red = FAIL ≠1",
     pins: [{ id: "a", name: "A", direction: "in", offset: { x: 0, y: 16 } }],
   },
   {

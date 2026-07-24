@@ -3312,6 +3312,31 @@ function runSim() {
       setWireFlow({});
     }
     setSimValues(result.values);
+    // Living Device verification lamps (C-ASSERT expect-high)
+    try {
+      const compsNow = listComponents(binding);
+      let failN = 0;
+      let assertN = 0;
+      for (const c of compsNow) {
+        if (c.typeId !== "C-ASSERT") continue;
+        assertN++;
+        const node = nodeByCompPin()[`${c.id}.a`] ?? nodeByCompPin()[`${c.id}.probe`];
+        const v = node ? String((result.values as Record<string, string>)[node] ?? "X") : "X";
+        if (v !== "1") failN++;
+      }
+      if (assertN > 0) {
+        if (failN > 0) {
+          setStatus(
+            t("status.assertFail", localeId()).replace("{n}", String(failN)),
+          );
+        } else {
+          // soft OK — mission fail toasts can overwrite on next Test
+          setStatus(t("status.assertAllOk", localeId()));
+        }
+      }
+    } catch {
+      /* binding/node map */
+    }
     pulseSpeakerFromValues(result.values as Record<string, string | number | undefined>);
     waveT += 1;
     setWaveHistory((prev) => {

@@ -825,12 +825,12 @@ export class CanvasRenderer {
     ctx.font = "750 11px IBM Plex Sans, system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(ok ? "OK" : "FAIL", c.x + c.width / 2, c.y + c.height / 2);
-    if (c.label) {
-      ctx.fillStyle = colors.textMuted;
-      ctx.font = "650 9px IBM Plex Sans, system-ui, sans-serif";
-      ctx.fillText(c.label, c.x + c.width / 2, c.y - 6);
-    }
+    // MIT verification lamp: expect-high (A==1) — FAIL shows mismatch, not a broken part.
+    ctx.fillText(ok ? "OK=1" : "≠1", c.x + c.width / 2, c.y + c.height / 2);
+    const tag = c.label || "expect 1";
+    ctx.fillStyle = colors.textMuted;
+    ctx.font = "650 9px IBM Plex Sans, system-ui, sans-serif";
+    ctx.fillText(tag, c.x + c.width / 2, c.y - 6);
   }
 
   private drawLabelPlate(c: RenderComponent, stroke: string): void {
