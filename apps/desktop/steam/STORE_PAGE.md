@@ -6,8 +6,8 @@ Predict before the sim, shape live signals, Make Chip, optional Demand Dial, gro
 ## About this game
 Signal Foundry is a browser-first, Steam-ready **signal factory** and digital-systems studio:
 
-- **Build → watch → raise demand → Make Chip → stamp at scale**
-- **Living Device + Demand Dial** — display fabric that starves when designs cannot keep up
+- **Build → Predict → test → optional Demand Dial → Make Chip → stamp at scale**
+- **Living Device + optional Demand Dial** — display fabric can starve when you raise pressure; never a FOMO timer
 - **Predict → build → test** missions (commit before the sim); Academy closed-tool route optional
 - Living boards for combinational, sequential, FSM, and tiny CPU labs
 - Timed Gate-1 exam + delayed retrieval
@@ -32,7 +32,7 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
 ## Automated green (repo — not a substitute for Steamworks)
 
-- [x] `pnpm gate1:smoke` — cert + full teaching spine (**1136+ files / 1890+ tests**, tip + review-killer contracts)
+- [x] `pnpm gate1:smoke` — cert + full teaching spine (**1137+ files / 1892+ tests**, tip + review-killer contracts)
 - [x] Offline cold start / blink seed path covered in browser + unit smoke
 - [x] Stuck/seed rescue + Esc pause + local backup controls in product
 - [x] Crash JSONL path documented (`SUPPORT_FAQ.md`, `STEAM_RUN.md`)
@@ -40,7 +40,7 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 - [x] RV BUILD / RUN / EXPLAIN track labels + Core lab honesty tips
 - [x] Foundry tip coverage **69/69** (`steam-readiness.mjs`)
 - [x] Living-spine MIT softlock pack **7/7** + cert spine MIT pack **3/3** + post-cert MIT pack **6/6** (`steam-readiness.mjs`)
-- [x] Stranger-quality contracts **595+** pack (`steam-readiness.mjs`)
+- [x] Stranger-quality contracts **596+** pack (`steam-readiness.mjs`)
 - [x] Lab coaches locale-complete **38/38** + BR dock chips/status (`steam-readiness.mjs`)
 - [x] Store draft pt-BR (`STORE_PAGE.pt-BR.md`) + support FAQ pt-BR
 - [x] Fail vectors, related lock reasons, stage unlock toasts, deck comfort tips

@@ -6,8 +6,8 @@ Preveja antes da sim, modele sinais ao vivo, Make Chip, seletor de demanda opcio
 ## Sobre este jogo
 Signal Foundry é uma **fábrica de sinais** e estúdio de sistemas digitais, first-browser, pronta para Steam:
 
-- **Construa → observe → aumente a demanda → Make Chip → carimbe em escala**
-- **Dispositivo Vivo + seletor de demanda** — tecido de display que fica faminto quando o projeto não acompanha
+- **Construa → Preveja → teste → seletor de demanda opcional → Make Chip → carimbe em escala**
+- **Dispositivo Vivo + seletor de demanda opcional** — o tecido pode ficar faminto quando você sobe a pressão; nunca um timer de FOMO
 - Missões **Prever → montar → testar** (comprometa-se antes do sim); Academia fechada opcional
 - Placas vivas para labs combinacionais, sequenciais, FSM e mini-CPU
 - Exame Gate-1 cronometrado + recuperação espaçada
@@ -32,9 +32,9 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
 ## Automatizado verde (repo — não substitui Steamworks)
 
-- [x] `pnpm gate1:smoke` — cert + trilha completa (**1136+ arquivos / 1890+ testes**)
+- [x] `pnpm gate1:smoke` — cert + trilha completa (**1137+ arquivos / 1892+ testes**)
 - [x] Living-spine MIT softlock pack **7/7** + cert spine MIT pack **3/3** + post-cert MIT pack **6/6** (`steam-readiness.mjs`)
-- [x] Contratos stranger-quality **595+** (`steam-readiness.mjs`)
+- [x] Contratos stranger-quality **596+** (`steam-readiness.mjs`)
 - [x] FAQ de Suporte no app + depot (`SUPPORT_FAQ.pt-BR.md`)
 - [x] `steamStore` recusa AppID `0` (sem deep-link falso de wishlist)
 - [x] Trilhas MONTAR / RODAR / EXPLICAR + dicas honestas de Lab central

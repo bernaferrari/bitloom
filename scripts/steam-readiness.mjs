@@ -688,6 +688,7 @@ try {
     "apps/web/src/lib/quizGlueFreepassContract.test.ts",
     "apps/web/src/lib/soakProtocolPacksContract.test.ts",
     "apps/web/src/lib/agentProposalSafetyI18nContract.test.ts",
+    "apps/web/src/lib/storeAboutMitLoopContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
