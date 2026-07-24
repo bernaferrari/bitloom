@@ -22,6 +22,7 @@ const seqOpen = [
   "sf.rom-lut",
   "sf.cmp-gt",
   "sf.shift2",
+  "sf.counter2",
   "sf.counter4",
 ];
 
@@ -38,7 +39,7 @@ describe("sf.gray2 sequential lab clear", () => {
     expect(b).not.toMatch(/addWire/);
     expect(b).not.toMatch(/placeComponent\([^)]*C-NOT/);
     expect(buildScaffoldHint(missionById("sf.gray2")!)).toMatch(/Gray|one bit|NOT/i);
-    expect(CURRICULUM_STAGES.find((s) => s.id === "sequential")!.labPath[1]).toBe("sf.gray2");
+    expect(CURRICULUM_STAGES.find((s) => s.id === "sequential")!.labPath[2]).toBe("sf.gray2");
     expect(nextLabPathStep(seqOpen, "sf.counter4")).toBe("sf.gray2");
   });
 

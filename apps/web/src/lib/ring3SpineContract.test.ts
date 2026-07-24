@@ -25,6 +25,7 @@ const prior = [
   "sf.rom-lut",
   "sf.cmp-gt",
   "sf.shift2",
+  "sf.counter2",
   "sf.counter4",
   "sf.gray2",
 ];
@@ -33,6 +34,7 @@ describe("living ring3 on sequential spine (MIT one-hot state pedagogy)", () => 
   it("places one-hot ring after Gray and before edge-rise", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
     expect(st.labPath).toEqual([
+      "sf.counter2",
       "sf.counter4",
       "sf.gray2",
       "sf.ring3",

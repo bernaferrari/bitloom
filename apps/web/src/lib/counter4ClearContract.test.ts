@@ -36,8 +36,8 @@ function W(id: string, pts: number[]) {
 describe("sf.counter4 sequential lab open", () => {
   it("I/O seed arms REGISTER after boolean stage", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
-    expect(firstLabPathStep(st)).toBe("sf.counter4");
-    expect(nextLabPathStep(boolDone, "sf.shift2")).toBe("sf.counter4");
+    expect(firstLabPathStep(st)).toBe("sf.counter2");
+    expect(nextLabPathStep(boolDone, "sf.shift2")).toBe("sf.counter2");
     const b = seedSrc.split('kind === "counter4"')[1]?.split("if (kind ===")[0] ?? "";
     expect(b).toMatch(/armPlaceType/);
     expect(b).toMatch(/C-REGISTER/);

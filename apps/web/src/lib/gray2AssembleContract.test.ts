@@ -44,6 +44,7 @@ describe("sf.gray2 stage-2 assemble", () => {
       "sf.kmap2",
       "sf.pla-sop",
       "sf.shift2",
+      "sf.counter2",
       "sf.counter4",
       "sf.gray2",
     ];

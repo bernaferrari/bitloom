@@ -16,6 +16,7 @@ const open = [
   "sf.rom-lut",
   "sf.cmp-gt",
   "sf.shift2",
+  "sf.counter2",
   "sf.counter4",
   "sf.gray2",
 ];
@@ -24,6 +25,7 @@ describe("living edge-rise on sequential spine (MIT edge pedagogy)", () => {
   it("places Mealy rise detect before T flip-flop, capture window, and timing desk", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
     expect(st.labPath).toEqual([
+      "sf.counter2",
       "sf.counter4",
       "sf.gray2",
       "sf.ring3",

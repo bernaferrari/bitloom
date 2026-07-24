@@ -16,6 +16,7 @@ const prior = [
   "sf.rom-lut",
   "sf.cmp-gt",
   "sf.shift2",
+  "sf.counter2",
   "sf.counter4",
   "sf.gray2",
   "sf.ring3",
@@ -27,6 +28,7 @@ describe("living mutex-light on sequential spine (MIT one-hot pedagogy)", () => 
   it("places one-hot SAFE check after traffic and before Mealy seq-10", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
     expect(st.labPath).toEqual([
+      "sf.counter2",
       "sf.counter4",
       "sf.gray2",
       "sf.ring3",

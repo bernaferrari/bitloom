@@ -86,7 +86,7 @@ describe("boolean lab path", () => {
     expect(ev).toBeTruthy();
     expect(ev.cleared.id).toBe("boolean");
     expect(ev.next?.id).toBe("sequential");
-    expect(firstLabPathStep(ev.next!)).toBe("sf.counter4");
+    expect(firstLabPathStep(ev.next!)).toBe("sf.counter2");
   });
 
   it("lab path walks alu-or → or-cover → kmap → pla → pri-enc → dec24 → rom-lut → cmp-gt → shift then sequential", () => {

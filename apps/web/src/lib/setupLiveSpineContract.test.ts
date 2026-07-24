@@ -17,6 +17,7 @@ const afterEdge = [
   "sf.rom-lut",
   "sf.cmp-gt",
   "sf.shift2",
+  "sf.counter2",
   "sf.counter4",
   "sf.gray2",
   "sf.ring3",
@@ -29,6 +30,7 @@ describe("living setup-live on sequential spine (MIT timing pedagogy)", () => {
   it("places capture window after traffic FSM and before static setup-hold desk", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
     expect(st.labPath).toEqual([
+      "sf.counter2",
       "sf.counter4",
       "sf.gray2",
       "sf.ring3",

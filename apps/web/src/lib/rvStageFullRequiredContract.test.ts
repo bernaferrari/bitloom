@@ -19,6 +19,7 @@ const throughStructure = [
   "sf.rom-lut",
   "sf.cmp-gt",
   "sf.shift2",
+  "sf.counter2",
   "sf.counter4",
   "sf.gray2",
   "sf.ring3",

@@ -55,6 +55,7 @@ describe("sf.counter4 stage-2 assemble", () => {
       "sf.kmap2",
       "sf.pla-sop",
       "sf.shift2",
+      "sf.counter2",
       "sf.counter4",
     ];
     expect(nextLabPathStep(done, "sf.counter4")).toBe("sf.gray2");

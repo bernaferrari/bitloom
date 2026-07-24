@@ -30,6 +30,7 @@ describe("Stage-2 sequential stranger path", () => {
   it("lab path counter4 → gray2 → … → uart-shift → alu-bit", () => {
     const s2 = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
     expect(s2.labPath).toEqual([
+      "sf.counter2",
       "sf.counter4",
       "sf.gray2",
       "sf.ring3",
@@ -57,7 +58,7 @@ describe("Stage-2 sequential stranger path", () => {
     expect(nextLabPathStep(stage1Done, "sf.counter4")).toBe("sf.gray2");
     expect(
       nextLabPathStep(
-        [...stage1Done, "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.uart-shift"],
+        [...stage1Done, "sf.counter2", "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.uart-shift"],
         "sf.uart-shift",
       ),
     ).toBe("sf.alu-bit");

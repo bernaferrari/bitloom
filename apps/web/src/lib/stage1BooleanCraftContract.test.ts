@@ -31,7 +31,7 @@ describe("Stage-1 Boolean craft stranger path", () => {
         [...CERTIFICATION_CAPSULE_IDS, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.rom-lut", "sf.cmp-gt", "sf.shift2"],
         "sf.shift2",
       ),
-    ).toBe("sf.counter4");
+    ).toBe("sf.counter2");
     expect(appAll).toMatch(/data-gamepad-hint/);
     expect(appAll).toMatch(/data-studio-pause/);
     expect(appAll).toMatch(/data-gamepad-hint-dismiss/);

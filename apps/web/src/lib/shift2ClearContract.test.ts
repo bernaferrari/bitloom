@@ -81,6 +81,6 @@ describe("sf.shift2 boolean boss clear", () => {
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("boolean");
     expect(ev.next?.id).toBe("sequential");
-    expect(firstLabPathStep(ev.next!)).toBe("sf.counter4");
+    expect(firstLabPathStep(ev.next!)).toBe("sf.counter2");
   });
 });

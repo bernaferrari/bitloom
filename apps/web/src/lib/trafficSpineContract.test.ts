@@ -16,6 +16,7 @@ const open = [
   "sf.rom-lut",
   "sf.cmp-gt",
   "sf.shift2",
+  "sf.counter2",
   "sf.counter4",
   "sf.gray2",
   "sf.ring3",
@@ -30,6 +31,7 @@ describe("living traffic phases on sequential spine (MIT FSM pedagogy)", () => {
 
     const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
     expect(st.labPath).toEqual([
+      "sf.counter2",
       "sf.counter4",
       "sf.gray2",
       "sf.ring3",

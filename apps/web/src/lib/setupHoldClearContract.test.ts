@@ -16,6 +16,7 @@ const open = [
   "sf.rom-lut",
   "sf.cmp-gt",
   "sf.shift2",
+  "sf.counter2",
   "sf.counter4",
   "sf.gray2",
 ];
@@ -24,11 +25,11 @@ describe("sf.setup-hold timing desk", () => {
   it("is blueprint after living capture window on sequential path", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
     expect(st.labPath).toContain("sf.setup-live");
-    expect(st.labPath[2]).toBe("sf.ring3");
-    expect(st.labPath[3]).toBe("sf.edge-rise");
-    expect(st.labPath[4]).toBe("sf.traffic");
-    expect(st.labPath[9]).toBe("sf.setup-live");
-    expect(st.labPath[10]).toBe("sf.setup-hold");
+    expect(st.labPath[3]).toBe("sf.ring3");
+    expect(st.labPath[4]).toBe("sf.edge-rise");
+    expect(st.labPath[5]).toBe("sf.traffic");
+    expect(st.labPath[10]).toBe("sf.setup-live");
+    expect(st.labPath[11]).toBe("sf.setup-hold");
     expect(nextLabPathStep(open, "sf.gray2")).toBe("sf.ring3");
     expect(nextLabPathStep([...open, "sf.ring3"], "sf.ring3")).toBe("sf.edge-rise");
     expect(nextLabPathStep([...open, "sf.ring3", "sf.edge-rise"], "sf.edge-rise")).toBe(
