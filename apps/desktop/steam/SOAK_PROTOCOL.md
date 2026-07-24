@@ -10,6 +10,17 @@ pnpm steam:readiness # AppID / map / docs honesty
 ```
 Pass criteria: exit 0, `.local/steam-readiness.json` has empty `blockers` only after real AppID.
 
+
+## Software packs (pre-human)
+Confirm `node scripts/steam-readiness.mjs` OK lines include:
+- living-spine MIT softlock pack 7/7
+- cert spine MIT pack 3/3
+- post-cert MIT pack 5/5
+- stranger-quality contracts (current N/N)
+- foundry tip coverage 69/69
+
+These prove automation honesty only — **not** Deck thumbs or 90%+.
+
 ## Human Deck 2h (required)
 Use `apps/web/docs/DECK_PLAYTEST_CHECKLIST.md` end-to-end on Steam Deck (or Deck-like couch setup):
 

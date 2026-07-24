@@ -13,7 +13,7 @@ pnpm deck:preflight          # stamp → .local/deck-preflight-stamp.md
 pnpm steam:readiness --strict
 ```
 
-Expect: gate1 green; readiness **blockers empty only after real AppID**; `readyForNinetyPlusClaim` stays **false**.
+Expect: gate1 green; readiness living/cert/post-cert packs green; readiness **blockers empty only after real AppID**; `readyForNinetyPlusClaim` stays **false**.
 
 Ops narrative: [`README.md`](./README.md) in this folder.
 
