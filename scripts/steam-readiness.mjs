@@ -667,6 +667,8 @@ try {
     "apps/web/src/lib/boolSeqTextbookCoachContract.test.ts",
     "apps/web/src/lib/encoderDecoderMemCoachContract.test.ts",
     "apps/web/src/lib/remainingSpineCoachContract.test.ts",
+    "apps/web/src/lib/softlockBeatTipContract.test.ts",
+    "apps/web/src/lib/livingSpineCoachCoverageContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
     "apps/web/src/lib/srNorSpineContract.test.ts",

@@ -306,6 +306,8 @@ const tests = [
   "src/lib/boolSeqTextbookCoachContract.test.ts",
   "src/lib/encoderDecoderMemCoachContract.test.ts",
   "src/lib/remainingSpineCoachContract.test.ts",
+  "src/lib/softlockBeatTipContract.test.ts",
+  "src/lib/livingSpineCoachCoverageContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
   "src/lib/glossaryDepthContract.test.ts",
