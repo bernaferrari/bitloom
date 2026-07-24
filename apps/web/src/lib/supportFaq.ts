@@ -30,7 +30,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "softlock",
     q: "Board empty or mission stuck on Living Device?",
-    a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Use the mission coach (one-click textbook/CODE) or Restore seed from Quest. Softlock reset resumes the correct MIT lab beat on this device — not a skill skip. Export a backup first.",
+    a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Use the mission coach (one-click textbook/CODE) or Restore seed from Mission. Softlock reset resumes the correct MIT lab beat on this device — not a skill skip. Export a backup first.",
   },
   {
     id: "testStructure",

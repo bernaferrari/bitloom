@@ -55,9 +55,9 @@ Local unlocks save immediately. Steamworks mapping lives in `achievements.map.js
 No. Internal readiness language only — not MIT-affiliated or MIT credit.
 
 ## Stuck on Test structure
-1. **Predict first** — lock Y for the first row (center coach or Quest → Predict), then **Test structure**.
+1. **Predict first** — lock Y for the first row (center coach or Mission → Predict), then **Test structure**.
 2. Wrong rows light a fail wave on **Living Device** lamps — fix that pin, ask **Why** on the bad net; do not spam Run.
-3. After 3 blocked Tests, **Stuck?** offers **Restore seed** / Open Quest.
+3. After 3 blocked Tests, **Stuck?** offers **Restore seed** / Open Mission.
 4. Softlock escape (Studio **?** or Home) is last resort — keeps project files; re-enter via **Start certification**.
 5. Deck: bottom hint shows controller mapping; Esc opens pause → **Keyboard & controller map**.
 
@@ -104,7 +104,7 @@ Settings → Language → **pt-BR**. UI chrome, coach toasts, quizzes, and this 
 
 ## MIT loop (how the product teaches)
 1. **Place** parts (I/O first) → **Wire** pin-to-pin  
-2. **Predict** when the quest locks Test  
+2. **Predict** when the mission locks Test  
 3. **Test structure** — fail chips show which outputs broke  
 4. **Explain** on blueprint/static tracks (words, not only netlists)  
 5. **Budget / hierarchy** — correct and cheap; fold slices when the wall appears  
@@ -114,7 +114,7 @@ Glossary is lookup only — it does not replace predicting a row.
 ## BUILD / RUN / EXPLAIN
 - **BUILD** — assemble spine wires / living scaffold  
 - **RUN** — Core lab program expect (not “you designed a CPU”)  
-- **EXPLAIN** — Quest notes / static cert  
+- **EXPLAIN** — Mission notes / static cert  
 
 Track badges appear on relevant labs. Path choice after cert is a depth track, not a permanent lock.
 

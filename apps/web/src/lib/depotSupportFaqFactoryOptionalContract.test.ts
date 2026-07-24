@@ -13,5 +13,8 @@ describe("depot SUPPORT_FAQ factory Demand Dial optional", () => {
     expect(pt.toLowerCase()).toMatch(/opcional|convite|fomo|quando quiser/);
     expect(en).toMatch(/Living Device/i);
     expect(pt).toMatch(/Dispositivo Vivo/i);
+    expect(en.toLowerCase()).toMatch(/invite seal|invite stamp|on your pace/);
+    expect(pt.toLowerCase()).toMatch(/convidam a selar|convidam a selar\/carimbar|no seu ritmo/);
+    expect(pt.toLowerCase()).not.toMatch(/exigem selar/);
   });
 });

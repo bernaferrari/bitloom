@@ -25,7 +25,7 @@ O progresso é **local-first** (neste aparelho). Ainda não há save na nuvem.
 - O **seletor de demanda** é pressão opcional do display. Soquetes vazios podem parecer famintos — convite a colocar mais lâmpadas, redesenhar ou Make Chip quando quiser largura (não é timer de falha / FOMO).
 - **Make Chip** sela uma seleção que funciona num chip reutilizável e **arma o carimbo** para o próximo clique na placa.
 - Inventário de chips (canto quando houver selos): clique num chip para armar o carimbo.
-- Muros de hierarquia depois exigem selar/carimbar largura — é crescimento de fábrica no seu ritmo, não beco sem saída.
+- Muros de hierarquia depois convidam a selar/carimbar largura — crescimento de fábrica no seu ritmo, não beco sem saída.
 
 
 ## Crash / tela branca
