@@ -15372,6 +15372,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     style={{ width: `${readinessPercent(masteryState())}%` }}
                   />
                 </div>
+                <button
+                  type="button"
+                  class="cs-btn cs-btn--xs mt-1 w-full"
+                  data-exam-readiness-support-faq
+                  onClick={() => {
+                    setSettingsSupportOpen(true);
+                    setSettingsOpen(true);
+                    setStatus(t("status.openSupportFaq", localeId()));
+                    queueMicrotask(() => {
+                      try {
+                        document
+                          .querySelector<HTMLElement>("[data-settings-support]")
+                          ?.scrollIntoView({ block: "nearest" });
+                        document
+                          .querySelector<HTMLElement>('[data-support-faq="exam"]')
+                          ?.scrollIntoView({ block: "nearest" });
+                      } catch {
+                        /* */
+                      }
+                    });
+                  }}
+                >
+                  {t("exam.readinessSupport", localeId())}
+                </button>
                 
                 <Show when={!!missionTrackOf(activeMission())}>
                   <div
@@ -15391,9 +15415,12 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   </div>
                 </Show>
 
-                <Show when={activeMission()?.difficulty}>
-                  <div class="mt-1 inline-flex items-center gap-1 rounded-full border border-border/60 bg-black/25 px-2 py-0.5 text-[10px] font-600" data-diff-chip>
-                    Difficulty {"★".repeat(activeMission()!.difficulty!)}
+                                <Show when={activeMission()?.difficulty}>
+                  <div
+                    class="mt-1 inline-flex items-center gap-1 rounded-full border border-border/60 bg-black/25 px-2 py-0.5 text-[10px] font-600"
+                    data-mission-difficulty
+                  >
+                    {t("mission.difficultyLabel", localeId())} {"★".repeat(activeMission()!.difficulty!)}
                     <span class="font-400 text-muted-foreground">{"☆".repeat(5 - (activeMission()!.difficulty || 0))}</span>
                   </div>
                 </Show>

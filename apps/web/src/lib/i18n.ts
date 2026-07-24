@@ -331,6 +331,7 @@ export type MessageKey =
   | "coach.wireBridgeSupport"
   | "coach.missionFallback"
   | "exam.readyLabel"
+  | "exam.readinessSupport"
   | "exam.boostHint"
   | "toolbar.testStructure"
   | "mission.desireLabel"
@@ -1433,6 +1434,7 @@ export type MessageKey =
   | "lock.generic"
   | "mission.prereqSoftGapHint"
   | "mission.prereqSoftGap"
+  | "mission.difficultyLabel"
   | "studio.freePlayHint"
   | "studio.fsmPhotoBlurb"
   | "studio.resetProgress"
@@ -1817,6 +1819,7 @@ const en: Record<MessageKey, string> = {
   "lock.generic": 'Locked · Living Device curriculum gate',
   "mission.prereqSoftGapHint": "still playable; expect a bumpier fight on Living Device",
   "mission.prereqSoftGap": "Prereq soft-gap · Living Device still runs",
+  "mission.difficultyLabel": "Difficulty · Living Device",
   "lock.curriculumStage": "Locked by curriculum stage on Living Device path",
 
 
@@ -2032,6 +2035,7 @@ const en: Record<MessageKey, string> = {
   "coach.stepToggle": '2. Toggle A · watch Living Device',
   "coach.clickToWire": 'Click pins to wire · Living Device lamps need a path',
   "exam.readyLabel": 'Exam readiness (internal) · Living Device honesty path is lab cert',
+  "exam.readinessSupport": "Support FAQ · exam readiness on Living Device",
   "exam.badgeOnFile": 'Exam badge on file · Living Device lab cert still unlocks paths',
   "exam.takeGate1": 'Optional: Take Gate 1 exam · Living Device labs stay open',
   "coach.missionFallback": 'mission',
@@ -3012,7 +3016,7 @@ const en: Record<MessageKey, string> = {
   "rail.firstSession": 'First session · light Living Device',
   "rail.openPathQuiz": 'Open path transfer quiz · Living Device offline during closed tool',
   "rail.stillRequired": 'Still required — click to open · Living Device waits',
-  "rail.requiredBeat": "Beat {beat}/{beats}{theme}",
+  "rail.requiredBeat": "Beat {beat}/{beats}{theme} · Living Device",
   "rail.gate1First": 'Gate-1 certification first — Living Device spine unlocks lab stages after 17/17.',
   "rail.related": 'Related · Living Device path',
   "glossary.exampleLabel": 'Example · Living Device:',
@@ -3692,6 +3696,7 @@ const ptBR: Record<MessageKey, string> = {
   "lock.generic": "Bloqueado · porta do currículo do Dispositivo Vivo",
   "mission.prereqSoftGapHint": "ainda jogável; espere luta mais dura no Dispositivo Vivo",
   "mission.prereqSoftGap": "Lacuna suave de pré-req · o Dispositivo Vivo ainda roda",
+  "mission.difficultyLabel": "Dificuldade · Dispositivo Vivo",
   "lock.curriculumStage": "Travado pelo estágio do currículo no caminho do Dispositivo Vivo",
 
 
@@ -3907,6 +3912,7 @@ const ptBR: Record<MessageKey, string> = {
   "coach.stepToggle": "2. Alterne A · olhe o Dispositivo Vivo",
   "coach.clickToWire": "Clique nos pinos para ligar · lâmpadas do Dispositivo Vivo precisam de caminho",
   "exam.readyLabel": "Prontidão do exame (interna) · o caminho honesto do Dispositivo Vivo é a cert do lab",
+  "exam.readinessSupport": "FAQ de Suporte · prontidão de exame no Dispositivo Vivo",
   "exam.badgeOnFile": "Selo de prova no arquivo · a cert do lab no Dispositivo Vivo ainda libera caminhos",
   "exam.takeGate1": "Opcional: fazer exame do Portão 1 · labs do Dispositivo Vivo continuam abertos",
   "coach.missionFallback": "missão",
@@ -4885,7 +4891,7 @@ const ptBR: Record<MessageKey, string> = {
   "rail.firstSession": "Primeira sessão · acenda o Dispositivo Vivo",
   "rail.openPathQuiz": "Abrir quiz de transferência do caminho · Dispositivo Vivo offline na ferramenta fechada",
   "rail.stillRequired": "Ainda obrigatório — clique para abrir · o Dispositivo Vivo espera",
-  "rail.requiredBeat": "Batida {beat}/{beats}{theme}",
+  "rail.requiredBeat": "Batida {beat}/{beats}{theme} · Dispositivo Vivo",
   "rail.gate1First": "Certificação Gate-1 primeiro — o eixo do Dispositivo Vivo libera os estágios de lab após 17/17.",
   "rail.related": "Relacionado · caminho do Dispositivo Vivo",
   "glossary.exampleLabel": "Exemplo · Dispositivo Vivo:",
