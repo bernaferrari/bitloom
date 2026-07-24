@@ -1064,6 +1064,18 @@ export function checkMission(
           message: "Load-use stall needs AND (BUBBLE = LOAD ∧ USE) · Living Device",
         };
       }
+    } else if (mission.id === "sf.ready-valid") {
+      if (!components.some((c) => c.typeId === "C-AND" || c.typeId === "C-NAND")) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message: "Ready/valid needs AND (FIRE = VALID ∧ READY) · Living Device",
+        };
+      }
     } else if (mission.id === "sf.shift2") {
       const hasNot = components.some((c) => c.typeId === "C-NOT");
       const hasAnd = components.some((c) => c.typeId === "C-AND");

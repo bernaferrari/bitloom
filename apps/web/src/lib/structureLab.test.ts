@@ -125,7 +125,7 @@ describe("structure lab path", () => {
 
   it("structure lab path then rv32i_build handoff", () => {
     expect(nextLabPathStep(prior)).toBe("sf.datapath1");
-    const after = [...prior, "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.handshake"];
+    const after = [...prior, "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.ready-valid", "sf.handshake"];
     const before = [...prior, "sf.datapath1", "sf.branch-pc", "sf.regfile2"];
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("structure");

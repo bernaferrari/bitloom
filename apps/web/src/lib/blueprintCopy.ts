@@ -4,6 +4,8 @@ import type { LocaleId } from "./i18n";
 export type BlueprintCopy = { prompt: string; hint?: string };
 
 const PT: Record<string, BlueprintCopy> = {
+  "sf.ready-valid": {"prompt": "Ready/valid: quando ocorre transferência? Quem segura dados sob contrapressão?", "hint": "Transfere com ready∧valid; produtor segura se ready cair."},
+
   "sf.load-use-stall": {"prompt": "Interlock load-use: BUBBLE = LOAD AND USE. Por que forward EX/MEM conserta ALU-ALU mas nem sempre lw→add? O que a bolha insere?", "hint": "Load chega em MEM; USE na próxima EX; bolha = NOP/interlock."},
 
   "sf.forward-mux": {"prompt": "Mux de forward: Y = FWD ? EX : RF. Quando FWD=1 após ALU alimentando a próxima instrução? O que ainda precisa de bolha no load-use?", "hint": "Forward = bypass antes do WB; load-use ainda pode bolhar."},

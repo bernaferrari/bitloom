@@ -118,6 +118,7 @@ export function isHandshakeCoachMission(
   if (!missionId) return false;
   if (
     missionId === "sf.handshake" ||
+    missionId === "sf.ready-valid" ||
     missionId === "sf.datapath1" ||
     missionId === "sf.pipe-hazard" ||
     missionId === "sf.cache-hit"

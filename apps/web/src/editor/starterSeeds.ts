@@ -582,6 +582,19 @@ if (kind === "load-use-stall") {
     return;
   }
 
+if (kind === "ready-valid") {
+    placeComponent(binding, "C-INPUT", { x: 160, y: 180 }, { label: "VALID" });
+    placeComponent(binding, "C-INPUT", { x: 160, y: 280 }, { label: "READY" });
+    placeComponent(binding, "C-LED", { x: 560, y: 220 }, { label: "FIRE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Ready/valid — place AND: FIRE = VALID ∧ READY · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
 
 
 if (kind === "alu-or") {

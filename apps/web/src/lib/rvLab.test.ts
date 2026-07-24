@@ -26,8 +26,7 @@ const prior = [
   "sf.alu-w8",
   "sf.datapath1",
   "sf.branch-pc",
-  "sf.regfile2",
-  "sf.handshake",
+  "sf.regfile2", "sf.ready-valid", "sf.handshake",
 ];
 
 function W(id: string, pts: number[]) {

@@ -163,7 +163,10 @@ export function isDatapathCoachMission(
     missionId === "sf.rv32i-build" ||
     missionId === "sf.datapath1" ||
     missionId === "sf.rv-explain" ||
-    missionId === "sf.rv32i-sum"
+    missionId === "sf.rv32i-sum" ||
+    missionId === "sf.regfile2" ||
+    missionId === "sf.branch-pc" ||
+    missionId === "sf.ready-valid"
   ) {
     return true;
   }

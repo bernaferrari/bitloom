@@ -11,7 +11,7 @@ const KNOWN = [
   "alu-w8",
   "and",
   "blink",
-  "branch-pc", "forward-mux", "load-use-stall",
+  "branch-pc", "forward-mux", "load-use-stall", "ready-valid",
   "cmos-inv",
   "cmp-eq",
   "cmp-gt",

@@ -574,6 +574,17 @@ function notTipForMissionEn(
       blurb: "Forward cannot rescue MEM-stage data — pay one bubble on Living Device.",
     };
   }
+
+  if (missionId === "sf.ready-valid") {
+    return {
+      missionId,
+      title: "Ready/valid fire",
+      goal: "FIRE = VALID ∧ READY",
+      place: "Place C-AND; VALID and READY in, FIRE out · Living Device",
+      truth: "FIRE=1 only when both VALID and READY are 1 · Living Device",
+      blurb: "Handshake transfer is agreement — Living Device lights only on both high.",
+    };
+  }
   return null;
 }
 

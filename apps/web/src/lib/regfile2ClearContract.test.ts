@@ -55,7 +55,7 @@ describe("sf.regfile2 structure lab clear", () => {
     ).toBe("C-MUX2");
   });
 
-  it("hold-mux geometry clears and unlocks handshake boss", () => {
+  it("hold-mux geometry clears and unlocks ready-valid then handshake boss", () => {
     const m = missionById("sf.regfile2")!;
     const components = [
       { id: "d", typeId: "C-INPUT", x: 80, y: 120, label: "D" },
@@ -109,6 +109,6 @@ describe("sf.regfile2 structure lab clear", () => {
     ] as never[];
     const r = checkMission(m, components, wires);
     expect(r.ok, r.message).toBe(true);
-    expect(nextLabPathStep([...prior, "sf.regfile2"], "sf.regfile2")).toBe("sf.handshake");
+    expect(nextLabPathStep([...prior, "sf.regfile2"], "sf.regfile2")).toBe("sf.ready-valid");
   });
 });

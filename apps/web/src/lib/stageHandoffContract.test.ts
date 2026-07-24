@@ -24,8 +24,7 @@ const throughS4 = [
   ...throughS3,
   "sf.datapath1",
   "sf.branch-pc",
-  "sf.regfile2",
-  "sf.handshake",
+  "sf.regfile2", "sf.ready-valid", "sf.handshake",
 ];
 
 describe("stage lab handoff", () => {

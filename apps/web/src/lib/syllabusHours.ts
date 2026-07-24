@@ -60,6 +60,7 @@ export const CERT_HOURS: Record<string, number> = {
   "sf.gray2": 0.65,
   "sf.pla-sop": 0.5,
   "sf.shift2": 0.45,
+  "sf.ready-valid": 0.4,
   "sf.handshake": 0.35,
   "sf.alu-w4": 0.8,
   "sf.add-w4": 0.85,

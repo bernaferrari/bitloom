@@ -59,7 +59,7 @@ describe("stage-4 structure stranger coaches", () => {
     const r = checkMission(missionById("sf.regfile2")!, rComps as never[], rWires as never[]);
     expect(r.ok, r.message).toBe(true);
 
-    const ev = stageClearEvent(prior, [...prior, "sf.handshake"])!;
+    const ev = stageClearEvent([...prior, "sf.ready-valid"], [...prior, "sf.ready-valid", "sf.handshake"])!;
     expect(ev.cleared.id).toBe("structure");
     expect(ev.next?.id).toBe("rv32i_build");
   });

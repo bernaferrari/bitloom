@@ -5,6 +5,14 @@ import type { NotTip } from "./notTip";
 type TipFields = Pick<NotTip, "title" | "goal" | "place" | "truth" | "blurb">;
 
 const PT: Record<string, TipFields> = {
+  "sf.ready-valid": {
+    title: "Fogo ready/valid",
+    goal: "FIRE = VALID ∧ READY",
+    place: "Coloque C-AND; VALID e READY in, FIRE out · Dispositivo Vivo",
+    truth: "FIRE=1 só quando VALID e READY são 1 · Dispositivo Vivo",
+    blurb: "Transferência handshake é acordo — o Dispositivo Vivo acende só com ambos altos.",
+  },
+
   "sf.load-use-stall": {
     title: "Pause o load-use",
     goal: "BUBBLE = LOAD ∧ USE",

@@ -26,8 +26,7 @@ describe("Stage-4 processor structure stranger path", () => {
     expect(s4.labPath).toEqual([
       "sf.datapath1",
       "sf.branch-pc",
-      "sf.regfile2",
-      "sf.handshake",
+      "sf.regfile2", "sf.ready-valid", "sf.handshake",
     ]);
     expect(s4.bossId).toBe("sf.handshake");
     const map = missionById("sf.datapath1")!;
@@ -41,7 +40,7 @@ describe("Stage-4 processor structure stranger path", () => {
     expect(nextLabPathStep(throughStage3, "sf.alu-w8")).toBe("sf.datapath1");
     expect(
       nextLabPathStep(
-        [...throughStage3, "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.handshake"],
+        [...throughStage3, "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.ready-valid", "sf.handshake"],
         "sf.handshake",
       ),
     ).toBe("sf.rv-decode");

@@ -611,6 +611,7 @@ try {
     "apps/web/src/lib/forwardMuxLivingContract.test.ts",
     "apps/web/src/lib/loadUseStallLivingContract.test.ts",
     "apps/web/src/lib/pipeCoachHazardGraphContract.test.ts",
+    "apps/web/src/lib/readyValidLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

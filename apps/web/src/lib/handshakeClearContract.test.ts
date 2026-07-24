@@ -30,11 +30,13 @@ const prior = [
 ];
 
 describe("sf.handshake structure boss", () => {
-  it("is blueprint boss after regfile2", () => {
+  it("is blueprint boss after living ready-valid", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "structure")!;
     expect(st.bossId).toBe("sf.handshake");
-    expect(st.labPath[3]).toBe("sf.handshake");
-    expect(nextLabPathStep(prior, "sf.regfile2")).toBe("sf.handshake");
+    expect(st.labPath).toContain("sf.ready-valid");
+    expect(st.labPath.at(-1)).toBe("sf.handshake");
+    expect(nextLabPathStep(prior, "sf.regfile2")).toBe("sf.ready-valid");
+    expect(nextLabPathStep([...prior, "sf.ready-valid"], "sf.ready-valid")).toBe("sf.handshake");
     const m = missionById("sf.handshake")!;
     expect(m.scaffold).toBe("blueprint");
     expect(m.blueprint!.minPhrases).toBeGreaterThanOrEqual(4);
@@ -55,8 +57,8 @@ describe("sf.handshake structure boss", () => {
   });
 
   it("structure clears into rv32i_build on rv-decode", () => {
-    const before = prior;
-    const after = [...prior, "sf.handshake"];
+    const before = [...prior, "sf.ready-valid"];
+    const after = [...before, "sf.handshake"];
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("structure");
     expect(ev.next?.id).toBe("rv32i_build");

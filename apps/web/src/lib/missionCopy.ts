@@ -4,6 +4,8 @@ import type { LocaleId } from "./i18n";
 export type MissionCopy = { title: string; desire: string; goal: string; blurb: string; reward?: string };
 
 const PT: Record<string, MissionCopy> = {
+  'sf.ready-valid': { title: 'Fogo ready/valid', desire: 'Dados só andam quando os dois lados concordam — VALID∧READY é o fogo no Dispositivo Vivo.', goal: 'FIRE = VALID ∧ READY  (transferência handshake)', blurb: 'Controle de fluxo sem FSM compartilhada — stalls estruturais no Dispositivo Vivo.' },
+
   'sf.blink': { title: 'Primeira luz', desire: 'Um botão deve fazer uma lâmpada fazer o oposto — olhe o Dispositivo Vivo.', goal: 'Y = NOT A', blurb: 'Ligue um inversor no LED. Sinta a causalidade no Dispositivo Vivo.' },
   'sf.and': { title: 'Ambos devem concordar', desire: 'A porta só abre quando as duas chaves giram — lâmpadas do Dispositivo Vivo impõem AND.', goal: 'Y = A AND B', blurb: 'Conjunção como regra que o Dispositivo Vivo sente.' },
   'sf.half-add': { title: 'Some dois bits', desire: 'O placar precisa de soma de 1 bit e vai-um — prove nos dois no Dispositivo Vivo.', goal: 'Soma = A⊕B, Carry/vai-um = A∧B', blurb: 'O átomo da ALU no Dispositivo Vivo.' },

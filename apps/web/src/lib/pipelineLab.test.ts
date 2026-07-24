@@ -31,8 +31,7 @@ const prior = [
   // structure
   "sf.datapath1",
   "sf.branch-pc",
-  "sf.regfile2",
-  "sf.handshake",
+  "sf.regfile2", "sf.ready-valid", "sf.handshake",
   // rv32i (boss only required, but include path)
   "sf.rv-decode",
   "sf.rv32i-build",
@@ -113,7 +112,7 @@ describe("pipeline lab path (spine capstone)", () => {
       ["sf.alu-or", "sf.kmap2", "sf.pla-sop", "sf.shift2"],
       ["sf.counter4", "sf.gray2", "sf.setup-hold", "sf.uart-shift"],
       ["sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"],
-      ["sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.handshake"],
+      ["sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.ready-valid", "sf.handshake"],
       ["sf.rv32i-build"],
       ["sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.cpi-reflect"],
     ];
