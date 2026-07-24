@@ -1783,7 +1783,7 @@ const en: Record<MessageKey, string> = {
 
   "status.foldedOpen": "Make Chip · sealed {name} — stamp into Living Device or double-click guts",
 
-  "status.foldedPorts": "Make Chip · sealed {name} — {n} ports promoted · stamp, wire, or open guts",
+  "status.foldedPorts": "Make Chip · sealed {name} — {n} ports promoted · stamp, wire, or open guts on Living Device",
 
   "lock.generic": 'Locked · Living Device curriculum gate',
   "mission.prereqSoftGapHint": "still playable; expect a bumpier fight on Living Device",
@@ -1891,7 +1891,7 @@ const en: Record<MessageKey, string> = {
   "dock.clearedTip": 'Review the board before Next. Name why it holds — optional Make Chip if the slice is reusable. Stay on clear keeps the netlist if you enabled it.',
   "budget.failTipGoal": 'Stay under budget — place the taught part',
   "budget.failTipBlurb": 'MIT constraint: correct and cheap. Delete spare gates, then retest.',
-  "hierarchy.tipBlurb": 'Hierarchy wall — fold a working slice into a black box, then keep building.',
+  "hierarchy.tipBlurb": "Hierarchy wall on Living Device — Make Chip a working slice into a black box, then keep building the fabric.",
   "ghost.tipGoal": 'Ghost cost — preview before place · Living Device bill',
   "ghost.tipBlurb": 'Preview the bill before you place. MIT designs count gates early. Living Device will charge every gate under demand.',
   "research.lockTipGoal": 'Locked — finish prerequisites · Living Device spine first',
@@ -2027,7 +2027,7 @@ const en: Record<MessageKey, string> = {
   "palette.basics": "Basics · Living Device first light",
   "palette.fullCatalog": "searches full Living Device catalog",
   "status.place": 'Place {name} · Living Device fabric',
-  "status.hierarchyFoldHint": 'Make Chip on a slice to clear the hierarchy wall',
+  "status.hierarchyFoldHint": "Make Chip on a Living Device slice to clear the hierarchy wall",
   "status.placeClockRegister": 'Place C-CLOCK then a register · Living Device needs the edge',
   "status.armedModule": 'Stamp armed · {ref} — click the board (Living Device fabric). Esc cancels.',
   "status.armModule": 'Arm stamp · {ref} → Living Device',
@@ -3612,7 +3612,7 @@ const ptBR: Record<MessageKey, string> = {
 
   "status.foldedOpen": "Make Chip · selou {name} — carimbe no Dispositivo Vivo ou clique duplo nas entranhas",
 
-  "status.foldedPorts": "Make Chip · selou {name} — {n} portas promovidas · carimbe, ligue ou abra entranhas",
+  "status.foldedPorts": "Make Chip · selado {name} — {n} portas promovidas · carimbe, ligue ou abra entranhas no Dispositivo Vivo",
 
   "lock.generic": "Bloqueado · porta do currículo do Dispositivo Vivo",
   "mission.prereqSoftGapHint": "ainda jogável; espere luta mais dura no Dispositivo Vivo",
@@ -3720,7 +3720,7 @@ const ptBR: Record<MessageKey, string> = {
   "dock.clearedTip": "Revise a placa antes de Avançar. Diga por que se sustenta — Make Chip opcional se o recorte for reutilizável. Ficar na conclusão mantém o netlist se você ativou.",
   "budget.failTipGoal": "Fique no orçamento — coloque a peça ensinada",
   "budget.failTipBlurb": "Restrição MIT: correto e barato. Apague portas sobrando e reteste.",
-  "hierarchy.tipBlurb": "Muro de hierarquia — dobre uma fatia que funciona em caixa-preta e continue montando.",
+  "hierarchy.tipBlurb": "Muro de hierarquia no Dispositivo Vivo — faça Make Chip de uma fatia que funciona numa caixa-preta e continue montando o tecido.",
   "ghost.tipGoal": "Custo fantasma — prévia antes de colocar · conta do Dispositivo Vivo",
   "ghost.tipBlurb": "Veja a conta antes de colocar. Projetos MIT contam portas cedo. O Dispositivo Vivo cobra cada porta sob demanda.",
   "research.lockTipGoal": "Travado — termine os pré-requisitos · eixo do Dispositivo Vivo primeiro",
@@ -3856,7 +3856,7 @@ const ptBR: Record<MessageKey, string> = {
   "palette.basics": "Básicos · primeira luz do Dispositivo Vivo",
   "palette.fullCatalog": "busca o catálogo completo do Dispositivo Vivo",
   "status.place": "Colocar {name} · tecido do Dispositivo Vivo",
-  "status.hierarchyFoldHint": "Faça Make Chip num recorte para limpar o muro de hierarquia",
+  "status.hierarchyFoldHint": "Faça Make Chip numa fatia do Dispositivo Vivo para limpar o muro de hierarquia",
   "status.placeClockRegister": "Coloque C-CLOCK e depois um registrador · o Dispositivo Vivo precisa da borda",
   "status.armedModule": "Carimbo armado · {ref} — clique na placa (tecido do Dispositivo Vivo). Esc cancela.",
   "status.armModule": "Armar carimbo · {ref} → Dispositivo Vivo",
