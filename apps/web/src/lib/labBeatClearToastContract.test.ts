@@ -4,27 +4,30 @@ import { join } from "node:path";
 import {
   CURRICULUM_STAGES,
   labBeatProgress,
+  labBeatHint,
   stageClearEvent,
   currentStage,
 } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
 describe("lab beat clear toast (MIT stranger pacing)", () => {
-  it("exposes toast.beatCleared EN/PT with Living Device chrome", () => {
+  it("exposes toast.beatCleared EN/PT with theme + Living Device chrome", () => {
     const i18n = readFileSync(join(__dirname, "i18n.ts"), "utf8");
     expect(i18n).toMatch(
-      /"toast\.beatCleared":\s*"Beat \{beat\}\/\{beats\} complete · Living Device path"/,
+      /"toast\.beatCleared":\s*"Beat \{beat\}\/\{beats\} complete · \{theme\} · Living Device path"/,
     );
     expect(i18n).toMatch(
-      /"toast\.beatCleared":\s*"Batida \{beat\}\/\{beats\} concluída · caminho do Dispositivo Vivo"/,
+      /"toast\.beatCleared":\s*"Batida \{beat\}\/\{beats\} concluída · \{theme\} · caminho do Dispositivo Vivo"/,
     );
   });
 
-  it("wires labBeatProgress beat-boundary toast after mission clear", () => {
+  it("wires labBeatProgress + labBeatHint theme on beat-boundary toast", () => {
     const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
     expect(app).toMatch(/labBeatProgress/);
+    expect(app).toMatch(/labBeatHint/);
     expect(app).toMatch(/toast\.beatCleared/);
     expect(app).toMatch(/afterBeat\.beat > beforeBeat\.beat/);
+    expect(app).toMatch(/\{theme\}/);
   });
 
   it("detects beat advance inside boolean without stage clear", () => {
@@ -39,5 +42,8 @@ describe("lab beat clear toast (MIT stranger pacing)", () => {
     expect(b1.beat).toBeGreaterThan(b0.beat);
     expect(b0.beat).toBe(1);
     expect(b1.beat).toBe(2);
+    expect(labBeatHint(bool, 1, "en")).toMatch(/select/i);
+    expect(labBeatHint(bool, 1, "pt-BR")).toMatch(/selecionar/i);
+    expect(labBeatHint(bool, 2, "en")).toMatch(/encode|decode|memory/i);
   });
 });

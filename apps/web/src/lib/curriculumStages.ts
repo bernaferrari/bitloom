@@ -242,6 +242,28 @@ const STAGE_BEAT_SIZES: Record<string, number[]> = {
   pipeline: [2, 2, 2],
 };
 
+/** Short MIT lab-beat themes for stranger pacing chips (EN). */
+const STAGE_BEAT_HINTS_EN: Record<string, string[]> = {
+  boolean: ["select → cover", "encode / decode / memory", "compare & branch"],
+  sequential: ["count & encode", "edges & FSMs", "cells & timing", "CDC & off-chip"],
+  width: ["bit → nibble", "add & speed", "store & scale"],
+  structure: ["single-cycle map", "control & datapath", "handshakes"],
+  rv32i_build: ["scaffold core", "wire the spine", "prove the program"],
+  pipeline: ["forward & stall", "hazards & CPI", "close the book"],
+};
+
+/** Short MIT lab-beat themes for stranger pacing chips (pt-BR). */
+const STAGE_BEAT_HINTS_PT: Record<string, string[]> = {
+  boolean: ["selecionar → cobrir", "codificar / decodificar / memória", "comparar e desviar"],
+  sequential: ["contar e codificar", "bordas e FSMs", "células e timing", "CDC e fora do chip"],
+  width: ["bit → nibble", "somar e velocidade", "guardar e escalar"],
+  structure: ["mapa de ciclo único", "controle e datapath", "handshakes"],
+  rv32i_build: ["esqueleto do core", "ligar a coluna", "provar o programa"],
+  pipeline: ["forward e stall", "hazards e CPI", "fechar o livro"],
+};
+
+
+
 export function labBeatProgress(
   stage: CurriculumStage | null | undefined,
   completed: string[],
@@ -269,6 +291,20 @@ export function labBeatProgress(
   }
   return { beat: sizes.length, beats: sizes.length, stepInBeat: sizes[sizes.length - 1]!, beatSize: sizes[sizes.length - 1]! };
 }
+
+/** Theme for the beat the learner just cleared (1-based beat index of completed beat). */
+export function labBeatHint(
+  stage: CurriculumStage | null | undefined,
+  clearedBeat: number,
+  locale: LocaleId = "en",
+): string | null {
+  if (!stage || clearedBeat < 1) return null;
+  const table = locale === "pt-BR" ? STAGE_BEAT_HINTS_PT : STAGE_BEAT_HINTS_EN;
+  const hints = table[stage.id];
+  if (!hints?.length) return null;
+  return hints[Math.min(clearedBeat, hints.length) - 1] ?? null;
+}
+
 
 export function stageProgressSummary(
   completed: string[],

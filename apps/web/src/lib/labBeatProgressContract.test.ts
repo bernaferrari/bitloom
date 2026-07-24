@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CURRICULUM_STAGES,
   labBeatProgress,
+  labBeatHint,
   stageProgressSummary,
 } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
@@ -47,7 +48,7 @@ describe("lab beat progress on stage labels (MIT stranger pacing)", () => {
     expect(sumPt.label).toMatch(/Dispositivo Vivo/i);
   });
 
-  it("covers every post-cert stage beat table", () => {
+  it("covers every post-cert stage beat table + hints", () => {
     for (const st of CURRICULUM_STAGES) {
       const b = labBeatProgress(st, cert);
       expect(b, st.id).toBeTruthy();
@@ -59,5 +60,10 @@ describe("lab beat progress on stage labels (MIT stranger pacing)", () => {
     }
     // width/structure/rv/pipeline start at beat 1
     expect(labBeatProgress(CURRICULUM_STAGES.find((s) => s.id === "pipeline")!, cert)?.beats).toBe(3);
+    for (const st of CURRICULUM_STAGES.filter((s) => s.labPath?.length)) {
+      const h = labBeatHint(st, 1, "en");
+      expect(h, st.id).toBeTruthy();
+      expect(labBeatHint(st, 1, "pt-BR"), st.id).toBeTruthy();
+    }
   });
 });
