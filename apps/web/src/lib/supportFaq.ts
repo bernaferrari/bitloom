@@ -53,12 +53,12 @@ const EN: SupportFaqItem[] = [
   {
     id: "crash",
     q: "Studio crashed or froze on Living Device?",
-    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl; export a backup before hard reset. Oscillation and FSM compile fails leave fabric for Why/debug — do not wipe first. Restore seed from Mission if the board is nonsense. Softlock escape is last resort after Support FAQ rescue. Core lab path misses, static finale dark desks, and closed-tool offline boards are lamp truth, not a crash. Predict → Test still applies after recover. Law: export before hard reset.",
+    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl; export a backup before hard reset. Oscillation and FSM compile fails leave fabric for Why/debug — do not wipe first. Restore seed from Mission if the board is nonsense. Softlock escape is last resort after Support FAQ rescue. Core lab path misses, static finale dark desks, closed-tool offline boards, and held-out quiz offline are lamp truth, not a crash. Predict → Test still applies after recover. Law: export before hard reset.",
   },
   {
     id: "exam",
     q: "Exam failed on Living Device?",
-    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Transfer quizzes and delayed retrieval check depth later; this FAQ and Home Support stay available after a fail. Export a backup before long exam retries. Predict → Test habits still apply on every rebuild. Delayed mode waits on purpose — do not cram the coach first. Closed-book modes keep the board offline on purpose. Law: exam measures readiness, not a permanent wall.",
+    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Architecture paths unlock after lab cert (17/17), not the exam badge alone. Transfer quizzes and delayed retrieval check depth later; this FAQ and Home Support stay available after a fail. Export a backup before long exam retries. Predict → Test habits still apply on every rebuild. Delayed mode waits on purpose — do not cram the coach first. Closed-book modes keep the board offline on purpose. Held-out items never appear in missions. Law: exam measures readiness, not a permanent wall.",
   },
   {
     id: "deck",
@@ -125,11 +125,11 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   crash: {
     q: "Studio travou ou crashou no Dispositivo Vivo?",
-    a: "Tente de novo primeiro — o estado da placa do Dispositivo Vivo costuma continuar local. Desktop grava userData/crashes.jsonl; exporte backup antes de reset duro. Oscilação e falhas de compile FSM deixam o tecido para Por quê?/debug — não apague primeiro. Restaure a placa inicial na Missão se a placa estiver sem sentido. Escape de softlock é último recurso após o resgate do FAQ de Suporte. Erros de caminho do Lab central, finais estáticos apagados e placas offline de ferramenta fechada são verdade das lâmpadas, não crash. Prever → Testar ainda vale após recuperar. Lei: exporte antes de reset duro.",
+    a: "Tente de novo primeiro — o estado da placa do Dispositivo Vivo costuma continuar local. Desktop grava userData/crashes.jsonl; exporte backup antes de reset duro. Oscilação e falhas de compile FSM deixam o tecido para Por quê?/debug — não apague primeiro. Restaure a placa inicial na Missão se a placa estiver sem sentido. Escape de softlock é último recurso após o resgate do FAQ de Suporte. Erros de caminho do Lab central, finais estáticos apagados, placas offline de ferramenta fechada e quiz reservado offline são verdade das lâmpadas, não crash. Prever → Testar ainda vale após recuperar. Lei: exporte antes de reset duro.",
   },
   exam: {
     q: "Exame reprovado no Dispositivo Vivo?",
-    a: "É um selo de prontidão, não trava dura. Refaça, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo no mapa de falha, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Quizzes de transferência e recuperação espaçada checam profundidade depois; este FAQ e o Suporte do Início continuam após uma falha. Exporte backup antes de retentativas longas de exame. O hábito Prever → Testar ainda vale em cada reconstrução. O modo atrasado espera de propósito — não decore o coach primeiro. Modos fechados mantêm a placa offline de propósito. Lei: exame mede prontidão, não parede permanente.",
+    a: "É um selo de prontidão, não trava dura. Refaça, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo no mapa de falha, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Caminhos de arquitetura destravam após cert de lab (17/17), não só o selo de exame. Quizzes de transferência e recuperação espaçada checam profundidade depois; este FAQ e o Suporte do Início continuam após uma falha. Exporte backup antes de retentativas longas de exame. O hábito Prever → Testar ainda vale em cada reconstrução. O modo atrasado espera de propósito — não decore o coach primeiro. Modos fechados mantêm a placa offline de propósito. Itens reservados nunca aparecem em missões. Lei: exame mede prontidão, não parede permanente.",
   },
   deck: {
     q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
