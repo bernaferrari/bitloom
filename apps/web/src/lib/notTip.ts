@@ -552,6 +552,17 @@ function notTipForMissionEn(
       blurb: "One gate family can rebuild the lab — prove it on the boss board on Living Device.",
     };
   }
+
+  if (missionId === "sf.forward-mux") {
+    return {
+      missionId,
+      title: "Forward the result",
+      goal: "Y = FWD ? EX : RF",
+      place: "Place C-MUX2; RF/EX data, FWD select · Living Device",
+      truth: "FWD=0 passes RF · FWD=1 passes EX · Living Device",
+      blurb: "Data hazard fix: bypass before writeback — Living Device shows the fresh path.",
+    };
+  }
   return null;
 }
 

@@ -2,6 +2,7 @@
 import type { LocaleId } from "./i18n";
 
 const PT: Record<string, string> = {
+  "Forward mux — place MUX2: Y = FWD ? EX : RF · Living Device": "Mux de forward — coloque MUX2: Y = FWD ? EX : RF · Dispositivo Vivo",
   "Sandbox is open on Living Device. First light teaches predict → build → test — start there before free-building machines.": "área livre aberta no Dispositivo Vivo. First light ensina prever → montar → testar — comece ali antes de montar máquinas livres.",
   "Build anything on Living Device. When you want the MIT-style loop, start Gate-1 with First light.": "Monte o que quiser no Dispositivo Vivo. Quando quiser o loop estilo MIT, comece Gate-1 com First light.",
   "Build machines freely, open electives, or re-run any lab on Living Device. Quest is optional now.": "Monte máquinas livremente, abra eletivas ou refaça labs no Dispositivo Vivo. Quest é opcional agora.",

@@ -68,28 +68,33 @@ describe("pipeline lab path (spine capstone)", () => {
     expect(r.ok).toBe(true);
   });
 
-  it("lab path walks hazard → cpi → synth", () => {
+  it("lab path walks hazard → forward → cpi → synth", () => {
     expect(nextLabPathStep(prior)).toBe("sf.pipe-hazard");
-    expect(nextLabPathStep([...prior, "sf.pipe-hazard"], "sf.pipe-hazard")).toBe("sf.cpi-reflect");
+    expect(nextLabPathStep([...prior, "sf.pipe-hazard"], "sf.pipe-hazard")).toBe("sf.forward-mux");
     expect(
-      nextLabPathStep([...prior, "sf.pipe-hazard", "sf.cpi-reflect"], "sf.cpi-reflect"),
+      nextLabPathStep([...prior, "sf.pipe-hazard", "sf.forward-mux"], "sf.forward-mux"),
+    ).toBe("sf.cpi-reflect");
+    expect(
+      nextLabPathStep([...prior, "sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect"], "sf.cpi-reflect"),
     ).toBe("sf.path-synth");
   });
 
   it("pipeline stage clear completes spine (index 6)", () => {
     const before = [...prior];
-    // required: pipe-hazard + cpi-reflect
+    // required: pipe-hazard + forward-mux + cpi-reflect
     const mid = [...prior, "sf.pipe-hazard"];
     expect(stageClearEvent(before, mid)).toBeNull();
-    const after = [...mid, "sf.cpi-reflect"];
-    const ev = stageClearEvent(mid, after)!;
+    const mid2 = [...mid, "sf.forward-mux"];
+    expect(stageClearEvent(mid, mid2)).toBeNull();
+    const after = [...mid2, "sf.cpi-reflect"];
+    const ev = stageClearEvent(mid2, after)!;
     expect(ev.cleared.id).toBe("pipeline");
     expect(ev.next).toBeNull();
     expect(highestClearedStageIndex(after)).toBe(6);
     // path-synth elective still on lab path
     const st = CURRICULUM_STAGES.find((s) => s.id === "pipeline")!;
-    expect(st.labPath).toEqual(["sf.pipe-hazard", "sf.cpi-reflect", "sf.path-synth"]);
-    expect(st.requiredIds).toEqual(["sf.pipe-hazard", "sf.cpi-reflect"]);
+    expect(st.labPath).toEqual(["sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect", "sf.path-synth"]);
+    expect(st.requiredIds).toEqual(["sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect"]);
     expect(firstLabPathStep(st)).toBe("sf.pipe-hazard");
   });
 
@@ -102,7 +107,7 @@ describe("pipeline lab path (spine capstone)", () => {
       ["sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"],
       ["sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.handshake"],
       ["sf.rv32i-build"],
-      ["sf.pipe-hazard", "sf.cpi-reflect"],
+      ["sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect"],
     ];
     for (const batch of clears) {
       const before = [...done];

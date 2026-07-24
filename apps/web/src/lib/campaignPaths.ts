@@ -86,7 +86,7 @@ export const ARCHITECTURE_PATHS: ArchitecturePath[] = [
     short: "Gates",
     blurb: "Stay in Boolean + HDL without committing to a CPU ISA yet. Living Device + Make Chip still scale.",
     hardness: 1,
-    unlockCapsuleIds: ["sf.alu-bit", "sf.setup-hold", "sf.pipe-hazard", "sf.cpi-reflect", "sf.rom-lut", "sf.counter2", "sf.seq-10", "sf.traffic", "sf.edge-rise", "sf.cmp-gt", "sf.setup-live", "sf.pri-enc", "sf.sr-nor", "sf.jk-ff", "sf.dec24", "sf.ring3", "sf.cla-idea", "sf.add2", "sf.mem-bit", "sf.path-synth", "sf.counter4", "sf.alu-or", "sf.cache-hit", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.mutex-light", "sf.fp-order", "sf.uart-shift", "sf.kmap2", "sf.meta-sync", "sf.gray2", "sf.pla-sop", "sf.shift2", "sf.handshake", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8", "sf.rv32i-build", "sf.rv-explain"],
+    unlockCapsuleIds: ["sf.alu-bit", "sf.setup-hold", "sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect", "sf.rom-lut", "sf.counter2", "sf.seq-10", "sf.traffic", "sf.edge-rise", "sf.cmp-gt", "sf.setup-live", "sf.pri-enc", "sf.sr-nor", "sf.jk-ff", "sf.dec24", "sf.ring3", "sf.cla-idea", "sf.add2", "sf.mem-bit", "sf.path-synth", "sf.counter4", "sf.alu-or", "sf.cache-hit", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.mutex-light", "sf.fp-order", "sf.uart-shift", "sf.kmap2", "sf.meta-sync", "sf.gray2", "sf.pla-sop", "sf.shift2", "sf.handshake", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8", "sf.rv32i-build", "sf.rv-explain"],
     topics: ["code blocks", "static transfer", "minimize"],
   },
   {
@@ -96,7 +96,7 @@ export const ARCHITECTURE_PATHS: ArchitecturePath[] = [
     blurb: ISA_FAMILIES.find((f) => f.id === "riscv")!.blurb,
     hardness: 2,
     isaId: "riscv",
-    unlockCapsuleIds: ["sf.alu-bit", "sf.setup-hold", "sf.pipe-hazard", "sf.cpi-reflect", "sf.rom-lut", "sf.counter2", "sf.seq-10", "sf.traffic", "sf.edge-rise", "sf.cmp-gt", "sf.setup-live", "sf.pri-enc", "sf.sr-nor", "sf.jk-ff", "sf.dec24", "sf.ring3", "sf.cla-idea", "sf.add2", "sf.mem-bit", "sf.path-synth", "sf.counter4", "sf.alu-or", "sf.cache-hit", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.mutex-light", "sf.fp-order", "sf.uart-shift", "sf.kmap2", "sf.meta-sync", "sf.gray2", "sf.pla-sop", "sf.shift2", "sf.handshake", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8", "sf.rv32i-build", "sf.rv-explain", "sf.rv-decode", "sf.rv32i-sum"],
+    unlockCapsuleIds: ["sf.alu-bit", "sf.setup-hold", "sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect", "sf.rom-lut", "sf.counter2", "sf.seq-10", "sf.traffic", "sf.edge-rise", "sf.cmp-gt", "sf.setup-live", "sf.pri-enc", "sf.sr-nor", "sf.jk-ff", "sf.dec24", "sf.ring3", "sf.cla-idea", "sf.add2", "sf.mem-bit", "sf.path-synth", "sf.counter4", "sf.alu-or", "sf.cache-hit", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.mutex-light", "sf.fp-order", "sf.uart-shift", "sf.kmap2", "sf.meta-sync", "sf.gray2", "sf.pla-sop", "sf.shift2", "sf.handshake", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8", "sf.rv32i-build", "sf.rv-explain", "sf.rv-decode", "sf.rv32i-sum"],
     topics: ISA_FAMILIES.find((f) => f.id === "riscv")!.topics,
   },
   {
@@ -106,7 +106,7 @@ export const ARCHITECTURE_PATHS: ArchitecturePath[] = [
     blurb: "Tiny complete computer — gentler arch story after cert. Same Living Device fabric.",
     hardness: 2,
     isaId: "lc3",
-    unlockCapsuleIds: ["sf.alu-bit", "sf.setup-hold", "sf.pipe-hazard", "sf.cpi-reflect", "sf.rom-lut", "sf.counter2", "sf.seq-10", "sf.traffic", "sf.edge-rise", "sf.cmp-gt", "sf.setup-live", "sf.pri-enc", "sf.sr-nor", "sf.jk-ff", "sf.dec24", "sf.ring3", "sf.cla-idea", "sf.add2", "sf.mem-bit", "sf.path-synth", "sf.counter4", "sf.alu-or", "sf.cache-hit", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.mutex-light", "sf.fp-order", "sf.uart-shift", "sf.kmap2", "sf.meta-sync", "sf.gray2", "sf.pla-sop", "sf.shift2", "sf.handshake", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8", "sf.rv32i-build", "sf.rv-explain"],
+    unlockCapsuleIds: ["sf.alu-bit", "sf.setup-hold", "sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect", "sf.rom-lut", "sf.counter2", "sf.seq-10", "sf.traffic", "sf.edge-rise", "sf.cmp-gt", "sf.setup-live", "sf.pri-enc", "sf.sr-nor", "sf.jk-ff", "sf.dec24", "sf.ring3", "sf.cla-idea", "sf.add2", "sf.mem-bit", "sf.path-synth", "sf.counter4", "sf.alu-or", "sf.cache-hit", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.mutex-light", "sf.fp-order", "sf.uart-shift", "sf.kmap2", "sf.meta-sync", "sf.gray2", "sf.pla-sop", "sf.shift2", "sf.handshake", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8", "sf.rv32i-build", "sf.rv-explain"],
     topics: ISA_FAMILIES.find((f) => f.id === "lc3")!.topics,
   },
   {
@@ -116,7 +116,7 @@ export const ARCHITECTURE_PATHS: ArchitecturePath[] = [
     blurb: ISA_FAMILIES.find((f) => f.id === "arm")!.blurb,
     hardness: 3,
     isaId: "arm",
-    unlockCapsuleIds: ["sf.alu-bit", "sf.setup-hold", "sf.pipe-hazard", "sf.cpi-reflect", "sf.rom-lut", "sf.counter2", "sf.seq-10", "sf.traffic", "sf.edge-rise", "sf.cmp-gt", "sf.setup-live", "sf.pri-enc", "sf.sr-nor", "sf.jk-ff", "sf.dec24", "sf.ring3", "sf.cla-idea", "sf.add2", "sf.mem-bit", "sf.path-synth", "sf.counter4", "sf.alu-or", "sf.cache-hit", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.mutex-light", "sf.fp-order", "sf.uart-shift", "sf.kmap2", "sf.meta-sync", "sf.gray2", "sf.pla-sop", "sf.shift2", "sf.handshake", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8", "sf.rv32i-build", "sf.rv-explain", "sf.rv-decode"],
+    unlockCapsuleIds: ["sf.alu-bit", "sf.setup-hold", "sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect", "sf.rom-lut", "sf.counter2", "sf.seq-10", "sf.traffic", "sf.edge-rise", "sf.cmp-gt", "sf.setup-live", "sf.pri-enc", "sf.sr-nor", "sf.jk-ff", "sf.dec24", "sf.ring3", "sf.cla-idea", "sf.add2", "sf.mem-bit", "sf.path-synth", "sf.counter4", "sf.alu-or", "sf.cache-hit", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.mutex-light", "sf.fp-order", "sf.uart-shift", "sf.kmap2", "sf.meta-sync", "sf.gray2", "sf.pla-sop", "sf.shift2", "sf.handshake", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8", "sf.rv32i-build", "sf.rv-explain", "sf.rv-decode"],
     topics: ISA_FAMILIES.find((f) => f.id === "arm")!.topics,
   },
   {
@@ -126,7 +126,7 @@ export const ARCHITECTURE_PATHS: ArchitecturePath[] = [
     blurb: ISA_FAMILIES.find((f) => f.id === "beta")!.blurb,
     hardness: 3,
     isaId: "beta",
-    unlockCapsuleIds: ["sf.alu-bit", "sf.setup-hold", "sf.pipe-hazard", "sf.cpi-reflect", "sf.rom-lut", "sf.counter2", "sf.seq-10", "sf.traffic", "sf.edge-rise", "sf.cmp-gt", "sf.setup-live", "sf.pri-enc", "sf.sr-nor", "sf.jk-ff", "sf.dec24", "sf.ring3", "sf.cla-idea", "sf.add2", "sf.mem-bit", "sf.path-synth", "sf.counter4", "sf.alu-or", "sf.cache-hit", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.mutex-light", "sf.fp-order", "sf.uart-shift", "sf.kmap2", "sf.meta-sync", "sf.gray2", "sf.pla-sop", "sf.shift2", "sf.handshake", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8", "sf.rv32i-build", "sf.rv-explain", "sf.rv-decode"],
+    unlockCapsuleIds: ["sf.alu-bit", "sf.setup-hold", "sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect", "sf.rom-lut", "sf.counter2", "sf.seq-10", "sf.traffic", "sf.edge-rise", "sf.cmp-gt", "sf.setup-live", "sf.pri-enc", "sf.sr-nor", "sf.jk-ff", "sf.dec24", "sf.ring3", "sf.cla-idea", "sf.add2", "sf.mem-bit", "sf.path-synth", "sf.counter4", "sf.alu-or", "sf.cache-hit", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.mutex-light", "sf.fp-order", "sf.uart-shift", "sf.kmap2", "sf.meta-sync", "sf.gray2", "sf.pla-sop", "sf.shift2", "sf.handshake", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8", "sf.rv32i-build", "sf.rv-explain", "sf.rv-decode"],
     topics: ISA_FAMILIES.find((f) => f.id === "beta")!.topics,
   },
   {
@@ -136,7 +136,7 @@ export const ARCHITECTURE_PATHS: ArchitecturePath[] = [
     blurb: "Harder decode story — variable-length, micro-ops mindset. Factory demand still forces clean seals on Living Device.",
     hardness: 4,
     isaId: "x86",
-    unlockCapsuleIds: ["sf.alu-bit", "sf.setup-hold", "sf.pipe-hazard", "sf.cpi-reflect", "sf.rom-lut", "sf.counter2", "sf.seq-10", "sf.traffic", "sf.edge-rise", "sf.cmp-gt", "sf.setup-live", "sf.pri-enc", "sf.sr-nor", "sf.jk-ff", "sf.dec24", "sf.ring3", "sf.cla-idea", "sf.add2", "sf.mem-bit", "sf.path-synth", "sf.counter4", "sf.alu-or", "sf.cache-hit", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.mutex-light", "sf.fp-order", "sf.uart-shift", "sf.kmap2", "sf.meta-sync", "sf.gray2", "sf.pla-sop", "sf.shift2", "sf.handshake", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro"],
+    unlockCapsuleIds: ["sf.alu-bit", "sf.setup-hold", "sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect", "sf.rom-lut", "sf.counter2", "sf.seq-10", "sf.traffic", "sf.edge-rise", "sf.cmp-gt", "sf.setup-live", "sf.pri-enc", "sf.sr-nor", "sf.jk-ff", "sf.dec24", "sf.ring3", "sf.cla-idea", "sf.add2", "sf.mem-bit", "sf.path-synth", "sf.counter4", "sf.alu-or", "sf.cache-hit", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.mutex-light", "sf.fp-order", "sf.uart-shift", "sf.kmap2", "sf.meta-sync", "sf.gray2", "sf.pla-sop", "sf.shift2", "sf.handshake", "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro"],
     topics: ISA_FAMILIES.find((f) => f.id === "x86")!.topics,
   },
 ];

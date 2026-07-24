@@ -1144,6 +1144,40 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
 
   },
+  
+  {
+    id: "sf.forward-mux",
+    title: "Forward the result",
+    kind: "commission",
+    domainId: "microarchitecture",
+    skillIds: ["g1.path.hazard", "g1.bool.mux"],
+    scaffold: "living",
+    desire: "EX has the new value before WB — forward it or the next instruction reads stale state on Living Device.",
+    goal: "Y = FWD ? EX : RF  (data-hazard forward mux)",
+    blueprint: {
+      prompt: "Forward mux: Y = FWD ? EX : RF. When is FWD=1 after an ALU op feeding the next instruction? What still needs a bubble on load-use? Living Device stays dark on this closed-tool desk.",
+      keyPhrases: ["forward", "ex", "rf", "mux", "hazard", "raw", "stall", "bubble", "load", "use", "wb"],
+      minPhrases: 4,
+    },
+    blurb: "Bypass before writeback — the data-hazard fix you can wire on Living Device.",
+    seed: "forward-mux",
+    difficulty: 3,
+    inputs: ["RF", "EX", "FWD"],
+    outputs: ["Y"],
+    rows: [
+      { in: { RF: "0", EX: "1", FWD: "0" }, out: { Y: "0" } },
+      { in: { RF: "0", EX: "1", FWD: "1" }, out: { Y: "1" } },
+      { in: { RF: "1", EX: "0", FWD: "0" }, out: { Y: "1" } },
+      { in: { RF: "1", EX: "0", FWD: "1" }, out: { Y: "0" } },
+      { in: { RF: "1", EX: "1", FWD: "0" }, out: { Y: "1" } },
+      { in: { RF: "0", EX: "0", FWD: "1" }, out: { Y: "0" } },
+    ],
+    requirePrediction: true,
+    budget: { maxGates: 6, maxArea: 24 },
+    hint: "2:1 mux: A=RF (regfile), B=EX (ALU/MEM result), S=FWD. Load-use may still need a bubble · Living Device.",
+    reward: "Forward path unlocked",
+  },
+
   {
     id: "sf.cpi-reflect",
     title: "CPI after the bubble",

@@ -555,6 +555,21 @@ if (kind === "branch-pc") {
     return;
   }
 
+if (kind === "forward-mux") {
+    // I/O only — learner builds Y = FWD ? EX : RF (data-hazard forward)
+    placeComponent(binding, "C-INPUT", { x: 140, y: 160 }, { label: "RF" });
+    placeComponent(binding, "C-INPUT", { x: 140, y: 240 }, { label: "EX" });
+    placeComponent(binding, "C-INPUT", { x: 140, y: 320 }, { label: "FWD" });
+    placeComponent(binding, "C-LED", { x: 560, y: 208 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Forward mux — place MUX2: Y = FWD ? EX : RF · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-MUX2");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
 if (kind === "alu-or") {
     // I/O only — learner builds XOR/OR under OP mux
     placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "A" });

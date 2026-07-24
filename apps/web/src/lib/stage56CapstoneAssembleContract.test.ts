@@ -82,14 +82,14 @@ describe("stage 5–6 curriculum capstone coaches", () => {
   });
 
   it("stage6 blueprints + full spine UI", () => {
-    for (const id of ["sf.rv-explain", "sf.pipe-hazard", "sf.cpi-reflect", "sf.path-synth"] as const) {
+    for (const id of ["sf.rv-explain", "sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect", "sf.path-synth"] as const) {
       const m = missionById(id)!;
       expect(scoreBlueprintAnswer(modelBlueprintAnswer(m.blueprint!), m.blueprint!).ok).toBe(true);
     }
     const full = [
       ...throughStructure,
       "sf.rv-decode","sf.rv32i-build","sf.rv-explain","sf.rv32i-sum",
-      "sf.pipe-hazard","sf.cpi-reflect","sf.path-synth",
+      "sf.pipe-hazard", "sf.forward-mux","sf.cpi-reflect","sf.path-synth",
     ];
     expect(highestClearedStageIndex(full)).toBeGreaterThanOrEqual(CURRICULUM_STAGES.length - 1);
     expect(appSrcAll).toMatch(/Assemble RV opcode lanes/);

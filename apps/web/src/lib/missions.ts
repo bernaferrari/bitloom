@@ -995,7 +995,7 @@ export function checkMission(
     }
     return checkRegisterHold(mission, components, wires);
   }
-  if (mission.id === "sf.mux21" || mission.id === "sf.alu-bit" || mission.id === "sf.rv-decode" || mission.id === "sf.alu-or" || mission.id === "sf.branch-pc" || mission.id === "sf.shift2") {
+  if (mission.id === "sf.mux21" || mission.id === "sf.alu-bit" || mission.id === "sf.rv-decode" || mission.id === "sf.alu-or" || mission.id === "sf.branch-pc" || mission.id === "sf.forward-mux" || mission.id === "sf.shift2") {
     if (mission.id === "sf.alu-bit") {
       const hasXor = components.some((c) => c.typeId === "C-XOR");
       const hasMux = components.some((c) => c.typeId === "C-MUX2");
@@ -1038,6 +1038,18 @@ export function checkMission(
           passed: 0,
           total: mission.rows.length,
           message: "Branch PC needs MUX2 (NEXT = TAKEN ? TGT : PC4) · Living Device",
+        };
+      }
+    } else if (mission.id === "sf.forward-mux") {
+      if (!components.some((c) => c.typeId === "C-MUX2")) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message: "Forward path needs MUX2 (Y = FWD ? EX : RF) · Living Device",
         };
       }
     } else if (mission.id === "sf.shift2") {

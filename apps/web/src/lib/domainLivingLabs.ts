@@ -13,6 +13,7 @@ const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
     "sf.alu-or",
     "sf.alu-bit",
     "sf.branch-pc",
+    "sf.forward-mux",
     "sf.pipe-hazard",
     "sf.cpi-reflect",
     "sf.rv32i-build",

@@ -11,6 +11,7 @@ const EN: Record<string, string> = {
   "sf.and": "Build AND · lock Y=0 · Living Device",
   "sf.blink": "Build first light · lock Y=1 · Living Device",
   "sf.branch-pc": "Assemble Next-PC mux · Living Device",
+  "sf.forward-mux": "Assemble forward mux · Living Device",
   "sf.cache-hit": "Fill cache hit/miss notes · submit · Living Device",
   "sf.cla-idea": "Fill CLA notes · submit · Living Device",
   "sf.cmos-inv": "Wire NOT · open CMOS depth · Living Device",
@@ -67,6 +68,7 @@ const EN: Record<string, string> = {
 };
 
 const PT: Record<string, string> = {
+  "sf.forward-mux": "Monte o mux de forward · Dispositivo Vivo",
   "sf.add-w4": "Escreva ripple de 4 bits no CODE · Dispositivo Vivo",
   "sf.add2": "Monte ripple de 2 bits · trave Sum · Dispositivo Vivo",
   "sf.alu-bit": "Monte fatia ALU · trave Y=0 · Dispositivo Vivo",
@@ -149,6 +151,7 @@ export function gate1BossCtaLabel(phase: string | null | undefined, locale: Loca
 }
 
 const TITLE_EN: Record<string, string> = {
+  "sf.forward-mux": "Forward the EX result",
   "sf.add-w4": "Ripple carry across four bits",
   "sf.add2": "Two-bit ripple sum and carry",
   "sf.alu-bit": "One bit of ALU — XOR or pass B",
@@ -213,6 +216,7 @@ const TITLE_EN: Record<string, string> = {
 };
 
 const TITLE_PT: Record<string, string> = {
+  "sf.forward-mux": "Encaminhe o resultado EX",
   "sf.add-w4": "Carry ripple em quatro bits",
   "sf.add2": "Soma ripple de 2 bits e carry",
   "sf.alu-bit": "Um bit de ALU — XOR ou repasse B",

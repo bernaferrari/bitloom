@@ -41,6 +41,8 @@ const PT: Record<string, MissionCopy> = {
   'sf.mutex-light': { title: 'Verifique one-hot de lâmpadas', desire: 'Exatamente uma de G/Y/R pode estar acesa — marque SAFE.', goal: 'SAFE=1 sse exatamente uma lâmpada acesa (one-hot / mutex)', blurb: 'Monitor de segurança de FSM.' },
   'sf.datapath1': { title: 'Mapa de ciclo único', desire: 'Nomeie os estágios mesmo quando o clock é um longo ciclo.', goal: 'Mapeie trabalhos IF/ID/EX/MEM/WB numa máquina ciclo único', blurb: 'Antes do pipeline.' },
   'sf.branch-pc': { title: 'Mux de Próx.-PC', desire: 'Branch tomado manda PC ao alvo; senão queda contínua.', goal: 'NEXT = TAKEN ? TGT : PC4  (raiz do risco de controle)', blurb: 'O mux que todo core esconde.' },
+  'sf.forward-mux': { title: 'Encaminhe o resultado', desire: 'EX tem o valor novo antes do WB — encaminhe ou a próxima instrução lê estado velho no Dispositivo Vivo.', goal: 'Y = FWD ? EX : RF  (mux de forward de risco de dados)', blurb: 'Bypass antes do writeback — o conserto de data-hazard que você liga no Dispositivo Vivo.' },
+
   'sf.alu-or': { title: 'ALU: XOR ou OR', desire: 'Mesma lei OP em todo caminho — XOR vs OR sob select; Y no Dispositivo Vivo deve bater.', goal: 'Y = (A XOR B) se OP=0, Y = (A OR B) se OP=1', blurb: 'Honestidade de fatia ALU no Dispositivo Vivo.' },
   'sf.cache-hit': { title: 'Hit ou miss?', desire: 'A CPU pediu um endereço — a linha bateu?', goal: 'Explique compare de tag, bit valid e o que um miss deve fazer', blurb: 'Cache é memória com política.' },
   'sf.counter4': { title: 'Contagem de 4 bits', desire: 'Um nibble anda 0→7 em bordas sucessivas — tempo binário.', goal: 'Up-counter 4 bits Q3..Q0: 0000→0001→…→0111 nas bordas de subida', blurb: 'Ripple no tempo.' },

@@ -5,6 +5,14 @@ import type { NotTip } from "./notTip";
 type TipFields = Pick<NotTip, "title" | "goal" | "place" | "truth" | "blurb">;
 
 const PT: Record<string, TipFields> = {
+  "sf.forward-mux": {
+    title: "Encaminhe o resultado",
+    goal: "Y = FWD ? EX : RF",
+    place: "Coloque C-MUX2; dados RF/EX, select FWD · Dispositivo Vivo",
+    truth: "FWD=0 passa RF · FWD=1 passa EX · Dispositivo Vivo",
+    blurb: "Conserto de data-hazard: bypass antes do writeback — o Dispositivo Vivo mostra o caminho fresco.",
+  },
+
   "sf.add-w4": {
     title: "Ripple em largura",
     goal: "Carry caminha do bit0 ao MSB · Dispositivo Vivo",

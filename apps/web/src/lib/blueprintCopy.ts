@@ -4,6 +4,8 @@ import type { LocaleId } from "./i18n";
 export type BlueprintCopy = { prompt: string; hint?: string };
 
 const PT: Record<string, BlueprintCopy> = {
+  "sf.forward-mux": {"prompt": "Mux de forward: Y = FWD ? EX : RF. Quando FWD=1 após ALU alimentando a próxima instrução? O que ainda precisa de bolha no load-use?", "hint": "Forward = bypass antes do WB; load-use ainda pode bolhar."},
+
   "sf.and": {"prompt": "Preencha Y para (A,B)=(1,0) no papel. Qual único flip de entrada liga Y a partir desse estado?", "hint": "Y é 1 só quando ambas entradas são 1."},
   "sf.blink": {"prompt": "Sem rodar simulador: se A é 1, qual é Y num inversor? Em uma frase, por quê?", "hint": "Y é o complemento de A."},
   "sf.cache-hit": {"prompt": "Cache direct-mapped: o que se compara (tag)? Por que bit valid? Num miss, o que acontece antes de servir a CPU?", "hint": "Tag+valid; miss busca bloco."},

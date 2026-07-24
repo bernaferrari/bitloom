@@ -31,13 +31,13 @@ const prior = [
   "sf.rv32i-build",
   "sf.rv-explain",
   "sf.rv32i-sum",
-  "sf.pipe-hazard",
-  "sf.cpi-reflect",
+  "sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect",
 ];
 
 describe("sf.path-synth spine encore", () => {
   it("is optional lab path after CPI boss", () => {
-    expect(CURRICULUM_STAGES.find((s) => s.id === "pipeline")!.labPath[2]).toBe("sf.path-synth");
+    expect(CURRICULUM_STAGES.find((s) => s.id === "pipeline")!.labPath).toContain("sf.path-synth");
+    expect(CURRICULUM_STAGES.find((s) => s.id === "pipeline")!.labPath.at(-1)).toBe("sf.path-synth");
     expect(nextLabPathStep(prior, "sf.cpi-reflect")).toBe("sf.path-synth");
     const m = missionById("sf.path-synth")!;
     expect(m.scaffold).toBe("blueprint");
