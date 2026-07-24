@@ -1,9 +1,10 @@
+import { missionById, type Mission } from "./missions";
+
 function isLampOutputType(typeId: string | undefined): boolean {
   return typeId === "C-OUTPUT" || typeId === "C-LED" || typeId === "C-PIXEL";
 }
 
 /** First-hour rescue heuristics (Steam review-killer: softlock). */
-import type { Mission } from "./missions";
 
 export function needsSeedRescue(opts: {
   mission: Mission | null | undefined;
@@ -451,52 +452,82 @@ export function scaffoldMissingTaughtGate(
 /** Steam review-killer: I/O scaffold with no taught gate after prediction lock / fails. */
 
 /** Missions with a single primary one-click assemble coach (postboss). Hide build-rescue to avoid dual CTAs. */
+/** Explicit Gate-1 + path desks that always keep the primary assemble coach chrome. */
+const PRIMARY_ASSEMBLE_IDS = new Set<string>([
+  "sf.blink",
+  "sf.first-light",
+  "sf.inverter",
+  "sf.and",
+  "sf.mux21",
+  "sf.half-add",
+  "sf.full-add",
+  "sf.cmp-eq",
+  "sf.code-and",
+  "sf.cmos-inv",
+  "sf.or-static",
+  "sf.voltage",
+  "sf.fsm-door",
+  "sf.fsm-toggle",
+  "sf.shift-reg",
+  "sf.ring3",
+  "sf.gate1-boss",
+  "sf.reg-hold",
+  "sf.timing-delay",
+  "sf.rv32i-sum",
+  "sf.alu-or",
+  "sf.or-cover",
+  "sf.kmap2",
+  "sf.pla-sop",
+  "sf.pri-enc",
+  "sf.dec24",
+  "sf.rom-lut",
+  "sf.cmp-gt",
+  "sf.shift2",
+  "sf.counter2",
+  "sf.counter4",
+  "sf.gray2",
+  "sf.edge-rise",
+  "sf.traffic",
+  "sf.mutex-light",
+  "sf.seq-10",
+  "sf.sr-nor",
+  "sf.jk-ff",
+  "sf.setup-live",
+  "sf.setup-hold",
+  "sf.two-ff",
+  "sf.meta-sync",
+  "sf.uart-shift",
+  "sf.alu-bit",
+  "sf.alu-w4",
+  "sf.add2",
+  "sf.add-w4",
+  "sf.reg-w4",
+  "sf.alu-w8",
+  "sf.wb-mux",
+  "sf.datapath1",
+  "sf.branch-pc",
+  "sf.mem-bit",
+  "sf.regfile2",
+  "sf.tag-hit",
+  "sf.ready-valid",
+  "sf.handshake",
+  "sf.rv-decode",
+  "sf.rv32i-build",
+  "sf.rv-explain",
+  "sf.forward-mux",
+  "sf.load-use-stall",
+  "sf.pipe-hazard",
+  "sf.stall-tax",
+  "sf.cpi-reflect",
+  "sf.path-synth",
+]);
+
 export function hasPrimaryAssembleCoach(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
-  return (
-    missionId === "sf.blink" ||
-    missionId === "sf.first-light" ||
-    missionId === "sf.inverter" ||
-    missionId === "sf.and" ||
-    missionId === "sf.mux21" ||
-    missionId === "sf.half-add" ||
-    missionId === "sf.full-add" ||
-    missionId === "sf.cmp-eq" ||
-    missionId === "sf.code-and" ||
-    missionId === "sf.cmos-inv" ||
-    missionId === "sf.or-static" ||
-    missionId === "sf.voltage" ||
-    missionId === "sf.fsm-door" ||
-    missionId === "sf.fsm-toggle" ||
-    missionId === "sf.shift-reg" ||
-    missionId === "sf.ring3" ||
-    missionId === "sf.gate1-boss" ||
-    missionId === "sf.reg-hold" ||
-    missionId === "sf.timing-delay" ||
-    missionId === "sf.rv32i-sum" ||
-    missionId === "sf.alu-or" ||
-    missionId === "sf.kmap2" ||
-    missionId === "sf.pla-sop" ||
-    missionId === "sf.shift2" ||
-    missionId === "sf.counter4" ||
-    missionId === "sf.gray2" ||
-    missionId === "sf.setup-hold" ||
-    missionId === "sf.uart-shift" ||
-    missionId === "sf.alu-w4" ||
-    missionId === "sf.add-w4" ||
-    missionId === "sf.reg-w4" ||
-    missionId === "sf.alu-w8" ||
-    missionId === "sf.datapath1" ||
-    missionId === "sf.branch-pc" ||
-    missionId === "sf.regfile2" ||
-    missionId === "sf.handshake" ||
-    missionId === "sf.rv-decode" ||
-    missionId === "sf.rv32i-build" ||
-    missionId === "sf.rv-explain" ||
-    missionId === "sf.pipe-hazard" ||
-    missionId === "sf.cpi-reflect" ||
-    missionId === "sf.path-synth"
-  );
+  if (PRIMARY_ASSEMBLE_IDS.has(missionId)) return true;
+  // Any other living spine commission keeps coach chrome (MIT stranger softlock prevention).
+  const m = missionById(missionId);
+  return !!m && m.scaffold === "living" && m.kind !== "static_cert";
 }
 
 export function needsBuildRescue(opts: {
