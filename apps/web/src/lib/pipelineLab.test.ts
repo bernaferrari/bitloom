@@ -140,15 +140,18 @@ describe("pipeline lab path (spine capstone)", () => {
     expect(stageClearEvent(mid2, mid3)).toBeNull();
     const mid4 = [...mid3, "sf.stall-tax"];
     expect(stageClearEvent(mid3, mid4)).toBeNull();
-    const after = [...mid4, "sf.cpi-reflect"];
-    const ev = stageClearEvent(mid4, after)!;
+    const mid5 = [...mid4, "sf.cpi-reflect"];
+    expect(stageClearEvent(mid4, mid5)).toBeNull();
+    const after = [...mid5, "sf.path-synth"];
+    const ev = stageClearEvent(mid5, after)!;
     expect(ev.cleared.id).toBe("pipeline");
     expect(ev.next).toBeNull();
     expect(highestClearedStageIndex(after)).toBe(6);
-    // path-synth elective still on lab path
+    // path-synth is required closing boss on lab path
     const st = CURRICULUM_STAGES.find((s) => s.id === "pipeline")!;
     expect(st.labPath).toEqual(["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"]);
-    expect(st.requiredIds).toEqual(["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect"]);
+    expect(st.requiredIds).toEqual(["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"]);
+    expect(st.bossId).toBe("sf.path-synth");
     expect(firstLabPathStep(st)).toBe("sf.forward-mux");
   });
 
@@ -160,8 +163,8 @@ describe("pipeline lab path (spine capstone)", () => {
       ["sf.counter2", "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.meta-sync", "sf.uart-shift"],
       ["sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.cla-idea", "sf.reg-w4", "sf.alu-w8"],
       ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.mem-bit", "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake"],
-      ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro"],
-      ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect"],
+      ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro", "sf.rv32i-sum"],
+      ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"],
     ];
     for (const batch of clears) {
       const before = [...done];

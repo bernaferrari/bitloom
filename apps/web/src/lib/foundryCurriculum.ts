@@ -633,7 +633,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: true,
     blueprint: {
       prompt: "Without running a simulator: if A is 1, what is Y for an inverter? In one sentence, why? Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["0", "not", "invert", "complement", "opposite"],
+      keyPhrases: ["invert", "not gate", "y is 0", "output flips", "complement"],
       minPhrases: 2,
     },
     budget: { maxGates: 1, maxArea: 1, maxDelay: 1 },

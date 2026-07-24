@@ -145,9 +145,9 @@ describe("RV32I lab path", () => {
     expect(checkMission(m, [], []).ok).toBe(true);
   });
 
-  it("lab path and stage clear → pipeline (build boss; explain required)", () => {
+  it("lab path and stage clear → pipeline (build + oral; Core lab already on cert)", () => {
     expect(nextLabPathStep(prior)).toBe("sf.rv-decode");
-    // stage requiredIds is only build boss
+    // requiredIds include sf.rv32i-sum, but cert already completed Core lab sum
     const before = [...prior, "sf.rv-decode"];
     const afterBuild = [...before, "sf.rv32i-build"];
     expect(stageClearEvent(before, afterBuild)).toBeNull();
@@ -158,6 +158,7 @@ describe("RV32I lab path", () => {
     expect(ev.next?.id).toBe("pipeline");
     expect(firstLabPathStep(ev.next!)).toBe("sf.forward-mux");
     const st = CURRICULUM_STAGES.find((s) => s.id === "rv32i_build")!;
-    expect(st.requiredIds).toEqual(["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro"]);
+    expect(st.requiredIds).toEqual(["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro", "sf.rv32i-sum"]);
+    expect(CERTIFICATION_CAPSULE_IDS).toContain("sf.rv32i-sum");
   });
 });

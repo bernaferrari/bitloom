@@ -68,6 +68,7 @@ describe("RV stage full required path (MIT build + oral)", () => {
       "sf.rv32i-build",
       "sf.rv-explain",
       "sf.x86-micro",
+      "sf.rv32i-sum",
     ]);
     expect(st.bossId).toBe("sf.rv32i-build");
     expect(firstLabPathStep(st)).toBe("sf.rv-decode");
@@ -85,6 +86,7 @@ describe("RV stage full required path (MIT build + oral)", () => {
     expect(stageClearEvent(onlyBuild, withExplain)).toBeNull();
     expect(nextLabPathStep(withExplain, "sf.rv-explain")).toBe("sf.x86-micro");
     const withX86 = [...withExplain, "sf.x86-micro"];
+    // sf.rv32i-sum is already on the cert spine — stage clears once x86 oral is done.
     const ev = stageClearEvent(onlyBuild, withX86)!;
     expect(ev.cleared.id).toBe("rv32i_build");
     expect(ev.next?.id).toBe("pipeline");

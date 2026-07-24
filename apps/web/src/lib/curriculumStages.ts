@@ -144,7 +144,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     labPath: ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro", "sf.rv32i-sum"],
     bossId: "sf.rv32i-build",
     capsuleIds: ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro", "sf.rv32i-sum"],
-    requiredIds: ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro"],
+    requiredIds: ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro", "sf.rv32i-sum"],
   },
   {
     id: "pipeline",
@@ -153,9 +153,9 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     blurb: "Hazards, CPI, and what comes after a working single-cycle core. Factory pressure still rewards clean chips on Living Device.",
     narrative: "Lab 6 — Pipeline honesty on Living Device in three MIT beats: (1) fix data hazards — forward mux, load-use stall; (2) name the cost — bubble desk, stall-tax lamp; (3) defend the path — CPI after the bubble, path-synthesis review boss. CPI is a living measurement, not a poster — finish a beat before claiming the factory.",
     labPath: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"],
-    bossId: "sf.cpi-reflect",
+    bossId: "sf.path-synth",
     capsuleIds: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"],
-    requiredIds: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect"],
+    requiredIds: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"],
   },
 ];
 
@@ -170,9 +170,16 @@ export function allStagedCapsuleIds(): Set<string> {
 }
 
 export function stageRequiredComplete(stage: CurriculumStage, completed: string[]): boolean {
-  if (stage.requiredIds.length === 0) return true;
+  const need =
+    stage.requiredIds.length > 0
+      ? stage.requiredIds
+      : stage.labPath?.length
+        ? stage.labPath
+        : [];
+  // Empty gate with no labPath (foundations) stays open; never freepass a lab stage.
+  if (need.length === 0) return stage.id === "foundations" || stage.index === 0;
   const done = new Set(completed);
-  return stage.requiredIds.every((id) => done.has(id));
+  return need.every((id) => done.has(id));
 }
 
 /** Highest stage index fully cleared; 0 = cert only / none of post-cert spine. */
