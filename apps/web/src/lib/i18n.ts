@@ -58,6 +58,7 @@ export type MessageKey =
   | "freePlay.tipBlurb"
   | "spine.tipGoal"
   | "spine.tipBlurb"
+  | "spine.tipSupport"
   | "spine.labPathTip"
   | "related.lockTip"
   | "mission.relatedSupport"
@@ -3403,6 +3404,7 @@ const en: Record<MessageKey, string> = {
   "coach.boardEmpty": "Board is empty — mission has a starter. Use coach / Restore seed, or Support FAQ → softlock. Living Device stays dark until lamps exist.",
   "project.missingLocalBody": "This project is not in local storage. Progress is device-local — restore a JSON backup if you switched profiles. Living Device spine lives in the backup.",
   "spine.tipBlurb": "Clear required chips on the Living Device path. Locked chips stay locked for a reason — finish the gate, then branch.",
+  "spine.tipSupport": "Support FAQ · curriculum spine on Living Device",
   "mission.blueprintHelp": "Write the teaching notes that prove you own this static idea, then submit. Next living lab puts the idea on Living Device under demand.",
   "mission.blueprintSupport": "Support FAQ · Blueprint desk on Living Device",
   "status.labBoardColon": "Lab board: {title} · Living Device",
@@ -5300,6 +5302,7 @@ const ptBR: Record<MessageKey, string> = {
   "coach.boardEmpty": "Placa vazia — a missão tem um início. Use o coach / restaurar placa inicial, ou FAQ de Suporte → trava/softlock. O Dispositivo Vivo fica escuro até existirem lâmpadas.",
   "project.missingLocalBody": "Este projeto não está no armazenamento local. Progresso é local no aparelho — restaure um backup JSON se trocou de perfil. O eixo do Dispositivo Vivo vive no backup.",
   "spine.tipBlurb": "Conclua chips obrigatórios no caminho do Dispositivo Vivo. Chips trancados ficam trancados por motivo — feche o gate e só então ramifique.",
+  "spine.tipSupport": "FAQ de Suporte · eixo curricular no Dispositivo Vivo",
   "mission.blueprintHelp": "Escreva as notas de ensino que provam que você domina esta ideia estática e envie. O próximo lab vivo coloca a ideia no Dispositivo Vivo sob demanda.",
   "mission.blueprintSupport": "FAQ de Suporte · mesa de esqueleto no Dispositivo Vivo",
   "status.labBoardColon": "Placa lab: {title} · Dispositivo Vivo",

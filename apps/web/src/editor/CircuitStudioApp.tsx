@@ -15145,6 +15145,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   <div class="opacity-85" data-stage-spine-tip-blurb>
                     {t("spine.tipBlurb", localeId())}
                   </div>
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--xs mt-1 w-full"
+                    data-stage-spine-support-faq
+                    onClick={() => {
+                      setSettingsSupportOpen(true);
+                      setSettingsOpen(true);
+                      setStatus(t("status.openSupportFaq", localeId()));
+                      queueMicrotask(() => {
+                        try {
+                          document
+                            .querySelector<HTMLElement>("[data-settings-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                          document
+                            .querySelector<HTMLElement>('[data-support-faq="progress"]')
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      });
+                    }}
+                  >
+                    {t("spine.tipSupport", localeId())}
+                  </button>
                 </div>
                 <Show when={!showFullRailChrome()}>
                   <p class="mt-1 text-[11px] text-muted-foreground" data-rail-chrome-compact>
