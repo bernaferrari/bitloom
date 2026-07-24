@@ -101,13 +101,19 @@ export function localizeHierarchyMessage(
 
 const PT_RELIEF_LABEL: Record<string, string> = {
   "Make Chip": "Make Chip",
+  "Make Chip · Living Device": "Make Chip · Dispositivo Vivo",
   "Stamp chip from inventory": "Carimbar chip do inventário",
+  "Stamp chip from inventory · Living Device": "Carimbar chip do inventário · Dispositivo Vivo",
   "Make Chip from selection": "Make Chip a partir da seleção",
+  "Make Chip from selection · Living Device": "Make Chip a partir da seleção · Dispositivo Vivo",
 };
 const PT_RELIEF_HINT: Record<string, string> = {
   "Stamp a chip from your inventory, then recheck.": "Carimbe um chip do inventário e teste de novo.",
+  "Stamp a chip from your inventory on Living Device, then recheck.": "Carimbe um chip do inventário no Dispositivo Vivo e teste de novo.",
   "Make Chip anything solid into inventory, then stamp it on this job.": "Faça Make Chip de qualquer coisa sólida no inventário e carimbe neste job.",
+  "Make Chip anything solid into inventory, then stamp it on this job on Living Device.": "Faça Make Chip de qualquer coisa sólida no inventário e carimbe neste job no Dispositivo Vivo.",
   "Select the repeated slice → Make Chip → stamp instances.": "Selecione o recorte repetido → Make Chip → carimbe instâncias.",
+  "Select the repeated slice → Make Chip → stamp instances on Living Device.": "Selecione o recorte repetido → Make Chip → carimbe instâncias no Dispositivo Vivo.",
 };
 
 export function localizeHierarchyReliefLabel(label: string, locale: LocaleId = "en"): string {

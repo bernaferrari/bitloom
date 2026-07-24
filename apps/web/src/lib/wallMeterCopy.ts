@@ -36,11 +36,27 @@ export function localizeJobTitle(title: string, locale: LocaleId = "en"): string
   return PT_JOB[title] ?? title;
 }
 
+function withWallLiving(blurb: string, locale: LocaleId): string {
+  if (!blurb) return blurb;
+  if (locale === "pt-BR") {
+    if (/Dispositivo Vivo/i.test(blurb)) return blurb;
+    return `${blurb.replace(/[.\s]+$/, "")} · Dispositivo Vivo`;
+  }
+  if (/Living Device/i.test(blurb)) return blurb;
+  return `${blurb.replace(/[.\s]+$/, "")} · Living Device`;
+}
+
 export function localizeWallMeter(
   meter: WallBudgetMeter,
   locale: LocaleId = "en",
 ): WallBudgetMeter {
-  if (locale === "en") return meter;
+  if (locale === "en") {
+    if (!meter.stamp) return meter;
+    return {
+      ...meter,
+      stamp: { ...meter.stamp, blurb: withWallLiving(meter.stamp.blurb, locale) },
+    };
+  }
   const chips = meter.chips.map((ch) => {
     let label = ch.label;
     if (ch.id === "mod") label = label.replace(/^mod /, "mód ");
@@ -54,7 +70,7 @@ export function localizeWallMeter(
     const blurb = stamp.canStamp
       ? `Carimbe ${stamp.need}× chip do inventário — largura é cópia, não redesenho.`
       : `Faça Make Chip de um bit-slice primeiro, depois carimbe ×${stamp.need} para a largura.`;
-    stamp = { ...stamp, blurb };
+    stamp = { ...stamp, blurb: withWallLiving(blurb, locale) };
   }
   return {
     ...meter,

@@ -543,20 +543,20 @@ export function checkHierarchyWall(
 }
 
 export function hierarchyReliefLabel(result: HierarchyGateResult): string {
-  if (result.ok) return "Make Chip";
-  if (result.relief === "place_module") return "Stamp chip from inventory";
-  return "Make Chip from selection";
+  if (result.ok) return "Make Chip · Living Device";
+  if (result.relief === "place_module") return "Stamp chip from inventory · Living Device";
+  return "Make Chip from selection · Living Device";
 }
 
 export function hierarchyReliefHint(result: HierarchyGateResult): string {
   if (result.ok) return "";
   if (result.relief === "place_module") {
-    return "Stamp a chip from your inventory, then recheck.";
+    return "Stamp a chip from your inventory on Living Device, then recheck.";
   }
   if (result.relief === "inventory") {
-    return "Make Chip anything solid into inventory, then stamp it on this job.";
+    return "Make Chip anything solid into inventory, then stamp it on this job on Living Device.";
   }
-  return "Select the repeated slice → Make Chip → stamp instances.";
+  return "Select the repeated slice → Make Chip → stamp instances on Living Device.";
 }
 
 
@@ -787,10 +787,10 @@ export function translateFlatPoints(points: number[], dx: number, dy: number): n
 }
 
 export function floorBayStatusLine(jobTitle: string, placed: "right" | "below" | "stay", moduleCount: number): string {
-  if (moduleCount <= 0) return jobTitle;
-  if (placed === "stay") return jobTitle + " · floor bay ready · " + moduleCount + " chip(s)";
-  if (placed === "below") return jobTitle + " · new row under factory · wire chips up";
-  return jobTitle + " · job bay right of chips · wire them in";
+  if (moduleCount <= 0) return jobTitle + " · Living Device floor";
+  if (placed === "stay") return jobTitle + " · Living Device floor bay ready · " + moduleCount + " chip(s)";
+  if (placed === "below") return jobTitle + " · new row under Living Device factory · wire chips up";
+  return jobTitle + " · Living Device job bay right of chips · wire them in";
 }
 
 
