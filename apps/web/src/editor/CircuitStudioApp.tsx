@@ -15082,6 +15082,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     <div class="opacity-85" data-onboard-tip-blurb>
                       {t("home.welcomeTipBlurb", localeId())}
                     </div>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--xs mt-1 w-full"
+                      data-onboard-tip-support-faq
+                      onClick={() => {
+                        setSettingsSupportOpen(true);
+                        setSettingsOpen(true);
+                        setStatus(t("status.openSupportFaq", localeId()));
+                        queueMicrotask(() => {
+                          try {
+                            document
+                              .querySelector<HTMLElement>("[data-settings-support]")
+                              ?.scrollIntoView({ block: "nearest" });
+                            document
+                              .querySelector<HTMLElement>('[data-support-faq="softlock"]')
+                              ?.scrollIntoView({ block: "nearest" });
+                          } catch {
+                            /* */
+                          }
+                        });
+                      }}
+                    >
+                      {t("onboard.tipSupport", localeId())}
+                    </button>
                   </div>
                 </div>
               </Show>
@@ -15765,6 +15789,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                         </span>
                       );
                     })}
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--xs"
+                      data-mastery-support-faq
+                      onClick={() => {
+                        setSettingsSupportOpen(true);
+                        setSettingsOpen(true);
+                        setStatus(t("status.openSupportFaq", localeId()));
+                        queueMicrotask(() => {
+                          try {
+                            document
+                              .querySelector<HTMLElement>("[data-settings-support]")
+                              ?.scrollIntoView({ block: "nearest" });
+                            document
+                              .querySelector<HTMLElement>('[data-support-faq="exam"]')
+                              ?.scrollIntoView({ block: "nearest" });
+                          } catch {
+                            /* */
+                          }
+                        });
+                      }}
+                    >
+                      {t("mission.masterySupport", localeId())}
+                    </button>
                   </div>
                 </Show>
               </div>

@@ -24,6 +24,7 @@ export type MessageKey =
   | "home.how3"
   | "home.welcomeTipGoal"
   | "home.welcomeTipBlurb"
+  | "onboard.tipSupport"
   | "home.loopTipGoal"
   | "home.loopTipBlurb"
   | "home.crashTip"
@@ -409,6 +410,7 @@ export type MessageKey =
   | "status.aiDisabledHardline"
   | "status.cycleDifficultyTip"
   | "status.pathChallenge"
+  | "mission.masterySupport"
   | "status.pathChallengeTip"
   | "status.difficultyNow"
   | "status.pathModeLiving"
@@ -2858,6 +2860,7 @@ const en: Record<MessageKey, string> = {
   "coach.capturedQ": "Captured Q={q} · Living Device edge",
   "status.pathModePredictFirst": 'predict first · Living Device after Test',
   "status.pathChallenge": 'χ{score} · Living Device path',
+  "mission.masterySupport": "Support FAQ · mastery dims on Living Device",
   "status.pathChallengeTip": 'Path challenge score (hardness × difficulty) · Living Device demand stays the honesty check',
   "status.difficultyNow": 'Difficulty: {diff} · Hardline = Predict first · Living Device demand optional honesty check',
   "status.pathModeLiving": 'Living Device lab',
@@ -3373,6 +3376,7 @@ const en: Record<MessageKey, string> = {
   "why.fallbackNoProbe": "{pretty} has no live probe value yet. Place/wire a drive, run sim until Living Device lights, then Ask why.",
   "status.freePlay": "Free play — build without a quest · Living Device still enforces physics",
   "home.welcomeTipBlurb": "Start Certification. Clear First light (LED Y) on Living Device before opening every panel. Demand Dial and Make Chip come after the board is honest. Stuck? Support FAQ (#support).",
+  "onboard.tipSupport": "Support FAQ · first hour on Living Device",
   "toast.stageGateBlurb": "New labs unlock in order. Prefer BUILD → RUN → EXPLAIN on path chips; finish each MIT lab beat before electives. Keep Make Chip + Living Device pressure warm. Softlock? Support FAQ.",
   "path.unlockStage1": "Unlock Stage 1 labs — Boolean craft is the MIT-default warm-up. Living Device + Make Chip stay on. Softlock? Support FAQ → softlock / Test structure.",
   "track.build": "Track · BUILD (scaffold) · Living Device fabric",
@@ -4752,6 +4756,7 @@ const ptBR: Record<MessageKey, string> = {
   "coach.capturedQ": "Q capturado={q} · borda do Dispositivo Vivo",
   "status.pathModePredictFirst": "preveja primeiro · Dispositivo Vivo após o Teste",
   "status.pathChallenge": "χ{score} · Living Device path",
+  "mission.masterySupport": "FAQ de Suporte · dimensões de domínio no Dispositivo Vivo",
   "status.pathChallengeTip": "Pontuação do desafio de caminho (dureza × dificuldade) · a demanda do Dispositivo Vivo continua a checagem honesta",
   "status.difficultyNow": "Dificuldade: {diff} · Rígido = Prever primeiro · demanda do Dispositivo Vivo é checagem opcional de honestidade",
   "status.pathModeLiving": "Lab do Dispositivo Vivo",
@@ -5268,6 +5273,7 @@ const ptBR: Record<MessageKey, string> = {
   "why.fallbackNoProbe": "{pretty} ainda não tem valor de sonda. Coloque/ligue um drive, rode a sim até o Dispositivo Vivo acender e pergunte por quê.",
   "status.freePlay": "Jogo livre — monte sem missão · o Dispositivo Vivo ainda impõe a física",
   "home.welcomeTipBlurb": "Comece a Certificação. Passe Primeira luz (LED Y) no Dispositivo Vivo antes de abrir todos os painéis. Seletor de demanda e Make Chip vêm depois que a placa está honesta. Travou? FAQ de Suporte (#support).",
+  "onboard.tipSupport": "FAQ de Suporte · primeira hora no Dispositivo Vivo",
   "toast.stageGateBlurb": "Novos labs abrem em ordem. Prefira MONTAR → RODAR → EXPLICAR nos chips do caminho; feche cada batida MIT antes das eletivas. Mantenha Make Chip + Dispositivo Vivo aquecidos. Trava/softlock? FAQ de Suporte.",
   "path.unlockStage1": "Liberar labs do Estágio 1 — ofício booleano é o aquecimento padrão estilo MIT. Dispositivo Vivo + Make Chip seguem ligados. Trava/softlock? FAQ de Suporte → softlock / Testar estrutura.",
   "track.build": "Trilha · MONTAR (esqueleto) · tecido do Dispositivo Vivo",
