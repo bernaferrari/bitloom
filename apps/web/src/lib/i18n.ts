@@ -43,6 +43,7 @@ export type MessageKey =
   | "toast.stageGateBlurb"
   | "settings.privacyTip"
   | "settings.historyTip"
+  | "history.supportFaq"
   | "settings.achievementsTip"
   | "settings.achievementsSupport"
   | "glossary.tip"
@@ -258,6 +259,7 @@ export type MessageKey =
   | "mission.predictBefore"
   | "mission.certCount"
   | "mission.predCommitVerify"
+  | "mission.predSupport"
     | "coach.stepPredict"
   | "coach.tab.counter"
   | "coach.tab.datapath"
@@ -2032,6 +2034,7 @@ const en: Record<MessageKey, string> = {
   "mission.predLocked": 'Prediction locked · Living Device mirrors after Test',
   "mission.predictBefore": 'Predict before test — Living Device mirrors after lock',
   "mission.predCommitVerify": "MIT-style commit-then-verify: name each output bit for the first stimulus, then lock before Test structure. Living Device mirrors after lock.",
+  "mission.predSupport": "Support FAQ · Predict before Test on Living Device",
   "mission.certCount": "cert {done}/{total} · Living Device spine",
   "coach.stepPredict": '1. Predict · Living Device',
   "coach.stepToggle": '2. Toggle A · watch Living Device',
@@ -3300,6 +3303,7 @@ const en: Record<MessageKey, string> = {
   "pred.q0_q1_1_before_first_edge": "Q0=Q1=1 before first edge",
   "banner.offline": "Offline — edits stay on this Living Device (Steam Deck / plane mode OK). Progress is local; Support FAQ covers backup if you switch machines.",
   "settings.historyTip": "Name a version before risky Living Device refactors. Figma-style checkpoints are not Git — export Git when you want a real commit. Backup + Support FAQ before wipes.",
+  "history.supportFaq": "Support FAQ · history on Living Device",
   "exam.tipPracticeBlurb": "Wrong answers name the domain to re-lab on Living Device. MIT mastery is retrieval, not rereading the coach. Stuck looping? Home → Support FAQ.",
   "quiz.modePracticeBlurb": "Wrong answers name domains to re-lab on Living Device. MIT mastery is repair, not a perfect first try. Support FAQ covers exam retry and softlocks.",
   "studio.crashBody": "Error: {msg}. Retry keeps you in this project. Circuits should still be on disk. Softlock? Settings → Support FAQ.",
@@ -3911,6 +3915,7 @@ const ptBR: Record<MessageKey, string> = {
   "mission.predLocked": "Previsão travada · o Dispositivo Vivo espelha após o Teste",
   "mission.predictBefore": "Preveja antes do teste — o Dispositivo Vivo espelha após travar",
   "mission.predCommitVerify": "Estilo MIT trave-e-verifique: nomeie cada bit de saída do primeiro estímulo e trave antes de Testar estrutura. O Dispositivo Vivo espelha depois de travar.",
+  "mission.predSupport": "FAQ de Suporte · Prever antes de Testar no Dispositivo Vivo",
   "mission.certCount": "cert {done}/{total} · eixo do Dispositivo Vivo",
   "coach.stepPredict": "1. Prever · Dispositivo Vivo",
   "coach.stepToggle": "2. Alterne A · olhe o Dispositivo Vivo",
@@ -5179,6 +5184,7 @@ const ptBR: Record<MessageKey, string> = {
   "home.tryAgain": "Tentar de novo · Dispositivo Vivo",
   "banner.offline": "Offline — edições ficam neste Dispositivo Vivo (Steam Deck / modo avião OK). Progresso é local; o FAQ de Suporte cobre backup se trocar de aparelho.",
   "settings.historyTip": "Nomeie uma versão antes de refactors arriscados no Dispositivo Vivo. Checkpoints estilo Figma não são Git — exporte Git quando quiser um commit de verdade. Backup + FAQ de Suporte antes de apagar.",
+  "history.supportFaq": "FAQ de Suporte · histórico no Dispositivo Vivo",
   "exam.tipPracticeBlurb": "Respostas erradas nomeiam o domínio para re-laborar no Dispositivo Vivo. Maestria MIT é recuperação, não reler o coach. Em loop? Início → FAQ de Suporte.",
   "quiz.modePracticeBlurb": "Erros nomeiam domínios para re-lab no Dispositivo Vivo. Domínio MIT é reparo, não a primeira tentativa perfeita. O FAQ de Suporte cobre refazer a prova e softlocks.",
   "studio.crashBody": "Erro: {msg}. Tentar de novo mantém você neste projeto. Circuitos devem continuar no disco. Trava/softlock? Ajustes → FAQ de Suporte.",

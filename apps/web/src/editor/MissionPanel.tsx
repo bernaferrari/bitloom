@@ -315,6 +315,18 @@ export function MissionPanel(props: {
             <p class="mt-1 text-[12px] text-muted-foreground">
               {t("mission.centerCoach", localeId())}
             </p>
+            <button
+              type="button"
+              class="cs-btn cs-btn--xs mt-1.5 w-full"
+              data-pred-coach-lite-support-faq
+              onClick={() => {
+                window.dispatchEvent(
+                  new CustomEvent("cs:open-support", { detail: { topic: "testStructure" } }),
+                );
+              }}
+            >
+              {t("mission.predSupport", localeId())}
+            </button>
           </div>
         </Show>
 
@@ -331,6 +343,18 @@ export function MissionPanel(props: {
             <p class="mt-1 text-[11px] leading-snug text-muted-foreground" data-pred-coach-blurb>
               {t("mission.predCommitVerify", localeId())}
             </p>
+            <button
+              type="button"
+              class="cs-btn cs-btn--xs mt-1.5 w-full"
+              data-pred-coach-support-faq
+              onClick={() => {
+                window.dispatchEvent(
+                  new CustomEvent("cs:open-support", { detail: { topic: "testStructure" } }),
+                );
+              }}
+            >
+              {t("mission.predSupport", localeId())}
+            </button>
             <Show when={notTipForMission(liveMission().id, localeId())}>
               <div
                 class="mt-1.5 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[10px] leading-snug"

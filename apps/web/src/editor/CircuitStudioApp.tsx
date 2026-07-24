@@ -8982,6 +8982,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               <p class="mb-2 text-[10px] leading-snug text-muted-foreground" data-history-tip>
                 {t("settings.historyTip", localeId())}
               </p>
+              <button
+                type="button"
+                class="cs-btn cs-btn--xs w-full"
+                data-history-support-faq
+                onClick={() => {
+                  setSettingsSupportOpen(true);
+                  setSettingsOpen(true);
+                  setStatus(t("status.openSupportFaq", localeId()));
+                  queueMicrotask(() => {
+                    try {
+                      document
+                        .querySelector<HTMLElement>("[data-settings-support]")
+                        ?.scrollIntoView({ block: "nearest" });
+                      document
+                        .querySelector<HTMLElement>('[data-support-faq="progress"]')
+                        ?.scrollIntoView({ block: "nearest" });
+                    } catch {
+                      /* */
+                    }
+                  });
+                }}
+              >
+                {t("history.supportFaq", localeId())}
+              </button>
               <div class="flex gap-1.5">
                 <input
                   class="h-8 min-w-0 flex-1 rounded-lg border border-border bg-black/20 px-2.5 text-[12px] outline-none placeholder:text-muted-foreground focus-visible:border-white/15"
