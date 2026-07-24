@@ -11070,7 +11070,33 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           </Show>
           <Show when={seqCoachSnap() && !labDockOpenChrome()}>
             <div class="pointer-events-auto absolute bottom-14 left-3 z-30 rounded border border-border/50 bg-background/90 p-1.5 text-[9px]" data-seq-coach>
-              <div class="font-650 mb-0.5">Seq coach · {seqCoachSnap()!.level}</div>
+              <div class="font-650 mb-0.5" data-seq-coach-title>
+                {t("status.seqCoachTitle", localeId()).replace("{level}", String(seqCoachSnap()!.level))}
+              </div>
+              <button
+                type="button"
+                class="cs-btn cs-btn--xs w-full mb-0.5"
+                data-seq-coach-support-faq
+                onClick={() => {
+                  setSettingsSupportOpen(true);
+                  setSettingsOpen(true);
+                  setStatus(t("status.openSupportFaq", localeId()));
+                  queueMicrotask(() => {
+                    try {
+                      document
+                        .querySelector<HTMLElement>("[data-settings-support]")
+                        ?.scrollIntoView({ block: "nearest" });
+                      document
+                        .querySelector<HTMLElement>('[data-support-faq="softlock"]')
+                        ?.scrollIntoView({ block: "nearest" });
+                    } catch {
+                      /* */
+                    }
+                  });
+                }}
+              >
+                {t("status.seqCoachSupport", localeId())}
+              </button>
               <button
                 type="button"
                 class="cs-btn cs-btn--xs"

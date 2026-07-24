@@ -753,6 +753,7 @@ try {
     "apps/web/src/lib/foundryInvSupportFaqContract.test.ts",
     "apps/web/src/lib/openMissionCtaLivingContract.test.ts",
     "apps/web/src/lib/wallMeterSupportFaqContract.test.ts",
+    "apps/web/src/lib/seqCoachSupportFaqContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

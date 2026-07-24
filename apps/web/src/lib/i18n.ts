@@ -411,6 +411,8 @@ export type MessageKey =
   | "status.assist.gentleLiving"
   | "status.propsEmptyHdl"
   | "status.edgeStepBtn"
+  | "status.seqCoachTitle"
+  | "status.seqCoachSupport"
   | "status.seqEdgeOpen"
   | "status.failLampsSelected"
   | "status.xzUnsettled"
@@ -1889,7 +1891,7 @@ const en: Record<MessageKey, string> = {
   "freePlay.tipBlurb": 'Truth tables, budgets, hierarchy, and Predict→test still apply on Living Device. Free play is not ignore-the-rules mode — build your own machine under the same physics. Stuck? Support FAQ.',
   "spine.tipGoal": 'Spine first on Living Device, electives second',
   "related.lockTip": 'Dimmed related chips stay locked on purpose — hover or click for the stage gate reason. Living Device path stays honest.',
-  "seq.tip": 'Sequential tip: one engine across time — edges change state; levels between edges hold.',
+  "seq.tip": 'Sequential tip: one engine across time on Living Device — edges change state; levels between edges hold.',
   "arch.tipGoal": 'ISA pick is a lens, not a finished core',
   "why.emptyTip": 'MIT “why” is causal: watch Living Device lamps, then click a net after Test fails to see which driver forced the value.',
   "exam.delayedTipGoal": 'Spaced retrieval is the exam · Living Device offline on purpose',
@@ -2078,6 +2080,8 @@ const en: Record<MessageKey, string> = {
   "status.pocketModulesTitle": 'Pocket chips (SoC) · Living Device hierarchy',
   "status.propsEmptyHdl": 'Select a single part to view a structural stub of its ports (live net names when wired). Honest HDL: not hierarchical look-inside — use Share export or open chip guts on Living Device.',
   "status.edgeStepBtn": 'Edge step · sample D→Q on Living Device',
+  "status.seqCoachTitle": "Seq coach · {level} · Living Device",
+  "status.seqCoachSupport": "Support FAQ · edges on Living Device",
   "status.seqEdgeOpen": "Seq lab: {title} · press Edge step so Living Device samples D→Q (setup before rise, hold after)",
   "status.failLampsSelected": "Failing lamps selected on Living Device · compare vector chips, then Why",
   "status.edgeStepTip": 'Rising edge samples D into Q on Living Device. Falling edge is the hold path — Q holds until the next rise.',
@@ -3756,7 +3760,7 @@ const ptBR: Record<MessageKey, string> = {
   "freePlay.tipBlurb": 'Tabelas-verdade, orçamentos, hierarquia e Prever→testar ainda valem no Dispositivo Vivo. Jogo livre não é ignorar regras — monte sua máquina sob a mesma física. Travou? FAQ de Suporte.',
   "spine.tipGoal": "Eixo primeiro no Dispositivo Vivo, eletivas depois",
   "related.lockTip": "Chips relacionados esmaecidos ficam travados de propósito — passe o mouse ou clique para o motivo da trava de estágio. O caminho do Dispositivo Vivo permanece honesto.",
-  "seq.tip": "Dica sequencial: um motor no tempo — bordas mudam estado; níveis entre bordas seguram.",
+  "seq.tip": "Dica sequencial: um motor no tempo no Dispositivo Vivo — bordas mudam estado; níveis entre bordas seguram.",
   "arch.tipGoal": "Escolha de ISA é lente, não um core pronto",
   "why.emptyTip": "O “por quê” MIT é causal: olhe as lâmpadas do Dispositivo Vivo e clique num net após o Teste falhar para ver qual driver forçou o valor.",
   "exam.delayedTipGoal": "Recuperação espaçada é o exame · Dispositivo Vivo offline de propósito",
@@ -3945,6 +3949,8 @@ const ptBR: Record<MessageKey, string> = {
   "status.pocketModulesTitle": "Chips de bolso (SoC) · hierarquia do Dispositivo Vivo",
   "status.propsEmptyHdl": "Selecione uma só parte para ver stub estrutural das portas (nomes de net ao vivo quando ligados). HDL honesto: sem olhar hierárquico — use exportar em Compartilhar ou abra as entranhas no Dispositivo Vivo.",
   "status.edgeStepBtn": "Passo de borda · amostra D→Q no Dispositivo Vivo",
+  "status.seqCoachTitle": "Coach seq · {level} · Dispositivo Vivo",
+  "status.seqCoachSupport": "FAQ de Suporte · bordas no Dispositivo Vivo",
   "status.seqEdgeOpen": "Lab seq: {title} · aperte Passo de borda para o Dispositivo Vivo amostrar D→Q (setup antes da subida, hold depois)",
   "status.failLampsSelected": "Lâmpadas que falham selecionadas no Dispositivo Vivo · compare os chips do vetor, depois Por quê",
   "status.edgeStepTip": "Borda de subida amostra D em Q no Dispositivo Vivo. Borda de descida é o caminho de hold — Q segura até a próxima subida.",
