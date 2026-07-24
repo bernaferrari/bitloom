@@ -1,3 +1,4 @@
+import { isEligibleBlueprintPhrase } from "./missions";
 /**
  * Local ↔ Steamworks achievement API name map (mirrors apps/desktop/steam/achievements.map.json).
  * Desktop IPC can forward unlocks; web stores queue for offline sync.
@@ -113,7 +114,7 @@ export function blueprintMisses(answer: string, keyPhrases: string[]): string[] 
   // Only report misses for needles longer than 2 chars (same freepass as scoreBlueprintAnswer)
   return keyPhrases.filter((p) => {
     const needle = p.toLowerCase().trim();
-    if (!needle || needle.length <= 2) return false;
+    if (!needle || !isEligibleBlueprintPhrase(p)) return false;
     return !text.includes(needle);
   });
 }

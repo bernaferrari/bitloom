@@ -662,7 +662,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     blueprint: {
       prompt: "Fill Y for (A,B) = (1,0) on paper. Which single input flip turns Y on from that state? Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["0", "b", "both", "and"],
+      keyPhrases: ["y=0", "flip b", "both one", "and gate", "output stays 0"],
       minPhrases: 2,
     },
     budget: { maxGates: 1, maxArea: 3, maxDelay: 2 },
@@ -691,7 +691,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     blueprint: {
       prompt: "For A=1,B=1: Sum=? Carry=? Why can Sum and Carry never both be 1 for a half adder? Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["0", "1", "xor", "and", "carry", "sum"],
+      keyPhrases: ["sum=0", "carry=1", "exclusive or", "half adder", "sum bit", "cannot both"],
       minPhrases: 3,
     },
     budget: { maxGates: 2, maxArea: 7, maxDelay: 3 },
@@ -1042,7 +1042,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     goal: "Build 2:1 mux: Y=A when S=0, Y=B when S=1",
     blueprint: {
       prompt: "A 2:1 mux picks A when S=0 and B when S=1. Without drawing gates: (1) write Y as a Boolean expression, (2) what goes wrong if S is left floating, (3) name one place a CPU uses a mux — Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["s", "a", "b", "or", "and", "not", "select", "float", "x", "cpu", "pc", "alu", "y"],
+      keyPhrases: ["select", "float", "boolean", "y =", "program counter", "alu input", "unknown", "multiplexer"],
       minPhrases: 4,
     },
     blurb: "Select is the heart of datapaths on Living Device.",
@@ -1265,7 +1265,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     blueprint: {
       prompt: "If every 5th instruction is a load-use that needs one stall bubble, what happens to CPI vs the ideal 1.0? Name one hardware fix (forwarding) and one case forwarding cannot fully save. Approximate new CPI (ideal 1 + stall fraction) — Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["cpi", "stall", "bubble", "load", "forward", "ideal", "1.2", "fraction", "hazard", "use", "cannot"],
+      keyPhrases: ["cycles per instruction", "stall", "bubble", "load", "forward", "ideal", "1.2", "fraction", "hazard", "use", "cannot"],
       minPhrases: 4,
     
     },
@@ -1291,7 +1291,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     blueprint: {
       prompt: "In your scaffold: what does PC address? What does IMEM return? Which stage reads the regfile? When does WB write rd? Name one thing this scaffold is NOT (vs a full gate-level core) — Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["pc", "imem", "instruction", "regfile", "alu", "dmem", "writeback", "rd", "scaffold", "not", "gate"],
+      keyPhrases: ["program counter", "imem", "instruction", "regfile", "alu result", "dmem", "writeback", "write rd", "scaffold", "cannot", "gate"],
       minPhrases: 5,
     },
     hint: "Fetch→decode/read→execute→memory→writeback. Be honest: labels+wires+runner ≠ synthesized RV32I · Living Device.",
@@ -1537,7 +1537,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     blueprint: {
       prompt: "In a ready/valid handshake: when does a transfer occur? Who stalls under backpressure? Why is a bare data wire without ready unsafe across modules? State the fire condition as a Boolean on ready and valid — Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["ready", "valid", "transfer", "and", "backpressure", "stall", "consumer", "producer", "fire", "both", "unsafe"],
+      keyPhrases: ["ready", "valid", "transfer", "ready and valid", "backpressure", "stall", "consumer", "producer", "fire", "both", "unsafe"],
       minPhrases: 4,
     
     },
@@ -1556,7 +1556,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     goal: "2-bit Gray counter on posedge",
     blueprint: {
       prompt: "2-bit Gray counter: only one bit changes per step. Why does that help asynchronous interfaces, and give D0/D1 in terms of Q? Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["gray", "one", "bit", "change", "async", "d0", "d1", "q0", "q1", "xor"],
+      keyPhrases: ["gray code", "one bit", "async", "single change", "d0=", "d1=", "from q", "next q", "adjacent", "hazard"],
       minPhrases: 4,
     },
     blurb: "Binary counters glitch multi-bit; Gray is the lab-safe walk on Living Device.",
@@ -1664,7 +1664,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     blueprint: {
       prompt: "Truth: Y=1 for AB in {01,10,11}. Draw/describe the 2-var K-map. Which cells group? What simplified sum-of-products do you get? Why is that fewer gates than three minterms? Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["k-map", "kmap", "group", "adjacent", "minterm", "a+b", "or", "simplify", "sop", "cover"],
+      keyPhrases: ["k-map", "kmap", "group", "adjacent", "minterm", "a+b", "simplify", "sum-of-products", "cover", "power-of-two"],
       minPhrases: 4,
     },
     hint: "Cells 01,10,11 cover three 1s; largest power-of-two groups give Y=A+B (or A∨B) · Living Device.",
@@ -1914,7 +1914,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     blueprint: {
       prompt: "In a single-cycle MIPS-style CPU: what does IF fetch? Where do register reads happen? What does the ALU do in EX? When does memory access occur? Why is the clock period the slowest instruction path? Name the five classic stage jobs even though they share one cycle — Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["fetch", "decode", "register", "alu", "memory", "writeback", "clock", "critical", "instruction", "pc", "if", "id", "ex", "mem", "wb"],
+      keyPhrases: ["fetch", "decode", "register", "alu result", "memory", "writeback", "clock", "critical", "instruction", "program counter", "instruction fetch", "decode", "execute", "mem", "writeback"],
       minPhrases: 6,
     
     },
@@ -1965,8 +1965,8 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     desire: "OP chooses the function — the ALU mux story on Living Device.",
     goal: "Y = (A XOR B) when OP=0, Y = (A OR B) when OP=1",
     blueprint: {
-      prompt: "Y=(A\u2295B) when OP=0 else (A\u2228B). Draw the control story: one datapath op unit, one select. When would OR replace ADD in a toy ALU? Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["op", "xor", "or", "mux", "select", "alu", "a", "b", "y", "logic"],
+      prompt: "Y=(A⊕B) when OP=0 else (A∨B). Draw the control story: one datapath op unit, one select. When would OR replace ADD in a toy ALU? Living Device stays dark on this closed-tool desk.",
+      keyPhrases: ["select", "xor", "logic unit", "op bit", "mux select", "bitwise or", "control", "datapath"],
       minPhrases: 4,
     },
     blurb: "Two function units + 2:1 mux — classic 1-bit ALU slice on Living Device.",
@@ -2038,7 +2038,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     blueprint: {
       prompt: "Direct-mapped cache: what is compared on a lookup (tag)? Why is a valid bit required? On a miss, what two actions follow before the load completes? Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["tag", "valid", "compare", "miss", "hit", "memory", "line", "block", "write", "fetch", "index"],
+      keyPhrases: ["tag", "valid", "compare", "cache miss", "tag hit", "memory", "line", "block", "write", "fetch", "index"],
       minPhrases: 4,
     },
     hint: "Index picks the set/line; tag must match and valid=1 for a hit. Miss → fetch block, update line, then retry · Living Device.",
@@ -2171,7 +2171,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     blueprint: {
       prompt: "1) How does a mux implement ALU op select? 2) State Tmin ≥ t_clk-q + t_pd + t_setup. 3) Name one data hazard and one fix (stall or forward) — Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["mux", "select", "setup", "clk-q", "period", "hazard", "load", "forward", "stall", "bubble"],
+      keyPhrases: ["mux select", "select", "setup", "clk-q", "period", "hazard", "load", "forward", "stall", "bubble"],
       minPhrases: 5,
     },
     hint: "Three short answers — structure, timing, pipeline · Living Device.",
@@ -2230,7 +2230,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     blueprint: {
       prompt: "For bit i, define generate Gi and propagate Pi. Why can CLA compute Cout faster than ripple? One sentence on wire/gate depth — Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["generate", "propagate", "gi", "pi", "parallel", "depth", "log", "ripple", "carry"],
+      keyPhrases: ["generate", "propagate", "parallel", "depth", "log", "ripple", "carry", "lookahead", "gi =", "pi ="],
       minPhrases: 4,
     },
     hint: "Gi = Ai Bi; Pi = Ai ⊕ Bi. Lookahead uses Pi/Gi trees instead of waiting bit-by-bit · Living Device.",
@@ -2247,9 +2247,9 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     desire: "One cell that can set, reset, hold, or toggle on the clock on Living Device.",
     goal: "Build JK: D=(J∧¬Q)∨(¬K∧Q), capture on posedge",
     blueprint: {
-      prompt: "JK via D=(J\u2227\u00acQ)\u2228(\u00acK\u2227Q). Map J/K combos to hold/set/reset/toggle. Why is JK richer than a plain D FF for teaching FSM inputs? Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["j", "k", "hold", "set", "reset", "toggle", "d", "q", "xor", "fsm"],
-      minPhrases: 5,
+      prompt: "JK via D=(J∧¬Q)∨(¬K∧Q). Map J/K combos to hold/set/reset/toggle. Why is JK richer than a plain D FF for teaching FSM inputs? Living Device stays dark on this closed-tool desk.",
+      keyPhrases: ["hold", "set", "reset", "toggle", "j and k", "next state", "fsm input", "richer than d"],
+      minPhrases: 4,
     },
     blurb: "The universal edge-triggered bit on Living Device.",
     relatedIds: ["sf.sr-nor", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.edge-rise", "sf.reg-hold"],
@@ -2673,7 +2673,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
         "branch",
         "control",
         "data",
-        "ex",
+        "execute",
         "bypass",
       ],
       minPhrases: 5,

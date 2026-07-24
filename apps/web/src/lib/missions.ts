@@ -194,6 +194,26 @@ function findDriverOutput(
   return null;
 }
 
+/** MIT oral-desk honesty: short glue tokens must not freepass blueprint scoring. */
+export function isEligibleBlueprintPhrase(phrase: string): boolean {
+  const s = String(phrase ?? "").trim();
+  if (s.length <= 2) return false;
+  // Multi-word or symbolic anchors stay (e.g. "noise margin", "a+b", "0.4")
+  if (/\s/.test(s) || /[^a-z0-9]/i.test(s)) return true;
+  if (s.length >= 5) return true;
+  // 3–4 letter pure tokens: drop English/glue + over-broad ISA chips
+  const freepass = new Set([
+    "and", "or", "not", "xor", "the", "for", "you", "can", "with", "from", "into",
+    "that", "this", "then", "than", "also", "only", "both", "when", "what", "why",
+    "how", "yes", "hit", "use", "bit", "bus", "mux", "alu", "cpi", "sop", "pos",
+    "neg", "clk", "reg", "mem", "add", "sub", "all", "any", "one", "two", "out",
+    "end", "run", "set", "get", "new", "old", "if", "id", "ex", "wb", "pc", "rd",
+    "gi", "pi", "lut", "rom", "ram", "fsm", "cdc", "ttl", "led", "nor",
+    "nand", "xnor",
+  ]);
+  return !freepass.has(s.toLowerCase());
+}
+
 /** Score a free-response blueprint answer against key phrases. */
 export function scoreBlueprintAnswer(
   answer: string,
@@ -202,12 +222,15 @@ export function scoreBlueprintAnswer(
 ): { ok: boolean; hits: string[]; misses: string[]; score: number } {
   const text = answer.toLowerCase();
   const pool = (phrases && phrases.length ? phrases : blueprint.keyPhrases) || [];
-  // Prefer multi-word / longer anchors — 1–2 char tokens freepass Steam reviews
-  const eligible = pool.filter((p) => String(p).trim().length > 2);
+  // Prefer multi-word / longer anchors — short glue tokens freepass Steam reviews
+  const eligible = pool.filter((p) => isEligibleBlueprintPhrase(p));
   const hits = eligible.filter((p) => text.includes(p.toLowerCase().trim()));
   const misses = eligible.filter((p) => !text.includes(p.toLowerCase().trim()));
   // Score against the original English bank size so PT extras don't inflate the denominator.
-  const denom = Math.max(1, (blueprint.keyPhrases || []).filter((p) => String(p).trim().length > 2).length);
+  const denom = Math.max(
+    1,
+    (blueprint.keyPhrases || []).filter((p) => isEligibleBlueprintPhrase(p)).length,
+  );
   const score = Math.min(1, hits.length / denom);
   return {
     ok: hits.length >= blueprint.minPhrases,
@@ -276,7 +299,7 @@ export function modelBlueprintAnswer(
     opts?.phrases && opts.phrases.length > 0 ? opts.phrases : blueprint.keyPhrases;
   const phrases = pool
     .map((p) => p.trim())
-    .filter((p) => p.length > 2);
+    .filter((p) => isEligibleBlueprintPhrase(p));
   const need = Math.max(blueprint.minPhrases ?? 2, 2);
   // Prefer longer anchors; for pt-BR prefer non-ASCII / PT-looking tokens when present
   const sorted = [...phrases].sort((a, b) => {
