@@ -252,6 +252,12 @@ import {
   twoFfTextbookPlan,
   counter2TextbookPlan,
   romLutTextbookPlan,
+  memBitTextbookPlan,
+  needsMemBitAssemble,
+  dec24TextbookPlan,
+  needsDec24Assemble,
+  priEncTextbookPlan,
+  needsPriEncAssemble,
   needsRomLutAssemble,
   seq10TextbookPlan,
   needsSeq10Assemble,
@@ -11606,6 +11612,55 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       for (const w of plan.wires) addWire(binding, w);
                       setTool("select");
                       setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("XOR LUT assembled", localeId())));
+
+                    } else if (mid === "sf.pri-enc") {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      let plan = priEncTextbookPlan(comps);
+                      if (!plan) { setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy("A/B and Y1/Y0/V", localeId()))); return; }
+                      for (const p of plan.places) placeComponent(binding, p.typeId, { x: p.x, y: p.y });
+                      let comps2 = listComponents(binding).map((c) => ({
+                        id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
+                      plan = priEncTextbookPlan(comps2);
+                      if (!plan) return;
+                      for (const w of plan.wires) addWire(binding, w);
+                      setTool("select");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("Priority encoder assembled", localeId())));
+                    } else if (mid === "sf.dec24") {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      let plan = dec24TextbookPlan(comps);
+                      if (!plan) { setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy("A/B and Y0..Y3", localeId()))); return; }
+                      for (const p of plan.places) placeComponent(binding, p.typeId, { x: p.x, y: p.y });
+                      let comps2 = listComponents(binding).map((c) => ({
+                        id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
+                      plan = dec24TextbookPlan(comps2);
+                      if (!plan) return;
+                      for (const w of plan.wires) addWire(binding, w);
+                      setTool("select");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("2-to-4 decoder assembled", localeId())));
+                    } else if (mid === "sf.mem-bit") {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      let plan = memBitTextbookPlan(comps);
+                      if (!plan) { setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy("D/WE/CLK and Q", localeId()))); return; }
+                      for (const p of plan.places) placeComponent(binding, p.typeId, { x: p.x, y: p.y });
+                      let comps2 = listComponents(binding).map((c) => ({
+                        id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
+                      plan = memBitTextbookPlan(comps2);
+                      if (!plan) return;
+                      for (const w of plan.wires) addWire(binding, w);
+                      setTool("select");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("Write-enable bit cell assembled", localeId())));
 } else if (mid === "sf.mux21") {
                       if (!getPredictionLocked()) {
                         setPredDraft({ Y: "0" });

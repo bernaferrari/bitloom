@@ -14,6 +14,9 @@ const WHAT_PT: Record<string, string> = {
   "Two-flop sync assembled": "Sync de dois flops montado",
   "2-bit counter assembled": "Contador de 2 bits montado",
   "XOR LUT assembled": "LUT XOR montada",
+  "Write-enable bit cell assembled": "Célula de bit com WE montada",
+  "2-to-4 decoder assembled": "Decodificador 2-para-4 montado",
+  "Priority encoder assembled": "Codificador de prioridade montado",
   "Seq-10 detector assembled": "Detector seq-10 montado",
   "Register hold assembled": "Registrador hold montado",
   "GT comparator assembled": "Comparador GT montado",
@@ -62,6 +65,9 @@ const WHAT_PT: Record<string, string> = {
 };
 
 const LABELS_PT: Record<string, string> = {
+  "D/WE/CLK and Q": "D/WE/CLK e Q",
+  "A/B and Y0..Y3": "A/B e Y0..Y3",
+  "A/B and Y1/Y0/V": "A/B e Y1/Y0/V",
   "D/CLK and Q": "D/CLK e Q",
   "S/R and Q": "S/R e Q",
   "A/CLK and Y": "A/CLK e Y",

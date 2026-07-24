@@ -2513,6 +2513,184 @@ export function romLutTextbookPlan(components: WireBridgeComp[]): {
   };
 }
 
+
+/** Priority encoder: Y1=A, Y0=¬A∧B, V=A∨B */
+export function needsPriEncAssemble(
+  missionId: string | null | undefined,
+  components: WireBridgeComp[],
+  wires: WireBridgeWire[],
+): boolean {
+  if (missionId !== "sf.pri-enc") return false;
+  if (components.filter((c) => c.typeId === "C-INPUT").length < 2) return false;
+  if (components.filter((c) => isLampOutputType(c.typeId)).length < 3) return false;
+  if (!components.some((c) => c.typeId === "C-NOT")) return true;
+  if (!components.some((c) => c.typeId === "C-AND")) return true;
+  if (!components.some((c) => c.typeId === "C-OR")) return true;
+  return wires.length < 7;
+}
+
+export function priEncTextbookPlan(components: WireBridgeComp[]): {
+  places: { typeId: string; x: number; y: number }[];
+  wires: { x: number; y: number }[][];
+} | null {
+  const inputs = components.filter((c) => c.typeId === "C-INPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
+  if (inputs.length < 2 || outputs.length < 3) return null;
+  const labI = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
+  const labO = (L: string) => outputs.find((c) => (c.label || "").toUpperCase() === L);
+  const a = labI("A") ?? inputs.slice().sort((p, q) => p.y - q.y)[0]!;
+  const b = labI("B") ?? inputs.slice().sort((p, q) => p.y - q.y)[1]!;
+  const outs = outputs.slice().sort((p, q) => p.y - q.y);
+  const y1 = labO("Y1") ?? outs[0]!;
+  const y0 = labO("Y0") ?? outs[1]!;
+  const v = labO("V") ?? outs[2]!;
+  const places: { typeId: string; x: number; y: number }[] = [];
+  if (!components.some((c) => c.typeId === "C-NOT")) places.push({ typeId: "C-NOT", x: 300, y: 260 });
+  if (!components.some((c) => c.typeId === "C-AND")) places.push({ typeId: "C-AND", x: 440, y: 260 });
+  if (!components.some((c) => c.typeId === "C-OR")) places.push({ typeId: "C-OR", x: 440, y: 340 });
+  const nt = components.find((c) => c.typeId === "C-NOT") ?? { id: "n", typeId: "C-NOT", x: 300, y: 260 };
+  const an = components.find((c) => c.typeId === "C-AND") ?? { id: "g", typeId: "C-AND", x: 440, y: 260 };
+  const or = components.find((c) => c.typeId === "C-OR") ?? { id: "o", typeId: "C-OR", x: 440, y: 340 };
+  const pin = (c: { x: number; y: number }, dx: number, dy: number) => ({ x: c.x + dx, y: c.y + dy });
+  return {
+    places,
+    wires: [
+      [pin(a, 48, 16), pin(y1, 0, 16)],
+      [pin(a, 48, 16), pin(nt, 0, 16)],
+      [pin(nt, 48, 16), pin(an, 0, 12)],
+      [pin(b, 48, 16), pin(an, 0, 28)],
+      [pin(an, 48, 20), pin(y0, 0, 16)],
+      [pin(a, 48, 16), pin(or, 0, 12)],
+      [pin(b, 48, 16), pin(or, 0, 28)],
+      [pin(or, 48, 20), pin(v, 0, 16)],
+    ],
+  };
+}
+
+/** 2-to-4 decoder one-hot */
+export function needsDec24Assemble(
+  missionId: string | null | undefined,
+  components: WireBridgeComp[],
+  wires: WireBridgeWire[],
+): boolean {
+  if (missionId !== "sf.dec24") return false;
+  if (components.filter((c) => c.typeId === "C-INPUT").length < 2) return false;
+  if (components.filter((c) => isLampOutputType(c.typeId)).length < 4) return false;
+  if (components.filter((c) => c.typeId === "C-NOT").length < 2) return true;
+  if (components.filter((c) => c.typeId === "C-AND").length < 4) return true;
+  return wires.length < 12;
+}
+
+export function dec24TextbookPlan(components: WireBridgeComp[]): {
+  places: { typeId: string; x: number; y: number }[];
+  wires: { x: number; y: number }[][];
+} | null {
+  const inputs = components.filter((c) => c.typeId === "C-INPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
+  if (inputs.length < 2 || outputs.length < 4) return null;
+  const labI = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
+  const labO = (L: string) => outputs.find((c) => (c.label || "").toUpperCase() === L);
+  const a = labI("A") ?? inputs.slice().sort((p, q) => p.y - q.y)[0]!;
+  const b = labI("B") ?? inputs.slice().sort((p, q) => p.y - q.y)[1]!;
+  const outs = outputs.slice().sort((p, q) => p.y - q.y);
+  const y0 = labO("Y0") ?? outs[0]!;
+  const y1 = labO("Y1") ?? outs[1]!;
+  const y2 = labO("Y2") ?? outs[2]!;
+  const y3 = labO("Y3") ?? outs[3]!;
+  const places: { typeId: string; x: number; y: number }[] = [];
+  const nots = components.filter((c) => c.typeId === "C-NOT");
+  const ands = components.filter((c) => c.typeId === "C-AND");
+  if (nots.length < 1) places.push({ typeId: "C-NOT", x: 260, y: 160 });
+  if (nots.length < 2) places.push({ typeId: "C-NOT", x: 260, y: 280 });
+  for (let i = ands.length; i < 4; i++) places.push({ typeId: "C-AND", x: 420, y: 120 + i * 80 });
+  const na = nots[0] ?? { id: "na", typeId: "C-NOT", x: 260, y: 160 };
+  const nb = nots[1] ?? { id: "nb", typeId: "C-NOT", x: 260, y: 280 };
+  const g0 = ands[0] ?? { id: "g0", typeId: "C-AND", x: 420, y: 120 };
+  const g1 = ands[1] ?? { id: "g1", typeId: "C-AND", x: 420, y: 200 };
+  const g2 = ands[2] ?? { id: "g2", typeId: "C-AND", x: 420, y: 280 };
+  const g3 = ands[3] ?? { id: "g3", typeId: "C-AND", x: 420, y: 360 };
+  const pin = (c: { x: number; y: number }, dx: number, dy: number) => ({ x: c.x + dx, y: c.y + dy });
+  return {
+    places,
+    wires: [
+      [pin(a, 48, 16), pin(na, 0, 16)],
+      [pin(b, 48, 16), pin(nb, 0, 16)],
+      [pin(na, 48, 16), pin(g0, 0, 12)],
+      [pin(nb, 48, 16), pin(g0, 0, 28)],
+      [pin(a, 48, 16), pin(g1, 0, 12)],
+      [pin(nb, 48, 16), pin(g1, 0, 28)],
+      [pin(na, 48, 16), pin(g2, 0, 12)],
+      [pin(b, 48, 16), pin(g2, 0, 28)],
+      [pin(a, 48, 16), pin(g3, 0, 12)],
+      [pin(b, 48, 16), pin(g3, 0, 28)],
+      [pin(g0, 48, 20), pin(y0, 0, 16)],
+      [pin(g1, 48, 20), pin(y1, 0, 16)],
+      [pin(g2, 48, 20), pin(y2, 0, 16)],
+      [pin(g3, 48, 20), pin(y3, 0, 16)],
+    ],
+  };
+}
+
+/** Bit cell with write enable: D=(WE∧Din)∨(¬WE∧Q) into REGISTER */
+export function needsMemBitAssemble(
+  missionId: string | null | undefined,
+  components: WireBridgeComp[],
+  wires: WireBridgeWire[],
+): boolean {
+  if (missionId !== "sf.mem-bit") return false;
+  if (components.filter((c) => c.typeId === "C-INPUT").length < 3) return false;
+  if (!components.some((c) => isLampOutputType(c.typeId))) return false;
+  if (!components.some((c) => c.typeId === "C-REGISTER")) return true;
+  if (!components.some((c) => c.typeId === "C-NOT")) return true;
+  if (components.filter((c) => c.typeId === "C-AND").length < 2) return true;
+  if (!components.some((c) => c.typeId === "C-OR")) return true;
+  return wires.length < 8;
+}
+
+export function memBitTextbookPlan(components: WireBridgeComp[]): {
+  places: { typeId: string; x: number; y: number }[];
+  wires: { x: number; y: number }[][];
+} | null {
+  const inputs = components.filter((c) => c.typeId === "C-INPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
+  if (inputs.length < 3 || !outputs.length) return null;
+  const lab = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
+  const d = lab("D") ?? inputs.slice().sort((p, q) => p.y - q.y)[0]!;
+  const we = lab("WE") ?? inputs.slice().sort((p, q) => p.y - q.y)[1]!;
+  const clk = lab("CLK") ?? inputs.slice().sort((p, q) => p.y - q.y)[2]!;
+  const q =
+    outputs.find((c) => (c.label || "").toUpperCase() === "Q") ??
+    outputs.slice().sort((p, q) => q.x - p.x)[0]!;
+  const places: { typeId: string; x: number; y: number }[] = [];
+  if (!components.some((c) => c.typeId === "C-NOT")) places.push({ typeId: "C-NOT", x: 280, y: 240 });
+  const ands = components.filter((c) => c.typeId === "C-AND");
+  if (ands.length < 1) places.push({ typeId: "C-AND", x: 400, y: 160 });
+  if (ands.length < 2) places.push({ typeId: "C-AND", x: 400, y: 280 });
+  if (!components.some((c) => c.typeId === "C-OR")) places.push({ typeId: "C-OR", x: 520, y: 200 });
+  if (!components.some((c) => c.typeId === "C-REGISTER")) places.push({ typeId: "C-REGISTER", x: 640, y: 200 });
+  const nt = components.find((c) => c.typeId === "C-NOT") ?? { id: "n", typeId: "C-NOT", x: 280, y: 240 };
+  const a0 = ands[0] ?? { id: "a0", typeId: "C-AND", x: 400, y: 160 };
+  const a1 = ands[1] ?? { id: "a1", typeId: "C-AND", x: 400, y: 280 };
+  const or = components.find((c) => c.typeId === "C-OR") ?? { id: "o", typeId: "C-OR", x: 520, y: 200 };
+  const reg = components.find((c) => c.typeId === "C-REGISTER") ?? { id: "r", typeId: "C-REGISTER", x: 640, y: 200 };
+  const pin = (c: { x: number; y: number }, dx: number, dy: number) => ({ x: c.x + dx, y: c.y + dy });
+  return {
+    places,
+    wires: [
+      [pin(we, 48, 16), pin(a0, 0, 12)],
+      [pin(d, 48, 16), pin(a0, 0, 28)],
+      [pin(we, 48, 16), pin(nt, 0, 16)],
+      [pin(nt, 48, 16), pin(a1, 0, 12)],
+      [pin(reg, 56, 16), pin(a1, 0, 28)],
+      [pin(a0, 48, 20), pin(or, 0, 12)],
+      [pin(a1, 48, 20), pin(or, 0, 28)],
+      [pin(or, 48, 20), pin(reg, 0, 16)],
+      [pin(clk, 48, 16), pin(reg, 0, 36)],
+      [pin(reg, 56, 16), pin(q, 0, 16)],
+    ],
+  };
+}
+
 export function needsAluOrAssemble(
   missionId: string | null | undefined,
   components: WireBridgeComp[],
