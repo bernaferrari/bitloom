@@ -1906,6 +1906,274 @@ export function orCoverTextbookPlan(components: WireBridgeComp[]): {
   return { places, wires };
 }
 
+
+/** Label-aware 2-input gate bridge for living spine lamps (AND/OR desks). */
+export type BinarySpineSpec = {
+  missionId: string;
+  gateType: "C-AND" | "C-OR";
+  aLabel: string;
+  bLabel: string;
+  yLabel: string;
+};
+
+const BINARY_SPINE: BinarySpineSpec[] = [
+  { missionId: "sf.load-use-stall", gateType: "C-AND", aLabel: "LOAD", bLabel: "USE", yLabel: "BUBBLE" },
+  { missionId: "sf.ready-valid", gateType: "C-AND", aLabel: "VALID", bLabel: "READY", yLabel: "FIRE" },
+  { missionId: "sf.tag-hit", gateType: "C-AND", aLabel: "TAG_EQ", bLabel: "VALID", yLabel: "HIT" },
+  { missionId: "sf.stall-tax", gateType: "C-OR", aLabel: "LU", bLabel: "BR", yLabel: "EXTRA" },
+];
+
+export function binarySpineSpec(missionId: string | null | undefined): BinarySpineSpec | null {
+  if (!missionId) return null;
+  return BINARY_SPINE.find((s) => s.missionId === missionId) ?? null;
+}
+
+export function needsBinarySpineWireBridge(
+  missionId: string | null | undefined,
+  components: WireBridgeComp[],
+  wires: WireBridgeWire[],
+): boolean {
+  const spec = binarySpineSpec(missionId);
+  if (!spec) return false;
+  const inputs = components.filter((c) => c.typeId === "C-INPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
+  const gates = components.filter((c) => c.typeId === spec.gateType);
+  if (inputs.length < 2 || outs.length < 1 || gates.length < 1) return false;
+  return wires.length < 3;
+}
+
+export function needsBinarySpineAssemble(
+  missionId: string | null | undefined,
+  components: WireBridgeComp[],
+  wires: WireBridgeWire[],
+): boolean {
+  const spec = binarySpineSpec(missionId);
+  if (!spec) return false;
+  if (components.filter((c) => c.typeId === "C-INPUT").length < 2) return false;
+  if (!components.some((c) => isLampOutputType(c.typeId))) return false;
+  if (!components.some((c) => c.typeId === spec.gateType)) return true;
+  return wires.length < 3;
+}
+
+export function binarySpineBridgeSegments(
+  missionId: string | null | undefined,
+  components: WireBridgeComp[],
+): { aToG: { x: number; y: number }[]; bToG: { x: number; y: number }[]; gToY: { x: number; y: number }[] } | null {
+  const spec = binarySpineSpec(missionId);
+  if (!spec) return null;
+  const inputs = components.filter((c) => c.typeId === "C-INPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
+  const gates = components.filter((c) => c.typeId === spec.gateType);
+  if (inputs.length < 2 || !outputs.length || !gates.length) return null;
+  const lab = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
+  const a = lab(spec.aLabel) ?? inputs.slice().sort((p, q) => p.y - q.y)[0]!;
+  const b =
+    lab(spec.bLabel) ??
+    inputs.filter((c) => c.id !== a.id).slice().sort((p, q) => p.y - q.y)[0]!;
+  const y =
+    outputs.find((c) => (c.label || "").toUpperCase() === spec.yLabel) ??
+    outputs.slice().sort((p, q) => q.x - p.x)[0]!;
+  const g = gates[0]!;
+  const pin = (c: WireBridgeComp, dx: number, dy: number) => ({ x: c.x + dx, y: c.y + dy });
+  return {
+    aToG: [pin(a, 48, 16), pin(g, 0, 12)],
+    bToG: [pin(b, 48, 16), pin(g, 0, 28)],
+    gToY: [pin(g, 48, 20), pin(y, 0, 16)],
+  };
+}
+
+export function binarySpineTextbookPlan(
+  missionId: string | null | undefined,
+  components: WireBridgeComp[],
+): {
+  places: { typeId: string; x: number; y: number }[];
+  wires: { x: number; y: number }[][];
+  gateType: "C-AND" | "C-OR";
+  yLabel: string;
+} | null {
+  const spec = binarySpineSpec(missionId);
+  if (!spec) return null;
+  const inputs = components.filter((c) => c.typeId === "C-INPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
+  if (inputs.length < 2 || !outputs.length) return null;
+  const lab = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
+  const a = lab(spec.aLabel) ?? inputs.slice().sort((p, q) => p.y - q.y)[0]!;
+  const b =
+    lab(spec.bLabel) ??
+    inputs.filter((c) => c.id !== a.id).slice().sort((p, q) => p.y - q.y)[0]!;
+  const y =
+    outputs.find((c) => (c.label || "").toUpperCase() === spec.yLabel) ??
+    outputs.slice().sort((p, q) => q.x - p.x)[0]!;
+  const gates = components.filter((c) => c.typeId === spec.gateType);
+  const places: { typeId: string; x: number; y: number }[] = [];
+  if (!gates.length) {
+    places.push({
+      typeId: spec.gateType,
+      x: Math.round((a.x + y.x) / 2),
+      y: Math.round((a.y + b.y) / 2),
+    });
+  }
+  const g = gates[0] ?? {
+    id: "g",
+    typeId: spec.gateType,
+    x: Math.round((a.x + y.x) / 2),
+    y: Math.round((a.y + b.y) / 2),
+  };
+  const pin = (c: { x: number; y: number }, dx: number, dy: number) => ({
+    x: c.x + dx,
+    y: c.y + dy,
+  });
+  return {
+    places,
+    wires: [
+      [pin(a, 48, 16), pin(g, 0, 12)],
+      [pin(b, 48, 16), pin(g, 0, 28)],
+      [pin(g, 48, 20), pin(y, 0, 16)],
+    ],
+    gateType: spec.gateType,
+    yLabel: spec.yLabel,
+  };
+}
+
+/** Label-aware 2:1 mux desks (forward / writeback). */
+export type MuxSpineSpec = {
+  missionId: string;
+  d0: string;
+  d1: string;
+  sel: string;
+  y: string;
+};
+
+const MUX_SPINE: MuxSpineSpec[] = [
+  { missionId: "sf.forward-mux", d0: "RF", d1: "EX", sel: "FWD", y: "Y" },
+  { missionId: "sf.wb-mux", d0: "ALU", d1: "MEM", sel: "MEMTOREG", y: "WD" },
+];
+
+export function muxSpineSpec(missionId: string | null | undefined): MuxSpineSpec | null {
+  if (!missionId) return null;
+  return MUX_SPINE.find((s) => s.missionId === missionId) ?? null;
+}
+
+export function needsMuxSpineWireBridge(
+  missionId: string | null | undefined,
+  components: WireBridgeComp[],
+  wires: WireBridgeWire[],
+): boolean {
+  const spec = muxSpineSpec(missionId);
+  if (!spec) return false;
+  const inputs = components.filter((c) => c.typeId === "C-INPUT");
+  const outs = components.filter((c) => isLampOutputType(c.typeId));
+  const muxes = components.filter((c) => c.typeId === "C-MUX2");
+  if (inputs.length < 3 || outs.length < 1 || muxes.length < 1) return false;
+  return wires.length < 4;
+}
+
+export function needsMuxSpineAssemble(
+  missionId: string | null | undefined,
+  components: WireBridgeComp[],
+  wires: WireBridgeWire[],
+): boolean {
+  const spec = muxSpineSpec(missionId);
+  if (!spec) return false;
+  if (components.filter((c) => c.typeId === "C-INPUT").length < 3) return false;
+  if (!components.some((c) => isLampOutputType(c.typeId))) return false;
+  if (!components.some((c) => c.typeId === "C-MUX2")) return true;
+  return wires.length < 4;
+}
+
+export function muxSpineTextbookPlan(
+  missionId: string | null | undefined,
+  components: WireBridgeComp[],
+): {
+  places: { typeId: string; x: number; y: number }[];
+  wires: { x: number; y: number }[][];
+  yLabel: string;
+} | null {
+  const spec = muxSpineSpec(missionId);
+  if (!spec) return null;
+  const inputs = components.filter((c) => c.typeId === "C-INPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
+  if (inputs.length < 3 || !outputs.length) return null;
+  const lab = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
+  const sorted = inputs.slice().sort((p, q) => p.y - q.y);
+  const d0 = lab(spec.d0) ?? sorted[0]!;
+  const d1 = lab(spec.d1) ?? sorted[1]!;
+  const sel = lab(spec.sel) ?? sorted[2]!;
+  const y =
+    outputs.find((c) => (c.label || "").toUpperCase() === spec.y) ??
+    outputs.slice().sort((p, q) => q.x - p.x)[0]!;
+  const muxes = components.filter((c) => c.typeId === "C-MUX2");
+  const places: { typeId: string; x: number; y: number }[] = [];
+  const mx = Math.round((d0.x + y.x) / 2);
+  const my = Math.round((d0.y + d1.y) / 2);
+  if (!muxes.length) places.push({ typeId: "C-MUX2", x: mx, y: my });
+  const mux = muxes[0] ?? { id: "mux", typeId: "C-MUX2", x: mx, y: my };
+  const pin = (c: { x: number; y: number }, dx: number, dy: number) => ({
+    x: c.x + dx,
+    y: c.y + dy,
+  });
+  return {
+    places,
+    wires: [
+      [pin(d0, 48, 16), pin(mux, 0, 10)],
+      [pin(d1, 48, 16), pin(mux, 0, 30)],
+      [pin(sel, 48, 16), pin(mux, 16, 48)],
+      [pin(mux, 56, 20), pin(y, 0, 16)],
+    ],
+    yLabel: spec.y,
+  };
+}
+
+export function needsTwoFfAssemble(
+  missionId: string | null | undefined,
+  components: WireBridgeComp[],
+  wires: WireBridgeWire[],
+): boolean {
+  if (missionId !== "sf.two-ff") return false;
+  if (components.filter((c) => c.typeId === "C-INPUT").length < 2) return false;
+  if (components.filter((c) => isLampOutputType(c.typeId)).length < 1) return false;
+  if (components.filter((c) => c.typeId === "C-REGISTER").length < 2) return true;
+  return wires.length < 5;
+}
+
+export function twoFfTextbookPlan(components: WireBridgeComp[]): {
+  places: { typeId: string; x: number; y: number }[];
+  wires: { x: number; y: number }[][];
+} | null {
+  const inputs = components.filter((c) => c.typeId === "C-INPUT");
+  const outputs = components.filter((c) => isLampOutputType(c.typeId));
+  if (inputs.length < 2 || outputs.length < 1) return null;
+  const lab = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
+  const asyncIn = lab("ASYNC") ?? inputs.slice().sort((p, q) => p.y - q.y)[0]!;
+  const clk = lab("CLK") ?? inputs.slice().sort((p, q) => p.y - q.y)[1]!;
+  const outs = outputs.slice().sort((p, q) => p.y - q.y);
+  const s1 =
+    outputs.find((c) => (c.label || "").toUpperCase() === "S1") ?? outs[0]!;
+  const sync =
+    outputs.find((c) => (c.label || "").toUpperCase() === "SYNC") ?? outs[1] ?? outs[0]!;
+  const regs = components.filter((c) => c.typeId === "C-REGISTER");
+  const places: { typeId: string; x: number; y: number }[] = [];
+  if (regs.length < 1) places.push({ typeId: "C-REGISTER", x: 320, y: 160 });
+  if (regs.length < 2) places.push({ typeId: "C-REGISTER", x: 460, y: 160 });
+  const r0 = regs[0] ?? { id: "r0", typeId: "C-REGISTER", x: 320, y: 160 };
+  const r1 = regs[1] ?? { id: "r1", typeId: "C-REGISTER", x: 460, y: 160 };
+  const pin = (c: { x: number; y: number }, dx: number, dy: number) => ({
+    x: c.x + dx,
+    y: c.y + dy,
+  });
+  return {
+    places,
+    wires: [
+      [pin(asyncIn, 48, 16), pin(r0, 0, 16)],
+      [pin(clk, 48, 16), pin(r0, 0, 36)],
+      [pin(clk, 48, 16), pin(r1, 0, 36)],
+      [pin(r0, 56, 16), pin(r1, 0, 16)],
+      [pin(r0, 56, 16), pin(s1, 0, 16)],
+      [pin(r1, 56, 16), pin(sync, 0, 16)],
+    ],
+  };
+}
+
 export function needsAluOrAssemble(
   missionId: string | null | undefined,
   components: WireBridgeComp[],

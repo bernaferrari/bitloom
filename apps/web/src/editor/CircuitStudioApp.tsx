@@ -249,6 +249,17 @@ import {
   needsOrCoverAssemble,
   orCoverBridgeSegments,
   needsOrCoverWireBridge,
+  twoFfTextbookPlan,
+  needsTwoFfAssemble,
+  muxSpineSpec,
+  muxSpineTextbookPlan,
+  needsMuxSpineAssemble,
+  needsMuxSpineWireBridge,
+  binarySpineSpec,
+  binarySpineTextbookPlan,
+  binarySpineBridgeSegments,
+  needsBinarySpineAssemble,
+  needsBinarySpineWireBridge,
   needsBuildRescue,
   needsCmosOpen,
   needsCmpEqWireBridge,
@@ -9930,7 +9941,9 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                             return (
                               needsFirstLightWireBridge(activeMission()?.id, comps, ws) ||
                               needsAndWireBridge(activeMission()?.id, comps, ws) ||
-                        needsOrCoverWireBridge(activeMission()?.id, comps, ws)
+                        needsOrCoverWireBridge(activeMission()?.id, comps, ws) ||
+                              needsBinarySpineWireBridge(activeMission()?.id, comps, ws) ||
+                              needsMuxSpineWireBridge(activeMission()?.id, comps, ws)
                             );
                           })()}
                           fallback={
@@ -10113,6 +10126,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                         needsFirstLightWireBridge(activeMission()?.id, comps, ws) ||
                         needsAndWireBridge(activeMission()?.id, comps, ws) ||
                         needsOrCoverWireBridge(activeMission()?.id, comps, ws) ||
+                        needsBinarySpineWireBridge(activeMission()?.id, comps, ws) ||
+                        needsMuxSpineWireBridge(activeMission()?.id, comps, ws) ||
                         needsMuxWireBridge(activeMission()?.id, comps, ws) ||
                         needsHalfAddWireBridge(activeMission()?.id, comps, ws) ||
                         needsFullAddAssemble(activeMission()?.id, comps, ws) ||
@@ -10208,6 +10223,18 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                           addWire(binding, segs.orToY);
                           setTool("select");
                           setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('Bridge wired A·B→OR→Y', localeId())));
+                        } else if (binarySpineSpec(mid)) {
+                          const segs = binarySpineBridgeSegments(mid, comps);
+                          const spec = binarySpineSpec(mid)!;
+                          if (!segs) {
+                            setStatus(t("status.placeBetween", localeId()).replace("{what}", placeWhatCopy(spec.gateType === "C-OR" ? "OR" : "AND", localeId())).replace("{a}", `${spec.aLabel}/${spec.bLabel}`).replace("{b}", spec.yLabel));
+                            return;
+                          }
+                          addWire(binding, segs.aToG);
+                          addWire(binding, segs.bToG);
+                          addWire(binding, segs.gToY);
+                          setTool("select");
+                          setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy(spec.gateType === "C-OR" ? "OR gate wired" : "AND gate wired", localeId())));
                         } else if (mid === "sf.mux21") {
                           const segs = muxBridgeSegments(comps);
                           if (!segs) {
@@ -11369,7 +11396,89 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       for (const w of plan.wires) addWire(binding, w);
                       setTool("select");
                       setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('OR gate wired', localeId())));
-                    } else if (mid === "sf.mux21") {
+                    
+                    } else if (binarySpineSpec(mid)) {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      const spec0 = binarySpineSpec(mid)!;
+                      let plan = binarySpineTextbookPlan(mid, comps);
+                      if (!plan) { setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy(`${spec0.aLabel}/${spec0.bLabel} and ${spec0.yLabel}`, localeId()))); return; }
+                      for (const p of plan.places) {
+                        placeComponent(binding, p.typeId, { x: p.x, y: p.y });
+                      }
+                      let comps2 = listComponents(binding).map((c) => ({
+                        id: String(c.id),
+                        typeId: c.typeId,
+                        x: c.x,
+                        y: c.y,
+                        label: c.label}));
+                      if (!comps2.some((c) => c.typeId === spec0.gateType) && plan.places[0]) {
+                        const p0 = plan.places[0]!;
+                        placeComponent(binding, spec0.gateType, { x: p0.x, y: p0.y });
+                        comps2 = listComponents(binding).map((c) => ({
+                          id: String(c.id),
+                          typeId: c.typeId,
+                          x: c.x,
+                          y: c.y,
+                          label: c.label}));
+                      }
+                      if (!comps2.some((c) => c.typeId === spec0.gateType)) {
+                        setStatus(t("status.couldNotPlaceAnd", localeId()));
+                        return;
+                      }
+                      plan = binarySpineTextbookPlan(mid, comps2);
+                      if (!plan) return;
+                      for (const w of plan.wires) addWire(binding, w);
+                      setTool("select");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy(spec0.gateType === "C-OR" ? "OR gate wired" : "AND gate wired", localeId())));
+                    } else if (muxSpineSpec(mid)) {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      const ms = muxSpineSpec(mid)!;
+                      let plan = muxSpineTextbookPlan(mid, comps);
+                      if (!plan) { setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy(`${ms.d0}/${ms.d1}/${ms.sel} and ${ms.y}`, localeId()))); return; }
+                      for (const p of plan.places) placeComponent(binding, p.typeId, { x: p.x, y: p.y });
+                      let comps2 = listComponents(binding).map((c) => ({
+                        id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
+                      if (!comps2.some((c) => c.typeId === "C-MUX2") && plan.places[0]) {
+                        const p0 = plan.places[0]!;
+                        placeComponent(binding, "C-MUX2", { x: p0.x, y: p0.y });
+                        comps2 = listComponents(binding).map((c) => ({
+                          id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
+                      }
+                      plan = muxSpineTextbookPlan(mid, comps2);
+                      if (!plan) return;
+                      for (const w of plan.wires) addWire(binding, w);
+                      setTool("select");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("MUX wired", localeId())));
+                    } else if (mid === "sf.two-ff") {
+                      if (!getPredictionLocked()) {
+                        setPredDraft({ Y: "0" });
+                        setPredictionLocked(true);
+                        try { patchSession({ predictionLocked: true }); } catch { /* */ }
+                      }
+                      let plan = twoFfTextbookPlan(comps);
+                      if (!plan) { setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy("ASYNC/CLK and S1/SYNC", localeId()))); return; }
+                      for (const p of plan.places) placeComponent(binding, p.typeId, { x: p.x, y: p.y });
+                      let comps2 = listComponents(binding).map((c) => ({
+                        id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
+                      while (comps2.filter((c) => c.typeId === "C-REGISTER").length < 2) {
+                        placeComponent(binding, "C-REGISTER", { x: 320 + comps2.filter((c) => c.typeId === "C-REGISTER").length * 140, y: 160 });
+                        comps2 = listComponents(binding).map((c) => ({
+                          id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
+                      }
+                      plan = twoFfTextbookPlan(comps2);
+                      if (!plan) return;
+                      for (const w of plan.wires) addWire(binding, w);
+                      setTool("select");
+                      setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy("Two-flop sync assembled", localeId())));
+} else if (mid === "sf.mux21") {
                       if (!getPredictionLocked()) {
                         setPredDraft({ Y: "0" });
                         setPredictionLocked(true);

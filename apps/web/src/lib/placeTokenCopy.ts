@@ -11,6 +11,7 @@ const WHAT_PT: Record<string, string> = {
   "AND": "AND",
   "OR": "OR",
   "AND gate wired": "Porta AND ligada",
+  "Two-flop sync assembled": "Sync de dois flops montado",
   "OR gate wired": "Porta OR ligada",
   "Boss living NAND wired": "NAND vivo do chefe ligado",
   "Bridge wired A/B/S→MUX→Y": "Ponte ligada A/B/S→MUX→Y",
@@ -54,6 +55,13 @@ const WHAT_PT: Record<string, string> = {
 };
 
 const LABELS_PT: Record<string, string> = {
+  "ASYNC/CLK and S1/SYNC": "ASYNC/CLK e S1/SYNC",
+  "LOAD/USE and BUBBLE": "LOAD/USE e BUBBLE",
+  "VALID/READY and FIRE": "VALID/READY e FIRE",
+  "TAG_EQ/VALID and HIT": "TAG_EQ/VALID e HIT",
+  "LU/BR and EXTRA": "LU/BR e EXTRA",
+  "RF/EX/FWD and Y": "RF/EX/FWD e Y",
+  "ALU/MEM/MEMTOREG and WD": "ALU/MEM/MEMTOREG e WD",
   "A and Y": "A e Y",
   "A, NOT, Y": "A, NOT, Y",
   "A/B and Sum/Carry": "A/B e Soma/Carry",
