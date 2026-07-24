@@ -38,7 +38,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "softlock",
     q: "Board empty or mission stuck on Living Device?",
-    a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Use the MIT lab beat coach (one-click textbook/CODE) or Restore seed from Mission. Softlock reset is last resort and can clear progress rows — export a Settings backup first. Support FAQ → Test structure if fails name a pin law you have not sealed yet.",
+    a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Use the MIT lab beat coach (one-click textbook/CODE) or Restore seed from Mission. Softlock reset is last resort and can clear progress rows — export a Settings backup first. Support FAQ → Test structure if fails name a pin law you have not sealed yet. Three identical fails open the stuck kicker with the same rescue path.",
   },
   {
     id: "testStructure",
@@ -58,7 +58,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "exam",
     q: "Exam failed on Living Device?",
-    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Transfer quizzes and delayed retrieval check depth later; this FAQ and Home Support stay available after a fail. Export a backup before long exam retries.",
+    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Transfer quizzes and delayed retrieval check depth later; this FAQ and Home Support stay available after a fail. Export a backup before long exam retries. Predict → Test habits still apply on every rebuild.",
   },
   {
     id: "deck",
@@ -73,7 +73,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "pathChoice",
     q: "What happens after the Gate-1 exam on Living Device?",
-    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — not a permanent lock. Path transfer quizzes and delayed retrieval check the new depth; Support FAQ on Home stays if the rail feels empty after Gate-1. You can switch paths later without wiping sealed chips. Keep Predict → Test habits on every new lab.",
+    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — not a permanent lock. Path transfer quizzes and delayed retrieval check the new depth; Support FAQ on Home stays if the rail feels empty after Gate-1. You can switch paths later without wiping sealed chips. Keep Predict → Test habits on every new lab, and Make Chip when a law is reusable.",
   },
   {
     id: "achievements",
@@ -98,7 +98,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "emptyEndgame",
     q: "Spine done — now what on Living Device?",
-    a: "Teaching spine done is not the end — electives, architecture, free play, and Make Chip stay open on Living Device. Empty endgame kills reviews; pick a path or elective when ready. Support FAQ → path choice if free-play feels blank. Export a backup before long free-play sessions, and keep Predict → Test habits so sealed chips stay honest.",
+    a: "Teaching spine done is not the end — electives, architecture, free play, and Make Chip stay open on Living Device. Empty endgame kills reviews; pick a path or elective when ready. Support FAQ → path choice if free-play feels blank. Export a backup before long free-play sessions, and keep Predict → Test habits so sealed chips stay honest. Factory pressure is optional scale, not a fail wall.",
   },
 ];
 
@@ -113,7 +113,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   softlock: {
     q: "Placa vazia ou missão travada no Dispositivo Vivo?",
-    a: "Olhe o Dispositivo Vivo primeiro — tecido apagado costuma ser sim desligada ou fios faltando. Use o coach do lab beat MIT (texto/CODE num clique) ou Restaurar semente / placa inicial na Missão. Reset de trava/softlock é último recurso e pode limpar progresso — exporte backup em Ajustes antes. FAQ de Suporte → Estrutura de teste se as falhas nomearem uma lei de pino que você ainda não selou.",
+    a: "Olhe o Dispositivo Vivo primeiro — tecido apagado costuma ser sim desligada ou fios faltando. Use o coach do lab beat MIT (texto/CODE num clique) ou Restaurar semente / placa inicial na Missão. Reset de trava/softlock é último recurso e pode limpar progresso — exporte backup em Ajustes antes. FAQ de Suporte → Estrutura de teste se as falhas nomearem uma lei de pino que você ainda não selou. Três falhas idênticas abrem o kicker de trava com o mesmo caminho de resgate.",
   },
   testStructure: {
     q: "Travado em Testar estrutura no Dispositivo Vivo?",
@@ -129,7 +129,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   exam: {
     q: "Exame reprovado no Dispositivo Vivo?",
-    a: "É um selo de prontidão, não trava dura. Refaça, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo no mapa de falha, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Quizzes de transferência e recuperação espaçada checam profundidade depois; este FAQ e o Suporte do Início continuam após uma falha. Exporte backup antes de retentativas longas de exame.",
+    a: "É um selo de prontidão, não trava dura. Refaça, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo no mapa de falha, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Quizzes de transferência e recuperação espaçada checam profundidade depois; este FAQ e o Suporte do Início continuam após uma falha. Exporte backup antes de retentativas longas de exame. O hábito Prever → Testar ainda vale em cada reconstrução.",
   },
   deck: {
     q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
@@ -141,7 +141,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",
-    a: "Escolha um caminho de arquitetura (ou ofício lógico). Aprofunda labs no Dispositivo Vivo — não é trava permanente. Quizzes de transferência e recuperação espaçada checam a nova profundidade; o FAQ de Suporte no Início continua se o trilho parecer vazio após Gate-1. Dá para trocar de caminho depois sem apagar chips selados. Mantenha Prever → Testar em cada lab novo.",
+    a: "Escolha um caminho de arquitetura (ou ofício lógico). Aprofunda labs no Dispositivo Vivo — não é trava permanente. Quizzes de transferência e recuperação espaçada checam a nova profundidade; o FAQ de Suporte no Início continua se o trilho parecer vazio após Gate-1. Dá para trocar de caminho depois sem apagar chips selados. Mantenha Prever → Testar em cada lab novo, e Make Chip quando a lei for reutilizável.",
   },
   achievements: {
     q: "Conquistas precisam da Steam online no Dispositivo Vivo?",
@@ -161,7 +161,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora no Dispositivo Vivo?",
-    a: "Trilha de ensino concluída não é o fim — eletivas, arquitetura, jogo livre e Make Chip ficam abertos no Dispositivo Vivo. Fim vazio mata avaliações; escolha uma trilha ou eletiva quando quiser. FAQ de Suporte → escolha de trilha se o jogo livre parecer em branco. Exporte backup antes de sessões longas e mantenha o hábito Prever → Testar para chips selados ficarem honestos.",
+    a: "Trilha de ensino concluída não é o fim — eletivas, arquitetura, jogo livre e Make Chip ficam abertos no Dispositivo Vivo. Fim vazio mata avaliações; escolha uma trilha ou eletiva quando quiser. FAQ de Suporte → escolha de trilha se o jogo livre parecer em branco. Exporte backup antes de sessões longas e mantenha Prever → Testar para chips selados ficarem honestos. Pressão de fábrica é escala opcional, não parede de falha.",
   },
 };
 

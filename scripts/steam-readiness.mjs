@@ -812,6 +812,8 @@ try {
     "apps/web/src/lib/failWhyLawPrefixContract.test.ts",
     "apps/web/src/lib/supportFaqProgressDeckDepthContract.test.ts",
     "apps/web/src/lib/whyDebugPredictLawPrefixContract.test.ts",
+    "apps/web/src/lib/supportFaqSoftlockExamPathEndgameDepthContract.test.ts",
+    "apps/web/src/lib/stuckSeqLawPrefixContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

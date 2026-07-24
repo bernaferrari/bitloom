@@ -451,6 +451,8 @@ const tests = [
   "src/lib/failWhyLawPrefixContract.test.ts",
   "src/lib/supportFaqProgressDeckDepthContract.test.ts",
   "src/lib/whyDebugPredictLawPrefixContract.test.ts",
+  "src/lib/supportFaqSoftlockExamPathEndgameDepthContract.test.ts",
+  "src/lib/stuckSeqLawPrefixContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
