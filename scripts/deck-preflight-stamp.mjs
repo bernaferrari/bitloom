@@ -67,6 +67,19 @@ const certSpineOk =
     ? `cert spine MIT pack ${certPresent.length}/${certSpinePack.length}`
     : `cert spine MIT pack partial ${certPresent.length}/${certSpinePack.length}`;
 
+
+const postCertPack = [
+  "pathQuizFreepassContract.test.ts",
+  "practiceQuizMinPhraseContract.test.ts",
+  "welcomeMitPredictContract.test.ts",
+  "demandDialOptionalInviteContract.test.ts",
+];
+const postPresent = postCertPack.filter((n) => existsSync(join(coachDir, n)));
+const postCertOk =
+  postPresent.length === postCertPack.length
+    ? `post-cert MIT pack ${postPresent.length}/${postCertPack.length}`
+    : `post-cert MIT pack partial ${postPresent.length}/${postCertPack.length}`;
+
 const tipOk = (report.ok || []).find((x) => /foundry tip coverage/.test(x)) || "tip coverage unknown";
 const coachOk =
   noLoc === 0
@@ -91,6 +104,7 @@ const stamp = [
   `- ${stranger}`,
   `- ${livingSpineOk}`,
   `- ${certSpineOk}`,
+  `- ${postCertOk}`,
   `- ${panel}`,
   `- ${csv}`,
   `- ${capsule}`,

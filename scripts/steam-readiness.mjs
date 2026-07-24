@@ -683,6 +683,7 @@ try {
     "apps/web/src/lib/demandDialOptionalInviteContract.test.ts",
     "apps/web/src/lib/welcomeMitPredictContract.test.ts",
     "apps/web/src/lib/pathQuizFreepassContract.test.ts",
+    "apps/web/src/lib/practiceQuizMinPhraseContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
@@ -855,6 +856,25 @@ try {
   }
 
 // Lab coach status funnel must not scatter props.onStatus
+
+  const postCertPack = [
+    "apps/web/src/lib/pathQuizFreepassContract.test.ts",
+    "apps/web/src/lib/practiceQuizMinPhraseContract.test.ts",
+    "apps/web/src/lib/welcomeMitPredictContract.test.ts",
+    "apps/web/src/lib/demandDialOptionalInviteContract.test.ts",
+  ];
+  const postOk = postCertPack.filter((p) => exists(p));
+  if (postOk.length === postCertPack.length) {
+    ok.push(`post-cert MIT pack ${postOk.length}/${postCertPack.length}`);
+  } else {
+    warnings.push(
+      `post-cert MIT pack ${postOk.length}/${postCertPack.length} (missing ${postCertPack
+        .filter((p) => !exists(p))
+        .map((p) => p.split("/").pop())
+        .join(", ")})`,
+    );
+  }
+
   try {
     const dock = read("apps/web/src/editor/LabCoachDock.tsx");
     const onStatusSites = (dock.match(/props\.onStatus/g) || []).length;
