@@ -43,7 +43,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "testStructure",
     q: "Stuck on Test structure on Living Device?",
-    a: "Predict first — lock the first row, then Test structure. Fail toasts name the MIT coach (mission) and Why on the miss. One failing row is enough to learn; over-budget width is a Make Chip invitation, not a fail wall. Living Device lamps stay the truth after Test — including glitch/static-1 hazard misses, Gray multi-bit async risk, one-hot illegal codes, and four-state X=fight / Z=silence. Softlock rescue and Restore seed stay available if the board sticks. Support FAQ stays open mid-lab. Law: one honest row beats a green wash.",
+    a: "Predict first — lock the first row, then Test structure. Fail toasts name the MIT coach (mission) and Why on the miss. One failing row is enough to learn; over-budget width is a Make Chip invitation, not a fail wall. Living Device lamps stay the truth after Test — including glitch/static-1 hazard misses, Gray multi-bit async risk, two-flop metastability lessons, one-hot illegal codes, and four-state X=fight / Z=silence. Softlock rescue and Restore seed stay available if the board sticks. Support FAQ stays open mid-lab. Law: one honest row beats a green wash.",
   },
   {
     id: "progress",
@@ -68,7 +68,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "mit",
     q: "Is this official MIT software on Living Device?",
-    a: "No. Not MIT problem sets. Signal Foundry aligns with public 6.1910-style topics on Living Device labs — combinational laws, Karnaugh/minterm covers, static-1 hazards (momentary 0 on a stuck-1 cover) and glitches, Gray codes for async interfaces, sequential timing (setup/hold), Mealy vs Moore FSMs, one-hot safety, hierarchy/Make Chip, pipeline hazards priced in CPI, and Predict → Test honesty — not a copy of MIT problem sets. Fail maps name domains to re-lab; transfer quizzes check depth later. Softlock escape and Support FAQ stay available. Four-state X=fight / Z=silence still apply. Law: MIT-aligned laws, original boards.",
+    a: "No. Not MIT problem sets. Signal Foundry aligns with public 6.1910-style topics on Living Device labs — combinational laws, Karnaugh/minterm covers, static-1 hazards (momentary 0 on a stuck-1 cover) and glitches, Gray codes for async interfaces, two-flop synchronizers against metastability, sequential timing (setup/hold, contamination, clk-to-q), Mealy vs Moore FSMs, one-hot safety, hierarchy/Make Chip, pipeline hazards priced in CPI, and Predict → Test honesty — not a copy of MIT problem sets. Fail maps name domains to re-lab; transfer quizzes check depth later. Softlock escape and Support FAQ stay available. Four-state X=fight / Z=silence still apply. Law: MIT-aligned laws, original boards.",
   },
   {
     id: "pathChoice",
@@ -83,7 +83,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "language",
     q: "How do I switch to Portuguese on Living Device?",
-    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device tips, and Support FAQ switch together on the same profile. Sealed chips and progress stay. Law: and Support FAQ phrasing stay aligned with the locale — Lei: and FAQ de Suporte in pt-BR. Path labels and ofício wording follow the same switch. Four-state, setup/hold, and Predict → Test copy switch with the tongue. Law: same profile, same fabric, switched tongue.",
+    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device tips, and Support FAQ switch together on the same profile. Sealed chips and progress stay. Law: and Support FAQ phrasing stay aligned with the locale — Lei: and FAQ de Suporte in pt-BR. Path labels and ofício wording follow the same switch. Four-state, setup/hold, two-flop sync, and Predict → Test copy switch with the tongue. Law: same profile, same fabric, switched tongue.",
   },
   {
     id: "ai",
@@ -117,7 +117,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   testStructure: {
     q: "Travado em Testar estrutura no Dispositivo Vivo?",
-    a: "Prever primeiro — trave a primeira linha, depois Teste estrutura. Toasts de falha nomeiam o coach MIT (missão) e Por quê? no erro. Uma linha falhando basta para aprender; largura acima do orçamento é convite Make Chip, não parede de falha. Lâmpadas do Dispositivo Vivo continuam a verdade após o Teste — inclusive erros de glitch/hazard static-1, risco async multi-bit Gray, códigos one-hot ilegais e quatro estados X=briga / Z=silêncio. Resgate de softlock e Restaurar placa inicial ficam disponíveis se a placa travar. O FAQ de Suporte fica aberto no meio do lab. Lei: uma linha honesta vence um verde lavado.",
+    a: "Prever primeiro — trave a primeira linha, depois Teste estrutura. Toasts de falha nomeiam o coach MIT (missão) e Por quê? no erro. Uma linha falhando basta para aprender; largura acima do orçamento é convite Make Chip, não parede de falha. Lâmpadas do Dispositivo Vivo continuam a verdade após o Teste — inclusive erros de glitch/hazard static-1, risco async multi-bit Gray, lições de metastabilidade com dois flops, códigos one-hot ilegais e quatro estados X=briga / Z=silêncio. Resgate de softlock e Restaurar placa inicial ficam disponíveis se a placa travar. O FAQ de Suporte fica aberto no meio do lab. Lei: uma linha honesta vence um verde lavado.",
   },
   progress: {
     q: "Progresso sumiu no Dispositivo Vivo?",
@@ -137,7 +137,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   mit: {
     q: "Isto é software oficial do MIT no Dispositivo Vivo?",
-    a: "Não. Não é lista MIT. O Signal Foundry alinha com tópicos públicos estilo 6.1910 nos labs do Dispositivo Vivo — leis combinacionais, coberturas Karnaugh/minterm, hazards static-1 (0 momentâneo numa cobertura que deveria ficar 1) e glitches, códigos Gray para interfaces async, timing sequencial (setup/hold), FSMs Mealy vs Moore, segurança one-hot, hierarquia/Make Chip, hazards de pipeline precificados em CPI e honestidade Prever → Testar — não é cópia de listas MIT. Mapas de falha nomeiam domínios para re-lab; quizzes de transferência checam profundidade depois. Escape de softlock e FAQ de Suporte ficam disponíveis. Quatro estados X=briga / Z=silêncio ainda valem. Lei: leis alinhadas ao MIT, placas originais.",
+    a: "Não. Não é lista MIT. O Signal Foundry alinha com tópicos públicos estilo 6.1910 nos labs do Dispositivo Vivo — leis combinacionais, coberturas Karnaugh/minterm, hazards static-1 (0 momentâneo numa cobertura que deveria ficar 1) e glitches, códigos Gray para interfaces async, sincronizadores de dois flops contra metastabilidade, timing sequencial (setup/hold, contaminação, clk-to-q), FSMs Mealy vs Moore, segurança one-hot, hierarquia/Make Chip, hazards de pipeline precificados em CPI e honestidade Prever → Testar — não é cópia de listas MIT. Mapas de falha nomeiam domínios para re-lab; quizzes de transferência checam profundidade depois. Escape de softlock e FAQ de Suporte ficam disponíveis. Quatro estados X=briga / Z=silêncio ainda valem. Lei: leis alinhadas ao MIT, placas originais.",
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",
@@ -149,7 +149,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",
-    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, dicas do Dispositivo Vivo e FAQ de Suporte trocam juntos no mesmo perfil. Chips selados e progresso ficam. Lei: e o FAQ de Suporte acompanham o idioma — Law: e Support FAQ em inglês. Rótulos de caminho e ofício seguem a mesma troca. Quatro estados, setup/hold e Prever → Testar trocam com a língua. Lei: mesmo perfil, mesmo tecido, língua trocada.",
+    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, dicas do Dispositivo Vivo e FAQ de Suporte trocam juntos no mesmo perfil. Chips selados e progresso ficam. Lei: e o FAQ de Suporte acompanham o idioma — Law: e Support FAQ em inglês. Rótulos de caminho e ofício seguem a mesma troca. Quatro estados, setup/hold, sync de dois flops e Prever → Testar trocam com a língua. Lei: mesmo perfil, mesmo tecido, língua trocada.",
   },
   ai: {
     q: "IA é permitida nos labs do Dispositivo Vivo?",

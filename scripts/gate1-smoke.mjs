@@ -488,6 +488,8 @@ const tests = [
   "src/lib/kmapEdgeMetaLawPrefixContract.test.ts",
   "src/lib/supportFaqCrashDeckCoreDepthContract.test.ts",
   "src/lib/coreVoltDockChromeLawPrefixContract.test.ts",
+  "src/lib/supportFaqMitMetaSyncDepthContract.test.ts",
+  "src/lib/coreLabCoachPassLawPrefixContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",

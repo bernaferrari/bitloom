@@ -849,6 +849,8 @@ try {
     "apps/web/src/lib/kmapEdgeMetaLawPrefixContract.test.ts",
     "apps/web/src/lib/supportFaqCrashDeckCoreDepthContract.test.ts",
     "apps/web/src/lib/coreVoltDockChromeLawPrefixContract.test.ts",
+    "apps/web/src/lib/supportFaqMitMetaSyncDepthContract.test.ts",
+    "apps/web/src/lib/coreLabCoachPassLawPrefixContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
