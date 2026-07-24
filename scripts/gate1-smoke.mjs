@@ -312,6 +312,7 @@ const tests = [
   "src/lib/codeLabBodyFreepassContract.test.ts",
   "src/lib/codeCoachFailI18nContract.test.ts",
   "src/lib/livingSpineFailCoachContract.test.ts",
+  "src/lib/deckPreflightLivingSpineContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
   "src/lib/glossaryDepthContract.test.ts",

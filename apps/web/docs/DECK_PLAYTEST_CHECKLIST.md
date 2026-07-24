@@ -12,10 +12,10 @@ node scripts/steam-readiness.mjs
 ```
 
 Expect:
-- gate1 smoke exit 0 (currently ~1120 files / ~1863 tests — floors rise)
+- gate1 smoke exit 0 (currently ~1121 files / ~1865 tests — floors rise)
 - readiness: `foundry tip coverage (see readiness OK)` (or current mission count) in OK
 - readiness: `lab coaches locale-complete (living spine locked; 40+ path coaches)` (or current coach count) in OK
-- readiness: `stranger-quality contracts + livingSpineCoachCoverageContract + livingPathEmptyFreepassContract` pack all present
+- readiness: `stranger-quality contracts + livingSpineCoachCoverageContract + livingPathEmptyFreepassContract + livingSpineFailCoachContract + codeLabBodyFreepassContract` pack all present
 - readiness: AppID blockers remain until partner AppID is set (honest)
 - optional: `node scripts/deck-preflight-stamp.mjs` → paste stamp into sign-off footer
 
@@ -200,7 +200,7 @@ This is software-complete; still mark during Deck 2h so UX regressions are filed
 - readyForNinetyPlusClaim: false (automation never claims 90%+)
 - foundry tip coverage (see readiness OK)
 - lab coaches locale-complete (living spine locked; 40+ path coaches)
-- stranger-quality contracts + livingSpineCoachCoverageContract + livingPathEmptyFreepassContract 149/149
+- stranger-quality contracts + livingSpineCoachCoverageContract + livingPathEmptyFreepassContract + livingSpineFailCoachContract + codeLabBodyFreepassContract 149/149
 - STRANGER_PANEL template present
 - achievements steamworks CSV 37 rows
 - STORE_CAPSULE_CHECKLIST present

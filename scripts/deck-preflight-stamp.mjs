@@ -37,6 +37,24 @@ for (const name of coachFiles) {
   if (!/LocaleId|locale\?:|from "\.\/i18n"/.test(src)) noLoc++;
 }
 
+
+const livingSpineContracts = [
+  "livingSpineCoachCoverageContract.test.ts",
+  "livingSpineFailCoachContract.test.ts",
+  "livingPathEmptyFreepassContract.test.ts",
+  "codeLabBodyFreepassContract.test.ts",
+  "codeCoachFailI18nContract.test.ts",
+  "remainingSpineCoachContract.test.ts",
+  "softlockBeatTipContract.test.ts",
+];
+const livingPresent = livingSpineContracts.filter((n) =>
+  existsSync(join(coachDir, n)),
+);
+const livingSpineOk =
+  livingPresent.length === livingSpineContracts.length
+    ? `living-spine MIT softlock pack ${livingPresent.length}/${livingSpineContracts.length}`
+    : `living-spine pack partial ${livingPresent.length}/${livingSpineContracts.length} (missing ${livingSpineContracts.filter((n) => !livingPresent.includes(n)).join(", ")})`;
+
 const tipOk = (report.ok || []).find((x) => /foundry tip coverage/.test(x)) || "tip coverage unknown";
 const coachOk =
   noLoc === 0
@@ -59,6 +77,7 @@ const stamp = [
   `- ${tipOk}`,
   `- ${coachOk}`,
   `- ${stranger}`,
+  `- ${livingSpineOk}`,
   `- ${panel}`,
   `- ${csv}`,
   `- ${capsule}`,

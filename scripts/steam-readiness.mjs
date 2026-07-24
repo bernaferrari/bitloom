@@ -673,6 +673,7 @@ try {
     "apps/web/src/lib/codeLabBodyFreepassContract.test.ts",
     "apps/web/src/lib/codeCoachFailI18nContract.test.ts",
     "apps/web/src/lib/livingSpineFailCoachContract.test.ts",
+    "apps/web/src/lib/deckPreflightLivingSpineContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
     "apps/web/src/lib/srNorSpineContract.test.ts",
