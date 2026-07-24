@@ -118,8 +118,8 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     index: 4,
     title: "Processor structure",
     blurb: "Single-cycle map, PC mux, regfile, handshakes, cache intuition. Seal blocks under Living Device demand.",
-    narrative: "Lab 4 — Walk the single-cycle path: (1) map IF→ID→EX→MEM→WB on paper, (2) PC mux for branch/jump, (3) 2-port-ish regfile writeback, (4) ready/valid handshake so stalls are structural. Boss is the handshake — structure without flow control is a lie on Living Device.",
-    labPath: ["sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.ready-valid", "sf.handshake"],
+    narrative: "Lab 4 — Walk the single-cycle path: (1) wire the WB mux on Living Device, (2) map IF→ID→EX→MEM→WB on paper, (2) PC mux for branch/jump, (3) 2-port-ish regfile writeback, (4) ready/valid handshake so stalls are structural. Boss is the handshake — structure without flow control is a lie on Living Device.",
+    labPath: ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.ready-valid", "sf.handshake"],
     bossId: "sf.handshake",
     capsuleIds: [
       "sf.datapath1",
@@ -132,7 +132,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
       "sf.path-synth",
       "sf.fp-order",
     ],
-    requiredIds: ["sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.ready-valid", "sf.handshake"],
+    requiredIds: ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.ready-valid", "sf.handshake"],
   },
   {
     id: "rv32i_build",

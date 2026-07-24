@@ -1822,6 +1822,41 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Mutex monitor unlocked",
   },
 
+  
+  {
+    id: "sf.wb-mux",
+    title: "Writeback mux",
+    kind: "commission",
+    domainId: "microarchitecture",
+    skillIds: ["g1.path.single_cycle", "g1.bool.mux", "g1.path.alu_or"],
+    scaffold: "living",
+    desire: "After EX/MEM, one mux chooses what lands in the register file — ALU result or memory data on Living Device.",
+    goal: "WD = MEMTOREG ? MEM : ALU  (single-cycle writeback)",
+    blueprint: {
+      prompt: "Single-cycle writeback: WD = MEMTOREG ? MEM : ALU. When is MEMTOREG=1? Why does every instruction still pay the memory path delay in a true single-cycle machine? Living Device stays dark on this closed-tool desk.",
+      keyPhrases: ["writeback", "mux", "memtoreg", "alu", "memory", "register", "load", "single", "cycle", "critical"],
+      minPhrases: 4,
+    },
+    blurb: "WB stage as a gate — MemToReg chooses the RF write data on Living Device.",
+    seed: "wb-mux",
+    difficulty: 2,
+    inputs: ["ALU", "MEM", "MEMTOREG"],
+    outputs: ["WD"],
+    rows: [
+      { in: { ALU: "0", MEM: "0", MEMTOREG: "0" }, out: { WD: "0" } },
+      { in: { ALU: "1", MEM: "0", MEMTOREG: "0" }, out: { WD: "1" } },
+      { in: { ALU: "0", MEM: "1", MEMTOREG: "0" }, out: { WD: "0" } },
+      { in: { ALU: "0", MEM: "1", MEMTOREG: "1" }, out: { WD: "1" } },
+      { in: { ALU: "1", MEM: "0", MEMTOREG: "1" }, out: { WD: "0" } },
+      { in: { ALU: "1", MEM: "1", MEMTOREG: "1" }, out: { WD: "1" } },
+    ],
+    requirePrediction: true,
+    budget: { maxGates: 6, maxArea: 24 },
+    hint: "MUX2: ALU and MEM data, MEMTOREG select, WD out · Living Device.",
+    reward: "Writeback mux unlocked",
+    relatedIds: ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.alu-bit", "sf.forward-mux"],
+  },
+
   {
     id: "sf.datapath1",
     title: "Single-cycle map",
@@ -1845,6 +1880,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
     hint: "IF=imem[PC]; ID=regfile; EX=ALU; MEM=dmem; WB=reg write. Clock ≥ longest path (often load) · Living Device.",
     reward: "Single-cycle map unlocked",
+    relatedIds: ["sf.wb-mux", "sf.branch-pc", "sf.regfile2", "sf.alu-bit"],
   },
   {
     id: "sf.branch-pc",

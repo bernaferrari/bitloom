@@ -125,6 +125,6 @@ describe("sf.alu-w8 width boss", () => {
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("width");
     expect(ev.next?.id).toBe("structure");
-    expect(firstLabPathStep(ev.next!)).toBe("sf.datapath1");
+    expect(firstLabPathStep(ev.next!)).toBe("sf.wb-mux");
   });
 });

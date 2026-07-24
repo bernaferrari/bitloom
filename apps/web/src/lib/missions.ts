@@ -1113,6 +1113,18 @@ export function checkMission(
           message: "OR cover needs OR (Y = A ∨ B) · Living Device",
         };
       }
+    } else if (mission.id === "sf.wb-mux") {
+      if (!components.some((c) => c.typeId === "C-MUX2")) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message: "Writeback mux needs MUX2 (WD = MEMTOREG ? MEM : ALU) · Living Device",
+        };
+      }
     } else if (mission.id === "sf.shift2") {
       const hasNot = components.some((c) => c.typeId === "C-NOT");
       const hasAnd = components.some((c) => c.typeId === "C-AND");

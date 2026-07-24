@@ -162,6 +162,7 @@ export function isDatapathCoachMission(
   if (
     missionId === "sf.rv32i-build" ||
     missionId === "sf.datapath1" ||
+    missionId === "sf.wb-mux" ||
     missionId === "sf.rv-explain" ||
     missionId === "sf.rv32i-sum" ||
     missionId === "sf.regfile2" ||

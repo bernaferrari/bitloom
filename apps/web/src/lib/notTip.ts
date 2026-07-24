@@ -618,6 +618,17 @@ function notTipForMissionEn(
       blurb: "K-map payoff: simplified cover is literally an OR on Living Device.",
     };
   }
+
+  if (missionId === "sf.wb-mux") {
+    return {
+      missionId,
+      title: "Writeback mux",
+      goal: "WD = MEMTOREG ? MEM : ALU",
+      place: "Place C-MUX2; ALU/MEM data, MEMTOREG select, WD out · Living Device",
+      truth: "MEMTOREG=1 on loads picks MEM; else ALU result · Living Device",
+      blurb: "Single-cycle WB stage is one mux — Living Device before the stage-map desk.",
+    };
+  }
   return null;
 }
 

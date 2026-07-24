@@ -4,6 +4,8 @@ import type { LocaleId } from "./i18n";
 export type MissionCopy = { title: string; desire: string; goal: string; blurb: string; reward?: string };
 
 const PT: Record<string, MissionCopy> = {
+  'sf.wb-mux': { title: 'Mux de writeback', desire: 'Depois de EX/MEM, um mux escolhe o que entra no banco — resultado da ALU ou dado da memória no Dispositivo Vivo.', goal: 'WD = MEMTOREG ? MEM : ALU  (writeback single-cycle)', blurb: 'Estágio WB como porta — MemToReg escolhe o dado de escrita no Dispositivo Vivo.' },
+
   'sf.or-cover': { title: 'OR cobre três 1s', desire: 'Três mintermos ON colapsam em um OR — sinta a cobertura simplificada no Dispositivo Vivo.', goal: 'Y = A ∨ B  (cobre AB∈{01,10,11}; apagado só em 00)', blurb: 'Payoff do K-map em portas — um OR no lugar de três mintermos no Dispositivo Vivo.' },
 
   'sf.two-ff': { title: 'Sync de dois flops', desire: 'Entrada assíncrona precisa de dois flops no mesmo clock antes de uso seguro — cadeia ASYNC→S1→SYNC no Dispositivo Vivo.', goal: 'Sincronizador 2-flop: S1←ASYNC, SYNC←S1 no posedge CLK compartilhado', blurb: 'Kit CDC — dois flops, um clock, amostra assíncrona mais segura no Dispositivo Vivo.' },

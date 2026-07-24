@@ -25,6 +25,7 @@ const throughS3 = [
 ];
 const throughS4 = [
   ...throughS3,
+  "sf.wb-mux",
   "sf.datapath1",
   "sf.branch-pc",
   "sf.regfile2", "sf.ready-valid", "sf.handshake",

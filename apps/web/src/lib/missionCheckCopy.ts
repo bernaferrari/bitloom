@@ -2,6 +2,7 @@
 import type { LocaleId } from "./i18n";
 
 const PT: Record<string, string> = {
+  "Writeback mux needs MUX2 (WD = MEMTOREG ? MEM : ALU) · Living Device": "Mux de writeback precisa de MUX2 (WD = MEMTOREG ? MEM : ALU) · Dispositivo Vivo",
   "OR cover needs OR (Y = A ∨ B) · Living Device": "Cobertura OR precisa de OR (Y = A ∨ B) · Dispositivo Vivo",
   "Two-flop sync needs two REGISTERs in series (ASYNC→S1→SYNC) · Living Device": "Sync de dois flops precisa de dois REGISTERs em série (ASYNC→S1→SYNC) · Dispositivo Vivo",
   "Cache tag hit needs AND (HIT = TAG_EQ ∧ VALID) · Living Device": "Hit de tag de cache precisa de AND (HIT = TAG_EQ ∧ VALID) · Dispositivo Vivo",

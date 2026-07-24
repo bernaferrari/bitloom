@@ -24,14 +24,18 @@ const throughStage3 = [
 ];
 
 describe("Stage-4 processor structure stranger path", () => {
-  it("lab path datapath1 → branch-pc → regfile2 → handshake → rv-decode", () => {
+  it("lab path wb-mux → datapath1 → branch-pc → regfile2 → handshake → rv-decode", () => {
     const s4 = CURRICULUM_STAGES.find((s) => s.id === "structure")!;
     expect(s4.labPath).toEqual([
+      "sf.wb-mux",
       "sf.datapath1",
       "sf.branch-pc",
-      "sf.regfile2", "sf.ready-valid", "sf.handshake",
+      "sf.regfile2",
+      "sf.ready-valid",
+      "sf.handshake",
     ]);
     expect(s4.bossId).toBe("sf.handshake");
+    expect(missionById("sf.wb-mux")?.scaffold).toBe("living");
     const map = missionById("sf.datapath1")!;
     expect(map.scaffold).toBe("blueprint");
     expect(scoreBlueprintAnswer(modelBlueprintAnswer(map.blueprint!), map.blueprint!).ok).toBe(true);
@@ -40,10 +44,10 @@ describe("Stage-4 processor structure stranger path", () => {
     const hs = missionById("sf.handshake")!;
     expect(hs.scaffold).toBe("blueprint");
     expect(scoreBlueprintAnswer(modelBlueprintAnswer(hs.blueprint!), hs.blueprint!).ok).toBe(true);
-    expect(nextLabPathStep(throughStage3, "sf.alu-w8")).toBe("sf.datapath1");
+    expect(nextLabPathStep(throughStage3, "sf.alu-w8")).toBe("sf.wb-mux");
     expect(
       nextLabPathStep(
-        [...throughStage3, "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.ready-valid", "sf.handshake"],
+        [...throughStage3, "sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.ready-valid", "sf.handshake"],
         "sf.handshake",
       ),
     ).toBe("sf.rv-decode");

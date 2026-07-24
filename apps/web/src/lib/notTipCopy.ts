@@ -5,6 +5,14 @@ import type { NotTip } from "./notTip";
 type TipFields = Pick<NotTip, "title" | "goal" | "place" | "truth" | "blurb">;
 
 const PT: Record<string, TipFields> = {
+  "sf.wb-mux": {
+    title: "Mux de writeback",
+    goal: "WD = MEMTOREG ? MEM : ALU",
+    place: "Coloque C-MUX2; dados ALU/MEM, select MEMTOREG, WD out · Dispositivo Vivo",
+    truth: "MEMTOREG=1 em loads escolhe MEM; senão resultado da ALU · Dispositivo Vivo",
+    blurb: "WB single-cycle é um mux — Dispositivo Vivo antes do mapa de estágios.",
+  },
+
   "sf.or-cover": {
     title: "OR cobre três 1s",
     goal: "Y = A ∨ B",

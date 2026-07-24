@@ -2,6 +2,7 @@
 import type { LocaleId } from "./i18n";
 
 const PT: Record<string, string> = {
+  "Writeback mux — place MUX2: WD = MEMTOREG ? MEM : ALU · Living Device": "Mux de writeback — coloque MUX2: WD = MEMTOREG ? MEM : ALU · Dispositivo Vivo",
   "OR cover — place OR: Y = A ∨ B (off only at 00) · Living Device": "Cobertura OR — coloque OR: Y = A ∨ B (apagado só em 00) · Dispositivo Vivo",
   "Two-flop sync — place 2× REGISTER: ASYNC→S1→SYNC on shared CLK · Living Device": "Sync de dois flops — coloque 2× REGISTER: ASYNC→S1→SYNC no CLK compartilhado · Dispositivo Vivo",
   "Cache tag hit — place AND: HIT = TAG_EQ ∧ VALID · Living Device": "Hit de tag de cache — coloque AND: HIT = TAG_EQ ∧ VALID · Dispositivo Vivo",

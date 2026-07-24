@@ -2,6 +2,7 @@
 import type { LocaleId } from "./i18n";
 
 const EN: Record<string, string> = {
+  "sf.wb-mux": "Build writeback mux · Living Device",
   "sf.or-cover": "Build OR cover · Living Device",
   "sf.two-ff": "Build two-flop sync · Living Device",
   "sf.tag-hit": "Build cache tag hit · Living Device",
@@ -73,6 +74,7 @@ const EN: Record<string, string> = {
 };
 
 const PT: Record<string, string> = {
+  "sf.wb-mux": "Monte mux de writeback · Dispositivo Vivo",
   "sf.or-cover": "Monte cobertura OR · Dispositivo Vivo",
   "sf.two-ff": "Monte sync de dois flops · Dispositivo Vivo",
   "sf.tag-hit": "Monte hit de tag de cache · Dispositivo Vivo",
@@ -161,6 +163,7 @@ export function gate1BossCtaLabel(phase: string | null | undefined, locale: Loca
 }
 
 const TITLE_EN: Record<string, string> = {
+  "sf.wb-mux": "MemToReg chooses RF write data",
   "sf.or-cover": "One OR covers three ON cells",
   "sf.two-ff": "Two flops tame async inputs",
   "sf.tag-hit": "Hit when tag matches and valid",
@@ -231,6 +234,7 @@ const TITLE_EN: Record<string, string> = {
 };
 
 const TITLE_PT: Record<string, string> = {
+  "sf.wb-mux": "MemToReg escolhe o dado de escrita",
   "sf.or-cover": "Um OR cobre três células ON",
   "sf.two-ff": "Dois flops domam entradas assíncronas",
   "sf.tag-hit": "Hit quando tag casa e é válida",

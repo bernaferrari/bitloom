@@ -555,6 +555,20 @@ if (kind === "branch-pc") {
     return;
   }
 
+if (kind === "wb-mux") {
+    placeComponent(binding, "C-INPUT", { x: 140, y: 160 }, { label: "ALU" });
+    placeComponent(binding, "C-INPUT", { x: 140, y: 240 }, { label: "MEM" });
+    placeComponent(binding, "C-INPUT", { x: 140, y: 320 }, { label: "MEMTOREG" });
+    placeComponent(binding, "C-LED", { x: 600, y: 230 }, { label: "WD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Writeback mux — place MUX2: WD = MEMTOREG ? MEM : ALU · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-MUX2");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
 if (kind === "forward-mux") {
     // I/O only — learner builds Y = FWD ? EX : RF (data-hazard forward)
     placeComponent(binding, "C-INPUT", { x: 140, y: 160 }, { label: "RF" });

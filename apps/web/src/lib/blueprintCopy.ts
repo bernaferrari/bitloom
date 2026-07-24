@@ -4,6 +4,8 @@ import type { LocaleId } from "./i18n";
 export type BlueprintCopy = { prompt: string; hint?: string };
 
 const PT: Record<string, BlueprintCopy> = {
+  "sf.wb-mux": {"prompt": "Writeback single-cycle: WD = MEMTOREG ? MEM : ALU. Quando MEMTOREG=1? Por que o caminho de memória ainda limita o clock?", "hint": "Loads; período ≥ caminho mais lento."},
+
   "sf.or-cover": {"prompt": "Verdade Y=1 para AB em {01,10,11}. Por que Y=A∨B basta? Quantos produtos você evitou vs três mintermos?", "hint": "Um OR; off só em 00."},
 
   "sf.two-ff": {"prompt": "Sincronizador de dois flops: por que dois registradores em série no clock de destino? O que o primeiro arrisca e o que o segundo compra (MTBF)?", "hint": "Primeiro pode metaestabilizar; segundo amostra após resolver."},

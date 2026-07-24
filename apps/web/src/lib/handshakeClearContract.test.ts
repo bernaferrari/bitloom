@@ -27,6 +27,7 @@ const prior = [
   "sf.add-w4",
   "sf.reg-w4",
   "sf.alu-w8",
+  "sf.wb-mux",
   "sf.datapath1",
   "sf.branch-pc",
   "sf.regfile2",

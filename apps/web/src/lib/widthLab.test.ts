@@ -154,6 +154,6 @@ y7 = (a7 xor b7) if not op else (a7 or b7)
     expect(ev.cleared.id).toBe("width");
     expect(ev.next?.id).toBe("structure");
     const st = CURRICULUM_STAGES.find((s) => s.id === "structure")!;
-    expect(firstLabPathStep(st)).toBe("sf.datapath1");
+    expect(firstLabPathStep(st)).toBe("sf.wb-mux");
   });
 });

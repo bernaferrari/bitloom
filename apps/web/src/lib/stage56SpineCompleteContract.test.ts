@@ -26,6 +26,7 @@ const throughStage4 = [
   "sf.add-w4",
   "sf.reg-w4",
   "sf.alu-w8",
+  "sf.wb-mux",
   "sf.datapath1",
   "sf.branch-pc",
   "sf.regfile2", "sf.ready-valid", "sf.handshake",

@@ -25,10 +25,11 @@ const prior = [
 ];
 
 describe("sf.datapath1 structure lab open", () => {
-  it("is blueprint first lab after width", () => {
+  it("is blueprint desk after living writeback mux", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "structure")!;
-    expect(firstLabPathStep(st)).toBe("sf.datapath1");
-    expect(nextLabPathStep(prior, "sf.alu-w8")).toBe("sf.datapath1");
+    expect(firstLabPathStep(st)).toBe("sf.wb-mux");
+    expect(nextLabPathStep(prior, "sf.alu-w8")).toBe("sf.wb-mux");
+    expect(nextLabPathStep([...prior, "sf.wb-mux"], "sf.wb-mux")).toBe("sf.datapath1");
     const m = missionById("sf.datapath1")!;
     expect(m.scaffold).toBe("blueprint");
     expect(m.blueprint!.minPhrases).toBeGreaterThanOrEqual(6);
@@ -49,6 +50,6 @@ describe("sf.datapath1 structure lab open", () => {
   });
 
   it("next after datapath1 is branch-pc", () => {
-    expect(nextLabPathStep([...prior, "sf.datapath1"], "sf.datapath1")).toBe("sf.branch-pc");
+    expect(nextLabPathStep([...prior, "sf.wb-mux", "sf.datapath1"], "sf.datapath1")).toBe("sf.branch-pc");
   });
 });

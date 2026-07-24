@@ -50,6 +50,7 @@ export const CERT_HOURS: Record<string, number> = {
   "sf.alu-or": 0.55,
   "sf.tag-hit": 0.4,
   "sf.cache-hit": 0.4,
+  "sf.wb-mux": 0.4,
   "sf.datapath1": 0.5,
   "sf.branch-pc": 0.35,
   "sf.regfile2": 0.75,

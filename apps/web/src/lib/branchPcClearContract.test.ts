@@ -28,6 +28,7 @@ const prior = [
   "sf.add-w4",
   "sf.reg-w4",
   "sf.alu-w8",
+  "sf.wb-mux",
   "sf.datapath1",
 ];
 
@@ -37,7 +38,7 @@ function W(id: string, pts: number[]) {
 
 describe("sf.branch-pc structure lab clear", () => {
   it("I/O seed arms MUX2 — NEXT = TAKEN ? TGT : PC4", () => {
-    expect(CURRICULUM_STAGES.find((s) => s.id === "structure")!.labPath[1]).toBe("sf.branch-pc");
+    expect(CURRICULUM_STAGES.find((s) => s.id === "structure")!.labPath[2]).toBe("sf.branch-pc");
     expect(nextLabPathStep(prior, "sf.datapath1")).toBe("sf.branch-pc");
     const b = seedSrc.split('kind === "branch-pc"')[1]?.split("if (kind ===")[0] ?? "";
     expect(b).toMatch(/armPlaceType/);

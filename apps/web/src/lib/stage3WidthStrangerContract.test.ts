@@ -32,6 +32,6 @@ describe("Stage-3 N-bit datapath stranger path", () => {
     expect(nextLabPathStep(throughStage2, "sf.uart-shift")).toBe("sf.alu-w4");
     expect(
       nextLabPathStep([...throughStage2, "sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"], "sf.alu-w8"),
-    ).toBe("sf.datapath1");
+    ).toBe("sf.wb-mux");
   });
 });
