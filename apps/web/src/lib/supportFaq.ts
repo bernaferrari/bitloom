@@ -33,7 +33,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "hierarchy",
     q: "Hierarchy or flat-gate wall on Living Device?",
-    a: "That is MIT abstraction pressure, not a fail timer. Select a working slice → Make Chip → stamp instances when you want width; place sealed chips on the board if the job asks for modules. Wire ports so Living Device lamps light; open guts / Up for the black box. Optional Demand Dial can starve sockets — invitation to scale, not FOMO. Support FAQ → factory for the full loop.",
+    a: "That is MIT abstraction pressure, not a fail timer. Select a working slice → Make Chip → stamp instances when you want width; place sealed chips on the board if the flat gate wall is the pain. Double-click / Open chip guts edits the black box; Up returns to the parent Living Device fabric. Support FAQ → Test structure if sealed pins fail after stamp. Hierarchy is how MIT scales laws without redrawing every gate.",
   },
   {
     id: "softlock",
@@ -58,12 +58,12 @@ const EN: SupportFaqItem[] = [
   {
     id: "exam",
     q: "Exam failed on Living Device?",
-    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Transfer quizzes and delayed retrieval check depth later; this FAQ and Home Support stay available after a fail. Export a backup before long exam retries. Predict → Test habits still apply on every rebuild.",
+    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Transfer quizzes and delayed retrieval check depth later; this FAQ and Home Support stay available after a fail. Export a backup before long exam retries. Predict → Test habits still apply on every rebuild. Delayed mode waits on purpose — do not cram the coach first.",
   },
   {
     id: "deck",
     q: "Steam Deck controls feel wrong on Living Device?",
-    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime. Living Device stays top-right; Demand Dial + Make Chip seal the factory loop. Map A=Test, B=Undo, Start=Pause in Steam Input. Keyboard: ? keymap; Esc closes panels. This FAQ lives in Settings too — open it from the controller hint bar anytime. Support FAQ → softlock if a lab feels stuck on Deck.",
+    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime. Living Device stays top-right; Demand Dial + Make Chip seal the factory loop. Map A=Test, B=Undo, Start=Pause in Steam Input. Keyboard: ? keymap; Esc closes panels. This FAQ lives in Settings too — open it from the controller hint bar anytime. Support FAQ → softlock if a lab feels stuck on Deck. Edge step and Test still use the same MIT loop.",
   },
   {
     id: "mit",
@@ -88,7 +88,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "ai",
     q: "Is AI allowed on Living Device labs?",
-    a: "AI assist is optional and off on hardline / exam paths. When enabled, the agent only uses typed tools on a sandbox proposal — never raw project JSON. Review the semantic diff, then Accept or Reject; apply is an explicit Living Device undoable transaction. Prefer Predict → Test → Why first so the law sticks. Support FAQ → Test structure if the agent draft confuses the board.",
+    a: "AI assist is optional and off on hardline / exam paths. When enabled, the agent only uses typed tools on a sandbox proposal — never raw project JSON. Review the semantic diff, then Accept or Reject; apply is an explicit Living Device undoable transaction. Prefer Predict → Test → Why first so the law sticks. Support FAQ → Test structure if the agent draft confuses the board. Reject keeps the Living Device unchanged.",
   },
   {
     id: "logisim",
@@ -109,7 +109,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   hierarchy: {
     q: "Hierarquia ou muro de portas planas no Dispositivo Vivo?",
-    a: "Isso é pressão de abstração estilo MIT, não um timer de falha. Selecione uma fatia que funciona → Make Chip → carimbe instâncias quando quiser largura; coloque chips selados na placa se o job pedir módulos. Ligue portas para as lâmpadas do Dispositivo Vivo acenderem; abra miolo / Subir para a caixa-preta. O seletor de demanda opcional pode deixar soquetes famintos — convite a escalar, sem FOMO. FAQ de Suporte → fábrica para o loop completo.",
+    a: "Isso é pressão de abstração MIT, não timer de falha. Selecione um recorte que funciona → Make Chip → carimbe instâncias quando quiser largura; coloque chips selados na placa se a parede de portas planas for a dor. Clique duplo / Abrir entranhas edita a caixa-preta; Up volta ao tecido pai do Dispositivo Vivo. FAQ de Suporte → Estrutura de teste se pinos selados falharem após o carimbo. Hierarquia é como o MIT escala leis sem redesenhar cada porta.",
   },
   softlock: {
     q: "Placa vazia ou missão travada no Dispositivo Vivo?",
@@ -129,11 +129,11 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   exam: {
     q: "Exame reprovado no Dispositivo Vivo?",
-    a: "É um selo de prontidão, não trava dura. Refaça, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo no mapa de falha, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Quizzes de transferência e recuperação espaçada checam profundidade depois; este FAQ e o Suporte do Início continuam após uma falha. Exporte backup antes de retentativas longas de exame. O hábito Prever → Testar ainda vale em cada reconstrução.",
+    a: "É um selo de prontidão, não trava dura. Refaça, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo no mapa de falha, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Quizzes de transferência e recuperação espaçada checam profundidade depois; este FAQ e o Suporte do Início continuam após uma falha. Exporte backup antes de retentativas longas de exame. O hábito Prever → Testar ainda vale em cada reconstrução. O modo atrasado espera de propósito — não decore o coach primeiro.",
   },
   deck: {
     q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
-    a: "Ajustes → conforto Deck (alvos maiores), Reduzir movimento, Silenciar sino de clear. O Dispositivo Vivo fica no canto superior direito; demanda + Make Chip selam o loop de fábrica. Mapeie A=Testar, B=Desfazer, Start=Pausar no Steam Input. Teclado: ? para o mapa; Esc fecha painéis. Este FAQ também fica em Ajustes — abra pela barra de dica do controle a qualquer hora. FAQ de Suporte → trava se um lab parecer preso no Deck.",
+    a: "Ajustes → conforto Deck (alvos maiores), Reduzir movimento, Silenciar sino de clear. O Dispositivo Vivo fica no canto superior direito; demanda + Make Chip selam o loop de fábrica. Mapeie A=Testar, B=Desfazer, Start=Pausar no Steam Input. Teclado: ? para o mapa; Esc fecha painéis. Este FAQ também fica em Ajustes — abra pela barra de dica do controle a qualquer hora. FAQ de Suporte → trava se um lab parecer preso no Deck. Passo de borda e Teste ainda usam o mesmo loop MIT.",
   },
   mit: {
     q: "Isto é software oficial do MIT no Dispositivo Vivo?",
@@ -153,7 +153,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   ai: {
     q: "IA é permitida nos labs do Dispositivo Vivo?",
-    a: "Assistente de IA é opcional e fica desligado em caminho rígido / exame. Quando ativo, o agente só usa ferramentas tipadas numa proposta isolada — nunca JSON bruto do projeto. Revise o diff semântico e Aceite ou Rejeite; aplicar é transação explícita e desfazível no Dispositivo Vivo. Prefira Prever → Testar → Por quê? primeiro para a lei grudar. FAQ de Suporte → Estrutura de teste se o rascunho da IA confundir a placa.",
+    a: "Assistente de IA é opcional e fica desligado em caminho rígido / exame. Quando ativo, o agente só usa ferramentas tipadas numa proposta isolada — nunca JSON bruto do projeto. Revise o diff semântico e Aceite ou Rejeite; aplicar é transação explícita e desfazível no Dispositivo Vivo. Prefira Prever → Testar → Por quê? primeiro para a lei grudar. FAQ de Suporte → Estrutura de teste se o rascunho da IA confundir a placa. Rejeitar mantém o Dispositivo Vivo inalterado.",
   },
   logisim: {
     q: "Posso importar circuitos Logisim no Dispositivo Vivo?",
