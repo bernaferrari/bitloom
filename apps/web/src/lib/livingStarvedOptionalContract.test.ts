@@ -9,8 +9,11 @@ describe("starved fabric guide is optional invitation", () => {
       const blurb = t("living.coachStarvedBlurb", loc);
       expect(goal + blurb).toMatch(/Living Device|Dispositivo Vivo/i);
       expect(blurb.toLowerCase()).toMatch(/optional|opcional|invitation|convite/);
-      expect(blurb.toLowerCase()).not.toMatch(/\bmust\b|\bfomo timer\b/);\n      expect(blurb.toLowerCase()).not.toMatch(/\byou failed\b|\bcritical fail\b/);
-      expect(t("living.stampGuideBlurb", loc).toLowerCase()).toMatch(/when you want|quando quiser|armed|armado/);
+      expect(blurb.toLowerCase()).not.toMatch(/\bmust\b|\bfomo timer\b/);
+      expect(blurb.toLowerCase()).not.toMatch(/\byou failed\b|\bcritical fail\b/);
+      expect(t("living.stampGuideBlurb", loc).toLowerCase()).toMatch(
+        /when you want|quando quiser|armed|armado/,
+      );
     }
   });
 
