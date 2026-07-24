@@ -28,7 +28,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "factory",
     q: "What are Living Device, Demand Dial, and Make Chip?",
-    a: "Living Device shows your board lamps as a display fabric. Demand Dial is optional pressure (empty sockets can look starved — invitation to scale, not a FOMO timer). Make Chip seals a working region into a reusable chip and arms stamp when you want width. After stamp, Wire connects ports so lamps light; double-click / Open chip guts edits the black box; Up returns to the parent fabric. Law: seal once, stamp width — do not redraw every column. Four-state lamps (0/1/X/Z) stay honest after stamp.",
+    a: "Living Device shows your board lamps as a display fabric. Demand Dial is optional pressure (empty sockets can look starved — invitation to scale, not a FOMO timer). Make Chip seals a working region into a reusable chip and arms stamp when you want width. After stamp, Wire connects ports so lamps light; double-click / Open chip guts edits the black box; Up returns to the parent fabric. CMOS depth (pMOS up / nMOS down) still lives inside sealed blocks — fight both paths ligados com força and Y goes X. Law: seal once, stamp width — do not redraw every column. Four-state lamps (0/1/X/Z) stay honest after stamp.",
   },
   {
     id: "hierarchy",
@@ -105,7 +105,7 @@ const EN: SupportFaqItem[] = [
 const PT: Record<SupportFaqId, { q: string; a: string }> = {
   factory: {
     q: "O que são Dispositivo Vivo, demanda e Make Chip?",
-    a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. O seletor de demanda é pressão opcional (soquetes vazios podem parecer famintos — convite a escalar, não timer de FOMO). Make Chip sela uma região que funciona num chip reutilizável e arma carimbo quando você quer largura. Depois do carimbo, Fio liga portas para as lâmpadas acenderem; clique duplo / Abrir entranhas edita a caixa-preta; Up volta ao tecido pai. Lei: sele uma vez, carimbe largura — não redesenhe cada coluna. Lâmpadas de quatro estados (0/1/X/Z) continuam honestas após o carimbo.",
+    a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. O seletor de demanda é pressão opcional (soquetes vazios podem parecer famintos — convite a escalar, não timer de FOMO). Make Chip sela uma região que funciona num chip reutilizável e arma carimbo quando você quer largura. Depois do carimbo, Fio liga portas para as lâmpadas acenderem; clique duplo / Abrir entranhas edita a caixa-preta; Up volta ao tecido pai. Profundidade CMOS (pMOS sobe / nMOS desce) ainda vive dentro de blocos selados — brigue ambos os caminhos ligados com força e Y vira X. Lei: sele uma vez, carimbe largura — não redesenhe cada coluna. Lâmpadas de quatro estados (0/1/X/Z) continuam honestas após o carimbo.",
   },
   hierarchy: {
     q: "Hierarquia ou muro de portas planas no Dispositivo Vivo?",

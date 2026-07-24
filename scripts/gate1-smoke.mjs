@@ -494,6 +494,8 @@ const tests = [
   "src/lib/blueprintChainPathStaticLawPrefixContract.test.ts",
   "src/lib/supportFaqNoiseMarginDriveDepthContract.test.ts",
   "src/lib/keymapArchHomeLawPrefixContract.test.ts",
+  "src/lib/supportFaqFactoryCmosFightDepthContract.test.ts",
+  "src/lib/cmosVoltLawPrefixContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
