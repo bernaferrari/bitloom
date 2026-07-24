@@ -106,6 +106,27 @@ export function MissionRailHost(props: HostProps) {
               <p class="mt-2 text-[11px] leading-snug text-muted-foreground" data-free-play-rail-tip>
                 {t("rail.freePlayTip", localeId())}
               </p>
+              <button
+                type="button"
+                class="cs-btn cs-btn--xs mt-1.5 w-full"
+                data-free-play-support-faq
+                onClick={() => {
+                  const done = [
+                    ...props.completedIds,
+                    ...getStudioSession().completedIds,
+                    ...loadMissionProgress().completed,
+                  ];
+                  const topic =
+                    teachingSpineComplete(done) || highestClearedStageIndex(done) >= 6
+                      ? "emptyEndgame"
+                      : "softlock";
+                  window.dispatchEvent(
+                    new CustomEvent("cs:open-support", { detail: { topic } }),
+                  );
+                }}
+              >
+                {t("rail.freePlaySupport", localeId())}
+              </button>
               <Show
                 when={(() => {
                   const done = [

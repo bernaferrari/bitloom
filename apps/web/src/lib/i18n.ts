@@ -96,11 +96,14 @@ export type MessageKey =
   | "module.tip"
   | "debug.tip"
   | "cmos.forgeTip"
+  | "cmos.forgeSupport"
   | "cmos.networkTip"
   | "project.crashTip"
   | "project.backHome"
   | "rail.freePlayTip"
+  | "rail.freePlaySupport"
   | "dock.clearedTip"
+  | "dock.clearedSupport"
   | "dock.primaryNextSupport"
   | "dock.clearedPathTip"
   | "blueprint.emptyTip"
@@ -1949,8 +1952,10 @@ const en: Record<MessageKey, string> = {
   "module.tip": 'Hierarchy path — use Up to leave a black-box chip. Make Chip on working slices early (MIT abstraction). Living Device stays one machine.',
   "debug.tip": 'Watch X/Z and drivers on Living Device nets. Oscillation means a loop without a clocked break — MIT labs punish combinational cycles.',
   "cmos.forgeTip": 'Complementary CMOS on Living Device depth: pMOS pulls up, nMOS pulls down — never leave both hard-on. Midrail is a fight; Y lamp is the truth after levels settle.',
+  "cmos.forgeSupport": "Support FAQ · CMOS depth on Living Device",
   "cmos.networkTip": 'Living Device teaching schematic: VDD top, GND bottom. pMOS above, nMOS below. Y fights if both paths conduct — lamp goes X.',
   "dock.clearedTip": 'Review the Living Device board before Next. Name why it holds — optional Make Chip if the slice is reusable. Stay on clear keeps the netlist if you enabled it.',
+  "dock.clearedSupport": "Support FAQ · cleared mission on Living Device",
   "budget.failTipGoal": 'Stay under budget on Living Device — place the taught part',
   "budget.failTipBlurb": 'MIT constraint on Living Device: correct and cheap. Delete spare gates, then retest.',
   "hierarchy.tipBlurb": "Hierarchy on Living Device — Make Chip a working slice into a black box (MIT abstraction), then keep building the fabric when you want width. Up returns to the parent board.",
@@ -3164,7 +3169,7 @@ const en: Record<MessageKey, string> = {
   "project.studioFailed": 'Studio failed to open · retry or Support FAQ · Living Device',
   "project.retry": "Retry · Living Device",
   "cmos.implDepth": 'Implementation depth · Living Device inside the block',
-  "cmos.samePartDetail": 'Same part, chosen detail — not a separate game. CMOS is inside the Living Device block.',
+  "cmos.samePartDetail": 'Same part, chosen detail on Living Device — not another game. CMOS lives inside the block.',
   "cmos.placeElaborated": 'Place elaborated net on Living Device board',
   "dock.missionCleared": 'Mission cleared · Living Device held the law',
   "dock.reviewCircuit": 'Review Living Device circuit',
@@ -3671,6 +3676,7 @@ const en: Record<MessageKey, string> = {
   "status.spineComplete": "Teaching spine complete — free build unlocked · Living Device fabric grows free",
   "toast.spineComplete": "Teaching spine complete — electives & free build unlocked. Living Device fabric stays honest. Empty endgame kills reviews; Support FAQ → spine done.",
   "rail.freePlayTip": "Sandbox still has physics. When you want the MIT loop, start Gate-1 First light on Living Device (Predict → test).",
+  "rail.freePlaySupport": "Support FAQ · free play on Living Device",
   "share.sandboxMode": "Sandbox mode — build anything. Electives, factories, and Core lab stay open. Living Device still enforces physics.",
   "studio.sandboxFirstLightHint": "Sandbox is open. First light teaches predict → build → test — start there. Stuck empty? Support FAQ → softlock.",
   "home.certSpineBlurb": "NOT → AND → half-adder on Living Device. Generic skills every path needs. No ISA commitment yet. Softlock on First light? Support FAQ.",
@@ -3854,8 +3860,10 @@ const ptBR: Record<MessageKey, string> = {
   "module.tip": "Caminho de hierarquia — use Subir para sair de um chip caixa-preta. Make Chip cedo em fatias que funcionam (abstração MIT). O Dispositivo Vivo continua uma máquina só.",
   "debug.tip": "Olhe X/Z e drivers nas nets do Dispositivo Vivo. Oscilação é loop sem quebra por clock — labs MIT punem ciclos combinacionais.",
   "cmos.forgeTip": "CMOS complementar na profundidade do Dispositivo Vivo: pMOS puxa para cima, nMOS puxa para baixo — nunca deixe ambos firmemente ligados. Meio-trilho é briga; a lâmpada Y é a verdade após os níveis estabilizarem.",
+  "cmos.forgeSupport": "FAQ de Suporte · profundidade CMOS no Dispositivo Vivo",
   "cmos.networkTip": "Esquema didático do Dispositivo Vivo: VDD em cima, GND embaixo. pMOS acima, nMOS abaixo. Y briga se ambos os caminhos conduzem — a lâmpada vai a X.",
   "dock.clearedTip": "Revise a placa do Dispositivo Vivo antes de Avançar. Diga por que se sustenta — Make Chip opcional se o recorte for reutilizável. Ficar na conclusão mantém o netlist se você ativou.",
+  "dock.clearedSupport": "FAQ de Suporte · missão limpa no Dispositivo Vivo",
   "budget.failTipGoal": "Fique no orçamento no Dispositivo Vivo — coloque a peça ensinada",
   "budget.failTipBlurb": "Restrição MIT no Dispositivo Vivo: correto e barato. Apague portas sobrando e reteste.",
   "hierarchy.tipBlurb": "Hierarquia no Dispositivo Vivo — faça Make Chip de uma fatia que funciona numa caixa-preta (abstração MIT) e continue montando o tecido quando quiser largura. Subir volta à placa pai.",
@@ -5058,7 +5066,7 @@ const ptBR: Record<MessageKey, string> = {
   "project.studioFailed": "Studio falhou ao abrir · tente de novo ou FAQ de Suporte · Dispositivo Vivo",
   "project.retry": "Tentar de novo · Dispositivo Vivo",
   "cmos.implDepth": "Profundidade · Dispositivo Vivo dentro do bloco",
-  "cmos.samePartDetail": "Mesma peça, detalhe escolhido — não é outro jogo. CMOS está dentro do bloco.",
+  "cmos.samePartDetail": "Mesma peça, detalhe escolhido no Dispositivo Vivo — não é outro jogo. CMOS está dentro do bloco.",
   "cmos.placeElaborated": "Colocar net elaborada na placa do Dispositivo Vivo",
   "dock.missionCleared": "Missão limpa · o Dispositivo Vivo segurou a lei",
   "dock.clearedWarm": "O modelo vivo (Dispositivo Vivo) bate com a tabela verdade. Siga enquanto o circuito está quente — Make Chip se a fatia for reutilizável.",
@@ -5576,6 +5584,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.spineComplete": "Eixo de ensino completo — montagem livre liberada · o tecido do Dispositivo Vivo cresce livre",
   "toast.spineComplete": "Eixo de ensino completo — eletivas e montagem livre liberadas. O tecido do Dispositivo Vivo continua honesto. Continue com labs abertos para manter o ritmo; FAQ de Suporte → eixo concluído.",
   "rail.freePlayTip": "A área livre ainda tem física. Quando quiser o loop MIT, comece Gate-1 Primeira luz no Dispositivo Vivo (Prever → testar).",
+  "rail.freePlaySupport": "FAQ de Suporte · jogo livre no Dispositivo Vivo",
   "share.sandboxMode": "Modo área livre — monte o que quiser. Eletivas, fábricas e Lab central ficam abertos. O Dispositivo Vivo ainda impõe a física.",
   "studio.sandboxFirstLightHint": "Área livre aberta. Primeira luz ensina prever → montar → testar — comece por aí. Travou vazio? FAQ de Suporte: dicas de trava/softlock.",
   "home.certSpineBlurb": "NOT → AND → meio-somador no Dispositivo Vivo. Habilidades genéricas que todo caminho precisa. Sem compromisso de ISA ainda. Trava/softlock na Primeira luz? FAQ de Suporte.",

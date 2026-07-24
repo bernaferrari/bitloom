@@ -87,6 +87,20 @@ export function MissionDock(props: {
             ? t("dock.clearedPathTip", localeId())
             : t("dock.clearedTip", localeId())}
         </p>
+        <button
+          type="button"
+          class="cs-btn cs-btn--xs mt-1.5 w-full"
+          data-dock-cleared-support-faq
+          onClick={() => {
+            window.dispatchEvent(
+              new CustomEvent("cs:open-support", {
+                detail: { topic: showPathHint ? "pathChoice" : "progress" },
+              }),
+            );
+          }}
+        >
+          {t("dock.clearedSupport", localeId())}
+        </button>
         <Show when={!props.celebrateActive}>
           <div class="mt-4 flex gap-2" data-dock-clear-actions>
             <button type="button" class="cs-btn flex-1" data-next-mission onClick={() => props.onNext()}>

@@ -95,6 +95,18 @@ export function CmosForgePanel(props: {
         <p class="mt-1 text-[10px] leading-snug text-muted-foreground" data-cmos-forge-tip>
           {t("cmos.forgeTip", localeId())}
         </p>
+        <button
+          type="button"
+          class="cs-btn cs-btn--xs mt-1.5 w-full"
+          data-cmos-forge-support-faq
+          onClick={() => {
+            window.dispatchEvent(
+              new CustomEvent("cs:open-support", { detail: { topic: "hierarchy" } }),
+            );
+          }}
+        >
+          {t("cmos.forgeSupport", localeId())}
+        </button>
         <div class="mt-2 flex flex-wrap gap-1">
           <For each={IMPLEMENTATION_LEVELS.filter((l) => levels().includes(l.id))}>
             {(l) => (
