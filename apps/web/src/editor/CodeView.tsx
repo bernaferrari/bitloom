@@ -27,6 +27,18 @@ export function CodeView(props: {
       <p class="m-0 border-b border-white/5 px-3 py-1.5 text-[10px] leading-snug text-white/45" data-code-tip>
         {t("code.tip", locale())}
       </p>
+      <button
+        type="button"
+        class="cs-btn cs-btn--xs m-2 w-[calc(100%-1rem)]"
+        data-code-support-faq
+        onClick={() => {
+          window.dispatchEvent(
+            new CustomEvent("cs:open-support", { detail: { topic: "hierarchy" } }),
+          );
+        }}
+      >
+        {t("code.supportFaq", locale())}
+      </button>
       <pre class="cs-scroll m-0 min-h-0 flex-1 overflow-auto p-0 text-[11.5px] leading-[1.55] font-mono">
         <code class="grid grid-cols-[auto_1fr]">
           {lines().map((line, i) => (

@@ -430,6 +430,7 @@ const tests = [
   "src/lib/menuPaletteSupportFaqContract.test.ts",
   "src/lib/debugPanelSupportFaqContract.test.ts",
   "src/lib/livingAchToastSupportFaqContract.test.ts",
+  "src/lib/questCalqueCodeViewSupportFaqContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",

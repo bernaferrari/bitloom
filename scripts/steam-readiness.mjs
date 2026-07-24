@@ -791,6 +791,7 @@ try {
     "apps/web/src/lib/menuPaletteSupportFaqContract.test.ts",
     "apps/web/src/lib/debugPanelSupportFaqContract.test.ts",
     "apps/web/src/lib/livingAchToastSupportFaqContract.test.ts",
+    "apps/web/src/lib/questCalqueCodeViewSupportFaqContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
