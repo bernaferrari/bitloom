@@ -14693,6 +14693,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 <div class="cs-living-guide" data-living-guide data-living-guide-kind={tip().kind}>
                   <strong>{tip().goal}</strong>
                   <span>{tip().blurb}</span>
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--xs mt-1 w-full"
+                    data-living-guide-support-faq
+                    onClick={() => {
+                      setSettingsSupportOpen(true);
+                      setSettingsOpen(true);
+                      setStatus(t("status.openSupportFaq", localeId()));
+                      queueMicrotask(() => {
+                        try {
+                          document
+                            .querySelector<HTMLElement>("[data-settings-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                          document
+                            .querySelector<HTMLElement>('[data-support-faq="progress"]')
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      });
+                    }}
+                  >
+                    {t("living.guideSupport", localeId())}
+                  </button>
                 </div>
               )}
             </Show>
@@ -16146,6 +16170,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               }}
             >
               {selectedOne() ? t("why.explainSelected", localeId()) : t("why.runExplain", localeId())}
+            </button>
+            <button
+              type="button"
+              class="cs-btn cs-btn--sm w-full"
+              data-why-support-faq
+              onClick={() => {
+                setSettingsSupportOpen(true);
+                setSettingsOpen(true);
+                setStatus(t("status.openSupportFaq", localeId()));
+                queueMicrotask(() => {
+                  try {
+                    document
+                      .querySelector<HTMLElement>("[data-settings-support]")
+                      ?.scrollIntoView({ block: "nearest" });
+                    document
+                      .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
+                      ?.scrollIntoView({ block: "nearest" });
+                  } catch {
+                    /* */
+                  }
+                });
+              }}
+            >
+              {t("why.supportFaq", localeId())}
             </button>
             <Show when={simStats()}>
               {(s) => (

@@ -507,6 +507,7 @@ export type MessageKey =
   | "stuck.supportFaq"
     | "why.title"
   | "why.blurb"
+  | "why.supportFaq"
   | "why.explainSelected"
   | "why.runExplain"
   | "why.empty"
@@ -1733,6 +1734,7 @@ export type MessageKey =
   | "living.clearDemandNudgeGoal"
   | "living.clearDemandNudgeBlurb"
   | "living.makeChipTip"
+  | "living.guideSupport"
   | "home.loopFactory"
   | "living.stampGuideGoal"
   | "living.stampGuideBlurb"
@@ -2168,6 +2170,7 @@ const en: Record<MessageKey, string> = {
   "stuck.resetProgress": "Start certification over · last resort after Living Device check · Support FAQ",
   "why.title": 'Causal Why · Living Device',
   "why.blurb": 'MIT-style explain: Living Device shows the symptom; pick a signal and ask why — drive, contention, and provenance without black-box magic.',
+  "why.supportFaq": "Support FAQ · Why on Living Device",
   "why.explainSelected": 'Explain selected part · match Living Device lamps',
   "why.runExplain": 'Run sim · explain a signal on Living Device',
   "why.empty": 'No live probes yet — place parts, watch Living Device, run sim, or use the button above.',
@@ -3067,6 +3070,7 @@ const en: Record<MessageKey, string> = {
   "living.refresh": "{n} Hz · Living Device",
   "living.colorDepth": "{n}-bit color · Living Device",
   "living.makeChipTip": "When it works, Make Chip → stamp into a larger Living Device → optional demand if you want pressure",
+  "living.guideSupport": "Support FAQ · Living Device guide",
   "living.clearDemandNudgeBlurb": "Clear unlocked optional Demand Dial pressure on Living Device — raise it if you want, or Make Chip and stamp when sockets look starved (not FOMO).",
   "living.clearDemandNudgeGoal": "Optional demand — Make Chip loop on Living Device",
   "living.coachFlowingBlurb": "Demand is met on Living Device. When you want width, select the region and Make Chip to reuse it at larger scale — optional.",
@@ -4041,6 +4045,7 @@ const ptBR: Record<MessageKey, string> = {
   "stuck.resetProgress": "Recomeçar a certificação · último recurso após checar o Dispositivo Vivo · FAQ de Suporte",
   "why.title": "Por quê causal · Dispositivo Vivo",
   "why.blurb": "Explicação estilo MIT: o Dispositivo Vivo mostra o sintoma; escolha um sinal e pergunte por quê — drive, contenda e proveniência, sem caixa-preta.",
+  "why.supportFaq": "FAQ de Suporte · Por quê no Dispositivo Vivo",
   "why.explainSelected": "Explicar peça selecionada · bata com as lâmpadas do Dispositivo Vivo",
   "why.runExplain": "Rodar sim · explicar um sinal no Dispositivo Vivo",
   "why.empty": "Ainda sem sondas — coloque peças, olhe o Dispositivo Vivo, rode a sim ou use o botão acima.",
@@ -4929,6 +4934,7 @@ const ptBR: Record<MessageKey, string> = {
   "living.refresh": "{n} Hz · Dispositivo Vivo",
   "living.colorDepth": "cor {n} bits · Dispositivo Vivo",
   "living.makeChipTip": "Quando funcionar, Make Chip → carimbe num Dispositivo Vivo maior → demanda opcional se quiser pressão",
+  "living.guideSupport": "FAQ de Suporte · guia do Dispositivo Vivo",
   "living.clearDemandNudgeBlurb": "Limpar liberou pressão opcional do Seletor de Demanda no Dispositivo Vivo — suba se quiser, ou faça Make Chip e carimbe quando as tomadas parecerem vazias (sem FOMO).",
   "living.clearDemandNudgeGoal": "Demanda opcional — loop Make Chip no Dispositivo Vivo",
   "living.coachFlowingBlurb": "Demanda atendida no Dispositivo Vivo. Quando quiser largura, selecione a região e faça Make Chip para reutilizar em escala — opcional.",
