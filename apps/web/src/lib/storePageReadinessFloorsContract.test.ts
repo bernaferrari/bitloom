@@ -10,7 +10,7 @@ describe("Steam store draft floors match readiness language", () => {
     expect(store).not.toMatch(/tip coverage[^\n]*61\/61/i);
     expect(store).toMatch(/69\/69/);
     expect(store).toMatch(/[Ll]iving-spine MIT softlock pack \*\*7\/7\*\*/);
-    expect(store).toMatch(/[56]\d{2}\+/); // stranger pack floor tracks readiness
+    expect(store).toMatch(/[5-9]\d{2}\+/); // stranger pack floor tracks readiness
     expect(store).toMatch(/1[12][0-9]\d\+/); // gate1 file floor tracks readiness
     expect(readiness).toMatch(/living-spine MIT softlock pack/);
   });

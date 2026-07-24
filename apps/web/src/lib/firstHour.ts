@@ -41,7 +41,7 @@ export function budgetCoachLine(
   limits?: { maxGates?: number; maxArea?: number; maxDelay?: number } | null,
 ): string | null {
   if (!limits) {
-    return `Bridge cost · ${budget.gates}g · ${budget.wires}n · delay≈${budget.delay}`;
+    return `Bridge cost on Living Device · ${budget.gates}g · ${budget.wires}n · delay≈${budget.delay}`;
   }
   const parts: string[] = [];
   if (limits.maxGates != null) {

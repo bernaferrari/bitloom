@@ -1,14 +1,13 @@
 import type { LocaleId } from "./i18n";
 import { t } from "./i18n";
-import { budgetCoachLine, budgetCoachLineParts } from "./firstHour";
+import { budgetCoachLineParts } from "./firstHour";
 
-/** Localized budget coach line for Mission HUD. Falls back to EN builder. */
+/** Localized budget coach line for Mission HUD (EN + pt-BR). */
 export function budgetCoachCopy(
   budget: { gates: number; wires: number; delay: number },
   limits: { maxGates?: number; maxArea?: number; maxDelay?: number } | null | undefined,
   locale: LocaleId,
 ): string | null {
-  if (locale === "en") return budgetCoachLine(budget, limits);
   const p = budgetCoachLineParts(budget, limits);
   if (p.kind === "free") {
     return t("budget.freeCost", locale)
