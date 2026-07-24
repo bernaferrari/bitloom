@@ -1091,6 +1091,7 @@ export type MessageKey =
   | "status.ungrouped"
   | "status.zoom100"
   | "status.svgDownloaded"
+  | "status.svgFailed"
   | "status.saveCanceled"
   | "status.remixCopied"
   | "status.verilogCopied"
@@ -1870,7 +1871,7 @@ const en: Record<MessageKey, string> = {
   "quit.tipGoal": 'Chips and progress stay on this device · Living Device local-first',
   "quit.tipBlurb": 'Local autosave keeps the project and sealed chips. Download a backup in Settings before you wipe a profile. Living Device spine travels with the file — Support FAQ if progress vanishes.',
   "fail.predictTipBlurb": 'Predict first — then build. Living Device will mirror your forecast. {blurb}',
-  "freePlay.tipBlurb": 'Truth tables, budgets, and hierarchy still apply on Living Device. Free play is not ignore-the-rules mode — choose your own machine under the same physics.',
+  "freePlay.tipBlurb": 'Truth tables, budgets, hierarchy, and Predict→test still apply on Living Device. Free play is not ignore-the-rules mode — build your own machine under the same physics. Stuck? Support FAQ.',
   "spine.tipGoal": 'Spine first on Living Device, electives second',
   "related.lockTip": 'Dimmed related chips stay locked on purpose — hover or click for the stage gate reason. Living Device path stays honest.',
   "seq.tip": 'Sequential tip: one engine across time — edges change state; levels between edges hold.',
@@ -2647,6 +2648,7 @@ const en: Record<MessageKey, string> = {
   "status.ungrouped": 'Ungrouped · Living Device',
   "status.zoom100": 'Zoom 100% · Living Device',
   "status.svgDownloaded": 'SVG downloaded · Living Device fabric outline',
+  "status.svgFailed": "SVG export failed · Living Device fabric outline stayed local",
   "status.saveCanceled": 'Save canceled · Living Device fabric unchanged',
   "status.remixCopied": 'Remix JSON copied · Living Device',
   "status.verilogCopied": 'Verilog structural netlist copied · Living Device export (sim still in-app)',
@@ -3562,7 +3564,7 @@ const en: Record<MessageKey, string> = {
   "rail.spineFree": "Teaching spine complete · free build on Living Device",
   "status.spineComplete": "Teaching spine complete — free build unlocked · Living Device fabric grows free",
   "toast.spineComplete": "Teaching spine complete — electives & free build unlocked. Living Device fabric stays honest. Empty endgame kills reviews; Support FAQ → spine done.",
-  "rail.freePlayTip": "Sandbox still has physics. When you want the MIT loop, start Gate-1 First light on Living Device.",
+  "rail.freePlayTip": "Sandbox still has physics. When you want the MIT loop, start Gate-1 First light on Living Device (Predict → test).",
   "share.sandboxMode": "Sandbox mode — build anything. Electives, factories, and Core lab stay open. Living Device still enforces physics.",
   "studio.sandboxFirstLightHint": "Sandbox is open. First light teaches predict → build → test — start there. Stuck empty? Support FAQ → softlock.",
   "home.certSpineBlurb": "NOT → AND → half-adder on Living Device. Generic skills every path needs. No ISA commitment yet. Softlock on First light? Support FAQ.",
@@ -3721,7 +3723,7 @@ const ptBR: Record<MessageKey, string> = {
   "quit.tipGoal": "Chips e progresso permanecem neste aparelho · Dispositivo Vivo local primeiro",
   "quit.tipBlurb": "Autosave local mantém o projeto e os chips selados. Baixe um backup em Ajustes antes de apagar um perfil. O eixo do Dispositivo Vivo viaja no arquivo — FAQ de Suporte se o progresso sumir.",
   "fail.predictTipBlurb": "Preveja primeiro — depois monte. O Dispositivo Vivo espelha a previsão. {blurb}",
-  "freePlay.tipBlurb": 'Tabelas-verdade, orçamentos e hierarquia ainda valem no Dispositivo Vivo. Jogo livre não é ignorar regras — escolha sua máquina sob a mesma física.',
+  "freePlay.tipBlurb": 'Tabelas-verdade, orçamentos, hierarquia e Prever→testar ainda valem no Dispositivo Vivo. Jogo livre não é ignorar regras — monte sua máquina sob a mesma física. Travou? FAQ de Suporte.',
   "spine.tipGoal": "Eixo primeiro no Dispositivo Vivo, eletivas depois",
   "related.lockTip": "Chips relacionados esmaecidos ficam travados de propósito — passe o mouse ou clique para o motivo da trava de estágio. O caminho do Dispositivo Vivo permanece honesto.",
   "seq.tip": "Dica sequencial: um motor no tempo — bordas mudam estado; níveis entre bordas seguram.",
@@ -4497,6 +4499,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.ungrouped": "Desagrupado · Dispositivo Vivo",
   "status.zoom100": "Zoom 100% · Living Device",
   "status.svgDownloaded": "SVG baixado · contorno do tecido do Dispositivo Vivo",
+  "status.svgFailed": "Exportação SVG falhou · contorno do tecido do Dispositivo Vivo ficou local",
   "status.saveCanceled": "Salvar cancelado · tecido do Dispositivo Vivo intacto",
   "status.remixCopied": "JSON remix copiado · Dispositivo Vivo",
   "status.verilogCopied": "Netlist Verilog estrutural copiada · export do Dispositivo Vivo (sim continua no app)",
@@ -5413,7 +5416,7 @@ const ptBR: Record<MessageKey, string> = {
   "rail.spineFree": "Eixo de ensino completo · construção livre no Dispositivo Vivo",
   "status.spineComplete": "Eixo de ensino completo — montagem livre liberada · o tecido do Dispositivo Vivo cresce livre",
   "toast.spineComplete": "Eixo de ensino completo — eletivas e montagem livre liberadas. O tecido do Dispositivo Vivo continua honesto. Continue com labs abertos para manter o ritmo; FAQ de Suporte → eixo concluído.",
-  "rail.freePlayTip": "A área livre ainda tem física. Quando quiser o loop MIT, comece Gate-1 Primeira luz no Dispositivo Vivo.",
+  "rail.freePlayTip": "A área livre ainda tem física. Quando quiser o loop MIT, comece Gate-1 Primeira luz no Dispositivo Vivo (Prever → testar).",
   "share.sandboxMode": "Modo área livre — monte o que quiser. Eletivas, fábricas e Lab central ficam abertos. O Dispositivo Vivo ainda impõe a física.",
   "studio.sandboxFirstLightHint": "Área livre aberta. Primeira luz ensina prever → montar → testar — comece por aí. Travou vazio? FAQ de Suporte: dicas de trava/softlock.",
   "home.certSpineBlurb": "NOT → AND → meio-somador no Dispositivo Vivo. Habilidades genéricas que todo caminho precisa. Sem compromisso de ISA ainda. Trava/softlock na Primeira luz? FAQ de Suporte.",
