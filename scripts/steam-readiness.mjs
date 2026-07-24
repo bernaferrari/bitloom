@@ -679,6 +679,7 @@ try {
     "apps/web/src/lib/labPathBlueprintRigorContract.test.ts",
     "apps/web/src/lib/storePageReadinessFloorsContract.test.ts",
     "apps/web/src/lib/certSpineFailCoachContract.test.ts",
+    "apps/web/src/lib/deckPreflightCertSpineContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
@@ -841,6 +842,7 @@ try {
   const certSpinePack = [
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/certSpineFailCoachContract.test.ts",
+    "apps/web/src/lib/labPathBlueprintRigorContract.test.ts",
   ];
   const certOk = certSpinePack.filter((p) => exists(p));
   if (certOk.length === certSpinePack.length) {

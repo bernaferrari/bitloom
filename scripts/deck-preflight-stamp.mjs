@@ -55,6 +55,18 @@ const livingSpineOk =
     ? `living-spine MIT softlock pack ${livingPresent.length}/${livingSpineContracts.length}`
     : `living-spine pack partial ${livingPresent.length}/${livingSpineContracts.length} (missing ${livingSpineContracts.filter((n) => !livingPresent.includes(n)).join(", ")})`;
 
+
+const certSpinePack = [
+  "certSpineEmptyFreepassContract.test.ts",
+  "certSpineFailCoachContract.test.ts",
+  "labPathBlueprintRigorContract.test.ts",
+];
+const certPresent = certSpinePack.filter((n) => existsSync(join(coachDir, n)));
+const certSpineOk =
+  certPresent.length === certSpinePack.length
+    ? `cert spine MIT pack ${certPresent.length}/${certSpinePack.length}`
+    : `cert spine MIT pack partial ${certPresent.length}/${certSpinePack.length}`;
+
 const tipOk = (report.ok || []).find((x) => /foundry tip coverage/.test(x)) || "tip coverage unknown";
 const coachOk =
   noLoc === 0
@@ -78,6 +90,7 @@ const stamp = [
   `- ${coachOk}`,
   `- ${stranger}`,
   `- ${livingSpineOk}`,
+  `- ${certSpineOk}`,
   `- ${panel}`,
   `- ${csv}`,
   `- ${capsule}`,
