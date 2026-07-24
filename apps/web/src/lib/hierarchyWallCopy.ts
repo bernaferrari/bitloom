@@ -76,7 +76,7 @@ export function localizeHierarchyMessage(
       return `${title}: faça Make Chip de ${wall.requireFoldedInventory}+ chips no inventário primeiro. ${blurb}`;
     case "need_modules": {
       const have = /have (\d+)/.exec(result.message)?.[1] ?? "?";
-      return `${title}: precisa de ${wall.requireModules}+ chip(s) de subcircuito na placa (tem ${have}). ${blurb}`;
+      return `${title}: coloque ${wall.requireModules}+ chip(s) de subcircuito na placa (tem ${have}). ${blurb}`;
     }
     case "flat_cap": {
       const gates = /(\d+) gates/.exec(result.message)?.[1] ?? "?";

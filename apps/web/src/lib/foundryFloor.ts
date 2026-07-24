@@ -505,7 +505,7 @@ export function checkHierarchyWall(
       code: "need_modules",
       wall,
       relief: floor.modules.length > 0 ? "place_module" : "fold",
-      message: `${wall.jobTitle}: need ${wall.requireModules}+ sealed chip(s) on the board (have ${board.modules}). ${wall.wallBlurb}`,
+      message: `${wall.jobTitle}: place ${wall.requireModules}+ sealed chip(s) on the board (have ${board.modules}). ${wall.wallBlurb}`,
     };
   }
   if (
