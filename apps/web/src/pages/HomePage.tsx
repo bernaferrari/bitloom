@@ -66,6 +66,24 @@ export function HomePage() {
   const localeId = () => configuredLocale() as LocaleId;
   const [playMs, setPlayMs] = createSignal(loadPlaytime().totalMs);
   onMount(() => {
+    // Exam weak-domain rebuild → open Living Device lab project
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const rebuild = sp.get("rebuildMission")?.trim();
+      if (rebuild && rebuild.startsWith("sf.")) {
+        const seed = seedForMissionId(rebuild) ?? "blank";
+        // Clear query so refresh doesn't spawn another project
+        const url = new URL(window.location.href);
+        url.searchParams.delete("rebuildMission");
+        window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+        queueMicrotask(() => {
+          openLab(`Rebuild · ${rebuild}`, seed, rebuild);
+        });
+      }
+    } catch {
+      /* private / SSR */
+    }
+
     let st = startPlaySession(loadPlaytime());
     const tick = window.setInterval(() => {
       st = flushPlaySession(st);

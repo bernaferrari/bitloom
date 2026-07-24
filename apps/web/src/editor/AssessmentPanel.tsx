@@ -16,6 +16,7 @@ import { recordExamPass, loadExamRecord } from "../lib/examGate";
 import { READINESS, domainById } from "../lib/foundryCurriculum";
 import { domainCopy } from "../lib/foundryCopy";
 import { quizPromptCopy } from "../lib/quizCopy";
+import { livingLabsForWeakDomains } from "../lib/domainLivingLabs";
 import {
   delayedReadyOrDebug,
   markDelayedComplete,
@@ -512,6 +513,30 @@ return (
               >
                 {t("quiz.practiceWeak", localeId())}
               </a>
+              <Show when={(examSummary()?.domainFail?.length ?? 0) > 0}>
+                <div class="flex flex-col gap-1.5" data-exam-living-labs>
+                  <div class="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                    {t("exam.rebuildLabsGoal", localeId())}
+                  </div>
+                  <For each={livingLabsForWeakDomains(examSummary()?.domainFail)}>
+                    {(lab) => (
+                      <a
+                        class="cs-btn cs-btn--sm w-full text-center"
+                        href={`/?rebuildMission=${encodeURIComponent(lab.missionId)}`}
+                        data-exam-living-lab={lab.missionId}
+                        data-exam-living-domain={lab.domainId}
+                      >
+                        {t("exam.rebuildLabCta", localeId())
+                          .replace("{domain}", humanizeDomain(lab.domainId, localeId()))
+                          .replace("{lab}", lab.title)}
+                      </a>
+                    )}
+                  </For>
+                  <p class="text-[10px] leading-snug text-muted-foreground" data-exam-living-labs-blurb>
+                    {t("exam.rebuildLabsBlurb", localeId())}
+                  </p>
+                </div>
+              </Show>
               <a
                 class="cs-btn cs-btn--ghost cs-btn--sm w-full text-center"
                 href="/#support"

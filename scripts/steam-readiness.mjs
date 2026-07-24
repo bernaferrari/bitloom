@@ -593,6 +593,7 @@ try {
     "apps/web/src/lib/strangerHomeSettingsLivingContract.test.ts",
     "apps/web/src/lib/spineCoachModelLivingContract.test.ts",
     "apps/web/src/lib/microarchDomainTaxonomyContract.test.ts",
+    "apps/web/src/lib/examWeakDomainLivingLabContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
