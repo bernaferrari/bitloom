@@ -21,6 +21,7 @@ const prior = [
   // sequential
   "sf.counter4",
   "sf.gray2",
+  "sf.setup-live",
   "sf.setup-hold",
   "sf.uart-shift",
   // width
@@ -110,7 +111,7 @@ describe("pipeline lab path (spine capstone)", () => {
     const steps: string[] = [];
     const clears = [
       ["sf.alu-or", "sf.kmap2", "sf.pla-sop", "sf.shift2"],
-      ["sf.counter4", "sf.gray2", "sf.setup-hold", "sf.uart-shift"],
+      ["sf.counter4", "sf.gray2", "sf.setup-live", "sf.setup-hold", "sf.uart-shift"],
       ["sf.alu-w4", "sf.add-w4", "sf.reg-w4", "sf.alu-w8"],
       ["sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.ready-valid", "sf.handshake"],
       ["sf.rv32i-build"],

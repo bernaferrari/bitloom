@@ -12,7 +12,7 @@ const appCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 const appAll = app + "\n" + appCoach;
 
 
-const STAGE2 = ["sf.counter4", "sf.gray2", "sf.setup-hold", "sf.uart-shift"] as const;
+const STAGE2 = ["sf.counter4", "sf.gray2", "sf.setup-live", "sf.setup-hold", "sf.uart-shift"] as const;
 
 describe("Stage 2 sequential stranger surface", () => {
   it("living assemble + setup/hold static coaches exist", () => {
@@ -25,6 +25,12 @@ describe("Stage 2 sequential stranger surface", () => {
       expect(missionById(id), id).toBeTruthy();
       expect(appAll, id).toContain(id);
     }
+  });
+
+  it("setup-live is Living Device capture before closed desk", () => {
+    const live = missionById("sf.setup-live")!;
+    expect(live.scaffold).toBe("living");
+    expect(live.seed).toBe("setup-live");
   });
 
   it("setup-hold is closed-tool desk style", () => {

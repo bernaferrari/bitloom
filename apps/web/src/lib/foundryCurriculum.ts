@@ -2267,6 +2267,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     budget: { maxGates: 4, maxArea: 24 },
     hint: "One Register. After a rising edge, wiggling D while CLK=1 must leave Q unchanged · Living Device.",
     reward: "Capture window felt",
+    relatedIds: ["sf.setup-hold", "sf.edge-rise", "sf.reg-hold"],
   },
 
   {
@@ -2480,6 +2481,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
     hint: "T_min ≥ t_clk-q + t_pdmax + t_setup. Hold checks t_cd + t_clk-q ≥ t_hold · Living Device.",
     reward: "Timing contract certified",
+    relatedIds: ["sf.setup-live", "sf.edge-rise", "sf.reg-hold", "sf.uart-shift"],
   },
   {
     id: "sf.pipe-hazard",

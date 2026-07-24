@@ -7,7 +7,7 @@ const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
   digital_abstraction: ["sf.voltage", "sf.or-static"],
   cmos: ["sf.cmos-inv", "sf.cmos-nand"],
   combinational_hdl: ["sf.code-and", "sf.add2", "sf.rom-lut"],
-  sequential_timing: ["sf.fsm-toggle", "sf.shift-reg", "sf.reg-hold", "sf.edge-rise", "sf.setup-live"],
+  sequential_timing: ["sf.setup-live", "sf.edge-rise", "sf.reg-hold", "sf.fsm-toggle", "sf.shift-reg"],
   fsm: ["sf.fsm-door", "sf.fsm-toggle", "sf.seq-10", "sf.traffic"],
   microarchitecture: [
     "sf.alu-or",

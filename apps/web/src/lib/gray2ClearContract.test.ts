@@ -56,7 +56,7 @@ describe("sf.gray2 sequential lab clear", () => {
     ).toBeNull();
   });
 
-  it("Gray geometry clears and unlocks setup-hold", () => {
+  it("Gray geometry clears and unlocks setup-live then setup-hold", () => {
     const m = missionById("sf.gray2")!;
     const r = checkMission(
       m,
@@ -79,6 +79,6 @@ describe("sf.gray2 sequential lab clear", () => {
       ] as never[],
     );
     expect(r.ok, r.message).toBe(true);
-    expect(nextLabPathStep([...seqOpen, "sf.gray2"], "sf.gray2")).toBe("sf.setup-hold");
+    expect(nextLabPathStep([...seqOpen, "sf.gray2"], "sf.gray2")).toBe("sf.setup-live");
   });
 });

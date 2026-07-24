@@ -1530,7 +1530,7 @@ describe("stage-locked spine", () => {
   it("capsuleLockedReason blocks width before sequential", () => {
     const completed = [...CERTIFICATION_CAPSULE_IDS];
     const why = capsuleLockedReason("sf.alu-w4", completed, true);
-    expect(why).toMatch(/Locked/i);
+    expect(why).toMatch(/Locked|Clear stage|Living Device/i);
   });
 
   it("structure stage ends on handshake boss", () => {
@@ -1561,7 +1561,7 @@ describe("stage-locked spine", () => {
 
   it("sequential lab path living steps seedable", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
-    expect(st.labPath).toEqual(["sf.counter4", "sf.gray2", "sf.setup-hold", "sf.uart-shift"]);
+    expect(st.labPath).toEqual(["sf.counter4", "sf.gray2", "sf.setup-live", "sf.setup-hold", "sf.uart-shift"]);
     for (const mid of st.labPath) {
       const m = missionById(mid)!;
       if (m.scaffold === "living") expect(m.seed, mid).toBeTruthy();

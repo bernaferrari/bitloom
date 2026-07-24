@@ -16,10 +16,15 @@ const open = [
 ];
 
 describe("sf.setup-hold timing desk", () => {
-  it("is blueprint after gray2 on sequential path", () => {
+  it("is blueprint after living capture window on sequential path", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
-    expect(st.labPath[2]).toBe("sf.setup-hold");
-    expect(nextLabPathStep(open, "sf.gray2")).toBe("sf.setup-hold");
+    expect(st.labPath).toContain("sf.setup-live");
+    expect(st.labPath[2]).toBe("sf.setup-live");
+    expect(st.labPath[3]).toBe("sf.setup-hold");
+    expect(nextLabPathStep(open, "sf.gray2")).toBe("sf.setup-live");
+    expect(nextLabPathStep([...open, "sf.setup-live"], "sf.setup-live")).toBe(
+      "sf.setup-hold",
+    );
     const m = missionById("sf.setup-hold")!;
     expect(m.scaffold).toBe("blueprint");
     expect(m.blueprint!.minPhrases).toBeGreaterThanOrEqual(4);
@@ -37,10 +42,14 @@ describe("sf.setup-hold timing desk", () => {
 
     const bad = scoreBlueprintAnswer("clocks are fast sometimes", m.blueprint!);
     expect(bad.ok).toBe(false);
-    expect(blueprintMisses("clocks are fast sometimes", m.blueprint!.keyPhrases).length).toBeGreaterThan(0);
+    expect(
+      blueprintMisses("clocks are fast sometimes", m.blueprint!.keyPhrases).length,
+    ).toBeGreaterThan(0);
   });
 
   it("next after setup-hold is uart-shift boss", () => {
-    expect(nextLabPathStep([...open, "sf.setup-hold"], "sf.setup-hold")).toBe("sf.uart-shift");
+    expect(
+      nextLabPathStep([...open, "sf.setup-live", "sf.setup-hold"], "sf.setup-hold"),
+    ).toBe("sf.uart-shift");
   });
 });

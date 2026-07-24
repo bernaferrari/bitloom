@@ -22,17 +22,19 @@ const stage1Done = [
 ];
 
 describe("Stage-2 sequential stranger path", () => {
-  it("lab path counter4 → gray2 → setup-hold → uart-shift → alu-w4", () => {
+  it("lab path counter4 → gray2 → setup-live → setup-hold → uart-shift → alu-w4", () => {
     const s2 = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
     expect(s2.labPath).toEqual([
       "sf.counter4",
       "sf.gray2",
+      "sf.setup-live",
       "sf.setup-hold",
       "sf.uart-shift",
     ]);
     expect(s2.bossId).toBe("sf.uart-shift");
     expect(missionById("sf.counter4")?.scaffold).toBe("living");
     expect(missionById("sf.gray2")?.scaffold).toBe("living");
+    expect(missionById("sf.setup-live")?.scaffold).toBe("living");
     const sh = missionById("sf.setup-hold")!;
     expect(sh.scaffold).toBe("blueprint");
     expect(scoreBlueprintAnswer(modelBlueprintAnswer(sh.blueprint!), sh.blueprint!).ok).toBe(
@@ -42,7 +44,7 @@ describe("Stage-2 sequential stranger path", () => {
     expect(nextLabPathStep(stage1Done, "sf.counter4")).toBe("sf.gray2");
     expect(
       nextLabPathStep(
-        [...stage1Done, "sf.counter4", "sf.gray2", "sf.setup-hold", "sf.uart-shift"],
+        [...stage1Done, "sf.counter4", "sf.gray2", "sf.setup-live", "sf.setup-hold", "sf.uart-shift"],
         "sf.uart-shift",
       ),
     ).toBe("sf.alu-w4");
