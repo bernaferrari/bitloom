@@ -24,6 +24,7 @@ describe("living pri-enc on boolean spine (MIT interrupt pedagogy)", () => {
       "sf.dec24",
       "sf.rom-lut",
       "sf.cmp-gt",
+      "sf.fp-order",
       "sf.shift2",
     ]);
     expect(st.requiredIds).toContain("sf.pri-enc");

@@ -27,6 +27,7 @@ describe("living rom-lut on boolean spine (MIT LUT/FPGA pedagogy)", () => {
       "sf.dec24",
       "sf.rom-lut",
       "sf.cmp-gt",
+      "sf.fp-order",
       "sf.shift2",
     ]);
     expect(st.requiredIds).toContain("sf.rom-lut");

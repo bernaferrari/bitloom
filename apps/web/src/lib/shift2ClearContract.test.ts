@@ -20,7 +20,7 @@ function W(id: string, pts: { x: number; y: number }[]) {
   return { id, points: pts };
 }
 
-const boolPath = ["sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.rom-lut", "sf.cmp-gt", "sf.shift2"];
+const boolPath = ["sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.rom-lut", "sf.cmp-gt", "sf.fp-order", "sf.shift2"];
 
 describe("sf.shift2 boolean boss clear", () => {
   it("I/O seed arms NOT — no free shift logic", () => {
@@ -75,7 +75,7 @@ describe("sf.shift2 boolean boss clear", () => {
     const r = checkMission(m, comps, wires);
     expect(r.ok, r.message).toBe(true);
 
-    const before = [...CERTIFICATION_CAPSULE_IDS, ...boolPath.slice(0, 8)];
+    const before = [...CERTIFICATION_CAPSULE_IDS, ...boolPath.slice(0, 9)];
     const after = [...CERTIFICATION_CAPSULE_IDS, ...boolPath];
     expect(nextLabPathStep(before, "sf.pla-sop")).toBe("sf.shift2");
     const ev = stageClearEvent(before, after)!;

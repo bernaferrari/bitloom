@@ -19,6 +19,7 @@ const open = [
   "sf.dec24",
   "sf.rom-lut",
   "sf.cmp-gt",
+  "sf.fp-order",
   "sf.shift2",
   "sf.counter2",
   "sf.counter4",

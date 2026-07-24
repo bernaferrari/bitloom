@@ -16,7 +16,7 @@ const prior = [
 ];
 
 describe("living cmp-gt on boolean spine (MIT ALU compare pedagogy)", () => {
-  it("places 1-bit A>B after ROM/LUT and before shift2 boss", () => {
+  it("places 1-bit A>B after ROM/LUT and before fp-order + shift2 boss", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "boolean")!;
     expect(st.labPath).toEqual([
       "sf.alu-or",
@@ -27,13 +27,14 @@ describe("living cmp-gt on boolean spine (MIT ALU compare pedagogy)", () => {
       "sf.dec24",
       "sf.rom-lut",
       "sf.cmp-gt",
+      "sf.fp-order",
       "sf.shift2",
     ]);
     expect(st.requiredIds).toContain("sf.cmp-gt");
     expect(st.bossId).toBe("sf.shift2");
     expect(nextLabPathStep(prior, "sf.rom-lut")).toBe("sf.cmp-gt");
     expect(nextLabPathStep([...prior, "sf.cmp-gt"], "sf.cmp-gt")).toBe(
-      "sf.shift2",
+      "sf.fp-order",
     );
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.cmp-gt")!;

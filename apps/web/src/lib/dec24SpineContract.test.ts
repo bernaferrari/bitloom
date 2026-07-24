@@ -25,6 +25,7 @@ describe("living dec24 on boolean spine (MIT address-decode pedagogy)", () => {
       "sf.dec24",
       "sf.rom-lut",
       "sf.cmp-gt",
+      "sf.fp-order",
       "sf.shift2",
     ]);
     expect(st.requiredIds).toContain("sf.dec24");
