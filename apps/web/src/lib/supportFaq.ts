@@ -53,7 +53,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "crash",
     q: "Studio crashed or froze on Living Device?",
-    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl; export a backup before hard reset. Oscillation and FSM compile fails leave fabric for Why/debug — do not wipe first. Restore seed from Mission if the board is nonsense. Softlock escape is last resort after Support FAQ rescue. Predict → Test still applies after recover. Law: export before hard reset.",
+    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl; export a backup before hard reset. Oscillation and FSM compile fails leave fabric for Why/debug — do not wipe first. Restore seed from Mission if the board is nonsense. Softlock escape is last resort after Support FAQ rescue. Core lab path misses are lamp truth, not a crash. Predict → Test still applies after recover. Law: export before hard reset.",
   },
   {
     id: "exam",
@@ -63,7 +63,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "deck",
     q: "Steam Deck controls feel wrong on Living Device?",
-    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime. Layout chrome is comfort — not a different curriculum. Living Device stays top-right; Steam Input: [A] Test · [B] Undo · Start pause. Edge step and MIT loop (Predict → Test → Why) stay the same on pad. Support FAQ self-rescues softlock without a facilitator. Optional Demand Dial is pressure, not a fail timer. Law: thumb-safe chrome, same digital laws.",
+    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime. Layout chrome is comfort — not a different curriculum. Living Device stays top-right; Steam Input: [A] Test · [B] Undo · Start pause. Edge step and MIT loop (Predict → Test → Why) stay the same on pad. Support FAQ self-rescues softlock without a facilitator. Optional Demand Dial is pressure, not a fail timer. Esc/R/⌘Enter still map when a keyboard is attached. Law: thumb-safe chrome, same digital laws.",
   },
   {
     id: "mit",
@@ -125,7 +125,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   crash: {
     q: "Studio travou ou crashou no Dispositivo Vivo?",
-    a: "Tente de novo primeiro — o estado da placa do Dispositivo Vivo costuma continuar local. Desktop grava userData/crashes.jsonl; exporte backup antes de reset duro. Oscilação e falhas de compile FSM deixam o tecido para Por quê?/debug — não apague primeiro. Restaure a placa inicial na Missão se a placa estiver sem sentido. Escape de softlock é último recurso após o resgate do FAQ de Suporte. Prever → Testar ainda vale após recuperar. Lei: exporte antes de reset duro.",
+    a: "Tente de novo primeiro — o estado da placa do Dispositivo Vivo costuma continuar local. Desktop grava userData/crashes.jsonl; exporte backup antes de reset duro. Oscilação e falhas de compile FSM deixam o tecido para Por quê?/debug — não apague primeiro. Restaure a placa inicial na Missão se a placa estiver sem sentido. Escape de softlock é último recurso após o resgate do FAQ de Suporte. Erros de caminho do Lab central são verdade das lâmpadas, não crash. Prever → Testar ainda vale após recuperar. Lei: exporte antes de reset duro.",
   },
   exam: {
     q: "Exame reprovado no Dispositivo Vivo?",
@@ -133,7 +133,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   deck: {
     q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
-    a: "Ajustes → Conforto Deck (alvos maiores), Reduzir movimento, Mutar sino de clear. O chrome de layout é conforto — não um currículo diferente. O Dispositivo Vivo fica no canto superior direito; Steam Input: [A] Testar · [B] Desfazer · Start pausa. Passo de borda e loop MIT (Prever → Testar → Por quê?) são os mesmos no controle. O FAQ de Suporte resgata softlock sem facilitador. Seletor de demanda é pressão opcional, não timer de falha. Lei: chrome para o polegar, mesmas leis digitais.",
+    a: "Ajustes → Conforto Deck (alvos maiores), Reduzir movimento, Mutar sino de clear. O chrome de layout é conforto — não um currículo diferente. O Dispositivo Vivo fica no canto superior direito; Steam Input: [A] Testar · [B] Desfazer · Start pausa. Passo de borda e loop MIT (Prever → Testar → Por quê?) são os mesmos no controle. O FAQ de Suporte resgata softlock sem facilitador. Seletor de demanda é pressão opcional, não timer de falha. Esc/R/⌘Enter ainda mapeiam com teclado. Lei: chrome para o polegar, mesmas leis digitais.",
   },
   mit: {
     q: "Isto é software oficial do MIT no Dispositivo Vivo?",

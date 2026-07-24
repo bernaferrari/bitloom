@@ -486,6 +486,8 @@ const tests = [
   "src/lib/fsmOneHotHandshakeLawPrefixContract.test.ts",
   "src/lib/supportFaqStatic1GrayDepthContract.test.ts",
   "src/lib/kmapEdgeMetaLawPrefixContract.test.ts",
+  "src/lib/supportFaqCrashDeckCoreDepthContract.test.ts",
+  "src/lib/coreVoltDockChromeLawPrefixContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
