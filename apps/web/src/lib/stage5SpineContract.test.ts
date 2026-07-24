@@ -12,7 +12,7 @@ const appCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 const appAll = app + "\n" + appCoach;
 
 
-const STAGE5 = ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.rv32i-sum"] as const;
+const STAGE5 = ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro", "sf.rv32i-sum"] as const;
 
 describe("Stage 5 RV stranger surface", () => {
   it("decode/build/explain coaches exist without false core claims", () => {

@@ -75,8 +75,10 @@ describe("stage lab handoff", () => {
     const afterBuild = [...throughS4, "sf.rv-decode", "sf.rv32i-build"];
     expect(nextLabPathStep(afterBuild, "sf.rv32i-build")).toBe("sf.rv-explain");
     const afterExplain = [...afterBuild, "sf.rv-explain"];
+    expect(nextLabPathStep(afterExplain, "sf.rv-explain")).toBe("sf.x86-micro");
+    const afterX86 = [...afterExplain, "sf.x86-micro"];
     // sum usually already in cert — next undone is pipeline living lab
-    expect(nextLabPathStep(afterExplain, "sf.rv-explain")).toBe("sf.forward-mux");
+    expect(nextLabPathStep(afterX86, "sf.x86-micro")).toBe("sf.forward-mux");
   });
 
   it("after path-synth lab story ends cleanly", () => {
@@ -85,6 +87,7 @@ describe("stage lab handoff", () => {
       "sf.rv-decode",
       "sf.rv32i-build",
       "sf.rv-explain",
+      "sf.x86-micro",
       "sf.forward-mux",
       "sf.load-use-stall",
       "sf.pipe-hazard",

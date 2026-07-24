@@ -1083,6 +1083,7 @@ const tests = [
   "src/lib/claIdeaSpineContract.test.ts",
   "src/lib/metaSyncSpineContract.test.ts",
   "src/lib/cacheHitSpineContract.test.ts",
+  "src/lib/x86MicroSpineContract.test.ts",
   "src/lib/jkFfSpineContract.test.ts",
   "src/lib/srNorSpineContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",

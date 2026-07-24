@@ -80,22 +80,28 @@ describe("stage 5–6 curriculum capstone coaches", () => {
     expect(r.ok, r.message).toBe(true);
     const before = [...throughStructure, "sf.rv-decode"];
     expect(stageClearEvent(before, [...before, "sf.rv32i-build"])).toBeNull();
+    expect(
+      stageClearEvent(
+        [...before, "sf.rv32i-build"],
+        [...before, "sf.rv32i-build", "sf.rv-explain"],
+      ),
+    ).toBeNull();
     const ev = stageClearEvent(
-      [...before, "sf.rv32i-build"],
       [...before, "sf.rv32i-build", "sf.rv-explain"],
+      [...before, "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro"],
     )!;
     expect(ev.cleared.id).toBe("rv32i_build");
     expect(ev.next?.id).toBe("pipeline");
   });
 
   it("stage6 blueprints + full spine UI", () => {
-    for (const id of ["sf.rv-explain", "sf.rv32i-sum", "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"] as const) {
+    for (const id of ["sf.rv-explain", "sf.x86-micro", "sf.rv32i-sum", "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"] as const) {
       const m = missionById(id)!;
       expect(scoreBlueprintAnswer(modelBlueprintAnswer(m.blueprint!), m.blueprint!).ok).toBe(true);
     }
     const full = [
       ...throughStructure,
-      "sf.rv-decode","sf.rv32i-build","sf.rv-explain","sf.rv32i-sum",
+      "sf.rv-decode","sf.rv32i-build","sf.rv-explain","sf.x86-micro","sf.rv32i-sum",
       "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect","sf.path-synth",
     ];
     expect(highestClearedStageIndex(full)).toBeGreaterThanOrEqual(CURRICULUM_STAGES.length - 1);

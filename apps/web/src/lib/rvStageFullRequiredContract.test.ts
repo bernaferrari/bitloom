@@ -59,12 +59,14 @@ describe("RV stage full required path (MIT build + oral)", () => {
       "sf.rv-decode",
       "sf.rv32i-build",
       "sf.rv-explain",
+      "sf.x86-micro",
       "sf.rv32i-sum",
     ]);
     expect(st.requiredIds).toEqual([
       "sf.rv-decode",
       "sf.rv32i-build",
       "sf.rv-explain",
+      "sf.x86-micro",
     ]);
     expect(st.bossId).toBe("sf.rv32i-build");
     expect(firstLabPathStep(st)).toBe("sf.rv-decode");
@@ -79,10 +81,13 @@ describe("RV stage full required path (MIT build + oral)", () => {
     expect(nextLabPathStep(onlyBuild, "sf.rv32i-build")).toBe("sf.rv-explain");
 
     const withExplain = [...onlyBuild, "sf.rv-explain"];
-    const ev = stageClearEvent(onlyBuild, withExplain)!;
+    expect(stageClearEvent(onlyBuild, withExplain)).toBeNull();
+    expect(nextLabPathStep(withExplain, "sf.rv-explain")).toBe("sf.x86-micro");
+    const withX86 = [...withExplain, "sf.x86-micro"];
+    const ev = stageClearEvent(onlyBuild, withX86)!;
     expect(ev.cleared.id).toBe("rv32i_build");
     expect(ev.next?.id).toBe("pipeline");
     expect(firstLabPathStep(ev.next!)).toBe("sf.forward-mux");
-    expect(nextLabPathStep(withExplain, "sf.rv-explain")).toBe("sf.forward-mux");
+    expect(nextLabPathStep(withX86, "sf.x86-micro")).toBe("sf.forward-mux");
   });
 });

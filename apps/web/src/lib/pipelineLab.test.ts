@@ -57,6 +57,7 @@ const prior = [
   "sf.rv-decode",
   "sf.rv32i-build",
   "sf.rv-explain",
+  "sf.x86-micro",
   "sf.rv32i-sum",
 ];
 
@@ -158,7 +159,7 @@ describe("pipeline lab path (spine capstone)", () => {
       ["sf.counter2", "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.meta-sync", "sf.uart-shift"],
       ["sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.cla-idea", "sf.reg-w4", "sf.alu-w8"],
       ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.mem-bit", "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake"],
-      ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain"],
+      ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro"],
       ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect"],
     ];
     for (const batch of clears) {

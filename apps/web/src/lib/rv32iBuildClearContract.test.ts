@@ -123,7 +123,8 @@ describe("sf.rv32i-build Stage 5 boss", () => {
     const afterBuild = [...prior, "sf.rv32i-build"];
     expect(stageClearEvent(before, afterBuild)).toBeNull();
     expect(nextLabPathStep(afterBuild, "sf.rv32i-build")).toBe("sf.rv-explain");
-    const after = [...afterBuild, "sf.rv-explain"];
+    expect(stageClearEvent(afterBuild, [...afterBuild, "sf.rv-explain"])).toBeNull();
+    const after = [...afterBuild, "sf.rv-explain", "sf.x86-micro"];
     const ev = stageClearEvent(afterBuild, after)!;
     expect(ev.cleared.id).toBe("rv32i_build");
     expect(ev.next?.id).toBe("pipeline");

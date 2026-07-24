@@ -635,6 +635,7 @@ try {
     "apps/web/src/lib/claIdeaSpineContract.test.ts",
     "apps/web/src/lib/metaSyncSpineContract.test.ts",
     "apps/web/src/lib/cacheHitSpineContract.test.ts",
+    "apps/web/src/lib/x86MicroSpineContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
     "apps/web/src/lib/srNorSpineContract.test.ts",
     "apps/web/src/lib/ring3SpineContract.test.ts",

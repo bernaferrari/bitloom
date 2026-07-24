@@ -150,12 +150,13 @@ describe("RV32I lab path", () => {
     const before = [...prior, "sf.rv-decode"];
     const afterBuild = [...before, "sf.rv32i-build"];
     expect(stageClearEvent(before, afterBuild)).toBeNull();
-    const after = [...afterBuild, "sf.rv-explain"];
+    expect(stageClearEvent(afterBuild, [...afterBuild, "sf.rv-explain"])).toBeNull();
+    const after = [...afterBuild, "sf.rv-explain", "sf.x86-micro"];
     const ev = stageClearEvent(afterBuild, after)!;
     expect(ev.cleared.id).toBe("rv32i_build");
     expect(ev.next?.id).toBe("pipeline");
     expect(firstLabPathStep(ev.next!)).toBe("sf.forward-mux");
     const st = CURRICULUM_STAGES.find((s) => s.id === "rv32i_build")!;
-    expect(st.requiredIds).toEqual(["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain"]);
+    expect(st.requiredIds).toEqual(["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro"]);
   });
 });

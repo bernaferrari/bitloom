@@ -49,6 +49,7 @@ const throughRv = [
   "sf.rv-decode",
   "sf.rv32i-build",
   "sf.rv-explain",
+  "sf.x86-micro",
 ];
 
 describe("pipeline living-first hazard spine (MIT pipe pedagogy)", () => {
@@ -64,7 +65,7 @@ describe("pipeline living-first hazard spine (MIT pipe pedagogy)", () => {
     ]);
     expect(st.requiredIds[0]).toBe("sf.forward-mux");
     expect(st.bossId).toBe("sf.cpi-reflect");
-    expect(nextLabPathStep(throughRv, "sf.rv-explain")).toBe("sf.forward-mux");
+    expect(nextLabPathStep(throughRv, "sf.x86-micro")).toBe("sf.forward-mux");
     expect(
       nextLabPathStep([...throughRv, "sf.forward-mux"], "sf.forward-mux"),
     ).toBe("sf.load-use-stall");

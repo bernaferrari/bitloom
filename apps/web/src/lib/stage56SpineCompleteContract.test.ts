@@ -49,7 +49,7 @@ const throughStage4 = [
   "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake",
 ];
 
-const stage5 = ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.rv32i-sum"];
+const stage5 = ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro", "sf.rv32i-sum"];
 const stage6 = ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"];
 
 describe("Stage-5/6 RV + pipeline spine complete", () => {

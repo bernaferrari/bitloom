@@ -52,6 +52,7 @@ const prior = [
   "sf.rv-decode",
   "sf.rv32i-build",
   "sf.rv-explain",
+  "sf.x86-micro",
   "sf.rv32i-sum",
 ];
 
