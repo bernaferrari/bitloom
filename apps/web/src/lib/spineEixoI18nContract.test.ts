@@ -20,6 +20,10 @@ const KEYS = [
   "studio.freePlayHint",
   "coach.rvTitle",
   "coach.datapath1",
+  "mission.readiness",
+  "path.path",
+  "mission.next",
+  "path.section",
 ] as const;
 
 describe("teaching spine chrome uses eixo not bare espinha in pt-BR", () => {

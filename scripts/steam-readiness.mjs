@@ -720,6 +720,7 @@ try {
     "apps/web/src/lib/coachToastMissionInstructionalContract.test.ts",
     "apps/web/src/lib/emptyThinkingMissionContract.test.ts",
     "apps/web/src/lib/steamReadinessQualityBarFloorContract.test.ts",
+    "apps/web/src/lib/pathMissionEixoArchContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
