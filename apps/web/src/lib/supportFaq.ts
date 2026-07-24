@@ -58,7 +58,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "exam",
     q: "Exam failed on Living Device?",
-    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Transfer quizzes and delayed retrieval check depth later; this FAQ and Home Support stay available after a fail.",
+    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Transfer quizzes and delayed retrieval check depth later; this FAQ and Home Support stay available after a fail. Export a backup before long exam retries.",
   },
   {
     id: "deck",
@@ -73,12 +73,12 @@ const EN: SupportFaqItem[] = [
   {
     id: "pathChoice",
     q: "What happens after the Gate-1 exam on Living Device?",
-    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — not a permanent lock. Path transfer quizzes and delayed retrieval check the new depth; Support FAQ on Home stays if the rail feels empty after Gate-1. You can switch paths later without wiping sealed chips.",
+    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — not a permanent lock. Path transfer quizzes and delayed retrieval check the new depth; Support FAQ on Home stays if the rail feels empty after Gate-1. You can switch paths later without wiping sealed chips. Keep Predict → Test habits on every new lab.",
   },
   {
     id: "achievements",
     q: "Do achievements need Steam online on Living Device?",
-    a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot. Softlock reset can clear progress rows; export a backup first. Toast links and Settings → Achievements open this FAQ when a row stays grey.",
+    a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot. Softlock reset can clear progress rows; export a backup first. Toast links and Settings → Achievements open this FAQ when a row stays grey after a clear.",
   },
   {
     id: "language",
@@ -129,7 +129,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   exam: {
     q: "Exame reprovado no Dispositivo Vivo?",
-    a: "É um selo de prontidão, não trava dura. Refaça, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo no mapa de falha, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Quizzes de transferência e recuperação espaçada checam profundidade depois; este FAQ e o Suporte do Início continuam após uma falha.",
+    a: "É um selo de prontidão, não trava dura. Refaça, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo no mapa de falha, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Quizzes de transferência e recuperação espaçada checam profundidade depois; este FAQ e o Suporte do Início continuam após uma falha. Exporte backup antes de retentativas longas de exame.",
   },
   deck: {
     q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
@@ -141,11 +141,11 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",
-    a: "Escolha um caminho de arquitetura (ou ofício lógico). Aprofunda labs no Dispositivo Vivo — não é trava permanente. Quizzes de transferência e recuperação espaçada checam a nova profundidade; o FAQ de Suporte no Início continua se o trilho parecer vazio após Gate-1. Dá para trocar de caminho depois sem apagar chips selados.",
+    a: "Escolha um caminho de arquitetura (ou ofício lógico). Aprofunda labs no Dispositivo Vivo — não é trava permanente. Quizzes de transferência e recuperação espaçada checam a nova profundidade; o FAQ de Suporte no Início continua se o trilho parecer vazio após Gate-1. Dá para trocar de caminho depois sem apagar chips selados. Mantenha Prever → Testar em cada lab novo.",
   },
   achievements: {
     q: "Conquistas precisam da Steam online no Dispositivo Vivo?",
-    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot. Reset de trava/softlock pode limpar linhas; exporte backup antes. Toasts e Ajustes → Conquistas abrem este FAQ quando uma linha fica cinza.",
+    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot. Reset de trava/softlock pode limpar linhas; exporte backup antes. Toasts e Ajustes → Conquistas abrem este FAQ quando uma linha fica cinza depois de um clear.",
   },
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",
