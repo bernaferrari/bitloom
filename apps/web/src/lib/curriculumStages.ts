@@ -256,7 +256,7 @@ const STAGE_BEAT_HINTS_EN: Record<string, string[]> = {
 const STAGE_BEAT_HINTS_PT: Record<string, string[]> = {
   boolean: ["selecionar → cobrir", "codificar / decodificar / memória", "comparar e desviar"],
   sequential: ["contar e codificar", "bordas e FSMs", "células e timing", "CDC e fora do chip"],
-  width: ["bit → nibble", "somar e velocidade", "guardar e escalar"],
+  width: ["bit → nibble (fatia)", "somar e velocidade", "guardar e escalar"],
   structure: ["mapa de ciclo único", "controle e datapath", "handshakes"],
   rv32i_build: ["esqueleto do core", "ligar a coluna", "provar o programa"],
   pipeline: ["forward e stall", "hazards e CPI", "fechar o livro"],
@@ -304,6 +304,50 @@ export function labBeatHint(
   if (!hints?.length) return null;
   return hints[Math.min(clearedBeat, hints.length) - 1] ?? null;
 }
+
+/** Split a stage labPath into MIT lab-beat chunks with themes (1-based beat index). */
+export function labPathBeatChunks(
+  stage: CurriculumStage | null | undefined,
+  locale: LocaleId = "en",
+): { beat: number; beats: number; theme: string | null; ids: string[] }[] {
+  if (!stage?.labPath?.length) return [];
+  const sizes = STAGE_BEAT_SIZES[stage.id];
+  if (!sizes?.length) {
+    return [
+      {
+        beat: 1,
+        beats: 1,
+        theme: labBeatHint(stage, 1, locale),
+        ids: [...stage.labPath],
+      },
+    ];
+  }
+  const out: { beat: number; beats: number; theme: string | null; ids: string[] }[] = [];
+  let cursor = 0;
+  for (let b = 0; b < sizes.length; b++) {
+    const size = sizes[b]!;
+    const ids = stage.labPath.slice(cursor, cursor + size);
+    if (ids.length) {
+      out.push({
+        beat: b + 1,
+        beats: sizes.length,
+        theme: labBeatHint(stage, b + 1, locale),
+        ids,
+      });
+    }
+    cursor += size;
+  }
+  if (cursor < stage.labPath.length) {
+    out.push({
+      beat: sizes.length,
+      beats: sizes.length,
+      theme: labBeatHint(stage, sizes.length, locale),
+      ids: stage.labPath.slice(cursor),
+    });
+  }
+  return out;
+}
+
 
 
 export function stageProgressSummary(

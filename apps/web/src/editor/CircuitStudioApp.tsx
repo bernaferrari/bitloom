@@ -119,7 +119,7 @@ import { coachToastCopy } from "../lib/coachToastCopy";
 import { syllabusSummary, hoursForMission, pathHoursLabel } from "../lib/syllabusHours";
 import { glossaryTermsIn, glossaryEntryCopy } from "../lib/glossary";
 import { missingSkillPrereqs, relatedMissionLinks } from "../lib/prereqs";
-import { capsuleLockedReason, capsuleTitle, CURRICULUM_STAGES, remainingRequiredInCurrentStage, spineProgressLine, stageClearEvent, stageProgressSummary, currentStage, nextLabPathStep, firstLabPathStep, highestClearedStageIndex, labBeatProgress, labBeatHint,
+import { capsuleLockedReason, capsuleTitle, CURRICULUM_STAGES, remainingRequiredInCurrentStage, spineProgressLine, stageClearEvent, stageProgressSummary, currentStage, nextLabPathStep, firstLabPathStep, highestClearedStageIndex, labBeatProgress, labBeatHint, labPathBeatChunks,
   teachingSpineComplete} from "../lib/curriculumStages";
 import { stageCopy } from "../lib/stageCopy";
 import { MASTERY_DIMS } from "../lib/foundryCurriculum";
@@ -14131,6 +14131,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
 
                 <Show when={certificationComplete(completedMissions())}>
                 <div class="mt-0.5 text-[12px] font-600">{(() => { const s = stageProgressSummary(completedMissions(), localeId()); const cur = s.current; return cur ? stageCopy(cur.id, localeId(), cur).title : s.label; })()}</div>
+                <Show when={stageProgressSummary(completedMissions(), localeId()).current}>
+                  <p class="mt-0.5 text-[10px] font-600 leading-snug text-primary/90" data-stage-beat-label>
+                    {stageProgressSummary(completedMissions(), localeId()).label}
+                  </p>
+                </Show>
                 <p class="mt-0.5 text-[10px] text-muted-foreground leading-snug">
                   {stageProgressSummary(completedMissions(), localeId()).current ? stageCopy(stageProgressSummary(completedMissions(), localeId()).current!.id, localeId(), stageProgressSummary(completedMissions(), localeId()).current!).blurb : t("rail.allStagesClear", localeId())}
                 </p>
@@ -14220,29 +14225,60 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     <p class="mt-0.5 text-[9px] leading-snug text-muted-foreground" data-stage-lab-path-tip>
                       {t("spine.labPathTip", localeId())}
                     </p>
-                    <div class="mt-1 flex flex-wrap items-center gap-1">
-                      {stageProgressSummary(completedMissions(), localeId()).current!.labPath.map((id, i, arr) => {
-                        const done = completedMissions().includes(id);
-                        const cur = activeMission()?.id === id;
+                    <div class="mt-1 flex flex-col gap-1.5" data-stage-lab-beats>
+                      {labPathBeatChunks(
+                        stageProgressSummary(completedMissions(), localeId()).current,
+                        localeId(),
+                      ).map((chunk) => {
+                        const beatDone = chunk.ids.every((id) => completedMissions().includes(id));
+                        const beatActive = chunk.ids.some((id) => activeMission()?.id === id);
+                        const themeBit = chunk.theme ? ` · ${chunk.theme}` : "";
                         return (
-                          <>
-                            <button
-                              type="button"
-                              class="rounded-full border px-2 py-0.5 text-[10px] font-600"
-                              classList={{
-                                "border-emerald-500/40 bg-emerald-500/10 text-emerald-100": done,
-                                "border-primary/50 bg-primary/15 text-primary": cur && !done,
-                                "border-border/60 bg-black/25 text-muted-foreground": !done && !cur}}
-                              data-lab-step={id}
-                              onClick={() => openMissionById(id, { forceSeed: true })}
-                            >
-                              {done ? "✓ " : `${i + 1}. `}
-                              {capsuleTitle(id, localeId())}
-                            </button>
-                            <Show when={i < arr.length - 1}>
-                              <span class="text-[10px] text-muted-foreground">→</span>
-                            </Show>
-                          </>
+                          <div
+                            class="rounded-md border px-1.5 py-1"
+                            classList={{
+                              "border-emerald-500/30 bg-emerald-500/5": beatDone,
+                              "border-primary/35 bg-primary/5": beatActive && !beatDone,
+                              "border-border/50 bg-black/15": !beatDone && !beatActive}}
+                            data-lab-beat={chunk.beat}
+                            data-lab-beat-done={beatDone ? "1" : "0"}
+                          >
+                            <div class="mb-1 text-[9px] font-700 uppercase tracking-wide text-muted-foreground" data-lab-beat-label>
+                              {t("rail.labBeat", localeId())
+                                .replace("{beat}", String(chunk.beat))
+                                .replace("{beats}", String(chunk.beats))
+                                .replace("{theme}", themeBit)}
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1">
+                              {chunk.ids.map((id, i, arr) => {
+                                const done = completedMissions().includes(id);
+                                const cur = activeMission()?.id === id;
+                                const globalIdx =
+                                  stageProgressSummary(completedMissions(), localeId()).current!.labPath.indexOf(id) + 1;
+                                return (
+                                  <>
+                                    <button
+                                      type="button"
+                                      class="rounded-full border px-2 py-0.5 text-[10px] font-600"
+                                      classList={{
+                                        "border-emerald-500/40 bg-emerald-500/10 text-emerald-100": done,
+                                        "border-primary/50 bg-primary/15 text-primary": cur && !done,
+                                        "border-border/60 bg-black/25 text-muted-foreground": !done && !cur}}
+                                      data-lab-step={id}
+                                      data-lab-step-beat={chunk.beat}
+                                      onClick={() => openMissionById(id, { forceSeed: true })}
+                                    >
+                                      {done ? "✓ " : `${globalIdx}. `}
+                                      {capsuleTitle(id, localeId())}
+                                    </button>
+                                    <Show when={i < arr.length - 1}>
+                                      <span class="text-[10px] text-muted-foreground">→</span>
+                                    </Show>
+                                  </>
+                                );
+                              })}
+                            </div>
+                          </div>
                         );
                       })}
                     </div>
