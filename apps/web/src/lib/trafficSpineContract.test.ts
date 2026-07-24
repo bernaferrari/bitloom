@@ -34,6 +34,7 @@ describe("living traffic phases on sequential spine (MIT FSM pedagogy)", () => {
       "sf.traffic",
       "sf.mutex-light",
       "sf.seq-10",
+      "sf.jk-ff",
       "sf.setup-live",
       "sf.setup-hold",
       "sf.two-ff",
@@ -45,8 +46,14 @@ describe("living traffic phases on sequential spine (MIT FSM pedagogy)", () => {
       "sf.mutex-light",
     );
     expect(nextLabPathStep([...open, "sf.traffic", "sf.mutex-light", "sf.seq-10"], "sf.seq-10")).toBe(
-      "sf.setup-live",
+      "sf.jk-ff",
     );
+    expect(
+      nextLabPathStep(
+        [...open, "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.jk-ff"],
+        "sf.jk-ff",
+      ),
+    ).toBe("sf.setup-live");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.traffic")!;
     expect(cap.scaffold).toBe("living");

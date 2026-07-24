@@ -21,6 +21,7 @@ const prior = [
   "sf.traffic",
   "sf.mutex-light",
   "sf.seq-10",
+  "sf.jk-ff",
   "sf.setup-live",
   "sf.setup-hold",
   "sf.two-ff",
