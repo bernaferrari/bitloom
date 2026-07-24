@@ -103,6 +103,12 @@ export type MessageKey =
   | "width.tipBlurb"
   | "status.widthOpen"
   | "status.pipeOpen"
+  | "status.cacheOpen"
+  | "status.datapathOpen"
+  | "status.handshakeOpen"
+  | "status.fsmOpen"
+  | "status.branchPcOpen"
+  | "status.rvOpen"
   | "research.lockTipGoal"
   | "research.lockTipBlurb"
   | "stage.requiredTip"
@@ -3318,7 +3324,7 @@ const en: Record<MessageKey, string> = {
   "path.section": "Path · Living Device spine",
   "path.hardnessAria": "Difficulty {n} of 5 · Living Device",
   "exam.resultPassBlurb": "Re-run a weak lab later on Living Device. Spaced practice beats one lucky exam. Paths unlock after cert — Support FAQ explains path choice.",
-  "exam.certDonePath": "Cert done — pick a path to unlock ALU, timing, and ISA labs. Support FAQ explains path choice vs logic craft.",
+  "exam.certDonePath": "Cert done — pick a path to unlock ALU, timing, and ISA labs on Living Device. Support FAQ explains path choice vs logic craft.",
   "path.certDonePick": "Cert done — pick a path to unlock ALU, timing, and machine stories. Living Device + Make Chip still scale every path. Support FAQ → path choice if you freeze.",
   "home.certified": "Certified — architecture paths unlocked. Keep growing Living Device via Make Chip. Support FAQ → path choice if you freeze on the picker.",
   "toast.pathChoiceGoal": "Cert complete — pick a depth track; Living Device factory loop still runs (Support FAQ → path choice)",
@@ -3463,6 +3469,12 @@ const en: Record<MessageKey, string> = {
   "width.tipBlurb": "Width wall — Make Chip a bit-slice, stamp width, then chain carry on Living Device. Don't redraw bit-by-bit by hand.",
   "status.widthOpen": "Width lab: {title} · Make Chip one bit-slice, stamp width, chain carry — Living Device checks each bit lamp",
   "status.pipeOpen": "Pipe lab: {title} · name the hazard, price CPI bubbles — Living Device coach strip is the instrument",
+  "status.cacheOpen": "Cache lab: {title} · tag+valid, HIT/MISS, AMAT — Living Device coach is the instrument",
+  "status.datapathOpen": "Datapath lab: {title} · IF→ID→EX→MEM→WB on one cycle — Living Device coach names the long path",
+  "status.handshakeOpen": "Handshake lab: {title} · valid/ready fire when both 1 — Living Device coach walks the skid",
+  "status.fsmOpen": "FSM lab: {title} · name state, input, next, output — Living Device coach is the state machine",
+  "status.branchPcOpen": "Branch PC lab: {title} · taken vs +4 next-PC mux — Living Device coach prices control hazard",
+  "status.rvOpen": "RV lab: {title} · decode lanes and Y — Living Device coach keeps the ISA honest",
   "coach.pipeline": "Name the hazard: load-use needs stall/bubble; forwarding helps ALU; CPI rises with stalls. Clean Make Chip blocks keep Living Device honest.",
   "coach.structBody": "Structure coach: paper map → PC mux → regfile → ready/valid. Blueprints first, living boards for control on Living Device fabric.",
   "coach.structTitle": "Datapath: IF/ID/EX/MEM/WB jobs even in single-cycle; ready/valid for flow control. Living Device still shows the machine running.",
@@ -5138,7 +5150,7 @@ const ptBR: Record<MessageKey, string> = {
   "path.section": "Caminho · espinha do Dispositivo Vivo",
   "path.hardnessAria": "Dificuldade {n} de 5 · Dispositivo Vivo",
   "exam.resultPassBlurb": "Refaça um lab fraco depois no Dispositivo Vivo. Prática espaçada vence uma prova de sorte. Caminhos liberam após a cert — o FAQ de Suporte explica a escolha.",
-  "exam.certDonePath": "Cert pronta — escolha um caminho para liberar ALU, timing e labs de ISA. O FAQ de Suporte explica caminho vs ofício lógico.",
+  "exam.certDonePath": "Cert feita — escolha um caminho para liberar labs de ALU, timing e ISA no Dispositivo Vivo. O FAQ de Suporte explica caminho vs ofício lógico.",
   "path.certDonePick": "Cert feita — escolha uma trilha para liberar ALU, timing e histórias de máquina. Dispositivo Vivo + Make Chip ainda escalam em toda trilha. FAQ de Suporte → escolha de trilha se travar.",
   "home.certified": "Certificado — trilhas de arquitetura liberadas. Continue expandindo o Dispositivo Vivo com Make Chip. FAQ de Suporte → escolha de trilha se travar no seletor.",
   "toast.pathChoiceGoal": "Cert completa — escolha uma trilha de profundidade; o loop de fábrica do Dispositivo Vivo continua (FAQ de Suporte → escolha de trilha)",
@@ -5283,6 +5295,12 @@ const ptBR: Record<MessageKey, string> = {
   "width.tipBlurb": "Muro de largura — Make Chip numa fatia de bit, carimbe largura e encadeie carry no Dispositivo Vivo. Não redesenhe bit a bit à mão.",
   "status.widthOpen": "Lab de largura: {title} · Make Chip numa fatia, carimbe largura, encadeie carry — o Dispositivo Vivo checa cada lâmpada de bit",
   "status.pipeOpen": "Lab de pipe: {title} · nomeie o risco, precifique bolhas de CPI — a faixa do coach do Dispositivo Vivo é o instrumento",
+  "status.cacheOpen": "Lab de cache: {title} · tag+valid, HIT/MISS, AMAT — o coach do Dispositivo Vivo é o instrumento",
+  "status.datapathOpen": "Lab de datapath: {title} · IF→ID→EX→MEM→WB num ciclo — o coach do Dispositivo Vivo nomeia o caminho longo",
+  "status.handshakeOpen": "Lab de handshake: {title} · valid/ready disparam com ambos 1 — o coach do Dispositivo Vivo anda o skid",
+  "status.fsmOpen": "Lab de FSM: {title} · nomeie estado, entrada, próximo, saída — o coach do Dispositivo Vivo é a máquina",
+  "status.branchPcOpen": "Lab de Branch PC: {title} · taken vs +4 no mux next-PC — o coach do Dispositivo Vivo precifica hazard de controle",
+  "status.rvOpen": "Lab RV: {title} · faixas de decode e Y — o coach do Dispositivo Vivo mantém a ISA honesta",
   "coach.pipeline": "Nomeie o risco: load-use pede pausa/bolha; encaminhamento ajuda a ALU; CPI sobe com pausas. Blocos Make Chip limpos mantêm o Dispositivo Vivo honesto.",
   "coach.structBody": "Coach de estrutura: mapa no papel → mux de PC → banco de registradores → ready/valid. Esboços primeiro; placas vivas no tecido do Dispositivo Vivo.",
   "coach.structTitle": "Caminho de dados: tarefas IF/ID/EX/MEM/WB mesmo em ciclo único; ready/valid para o fluxo. O Dispositivo Vivo ainda mostra a máquina rodando.",

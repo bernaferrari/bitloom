@@ -296,6 +296,12 @@ import {
 } from "../lib/labCoachPolicy";
 import { missionTrackOf, missionWantsSeqLabels, missionWantsPinValues } from "../lib/missionTrack";
 import { isPipeCoachMission } from "../lib/pipeCoach";
+import { isCacheCoachMission } from "../lib/cacheCoach";
+import { isDatapathCoachMission } from "../lib/datapathCoach";
+import { isHandshakeCoachMission } from "../lib/handshakeCoach";
+import { isFsmCoachMission } from "../lib/fsmCoach";
+import { isRvCoachMission } from "../lib/rvCoach";
+import { isBranchPcCoachMission } from "../lib/branchPcCoach";
 import {
   analyzeEdgeTiming,
   chainStatusLine,
@@ -7791,6 +7797,31 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
         `${m.id} ${m.title ?? ""}`,
       );
     const pipeLab = !isBlue && isPipeCoachMission(m.id);
+    // Prefer exact MIT path instruments (avoid overlapping is* matchers stealing open status).
+    const pathOpenKey =
+      !isBlue && !seqLab && !pipeLab && !widthLab
+        ? m.id === "sf.cache-hit" || m.id === "sf.cache-sense"
+          ? "status.cacheOpen"
+          : m.id === "sf.datapath1" || m.id === "sf.rv32i-build"
+            ? "status.datapathOpen"
+            : m.id === "sf.handshake"
+              ? "status.handshakeOpen"
+              : m.id === "sf.branch-pc"
+                ? "status.branchPcOpen"
+                : isFsmCoachMission(m.id)
+                  ? "status.fsmOpen"
+                  : isRvCoachMission(m.id)
+                    ? "status.rvOpen"
+                    : isCacheCoachMission(m.id) && /cache|mem-bit/i.test(m.id)
+                      ? "status.cacheOpen"
+                      : isDatapathCoachMission(m.id)
+                        ? "status.datapathOpen"
+                        : isHandshakeCoachMission(m.id) && /handshake|ready|valid/i.test(m.id)
+                          ? "status.handshakeOpen"
+                          : isBranchPcCoachMission(m.id) && /branch|next-pc/i.test(m.id)
+                            ? "status.branchPcOpen"
+                            : null
+        : null;
     if (seqLab) {
       // MIT sequential: edge-step is the instrument — clear prior wave and arm sim.
       setEdgeWave([]);
@@ -7802,6 +7833,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     } else if (widthLab) {
       // MIT bit-slice factory: one sealed slice → stamp → chain, not redraw-by-hand.
       setStatus(t("status.widthOpen", localeId()).replace("{title}", title));
+    } else if (pathOpenKey) {
+      setStatus(t(pathOpenKey as never, localeId()).replace("{title}", title));
     } else {
       setStatus(
         isBlue
@@ -7823,7 +7856,19 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       });
     } else if (pipeLab) {
       queueMicrotask(() => {
-        document.querySelector<HTMLElement>("[data-pipe-coach], [data-lab-coach]")?.scrollIntoView({ block: "nearest" });
+        document.querySelector<HTMLElement>("[data-pipe-coach], [data-lab-coach-dock]")?.scrollIntoView({ block: "nearest" });
+      });
+    } else if (pathOpenKey) {
+      queueMicrotask(() => {
+        const sel =
+          pathOpenKey === "status.cacheOpen"
+            ? "[data-cache-coach], [data-lab-coach-dock]"
+            : pathOpenKey === "status.fsmOpen"
+              ? "[data-fsm-coach], [data-lab-coach-dock]"
+              : pathOpenKey === "status.rvOpen" || pathOpenKey === "status.datapathOpen" || pathOpenKey === "status.branchPcOpen"
+                ? "[data-rv-coach], [data-lab-coach-dock]"
+                : "[data-lab-coach-dock], [data-lab-coach]";
+        document.querySelector<HTMLElement>(sel)?.scrollIntoView({ block: "nearest" });
       });
     } else if (widthLab) {
       queueMicrotask(() => {
