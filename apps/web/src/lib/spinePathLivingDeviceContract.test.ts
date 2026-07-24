@@ -7,7 +7,7 @@ describe("spine path tips name Living Device without false core claims", () => {
     expect(t("spine.nextBuildTip", "en")).not.toMatch(/you designed a core/i);
     expect(t("spine.nextRunTip", "en")).toMatch(/RUN|Core lab|Living Device/i);
     expect(t("spine.nextRunTip", "en")).not.toMatch(/you designed a core/i);
-    expect(t("spine.nextExplainTip", "en")).toMatch(/EXPLAIN|blueprint|Living Device|Quest/i);
+    expect(t("spine.nextExplainTip", "en")).toMatch(/EXPLAIN|blueprint|Living Device|Mission|Quest/i);
     expect(t("spine.labPathTip", "en")).toMatch(/BUILD|RUN|EXPLAIN|Living Device/i);
     expect(t("spine.tipGoal", "en")).toMatch(/Living Device|Spine/i);
     expect(t("spine.tipBlurb", "en")).toMatch(/Living Device|locked|gate/i);

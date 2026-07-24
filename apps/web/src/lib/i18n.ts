@@ -3426,7 +3426,7 @@ const en: Record<MessageKey, string> = {
   "rail.placeTrafficFsm": "Place traffic FSM factory · Living Device shows state lamps",
   "research.lockTipBlurb": "Requires earlier research. Spine gates depth so Living Device factories stay honest.",
   "research.tip": "Research spends stars to unlock factories. Locked nodes need prerequisites — hover the dim chips for why. Living Device still runs physics.",
-  "spine.nextExplainTip": "Next is EXPLAIN — open Quest notes / blueprint. Wiring alone is not the whole Living Device lab.",
+  "spine.nextExplainTip": "Next is EXPLAIN — open Mission notes / blueprint. Wiring alone is not the whole Living Device lab.",
   "status.connectedMatches": "Connected · circuit matches — lock prediction in Mission, then Test structure. Living Device will mirror pass/miss.",
   "status.questArchCards": "Mission → Architecture path cards · Living Device factory on every ISA",
   "status.questPickY": "Mission → pick Y for the first stimulus, then Lock prediction — Living Device will mirror after Test.",
