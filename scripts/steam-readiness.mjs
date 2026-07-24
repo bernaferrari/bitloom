@@ -802,6 +802,7 @@ try {
     "apps/web/src/lib/supportFaqProgressDepthContract.test.ts",
     "apps/web/src/lib/cmosNetworkSupportFaqContract.test.ts",
     "apps/web/src/lib/coachFirstFailLawContract.test.ts",
+    "apps/web/src/lib/supportFaqSoftlockDepthContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

@@ -16,6 +16,21 @@ const KEYS = [
   "coach.buildFirst",
   "coach.budgetBroke",
   "coach.labelPins",
+  "coach.muxSelect",
+  "coach.codeAnd",
+  "coach.setupHold",
+  "coach.handshake",
+  "coach.cmosNand",
+  "coach.rv32iBuild",
+  "coach.genericFail",
+  "coach.failVectorTip",
+  "coach.placeSeed",
+  "coach.gate1Boss",
+  "coach.blinkBackward",
+  "coach.fullAdd",
+  "coach.rule.addStamp",
+  "coach.widthTitle",
+  "coach.widthBody",
 ] as const;
 
 describe("first-fail coaches lead with Law/Lei on Living Device", () => {
@@ -27,6 +42,13 @@ describe("first-fail coaches lead with Law/Lei on Living Device", () => {
       expect(pt, key).toMatch(/^Lei:/);
       expect(en, key).toMatch(/Living Device/);
       expect(pt, key).toMatch(/Dispositivo Vivo/);
+      // calm PT wire phrasing
+      expect(pt, key).not.toMatch(/W pino/);
+      expect(pt, key).not.toMatch(/\bI\/O\b/);
+      expect(pt, key).not.toMatch(/\bem Gates\b/);
     }
+    expect(t("coach.andBuild", "pt-BR")).toMatch(/placa|pino a pino|atalho W/i);
+    expect(t("coach.halfAdd", "pt-BR")).toMatch(/vai-um|Carry/i);
+    expect(t("coach.rv32iBuild", "pt-BR")).toMatch(/banco de regs|lab central/i);
   });
 });

@@ -38,7 +38,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "softlock",
     q: "Board empty or mission stuck on Living Device?",
-    a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Use the mission coach (one-click textbook/CODE) or Restore seed from Mission. Softlock reset resumes the correct MIT lab beat on this device — not a skill skip. Export a backup first.",
+    a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Use the MIT lab beat coach (one-click textbook/CODE) or Restore seed from Mission. Softlock reset is last resort and can clear progress rows — export a Settings backup first. Support FAQ → Test structure if fails name a pin law you have not sealed yet.",
   },
   {
     id: "testStructure",
@@ -113,7 +113,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   softlock: {
     q: "Placa vazia ou missão travada no Dispositivo Vivo?",
-    a: "Olhe o Dispositivo Vivo primeiro — tecido escuro costuma ser sim desligada ou fios faltando. Use o coach da missão (textbook/CODE em um clique) ou restaure a placa inicial na Missão. O reinício da trava/softlock retoma a batida MIT certa neste aparelho — não é atalho de habilidade. Exporte um backup antes.",
+    a: "Olhe o Dispositivo Vivo primeiro — tecido apagado costuma ser sim desligada ou fios faltando. Use o coach do lab beat MIT (texto/CODE num clique) ou Restaurar semente / placa inicial na Missão. Reset de trava/softlock é último recurso e pode limpar progresso — exporte backup em Ajustes antes. FAQ de Suporte → Estrutura de teste se as falhas nomearem uma lei de pino que você ainda não selou.",
   },
   testStructure: {
     q: "Travado em Testar estrutura no Dispositivo Vivo?",
