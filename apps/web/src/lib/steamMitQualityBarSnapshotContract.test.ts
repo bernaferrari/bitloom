@@ -13,7 +13,7 @@ describe("STEAM_MIT quality bar snapshot honesty", () => {
     expect(doc).toMatch(/readyForNinetyPlusClaim/);
     expect(doc).toMatch(/false/);
     expect(doc).toMatch(/9[0-9]\d\+|1[0-9]{3}\+/);
-    expect(doc).toMatch(/1[6-9][0-9]\d\+/);
+    expect(doc).toMatch(/1[6-9][0-9]\d\+|20\d{2}\+/);
     expect(doc).toMatch(/[4-6]\d{2}\+/); // stranger-quality pack floor
     expect(doc).toMatch(/38\/38/);
     expect(doc).toMatch(/69\/69|61\/61/); // foundry tip coverage floor
