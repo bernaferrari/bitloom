@@ -709,6 +709,7 @@ try {
     "apps/web/src/lib/predictMissionPanelCopyContract.test.ts",
     "apps/web/src/lib/stuckFailPredictNextMissionContract.test.ts",
     "apps/web/src/lib/pathChoiceMissionCopyContract.test.ts",
+    "apps/web/src/lib/gate1BossMissionCopyContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

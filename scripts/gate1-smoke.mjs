@@ -348,6 +348,7 @@ const tests = [
   "src/lib/predictMissionPanelCopyContract.test.ts",
   "src/lib/stuckFailPredictNextMissionContract.test.ts",
   "src/lib/pathChoiceMissionCopyContract.test.ts",
+  "src/lib/gate1BossMissionCopyContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
