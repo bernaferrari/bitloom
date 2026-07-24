@@ -3210,7 +3210,7 @@ const PRACTICE_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     domainId: "fsm",
     bankId: "prac.t_exc",
     prompt: "How is T computed from present Q and next Q+?",
-    keyPhrases: ["t", "xor", "q", "q+", "toggle"],
+    keyPhrases: ["toggle", "excitation", "t=1", "flip bit", "xor"],
     minPhrases: 2,
     difficulty: 2,
   },
@@ -4873,7 +4873,7 @@ const PRACTICE_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     domainId: "boolean_algebra",
     bankId: "prac.xor_tt",
     prompt: "Write the truth table for Y = A XOR B in one line (AB→Y for 00,01,10,11).",
-    keyPhrases: ["0", "1", "xor"],
+    keyPhrases: ["different", "same", "parity", "exclusive", "truth table"],
     minPhrases: 2,
     difficulty: 1,
   },
@@ -5638,7 +5638,7 @@ const PRACTICE_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     domainId: "combinational_hdl",
     bankId: "prac.mux_bool",
     prompt: "A 2:1 mux: write Y in terms of S, A, B (Boolean).",
-    keyPhrases: ["s", "a", "b", "or", "and", "not"],
+    keyPhrases: ["select line", "data a", "data b", "and-or", "boolean mux"],
     minPhrases: 2,
     difficulty: 2,
   },
@@ -5655,7 +5655,7 @@ const PRACTICE_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     domainId: "boolean_algebra",
     bankId: "prac.mux_expr",
     prompt: "Write Y for a 2:1 mux as a Boolean expression in A, B, S (S selects B when 1).",
-    keyPhrases: ["s", "a", "b", "and", "or", "not", "¬", "y"],
+    keyPhrases: ["select", "and-or", "not s", "data a", "data b", "mux equation"],
     minPhrases: 3,
     difficulty: 2,
   },
@@ -5804,7 +5804,7 @@ const PRACTICE_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     domainId: "boolean_algebra",
     bankId: "prac.dual_fn",
     prompt: "How is the dual of a Boolean expression obtained from +/* and constants?",
-    keyPhrases: ["dual", "and", "or", "0", "1"],
+    keyPhrases: ["dual", "and-or swap", "de morgan", "0/1 swap", "duality"],
     minPhrases: 2,
     difficulty: 2,
   },
@@ -12603,7 +12603,7 @@ const PRACTICE_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     domainId: "boolean_algebra",
     bankId: "prac.majority",
     prompt: "Write majority(A,B,C) as a sum-of-products (three product terms).",
-    keyPhrases: ["ab", "ac", "bc", "or", "+", "majority", "and"],
+    keyPhrases: ["a and b", "a and c", "b and c", "majority", "sum-of-products"],
     minPhrases: 3,
     difficulty: 2,
   },
@@ -12620,7 +12620,7 @@ const PRACTICE_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     domainId: "combinational_hdl",
     bankId: "prac.mux_alu",
     prompt: "1-bit ALU: write a Boolean expression for Y = OP ? (A OR B) : (A XOR B).",
-    keyPhrases: ["op", "xor", "or", "mux", "a", "b", "and", "not", "select"],
+    keyPhrases: ["op select", "xor lane", "or lane", "mux", "bit slice"],
     minPhrases: 3,
     difficulty: 2,
   },
@@ -13012,7 +13012,7 @@ const PRACTICE_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     domainId: "microarchitecture",
     bankId: "prac.five_stage",
     prompt: "Name the five classic RISC pipeline stages in order.",
-    keyPhrases: ["if", "id", "ex", "mem", "wb"],
+    keyPhrases: ["instruction fetch", "decode", "execute", "memory", "writeback"],
     minPhrases: 2,
     difficulty: 1,
   },
@@ -13827,7 +13827,7 @@ const HELD_OUT: QuizItem[] = [
     domainId: "combinational_hdl",
     prompt:
       "HELD-OUT (combo): A 1-bit ALU bit computes Y = OP ? B : (A\u2295B). Write Y as a Boolean expression in A,B,OP. Name one bug if OP is left floating.",
-    keyPhrases: ["op", "mux", "xor", "b", "a", "or", "and", "not", "float", "x", "select", "y"],
+    keyPhrases: ["op select", "mux", "xor lane", "pass-b", "float", "select"],
     minPhrases: 3,
     heldOut: true,
     difficulty: 2,
@@ -32446,14 +32446,30 @@ export function scorePathHeldOut(
 }
 
 
+/** Drop single-letter / glue tokens so oral banks cannot freepass on "or and mux". */
+export function quizEligiblePhrases(phrases: string[]): string[] {
+  return phrases.filter((p) => {
+    const t = p.trim().toLowerCase();
+    if (!t) return false;
+    if (t.length < 2) return false;
+    if (/^(or|and|not|xor|mux|alu|cpi|sop|op|ex|mem|wb|pc|if|id|a|b|s|y|q|t|0|1|\+|¬)$/i.test(t))
+      return false;
+    return true;
+  });
+}
+
 export function scoreQuizAnswer(
   item: QuizItem,
   answer: string,
 ): { ok: boolean; score: number; hits: string[] } {
   const text = answer.toLowerCase();
-  const hits = item.keyPhrases.filter((p) => text.includes(p.toLowerCase()));
-  const score = item.keyPhrases.length ? hits.length / item.keyPhrases.length : 0;
-  return { ok: hits.length >= item.minPhrases, score, hits };
+  const eligible = quizEligiblePhrases(item.keyPhrases);
+  // Fall back to raw list only if the bank entry is entirely glue (should not ship).
+  const pool = eligible.length > 0 ? eligible : item.keyPhrases;
+  const hits = pool.filter((p) => text.includes(p.toLowerCase()));
+  const need = Math.min(item.minPhrases, pool.length);
+  const score = pool.length ? hits.length / pool.length : 0;
+  return { ok: hits.length >= need, score, hits };
 }
 
 export type ExamResult = {

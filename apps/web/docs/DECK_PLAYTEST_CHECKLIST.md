@@ -12,7 +12,7 @@ node scripts/steam-readiness.mjs
 ```
 
 Expect:
-- gate1 smoke exit 0 (currently ~1133 files / ~1884 tests — floors rise)
+- gate1 smoke exit 0 (currently ~1134 files / ~1887 tests — floors rise)
 - readiness: `foundry tip coverage (see readiness OK)` (or current mission count) in OK
 - readiness: `lab coaches locale-complete (living spine locked; 40+ path coaches)` (or current coach count) in OK
 - readiness: `stranger-quality contracts + livingSpineCoachCoverageContract + livingPathEmptyFreepassContract + livingSpineFailCoachContract + codeLabBodyFreepassContract` pack all present
