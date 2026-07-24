@@ -43,7 +43,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "testStructure",
     q: "Stuck on Test structure on Living Device?",
-    a: "Predict first — lock the first row, then Test structure. Fail toasts name the MIT coach (majority CODE, one-hot SAFE, ripple add, forwarding…). Fix that pin or law on Living Device lamps, then re-test the same row. Why probes explain drivers after a fail. Over-budget fails are physics, not FOMO — trim gates or Make Chip a reusable slice. Four-state honesty: 0/1 driven, X=fight, Z=silence. Support FAQ → softlock if the board looks empty. Law: one failing row is enough.",
+    a: "Predict first — lock the first row, then Test structure. Fail toasts name the MIT coach (mission) and Why on the miss. One failing row is enough to learn; over-budget width is a Make Chip invitation, not a fail wall. Living Device lamps stay the truth after Test. Softlock rescue and Restore seed stay available if the board sticks. Support FAQ stays open mid-lab. Four-state lamps (0/1/X/Z) stay honest — X=fight, Z=silence. Law: one honest row beats a green wash.",
   },
   {
     id: "progress",
@@ -68,7 +68,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "mit",
     q: "Is this official MIT software on Living Device?",
-    a: "No. Signal Foundry aligns with public 6.1910-style topics on Living Device labs — combinational laws, sequential timing, memory hierarchy ideas, and a small CPU path. Loop: Predict → Test structure → Why on nets → Make Chip when the law is reusable. Not MIT credit, endorsement, or partnership. Coaches lead with the law before the fix step. Edge step and budget coaches teach setup/hold and area as real physics. Four-state logic (0/1/X/Z) is part of the honesty contract.",
+    a: "No. Not MIT problem sets. Signal Foundry aligns with public 6.1910-style topics on Living Device labs — combinational laws, sequential timing (setup/hold), hierarchy/Make Chip, and Predict → Test honesty — not a copy of MIT problem sets. Fail maps name domains to re-lab; transfer quizzes check depth later. Softlock escape and Support FAQ stay available. Four-state X=fight / Z=silence still apply. Law: MIT-aligned laws, original boards.",
   },
   {
     id: "pathChoice",
@@ -83,7 +83,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "language",
     q: "How do I switch to Portuguese on Living Device?",
-    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device chrome, exam copy, Deck tips, AI/Logisim import copy, and this FAQ follow the locale — switch anytime without wiping progress or sealed chips. Reopen Support FAQ after switching to reread answers in the new language. Mission progress stays on the same profile. Law-first coaches (Law:/Lei:) stay aligned across locales. Four-state and assert tips localize with the same MIT honesty.",
+    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device tips, and Support FAQ switch together on the same profile. Sealed chips and progress stay. Law: and Support FAQ phrasing stay aligned with the locale — Lei: and FAQ de Suporte in pt-BR. Path labels and ofício wording follow the same switch. Four-state and Predict → Test copy switch with the tongue. Law: same profile, same fabric, switched tongue.",
   },
   {
     id: "ai",
@@ -117,7 +117,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   testStructure: {
     q: "Travado em Testar estrutura no Dispositivo Vivo?",
-    a: "Preveja primeiro — trave a primeira linha, depois Teste estrutura. Toasts de falha nomeiam o coach MIT (CODE de maioria, SAFE one-hot, soma ripple, encaminhamento…). Corrija esse pino ou lei nas lâmpadas do Dispositivo Vivo e re-teste a mesma linha. Por quê? explica drivers após falha. Falhas de orçamento são física, não FOMO — corte portas ou Make Chip numa fatia reutilizável. Honestidade de quatro estados: 0/1 dirigidos, X=briga, Z=silêncio. FAQ de Suporte → trava se a placa parecer vazia. Lei: uma linha que falha basta.",
+    a: "Prever primeiro — trave a primeira linha, depois Teste estrutura. Toasts de falha nomeiam o coach MIT (missão) e Por quê? no erro. Uma linha falhando basta para aprender; largura acima do orçamento é convite Make Chip, não parede de falha. Lâmpadas do Dispositivo Vivo continuam a verdade após o Teste. Resgate de softlock e Restaurar placa inicial ficam disponíveis se a placa travar. O FAQ de Suporte fica aberto no meio do lab. Lâmpadas de quatro estados (0/1/X/Z) ficam honestas — X=briga, Z=silêncio. Lei: uma linha honesta vence um verde lavado.",
   },
   progress: {
     q: "Progresso sumiu no Dispositivo Vivo?",
@@ -137,7 +137,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   mit: {
     q: "Isto é software oficial do MIT no Dispositivo Vivo?",
-    a: "Não. A Signal Foundry alinha tópicos no estilo público 6.1910 nos labs do Dispositivo Vivo — leis combinacionais, timing sequencial, ideias de hierarquia de memória e um caminho de CPU pequeno. Loop: Prever → Estrutura de teste → Por quê? nas redes → Make Chip quando a lei for reutilizável. Não é crédito, endosso ou parceria do MIT. Coaches começam pela lei antes do passo de correção. Passo de borda e coaches de orçamento ensinam setup/hold e área como física real. Lógica de quatro estados (0/1/X/Z) faz parte do contrato de honestidade.",
+    a: "Não. Não é lista MIT. O Signal Foundry alinha com tópicos públicos estilo 6.1910 nos labs do Dispositivo Vivo — leis combinacionais, timing sequencial (setup/hold), hierarquia/Make Chip e honestidade Prever → Testar — não é cópia de listas MIT. Mapas de falha nomeiam domínios para re-lab; quizzes de transferência checam profundidade depois. Escape de softlock e FAQ de Suporte ficam disponíveis. Quatro estados X=briga / Z=silêncio ainda valem. Lei: leis alinhadas ao MIT, placas originais.",
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",
@@ -149,7 +149,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",
-    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, cromo do Dispositivo Vivo, textos de exame, dicas Deck, textos de IA/importação Logisim e este FAQ seguem o idioma — troque a qualquer hora sem apagar progresso ou chips selados. Reabra o FAQ de Suporte depois de trocar para reler as respostas no novo idioma. O progresso da missão fica no mesmo perfil. Coaches Lei: (Law:) ficam alinhados entre idiomas. Dicas de quatro estados e assert localizam com a mesma honestidade MIT.",
+    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, dicas do Dispositivo Vivo e FAQ de Suporte trocam juntos no mesmo perfil. Chips selados e progresso ficam. Lei: e o FAQ de Suporte acompanham o idioma — Law: e Support FAQ em inglês. Rótulos de caminho e ofício seguem a mesma troca. Quatro estados e Prever → Testar trocam com a língua. Lei: mesmo perfil, mesmo tecido, língua trocada.",
   },
   ai: {
     q: "IA é permitida nos labs do Dispositivo Vivo?",
