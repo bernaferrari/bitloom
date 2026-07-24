@@ -128,6 +128,7 @@ export type MessageKey =
   | "stage.requiredTip"
   | "stage.requiredSupport"
   | "stage.labCoachSupport"
+  | "stage.narrativeSupport"
   | "code.tip"
   | "analytics.tip"
   | "analytics.crashLogTip"
@@ -1956,6 +1957,7 @@ const en: Record<MessageKey, string> = {
   "stage.requiredTip": 'Tap a chip to open that lab on Living Device. Stage unlock waits on these — electives can wait.',
   "stage.requiredSupport": "Support FAQ · required stage labs on Living Device",
   "stage.labCoachSupport": "Support FAQ · stage coach on Living Device",
+  "stage.narrativeSupport": "Support FAQ · stage story on Living Device",
   "analytics.tip": 'Local telemetry only — playtime, clears, crashes on this device. Nothing uploads. Softlocks? Home → Support FAQ. Not a leaderboard.',
   "analytics.crashLogTip": 'On-device ring buffer. Share only if you file a bug. Softlock rescue: Home/Settings → Support FAQ. Steam never auto-uploads.',
   "home.steamLabel": 'STEAM',
@@ -3857,6 +3859,7 @@ const ptBR: Record<MessageKey, string> = {
   "stage.requiredTip": "Toque num chip para abrir esse lab no Dispositivo Vivo. O desbloqueio do estágio espera estes — eletivas podem esperar.",
   "stage.requiredSupport": "FAQ de Suporte · labs obrigatórios do estágio no Dispositivo Vivo",
   "stage.labCoachSupport": "FAQ de Suporte · coach de estágio no Dispositivo Vivo",
+  "stage.narrativeSupport": "FAQ de Suporte · história do estágio no Dispositivo Vivo",
   "analytics.tip": "Telemetria só local — tempo, clears e crashes neste dispositivo. Nada sobe. Trava/softlock? Início → FAQ de Suporte. Não é ranking.",
   "analytics.crashLogTip": "Buffer circular no dispositivo. Compartilhe só se abrir um bug. Resgate de trava/softlock: Início/Ajustes → FAQ de Suporte. Steam nunca faz upload automático.",
   "home.steamLabel": "STEAM",

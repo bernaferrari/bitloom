@@ -15192,6 +15192,32 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     {stageCopy(stageProgressSummary(completedMissions(), localeId()).current!.id, localeId(), stageProgressSummary(completedMissions(), localeId()).current!).narrative}
                   </p>
                 </Show>
+                <Show when={stageProgressSummary(completedMissions(), localeId()).current}>
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--xs mt-1 w-full"
+                    data-stage-narrative-support-faq
+                    onClick={() => {
+                      setSettingsSupportOpen(true);
+                      setSettingsOpen(true);
+                      setStatus(t("status.openSupportFaq", localeId()));
+                      queueMicrotask(() => {
+                        try {
+                          document
+                            .querySelector<HTMLElement>("[data-settings-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                          document
+                            .querySelector<HTMLElement>('[data-support-faq="progress"]')
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      });
+                    }}
+                  >
+                    {t("stage.narrativeSupport", localeId())}
+                  </button>
+                </Show>
                 <Show when={stageProgressSummary(completedMissions(), localeId()).current?.id === "sequential"}>
                   <p class="mt-1 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[10px] leading-snug text-amber-50/95" data-seq-lab-coach title={t("coach.seqTitle", localeId())}>
                     {t("coach.seqBody", localeId())}
