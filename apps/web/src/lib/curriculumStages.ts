@@ -383,21 +383,22 @@ export function spineProgressLine(
     opts?.certificationComplete === true ||
     certDone >= certTotal;
   const loc = (opts?.locale ?? "en") as "en" | "pt-BR";
+  const board = loc === "pt-BR" ? "Dispositivo Vivo" : "Living Device";
   if (!certDoneAll) {
     return loc === "pt-BR"
-      ? `Cert ${certDone}/${certTotal} · termine Gate-1 antes dos labs`
-      : `Cert ${certDone}/${certTotal} · finish Gate-1 before lab stages`;
+      ? `Cert ${certDone}/${certTotal} · termine Gate-1 antes dos labs · ${board}`
+      : `Cert ${certDone}/${certTotal} · finish Gate-1 before lab stages · ${board}`;
   }
   const s = stageProgressSummary(completed, loc);
   if (!s.current) {
     return loc === "pt-BR"
-      ? `Cert ${certDone}/${certTotal} · Estágios concluídos`
-      : `Cert ${certDone}/${certTotal} · Stages complete`;
+      ? `Cert ${certDone}/${certTotal} · Estágios concluídos · ${board}`
+      : `Cert ${certDone}/${certTotal} · Stages complete · ${board}`;
   }
   const n = CURRICULUM_STAGES.length;
   return loc === "pt-BR"
-    ? `Cert ${certDone}/${certTotal} · Estágio ${s.current.index}/${n} · ${s.currentRequiredDone}/${s.currentRequiredTotal} obrigatórios`
-    : `Cert ${certDone}/${certTotal} · Stage ${s.current.index}/${n} · ${s.currentRequiredDone}/${s.currentRequiredTotal} required`;
+    ? `Cert ${certDone}/${certTotal} · Estágio ${s.current.index}/${n} · ${s.currentRequiredDone}/${s.currentRequiredTotal} obrigatórios · ${board}`
+    : `Cert ${certDone}/${certTotal} · Stage ${s.current.index}/${n} · ${s.currentRequiredDone}/${s.currentRequiredTotal} required · ${board}`;
 }
 
 /** Next incomplete lab-path step for the current stage, or null if done/none. */
