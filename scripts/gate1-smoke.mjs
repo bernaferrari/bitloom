@@ -360,6 +360,7 @@ const tests = [
   "src/lib/emptyThinkingMissionContract.test.ts",
   "src/lib/steamReadinessQualityBarFloorContract.test.ts",
   "src/lib/pathMissionEixoArchContract.test.ts",
+  "src/lib/failOverBudgetLivingContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
