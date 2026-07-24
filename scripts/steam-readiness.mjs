@@ -833,6 +833,8 @@ try {
     "apps/web/src/lib/supportFaqFactoryHierarchyProgressExamDepthContract.test.ts",
     "apps/web/src/lib/importPredictXzLawPrefixContract.test.ts",
     "apps/web/src/lib/makeChipAssistCoachLawPrefixContract.test.ts",
+    "apps/web/src/lib/supportFaqSoftlockPathAiEndgameDepthContract.test.ts",
+    "apps/web/src/lib/stampSelectSimShareLawPrefixContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

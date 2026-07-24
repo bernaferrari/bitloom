@@ -38,7 +38,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "softlock",
     q: "Board empty or mission stuck on Living Device?",
-    a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Use the MIT lab beat coach (one-click textbook/CODE) or Restore seed from Mission. Softlock reset is last resort and can clear progress rows — export a Settings backup first. Support FAQ → Test structure if fails name a pin law you have not sealed yet. Three identical fails open the stuck kicker with the same rescue path. Law: rescue before rage — coach, seed, path, then reset.",
+    a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Use the MIT coach, Restore seed from Mission, or Softlock escape in Settings after you export a backup. Softlock reset clears mission/campaign progress on this device so you can resume the correct MIT lab beat — not a cloud wipe. Prefer Support FAQ rescue before reset. Predict → Test still applies after restore. Export again after a clean clear. Law: escape the trap, keep the law.",
   },
   {
     id: "testStructure",
@@ -73,7 +73,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "pathChoice",
     q: "What happens after the Gate-1 exam on Living Device?",
-    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — not a permanent lock. Path transfer quizzes and delayed retrieval check the new depth; Support FAQ on Home stays if the rail feels empty after Gate-1. You can switch paths later without wiping sealed chips. Keep Predict → Test habits on every new lab, and Make Chip when a law is reusable. Stamp inventory after seal when you want width without redraw. Law: path choice is depth, not a wall.",
+    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — not a permanent lock-out of other paths. You can change later from Home / path picker; sealed chips and spine progress stay. Path choice is curriculum depth, not a paywall. Hardline still means Predict first on that path's labs. Support FAQ stays available on every path. Four-state lamps and Make Chip stamps still apply after you switch. Law: path is depth, not a wall.",
   },
   {
     id: "achievements",
@@ -88,7 +88,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "ai",
     q: "Is AI allowed on Living Device labs?",
-    a: "AI assist is optional and off on hardline / exam paths. When enabled, the agent only uses typed tools on a sandbox proposal — never raw project JSON. Review the semantic diff, then Accept or Reject; apply is an explicit Living Device undoable transaction. Prefer Predict → Test → Why first so the law sticks. Support FAQ → Test structure if the agent draft confuses the board. Reject keeps the Living Device unchanged. Law: AI drafts; you still own the sealed law.",
+    a: "AI assist is optional and off on hardline / exam paths. When enabled, the agent only uses typed tools on a sandbox proposal — never raw project JSON under normal operation. AI drafts; sealed law stays yours after review. You review a semantic circuit diff, then accept all, accept selected, revise, or reject. Accepted changes apply as a labeled undoable transaction on Living Device. Compile + relevant tests should run before you trust lamps. Ghost components stay reviewable until accept. Law: agent proposes; you accept on lamps.",
   },
   {
     id: "logisim",
@@ -98,7 +98,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "emptyEndgame",
     q: "Spine done — now what on Living Device?",
-    a: "Teaching spine done is not the end — electives, architecture, free play, and Make Chip stay open on Living Device. Empty endgame kills reviews; pick a path or elective when ready. Support FAQ → path choice if free-play feels blank. Export a backup before long free-play sessions, and keep Predict → Test habits so sealed chips stay honest. Factory pressure is optional scale, not a fail wall. Law: free play still has physics — First light remains the MIT loop entry.",
+    a: "Teaching spine done is not the end — electives, architecture, free play, and Make Chip stamps stay open. Living Device factory still runs; Demand Dial is optional pressure / optional scale. First light and free-play physics entry stay available after spine clear. Transfer quizzes and delayed retrieval check depth later. Export a backup before long free-play campaigns. Softlock escape remains in Settings if a lab strand sticks. Achievements stay mastery-mapped, not loot. Support FAQ stays open for path choice and rescue. Law: spine complete opens the factory, not a credits wall.",
   },
 ];
 
@@ -113,7 +113,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   softlock: {
     q: "Placa vazia ou missão travada no Dispositivo Vivo?",
-    a: "Olhe o Dispositivo Vivo primeiro — tecido apagado costuma ser sim desligada ou fios faltando. Use o coach do lab beat MIT (texto/CODE num clique) ou Restaurar semente / placa inicial na Missão. Reinício de trava/softlock é último recurso e pode limpar progresso — exporte backup em Ajustes antes. FAQ de Suporte → Estrutura de teste se as falhas nomearem uma lei de pino que você ainda não selou. Três falhas idênticas abrem o kicker de trava com o mesmo caminho de resgate. Lei: resgate antes da raiva — coach, placa inicial, caminho, depois reinício.",
+    a: "Olhe o Dispositivo Vivo primeiro — tecido escuro costuma ser sim desligado ou fios faltando. Use o coach MIT, Restaurar placa inicial na Missão, ou Escape de softlock/trava em Ajustes depois de exportar backup. O reinício de softlock limpa progresso de missão/campanha neste aparelho para você retomar o batimento correto do lab MIT — não é wipe na nuvem. Prefira o resgate do FAQ de Suporte antes do reset. Prever → Testar ainda vale após restaurar. Exporte de novo depois de um clear limpo. Lei: escape a armadilha, mantenha a lei.",
   },
   testStructure: {
     q: "Travado em Testar estrutura no Dispositivo Vivo?",
@@ -141,7 +141,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",
-    a: "Escolha um caminho de arquitetura (ou ofício lógico). Aprofunda labs no Dispositivo Vivo — não é trava permanente. Quizzes de transferência e recuperação espaçada checam a nova profundidade; o FAQ de Suporte no Início continua se o trilho parecer vazio após Gate-1. Dá para trocar de caminho depois sem apagar chips selados. Mantenha Prever → Testar em cada lab novo, e Make Chip quando a lei for reutilizável. Carimbe do inventário depois de selar quando quiser largura sem redesenhar. Lei: escolha de caminho é profundidade, não parede.",
+    a: "Escolha um caminho de arquitetura (ou ofício lógico). Ele aprofunda labs do Dispositivo Vivo — não é trava permanente dos outros caminhos. Dá para mudar depois no Início / seletor de caminho; chips selados e progresso do eixo ficam. Escolha de caminho é profundidade de currículo, não paywall. Rígido ainda significa Prever primeiro nos labs daquele caminho. O FAQ de Suporte fica disponível em todo caminho. Lâmpadas de quatro estados e carimbos Make Chip ainda valem depois de trocar. Lei: caminho é profundidade, não parede.",
   },
   achievements: {
     q: "Conquistas precisam da Steam online no Dispositivo Vivo?",
@@ -153,7 +153,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   ai: {
     q: "IA é permitida nos labs do Dispositivo Vivo?",
-    a: "Assistente de IA é opcional e fica desligado em caminho rígido / exame. Quando ativo, o agente só usa ferramentas tipadas numa proposta isolada — nunca JSON bruto do projeto. Revise o diff semântico e Aceite ou Rejeite; aplicar é transação explícita e desfazível no Dispositivo Vivo. Prefira Prever → Testar → Por quê? primeiro para a lei grudar. FAQ de Suporte → Estrutura de teste se o rascunho da IA confundir a placa. Rejeitar mantém o Dispositivo Vivo inalterado. Lei: a IA rascunha; você ainda dona a lei selada.",
+    a: "Assistência de IA é opcional e fica off em caminhos rígidos / exame. Quando ligada, o agente só usa ferramentas tipadas numa proposta isolada — nunca JSON cru do projeto no fluxo normal. A IA rascunha; a lei selada continua sua após a revisão. Você revisa um diff semântico do circuito e aceita tudo, aceita selecionados, revisa ou rejeita. Mudanças aceitas aplicam como transação rotulada desfazível no Dispositivo Vivo. Compile + testes relevantes devem rodar antes de confiar nas lâmpadas. Componentes fantasma ficam revisáveis até aceitar. Lei: o agente propõe; você aceita nas lâmpadas.",
   },
   logisim: {
     q: "Posso importar circuitos Logisim no Dispositivo Vivo?",
@@ -161,7 +161,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora no Dispositivo Vivo?",
-    a: "Trilha de ensino concluída não é o fim — eletivas, arquitetura, jogo livre e Make Chip ficam abertos no Dispositivo Vivo. Fim vazio mata avaliações; escolha uma trilha ou eletiva quando quiser. FAQ de Suporte → escolha de trilha se o jogo livre parecer em branco. Exporte backup antes de sessões longas e mantenha Prever → Testar para chips selados ficarem honestos. Pressão de fábrica é escala opcional, não parede de falha. Lei: jogo livre ainda tem física — Primeira luz continua a entrada do loop MIT.",
+    a: "Eixo de ensino concluído não é o fim — eletivas, arquitetura, free play e carimbos Make Chip ficam abertos. A fábrica do Dispositivo Vivo ainda roda; o seletor de demanda é pressão opcional / escala opcional. Primeira luz e entrada de física em free play ficam disponíveis após limpar o eixo. Quizzes de transferência e recuperação espaçada checam profundidade depois. Exporte backup antes de campanhas longas de free play. Escape de softlock continua em Ajustes se um fio de lab travar. Conquistas seguem mapeadas à maestria, não loot. O FAQ de Suporte fica aberto para escolha de caminho e resgate. Lei: eixo completo abre a fábrica, não uma parede de créditos.",
   },
 };
 
