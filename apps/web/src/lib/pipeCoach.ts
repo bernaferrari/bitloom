@@ -210,11 +210,24 @@ export function isPipeCoachMission(missionId: string | null | undefined): boolea
   if (!missionId) return false;
   return (
     missionId === "sf.pipe-hazard" ||
+    missionId === "sf.forward-mux" ||
+    missionId === "sf.load-use-stall" ||
     missionId === "sf.cpi-reflect" ||
     missionId === "sf.datapath1" ||
     missionId === "sf.branch-pc" ||
-    missionId === "sf.datapath"
+    missionId === "sf.datapath" ||
+    missionId === "sf.path-synth"
   );
+}
+
+
+/** Prefer the coach strip that matches the open lab. */
+export function preferredPipeScenario(missionId: string | null | undefined): PipeScenarioId {
+  if (missionId === "sf.load-use-stall") return "load_use";
+  if (missionId === "sf.forward-mux") return "alu_raw";
+  if (missionId === "sf.branch-pc") return "branch";
+  if (missionId === "sf.pipe-hazard") return "load_use";
+  return "alu_raw";
 }
 
 export function nextPipeScenario(cur: PipeScenarioId): PipeScenarioId {

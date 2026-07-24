@@ -1176,6 +1176,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     budget: { maxGates: 6, maxArea: 24 },
     hint: "2:1 mux: A=RF (regfile), B=EX (ALU/MEM result), S=FWD. Load-use may still need a bubble · Living Device.",
     reward: "Forward path unlocked",
+    relatedIds: ["sf.pipe-hazard", "sf.load-use-stall", "sf.alu-or", "sf.cpi-reflect"],
   },
 
   
@@ -1208,6 +1209,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     budget: { maxGates: 4, maxArea: 16 },
     hint: "AND the hazard: LOAD from MEM-stage lw, USE when next inst needs rt · Living Device lamps are the interlock.",
     reward: "Load-use interlock unlocked",
+    relatedIds: ["sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect", "sf.branch-pc"],
   },
 
   {
@@ -1769,6 +1771,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     budget: { maxGates: 6, maxArea: 24 },
     hint: "2:1 mux: A=PC4, B=TGT, S=TAKEN. Control hazard = wrong NEXT until resolve · Living Device.",
     reward: "Branch PC unlocked",
+    relatedIds: ["sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.datapath1"],
   },
 
   {
@@ -1956,6 +1959,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
     hint: "Three short answers — structure, timing, pipeline · Living Device.",
     reward: "Path synthesis cleared",
+    relatedIds: ["sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.cpi-reflect"],
   },
 
   {
@@ -2445,6 +2449,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
     hint: "Load data arrives late in MEM; EX needs it earlier. Branches redirect PC after resolve · Living Device.",
     reward: "Hazard literacy unlocked",
+    relatedIds: ["sf.forward-mux", "sf.load-use-stall", "sf.branch-pc", "sf.cpi-reflect"],
   },
   {
     id: "sf.rv-decode",

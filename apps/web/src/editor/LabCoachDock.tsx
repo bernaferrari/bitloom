@@ -177,12 +177,7 @@ import {
   nextPathSynth,
   type PathSynthId,
 } from "../lib/pathSynthCoach";
-import {
-  buildPipeSnapshot,
-  isPipeCoachMission,
-  nextPipeScenario,
-  type PipeScenarioId,
-} from "../lib/pipeCoach";
+import { buildPipeSnapshot, isPipeCoachMission, nextPipeScenario, preferredPipeScenario, type PipeScenarioId } from "../lib/pipeCoach";
 import {
   buildPriSnap,
   isPriEncCoachMission,
@@ -724,7 +719,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
       const w = defaultWidthForMission(id);
       setBits(valueToBits(0, w));
     }
-    if (isPipeCoachMission(id)) setPipeScenario("load_use");
+    if (isPipeCoachMission(id)) setPipeScenario(preferredPipeScenario(id));
     if (isFsmCoachMission(id)) {
       const m = machineForMission(id);
       if (m) setFsmState(initialFsmState(m));
