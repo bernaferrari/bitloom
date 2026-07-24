@@ -677,6 +677,7 @@ try {
     "apps/web/src/lib/supportFaqSoftlockBeatContract.test.ts",
     "apps/web/src/lib/stuckLabBeatCoachContract.test.ts",
     "apps/web/src/lib/labPathBlueprintRigorContract.test.ts",
+    "apps/web/src/lib/storePageReadinessFloorsContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
     "apps/web/src/lib/srNorSpineContract.test.ts",
