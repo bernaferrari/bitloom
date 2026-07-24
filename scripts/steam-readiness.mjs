@@ -873,6 +873,8 @@ try {
     "apps/web/src/lib/climbLabsReadinessSteamLawPrefixContract.test.ts",
     "apps/web/src/lib/supportFaqExamCrashHeldoutDepthContract.test.ts",
     "apps/web/src/lib/pathUnlockIsaQuizFactoryLawPrefixContract.test.ts",
+    "apps/web/src/lib/supportFaqLanguageDeckPostCertDepthContract.test.ts",
+    "apps/web/src/lib/dockClearCoreSingleLawPrefixContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
