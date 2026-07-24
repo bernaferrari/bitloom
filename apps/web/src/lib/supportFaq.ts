@@ -13,7 +13,8 @@ export type SupportFaqId =
   | "pathChoice"
   | "achievements"
   | "language"
-  | "factory";
+  | "factory"
+  | "hierarchy";
 
 export type SupportFaqItem = {
   id: SupportFaqId;
@@ -26,6 +27,11 @@ const EN: SupportFaqItem[] = [
     id: "factory",
     q: "What are Living Device, Demand Dial, and Make Chip?",
     a: "Living Device shows your board lamps as a display fabric. Demand Dial is optional pressure (empty sockets can look starved — invitation to scale, not a FOMO timer). Make Chip seals a working region into a reusable chip and arms stamp when you want width. After stamp, Wire connects ports so lamps light; double-click / Open chip guts edits the black box; Up returns to the parent fabric.",
+  },
+  {
+    id: "hierarchy",
+    q: "Hierarchy or flat-gate wall on Living Device?",
+    a: "That is MIT abstraction pressure, not a fail timer. Select a working slice → Make Chip → stamp instances when you want width; place sealed chips on the board if the job asks for modules. Wire ports so Living Device lamps light; open guts / Up for the black box. Optional Demand Dial can starve sockets — invitation to scale, not FOMO. Support FAQ → factory for the full loop.",
   },
   {
     id: "softlock",
@@ -88,6 +94,10 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   factory: {
     q: "O que são Dispositivo Vivo, demanda e Make Chip?",
     a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. O seletor de demanda é pressão opcional (soquetes vazios podem parecer famintos — convite a escalar, não timer de FOMO). Make Chip sela uma região que funciona num chip reutilizável e arma o carimbo quando quiser largura. Depois do carimbo, Fio liga portas para as lâmpadas acenderem; clique duplo / Abrir miolo edita a caixa-preta; Subir volta ao tecido pai.",
+  },
+  hierarchy: {
+    q: "Hierarquia ou muro de portas planas no Dispositivo Vivo?",
+    a: "Isso é pressão de abstração estilo MIT, não um timer de falha. Selecione uma fatia que funciona → Make Chip → carimbe instâncias quando quiser largura; coloque chips selados na placa se o job pedir módulos. Ligue portas para as lâmpadas do Dispositivo Vivo acenderem; abra miolo / Subir para a caixa-preta. O seletor de demanda opcional pode deixar soquetes famintos — convite a escalar, sem FOMO. FAQ de Suporte → fábrica para o loop completo.",
   },
   softlock: {
     q: "Placa vazia ou missão travada no Dispositivo Vivo?",

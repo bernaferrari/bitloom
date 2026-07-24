@@ -95,6 +95,13 @@ Ajustes → Idioma → **pt-BR**. Chrome da UI, toasts do coach, quizzes e este 
 
 O glossário é consulta — não substitui prever uma linha.
 
+
+## Hierarquia / muro de portas planas
+- Jobs de hierarquia pedem **chips selados** (inventário e/ou módulos na placa) — abstração MIT, não timer de raiva.
+- Fluxo: selecione uma fatia que funciona no Dispositivo Vivo → **Make Chip** → **carimbe** quando quiser largura → **Fio** nas portas até as lâmpadas acenderem.
+- O **seletor de demanda** opcional pode parecer faminto; é convite a escalar, sem FOMO.
+- FAQ no app → hierarquia / fábrica para o mesmo loop.
+
 ## Softlock / placa vazia
 1. Olhe o **Dispositivo Vivo** — tecido escuro costuma ser sim desligada ou fios faltando.
 2. Esc → pausa → Continuar

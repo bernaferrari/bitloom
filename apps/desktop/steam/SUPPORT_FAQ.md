@@ -41,6 +41,13 @@ Attach the last ~50 lines when filing a bug. Web builds keep a small ring buffer
 - Hierarchy walls later invite seal/stamp width — factory growth on your pace, not a dead end.
 
 
+
+## Hierarchy / flat-gate wall
+- Hierarchy jobs ask for **sealed chips** (inventory and/or modules on the board) — MIT abstraction, not a rage timer.
+- Flow: select a working Living Device slice → **Make Chip** → **stamp** when you want width → **Wire** ports until lamps light.
+- Optional **Demand Dial** can look starved; that is an invitation to scale, not FOMO.
+- In-app Support FAQ → hierarchy / factory for the same loop.
+
 ## Wrong mission stuck open
 If Mission shows an old capsule after reset: hard-refresh once, or use Softlock escape again — session state is cleared with progress.
 
