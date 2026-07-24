@@ -1989,6 +1989,17 @@ export function coachFirstFailKey(check: MissionCheck, mission?: Mission | null)
   if (mission?.id === "sf.reg-w4" || mission?.id === "sf.regfile2") return "coach.regfilePick";
   if (mission?.id === "sf.rv32i-build") return "coach.rv32iBuild";
   if (mission?.id === "sf.meta-sync") return "coach.metaSync";
+  if (mission?.id === "sf.two-ff") return "coach.twoFlopSync";
+  if (mission?.id === "sf.or-cover") return "coach.kmapOr";
+  if (mission?.id === "sf.forward-mux" || mission?.id === "sf.wb-mux") return "coach.forwarding";
+  if (
+    mission?.id === "sf.load-use-stall" ||
+    mission?.id === "sf.stall-tax" ||
+    mission?.id === "sf.pipe-hazard"
+  )
+    return "coach.pipeline";
+  if (mission?.id === "sf.ready-valid") return "coach.handshake";
+  if (mission?.id === "sf.tag-hit") return "coach.cacheHit";
   if (mission?.id === "sf.pla-sop") return "coach.plaMajority";
   if (mission?.id === "sf.kmap2") return "coach.kmapOr";
   if (mission?.id === "sf.shift2") return "coach.shift2";
