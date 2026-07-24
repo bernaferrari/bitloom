@@ -119,7 +119,7 @@ import { coachToastCopy } from "../lib/coachToastCopy";
 import { syllabusSummary, hoursForMission, pathHoursLabel } from "../lib/syllabusHours";
 import { glossaryTermsIn, glossaryEntryCopy } from "../lib/glossary";
 import { missingSkillPrereqs, relatedMissionLinks } from "../lib/prereqs";
-import { capsuleLockedReason, capsuleTitle, CURRICULUM_STAGES, remainingRequiredInCurrentStage, spineProgressLine, stageClearEvent, stageProgressSummary, currentStage, nextLabPathStep, firstLabPathStep, highestClearedStageIndex, labBeatProgress, labBeatHint, labPathBeatChunks,
+import { capsuleLockedReason, capsuleTitle, CURRICULUM_STAGES, remainingRequiredInCurrentStage, spineProgressLine, stageClearEvent, stageProgressSummary, currentStage, nextLabPathStep, firstLabPathStep, highestClearedStageIndex, labBeatProgress, labBeatHint, labPathBeatChunks, labBeatForCapsule,
   teachingSpineComplete} from "../lib/curriculumStages";
 import { stageCopy } from "../lib/stageCopy";
 import { MASTERY_DIMS } from "../lib/foundryCurriculum";
@@ -14313,7 +14313,28 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       </div>
                     </Show>
                     <Show when={labHint() && labHint()!.stageId === stageProgressSummary(completedMissions(), localeId()).current?.id}>
-                      <div class="mt-1.5 flex items-center justify-between gap-2 rounded border border-sky-500/30 bg-sky-500/10 px-2 py-1" data-lab-hint>
+                      <div class="mt-1.5 flex flex-col gap-1 rounded border border-sky-500/30 bg-sky-500/10 px-2 py-1" data-lab-hint>
+                        <Show
+                          when={labBeatForCapsule(
+                            stageProgressSummary(completedMissions(), localeId()).current,
+                            labHint()!.stepId,
+                            localeId(),
+                          )}
+                        >
+                          {(b) => (
+                            <span
+                              class="text-[9px] font-700 uppercase tracking-wide text-sky-100/90"
+                              data-lab-hint-beat
+                              data-lab-hint-beat-n={String(b().beat)}
+                            >
+                              {t("rail.continueBeat", localeId())
+                                .replace("{beat}", String(b().beat))
+                                .replace("{beats}", String(b().beats))
+                                .replace("{theme}", b().theme ? ` · ${b().theme}` : "")}
+                            </span>
+                          )}
+                        </Show>
+                        <div class="flex items-center justify-between gap-2">
                         <span class="text-[10px] text-sky-50/95">
                           {t("rail.continueLab", localeId())}{" "}
                           <span class="font-700">{capsuleTitle(labHint()!.stepId, localeId())}</span>
@@ -14346,6 +14367,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                         >
                           {t("lab.resume", localeId())}
                         </button>
+                        </div>
                       </div>
                     </Show>
                   </div>

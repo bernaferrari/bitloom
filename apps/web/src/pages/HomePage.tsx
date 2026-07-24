@@ -1,7 +1,7 @@
 import { loadFirstRun, markWelcomeSeen, loadCrashes, type CrashNote } from "../lib/telemetry";
 import { missionTrackOf } from "../lib/missionTrack";
 import { weeklySyllabusPlan } from "../lib/syllabusHours";
-import { CURRICULUM_STAGES, spineProgressLine, currentStage, remainingRequiredInCurrentStage, capsuleTitle, stageProgressSummary, labBeatProgress, labBeatHint, labPathBeatChunks } from "../lib/curriculumStages";
+import { CURRICULUM_STAGES, spineProgressLine, currentStage, remainingRequiredInCurrentStage, capsuleTitle, stageProgressSummary, labBeatProgress, labBeatHint, labPathBeatChunks, labBeatForCapsule } from "../lib/curriculumStages";
 import { stageCopy } from "../lib/stageCopy";
 import { loadMissionProgress } from "../lib/missions";
 import { formatPlaytime, flushPlaySession, loadPlaytime, startPlaySession } from "../lib/playtime";
@@ -743,6 +743,7 @@ export function HomePage() {
                     })()}
                   </span>
                 </div>
+                <div class="flex flex-col items-end gap-0.5">
                 <button
                   type="button"
                   class="cs-btn cs-btn--sm"
@@ -769,6 +770,27 @@ export function HomePage() {
                 >
                   {t("home.continue", localeId())}
                 </button>
+                <Show
+                  when={(() => {
+                    const camp = loadCampaign();
+                    const merged = Array.from(
+                      new Set([...(loadMissionProgress().completed || []), ...(camp.completed || [])]),
+                    );
+                    const st = currentStage(merged);
+                    const step = st?.labPath?.find((id) => !merged.includes(id)) || st?.labPath?.[0];
+                    return labBeatForCapsule(st, step, localeId());
+                  })()}
+                >
+                  {(b) => (
+                    <span class="max-w-[14rem] text-right text-[9px] font-600 leading-snug text-primary/90" data-home-continue-beat>
+                      {t("home.continueBeat", localeId())
+                        .replace("{beat}", String(b().beat))
+                        .replace("{beats}", String(b().beats))
+                        .replace("{theme}", b().theme ? ` · ${b().theme}` : "")}
+                    </span>
+                  )}
+                </Show>
+                </div>
               </div>
             </div>
           </Show>

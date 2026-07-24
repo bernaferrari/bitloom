@@ -348,6 +348,22 @@ export function labPathBeatChunks(
   return out;
 }
 
+/** Beat membership for a capsule on a stage labPath (MIT stranger pacing). */
+export function labBeatForCapsule(
+  stage: CurriculumStage | null | undefined,
+  capsuleId: string | null | undefined,
+  locale: LocaleId = "en",
+): { beat: number; beats: number; theme: string | null } | null {
+  if (!stage || !capsuleId) return null;
+  for (const ch of labPathBeatChunks(stage, locale)) {
+    if (ch.ids.includes(capsuleId)) {
+      return { beat: ch.beat, beats: ch.beats, theme: ch.theme };
+    }
+  }
+  return null;
+}
+
+
 
 
 export function stageProgressSummary(
