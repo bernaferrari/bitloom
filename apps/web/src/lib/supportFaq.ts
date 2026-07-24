@@ -33,7 +33,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "hierarchy",
     q: "Hierarchy or flat-gate wall on Living Device?",
-    a: "That is MIT abstraction pressure, not a fail timer. Select a working slice → Make Chip → stamp instances when you want width; place sealed chips on the board if the flat gate wall is the pain. Double-click / Open chip guts edits the black box; Up returns to the parent Living Device fabric. Support FAQ → Test structure if sealed pins fail after stamp. Hierarchy is how MIT scales laws without redrawing every gate. Law: seal once, stamp width. X/Z on sealed pins still mean fight or silence.",
+    a: "That is MIT abstraction pressure, not a fail timer. Select a working slice → Make Chip → stamp instances when you want width; place sealed chips on the board if the flat gate wall is the pain. Double-click / Open chip guts edits the black box; Up returns to the parent Living Device fabric. Ownership frontier tracks owned vs borrowed hierarchy on fabric. Support FAQ → Test structure if sealed pins fail after stamp. Hierarchy is how MIT scales laws without redrawing every gate. Law: seal once, stamp width. X/Z on sealed pins still mean fight or silence.",
   },
   {
     id: "softlock",
@@ -63,7 +63,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "deck",
     q: "Steam Deck controls feel wrong on Living Device?",
-    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime. Layout chrome is comfort — not a different curriculum. Living Device stays top-right; Steam Input: [A] Test · [B] Undo · Start pause. Edge step and MIT loop (Predict → Test → Why) stay the same on pad. Support FAQ self-rescues softlock without a facilitator. Optional Demand Dial is pressure, not a fail timer. Esc/R/⌘Enter still map when a keyboard is attached. Law: thumb-safe chrome, same digital laws.",
+    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime, Stay on board after clear. Layout chrome is comfort — not a different curriculum. Living Device stays top-right; Steam Input: [A] Test · [B] Undo · Start pause · map V/W/R if you want. Edge step and MIT loop (Predict → Test → Why) stay the same on pad. Support FAQ self-rescues softlock without a facilitator. Optional Demand Dial is pressure, not a fail timer. Esc/R/⌘Enter still map when a keyboard is attached. Law: thumb-safe chrome, same digital laws.",
   },
   {
     id: "mit",
@@ -109,7 +109,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   hierarchy: {
     q: "Hierarquia ou muro de portas planas no Dispositivo Vivo?",
-    a: "Isso é pressão de abstração MIT, não timer de falha. Selecione um recorte que funciona → Make Chip → carimbe instâncias quando quiser largura; coloque chips selados na placa se a parede de portas planas for a dor. Clique duplo / Abrir entranhas edita a caixa-preta; Up volta ao tecido pai do Dispositivo Vivo. FAQ de Suporte → Estrutura de teste se pinos selados falharem após o carimbo. Hierarquia é como o MIT escala leis sem redesenhar cada porta. Lei: sele uma vez, carimbe largura. X/Z em pinos selados ainda significam briga ou silêncio.",
+    a: "Isso é pressão de abstração MIT, não timer de falha. Selecione um recorte que funciona → Make Chip → carimbe instâncias quando quiser largura; coloque chips selados na placa se a parede de portas planas for a dor. Clique duplo / Abrir entranhas edita a caixa-preta; Up volta ao tecido pai do Dispositivo Vivo. A fronteira de posse rastreia hierarquia própria vs emprestada no tecido. FAQ de Suporte → Estrutura de teste se pinos selados falharem após o carimbo. Hierarquia é como o MIT escala leis sem redesenhar cada porta. Lei: sele uma vez, carimbe largura. X/Z em pinos selados ainda significam briga ou silêncio.",
   },
   softlock: {
     q: "Placa vazia ou missão travada no Dispositivo Vivo?",
@@ -133,7 +133,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   deck: {
     q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
-    a: "Ajustes → Conforto Deck (alvos maiores), Reduzir movimento, Mutar sino de clear. O chrome de layout é conforto — não um currículo diferente. O Dispositivo Vivo fica no canto superior direito; Steam Input: [A] Testar · [B] Desfazer · Start pausa. Passo de borda e loop MIT (Prever → Testar → Por quê?) são os mesmos no controle. O FAQ de Suporte resgata softlock sem facilitador. Seletor de demanda é pressão opcional, não timer de falha. Esc/R/⌘Enter ainda mapeiam com teclado. Lei: chrome para o polegar, mesmas leis digitais.",
+    a: "Ajustes → Conforto Deck (alvos maiores), Reduzir movimento, Mutar sino de clear, Ficar na placa após clear. O chrome de layout é conforto — não um currículo diferente. O Dispositivo Vivo fica no canto superior direito; Steam Input: [A] Testar · [B] Desfazer · Start pausa · mapeie V/W/R se quiser. Passo de borda e loop MIT (Prever → Testar → Por quê?) são os mesmos no controle. O FAQ de Suporte resgata softlock sem facilitador. Seletor de demanda é pressão opcional, não timer de falha. Esc/R/⌘Enter ainda mapeiam com teclado. Lei: chrome para o polegar, mesmas leis digitais.",
   },
   mit: {
     q: "Isto é software oficial do MIT no Dispositivo Vivo?",
