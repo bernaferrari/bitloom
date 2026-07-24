@@ -457,6 +457,8 @@ const tests = [
   "src/lib/edgeCanvasBudgetLawPrefixContract.test.ts",
   "src/lib/supportFaqLanguageDepthContract.test.ts",
   "src/lib/makeChipHierarchyLawPrefixContract.test.ts",
+  "src/lib/supportFaqPathLogisimDepthContract.test.ts",
+  "src/lib/stampWhyHomeQuizLawPrefixContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",

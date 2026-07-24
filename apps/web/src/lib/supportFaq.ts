@@ -73,7 +73,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "pathChoice",
     q: "What happens after the Gate-1 exam on Living Device?",
-    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — not a permanent lock. Path transfer quizzes and delayed retrieval check the new depth; Support FAQ on Home stays if the rail feels empty after Gate-1. You can switch paths later without wiping sealed chips. Keep Predict → Test habits on every new lab, and Make Chip when a law is reusable.",
+    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — not a permanent lock. Path transfer quizzes and delayed retrieval check the new depth; Support FAQ on Home stays if the rail feels empty after Gate-1. You can switch paths later without wiping sealed chips. Keep Predict → Test habits on every new lab, and Make Chip when a law is reusable. Stamp inventory after seal when you want width without redraw.",
   },
   {
     id: "achievements",
@@ -93,7 +93,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "logisim",
     q: "Can I import Logisim circuits onto Living Device?",
-    a: "Yes — Share / Import Logisim (.circ/.xml). Parsing is sandboxed; every object is classified Exact / Equivalent / Approximated / Opaque / Unsupported — nothing silent. Read the import report, then Test on Living Device. Classic and evolution profiles differ; unknown attributes are preserved when possible. Export is best-effort, not a byte-identical round trip.",
+    a: "Yes — Share / Import Logisim (.circ/.xml). Parsing is sandboxed; every object is classified Exact / Equivalent / Approximated / Opaque / Unsupported — nothing silent. Read the import report, then Test on Living Device. Classic and evolution profiles differ; unknown attributes are preserved when possible. Export is best-effort, not a byte-identical round trip. Prefer Predict → Test after import so imported nets earn the same MIT loop.",
   },
   {
     id: "emptyEndgame",
@@ -141,7 +141,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",
-    a: "Escolha um caminho de arquitetura (ou ofício lógico). Aprofunda labs no Dispositivo Vivo — não é trava permanente. Quizzes de transferência e recuperação espaçada checam a nova profundidade; o FAQ de Suporte no Início continua se o trilho parecer vazio após Gate-1. Dá para trocar de caminho depois sem apagar chips selados. Mantenha Prever → Testar em cada lab novo, e Make Chip quando a lei for reutilizável.",
+    a: "Escolha um caminho de arquitetura (ou ofício lógico). Aprofunda labs no Dispositivo Vivo — não é trava permanente. Quizzes de transferência e recuperação espaçada checam a nova profundidade; o FAQ de Suporte no Início continua se o trilho parecer vazio após Gate-1. Dá para trocar de caminho depois sem apagar chips selados. Mantenha Prever → Testar em cada lab novo, e Make Chip quando a lei for reutilizável. Carimbe do inventário depois de selar quando quiser largura sem redesenhar.",
   },
   achievements: {
     q: "Conquistas precisam da Steam online no Dispositivo Vivo?",
@@ -157,7 +157,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   logisim: {
     q: "Posso importar circuitos Logisim no Dispositivo Vivo?",
-    a: "Sim — Compartilhar / Importar Logisim (.circ/.xml). O parse é isolado; cada objeto é classificado Exato / Equivalente / Aproximado / Opaco / Sem suporte — nada some em silêncio. Leia o relatório e Teste no Dispositivo Vivo. Perfis classic e evolution diferem; atributos desconhecidos são preservados quando possível. Exportação é melhor esforço, não round-trip byte a byte.",
+    a: "Sim — Compartilhar / Importar Logisim (.circ/.xml). O parse é isolado; cada objeto é classificado Exato / Equivalente / Aproximado / Opaco / Sem suporte — nada some em silêncio. Leia o relatório e Teste no Dispositivo Vivo. Perfis classic e evolution diferem; atributos desconhecidos são preservados quando possível. Exportação é melhor esforço, não round-trip byte a byte. Prefira Prever → Testar após importar para as redes ganharem o mesmo loop MIT.",
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora no Dispositivo Vivo?",

@@ -818,6 +818,8 @@ try {
     "apps/web/src/lib/edgeCanvasBudgetLawPrefixContract.test.ts",
     "apps/web/src/lib/supportFaqLanguageDepthContract.test.ts",
     "apps/web/src/lib/makeChipHierarchyLawPrefixContract.test.ts",
+    "apps/web/src/lib/supportFaqPathLogisimDepthContract.test.ts",
+    "apps/web/src/lib/stampWhyHomeQuizLawPrefixContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
