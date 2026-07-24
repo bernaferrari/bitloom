@@ -88,12 +88,12 @@ const EN: SupportFaqItem[] = [
   {
     id: "ai",
     q: "Is AI allowed on Living Device labs?",
-    a: "AI assist is optional and off on hardline / exam paths. When enabled, the agent only uses typed tools on a sandbox proposal — never raw project JSON under normal operation. AI drafts; sealed law stays yours after review. You review a semantic circuit diff, then accept all, accept selected, revise, or reject. Accepted changes apply as a labeled undoable transaction on Living Device. Compile + relevant tests should run before you trust lamps. Ghost components stay reviewable until accept. Law: agent proposes; you accept on lamps.",
+    a: "AI assist is optional and off on hardline / exam paths. When enabled, the agent only uses typed tools on a sandbox proposal — never raw project JSON under normal operation. AI drafts; sealed law stays yours after review. You review a semantic circuit diff, then accept all, accept selected, revise, or reject. Accepted changes apply as a labeled undoable transaction on Living Device. Compile + relevant tests should run before you trust lamps. Ghost components stay reviewable until accept. Reject keeps Living Device unchanged. Law: agent proposes; you accept on lamps.",
   },
   {
     id: "logisim",
     q: "Can I import Logisim circuits onto Living Device?",
-    a: "Yes — Share / Import Logisim (.circ/.xml). Parsing is sandboxed; every object is classified Exact / Equivalent / Approximated / Opaque / Unsupported — nothing silent. Read the import report, then Test on Living Device. Classic and evolution profiles differ; unknown attributes are preserved when possible. Export is best-effort, not a byte-identical round trip. Prefer Predict → Test after import so imported nets earn the same MIT loop. Law: classification honesty beats silent drops.",
+    a: "Yes — Share / Import Logisim (.circ/.xml). Parsing is sandboxed; every object is classified Exact / Equivalent / Approximated / Opaque / Unsupported — nothing silent. Read the import report, then Test on Living Device. Classic and evolution profiles differ; unknown attributes are preserved when possible. Export is best-effort, not a byte-identical round trip. Prefer Predict → Test after import so imported nets earn the same MIT loop. Reject or revise AI proposals the same way — agent never silent-edits. Law: classification honesty beats silent drops.",
   },
   {
     id: "emptyEndgame",
@@ -153,11 +153,11 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   ai: {
     q: "IA é permitida nos labs do Dispositivo Vivo?",
-    a: "Assistência de IA é opcional e fica off em caminhos rígidos / exame. Quando ligada, o agente só usa ferramentas tipadas numa proposta isolada — nunca JSON cru do projeto no fluxo normal. A IA rascunha; a lei selada continua sua após a revisão. Você revisa um diff semântico do circuito e aceita tudo, aceita selecionados, revisa ou rejeita. Mudanças aceitas aplicam como transação rotulada desfazível no Dispositivo Vivo. Compile + testes relevantes devem rodar antes de confiar nas lâmpadas. Componentes fantasma ficam revisáveis até aceitar. Lei: o agente propõe; você aceita nas lâmpadas.",
+    a: "Assistência de IA é opcional e fica off em caminhos rígidos / exame. Quando ligada, o agente só usa ferramentas tipadas numa proposta isolada — nunca JSON cru do projeto no fluxo normal. A IA rascunha; a lei selada continua sua após a revisão. Você revisa um diff semântico do circuito e aceita tudo, aceita selecionados, revisa ou rejeita. Mudanças aceitas aplicam como transação rotulada desfazível no Dispositivo Vivo. Compile + testes relevantes devem rodar antes de confiar nas lâmpadas. Componentes fantasma ficam revisáveis até aceitar. Rejeitar mantém o Dispositivo Vivo inalterado. Lei: o agente propõe; você aceita nas lâmpadas.",
   },
   logisim: {
     q: "Posso importar circuitos Logisim no Dispositivo Vivo?",
-    a: "Sim — Compartilhar / Importar Logisim (.circ/.xml). O parse é isolado; cada objeto é classificado Exato / Equivalente / Aproximado / Opaco / Sem suporte — nada some em silêncio. Leia o relatório e Teste no Dispositivo Vivo. Perfis classic e evolution diferem; atributos desconhecidos são preservados quando possível. Exportação é melhor esforço, não round-trip byte a byte. Prefira Prever → Testar após importar para as redes ganharem o mesmo loop MIT. Lei: honestidade de classificação vence sumiço silencioso.",
+    a: "Sim — Compartilhar / Importar Logisim (.circ/.xml). O parse é isolado; cada objeto é classificado Exato / Equivalente / Aproximado / Opaco / Sem suporte — nada some em silêncio. Leia o relatório e Teste no Dispositivo Vivo. Perfis classic e evolution diferem; atributos desconhecidos são preservados quando possível. Exportação é melhor esforço, não round-trip byte a byte. Prefira Prever → Testar após importar para as redes ganharem o mesmo loop MIT. Rejeite ou revise propostas de IA do mesmo jeito — o agente nunca edita em silêncio. Lei: honestidade de classificação vence sumiço silencioso.",
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora no Dispositivo Vivo?",

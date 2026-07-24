@@ -859,6 +859,8 @@ try {
     "apps/web/src/lib/cmosVoltLawPrefixContract.test.ts",
     "apps/web/src/lib/supportFaqThinRescueDepthContract.test.ts",
     "apps/web/src/lib/quizModeGoalLawPrefixContract.test.ts",
+    "apps/web/src/lib/supportFaqLogisimAiRejectDepthContract.test.ts",
+    "apps/web/src/lib/shareAgentWhyStuckLawPrefixContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
