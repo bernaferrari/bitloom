@@ -31,7 +31,7 @@ const prior = [
   "sf.wb-mux",
   "sf.datapath1",
   "sf.branch-pc",
-  "sf.regfile2",
+  "sf.regfile2", "sf.tag-hit",
 ];
 
 describe("sf.handshake structure boss", () => {
@@ -40,7 +40,7 @@ describe("sf.handshake structure boss", () => {
     expect(st.bossId).toBe("sf.handshake");
     expect(st.labPath).toContain("sf.ready-valid");
     expect(st.labPath.at(-1)).toBe("sf.handshake");
-    expect(nextLabPathStep(prior, "sf.regfile2")).toBe("sf.ready-valid");
+    expect(nextLabPathStep(prior, "sf.regfile2", "sf.tag-hit")).toBe("sf.ready-valid");
     expect(nextLabPathStep([...prior, "sf.ready-valid"], "sf.ready-valid")).toBe("sf.handshake");
     const m = missionById("sf.handshake")!;
     expect(m.scaffold).toBe("blueprint");

@@ -114,6 +114,6 @@ describe("sf.regfile2 structure lab clear", () => {
     ] as never[];
     const r = checkMission(m, components, wires);
     expect(r.ok, r.message).toBe(true);
-    expect(nextLabPathStep([...prior, "sf.regfile2"], "sf.regfile2")).toBe("sf.ready-valid");
+    expect(nextLabPathStep([...prior, "sf.regfile2"], "sf.regfile2")).toBe("sf.tag-hit");
   });
 });

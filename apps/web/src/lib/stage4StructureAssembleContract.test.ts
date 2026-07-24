@@ -21,7 +21,7 @@ const prior = [
   "sf.counter4","sf.gray2","sf.edge-rise","sf.setup-live","sf.setup-hold","sf.two-ff","sf.uart-shift",
   "sf.alu-w4","sf.add-w4","sf.reg-w4","sf.alu-w8",
   "sf.wb-mux",
-  "sf.datapath1","sf.branch-pc","sf.regfile2",
+  "sf.datapath1","sf.branch-pc","sf.regfile2", "sf.tag-hit",
 ];
 
 describe("stage-4 structure stranger coaches", () => {
@@ -57,10 +57,10 @@ describe("stage-4 structure stranger coaches", () => {
       ...rp.places.map((p, i) => ({ id: `p${i}`, ...p })),
     ];
     const rWires = rp.wires.map((pts, i) => ({ id: `w${i}`, points: pts.flatMap((p) => [p.x, p.y]) }));
-    const r = checkMission(missionById("sf.regfile2")!, rComps as never[], rWires as never[]);
+    const r = checkMission(missionById("sf.regfile2", "sf.tag-hit")!, rComps as never[], rWires as never[]);
     expect(r.ok, r.message).toBe(true);
 
-    const ev = stageClearEvent([...prior, "sf.ready-valid"], [...prior, "sf.ready-valid", "sf.handshake"])!;
+    const ev = stageClearEvent([...prior, "sf.tag-hit", "sf.ready-valid"], [...prior, "sf.tag-hit", "sf.ready-valid", "sf.handshake"])!;
     expect(ev.cleared.id).toBe("structure");
     expect(ev.next?.id).toBe("rv32i_build");
   });

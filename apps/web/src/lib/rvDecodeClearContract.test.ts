@@ -32,7 +32,7 @@ const prior = [
   "sf.wb-mux",
   "sf.datapath1",
   "sf.branch-pc",
-  "sf.regfile2", "sf.ready-valid", "sf.handshake",
+  "sf.regfile2", "sf.tag-hit", "sf.ready-valid", "sf.handshake",
 ];
 
 function W(id: string, pts: number[]) {
