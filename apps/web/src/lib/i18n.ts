@@ -645,6 +645,7 @@ export type MessageKey =
   | "fail.predictNext"
   | "fail.rebuild"
   | "fail.openQuestLock"
+  | "fail.supportFaq"
   | "fail.row"
     | "home.practiceQuiz"
   | "home.timedExam"
@@ -3424,6 +3425,7 @@ const en: Record<MessageKey, string> = {
   "cta.writeInQuest": "Write in Quest · Living Device stays dark on closed-tool desks",
   "empty.thinkingBody": "Sim is paused so you can reason first. Coach or Mission fills teaching notes. Living Device stays dark until you Run.",
   "fail.openQuestLock": "Open Quest · lock prediction · Living Device mirrors",
+  "fail.supportFaq": "Support FAQ · Living Device recovery",
   "fail.predictNext": "Lock your forecast in Mission, then Test structure — Living Device shows pass/miss lamps.",
   "path.shapez": "Like shapez2 after the tutorial: the early track was shared. Now pick a machine story — Living Device demand still forces growth on every path. Support FAQ → path choice.",
   "rail.backToQuest": "Back to Quest · Living Device path",
@@ -5278,6 +5280,7 @@ const ptBR: Record<MessageKey, string> = {
   "cta.writeInQuest": "Escrever na Missão · o Dispositivo Vivo fica apagado em mesas de ferramenta fechada",
   "empty.thinkingBody": "A sim está pausada para você raciocinar. Coach ou Missão preenchem as notas. O Dispositivo Vivo fica apagado até você rodar.",
   "fail.openQuestLock": "Abrir Missão · trave a previsão · o Dispositivo Vivo espelha",
+  "fail.supportFaq": "FAQ de Suporte · recuperação no Dispositivo Vivo",
   "fail.predictNext": "Trave a previsão em Missão e teste a estrutura — o Dispositivo Vivo mostra lâmpadas de acerto/erro.",
   "path.shapez": "Como shapez2 depois do tutorial: a trilha inicial era compartilhada. Agora escolha uma história de máquina — a demanda do Dispositivo Vivo ainda força crescimento em toda trilha. FAQ de Suporte → escolha de trilha.",
   "rail.backToQuest": "Voltar à Missão · caminho do Dispositivo Vivo",

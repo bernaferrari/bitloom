@@ -13473,6 +13473,36 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       {t("chrome.whyPanel", localeId())}
                     </button>
                   </Show>
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--sm"
+                    data-fail-support-faq
+                    onClick={() => {
+                      setSettingsSupportOpen(true);
+                      setSettingsOpen(true);
+                      setStatus(t("status.openSupportFaq", localeId()));
+                      queueMicrotask(() => {
+                        try {
+                          document
+                            .querySelector<HTMLElement>("[data-settings-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                          const topic =
+                            failKind() === "budget"
+                              ? "testStructure"
+                              : failKind() === "predict"
+                                ? "testStructure"
+                                : "softlock";
+                          document
+                            .querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      });
+                    }}
+                  >
+                    {t("fail.supportFaq", localeId())}
+                  </button>
                 </div>
 
                 <span class="cs-toast-budget">
