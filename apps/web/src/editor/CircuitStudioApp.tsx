@@ -10939,7 +10939,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       setMissionCheck(null);
                       setInspectorTab("mission");
                       setRightPanelOpen(true);
-                      setStatus(t("status.spineComplete", localeId()));
+                      setStatus(
+                        t("status.spineComplete", localeId())
+                          + " · "
+                          + t("status.freePlay", localeId()),
+                      );
                     }}
                   >
                     {t("rail.spineFree", localeId())}
