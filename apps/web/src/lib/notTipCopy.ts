@@ -5,6 +5,14 @@ import type { NotTip } from "./notTip";
 type TipFields = Pick<NotTip, "title" | "goal" | "place" | "truth" | "blurb">;
 
 const PT: Record<string, TipFields> = {
+  "sf.two-ff": {
+    title: "Sync de dois flops",
+    goal: "S1←ASYNC, SYNC←S1 no CLK compartilhado",
+    place: "Coloque 2× C-REGISTER em série; CLK compartilhado · Dispositivo Vivo",
+    truth: "O primeiro flop pode ficar metaestável; o segundo amostra após resolver · Dispositivo Vivo",
+    blurb: "CDC: dois flops reduzem (não eliminam) risco assíncrono — cadeia no Dispositivo Vivo.",
+  },
+
   "sf.tag-hit": {
     title: "Lâmpada de hit de tag",
     goal: "HIT = TAG_EQ ∧ VALID",

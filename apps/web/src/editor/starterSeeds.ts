@@ -776,6 +776,20 @@ if (kind === "setup-live") {
     return;
   }
 
+if (kind === "two-ff") {
+    placeComponent(binding, "C-INPUT", { x: 140, y: 180 }, { label: "ASYNC" });
+    placeComponent(binding, "C-INPUT", { x: 140, y: 280 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 180 }, { label: "S1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 280 }, { label: "SYNC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Two-flop sync — place 2× REGISTER: ASYNC→S1→SYNC on shared CLK · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-REGISTER");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
 if (kind === "edge-rise") {
     // I/O only — learner builds A delayed in REG, Y = A ∧ ¬prev
     placeComponent(binding, "C-INPUT", { x: 140, y: 180 }, { label: "A" });

@@ -26,6 +26,7 @@ const prior = [
   "sf.gray2",
   "sf.setup-live",
   "sf.setup-hold",
+  "sf.two-ff",
   "sf.uart-shift",
   "sf.alu-w4",
   "sf.add-w4",

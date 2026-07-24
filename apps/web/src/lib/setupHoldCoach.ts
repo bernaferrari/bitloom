@@ -147,7 +147,9 @@ export function isSetupHoldCoachMission(
   if (
     missionId === "sf.setup-live" ||
     missionId === "sf.setup-hold" ||
-    missionId === "sf.reg-hold"
+    missionId === "sf.reg-hold" ||
+    missionId === "sf.two-ff" ||
+    missionId === "sf.meta-sync"
   ) {
     return true;
   }

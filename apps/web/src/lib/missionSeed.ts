@@ -43,7 +43,7 @@ const KNOWN = [
   "rv32i-build",
   "rv32i-core",
   "seq-10",
-  "setup-live",
+  "setup-live", "two-ff",
   "shift-reg",
   "shift2",
   "sr",

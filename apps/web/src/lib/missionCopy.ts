@@ -4,6 +4,8 @@ import type { LocaleId } from "./i18n";
 export type MissionCopy = { title: string; desire: string; goal: string; blurb: string; reward?: string };
 
 const PT: Record<string, MissionCopy> = {
+  'sf.two-ff': { title: 'Sync de dois flops', desire: 'Entrada assíncrona precisa de dois flops no mesmo clock antes de uso seguro — cadeia ASYNC→S1→SYNC no Dispositivo Vivo.', goal: 'Sincronizador 2-flop: S1←ASYNC, SYNC←S1 no posedge CLK compartilhado', blurb: 'Kit CDC — dois flops, um clock, amostra assíncrona mais segura no Dispositivo Vivo.' },
+
   'sf.tag-hit': { title: 'Lâmpada de hit de tag', desire: 'Linha de cache só serve se a tag casa e é válida — HIT no Dispositivo Vivo.', goal: 'HIT = TAG_EQ ∧ VALID  (hit direct-mapped)', blurb: 'Hit = match e presente — honestidade da hierarquia no Dispositivo Vivo.' },
 
   'sf.ready-valid': { title: 'Fogo ready/valid', desire: 'Dados só andam quando os dois lados concordam — VALID∧READY é o fogo no Dispositivo Vivo.', goal: 'FIRE = VALID ∧ READY  (transferência handshake)', blurb: 'Controle de fluxo sem FSM compartilhada — stalls estruturais no Dispositivo Vivo.' },

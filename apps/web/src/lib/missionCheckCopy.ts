@@ -2,6 +2,7 @@
 import type { LocaleId } from "./i18n";
 
 const PT: Record<string, string> = {
+  "Two-flop sync needs two REGISTERs in series (ASYNC→S1→SYNC) · Living Device": "Sync de dois flops precisa de dois REGISTERs em série (ASYNC→S1→SYNC) · Dispositivo Vivo",
   "Cache tag hit needs AND (HIT = TAG_EQ ∧ VALID) · Living Device": "Hit de tag de cache precisa de AND (HIT = TAG_EQ ∧ VALID) · Dispositivo Vivo",
   "Cache tag hit needs AND (HIT = TAG_EQ ∧ VALID)": "Hit de tag de cache precisa de AND (HIT = TAG_EQ ∧ VALID) · Dispositivo Vivo",
   "Ready/valid needs AND (FIRE = VALID ∧ READY) · Living Device": "Ready/valid precisa de AND (FIRE = VALID ∧ READY) · Dispositivo Vivo",

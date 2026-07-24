@@ -1601,6 +1601,43 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Cells 01,10,11 cover three 1s; largest power-of-two groups give Y=A+B (or A∨B) · Living Device.",
     reward: "K-map unlocked",
   },
+  
+  {
+    id: "sf.two-ff",
+    title: "Two-flop sync",
+    kind: "commission",
+    domainId: "sequential_timing",
+    skillIds: ["g1.seq.meta", "g1.seq.reg", "g1.seq.setup_hold"],
+    scaffold: "living",
+    desire: "An async input needs two shared-clock flops before safe use — chain ASYNC→S1→SYNC on Living Device.",
+    goal: "2-flop synchronizer: S1←ASYNC, SYNC←S1 on shared posedge CLK",
+    blueprint: {
+      prompt: "Two-flop synchronizer: why two registers in series on the destination clock? What does the first flop risk, and what does the second buy you (MTBF)? Living Device stays dark on this closed-tool desk.",
+      keyPhrases: ["metastab", "async", "synchron", "two", "flop", "mtbf", "clock", "domain", "sample", "resolve"],
+      minPhrases: 4,
+    },
+    blurb: "CDC starter kit — two flops, one clock, safer async sample on Living Device.",
+    seed: "two-ff",
+    difficulty: 3,
+    inputs: ["ASYNC", "CLK"],
+    outputs: ["S1", "SYNC"],
+    rows: [
+      { in: { ASYNC: "1", CLK: "0" }, out: { S1: "0", SYNC: "0" } },
+      { in: { ASYNC: "1", CLK: "1" }, out: { S1: "1", SYNC: "0" } },
+      { in: { ASYNC: "1", CLK: "0" }, out: { S1: "1", SYNC: "0" } },
+      { in: { ASYNC: "1", CLK: "1" }, out: { S1: "1", SYNC: "1" } },
+      { in: { ASYNC: "0", CLK: "0" }, out: { S1: "1", SYNC: "1" } },
+      { in: { ASYNC: "0", CLK: "1" }, out: { S1: "0", SYNC: "1" } },
+      { in: { ASYNC: "0", CLK: "0" }, out: { S1: "0", SYNC: "1" } },
+      { in: { ASYNC: "0", CLK: "1" }, out: { S1: "0", SYNC: "0" } },
+    ],
+    requirePrediction: true,
+    budget: { maxGates: 8, maxArea: 40 },
+    hint: "Two Registers in series, shared CLK. ASYNC→first D, Q→second D, second Q=SYNC · Living Device.",
+    reward: "Two-flop synchronizer unlocked",
+    relatedIds: ["sf.meta-sync", "sf.setup-live", "sf.setup-hold", "sf.shift-reg", "sf.edge-rise"],
+  },
+
   {
     id: "sf.meta-sync",
     title: "Why two flops?",
@@ -1623,6 +1660,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
     hint: "First flop may go metastable; second samples after resolve time. MTBF multiplies — never 100% safe · Living Device.",
     reward: "Synchronizer intuition unlocked",
+    relatedIds: ["sf.two-ff", "sf.setup-live", "sf.setup-hold"],
   },
 
   {

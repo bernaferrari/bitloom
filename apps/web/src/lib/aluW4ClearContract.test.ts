@@ -25,6 +25,7 @@ const prior = [
   "sf.gray2",
   "sf.setup-live",
   "sf.setup-hold",
+  "sf.two-ff",
   "sf.uart-shift",
 ];
 

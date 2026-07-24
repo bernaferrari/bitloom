@@ -2,6 +2,7 @@
 import type { LocaleId } from "./i18n";
 
 const PT: Record<string, string> = {
+  "Two-flop sync — place 2× REGISTER: ASYNC→S1→SYNC on shared CLK · Living Device": "Sync de dois flops — coloque 2× REGISTER: ASYNC→S1→SYNC no CLK compartilhado · Dispositivo Vivo",
   "Cache tag hit — place AND: HIT = TAG_EQ ∧ VALID · Living Device": "Hit de tag de cache — coloque AND: HIT = TAG_EQ ∧ VALID · Dispositivo Vivo",
   "Ready/valid — place AND: FIRE = VALID ∧ READY · Living Device": "Ready/valid — coloque AND: FIRE = VALID ∧ READY · Dispositivo Vivo",
   "Load-use stall — place AND: BUBBLE = LOAD ∧ USE · Living Device": "Stall load-use — coloque AND: BUBBLE = LOAD ∧ USE · Dispositivo Vivo",

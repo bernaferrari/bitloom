@@ -47,9 +47,12 @@ describe("sf.setup-hold timing desk", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("next after setup-hold is uart-shift boss", () => {
+  it("next after setup-hold is two-ff then uart-shift boss", () => {
     expect(
       nextLabPathStep([...open, "sf.setup-live", "sf.setup-hold"], "sf.setup-hold"),
+    ).toBe("sf.two-ff");
+    expect(
+      nextLabPathStep([...open, "sf.setup-live", "sf.setup-hold", "sf.two-ff"], "sf.two-ff"),
     ).toBe("sf.uart-shift");
   });
 });

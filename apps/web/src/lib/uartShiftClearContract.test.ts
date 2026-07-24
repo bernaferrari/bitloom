@@ -26,6 +26,7 @@ const seqPath = [
   "sf.gray2",
   "sf.setup-live",
   "sf.setup-hold",
+  "sf.two-ff",
 ];
 
 function W(id: string, pts: number[]) {
@@ -42,7 +43,8 @@ describe("sf.uart-shift sequential boss", () => {
     expect(b).not.toMatch(/placeComponent\([^)]*C-REGISTER/);
     expect(buildScaffoldHint(missionById("sf.uart-shift")!)).toMatch(/Serial|SI|Q0/i);
     expect(CURRICULUM_STAGES.find((s) => s.id === "sequential")!.bossId).toBe("sf.uart-shift");
-    expect(nextLabPathStep(seqPath, "sf.setup-hold")).toBe("sf.uart-shift");
+    expect(nextLabPathStep(seqPath, "sf.two-ff")).toBe("sf.uart-shift");
+    expect(nextLabPathStep(seqPath.filter((id) => id !== "sf.two-ff"), "sf.setup-hold")).toBe("sf.two-ff");
   });
 
   it("needs 3×REGISTER before wire arm", () => {

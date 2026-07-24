@@ -1088,6 +1088,19 @@ export function checkMission(
           message: "Cache tag hit needs AND (HIT = TAG_EQ ∧ VALID) · Living Device",
         };
       }
+    } else if (mission.id === "sf.two-ff") {
+      const regs = components.filter((c) => c.typeId === "C-REGISTER");
+      if (regs.length < 2) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message: "Two-flop sync needs two REGISTERs in series (ASYNC→S1→SYNC) · Living Device",
+        };
+      }
     } else if (mission.id === "sf.shift2") {
       const hasNot = components.some((c) => c.typeId === "C-NOT");
       const hasAnd = components.some((c) => c.typeId === "C-AND");

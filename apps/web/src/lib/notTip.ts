@@ -596,6 +596,17 @@ function notTipForMissionEn(
       blurb: "Cache hit is match AND present — Living Device lamp is the hit bit.",
     };
   }
+
+  if (missionId === "sf.two-ff") {
+    return {
+      missionId,
+      title: "Two-flop sync",
+      goal: "S1←ASYNC, SYNC←S1 on shared CLK",
+      place: "Place 2× C-REGISTER in series; shared CLK · Living Device",
+      truth: "First flop may go metastable; second samples after resolve time · Living Device",
+      blurb: "CDC starter: two flops reduce (not eliminate) async risk — Living Device chain.",
+    };
+  }
   return null;
 }
 

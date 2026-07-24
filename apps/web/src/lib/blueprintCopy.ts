@@ -4,6 +4,8 @@ import type { LocaleId } from "./i18n";
 export type BlueprintCopy = { prompt: string; hint?: string };
 
 const PT: Record<string, BlueprintCopy> = {
+  "sf.two-ff": {"prompt": "Sincronizador de dois flops: por que dois registradores em série no clock de destino? O que o primeiro arrisca e o que o segundo compra (MTBF)?", "hint": "Primeiro pode metaestabilizar; segundo amostra após resolver."},
+
   "sf.tag-hit": {"prompt": "Hit direct-mapped: o que se compara (tag)? Por que bit valid? No miss, o que acontece antes de servir a CPU?", "hint": "Tag+valid; miss busca bloco."},
 
   "sf.ready-valid": {"prompt": "Ready/valid: quando ocorre transferência? Quem segura dados sob contrapressão?", "hint": "Transfere com ready∧valid; produtor segura se ready cair."},
