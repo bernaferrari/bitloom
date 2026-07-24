@@ -70,6 +70,18 @@ export function CoreLabPanel(props: {
       <p class="text-[10px] leading-snug text-violet-100/85" data-core-tip>
         {t("core.runTip", localeId())}
       </p>
+      <button
+        type="button"
+        class="cs-btn cs-btn--xs w-full"
+        data-core-lab-support-faq
+        onClick={() => {
+          window.dispatchEvent(
+            new CustomEvent("cs:open-support", { detail: { topic: "testStructure" } }),
+          );
+        }}
+      >
+        {t("core.labSupport", localeId())}
+      </button>
       <div class="flex flex-wrap gap-1" data-core-programs>
         <For each={DEMO_PROGRAMS}>
           {(d) => (

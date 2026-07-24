@@ -34,7 +34,9 @@ export type MessageKey =
   | "mission.blueprintTipGoal"
   | "mission.blueprintTipBlurb"
   | "core.runTip"
+  | "core.labSupport"
   | "path.pickerTip"
+  | "path.pickerSupport"
   | "path.enterPath"
   | "path.isaSkinLine"
   | "toast.pathChoiceGoal"
@@ -3592,6 +3594,7 @@ const en: Record<MessageKey, string> = {
   "core.cyclesLine": "cycles {cycles} · inst {inst} · CPI {cpi} · IPC {ipc} · Living Device",
   "core.ranNoExpect": "Ran on Living Device · CPI {cpi} (no expect table on this demo)",
   "core.runTip": "RUN track: passing a demo proves the program on Living Device, not that you invented a CPU. BUILD wires + RUN expect + EXPLAIN encoding stay separate.",
+  "core.labSupport": "Support FAQ · Core lab on Living Device",
   "home.feat1b": "Throughput pressure from a real display Demand Dial — not XP bars. Correct first, then Flowing and Efficient on Living Device.",
   "status.factoryCpi": "Factory · {isa} · {cpi} · IPC≈{ipc} · Living Device",
   "syllabus.week4Focus": "ALU, hazards, single-cycle map, held-out exam · Living Device rebuild after",
@@ -3614,6 +3617,7 @@ const en: Record<MessageKey, string> = {
   "core.help": "Real execute on Living Device — not a poster. Single-cycle CPI≈1; Pipe5 pays stalls on load-use and taken branches. Mission sf.rv32i-sum needs Sum 1..3 (x5=6).",
   "core.modePipe5": "Pipe5 + hazards · Living Device pays stalls",
   "path.pickerTip": "Depth track, not a permanent lock. Logic craft stays Boolean/ALU-heavy; CPU paths still require BUILD honesty. Make Chip stamps still feed Living Device. Softlock? Support FAQ.",
+  "path.pickerSupport": "Support FAQ · path picker on Living Device",
   "path.enterPath": 'Enter path — {name} · Living Device still scales',
   "path.isaSkinLine": 'Current ISA lab skin: {isa}. Harder paths keep the same tools — they ask more of your reasoning. Living Device fabric stays the honesty engine.',
   "coach.applyLabSeed": "Apply lab seed to board · Living Device starts from the scaffold",
@@ -5495,6 +5499,7 @@ const ptBR: Record<MessageKey, string> = {
   "core.cyclesLine": "ciclos {cycles} · inst {inst} · CPI {cpi} · IPC {ipc} · Dispositivo Vivo",
   "core.ranNoExpect": "Rodou no Dispositivo Vivo · CPI {cpi} (sem tabela de expectativa neste exemplo)",
   "core.runTip": "Trilha RODAR: passar um exemplo prova o programa no Dispositivo Vivo, não que você inventou uma CPU. Monte fios + rode. Trava/softlock? FAQ de Suporte.",
+  "core.labSupport": "FAQ de Suporte · Lab central no Dispositivo Vivo",
   "home.feat1b": "Pressão de vazão de um Seletor de Demanda real — não barras de XP. Acerte primeiro, depois Fluindo e Eficiente no Dispositivo Vivo.",
   "status.factoryCpi": "Fábrica · {isa} · {cpi} · IPC≈{ipc} · Dispositivo Vivo",
   "syllabus.week4Focus": "ALU, hazards, mapa ciclo único, prova reservada · reconstruir no Dispositivo Vivo depois",
@@ -5517,6 +5522,7 @@ const ptBR: Record<MessageKey, string> = {
   "core.help": "Execução real no Dispositivo Vivo — não é pôster. CPI≈1 em ciclo único; Pipe5 paga pausas em dependências load-use e desvios tomados. A missão sf.rv32i-sum prova o programa.",
   "core.modePipe5": "Pipe5 + riscos · o Dispositivo Vivo paga pausas",
   "path.pickerTip": "Trilha de profundidade, não trava permanente. Ofício lógico fica em Booleano/ALU; caminhos de arquitetura/CPU ainda exigem honestidade BUILD. Carimbos Make Chip ainda alimentam o Dispositivo Vivo. Trava/softlock? FAQ de Suporte.",
+  "path.pickerSupport": "FAQ de Suporte · seletor de caminho no Dispositivo Vivo",
   "path.enterPath": "Entrar na trilha — {name} · o Dispositivo Vivo ainda escala",
   "path.isaSkinLine": "Skin de lab ISA atual: {isa}. Caminhos mais duros usam as mesmas ferramentas — pedem mais raciocínio. O tecido do Dispositivo Vivo continua o motor de honestidade.",
   "coach.applyLabSeed": "Aplicar placa inicial do lab · o Dispositivo Vivo começa no andaime",

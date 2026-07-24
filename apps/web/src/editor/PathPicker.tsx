@@ -61,6 +61,18 @@ export function PathPicker(props: {
       <p class="mt-2 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-1.5 text-[10px] leading-snug" data-path-picker-tip>
         {t("path.pickerTip", localeId())}
       </p>
+      <button
+        type="button"
+        class="cs-btn cs-btn--xs mt-1.5 w-full"
+        data-path-picker-support-faq
+        onClick={() => {
+          window.dispatchEvent(
+            new CustomEvent("cs:open-support", { detail: { topic: "pathChoice" } }),
+          );
+        }}
+      >
+        {t("path.pickerSupport", localeId())}
+      </button>
       <p class="mt-1.5 text-[12px] leading-relaxed text-muted-foreground">
 {t("path.shapez", localeId())}
       </p>
