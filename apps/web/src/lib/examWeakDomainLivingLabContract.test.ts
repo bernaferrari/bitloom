@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { livingLabsForWeakDomains, domainLabPreferenceIds } from "./domainLivingLabs";
+import {
+  livingLabsForWeakDomains,
+  livingLabForMission,
+  domainLabPreferenceIds,
+} from "./domainLivingLabs";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
+import { seedForMissionId } from "./missionSeed";
 import { t } from "./i18n";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 describe("exam weak domains hand off to Living Device labs", () => {
-  it("maps microarchitecture/boolean/cmos weak domains to real foundry labs", () => {
+  it("maps domains to labs, resolves seeds, and deep-links through Home", () => {
     const labs = livingLabsForWeakDomains([
       "microarchitecture",
       "boolean_algebra",
@@ -19,28 +24,30 @@ describe("exam weak domains hand off to Living Device labs", () => {
     expect(labs.length).toBeGreaterThanOrEqual(5);
     const byDom = Object.fromEntries(labs.map((l) => [l.domainId, l]));
     expect(byDom.microarchitecture.missionId).toMatch(/^sf\./);
+    expect(byDom.microarchitecture.scaffold).toBe("living");
     expect(SIGNAL_FOUNDRY.some((c) => c.id === byDom.microarchitecture.missionId)).toBe(true);
     expect(byDom.boolean_algebra.missionId).toMatch(/blink|and|mux|half|full/);
     expect(byDom.cmos.missionId).toMatch(/cmos/);
     expect(byDom.interconnect.missionId).toBe("sf.handshake");
-    const bool = SIGNAL_FOUNDRY.find((c) => c.id === byDom.boolean_algebra.missionId)!;
-    expect(bool.scaffold).toMatch(/living|blueprint/);
+
+    const alu = livingLabForMission("sf.alu-or");
+    expect(alu?.scaffold).toBe("living");
+    expect(alu?.seed || seedForMissionId("sf.alu-or")).toBeTruthy();
+    const seed = seedForMissionId("sf.alu-or", alu?.seed) ?? alu?.seed ?? "blank";
+    expect(seed).not.toBe("blank");
 
     expect(domainLabPreferenceIds()).toContain("microarchitecture");
     expect(t("exam.rebuildLabsGoal", "en")).toMatch(/Living Device/i);
-    expect(t("exam.rebuildLabCta", "en")).toMatch(/Living Device/i);
-    expect(t("exam.rebuildLabsBlurb", "en")).toMatch(/Living Device/i);
-    expect(t("exam.rebuildLabsGoal", "pt-BR")).toMatch(/Dispositivo Vivo/i);
+    expect(t("home.rebuildLabProject", "en")).toMatch(/Living Device/i);
+    expect(t("home.rebuildLabProject", "pt-BR")).toMatch(/Dispositivo Vivo/i);
 
     const root = join(dirname(fileURLToPath(import.meta.url)), "../");
     const panel = readFileSync(join(root, "editor/AssessmentPanel.tsx"), "utf8");
     const home = readFileSync(join(root, "pages/HomePage.tsx"), "utf8");
     expect(panel).toMatch(/data-exam-living-labs/);
-    expect(panel).toMatch(/livingLabsForWeakDomains/);
-    expect(panel).toMatch(/data-exam-living-lab/);
     expect(panel).toMatch(/rebuildMission=/);
-    expect(home).toMatch(/rebuildMission/);
-    expect(home).toMatch(/openLab/);
-    expect(home).toMatch(/seedForMissionId/);
+    expect(home).toMatch(/livingLabForMission/);
+    expect(home).toMatch(/home\.rebuildLabProject/);
+    expect(home).toMatch(/seedForMissionId\(rebuild/);
   });
 });

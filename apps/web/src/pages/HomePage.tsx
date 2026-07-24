@@ -30,6 +30,7 @@ import { loadMastery, readinessPercent } from "../lib/mastery";
 import { SCALE_LADDER, scaleProgressLabel } from "../lib/scaleLadder";
 import { scaleRungCopy, scaleMaturityCopy, scaleProgressLabelCopy } from "../lib/scaleCopy";
 import { STARTERS } from "../lib/starters";
+import { livingLabForMission } from "../lib/domainLivingLabs";
 import { seedForMissionId } from "../lib/missionSeed";
 import { applyLocalBackup, collectLocalBackup, parseBackupJson } from "../lib/localBackup";
 import { resetLocalProgress } from "../lib/softlockRecovery";
@@ -71,13 +72,17 @@ export function HomePage() {
       const sp = new URLSearchParams(window.location.search);
       const rebuild = sp.get("rebuildMission")?.trim();
       if (rebuild && rebuild.startsWith("sf.")) {
-        const seed = seedForMissionId(rebuild) ?? "blank";
+        const lab = livingLabForMission(rebuild);
+        const catalogSeed = lab?.seed;
+        const seed = seedForMissionId(rebuild, catalogSeed) ?? catalogSeed ?? "blank";
+        const title = t("home.rebuildLabProject", localeId())
+          .replace("{lab}", lab?.title ?? rebuild);
         // Clear query so refresh doesn't spawn another project
         const url = new URL(window.location.href);
         url.searchParams.delete("rebuildMission");
         window.history.replaceState({}, "", url.pathname + url.search + url.hash);
         queueMicrotask(() => {
-          openLab(`Rebuild · ${rebuild}`, seed, rebuild);
+          openLab(title, seed as Parameters<typeof openLab>[1], rebuild);
         });
       }
     } catch {
