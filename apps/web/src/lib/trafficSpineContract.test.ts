@@ -18,7 +18,7 @@ const open = [
 ];
 
 describe("living traffic phases on sequential spine (MIT FSM pedagogy)", () => {
-  it("places traffic decode after edge-rise and before capture window", () => {
+  it("places traffic decode after edge-rise and before Mealy seq-10 + capture window", () => {
     // cert already includes fsm-toggle — traffic is the post-cert FSM spine beat
     expect(CERTIFICATION_CAPSULE_IDS).toContain("sf.fsm-toggle");
     expect(CERTIFICATION_CAPSULE_IDS).not.toContain("sf.traffic");
@@ -29,6 +29,7 @@ describe("living traffic phases on sequential spine (MIT FSM pedagogy)", () => {
       "sf.gray2",
       "sf.edge-rise",
       "sf.traffic",
+      "sf.seq-10",
       "sf.setup-live",
       "sf.setup-hold",
       "sf.two-ff",
@@ -37,6 +38,9 @@ describe("living traffic phases on sequential spine (MIT FSM pedagogy)", () => {
     expect(st.requiredIds).toContain("sf.traffic");
     expect(nextLabPathStep(open, "sf.edge-rise")).toBe("sf.traffic");
     expect(nextLabPathStep([...open, "sf.traffic"], "sf.traffic")).toBe(
+      "sf.seq-10",
+    );
+    expect(nextLabPathStep([...open, "sf.traffic", "sf.seq-10"], "sf.seq-10")).toBe(
       "sf.setup-live",
     );
 

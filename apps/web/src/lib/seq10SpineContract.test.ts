@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
+import { CURRICULUM_STAGES, nextLabPathStep } from "./curriculumStages";
+import { seedForMissionId } from "./missionSeed";
+import { isFsmCoachMission } from "./fsmCoach";
+import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
+
+const prior = [
+  ...CERTIFICATION_CAPSULE_IDS,
+  "sf.alu-or",
+  "sf.or-cover",
+  "sf.kmap2",
+  "sf.pla-sop",
+  "sf.shift2",
+  "sf.counter4",
+  "sf.gray2",
+  "sf.edge-rise",
+  "sf.traffic",
+];
+
+describe("living seq-10 Mealy detector on sequential spine (MIT FSM pedagogy)", () => {
+  it("places pattern-10 detector after traffic and before capture window", () => {
+    const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
+    expect(st.labPath).toEqual([
+      "sf.counter4",
+      "sf.gray2",
+      "sf.edge-rise",
+      "sf.traffic",
+      "sf.seq-10",
+      "sf.setup-live",
+      "sf.setup-hold",
+      "sf.two-ff",
+      "sf.uart-shift",
+    ]);
+    expect(st.requiredIds).toContain("sf.seq-10");
+    expect(nextLabPathStep(prior, "sf.traffic")).toBe("sf.seq-10");
+    expect(nextLabPathStep([...prior, "sf.seq-10"], "sf.seq-10")).toBe(
+      "sf.setup-live",
+    );
+
+    const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.seq-10")!;
+    expect(cap.scaffold).toBe("living");
+    expect(cap.domainId).toBe("fsm");
+    expect(cap.goal).toMatch(/Mealy|prev|A|0|1/i);
+    expect(`${cap.desire} ${cap.blurb}`).toMatch(/Living Device/i);
+    expect(seedForMissionId("sf.seq-10")).toBe("seq-10");
+    expect(isFsmCoachMission("sf.seq-10")).toBe(true);
+  });
+});

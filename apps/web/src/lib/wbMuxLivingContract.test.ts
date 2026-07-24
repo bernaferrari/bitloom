@@ -20,6 +20,7 @@ const widthDone = [
   "sf.gray2",
   "sf.edge-rise",
   "sf.traffic",
+  "sf.seq-10",
   "sf.setup-live",
   "sf.setup-hold",
   "sf.two-ff",

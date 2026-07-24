@@ -1561,7 +1561,7 @@ describe("stage-locked spine", () => {
 
   it("sequential lab path living steps seedable", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
-    expect(st.labPath).toEqual(["sf.counter4", "sf.gray2", "sf.edge-rise", "sf.traffic", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.uart-shift"]);
+    expect(st.labPath).toEqual(["sf.counter4", "sf.gray2", "sf.edge-rise", "sf.traffic", "sf.seq-10", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.uart-shift"]);
     for (const mid of st.labPath) {
       const m = missionById(mid)!;
       if (m.scaffold === "living") expect(m.seed, mid).toBeTruthy();
