@@ -17,12 +17,13 @@ const open = [
 ];
 
 describe("living edge-rise on sequential spine (MIT edge pedagogy)", () => {
-  it("places Mealy rise detect before capture window and timing desk", () => {
+  it("places Mealy rise detect before T flip-flop, capture window, and timing desk", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
     expect(st.labPath).toEqual([
       "sf.counter4",
       "sf.gray2",
       "sf.edge-rise",
+      "sf.traffic",
       "sf.setup-live",
       "sf.setup-hold",
       "sf.two-ff",
@@ -31,7 +32,7 @@ describe("living edge-rise on sequential spine (MIT edge pedagogy)", () => {
     expect(st.requiredIds).toContain("sf.edge-rise");
     expect(nextLabPathStep(open, "sf.gray2")).toBe("sf.edge-rise");
     expect(nextLabPathStep([...open, "sf.edge-rise"], "sf.edge-rise")).toBe(
-      "sf.setup-live",
+      "sf.traffic",
     );
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.edge-rise")!;

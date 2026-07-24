@@ -10,6 +10,7 @@ describe("mission unlock rewards PT calm", () => {
       ["sf.cmp-eq", "Comparator unlocked", /comparador/i],
       ["sf.dec24", "Decoder unlocked", /decodificador/i],
       ["sf.edge-rise", "Edge detector unlocked", /detector de borda/i],
+      ["sf.traffic", "Traffic phases unlocked", /sem[aá]foro|fases|tr[aá]fego|traffic/i],
       ["sf.fsm-door", "State is necessary", /estado é necessário|estado e necessario/i],
       ["sf.setup-live", "Capture window felt", /janela de captura|sentida/i],
       ["sf.meta-sync", "Synchronizer intuition unlocked", /sincronizador|intui/i],

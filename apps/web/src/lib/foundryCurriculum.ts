@@ -879,6 +879,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       minPhrases: 4,
     },
     blurb: "Smallest interesting FSM on the board on Living Device.",
+    relatedIds: ["sf.edge-rise", "sf.traffic", "sf.setup-live", "sf.reg-hold", "sf.counter4"],
     seed: "fsm-toggle",
     inputs: ["T", "CLK"],
     outputs: ["Q"],
@@ -2375,7 +2376,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     budget: { maxGates: 4, maxArea: 24 },
     hint: "One Register. After a rising edge, wiggling D while CLK=1 must leave Q unchanged · Living Device.",
     reward: "Capture window felt",
-    relatedIds: ["sf.setup-hold", "sf.edge-rise", "sf.reg-hold"],
+    relatedIds: ["sf.fsm-toggle", "sf.setup-hold", "sf.edge-rise", "sf.reg-hold"],
   },
 
   {
@@ -2426,6 +2427,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       minPhrases: 4,
     },
     blurb: "FSM outputs as decoded colors — classic MIT lab flavor on Living Device.",
+    relatedIds: ["sf.edge-rise", "sf.counter4", "sf.fsm-toggle", "sf.setup-live"],
     seed: "traffic",
     inputs: ["Q0", "Q1"],
     outputs: ["G", "Y", "R"],

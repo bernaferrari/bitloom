@@ -6,7 +6,7 @@ import { livingLabsForWeakDomains } from "./domainLivingLabs";
 import { seedForMissionId } from "./missionSeed";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
-const open = [
+const afterEdge = [
   ...CERTIFICATION_CAPSULE_IDS,
   "sf.alu-or",
   "sf.or-cover",
@@ -18,23 +18,27 @@ const open = [
   "sf.edge-rise",
 ];
 
+const afterTraffic = [...afterEdge, "sf.traffic"];
+
 describe("living setup-live on sequential spine (MIT timing pedagogy)", () => {
-  it("places capture window after edge-rise and before static setup-hold desk", () => {
+  it("places capture window after traffic FSM and before static setup-hold desk", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
     expect(st.labPath).toEqual([
       "sf.counter4",
       "sf.gray2",
       "sf.edge-rise",
+      "sf.traffic",
       "sf.setup-live",
       "sf.setup-hold",
       "sf.two-ff",
       "sf.uart-shift",
     ]);
     expect(st.requiredIds).toContain("sf.setup-live");
-    expect(nextLabPathStep(open, "sf.edge-rise")).toBe("sf.setup-live");
-    expect(nextLabPathStep([...open, "sf.setup-live"], "sf.setup-live")).toBe(
-      "sf.setup-hold",
-    );
+    expect(nextLabPathStep(afterEdge, "sf.edge-rise")).toBe("sf.traffic");
+    expect(nextLabPathStep(afterTraffic, "sf.traffic")).toBe("sf.setup-live");
+    expect(
+      nextLabPathStep([...afterTraffic, "sf.setup-live"], "sf.setup-live"),
+    ).toBe("sf.setup-hold");
 
     const live = SIGNAL_FOUNDRY.find((c) => c.id === "sf.setup-live")!;
     expect(live.scaffold).toBe("living");
@@ -47,6 +51,6 @@ describe("living setup-live on sequential spine (MIT timing pedagogy)", () => {
     expect(hold.scaffold).toBe("blueprint");
 
     const weak = livingLabsForWeakDomains(["sequential_timing"])[0];
-    expect(weak.missionId).toMatch(/setup-live|edge-rise|reg-hold|two-ff|fsm/);
+    expect(weak.missionId).toMatch(/setup-live|edge-rise|reg-hold|two-ff|fsm|traffic/);
   });
 });

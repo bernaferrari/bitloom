@@ -19,6 +19,7 @@ const throughStage4 = [
   "sf.counter4",
   "sf.gray2",
   "sf.edge-rise",
+  "sf.traffic",
   "sf.setup-live",
   "sf.setup-hold",
   "sf.two-ff",

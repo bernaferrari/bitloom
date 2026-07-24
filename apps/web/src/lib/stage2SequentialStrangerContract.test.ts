@@ -29,6 +29,7 @@ describe("Stage-2 sequential stranger path", () => {
       "sf.counter4",
       "sf.gray2",
       "sf.edge-rise",
+      "sf.traffic",
       "sf.setup-live",
       "sf.setup-hold",
       "sf.two-ff",
@@ -47,7 +48,7 @@ describe("Stage-2 sequential stranger path", () => {
     expect(nextLabPathStep(stage1Done, "sf.counter4")).toBe("sf.gray2");
     expect(
       nextLabPathStep(
-        [...stage1Done, "sf.counter4", "sf.gray2", "sf.edge-rise", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.uart-shift"],
+        [...stage1Done, "sf.counter4", "sf.gray2", "sf.edge-rise", "sf.traffic", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.uart-shift"],
         "sf.uart-shift",
       ),
     ).toBe("sf.alu-w4");
