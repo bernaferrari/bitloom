@@ -10217,6 +10217,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     <span class="cs-toast-next opacity-90" data-ach-toast-blurb>{a().blurb}</span>
                   </Show>
                   <span class="cs-toast-next">{t("ach.savedLocal", localeId())}</span>
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--xs mt-1 w-full pointer-events-auto"
+                    data-achievement-toast-support-faq
+                    onClick={() => {
+                      setSettingsSupportOpen(true);
+                      setSettingsOpen(true);
+                      setStatus(t("status.openSupportFaq", localeId()));
+                      queueMicrotask(() => {
+                        try {
+                          document
+                            .querySelector<HTMLElement>("[data-settings-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                          document
+                            .querySelector<HTMLElement>('[data-support-faq="achievements"]')
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      });
+                    }}
+                  >
+                    {t("ach.toastSupport", localeId())}
+                  </button>
                 </div>
               </div>
             )}
@@ -15446,6 +15470,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               </span>
             </div>
             <p class="cs-living-device__blurb">{t("living.deviceBlurb", localeId())}</p>
+            <button
+              type="button"
+              class="cs-btn cs-btn--xs mt-1 w-full"
+              data-living-device-support-faq
+              onClick={() => {
+                setSettingsSupportOpen(true);
+                setSettingsOpen(true);
+                setStatus(t("status.openSupportFaq", localeId()));
+                queueMicrotask(() => {
+                  try {
+                    document
+                      .querySelector<HTMLElement>("[data-settings-support]")
+                      ?.scrollIntoView({ block: "nearest" });
+                    document
+                      .querySelector<HTMLElement>('[data-support-faq="factory"]')
+                      ?.scrollIntoView({ block: "nearest" });
+                  } catch {
+                    /* */
+                  }
+                });
+              }}
+            >
+              {t("living.headerSupport", localeId())}
+            </button>
             <Show when={!simRunning()}>
               <button
                 type="button"

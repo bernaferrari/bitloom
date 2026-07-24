@@ -1106,6 +1106,7 @@ export type MessageKey =
   | "settings.uiScaleTip"
   | "settings.uiScaleSupport"
   | "ach.savedLocal"
+  | "ach.toastSupport"
   | "core.title"
   | "core.sumPass"
   | "core.asmAria"
@@ -1808,6 +1809,7 @@ export type MessageKey =
   | "living.deviceTitle"
   | "living.simOffHint"
   | "living.deviceBlurb"
+  | "living.headerSupport"
   | "living.tier.lamp"
   | "living.tier.matrix"
   | "living.tier.color"
@@ -2771,6 +2773,7 @@ const en: Record<MessageKey, string> = {
   "settings.uiScaleTip": "130–150% keeps Living Device chrome readable at arm length (Deck / couch). Board zoom is separate (scroll).",
   "settings.uiScaleSupport": "Support FAQ · Deck scale on Living Device",
   "ach.savedLocal": 'Saved locally · Living Device progress · Steam mapping later',
+  "ach.toastSupport": "Support FAQ · achievements on Living Device",
   "core.asmAria": 'RV32I assembly · Living Device',
   "status.grouped": 'Grouped · Living Device selection',
   "status.lockedNotDeleted": 'Locked parts not deleted · Living Device keeps sealed work',
@@ -3210,6 +3213,7 @@ const en: Record<MessageKey, string> = {
 
   "living.deviceTitle": "Living Device",
   "living.deviceBlurb": "Living Device is the honesty display — optional Demand Dial pressure invites Make Chip when you want to scale, never a FOMO timer.",
+  "living.headerSupport": "Support FAQ · Living Device fabric",
   "living.simOffHint": "Sim off — wire a lamp or run sim to light the Living Device fabric",
   "living.demandLabel": "Demand dial · optional Living Device pressure",
   "living.demandEaseAria": "Ease demand on the Living Device",
@@ -4742,6 +4746,7 @@ const ptBR: Record<MessageKey, string> = {
   "settings.uiScaleTip": "130–150% mantém o chrome do Dispositivo Vivo legível à distância do braço (Deck / sofá). Zoom da placa é separado (scroll).",
   "settings.uiScaleSupport": "FAQ de Suporte · escala Deck no Dispositivo Vivo",
   "ach.savedLocal": "Salvo localmente · progresso do Dispositivo Vivo · mapeamento Steam depois",
+  "ach.toastSupport": "FAQ de Suporte · conquistas no Dispositivo Vivo",
   "core.asmAria": "Assembly RV32I · Dispositivo Vivo",
   "status.grouped": "Agrupado · seleção do Dispositivo Vivo",
   "status.lockedNotDeleted": "Partes travadas não apagadas · o Dispositivo Vivo guarda o trabalho selado",
@@ -5171,6 +5176,7 @@ const ptBR: Record<MessageKey, string> = {
 
   "living.deviceTitle": "Dispositivo Vivo",
   "living.deviceBlurb": "O Dispositivo Vivo é o display de honestidade — pressão opcional do seletor de demanda convida Make Chip quando quiser escalar, nunca um timer de FOMO.",
+  "living.headerSupport": "FAQ de Suporte · tecido do Dispositivo Vivo",
   "living.simOffHint": "Sim desligada — ligue uma lâmpada ou rode a sim para acender o tecido do Dispositivo Vivo",
   "living.demandLabel": "Seletor de demanda · pressão opcional no Dispositivo Vivo",
   "living.demandEaseAria": "Reduzir a demanda no Dispositivo Vivo",
