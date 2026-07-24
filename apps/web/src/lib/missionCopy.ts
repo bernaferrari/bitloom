@@ -41,6 +41,7 @@ const PT: Record<string, MissionCopy> = {
   'sf.mutex-light': { title: 'Verifique one-hot de lâmpadas', desire: 'Exatamente uma de G/Y/R pode estar acesa — marque SAFE.', goal: 'SAFE=1 sse exatamente uma lâmpada acesa (one-hot / mutex)', blurb: 'Monitor de segurança de FSM.' },
   'sf.datapath1': { title: 'Mapa de ciclo único', desire: 'Nomeie os estágios mesmo quando o clock é um longo ciclo.', goal: 'Mapeie trabalhos IF/ID/EX/MEM/WB numa máquina ciclo único', blurb: 'Antes do pipeline.' },
   'sf.branch-pc': { title: 'Mux de Próx.-PC', desire: 'Branch tomado manda PC ao alvo; senão queda contínua.', goal: 'NEXT = TAKEN ? TGT : PC4  (raiz do risco de controle)', blurb: 'O mux que todo core esconde.' },
+    'sf.load-use-stall': { title: 'Pause o load-use', desire: 'Forward não salva load ainda em MEM — congele o pipe um ciclo no Dispositivo Vivo.', goal: 'BUBBLE = LOAD ∧ USE  (interlock load-use)', blurb: 'Quando forward não basta — a taxa de um ciclo no Dispositivo Vivo.' },
   'sf.forward-mux': { title: 'Encaminhe o resultado', desire: 'EX tem o valor novo antes do WB — encaminhe ou a próxima instrução lê estado velho no Dispositivo Vivo.', goal: 'Y = FWD ? EX : RF  (mux de forward de risco de dados)', blurb: 'Bypass antes do writeback — o conserto de data-hazard que você liga no Dispositivo Vivo.' },
 
   'sf.alu-or': { title: 'ALU: XOR ou OR', desire: 'Mesma lei OP em todo caminho — XOR vs OR sob select; Y no Dispositivo Vivo deve bater.', goal: 'Y = (A XOR B) se OP=0, Y = (A OR B) se OP=1', blurb: 'Honestidade de fatia ALU no Dispositivo Vivo.' },

@@ -1052,6 +1052,18 @@ export function checkMission(
           message: "Forward path needs MUX2 (Y = FWD ? EX : RF) · Living Device",
         };
       }
+    } else if (mission.id === "sf.load-use-stall") {
+      if (!components.some((c) => c.typeId === "C-AND" || c.typeId === "C-NAND")) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message: "Load-use stall needs AND (BUBBLE = LOAD ∧ USE) · Living Device",
+        };
+      }
     } else if (mission.id === "sf.shift2") {
       const hasNot = components.some((c) => c.typeId === "C-NOT");
       const hasAnd = components.some((c) => c.typeId === "C-AND");

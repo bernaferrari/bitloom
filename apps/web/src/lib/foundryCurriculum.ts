@@ -1178,6 +1178,38 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Forward path unlocked",
   },
 
+  
+  {
+    id: "sf.load-use-stall",
+    title: "Stall the load-use",
+    kind: "commission",
+    domainId: "microarchitecture",
+    skillIds: ["g1.path.hazard", "g1.bool.and_or"],
+    scaffold: "living",
+    desire: "Forward cannot save a load whose data is still in MEM — freeze the pipe one cycle on Living Device.",
+    goal: "BUBBLE = LOAD ∧ USE  (load-use interlock)",
+    blueprint: {
+      prompt: "Load-use interlock: BUBBLE = LOAD AND USE. Why can EX/MEM forward fix ALU-ALU RAW but not always lw→add? What does the bubble insert? Living Device stays dark on this closed-tool desk.",
+      keyPhrases: ["load", "use", "bubble", "stall", "mem", "forward", "interlock", "raw", "and", "hazard"],
+      minPhrases: 4,
+    },
+    blurb: "When forward is not enough — the one-cycle tax on Living Device.",
+    seed: "load-use-stall",
+    difficulty: 2,
+    inputs: ["LOAD", "USE"],
+    outputs: ["BUBBLE"],
+    rows: [
+      { in: { LOAD: "0", USE: "0" }, out: { BUBBLE: "0" } },
+      { in: { LOAD: "0", USE: "1" }, out: { BUBBLE: "0" } },
+      { in: { LOAD: "1", USE: "0" }, out: { BUBBLE: "0" } },
+      { in: { LOAD: "1", USE: "1" }, out: { BUBBLE: "1" } },
+    ],
+    requirePrediction: true,
+    budget: { maxGates: 4, maxArea: 16 },
+    hint: "AND the hazard: LOAD from MEM-stage lw, USE when next inst needs rt · Living Device lamps are the interlock.",
+    reward: "Load-use interlock unlocked",
+  },
+
   {
     id: "sf.cpi-reflect",
     title: "CPI after the bubble",

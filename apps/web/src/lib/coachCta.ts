@@ -2,6 +2,7 @@
 import type { LocaleId } from "./i18n";
 
 const EN: Record<string, string> = {
+  "sf.load-use-stall": "Build load-use interlock · Living Device",
   "sf.add-w4": "Write 4-bit ripple in CODE · Living Device",
   "sf.add2": "Assemble 2-bit ripple · lock Sum · Living Device",
   "sf.alu-bit": "Build ALU bit · lock Y=0 · Living Device",
@@ -68,6 +69,7 @@ const EN: Record<string, string> = {
 };
 
 const PT: Record<string, string> = {
+  "sf.load-use-stall": "Monte o interlock load-use · Dispositivo Vivo",
   "sf.forward-mux": "Monte o mux de forward · Dispositivo Vivo",
   "sf.add-w4": "Escreva ripple de 4 bits no CODE · Dispositivo Vivo",
   "sf.add2": "Monte ripple de 2 bits · trave Sum · Dispositivo Vivo",
@@ -151,6 +153,7 @@ export function gate1BossCtaLabel(phase: string | null | undefined, locale: Loca
 }
 
 const TITLE_EN: Record<string, string> = {
+  "sf.load-use-stall": "Stall when load meets use",
   "sf.forward-mux": "Forward the EX result",
   "sf.add-w4": "Ripple carry across four bits",
   "sf.add2": "Two-bit ripple sum and carry",
@@ -216,6 +219,7 @@ const TITLE_EN: Record<string, string> = {
 };
 
 const TITLE_PT: Record<string, string> = {
+  "sf.load-use-stall": "Pause quando load encontra uso",
   "sf.forward-mux": "Encaminhe o resultado EX",
   "sf.add-w4": "Carry ripple em quatro bits",
   "sf.add2": "Soma ripple de 2 bits e carry",

@@ -2,6 +2,8 @@
 import type { LocaleId } from "./i18n";
 
 const PT: Record<string, string> = {
+  "Load-use stall needs AND (BUBBLE = LOAD ∧ USE) · Living Device": "Stall load-use precisa de AND (BUBBLE = LOAD ∧ USE) · Dispositivo Vivo",
+  "Load-use stall needs AND (BUBBLE = LOAD ∧ USE)": "Stall load-use precisa de AND (BUBBLE = LOAD ∧ USE) · Dispositivo Vivo",
   "Forward path needs MUX2 (Y = FWD ? EX : RF) · Living Device": "Caminho de forward precisa de MUX2 (Y = FWD ? EX : RF) · Dispositivo Vivo",
   "Forward path needs MUX2 (Y = FWD ? EX : RF)": "Caminho de forward precisa de MUX2 (Y = FWD ? EX : RF) · Dispositivo Vivo",
   "Label A and Y, wire a NOT between them · Living Device": "Rotule A e Y, ligue um NOT entre eles · Dispositivo Vivo",

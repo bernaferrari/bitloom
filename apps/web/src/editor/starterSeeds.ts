@@ -569,6 +569,20 @@ if (kind === "forward-mux") {
     return;
   }
 
+if (kind === "load-use-stall") {
+    // I/O only — learner builds BUBBLE = LOAD AND USE
+    placeComponent(binding, "C-INPUT", { x: 160, y: 180 }, { label: "LOAD" });
+    placeComponent(binding, "C-INPUT", { x: 160, y: 280 }, { label: "USE" });
+    placeComponent(binding, "C-LED", { x: 560, y: 220 }, { label: "BUBBLE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Load-use stall — place AND: BUBBLE = LOAD ∧ USE · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
 
 if (kind === "alu-or") {
     // I/O only — learner builds XOR/OR under OP mux

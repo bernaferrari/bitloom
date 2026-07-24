@@ -70,6 +70,8 @@ export const CERT_HOURS: Record<string, number> = {
   "sf.alu-bit": 0.7,
   "sf.setup-hold": 0.5,
   "sf.cpi-reflect": 0.35,
+  "sf.forward-mux": 0.55,
+  "sf.load-use-stall": 0.45,
   "sf.pipe-hazard": 0.45,
   "sf.rv-decode": 0.55,
   "sf.x86-micro": 0.5,

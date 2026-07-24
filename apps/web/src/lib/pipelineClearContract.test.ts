@@ -65,15 +65,16 @@ describe("Stage 6 pipeline spine capstone", () => {
     );
     expect(r.ok).toBe(true);
     expect(nextLabPathStep([...prior, "sf.pipe-hazard"], "sf.pipe-hazard")).toBe("sf.forward-mux");
-    expect(nextLabPathStep([...prior, "sf.pipe-hazard", "sf.forward-mux"], "sf.forward-mux")).toBe("sf.cpi-reflect");
-    const before = [...prior, "sf.pipe-hazard", "sf.forward-mux"];
+    expect(nextLabPathStep([...prior, "sf.pipe-hazard", "sf.forward-mux"], "sf.forward-mux")).toBe("sf.load-use-stall");
+    expect(nextLabPathStep([...prior, "sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall"], "sf.load-use-stall")).toBe("sf.cpi-reflect");
+    const before = [...prior, "sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall"];
     const after = [...before, "sf.cpi-reflect"];
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("pipeline");
     // full curriculum stages cleared
     const allDone = [
       ...prior,
-      "sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect",
+      "sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.cpi-reflect",
       "sf.path-synth",
     ];
     expect(highestClearedStageIndex(allDone)).toBe(CURRICULUM_STAGES.length);

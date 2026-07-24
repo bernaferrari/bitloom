@@ -5,6 +5,14 @@ import type { NotTip } from "./notTip";
 type TipFields = Pick<NotTip, "title" | "goal" | "place" | "truth" | "blurb">;
 
 const PT: Record<string, TipFields> = {
+  "sf.load-use-stall": {
+    title: "Pause o load-use",
+    goal: "BUBBLE = LOAD ∧ USE",
+    place: "Coloque C-AND; LOAD e USE in, BUBBLE out · Dispositivo Vivo",
+    truth: "BUBBLE=1 só quando LOAD=1 e USE=1 · Dispositivo Vivo",
+    blurb: "Forward não resgata dados ainda em MEM — pague uma bolha no Dispositivo Vivo.",
+  },
+
   "sf.forward-mux": {
     title: "Encaminhe o resultado",
     goal: "Y = FWD ? EX : RF",

@@ -15,7 +15,7 @@ const appCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 const appAll = app + "\n" + appCoach;
 
 
-const STAGE6 = ["sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect", "sf.path-synth"] as const;
+const STAGE6 = ["sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.cpi-reflect", "sf.path-synth"] as const;
 
 const throughS6 = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -38,8 +38,7 @@ const throughS6 = [
   "sf.rv-decode",
   "sf.rv32i-build",
   "sf.rv-explain",
-  "sf.pipe-hazard", "sf.forward-mux",
-  "sf.cpi-reflect",
+  "sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.cpi-reflect",
   "sf.path-synth",
 ];
 

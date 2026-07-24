@@ -563,6 +563,17 @@ function notTipForMissionEn(
       blurb: "Data hazard fix: bypass before writeback — Living Device shows the fresh path.",
     };
   }
+
+  if (missionId === "sf.load-use-stall") {
+    return {
+      missionId,
+      title: "Stall the load-use",
+      goal: "BUBBLE = LOAD ∧ USE",
+      place: "Place C-AND; LOAD and USE in, BUBBLE out · Living Device",
+      truth: "BUBBLE=1 only when LOAD=1 and USE=1 · Living Device",
+      blurb: "Forward cannot rescue MEM-stage data — pay one bubble on Living Device.",
+    };
+  }
   return null;
 }
 
