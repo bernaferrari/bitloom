@@ -585,6 +585,7 @@ try {
     "apps/web/src/lib/freePlayLivingPhysicsContract.test.ts",
     "apps/web/src/lib/softlockStudioCrashLivingContract.test.ts",
     "apps/web/src/lib/pauseExamRetrievalLivingContract.test.ts",
+    "apps/web/src/lib/achievementPtLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",
