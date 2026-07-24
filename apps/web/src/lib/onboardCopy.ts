@@ -3,7 +3,7 @@ import type { LocaleId } from "./i18n";
 import type { OnboardStepId } from "./onboardingChecklist";
 
 const PT: Record<OnboardStepId, { title: string; blurb: string }> = {
-  open_quest: { title: "Abrir Missão", blurb: "Sua missão fica no trilho da direita." },
+  open_quest: { title: "Abrir Missão", blurb: "O trilho da Missão guarda o passo MIT — briefing, Prever, Testar. O Dispositivo Vivo espelha as lâmpadas." },
   predict: { title: "Preveja primeiro", blurb: "Trave Y antes da simulação — trave-e-verifique estilo MIT. O Dispositivo Vivo espelha o resultado." },
   place_or_seed: { title: "Monte a ponte", blurb: "Use a placa inicial ou coloque peças pela paleta." },
   test_structure: { title: "Testar estrutura", blurb: "A tabela verdade deve valer dentro do orçamento. Confira as lâmpadas no Dispositivo Vivo." },

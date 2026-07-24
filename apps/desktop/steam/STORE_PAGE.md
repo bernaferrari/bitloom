@@ -17,12 +17,12 @@ Signal Foundry is a browser-first, Steam-ready **signal factory** and digital-sy
 - **Local-first progress** (export/restore JSON backup; no silent cloud yet)
 - In-app Support FAQ on Home + Settings (collapsed; expand Show answers — softlock, Test structure, exam, Deck, MIT honesty)
 
-Not MIT-affiliated. Internal readiness standard aligned with topics from courses like 6.1929.
+Not MIT-affiliated. Internal readiness standard aligned with topics from courses like 6.1931.
 
 ## Capsule trailer script (30–45s)
 1. Cold open: dark grid, LED Y glows on the Living Device. VO: "Don't watch the answer. Predict it."
 2. Smash cut: truth table fails, bridge collapses toast. VO: "Prove the structure."
-3. Demand Dial climbs; Make Chip seals a slice and stamps copies. Montage: half adder → counter → Core lab CPI.
+3. Optional Demand Dial pressure; Make Chip seals a slice and stamps copies when you want width. Montage: half adder → counter → Core lab CPI.
 4. Path picker: RISC-V / x86. VO: "One studio. Harder machines."
 5. End card: Signal Foundry · Wishlist · "Build machines. Prove them."
 
@@ -32,7 +32,7 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
 ## Automated green (repo — not a substitute for Steamworks)
 
-- [x] `pnpm gate1:smoke` — cert + full teaching spine (**1160+ files / 1929+ tests**, tip + review-killer contracts)
+- [x] `pnpm gate1:smoke` — cert + full teaching spine (**1161+ files / 1931+ tests**, tip + review-killer contracts)
 - [x] Offline cold start / blink seed path covered in browser + unit smoke
 - [x] Stuck/seed rescue + Esc pause + local backup controls in product
 - [x] Crash JSONL path documented (`SUPPORT_FAQ.md`, `STEAM_RUN.md`)
@@ -40,7 +40,7 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 - [x] RV BUILD / RUN / EXPLAIN track labels + Core lab honesty tips
 - [x] Foundry tip coverage **69/69** (`steam-readiness.mjs`)
 - [x] Living-spine MIT softlock pack **7/7** + cert spine MIT pack **3/3** + post-cert MIT pack **6/6** (`steam-readiness.mjs`)
-- [x] stranger-quality contracts **619+** pack (`steam-readiness.mjs`)
+- [x] stranger-quality contracts **621+** pack (`steam-readiness.mjs`)
 - [x] Lab coaches locale-complete **38/38** + BR dock chips/status (`steam-readiness.mjs`)
 - [x] Store draft pt-BR (`STORE_PAGE.pt-BR.md`) + support FAQ pt-BR
 - [x] Fail vectors, related lock reasons, stage unlock toasts, deck comfort tips

@@ -17,12 +17,12 @@ Signal Foundry é uma **fábrica de sinais** e estúdio de sistemas digitais, fi
 - **Progresso local-first** (exportar/restaurar backup JSON; ainda sem nuvem silenciosa)
 - FAQ de suporte no app (Início + Ajustes, recolhido; expandir Mostrar respostas): trava/softlock, Testar estrutura, exame, Deck, honestidade MIT
 
-Não afiliado ao MIT. Padrão interno de prontidão alinhado a tópicos de cursos como 6.1929.
+Não afiliado ao MIT. Padrão interno de prontidão alinhado a tópicos de cursos como 6.1931.
 
 ## Roteiro do trailer cápsula (30–45s)
 1. Abertura fria: grade escura, LED Y acende no Dispositivo Vivo. VO: "Não assista a resposta. Preveja."
 2. Corte: tabela verdade falha, toast de colapso. VO: "Prove a estrutura."
-3. Seletor de demanda sobe; Make Chip sela uma fatia e carimba cópias no Dispositivo Vivo. Montagem: meio somador → contador → Lab central CPI.
+3. Pressão opcional do seletor de demanda; Make Chip sela uma fatia e carimba cópias no Dispositivo Vivo quando quiser largura. Montagem: meio somador → contador → Lab central CPI.
 4. Seletor de trilha: RISC-V / x86. VO: "Um estúdio. Máquinas mais difíceis."
 5. Card final: Signal Foundry · Wishlist · "Construa máquinas. Prove-as."
 
@@ -32,9 +32,9 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
 ## Automatizado verde (repo — não substitui Steamworks)
 
-- [x] `pnpm gate1:smoke` — cert + trilha completa (**1160+ arquivos / 1929+ testes**)
+- [x] `pnpm gate1:smoke` — cert + trilha completa (**1161+ arquivos / 1931+ testes**)
 - [x] Living-spine MIT softlock pack **7/7** + cert spine MIT pack **3/3** + post-cert MIT pack **6/6** (`steam-readiness.mjs`)
-- [x] Contratos stranger-quality **619+** (`steam-readiness.mjs`)
+- [x] Contratos stranger-quality **621+** (`steam-readiness.mjs`)
 - [x] FAQ de Suporte no app + depot (`SUPPORT_FAQ.pt-BR.md`)
 - [x] `steamStore` recusa AppID `0` (sem deep-link falso de wishlist)
 - [x] Trilhas MONTAR / RODAR / EXPLICAR + dicas honestas de Lab central
