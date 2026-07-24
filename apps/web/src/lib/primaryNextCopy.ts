@@ -4,6 +4,7 @@ import type { LocaleId } from "./i18n";
 const PT_LABEL: Record<string, string> = {
   "Predict Y": "Prever Y",
   "Open Quest": "Abrir Missão",
+  "Open Mission": "Abrir Missão",
   "Predict first": "Preveja primeiro",
   "Build the bridge": "Monte a ponte",
   "Test structure": "Testar estrutura",

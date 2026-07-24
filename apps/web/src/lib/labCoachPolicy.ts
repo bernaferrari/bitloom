@@ -151,7 +151,7 @@ export function primaryNextAction(opts: {
     if (id === "open_quest") {
       return {
         id,
-        label: "Open Quest",
+        label: "Open Mission",
         detail: "Mission brief is in the right rail.",
         verb: "open_quest",
       };

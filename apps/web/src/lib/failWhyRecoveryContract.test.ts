@@ -14,7 +14,7 @@ describe("fail toast opens Why on Living Device", () => {
     expect(app).toMatch(/data-fail-recovery/);
     expect(t("chrome.whyPanel", "en")).toMatch(/Living Device|Why/i);
     expect(t("chrome.whyPanel", "pt-BR")).toMatch(/Dispositivo Vivo|Por quê/i);
-    expect(t("cta.openQuestHint", "en")).toMatch(/Living Device|Quest/i);
+    expect(t("cta.openQuestHint", "en")).toMatch(/Living Device|Mission/i);
     expect(t("status.readCoachTip", "en")).toMatch(/Living Device|coach/i);
     expect(t("fail.badPrefix", "en")).toMatch(/Living Device|bad/i);
     expect(t("fail.inPrefix", "en")).toMatch(/Living Device|in /i);

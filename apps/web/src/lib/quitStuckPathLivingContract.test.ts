@@ -14,7 +14,7 @@ describe("quit, stuck rescue, and path residual chrome name Living Device", () =
     expect(t("stuck.predictNext", "en")).toMatch(/Living Device|predict|Quest|coach/i);
     expect(t("stuck.failNext", "en")).toMatch(/Living Device|Why|Support FAQ|seed/i);
     expect(t("stuck.restoreSeed", "en")).toMatch(/Living Device|seed/i);
-    expect(t("stuck.openQuest", "en")).toMatch(/Living Device|Quest/i);
+    expect(t("stuck.openQuest", "en")).toMatch(/Living Device|Mission/i);
     expect(t("stuck.resetProgress", "en")).toMatch(/Living Device|certification|Support FAQ/i);
     expect(t("core.title", "en")).toMatch(/Living Device|Core lab|RV32I/i);
     expect(t("status.pathLab", "en")).toMatch(/Living Device|Lab/i);

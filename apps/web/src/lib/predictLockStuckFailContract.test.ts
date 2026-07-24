@@ -16,7 +16,7 @@ describe("predict-first softlock offers lock coach on Living Device path", () =>
     expect(app).toMatch(/data-pred-coach/);
     expect(app).toMatch(/focusPredictCoach\(/);
     expect(app).toMatch(/fail\.openQuestLock/);
-    expect(t("fail.openQuestLock", "en")).toMatch(/Quest|predict|Living Device/i);
+    expect(t("fail.openQuestLock", "en")).toMatch(/Mission|predict|Living Device/i);
     expect(t("stuck.predictTitle", "en")).toMatch(/predict|Living Device/i);
     expect(t("stuck.predictNext", "en")).toMatch(/Living Device|predict|Quest/i);
     expect(t("fail.openQuestLock", "pt-BR")).toMatch(/Missão|previsão|Dispositivo Vivo/i);

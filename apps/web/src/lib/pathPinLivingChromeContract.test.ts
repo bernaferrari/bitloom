@@ -10,7 +10,7 @@ describe("path lock, pin wire, and post-cert chrome name Living Device", () => {
     expect(t("status.pathLogicCraft", "en")).toMatch(/Living Device|Make Chip|Logic craft/i);
     expect(t("status.kmapTransfer", "en")).toMatch(/Living Device|K-map|lamps/i);
     expect(t("status.setupHoldPass", "en")).toMatch(/Living Device|setup|hold|UART/i);
-    expect(t("cta.openQuestLock", "en")).toMatch(/Living Device|Quest|predict/i);
+    expect(t("cta.openQuestLock", "en")).toMatch(/Living Device|Mission|predict/i);
     expect(t("status.questArchCards", "en")).toMatch(/Living Device|Architecture|ISA/i);
     expect(t("status.questReviewSubmit", "en")).toMatch(/Living Device|static|dark/i);
     expect(t("status.hoverPinConnect", "en")).toMatch(/Living Device|pin|connect/i);

@@ -8,10 +8,10 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 
 describe("onboard open_quest teaches MIT beat + Living Device", () => {
-  it("EN title stays Open Quest; blurb names MIT loop and Living Device", () => {
+  it("EN title is Open Mission; blurb names MIT loop and Living Device", () => {
     const step = ONBOARD_STEPS.find((s) => s.id === "open_quest")!;
-    expect(step.title).toBe("Open Quest");
-    expect(step.blurb).toMatch(/Quest rail|MIT|Predict|Test/i);
+    expect(step.title).toBe("Open Mission");
+    expect(step.blurb).toMatch(/Mission rail|MIT|Predict|Test/i);
     expect(step.blurb).toMatch(/Living Device/i);
     expect(step.blurb).not.toMatch(/only the right rail/i);
     const pt = onboardStepCopy("open_quest", "pt-BR", step);

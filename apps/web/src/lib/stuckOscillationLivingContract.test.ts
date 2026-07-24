@@ -8,7 +8,7 @@ describe("stuck titles + oscillation name Living Device", () => {
     expect(t("stuck.predictTitle", "pt-BR")).toMatch(/Dispositivo Vivo|previsão|bloqueado/i);
     expect(t("stuck.failTitle", "pt-BR")).toMatch(/Dispositivo Vivo|falhou|erro/i);
     expect(t("stuck.restoreSeed", "en")).toMatch(/Living Device|seed/i);
-    expect(t("stuck.openQuest", "en")).toMatch(/Living Device|Quest/i);
+    expect(t("stuck.openQuest", "en")).toMatch(/Living Device|Mission/i);
     expect(t("stuck.resetProgress", "en")).toMatch(/Living Device|certification|last resort/i);
     expect(t("fail.openQuestLock", "en")).toMatch(/Living Device|predict/i);
     expect(t("status.oscillation", "en")).toMatch(/Living Device|Oscillation/i);

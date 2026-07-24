@@ -12,7 +12,7 @@ describe("predict lock CTA from canvas toast", () => {
   it("build/fail toasts deep-link to Quest pred coach", () => {
     expect(appSrc).toMatch(/data-toast-lock-pred/);
     expect(appSrc).toMatch(/data-fail-lock-pred/);
-    expect(appSrc).toMatch(/Open Quest · lock prediction|fail\.openQuestLock/);
+    expect(appSrc).toMatch(/Open Mission · lock prediction|fail\.openQuestLock|cta\.openQuestLock/);
     expect(appSrc).toMatch(/data-pred-coach/);
     expect(missionSrc).toMatch(/data-pred-lock/);
     expect(missionSrc).toMatch(/Lock prediction|mission\.lockPredict/);
