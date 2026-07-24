@@ -44,6 +44,7 @@ export type MessageKey =
   | "settings.privacyTip"
   | "settings.historyTip"
   | "settings.achievementsTip"
+  | "settings.achievementsSupport"
   | "glossary.tip"
   | "chrome.keyboardTipBlurb"
   | "chrome.controllerTipBlurb"
@@ -390,6 +391,7 @@ export type MessageKey =
   | "status.copyVerilogStructural"
   | "status.failingVectorRow"
   | "status.mismatchedOuts"
+  | "status.failWaveSupport"
   | "status.pocketModulesTitle"
   | "status.pocketCoreNote"
   | "status.pocketFrontier"
@@ -2087,6 +2089,7 @@ const en: Record<MessageKey, string> = {
   "status.copyVerilogStructural": 'Copy Verilog (structural) · Living Device netlist snapshot',
   "status.failingVectorRow": 'Failing vector · row {n} · Living Device lamps',
   "status.mismatchedOuts": 'Mismatched: {outs} · Living Device shows the miss',
+  "status.failWaveSupport": "Support FAQ · failing vector on Living Device",
   "status.pocketModulesTitle": 'Pocket chips (SoC) · Living Device hierarchy',
   "status.propsEmptyHdl": 'Select a single part to view a structural stub of its ports (live net names when wired). Honest HDL: not hierarchical look-inside — use Share export or open chip guts on Living Device.',
   "status.edgeStepBtn": 'Edge step · sample D→Q on Living Device',
@@ -2997,7 +3000,7 @@ const en: Record<MessageKey, string> = {
   "layers.namePlaceholder": 'Layer name · Living Device',
   "status.seeShareReport": 'see Share report · Living Device',
   "status.logisimWarnSuffix": ' · {n} Living Device warn',
-  "budget.limitGatesArea": '/ limit {g}g · area {a}',
+  "budget.limitGatesArea": '/ limit {g}g · area {a} · Living Device',
   "budget.freeCost": 'Bridge cost on Living Device · {g}g · {w}n · delay≈{d}',
   "budget.gates": 'gates {g}/{max}{over}',
   "budget.delay": 'delay {d}/{max}{over}',
@@ -3306,6 +3309,7 @@ const en: Record<MessageKey, string> = {
   "coach.failVectorTip": "Fail vector {vector} → bad {out} on Living Device. Trace backward from that lamp (Why), fix the driver, re-test.",
   "banner.offlineTip": "Edits stay local on Living Device. Reload keeps progress. Switching devices? Support FAQ → backup, or use Local backup in Settings.",
   "settings.achievementsTip": "Achievements mirror Living Device mastery, not loot. Grey rows are still ahead — earn them by clearing labs. AppID 0 means local-only until Steamworks; Support FAQ → achievements.",
+  "settings.achievementsSupport": "Support FAQ · achievements on Living Device",
   "home.resetBlurb": "Clears certification progress, exam, and onboarding on this device. Saved Living Device circuits stay. Softlock first-aid: Support FAQ before you wipe.",
   "settings.softlockBlurb": "Clears certification progress on this device. Saved circuits stay. Same control as Home → Start certification over. Watch Living Device first (dark fabric = sim off or missing wires), then Support FAQ → softlock.",
   "home.resetPrefsBlurb": "Also clears UI scale, mute, deck layout, motion, and locale prefs if a softlock leaves the Living Device lab unusable. Support FAQ covers Deck comfort without a full wipe.",
@@ -3964,6 +3968,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.copyVerilogStructural": "Copiar Verilog (estrutural) · snapshot do netlist do Dispositivo Vivo",
   "status.failingVectorRow": "Vetor que falhou · linha {n} · lâmpadas do Dispositivo Vivo",
   "status.mismatchedOuts": "Divergentes: {outs} · o Dispositivo Vivo mostra o erro",
+  "status.failWaveSupport": "FAQ de Suporte · vetor que falhou no Dispositivo Vivo",
   "status.pocketModulesTitle": "Chips de bolso (SoC) · hierarquia do Dispositivo Vivo",
   "status.propsEmptyHdl": "Selecione uma só parte para ver stub estrutural das portas (nomes de net ao vivo quando ligados). HDL honesto: sem olhar hierárquico — use exportar em Compartilhar ou abra as entranhas no Dispositivo Vivo.",
   "status.edgeStepBtn": "Passo de borda · amostra D→Q no Dispositivo Vivo",
@@ -4872,7 +4877,7 @@ const ptBR: Record<MessageKey, string> = {
   "layers.namePlaceholder": "Nome da camada · Dispositivo Vivo",
   "status.seeShareReport": "ver relatório · Dispositivo Vivo",
   "status.logisimWarnSuffix": " · {n} avisos do Dispositivo Vivo",
-  "budget.limitGatesArea": "/ limite {g}g · área {a}",
+  "budget.limitGatesArea": "/ limite {g}g · área {a} · Dispositivo Vivo",
   "budget.freeCost": "Custo da ponte no Dispositivo Vivo · {g}g · {w}n · atraso≈{d}",
   "budget.gates": "portas {g}/{max}{over}",
   "budget.delay": "atraso {d}/{max}{over}",
@@ -5071,7 +5076,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.noExplanation": "Ainda sem explicação para este net · rode a sim e pergunte Por quê no Dispositivo Vivo",
   "status.svgExportFailed": "Exportação SVG falhou · snapshot do Dispositivo Vivo ficou local",
   "status.svgExportFailedMsg": "Exportação SVG falhou: {msg} · snapshot do Dispositivo Vivo ficou local",
-  "status.openFailed": "Falha ao abrir o projeto",
+  "status.openFailed": "Falha ao abrir o projeto · Dispositivo Vivo",
   "status.labelPinsMatch": "Rotule pinos como na missão · o Dispositivo Vivo espelha os nomes",
   "status.overBudget": "Acima do orçamento — enxugue a ponte antes de selar no Make Chip · o Dispositivo Vivo ainda conta cada porta",
   "status.blueprintColon": "Esqueleto: {title} · o Dispositivo Vivo fica apagado em mesas de ferramenta fechada",
@@ -5183,6 +5188,7 @@ const ptBR: Record<MessageKey, string> = {
   "coach.failVectorTip": "Vetor que falha {vector} → {out} ruim no Dispositivo Vivo. Trace de trás a partir dessa lâmpada (Por quê), corrija o driver, re-teste.",
   "banner.offlineTip": "Edições ficam locais no Dispositivo Vivo. Recarregar mantém o progresso. Trocar de aparelho? FAQ de Suporte → backup, ou Backup local em Ajustes.",
   "settings.achievementsTip": "Conquistas espelham domínio no Dispositivo Vivo, não loot. Linhas cinza ainda vêm — ganhe-as limpando labs. AppID 0 = só local até Steamworks; FAQ de Suporte → conquistas.",
+  "settings.achievementsSupport": "FAQ de Suporte · conquistas no Dispositivo Vivo",
   "home.resetBlurb": "Apaga progresso de certificação, prova e onboarding neste aparelho. Circuitos salvos do Dispositivo Vivo ficam. Primeiros socorros de softlock: FAQ de Suporte antes de apagar.",
   "settings.softlockBlurb": "Apaga o progresso de certificação neste aparelho. Circuitos salvos ficam. Mesmo controle de Início → Recomeçar certificação. Olhe o Dispositivo Vivo primeiro (tecido apagado = sim desligada ou fios faltando), depois FAQ de Suporte → trava/softlock.",
   "home.resetPrefsBlurb": "Também limpa escala de UI, mudo, layout Deck, movimento e locale se um softlock deixar o lab do Dispositivo Vivo inutilizável. O FAQ de Suporte cobre conforto no Deck sem apagar tudo.",

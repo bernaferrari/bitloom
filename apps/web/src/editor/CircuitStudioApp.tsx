@@ -8924,6 +8924,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 <p class="mb-1 text-[9px] leading-snug text-muted-foreground" data-achievements-tip>
                   {t("settings.achievementsTip", localeId())}
                 </p>
+                <button
+                  type="button"
+                  class="cs-btn cs-btn--xs mb-1 w-full"
+                  data-achievements-support-faq
+                  onClick={() => {
+                    setSettingsSupportOpen(true);
+                    setSettingsOpen(true);
+                    setStatus(t("status.openSupportFaq", localeId()));
+                    queueMicrotask(() => {
+                      try {
+                        document
+                          .querySelector<HTMLElement>("[data-settings-support]")
+                          ?.scrollIntoView({ block: "nearest" });
+                        document
+                          .querySelector<HTMLElement>('[data-support-faq="achievements"]')
+                          ?.scrollIntoView({ block: "nearest" });
+                      } catch {
+                        /* */
+                      }
+                    });
+                  }}
+                >
+                  {t("settings.achievementsSupport", localeId())}
+                </button>
                 <ul class="flex max-h-36 flex-col gap-0.5 overflow-auto">
                   <For each={ACHIEVEMENTS}>
                     {(a) => (
@@ -15439,6 +15463,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     <Show when={lastFailTrace()!.outs.length}>
                       <p class="mt-1 text-[10px] text-rose-100/85">{t("status.mismatchedOuts", localeId()).replace("{outs}", lastFailTrace()!.outs.join(", "))}</p>
                     </Show>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--xs mt-1 w-full"
+                      data-fail-wave-support-faq
+                      onClick={() => {
+                        setSettingsSupportOpen(true);
+                        setSettingsOpen(true);
+                        setStatus(t("status.openSupportFaq", localeId()));
+                        queueMicrotask(() => {
+                          try {
+                            document
+                              .querySelector<HTMLElement>("[data-settings-support]")
+                              ?.scrollIntoView({ block: "nearest" });
+                            document
+                              .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
+                              ?.scrollIntoView({ block: "nearest" });
+                          } catch {
+                            /* */
+                          }
+                        });
+                      }}
+                    >
+                      {t("status.failWaveSupport", localeId())}
+                    </button>
                   </div>
                 </Show>
                 <Show when={missingSkillPrereqs(activeMission()?.skillIds, completedMissions(), localeId()).length}>
