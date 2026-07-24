@@ -14,7 +14,9 @@ export type SupportFaqId =
   | "achievements"
   | "language"
   | "factory"
-  | "hierarchy";
+  | "hierarchy"
+  | "ai"
+  | "logisim";
 
 export type SupportFaqItem = {
   id: SupportFaqId;
@@ -66,7 +68,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "mit",
     q: "Is this official MIT software on Living Device?",
-    a: "No. Signal Foundry aligns with public 6.1910-style topics on Living Device labs — Predict → Test structure → Why on nets → Make Chip when the law is reusable. Not MIT credit, endorsement, or partnership.",
+    a: "No. Signal Foundry aligns with public 6.1910-style topics on Living Device labs — combinational laws, sequential timing, memory hierarchy ideas, and a small CPU path. Loop: Predict → Test structure → Why on nets → Make Chip when the law is reusable. Not MIT credit, endorsement, or partnership.",
   },
   {
     id: "pathChoice",
@@ -82,6 +84,16 @@ const EN: SupportFaqItem[] = [
     id: "language",
     q: "How do I switch to Portuguese on Living Device?",
     a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device chrome, exam copy, Deck tips, and this FAQ follow the locale — switch anytime without wiping progress or sealed chips.",
+  },
+  {
+    id: "ai",
+    q: "Is AI allowed on Living Device labs?",
+    a: "AI assist is optional and off on hardline / exam paths. When enabled, the agent only uses typed tools on a sandbox proposal — never raw project JSON. Review the semantic diff, then Accept or Reject; apply is an explicit Living Device undoable transaction. Prefer Predict → Test → Why first so the law sticks.",
+  },
+  {
+    id: "logisim",
+    q: "Can I import Logisim circuits onto Living Device?",
+    a: "Yes — Share / Import Logisim (.circ/.xml). Parsing is sandboxed; every object is classified Exact / Equivalent / Approximated / Opaque / Unsupported — nothing silent. Read the import report, then Test on Living Device. Classic and evolution profiles differ; unknown attributes are preserved when possible. Export is best-effort, not a byte-identical round trip.",
   },
   {
     id: "emptyEndgame",
@@ -125,7 +137,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   mit: {
     q: "Isto é software oficial do MIT no Dispositivo Vivo?",
-    a: "Não. O Signal Foundry alinha tópicos públicos estilo 6.1910 nos labs do Dispositivo Vivo — Prever → Testar estrutura → Por quê nos nets → Make Chip quando a lei for reutilizável. Não é crédito, endosso ou parceria do MIT.",
+    a: "Não. A Signal Foundry alinha tópicos no estilo público 6.1910 nos labs do Dispositivo Vivo — leis combinacionais, timing sequencial, ideias de hierarquia de memória e um caminho de CPU pequeno. Loop: Prever → Estrutura de teste → Por quê? nas redes → Make Chip quando a lei for reutilizável. Não é crédito, endosso ou parceria do MIT.",
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",
@@ -138,6 +150,14 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",
     a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, cromo do Dispositivo Vivo, textos de exame, dicas Deck e este FAQ seguem o idioma — troque a qualquer hora sem apagar progresso ou chips selados.",
+  },
+  ai: {
+    q: "IA é permitida nos labs do Dispositivo Vivo?",
+    a: "Assistente de IA é opcional e fica desligado em hardline / exame. Quando ativo, o agente só usa ferramentas tipadas numa proposta sandbox — nunca JSON bruto do projeto. Revise o diff semântico e Aceite ou Rejeite; aplicar é transação explícita e desfazível no Dispositivo Vivo. Prefira Prever → Testar → Por quê? primeiro para a lei grudar.",
+  },
+  logisim: {
+    q: "Posso importar circuitos Logisim no Dispositivo Vivo?",
+    a: "Sim — Compartilhar / Importar Logisim (.circ/.xml). O parse é sandbox; cada objeto é classificado Exato / Equivalente / Aproximado / Opaco / Sem suporte — nada some em silêncio. Leia o relatório e Teste no Dispositivo Vivo. Perfis classic e evolution diferem; atributos desconhecidos são preservados quando possível. Exportação é melhor esforço, não round-trip byte a byte.",
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora no Dispositivo Vivo?",

@@ -18710,7 +18710,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       .querySelector<HTMLElement>("[data-settings-support]")
                       ?.scrollIntoView({ block: "nearest" });
                     document
-                      .querySelector<HTMLElement>('[data-support-faq="hierarchy"]')
+                      .querySelector<HTMLElement>('[data-support-faq="logisim"]')
                       ?.scrollIntoView({ block: "nearest" });
                   } catch {
                     /* */
@@ -18773,7 +18773,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       .querySelector<HTMLElement>("[data-settings-support]")
                       ?.scrollIntoView({ block: "nearest" });
                     document
-                      .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
+                      .querySelector<HTMLElement>('[data-support-faq="ai"]')
                       ?.scrollIntoView({ block: "nearest" });
                   } catch {
                     /* */

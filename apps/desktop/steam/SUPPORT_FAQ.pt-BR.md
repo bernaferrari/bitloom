@@ -122,3 +122,12 @@ Os chips de trilha usam esses verbos. Escolha de caminho após a cert é profund
 ## Exame / prontidão
 
 Falha é mapa: reconstrua domínios fracos nos labs do Dispositivo Vivo. Recuperação espaçada espera de propósito (espaçamento MIT), não é FOMO.
+
+## Assistente de IA
+
+IA é opcional e fica desligada em hardline/exame. Só ferramentas tipadas em proposta sandbox; Aceite/Rejeite antes de aplicar no Dispositivo Vivo. Prefira Prever → Testar → Por quê?.
+
+## Importação Logisim
+
+Compartilhar → Importar Logisim (.circ/.xml). Parse sandbox; objetos classificados Exato/Equivalente/Aproximado/Opaco/Sem suporte. Teste no Dispositivo Vivo. Exportação é melhor esforço.
+

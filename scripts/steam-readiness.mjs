@@ -795,6 +795,7 @@ try {
     "apps/web/src/lib/budgetCoachLivingDeviceContract.test.ts",
     "apps/web/src/lib/gamepadHintSupportFaqContract.test.ts",
     "apps/web/src/lib/agentImportModalSupportFaqContract.test.ts",
+    "apps/web/src/lib/supportFaqAiLogisimContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

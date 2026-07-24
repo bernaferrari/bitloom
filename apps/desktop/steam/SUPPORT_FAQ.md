@@ -141,3 +141,11 @@ Exports (PNG/SVG/Git) leave this device. There is **no silent Steam Cloud** unti
 ## Mute / Deck comfort
 Studio settings: **Deck layout**, **UI scale 130–150%**, **Mute** clear chime, **Reduce motion**. Controller tip shows once per profile on first pad connect.
 
+## AI assist
+
+AI is optional and off on hardline/exam. Typed tools on a sandbox proposal only; Accept/Reject before Living Device apply. Prefer Predict → Test → Why first.
+
+## Logisim import
+
+Share → Import Logisim (.circ/.xml). Sandboxed parse; objects classified Exact/Equivalent/Approximated/Opaque/Unsupported. Test on Living Device after import. Export is best-effort.
+
