@@ -580,6 +580,7 @@ try {
     "apps/web/src/lib/pipeLabOpenCoachContract.test.ts",
     "apps/web/src/lib/pathLabOpenCoachContract.test.ts",
     "apps/web/src/lib/coachTabOpenContract.test.ts",
+    "apps/web/src/lib/homeSpineFoundryLivingContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

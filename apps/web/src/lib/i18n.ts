@@ -110,6 +110,7 @@ export type MessageKey =
   | "status.branchPcOpen"
   | "status.rvOpen"
   | "status.coachTabOpen"
+  | "status.clearNextLab"
   | "research.lockTipGoal"
   | "research.lockTipBlurb"
   | "stage.requiredTip"
@@ -2967,9 +2968,9 @@ const en: Record<MessageKey, string> = {
   "rail.achievement": 'Achievement · Living Device path',
   "home.tryAgain": 'Try again · Living Device',
   "home.scaleLadder": 'Scale ladder · Living Device growth',
-  "home.boardFoundryTeaserTitle": "Hardware Bridge · Board Foundry (optional endgame)",
+  "home.boardFoundryTeaserTitle": "Hardware Bridge · Board Foundry (optional endgame) · after Living Device core",
   "home.boardFoundryTeaserBlurb": "After your RISC-V system lives: FPGA pins → carrier board → physical product. Not the next mandatory chapter — Signal Foundry digital excellence comes first. Living Device stays the brain of the board.",
-  "home.boardFoundryTeaserLock": "Locked specialization — unlock path: own a programmable core, then FPGA bridge. See docs/BOARD_FOUNDRY_ENDGAME.md",
+  "home.boardFoundryTeaserLock": "Locked specialization — unlock path: own a programmable Living Device core, then FPGA bridge. See docs/BOARD_FOUNDRY_ENDGAME.md",
   "home.examCleared": 'Exam cleared · Living Device lab cert still unlocks paths',
   "home.delayedRetrieval": 'Delayed retrieval · Living Device memory',
   "home.architecturePaths": 'Architecture paths · Living Device factory',
@@ -3477,6 +3478,7 @@ const en: Record<MessageKey, string> = {
   "status.branchPcOpen": "Branch PC lab: {title} · taken vs +4 next-PC mux — Living Device coach prices control hazard",
   "status.rvOpen": "RV lab: {title} · decode lanes and Y — Living Device coach keeps the ISA honest",
   "status.coachTabOpen": "Lab: {title} · Living Device coach “{tab}” is the instrument — name the law, then Test",
+  "status.clearNextLab": "Next on Living Device path: {title} — Continue lab or open from still-required",
   "coach.pipeline": "Name the hazard: load-use needs stall/bubble; forwarding helps ALU; CPI rises with stalls. Clean Make Chip blocks keep Living Device honest.",
   "coach.structBody": "Structure coach: paper map → PC mux → regfile → ready/valid. Blueprints first, living boards for control on Living Device fabric.",
   "coach.structTitle": "Datapath: IF/ID/EX/MEM/WB jobs even in single-cycle; ready/valid for flow control. Living Device still shows the machine running.",
@@ -3537,7 +3539,7 @@ const en: Record<MessageKey, string> = {
   "rail.freePlayTip": "Sandbox still has physics. When you want the MIT loop, start Gate-1 First light on Living Device.",
   "share.sandboxMode": "Sandbox mode — build anything. Electives, factories, and Core lab stay open. Living Device still enforces physics.",
   "studio.sandboxFirstLightHint": "Sandbox is open. First light teaches predict → build → test — start there. Stuck empty? Support FAQ → softlock.",
-  "home.certSpineBlurb": "NOT → AND → half-adder. Generic skills every path needs. No ISA commitment yet. Softlock on First light? Support FAQ.",
+  "home.certSpineBlurb": "NOT → AND → half-adder on Living Device. Generic skills every path needs. No ISA commitment yet. Softlock on First light? Support FAQ.",
   "cmos.nestAlu": "Nest 1-bit ALU block (Sum/Carry) · Living Device",
   "status.blockNestAlu": "Block nest · 1-bit ALU (Sum/Carry) — drop into RV32I factory next · Living Device still the lamp truth",
   "pred.sum_0_carry_0_if_a_b_0": "Sum=0 Carry=0 if A=B=0",
@@ -5051,9 +5053,9 @@ const ptBR: Record<MessageKey, string> = {
   "home.practiceQuiz": "Abrir quiz de prática · labs do Dispositivo Vivo continuam a checagem honesta",
   "home.refresh": "Atualizar · início do Dispositivo Vivo",
   "home.scaleLadder": "Escada de escala · crescimento do Dispositivo Vivo",
-  "home.boardFoundryTeaserTitle": "Hardware Bridge · Board Foundry (fim de jogo opcional)",
+  "home.boardFoundryTeaserTitle": "Hardware Bridge · Board Foundry (fim de jogo opcional) · após o core do Dispositivo Vivo",
   "home.boardFoundryTeaserBlurb": "Depois que seu sistema RISC-V viver: pinos FPGA → placa portadora → produto físico. Não é o próximo capítulo obrigatório — a excelência digital do Signal Foundry vem primeiro. O Dispositivo Vivo continua o cérebro da placa.",
-  "home.boardFoundryTeaserLock": "Especialização trancada — caminho: possua um core programável, depois ponte FPGA. Veja docs/BOARD_FOUNDRY_ENDGAME.md",
+  "home.boardFoundryTeaserLock": "Especialização trancada — caminho: possua um core programável do Dispositivo Vivo, depois ponte FPGA. Veja docs/BOARD_FOUNDRY_ENDGAME.md",
   "home.tryAgain": "Tentar de novo · Dispositivo Vivo",
   "banner.offline": "Offline — edições ficam neste aparelho (Steam Deck / modo avião OK). Progresso é local; o FAQ de Suporte cobre backup se trocar de máquina.",
   "settings.historyTip": "Nomeie uma versão antes de refactors arriscados. Checkpoints estilo Figma não são Git — exporte Git para commit de verdade. Backup + FAQ de Suporte antes de apagar.",
@@ -5304,6 +5306,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.branchPcOpen": "Lab de Branch PC: {title} · taken vs +4 no mux next-PC — o coach do Dispositivo Vivo precifica hazard de controle",
   "status.rvOpen": "Lab RV: {title} · faixas de decode e Y — o coach do Dispositivo Vivo mantém a ISA honesta",
   "status.coachTabOpen": "Lab: {title} · coach “{tab}” do Dispositivo Vivo é o instrumento — nomeie a lei, depois Teste",
+  "status.clearNextLab": "Próximo no caminho do Dispositivo Vivo: {title} — Continuar lab ou abrir em ainda obrigatório",
   "coach.pipeline": "Nomeie o risco: load-use pede pausa/bolha; encaminhamento ajuda a ALU; CPI sobe com pausas. Blocos Make Chip limpos mantêm o Dispositivo Vivo honesto.",
   "coach.structBody": "Coach de estrutura: mapa no papel → mux de PC → banco de registradores → ready/valid. Esboços primeiro; placas vivas no tecido do Dispositivo Vivo.",
   "coach.structTitle": "Caminho de dados: tarefas IF/ID/EX/MEM/WB mesmo em ciclo único; ready/valid para o fluxo. O Dispositivo Vivo ainda mostra a máquina rodando.",
@@ -5364,7 +5367,7 @@ const ptBR: Record<MessageKey, string> = {
   "rail.freePlayTip": "A área livre ainda tem física. Quando quiser o loop MIT, comece Gate-1 Primeira luz no Dispositivo Vivo.",
   "share.sandboxMode": "Modo área livre — monte o que quiser. Eletivas, fábricas e Lab central ficam abertos. O Dispositivo Vivo ainda impõe a física.",
   "studio.sandboxFirstLightHint": "Área livre aberta. Primeira luz ensina prever → montar → testar — comece por aí. Travou vazio? FAQ de Suporte: dicas de trava/softlock.",
-  "home.certSpineBlurb": "NOT → AND → meio-somador. Habilidades genéricas que todo caminho precisa. Sem compromisso de ISA ainda. Trava/softlock na Primeira luz? FAQ de Suporte.",
+  "home.certSpineBlurb": "NOT → AND → meio-somador no Dispositivo Vivo. Habilidades genéricas que todo caminho precisa. Sem compromisso de ISA ainda. Trava/softlock na Primeira luz? FAQ de Suporte.",
   "cmos.nestAlu": "Aninhar bloco ALU 1-bit (Soma/Carry)",
   "status.blockNestAlu": "Ninho de bloco · ALU 1-bit (Soma/Carry) — caia na fábrica RV32I em seguida · o Dispositivo Vivo ainda é a verdade da lâmpada",
   "pred.sum_0_carry_0_if_a_b_0": "Soma=0 Carry=0 se A=B=0",

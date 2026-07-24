@@ -3229,6 +3229,17 @@ function buildNetlist(): Netlist | null {
         const st = currentStage(completedForSync);
         if (nxt) {
           setClearNextLabId(nxt);
+          try {
+            const nextTitle =
+              capsuleTitle(nxt, localeId()) ||
+              missionCopy(nxt, localeId(), {}).title ||
+              nxt;
+            setStatus(
+              t("status.clearNextLab", localeId()).replace("{title}", String(nextTitle)),
+            );
+          } catch {
+            /* title best-effort */
+          }
           if (st?.labPath?.includes(nxt)) {
             const hint = { stageId: st.id, stepId: nxt };
             setLabHint(hint);
