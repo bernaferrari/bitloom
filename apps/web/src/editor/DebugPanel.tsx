@@ -57,6 +57,18 @@ export function DebugPanel(props: {
         <p class="text-[10px] leading-snug text-muted-foreground" data-debug-tip>
           {t("debug.tip", locale())}
         </p>
+        <button
+          type="button"
+          class="cs-btn cs-btn--xs w-full"
+          data-debug-support-faq
+          onClick={() => {
+            window.dispatchEvent(
+              new CustomEvent("cs:open-support", { detail: { topic: "testStructure" } }),
+            );
+          }}
+        >
+          {t("debug.supportFaq", locale())}
+        </button>
 
         <Show when={props.stats}>
           {(s) => (

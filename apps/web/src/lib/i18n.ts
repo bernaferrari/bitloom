@@ -121,6 +121,7 @@ export type MessageKey =
   | "module.tip"
   | "module.tipSupport"
   | "debug.tip"
+  | "debug.supportFaq"
   | "cmos.forgeTip"
   | "cmos.forgeSupport"
   | "cmos.networkTip"
@@ -2031,7 +2032,8 @@ const en: Record<MessageKey, string> = {
   "layers.tipSupport": "Support FAQ · floors on Living Device",
   "module.tip": 'Hierarchy path — use Up to leave a black-box chip. Make Chip on working slices early (MIT abstraction). Living Device stays one machine.',
   "module.tipSupport": "Support FAQ · chip hierarchy on Living Device",
-  "debug.tip": 'Watch X/Z and drivers on Living Device nets. Oscillation means a loop without a clocked break — MIT labs punish combinational cycles.',
+  "debug.tip": "MIT “why”: click a net after Test fails — Living Device lamps show the value; drivers name X (fight) vs Z (silence). Oscillation = combinational loop without a clocked break. Softlock? Support FAQ.",
+  "debug.supportFaq": "Support FAQ · Why debugger on Living Device",
   "cmos.forgeTip": 'Complementary CMOS on Living Device depth: pMOS pulls up, nMOS pulls down — never leave both hard-on. Midrail is a fight; Y lamp is the truth after levels settle.',
   "cmos.forgeSupport": "Support FAQ · CMOS depth on Living Device",
   "cmos.networkTip": 'Living Device teaching schematic: VDD top, GND bottom. pMOS above, nMOS below. Y fights if both paths conduct — lamp goes X.',
@@ -4003,7 +4005,8 @@ const ptBR: Record<MessageKey, string> = {
   "layers.tipSupport": "FAQ de Suporte · andares no Dispositivo Vivo",
   "module.tip": "Caminho de hierarquia — use Subir para sair de um chip caixa-preta. Make Chip cedo em fatias que funcionam (abstração MIT). O Dispositivo Vivo continua uma máquina só.",
   "module.tipSupport": "FAQ de Suporte · hierarquia de chip no Dispositivo Vivo",
-  "debug.tip": "Olhe X/Z e drivers nas nets do Dispositivo Vivo. Oscilação é loop sem quebra por clock — labs MIT punem ciclos combinacionais.",
+  "debug.tip": "MIT “por quê”: clique num net após o Teste falhar — lâmpadas do Dispositivo Vivo mostram o valor; drivers nomeiam X (briga) vs Z (silêncio). Oscilação = loop combinacional sem quebra por clock. Travou? FAQ de Suporte.",
+  "debug.supportFaq": "FAQ de Suporte · depurador Why no Dispositivo Vivo",
   "cmos.forgeTip": "CMOS complementar na profundidade do Dispositivo Vivo: pMOS puxa para cima, nMOS puxa para baixo — nunca deixe ambos firmemente ligados. Meio-trilho é briga; a lâmpada Y é a verdade após os níveis estabilizarem.",
   "cmos.forgeSupport": "FAQ de Suporte · profundidade CMOS no Dispositivo Vivo",
   "cmos.networkTip": "Esquema didático do Dispositivo Vivo: VDD em cima, GND embaixo. pMOS acima, nMOS abaixo. Y briga se ambos os caminhos conduzem — a lâmpada vai a X.",

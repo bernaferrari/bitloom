@@ -66,7 +66,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "mit",
     q: "Is this official MIT software on Living Device?",
-    a: "No. Signal Foundry aligns with public 6.1910-style topics on Living Device labs — Predict → Test structure → Make Chip when the law is reusable. Not MIT credit, endorsement, or partnership.",
+    a: "No. Signal Foundry aligns with public 6.1910-style topics on Living Device labs — Predict → Test structure → Why on nets → Make Chip when the law is reusable. Not MIT credit, endorsement, or partnership.",
   },
   {
     id: "pathChoice",
@@ -125,7 +125,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   mit: {
     q: "Isto é software oficial do MIT no Dispositivo Vivo?",
-    a: "Não. O Signal Foundry alinha tópicos públicos estilo 6.1910 nos labs do Dispositivo Vivo — Prever → Testar estrutura → Make Chip quando a lei for reutilizável. Não é crédito, endosso ou parceria do MIT.",
+    a: "Não. O Signal Foundry alinha tópicos públicos estilo 6.1910 nos labs do Dispositivo Vivo — Prever → Testar estrutura → Por quê nos nets → Make Chip quando a lei for reutilizável. Não é crédito, endosso ou parceria do MIT.",
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",

@@ -428,6 +428,7 @@ const tests = [
   "src/lib/logisimImportSupportFaqContract.test.ts",
   "src/lib/emptyBoardPauseSupportFaqContract.test.ts",
   "src/lib/menuPaletteSupportFaqContract.test.ts",
+  "src/lib/debugPanelSupportFaqContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
