@@ -33,12 +33,12 @@ const EN: SupportFaqItem[] = [
   {
     id: "hierarchy",
     q: "Hierarchy or flat-gate wall on Living Device?",
-    a: "That is MIT abstraction pressure, not a fail timer. Select a working slice → Make Chip → stamp instances when you want width; place sealed chips on the board if the flat gate wall is the pain. Double-click / Open chip guts edits the black box; Up returns to the parent Living Device fabric. Support FAQ → Test structure if sealed pins fail after stamp. Hierarchy is how MIT scales laws without redrawing every gate.",
+    a: "That is MIT abstraction pressure, not a fail timer. Select a working slice → Make Chip → stamp instances when you want width; place sealed chips on the board if the flat gate wall is the pain. Double-click / Open chip guts edits the black box; Up returns to the parent Living Device fabric. Support FAQ → Test structure if sealed pins fail after stamp. Hierarchy is how MIT scales laws without redrawing every gate. Law: seal once, stamp width.",
   },
   {
     id: "softlock",
     q: "Board empty or mission stuck on Living Device?",
-    a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Use the MIT lab beat coach (one-click textbook/CODE) or Restore seed from Mission. Softlock reset is last resort and can clear progress rows — export a Settings backup first. Support FAQ → Test structure if fails name a pin law you have not sealed yet. Three identical fails open the stuck kicker with the same rescue path.",
+    a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Use the MIT lab beat coach (one-click textbook/CODE) or Restore seed from Mission. Softlock reset is last resort and can clear progress rows — export a Settings backup first. Support FAQ → Test structure if fails name a pin law you have not sealed yet. Three identical fails open the stuck kicker with the same rescue path. Law: rescue before rage — coach, seed, path, then reset.",
   },
   {
     id: "testStructure",
@@ -53,7 +53,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "crash",
     q: "Studio crashed or froze on Living Device?",
-    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl (share last lines only if filing a bug). Softlock reset is last resort and can clear mission rows — export a Settings backup before. After restart, reopen Support FAQ → Progress if seals look missing. Prefer Restore seed from Mission before wiping. If oscillation was thrashing, kill free clocks before retrying Test.",
+    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl (share last lines only if filing a bug). Softlock reset is last resort and can clear mission rows — export a Settings backup before. After restart, reopen Support FAQ → Progress if seals look missing. Prefer Restore seed from Mission before wiping. If oscillation was thrashing, kill free clocks before retrying Test. Law: circuits often survive; export before hard reset.",
   },
   {
     id: "exam",
@@ -63,7 +63,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "deck",
     q: "Steam Deck controls feel wrong on Living Device?",
-    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime. Living Device stays top-right; Demand Dial + Make Chip seal the factory loop. Map A=Test, B=Undo, Start=Pause in Steam Input. Keyboard: ? keymap; Esc closes panels. This FAQ lives in Settings too — open it from the controller hint bar anytime. Support FAQ → softlock if a lab feels stuck on Deck. Edge step and Test still use the same MIT loop.",
+    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime. Living Device stays top-right; Demand Dial + Make Chip seal the factory loop. Map A=Test, B=Undo, Start=Pause in Steam Input. Keyboard: ? keymap; Esc closes panels. This FAQ lives in Settings too — open it from the controller hint bar anytime. Support FAQ → softlock if a lab feels stuck on Deck. Edge step and Test still use the same MIT loop. Law: Deck is layout chrome, not a different curriculum.",
   },
   {
     id: "mit",
@@ -109,11 +109,11 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   hierarchy: {
     q: "Hierarquia ou muro de portas planas no Dispositivo Vivo?",
-    a: "Isso é pressão de abstração MIT, não timer de falha. Selecione um recorte que funciona → Make Chip → carimbe instâncias quando quiser largura; coloque chips selados na placa se a parede de portas planas for a dor. Clique duplo / Abrir entranhas edita a caixa-preta; Up volta ao tecido pai do Dispositivo Vivo. FAQ de Suporte → Estrutura de teste se pinos selados falharem após o carimbo. Hierarquia é como o MIT escala leis sem redesenhar cada porta.",
+    a: "Isso é pressão de abstração MIT, não timer de falha. Selecione um recorte que funciona → Make Chip → carimbe instâncias quando quiser largura; coloque chips selados na placa se a parede de portas planas for a dor. Clique duplo / Abrir entranhas edita a caixa-preta; Up volta ao tecido pai do Dispositivo Vivo. FAQ de Suporte → Estrutura de teste se pinos selados falharem após o carimbo. Hierarquia é como o MIT escala leis sem redesenhar cada porta. Lei: sele uma vez, carimbe largura.",
   },
   softlock: {
     q: "Placa vazia ou missão travada no Dispositivo Vivo?",
-    a: "Olhe o Dispositivo Vivo primeiro — tecido apagado costuma ser sim desligada ou fios faltando. Use o coach do lab beat MIT (texto/CODE num clique) ou Restaurar semente / placa inicial na Missão. Reset de trava/softlock é último recurso e pode limpar progresso — exporte backup em Ajustes antes. FAQ de Suporte → Estrutura de teste se as falhas nomearem uma lei de pino que você ainda não selou. Três falhas idênticas abrem o kicker de trava com o mesmo caminho de resgate.",
+    a: "Olhe o Dispositivo Vivo primeiro — tecido apagado costuma ser sim desligada ou fios faltando. Use o coach do lab beat MIT (texto/CODE num clique) ou Restaurar semente / placa inicial na Missão. Reinício de trava/softlock é último recurso e pode limpar progresso — exporte backup em Ajustes antes. FAQ de Suporte → Estrutura de teste se as falhas nomearem uma lei de pino que você ainda não selou. Três falhas idênticas abrem o kicker de trava com o mesmo caminho de resgate. Lei: resgate antes da raiva — coach, placa inicial, caminho, depois reinício.",
   },
   testStructure: {
     q: "Travado em Testar estrutura no Dispositivo Vivo?",
@@ -125,7 +125,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   crash: {
     q: "Studio travou ou crashou no Dispositivo Vivo?",
-    a: "Tente de novo primeiro — o estado do Dispositivo Vivo costuma continuar local. No desktop, userData/crashes.jsonl (compartilhe só as últimas linhas se for bug). Reset de trava/softlock é último recurso e pode limpar missões — exporte backup em Ajustes antes. Depois de reiniciar, reabra FAQ → Progresso se selos sumirem. Prefira Restaurar placa inicial na Missão antes de apagar. Se oscilação estava em thrash, mate clocks livres antes de retentar o Teste.",
+    a: "Tente de novo primeiro — o estado do Dispositivo Vivo costuma continuar local. No desktop, userData/crashes.jsonl (compartilhe só as últimas linhas se for bug). Reinício de trava/softlock é último recurso e pode limpar missões — exporte backup em Ajustes antes. Depois de reiniciar, reabra FAQ → Progresso se selos sumirem. Prefira Restaurar placa inicial na Missão antes de apagar. Se oscilação estava em thrash, mate clocks livres antes de retentar o Teste. Lei: circuitos costumam sobreviver; exporte antes de reinício duro.",
   },
   exam: {
     q: "Exame reprovado no Dispositivo Vivo?",
@@ -133,7 +133,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   deck: {
     q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
-    a: "Ajustes → conforto Deck (alvos maiores), Reduzir movimento, Silenciar sino de clear. O Dispositivo Vivo fica no canto superior direito; demanda + Make Chip selam o loop de fábrica. Mapeie A=Testar, B=Desfazer, Start=Pausar no Steam Input. Teclado: ? para o mapa; Esc fecha painéis. Este FAQ também fica em Ajustes — abra pela barra de dica do controle a qualquer hora. FAQ de Suporte → trava se um lab parecer preso no Deck. Passo de borda e Teste ainda usam o mesmo loop MIT.",
+    a: "Ajustes → conforto Deck (alvos maiores), Reduzir movimento, Silenciar sino de clear. O Dispositivo Vivo fica no canto superior direito; demanda + Make Chip selam o loop de fábrica. Mapeie A=Testar, B=Desfazer, Start=Pausar no Steam Input. Teclado: ? para o mapa; Esc fecha painéis. Este FAQ também fica em Ajustes — abra pela barra de dica do controle a qualquer hora. FAQ de Suporte → trava se um lab parecer preso no Deck. Passo de borda e Teste ainda usam o mesmo loop MIT. Lei: Deck é cromo de layout, não outro currículo.",
   },
   mit: {
     q: "Isto é software oficial do MIT no Dispositivo Vivo?",
@@ -145,7 +145,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   achievements: {
     q: "Conquistas precisam da Steam online no Dispositivo Vivo?",
-    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot. Reset de trava/softlock pode limpar linhas; exporte backup antes. Toasts e Ajustes → Conquistas abrem este FAQ quando uma linha fica cinza depois de um clear. Steam online é opcional para desbloqueios locais. Maestria rastreia leis seladas, não timers de grind. Lei: cinza é currículo restante, não paywall.",
+    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot. Reinício de trava/softlock pode limpar linhas; exporte backup antes. Toasts e Ajustes → Conquistas abrem este FAQ quando uma linha fica cinza depois de um clear. Steam online é opcional para desbloqueios locais. Maestria rastreia leis seladas, não timers de grind. Lei: cinza é currículo restante, não paywall.",
   },
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",
