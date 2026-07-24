@@ -12,10 +12,14 @@ node scripts/steam-readiness.mjs
 ```
 
 Expect:
-- gate1 smoke exit 0 (currently ~1137 files / ~1892 tests — floors rise)
+- gate1 smoke exit 0 (currently ~1139 files / ~1895 tests — floors rise)
 - readiness: `foundry tip coverage (see readiness OK)` (or current mission count) in OK
 - readiness: `lab coaches locale-complete (living spine locked; 40+ path coaches)` (or current coach count) in OK
-- readiness: `stranger-quality contracts + livingSpineCoachCoverageContract + livingPathEmptyFreepassContract + livingSpineFailCoachContract + codeLabBodyFreepassContract` pack all present
+- readiness: `stranger-quality contracts` + packs:
+  - living-spine MIT softlock pack **7/7**
+  - cert spine MIT pack **3/3**
+  - post-cert MIT pack **6/6**
+  (coach coverage, empty freepass, CODE body, fail coaches, path/practice quiz glue bar, AI proposal safety, welcome Predict, optional Demand Dial)
 - readiness: AppID blockers remain until partner AppID is set (honest)
 - optional: `node scripts/deck-preflight-stamp.mjs` → paste stamp into sign-off footer
 
