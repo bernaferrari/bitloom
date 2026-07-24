@@ -537,6 +537,7 @@ export type MessageKey =
   | "why.summary"
     | "empty.noSelection"
   | "empty.designBody"
+  | "empty.designSupport"
   | "empty.noShapes"
   | "empty.noShapesBody"
   | "empty.noPart"
@@ -981,6 +982,7 @@ export type MessageKey =
   | "coach.hideModelStatus"
   | "share.tipGoal"
   | "share.tipBlurb"
+  | "share.supportFaq"
   | "banner.offlineTip"
   | "banner.viewerTip"
   | "settings.deckTipGoal"
@@ -2210,6 +2212,7 @@ const en: Record<MessageKey, string> = {
   "why.summary": '{name} is {val} on Living Device. {detail}',
   "empty.noSelection": 'No selection · click a Living Device part',
   "empty.designBody": 'Design edits one part at a time — labels, rotation, ports. Click a part on the board, or select the first part. Living Device is the lamp truth.',
+  "empty.designSupport": "Support FAQ · design selection on Living Device",
   "empty.noShapes": 'No shapes on Living Device',
   "empty.noShapesBody": 'Try AND, LED, or a TTL — light the Living Device.',
   "empty.noPart": 'No part selected on Living Device',
@@ -2372,9 +2375,9 @@ const en: Record<MessageKey, string> = {
   "chrome.switchCircuit": 'Switch circuit · Living Device',
   "chrome.budget": 'Construction budget · Living Device counts every gate',
   "chrome.codeLang": 'Code language · Living Device',
-  "board.title": 'Board',
-  "board.parts": 'Parts',
-  "board.wires": 'Wires',
+  "board.title": 'Board · Living Device',
+  "board.parts": 'Parts · Living Device',
+  "board.wires": 'Wires · Living Device',
   "props.label": 'Label',
   "props.rotation": 'Rotation',
   "props.type": 'Type',
@@ -2605,6 +2608,7 @@ const en: Record<MessageKey, string> = {
   "coach.modelShown": 'Model answer shown · Living Device will stress it under demand',
   "coach.hideModelStatus": "Hide model · Living Device",
   "share.tipBlurb": 'PNG/SVG/Git export leave this device. Living Device lamps travel with the snapshot. Nothing uploads until you paste a link yourself — no silent Steam Cloud yet.',
+  "share.supportFaq": "Support FAQ · share / import on Living Device",
   "settings.backupTipBlurb": 'JSON backup holds missions, campaign, achievements, playtime, prefs. Restore on a new profile — there is no cloud save yet. Living Device progress travels with the file. Support FAQ if progress vanishes.',
   "canvas.wireEndpoint": 'Wire: click endpoint (Esc to cancel) — path lights Living Device.',
   "canvas.wireAdded": 'Wire added — check Living Device lamps',
@@ -4099,6 +4103,7 @@ const ptBR: Record<MessageKey, string> = {
   "why.summary": "{name} é {val} no Dispositivo Vivo. {detail}",
   "empty.noSelection": "Nada selecionado · clique numa peça do Dispositivo Vivo",
   "empty.designBody": "Desenho edita uma peça por vez — rótulos, rotação, portas. Clique numa peça ou selecione a primeira. O Dispositivo Vivo é a verdade da lâmpada.",
+  "empty.designSupport": "FAQ de Suporte · seleção de desenho no Dispositivo Vivo",
   "empty.noShapes": "Sem formas no Dispositivo Vivo",
   "empty.noShapesBody": "Tente AND, LED ou um TTL — acenda o Dispositivo Vivo.",
   "empty.noPart": "Nenhuma peça selecionada no Dispositivo Vivo",
@@ -4260,9 +4265,9 @@ const ptBR: Record<MessageKey, string> = {
   "chrome.switchCircuit": "Trocar circuito · Dispositivo Vivo",
   "chrome.budget": "Orçamento de construção · o Dispositivo Vivo conta cada porta",
   "chrome.codeLang": "Linguagem de código · Dispositivo Vivo",
-  "board.title": "Placa",
-  "board.parts": "Peças",
-  "board.wires": "Fios",
+  "board.title": "Placa · Dispositivo Vivo",
+  "board.parts": "Peças · Dispositivo Vivo",
+  "board.wires": "Fios · Dispositivo Vivo",
   "props.label": "Rótulo",
   "props.rotation": "Rotação",
   "props.type": "Tipo",
@@ -4493,6 +4498,7 @@ const ptBR: Record<MessageKey, string> = {
   "coach.modelShown": "Resposta modelo mostrada · o Dispositivo Vivo vai estressar sob demanda",
   "coach.hideModelStatus": "Ocultar modelo · Dispositivo Vivo",
   "share.tipBlurb": "PNG/SVG/Git saem deste aparelho. As lâmpadas do Dispositivo Vivo vão no snapshot. Nada sobe até você colar um link — ainda sem Steam Cloud silenciosa.",
+  "share.supportFaq": "FAQ de Suporte · compartilhar / importar no Dispositivo Vivo",
   "settings.backupTipBlurb": "Backup JSON guarda missões, campanha, conquistas, tempo e prefs. Restaure noutro perfil — ainda não há save na nuvem. O progresso do Dispositivo Vivo viaja no arquivo. FAQ de Suporte se o progresso sumir.",
   "canvas.wireEndpoint": "Fio: clique o endpoint (Esc cancela) — o caminho acende o Dispositivo Vivo.",
   "canvas.wireAdded": "Fio adicionado — confira as lâmpadas do Dispositivo Vivo",

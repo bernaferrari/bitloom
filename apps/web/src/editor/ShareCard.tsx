@@ -110,6 +110,18 @@ export function ShareCard(props: {
           <div class="opacity-85" data-share-tip-blurb>
             {t("share.tipBlurb", locale())}
           </div>
+          <button
+            type="button"
+            class="cs-btn cs-btn--xs mt-1.5 w-full"
+            data-share-support-faq
+            onClick={() => {
+              window.dispatchEvent(
+                new CustomEvent("cs:open-support", { detail: { topic: "progress" } }),
+              );
+            }}
+          >
+            {t("share.supportFaq", locale())}
+          </button>
         </div>
       </div>
 

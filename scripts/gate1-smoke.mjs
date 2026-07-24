@@ -405,6 +405,7 @@ const tests = [
   "src/lib/archBlueprintSupportFaqContract.test.ts",
   "src/lib/researchCodeRelatedSupportFaqContract.test.ts",
   "src/lib/pathHandoffRepHonestyContract.test.ts",
+  "src/lib/shareDesignSupportFaqContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
