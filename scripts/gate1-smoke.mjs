@@ -340,6 +340,7 @@ const tests = [
   "src/lib/pauseControllerMitDeckContract.test.ts",
   "src/lib/toastMakeChipOptionalContract.test.ts",
   "src/lib/toastStagePaceContract.test.ts",
+  "src/lib/livingDeviceBlurbOptionalContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
