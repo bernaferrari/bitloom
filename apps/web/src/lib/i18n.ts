@@ -59,8 +59,10 @@ export type MessageKey =
   | "spine.tipBlurb"
   | "spine.labPathTip"
   | "related.lockTip"
+  | "mission.relatedSupport"
   | "seq.tip"
   | "research.tip"
+  | "research.supportFaq"
   | "arch.tipGoal"
   | "arch.tipBlurb"
   | "arch.supportFaq"
@@ -416,6 +418,7 @@ export type MessageKey =
   | "status.assist.hardlineLiving"
   | "status.assist.gentleLiving"
   | "status.propsEmptyHdl"
+  | "code.supportFaq"
   | "status.edgeStepBtn"
   | "status.seqCoachTitle"
   | "status.seqCoachSupport"
@@ -1909,6 +1912,7 @@ const en: Record<MessageKey, string> = {
   "freePlay.tipBlurb": 'Truth tables, budgets, hierarchy, and Predict→test still apply on Living Device. Free play is not ignore-the-rules mode — build your own machine under the same physics. Stuck? Support FAQ.',
   "spine.tipGoal": 'Spine first on Living Device, electives second',
   "related.lockTip": 'Dimmed related chips stay locked on purpose — hover or click for the stage gate reason. Living Device path stays honest.',
+  "mission.relatedSupport": "Support FAQ · related labs on Living Device",
   "seq.tip": 'Sequential tip: one engine across time on Living Device — edges change state; levels between edges hold.',
   "arch.tipGoal": 'ISA pick is a lens on Living Device, not a finished core',
   "why.emptyTip": 'MIT “why” is causal: watch Living Device lamps, then click a net after Test fails to see which driver forced the value.',
@@ -2100,6 +2104,7 @@ const en: Record<MessageKey, string> = {
   "status.failWaveSupport": "Support FAQ · failing vector on Living Device",
   "status.pocketModulesTitle": 'Pocket chips (SoC) · Living Device hierarchy',
   "status.propsEmptyHdl": 'Select a single part to view a structural stub of its ports (live net names when wired). Honest HDL: not hierarchical look-inside — use Share export or open chip guts on Living Device.',
+  "code.supportFaq": "Support FAQ · Code / HDL on Living Device",
   "status.edgeStepBtn": 'Edge step · sample D→Q on Living Device',
   "status.seqCoachTitle": "Seq coach · {level} · Living Device",
   "status.seqCoachSupport": "Support FAQ · edges on Living Device",
@@ -3488,6 +3493,7 @@ const en: Record<MessageKey, string> = {
   "rail.placeTrafficFsm": "Place traffic FSM factory · Living Device shows state lamps",
   "research.lockTipBlurb": "Requires earlier research. Spine gates depth so Living Device factories stay honest.",
   "research.tip": "Research spends stars to unlock factories. Locked nodes need prerequisites — hover the dim chips for why. Living Device still runs physics.",
+  "research.supportFaq": "Support FAQ · Research spine on Living Device",
   "spine.nextExplainTip": "Next is EXPLAIN — open Mission notes / blueprint. Wiring alone is not the whole Living Device lab.",
   "status.connectedMatches": "Connected · circuit matches — lock prediction in Mission, then Test structure. Living Device will mirror pass/miss.",
   "status.questArchCards": "Mission → Architecture path cards · Living Device factory on every ISA",
@@ -3794,6 +3800,7 @@ const ptBR: Record<MessageKey, string> = {
   "freePlay.tipBlurb": 'Tabelas-verdade, orçamentos, hierarquia e Prever→testar ainda valem no Dispositivo Vivo. Jogo livre não é ignorar regras — monte sua máquina sob a mesma física. Travou? FAQ de Suporte.',
   "spine.tipGoal": "Eixo primeiro no Dispositivo Vivo, eletivas depois",
   "related.lockTip": "Chips relacionados esmaecidos ficam travados de propósito — passe o mouse ou clique para o motivo da trava de estágio. O caminho do Dispositivo Vivo permanece honesto.",
+  "mission.relatedSupport": "FAQ de Suporte · labs relacionados no Dispositivo Vivo",
   "seq.tip": "Dica sequencial: um motor no tempo no Dispositivo Vivo — bordas mudam estado; níveis entre bordas seguram.",
   "arch.tipGoal": "Escolha de ISA é lente no Dispositivo Vivo, não um core pronto",
   "why.emptyTip": "O “por quê” MIT é causal: olhe as lâmpadas do Dispositivo Vivo e clique num net após o Teste falhar para ver qual driver forçou o valor.",
@@ -3985,6 +3992,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.failWaveSupport": "FAQ de Suporte · vetor que falhou no Dispositivo Vivo",
   "status.pocketModulesTitle": "Chips de bolso (SoC) · hierarquia do Dispositivo Vivo",
   "status.propsEmptyHdl": "Selecione uma só parte para ver stub estrutural das portas (nomes de net ao vivo quando ligados). HDL honesto: sem olhar hierárquico — use exportar em Compartilhar ou abra as entranhas no Dispositivo Vivo.",
+  "code.supportFaq": "FAQ de Suporte · Código / HDL no Dispositivo Vivo",
   "status.edgeStepBtn": "Passo de borda · amostra D→Q no Dispositivo Vivo",
   "status.seqCoachTitle": "Coach seq · {level} · Dispositivo Vivo",
   "status.seqCoachSupport": "FAQ de Suporte · bordas no Dispositivo Vivo",
@@ -5373,6 +5381,7 @@ const ptBR: Record<MessageKey, string> = {
   "rail.placeTrafficFsm": "Colocar fábrica FSM de trânsito · o Dispositivo Vivo mostra lâmpadas de estado",
   "research.lockTipBlurb": "Exige pesquisa anterior. O eixo limita a profundidade para as fábricas do Dispositivo Vivo ficarem honestas.",
   "research.tip": "Pesquisa gasta estrelas para liberar fábricas. Nós travados pedem pré-requisitos — passe o cursor nos chips apagados para o porquê. O Dispositivo Vivo ainda roda a física.",
+  "research.supportFaq": "FAQ de Suporte · eixo de pesquisa no Dispositivo Vivo",
   "spine.nextExplainTip": "Próximo é EXPLICAR — abra notas Missão / esqueleto. Só fiação não fecha o lab do Dispositivo Vivo.",
   "status.connectedMatches": "Conectado · circuito bate — trave a previsão em Missão e Teste a estrutura. O Dispositivo Vivo espelha acerto/erro.",
   "status.questArchCards": "Missão → cartões de trilha de arquitetura · fábrica do Dispositivo Vivo em cada ISA",

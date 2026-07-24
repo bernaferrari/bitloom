@@ -15619,6 +15619,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                         {t("related.lockTip", localeId())}
                       </span>
                     </Show>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--xs basis-full"
+                      data-related-support-faq
+                      onClick={() => {
+                        setSettingsSupportOpen(true);
+                        setSettingsOpen(true);
+                        setStatus(t("status.openSupportFaq", localeId()));
+                        queueMicrotask(() => {
+                          try {
+                            document
+                              .querySelector<HTMLElement>("[data-settings-support]")
+                              ?.scrollIntoView({ block: "nearest" });
+                            document
+                              .querySelector<HTMLElement>('[data-support-faq="progress"]')
+                              ?.scrollIntoView({ block: "nearest" });
+                          } catch {
+                            /* */
+                          }
+                        });
+                      }}
+                    >
+                      {t("mission.relatedSupport", localeId())}
+                    </button>
                   </div>
                 </Show>
                 <Show
@@ -16041,6 +16065,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 <p class="mb-2 text-[10px] leading-snug text-muted-foreground" data-research-tip>
                   {t("research.tip", localeId())}
                 </p>
+                <button
+                  type="button"
+                  class="cs-btn cs-btn--xs mb-2 w-full"
+                  data-research-support-faq
+                  onClick={() => {
+                    setSettingsSupportOpen(true);
+                    setSettingsOpen(true);
+                    setStatus(t("status.openSupportFaq", localeId()));
+                    queueMicrotask(() => {
+                      try {
+                        document
+                          .querySelector<HTMLElement>("[data-settings-support]")
+                          ?.scrollIntoView({ block: "nearest" });
+                        document
+                          .querySelector<HTMLElement>('[data-support-faq="progress"]')
+                          ?.scrollIntoView({ block: "nearest" });
+                      } catch {
+                        /* */
+                      }
+                    });
+                  }}
+                >
+                  {t("research.supportFaq", localeId())}
+                </button>
                 <div class="flex flex-col gap-2">
                   <div class="cs-fig-section-title">{t("research.crystallized", localeId())}</div>
                 <p class="mb-2 text-[11px] text-muted-foreground">{t("research.foldHint", localeId())}</p>
@@ -16596,6 +16644,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     return m ? representationCopy(m.id, localeId(), m).blurb : "";
                   })()}
                 </p>
+                <button
+                  type="button"
+                  class="cs-btn cs-btn--xs mt-1.5 w-full"
+                  data-code-support-faq
+                  onClick={() => {
+                    setSettingsSupportOpen(true);
+                    setSettingsOpen(true);
+                    setStatus(t("status.openSupportFaq", localeId()));
+                    queueMicrotask(() => {
+                      try {
+                        document
+                          .querySelector<HTMLElement>("[data-settings-support]")
+                          ?.scrollIntoView({ block: "nearest" });
+                        document
+                          .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
+                          ?.scrollIntoView({ block: "nearest" });
+                      } catch {
+                        /* */
+                      }
+                    });
+                  }}
+                >
+                  {t("code.supportFaq", localeId())}
+                </button>
               </div>
 
             <Show

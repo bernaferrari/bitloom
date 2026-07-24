@@ -764,6 +764,7 @@ try {
     "apps/web/src/lib/historyPredSupportFaqContract.test.ts",
     "apps/web/src/lib/pathPrereqSupportFaqContract.test.ts",
     "apps/web/src/lib/archBlueprintSupportFaqContract.test.ts",
+    "apps/web/src/lib/researchCodeRelatedSupportFaqContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
