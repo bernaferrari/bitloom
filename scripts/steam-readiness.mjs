@@ -887,6 +887,8 @@ try {
     "apps/web/src/lib/staticDeskPathClearCertLawPrefixContract.test.ts",
     "apps/web/src/lib/supportFaqExamReadinessBadgeDepthContract.test.ts",
     "apps/web/src/lib/pathToastBossDemandLawPrefixContract.test.ts",
+    "apps/web/src/lib/supportFaqMitOriginalBoardsDepthContract.test.ts",
+    "apps/web/src/lib/netlistShareSpineLawPrefixContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
