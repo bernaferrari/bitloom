@@ -1048,6 +1048,7 @@ const tests = [
   "src/lib/skillLivingDeviceContract.test.ts",
   "src/lib/domainBlueprintLivingContract.test.ts",
   "src/lib/pathFactoryLivingContract.test.ts",
+  "src/lib/foundryCapsuleLivingContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
