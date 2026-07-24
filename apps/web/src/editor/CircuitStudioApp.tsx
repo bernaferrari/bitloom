@@ -7486,7 +7486,9 @@ const seqCoachSnap = createMemo(() => {
         setEdgeWave([]);
         if (!simRunning()) setSimRunning(true);
         setStatus(
-          `${t("status.clockTreeDone", localeId()).replace("{n}", String(links))} · ${t("status.seqEdgeOpen", localeId()).replace("{title}", t("status.clockTree", localeId()))}`,
+          t("status.clockTreeDone", localeId()).replace("{n}", String(links))
+            + " · "
+            + t("status.seqEdgeOpen", localeId()).replace("{title}", t("status.clockTree", localeId())),
         );
         queueMicrotask(() => {
           document.querySelector<HTMLElement>("[data-seq-edge-step]")?.focus();
@@ -7573,20 +7575,37 @@ const seqCoachSnap = createMemo(() => {
     // Prefer post-edge Q (capture) and pre-edge D (setup) when both exist.
     if (beforeVals.D != null) values.D = beforeVals.D;
     if (afterVals.Q != null) values.Q = afterVals.Q;
-    setEdgeWave((w) =>
-      pushEdgeWaveSample(w, {
+    const sample = {
+      t: 0,
+      edge: edgeKind(String(before), String(after)),
+      values,
+    };
+    let nextWave = edgeWave();
+    setEdgeWave((w) => {
+      nextWave = pushEdgeWaveSample(w, {
         t: (w.at(-1)?.t ?? 0) + 1,
-        edge: edgeKind(String(before), String(after)),
+        edge: sample.edge,
         values,
-      }),
-    );
+      });
+      return nextWave;
+    });
     const edgeKey =
       before === "0" && after === "1"
         ? "status.edgeRise"
         : before === "1" && after === "0"
           ? "status.edgeFall"
           : "status.edgeHold";
-    setStatus(t(edgeKey, localeId()));
+    // MIT timing literacy: promote setup/hold coach into status (not only HUD chips).
+    try {
+      const coach = localizeTimingCoach(analyzeEdgeTiming(nextWave), localeId());
+      if (coach && (coach.code === "setup" || coach.code === "hold" || coach.level === "blocked")) {
+        setStatus((t(edgeKey, localeId())) + " \u00b7 " + (coach.blurb));
+      } else {
+        setStatus(t(edgeKey, localeId()));
+      }
+    } catch {
+      setStatus(t(edgeKey, localeId()));
+    }
   }
 
   const onFoundryFloor = createMemo(() => isFoundryFloorCircuit(props.circuitId));

@@ -1023,6 +1023,7 @@ const tests = [
   "src/lib/xzUnsettledStatusContract.test.ts",
   "src/lib/cmosFactoryLoopLivingContract.test.ts",
   "src/lib/predMismatchLivingContract.test.ts",
+  "src/lib/edgeStepSetupHoldStatusContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

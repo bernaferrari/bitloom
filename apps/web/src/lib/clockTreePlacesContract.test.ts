@@ -20,7 +20,7 @@ describe("clock tree places wires", () => {
 
   it("distributeClockTree adds wires not only status", () => {
     const i = app.indexOf("function distributeClockTree");
-    const body = app.slice(i, i + 900);
+    const body = app.slice(i, i + 1600);
     expect(body).toMatch(/clockTreeSegments/);
     expect(body).toMatch(/addWire\(/);
     expect(body).not.toMatch(/setStatus\(clockTreeStatusLine/);
@@ -28,7 +28,7 @@ describe("clock tree places wires", () => {
 
   it("stepClockEdge toggles clock phase and runs sim", () => {
     const i = app.indexOf("function stepClockEdge");
-    const body = app.slice(i, i + 1100);
+    const body = app.slice(i, i + 2200);
     expect(body).toMatch(/setClockPhase/);
     expect(body).toMatch(/runSim/);
     expect(body).toMatch(/status\.edgeRise|status\.edgeFall/);
