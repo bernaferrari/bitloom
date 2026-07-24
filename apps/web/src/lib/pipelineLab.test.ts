@@ -66,7 +66,7 @@ describe("pipeline lab path (spine capstone)", () => {
   it("pipe-hazard blueprint accepts load-use + forward + control", () => {
     const m = missionById("sf.pipe-hazard")!;
     const r = scoreBlueprintAnswer(
-      "lw then add is a load-use data hazard: MEM result not ready for EX, so stall/bubble. Forwarding fixes many ALU hazards from EX/MEM. Taken branch is a control hazard — still needs a bubble or flush even with forward.",
+      "lw then add is a load-use / data hazard: MEM result not ready for EX, so insert a stall bubble. Forwarding fixes many ALU RAW cases from EX/MEM. Taken branch is a control hazard needing branch flush or a pipeline bubble — interlock policy, not hope.",
       m.blueprint!,
     );
     expect(r.ok).toBe(true);
@@ -75,7 +75,7 @@ describe("pipeline lab path (spine capstone)", () => {
   it("cpi-reflect blueprint accepts CPI math + mitigation", () => {
     const m = missionById("sf.cpi-reflect")!;
     const r = scoreBlueprintAnswer(
-      "Ideal CPI 1.0. If every 5th instruction needs one stall bubble, stall fraction 0.2 so CPI ≈ 1.2. Hardware fix: forwarding. Forwarding cannot fully save load-use when the load data arrives in MEM too late for the next EX — still need a bubble.",
+      "Cycles per instruction rises with stall fraction: ideal CPI 1.0 plus one bubble on every 5th op → about 1.2. Forwarding limit: load-use bubble still needed when MEM data is late for EX. Mitigation is stall + forward together — performance cost is real.",
       m.blueprint!,
     );
     expect(r.ok).toBe(true);
@@ -84,7 +84,7 @@ describe("pipeline lab path (spine capstone)", () => {
   it("path-synth blueprint connects mux timing hazard", () => {
     const m = missionById("sf.path-synth")!;
     const r = scoreBlueprintAnswer(
-      "A mux implements ALU op select on the control bit. Timing: Tmin ≥ t_clk-q + t_pd + t_setup. Data hazard example: load-use; fix with stall bubble or forward.",
+      "Mux select chooses ALU op on the control path. Critical path timing: clock period ≥ clk-to-q + combinational delay + setup time. Load-use needs forwarding or a stall bubble; control hazard is a separate flush case on the timing path.",
       m.blueprint!,
     );
     expect(r.ok).toBe(true);

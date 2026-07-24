@@ -1158,7 +1158,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     goal: "Y = FWD ? EX : RF  (data-hazard forward mux)",
     blueprint: {
       prompt: "Forward mux: Y = FWD ? EX : RF. When is FWD=1 after an ALU op feeding the next instruction? What still needs a bubble on load-use? Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["forward", "ex", "rf", "mux", "hazard", "raw", "stall", "bubble", "load", "use", "wb"],
+      keyPhrases: ["forward mux", "data hazard", "ex stage", "stale register", "fwd select", "writeback too late"],
       minPhrases: 4,
     },
     blurb: "Bypass before writeback — the data-hazard fix you can wire on Living Device.",
@@ -1193,7 +1193,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     goal: "BUBBLE = LOAD ∧ USE  (load-use interlock)",
     blueprint: {
       prompt: "Load-use interlock: BUBBLE = LOAD AND USE. Why can EX/MEM forward fix ALU-ALU RAW but not always lw→add? What does the bubble insert? Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["load", "use", "bubble", "stall", "mem", "forward", "interlock", "raw", "and", "hazard"],
+      keyPhrases: ["load-use", "stall bubble", "mem stage", "forward cannot", "dependency", "insert bubble"],
       minPhrases: 4,
     },
     blurb: "When forward is not enough — the one-cycle tax on Living Device.",
@@ -1265,7 +1265,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     blueprint: {
       prompt: "If every 5th instruction is a load-use that needs one stall bubble, what happens to CPI vs the ideal 1.0? Name one hardware fix (forwarding) and one case forwarding cannot fully save. Approximate new CPI (ideal 1 + stall fraction) — Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["cycles per instruction", "stall", "bubble", "load", "forward", "ideal", "1.2", "fraction", "hazard", "use", "cannot"],
+      keyPhrases: ["cycles per instruction", "stall fraction", "ideal cpi", "forwarding limit", "load-use bubble", "performance cost", "one bubble", "mitigation"],
       minPhrases: 4,
     
     },
@@ -1591,7 +1591,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     goal: "Majority: Y = AB + AC + BC (PLA/SOP or CODE)",
     blueprint: {
       prompt: "Majority as SOP: Y=AB+AC+BC. Why is PLA a natural fit, and how many product terms do you need at minimum? Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["majority", "sop", "pla", "product", "term", "ab", "ac", "bc", "or", "and"],
+      keyPhrases: ["majority", "sum-of-products", "product term", "pla and-plane", "at least two", "ab+ac+bc"],
       minPhrases: 4,
     },
     blurb: "ROM/PLA thinking: enumerate product terms, OR the covers on Living Device.",
@@ -1626,7 +1626,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     goal: "Y = A ∨ B  (covers AB∈{01,10,11}; off only at 00)",
     blueprint: {
       prompt: "Truth Y=1 for AB in {01,10,11}. Why is Y=A∨B enough? How many product terms did you avoid versus three separate minterms? Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["or", "cover", "minterm", "simplify", "a", "b", "sop", "group", "gate", "k-map"],
+      keyPhrases: ["a or b", "three minterms", "sum-of-products", "k-map group", "off only at 00", "simplified cover"],
       minPhrases: 3,
     },
     blurb: "K-map payoff as gates — one OR replaces three minterms on Living Device.",
@@ -2171,7 +2171,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     blueprint: {
       prompt: "1) How does a mux implement ALU op select? 2) State Tmin ≥ t_clk-q + t_pd + t_setup. 3) Name one data hazard and one fix (stall or forward) — Living Device stays dark on this closed-tool desk.",
-      keyPhrases: ["mux select", "select", "setup", "clk-q", "period", "hazard", "load", "forward", "stall", "bubble"],
+      keyPhrases: ["mux select", "setup time", "clk-to-q", "combinational delay", "load-use", "forwarding", "critical path", "timing path", "stall bubble", "control hazard"],
       minPhrases: 5,
     },
     hint: "Three short answers — structure, timing, pipeline · Living Device.",
@@ -2662,20 +2662,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     blueprint: {
       prompt: "lw x1,0(x2); add x3,x1,x4 in a 5-stage pipe without bypass. Why stall? What does forwarding fix? What still needs a bubble on a taken branch? Name the hazard class (data vs control) — Living Device stays dark on this closed-tool desk.",
-      keyPhrases: [
-        "load",
-        "use",
-        "stall",
-        "bubble",
-        "forward",
-        "hazard",
-        "mem",
-        "branch",
-        "control",
-        "data",
-        "execute",
-        "bypass",
-      ],
+      keyPhrases: ["load-use", "control hazard", "data hazard", "forwarding", "stall bubble", "branch flush", "pipeline bubble", "interlock"],
       minPhrases: 5,
     },
     hint: "Load data arrives late in MEM; EX needs it earlier. Branches redirect PC after resolve · Living Device.",

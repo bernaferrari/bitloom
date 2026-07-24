@@ -32,6 +32,23 @@ describe("blueprint oral freepass hardening (MIT desks)", () => {
     expect(strong.ok).toBe(true);
   });
 
+  it("path hazard/CPI desks reject glue-word soup", () => {
+    const glue =
+      "or and not xor hit mux alu cpi sop cover select group simplify float logic control datapath hold set reset toggle gray async hazard forward stall bubble path time next stage";
+    for (const id of [
+      "sf.or-cover",
+      "sf.forward-mux",
+      "sf.load-use-stall",
+      "sf.pipe-hazard",
+      "sf.cpi-reflect",
+      "sf.path-synth",
+    ] as const) {
+      const m = missionById(id)!;
+      expect(scoreBlueprintAnswer(glue, m.blueprint!).ok, id).toBe(false);
+      expect(blueprintModelPasses(m.blueprint!), id).toBe(true);
+    }
+  });
+
   it("every path blueprint model still clears minPhrases", () => {
     const paths = CURRICULUM_STAGES.flatMap((s) => s.labPath ?? []);
     const ids = [...CERTIFICATION_CAPSULE_IDS, ...paths];

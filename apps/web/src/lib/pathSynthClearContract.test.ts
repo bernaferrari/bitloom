@@ -79,7 +79,7 @@ describe("sf.path-synth spine encore", () => {
   it("accepts synthesis oral; rejects fluff", () => {
     const m = missionById("sf.path-synth")!;
     const good = scoreBlueprintAnswer(
-      "A mux implements ALU op select on the control bit. Timing: Tmin ≥ t_clk-q + t_pd + t_setup. Data hazard example: load-use; fix with stall bubble or forward.",
+      "Mux select chooses ALU op on the control path. Critical path timing: clock period ≥ clk-to-q + combinational delay + setup time. Load-use needs forwarding or a stall bubble; control hazard is a separate flush case on the timing path.",
       m.blueprint!,
     );
     expect(good.ok).toBe(true);
