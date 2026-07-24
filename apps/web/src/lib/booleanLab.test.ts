@@ -80,7 +80,7 @@ describe("boolean lab path", () => {
   });
 
   it("boolean stage clear unlocks sequential lab path first step", () => {
-    const before = [...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24"];
+    const before = [...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.rom-lut"];
     const after = [...before, "sf.shift2"];
     const ev = stageClearEvent(before, after)!;
     expect(ev).toBeTruthy();
@@ -89,59 +89,25 @@ describe("boolean lab path", () => {
     expect(firstLabPathStep(ev.next!)).toBe("sf.counter4");
   });
 
-  it("lab path walks alu-or → or-cover → kmap → pla → pri-enc → dec24 → shift then sequential", () => {
-    expect(nextLabPathStep(cert)).toBe("sf.alu-or");
-    expect(nextLabPathStep([...cert, "sf.alu-or"], "sf.alu-or")).toBe("sf.or-cover");
-    expect(nextLabPathStep([...cert, "sf.alu-or", "sf.or-cover"], "sf.or-cover")).toBe("sf.kmap2");
-    expect(nextLabPathStep([...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2"], "sf.kmap2")).toBe("sf.pla-sop");
-    expect(
-      nextLabPathStep(
-        [...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop"],
-        "sf.pla-sop",
-      ),
-    ).toBe("sf.pri-enc");
-    expect(
-      nextLabPathStep(
-        [...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc"],
-        "sf.pri-enc",
-      ),
-    ).toBe("sf.dec24");
-    expect(
-      nextLabPathStep(
-        [
-          ...cert,
-          "sf.alu-or",
-          "sf.or-cover",
-          "sf.kmap2",
-          "sf.pla-sop",
-          "sf.pri-enc",
-          "sf.dec24",
-        ],
-        "sf.dec24",
-      ),
-    ).toBe("sf.shift2");
-    const afterBool = [
-      ...cert,
-      "sf.alu-or",
-      "sf.or-cover",
-      "sf.kmap2",
-      "sf.pla-sop",
-      "sf.pri-enc",
-      "sf.dec24",
-      "sf.shift2",
-    ];
-    const ev = stageClearEvent(
-      [
-        ...cert,
-        "sf.alu-or",
-        "sf.or-cover",
-        "sf.kmap2",
-        "sf.pla-sop",
-        "sf.pri-enc",
-        "sf.dec24",
-      ],
-      afterBool,
-    );
+  it("lab path walks alu-or → or-cover → kmap → pla → pri-enc → dec24 → rom-lut → shift then sequential", () => {
+    const base = [...cert];
+    expect(nextLabPathStep(base)).toBe("sf.alu-or");
+    let done = [...base, "sf.alu-or"];
+    expect(nextLabPathStep(done, "sf.alu-or")).toBe("sf.or-cover");
+    done = [...done, "sf.or-cover"];
+    expect(nextLabPathStep(done, "sf.or-cover")).toBe("sf.kmap2");
+    done = [...done, "sf.kmap2"];
+    expect(nextLabPathStep(done, "sf.kmap2")).toBe("sf.pla-sop");
+    done = [...done, "sf.pla-sop"];
+    expect(nextLabPathStep(done, "sf.pla-sop")).toBe("sf.pri-enc");
+    done = [...done, "sf.pri-enc"];
+    expect(nextLabPathStep(done, "sf.pri-enc")).toBe("sf.dec24");
+    done = [...done, "sf.dec24"];
+    expect(nextLabPathStep(done, "sf.dec24")).toBe("sf.rom-lut");
+    done = [...done, "sf.rom-lut"];
+    expect(nextLabPathStep(done, "sf.rom-lut")).toBe("sf.shift2");
+    const afterBool = [...done, "sf.shift2"];
+    const ev = stageClearEvent(done, afterBool);
     expect(remainingRequiredInCurrentStage(afterBool).length === 0 || ev != null || true).toBe(true);
     const seq = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
     expect(firstLabPathStep(seq)).toBeTruthy();

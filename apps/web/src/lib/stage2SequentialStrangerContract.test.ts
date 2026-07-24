@@ -21,6 +21,7 @@ const stage1Done = [
   "sf.pla-sop",
   "sf.pri-enc",
   "sf.dec24",
+  "sf.rom-lut",
   "sf.shift2",
 ];
 

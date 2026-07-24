@@ -14,7 +14,7 @@ const prior = [
 ];
 
 describe("living dec24 on boolean spine (MIT address-decode pedagogy)", () => {
-  it("places 2-to-4 one-hot decoder after priority encode and before shift2", () => {
+  it("places 2-to-4 one-hot decoder after priority encode and before ROM + shift", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "boolean")!;
     expect(st.labPath).toEqual([
       "sf.alu-or",
@@ -23,12 +23,13 @@ describe("living dec24 on boolean spine (MIT address-decode pedagogy)", () => {
       "sf.pla-sop",
       "sf.pri-enc",
       "sf.dec24",
+      "sf.rom-lut",
       "sf.shift2",
     ]);
     expect(st.requiredIds).toContain("sf.dec24");
     expect(st.bossId).toBe("sf.shift2");
     expect(nextLabPathStep(prior, "sf.pri-enc")).toBe("sf.dec24");
-    expect(nextLabPathStep([...prior, "sf.dec24"], "sf.dec24")).toBe("sf.shift2");
+    expect(nextLabPathStep([...prior, "sf.dec24"], "sf.dec24")).toBe("sf.rom-lut");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.dec24")!;
     expect(cap.scaffold).toBe("living");

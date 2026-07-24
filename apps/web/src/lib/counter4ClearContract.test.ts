@@ -24,6 +24,7 @@ const boolDone = [
   "sf.pla-sop",
   "sf.pri-enc",
   "sf.dec24",
+  "sf.rom-lut",
   "sf.shift2",
 ];
 

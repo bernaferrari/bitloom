@@ -629,6 +629,7 @@ try {
     "apps/web/src/lib/mutexLightSpineContract.test.ts",
     "apps/web/src/lib/priEncSpineContract.test.ts",
     "apps/web/src/lib/dec24SpineContract.test.ts",
+    "apps/web/src/lib/romLutSpineContract.test.ts",
     "apps/web/src/lib/shipChecklistSoftwareContract.test.ts",
     "apps/web/src/lib/deckPreflightStampPresentContract.test.ts",
     "apps/web/src/lib/storeCapsuleCopyGatesContract.test.ts",

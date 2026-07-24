@@ -1469,7 +1469,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     blurb: "Tiny barrel: mux each output bit on Living Device.",
     seed: "shift2",
     difficulty: 3,
-    relatedIds: ["sf.dec24", "sf.mux21", "sf.uart-shift", "sf.alu-or"],
+    relatedIds: ["sf.rom-lut", "sf.dec24", "sf.mux21", "sf.uart-shift", "sf.alu-or"],
     inputs: ["A0", "A1", "S"],
     outputs: ["Y0", "Y1"],
     rows: [
@@ -2531,6 +2531,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       minPhrases: 4,
     },
     blurb: "Memory without clocks — the other half of computers on Living Device.",
+    relatedIds: ["sf.dec24", "sf.pri-enc", "sf.pla-sop", "sf.shift2"],
     seed: "rom-lut",
     inputs: ["A", "B"],
     outputs: ["Y"],
