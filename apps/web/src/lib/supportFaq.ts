@@ -73,7 +73,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "pathChoice",
     q: "What happens after the Gate-1 exam on Living Device?",
-    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — not a permanent lock-out of other paths. You can change later from Home / path picker; sealed chips and spine progress stay. Path choice is curriculum depth, not a paywall. Hardline still means Predict first on that path's labs. Support FAQ stays available on every path. Four-state lamps and Make Chip stamps still apply after you switch. Law: path is depth, not a wall.",
+    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — K-maps and mux laws stay, then timing, hazards, and machine stories — not a permanent lock-out of other paths. You can change later from Home / path picker; sealed chips and spine progress stay. Path choice is curriculum depth, not a paywall. Hardline still means Predict first on that path's labs. Support FAQ stays available on every path. Four-state lamps and Make Chip stamps still apply after you switch. Law: path is depth, not a wall.",
   },
   {
     id: "achievements",
@@ -83,7 +83,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "language",
     q: "How do I switch to Portuguese on Living Device?",
-    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device tips, and Support FAQ switch together on the same profile. Sealed chips and progress stay. Law: and Support FAQ phrasing stay aligned with the locale — Lei: and FAQ de Suporte in pt-BR. Path labels and ofício wording follow the same switch. Four-state and Predict → Test copy switch with the tongue. Law: same profile, same fabric, switched tongue.",
+    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device tips, and Support FAQ switch together on the same profile. Sealed chips and progress stay. Law: and Support FAQ phrasing stay aligned with the locale — Lei: and FAQ de Suporte in pt-BR. Path labels and ofício wording follow the same switch. Four-state, setup/hold, and Predict → Test copy switch with the tongue. Law: same profile, same fabric, switched tongue.",
   },
   {
     id: "ai",
@@ -141,7 +141,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",
-    a: "Escolha um caminho de arquitetura (ou ofício lógico). Ele aprofunda labs do Dispositivo Vivo — não é trava permanente dos outros caminhos. Dá para mudar depois no Início / seletor de caminho; chips selados e progresso do eixo ficam. Escolha de caminho é profundidade de currículo, não paywall. Rígido ainda significa Prever primeiro nos labs daquele caminho. O FAQ de Suporte fica disponível em todo caminho. Lâmpadas de quatro estados e carimbos Make Chip ainda valem depois de trocar. Lei: caminho é profundidade, não parede.",
+    a: "Escolha um caminho de arquitetura (ou ofício lógico). Ele aprofunda labs do Dispositivo Vivo — K-maps e leis de mux ficam, depois timing, riscos e histórias de máquina — não é trava permanente dos outros caminhos. Dá para mudar depois no Início / seletor de caminho; chips selados e progresso do eixo ficam. Escolha de caminho é profundidade de currículo, não paywall. Rígido ainda significa Prever primeiro nos labs daquele caminho. O FAQ de Suporte fica disponível em todo caminho. Lâmpadas de quatro estados e carimbos Make Chip ainda valem depois de trocar. Lei: caminho é profundidade, não parede.",
   },
   achievements: {
     q: "Conquistas precisam da Steam online no Dispositivo Vivo?",
@@ -149,7 +149,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",
-    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, dicas do Dispositivo Vivo e FAQ de Suporte trocam juntos no mesmo perfil. Chips selados e progresso ficam. Lei: e o FAQ de Suporte acompanham o idioma — Law: e Support FAQ em inglês. Rótulos de caminho e ofício seguem a mesma troca. Quatro estados e Prever → Testar trocam com a língua. Lei: mesmo perfil, mesmo tecido, língua trocada.",
+    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, dicas do Dispositivo Vivo e FAQ de Suporte trocam juntos no mesmo perfil. Chips selados e progresso ficam. Lei: e o FAQ de Suporte acompanham o idioma — Law: e Support FAQ em inglês. Rótulos de caminho e ofício seguem a mesma troca. Quatro estados, setup/hold e Prever → Testar trocam com a língua. Lei: mesmo perfil, mesmo tecido, língua trocada.",
   },
   ai: {
     q: "IA é permitida nos labs do Dispositivo Vivo?",

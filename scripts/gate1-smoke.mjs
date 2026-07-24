@@ -480,6 +480,8 @@ const tests = [
   "src/lib/setupHoldStampPathCoachLawPrefixContract.test.ts",
   "src/lib/supportFaqMitHazardGlitchDepthContract.test.ts",
   "src/lib/pipeHazardSetupHoldLawPrefixContract.test.ts",
+  "src/lib/supportFaqPathLanguageKmapDepthContract.test.ts",
+  "src/lib/predictHoldWidthSyllabusLawPrefixContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",

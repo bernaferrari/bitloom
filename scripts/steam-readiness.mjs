@@ -841,6 +841,8 @@ try {
     "apps/web/src/lib/setupHoldStampPathCoachLawPrefixContract.test.ts",
     "apps/web/src/lib/supportFaqMitHazardGlitchDepthContract.test.ts",
     "apps/web/src/lib/pipeHazardSetupHoldLawPrefixContract.test.ts",
+    "apps/web/src/lib/supportFaqPathLanguageKmapDepthContract.test.ts",
+    "apps/web/src/lib/predictHoldWidthSyllabusLawPrefixContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
