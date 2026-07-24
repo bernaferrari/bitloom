@@ -53,7 +53,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "crash",
     q: "Studio crashed or froze on Living Device?",
-    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl; export a backup before hard reset. Oscillation and FSM compile fails leave fabric for Why/debug — do not wipe first. Restore seed from Mission if the board is nonsense. Softlock escape is last resort after Support FAQ rescue. Core lab path misses and closed-tool dark desks are lamp truth, not a crash. Predict → Test still applies after recover. Law: export before hard reset.",
+    a: "Retry first — Living Device board state is often still local. Desktop writes userData/crashes.jsonl; export a backup before hard reset. Oscillation and FSM compile fails leave fabric for Why/debug — do not wipe first. Restore seed from Mission if the board is nonsense. Softlock escape is last resort after Support FAQ rescue. Core lab path misses, static finale dark desks, and closed-tool offline boards are lamp truth, not a crash. Predict → Test still applies after recover. Law: export before hard reset.",
   },
   {
     id: "exam",
@@ -83,7 +83,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "language",
     q: "How do I switch to Portuguese on Living Device?",
-    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device tips, and Support FAQ switch together on the same profile. Sealed chips and progress stay. Law: and Support FAQ phrasing stay aligned with the locale — Lei: and FAQ de Suporte in pt-BR. Path labels and ofício wording follow the same switch. Four-state, setup/hold, two-flop sync, CMOS pMOS/nMOS, and Predict → Test copy switch with the tongue. Law: same profile, same fabric, switched tongue.",
+    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device tips, and Support FAQ switch together on the same profile. Sealed chips and progress stay. Law: and Support FAQ phrasing stay aligned with the locale — Lei: and FAQ de Suporte in pt-BR. Path labels, ofício wording, and Mission/beat chrome follow the same switch. Four-state, setup/hold, two-flop sync, CMOS pMOS/nMOS, and Predict → Test copy switch with the tongue. Law: same profile, same fabric, switched tongue.",
   },
   {
     id: "ai",
@@ -125,7 +125,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   crash: {
     q: "Studio travou ou crashou no Dispositivo Vivo?",
-    a: "Tente de novo primeiro — o estado da placa do Dispositivo Vivo costuma continuar local. Desktop grava userData/crashes.jsonl; exporte backup antes de reset duro. Oscilação e falhas de compile FSM deixam o tecido para Por quê?/debug — não apague primeiro. Restaure a placa inicial na Missão se a placa estiver sem sentido. Escape de softlock é último recurso após o resgate do FAQ de Suporte. Erros de caminho do Lab central e mesas de ferramenta fechada apagadas são verdade das lâmpadas, não crash. Prever → Testar ainda vale após recuperar. Lei: exporte antes de reset duro.",
+    a: "Tente de novo primeiro — o estado da placa do Dispositivo Vivo costuma continuar local. Desktop grava userData/crashes.jsonl; exporte backup antes de reset duro. Oscilação e falhas de compile FSM deixam o tecido para Por quê?/debug — não apague primeiro. Restaure a placa inicial na Missão se a placa estiver sem sentido. Escape de softlock é último recurso após o resgate do FAQ de Suporte. Erros de caminho do Lab central, finais estáticos apagados e placas offline de ferramenta fechada são verdade das lâmpadas, não crash. Prever → Testar ainda vale após recuperar. Lei: exporte antes de reset duro.",
   },
   exam: {
     q: "Exame reprovado no Dispositivo Vivo?",
@@ -149,7 +149,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",
-    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, dicas do Dispositivo Vivo e FAQ de Suporte trocam juntos no mesmo perfil. Chips selados e progresso ficam. Lei: e o FAQ de Suporte acompanham o idioma — Law: e Support FAQ em inglês. Rótulos de caminho e ofício seguem a mesma troca. Quatro estados, setup/hold, sync de dois flops, CMOS pMOS/nMOS e Prever → Testar trocam com a língua. Lei: mesmo perfil, mesmo tecido, língua trocada.",
+    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, dicas do Dispositivo Vivo e FAQ de Suporte trocam juntos no mesmo perfil. Chips selados e progresso ficam. Lei: e o FAQ de Suporte acompanham o idioma — Law: e Support FAQ em inglês. Rótulos de caminho, ofício e chrome de Missão/batimento seguem a mesma troca. Quatro estados, setup/hold, sync de dois flops, CMOS pMOS/nMOS e Prever → Testar trocam com a língua. Lei: mesmo perfil, mesmo tecido, língua trocada.",
   },
   ai: {
     q: "IA é permitida nos labs do Dispositivo Vivo?",
