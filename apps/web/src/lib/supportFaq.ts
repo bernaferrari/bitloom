@@ -63,7 +63,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "deck",
     q: "Steam Deck controls feel wrong on Living Device?",
-    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime. Living Device stays top-right; Demand Dial + Make Chip seal the factory loop. Keyboard: ? keymap; Esc closes panels. This FAQ lives in Settings too.",
+    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime. Living Device stays top-right; Demand Dial + Make Chip seal the factory loop. Map A=Test, B=Undo, Start=Pause in Steam Input. Keyboard: ? keymap; Esc closes panels. This FAQ lives in Settings too — open it from the controller hint bar anytime.",
   },
   {
     id: "mit",
@@ -78,12 +78,12 @@ const EN: SupportFaqItem[] = [
   {
     id: "achievements",
     q: "Do achievements need Steam online on Living Device?",
-    a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot. Softlock reset can clear progress rows; export a backup first.",
+    a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot. Softlock reset can clear progress rows; export a backup first. Toast links and Settings → Achievements open this FAQ when a row stays grey.",
   },
   {
     id: "language",
     q: "How do I switch to Portuguese on Living Device?",
-    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device chrome, exam copy, Deck tips, and this FAQ follow the locale — switch anytime without wiping progress or sealed chips.",
+    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device chrome, exam copy, Deck tips, AI/Logisim import copy, and this FAQ follow the locale — switch anytime without wiping progress or sealed chips. Reopen Support FAQ after switching to reread answers in the new language.",
   },
   {
     id: "ai",
@@ -133,7 +133,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   deck: {
     q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
-    a: "Ajustes → conforto Deck (alvos maiores), Reduzir movimento, Silenciar sino de clear. O Dispositivo Vivo fica no canto superior direito; demanda + Make Chip selam o loop de fábrica. Teclado: ? para o mapa; Esc fecha painéis. Este FAQ também fica em Ajustes.",
+    a: "Ajustes → conforto Deck (alvos maiores), Reduzir movimento, Silenciar sino de clear. O Dispositivo Vivo fica no canto superior direito; demanda + Make Chip selam o loop de fábrica. Mapeie A=Testar, B=Desfazer, Start=Pausar no Steam Input. Teclado: ? para o mapa; Esc fecha painéis. Este FAQ também fica em Ajustes — abra pela barra de dica do controle a qualquer hora.",
   },
   mit: {
     q: "Isto é software oficial do MIT no Dispositivo Vivo?",
@@ -145,11 +145,11 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   achievements: {
     q: "Conquistas precisam da Steam online no Dispositivo Vivo?",
-    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot. Reset de trava/softlock pode limpar linhas; exporte backup antes.",
+    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot. Reset de trava/softlock pode limpar linhas; exporte backup antes. Toasts e Ajustes → Conquistas abrem este FAQ quando uma linha fica cinza.",
   },
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",
-    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, cromo do Dispositivo Vivo, textos de exame, dicas Deck e este FAQ seguem o idioma — troque a qualquer hora sem apagar progresso ou chips selados.",
+    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, cromo do Dispositivo Vivo, textos de exame, dicas Deck, textos de IA/importação Logisim e este FAQ seguem o idioma — troque a qualquer hora sem apagar progresso ou chips selados. Reabra o FAQ de Suporte depois de trocar para reler as respostas no novo idioma.",
   },
   ai: {
     q: "IA é permitida nos labs do Dispositivo Vivo?",

@@ -1791,15 +1791,15 @@ export function buildScaffoldHint(mission?: Mission | null): string {
   if (!mission) return "";
   switch (mission.id) {
     case "sf.and":
-      return "Build: Gates → AND between A/B and Y. Wire pin-to-pin (W), then lock prediction.";
+      return "Law: Y = A∧B. Gates → AND between A/B and Y. Wire pin-to-pin (W), then lock prediction.";
     case "sf.mux21":
-      return "Build: place MUX2, wire A/B/S in and Y out. S=0 picks A, S=1 picks B.";
+      return "Law: Y = S?B:A. Place MUX2, wire A/B/S in and Y out. S=0 picks A, S=1 picks B.";
     case "sf.half-add":
-      return "Build: XOR→Sum and AND→Carry. Both gates share inputs A and B.";
+      return "Law: Sum=A⊕B, Carry=A∧B. XOR→Sum and AND→Carry; both gates share A and B.";
     case "sf.full-add":
-      return "Build: two half-adders — XOR/XOR for Sum, AND/AND+OR for Cout (majority).";
+      return "Law: Sum=A⊕B⊕Cin, Cout=majority. Two half-adders — XOR/XOR for Sum, AND/AND+OR for Cout.";
     case "sf.cmp-eq":
-      return "Build: place XNOR (or XOR→NOT) so Y=1 iff A==B.";
+      return "Law: Y=1 iff A==B. Place XNOR (or XOR→NOT) between A/B and Y.";
 
     case "sf.code-and":
       return "Edit Code: change y = a into y = a and b. Ports stay wired — prove the table.";
@@ -1854,7 +1854,7 @@ export function buildScaffoldHint(mission?: Mission | null): string {
     case "sf.mem-bit":
       return "Write-enable bit: mux Din vs Q with WE, capture on CLK.";
     case "sf.alu-or":
-      return "Build: XOR and OR in parallel, then MUX2 (OP select) — Y = OP ? (A∨B) : (A⊕B).";
+      return "Law: Y = OP ? (A∨B) : (A⊕B). XOR and OR in parallel, then MUX2 (OP select).";
     case "sf.ring3":
       return "One-hot token: three regs Q0→Q1→Q2→Q0 on each posedge.";
     case "sf.uart-shift":
