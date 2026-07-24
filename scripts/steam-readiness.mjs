@@ -877,6 +877,8 @@ try {
     "apps/web/src/lib/dockClearCoreSingleLawPrefixContract.test.ts",
     "apps/web/src/lib/supportFaqCrashPathFreePlayDepthContract.test.ts",
     "apps/web/src/lib/freePlayElectiveRunBeatLawPrefixContract.test.ts",
+    "apps/web/src/lib/supportFaqSoftlockAchievementsRescueDepthContract.test.ts",
+    "apps/web/src/lib/exportShareCommentLawPrefixContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

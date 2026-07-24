@@ -516,6 +516,8 @@ const tests = [
   "src/lib/dockClearCoreSingleLawPrefixContract.test.ts",
   "src/lib/supportFaqCrashPathFreePlayDepthContract.test.ts",
   "src/lib/freePlayElectiveRunBeatLawPrefixContract.test.ts",
+  "src/lib/supportFaqSoftlockAchievementsRescueDepthContract.test.ts",
+  "src/lib/exportShareCommentLawPrefixContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",

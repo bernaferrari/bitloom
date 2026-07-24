@@ -38,7 +38,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "softlock",
     q: "Board empty or mission stuck on Living Device?",
-    a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Use the MIT coach, Restore seed from Mission, or Softlock escape in Settings after you export a backup. Softlock reset clears mission/campaign progress on this device so you can resume the correct MIT lab beat — not a cloud wipe. Prefer Support FAQ rescue before reset. Predict → Test still applies after restore. Export again after a clean clear. Closed-tool desks and Gate-1 static boss stay dark on purpose — that is not a softlock. Law: escape the trap, keep the law.",
+    a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Use the MIT coach, Restore seed from Mission, or Softlock escape in Settings after you export a backup. Softlock reset clears progress rows as a last resort — rescue before rage. Lab beat and stuck kicker point at the same honesty check: Test structure on lamps, then Why. Closed-tool and Gate-1 static boss dark desks are curriculum pressure, not a softlock — escape the trap and keep the law; do not wipe. Free play and electives still enforce physics while you recover. R runs sim; Esc pauses. Support FAQ · crash for export before hard reset; progress for backup. Law: softlock is dark fabric or missing wires — lamps still decide.",
   },
   {
     id: "testStructure",
@@ -78,7 +78,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "achievements",
     q: "Do achievements need Steam online on Living Device?",
-    a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot. Softlock reset can clear progress rows; export a backup first. Toast links and Settings → Achievements open this FAQ when a row stays grey after a clear. Online Steam is optional for local unlocks. Mastery tracks sealed laws, not grind timers. Core lab PASS and Test structure honesty still count offline. Law: grey is curriculum remaining, not a paywall. Four-state and assert mastery still count offline.",
+    a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot; grey is curriculum, not a paywall, and sealed laws stay. Softlock reset can clear progress rows; export a backup first. Offline play still awards Core lab PASS and Lab central OK without Steam. Steam AppID 0 never wipes sealed chips or remaining curriculum. Mastery is sealed laws on lamps, not a grind loop. Support FAQ · progress for backup; exam for readiness badge. Law: achievements mirror Living Device mastery — not a store wall.",
   },
   {
     id: "language",
@@ -113,7 +113,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   softlock: {
     q: "Placa vazia ou missão travada no Dispositivo Vivo?",
-    a: "Olhe o Dispositivo Vivo primeiro — tecido escuro costuma ser sim desligado ou fios faltando. Use o coach MIT, Restaurar placa inicial na Missão, ou Escape de softlock/trava em Ajustes depois de exportar backup. O reinício de softlock limpa progresso de missão/campanha neste aparelho para você retomar a batida correta do lab MIT — não é wipe na nuvem. Prefira o resgate do FAQ de Suporte antes do reset. Prever → Testar ainda vale após restaurar. Exporte de novo depois de um clear limpo. Mesas de ferramenta fechada e chefe estático Gate-1 ficam apagados de propósito — isso não é softlock. Lei: escape a armadilha, mantenha a lei.",
+    a: "Olhe o Dispositivo Vivo primeiro — tecido escuro costuma ser sim desligada ou fios faltando. Use o coach MIT, restaure a semente na Missão (placa inicial) ou Escape de trava em Ajustes depois de exportar um backup. Reset de trava limpa linhas de progresso como último recurso — resgate antes da raiva. Lab beat e chute de trava apontam a mesma checagem honesta: Testar estrutura nas lâmpadas, depois Por quê?. Mesa escura de ferramenta fechada e chefe estático Gate-1 é pressão de currículo, não é softlock — escape a armadilha e mantenha a lei; não apague. Jogo livre e eletivas ainda aplicam física enquanto você se recupera. R roda a sim; Esc pausa. FAQ de Suporte · crash para exportar antes de hard reset; progress para backup. Lei: trava é tecido escuro ou fios faltando — lâmpadas ainda decidem.",
   },
   testStructure: {
     q: "Travado em Testar estrutura no Dispositivo Vivo?",
@@ -145,7 +145,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   achievements: {
     q: "Conquistas precisam da Steam online no Dispositivo Vivo?",
-    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot. Reinício de trava/softlock pode limpar linhas; exporte backup antes. Toasts e Ajustes → Conquistas abrem este FAQ quando uma linha fica cinza depois de um clear. Steam online é opcional para desbloqueios locais. Maestria rastreia leis seladas, não timers de grind. Lab central OK e honestidade de Teste estrutura ainda contam offline. Lei: cinza é currículo restante, não paywall. Maestria de quatro estados e assert ainda conta offline.",
+    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver no ar. Linhas cinzas significam labs ainda à frente — maestria, não loot; cinza é currículo, não paywall, e leis seladas ficam. Reset de trava pode limpar linhas de progresso; exporte um backup antes. Jogo offline ainda concede Lab central OK e PASS do Lab central sem Steam. AppID Steam 0 nunca apaga chips selados nem o currículo restante. Maestria é leis seladas nas lâmpadas, não um loop de grind. FAQ de Suporte · progress para backup; exam para selo de prontidão. Lei: conquistas espelham a maestria do Dispositivo Vivo — não uma parede da loja.",
   },
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",
