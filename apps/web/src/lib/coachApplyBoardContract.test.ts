@@ -22,6 +22,7 @@ describe("coach apply-to-board handoff", () => {
   });
 
   it("single wall meter host", () => {
-    expect(app.split("data-wall-meter").length - 1).toBe(1);
+    const hosts = app.match(/data-wall-meter(?![-a-z])/g) ?? [];
+    expect(hosts.length).toBe(1);
   });
 });
