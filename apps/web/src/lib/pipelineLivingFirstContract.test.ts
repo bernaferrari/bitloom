@@ -65,7 +65,7 @@ describe("pipeline living-first hazard spine (MIT pipe pedagogy)", () => {
       "sf.path-synth",
     ]);
     expect(st.requiredIds[0]).toBe("sf.forward-mux");
-    expect(st.bossId).toBe("sf.cpi-reflect");
+    expect(st.bossId).toBe("sf.path-synth");
     expect(nextLabPathStep(throughRv, "sf.x86-micro")).toBe("sf.forward-mux");
     expect(
       nextLabPathStep([...throughRv, "sf.forward-mux"], "sf.forward-mux"),

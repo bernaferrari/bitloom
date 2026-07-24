@@ -61,7 +61,7 @@ describe("Stage 6 pipeline spine capstone", () => {
   it("opens on forward-mux Living Device after RV build", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "pipeline")!;
     expect(firstLabPathStep(st)).toBe("sf.forward-mux");
-    expect(st.bossId).toBe("sf.cpi-reflect");
+    expect(st.bossId).toBe("sf.path-synth");
     expect(nextLabPathStep(prior, "sf.rv32i-build")).toBe("sf.forward-mux");
     expect(buildScaffoldHint(missionById("sf.pipe-hazard")!)).toMatch(/load-use|bubble|forward/i);
   });
@@ -88,7 +88,9 @@ describe("Stage 6 pipeline spine capstone", () => {
     expect(r.ok).toBe(true);
     expect(nextLabPathStep([...prior, "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard"], "sf.pipe-hazard")).toBe("sf.stall-tax");
     const before = [...prior, "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax"];
-    const after = [...before, "sf.cpi-reflect"];
+    const mid = [...before, "sf.cpi-reflect"];
+    expect(stageClearEvent(before, mid)).toBeNull();
+    const after = [...mid, "sf.path-synth"];
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("pipeline");
     // full curriculum stages cleared

@@ -73,7 +73,7 @@ describe("living stall-tax before CPI desk (MIT performance pedagogy)", () => {
       "sf.path-synth",
     ]);
     expect(st.requiredIds).toContain("sf.stall-tax");
-    expect(st.bossId).toBe("sf.cpi-reflect");
+    expect(st.bossId).toBe("sf.path-synth");
     expect(nextLabPathStep(prior, "sf.pipe-hazard")).toBe("sf.stall-tax");
     expect(nextLabPathStep([...prior, "sf.stall-tax"], "sf.stall-tax")).toBe(
       "sf.cpi-reflect",
