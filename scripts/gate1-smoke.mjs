@@ -297,6 +297,7 @@ const tests = [
   "src/lib/missionBeatChromeContract.test.ts",
   "src/lib/blueprintOralFreepassContract.test.ts",
   "src/lib/stageGateFullLabPathContract.test.ts",
+  "src/lib/stageToastBeatGoContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
   "src/lib/glossaryDepthContract.test.ts",

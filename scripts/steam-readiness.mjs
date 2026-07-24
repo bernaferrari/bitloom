@@ -658,6 +658,7 @@ try {
     "apps/web/src/lib/missionBeatChromeContract.test.ts",
     "apps/web/src/lib/blueprintOralFreepassContract.test.ts",
     "apps/web/src/lib/stageGateFullLabPathContract.test.ts",
+    "apps/web/src/lib/stageToastBeatGoContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
     "apps/web/src/lib/srNorSpineContract.test.ts",

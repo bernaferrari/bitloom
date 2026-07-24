@@ -12489,20 +12489,42 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   </Show>
                 </div>
                 <Show when={stageToastNextId()}>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm w-full"
-                    data-stage-toast-go
-                    onClick={() => {
-                      const id = stageToastNextId();
-                      if (id) openMissionById(id, { forceSeed: true });
-                      setStageToast(null);
-                      setStageToastNextId(null);
-                      setStageToastUnlocks([]);
-                    }}
-                  >
-                    {t("toast.stageStart", localeId())} {capsuleTitle(stageToastNextId()!, localeId())}
-                  </button>
+                  <div class="flex w-full flex-col gap-1" data-stage-toast-go-wrap>
+                    <Show
+                      when={labBeatForCapsule(
+                        currentStage(completedMissions()),
+                        stageToastNextId(),
+                        localeId(),
+                      )}
+                    >
+                      {(b) => (
+                        <span
+                          class="text-center text-[9px] font-700 uppercase tracking-wide text-primary/90"
+                          data-stage-toast-beat
+                          data-stage-toast-beat-n={String(b().beat)}
+                        >
+                          {t("toast.stageStartBeat", localeId())
+                            .replace("{beat}", String(b().beat))
+                            .replace("{beats}", String(b().beats))
+                            .replace("{theme}", b().theme ? ` · ${b().theme}` : "")}
+                        </span>
+                      )}
+                    </Show>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--sm w-full"
+                      data-stage-toast-go
+                      onClick={() => {
+                        const id = stageToastNextId();
+                        if (id) openMissionById(id, { forceSeed: true });
+                        setStageToast(null);
+                        setStageToastNextId(null);
+                        setStageToastUnlocks([]);
+                      }}
+                    >
+                      {t("toast.stageStart", localeId())} {capsuleTitle(stageToastNextId()!, localeId())}
+                    </button>
+                  </div>
                 </Show>
               </div>
             </div>
