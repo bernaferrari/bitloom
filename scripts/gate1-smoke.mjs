@@ -1034,6 +1034,7 @@ const tests = [
   "src/lib/softlockStudioCrashLivingContract.test.ts",
   "src/lib/pauseExamRetrievalLivingContract.test.ts",
   "src/lib/achievementPtLivingContract.test.ts",
+  "src/lib/shareQuizHeldoutLivingContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",
