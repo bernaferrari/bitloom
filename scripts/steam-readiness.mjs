@@ -738,6 +738,7 @@ try {
     "apps/web/src/lib/hierarchyWallSupportFaqButtonContract.test.ts",
     "apps/web/src/lib/stuckSupportFaqButtonContract.test.ts",
     "apps/web/src/lib/failSupportFaqButtonContract.test.ts",
+    "apps/web/src/lib/blueprintStampArmI18nContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

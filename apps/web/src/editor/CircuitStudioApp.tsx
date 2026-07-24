@@ -13544,8 +13544,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           </Show>
 
           <Show when={blueprintStamp()}>
-            <div class="cs-pill pointer-events-none absolute bottom-14 left-1/2 z-10 -translate-x-1/2 px-3 py-1.5 text-[11px] font-medium text-primary">
-              Click canvas to place “{blueprintStamp()!.name}” · Esc cancels
+            <div
+              class="cs-pill pointer-events-none absolute bottom-14 left-1/2 z-10 -translate-x-1/2 px-3 py-1.5 text-[11px] font-medium text-primary"
+              data-blueprint-stamp-banner
+            >
+              {t("chrome.blueprintStampArm", localeId()).replace("{name}", blueprintStamp()!.name)}
             </div>
           </Show>
 

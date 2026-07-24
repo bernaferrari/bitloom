@@ -1663,6 +1663,7 @@ export type MessageKey =
   | "chrome.stampModeCancel"
   | "chrome.stampModeGoal"
   | "chrome.stampModeBlurb"
+  | "chrome.blueprintStampArm"
   | "chrome.controllerTipBody"
   | "chrome.deckGlyphs"
   | "home.steamWishlist"
@@ -3251,6 +3252,7 @@ const en: Record<MessageKey, string> = {
   "chrome.steamInputMap": "Map face buttons in Steam Input. Living Device is top-right — Demand Dial + Make Chip seal the factory loop.",
   "chrome.controllerTipBody": "First pad detected. Steam Deck glyphs: Living Device is top-right. [A] Test · [B] Undo · Start Pause.",
   "chrome.stampModeBlurb": "Click the board to place copies into Living Device fabric. Esc cancels arm.",
+  "chrome.blueprintStampArm": "Click canvas to place “{name}” into Living Device fabric · Esc cancels",
   "chrome.stampModeCancel": "Stamp arm cleared · Living Device stamp cancelled",
   "chrome.stampModeGoal": "Stamp mode · {name} armed for Living Device",
   "chrome.deckGlyphs": "[A] Test · [B] Undo · [☰] Pause · [L]/[R] zoom · Living Device top-right",
@@ -5095,6 +5097,7 @@ const ptBR: Record<MessageKey, string> = {
   "chrome.steamInputMap": "Mapeie botões no Steam Input. Dispositivo Vivo no canto superior direito — seletor de demanda + Make Chip fecham o loop de fábrica.",
   "chrome.controllerTipBody": "Primeiro controle detectado. Glifos do Steam Deck: Dispositivo Vivo no canto superior direito. [A] Testar · [B] Desfazer · Start pausa.",
   "chrome.stampModeBlurb": "Clique na placa para colocar cópias no tecido do Dispositivo Vivo. Esc cancela o armamento.",
+  "chrome.blueprintStampArm": "Clique na área para colocar “{name}” no tecido do Dispositivo Vivo · Esc cancela",
   "chrome.stampModeCancel": "Armamento de carimbo limpo · carimbo do Dispositivo Vivo cancelado",
   "chrome.stampModeGoal": "Modo carimbo · {name} armado para o Dispositivo Vivo",
   "chrome.deckGlyphs": "[A] Testar · [B] Desfazer · [☰] Pausar · [L]/[R] zoom · Dispositivo Vivo canto superior direito",
