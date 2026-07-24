@@ -500,6 +500,8 @@ const tests = [
   "src/lib/quizModeGoalLawPrefixContract.test.ts",
   "src/lib/supportFaqLogisimAiRejectDepthContract.test.ts",
   "src/lib/shareAgentWhyStuckLawPrefixContract.test.ts",
+  "src/lib/supportFaqExamAchievementsOfflineDepthContract.test.ts",
+  "src/lib/missionCoreSettingsBackupLawPrefixContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
