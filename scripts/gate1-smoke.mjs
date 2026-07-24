@@ -520,6 +520,8 @@ const tests = [
   "src/lib/exportShareCommentLawPrefixContract.test.ts",
   "src/lib/supportFaqLogisimHierarchyClassifyDepthContract.test.ts",
   "src/lib/livingClearWhyLawPrefixContract.test.ts",
+  "src/lib/supportFaqTestStructureAiHonestRowDepthContract.test.ts",
+  "src/lib/bossCoachSoftlockCapsuleLawPrefixContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",

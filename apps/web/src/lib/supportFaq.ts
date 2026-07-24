@@ -43,7 +43,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "testStructure",
     q: "Stuck on Test structure on Living Device?",
-    a: "Predict first — lock the first row, then Test structure. Fail toasts name the MIT coach (mission) and Why on the miss. One failing row is enough to learn; over-budget width is a Make Chip invitation, not a fail wall. Living Device lamps stay the truth after Test — including glitch/static-1 hazard misses, Gray multi-bit async risk, two-flop metastability lessons, one-hot illegal codes, and four-state X=fight / Z=silence. Softlock rescue and Restore seed stay available if the board sticks. Support FAQ stays open mid-lab. Law: one honest row beats a green wash.",
+    a: "Predict first — lock the first row, then Test structure. Fail toasts name the MIT coach (mission) and Why on the miss. One failing row is enough to learn; one honest row beats a wall of vectors. Over-budget width is a Make Chip invitation, not a softlock — Why still opens on the miss. Four-state: 0/1 drive, X=fight, Z=silence. Glitch/hazard and static-1 momentary hazards show on Living Device lamps when the law breaks; Gray async coding and one-hot illegal codes matter on sequential labs. Two-flop metastab still applies. Support FAQ · softlock if fabric goes dark; hierarchy for seal/stamp after a working slice. Law: Predict → Test → Why on lamps — one honest row.",
   },
   {
     id: "progress",
@@ -88,7 +88,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "ai",
     q: "Is AI allowed on Living Device labs?",
-    a: "AI assist is optional and off on hardline / exam paths. When enabled, the agent only uses typed tools on a sandbox proposal — never raw project JSON under normal operation. AI drafts; sealed law stays yours after review. You review a semantic circuit diff, then accept all, accept selected, revise, or reject. Accepted changes apply as a labeled undoable transaction on Living Device. Compile + relevant tests should run before you trust lamps. Ghost components stay reviewable until accept. Reject keeps Living Device unchanged. Law: agent proposes; you accept on lamps.",
+    a: "AI assist is optional and off on hardline / exam paths. When enabled, the agent only uses typed tools on a sandbox proposal — never raw project JSON under normal operation. AI drafts; sealed law stays yours. Agent proposes; you accept on lamps after Predict → Test. Reject keeps Living Device unchanged. Typed tools, isolated proposal, explicit Accept. Support FAQ · exam for closed-tool honesty; testStructure for Predict → Why. Law: agent proposes — you accept on lamps.",
   },
   {
     id: "logisim",
@@ -117,7 +117,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   testStructure: {
     q: "Travado em Testar estrutura no Dispositivo Vivo?",
-    a: "Prever primeiro — trave a primeira linha, depois Teste estrutura. Toasts de falha nomeiam o coach MIT (missão) e Por quê? no erro. Uma linha falhando basta para aprender; largura acima do orçamento é convite Make Chip, não parede de falha. Lâmpadas do Dispositivo Vivo continuam a verdade após o Teste — inclusive erros de glitch/hazard static-1, risco async multi-bit Gray, lições de metastabilidade com dois flops, códigos one-hot ilegais e quatro estados X=briga / Z=silêncio. Resgate de softlock e Restaurar placa inicial ficam disponíveis se a placa travar. O FAQ de Suporte fica aberto no meio do lab. Lei: uma linha honesta vence um verde lavado.",
+    a: "Prever primeiro — trave a primeira linha, depois o teste de estrutura (Testar estrutura). Toasts de falha nomeiam o coach MIT (missão) e Por quê? no erro. Uma linha falhando basta para aprender; uma linha honesta vence um muro de vetores. Largura acima do orçamento é convite a Make Chip, não trava — Por quê? ainda abre no erro. Quatro estados: drive 0/1, X=briga, Z=silêncio. Glitch/hazard e hazards momentâneos static-1 aparecem nas lâmpadas do Dispositivo Vivo quando a lei quebra; codificação async Gray e códigos ilegais one-hot importam em labs sequenciais. Metastab de dois flops ainda vale. Preveja, rode o teste, use a ponte do coach. FAQ de Suporte · softlock se o tecido apagar; hierarchy para selar/carimbar após um pedaço que funciona. Lei: Prever → Testar → Por quê? nas lâmpadas — uma linha honesta.",
   },
   progress: {
     q: "Progresso sumiu no Dispositivo Vivo?",
@@ -153,7 +153,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   ai: {
     q: "IA é permitida nos labs do Dispositivo Vivo?",
-    a: "Assistência de IA é opcional e fica off em caminhos rígidos / exame. Quando ligada, o agente só usa ferramentas tipadas numa proposta isolada — nunca JSON cru do projeto no fluxo normal. A IA rascunha; a lei selada continua sua após a revisão. Você revisa um diff semântico do circuito e aceita tudo, aceita selecionados, revisa ou rejeita. Mudanças aceitas aplicam como transação rotulada desfazível no Dispositivo Vivo. Compile + testes relevantes devem rodar antes de confiar nas lâmpadas. Componentes fantasma ficam revisáveis até aceitar. Rejeitar mantém o Dispositivo Vivo inalterado. Lei: o agente propõe; você aceita nas lâmpadas.",
+    a: "Assistência de IA é opcional e fica off em caminhos rígidos / exame. Quando ligada, o agente só usa ferramentas tipadas numa proposta isolada — nunca JSON cru do projeto no fluxo normal. A IA rascunha; a lei selada continua sua. O agente propõe; você aceita nas lâmpadas depois de Prever → Testar. Rejeitar mantém o Dispositivo Vivo inalterado. Ferramentas tipadas, proposta isolada, Aceitar explícito. FAQ de Suporte · exam para honestidade de ferramenta fechada; testStructure para Prever → Por quê?. Lei: o agente propõe — você aceita nas lâmpadas.",
   },
   logisim: {
     q: "Posso importar circuitos Logisim no Dispositivo Vivo?",
