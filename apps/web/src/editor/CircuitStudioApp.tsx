@@ -11028,6 +11028,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   {t("status.chainWidth", localeId())}
                 </button>
               </Show>
+              <button
+                type="button"
+                class="cs-btn cs-btn--xs mt-1 w-full"
+                data-wall-meter-support-faq
+                onClick={() => {
+                  setSettingsSupportOpen(true);
+                  setSettingsOpen(true);
+                  setStatus(t("status.openSupportFaq", localeId()));
+                  queueMicrotask(() => {
+                    try {
+                      document
+                        .querySelector<HTMLElement>("[data-settings-support]")
+                        ?.scrollIntoView({ block: "nearest" });
+                      document
+                        .querySelector<HTMLElement>('[data-support-faq="factory"]')
+                        ?.scrollIntoView({ block: "nearest" });
+                    } catch {
+                      /* */
+                    }
+                  });
+                }}
+              >
+                {t("status.wallMeterSupport", localeId())}
+              </button>
               <Show when={notTipSnap()}>
                 <div
                   class="mt-1 max-w-[200px] rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[9px] leading-snug"

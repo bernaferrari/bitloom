@@ -374,6 +374,7 @@ export type MessageKey =
   | "status.addClock"
   | "status.ready"
   | "status.stampWidth"
+  | "status.wallMeterSupport"
   | "status.clockTreeEmpty"
   | "status.clockTreeDone"
   | "status.foundryFloorOpen"
@@ -2063,6 +2064,7 @@ const en: Record<MessageKey, string> = {
   "status.addClock": 'Add clock · Living Device edge',
   "status.ready": 'Ready · Living Device idle',
   "status.stampWidth": 'Stamp width · Make Chip on Living Device',
+  "status.wallMeterSupport": "Support FAQ · width / Make Chip on Living Device",
   "status.clockTreeEmpty": 'Clock tree empty — place a clock and FF/register cells first · Living Device needs an edge',
   "status.clockTreeDone": 'Clock tree · {n} branch(es) routed — verify one edge samples all leaves on Living Device',
   "status.focusOn": 'Focus · Living Device selection',
@@ -3442,7 +3444,7 @@ const en: Record<MessageKey, string> = {
   "cta.openQuestLock": "Open Mission · lock prediction · Living Device mirrors after Test",
   "cta.openCmosForge": "Open CMOS depth · double-click NOT on Living Device",
   "cta.offlineBackup": "Local backup · Living Device Settings",
-  "cta.writeInQuest": "Write in Quest · Living Device stays dark on closed-tool desks",
+  "cta.writeInQuest": "Write in Mission · Living Device stays dark on closed-tool desks",
   "empty.thinkingBody": "Sim is paused so you can reason first. Coach or Mission fills teaching notes. Living Device stays dark until you Run.",
   "fail.openQuestLock": "Open Mission · lock prediction · Living Device mirrors",
   "fail.supportFaq": "Support FAQ · Living Device recovery",
@@ -3929,6 +3931,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.addClock": "Adicionar clock · borda do Dispositivo Vivo",
   "status.ready": "Pronto · Dispositivo Vivo ocioso",
   "status.stampWidth": "Carimbar largura · Make Chip no Dispositivo Vivo",
+  "status.wallMeterSupport": "FAQ de Suporte · largura / Make Chip no Dispositivo Vivo",
   "status.clockTreeEmpty": "Árvore de clock vazia — coloque um clock e células FF/registrador primeiro · o Dispositivo Vivo precisa de uma borda",
   "status.clockTreeDone": "Árvore de clock · {n} ramo(s) roteado(s) — confira uma borda amostrando todas as folhas no Dispositivo Vivo",
   "status.focusOn": "Foco · seleção do Dispositivo Vivo",
