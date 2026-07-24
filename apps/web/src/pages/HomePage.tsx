@@ -1,7 +1,7 @@
 import { loadFirstRun, markWelcomeSeen, loadCrashes, type CrashNote } from "../lib/telemetry";
 import { missionTrackOf } from "../lib/missionTrack";
 import { weeklySyllabusPlan } from "../lib/syllabusHours";
-import { CURRICULUM_STAGES, spineProgressLine, currentStage, remainingRequiredInCurrentStage, capsuleTitle } from "../lib/curriculumStages";
+import { CURRICULUM_STAGES, spineProgressLine, currentStage, remainingRequiredInCurrentStage, capsuleTitle, stageProgressSummary, labBeatProgress, labBeatHint, labPathBeatChunks } from "../lib/curriculumStages";
 import { stageCopy } from "../lib/stageCopy";
 import { loadMissionProgress } from "../lib/missions";
 import { formatPlaytime, flushPlaySession, loadPlaytime, startPlaySession } from "../lib/playtime";
@@ -593,11 +593,17 @@ export function HomePage() {
                 return (
                   <li
                     class="flex items-start gap-2 rounded-lg border border-border/50 bg-background/40 px-2 py-1.5 text-[11px]"
+                    classList={{
+                      "border-primary/45 bg-primary/5": unlocked && currentStage(merged)?.id === st.id,
+                      "border-emerald-500/30 bg-emerald-500/5": unlocked && (currentStage(merged)?.index ?? 0) > st.index,
+                    }}
                     data-spine-stage={st.id}
                     data-spine-locked={unlocked ? "0" : "1"}
+                    data-spine-current={unlocked && currentStage(merged)?.id === st.id ? "1" : "0"}
+                    data-spine-beats={String(labPathBeatChunks(st, localeId()).length || 0)}
                   >
                     <span class="mt-0.5 font-700 text-primary">{st.index}</span>
-                    <span>
+                    <span class="min-w-0 flex-1">
                       <span class="font-650 text-foreground">
                         {stageCopy(st.id, localeId(), st).title}
                       </span>
@@ -606,6 +612,31 @@ export function HomePage() {
                           ? stageCopy(st.id, localeId(), st).blurb
                           : t("home.unlocksAfterCert", localeId())}
                       </span>
+                      <Show when={unlocked && st.labPath?.length}>
+                        <span
+                          class="mt-0.5 block text-[10px] font-600 leading-snug text-primary/90"
+                          data-home-spine-beat
+                          data-home-spine-beat-stage={st.id}
+                        >
+                          {(() => {
+                            const chunks = labPathBeatChunks(st, localeId());
+                            const n = chunks.length;
+                            if (!n) return "";
+                            const cur = currentStage(merged);
+                            if (cur?.id === st.id) {
+                              return stageProgressSummary(merged, localeId()).label;
+                            }
+                            if ((cur?.index ?? 0) > st.index) {
+                              return t("home.beatsComplete", localeId())
+                                .replace("{n}", String(n));
+                            }
+                            const theme = labBeatHint(st, 1, localeId());
+                            return t("home.beatsAhead", localeId())
+                              .replace("{n}", String(n))
+                              .replace("{theme}", theme ? ` · ${theme}` : "");
+                          })()}
+                        </span>
+                      </Show>
                     </span>
                   </li>
                 );
