@@ -12901,10 +12901,14 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       setSettingsSupportOpen(true);
                       setSettingsOpen(true);
                       setStatus(t("status.openSupportFaq", localeId()));
+                      const topic = hierarchyBlock() ? "hierarchy" : "softlock";
                       queueMicrotask(() => {
                         try {
                           document
                             .querySelector<HTMLElement>("[data-settings-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                          document
+                            .querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)
                             ?.scrollIntoView({ block: "nearest" });
                         } catch {
                           /* */

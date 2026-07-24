@@ -13,6 +13,8 @@ describe("stuck toast opens Support FAQ for self-rescue", () => {
     expect(app).toMatch(/stuck\.supportFaq/);
     expect(app).toMatch(/setSettingsSupportOpen\(true\)/);
     expect(app).toMatch(/data-settings-support/);
+    expect(app).toMatch(/hierarchyBlock\(\)\s*\?\s*"hierarchy"\s*:\s*"softlock"/);
+    expect(app).toMatch(/data-support-faq="\$\{topic\}"|support-faq="\$\{topic\}/);
     expect(t("stuck.supportFaq", "en")).toMatch(/Support FAQ|Living Device/i);
     expect(t("stuck.supportFaq", "pt-BR")).toMatch(/FAQ de Suporte|Dispositivo Vivo/i);
     expect(t("status.progressResetQuest", "en")).toMatch(/Mission|Living Device/i);
