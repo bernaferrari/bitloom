@@ -45,12 +45,14 @@ export type MessageKey =
   | "toast.stageGateGoal"
   | "toast.stageUnlocksLabel"
   | "toast.stageGateBlurb"
+  | "toast.stageGateSupport"
   | "settings.privacyTip"
   | "settings.historyTip"
   | "history.supportFaq"
   | "settings.achievementsTip"
   | "settings.achievementsSupport"
   | "glossary.tip"
+  | "glossary.tipSupport"
   | "chrome.keyboardTipBlurb"
   | "chrome.keyboardTipSupport"
   | "chrome.controllerTipBlurb"
@@ -64,13 +66,16 @@ export type MessageKey =
   | "fail.notTipSupport"
   | "fail.predictTipSupport"
   | "freePlay.tipBlurb"
+  | "freePlay.tipSupport"
   | "spine.tipGoal"
   | "spine.tipBlurb"
   | "spine.tipSupport"
   | "spine.labPathTip"
+  | "spine.labPathSupport"
   | "related.lockTip"
   | "mission.relatedSupport"
   | "seq.tip"
+  | "seq.tipSupport"
   | "research.tip"
   | "research.supportFaq"
   | "arch.tipGoal"
@@ -118,6 +123,7 @@ export type MessageKey =
   | "dock.primaryNextSupport"
   | "dock.clearedPathTip"
   | "blueprint.emptyTip"
+  | "blueprint.emptySupport"
   | "budget.failTipGoal"
   | "budget.failTipBlurb"
   | "budget.failTipSupport"
@@ -531,6 +537,7 @@ export type MessageKey =
   | "module.path"
   | "clear.foldModule"
   | "clear.foldHint"
+  | "clear.tipSupport"
   | "clear.factoryTipSupport"
   | "clear.explainDeskBlurb"
   | "clear.explainTipSupport"
@@ -1055,6 +1062,7 @@ export type MessageKey =
     | "layers.onFloor"
   | "layers.emptyFloor"
   | "layers.viaTipKeys"
+  | "layers.viaTipSupport"
   | "layers.viaTipMid"
   | "layers.viaWord"
   | "layers.viaTipBefore"
@@ -1066,6 +1074,7 @@ export type MessageKey =
   | "history.empty"
   | "settings.uiScale"
   | "settings.uiScaleTip"
+  | "settings.uiScaleSupport"
   | "ach.savedLocal"
   | "core.title"
   | "core.sumPass"
@@ -1758,6 +1767,7 @@ export type MessageKey =
   | "mission.testBudget"
   | "tour.skip"
   | "lab.resume"
+  | "lab.hintSupport"
   | "insp.align"
   | "insp.position"
   | "insp.layer"
@@ -1948,6 +1958,7 @@ const en: Record<MessageKey, string> = {
   "toast.stageGateGoal": 'Stage gate cleared · Living Device labs stay open',
   "toast.stageUnlocksLabel": "Unlocked on Living Device path",
   "glossary.tip": 'Hover a term for the MIT definition. Glossary is lookup, not a substitute for predicting the row on Living Device.',
+  "glossary.tipSupport": "Support FAQ · lab glossary on Living Device",
   "chrome.keyboardTipBlurb": 'Once per profile. Esc pauses · R runs Living Device · ⌘Enter tests. On Deck, prefer the pad map after this.',
   "chrome.keyboardTipSupport": "Support FAQ · keyboard loop on Living Device",
   "chrome.controllerTipBlurb": 'Shown once per profile on first pad connect. Living Device is top-right. Softlock? Support FAQ in Settings.',
@@ -1960,10 +1971,12 @@ const en: Record<MessageKey, string> = {
   "fail.notTipSupport": "Support FAQ · Test fail on Living Device",
   "fail.predictTipSupport": "Support FAQ · predict lock on Living Device",
   "freePlay.tipBlurb": 'Truth tables, budgets, hierarchy, and Predict→test still apply on Living Device. Free play is not ignore-the-rules mode — build your own machine under the same physics. Stuck? Support FAQ.',
+  "freePlay.tipSupport": "Support FAQ · free play on Living Device",
   "spine.tipGoal": 'Spine first on Living Device, electives second',
   "related.lockTip": 'Dimmed related chips stay locked on purpose — hover or click for the stage gate reason. Living Device path stays honest.',
   "mission.relatedSupport": "Support FAQ · related labs on Living Device",
   "seq.tip": 'Sequential tip: one engine across time on Living Device — edges change state; levels between edges hold.',
+  "seq.tipSupport": "Support FAQ · sequential edges on Living Device",
   "arch.tipGoal": 'ISA pick is a lens on Living Device, not a finished core',
   "why.emptyTip": 'MIT “why” is causal: watch Living Device lamps, then click a net after Test fails to see which driver forced the value.',
   "why.emptySupport": "Support FAQ · Why probes on Living Device",
@@ -2241,6 +2254,7 @@ const en: Record<MessageKey, string> = {
   "module.path": 'Chip hierarchy · Living Device guts',
   "clear.foldModule": 'Make Chip',
   "clear.foldHint": 'Seal into a chip, stamp into Living Device fabric, raise demand only when you want more pressure',
+  "clear.tipSupport": "Support FAQ · clear next on Living Device",
   "clear.factoryTipSupport": "Support FAQ · Make Chip on Living Device",
   "clear.explainDeskBlurb": "Open the blueprint desk — wiring alone is not the whole Living Device lab.",
   "clear.explainTipSupport": "Support FAQ · explain desk on Living Device",
@@ -2700,9 +2714,11 @@ const en: Record<MessageKey, string> = {
   "layers.viaWord": "Via",
   "layers.viaTipMid": "to couple nets through floors on Living Device. Keys",
   "layers.viaTipKeys": "cycle floors on Living Device.",
+  "layers.viaTipSupport": "Support FAQ · vias and floors on Living Device",
   "history.empty": 'No versions yet · Living Device',
   "settings.uiScale": 'UI text scale (Big Picture / TV) · Living Device readable at arm length',
   "settings.uiScaleTip": "130–150% keeps Living Device chrome readable at arm length (Deck / couch). Board zoom is separate (scroll).",
+  "settings.uiScaleSupport": "Support FAQ · Deck scale on Living Device",
   "ach.savedLocal": 'Saved locally · Living Device progress · Steam mapping later',
   "core.asmAria": 'RV32I assembly · Living Device',
   "status.grouped": 'Grouped · Living Device selection',
@@ -3428,8 +3444,8 @@ const en: Record<MessageKey, string> = {
   "exam.resultFailBlurb": "Open weak domains above, rebuild those labs on Living Device, then retry. Home → Support FAQ (#support) if you feel stuck — MIT mastery is repair, not a perfect first try.",
   "project.backHome": "Back home · Living Device lobby",
   "status.openSupportBeforeReset": "Support FAQ opened — read Living Device softlock help before wiping progress.",
-  "confirm.resetCertDevice": "Support FAQ is open for softlock help. Reset certification progress on this device? Saved circuits are kept. This cannot be undone.",
-  "confirm.resetCertAndPrefs": "Support FAQ is open for softlock help. Reset certification progress and UI preferences (scale, mute, deck, locale, theme)? Saved circuits are kept. This cannot be undone.",
+  "confirm.resetCertDevice": "Support FAQ is open for softlock help. Reset certification progress on this device? Saved circuits and Living Device boards stay.",
+  "confirm.resetCertAndPrefs": "Support FAQ is open for softlock help. Reset certification progress and UI preferences (scale, mute, deck) on this device? Living Device boards stay.",
   "menu.resetProgress": "Softlock help… · Support FAQ · Living Device",
   "confirm.resetCertShort": "Support FAQ is open. Reset certification progress? Circuits on disk stay. This clears missions/campaign progress and cannot be undone.",
   "status.scopedContractFrame": "scoped to contract frame · Living Device still the lamp truth",
@@ -3441,10 +3457,12 @@ const en: Record<MessageKey, string> = {
   "home.welcomeTipBlurb": "Start Certification. Clear First light (LED Y) on Living Device before opening every panel. Demand Dial and Make Chip come after the board is honest. Stuck? Support FAQ (#support).",
   "onboard.tipSupport": "Support FAQ · first hour on Living Device",
   "toast.stageGateBlurb": "New labs unlock in order. Prefer BUILD → RUN → EXPLAIN on path chips; finish each MIT lab beat before electives. Keep Make Chip + Living Device pressure warm. Softlock? Support FAQ.",
+  "toast.stageGateSupport": "Support FAQ · stage gate on Living Device",
   "path.unlockStage1": "Unlock Stage 1 labs — Boolean craft is the MIT-default warm-up. Living Device + Make Chip stay on. Softlock? Support FAQ → softlock / Test structure.",
   "track.build": "Track · BUILD (scaffold) · Living Device fabric",
   "track.explain": "Track · EXPLAIN · Living Device why",
   "spine.labPathTip": "Living Device lab path: finish the current MIT lab beat (BUILD → RUN → EXPLAIN when shown), then Advance. Skip ahead only after the gate clears. Support FAQ → path order.",
+  "spine.labPathSupport": "Support FAQ · lab path on Living Device",
   "studio.fsmPhotoBlurb": "Your 2014 Logisim FSM photo → bubbles + table here, gates emitted for you. Import stuck? Support FAQ · Share → Logisim report. Living Device still enforces the laws.",
   "pause.tipBlurb": "Resume → Predict → wire → Test → Make Chip when the law is reusable. Settings holds Support FAQ for softlocks. Living Device stays the lamp truth.",
   "quiz.supportTipBlurb": "Home → Support FAQ (#support) covers exam retries, softlocks, and MIT honesty — Living Device labs stay open.",
@@ -3502,7 +3520,7 @@ const en: Record<MessageKey, string> = {
   "home.certified": "Certified — architecture paths unlocked. Living Device factory loop stays open (Support FAQ → path choice if free-play feels empty).",
   "toast.pathChoiceGoal": "Cert complete — pick a depth track; Living Device factory loop still runs (Support FAQ → path choice)",
   "exam.resultPassGoal": "Badge earned — keep retrieval warm · Living Device labs still the honesty check (Support FAQ → path choice next)",
-  "confirm.resetProgressApp": "Support FAQ is open above. Reset mission progress, campaign path, exam pass, and achievements on this device? Prefer softlock help if a lab is merely stuck.",
+  "confirm.resetProgressApp": "Support FAQ is open above. Reset mission progress, campaign path, exam pass, and achievements on this device? Living Device project files stay on disk.",
   "home.supportBlurb": "Softlock, Test structure, exam, Deck, Living Device / Demand Dial / Make Chip, hierarchy walls, achievements, language, path choice, MIT honesty. Expand Show answers — Living Device labs stay open.",
   "pred.y_0_if_a_b_op_0_xor_path": "Y=0 if A=B=OP=0 (XOR path)",
   "status.openedPath": "Opened {path} · Living Device spine",
@@ -3680,6 +3698,7 @@ const en: Record<MessageKey, string> = {
   "status.seedRestored": "Lab seed restored — rebuild from the taught parts; Living Device waits for wires",
   "status.seedApplied": "Lab seed applied — wire into Living Device lamps",
   "blueprint.emptyTip": "EXPLAIN track: write the rule in words before you chase another netlist. Quest notes are graded like an MIT oral — then Living Device labs put the idea under demand.",
+  "blueprint.emptySupport": "Support FAQ · blueprint desk on Living Device",
   "code.tip": "HDL/export view is read-out of the netlist. Edit structure on the board or in Mission code blocks — this pane does not silently rewrite Living Device circuit.",
   "mission.blueprintTipBlurb": "Write the rule in words, then Fill model notes. MIT exams grade reasoning, not only the netlist. Living labs will stress it under Living Device demand.",
   "share.generatedNetlist": "Generated from the live Living Device netlist.",
@@ -3711,6 +3730,7 @@ const en: Record<MessageKey, string> = {
   "rail.curriculumSpinePlain": "Curriculum spine · Living Device",
   "rail.spineComplete": "Teaching spine complete · Living Device fabric grows free",
   "spine.nextBuildTip": "Next is BUILD — assemble spine wires on Living Device before you claim the machine.",
+  "lab.hintSupport": "Support FAQ · next lab on Living Device",
   "status.rvSpineTesting": "RV spine wired · Core lab x5={x5} — testing on Living Device…",
   "home.sharedSpine": "One shared Boolean spine on Living Device. Architecture paths open after you certify — CMOS to machines stays one organism. Path freeze? Support FAQ → path choice.",
   "dock.centerToastNext": "Center toast has Next — one click keeps the Living Device loop warm",
@@ -3881,6 +3901,7 @@ const ptBR: Record<MessageKey, string> = {
   "toast.stageGateGoal": "Trava de estágio liberada · labs do Dispositivo Vivo seguem abertos",
   "toast.stageUnlocksLabel": "Desbloqueados no caminho do Dispositivo Vivo",
   "glossary.tip": "Passe o cursor num termo para a definição MIT. Glossário é consulta, não substitui prever a linha no Dispositivo Vivo.",
+  "glossary.tipSupport": "FAQ de Suporte · glossário do lab no Dispositivo Vivo",
   "chrome.keyboardTipBlurb": "Uma vez por perfil. Esc pausa · R roda o Dispositivo Vivo · ⌘Enter testa. No Deck, prefira o mapa do controle depois.",
   "chrome.keyboardTipSupport": "FAQ de Suporte · teclado no Dispositivo Vivo",
   "chrome.controllerTipBlurb": "Mostrado uma vez por perfil no primeiro pad. Dispositivo Vivo no canto superior direito. Softlock/trava? FAQ de Suporte nos Ajustes.",
@@ -3893,10 +3914,12 @@ const ptBR: Record<MessageKey, string> = {
   "fail.notTipSupport": "FAQ de Suporte · falha de Teste no Dispositivo Vivo",
   "fail.predictTipSupport": "FAQ de Suporte · trava de previsão no Dispositivo Vivo",
   "freePlay.tipBlurb": 'Tabelas-verdade, orçamentos, hierarquia e Prever→testar ainda valem no Dispositivo Vivo. Jogo livre não é ignorar regras — monte sua máquina sob a mesma física. Travou? FAQ de Suporte.',
+  "freePlay.tipSupport": "FAQ de Suporte · jogo livre no Dispositivo Vivo",
   "spine.tipGoal": "Eixo primeiro no Dispositivo Vivo, eletivas depois",
   "related.lockTip": "Chips relacionados esmaecidos ficam travados de propósito — passe o mouse ou clique para o motivo da trava de estágio. O caminho do Dispositivo Vivo permanece honesto.",
   "mission.relatedSupport": "FAQ de Suporte · labs relacionados no Dispositivo Vivo",
   "seq.tip": "Dica sequencial: um motor no tempo no Dispositivo Vivo — bordas mudam estado; níveis entre bordas seguram.",
+  "seq.tipSupport": "FAQ de Suporte · bordas sequenciais no Dispositivo Vivo",
   "arch.tipGoal": "Escolha de ISA é lente no Dispositivo Vivo, não um core pronto",
   "why.emptyTip": "O “por quê” MIT é causal: olhe as lâmpadas do Dispositivo Vivo e clique num net após o Teste falhar para ver qual driver forçou o valor.",
   "why.emptySupport": "FAQ de Suporte · sondas Why no Dispositivo Vivo",
@@ -4173,6 +4196,7 @@ const ptBR: Record<MessageKey, string> = {
   "module.path": "Hierarquia de chip · entranhas do Dispositivo Vivo",
   "clear.foldModule": "Make Chip",
   "clear.foldHint": "Sele num chip, carimbe no tecido do Dispositivo Vivo, suba a demanda só quando quiser mais pressão",
+  "clear.tipSupport": "FAQ de Suporte · limpar e avançar no Dispositivo Vivo",
   "clear.factoryTipSupport": "FAQ de Suporte · Make Chip no Dispositivo Vivo",
   "clear.explainDeskBlurb": "Abra a mesa de esqueleto — só fiação não fecha o lab do Dispositivo Vivo.",
   "clear.explainTipSupport": "FAQ de Suporte · mesa de explicar no Dispositivo Vivo",
@@ -4631,9 +4655,11 @@ const ptBR: Record<MessageKey, string> = {
   "layers.viaWord": "Via",
   "layers.viaTipMid": "para acoplar redes entre andares no Dispositivo Vivo. Teclas",
   "layers.viaTipKeys": "ciclam andares no Dispositivo Vivo.",
+  "layers.viaTipSupport": "FAQ de Suporte · vias e andares no Dispositivo Vivo",
   "history.empty": "Ainda sem versões · Dispositivo Vivo",
   "settings.uiScale": "Escala de texto da UI (Big Picture / TV) · Dispositivo Vivo legível à distância do braço",
   "settings.uiScaleTip": "130–150% mantém o chrome do Dispositivo Vivo legível à distância do braço (Deck / sofá). Zoom da placa é separado (scroll).",
+  "settings.uiScaleSupport": "FAQ de Suporte · escala Deck no Dispositivo Vivo",
   "ach.savedLocal": "Salvo localmente · progresso do Dispositivo Vivo · mapeamento Steam depois",
   "core.asmAria": "Assembly RV32I · Dispositivo Vivo",
   "status.grouped": "Agrupado · seleção do Dispositivo Vivo",
@@ -5360,8 +5386,8 @@ const ptBR: Record<MessageKey, string> = {
   "exam.resultFailBlurb": "Abra os domínios fracos acima, reconstrua esses labs no Dispositivo Vivo e tente de novo. Início → FAQ de Suporte (#support) se travar — domínio MIT é reparo, não a primeira tentativa perfeita.",
   "project.backHome": "Voltar ao início · lobby do Dispositivo Vivo",
   "status.openSupportBeforeReset": "FAQ de Suporte aberto — leia a ajuda de trava do Dispositivo Vivo antes de apagar o progresso.",
-  "confirm.resetCertDevice": "O FAQ de Suporte está aberto para ajuda de trava/softlock. Zerar progresso de certificação neste dispositivo? Circuitos salvos ficam. Não dá para desfazer.",
-  "confirm.resetCertAndPrefs": "O FAQ de Suporte está aberto para ajuda de trava/softlock. Zerar progresso de certificação e preferências de UI (escala, mudo, deck, idioma, tema)? Circuitos salvos ficam. Não dá para desfazer.",
+  "confirm.resetCertDevice": "O FAQ de Suporte está aberto para ajuda de trava/softlock. Zerar progresso de certificação neste dispositivo? Circuitos salvos e placas do Dispositivo Vivo ficam.",
+  "confirm.resetCertAndPrefs": "O FAQ de Suporte está aberto para ajuda de trava/softlock. Zerar progresso de certificação e preferências de UI (escala, mudo, deck) neste dispositivo? Placas do Dispositivo Vivo ficam.",
   "menu.resetProgress": "Ajuda de softlock / trava… · FAQ de Suporte · Dispositivo Vivo",
   "confirm.resetCertShort": "O FAQ de Suporte está aberto. Zerar progresso de certificação? Circuitos no disco ficam. Isso apaga missões/campanha e não dá para desfazer.",
   "status.scopedContractFrame": "escopo no quadro de contrato · o Dispositivo Vivo ainda é a verdade da lâmpada",
@@ -5373,10 +5399,12 @@ const ptBR: Record<MessageKey, string> = {
   "home.welcomeTipBlurb": "Comece a Certificação. Passe Primeira luz (LED Y) no Dispositivo Vivo antes de abrir todos os painéis. Seletor de demanda e Make Chip vêm depois que a placa está honesta. Travou? FAQ de Suporte (#support).",
   "onboard.tipSupport": "FAQ de Suporte · primeira hora no Dispositivo Vivo",
   "toast.stageGateBlurb": "Novos labs abrem em ordem. Prefira MONTAR → RODAR → EXPLICAR nos chips do caminho; feche cada batida MIT antes das eletivas. Mantenha Make Chip + Dispositivo Vivo aquecidos. Trava/softlock? FAQ de Suporte.",
+  "toast.stageGateSupport": "FAQ de Suporte · portão de estágio no Dispositivo Vivo",
   "path.unlockStage1": "Liberar labs do Estágio 1 — ofício booleano é o aquecimento padrão estilo MIT. Dispositivo Vivo + Make Chip seguem ligados. Trava/softlock? FAQ de Suporte → softlock / Testar estrutura.",
   "track.build": "Trilha · MONTAR (esqueleto) · tecido do Dispositivo Vivo",
   "track.explain": "Trilha · EXPLICAR · Por quê no Dispositivo Vivo",
   "spine.labPathTip": "Caminho do lab no Dispositivo Vivo: feche a batida MIT atual (MONTAR → RODAR → EXPLICAR quando houver), depois Avance. Pule só depois do gate. FAQ de Suporte → ordem do caminho.",
+  "spine.labPathSupport": "FAQ de Suporte · caminho de lab no Dispositivo Vivo",
   "studio.fsmPhotoBlurb": "Sua foto de FSM do Logisim 2014 → bolhas + tabela aqui, portas emitidas para você. Importação travou? FAQ de Suporte · Compartilhar → relatório Logisim. O Dispositivo Vivo ainda impõe as leis.",
   "pause.tipBlurb": "Retome → Preveja → ligue → Teste → Make Chip quando a lei for reutilizável. Ajustes tem o FAQ de Suporte para softlocks. O Dispositivo Vivo continua a verdade da lâmpada.",
   "quiz.supportTipBlurb": "Início → FAQ de Suporte (#support) cobre refazer a prova, softlocks e honestidade MIT — labs do Dispositivo Vivo continuam abertos.",
@@ -5434,7 +5462,7 @@ const ptBR: Record<MessageKey, string> = {
   "home.certified": "Certificado — trilhas de arquitetura liberadas. O loop de fábrica do Dispositivo Vivo fica aberto (FAQ de Suporte → escolha de trilha se o jogo livre parecer vazio).",
   "toast.pathChoiceGoal": "Cert completa — escolha uma trilha de profundidade; o loop de fábrica do Dispositivo Vivo continua (FAQ de Suporte → escolha de trilha)",
   "exam.resultPassGoal": "Selo conquistado — mantenha a recuperação aquecida · labs do Dispositivo Vivo ainda são a checagem honesta (FAQ de Suporte → escolha de caminho)",
-  "confirm.resetProgressApp": "O FAQ de Suporte está aberto acima. Zerar progresso de missões, caminho da campanha, exame e conquistas neste dispositivo. Circuitos salvos ficam.",
+  "confirm.resetProgressApp": "O FAQ de Suporte está aberto acima. Zerar progresso de missões, caminho da campanha, prova e conquistas neste dispositivo? Arquivos do projeto do Dispositivo Vivo ficam no disco.",
   "home.supportBlurb": "Trava/softlock, Testar estrutura, exame, Deck, Dispositivo Vivo / demanda / Make Chip, muros de hierarquia, conquistas, idioma, escolha de trilha, honestidade MIT. Expanda Mostrar respostas — labs do Dispositivo Vivo ficam abertos.",
   "pred.y_0_if_a_b_op_0_xor_path": "Y=0 se A=B=OP=0 (caminho XOR)",
   "status.openedPath": "Abriu {path} · eixo do Dispositivo Vivo",
@@ -5613,6 +5641,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.seedRestored": "Placa inicial do lab restaurada — remonte com as peças ensinadas; o Dispositivo Vivo espera os fios",
   "status.seedApplied": "Placa inicial do lab aplicada — ligue até as lâmpadas do Dispositivo Vivo",
   "blueprint.emptyTip": "Trilha EXPLICAR: escreva a regra em palavras antes de outro netlist. Notas da Missão são como oral MIT — depois labs no Dispositivo Vivo colocam a ideia sob demanda.",
+  "blueprint.emptySupport": "FAQ de Suporte · mesa de blueprint no Dispositivo Vivo",
   "code.tip": "Vista HDL/export lê o netlist. Edite a estrutura na placa ou em blocos de código da Missão — este painel não reescreve sozinho o circuito do Dispositivo Vivo.",
   "mission.blueprintTipBlurb": "Escreva a regra em palavras e Preencha as notas modelo. Exames MIT notam o raciocínio, não só o netlist. Labs vivos vão estressar sob demanda do Dispositivo Vivo.",
   "share.generatedNetlist": "Gerado do netlist ao vivo do Dispositivo Vivo.",
@@ -5644,6 +5673,7 @@ const ptBR: Record<MessageKey, string> = {
   "rail.curriculumSpinePlain": "Eixo do currículo · Dispositivo Vivo",
   "rail.spineComplete": "Eixo de ensino completo · o tecido do Dispositivo Vivo cresce livre",
   "spine.nextBuildTip": "Próximo é MONTAR — ligue os fios do eixo no Dispositivo Vivo antes de reivindicar a máquina.",
+  "lab.hintSupport": "FAQ de Suporte · próximo lab no Dispositivo Vivo",
   "status.rvSpineTesting": "Eixo RV ligado · Lab central x5={x5} — testando no Dispositivo Vivo…",
   "home.sharedSpine": "Um eixo booleano compartilhado no Dispositivo Vivo. Caminhos de arquitetura abrem após certificar — CMOS até máquinas continua um organismo. Caminho travou? FAQ de Suporte → escolha de caminho.",
   "dock.centerToastNext": "O toast central tem Avançar — um clique mantém o ritmo do Dispositivo Vivo",
