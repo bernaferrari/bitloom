@@ -644,6 +644,7 @@ try {
     "apps/web/src/lib/menuCoachLivingChromeContract.test.ts",
     "apps/web/src/lib/spineProgressLivingChromeContract.test.ts",
     "apps/web/src/lib/analyticsLivingChromeContract.test.ts",
+    "apps/web/src/lib/projectErrorLivingChromeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
     "apps/web/src/lib/srNorSpineContract.test.ts",
     "apps/web/src/lib/ring3SpineContract.test.ts",
