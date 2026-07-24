@@ -28,12 +28,12 @@ const EN: SupportFaqItem[] = [
   {
     id: "factory",
     q: "What are Living Device, Demand Dial, and Make Chip?",
-    a: "Living Device shows your board lamps as a display fabric. Demand Dial is optional pressure (empty sockets can look starved — invitation to scale, not a FOMO timer). Make Chip seals a working region into a reusable chip and arms stamp when you want width. After stamp, Wire connects ports so lamps light; double-click / Open chip guts edits the black box; Up returns to the parent fabric. Law: seal once, stamp width — do not redraw every column.",
+    a: "Living Device shows your board lamps as a display fabric. Demand Dial is optional pressure (empty sockets can look starved — invitation to scale, not a FOMO timer). Make Chip seals a working region into a reusable chip and arms stamp when you want width. After stamp, Wire connects ports so lamps light; double-click / Open chip guts edits the black box; Up returns to the parent fabric. Law: seal once, stamp width — do not redraw every column. Four-state lamps (0/1/X/Z) stay honest after stamp.",
   },
   {
     id: "hierarchy",
     q: "Hierarchy or flat-gate wall on Living Device?",
-    a: "That is MIT abstraction pressure, not a fail timer. Select a working slice → Make Chip → stamp instances when you want width; place sealed chips on the board if the flat gate wall is the pain. Double-click / Open chip guts edits the black box; Up returns to the parent Living Device fabric. Support FAQ → Test structure if sealed pins fail after stamp. Hierarchy is how MIT scales laws without redrawing every gate. Law: seal once, stamp width.",
+    a: "That is MIT abstraction pressure, not a fail timer. Select a working slice → Make Chip → stamp instances when you want width; place sealed chips on the board if the flat gate wall is the pain. Double-click / Open chip guts edits the black box; Up returns to the parent Living Device fabric. Support FAQ → Test structure if sealed pins fail after stamp. Hierarchy is how MIT scales laws without redrawing every gate. Law: seal once, stamp width. X/Z on sealed pins still mean fight or silence.",
   },
   {
     id: "softlock",
@@ -48,7 +48,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "progress",
     q: "Progress disappeared on Living Device?",
-    a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only. Living Device spine, sealed chips, and mission clears ride that store — another browser or private window looks empty. After restore, reopen Support FAQ if seals look missing; softlock reset is last resort. Prefer Restore seed from Mission before wiping a stuck board. Law: local-first progress — export before you switch machines.",
+    a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only. Living Device spine, sealed chips, and mission clears ride that store — another browser or private window looks empty. After restore, reopen Support FAQ if seals look missing; softlock reset is last resort. Prefer Restore seed from Mission before wiping a stuck board. Law: local-first progress — export before you switch machines. Import still needs Predict → Test.",
   },
   {
     id: "crash",
@@ -58,7 +58,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "exam",
     q: "Exam failed on Living Device?",
-    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Transfer quizzes and delayed retrieval check depth later; this FAQ and Home Support stay available after a fail. Export a backup before long exam retries. Predict → Test habits still apply on every rebuild. Delayed mode waits on purpose — do not cram the coach first.",
+    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Transfer quizzes and delayed retrieval check depth later; this FAQ and Home Support stay available after a fail. Export a backup before long exam retries. Predict → Test habits still apply on every rebuild. Delayed mode waits on purpose — do not cram the coach first. Law: exam measures readiness, not a permanent wall.",
   },
   {
     id: "deck",
@@ -78,7 +78,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "achievements",
     q: "Do achievements need Steam online on Living Device?",
-    a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot. Softlock reset can clear progress rows; export a backup first. Toast links and Settings → Achievements open this FAQ when a row stays grey after a clear. Online Steam is optional for local unlocks. Mastery tracks sealed laws, not grind timers. Law: grey is curriculum remaining, not a paywall.",
+    a: "No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot. Softlock reset can clear progress rows; export a backup first. Toast links and Settings → Achievements open this FAQ when a row stays grey after a clear. Online Steam is optional for local unlocks. Mastery tracks sealed laws, not grind timers. Law: grey is curriculum remaining, not a paywall. Four-state and assert mastery still count offline.",
   },
   {
     id: "language",
@@ -93,7 +93,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "logisim",
     q: "Can I import Logisim circuits onto Living Device?",
-    a: "Yes — Share / Import Logisim (.circ/.xml). Parsing is sandboxed; every object is classified Exact / Equivalent / Approximated / Opaque / Unsupported — nothing silent. Read the import report, then Test on Living Device. Classic and evolution profiles differ; unknown attributes are preserved when possible. Export is best-effort, not a byte-identical round trip. Prefer Predict → Test after import so imported nets earn the same MIT loop.",
+    a: "Yes — Share / Import Logisim (.circ/.xml). Parsing is sandboxed; every object is classified Exact / Equivalent / Approximated / Opaque / Unsupported — nothing silent. Read the import report, then Test on Living Device. Classic and evolution profiles differ; unknown attributes are preserved when possible. Export is best-effort, not a byte-identical round trip. Prefer Predict → Test after import so imported nets earn the same MIT loop. Law: classification honesty beats silent drops.",
   },
   {
     id: "emptyEndgame",
@@ -105,11 +105,11 @@ const EN: SupportFaqItem[] = [
 const PT: Record<SupportFaqId, { q: string; a: string }> = {
   factory: {
     q: "O que são Dispositivo Vivo, demanda e Make Chip?",
-    a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. O seletor de demanda é pressão opcional (soquetes vazios podem parecer famintos — convite a escalar, não timer de FOMO). Make Chip sela uma região que funciona num chip reutilizável e arma carimbo quando você quer largura. Depois do carimbo, Fio liga portas para as lâmpadas acenderem; clique duplo / Abrir entranhas edita a caixa-preta; Up volta ao tecido pai. Lei: sele uma vez, carimbe largura — não redesenhe cada coluna.",
+    a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. O seletor de demanda é pressão opcional (soquetes vazios podem parecer famintos — convite a escalar, não timer de FOMO). Make Chip sela uma região que funciona num chip reutilizável e arma carimbo quando você quer largura. Depois do carimbo, Fio liga portas para as lâmpadas acenderem; clique duplo / Abrir entranhas edita a caixa-preta; Up volta ao tecido pai. Lei: sele uma vez, carimbe largura — não redesenhe cada coluna. Lâmpadas de quatro estados (0/1/X/Z) continuam honestas após o carimbo.",
   },
   hierarchy: {
     q: "Hierarquia ou muro de portas planas no Dispositivo Vivo?",
-    a: "Isso é pressão de abstração MIT, não timer de falha. Selecione um recorte que funciona → Make Chip → carimbe instâncias quando quiser largura; coloque chips selados na placa se a parede de portas planas for a dor. Clique duplo / Abrir entranhas edita a caixa-preta; Up volta ao tecido pai do Dispositivo Vivo. FAQ de Suporte → Estrutura de teste se pinos selados falharem após o carimbo. Hierarquia é como o MIT escala leis sem redesenhar cada porta. Lei: sele uma vez, carimbe largura.",
+    a: "Isso é pressão de abstração MIT, não timer de falha. Selecione um recorte que funciona → Make Chip → carimbe instâncias quando quiser largura; coloque chips selados na placa se a parede de portas planas for a dor. Clique duplo / Abrir entranhas edita a caixa-preta; Up volta ao tecido pai do Dispositivo Vivo. FAQ de Suporte → Estrutura de teste se pinos selados falharem após o carimbo. Hierarquia é como o MIT escala leis sem redesenhar cada porta. Lei: sele uma vez, carimbe largura. X/Z em pinos selados ainda significam briga ou silêncio.",
   },
   softlock: {
     q: "Placa vazia ou missão travada no Dispositivo Vivo?",
@@ -121,7 +121,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   progress: {
     q: "Progresso sumiu no Dispositivo Vivo?",
-    a: "Baixe backup em Ajustes antes de limpeza do SO. Desktop guarda arquivos offline; web usa só este perfil do navegador. O eixo do Dispositivo Vivo, chips selados e clears de missão andam nesse store — outro navegador ou janela anônima parece vazio. Depois de restaurar, reabra o FAQ de Suporte se selos sumirem; reset de trava/softlock é último recurso. Prefira Restaurar placa inicial na Missão antes de apagar uma placa travada. Lei: progresso local primeiro — exporte antes de trocar de máquina.",
+    a: "Baixe backup em Ajustes antes de limpeza do SO. Desktop guarda arquivos offline; web usa só este perfil do navegador. O eixo do Dispositivo Vivo, chips selados e clears de missão andam nesse store — outro navegador ou janela anônima parece vazio. Depois de restaurar, reabra o FAQ de Suporte se selos sumirem; reinício de trava/softlock é último recurso. Prefira Restaurar placa inicial na Missão antes de apagar uma placa travada. Lei: progresso local primeiro — exporte antes de trocar de máquina. Importação ainda precisa Prever → Testar.",
   },
   crash: {
     q: "Studio travou ou crashou no Dispositivo Vivo?",
@@ -129,7 +129,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   exam: {
     q: "Exame reprovado no Dispositivo Vivo?",
-    a: "É um selo de prontidão, não trava dura. Refaça, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo no mapa de falha, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Quizzes de transferência e recuperação espaçada checam profundidade depois; este FAQ e o Suporte do Início continuam após uma falha. Exporte backup antes de retentativas longas de exame. O hábito Prever → Testar ainda vale em cada reconstrução. O modo atrasado espera de propósito — não decore o coach primeiro.",
+    a: "É um selo de prontidão, não trava dura. Refaça, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo no mapa de falha, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Quizzes de transferência e recuperação espaçada checam profundidade depois; este FAQ e o Suporte do Início continuam após uma falha. Exporte backup antes de retentativas longas de exame. O hábito Prever → Testar ainda vale em cada reconstrução. O modo atrasado espera de propósito — não decore o coach primeiro. Lei: exame mede prontidão, não parede permanente.",
   },
   deck: {
     q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
@@ -145,7 +145,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   achievements: {
     q: "Conquistas precisam da Steam online no Dispositivo Vivo?",
-    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot. Reinício de trava/softlock pode limpar linhas; exporte backup antes. Toasts e Ajustes → Conquistas abrem este FAQ quando uma linha fica cinza depois de um clear. Steam online é opcional para desbloqueios locais. Maestria rastreia leis seladas, não timers de grind. Lei: cinza é currículo restante, não paywall.",
+    a: "Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver ao vivo. Linhas cinza = labs ainda pela frente — maestria, não loot. Reinício de trava/softlock pode limpar linhas; exporte backup antes. Toasts e Ajustes → Conquistas abrem este FAQ quando uma linha fica cinza depois de um clear. Steam online é opcional para desbloqueios locais. Maestria rastreia leis seladas, não timers de grind. Lei: cinza é currículo restante, não paywall. Maestria de quatro estados e assert ainda conta offline.",
   },
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",
@@ -157,7 +157,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   logisim: {
     q: "Posso importar circuitos Logisim no Dispositivo Vivo?",
-    a: "Sim — Compartilhar / Importar Logisim (.circ/.xml). O parse é isolado; cada objeto é classificado Exato / Equivalente / Aproximado / Opaco / Sem suporte — nada some em silêncio. Leia o relatório e Teste no Dispositivo Vivo. Perfis classic e evolution diferem; atributos desconhecidos são preservados quando possível. Exportação é melhor esforço, não round-trip byte a byte. Prefira Prever → Testar após importar para as redes ganharem o mesmo loop MIT.",
+    a: "Sim — Compartilhar / Importar Logisim (.circ/.xml). O parse é isolado; cada objeto é classificado Exato / Equivalente / Aproximado / Opaco / Sem suporte — nada some em silêncio. Leia o relatório e Teste no Dispositivo Vivo. Perfis classic e evolution diferem; atributos desconhecidos são preservados quando possível. Exportação é melhor esforço, não round-trip byte a byte. Prefira Prever → Testar após importar para as redes ganharem o mesmo loop MIT. Lei: honestidade de classificação vence sumiço silencioso.",
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora no Dispositivo Vivo?",

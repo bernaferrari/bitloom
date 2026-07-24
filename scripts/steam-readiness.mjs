@@ -830,6 +830,8 @@ try {
     "apps/web/src/lib/wireConnectSettingsLawPrefixContract.test.ts",
     "apps/web/src/lib/supportFaqMitPathLanguageAiFourStateDepthContract.test.ts",
     "apps/web/src/lib/fourStateAssertLawPrefixContract.test.ts",
+    "apps/web/src/lib/supportFaqFactoryHierarchyProgressExamDepthContract.test.ts",
+    "apps/web/src/lib/importPredictXzLawPrefixContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
