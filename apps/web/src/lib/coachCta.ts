@@ -2,6 +2,7 @@
 import type { LocaleId } from "./i18n";
 
 const EN: Record<string, string> = {
+  "sf.or-cover": "Build OR cover · Living Device",
   "sf.two-ff": "Build two-flop sync · Living Device",
   "sf.tag-hit": "Build cache tag hit · Living Device",
   "sf.ready-valid": "Build ready/valid fire · Living Device",
@@ -72,6 +73,7 @@ const EN: Record<string, string> = {
 };
 
 const PT: Record<string, string> = {
+  "sf.or-cover": "Monte cobertura OR · Dispositivo Vivo",
   "sf.two-ff": "Monte sync de dois flops · Dispositivo Vivo",
   "sf.tag-hit": "Monte hit de tag de cache · Dispositivo Vivo",
   "sf.ready-valid": "Monte o fogo ready/valid · Dispositivo Vivo",
@@ -159,6 +161,7 @@ export function gate1BossCtaLabel(phase: string | null | undefined, locale: Loca
 }
 
 const TITLE_EN: Record<string, string> = {
+  "sf.or-cover": "One OR covers three ON cells",
   "sf.two-ff": "Two flops tame async inputs",
   "sf.tag-hit": "Hit when tag matches and valid",
   "sf.ready-valid": "Fire when VALID and READY",
@@ -228,6 +231,7 @@ const TITLE_EN: Record<string, string> = {
 };
 
 const TITLE_PT: Record<string, string> = {
+  "sf.or-cover": "Um OR cobre três células ON",
   "sf.two-ff": "Dois flops domam entradas assíncronas",
   "sf.tag-hit": "Hit quando tag casa e é válida",
   "sf.ready-valid": "Fogo quando VALID e READY",

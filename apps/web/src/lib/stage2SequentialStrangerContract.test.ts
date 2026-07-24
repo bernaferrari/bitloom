@@ -16,6 +16,7 @@ const appAll = app + "\n" + appCoach;
 const stage1Done = [
   ...CERTIFICATION_CAPSULE_IDS,
   "sf.alu-or",
+  "sf.or-cover",
   "sf.kmap2",
   "sf.pla-sop",
   "sf.shift2",

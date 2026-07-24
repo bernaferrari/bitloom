@@ -20,6 +20,7 @@ const STAGE6 = ["sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.cpi
 const throughS6 = [
   ...CERTIFICATION_CAPSULE_IDS,
   "sf.alu-or",
+  "sf.or-cover",
   "sf.kmap2",
   "sf.pla-sop",
   "sf.shift2",

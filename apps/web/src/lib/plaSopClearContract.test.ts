@@ -65,10 +65,11 @@ describe("sf.pla-sop majority clear", () => {
       wiresGood as never[],
     );
     expect(rOk.ok, rOk.message).toBe(true);
-    expect(CURRICULUM_STAGES[0]!.labPath[2]).toBe("sf.pla-sop");
+    expect(CURRICULUM_STAGES[0]!.labPath).toContain("sf.or-cover");
+    expect(CURRICULUM_STAGES[0]!.labPath[3]).toBe("sf.pla-sop");
     expect(
       nextLabPathStep(
-        [...CERTIFICATION_CAPSULE_IDS, "sf.alu-or", "sf.kmap2", "sf.pla-sop"],
+        [...CERTIFICATION_CAPSULE_IDS, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop"],
         "sf.pla-sop",
       ),
     ).toBe("sf.shift2");

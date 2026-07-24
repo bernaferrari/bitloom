@@ -6,7 +6,7 @@ const KNOWN = [
   "add-w4",
   "add2",
   "alu-bit",
-  "alu-or",
+  "alu-or", "or-cover",
   "alu-w4",
   "alu-w8",
   "and",

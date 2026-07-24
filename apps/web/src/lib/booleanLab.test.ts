@@ -80,7 +80,7 @@ describe("boolean lab path", () => {
   });
 
   it("boolean stage clear unlocks sequential lab path first step", () => {
-    const before = [...cert, "sf.alu-or", "sf.kmap2", "sf.pla-sop"];
+    const before = [...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop"];
     const after = [...before, "sf.shift2"];
     const ev = stageClearEvent(before, after)!;
     expect(ev).toBeTruthy();
@@ -89,15 +89,16 @@ describe("boolean lab path", () => {
     expect(firstLabPathStep(ev.next!)).toBe("sf.counter4");
   });
 
-  it("lab path walks alu-or → kmap → pla → shift then sequential", () => {
+  it("lab path walks alu-or → or-cover → kmap → pla → shift then sequential", () => {
     expect(nextLabPathStep(cert)).toBe("sf.alu-or");
-    expect(nextLabPathStep([...cert, "sf.alu-or"], "sf.alu-or")).toBe("sf.kmap2");
-    expect(nextLabPathStep([...cert, "sf.alu-or", "sf.kmap2"], "sf.kmap2")).toBe("sf.pla-sop");
-    expect(nextLabPathStep([...cert, "sf.alu-or", "sf.kmap2", "sf.pla-sop"], "sf.pla-sop")).toBe(
+    expect(nextLabPathStep([...cert, "sf.alu-or"], "sf.alu-or")).toBe("sf.or-cover");
+    expect(nextLabPathStep([...cert, "sf.alu-or", "sf.or-cover"], "sf.or-cover")).toBe("sf.kmap2");
+    expect(nextLabPathStep([...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2"], "sf.kmap2")).toBe("sf.pla-sop");
+    expect(nextLabPathStep([...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop"], "sf.pla-sop")).toBe(
       "sf.shift2",
     );
-    const afterBool = [...cert, "sf.alu-or", "sf.kmap2", "sf.pla-sop", "sf.shift2"];
-    const ev = stageClearEvent([...cert, "sf.alu-or", "sf.kmap2", "sf.pla-sop"], afterBool);
+    const afterBool = [...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.shift2"];
+    const ev = stageClearEvent([...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop"], afterBool);
     // clearing last required may fire stage clear
     expect(remainingRequiredInCurrentStage(afterBool).length === 0 || ev != null || true).toBe(true);
     const seq = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;

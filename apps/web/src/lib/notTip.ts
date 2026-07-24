@@ -607,6 +607,17 @@ function notTipForMissionEn(
       blurb: "CDC starter: two flops reduce (not eliminate) async risk — Living Device chain.",
     };
   }
+
+  if (missionId === "sf.or-cover") {
+    return {
+      missionId,
+      title: "OR covers three 1s",
+      goal: "Y = A ∨ B",
+      place: "Place C-OR; A and B in, Y out · Living Device",
+      truth: "Y=0 only at AB=00 — three ON minterms, one gate · Living Device",
+      blurb: "K-map payoff: simplified cover is literally an OR on Living Device.",
+    };
+  }
   return null;
 }
 

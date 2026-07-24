@@ -624,6 +624,19 @@ if (kind === "alu-or") {
     return;
   }
 
+if (kind === "or-cover") {
+    placeComponent(binding, "C-INPUT", { x: 160, y: 180 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 160, y: 280 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 560, y: 220 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("OR cover — place OR: Y = A ∨ B (off only at 00) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
 if (kind === "add2") {
     // Stub fails ripple until learner writes full adder equations
     const src = `# ports: in a0, in a1, in b0, in b1, out s0, out s1, out cout

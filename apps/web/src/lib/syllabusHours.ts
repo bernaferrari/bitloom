@@ -56,6 +56,7 @@ export const CERT_HOURS: Record<string, number> = {
   "sf.mutex-light": 0.45,
   "sf.fp-order": 0.4,
   "sf.uart-shift": 0.5,
+  "sf.or-cover": 0.35,
   "sf.kmap2": 0.35,
   "sf.meta-sync": 0.4,
   "sf.gray2": 0.65,

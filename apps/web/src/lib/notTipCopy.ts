@@ -5,6 +5,14 @@ import type { NotTip } from "./notTip";
 type TipFields = Pick<NotTip, "title" | "goal" | "place" | "truth" | "blurb">;
 
 const PT: Record<string, TipFields> = {
+  "sf.or-cover": {
+    title: "OR cobre três 1s",
+    goal: "Y = A ∨ B",
+    place: "Coloque C-OR; A e B in, Y out · Dispositivo Vivo",
+    truth: "Y=0 só em AB=00 — três mintermos ON, uma porta · Dispositivo Vivo",
+    blurb: "Payoff do K-map: a cobertura simplificada é um OR no Dispositivo Vivo.",
+  },
+
   "sf.two-ff": {
     title: "Sync de dois flops",
     goal: "S1←ASYNC, SYNC←S1 no CLK compartilhado",

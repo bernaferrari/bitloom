@@ -8,6 +8,7 @@ const cert = [...CERTIFICATION_CAPSULE_IDS];
 const throughS3 = [
   ...cert,
   "sf.alu-or",
+  "sf.or-cover",
   "sf.kmap2",
   "sf.pla-sop",
   "sf.shift2",

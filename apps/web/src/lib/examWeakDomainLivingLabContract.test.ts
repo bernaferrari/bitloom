@@ -26,7 +26,7 @@ describe("exam weak domains hand off to Living Device labs", () => {
     expect(byDom.microarchitecture.missionId).toMatch(/^sf\./);
     expect(byDom.microarchitecture.scaffold).toBe("living");
     expect(SIGNAL_FOUNDRY.some((c) => c.id === byDom.microarchitecture.missionId)).toBe(true);
-    expect(byDom.boolean_algebra.missionId).toMatch(/blink|and|mux|half|full/);
+    expect(byDom.boolean_algebra.missionId).toMatch(/or-cover|blink|and|mux|half|full/);
     expect(byDom.cmos.missionId).toMatch(/cmos/);
     expect(byDom.interconnect.missionId).toMatch(/ready-valid|handshake/);
 

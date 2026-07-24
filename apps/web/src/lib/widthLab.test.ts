@@ -13,6 +13,7 @@ import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 const prior = [
   ...CERTIFICATION_CAPSULE_IDS,
   "sf.alu-or",
+  "sf.or-cover",
   "sf.kmap2",
   "sf.pla-sop",
   "sf.shift2",

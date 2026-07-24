@@ -205,6 +205,7 @@ export function isKMapCoachMission(missionId: string | null | undefined): boolea
   if (!missionId) return false;
   if (
     missionId === "sf.kmap2" ||
+    missionId === "sf.or-cover" ||
     missionId === "sf.pla-sop" ||
     missionId === "sf.gate1-boss"
   ) {

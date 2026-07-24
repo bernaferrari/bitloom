@@ -22,7 +22,7 @@ describe("post-cert Stage-1 stranger path", () => {
     expect(app).toMatch(/data-pause-overlay/);
     expect(app).toMatch(/data-stuck-help/);
     expect(
-      nextLabPathStep([...CERTIFICATION_CAPSULE_IDS], "sf.alu-or"),
-    ).toBe("sf.kmap2");
+      nextLabPathStep([...CERTIFICATION_CAPSULE_IDS, "sf.alu-or"], "sf.alu-or"),
+    ).toBe("sf.or-cover");
   });
 });

@@ -14,6 +14,7 @@ import { blueprintMisses } from "./steamBridge";
 const prior = [
   ...CERTIFICATION_CAPSULE_IDS,
   "sf.alu-or",
+  "sf.or-cover",
   "sf.kmap2",
   "sf.pla-sop",
   "sf.shift2",

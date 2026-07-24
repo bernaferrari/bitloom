@@ -70,7 +70,7 @@ describe("sf.alu-or post-cert lab clear", () => {
     expect(r.ok, r.message).toBe(true);
     expect(firstLabPathStep(CURRICULUM_STAGES[0]!)).toBe("sf.alu-or");
     expect(nextLabPathStep([...CERTIFICATION_CAPSULE_IDS, "sf.alu-or"], "sf.alu-or")).toBe(
-      "sf.kmap2",
+      "sf.or-cover",
     );
   });
 });

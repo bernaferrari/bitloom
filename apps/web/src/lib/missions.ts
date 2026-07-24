@@ -1101,6 +1101,18 @@ export function checkMission(
           message: "Two-flop sync needs two REGISTERs in series (ASYNC→S1→SYNC) · Living Device",
         };
       }
+    } else if (mission.id === "sf.or-cover") {
+      if (!components.some((c) => c.typeId === "C-OR" || c.typeId === "C-NOR")) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message: "OR cover needs OR (Y = A ∨ B) · Living Device",
+        };
+      }
     } else if (mission.id === "sf.shift2") {
       const hasNot = components.some((c) => c.typeId === "C-NOT");
       const hasAnd = components.some((c) => c.typeId === "C-AND");

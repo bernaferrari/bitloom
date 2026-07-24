@@ -4,6 +4,8 @@ import type { LocaleId } from "./i18n";
 export type BlueprintCopy = { prompt: string; hint?: string };
 
 const PT: Record<string, BlueprintCopy> = {
+  "sf.or-cover": {"prompt": "Verdade Y=1 para AB em {01,10,11}. Por que Y=A∨B basta? Quantos produtos você evitou vs três mintermos?", "hint": "Um OR; off só em 00."},
+
   "sf.two-ff": {"prompt": "Sincronizador de dois flops: por que dois registradores em série no clock de destino? O que o primeiro arrisca e o que o segundo compra (MTBF)?", "hint": "Primeiro pode metaestabilizar; segundo amostra após resolver."},
 
   "sf.tag-hit": {"prompt": "Hit direct-mapped: o que se compara (tag)? Por que bit valid? No miss, o que acontece antes de servir a CPU?", "hint": "Tag+valid; miss busca bloco."},

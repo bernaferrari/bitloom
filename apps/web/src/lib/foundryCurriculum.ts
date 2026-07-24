@@ -1578,6 +1578,39 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "PLA cover unlocked",
   },
 
+  
+  {
+    id: "sf.or-cover",
+    title: "OR covers three 1s",
+    kind: "commission",
+    domainId: "boolean_algebra",
+    skillIds: ["g1.bool.kmap", "g1.bool.and_or"],
+    scaffold: "living",
+    desire: "Three ON minterms collapse to one OR — feel the simplified cover on Living Device.",
+    goal: "Y = A ∨ B  (covers AB∈{01,10,11}; off only at 00)",
+    blueprint: {
+      prompt: "Truth Y=1 for AB in {01,10,11}. Why is Y=A∨B enough? How many product terms did you avoid versus three separate minterms? Living Device stays dark on this closed-tool desk.",
+      keyPhrases: ["or", "cover", "minterm", "simplify", "a", "b", "sop", "group", "gate", "k-map"],
+      minPhrases: 3,
+    },
+    blurb: "K-map payoff as gates — one OR replaces three minterms on Living Device.",
+    seed: "or-cover",
+    difficulty: 1,
+    inputs: ["A", "B"],
+    outputs: ["Y"],
+    rows: [
+      { in: { A: "0", B: "0" }, out: { Y: "0" } },
+      { in: { A: "0", B: "1" }, out: { Y: "1" } },
+      { in: { A: "1", B: "0" }, out: { Y: "1" } },
+      { in: { A: "1", B: "1" }, out: { Y: "1" } },
+    ],
+    requirePrediction: true,
+    budget: { maxGates: 4, maxArea: 16 },
+    hint: "Single OR: A and B in, Y out. Off only when both 0 · Living Device.",
+    reward: "Cover-as-OR unlocked",
+    relatedIds: ["sf.kmap2", "sf.alu-or", "sf.pla-sop", "sf.and"],
+  },
+
   {
     id: "sf.kmap2",
     title: "K-map the OR-of-ANDs",
@@ -1600,6 +1633,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
     hint: "Cells 01,10,11 cover three 1s; largest power-of-two groups give Y=A+B (or A∨B) · Living Device.",
     reward: "K-map unlocked",
+    relatedIds: ["sf.or-cover", "sf.pla-sop", "sf.alu-or"],
   },
   
   {

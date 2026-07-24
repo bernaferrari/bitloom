@@ -14,6 +14,7 @@ const seedSrc = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
 const prior = [
   ...CERTIFICATION_CAPSULE_IDS,
   "sf.alu-or",
+  "sf.or-cover",
   "sf.kmap2",
   "sf.pla-sop",
   "sf.shift2",

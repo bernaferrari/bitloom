@@ -39,7 +39,7 @@ describe("sf.shift2 stage boss assemble", () => {
     const wires = plan.wires.map((pts, i) => ({ id: `w${i}`, points: pts }));
     const r = checkMission(missionById("sf.shift2")!, comps as never[], wires as never[]);
     expect(r.ok, r.message).toBe(true);
-    const before = [...CERTIFICATION_CAPSULE_IDS, "sf.alu-or", "sf.kmap2", "sf.pla-sop"];
+    const before = [...CERTIFICATION_CAPSULE_IDS, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop"];
     const after = [...before, "sf.shift2"];
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("boolean");
