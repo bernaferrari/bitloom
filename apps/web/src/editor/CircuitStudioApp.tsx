@@ -10816,6 +10816,32 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 <div class="mt-0.5 text-[10px] leading-snug text-sky-50/90" data-wire-mode-blurb>
                   {t("chrome.wireModeBlurb", localeId())}
                 </div>
+                <div class="pointer-events-auto mt-1.5">
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--sm w-full"
+                    data-wire-mode-support-faq
+                    onClick={() => {
+                      setSettingsSupportOpen(true);
+                      setSettingsOpen(true);
+                      setStatus(t("status.openSupportFaq", localeId()));
+                      queueMicrotask(() => {
+                        try {
+                          document
+                            .querySelector<HTMLElement>("[data-settings-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                          document
+                            .querySelector<HTMLElement>('[data-support-faq="softlock"]')
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      });
+                    }}
+                  >
+                    {t("chrome.wireModeSupport", localeId())}
+                  </button>
+                </div>
               </div>
             </div>
           </Show>
@@ -10831,6 +10857,32 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 </div>
                 <div class="mt-0.5 text-[10px] leading-snug text-violet-50/90" data-place-mode-blurb>
                   {t("chrome.placeModeBlurb", localeId())}
+                </div>
+                <div class="pointer-events-auto mt-1.5">
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--sm w-full"
+                    data-place-mode-support-faq
+                    onClick={() => {
+                      setSettingsSupportOpen(true);
+                      setSettingsOpen(true);
+                      setStatus(t("status.openSupportFaq", localeId()));
+                      queueMicrotask(() => {
+                        try {
+                          document
+                            .querySelector<HTMLElement>("[data-settings-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                          document
+                            .querySelector<HTMLElement>('[data-support-faq="softlock"]')
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      });
+                    }}
+                  >
+                    {t("chrome.placeModeSupport", localeId())}
+                  </button>
                 </div>
               </div>
             </div>

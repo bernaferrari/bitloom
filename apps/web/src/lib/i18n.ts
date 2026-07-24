@@ -815,8 +815,10 @@ export type MessageKey =
   | "canvas.tipPlace"
   | "chrome.wireModeGoal"
   | "chrome.wireModeBlurb"
+  | "chrome.wireModeSupport"
   | "chrome.placeModeGoal"
   | "chrome.placeModeBlurb"
+  | "chrome.placeModeSupport"
   | "canvas.tipWire"
   | "canvas.tipSelect"
   | "canvas.tipPalette"
@@ -2429,8 +2431,10 @@ const en: Record<MessageKey, string> = {
   "canvas.tipPlace": 'Place: click board to drop the selected part — Living Device will light when wired.',
   "canvas.tipWire": 'Wire: click pin → pin (chip ports too). Esc cancels the rubber band. Living Device needs driven lamps.',
   "chrome.wireModeBlurb": "Click output pin, then input pin. Chip ports count. Paths light Living Device lamps — Esc cancels the rubber band.",
+  "chrome.wireModeSupport": "Support FAQ · pin-to-pin on Living Device",
   "chrome.placeModeGoal": "Place mode · drop parts for Living Device",
   "chrome.placeModeBlurb": "Click the board to place. Arm W to wire pins — Living Device lamps need a path. Esc cancels place.",
+  "chrome.placeModeSupport": "Support FAQ · place parts on Living Device",
   "chrome.wireModeGoal": "Wire mode · connect pins into Living Device",
   "canvas.tipSelect": 'Select: drag to move · double-click opens props or chip guts · Living Device stays lit',
   "canvas.tipPalette": 'Pick a part, then click the board. Prefer labeled I/O first — MIT boards start with ports, then gates. Lamps feed the Living Device.',
@@ -4289,8 +4293,10 @@ const ptBR: Record<MessageKey, string> = {
   "canvas.tipPlace": "Colocar: clique na placa para soltar a peça — o Dispositivo Vivo acende quando ligado.",
   "canvas.tipWire": "Fio: clique pino → pino (portas de chip também). Esc cancela a banda. O Dispositivo Vivo precisa de lâmpadas acionadas.",
   "chrome.wireModeBlurb": "Clique no pino de saída e depois no de entrada. Portas de chip contam. Caminhos acendem as lâmpadas do Dispositivo Vivo — Esc cancela a banda.",
+  "chrome.wireModeSupport": "FAQ de Suporte · pino a pino no Dispositivo Vivo",
   "chrome.placeModeGoal": "Modo colocar · solte peças para o Dispositivo Vivo",
   "chrome.placeModeBlurb": "Clique na placa para colocar. Arme W para ligar pinos — lâmpadas do Dispositivo Vivo precisam de caminho. Esc cancela o colocar.",
+  "chrome.placeModeSupport": "FAQ de Suporte · colocar peças no Dispositivo Vivo",
   "chrome.wireModeGoal": "Modo fio · ligue pinos no Dispositivo Vivo",
   "canvas.tipSelect": "Selecionar: arraste para mover · clique duplo abre props ou entranhas do chip · o Dispositivo Vivo continua aceso",
   "canvas.tipPalette": "Escolha uma peça e clique na placa. Prefira E/S rotulada primeiro — placas MIT começam com portas, depois gates. Lâmpadas alimentam o Dispositivo Vivo.",
