@@ -153,11 +153,11 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   ai: {
     q: "IA é permitida nos labs do Dispositivo Vivo?",
-    a: "Assistente de IA é opcional e fica desligado em hardline / exame. Quando ativo, o agente só usa ferramentas tipadas numa proposta sandbox — nunca JSON bruto do projeto. Revise o diff semântico e Aceite ou Rejeite; aplicar é transação explícita e desfazível no Dispositivo Vivo. Prefira Prever → Testar → Por quê? primeiro para a lei grudar.",
+    a: "Assistente de IA é opcional e fica desligado em hardline / exame. Quando ativo, o agente só usa ferramentas tipadas numa proposta isolada — nunca JSON bruto do projeto. Revise o diff semântico e Aceite ou Rejeite; aplicar é transação explícita e desfazível no Dispositivo Vivo. Prefira Prever → Testar → Por quê? primeiro para a lei grudar.",
   },
   logisim: {
     q: "Posso importar circuitos Logisim no Dispositivo Vivo?",
-    a: "Sim — Compartilhar / Importar Logisim (.circ/.xml). O parse é sandbox; cada objeto é classificado Exato / Equivalente / Aproximado / Opaco / Sem suporte — nada some em silêncio. Leia o relatório e Teste no Dispositivo Vivo. Perfis classic e evolution diferem; atributos desconhecidos são preservados quando possível. Exportação é melhor esforço, não round-trip byte a byte.",
+    a: "Sim — Compartilhar / Importar Logisim (.circ/.xml). O parse é isolado; cada objeto é classificado Exato / Equivalente / Aproximado / Opaco / Sem suporte — nada some em silêncio. Leia o relatório e Teste no Dispositivo Vivo. Perfis classic e evolution diferem; atributos desconhecidos são preservados quando possível. Exportação é melhor esforço, não round-trip byte a byte.",
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora no Dispositivo Vivo?",

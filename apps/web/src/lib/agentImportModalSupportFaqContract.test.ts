@@ -30,6 +30,6 @@ describe("AI agent + Logisim import modals self-serve Support FAQ", () => {
     const lg = supportFaqItems("en").find((x) => x.id === "logisim")!;
     expect(ai.a).toMatch(/typed tools|sandbox|Accept|Predict/i);
     expect(lg.a).toMatch(/Exact|Unsupported|Living Device|circ/i);
-    expect(supportFaqItems("pt-BR").find((x) => x.id === "ai")!.a).toMatch(/Dispositivo Vivo|sandbox|Prever/i);
+    expect(supportFaqItems("pt-BR").find((x) => x.id === "ai")!.a).toMatch(/Dispositivo Vivo|isolada|Prever/i);
   });
 });
