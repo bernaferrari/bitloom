@@ -98,7 +98,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "emptyEndgame",
     q: "Spine done — now what on Living Device?",
-    a: "Teaching spine done is not the end — electives, architecture, free play, and Make Chip stay open on Living Device. Empty endgame kills reviews; pick a path or elective when ready. Support FAQ → path choice if free-play feels blank. Export a backup before long free-play sessions.",
+    a: "Teaching spine done is not the end — electives, architecture, free play, and Make Chip stay open on Living Device. Empty endgame kills reviews; pick a path or elective when ready. Support FAQ → path choice if free-play feels blank. Export a backup before long free-play sessions, and keep Predict → Test habits so sealed chips stay honest.",
   },
 ];
 
@@ -161,7 +161,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora no Dispositivo Vivo?",
-    a: "Trilha de ensino concluída não é o fim — eletivas, arquitetura, jogo livre e Make Chip ficam abertos no Dispositivo Vivo. Fim vazio mata avaliações; escolha uma trilha ou eletiva quando quiser. FAQ de Suporte → escolha de trilha se o jogo livre parecer em branco. Exporte backup antes de sessões longas de jogo livre.",
+    a: "Trilha de ensino concluída não é o fim — eletivas, arquitetura, jogo livre e Make Chip ficam abertos no Dispositivo Vivo. Fim vazio mata avaliações; escolha uma trilha ou eletiva quando quiser. FAQ de Suporte → escolha de trilha se o jogo livre parecer em branco. Exporte backup antes de sessões longas e mantenha o hábito Prever → Testar para chips selados ficarem honestos.",
   },
 };
 
