@@ -736,6 +736,7 @@ try {
     "apps/web/src/lib/supportBlurbHierarchyContract.test.ts",
     "apps/web/src/lib/hierarchyReliefSupportFaqContract.test.ts",
     "apps/web/src/lib/hierarchyWallSupportFaqButtonContract.test.ts",
+    "apps/web/src/lib/stuckSupportFaqButtonContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

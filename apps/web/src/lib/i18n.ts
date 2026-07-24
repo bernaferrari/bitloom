@@ -495,6 +495,7 @@ export type MessageKey =
   | "stuck.jumpPath"
     | "stuck.labPath"
   | "stuck.dismiss"
+  | "stuck.supportFaq"
     | "why.title"
   | "why.blurb"
   | "why.explainSelected"
@@ -2140,6 +2141,7 @@ const en: Record<MessageKey, string> = {
   "stuck.labPath": 'Lab path · Living Device spine',
   "stuck.labPathBeat": "MIT lab beat: use the mission coach (one-click textbook/CODE), Restore seed, or Mission panel — then Advance when the gate clears on Living Device.",
   "stuck.dismiss": 'Dismiss · back to Living Device',
+  "stuck.supportFaq": "Support FAQ · Living Device self-rescue",
   "stuck.resetProgress": "Start certification over · last resort after Living Device check · Support FAQ",
   "why.title": 'Causal Why · Living Device',
   "why.blurb": 'MIT-style explain: Living Device shows the symptom; pick a signal and ask why — drive, contention, and provenance without black-box magic.',
@@ -3452,7 +3454,7 @@ const en: Record<MessageKey, string> = {
   "status.kmapTransfer": "K-map transfer pass — Stage 1 continues · prove Y on Living Device lamps",
   "status.pathChosen": "Path chosen — open Stage 1 from Mission · Living Device spine first",
   "status.pathLogicCraft": "Path: Logic craft — Stage 1 Boolean craft · Living Device + Make Chip stay on",
-  "status.progressResetQuest": "Progress reset — reload to refresh quest state · Living Device spine restarts",
+  "status.progressResetQuest": "Progress reset — reload to refresh Mission state · Living Device spine restarts",
   "syllabus.week4Title": "Datapath + exam · Living Device",
   "toast.pathChoiceBlurb": "Logic craft keeps Boolean/ALU depth on the Living Device. Open Mission for CPU, HDL, and silicon paths. You can switch later. Support FAQ → path choice if free-play feels empty.",
   "track.run": "Track · RUN (core lab) · Living Device execute",
@@ -3993,6 +3995,7 @@ const ptBR: Record<MessageKey, string> = {
   "stuck.labPath": "Caminho lab · eixo do Dispositivo Vivo",
   "stuck.labPathBeat": "Batida MIT do lab: use o coach da missão (textbook/CODE em um clique), restaure a placa inicial ou o painel Missão — depois Avance quando o gate limpar no Dispositivo Vivo.",
   "stuck.dismiss": "Dispensar · voltar ao Dispositivo Vivo",
+  "stuck.supportFaq": "FAQ de Suporte · resgate no Dispositivo Vivo",
   "stuck.resetProgress": "Recomeçar a certificação · último recurso após checar o Dispositivo Vivo · FAQ de Suporte",
   "why.title": "Por quê causal · Dispositivo Vivo",
   "why.blurb": "Explicação estilo MIT: o Dispositivo Vivo mostra o sintoma; escolha um sinal e pergunte por quê — drive, contenda e proveniência, sem caixa-preta.",

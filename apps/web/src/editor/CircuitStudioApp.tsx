@@ -12895,6 +12895,28 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   <button
                     type="button"
                     class="cs-btn cs-btn--sm"
+                    data-stuck-support-faq
+                    onClick={() => {
+                      setStuckOpen(false);
+                      setSettingsSupportOpen(true);
+                      setSettingsOpen(true);
+                      setStatus(t("status.openSupportFaq", localeId()));
+                      queueMicrotask(() => {
+                        try {
+                          document
+                            .querySelector<HTMLElement>("[data-settings-support]")
+                            ?.scrollIntoView({ block: "nearest" });
+                        } catch {
+                          /* */
+                        }
+                      });
+                    }}
+                  >
+                    {t("stuck.supportFaq", localeId())}
+                  </button>
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--sm"
                     onClick={() => setStuckOpen(false)}
                   >
                     {t("stuck.dismiss", localeId())}
