@@ -32,6 +32,7 @@ const throughS4 = [
   "sf.wb-mux",
   "sf.datapath1",
   "sf.branch-pc",
+  "sf.mem-bit",
   "sf.regfile2",
   "sf.tag-hit",
   "sf.ready-valid",

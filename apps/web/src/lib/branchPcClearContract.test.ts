@@ -75,6 +75,6 @@ describe("sf.branch-pc structure lab clear", () => {
     ] as never[];
     const r = checkMission(m, components, wires);
     expect(r.ok, r.message).toBe(true);
-    expect(nextLabPathStep([...prior, "sf.branch-pc"], "sf.branch-pc")).toBe("sf.regfile2");
+    expect(nextLabPathStep([...prior, "sf.branch-pc"], "sf.branch-pc")).toBe("sf.mem-bit");
   });
 });

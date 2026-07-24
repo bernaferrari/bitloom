@@ -133,8 +133,8 @@ describe("structure lab path", () => {
   it("structure lab path then rv32i_build handoff", () => {
     expect(nextLabPathStep(prior)).toBe("sf.wb-mux");
     expect(nextLabPathStep([...prior, "sf.wb-mux"], "sf.wb-mux")).toBe("sf.datapath1");
-    const after = [...prior, "sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.tag-hit", "sf.ready-valid", "sf.handshake"];
-    const before = [...prior, "sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.regfile2"];
+    const after = [...prior, "sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.mem-bit", "sf.regfile2", "sf.tag-hit", "sf.ready-valid", "sf.handshake"];
+    const before = [...prior, "sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.mem-bit", "sf.regfile2"];
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("structure");
     expect(ev.next?.id).toBe("rv32i_build");

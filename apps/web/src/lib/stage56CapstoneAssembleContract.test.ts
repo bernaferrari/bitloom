@@ -26,7 +26,7 @@ const throughStructure = [
   "sf.alu-bit",
   "sf.alu-w4","sf.add2","sf.add-w4","sf.reg-w4","sf.alu-w8",
   "sf.wb-mux",
-  "sf.datapath1","sf.branch-pc","sf.regfile2", "sf.tag-hit", "sf.ready-valid", "sf.handshake",
+  "sf.datapath1","sf.branch-pc","sf.mem-bit","sf.regfile2", "sf.tag-hit", "sf.ready-valid", "sf.handshake",
 ];
 
 describe("stage 5–6 curriculum capstone coaches", () => {

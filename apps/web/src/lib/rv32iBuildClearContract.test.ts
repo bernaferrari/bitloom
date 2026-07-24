@@ -40,6 +40,7 @@ const prior = [
   "sf.wb-mux",
   "sf.datapath1",
   "sf.branch-pc",
+  "sf.mem-bit",
   "sf.regfile2", "sf.tag-hit", "sf.ready-valid", "sf.handshake",
   "sf.rv-decode",
 ];

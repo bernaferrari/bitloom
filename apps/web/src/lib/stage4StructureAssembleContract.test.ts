@@ -22,7 +22,7 @@ const prior = [
   "sf.alu-bit",
   "sf.alu-w4","sf.add2","sf.add-w4","sf.reg-w4","sf.alu-w8",
   "sf.wb-mux",
-  "sf.datapath1","sf.branch-pc","sf.regfile2", "sf.tag-hit",
+  "sf.datapath1","sf.branch-pc", "sf.mem-bit","sf.regfile2", "sf.tag-hit",
 ];
 
 describe("stage-4 structure stranger coaches", () => {
@@ -43,7 +43,7 @@ describe("stage-4 structure stranger coaches", () => {
     const bp = branchPcTextbookPlan(bIo)!;
     const bComps = [...bIo, { id: "mx", typeId: "C-MUX2", x: 360, y: 200, label: "npc" }];
     const bWires = bp.wires.map((pts, i) => ({ id: `w${i}`, points: pts.flatMap((p) => [p.x, p.y]) }));
-    expect(checkMission(missionById("sf.branch-pc")!, bComps as never[], bWires as never[]).ok).toBe(true);
+    expect(checkMission(missionById("sf.branch-pc", "sf.mem-bit")!, bComps as never[], bWires as never[]).ok).toBe(true);
 
     const rIo = [
       { id: "d", typeId: "C-INPUT", x: 80, y: 120, label: "D" },

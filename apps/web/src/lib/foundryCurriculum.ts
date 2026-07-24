@@ -1802,6 +1802,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       minPhrases: 3,
     },
     blurb: "The ID/WB heart of every CPU datapath on Living Device.",
+    relatedIds: ["sf.mem-bit"],
     seed: "regfile2",
     difficulty: 4,
     inputs: ["D", "SEL", "WE", "CLK"],
@@ -1888,7 +1889,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     budget: { maxGates: 6, maxArea: 24 },
     hint: "MUX2: ALU and MEM data, MEMTOREG select, WD out · Living Device.",
     reward: "Writeback mux unlocked",
-    relatedIds: ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.regfile2", "sf.alu-bit", "sf.forward-mux"],
+    relatedIds: ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.mem-bit", "sf.regfile2", "sf.alu-bit", "sf.forward-mux"],
   },
 
   {
@@ -1914,7 +1915,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
     hint: "IF=imem[PC]; ID=regfile; EX=ALU; MEM=dmem; WB=reg write. Clock ≥ longest path (often load) · Living Device.",
     reward: "Single-cycle map unlocked",
-    relatedIds: ["sf.wb-mux", "sf.branch-pc", "sf.regfile2", "sf.alu-bit"],
+    relatedIds: ["sf.wb-mux", "sf.branch-pc", "sf.mem-bit", "sf.regfile2", "sf.alu-bit"],
   },
   {
     id: "sf.branch-pc",
@@ -2129,6 +2130,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       minPhrases: 4,
     },
     blurb: "Register file cell — the heart of memory write on Living Device.",
+    relatedIds: ["sf.regfile2"],
     seed: "mem-bit",
     difficulty: 3,
     inputs: ["D", "WE", "CLK"],
