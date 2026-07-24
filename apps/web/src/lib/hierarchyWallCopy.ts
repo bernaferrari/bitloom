@@ -110,10 +110,13 @@ const PT_RELIEF_LABEL: Record<string, string> = {
 const PT_RELIEF_HINT: Record<string, string> = {
   "Stamp a chip from your inventory, then recheck.": "Carimbe um chip do inventário e teste de novo.",
   "Stamp a chip from your inventory on Living Device, then recheck.": "Carimbe um chip do inventário no Dispositivo Vivo e teste de novo.",
+  "Stamp a chip from your inventory on Living Device, then recheck. Support FAQ → hierarchy if stuck.": "Carimbe um chip do inventário no Dispositivo Vivo e teste de novo. FAQ de Suporte → hierarquia se travar.",
   "Make Chip anything solid into inventory, then stamp it on this job.": "Faça Make Chip de qualquer coisa sólida no inventário e carimbe neste job.",
   "Make Chip anything solid into inventory, then stamp it on this job on Living Device.": "Faça Make Chip de qualquer coisa sólida no inventário e carimbe neste job no Dispositivo Vivo.",
+  "Make Chip anything solid into inventory, then stamp it on this job on Living Device. Support FAQ → hierarchy if stuck.": "Faça Make Chip de qualquer coisa sólida no inventário e carimbe neste job no Dispositivo Vivo. FAQ de Suporte → hierarquia se travar.",
   "Select the repeated slice → Make Chip → stamp instances.": "Selecione o recorte repetido → Make Chip → carimbe instâncias.",
   "Select the repeated slice → Make Chip → stamp instances on Living Device.": "Selecione o recorte repetido → Make Chip → carimbe instâncias no Dispositivo Vivo.",
+  "Select the repeated slice → Make Chip → stamp instances on Living Device. Support FAQ → hierarchy if stuck.": "Selecione o recorte repetido → Make Chip → carimbe instâncias no Dispositivo Vivo. FAQ de Suporte → hierarquia se travar.",
 };
 
 export function localizeHierarchyReliefLabel(label: string, locale: LocaleId = "en"): string {

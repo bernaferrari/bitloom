@@ -551,12 +551,12 @@ export function hierarchyReliefLabel(result: HierarchyGateResult): string {
 export function hierarchyReliefHint(result: HierarchyGateResult): string {
   if (result.ok) return "";
   if (result.relief === "place_module") {
-    return "Stamp a chip from your inventory on Living Device, then recheck.";
+    return "Stamp a chip from your inventory on Living Device, then recheck. Support FAQ → hierarchy if stuck.";
   }
   if (result.relief === "inventory") {
-    return "Make Chip anything solid into inventory, then stamp it on this job on Living Device.";
+    return "Make Chip anything solid into inventory, then stamp it on this job on Living Device. Support FAQ → hierarchy if stuck.";
   }
-  return "Select the repeated slice → Make Chip → stamp instances on Living Device.";
+  return "Select the repeated slice → Make Chip → stamp instances on Living Device. Support FAQ → hierarchy if stuck.";
 }
 
 
