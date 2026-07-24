@@ -18696,12 +18696,36 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             <p class="text-muted-foreground" style={{ "font-size": "0.88rem" }}>
               {t("share.logisimSecure", localeId())}
             </p>
+            <button
+              type="button"
+              class="cs-btn cs-btn--xs mt-2 w-full"
+              data-import-modal-support-faq
+              onClick={() => {
+                setSettingsSupportOpen(true);
+                setSettingsOpen(true);
+                setStatus(t("status.openSupportFaq", localeId()));
+                queueMicrotask(() => {
+                  try {
+                    document
+                      .querySelector<HTMLElement>("[data-settings-support]")
+                      ?.scrollIntoView({ block: "nearest" });
+                    document
+                      .querySelector<HTMLElement>('[data-support-faq="hierarchy"]')
+                      ?.scrollIntoView({ block: "nearest" });
+                  } catch {
+                    /* */
+                  }
+                });
+              }}
+            >
+              {t("share.importSupport", localeId())}
+            </button>
             <input type="file" accept=".circ,.xml,text/xml" onChange={(e) => { const f = e.currentTarget.files?.[0]; if (f) onImportFile(f); }} />
             <Show when={importReport()}>
               {(r) => (
                 <div style={{ "margin-top": "0.85rem" }}>
                   <div class="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums" style={{ "margin-bottom": "0.5rem" }}>
-                    {r().ok ? "ok" : "blocked"} · {r().profile} · {r().items.length} items
+                    {r().ok ? t("share.importOk", localeId()) : t("share.importBlocked", localeId())} · {r().profile} · {r().items.length} items
                   </div>
                   <ul class="flex flex-col gap-1">
                     <For each={r().items.slice(0, 40)}>
@@ -18734,7 +18758,32 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             <p class="text-muted-foreground" style={{ "font-size": "0.88rem" }}>
               {t("share.aiTypedTools", localeId())}
             </p>
-            <div class="mt-3 flex flex-wrap gap-2">
+            
+            <button
+              type="button"
+              class="cs-btn cs-btn--xs mt-2 w-full"
+              data-agent-panel-support-faq
+              onClick={() => {
+                setSettingsSupportOpen(true);
+                setSettingsOpen(true);
+                setStatus(t("status.openSupportFaq", localeId()));
+                queueMicrotask(() => {
+                  try {
+                    document
+                      .querySelector<HTMLElement>("[data-settings-support]")
+                      ?.scrollIntoView({ block: "nearest" });
+                    document
+                      .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
+                      ?.scrollIntoView({ block: "nearest" });
+                  } catch {
+                    /* */
+                  }
+                });
+              }}
+            >
+              {t("share.aiSupport", localeId())}
+            </button>
+<div class="mt-3 flex flex-wrap gap-2">
               <Show when={missionAssist().aiEnabled}><Button variant="soft" onClick={() => runAgentBuilder()} data-share-draft-ai>{t("share.draftAnd", localeId())}</Button></Show>
               <Show when={proposalStatus() === "draft"}>
                 <Button onClick={() => acceptProposal(false)}>{t("share.acceptAll", localeId())}</Button>

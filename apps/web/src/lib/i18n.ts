@@ -1559,8 +1559,11 @@ export type MessageKey =
   | "share.structuralVhdl"
   | "share.generatedNetlist"
   | "share.importLogisim"
+  | "share.importOk"
+  | "share.importBlocked"
   | "share.aiAssist"
   | "share.aiTypedTools"
+  | "share.aiSupport"
   | "share.draftAnd"
   | "share.acceptAll"
   | "share.acceptSelected"
@@ -1570,6 +1573,7 @@ export type MessageKey =
     | "share.structuralPinView"
   | "share.editDefLive"
   | "share.logisimSecure"
+  | "share.importSupport"
   | "home.pathsUnlockBlurb"
   | "confirm.resetProgressApp"
   | "confirm.resetCertShort"
@@ -3267,8 +3271,11 @@ const en: Record<MessageKey, string> = {
   "share.localOnlySteam": 'Local-only data · Living Device progress. Steam maps achievements via steam/achievements.map.json.',
   "share.structuralVhdl": 'Structural VHDL · Living Device netlist',
   "share.importLogisim": 'Import Logisim · classify onto Living Device fabric',
+  "share.importOk": "ok",
+  "share.importBlocked": "blocked",
   "share.aiAssist": "AI assist · Living Device proposal",
   "share.aiTypedTools": 'Typed tools on a proposal document — never raw project JSON. Living Device apply is explicit accept.',
+  "share.aiSupport": "Support FAQ · AI proposal on Living Device",
   "share.draftAnd": 'Draft AND gate · Living Device proposal',
   "share.acceptAll": "Accept all · Living Device",
   "share.acceptSelected": 'Accept selected · apply to Living Device fabric',
@@ -3278,6 +3285,7 @@ const en: Record<MessageKey, string> = {
   "share.structuralPinView": 'Structural pin view · simulator owns real behavior for sequential / complex parts — Living Device shows the truth.',
   "share.editDefLive": 'Edit the def — inputs/outputs on the block update immediately. Wire them and run sim so Living Device can light.',
   "share.logisimSecure": 'Secure parse with classification — unknown pieces are preserved, never dropped silently. Living Device nets stay honest.',
+  "share.importSupport": "Support FAQ · Logisim import on Living Device",
   "rail.allStagesClear": 'All stages cleared — pipeline electives open · Living Device still runs the machine',
   "a11y.skipMain": 'Skip to main content',
   "app.brand": 'Signal Foundry',
@@ -5231,8 +5239,11 @@ const ptBR: Record<MessageKey, string> = {
   "share.localOnlySteam": "Dados só locais · progresso do Dispositivo Vivo. Steam mapeia conquistas via steam/achievements.map.json.",
   "share.structuralVhdl": "VHDL estrutural · netlist do Dispositivo Vivo",
   "share.importLogisim": "Importar Logisim · classificar no tecido do Dispositivo Vivo",
+  "share.importOk": "ok",
+  "share.importBlocked": "bloqueado",
   "share.aiAssist": "Assistente IA · proposta no Dispositivo Vivo",
   "share.aiTypedTools": "Ferramentas tipadas num documento de proposta — nunca JSON bruto do projeto. Aplicar no Dispositivo Vivo é aceite explícito.",
+  "share.aiSupport": "FAQ de Suporte · proposta de IA no Dispositivo Vivo",
   "share.draftAnd": "Rascunho porta AND · proposta do Dispositivo Vivo",
   "share.acceptAll": "Aceitar tudo · Dispositivo Vivo",
   "share.acceptSelected": "Aceitar selecionados · aplicar ao tecido do Dispositivo Vivo",
@@ -5242,6 +5253,7 @@ const ptBR: Record<MessageKey, string> = {
   "share.structuralPinView": "Vista estrutural de pinos · o simulador é dono do comportamento real de partes sequenciais/complexas — o Dispositivo Vivo mostra a verdade.",
   "share.editDefLive": "Edite a def — entradas/saídas no bloco atualizam na hora. Ligue e rode a sim para o Dispositivo Vivo acender.",
   "share.logisimSecure": "Parse seguro com classificação — peças desconhecidas se preservam, nunca caem em silêncio. Nets do Dispositivo Vivo ficam honestas.",
+  "share.importSupport": "FAQ de Suporte · importação Logisim no Dispositivo Vivo",
   "rail.allStagesClear": "Todos os estágios limpos — eletivas de pipeline abertas · o Dispositivo Vivo ainda roda a máquina",
   "a11y.skipMain": "Ir para o conteúdo principal",
   "app.brand": "Signal Foundry",
