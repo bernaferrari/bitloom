@@ -100,7 +100,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     index: 3,
     title: "N-bit datapath",
     blurb: "The same ideas at 4- and 8-bit width — stamp Make Chip slices, not new magic on Living Device.",
-    narrative: "Lab 3 — Width is a parameter: one ALU bit-slice on Living Device, then 4-bit ALU, 2-bit ripple add, 4-bit add, CLA vs ripple desk, 4-slot regfile, then 8-bit ALU to prove the pattern scales. Stamp Make Chip bit-slices — more wires, same laws on Living Device.",
+    narrative: "Lab 3 — Width on Living Device in three MIT beats: (1) bit→nibble — ALU bit-slice then 4-bit ALU; (2) add & speed — 2-bit ripple, 4-bit ripple, CLA vs ripple desk; (3) store & scale — 4-slot regfile, then 8-bit ALU boss. Stamp Make Chip slices — same laws, more wires, same lamp truth.",
     labPath: ["sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.cla-idea", "sf.reg-w4", "sf.alu-w8"],
     bossId: "sf.alu-w8",
     capsuleIds: [
@@ -119,7 +119,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     index: 4,
     title: "Processor structure",
     blurb: "Single-cycle map, PC mux, regfile, handshakes, cache intuition. Seal blocks under Living Device demand.",
-    narrative: "Lab 4 — Walk the single-cycle path: (1) wire the WB mux on Living Device, (2) map IF→ID→EX→MEM→WB on paper, (3) PC mux for branch/jump, (4) write-enable memory bit cell, (5) 2-port-ish regfile writeback, (6) cache tag-hit lamp, (7) hit/miss hierarchy desk, (8) ready/valid handshake so stalls are structural. Boss is the handshake — structure without flow control is a lie on Living Device.",
+    narrative: "Lab 4 — Processor structure on Living Device in three MIT beats: (1) name the cycle — WB mux, single-cycle map desk, next-PC branch; (2) memory hierarchy — WE bit cell, 2-slot regfile, tag-hit lamp, hit/miss desk; (3) flow control — ready/valid fire, handshake boss. Seal blocks under demand before pipeline pressure.",
     labPath: ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.mem-bit", "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake"],
     bossId: "sf.handshake",
     capsuleIds: [
@@ -140,8 +140,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     index: 5,
     title: "Build RV32I slice",
     blurb: "Assemble a single-cycle RV datapath on the board — not only run Core lab. Same Living Device fabric.",
-    narrative:
-      "Lab 5 — Decode a slice of RV32I, assemble the single-cycle datapath scaffold, defend the control table in writing, contrast x86 decode cost, then sum what you built. Decode and assemble on Living Device, then defend the spine in writing — boss remains the living build; oral defense is required before pipeline. Sum run stays on the path (often already certified).",
+    narrative: "Lab 5 — RV32I on Living Device in three MIT beats: (1) decode lanes — opcode/control on canvas; (2) assemble & defend — single-cycle spine scaffold, then explain desk; (3) ISA contrast & prove — x86 micro-op desk, Core lab Sum 1..3. Same fabric as earlier labs — lamps stay the honesty check.",
     labPath: ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro", "sf.rv32i-sum"],
     bossId: "sf.rv32i-build",
     capsuleIds: ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro", "sf.rv32i-sum"],
@@ -152,7 +151,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     index: 6,
     title: "Pipeline & systems",
     blurb: "Hazards, CPI, and what comes after a working single-cycle core. Factory pressure still rewards clean chips on Living Device.",
-    narrative: "Lab 6 — Speed has a bill: wire forward, load-use stall, and stall-tax OR on Living Device, then name the hazard and CPI on paper, then synthesize path hazards with a short written defense. Performance is part of digital design — factory pressure still rewards clean chips on Living Device.",
+    narrative: "Lab 6 — Pipeline honesty on Living Device in three MIT beats: (1) fix data hazards — forward mux, load-use stall; (2) name the cost — bubble desk, stall-tax lamp; (3) defend the path — CPI after the bubble, path-synthesis review boss. CPI is a living measurement, not a poster — finish a beat before claiming the factory.",
     labPath: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"],
     bossId: "sf.cpi-reflect",
     capsuleIds: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"],
