@@ -1027,6 +1027,7 @@ const tests = [
   "src/lib/widthLabOpenCoachContract.test.ts",
   "src/lib/pipeLabOpenCoachContract.test.ts",
   "src/lib/pathLabOpenCoachContract.test.ts",
+  "src/lib/coachTabOpenContract.test.ts",
   "src/lib/wireNamePromptI18nContract.test.ts",
   "src/lib/tourChromeI18nContract.test.ts",
   "src/lib/demandDial.test.ts",

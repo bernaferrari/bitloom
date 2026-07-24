@@ -109,6 +109,7 @@ export type MessageKey =
   | "status.fsmOpen"
   | "status.branchPcOpen"
   | "status.rvOpen"
+  | "status.coachTabOpen"
   | "research.lockTipGoal"
   | "research.lockTipBlurb"
   | "stage.requiredTip"
@@ -3475,6 +3476,7 @@ const en: Record<MessageKey, string> = {
   "status.fsmOpen": "FSM lab: {title} · name state, input, next, output — Living Device coach is the state machine",
   "status.branchPcOpen": "Branch PC lab: {title} · taken vs +4 next-PC mux — Living Device coach prices control hazard",
   "status.rvOpen": "RV lab: {title} · decode lanes and Y — Living Device coach keeps the ISA honest",
+  "status.coachTabOpen": "Lab: {title} · Living Device coach “{tab}” is the instrument — name the law, then Test",
   "coach.pipeline": "Name the hazard: load-use needs stall/bubble; forwarding helps ALU; CPI rises with stalls. Clean Make Chip blocks keep Living Device honest.",
   "coach.structBody": "Structure coach: paper map → PC mux → regfile → ready/valid. Blueprints first, living boards for control on Living Device fabric.",
   "coach.structTitle": "Datapath: IF/ID/EX/MEM/WB jobs even in single-cycle; ready/valid for flow control. Living Device still shows the machine running.",
@@ -5301,6 +5303,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.fsmOpen": "Lab de FSM: {title} · nomeie estado, entrada, próximo, saída — o coach do Dispositivo Vivo é a máquina",
   "status.branchPcOpen": "Lab de Branch PC: {title} · taken vs +4 no mux next-PC — o coach do Dispositivo Vivo precifica hazard de controle",
   "status.rvOpen": "Lab RV: {title} · faixas de decode e Y — o coach do Dispositivo Vivo mantém a ISA honesta",
+  "status.coachTabOpen": "Lab: {title} · coach “{tab}” do Dispositivo Vivo é o instrumento — nomeie a lei, depois Teste",
   "coach.pipeline": "Nomeie o risco: load-use pede pausa/bolha; encaminhamento ajuda a ALU; CPI sobe com pausas. Blocos Make Chip limpos mantêm o Dispositivo Vivo honesto.",
   "coach.structBody": "Coach de estrutura: mapa no papel → mux de PC → banco de registradores → ready/valid. Esboços primeiro; placas vivas no tecido do Dispositivo Vivo.",
   "coach.structTitle": "Caminho de dados: tarefas IF/ID/EX/MEM/WB mesmo em ciclo único; ready/valid para o fluxo. O Dispositivo Vivo ainda mostra a máquina rodando.",

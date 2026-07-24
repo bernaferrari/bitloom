@@ -302,6 +302,7 @@ import { isHandshakeCoachMission } from "../lib/handshakeCoach";
 import { isFsmCoachMission } from "../lib/fsmCoach";
 import { isRvCoachMission } from "../lib/rvCoach";
 import { isBranchPcCoachMission } from "../lib/branchPcCoach";
+import { preferredLabCoachTab } from "../lib/labCoachPolicy";
 import {
   analyzeEdgeTiming,
   chainStatusLine,
@@ -7727,6 +7728,54 @@ function runPrimaryNext() {
     }
   }
 
+
+  function coachScrollSelector(tab: string): string {
+    const map: Record<string, string> = {
+      pipe: "[data-pipe-coach]",
+      fsm: "[data-fsm-coach]",
+      cache: "[data-cache-coach]",
+      bits: "[data-bits-coach]",
+      kmap: "[data-kmap-coach]",
+      cmos: "[data-cmos-coach]",
+      rv: "[data-rv-coach]",
+      hs: "[data-hs-coach]",
+      gray: "[data-gray-coach]",
+      meta: "[data-meta-coach]",
+      maj: "[data-maj-coach]",
+      delay: "[data-delay-coach]",
+      volt: "[data-volt-coach]",
+      cla: "[data-cla-coach]",
+      mutex: "[data-mutex-coach]",
+      pri: "[data-pri-coach]",
+      sr: "[data-sr-coach]",
+      rom: "[data-rom-coach]",
+      ring: "[data-ring-coach]",
+      fp: "[data-fp-coach]",
+      cpi: "[data-cpi-coach]",
+      seq: "[data-seq-coach]",
+      nand: "[data-nand-coach]",
+      syn: "[data-pathsynth-coach]",
+      add: "[data-add-coach]",
+      alu: "[data-alu-coach]",
+      mux: "[data-mux-coach]",
+      dp: "[data-datapath-coach]",
+      cnt: "[data-counter-coach]",
+      mem: "[data-mem-coach]",
+      hdl: "[data-hdl-coach]",
+      isa: "[data-isa-coach]",
+      run: "[data-corerun-coach]",
+      edge: "[data-edge-coach]",
+      su: "[data-edge-coach]",
+      rip: "[data-add-coach]",
+      shl: "[data-alu-coach]",
+      rf: "[data-mem-coach]",
+      npc: "[data-rv-coach]",
+      micro: "[data-micro-coach]",
+    };
+    const hit = map[tab] ?? "";
+    return [hit, `[data-lab-coach-tab="${tab}"]`, "[data-lab-coach-dock]"].filter(Boolean).join(", ");
+  }
+
 function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     clearAdvanceApi.open = openMissionById;
     const m = MISSIONS.find((x) => x.id === id);
@@ -7836,11 +7885,22 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     } else if (pathOpenKey) {
       setStatus(t(pathOpenKey as never, localeId()).replace("{title}", title));
     } else {
-      setStatus(
-        isBlue
-          ? t("status.blueprintColon", localeId()).replace("{title}", title)
-          : t("status.labBoardColon", localeId()).replace("{title}", title),
-      );
+      const prefTab = !isBlue ? preferredLabCoachTab(m.id) : null;
+      if (prefTab) {
+        // MIT instrument: every preferred coach tab gets a Living Device open cue.
+        const tabLabel = t(`coach.tab.${prefTab}` as never, localeId());
+        setStatus(
+          t("status.coachTabOpen", localeId())
+            .replace("{title}", title)
+            .replace("{tab}", tabLabel || prefTab),
+        );
+      } else {
+        setStatus(
+          isBlue
+            ? t("status.blueprintColon", localeId()).replace("{title}", title)
+            : t("status.labBoardColon", localeId()).replace("{title}", title),
+        );
+      }
     }
     // First-hour / any living mission: Quest stays the teaching surface
     setInspectorTab("mission");
@@ -7865,10 +7925,17 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             ? "[data-cache-coach], [data-lab-coach-dock]"
             : pathOpenKey === "status.fsmOpen"
               ? "[data-fsm-coach], [data-lab-coach-dock]"
-              : pathOpenKey === "status.rvOpen" || pathOpenKey === "status.datapathOpen" || pathOpenKey === "status.branchPcOpen"
-                ? "[data-rv-coach], [data-lab-coach-dock]"
-                : "[data-lab-coach-dock], [data-lab-coach]";
+              : pathOpenKey === "status.handshakeOpen"
+                ? "[data-hs-coach], [data-lab-coach-dock]"
+                : pathOpenKey === "status.rvOpen" || pathOpenKey === "status.datapathOpen" || pathOpenKey === "status.branchPcOpen"
+                  ? "[data-rv-coach], [data-datapath-coach], [data-lab-coach-dock]"
+                  : "[data-lab-coach-dock]";
         document.querySelector<HTMLElement>(sel)?.scrollIntoView({ block: "nearest" });
+      });
+    } else if (!isBlue && preferredLabCoachTab(m.id)) {
+      const tab = preferredLabCoachTab(m.id)!;
+      queueMicrotask(() => {
+        document.querySelector<HTMLElement>(coachScrollSelector(tab))?.scrollIntoView({ block: "nearest" });
       });
     } else if (widthLab) {
       queueMicrotask(() => {
