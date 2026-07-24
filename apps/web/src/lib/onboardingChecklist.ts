@@ -20,9 +20,9 @@ export const ONBOARD_STEPS: {
 }[] = [
   { id: "open_quest", title: "Open Quest", blurb: "Quest rail holds the MIT beat — brief, Predict, Test. Living Device mirrors the lamps." },
   { id: "predict", title: "Predict first", blurb: "Lock Y before the sim — MIT commit-then-verify. Living Device mirrors the result." },
-  { id: "place_or_seed", title: "Build the bridge", blurb: "Use the seed parts or place from the palette." },
+  { id: "place_or_seed", title: "Build the bridge", blurb: "Use the seed parts or place from the palette — wire until Living Device lamps can glow." },
   { id: "test_structure", title: "Test structure", blurb: "Truth table must hold under the budget. Check Living Device lamps." },
-  { id: "next_mission", title: "Advance", blurb: "Clear the beat, then take the next capsule." },
+  { id: "next_mission", title: "Advance", blurb: "Clear the beat, then take the next capsule — Living Device keeps the physics honest." },
 ];
 
 export function loadOnboard(): OnboardState {

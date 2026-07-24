@@ -713,6 +713,7 @@ try {
     "apps/web/src/lib/depotSupportFaqFactoryOptionalContract.test.ts",
     "apps/web/src/lib/supportFaqSoftlockMissionContract.test.ts",
     "apps/web/src/lib/onboardOpenQuestLivingContract.test.ts",
+    "apps/web/src/lib/nextMissionFomoOnboardLivingContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

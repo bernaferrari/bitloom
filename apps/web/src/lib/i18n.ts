@@ -1844,7 +1844,7 @@ const en: Record<MessageKey, string> = {
   "cmd.placeholder": "Type a Living Device command…",
   "cmd.noResults": "No matching Living Device commands",
 
-  "welcome.title": "Shape signals on Living Device. Seal chips. Raise demand.",
+  "welcome.title": "Shape signals on Living Device. Seal chips. Optional demand.",
   "welcome.body":
     "Build → watch → Predict → test on Living Device. Demand Dial is optional pressure; Make Chip → stamp at scale. Academy optional. Offline; progress stays local until you export a backup.",
   "welcome.enter": "Enter Signal Foundry",
@@ -3087,7 +3087,7 @@ const en: Record<MessageKey, string> = {
   "dock.certTrackDone": "Certification track finished. Next: choose how hard the machine story gets · Living Device factory continues",
   "dock.choosePath": "Choose path",
   "dock.nextMission": "Next mission · Living Device",
-  "dock.nextMissionAria": "Next mission — keep growing Living Device fabric",
+  "dock.nextMissionAria": "Next mission · Living Device still enforces physics",
   "railHost.archWorkbench": 'Architecture workbench',
   "canvas.saveVersion": 'Save version · Living Device checkpoint',
   "canvas.clickInputToggle": 'Click an Input to toggle 0/1, then Run sim — Living Device mirrors Y.',
@@ -3696,7 +3696,7 @@ const ptBR: Record<MessageKey, string> = {
   "cmd.placeholder": "Digite um comando do Dispositivo Vivo…",
   "cmd.noResults": "Nenhum comando do Dispositivo Vivo correspondente",
 
-  "welcome.title": "Modele sinais no Dispositivo Vivo. Sele chips. Aumente a demanda.",
+  "welcome.title": "Modele sinais no Dispositivo Vivo. Sele chips. Demanda opcional.",
   "welcome.body":
     "Construa → observe → Preveja → teste no Dispositivo Vivo. Seletor de demanda é pressão opcional; Make Chip → carimbe em escala. Academia opcional. Offline; progresso local até exportar backup.",
   "welcome.enter": "Entrar na fundição Signal Foundry",
@@ -4927,7 +4927,7 @@ const ptBR: Record<MessageKey, string> = {
   "dock.certTrackDone": "Trilha de certificação concluída. Depois: escolha quão dura fica a história da máquina · a fábrica do Dispositivo Vivo continua",
   "dock.choosePath": "Escolher caminho",
   "dock.nextMission": "Próxima missão · Dispositivo Vivo",
-  "dock.nextMissionAria": "Próxima missão — continue expandindo o tecido do Dispositivo Vivo",
+  "dock.nextMissionAria": "Próxima missão · o Dispositivo Vivo ainda impõe a física",
   "dock.reviewCircuit": "Revisar circuito",
   "railHost.archWorkbench": "Bancada de arquitetura",
   "canvas.saveVersion": "Salvar versão · checkpoint do Dispositivo Vivo",

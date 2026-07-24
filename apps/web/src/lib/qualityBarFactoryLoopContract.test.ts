@@ -14,7 +14,7 @@ describe("quality bar + ship docs track factory loop honestly", () => {
 
     expect(bar).toMatch(/Living Device|Demand Dial/);
     expect(bar).toMatch(/Make Chip/);
-    expect(bar).toMatch(/Build → Living Device glow → Raise demand → .*Make Chip → Stamp/s);
+    expect(bar).toMatch(/Build → Living Device glow → Optional Demand Dial → .*Make Chip → Stamp/s);
     expect(bar).toMatch(/\[ \].*Steam AppID|\[ \].*stranger/i);
     expect(bar).not.toMatch(/readyForNinetyPlusClaim.*true/);
 

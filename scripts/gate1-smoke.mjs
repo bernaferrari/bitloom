@@ -352,6 +352,7 @@ const tests = [
   "src/lib/depotSupportFaqFactoryOptionalContract.test.ts",
   "src/lib/supportFaqSoftlockMissionContract.test.ts",
   "src/lib/onboardOpenQuestLivingContract.test.ts",
+  "src/lib/nextMissionFomoOnboardLivingContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
