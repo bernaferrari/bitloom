@@ -11588,6 +11588,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 >
                   {t("cta.seeAllPaths", localeId())}
                 </button>
+                <button
+                  type="button"
+                  class="cs-btn cs-btn--sm w-full"
+                  data-path-choice-support-faq
+                  onClick={() => {
+                    setSettingsSupportOpen(true);
+                    setSettingsOpen(true);
+                    setStatus(t("status.openSupportFaq", localeId()));
+                    queueMicrotask(() => {
+                      try {
+                        document
+                          .querySelector<HTMLElement>("[data-settings-support]")
+                          ?.scrollIntoView({ block: "nearest" });
+                        document
+                          .querySelector<HTMLElement>('[data-support-faq="pathChoice"]')
+                          ?.scrollIntoView({ block: "nearest" });
+                      } catch {
+                        /* */
+                      }
+                    });
+                  }}
+                >
+                  {t("path.choiceSupport", localeId())}
+                </button>
               </div>
             </div>
           </Show>
@@ -15518,6 +15542,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     <span class="font-700">{t("mission.prereqSoftGap", localeId())}</span>{" "}
                     {missingSkillPrereqs(activeMission()?.skillIds, completedMissions(), localeId()).join(" · ")}
                     <span class="text-muted-foreground"> — {t("mission.prereqSoftGapHint", localeId())}</span>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--xs mt-1 w-full"
+                      data-prereq-support-faq
+                      onClick={() => {
+                        setSettingsSupportOpen(true);
+                        setSettingsOpen(true);
+                        setStatus(t("status.openSupportFaq", localeId()));
+                        queueMicrotask(() => {
+                          try {
+                            document
+                              .querySelector<HTMLElement>("[data-settings-support]")
+                              ?.scrollIntoView({ block: "nearest" });
+                            document
+                              .querySelector<HTMLElement>('[data-support-faq="progress"]')
+                              ?.scrollIntoView({ block: "nearest" });
+                          } catch {
+                            /* */
+                          }
+                        });
+                      }}
+                    >
+                      {t("mission.prereqSupport", localeId())}
+                    </button>
                   </div>
                 </Show>
                 <Show when={relatedMissionLinks(activeMission()?.relatedIds, localeId()).length}>

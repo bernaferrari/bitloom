@@ -401,6 +401,7 @@ const tests = [
   "src/lib/examDifficultyLivingContract.test.ts",
   "src/lib/failWaveAchievementsSupportFaqContract.test.ts",
   "src/lib/historyPredSupportFaqContract.test.ts",
+  "src/lib/pathPrereqSupportFaqContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",

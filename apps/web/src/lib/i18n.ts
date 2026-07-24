@@ -1325,6 +1325,7 @@ export type MessageKey =
   | "path.archHeader"
   | "path.certDonePick"
   | "path.chooseToast"
+  | "path.choiceSupport"
   | "path.unlockStage1"
   | "path.staticTip"
   | "path.shapez"
@@ -1437,6 +1438,7 @@ export type MessageKey =
   | "home.refresh"
   | "lock.generic"
   | "mission.prereqSoftGapHint"
+  | "mission.prereqSupport"
   | "mission.prereqSoftGap"
   | "mission.difficultyLabel"
   | "studio.freePlayHint"
@@ -1822,6 +1824,7 @@ const en: Record<MessageKey, string> = {
 
   "lock.generic": 'Locked · Living Device curriculum gate',
   "mission.prereqSoftGapHint": "still playable; expect a bumpier fight on Living Device",
+  "mission.prereqSupport": "Support FAQ · prereqs on Living Device",
   "mission.prereqSoftGap": "Prereq soft-gap · Living Device still runs",
   "mission.difficultyLabel": "Difficulty · Living Device",
   "lock.curriculumStage": "Locked by curriculum stage on Living Device path",
@@ -2959,6 +2962,7 @@ const en: Record<MessageKey, string> = {
   "syllabus.pathHours": "{label} · arc ~{h}h · Living Device",
   "syllabus.pathTrack": "Path track ~{h}+h after cert · Living Device labs",
   "path.chooseToast": 'Choose your architecture path — factory loop continues on every ISA · Living Device still runs',
+  "path.choiceSupport": "Support FAQ · path choice on Living Device",
   "toast.levelCleared": 'Level cleared · Living Device held',
   "toast.bridgeHolds": 'Bridge holds · Living Device saw the lamps',
   "toast.truthGreen": 'Truth table green · Living Device lamps held under test',
@@ -2999,7 +3003,7 @@ const en: Record<MessageKey, string> = {
   "versions.kindAuto": "auto · Living Device",
   "versions.kindNamed": "named · Living Device",
   "versions.partsWires": "{parts} parts · {wires} wires · Living Device",
-  "versions.diffSummary": "+{added} / −{removed} / ↔{moved}",
+  "versions.diffSummary": "+{added} / −{removed} / ↔{moved} · Living Device",
   "layers.namePlaceholder": 'Layer name · Living Device',
   "status.seeShareReport": 'see Share report · Living Device',
   "status.logisimWarnSuffix": ' · {n} Living Device warn',
@@ -3703,6 +3707,7 @@ const ptBR: Record<MessageKey, string> = {
 
   "lock.generic": "Bloqueado · porta do currículo do Dispositivo Vivo",
   "mission.prereqSoftGapHint": "ainda jogável; espere luta mais dura no Dispositivo Vivo",
+  "mission.prereqSupport": "FAQ de Suporte · pré-reqs no Dispositivo Vivo",
   "mission.prereqSoftGap": "Lacuna suave de pré-req · o Dispositivo Vivo ainda roda",
   "mission.difficultyLabel": "Dificuldade · Dispositivo Vivo",
   "lock.curriculumStage": "Travado pelo estágio do currículo no caminho do Dispositivo Vivo",
@@ -4838,6 +4843,7 @@ const ptBR: Record<MessageKey, string> = {
   "syllabus.pathHours": "{label} · arco ~{h}h · Dispositivo Vivo",
   "syllabus.pathTrack": "Trilha do caminho ~{h}+h após a cert · labs do Dispositivo Vivo",
   "path.chooseToast": "Escolha seu caminho de arquitetura — o loop de fábrica continua em cada ISA · o Dispositivo Vivo ainda roda",
+  "path.choiceSupport": "FAQ de Suporte · escolha de caminho no Dispositivo Vivo",
   "toast.levelCleared": "Nível limpo · Dispositivo Vivo aguentou",
   "toast.bridgeHolds": "Ponte ok · o Dispositivo Vivo viu as lâmpadas",
   "toast.truthGreen": "Tabela verdade verde · lâmpadas do Dispositivo Vivo aguentaram o teste",
@@ -4878,7 +4884,7 @@ const ptBR: Record<MessageKey, string> = {
   "versions.kindAuto": "auto · Dispositivo Vivo",
   "versions.kindNamed": "nomeada · Dispositivo Vivo",
   "versions.partsWires": "{parts} peças · {wires} fios · Dispositivo Vivo",
-  "versions.diffSummary": "+{added} / −{removed} / ↔{moved}",
+  "versions.diffSummary": "+{added} / −{removed} / ↔{moved} · Dispositivo Vivo",
   "layers.namePlaceholder": "Nome da camada · Dispositivo Vivo",
   "status.seeShareReport": "ver relatório · Dispositivo Vivo",
   "status.logisimWarnSuffix": " · {n} avisos do Dispositivo Vivo",
