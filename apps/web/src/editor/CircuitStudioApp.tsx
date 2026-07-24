@@ -11676,6 +11676,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     <div class="opacity-80" data-clear-factory-tip-blurb>
                       {t("clear.foldHint", localeId())}
                     </div>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--xs mt-1 w-full"
+                      data-clear-factory-tip-support-faq
+                      onClick={() => {
+                        setSettingsSupportOpen(true);
+                        setSettingsOpen(true);
+                        setStatus(t("status.openSupportFaq", localeId()));
+                        queueMicrotask(() => {
+                          try {
+                            document
+                              .querySelector<HTMLElement>("[data-settings-support]")
+                              ?.scrollIntoView({ block: "nearest" });
+                            document
+                              .querySelector<HTMLElement>('[data-support-faq="factory"]')
+                              ?.scrollIntoView({ block: "nearest" });
+                          } catch {
+                            /* */
+                          }
+                        });
+                      }}
+                    >
+                      {t("clear.factoryTipSupport", localeId())}
+                    </button>
                   </div>
                 </Show>
                 <Show
@@ -11698,6 +11722,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     <div class="opacity-80" data-clear-explain-tip-blurb>
                       {t("clear.explainDeskBlurb", localeId())}
                     </div>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--xs mt-1 w-full"
+                      data-clear-explain-tip-support-faq
+                      onClick={() => {
+                        setSettingsSupportOpen(true);
+                        setSettingsOpen(true);
+                        setStatus(t("status.openSupportFaq", localeId()));
+                        queueMicrotask(() => {
+                          try {
+                            document
+                              .querySelector<HTMLElement>("[data-settings-support]")
+                              ?.scrollIntoView({ block: "nearest" });
+                            document
+                              .querySelector<HTMLElement>('[data-support-faq="progress"]')
+                              ?.scrollIntoView({ block: "nearest" });
+                          } catch {
+                            /* */
+                          }
+                        });
+                      }}
+                    >
+                      {t("clear.explainTipSupport", localeId())}
+                    </button>
                   </div>
                 </Show>
                 <Show when={!!clearedToast()!.nextId}>
@@ -11807,6 +11855,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     <div class="opacity-85" data-path-choice-tip-blurb>
                       {t("toast.pathChoiceBlurb", localeId())}
                     </div>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--xs mt-1 w-full"
+                      data-path-choice-tip-support-faq
+                      onClick={() => {
+                        setSettingsSupportOpen(true);
+                        setSettingsOpen(true);
+                        setStatus(t("status.openSupportFaq", localeId()));
+                        queueMicrotask(() => {
+                          try {
+                            document
+                              .querySelector<HTMLElement>("[data-settings-support]")
+                              ?.scrollIntoView({ block: "nearest" });
+                            document
+                              .querySelector<HTMLElement>('[data-support-faq="pathChoice"]')
+                              ?.scrollIntoView({ block: "nearest" });
+                          } catch {
+                            /* */
+                          }
+                        });
+                      }}
+                    >
+                      {t("toast.pathChoiceSupport", localeId())}
+                    </button>
                   </div>
                 </div>
                 <button
@@ -14024,6 +14096,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       <div class="opacity-85" data-fail-predict-tip-blurb>
                         {t("fail.predictTipBlurb", localeId()).replace("{blurb}", notTipSnap()!.blurb)}
                       </div>
+                      <button
+                        type="button"
+                        class="cs-btn cs-btn--xs mt-1 w-full"
+                        data-fail-predict-tip-support-faq
+                        onClick={() => {
+                          setSettingsSupportOpen(true);
+                          setSettingsOpen(true);
+                          setStatus(t("status.openSupportFaq", localeId()));
+                          queueMicrotask(() => {
+                            try {
+                              document
+                                .querySelector<HTMLElement>("[data-settings-support]")
+                                ?.scrollIntoView({ block: "nearest" });
+                              document
+                                .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
+                                ?.scrollIntoView({ block: "nearest" });
+                            } catch {
+                              /* */
+                            }
+                          });
+                        }}
+                      >
+                        {t("fail.predictTipSupport", localeId())}
+                      </button>
                     </div>
                   </Show>
                 </Show>
@@ -14046,6 +14142,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     <div class="font-mono opacity-80" data-fail-not-tip-truth>
                       {notTipSnap()!.truth}
                     </div>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--xs mt-1 w-full"
+                      data-fail-not-tip-support-faq
+                      onClick={() => {
+                        setSettingsSupportOpen(true);
+                        setSettingsOpen(true);
+                        setStatus(t("status.openSupportFaq", localeId()));
+                        queueMicrotask(() => {
+                          try {
+                            document
+                              .querySelector<HTMLElement>("[data-settings-support]")
+                              ?.scrollIntoView({ block: "nearest" });
+                            document
+                              .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
+                              ?.scrollIntoView({ block: "nearest" });
+                          } catch {
+                            /* */
+                          }
+                        });
+                      }}
+                    >
+                      {t("fail.notTipSupport", localeId())}
+                    </button>
                   </div>
                 </Show>
                 <Show when={(missionCheck()?.budgetFail || failKind() === "budget") && notTipSnap()}>
@@ -14060,6 +14180,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     <div class="opacity-85" data-fail-budget-tip-blurb>
                       {t("budget.failTipBlurb", localeId())}
                     </div>
+                    <button
+                      type="button"
+                      class="cs-btn cs-btn--xs mt-1 w-full"
+                      data-fail-budget-tip-support-faq
+                      onClick={() => {
+                        setSettingsSupportOpen(true);
+                        setSettingsOpen(true);
+                        setStatus(t("status.openSupportFaq", localeId()));
+                        queueMicrotask(() => {
+                          try {
+                            document
+                              .querySelector<HTMLElement>("[data-settings-support]")
+                              ?.scrollIntoView({ block: "nearest" });
+                            document
+                              .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
+                              ?.scrollIntoView({ block: "nearest" });
+                          } catch {
+                            /* */
+                          }
+                        });
+                      }}
+                    >
+                      {t("budget.failTipSupport", localeId())}
+                    </button>
                   </div>
                 </Show>
                 <Show when={missionCheck() && failKind() === "predict"}>
