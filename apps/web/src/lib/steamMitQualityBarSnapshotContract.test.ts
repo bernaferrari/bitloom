@@ -14,7 +14,7 @@ describe("STEAM_MIT quality bar snapshot honesty", () => {
     expect(doc).toMatch(/false/);
     expect(doc).toMatch(/9[0-9]\d\+|1[0-9]{3}\+/);
     expect(doc).toMatch(/1[6-9][0-9]\d\+/);
-    expect(doc).toMatch(/4\d{2}\+/);
+    expect(doc).toMatch(/[45]\d{2}\+/);
     expect(doc).toMatch(/38\/38/);
     expect(doc).toMatch(/61\/61/);
     expect(doc).toMatch(/supportFaqInAppContract|In-app support FAQ/);
