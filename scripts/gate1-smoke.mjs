@@ -368,6 +368,7 @@ const tests = [
   "src/lib/makeChipFoldStatusLivingContract.test.ts",
   "src/lib/hierarchyNeedModulesInviteContract.test.ts",
   "src/lib/supportFaqHierarchyInviteContract.test.ts",
+  "src/lib/livingDemandOptionalNudgeContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
