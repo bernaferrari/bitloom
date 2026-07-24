@@ -936,6 +936,7 @@ export type MessageKey =
   | "coach.force11"
   | "coach.flipA"
   | "coach.applyLabSeed"
+  | "coach.dockSupport"
   | "coach.accessNext"
   | "coach.legalWalk"
   | "coach.bothReq"
@@ -3550,6 +3551,7 @@ const en: Record<MessageKey, string> = {
   "path.enterPath": 'Enter path — {name} · Living Device still scales',
   "path.isaSkinLine": 'Current ISA lab skin: {isa}. Harder paths keep the same tools — they ask more of your reasoning. Living Device fabric stays the honesty engine.',
   "coach.applyLabSeed": "Apply lab seed to board · Living Device starts from the scaffold",
+  "coach.dockSupport": "Support FAQ · Living Device lab coach",
   "stuck.restoreSeed": "Restore seed · reset Living Device path",
   "status.seedRestored": "Lab seed restored — rebuild from the taught parts; Living Device waits for wires",
   "status.seedApplied": "Lab seed applied — wire into Living Device lamps",
@@ -5419,6 +5421,7 @@ const ptBR: Record<MessageKey, string> = {
   "path.enterPath": "Entrar na trilha — {name} · o Dispositivo Vivo ainda escala",
   "path.isaSkinLine": "Skin de lab ISA atual: {isa}. Caminhos mais duros usam as mesmas ferramentas — pedem mais raciocínio. O tecido do Dispositivo Vivo continua o motor de honestidade.",
   "coach.applyLabSeed": "Aplicar placa inicial do lab · o Dispositivo Vivo começa no andaime",
+  "coach.dockSupport": "FAQ de Suporte · coach de lab no Dispositivo Vivo",
   "stuck.restoreSeed": "Restaurar placa inicial · reiniciar caminho do Dispositivo Vivo",
   "status.seedRestored": "Placa inicial do lab restaurada — remonte com as peças ensinadas; o Dispositivo Vivo espera os fios",
   "status.seedApplied": "Placa inicial do lab aplicada — ligue até as lâmpadas do Dispositivo Vivo",

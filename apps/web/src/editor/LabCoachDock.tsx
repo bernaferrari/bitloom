@@ -840,6 +840,19 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
           <p class="mb-1 text-[8px] leading-snug opacity-75" data-lab-coach-tip>
             {t("coach.liveFaceTip", localeId())}
           </p>
+          <button
+            type="button"
+            class="cs-btn cs-btn--xs mb-1 w-full"
+            data-lab-coach-support-faq
+            onClick={() => {
+              status(t("status.openSupportFaq", localeId()));
+              window.dispatchEvent(
+                new CustomEvent("cs:open-support", { detail: { topic: "softlock" } }),
+              );
+            }}
+          >
+            {t("coach.dockSupport", localeId())}
+          </button>
           <Show when={labCoachExpanded() && labCoachDomains().length > 1}>
             <div class="mb-1 flex flex-wrap items-center gap-1" data-lab-coach-domains>
               <button

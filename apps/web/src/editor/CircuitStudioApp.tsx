@@ -3957,6 +3957,27 @@ function toggleClock() {
       if (!simRunning()) runSim();
     };
     const onShare = () => { setRightPanelOpen(true); setInspectorTab("share"); };
+    const onOpenSupport = (ev: Event) => {
+      const topic =
+        ev instanceof CustomEvent && ev.detail && typeof ev.detail.topic === "string"
+          ? String(ev.detail.topic)
+          : "softlock";
+      setSettingsSupportOpen(true);
+      setSettingsOpen(true);
+      setStatus(t("status.openSupportFaq", localeId()));
+      queueMicrotask(() => {
+        try {
+          document
+            .querySelector<HTMLElement>("[data-settings-support]")
+            ?.scrollIntoView({ block: "nearest" });
+          document
+            .querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)
+            ?.scrollIntoView({ block: "nearest" });
+        } catch {
+          /* */
+        }
+      });
+    };
     window.addEventListener("cs:tool", onTool);
     window.addEventListener("cs:run-sim", onSim);
     window.addEventListener("cs:import-logisim", onImp);
@@ -3979,6 +4000,7 @@ function toggleClock() {
     window.addEventListener("cs:agent-panel", onAgent);
     window.addEventListener("cs:open-debug", onDebug);
     window.addEventListener("cs:open-share", onShare);
+    window.addEventListener("cs:open-support", onOpenSupport);
 
     onCleanup(() => {
       window.removeEventListener("resize", onResize);
@@ -3994,6 +4016,7 @@ function toggleClock() {
       window.removeEventListener("cs:agent-panel", onAgent);
       window.removeEventListener("cs:open-debug", onDebug);
       window.removeEventListener("cs:open-share", onShare);
+      window.removeEventListener("cs:open-support", onOpenSupport);
       ro.disconnect();
       renderer?.stop();
       unbindPersist?.();
