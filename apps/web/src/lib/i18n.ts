@@ -96,6 +96,7 @@ export type MessageKey =
   | "exam.resultPassBlurb"
   | "exam.resultFailBlurb"
   | "layers.tip"
+  | "layers.tipSupport"
   | "module.tip"
   | "debug.tip"
   | "cmos.forgeTip"
@@ -115,7 +116,9 @@ export type MessageKey =
   | "hierarchy.tipBlurb"
   | "ghost.tipGoal"
   | "ghost.bestLine"
+  | "celebrate.tipSupport"
   | "ghost.tipBlurb"
+  | "ghost.tipSupport"
   | "width.tipBlurb"
   | "status.widthOpen"
   | "status.pipeOpen"
@@ -1004,15 +1007,20 @@ export type MessageKey =
   | "share.tipBlurb"
   | "share.supportFaq"
   | "banner.offlineTip"
+  | "banner.offlineSupport"
   | "banner.viewerTip"
   | "settings.deckTipGoal"
   | "settings.deckTipBlurb"
+  | "settings.deckTipSupport"
   | "settings.backupTipGoal"
   | "settings.backupTipBlurb"
+  | "settings.backupTipSupport"
   | "settings.softlockTipGoal"
   | "settings.softlockTipBlurb"
+  | "settings.softlockTipSupport"
   | "settings.studioTipGoal"
   | "settings.studioTipBlurb"
+  | "settings.studioTipSupport"
   | "canvas.wireEndpoint"
   | "canvas.wireAdded"
   | "canvas.selectionCleared"
@@ -1955,6 +1963,7 @@ const en: Record<MessageKey, string> = {
   "exam.tipExamBlurb": 'No board peek. Reason from first principles — truth tables, timing, and encoding — then submit. Living Device labs stay open after.',
   "exam.resultFailGoal": 'Fail is a map, not a wall · Living Device labs stay open',
   "layers.tip": 'Ghost other layers to focus a bus slice on Living Device. Layers organize drawing — they do not change simulation connectivity.',
+  "layers.tipSupport": "Support FAQ · floors on Living Device",
   "module.tip": 'Hierarchy path — use Up to leave a black-box chip. Make Chip on working slices early (MIT abstraction). Living Device stays one machine.',
   "debug.tip": 'Watch X/Z and drivers on Living Device nets. Oscillation means a loop without a clocked break — MIT labs punish combinational cycles.',
   "cmos.forgeTip": 'Complementary CMOS on Living Device depth: pMOS pulls up, nMOS pulls down — never leave both hard-on. Midrail is a fight; Y lamp is the truth after levels settle.',
@@ -1967,6 +1976,7 @@ const en: Record<MessageKey, string> = {
   "hierarchy.tipBlurb": "Hierarchy on Living Device — Make Chip a working slice into a black box (MIT abstraction), then keep building the fabric when you want width. Up returns to the parent board.",
   "ghost.tipGoal": 'Ghost cost — preview before place · Living Device bill',
   "ghost.tipBlurb": 'Preview the bill before you place. MIT designs count gates early. Living Device will charge every gate under demand.',
+  "ghost.tipSupport": "Support FAQ · ghost bill on Living Device",
   "research.lockTipGoal": 'Locked — finish prerequisites · Living Device spine first',
   "stage.requiredTip": 'Tap a chip to open that lab on Living Device. Stage unlock waits on these — electives can wait.',
   "stage.requiredSupport": "Support FAQ · required stage labs on Living Device",
@@ -2641,6 +2651,7 @@ const en: Record<MessageKey, string> = {
   "share.tipBlurb": 'PNG/SVG/Git export leave this device. Living Device lamps travel with the snapshot. Nothing uploads until you paste a link yourself — no silent Steam Cloud yet.',
   "share.supportFaq": "Support FAQ · share / import on Living Device",
   "settings.backupTipBlurb": 'JSON backup holds missions, campaign, achievements, playtime, prefs. Restore on a new profile — there is no cloud save yet. Living Device progress travels with the file. Support FAQ if progress vanishes.',
+  "settings.backupTipSupport": "Support FAQ · backup restore on Living Device",
   "canvas.wireEndpoint": 'Wire: click endpoint (Esc to cancel) — path lights Living Device.',
   "canvas.wireAdded": 'Wire added — check Living Device lamps',
   "canvas.selectionCleared": 'Selection cleared · Living Device multi-select empty',
@@ -3362,6 +3373,7 @@ const en: Record<MessageKey, string> = {
   "coach.vectorBackward": "Bad {out} on Living Device for {vector} — trace that output backward pin-to-pin, fix the first wrong gate, re-test. Why panel names the drivers.",
   "coach.failVectorTip": "Fail vector {vector} → bad {out} on Living Device. Trace backward from that lamp (Why), fix the driver, re-test.",
   "banner.offlineTip": "Edits stay local on Living Device. Reload keeps progress. Switching devices? Support FAQ → backup, or use Local backup in Settings.",
+  "banner.offlineSupport": "Support FAQ · offline on Living Device",
   "settings.achievementsTip": "Achievements mirror Living Device mastery, not loot. Grey rows are still ahead — earn them by clearing labs. AppID 0 means local-only until Steamworks; Support FAQ → achievements.",
   "settings.achievementsSupport": "Support FAQ · achievements on Living Device",
   "home.resetBlurb": "Clears certification progress, exam, and onboarding on this device. Saved Living Device circuits stay. Softlock first-aid: Support FAQ before you wipe.",
@@ -3471,6 +3483,7 @@ const en: Record<MessageKey, string> = {
   "status.pathLab": "{path} — Lab {n}: {lab} · Living Device",
   "home.pathStatusLine": "{path} · {diff} · Living Device factory",
   "settings.deckTipBlurb": "Deck layout lifts bottom chrome. Mute stops clear chimes. Reduce motion kills big transitions. UI scale 130-150% at arm length. Living Device stays readable at couch distance. Play Predict → Test with thumbs; controller thrash? Support FAQ on this panel.",
+  "settings.deckTipSupport": "Support FAQ · Deck comfort on Living Device",
   "quiz.modeHeldoutGoal": "Held-out items · Living Device offline on purpose",
   "quiz.heldoutTitle": "Held-out review · Living Device offline on purpose",
   "quiz.pathTitle": "Path transfer (held-out) · Living Device offline",
@@ -3479,6 +3492,7 @@ const en: Record<MessageKey, string> = {
   "quiz.delayedSpacing": "MIT-style spacing: this held-out battery unlocks about 12 hours after Gate-1 certification, then stays available. Living Device stays offline on purpose. Timer grey? Home → Support FAQ.",
   "status.timedPathOn": "Timed path on — Living Device waits gate delayPs",
   "settings.studioTipBlurb": "Clean hides chrome. Perf lowers effects on Deck. Stay on clear keeps the board after a win so you can Make Chip while Living Device still glows. Support FAQ for Deck thrash.",
+  "settings.studioTipSupport": "Support FAQ · studio modes on Living Device",
   "chrome.circuitStudio": "Signal Foundry · Living Device",
   "chrome.clearDiff": "Clear diff · Living Device",
   "coach.clickToPlace": "Click to place on Living Device fabric",
@@ -3493,6 +3507,7 @@ const en: Record<MessageKey, string> = {
   "coach.reset0": "Reset 0 · Living Device",
   "coach.fire": "FIRE · Living Device",
   "settings.softlockTipBlurb": "Export a backup first. Softlock reset clears mission/campaign progress on this device so you can re-enter the Living Device spine at the right MIT lab beat — not a skill skip. Support FAQ first.",
+  "settings.softlockTipSupport": "Support FAQ · softlock escape on Living Device",
   "status.focusAuto": "Auto-fit · Living Device",
   "home.eyebrow": "From CMOS to CPUs · local-first Living Device",
   "share.localFirst": "Local-first: exports download to this device. No cloud gallery yet — perfect for Deck offline labs. Living Device proof stays on-device.",
@@ -3674,6 +3689,7 @@ const en: Record<MessageKey, string> = {
   "home.sharedSpine": "One shared Boolean spine on Living Device. Architecture paths open after you certify — CMOS to machines stays one organism. Path freeze? Support FAQ → path choice.",
   "dock.centerToastNext": "Center toast has Next — one click keeps the Living Device loop warm",
   "ghost.bestLine": "Best {gates}g · {wires}n · τ{delay} · Living Device bill",
+  "celebrate.tipSupport": "Support FAQ · clear path on Living Device",
   "railHost.spineDone": "Teaching spine done. Electives and architecture keep the loop warm.",
   "status.bridgeHolds": "Bridge holds — {title} · {gates}g/{wires}n · Living Device lamps green",
   "home.steamLiveBlurb": "Open the Steam store page — offline desktop build matches this Living Device lab spine. AppID still pending? Play now; Support FAQ → achievements.",
@@ -3867,6 +3883,7 @@ const ptBR: Record<MessageKey, string> = {
   "exam.tipExamBlurb": "Sem espiar a placa. Raciocine por primeiros princípios — tabelas-verdade, timing e encoding — e envie. Labs do Dispositivo Vivo ficam abertos depois.",
   "exam.resultFailGoal": "Falha é mapa, não muro · labs do Dispositivo Vivo continuam abertos",
   "layers.tip": "Ghost outras camadas para focar um fatia do barramento no Dispositivo Vivo. Camadas organizam o desenho — não mudam a conectividade da simulação.",
+  "layers.tipSupport": "FAQ de Suporte · andares no Dispositivo Vivo",
   "module.tip": "Caminho de hierarquia — use Subir para sair de um chip caixa-preta. Make Chip cedo em fatias que funcionam (abstração MIT). O Dispositivo Vivo continua uma máquina só.",
   "debug.tip": "Olhe X/Z e drivers nas nets do Dispositivo Vivo. Oscilação é loop sem quebra por clock — labs MIT punem ciclos combinacionais.",
   "cmos.forgeTip": "CMOS complementar na profundidade do Dispositivo Vivo: pMOS puxa para cima, nMOS puxa para baixo — nunca deixe ambos firmemente ligados. Meio-trilho é briga; a lâmpada Y é a verdade após os níveis estabilizarem.",
@@ -3879,6 +3896,7 @@ const ptBR: Record<MessageKey, string> = {
   "hierarchy.tipBlurb": "Hierarquia no Dispositivo Vivo — faça Make Chip de uma fatia que funciona numa caixa-preta (abstração MIT) e continue montando o tecido quando quiser largura. Subir volta à placa pai.",
   "ghost.tipGoal": "Custo fantasma — prévia antes de colocar · conta do Dispositivo Vivo",
   "ghost.tipBlurb": "Veja a conta antes de colocar. Projetos MIT contam portas cedo. O Dispositivo Vivo cobra cada porta sob demanda.",
+  "ghost.tipSupport": "FAQ de Suporte · conta fantasma no Dispositivo Vivo",
   "research.lockTipGoal": "Travado — termine os pré-requisitos · eixo do Dispositivo Vivo primeiro",
   "stage.requiredTip": "Toque num chip para abrir esse lab no Dispositivo Vivo. O desbloqueio do estágio espera estes — eletivas podem esperar.",
   "stage.requiredSupport": "FAQ de Suporte · labs obrigatórios do estágio no Dispositivo Vivo",
@@ -4552,6 +4570,7 @@ const ptBR: Record<MessageKey, string> = {
   "share.tipBlurb": "PNG/SVG/Git saem deste aparelho. As lâmpadas do Dispositivo Vivo vão no snapshot. Nada sobe até você colar um link — ainda sem Steam Cloud silenciosa.",
   "share.supportFaq": "FAQ de Suporte · compartilhar / importar no Dispositivo Vivo",
   "settings.backupTipBlurb": "Backup JSON guarda missões, campanha, conquistas, tempo e prefs. Restaure noutro perfil — ainda não há save na nuvem. O progresso do Dispositivo Vivo viaja no arquivo. FAQ de Suporte se o progresso sumir.",
+  "settings.backupTipSupport": "FAQ de Suporte · backup e restauração no Dispositivo Vivo",
   "canvas.wireEndpoint": "Fio: clique o endpoint (Esc cancela) — o caminho acende o Dispositivo Vivo.",
   "canvas.wireAdded": "Fio adicionado — confira as lâmpadas do Dispositivo Vivo",
   "canvas.selectionCleared": "Seleção limpa · multi-seleção do Dispositivo Vivo vazia",
@@ -5274,6 +5293,7 @@ const ptBR: Record<MessageKey, string> = {
   "coach.vectorBackward": "{out} ruim no Dispositivo Vivo para {vector} — trace essa saída de trás pra frente pino a pino, conserte o primeiro gate errado, re-teste. O painel Por quê nomeia os drivers.",
   "coach.failVectorTip": "Vetor que falha {vector} → {out} ruim no Dispositivo Vivo. Trace de trás a partir dessa lâmpada (Por quê), corrija o driver, re-teste.",
   "banner.offlineTip": "Edições ficam locais no Dispositivo Vivo. Recarregar mantém o progresso. Trocar de aparelho? FAQ de Suporte → backup, ou Backup local em Ajustes.",
+  "banner.offlineSupport": "FAQ de Suporte · offline no Dispositivo Vivo",
   "settings.achievementsTip": "Conquistas espelham domínio no Dispositivo Vivo, não loot. Linhas cinza ainda vêm — ganhe-as limpando labs. AppID 0 = só local até Steamworks; FAQ de Suporte → conquistas.",
   "settings.achievementsSupport": "FAQ de Suporte · conquistas no Dispositivo Vivo",
   "home.resetBlurb": "Apaga progresso de certificação, prova e onboarding neste aparelho. Circuitos salvos do Dispositivo Vivo ficam. Primeiros socorros de softlock: FAQ de Suporte antes de apagar.",
@@ -5383,6 +5403,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.pathLab": "{path} — Aula {n}: {lab} · Dispositivo Vivo",
   "home.pathStatusLine": "{path} · {diff} · fábrica do Dispositivo Vivo",
   "settings.deckTipBlurb": "Layout Deck sobe a interface inferior. Mudo para o sino de conclusão. Reduzir movimento corta transições grandes. Escala 130-150% à distância do braço. Dispositivo Vivo legível no sofá. Jogue Prever → Testar com os polegares; controle estranho? FAQ de Suporte neste painel.",
+  "settings.deckTipSupport": "FAQ de Suporte · conforto Deck no Dispositivo Vivo",
   "quiz.modeHeldoutGoal": "Itens reservados · Dispositivo Vivo offline de propósito",
   "quiz.heldoutTitle": "Revisão de retenção · Dispositivo Vivo offline de propósito",
   "quiz.pathTitle": "Transferência de caminho (reservado) · Dispositivo Vivo offline",
@@ -5391,6 +5412,7 @@ const ptBR: Record<MessageKey, string> = {
   "quiz.delayedSpacing": "Espaçamento estilo MIT: esta bateria reservada destrava cerca de 12h após a certificação Gate-1 e fica disponível. O Dispositivo Vivo fica offline de propósito. Timer cinza? Início → FAQ de Suporte.",
   "status.timedPathOn": "Caminho temporizado ligado — o Dispositivo Vivo espera o atraso (ps) da porta",
   "settings.studioTipBlurb": "Limpo esconde a interface. Desempenho reduz efeitos no Deck. Ficar na conclusão mantém a placa após vencer para Make Chip enquanto o Dispositivo Vivo ainda brilha. FAQ de Suporte se o Deck estranhar.",
+  "settings.studioTipSupport": "FAQ de Suporte · modos de estúdio no Dispositivo Vivo",
   "chrome.circuitStudio": "Signal Foundry · Dispositivo Vivo",
   "chrome.clearDiff": "Limpar diferença · Dispositivo Vivo",
   "coach.clickToPlace": "Clique para colocar no tecido do Dispositivo Vivo",
@@ -5405,6 +5427,7 @@ const ptBR: Record<MessageKey, string> = {
   "coach.reset0": "Reiniciar 0 · Dispositivo Vivo",
   "coach.fire": "DISPARAR · Dispositivo Vivo",
   "settings.softlockTipBlurb": "Exporte um backup primeiro. O reinício da trava/softlock limpa progresso de missão/campanha neste aparelho para você reentrar no caminho do Dispositivo Vivo na batida MIT certa — não é atalho de habilidade. Veja o FAQ de Suporte primeiro.",
+  "settings.softlockTipSupport": "FAQ de Suporte · escape de softlock no Dispositivo Vivo",
   "status.focusAuto": "Ajuste auto · Dispositivo Vivo",
   "home.eyebrow": "Do CMOS às CPUs · Dispositivo Vivo local primeiro",
   "share.localFirst": "Local primeiro: exportações baixam neste aparelho. Ainda sem galeria na nuvem — perfeito para labs offline no Deck. A prova do Dispositivo Vivo fica no aparelho.",
@@ -5586,6 +5609,7 @@ const ptBR: Record<MessageKey, string> = {
   "home.sharedSpine": "Um eixo booleano compartilhado no Dispositivo Vivo. Caminhos de arquitetura abrem após certificar — CMOS até máquinas continua um organismo. Caminho travou? FAQ de Suporte → escolha de caminho.",
   "dock.centerToastNext": "O toast central tem Avançar — um clique mantém o ritmo do Dispositivo Vivo",
   "ghost.bestLine": "Melhor {gates}g · {wires}n · τ{delay} · conta do Dispositivo Vivo",
+  "celebrate.tipSupport": "FAQ de Suporte · caminho limpo no Dispositivo Vivo",
   "railHost.spineDone": "Eixo de ensino feito. Eletivas e arquitetura mantêm o ritmo.",
   "status.bridgeHolds": "Ponte segura — {title} · {gates}g/{wires}n · lâmpadas do Dispositivo Vivo verdes",
   "home.steamLiveBlurb": "Abra a página na Steam — o build desktop offline segue o mesmo eixo de labs do Dispositivo Vivo. AppID ainda pendente? Jogue agora; FAQ de Suporte → conquistas.",
