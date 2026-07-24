@@ -867,6 +867,8 @@ try {
     "apps/web/src/lib/quizBackupPassSettingsLawPrefixContract.test.ts",
     "apps/web/src/lib/supportFaqCrashLanguageStaticDeskDepthContract.test.ts",
     "apps/web/src/lib/missionPathRailStaticFinaleLawPrefixContract.test.ts",
+    "apps/web/src/lib/supportFaqSoftlockPathGate1BossDepthContract.test.ts",
+    "apps/web/src/lib/gate1DatapathCacheHandshakeLawPrefixContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",

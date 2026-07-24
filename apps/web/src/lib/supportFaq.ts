@@ -38,7 +38,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "softlock",
     q: "Board empty or mission stuck on Living Device?",
-    a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Use the MIT coach, Restore seed from Mission, or Softlock escape in Settings after you export a backup. Softlock reset clears mission/campaign progress on this device so you can resume the correct MIT lab beat — not a cloud wipe. Prefer Support FAQ rescue before reset. Predict → Test still applies after restore. Export again after a clean clear. Closed-tool desks stay dark on purpose — that is not a softlock. Law: escape the trap, keep the law.",
+    a: "Watch Living Device first — dark fabric usually means sim off or missing wires. Use the MIT coach, Restore seed from Mission, or Softlock escape in Settings after you export a backup. Softlock reset clears mission/campaign progress on this device so you can resume the correct MIT lab beat — not a cloud wipe. Prefer Support FAQ rescue before reset. Predict → Test still applies after restore. Export again after a clean clear. Closed-tool desks and Gate-1 static boss stay dark on purpose — that is not a softlock. Law: escape the trap, keep the law.",
   },
   {
     id: "testStructure",
@@ -73,7 +73,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "pathChoice",
     q: "What happens after the Gate-1 exam on Living Device?",
-    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — K-maps, De Morgan, and mux laws stay, then timing, hazards, and machine stories — not a permanent lock-out of other paths. You can change later from Home / path picker; sealed chips and spine progress stay. Path choice is curriculum depth, not a paywall. Hardline still means Predict first on that path's labs. Support FAQ stays available on every path. Four-state lamps and Make Chip stamps still apply after you switch. Law: path is depth, not a wall.",
+    a: "Pick an architecture path (or logic craft). It deepens Living Device labs — K-maps, De Morgan, and mux laws stay, then timing, hazards, datapath/cache/handshake stories — not a permanent lock-out of other paths. You can change later from Home / path picker; sealed chips and spine progress stay. Path choice is curriculum depth, not a paywall. Hardline still means Predict first on that path's labs. Support FAQ stays available on every path. Four-state lamps and Make Chip stamps still apply after you switch. Law: path is depth, not a wall.",
   },
   {
     id: "achievements",
@@ -113,7 +113,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   softlock: {
     q: "Placa vazia ou missão travada no Dispositivo Vivo?",
-    a: "Olhe o Dispositivo Vivo primeiro — tecido escuro costuma ser sim desligado ou fios faltando. Use o coach MIT, Restaurar placa inicial na Missão, ou Escape de softlock/trava em Ajustes depois de exportar backup. O reinício de softlock limpa progresso de missão/campanha neste aparelho para você retomar o batimento correto do lab MIT — não é wipe na nuvem. Prefira o resgate do FAQ de Suporte antes do reset. Prever → Testar ainda vale após restaurar. Exporte de novo depois de um clear limpo. Mesas de ferramenta fechada ficam apagadas de propósito — isso não é softlock. Lei: escape a armadilha, mantenha a lei.",
+    a: "Olhe o Dispositivo Vivo primeiro — tecido escuro costuma ser sim desligado ou fios faltando. Use o coach MIT, Restaurar placa inicial na Missão, ou Escape de softlock/trava em Ajustes depois de exportar backup. O reinício de softlock limpa progresso de missão/campanha neste aparelho para você retomar a batida correta do lab MIT — não é wipe na nuvem. Prefira o resgate do FAQ de Suporte antes do reset. Prever → Testar ainda vale após restaurar. Exporte de novo depois de um clear limpo. Mesas de ferramenta fechada e chefe estático Gate-1 ficam apagados de propósito — isso não é softlock. Lei: escape a armadilha, mantenha a lei.",
   },
   testStructure: {
     q: "Travado em Testar estrutura no Dispositivo Vivo?",
@@ -141,7 +141,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   pathChoice: {
     q: "O que acontece depois do exame Gate-1 no Dispositivo Vivo?",
-    a: "Escolha um caminho de arquitetura (ou ofício lógico). Ele aprofunda labs do Dispositivo Vivo — K-maps, De Morgan e leis de mux ficam, depois timing, riscos e histórias de máquina — não é trava permanente dos outros caminhos. Dá para mudar depois no Início / seletor de caminho; chips selados e progresso do eixo ficam. Escolha de caminho é profundidade de currículo, não paywall. Rígido ainda significa Prever primeiro nos labs daquele caminho. O FAQ de Suporte fica disponível em todo caminho. Lâmpadas de quatro estados e carimbos Make Chip ainda valem depois de trocar. Lei: caminho é profundidade, não parede.",
+    a: "Escolha um caminho de arquitetura (ou ofício lógico). Ele aprofunda labs do Dispositivo Vivo — K-maps, De Morgan e leis de mux ficam, depois timing, riscos, histórias de datapath/cache/handshake — não é trava permanente dos outros caminhos. Dá para mudar depois no Início / seletor de caminho; chips selados e progresso do eixo ficam. Escolha de caminho é profundidade de currículo, não paywall. Rígido ainda significa Prever primeiro nos labs daquele caminho. O FAQ de Suporte fica disponível em todo caminho. Lâmpadas de quatro estados e carimbos Make Chip ainda valem depois de trocar. Lei: caminho é profundidade, não parede.",
   },
   achievements: {
     q: "Conquistas precisam da Steam online no Dispositivo Vivo?",
