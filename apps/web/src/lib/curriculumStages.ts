@@ -231,6 +231,45 @@ export function stageUnlockedCapsuleIds(
   return out;
 }
 
+export 
+/** MIT lab-beat chunk sizes per post-cert stage (labPath index groups). */
+const STAGE_BEAT_SIZES: Record<string, number[]> = {
+  boolean: [4, 3, 3],
+  sequential: [4, 4, 4, 3],
+  width: [2, 3, 2],
+  structure: [3, 4, 2],
+  rv32i_build: [1, 2, 2],
+  pipeline: [2, 2, 2],
+};
+
+export function labBeatProgress(
+  stage: CurriculumStage | null | undefined,
+  completed: string[],
+): { beat: number; beats: number; stepInBeat: number; beatSize: number } | null {
+  if (!stage?.labPath?.length) return null;
+  const sizes = STAGE_BEAT_SIZES[stage.id];
+  if (!sizes?.length) return null;
+  const done = new Set(completed);
+  let idx = stage.labPath.findIndex((id) => !done.has(id));
+  if (idx < 0) idx = stage.labPath.length; // complete
+  let cursor = 0;
+  for (let b = 0; b < sizes.length; b++) {
+    const size = sizes[b]!;
+    const end = cursor + size;
+    if (idx < end || b === sizes.length - 1) {
+      const stepInBeat = Math.min(Math.max(idx - cursor, 0), size);
+      return {
+        beat: Math.min(b + 1, sizes.length),
+        beats: sizes.length,
+        stepInBeat: idx >= stage.labPath.length ? size : stepInBeat,
+        beatSize: size,
+      };
+    }
+    cursor = end;
+  }
+  return { beat: sizes.length, beats: sizes.length, stepInBeat: sizes[sizes.length - 1]!, beatSize: sizes[sizes.length - 1]! };
+}
+
 export function stageProgressSummary(
   completed: string[],
   locale: LocaleId = configuredLocale() as LocaleId,
@@ -247,10 +286,23 @@ export function stageProgressSummary(
   const req = current?.requiredIds ?? [];
   const currentRequiredDone = req.filter((id) => done.has(id)).length;
   const n = CURRICULUM_STAGES.length;
+  const beat = labBeatProgress(current, completed);
+  const beatEn = beat
+    ? beat.stepInBeat >= beat.beatSize &&
+      current!.labPath.every((id) => done.has(id))
+      ? ` · beats complete`
+      : ` · beat ${beat.beat}/${beat.beats}`
+    : "";
+  const beatPt = beat
+    ? beat.stepInBeat >= beat.beatSize &&
+      current!.labPath.every((id) => done.has(id))
+      ? ` · batidas ok`
+      : ` · batida ${beat.beat}/${beat.beats}`
+    : "";
   const label = current
     ? locale === "pt-BR"
-      ? `Estágio ${current.index}/${n}: ${stageCopy(current.id, locale, current).title}`
-      : `Stage ${current.index}/${n}: ${current.title}`
+      ? `Estágio ${current.index}/${n}: ${stageCopy(current.id, locale, current).title}${beatPt}`
+      : `Stage ${current.index}/${n}: ${current.title}${beatEn}`
     : locale === "pt-BR"
       ? "Estágios concluídos"
       : "Stages complete";

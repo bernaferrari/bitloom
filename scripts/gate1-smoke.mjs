@@ -288,6 +288,7 @@ const tests = [
   "src/lib/inspTourHistoryLivingChromeContract.test.ts",
   "src/lib/selDesignLivingChromeContract.test.ts",
   "src/lib/livingBlurbSpineContract.test.ts",
+  "src/lib/labBeatProgressContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
   "src/lib/glossaryDepthContract.test.ts",

@@ -649,6 +649,7 @@ try {
     "apps/web/src/lib/inspTourHistoryLivingChromeContract.test.ts",
     "apps/web/src/lib/selDesignLivingChromeContract.test.ts",
     "apps/web/src/lib/livingBlurbSpineContract.test.ts",
+    "apps/web/src/lib/labBeatProgressContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
     "apps/web/src/lib/jkFfSpineContract.test.ts",
     "apps/web/src/lib/srNorSpineContract.test.ts",
