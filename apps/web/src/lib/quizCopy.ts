@@ -3692,7 +3692,12 @@ const PT: Record<string, string> = {
   "path.uop_cache": "Cache de micro-ops no Dispositivo Vivo: que uops decodificados ele guarda para pular decode do front-end, e quando um miss ainda custa largura de decode?",
   "path.prefetch_stream": "Prefetch de stream no Dispositivo Vivo: que padrão dispara um prefetcher, e como over-prefetch pode ferir bandwidth/poluição de cache?",
   "path.victim_cache": "Victim cache no Dispositivo Vivo: que linhas recentemente evicted ele guarda, e qual classe de miss (conflict) ele mais ajuda?",
-  "path.vliw_bundle": "Bundle VLIW no Dispositivo Vivo: quem acha ops independentes em compile time, e que NOPs preenchem quando ILP é insuficiente?"
+  "path.vliw_bundle": "Bundle VLIW no Dispositivo Vivo: quem acha ops independentes em compile time, e que NOPs preenchem quando ILP é insuficiente?",
+  "path.indirect_branch": "Branch indireto no Dispositivo Vivo: por que BTB/preditores de alvo sofrem mais que preditores condicionais, e no que uma return-address stack (RAS) se especializa.",
+  "path.write_combining": "Write combining no Dispositivo Vivo: como combinar stores na mesma linha reduz tráfego de barramento, e que risco de ordenação aparece antes de um fence.",
+  "path.capacity_miss": "Miss de capacidade no Dispositivo Vivo: como difere de misses compulsory e conflict, e o que o crescimento do working set faz à taxa de miss.",
+  "path.critical_word": "Critical-word-first no Dispositivo Vivo: por que a palavra pedida retorna antes da linha inteira completar o fill num miss.",
+  "path.way_prediction": "Way prediction no Dispositivo Vivo: que energia/latência economiza num cache set-associative, e o que custa um mispredict."
 };
 
 export function quizPromptCopy(

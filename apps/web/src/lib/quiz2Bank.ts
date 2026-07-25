@@ -996,6 +996,48 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 2,
   },
 
+
+  {
+    domainId: "microarchitecture",
+    bankId: "path.indirect_branch",
+    prompt: "Indirect branch on Living Device: why BTB/target predictors struggle more than conditional predictors, and what a return-address stack (RAS) specializes in.",
+    keyPhrases: ["indirect", "branch", "btb", "target", "ras", "return"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.write_combining",
+    prompt: "Write combining on Living Device: how combining stores to the same line reduces bus traffic, and what ordering risk appears before a fence.",
+    keyPhrases: ["write combining", "store", "line", "bus", "order", "fence"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.capacity_miss",
+    prompt: "Capacity miss on Living Device: how it differs from compulsory and conflict misses, and what working-set growth does to miss rate.",
+    keyPhrases: ["capacity", "compulsory", "conflict", "working set", "miss", "rate"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.critical_word",
+    prompt: "Critical-word-first on Living Device: why the requested word returns before the full line fill completes a miss.",
+    keyPhrases: ["critical word", "first", "miss", "line", "fill", "return"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.way_prediction",
+    prompt: "Way prediction on Living Device: what energy/latency it saves in a set-associative cache, and what a mispredict costs.",
+    keyPhrases: ["way", "predict", "set-associative", "energy", "latency", "mispredict"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+
 ];
 
 

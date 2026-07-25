@@ -28,10 +28,13 @@ describe("path quiz interconnect/memory transfer depth", () => {
     const blob = wide.map((i) => `${i.bankId} ${i.prompt}`).join("\n");
     expect(blob).toMatch(/ready|valid|handshake|tag|UART|cache/i);
 
-    const sample =
-      wide.find((i) => i.bankId === "path.ready_valid") ||
-      generatePathQuiz(8, 100).find((i) => i.bankId === "path.ready_valid");
-    expect(sample).toBeTruthy();
+    let sample = wide.find((i) => i.bankId === "path.ready_valid");
+    if (!sample) {
+      for (let seed = 1; seed <= 100 && !sample; seed++) {
+        sample = generatePathQuiz(seed, 40).find((i) => i.bankId === "path.ready_valid");
+      }
+    }
+    expect(sample, "ready_valid eventually drawn").toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(
       scorePathQuizAnswer(
