@@ -29,6 +29,14 @@ const SPECIALTY = [
   "sf.mmio-trap",
   "sf.cache-write-tlb",
   "sf.microcode-stack",
+  "sf.vga-ps2",
+  "sf.reset-cdc",
+  "sf.sync-fifo-arb",
+  "sf.ecc-hamming",
+  "sf.hazard-forward",
+  "sf.dma-bus",
+  "sf.pll-adc",
+  "sf.scoreboard-csr",
   "sf.branch-predict",
 ] as const;
 

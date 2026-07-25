@@ -897,6 +897,87 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.vga-ps2") {
+    return {
+      title: "VGA and PS/2",
+      missionId,
+      goal: "Hsync/vsync porches; PS/2 scan frames",
+      place: "Display/keyboard pins · Living Device",
+      truth: "Host can inhibit PS/2 clock · Living Device",
+      blurb: "Law: timed I/O frames are sequential contracts on Living Device.",
+    };
+  }
+  if (missionId === "sf.reset-cdc") {
+    return {
+      title: "Reset and CDC",
+      missionId,
+      goal: "Async assert, sync deassert; legal CDC only",
+      place: "Bring-up / clock edges · Living Device",
+      truth: "No raw multi-bit crossing · Living Device",
+      blurb: "Law: reset and CDC are reliability contracts on Living Device.",
+    };
+  }
+  if (missionId === "sf.sync-fifo-arb") {
+    return {
+      title: "Sync FIFO and arbiter",
+      missionId,
+      goal: "Same-clock elastic buffer; one grant",
+      place: "Interconnect control · Living Device",
+      truth: "Full/empty + ready/valid · Living Device",
+      blurb: "Law: buffering and arbitration are interconnect control on Living Device.",
+    };
+  }
+  if (missionId === "sf.ecc-hamming") {
+    return {
+      title: "ECC Hamming",
+      missionId,
+      goal: "SECDED locates singles, detects doubles",
+      place: "Memory reliability · Living Device",
+      truth: "Syndrome points at the bit · Living Device",
+      blurb: "Law: ECC is memory reliability depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.hazard-forward") {
+    return {
+      title: "Hazard and forward",
+      missionId,
+      goal: "Detect, forward, stall load-use",
+      place: "Pipeline control · Living Device",
+      truth: "Forward when ready; bubble when not · Living Device",
+      blurb: "Law: detect + forward + stall keeps pipelines correct on Living Device.",
+    };
+  }
+  if (missionId === "sf.dma-bus") {
+    return {
+      title: "DMA and bus",
+      missionId,
+      goal: "Block moves with bus request/grant",
+      place: "System throughput · Living Device",
+      truth: "DMA masters; CPU continues · Living Device",
+      blurb: "Law: DMA is bus-mastered bulk move on Living Device.",
+    };
+  }
+  if (missionId === "sf.pll-adc") {
+    return {
+      title: "PLL and ADC",
+      missionId,
+      goal: "Lock clocks; quantize samples",
+      place: "Analog edge under digital law · Living Device",
+      truth: "Lock before use; anti-alias before sample · Living Device",
+      blurb: "Law: clock gen and conversion sit under the digital abstraction on Living Device.",
+    };
+  }
+  if (missionId === "sf.scoreboard-csr") {
+    return {
+      title: "Scoreboard and CSR",
+      missionId,
+      goal: "Track in-flight ops; privileged machine state",
+      place: "Issue / trap state · Living Device",
+      truth: "CSR writes are privilege-gated · Living Device",
+      blurb: "Law: scoreboards and CSRs are control-state depth on Living Device.",
+    };
+  }
+
   return null;
 }
 

@@ -97,6 +97,14 @@ const EN: Record<string, string> = {
   "sf.mmio-trap": "Explain MMIO and traps \u00b7 Living Device",
   "sf.cache-write-tlb": "Explain cache write and TLB \u00b7 Living Device",
   "sf.microcode-stack": "Explain microcode and stack \u00b7 Living Device",
+  "sf.vga-ps2": "Explain VGA and PS/2 \u00b7 Living Device",
+  "sf.reset-cdc": "Explain reset and CDC \u00b7 Living Device",
+  "sf.sync-fifo-arb": "Explain sync FIFO and arbiter \u00b7 Living Device",
+  "sf.ecc-hamming": "Explain ECC Hamming \u00b7 Living Device",
+  "sf.hazard-forward": "Explain hazard and forward \u00b7 Living Device",
+  "sf.dma-bus": "Explain DMA and bus \u00b7 Living Device",
+  "sf.pll-adc": "Explain PLL and ADC \u00b7 Living Device",
+  "sf.scoreboard-csr": "Explain scoreboard and CSR \u00b7 Living Device",
 
 };
 
@@ -196,6 +204,14 @@ const PT: Record<string, string> = {
   "sf.mmio-trap": "Explique MMIO e traps \u00b7 Dispositivo Vivo",
   "sf.cache-write-tlb": "Explique write de cache e TLB \u00b7 Dispositivo Vivo",
   "sf.microcode-stack": "Explique microcode e stack \u00b7 Dispositivo Vivo",
+  "sf.vga-ps2": "Explique VGA and PS/2 \u00b7 Dispositivo Vivo",
+  "sf.reset-cdc": "Explique reset and CDC \u00b7 Dispositivo Vivo",
+  "sf.sync-fifo-arb": "Explique sync FIFO and arbiter \u00b7 Dispositivo Vivo",
+  "sf.ecc-hamming": "Explique ECC Hamming \u00b7 Dispositivo Vivo",
+  "sf.hazard-forward": "Explique hazard and forward \u00b7 Dispositivo Vivo",
+  "sf.dma-bus": "Explique DMA and bus \u00b7 Dispositivo Vivo",
+  "sf.pll-adc": "Explique PLL and ADC \u00b7 Dispositivo Vivo",
+  "sf.scoreboard-csr": "Explique scoreboard and CSR \u00b7 Dispositivo Vivo",
 
 };
 
@@ -312,6 +328,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.mmio-trap": "MMIO and traps",
   "sf.cache-write-tlb": "Cache write and TLB",
   "sf.microcode-stack": "Microcode and stack",
+  "sf.vga-ps2": "VGA and PS/2",
+  "sf.reset-cdc": "Reset and CDC",
+  "sf.sync-fifo-arb": "Sync FIFO and arbiter",
+  "sf.ecc-hamming": "ECC Hamming",
+  "sf.hazard-forward": "Hazard and forward",
+  "sf.dma-bus": "DMA and bus",
+  "sf.pll-adc": "PLL and ADC",
+  "sf.scoreboard-csr": "Scoreboard and CSR",
 
 };
 
@@ -411,6 +435,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.mmio-trap": "MMIO e traps",
   "sf.cache-write-tlb": "Write de cache e TLB",
   "sf.microcode-stack": "Microcode e stack",
+  "sf.vga-ps2": "VGA e PS/2",
+  "sf.reset-cdc": "Reset e CDC",
+  "sf.sync-fifo-arb": "Sync FIFO e arbiter",
+  "sf.ecc-hamming": "ECC Hamming",
+  "sf.hazard-forward": "Hazard e forward",
+  "sf.dma-bus": "DMA e bus",
+  "sf.pll-adc": "PLL e ADC",
+  "sf.scoreboard-csr": "Scoreboard e CSR",
 
 };
 

@@ -687,6 +687,63 @@ const PT: Record<string, TipFields> = {
     truth: "Caller vs callee save é lei de ABI · Dispositivo Vivo",
     blurb: "Lei: microcode e stack ABI são profundidade do plano de controle no Dispositivo Vivo.",
   },
+  "sf.vga-ps2": {
+    title: "VGA e PS/2",
+    goal: "Porches hsync/vsync; frames de scan PS/2",
+    place: "Pinos de display/teclado · Dispositivo Vivo",
+    truth: "Host pode inibir clock PS/2 · Dispositivo Vivo",
+    blurb: "Lei: frames de I/O temporizado são contratos sequenciais no Dispositivo Vivo.",
+  },
+  "sf.reset-cdc": {
+    title: "Reset e CDC",
+    goal: "Assert async, deassert sync; só CDC legal",
+    place: "Bring-up / bordas de clock · Dispositivo Vivo",
+    truth: "Sem crossing multi-bit cru · Dispositivo Vivo",
+    blurb: "Lei: reset e CDC são contratos de confiabilidade no Dispositivo Vivo.",
+  },
+  "sf.sync-fifo-arb": {
+    title: "Sync FIFO e arbiter",
+    goal: "Buffer elástico same-clock; um grant",
+    place: "Controle de interconnect · Dispositivo Vivo",
+    truth: "Full/empty + ready/valid · Dispositivo Vivo",
+    blurb: "Lei: buffering e arbitragem são controle de interconnect no Dispositivo Vivo.",
+  },
+  "sf.ecc-hamming": {
+    title: "ECC Hamming",
+    goal: "SECDED localiza singles, detecta doubles",
+    place: "Confiabilidade de memória · Dispositivo Vivo",
+    truth: "Syndrome aponta o bit · Dispositivo Vivo",
+    blurb: "Lei: ECC é profundidade de confiabilidade de memória no Dispositivo Vivo.",
+  },
+  "sf.hazard-forward": {
+    title: "Hazard e forward",
+    goal: "Detect, forward, stall de load-use",
+    place: "Controle de pipeline · Dispositivo Vivo",
+    truth: "Forward quando pronto; bubble quando não · Dispositivo Vivo",
+    blurb: "Lei: detect + forward + stall mantém pipelines corretos no Dispositivo Vivo.",
+  },
+  "sf.dma-bus": {
+    title: "DMA e bus",
+    goal: "Block moves com request/grant de bus",
+    place: "Throughput de sistema · Dispositivo Vivo",
+    truth: "DMA é master; CPU continua · Dispositivo Vivo",
+    blurb: "Lei: DMA é move em bloco com master de bus no Dispositivo Vivo.",
+  },
+  "sf.pll-adc": {
+    title: "PLL e ADC",
+    goal: "Trave clocks; quantize samples",
+    place: "Borda analógica sob lei digital · Dispositivo Vivo",
+    truth: "Lock antes de usar; anti-alias antes de sample · Dispositivo Vivo",
+    blurb: "Lei: geração de clock e conversão ficam sob a abstração digital no Dispositivo Vivo.",
+  },
+  "sf.scoreboard-csr": {
+    title: "Scoreboard e CSR",
+    goal: "Rastreie ops in-flight; estado privilegiado da máquina",
+    place: "Issue / estado de trap · Dispositivo Vivo",
+    truth: "Writes de CSR são gated por privilégio · Dispositivo Vivo",
+    blurb: "Lei: scoreboards e CSRs são profundidade de estado de controle no Dispositivo Vivo.",
+  },
+
 
 
   "sf.noise-fanout": {

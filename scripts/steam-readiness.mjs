@@ -1000,6 +1000,7 @@ try {
     "apps/web/src/lib/buildingBlockFundamentalsPathContract.test.ts",
     "apps/web/src/lib/buildingBlockBlueprintLabsContract.test.ts",
     "apps/web/src/lib/ioCpuGlueBlueprintLabsContract.test.ts",
+    "apps/web/src/lib/platformSystemsBlueprintLabsContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",
