@@ -726,6 +726,87 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.priority-encoder") {
+    return {
+      title: "Priority encoder",
+      missionId,
+      goal: "Highest active request wins; valid=0 iff none",
+      place: "Request vector → index + valid · Living Device",
+      truth: "Priority is arbitration, not a plain binary encoder · Living Device",
+      blurb: "Law: priority encoder reports the highest active input; valid tracks any request on Living Device.",
+    };
+  }
+  if (missionId === "sf.mag-compare") {
+    return {
+      title: "Magnitude compare",
+      missionId,
+      goal: "MSB-first cascade for GT/EQ/LT",
+      place: "Bit equals + first difference · Living Device",
+      truth: "Comparator cascade ≠ full subtractor flags · Living Device",
+      blurb: "Law: magnitude compare freezes on the first MSB difference on Living Device.",
+    };
+  }
+  if (missionId === "sf.johnson-ring") {
+    return {
+      title: "Johnson and ring",
+      missionId,
+      goal: "Ring walks n one-hot states; Johnson ~2n",
+      place: "Shift + feedback taps · Living Device",
+      truth: "Illegal codes need recovery after power-up · Living Device",
+      blurb: "Law: ring/Johnson counters still owe illegal-state recovery on Living Device.",
+    };
+  }
+  if (missionId === "sf.schmitt-pull") {
+    return {
+      title: "Schmitt and pulls",
+      missionId,
+      goal: "Hysteresis cleans edges; pulls define Z idle",
+      place: "Pin thresholds + resistors · Living Device",
+      truth: "Two thresholds beat slow/noisy inputs · Living Device",
+      blurb: "Law: Schmitt hysteresis and pull resistors keep Living Device pins legal.",
+    };
+  }
+  if (missionId === "sf.async-fifo") {
+    return {
+      title: "Async FIFO pointers",
+      missionId,
+      goal: "Gray pointers + sync before full/empty",
+      place: "Write/read clocks · Living Device",
+      truth: "Raw binary pointer compare across domains corrupts · Living Device",
+      blurb: "Law: async FIFO CDC is Gray encode, synchronize, then compare on Living Device.",
+    };
+  }
+  if (missionId === "sf.timing-diagram") {
+    return {
+      title: "Timing diagram",
+      missionId,
+      goal: "Setup before the edge; hold after it",
+      place: "Data valid window vs clock · Living Device",
+      truth: "Hold can fail even when period looks fine · Living Device",
+      blurb: "Law: timing diagrams make setup/hold windows legible on Living Device.",
+    };
+  }
+  if (missionId === "sf.endian-align") {
+    return {
+      title: "Endian and align",
+      missionId,
+      goal: "LE puts LSB at low address; align traps unaligned",
+      place: "Memory map / load-store · Living Device",
+      truth: "Endianness is byte order at addresses · Living Device",
+      blurb: "Law: endianness and alignment are memory-map contracts on Living Device.",
+    };
+  }
+  if (missionId === "sf.booth-float") {
+    return {
+      title: "Booth and float",
+      missionId,
+      goal: "Booth recodes multiply; IEEE-754 packs sign/exp/mant",
+      place: "ALU / FP formats · Living Device",
+      truth: "Biased exponents; NaN/infinity are payloads · Living Device",
+      blurb: "Law: Booth and IEEE-754 are arithmetic transfer depth on Living Device.",
+    };
+  }
+
   return null;
 }
 
