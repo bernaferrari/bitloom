@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { livingLabsForWeakDomains } from "./domainLivingLabs";
+import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { quizPromptCopy } from "./quizCopy";
+import { t } from "./i18n";
+
+const CMOS_PATH = [
+  "path.cmos_complement",
+  "path.cmos_ratioed",
+  "path.cmos_pass",
+  "path.bus_enable_onehot",
+] as const;
+
+describe("CMOS/interconnect handoff + path quiz CMOS bus depth", () => {
+  it("weak CMOS/interconnect offer specialty peers; path pool covers complementary/ratioed/pass/bus", () => {
+    const cmos = livingLabsForWeakDomains(["cmos"], 5).map((l) => l.missionId);
+    expect(cmos[0]).toMatch(/cmos-inv|cmos-nand/);
+    expect(cmos.some((id) => /voltage|noise-fanout|open-drain|cmos/.test(id))).toBe(true);
+
+    const ic = livingLabsForWeakDomains(["interconnect"], 6).map((l) => l.missionId);
+    expect(ic.some((id) => /ready-valid|handshake|uart/.test(id))).toBe(true);
+    expect(ic.some((id) => /tri-state|open-drain/.test(id))).toBe(true);
+
+    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
+    for (const id of CMOS_PATH) {
+      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
+      const at = src.indexOf(`"${id}"`);
+      const block = src.slice(Math.max(0, at - 60), at + 400);
+      expect(block, id).toMatch(/Living Device/);
+      const pt = quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR");
+      expect(pt, id).toMatch(/Dispositivo Vivo/);
+    }
+
+    const wide = [...generatePathQuiz(4, 32), ...generatePathQuiz(22, 32)];
+    const blob = wide.map((i) => `${i.bankId} ${i.prompt}`).join("\n");
+    expect(blob).toMatch(/CMOS|ratioed|transmission|tri-state|pull-up|complementary/i);
+
+    const sample =
+      wide.find((i) => i.bankId === "path.cmos_complement") ||
+      generatePathQuiz(9, 120).find((i) => i.bankId === "path.cmos_complement");
+    expect(sample).toBeTruthy();
+    expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
+    expect(
+      scorePathQuizAnswer(
+        sample!,
+        "static CMOS needs complementary pull-up dual to pull-down; both on fights as X",
+      ).ok,
+    ).toBe(true);
+
+    expect(t("toast.spineComplete", "en")).toMatch(/hazard|Mealy|branch-predict|elective/i);
+    expect(t("toast.spineComplete", "pt-BR")).toMatch(/hazard|Mealy|preditor|eletiva/i);
+    expect(t("rail.spineFree", "en")).toMatch(/^Law:/);
+  });
+});

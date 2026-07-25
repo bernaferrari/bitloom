@@ -268,6 +268,40 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 2,
   },
 
+
+  {
+    domainId: "cmos",
+    bankId: "path.cmos_complement",
+    prompt: "Complementary CMOS on Living Device: why does a static CMOS gate need a pull-up network dual to the pull-down, and what level fights if both conduct?",
+    keyPhrases: ["complementary", "pull-up", "pull-down", "dual", "static cmos", "fight", "x"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.cmos_ratioed",
+    prompt: "Ratioed pseudo-nMOS on Living Device: what sets VOL, and why is that weaker than complementary CMOS for noise margins?",
+    keyPhrases: ["ratioed", "pseudo-nmos", "vol", "pull-up", "noise margin", "weak"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.cmos_pass",
+    prompt: "Pass-transistor / transmission gate on Living Device: name one level-restoring problem of a single nMOS pass and how a transmission gate helps.",
+    keyPhrases: ["pass transistor", "transmission gate", "threshold drop", "restore", "nmos", "full swing"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.bus_enable_onehot",
+    prompt: "Shared bus enables on Living Device: why must tri-state enables be one-hot at the protocol level, and what four-state value is a fight?",
+    keyPhrases: ["tri-state", "enable", "one-hot", "contention", "x", "bus"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+
 ];
 
 

@@ -3606,7 +3606,11 @@ const PT: Record<string, string> = {
   "path.ready_valid": "Handshake ready/valid no Dispositivo Vivo: quando uma transferência dispara, e o que é backpressure se ready fica 0?",
   "path.handshake_stall": "Valid sem ready no Dispositivo Vivo: quem espera, e por que isso não é o mesmo que hazard de dados de pipeline?",
   "path.cache_tag_hit": "Hit de tag de cache no Dispositivo Vivo: o que deve bater além da tag, e o que é miss compulsório?",
-  "path.uart_shift": "Link shift estilo UART no Dispositivo Vivo: nomeie framing start/stop e por que a amostragem fica longe da borda."
+  "path.uart_shift": "Link shift estilo UART no Dispositivo Vivo: nomeie framing start/stop e por que a amostragem fica longe da borda.",
+  "path.cmos_complement": "CMOS complementar no Dispositivo Vivo: por que uma porta CMOS estática precisa de rede pull-up dual à pull-down, e que nível é briga se ambas conduzem?",
+  "path.cmos_ratioed": "Pseudo-nMOS ratioed no Dispositivo Vivo: o que define VOL, e por que isso é mais fraco que CMOS complementar para margens de ruído?",
+  "path.cmos_pass": "Pass-transistor / transmission gate no Dispositivo Vivo: nomeie um problema de restauração de nível de um pass nMOS só e como a transmission gate ajuda.",
+  "path.bus_enable_onehot": "Enables de barramento compartilhado no Dispositivo Vivo: por que enables tri-state devem ser one-hot no protocolo, e qual valor de quatro estados é briga?"
 };
 
 export function quizPromptCopy(
