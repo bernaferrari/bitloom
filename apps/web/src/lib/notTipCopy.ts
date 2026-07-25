@@ -526,6 +526,62 @@ const PT: Record<string, TipFields> = {
     truth: "Micro-ops são a verdade do pipeline · Dispositivo Vivo",
     blurb: "O que você decodifica ≠ o que a máquina reordena no Dispositivo Vivo.",
   },
+  "sf.tri-state": {
+    title: "Tri-state / barramento",
+    goal: "EN dirige 0/1; desligado flutua Z — dois drivers brigam em X",
+    place: "Driver com enable no barramento compartilhado · Dispositivo Vivo",
+    truth: "Z = silêncio; X = contenção · Dispositivo Vivo",
+    blurb: "Lei: tri-state e enable são contratos de composição no Dispositivo Vivo.",
+  },
+  "sf.open-drain": {
+    title: "Open-drain / wired-AND",
+    goal: "Open-drain afunda 0; idle precisa de pull-up em 1 — wired-AND",
+    place: "Linha compartilhada + pull-up · Dispositivo Vivo",
+    truth: "Idle = pull-up 1; qualquer sink força 0 · Dispositivo Vivo",
+    blurb: "Lei: open-drain + pull-up é honestidade de linha compartilhada no Dispositivo Vivo.",
+  },
+  "sf.static-hazard": {
+    title: "Glitch static-1",
+    goal: "0 momentâneo enquanto F deveria ficar 1 — adicione cover de consenso",
+    place: "Covers SOP + termo de consenso · Dispositivo Vivo",
+    truth: "1 estável ainda pode glitchar sem overlap · Dispositivo Vivo",
+    blurb: "Lei: hazard static-1 é real mesmo com tabela-verdade certa no Dispositivo Vivo.",
+  },
+  "sf.static-0-hazard": {
+    title: "Glitch static-0",
+    goal: "1 momentâneo enquanto F deveria ficar 0 — dual do static-1",
+    place: "Covers POS + consenso dual · Dispositivo Vivo",
+    truth: "0 estável ainda pode glitchar alto · Dispositivo Vivo",
+    blurb: "Lei: hazard static-0 é o problema dual de cobertura no Dispositivo Vivo.",
+  },
+  "sf.dynamic-hazard": {
+    title: "Hazard dinâmico",
+    goal: "Pulso oposto momentâneo enquanto F deveria ficar estável",
+    place: "Timing multi-caminho SOP/POS · Dispositivo Vivo",
+    truth: "F estável ainda pode blipar por corrida de caminhos · Dispositivo Vivo",
+    blurb: "Lei: hazards dinâmicos vêm de corridas multi-caminho no Dispositivo Vivo.",
+  },
+  "sf.mealy-moore": {
+    title: "Mealy vs Moore",
+    goal: "Mealy Y=f(estado,entrada); Moore Y=f(estado)",
+    place: "Equação de saída da FSM · Dispositivo Vivo",
+    truth: "Mealy pode mudar no mesmo ciclo da entrada · Dispositivo Vivo",
+    blurb: "Lei: Mealy vs Moore é contrato de timing de saída no Dispositivo Vivo.",
+  },
+  "sf.noise-fanout": {
+    title: "Margens e fanout",
+    goal: "NMH/NML e fanout limitam composição legal de módulos",
+    place: "Limiares de tensão + carga · Dispositivo Vivo",
+    truth: "NMH=VOH−VIH, NML=VIL−VOL · Dispositivo Vivo",
+    blurb: "Lei: margens de ruído e fanout decidem se módulos podem conectar no Dispositivo Vivo.",
+  },
+  "sf.branch-predict": {
+    title: "Preditor de desvio",
+    goal: "Preditores cortam CPI de hazard de controle; mispredict ainda custa bolha",
+    place: "Steer de Next-PC + tabela preditora · Dispositivo Vivo",
+    truth: "Acerto evita bolha; erro faz flush · Dispositivo Vivo",
+    blurb: "Lei: predição de desvio é profundidade de hazard de controle no Dispositivo Vivo.",
+  },
 };
 
 function withNotTipLiving(tip: NotTip, locale: LocaleId): NotTip {

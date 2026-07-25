@@ -2743,11 +2743,11 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: false,
     blueprint: {
-      prompt: "When EN=0 on a tri-state driver, what value is Y (use four-state language)? If two enabled drivers drive opposite levels onto one net, what do you read and why? Living Device stays dark on this closed-tool desk.",
+      prompt: "When EN=0 on a tri-state driver, what four-state value is Y? If two enabled drivers drive opposite levels on one net, what do you read and why? Name enable discipline as a composition contract on Living Device buses.",
       keyPhrases: ["z", "float", "high-z", "x", "fight", "contention", "enable", "tri-state", "bus"],
       minPhrases: 3,
     },
-    hint: "Disabled → Z (silence). Two opposite enables → X (fight) · Living Device.",
+    hint: "Disabled → Z (silence). Two opposite enables → X (fight/contention) · Living Device.",
         relatedIds: ["sf.open-drain", "sf.noise-fanout", "sf.voltage", "sf.ready-valid", "sf.handshake"],
     reward: "Tri-state bus discipline crystallizes",
   },
@@ -2770,7 +2770,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: false,
     blueprint: {
-      prompt: "An open-drain line idles high through a pull-up. What level do you read when no device sinks? What level when any device turns on its sink? Why is this called wired-AND? Living Device stays dark on this closed-tool desk.",
+      prompt: "An open-drain/open-collector line idles high through a pull-up. What level when no device sinks? What level when any device sinks 0? Name wired-AND / 0-dominates as shared-line composition on Living Device.",
       keyPhrases: ["pull-up", "open-drain", "open-collector", "wired-and", "idle high", "sink", "0 dominates"],
       minPhrases: 3,
     },
@@ -2797,11 +2797,11 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     ],
     requirePrediction: false,
     blueprint: {
-      prompt: "What is a static-1 hazard? Give a two-product SOP example that glitches 1→0→1 when one input changes, and name the consensus term that removes it. Living Device stays dark on this closed-tool desk.",
+      prompt: "What is a static-1 hazard? Give a two-product SOP (e.g. F=A·B + A'·C) that can glitch 1→0→1 when one input changes while F should stay 1, and name the consensus/cover term that removes it. Living Device fabric stays honest — lamps still decide after you rebuild.",
       keyPhrases: ["static-1", "glitch", "momentary", "consensus", "cover", "sop", "hazard", "product term"],
       minPhrases: 3,
     },
-    hint: "Same steady 1, brief 0 while covers hand off — add consensus term · Living Device.",
+    hint: "Same steady 1, brief 0 while covers hand off — add consensus term (e.g. B·C) · Living Device.",
         relatedIds: ["sf.kmap2", "sf.or-cover", "sf.or-static", "sf.and", "sf.gate1-boss"],
     reward: "Static-1 hazard crystallizes",
   },
@@ -2821,7 +2821,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     rows: [{ in: { A: "0" }, out: { Y: "1" } }],
     requirePrediction: false,
     blueprint: {
-      prompt: "Define noise margins NMH and NML using VOH/VIH/VIL/VOL. What does fanout mean for a gate output, and why can overloading collapse margins? Living Device stays dark on this closed-tool desk.",
+      prompt: "Define noise margins NMH and NML using VOH/VIH/VIL/VOL. What does fanout mean for a gate output, and why can legal levels still fail composition under load on Living Device?",
       keyPhrases: ["noise margin", "nmh", "nml", "vih", "vil", "voh", "vol", "fanout", "load"],
       minPhrases: 3,
     },
@@ -2850,11 +2850,11 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     relatedIds: ["sf.static-hazard", "sf.kmap2", "sf.or-cover", "sf.or-static", "sf.timing-delay"],
     blueprint: {
-      prompt: "What is a dynamic hazard? How does it differ from static-1/static-0? Give one multi-path intuition for a 0→1→0 blip while the steady function is 0. Living Device stays dark on this closed-tool desk.",
+      prompt: "What is a dynamic hazard? How does it differ from static-1/static-0? Give multi-path intuition for a 0→1→0 (or 1→0→1) blip while the steady function is constant — path races, not a wrong truth table. Living Device still decides after electives.",
       keyPhrases: ["dynamic hazard", "momentary", "static-0", "static-1", "multi-path", "glitch", "steady"],
       minPhrases: 3,
     },
-    hint: "Steady F, brief opposite pulse from path races — not just missing consensus · Living Device.",
+    hint: "Steady F, opposite pulse from multi-path timing races · Living Device.",
     reward: "Dynamic hazard crystallizes",
   },
   {
@@ -2874,11 +2874,11 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     relatedIds: ["sf.fsm-door", "sf.fsm-toggle", "sf.seq-10", "sf.traffic", "sf.edge-rise"],
     blueprint: {
-      prompt: "Define Mealy vs Moore outputs. Which can change in the same cycle as an input change? Name one glitch/timing reason you might prefer Moore. Living Device stays dark on this closed-tool desk.",
+      prompt: "Define Mealy vs Moore outputs: Y=f(state,input) vs Y=f(state). Which can change in the same cycle as an input change? Name one glitch/timing reason to prefer Moore on a Living Device FSM, and when Mealy still wins latency.",
       keyPhrases: ["mealy", "moore", "state", "input", "same cycle", "glitch", "output"],
       minPhrases: 3,
     },
-    hint: "Mealy sees input same cycle; Moore waits for state update · Living Device.",
+    hint: "Mealy same-cycle with input; Moore waits state update — output-timing contract · Living Device.",
     reward: "Mealy/Moore crystallizes",
   },
   {
@@ -2901,7 +2901,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     relatedIds: ["sf.static-hazard", "sf.dynamic-hazard", "sf.kmap2", "sf.or-cover", "sf.and"],
     blueprint: {
-      prompt: "What is a static-0 hazard? How is it dual to static-1? Name the POS/consensus intuition that removes a momentary 1 while F should stay 0. Living Device stays dark on this closed-tool desk.",
+      prompt: "What is a static-0 hazard? How is it dual to static-1 (POS vs SOP)? Name the dual consensus intuition that removes a momentary 1 while F should stay 0. Living Device fabric stays honest — rebuild on lamps after the closed-tool desk.",
       keyPhrases: ["static-0", "static-1", "glitch", "momentary", "pos", "dual", "consensus", "hazard"],
       minPhrases: 3,
     },
@@ -2926,11 +2926,11 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     requirePrediction: false,
     relatedIds: ["sf.branch-pc", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.forward-mux"],
     blueprint: {
-      prompt: "Why do control hazards stall or flush a pipeline? How does a branch predictor reduce average CPI, and what do you still pay on a mispredict? Living Device stays dark on this closed-tool desk.",
+      prompt: "Why do control hazards stall or flush a pipeline? How does a branch predictor reduce average CPI, and what do you still pay on a mispredict (redirect + bubble/flush)? Name why prediction is control-hazard depth — not magic IPC — on Living Device.",
       keyPhrases: ["control hazard", "branch", "predict", "mispredict", "cpi", "bubble", "flush", "redirect"],
       minPhrases: 3,
     },
-    hint: "Predict correct → fewer bubbles; mispredict → redirect + flush cost · Living Device.",
+    hint: "Correct predict → fewer bubbles; mispredict → redirect + flush cost · Living Device.",
     reward: "Branch-predict crystallizes",
   },
 

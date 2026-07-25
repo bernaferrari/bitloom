@@ -72,6 +72,15 @@ const ALIAS: Record<string, MissionStarterSeed> = {
   "fsm-door": "fsm-toggle",
   "or-static": "or",
   "voltage": "inverter",
+  // Specialty electives (blueprint oral) — related living boards if seed resolved
+  "tri-state": "and",
+  "open-drain": "and",
+  "noise-fanout": "inverter",
+  "static-hazard": "or-cover",
+  "static-0-hazard": "or-cover",
+  "dynamic-hazard": "or-cover",
+  "mealy-moore": "fsm-toggle",
+  "branch-predict": "branch-pc",
 };
 
 export function seedForMissionId(

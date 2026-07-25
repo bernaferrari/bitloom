@@ -28,7 +28,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "factory",
     q: "What are Living Device, Demand Dial, and Make Chip?",
-    a: "Living Device shows your board lamps as a display fabric. Demand Dial is optional pressure (empty sockets can look starved — invitation to scale, not a FOMO timer). Make Chip seals a working region into a black box; stamp width after seal once — ownership frontier. Four-state: 0/1 drive, X=fight, Z=silence still show on stamped instances — tri-state and open-drain buses keep that honesty. CMOS fight: pMOS/nMOS contention reads as X until one side wins. Static-1/static-0/dynamic hazard desks and Mealy/Moore notes stay closed-tool dark on purpose. Seal once, stamp width, then Test structure. Support FAQ · hierarchy for Make Chip guts; testStructure for Predict → Why. Law: factory is optional scale on honest lamps.",
+    a: "Living Device shows your board lamps as a display fabric. Demand Dial is optional pressure (empty sockets can look starved — invitation to scale, not a FOMO timer). Make Chip seals a working region into a stampable chip — seal once when the law held, then stamp width. Four-state 0/1/X/Z honesty still shows on stamped instances; fight→X and silence→Z stay visible on sealed pins. pMOS/nMOS guts stay inspectable inside seals when you Open chip guts. Specialty electives (hazards, tri-state/open-drain, Mealy/Moore, branch-predict) stay valid closed-tool depth before you fold hierarchy. Support FAQ · hierarchy / empty endgame. Law: factory is fabric + optional scale — lamps still decide.",
   },
   {
     id: "hierarchy",
@@ -58,7 +58,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "exam",
     q: "Exam failed on Living Device?",
-    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Architecture paths stay reachable. Closed-book / offline on purpose during the attempt — readiness, not a permanent wall. Delayed / held-out path transfer still wants Predict and a backup before OS wipes. 17+ domains map to spine labs; grey rows are curriculum ahead. Weak boolean/abstraction rows can rebuild on static-1/dynamic hazard, tri-state/open-drain, or noise-margin electives; FSM rows on Mealy/Moore; microarch rows on branch-predict — still lamp law. Support FAQ · progress for backup; pathChoice for depth after cert. Law: exam is readiness badge — lamps still teach.",
+    a: "It is a readiness badge, not a hard lock — readiness, not a permanent wall. Closed-book / offline on purpose when the board asks. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Weak-domain handoff offers a living primary plus specialty electives (static-1, dynamic hazard, tri-state, open-drain, Mealy/Moore, branch-predict) when those laws match the miss. Lab cert 17/17 unlocks architecture paths; Held-out quizzes stay offline mastery checks, not crash. Predict → Test structure still runs on lamps; blueprint desks stay closed-tool oral depth. Support FAQ · factory for optional Demand Dial pressure; softlock if fabric goes dark. Law: exam readiness is rebuild path, not a gate wall.",
   },
   {
     id: "deck",
@@ -98,14 +98,14 @@ const EN: SupportFaqItem[] = [
   {
     id: "emptyEndgame",
     q: "Spine done — now what on Living Device?",
-    a: "Teaching spine done is not the end — electives, architecture, free play, and Make Chip stamps stay open. Living Device factory still runs; Demand Dial is optional pressure / optional scale, not a fail wall. First light still enforces physics on lamps. Backup before OS wipes; electives and Make Chip keep depth open. Opens the factory — not a credits wall. Keep the ritmo with Logic craft, Ring of three, and free play after cert. Support FAQ · pathChoice for architecture depth; progress for backup; factory for seal-once stamp-width. Law: spine done opens the factory — lamps still decide.",
+    a: "Teaching spine done is not the end — electives, architecture, free play, and Make Chip stamps stay open. Specialty desks stay valid closed-tool depth: tri-state/open-drain buses, noise/fanout margins, static-1/static-0/dynamic hazards, Mealy/Moore output timing, and branch-predict control-hazard CPI. Living Device factory still runs; Demand Dial is optional pressure / optional scale, not a fail timer. Fail map weak domains hand off a living primary plus specialty electives — rebuild on lamps. Download Backup from Settings before OS wipes. Spine clear opens the factory — not a credits wall. Support FAQ · hierarchy for seal-once stamp-width. Law: empty endgame is elective depth, not a credits roll.",
   },
 ];
 
 const PT: Record<SupportFaqId, { q: string; a: string }> = {
   factory: {
     q: "O que são Dispositivo Vivo, demanda e Make Chip?",
-    a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. Seletor de demanda é pressão opcional (soquetes vazios podem parecer famintos — convite a escalar, não timer de FOMO). Make Chip sela uma região que funciona num black box; carimbe largura depois de selar uma vez — fronteira de posse. Quatro estados: drive 0/1, X=briga, Z=silêncio ainda aparecem nas instâncias carimbadas — barramentos tri-state e open-drain mantêm essa honestidade. Briga CMOS: contenção pMOS/nMOS lê X até um lado vencer. Mesas static-1/static-0/hazard dinâmico e notas Mealy/Moore ficam escuras de ferramenta fechada de propósito. Sele uma vez, carimbe largura, depois Testar estrutura. FAQ de Suporte · hierarchy para miolo do Make Chip; testStructure para Prever → Por quê?. Lei: fábrica é escala opcional em lâmpadas honestas.",
+    a: "O Dispositivo Vivo mostra as lâmpadas da sua placa como tecido de display. Seletor de demanda é pressão opcional (soquetes vazios podem parecer famintos — convite a escalar, não timer de FOMO). Make Chip sela uma região que funciona num chip carimbável — sele uma vez quando a lei segurou, depois carimbe largura. Honestidade de quatro estados 0/1/X/Z ainda aparece nas instâncias carimbadas; briga→X e silêncio→Z ficam visíveis nos pinos selados. Miolo pMOS/nMOS continua inspecionável dentro dos selos quando você Abre miolo do chip. Eletivas de especialidade (hazards, tri-state/open-drain, Mealy/Moore, branch-predict) continuam profundidade válida de ferramenta fechada antes de dobrar hierarquia. FAQ de Suporte · hierarquia / fim vazio. Lei: factory é tecido + escala opcional — lâmpadas ainda decidem.",
   },
   hierarchy: {
     q: "Hierarquia ou muro de portas planas no Dispositivo Vivo?",
@@ -129,7 +129,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   exam: {
     q: "Exame reprovado no Dispositivo Vivo?",
-    a: "É um selo de prontidão, não um bloqueio duro. Tente de novo, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo a partir do mapa de falhas, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Caminhos de arquitetura continuam alcançáveis. Closed-book / offline de propósito durante a tentativa — prontidão, não parede permanente. Transferência atrasada / held-out ainda quer Prever e um backup antes de limpeza de SO. 17+ domínios mapeiam labs do eixo; linhas cinzas são currículo à frente. Linhas fracas de boolean/abstração podem reconstruir em eletivas static-1/hazard dinâmico, tri-state/open-drain ou margem de ruído; FSM em Mealy/Moore; microarch em preditor de desvio — ainda lei das lâmpadas. FAQ de Suporte · progress para backup; pathChoice para profundidade após o cert. Lei: exame é selo de prontidão — lâmpadas ainda ensinam.",
+    a: "É um selo de prontidão, não bloqueio duro — prontidão, não muro permanente. Closed-book / offline de propósito quando a placa pedir. Tente de novo, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo no mapa de falha, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. O handoff de domínio fraco oferece um living primário mais eletivas de especialidade (static-1, hazard dinâmico, tri-state, open-drain, Mealy/Moore, branch-predict/preditor) quando essas leis batem com o erro. Cert de lab 17/17 libera caminhos de arquitetura; quizzes reservados (Held-out) ficam checagens de domínio offline, não crash. Prever → Testar estrutura ainda roda nas lâmpadas; mesas blueprint ficam profundidade oral de ferramenta fechada. FAQ de Suporte · factory para pressão opcional do Seletor de demanda; softlock se o tecido apagar. Lei: prontidão de exame é caminho de reconstrução, não muro de trava.",
   },
   deck: {
     q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
@@ -161,7 +161,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora no Dispositivo Vivo?",
-    a: "Eixo de ensino feito não é o fim — eletivas, arquitetura, jogo livre e carimbos Make Chip ficam abertos. A fábrica do Dispositivo Vivo ainda roda; Seletor de demanda é pressão opcional / escala opcional, não parede de falha. Primeira luz ainda aplica física nas lâmpadas. Backup antes de limpeza de SO; eletivas e Make Chip mantêm profundidade aberta. Abre a fábrica — não é parede de créditos. Mantenha o ritmo com Ofício lógico, Anel de três e jogo livre após o cert. FAQ de Suporte · pathChoice para profundidade de arquitetura; progress para backup; factory para selar-uma-vez carimbar-largura. Lei: eixo feito abre a fábrica — lâmpadas ainda decidem.",
+    a: "Eixo de ensino concluído não é o fim — eletivas, arquitetura, jogo livre e carimbos Make Chip ficam abertos. Mesas de especialidade continuam profundidade válida de ferramenta fechada: barramentos tri-state/open-drain, margens noise/fanout, hazards static-1/static-0/dinâmico, timing de saída Mealy/Moore e CPI de hazard de controle com branch-predict. A factory do Dispositivo Vivo ainda roda; Seletor de demanda é pressão opcional / escala opcional, não timer de falha. Domínios fracos do mapa de falha entregam um living primário mais eletivas de especialidade — reconstrua nas lâmpadas. Baixe Backup em Configurações antes de wipes do SO. Limpar o eixo abre a factory — não é muro de créditos. FAQ de Suporte · hierarquia para selar uma vez e carimbar largura. Lei: fim vazio é profundidade eletiva, não rolagem de créditos.",
   },
 };
 
