@@ -977,6 +977,7 @@ try {
     "apps/web/src/lib/rasBtbCheckpointPathContract.test.ts",
     "apps/web/src/lib/rasStoreFoundationPathContract.test.ts",
     "apps/web/src/lib/thinDomainFoundationPathContract.test.ts",
+    "apps/web/src/lib/strangerExamLawPathContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

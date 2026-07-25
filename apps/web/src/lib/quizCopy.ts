@@ -3989,7 +3989,19 @@ const PT: Record<string, string> = {
   "path.multi_cycle_exception": "Exceção multicycle path no Dispositivo Vivo: quando STA pode permitir N ciclos para um path, e que disciplina de enable ainda deve proteger estado arquitetural?",
   "path.false_path_exception": "Exceção false path no Dispositivo Vivo: por que um path estruturalmente conectado pode ser timing-false, e o que over-constrain como setup real custa?",
   "path.transmission_gate_levels": "Níveis de transmission-gate no Dispositivo Vivo: o que um TG completo passa que nMOS-only não passa, e por que body effect ainda importa no stack?",
-  "path.skid_elastic_slot": "Slot skid / elastic no Dispositivo Vivo: como um beat registrado extra preserva throughput ready/valid sob backpressure downstream?"
+  "path.skid_elastic_slot": "Slot skid / elastic no Dispositivo Vivo: como um beat registrado extra preserva throughput ready/valid sob backpressure downstream?",
+  "path.exam_transfer_loop": "Loop de transferência do exam no Dispositivo Vivo: como um path exam cronometrado falho mapeia domínios fracos para labs de rebuild e eletivas de especialidade sem hard lock?",
+  "path.gate2_optional_depth": "Profundidade opcional Gate-2 no Dispositivo Vivo: por que itens avançados de microarch/memória ficam transferência opcional após honestidade do eixo, não uma parede de softlock?",
+  "path.stranger_softlock_law": "Lei de softlock para estranhos no Dispositivo Vivo: o que tentar antes do escape de trava (Test structure, coach, FAQ de Suporte, exportar backup), e o que o escape não apaga?",
+  "path.living_device_law": "Lei do Dispositivo Vivo no Dispositivo Vivo: por que lâmpadas e física four-state decidem a verdade sobre o texto do coach, e o que Transferência completa ainda exige?",
+  "path.empty_endgame_physics": "Física de empty endgame no Dispositivo Vivo: por que free build após clear do eixo ainda exige lâmpadas honestas, e por que isso não é tela de créditos?",
+  "path.deck_softlock_same": "Mesma lei de softlock no Deck no Dispositivo Vivo: por que o layout Steam Deck muda alvos mas não a lei de softlock, o FAQ de Suporte ou a física do Dispositivo Vivo?",
+  "path.path_choice_depth": "Profundidade de path choice no Dispositivo Vivo: como escolhas de path de arquitetura aprofundam labs de factory após a cert sem substituir honestidade das lâmpadas?",
+  "path.code_is_structure_law": "Lei code-is-structure no Dispositivo Vivo: por que movimentos de pinos seguem a expressão, e que checagem de honestidade ainda roda após edits de HDL?",
+  "path.transfer_complete_optional": "Transferência completa opcional no Dispositivo Vivo: que badge de maestria Transferência completa marca, e por que fica opcional após rebuilds em labs vivos mais densos?",
+  "path.support_faq_before_escape": "FAQ de Suporte antes do escape no Dispositivo Vivo: qual ordem de softlock (exportar backup → FAQ → coach/seed → escape) mantém arquivos de circuito seguros?",
+  "path.closed_tool_not_softlock": "Mesa closed-tool não é softlock no Dispositivo Vivo: por que mesas escuras de CMOS/hazard/barramento são pressão de currículo, não motivo para apagar progresso?",
+  "path.specialty_elective_handoff": "Handoff de eletiva de especialidade no Dispositivo Vivo: como domínios fracos do exam abrem labs vivos mais densos e eletivas closed-tool sem uma segunda parede?"
 };
 
 export function quizPromptCopy(
