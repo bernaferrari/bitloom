@@ -4299,7 +4299,16 @@ const PT: Record<string, string> = {
   "path.booth_multiply_basics": "Booth multiply no Dispositivo Vivo: como a recodificação examina pares de bits para pular runs de 0/1, e o que ainda resta versus um multiplicador array shift-add simples?",
   "path.ieee754_float_basics": "Bases IEEE-754 no Dispositivo Vivo: o que significam os campos sign/exponent/mantissa, como o bias codifica o expoente, e o que NaN vs infinity ainda sinalizam?",
   "path.barrel_shifter_rotate": "Barrel shifter / rotate no Dispositivo Vivo: como uma árvore de mux em profundidade log desloca qualquer quantidade em um ciclo, e o que rotate ainda difere de shift lógico/aritmético?",
-  "path.restoring_divide_basics": "Divisão restoring no Dispositivo Vivo: como subtract-and-restore monta um bit de quociente por passo, e o que non-restoring ainda muda no ciclo de correção?"
+  "path.restoring_divide_basics": "Divisão restoring no Dispositivo Vivo: como subtract-and-restore monta um bit de quociente por passo, e o que non-restoring ainda muda no ciclo de correção?",
+  "path.riscv_pmp": "PMP RISC-V no Dispositivo Vivo: uma entrada matching nega store. Nomeie TOR vs NAPOT e a história do trap.",
+  "path.sv39_walk": "Sv39 no Dispositivo Vivo: conte níveis de VPN a partir de satp e diga quando um leaf PTE gera fault num load user.",
+  "path.rvv_vector": "RVV no Dispositivo Vivo: VL e SEW/LMUL definem lanes. Nomeie mask/tail para lanes inativas ficarem limpas.",
+  "path.debug_module": "Módulo de debug no Dispositivo Vivo: pare um hart e use comandos abstratos DMI. Por que isso não é biblioteca de breakpoint de app?",
+  "path.chisel_hdl": "Chisel no Dispositivo Vivo: generators elaboram para FIRRTL e depois Verilog. Nomeie por que parâmetros expandem antes dos gates fixarem.",
+  "path.raid_levels": "RAID no Dispositivo Vivo: contraste stripe vs mirror e como parity XOR reconstrói um disco ausente.",
+  "path.sbom_supply": "SBOM no Dispositivo Vivo: inventário mapeia CVE para versão de pacote/bitstream enviada. Nomeie proveniência.",
+  "path.wifi_ble_mac": "MAC Wi-Fi/BLE no Dispositivo Vivo: CSMA/CA e advertising BLE compartilham espectro. Nomeie limites de retries/link budget."
+
 };
 
 export function quizPromptCopy(
