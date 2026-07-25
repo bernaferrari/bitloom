@@ -964,6 +964,7 @@ try {
     "apps/web/src/lib/rvLabPathFactorySoftlockContract.test.ts",
     "apps/web/src/lib/deckStrangerDigitalPathContract.test.ts",
     "apps/web/src/lib/stageNarrativePunctuationContract.test.ts",
+    "apps/web/src/lib/stageNarrativeGate2CatalogContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",
