@@ -1007,6 +1007,7 @@ try {
     "apps/web/src/lib/hostFabricSocBlueprintLabsContract.test.ts",
     "apps/web/src/lib/advancedPlatformBlueprintLabsContract.test.ts",
     "apps/web/src/lib/infraPlatformBlueprintLabsContract.test.ts",
+    "apps/web/src/lib/formalToolingBlueprintLabsContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

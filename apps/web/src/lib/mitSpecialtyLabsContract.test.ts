@@ -77,6 +77,14 @@ const SPECIALTY = [
   "sf.linker-elf",
   "sf.hypervisor-vm",
   "sf.frac-pll",
+  "sf.formal-bmc",
+  "sf.openroad-flow",
+  "sf.dvfs-island",
+  "sf.sar-dac",
+  "sf.rtos-task",
+  "sf.yosys-fpga",
+  "sf.canfd-lin",
+  "sf.gpio-irq",
   "sf.branch-predict",
 ] as const;
 

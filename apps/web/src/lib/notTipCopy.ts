@@ -1023,6 +1023,63 @@ const PT: Record<string, TipFields> = {
     truth: "Spurs trocam com resolução · Dispositivo Vivo",
     blurb: "Lei: PLL frac-N é profundidade de clock de precisão no Dispositivo Vivo.",
   },
+  "sf.formal-bmc": {
+    title: "BMC formal",
+    goal: "Unroll k; SAT acha CEX em waveform",
+    place: "Prova, não só testes · Dispositivo Vivo",
+    truth: "CEX vira wave de debug · Dispositivo Vivo",
+    blurb: "Lei: BMC formal é profundidade de verificação exaustiva limitada no Dispositivo Vivo.",
+  },
+  "sf.openroad-flow": {
+    title: "Fluxo OpenROAD",
+    goal: "Synth→place→CTS→route; função antes de DRC",
+    place: "RTL rumo ao silício · Dispositivo Vivo",
+    truth: "Violação de timing força redesign · Dispositivo Vivo",
+    blurb: "Lei: fluxo ASIC aberto é realização física após prova no Dispositivo Vivo.",
+  },
+  "sf.dvfs-island": {
+    title: "Ilha DVFS",
+    goal: "Escale V/f; shifters nas fronteiras",
+    place: "Energia vs velocidade · Dispositivo Vivo",
+    truth: "Isolation protege cruzamentos · Dispositivo Vivo",
+    blurb: "Lei: DVFS é profundidade de gestão de energia no Dispositivo Vivo.",
+  },
+  "sf.sar-dac": {
+    title: "SAR ADC e DAC",
+    goal: "Trials de bit vs DAC; hold tem que ficar plano",
+    place: "Números analógicos · Dispositivo Vivo",
+    truth: "Droop corrompe códigos · Dispositivo Vivo",
+    blurb: "Lei: SAR/DAC é profundidade de conversão no Dispositivo Vivo.",
+  },
+  "sf.rtos-task": {
+    title: "Tasks RTOS",
+    goal: "Schedule por prioridade; ISR curta + defer",
+    place: "Concorrência de firmware · Dispositivo Vivo",
+    truth: "Critical sections protegem shares · Dispositivo Vivo",
+    blurb: "Lei: RTOS é profundidade de firmware concorrente no Dispositivo Vivo.",
+  },
+  "sf.yosys-fpga": {
+    title: "Fluxo Yosys FPGA",
+    goal: "Synth→map→P&R; corrija timing depois da função",
+    place: "Compile FPGA aberto · Dispositivo Vivo",
+    truth: "Reports de Fmax gateiam o bitstream · Dispositivo Vivo",
+    blurb: "Lei: fluxo FPGA aberto é implementação após prova no Dispositivo Vivo.",
+  },
+  "sf.canfd-lin": {
+    title: "CAN-FD e LIN",
+    goal: "FD acelera data phase; LIN é master-scheduled",
+    place: "Barramentos automotivos · Dispositivo Vivo",
+    truth: "Tratamento de erro ainda é exigido · Dispositivo Vivo",
+    blurb: "Lei: CAN-FD/LIN são profundidade de interconnect veicular no Dispositivo Vivo.",
+  },
+  "sf.gpio-irq": {
+    title: "IRQ GPIO",
+    goal: "Sense+mask+clear; sync pinos async",
+    place: "Eventos de pino para a CPU · Dispositivo Vivo",
+    truth: "Debounce antes do NVIC · Dispositivo Vivo",
+    blurb: "Lei: IRQ GPIO é profundidade de atenção a eventos de pad no Dispositivo Vivo.",
+  },
+
 
 
 

@@ -1383,5 +1383,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.formal-bmc") {
+    return {
+      title: "Formal BMC",
+      missionId,
+      goal: "Unroll k; SAT finds CEX waveforms",
+      place: "Proof not just tests · Living Device",
+      truth: "CEX becomes a debug wave · Living Device",
+      blurb: "Law: formal BMC is exhaustive-bounded verification depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.openroad-flow") {
+    return {
+      title: "OpenROAD flow",
+      missionId,
+      goal: "Synth→place→CTS→route; function before DRC",
+      place: "RTL toward silicon · Living Device",
+      truth: "Timing violations force redesign · Living Device",
+      blurb: "Law: open ASIC flow is physical realization after Living Device proof.",
+    };
+  }
+  if (missionId === "sf.dvfs-island") {
+    return {
+      title: "DVFS island",
+      missionId,
+      goal: "Scale V/f; shifters at boundaries",
+      place: "Energy vs speed · Living Device",
+      truth: "Isolation protects crossings · Living Device",
+      blurb: "Law: DVFS is energy management depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.sar-dac") {
+    return {
+      title: "SAR ADC and DAC",
+      missionId,
+      goal: "Bit trials vs DAC; hold must stay flat",
+      place: "Analog numbers · Living Device",
+      truth: "Droop corrupts codes · Living Device",
+      blurb: "Law: SAR/DAC is conversion depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.rtos-task") {
+    return {
+      title: "RTOS tasks",
+      missionId,
+      goal: "Priority schedule; short ISR + defer",
+      place: "Firmware concurrency · Living Device",
+      truth: "Critical sections protect shares · Living Device",
+      blurb: "Law: RTOS is concurrent firmware depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.yosys-fpga") {
+    return {
+      title: "Yosys FPGA flow",
+      missionId,
+      goal: "Synth→map→P&R; fix timing after function",
+      place: "Open FPGA compile · Living Device",
+      truth: "Fmax reports gate the bitstream · Living Device",
+      blurb: "Law: open FPGA flow is implementation after Living Device proof.",
+    };
+  }
+  if (missionId === "sf.canfd-lin") {
+    return {
+      title: "CAN-FD and LIN",
+      missionId,
+      goal: "FD speeds data phase; LIN is master-scheduled",
+      place: "Automotive buses · Living Device",
+      truth: "Error handling still required · Living Device",
+      blurb: "Law: CAN-FD/LIN are vehicle interconnect depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.gpio-irq") {
+    return {
+      title: "GPIO IRQ",
+      missionId,
+      goal: "Sense+mask+clear; sync async pins",
+      place: "Pin events to CPU · Living Device",
+      truth: "Debounce before NVIC · Living Device",
+      blurb: "Law: GPIO IRQ is pad-event attention depth on Living Device.",
+    };
+  }
+
   return null;
 }

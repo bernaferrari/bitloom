@@ -158,6 +158,15 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.linker-elf": {"prompt": "Linker/ELF: o que .text/.data/.bss significam, o que é uma relocation, e que entry point ainda inicia a imagem no Dispositivo Vivo?", "hint": "Seções + relocs; e_entry inicia · Dispositivo Vivo."},
   "sf.hypervisor-vm": {"prompt": "Hypervisor: o que torna uma instrução sensível o bastante para VM-exit, e o que a tradução stage-2 ainda protege quando um guest anda as próprias page tables no Dispositivo Vivo?", "hint": "Ops sensíveis saem; S2 traduz PA do guest · Dispositivo Vivo."},
   "sf.frac-pll": {"prompt": "PLL fractional-N: como modular o divider gera razões de multiply não inteiras, e que jitter/spurs ainda limitam clocks limpos no Dispositivo Vivo?", "hint": "Module N para passos finos; cuide do jitter · Dispositivo Vivo."},
+  "sf.formal-bmc": {"prompt": "BMC: o que significa unrolling limitado, o que SAT/SMT decide, e como um counterexample ainda mapeia para um trace de debug no Dispositivo Vivo?", "hint": "Unroll k; SAT acha CEX em waveform · Dispositivo Vivo."},
+  "sf.openroad-flow": {"prompt": "Fluxo estilo OpenROAD: ordene synth, place, CTS e route. O que uma violação de timing ainda força você a mudar, e por que as leis funcionais do Dispositivo Vivo têm que passar antes de caçar DRC no silício?", "hint": "Synth→place→CTS→route; função antes de DRC · Dispositivo Vivo."},
+  "sf.dvfs-island": {"prompt": "DVFS: o que acontece com delay e energia quando VDD cai, e por que level shifters/isolation ainda importam nas fronteiras de ilha no Dispositivo Vivo?", "hint": "V menor atrasa gates; shifters nas fronteiras · Dispositivo Vivo."},
+  "sf.sar-dac": {"prompt": "SAR ADC: como binary search usa DAC+comparador a cada bit? Que problema de aperture/hold ainda corrompe códigos se o capacitor de sample droopa no Dispositivo Vivo?", "hint": "Trials de bit vs DAC; hold tem que ficar plano · Dispositivo Vivo."},
+  "sf.rtos-task": {"prompt": "RTOS: o que a preempção por prioridade muda versus um superloop, e por que ISRs devem ser curtas com trabalho deferido no firmware do Dispositivo Vivo?", "hint": "Schedule por prioridade; ISR curta + defer · Dispositivo Vivo."},
+  "sf.yosys-fpga": {"prompt": "Fluxo FPGA classe Yosys/nextpnr: o que o techmap para LUTs muda, e o que um report de Fmax falho ainda força você a reescrever antes do bitstream no RTL provado no Dispositivo Vivo?", "hint": "Synth→map→P&R; corrija timing depois da função · Dispositivo Vivo."},
+  "sf.canfd-lin": {"prompt": "CAN-FD vs CAN clássico: o que fica flexível depois da arbitragem? LIN: por que um schedule de master é natural num bus single-wire de baixo custo no Dispositivo Vivo?", "hint": "FD acelera data phase; LIN é master-scheduled · Dispositivo Vivo."},
+  "sf.gpio-irq": {"prompt": "IRQ GPIO: o que sense de subida/descida, mask e clear fazem cada um? Por que sincronizar/debounce antes do NVIC/CPU ver o interrupt no Dispositivo Vivo?", "hint": "Sense+mask+clear; sync pinos async · Dispositivo Vivo."},
+
 
 
 

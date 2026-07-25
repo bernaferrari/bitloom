@@ -326,6 +326,77 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["code_is_structure"];
     case "sf.frac-pll":
       return ["bus_discipline"];
+
+    case "sf.or-static":
+    case "sf.or-cover":
+      return ["both_agree"];
+    case "sf.full-add":
+    case "sf.cmp-eq":
+    case "sf.cmp-gt":
+    case "sf.cla-idea":
+      return ["adder_chain"];
+    case "sf.shift-reg":
+    case "sf.shift2":
+    case "sf.jk-ff":
+    case "sf.sr-nor":
+    case "sf.reg-hold":
+    case "sf.counter2":
+      return ["counter_nibble"];
+    case "sf.fsm-door":
+    case "sf.seq-10":
+    case "sf.traffic":
+    case "sf.gray2":
+      return ["fsm_pulse"];
+    case "sf.forward-mux":
+    case "sf.load-use-stall":
+    case "sf.stall-tax":
+    case "sf.pipe-hazard":
+    case "sf.path-synth":
+    case "sf.wb-mux":
+      return ["alu_muxer"];
+    case "sf.ready-valid":
+    case "sf.handshake":
+      return ["handshake_pro"];
+    case "sf.two-ff":
+    case "sf.meta-sync":
+    case "sf.setup-live":
+    case "sf.setup-hold":
+    case "sf.timing-delay":
+    case "sf.edge-rise":
+      return ["meta_mind"];
+    case "sf.tag-hit":
+    case "sf.mem-bit":
+    case "sf.rom-lut":
+      return ["cache_sense"];
+    case "sf.voltage":
+      return ["bus_discipline"];
+    case "sf.alu-w4":
+    case "sf.alu-w8":
+    case "sf.add-w4":
+    case "sf.reg-w4":
+      return ["width_nibble"];
+    case "sf.rv32i-build":
+    case "sf.rv-decode":
+      return ["rv_builder"];
+    case "sf.dec24":
+    case "sf.pri-enc":
+      return ["pla_cover"];
+
+    case "sf.formal-bmc":
+    case "sf.openroad-flow":
+    case "sf.yosys-fpga":
+      return ["code_is_structure"];
+    case "sf.dvfs-island":
+    case "sf.clock-power-gate":
+      return ["cmos_opened"];
+    case "sf.sar-dac":
+    case "sf.gpio-irq":
+    case "sf.frac-pll":
+      return ["bus_discipline"];
+    case "sf.rtos-task":
+      return ["datapath_cartographer"];
+    case "sf.canfd-lin":
+      return ["handshake_pro"];
 default:
       return [];
   }

@@ -145,6 +145,14 @@ const EN: Record<string, string> = {
   "sf.linker-elf": "Explain linker and ELF · Living Device",
   "sf.hypervisor-vm": "Explain hypervisor VM · Living Device",
   "sf.frac-pll": "Explain fractional PLL · Living Device",
+  "sf.formal-bmc": "Explain formal BMC · Living Device",
+  "sf.openroad-flow": "Explain OpenROAD flow · Living Device",
+  "sf.dvfs-island": "Explain DVFS island · Living Device",
+  "sf.sar-dac": "Explain SAR ADC and DAC · Living Device",
+  "sf.rtos-task": "Explain RTOS tasks · Living Device",
+  "sf.yosys-fpga": "Explain Yosys FPGA flow · Living Device",
+  "sf.canfd-lin": "Explain CAN-FD and LIN · Living Device",
+  "sf.gpio-irq": "Explain GPIO IRQ · Living Device",
 
 };
 
@@ -292,6 +300,14 @@ const PT: Record<string, string> = {
   "sf.linker-elf": "Explique linker and ELF · Dispositivo Vivo",
   "sf.hypervisor-vm": "Explique hypervisor VM · Dispositivo Vivo",
   "sf.frac-pll": "Explique fractional PLL · Dispositivo Vivo",
+  "sf.formal-bmc": "Explique formal BMC · Dispositivo Vivo",
+  "sf.openroad-flow": "Explique OpenROAD flow · Dispositivo Vivo",
+  "sf.dvfs-island": "Explique DVFS island · Dispositivo Vivo",
+  "sf.sar-dac": "Explique SAR ADC and DAC · Dispositivo Vivo",
+  "sf.rtos-task": "Explique RTOS tasks · Dispositivo Vivo",
+  "sf.yosys-fpga": "Explique Yosys FPGA flow · Dispositivo Vivo",
+  "sf.canfd-lin": "Explique CAN-FD and LIN · Dispositivo Vivo",
+  "sf.gpio-irq": "Explique GPIO IRQ · Dispositivo Vivo",
 
 };
 
@@ -456,6 +472,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.linker-elf": "Linker and ELF",
   "sf.hypervisor-vm": "Hypervisor VM",
   "sf.frac-pll": "Fractional PLL",
+  "sf.formal-bmc": "Formal BMC",
+  "sf.openroad-flow": "OpenROAD flow",
+  "sf.dvfs-island": "DVFS island",
+  "sf.sar-dac": "SAR ADC and DAC",
+  "sf.rtos-task": "RTOS tasks",
+  "sf.yosys-fpga": "Yosys FPGA flow",
+  "sf.canfd-lin": "CAN-FD and LIN",
+  "sf.gpio-irq": "GPIO IRQ",
 
 };
 
@@ -603,6 +627,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.linker-elf": "Linker e ELF",
   "sf.hypervisor-vm": "VM hypervisor",
   "sf.frac-pll": "PLL fracionário",
+  "sf.formal-bmc": "BMC formal",
+  "sf.openroad-flow": "Fluxo OpenROAD",
+  "sf.dvfs-island": "Ilha DVFS",
+  "sf.sar-dac": "SAR ADC e DAC",
+  "sf.rtos-task": "Tasks RTOS",
+  "sf.yosys-fpga": "Fluxo Yosys FPGA",
+  "sf.canfd-lin": "CAN-FD e LIN",
+  "sf.gpio-irq": "IRQ GPIO",
 
 };
 
