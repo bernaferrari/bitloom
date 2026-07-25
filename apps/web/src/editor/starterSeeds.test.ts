@@ -29,6 +29,16 @@ describe("starterSeeds module", () => {
     expect(boss).not.toMatch(/addWire/);
   });
 
+  it("living tagway/tlbms/pfault/ras/fence/zdet/keeper seeds are I/O-only", () => {
+    for (const kind of ["tag-way", "tlb-ms", "pfault", "ras-pu", "ras-po", "fence-i", "z-det", "keeper"] as const) {
+      const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
+      expect(block, kind).toMatch(/C-INPUT|C-LED/);
+      expect(block, kind).toMatch(/armPlaceType/);
+      expect(block, kind).not.toMatch(/addWire/);
+      expect(block, kind).toMatch(/Living Device/);
+    }
+  });
+
   it("living qspi/i2s/uartsp/wfi/cause/mip/andred/pwmdy seeds are I/O-only", () => {
     for (const kind of ["qspi-cs", "i2s-lr", "uart-sp", "wfi-wt", "cause-c", "mip-bit", "and-red", "pwm-dy"] as const) {
       const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";

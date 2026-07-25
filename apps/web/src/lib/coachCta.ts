@@ -338,6 +338,14 @@ const EN: Record<string, string> = {
   "sf.mip-bit": "Build MIP fire · Living Device",
   "sf.and-red": "Build AND-reduce · Living Device",
   "sf.pwm-dy": "Build PWM duty compare · Living Device",
+  "sf.tag-way": "Build set-assoc way hit · Living Device",
+  "sf.tlb-ms": "Build TLB miss walk · Living Device",
+  "sf.pfault": "Build page-fault gate · Living Device",
+  "sf.ras-pu": "Build RAS push · Living Device",
+  "sf.ras-po": "Build RAS pop · Living Device",
+  "sf.fence-i": "Build FENCE.I flush · Living Device",
+  "sf.z-det": "Build bus Z detect · Living Device",
+  "sf.keeper": "Build weak keeper · Living Device",
 
 };
 
@@ -678,6 +686,14 @@ const PT: Record<string, string> = {
   "sf.mip-bit": "Monte fire MIP · Dispositivo Vivo",
   "sf.and-red": "Monte AND-reduce · Dispositivo Vivo",
   "sf.pwm-dy": "Monte compare de duty PWM · Dispositivo Vivo",
+  "sf.tag-way": "Monte hit de way set-assoc · Dispositivo Vivo",
+  "sf.tlb-ms": "Monte miss walk de TLB · Dispositivo Vivo",
+  "sf.pfault": "Monte gate de page-fault · Dispositivo Vivo",
+  "sf.ras-pu": "Monte push RAS · Dispositivo Vivo",
+  "sf.ras-po": "Monte pop RAS · Dispositivo Vivo",
+  "sf.fence-i": "Monte flush FENCE.I · Dispositivo Vivo",
+  "sf.z-det": "Monte detect Z de bus · Dispositivo Vivo",
+  "sf.keeper": "Monte keeper fraco · Dispositivo Vivo",
 
 };
 
@@ -1035,6 +1051,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.mip-bit": "MIP pending enable",
   "sf.and-red": "AND-reduction all",
   "sf.pwm-dy": "PWM duty compare",
+  "sf.tag-way": "Set-assoc way OR",
+  "sf.tlb-ms": "TLB miss walk",
+  "sf.pfault": "Page-fault on invalid",
+  "sf.ras-pu": "RAS push on call",
+  "sf.ras-po": "RAS pop on return",
+  "sf.fence-i": "FENCE.I fetch flush",
+  "sf.z-det": "Bus Z detect",
+  "sf.keeper": "Weak keeper hold",
 
 };
 
@@ -1375,6 +1399,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.mip-bit": "Enable de pending MIP",
   "sf.and-red": "AND-reducao all",
   "sf.pwm-dy": "Compare de duty PWM",
+  "sf.tag-way": "OR de way set-assoc",
+  "sf.tlb-ms": "Walk de miss TLB",
+  "sf.pfault": "Page-fault em invalid",
+  "sf.ras-pu": "Push RAS em call",
+  "sf.ras-po": "Pop RAS em return",
+  "sf.fence-i": "Flush FENCE.I de fetch",
+  "sf.z-det": "Detect Z de bus",
+  "sf.keeper": "Hold de keeper fraco",
 
 };
 

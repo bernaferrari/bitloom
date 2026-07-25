@@ -7166,7 +7166,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.qspi_cs",
     prompt: "QSPI CS on Living Device: ACTIVE=¬CSn∧CMD. Name multi-IO CS share.",
@@ -7174,7 +7174,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.i2s_lr",
     prompt: "I2S LR on Living Device: L/R from LRCK∧V. Name BCLK bit clock role.",
@@ -7182,7 +7182,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.uart_sp",
     prompt: "UART stop on Living Device: LAST∧RX. Name framing error on low stop.",
@@ -7190,7 +7190,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.wfi_wt",
     prompt: "WFI on Living Device: WAKE=WFI∧IRQ. Name MIE still gating wake.",
@@ -7198,7 +7198,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.cause_c",
     prompt: "Cause INT on Living Device: IRQ∧TRAP. Name interrupt vs exception.",
@@ -7206,7 +7206,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.mip_bit",
     prompt: "MIP fire on Living Device: PEND∧EN. Name mip meets mie bit.",
@@ -7214,7 +7214,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.and_red",
     prompt: "AND-reduce on Living Device: ALL=A0∧A1. Name mask all-ones check.",
@@ -7222,11 +7222,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.pwm_dy",
     prompt: "PWM duty on Living Device: HI=DUTY∧¬CNT. Name count-below-duty window.",
     keyPhrases: ["pwm", "duty", "counter", "compare", "high", "period", "setpoint"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.tag_way",
+    prompt: "Way OR on Living Device: HIT=W0∨W1. Name set-assoc any-way hit.",
+    keyPhrases: ["set associative", "way", "hit", "tag", "or", "cache", "match"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.tlb_ms",
+    prompt: "TLB miss on Living Device: ¬HIT∧WALK. Name walker fill path.",
+    keyPhrases: ["tlb", "miss", "walk", "hit", "page table", "fill", "translate"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.pfault",
+    prompt: "Page fault on Living Device: ACC∧¬V. Name invalid PTE trap.",
+    keyPhrases: ["page fault", "invalid", "pte", "access", "valid", "trap", "permission"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.ras_pu",
+    prompt: "RAS push on Living Device: CALL∧LINK. Name return-stack depth risk.",
+    keyPhrases: ["ras", "push", "call", "link", "return", "stack", "jal"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.ras_po",
+    prompt: "RAS pop on Living Device: RET∧NZ. Name nonempty stack check.",
+    keyPhrases: ["ras", "pop", "return", "stack", "nonempty", "predict", "ret"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.fence_i",
+    prompt: "FENCE.I on Living Device: FENCE∧I. Name fetch sees new stores.",
+    keyPhrases: ["fence", "instruction", "flush", "icache", "self modify", "fetch", "sync"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.z_det",
+    prompt: "Z detect on Living Device: ¬OE∨¬DRV. Name floating bus case.",
+    keyPhrases: ["z", "float", "oe", "drive", "tri-state", "bus", "hi-z"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.keeper",
+    prompt: "Keeper on Living Device: DRV overrides HOLD. Name weak retain role.",
+    keyPhrases: ["keeper", "hold", "weak", "dynamic", "retain", "drive", "leakage"],
     minPhrases: 3,
     difficulty: 2,
   }

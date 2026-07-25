@@ -1099,6 +1099,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "tag-way") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "W0" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 240 }, { label: "W1" });
+    placeComponent(binding, "C-LED", { x: 660, y: 180 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Tag way — HIT=W0∨W1 any way matches · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tlb-ms") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HIT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WALK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MISS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TLB miss — MISS=¬HIT∧WALK start page walk · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pfault") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "V" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ACC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PF" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Page fault — PF=ACC∧¬V access to invalid PTE · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ras-pu") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CALL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LINK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PUSH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RAS push — PUSH=CALL∧LINK return address stack · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ras-po") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RET" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NZ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "POP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RAS pop — POP=RET∧NZ nonempty return stack · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fence-i") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FENCE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "I" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FLUSH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("FENCE.I — FLUSH=FENCE∧I invalidate instruction fetch · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "z-det") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DRV" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Z" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Z detect — Z=¬OE∨¬DRV bus not driven · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "keeper") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DRV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HOLD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Q" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Keeper — Q follows DRV else HOLD weak retain · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-MUX2");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

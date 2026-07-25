@@ -726,6 +726,20 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["datapath_cartographer"];
     case "sf.and-red":
       return ["both_agree"];
+
+    case "sf.tag-way":
+    case "sf.tlb-ms":
+    case "sf.pfault":
+      return ["cache_sense"];
+    case "sf.ras-pu":
+    case "sf.ras-po":
+      return ["predict_ctrl"];
+    case "sf.fence-i":
+      return ["datapath_cartographer"];
+    case "sf.z-det":
+      return ["bus_discipline"];
+    case "sf.keeper":
+      return ["cmos_opened"];
 default:
       return [];
   }

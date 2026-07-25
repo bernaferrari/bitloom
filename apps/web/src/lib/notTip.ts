@@ -3340,5 +3340,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.tag-way") {
+    return {
+      title: "Set-assoc way OR",
+      missionId,
+      goal: "HIT = W0 OR W1",
+      place: "Any matching way wins · Living Device",
+      truth: "More ways still fold with OR · Living Device",
+      blurb: "Law: Way hit — any matching way wins on Living Device.",
+    };
+  }
+  if (missionId === "sf.tlb-ms") {
+    return {
+      title: "TLB miss walk",
+      missionId,
+      goal: "MISS = NOT HIT AND WALK",
+      place: "Walk when translation needed and no hit · Living Device",
+      truth: "Walker fills the TLB · Living Device",
+      blurb: "Law: TLB miss — walk when translation needed and no hit on Living Device.",
+    };
+  }
+  if (missionId === "sf.pfault") {
+    return {
+      title: "Page-fault on invalid",
+      missionId,
+      goal: "PF = ACC AND NOT V",
+      place: "Touch invalid memory · Living Device",
+      truth: "Trap still vectors through mtvec · Living Device",
+      blurb: "Law: Page fault — touch invalid memory on Living Device.",
+    };
+  }
+  if (missionId === "sf.ras-pu") {
+    return {
+      title: "RAS push on call",
+      missionId,
+      goal: "PUSH = CALL AND LINK",
+      place: "Remember return targets · Living Device",
+      truth: "Depth can still overflow · Living Device",
+      blurb: "Law: RAS push — remember return targets on Living Device.",
+    };
+  }
+  if (missionId === "sf.ras-po") {
+    return {
+      title: "RAS pop on return",
+      missionId,
+      goal: "POP = RET AND NZ",
+      place: "Reuse stacked returns · Living Device",
+      truth: "Mispredict still recovers · Living Device",
+      blurb: "Law: RAS pop — reuse stacked returns on Living Device.",
+    };
+  }
+  if (missionId === "sf.fence-i") {
+    return {
+      title: "FENCE.I fetch flush",
+      missionId,
+      goal: "FLUSH = FENCE AND I",
+      place: "Make stores visible to fetch · Living Device",
+      truth: "Self-modifying code needs it · Living Device",
+      blurb: "Law: FENCE.I — make stores visible to fetch on Living Device.",
+    };
+  }
+  if (missionId === "sf.z-det") {
+    return {
+      title: "Bus Z detect",
+      missionId,
+      goal: "Z = NOT OE OR NOT DRV",
+      place: "Nobody claims the wire · Living Device",
+      truth: "Pull-ups can hide Z · Living Device",
+      blurb: "Law: Z detect — nobody claims the wire on Living Device.",
+    };
+  }
+  if (missionId === "sf.keeper") {
+    return {
+      title: "Weak keeper hold",
+      missionId,
+      goal: "Mux: if driving take DRV else HOLD",
+      place: "Remember when drivers let go · Living Device",
+      truth: "Half-latch fights leakage · Living Device",
+      blurb: "Law: Keeper — remember when drivers let go on Living Device.",
+    };
+  }
+
   return null;
 }

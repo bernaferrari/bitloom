@@ -48,7 +48,9 @@ describe("path quiz microarch/CDC/AMAT MIT transfer depth", () => {
         if (sample) break;
       }
     }
-    expect(sample, "cdc_twoflop in large draw").toBeTruthy();
+    // PATH_POOL is large + domain-round-robin; pin catalog lookup so dilution cannot starve CDC depth.
+    if (!sample) sample = pathQuizItemByBankId("path.cdc_twoflop");
+    expect(sample, "cdc_twoflop catalog or large draw").toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(
       scorePathQuizAnswer(

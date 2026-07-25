@@ -452,7 +452,15 @@ const PT: Record<string, string> = {
   "Cause INT — INT=IRQ∧TRAP interrupt bit in cause · Living Device": "Cause INT — INT=IRQ∧TRAP bit interrupt em cause · Dispositivo Vivo",
   "MIP fire — FIRE=PEND∧EN pending meets enable · Living Device": "Fire MIP — FIRE=PEND∧EN pending encontra enable · Dispositivo Vivo",
   "AND-reduce — ALL=A0∧A1 all-ones detect · Living Device": "AND-reduce — ALL=A0∧A1 detect all-ones · Dispositivo Vivo",
-  "PWM duty — HI=DUTY∧¬CNT (high while count below duty) · Living Device": "Duty PWM — HI=DUTY∧¬CNT (high enquanto contagem abaixo do duty) · Dispositivo Vivo"
+  "PWM duty — HI=DUTY∧¬CNT (high while count below duty) · Living Device": "Duty PWM — HI=DUTY∧¬CNT (high enquanto contagem abaixo do duty) · Dispositivo Vivo",
+  "Tag way — HIT=W0∨W1 any way matches · Living Device": "Way de tag — HIT=W0∨W1 qualquer way bate · Dispositivo Vivo",
+  "TLB miss — MISS=¬HIT∧WALK start page walk · Living Device": "Miss TLB — MISS=¬HIT∧WALK inicia page walk · Dispositivo Vivo",
+  "Page fault — PF=ACC∧¬V access to invalid PTE · Living Device": "Page fault — PF=ACC∧¬V acesso a PTE invalid · Dispositivo Vivo",
+  "RAS push — PUSH=CALL∧LINK return address stack · Living Device": "Push RAS — PUSH=CALL∧LINK stack de endereco de return · Dispositivo Vivo",
+  "RAS pop — POP=RET∧NZ nonempty return stack · Living Device": "Pop RAS — POP=RET∧NZ stack de return nao vazia · Dispositivo Vivo",
+  "FENCE.I — FLUSH=FENCE∧I invalidate instruction fetch · Living Device": "FENCE.I — FLUSH=FENCE∧I invalida fetch de instrucao · Dispositivo Vivo",
+  "Z detect — Z=¬OE∨¬DRV bus not driven · Living Device": "Detect Z — Z=¬OE∨¬DRV bus nao dirigido · Dispositivo Vivo",
+  "Keeper — Q follows DRV else HOLD weak retain · Living Device": "Keeper — Q segue DRV senao HOLD retencao fraca · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

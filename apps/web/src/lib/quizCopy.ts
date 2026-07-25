@@ -4032,7 +4032,15 @@ const PT: Record<string, string> = {
   "path.cause_c": "Cause INT no Dispositivo Vivo: IRQ∧TRAP. Nomeie interrupt vs exception.",
   "path.mip_bit": "Fire MIP no Dispositivo Vivo: PEND∧EN. Nomeie mip encontra bit mie.",
   "path.and_red": "AND-reduce no Dispositivo Vivo: ALL=A0∧A1. Nomeie check de mask all-ones.",
-  "path.pwm_dy": "Duty PWM no Dispositivo Vivo: HI=DUTY∧¬CNT. Nomeie janela contagem abaixo do duty."
+  "path.pwm_dy": "Duty PWM no Dispositivo Vivo: HI=DUTY∧¬CNT. Nomeie janela contagem abaixo do duty.",
+  "path.tag_way": "Way OR no Dispositivo Vivo: HIT=W0∨W1. Nomeie hit any-way set-assoc.",
+  "path.tlb_ms": "Miss TLB no Dispositivo Vivo: ¬HIT∧WALK. Nomeie caminho de fill do walker.",
+  "path.pfault": "Page fault no Dispositivo Vivo: ACC∧¬V. Nomeie trap de PTE invalid.",
+  "path.ras_pu": "Push RAS no Dispositivo Vivo: CALL∧LINK. Nomeie risco de profundidade da stack.",
+  "path.ras_po": "Pop RAS no Dispositivo Vivo: RET∧NZ. Nomeie check de stack nao vazia.",
+  "path.fence_i": "FENCE.I no Dispositivo Vivo: FENCE∧I. Nomeie fetch ver stores novos.",
+  "path.z_det": "Detect Z no Dispositivo Vivo: ¬OE∨¬DRV. Nomeie caso de bus flutuante.",
+  "path.keeper": "Keeper no Dispositivo Vivo: DRV sobrescreve HOLD. Nomeie papel de retencao fraca."
 };
 
 
