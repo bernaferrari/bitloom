@@ -3635,7 +3635,13 @@ const PT: Record<string, string> = {
   "path.tomasulo_tag": "Rename por tag Tomasulo no Dispositivo Vivo: como tags de reservation station removem dependência de nome WAW/WAR sem esperar o banco de registradores?",
   "path.mesi_intro": "Intro MESI no Dispositivo Vivo: o que Modified/Exclusive/Shared/Invalid significam para uma linha de cache, e por que writeback é preciso em Modified?",
   "path.tlb_page": "TLB vs page table no Dispositivo Vivo: o que um hit de TLB evita, e o que deve acontecer num miss de TLB antes do acesso ao cache de dados?",
-  "path.exception_epc": "Exception/EPC no Dispositivo Vivo: o que é salvo para o handler retomar, e por que isso difere de um branch comum?"
+  "path.exception_epc": "Exception/EPC no Dispositivo Vivo: o que é salvo para o handler retomar, e por que isso difere de um branch comum?",
+  "path.set_assoc_am": "AMAT set-associative no Dispositivo Vivo: como tamanho de conjunto, taxa de miss e penalidade trocam frente a fully associative e direct-mapped?",
+  "path.write_policy": "Write-through vs write-back no Dispositivo Vivo: qual precisa de dirty bit, e quando write-allocate muda o caminho de miss?",
+  "path.page_fault": "Page fault no Dispositivo Vivo: o que o SO restaura depois de um miss de TLB andar até um PTE inválido, e por que isso é mais lento que miss de cache?",
+  "path.harvard_vs_vn": "Harvard vs von Neumann no Dispositivo Vivo: que acesso concorrente um caminho I/D separado habilita que um barramento unificado não habilita?",
+  "path.btb_ras": "BTB e RAS no Dispositivo Vivo: o que um branch-target buffer guarda em cache, e por que uma return-address stack ajuda pares call/return além de um BTB simples?",
+  "path.ooo_rob": "ROB out-of-order no Dispositivo Vivo: o que um reorder buffer comita em ordem de programa, e como isso permite exceptions precisas após execute especulativo?"
 };
 
 export function quizPromptCopy(

@@ -940,6 +940,7 @@ try {
     "apps/web/src/lib/stageCrossLinkBranchHoldQuizContract.test.ts",
     "apps/web/src/lib/advancedArchPathQuizContract.test.ts",
     "apps/web/src/lib/advancedArchFaqStoreContract.test.ts",
+    "apps/web/src/lib/memoryIsaPathQuizContract.test.ts",
     "apps/web/src/lib/specialtyBlueprintFreepassContract.test.ts",
     "apps/web/src/lib/storeSpecialtyElectivePitchContract.test.ts",
     "apps/web/src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",

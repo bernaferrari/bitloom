@@ -516,6 +516,56 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 3,
   },
 
+
+  {
+    domainId: "memory_systems",
+    bankId: "path.set_assoc_am",
+    prompt: "Set-associative AMAT on Living Device: how do set size, miss rate, and miss penalty trade off against fully associative and direct-mapped?",
+    keyPhrases: ["set", "associative", "amat", "miss", "direct", "mapped"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.write_policy",
+    prompt: "Write-through vs write-back on Living Device: which needs a dirty bit, and when does write-allocate change the miss path?",
+    keyPhrases: ["write-through", "write-back", "dirty", "write-allocate", "miss"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.page_fault",
+    prompt: "Page fault on Living Device: what does the OS restore after a TLB miss walks to an invalid PTE, and why is that slower than a cache miss?",
+    keyPhrases: ["page fault", "tlb", "pte", "os", "virtual", "miss"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.harvard_vs_vn",
+    prompt: "Harvard vs von Neumann on Living Device: what concurrent access does a split I/D path enable that a unified memory bus does not?",
+    keyPhrases: ["harvard", "von neumann", "instruction", "data", "bus", "concurrent"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.btb_ras",
+    prompt: "BTB and RAS on Living Device: what does a branch-target buffer cache, and why does a return-address stack help call/return pairs beyond a plain BTB?",
+    keyPhrases: ["btb", "ras", "return", "target", "call", "predict"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.ooo_rob",
+    prompt: "Out-of-order ROB on Living Device: what does a reorder buffer commit in program order, and how does that enable precise exceptions after speculative execute?",
+    keyPhrases: ["reorder", "rob", "commit", "precise", "exception", "speculative"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+
 ];
 
 
