@@ -3697,7 +3697,13 @@ const PT: Record<string, string> = {
   "path.write_combining": "Write combining no Dispositivo Vivo: como combinar stores na mesma linha reduz tráfego de barramento, e que risco de ordenação aparece antes de um fence.",
   "path.capacity_miss": "Miss de capacidade no Dispositivo Vivo: como difere de misses compulsory e conflict, e o que o crescimento do working set faz à taxa de miss.",
   "path.critical_word": "Critical-word-first no Dispositivo Vivo: por que a palavra pedida retorna antes da linha inteira completar o fill num miss.",
-  "path.way_prediction": "Way prediction no Dispositivo Vivo: que energia/latência economiza num cache set-associative, e o que custa um mispredict."
+  "path.way_prediction": "Way prediction no Dispositivo Vivo: que energia/latência economiza num cache set-associative, e o que custa um mispredict.",
+  "path.moesi_owned": "MOESI Owned no Dispositivo Vivo: que problema Owned resolve versus MESI simples ao compartilhar uma linha dirty sem writeback imediato?",
+  "path.write_allocate": "Write-allocate no Dispositivo Vivo: num write miss, quando a linha aloca no cache primeiro, e como isso difere de write-no-allocate?",
+  "path.inclusive_exclusive": "Hierarquia inclusive vs exclusive no Dispositivo Vivo: o que L2 deve conter se for inclusive de L1, e que tradeoff de bandwidth o exclusive compra?",
+  "path.load_buffer": "Load buffer no Dispositivo Vivo: que loads in-flight ele rastreia para ordenação/forwarding, e como interage com o store buffer num conflito?",
+  "path.issue_width": "Issue width no Dispositivo Vivo: que limites estruturais (portas, rename, unidades de execução) limitam quantas ops emitem por ciclo mesmo com ILP presente?",
+  "path.numa_locality": "Localidade NUMA no Dispositivo Vivo: por que latência de memória remote dói mais que local, e o que first-touch placement tenta otimizar?"
 };
 
 export function quizPromptCopy(

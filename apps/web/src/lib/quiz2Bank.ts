@@ -1038,6 +1038,56 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 3,
   },
 
+
+  {
+    domainId: "memory_systems",
+    bankId: "path.moesi_owned",
+    prompt: "MOESI Owned on Living Device: what problem Owned solves versus plain MESI when sharing a dirty line without immediate writeback?",
+    keyPhrases: ["moesi", "owned", "mesi", "dirty", "share", "writeback"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.write_allocate",
+    prompt: "Write-allocate on Living Device: on a write miss, when does the line allocate into cache first, and how does that differ from write-no-allocate?",
+    keyPhrases: ["write-allocate", "write miss", "allocate", "cache", "no-allocate", "line"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.inclusive_exclusive",
+    prompt: "Inclusive vs exclusive hierarchy on Living Device: what must L2 contain if inclusive of L1, and what bandwidth tradeoff exclusive buys?",
+    keyPhrases: ["inclusive", "exclusive", "l1", "l2", "hierarchy", "bandwidth"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.load_buffer",
+    prompt: "Load buffer on Living Device: what in-flight loads it tracks for ordering/forwarding, and how it interacts with the store buffer on a conflict?",
+    keyPhrases: ["load buffer", "in-flight", "order", "forward", "store buffer", "conflict"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.issue_width",
+    prompt: "Issue width on Living Device: what structural limits (ports, rename, execution units) cap how many ops issue per cycle even with ILP present?",
+    keyPhrases: ["issue width", "port", "rename", "execution", "ilp", "cycle"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.numa_locality",
+    prompt: "NUMA locality on Living Device: why remote memory latency hurts more than local, and what first-touch placement tries to optimize?",
+    keyPhrases: ["numa", "remote", "local", "latency", "first-touch", "placement"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+
 ];
 
 

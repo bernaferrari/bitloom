@@ -5,7 +5,7 @@ import { SIGNAL_FOUNDRY, type ChallengeCapsule } from "./foundryCurriculum";
 const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
   boolean_algebra: ["sf.or-cover", "sf.and", "sf.gate1-boss", "sf.cmos-nand", "sf.blink", "sf.mux21", "sf.half-add", "sf.full-add", "sf.static-hazard", "sf.kmap2", "sf.dynamic-hazard", "sf.static-0-hazard"],
   digital_abstraction: ["sf.tri-state", "sf.open-drain", "sf.noise-fanout", "sf.voltage", "sf.or-static", "sf.timing-delay", "sf.cmos-inv"],
-  cmos: ["sf.cmos-inv", "sf.cmos-nand", "sf.voltage", "sf.noise-fanout", "sf.open-drain", "sf.timing-delay", "sf.static-hazard"],
+  cmos: ["sf.cmos-inv", "sf.cmos-nand", "sf.voltage", "sf.noise-fanout", "sf.open-drain", "sf.timing-delay", "sf.static-hazard", "sf.dynamic-hazard"],
   combinational_hdl: ["sf.code-and", "sf.add2", "sf.rom-lut", "sf.mux21", "sf.alu-bit", "sf.kmap2", "sf.pla-sop", "sf.cmos-nand", "sf.full-add"],
   sequential_timing: ["sf.setup-live", "sf.two-ff", "sf.edge-rise", "sf.reg-hold", "sf.meta-sync", "sf.fsm-toggle", "sf.shift-reg", "sf.counter4"],
   fsm: ["sf.fsm-door", "sf.fsm-toggle", "sf.seq-10", "sf.traffic", "sf.mealy-moore", "sf.mutex-light", "sf.edge-rise", "sf.gray2"],
