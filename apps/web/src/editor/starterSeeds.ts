@@ -1034,6 +1034,61 @@ if (kind === "rv32i-core") {
     return;
   }
 
+
+  if (kind === "t-ff") {
+    // I/O only — learner builds T FF (D=T⊕Q) into REGISTER
+    placeComponent(binding, "C-INPUT", { x: 120, y: 180 }, { label: "T" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 300 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 720, y: 206 }, { label: "Q" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("T flip-flop — place REGISTER + XOR so D=T⊕Q, wire CLK · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-REGISTER");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "d-latch") {
+    // I/O only — gated D latch: when EN=1 follow D, else hold
+    placeComponent(binding, "C-INPUT", { x: 120, y: 180 }, { label: "D" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 300 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 700, y: 206 }, { label: "Q" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("D latch — build gated latch (follow D while EN=1, hold when EN=0) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-NAND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "parity3") {
+    // I/O only — odd parity over 3 bits
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 240 }, { label: "B" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 320 }, { label: "C" });
+    placeComponent(binding, "C-LED", { x: 640, y: 220 }, { label: "P" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Parity lab — place XOR tree so P=A⊕B⊕C (odd parity) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "majority3") {
+    // I/O only — 3-input majority
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 240 }, { label: "B" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 320 }, { label: "C" });
+    placeComponent(binding, "C-LED", { x: 640, y: 220 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Majority lab — Y=1 when ≥2 of A/B/C are 1 (AND/OR cover) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   setStatus(coachToastCopy("Unknown starter seed: {kind} — blank board · Living Device", configuredLocale()).replace("{kind}", String(kind)));
   setSeededEmpty(true);
   queueMicrotask(() => fitCircuitToView());

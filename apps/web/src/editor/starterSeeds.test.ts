@@ -29,6 +29,17 @@ describe("starterSeeds module", () => {
     expect(boss).not.toMatch(/addWire/);
   });
 
+  it("living T/D-latch/parity/majority seeds are I/O-only with armPlaceType", () => {
+    for (const kind of ["t-ff", "d-latch", "parity3", "majority3"] as const) {
+      const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
+      expect(block, kind).toMatch(/C-INPUT/);
+      expect(block, kind).toMatch(/C-LED/);
+      expect(block, kind).toMatch(/armPlaceType/);
+      expect(block, kind).not.toMatch(/addWire/);
+      expect(block, kind).toMatch(/Living Device/);
+    }
+  });
+
   it("cmp-eq seed is I/O only — no free XNOR", () => {
     const block = src.split('kind === "cmp-eq"')[1]?.split("if (kind ===")[0] ?? "";
     expect(block).toMatch(/C-INPUT/);

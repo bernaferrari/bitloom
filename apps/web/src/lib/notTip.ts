@@ -1950,5 +1950,46 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.t-ff") {
+    return {
+      title: "T flip-flop",
+      missionId,
+      goal: "D = T XOR Q into a REGISTER on CLK",
+      place: "Toggle cell · Living Device",
+      truth: "Counters are made of these · Living Device",
+      blurb: "Law: Toggle cell — the counter atom on Living Device.",
+    };
+  }
+  if (missionId === "sf.d-latch") {
+    return {
+      title: "Gated D latch",
+      missionId,
+      goal: "While EN=1, Q tracks D; EN=0 freezes Q",
+      place: "Level-sensitive memory · Living Device",
+      truth: "Transparent when enabled · Living Device",
+      blurb: "Law: Transparent when enabled — latch before flip-flop on Living Device.",
+    };
+  }
+  if (missionId === "sf.parity3") {
+    return {
+      title: "Odd parity tree",
+      missionId,
+      goal: "XOR tree: P = A XOR B XOR C",
+      place: "Detect flipped bits · Living Device",
+      truth: "First reliability code · Living Device",
+      blurb: "Law: Parity is the first reliability code on Living Device wires.",
+    };
+  }
+  if (missionId === "sf.majority3") {
+    return {
+      title: "3-input majority",
+      missionId,
+      goal: "Y = (A∧B)∨(A∧C)∨(B∧C)",
+      place: "Vote of three · Living Device",
+      truth: "Same cover as adder Cout · Living Device",
+      blurb: "Law: Vote logic — reliability and carry share one cover on Living Device.",
+    };
+  }
+
   return null;
 }

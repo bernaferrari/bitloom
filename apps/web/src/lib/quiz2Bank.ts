@@ -6078,7 +6078,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.apb_bridge",
     prompt: "APB on Living Device: setup then access with PSEL/PENABLE. Name PREADY completion under a bridge.",
@@ -6086,7 +6086,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.wishbone_classic",
     prompt: "Wishbone classic on Living Device: CYC+STB until ACK. Name why this stays simpler than full AXI.",
@@ -6094,7 +6094,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.flash_ftl",
     prompt: "Flash FTL on Living Device: LBA remap and wear-level. Name GC after overwrite of a page.",
@@ -6102,7 +6102,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.rpmb_auth",
     prompt: "RPMB on Living Device: write counter plus MAC. Name how rollback of a prior image is rejected.",
@@ -6110,7 +6110,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.fault_inject",
     prompt: "Fault injection on Living Device: clock/voltage glitch skips a check. Name detect and redundancy.",
@@ -6118,7 +6118,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.ddr5_train",
     prompt: "DDR5 train on Living Device: adjust delays/Vref for read eye. Name why cold boot still trains first.",
@@ -6126,13 +6126,45 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.ucie_retimer",
     prompt: "UCIe retimer on Living Device: recover and retransmit. Name when reach needs more than a bare PHY.",
     keyPhrases: ["ucie", "retimer", "phy", "recover", "reach", "chiplet", "train"],
     minPhrases: 3,
     difficulty: 3,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.t_ff",
+    prompt: "T flip-flop on Living Device: Q+ = T XOR Q on posedge. Name hold vs toggle and counter use.",
+    keyPhrases: ["t ff", "toggle", "hold", "xor", "posedge", "counter", "q+"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.d_latch",
+    prompt: "D latch on Living Device: follow D while EN=1, hold when EN=0. Contrast with edge-triggered FF.",
+    keyPhrases: ["latch", "level", "enable", "hold", "follow", "transparent", "edge"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.parity3",
+    prompt: "Odd parity on Living Device: P=A⊕B⊕C. Name single-bit detect and double-bit failure.",
+    keyPhrases: ["parity", "xor", "odd", "flip", "error", "detect", "even"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.majority3",
+    prompt: "3-input majority on Living Device: Y=AB∨AC∨BC. Name link to full-adder Cout and TMR vote.",
+    keyPhrases: ["majority", "sop", "vote", "cout", "tmr", "two of three", "cover"],
+    minPhrases: 3,
+    difficulty: 2,
   }
 ];
 

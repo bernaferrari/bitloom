@@ -201,6 +201,10 @@ const EN: Record<string, string> = {
   "sf.fault-inject": "Explain fault injection · Living Device",
   "sf.ddr5-train": "Explain DDR5 train · Living Device",
   "sf.ucie-retimer": "Explain UCIe retimer · Living Device",
+  "sf.t-ff": "Build T flip-flop · Living Device",
+  "sf.d-latch": "Build gated D latch · Living Device",
+  "sf.parity3": "Build odd parity tree · Living Device",
+  "sf.majority3": "Build 3-input majority · Living Device",
 
 };
 
@@ -404,6 +408,10 @@ const PT: Record<string, string> = {
   "sf.fault-inject": "Explique fault injection · Dispositivo Vivo",
   "sf.ddr5-train": "Explique DDR5 train · Dispositivo Vivo",
   "sf.ucie-retimer": "Explique UCIe retimer · Dispositivo Vivo",
+  "sf.t-ff": "Monte T flip-flop · Dispositivo Vivo",
+  "sf.d-latch": "Monte latch D com enable · Dispositivo Vivo",
+  "sf.parity3": "Monte arvore de paridade impar · Dispositivo Vivo",
+  "sf.majority3": "Monte maioria de 3 entradas · Dispositivo Vivo",
 
 };
 
@@ -624,6 +632,10 @@ const TITLE_EN: Record<string, string> = {
   "sf.fault-inject": "Fault injection",
   "sf.ddr5-train": "DDR5 train",
   "sf.ucie-retimer": "UCIe retimer",
+  "sf.t-ff": "T flip-flop",
+  "sf.d-latch": "Gated D latch",
+  "sf.parity3": "Odd parity tree",
+  "sf.majority3": "3-input majority",
 
 };
 
@@ -827,6 +839,10 @@ const TITLE_PT: Record<string, string> = {
   "sf.fault-inject": "Injecao de fault",
   "sf.ddr5-train": "Treino DDR5",
   "sf.ucie-retimer": "Retimer UCIe",
+  "sf.t-ff": "T flip-flop",
+  "sf.d-latch": "Latch D com enable",
+  "sf.parity3": "Paridade impar",
+  "sf.majority3": "Maioria 3 entradas",
 
 };
 

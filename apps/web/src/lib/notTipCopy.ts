@@ -1415,6 +1415,35 @@ const PT: Record<string, TipFields> = {
     truth: "Alem de pass-through de PHY nua · Dispositivo Vivo",
     blurb: "Lei: retimer UCIe e profundidade de reach die-to-die em sistemas multi-die do Dispositivo Vivo.",
   },
+  "sf.t-ff": {
+    title: "T flip-flop",
+    goal: "D = T XOR Q num REGISTER no CLK",
+    place: "Celula de toggle · Dispositivo Vivo",
+    truth: "Contadores sao feitos disso · Dispositivo Vivo",
+    blurb: "Lei: celula de toggle — o atomo de contador no Dispositivo Vivo.",
+  },
+  "sf.d-latch": {
+    title: "Latch D com enable",
+    goal: "Com EN=1, Q segue D; EN=0 congela Q",
+    place: "Memoria level-sensitive · Dispositivo Vivo",
+    truth: "Transparente quando enabled · Dispositivo Vivo",
+    blurb: "Lei: transparente quando enabled — latch antes do flip-flop no Dispositivo Vivo.",
+  },
+  "sf.parity3": {
+    title: "Paridade impar",
+    goal: "Arvore XOR: P = A XOR B XOR C",
+    place: "Detectar bits flipados · Dispositivo Vivo",
+    truth: "Primeiro codigo de confiabilidade · Dispositivo Vivo",
+    blurb: "Lei: paridade e o primeiro codigo de confiabilidade nos fios do Dispositivo Vivo.",
+  },
+  "sf.majority3": {
+    title: "Maioria 3 entradas",
+    goal: "Y = (A∧B)∨(A∧C)∨(B∧C)",
+    place: "Voto de tres · Dispositivo Vivo",
+    truth: "Mesma cover do Cout do somador · Dispositivo Vivo",
+    blurb: "Lei: logica de voto — confiabilidade e carry compartilham uma cover no Dispositivo Vivo.",
+  },
+
 
 
 

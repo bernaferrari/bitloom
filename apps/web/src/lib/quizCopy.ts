@@ -3895,7 +3895,11 @@ const PT: Record<string, string> = {
   "path.rpmb_auth": "RPMB no Dispositivo Vivo: write counter mais MAC. Nomeie como rollback de uma imagem anterior e rejeitado.",
   "path.fault_inject": "Injecao de fault no Dispositivo Vivo: glitch de clock/tensao pula um check. Nomeie detect e redundancia.",
   "path.ddr5_train": "Treino DDR5 no Dispositivo Vivo: ajuste delays/Vref para eye de read. Nomeie por que cold boot ainda treina primeiro.",
-  "path.ucie_retimer": "Retimer UCIe no Dispositivo Vivo: recover e retransmit. Nomeie quando reach precisa de mais que um PHY nu."
+  "path.ucie_retimer": "Retimer UCIe no Dispositivo Vivo: recover e retransmit. Nomeie quando reach precisa de mais que um PHY nu.",
+  "path.t_ff": "T flip-flop no Dispositivo Vivo: Q+ = T XOR Q no posedge. Nomeie hold vs toggle e uso em contador.",
+  "path.d_latch": "Latch D no Dispositivo Vivo: segue D com EN=1, segura com EN=0. Contraste com FF edge-triggered.",
+  "path.parity3": "Paridade impar no Dispositivo Vivo: P=A⊕B⊕C. Nomeie deteccao de 1 bit e falha de 2 bits.",
+  "path.majority3": "Maioria 3 entradas no Dispositivo Vivo: Y=AB∨AC∨BC. Nomeie ligacao com Cout do full-adder e voto TMR."
 };
 
 

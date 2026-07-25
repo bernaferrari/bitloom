@@ -214,6 +214,11 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.fault-inject": {"prompt": "Injecao de fault: como um glitch de clock ou tensao pode pular um check do Dispositivo Vivo, que sensores ainda pegam isso, e por que redundancia/verify-twice ainda importa?", "hint": "Glitch pula checks; detect+redundancia sobem o custo · Dispositivo Vivo."},
   "sf.ddr5-train": {"prompt": "Treino DDR5: o que o treino de eye de read ajusta, por que treino de write/CS ainda difere, e o que falha se o Dispositivo Vivo pular o treino apos cold boot?", "hint": "Treine delays/Vref antes do trafego · Dispositivo Vivo."},
   "sf.ucie-retimer": {"prompt": "Retimer UCIe: o que recover/retransmit adiciona sobre um PHY, quando um retimer ainda e exigido para reach do Dispositivo Vivo, e como link states ainda treinam?", "hint": "Recover+retransmit estende reach · Dispositivo Vivo."},
+  "sf.t-ff": {"prompt": "T flip-flop: escreva Q⁺ em termos de T e Q. Como montar a partir de um D FF e um XOR? Quando um contador binario usa T=1 em cada bit no Dispositivo Vivo?", "hint": "D = T XOR Q num REGISTER no CLK · Dispositivo Vivo."},
+  "sf.d-latch": {"prompt": "Latch D vs FF D: qual e level-sensitive, qual e edge-triggered, e por que um latch ainda cria risco de hold-time em buses do Dispositivo Vivo?", "hint": "Com EN=1, Q segue D; EN=0 congela Q · Dispositivo Vivo."},
+  "sf.parity3": {"prompt": "Paridade impar em tres bits: escreva P=A⊕B⊕C. Por que a cadeia XOR detecta flip de um bit, e o que falha se dois bits flipam no Dispositivo Vivo?", "hint": "Arvore XOR: P = A XOR B XOR C · Dispositivo Vivo."},
+  "sf.majority3": {"prompt": "Maioria de 3 entradas: escreva a cover SOP. Como se relaciona com Cout do full-adder, e onde votantes TMR ainda usam isso no Dispositivo Vivo?", "hint": "Y = (A∧B)∨(A∧C)∨(B∧C) · Dispositivo Vivo."},
+
 
 
 

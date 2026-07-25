@@ -51,6 +51,10 @@ const KNOWN = [
   "timing-not",
   "traffic",
   "uart-shift",
+  "t-ff",
+  "d-latch",
+  "parity3",
+  "majority3",
   "blank",
 ] as const;
 

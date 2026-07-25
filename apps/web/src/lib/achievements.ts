@@ -483,6 +483,14 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["datapath_cartographer"];
     case "sf.store-buffer":
       return ["hazard_sense"];
+
+    case "sf.t-ff":
+    case "sf.d-latch":
+      return ["ring_master"];
+    case "sf.parity3":
+      return ["both_agree"];
+    case "sf.majority3":
+      return ["half_adder"];
 default:
       return [];
   }
