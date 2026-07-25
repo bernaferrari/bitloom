@@ -975,6 +975,7 @@ try {
     "apps/web/src/lib/pipelineHazardPathDepthContract.test.ts",
     "apps/web/src/lib/foundationBalancePathDepthContract.test.ts",
     "apps/web/src/lib/staDftCacheOrgPathContract.test.ts",
+    "apps/web/src/lib/powerDftCacheSharePathContract.test.ts",
     "apps/web/src/lib/specialtyBlueprintFreepassContract.test.ts",
     "apps/web/src/lib/storeSpecialtyElectivePitchContract.test.ts",
     "apps/web/src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",

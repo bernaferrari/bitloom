@@ -10,7 +10,7 @@ Signal Foundry is a browser-first, Steam-ready **signal factory** and digital-sy
 - **Living Device + optional Demand Dial** — display fabric can starve when you raise pressure; never a FOMO timer
 - **Predict → build → test** missions (commit before the sim); Academy closed-tool route optional
 - Living boards for combinational, sequential, FSM, and tiny CPU labs
-- Specialty electives stay honest closed-tool depth: CMOS guts, static-1/static-0/dynamic hazards, tri-state/open-drain buses, noise margins & fanout, Mealy vs Moore timing, branch-predict control-hazard CPI; post-cert Gate-2 also transfers scoreboard/Tomasulo tags, MESI, TLB/page walk, and exception/EPC, set-associative AMAT, 3C misses/LRU, Harvard vs von Neumann, BTB/RAS, and ready/valid backpressure without claiming MIT problem sets. BUILD/RUN/EXPLAIN tracks and blueprint desks keep assemble → prove → explain honest; Gate-2 path also grades superscalar/reservation-station/store-buffer/ecall/directory-coherence plus ILP/SIMD/atomic/false-sharing/MSHR plus tournament predictors, micro-op cache, stream prefetch, victim cache, VLIW bundles, indirect-branch/RAS, write combining, capacity/critical-word misses, and way prediction, plus MOESI Owned, write-allocate, inclusive/exclusive hierarchies, load buffers, issue width, and NUMA locality, plus load-to-use, bypass/forwarding, structural hazards, pipeline bubbles, precise interrupts, memory barriers, register renaming, and store queues, plus maxterm/POS, two-level vs multi-level, prime implicants, stuck-at/scan DFT, STA false/multicycle paths, clock gating, direct-mapped/set-associative tag/valid, LRU, BTB/RAS, and sequential consistency/TSO, Shannon expansion, AMAT/CPI equations, spatial/temporal locality, write-through/write-back, and compulsory/conflict misses depth and skid buffers, CDC FIFOs, and domino CMOS as optional transfer.
+- Specialty electives stay honest closed-tool depth: CMOS guts, static-1/static-0/dynamic hazards, tri-state/open-drain buses, noise margins & fanout, Mealy vs Moore timing, branch-predict control-hazard CPI; post-cert Gate-2 also transfers scoreboard/Tomasulo tags, MESI, TLB/page walk, and exception/EPC, set-associative AMAT, 3C misses/LRU, Harvard vs von Neumann, BTB/RAS, and ready/valid backpressure without claiming MIT problem sets. BUILD/RUN/EXPLAIN tracks and blueprint desks keep assemble → prove → explain honest; Gate-2 path also grades superscalar/reservation-station/store-buffer/ecall/directory-coherence plus ILP/SIMD/atomic/false-sharing/MSHR plus tournament predictors, micro-op cache, stream prefetch, victim cache, VLIW bundles, indirect-branch/RAS, write combining, capacity/critical-word misses, and way prediction, plus MOESI Owned, write-allocate, inclusive/exclusive hierarchies, load buffers, issue width, and NUMA locality, plus load-to-use, bypass/forwarding, structural hazards, pipeline bubbles, precise interrupts, memory barriers, register renaming, and store queues, plus maxterm/POS, two-level vs multi-level, prime implicants, stuck-at/scan DFT, STA false/multicycle paths, clock gating, direct-mapped/set-associative tag/valid, LRU, BTB/RAS, and sequential consistency/TSO, plus power gating, IR drop/EM, Quine–McCluskey, JTAG/LFSR BIST, write buffers, critical-word-first, VIPT aliasing, true vs false sharing, loop buffers, ground bounce, and safe FSM encoding, Shannon expansion, AMAT/CPI equations, spatial/temporal locality, write-through/write-back, and compulsory/conflict misses depth and skid buffers, CDC FIFOs, and domino CMOS as optional transfer.
 - Timed Gate-1 exam + delayed retrieval
 - Architecture paths (RISC-V, ARM, x86, logic craft)
 - Local achievements track lamp mastery through Transfer complete · 42 local achievements (Gate-2 path quiz) without requiring a live AppID during development.
@@ -34,7 +34,7 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
 ## Automated green (repo — not a substitute for Steamworks)
 
-- [x] `pnpm gate1:smoke` — cert + full teaching spine (**1432+ files / 2099+ tests**, tip + review-killer contracts)
+- [x] `pnpm gate1:smoke` — cert + full teaching spine (**1433+ files / 2099+ tests**, tip + review-killer contracts)
 - [x] Offline cold start / blink seed path covered in browser + unit smoke
 - [x] Stuck/seed rescue + Esc pause + local backup controls in product
 - [x] Crash JSONL path documented (`SUPPORT_FAQ.md`, `STEAM_RUN.md`)
@@ -42,7 +42,7 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 - [x] RV BUILD / RUN / EXPLAIN track labels + Core lab honesty tips
 - [x] Foundry tip coverage **69/69** (`steam-readiness.mjs`)
 - [x] Living-spine MIT softlock pack **7/7** + cert spine MIT pack **3/3** + post-cert MIT pack **6/6** (`steam-readiness.mjs`)
-- [x] stranger-quality contracts **891+** pack (`steam-readiness.mjs`)
+- [x] stranger-quality contracts **892+** pack (`steam-readiness.mjs`)
 - [x] Lab coaches locale-complete **38/38** + BR dock chips/status (`steam-readiness.mjs`)
 - [x] Store draft pt-BR (`STORE_PAGE.pt-BR.md`) + support FAQ pt-BR
 - [x] Fail vectors, related lock reasons, stage unlock toasts, deck comfort tips

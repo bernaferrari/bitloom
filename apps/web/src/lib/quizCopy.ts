@@ -3737,7 +3737,19 @@ const PT: Record<string, string> = {
   "path.btb_ras": "BTB vs RAS no Dispositivo Vivo: o que cada um prediz (endereço alvo vs endereço de retorno), e por que returns precisam de stack enquanto calls indiretos estressam o BTB?",
   "path.sequential_consistency": "Sequential consistency no Dispositivo Vivo: que ordem total SC exige entre cores, e como TSO relaxa store→load ainda proibindo muitas surpresas?",
   "path.scan_chain_dft": "Scan chain DFT no Dispositivo Vivo: como shift de uma chain torna estado sequencial controlável/observável, e que tradeoff test-mode vs mission-mode permanece?",
-  "path.signal_integrity_xtalk": "Signal integrity / crosstalk no Dispositivo Vivo: como acoplamento de aggressor pode glitchar um net vítima, e por que margens de timing/ruído encolhem em barramentos densos?"
+  "path.signal_integrity_xtalk": "Signal integrity / crosstalk no Dispositivo Vivo: como acoplamento de aggressor pode glitchar um net vítima, e por que margens de timing/ruído encolhem em barramentos densos?",
+  "path.power_gating": "Power gating no Dispositivo Vivo: como um sleep transistor header/footer corta leakage, e que retention flops ou save de estado devem sobreviver ao wake?",
+  "path.ir_drop_em": "IR drop / electromigration no Dispositivo Vivo: por que switching denso colapsa VDD local e como densidade de corrente limita confiabilidade de fio a longo prazo?",
+  "path.quine_mccluskey": "Quine–McCluskey no Dispositivo Vivo: como a geração tabular de prime implicants acha essenciais sem depender da geometria humana de K-map?",
+  "path.jtag_boundary": "JTAG / boundary scan no Dispositivo Vivo: o que estados TAP e células de boundary-scan fazem para teste de interconnect de placa sem probes físicos em cada pino?",
+  "path.lfsr_bist": "LFSR BIST no Dispositivo Vivo: como um linear-feedback shift register comprime respostas numa signature, e que risco de aliasing permanece?",
+  "path.write_buffer": "Write buffer no Dispositivo Vivo: que stores ele absorve para a CPU não esperar memória, e quando um read deve fazer snoop/merge no buffer?",
+  "path.critical_word_first": "Critical-word-first / early restart no Dispositivo Vivo: por que a word pedida retorna antes do fill completo da linha, e que miss penalty isso corta?",
+  "path.vipt_alias": "Aliasing VIPT no Dispositivo Vivo: como caches virtually-indexed physically-tagged arriscam synonyms, e que page-coloring ou limites anti-alias previnem?",
+  "path.true_sharing": "True vs false sharing no Dispositivo Vivo: quando dois cores escrevem a mesma variável (true) versus variáveis diferentes na mesma linha (false), e qual fix difere?",
+  "path.loop_unroll_buffer": "Loop buffer / unrolling no Dispositivo Vivo: como um decoded-loop buffer ou unroll reduz pressão de fetch/branch, e que tradeoff de code-size/I$ permanece?",
+  "path.ground_bounce": "Ground bounce no Dispositivo Vivo: como saídas switching simultâneas chutam indutância de terra compartilhada e corrompem margens de ruído de receivers próximos?",
+  "path.safe_fsm_encoding": "Encoding seguro de FSM no Dispositivo Vivo: por que códigos ilegais/inalcançáveis precisam de arco de recovery definido, e como isso difere de assumir só estados happy-path?"
 };
 
 export function quizPromptCopy(
