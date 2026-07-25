@@ -612,6 +612,7 @@ const tests = [
   "src/lib/cacheBranchFaqStoreCoverageContract.test.ts",
   "src/lib/moesiWriteAllocPathContract.test.ts",
   "src/lib/pipelineHazardPathDepthContract.test.ts",
+  "src/lib/foundationBalancePathDepthContract.test.ts",
   "src/lib/specialtyBlueprintFreepassContract.test.ts",
   "src/lib/storeSpecialtyElectivePitchContract.test.ts",
   "src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",

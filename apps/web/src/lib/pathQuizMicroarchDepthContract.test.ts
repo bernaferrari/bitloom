@@ -33,10 +33,14 @@ describe("path quiz microarch/CDC/AMAT MIT transfer depth", () => {
     const blob = wide.map((i) => `${i.bankId} ${i.prompt}`).join("\n");
     expect(blob).toMatch(/AMAT|writeback|forwarding|two-flop|contamination|miss rate/i);
 
-    const sample =
-      wide.find((i) => i.bankId === "path.cdc_twoflop") ||
-      generatePathQuiz(5, 90).find((i) => i.bankId === "path.cdc_twoflop");
-    expect(sample).toBeTruthy();
+    let sample = wide.find((i) => i.bankId === "path.cdc_twoflop");
+    if (!sample) {
+      for (const seed of [5, 17, 29, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271]) {
+        sample = generatePathQuiz(seed, 120).find((i) => i.bankId === "path.cdc_twoflop");
+        if (sample) break;
+      }
+    }
+    expect(sample, "cdc_twoflop in large draw").toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(
       scorePathQuizAnswer(

@@ -3711,7 +3711,21 @@ const PT: Record<string, string> = {
   "path.precise_interrupt": "Interrupt preciso no Dispositivo Vivo: que estado arquitetural in-order deve aparecer na instrução com fault, e por que exceções imprecisas complicam o restart?",
   "path.memory_barrier": "Memory barrier/fence no Dispositivo Vivo: que reordenação uma fence proíbe entre cores ou devices, e quando semântica release/acquire precisa de uma?",
   "path.register_rename": "Register renaming no Dispositivo Vivo: como registradores físicos matam dependências falsas WAR/WAW para issue out-of-order seguir só com hazards RAW verdadeiros?",
-  "path.store_queue": "Store queue no Dispositivo Vivo: que stores committed-mas-não-retired ela segura para forwarding de load e ordenação de memória antes de drenar para o cache?"
+  "path.store_queue": "Store queue no Dispositivo Vivo: que stores committed-mas-não-retired ela segura para forwarding de load e ordenação de memória antes de drenar para o cache?",
+  "path.maxterm_pos": "Maxterm/POS no Dispositivo Vivo: como um maxterm produto-de-somas é dual a um minterm SOP, e quando uma cobertura de células 0 prefere POS?",
+  "path.two_level_multilevel": "Lógica two-level vs multi-level no Dispositivo Vivo: que tradeoff de delay/área faz formas fatoradas multi-level vencerem SOP/POS plano?",
+  "path.shannon_expand": "Expansão de Shannon no Dispositivo Vivo: como f = x·f_x + x'·f_x' justifica decomposição baseada em mux e fatoração estilo BDD?",
+  "path.valid_drive_levels": "Níveis de drive válidos no Dispositivo Vivo: como limiares VIL/VIH e forças VOL/VOH definem 0/1 digital legal versus banda ilegal?",
+  "path.timing_diagram_edges": "Bordas de diagrama de timing no Dispositivo Vivo: como você marca janelas de setup/hold relativas à borda de clock que captura na forma de onda?",
+  "path.mealy_moore_latency": "Latência Mealy vs Moore no Dispositivo Vivo: qual estilo pode reagir no mesmo ciclo a entradas, e que risco de glitch de saída vem com isso?",
+  "path.static_cmos_rail": "Static CMOS rail-to-rail no Dispositivo Vivo: por que redes complementares restauram níveis full VDD/GND e como isso supera incerteza VOL de ratioed?",
+  "path.wire_rc_delay": "Delay RC de fio no Dispositivo Vivo: como resistência/capacitância distribuídas esticam edge rates e forçam repeaters em links longos on-chip?",
+  "path.spatial_temporal": "Localidade spatial vs temporal no Dispositivo Vivo: que padrões de acesso cada uma explora, e como line size vs capacity trading as troca?",
+  "path.write_through_back": "Write-through vs write-back no Dispositivo Vivo: quando cada um atualiza níveis inferiores, e que tradeoff dirty-bit/bandwidth o write-back compra?",
+  "path.amat_equation": "Equação AMAT no Dispositivo Vivo: enuncie AMAT = hit time + miss rate × miss penalty, e nomeie um knob que move cada termo.",
+  "path.cpi_equation": "Equação CPI no Dispositivo Vivo: como CPI ideal, ciclos de stall e stalls de memória compõem performance wall-clock com período de clock?",
+  "path.compulsory_conflict": "Misses compulsory vs conflict no Dispositivo Vivo: o que são misses compulsory de cold-start, e como thrashing de associativity/conflict difere de capacity?",
+  "path.hazard_detection_unit": "Unidade de detecção de hazard no Dispositivo Vivo: que compare de rs/rt vs destinos EX/MEM insere bubble para load-use antes do forwarding ajudar?"
 };
 
 export function quizPromptCopy(
