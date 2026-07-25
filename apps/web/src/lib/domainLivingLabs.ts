@@ -104,8 +104,11 @@ export function livingLabsForWeakDomains(
       return true;
     };
     const prefCaps = prefs.map((id) => capsuleById(id)).filter(Boolean) as ChallengeCapsule[];
-    // Prefer in-domain living rebuilds; cross-domain prefs must not steal the weak-domain handoff.
-    const livingPrefs = prefCaps.filter((c) => c.scaffold === "living" && c.domainId === d);
+    // In-domain living first (so computer_org is not stolen by microarchitecture prefs),
+    // then cross-domain living prefs (e.g. memory_systems still hands off handshake rebuilds).
+    const livingInDomain = prefCaps.filter((c) => c.scaffold === "living" && c.domainId === d);
+    const livingCross = prefCaps.filter((c) => c.scaffold === "living" && c.domainId !== d);
+    const livingPrefs = [...livingInDomain, ...livingCross];
     const otherPrefs = prefCaps.filter((c) => c.scaffold !== "living" && c.scaffold !== "blueprint");
     const blueprintRank = (id: string) => {
       const si = specialty.indexOf(id);
@@ -121,13 +124,41 @@ export function livingLabsForWeakDomains(
     ].sort((a, b) => blueprintRank(a.id) - blueprintRank(b.id));
 
     const livingPrimary =
-      livingPrefs[0] ?? SIGNAL_FOUNDRY.find((c) => c.domainId === d && c.scaffold === "living");
+      livingInDomain[0] ??
+      SIGNAL_FOUNDRY.find((c) => c.domainId === d && c.scaffold === "living") ??
+      livingCross[0];
 
     let n = 0;
-    // Living rebuild path first (majority of slots).
+    const livingCap = Math.max(1, lim - (blueprintPrefs.length && lim >= 2 ? 1 : 0));
+    // In-domain living rebuild first (skip if already claimed by an earlier weak domain).
     if (livingPrimary && pick(livingPrimary)) n++;
+    else {
+      for (const c of livingInDomain) {
+        if (pick(c)) {
+          n++;
+          break;
+        }
+      }
+    }
+    // Reserve one cross-domain living handoff when room — prefer flow-control
+    // (ready/valid/handshake) so memory weak-domains still rebuild bus discipline.
+    if (n < livingCap && livingCross.length) {
+      const crossRank = (id: string) =>
+        /ready-valid|handshake|async-fifo|valid-stall/.test(id) ? 0 : 1;
+      const orderedCross = [...livingCross].sort((a, b) => crossRank(a.id) - crossRank(b.id));
+      for (const c of orderedCross) {
+        if (pick(c)) {
+          n++;
+          break;
+        }
+      }
+    }
+    for (const c of livingInDomain) {
+      if (n >= livingCap) break;
+      if (pick(c)) n++;
+    }
     for (const c of livingPrefs) {
-      if (n >= Math.max(1, lim - (blueprintPrefs.length && lim >= 2 ? 1 : 0))) break;
+      if (n >= livingCap) break;
       if (pick(c)) n++;
     }
     for (const c of SIGNAL_FOUNDRY) {
