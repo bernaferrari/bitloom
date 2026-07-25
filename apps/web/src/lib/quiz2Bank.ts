@@ -14,7 +14,7 @@ function mulberry32(a: number) {
 }
 
 const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.alu_bit",
     prompt: "One-bit ALU on Living Device: write Y when OP selects A⊕B vs pass-B. Name the mux select story.",
@@ -22,7 +22,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.tmin",
     prompt: "Minimum clock period on Living Device: state the inequality with t_clk-q, t_pdmax, and t_setup.",
@@ -30,7 +30,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.hold_fast",
     prompt: "Hold time failure on Living Device: is the path too fast or too slow? Which delay helps hold?",
@@ -38,7 +38,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.load_use",
     prompt: "Load-use hazard on Living Device: which stages conflict and what is one fix?",
@@ -46,7 +46,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.rv_fetch",
     prompt: "Why does RV32I fetch stay simple compared to x86 on Living Device?",
@@ -54,7 +54,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.mealy_moore",
     prompt: "Mealy vs Moore on Living Device: which can change output in the same cycle as an input change?",
@@ -62,7 +62,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.mux21",
     prompt: "2:1 mux equation Y(S,A,B) on Living Device — name select and data product terms.",
@@ -70,7 +70,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.cpi_data",
     prompt: "CPI rose on pipe5 load-use on Living Device — data or control hazard primary, and why?",
@@ -78,7 +78,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.nand_series",
     prompt: "Static CMOS NAND2 on Living Device: series or parallel nMOS? When is the output driven low?",
@@ -86,7 +86,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.majority",
     prompt: "Majority(A,B,C) as SOP on Living Device — name the three pairwise product terms.",
@@ -94,7 +94,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.two_flop",
     prompt: "Why does a two-flop synchronizer reduce metastability risk at a clock-domain crossing on Living Device?",
@@ -102,7 +102,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.one_hot",
     prompt: "Why is multi-hot illegal for one-hot traffic lamp outputs on Living Device?",
@@ -110,8 +110,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.static1_hazard",
     prompt: "Static-1 hazard on Living Device: name the momentary glitch while F should stay 1, and the consensus/cover fix in SOP.",
@@ -119,7 +118,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.static0_hazard",
     prompt: "Static-0 hazard on Living Device: how is it dual to static-1, and what POS/dual-cover intuition removes a momentary 1?",
@@ -127,7 +126,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.dynamic_hazard",
     prompt: "Dynamic hazard on Living Device: how does a multi-path race make a 0→1→0 blip while steady F is constant?",
@@ -135,7 +134,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.tri_state_bus",
     prompt: "Tri-state bus on Living Device: what four-state value is a disabled driver, and what do two opposite enables read as?",
@@ -143,7 +142,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.open_drain_pullup",
     prompt: "Open-drain + pull-up on Living Device: name idle level, sink-to-0, and why the shared line is wired-AND.",
@@ -151,7 +150,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.noise_fanout",
     prompt: "Noise margins and fanout on Living Device: define NMH/NML with VOH/VIH/VIL/VOL and why load can break legal levels.",
@@ -159,7 +158,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.branch_predict",
     prompt: "Branch prediction on Living Device: how does it cut control-hazard CPI, and what do you still pay on a mispredict?",
@@ -167,7 +166,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.dont_care_cover",
     prompt: "Don't-care entries on Living Device K-maps: how can X entries enlarge a consensus cover without forcing output 1?",
@@ -175,7 +174,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.majority_sop",
     prompt: "3-input majority on Living Device: name the SOP cover (three pairwise products) and why it votes two-of-three.",
@@ -183,7 +182,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.gray_async",
     prompt: "Gray codes on Living Device async interfaces: why single-bit changes beat binary counters across clock domains?",
@@ -191,9 +190,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "memory_systems",
     bankId: "path.amat_miss",
     prompt: "AMAT on Living Device: write AMAT in terms of hit time, miss rate, and miss penalty — and name one knob that lowers it.",
@@ -201,7 +198,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.writeback_mux",
     prompt: "Single-cycle writeback on Living Device: what does the WD mux select between, and which control bit steers it?",
@@ -209,7 +206,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.forward_ex",
     prompt: "EX-EX forwarding on Living Device: when can you bypass register file writeback, and what hazard does that cut?",
@@ -217,7 +214,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.cdc_twoflop",
     prompt: "Clock-domain crossing on Living Device: why does a two-flop synchronizer reduce metastability risk on a single-bit async input?",
@@ -225,7 +222,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.contamination_hold",
     prompt: "Contamination delay on Living Device: how does t_cd (or t_clk-q min) protect hold time on a short path?",
@@ -233,9 +230,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "interconnect",
     bankId: "path.ready_valid",
     prompt: "Ready/valid handshake on Living Device: when does a transfer fire, and what does backpressure mean if ready stays 0?",
@@ -243,7 +238,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.handshake_stall",
     prompt: "Valid without ready on Living Device: who waits, and why is that not the same as a pipeline data hazard?",
@@ -251,7 +246,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.cache_tag_hit",
     prompt: "Cache tag hit on Living Device: what must match besides the tag, and what is a compulsory miss?",
@@ -259,7 +254,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.uart_shift",
     prompt: "UART-style shift link on Living Device: name start/stop framing and why sampling sits away from the edge.",
@@ -267,9 +262,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "cmos",
     bankId: "path.cmos_complement",
     prompt: "Complementary CMOS on Living Device: why does a static CMOS gate need a pull-up network dual to the pull-down, and what level fights if both conduct?",
@@ -277,7 +270,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.cmos_ratioed",
     prompt: "Ratioed pseudo-nMOS on Living Device: what sets VOL, and why is that weaker than complementary CMOS for noise margins?",
@@ -285,7 +278,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.cmos_pass",
     prompt: "Pass-transistor / transmission gate on Living Device: name one level-restoring problem of a single nMOS pass and how a transmission gate helps.",
@@ -293,7 +286,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.bus_enable_onehot",
     prompt: "Shared bus enables on Living Device: why must tri-state enables be one-hot at the protocol level, and what four-state value is a fight?",
@@ -301,9 +294,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "computer_org",
     bankId: "path.single_cycle_map",
     prompt: "Single-cycle datapath on Living Device: name what PC addresses, what IMEM returns, and when WB writes rd — one thing this map is NOT vs a gate-level core.",
@@ -311,7 +302,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.cpi_ideal",
     prompt: "Ideal single-cycle CPI on Living Device: why is CPI≈1 before hazards, and which tax first breaks that story?",
@@ -319,7 +310,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.next_pc_steer",
     prompt: "Next-PC steer on Living Device: when does the branch path win over PC+4, and what control signal names that choice?",
@@ -327,7 +318,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.code_is_structure",
     prompt: "Code-is-structure on Living Device: why do pin moves follow the expression, and what honesty check still runs on lamps after elaborate?",
@@ -335,9 +326,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "memory_systems",
     bankId: "path.regfile_we",
     prompt: "Regfile write enable on Living Device: when does rd update, and what must stay stable through the write window?",
@@ -345,7 +334,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.compulsory_miss",
     prompt: "Compulsory cache miss on Living Device: why does the first reference miss even with a perfect predictor of reuse, and what fills after?",
@@ -353,7 +342,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.mem_bit_we",
     prompt: "Bit-cell WE on Living Device: what happens when WE=0 vs WE=1, and why is that the atom under regfiles and SRAMs?",
@@ -361,7 +350,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.onehot_illegal",
     prompt: "One-hot FSM outputs on Living Device: why is multi-hot illegal for mutex/SAFE lamps, and what does that buy in decoding?",
@@ -369,9 +358,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.kmap_cover",
     prompt: "K-map cover on Living Device: why do largest power-of-two groups win, and how can a don't-care enlarge a consensus cover?",
@@ -379,7 +366,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.pla_and_or",
     prompt: "PLA planes on Living Device: name the AND plane vs OR plane roles, and why SOP maps cleanly onto that fabric.",
@@ -387,7 +374,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.mux_select",
     prompt: "2:1 mux on Living Device: write Y in terms of S,A,B product terms, and say why select is control not data.",
@@ -395,9 +382,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-
-
-  {
+{
     domainId: "fsm",
     bankId: "path.mealy_glitch",
     prompt: "Mealy output glitch on Living Device: why can Y change in the same cycle as an input, and when would you prefer Moore?",
@@ -405,7 +390,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.mutex_onehot",
     prompt: "Mutex SAFE lamp on Living Device: what one-hot invariant keeps both grants off, and what multi-hot means as a bug?",
@@ -413,7 +398,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.setup_window",
     prompt: "Setup window on Living Device: state the inequality with t_clk-q, t_pdmax, and t_setup, and name what violates it.",
@@ -421,9 +406,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.cla_vs_ripple",
     prompt: "CLA vs ripple on Living Device: what does generate/propagate buy versus a pure ripple chain, and what still limits clock period?",
@@ -431,7 +414,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.demorgan_push",
     prompt: "De Morgan on Living Device: rewrite NOT(A OR B) with only AND/NOT, and name why bubble-pushing preserves the law on lamps.",
@@ -439,7 +422,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.karnaugh_group",
     prompt: "Karnaugh grouping on Living Device: why must groups be power-of-two and adjacent, and how does that become a simpler SOP?",
@@ -447,7 +430,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.branch_resolve",
     prompt: "Branch resolve timing on Living Device: when is the taken path known relative to decode, and what CPI tax remains on a mispredict?",
@@ -455,9 +438,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.branch_delay_cost",
     prompt: "Branch delay cost on Living Device: what work is wasted between predict and resolve, and how does a delay slot or flush change the CPI story?",
@@ -465,7 +446,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.hold_short_path",
     prompt: "Hold-time short path on Living Device: why can a too-fast path corrupt the next flop, and which delay (t_cd / min clk-to-q) helps?",
@@ -473,9 +454,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.scoreboard_intro",
     prompt: "Scoreboard intro on Living Device: what structural/WAR/WAW hazards does a scoreboard track that simple forwarding does not fully remove?",
@@ -483,7 +462,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.tomasulo_tag",
     prompt: "Tomasulo tag rename on Living Device: how do reservation-station tags remove WAW/WAR name dependence without waiting for the register file?",
@@ -491,7 +470,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.mesi_intro",
     prompt: "MESI intro on Living Device: name what Modified/Exclusive/Shared/Invalid mean for a cache line, and why writeback is needed on Modified.",
@@ -499,7 +478,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.tlb_page",
     prompt: "TLB vs page table on Living Device: what does a TLB hit avoid, and what must happen on a TLB miss before the data cache access?",
@@ -507,7 +486,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.exception_epc",
     prompt: "Exception/EPC on Living Device: what is saved so the handler can resume, and why is that different from an ordinary branch?",
@@ -515,9 +494,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "memory_systems",
     bankId: "path.set_assoc_am",
     prompt: "Set-associative AMAT on Living Device: how do set size, miss rate, and miss penalty trade off against fully associative and direct-mapped?",
@@ -525,7 +502,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.write_policy",
     prompt: "Write-through vs write-back on Living Device: which needs a dirty bit, and when does write-allocate change the miss path?",
@@ -533,7 +510,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.page_fault",
     prompt: "Page fault on Living Device: what does the OS restore after a TLB miss walks to an invalid PTE, and why is that slower than a cache miss?",
@@ -541,7 +518,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.harvard_vs_vn",
     prompt: "Harvard vs von Neumann on Living Device: what concurrent access does a split I/D path enable that a unified memory bus does not?",
@@ -549,7 +526,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.btb_ras",
     prompt: "BTB and RAS on Living Device: what does a branch-target buffer cache, and why does a return-address stack help call/return pairs beyond a plain BTB?",
@@ -557,7 +534,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.ooo_rob",
     prompt: "Out-of-order ROB on Living Device: what does a reorder buffer commit in program order, and how does that enable precise exceptions after speculative execute?",
@@ -565,9 +542,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "memory_systems",
     bankId: "path.three_c_miss",
     prompt: "3C misses on Living Device: name compulsory, capacity, and conflict misses, and which one set-associativity most directly reduces.",
@@ -575,7 +550,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.lru_replace",
     prompt: "LRU replacement on Living Device: what does least-recently-used track in a set, and how does a poor policy inflate conflict misses?",
@@ -583,7 +558,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.ready_valid_bp",
     prompt: "Ready/valid backpressure on Living Device: who stalls when ready is low, and how does that differ from dropping beats on a plain wire?",
@@ -591,7 +566,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.credit_flow",
     prompt: "Credit-based flow control on Living Device: what does a credit count represent, and why can it avoid deadlock better than unbounded buffering?",
@@ -599,7 +574,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.bus_fight_x",
     prompt: "Bus fight X on Living Device: when two drivers force opposite values, what four-state result should you see, and how does open-drain change the story?",
@@ -607,7 +582,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.ratioed_logic",
     prompt: "Ratioed logic on Living Device: why does a weak pull-up / strong pull-down ratio matter for a correct '0', and what static power cost appears?",
@@ -615,7 +590,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.tgate_pass",
     prompt: "Transmission-gate pass on Living Device: what levels does a full TG pass that an nMOS-only pass transistor distorts, and why?",
@@ -623,7 +598,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.static_discipline",
     prompt: "Static discipline on Living Device: how do VIL/VIH and VOL/VOH noise margins keep a chain of gates restoring valid logic levels?",
@@ -631,7 +606,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.four_state_xz",
     prompt: "Four-state X/Z on Living Device: what does X mean vs Z on a net, and which one is a fight versus undriven silence?",
@@ -639,15 +614,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
-    domainId: "fsm",
-    bankId: "path.onehot_illegal",
-    prompt: "One-hot illegal codes on Living Device: why must an FSM define behavior for multi-hot or all-zero encodings, and what fails if it does not?",
-    keyPhrases: ["one-hot", "illegal", "multi-hot", "encoding", "fsm", "safe"],
-    minPhrases: 3,
-    difficulty: 2,
-  },
-  {
+{
     domainId: "fsm",
     bankId: "path.async_gray",
     prompt: "Async Gray counters on Living Device: why does Gray coding reduce multi-bit glitches on asynchronous domain crossings versus binary?",
@@ -655,7 +622,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.fence_order",
     prompt: "Fence / memory ordering on Living Device: what does a fence force about prior loads/stores before later ops become visible, and why do relaxed cores need it?",
@@ -663,7 +630,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.latch_infer",
     prompt: "Latch inference on Living Device: what incomplete if/case assignment in combo HDL creates a latch, and why is that usually a bug in a pure combo block?",
@@ -671,9 +638,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "computer_org",
     bankId: "path.multicycle_cpi",
     prompt: "Multicycle CPI on Living Device: why can average CPI exceed 1 even without hazards, and what does a long memory step cost?",
@@ -681,7 +646,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.isa_vs_micro",
     prompt: "ISA vs microarchitecture on Living Device: what does the ISA promise to software, and what may two cores change underneath without breaking binaries?",
@@ -689,7 +654,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.clk_skew_budget",
     prompt: "Clock skew budget on Living Device: how does useful skew tighten or relax setup on a path, and what hold risk appears?",
@@ -697,9 +662,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "computer_org",
     bankId: "path.bus_vs_network",
     prompt: "Bus vs point-to-point on Living Device: what concurrency and arbitration problems appear on a shared bus that dedicated links avoid?",
@@ -707,7 +670,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.mmio_vs_dma",
     prompt: "MMIO vs DMA on Living Device: who moves the bytes, and why can DMA free the CPU while still needing coherent visibility?",
@@ -715,9 +678,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "cmos",
     bankId: "path.domino_logic",
     prompt: "Domino CMOS on Living Device: what precharge/evaluate phases do, and why a keeper or dual-rail often appears.",
@@ -725,7 +686,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.stack_body_effect",
     prompt: "Series stack body effect on Living Device: why stacked nMOS raise Vth/resistance and slow the pull-down.",
@@ -733,7 +694,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.restoration_gain",
     prompt: "Restoration and gain on Living Device: how a gate with gain cleans a degraded level back into a valid digital rail.",
@@ -741,7 +702,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.delay_uncertainty",
     prompt: "Delay uncertainty on Living Device: name two sources (process/voltage/temperature or data-dependent) that stretch timing margins.",
@@ -749,7 +710,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.skid_buffer",
     prompt: "Skid buffer on Living Device: how an extra registered slot preserves ready/valid throughput when downstream stalls.",
@@ -757,7 +718,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.cdc_fifo",
     prompt: "Async FIFO CDC on Living Device: why Gray pointers cross domains and what still fails if reset is not synchronized.",
@@ -765,7 +726,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.priority_case",
     prompt: "Priority case on Living Device: how casex/casez or if-else priority encodes don't-cares, and what X-pessimism risk remains in sim.",
@@ -773,7 +734,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.fsm_encoding_area",
     prompt: "FSM encoding area/speed on Living Device: trade one-hot vs binary for next-state logic size versus flops.",
@@ -781,9 +742,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.generate_for_loop",
     prompt: "Generate for-loop on Living Device: what must stay constant across iterations when you stamp N identical bit-slices, and what breaks parameterization?",
@@ -791,9 +750,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "fsm",
     bankId: "path.fsm_reset_safe",
     prompt: "FSM reset-safe on Living Device: why must async reset release be synchronized, and what illegal state risk remains if next-state ignores reset recovery?",
@@ -801,9 +758,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "cmos",
     bankId: "path.miller_cap",
     prompt: "Miller capacitance on Living Device: why gate-drain C multiplies under voltage gain and slows a CMOS inverter edge.",
@@ -811,7 +766,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.synchronous_discipline",
     prompt: "Synchronous discipline on Living Device: what single clock edge assumption lets us ignore most analog hazards between flops?",
@@ -819,7 +774,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.elastic_buffer",
     prompt: "Elastic buffer on Living Device: how ready/valid decoupling absorbs burstiness without dropping beats when average rates match.",
@@ -827,7 +782,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.blocking_vs_nba",
     prompt: "Blocking vs nonblocking on Living Device: when does = vs <= in RTL sim create race X that synthesis will not show?",
@@ -835,9 +790,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.superscalar_issue",
     prompt: "Superscalar issue on Living Device: what limits issuing N ops/cycle beyond fetch bandwidth (dependencies, ports, decode width)?",
@@ -845,7 +798,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.reservation_station",
     prompt: "Reservation station on Living Device: what waits in a station until operands arrive, and how does that enable out-of-order issue?",
@@ -853,7 +806,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.store_buffer",
     prompt: "Store buffer on Living Device: why can a store complete to the buffer before cache, and what load-store forwarding risk appears?",
@@ -861,7 +814,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.ecall_privilege",
     prompt: "ecall/privilege on Living Device: what changes when user code traps to a higher privilege, and what must the handler restore?",
@@ -869,9 +822,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.mem_disambig",
     prompt: "Memory disambiguation on Living Device: when can a load safely bypass an earlier store, and what happens on an address conflict?",
@@ -879,7 +830,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.rob_retire",
     prompt: "ROB retire on Living Device: what does in-order retire buy for precise exceptions after out-of-order execute?",
@@ -887,7 +838,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.snoop_vs_directory",
     prompt: "Snoop vs directory coherence on Living Device: how does a directory avoid broadcasting every miss on a large multi-core?",
@@ -895,7 +846,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.csr_interrupt",
     prompt: "CSR/interrupt on Living Device: what control-status state a handler reads/writes, and why masking matters before nested interrupts.",
@@ -903,9 +854,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.ilp_vs_tlp",
     prompt: "ILP vs TLP on Living Device: what kind of parallelism superscalar/OoO extracts inside one thread versus multi-thread/core scaling?",
@@ -913,7 +862,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.simd_lane",
     prompt: "SIMD lane on Living Device: how one instruction steers many data lanes, and what happens on a divergent mask/predicate?",
@@ -921,7 +870,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.amo_lrsc",
     prompt: "AMO vs LR/SC on Living Device: what atomic read-modify-write guarantees, and how load-reserved/store-conditional detects interference?",
@@ -929,7 +878,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.false_sharing",
     prompt: "False sharing on Living Device: why two cores writing different fields of one cache line thrash coherence without true data sharing.",
@@ -937,7 +886,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.mshr_miss",
     prompt: "MSHR on Living Device: what outstanding miss status holding tracks, and how it enables hit-under-miss / miss-under-miss.",
@@ -945,7 +894,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.syscall_trap",
     prompt: "Syscall trap on Living Device: what the OS must save/restore across a syscall, and how that differs from a plain function call.",
@@ -953,9 +902,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.tournament_predict",
     prompt: "Tournament predictor on Living Device: what local vs global histories compete, and how a chooser picks the winner each branch?",
@@ -963,7 +910,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.uop_cache",
     prompt: "Micro-op cache on Living Device: what decoded uops it stores to skip front-end decode, and when a miss still costs decode width?",
@@ -971,7 +918,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.prefetch_stream",
     prompt: "Stream prefetch on Living Device: what pattern triggers a prefetcher, and how can over-prefetch hurt bandwidth/cache pollution?",
@@ -979,7 +926,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.victim_cache",
     prompt: "Victim cache on Living Device: what recently evicted lines it holds, and which miss class (conflict) it most helps?",
@@ -987,7 +934,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.vliw_bundle",
     prompt: "VLIW bundle on Living Device: who finds independent ops at compile time, and what NOPs pad when ILP is insufficient?",
@@ -995,9 +942,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.indirect_branch",
     prompt: "Indirect branch on Living Device: why BTB/target predictors struggle more than conditional predictors, and what a return-address stack (RAS) specializes in.",
@@ -1005,7 +950,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.write_combining",
     prompt: "Write combining on Living Device: how combining stores to the same line reduces bus traffic, and what ordering risk appears before a fence.",
@@ -1013,7 +958,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.capacity_miss",
     prompt: "Capacity miss on Living Device: how it differs from compulsory and conflict misses, and what working-set growth does to miss rate.",
@@ -1021,7 +966,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.critical_word",
     prompt: "Critical-word-first on Living Device: why the requested word returns before the full line fill completes a miss.",
@@ -1029,7 +974,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.way_prediction",
     prompt: "Way prediction on Living Device: what energy/latency it saves in a set-associative cache, and what a mispredict costs.",
@@ -1037,9 +982,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "memory_systems",
     bankId: "path.moesi_owned",
     prompt: "MOESI Owned on Living Device: what problem Owned solves versus plain MESI when sharing a dirty line without immediate writeback?",
@@ -1047,7 +990,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.write_allocate",
     prompt: "Write-allocate on Living Device: on a write miss, when does the line allocate into cache first, and how does that differ from write-no-allocate?",
@@ -1055,7 +998,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.inclusive_exclusive",
     prompt: "Inclusive vs exclusive hierarchy on Living Device: what must L2 contain if inclusive of L1, and what bandwidth tradeoff exclusive buys?",
@@ -1063,7 +1006,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.load_buffer",
     prompt: "Load buffer on Living Device: what in-flight loads it tracks for ordering/forwarding, and how it interacts with the store buffer on a conflict?",
@@ -1071,7 +1014,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.issue_width",
     prompt: "Issue width on Living Device: what structural limits (ports, rename, execution units) cap how many ops issue per cycle even with ILP present?",
@@ -1079,7 +1022,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.numa_locality",
     prompt: "NUMA locality on Living Device: why remote memory latency hurts more than local, and what first-touch placement tries to optimize?",
@@ -1087,9 +1030,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.load_to_use",
     prompt: "Load-to-use hazard on Living Device: why a dependent ALU op right after a load often stalls one cycle even with forwarding, and what the pipeline inserts?",
@@ -1097,7 +1038,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.bypass_forward",
     prompt: "Bypass/forwarding path on Living Device: which pipeline stages feed earlier stages so producers avoid waiting for writeback, and what hazards still need a stall?",
@@ -1105,7 +1046,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.structural_hazard",
     prompt: "Structural hazard on Living Device: name a shared resource conflict (single memory port, one ALU) that forces a stall even with no data dependence.",
@@ -1113,7 +1054,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.pipeline_bubble",
     prompt: "Pipeline bubble on Living Device: what empty slot a stall or flush inserts, and how it costs throughput without changing architectural state?",
@@ -1121,7 +1062,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.precise_interrupt",
     prompt: "Precise interrupt on Living Device: what in-order architectural state must appear at the faulting instruction, and why imprecise exceptions complicate restart?",
@@ -1129,7 +1070,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.memory_barrier",
     prompt: "Memory barrier/fence on Living Device: what reordering a fence forbids across cores or devices, and when release/acquire semantics need one?",
@@ -1137,7 +1078,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.register_rename",
     prompt: "Register renaming on Living Device: how physical registers kill WAR/WAW false dependencies so out-of-order issue can proceed with true RAW hazards only?",
@@ -1145,7 +1086,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.store_queue",
     prompt: "Store queue on Living Device: what committed-but-not-retired stores it holds for load forwarding and memory ordering before they drain to cache?",
@@ -1153,9 +1094,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.maxterm_pos",
     prompt: "Maxterm/POS on Living Device: how is a maxterm product-of-sums dual to a minterm SOP, and when does a 0-cell cover prefer POS?",
@@ -1163,7 +1102,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.two_level_multilevel",
     prompt: "Two-level vs multi-level logic on Living Device: what delay/area tradeoff makes multi-level factored forms win over flat SOP/POS?",
@@ -1171,7 +1110,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.shannon_expand",
     prompt: "Shannon expansion on Living Device: how does f = x·f_x + x'·f_x' justify mux-based decomposition and BDD-style factoring?",
@@ -1179,7 +1118,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.valid_drive_levels",
     prompt: "Valid drive levels on Living Device: how do VIL/VIH thresholds and VOL/VOH drive strengths define a legal digital 0/1 versus an illegal band?",
@@ -1187,7 +1126,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.timing_diagram_edges",
     prompt: "Timing diagram edges on Living Device: how do you mark setup/hold windows relative to the capturing clock edge on a waveform?",
@@ -1195,7 +1134,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.mealy_moore_latency",
     prompt: "Mealy vs Moore latency on Living Device: which style can react same-cycle to inputs, and what output glitch risk comes with that?",
@@ -1203,7 +1142,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.static_cmos_rail",
     prompt: "Static CMOS rail-to-rail on Living Device: why complementary networks restore full VDD/GND levels and how that beats ratioed VOL uncertainty?",
@@ -1211,7 +1150,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.wire_rc_delay",
     prompt: "Wire RC delay on Living Device: how does distributed resistance/capacitance stretch edge rates and force repeaters on long on-chip links?",
@@ -1219,7 +1158,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.spatial_temporal",
     prompt: "Spatial vs temporal locality on Living Device: what access patterns each exploits, and how line size vs capacity caching trades them?",
@@ -1227,7 +1166,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.write_through_back",
     prompt: "Write-through vs write-back on Living Device: when does each update lower levels, and what dirty-bit / bandwidth tradeoff write-back buys?",
@@ -1235,7 +1174,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.amat_equation",
     prompt: "AMAT equation on Living Device: state AMAT = hit time + miss rate × miss penalty, and name one knob that moves each term.",
@@ -1243,7 +1182,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.cpi_equation",
     prompt: "CPI equation on Living Device: how do ideal CPI, stall cycles, and memory stalls compose wall-clock performance with clock period?",
@@ -1251,7 +1190,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.compulsory_conflict",
     prompt: "Compulsory vs conflict misses on Living Device: what cold-start compulsory misses are, and how associativity/conflict thrashing differs from capacity?",
@@ -1259,7 +1198,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.hazard_detection_unit",
     prompt: "Hazard detection unit on Living Device: what compare of rs/rt vs EX/MEM destinations inserts a bubble for load-use before forwarding can help?",
@@ -1267,9 +1206,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.prime_implicant",
     prompt: "Prime implicants on Living Device: what makes an implicant prime, and why essential primes must appear in every minimal cover?",
@@ -1277,7 +1214,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.stuck_at_fault",
     prompt: "Stuck-at fault on Living Device: what does stuck-at-0/1 mean on a net, and why a single stuck-at model still guides ATPG even when real defects differ?",
@@ -1285,7 +1222,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.sta_false_path",
     prompt: "STA false path on Living Device: why can a structurally connected path be timing-false, and what happens if you over-constrain it as a real setup path?",
@@ -1293,7 +1230,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.multicycle_path",
     prompt: "Multicycle path on Living Device: when may a path legally take N cycles, and what enable/ready discipline must still protect architectural state?",
@@ -1301,7 +1238,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.clock_gating",
     prompt: "Clock gating on Living Device: how does an integrated clock gate stop useless toggles, and what glitch/enable-timing hazard must the latch/ICG structure prevent?",
@@ -1309,7 +1246,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.direct_mapped_set",
     prompt: "Direct-mapped vs set-associative on Living Device: how do index/tag/valid bits place a line, and what conflict-miss pattern associativity reduces?",
@@ -1317,7 +1254,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.tag_valid_compare",
     prompt: "Tag/valid compare on Living Device: what must match on a hit besides the index, and why a clear valid bit forces a miss even if tags collide?",
@@ -1325,7 +1262,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.lru_replacement",
     prompt: "LRU replacement on Living Device: what recency stack LRU approximates, and why pseudo-LRU/random often replace true LRU at high associativity?",
@@ -1333,15 +1270,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
-    domainId: "microarchitecture",
-    bankId: "path.btb_ras",
-    prompt: "BTB vs RAS on Living Device: what each predicts (target address vs return address), and why returns need a stack while indirect calls stress the BTB?",
-    keyPhrases: ["btb", "ras", "return", "target", "indirect", "predict"],
-    minPhrases: 3,
-    difficulty: 2,
-  },
-  {
+{
     domainId: "computer_org",
     bankId: "path.sequential_consistency",
     prompt: "Sequential consistency on Living Device: what total order SC demands across cores, and how TSO relaxes store→load while still forbidding many surprises?",
@@ -1349,7 +1278,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.scan_chain_dft",
     prompt: "Scan chain DFT on Living Device: how shifting a chain makes sequential state controllable/observable, and what test-mode vs mission-mode tradeoff remains?",
@@ -1357,7 +1286,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.signal_integrity_xtalk",
     prompt: "Signal integrity / crosstalk on Living Device: how aggressor coupling can glitch a victim net, and why timing/noise margins shrink on dense buses?",
@@ -1365,9 +1294,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "cmos",
     bankId: "path.power_gating",
     prompt: "Power gating on Living Device: how does a header/footer sleep transistor cut leakage, and what retention flops or state save must survive wake?",
@@ -1375,7 +1302,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.ir_drop_em",
     prompt: "IR drop / electromigration on Living Device: why dense switching collapses local VDD and how current density limits long-term wire reliability?",
@@ -1383,7 +1310,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.quine_mccluskey",
     prompt: "Quine–McCluskey on Living Device: how tabular prime-implicant generation finds essentials without relying on human K-map geometry?",
@@ -1391,7 +1318,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.jtag_boundary",
     prompt: "JTAG / boundary scan on Living Device: what TAP states and boundary-scan cells do for board interconnect test without physical probes on every pin?",
@@ -1399,7 +1326,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.lfsr_bist",
     prompt: "LFSR BIST on Living Device: how a linear-feedback shift register compresses responses into a signature, and what aliasing risk remains?",
@@ -1407,7 +1334,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.write_buffer",
     prompt: "Write buffer on Living Device: what stores it absorbs so the CPU need not wait for memory, and when a read must snoop/merge the buffer?",
@@ -1415,7 +1342,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.critical_word_first",
     prompt: "Critical-word-first / early restart on Living Device: why the demanded word returns before the full line fill completes, and what miss penalty it cuts?",
@@ -1423,7 +1350,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.vipt_alias",
     prompt: "VIPT aliasing on Living Device: how virtually-indexed physically-tagged caches risk synonyms, and what page-coloring or anti-alias limits prevent?",
@@ -1431,7 +1358,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.true_sharing",
     prompt: "True vs false sharing on Living Device: when two cores write the same variable (true) versus different variables on one line (false), and which fix differs?",
@@ -1439,7 +1366,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.loop_unroll_buffer",
     prompt: "Loop buffer / unrolling on Living Device: how a decoded-loop buffer or unroll reduces fetch/branch pressure, and what code-size/I$ tradeoff remains?",
@@ -1447,7 +1374,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.ground_bounce",
     prompt: "Ground bounce on Living Device: how simultaneous switching outputs kick shared ground inductance and corrupt nearby receivers' noise margins?",
@@ -1455,7 +1382,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.safe_fsm_encoding",
     prompt: "Safe FSM encoding on Living Device: why illegal/unreachable codes need a defined recovery arc, and how that differs from assuming only happy-path states?",
@@ -1463,9 +1390,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.cla_generate_propagate",
     prompt: "Carry-lookahead on Living Device: define generate and propagate, and why CLA shortens the carry chain versus pure ripple?",
@@ -1473,7 +1398,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.twos_complement",
     prompt: "Two's complement on Living Device: how do you negate a value, and why addition hardware also does subtraction?",
@@ -1481,7 +1406,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.virtual_memory_pt",
     prompt: "Virtual memory on Living Device: what page-table walk does on a TLB miss, and how does that differ from a pure cache miss?",
@@ -1489,7 +1414,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.ecc_secded",
     prompt: "ECC SECDED on Living Device: what single-error correct / double-error detect buys, and why parity alone is weaker?",
@@ -1497,7 +1422,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.sign_extend_imm",
     prompt: "Sign-extend immediate on Living Device: when must a RISC-V immediate sign-extend, and what breaks if you zero-extend a negative offset?",
@@ -1505,7 +1430,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.mmio_byte_enable",
     prompt: "MMIO / byte enables on Living Device: how do memory-mapped registers use byte enables for narrow stores, and why misaligned MMIO hurts?",
@@ -1513,7 +1438,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.priority_encoder",
     prompt: "Priority encoder on Living Device: what does it return when multiple request bits are high, and why is that not a plain binary encoder?",
@@ -1521,7 +1446,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.barrel_shifter",
     prompt: "Barrel shifter on Living Device: how do mux layers do any shift in one combo pass, and what area/delay tradeoff vs iterative shift?",
@@ -1529,7 +1454,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.ieee754_round",
     prompt: "IEEE 754 rounding on Living Device: name one rounding mode and what happens to a tie, and why NaN/denormal need special cases?",
@@ -1537,7 +1462,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.debounce_switch",
     prompt: "Switch debounce on Living Device: why mechanical bounce makes multiple edges, and how a timer or synchronizer cleans a clean digital press?",
@@ -1545,7 +1470,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.ring_johnson",
     prompt: "Ring vs Johnson counter on Living Device: how many states each gives for N flops, and what illegal-state recovery still needs?",
@@ -1553,7 +1478,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.parity_hamming",
     prompt: "Parity vs Hamming ECC on Living Device: what single parity detects, and how Hamming distance enables single-error correction?",
@@ -1561,9 +1486,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.mtbf_synchronizer",
     prompt: "MTBF of a synchronizer on Living Device: how do extra flop stages raise mean time between metastability failures, and what still fails at infinite stages?",
@@ -1571,7 +1494,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.setup_hold_slack",
     prompt: "Setup/hold slack on Living Device: define slack as required time minus arrival, and which positive slack means for setup versus hold?",
@@ -1579,7 +1502,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.clock_jitter_duty",
     prompt: "Clock jitter / duty cycle on Living Device: how does period jitter eat setup margin, and why a bad duty cycle hurts both edges on DDR-style paths?",
@@ -1587,7 +1510,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.i2c_open_drain",
     prompt: "I2C open-drain on Living Device: why SDA/SCL need pull-ups, how ACK works by pulling low, and what multi-master arbitration relies on?",
@@ -1595,7 +1518,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.spi_modes",
     prompt: "SPI modes on Living Device: what CPOL/CPHA select for idle clock and sample edge, and why a mismatch desynchronizes MOSI/MISO?",
@@ -1603,7 +1526,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.pwm_duty",
     prompt: "PWM duty cycle on Living Device: how on-time versus period sets average power/level, and what resolution a counter width buys?",
@@ -1611,7 +1534,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.booth_wallace",
     prompt: "Booth / Wallace multiply on Living Device: what Booth recoding reduces, and how a Wallace tree compresses partial products before the final add?",
@@ -1619,7 +1542,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.overflow_detect",
     prompt: "Overflow detect on Living Device: for two's complement add, which sign-bit condition flags overflow, and why carry-out alone is not enough?",
@@ -1627,7 +1550,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.bcd_excess3",
     prompt: "BCD / excess-3 on Living Device: how BCD digits differ from pure binary, and what excess-3 buys for self-complementing decimal codes?",
@@ -1635,7 +1558,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.crc_lfsr",
     prompt: "CRC via LFSR on Living Device: how a feedback polynomial divides a bit stream, and what leftover residue detects line errors?",
@@ -1643,7 +1566,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.unaligned_byte_lane",
     prompt: "Unaligned access / byte lanes on Living Device: why a misaligned word may need two beats, and how byte enables select lanes inside a bus word?",
@@ -1651,7 +1574,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.schmitt_hysteresis",
     prompt: "Schmitt trigger hysteresis on Living Device: how dual thresholds clean a slow/noisy edge, and why that beats a single-threshold buffer on switches?",
@@ -1659,9 +1582,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.jk_t_flipflop",
     prompt: "JK / T flip-flop on Living Device: how does JK toggle when J=K=1, and how is T a wired toggle specialization of JK?",
@@ -1669,7 +1590,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.async_sync_reset",
     prompt: "Async vs sync reset on Living Device: when does each take effect relative to the clock, and why async reset release often needs synchronizers?",
@@ -1677,7 +1598,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.edge_vs_level",
     prompt: "Edge vs level sensitive on Living Device: how does a latch pass while enable is high differ from a flip-flop that samples only on a clock edge?",
@@ -1685,7 +1606,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.reset_synchronizer",
     prompt: "Reset synchronizer on Living Device: why releasing an async reset through flops prevents recovery-time violations into the domain?",
@@ -1693,7 +1614,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.restoring_divider",
     prompt: "Restoring divider on Living Device: what trial subtract and restore steps do each bit, and why non-restoring flips the restore into add/sub choices?",
@@ -1701,7 +1622,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.seven_segment",
     prompt: "Seven-segment decode on Living Device: how do active patterns map BCD digits to segments, and why blanking/illegal codes matter?",
@@ -1709,7 +1630,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.sign_magnitude",
     prompt: "Sign-magnitude vs two's complement on Living Device: what dual-zero problem sign-magnitude has, and why adders prefer two's complement?",
@@ -1717,7 +1638,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.saturation_arith",
     prompt: "Saturation arithmetic on Living Device: what happens on overflow instead of wrap, and when DSP/pixel paths prefer saturate over modular wrap?",
@@ -1725,7 +1646,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.open_collector_wired_or",
     prompt: "Open-collector / wired-OR on Living Device: how multiple sinks share a pull-up line, and what idle level and fight rules apply versus push-pull?",
@@ -1733,7 +1654,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.watchdog_nmi",
     prompt: "Watchdog / NMI on Living Device: what a watchdog timer does on software hang, and how a non-maskable interrupt differs from ordinary IRQs?",
@@ -1741,7 +1662,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.trap_vector_mret",
     prompt: "Trap vector / mret on Living Device: where does a RISC-V core jump on exception, and what mret restores that a plain branch does not?",
@@ -1749,7 +1670,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.thermometer_code",
     prompt: "Thermometer code on Living Device: how a unary/thermometer pattern differs from binary/one-hot, and where flash ADCs or bubble-suppression use it?",
@@ -1757,9 +1678,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "cmos",
     bankId: "path.master_slave_ff",
     prompt: "Master-slave flip-flop on Living Device: how two level-sensitive latches in series make an edge-triggered flop, and what race a single latch still allows?",
@@ -1767,7 +1686,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.sr_latch_race",
     prompt: "SR latch race on Living Device: what happens when S=R=1 then both release, and why cross-coupled NOR/NAND needs forbidden-input discipline?",
@@ -1775,7 +1694,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.d_latch_enable",
     prompt: "D latch enable on Living Device: when is Q transparent to D, when is it held, and how does that differ from an edge-triggered DFF?",
@@ -1783,7 +1702,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.icg_glitch_clock",
     prompt: "ICG / gated clock on Living Device: how an integrated clock gate stops useless toggles, and what glitch hazard a naive AND-on-clock creates?",
@@ -1791,7 +1710,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.clock_tree_skew",
     prompt: "Clock tree skew on Living Device: how unbalanced H-tree/mesh delay creates useful or harmful skew, and what hold paths fear most?",
@@ -1799,7 +1718,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.pll_lock",
     prompt: "PLL lock on Living Device: what phase/frequency lock means for a generated clock, and why you must gate logic until lock is stable?",
@@ -1807,7 +1726,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.store_to_load_forward",
     prompt: "Store-to-load forwarding on Living Device: when a younger load takes data from an older store buffer entry, and what address mismatch forces a replay?",
@@ -1815,7 +1734,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.issue_queue_wakeup",
     prompt: "Issue queue wakeup on Living Device: how a completing result broadcasts tags to waiting uops, and what a full scoreboard/issue queue stalls?",
@@ -1823,7 +1742,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.axi_ready_valid",
     prompt: "AXI-style ready/valid on Living Device: when a transfer beats, who may lower ready for backpressure, and how that maps to skid/elastic buffers?",
@@ -1831,7 +1750,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.serdes_8b10b",
     prompt: "SerDes 8b/10b on Living Device: what DC balance and comma alignment buy on a serial link, and why a gearbox/elastic buffer still sits at the PCS?",
@@ -1839,7 +1758,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.directory_mesi",
     prompt: "Directory MESI on Living Device: what a directory entry tracks that a pure snoop bus does not scale, and how a shared→modified upgrade works?",
@@ -1847,7 +1766,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.onehot_vs_binary_area",
     prompt: "One-hot vs binary FSM area on Living Device: when one-hot next-state logic is simpler/faster, and when binary encoding wins on flop count?",
@@ -1855,9 +1774,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "cmos",
     bankId: "path.logical_effort",
     prompt: "Logical effort on Living Device: define logical effort g, electrical effort h, and path effort F=GH, and how stage effort helps size a path?",
@@ -1865,7 +1782,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.charge_sharing",
     prompt: "Charge sharing on Living Device: how dynamic nodes lose voltage when connected to undriven diffusion, and what keepers/precharge discipline prevent?",
@@ -1873,7 +1790,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.latchup_guard",
     prompt: "Latchup / guard rings on Living Device: what parasitic SCR structure fires latchup, and how guard rings or triple-well reduce substrate current loops?",
@@ -1881,7 +1798,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.time_borrowing",
     prompt: "Time borrowing on Living Device: how a soft edge or transparent latch lets a slow stage borrow time from the next, and what hold still forbids?",
@@ -1889,7 +1806,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.decap_grid_noise",
     prompt: "Decap / grid noise on Living Device: how on-die decoupling capacitance fights simultaneous switching noise, and what package inductance still couples?",
@@ -1897,7 +1814,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.gshare_tage",
     prompt: "gshare vs TAGE on Living Device: how global-history XOR indexing differs from TAGE tagged geometric histories, and what each wins on?",
@@ -1905,7 +1822,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.mispredict_recovery",
     prompt: "Mispredict recovery on Living Device: what frontend clear / ROB squash does after a bad branch, and why rename checkpoints speed recovery?",
@@ -1913,7 +1830,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.phys_reg_freelist",
     prompt: "Physical register free list on Living Device: how rename maps architectural regs to physical ones, and what a full free list / ROB stalls?",
@@ -1921,7 +1838,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.mealy_moore_factor",
     prompt: "Mealy/Moore factoring on Living Device: when pushing output logic into states (Moore) vs input combo (Mealy) changes critical path and glitch risk?",
@@ -1929,7 +1846,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.handshake_fsm",
     prompt: "Handshake FSM on Living Device: how req/ack four-phase or two-phase protocols avoid data races at async boundaries without a shared clock?",
@@ -1937,7 +1854,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.termination_series",
     prompt: "Termination / series resistor on Living Device: how source-series or end termination damps reflections on a transmission-line net?",
@@ -1945,7 +1862,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.macro_micro_fusion",
     prompt: "Macro/micro-fusion on Living Device: what x86 macro-fusion does to compare+branch, and how micro-fusion keeps store address+data as one issue slot?",
@@ -1953,9 +1870,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "cmos",
     bankId: "path.fo4_delay",
     prompt: "FO4 delay on Living Device: what fanout-of-4 inverter delay measures, and why it is a process-normalized yardstick for path budgets?",
@@ -1963,7 +1878,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.elmore_wire",
     prompt: "Elmore delay on Living Device: how an RC tree sum estimates wire delay, and when repeaters beat a passive run?",
@@ -1971,7 +1886,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.dibl_stack",
     prompt: "DIBL / stack effect on Living Device: how drain voltage lowers Vth in short channels, and why series stacks leak less than a single wide device?",
@@ -1979,7 +1894,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.ocv_crpr",
     prompt: "OCV / CRPR on Living Device: what on-chip variation margins do to setup/hold, and how clock reconvergence pessimism removal avoids double-counting shared path?",
@@ -1987,7 +1902,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.min_max_delay",
     prompt: "Min-delay vs max-delay on Living Device: which check is hold versus setup, and what false/multicycle exceptions change in STA?",
@@ -1995,7 +1910,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.contamination_tcd",
     prompt: "Contamination delay tcd on Living Device: why t_cd (min clk-to-q + min logic) protects hold, and how it differs from t_pd max used for setup?",
@@ -2003,7 +1918,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.lvds_diff_pair",
     prompt: "LVDS differential pair on Living Device: how constant current and low swing reject common-mode noise, and what termination resistance completes the loop?",
@@ -2011,7 +1926,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.repeater_insertion",
     prompt: "Repeater insertion on Living Device: when inserting buffers on a long RC wire beats upsizing once, and what delay/area tradeoff remains?",
@@ -2019,7 +1934,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.ttl_lvcmos_levels",
     prompt: "TTL vs LVCMOS levels on Living Device: why VOH/VIH thresholds differ across families, and what happens if you mix them without translation?",
@@ -2027,7 +1942,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.fanout_of_4_budget",
     prompt: "Fanout-of-4 path budget on Living Device: roughly how many FO4 delays fit in a modern FO4-normalized clock cycle, and why that guides pipeline stage cuts?",
@@ -2035,7 +1950,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.move_elim_zeroing",
     prompt: "Move elimination / zeroing idioms on Living Device: how rename can drop MOV or XOR-zero without an execution unit, and what dependency it breaks?",
@@ -2043,7 +1958,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.rob_lsq_full",
     prompt: "ROB/LSQ full on Living Device: what structural hazard a full reorder buffer or load-store queue creates, and how the frontend stalls?",
@@ -2051,9 +1966,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "memory_systems",
     bankId: "path.soft_error_seu",
     prompt: "Soft error / SEU on Living Device: what a single-event upset does to a stored bit, and how ECC scrub or TMR mitigates silent corruption?",
@@ -2061,7 +1974,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.nbti_em_ttdb",
     prompt: "NBTI / EM / TDDB on Living Device: name one aging or wearout mechanism and how guardbanding or derating keeps lifetime timing honest?",
@@ -2069,7 +1982,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.lockstep_tmr",
     prompt: "Lockstep / TMR on Living Device: how redundant cores or triple modular redundancy vote out a fault, and what cost that buys in area/power?",
@@ -2077,7 +1990,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.march_mbist",
     prompt: "March C / MBIST on Living Device: what a March memory test walks for stuck cells, and why built-in self-test beats only external ATE for large arrays?",
@@ -2085,7 +1998,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.transition_path_fault",
     prompt: "Transition / path-delay fault on Living Device: how a slow-to-rise/fall fault differs from stuck-at, and what at-speed patterns target?",
@@ -2093,7 +2006,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.metastability_window",
     prompt: "Metastability window / aperture on Living Device: what timing window around the clock edge risks a long resolve, and how MTBF models that risk?",
@@ -2101,7 +2014,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.por_brownout",
     prompt: "POR / brownout on Living Device: why power-on reset and brownout detectors gate logic until rails are valid, and what happens if you skip them?",
@@ -2109,7 +2022,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.iddq_test",
     prompt: "IDDQ test on Living Device: how quiescent current screening catches bridging/shorts that logic vectors may miss, and what leakage floors limit it?",
@@ -2117,7 +2030,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.antenna_diode",
     prompt: "Antenna diode / rule on Living Device: why long metal on a gate during etch needs a discharge path, and what an antenna diode protects?",
@@ -2125,7 +2038,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.design_rule_via",
     prompt: "Design rules / via enclosure on Living Device: what minimum width/spacing and via enclosure prevent yield killers, and why dummy fill exists?",
@@ -2133,7 +2046,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.watchdog_window",
     prompt: "Watchdog window on Living Device: why a windowed watchdog rejects too-fast kicks as well as too-slow ones, and what fault that catches?",
@@ -2141,7 +2054,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.cml_lvds_swing",
     prompt: "CML vs LVDS swing on Living Device: how current-mode logic swings differ from LVDS, and when high-speed serial prefers one over the other?",
@@ -2149,9 +2062,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.sar_adc",
     prompt: "SAR ADC on Living Device: how successive approximation binary-searches a DAC code, and what sample-and-hold must freeze during conversion?",
@@ -2159,7 +2070,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.r2r_dac",
     prompt: "R-2R ladder DAC on Living Device: how only two resistor values build binary weights, and what matching error does to INL/DNL?",
@@ -2167,7 +2078,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.flash_thermometer_adc",
     prompt: "Flash thermometer ADC on Living Device: why 2^n-1 comparators make a thermometer code, and what bubble-suppression/ROM encode do next?",
@@ -2175,7 +2086,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.current_mirror",
     prompt: "Current mirror on Living Device: how matched devices copy a reference current, and what Early effect / channel-length modulation spoils ideal copy?",
@@ -2183,7 +2094,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.miller_phase_margin",
     prompt: "Miller compensation / phase margin on Living Device: why a compensation cap splits poles for amplifier stability, and what phase margin targets avoid ringing?",
@@ -2191,7 +2102,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.sar_fsm_sequence",
     prompt: "SAR FSM sequence on Living Device: which bit trials from MSB to LSB, and what done/valid handshake ends a conversion cycle?",
@@ -2199,7 +2110,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.pipeline_adc_stages",
     prompt: "Pipeline ADC stages on Living Device: how residue amplification between stages buys speed, and what latency in cycles remains?",
@@ -2207,7 +2118,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.row_hammer",
     prompt: "Row hammer on Living Device: how repeated row activation disturbs neighbor cells, and what refresh/TRR mitigations reduce bit flips?",
@@ -2215,7 +2126,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.chipkill_ecc",
     prompt: "Chipkill ECC on Living Device: how symbol layout survives a whole-device failure better than simple SECDED, and what overhead it costs?",
@@ -2223,7 +2134,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.fpga_bitstream_scrub",
     prompt: "FPGA bitstream scrub on Living Device: why configuration memory needs scrubbing against SEU, and what partial reconfig still risks?",
@@ -2231,7 +2142,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.sample_hold_aperture",
     prompt: "Sample-and-hold aperture on Living Device: what aperture jitter does to SNR on a sampled edge, and why hold droop still matters after the sample?",
@@ -2239,7 +2150,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.sstl_hstl_class",
     prompt: "SSTL / HSTL class on Living Device: how stub-series terminated logic sets swing/termination for memory-class I/O versus plain LVCMOS?",
@@ -2247,9 +2158,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.delta_sigma",
     prompt: "Delta-sigma ADC on Living Device: how oversampling + noise shaping push quantization noise out of band, and what decimation filter remains?",
@@ -2257,7 +2166,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.current_steering_dac",
     prompt: "Current-steering DAC on Living Device: how switched current sources build a fast code, and what glitch/segment mismatch does to SFDR?",
@@ -2265,7 +2174,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.bandgap_reference",
     prompt: "Bandgap reference on Living Device: how CTAT+PTAT currents make a temperature-stable voltage, and why ADCs/LDOs need one?",
@@ -2273,7 +2182,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.ldo_psrr",
     prompt: "LDO / PSRR on Living Device: what dropout and power-supply rejection mean for a clean digital rail, and when a switcher still needs an LDO post-reg?",
@@ -2281,7 +2190,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.microcode_sequencer",
     prompt: "Microcode sequencer on Living Device: when a complex op expands into uops from a ROM/sequencer, and what variable latency that adds versus fixed pipelines?",
@@ -2289,7 +2198,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.bimodal_local_hist",
     prompt: "Bimodal vs local-history predictors on Living Device: what a per-PC counter learns versus a per-branch local history table, and when each thrash?",
@@ -2297,7 +2206,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.value_prediction",
     prompt: "Value prediction on Living Device: what a load-value predictor guesses to cut true data dependence stalls, and what mispredict recovery costs?",
@@ -2305,7 +2214,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.useful_skew_opt",
     prompt: "Useful skew optimization on Living Device: how intentional clock skew borrows time for a slow stage, and what hold paths must still close?",
@@ -2313,7 +2222,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.aocv_pocv",
     prompt: "AOCV / POCV on Living Device: how advanced/parametric on-chip variation models derate path delay beyond flat OCV, and why CRPR still matters?",
@@ -2321,7 +2230,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.cascode_gain",
     prompt: "Cascode gain on Living Device: how stacking a common-gate device raises output impedance/gain, and what swing headroom it costs?",
@@ -2329,7 +2238,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.parasitic_delay_cv",
     prompt: "Parasitic delay / CV/I on Living Device: how diffusion capacitance and self-loading add delay beyond logical effort's effort delay, and what FO4 still hides?",
@@ -2337,7 +2246,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.logic_bist_xmask",
     prompt: "Logic BIST / X-tolerant compactors on Living Device: how on-chip pattern generation + compaction tests logic without huge ATE vector memory, and what X-states still spoil signatures?",
@@ -2345,9 +2254,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "fsm",
     bankId: "path.fsm_state_minimize",
     prompt: "FSM state minimization on Living Device: when are two states equivalent, and what does merging them do to next-state/output logic size?",
@@ -2355,7 +2262,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.fsm_unreachable",
     prompt: "Unreachable FSM states on Living Device: how do you prove a state cannot be entered from reset, and why still defining it helps safe recovery?",
@@ -2363,7 +2270,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.fsm_output_registered",
     prompt: "Registered FSM outputs on Living Device: why registering Mealy outputs can remove combo glitches at the cost of a cycle of latency?",
@@ -2371,7 +2278,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.fsm_two_always",
     prompt: "Two-always FSM style on Living Device: what goes in the sequential always versus the combo next-state/output always, and what bug mixes them?",
@@ -2379,7 +2286,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.eye_diagram_jitter",
     prompt: "Eye diagram / jitter budget on Living Device: what an open eye shows about noise/jitter margin, and how a tight jitter budget closes the eye?",
@@ -2387,7 +2294,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.spread_spectrum_clock",
     prompt: "Spread-spectrum clock on Living Device: how modulating clock frequency lowers peak EMI, and what timing margin it still consumes?",
@@ -2395,7 +2302,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.hold_fix_buffer",
     prompt: "Hold fixing with buffers on Living Device: why intentional delay on a short path fixes hold without helping setup, and what min-delay check confirms?",
@@ -2403,7 +2310,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.otp_efuse",
     prompt: "OTP / eFuse on Living Device: what one-time programmable fuses store (keys, config), and why readout protection still matters after program?",
@@ -2411,7 +2318,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.slew_rate_unity_gain",
     prompt: "Slew rate / unity-gain bandwidth on Living Device: how large-signal slew differs from small-signal GBW, and which one limits a fast edge into a load?",
@@ -2419,7 +2326,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.comparator_offset_hyst",
     prompt: "Comparator offset / hysteresis on Living Device: how input-referred offset shifts the trip point, and why hysteresis stops chatter on slow edges?",
@@ -2427,7 +2334,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.trace_cache_perceptron",
     prompt: "Trace cache / perceptron predictor on Living Device: what a trace cache stores beyond basic blocks, and how a perceptron uses longer histories than a simple counter?",
@@ -2435,7 +2342,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.retention_galloping",
     prompt: "Retention / galloping memory tests on Living Device: what a retention pause checks for leakage, and what a galloping pattern stresses in address decoders?",
@@ -2443,9 +2350,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.pulse_latch",
     prompt: "Pulse latch on Living Device: how a short transparency pulse steals time like a soft edge, and what hold risk a wide pulse creates?",
@@ -2453,7 +2358,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.pecl_cml",
     prompt: "PECL vs CML on Living Device: how emitter-coupled vs current-mode swings differ, and when high-speed links pick one over LVDS?",
@@ -2461,7 +2366,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.segmented_dac",
     prompt: "Segmented DAC on Living Device: why MSBs use thermometer current sources while LSBs stay binary, and what that buys for DNL/glitch?",
@@ -2469,7 +2374,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.wilson_folded_cascode",
     prompt: "Wilson mirror / folded cascode on Living Device: what a Wilson mirror improves versus a simple mirror, and what folding buys in swing for a cascode amp?",
@@ -2477,7 +2382,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.charge_pump_buck",
     prompt: "Charge pump / buck on Living Device: how switched capacitors or inductors make rails beyond LDO dropout, and what ripple/EMI tradeoffs remain?",
@@ -2485,7 +2390,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.hci_pbti_aging",
     prompt: "HCI / PBTI aging on Living Device: name one hot-carrier or bias-temperature mechanism and how it shifts Vth/mobility over lifetime?",
@@ -2493,7 +2398,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.cram_sefi",
     prompt: "CRAM / SEFI on Living Device: how configuration RAM upsets become single-event functional interrupts in FPGAs, and what scrubbing still misses?",
@@ -2501,7 +2406,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.checkerboard_ndetect",
     prompt: "Checkerboard / N-detect on Living Device: what a checkerboard pattern catches in coupling, and why N-detect ATPG improves defect coverage beyond single detect?",
@@ -2509,7 +2414,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.fsm_hybrid_encoding",
     prompt: "Hybrid FSM encoding on Living Device: when a nearly-one-hot or gray-ish hybrid beats pure binary or pure one-hot on area×speed?",
@@ -2517,7 +2422,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.dll_clock_mesh",
     prompt: "DLL / clock mesh on Living Device: how a delay-locked loop deskews versus a PLL, and what a mesh/H-tree hybrid does for skew on large dies?",
@@ -2525,7 +2430,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.buffer_tree_hold",
     prompt: "Buffer tree hold fixing on Living Device: how sized buffer trees balance fanout for max-delay while intentional delay cells close min-delay?",
@@ -2533,7 +2438,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.cmrr_kickback",
     prompt: "CMRR / kickback on Living Device: how common-mode rejection helps differential receivers, and what comparator kickback injects onto a quiet net?",
@@ -2541,9 +2446,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "computer_org",
     bankId: "path.wirebond_c4_bga",
     prompt: "Wirebond vs C4/BGA on Living Device: what inductance/loop area each package style sets, and how that hits simultaneous switching noise?",
@@ -2551,7 +2454,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.thermal_foldback",
     prompt: "Thermal shutdown / foldback on Living Device: how a regulator protects itself under overload, and what foldback current limiting does versus hard trip?",
@@ -2559,7 +2462,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.boost_converter",
     prompt: "Boost converter on Living Device: how an inductor and switch raise voltage above the input, and what continuous vs discontinuous conduction changes?",
@@ -2567,7 +2470,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.depletion_nmos_logic",
     prompt: "Depletion-load NMOS logic on Living Device: how a depletion pull-up sets ratioed levels, and why static CMOS largely replaced it?",
@@ -2575,7 +2478,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.swing_restore",
     prompt: "Swing restoration on Living Device: why pass-transistor logic needs restorers/keepers, and what degraded levels do to static power?",
@@ -2583,7 +2486,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.transimpedance_tia",
     prompt: "Transimpedance amp on Living Device: how a TIA turns photodiode current into voltage, and what gain-bandwidth product limits the edge?",
@@ -2591,7 +2494,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.anti_alias_filter",
     prompt: "Anti-alias filter on Living Device: why sample-rate systems need bandwidth limit before the sampler, and what Nyquist violation looks like?",
@@ -2599,7 +2502,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.burnin_htol",
     prompt: "Burn-in / HTOL on Living Device: what elevated temperature-voltage stress weeds out infant mortality, and what it does not prove about field soft errors?",
@@ -2607,7 +2510,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.fuse_map_otp",
     prompt: "Fuse map / OTP readout on Living Device: how a programmed fuse map configures trim/keys, and why sense amps still need margin after blow?",
@@ -2615,7 +2518,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.fsm_coverage_cross",
     prompt: "FSM coverage / cross products on Living Device: what state×input coverage misses illegal arcs, and how constrained-random still needs illegal-state assertions?",
@@ -2623,7 +2526,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.pciex_serdes_eq",
     prompt: "PCIe SerDes equalization on Living Device: what CTLE/DFE do for channel loss, and why link training still negotiates presets?",
@@ -2631,7 +2534,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.smt_thread_select",
     prompt: "SMT thread select on Living Device: how a frontend picks among hardware threads each cycle, and what fairness vs throughput tradeoff remains?",
@@ -2639,9 +2542,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "interconnect",
     bankId: "path.gals_mesochronous",
     prompt: "GALS / mesochronous on Living Device: how globally-async locally-sync domains differ from mesochronous same-frequency unknown-phase links, and what FIFO still does?",
@@ -2649,7 +2550,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.source_sync_dqs",
     prompt: "Source-synchronous DQS on Living Device: how a forwarded strobe captures DDR data, and why centering DQS in the data eye matters?",
@@ -2657,7 +2558,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.odt_isi",
     prompt: "ODT / ISI on Living Device: how on-die termination damps reflections, and what inter-symbol interference does to a long channel eye?",
@@ -2665,7 +2566,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.cdr_prbs_ber",
     prompt: "CDR / PRBS / BER on Living Device: how clock-data recovery locks to transitions, and what a PRBS bathtub/BER floor says about link margin?",
@@ -2673,7 +2574,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.hbm_cxl_ucie",
     prompt: "HBM / CXL / UCIe on Living Device: what problem each targets (stack bandwidth, memory pooling, chiplet die-to-die), and what coherence still costs?",
@@ -2681,7 +2582,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.chiplet_home_agent",
     prompt: "Chiplet home/caching agent on Living Device: what a home agent tracks versus a caching agent in a coherent multi-die system?",
@@ -2689,7 +2590,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.snoop_filter",
     prompt: "Snoop filter on Living Device: how a filter avoids broadcasting every probe, and what false positives versus silent drops risk?",
@@ -2697,7 +2598,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.ffe_preemphasis",
     prompt: "FFE / pre-emphasis on Living Device: how feed-forward equalization boosts transitions before the channel, and what de-emphasis trades for ISI?",
@@ -2705,7 +2606,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.finfet_gaa_backside",
     prompt: "FinFET / GAA / backside power on Living Device: what fin/nanosheet devices buy for leakage control, and why backside power delivery frees front-side routing?",
@@ -2713,7 +2614,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.si_crosstalk_delay",
     prompt: "SI-aware crosstalk delay on Living Device: how aggressor switching changes victim delay/noise, and what spacing/shielding does in STA margins?",
@@ -2721,7 +2622,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.bridging_fault",
     prompt: "Bridging fault on Living Device: how a short between nets differs from stuck-at, and what wired-AND/OR behavior ATPG must consider?",
@@ -2729,7 +2630,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.async_fifo_gray",
     prompt: "Async FIFO Gray pointers on Living Device: why Gray-coded read/write pointers cross clock domains safely, and what full/empty still races without sync?",
@@ -2737,9 +2638,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.reed_muller",
     prompt: "Reed–Muller / XOR-SOP on Living Device: how a positive-polarity Reed–Muller form uses only AND/XOR, and when that beats a conventional SOP cover?",
@@ -2747,7 +2646,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.bdd_ordering",
     prompt: "BDD variable ordering on Living Device: why bad orders explode diagram size, and what a good order does for sharing isomorphic subgraphs?",
@@ -2755,7 +2654,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.unate_covering",
     prompt: "Unate covering on Living Device: how prime-implicant tables reduce to a unate set-cover, and what branching does when no essential prime remains?",
@@ -2763,7 +2662,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.consensus_theorem",
     prompt: "Consensus theorem on Living Device: how xy + x'z implies yz consensus, and how that removes static-1 hazards in a cover?",
@@ -2771,7 +2670,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.unit_interval_ber",
     prompt: "Unit interval / BER floor on Living Device: what one UI is on a serial link, and how a BER floor differs from a sloping bathtub curve?",
@@ -2779,7 +2678,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.vmin_shmoo",
     prompt: "Vmin / shmoo on Living Device: what a voltage-frequency shmoo shows about guardband, and why Vmin walls appear before hard functional fail?",
@@ -2787,7 +2686,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.transition_path_delay_fault",
     prompt: "Transition vs path-delay fault on Living Device: how a slow-to-rise/fall at a gate differs from a path-delay fault across a chain, and what at-speed patterns target?",
@@ -2795,7 +2694,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.mesif_token",
     prompt: "MESIF / token coherence on Living Device: what the Forward state adds beyond MESI, and how token counting can replace broadcast snoops?",
@@ -2803,7 +2702,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.nvlink_scaleup",
     prompt: "NVLink-class scale-up on Living Device: what a high-bandwidth GPU/accelerator fabric buys versus PCIe, and what coherence/ordering still costs?",
@@ -2811,7 +2710,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.plesiochronous_link",
     prompt: "Plesiochronous link on Living Device: how nearly-equal independent clocks drift, and what elastic buffering absorbs without a shared PLL?",
@@ -2819,7 +2718,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.fext_next",
     prompt: "FEXT / NEXT on Living Device: how far-end versus near-end crosstalk couple differently on differential pairs, and what spacing/shielding cuts each?",
@@ -2827,7 +2726,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.cfet_self_heat",
     prompt: "CFET / self-heat on Living Device: what complementary FET stacking buys for density, and why self-heating still derates mobility/timing?",
@@ -2835,9 +2734,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "computer_org",
     bankId: "path.ijtag_p1687",
     prompt: "IJTAG / P1687 on Living Device: how instrument access networks extend boundary scan, and what a segment-insertion-bit path enables without a huge TAP IR?",
@@ -2845,7 +2742,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.lvf_socv",
     prompt: "LVF / SOCV on Living Device: how liberty variation format or statistical OCV derates path delay beyond AOCV tables, and what sigma corners mean?",
@@ -2853,7 +2750,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.qfactor_bathtub",
     prompt: "Q-factor / bathtub on Living Device: how Q relates BER to eye opening, and what a vertical bathtub wall versus floor says about deterministic vs random jitter?",
@@ -2861,7 +2758,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.sparam_il_rl",
     prompt: "S-parameters IL/RL on Living Device: what insertion loss and return loss say about a channel, and why both matter before EQ budget?",
@@ -2869,7 +2766,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.loopback_prbs",
     prompt: "Loopback PRBS on Living Device: how near-end or far-end loopback isolates SERDES vs channel fails, and what a known PRBS catches?",
@@ -2877,7 +2774,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.bspdn_backside",
     prompt: "BSPDN backside power on Living Device: how backside power delivery network frees front-side signal tracks, and what via resistance still burns IR drop?",
@@ -2885,7 +2782,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.xfill_atpg",
     prompt: "X-fill ATPG on Living Device: how filling don't-care bits after ATPG cuts power or boosts coverage, and what random versus adjacent fill trades?",
@@ -2893,7 +2790,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.hbm3_stack",
     prompt: "HBM3 stack on Living Device: what 2.5D interposer bandwidth buys versus GDDR, and what thermal/TSV constraints remain?",
@@ -2901,7 +2798,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.cxl_mem_cache",
     prompt: "CXL.mem vs CXL.cache on Living Device: which protocol lets a device host memory versus cache host memory, and what coherence traffic each creates?",
@@ -2909,7 +2806,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.fsm_assertion_cover",
     prompt: "FSM assertion cover on Living Device: how cover/assume/assert properties catch illegal arcs that functional tests miss, and what vacuity still hides?",
@@ -2917,7 +2814,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.espresso_minimize",
     prompt: "Espresso-class minimize on Living Device: what multi-level heuristics do after two-level prime cover, and why exact Quine–McCluskey still explodes?",
@@ -2925,7 +2822,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.baud_ui_channel",
     prompt: "Baud / UI channel budget on Living Device: how baud rate and unit interval set eye width before ISI, and what a channel budget allocates to package vs board?",
@@ -2933,9 +2830,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "interconnect",
     bankId: "path.flight_time_ddr",
     prompt: "Flight time / DDR strobe on Living Device: how board flight time sets DQS-DQ skew budget, and what write-leveling compensates?",
@@ -2943,7 +2838,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.cdr_lock_time",
     prompt: "CDR lock time on Living Device: what a clock-data recovery loop needs before valid data, and why long lock hurts bursty links?",
@@ -2951,7 +2846,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.chiplet_ucie_bump",
     prompt: "UCIe chiplet bumps on Living Device: what advanced packaging bumps buy for die-to-die bandwidth/energy, and what repair/redundancy still needs?",
@@ -2959,7 +2854,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.chiplets_partition",
     prompt: "Chiplet partition on Living Device: when splitting a SoC across dies wins yield/reticle limits, and what interface latency still taxes?",
@@ -2967,7 +2862,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.fsm_safe_default",
     prompt: "Safe-default FSM on Living Device: why every unused encoding should map to a recovery state, and how that differs from X-optimism in sim?",
@@ -2975,7 +2870,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.fsm_overlap_mealy",
     prompt: "Overlapping Mealy inputs on Living Device: what priority encoding does when two inputs assert together, and why Moore outputs avoid that combo hazard?",
@@ -2983,7 +2878,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.noise_immunity_margin",
     prompt: "Noise immunity margin on Living Device: how NMH/NML relate to VOH/VIH/VIL/VOL, and what load/crosstalk does to usable margin?",
@@ -2991,7 +2886,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.four_state_strength",
     prompt: "Four-state drive strength on Living Device: how strong 0/1 beats weak/resistive drives, and what X means when strengths fight?",
@@ -2999,7 +2894,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.dont_care_x_prop",
     prompt: "Don't-care X-propagation on Living Device: when X in sim is optimism versus pessimism, and how casez/casex hide real bugs?",
@@ -3007,7 +2902,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.resource_sharing",
     prompt: "Resource sharing on Living Device: when one ALU/multiplier can be mux-shared across ops, and what critical-path/area tradeoff remains?",
@@ -3015,7 +2910,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.shannon_cofactor_bdd",
     prompt: "Shannon cofactor to BDD on Living Device: how recursive cofactoring builds a decision diagram, and when complement edges cut nodes?",
@@ -3023,7 +2918,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.lsd_uop_cache",
     prompt: "LSD / uop cache on Living Device: how a loop-stream detector or decoded-uop cache cuts frontend bandwidth, and what capacity miss still costs?",
@@ -3031,9 +2926,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.store_set_replay",
     prompt: "Store set / load replay on Living Device: how a store-set predictor tracks likely memory dependences, and what a load replay costs on a bad prediction?",
@@ -3041,7 +2934,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.alias_predictor",
     prompt: "Memory alias predictor on Living Device: what it guesses about load/store overlap, and how that enables speculative bypass without full address?",
@@ -3049,7 +2942,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.spec_store_bypass",
     prompt: "Speculative store bypass on Living Device: what security/correctness tension exists when younger loads bypass older stores, and what fencing does?",
@@ -3057,7 +2950,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.partial_reg_merge",
     prompt: "Partial-register merge on Living Device: why writing AL after RAX creates a merge uop, and how that stalls the frontend/rename?",
@@ -3065,7 +2958,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.allocator_rename_stall",
     prompt: "Allocator / rename stall on Living Device: what structural limits (ROB, PRF free list, load/store queues) stop allocate even with ready uops?",
@@ -3073,7 +2966,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.footless_np_domino",
     prompt: "Footless / np-domino on Living Device: what removing the foot device buys for speed, and how np-domino restores levels between dynamic stages?",
@@ -3081,7 +2974,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.branching_effort",
     prompt: "Branching effort on Living Device: how logical effort accounts for off-path fanout, and why branching multiplies path effort beyond pure stage effort?",
@@ -3089,7 +2982,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.bondwire_substrate",
     prompt: "Bond-wire / substrate noise on Living Device: how package bond inductance and substrate coupling inject bounce into quiet analog/digital islands?",
@@ -3097,7 +2990,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.deep_nwell_triple",
     prompt: "Deep n-well / triple-well on Living Device: how isolated p-wells cut substrate noise into sensitive blocks, and what latchup tradeoffs remain?",
@@ -3105,7 +2998,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.confidence_path_hist",
     prompt: "Confidence / path history on Living Device: how a confidence counter gates aggressive prediction, and what path history adds beyond global/local branch history?",
@@ -3113,7 +3006,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.eol_via_rule",
     prompt: "End-of-line / via enclosure on Living Device: why metal end-of-line spacing and via enclosure rules protect yield, and what dummy metal still fixes CMP?",
@@ -3121,7 +3014,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.fsm_one_hot_hazard",
     prompt: "One-hot FSM decode hazard on Living Device: how multi-hot glitches during transition create false outputs, and what registered outputs or grayish codes mitigate?",
@@ -3129,9 +3022,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.return_stack_ras",
     prompt: "Return stack (RAS) on Living Device: how a call pushes a return address and ret pops it, and what overflow/underflow does to mispredict rate?",
@@ -3139,7 +3030,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.indirect_target_btb",
     prompt: "Indirect target / BTB on Living Device: how a branch target buffer caches destinations for indirect jumps, and why polymorphism thrashs it?",
@@ -3147,7 +3038,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.checkpoint_rename_clear",
     prompt: "Checkpoint rename / pipeline clear on Living Device: what a rename checkpoint restores after mispredict, and how a pipeline clear differs from a gentle stall?",
@@ -3155,7 +3046,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.flag_merge_partial",
     prompt: "Flag merge / partial flags on Living Device: why partial flag updates force merges on x86-like ISAs, and what rename does to hide them?",
@@ -3163,7 +3054,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.nonly_pass_keeper",
     prompt: "N-only pass / keeper contention on Living Device: what level degradation an nMOS-only pass creates, and how a keeper fights contention without fighting writes?",
@@ -3171,7 +3062,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.litho_hotspot_eol",
     prompt: "Litho hotspot / end-of-line on Living Device: how printability hotspots force layout rules, and what end-of-line extensions prevent metal pullback?",
@@ -3179,7 +3070,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.bpu_update_timing",
     prompt: "BPU update timing on Living Device: when branch predictors train relative to retire vs execute, and what wrong-path pollution still costs?",
@@ -3187,7 +3078,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.return_stack_security",
     prompt: "RAS security on Living Device: how ROP-style attacks abuse return prediction, and what shadow stacks or CET-like checks add?",
@@ -3195,7 +3086,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.return_loss_flight",
     prompt: "Return loss vs flight time on Living Device: how RL shows impedance mismatch while flight time sets delay; when each dominates link margin?",
@@ -3203,7 +3094,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.unate_vs_binate",
     prompt: "Unate vs binate covering on Living Device: when a covering matrix is unate (no both polarities), and why binate covering needs branching?",
@@ -3211,7 +3102,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.fsm_retimed_output",
     prompt: "Retimed FSM outputs on Living Device: how moving registers across combo logic shortens critical path, and what latency/IO contract still holds?",
@@ -3219,7 +3110,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.triple_well_isolation",
     prompt: "Triple-well isolation on Living Device: how isolated p-wells in deep n-well cut digital bounce into analog, and what well contacts still must provide?",
@@ -3227,9 +3118,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.setup_hold_race",
     prompt: "Setup vs hold race on Living Device: why the same short path that helps setup can violate hold, and how delay pads fix one without breaking the other?",
@@ -3237,7 +3126,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.mealy_moore_io_contract",
     prompt: "Mealy vs Moore I/O contract on Living Device: which style can change outputs same-cycle as inputs, and what handshake latency that implies at a port?",
@@ -3245,7 +3134,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.sign_extend_vs_zero",
     prompt: "Sign-extend vs zero-extend on Living Device: when a RISC-V immediate must sign-extend, and what bug zero-extending a negative branch offset causes?",
@@ -3253,7 +3142,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.demorgan_bubble_push",
     prompt: "De Morgan bubble-push on Living Device: how pushing bubbles through a gate dualizes AND/OR, and why that preserves function while changing structure?",
@@ -3261,7 +3150,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.byte_enable_store",
     prompt: "Byte enables on stores on Living Device: how a narrow store uses byte enables inside a bus word, and what happens if the enable mask is wrong?",
@@ -3269,7 +3158,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.virt_phys_translate",
     prompt: "Virtual-to-physical translate on Living Device: what a TLB hit returns versus a page-table walk, and how that differs from a pure cache miss path?",
@@ -3277,7 +3166,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.ready_valid_fire",
     prompt: "Ready/valid fire rule on Living Device: when a beat transfers, who may lower ready for backpressure, and how that is not a pipeline data hazard?",
@@ -3285,7 +3174,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.static_noise_margin",
     prompt: "Static noise margin on Living Device: define NMH and NML from VOH/VIH/VIL/VOL, and what load does to usable margin on a long chain?",
@@ -3293,7 +3182,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.ratioed_vs_complementary",
     prompt: "Ratioed vs complementary CMOS on Living Device: why complementary restores full rails while ratioed VOL depends on strength ratios?",
@@ -3301,7 +3190,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.forwarding_vs_stall",
     prompt: "Forwarding vs stall on Living Device: which data hazards forwarding can clear, and which load-use cases still need a bubble?",
@@ -3309,7 +3198,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.cla_gp_terms",
     prompt: "CLA generate/propagate terms on Living Device: define G and P for a bit, and how they shorten carry versus pure ripple?",
@@ -3317,7 +3206,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.mealy_moore_latency_port",
     prompt: "Mealy/Moore port latency on Living Device: which style reacts same-cycle at an output port, and when a handshake needs an extra registered beat?",
@@ -3325,9 +3214,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.kmap_prime_essential",
     prompt: "K-map essential primes on Living Device: how a minterm covered by only one prime forces that implicant into every minimal cover?",
@@ -3335,7 +3222,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.sop_pos_dual",
     prompt: "SOP/POS dual on Living Device: when a 0-cell cover prefers POS maxterms, and how dualizing swaps AND/OR structure?",
@@ -3343,7 +3230,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.fsm_reset_release_sync",
     prompt: "FSM reset-release sync on Living Device: why async reset assert can be async but release should be synchronized, and what illegal state that avoids?",
@@ -3351,7 +3238,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.fsm_priority_arc",
     prompt: "FSM priority arcs on Living Device: how simultaneous inputs need a documented priority, and what incomplete case creates a latch in combo next-state?",
@@ -3359,7 +3246,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.full_case_parallel",
     prompt: "full_case / parallel_case on Living Device: what synthesis optimism each directive enables, and how that can disagree with simulation X-behavior?",
@@ -3367,7 +3254,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.operator_sharing_mux",
     prompt: "Operator sharing mux tree on Living Device: when one adder is time-multiplexed across statements, and what select hazard appears if enables overlap?",
@@ -3375,7 +3262,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.vol_voh_chain",
     prompt: "VOL/VOH chain budget on Living Device: how successive gates eat noise margin, and when a long chain needs restoration or shorter hops?",
@@ -3383,7 +3270,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.z_state_pull",
     prompt: "Z-state pull network on Living Device: what a floating net reads as without a pull, and how weak pull-up/down defines idle without fighting drivers?",
@@ -3391,7 +3278,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.multi_cycle_exception",
     prompt: "Multicycle path exception on Living Device: when STA may allow N cycles for a path, and what enable discipline must still protect architectural state?",
@@ -3399,7 +3286,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.false_path_exception",
     prompt: "False path exception on Living Device: why a structurally connected path can be timing-false, and what over-constraining it as real setup costs?",
@@ -3407,7 +3294,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.transmission_gate_levels",
     prompt: "Transmission-gate levels on Living Device: what full TG passes that nMOS-only cannot, and why body effect still matters in the stack?",
@@ -3415,7 +3302,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.skid_elastic_slot",
     prompt: "Skid / elastic slot on Living Device: how an extra registered beat preserves ready/valid throughput under downstream backpressure?",
@@ -3423,9 +3310,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "computer_org",
     bankId: "path.exam_transfer_loop",
     prompt: "Exam transfer loop on Living Device: how a failed timed path exam maps weak domains to rebuild labs and specialty electives without a hard lock?",
@@ -3433,7 +3318,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.gate2_optional_depth",
     prompt: "Gate-2 optional depth on Living Device: why advanced microarch/memory items stay optional transfer after spine honesty, not a softlock wall?",
@@ -3441,7 +3326,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.stranger_softlock_law",
     prompt: "Stranger softlock law on Living Device: what to try before Softlock escape (Test structure, coach, Support FAQ, export backup), and what escape does not wipe?",
@@ -3449,7 +3334,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.living_device_law",
     prompt: "Living Device law on Living Device: why lamps and four-state physics decide truth over coach text, and what Transfer complete still requires?",
@@ -3457,7 +3342,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.empty_endgame_physics",
     prompt: "Empty endgame physics on Living Device: why free build after spine clear still enforces honest lamps, and why that is not a credits screen?",
@@ -3465,7 +3350,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.deck_softlock_same",
     prompt: "Deck softlock sameness on Living Device: why Steam Deck layout changes targets but not softlock law, Support FAQ, or Living Device physics?",
@@ -3473,7 +3358,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.path_choice_depth",
     prompt: "Path choice depth on Living Device: how architecture path picks deepen factory labs after cert without replacing lamp honesty?",
@@ -3481,7 +3366,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.code_is_structure_law",
     prompt: "Code-is-structure law on Living Device: why pin moves follow the expression, and what honesty check still runs after HDL edits?",
@@ -3489,7 +3374,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.transfer_complete_optional",
     prompt: "Transfer complete optional on Living Device: what mastery badge Transfer complete marks, and why it stays optional after denser living-lab rebuilds?",
@@ -3497,7 +3382,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.support_faq_before_escape",
     prompt: "Support FAQ before escape on Living Device: which softlock order (export backup → FAQ → coach/seed → escape) keeps circuit files safe?",
@@ -3505,7 +3390,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.closed_tool_not_softlock",
     prompt: "Closed-tool desk not softlock on Living Device: why dark CMOS/hazard/bus desks are curriculum pressure, not a reason to wipe progress?",
@@ -3513,7 +3398,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.specialty_elective_handoff",
     prompt: "Specialty elective handoff on Living Device: how weak exam domains open denser living labs plus closed-tool electives without a second wall?",
@@ -3521,9 +3406,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-
-
-  {
+{
     domainId: "fsm",
     bankId: "path.gray_code_encoding",
     prompt: "Gray-code encoding on Living Device: why adjacent states differ by one bit, and how that cuts multi-bit transition hazards vs binary encoding?",
@@ -3531,7 +3414,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.setup_slack_budget",
     prompt: "Setup slack budget on Living Device: what positive slack means after clock skew and jitter, and when a path needs retiming vs a faster cell?",
@@ -3539,15 +3422,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
-    domainId: "sequential_timing",
-    bankId: "path.hold_fix_buffer",
-    prompt: "Hold-fix buffer on Living Device: why a min-delay violation needs delay insertion, and how over-buffering can steal setup slack on the same edge?",
-    keyPhrases: ["hold", "buffer", "min-delay", "setup", "slack", "edge"],
-    minPhrases: 3,
-    difficulty: 2,
-  },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.clock_skew_budget",
     prompt: "Clock-skew budget on Living Device: how useful skew can help setup but hurt hold, and what OCV/jitter still must leave in the margin?",
@@ -3555,7 +3430,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.write_leveling_train",
     prompt: "Write leveling on Living Device: how DQS-to-CK training aligns write edges per rank, and what fails if leveling is skipped on fly-by topology?",
@@ -3563,7 +3438,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.zq_calibration",
     prompt: "ZQ calibration on Living Device: why DRAM periodically recalibrates ODT/drive strength, and what temperature drift does to signal integrity without it?",
@@ -3571,7 +3446,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.bank_group_timing",
     prompt: "Bank-group timing on Living Device: how tCCD_L vs tCCD_S changes back-to-back CAS spacing, and why schedulers prefer different bank groups?",
@@ -3579,7 +3454,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.hbm_tsv_stack",
     prompt: "HBM TSV stack on Living Device: what through-silicon vias buy in bandwidth density, and what thermal/yield risk multi-die stacks add?",
@@ -3587,7 +3462,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.ucie_die_to_die",
     prompt: "UCIe die-to-die on Living Device: what standard advanced package links provide vs proprietary PHYs, and how that enables multi-vendor chiplets?",
@@ -3595,7 +3470,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.quine_mccluskey_table",
     prompt: "Quine-McCluskey table on Living Device: how prime implicant charts mark essential columns, and when cyclic covers need branching vs Petrick?",
@@ -3603,15 +3478,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
-    domainId: "boolean_algebra",
-    bankId: "path.dont_care_cover",
-    prompt: "Don't-care covering on Living Device: when X entries may be treated as 1 to enlarge primes, and why they must not force ON-set minterms incorrectly?",
-    keyPhrases: ["don't-care", "cover", "prime", "minterm", "x", "on-set"],
-    minPhrases: 3,
-    difficulty: 2,
-  },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.jitter_ssc_margin",
     prompt: "Jitter/SSC margin on Living Device: how period jitter and spread-spectrum clocking eat setup/hold budget, and what the residual margin must still cover?",
@@ -3619,9 +3486,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.petrick_cyclic_cover",
     prompt: "Petrick cyclic cover on Living Device: when the prime chart has no essential column, how Petrick/branching picks a minimum irredundant cover?",
@@ -3629,7 +3494,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.hazard_free_cover",
     prompt: "Hazard-free cover on Living Device: which consensus product terms kill static-1 hazards, and why a minimal SOP is not always hazard-free?",
@@ -3637,7 +3502,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.one_hot_hazard",
     prompt: "One-hot encoding hazard on Living Device: what illegal multi-hot glitch appears during transitions, and how synchronized one-hot or gray coding reduces it?",
@@ -3645,7 +3510,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.async_assert_sync_deassert",
     prompt: "Async-assert / sync-deassert reset on Living Device: why assert can be asynchronous but release must be synchronized, and what dual-FF synchronizer protects?",
@@ -3653,7 +3518,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.wallace_dadda_tree",
     prompt: "Wallace/Dadda tree on Living Device: how partial-product reduction height drops before the final CPA, and what Dadda trades vs Wallace in compressor count?",
@@ -3661,7 +3526,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.carry_save_adder",
     prompt: "Carry-save adder on Living Device: why CSA defers carry propagate across a multi-operand sum, and when the final CPA still dominates delay?",
@@ -3669,7 +3534,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.read_gate_training",
     prompt: "Read-gate training on Living Device: how DQS read-enable windows are centered per rank, and what eye collapse looks like when training is stale?",
@@ -3677,7 +3542,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.refresh_steal",
     prompt: "Refresh steal on Living Device: how controllers hide tRFC behind idle banks, and what bandwidth cliff appears when refresh cannot be stolen?",
@@ -3685,7 +3550,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.tlb_shootdown",
     prompt: "TLB shootdown on Living Device: why a page-table update on one core must invalidate remote TLBs, and what IPI/ack latency costs on the critical path?",
@@ -3693,7 +3558,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.load_queue_disambig",
     prompt: "Load-queue disambiguation on Living Device: how younger loads check older stores for address overlap, and what memory-order violation replay repairs?",
@@ -3701,7 +3566,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.directory_coherence",
     prompt: "Directory coherence on Living Device: how a home node tracks sharers without a full snoopy broadcast, and what entry overflow/evict does to silent sharers?",
@@ -3709,7 +3574,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.privilege_pmp",
     prompt: "Privilege / PMP on Living Device: how machine/supervisor/user modes plus physical memory protection fence DMA and untrusted code from secret regions?",
@@ -3717,9 +3582,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "computer_org",
     bankId: "path.satp_sv39_walk",
     prompt: "satp / Sv39 walk on Living Device: how MODE+PPN select the root, and what a three-level leaf PTE must still check for V/R/W/X/U?",
@@ -3727,7 +3590,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.sfence_vma",
     prompt: "sfence.vma on Living Device: after a leaf PTE store, why software must fence stale TLB entries, and what ASID/global bits change the blast radius?",
@@ -3735,7 +3598,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.btb_alias_collision",
     prompt: "BTB alias collision on Living Device: how two branches sharing a tag/index slot steal predictions, and what partial-tag aliasing costs on mispredict rate?",
@@ -3743,7 +3606,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.ras_mispredict_recover",
     prompt: "RAS mispredict recovery on Living Device: when a speculative call/return corrupts the stack, how checkpoint/rebuild restores the return address path?",
@@ -3751,7 +3614,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.mem_dep_predictor",
     prompt: "Memory-dependence predictor on Living Device: how store-set/MD predictors guess load-store order, and what happens on a dependence mispredict replay?",
@@ -3759,7 +3622,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.inclusive_exclusive_cache",
     prompt: "Inclusive vs exclusive cache on Living Device: what inclusion guarantees for snoop filters, and what capacity duplication exclusive hierarchies avoid?",
@@ -3767,7 +3630,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.stack_sizing_ratio",
     prompt: "CMOS stack sizing ratio on Living Device: why series nMOS in a NAND need wider devices for equal rise/fall, and how mobility ratio enters the width math?",
@@ -3775,7 +3638,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.np_domino_logic",
     prompt: "NP-domino logic on Living Device: how alternating N/P dynamic stages remove inverters between domino blocks, and what foot/keeper rules still apply?",
@@ -3783,7 +3646,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.keeper_ratio",
     prompt: "Keeper ratio on Living Device: how a weak half-keeper fights leakage without overpowering the evaluate stack, and what ratio band is typical?",
@@ -3791,7 +3654,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.stack_effect_leakage",
     prompt: "Stack-effect leakage on Living Device: why series-off devices leak less than a single off FET, and how intermediate node voltage enables the effect?",
@@ -3799,7 +3662,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.booth_encoding",
     prompt: "Booth encoding on Living Device: how recoding partial products cuts rows, and what sign-extension care remains at the CSA tree edge?",
@@ -3807,7 +3670,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.logical_effort_path",
     prompt: "Logical effort path on Living Device: how G·H·B sets stage effort, and when adding stages beats a single huge gate on FO4 delay?",
@@ -3815,9 +3678,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "cmos",
     bankId: "path.velocity_saturation",
     prompt: "Velocity saturation on Living Device: how short-channel carriers stop obeying linear mobility, and what that does to Id vs overdrive expectations?",
@@ -3825,7 +3686,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.body_effect_vth",
     prompt: "Body effect Vth on Living Device: why source-body reverse bias raises threshold, and how stacked nMOS in a NAND feel it on intermediate nodes?",
@@ -3833,7 +3694,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.dibl_barrier",
     prompt: "DIBL barrier lowering on Living Device: how drain voltage softens the source barrier in short devices, and what that does to off-current and Vth roll-off?",
@@ -3841,7 +3702,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.fo4_inverter_delay",
     prompt: "FO4 inverter delay on Living Device: why fanout-of-4 is a portable technology yardstick, and how path effort compares stages in FO4 units?",
@@ -3849,7 +3710,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.miller_capacitance",
     prompt: "Miller capacitance on Living Device: how gate-drain Cgd multiplies during switching, and why it inflates effective load beyond Ciss datasheet numbers?",
@@ -3857,7 +3718,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.crosstalk_victim",
     prompt: "Crosstalk victim/aggressor on Living Device: how simultaneous switching couples noise into a quiet victim, and what spacing/shielding/return paths cut it?",
@@ -3865,7 +3726,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.elmore_wire_delay",
     prompt: "Elmore wire delay on Living Device: how distributed RC sums ri·Cdownstream, and when repeater insertion beats a passive long net?",
@@ -3873,15 +3734,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
-    domainId: "interconnect",
-    bankId: "path.repeater_insertion",
-    prompt: "Repeater insertion on Living Device: why delay grows ~L² on unbuffered wires, and how optimal repeater spacing trades buffer delay vs wire RC?",
-    keyPhrases: ["repeater", "insertion", "wire", "buffer", "spacing", "rc"],
-    minPhrases: 3,
-    difficulty: 2,
-  },
-  {
+{
     domainId: "interconnect",
     bankId: "path.credit_flow_control",
     prompt: "Credit-based flow control on Living Device: how downstream credits prevent buffer overrun without a ready/valid stall wire on every hop?",
@@ -3889,7 +3742,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.virtual_channel_router",
     prompt: "Virtual-channel router on Living Device: how multiple VCs multiplex one physical link, and what HOL blocking a single queue would otherwise cause?",
@@ -3897,7 +3750,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.wormhole_routing",
     prompt: "Wormhole routing on Living Device: how flits advance before the whole packet arrives, and what deadlock risk vs store-and-forward it trades?",
@@ -3905,7 +3758,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.clock_mesh_tree",
     prompt: "Clock mesh vs tree on Living Device: what skew shorting a mesh buys, and what power/routing cost trees avoid on smaller dies?",
@@ -3913,7 +3766,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.pll_dll_lock",
     prompt: "PLL/DLL lock on Living Device: how phase align generates or deskews clocks, and what lock-time/jitter budgets still hit setup/hold?",
@@ -3921,7 +3774,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.serdes_cdr_lock",
     prompt: "SerDes CDR lock on Living Device: how clock-data recovery samples mid-eye without a forwarded clock, and what PPM offset it must track?",
@@ -3929,7 +3782,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.srt_division_radix",
     prompt: "SRT division radix on Living Device: how redundant quotient digits overlap partial remainders, and why higher radix cuts iterations at table cost?",
@@ -3937,7 +3790,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.unate_recursive_cover",
     prompt: "Unate recursive cover on Living Device: how cofactor recursion builds a cover, and when binate blocking needs case splits vs unate simplify?",
@@ -3945,9 +3798,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "cmos",
     bankId: "path.snm_butterfly",
     prompt: "SNM butterfly on Living Device: how the largest nested square in the butterfly curve measures static noise margin, and what low-Vdd does to SNM?",
@@ -3955,7 +3806,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.subthreshold_leakage",
     prompt: "Subthreshold leakage on Living Device: why Id does not go to zero below Vth, and how temperature and Vth choice set standby power?",
@@ -3963,7 +3814,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.bti_aging",
     prompt: "BTI aging on Living Device: how bias-temperature instability shifts Vth over life, and what guardband or adaptivity compensates timing?",
@@ -3971,7 +3822,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.electromigration_rule",
     prompt: "Electromigration rule on Living Device: why DC current density limits wire lifetime, and how wider metals or via arrays raise the EM budget?",
@@ -3979,7 +3830,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.power_gating_header",
     prompt: "Power-gating header on Living Device: how sleep transistors cut leakage domains, and what wake latency / rush current still costs?",
@@ -3987,7 +3838,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.clock_gating_enable",
     prompt: "Clock-gating enable on Living Device: how AND/ICG cells stop useless toggles, and what enable setup to the gate still requires?",
@@ -3995,7 +3846,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.dvfs_operating_point",
     prompt: "DVFS operating point on Living Device: how voltage-frequency pairs trade energy vs throughput, and what timing/guardband still limits the lowest bin?",
@@ -4003,7 +3854,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.dark_silicon",
     prompt: "Dark silicon on Living Device: why power density prevents all transistors from switching at once, and how specialization or sparse activation responds?",
@@ -4011,7 +3862,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.roofline_model",
     prompt: "Roofline model on Living Device: how arithmetic intensity sits under compute and bandwidth roofs, and what moves a kernel from memory-bound to compute-bound?",
@@ -4019,7 +3870,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.amdahl_speedup",
     prompt: "Amdahl speedup on Living Device: how the serial fraction caps parallel speedup, and why optimizing only the parallel part eventually flattens?",
@@ -4027,7 +3878,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.gustafson_scaled",
     prompt: "Gustafson scaled speedup on Living Device: how growing the problem with cores keeps serial work fraction small, and when that model fits better than Amdahl?",
@@ -4035,7 +3886,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.littles_law_queue",
     prompt: "Little's law queue on Living Device: how L=λW links occupancy, arrival rate, and latency in ROB/LQ/SQ sizing, and what happens if λ exceeds service?",
@@ -4043,7 +3894,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.iron_law_cpi",
     prompt: "Iron-law CPI on Living Device: how time = IC × CPI × Tclk decomposes performance, and which term ISA, microarch, and circuit each own?",
@@ -4051,15 +3902,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
-    domainId: "memory_systems",
-    bankId: "path.critical_word_first",
-    prompt: "Critical-word-first on Living Device: how a cache fill returns the missed word before the full line, and what early-restart does for load latency?",
-    keyPhrases: ["critical word", "first", "cache", "fill", "early-restart", "latency"],
-    minPhrases: 3,
-    difficulty: 2,
-  },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.write_allocate_policy",
     prompt: "Write-allocate policy on Living Device: when a write miss fetches the line vs write-no-allocate, and what streaming stores prefer?",
@@ -4067,7 +3910,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.fp_round_modes",
     prompt: "FP round modes on Living Device: how RNE vs RTZ/RU/RD change sticky results, and why IEEE-754 requires exact ties-to-even default?",
@@ -4075,9 +3918,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "fsm",
     bankId: "path.jtag_tap_boundary",
     prompt: "JTAG TAP / boundary scan on Living Device: how TMS walks the TAP state machine, and what boundary-scan cells enable without package probes?",
@@ -4085,7 +3926,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.scan_chain_atpg",
     prompt: "Scan chain ATPG on Living Device: how shift/capture turns sequential logic into combinational patterns, and what ATPG stuck-at coverage still misses?",
@@ -4093,7 +3934,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.mbist_lbist",
     prompt: "MBIST/LBIST on Living Device: how on-chip pattern generators test arrays and logic without ATE vectors, and what repair/signature paths return?",
@@ -4101,7 +3942,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.dft_compression",
     prompt: "DFT compression on Living Device: how on-chip decompress/compactors cut tester channel count, and what X-masking still protects signatures?",
@@ -4109,7 +3950,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.secded_ecc",
     prompt: "SECDED ECC on Living Device: how Hamming distance-4 codes correct single errors and detect double, and where syndrome decode sits on the read path?",
@@ -4117,7 +3958,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.soft_error_ser",
     prompt: "Soft-error SER on Living Device: how particle strikes upset bits without permanent damage, and what ECC/scrubbing/hardening cut FIT rate?",
@@ -4125,7 +3966,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.hot_carrier_injection",
     prompt: "Hot-carrier injection on Living Device: how high-field carriers damage oxide over life, and what Vds stress / lifetime rules guard against HCI?",
@@ -4133,7 +3974,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.charge_sharing_dynamic",
     prompt: "Charge sharing dynamic on Living Device: how intermediate capacitance steals precharge level, and what keepers or precharge devices prevent logic fail?",
@@ -4141,7 +3982,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.ir_drop_decap",
     prompt: "IR drop & decap on Living Device: how supply current through grid resistance sags Vdd, and what decoupling capacitance restores di/dt margin?",
@@ -4149,7 +3990,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.crpr_cppr",
     prompt: "CRPR/CPPR on Living Device: why common-path pessimism is removed from launch/capture, and what reconvergence still keeps as real skew?",
@@ -4157,7 +3998,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.mcmm_corners",
     prompt: "MCMM corners on Living Device: how multi-corner multi-mode STA covers PVT×mode matrices, and why one setup corner is never enough?",
@@ -4165,15 +4006,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
-    domainId: "sequential_timing",
-    bankId: "path.aocv_pocv",
-    prompt: "AOCV/POCV on Living Device: how stage-count or statistical derates replace flat OCV, and what path depth does to the derate table?",
-    keyPhrases: ["aocv", "pocv", "derate", "ocv", "stage", "statistical"],
-    minPhrases: 3,
-    difficulty: 3,
-  },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.glitch_power",
     prompt: "Glitch power on Living Device: how reconvergent hazards cause extra transitions, and what balancing or retiming cuts dynamic waste?",
@@ -4181,15 +4014,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
-    domainId: "interconnect",
-    bankId: "path.async_fifo_gray",
-    prompt: "Async FIFO gray pointers on Living Device: why gray codes cross clock domains safely, and what full/empty still needs synchronized comparisons?",
-    keyPhrases: ["async fifo", "gray", "pointer", "clock domain", "full", "empty"],
-    minPhrases: 3,
-    difficulty: 2,
-  },
-  {
+{
     domainId: "fsm",
     bankId: "path.req_ack_handshake",
     prompt: "Req/ack handshake on Living Device: how 2-phase vs 4-phase protocols transfer data without a shared clock, and what deadlock a missing ack causes?",
@@ -4197,7 +4022,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.stuck_at_fault_model",
     prompt: "Stuck-at fault model on Living Device: what sa0/sa1 abstractions cover in ATPG, and which delay/bridge faults they systematically miss?",
@@ -4205,9 +4030,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-
-
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.precise_exception",
     prompt: "Precise exception on Living Device: why older instructions must appear fully complete and younger ones not at all, and how ROB commit enforces that illusion?",
@@ -4215,7 +4038,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.imprecise_exception",
     prompt: "Imprecise exception on Living Device: when a machine reports a fault without a single restart PC, and what software recovery becomes harder?",
@@ -4223,7 +4046,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.interrupt_latency",
     prompt: "Interrupt latency on Living Device: what cycles elapse from assert to first handler instruction, and which pipeline drains or scoreboard stalls dominate?",
@@ -4231,7 +4054,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.plic_vector_interrupt",
     prompt: "PLIC / vector interrupt on Living Device: how a platform-level controller prioritizes sources, and what a vectored base+cause buys vs a single entry point?",
@@ -4239,7 +4062,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.page_walk_levels",
     prompt: "Page-walk levels on Living Device: how multi-level page tables trade memory for walk latency, and what a TLB miss still pays before the data access?",
@@ -4247,7 +4070,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.asid_global_pte",
     prompt: "ASID / global PTE on Living Device: how address-space IDs avoid full TLB flushes on context switch, and when a global mapping still stays resident?",
@@ -4255,7 +4078,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.iommu_device_walk",
     prompt: "IOMMU device walk on Living Device: why DMA masters need translated addresses, and what an unbound device can still corrupt without IOMMU isolation?",
@@ -4263,7 +4086,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.mesi_protocol_states",
     prompt: "MESI protocol states on Living Device: what Modified/Exclusive/Shared/Invalid each allow for reads and writes, and which transition needs a bus upgrade?",
@@ -4271,7 +4094,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.false_sharing_line",
     prompt: "False sharing on Living Device: how unrelated variables on one cache line bounce ownership, and what padding or layout fixes the ping-pong?",
@@ -4279,7 +4102,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.memory_model_rvwmo",
     prompt: "RVWMO / TSO memory model on Living Device: which load/store reorderings are allowed, and when a fence or release/acquire is required for correctness?",
@@ -4287,7 +4110,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.lr_sc_reservation",
     prompt: "LR/SC reservation on Living Device: how a load-reserved arms a watch on a line, and what store-conditional fail means for lock-free progress?",
@@ -4295,7 +4118,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.aba_problem",
     prompt: "ABA problem on Living Device: how a value changes A→B→A under a CAS, and why tagged pointers or hazard pointers defeat the false success?",
@@ -4303,7 +4126,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.watchdog_timeout",
     prompt: "Watchdog timeout on Living Device: how a hardware timer forces recovery if software stops petting it, and what stuck interrupt paths it still cannot fix alone?",
@@ -4311,15 +4134,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
-    domainId: "digital_abstraction",
-    bankId: "path.por_brownout",
-    prompt: "POR / brownout on Living Device: why power-on reset and brownout detectors hold logic until rails are valid, and what metastable boot looks like without them?",
-    keyPhrases: ["por", "brownout", "reset", "rail", "boot", "power-on"],
-    minPhrases: 3,
-    difficulty: 2,
-  },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.shannon_expansion_cover",
     prompt: "Shannon expansion cover on Living Device: how f = x·fx + x'·fx' builds a decision tree, and when sharing isomorphic cofactors compresses the BDD?",
@@ -4327,7 +4142,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.lockstep_compare",
     prompt: "Lockstep compare on Living Device: how dual cores execute the same stream and a comparator catches divergence, and what common-mode faults still slip?",
@@ -4335,9 +4150,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.wakeup_select_logic",
     prompt: "Wakeup/select logic on Living Device: how a grant picks among ready uops after tag match, and what age/priority rules prevent starvation?",
@@ -4345,7 +4158,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.bypass_network_forward",
     prompt: "Bypass network forward on Living Device: how result buses skip the RF writeback for back-to-back dependents, and what half-cycle paths still risk?",
@@ -4353,7 +4166,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.load_hit_store",
     prompt: "Load-hit-store on Living Device: when a younger load overlaps an older store's bytes, and what stall or forward from the store buffer repairs correctness?",
@@ -4361,7 +4174,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.in_order_commit",
     prompt: "In-order commit on Living Device: why ROB retirement is oldest-first even when execute is OOO, and how that restores precise exceptions?",
@@ -4369,7 +4182,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.msi_protocol_states",
     prompt: "MSI protocol states on Living Device: what Modified/Shared/Invalid allow vs MESI, and which clean exclusive optimization MESI adds?",
@@ -4377,7 +4190,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.write_invalidate_vs_update",
     prompt: "Write-invalidate vs write-update on Living Device: how invalidate protocols cut bandwidth on widely shared clean lines, and when update protocols win?",
@@ -4385,7 +4198,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.stride_prefetcher",
     prompt: "Stride prefetcher on Living Device: how constant deltas train streams, and what irregular linked structures still thrash with bad prefetch?",
@@ -4393,7 +4206,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.inclusive_l3_filter",
     prompt: "Inclusive L3 filter on Living Device: how inclusion lets snoop filters track lower-level lines, and what capacity duplication exclusive designs avoid?",
@@ -4401,7 +4214,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.lsq_age_order",
     prompt: "LSQ age order on Living Device: why loads and stores keep program order tags even when addresses are unknown, and what replay fixes a wrong guess?",
@@ -4409,7 +4222,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.store_set_predictor",
     prompt: "Store-set predictor on Living Device: how colliding load/store PCs learn dependence, and what happens on a memory-order violation flush?",
@@ -4417,15 +4230,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
-    domainId: "boolean_algebra",
-    bankId: "path.espresso_minimize",
-    prompt: "Espresso minimize on Living Device: how unate recursive expand/irredundant shrinks a cover, and when don't-cares enlarge primes safely?",
-    keyPhrases: ["espresso", "minimize", "unate", "irredundant", "don't-care", "prime"],
-    minPhrases: 3,
-    difficulty: 3,
-  },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.noise_margin_snm_vs_dynamic",
     prompt: "SNM vs dynamic noise margin on Living Device: why static butterfly SNM differs from transient noise tolerance during switching, and when each binds?",
@@ -4433,7 +4238,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.cycle_stealing_borrow",
     prompt: "Cycle stealing / time borrow on Living Device: how a soft edge lets a path borrow from the next stage, and what hold/min-delay still forbids?",
@@ -4441,7 +4246,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.snoop_filter_directory",
     prompt: "Snoop filter / directory on Living Device: how tracking presence bits avoids broadcasting every probe, and what overflow does to silent sharers?",
@@ -4449,7 +4254,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.scoreboard_vs_tomasulo",
     prompt: "Scoreboard vs Tomasulo on Living Device: what WAW/WAR hazards scoreboards stall for that renaming+RS eliminate, and where each still waits on RAW?",
@@ -4457,7 +4262,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.rob_vs_retirement",
     prompt: "ROB vs retirement on Living Device: how the reorder buffer tracks finish before architected state updates, and what squash does on mispredict?",
@@ -4465,9 +4270,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "computer_org",
     bankId: "path.rvv_vector_ops",
     prompt: "RVV vector ops on Living Device: how LMUL/SEW set the vector register group, and what tail/mask agnostic policies still mean for partial lanes?",
@@ -4475,7 +4278,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.rvc_compressed_fetch",
     prompt: "RVC compressed fetch on Living Device: why 16-bit parcels improve I$ density, and what alignment/illegal-slot checks the decoder still needs?",
@@ -4483,7 +4286,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.bitmanip_zba_zbb",
     prompt: "Bitmanip Zba/Zbb on Living Device: which address-generation and bit-basic ops drop instruction count, and when a custom accelerator still wins?",
@@ -4491,7 +4294,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.m_extension_muldiv",
     prompt: "M-extension mul/div on Living Device: how multi-cycle mul/div shares an execute unit, and what early-out or remainder paths the ISA still requires?",
@@ -4499,7 +4302,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.fpu_fma_subnormal",
     prompt: "FPU FMA / subnormals on Living Device: why fused multiply-add needs one rounding, and what flush-to-zero vs gradual underflow changes numerically?",
@@ -4507,7 +4310,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.clint_mtime_timer",
     prompt: "CLINT mtime timer on Living Device: how mtime/mtimecmp raise timer interrupts, and what memory-map sharing across harts still requires?",
@@ -4515,7 +4318,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.cordic_rotate",
     prompt: "CORDIC rotate on Living Device: how shift-add micro-rotations converge angle/magnitude, and what gain factor residual remains?",
@@ -4523,7 +4326,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.nco_dds_phase",
     prompt: "NCO/DDS phase on Living Device: how a phase accumulator + LUT builds a digitally tuned sinusoid, and what spurs truncation creates?",
@@ -4531,7 +4334,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.fir_iir_cic",
     prompt: "FIR/IIR/CIC filters on Living Device: when linear-phase FIR beats IIR, and what CIC decimation buys before a cleanup FIR?",
@@ -4539,7 +4342,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.pulse_toggle_sync",
     prompt: "Pulse/toggle synchronizer on Living Device: how a level CDC loses single-cycle pulses, and what toggle or handshake recovers them?",
@@ -4547,7 +4350,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.reset_domain_crossing",
     prompt: "Reset-domain crossing on Living Device: why async assert / sync deassert still needs per-domain synchronizers, and what re-reset races remain?",
@@ -4555,7 +4358,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.glitch_free_clock_mux",
     prompt: "Glitch-free clock mux on Living Device: how break-before-make select avoids a runt pulse, and what both-clocks-stopped cases still hang?",
@@ -4563,7 +4366,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.integrated_clock_gate",
     prompt: "Integrated clock gate (ICG) on Living Device: how a latch+AND stops the clock without a glitch on enable, and what enable setup to the latch still needs?",
@@ -4571,7 +4374,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.prbs_ber_link",
     prompt: "PRBS/BER link on Living Device: how a known PRBS stresses a SerDes eye, and what BER floor says about residual noise/jitter?",
@@ -4579,7 +4382,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.usb_eth_mac",
     prompt: "USB/Ethernet MAC on Living Device: which PCS/MAC split owns framing vs line coding, and what CRC/retry still sits above the PHY?",
@@ -4587,7 +4390,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.antenna_drc_lvs",
     prompt: "Antenna / DRC / LVS on Living Device: how plasma antenna charge risks gate oxide, and what DRC vs LVS each prove before tapeout?",
@@ -4595,9 +4398,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "interconnect",
     bankId: "path.tilelink_chi_fabric",
     prompt: "TileLink/CHI fabric on Living Device: how coherent manager/client roles differ from raw AXI, and what probe/ack channels still carry?",
@@ -4605,7 +4406,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.axi_ahb_apb",
     prompt: "AXI/AHB/APB on Living Device: when full AXI burst channels beat AHB singles, and what APB still owns for CSR-side peripherals?",
@@ -4613,7 +4414,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.noc_mesh_xy",
     prompt: "NoC mesh XY routing on Living Device: how dimension-order routes avoid deadlocks, and what adaptive turns still risk channel dependency cycles?",
@@ -4621,7 +4422,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.qos_weighted_rr",
     prompt: "QoS weighted RR on Living Device: how weights share link bandwidth across traffic classes, and what starvation guards still apply under bursty high-priority flows?",
@@ -4629,7 +4430,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.huge_page_cow",
     prompt: "Huge page / COW on Living Device: how larger pages cut TLB pressure, and what copy-on-write still does on first write after fork?",
@@ -4637,7 +4438,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.spectre_constant_time",
     prompt: "Spectre / constant-time on Living Device: why speculative side channels leak via cache timing, and what constant-time crypto paths refuse data-dependent indexes?",
@@ -4645,7 +4446,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.hypervisor_h_ext",
     prompt: "H-extension hypervisor on Living Device: how VS/VU modes add a guest layer under HS, and what two-stage walks still cost on TLB misses?",
@@ -4653,7 +4454,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.iommu_ats_pri",
     prompt: "IOMMU ATS/PRI on Living Device: how address translation services cut device TLB misses, and what page request interface still needs host cooperation?",
@@ -4661,7 +4462,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.patrol_scrub_ppr",
     prompt: "Patrol scrub / PPR on Living Device: how background ECC scrub finds latent DRAM faults, and what post-package repair still saves before field failure?",
@@ -4669,7 +4470,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.lpddr_gddr",
     prompt: "LPDDR/GDDR on Living Device: how low-power vs graphics DRAMs trade pin speed and energy, and what refresh/training still differs from DDR?",
@@ -4677,15 +4478,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
-    domainId: "microarchitecture",
-    bankId: "path.macro_micro_fusion",
-    prompt: "Macro/micro-fusion on Living Device: how decoders collapse cmp+branch or store-address+data, and what fusion breaks under partial flags or length limits?",
-    keyPhrases: ["macro-fusion", "micro-fusion", "decode", "branch", "store", "flags"],
-    minPhrases: 3,
-    difficulty: 2,
-  },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.move_elimination",
     prompt: "Move elimination on Living Device: how register renames skip a data copy for mov/zero idioms, and what still allocates a physical register on flags side-effects?",
@@ -4693,7 +4486,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.useful_skew_mcp",
     prompt: "Useful skew / multi-cycle path on Living Device: how intentional skew or MCP exceptions borrow time, and what hold/min-delay still forbids on the same edge?",
@@ -4701,7 +4494,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.clock_uncertainty_budget",
     prompt: "Clock uncertainty budget on Living Device: which jitter/skew/margin terms shrink setup slack, and why STA still adds uncertainty after CRPR?",
@@ -4709,7 +4502,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.sar_pipeline_adc",
     prompt: "SAR / pipeline ADC on Living Device: how binary-search SAR trades latency for area vs pipelined stages, and what residue amplification still needs?",
@@ -4717,7 +4510,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.esd_latchup",
     prompt: "ESD / latchup on Living Device: how clamp diodes and guard rings protect pads, and what parasitic SCR still triggers under substrate current?",
@@ -4725,9 +4518,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "interconnect",
     bankId: "path.pcie_tlp_dllp",
     prompt: "PCIe TLP/DLLP on Living Device: which layer owns transaction headers vs ACK/NAK data-link credit, and what replay still recovers?",
@@ -4735,7 +4526,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.axis_stream_backpressure",
     prompt: "AXIS stream backpressure on Living Device: how tValid/tReady handshake stalls beats without dropping, and what tLast still marks?",
@@ -4743,7 +4534,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.voq_cut_through",
     prompt: "VOQ / cut-through on Living Device: how virtual output queues fight HOL blocking, and when cut-through beats store-and-forward latency?",
@@ -4751,7 +4542,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.ffe_dfe_ctle",
     prompt: "FFE/DFE/CTLE on Living Device: how TX FIR and RX continuous-time/decision feedback EQ open a SerDes eye, and what PAM4 still tightens?",
@@ -4759,7 +4550,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.rs_fec_ethernet",
     prompt: "RS-FEC / Ethernet FCS on Living Device: what Reed-Solomon buys on high-loss links, and what CRC/FCS still detects after decode?",
@@ -4767,7 +4558,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.rdma_roce_tso",
     prompt: "RDMA/RoCE / TSO on Living Device: how kernel bypass and large-send offload cut CPU, and what retransmission still needs from the stack?",
@@ -4775,7 +4566,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.nvme_sq_cq",
     prompt: "NVMe SQ/CQ on Living Device: how submission/completion queues pair doorbells with MSI-X, and what queue depth still bounds outstanding I/O?",
@@ -4783,7 +4574,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.virtio_sr_iov",
     prompt: "virtio / SR-IOV on Living Device: how virtqueues abstract devices for guests, and what VF multiplexing still needs from the PF?",
@@ -4791,7 +4582,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.smmu_gic_msix",
     prompt: "SMMU / GIC / MSI-X on Living Device: how an IOMMU + interrupt controller + message-signaled vectors complete a device path on ARM-class SoCs?",
@@ -4799,7 +4590,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.release_acquire_seqcst",
     prompt: "Release/acquire vs seq_cst on Living Device: which reorderings each memory order allows, and when a full fence is still required?",
@@ -4807,7 +4598,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.uop_cache_lsd",
     prompt: "uop cache / LSD on Living Device: how a decoded-uop cache or loop-stream detector skips the legacy decoder, and what capacity misses still fall back?",
@@ -4815,7 +4606,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.branch_fusion_stack_engine",
     prompt: "Branch fusion / stack engine on Living Device: how jcc fusion and RSP tracking cut uops, and what still breaks under flags or stack-modifying calls?",
@@ -4823,7 +4614,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.write_combining_lfb",
     prompt: "Write-combining / LFB on Living Device: how WC buffers and line-fill buffers coalesce traffic, and what ordering still drains before a fence?",
@@ -4831,7 +4622,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.flit_credit_state",
     prompt: "Flit credit FSM on Living Device: how per-VC credit counts gate flit launch, and what off-by-one credit leak still deadlocks a channel?",
@@ -4839,7 +4630,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.crc32_fcs_poly",
     prompt: "CRC32/FCS polynomial on Living Device: why Ethernet FCS uses a specific poly and remainder check, and what burst errors it still can miss vs RS-FEC?",
@@ -4847,7 +4638,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.checksum_offload_fold",
     prompt: "Checksum offload fold on Living Device: how one's-complement folding implements IP/TCP checksums in HW, and what pseudo-header still needs from the stack?",
@@ -4855,9 +4646,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "memory_systems",
     bankId: "path.march_c_bist",
     prompt: "MARCH C BIST on Living Device: which march elements catch stuck-at and transition faults in arrays, and what still needs separate coupling coverage?",
@@ -4865,7 +4654,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.misr_lbist_signature",
     prompt: "MISR LBIST signature on Living Device: how a multiple-input signature register compacts responses, and what X-masking still protects against unknown pollution?",
@@ -4873,7 +4662,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.extest_ieee1500",
     prompt: "EXTEST / IEEE 1500 on Living Device: how boundary-scan EXTEST checks board nets, and what a 1500 wrapper serial port still adds inside a core?",
@@ -4881,7 +4670,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.adc_bist_histogram",
     prompt: "ADC BIST histogram on Living Device: how code-density histograms estimate INL/DNL without a perfect DAC, and what still needs a precision reference?",
@@ -4889,7 +4678,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.dcls_lockstep",
     prompt: "DCLS lockstep on Living Device: how dual cores execute in lockstep with a compare stage, and what common-mode faults still evade detection?",
@@ -4897,7 +4686,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.window_watchdog",
     prompt: "Windowed watchdog on Living Device: why petting too early or too late both fault, and what stuck-open ISR still cannot prove alone?",
@@ -4905,7 +4694,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.por_brownout_sequence",
     prompt: "POR/brownout sequence on Living Device: which rail thresholds release reset, and what re-brownout during boot still corrupts state machines?",
@@ -4913,7 +4702,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.lost_clock_monitor",
     prompt: "Lost-clock monitor on Living Device: how a reference detects a dead PLL/clock tree, and what safe state the SoC enters before traffic corrupts?",
@@ -4921,7 +4710,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.avfs_ro_aging",
     prompt: "AVFS / RO aging on Living Device: how adaptive voltage-frequency uses ring-oscillator sensors, and what guardband still covers fast aging corners?",
@@ -4929,7 +4718,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.thermal_throttle_tj",
     prompt: "Thermal throttle / Tj on Living Device: how junction temperature sensors cut freq/voltage, and what runaway still needs package-level cooling?",
@@ -4937,7 +4726,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.hybrid_bond_emib",
     prompt: "Hybrid bond / EMIB on Living Device: what advanced packaging buys vs monolithic SoC, and what thermal/yield risks multi-die still add?",
@@ -4945,7 +4734,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.ucie_retimer_pam4",
     prompt: "UCIe retimer / PAM4 on Living Device: when a retimer regenerates die-to-die eye, and what PAM4 still demands from EQ and FEC?",
@@ -4953,7 +4742,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.moesi_owned_mlc",
     prompt: "MOESI Owned / MLC on Living Device: what Owned adds vs MESI for dirty sharing, and how a mid-level cache slice still filters snoops?",
@@ -4961,7 +4750,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.rcu_hazard_pointer",
     prompt: "RCU / hazard pointer on Living Device: how readers avoid locks on shared structures, and what grace periods or HP retires still free memory safely?",
@@ -4969,7 +4758,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.sva_vfio",
     prompt: "SVA / VFIO on Living Device: how shared virtual addressing lets devices use process PTs, and what VFIO still isolates from the host?",
@@ -4977,7 +4766,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.congestion_ecn_mark",
     prompt: "Congestion ECN mark on Living Device: how explicit congestion notification marks packets before drop, and what end hosts still must react to?",
@@ -4985,9 +4774,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "computer_org",
     bankId: "path.secure_measured_boot",
     prompt: "Secure / measured boot on Living Device: how a ROM root verifies each stage, and what a TPM PCR extend still proves after load?",
@@ -4995,7 +4782,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.puf_trng_entropy",
     prompt: "PUF / TRNG entropy on Living Device: how manufacturing variation or noise seeds keys, and what health tests still reject stuck entropy sources?",
@@ -5003,7 +4790,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.spdm_link_encrypt",
     prompt: "SPDM / link encryption on Living Device: how device identity attestations bind a session key, and what still sits above bulk link encryption?",
@@ -5011,7 +4798,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.mte_pac_bti_cet",
     prompt: "MTE/PAC/BTI/CET on Living Device: which hardware tag/auth/branch protections stop spatial and control-flow attacks, and what software still must opt into?",
@@ -5019,7 +4806,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.tee_sev_tdx",
     prompt: "TEE / SEV / TDX on Living Device: how confidential VMs isolate memory from the hypervisor, and what attestation still proves to a remote party?",
@@ -5027,7 +4814,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.formal_bmc_sva",
     prompt: "Formal BMC / SVA on Living Device: how bounded model checking unrolls properties, and what cover vs assert still means for completeness?",
@@ -5035,7 +4822,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.lec_equivalence",
     prompt: "LEC equivalence on Living Device: how compare points prove RTL vs netlist, and what non-equivalent don't-cares still require waivers?",
@@ -5043,7 +4830,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.cdc_rdc_lint",
     prompt: "CDC/RDC lint on Living Device: which structural checks catch missing synchronizers or reset crossings before sim, and what still needs functional review?",
@@ -5051,7 +4838,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.xprop_gls_sdf",
     prompt: "X-prop / GLS / SDF on Living Device: how X-propagation and SDF-annotated gate sim catch optimism, and what still differs from silicon?",
@@ -5059,7 +4846,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.upf_isolation_retention",
     prompt: "UPF isolation / retention on Living Device: how power intent inserts ISO/LS cells and retention flops, and what save/restore sequences still software owns?",
@@ -5067,7 +4854,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.aon_inrush_pdn",
     prompt: "AON / inrush / PDN on Living Device: why always-on islands and staged power switches limit inrush, and what mid-frequency PDN resonance still needs decap?",
@@ -5075,7 +4862,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.pstate_cstate_rapl",
     prompt: "P-state / C-state / RAPL on Living Device: how performance and idle states trade power, and what package power caps still throttle under RAPL?",
@@ -5083,7 +4870,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.droop_fivr_detect",
     prompt: "Droop / FIVR detect on Living Device: how on-die sensors catch voltage emergencies, and what adaptive clocking still does before a hard crash?",
@@ -5091,7 +4878,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.rowhammer_trr_mte",
     prompt: "Rowhammer TRR / MTE on Living Device: how target row refresh mitigates hammering, and what memory tagging still adds for spatial safety?",
@@ -5099,7 +4886,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.cheri_capabilities",
     prompt: "CHERI capabilities on Living Device: how bounded capabilities replace integer pointers, and what compartmentalization still needs from the ABI?",
@@ -5107,7 +4894,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.dpa_fault_glitch",
     prompt: "DPA / fault glitch on Living Device: how power traces and clock/voltage glitches extract secrets, and what constant-time plus sensors still hardens?",
@@ -5115,9 +4902,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "fsm",
     bankId: "path.jtag_idcode_bypass",
     prompt: "JTAG IDCODE / BYPASS on Living Device: what mandatory instructions every TAP must implement, and how BYPASS still keeps the chain one bit wide?",
@@ -5125,7 +4910,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.jtag_sample_intest",
     prompt: "JTAG SAMPLE / INTEST on Living Device: how SAMPLE/PRELOAD snapshots pins without disturbing function, and what INTEST still tests inside the package?",
@@ -5133,7 +4918,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.jtag_clamp_highz",
     prompt: "JTAG CLAMP / HIGHZ on Living Device: when CLAMP holds pin values during EXTEST neighbors, and what HIGHZ still risks on shared buses?",
@@ -5141,7 +4926,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.mbist_bisr_repair",
     prompt: "MBIST BISR repair on Living Device: how built-in self-repair steers spares after march fails, and what fuse/soft repair still distinguishes?",
@@ -5149,7 +4934,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.prpg_edt_compress",
     prompt: "PRPG / EDT compression on Living Device: how pseudo-random pattern generators plus EDT cut tester channels, and what X-control still protects signatures?",
@@ -5157,7 +4942,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.transition_path_atpg",
     prompt: "Transition / path-delay ATPG on Living Device: how launch-on-capture targets slow paths, and what stuck-at patterns still miss?",
@@ -5165,7 +4950,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.bridge_cell_aware",
     prompt: "Bridge / cell-aware fault on Living Device: how wired-AND/OR bridges differ from stuck-at, and what cell-aware ATPG still needs from library models?",
@@ -5173,7 +4958,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.iddq_quiescent",
     prompt: "IDDQ quiescent test on Living Device: how elevated supply current flags defects in CMOS, and what leakage scaling still limits IDDQ usefulness?",
@@ -5181,7 +4966,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.sdpd_pocv",
     prompt: "SDPD / POCV on Living Device: how stage-based or statistical derates refine OCV, and what path depth still changes the table?",
@@ -5189,7 +4974,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.si_crosstalk_delta",
     prompt: "SI crosstalk delta-delay on Living Device: how aggressor switching steals victim delay budget, and what spacing/shielding still restores margin?",
@@ -5197,7 +4982,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.signal_em_via_array",
     prompt: "Signal EM / via array on Living Device: why AC current density still limits lifetime on signal nets, and what via multiplicity buys?",
@@ -5205,7 +4990,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.double_pattern_fill",
     prompt: "Double patterning / density fill on Living Device: how multi-pattern litho and dummy fill hit DRC density, and what coupling fill still adds?",
@@ -5213,7 +4998,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.antenna_diode_cdm",
     prompt: "Antenna diode / CDM on Living Device: how diodes bleed plasma charge during fab, and what charged-device model events still threaten packages?",
@@ -5221,7 +5006,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.hbm_mm_esd",
     prompt: "HBM / MM ESD models on Living Device: how human-body vs machine-model pulses differ, and what clamp strategy still covers both?",
@@ -5229,7 +5014,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.spef_rc_ir_drop",
     prompt: "SPEF / RC / IR drop on Living Device: how extracted parasitics feed STA and rail analysis, and what static vs dynamic IR still distinguishes?",
@@ -5237,7 +5022,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.em_signoff_black_wire",
     prompt: "EM signoff / black-wire on Living Device: when signal EM signoff blocks tapeout, and what black-wire exceptions still need explicit owner review?",
@@ -5245,9 +5030,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.at_speed_loc_los",
     prompt: "At-speed LOC/LOS on Living Device: how launch-on-capture vs launch-on-shift times transitions, and what OCC still provides on-chip?",
@@ -5255,7 +5038,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.stuck_open_ndetect",
     prompt: "Stuck-open / N-detect on Living Device: why CMOS opens need two-vector tests, and what N-detect still improves over single detect?",
@@ -5263,7 +5046,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.ijtag_sib_pdl",
     prompt: "IJTAG SIB / PDL on Living Device: how segment insertion bits build an on-chip network, and what procedural PDL still describes for instruments?",
@@ -5271,7 +5054,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.analog_boundary_loopback",
     prompt: "Analog boundary / MS loopback on Living Device: how ABMs access analog pins digitally, and what ADC/DAC loopback still proves without full ATE?",
@@ -5279,7 +5062,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.internal_bert_eye",
     prompt: "Internal BERT / eye scan on Living Device: how on-die PRBS checkers measure BER while sweeping eye, and what JTOL still characterizes?",
@@ -5287,7 +5070,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.ctle_ffe_tune",
     prompt: "CTLE/FFE tune on Living Device: how RX CTLE and TX FFE presets open PAM4 eyes, and what adaptation still tracks channel drift?",
@@ -5295,7 +5078,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.ssc_jitter_bathtub",
     prompt: "SSC / jitter bathtub on Living Device: how spread-spectrum cuts EMI peak, and what PJ/DJ/RJ still separate on a bathtub curve?",
@@ -5303,7 +5086,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.pcs_pma_an_lt",
     prompt: "PCS/PMA AN/LT on Living Device: which sublayer owns coding vs analog, and what auto-negotiation plus link training still settles before traffic?",
@@ -5311,7 +5094,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.cxl_io_mem",
     prompt: "CXL.io / CXL.mem on Living Device: how io semantics differ from memory protocol flits, and what coherency still optional on type-3 devices?",
@@ -5319,7 +5102,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.mesh_home_agent",
     prompt: "Mesh stop / home agent on Living Device: how caching agents and home agents split snoop ownership on a mesh, and what SF still filters?",
@@ -5327,7 +5110,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.directory_full_map",
     prompt: "Full-map directory on Living Device: how presence bits track sharers without broadcast, and what limited directories still approximate under pressure?",
@@ -5335,7 +5118,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.power_switch_header",
     prompt: "Power-switch header on Living Device: how daisy-chained headers limit inrush into a block, and what daisy count still trades wake latency?",
@@ -5343,7 +5126,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.level_shifter_iso",
     prompt: "Level-shifter / ISO cell on Living Device: when crossing voltage domains needs LS vs clamp isolation, and what float during power-down still risks?",
@@ -5351,7 +5134,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.retention_save_restore",
     prompt: "Retention save/restore on Living Device: how balloon/clone flops keep state across power-gate, and what software sequence still brackets isolation?",
@@ -5359,7 +5142,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.cover_property_hole",
     prompt: "Cover property / hole on Living Device: how cover directives prove a scenario is reachable, and what coverage holes still mean for verification completeness?",
@@ -5367,7 +5150,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.occ_pll_bypass_test",
     prompt: "OCC / PLL bypass test on Living Device: how on-chip clock controllers launch at-speed patterns, and what bypass still does when the functional PLL is unlocked?",
@@ -5375,9 +5158,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "computer_org",
     bankId: "path.iso26262_fmeda",
     prompt: "ISO 26262 / FMEDA on Living Device: how ASIL targets drive diagnostic coverage, and what FMEDA still quantifies for random hardware faults?",
@@ -5385,7 +5166,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.qspi_ospi_flash",
     prompt: "QSPI/OSPI flash on Living Device: how multi-IO SDR/DDR modes raise bandwidth, and what command/address phases still serialize before data?",
@@ -5393,7 +5174,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.i3c_can_fd",
     prompt: "I3C / CAN-FD on Living Device: what in-band interrupts and higher bit rates buy vs I2C/classic CAN, and what arbitration still limits?",
@@ -5401,7 +5182,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.jesd204_cpri",
     prompt: "JESD204 / CPRI on Living Device: how deterministic latency links ADC/DAC arrays or radio equipment, and what subclass/sync still enforces?",
@@ -5409,7 +5190,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.tsn_ptp_synce",
     prompt: "TSN / PTP / SyncE on Living Device: how time-sensitive networking plus 1588/SyncE align clocks, and what bounded latency still needs from shapers?",
@@ -5417,7 +5198,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.macsec_ipsec_tls",
     prompt: "MACsec / IPsec / TLS offload on Living Device: which layer each secures, and what inline crypto engines still leave to key management?",
@@ -5425,7 +5206,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.dma_mailbox_ipc",
     prompt: "DMA / mailbox IPC on Living Device: how engines move bulk data while mailboxes signal AMP cores, and what coherency still needs around shared buffers?",
@@ -5433,7 +5214,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.k_induction_ic3",
     prompt: "k-induction / IC3 on Living Device: how inductive proofs and PDR/IC3 strengthen BMC, and what still may need lemmas for deep bugs?",
@@ -5441,7 +5222,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.abc_aig_yosys",
     prompt: "ABC/AIG / Yosys on Living Device: how AIGs rewrite logic for area/delay, and what open synthesis still hands to techmap/nextpnr?",
@@ -5449,7 +5230,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.openroad_openlane",
     prompt: "OpenROAD / OpenLane on Living Device: which RTL-to-GDS stages the flow covers, and what PDK liberty/LEF still must provide?",
@@ -5457,7 +5238,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.sky130_gf180_pdk",
     prompt: "SKY130 / GF180 PDK on Living Device: what open PDKs enable for students, and what DRC/LVS/PEX decks still gate a real tapeout?",
@@ -5465,7 +5246,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.lef_def_gds",
     prompt: "LEF/DEF / GDS on Living Device: which file carries abstract library geometry vs placed netlist vs final mask data, and what OASIS still compresses?",
@@ -5473,7 +5254,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.primetime_tempus_sta",
     prompt: "PrimeTime / Tempus STA on Living Device: how signoff timers close setup/hold with SI, and what ECO still iterates after a violation cluster?",
@@ -5481,7 +5262,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.voltus_redhawk_power",
     prompt: "Voltus / RedHawk power on Living Device: how dynamic/static rail analysis catches IR/EM, and what vector coverage still limits confidence?",
@@ -5489,7 +5270,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.flexray_lin_bus",
     prompt: "FlexRay / LIN on Living Device: when deterministic TDMA FlexRay beats event-triggered CAN, and what LIN still costs as a cheap sub-bus?",
@@ -5497,7 +5278,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.sgx_tdx_cca",
     prompt: "SGX / TDX / CCA on Living Device: how enclaves and confidential VMs differ in trust boundaries, and what attestation still proves to a remote verifier?",
@@ -5505,9 +5286,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-
-
-  {
+{
     domainId: "interconnect",
     bankId: "path.mipi_csi_dsi",
     prompt: "MIPI CSI/DSI on Living Device: how packetized camera/display lanes share a D-PHY, and what LP/HS modes still switch for power?",
@@ -5515,7 +5294,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.hdmi_displayport",
     prompt: "HDMI / DisplayPort on Living Device: which link carries TMDS vs micro-packets, and what HDCP still adds above the pixel stream?",
@@ -5523,7 +5302,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.i2s_tdm_audio",
     prompt: "I2S / TDM audio on Living Device: how word-select and multi-slot frames carry channels, and what master clocks still define sample rate?",
@@ -5531,7 +5310,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.isp_pipeline",
     prompt: "ISP pipeline on Living Device: which stages debayer demosaic, AWB, and gamma before YUV, and what still needs tuning tables?",
@@ -5539,7 +5318,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.npu_systolic_int8",
     prompt: "NPU systolic / INT8 on Living Device: how MAC arrays stream weights/activations, and what quantization still trades for accuracy?",
@@ -5547,7 +5326,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.winograd_attention_hw",
     prompt: "Winograd / attention HW on Living Device: how reduced-multiply conv and softmax/attention blocks accelerate nets, and what numeric stability still needs?",
@@ -5555,7 +5334,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.kv_cache_flash_attn",
     prompt: "KV cache / flash attention on Living Device: how cached keys/values avoid recompute, and what tiling still keeps SRAM-bound attention fast?",
@@ -5563,7 +5342,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.autosar_someip_doip",
     prompt: "AUTOSAR / SOME-IP / DoIP on Living Device: how service discovery and diagnostic-over-IP sit on automotive Ethernet, and what classic CAN still coexists with?",
@@ -5571,7 +5350,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.j1939_sent_psi5",
     prompt: "J1939 / SENT / PSI5 on Living Device: which heavy-vehicle and sensor links fit where, and what schedule/CRC still protects payloads?",
@@ -5579,7 +5358,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.uvm_agent_sequencer",
     prompt: "UVM agent / sequencer on Living Device: how sequencer→driver→monitor separates stimulus from checking, and what factory overrides still enable reuse?",
@@ -5587,7 +5366,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.cocotb_verilator",
     prompt: "cocotb / Verilator on Living Device: how Python testbenches drive cycle-accurate C++ models, and what still differs from event-driven full sim?",
@@ -5595,7 +5374,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.symbiyosys_smt",
     prompt: "SymbiYosys / SMT on Living Device: how sby orchestrates BMC/prove with Z3/Bitwuzla, and what depth still limits bug finding?",
@@ -5603,7 +5382,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.mutation_coverage_vplan",
     prompt: "Mutation / coverage vplan on Living Device: how fault injection scores tests, and what a verification plan still tracks beyond code coverage?",
@@ -5611,7 +5390,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.retpoline_ibt_lvi",
     prompt: "Retpoline / IBT / LVI on Living Device: which mitigations blunt Spectre-v2 and load-value injection, and what performance still costs?",
@@ -5619,7 +5398,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.lvds_fpd_link",
     prompt: "LVDS / FPD-Link on Living Device: how differential pairs carry high-speed video with low swing, and what deskew still needs across lanes?",
@@ -5627,7 +5406,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.int8_mac_array",
     prompt: "INT8 MAC array on Living Device: how reduced-precision multipliers pack density, and what accumulation width still prevents overflow?",
@@ -5635,9 +5414,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.decoder_demux",
     prompt: "Decoder / demux on Living Device: how a 2-to-4 decoder one-hots an address, and how a demux steers one data bit to many lines?",
@@ -5645,7 +5422,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.mux_tree_priority",
     prompt: "Mux tree / priority on Living Device: how cascaded 2:1 muxes build wide selects, and why priority encoders need a defined winner when many reqs assert?",
@@ -5653,7 +5430,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.radix_bcd_convert",
     prompt: "Radix / BCD on Living Device: convert a value between binary and BCD, and name one reason decimal codes still appear in human interfaces?",
@@ -5661,7 +5438,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.sr_d_latch",
     prompt: "SR / D latch on Living Device: what forbidden input breaks a NOR SR latch, and how a gated D latch becomes transparent on enable?",
@@ -5669,7 +5446,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.master_slave_edge",
     prompt: "Master-slave edge on Living Device: how two latches make an edge-triggered FF, and what still races if enable overlaps both phases?",
@@ -5677,7 +5454,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.counter_shift_reg",
     prompt: "Counter / shift register on Living Device: how a binary counter differs from a SIPO shift register, and what rollover still needs for terminal count?",
@@ -5685,7 +5462,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.setup_hold_meta",
     prompt: "Setup / hold / metastability on Living Device: which window relative to the clock edge violates each, and what a synchronizer still does for async inputs?",
@@ -5693,7 +5470,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.sync_fifo_circular",
     prompt: "Sync FIFO / circular buffer on Living Device: how full/empty use pointer distance on one clock, and what still differs from an async gray FIFO?",
@@ -5701,7 +5478,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.ripple_cla_adder",
     prompt: "Ripple / CLA adder on Living Device: why carry ripple delay grows with width, and what generate/propagate still buys in a CLA?",
@@ -5709,7 +5486,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.hamming_parity_sec",
     prompt: "Hamming / parity SEC on Living Device: how parity bits locate a single-bit error, and what SEC still cannot fix without extra detection?",
@@ -5717,7 +5494,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.vga_hsync_vsync",
     prompt: "VGA hsync/vsync on Living Device: which porches frame active video, and what pixel clock still sets resolution timing?",
@@ -5725,7 +5502,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.sram6t_dram1t",
     prompt: "6T SRAM / 1T1C DRAM on Living Device: which needs refresh, which is denser, and what bitline sensing still does on a read?",
@@ -5733,7 +5510,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.cmos_inverter_vtc",
     prompt: "CMOS inverter VTC on Living Device: where VIH/VIL sit on the transfer curve, and what noise margins still equal VOH−VIH and VIL−VOL?",
@@ -5741,7 +5518,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.pass_transistor_logic",
     prompt: "Pass-transistor logic on Living Device: what threshold drop an nMOS pass gate suffers, and when a transmission gate still restores full levels?",
@@ -5749,7 +5526,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.single_multi_cycle_cpu",
     prompt: "Single-cycle vs multi-cycle CPU on Living Device: what one long critical path costs in single-cycle, and how multi-cycle reuses units across steps?",
@@ -5757,7 +5534,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.harvard_stack_abi",
     prompt: "Harvard / stack ABI on Living Device: how separate I/D spaces differ from von Neumann, and what a calling convention still places in stack frames?",
@@ -5765,9 +5542,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "fsm",
     bankId: "path.one_hot_vs_binary",
     prompt: "One-hot vs binary encoding on Living Device: which needs more flops, which simplifies next-state logic, and what illegal codes still need a recovery arc?",
@@ -5775,7 +5550,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.state_min_encoding",
     prompt: "State minimization / encoding on Living Device: when equivalent states merge, and how encoding choice still changes logic cost after minimization?",
@@ -5783,7 +5558,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.lfsr_crc_serial",
     prompt: "LFSR / serial CRC on Living Device: how a tapped shift register makes a PRBS, and how the same structure still computes a serial CRC remainder?",
@@ -5791,7 +5566,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.pla_pal_rom",
     prompt: "PLA / PAL / ROM on Living Device: which plane is programmable in each, and when a ROM truth-table still beats a minimized SOP?",
@@ -5799,7 +5574,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.debounce_sync_input",
     prompt: "Debounce / sync input on Living Device: why mechanical bounce needs time or majority filter, and what a two-flop synchronizer still does after clean levels?",
@@ -5807,7 +5582,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.pwm_uart_frame",
     prompt: "PWM / UART frame on Living Device: how duty cycle sets average power, and which start/data/stop bits still frame an async byte?",
@@ -5815,7 +5590,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.spi_cpol_cpha",
     prompt: "SPI CPOL/CPHA on Living Device: which mode samples on which edge, and what chip-select still does for multi-drop slaves?",
@@ -5823,7 +5598,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.i2c_start_ack",
     prompt: "I2C start / ACK on Living Device: how SDA falls while SCL is high starts a transfer, and who drives ACK on the ninth clock?",
@@ -5831,7 +5606,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.mmio_ivt",
     prompt: "MMIO / interrupt vector table on Living Device: how control registers appear in the address map, and what an IVT still indexes on interrupt?",
@@ -5839,7 +5614,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.stack_call_linker",
     prompt: "Stack call / linker on Living Device: what a caller saves versus callee, and how relocation still fixes addresses at link time?",
@@ -5847,7 +5622,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.forward_stall_delay_slot",
     prompt: "Forward / stall / delay slot on Living Device: when forwarding hides a RAW hazard, when a stall is still required, and what a branch delay slot still exposes?",
@@ -5855,7 +5630,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.microcoded_control",
     prompt: "Microcoded control on Living Device: how a microstore sequences multi-cycle ops, and what still differs from hardwired control for irregular ISAs?",
@@ -5863,7 +5638,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.cache_write_policy",
     prompt: "Cache write-through / write-back on Living Device: which updates memory on every store, which needs a dirty bit, and what write-allocate still does on a miss?",
@@ -5871,7 +5646,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.tlb_miss_page_walk",
     prompt: "TLB miss / page walk on Living Device: what hardware does on a miss before the data access, and what a page fault still hands to software?",
@@ -5879,7 +5654,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.ps2_keyboard_scan",
     prompt: "PS/2 keyboard scan on Living Device: how open-drain clock/data frames scan codes, and what host pulling clock low still does to inhibit the device?",
@@ -5887,7 +5662,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.assembler_pseudo_ops",
     prompt: "Assembler pseudo-ops on Living Device: how li/la expand into real instructions, and what the assembler still cannot fix without the linker?",
@@ -5895,9 +5670,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-
-
-  {
+{
     domainId: "fsm",
     bankId: "path.mealy_vs_moore",
     prompt: "Mealy vs Moore on Living Device: which outputs depend on inputs now, which only on state, and how that still changes timing of output glitches?",
@@ -5905,7 +5678,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.edge_detector_enable",
     prompt: "Edge detector / clock enable on Living Device: how a pulse marks a rising edge without a second clock domain, and what clock-enable still does versus gating the clock tree?",
@@ -5913,7 +5686,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.gray_johnson_counter",
     prompt: "Gray / Johnson / ring counter on Living Device: which code flips one bit per step, what a twisted-ring Johnson sequence looks like, and when a ring still wastes flops for one-hot timing?",
@@ -5921,7 +5694,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.magnitude_comparator",
     prompt: "Magnitude comparator on Living Device: how A>B / A=B / A<B cascade from MSB, and what still differs from a subtractor with flag bits?",
@@ -5929,7 +5702,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.priority_encoder_tree",
     prompt: "Priority encoder on Living Device: which input wins when several are high, how a tree still reduces delay, and what a valid bit still means when all inputs are zero?",
@@ -5937,7 +5710,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.noise_margin_vih_vil",
     prompt: "Noise margin / VIH/VIL on Living Device: what NMH and NML are from VOH/VIH and VOL/VIL, and why a valid logic level still needs margin against coupling noise?",
@@ -5945,7 +5718,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.fanout_drive_strength",
     prompt: "Fanout / drive strength on Living Device: why one gate cannot drive unlimited loads, how stronger drivers still cost area and short-circuit energy, and what a buffer tree still fixes?",
@@ -5953,7 +5726,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.pull_open_drain_schmitt",
     prompt: "Pull-up / open-drain / Schmitt on Living Device: when a resistor defines the high level, how wired-OR open-drain still needs a pull, and what hysteresis still does to slow edges?",
@@ -5961,15 +5734,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
-    domainId: "interconnect",
-    bankId: "path.req_ack_handshake",
-    prompt: "Req/ack handshake on Living Device: what a 4-phase handshake guarantees, how a 2-phase transition protocol still transfers data, and when backpressure still stalls the producer?",
-    keyPhrases: ["req", "ack", "handshake", "4-phase", "2-phase", "backpressure"],
-    minPhrases: 3,
-    difficulty: 2,
-  },
-  {
+{
     domainId: "interconnect",
     bankId: "path.async_fifo_pointers",
     prompt: "Async FIFO pointers on Living Device: why Gray pointers cross clock domains, what full/empty still compares, and how a two-flop sync still protects the pointer bits?",
@@ -5977,7 +5742,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.timing_diagram_setup_hold",
     prompt: "Timing diagram setup/hold on Living Device: how to read data valid windows against a clock edge, where setup is measured before the edge, and where hold still sits after it?",
@@ -5985,7 +5750,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.xtal_watchdog_clock",
     prompt: "Crystal / watchdog on Living Device: why a quartz oscillator needs a Pierce amp and load caps, and what a watchdog timer still does if firmware wedges?",
@@ -5993,7 +5758,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.endian_alignment",
     prompt: "Endianness / alignment on Living Device: which byte of a multi-byte word is at the lowest address, and what an alignment fault still means for unaligned loads?",
@@ -6001,7 +5766,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.dma_privilege_trap",
     prompt: "DMA / privilege / trap on Living Device: how DMA moves blocks without the CPU per word, what user vs machine mode still gates, and how a syscall trap still enters the kernel?",
@@ -6009,7 +5774,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.booth_multiply_basics",
     prompt: "Booth multiply on Living Device: how recoding examines bit pairs to skip runs of 0/1, and what still remains versus a simple shift-add array multiplier?",
@@ -6017,7 +5782,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.ieee754_float_basics",
     prompt: "IEEE-754 basics on Living Device: what sign/exponent/mantissa fields mean, how bias encodes the exponent, and what NaN vs infinity still signal?",
@@ -6025,7 +5790,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.barrel_shifter_rotate",
     prompt: "Barrel shifter / rotate on Living Device: how a log-depth mux tree shifts any amount in one cycle, and what rotate still differs from logical/arithmetic shift?",
@@ -6033,7 +5798,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.restoring_divide_basics",
     prompt: "Restoring divide on Living Device: how subtract-and-restore builds a quotient bit per step, and what non-restoring still changes about the correction cycle?",
@@ -6041,7 +5806,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.riscv_pmp",
     prompt: "RISC-V PMP on Living Device: a matching entry denies store. Name TOR vs NAPOT and the trap story.",
@@ -6049,7 +5814,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.sv39_walk",
     prompt: "Sv39 on Living Device: count VPN levels from satp and state when a leaf PTE faults a user load.",
@@ -6057,7 +5822,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.rvv_vector",
     prompt: "RVV on Living Device: VL and SEW/LMUL set lane count. Name mask/tail so inactive lanes stay clean.",
@@ -6065,7 +5830,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.debug_module",
     prompt: "Debug module on Living Device: halt a hart and use DMI abstract commands. Why is this not an app breakpoint library?",
@@ -6073,7 +5838,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.chisel_hdl",
     prompt: "Chisel on Living Device: generators elaborate to FIRRTL then Verilog. Name why parameters expand before gates fix.",
@@ -6081,7 +5846,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.raid_levels",
     prompt: "RAID on Living Device: contrast stripe vs mirror and how XOR parity rebuilds a missing disk.",
@@ -6089,7 +5854,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.sbom_supply",
     prompt: "SBOM on Living Device: inventory maps a CVE to a shipped package/bitstream version. Name provenance.",
@@ -6097,7 +5862,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.wifi_ble_mac",
     prompt: "Wi-Fi/BLE MAC on Living Device: CSMA/CA and BLE advertising share spectrum. Name retries/link budget bounds.",
@@ -6105,7 +5870,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.spectre_fence",
     prompt: "Spectre-class on Living Device: transient load after bad predict. Name cache residue and how fences shrink the window.",
@@ -6113,7 +5878,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.rowhammer_trr",
     prompt: "Rowhammer on Living Device: adjacent ACT disturbs a victim row. Name TRR and why ECC may still miss multi-bit flips.",
@@ -6121,15 +5886,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
-    domainId: "microarchitecture",
-    bankId: "path.btb_ras",
-    prompt: "BTB vs RAS on Living Device: which predicts branch targets, which links call/return, and what fails on RAS under/overflow?",
-    keyPhrases: ["btb", "ras", "return", "call", "target", "mispredict", "stack"],
-    minPhrases: 3,
-    difficulty: 2,
-  },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.cdc_reconverge",
     prompt: "CDC reconvergence on Living Device: two synced bits make an illegal pair. Name Gray or handshake protection.",
@@ -6137,7 +5894,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.mbist_patterns",
     prompt: "MBIST on Living Device: MARCH read/write walks SRAM. Name faults stressed and how repair maps bad lines.",
@@ -6145,7 +5902,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.boundary_scan",
     prompt: "Boundary scan on Living Device: EXTEST uses boundary cells via TAP. Name SAMPLE/PRELOAD vs EXTEST roles.",
@@ -6153,7 +5910,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.ic3_pdr",
     prompt: "IC3/PDR on Living Device: frames grow relative inductiveness. Name cube blocking/generalization vs counterexample.",
@@ -6161,14 +5918,14 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.cxl_mem",
     prompt: "CXL.mem on Living Device: HDM is load/store-reachable. Contrast .mem vs .cache/.io coherence ownership.",
     keyPhrases: ["cxl", "hdm", "mem", "cache", "io", "coherence", "load/store", "latency"],
     minPhrases: 3,
     difficulty: 3,
-  },
+  }
 ];
 
 
@@ -6287,17 +6044,24 @@ export function generatePathQuiz(seed: number, n = 6): QuizItem[] {
   const domains = shuffle([...byDom.keys()]);
   const picked: (typeof PATH_POOL)[number][] = [];
   const used = new Set<string>();
+  // When the pool is huge, one-per-domain rounds starve rare advanced items at modest n
+  // (e.g. ROB/BTB). Take multiple per domain each round proportional to target size.
+  const perRound = Math.max(1, Math.ceil(target / Math.max(1, domains.length * 3)));
   let guard = 0;
   while (picked.length < target && guard < target * domains.length + 16) {
     let progress = false;
     for (const d of domains) {
       if (picked.length >= target) break;
       const arr = byDom.get(d) ?? [];
-      const next = arr.find((x) => !used.has(x.bankId));
-      if (!next) continue;
-      used.add(next.bankId);
-      picked.push(next);
-      progress = true;
+      let took = 0;
+      for (const cand of arr) {
+        if (picked.length >= target || took >= perRound) break;
+        if (used.has(cand.bankId)) continue;
+        used.add(cand.bankId);
+        picked.push(cand);
+        took++;
+        progress = true;
+      }
     }
     if (!progress) break;
     guard++;
