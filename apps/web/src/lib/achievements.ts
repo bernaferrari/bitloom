@@ -557,6 +557,18 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["hazard_sense"];
     case "sf.gp-bit":
       return ["half_adder"];
+
+    case "sf.tag-valid":
+    case "sf.dirty-bit":
+    case "sf.wbuf-fire":
+      return ["cache_sense"];
+    case "sf.stack-ptr":
+    case "sf.branch-eq":
+      return ["datapath_cartographer"];
+    case "sf.mux41":
+      return ["mux_master"];
+    case "sf.nand3":
+      return ["both_agree"];
 default:
       return [];
   }

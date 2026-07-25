@@ -254,6 +254,14 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.gray-inc": {"prompt": "Gray +1: liste o ciclo Gray de 2 bits, mostre mudancas de um bit, e por que ponteiros de FIFO async ainda incrementam em Gray no Dispositivo Vivo?", "hint": "Ciclo Gray 00→01→11→10→00 · Dispositivo Vivo."},
   "sf.byp-mux": {"prompt": "Bypass: quando FWD escolhe EX sobre RF, que RAW isso corrige, e quando voce ainda tem que stall no Dispositivo Vivo?", "hint": "Mux 2:1: FWD escolhe EX senao RF · Dispositivo Vivo."},
   "sf.gp-bit": {"prompt": "G/P: escreva generate e propagate, como Cout usa G/P, e por que CLA ainda precomputa isso no Dispositivo Vivo?", "hint": "G = A AND B; P = A XOR B · Dispositivo Vivo."},
+  "sf.tag-valid": {"prompt": "Tag+valid: por que AND com V, o que V=0 significa apos power-on, e como o fill ainda seta V no Dispositivo Vivo?", "hint": "HIT = EQ AND V · Dispositivo Vivo."},
+  "sf.dirty-bit": {"prompt": "Dirty bit: quando voce seta D, quando writeback tem que acontecer, e por que misses clean ainda pulam writes de memoria no Dispositivo Vivo?", "hint": "Registrador seta quando WE AND HIT · Dispositivo Vivo."},
+  "sf.wbuf-fire": {"prompt": "Write buffer: por que stall quando FULL, o que ST significa, e como isso ainda desacopla o pipe da DRAM no Dispositivo Vivo?", "hint": "STALL = FULL AND ST · Dispositivo Vivo."},
+  "sf.stack-ptr": {"prompt": "Stack pointer: para que lado PUSH move SP, o que POP faz, e por que ABI ainda define direcao de crescimento no Dispositivo Vivo?", "hint": "Mux entre +1 e -1 de SP por PUSH · Dispositivo Vivo."},
+  "sf.branch-eq": {"prompt": "BEQ: o que EQ significa, por que AND com opcode BEQ, e como TAKE ainda dirige o mux de PC no Dispositivo Vivo?", "hint": "TAKE = EQ AND BEQ · Dispositivo Vivo."},
+  "sf.mux41": {"prompt": "MUX4: quantos mux 2:1, qual bit de select e a raiz, e onde ALUs ainda fazem mux de resultados no Dispositivo Vivo?", "hint": "Dois niveis de mux 2:1 em S0 depois S1 · Dispositivo Vivo."},
+  "sf.nand3": {"prompt": "NAND3: quando Y e low, como montar com NAND2, e por que NANDs largas ainda atrasam stacks CMOS no Dispositivo Vivo?", "hint": "Y low so quando A=B=C=1 · Dispositivo Vivo."},
+
 
 
 

@@ -241,6 +241,13 @@ const EN: Record<string, string> = {
   "sf.gray-inc": "Build Gray +1 · Living Device",
   "sf.byp-mux": "Build bypass mux · Living Device",
   "sf.gp-bit": "Build CLA G/P · Living Device",
+  "sf.tag-valid": "Build tag+valid HIT · Living Device",
+  "sf.dirty-bit": "Build dirty bit · Living Device",
+  "sf.wbuf-fire": "Build WBuf full stall · Living Device",
+  "sf.stack-ptr": "Build stack pointer step · Living Device",
+  "sf.branch-eq": "Build BEQ take · Living Device",
+  "sf.mux41": "Build 4:1 mux · Living Device",
+  "sf.nand3": "Build NAND3 · Living Device",
 
 };
 
@@ -484,6 +491,13 @@ const PT: Record<string, string> = {
   "sf.gray-inc": "Monte Gray +1 · Dispositivo Vivo",
   "sf.byp-mux": "Monte mux bypass · Dispositivo Vivo",
   "sf.gp-bit": "Monte G/P CLA · Dispositivo Vivo",
+  "sf.tag-valid": "Monte HIT tag+valid · Dispositivo Vivo",
+  "sf.dirty-bit": "Monte dirty bit · Dispositivo Vivo",
+  "sf.wbuf-fire": "Monte stall WBuf cheio · Dispositivo Vivo",
+  "sf.stack-ptr": "Monte passo do stack pointer · Dispositivo Vivo",
+  "sf.branch-eq": "Monte TAKE de BEQ · Dispositivo Vivo",
+  "sf.mux41": "Monte mux 4:1 · Dispositivo Vivo",
+  "sf.nand3": "Monte NAND3 · Dispositivo Vivo",
 
 };
 
@@ -744,6 +758,13 @@ const TITLE_EN: Record<string, string> = {
   "sf.gray-inc": "Gray code +1",
   "sf.byp-mux": "Forwarding bypass mux",
   "sf.gp-bit": "CLA generate/propagate",
+  "sf.tag-valid": "Valid qualifies tag hit",
+  "sf.dirty-bit": "Cache dirty bit",
+  "sf.wbuf-fire": "Write-buffer full stall",
+  "sf.stack-ptr": "Stack pointer step",
+  "sf.branch-eq": "BEQ take gate",
+  "sf.mux41": "4:1 mux tree",
+  "sf.nand3": "3-input NAND",
 
 };
 
@@ -987,6 +1008,13 @@ const TITLE_PT: Record<string, string> = {
   "sf.gray-inc": "Gray +1",
   "sf.byp-mux": "Mux de bypass",
   "sf.gp-bit": "G/P de CLA",
+  "sf.tag-valid": "Valid qualifica tag hit",
+  "sf.dirty-bit": "Dirty bit de cache",
+  "sf.wbuf-fire": "Stall de write-buffer cheio",
+  "sf.stack-ptr": "Passo do stack pointer",
+  "sf.branch-eq": "Gate TAKE de BEQ",
+  "sf.mux41": "Arvore mux 4:1",
+  "sf.nand3": "NAND de 3 entradas",
 
 };
 

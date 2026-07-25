@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { t } from "./i18n";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 describe("Home Support above reset; Suporte title; RV assemble honesty; org path depth", () => {
@@ -41,17 +41,13 @@ describe("Home Support above reset; Suporte title; RV assemble honesty; org path
         /Dispositivo Vivo/,
       );
     }
-    const wide = [...generatePathQuiz(17, 80), ...generatePathQuiz(41, 80)];
+    // PATH_POOL is large; domain RR can starve rare computer_org banks in modest draws.
+    // Contracts use deterministic bank lookup so MMIO grading stays pinned.
     const sample =
-      wide.find((i) => i.bankId === "path.mmio_vs_dma") ||
-      (() => {
-        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
-          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.mmio_vs_dma");
-          if (hit) return hit;
-        }
-        return undefined;
-      })();
+      pathQuizItemByBankId("path.mmio_vs_dma") ||
+      [...generatePathQuiz(17, 80), ...generatePathQuiz(41, 80)].find((i) => i.bankId === "path.mmio_vs_dma");
     expect(sample).toBeTruthy();
+    expect(generatePathQuiz(17, 12).length).toBeGreaterThan(0);
     expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);
     expect(
       scorePathQuizAnswer(

@@ -355,7 +355,14 @@ const PT: Record<string, string> = {
   "One-hot OK — exactly one of A/B/C high (mutex legal) · Living Device": "One-hot OK — exatamente um de A/B/C alto (mutex legal) · Dispositivo Vivo",
   "Gray +1 — next Gray code from G1G0 (one-bit change) · Living Device": "Gray +1 — proximo codigo Gray de G1G0 (mudanca de um bit) · Dispositivo Vivo",
   "Bypass mux — Y=EX when FWD else RF (forwarded operand) · Living Device": "Mux bypass — Y=EX quando FWD senao RF (operando forwarded) · Dispositivo Vivo",
-  "CLA GP — G=A∧B generate, P=A⊕B propagate · Living Device": "CLA GP — G=A∧B generate, P=A⊕B propagate · Dispositivo Vivo"
+  "CLA GP — G=A∧B generate, P=A⊕B propagate · Living Device": "CLA GP — G=A∧B generate, P=A⊕B propagate · Dispositivo Vivo",
+  "Tag+valid — HIT=EQ∧V (line must be valid) · Living Device": "Tag+valid — HIT=EQ∧V (linha tem que ser valid) · Dispositivo Vivo",
+  "Dirty bit — set D on store hit (WE∧HIT), holds until replace · Living Device": "Dirty bit — seta D em store hit (WE∧HIT), segura ate replace · Dispositivo Vivo",
+  "Write buffer — STALL=ST∧FULL when buffer can't take store · Living Device": "Write buffer — STALL=ST∧FULL quando o buffer nao aceita store · Dispositivo Vivo",
+  "Stack ptr — PUSH? SP-1 : SP+1 (2-bit wrap toy) · Living Device": "Stack ptr — PUSH? SP-1 : SP+1 (toy 2 bits com wrap) · Dispositivo Vivo",
+  "Branch EQ — TAKE=BEQ∧EQ redirects PC · Living Device": "Branch EQ — TAKE=BEQ∧EQ redireciona PC · Dispositivo Vivo",
+  "MUX4 — tree of 2:1 muxes selects D0..D3 by S1S0 · Living Device": "MUX4 — arvore de mux 2:1 seleciona D0..D3 por S1S0 · Dispositivo Vivo",
+  "NAND3 — Y=¬(A∧B∧C) wide gate · Living Device": "NAND3 — Y=¬(A∧B∧C) gate larga · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

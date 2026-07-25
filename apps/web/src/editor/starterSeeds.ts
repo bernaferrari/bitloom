@@ -1551,6 +1551,99 @@ if (kind === "rv32i-core") {
     return;
   }
 
+
+  if (kind === "tag-valid") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "V" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Tag+valid — HIT=EQ∧V (line must be valid) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dirty-bit") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 240 }, { label: "HIT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 320 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 660, y: 220 }, { label: "D" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Dirty bit — set D on store hit (WE∧HIT), holds until replace · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-REGISTER");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wbuf-fire") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FULL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Write buffer — STALL=ST∧FULL when buffer can't take store · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stack-ptr") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "SP0" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 220 }, { label: "SP1" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 300 }, { label: "PUSH" });
+    placeComponent(binding, "C-LED", { x: 680, y: 160 }, { label: "N0" });
+    placeComponent(binding, "C-LED", { x: 680, y: 280 }, { label: "N1" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Stack ptr — PUSH? SP-1 : SP+1 (2-bit wrap toy) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-MUX2");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "branch-eq") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BEQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Branch EQ — TAKE=BEQ∧EQ redirects PC · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mux41") {
+    placeComponent(binding, "C-INPUT", { x: 80, y: 100 }, { label: "D0" });
+    placeComponent(binding, "C-INPUT", { x: 80, y: 180 }, { label: "D1" });
+    placeComponent(binding, "C-INPUT", { x: 80, y: 260 }, { label: "D2" });
+    placeComponent(binding, "C-INPUT", { x: 80, y: 340 }, { label: "D3" });
+    placeComponent(binding, "C-INPUT", { x: 80, y: 420 }, { label: "S1" });
+    placeComponent(binding, "C-INPUT", { x: 80, y: 500 }, { label: "S0" });
+    placeComponent(binding, "C-LED", { x: 720, y: 280 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MUX4 — tree of 2:1 muxes selects D0..D3 by S1S0 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-MUX2");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "nand3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 240 }, { label: "B" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 320 }, { label: "C" });
+    placeComponent(binding, "C-LED", { x: 640, y: 220 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("NAND3 — Y=¬(A∧B∧C) wide gate · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-NAND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   setStatus(coachToastCopy("Unknown starter seed: {kind} — blank board · Living Device", configuredLocale()).replace("{kind}", String(kind)));
   setSeededEmpty(true);
   queueMicrotask(() => fitCircuitToView());

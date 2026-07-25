@@ -2357,5 +2357,76 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.tag-valid") {
+    return {
+      title: "Valid qualifies tag hit",
+      missionId,
+      goal: "HIT = EQ AND V",
+      place: "Cold lines don't hit · Living Device",
+      truth: "Valid bit gates the match · Living Device",
+      blurb: "Law: Valid bit — cold lines don't hit on Living Device.",
+    };
+  }
+  if (missionId === "sf.dirty-bit") {
+    return {
+      title: "Cache dirty bit",
+      missionId,
+      goal: "Register sets when WE AND HIT",
+      place: "Only modified lines write back · Living Device",
+      truth: "Clean misses skip DRAM write · Living Device",
+      blurb: "Law: Dirty — only modified lines write back on Living Device.",
+    };
+  }
+  if (missionId === "sf.wbuf-fire") {
+    return {
+      title: "Write-buffer full stall",
+      missionId,
+      goal: "STALL = FULL AND ST",
+      place: "Backpressure stores · Living Device",
+      truth: "Decouple pipe from DRAM · Living Device",
+      blurb: "Law: WBuf full — backpressure stores on Living Device.",
+    };
+  }
+  if (missionId === "sf.stack-ptr") {
+    return {
+      title: "Stack pointer step",
+      missionId,
+      goal: "Mux between +1 and -1 of SP by PUSH",
+      place: "Frames climb or descend · Living Device",
+      truth: "ABI defines growth · Living Device",
+      blurb: "Law: SP step — frames climb or descend on Living Device.",
+    };
+  }
+  if (missionId === "sf.branch-eq") {
+    return {
+      title: "BEQ take gate",
+      missionId,
+      goal: "TAKE = EQ AND BEQ",
+      place: "Compare meets control · Living Device",
+      truth: "Redirect PC when taken · Living Device",
+      blurb: "Law: BEQ gate — compare meets control on Living Device.",
+    };
+  }
+  if (missionId === "sf.mux41") {
+    return {
+      title: "4:1 mux tree",
+      missionId,
+      goal: "Two levels of 2:1 muxes on S0 then S1",
+      place: "Select grows log · Living Device",
+      truth: "ALU result mux cousin · Living Device",
+      blurb: "Law: Mux tree — select grows logarithmically on Living Device.",
+    };
+  }
+  if (missionId === "sf.nand3") {
+    return {
+      title: "3-input NAND",
+      missionId,
+      goal: "Y low only when A=B=C=1",
+      place: "Wide gate · Living Device",
+      truth: "Taller CMOS stacks · Living Device",
+      blurb: "Law: Wide NAND — more inputs, taller stacks on Living Device.",
+    };
+  }
+
   return null;
 }

@@ -1695,6 +1695,56 @@ const PT: Record<string, TipFields> = {
     truth: "Prep de carry paralelo · Dispositivo Vivo",
     blurb: "Lei: G e P — vocabulario da CLA no Dispositivo Vivo.",
   },
+  "sf.tag-valid": {
+    title: "Valid qualifica tag hit",
+    goal: "HIT = EQ AND V",
+    place: "Linhas frias nao dao hit · Dispositivo Vivo",
+    truth: "Bit valid porta o match · Dispositivo Vivo",
+    blurb: "Lei: bit valid — linhas frias nao dao hit no Dispositivo Vivo.",
+  },
+  "sf.dirty-bit": {
+    title: "Dirty bit de cache",
+    goal: "Registrador seta quando WE AND HIT",
+    place: "So linhas modificadas fazem writeback · Dispositivo Vivo",
+    truth: "Miss clean pula write na DRAM · Dispositivo Vivo",
+    blurb: "Lei: dirty — so linhas modificadas fazem writeback no Dispositivo Vivo.",
+  },
+  "sf.wbuf-fire": {
+    title: "Stall de write-buffer cheio",
+    goal: "STALL = FULL AND ST",
+    place: "Backpressure em stores · Dispositivo Vivo",
+    truth: "Desacople o pipe da DRAM · Dispositivo Vivo",
+    blurb: "Lei: WBuf cheio — backpressure em stores no Dispositivo Vivo.",
+  },
+  "sf.stack-ptr": {
+    title: "Passo do stack pointer",
+    goal: "Mux entre +1 e -1 de SP por PUSH",
+    place: "Frames sobem ou descem · Dispositivo Vivo",
+    truth: "ABI define o crescimento · Dispositivo Vivo",
+    blurb: "Lei: passo do SP — frames sobem ou descem no Dispositivo Vivo.",
+  },
+  "sf.branch-eq": {
+    title: "Gate TAKE de BEQ",
+    goal: "TAKE = EQ AND BEQ",
+    place: "Compare encontra controle · Dispositivo Vivo",
+    truth: "Redirecione PC quando taken · Dispositivo Vivo",
+    blurb: "Lei: gate BEQ — compare encontra controle no Dispositivo Vivo.",
+  },
+  "sf.mux41": {
+    title: "Arvore mux 4:1",
+    goal: "Dois niveis de mux 2:1 em S0 depois S1",
+    place: "Select cresce log · Dispositivo Vivo",
+    truth: "Primo do mux de resultado da ALU · Dispositivo Vivo",
+    blurb: "Lei: arvore de mux — select cresce logaritmicamente no Dispositivo Vivo.",
+  },
+  "sf.nand3": {
+    title: "NAND de 3 entradas",
+    goal: "Y low so quando A=B=C=1",
+    place: "Gate larga · Dispositivo Vivo",
+    truth: "Stacks CMOS mais altas · Dispositivo Vivo",
+    blurb: "Lei: NAND larga — mais entradas, stacks mais altas no Dispositivo Vivo.",
+  },
+
 
 
 

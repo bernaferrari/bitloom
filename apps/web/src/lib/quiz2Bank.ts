@@ -6398,7 +6398,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.xnor2",
     prompt: "XNOR on Living Device: Y=1 iff A equals B. Name equality trees and ¬XOR.",
@@ -6406,7 +6406,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.parity_even",
     prompt: "Even parity on Living Device: P=¬(A⊕B⊕C). Contrast odd parity polarity.",
@@ -6414,7 +6414,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.mealy_out",
     prompt: "Mealy output on Living Device: Z=f(state,input). Contrast Moore latency/glitch.",
@@ -6422,7 +6422,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.onehot_ok",
     prompt: "One-hot OK on Living Device: exactly one hot. Name multi-hot illegal mutex.",
@@ -6430,7 +6430,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.gray_inc",
     prompt: "Gray +1 on Living Device: 00→01→11→10. Name one-bit FIFO pointer walks.",
@@ -6438,7 +6438,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.byp_mux",
     prompt: "Bypass mux on Living Device: Y=FWD?EX:RF. Name RAW fix vs forced stall.",
@@ -6446,11 +6446,67 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.gp_bit",
     prompt: "CLA G/P on Living Device: G=A∧B, P=A⊕B. Name parallel carry prep.",
     keyPhrases: ["generate", "propagate", "cla", "carry", "and", "xor"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.tag_valid",
+    prompt: "Tag+valid on Living Device: HIT=EQ∧V. Name cold-line behavior after power-on.",
+    keyPhrases: ["valid", "tag", "hit", "and", "cold", "fill", "match"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.dirty_bit",
+    prompt: "Dirty bit on Living Device: set on store hit. Name writeback vs clean miss.",
+    keyPhrases: ["dirty", "writeback", "store", "hit", "replace", "clean", "we"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.wbuf_fire",
+    prompt: "Write-buffer stall on Living Device: STALL=ST∧FULL. Name pipe/DRAM decoupling.",
+    keyPhrases: ["write buffer", "full", "stall", "store", "drain", "decouple"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.stack_ptr",
+    prompt: "Stack pointer on Living Device: PUSH moves SP which way? Name ABI growth.",
+    keyPhrases: ["stack", "push", "pop", "sp", "frame", "grow", "abi"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.branch_eq",
+    prompt: "BEQ take on Living Device: TAKE=BEQ∧EQ. Name PC redirect control.",
+    keyPhrases: ["beq", "equal", "take", "branch", "pc", "and", "redirect"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.mux41",
+    prompt: "MUX4 on Living Device: 2:1 tree by S1S0. Name log select growth.",
+    keyPhrases: ["mux4", "tree", "select", "2:1", "lane", "compose", "s1s0"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.nand3",
+    prompt: "NAND3 on Living Device: Y=¬(A∧B∧C). Name wide-gate CMOS stack cost.",
+    keyPhrases: ["nand3", "wide", "series", "and", "not", "stack", "all ones"],
     minPhrases: 3,
     difficulty: 2,
   }

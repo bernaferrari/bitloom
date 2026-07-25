@@ -3935,7 +3935,14 @@ const PT: Record<string, string> = {
   "path.onehot_ok": "One-hot OK no Dispositivo Vivo: exatamente um hot. Nomeie multi-hot ilegal de mutex.",
   "path.gray_inc": "Gray +1 no Dispositivo Vivo: 00→01→11→10. Nomeie caminhadas de ponteiro FIFO de um bit.",
   "path.byp_mux": "Mux bypass no Dispositivo Vivo: Y=FWD?EX:RF. Nomeie conserto RAW vs stall forcado.",
-  "path.gp_bit": "G/P CLA no Dispositivo Vivo: G=A∧B, P=A⊕B. Nomeie prep de carry paralelo."
+  "path.gp_bit": "G/P CLA no Dispositivo Vivo: G=A∧B, P=A⊕B. Nomeie prep de carry paralelo.",
+  "path.tag_valid": "Tag+valid no Dispositivo Vivo: HIT=EQ∧V. Nomeie comportamento de linha fria apos power-on.",
+  "path.dirty_bit": "Dirty bit no Dispositivo Vivo: seta em store hit. Nomeie writeback vs miss clean.",
+  "path.wbuf_fire": "Stall de write-buffer no Dispositivo Vivo: STALL=ST∧FULL. Nomeie desacoplar pipe/DRAM.",
+  "path.stack_ptr": "Stack pointer no Dispositivo Vivo: PUSH move SP para que lado? Nomeie crescimento ABI.",
+  "path.branch_eq": "TAKE de BEQ no Dispositivo Vivo: TAKE=BEQ∧EQ. Nomeie controle de redirect de PC.",
+  "path.mux41": "MUX4 no Dispositivo Vivo: arvore 2:1 por S1S0. Nomeie crescimento log do select.",
+  "path.nand3": "NAND3 no Dispositivo Vivo: Y=¬(A∧B∧C). Nomeie custo de stack CMOS de gate larga."
 };
 
 

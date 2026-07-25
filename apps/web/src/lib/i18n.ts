@@ -5524,7 +5524,6 @@ const ptBR: Record<MessageKey, string> = {
   "support.gate2CatalogBlurb": "Lei: não é parede de softlock — tópicos opcionais de profundidade MIT para Transferência completa. Catálogo opcional completo (path quiz Gate-2 / labs vivos). Domínios fracos reabrem labs mais densos; Transferência completa fica opcional.",
   "mission.failRebuild": "Lei: falha → rebuild nas lâmpadas do Dispositivo Vivo, não rage-reset. Rode Test structure, abra o FAQ de Suporte e então eletivas se o path exam marcou domínio fraco.",
   "exam.transferHint": "Lei: path exam falho mapeia domínios fracos para labs de rebuild — não é hard lock. Domínios fracos reabrem labs mais densos no Dispositivo Vivo e eletivas; Transferência completa fica opcional · FAQ de Suporte.",
-  "mission.failRebuild": "Lei: falha → rebuild nas lâmpadas do Dispositivo Vivo, não rage-reset. Rode Test structure, abra o FAQ de Suporte e então eletivas se o path exam marcou domínio fraco.",
   "settings.supportOpen": "Mostrar respostas · FAQ do Dispositivo Vivo",
   "quiz.supportTipLink": "Lei: abra o FAQ de Suporte no Início para resgate. Abrir FAQ de Suporte no Início → · resgate do Dispositivo Vivo.",
   "exam.resultFailBlurb": "Lei: falha mapeia domínios fracos para reconstruir labs nas lâmpadas — eletivas de especialidade inclusas. Abra os domínios fracos acima, reconstrua esses labs no Dispositivo Vivo (living primário + eletivas hazard/barramento/Mealy/preditor quando oferecidas), depois tente de novo. Início → FAQ de Suporte (#support).",
