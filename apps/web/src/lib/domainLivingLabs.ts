@@ -10,7 +10,7 @@ const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
   sequential_timing: ["sf.setup-live", "sf.two-ff", "sf.edge-rise", "sf.reg-hold", "sf.meta-sync", "sf.fsm-toggle", "sf.shift-reg", "sf.counter4", "sf.gray2", "sf.timing-delay", "sf.handshake", "sf.ready-valid", "sf.timing-diagram"],
   fsm: ["sf.fsm-toggle", "sf.seq-10", "sf.traffic", "sf.mutex-light", "sf.edge-rise", "sf.gray2", "sf.counter4", "sf.two-ff", "sf.meta-sync", "sf.setup-live", "sf.fsm-door", "sf.mealy-moore", "sf.johnson-ring"],
   microarchitecture: ["sf.wb-mux", "sf.alu-bit", "sf.branch-pc", "sf.forward-mux", "sf.load-use-stall", "sf.stall-tax", "sf.ready-valid", "sf.alu-or", "sf.pipe-hazard", "sf.cpi-reflect", "sf.path-synth", "sf.datapath1", "sf.branch-predict", "sf.booth-float"],
-  memory_systems: ["sf.tag-hit", "sf.cache-hit", "sf.mem-bit", "sf.regfile2", "sf.rom-lut", "sf.ready-valid", "sf.handshake", "sf.counter4", "sf.add2", "sf.datapath1", "sf.wb-mux", "sf.alu-bit", "sf.async-fifo"],
+  memory_systems: ["sf.tag-hit", "sf.mem-bit", "sf.regfile2", "sf.ready-valid", "sf.handshake", "sf.rom-lut", "sf.counter4", "sf.add2", "sf.datapath1", "sf.wb-mux", "sf.alu-bit", "sf.cache-hit", "sf.async-fifo"],
   interconnect: ["sf.ready-valid", "sf.handshake", "sf.uart-shift", "sf.wb-mux", "sf.tri-state", "sf.open-drain", "sf.branch-pc", "sf.noise-fanout", "sf.mutex-light", "sf.voltage", "sf.timing-delay", "sf.meta-sync", "sf.async-fifo"],
   computer_org: ["sf.datapath1", "sf.fp-order", "sf.rv-explain", "sf.cpi-reflect", "sf.branch-pc", "sf.stall-tax", "sf.path-synth", "sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.alu-bit", "sf.branch-predict", "sf.endian-align"],
 };
@@ -107,26 +107,37 @@ export function livingLabsForWeakDomains(
       return 100 + (pi < 0 ? 50 : pi);
     };
     const blueprintPrefs = [
-      ...specialty.map((id) => capsuleById(id)).filter((c): c is ChallengeCapsule => !!c && c.scaffold === "blueprint"),
+      ...specialty
+        .map((id) => capsuleById(id))
+        .filter((c): c is ChallengeCapsule => !!c && c.scaffold === "blueprint"),
       ...prefCaps.filter((c) => c.scaffold === "blueprint"),
     ].sort((a, b) => blueprintRank(a.id) - blueprintRank(b.id));
 
     const livingPrimary =
       livingPrefs[0] ?? SIGNAL_FOUNDRY.find((c) => c.domainId === d && c.scaffold === "living");
-    const reserveBlueprint = blueprintPrefs.length > 0 && lim >= 2 ? 1 : 0;
-    const livingBudget = Math.max(1, lim - reserveBlueprint);
 
     let n = 0;
+    // Living rebuild path first (majority of slots).
     if (livingPrimary && pick(livingPrimary)) n++;
     for (const c of livingPrefs) {
-      if (n >= livingBudget) break;
+      if (n >= Math.max(1, lim - (blueprintPrefs.length && lim >= 2 ? 1 : 0))) break;
       if (pick(c)) n++;
     }
     for (const c of SIGNAL_FOUNDRY) {
-      if (n >= livingBudget) break;
+      if (n >= Math.max(1, lim - (blueprintPrefs.length && lim >= 2 ? 1 : 0))) break;
       if (c.domainId === d && c.scaffold === "living" && pick(c)) n++;
     }
-    for (const c of blueprintPrefs) {
+    // One closed-tool specialty elective when room remains.
+    if (n < lim) {
+      for (const c of blueprintPrefs) {
+        if (pick(c)) {
+          n++;
+          break;
+        }
+      }
+    }
+    // Fill remainder with more living / predict / prefs / domain peers.
+    for (const c of livingPrefs) {
       if (n >= lim) break;
       if (pick(c)) n++;
     }
@@ -134,9 +145,13 @@ export function livingLabsForWeakDomains(
       if (n >= lim) break;
       if (pick(c)) n++;
     }
+    for (const c of prefCaps) {
+      if (n >= lim) break;
+      if (pick(c)) n++;
+    }
     for (const c of SIGNAL_FOUNDRY) {
       if (n >= lim) break;
-      if (c.domainId === d && c.scaffold === "blueprint" && pick(c)) n++;
+      if (c.domainId === d && c.scaffold === "living" && pick(c)) n++;
     }
     for (const c of SIGNAL_FOUNDRY) {
       if (n >= lim) break;
