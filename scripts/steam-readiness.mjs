@@ -968,6 +968,7 @@ try {
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdExtendedPathContract.test.ts",
+    "apps/web/src/lib/tournamentVliwStoreFaqPrefsContract.test.ts",
     "apps/web/src/lib/specialtyBlueprintFreepassContract.test.ts",
     "apps/web/src/lib/storeSpecialtyElectivePitchContract.test.ts",
     "apps/web/src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",

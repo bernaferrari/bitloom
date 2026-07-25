@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { supportFaqItems } from "./supportFaq";
+import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { quizPromptCopy } from "./quizCopy";
+import { livingLabsForWeakDomains } from "./domainLivingLabs";
+
+const IDS = [
+  "path.tournament_predict",
+  "path.uop_cache",
+  "path.prefetch_stream",
+  "path.victim_cache",
+  "path.vliw_bundle",
+] as const;
+
+const FAQ_ALL = [
+  "factory",
+  "hierarchy",
+  "softlock",
+  "testStructure",
+  "progress",
+  "crash",
+  "exam",
+  "deck",
+  "achievements",
+  "language",
+  "ai",
+  "logisim",
+  "mit",
+  "pathChoice",
+  "emptyEndgame",
+] as const;
+
+describe("tournament/VLIW/prefetch/victim coverage + living-lab pref density", () => {
+  it("advanced path items grade; FAQs/store name them; weak-domain prefs stay dense", () => {
+    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
+    for (const id of IDS) {
+      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
+      expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
+        /Dispositivo Vivo/,
+      );
+    }
+
+    for (const id of FAQ_ALL) {
+      const en = supportFaqItems("en").find((x) => x.id === id)!.a;
+      const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
+      expect(en, id).toMatch(/tournament|VLIW|prefetch|victim cache/i);
+      expect(pt, id).toMatch(/tournament|VLIW|prefetch|victim cache/i);
+      expect(en, id).toMatch(/Living Device|Gate-2|Transfer complete/i);
+    }
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    const storePt = readFileSync(
+      join(__dirname, "../../../desktop/steam/STORE_PAGE.pt-BR.md"),
+      "utf8",
+    );
+    expect(store).toMatch(/tournament|VLIW|prefetch|victim/i);
+    expect(storePt).toMatch(/tournament|VLIW|prefetch|victim/i);
+
+    const prefs = readFileSync(join(__dirname, "domainLivingLabs.ts"), "utf8");
+    const prefBlock = prefs.slice(
+      prefs.indexOf("const DOMAIN_LAB_PREFERENCE"),
+      prefs.indexOf("const DOMAIN_SPECIALTY_ELECTIVES"),
+    );
+    for (const key of [
+      "computer_org",
+      "interconnect",
+      "digital_abstraction",
+      "cmos",
+      "memory_systems",
+      "sequential_timing",
+      "combinational_hdl",
+    ] as const) {
+      const start = prefBlock.indexOf(`${key}:`);
+      expect(start, key).toBeGreaterThanOrEqual(0);
+      const lb = prefBlock.indexOf("[", start);
+      const rb = prefBlock.indexOf("]", lb);
+      const slice = prefBlock.slice(lb, rb + 1);
+      const labs = slice.match(/sf\.[a-z0-9-]+/g) || [];
+      expect(labs.length, key).toBeGreaterThanOrEqual(7);
+    }
+    expect(livingLabsForWeakDomains(["computer_org", "cmos"], 2).length).toBeGreaterThanOrEqual(3);
+
+    const sample =
+      generatePathQuiz(47, 170).find((i) => i.bankId === "path.tournament_predict") ||
+      generatePathQuiz(21, 380).find((i) => i.bankId === "path.tournament_predict");
+    expect(sample).toBeTruthy();
+    expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);
+    expect(
+      scorePathQuizAnswer(
+        sample!,
+        "tournament chooser picks between local and global branch history predictors",
+      ).ok,
+    ).toBe(true);
+  });
+});
