@@ -549,10 +549,19 @@ return (
                         href={`/?rebuildMission=${encodeURIComponent(lab.missionId)}`}
                         data-exam-living-lab={lab.missionId}
                         data-exam-living-domain={lab.domainId}
+                        data-exam-living-scaffold={lab.scaffold}
                       >
                         {t("exam.rebuildLabCta", localeId())
                           .replace("{domain}", humanizeDomain(lab.domainId, localeId()))
-                          .replace("{lab}", lab.title)}
+                          .replace("{lab}", lab.title)
+                          .replace(
+                            "{kind}",
+                            lab.scaffold === "blueprint"
+                              ? t("exam.rebuildKindBlueprint", localeId())
+                              : lab.scaffold === "predict" || lab.scaffold === "timed"
+                                ? t("exam.rebuildKindPredict", localeId())
+                                : t("exam.rebuildKindLiving", localeId()),
+                          )}
                       </a>
                     )}
                   </For>
