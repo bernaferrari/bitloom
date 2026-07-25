@@ -6246,7 +6246,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.pc_inc",
     prompt: "PC+1 on Living Device: N0=¬PC0, N1=PC0⊕PC1. Name fetch and wider adder story.",
@@ -6254,7 +6254,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.zero_detect",
     prompt: "Zero flag on Living Device: Z=¬(B1∨B0). Name beq/bne use of Z.",
@@ -6262,7 +6262,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.imm_mux",
     prompt: "Imm mux on Living Device: B=USEI?IMM:REG. Name I-type ALU srcB.",
@@ -6270,7 +6270,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.bin2gray",
     prompt: "Bin→Gray on Living Device: G1=B1, G0=B1⊕B0. Name async FIFO pointer use.",
@@ -6278,11 +6278,67 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.byte_we",
     prompt: "Byte WE on Living Device: WEout=WE∧SEL. Name lane stores sb/sh/sw.",
     keyPhrases: ["byte", "write enable", "lane", "sel", "store", "and", "mask"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.aoi21",
+    prompt: "AOI21 on Living Device: Y=¬(A∨(B∧C)). Name complex-gate density vs discrete AND/OR/NOT.",
+    keyPhrases: ["aoi", "complex gate", "and-or-invert", "cmos", "density", "nor"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.cmos_nor",
+    prompt: "CMOS NOR on Living Device: parallel nMOS pull-down. Contrast series/parallel with NAND.",
+    keyPhrases: ["nor", "nand", "parallel", "series", "cmos", "dual", "pull-down"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.push_pull",
+    prompt: "Push-pull buffer on Living Device: two inverters restore Y=A. Name level restore vs polarity.",
+    keyPhrases: ["buffer", "inverter", "restore", "level", "push-pull", "drive"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.lfsr3",
+    prompt: "LFSR3 on Living Device: tap Q1⊕Q0. Name all-zero lock and BIST/PRBS use.",
+    keyPhrases: ["lfsr", "tap", "xor", "shift", "bist", "lock", "prbs"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.slt_bit",
+    prompt: "SLT bit on Living Device: LT=¬A∧B unsigned. Contrast with A>B and branch use.",
+    keyPhrases: ["slt", "less than", "compare", "unsigned", "alu", "branch"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.cdc_pulse",
+    prompt: "CDC pulse on Living Device: toggle-sync then XOR edge. Name why thin pulses are hard.",
+    keyPhrases: ["cdc", "pulse", "toggle", "sync", "edge", "xor", "clock domain"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.pwm2",
+    prompt: "PWM2 on Living Device: PWM high while count < duty. Name resolution vs counter width.",
+    keyPhrases: ["pwm", "duty", "counter", "compare", "resolution", "period"],
     minPhrases: 3,
     difficulty: 2,
   }

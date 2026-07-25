@@ -2144,5 +2144,76 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.aoi21") {
+    return {
+      title: "AOI21 complex gate",
+      missionId,
+      goal: "Y low if A=1 or both B and C are 1",
+      place: "Complex CMOS density · Living Device",
+      truth: "AND-OR-Invert in one stage · Living Device",
+      blurb: "Law: Complex CMOS — fewer stages on Living Device paths.",
+    };
+  }
+  if (missionId === "sf.cmos-nor") {
+    return {
+      title: "CMOS NOR dual",
+      missionId,
+      goal: "Place NOR; Y is 1 only when A=B=0",
+      place: "Parallel nMOS pull-down · Living Device",
+      truth: "Dual of NAND · Living Device",
+      blurb: "Law: NOR dual — complete the CMOS pair on Living Device.",
+    };
+  }
+  if (missionId === "sf.push-pull") {
+    return {
+      title: "Push-pull buffer",
+      missionId,
+      goal: "Two NOTs in series: Y follows A",
+      place: "Restore levels · Living Device",
+      truth: "Non-inverting drive · Living Device",
+      blurb: "Law: Non-inverting restore — drive strength on Living Device.",
+    };
+  }
+  if (missionId === "sf.lfsr3") {
+    return {
+      title: "3-bit LFSR",
+      missionId,
+      goal: "DIN = Q1 XOR Q0 into a 3-bit shift on CLK",
+      place: "Pseudo-random bits · Living Device",
+      truth: "Avoid all-zero lock · Living Device",
+      blurb: "Law: Linear feedback — cheap randomness on Living Device.",
+    };
+  }
+  if (missionId === "sf.slt-bit") {
+    return {
+      title: "Set-less-than bit",
+      missionId,
+      goal: "LT = (NOT A) AND B",
+      place: "Unsigned 1-bit compare · Living Device",
+      truth: "slt into a GPR · Living Device",
+      blurb: "Law: SLT — compare into a GPR bit on Living Device.",
+    };
+  }
+  if (missionId === "sf.cdc-pulse") {
+    return {
+      title: "Pulse into other clock",
+      missionId,
+      goal: "Toggle on A pulse; sync into B; XOR for edge",
+      place: "Pulse across clocks · Living Device",
+      truth: "Don't chase thin pulses · Living Device",
+      blurb: "Law: Pulse handshake across clocks on Living Device.",
+    };
+  }
+  if (missionId === "sf.pwm2") {
+    return {
+      title: "2-bit PWM slice",
+      missionId,
+      goal: "Count on CLK; PWM = count < {D1,D0}",
+      place: "Duty from a counter · Living Device",
+      truth: "Time-average analog · Living Device",
+      blurb: "Law: PWM — time-average analog from bits on Living Device.",
+    };
+  }
+
   return null;
 }

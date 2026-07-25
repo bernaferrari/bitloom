@@ -233,6 +233,14 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.imm-mux": {"prompt": "Mux imm: quando ALU srcB pega IMM vs REG, que bit de controle seleciona, e quais ops RISC-V ainda precisam disso no Dispositivo Vivo?", "hint": "Mux 2:1: USEI escolhe IMM senao REG · Dispositivo Vivo."},
   "sf.bin2gray": {"prompt": "Bin→Gray: escreva G1G0. Por que so um bit flipa entre codigos adjacentes, e onde FIFOs async ainda precisam disso no Dispositivo Vivo?", "hint": "G1=B1; G0=B1 XOR B0 · Dispositivo Vivo."},
   "sf.byte-we": {"prompt": "Byte enables: por que AND de WE global com SEL da lane, o que acontece se todas as lanes disparam, e como sb/sh/sw ainda diferem no Dispositivo Vivo?", "hint": "AND de WE com SEL na lane · Dispositivo Vivo."},
+  "sf.aoi21": {"prompt": "AOI21: escreva Y. Por que uma porta complexa e mais barata que AND+OR+NOT discretos, e onde cell libraries ainda oferecem AOI no Dispositivo Vivo?", "hint": "Y low se A=1 ou B e C sao 1 · Dispositivo Vivo."},
+  "sf.cmos-nor": {"prompt": "NOR CMOS vs NAND: qual poe nMOS em paralelo, qual em serie, e como ainda obter OR a partir de NOR no Dispositivo Vivo?", "hint": "Coloque NOR; Y e 1 so quando A=B=0 · Dispositivo Vivo."},
+  "sf.push-pull": {"prompt": "Buffer: por que dois inversores restauram niveis, o que um NOT so faz na polaridade, e quando o Dispositivo Vivo ainda precisa de buffer nao-inversor?", "hint": "Dois NOTs em serie: Y segue A · Dispositivo Vivo."},
+  "sf.lfsr3": {"prompt": "LFSR: para que serve o tap XOR, por que all-zero e lock, e onde BIST/PRBS ainda usam LFSR no Dispositivo Vivo?", "hint": "DIN = Q1 XOR Q0 num shift de 3 bits no CLK · Dispositivo Vivo."},
+  "sf.slt-bit": {"prompt": "SLT: quando LT e high para A,B unsigned de 1 bit? Como difere de A>B, e onde slt ainda alimenta branches no Dispositivo Vivo?", "hint": "LT = (NOT A) AND B · Dispositivo Vivo."},
+  "sf.cdc-pulse": {"prompt": "Pulse CDC: por que toggle+sync vence tentar pegar pulso fino, o que o XOR no lado B detecta, e como isso ainda casa com sync de 2 flops no Dispositivo Vivo?", "hint": "Toggle no pulso A; sync em B; XOR na borda · Dispositivo Vivo."},
+  "sf.pwm2": {"prompt": "PWM: o que comparar count com duty faz, como resolucao liga a largura do contador, e onde LEDs/motores ainda usam isso no Dispositivo Vivo?", "hint": "Conte no CLK; PWM = count < {D1,D0} · Dispositivo Vivo."},
+
 
 
 

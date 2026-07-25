@@ -70,6 +70,13 @@ const KNOWN = [
   "imm-mux",
   "bin2gray",
   "byte-we",
+  "aoi21",
+  "cmos-nor",
+  "push-pull",
+  "lfsr3",
+  "slt-bit",
+  "cdc-pulse",
+  "pwm2",
   "blank",
 ] as const;
 
@@ -77,6 +84,14 @@ export type MissionStarterSeed = (typeof KNOWN)[number] | StarterSpec["seed"];
 
 /** Id suffix → starter seed when mission.seed is absent. */
 const ALIAS: Record<string, MissionStarterSeed> = {
+  aoi21: "aoi21",
+  "cmos-nor": "cmos-nor",
+  "push-pull": "push-pull",
+  lfsr3: "lfsr3",
+  "slt-bit": "slt-bit",
+  "cdc-pulse": "cdc-pulse",
+  pwm2: "pwm2",
+
   "pc-inc": "pc-inc",
   "zero-detect": "zero-detect",
   "imm-mux": "imm-mux",

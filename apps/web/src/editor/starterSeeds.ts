@@ -1282,6 +1282,93 @@ if (kind === "rv32i-core") {
     return;
   }
 
+
+  if (kind === "aoi21") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 220 }, { label: "B" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 300 }, { label: "C" });
+    placeComponent(binding, "C-LED", { x: 680, y: 210 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AOI21 — Y=¬(A∨(B∧C)) complex CMOS gate · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-NAND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cmos-nor") {
+    placeComponent(binding, "C-INPUT", { x: 200, y: 200 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 200, y: 280 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 560, y: 238 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CMOS NOR — place NOR (parallel nMOS, series pMOS story) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-NOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "push-pull") {
+    placeComponent(binding, "C-INPUT", { x: 160, y: 240 }, { label: "A" });
+    placeComponent(binding, "C-LED", { x: 640, y: 240 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Push-pull buffer — two NOTs so Y=A with restored levels · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-NOT");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lfsr3") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 300 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 140 }, { label: "Q2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 240 }, { label: "Q1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 340 }, { label: "Q0" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LFSR3 — taps Q1⊕Q0 into DIN, shift on CLK (never all-zero lock) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-REGISTER");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "slt-bit") {
+    placeComponent(binding, "C-INPUT", { x: 140, y: 180 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 140, y: 280 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 220 }, { label: "LT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SLT bit — LT=1 when A<B unsigned ( ¬A ∧ B ) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cdc-pulse") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 180 }, { label: "P_A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 300 }, { label: "CLK_B" });
+    placeComponent(binding, "C-LED", { x: 680, y: 220 }, { label: "P_B" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CDC pulse — stretch/sync: toggle toggle-flop in A, XOR edge in B · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-REGISTER");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pwm2") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 160 }, { label: "D1" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 240 }, { label: "D0" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 340 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 700, y: 240 }, { label: "PWM" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PWM2 — counter vs duty D1D0, PWM high while count < duty · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-REGISTER");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   setStatus(coachToastCopy("Unknown starter seed: {kind} — blank board · Living Device", configuredLocale()).replace("{kind}", String(kind)));
   setSeededEmpty(true);
   queueMicrotask(() => fitCircuitToView());

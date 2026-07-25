@@ -3914,7 +3914,14 @@ const PT: Record<string, string> = {
   "path.zero_detect": "Flag zero no Dispositivo Vivo: Z=¬(B1∨B0). Nomeie uso de Z em beq/bne.",
   "path.imm_mux": "Mux imm no Dispositivo Vivo: B=USEI?IMM:REG. Nomeie srcB ALU tipo I.",
   "path.bin2gray": "Bin→Gray no Dispositivo Vivo: G1=B1, G0=B1⊕B0. Nomeie uso em ponteiro de FIFO async.",
-  "path.byte_we": "WE de byte no Dispositivo Vivo: WEout=WE∧SEL. Nomeie stores de lane sb/sh/sw."
+  "path.byte_we": "WE de byte no Dispositivo Vivo: WEout=WE∧SEL. Nomeie stores de lane sb/sh/sw.",
+  "path.aoi21": "AOI21 no Dispositivo Vivo: Y=¬(A∨(B∧C)). Nomeie densidade de porta complexa vs AND/OR/NOT discretos.",
+  "path.cmos_nor": "NOR CMOS no Dispositivo Vivo: pull-down nMOS paralelo. Contraste serie/paralelo com NAND.",
+  "path.push_pull": "Buffer push-pull no Dispositivo Vivo: dois inversores restauram Y=A. Nomeie restore de nivel vs polaridade.",
+  "path.lfsr3": "LFSR3 no Dispositivo Vivo: tap Q1⊕Q0. Nomeie lock all-zero e uso BIST/PRBS.",
+  "path.slt_bit": "Bit SLT no Dispositivo Vivo: LT=¬A∧B unsigned. Contraste com A>B e uso em branch.",
+  "path.cdc_pulse": "Pulso CDC no Dispositivo Vivo: toggle-sync depois borda XOR. Nomeie por que pulsos finos sao dificeis.",
+  "path.pwm2": "PWM2 no Dispositivo Vivo: PWM high enquanto count < duty. Nomeie resolucao vs largura do contador."
 };
 
 

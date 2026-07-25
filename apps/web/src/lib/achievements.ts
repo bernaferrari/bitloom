@@ -517,6 +517,17 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["datapath_cartographer"];
     case "sf.byte-we":
       return ["cache_sense"];
+
+    case "sf.aoi21":
+    case "sf.cmos-nor":
+    case "sf.push-pull":
+      return ["cmos_opened"];
+    case "sf.lfsr3":
+    case "sf.cdc-pulse":
+    case "sf.pwm2":
+      return ["ring_master"];
+    case "sf.slt-bit":
+      return ["alu_muxer"];
 default:
       return [];
   }

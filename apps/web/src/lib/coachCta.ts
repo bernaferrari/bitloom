@@ -220,6 +220,13 @@ const EN: Record<string, string> = {
   "sf.imm-mux": "Build imm srcB mux · Living Device",
   "sf.bin2gray": "Build bin→Gray · Living Device",
   "sf.byte-we": "Build byte WE · Living Device",
+  "sf.aoi21": "Build AOI21 · Living Device",
+  "sf.cmos-nor": "Build CMOS NOR · Living Device",
+  "sf.push-pull": "Build push-pull buffer · Living Device",
+  "sf.lfsr3": "Build 3-bit LFSR · Living Device",
+  "sf.slt-bit": "Build SLT bit · Living Device",
+  "sf.cdc-pulse": "Build CDC pulse · Living Device",
+  "sf.pwm2": "Build 2-bit PWM · Living Device",
 
 };
 
@@ -442,6 +449,13 @@ const PT: Record<string, string> = {
   "sf.imm-mux": "Monte mux imm srcB · Dispositivo Vivo",
   "sf.bin2gray": "Monte bin→Gray · Dispositivo Vivo",
   "sf.byte-we": "Monte WE de byte · Dispositivo Vivo",
+  "sf.aoi21": "Monte AOI21 · Dispositivo Vivo",
+  "sf.cmos-nor": "Monte NOR CMOS · Dispositivo Vivo",
+  "sf.push-pull": "Monte buffer push-pull · Dispositivo Vivo",
+  "sf.lfsr3": "Monte LFSR 3 bits · Dispositivo Vivo",
+  "sf.slt-bit": "Monte bit SLT · Dispositivo Vivo",
+  "sf.cdc-pulse": "Monte pulso CDC · Dispositivo Vivo",
+  "sf.pwm2": "Monte PWM 2 bits · Dispositivo Vivo",
 
 };
 
@@ -681,6 +695,13 @@ const TITLE_EN: Record<string, string> = {
   "sf.imm-mux": "Immediate srcB mux",
   "sf.bin2gray": "Binary to Gray",
   "sf.byte-we": "Byte write qualify",
+  "sf.aoi21": "AOI21 complex gate",
+  "sf.cmos-nor": "CMOS NOR dual",
+  "sf.push-pull": "Push-pull buffer",
+  "sf.lfsr3": "3-bit LFSR",
+  "sf.slt-bit": "Set-less-than bit",
+  "sf.cdc-pulse": "Pulse into other clock",
+  "sf.pwm2": "2-bit PWM slice",
 
 };
 
@@ -903,6 +924,13 @@ const TITLE_PT: Record<string, string> = {
   "sf.imm-mux": "Mux imm srcB",
   "sf.bin2gray": "Binario para Gray",
   "sf.byte-we": "WE de byte",
+  "sf.aoi21": "Porta complexa AOI21",
+  "sf.cmos-nor": "NOR CMOS dual",
+  "sf.push-pull": "Buffer push-pull",
+  "sf.lfsr3": "LFSR 3 bits",
+  "sf.slt-bit": "Bit set-less-than",
+  "sf.cdc-pulse": "Pulso em outro clock",
+  "sf.pwm2": "PWM 2 bits",
 
 };
 

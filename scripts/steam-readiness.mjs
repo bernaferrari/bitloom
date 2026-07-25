@@ -1018,6 +1018,7 @@ try {
     "apps/web/src/lib/livingGateHandshakeLabsContract.test.ts",
     "apps/web/src/lib/livingShiftDemuxArbiterContract.test.ts",
     "apps/web/src/lib/livingComputerOrgDatapathContract.test.ts",
+    "apps/web/src/lib/livingCmosLfsrSltPwmContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

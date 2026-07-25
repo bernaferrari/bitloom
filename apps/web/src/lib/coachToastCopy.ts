@@ -334,7 +334,14 @@ const PT: Record<string, string> = {
   "Zero detect — Z=1 only when B1B0=00 (NOR of bits) · Living Device": "Detect zero — Z=1 so quando B1B0=00 (NOR dos bits) · Dispositivo Vivo",
   "Imm mux — B=IMM when USEI=1 else REG (ALU srcB) · Living Device": "Mux imm — B=IMM quando USEI=1 senao REG (ALU srcB) · Dispositivo Vivo",
   "Bin→Gray — G1=B1, G0=B1⊕B0 for safe async pointers · Living Device": "Bin→Gray — G1=B1, G0=B1⊕B0 para ponteiros async seguros · Dispositivo Vivo",
-  "Byte WE — WEout=WE∧SEL qualifies store to one lane · Living Device": "WE de byte — WEout=WE∧SEL qualifica store em uma lane · Dispositivo Vivo"
+  "Byte WE — WEout=WE∧SEL qualifies store to one lane · Living Device": "WE de byte — WEout=WE∧SEL qualifica store em uma lane · Dispositivo Vivo",
+  "AOI21 — Y=¬(A∨(B∧C)) complex CMOS gate · Living Device": "AOI21 — Y=¬(A∨(B∧C)) porta CMOS complexa · Dispositivo Vivo",
+  "CMOS NOR — place NOR (parallel nMOS, series pMOS story) · Living Device": "NOR CMOS — coloque NOR (historia nMOS paralelo, pMOS serie) · Dispositivo Vivo",
+  "Push-pull buffer — two NOTs so Y=A with restored levels · Living Device": "Buffer push-pull — dois NOTs para Y=A com niveis restaurados · Dispositivo Vivo",
+  "LFSR3 — taps Q1⊕Q0 into DIN, shift on CLK (never all-zero lock) · Living Device": "LFSR3 — taps Q1⊕Q0 em DIN, shift no CLK (nunca lock all-zero) · Dispositivo Vivo",
+  "SLT bit — LT=1 when A<B unsigned ( ¬A ∧ B ) · Living Device": "Bit SLT — LT=1 quando A<B unsigned ( ¬A ∧ B ) · Dispositivo Vivo",
+  "CDC pulse — stretch/sync: toggle toggle-flop in A, XOR edge in B · Living Device": "Pulso CDC — stretch/sync: toggle no dominio A, borda XOR no B · Dispositivo Vivo",
+  "PWM2 — counter vs duty D1D0, PWM high while count < duty · Living Device": "PWM2 — contador vs duty D1D0, PWM high enquanto count < duty · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

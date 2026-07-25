@@ -29,6 +29,16 @@ describe("starterSeeds module", () => {
     expect(boss).not.toMatch(/addWire/);
   });
 
+  it("living AOI/CMOS/LFSR/SLT/CDC/PWM seeds are I/O-only", () => {
+    for (const kind of ["aoi21", "cmos-nor", "push-pull", "lfsr3", "slt-bit", "cdc-pulse", "pwm2"] as const) {
+      const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
+      expect(block, kind).toMatch(/C-INPUT|C-LED/);
+      expect(block, kind).toMatch(/armPlaceType/);
+      expect(block, kind).not.toMatch(/addWire/);
+      expect(block, kind).toMatch(/Living Device/);
+    }
+  });
+
   it("living PC/zero/imm/Gray/byte-WE seeds are I/O-only", () => {
     for (const kind of ["pc-inc", "zero-detect", "imm-mux", "bin2gray", "byte-we"] as const) {
       const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";

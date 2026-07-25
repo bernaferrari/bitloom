@@ -1548,6 +1548,56 @@ const PT: Record<string, TipFields> = {
     truth: "Nao pise bytes vizinhos · Dispositivo Vivo",
     blurb: "Lei: WE de lane — stores parciais sem pisar vizinhos no Dispositivo Vivo.",
   },
+  "sf.aoi21": {
+    title: "Porta complexa AOI21",
+    goal: "Y low se A=1 ou B e C sao 1",
+    place: "Densidade CMOS complexa · Dispositivo Vivo",
+    truth: "AND-OR-Invert num estagio · Dispositivo Vivo",
+    blurb: "Lei: CMOS complexa — menos estagios nos paths do Dispositivo Vivo.",
+  },
+  "sf.cmos-nor": {
+    title: "NOR CMOS dual",
+    goal: "Coloque NOR; Y e 1 so quando A=B=0",
+    place: "Pull-down nMOS paralelo · Dispositivo Vivo",
+    truth: "Dual de NAND · Dispositivo Vivo",
+    blurb: "Lei: dual NOR — complete o par CMOS no Dispositivo Vivo.",
+  },
+  "sf.push-pull": {
+    title: "Buffer push-pull",
+    goal: "Dois NOTs em serie: Y segue A",
+    place: "Restaurar niveis · Dispositivo Vivo",
+    truth: "Drive nao-inversor · Dispositivo Vivo",
+    blurb: "Lei: restore nao-inversor — forca de drive no Dispositivo Vivo.",
+  },
+  "sf.lfsr3": {
+    title: "LFSR 3 bits",
+    goal: "DIN = Q1 XOR Q0 num shift de 3 bits no CLK",
+    place: "Bits pseudo-aleatorios · Dispositivo Vivo",
+    truth: "Evite lock em all-zero · Dispositivo Vivo",
+    blurb: "Lei: feedback linear — aleatoriedade barata no Dispositivo Vivo.",
+  },
+  "sf.slt-bit": {
+    title: "Bit set-less-than",
+    goal: "LT = (NOT A) AND B",
+    place: "Compare unsigned 1 bit · Dispositivo Vivo",
+    truth: "slt num GPR · Dispositivo Vivo",
+    blurb: "Lei: SLT — compare para um bit de GPR no Dispositivo Vivo.",
+  },
+  "sf.cdc-pulse": {
+    title: "Pulso em outro clock",
+    goal: "Toggle no pulso A; sync em B; XOR na borda",
+    place: "Pulso entre clocks · Dispositivo Vivo",
+    truth: "Nao cace pulsos finos · Dispositivo Vivo",
+    blurb: "Lei: handshake de pulso entre clocks no Dispositivo Vivo.",
+  },
+  "sf.pwm2": {
+    title: "PWM 2 bits",
+    goal: "Conte no CLK; PWM = count < {D1,D0}",
+    place: "Duty a partir de contador · Dispositivo Vivo",
+    truth: "Analogico por media no tempo · Dispositivo Vivo",
+    blurb: "Lei: PWM — analogico por media temporal a partir de bits no Dispositivo Vivo.",
+  },
+
 
 
 

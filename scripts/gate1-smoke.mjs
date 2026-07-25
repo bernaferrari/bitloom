@@ -657,6 +657,7 @@ const tests = [
   "src/lib/livingGateHandshakeLabsContract.test.ts",
   "src/lib/livingShiftDemuxArbiterContract.test.ts",
   "src/lib/livingComputerOrgDatapathContract.test.ts",
+  "src/lib/livingCmosLfsrSltPwmContract.test.ts",
   "src/lib/microarchPathDepthContract.test.ts",
   "src/lib/oooPathStoreFaqContract.test.ts",
   "src/lib/ilpSimdAtomicPathFaqContract.test.ts",
