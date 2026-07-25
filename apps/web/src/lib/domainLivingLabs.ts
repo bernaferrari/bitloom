@@ -3,12 +3,12 @@ import { SIGNAL_FOUNDRY, type ChallengeCapsule } from "./foundryCurriculum";
 
 /** Preferred living (or blueprint) labs when a domain shows weak on exam. */
 const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
-  boolean_algebra: ["sf.or-cover", "sf.and", "sf.gate1-boss", "sf.cmos-nand", "sf.blink", "sf.mux21", "sf.half-add", "sf.full-add", "sf.static-hazard", "sf.kmap2"],
+  boolean_algebra: ["sf.or-cover", "sf.and", "sf.gate1-boss", "sf.cmos-nand", "sf.blink", "sf.mux21", "sf.half-add", "sf.full-add", "sf.static-hazard", "sf.kmap2", "sf.dynamic-hazard", "sf.static-0-hazard"],
   digital_abstraction: ["sf.tri-state", "sf.open-drain", "sf.noise-fanout", "sf.voltage", "sf.or-static", "sf.blink", "sf.cmos-inv", "sf.timing-delay"],
   cmos: ["sf.cmos-inv", "sf.cmos-nand", "sf.voltage", "sf.and"],
   combinational_hdl: ["sf.code-and", "sf.add2", "sf.rom-lut", "sf.mux21", "sf.alu-bit"],
   sequential_timing: ["sf.setup-live", "sf.two-ff", "sf.edge-rise", "sf.reg-hold", "sf.fsm-toggle", "sf.shift-reg"],
-  fsm: ["sf.fsm-door", "sf.fsm-toggle", "sf.seq-10", "sf.traffic"],
+  fsm: ["sf.fsm-door", "sf.fsm-toggle", "sf.seq-10", "sf.traffic", "sf.mealy-moore"],
   microarchitecture: ["sf.wb-mux", "sf.alu-bit", "sf.branch-pc", "sf.forward-mux", "sf.load-use-stall", "sf.stall-tax", "sf.ready-valid", "sf.alu-or"],
   memory_systems: ["sf.tag-hit", "sf.cache-hit", "sf.mem-bit", "sf.regfile2", "sf.rom-lut"],
   interconnect: ["sf.ready-valid", "sf.handshake", "sf.uart-shift", "sf.wb-mux"],

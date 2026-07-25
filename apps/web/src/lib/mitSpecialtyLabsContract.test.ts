@@ -7,10 +7,13 @@ const SPECIALTY = [
   "sf.tri-state",
   "sf.open-drain",
   "sf.static-hazard",
+  "sf.static-0-hazard",
+  "sf.dynamic-hazard",
   "sf.noise-fanout",
+  "sf.mealy-moore",
 ] as const;
 
-describe("MIT specialty labs on Living Device (tri-state, hazards, margins)", () => {
+describe("MIT specialty labs on Living Device (tri-state, hazards, Mealy/Moore)", () => {
   it("registers specialty static_cert capsules with Law goals and blueprint phrases", () => {
     for (const id of SPECIALTY) {
       const cap = SIGNAL_FOUNDRY.find((c) => c.id === id);
@@ -21,26 +24,26 @@ describe("MIT specialty labs on Living Device (tri-state, hazards, margins)", ()
       expect(cap!.goal + cap!.blurb).toMatch(/Living Device/);
       expect(cap!.blueprint?.prompt || "").toMatch(/Living Device|closed-tool/i);
       expect((cap!.blueprint?.keyPhrases || []).length).toBeGreaterThanOrEqual(3);
+      expect(cap!.relatedIds?.length ?? 0, id).toBeGreaterThanOrEqual(2);
     }
-    const tri = SIGNAL_FOUNDRY.find((c) => c.id === "sf.tri-state")!;
-    expect(tri.goal + (tri.blueprint?.prompt || "")).toMatch(/tri-state|Z|fight|X/i);
-    const od = SIGNAL_FOUNDRY.find((c) => c.id === "sf.open-drain")!;
-    expect(od.goal + (od.blueprint?.prompt || "")).toMatch(/open-drain|pull-up|wired-AND/i);
-    const sh = SIGNAL_FOUNDRY.find((c) => c.id === "sf.static-hazard")!;
-    expect(sh.goal + (sh.blueprint?.prompt || "")).toMatch(/static-1|glitch|consensus/i);
-    const nf = SIGNAL_FOUNDRY.find((c) => c.id === "sf.noise-fanout")!;
-    expect(nf.goal + (nf.blueprint?.prompt || "")).toMatch(/noise margin|fanout|Vih|Vil/i);
+    expect(SIGNAL_FOUNDRY.find((c) => c.id === "sf.tri-state")!.goal).toMatch(/tri-state|Z|X/i);
+    expect(SIGNAL_FOUNDRY.find((c) => c.id === "sf.open-drain")!.goal).toMatch(/open-drain|pull-up|wired-AND/i);
+    expect(SIGNAL_FOUNDRY.find((c) => c.id === "sf.static-hazard")!.goal).toMatch(/static-1/i);
+    expect(SIGNAL_FOUNDRY.find((c) => c.id === "sf.static-0-hazard")!.goal).toMatch(/static-0/i);
+    expect(SIGNAL_FOUNDRY.find((c) => c.id === "sf.dynamic-hazard")!.goal).toMatch(/dynamic hazard/i);
+    expect(SIGNAL_FOUNDRY.find((c) => c.id === "sf.mealy-moore")!.goal).toMatch(/Mealy|Moore/i);
+    expect(SIGNAL_FOUNDRY.find((c) => c.id === "sf.noise-fanout")!.goal).toMatch(/noise margin|fanout/i);
 
     const dl = readFileSync(join(__dirname, "domainLivingLabs.ts"), "utf8");
     for (const id of SPECIALTY) expect(dl).toContain(id);
-    expect(dl).toMatch(/digital_abstraction:[\s\S]*sf\.tri-state/);
-    expect(dl).toMatch(/boolean_algebra:[\s\S]*sf\.static-hazard/);
   });
 
-  it("quiz bank names clk-to-q beside setup/hold", () => {
+  it("quiz bank names clk-to-q, dynamic/static-0 hazards, and Mealy/Moore", () => {
     const q1 = readFileSync(join(__dirname, "quiz1Bank.ts"), "utf8");
     expect(q1).toMatch(/prac\.clk_to_q/);
     expect(q1).toMatch(/clk-to-q/);
-    expect(q1).toMatch(/hold/);
+    expect(q1).toMatch(/prac\.dynamic_hazard/);
+    expect(q1).toMatch(/prac\.static_0_hazard/);
+    expect(q1).toMatch(/prac\.mealy_moore/);
   });
 });

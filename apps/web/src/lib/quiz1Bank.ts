@@ -1491,6 +1491,31 @@ const PRACTICE_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 2,
     difficulty: 3,
   },
+  {
+    domainId: "boolean_algebra",
+    bankId: "prac.dynamic_hazard",
+    prompt: "What is a dynamic hazard, and how does it differ from a static-1 hazard?",
+    keyPhrases: ["dynamic hazard", "static-1", "momentary", "steady", "glitch", "multi-path"],
+    minPhrases: 2,
+    difficulty: 3,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "prac.static_0_hazard",
+    prompt: "What is a static-0 hazard? Name the dual intuition to static-1 consensus covers.",
+    keyPhrases: ["static-0", "static-1", "momentary", "dual", "pos", "glitch"],
+    minPhrases: 2,
+    difficulty: 3,
+  },
+  {
+    domainId: "fsm",
+    bankId: "prac.mealy_moore",
+    prompt: "Mealy vs Moore: which output can change in the same cycle as an input change, and why might you prefer Moore?",
+    keyPhrases: ["mealy", "moore", "state", "input", "same cycle", "glitch", "output"],
+    minPhrases: 2,
+    difficulty: 2,
+  },
+
 
   {
     domainId: "cmos",

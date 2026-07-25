@@ -63,7 +63,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "deck",
     q: "Steam Deck controls feel wrong on Living Device?",
-    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime, Stay on board after clear. Layout chrome is comfort — not a different curriculum. Living Device stays top-right; Steam Input: [A] Test · [B] Undo · Start pause · map V/W/R if you want. Edge step and MIT loop (Predict → Test → Why) stay the same on pad. After cert track, pick Logic craft or Mission for CPU/HDL depth — no rush. Support FAQ self-rescues softlock without a facilitator. Optional Demand Dial is pressure, not a fail timer. Esc/R/⌘Enter still map when a keyboard is attached. Law: thumb-safe chrome, same digital laws.",
+    a: "Settings → Deck comfort (larger targets), Reduce motion, Mute clear chime, Stay on board after clear. Layout chrome is comfort — not a different curriculum. Living Device stays top-right; Steam Input: [A] Test · [B] Undo · Start pause · map V/W/R if you want. Edge step and MIT loop (Predict → Test → Why) stay the same on pad. After cert track, pick Logic craft or Mission for CPU/HDL depth — no rush. Closed-tool static desks (tri-state, hazards, Mealy/Moore) stay dark on purpose — not a softlock. Support FAQ self-rescues softlock without a facilitator. Optional Demand Dial is pressure, not a fail timer. Esc/R/⌘Enter still map when a keyboard is attached. Law: thumb-safe chrome, same digital laws.",
   },
   {
     id: "mit",
@@ -133,7 +133,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   deck: {
     q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
-    a: "Ajustes → Conforto Deck (alvos maiores), Reduzir movimento, Mutar sino de clear, Ficar na placa após clear. O chrome de layout é conforto — não um currículo diferente. O Dispositivo Vivo fica no canto superior direito; Steam Input: [A] Testar · [B] Desfazer · Start pausa · mapeie V/W/R se quiser. Passo de borda e loop MIT (Prever → Testar → Por quê?) são os mesmos no controle. Após o eixo de cert, escolha Ofício lógico ou Missão para profundidade CPU/HDL — sem pressa. O FAQ de Suporte resgata softlock sem facilitador. Seletor de demanda é pressão opcional, não timer de falha. Esc/R/⌘Enter ainda mapeiam com teclado. Lei: chrome para o polegar, mesmas leis digitais.",
+    a: "Ajustes → Conforto Deck (alvos maiores), Reduzir movimento, Mutar sino de clear, Ficar na placa após clear. O chrome de layout é conforto — não um currículo diferente. O Dispositivo Vivo fica no canto superior direito; Steam Input: [A] Testar · [B] Desfazer · Start pausa · mapeie V/W/R se quiser. Passo de borda e loop MIT (Prever → Testar → Por quê?) são os mesmos no controle. Após o eixo de cert, escolha Ofício lógico ou Missão para profundidade CPU/HDL — sem pressa. Mesas estáticas de ferramenta fechada (tri-state, hazards, Mealy/Moore) ficam escuras de propósito — não é softlock. O FAQ de Suporte resgata softlock sem facilitador. Seletor de demanda é pressão opcional, não timer de falha. Esc/R/⌘Enter ainda mapeiam com teclado. Lei: chrome para o polegar, mesmas leis digitais.",
   },
   mit: {
     q: "Isto é software oficial do MIT no Dispositivo Vivo?",

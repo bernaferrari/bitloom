@@ -76,6 +76,10 @@ const EN: Record<string, string> = {
   "sf.static-hazard": "Fill static-1 hazard notes · submit · Living Device",
   "sf.noise-fanout": "Fill noise margin notes · submit · Living Device",
 
+  "sf.dynamic-hazard": "Fill dynamic hazard notes · submit · Living Device",
+  "sf.mealy-moore": "Fill Mealy/Moore notes · submit · Living Device",
+  "sf.static-0-hazard": "Fill static-0 hazard notes · submit · Living Device",
+
 };
 
 const PT: Record<string, string> = {
@@ -152,6 +156,10 @@ const PT: Record<string, string> = {
   "sf.open-drain": "Preencha notas de open-drain/pull-up · envie · Dispositivo Vivo",
   "sf.static-hazard": "Preencha notas de hazard static-1 · envie · Dispositivo Vivo",
   "sf.noise-fanout": "Preencha notas de margem de ruído · envie · Dispositivo Vivo",
+
+  "sf.dynamic-hazard": "Preencha notas de hazard dinâmico · envie · Dispositivo Vivo",
+  "sf.mealy-moore": "Preencha notas Mealy/Moore · envie · Dispositivo Vivo",
+  "sf.static-0-hazard": "Preencha notas de hazard static-0 · envie · Dispositivo Vivo",
 
 };
 
@@ -247,6 +255,10 @@ const TITLE_EN: Record<string, string> = {
   "sf.static-hazard": "Static-1 hazard",
   "sf.noise-fanout": "Noise margin + fanout",
 
+  "sf.dynamic-hazard": "Dynamic hazard",
+  "sf.mealy-moore": "Mealy vs Moore",
+  "sf.static-0-hazard": "Static-0 hazard",
+
 };
 
 const TITLE_PT: Record<string, string> = {
@@ -323,6 +335,10 @@ const TITLE_PT: Record<string, string> = {
   "sf.open-drain": "Pull-up open-drain",
   "sf.static-hazard": "Hazard static-1",
   "sf.noise-fanout": "Margem de ruído + fanout",
+
+  "sf.dynamic-hazard": "Hazard dinâmico",
+  "sf.mealy-moore": "Mealy vs Moore",
+  "sf.static-0-hazard": "Hazard static-0",
 
 };
 

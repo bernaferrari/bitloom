@@ -91,6 +91,10 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.tri-state": {"prompt": "Com EN=0 num driver tri-state, qual valor é Y (use quatro estados)? Se dois drivers habilitados dirigem níveis opostos num net, o que você lê e por quê? O Dispositivo Vivo fica apagado nesta mesa fechada.", "hint": "Desligado → Z (silêncio). Dois opostos → X (briga)."},
   "sf.static-hazard": {"prompt": "O que é um hazard static-1? Dê um SOP de dois produtos que glitcha 1→0→1 quando uma entrada muda, e nomeie o termo de consenso que remove. O Dispositivo Vivo fica apagado nesta mesa fechada.", "hint": "Mesmo 1 estável, 0 breve na passagem de covers — adicione consenso."},
 
+  "sf.dynamic-hazard": {"prompt": "O que é um hazard dinâmico? Como difere de static-1/static-0? Dê uma intuição multi-caminho para um blip 0→1→0 enquanto a função estável é 0. O Dispositivo Vivo fica apagado nesta mesa fechada.", "hint": "F estável, pulso oposto breve por corrida de caminhos."},
+  "sf.mealy-moore": {"prompt": "Defina saídas Mealy vs Moore. Qual pode mudar no mesmo ciclo que a entrada? Dê um motivo de glitch/timing para preferir Moore. O Dispositivo Vivo fica apagado nesta mesa fechada.", "hint": "Mealy vê entrada no mesmo ciclo; Moore espera atualização de estado."},
+  "sf.static-0-hazard": {"prompt": "O que é um hazard static-0? Como é dual do static-1? Nomeie a intuição POS/consenso que remove um 1 momentâneo enquanto F deveria ficar 0. O Dispositivo Vivo fica apagado nesta mesa fechada.", "hint": "0 estável, 1 breve na passagem de termos — cobertura dual."},
+
 };
 
 

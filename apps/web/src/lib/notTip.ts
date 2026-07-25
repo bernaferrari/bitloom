@@ -682,6 +682,38 @@ function notTipForMissionEn(
     };
   }
 
+  
+  if (missionId === "sf.dynamic-hazard") {
+    return {
+      title: "Dynamic hazard",
+      missionId,
+      goal: "Momentary opposite pulse while F should stay steady",
+      place: "Multi-path SOP/POS timing · Living Device",
+      truth: "Steady F can still blip from path races · Living Device",
+      blurb: "Law: dynamic hazards ride multi-path timing on Living Device.",
+    };
+  }
+  if (missionId === "sf.mealy-moore") {
+    return {
+      title: "Mealy vs Moore",
+      missionId,
+      goal: "Mealy Y=f(state,input); Moore Y=f(state)",
+      place: "FSM output equation · Living Device",
+      truth: "Mealy can change same cycle as input · Living Device",
+      blurb: "Law: Mealy vs Moore is an output-timing contract on Living Device.",
+    };
+  }
+  if (missionId === "sf.static-0-hazard") {
+    return {
+      title: "Static-0 glitch",
+      missionId,
+      goal: "Momentary 1 while F should stay 0 — dual of static-1",
+      place: "POS covers + dual consensus · Living Device",
+      truth: "Steady 0 can still glitch high · Living Device",
+      blurb: "Law: static-0 hazard is the dual cover problem on Living Device.",
+    };
+  }
+
   return null;
 }
 
