@@ -8382,7 +8382,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.vih",
     prompt: "VIH on Living Device: VIN∧VIH. Name input high threshold met.",
@@ -8390,7 +8390,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.vil",
     prompt: "VIL on Living Device: VIN∧VIL. Name input low threshold met.",
@@ -8398,7 +8398,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.voh",
     prompt: "VOH on Living Device: OUT1∧VOH. Name output high min met.",
@@ -8406,7 +8406,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.vol",
     prompt: "VOL on Living Device: OUT0∧VOL. Name output low max met.",
@@ -8414,7 +8414,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.fan_i",
     prompt: "Fan-in on Living Device: LOADS∧BUDGET. Name input-count budget OK.",
@@ -8422,7 +8422,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.cont_x",
     prompt: "Contention on Living Device: D0∧D1. Name two-driver bus X.",
@@ -8430,7 +8430,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.wire_o",
     prompt: "Wire-OR on Living Device: A∧B. Name shared-bus release high.",
@@ -8438,11 +8438,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.pd_en",
     prompt: "Pull-down on Living Device: FLOAT∧PD. Name weak hold low enable.",
     keyPhrases: ["pull-down", "float", "weak", "hold", "bus", "enable", "resistor"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.mesi_i",
+    prompt: "MESI-I on Living Device: INV∧HIT. Name enter Invalid on invalidate hit.",
+    keyPhrases: ["mesi", "invalid", "invalidate", "coherence", "snoop", "hit", "cache"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.l2_h",
+    prompt: "L2 hit on Living Device: TAG∧V. Name inclusive L2 tag hit.",
+    keyPhrases: ["l2", "cache", "hit", "tag", "valid", "inclusive", "hierarchy"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.l2_m",
+    prompt: "L2 miss on Living Device: MISS1∧MISS2. Name both-level miss to memory.",
+    keyPhrases: ["l2", "miss", "memory", "hierarchy", "fill", "bandwidth", "cache"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.line_f",
+    prompt: "Line fill on Living Device: MISS∧DATA. Name install returned line.",
+    keyPhrases: ["line", "fill", "miss", "data", "install", "tag", "valid"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.crit_w",
+    prompt: "Critical word on Living Device: FIRST∧NEED. Name early unblock beat.",
+    keyPhrases: ["critical", "word", "first", "burst", "fill", "latency", "cache"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.pte_w",
+    prompt: "PTE W on Living Device: V∧W. Name valid writable leaf check.",
+    keyPhrases: ["pte", "write", "valid", "permission", "store", "page table", "fault"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.pte_x",
+    prompt: "PTE X on Living Device: V∧X. Name valid executable leaf check.",
+    keyPhrases: ["pte", "execute", "valid", "permission", "fetch", "nx", "page table"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.i_hit",
+    prompt: "I-cache on Living Device: TAG∧V. Name instruction fetch hit.",
+    keyPhrases: ["icache", "fetch", "hit", "tag", "valid", "instruction", "cache"],
     minPhrases: 3,
     difficulty: 2,
   }

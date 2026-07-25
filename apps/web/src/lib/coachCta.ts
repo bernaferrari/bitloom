@@ -490,6 +490,14 @@ const EN: Record<string, string> = {
   "sf.cont-x": "Build contention X · Living Device",
   "sf.wire-o": "Build wired-OR release · Living Device",
   "sf.pd-en": "Build pull-down hold · Living Device",
+  "sf.mesi-i": "Build MESI Invalid · Living Device",
+  "sf.l2-h": "Build L2 hit · Living Device",
+  "sf.l2-m": "Build L2 miss · Living Device",
+  "sf.line-f": "Build line fill · Living Device",
+  "sf.crit-w": "Build critical word · Living Device",
+  "sf.pte-w": "Build PTE writable · Living Device",
+  "sf.pte-x": "Build PTE executable · Living Device",
+  "sf.i-hit": "Build I-cache hit · Living Device",
 
 };
 
@@ -982,6 +990,14 @@ const PT: Record<string, string> = {
   "sf.cont-x": "Monte contencao X · Dispositivo Vivo",
   "sf.wire-o": "Monte release wired-OR · Dispositivo Vivo",
   "sf.pd-en": "Monte hold de pull-down · Dispositivo Vivo",
+  "sf.mesi-i": "Monte MESI Invalid · Dispositivo Vivo",
+  "sf.l2-h": "Monte hit de L2 · Dispositivo Vivo",
+  "sf.l2-m": "Monte miss de L2 · Dispositivo Vivo",
+  "sf.line-f": "Monte fill de linha · Dispositivo Vivo",
+  "sf.crit-w": "Monte critical word · Dispositivo Vivo",
+  "sf.pte-w": "Monte PTE gravavel · Dispositivo Vivo",
+  "sf.pte-x": "Monte PTE executavel · Dispositivo Vivo",
+  "sf.i-hit": "Monte hit de I-cache · Dispositivo Vivo",
 
 };
 
@@ -1491,6 +1507,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.cont-x": "Bus contention X",
   "sf.wire-o": "Wired-OR release high",
   "sf.pd-en": "Pull-down holds float low",
+  "sf.mesi-i": "MESI enter Invalid",
+  "sf.l2-h": "L2 cache hit",
+  "sf.l2-m": "L2 miss to memory",
+  "sf.line-f": "Cache line fill install",
+  "sf.crit-w": "Critical word first",
+  "sf.pte-w": "PTE valid writable",
+  "sf.pte-x": "PTE valid executable",
+  "sf.i-hit": "I-cache fetch hit",
 
 };
 
@@ -1983,6 +2007,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.cont-x": "Contencao X no bus",
   "sf.wire-o": "Release alto wired-OR",
   "sf.pd-en": "Pull-down segura float baixo",
+  "sf.mesi-i": "MESI entra Invalid",
+  "sf.l2-h": "Hit de cache L2",
+  "sf.l2-m": "Miss de L2 para memoria",
+  "sf.line-f": "Install de fill de linha",
+  "sf.crit-w": "Critical word primeiro",
+  "sf.pte-w": "PTE valid gravavel",
+  "sf.pte-x": "PTE valid executavel",
+  "sf.i-hit": "Hit de fetch I-cache",
 
 };
 

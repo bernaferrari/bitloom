@@ -4879,5 +4879,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.mesi-i") {
+    return {
+      title: "MESI enter Invalid",
+      missionId,
+      goal: "I = INV AND HIT",
+      place: "Invalidate a hit and the line is gone · Living Device",
+      truth: "Modified still writebacks first · Living Device",
+      blurb: "Law: MESI-I — invalidate a hit and the line is gone on Living Device.",
+    };
+  }
+  if (missionId === "sf.l2-h") {
+    return {
+      title: "L2 cache hit",
+      missionId,
+      goal: "HIT = TAG AND V",
+      place: "The next level still has your line · Living Device",
+      truth: "Inclusive still means L2 keeps L1 lines · Living Device",
+      blurb: "Law: L2 hit — the next level still has your line on Living Device.",
+    };
+  }
+  if (missionId === "sf.l2-m") {
+    return {
+      title: "L2 miss to memory",
+      missionId,
+      goal: "MEM = MISS1 AND MISS2",
+      place: "Both levels miss before memory sees it · Living Device",
+      truth: "Fill still installs both levels · Living Device",
+      blurb: "Law: L2 miss — both levels miss before memory sees it on Living Device.",
+    };
+  }
+  if (missionId === "sf.line-f") {
+    return {
+      title: "Cache line fill install",
+      missionId,
+      goal: "FILL = MISS AND DATA",
+      place: "Miss plus data installs the line · Living Device",
+      truth: "Dirty starts clear on clean fill · Living Device",
+      blurb: "Law: Line fill — miss plus data installs the line on Living Device.",
+    };
+  }
+  if (missionId === "sf.crit-w") {
+    return {
+      title: "Critical word first",
+      missionId,
+      goal: "CW = FIRST AND NEED",
+      place: "The needed beat unblocks first · Living Device",
+      truth: "Rest of the line still fills · Living Device",
+      blurb: "Law: Critical word — the needed beat unblocks first on Living Device.",
+    };
+  }
+  if (missionId === "sf.pte-w") {
+    return {
+      title: "PTE valid writable",
+      missionId,
+      goal: "OK = V AND W",
+      place: "Valid and writable before the store · Living Device",
+      truth: "R=0 W=1 is still reserved · Living Device",
+      blurb: "Law: PTE W — valid and writable before the store on Living Device.",
+    };
+  }
+  if (missionId === "sf.pte-x") {
+    return {
+      title: "PTE valid executable",
+      missionId,
+      goal: "OK = V AND X",
+      place: "Valid and executable before the fetch · Living Device",
+      truth: "W^X still hardens exploits · Living Device",
+      blurb: "Law: PTE X — valid and executable before the fetch on Living Device.",
+    };
+  }
+  if (missionId === "sf.i-hit") {
+    return {
+      title: "I-cache fetch hit",
+      missionId,
+      goal: "HIT = TAG AND V",
+      place: "Fetch finds a valid matching line · Living Device",
+      truth: "Coherence still pokes I-cache · Living Device",
+      blurb: "Law: I-cache hit — fetch finds a valid matching line on Living Device.",
+    };
+  }
+
   return null;
 }

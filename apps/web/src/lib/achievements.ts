@@ -969,6 +969,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.wire-o":
     case "sf.pd-en":
       return ["layer_walker"];
+
+    case "sf.mesi-i":
+    case "sf.l2-h":
+    case "sf.l2-m":
+    case "sf.line-f":
+    case "sf.crit-w":
+    case "sf.pte-w":
+    case "sf.pte-x":
+    case "sf.i-hit":
+      return ["cache_sense"];
 default:
       return [];
   }

@@ -604,7 +604,15 @@ const PT: Record<string, string> = {
   "Fan-in — OK=LOADS∧BUDGET inputs within gate budget · Living Device": "Fan-in — OK=LOADS∧BUDGET inputs dentro do orcamento do gate · Dispositivo Vivo",
   "Contention X — X=D0∧D1 two drivers fight · Living Device": "Contencao X — X=D0∧D1 dois drivers brigam · Dispositivo Vivo",
   "Wire-OR — BUS=A∧B both release high side · Living Device": "Wire-OR — BUS=A∧B ambos soltam o lado high · Dispositivo Vivo",
-  "Pull-down — LO=FLOAT∧PD weak pull holds low · Living Device": "Pull-down — LO=FLOAT∧PD pull fraco segura low · Dispositivo Vivo"
+  "Pull-down — LO=FLOAT∧PD weak pull holds low · Living Device": "Pull-down — LO=FLOAT∧PD pull fraco segura low · Dispositivo Vivo",
+  "MESI-I — I=INV∧HIT line drops to Invalid · Living Device": "MESI-I — I=INV∧HIT linha cai para Invalid · Dispositivo Vivo",
+  "L2 hit — HIT=TAG∧V inclusive L2 answers · Living Device": "L2 hit — HIT=TAG∧V L2 inclusivo responde · Dispositivo Vivo",
+  "L2 miss — MEM=MISS1∧MISS2 both levels miss to memory · Living Device": "L2 miss — MEM=MISS1∧MISS2 ambos niveis missam para memoria · Dispositivo Vivo",
+  "Line fill — FILL=MISS∧DATA install returned line · Living Device": "Line fill — FILL=MISS∧DATA instala linha retornada · Dispositivo Vivo",
+  "Critical word — CW=FIRST∧NEED critical beat unblocks early · Living Device": "Critical word — CW=FIRST∧NEED beat critico desbloqueia cedo · Dispositivo Vivo",
+  "PTE W — OK=V∧W valid writable leaf · Living Device": "PTE W — OK=V∧W leaf valid gravavel · Dispositivo Vivo",
+  "PTE X — OK=V∧X valid executable leaf · Living Device": "PTE X — OK=V∧X leaf valid executavel · Dispositivo Vivo",
+  "I-cache hit — HIT=TAG∧V fetch hits instruction cache · Living Device": "I-cache hit — HIT=TAG∧V fetch acerta cache de instrucao · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

@@ -2949,6 +2949,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "mesi-i") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "INV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "I" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MESI-I — I=INV∧HIT line drops to Invalid · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "l2-h") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TAG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "V" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("L2 hit — HIT=TAG∧V inclusive L2 answers · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "l2-m") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISS1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MISS2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MEM" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("L2 miss — MEM=MISS1∧MISS2 both levels miss to memory · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "line-f") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DATA" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FILL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Line fill — FILL=MISS∧DATA install returned line · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "crit-w") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FIRST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NEED" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CW" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Critical word — CW=FIRST∧NEED critical beat unblocks early · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pte-w") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "V" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "W" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PTE W — OK=V∧W valid writable leaf · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pte-x") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "V" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "X" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PTE X — OK=V∧X valid executable leaf · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "i-hit") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TAG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "V" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("I-cache hit — HIT=TAG∧V fetch hits instruction cache · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

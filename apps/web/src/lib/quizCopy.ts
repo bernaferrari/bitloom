@@ -4184,7 +4184,15 @@ const PT: Record<string, string> = {
   "path.fan_i": "Fan-in no Dispositivo Vivo: LOADS∧BUDGET. Nomeie orcamento de contagem de inputs OK.",
   "path.cont_x": "Contencao no Dispositivo Vivo: D0∧D1. Nomeie X de bus com dois drivers.",
   "path.wire_o": "Wire-OR no Dispositivo Vivo: A∧B. Nomeie release high de bus compartilhado.",
-  "path.pd_en": "Pull-down no Dispositivo Vivo: FLOAT∧PD. Nomeie enable de hold low fraco."
+  "path.pd_en": "Pull-down no Dispositivo Vivo: FLOAT∧PD. Nomeie enable de hold low fraco.",
+  "path.mesi_i": "MESI-I no Dispositivo Vivo: INV∧HIT. Nomeie entrada em Invalid em invalidate hit.",
+  "path.l2_h": "L2 hit no Dispositivo Vivo: TAG∧V. Nomeie hit de tag L2 inclusivo.",
+  "path.l2_m": "L2 miss no Dispositivo Vivo: MISS1∧MISS2. Nomeie miss dos dois niveis para memoria.",
+  "path.line_f": "Line fill no Dispositivo Vivo: MISS∧DATA. Nomeie install da linha retornada.",
+  "path.crit_w": "Critical word no Dispositivo Vivo: FIRST∧NEED. Nomeie beat de desbloqueio cedo.",
+  "path.pte_w": "PTE W no Dispositivo Vivo: V∧W. Nomeie check de leaf valid gravavel.",
+  "path.pte_x": "PTE X no Dispositivo Vivo: V∧X. Nomeie check de leaf valid executavel.",
+  "path.i_hit": "I-cache no Dispositivo Vivo: TAG∧V. Nomeie hit de fetch de instrucao."
 };
 
 
