@@ -468,7 +468,15 @@ const PT: Record<string, string> = {
   "LR/SC — OK=SC∧RES reservation still held · Living Device": "LR/SC — OK=SC∧RES reserva ainda segura · Dispositivo Vivo",
   "Store buf — FIRE=ST∧DRAIN commit pending store · Living Device": "Store buf — FIRE=ST∧DRAIN commit store pendente · Dispositivo Vivo",
   "SFENCE.VMA — INV=SF∧ASID shoot TLB entries · Living Device": "SFENCE.VMA — INV=SF∧ASID invalida entradas TLB · Dispositivo Vivo",
-  "Glitch-free mux — CLK follows A/B only when SEL stable · Living Device": "Mux glitch-free — CLK segue A/B so quando SEL estavel · Dispositivo Vivo"
+  "Glitch-free mux — CLK follows A/B only when SEL stable · Living Device": "Mux glitch-free — CLK segue A/B so quando SEL estavel · Dispositivo Vivo",
+  "Bank conflict — CONF=A∧B two hits same bank · Living Device": "Conflito de bank — CONF=A∧B dois hits no mesmo bank · Dispositivo Vivo",
+  "Row hit — HIT=OPEN∧MATCH same row already open · Living Device": "Hit de row — HIT=OPEN∧MATCH mesma row ja aberta · Dispositivo Vivo",
+  "DRAM refresh — REF=TMO∧IDLE charge leak window · Living Device": "Refresh DRAM — REF=TMO∧IDLE janela de vazamento de carga · Dispositivo Vivo",
+  "ECC correct — FIX=ERR∧SGL single-bit fixable · Living Device": "Correcao ECC — FIX=ERR∧SGL single-bit corrigivel · Dispositivo Vivo",
+  "AMO add — GO=AMO∧LOCK atomic RMW owns line · Living Device": "AMO add — GO=AMO∧LOCK RMW atomico dono da linha · Dispositivo Vivo",
+  "IPI — IRQ=SEND∧TGT interrupt other hart · Living Device": "IPI — IRQ=SEND∧TGT interrompe outro hart · Dispositivo Vivo",
+  "TLB shootdown — IPI=SF∧REMOTE other harts drop TLB · Living Device": "Shootdown TLB — IPI=SF∧REMOTE outros harts dropam TLB · Dispositivo Vivo",
+  "Watchdog — RST=TMO∧EN bite resets stuck core · Living Device": "Watchdog — RST=TMO∧EN bite reseta core travado · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

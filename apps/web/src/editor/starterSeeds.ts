@@ -1294,6 +1294,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "bank-cf") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CONF" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Bank conflict — CONF=A∧B two hits same bank · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "row-hit") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OPEN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MATCH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Row hit — HIT=OPEN∧MATCH same row already open · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "refresh") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TMO" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IDLE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "REF" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("DRAM refresh — REF=TMO∧IDLE charge leak window · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ecc-cor") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ERR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SGL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FIX" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ECC correct — FIX=ERR∧SGL single-bit fixable · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "amo-add") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AMO" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOCK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AMO add — GO=AMO∧LOCK atomic RMW owns line · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ipi") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SEND" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TGT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "IRQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("IPI — IRQ=SEND∧TGT interrupt other hart · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tlb-sh") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SF" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REMOTE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "IPI" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TLB shootdown — IPI=SF∧REMOTE other harts drop TLB · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wdt") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TMO" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RST" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Watchdog — RST=TMO∧EN bite resets stuck core · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

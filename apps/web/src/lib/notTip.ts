@@ -3502,5 +3502,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.bank-cf") {
+    return {
+      title: "DRAM bank conflict",
+      missionId,
+      goal: "CONF = A AND B",
+      place: "Same bank, take turns · Living Device",
+      truth: "More banks raise parallelism · Living Device",
+      blurb: "Law: Bank conflict — same bank, take turns on Living Device.",
+    };
+  }
+  if (missionId === "sf.row-hit") {
+    return {
+      title: "Row-buffer hit",
+      missionId,
+      goal: "HIT = OPEN AND MATCH",
+      place: "Reuse the open page · Living Device",
+      truth: "Miss pays precharge+activate · Living Device",
+      blurb: "Law: Row hit — reuse the open page on Living Device.",
+    };
+  }
+  if (missionId === "sf.refresh") {
+    return {
+      title: "DRAM refresh window",
+      missionId,
+      goal: "REF = TMO AND IDLE",
+      place: "Top up leaking capacitors · Living Device",
+      truth: "Forced refresh steals bandwidth · Living Device",
+      blurb: "Law: Refresh — top up leaking capacitors on Living Device.",
+    };
+  }
+  if (missionId === "sf.ecc-cor") {
+    return {
+      title: "ECC single-bit fix",
+      missionId,
+      goal: "FIX = ERR AND SGL",
+      place: "Heal one flipped bit · Living Device",
+      truth: "Double errors still fault · Living Device",
+      blurb: "Law: ECC fix — heal one flipped bit on Living Device.",
+    };
+  }
+  if (missionId === "sf.amo-add") {
+    return {
+      title: "AMO add lock",
+      missionId,
+      goal: "GO = AMO AND LOCK",
+      place: "RMW only with the line locked · Living Device",
+      truth: "LR/SC still differs from AMO · Living Device",
+      blurb: "Law: AMO — RMW only with the line locked on Living Device.",
+    };
+  }
+  if (missionId === "sf.ipi") {
+    return {
+      title: "Inter-processor IRQ",
+      missionId,
+      goal: "IRQ = SEND AND TGT",
+      place: "Poke another hart · Living Device",
+      truth: "Software uses IPI for shootdowns · Living Device",
+      blurb: "Law: IPI — poke another hart on Living Device.",
+    };
+  }
+  if (missionId === "sf.tlb-sh") {
+    return {
+      title: "TLB shootdown IPI",
+      missionId,
+      goal: "IPI = SF AND REMOTE",
+      place: "Remote harts drop stale maps · Living Device",
+      truth: "Ack still waits before reuse · Living Device",
+      blurb: "Law: TLB shootdown — remote harts drop stale maps on Living Device.",
+    };
+  }
+  if (missionId === "sf.wdt") {
+    return {
+      title: "Watchdog bite reset",
+      missionId,
+      goal: "RST = TMO AND EN",
+      place: "Bite stuck software · Living Device",
+      truth: "Petting clears the counter · Living Device",
+      blurb: "Law: Watchdog — bite stuck software on Living Device.",
+    };
+  }
+
   return null;
 }

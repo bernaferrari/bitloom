@@ -754,6 +754,19 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["hazard_sense"];
     case "sf.gfree":
       return ["ring_master"];
+
+    case "sf.bank-cf":
+    case "sf.row-hit":
+    case "sf.refresh":
+    case "sf.ecc-cor":
+      return ["cache_sense"];
+    case "sf.amo-add":
+    case "sf.tlb-sh":
+      return ["datapath_cartographer"];
+    case "sf.ipi":
+      return ["bus_discipline"];
+    case "sf.wdt":
+      return ["debug_kit"];
 default:
       return [];
   }

@@ -7294,7 +7294,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.mshr_a",
     prompt: "MSHR on Living Device: MISS∧FREE. Name outstanding miss slot.",
@@ -7302,7 +7302,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.victim",
     prompt: "Victim WB on Living Device: EVICT∧DIRTY. Name dirty writeback path.",
@@ -7310,7 +7310,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.snoop_h",
     prompt: "Snoop hit on Living Device: SNP∧HIT. Name bus probe answer.",
@@ -7318,7 +7318,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.inv_ack",
     prompt: "Inv ack on Living Device: INV∧DONE. Name sharer gather before exclusive.",
@@ -7326,7 +7326,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.lr_sc",
     prompt: "LR/SC on Living Device: SC∧RES. Name reservation success condition.",
@@ -7334,7 +7334,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.st_buf",
     prompt: "Store buffer on Living Device: ST∧DRAIN. Name pending store fire rule.",
@@ -7342,7 +7342,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.sfence",
     prompt: "SFENCE.VMA on Living Device: SF∧ASID. Name TLB invalidate scope.",
@@ -7350,11 +7350,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.gfree",
     prompt: "Glitch-free mux on Living Device: SEL picks A/B. Name clock switch hazard.",
     keyPhrases: ["glitch free", "clock mux", "select", "switch", "timing", "enable", "domain"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.bank_cf",
+    prompt: "Bank conflict on Living Device: A∧B. Name same-bank serialize stall.",
+    keyPhrases: ["bank", "conflict", "dram", "serialize", "stall", "parallel", "request"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.row_hit",
+    prompt: "Row hit on Living Device: OPEN∧MATCH. Name open-page reuse.",
+    keyPhrases: ["row buffer", "hit", "open", "match", "dram", "activate", "precharge"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.refresh",
+    prompt: "Refresh on Living Device: TMO∧IDLE. Name leak charge top-up.",
+    keyPhrases: ["refresh", "dram", "timer", "idle", "charge", "leak", "bandwidth"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.ecc_cor",
+    prompt: "ECC fix on Living Device: ERR∧SGL. Name single-bit correct path.",
+    keyPhrases: ["ecc", "correct", "single bit", "syndrome", "secded", "error", "fault"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.amo_add",
+    prompt: "AMO on Living Device: AMO∧LOCK. Name exclusive RMW grant.",
+    keyPhrases: ["amo", "atomic", "lock", "rmw", "add", "exclusive", "memory"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.ipi",
+    prompt: "IPI on Living Device: SEND∧TGT. Name cross-hart interrupt.",
+    keyPhrases: ["ipi", "interrupt", "hart", "send", "target", "software", "multiprocessor"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.tlb_sh",
+    prompt: "TLB shootdown on Living Device: SF∧REMOTE. Name remote invalidate IPI.",
+    keyPhrases: ["tlb", "shootdown", "ipi", "sfence", "remote", "hart", "invalidate"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.wdt",
+    prompt: "Watchdog on Living Device: TMO∧EN. Name bite reset of stuck core.",
+    keyPhrases: ["watchdog", "reset", "timeout", "enable", "pet", "stuck", "timer"],
     minPhrases: 3,
     difficulty: 2,
   }

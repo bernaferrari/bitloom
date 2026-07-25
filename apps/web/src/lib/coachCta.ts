@@ -354,6 +354,14 @@ const EN: Record<string, string> = {
   "sf.st-buf": "Build store buffer drain · Living Device",
   "sf.sfence": "Build SFENCE.VMA inv · Living Device",
   "sf.gfree": "Build glitch-free clock mux · Living Device",
+  "sf.bank-cf": "Build DRAM bank conflict · Living Device",
+  "sf.row-hit": "Build row-buffer hit · Living Device",
+  "sf.refresh": "Build DRAM refresh · Living Device",
+  "sf.ecc-cor": "Build ECC single-bit fix · Living Device",
+  "sf.amo-add": "Build AMO add lock · Living Device",
+  "sf.ipi": "Build inter-processor IRQ · Living Device",
+  "sf.tlb-sh": "Build TLB shootdown · Living Device",
+  "sf.wdt": "Build watchdog bite · Living Device",
 
 };
 
@@ -710,6 +718,14 @@ const PT: Record<string, string> = {
   "sf.st-buf": "Monte drain de store buffer · Dispositivo Vivo",
   "sf.sfence": "Monte inv SFENCE.VMA · Dispositivo Vivo",
   "sf.gfree": "Monte mux de clock glitch-free · Dispositivo Vivo",
+  "sf.bank-cf": "Monte conflito de bank DRAM · Dispositivo Vivo",
+  "sf.row-hit": "Monte hit de row-buffer · Dispositivo Vivo",
+  "sf.refresh": "Monte refresh DRAM · Dispositivo Vivo",
+  "sf.ecc-cor": "Monte fix ECC single-bit · Dispositivo Vivo",
+  "sf.amo-add": "Monte lock AMO add · Dispositivo Vivo",
+  "sf.ipi": "Monte IRQ inter-processor · Dispositivo Vivo",
+  "sf.tlb-sh": "Monte shootdown de TLB · Dispositivo Vivo",
+  "sf.wdt": "Monte bite de watchdog · Dispositivo Vivo",
 
 };
 
@@ -1083,6 +1099,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.st-buf": "Store buffer drain",
   "sf.sfence": "SFENCE.VMA TLB inv",
   "sf.gfree": "Glitch-free clock mux",
+  "sf.bank-cf": "DRAM bank conflict",
+  "sf.row-hit": "Row-buffer hit",
+  "sf.refresh": "DRAM refresh window",
+  "sf.ecc-cor": "ECC single-bit fix",
+  "sf.amo-add": "AMO add lock",
+  "sf.ipi": "Inter-processor IRQ",
+  "sf.tlb-sh": "TLB shootdown IPI",
+  "sf.wdt": "Watchdog bite reset",
 
 };
 
@@ -1439,6 +1463,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.st-buf": "Drain de store buffer",
   "sf.sfence": "Inv TLB SFENCE.VMA",
   "sf.gfree": "Mux de clock glitch-free",
+  "sf.bank-cf": "Conflito de bank DRAM",
+  "sf.row-hit": "Hit de row-buffer",
+  "sf.refresh": "Janela de refresh DRAM",
+  "sf.ecc-cor": "Fix ECC single-bit",
+  "sf.amo-add": "Lock AMO add",
+  "sf.ipi": "IRQ inter-processor",
+  "sf.tlb-sh": "IPI de shootdown TLB",
+  "sf.wdt": "Reset bite de watchdog",
 
 };
 

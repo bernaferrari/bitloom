@@ -4048,7 +4048,15 @@ const PT: Record<string, string> = {
   "path.lr_sc": "LR/SC no Dispositivo Vivo: SC∧RES. Nomeie condicao de sucesso da reserva.",
   "path.st_buf": "Store buffer no Dispositivo Vivo: ST∧DRAIN. Nomeie regra de fire de store pendente.",
   "path.sfence": "SFENCE.VMA no Dispositivo Vivo: SF∧ASID. Nomeie escopo de invalidate de TLB.",
-  "path.gfree": "Mux glitch-free no Dispositivo Vivo: SEL escolhe A/B. Nomeie hazard de troca de clock."
+  "path.gfree": "Mux glitch-free no Dispositivo Vivo: SEL escolhe A/B. Nomeie hazard de troca de clock.",
+  "path.bank_cf": "Conflito de bank no Dispositivo Vivo: A∧B. Nomeie stall de serialize no mesmo bank.",
+  "path.row_hit": "Hit de row no Dispositivo Vivo: OPEN∧MATCH. Nomeie reuse de page aberta.",
+  "path.refresh": "Refresh no Dispositivo Vivo: TMO∧IDLE. Nomeie top-up de carga que vaza.",
+  "path.ecc_cor": "Fix ECC no Dispositivo Vivo: ERR∧SGL. Nomeie caminho de correcao single-bit.",
+  "path.amo_add": "AMO no Dispositivo Vivo: AMO∧LOCK. Nomeie grant exclusive de RMW.",
+  "path.ipi": "IPI no Dispositivo Vivo: SEND∧TGT. Nomeie interrupt cross-hart.",
+  "path.tlb_sh": "Shootdown TLB no Dispositivo Vivo: SF∧REMOTE. Nomeie IPI de invalidate remoto.",
+  "path.wdt": "Watchdog no Dispositivo Vivo: TMO∧EN. Nomeie reset bite de core travado."
 };
 
 
