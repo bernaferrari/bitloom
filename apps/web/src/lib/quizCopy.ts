@@ -3673,7 +3673,11 @@ const PT: Record<string, string> = {
   "path.miller_cap": "Capacitância Miller no Dispositivo Vivo: por que C gate-drain multiplica sob ganho de tensão e atrasa a borda de um inversor CMOS.",
   "path.synchronous_discipline": "Disciplina síncrona no Dispositivo Vivo: que hipótese de uma única borda de clock deixa ignorar a maioria dos hazards analógicos entre flops?",
   "path.elastic_buffer": "Buffer elástico no Dispositivo Vivo: como o desacoplamento ready/valid absorve rajadas sem dropar beats quando as taxas médias batem.",
-  "path.blocking_vs_nba": "Blocking vs nonblocking no Dispositivo Vivo: quando = vs <= na sim RTL cria race X que a síntese não mostra?"
+  "path.blocking_vs_nba": "Blocking vs nonblocking no Dispositivo Vivo: quando = vs <= na sim RTL cria race X que a síntese não mostra?",
+  "path.superscalar_issue": "Issue superscalar no Dispositivo Vivo: o que limita emitir N ops/ciclo além da largura de fetch (dependências, portas, largura de decode)?",
+  "path.reservation_station": "Reservation station no Dispositivo Vivo: o que espera na estação até os operandos chegarem, e como isso habilita issue out-of-order?",
+  "path.store_buffer": "Store buffer no Dispositivo Vivo: por que um store pode completar no buffer antes do cache, e que risco de forwarding load-store aparece?",
+  "path.ecall_privilege": "ecall/privilege no Dispositivo Vivo: o que muda quando código user faz trap para privilégio maior, e o que o handler deve restaurar?"
 };
 
 export function quizPromptCopy(

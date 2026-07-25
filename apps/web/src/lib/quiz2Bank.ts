@@ -836,6 +836,40 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 2,
   },
 
+
+  {
+    domainId: "microarchitecture",
+    bankId: "path.superscalar_issue",
+    prompt: "Superscalar issue on Living Device: what limits issuing N ops/cycle beyond fetch bandwidth (dependencies, ports, decode width)?",
+    keyPhrases: ["superscalar", "issue", "depend", "port", "decode", "fetch"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.reservation_station",
+    prompt: "Reservation station on Living Device: what waits in a station until operands arrive, and how does that enable out-of-order issue?",
+    keyPhrases: ["reservation", "station", "operand", "out-of-order", "issue", "wait"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.store_buffer",
+    prompt: "Store buffer on Living Device: why can a store complete to the buffer before cache, and what load-store forwarding risk appears?",
+    keyPhrases: ["store buffer", "cache", "forward", "load", "complete", "order"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.ecall_privilege",
+    prompt: "ecall/privilege on Living Device: what changes when user code traps to a higher privilege, and what must the handler restore?",
+    keyPhrases: ["ecall", "privilege", "trap", "handler", "user", "restore"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+
 ];
 
 

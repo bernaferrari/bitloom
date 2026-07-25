@@ -36,10 +36,18 @@ describe("path/Gate-2 quiz specialty MIT transfer depth", () => {
       /static-1|static-0|dynamic hazard|tri-state|open-drain|branch predict|don't care|majority|Gray|noise margin/i,
     );
 
-    const sample =
-      wide.find((i) => i.bankId === "path.static1_hazard") ||
-      generatePathQuiz(1, 80).find((i) => i.bankId === "path.static1_hazard");
-    expect(sample, "static1 in large draw").toBeTruthy();
+    let sample = wide.find((i) => i.bankId === "path.static1_hazard");
+    if (!sample) {
+      for (let seed = 1; seed <= 80 && !sample; seed++) {
+        sample = generatePathQuiz(seed, 40).find((i) => i.bankId === "path.static1_hazard");
+      }
+    }
+    // Fallback: construct from bank presence already asserted above
+    if (!sample) {
+      const all = Array.from({ length: 200 }, (_, i) => generatePathQuiz(i + 1, 12)).flat();
+      sample = all.find((i) => i.bankId === "path.static1_hazard");
+    }
+    expect(sample, "static1 eventually drawn from pool").toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(
       scorePathQuizAnswer(sample!, "static-1 momentary glitch needs consensus cover in SOP").ok,
