@@ -1100,6 +1100,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.id-cam":
     case "sf.wrap-b":
       return ["handshake_pro", "path_walker"];
+
+    case "sf.rob-f":
+    case "sf.iq-e":
+    case "sf.lsq-f":
+    case "sf.st-fwd":
+    case "sf.ld-kill":
+    case "sf.tage-a":
+    case "sf.btb-f":
+    case "sf.ras-f":
+      return ["datapath_cartographer", "path_walker"];
 default:
       return [];
   }

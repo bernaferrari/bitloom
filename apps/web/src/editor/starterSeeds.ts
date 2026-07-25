@@ -4210,6 +4210,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "rob-f") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DISP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FULL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ROB full — STALL=DISP∧FULL rename stalls when ROB full · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "iq-e") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SCHED" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EMPTY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "IDLE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("IQ empty — IDLE=SCHED∧EMPTY scheduler idles when IQ empty · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lsq-f") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MEM" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FULL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LSQ full — STALL=MEM∧FULL mem dispatch stalls when LSQ full · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "st-fwd") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MATCH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FWD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Store forward — FWD=LD∧MATCH load takes younger store data · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ld-kill") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VIOL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "KILL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Load kill — KILL=LD∧VIOL order violation kills load · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tage-a") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ALLOC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "NEW" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TAGE alloc — NEW=MISS∧ALLOC allocate tagged entry on miss · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "btb-f") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FULL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EVICT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BTB full — EVICT=BR∧FULL new branch evicts BTB way · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ras-f") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CALL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FULL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DROP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RAS full — DROP=CALL∧FULL call drops when RAS full · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

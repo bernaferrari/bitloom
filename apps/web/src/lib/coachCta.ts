@@ -594,6 +594,14 @@ const EN: Record<string, string> = {
   "sf.noc-vc": "Build NoC virtual channel · Living Device",
   "sf.id-cam": "Build response ID CAM · Living Device",
   "sf.wrap-b": "Build AXI WRAP burst bound · Living Device",
+  "sf.rob-f": "Build ROB full stall · Living Device",
+  "sf.iq-e": "Build IQ empty idle · Living Device",
+  "sf.lsq-f": "Build LSQ full stall · Living Device",
+  "sf.st-fwd": "Build store-to-load forward · Living Device",
+  "sf.ld-kill": "Build load order-violation kill · Living Device",
+  "sf.tage-a": "Build TAGE entry allocate · Living Device",
+  "sf.btb-f": "Build BTB full eviction · Living Device",
+  "sf.ras-f": "Build RAS full drop · Living Device",
 
 };
 
@@ -1190,6 +1198,14 @@ const PT: Record<string, string> = {
   "sf.noc-vc": "Monte virtual channel NoC · Dispositivo Vivo",
   "sf.id-cam": "Monte CAM de ID de response · Dispositivo Vivo",
   "sf.wrap-b": "Monte bound de burst WRAP AXI · Dispositivo Vivo",
+  "sf.rob-f": "Monte stall de ROB cheio · Dispositivo Vivo",
+  "sf.iq-e": "Monte idle de IQ vazio · Dispositivo Vivo",
+  "sf.lsq-f": "Monte stall de LSQ cheio · Dispositivo Vivo",
+  "sf.st-fwd": "Monte forward store-to-load · Dispositivo Vivo",
+  "sf.ld-kill": "Monte kill de load por violacao de ordem · Dispositivo Vivo",
+  "sf.tage-a": "Monte allocate de entrada TAGE · Dispositivo Vivo",
+  "sf.btb-f": "Monte eviction de BTB cheio · Dispositivo Vivo",
+  "sf.ras-f": "Monte drop de RAS cheio · Dispositivo Vivo",
 
 };
 
@@ -1803,6 +1819,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.noc-vc": "NoC virtual channel admit",
   "sf.id-cam": "Response ID CAM hit",
   "sf.wrap-b": "AXI WRAP burst bound",
+  "sf.rob-f": "ROB full stall",
+  "sf.iq-e": "IQ empty idle",
+  "sf.lsq-f": "LSQ full stall",
+  "sf.st-fwd": "Store-to-load forward",
+  "sf.ld-kill": "Load order-violation kill",
+  "sf.tage-a": "TAGE entry allocate",
+  "sf.btb-f": "BTB full eviction",
+  "sf.ras-f": "RAS full drop",
 
 };
 
@@ -2399,6 +2423,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.noc-vc": "Admit de virtual channel NoC",
   "sf.id-cam": "Hit de CAM de ID de response",
   "sf.wrap-b": "Bound de burst WRAP AXI",
+  "sf.rob-f": "Stall de ROB cheio",
+  "sf.iq-e": "Idle de IQ vazio",
+  "sf.lsq-f": "Stall de LSQ cheio",
+  "sf.st-fwd": "Forward store-to-load",
+  "sf.ld-kill": "Kill de load por violacao de ordem",
+  "sf.tage-a": "Allocate de entrada TAGE",
+  "sf.btb-f": "Eviction de BTB cheio",
+  "sf.ras-f": "Drop de RAS cheio",
 
 };
 

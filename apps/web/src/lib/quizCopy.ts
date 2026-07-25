@@ -4182,7 +4182,15 @@ const PT: Record<string, string> = {
   "path.elmore": "Elmore no Dispositivo Vivo: R∧C. Nomeie crescimento de delay RC do fio.",
 
   "path.axi_b": "AXI B no Dispositivo Vivo: BVALID∧BREADY. Nomeie fire de write response.",
-  "path.axi_r": "AXI R no Dispositivo Vivo: RVALID∧RREADY. Nomeie fire de read data.",
+
+  "path.rob_f": "ROB cheio no Dispositivo Vivo: DISP∧FULL. Nomeie stall de rename com ROB cheio.",
+  "path.iq_e": "IQ vazio no Dispositivo Vivo: SCHED∧EMPTY. Nomeie idle do scheduler com IQ vazio.",
+  "path.lsq_f": "LSQ cheio no Dispositivo Vivo: MEM∧FULL. Nomeie stall de mem com LSQ cheio.",
+  "path.st_fwd": "Store forward no Dispositivo Vivo: LD∧MATCH. Nomeie load pegando store matching.",
+  "path.ld_kill": "Load kill no Dispositivo Vivo: LD∧VIOL. Nomeie kill por violacao de ordem.",
+  "path.tage_a": "TAGE alloc no Dispositivo Vivo: MISS∧ALLOC. Nomeie allocate de entrada tagged.",
+  "path.btb_f": "BTB cheio no Dispositivo Vivo: BR∧FULL. Nomeie eviction de way do BTB.",
+  "path.ras_f": "RAS cheio no Dispositivo Vivo: CALL∧FULL. Nomeie drop de call com RAS cheio.",  "path.axi_r": "AXI R no Dispositivo Vivo: RVALID∧RREADY. Nomeie fire de read data.",
   "path.axi_ex": "AXI exclusive no Dispositivo Vivo: EXCL∧MATCH. Nomeie monitor exclusive OK.",
   "path.tl_c": "TileLink C no Dispositivo Vivo: CVALID∧CREADY. Nomeie fire de probe-ack.",
   "path.chi_snp": "CHI snoop no Dispositivo Vivo: SNP∧CRED. Nomeie snoop com credit.",

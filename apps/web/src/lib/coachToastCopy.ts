@@ -708,7 +708,15 @@ const PT: Record<string, string> = {
   "CHI snoop — GO=SNP∧CRED snoop with credit · Living Device": "CHI snoop — GO=SNP∧CRED snoop com credit · Dispositivo Vivo",
   "NoC VC — GO=FLIT∧VC virtual channel admits flit · Living Device": "NoC VC — GO=FLIT∧VC virtual channel admite flit · Dispositivo Vivo",
   "ID CAM — HIT=ID∧TAG response ID matches outstanding · Living Device": "ID CAM — HIT=ID∧TAG ID de response bate outstanding · Dispositivo Vivo",
-  "WRAP burst — OK=WRAP∧BOUND address wraps at boundary · Living Device": "WRAP burst — OK=WRAP∧BOUND address wrapa no boundary · Dispositivo Vivo"
+  "WRAP burst — OK=WRAP∧BOUND address wraps at boundary · Living Device": "WRAP burst — OK=WRAP∧BOUND address wrapa no boundary · Dispositivo Vivo",
+  "ROB full — STALL=DISP∧FULL rename stalls when ROB full · Living Device": "ROB cheio — STALL=DISP∧FULL rename stall quando ROB cheio · Dispositivo Vivo",
+  "IQ empty — IDLE=SCHED∧EMPTY scheduler idles when IQ empty · Living Device": "IQ vazio — IDLE=SCHED∧EMPTY scheduler idle quando IQ vazio · Dispositivo Vivo",
+  "LSQ full — STALL=MEM∧FULL mem dispatch stalls when LSQ full · Living Device": "LSQ cheio — STALL=MEM∧FULL mem dispatch stall quando LSQ cheio · Dispositivo Vivo",
+  "Store forward — FWD=LD∧MATCH load takes younger store data · Living Device": "Store forward — FWD=LD∧MATCH load pega data de store mais novo · Dispositivo Vivo",
+  "Load kill — KILL=LD∧VIOL order violation kills load · Living Device": "Load kill — KILL=LD∧VIOL violacao de ordem mata load · Dispositivo Vivo",
+  "TAGE alloc — NEW=MISS∧ALLOC allocate tagged entry on miss · Living Device": "TAGE alloc — NEW=MISS∧ALLOC aloca entrada tagged no miss · Dispositivo Vivo",
+  "BTB full — EVICT=BR∧FULL new branch evicts BTB way · Living Device": "BTB cheio — EVICT=BR∧FULL branch novo evicta way do BTB · Dispositivo Vivo",
+  "RAS full — DROP=CALL∧FULL call drops when RAS full · Living Device": "RAS cheio — DROP=CALL∧FULL call dropa quando RAS cheio · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

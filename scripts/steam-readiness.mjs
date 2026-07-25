@@ -1066,6 +1066,7 @@ try {
     "apps/web/src/lib/livingOrgPrivPmpSatpContract.test.ts",
     "apps/web/src/lib/livingAbsElmoreMillerContract.test.ts",
     "apps/web/src/lib/livingIcAxiTlChiContract.test.ts",
+    "apps/web/src/lib/livingMicroRobLsqTageContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

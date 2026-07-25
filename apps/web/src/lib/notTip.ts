@@ -5932,5 +5932,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.rob-f") {
+    return {
+      title: "ROB full stall",
+      missionId,
+      goal: "STALL = DISP AND FULL",
+      place: "Dispatch stalls when the ROB is full · Living Device",
+      truth: "Retirement still frees slots · Living Device",
+      blurb: "Law: ROB full — dispatch stalls when the ROB is full on Living Device.",
+    };
+  }
+  if (missionId === "sf.iq-e") {
+    return {
+      title: "IQ empty idle",
+      missionId,
+      goal: "IDLE = SCHED AND EMPTY",
+      place: "Scheduler idles when the IQ is empty · Living Device",
+      truth: "Wake still fills entries · Living Device",
+      blurb: "Law: IQ empty — scheduler idles when the IQ is empty on Living Device.",
+    };
+  }
+  if (missionId === "sf.lsq-f") {
+    return {
+      title: "LSQ full stall",
+      missionId,
+      goal: "STALL = MEM AND FULL",
+      place: "Mem dispatch stalls when the LSQ is full · Living Device",
+      truth: "Commit still drains entries · Living Device",
+      blurb: "Law: LSQ full — mem dispatch stalls when the LSQ is full on Living Device.",
+    };
+  }
+  if (missionId === "sf.st-fwd") {
+    return {
+      title: "Store-to-load forward",
+      missionId,
+      goal: "FWD = LD AND MATCH",
+      place: "Load plus address match forwards · Living Device",
+      truth: "Age still picks the store · Living Device",
+      blurb: "Law: Store forward — load plus address match forwards on Living Device.",
+    };
+  }
+  if (missionId === "sf.ld-kill") {
+    return {
+      title: "Load order-violation kill",
+      missionId,
+      goal: "KILL = LD AND VIOL",
+      place: "Load plus order violation kills · Living Device",
+      truth: "Replay still follows · Living Device",
+      blurb: "Law: Load kill — load plus order violation kills on Living Device.",
+    };
+  }
+  if (missionId === "sf.tage-a") {
+    return {
+      title: "TAGE entry allocate",
+      missionId,
+      goal: "NEW = MISS AND ALLOC",
+      place: "Miss plus alloc creates a tagged entry · Living Device",
+      truth: "Useful still protects entries · Living Device",
+      blurb: "Law: TAGE alloc — miss plus alloc creates a tagged entry on Living Device.",
+    };
+  }
+  if (missionId === "sf.btb-f") {
+    return {
+      title: "BTB full eviction",
+      missionId,
+      goal: "EVICT = BR AND FULL",
+      place: "Branch plus full set evicts a way · Living Device",
+      truth: "LRU still picks the victim · Living Device",
+      blurb: "Law: BTB full — branch plus full set evicts a way on Living Device.",
+    };
+  }
+  if (missionId === "sf.ras-f") {
+    return {
+      title: "RAS full drop",
+      missionId,
+      goal: "DROP = CALL AND FULL",
+      place: "Call plus full stack drops the push · Living Device",
+      truth: "Repair still snapshots · Living Device",
+      blurb: "Law: RAS full — call plus full stack drops the push on Living Device.",
+    };
+  }
+
   return null;
 }
