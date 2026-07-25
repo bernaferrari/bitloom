@@ -37,6 +37,14 @@ const SPECIALTY = [
   "sf.dma-bus",
   "sf.pll-adc",
   "sf.scoreboard-csr",
+  "sf.jtag-scan",
+  "sf.clock-power-gate",
+  "sf.atomics-lrsc",
+  "sf.mesi-coherence",
+  "sf.noc-router",
+  "sf.timer-irq",
+  "sf.page-table-walk",
+  "sf.muldiv-unit",
   "sf.branch-predict",
 ] as const;
 

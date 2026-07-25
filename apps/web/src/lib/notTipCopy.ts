@@ -743,6 +743,63 @@ const PT: Record<string, TipFields> = {
     truth: "Writes de CSR são gated por privilégio · Dispositivo Vivo",
     blurb: "Lei: scoreboards e CSRs são profundidade de estado de controle no Dispositivo Vivo.",
   },
+  "sf.jtag-scan": {
+    title: "JTAG e scan",
+    goal: "Portas TAP + shift de scan para ATPG",
+    place: "Acesso de teste da placa · Dispositivo Vivo",
+    truth: "Modo teste não pode quebrar lâmpadas da missão · Dispositivo Vivo",
+    blurb: "Lei: DFT é profundidade de observabilidade no Dispositivo Vivo.",
+  },
+  "sf.clock-power-gate": {
+    title: "Clock e power gate",
+    goal: "Pare toggles vs corte VDD com retention",
+    place: "Energia sob lei digital · Dispositivo Vivo",
+    truth: "Enables sem glitch ainda são exigidos · Dispositivo Vivo",
+    blurb: "Lei: gating é profundidade de energia no Dispositivo Vivo.",
+  },
+  "sf.atomics-lrsc": {
+    title: "Atomics e LR/SC",
+    goal: "RMW indivisível; SC pode falhar",
+    place: "Corridas de shared-memory · Dispositivo Vivo",
+    truth: "Forward progress ainda é exigido · Dispositivo Vivo",
+    blurb: "Lei: atomics são correção de memória concorrente no Dispositivo Vivo.",
+  },
+  "sf.mesi-coherence": {
+    title: "Coerência MESI",
+    goal: "M/E/S/I com upgrades de bus",
+    place: "Verdade multi-cache · Dispositivo Vivo",
+    truth: "Sem hits stale silenciosos · Dispositivo Vivo",
+    blurb: "Lei: coerência mantém memória multi-cache verdadeira no Dispositivo Vivo.",
+  },
+  "sf.noc-router": {
+    title: "Roteador NoC",
+    goal: "Rota, VC, créditos; evite deadlock",
+    place: "Rede on-chip · Dispositivo Vivo",
+    truth: "Backpressure não pode dropar flits · Dispositivo Vivo",
+    blurb: "Lei: NoCs escalam interconnect com flow control no Dispositivo Vivo.",
+  },
+  "sf.timer-irq": {
+    title: "Timer e IRQ",
+    goal: "Compare gera IRQ; claim/complete",
+    place: "Atenção do sistema · Dispositivo Vivo",
+    truth: "Handlers ainda limpam causes · Dispositivo Vivo",
+    blurb: "Lei: timers e IRQs são profundidade de atenção no Dispositivo Vivo.",
+  },
+  "sf.page-table-walk": {
+    title: "Walk de page table",
+    goal: "Miss de TLB anda níveis; PTE folha faz gate",
+    place: "Memória virtual · Dispositivo Vivo",
+    truth: "Faults sobem para software · Dispositivo Vivo",
+    blurb: "Lei: walks de página são profundidade de memória virtual no Dispositivo Vivo.",
+  },
+  "sf.muldiv-unit": {
+    title: "Unidade mul/div",
+    goal: "Mul curto/array; div iterativo busy",
+    place: "ALU de longa latência · Dispositivo Vivo",
+    truth: "Scoreboard/busy protege ops mais jovens · Dispositivo Vivo",
+    blurb: "Lei: unidades mul/div são profundidade de ALU de longa latência no Dispositivo Vivo.",
+  },
+
 
 
 

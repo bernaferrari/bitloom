@@ -105,6 +105,14 @@ const EN: Record<string, string> = {
   "sf.dma-bus": "Explain DMA and bus \u00b7 Living Device",
   "sf.pll-adc": "Explain PLL and ADC \u00b7 Living Device",
   "sf.scoreboard-csr": "Explain scoreboard and CSR \u00b7 Living Device",
+  "sf.jtag-scan": "Explain JTAG and scan · Living Device",
+  "sf.clock-power-gate": "Explain clock and power gate · Living Device",
+  "sf.atomics-lrsc": "Explain atomics and LR/SC · Living Device",
+  "sf.mesi-coherence": "Explain MESI coherence · Living Device",
+  "sf.noc-router": "Explain NoC router · Living Device",
+  "sf.timer-irq": "Explain timer and IRQ · Living Device",
+  "sf.page-table-walk": "Explain page table walk · Living Device",
+  "sf.muldiv-unit": "Explain mul/div unit · Living Device",
 
 };
 
@@ -212,6 +220,14 @@ const PT: Record<string, string> = {
   "sf.dma-bus": "Explique DMA and bus \u00b7 Dispositivo Vivo",
   "sf.pll-adc": "Explique PLL and ADC \u00b7 Dispositivo Vivo",
   "sf.scoreboard-csr": "Explique scoreboard and CSR \u00b7 Dispositivo Vivo",
+  "sf.jtag-scan": "Explique JTAG and scan · Dispositivo Vivo",
+  "sf.clock-power-gate": "Explique clock and power gate · Dispositivo Vivo",
+  "sf.atomics-lrsc": "Explique atomics and LR/SC · Dispositivo Vivo",
+  "sf.mesi-coherence": "Explique MESI coherence · Dispositivo Vivo",
+  "sf.noc-router": "Explique NoC router · Dispositivo Vivo",
+  "sf.timer-irq": "Explique timer and IRQ · Dispositivo Vivo",
+  "sf.page-table-walk": "Explique page table walk · Dispositivo Vivo",
+  "sf.muldiv-unit": "Explique mul/div unit · Dispositivo Vivo",
 
 };
 
@@ -336,6 +352,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.dma-bus": "DMA and bus",
   "sf.pll-adc": "PLL and ADC",
   "sf.scoreboard-csr": "Scoreboard and CSR",
+  "sf.jtag-scan": "JTAG and scan",
+  "sf.clock-power-gate": "Clock and power gate",
+  "sf.atomics-lrsc": "Atomics and LR/SC",
+  "sf.mesi-coherence": "MESI coherence",
+  "sf.noc-router": "NoC router",
+  "sf.timer-irq": "Timer and IRQ",
+  "sf.page-table-walk": "Page table walk",
+  "sf.muldiv-unit": "Mul/div unit",
 
 };
 
@@ -443,6 +467,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.dma-bus": "DMA e bus",
   "sf.pll-adc": "PLL e ADC",
   "sf.scoreboard-csr": "Scoreboard e CSR",
+  "sf.jtag-scan": "JTAG e scan",
+  "sf.clock-power-gate": "Clock e power gate",
+  "sf.atomics-lrsc": "Atomics e LR/SC",
+  "sf.mesi-coherence": "Coerência MESI",
+  "sf.noc-router": "Roteador NoC",
+  "sf.timer-irq": "Timer e IRQ",
+  "sf.page-table-walk": "Walk de page table",
+  "sf.muldiv-unit": "Unidade mul/div",
 
 };
 

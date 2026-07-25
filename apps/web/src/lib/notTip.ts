@@ -978,6 +978,87 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.jtag-scan") {
+    return {
+      title: "JTAG and scan",
+      missionId,
+      goal: "TAP ports + scan shift for ATPG",
+      place: "Board test access · Living Device",
+      truth: "Test mode must not break mission lamps · Living Device",
+      blurb: "Law: DFT is observability depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.clock-power-gate") {
+    return {
+      title: "Clock and power gate",
+      missionId,
+      goal: "Stop toggles vs cut VDD with retention",
+      place: "Energy under digital law · Living Device",
+      truth: "Glitch-free enables still required · Living Device",
+      blurb: "Law: gating is energy depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.atomics-lrsc") {
+    return {
+      title: "Atomics and LR/SC",
+      missionId,
+      goal: "Indivisible RMW; SC can fail",
+      place: "Shared-memory races · Living Device",
+      truth: "Forward progress still required · Living Device",
+      blurb: "Law: atomics are concurrent memory correctness on Living Device.",
+    };
+  }
+  if (missionId === "sf.mesi-coherence") {
+    return {
+      title: "MESI coherence",
+      missionId,
+      goal: "M/E/S/I with bus upgrades",
+      place: "Multi-cache truth · Living Device",
+      truth: "No silent stale hits · Living Device",
+      blurb: "Law: coherence keeps multi-cache memory true on Living Device.",
+    };
+  }
+  if (missionId === "sf.noc-router") {
+    return {
+      title: "NoC router",
+      missionId,
+      goal: "Route, VC, credits; avoid deadlock",
+      place: "On-chip network · Living Device",
+      truth: "Backpressure must not drop flits · Living Device",
+      blurb: "Law: NoCs scale interconnect with flow control on Living Device.",
+    };
+  }
+  if (missionId === "sf.timer-irq") {
+    return {
+      title: "Timer and IRQ",
+      missionId,
+      goal: "Compare raises IRQ; claim/complete",
+      place: "System attention · Living Device",
+      truth: "Handlers still clear causes · Living Device",
+      blurb: "Law: timers and IRQs are attention depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.page-table-walk") {
+    return {
+      title: "Page table walk",
+      missionId,
+      goal: "TLB miss walks levels; leaf PTE gates",
+      place: "Virtual memory · Living Device",
+      truth: "Faults escalate to software · Living Device",
+      blurb: "Law: page walks are virtual memory depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.muldiv-unit") {
+    return {
+      title: "Mul/div unit",
+      missionId,
+      goal: "Mul short/array; div iterative busy",
+      place: "Long-latency ALU · Living Device",
+      truth: "Scoreboard/busy protects younger ops · Living Device",
+      blurb: "Law: mul/div units are long-latency ALU depth on Living Device.",
+    };
+  }
+
   return null;
 }
 
