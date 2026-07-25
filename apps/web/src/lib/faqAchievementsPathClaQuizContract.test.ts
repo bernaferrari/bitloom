@@ -33,7 +33,7 @@ describe("achievements/pathChoice CMOS FAQ + CLA/De Morgan path quiz", () => {
     expect(path).toMatch(/branch-predict|Mealy|tri-state/i);
 
     expect(achievementsForMission("sf.cmos-inv")).toEqual([]);
-    // forge open grants cmos_opened separately — clear path still exists
+    // Open the atom unlocks on forge/inspect guts, not bare structure clear
     expect(achievementsForMission("sf.static-hazard")).toContain("hazard_sense");
 
     const width = CURRICULUM_STAGES.find((s) => s.id === "width")!;

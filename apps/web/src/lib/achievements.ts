@@ -154,7 +154,7 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["code_is_structure"];
     case "sf.cmos-inv":
     case "sf.cmos-nand":
-      // Granted on forge open, not on clear alone
+      // Granted on forge open (inspect guts), not on structure clear alone
       return [];
     case "sf.gate1-boss":
       return ["gate1_clear"];

@@ -3628,7 +3628,9 @@ const PT: Record<string, string> = {
   "path.cla_vs_ripple": "CLA vs ripple no Dispositivo Vivo: o que generate/propagate compra versus uma cadeia ripple pura, e o que ainda limita o período de clock?",
   "path.demorgan_push": "De Morgan no Dispositivo Vivo: reescreva NOT(A OR B) só com AND/NOT, e nomeie por que empurrar bolhas preserva a lei nas lâmpadas.",
   "path.karnaugh_group": "Agrupamento Karnaugh no Dispositivo Vivo: por que grupos devem ser potência de dois e adjacentes, e como isso vira um SOP mais simples?",
-  "path.branch_resolve": "Timing de resolve de branch no Dispositivo Vivo: quando o caminho taken é conhecido em relação ao decode, e que imposto de CPI resta num mispredict?"
+  "path.branch_resolve": "Timing de resolve de branch no Dispositivo Vivo: quando o caminho taken é conhecido em relação ao decode, e que imposto de CPI resta num mispredict?",
+  "path.branch_delay_cost": "Custo de delay de branch no Dispositivo Vivo: que trabalho se perde entre predizer e resolver, e como delay slot ou flush muda a história de CPI?",
+  "path.hold_short_path": "Caminho curto de hold no Dispositivo Vivo: por que um caminho rápido demais pode corromper o próximo flop, e qual atraso (t_cd / clk-to-q min) ajuda?"
 };
 
 export function quizPromptCopy(

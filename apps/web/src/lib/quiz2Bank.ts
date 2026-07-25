@@ -456,6 +456,24 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 3,
   },
 
+
+  {
+    domainId: "microarchitecture",
+    bankId: "path.branch_delay_cost",
+    prompt: "Branch delay cost on Living Device: what work is wasted between predict and resolve, and how does a delay slot or flush change the CPI story?",
+    keyPhrases: ["branch", "delay", "flush", "resolve", "cpi", "bubble", "predict"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.hold_short_path",
+    prompt: "Hold-time short path on Living Device: why can a too-fast path corrupt the next flop, and which delay (t_cd / min clk-to-q) helps?",
+    keyPhrases: ["hold", "short path", "contamination", "min delay", "clk-to-q", "corrupt"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+
 ];
 
 
