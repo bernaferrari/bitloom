@@ -7742,7 +7742,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.ham_sy",
     prompt: "Hamming syndrome on Living Device: S0∨S1. Name OR-reduce error flag.",
@@ -7750,7 +7750,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.secded",
     prompt: "SECDED on Living Device: SYN∧PZ. Name double-error detect pattern.",
@@ -7758,7 +7758,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.raid_p",
     prompt: "RAID parity on Living Device: D0⊕D1. Name XOR rebuild of missing disk.",
@@ -7766,7 +7766,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.setup_x",
     prompt: "Setup fix on Living Device: MARGIN∧LAUNCH. Name data-before-edge path.",
@@ -7774,7 +7774,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.eq_fd",
     prompt: "Eq fold on Living Device: E0∧E1. Name wide equality AND fold.",
@@ -7782,7 +7782,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.ssip",
     prompt: "SSIP on Living Device: SSIP∧SIE. Name supervisor software IPI unmask.",
@@ -7790,7 +7790,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.stip",
     prompt: "STIP on Living Device: STIP∧SIE. Name supervisor timer pending unmask.",
@@ -7798,11 +7798,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.mirror",
     prompt: "Mirror write on Living Device: WR∧BOTH. Name dual-copy commit.",
     keyPhrases: ["mirror", "raid1", "write", "both", "copy", "redundant", "commit"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.meip",
+    prompt: "MEIP on Living Device: MEIP∧MIE. Name machine external unmask.",
+    keyPhrases: ["meip", "machine", "external", "plic", "mie", "pending", "interrupt"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.mtip",
+    prompt: "MTIP on Living Device: MTIP∧MIE. Name machine timer unmask.",
+    keyPhrases: ["mtip", "machine", "timer", "mie", "mtimecmp", "pending", "clint"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.seip",
+    prompt: "SEIP on Living Device: SEIP∧SIE. Name supervisor external unmask.",
+    keyPhrases: ["seip", "supervisor", "external", "sie", "plic", "pending", "interrupt"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.mret_e",
+    prompt: "MRET on Living Device: MRET∧M. Name M-mode-only trap return.",
+    keyPhrases: ["mret", "privilege", "m-mode", "mepc", "mstatus", "return", "trap"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.clz_b",
+    prompt: "CLZ on Living Device: HI0∧LO0. Name hierarchical all-zero detect.",
+    keyPhrases: ["clz", "leading zeros", "count", "zero detect", "hierarchy", "bit", "normalize"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.csa",
+    prompt: "CSA on Living Device: XOR3+majority. Name 3:2 Wallace compress.",
+    keyPhrases: ["csa", "carry save", "wallace", "compress", "partial product", "multiplier", "majority"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.fclass",
+    prompt: "FClass on Living Device: EXP0∧FRAC0. Name IEEE zero class.",
+    keyPhrases: ["fclass", "float", "zero", "exponent", "fraction", "ieee", "classify"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.afifo_f",
+    prompt: "Async FIFO full on Living Device: WR∧FULL. Name full-side write drop.",
+    keyPhrases: ["async fifo", "full", "drop", "gray", "pointer", "clock domain", "write"],
     minPhrases: 3,
     difficulty: 2,
   }

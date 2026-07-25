@@ -4069,5 +4069,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.meip") {
+    return {
+      title: "MEIP machine external",
+      missionId,
+      goal: "IRQ = MEIP AND MIE",
+      place: "Machine external pending, still needs MIE · Living Device",
+      truth: "PLIC sets the bit · Living Device",
+      blurb: "Law: MEIP — machine external pending, still needs MIE on Living Device.",
+    };
+  }
+  if (missionId === "sf.mtip") {
+    return {
+      title: "MTIP machine timer",
+      missionId,
+      goal: "IRQ = MTIP AND MIE",
+      place: "Machine timer pending, still needs MIE · Living Device",
+      truth: "Sticky until compare moves · Living Device",
+      blurb: "Law: MTIP — machine timer pending, still needs MIE on Living Device.",
+    };
+  }
+  if (missionId === "sf.seip") {
+    return {
+      title: "SEIP supervisor external",
+      missionId,
+      goal: "IRQ = SEIP AND SIE",
+      place: "Supervisor external pending, still needs SIE · Living Device",
+      truth: "Differs from MEIP privilege · Living Device",
+      blurb: "Law: SEIP — supervisor external pending, still needs SIE on Living Device.",
+    };
+  }
+  if (missionId === "sf.mret-e") {
+    return {
+      title: "MRET mode enable",
+      missionId,
+      goal: "RET = MRET AND M",
+      place: "Return from trap only in M-mode · Living Device",
+      truth: "Illegal from U/S still traps · Living Device",
+      blurb: "Law: MRET — return from trap only in M-mode on Living Device.",
+    };
+  }
+  if (missionId === "sf.clz-b") {
+    return {
+      title: "CLZ both halves zero",
+      missionId,
+      goal: "Z = HI0 AND LO0",
+      place: "Both halves empty means the word is zero · Living Device",
+      truth: "CTZ is the bit-reverse twin · Living Device",
+      blurb: "Law: CLZ — both halves empty means the word is zero on Living Device.",
+    };
+  }
+  if (missionId === "sf.csa") {
+    return {
+      title: "Carry-save 3:2 compress",
+      missionId,
+      goal: "S = A XOR B XOR C; CO = majority",
+      place: "Compress 3 wires to 2 without waiting · Living Device",
+      truth: "Final CPA still finishes the add · Living Device",
+      blurb: "Law: CSA — compress 3 wires to 2 without waiting on Living Device.",
+    };
+  }
+  if (missionId === "sf.fclass") {
+    return {
+      title: "FP class zero",
+      missionId,
+      goal: "ZERO = EXP0 AND FRAC0",
+      place: "Empty exp and frac mean zero · Living Device",
+      truth: "Sign still splits +0/−0 · Living Device",
+      blurb: "Law: FClass zero — empty exp and frac mean zero on Living Device.",
+    };
+  }
+  if (missionId === "sf.afifo-f") {
+    return {
+      title: "Async FIFO full drop",
+      missionId,
+      goal: "DROP = WR AND FULL",
+      place: "Do not write the full side · Living Device",
+      truth: "Gray pointers cross domains · Living Device",
+      blurb: "Law: Async FIFO full — do not write the full side on Living Device.",
+    };
+  }
+
   return null;
 }

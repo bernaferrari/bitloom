@@ -4104,7 +4104,15 @@ const PT: Record<string, string> = {
   "path.eq_fd": "Eq fold no Dispositivo Vivo: E0∧E1. Nomeie fold AND de equality larga.",
   "path.ssip": "SSIP no Dispositivo Vivo: SSIP∧SIE. Nomeie unmask de IPI software supervisor.",
   "path.stip": "STIP no Dispositivo Vivo: STIP∧SIE. Nomeie unmask de timer supervisor pending.",
-  "path.mirror": "Write mirror no Dispositivo Vivo: WR∧BOTH. Nomeie commit de dual-copy."
+  "path.mirror": "Write mirror no Dispositivo Vivo: WR∧BOTH. Nomeie commit de dual-copy.",
+  "path.meip": "MEIP no Dispositivo Vivo: MEIP∧MIE. Nomeie unmask de external machine.",
+  "path.mtip": "MTIP no Dispositivo Vivo: MTIP∧MIE. Nomeie unmask de timer machine.",
+  "path.seip": "SEIP no Dispositivo Vivo: SEIP∧SIE. Nomeie unmask de external supervisor.",
+  "path.mret_e": "MRET no Dispositivo Vivo: MRET∧M. Nomeie return de trap so em M-mode.",
+  "path.clz_b": "CLZ no Dispositivo Vivo: HI0∧LO0. Nomeie detect hierarquico all-zero.",
+  "path.csa": "CSA no Dispositivo Vivo: XOR3+majority. Nomeie compress Wallace 3:2.",
+  "path.fclass": "FClass no Dispositivo Vivo: EXP0∧FRAC0. Nomeie class zero IEEE.",
+  "path.afifo_f": "Async FIFO full no Dispositivo Vivo: WR∧FULL. Nomeie drop de write no lado full."
 };
 
 

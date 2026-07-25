@@ -410,6 +410,14 @@ const EN: Record<string, string> = {
   "sf.ssip": "Build SSIP supervisor IPI · Living Device",
   "sf.stip": "Build STIP supervisor timer · Living Device",
   "sf.mirror": "Build mirror write both · Living Device",
+  "sf.meip": "Build MEIP machine external · Living Device",
+  "sf.mtip": "Build MTIP machine timer · Living Device",
+  "sf.seip": "Build SEIP supervisor external · Living Device",
+  "sf.mret-e": "Build MRET mode enable · Living Device",
+  "sf.clz-b": "Build CLZ both-halves zero · Living Device",
+  "sf.csa": "Build carry-save 3:2 · Living Device",
+  "sf.fclass": "Build FP class zero · Living Device",
+  "sf.afifo-f": "Build async FIFO full drop · Living Device",
 
 };
 
@@ -822,6 +830,14 @@ const PT: Record<string, string> = {
   "sf.ssip": "Monte IPI supervisor SSIP · Dispositivo Vivo",
   "sf.stip": "Monte timer supervisor STIP · Dispositivo Vivo",
   "sf.mirror": "Monte write mirror both · Dispositivo Vivo",
+  "sf.meip": "Monte MEIP external machine · Dispositivo Vivo",
+  "sf.mtip": "Monte MTIP timer machine · Dispositivo Vivo",
+  "sf.seip": "Monte SEIP external supervisor · Dispositivo Vivo",
+  "sf.mret-e": "Monte enable de modo MRET · Dispositivo Vivo",
+  "sf.clz-b": "Monte CLZ ambas metades zero · Dispositivo Vivo",
+  "sf.csa": "Monte carry-save 3:2 · Dispositivo Vivo",
+  "sf.fclass": "Monte FP class zero · Dispositivo Vivo",
+  "sf.afifo-f": "Monte drop full de async FIFO · Dispositivo Vivo",
 
 };
 
@@ -1251,6 +1267,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.ssip": "SSIP supervisor IPI",
   "sf.stip": "STIP supervisor timer",
   "sf.mirror": "Mirror write both",
+  "sf.meip": "MEIP machine external",
+  "sf.mtip": "MTIP machine timer",
+  "sf.seip": "SEIP supervisor external",
+  "sf.mret-e": "MRET mode enable",
+  "sf.clz-b": "CLZ both halves zero",
+  "sf.csa": "Carry-save 3:2 compress",
+  "sf.fclass": "FP class zero",
+  "sf.afifo-f": "Async FIFO full drop",
 
 };
 
@@ -1663,6 +1687,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.ssip": "IPI supervisor SSIP",
   "sf.stip": "Timer supervisor STIP",
   "sf.mirror": "Write mirror em ambos",
+  "sf.meip": "MEIP external machine",
+  "sf.mtip": "MTIP timer machine",
+  "sf.seip": "SEIP external supervisor",
+  "sf.mret-e": "Enable de modo MRET",
+  "sf.clz-b": "CLZ ambas metades zero",
+  "sf.csa": "Compress carry-save 3:2",
+  "sf.fclass": "FP class zero",
+  "sf.afifo-f": "Drop full de async FIFO",
 
 };
 

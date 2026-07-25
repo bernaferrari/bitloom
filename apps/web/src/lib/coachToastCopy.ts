@@ -524,7 +524,15 @@ const PT: Record<string, string> = {
   "Eq fold — EQ=E0∧E1 all byte-equals must hold · Living Device": "Eq fold — EQ=E0∧E1 todos equals de byte tem que segurar · Dispositivo Vivo",
   "SSIP — IRQ=SSIP∧SIE supervisor software IPI unmasked · Living Device": "SSIP — IRQ=SSIP∧SIE IPI software supervisor desmascarado · Dispositivo Vivo",
   "STIP — IRQ=STIP∧SIE supervisor timer pending unmasked · Living Device": "STIP — IRQ=STIP∧SIE timer supervisor pending desmascarado · Dispositivo Vivo",
-  "Mirror write — OK=WR∧BOTH both copies updated · Living Device": "Write mirror — OK=WR∧BOTH ambas copias atualizadas · Dispositivo Vivo"
+  "Mirror write — OK=WR∧BOTH both copies updated · Living Device": "Write mirror — OK=WR∧BOTH ambas copias atualizadas · Dispositivo Vivo",
+  "MEIP — IRQ=MEIP∧MIE machine external pending unmasked · Living Device": "MEIP — IRQ=MEIP∧MIE external machine pending desmascarado · Dispositivo Vivo",
+  "MTIP — IRQ=MTIP∧MIE machine timer pending unmasked · Living Device": "MTIP — IRQ=MTIP∧MIE timer machine pending desmascarado · Dispositivo Vivo",
+  "SEIP — IRQ=SEIP∧SIE supervisor external pending unmasked · Living Device": "SEIP — IRQ=SEIP∧SIE external supervisor pending desmascarado · Dispositivo Vivo",
+  "MRET — RET=MRET∧M return only in M-mode · Living Device": "MRET — RET=MRET∧M return so em M-mode · Dispositivo Vivo",
+  "CLZ bit — Z=HI0∧LO0 both halves leading-zero · Living Device": "Bit CLZ — Z=HI0∧LO0 ambas metades leading-zero · Dispositivo Vivo",
+  "CSA — S=A⊕B⊕C, CO=majority; Wallace compresses 3:2 · Living Device": "CSA — S=A⊕B⊕C, CO=majority; Wallace comprime 3:2 · Dispositivo Vivo",
+  "FClass zero — ZERO=EXP0∧FRAC0 both fields empty · Living Device": "FClass zero — ZERO=EXP0∧FRAC0 ambos campos vazios · Dispositivo Vivo",
+  "Async FIFO full — DROP=WR∧FULL write while full is lost · Living Device": "Async FIFO full — DROP=WR∧FULL write em full e perdido · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

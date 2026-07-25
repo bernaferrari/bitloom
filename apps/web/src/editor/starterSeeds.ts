@@ -1977,6 +1977,105 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "meip") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MEIP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MIE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "IRQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MEIP — IRQ=MEIP∧MIE machine external pending unmasked · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mtip") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MTIP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MIE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "IRQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MTIP — IRQ=MTIP∧MIE machine timer pending unmasked · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "seip") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SEIP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SIE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "IRQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SEIP — IRQ=SEIP∧SIE supervisor external pending unmasked · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mret-e") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MRET" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "M" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RET" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MRET — RET=MRET∧M return only in M-mode · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "clz-b") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HI0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LO0" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Z" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CLZ bit — Z=HI0∧LO0 both halves leading-zero · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "csa") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 220 }, { label: "B" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 300 }, { label: "C" });
+    placeComponent(binding, "C-LED", { x: 660, y: 180 }, { label: "S" });
+    placeComponent(binding, "C-LED", { x: 660, y: 280 }, { label: "CO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CSA — S=A⊕B⊕C, CO=majority; Wallace compresses 3:2 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fclass") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EXP0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FRAC0" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ZERO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("FClass zero — ZERO=EXP0∧FRAC0 both fields empty · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "afifo-f") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FULL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DROP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Async FIFO full — DROP=WR∧FULL write while full is lost · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

@@ -850,6 +850,19 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["bus_discipline"];
     case "sf.stip":
       return ["datapath_cartographer"];
+
+    case "sf.meip":
+    case "sf.seip":
+    case "sf.afifo-f":
+      return ["bus_discipline"];
+    case "sf.mtip":
+    case "sf.mret-e":
+      return ["datapath_cartographer"];
+    case "sf.clz-b":
+    case "sf.csa":
+      return ["adder_chain"];
+    case "sf.fclass":
+      return ["float_sense"];
 default:
       return [];
   }
