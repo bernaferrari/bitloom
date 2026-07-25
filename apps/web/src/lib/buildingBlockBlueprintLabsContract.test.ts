@@ -29,18 +29,21 @@ describe("building-block blueprint living labs", () => {
     }
     const bool = specialtyElectivesForWeakDomains(["boolean_algebra"], 3).map((l) => l.missionId);
     expect(bool.some((id) => id === "sf.priority-encoder" || id === "sf.mag-compare")).toBe(true);
-    const fsm = specialtyElectivesForWeakDomains(["fsm"], 2).map((l) => l.missionId);
+    const fsm = specialtyElectivesForWeakDomains(["fsm"], 3).map((l) => l.missionId);
     expect(fsm).toContain("sf.johnson-ring");
-    const abs = livingLabsForWeakDomains(["digital_abstraction"], 4).map((l) => l.missionId);
+    const abs = specialtyElectivesForWeakDomains(["digital_abstraction"], 3).map((l) => l.missionId);
     expect(abs).toContain("sf.schmitt-pull");
-    const ic = specialtyElectivesForWeakDomains(["interconnect"], 2).map((l) => l.missionId);
+    const ic = specialtyElectivesForWeakDomains(["interconnect"], 3).map((l) => l.missionId);
     expect(ic).toContain("sf.async-fifo");
-    const seq = specialtyElectivesForWeakDomains(["sequential_timing"], 2).map((l) => l.missionId);
+    const seq = specialtyElectivesForWeakDomains(["sequential_timing"], 3).map((l) => l.missionId);
     expect(seq).toContain("sf.timing-diagram");
-    const org = specialtyElectivesForWeakDomains(["computer_org"], 2).map((l) => l.missionId);
+    const org = specialtyElectivesForWeakDomains(["computer_org"], 3).map((l) => l.missionId);
     expect(org).toContain("sf.endian-align");
-    const micro = specialtyElectivesForWeakDomains(["microarchitecture"], 2).map((l) => l.missionId);
+    const micro = specialtyElectivesForWeakDomains(["microarchitecture"], 3).map((l) => l.missionId);
     expect(micro).toContain("sf.booth-float");
+    // stranger rebuild still surfaces living FSM peers beside electives
+    const fsmLive = livingLabsForWeakDomains(["fsm"], 5).map((l) => l.missionId);
+    expect(fsmLive.some((id) => /mutex|edge|gray|traffic|seq/.test(id))).toBe(true);
 
     expect(t("railHost.spineDone", "en")).toMatch(/^Law:/);
     expect(t("railHost.spineDone", "en")).toMatch(/Living Device|electives|architecture/i);
