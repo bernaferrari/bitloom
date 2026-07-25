@@ -1014,6 +1014,7 @@ try {
     "apps/web/src/lib/staDftCacheOrgPathContract.test.ts",
     "apps/web/src/lib/powerDftCacheSharePathContract.test.ts",
     "apps/web/src/lib/coreMitFaqCompactPathContract.test.ts",
+    "apps/web/src/lib/strangerFaqSharedFooterContract.test.ts",
     "apps/web/src/lib/mtbfIoArithPathContract.test.ts",
     "apps/web/src/lib/ffResetIoPathOnboardContract.test.ts",
     "apps/web/src/lib/cmosLatchClockMicroPathContract.test.ts",
