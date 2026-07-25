@@ -42,7 +42,7 @@ describe("Gate-2 transfer achievement + biased live path exam", () => {
     const ap = readFileSync(join(__dirname, "../editor/AssessmentPanel.tsx"), "utf8");
     expect(ap).toMatch(/gate2_transfer/);
     expect(ap).toMatch(/mode\(\) === "path"/);
-    expect(ap).toMatch(/unlockAchievement/);
+    expect(ap).toMatch(/publishAchievementUnlock|unlockAchievement/);
 
     let g2 = 0;
     let total = 0;

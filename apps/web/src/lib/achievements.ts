@@ -139,6 +139,27 @@ export function unlockAchievement(
   return { state: next, fresh: true };
 }
 
+/** Unlock + Steam queue + window event so Quiz/Studio surfaces can toast outside grantAchievement. */
+export function publishAchievementUnlock(id: AchievementId): boolean {
+  const prev = loadAchievements();
+  const { state, fresh } = unlockAchievement(prev, id);
+  if (!fresh) return false;
+  try {
+    void import("./steamBridge").then((m) => m.queueSteamUnlock(id)).catch(() => {});
+  } catch {
+    /* */
+  }
+  try {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("cs:achievement", { detail: { id } }));
+    }
+  } catch {
+    /* */
+  }
+  return true;
+}
+
+
 export function achievementById(id: AchievementId): Achievement | undefined {
   return ACHIEVEMENTS.find((a) => a.id === id);
 }

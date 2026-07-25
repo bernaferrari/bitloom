@@ -203,7 +203,8 @@ import {
   unlockAchievement,
   ACHIEVEMENTS,
   type AchievementId,
-  type AchievementState} from "../lib/achievements";
+  type AchievementState,
+} from "../lib/achievements";
 import { achievementCopy } from "../lib/achievementCopy";
 import { formatPlaytime, flushPlaySession, loadPlaytime, startPlaySession } from "../lib/playtime";
 import { t, availableLocales, configuredLocale, setLocale, type LocaleId } from "../lib/i18n";
@@ -1608,7 +1609,27 @@ function playFailPulse() {
       ]
         .join(" ")
         .toLowerCase();
-      return hay.includes(q);
+    
+
+  onMount(() => {
+    const onAch = (ev: Event) => {
+      const id = (ev as CustomEvent).detail?.id as AchievementId | undefined;
+      if (!id) return;
+      try {
+        const state = loadAchievements();
+        setAchievements(state);
+        const meta = achievementById(id);
+        const achFace = achievementCopy(id, localeId(), { title: meta?.title, blurb: meta?.blurb });
+        setAchToast({ id, title: achFace.title, blurb: achFace.blurb });
+        window.setTimeout(() => setAchToast((cur) => (cur?.id === id ? null : cur)), 3200);
+      } catch {
+        /* */
+      }
+    };
+    window.addEventListener("cs:achievement", onAch as EventListener);
+    onCleanup(() => window.removeEventListener("cs:achievement", onAch as EventListener));
+  });
+  return hay.includes(q);
     });
   });
   function versionsKey() {

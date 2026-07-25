@@ -13,6 +13,8 @@ import {
 import { timedGate2PathExam } from "../lib/quiz2Bank";
 import { markGate1StaticReady } from "../lib/campaignPaths";
 import { recordExamPass, loadExamRecord } from "../lib/examGate";
+import { publishAchievementUnlock, achievementById } from "../lib/achievements";
+import { achievementCopy } from "../lib/achievementCopy";
 import { READINESS, domainById } from "../lib/foundryCurriculum";
 import { domainCopy } from "../lib/foundryCopy";
 import { quizPromptCopy } from "../lib/quizCopy";
@@ -20,10 +22,12 @@ import { livingLabsForWeakDomains } from "../lib/domainLivingLabs";
 import {
   delayedReadyOrDebug,
   markDelayedComplete,
+  markPathDelayedComplete,
   msUntilDelayed,
   formatDelayedCountdown,
   delayedStatus,
 } from "../lib/delayedRetrieval";
+// path delay mark imported below if needed
 
 function humanizeDomain(id: string, locale: LocaleId = "en"): string {
   const d = domainById(id);
@@ -137,6 +141,7 @@ export function AssessmentPanel(props: {
   );
   const [closedTool, setClosedTool] = createSignal(mode() !== "practice");
   const [answers, setAnswers] = createSignal<Record<string, string>>(bootDraft?.answers ?? {});
+  const [pathAchToast, setPathAchToast] = createSignal<{ title: string; blurb: string } | null>(null);
   const [examSummary, setExamSummary] = createSignal<ReturnType<typeof scoreExamForm> | null>(null);
 
   function finalizeClosedTool(ans: Record<string, string>) {
@@ -167,11 +172,25 @@ export function AssessmentPanel(props: {
       }
       if (mode() === "path") {
         markGate1StaticReady();
-        void import("../lib/achievements")
-          .then((m) => {
-            m.unlockAchievement(m.loadAchievements(), "gate2_transfer");
-          })
-          .catch(() => {});
+        try {
+          markPathDelayedComplete();
+        } catch {
+          /* */
+        }
+        try {
+          const fresh = publishAchievementUnlock("gate2_transfer");
+          if (fresh) {
+            const meta = achievementById("gate2_transfer");
+            const face = achievementCopy("gate2_transfer", localeId(), {
+              title: meta?.title,
+              blurb: meta?.blurb,
+            });
+            setPathAchToast({ title: face.title, blurb: face.blurb });
+            window.setTimeout(() => setPathAchToast(null), 3600);
+          }
+        } catch {
+          /* */
+        }
       }
     }
     clearExamDraft();
@@ -458,7 +477,23 @@ return (
                       {t("quiz.readinessBadgeSaved", localeId())}
                     </div>
                   </Show>
-                  <div
+                  <Show when={pathAchToast()}>
+                  {(a) => (
+                    <div
+                      class="mb-2 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-2 text-[11px] leading-snug"
+                      data-path-ach-toast
+                      data-path-ach-toast-id="gate2_transfer"
+                    >
+                      <div class="font-700 text-amber-50" data-path-ach-toast-title>
+                        {a().title}
+                      </div>
+                      <div class="opacity-90" data-path-ach-toast-blurb>
+                        {a().blurb}
+                      </div>
+                    </div>
+                  )}
+                </Show>
+                <div
                     class="mt-2 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1.5 text-[10px] leading-snug"
                     data-exam-result-tip
                     data-exam-result-tip-pass={s().pass ? "1" : "0"}

@@ -44,7 +44,7 @@ export function recordExamPass(overall: number, domainScores?: Record<string, nu
   saveExamRecord(r);
   void import("./achievements")
     .then((m) => {
-      m.unlockAchievement(m.loadAchievements(), "exam_cleared");
+      m.publishAchievementUnlock("exam_cleared");
     })
     .catch(() => {});
   return r;
