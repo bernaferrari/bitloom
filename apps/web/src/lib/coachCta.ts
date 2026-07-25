@@ -277,6 +277,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.mealy-moore": "Mealy vs Moore",
   "sf.static-0-hazard": "Static-0 hazard",
   "sf.branch-predict": "Branch predict",
+"sf.priority-encoder": "Priority encoder",
+  "sf.mag-compare": "Magnitude compare",
+  "sf.johnson-ring": "Johnson and ring",
+  "sf.schmitt-pull": "Schmitt and pulls",
+  "sf.async-fifo": "Async FIFO pointers",
+  "sf.timing-diagram": "Timing diagram",
+  "sf.endian-align": "Endian and align",
+  "sf.booth-float": "Booth and float",
 
 };
 
@@ -359,6 +367,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.mealy-moore": "Mealy vs Moore",
   "sf.static-0-hazard": "Hazard static-0",
   "sf.branch-predict": "Preditor de desvio",
+"sf.priority-encoder": "Priority encoder",
+  "sf.mag-compare": "Comparador de magnitude",
+  "sf.johnson-ring": "Johnson e ring",
+  "sf.schmitt-pull": "Schmitt e pulls",
+  "sf.async-fifo": "Ponteiros async FIFO",
+  "sf.timing-diagram": "Diagrama de timing",
+  "sf.endian-align": "Endian e align",
+  "sf.booth-float": "Booth e float",
 
 };
 
