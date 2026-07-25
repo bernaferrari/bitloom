@@ -733,28 +733,44 @@ export function timedGate2PathExam(n = 20, seed = 1): QuizItem[] {
   const pool = mergePathExamPool(pathHeldOutQuiz());
   const target = Math.min(Math.max(1, n), pool.length);
   const rnd = mulberry32(seed >>> 0);
+  const gate2 = pool.filter((h) => h.id.startsWith("hold.path.gate2."));
+  const rest = pool.filter((h) => !h.id.startsWith("hold.path.gate2."));
+  // Shuffle both
+  const shuffle = (arr: QuizItem[]) => {
+    const a = arr.map((x) => ({ ...x }));
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [a[i], a[j]] = [a[j]!, a[i]!];
+    }
+    return a;
+  };
+  const g2 = shuffle(gate2);
+  const rs = shuffle(rest);
+  // Reserve ~40% of the form for Gate-2 transfer items when available
+  const g2Target = Math.min(g2.length, Math.max(4, Math.floor(target * 0.4)));
+  const picked: QuizItem[] = [];
+  const used = new Set<string>();
+  for (const item of g2) {
+    if (picked.length >= g2Target) break;
+    if (used.has(item.id)) continue;
+    used.add(item.id);
+    picked.push(item);
+  }
+  // Domain-balance the remainder from full pool (prefer rest, allow more gate2)
   const byDom = new Map<string, QuizItem[]>();
-  for (const h of pool) {
+  for (const h of shuffle(pool)) {
+    if (used.has(h.id)) continue;
     const arr = byDom.get(h.domainId) ?? [];
     arr.push(h);
     byDom.set(h.domainId, arr);
-  }
-  for (const [d, arr] of byDom) {
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1));
-      [arr[i], arr[j]] = [arr[j]!, arr[i]!];
-    }
-    byDom.set(d, arr);
   }
   const domains = [...byDom.keys()].sort();
   for (let i = domains.length - 1; i > 0; i--) {
     const j = Math.floor(rnd() * (i + 1));
     [domains[i], domains[j]] = [domains[j]!, domains[i]!];
   }
-  const picked: QuizItem[] = [];
-  const used = new Set<string>();
   let guard = 0;
-  while (picked.length < target && guard < target * domains.length + 8) {
+  while (picked.length < target && guard < target * domains.length + 12) {
     let progress = false;
     for (const d of domains) {
       if (picked.length >= target) break;
@@ -767,6 +783,13 @@ export function timedGate2PathExam(n = 20, seed = 1): QuizItem[] {
     }
     if (!progress) break;
     guard++;
+  }
+  // Final fill from leftover gate2/rest if short
+  for (const item of [...g2, ...rs]) {
+    if (picked.length >= target) break;
+    if (used.has(item.id)) continue;
+    used.add(item.id);
+    picked.push(item);
   }
   return picked.map((h) => ({ ...h }));
 }

@@ -19,6 +19,7 @@ const PT: Record<string, { title: string; blurb: string }> = {
   "exam_cleared": { title: "Exame limpo", blurb: "Passe o exame de retenção do Gate 1 no Dispositivo Vivo." },
   "ring_master": { title: "Batata quente", blurb: "Conclua o contador em anel no Dispositivo Vivo." },
   "path_walker": { title: "Escolha seu lutador", blurb: "Escolha um caminho de arquitetura no Dispositivo Vivo." },
+  "gate2_transfer": { title: "Transferência completa", blurb: "Passe o quiz de transferência de caminho Gate-2 no Dispositivo Vivo." },
   "adder_chain": { title: "Leve o vai-um", blurb: "Conclua a soma ripple de 2 bits no Dispositivo Vivo." },
   "counter_nibble": { title: "Clock do nibble", blurb: "Conclua o contador de 4 bits no Dispositivo Vivo." },
   "alu_muxer": { title: "Select de função", blurb: "Conclua o mux XOR/OR da ALU no Dispositivo Vivo." },

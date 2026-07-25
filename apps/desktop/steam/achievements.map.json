@@ -1,5 +1,5 @@
 {
-  "$schema_comment": "Map local Signal Foundry achievement ids \u2192 Steamworks API names. Fill steam_id after partner site setup.",
+  "$schema_comment": "Map local Signal Foundry achievement ids → Steamworks API names. Fill steam_id after partner site setup.",
   "appid": 0,
   "achievements": [
     {
@@ -206,6 +206,11 @@
       "local_id": "mealy_timing",
       "steam_api": "ACH_MEALY_TIMING",
       "display": "Output timing"
+    },
+    {
+      "local_id": "gate2_transfer",
+      "steam_api": "ACH_GATE2_TRANSFER",
+      "display": "Transfer complete"
     }
   ],
   "notes": [

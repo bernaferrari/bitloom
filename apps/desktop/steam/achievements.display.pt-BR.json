@@ -289,6 +289,13 @@
       "display_en": "Output timing",
       "display_pt_BR": "Timing de saída",
       "blurb_pt_BR": "Conclua a eletiva Mealy vs Moore no Dispositivo Vivo."
+    },
+    {
+      "local_id": "gate2_transfer",
+      "steam_api": "ACH_GATE2_TRANSFER",
+      "display_en": "Transfer complete",
+      "display_pt_BR": "Transferência completa",
+      "blurb_pt_BR": "Passe o quiz de transferência de caminho Gate-2 no Dispositivo Vivo."
     }
   ]
 }

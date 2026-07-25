@@ -167,6 +167,11 @@ export function AssessmentPanel(props: {
       }
       if (mode() === "path") {
         markGate1StaticReady();
+        void import("../lib/achievements")
+          .then((m) => {
+            m.unlockAchievement(m.loadAchievements(), "gate2_transfer");
+          })
+          .catch(() => {});
       }
     }
     clearExamDraft();

@@ -18,6 +18,7 @@ export type AchievementId =
   | "exam_cleared"
   | "ring_master"
   | "path_walker"
+  | "gate2_transfer"
   | "adder_chain"
   | "counter_nibble"
   | "alu_muxer"
@@ -68,6 +69,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "exam_cleared", title: "Exam cleared", blurb: "Pass the held-out Gate 1 exam on Living Device.", icon: "📜" },
   { id: "ring_master", title: "Hot potato", blurb: "Clear the ring counter on Living Device.", icon: "💍" },
   { id: "path_walker", title: "Choose your fighter", blurb: "Pick an architecture path on Living Device.", icon: "🗺" },
+  { id: "gate2_transfer", title: "Transfer complete", blurb: "Pass the Gate-2 path transfer quiz on Living Device.", icon: "📡" },
   { id: "adder_chain", title: "Carry the one", blurb: "Clear two-bit ripple add on Living Device.", icon: "➕" },
   { id: "counter_nibble", title: "Nibble clock", blurb: "Clear the 4-bit counter on Living Device.", icon: "⏱" },
   { id: "alu_muxer", title: "Function select", blurb: "Clear ALU XOR/OR mux on Living Device.", icon: "🎛" },

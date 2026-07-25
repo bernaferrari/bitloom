@@ -22,6 +22,7 @@ export const STEAM_ACHIEVEMENT_API: Partial<Record<AchievementId, string>> = {
   fsm_pulse: "ACH_FSM_PULSE",
   ring_master: "ACH_RING_MASTER",
   path_walker: "ACH_PATH_WALKER",
+  gate2_transfer: "ACH_GATE2_TRANSFER",
   width_nibble: "ACH_WIDTH4",
   width_byte: "ACH_WIDTH8",
   rv_explain: "ACH_RV_EXPLAIN",
