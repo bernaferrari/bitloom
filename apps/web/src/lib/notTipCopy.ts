@@ -2571,7 +2571,64 @@ const PT: Record<string, TipFields> = {
     blurb: "Lei: SPIE — trap salva SIE previo no Dispositivo Vivo.",
   },
   
-  "sf.vipt-a": {
+  
+  "sf.bht-t": {
+    title: "Predicao taken da BHT",
+    goal: "PRED = IDX AND TAKEN",
+    place: "Entrada taken indexada prediz taken · Dispositivo Vivo",
+    truth: "2-bit ainda satura · Dispositivo Vivo",
+    blurb: "Lei: BHT — entrada taken indexada prediz taken no Dispositivo Vivo.",
+  },
+  "sf.misp-r": {
+    title: "Flush de resolve de mispred",
+    goal: "FLUSH = RESOLVE AND WRONG",
+    place: "Resolucao errada flush younger · Dispositivo Vivo",
+    truth: "Freelist ainda restaura · Dispositivo Vivo",
+    blurb: "Lei: mispred resolve — resolucao errada flush younger no Dispositivo Vivo.",
+  },
+  "sf.stlf": {
+    title: "Forward store-to-load",
+    goal: "FWD = ADDR AND OLDER",
+    place: "Store older com match faz forward · Dispositivo Vivo",
+    truth: "Idade ainda ordena · Dispositivo Vivo",
+    blurb: "Lei: STLF — store older com match faz forward no Dispositivo Vivo.",
+  },
+  "sf.pfwd": {
+    title: "Stall de forward parcial",
+    goal: "STALL = OVERLAP AND PARTIAL",
+    place: "Overlap incompleto estola o load · Dispositivo Vivo",
+    truth: "Forward completo ainda vence · Dispositivo Vivo",
+    blurb: "Lei: partial fwd — overlap incompleto estola o load no Dispositivo Vivo.",
+  },
+  "sf.memdep": {
+    title: "Hold de dependencia de memoria",
+    goal: "DEP = LOAD AND STORE",
+    place: "Load espera possivel store older · Dispositivo Vivo",
+    truth: "Violacao ainda flusha · Dispositivo Vivo",
+    blurb: "Lei: mem dep — load espera possivel store older no Dispositivo Vivo.",
+  },
+  "sf.ldq-f": {
+    title: "Stall de LDQ cheia",
+    goal: "STALL = ALLOC AND FULL",
+    place: "Allocate contra fila cheia estola · Dispositivo Vivo",
+    truth: "Retire ainda libera · Dispositivo Vivo",
+    blurb: "Lei: LDQ full — allocate contra fila cheia estola no Dispositivo Vivo.",
+  },
+  "sf.preg": {
+    title: "Allocate de dest fisico",
+    goal: "PDEST = RENAME AND FREE",
+    place: "Rename mais reg livre aloca PDEST · Dispositivo Vivo",
+    truth: "Map table ainda atualiza · Dispositivo Vivo",
+    blurb: "Lei: phys reg — rename mais reg livre aloca PDEST no Dispositivo Vivo.",
+  },
+  "sf.fl-rec": {
+    title: "Recycle da freelist",
+    goal: "FREE = RETIRE AND OLD",
+    place: "Retire libera o fisico old · Dispositivo Vivo",
+    truth: "Mispred ainda restaura · Dispositivo Vivo",
+    blurb: "Lei: freelist — retire libera o fisico old no Dispositivo Vivo.",
+  },
+"sf.vipt-a": {
     title: "Alias synonym VIPT",
     goal: "ALIAS = VTAG AND PTAG",
     place: "Mesmo index, pagina diferente colide · Dispositivo Vivo",

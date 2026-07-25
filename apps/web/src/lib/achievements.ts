@@ -1227,6 +1227,18 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.pte-g":
     case "sf.excl-c":
       return ["layer_walker", "both_agree"];
+    case "sf.flist":
+      return ["path_walker", "both_agree"];
+
+    case "sf.bht-t":
+    case "sf.misp-r":
+    case "sf.stlf":
+    case "sf.pfwd":
+    case "sf.memdep":
+    case "sf.ldq-f":
+    case "sf.preg":
+    case "sf.fl-rec":
+      return ["path_walker", "both_agree"];
 default:
       return [];
   }

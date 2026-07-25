@@ -680,7 +680,15 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.axi-ar": {"prompt": "AXI AR: o que ARLEN ainda conta, por que ARSIZE ainda define width, e como RID ainda retorna no Dispositivo Vivo?", "hint": "AR = ARVALID AND ARREADY · Dispositivo Vivo."},
   "sf.spie": {"prompt": "SPIE: o que SRET ainda restaura, por que SIE ainda limpa, e como nested ainda empilha no Dispositivo Vivo?", "hint": "SAVE = TRAP AND SIE · Dispositivo Vivo."},
   
-  "sf.vipt-a": {"prompt": "VIPT alias: o que index ainda compartilha, por que tag fisica ainda checa, e como coloring ainda previne no Dispositivo Vivo?", "hint": "ALIAS = VTAG AND PTAG · Dispositivo Vivo."},
+  
+  "sf.bht-t": {"prompt": "BHT: o que 2-bit ainda satura, por que alias ainda thrasha, e como gshare ainda hasheia no Dispositivo Vivo?", "hint": "PRED = IDX AND TAKEN · Dispositivo Vivo."},
+  "sf.misp-r": {"prompt": "Mispred resolve: o que younger ainda morre, por que freelist ainda restaura, e como frontend ainda redireciona no Dispositivo Vivo?", "hint": "FLUSH = RESOLVE AND WRONG · Dispositivo Vivo."},
+  "sf.stlf": {"prompt": "STLF: o que size ainda bloqueia, por que idade ainda ordena, e como CAM ainda busca no Dispositivo Vivo?", "hint": "FWD = ADDR AND OLDER · Dispositivo Vivo."},
+  "sf.pfwd": {"prompt": "Partial fwd: o que forward completo ainda vence, por que byte enables ainda importam, e como replay ainda retenta no Dispositivo Vivo?", "hint": "STALL = OVERLAP AND PARTIAL · Dispositivo Vivo."},
+  "sf.memdep": {"prompt": "Mem dep: o que predictor ainda afrouxa, por que violacao ainda flusha, e como idade ainda ordena no Dispositivo Vivo?", "hint": "DEP = LOAD AND STORE · Dispositivo Vivo."},
+  "sf.ldq-f": {"prompt": "LDQ full: o que STQ ainda difere, por que backpressure ainda chega no rename, e como retire ainda libera no Dispositivo Vivo?", "hint": "STALL = ALLOC AND FULL · Dispositivo Vivo."},
+  "sf.preg": {"prompt": "Phys reg: o que map table ainda atualiza, por que freelist ainda esgota, e como width ainda multiplica no Dispositivo Vivo?", "hint": "PDEST = RENAME AND FREE · Dispositivo Vivo."},
+  "sf.fl-rec": {"prompt": "Freelist: o que mispred ainda restaura, por que free especulativo ainda espera, e como checkpoint ainda snapshot no Dispositivo Vivo?", "hint": "FREE = RETIRE AND OLD · Dispositivo Vivo."},"sf.vipt-a": {"prompt": "VIPT alias: o que index ainda compartilha, por que tag fisica ainda checa, e como coloring ainda previne no Dispositivo Vivo?", "hint": "ALIAS = VTAG AND PTAG · Dispositivo Vivo."},
   "sf.tlb-m": {"prompt": "TLB miss: o que hit ainda pula, por que refill ainda preenche, e como shootdown ainda raceia no Dispositivo Vivo?", "hint": "WALK = LOOKUP AND MISS · Dispositivo Vivo."},
   "sf.pg-flt": {"prompt": "Page fault: o que permissao ainda falha, por que handler ainda roda, e como resume ainda retenta no Dispositivo Vivo?", "hint": "FAULT = WALK AND BAD · Dispositivo Vivo."},
   "sf.fshare": {"prompt": "False share: o que true sharing ainda difere, por que padding ainda ajuda, e como MESI ainda thrasha no Dispositivo Vivo?", "hint": "BOUNCE = LINE AND CORE · Dispositivo Vivo."},

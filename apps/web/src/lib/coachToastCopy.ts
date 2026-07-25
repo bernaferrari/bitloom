@@ -804,7 +804,15 @@ const PT: Record<string, string> = {
   "Fill buffer — FILL=MISS∧SLOT allocate fill buffer entry · Living Device": "Fill buffer — FILL=MISS∧SLOT aloca entrada de fill buffer · Dispositivo Vivo",
   "Write allocate — ALLOC=STORE∧MISS miss allocates on store · Living Device": "Write allocate — ALLOC=STORE∧MISS miss aloca em store · Dispositivo Vivo",
   "PTE G — KEEP=GLOBAL∧SFENCE global survives ASID flush · Living Device": "PTE G — KEEP=GLOBAL∧SFENCE global sobrevive flush ASID · Dispositivo Vivo",
-  "Exclusive cache — EXCL=L1∧L2 line not in both levels · Living Device": "Exclusive cache — EXCL=L1∧L2 linha nao nos dois niveis · Dispositivo Vivo"
+  "Exclusive cache — EXCL=L1∧L2 line not in both levels · Living Device": "Exclusive cache — EXCL=L1∧L2 linha nao nos dois niveis · Dispositivo Vivo",
+  "BHT taken — PRED=IDX∧TAKEN table predicts taken · Living Device": "BHT taken — PRED=IDX∧TAKEN tabela prediz taken · Dispositivo Vivo",
+  "Mispred resolve — FLUSH=RESOLVE∧WRONG squash younger · Living Device": "Mispred resolve — FLUSH=RESOLVE∧WRONG squash younger · Dispositivo Vivo",
+  "STLF — FWD=ADDR∧OLDER store-to-load forward · Living Device": "STLF — FWD=ADDR∧OLDER forward store-to-load · Dispositivo Vivo",
+  "Partial fwd — STALL=OVERLAP∧PARTIAL incomplete forward stalls · Living Device": "Partial fwd — STALL=OVERLAP∧PARTIAL forward incompleto estola · Dispositivo Vivo",
+  "Mem dep — DEP=LOAD∧STORE ambiguous dependence holds · Living Device": "Mem dep — DEP=LOAD∧STORE dependencia ambigua segura · Dispositivo Vivo",
+  "LDQ full — STALL=ALLOC∧FULL load queue full stalls · Living Device": "LDQ full — STALL=ALLOC∧FULL fila de load cheia estola · Dispositivo Vivo",
+  "Phys reg — PDEST=RENAME∧FREE allocate physical dest · Living Device": "Phys reg — PDEST=RENAME∧FREE aloca dest fisico · Dispositivo Vivo",
+  "Freelist — FREE=RETIRE∧OLD recycle old physical · Living Device": "Freelist — FREE=RETIRE∧OLD recicla fisico old · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

@@ -5380,6 +5380,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "bht-t") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IDX" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TAKEN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PRED" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BHT taken — PRED=IDX∧TAKEN table predicts taken · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "misp-r") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RESOLVE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WRONG" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FLUSH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Mispred resolve — FLUSH=RESOLVE∧WRONG squash younger · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stlf") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ADDR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OLDER" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FWD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("STLF — FWD=ADDR∧OLDER store-to-load forward · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pfwd") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OVERLAP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PARTIAL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Partial fwd — STALL=OVERLAP∧PARTIAL incomplete forward stalls · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "memdep") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LOAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "STORE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DEP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Mem dep — DEP=LOAD∧STORE ambiguous dependence holds · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ldq-f") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ALLOC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FULL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LDQ full — STALL=ALLOC∧FULL load queue full stalls · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "preg") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RENAME" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FREE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PDEST" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Phys reg — PDEST=RENAME∧FREE allocate physical dest · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fl-rec") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RETIRE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OLD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FREE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Freelist — FREE=RETIRE∧OLD recycle old physical · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

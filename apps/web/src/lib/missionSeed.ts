@@ -540,6 +540,14 @@ const KNOWN = [
   "walloc",
   "pte-g",
   "excl-c",
+  "bht-t",
+  "misp-r",
+  "stlf",
+  "pfwd",
+  "memdep",
+  "ldq-f",
+  "preg",
+  "fl-rec",
   "blank",
 ] as const;
 
@@ -547,6 +555,16 @@ export type MissionStarterSeed = (typeof KNOWN)[number] | StarterSpec["seed"];
 
 /** Id suffix → starter seed when mission.seed is absent. */
 const ALIAS: Record<string, MissionStarterSeed> = {
+  "fl-rec": "fl-rec",
+  "bht-t": "bht-t",
+  "misp-r": "misp-r",
+  "stlf": "stlf",
+  "pfwd": "pfwd",
+  "memdep": "memdep",
+  "ldq-f": "ldq-f",
+  "preg": "preg",
+  "flist": "flist",
+
   "fshare": "fshare",
   "fillb": "fillb",
   "walloc": "walloc",

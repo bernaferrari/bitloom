@@ -689,6 +689,14 @@ const EN: Record<string, string> = {
   "sf.walloc": "Build write-allocate on miss · Living Device",
   "sf.pte-g": "Build PTE global survives flush · Living Device",
   "sf.excl-c": "Build exclusive L1/L2 line · Living Device",
+  "sf.bht-t": "Build BHT taken predict · Living Device",
+  "sf.misp-r": "Build mispredict resolve flush · Living Device",
+  "sf.stlf": "Build store-to-load forward · Living Device",
+  "sf.pfwd": "Build partial forward stall · Living Device",
+  "sf.memdep": "Build memory dependence hold · Living Device",
+  "sf.ldq-f": "Build LDQ full alloc stall · Living Device",
+  "sf.preg": "Build physical dest allocate · Living Device",
+  "sf.fl-rec": "Build freelist recycle old · Living Device",
 
 };
 
@@ -1380,6 +1388,14 @@ const PT: Record<string, string> = {
   "sf.walloc": "Monte write-allocate em miss · Dispositivo Vivo",
   "sf.pte-g": "Monte PTE global sobrevivendo flush · Dispositivo Vivo",
   "sf.excl-c": "Monte linha exclusiva L1/L2 · Dispositivo Vivo",
+  "sf.bht-t": "Monte predicao taken da BHT · Dispositivo Vivo",
+  "sf.misp-r": "Monte flush de resolve de mispred · Dispositivo Vivo",
+  "sf.stlf": "Monte forward store-to-load · Dispositivo Vivo",
+  "sf.pfwd": "Monte stall de forward parcial · Dispositivo Vivo",
+  "sf.memdep": "Monte hold de dependencia de memoria · Dispositivo Vivo",
+  "sf.ldq-f": "Monte stall de LDQ cheia · Dispositivo Vivo",
+  "sf.preg": "Monte allocate de dest fisico · Dispositivo Vivo",
+  "sf.fl-rec": "Monte recycle da freelist · Dispositivo Vivo",
 
 };
 
@@ -2088,6 +2104,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.walloc": "Write-allocate on miss",
   "sf.pte-g": "PTE global survives flush",
   "sf.excl-c": "Exclusive L1/L2 line",
+  "sf.bht-t": "BHT taken predict",
+  "sf.misp-r": "Mispredict resolve flush",
+  "sf.stlf": "Store-to-load forward",
+  "sf.pfwd": "Partial forward stall",
+  "sf.memdep": "Memory dependence hold",
+  "sf.ldq-f": "LDQ full alloc stall",
+  "sf.preg": "Physical dest allocate",
+  "sf.fl-rec": "Freelist recycle old",
 
 };
 
@@ -2779,6 +2803,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.walloc": "Write-allocate em miss",
   "sf.pte-g": "PTE global sobrevive flush",
   "sf.excl-c": "Linha exclusiva L1/L2",
+  "sf.bht-t": "Predicao taken da BHT",
+  "sf.misp-r": "Flush de resolve de mispred",
+  "sf.stlf": "Forward store-to-load",
+  "sf.pfwd": "Stall de forward parcial",
+  "sf.memdep": "Hold de dependencia de memoria",
+  "sf.ldq-f": "Stall de LDQ cheia",
+  "sf.preg": "Allocate de dest fisico",
+  "sf.fl-rec": "Recycle da freelist",
 
 };
 

@@ -6895,5 +6895,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.bht-t") {
+    return {
+      title: "BHT taken predict",
+      missionId,
+      goal: "PRED = IDX AND TAKEN",
+      place: "Indexed taken entry predicts taken · Living Device",
+      truth: "2-bit still saturates · Living Device",
+      blurb: "Law: BHT — indexed taken entry predicts taken on Living Device.",
+    };
+  }
+  if (missionId === "sf.misp-r") {
+    return {
+      title: "Mispredict resolve flush",
+      missionId,
+      goal: "FLUSH = RESOLVE AND WRONG",
+      place: "Wrong resolution flushes younger · Living Device",
+      truth: "Freelist still restores · Living Device",
+      blurb: "Law: Mispred resolve — wrong resolution flushes younger on Living Device.",
+    };
+  }
+  if (missionId === "sf.stlf") {
+    return {
+      title: "Store-to-load forward",
+      missionId,
+      goal: "FWD = ADDR AND OLDER",
+      place: "Matching older store forwards · Living Device",
+      truth: "Age still orders · Living Device",
+      blurb: "Law: STLF — matching older store forwards on Living Device.",
+    };
+  }
+  if (missionId === "sf.pfwd") {
+    return {
+      title: "Partial forward stall",
+      missionId,
+      goal: "STALL = OVERLAP AND PARTIAL",
+      place: "Incomplete overlap stalls the load · Living Device",
+      truth: "Full forward still wins · Living Device",
+      blurb: "Law: Partial fwd — incomplete overlap stalls the load on Living Device.",
+    };
+  }
+  if (missionId === "sf.memdep") {
+    return {
+      title: "Memory dependence hold",
+      missionId,
+      goal: "DEP = LOAD AND STORE",
+      place: "Load waits on possible older store · Living Device",
+      truth: "Violation still flushes · Living Device",
+      blurb: "Law: Mem dep — load waits on possible older store on Living Device.",
+    };
+  }
+  if (missionId === "sf.ldq-f") {
+    return {
+      title: "LDQ full alloc stall",
+      missionId,
+      goal: "STALL = ALLOC AND FULL",
+      place: "Allocate against full queue stalls · Living Device",
+      truth: "Retire still frees · Living Device",
+      blurb: "Law: LDQ full — allocate against full queue stalls on Living Device.",
+    };
+  }
+  if (missionId === "sf.preg") {
+    return {
+      title: "Physical dest allocate",
+      missionId,
+      goal: "PDEST = RENAME AND FREE",
+      place: "Rename plus free reg allocates PDEST · Living Device",
+      truth: "Map table still updates · Living Device",
+      blurb: "Law: Phys reg — rename plus free reg allocates PDEST on Living Device.",
+    };
+  }
+  if (missionId === "sf.fl-rec") {
+    return {
+      title: "Freelist recycle old",
+      missionId,
+      goal: "FREE = RETIRE AND OLD",
+      place: "Retire frees the old physical · Living Device",
+      truth: "Mispredict still restores · Living Device",
+      blurb: "Law: Freelist — retire frees the old physical on Living Device.",
+    };
+  }
+
   return null;
 }

@@ -4035,7 +4035,14 @@ const PT: Record<string, string> = {
   "path.unreach": "Unreach no Dispositivo Vivo: ENC∧NREACH. Nomeie encoding nunca entrado.",
 
   "path.vipt_a": "VIPT alias no Dispositivo Vivo: VTAG∧PTAG. Nomeie mesmo index pagina diferente.",
-  "path.tlb_m": "TLB miss no Dispositivo Vivo: LOOKUP∧MISS. Nomeie walk iniciando no miss.",
+
+  "path.bht_t": "BHT no Dispositivo Vivo: IDX∧TAKEN. Nomeie tabela predizendo taken.",
+  "path.misp_r": "Mispred resolve no Dispositivo Vivo: RESOLVE∧WRONG. Nomeie flush younger.",
+  "path.stlf": "STLF no Dispositivo Vivo: ADDR∧OLDER. Nomeie forward store-to-load.",
+  "path.pfwd": "Partial fwd no Dispositivo Vivo: OVERLAP∧PARTIAL. Nomeie stall de forward incompleto.",
+  "path.memdep": "Mem dep no Dispositivo Vivo: LOAD∧STORE. Nomeie hold de dependencia ambigua.",
+  "path.ldq_f": "LDQ full no Dispositivo Vivo: ALLOC∧FULL. Nomeie stall de fila de load cheia.",
+  "path.preg": "Phys reg no Dispositivo Vivo: RENAME∧FREE. Nomeie allocate de dest fisico.",  "path.tlb_m": "TLB miss no Dispositivo Vivo: LOOKUP∧MISS. Nomeie walk iniciando no miss.",
   "path.pg_flt": "Page fault no Dispositivo Vivo: WALK∧BAD. Nomeie trap em PTE ruim.",
   "path.fshare": "False share no Dispositivo Vivo: LINE∧CORE. Nomeie bounce mesma linha words diferentes.",
   "path.fillb": "Fill buffer no Dispositivo Vivo: MISS∧SLOT. Nomeie allocate de fill entry.",
