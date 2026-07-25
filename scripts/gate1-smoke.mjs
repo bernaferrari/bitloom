@@ -626,6 +626,7 @@ const tests = [
   "src/lib/archExceptionMmPathContract.test.ts",
   "src/lib/faqCatalogCollapseMicroPathContract.test.ts",
   "src/lib/gate2CatalogUiSocPathContract.test.ts",
+  "src/lib/pcieSerdesPlatformPathContract.test.ts",
   "src/lib/microarchPathDepthContract.test.ts",
   "src/lib/oooPathStoreFaqContract.test.ts",
   "src/lib/ilpSimdAtomicPathFaqContract.test.ts",

@@ -4149,7 +4149,23 @@ const PT: Record<string, string> = {
   "path.useful_skew_mcp": "Useful skew / multi-cycle path no Dispositivo Vivo: como skew intencional ou exceções MCP pegam tempo emprestado, e o que hold/min-delay ainda proíbe na mesma borda?",
   "path.clock_uncertainty_budget": "Budget de clock uncertainty no Dispositivo Vivo: quais termos de jitter/skew/margin encolhem setup slack, e por que STA ainda adiciona uncertainty depois de CRPR?",
   "path.sar_pipeline_adc": "ADC SAR / pipeline no Dispositivo Vivo: como SAR binary-search troca latência por área vs estágios pipelined, e o que amplificação de residue ainda precisa?",
-  "path.esd_latchup": "ESD / latchup no Dispositivo Vivo: como clamp diodes e guard rings protegem pads, e o que SCR parasitário ainda dispara sob corrente de substrate?"
+  "path.esd_latchup": "ESD / latchup no Dispositivo Vivo: como clamp diodes e guard rings protegem pads, e o que SCR parasitário ainda dispara sob corrente de substrate?",
+  "path.pcie_tlp_dllp": "TLP/DLLP PCIe no Dispositivo Vivo: qual camada dona de headers de transaction vs crédito data-link ACK/NAK, e o que replay ainda recupera?",
+  "path.axis_stream_backpressure": "Backpressure de stream AXIS no Dispositivo Vivo: como o handshake tValid/tReady stall beats sem dropar, e o que tLast ainda marca?",
+  "path.voq_cut_through": "VOQ / cut-through no Dispositivo Vivo: como virtual output queues lutam contra HOL blocking, e quando cut-through vence latência store-and-forward?",
+  "path.ffe_dfe_ctle": "FFE/DFE/CTLE no Dispositivo Vivo: como FIR de TX e EQ continuous-time/decision feedback de RX abrem o eye de um SerDes, e o que PAM4 ainda aperta?",
+  "path.rs_fec_ethernet": "RS-FEC / FCS Ethernet no Dispositivo Vivo: o que Reed-Solomon compra em links high-loss, e o que CRC/FCS ainda detecta depois do decode?",
+  "path.rdma_roce_tso": "RDMA/RoCE / TSO no Dispositivo Vivo: como kernel bypass e large-send offload cortam CPU, e o que retransmissão ainda precisa da stack?",
+  "path.nvme_sq_cq": "SQ/CQ NVMe no Dispositivo Vivo: como filas de submission/completion emparelham doorbells com MSI-X, e o que a profundidade da fila ainda limita de I/O outstanding?",
+  "path.virtio_sr_iov": "virtio / SR-IOV no Dispositivo Vivo: como virtqueues abstraem devices para guests, e o que multiplexação de VF ainda precisa do PF?",
+  "path.smmu_gic_msix": "SMMU / GIC / MSI-X no Dispositivo Vivo: como um IOMMU + interrupt controller + vetores message-signaled completam um path de device em SoCs classe ARM?",
+  "path.release_acquire_seqcst": "Release/acquire vs seq_cst no Dispositivo Vivo: quais reorderings cada memory order permite, e quando um fence completo ainda é exigido?",
+  "path.uop_cache_lsd": "uop cache / LSD no Dispositivo Vivo: como um decoded-uop cache ou loop-stream detector pula o decoder legacy, e o que capacity misses ainda fazem fallback?",
+  "path.branch_fusion_stack_engine": "Branch fusion / stack engine no Dispositivo Vivo: como jcc fusion e tracking de RSP cortam uops, e o que ainda quebra sob flags ou calls que modificam stack?",
+  "path.write_combining_lfb": "Write-combining / LFB no Dispositivo Vivo: como buffers WC e line-fill coalescem tráfego, e que ordering ainda drena antes de um fence?",
+  "path.flit_credit_state": "FSM de crédito de flit no Dispositivo Vivo: como contagens de crédito por VC gateiam launch de flit, e que leak off-by-one de crédito ainda deadlocks um canal?",
+  "path.crc32_fcs_poly": "Polinômio CRC32/FCS no Dispositivo Vivo: por que FCS Ethernet usa um poly e check de remainder específicos, e que burst errors ele ainda pode perder vs RS-FEC?",
+  "path.checksum_offload_fold": "Fold de checksum offload no Dispositivo Vivo: como folding de one's-complement implementa checksums IP/TCP em HW, e o que pseudo-header ainda precisa da stack?"
 };
 
 export function quizPromptCopy(
