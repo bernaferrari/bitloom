@@ -3905,7 +3905,19 @@ const PT: Record<string, string> = {
   "path.finfet_gaa_backside": "FinFET / GAA / backside power no Dispositivo Vivo: o que devices fin/nanosheet compram para controle de leakage, e por que backside power delivery libera roteamento front-side?",
   "path.si_crosstalk_delay": "Delay de crosstalk SI-aware no Dispositivo Vivo: como switching de aggressor muda delay/ruído da vítima, e o que spacing/shielding faz nas margens de STA?",
   "path.bridging_fault": "Fault bridging no Dispositivo Vivo: como um short entre nets difere de stuck-at, e que comportamento wired-AND/OR o ATPG deve considerar?",
-  "path.async_fifo_gray": "Ponteiros Gray de async FIFO no Dispositivo Vivo: por que ponteiros read/write Gray cruzam domínios de clock com segurança, e o que full/empty ainda raceia sem sync?"
+  "path.async_fifo_gray": "Ponteiros Gray de async FIFO no Dispositivo Vivo: por que ponteiros read/write Gray cruzam domínios de clock com segurança, e o que full/empty ainda raceia sem sync?",
+  "path.reed_muller": "Reed–Muller / XOR-SOP no Dispositivo Vivo: como uma forma Reed–Muller de polaridade positiva usa só AND/XOR, e quando isso vence um cover SOP convencional?",
+  "path.bdd_ordering": "Ordenação de variáveis BDD no Dispositivo Vivo: por que ordens ruins explodem o tamanho do diagrama, e o que uma boa ordem faz para compartilhar subgrafos isomorfos?",
+  "path.unate_covering": "Unate covering no Dispositivo Vivo: como tabelas de prime implicants reduzem a um set-cover unate, e o que o branching faz quando não resta prime essencial?",
+  "path.consensus_theorem": "Teorema do consenso no Dispositivo Vivo: como xy + x'z implica consenso yz, e como isso remove hazards static-1 num cover?",
+  "path.unit_interval_ber": "Unit interval / BER floor no Dispositivo Vivo: o que é um UI num link serial, e como um BER floor difere de uma curva bathtub inclinada?",
+  "path.vmin_shmoo": "Vmin / shmoo no Dispositivo Vivo: o que um shmoo tensão-frequência mostra sobre guardband, e por que paredes de Vmin aparecem antes de fail funcional duro?",
+  "path.transition_path_delay_fault": "Fault transition vs path-delay no Dispositivo Vivo: como slow-to-rise/fall num gate difere de path-delay ao longo de uma cadeia, e que padrões at-speed miram?",
+  "path.mesif_token": "MESIF / token coherence no Dispositivo Vivo: o que o estado Forward adiciona além de MESI, e como contagem de tokens pode substituir snoops broadcast?",
+  "path.nvlink_scaleup": "Scale-up classe NVLink no Dispositivo Vivo: o que um fabric GPU/acelerador de alta bandwidth compra versus PCIe, e que custo coerência/ordenação ainda tem?",
+  "path.plesiochronous_link": "Link plesiochronous no Dispositivo Vivo: como clocks independentes quase iguais derivam, e o que buffering elástico absorve sem PLL compartilhado?",
+  "path.fext_next": "FEXT / NEXT no Dispositivo Vivo: como crosstalk far-end versus near-end acopla diferente em pares diferenciais, e o que spacing/shielding corta em cada um?",
+  "path.cfet_self_heat": "CFET / self-heat no Dispositivo Vivo: o que stacking complementary FET compra para densidade, e por que self-heating ainda derata mobility/timing?"
 };
 
 export function quizPromptCopy(

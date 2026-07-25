@@ -3,7 +3,7 @@ import { SIGNAL_FOUNDRY, type ChallengeCapsule } from "./foundryCurriculum";
 
 /** Preferred living (or blueprint) labs when a domain shows weak on exam. */
 const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
-  boolean_algebra: ["sf.or-cover", "sf.and", "sf.gate1-boss", "sf.cmos-nand", "sf.blink", "sf.mux21", "sf.half-add", "sf.full-add", "sf.static-hazard", "sf.kmap2", "sf.dynamic-hazard", "sf.static-0-hazard", "sf.pla-sop"],
+  boolean_algebra: ["sf.or-cover", "sf.and", "sf.gate1-boss", "sf.cmos-nand", "sf.blink", "sf.mux21", "sf.half-add", "sf.full-add", "sf.static-hazard", "sf.kmap2", "sf.dynamic-hazard", "sf.static-0-hazard", "sf.pla-sop", "sf.code-and"],
   digital_abstraction: ["sf.tri-state", "sf.open-drain", "sf.noise-fanout", "sf.voltage", "sf.or-static", "sf.timing-delay", "sf.cmos-inv", "sf.static-hazard", "sf.handshake", "sf.ready-valid", "sf.meta-sync"],
   cmos: ["sf.cmos-inv", "sf.cmos-nand", "sf.voltage", "sf.noise-fanout", "sf.open-drain", "sf.timing-delay", "sf.static-hazard", "sf.dynamic-hazard", "sf.or-static", "sf.tri-state", "sf.and"],
   combinational_hdl: ["sf.code-and", "sf.add2", "sf.rom-lut", "sf.mux21", "sf.alu-bit", "sf.kmap2", "sf.pla-sop", "sf.cmos-nand", "sf.full-add", "sf.half-add", "sf.or-cover"],
@@ -18,7 +18,7 @@ const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
 
 /** Closed-tool specialty electives when path/exam domains are weak (not a second wall). */
 const DOMAIN_SPECIALTY_ELECTIVES: Record<string, string[]> = {
-  boolean_algebra: ["sf.static-hazard", "sf.dynamic-hazard", "sf.static-0-hazard", "sf.cmos-nand", "sf.kmap2", "sf.pla-sop"],
+  boolean_algebra: ["sf.static-hazard", "sf.dynamic-hazard", "sf.static-0-hazard", "sf.cmos-nand", "sf.kmap2", "sf.pla-sop", "sf.or-cover"],
   digital_abstraction: ["sf.tri-state", "sf.open-drain", "sf.noise-fanout", "sf.voltage", "sf.timing-delay"],
   cmos: ["sf.cmos-inv", "sf.cmos-nand", "sf.noise-fanout", "sf.static-hazard", "sf.dynamic-hazard"],
   combinational_hdl: ["sf.kmap2", "sf.pla-sop", "sf.cmos-nand", "sf.alu-bit", "sf.code-and"],
