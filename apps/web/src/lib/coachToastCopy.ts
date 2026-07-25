@@ -812,7 +812,15 @@ const PT: Record<string, string> = {
   "Mem dep — DEP=LOAD∧STORE ambiguous dependence holds · Living Device": "Mem dep — DEP=LOAD∧STORE dependencia ambigua segura · Dispositivo Vivo",
   "LDQ full — STALL=ALLOC∧FULL load queue full stalls · Living Device": "LDQ full — STALL=ALLOC∧FULL fila de load cheia estola · Dispositivo Vivo",
   "Phys reg — PDEST=RENAME∧FREE allocate physical dest · Living Device": "Phys reg — PDEST=RENAME∧FREE aloca dest fisico · Dispositivo Vivo",
-  "Freelist — FREE=RETIRE∧OLD recycle old physical · Living Device": "Freelist — FREE=RETIRE∧OLD recicla fisico old · Dispositivo Vivo"
+  "Freelist — FREE=RETIRE∧OLD recycle old physical · Living Device": "Freelist — FREE=RETIRE∧OLD recicla fisico old · Dispositivo Vivo",
+  "Exclusive OK — OK=EXCL∧MATCH exclusive store succeeds · Living Device": "Exclusive OK — OK=EXCL∧MATCH store exclusive sucede · Dispositivo Vivo",
+  "Exclusive fail — FAIL=EXCL∧LOST reservation lost fails · Living Device": "Exclusive fail — FAIL=EXCL∧LOST reservation perdida falha · Dispositivo Vivo",
+  "AxUSER — PASS=USER∧VALID sideband rides the beat · Living Device": "AxUSER — PASS=USER∧VALID sideband anda no beat · Dispositivo Vivo",
+  "Beat gap — BUBBLE=GAP∧BURST idle beat inside burst · Living Device": "Beat gap — BUBBLE=GAP∧BURST beat idle no burst · Dispositivo Vivo",
+  "AXI ATOP — ATOMIC=ATOP∧AW atomic write channel · Living Device": "AXI ATOP — ATOMIC=ATOP∧AW write atomico no canal · Dispositivo Vivo",
+  "Round-robin — GRANT=REQ∧TURN fair grant on turn · Living Device": "Round-robin — GRANT=REQ∧TURN grant fair no turno · Dispositivo Vivo",
+  "Weighted RR — GRANT=REQ∧WEIGHT weight wins slot · Living Device": "Weighted RR — GRANT=REQ∧WEIGHT weight ganha o slot · Dispositivo Vivo",
+  "Priority age — WIN=PRI∧AGE aged priority wins · Living Device": "Priority age — WIN=PRI∧AGE priority envelhecida ganha · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

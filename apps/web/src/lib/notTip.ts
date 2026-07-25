@@ -6976,5 +6976,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.ex-ok") {
+    return {
+      title: "Exclusive store success",
+      missionId,
+      goal: "OK = EXCL AND MATCH",
+      place: "Matching reservation succeeds · Living Device",
+      truth: "Lost still fails · Living Device",
+      blurb: "Law: Exclusive OK — matching reservation succeeds on Living Device.",
+    };
+  }
+  if (missionId === "sf.ex-fail") {
+    return {
+      title: "Exclusive reservation lost",
+      missionId,
+      goal: "FAIL = EXCL AND LOST",
+      place: "Lost reservation fails the store · Living Device",
+      truth: "Snoop still clears · Living Device",
+      blurb: "Law: Exclusive fail — lost reservation fails the store on Living Device.",
+    };
+  }
+  if (missionId === "sf.axuser") {
+    return {
+      title: "AxUSER sideband pass",
+      missionId,
+      goal: "PASS = USER AND VALID",
+      place: "Sideband rides a valid beat · Living Device",
+      truth: "Slaves still may ignore · Living Device",
+      blurb: "Law: AxUSER — sideband rides a valid beat on Living Device.",
+    };
+  }
+  if (missionId === "sf.beat-g") {
+    return {
+      title: "Burst beat gap bubble",
+      missionId,
+      goal: "BUBBLE = GAP AND BURST",
+      place: "Idle beat inside an open burst · Living Device",
+      truth: "Backpressure still inserts · Living Device",
+      blurb: "Law: Beat gap — idle beat inside an open burst on Living Device.",
+    };
+  }
+  if (missionId === "sf.atop") {
+    return {
+      title: "AXI ATOP atomic write",
+      missionId,
+      goal: "ATOMIC = ATOP AND AW",
+      place: "Atomic op rides the AW beat · Living Device",
+      truth: "Exclusive still differs · Living Device",
+      blurb: "Law: ATOP — atomic op rides the AW beat on Living Device.",
+    };
+  }
+  if (missionId === "sf.rr-g") {
+    return {
+      title: "Round-robin fair grant",
+      missionId,
+      goal: "GRANT = REQ AND TURN",
+      place: "Request on turn gets the grant · Living Device",
+      truth: "Starvation still avoids · Living Device",
+      blurb: "Law: Round-robin — request on turn gets the grant on Living Device.",
+    };
+  }
+  if (missionId === "sf.wrr") {
+    return {
+      title: "Weighted round-robin grant",
+      missionId,
+      goal: "GRANT = REQ AND WEIGHT",
+      place: "Request with weight wins the slot · Living Device",
+      truth: "Quantum still refills · Living Device",
+      blurb: "Law: Weighted RR — request with weight wins the slot on Living Device.",
+    };
+  }
+  if (missionId === "sf.pri-age") {
+    return {
+      title: "Aged priority wins",
+      missionId,
+      goal: "WIN = PRI AND AGE",
+      place: "Aged priority wins arbitration · Living Device",
+      truth: "Static priority still stucks · Living Device",
+      blurb: "Law: Priority age — aged priority wins arbitration on Living Device.",
+    };
+  }
+
   return null;
 }

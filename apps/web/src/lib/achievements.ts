@@ -1239,6 +1239,18 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.preg":
     case "sf.fl-rec":
       return ["path_walker", "both_agree"];
+    case "sf.rr-arb":
+      return ["handshake_pro", "both_agree"];
+
+    case "sf.ex-ok":
+    case "sf.ex-fail":
+    case "sf.axuser":
+    case "sf.beat-g":
+    case "sf.atop":
+    case "sf.rr-g":
+    case "sf.wrr":
+    case "sf.pri-age":
+      return ["handshake_pro", "both_agree"];
 default:
       return [];
   }

@@ -5477,6 +5477,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "ex-ok") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EXCL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MATCH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Exclusive OK — OK=EXCL∧MATCH exclusive store succeeds · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ex-fail") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EXCL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FAIL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Exclusive fail — FAIL=EXCL∧LOST reservation lost fails · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "axuser") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "USER" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PASS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AxUSER — PASS=USER∧VALID sideband rides the beat · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "beat-g") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "GAP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BURST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BUBBLE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Beat gap — BUBBLE=GAP∧BURST idle beat inside burst · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "atop") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ATOP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "AW" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ATOMIC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AXI ATOP — ATOMIC=ATOP∧AW atomic write channel · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rr-g") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TURN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GRANT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Round-robin — GRANT=REQ∧TURN fair grant on turn · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wrr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WEIGHT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GRANT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Weighted RR — GRANT=REQ∧WEIGHT weight wins slot · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pri-age") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PRI" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "AGE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WIN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Priority age — WIN=PRI∧AGE aged priority wins · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

@@ -697,6 +697,14 @@ const EN: Record<string, string> = {
   "sf.ldq-f": "Build LDQ full alloc stall · Living Device",
   "sf.preg": "Build physical dest allocate · Living Device",
   "sf.fl-rec": "Build freelist recycle old · Living Device",
+  "sf.ex-ok": "Build exclusive store success · Living Device",
+  "sf.ex-fail": "Build exclusive reservation lost · Living Device",
+  "sf.axuser": "Build AxUSER sideband pass · Living Device",
+  "sf.beat-g": "Build burst beat gap bubble · Living Device",
+  "sf.atop": "Build AXI ATOP atomic write · Living Device",
+  "sf.wrr": "Build weighted round-robin grant · Living Device",
+  "sf.pri-age": "Build aged priority wins · Living Device",
+  "sf.rr-g": "Build round-robin fair grant · Living Device",
 
 };
 
@@ -1396,6 +1404,14 @@ const PT: Record<string, string> = {
   "sf.ldq-f": "Monte stall de LDQ cheia · Dispositivo Vivo",
   "sf.preg": "Monte allocate de dest fisico · Dispositivo Vivo",
   "sf.fl-rec": "Monte recycle da freelist · Dispositivo Vivo",
+  "sf.ex-ok": "Monte sucesso de store exclusive · Dispositivo Vivo",
+  "sf.ex-fail": "Monte falha de reservation exclusive · Dispositivo Vivo",
+  "sf.axuser": "Monte pass de sideband AxUSER · Dispositivo Vivo",
+  "sf.beat-g": "Monte bubble de gap em beat · Dispositivo Vivo",
+  "sf.atop": "Monte write atomico AXI ATOP · Dispositivo Vivo",
+  "sf.wrr": "Monte grant weighted round-robin · Dispositivo Vivo",
+  "sf.pri-age": "Monte win de priority com age · Dispositivo Vivo",
+  "sf.rr-g": "Monte grant fair round-robin · Dispositivo Vivo",
 
 };
 
@@ -2112,6 +2128,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.ldq-f": "LDQ full alloc stall",
   "sf.preg": "Physical dest allocate",
   "sf.fl-rec": "Freelist recycle old",
+  "sf.ex-ok": "Exclusive store success",
+  "sf.ex-fail": "Exclusive reservation lost",
+  "sf.axuser": "AxUSER sideband pass",
+  "sf.beat-g": "Burst beat gap bubble",
+  "sf.atop": "AXI ATOP atomic write",
+  "sf.wrr": "Weighted round-robin grant",
+  "sf.pri-age": "Aged priority wins",
+  "sf.rr-g": "Round-robin fair grant",
 
 };
 
@@ -2811,6 +2835,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.ldq-f": "Stall de LDQ cheia",
   "sf.preg": "Allocate de dest fisico",
   "sf.fl-rec": "Recycle da freelist",
+  "sf.ex-ok": "Sucesso de store exclusive",
+  "sf.ex-fail": "Falha de reservation exclusive",
+  "sf.axuser": "Pass de sideband AxUSER",
+  "sf.beat-g": "Bubble de gap em beat",
+  "sf.atop": "Write atomico AXI ATOP",
+  "sf.wrr": "Grant weighted round-robin",
+  "sf.pri-age": "Win de priority com age",
+  "sf.rr-g": "Grant fair round-robin",
 
 };
 

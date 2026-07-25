@@ -681,7 +681,15 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.spie": {"prompt": "SPIE: o que SRET ainda restaura, por que SIE ainda limpa, e como nested ainda empilha no Dispositivo Vivo?", "hint": "SAVE = TRAP AND SIE · Dispositivo Vivo."},
   
   
-  "sf.bht-t": {"prompt": "BHT: o que 2-bit ainda satura, por que alias ainda thrasha, e como gshare ainda hasheia no Dispositivo Vivo?", "hint": "PRED = IDX AND TAKEN · Dispositivo Vivo."},
+  
+  "sf.ex-ok": {"prompt": "Exclusive OK: o que LOST ainda falha, por que monitor ainda rastreia, e como LR/SC ainda emparelha no Dispositivo Vivo?", "hint": "OK = EXCL AND MATCH · Dispositivo Vivo."},
+  "sf.ex-fail": {"prompt": "Exclusive fail: o que snoop ainda limpa, por que retry ainda loopa, e como OK ainda difere no Dispositivo Vivo?", "hint": "FAIL = EXCL AND LOST · Dispositivo Vivo."},
+  "sf.axuser": {"prompt": "AxUSER: o que width ainda contrata, por que slaves ainda ignoram, e como QoS ainda difere no Dispositivo Vivo?", "hint": "PASS = USER AND VALID · Dispositivo Vivo."},
+  "sf.beat-g": {"prompt": "Beat gap: o que backpressure ainda insere, por que LAST ainda espera, e como bandwidth ainda cai no Dispositivo Vivo?", "hint": "BUBBLE = GAP AND BURST · Dispositivo Vivo."},
+  "sf.atop": {"prompt": "ATOP: o que RMW ainda devolve data, por que exclusive ainda difere, e como interconnect ainda roteia no Dispositivo Vivo?", "hint": "ATOMIC = ATOP AND AW · Dispositivo Vivo."},
+  "sf.rr-g": {"prompt": "Round-robin: o que starvation ainda evita, por que pointer ainda avanca, e como mask ainda rotaciona no Dispositivo Vivo?", "hint": "GRANT = REQ AND TURN · Dispositivo Vivo."},
+  "sf.wrr": {"prompt": "Weighted RR: o que deficit ainda carrega, por que quantum ainda reenche, e como RR puro ainda difere no Dispositivo Vivo?", "hint": "GRANT = REQ AND WEIGHT · Dispositivo Vivo."},
+  "sf.pri-age": {"prompt": "Priority age: o que starvation ainda quebra, por que age ainda sobe, e como priority estatica ainda trava no Dispositivo Vivo?", "hint": "WIN = PRI AND AGE · Dispositivo Vivo."},"sf.bht-t": {"prompt": "BHT: o que 2-bit ainda satura, por que alias ainda thrasha, e como gshare ainda hasheia no Dispositivo Vivo?", "hint": "PRED = IDX AND TAKEN · Dispositivo Vivo."},
   "sf.misp-r": {"prompt": "Mispred resolve: o que younger ainda morre, por que freelist ainda restaura, e como frontend ainda redireciona no Dispositivo Vivo?", "hint": "FLUSH = RESOLVE AND WRONG · Dispositivo Vivo."},
   "sf.stlf": {"prompt": "STLF: o que size ainda bloqueia, por que idade ainda ordena, e como CAM ainda busca no Dispositivo Vivo?", "hint": "FWD = ADDR AND OLDER · Dispositivo Vivo."},
   "sf.pfwd": {"prompt": "Partial fwd: o que forward completo ainda vence, por que byte enables ainda importam, e como replay ainda retenta no Dispositivo Vivo?", "hint": "STALL = OVERLAP AND PARTIAL · Dispositivo Vivo."},

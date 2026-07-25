@@ -2572,7 +2572,64 @@ const PT: Record<string, TipFields> = {
   },
   
   
-  "sf.bht-t": {
+  
+  "sf.ex-ok": {
+    title: "Sucesso de store exclusive",
+    goal: "OK = EXCL AND MATCH",
+    place: "Reservation com match sucede · Dispositivo Vivo",
+    truth: "Lost ainda falha · Dispositivo Vivo",
+    blurb: "Lei: exclusive OK — reservation com match sucede no Dispositivo Vivo.",
+  },
+  "sf.ex-fail": {
+    title: "Falha de reservation exclusive",
+    goal: "FAIL = EXCL AND LOST",
+    place: "Reservation perdida falha o store · Dispositivo Vivo",
+    truth: "Snoop ainda limpa · Dispositivo Vivo",
+    blurb: "Lei: exclusive fail — reservation perdida falha o store no Dispositivo Vivo.",
+  },
+  "sf.axuser": {
+    title: "Pass de sideband AxUSER",
+    goal: "PASS = USER AND VALID",
+    place: "Sideband anda no beat valid · Dispositivo Vivo",
+    truth: "Slaves ainda podem ignorar · Dispositivo Vivo",
+    blurb: "Lei: AxUSER — sideband anda no beat valid no Dispositivo Vivo.",
+  },
+  "sf.beat-g": {
+    title: "Bubble de gap em beat",
+    goal: "BUBBLE = GAP AND BURST",
+    place: "Beat idle dentro de burst aberto · Dispositivo Vivo",
+    truth: "Backpressure ainda insere · Dispositivo Vivo",
+    blurb: "Lei: beat gap — beat idle dentro de burst aberto no Dispositivo Vivo.",
+  },
+  "sf.atop": {
+    title: "Write atomico AXI ATOP",
+    goal: "ATOMIC = ATOP AND AW",
+    place: "Op atomica anda no beat AW · Dispositivo Vivo",
+    truth: "Exclusive ainda difere · Dispositivo Vivo",
+    blurb: "Lei: ATOP — op atomica anda no beat AW no Dispositivo Vivo.",
+  },
+  "sf.rr-g": {
+    title: "Grant fair round-robin",
+    goal: "GRANT = REQ AND TURN",
+    place: "Request no turno ganha grant · Dispositivo Vivo",
+    truth: "Starvation ainda evita · Dispositivo Vivo",
+    blurb: "Lei: round-robin — request no turno ganha grant no Dispositivo Vivo.",
+  },
+  "sf.wrr": {
+    title: "Grant weighted round-robin",
+    goal: "GRANT = REQ AND WEIGHT",
+    place: "Request com weight ganha o slot · Dispositivo Vivo",
+    truth: "Quantum ainda reenche · Dispositivo Vivo",
+    blurb: "Lei: weighted RR — request com weight ganha o slot no Dispositivo Vivo.",
+  },
+  "sf.pri-age": {
+    title: "Win de priority com age",
+    goal: "WIN = PRI AND AGE",
+    place: "Priority envelhecida ganha arbitragem · Dispositivo Vivo",
+    truth: "Priority estatica ainda trava · Dispositivo Vivo",
+    blurb: "Lei: priority age — priority envelhecida ganha arbitragem no Dispositivo Vivo.",
+  },
+"sf.bht-t": {
     title: "Predicao taken da BHT",
     goal: "PRED = IDX AND TAKEN",
     place: "Entrada taken indexada prediz taken · Dispositivo Vivo",
