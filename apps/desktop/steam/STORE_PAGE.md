@@ -10,7 +10,7 @@ Signal Foundry is a browser-first, Steam-ready **signal factory** and digital-sy
 - **Living Device + optional Demand Dial** — display fabric can starve when you raise pressure; never a FOMO timer
 - **Predict → build → test** missions (commit before the sim); Academy closed-tool route optional
 - Living boards for combinational, sequential, FSM, and tiny CPU labs
-- Specialty electives stay honest closed-tool depth: CMOS guts, static-1/static-0/dynamic hazards, tri-state/open-drain buses, noise margins & fanout, Mealy vs Moore timing, branch-predict control-hazard CPI; post-cert Gate-2 also transfers scoreboard/Tomasulo tags, MESI, TLB/page walk, and exception/EPC without claiming MIT problem sets.
+- Specialty electives stay honest closed-tool depth: CMOS guts, static-1/static-0/dynamic hazards, tri-state/open-drain buses, noise margins & fanout, Mealy vs Moore timing, branch-predict control-hazard CPI; post-cert Gate-2 also transfers scoreboard/Tomasulo tags, MESI, TLB/page walk, and exception/EPC, set-associative AMAT, 3C misses/LRU, Harvard vs von Neumann, BTB/RAS, and ready/valid backpressure without claiming MIT problem sets.
 - Timed Gate-1 exam + delayed retrieval
 - Architecture paths (RISC-V, ARM, x86, logic craft)
 - Local achievements mapped for Steamworks (including specialty mastery: hazards, bus discipline, branch-predict, Mealy/Moore timing, CMOS guts)
@@ -33,7 +33,7 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
 ## Automated green (repo — not a substitute for Steamworks)
 
-- [x] `pnpm gate1:smoke` — cert + full teaching spine (**1398+ files / 2099+ tests**, tip + review-killer contracts)
+- [x] `pnpm gate1:smoke` — cert + full teaching spine (**1399+ files / 2099+ tests**, tip + review-killer contracts)
 - [x] Offline cold start / blink seed path covered in browser + unit smoke
 - [x] Stuck/seed rescue + Esc pause + local backup controls in product
 - [x] Crash JSONL path documented (`SUPPORT_FAQ.md`, `STEAM_RUN.md`)
@@ -41,7 +41,7 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 - [x] RV BUILD / RUN / EXPLAIN track labels + Core lab honesty tips
 - [x] Foundry tip coverage **69/69** (`steam-readiness.mjs`)
 - [x] Living-spine MIT softlock pack **7/7** + cert spine MIT pack **3/3** + post-cert MIT pack **6/6** (`steam-readiness.mjs`)
-- [x] stranger-quality contracts **857+** pack (`steam-readiness.mjs`)
+- [x] stranger-quality contracts **858+** pack (`steam-readiness.mjs`)
 - [x] Lab coaches locale-complete **38/38** + BR dock chips/status (`steam-readiness.mjs`)
 - [x] Store draft pt-BR (`STORE_PAGE.pt-BR.md`) + support FAQ pt-BR
 - [x] Fail vectors, related lock reasons, stage unlock toasts, deck comfort tips

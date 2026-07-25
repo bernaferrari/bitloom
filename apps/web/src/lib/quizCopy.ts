@@ -3641,7 +3641,20 @@ const PT: Record<string, string> = {
   "path.page_fault": "Page fault no Dispositivo Vivo: o que o SO restaura depois de um miss de TLB andar até um PTE inválido, e por que isso é mais lento que miss de cache?",
   "path.harvard_vs_vn": "Harvard vs von Neumann no Dispositivo Vivo: que acesso concorrente um caminho I/D separado habilita que um barramento unificado não habilita?",
   "path.btb_ras": "BTB e RAS no Dispositivo Vivo: o que um branch-target buffer guarda em cache, e por que uma return-address stack ajuda pares call/return além de um BTB simples?",
-  "path.ooo_rob": "ROB out-of-order no Dispositivo Vivo: o que um reorder buffer comita em ordem de programa, e como isso permite exceptions precisas após execute especulativo?"
+  "path.ooo_rob": "ROB out-of-order no Dispositivo Vivo: o que um reorder buffer comita em ordem de programa, e como isso permite exceptions precisas após execute especulativo?",
+  "path.three_c_miss": "Misses 3C no Dispositivo Vivo: nome compulsory, capacity e conflict, e qual a set-associativity reduz mais diretamente.",
+  "path.lru_replace": "Substituição LRU no Dispositivo Vivo: o que least-recently-used rastreia num set, e como uma política ruim infla conflict misses?",
+  "path.ready_valid_bp": "Backpressure ready/valid no Dispositivo Vivo: quem stall quando ready está baixo, e como isso difere de dropar beats num fio simples?",
+  "path.credit_flow": "Fluxo por crédito no Dispositivo Vivo: o que um contador de crédito representa, e por que pode evitar deadlock melhor que buffering ilimitado?",
+  "path.bus_fight_x": "Briga de barramento X no Dispositivo Vivo: quando dois drivers forçam valores opostos, que resultado four-state você vê, e como open-drain muda a história?",
+  "path.ratioed_logic": "Lógica ratioed no Dispositivo Vivo: por que a razão pull-up fraco / pull-down forte importa para um '0' correto, e que custo de potência estática aparece?",
+  "path.tgate_pass": "Pass transmission-gate no Dispositivo Vivo: que níveis um TG completo passa que um pass transistor só-nMOS distorce, e por quê?",
+  "path.static_discipline": "Disciplina estática no Dispositivo Vivo: como margens VIL/VIH e VOL/VOH mantêm uma cadeia de portas restaurando níveis lógicos válidos?",
+  "path.four_state_xz": "Four-state X/Z no Dispositivo Vivo: o que X significa vs Z num net, e qual é briga versus silêncio sem driver?",
+  "path.onehot_illegal": "Códigos one-hot ilegais no Dispositivo Vivo: por que uma FSM deve definir comportamento para multi-hot ou all-zero, e o que falha se não definir?",
+  "path.async_gray": "Contadores Gray assíncronos no Dispositivo Vivo: por que Gray reduz glitches multi-bit em cruzamentos de domínio assíncronos versus binário?",
+  "path.fence_order": "Fence / ordenação de memória no Dispositivo Vivo: o que um fence força sobre loads/stores anteriores antes de ops posteriores ficarem visíveis, e por que cores relaxed precisam disso?",
+  "path.latch_infer": "Inferência de latch no Dispositivo Vivo: que if/case incompleto em HDL combo cria latch, e por que isso costuma ser bug num bloco combo puro?"
 };
 
 export function quizPromptCopy(
