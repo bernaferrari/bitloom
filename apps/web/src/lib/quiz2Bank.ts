@@ -474,6 +474,48 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 3,
   },
 
+
+  {
+    domainId: "microarchitecture",
+    bankId: "path.scoreboard_intro",
+    prompt: "Scoreboard intro on Living Device: what structural/WAR/WAW hazards does a scoreboard track that simple forwarding does not fully remove?",
+    keyPhrases: ["scoreboard", "war", "waw", "structural", "hazard", "forwarding"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.tomasulo_tag",
+    prompt: "Tomasulo tag rename on Living Device: how do reservation-station tags remove WAW/WAR name dependence without waiting for the register file?",
+    keyPhrases: ["tomasulo", "tag", "rename", "waw", "war", "reservation"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.mesi_intro",
+    prompt: "MESI intro on Living Device: name what Modified/Exclusive/Shared/Invalid mean for a cache line, and why writeback is needed on Modified.",
+    keyPhrases: ["mesi", "modified", "exclusive", "shared", "invalid", "writeback"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.tlb_page",
+    prompt: "TLB vs page table on Living Device: what does a TLB hit avoid, and what must happen on a TLB miss before the data cache access?",
+    keyPhrases: ["tlb", "page table", "hit", "miss", "translate", "vpn"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.exception_epc",
+    prompt: "Exception/EPC on Living Device: what is saved so the handler can resume, and why is that different from an ordinary branch?",
+    keyPhrases: ["exception", "epc", "handler", "resume", "branch", "precise"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+
 ];
 
 

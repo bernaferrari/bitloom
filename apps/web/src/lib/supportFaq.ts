@@ -93,7 +93,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "logisim",
     q: "Can I import Logisim circuits onto Living Device?",
-    a: "Law: import is classified fabric — lamps still decide. Yes — Share / Import Logisim (.circ/.xml). Parsing is sandboxed; every object is classified Exact / Equivalent / Approximated / Opaque / Unsupported — classification honesty, never silent drops. Read the import report, then Predict → Test on Living Device lamps. Unsupported stays labeled; nothing disappears. Custom appearances and memory contents map when possible; unknown attributes are preserved for round-trip. After import, R runs sim and Why explains net provenance. Specialty electives still teach CMOS guts, bus fight/float, and hazard covers on Living Device after import. Support FAQ · hierarchy for Make Chip after a working slice.",
+    a: "Law: import is classified fabric — lamps still decide. Yes — Share / Import Logisim (.circ/.xml). Parsing is sandboxed; every object is classified Exact / Equivalent / Approximated / Opaque / Unsupported — classification honesty, never silent drops. Read the import report, then Predict → Test on Living Device lamps. Unsupported stays labeled; nothing disappears. Custom appearances and memory contents map when possible; unknown attributes are preserved for round-trip. After import, R runs sim and Why explains net provenance. Specialty electives still teach CMOS guts, tri-state/open-drain bus fight/float, hazard covers, and Mealy/Moore timing on Living Device after import. Support FAQ · hierarchy for Make Chip after a working slice.",
   },
   {
     id: "emptyEndgame",
@@ -157,7 +157,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   logisim: {
     q: "Posso importar circuitos Logisim no Dispositivo Vivo?",
-    a: "Lei: importação é tecido classificado — lâmpadas ainda decidem. Sim — Compartilhar / Importar Logisim (.circ/.xml). O parse é isolado; cada objeto é classificado Exato / Equivalente / Aproximado / Opaco / Sem suporte — honestidade de classificação, nunca some em silêncio. Leia o relatório de importação, depois Prever → Testar nas lâmpadas do Dispositivo Vivo. Sem suporte fica rotulado; nada desaparece. Aparências custom e conteúdos de memória mapeiam quando possível; atributos desconhecidos se preservam no round-trip. Depois do import, R roda sim e Por quê explica proveniência do net. Eletivas de especialidade ainda ensinam miolo CMOS, briga/flutuação de barramento e covers de hazard no Dispositivo Vivo após importar. FAQ de Suporte · hierarquia para Make Chip depois de um pedaço que funciona.",
+    a: "Lei: importação é tecido classificado — lâmpadas ainda decidem. Sim — Compartilhar / Importar Logisim (.circ/.xml). O parse é isolado; cada objeto é classificado Exato / Equivalente / Aproximado / Opaco / Sem suporte — honestidade de classificação, nunca some em silêncio. Leia o relatório de importação, depois Prever → Testar nas lâmpadas do Dispositivo Vivo. Sem suporte fica rotulado; nada desaparece. Aparências custom e conteúdos de memória mapeiam quando possível; atributos desconhecidos se preservam no round-trip. Depois do import, R roda sim e Por quê explica proveniência do net. Eletivas de especialidade ainda ensinam miolo CMOS, briga/flutuação tri-state/open-drain, covers de hazard e timing Mealy/Moore no Dispositivo Vivo após importar. FAQ de Suporte · hierarquia para Make Chip depois de um pedaço que funciona.",
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora no Dispositivo Vivo?",

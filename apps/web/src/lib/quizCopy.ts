@@ -3630,7 +3630,12 @@ const PT: Record<string, string> = {
   "path.karnaugh_group": "Agrupamento Karnaugh no Dispositivo Vivo: por que grupos devem ser potência de dois e adjacentes, e como isso vira um SOP mais simples?",
   "path.branch_resolve": "Timing de resolve de branch no Dispositivo Vivo: quando o caminho taken é conhecido em relação ao decode, e que imposto de CPI resta num mispredict?",
   "path.branch_delay_cost": "Custo de delay de branch no Dispositivo Vivo: que trabalho se perde entre predizer e resolver, e como delay slot ou flush muda a história de CPI?",
-  "path.hold_short_path": "Caminho curto de hold no Dispositivo Vivo: por que um caminho rápido demais pode corromper o próximo flop, e qual atraso (t_cd / clk-to-q min) ajuda?"
+  "path.hold_short_path": "Caminho curto de hold no Dispositivo Vivo: por que um caminho rápido demais pode corromper o próximo flop, e qual atraso (t_cd / clk-to-q min) ajuda?",
+  "path.scoreboard_intro": "Intro de scoreboard no Dispositivo Vivo: que hazards estruturais/WAR/WAW um scoreboard rastreia que forwarding simples não remove por completo?",
+  "path.tomasulo_tag": "Rename por tag Tomasulo no Dispositivo Vivo: como tags de reservation station removem dependência de nome WAW/WAR sem esperar o banco de registradores?",
+  "path.mesi_intro": "Intro MESI no Dispositivo Vivo: o que Modified/Exclusive/Shared/Invalid significam para uma linha de cache, e por que writeback é preciso em Modified?",
+  "path.tlb_page": "TLB vs page table no Dispositivo Vivo: o que um hit de TLB evita, e o que deve acontecer num miss de TLB antes do acesso ao cache de dados?",
+  "path.exception_epc": "Exception/EPC no Dispositivo Vivo: o que é salvo para o handler retomar, e por que isso difere de um branch comum?"
 };
 
 export function quizPromptCopy(
