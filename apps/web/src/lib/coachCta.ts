@@ -402,6 +402,14 @@ const EN: Record<string, string> = {
   "sf.msip": "Build MSIP software IRQ · Living Device",
   "sf.plic-c": "Build PLIC claim · Living Device",
   "sf.sat-ad": "Build saturating add · Living Device",
+  "sf.ham-sy": "Build Hamming syndrome · Living Device",
+  "sf.secded": "Build SECDED double detect · Living Device",
+  "sf.raid-p": "Build RAID parity rebuild · Living Device",
+  "sf.setup-x": "Build setup-fix path · Living Device",
+  "sf.eq-fd": "Build equality fold · Living Device",
+  "sf.ssip": "Build SSIP supervisor IPI · Living Device",
+  "sf.stip": "Build STIP supervisor timer · Living Device",
+  "sf.mirror": "Build mirror write both · Living Device",
 
 };
 
@@ -806,6 +814,14 @@ const PT: Record<string, string> = {
   "sf.msip": "Monte IRQ software MSIP · Dispositivo Vivo",
   "sf.plic-c": "Monte claim PLIC · Dispositivo Vivo",
   "sf.sat-ad": "Monte add saturante · Dispositivo Vivo",
+  "sf.ham-sy": "Monte syndrome Hamming · Dispositivo Vivo",
+  "sf.secded": "Monte detect double SECDED · Dispositivo Vivo",
+  "sf.raid-p": "Monte rebuild de paridade RAID · Dispositivo Vivo",
+  "sf.setup-x": "Monte path de setup-fix · Dispositivo Vivo",
+  "sf.eq-fd": "Monte fold de equality · Dispositivo Vivo",
+  "sf.ssip": "Monte IPI supervisor SSIP · Dispositivo Vivo",
+  "sf.stip": "Monte timer supervisor STIP · Dispositivo Vivo",
+  "sf.mirror": "Monte write mirror both · Dispositivo Vivo",
 
 };
 
@@ -1227,6 +1243,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.msip": "MSIP software IRQ",
   "sf.plic-c": "PLIC claim enable",
   "sf.sat-ad": "Saturating add flag",
+  "sf.ham-sy": "Hamming syndrome any",
+  "sf.secded": "SECDED double detect",
+  "sf.raid-p": "RAID parity rebuild",
+  "sf.setup-x": "Setup-fix launch path",
+  "sf.eq-fd": "Equality fold AND",
+  "sf.ssip": "SSIP supervisor IPI",
+  "sf.stip": "STIP supervisor timer",
+  "sf.mirror": "Mirror write both",
 
 };
 
@@ -1631,6 +1655,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.msip": "IRQ software MSIP",
   "sf.plic-c": "Enable de claim PLIC",
   "sf.sat-ad": "Flag de add saturante",
+  "sf.ham-sy": "Syndrome Hamming any",
+  "sf.secded": "Detect double SECDED",
+  "sf.raid-p": "Rebuild de paridade RAID",
+  "sf.setup-x": "Path de launch setup-fix",
+  "sf.eq-fd": "Fold AND de equality",
+  "sf.ssip": "IPI supervisor SSIP",
+  "sf.stip": "Timer supervisor STIP",
+  "sf.mirror": "Write mirror em ambos",
 
 };
 

@@ -836,6 +836,20 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["bus_discipline"];
     case "sf.sat-ad":
       return ["adder_chain"];
+
+    case "sf.ham-sy":
+    case "sf.secded":
+    case "sf.raid-p":
+    case "sf.mirror":
+      return ["cache_sense"];
+    case "sf.setup-x":
+      return ["ring_master"];
+    case "sf.eq-fd":
+      return ["adder_chain"];
+    case "sf.ssip":
+      return ["bus_discipline"];
+    case "sf.stip":
+      return ["datapath_cartographer"];
 default:
       return [];
   }

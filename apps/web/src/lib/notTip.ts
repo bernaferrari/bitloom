@@ -3988,5 +3988,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.ham-sy") {
+    return {
+      title: "Hamming syndrome any",
+      missionId,
+      goal: "ERR = S0 OR S1",
+      place: "Nonzero means something broke · Living Device",
+      truth: "Syndrome value still points at the bad bit · Living Device",
+      blurb: "Law: Syndrome any — nonzero means something broke on Living Device.",
+    };
+  }
+  if (missionId === "sf.secded") {
+    return {
+      title: "SECDED double detect",
+      missionId,
+      goal: "DED = SYN AND PZ",
+      place: "Catch two flips you must not silently fix · Living Device",
+      truth: "Do not flip a bit on double · Living Device",
+      blurb: "Law: SECDED — catch two flips you must not silently fix on Living Device.",
+    };
+  }
+  if (missionId === "sf.raid-p") {
+    return {
+      title: "RAID parity rebuild",
+      missionId,
+      goal: "P = D0 XOR D1",
+      place: "XOR the survivors to rebuild · Living Device",
+      truth: "XOR is its own inverse · Living Device",
+      blurb: "Law: RAID parity — XOR the survivors to rebuild on Living Device.",
+    };
+  }
+  if (missionId === "sf.setup-x") {
+    return {
+      title: "Setup-fix launch path",
+      missionId,
+      goal: "OK = MARGIN AND LAUNCH",
+      place: "Data must beat the clock edge · Living Device",
+      truth: "Hold still fights extra delay · Living Device",
+      blurb: "Law: Setup fix — data must beat the clock edge on Living Device.",
+    };
+  }
+  if (missionId === "sf.eq-fd") {
+    return {
+      title: "Equality fold AND",
+      missionId,
+      goal: "EQ = E0 AND E1",
+      place: "Every slice equal, then the word is equal · Living Device",
+      truth: "AND fold, not XOR · Living Device",
+      blurb: "Law: Eq fold — every slice equal, then the word is equal on Living Device.",
+    };
+  }
+  if (missionId === "sf.ssip") {
+    return {
+      title: "SSIP supervisor IPI",
+      missionId,
+      goal: "IRQ = SSIP AND SIE",
+      place: "Supervisor software IPI, still needs SIE · Living Device",
+      truth: "Differs from MSIP privilege · Living Device",
+      blurb: "Law: SSIP — supervisor software IPI, still needs SIE on Living Device.",
+    };
+  }
+  if (missionId === "sf.stip") {
+    return {
+      title: "STIP supervisor timer",
+      missionId,
+      goal: "IRQ = STIP AND SIE",
+      place: "Supervisor timer pending, still needs SIE · Living Device",
+      truth: "SBI may inject STIP · Living Device",
+      blurb: "Law: STIP — supervisor timer pending, still needs SIE on Living Device.",
+    };
+  }
+  if (missionId === "sf.mirror") {
+    return {
+      title: "Mirror write both",
+      missionId,
+      goal: "OK = WR AND BOTH",
+      place: "Both copies or it did not happen · Living Device",
+      truth: "Degraded single copy can still serve reads · Living Device",
+      blurb: "Law: Mirror write — both copies or it did not happen on Living Device.",
+    };
+  }
+
   return null;
 }

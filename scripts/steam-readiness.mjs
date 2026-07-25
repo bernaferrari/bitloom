@@ -1042,6 +1042,7 @@ try {
     "apps/web/src/lib/livingCmosFsmComboHystContract.test.ts",
     "apps/web/src/lib/livingSiCodingHoldContract.test.ts",
     "apps/web/src/lib/livingSocPmpPlicSatContract.test.ts",
+    "apps/web/src/lib/livingEccIrqMirrorSetupContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

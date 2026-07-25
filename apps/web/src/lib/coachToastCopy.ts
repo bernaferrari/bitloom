@@ -516,7 +516,15 @@ const PT: Record<string, string> = {
   "mtimecmp — IRQ=GE∧EN mtime past compare while armed · Living Device": "mtimecmp — IRQ=GE∧EN mtime passou compare enquanto armado · Dispositivo Vivo",
   "MSIP — IRQ=MSIP∧MIE software IPI bit unmasked · Living Device": "MSIP — IRQ=MSIP∧MIE bit IPI software desmascarado · Dispositivo Vivo",
   "PLIC claim — CLAIM=PEND∧EN highest enabled pending · Living Device": "Claim PLIC — CLAIM=PEND∧EN pending enabled mais alto · Dispositivo Vivo",
-  "Sat add — SAT=COUT∨SIGN clamp on overflow/underflow · Living Device": "Sat add — SAT=COUT∨SIGN clamp em overflow/underflow · Dispositivo Vivo"
+  "Sat add — SAT=COUT∨SIGN clamp on overflow/underflow · Living Device": "Sat add — SAT=COUT∨SIGN clamp em overflow/underflow · Dispositivo Vivo",
+  "Hamming syndrome — ERR=S0∨S1 any syndrome bit flags error · Living Device": "Syndrome Hamming — ERR=S0∨S1 qualquer bit de syndrome marca erro · Dispositivo Vivo",
+  "SECDED — DED=SYN∧PZ syndrome with parity-zero pattern is double · Living Device": "SECDED — DED=SYN∧PZ syndrome com padrao parity-zero e double · Dispositivo Vivo",
+  "RAID parity — P=D0⊕D1 rebuild missing disk from XOR · Living Device": "Paridade RAID — P=D0⊕D1 rebuild disco faltante via XOR · Dispositivo Vivo",
+  "Setup fix — OK=MARGIN∧LAUNCH data arrives before edge · Living Device": "Setup fix — OK=MARGIN∧LAUNCH dados chegam antes da borda · Dispositivo Vivo",
+  "Eq fold — EQ=E0∧E1 all byte-equals must hold · Living Device": "Eq fold — EQ=E0∧E1 todos equals de byte tem que segurar · Dispositivo Vivo",
+  "SSIP — IRQ=SSIP∧SIE supervisor software IPI unmasked · Living Device": "SSIP — IRQ=SSIP∧SIE IPI software supervisor desmascarado · Dispositivo Vivo",
+  "STIP — IRQ=STIP∧SIE supervisor timer pending unmasked · Living Device": "STIP — IRQ=STIP∧SIE timer supervisor pending desmascarado · Dispositivo Vivo",
+  "Mirror write — OK=WR∧BOTH both copies updated · Living Device": "Write mirror — OK=WR∧BOTH ambas copias atualizadas · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

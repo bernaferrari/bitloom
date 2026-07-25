@@ -4096,7 +4096,15 @@ const PT: Record<string, string> = {
   "path.mtcmp": "mtimecmp no Dispositivo Vivo: GE∧EN. Nomeie fire de compare de timer.",
   "path.msip": "MSIP no Dispositivo Vivo: MSIP∧MIE. Nomeie unmask de IPI software.",
   "path.plic_c": "Claim PLIC no Dispositivo Vivo: PEND∧EN. Nomeie claim de pending enabled.",
-  "path.sat_ad": "Sat add no Dispositivo Vivo: COUT∨SIGN. Nomeie flag de clamp em overflow."
+  "path.sat_ad": "Sat add no Dispositivo Vivo: COUT∨SIGN. Nomeie flag de clamp em overflow.",
+  "path.ham_sy": "Syndrome Hamming no Dispositivo Vivo: S0∨S1. Nomeie flag de erro OR-reduce.",
+  "path.secded": "SECDED no Dispositivo Vivo: SYN∧PZ. Nomeie padrao de detect de double-error.",
+  "path.raid_p": "Paridade RAID no Dispositivo Vivo: D0⊕D1. Nomeie rebuild XOR de disco faltante.",
+  "path.setup_x": "Setup fix no Dispositivo Vivo: MARGIN∧LAUNCH. Nomeie path dados-antes-da-borda.",
+  "path.eq_fd": "Eq fold no Dispositivo Vivo: E0∧E1. Nomeie fold AND de equality larga.",
+  "path.ssip": "SSIP no Dispositivo Vivo: SSIP∧SIE. Nomeie unmask de IPI software supervisor.",
+  "path.stip": "STIP no Dispositivo Vivo: STIP∧SIE. Nomeie unmask de timer supervisor pending.",
+  "path.mirror": "Write mirror no Dispositivo Vivo: WR∧BOTH. Nomeie commit de dual-copy."
 };
 
 

@@ -7678,7 +7678,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.pmp_en",
     prompt: "PMP on Living Device: MATCH∧EN. Name armed region hit.",
@@ -7686,7 +7686,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.asid_t",
     prompt: "ASID tag on Living Device: TAG∧ASID. Name VPN+ASID TLB hit.",
@@ -7694,7 +7694,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.way_pr",
     prompt: "Way pred on Living Device: PRED∧V. Name valid-only way steer.",
@@ -7702,7 +7702,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.dir_ow",
     prompt: "Dir own on Living Device: REQ∧FREE. Name exclusive directory grant.",
@@ -7710,7 +7710,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.mtcmp",
     prompt: "mtimecmp on Living Device: GE∧EN. Name timer compare fire.",
@@ -7718,7 +7718,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.msip",
     prompt: "MSIP on Living Device: MSIP∧MIE. Name software IPI unmask.",
@@ -7726,7 +7726,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.plic_c",
     prompt: "PLIC claim on Living Device: PEND∧EN. Name enabled pending claim.",
@@ -7734,11 +7734,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.sat_ad",
     prompt: "Sat add on Living Device: COUT∨SIGN. Name clamp-on-overflow flag.",
     keyPhrases: ["saturating", "overflow", "clamp", "carry", "signed", "unsigned", "adder"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.ham_sy",
+    prompt: "Hamming syndrome on Living Device: S0∨S1. Name OR-reduce error flag.",
+    keyPhrases: ["hamming", "syndrome", "ecc", "error", "parity", "or reduce", "correct"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.secded",
+    prompt: "SECDED on Living Device: SYN∧PZ. Name double-error detect pattern.",
+    keyPhrases: ["secded", "double error", "syndrome", "parity", "uncorrectable", "ecc", "detect"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.raid_p",
+    prompt: "RAID parity on Living Device: D0⊕D1. Name XOR rebuild of missing disk.",
+    keyPhrases: ["raid", "parity", "xor", "rebuild", "stripe", "disk", "failure"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.setup_x",
+    prompt: "Setup fix on Living Device: MARGIN∧LAUNCH. Name data-before-edge path.",
+    keyPhrases: ["setup", "fix", "margin", "launch", "capture", "timing", "path"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.eq_fd",
+    prompt: "Eq fold on Living Device: E0∧E1. Name wide equality AND fold.",
+    keyPhrases: ["equality", "compare", "and fold", "xnor", "wide", "match", "comparator"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.ssip",
+    prompt: "SSIP on Living Device: SSIP∧SIE. Name supervisor software IPI unmask.",
+    keyPhrases: ["ssip", "supervisor", "software interrupt", "ipi", "sie", "pending", "riscv"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.stip",
+    prompt: "STIP on Living Device: STIP∧SIE. Name supervisor timer pending unmask.",
+    keyPhrases: ["stip", "supervisor", "timer", "sie", "pending", "stimecmp", "riscv"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.mirror",
+    prompt: "Mirror write on Living Device: WR∧BOTH. Name dual-copy commit.",
+    keyPhrases: ["mirror", "raid1", "write", "both", "copy", "redundant", "commit"],
     minPhrases: 3,
     difficulty: 2,
   }

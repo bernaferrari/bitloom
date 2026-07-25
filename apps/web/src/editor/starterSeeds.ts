@@ -1880,6 +1880,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "ham-sy") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "S0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "S1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ERR" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Hamming syndrome — ERR=S0∨S1 any syndrome bit flags error · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "secded") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SYN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "P" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DED" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SECDED — DED=SYN∧PZ syndrome with parity-zero pattern is double · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "raid-p") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "D0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "D1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "P" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RAID parity — P=D0⊕D1 rebuild missing disk from XOR · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "setup-x") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MARGIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LAUNCH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Setup fix — OK=MARGIN∧LAUNCH data arrives before edge · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "eq-fd") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "E0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "E1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Eq fold — EQ=E0∧E1 all byte-equals must hold · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ssip") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SSIP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SIE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "IRQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SSIP — IRQ=SSIP∧SIE supervisor software IPI unmasked · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stip") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "STIP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SIE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "IRQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("STIP — IRQ=STIP∧SIE supervisor timer pending unmasked · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mirror") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BOTH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Mirror write — OK=WR∧BOTH both copies updated · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;
