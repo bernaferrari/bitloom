@@ -870,6 +870,40 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 3,
   },
 
+
+  {
+    domainId: "microarchitecture",
+    bankId: "path.mem_disambig",
+    prompt: "Memory disambiguation on Living Device: when can a load safely bypass an earlier store, and what happens on an address conflict?",
+    keyPhrases: ["disambigu", "load", "store", "bypass", "address", "conflict"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.rob_retire",
+    prompt: "ROB retire on Living Device: what does in-order retire buy for precise exceptions after out-of-order execute?",
+    keyPhrases: ["rob", "retire", "in-order", "precise", "exception", "out-of-order"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.snoop_vs_directory",
+    prompt: "Snoop vs directory coherence on Living Device: how does a directory avoid broadcasting every miss on a large multi-core?",
+    keyPhrases: ["snoop", "directory", "coherence", "broadcast", "miss", "multi-core"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.csr_interrupt",
+    prompt: "CSR/interrupt on Living Device: what control-status state a handler reads/writes, and why masking matters before nested interrupts.",
+    keyPhrases: ["csr", "interrupt", "handler", "mask", "status", "nested"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+
 ];
 
 
