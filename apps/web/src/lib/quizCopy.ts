@@ -3681,7 +3681,13 @@ const PT: Record<string, string> = {
   "path.mem_disambig": "Desambiguação de memória no Dispositivo Vivo: quando um load pode contornar com segurança um store anterior, e o que acontece num conflito de endereço?",
   "path.rob_retire": "Retire de ROB no Dispositivo Vivo: o que o retire em ordem compra para exceptions precisas depois de execute out-of-order?",
   "path.snoop_vs_directory": "Snoop vs directory coherence no Dispositivo Vivo: como um directory evita broadcast de cada miss num multi-core grande?",
-  "path.csr_interrupt": "CSR/interrupt no Dispositivo Vivo: que estado de status/controle um handler lê/escreve, e por que mascarar importa antes de interrupts aninhados."
+  "path.csr_interrupt": "CSR/interrupt no Dispositivo Vivo: que estado de status/controle um handler lê/escreve, e por que mascarar importa antes de interrupts aninhados.",
+  "path.ilp_vs_tlp": "ILP vs TLP no Dispositivo Vivo: que paralelismo superscalar/OoO extrai dentro de uma thread versus escala multi-thread/core?",
+  "path.simd_lane": "Lane SIMD no Dispositivo Vivo: como uma instrução governa muitas lanes de dados, e o que acontece num mask/predicate divergente?",
+  "path.amo_lrsc": "AMO vs LR/SC no Dispositivo Vivo: o que um atomic read-modify-write garante, e como load-reserved/store-conditional detecta interferência?",
+  "path.false_sharing": "False sharing no Dispositivo Vivo: por que dois cores escrevendo campos diferentes da mesma linha de cache thrasheiam coerência sem compartilhar o dado de verdade.",
+  "path.mshr_miss": "MSHR no Dispositivo Vivo: o que o status de miss pendente rastreia, e como habilita hit-under-miss / miss-under-miss.",
+  "path.syscall_trap": "Trap de syscall no Dispositivo Vivo: o que o SO deve salvar/restaurar num syscall, e como isso difere de uma chamada de função comum."
 };
 
 export function quizPromptCopy(

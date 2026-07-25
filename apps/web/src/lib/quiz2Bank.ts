@@ -904,6 +904,56 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 3,
   },
 
+
+  {
+    domainId: "microarchitecture",
+    bankId: "path.ilp_vs_tlp",
+    prompt: "ILP vs TLP on Living Device: what kind of parallelism superscalar/OoO extracts inside one thread versus multi-thread/core scaling?",
+    keyPhrases: ["ilp", "tlp", "superscalar", "thread", "parallel", "core"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.simd_lane",
+    prompt: "SIMD lane on Living Device: how one instruction steers many data lanes, and what happens on a divergent mask/predicate?",
+    keyPhrases: ["simd", "lane", "vector", "mask", "instruction", "data"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.amo_lrsc",
+    prompt: "AMO vs LR/SC on Living Device: what atomic read-modify-write guarantees, and how load-reserved/store-conditional detects interference?",
+    keyPhrases: ["amo", "lr", "sc", "atomic", "reserved", "interfere"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.false_sharing",
+    prompt: "False sharing on Living Device: why two cores writing different fields of one cache line thrash coherence without true data sharing.",
+    keyPhrases: ["false sharing", "cache line", "coherence", "core", "thrash", "write"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.mshr_miss",
+    prompt: "MSHR on Living Device: what outstanding miss status holding tracks, and how it enables hit-under-miss / miss-under-miss.",
+    keyPhrases: ["mshr", "miss", "outstanding", "hit-under-miss", "status", "track"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.syscall_trap",
+    prompt: "Syscall trap on Living Device: what the OS must save/restore across a syscall, and how that differs from a plain function call.",
+    keyPhrases: ["syscall", "trap", "os", "save", "restore", "call"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+
 ];
 
 
