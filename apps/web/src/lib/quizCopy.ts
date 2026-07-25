@@ -3657,7 +3657,9 @@ const PT: Record<string, string> = {
   "path.latch_infer": "Inferência de latch no Dispositivo Vivo: que if/case incompleto em HDL combo cria latch, e por que isso costuma ser bug num bloco combo puro?",
   "path.multicycle_cpi": "CPI multicycle no Dispositivo Vivo: por que o CPI médio pode passar de 1 mesmo sem hazards, e o que um passo longo de memória custa?",
   "path.isa_vs_micro": "ISA vs microarquitetura no Dispositivo Vivo: o que a ISA promete ao software, e o que dois cores podem mudar por baixo sem quebrar binários?",
-  "path.clk_skew_budget": "Orçamento de skew de clock no Dispositivo Vivo: como skew útil aperta ou relaxa setup num caminho, e que risco de hold aparece?"
+  "path.clk_skew_budget": "Orçamento de skew de clock no Dispositivo Vivo: como skew útil aperta ou relaxa setup num caminho, e que risco de hold aparece?",
+  "path.bus_vs_network": "Barramento vs ponto-a-ponto no Dispositivo Vivo: que problemas de concorrência e arbitragem aparecem num barramento compartilhado que links dedicados evitam?",
+  "path.mmio_vs_dma": "MMIO vs DMA no Dispositivo Vivo: quem move os bytes, e por que DMA pode liberar a CPU ainda precisando de visibilidade coerente?"
 };
 
 export function quizPromptCopy(

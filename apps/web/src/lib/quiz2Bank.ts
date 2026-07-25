@@ -698,6 +698,24 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 3,
   },
 
+
+  {
+    domainId: "computer_org",
+    bankId: "path.bus_vs_network",
+    prompt: "Bus vs point-to-point on Living Device: what concurrency and arbitration problems appear on a shared bus that dedicated links avoid?",
+    keyPhrases: ["bus", "shared", "arbitrat", "point-to-point", "concurrent", "link"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.mmio_vs_dma",
+    prompt: "MMIO vs DMA on Living Device: who moves the bytes, and why can DMA free the CPU while still needing coherent visibility?",
+    keyPhrases: ["mmio", "dma", "cpu", "bytes", "coherent", "device"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+
 ];
 
 

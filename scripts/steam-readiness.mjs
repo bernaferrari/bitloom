@@ -956,6 +956,7 @@ try {
     "apps/web/src/lib/spineTipLawSequentialGate2Contract.test.ts",
     "apps/web/src/lib/relatedLockReasonDemandLawContract.test.ts",
     "apps/web/src/lib/lockLawFailToastCoachContract.test.ts",
+    "apps/web/src/lib/homeSupportAboveResetRvContract.test.ts",
     "apps/web/src/lib/specialtyBlueprintFreepassContract.test.ts",
     "apps/web/src/lib/storeSpecialtyElectivePitchContract.test.ts",
     "apps/web/src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",
