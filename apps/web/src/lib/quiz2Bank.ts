@@ -7607,6 +7607,14 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 2,
   },
   {
+    domainId: "computer_org",
+    bankId: "path.mcause",
+    prompt: "MCAUSE on Living Device: TRAP∧CODE. Name cause latches on trap.",
+    keyPhrases: ["mcause", "trap", "cause", "code", "exception", "csr", "latch"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
     domainId: "microarchitecture",
     bankId: "path.misp_r",
     prompt: "Mispred resolve on Living Device: RESOLVE∧WRONG. Name flush younger.",

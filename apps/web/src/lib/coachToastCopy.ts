@@ -820,7 +820,15 @@ const PT: Record<string, string> = {
   "AXI ATOP — ATOMIC=ATOP∧AW atomic write channel · Living Device": "AXI ATOP — ATOMIC=ATOP∧AW write atomico no canal · Dispositivo Vivo",
   "Round-robin — GRANT=REQ∧TURN fair grant on turn · Living Device": "Round-robin — GRANT=REQ∧TURN grant fair no turno · Dispositivo Vivo",
   "Weighted RR — GRANT=REQ∧WEIGHT weight wins slot · Living Device": "Weighted RR — GRANT=REQ∧WEIGHT weight ganha o slot · Dispositivo Vivo",
-  "Priority age — WIN=PRI∧AGE aged priority wins · Living Device": "Priority age — WIN=PRI∧AGE priority envelhecida ganha · Dispositivo Vivo"
+  "Priority age — WIN=PRI∧AGE aged priority wins · Living Device": "Priority age — WIN=PRI∧AGE priority envelhecida ganha · Dispositivo Vivo",
+  "MCAUSE — CAUSE=TRAP∧CODE cause latches on trap · Living Device": "MCAUSE — CAUSE=TRAP∧CODE cause latcha no trap · Dispositivo Vivo",
+  "MCAUSE interrupt — INT=IRQ∧TRAP interrupt bit set · Living Device": "MCAUSE interrupt — INT=IRQ∧TRAP bit interrupt set · Dispositivo Vivo",
+  "MSCRATCH — HOLD=SWAP∧VAL scratch holds handler temp · Living Device": "MSCRATCH — HOLD=SWAP∧VAL scratch segura temp do handler · Dispositivo Vivo",
+  "SSCRATCH — HOLD=SWAP∧VAL S-mode scratch holds · Living Device": "SSCRATCH — HOLD=SWAP∧VAL scratch S-mode segura · Dispositivo Vivo",
+  "MIP pending — TAKE=PEND∧EN pending enabled IRQ · Living Device": "MIP pending — TAKE=PEND∧EN IRQ pending enabled · Dispositivo Vivo",
+  "PMP lock — BLOCK=LOCK∧WRITE locked entry blocks write · Living Device": "PMP lock — BLOCK=LOCK∧WRITE entrada locked bloqueia write · Dispositivo Vivo",
+  "PMP A — MATCH=MODE∧HIT address mode matches · Living Device": "PMP A — MATCH=MODE∧HIT modo de endereco casa · Dispositivo Vivo",
+  "Vectored trap — OFFSET=VECT∧IRQ vector adds cause offset · Living Device": "Vectored trap — OFFSET=VECT∧IRQ vetor adiciona offset · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

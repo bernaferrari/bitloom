@@ -2573,7 +2573,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.ex-ok": {
+  
+  "sf.mcause": {
+    title: "Latch de MCAUSE no trap",
+    goal: "CAUSE = TRAP AND CODE",
+    place: "Trap latcha o codigo de cause · Dispositivo Vivo",
+    truth: "Software ainda le · Dispositivo Vivo",
+    blurb: "Lei: MCAUSE — trap latcha o codigo de cause no Dispositivo Vivo.",
+  },
+  "sf.mcause-i": {
+    title: "Bit de interrupt MCAUSE",
+    goal: "INT = IRQ AND TRAP",
+    place: "Trap de IRQ seta o bit interrupt · Dispositivo Vivo",
+    truth: "Exception ainda limpa · Dispositivo Vivo",
+    blurb: "Lei: MCAUSE INT — trap de IRQ seta o bit interrupt no Dispositivo Vivo.",
+  },
+  "sf.mscratch": {
+    title: "Temp de handler MSCRATCH",
+    goal: "HOLD = SWAP AND VAL",
+    place: "Swap segura o temporario do handler · Dispositivo Vivo",
+    truth: "Entrada de trap ainda troca · Dispositivo Vivo",
+    blurb: "Lei: MSCRATCH — swap segura o temporario do handler no Dispositivo Vivo.",
+  },
+  "sf.sscratch": {
+    title: "Temp S-mode SSCRATCH",
+    goal: "HOLD = SWAP AND VAL",
+    place: "Swap S-mode segura o temporario · Dispositivo Vivo",
+    truth: "Mscratch ainda separa · Dispositivo Vivo",
+    blurb: "Lei: SSCRATCH — swap S-mode segura o temporario no Dispositivo Vivo.",
+  },
+  "sf.mip-p": {
+    title: "Take de MIP pending",
+    goal: "TAKE = PEND AND EN",
+    place: "IRQ pending e enabled e tomada · Dispositivo Vivo",
+    truth: "MIE ainda gateia global · Dispositivo Vivo",
+    blurb: "Lei: MIP — IRQ pending e enabled e tomada no Dispositivo Vivo.",
+  },
+  "sf.pmp-l": {
+    title: "Lock PMP bloqueia write",
+    goal: "BLOCK = LOCK AND WRITE",
+    place: "Entrada locked bloqueia writes · Dispositivo Vivo",
+    truth: "Reset ainda limpa · Dispositivo Vivo",
+    blurb: "Lei: PMP L — entrada locked bloqueia writes no Dispositivo Vivo.",
+  },
+  "sf.pmp-a": {
+    title: "Match de modo endereco PMP",
+    goal: "MATCH = MODE AND HIT",
+    place: "Modo ativo mais hit casa · Dispositivo Vivo",
+    truth: "OFF ainda desliga · Dispositivo Vivo",
+    blurb: "Lei: PMP A — modo ativo mais hit casa no Dispositivo Vivo.",
+  },
+  "sf.vect-t": {
+    title: "Offset de trap vetorado",
+    goal: "OFFSET = VECT AND IRQ",
+    place: "IRQ em modo vetorado adiciona offset · Dispositivo Vivo",
+    truth: "Direct ainda compartilha base · Dispositivo Vivo",
+    blurb: "Lei: vectored — IRQ em modo vetorado adiciona offset no Dispositivo Vivo.",
+  },
+"sf.ex-ok": {
     title: "Sucesso de store exclusive",
     goal: "OK = EXCL AND MATCH",
     place: "Reservation com match sucede · Dispositivo Vivo",

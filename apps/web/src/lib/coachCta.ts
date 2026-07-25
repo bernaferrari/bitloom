@@ -705,6 +705,14 @@ const EN: Record<string, string> = {
   "sf.wrr": "Build weighted round-robin grant · Living Device",
   "sf.pri-age": "Build aged priority wins · Living Device",
   "sf.rr-g": "Build round-robin fair grant · Living Device",
+  "sf.mcause": "Build MCAUSE latch on trap · Living Device",
+  "sf.mcause-i": "Build MCAUSE interrupt bit · Living Device",
+  "sf.mscratch": "Build MSCRATCH handler temp · Living Device",
+  "sf.sscratch": "Build SSCRATCH S-mode temp · Living Device",
+  "sf.mip-p": "Build MIP pending take · Living Device",
+  "sf.pmp-l": "Build PMP lock blocks write · Living Device",
+  "sf.pmp-a": "Build PMP address mode match · Living Device",
+  "sf.vect-t": "Build vectored trap offset · Living Device",
 
 };
 
@@ -1412,6 +1420,14 @@ const PT: Record<string, string> = {
   "sf.wrr": "Monte grant weighted round-robin · Dispositivo Vivo",
   "sf.pri-age": "Monte win de priority com age · Dispositivo Vivo",
   "sf.rr-g": "Monte grant fair round-robin · Dispositivo Vivo",
+  "sf.mcause": "Monte latch de MCAUSE no trap · Dispositivo Vivo",
+  "sf.mcause-i": "Monte bit de interrupt MCAUSE · Dispositivo Vivo",
+  "sf.mscratch": "Monte temp de handler MSCRATCH · Dispositivo Vivo",
+  "sf.sscratch": "Monte temp S-mode SSCRATCH · Dispositivo Vivo",
+  "sf.mip-p": "Monte take de MIP pending · Dispositivo Vivo",
+  "sf.pmp-l": "Monte lock PMP bloqueando write · Dispositivo Vivo",
+  "sf.pmp-a": "Monte match de modo endereco PMP · Dispositivo Vivo",
+  "sf.vect-t": "Monte offset de trap vetorado · Dispositivo Vivo",
 
 };
 
@@ -2136,6 +2152,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.wrr": "Weighted round-robin grant",
   "sf.pri-age": "Aged priority wins",
   "sf.rr-g": "Round-robin fair grant",
+  "sf.mcause": "MCAUSE latch on trap",
+  "sf.mcause-i": "MCAUSE interrupt bit",
+  "sf.mscratch": "MSCRATCH handler temp",
+  "sf.sscratch": "SSCRATCH S-mode temp",
+  "sf.mip-p": "MIP pending take",
+  "sf.pmp-l": "PMP lock blocks write",
+  "sf.pmp-a": "PMP address mode match",
+  "sf.vect-t": "Vectored trap offset",
 
 };
 
@@ -2843,6 +2867,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.wrr": "Grant weighted round-robin",
   "sf.pri-age": "Win de priority com age",
   "sf.rr-g": "Grant fair round-robin",
+  "sf.mcause": "Latch de MCAUSE no trap",
+  "sf.mcause-i": "Bit de interrupt MCAUSE",
+  "sf.mscratch": "Temp de handler MSCRATCH",
+  "sf.sscratch": "Temp S-mode SSCRATCH",
+  "sf.mip-p": "Take de MIP pending",
+  "sf.pmp-l": "Lock PMP bloqueia write",
+  "sf.pmp-a": "Match de modo endereco PMP",
+  "sf.vect-t": "Offset de trap vetorado",
 
 };
 

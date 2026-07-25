@@ -1251,6 +1251,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.wrr":
     case "sf.pri-age":
       return ["handshake_pro", "both_agree"];
+
+    case "sf.mcause":
+    case "sf.mcause-i":
+    case "sf.mscratch":
+    case "sf.sscratch":
+    case "sf.mip-p":
+    case "sf.pmp-l":
+    case "sf.pmp-a":
+    case "sf.vect-t":
+      return ["core_runner", "both_agree"];
 default:
       return [];
   }

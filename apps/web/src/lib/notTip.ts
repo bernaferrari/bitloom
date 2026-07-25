@@ -7057,5 +7057,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.mcause") {
+    return {
+      title: "MCAUSE latch on trap",
+      missionId,
+      goal: "CAUSE = TRAP AND CODE",
+      place: "Trap latches the cause code · Living Device",
+      truth: "Software still reads · Living Device",
+      blurb: "Law: MCAUSE — trap latches the cause code on Living Device.",
+    };
+  }
+  if (missionId === "sf.mcause-i") {
+    return {
+      title: "MCAUSE interrupt bit",
+      missionId,
+      goal: "INT = IRQ AND TRAP",
+      place: "IRQ trap sets the interrupt bit · Living Device",
+      truth: "Exception still clears · Living Device",
+      blurb: "Law: MCAUSE INT — IRQ trap sets the interrupt bit on Living Device.",
+    };
+  }
+  if (missionId === "sf.mscratch") {
+    return {
+      title: "MSCRATCH handler temp",
+      missionId,
+      goal: "HOLD = SWAP AND VAL",
+      place: "Swap holds the handler temporary · Living Device",
+      truth: "Trap entry still swaps · Living Device",
+      blurb: "Law: MSCRATCH — swap holds the handler temporary on Living Device.",
+    };
+  }
+  if (missionId === "sf.sscratch") {
+    return {
+      title: "SSCRATCH S-mode temp",
+      missionId,
+      goal: "HOLD = SWAP AND VAL",
+      place: "S-mode swap holds the temporary · Living Device",
+      truth: "Mscratch still separates · Living Device",
+      blurb: "Law: SSCRATCH — S-mode swap holds the temporary on Living Device.",
+    };
+  }
+  if (missionId === "sf.mip-p") {
+    return {
+      title: "MIP pending take",
+      missionId,
+      goal: "TAKE = PEND AND EN",
+      place: "Pending and enabled IRQ is taken · Living Device",
+      truth: "MIE still gates globally · Living Device",
+      blurb: "Law: MIP — pending and enabled IRQ is taken on Living Device.",
+    };
+  }
+  if (missionId === "sf.pmp-l") {
+    return {
+      title: "PMP lock blocks write",
+      missionId,
+      goal: "BLOCK = LOCK AND WRITE",
+      place: "Locked entry blocks writes · Living Device",
+      truth: "Reset still clears · Living Device",
+      blurb: "Law: PMP L — locked entry blocks writes on Living Device.",
+    };
+  }
+  if (missionId === "sf.pmp-a") {
+    return {
+      title: "PMP address mode match",
+      missionId,
+      goal: "MATCH = MODE AND HIT",
+      place: "Active mode plus hit matches · Living Device",
+      truth: "OFF still disables · Living Device",
+      blurb: "Law: PMP A — active mode plus hit matches on Living Device.",
+    };
+  }
+  if (missionId === "sf.vect-t") {
+    return {
+      title: "Vectored trap offset",
+      missionId,
+      goal: "OFFSET = VECT AND IRQ",
+      place: "IRQ in vectored mode adds offset · Living Device",
+      truth: "Direct still shares base · Living Device",
+      blurb: "Law: Vectored — IRQ in vectored mode adds offset on Living Device.",
+    };
+  }
+
   return null;
 }

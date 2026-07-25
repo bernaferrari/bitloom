@@ -682,7 +682,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.ex-ok": {"prompt": "Exclusive OK: o que LOST ainda falha, por que monitor ainda rastreia, e como LR/SC ainda emparelha no Dispositivo Vivo?", "hint": "OK = EXCL AND MATCH · Dispositivo Vivo."},
+  
+  "sf.mcause": {"prompt": "MCAUSE: o que bit interrupt ainda difere, por que software ainda le, e como mtval ainda emparelha no Dispositivo Vivo?", "hint": "CAUSE = TRAP AND CODE · Dispositivo Vivo."},
+  "sf.mcause-i": {"prompt": "MCAUSE INT: o que exception ainda limpa, por que MSB ainda marca, e como vectored ainda usa no Dispositivo Vivo?", "hint": "INT = IRQ AND TRAP · Dispositivo Vivo."},
+  "sf.mscratch": {"prompt": "MSCRATCH: o que stack ainda alterna, por que entrada de trap ainda troca, e como sscratch ainda difere no Dispositivo Vivo?", "hint": "HOLD = SWAP AND VAL · Dispositivo Vivo."},
+  "sf.sscratch": {"prompt": "SSCRATCH: o que mscratch ainda separa, por que S-mode ainda possui, e como trap ainda troca no Dispositivo Vivo?", "hint": "HOLD = SWAP AND VAL · Dispositivo Vivo."},
+  "sf.mip-p": {"prompt": "MIP: o que MIE ainda gateia global, por que sticky ainda segura, e como claim ainda limpa no Dispositivo Vivo?", "hint": "TAKE = PEND AND EN · Dispositivo Vivo."},
+  "sf.pmp-l": {"prompt": "PMP L: o que reset ainda limpa, por que M-mode ainda locka, e como next entry ainda encadeia no Dispositivo Vivo?", "hint": "BLOCK = LOCK AND WRITE · Dispositivo Vivo."},
+  "sf.pmp-a": {"prompt": "PMP A: o que OFF ainda desliga, por que NAPOT ainda codifica, e como TOR ainda limita no Dispositivo Vivo?", "hint": "MATCH = MODE AND HIT · Dispositivo Vivo."},
+  "sf.vect-t": {"prompt": "Vectored: o que direct ainda compartilha base, por que exceptions ainda so base, e como mtvec ainda codifica no Dispositivo Vivo?", "hint": "OFFSET = VECT AND IRQ · Dispositivo Vivo."},"sf.ex-ok": {"prompt": "Exclusive OK: o que LOST ainda falha, por que monitor ainda rastreia, e como LR/SC ainda emparelha no Dispositivo Vivo?", "hint": "OK = EXCL AND MATCH · Dispositivo Vivo."},
   "sf.ex-fail": {"prompt": "Exclusive fail: o que snoop ainda limpa, por que retry ainda loopa, e como OK ainda difere no Dispositivo Vivo?", "hint": "FAIL = EXCL AND LOST · Dispositivo Vivo."},
   "sf.axuser": {"prompt": "AxUSER: o que width ainda contrata, por que slaves ainda ignoram, e como QoS ainda difere no Dispositivo Vivo?", "hint": "PASS = USER AND VALID · Dispositivo Vivo."},
   "sf.beat-g": {"prompt": "Beat gap: o que backpressure ainda insere, por que LAST ainda espera, e como bandwidth ainda cai no Dispositivo Vivo?", "hint": "BUBBLE = GAP AND BURST · Dispositivo Vivo."},

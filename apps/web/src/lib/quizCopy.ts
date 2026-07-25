@@ -4037,7 +4037,8 @@ const PT: Record<string, string> = {
   "path.vipt_a": "VIPT alias no Dispositivo Vivo: VTAG∧PTAG. Nomeie mesmo index pagina diferente.",
 
   "path.bht_t": "BHT no Dispositivo Vivo: IDX∧TAKEN. Nomeie tabela predizendo taken.",
-  "path.misp_r": "Mispred resolve no Dispositivo Vivo: RESOLVE∧WRONG. Nomeie flush younger.",
+
+  "path.mcause": "MCAUSE no Dispositivo Vivo: TRAP∧CODE. Nomeie cause latchando no trap.",  "path.misp_r": "Mispred resolve no Dispositivo Vivo: RESOLVE∧WRONG. Nomeie flush younger.",
   "path.stlf": "STLF no Dispositivo Vivo: ADDR∧OLDER. Nomeie forward store-to-load.",
   "path.pfwd": "Partial fwd no Dispositivo Vivo: OVERLAP∧PARTIAL. Nomeie stall de forward incompleto.",
   "path.memdep": "Mem dep no Dispositivo Vivo: LOAD∧STORE. Nomeie hold de dependencia ambigua.",
