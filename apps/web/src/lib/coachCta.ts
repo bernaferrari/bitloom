@@ -498,6 +498,14 @@ const EN: Record<string, string> = {
   "sf.pte-w": "Build PTE writable · Living Device",
   "sf.pte-x": "Build PTE executable · Living Device",
   "sf.i-hit": "Build I-cache hit · Living Device",
+  "sf.awlen": "Build AWLEN latch · Living Device",
+  "sf.awbrst": "Build AWBURST INCR · Living Device",
+  "sf.axsize": "Build AxSIZE legal · Living Device",
+  "sf.qos": "Build QoS priority · Living Device",
+  "sf.narrow": "Build narrow pack · Living Device",
+  "sf.wb-c": "Build Wishbone CYC/STB · Living Device",
+  "sf.tl-a": "Build TileLink A fire · Living Device",
+  "sf.lock-ax": "Build AXI LOCK start · Living Device",
 
 };
 
@@ -998,6 +1006,14 @@ const PT: Record<string, string> = {
   "sf.pte-w": "Monte PTE gravavel · Dispositivo Vivo",
   "sf.pte-x": "Monte PTE executavel · Dispositivo Vivo",
   "sf.i-hit": "Monte hit de I-cache · Dispositivo Vivo",
+  "sf.awlen": "Monte latch de AWLEN · Dispositivo Vivo",
+  "sf.awbrst": "Monte AWBURST INCR · Dispositivo Vivo",
+  "sf.axsize": "Monte AxSIZE legal · Dispositivo Vivo",
+  "sf.qos": "Monte prioridade QoS · Dispositivo Vivo",
+  "sf.narrow": "Monte pack narrow · Dispositivo Vivo",
+  "sf.wb-c": "Monte Wishbone CYC/STB · Dispositivo Vivo",
+  "sf.tl-a": "Monte fire TileLink A · Dispositivo Vivo",
+  "sf.lock-ax": "Monte inicio AXI LOCK · Dispositivo Vivo",
 
 };
 
@@ -1515,6 +1531,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.pte-w": "PTE valid writable",
   "sf.pte-x": "PTE valid executable",
   "sf.i-hit": "I-cache fetch hit",
+  "sf.awlen": "AXI AWLEN latch",
+  "sf.awbrst": "AXI INCR burst accept",
+  "sf.axsize": "AXI SIZE legal width",
+  "sf.qos": "QoS priority win",
+  "sf.narrow": "Narrow beat pack",
+  "sf.wb-c": "Wishbone CYC and STB",
+  "sf.tl-a": "TileLink A channel fire",
+  "sf.lock-ax": "AXI LOCK sequence start",
 
 };
 
@@ -2015,6 +2039,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.pte-w": "PTE valid gravavel",
   "sf.pte-x": "PTE valid executavel",
   "sf.i-hit": "Hit de fetch I-cache",
+  "sf.awlen": "Latch de AXI AWLEN",
+  "sf.awbrst": "Accept de burst INCR AXI",
+  "sf.axsize": "Largura legal AXI SIZE",
+  "sf.qos": "Vitoria de prioridade QoS",
+  "sf.narrow": "Pack de beat narrow",
+  "sf.wb-c": "Wishbone CYC e STB",
+  "sf.tl-a": "Fire do canal TileLink A",
+  "sf.lock-ax": "Inicio de sequencia AXI LOCK",
 
 };
 

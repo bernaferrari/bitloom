@@ -8446,7 +8446,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.mesi_i",
     prompt: "MESI-I on Living Device: INV∧HIT. Name enter Invalid on invalidate hit.",
@@ -8454,7 +8454,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.l2_h",
     prompt: "L2 hit on Living Device: TAG∧V. Name inclusive L2 tag hit.",
@@ -8462,7 +8462,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.l2_m",
     prompt: "L2 miss on Living Device: MISS1∧MISS2. Name both-level miss to memory.",
@@ -8470,7 +8470,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.line_f",
     prompt: "Line fill on Living Device: MISS∧DATA. Name install returned line.",
@@ -8478,7 +8478,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.crit_w",
     prompt: "Critical word on Living Device: FIRST∧NEED. Name early unblock beat.",
@@ -8486,7 +8486,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.pte_w",
     prompt: "PTE W on Living Device: V∧W. Name valid writable leaf check.",
@@ -8494,7 +8494,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.pte_x",
     prompt: "PTE X on Living Device: V∧X. Name valid executable leaf check.",
@@ -8502,11 +8502,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.i_hit",
     prompt: "I-cache on Living Device: TAG∧V. Name instruction fetch hit.",
     keyPhrases: ["icache", "fetch", "hit", "tag", "valid", "instruction", "cache"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.awlen",
+    prompt: "AWLEN on Living Device: LEN∧AW. Name burst length latch on AW fire.",
+    keyPhrases: ["axi", "awlen", "burst", "length", "beats", "write", "address"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.awbrst",
+    prompt: "AWBURST on Living Device: INCR∧AW. Name incremental burst accept.",
+    keyPhrases: ["axi", "awburst", "incr", "fixed", "wrap", "burst", "address"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.axsize",
+    prompt: "AxSIZE on Living Device: SIZE∧AW. Name legal beat width on fire.",
+    keyPhrases: ["axi", "axsize", "width", "beat", "bytes", "narrow", "bus"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.qos",
+    prompt: "QoS on Living Device: HI∧REQ. Name high-priority arbitration win.",
+    keyPhrases: ["qos", "priority", "arbitrate", "axi", "request", "latency", "bandwidth"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.narrow",
+    prompt: "Narrow on Living Device: NARR∧W. Name pack thin beat into lane.",
+    keyPhrases: ["narrow", "pack", "lane", "wstrb", "size", "beat", "upsizer"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.wb_c",
+    prompt: "Wishbone on Living Device: CYC∧STB. Name classic cycle strobe live.",
+    keyPhrases: ["wishbone", "cyc", "stb", "ack", "classic", "bus", "strobe"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.tl_a",
+    prompt: "TileLink A on Living Device: AVALID∧AREADY. Name request channel fire.",
+    keyPhrases: ["tilelink", "avalid", "aready", "request", "channel", "put", "get"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.lock_ax",
+    prompt: "AXI LOCK on Living Device: LOCK∧AW. Name locked sequence start.",
+    keyPhrases: ["axi", "lock", "exclusive", "sequence", "atomic", "monitor", "write"],
     minPhrases: 3,
     difficulty: 2,
   }

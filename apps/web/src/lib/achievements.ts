@@ -979,6 +979,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.pte-x":
     case "sf.i-hit":
       return ["cache_sense"];
+
+    case "sf.awlen":
+    case "sf.awbrst":
+    case "sf.axsize":
+    case "sf.qos":
+    case "sf.narrow":
+    case "sf.wb-c":
+    case "sf.tl-a":
+    case "sf.lock-ax":
+      return ["handshake_pro", "bus_discipline"];
 default:
       return [];
   }

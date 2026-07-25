@@ -3046,6 +3046,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "awlen") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LEN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "AW" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "N" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AWLEN — N=LEN∧AW burst length latched on AW fire · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "awbrst") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "INCR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "AW" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AWBURST — OK=INCR∧AW incremental burst accepted · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "axsize") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SIZE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "AW" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AXSIZE — OK=SIZE∧AW beat width legal on fire · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "qos") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HI" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WIN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("QoS — WIN=HI∧REQ high-priority request wins · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "narrow") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NARR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "W" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PACK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Narrow — PACK=NARR∧W pack narrow beat into lane · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wb-c") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CYC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "STB" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BUS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Wishbone — BUS=CYC∧STB classic cycle strobe · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tl-a") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AVALID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "AREADY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "A" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TileLink A — A=AVALID∧AREADY request channel fire · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lock-ax") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LOCK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "AW" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EX" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AXI LOCK — EX=LOCK∧AW locked sequence starts · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

@@ -612,7 +612,15 @@ const PT: Record<string, string> = {
   "Critical word — CW=FIRST∧NEED critical beat unblocks early · Living Device": "Critical word — CW=FIRST∧NEED beat critico desbloqueia cedo · Dispositivo Vivo",
   "PTE W — OK=V∧W valid writable leaf · Living Device": "PTE W — OK=V∧W leaf valid gravavel · Dispositivo Vivo",
   "PTE X — OK=V∧X valid executable leaf · Living Device": "PTE X — OK=V∧X leaf valid executavel · Dispositivo Vivo",
-  "I-cache hit — HIT=TAG∧V fetch hits instruction cache · Living Device": "I-cache hit — HIT=TAG∧V fetch acerta cache de instrucao · Dispositivo Vivo"
+  "I-cache hit — HIT=TAG∧V fetch hits instruction cache · Living Device": "I-cache hit — HIT=TAG∧V fetch acerta cache de instrucao · Dispositivo Vivo",
+  "AWLEN — N=LEN∧AW burst length latched on AW fire · Living Device": "AWLEN — N=LEN∧AW comprimento de burst travado no fire de AW · Dispositivo Vivo",
+  "AWBURST — OK=INCR∧AW incremental burst accepted · Living Device": "AWBURST — OK=INCR∧AW burst incremental aceito · Dispositivo Vivo",
+  "AXSIZE — OK=SIZE∧AW beat width legal on fire · Living Device": "AXSIZE — OK=SIZE∧AW largura de beat legal no fire · Dispositivo Vivo",
+  "QoS — WIN=HI∧REQ high-priority request wins · Living Device": "QoS — WIN=HI∧REQ pedido high-priority vence · Dispositivo Vivo",
+  "Narrow — PACK=NARR∧W pack narrow beat into lane · Living Device": "Narrow — PACK=NARR∧W empacota beat narrow na lane · Dispositivo Vivo",
+  "Wishbone — BUS=CYC∧STB classic cycle strobe · Living Device": "Wishbone — BUS=CYC∧STB strobe de ciclo classic · Dispositivo Vivo",
+  "TileLink A — A=AVALID∧AREADY request channel fire · Living Device": "TileLink A — A=AVALID∧AREADY fire do canal de request · Dispositivo Vivo",
+  "AXI LOCK — EX=LOCK∧AW locked sequence starts · Living Device": "AXI LOCK — EX=LOCK∧AW sequencia locked comeca · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

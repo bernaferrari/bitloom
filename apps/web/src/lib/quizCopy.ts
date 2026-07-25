@@ -4192,7 +4192,15 @@ const PT: Record<string, string> = {
   "path.crit_w": "Critical word no Dispositivo Vivo: FIRST∧NEED. Nomeie beat de desbloqueio cedo.",
   "path.pte_w": "PTE W no Dispositivo Vivo: V∧W. Nomeie check de leaf valid gravavel.",
   "path.pte_x": "PTE X no Dispositivo Vivo: V∧X. Nomeie check de leaf valid executavel.",
-  "path.i_hit": "I-cache no Dispositivo Vivo: TAG∧V. Nomeie hit de fetch de instrucao."
+  "path.i_hit": "I-cache no Dispositivo Vivo: TAG∧V. Nomeie hit de fetch de instrucao.",
+  "path.awlen": "AWLEN no Dispositivo Vivo: LEN∧AW. Nomeie latch de comprimento de burst no fire de AW.",
+  "path.awbrst": "AWBURST no Dispositivo Vivo: INCR∧AW. Nomeie accept de burst incremental.",
+  "path.axsize": "AxSIZE no Dispositivo Vivo: SIZE∧AW. Nomeie largura de beat legal no fire.",
+  "path.qos": "QoS no Dispositivo Vivo: HI∧REQ. Nomeie vitoria de arbitragem high-priority.",
+  "path.narrow": "Narrow no Dispositivo Vivo: NARR∧W. Nomeie pack de beat fino na lane.",
+  "path.wb_c": "Wishbone no Dispositivo Vivo: CYC∧STB. Nomeie strobe de ciclo classic vivo.",
+  "path.tl_a": "TileLink A no Dispositivo Vivo: AVALID∧AREADY. Nomeie fire do canal de request.",
+  "path.lock_ax": "AXI LOCK no Dispositivo Vivo: LOCK∧AW. Nomeie inicio de sequencia locked."
 };
 
 

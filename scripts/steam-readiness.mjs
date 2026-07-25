@@ -1054,6 +1054,7 @@ try {
     "apps/web/src/lib/livingMicroRenamePredictContract.test.ts",
     "apps/web/src/lib/livingAbsLevelsDriveContract.test.ts",
     "apps/web/src/lib/livingMemMesiL2PteContract.test.ts",
+    "apps/web/src/lib/livingInterconnectProtBurstContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

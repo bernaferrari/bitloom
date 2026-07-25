@@ -4960,5 +4960,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.awlen") {
+    return {
+      title: "AXI AWLEN latch",
+      missionId,
+      goal: "N = LEN AND AW",
+      place: "Length latches only on a live AW fire · Living Device",
+      truth: "Beats still equal LEN+1 · Living Device",
+      blurb: "Law: AWLEN — length latches only on a live AW fire on Living Device.",
+    };
+  }
+  if (missionId === "sf.awbrst") {
+    return {
+      title: "AXI INCR burst accept",
+      missionId,
+      goal: "OK = INCR AND AW",
+      place: "Incremental addressing on AW fire · Living Device",
+      truth: "FIXED still repeats the address · Living Device",
+      blurb: "Law: AWBURST INCR — incremental addressing on AW fire on Living Device.",
+    };
+  }
+  if (missionId === "sf.axsize") {
+    return {
+      title: "AXI SIZE legal width",
+      missionId,
+      goal: "OK = SIZE AND AW",
+      place: "Legal beat width only on a live address fire · Living Device",
+      truth: "Bytes still equal 2^SIZE · Living Device",
+      blurb: "Law: AxSIZE — legal beat width only on a live address fire on Living Device.",
+    };
+  }
+  if (missionId === "sf.qos") {
+    return {
+      title: "QoS priority win",
+      missionId,
+      goal: "WIN = HI AND REQ",
+      place: "High priority only wins when it is actually requesting · Living Device",
+      truth: "Starvation still needs aging · Living Device",
+      blurb: "Law: QoS — high priority only wins when it is actually requesting on Living Device.",
+    };
+  }
+  if (missionId === "sf.narrow") {
+    return {
+      title: "Narrow beat pack",
+      missionId,
+      goal: "PACK = NARR AND W",
+      place: "Pack the thin beat into its lane · Living Device",
+      truth: "WSTRB still selects bytes · Living Device",
+      blurb: "Law: Narrow — pack the thin beat into its lane on Living Device.",
+    };
+  }
+  if (missionId === "sf.wb-c") {
+    return {
+      title: "Wishbone CYC and STB",
+      missionId,
+      goal: "BUS = CYC AND STB",
+      place: "CYC and STB together own the bus · Living Device",
+      truth: "ACK still completes · Living Device",
+      blurb: "Law: Wishbone — CYC and STB together own the bus on Living Device.",
+    };
+  }
+  if (missionId === "sf.tl-a") {
+    return {
+      title: "TileLink A channel fire",
+      missionId,
+      goal: "A = AVALID AND AREADY",
+      place: "Request channel fires on valid/ready · Living Device",
+      truth: "D still completes · Living Device",
+      blurb: "Law: TileLink A — request channel fires on valid/ready on Living Device.",
+    };
+  }
+  if (missionId === "sf.lock-ax") {
+    return {
+      title: "AXI LOCK sequence start",
+      missionId,
+      goal: "EX = LOCK AND AW",
+      place: "Locked sequences start on AW with LOCK · Living Device",
+      truth: "Exclusive still differs · Living Device",
+      blurb: "Law: AXI LOCK — locked sequences start on AW with LOCK on Living Device.",
+    };
+  }
+
   return null;
 }
