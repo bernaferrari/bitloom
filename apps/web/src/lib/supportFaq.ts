@@ -48,7 +48,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "progress",
     q: "Progress disappeared on Living Device?",
-    a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only. Living Device spine, sealed chips, and mission clears ride that store — another browser or private window looks empty. After restore, reopen Support FAQ if seals look missing; softlock reset is last resort. Prefer Restore seed from Mission before wiping a stuck board. Closed-tool dark desks and Gate-1 static boss are intentional, not lost progress. Steam AppID pending does not wipe local mastery. Law: local-first progress — export before you switch machines. Import still needs Predict → Test.",
+    a: "Download backup from Settings before OS wipes. Desktop stores files offline; web uses this browser profile only — another browser or private window looks empty. Living Device spine, sealed chips, and mission clears ride that store — local-first, not a cloud wipe. Prefer Restore seed from Mission before wiping a stuck board. Softlock escape is last resort after export; closed-tool dark desks are curriculum pressure, not data loss. Predict → Test still proves the fabric after restore. Gate-1 static boss progress is spine honesty, not a paywall. Steam AppID 0 / pending never erases sealed laws. Support FAQ · crash for export before hard reset; softlock for dark fabric rescue. Law: progress is local-first lamp mastery — backup before you move machines.",
   },
   {
     id: "crash",
@@ -121,7 +121,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   progress: {
     q: "Progresso sumiu no Dispositivo Vivo?",
-    a: "Baixe backup em Ajustes antes de limpeza do SO. Desktop guarda arquivos offline; web usa só este perfil do navegador. O eixo do Dispositivo Vivo, chips selados e clears de missão andam nesse store — outro navegador ou janela anônima parece vazio. Depois de restaurar, reabra o FAQ de Suporte se selos sumirem; reinício de trava/softlock é último recurso. Prefira Restaurar placa inicial na Missão antes de apagar uma placa travada. Mesas de ferramenta fechada apagadas e chefe estático Gate-1 são intencionais, não progresso perdido. AppID Steam pendente não apaga maestria local. Lei: progresso local primeiro — exporte antes de trocar de máquina. Importação ainda precisa Prever → Testar.",
+    a: "Baixe backup em Ajustes antes de limpeza de SO. Desktop grava arquivos offline; web usa só este perfil do navegador — outro navegador ou janela anônima parece vazio. O eixo do Dispositivo Vivo, chips selados e clears de missão andam nesse store — local primeiro, não wipe na nuvem. Prefira restaurar a placa inicial na Missão antes de apagar uma placa travada. Escape de trava é último recurso depois de exportar; mesas escuras de ferramenta fechada são pressão de currículo, não perda de dados. Prever → Testar ainda prova o tecido depois de restaurar. Progresso do chefe estático Gate-1 é honestidade de eixo, não paywall. AppID Steam 0 / pendente nunca apaga leis seladas. FAQ de Suporte · crash para exportar antes de hard reset; softlock para resgate de tecido escuro. Lei: progresso é maestria local primeiro nas lâmpadas — backup antes de trocar de máquina.",
   },
   crash: {
     q: "Studio travou ou crashou no Dispositivo Vivo?",

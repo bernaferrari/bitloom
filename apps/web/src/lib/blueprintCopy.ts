@@ -185,6 +185,14 @@ function withBlueprintLiving(copy: BlueprintCopy, locale: LocaleId): BlueprintCo
     if (hint) hint = `${hint.replace(/[.\s]+$/, "")}. ${tag}.`;
     else prompt = `${prompt.replace(/[.\s]+$/, "")} (${tag}.)`;
   }
+  // MIT stranger: EXPLAIN/static desks lead with Law:/Lei: once on the prompt.
+  if (prompt.length >= 20 && !/^(Law:|Lei:)/.test(prompt.trim())) {
+    const teach =
+      /truth|De Morgan|hazard|setup|hold|mux|ALU|CMOS|FSM|one-hot|Gray|timing|pipeline|predict|why|explain|rule|cover|K-map|noise|fanout|tri-state|open-drain|clk|edge|Living Device|Dispositivo Vivo|boolean|OR|AND|NOT|register|state/i.test(
+        `${prompt} ${hint}`,
+      );
+    if (teach) prompt = locale === "pt-BR" ? `Lei: ${prompt}` : `Law: ${prompt}`;
+  }
   return { prompt, hint: hint || undefined };
 }
 

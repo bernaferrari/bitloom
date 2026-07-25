@@ -7,42 +7,42 @@ type RungCopy = { title: string; fantasy: string; efficiencyLabel: string };
 const PT: Record<string, RungCopy> = {
   "device": {
     "title": "Dispositivo",
-    "fantasy": "Abra o FET. CMOS é o mundo interior de uma porta.",
+    "fantasy": "Lei: abra o FET — CMOS é o mundo interior de uma porta no Dispositivo Vivo.",
     "efficiencyLabel": "FETs · legalidade estática · τ da célula"
   },
   "gate": {
     "title": "Porta",
-    "fantasy": "Tecido booleano — fios, verdade, instrumentos na placa.",
+    "fantasy": "Lei: tecido booleano — fios, verdade, instrumentos na placa do Dispositivo Vivo.",
     "efficiencyLabel": "Portas · área · caminho crítico"
   },
   "block": {
     "title": "Bloco",
-    "fantasy": "Fatias de ALU, FSMs, blocos de código, tiles de memória.",
+    "fantasy": "Lei: fatias de ALU, FSMs, blocos de código, tiles de memória na hierarquia do Dispositivo Vivo.",
     "efficiencyLabel": "Orçamento de módulo · fechamento de timing leve"
   },
   "core": {
     "title": "Núcleo",
-    "fantasy": "Uma CPU viva — ciclo único e depois pipeline, caminhos multi-ISA.",
+    "fantasy": "Lei: uma CPU viva — ciclo único e depois pipeline, caminhos multi-ISA no Dispositivo Vivo.",
     "efficiencyLabel": "CPI · riscos · proxy de IPC (instruções/ciclo)"
   },
   "soc": {
     "title": "SoC",
-    "fantasy": "Computador de bolso — barramento, MMIO, display, timers que você possui.",
+    "fantasy": "Lei: computador de bolso — barramento, MMIO, display, timers que você possui no Dispositivo Vivo.",
     "efficiencyLabel": "Bandwidth (largura de banda) · latência"
   },
   "accelerator": {
     "title": "Acelerador",
-    "fantasy": "Fatias GPU/SIMD — throughput (vazão) como placar.",
+    "fantasy": "Lei: fatias GPU/SIMD — throughput (vazão) como placar no tecido do Dispositivo Vivo.",
     "efficiencyLabel": "Throughput (vazão) · ocupação"
   },
   "machine": {
     "title": "Máquina",
-    "fantasy": "Multi-core + hierarquia de cache como organismo composto.",
+    "fantasy": "Lei: multi-core + hierarquia de cache como organismo composto no Dispositivo Vivo.",
     "efficiencyLabel": "Miss (falha de cache) · interconnect (interconexão)"
   },
   "cluster": {
     "title": "Cluster",
-    "fantasy": "Racks e supercomputadores — composição + joules, honestamente.",
+    "fantasy": "Lei: racks e supercomputadores — composição + joules, caixas honestas do Dispositivo Vivo.",
     "efficiencyLabel": "Joule/op · escala do sistema"
   }
 };
