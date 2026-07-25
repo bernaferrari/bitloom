@@ -3845,7 +3845,19 @@ const PT: Record<string, string> = {
   "path.chipkill_ecc": "Chipkill ECC no Dispositivo Vivo: como o layout de símbolo sobrevive falha de device inteiro melhor que SECDED simples, e que overhead isso custa?",
   "path.fpga_bitstream_scrub": "Scrub de bitstream FPGA no Dispositivo Vivo: por que configuration memory precisa de scrubbing contra SEU, e o que partial reconfig ainda arrisca?",
   "path.sample_hold_aperture": "Aperture de sample-and-hold no Dispositivo Vivo: o que aperture jitter faz com SNR numa borda amostrada, e por que hold droop ainda importa depois do sample?",
-  "path.sstl_hstl_class": "Classe SSTL / HSTL no Dispositivo Vivo: como stub-series terminated logic define swing/termination para I/O classe memória versus LVCMOS simples?"
+  "path.sstl_hstl_class": "Classe SSTL / HSTL no Dispositivo Vivo: como stub-series terminated logic define swing/termination para I/O classe memória versus LVCMOS simples?",
+  "path.delta_sigma": "Delta-sigma ADC no Dispositivo Vivo: como oversampling + noise shaping empurram ruído de quantização para fora da banda, e que filtro de decimation permanece?",
+  "path.current_steering_dac": "DAC current-steering no Dispositivo Vivo: como fontes de corrente comutadas montam um código rápido, e o que glitch/mismatch de segmento faz com SFDR?",
+  "path.bandgap_reference": "Referência bandgap no Dispositivo Vivo: como correntes CTAT+PTAT fazem uma tensão estável em temperatura, e por que ADCs/LDOs precisam de uma?",
+  "path.ldo_psrr": "LDO / PSRR no Dispositivo Vivo: o que dropout e power-supply rejection significam para um rail digital limpo, e quando um switcher ainda precisa de LDO post-reg?",
+  "path.microcode_sequencer": "Sequencer de microcode no Dispositivo Vivo: quando uma op complexa expande em uops de uma ROM/sequencer, e que latência variável isso adiciona versus pipelines fixos?",
+  "path.bimodal_local_hist": "Preditores bimodal vs local-history no Dispositivo Vivo: o que um counter per-PC aprende versus uma tabela de local history per-branch, e quando cada um thrash?",
+  "path.value_prediction": "Value prediction no Dispositivo Vivo: o que um load-value predictor advinha para cortar stalls de dependência verdadeira de dados, e que custo o recovery de mispredict tem?",
+  "path.useful_skew_opt": "Otimização de useful skew no Dispositivo Vivo: como skew intencional de clock empresta tempo para um estágio lento, e que paths de hold ainda devem fechar?",
+  "path.aocv_pocv": "AOCV / POCV no Dispositivo Vivo: como modelos advanced/parametric on-chip variation deratam delay de path além de OCV flat, e por que CRPR ainda importa?",
+  "path.cascode_gain": "Gain de cascode no Dispositivo Vivo: como empilhar um device common-gate sobe impedância/gain de saída, e que headroom de swing isso custa?",
+  "path.parasitic_delay_cv": "Delay parasitário / CV/I no Dispositivo Vivo: como capacitância de difusão e self-loading adicionam delay além do effort delay de logical effort, e o que FO4 ainda esconde?",
+  "path.logic_bist_xmask": "Logic BIST / compactors X-tolerant no Dispositivo Vivo: como geração de padrões + compactação on-chip testam lógica sem enorme memória de vetores ATE, e que estados X ainda estragam signatures?"
 };
 
 export function quizPromptCopy(

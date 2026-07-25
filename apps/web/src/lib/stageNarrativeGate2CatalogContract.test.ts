@@ -28,6 +28,8 @@ describe("stage narratives: one Gate-2 catalog, not graft walls", () => {
       const graftRepeats = (narr.match(/stay optional Gate-2/gi) || []).length;
       expect(graftRepeats, sid).toBe(0);
       expect(narr.length, sid).toBeLessThan(1600);
+      expect(blurb.length, sid).toBeLessThan(320);
+      expect(blurb, sid).toMatch(/^Law:/);
       // keep representative MIT transfer tokens visible for teaching honesty
       if (sid === "boolean") expect(narr).toMatch(/K-map|PLA|combinational|Gate-2/i);
       if (sid === "sequential") expect(narr).toMatch(/setup|hold|FSM|metastability|Gate-2/i);
