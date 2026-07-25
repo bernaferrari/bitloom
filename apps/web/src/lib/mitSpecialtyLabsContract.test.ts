@@ -69,6 +69,14 @@ const SPECIALTY = [
   "sf.hbm-stack",
   "sf.ucie-die",
   "sf.i3c-bus",
+  "sf.ethernet-mac",
+  "sf.dram-ctrl",
+  "sf.serdes-cdr",
+  "sf.tpm-puf",
+  "sf.nvme-queue",
+  "sf.linker-elf",
+  "sf.hypervisor-vm",
+  "sf.frac-pll",
   "sf.branch-predict",
 ] as const;
 

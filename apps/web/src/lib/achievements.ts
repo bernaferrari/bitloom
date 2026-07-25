@@ -245,7 +245,88 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["predict_ctrl"];
     case "sf.mealy-moore":
       return ["mealy_timing", "fsm_pulse"];
-    default:
+    
+    case "sf.priority-encoder":
+    case "sf.mag-compare":
+    case "sf.barrel-shifter":
+    case "sf.lfsr-crc":
+      return ["pla_cover"];
+    case "sf.johnson-ring":
+    case "sf.onehot-encode":
+    case "sf.delay-slot":
+      return ["fsm_pulse"];
+    case "sf.schmitt-pull":
+    case "sf.debounce-sync":
+    case "sf.watchdog-por":
+    case "sf.gpio-pinmux":
+    case "sf.pll-adc":
+      return ["bus_discipline"];
+    case "sf.async-fifo":
+    case "sf.sync-fifo-arb":
+    case "sf.noc-router":
+    case "sf.axi-lite":
+    case "sf.i2s-audio":
+    case "sf.spi-i2c":
+    case "sf.uart-pwm":
+    case "sf.usb-device":
+    case "sf.pcie-link":
+    case "sf.can-ctrl":
+    case "sf.i3c-bus":
+    case "sf.qspi-flash":
+    case "sf.sd-emmc":
+    case "sf.hdmi-link":
+    case "sf.mipi-csi":
+    case "sf.ucie-die":
+      return ["handshake_pro"];
+    case "sf.timing-diagram":
+    case "sf.reset-cdc":
+    case "sf.jtag-scan":
+    case "sf.vga-ps2":
+      return ["meta_mind"];
+    case "sf.endian-align":
+    case "sf.mmio-trap":
+    case "sf.dma-bus":
+    case "sf.timer-irq":
+    case "sf.atomics-lrsc":
+    case "sf.secure-boot":
+    case "sf.crypto-aes":
+    case "sf.sha-trng":
+    case "sf.virtio-queue":
+    case "sf.sg-dma":
+    case "sf.microcode-stack":
+      return ["datapath_cartographer"];
+    case "sf.cache-write-tlb":
+    case "sf.page-table-walk":
+    case "sf.split-cache":
+    case "sf.ecc-hamming":
+    case "sf.mesi-coherence":
+    case "sf.iommu-map":
+    case "sf.cxl-link":
+    case "sf.hbm-stack":
+      return ["cache_sense"];
+    case "sf.hazard-forward":
+    case "sf.booth-float":
+    case "sf.muldiv-unit":
+    case "sf.fpu-pipe":
+    case "sf.scoreboard-csr":
+      return ["alu_muxer"];
+    case "sf.clock-power-gate":
+      return ["cmos_opened"];
+
+    case "sf.ethernet-mac":
+    case "sf.serdes-cdr":
+      return ["handshake_pro"];
+    case "sf.dram-ctrl":
+      return ["cache_sense"];
+    case "sf.tpm-puf":
+    case "sf.nvme-queue":
+    case "sf.hypervisor-vm":
+      return ["datapath_cartographer"];
+    case "sf.linker-elf":
+      return ["code_is_structure"];
+    case "sf.frac-pll":
+      return ["bus_discipline"];
+default:
       return [];
   }
 }

@@ -967,6 +967,63 @@ const PT: Record<string, TipFields> = {
     truth: "Ainda é composição multi-drop · Dispositivo Vivo",
     blurb: "Lei: I3C é interconnect de sensor multi-drop evoluído no Dispositivo Vivo.",
   },
+  "sf.ethernet-mac": {
+    title: "MAC Ethernet",
+    goal: "Preamble/SFD/FCS; handoff ao PHY",
+    place: "Fio de pacotes · Dispositivo Vivo",
+    truth: "CRC descarta frames corrompidos · Dispositivo Vivo",
+    blurb: "Lei: MAC Ethernet é profundidade de interconnect de pacotes no Dispositivo Vivo.",
+  },
+  "sf.dram-ctrl": {
+    title: "Controlador DRAM",
+    goal: "ACT/PRE/REF com timing de bank",
+    place: "Protocolo DRAM off-chip · Dispositivo Vivo",
+    truth: "tRCD/tRP ainda amarram correção · Dispositivo Vivo",
+    blurb: "Lei: controle DRAM é profundidade de memória off-chip temporizada no Dispositivo Vivo.",
+  },
+  "sf.serdes-cdr": {
+    title: "SerDes CDR",
+    goal: "Paralelo↔serial; lock nas bordas",
+    place: "Lanes multi-gigabit · Dispositivo Vivo",
+    truth: "Lock antes de confiar no payload · Dispositivo Vivo",
+    blurb: "Lei: SerDes/CDR é profundidade de interconnect na camada física no Dispositivo Vivo.",
+  },
+  "sf.tpm-puf": {
+    title: "TPM e PUF",
+    goal: "PCR estende; PUF precisa enroll",
+    place: "Segredos raiz em hardware · Dispositivo Vivo",
+    truth: "Attest só depois de bind · Dispositivo Vivo",
+    blurb: "Lei: TPM/PUF são âncoras de confiança em hardware no Dispositivo Vivo.",
+  },
+  "sf.nvme-queue": {
+    title: "Filas NVMe",
+    goal: "Doorbells SQ/CQ; IRQ completa",
+    place: "Protocolo host de SSD flash · Dispositivo Vivo",
+    truth: "Sem polling da CPU por word · Dispositivo Vivo",
+    blurb: "Lei: NVMe é profundidade de protocolo de storage em pares de filas no Dispositivo Vivo.",
+  },
+  "sf.linker-elf": {
+    title: "Linker e ELF",
+    goal: "Seções, relocs, entry",
+    place: "De objetos à imagem · Dispositivo Vivo",
+    truth: "e_entry inicia o programa · Dispositivo Vivo",
+    blurb: "Lei: link/ELF é profundidade de composição da imagem de programa no Dispositivo Vivo.",
+  },
+  "sf.hypervisor-vm": {
+    title: "VM hypervisor",
+    goal: "VM-exit em ops sensíveis; translate stage-2",
+    place: "Máquinas sobre máquinas · Dispositivo Vivo",
+    truth: "Host retoma controle no exit · Dispositivo Vivo",
+    blurb: "Lei: virtualização é profundidade aninhada de controle/memória no Dispositivo Vivo.",
+  },
+  "sf.frac-pll": {
+    title: "PLL fracionário",
+    goal: "Module N para passos finos; cuide do jitter",
+    place: "Clocks não inteiros · Dispositivo Vivo",
+    truth: "Spurs trocam com resolução · Dispositivo Vivo",
+    blurb: "Lei: PLL frac-N é profundidade de clock de precisão no Dispositivo Vivo.",
+  },
+
 
 
 

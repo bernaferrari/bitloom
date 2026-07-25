@@ -1302,6 +1302,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.ethernet-mac") {
+    return {
+      title: "Ethernet MAC",
+      missionId,
+      goal: "Preamble/SFD/FCS; PHY handoff",
+      place: "Packet wire · Living Device",
+      truth: "CRC drops corrupt frames · Living Device",
+      blurb: "Law: Ethernet MAC is packet interconnect depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.dram-ctrl") {
+    return {
+      title: "DRAM controller",
+      missionId,
+      goal: "ACT/PRE/REF with bank timing",
+      place: "Off-chip DRAM protocol · Living Device",
+      truth: "tRCD/tRP still bind correctness · Living Device",
+      blurb: "Law: DRAM control is timed off-chip memory depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.serdes-cdr") {
+    return {
+      title: "SerDes CDR",
+      missionId,
+      goal: "Parallel↔serial; lock from edges",
+      place: "Multi-gigabit lanes · Living Device",
+      truth: "Lock before payload trust · Living Device",
+      blurb: "Law: SerDes/CDR is physical-layer interconnect depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.tpm-puf") {
+    return {
+      title: "TPM and PUF",
+      missionId,
+      goal: "PCR extends; PUF needs enroll",
+      place: "Hardware root secrets · Living Device",
+      truth: "Attest only after bind · Living Device",
+      blurb: "Law: TPM/PUF are hardware trust anchors on Living Device.",
+    };
+  }
+  if (missionId === "sf.nvme-queue") {
+    return {
+      title: "NVMe queues",
+      missionId,
+      goal: "SQ/CQ doorbells; IRQ completes",
+      place: "Flash SSD host protocol · Living Device",
+      truth: "No per-word CPU polling · Living Device",
+      blurb: "Law: NVMe is queue-pair storage protocol depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.linker-elf") {
+    return {
+      title: "Linker and ELF",
+      missionId,
+      goal: "Sections, relocs, entry",
+      place: "Objects to image · Living Device",
+      truth: "e_entry starts the program · Living Device",
+      blurb: "Law: link/ELF is program image composition depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.hypervisor-vm") {
+    return {
+      title: "Hypervisor VM",
+      missionId,
+      goal: "VM-exit sensitive ops; stage-2 translate",
+      place: "Machines on machines · Living Device",
+      truth: "Host regains control on exit · Living Device",
+      blurb: "Law: virtualization is nested control/memory depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.frac-pll") {
+    return {
+      title: "Fractional PLL",
+      missionId,
+      goal: "Modulate N for fine steps; watch jitter",
+      place: "Non-integer clocks · Living Device",
+      truth: "Spurs trade with resolution · Living Device",
+      blurb: "Law: frac-N PLL is precision clock depth on Living Device.",
+    };
+  }
+
   return null;
 }
-

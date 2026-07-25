@@ -137,6 +137,14 @@ const EN: Record<string, string> = {
   "sf.hbm-stack": "Explain HBM stack · Living Device",
   "sf.ucie-die": "Explain UCIe die-to-die · Living Device",
   "sf.i3c-bus": "Explain I3C bus · Living Device",
+  "sf.ethernet-mac": "Explain Ethernet MAC · Living Device",
+  "sf.dram-ctrl": "Explain DRAM controller · Living Device",
+  "sf.serdes-cdr": "Explain SerDes CDR · Living Device",
+  "sf.tpm-puf": "Explain TPM and PUF · Living Device",
+  "sf.nvme-queue": "Explain NVMe queues · Living Device",
+  "sf.linker-elf": "Explain linker and ELF · Living Device",
+  "sf.hypervisor-vm": "Explain hypervisor VM · Living Device",
+  "sf.frac-pll": "Explain fractional PLL · Living Device",
 
 };
 
@@ -276,6 +284,14 @@ const PT: Record<string, string> = {
   "sf.hbm-stack": "Explique HBM stack · Dispositivo Vivo",
   "sf.ucie-die": "Explique UCIe die-to-die · Dispositivo Vivo",
   "sf.i3c-bus": "Explique I3C bus · Dispositivo Vivo",
+  "sf.ethernet-mac": "Explique Ethernet MAC · Dispositivo Vivo",
+  "sf.dram-ctrl": "Explique DRAM controller · Dispositivo Vivo",
+  "sf.serdes-cdr": "Explique SerDes CDR · Dispositivo Vivo",
+  "sf.tpm-puf": "Explique TPM and PUF · Dispositivo Vivo",
+  "sf.nvme-queue": "Explique NVMe queues · Dispositivo Vivo",
+  "sf.linker-elf": "Explique linker and ELF · Dispositivo Vivo",
+  "sf.hypervisor-vm": "Explique hypervisor VM · Dispositivo Vivo",
+  "sf.frac-pll": "Explique fractional PLL · Dispositivo Vivo",
 
 };
 
@@ -432,6 +448,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.hbm-stack": "HBM stack",
   "sf.ucie-die": "UCIe die-to-die",
   "sf.i3c-bus": "I3C bus",
+  "sf.ethernet-mac": "Ethernet MAC",
+  "sf.dram-ctrl": "DRAM controller",
+  "sf.serdes-cdr": "SerDes CDR",
+  "sf.tpm-puf": "TPM and PUF",
+  "sf.nvme-queue": "NVMe queues",
+  "sf.linker-elf": "Linker and ELF",
+  "sf.hypervisor-vm": "Hypervisor VM",
+  "sf.frac-pll": "Fractional PLL",
 
 };
 
@@ -571,6 +595,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.hbm-stack": "Stack HBM",
   "sf.ucie-die": "UCIe die-to-die",
   "sf.i3c-bus": "Barramento I3C",
+  "sf.ethernet-mac": "MAC Ethernet",
+  "sf.dram-ctrl": "Controlador DRAM",
+  "sf.serdes-cdr": "SerDes CDR",
+  "sf.tpm-puf": "TPM e PUF",
+  "sf.nvme-queue": "Filas NVMe",
+  "sf.linker-elf": "Linker e ELF",
+  "sf.hypervisor-vm": "VM hypervisor",
+  "sf.frac-pll": "PLL fracionário",
 
 };
 

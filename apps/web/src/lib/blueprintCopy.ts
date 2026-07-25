@@ -150,6 +150,15 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.hbm-stack": {"prompt": "HBM: o que o stacking compra versus DDR largo, e para que servem channels/pseudo-channels? Por que refresh e timing ainda limitam correção quando se persegue bandwidth no Dispositivo Vivo?", "hint": "Canais largos empilhados; refresh ainda manda · Dispositivo Vivo."},
   "sf.ucie-die": {"prompt": "UCIe/D2D: o que um link die-to-die transporta versus um hop de NoC on-die, e quando você ainda precisa de retimers ou advanced packaging no Dispositivo Vivo?", "hint": "Flits D2D + sideband; package limita alcance · Dispositivo Vivo."},
   "sf.i3c-bus": {"prompt": "I3C vs I2C: o que a assignment dinâmica de endereço compra, e como interrupts in-band ainda compartilham SDA/SCL sem um terceiro fio no Dispositivo Vivo?", "hint": "Addr dinâmico + IBI em dois fios · Dispositivo Vivo."},
+  "sf.ethernet-mac": {"prompt": "MAC Ethernet: o que preamble/SFD e FCS fazem cada um, e o que o MAC ainda entrega a um PHY? Por que o CRC deve dropar frames corrompidos no Dispositivo Vivo?", "hint": "Frame + FCS; PHY serializa · Dispositivo Vivo."},
+  "sf.dram-ctrl": {"prompt": "Controlador DRAM: o que ACTIVATE, PRECHARGE e REFRESH estabelecem cada um? Por que tRCD/tRP ainda precisam ser respeitados ao perseguir bandwidth no Dispositivo Vivo?", "hint": "ACT/PRE/REF com timing; banks paralelizam · Dispositivo Vivo."},
+  "sf.serdes-cdr": {"prompt": "SerDes: o que um serializer abandona versus um bus paralelo largo? CDR: como o clock é recuperado das transições, e por que o lock precisa completar antes de confiar nos payloads do Dispositivo Vivo?", "hint": "Paralelo↔serial; CDR trava nas bordas · Dispositivo Vivo."},
+  "sf.tpm-puf": {"prompt": "TPM: o que um PCR extend registra ao longo do boot? PUF: que variação física vira segredo, e por que o enrollment ainda precisa bindar antes da attestation no Dispositivo Vivo?", "hint": "PCR estende medições; PUF precisa enroll · Dispositivo Vivo."},
+  "sf.nvme-queue": {"prompt": "NVMe: o que é uma submission vs completion queue, e o que tocar um doorbell ainda diz ao controller? Por que pareá-las para o software não ficar preso fazendo polling na memória do Dispositivo Vivo?", "hint": "SQ/CQ + doorbell; IRQ completa · Dispositivo Vivo."},
+  "sf.linker-elf": {"prompt": "Linker/ELF: o que .text/.data/.bss significam, o que é uma relocation, e que entry point ainda inicia a imagem no Dispositivo Vivo?", "hint": "Seções + relocs; e_entry inicia · Dispositivo Vivo."},
+  "sf.hypervisor-vm": {"prompt": "Hypervisor: o que torna uma instrução sensível o bastante para VM-exit, e o que a tradução stage-2 ainda protege quando um guest anda as próprias page tables no Dispositivo Vivo?", "hint": "Ops sensíveis saem; S2 traduz PA do guest · Dispositivo Vivo."},
+  "sf.frac-pll": {"prompt": "PLL fractional-N: como modular o divider gera razões de multiply não inteiras, e que jitter/spurs ainda limitam clocks limpos no Dispositivo Vivo?", "hint": "Module N para passos finos; cuide do jitter · Dispositivo Vivo."},
+
 
 
 
