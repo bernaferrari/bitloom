@@ -3659,7 +3659,15 @@ const PT: Record<string, string> = {
   "path.isa_vs_micro": "ISA vs microarquitetura no Dispositivo Vivo: o que a ISA promete ao software, e o que dois cores podem mudar por baixo sem quebrar binários?",
   "path.clk_skew_budget": "Orçamento de skew de clock no Dispositivo Vivo: como skew útil aperta ou relaxa setup num caminho, e que risco de hold aparece?",
   "path.bus_vs_network": "Barramento vs ponto-a-ponto no Dispositivo Vivo: que problemas de concorrência e arbitragem aparecem num barramento compartilhado que links dedicados evitam?",
-  "path.mmio_vs_dma": "MMIO vs DMA no Dispositivo Vivo: quem move os bytes, e por que DMA pode liberar a CPU ainda precisando de visibilidade coerente?"
+  "path.mmio_vs_dma": "MMIO vs DMA no Dispositivo Vivo: quem move os bytes, e por que DMA pode liberar a CPU ainda precisando de visibilidade coerente?",
+  "path.domino_logic": "CMOS domino no Dispositivo Vivo: o que as fases precharge/evaluate fazem, e por que keeper ou dual-rail costuma aparecer.",
+  "path.stack_body_effect": "Efeito de corpo em stack série no Dispositivo Vivo: por que nMOS empilhados sobem Vth/resistência e atrasam o pull-down.",
+  "path.restoration_gain": "Restauração e ganho no Dispositivo Vivo: como uma porta com ganho limpa um nível degradado de volta a um trilho digital válido.",
+  "path.delay_uncertainty": "Incerteza de atraso no Dispositivo Vivo: nomeie duas fontes (processo/tensão/temperatura ou data-dependent) que esticam margens de timing.",
+  "path.skid_buffer": "Skid buffer no Dispositivo Vivo: como um slot registrado extra preserva throughput ready/valid quando o downstream stall.",
+  "path.cdc_fifo": "FIFO async CDC no Dispositivo Vivo: por que ponteiros Gray cruzam domínios e o que ainda falha se o reset não for sincronizado.",
+  "path.priority_case": "Case prioritário no Dispositivo Vivo: como casex/casez ou if-else prioritário codifica don't-cares, e que risco de X-pessimism resta na sim.",
+  "path.fsm_encoding_area": "Área/velocidade de encoding de FSM no Dispositivo Vivo: troque one-hot vs binário para tamanho de lógica next-state versus flops."
 };
 
 export function quizPromptCopy(

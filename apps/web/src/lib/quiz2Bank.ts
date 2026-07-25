@@ -716,6 +716,72 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 3,
   },
 
+
+  {
+    domainId: "cmos",
+    bankId: "path.domino_logic",
+    prompt: "Domino CMOS on Living Device: what precharge/evaluate phases do, and why a keeper or dual-rail often appears.",
+    keyPhrases: ["domino", "precharge", "evaluate", "keeper", "dynamic", "cmos"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.stack_body_effect",
+    prompt: "Series stack body effect on Living Device: why stacked nMOS raise Vth/resistance and slow the pull-down.",
+    keyPhrases: ["stack", "body", "vth", "series", "nmos", "slow"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.restoration_gain",
+    prompt: "Restoration and gain on Living Device: how a gate with gain cleans a degraded level back into a valid digital rail.",
+    keyPhrases: ["restor", "gain", "degraded", "valid", "rail", "digital"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.delay_uncertainty",
+    prompt: "Delay uncertainty on Living Device: name two sources (process/voltage/temperature or data-dependent) that stretch timing margins.",
+    keyPhrases: ["delay", "uncertainty", "process", "voltage", "temperature", "margin"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.skid_buffer",
+    prompt: "Skid buffer on Living Device: how an extra registered slot preserves ready/valid throughput when downstream stalls.",
+    keyPhrases: ["skid", "buffer", "ready", "valid", "stall", "throughput"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.cdc_fifo",
+    prompt: "Async FIFO CDC on Living Device: why Gray pointers cross domains and what still fails if reset is not synchronized.",
+    keyPhrases: ["fifo", "cdc", "gray", "pointer", "async", "reset"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.priority_case",
+    prompt: "Priority case on Living Device: how casex/casez or if-else priority encodes don't-cares, and what X-pessimism risk remains in sim.",
+    keyPhrases: ["priority", "case", "dont-care", "x", "sim", "encode"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.fsm_encoding_area",
+    prompt: "FSM encoding area/speed on Living Device: trade one-hot vs binary for next-state logic size versus flops.",
+    keyPhrases: ["one-hot", "binary", "encoding", "flop", "next-state", "area"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+
 ];
 
 
