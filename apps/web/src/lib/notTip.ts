@@ -1707,5 +1707,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.tlb-shootdown") {
+    return {
+      title: "TLB shootdown",
+      missionId,
+      goal: "PTE change → invalidate TLBs; ASID tags spaces",
+      place: "Stale translations · Living Device",
+      truth: "Multi-hart cache of VA→PA · Living Device",
+      blurb: "Law: TLB shootdown is multi-core virtual-memory coherence depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.lsq-store-fwd") {
+    return {
+      title: "LSQ store forward",
+      missionId,
+      goal: "Younger load forwards from older matching store",
+      place: "Memory ordering in the pipe · Living Device",
+      truth: "Address/size must match · Living Device",
+      blurb: "Law: LSQ/forwarding is memory pipeline depth on Living Device cores.",
+    };
+  }
+  if (missionId === "sf.iommu-translate") {
+    return {
+      title: "IOMMU translate",
+      missionId,
+      goal: "Device IOVA→PA; blocks wild DMA",
+      place: "Device DMA safety · Living Device",
+      truth: "Untrusted devices stay fenced · Living Device",
+      blurb: "Law: IOMMU is DMA isolation depth on Living Device SoCs.",
+    };
+  }
+  if (missionId === "sf.tee-enclave") {
+    return {
+      title: "TEE enclave",
+      missionId,
+      goal: "Measured + sealed; OS cannot read secrets",
+      place: "Trusted execution · Living Device",
+      truth: "Hostile OS still blocked · Living Device",
+      blurb: "Law: TEE is hardware-backed trust depth on Living Device platforms.",
+    };
+  }
+  if (missionId === "sf.amba-chi") {
+    return {
+      title: "AMBA CHI",
+      missionId,
+      goal: "Split channels + home node coherence",
+      place: "Scalable coherence mesh · Living Device",
+      truth: "Beyond small snoopy buses · Living Device",
+      blurb: "Law: CHI is server-class coherence-protocol depth on Living Device interconnects.",
+    };
+  }
+  if (missionId === "sf.microcode-seq") {
+    return {
+      title: "Microcode sequencer",
+      missionId,
+      goal: "Complex op → ordered uops; precise restart",
+      place: "Complex op decomposition · Living Device",
+      truth: "Exceptions stay precise · Living Device",
+      blurb: "Law: microcode is CISC/helper-depth under Living Device simple pipelines.",
+    };
+  }
+  if (missionId === "sf.chipkill-ecc") {
+    return {
+      title: "Chipkill ECC",
+      missionId,
+      goal: "Whole-device/symbol correct; tax on capacity",
+      place: "Device-level DRAM survival · Living Device",
+      truth: "Beyond SECDED bits · Living Device",
+      blurb: "Law: chipkill is multi-bit device-failure depth beyond SECDED on Living Device memory.",
+    };
+  }
+  if (missionId === "sf.retention-ff") {
+    return {
+      title: "Retention flops",
+      missionId,
+      goal: "Keep state on live rail; clamp islands",
+      place: "Power-gate without amnesia · Living Device",
+      truth: "Sneak paths still clamped · Living Device",
+      blurb: "Law: retention is power-domain state depth under Living Device CMOS islands.",
+    };
+  }
+
   return null;
 }

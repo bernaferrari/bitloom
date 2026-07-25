@@ -613,7 +613,7 @@ export type ChallengeCapsule = {
 
 /** Signal Foundry campaign capsules (Gate 1 vertical slice). */
 export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
-  {
+{
     id: "sf.blink",
     title: "First light",
     kind: "commission",
@@ -640,7 +640,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Input A → NOT → LED Y. Predict Y for A=0 before you toggle. Watch the Living Device glow.",
     reward: "Inverter crystallizes",
   },
-  {
+{
     id: "sf.and",
     title: "Both must agree",
     kind: "commission",
@@ -669,7 +669,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Y is 1 only when both inputs are 1 · Living Device.",
     reward: "AND gate crystallizes",
   },
-  {
+{
     id: "sf.half-add",
     title: "Add two bits",
     kind: "commission",
@@ -698,7 +698,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "XOR → Sum, AND → Carry · Living Device.",
     reward: "Half adder crystallizes",
   },
-  {
+{
     id: "sf.code-and",
     title: "Code is structure",
     kind: "translation",
@@ -725,7 +725,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Place a Code block, set def block(a,b)->(y): y=a and b, wire A,B,Y · Living Device.",
     reward: "Function blocks unlocked",
   },
-  {
+{
     id: "sf.or-static",
     title: "Blueprint: either path",
     kind: "static_cert",
@@ -752,7 +752,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Y is 0 only when both inputs are 0. Dual: NOT(NOT A AND NOT B) · Living Device.",
     reward: "Static OR certified",
   },
-  {
+{
     id: "sf.cmos-inv",
     title: "Open the inverter",
     kind: "commission",
@@ -778,7 +778,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Select the NOT → Design → Devices. Toggle A and watch Y · Living Device.",
     reward: "CMOS inverter opened",
   },
-  {
+{
     id: "sf.cmos-nand",
     title: "Four transistors",
     kind: "commission",
@@ -805,7 +805,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Place NAND if available, or reason from the Devices panel single-static table · Living Device dark on purpose.",
     reward: "NAND cell understood",
   },
-  {
+{
     id: "sf.voltage",
     title: "Valid or not",
     kind: "static_cert",
@@ -838,7 +838,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Valid 0 is below VOL; invalid sits between thresholds; composition needs VOH ≥ VIH · Living Device.",
     reward: "Abstraction certified",
   },
-  {
+{
     id: "sf.fsm-door",
     title: "Remember the door",
     kind: "commission",
@@ -863,7 +863,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Same input A can require different Y depending on the past · Living Device.",
     reward: "State is necessary",
   },
-  {
+{
     id: "sf.fsm-toggle",
     title: "Toggle on clock",
     kind: "commission",
@@ -896,8 +896,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Posedge Register + XOR feedback: D = T XOR Q. Toggle on rising CLK when T=1 · Living Device.",
     reward: "FSM pulse unlocked",
   },
-
-  {
+{
     id: "sf.full-add",
     title: "Full adder",
     kind: "commission",
@@ -927,7 +926,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Two half-adders + OR for Cout, or XOR/AND tree. Label Sum and Cout · Living Device.",
     reward: "Full adder crystallizes",
   },
-  {
+{
     id: "sf.cmp-eq",
     title: "Equal bits",
     kind: "commission",
@@ -956,7 +955,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "XNOR = NOT(XOR), or OR of AND terms. Budget is tight · Living Device.",
     reward: "Comparator unlocked",
   },
-  {
+{
     id: "sf.shift-reg",
     title: "Walk the bit",
     kind: "commission",
@@ -987,7 +986,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Two Registers in series. Q0→D of second. Predict after each edge · Living Device.",
     reward: "Shift chain unlocked",
   },
-  {
+{
     id: "sf.gate1-boss",
     title: "Gate 1 review",
     kind: "commission",
@@ -1030,7 +1029,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Living board: AND then NOT (open CMOS). Clear truth table, then submit Blueprint static finale · Living Device dark on purpose.",
     reward: "Gate 1 boss cleared",
   },
-  {
+{
     id: "sf.mux21",
     title: "Pick a lane",
     kind: "commission",
@@ -1059,7 +1058,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Place 2:1 Mux (or AND/OR/NOT). Wire A,B,S → Y. Predict each row first · Living Device.",
     reward: "Datapath select unlocked",
   },
-  {
+{
     id: "sf.reg-hold",
     title: "Hold a bit",
     kind: "commission",
@@ -1090,7 +1089,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Place Register (posedge FF). Wire D, CLK → Q. Q captures D on 0→1 clock; holds while CLK low · Living Device.",
     reward: "State crystallizes",
   },
-  {
+{
     id: "sf.timing-delay",
     title: "Not quite instant",
     kind: "design_review",
@@ -1117,7 +1116,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Simple inverter chain. Test structure runs a timed settle — Y must invert after delay · Living Device.",
     reward: "Delay intuition unlocked",
   },
-  {
+{
     id: "sf.rv32i-sum",
     title: "Run: Core lab sum",
     kind: "commission",
@@ -1146,8 +1145,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
 
   },
-  
-  {
+{
     id: "sf.forward-mux",
     title: "Forward the result",
     kind: "commission",
@@ -1180,9 +1178,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Forward path unlocked",
     relatedIds: ["sf.pipe-hazard", "sf.load-use-stall", "sf.alu-or", "sf.cpi-reflect"],
   },
-
-  
-  {
+{
     id: "sf.load-use-stall",
     title: "Stall the load-use",
     kind: "commission",
@@ -1213,9 +1209,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Load-use interlock unlocked",
     relatedIds: ["sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect", "sf.branch-pc"],
   },
-
-  
-  {
+{
     id: "sf.stall-tax",
     title: "Stall tax lamp",
     kind: "commission",
@@ -1246,8 +1240,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Stall tax lamp unlocked",
     relatedIds: ["sf.cpi-reflect", "sf.load-use-stall", "sf.pipe-hazard", "sf.forward-mux", "sf.branch-pc"],
   },
-
-  {
+{
     id: "sf.cpi-reflect",
     title: "CPI after the bubble",
     kind: "static_cert",
@@ -1272,8 +1265,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "CPI ≈ 1 + stall_rate. Forwarding helps ALU→ALU; load-use often still needs a bubble · Living Device.",
     reward: "CPI intuition unlocked",
   },
-
-  {
+{
     id: "sf.rv-explain",
     title: "Explain your RV spine",
     kind: "static_cert",
@@ -1297,8 +1289,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Fetch→decode/read→execute→memory→writeback. Be honest: labels+wires+runner ≠ synthesized RV32I · Living Device.",
     reward: "RV spine explained",
   },
-
-  {
+{
     id: "sf.alu-w4",
     title: "4-bit ALU slice",
     kind: "commission",
@@ -1329,7 +1320,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "CODE block with 8 data inputs + OP is honest PLA/ALU microcode. Or four 1-bit ALU slices sharing OP · Living Device.",
     reward: "4-bit ALU unlocked",
   },
-  {
+{
     id: "sf.add-w4",
     title: "4-bit ripple add",
     kind: "commission",
@@ -1360,7 +1351,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Ripple four full-adders or one CODE nibble adder. Check Cout on 0xF+0x1 · Living Device.",
     reward: "4-bit add unlocked",
   },
-  {
+{
     id: "sf.reg-w4",
     title: "4-slot regfile",
     kind: "commission",
@@ -1396,7 +1387,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Decode SEL to 4 write-enables; four WE-bit cells; read mux 4:1 (or CODE model) · Living Device.",
     reward: "4-slot regfile unlocked",
   },
-  {
+{
     id: "sf.alu-w8",
     title: "8-bit ALU (CODE)",
     kind: "commission",
@@ -1426,7 +1417,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "One CODE byte-ALU is the intended path — prove OP fans out across width · Living Device.",
     reward: "8-bit ALU unlocked",
   },
-  {
+{
     id: "sf.rv32i-build",
     title: "Assemble RV datapath (scaffold)",
     kind: "commission",
@@ -1452,8 +1443,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Seed labels PC/IMEM/REGFILE/ALU/DMEM/WB_MUX — you wire the spine + A→BUF→Y. Then Core lab Sum 1..3 (x5=6) · Living Device.",
     reward: "RV32I builder unlocked",
   },
-
-  {
+{
     id: "sf.shift2",
     title: "2-bit left shift",
     kind: "commission",
@@ -1486,8 +1476,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Y0 = S ? 0 : A0. Y1 = S ? A0 : A1. Constants via grounded input or open with pull — use AND with NOT S for zero fill · Living Device.",
     reward: "Mux shift unlocked",
   },
-  
-  {
+{
     id: "sf.ready-valid",
     title: "Ready/valid fire",
     kind: "commission",
@@ -1518,8 +1507,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Handshake fire unlocked",
     relatedIds: ["sf.cache-hit", "sf.handshake", "sf.datapath1", "sf.pipe-hazard", "sf.regfile2"],
   },
-
-  {
+{
     id: "sf.handshake",
     title: "Ready meets valid",
     kind: "static_cert",
@@ -1544,8 +1532,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Transfer when ready∧valid. If consumer drops ready, producer must hold data (or buffer) · Living Device.",
     reward: "Handshake unlocked",
   },
-
-  {
+{
     id: "sf.gray2",
     title: "Gray nibble walk",
     kind: "commission",
@@ -1580,7 +1567,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Q0 toggles every edge (D0=¬Q0). Q1 toggles when Q0=1 (D1=Q1⊕Q0) — same T-chain as binary actually yields binary; for Gray: D0=¬Q1, D1=Q0 (reflected) · Living Device.",
     reward: "Gray counter unlocked",
   },
-  {
+{
     id: "sf.pla-sop",
     title: "PLA covers majority",
     kind: "commission",
@@ -1613,9 +1600,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Three AND terms AB, AC, BC into an OR — or one CODE block as PLA · Living Device.",
     reward: "PLA cover unlocked",
   },
-
-  
-  {
+{
     id: "sf.or-cover",
     title: "OR covers three 1s",
     kind: "commission",
@@ -1646,8 +1631,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Cover-as-OR unlocked",
     relatedIds: ["sf.kmap2", "sf.alu-or", "sf.pla-sop", "sf.and"],
   },
-
-  {
+{
     id: "sf.kmap2",
     title: "K-map the OR-of-ANDs",
     kind: "static_cert",
@@ -1671,8 +1655,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "K-map unlocked",
     relatedIds: ["sf.or-cover", "sf.pla-sop", "sf.alu-or"],
   },
-  
-  {
+{
     id: "sf.two-ff",
     title: "Two-flop sync",
     kind: "commission",
@@ -1707,8 +1690,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Two-flop synchronizer unlocked",
     relatedIds: ["sf.meta-sync", "sf.setup-live", "sf.setup-hold", "sf.shift-reg", "sf.edge-rise"],
   },
-
-  {
+{
     id: "sf.meta-sync",
     title: "Why two flops?",
     kind: "static_cert",
@@ -1732,8 +1714,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Synchronizer intuition unlocked",
     relatedIds: ["sf.uart-shift", "sf.two-ff", "sf.setup-live", "sf.setup-hold"],
   },
-
-  {
+{
     id: "sf.fp-order",
     title: "Why float compare differs",
     kind: "static_cert",
@@ -1757,7 +1738,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Biased exponent + sign-magnitude-ish layout. NaN compares unordered. −0 and +0 are equal as floats · Living Device.",
     reward: "Float compare intuition unlocked",
   },
-  {
+{
     id: "sf.uart-shift",
     title: "UART sample shift",
     kind: "commission",
@@ -1790,8 +1771,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Three registers in series. SI→D0, Q0→D1, Q1→D2; all share CLK · Living Device.",
     reward: "UART shift unlocked",
   },
-
-  {
+{
     id: "sf.regfile2",
     title: "Two-slot regfile",
     kind: "commission",
@@ -1826,7 +1806,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Two WE-bit cells (WE0=WE∧¬SEL, WE1=WE∧SEL) + read mux on SEL · Living Device.",
     reward: "Regfile unlocked",
   },
-  {
+{
     id: "sf.mutex-light",
     title: "One-hot lamp check",
     kind: "commission",
@@ -1861,9 +1841,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "SAFE = (G∧¬Y∧¬R) ∨ (¬G∧Y∧¬R) ∨ (¬G∧¬Y∧R) · Living Device.",
     reward: "Mutex monitor unlocked",
   },
-
-  
-  {
+{
     id: "sf.wb-mux",
     title: "Writeback mux",
     kind: "commission",
@@ -1896,8 +1874,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Writeback mux unlocked",
     relatedIds: ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.mem-bit", "sf.regfile2", "sf.alu-bit", "sf.forward-mux"],
   },
-
-  {
+{
     id: "sf.datapath1",
     title: "Single-cycle map",
     kind: "static_cert",
@@ -1922,7 +1899,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Single-cycle map unlocked",
     relatedIds: ["sf.wb-mux", "sf.branch-pc", "sf.mem-bit", "sf.regfile2", "sf.alu-bit"],
   },
-  {
+{
     id: "sf.branch-pc",
     title: "Next-PC mux",
     kind: "commission",
@@ -1954,8 +1931,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Branch PC unlocked",
     relatedIds: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.datapath1"],
   },
-
-  {
+{
     id: "sf.alu-or",
     title: "ALU: XOR or OR",
     kind: "commission",
@@ -1988,8 +1964,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "I/O ready — place XOR + OR + MUX2. Wire A/B into both gates, OP to mux select, mux Y out · Living Device.",
     reward: "ALU mux unlocked",
   },
-  
-  {
+{
     id: "sf.tag-hit",
     title: "Tag hit lamp",
     kind: "commission",
@@ -2020,8 +1995,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Cache hit lamp unlocked",
     relatedIds: ["sf.cache-hit", "sf.mem-bit", "sf.rom-lut", "sf.regfile2"],
   },
-
-  {
+{
     id: "sf.cache-hit",
     title: "Hit or miss?",
     kind: "static_cert",
@@ -2045,8 +2019,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Cache intuition unlocked",
     relatedIds: ["sf.ready-valid", "sf.tag-hit", "sf.mem-bit", "sf.rom-lut"],
   },
-
-  {
+{
     id: "sf.counter4",
     title: "Four-bit up-count",
     kind: "commission",
@@ -2089,8 +2062,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "T-FF chain: D0=¬Q0; D1=Q1⊕Q0; D2=Q2⊕(Q1∧Q0); D3=Q3⊕(Q2∧Q1∧Q0) · Living Device.",
     reward: "4-bit counter unlocked",
   },
-
-  {
+{
     id: "sf.add2",
     title: "Two-bit ripple add",
     kind: "commission",
@@ -2121,7 +2093,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Two full adders: bit0 Cin=0, Cout0 feeds Cin1. Or CODE block for each sum bit · Living Device.",
     reward: "Ripple adder unlocked",
   },
-  {
+{
     id: "sf.mem-bit",
     title: "Write-enable bit",
     kind: "commission",
@@ -2154,7 +2126,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Register with D = (WE AND Din) OR (NOT WE AND Q). Seed places skeleton · Living Device.",
     reward: "Memory cell unlocked",
   },
-  {
+{
     id: "sf.path-synth",
     title: "Path synthesis review",
     kind: "static_cert",
@@ -2178,8 +2150,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Path synthesis cleared",
     relatedIds: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect"],
   },
-
-  {
+{
     id: "sf.ring3",
     title: "Ring of three",
     kind: "commission",
@@ -2212,7 +2183,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Three registers in a loop: D0=Q2, D1=Q0, D2=Q1. Init Q0=1 via first pattern (engine seeds first FF) · Living Device.",
     reward: "Ring counter unlocked",
   },
-  {
+{
     id: "sf.cla-idea",
     title: "Lookahead vs ripple",
     kind: "static_cert",
@@ -2236,8 +2207,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Gi = Ai Bi; Pi = Ai ⊕ Bi. Lookahead uses Pi/Gi trees instead of waiting bit-by-bit · Living Device.",
     reward: "CLA intuition unlocked",
   },
-
-  {
+{
     id: "sf.jk-ff",
     title: "JK flip-flop",
     kind: "commission",
@@ -2271,7 +2241,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Register + next-state logic: D = (J AND NOT Q) OR (NOT K AND Q). Seed places skeleton · Living Device.",
     reward: "JK unlocked",
   },
-  {
+{
     id: "sf.dec24",
     title: "2-to-4 decode",
     kind: "commission",
@@ -2301,8 +2271,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Two NOTs + four ANDs. Exactly one Y high per address · Living Device.",
     reward: "Decoder unlocked",
   },
-
-  {
+{
     id: "sf.pri-enc",
     title: "Priority encode",
     kind: "commission",
@@ -2332,7 +2301,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Y1 is just A. Y0 is B only when A is low. V is OR · Living Device.",
     reward: "Priority unlocked",
   },
-  {
+{
     id: "sf.sr-nor",
     title: "NOR SR latch",
     kind: "commission",
@@ -2363,8 +2332,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Two NORs cross-coupled. Q = NOR(R, Qb), Qb = NOR(S, Q). Seed places the skeleton · Living Device.",
     reward: "SR latch unlocked",
   },
-
-  {
+{
     id: "sf.cmp-gt",
     title: "Greater than",
     kind: "commission",
@@ -2394,7 +2362,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "NOT B, AND with A. Tight budget · Living Device.",
     reward: "GT flag unlocked",
   },
-  {
+{
     id: "sf.setup-live",
     title: "Capture window",
     kind: "commission",
@@ -2426,8 +2394,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Capture window felt",
     relatedIds: ["sf.jk-ff", "sf.fsm-toggle", "sf.setup-hold", "sf.edge-rise", "sf.reg-hold"],
   },
-
-  {
+{
     id: "sf.edge-rise",
     title: "Rising edge",
     kind: "commission",
@@ -2460,8 +2427,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Register samples A on CLK. Y = A AND NOT Q. Pulse only on the rising transition · Living Device.",
     reward: "Edge detector unlocked",
   },
-
-  {
+{
     id: "sf.traffic",
     title: "Traffic phases",
     kind: "commission",
@@ -2491,8 +2457,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Treat Q1Q0 as phase inputs (or wire from a counter). Decode with NOT/AND. R can be just Q1 · Living Device.",
     reward: "Traffic encoder unlocked",
   },
-
-  {
+{
     id: "sf.seq-10",
     title: "Catch the 10",
     kind: "commission",
@@ -2525,8 +2490,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Register samples A on CLK. Y = Q AND NOT A. Seed places skeleton · Living Device.",
     reward: "Sequence detector unlocked",
   },
-
-  {
+{
     id: "sf.rom-lut",
     title: "ROM lookup",
     kind: "commission",
@@ -2556,7 +2520,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Place a Code block as ROM. Ports A,B → Y with y = a xor b (or gate XNOR/XOR) · Living Device.",
     reward: "ROM literacy unlocked",
   },
-  {
+{
     id: "sf.counter2",
     title: "Count the edges",
     kind: "commission",
@@ -2590,8 +2554,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "D0=NOT Q0, D1=Q0 XOR Q1. Two Registers + XOR + NOT. Seed places skeleton · Living Device.",
     reward: "Counter unlocked",
   },
-
-  {
+{
     id: "sf.alu-bit",
     title: "ALU bit slice",
     kind: "commission",
@@ -2622,7 +2585,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
 
   },
-  {
+{
     id: "sf.setup-hold",
     title: "Setup & hold contract",
     kind: "static_cert",
@@ -2645,7 +2608,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Timing contract certified",
     relatedIds: ["sf.setup-live", "sf.edge-rise", "sf.reg-hold", "sf.uart-shift"],
   },
-  {
+{
     id: "sf.pipe-hazard",
     title: "Why the bubble?",
     kind: "static_cert",
@@ -2669,7 +2632,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Hazard literacy unlocked",
     relatedIds: ["sf.forward-mux", "sf.load-use-stall", "sf.branch-pc", "sf.cpi-reflect"],
   },
-  {
+{
     id: "sf.rv-decode",
     title: "RV opcode lanes",
     kind: "commission",
@@ -2700,7 +2663,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
 
   },
-  {
+{
     id: "sf.x86-micro",
     title: "Micro-op mindset",
     kind: "static_cert",
@@ -2723,8 +2686,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Fixed 32-bit RV is easy to fetch; x86 needs a length decoder before even knowing the next PC · Living Device.",
     reward: "x86 decode humility",
   },
-
-  {
+{
     id: "sf.tri-state",
     title: "Blueprint: driven or floating",
     kind: "static_cert",
@@ -2751,7 +2713,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
         relatedIds: ["sf.open-drain", "sf.noise-fanout", "sf.voltage", "sf.ready-valid", "sf.handshake"],
     reward: "Tri-state bus discipline crystallizes",
   },
-  {
+{
     id: "sf.open-drain",
     title: "Blueprint: wired-AND pull-up",
     kind: "static_cert",
@@ -2778,7 +2740,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
         relatedIds: ["sf.tri-state", "sf.noise-fanout", "sf.voltage", "sf.cmos-nand", "sf.handshake"],
     reward: "Open-drain pull-up crystallizes",
   },
-  {
+{
     id: "sf.static-hazard",
     title: "Blueprint: static-1 glitch",
     kind: "static_cert",
@@ -2805,7 +2767,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
         relatedIds: ["sf.kmap2", "sf.or-cover", "sf.or-static", "sf.and", "sf.gate1-boss"],
     reward: "Static-1 hazard crystallizes",
   },
-  {
+{
     id: "sf.noise-fanout",
     title: "Blueprint: margins and fanout",
     kind: "static_cert",
@@ -2829,8 +2791,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
         relatedIds: ["sf.voltage", "sf.tri-state", "sf.open-drain", "sf.cmos-inv", "sf.timing-delay"],
     reward: "Noise margin + fanout crystallizes",
   },
-
-  {
+{
     id: "sf.dynamic-hazard",
     title: "Blueprint: dynamic hazard",
     kind: "static_cert",
@@ -2857,7 +2818,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Steady F, opposite pulse from multi-path timing races · Living Device.",
     reward: "Dynamic hazard crystallizes",
   },
-  {
+{
     id: "sf.mealy-moore",
     title: "Blueprint: Mealy vs Moore",
     kind: "static_cert",
@@ -2881,7 +2842,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Mealy same-cycle with input; Moore waits state update — output-timing contract · Living Device.",
     reward: "Mealy/Moore crystallizes",
   },
-  {
+{
     id: "sf.static-0-hazard",
     title: "Blueprint: static-0 glitch",
     kind: "static_cert",
@@ -2908,8 +2869,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Steady 0, brief 1 while product/sum terms hand off — dual cover · Living Device.",
     reward: "Static-0 hazard crystallizes",
   },
-
-  {
+{
     id: "sf.branch-predict",
     title: "Blueprint: branch predict",
     kind: "static_cert",
@@ -2933,8 +2893,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Correct predict → fewer bubbles; mispredict → redirect + flush cost · Living Device.",
     reward: "Branch-predict crystallizes",
   },
-
-  {
+{
     id: "sf.priority-encoder",
     title: "Blueprint: priority encoder",
     kind: "static_cert",
@@ -2958,7 +2917,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Highest index wins; V=0 iff no request · Living Device.",
     reward: "Priority encoder crystallizes",
   },
-  {
+{
     id: "sf.mag-compare",
     title: "Blueprint: magnitude compare",
     kind: "static_cert",
@@ -2982,7 +2941,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "MSB decides first difference · Living Device.",
     reward: "Magnitude compare crystallizes",
   },
-  {
+{
     id: "sf.johnson-ring",
     title: "Blueprint: Johnson and ring",
     kind: "static_cert",
@@ -3006,7 +2965,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Ring = n states; Johnson ≈ 2n · Living Device.",
     reward: "Johnson/ring crystallizes",
   },
-  {
+{
     id: "sf.schmitt-pull",
     title: "Blueprint: Schmitt and pulls",
     kind: "static_cert",
@@ -3030,7 +2989,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Two thresholds + idle resistor · Living Device.",
     reward: "Schmitt/pull crystallizes",
   },
-  {
+{
     id: "sf.async-fifo",
     title: "Blueprint: async FIFO pointers",
     kind: "static_cert",
@@ -3054,7 +3013,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Gray pointers, then sync, then compare · Living Device.",
     reward: "Async FIFO crystallizes",
   },
-  {
+{
     id: "sf.timing-diagram",
     title: "Blueprint: timing diagram",
     kind: "static_cert",
@@ -3078,7 +3037,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Setup before edge; hold after · Living Device.",
     reward: "Timing diagram crystallizes",
   },
-  {
+{
     id: "sf.endian-align",
     title: "Blueprint: endian and align",
     kind: "static_cert",
@@ -3102,7 +3061,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "LSB at low address in LE · Living Device.",
     reward: "Endian/align crystallizes",
   },
-  {
+{
     id: "sf.booth-float",
     title: "Blueprint: Booth and float",
     kind: "static_cert",
@@ -3126,8 +3085,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Recode multiplies; biased float fields · Living Device.",
     reward: "Booth/float crystallizes",
   },
-
-  {
+{
     id: "sf.debounce-sync",
     title: "Blueprint: debounce and sync",
     kind: "static_cert",
@@ -3151,7 +3109,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Time-filter bounce; sync async samples · Living Device.",
     reward: "Debounce/sync crystallizes",
   },
-  {
+{
     id: "sf.uart-pwm",
     title: "Blueprint: UART and PWM",
     kind: "static_cert",
@@ -3175,7 +3133,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Start low, stop high; duty = on-time fraction · Living Device.",
     reward: "UART/PWM crystallizes",
   },
-  {
+{
     id: "sf.spi-i2c",
     title: "Blueprint: SPI and I2C",
     kind: "static_cert",
@@ -3199,7 +3157,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "SPI edges+CS; I2C start and ACK bit · Living Device.",
     reward: "SPI/I2C crystallizes",
   },
-  {
+{
     id: "sf.lfsr-crc",
     title: "Blueprint: LFSR and CRC",
     kind: "static_cert",
@@ -3223,7 +3181,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Taps XOR into shift; CRC is polynomial divide · Living Device.",
     reward: "LFSR/CRC crystallizes",
   },
-  {
+{
     id: "sf.onehot-encode",
     title: "Blueprint: one-hot encoding",
     kind: "static_cert",
@@ -3247,7 +3205,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "One flop/state vs log2 packing · Living Device.",
     reward: "One-hot encoding crystallizes",
   },
-  {
+{
     id: "sf.barrel-shifter",
     title: "Blueprint: barrel shifter",
     kind: "static_cert",
@@ -3271,7 +3229,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Log stages of 2^k muxes · Living Device.",
     reward: "Barrel shifter crystallizes",
   },
-  {
+{
     id: "sf.mmio-trap",
     title: "Blueprint: MMIO and traps",
     kind: "static_cert",
@@ -3295,7 +3253,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Loads hit device regs; IVT→handler; trap raises mode · Living Device.",
     reward: "MMIO/trap crystallizes",
   },
-  {
+{
     id: "sf.cache-write-tlb",
     title: "Blueprint: cache write and TLB",
     kind: "static_cert",
@@ -3319,7 +3277,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Dirty bit for WB; TLB miss → walk/fault · Living Device.",
     reward: "Cache-write/TLB crystallizes",
   },
-  {
+{
     id: "sf.microcode-stack",
     title: "Blueprint: microcode and stack",
     kind: "static_cert",
@@ -3343,8 +3301,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Microstore sequences; ABI owns spill/return · Living Device.",
     reward: "Microcode/stack crystallizes",
   },
-
-  {
+{
     id: "sf.vga-ps2",
     title: "Blueprint: VGA and PS/2",
     kind: "static_cert",
@@ -3368,7 +3325,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Sync in porch; PS/2 host can hold clock · Living Device.",
     reward: "VGA/PS2 crystallizes",
   },
-  {
+{
     id: "sf.reset-cdc",
     title: "Blueprint: reset and CDC",
     kind: "static_cert",
@@ -3392,7 +3349,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Reset sync chain; CDC via Gray/handshake/FIFO · Living Device.",
     reward: "Reset/CDC crystallizes",
   },
-  {
+{
     id: "sf.sync-fifo-arb",
     title: "Blueprint: sync FIFO and arbiter",
     kind: "static_cert",
@@ -3416,7 +3373,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "One-clock pointers; one grant + ready/valid · Living Device.",
     reward: "Sync-FIFO/arbiter crystallizes",
   },
-  {
+{
     id: "sf.ecc-hamming",
     title: "Blueprint: ECC Hamming",
     kind: "static_cert",
@@ -3440,7 +3397,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Syndrome locates; overall parity flags doubles · Living Device.",
     reward: "ECC Hamming crystallizes",
   },
-  {
+{
     id: "sf.hazard-forward",
     title: "Blueprint: hazard and forward",
     kind: "static_cert",
@@ -3464,7 +3421,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Compare regs; forward when ready; stall load-use · Living Device.",
     reward: "Hazard/forward crystallizes",
   },
-  {
+{
     id: "sf.dma-bus",
     title: "Blueprint: DMA and bus",
     kind: "static_cert",
@@ -3488,7 +3445,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "DMA masters blocks; bus grant + handshake · Living Device.",
     reward: "DMA/bus crystallizes",
   },
-  {
+{
     id: "sf.pll-adc",
     title: "Blueprint: PLL and ADC",
     kind: "static_cert",
@@ -3512,7 +3469,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "PLL locks phase; ADC quantizes samples · Living Device.",
     reward: "PLL/ADC crystallizes",
   },
-  {
+{
     id: "sf.scoreboard-csr",
     title: "Blueprint: scoreboard and CSR",
     kind: "static_cert",
@@ -3536,8 +3493,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Track ops; CSRs are privileged state · Living Device.",
     reward: "Scoreboard/CSR crystallizes",
   },
-
-  {
+{
     id: "sf.jtag-scan",
     title: "Blueprint: JTAG and scan",
     kind: "static_cert",
@@ -3561,7 +3517,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "TAP ports + scan shift for ATPG · Living Device.",
     reward: "JTAG/scan crystallizes",
   },
-  {
+{
     id: "sf.clock-power-gate",
     title: "Blueprint: clock and power gate",
     kind: "static_cert",
@@ -3585,7 +3541,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Clock gate toggles; power gate VDD + retention · Living Device.",
     reward: "Clock/power gate crystallizes",
   },
-  {
+{
     id: "sf.atomics-lrsc",
     title: "Blueprint: atomics and LR/SC",
     kind: "static_cert",
@@ -3609,7 +3565,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "RMW indivisible; SC fails if reservation broken · Living Device.",
     reward: "Atomics/LRSC crystallizes",
   },
-  {
+{
     id: "sf.mesi-coherence",
     title: "Blueprint: MESI coherence",
     kind: "static_cert",
@@ -3633,7 +3589,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "One Modified writer; S needs upgrade to store · Living Device.",
     reward: "MESI coherence crystallizes",
   },
-  {
+{
     id: "sf.noc-router",
     title: "Blueprint: NoC router",
     kind: "static_cert",
@@ -3657,7 +3613,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Route+VC+credits; avoid deadlocks · Living Device.",
     reward: "NoC router crystallizes",
   },
-  {
+{
     id: "sf.timer-irq",
     title: "Blueprint: timer and IRQ",
     kind: "static_cert",
@@ -3681,7 +3637,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Compare raises IRQ; claim/complete the handler · Living Device.",
     reward: "Timer/IRQ crystallizes",
   },
-  {
+{
     id: "sf.page-table-walk",
     title: "Blueprint: page table walk",
     kind: "static_cert",
@@ -3705,7 +3661,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Miss → walk levels; leaf PTE gates access · Living Device.",
     reward: "Page-table walk crystallizes",
   },
-  {
+{
     id: "sf.muldiv-unit",
     title: "Blueprint: mul/div unit",
     kind: "static_cert",
@@ -3729,8 +3685,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Mul wide/array; div iterative + busy · Living Device.",
     reward: "Mul/div unit crystallizes",
   },
-
-  {
+{
     id: "sf.i2s-audio",
     title: "Blueprint: I2S audio",
     kind: "static_cert",
@@ -3754,7 +3709,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "SCK/WS/SD; WS frames L/R · Living Device.",
     reward: "I2S audio crystallizes",
   },
-  {
+{
     id: "sf.axi-lite",
     title: "Blueprint: AXI-lite fabric",
     kind: "static_cert",
@@ -3778,7 +3733,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "AW/W/B and AR/R with VALID/READY · Living Device.",
     reward: "AXI-lite crystallizes",
   },
-  {
+{
     id: "sf.qspi-flash",
     title: "Blueprint: QSPI flash",
     kind: "static_cert",
@@ -3802,7 +3757,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Wide data phases; XIP maps flash · Living Device.",
     reward: "QSPI flash crystallizes",
   },
-  {
+{
     id: "sf.can-ctrl",
     title: "Blueprint: CAN controller",
     kind: "static_cert",
@@ -3826,7 +3781,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Wire-AND IDs; ACK/error protect · Living Device.",
     reward: "CAN controller crystallizes",
   },
-  {
+{
     id: "sf.delay-slot",
     title: "Blueprint: branch delay slot",
     kind: "static_cert",
@@ -3850,7 +3805,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Slot executes; modern squash+predict · Living Device.",
     reward: "Delay slot crystallizes",
   },
-  {
+{
     id: "sf.split-cache",
     title: "Blueprint: split I/D cache",
     kind: "static_cert",
@@ -3874,7 +3829,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Parallel I/D; store needs I-inval/fence · Living Device.",
     reward: "Split I/D cache crystallizes",
   },
-  {
+{
     id: "sf.watchdog-por",
     title: "Blueprint: watchdog and POR",
     kind: "static_cert",
@@ -3898,7 +3853,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "POR waits rails; watchdog needs kicks · Living Device.",
     reward: "Watchdog/POR crystallizes",
   },
-  {
+{
     id: "sf.mipi-csi",
     title: "Blueprint: MIPI CSI",
     kind: "static_cert",
@@ -3922,8 +3877,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "HS/LP lanes; short packets bound frames · Living Device.",
     reward: "MIPI CSI crystallizes",
   },
-
-  {
+{
     id: "sf.usb-device",
     title: "Blueprint: USB device",
     kind: "static_cert",
@@ -3947,7 +3901,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Host enumerates; endpoints + ACK/NAK/STALL · Living Device.",
     reward: "USB device crystallizes",
   },
-  {
+{
     id: "sf.pcie-link",
     title: "Blueprint: PCIe link",
     kind: "static_cert",
@@ -3971,7 +3925,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Layers + LTSSM train; credits pace TLPs · Living Device.",
     reward: "PCIe link crystallizes",
   },
-  {
+{
     id: "sf.secure-boot",
     title: "Blueprint: secure boot",
     kind: "static_cert",
@@ -3995,7 +3949,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "ROM root verifies signed image · Living Device.",
     reward: "Secure boot crystallizes",
   },
-  {
+{
     id: "sf.crypto-aes",
     title: "Blueprint: AES crypto",
     kind: "static_cert",
@@ -4019,7 +3973,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Round transforms; mode chains blocks · Living Device.",
     reward: "AES crypto crystallizes",
   },
-  {
+{
     id: "sf.iommu-map",
     title: "Blueprint: IOMMU map",
     kind: "static_cert",
@@ -4043,7 +3997,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Device VA→PA; fault isolates bad DMA · Living Device.",
     reward: "IOMMU map crystallizes",
   },
-  {
+{
     id: "sf.fpu-pipe",
     title: "Blueprint: FPU pipe",
     kind: "static_cert",
@@ -4067,7 +4021,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Multi-cycle FP + scoreboard/round · Living Device.",
     reward: "FPU pipe crystallizes",
   },
-  {
+{
     id: "sf.sd-emmc",
     title: "Blueprint: SD/eMMC",
     kind: "static_cert",
@@ -4091,7 +4045,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "CMD commands; DAT blocks + CRC · Living Device.",
     reward: "SD/eMMC crystallizes",
   },
-  {
+{
     id: "sf.hdmi-link",
     title: "Blueprint: HDMI link",
     kind: "static_cert",
@@ -4115,8 +4069,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "PCLK + TMDS; blanking carries control · Living Device.",
     reward: "HDMI link crystallizes",
   },
-
-  {
+{
     id: "sf.virtio-queue",
     title: "Blueprint: virtio queue",
     kind: "static_cert",
@@ -4140,7 +4093,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Rings + kick; barriers before notify · Living Device.",
     reward: "Virtio queue crystallizes",
   },
-  {
+{
     id: "sf.sha-trng",
     title: "Blueprint: SHA and TRNG",
     kind: "static_cert",
@@ -4164,7 +4117,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Compress blocks to digest; TRNG ≠ LFSR · Living Device.",
     reward: "SHA/TRNG crystallizes",
   },
-  {
+{
     id: "sf.gpio-pinmux",
     title: "Blueprint: GPIO and pinmux",
     kind: "static_cert",
@@ -4188,7 +4141,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Mux function; match dir/pull/drive · Living Device.",
     reward: "GPIO/pinmux crystallizes",
   },
-  {
+{
     id: "sf.sg-dma",
     title: "Blueprint: scatter-gather DMA",
     kind: "static_cert",
@@ -4212,7 +4165,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Descriptor list walks buffers; IRQ completes · Living Device.",
     reward: "SG-DMA crystallizes",
   },
-  {
+{
     id: "sf.cxl-link",
     title: "Blueprint: CXL link",
     kind: "static_cert",
@@ -4236,7 +4189,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: ".io/.cache/.mem; coherency still applies · Living Device.",
     reward: "CXL link crystallizes",
   },
-  {
+{
     id: "sf.hbm-stack",
     title: "Blueprint: HBM stack",
     kind: "static_cert",
@@ -4260,7 +4213,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Stacked wide channels; refresh still rules · Living Device.",
     reward: "HBM stack crystallizes",
   },
-  {
+{
     id: "sf.ucie-die",
     title: "Blueprint: UCIe die-to-die",
     kind: "static_cert",
@@ -4284,7 +4237,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "D2D flits + sideband; package limits reach · Living Device.",
     reward: "UCIe D2D crystallizes",
   },
-  {
+{
     id: "sf.i3c-bus",
     title: "Blueprint: I3C bus",
     kind: "static_cert",
@@ -4308,8 +4261,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Dynamic addr + IBI on two wires · Living Device.",
     reward: "I3C bus crystallizes",
   },
-
-  {
+{
     id: "sf.ethernet-mac",
     title: "Blueprint: Ethernet MAC",
     kind: "static_cert",
@@ -4333,7 +4285,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Frame + FCS; PHY serializes · Living Device.",
     reward: "Ethernet MAC crystallizes",
   },
-  {
+{
     id: "sf.dram-ctrl",
     title: "Blueprint: DRAM controller",
     kind: "static_cert",
@@ -4357,7 +4309,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "ACT/PRE/REF with timing; banks parallelize · Living Device.",
     reward: "DRAM controller crystallizes",
   },
-  {
+{
     id: "sf.serdes-cdr",
     title: "Blueprint: SerDes CDR",
     kind: "static_cert",
@@ -4381,7 +4333,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Parallel↔serial; CDR locks from edges · Living Device.",
     reward: "SerDes/CDR crystallizes",
   },
-  {
+{
     id: "sf.tpm-puf",
     title: "Blueprint: TPM and PUF",
     kind: "static_cert",
@@ -4405,7 +4357,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "PCR extends measurements; PUF needs enroll · Living Device.",
     reward: "TPM/PUF crystallizes",
   },
-  {
+{
     id: "sf.nvme-queue",
     title: "Blueprint: NVMe queues",
     kind: "static_cert",
@@ -4429,7 +4381,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "SQ/CQ + doorbell; IRQ completes · Living Device.",
     reward: "NVMe queues crystallize",
   },
-  {
+{
     id: "sf.linker-elf",
     title: "Blueprint: linker and ELF",
     kind: "static_cert",
@@ -4453,7 +4405,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Sections + relocs; e_entry starts · Living Device.",
     reward: "Linker/ELF crystallizes",
   },
-  {
+{
     id: "sf.hypervisor-vm",
     title: "Blueprint: hypervisor VM",
     kind: "static_cert",
@@ -4477,7 +4429,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Sensitive ops exit; S2 translates guest PA · Living Device.",
     reward: "Hypervisor VM crystallizes",
   },
-  {
+{
     id: "sf.frac-pll",
     title: "Blueprint: fractional PLL",
     kind: "static_cert",
@@ -4501,8 +4453,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Modulate N for fine steps; watch jitter · Living Device.",
     reward: "Fractional PLL crystallizes",
   },
-
-  {
+{
     id: "sf.formal-bmc",
     title: "Blueprint: formal BMC",
     kind: "static_cert",
@@ -4526,7 +4477,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Unroll k; SAT finds CEX waveforms · Living Device.",
     reward: "Formal BMC crystallizes",
   },
-  {
+{
     id: "sf.openroad-flow",
     title: "Blueprint: OpenROAD flow",
     kind: "static_cert",
@@ -4550,7 +4501,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Synth→place→CTS→route; function before DRC · Living Device.",
     reward: "OpenROAD flow crystallizes",
   },
-  {
+{
     id: "sf.dvfs-island",
     title: "Blueprint: DVFS island",
     kind: "static_cert",
@@ -4574,7 +4525,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Lower V slows gates; shifters at boundaries · Living Device.",
     reward: "DVFS island crystallizes",
   },
-  {
+{
     id: "sf.sar-dac",
     title: "Blueprint: SAR ADC and DAC",
     kind: "static_cert",
@@ -4598,7 +4549,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Bit trials vs DAC; hold must stay flat · Living Device.",
     reward: "SAR/DAC crystallizes",
   },
-  {
+{
     id: "sf.rtos-task",
     title: "Blueprint: RTOS tasks",
     kind: "static_cert",
@@ -4622,7 +4573,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Priority schedule; short ISR + defer · Living Device.",
     reward: "RTOS tasks crystallize",
   },
-  {
+{
     id: "sf.yosys-fpga",
     title: "Blueprint: Yosys FPGA flow",
     kind: "static_cert",
@@ -4646,7 +4597,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Synth→map→P&R; fix timing after function · Living Device.",
     reward: "Yosys FPGA crystallizes",
   },
-  {
+{
     id: "sf.canfd-lin",
     title: "Blueprint: CAN-FD and LIN",
     kind: "static_cert",
@@ -4670,7 +4621,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "FD speeds data phase; LIN is master-scheduled · Living Device.",
     reward: "CAN-FD/LIN crystallizes",
   },
-  {
+{
     id: "sf.gpio-irq",
     title: "Blueprint: GPIO IRQ",
     kind: "static_cert",
@@ -4694,8 +4645,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Sense+mask+clear; sync async pins · Living Device.",
     reward: "GPIO IRQ crystallizes",
   },
-
-  {
+{
     id: "sf.equiv-lec",
     title: "Blueprint: equivalence LEC",
     kind: "static_cert",
@@ -4719,7 +4669,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Compare golden vs revised; CEX cone debug · Living Device.",
     reward: "Equivalence LEC crystallizes",
   },
-  {
+{
     id: "sf.sta-signoff",
     title: "Blueprint: STA signoff",
     kind: "static_cert",
@@ -4743,7 +4693,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Setup/hold + OCV corners; function first · Living Device.",
     reward: "STA signoff crystallizes",
   },
-  {
+{
     id: "sf.k-induction",
     title: "Blueprint: k-induction",
     kind: "static_cert",
@@ -4767,7 +4717,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Base 0..k + step; CEX on fail · Living Device.",
     reward: "k-induction crystallizes",
   },
-  {
+{
     id: "sf.em-ir-drop",
     title: "Blueprint: EM and IR drop",
     kind: "static_cert",
@@ -4791,7 +4741,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "IR is voltage loss; EM is wearout · Living Device.",
     reward: "EM/IR crystallizes",
   },
-  {
+{
     id: "sf.devicetree-zephyr",
     title: "Blueprint: devicetree Zephyr",
     kind: "static_cert",
@@ -4815,7 +4765,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "compatible binds; reg/IRQ must match map · Living Device.",
     reward: "Devicetree/Zephyr crystallizes",
   },
-  {
+{
     id: "sf.rust-embedded-rt",
     title: "Blueprint: Rust embedded RT",
     kind: "static_cert",
@@ -4839,7 +4789,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "no_std + ownership; unsafe at MMIO · Living Device.",
     reward: "Rust embedded RT crystallizes",
   },
-  {
+{
     id: "sf.atpg-patterns",
     title: "Blueprint: ATPG patterns",
     kind: "static_cert",
@@ -4863,7 +4813,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Fault models + scan; coverage is test completeness · Living Device.",
     reward: "ATPG patterns crystallize",
   },
-  {
+{
     id: "sf.advanced-packaging",
     title: "Blueprint: advanced packaging",
     kind: "static_cert",
@@ -4887,8 +4837,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Interposer/bridge + bumps; thermal/reach limits · Living Device.",
     reward: "Advanced packaging crystallizes",
   },
-
-  {
+{
     id: "sf.riscv-pmp",
     title: "Blueprint: RISC-V PMP",
     kind: "static_cert",
@@ -4912,7 +4861,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "PMP matches phys ranges; deny traps · Living Device.",
     reward: "RISC-V PMP crystallizes",
   },
-  {
+{
     id: "sf.sv39-walk",
     title: "Blueprint: Sv39 page walk",
     kind: "static_cert",
@@ -4936,7 +4885,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "3-level walk; V+perms or fault · Living Device.",
     reward: "Sv39 walk crystallizes",
   },
-  {
+{
     id: "sf.rvv-vector",
     title: "Blueprint: RVV vectors",
     kind: "static_cert",
@@ -4960,7 +4909,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "VL×SEW/LMUL lanes; mask/tail safe · Living Device.",
     reward: "RVV vectors crystallize",
   },
-  {
+{
     id: "sf.debug-module",
     title: "Blueprint: debug module",
     kind: "static_cert",
@@ -4984,7 +4933,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Halt hart; DMI abstract access · Living Device.",
     reward: "Debug module crystallizes",
   },
-  {
+{
     id: "sf.chisel-hdl",
     title: "Blueprint: Chisel HDL gen",
     kind: "static_cert",
@@ -5008,7 +4957,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Elaborate generators → FIRRTL → Verilog · Living Device.",
     reward: "Chisel HDL gen crystallizes",
   },
-  {
+{
     id: "sf.raid-levels",
     title: "Blueprint: RAID levels",
     kind: "static_cert",
@@ -5032,7 +4981,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Stripe/mirror/parity trade capacity · Living Device.",
     reward: "RAID levels crystallize",
   },
-  {
+{
     id: "sf.sbom-supply",
     title: "Blueprint: SBOM supply chain",
     kind: "static_cert",
@@ -5056,7 +5005,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Inventory versions; CVE maps to shipped bits · Living Device.",
     reward: "SBOM supply crystallizes",
   },
-  {
+{
     id: "sf.wifi-ble-mac",
     title: "Blueprint: Wi-Fi/BLE MAC",
     kind: "static_cert",
@@ -5080,8 +5029,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "CSMA/CA + BLE adv; retries/budget · Living Device.",
     reward: "Wi-Fi/BLE MAC crystallizes",
   },
-
-  {
+{
     id: "sf.spectre-fence",
     title: "Blueprint: Spectre fences",
     kind: "static_cert",
@@ -5105,7 +5053,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Transient load + cache residue; fences curb window · Living Device.",
     reward: "Spectre fences crystallize",
   },
-  {
+{
     id: "sf.rowhammer-trr",
     title: "Blueprint: Rowhammer TRR",
     kind: "static_cert",
@@ -5129,7 +5077,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Adjacent ACT disturbs; TRR refreshes victims · Living Device.",
     reward: "Rowhammer TRR crystallizes",
   },
-  {
+{
     id: "sf.btb-ras",
     title: "Blueprint: BTB and RAS",
     kind: "static_cert",
@@ -5153,7 +5101,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "BTB targets; RAS call/return links · Living Device.",
     reward: "BTB and RAS crystallize",
   },
-  {
+{
     id: "sf.cdc-reconverge",
     title: "Blueprint: CDC reconvergence",
     kind: "static_cert",
@@ -5177,7 +5125,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Per-bit sync ≠ vector-safe; Gray/handshake · Living Device.",
     reward: "CDC reconvergence crystallizes",
   },
-  {
+{
     id: "sf.mbist-patterns",
     title: "Blueprint: MBIST patterns",
     kind: "static_cert",
@@ -5201,7 +5149,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "MARCH R/W sequences; repair maps bad lines · Living Device.",
     reward: "MBIST patterns crystallize",
   },
-  {
+{
     id: "sf.boundary-scan",
     title: "Blueprint: boundary scan",
     kind: "static_cert",
@@ -5225,7 +5173,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "EXTEST drives/captures pins via TAP · Living Device.",
     reward: "Boundary scan crystallizes",
   },
-  {
+{
     id: "sf.ic3-pdr",
     title: "Blueprint: IC3/PDR",
     kind: "static_cert",
@@ -5249,7 +5197,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Frames + clause generalization; CEX or invariant · Living Device.",
     reward: "IC3/PDR crystallizes",
   },
-  {
+{
     id: "sf.cxl-mem",
     title: "Blueprint: CXL.mem",
     kind: "static_cert",
@@ -5273,21 +5221,198 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "HDM load/store; mode picks coherence owner · Living Device.",
     reward: "CXL.mem crystallizes",
   },
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+{
+    id: "sf.tlb-shootdown",
+    title: "Blueprint: TLB shootdown",
+    kind: "static_cert",
+    domainId: "memory_systems",
+    skillIds: ["g1.mem.cache", "g1.path.single_cycle"],
+    scaffold: "blueprint",
+    desire: "Stale translations — name TLB entries, ASID, and cross-CPU shootdown on Living Device.",
+    goal: "Law: after a page-table edit, TLB shootdown invalidates stale VA→PA entries on every Living Device hart that might cache them.",
+    blurb: "Law: TLB shootdown is multi-core virtual-memory coherence depth on Living Device.",
+    difficulty: 3,
+    inputs: ["VA"],
+    outputs: ["INV"],
+    rows: [{ in: { VA: "0" }, out: { INV: "1" } }],
+    requirePrediction: false,
+    relatedIds: ["sf.sv39-walk", "sf.cache-hit", "sf.riscv-pmp", "sf.hypervisor-vm"],
+    blueprint: {
+      prompt: "TLB shootdown: what becomes stale after a PTE write, why each Living Device hart may need an invalidate, and what ASID still buys you when recycling address spaces?",
+      keyPhrases: ["tlb", "shootdown", "invalidate", "pte", "asid", "stale", "hart", "va"],
+      minPhrases: 3,
+    },
+    hint: "PTE change → invalidate TLBs; ASID tags spaces · Living Device.",
+    reward: "TLB shootdown crystallizes",
+  },
+{
+    id: "sf.lsq-store-fwd",
+    title: "Blueprint: LSQ store forward",
+    kind: "static_cert",
+    domainId: "microarchitecture",
+    skillIds: ["g1.path.hazard", "g1.mem.cache"],
+    scaffold: "blueprint",
+    desire: "Memory ordering in the pipe — name load-store queues and store-to-load forwarding on Living Device.",
+    goal: "Law: LSQ tracks in-flight memory ops; a younger load may forward from an older matching store before cache fill on Living Device.",
+    blurb: "Law: LSQ/forwarding is memory pipeline depth on Living Device cores.",
+    difficulty: 3,
+    inputs: ["ST"],
+    outputs: ["LD"],
+    rows: [{ in: { ST: "0" }, out: { LD: "0" } }],
+    requirePrediction: false,
+    relatedIds: ["sf.forward-mux", "sf.cache-hit", "sf.spectre-fence", "sf.rv-decode"],
+    blueprint: {
+      prompt: "LSQ store-forward: when may a load take bytes from an older store queue, what address/size match still fails, and how does this interact with Living Device memory order?",
+      keyPhrases: ["lsq", "store", "forward", "load", "address", "size", "order", "queue"],
+      minPhrases: 3,
+    },
+    hint: "Younger load forwards from older matching store · Living Device.",
+    reward: "LSQ store-forward crystallizes",
+  },
+{
+    id: "sf.iommu-translate",
+    title: "Blueprint: IOMMU translate",
+    kind: "static_cert",
+    domainId: "computer_org",
+    skillIds: ["g1.path.single_cycle", "g1.mem.cache"],
+    scaffold: "blueprint",
+    desire: "Device DMA safety — name I/O virtual addresses and device isolation on Living Device.",
+    goal: "Law: an IOMMU translates device DMA addresses and still blocks untrusted devices from arbitrary Living Device physical memory.",
+    blurb: "Law: IOMMU is DMA isolation depth on Living Device SoCs.",
+    difficulty: 3,
+    inputs: ["IOVA"],
+    outputs: ["PA"],
+    rows: [{ in: { IOVA: "0" }, out: { PA: "0" } }],
+    requirePrediction: false,
+    relatedIds: ["sf.sv39-walk", "sf.dma-bus", "sf.pcie-link", "sf.riscv-pmp"],
+    blueprint: {
+      prompt: "IOMMU: what is an IOVA vs CPU VA, how does a device TLB still cache translations, and what attack does Living Device DMA isolation block?",
+      keyPhrases: ["iommu", "iova", "dma", "translate", "device", "isolation", "tlb", "physical"],
+      minPhrases: 3,
+    },
+    hint: "Device IOVA→PA; blocks wild DMA · Living Device.",
+    reward: "IOMMU translate crystallizes",
+  },
+{
+    id: "sf.tee-enclave",
+    title: "Blueprint: TEE enclave",
+    kind: "static_cert",
+    domainId: "computer_org",
+    skillIds: ["g1.path.single_cycle", "g1.mem.bit"],
+    scaffold: "blueprint",
+    desire: "Trusted execution — name measurement, sealed memory, and world switches on Living Device.",
+    goal: "Law: a TEE/enclave isolates secrets via measured boot and sealed pages so a compromised OS still cannot read Living Device enclave memory.",
+    blurb: "Law: TEE is hardware-backed trust depth on Living Device platforms.",
+    difficulty: 3,
+    inputs: ["SEC"],
+    outputs: ["ISO"],
+    rows: [{ in: { SEC: "1" }, out: { ISO: "1" } }],
+    requirePrediction: false,
+    relatedIds: ["sf.secure-boot", "sf.tpm-puf", "sf.riscv-pmp", "sf.hypervisor-vm"],
+    blueprint: {
+      prompt: "TEE enclave: what does measurement attest, what sealed memory still hides from a hostile OS, and where do world switches cross Living Device privilege?",
+      keyPhrases: ["tee", "enclave", "measurement", "sealed", "attest", "os", "privilege", "isolate"],
+      minPhrases: 3,
+    },
+    hint: "Measured + sealed; OS cannot read secrets · Living Device.",
+    reward: "TEE enclave crystallizes",
+  },
+{
+    id: "sf.amba-chi",
+    title: "Blueprint: AMBA CHI",
+    kind: "static_cert",
+    domainId: "interconnect",
+    skillIds: ["g1.path.handshake", "g1.mem.cache"],
+    scaffold: "blueprint",
+    desire: "Scalable coherence mesh — name CHI channels, snoops, and home nodes on Living Device.",
+    goal: "Law: AMBA CHI separates request/response/snoop/data channels so a home node still completes coherence for Living Device cache lines at scale.",
+    blurb: "Law: CHI is server-class coherence-protocol depth on Living Device interconnects.",
+    difficulty: 3,
+    inputs: ["REQ"],
+    outputs: ["SNP"],
+    rows: [{ in: { REQ: "0" }, out: { SNP: "0" } }],
+    requirePrediction: false,
+    relatedIds: ["sf.cxl-mem", "sf.noc-router", "sf.cache-hit", "sf.pcie-link"],
+    blueprint: {
+      prompt: "AMBA CHI: what roles do request, snoop, and data channels play, what is a home node responsible for, and how does this still scale beyond a small Living Device snoopy bus?",
+      keyPhrases: ["chi", "snoop", "home", "channel", "coherence", "request", "data", "mesh"],
+      minPhrases: 3,
+    },
+    hint: "Split channels + home node coherence · Living Device.",
+    reward: "AMBA CHI crystallizes",
+  },
+{
+    id: "sf.microcode-seq",
+    title: "Blueprint: microcode sequencer",
+    kind: "static_cert",
+    domainId: "microarchitecture",
+    skillIds: ["g1.path.rv_build", "g1.path.single_cycle"],
+    scaffold: "blueprint",
+    desire: "Complex op decomposition — name micro-ops, sequencing, and traps into helpers on Living Device.",
+    goal: "Law: a microcode sequencer expands complex ISA ops into ordered micro-ops while Living Device exceptions still restart at a precise PC.",
+    blurb: "Law: microcode is CISC/helper-depth under Living Device simple pipelines.",
+    difficulty: 2,
+    inputs: ["OP"],
+    outputs: ["UOP"],
+    rows: [{ in: { OP: "0" }, out: { UOP: "0" } }],
+    requirePrediction: false,
+    relatedIds: ["sf.rv-decode", "sf.x86-micro", "sf.forward-mux", "sf.lsq-store-fwd"],
+    blueprint: {
+      prompt: "Microcode sequencer: when does an opcode still expand into multiple micro-ops, how is order preserved, and how do precise exceptions still restart Living Device architectural state?",
+      keyPhrases: ["microcode", "micro-op", "sequencer", "expand", "precise", "exception", "opcode", "order"],
+      minPhrases: 3,
+    },
+    hint: "Complex op → ordered uops; precise restart · Living Device.",
+    reward: "Microcode sequencer crystallizes",
+  },
+{
+    id: "sf.chipkill-ecc",
+    title: "Blueprint: chipkill ECC",
+    kind: "static_cert",
+    domainId: "memory_systems",
+    skillIds: ["g1.mem.bit", "g1.bool.xor_arith"],
+    scaffold: "blueprint",
+    desire: "Device-level DRAM survival — name symbol ECC and lane failure recovery on Living Device.",
+    goal: "Law: chipkill-class ECC corrects a whole DRAM device/symbol failure so Living Device servers survive a rank lane die-out.",
+    blurb: "Law: chipkill is multi-bit device-failure depth beyond SECDED on Living Device memory.",
+    difficulty: 3,
+    inputs: ["SYM"],
+    outputs: ["FIX"],
+    rows: [{ in: { SYM: "0" }, out: { FIX: "1" } }],
+    requirePrediction: false,
+    relatedIds: ["sf.dram-ctrl", "sf.rowhammer-trr", "sf.raid-levels", "sf.mbist-patterns"],
+    blueprint: {
+      prompt: "Chipkill ECC: how does symbol/device correction differ from SECDED bit correction, what failure does it still cover in a Living Device rank, and what capacity tax remains?",
+      keyPhrases: ["chipkill", "symbol", "device", "secded", "rank", "correct", "dram", "capacity"],
+      minPhrases: 3,
+    },
+    hint: "Whole-device/symbol correct; tax on capacity · Living Device.",
+    reward: "Chipkill ECC crystallizes",
+  },
+{
+    id: "sf.retention-ff",
+    title: "Blueprint: retention flops",
+    kind: "static_cert",
+    domainId: "cmos",
+    skillIds: ["g1.cmos.inv", "g1.seq.edge"],
+    scaffold: "blueprint",
+    desire: "Power-gate without amnesia — name retention registers and isolate clamps on Living Device.",
+    goal: "Law: retention flops keep state on a live rail while the logic island power-gates; clamps still prevent Living Device sneak paths.",
+    blurb: "Law: retention is power-domain state depth under Living Device CMOS islands.",
+    difficulty: 2,
+    inputs: ["PG"],
+    outputs: ["RET"],
+    rows: [{ in: { PG: "1" }, out: { RET: "1" } }],
+    requirePrediction: false,
+    relatedIds: ["sf.dvfs-island", "sf.clock-power-gate", "sf.em-ir-drop", "sf.cmos-inv"],
+    blueprint: {
+      prompt: "Retention flops: what stays powered across a Living Device power-gate, why clamp/isolate still matters at the boundary, and how restore still resumes without full reboot?",
+      keyPhrases: ["retention", "power-gate", "clamp", "isolate", "rail", "state", "restore", "island"],
+      minPhrases: 3,
+    },
+    hint: "Keep state on live rail; clamp islands · Living Device.",
+    reward: "Retention flops crystallize",
+  }
 ];
 
 export function domainById(id: string): Domain | undefined {

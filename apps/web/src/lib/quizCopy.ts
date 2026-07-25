@@ -24,7 +24,6 @@ const PT: Record<string, string> = {
   "hold.path.struct02": "HELD-OUT (handshake): Produtor afirma valid com dados; consumidor desafirma ready por dois ciclos. Por quantos ciclos os dados devem permanecer estáveis?",
   "hold.path.pipe01": "HELD-OUT (hazard): lw x1,0(x2); sub x5,x1,x6 com forwarding completo EX→EX e MEM→EX. Ainda precisa de bolha? Por quê?",
   "hold.path.cpi01": "HELD-OUT (CPI): CPI ideal=1. 10% das instruções são load-use com um stall. CPI aproximado. Nomeie uma mitigação além de stall.",
-
   "prac.nand_cmos": "Para NAND2 CMOS estático: os nMOS estão em série ou paralelo? Quando Y é puxado para baixo?",
   "prac.mux_expr": "Escreva Y de um mux 2:1 como expressão booleana em A, B, S (S escolhe B quando 1).",
   "prac.hold": "Em uma frase, o que o hold time exige dos dados depois da borda do clock?",
@@ -32,7 +31,6 @@ const PT: Record<string, string> = {
   "prac.vol": "Defina noise margin low em termos de VIL e VOL.",
   "prac.majority": "Escreva majority(A,B,C) como soma de produtos (três termos produto).",
   "prac.period": "Período mínimo ≈ t_clk-q + t_logic + t_setup. Se forem 40, 200, 80 ps, qual é Tmin?",
-
   "path.alu_bit": "ALU de 1 bit: escreva Y quando OP seleciona A⊕B vs repasse-B.",
   "path.tmin": "Enuncie a desigualdade do período mínimo de clock com t_clk-q, t_pdmax, t_setup.",
   "path.hold_fast": "Falha de hold: o caminho está rápido ou lento demais? Qual atraso ajuda o hold?",
@@ -45,239 +43,170 @@ const PT: Record<string, string> = {
   "path.majority": "Majority(A,B,C) em SOP — nomeie os três termos produto.",
   "path.two_flop": "Por que um sincronizador de dois flops reduz risco de metaestabilidade na fronteira de domínio?",
   "path.one_hot": "Por que multi-hot é ilegal para saídas one-hot de semáforo?",
-
   "hold.q1.abs01": "HELD-OUT (níveis): Driver VOH=2.4V, carga VIH=2.0V, VOL=0.4V, VIL=0.8V. Calcule NMH e NML. A composição é legal? Uma frase por quê.",
   "hold.q1.fsm01": "HELD-OUT (FSM): Uma trava de porta só fica OPEN após a sequência 1,0,1 em K (Mealy). Por que um circuito só combinacional não implementa isso, e que elemento mínimo de memória você adiciona?",
   "hold.q1.cmos01": "HELD-OUT (CMOS): Descreva em palavras a rede nMOS/pMOS de um NOR de 2 entradas. Quando a saída é puxada para high? Por que pMOS em série no pull-up?",
-
   "hold.q1.seq01": "HELD-OUT (timing): FF t_clk-q=50ps, t_setup=40ps, lógica t_pdmax=180ps, t_cd=25ps, t_hold=30ps. (1) Período mínimo? (2) Hold é seguro? Uma frase cada.",
-
   "hold.q1.comb01": "HELD-OUT (combo): Uma fatia de ALU de 1 bit calcula Y = OP ? B : (A⊕B). Escreva Y como expressão booleana em A,B,OP. Cite um bug se OP ficar flutuando.",
-
   "hold.path.time01": "HELD-OUT (timing de pipe): Pipe de 5 estágios com t_clk-q=40ps, t_setup=30ps, pior lógica de estágio 200ps. Ignorando skew, período mínimo? Se um estágio para 350ps, o que acontece com Tmin?",
-
   "hold.q1.bool01": "HELD-OUT (bool): Aplique De Morgan para reescrever NOT(A AND (NOT B OR C)) só com OR/NOT (ou só AND/NOT). Mostre um passo intermediário.",
-
   "prac.mux_alu": "ALU de 1 bit: escreva expressão booleana para Y = OP ? (A OR B) : (A XOR B).",
   "prac.fulladd": "Somador completo: expresse Sum e Cout em A,B,Cin (portas ou ⊕/majority).",
   "prac.onehot": "Por que multi-hot é ilegal na codificação one-hot de semáforo? Cite um check seguro.",
-
   "hold.q1.abs02": "HELD-OUT (inválido): Um nó está em 1.2V com VOL=0.5V, VIL=0.8V, VIH=2.0V, VOH=2.4V. É 0 válido, 1 válido ou inválido? O que um gate restaurador deve fazer no próximo estágio?",
-
   "hold.path.ctrl01": "HELD-OUT (controle): Num pipe de 5 estágios, um branch tomado resolve em EX. Quais instruções mais jovens devem ser flushed, e por que delay slot é desnecessário se você squash em IF/ID?",
-
   "hold.path.cache01": "HELD-OUT (cache): Cache direct-mapped: o que se compara num lookup (tag), por que bit valid, e o que deve acontecer num miss antes da CPU receber a palavra?",
-
   "hold.path.tlb01": "HELD-OUT (VM): Num TLB miss que acerta na page table, o que se recarrega no TLB, e por que a CPU não pode usar os bits do endereço virtual diretamente como índice físico da DRAM?",
-
   "hold.path.exc01": "HELD-OUT (exceção): Um syscall faz trap para o kernel. Nomeie o PC que deve ser salvo, de onde vem o endereço do handler, e uma razão para não retomar só com jump sem restaurar privilégio.",
   "hold.q1.fsm02": "HELD-OUT (encode FSM): Contraste encode binário vs one-hot para FSM de 4 estados: contagem de flip-flops e complexidade da lógica de próximo estado em uma frase cada.",
-
   "hold.path.multi01": "HELD-OUT (multicycle): Em relação ao single-cycle, por que multicycle pode reutilizar uma ALU entre passos, e o que o CPI tipicamente faz se cada instrução leva 3–5 ciclos sem pipeline?",
   "hold.path.bus01": "HELD-OUT (bus): Dois masters pedem o mesmo bus. Nomeie uma política de arbitragem justa e o que o perdedor deve fazer com a transação até o grant.",
-
   "hold.path.coh01": "HELD-OUT (coerência): Em cache write-back, por que dois cores podem discordar do valor de uma linha sem protocolo de coerência, e nomeie um estado MESI de posse exclusive clean.",
   "hold.path.bpred01": "HELD-OUT (predict): Um preditor de branch saturante de 2 bits erra a saída de um loop. Que ação do pipeline recupera, e por que um pipe mais longo torna mispredicts mais caros?",
-
   "hold.path.rob01": "HELD-OUT (OOO): O que um reorder buffer faz commit em ordem de programa, e por que um load mal especulado não pode escrever o register file arquitetural antes do retirement?",
   "hold.path.dram01": "HELD-OUT (DRAM): Por que células DRAM precisam de refresh, e nomeie um parâmetro de timing que cresce ao abrir uma nova row (não acesso de coluna na row aberta).",
   "hold.q1.seq02": "HELD-OUT (skew): Skew de +30ps em direção à borda de launch encurta o ciclo disponível. Se t_clk-q+t_pd+t_setup era 280ps com skew zero, qual o novo bound de período mínimo (ignore hold)?",
-
   "hold.path.atom01": "HELD-OUT (atômicos): LL/SC (ou LR/SC) implementa um loop compare-and-swap. Por que o store-conditional deve falhar se outro core escreveu a linha entre LL e SC?",
   "hold.q1.comb02": "HELD-OUT (prioridade): Num encoder de prioridade de 4 entradas com I3 mais prioritário, quando V (valid) é 0, e qual é Y se só I1 e I0 são 1?",
-
   "hold.path.pwr01": "HELD-OUT (power): Clock gating para toggles em flops ociosos. Cite um risco se o enable para glitchy perto da borda do clock, e por que gating não remove leakage como power gating.",
   "hold.path.wa01": "HELD-OUT (write de cache): Contraste write-through vs write-back num store hit, e o que write-allocate faz num store miss antes (ou em vez) de só atualizar a memória.",
-
   "hold.path.ecc01": "HELD-OUT (ECC): SECDED corrige erro de 1 bit e detecta de 2 bits. Por que um double error detectado mas não corrigível costuma forçar machine check em vez de corrupção silenciosa?",
   "hold.path.noc01": "HELD-OUT (NoC): Numa mesh on-chip, cite um risco de deadlock de roteamento e uma razão para canal virtual com créditos ajudar throughput sob contenção.",
-
   "hold.path.simd01": "HELD-OUT (SIMD): Uma unidade SIMD de 128 bits faz quatro adds de 32 bits em lockstep. Cite uma razão pela qual divergência/packing ainda limita o speedup vs quatro ALUs escalares, e por que a largura de lane multiplica o custo do datapath.",
   "hold.path.pref01": "HELD-OUT (prefetch): Prefetch de stride em hardware esconde latência de DRAM em streams sequenciais. Cite um risco de poluição quando o padrão é aleatório, e por que software prefetch precisa ser oportuno em relação ao load de demanda.",
-
   "hold.path.cdc01": "HELD-OUT (CDC): Cruzar um controle de 1 bit para outro domínio de clock usa sincronizador de 2 flops. Por que isso sozinho não basta para um ponteiro multi-bit gray-coded, e que falha os ponteiros gray de um async FIFO evitam?",
   "hold.path.axi01": "HELD-OUT (AXI): No AXI4, valid deve permanecer até o handshake ready. Por que baixar valid cedo corrompe a transferência, e o que ready baixo significa para o master?",
-
   "hold.path.jtag01": "HELD-OUT (DFT): Boundary-scan (JTAG) desloca uma cadeia para observar/controlar pinos sem bed-of-nails. Nomeie os quatro sinais TAP obrigatórios e por que um stuck-at profundo na lógica combinacional ainda pode precisar de scan interno (não só boundary).",
   "hold.path.hold01": "HELD-OUT (hold): Hold falha quando o dado corre rápido demais após a mesma borda de lançamento. Se t_hold é 40ps e t_clk-q(min)+t_pd(min) é 25ps com skew zero, qual o conserto mínimo de margem de hold (atraso ou direção de skew), e por que só alongar o período do clock não resolve hold?",
-
   "prac.cmos_ratio": "Caminho CMOS ratioed: a saída subindo de um NAND2 luta por PMOS em série. Por que a borda de subida costuma ser mais lenta que um inversor comparável, e que alavanca de sizing ajuda sem quebrar muito a razão DC?",
   "prac.vih_voh": "Um driver garante VOH = 2,7 V. A carga precisa de VIH = 2,4 V. Qual é NMH, e por que a composição é ilegal se um segundo gate só garante VOH = 2,2 V no mesmo VIH?",
-
   "hold.path.cla01": "HELD-OUT (CLA): O atraso do carry ripple cresce com a largura. Nomeie a ideia generate/propagate que deixa o CLA calcular carry de grupo mais rápido, e uma razão do CLA ainda custar mais gates que um somador ripple simples.",
-
   "hold.path.mo01": "HELD-OUT (ordem de memória): Um store buffer pode deixar o core ver a própria store antes da visibilidade global. Por que isso quebra um handshake ingênuo de spinlock que outro core observa, e o que uma fence / store release garante aqui?",
-
   "hold.path.iommu01": "HELD-OUT (IOMMU): Um motor DMA de dispositivo usa endereços virtuais de I/O. Por que a tradução/proteção da IOMMU importa para segurança multi-tenant, e o que falha se um dispositivo malicioso puder fazer DMA na DRAM física sem ela?",
-
   "hold.path.pll01": "HELD-OUT (PLL): Um PLL multiplica ref de 100 MHz para clock de core 1 GHz. Cite risco de lock/incerteza se o divisor de feedback estiver errado, e por que ainda precisa de sincronizador de reset após lock antes de liberar o domínio do core.",
   "hold.path.virtio01": "HELD-OUT (virtio/MSI): Virtio usa rings compartilhados e notificações ao guest. Por que um caminho de interrupção MSI/MSI-X (ou similar) é preferível a polling puro para latência, e o que o driver ainda deve fazer após a IRQ antes de reclamar descritores used?",
   "hold.path.booth01": "HELD-OUT (multiply): Booth/produtos parciais codificados reduzem linhas de soma vs multiply AND-array ingênuo. Cite uma razão do caminho crítico ainda poder ser o CPA final, e que divisão de estágio de pipeline é comum num multiplicador de CPU.",
-
   "hold.path.wdog01": "HELD-OUT (watchdog/RAS): Um watchdog de hardware precisa de kick do software saudável. Por que o caminho de kick deve ser independente do scheduler do OS ao recuperar um core travado, e qual o risco de timeout curto demais num loop de controle real-time?",
   "hold.path.pcie01": "HELD-OUT (PCIe/QoS): PCIe usa créditos e traffic classes ordered/unordered. Cite uma razão do caminho de write posted diferir de um read non-posted na latência de completion, e como knobs de traffic-class/QoS podem impedir um stream DMA bulk de matar mensagens latency-critical de fome.",
-
   "hold.path.numa01": "HELD-OUT (NUMA): Num sistema de dois sockets, latência de DRAM remota é maior que local. Por que uma thread no socket errado pode matar bandwidth mesmo com LLC grande, e o que first-touch allocation tenta garantir?",
   "hold.path.dvfs01": "HELD-OUT (DVFS): Dynamic voltage/frequency scaling baixa V/f sob carga leve. Cite um risco de timing quando a frequência sobe antes da tensão assentar, e por que thermal throttling ainda pode cortar f mesmo se o OS pediu turbo.",
-
   "hold.path.rh01": "HELD-OUT (Rowhammer): ACTIVATE repetido numa linha de DRAM pode flipar bits vizinhos. Cite uma mitigação (ex. target row refresh / TRR, ECC ou refresh maior), e por que ECC sozinho pode não parar um padrão hammer multi-bit determinado.",
   "hold.path.amba01": "HELD-OUT (AMBA): APB é barramento simples de periférico; AHB/AXI miram mais desempenho. Por que APB costuma ficar atrás de uma bridge para acesso CSR, e que diferença de handshake facilita fechar timing vs uma porta manager AXI completa?",
   "hold.path.wall01": "HELD-OUT (Wallace): Uma árvore de Wallace comprime produtos parciais com camadas CSA antes do CPA final. Por que isso corta a profundidade CSA vs multiply em array, e o que ainda limita o atraso do último estágio?",
-
   "hold.path.shoot01": "HELD-OUT (TLB shootdown): Depois de atualizar a page table, cores remotos podem cachear traduções velhas. Por que um IPI/shootdown (ou invalidate equivalente) é necessário, e o que falha se você liberar o frame antes do shootdown completar?",
   "hold.path.wc01": "HELD-OUT (write combining): Buffers WC coalescem stores para MMIO de device ou memória WC. Cite uma razão para fence/instrução serializing antes de outro agente observar o payload final, e um modo de falha se o buffer drenar parcialmente.",
-
   "hold.path.irq01": "HELD-OUT (latência de IRQ): Latência de interrupção é o tempo da asserção até trabalho útil no handler. Cite uma razão de pipeline/microarch para um core OOO profundo esticar esse caminho, e por que mask/priority ainda pode perder deadline mesmo com latência média ok.",
   "hold.path.bod01": "HELD-OUT (brown-out): Um detector BOD dispara quando Vdd cai. Por que tratar estado SRAM/FF em voo como suspeito após um glitch near-brown-out, e qual um passo seguro de recuperação antes de confiar de novo nos registradores de controle?",
-
   "hold.path.ssb01": "HELD-OUT (SSB): Speculative store bypass pode deixar um load mais jovem ler um valor que uma store mais velha ainda especulativa pode escrever. Por que isso é um canal estilo spectre, e o que uma mitigação SSBD / barrier força a máquina a fazer?",
   "hold.path.lb01": "HELD-OUT (load buffer): Loads podem ir out-of-order para um load buffer. Cite uma razão para uma memory-order violation (load jovem antes de store mais velha no mesmo endereço) forçar squash do pipeline, e o que a máquina reexecuta.",
   "hold.path.shift01": "HELD-OUT (barrel shift): Um barrel shifter logarítmico usa estágios mux para distâncias potência de dois. Por que o atraso é ~log2(width) níveis de mux e não linear, e o que o arithmetic right-shift deve replicar que o logical não faz?",
-
   "hold.path.melt01": "HELD-OUT (Meltdown/L1TF): Execução transitória pode deixar estado microarch dependente de segredo (ex. timing de cache) mesmo se a falta arquitetural mata o load. Cite uma razão para um load de user em espaço kernel ainda treinar um canal encoberto, e uma classe de mitigação software/hardware.",
   "hold.path.retp01": "HELD-OUT (retpoline): Retpoline desvia branches indiretos por uma sequência de return controlada para limitar poisoning especulativo do BTB. Por que isso enfraquece alguns gadgets Spectre-v2, e que custo de desempenho resta em indirect calls quentes?",
   "hold.path.mmu01": "HELD-OUT (MMU): Um page fault em mapping ausente faz trap para o kernel. Nomeie a mudança de privilégio que deve ocorrer, e por que o par PC/endereço faulting deve ser salvo antes do handler retomar ou matar o processo.",
-
   "hold.path.spv101": "HELD-OUT (Spectre-v1): Um bounds check mal previsto pode deixar um load especulativo indexar um array fora do range e deixar pegadas na cache. Cite um harden de software (ex. mask/fence após o check) e por que só consertar o caminho arquitetural não basta.",
   "hold.path.asid01": "HELD-OUT (ASID/PCID): Entradas TLB com tag (ASID/PCID) evitam flush total no context switch. Por que um shootdown ainda deve mirar o ASID certo após unmap, e o que falha se dois processos compartilharem uma entrada tagged velha?",
   "hold.path.pop01": "HELD-OUT (popcount): Population count pode ser árvore SWAR de somadores ou unidade dedicada. Por que uma árvore balanceada é preferível a cadeia linear em vetores largos, e cite um uso em código branch-heavy (ex. cardinalidade de bitset).",
-
   "hold.path.cet01": "HELD-OUT (CET/shadow stack): Uma shadow stack guarda return addresses que a CPU confere no RET. Por que isso para muitas cadeias ROP mesmo com a stack principal gravável, e o que ainda exige CFI para gadgets de borda forward (indirect call)?",
   "hold.path.ibrs01": "HELD-OUT (IBRS/STIBP): Modos de especulação restrita de branch indireto limitam poisoning de BTB entre contextos. Cite uma ameaça que miram (ex. sibling-thread ou kernel/user) e uma razão de ainda custarem throughput em código com muitos indirect branches.",
   "hold.path.clz01": "HELD-OUT (CLZ/priority): Count-leading-zeros pode alimentar priority encoder / caminho de normalize. Por que uma árvore hierárquica find-first-one é preferível em palavras largas, e cite um uso FP ou inteiro (normalize / early-out de divisão).",
-
   "hold.path.cxl01": "HELD-OUT (CXL): CXL.mem pode anexar memória com semântica load/store sobre um link estilo PCIe. Cite uma diferença de coerência/latência vs DIMMs DRAM locais, e por que o software ainda pode tratar tiers CXL como NUMA-like.",
   "hold.path.hbm01": "HELD-OUT (HBM): Stacks HBM oferecem alta banda perto do die mas capacidade limitada. Por que acessos aleatórios finos podem subutilizar HBM vs streams sequenciais/estilo GPU, e o que isso implica para tiling/blocking?",
   "hold.path.ptp01": "HELD-OUT (PTP/1588): Precision Time Protocol alinha clocks na rede. Cite uma razão para timestamping ficar perto do PHY/MAC, e o que uma correção de residence-time num switch melhora.",
-
   "hold.path.ucie01": "HELD-OUT (UCIe/chiplet): Links die-to-die carregam flits entre chiplets. Cite uma razão para packaging avançado ainda precisar de lanes de redundância/reparo, e o que um caminho longer-reach/retimer faz com a latência vs short-reach on-package.",
   "hold.path.enc01": "HELD-OUT (enclave): Um enclave de hardware sela código/dados do OS rico. Cite um ataque que o threat model ainda permite (ex. side channel / controlled-channel), e por que attestation importa antes de uma parte remota confiar na saída do enclave.",
   "hold.path.tm01": "HELD-OUT (HTM/RTM): Memória transacional em hardware pode fazer commit atômico de uma região ou abortar. Cite uma razão para abort de capacidade/conflito forçar fallback, e por que nesting/I/O dentro da transação é restrito.",
-
   "hold.path.cheri01": "HELD-OUT (CHERI): Hardware de capability marca bounds/permissões em ponteiros. Por que um cast de inteiro forjado para ponteiro falha sem tag válida, e que classe de bug de spatial safety isso para vs endereços 64-bit puros?",
   "hold.path.rowb01": "HELD-OUT (row buffer): Hits numa row DRAM aberta são baratos; bank conflict fecha/reabre outra row. Por que tráfego aleatório pode thrashar o row buffer, e o que a page policy (open vs closed page) troca?",
   "hold.path.serdes01": "HELD-OUT (SerDes): Links seriais de alta velocidade recuperam clock do stream de dados. Cite uma razão para equalization/CTLE-DFE em alto baud, e o que uma camada CRC/FEC protege que um eye diagram perfeito sozinho não garante.",
-
   "hold.path.scrub01": "HELD-OUT (scrub): Scrub ECC em background percorre DRAM para corrigir soft errors antes de acumular. Por que scrub importa mais com capacidade maior, e qual um custo se a banda de scrub roubar do tráfego de demanda?",
   "hold.path.aba01": "HELD-OUT (ABA): Um loop CAS lock-free pode sofrer ABA se um nó para freed e realocado no mesmo endereço. Cite uma mitigação (ex. hazard pointers / epoch GC / tagged pointers), e por que um CAS puro no ponteiro não basta.",
   "hold.path.crc01": "HELD-OUT (CRC): CRC é resto polinomial sobre um stream de bits. Por que um CRC bem escolhido pega burst errors melhor que parity simples, e o que o folding LFSR incremental/hardware permite num link streaming?",
-
   "hold.path.color01": "HELD-OUT (cache coloring): Page coloring do OS alinha páginas físicas para reduzir conflict misses em caches grandes. Por que duas páginas quentes podem thrashar um set se mapeiam nos mesmos bits de índice, e o que coloring restringe na alocação?",
-
   "hold.path.nmi01": "HELD-OUT (NMI/SMI): Caminhos NMI/SMI ignoram máscaras comuns de interrupção. Cite um uso firmware/RAS que precisa disso, e por que uma latência longa de SMI ainda pode quebrar deadlines real-time mesmo com o caminho IRQ do OS afinado.",
   "hold.path.gddr01": "HELD-OUT (GDDR): GDDR troca mais banda por pino e latência mais frouxa vs DDR para streams de gráficos/AI. Por que GDDR é mau default para pointer-chasing latency-critical de CPU, e que padrão de acesso ainda encaixa bem?",
   "hold.path.lfsr01": "HELD-OUT (LFSR): Um linear-feedback shift register gera sequências pseudo-aleatórias longas com estado minúsculo. Cite um uso BIST/ATPG ou scrambling de link, e por que um conjunto de taps ruim pode colapsar o período.",
-
   "hold.path.scan01": "HELD-OUT (scan/BIST): Full-scan DFT costura flops em cadeias de shift para ATPG. Cite uma razão do scan subir cobertura vs padrões funcionais sozinhos, e um custo (área, timing ou power) que designers orçam para scan enable/shift.",
   "hold.path.pgate01": "HELD-OUT (power gating): Uma power island pode cortar leakage desligando Vdd de blocos ociosos. Cite um requisito de retention/isolation na borda da island, e por que a latência de wake-up importa em workloads interativos.",
   "hold.path.vq01": "HELD-OUT (virtqueue): Virtqueues virtio são rings de descritores compartilhados com o device. Por que updates de índices available/used precisam de barreira de memória, e o que falha se o driver reusar um descritor ainda owned pelo device?",
-
   "hold.path.mbist01": "HELD-OUT (MBIST): Memory BIST roda algoritmos march em SRAMs no teste. Cite uma classe de fault que march mira (ex. stuck-at / transition / coupling), e por que BIST at-speed pega defeitos que scan lento sozinho perde.",
   "hold.path.wp01": "HELD-OUT (watchpoint): Watchpoints de hardware fazem trap em load/store numa faixa de endereço. Por que isso é mais barato que single-step para heisenbugs, e que limite força fallback de software com demasiados watches armados?",
   "hold.path.cred01": "HELD-OUT (credit loop): Flow control por créditos rastreia buffers livres no receptor. Por que perder um update de crédito pode deadlockar um canal, e como recovery end-to-end vs link-level difere em complexidade?",
-
   "hold.path.hol01": "HELD-OUT (HOL): Head-of-line blocking trava a fila inteira atrás de um pacote preso. Cite uma razão para virtual channels / VOQs mitigarem HOL, e o que ainda limita throughput se a porta de saída para o gargalo real.",
   "hold.path.ct01": "HELD-OUT (cut-through): Cut-through começa a encaminhar antes do frame inteiro chegar; store-and-forward espera o CRC. Cite um ganho de latência do cut-through e um risco de propagar erro vs store-and-forward.",
   "hold.path.iddq01": "HELD-OUT (IDDQ/LBIST): IDDQ observa corrente quiescente por bridging; LBIST roda geradores on-chip. Cite uma classe de defeito que IDDQ marca e stuck-at ATPG pode perder, e uma razão do leakage em nanômetros complicar limiares IDDQ.",
-
   "hold.path.wh01": "HELD-OUT (wormhole): Wormhole pipelines flits entre routers sem bufferizar o pacote inteiro. Cite um ganho de latência vs store-and-forward de pacotes, e um risco de deadlock se dependências de buffer formarem ciclo.",
   "hold.path.xy01": "HELD-OUT (XY/turn model): Roteamento XY por dimensão numa mesh é deadlock-free sob certas proibições de curva. Por que banir algumas curvas quebra dependência cíclica de canal, e quando roteamento adaptativo ainda precisa de escape VCs?",
   "hold.path.tb01": "HELD-OUT (token bucket): Um shaper token-bucket limita taxa média e tamanho de burst. O que os tokens representam, e por que o shaper sozinho não garante baixa latência se o link downstream estiver oversubscribed?",
-
   "hold.path.rdma01": "HELD-OUT (RDMA/RoCE): RDMA deixa a NIC escrever memória remota com CPU mínima. Cite uma razão para ainda existir completion queue / doorbell, e o que falha se o RNIC postar num MR stale depois do app desregistrar a memória.",
   "hold.path.ecmp01": "HELD-OUT (ECMP): Equal-cost multipath espalha fluxos em links paralelos por hash. Cite uma razão do spray per-packet reordenar TCP de forma ruim, e por que elephant flows ainda podem congestionar um único path hasheado.",
   "hold.path.opt01": "HELD-OUT (optical/SerDes reach): Links ópticos estendem o reach além do SerDes de cobre mas adicionam latência E/O e DSP. Cite uma razão de retimers/DSP subirem latência, e que trade-off de FEC aparece quando alvos de BER apertam em baud maior.",
-
   "hold.path.pfc01": "HELD-OUT (PFC/ECN): Priority Flow Control pausa uma prioridade lossless; ECN marca congestão. Cite um risco HOL/propagação de pause do PFC, e por que ECN+CC end-to-end costuma ser preferido em RoCE quando links lossy são aceitáveis.",
   "hold.path.gray01": "HELD-OUT (Gray): Código Gray muda um bit entre valores adjacentes. Por que isso reduz glitches em contadores/ponteiros amostrados async, e onde ponteiros Gray aparecem em FIFOs dual-clock?",
   "hold.path.therm01": "HELD-OUT (thermometer): Códigos termômetro acendem os primeiros k fios para o valor k. Cite um uso em flash-ADC / pot digital, e por que um bubble error precisa de correção antes da codificação binária.",
-
   "hold.path.pfx01": "HELD-OUT (prefix adder): Árvores prefix Brent–Kung/Kogge–Stone calculam generate/propagate em paralelo. Cite um tradeoff área/fio de um prefix denso (ex. KS) vs árvore mais esparsa (ex. BK), e o que ainda limita o estágio final de XOR da soma.",
   "hold.path.ohot01": "HELD-OUT (one-hot): Codificação one-hot de estado usa um flip-flop por estado. Cite um benefício de velocidade/decode vs encoding binário, e um custo que cresce com o número de estados.",
   "hold.path.val01": "HELD-OUT (Valiant): Roteamento Valiant balanceado manda tráfego via intermediário aleatório antes do destino. Cite um benefício de espalhar congestão em padrões adversariais, e um custo de latência vs rotas XY mínimas.",
-
   "hold.path.mcp01": "HELD-OUT (multicycle/false path): Uma exceção multicycle relaxa setup para N ciclos; false path é excluído do timing. Cite um risco de abusar de false_path, e o que ainda precisa valer nas bordas launch/capture de um multicycle verdadeiro.",
   "hold.path.ars01": "HELD-OUT (async reset): Reset assíncrono assertado async muitas vezes deve ser deassertado de forma síncrona. Por que release async arrisca falhas recovery/removal, e o que uma cadeia sincronizadora de reset garante no deassert?",
   "hold.path.glmx01": "HELD-OUT (glitch-free mux): Trocar clocks com um mux ingênuo pode glitchar. Cite uma razão para considerar ambos os clocks na mudança de select, e o que um clock mux glitch-free / integrated clock gate garante vs um mux de dados comum.",
-
   "hold.path.usk01": "HELD-OUT (useful skew): Atrasar de propósito uma borda de clock pode emprestar tempo a um caminho de dados lento. Cite um ganho de setup com capture tarde, e um risco de hold que você deve rechecar depois de inserir esse skew.",
   "hold.path.ocv01": "HELD-OUT (OCV/CRPR): On-chip variation derata delays; CRPR credita pessimismo de caminho comum na rede de clock. Por que ignorar CRPR over-constrain timing, e o que OCV protege que STA nominal perde?",
   "hold.path.gclk01": "HELD-OUT (generated clock): Uma saída dividida/PLL é declarada generated clock no SDC. Cite uma razão das tools precisarem da relação com a source, e o que set_clock_groups / grouping async implica para caminhos entre clocks não relacionados.",
-
   "hold.path.tom01": "HELD-OUT (Tomasulo): Reservation stations rastreiam operandos por tag até um resultado broadcast no CDB. Cite uma razão do register renaming (ou tag rename) parar hazards WAR/WAW, e o que ainda força stall quando uma dependência RAW verdadeira ainda não foi produzida.",
   "hold.path.scb01": "HELD-OUT (scoreboard): Um scoreboard central rastreia quais unidades funcionais e registradores estão busy. Cite uma diferença vs Tomasulo (sem tags/CDB distribuídos), e um hazard que o scoreboard ainda não remove sem stall.",
   "hold.path.ren01": "HELD-OUT (rename): Physical register files mapeiam nomes arquiteturais para regs físicos livres. Por que uma free list cheia faz stall de rename/dispatch, e o que o retirement libera quando uma entrada do ROB faz commit?",
-
   "hold.path.prec01": "HELD-OUT (precise exception): Uma interrupção precisa parece como se todas as instruções mais velhas completaram e nenhuma mais jovem. Por que ROB/commit in-order ajuda, e o que falha no restart se um store já escreveu memória antes da op com fault?",
   "hold.path.lsq01": "HELD-OUT (LSQ): Uma load-store queue ordena ops de memória e pode fazer forward de um store mais velho. Cite uma razão de endereços de store desconhecidos forçarem o load a esperar ou especular, e o que um replay de memory-order violation corrige.",
   "hold.path.ras01": "HELD-OUT (RAS): Uma return-address stack prevê returns de função separado do BTB. Cite uma razão de calls aninhados precisarem de estrutura de pilha, e o que a recovery de mispredict deve fazer com a RAS em calls/returns de wrong-path.",
-
   "hold.path.uop01": "HELD-OUT (uop cache): Uma cache de micro-ops decodificadas pode contornar o decoder legado em caminhos quentes. Cite uma razão de um miss ainda custar bubbles no front-end, e o que acontece com a capacidade quando macro-ops x86 expandem para muitas uops.",
   "hold.path.decw01": "HELD-OUT (decode/issue width): Uma máquina 4-wide pode renomear/issuar até quatro ops independentes por ciclo. Cite um limite estrutural que ainda cap IPC abaixo de 4, e por que cadeias dependentes não preenchem a largura.",
   "hold.path.wsel01": "HELD-OUT (wake/select): A lógica de issue acorda consumidores quando a tag do resultado casa, depois seleciona ops ready sob limites de FU. Cite uma razão do fanout de wake-up ser caro, e o que o select deve fazer quando há mais ops ready do que portas de issue.",
-
   "hold.path.x86d01": "HELD-OUT (x86 decode): x86 de comprimento variável precisa de length-decode antes do decode paralelo. Cite uma razão de um branch taken no meio do fetch block desperdiçar banda de decode, e o que macro-fusion pode fazer com pares cmp/jcc.",
   "hold.path.ftw01": "HELD-OUT (fetch width): Fetch pode puxar 16–32B por ciclo e ainda assim passar fome no rename. Cite um limitador de front-end (miss de I-cache, branch, decode), e por que maior fetch width não sobe IPC automaticamente.",
   "hold.path.lsd01": "HELD-OUT (LSD): Um loop-stream detector pode replay de um loop pequeno decodificado de um buffer sem re-fetch. Cite uma condição que desqualifica um loop (ex. muitas uops / call taken), e que benefício de power/front-end o LSD busca.",
-
   "hold.path.hv01": "HELD-OUT (Harvard/von Neumann): Harvard clássico separa memórias de instrução e dados; von Neumann compartilha uma. Cite um benefício de banda do Harvard em MCUs embutidos, e uma simplicidade de software do espaço de endereços unificado von Neumann.",
   "hold.path.end01": "HELD-OUT (endian/align): Little-endian guarda o byte menos significativo no endereço mais baixo. Cite um bug de interoperabilidade ao misturar endianness na rede, e por que loads multi-byte unaligned podem trapar ou ficar lentos.",
   "hold.path.abi01": "HELD-OUT (ABI/stack): Uma calling convention define quais regs são caller-/callee-saved e como passam args. Cite uma razão de uma leaf function pular save de alguns regs, e o que um stack frame deve preservar para return correto.",
-
   "hold.path.fxp01": "HELD-OUT (fixed-point): Qm.n fixed-point mantém um ponto binário implícito. Cite uma razão de multiply precisar de intermediário mais largo antes de rescalar, e o que cast saturante faz vs wrap no overflow.",
   "hold.path.rte01": "HELD-OUT (IEEE round-to-even): Round-ties-to-even é o modo IEEE-754 padrão. Cite um viés estatístico que evita vs always-round-away, e uma razão de subnormals estenderem underflow gradual perto de zero.",
   "hold.path.sat01": "HELD-OUT (saturating arithmetic): Caminhos DSP costumam clamp no overflow em vez de wrap. Cite um artefato de áudio/sinal que wrap causa, e como um somador saturante difere de add two's-complement modular.",
-
   "hold.path.meso01": "HELD-OUT (clock relationship): Domínios mesochronous compartilham frequência mas não fase; plesiochronous são quase iguais com drift. Cite um método seguro de transferência mesochronous, e por que um único FF não é sincronizador async confiável.",
   "hold.path.mtbf01": "HELD-OUT (MTBF): Um sincronizador 2-FF multiplica o mean-time-between-failure para metastabilidade. Cite de que o MTBF depende (clock, data rate, tau), e uma razão de escolher 3º FF ou async FIFO em crossings mais rápidos/arriscados.",
-
   "hold.path.nv01": "HELD-OUT (NVDIMM/wear): Memória persistente mistura load/store estilo DRAM com não-volatilidade. Cite um hazard de software (torn write / ordering) após perda de energia, e por que wear-leveling e media management diferem do refresh de DRAM commodity.",
-
   "hold.path.inj01": "HELD-OUT (injection limit): Endpoints que injetam sem limite podem congestionar um NoC. Cite um throttle de injeção (crédito/token/rate limit), e por que injeção ilimitada prejudica throughput justo sob hotspots.",
   "hold.path.esc01": "HELD-OUT (escape path): Roteamento adaptativo precisa de escape livre de deadlock. Cite uma ideia de turn-model (west-first / negative-first / north-last), e por que um VC ou subnetwork de escape deve permanecer acíclico.",
   "hold.path.csl01": "HELD-OUT (carry-select): Carry-select pré-computa soma para Cin=0 e Cin=1 e depois faz mux. Cite um custo de área vs ripple, e quando carry-skip/select ganha de um ripple lento em largura média.",
-
   "hold.path.hc01": "HELD-OUT (Han-Carlson): Han-Carlson é um prefix adder esparso entre Kogge-Stone e Brent-Kung. Cite um benefício de wiring/área vs Kogge-Stone completo, e um tradeoff de latência vs Brent-Kung.",
   "hold.path.rns01": "HELD-OUT (RNS): Sistemas de números residuais representam inteiros por resíduos mod módulos coprimos. Cite um benefício de aritmética paralela, e uma operação cara (compare/divisão/detect overflow) que precisa converter de volta.",
   "hold.path.qos01": "HELD-OUT (NoC QoS): Preempção por prioridade pode cortar latência de flits urgentes mas arrisca starvation. Cite um mecanismo de fairness (aging/WRR), e por que uma classe de VC separada é comum para tráfego QoS.",
-
   "hold.path.stl01": "HELD-OUT (store-to-load): Um load mais jovem pode fazer forward de um store mais velho no LSQ quando endereços batem. Cite uma razão de endereços de store desconhecidos forçarem buffers/replay de load, e o que memory-dependence prediction tenta evitar.",
   "hold.path.hyb01": "HELD-OUT (hybrid branch): Preditores tournament/hybrid combinam históricos local e global; perceptrons pesam históricos longos. Cite um modo de falha do histórico global puro, e por que um chooser ou confidence ajuda.",
   "hold.path.mmio01": "HELD-OUT (MMIO vs PMIO): Memory-mapped I/O coloca registradores de device no espaço de endereços físicos; port-mapped usa espaço de I/O separado. Cite uma conveniência de programação do MMIO, e uma razão de acessos MMIO uncached/ordered importarem para device drivers.",
-
   "hold.path.vpred01": "HELD-OUT (value prediction): Predizer resultados de load/ALU pode remover esperas RAW com alta confiança. Cite um custo de recovery no mispredict, e por que value prediction é mais rara em cores de produção do que branch prediction.",
   "hold.path.sg01": "HELD-OUT (scatter-gather DMA): Listas SG deixam um device fazer DMA de páginas não contíguas numa cadeia. Cite um benefício vs forçar bounce buffer contíguo, e por que um IOMMU ainda importa para acesso SG do device.",
   "hold.path.coal01": "HELD-OUT (interrupt coalescing): NICs agrupam completions antes de interromper a CPU. Cite um benefício de throughput sob alta taxa de pacotes, e um downside de latência para mensagens pequenas ou caminhos real-time.",
-
   "hold.path.ird01": "HELD-OUT (IR drop / aging): IR drop baixa o Vdd local sob switching simultâneo; NBTI/PBTI deslocam threshold ao longo da vida. Cite um efeito de timing do IR drop no setup, e uma razão de margens de aging aparecerem no signoff STA.",
   "hold.path.dcd01": "HELD-OUT (duty-cycle distortion): Um clock que não é 50/50 encolhe um meio-ciclo. Cite uma classe de path prejudicada por fase high curta, e como duty-cycle correction ou feedback de PLL ajuda.",
   "hold.path.way01": "HELD-OUT (way prediction): Caches set-associative podem predizer qual way dá hit antes do compare completo de tag. Cite um benefício de energia no predict correto, e o que acontece no way-mispredict antes de usar o dado.",
-
   "hold.path.em01": "HELD-OUT (electromigration): Alta densidade de corrente no metal pode criar voids ou hillocks ao longo da vida. Cite um knob de design (largura/contagem de via/limite de corrente), e por que EM é signoff de reliability junto com IR drop.",
   "hold.path.prefhw01": "HELD-OUT (hardware prefetcher): Prefetchers stream/stride treinam em padrões de miss e puxam linhas cedo. Cite um risco de bandwidth/poluição por over-prefetch, e por que limites de page/TLB restringem até onde o prefetcher deve ir.",
   "hold.path.trc01": "HELD-OUT (trace cache): Um trace cache guarda sequências de uops decodificadas ao longo de paths preditos. Cite um benefício de banda de fetch vs re-decodificar x86 cada vez, e uma razão de traces quebrarem em branches taken ou limites de capacidade.",
-
   "hold.path.csa01": "HELD-OUT (CSA tree): Árvores carry-save comprimem muitos partial products antes de um CPA final. Cite uma razão de CSA evitar propagate completo de carry em cada linha, e o que ainda precisa de carry-propagate adder no fim.",
   "hold.path.csum01": "HELD-OUT (conditional-sum): Somadores conditional-sum pré-computam somas de bloco para ambos carries e selecionam. Cite uma similaridade com carry-select, e uma razão do custo de wiring/mux crescer com blocos mais largos.",
   "hold.path.rbs01": "HELD-OUT (redundant binary): Conjuntos de dígitos redundantes permitem adição carry-free em tempo constante por dígito. Cite um custo de conversão de volta a two's-complement, e uma unidade aritmética que se beneficia (ex. multiplier CSA).",
-
   "hold.path.jit01": "HELD-OUT (clock jitter): Period jitter encolhe o ciclo útil; jitter cycle-to-cycle afeta paths curtos diferente dos longos. Cite um risco de setup por period jitter positivo, e um risco de hold quando a borda de launch chega cedo em relação à de capture.",
   "hold.path.boothr01": "HELD-OUT (Booth recoding): Modified Booth recodifica bits do multiplicador para cortar linhas de partial product (ex. radix-4). Cite um benefício de contagem de linhas vs array AND ingênuo, e um custo de hardware (recoder + múltiplos com sinal como −2A).",
   "hold.path.roof01": "HELD-OUT (roofline): Roofline plota performance atingível vs intensidade operacional (flops/byte). Cite o que é o teto horizontal (peak compute), o que é a diagonal (memory bandwidth), e uma forma de mover um kernel para a direita (mais flops por byte / reuso de cache).",
-
   "hold.path.dir01": "HELD-OUT (directory coherence): Diretórios rastreiam sharers em vez de broadcast de cada snoop. Cite um benefício de escalabilidade vs barramentos snoopy, e um custo (memória de diretório / latência de indireção).",
   "hold.path.fsh01": "HELD-OUT (false sharing): Dois cores escrevem campos diferentes na mesma cache line e fazem thrash de coerência. Cite um fix de software (padding/align), e por que a line — não o campo — é o grânulo de coerência.",
   "hold.path.simt01": "HELD-OUT (SIMT/warps): GPUs rodam warps/wavefronts em lockstep SIMT. Cite um custo de divergência quando threads tomam branches diferentes, e uma razão de memory coalescing importar para loads do warp.",
   "hold.path.sys01": "HELD-OUT (systolic array): Arrays sistólicos fazem pipeline de dados por uma grade de PEs (ex. matrix multiply / tensor cores). Cite um benefício de reuso de dados vs recarregar da memória a cada MAC, e um desafio de mapeamento (tiling/shape).",
-
   "hold.path.flit01": "HELD-OUT (flit/phit): Pacotes costumam ser divididos em flits; phits são unidades físicas de transferência no link. Cite uma razão de routers wormhole encaminharem flits antes do pacote inteiro chegar, e o que um head flit deve carregar para roteamento.",
   "hold.path.vct01": "HELD-OUT (cut-through vs SAF): Store-and-forward espera o pacote completo; virtual cut-through pode encaminhar após o header se o próximo buffer couber o pacote. Cite um benefício de latência do cut-through, e uma diferença de ocupação de buffer vs wormhole puro.",
   "hold.path.dor01": "HELD-OUT (dimension-order routing): DOR/XY percorre dimensões numa ordem fixa e é livre de deadlock em meshes sem turns que fechem ciclos. Cite um limite de adaptividade vs roteamento fully adaptive, e por que turn models ainda importam ao adicionar escape paths.",
-
   "hold.path.tso01": "HELD-OUT (TSO vs RMO): TSO permite reorder store→load mas mantém ordem store→store; RMO mais fraco precisa de mais fences. Cite um fence que um driver pode precisar em RMO para MMIO de device, e por que programas x86 costumam omitir fences explícitos de load/store.",
   "hold.path.dadda01": "HELD-OUT (Dadda vs Wallace): Ambos usam árvores CSA para reduzir partial products; Dadda mantém um schedule de redução mais raso. Cite um ângulo de custo de hardware (contagem de compressors) e o que ainda termina o multiply (CPA final).",
   "hold.path.bw01": "HELD-OUT (Baugh-Wooley): Baugh-Wooley forma um array multiply signed two's-complement com sinais de partial product sob medida. Cite uma razão de signed×signed precisar de termos diferentes do array AND unsigned, e onde a redução CSA ainda se aplica.",
-
   "hold.path.ra01": "HELD-OUT (release/acquire): Release stores publicam writes anteriores; acquire loads sincronizam com um release correspondente. Cite um uso num par unlock/lock de mutex, e por que loads/stores plain em ISAs fracas não bastam.",
   "hold.path.sc01": "HELD-OUT (seq-cst): Atomics sequentially consistent aparecem numa única ordem global. Cite um custo vs release/acquire (fences mais fortes / menos reorder), e uma razão de bibliotecas ainda exporem ordens mais fracas.",
   "hold.path.arr01": "HELD-OUT (array multiplier): Um array unsigned simples faz AND do multiplicando por cada bit do multiplicador e depois soma rows deslocadas. Cite um drawback de área/delay vs Booth+CSA trees, e por que ainda é um bom baseline de ensino.",
@@ -287,169 +216,124 @@ const PT: Record<string, string> = {
   "prac.roofline": "Num plot roofline, o que representam o teto horizontal e a linha diagonal de bandwidth?",
   "prac.simt_div": "Por que divergência de branch prejudica um warp de GPU sob SIMT?",
   "prac.directory": "Cite uma razão de escalabilidade de diretórios vencerem snoops broadcast em multicores grandes.",
-
   "prac.release_acq": "Num mutex, qual lado costuma ser release vs acquire, e por quê?",
   "prac.stl_forward": "Quando um load mais jovem pode fazer forward de um store mais velho no LSQ?",
   "prac.way_pred": "Que benefício de energia a way prediction de cache busca num predict correto?",
   "prac.dor_xy": "Por que o roteamento dimension-order (XY) é livre de deadlock numa mesh 2D sem turns ilegais?",
   "prac.mmio": "Por que MMIO de device pode precisar de acessos uncached ou ordered num driver?",
-
   "hold.path.fence01": "HELD-OUT (x86 fences): LFENCE ordena loads, SFENCE ordena stores, MFENCE ordena ambos. Cite um caso em que um driver ainda precisa de MFENCE/op locked no x86 TSO-like, e por que ISAs mais fracas precisam de mais fences explícitas para o mesmo algoritmo.",
   "hold.path.dark01": "HELD-OUT (dark silicon / power wall): Limites de densidade de potência significam que nem todos os transistores podem switchar na frequência máxima ao mesmo tempo. Cite uma consequência (dark silicon / dim cores), e uma mitigação (DVFS, especialização, power gating).",
   "hold.path.cg01": "HELD-OUT (clock gating): Células AND/ICG param clocks de flops ociosos para cortar potência dinâmica. Cite um risco de timing/higiene de enable (enables com glitch), e como clock gating integrado ou enables baseados em latch reduzem esse risco.",
-
   "prac.dark_si": "Em uma frase, o que é dark silicon e cite uma mitigação.",
   "prac.mfence": "O que o MFENCE ordena que o LFENCE sozinho não ordena?",
-
   "hold.path.amd01": "HELD-OUT (Amdahl): Speedup é limitado pela fração serial: 1 / ((1−p) + p/s). Cite o que acontece quando o speedup paralelo s→∞, e uma razão da lei de Gustafson ser mais otimista para problemas que escalam.",
   "hold.path.lit01": "HELD-OUT (Little's law): L = λW relaciona ocupação média, taxa de chegada e tempo no sistema. Cite um uso em NoC/fila (buffers in flight), e o que quebra se o sistema para instável (λ acima da capacidade de serviço).",
   "hold.path.bub01": "HELD-OUT (pipeline bubble): Um bubble é um slot nop inserido por um hazard. Cite uma causa (load-use / mispredict / structural), e uma técnica que remove bubbles sem mudar a ISA (forwarding / prediction / dual-issue).",
-
   "prac.amdahl": "Enuncie em palavras a ideia da fórmula de speedup de Amdahl (fração serial limita o ganho).",
   "prac.bubble": "Cite um hazard de pipeline que insere um bubble e um fix.",
-
   "hold.path.qm01": "HELD-OUT (Quine–McCluskey): Minimização tabular encontra prime implicants e depois uma cobertura mínima. Cite um limite de escalabilidade vs K-maps, e o que é um prime implicant numa frase.",
   "hold.path.s1h01": "HELD-OUT (static-1 hazard): Um static-1 hazard faz glitch 1→0→1 quando uma entrada muda embora a função devesse ficar 1. Cite um fix de cobertura (termo consensus), e por que factoring multinível pode reintroduzir hazards.",
   "hold.path.oe01": "HELD-OUT (odd-even turn model): Odd-even restringe quais turns são permitidos em colunas ímpares vs pares para manter o grafo de dependência de canais acíclico. Cite um benefício vs XY puro (mais adaptatividade), e por que alguns turns devem permanecer proibidos.",
-
   "prac.static1": "O que é um static-1 hazard numa frase, e cite um fix de cobertura.",
   "prac.oddeven": "Por que o turn model odd-even proíbe alguns turns numa mesh?",
-
   "hold.path.smin01": "HELD-OUT (state minimization): Estados equivalentes têm saídas idênticas e transitam para estados equivalentes. Cite uma ferramenta (implication chart), e uma razão de menos estados cortarem contagem de FF e lógica de next-state.",
   "hold.path.race01": "HELD-OUT (critical race): Em FSMs async fundamental-mode, uma critical race faz o próximo estado depender de qual bit de estado flipa primeiro. Cite uma abordagem de encoding segura (one-hot / adjacência gray), e por que mudanças multi-bit simultâneas são perigosas sem hazards cobertos.",
   "hold.path.mesi01": "HELD-OUT (MESI/MOESI): MESI rastreia Modified/Exclusive/Shared/Invalid; MOESI adiciona Owned para dirty sharing. Cite uma transação de barramento que move Shared→Invalid, e um benefício de Owned vs forçar writeback antes de compartilhar.",
-
   "prac.mesi": "Nomeie os quatro estados MESI e um evento que invalida uma line Shared.",
   "prac.state_min": "Quando dois estados de FSM podem ser fundidos, numa frase?",
-
   "hold.path.dom01": "HELD-OUT (domino/dynamic): Lógica domino pré-carrega e depois avalia um stack nMOS com foot; um keeper combate leakage. Cite um risco de charge-sharing no evaluate, e por que um keeper pMOS fraco costuma ser adicionado no nó dinâmico.",
   "hold.path.pn01": "HELD-OUT (pseudo-nMOS): Lógica ratioed usa um pull-up pMOS fraco sempre on contra uma rede pull-down nMOS. Cite um apelo de área/velocidade vs CMOS complementar, e um drawback de potência estática quando a saída está low.",
   "hold.path.mm01": "HELD-OUT (Mealy vs Moore): Saídas Moore dependem só do estado; saídas Mealy podem depender de estado e entradas. Cite um benefício de latência de Mealy, e uma razão de saídas Moore costumarem ser mais seguras contra glitch nas fronteiras de estado.",
-
   "prac.domino": "Cite um risco do evaluate dinâmico/domino e um papel do keeper.",
-
   "hold.q1.cmos02": "HELD-OUT: Por que um NAND CMOS complementar usa nMOS em série e pMOS em paralelo? Enuncie a condição de pull-down para Y=0.",
   "hold.q1.bool02": "HELD-OUT: Aplique De Morgan para reescrever ¬(A·(B+C)) só com OR/NOT ou só com AND/NOT. Mostre a forma.",
   "hold.q1.abs03": "HELD-OUT: Defina noise margin low (NML) usando VOL e VIL. O que um NML positivo garante entre estágios?",
   "hold.q1.seq03": "HELD-OUT: Hold time falha quando o dado muda cedo demais após a borda de captura. Cite uma causa de circuito (short path / clock skew) e um fix.",
   "hold.q1.fsm03": "HELD-OUT: Contraste saídas Mealy vs Moore numa frase cada. Qual pode mudar sem transição de estado?",
   "hold.q1.comb03": "HELD-OUT: Um static-1 hazard pode glitchar uma saída que deveria ficar 1. Nomeie o fix de cobertura (termo consensus/overlap) em palavras.",
-
   "hold.path.inc01": "HELD-OUT (inclusive vs exclusive): L2 inclusive mantém um superset das lines L1; exclusive prefere não duplicar. Cite um benefício de snoop/filter da inclusion, e uma razão de capacidade para escolher hierarquias exclusive.",
   "hold.path.vtc01": "HELD-OUT (VTC regeneration): A VTC de um inversor restoring cruza os pontos de unity-gain para regenerar níveis lógicos válidos. Cite o que a condição de slope unity-gain significa, e por que estágios em cascata restauram entradas mid-level ruidosas em direção aos rails.",
-
   "prac.writeback": "Write-back vs write-through: qual atrasa writes DRAM até eviction, e por que isso pode cortar tráfego?",
   "prac.vtc": "O que a VTC de um inversor restoring faz com uma entrada mid-level ruidosa após estágios em cascata?",
-
   "hold.path.vic01": "HELD-OUT (victim/NUCA): Uma victim cache guarda lines evicted recentemente para pegar conflict misses; NUCA coloca banks a latências diferentes on-chip. Cite um caso de conflict-miss que victims ajudam, e uma razão de banks NUCA próximos terem menor latência que banks distantes.",
   "hold.path.leak01": "HELD-OUT (subthreshold leakage): Mesmo 'off', MOSFETs conduzem corrente subthreshold que cresce quando Vt cai e a temperatura sobe. Cite uma implicação de potência em nós avançados, e um knob de design (sabor de Vt / stacking / power gating).",
   "hold.path.body01": "HELD-OUT (body effect): Aumentar o reverse bias source-body aumenta |Vt| (body effect). Cite um caso de stack em série em que body effect atrasa o device de cima, e por que body ties SOI/finFET diferem do bulk CMOS.",
-
   "prac.victim": "Que problema uma victim cache ataca após uma eviction de L1?",
   "prac.leakage": "Cite uma razão de a leakage subthreshold crescer em nós avançados e uma mitigação.",
-
   "hold.path.le01": "HELD-OUT (logical effort): Logical effort g captura o drive intrínseco da porta vs inversor; electrical effort h é C_out/C_in; branching effort b é fanout off-path. Cite a ideia de stage effort f=ghb, e por que stage effort igual costuma minimizar delay ao longo de um path.",
   "hold.path.elm01": "HELD-OUT (Elmore delay): Elmore aproxima delay de árvore RC como soma R_i * C_downstream. Cite uma razão de ser pessimista/simples para interconnect, e o que acontece com o delay quando você bufferiza um fio longo em segmentos mais curtos.",
-
   "prac.logical_effort": "Em logical effort, o que são g, h e o stage effort f em linhas gerais?",
   "prac.valiant": "Que fase extra o roteamento Valiant adiciona, e por que isso pode ajudar no balanceamento de carga?",
-
   "hold.path.dibl01": "HELD-OUT (DIBL / velocity sat): Drain-induced barrier lowering reduz Vt em Vds alto; velocity saturation limita corrente em campos laterais altos. Cite uma implicação de leakage/Vt de canal curto do DIBL, e uma razão de Ids não escalar linearmente com overdrive quando a velocidade satura.",
   "hold.path.skw01": "HELD-OUT (skewed-associative): Caches skewed-associative usam funções de hash diferentes por way para lines conflitantes mapearem diferente entre ways. Cite um benefício de conflict-miss vs hash set-assoc padrão, e um custo (mux/hash extra).",
   "hold.path.sbuf01": "HELD-OUT (store buffer): Stores costumam ficar num store buffer antes de ficar globalmente visíveis; loads mais jovens podem fazer forward (load-hit-store) ou stall. Cite um comportamento visível em TSO que isso habilita, e uma razão de um load precisar snoopar o store buffer antes de confiar no dado da cache.",
-
   "prac.dibl": "O que o DIBL faz com Vt em Vds alto em MOSFETs de canal curto?",
   "prac.store_buf": "Por que um load mais jovem deve checar o store buffer antes de usar o dado da cache?",
-
   "hold.path.fo401": "HELD-OUT (FO4): FO4 é o delay de um inversor dirigindo quatro cópias idênticas — unidade de delay normalizada por processo. Cite um uso ao comparar microarquiteturas entre nós, e por que uma cadeia de inversores fanout-of-4 é alvo comum de sizing em logical effort.",
   "hold.path.pulse01": "HELD-OUT (pulse latch / time borrow): Um pulsed latch fica transparente por um pulso curto, permitindo time borrowing entre ciclos. Cite um risco de hold vs flops edge, e uma razão de o borrowing ajudar a absorver estágios combinacionais desbalanceados.",
   "hold.path.src01": "HELD-OUT (source routing): Source routing embute o path (sequência de portas) no pacote; table routing faz lookup em cada hop. Cite um benefício de simplicidade do switch no source routing, e um drawback de escalabilidade em redes dinâmicas grandes.",
-
   "prac.fo4": "O que é delay FO4 e por que arquitetos o usam entre nós de processo?",
   "prac.time_borrow": "O que é time borrowing com um pulsed latch, numa frase?",
-
   "hold.path.mil01": "HELD-OUT (Miller capacitance): Cgd aparece multiplicada pelo ganho de tensão durante o switching (efeito Miller), carregando mais o driver no meio da transição. Cite uma implicação de delay para uma cadeia de inversores CMOS, e uma razão de importar mais em estágios de alto ganho.",
   "hold.path.msff01": "HELD-OUT (master-slave FF): Um flop edge-triggered costuma ser dois latches (master+slave) com transparência oposta. Cite por que isso gera comportamento de borda, e uma vantagem de hold vs um latch de pulso longo único.",
   "hold.path.vm01": "HELD-OUT (virtual memory walk): Um TLB miss faz walk nas page tables (multi-nível) para traduzir VA→PA. Cite uma razão de tables multi-nível economizarem memória vs uma table flat única, e o que o OS deve atualizar num context switch além dos regs de propósito geral.",
-
   "prac.miller": "O que é o efeito Miller sobre Cgd durante a transição de uma porta?",
   "prac.page_walk": "O que acontece num TLB miss antes do load/store poder completar?",
-
   "hold.path.kmap01": "HELD-OUT (K-map): Mapas de Karnaugh agrupam minterms adjacentes (adjacência Gray) em prime implicants à mão. Cite uma regra de adjacência (só um bit muda), e uma razão de Quine–McCluskey escalar além de mapas para muitas variáveis.",
   "hold.path.lut01": "HELD-OUT (FPGA LUT): Uma n-LUT guarda uma truth table em SRAM e implementa qualquer função booleana de n entradas. Cite um benefício de flexibilidade vs standard cells fixas, e um custo (área/delay/bitstream de configuração).",
   "hold.path.early01": "HELD-OUT (Early / CLM): Channel-length modulation faz Ids subir de leve com Vds em saturação (Early voltage / ro finitos). Cite uma implicação small-signal analógica (ganho finito), e por que margens de ruído digitais ainda assumem devices saturados como pull-ups/downs fortes.",
-
   "prac.kmap": "Num K-map, que regra de adjacência permite que dois minterms compartilhem um círculo?",
   "prac.lut": "O que uma n-LUT de FPGA armazena, e que classe de funções ela pode implementar?",
-
   "hold.path.ucode01": "HELD-OUT (microcode): Microcode horizontal emite control words largas com pouca codificação; vertical é mais denso e precisa de decoder. Cite um benefício de flexibilidade de writable control store, e uma razão da forma vertical economizar bits de ROM.",
   "hold.path.pla01": "HELD-OUT (PLA vs PAL): Uma PLA programa os planos AND e OR; uma PAL tipicamente fixa o plano OR. Cite um ganho de flexibilidade SOP da PLA, e uma razão de PALs serem mais baratas/rápidas em lógica programável de volume.",
   "hold.path.romd01": "HELD-OUT (decode ROM): Decode de instrução pode ser uma ROM de bits de opcode para sinais de controle. Cite um benefício de custo de mudança vs lógica hardwired aleatória, e uma razão de CPUs modernas ainda misturarem decode hardwired com microcode para ops complexas.",
-
   "prac.fsm_encoding": "Cite um tradeoff de encoding de estado one-hot vs binário para uma FSM.",
   "prac.forbidden_band": "O que é a banda de tensão proibida entre VIL e VIH para um nível lógico válido?",
   "prac.credit": "Como créditos impedem overflow de buffer num link NoC lossless?",
   "prac.microcode": "Microcode horizontal vs vertical: qual é mais denso, e que hardware extra ele precisa?",
-
   "hold.path.bds01": "HELD-OUT (branch delay slot): Branches delayed clássicos executam a próxima instrução sequencial enquanto o branch resolve. Cite uma estratégia de fill do compilador (útil vs nop), e por que pipelines profundos modernos abandonaram delay slots expostos.",
   "hold.path.ilock01": "HELD-OUT (pipeline interlock): Interlocks de hardware fazem stall/issue-hold quando um hazard ainda não pode avançar (ex. load-use). Cite uma diferença vs nops agendados em software, e um caso em que forwarding remove a necessidade de interlock.",
   "hold.path.scb02": "HELD-OUT (scoreboard vs Tomasulo): Scoreboards rastreiam WAW/WAR/RAW para issue quando seguro; Tomasulo usa tags/RS com renaming para remover WAW/WAR. Cite um hazard que scoreboards ainda serializam e Tomasulo costuma sobrepor, e o que uma reservation station guarda.",
-
   "prac.delay_slot": "O que é um branch delay slot, e como um compilador pode preenchê-lo?",
   "prac.interlock": "O que um interlock load-use faz num pipeline simples?",
   "prac.cmos_stack": "Por que stacks nMOS em série no NAND sobem o delay vs um único pull-down nMOS?",
-
   "hold.path.adap01": "HELD-OUT (adaptive routing): Roteamento fully adaptive escolhe entre turns produtivos livres usando congestionamento local. Cite um risco de deadlock sem escape path, e uma métrica que o router pode usar (créditos/profundidade de fila).",
-
   "hold.path.mdp01": "HELD-OUT (mem dependence predict): Preditores chutam se um load vai aliasar um store mais velho para o load poder fazer issue cedo. Cite um benefício quando o predict acerta, e o que o pipeline deve fazer num mispredict de dependência.",
   "hold.path.ijmp01": "HELD-OUT (indirect jump / BTB): Jumps/calls indiretos precisam de target predito (BTB/iBTB), não só taken/not-taken. Cite uma estrutura que ajuda returns (RAS), e por que targets indiretos são mais difíceis que branches condicionais diretos.",
   "hold.path.nano01": "HELD-OUT (nanocode/WCS): Alguns engines usam nanocode de segundo nível sob microcode vertical; writable control store deixa updates de campo patcharem controle. Cite um ganho de serviceability do WCS, e uma razão de segurança de ROMs de produção serem muitas vezes read-only.",
-
   "prac.mdp": "O que um preditor de dependência de memória tenta chutar para um load?",
-
   "hold.path.spec01": "HELD-OUT (Spectre/Meltdown): Spectre desalinha preditores para a especulação tocar lines de cache dependentes de segredo; Meltdown vaza entre privilégios via faults transitórios. Cite uma classe de mitigação (fencing/serialização / site isolation / retpoline), e por que flush de estado microarquitetural é difícil após misspeculation.",
-
   "prac.spectre": "Numa frase, o que um ataque da classe Spectre abusa na microarquitetura?",
-
   "hold.q1.cmos03": "HELD-OUT: Pseudo-nMOS usa um pMOS fraco always-on contra uma rede nMOS. Cite um benefício de área vs CMOS complementar e um drawback de potência estática quando Y está low.",
   "hold.q1.bool03": "HELD-OUT: Prove ou refute: A + A·B = A. Nomeie o passo da lei de absorção e reescreva a forma dual com · e + trocados se para verdadeira.",
   "hold.q1.abs04": "HELD-OUT: Duas portas satisfazem VOL≤VIL e VOH≥VIH. O que NML e NMH positivos garantem quando ruído se acopla no fio entre elas?",
   "hold.q1.seq04": "HELD-OUT: Contamination delay tcd limita quão cedo as saídas podem mudar após um clock. Relacione tcd ao hold time no próximo flop e cite um fix se hold falhar.",
   "hold.q1.fsm04": "HELD-OUT: Quando dois estados de FSM podem ser fundidos? Enuncie a condição de estados equivalentes sobre saídas e sucessores de next-state.",
   "hold.q1.comb04": "HELD-OUT: Um full adder tem Sum e Cout. Expresse Sum e Cout em termos de A,B,Cin usando XOR/AND/OR (ou majority) e indique contagens de portas em alto nível.",
-
   "hold.path.afifo01": "HELD-OUT (async FIFO): FIFOs dual-clock cruzam pointers gray-coded e comparam full/empty em cada domínio. Cite por que gray code ajuda no CDC de pointer multi-bit, e o que as comparações full/empty previnem.",
-
   "prac.axi": "Quando um canal valid/ready estilo AXI completa uma transferência?",
   "prac.async_fifo": "Por que async FIFOs fazem gray-code dos pointers entre domínios de clock?",
-
   "hold.path.sgdma01": "HELD-OUT (scatter-gather DMA): Devices frequentemente fazem DMA via um descriptor ring de páginas não contíguas. Cite por que scatter-gather evita alocações contíguas enormes, e o que a CPU ainda deve pin/map.",
   "hold.path.cgat01": "HELD-OUT (clock gating): Células de clock gating integradas param o clock de flops ociosos para cortar potência dinâmica. Cite um risco de glitch se o enable não para latched, e por que power gating é uma técnica mais profunda (perda de estado).",
   "hold.path.uskew01": "HELD-OUT (useful skew): Skew deliberado de clock pode emprestar tempo de um path rápido para ajudar um path lento. Cite o ganho de setup, e um risco de hold se o skew para aplicado sem cuidado.",
   "hold.path.dsil01": "HELD-OUT (dark silicon): Limites de densidade de potência significam que nem todos os transistors podem comutar ao mesmo tempo na frequência de pico. Cite uma implicação para chips many-core, e uma técnica que ainda usa silicon ocioso de forma útil (especialização / aceleradores).",
   "hold.path.irdrop01": "HELD-OUT (IR drop / EM): Alta corrente de switching causa IR drop na power grid e electromigration ao longo da vida. Cite um impacto de timing do IR drop, e uma resposta de physical design (straps mais largos / decap).",
-
   "prac.iommu": "O que um IOMMU protege durante DMA de device?",
   "prac.clock_gating": "Como clock gating reduz potência dinâmica sem perder estado dos flops?",
   "prac.dark_silicon": "Por que nem todos os transistors de um chip moderno podem comutar na frequência de pico ao mesmo tempo?",
-
   "hold.path.bht01": "HELD-OUT (BHT): Uma branch history table guarda contadores saturantes indexados por PC (e frequentemente história global). Cite o que um contador de 2 bits resiste vs 1 bit, e um custo de mispredict em um pipeline profundo.",
   "hold.path.btb01": "HELD-OUT (BTB): Um branch target buffer cacheia PCs-alvo de branches taken para redirect de fetch. Cite o que acontece em um BTB miss para um branch taken, e por que RAS ainda é usado para returns.",
   "hold.path.cow01": "HELD-OUT (copy-on-write): Forks do OS frequentemente marcam páginas read-only e compartilham frames até um write. Cite a ação de page-fault no primeiro write, e um benefício para processos filhos de curta duração.",
   "hold.path.emig01": "HELD-OUT (electromigration): Densidade de corrente alta sustentada move átomos de metal e pode abrir ou curto interconnect ao longo da vida. Cite uma unidade de confiabilidade (classe FIT/MTTF), e um knob de design (largura / redundância de via).",
-
   "prac.bht": "O que um contador saturante de 2 bits na BHT resiste que um preditor de 1 bit não resiste?",
   "prac.cow": "Como copy-on-write torna fork barato até ocorrer um write?",
-
   "hold.path.haz01": "HELD-OUT (pipeline hazards): Cite as três classes clássicas de hazard (data, control, structural), e uma resposta de hardware a um data hazard RAW (forwarding ou stall).",
   "hold.path.raw01": "HELD-OUT (RAW vs WAR/WAW): Uma dependência read-after-write (true) precisa do valor do produtor. Cite como WAR/WAW diferem, e uma técnica que remove name dependences (register renaming).",
   "hold.path.fwd01": "HELD-OUT (forwarding): Paths de bypass EX/MEM ou MEM/WB alimentam resultados da ALU a instruções dependentes. Cite um caso que forwarding sozinho não resolve (load-use), e a resposta usual (stall de um ciclo / bubble).",
   "hold.path.acqrel01": "HELD-OUT (acquire/release): Release stores publicam writes anteriores; acquire loads observam uma visão consistente depois. Cite um uso em um par mutex unlock/lock, e como isso é mais fraco que sequential consistency completa.",
   "hold.path.stbuf01": "HELD-OUT (store buffer): Stores podem retirar para um store buffer antes de ficar globalmente visíveis. Cite um ganho de performance, e um problema de correção se um load posterior fizer bypass incorreto (regras de store-to-load forwarding).",
-
   "prac.hazard": "Cite uma resposta de hardware a um data hazard RAW em um pipeline de 5 estágios.",
   "prac.acquire": "Em um par mutex acquire/release, qual lado publica writes anteriores?",
-
   "hold.path.tage01": "HELD-OUT (TAGE): Preditores TAGE usam múltiplas tabelas de partial-tag em comprimentos de história diferentes. Cite o que uma tabela de história longa captura que um BHT curto perde, e um fallback quando nenhuma tabela dá hit.",
   "hold.path.llsc01": "HELD-OUT (LL/SC): Load-linked/store-conditional implementa atomics sem um único bus lock. Cite o que faz SC falhar, e por que um loop de CAS ainda pode precisar de caminho de retry.",
   "hold.path.miss01": "HELD-OUT (miss penalty): AMAT = hit time + miss rate × miss penalty. Cite uma forma de cortar miss penalty (critical-word-first / multi-level), e uma forma de cortar miss rate (maior / mais associativa).",
@@ -461,15 +345,12 @@ const PT: Record<string, string> = {
   "prac.fanout": "Como fanout excessivo ameaça tanto delay quanto margens de ruído?",
   "prac.moore_output": "De onde vêm as saídas de uma máquina de Moore, e por que isso pode adicionar um ciclo de latência?",
   "prac.mealy_glitch": "Por que saídas Mealy podem glitch quando inputs mudam de forma assíncrona ao clock?",
-
   "hold.path.xbar01": "HELD-OUT (crossbar / allocators): Um crossbar de router precisa de alocadores de VC e switch para casar inputs a outputs. Cite um passo de alocação separável, e uma razão pela qual alocação especulativa pode subir throughput.",
   "hold.path.vc01": "HELD-OUT (virtual channels): Múltiplos VCs multiplexam um canal físico com buffers separados. Cite como VCs mitigam head-of-line blocking, e um uso para evitar deadlock (escape VC / classes ordenadas).",
   "hold.path.perc01": "HELD-OUT (perceptron predictor): Preditores de branch perceptron aprendem pesos sobre bits de história. Cite uma vantagem vs um contador fixo de 2 bits, e um custo (latência de treino / armazenamento de pesos).",
   "hold.path.rocc01": "HELD-OUT (RoCC / custom accel): Uma porta de acelerador tightly coupled (estilo RoCC) compartilha o caminho de memória do core. Cite um ganho de latência vs um device PCIe, e um custo de integração (stalls de pipeline / MMIO vs ops custom).",
-
   "prac.vc": "Como virtual channels reduzem head-of-line blocking em um input de router?",
   "prac.perceptron": "O que um preditor de branch perceptron aprende que um contador de 2 bits não aprende?",
-
   "hold.path.sta01": "HELD-OUT (STA): Static timing analysis verifica setup/hold sem vetores. Cite o que é um endpoint de timing path, e um report que você lê quando um path falha (slack / violating path).",
   "hold.path.sdc01": "HELD-OUT (SDC): Constraints de timing declaram clocks, delays de input/output e exceções. Cite um caso de uso de false-path, e o significado de multicycle-path para setup.",
   "hold.path.cts01": "HELD-OUT (CTS): Clock tree synthesis balanceia skew e insertion delay. Cite uma razão pela qual clocks ideais no STA pré-CTS são otimistas, e um risco de hold pós-CTS.",
@@ -478,10 +359,8 @@ const PT: Record<string, string> = {
   "hold.path.sva01": "HELD-OUT (SVA): SystemVerilog Assertions expressam propriedades temporais (##, |->). Cite uma distinção immediate vs concurrent, e um uso de cover property na verificação.",
   "hold.path.formal01": "HELD-OUT (formal): Model checking prova ou falseia propriedades sem testes dirigidos. Cite uma força vs simulação, e um limite prático (espaço de estados / qualidade das constraints).",
   "hold.path.eqv01": "HELD-OUT (equivalence): Equivalence checking combinational/sequential compara RTL a netlist ou duas revs de RTL. Cite um uso típico após síntese, e o que um counterexample fornece.",
-
   "prac.sva": "Cite uma diferença entre uma assertion immediate e uma property concurrent SVA.",
   "prac.scan": "Por que scan chains melhoram a controlabilidade ATPG da lógica sequencial?",
-
   "hold.path.fp01": "HELD-OUT (floorplan): Floorplanning posiciona macros/blocos antes do placement detalhado. Cite um risco de timing de um floorplan ruim (nets críticos longos), e uma preocupação de power/grid (corredores de IR drop).",
   "hold.path.pnr01": "HELD-OUT (place & route): Placement global/detalhe e depois routing realizam o netlist em geometria. Cite um sintoma de congestion, e um loop de timing closure (resize / buffer / re-place do path crítico).",
   "hold.path.drc01": "HELD-OUT (DRC/LVS): DRC checa regras de geometria; LVS checa se o layout casa com o schematic/netlist. Cite uma classe típica de DRC (spacing/width), e o que significa um device mismatch de LVS.",
@@ -489,42 +368,34 @@ const PT: Record<string, string> = {
   "hold.path.iso01": "HELD-OUT (isolation/retention): Isolation prende saídas de um domínio desligado; retention flops guardam estado durante power gate. Cite um risco de corrupção sem isolation, e um custo de células de retention.",
   "hold.path.uvm01": "HELD-OUT (UVM): Testbenches UVM estruturam drivers, monitors, agents e scoreboards em torno de um DUT. Cite um benefício de reuso de um agent UVM, e o que um scoreboard compara.",
   "hold.path.fcover01": "HELD-OUT (functional coverage): Covergroups/coverpoints rastreiam se cenários interessantes ocorreram. Cite uma diferença vs code coverage, e por que 100% code coverage ainda pode deixar passar um bug.",
-
   "prac.upf": "Por que um sinal que sai de um domínio power-gated geralmente precisa de uma célula de isolation?",
   "prac.uvm": "O que um scoreboard UVM tipicamente compara durante um teste?",
   "prac.drc": "Cite uma diferença entre uma violação de DRC e um mismatch de LVS.",
-
   "hold.path.eye01": "HELD-OUT (eye diagram): Um eye diagram sobrepõe unit intervals para mostrar margem de tensão/timing. Cite o que um eye fechando indica, e um knob de equalização (CTLE/DFE/pre-emphasis) que pode reabri-lo.",
   "hold.path.cdr01": "HELD-OUT (CDR): Clock-data recovery extrai um clock de amostragem dos dados seriais. Cite um modo de falha quando o CDR perde lock, e por que limites de run-length (encoding) ajudam o CDR.",
   "hold.path.enc8b10b01": "HELD-OUT (8b/10b vs 64b/66b): Line coding adiciona overhead para DC balance e clock recovery. Cite um benefício do controle de disparity 8b/10b, e uma razão pela qual 64b/66b é preferido em taxas mais altas.",
   "hold.path.pam401": "HELD-OUT (PAM4 vs NRZ): PAM4 codifica dois bits por símbolo com quatro níveis de amplitude. Cite um ganho de bandwidth vs NRZ no mesmo baud, e um custo de SNR/eye-height.",
   "hold.path.secded01": "HELD-OUT (Hamming SECDED): Códigos Hamming estendidos adicionam um bit de parity geral para detecção de erro duplo. Cite a implicação de distância mínima, e por que scrubbing importa em DRAM grande.",
   "hold.path.ber01": "HELD-OUT (BER): Orçamentos de bit error rate dirigem escolhas de SerDes e FEC. Cite uma forma de FEC trocar latência/overhead por menor BER pós-FEC, e por que BER raw ainda importa pré-FEC.",
-
   "prac.eye": "O que um eye diagram fechando diz sobre um link serial?",
   "prac.pam4": "Cite uma vantagem e um custo de PAM4 versus NRZ na mesma taxa de baud.",
   "prac.secded": "O que SECDED pode corrigir, e o que só pode detectar?",
-
   "hold.path.fpga01": "HELD-OUT (FPGA vs ASIC): FPGAs reconfiguram LUTs/routing; ASICs fixam o silicon após tapeout. Cite um ganho de time-to-market da FPGA, e uma razão de power/performance para mover um produto para ASIC.",
   "hold.path.stdcell01": "HELD-OUT (standard cells): Uma biblioteca standard-cell fornece gates caracterizados com modelos Liberty de timing/power. Cite uma view usada na síntese (Liberty), e uma view física usada no PnR (LEF/GDS).",
   "hold.path.liberty01": "HELD-OUT (Liberty / timing arcs): Tabelas Liberty dão delay vs slew de input e load de output. Cite o que um timing arc conecta, e uma razão pela qual tabelas NLDM podem modelar mal nós avançados (waveform / Miller).",
   "hold.path.spef01": "HELD-OUT (SPEF/SDF): SPEF carrega parasitics extraídos; SDF anota delays de instância para sim. Cite quando STA com SPEF post-route é mais preciso que wire-load models, e um uso de SDF em sim gate-level.",
   "hold.path.bdd01": "HELD-OUT (BDD): Binary decision diagrams representam funções booleanas com nós de cofactor compartilhados. Cite uma sensibilidade à ordem de variáveis, e um uso formal/equivalence de BDDs.",
   "hold.path.glitch01": "HELD-OUT (logic hazards): Um hazard static-1 pode glitch quando um input muda se o cover não tem termo consensus de overlap. Cite um fix (adicionar consensus), e por que hazards importam para inputs async em flops.",
-
   "prac.fpga": "Cite uma razão para prototipar em FPGA antes de comprometer um tapeout ASIC.",
   "prac.liberty": "Quais dois eixos as tabelas clássicas de delay NLDM Liberty geralmente indexam?",
   "prac.static_hazard": "Como um hazard static-1 pode produzir um glitch quando só um input muda?",
-
   "hold.path.amdahl01": "HELD-OUT (Amdahl): Speedup é limitado pela fração serial. Cite a intuição da fórmula quando P→∞, e uma razão pela qual overhead paralelo pode deixar o speedup medido pior do que Amdahl prevê.",
   "hold.path.ilp01": "HELD-OUT (ILP vs MLP): Instruction-level parallelism sobrepõe ops independentes em uma thread; memory-level parallelism sobrepõe misses. Cite um mecanismo de microarch para cada (issue OOO vs MSHR/miss under miss).",
   "hold.path.little01": "HELD-OUT (Little's law): L = λW relaciona comprimento médio de fila, taxa de chegada e tempo de espera. Cite um uso em sistema de computador (ocupação de ROB / fila de miss), e o que acontece com L se a latência W sobe com throughput λ fixo.",
   "hold.path.vmem01": "HELD-OUT (virtual memory): Page tables mapeiam VPN→PFN com bits de permissão; TLBs cacheiam traduções. Cite uma causa de page-fault, e por que tags ASID/PCID evitam flush completo de TLB no context switch.",
   "hold.path.syscall01": "HELD-OUT (syscalls): Um syscall faz trap para uma entrada controlada do kernel com nível de privilégio maior. Cite uma razão de segurança para não deixar user code saltar para endereços arbitrários do kernel, e um custo (mode switch / efeitos de TLB/cache).",
-
   "prac.ilp": "Cite um mecanismo de hardware que explora ILP dentro de uma única thread.",
   "prac.vmem": "O que uma TLB cacheia em um sistema de memória virtual?",
-
   "hold.path.wallace01": "HELD-OUT (Wallace tree): Um multiplicador Wallace reduz partial products com camadas CSA e depois um CPA rápido. Cite um ganho de latência vs array multiply, e o que o CPA final ainda precisa terminar.",
   "hold.path.kogge01": "HELD-OUT (prefix adders): Kogge–Stone calcula generate/propagate em um grafo de parallel prefix. Cite uma vantagem de profundidade vs ripple-carry, e um custo (wiring / fanout de gate count).",
   "hold.path.ieee01": "HELD-OUT (IEEE-754): Floating point binário usa sinal, expoente enviesado e significando. Cite o que um NaN codifica vs infinity, e um papel do gradual underflow (subnormals).",
@@ -532,43 +403,35 @@ const PT: Record<string, string> = {
   "hold.path.fma01": "HELD-OUT (FMA): Fused multiply-add calcula a*b+c com um único arredondamento. Cite um ganho de acurácia vs mul+add separados, e um custo de hardware (caminho intermediário mais largo).",
   "hold.path.div01": "HELD-OUT (restoring div): Divisão restoring subtrai o divisor e restaura no partial remainder negativo. Cite um contraste com non-restoring, e por que divisão costuma ser multi-cycle vs multiply.",
   "hold.path.round01": "HELD-OUT (FP rounding): Modos IEEE incluem RNE, RTZ, RUP, RDN. Cite o que round-to-nearest-even faz em empates, e uma razão pela qual RNE é o default para reprodutibilidade.",
-
   "prac.wallace": "O que uma Wallace tree reduz antes da soma carry-propagate final?",
   "prac.ieee754": "Cite os três campos de um número floating-point binário IEEE-754.",
   "prac.fma": "Por que um FMA pode ser mais preciso que um multiply e depois add separados?",
-
   "hold.path.edp01": "HELD-OUT (energy / EDP): Energia ≈ power × time; EDP multiplica energia pelo delay. Cite uma razão pela qual menor tensão pode cortar energia mais do que prejudica delay (CV²), e quando EDP é preferido à performance pura.",
   "hold.path.pvt01": "HELD-OUT (PVT corners): Cantos de process, voltage e temperature limitam delay/leakage. Cite um uso de slow corner (setup), e uma preocupação de fast corner (hold / min delay).",
   "hold.path.aocv01": "HELD-OUT (AOCV/POCV): AOCV aplica derates de delay por profundidade/contagem de estágios; POCV é estatístico. Cite um pessimismo que AOCV reduz vs OCV flat, e por que paths curtos ainda precisam de cuidado de hold.",
   "hold.path.finfet01": "HELD-OUT (FinFET): FinFETs envolvem o canal com controle de gate em múltiplos lados. Cite um ganho de leakage/controle vs bulk planar, e uma nova restrição (altura/largura de fin quantizada).",
   "hold.path.yield01": "HELD-OUT (yield): Yield do die cai com área e densidade de defeitos (ex.: modelos Poisson). Cite um papel de DFT/teste na qualidade de envio, e uma razão pela qual binning existe para partes de speed/leakage.",
   "hold.path.cpi02": "HELD-OUT (CPI stack): CPU time = IC × CPI × clock period. Cite um contribuidor que eleva CPI (cache miss / branch mispredict), e um que principalmente encurta o clock period (pipeline mais profundo / melhor design FO4).",
-
   "prac.edp": "Quais duas quantidades o energy-delay product combina?",
   "prac.pvt": "Cite as três letras de PVT e um check de timing que cada extremo pode estressar.",
   "prac.cpi": "Escreva a fórmula de CPU time usando IC, CPI e período de clock.",
-
   "hold.path.smt01": "HELD-OUT (SMT/HT): Simultaneous multithreading compartilha recursos do core entre hardware threads. Cite um ganho de throughput em workloads mistos, e uma razão pela qual um job single-thread pode ficar mais lento (contenção de cache/IQ).",
   "hold.path.warp01": "HELD-OUT (warp occupancy): Occupancy de GPU é limitada por registradores, shared memory e slots de warp. Cite uma razão pela qual maior occupancy pode esconder latência, e um caso em que mais occupancy prejudica (register spilling).",
   "hold.path.syst01": "HELD-OUT (systolic / TPU-style): Arrays sistólicos fazem stream de dados por uma grade de MACs com comunicação local entre vizinhos. Cite um ganho de data-movement vs uma GPU geral para matmul denso, e um custo de flexibilidade.",
   "hold.path.tensor01": "HELD-OUT (tensor cores): Unidades tensor/matrix aceleram pequenos tiles GEMM em mixed precision (ex.: FP16/BF16/TF32 accumulate). Cite um ganho de throughput, e um risco numérico vs matemática FP32.",
   "hold.path.moesi01": "HELD-OUT (MOESI Owned): O estado Owned deixa um sharer dirty fornecer dados sem writeback imediato. Cite um ganho de bandwidth vs forçar writeback Modified, e um custo de complexidade no protocolo.",
   "hold.path.truesh01": "HELD-OUT (true vs false sharing): True sharing é uso concorrente do mesmo dado; false sharing é dados diferentes na mesma linha. Cite um fix de software para cada (locks/algoritmo vs padding/alignment).",
-
   "prac.smt": "Cite um benefício e um inconveniente de SMT para uma thread single sensível a latência.",
   "prac.occupancy": "Quais recursos costumam limitar a occupancy de warps em GPU?",
   "prac.moesi": "Que estado extra o MOESI adiciona além do MESI, e por quê?",
-
   "hold.path.lpddr01": "HELD-OUT (LPDDR): Low-power DDR mira mobile com deep power-down e I/O dual-rail. Cite um ganho de energia vs DDR padrão em bandwidth semelhante, e um custo (latência / packaging de capacidade).",
   "hold.path.chipkill01": "HELD-OUT (chipkill): ECC classe chipkill pode sobreviver à falha de um device DRAM inteiro espalhando symbols. Cite um ganho de confiabilidade vs SECDED simples, e um overhead (canais mais largos / mais devices).",
   "hold.path.stt01": "HELD-OUT (STT-MRAM): Spin-transfer torque MRAM é non-volatile com tradeoffs de endurance/energia por bit-cell. Cite um ganho de persistência vs SRAM/DRAM, e uma razão pela qual não é drop-in grátis para todos os caches (energia/latência de write).",
   "hold.path.saf01": "HELD-OUT (store-and-forward vs cut-through): Store-and-forward bufferiza um packet completo antes de encaminhar; cut-through/wormhole começa mais cedo. Cite um ganho de latência do cut-through, e um ganho de isolamento de erro do store-and-forward.",
   "hold.path.cred02": "HELD-OUT (credit flow control): Credits rastreiam slots de buffer downstream para o sender nunca estourar. Cite um risco de deadlock se credits forem mal geridos, e como isso difere de backpressure on/off.",
   "hold.path.rh02": "HELD-OUT (RowHammer mitigations): Além de ECC, sistemas usam target row refresh, TRR e contagem de acessos. Cite uma razão pela qual ECC sozinho é insuficiente, e um custo de performance de mitigações agressivas de refresh.",
-
   "prac.lpddr": "Cite uma razão pela qual sistemas mobile preferem LPDDR a DDR de desktop.",
   "prac.chipkill": "Que classe de falha de DRAM o ECC estilo chipkill pode sobreviver e o SECDED pode não?",
-
   "hold.path.rv01": "HELD-OUT (RISC-V base ISA): RV32I é uma ISA load/store com instruções de 32 bits no conjunto base. Cite um benefício de uma base pequena + extensões padrão, e o que load/store significa para operandos da ALU.",
   "hold.path.rvc01": "HELD-OUT (RVC compressed): A extensão C adiciona encodings de 16 bits para ops comuns. Cite um ganho de densidade de I-cache, e um custo de complexidade de decode vs uma ISA pure fixed-length.",
   "hold.path.csr01": "HELD-OUT (RISC-V CSRs): Control and status registers configuram traps, counters e modos (ex.: mstatus, mtvec). Cite um CSR usado na entrada de trap, e por que o acesso a CSR é privilegiado ou restrito.",
@@ -577,12 +440,10 @@ const PT: Record<string, string> = {
   "hold.path.verilator01": "HELD-OUT (Verilator): Verilator compila SystemVerilog sintetizável para modelos C++/SystemC cycle-accurate. Cite um ganho de velocidade vs sim event-driven, e uma classe de construct que pode não suportar por completo.",
   "hold.path.openlane01": "HELD-OUT (OpenLane / sky130): OpenLane automatiza fluxos RTL-to-GDS em PDKs abertos (ex.: sky130). Cite um ganho de educação/pesquisa, e um risco de tapeout que ainda é do designer (constraints / DRC-LVS clean).",
   "hold.path.chisel01": "HELD-OUT (Chisel/FIRRTL): Chisel gera hardware a partir de um HDL embutido em Scala, lowered via FIRRTL. Cite um ganho de generator/parameterization vs Verilog puro, e um custo de skill (host language + debug FIRRTL).",
-
   "prac.riscv": "O que significa RV32I ser uma ISA load/store?",
   "prac.yosys": "No que o Yosys transforma principalmente o RTL?",
   "prac.verilator": "Por que o Verilator pode simular designs grandes mais rápido que simuladores event-driven clássicos?",
   "prac.openlane": "Cite um PDK aberto comumente usado com tapeouts educacionais OpenLane.",
-
   "hold.path.uart01": "HELD-OUT (UART): Frames seriais async usam bits start/stop e parity opcional em um baud rate compartilhado. Cite uma causa de framing error, e por que mismatch de baud cria problemas de framing/overrun.",
   "hold.path.spi01": "HELD-OUT (SPI): SPI é um clock síncrono gerado pelo master com MOSI/MISO e chip-select. Cite uma preocupação de modo (CPOL/CPHA), e uma razão pela qual SPI full-duplex costuma vencer UART para flash.",
   "hold.path.i2c01": "HELD-OUT (I²C): I²C é um bus multi-drop open-drain com START/STOP e bits ACK. Cite uma vantagem vs SPI para muitos sensores, e uma limitação de speed/noise de pull-ups open-drain.",
@@ -590,12 +451,10 @@ const PT: Record<string, string> = {
   "hold.path.tl01": "HELD-OUT (TileLink): TileLink é um bus SoC livre e cache-coherent usado em sistemas estilo Rocket/Chipyard. Cite um papel de canal (A/D ou C), e uma razão pela qual um protocolo coerente aberto ajuda SoCs acadêmicos.",
   "hold.path.vrstream01": "HELD-OUT (valid/ready streams): Uma transferência ocorre só quando valid e ready estão ambos high. Cite um comportamento de backpressure, e por que ready não deve ser função combo de valid em alguns estilos (ou vice-versa) para evitar loops comb.",
   "hold.path.pwm01": "HELD-OUT (PWM): Pulse-width modulation codifica um duty cycle em uma onda quadrada de período fixo. Cite um uso quasi-analógico (motor/LED), e como maior frequência PWM troca resolução vs filterability.",
-
   "prac.uart": "Por que links UART precisam de baud rates combinados se não há fio de clock compartilhado?",
   "prac.spi": "Cite os quatro fios clássicos de SPI e qual lado dirige o SCLK.",
   "prac.i2c": "Por que I²C usa linhas open-drain com pull-ups?",
   "prac.tilelink": "Cite uma propriedade que torna TileLink atraente para SoCs coerentes acadêmicos.",
-
   "hold.path.dec01": "HELD-OUT (decoder / one-hot): Um decoder n-to-2^n asserta uma linha por código. Cite um uso habilitando write port de register file, e um risco se dois selects assertarem (violação one-hot).",
   "hold.path.prienc01": "HELD-OUT (priority encoder): Um priority encoder reporta o índice do request assertado de maior prioridade. Cite um uso em interrupt-controller, e o que acontece quando nenhum request está presente (encoding valid/idle).",
   "hold.path.mealy01": "HELD-OUT (Mealy vs Moore): Saídas Mealy dependem de estado e inputs; Moore só do estado. Cite uma diferença de latência em ciclos, e um risco de glitch quando saídas Mealy alimentam lógica async.",
@@ -612,14 +471,12 @@ const PT: Record<string, string> = {
   "prac.regeneration": "O que um gate de lógica restoring faz com uma tensão intermediária degradada?",
   "prac.gray_fsm": "Por que atribuição de estado Gray-coded pode reduzir glitches em mudanças multi-bit de estado?",
   "prac.unreachable": "O que uma FSM robusta deve fazer se entrar em um estado unused/illegal?",
-
   "hold.q1.cmos04": "HELD-OUT: Em um CMOS NAND2, explique por que os nMOS estão em série para ground enquanto os pMOS estão em paralelo para VDD, relacionando a estrutura à tabela verdade do caso de saída 0.",
   "hold.q1.bool04": "HELD-OUT: Usando álgebra booleana, simplifique A·B + A·B' para um único literal e nomeie o teorema que justifica combinar os termos.",
   "hold.q1.abs05": "HELD-OUT: O V_OL de um gate é 0.1 V e V_IL é 0.8 V. Calcule NML e explique o que um NML positivo garante para um low válido na próxima entrada.",
   "hold.q1.seq05": "HELD-OUT: Um path tem clock-to-q 100 ps, lógica 400 ps, setup 80 ps e período 1 ns com skew zero. Fecha setup? Mostre a desigualdade e o slack.",
   "hold.q1.fsm05": "HELD-OUT: Compare encoding de estado binary vs one-hot para uma FSM de 6 estados: contagem de flip-flops, tendência da lógica de next-state, e uma implicação de glitch/debug.",
   "hold.q1.comb05": "HELD-OUT: Para um mux 4:1 feito de muxes 2:1, esboce o steering do select (como s1/s0 escolhem um path) e cite um custo de delay vs uma célula 4:1 flat.",
-
   "hold.path.tomo01": "HELD-OUT (Tomasulo): Reservation stations rastreiam operandos por tags e emitem quando ready. Cite um ganho vs issue in-order para stalls RAW, e o papel do common data bus (CDB).",
   "hold.path.rs01": "HELD-OUT (reservation stations): Uma entrada RS guarda op, tags/values e busy. Cite um stall estrutural quando stations estão full, e como wake no broadcast do CDB habilita issue.",
   "hold.path.rename01": "HELD-OUT (register renaming): Renaming mapeia registradores arch para tags físicos para remover WAR/WAW. Cite quais hazards o renaming mata, e qual dependência verdadeira permanece (RAW).",
@@ -627,11 +484,9 @@ const PT: Record<string, string> = {
   "hold.path.gshare01": "HELD-OUT (gshare): gshare faz XOR da história global com o PC para indexar uma pattern table. Cite um ganho vs um BHT bimodal simples, e um risco de aliasing quando history/PC colidem.",
   "hold.path.tourn01": "HELD-OUT (tournament predictor): Um chooser escolhe entre preditores local e global por branch. Cite uma razão pela qual hybrid ajuda comportamentos diversos de branch, e o que o chooser aprende.",
   "hold.path.five01": "HELD-OUT (5-stage classic): Pipeline IF/ID/EX/MEM/WB. Cite o estágio que resolve o data de um load, e qual hazard precisa de load-use stall mesmo com forwarding completo.",
-
   "prac.tomasulo": "Que estrutura no Tomasulo segura uma op até os operandos estarem ready?",
   "prac.gshare": "Como o gshare forma o índice da pattern-table a partir de PC e história?",
   "prac.five_stage": "Cite os cinco estágios clássicos do pipeline RISC em ordem.",
-
   "hold.path.wtwb01": "HELD-OUT (write-through vs write-back): Write-through atualiza níveis inferiores a cada store; write-back suja a linha. Cite um ganho de coerência/simplicidade do write-through, e um ganho de bandwidth do write-back.",
   "hold.path.assoc01": "HELD-OUT (set-associative): Um cache N-way set-associative mapeia um endereço a um set e compara N tags. Cite um ganho de conflict-miss vs direct-mapped, e um custo (comparators / replacement).",
   "hold.path.bank01": "HELD-OUT (DRAM bank conflicts): Acessos concorrentes a rows diferentes no mesmo bank serializam em tRC/tRCD. Cite uma forma de controllers reduzirem conflitos (bank interleave / page policy), e um sintoma (bubbles no data bus).",
@@ -639,19 +494,15 @@ const PT: Record<string, string> = {
   "hold.path.walk01": "HELD-OUT (page-table walk): Em TLB miss, hardware/software percorre page tables multi-level. Cite uma razão pela qual walks são caros (memory refs), e um acelerador (page-walk cache / nested TLB).",
   "hold.path.stride01": "HELD-OUT (stride prefetch): Hardware detecta deltas constantes de endereço e faz prefetch à frente. Cite um ganho em arrays regulares, e um risco de pollution em código irregular/pointer-chasing.",
   "hold.path.snoopy01": "HELD-OUT (snoopy vs directory): Snooping faz broadcast do tráfego de coerência em um meio compartilhado; directories rastreiam sharers. Cite um ganho de simplicidade do snoopy em sistemas pequenos, e um ganho de escala dos directories.",
-
   "prac.writethrough": "Cite uma diferença de bandwidth entre caches write-through e write-back.",
   "prac.associativity": "Como aumentar a associatividade do cache tipicamente afeta conflict misses?",
   "prac.hugepage": "Por que huge pages podem reduzir TLB misses em arrays grandes?",
   "prac.stride": "Que padrão de acesso um stride prefetcher explora?",
-
   "hold.path.mesh01": "HELD-OUT (mesh vs torus): Um mesh 2D tem limites de radix nas bordas; um torus envolve links. Cite um ganho de hop-count do torus, e um custo (fios de wrap mais longos / mais links).",
   "hold.path.xbar02": "HELD-OUT (crossbar scaling): Um crossbar completo liga N inputs a N outputs com N² crosspoints. Cite um ganho de latência/throughput, e uma razão de área/power pela qual SoCs grandes usam multi-stage ou meshes NoC.",
-
   "hold.path.fattree01": "HELD-OUT (fat-tree): Uma fat-tree engrossa bandwidth em direção à raiz para links de borda não serem o único gargalo. Cite um ganho de datacenter vs um mesh 2D, e um custo (mais switches/cabos).",
   "hold.path.hyper01": "HELD-OUT (hypercube): Um n-cube liga 2^n nós com degree n e diameter n. Cite um ganho de simplicidade de routing (bit-flip de dimensões), e uma dor de escala versus meshes de baixo radix.",
   "hold.path.lefdef01": "HELD-OUT (LEF/DEF/GDS): LEF abstrai regras de cell/metal; DEF posiciona instâncias/nets; GDS é geometria de máscara. Cite qual arquivo o PnR escreve no handoff de layout, e o que foundries streamam no tapeout.",
-
   "hold.path.nvme01": "HELD-OUT (NVMe): NVMe mapeia filas sobre PCIe com rings de submission/completion. Cite um ganho de latência vs stacks legados AHCI/SATA, e por que muitas filas ajudam I/O paralelo.",
   "hold.path.mv01": "HELD-OUT (multi-voltage): Designs multi-Vdd precisam de level shifters entre domínios e isolation quando um domínio desliga. Cite um ganho de energia, e um custo de timing/verificação entre voltage islands.",
   "hold.path.cocotb01": "HELD-OUT (cocotb): cocotb dirige sims HDL a partir de corrotinas Python. Cite um ganho de produtividade vs testbenches Verilog puros, e uma razão pela qual UVM constrained-random ainda pode ser usado em escala.",
@@ -665,238 +516,194 @@ const PT: Record<string, string> = {
   "prac.roofline_bound": "Em um plot roofline, o que significa um kernel ser memory-bound?",
   "prac.mesh_torus": "Cite uma diferença de hop-count entre um mesh 2D e um torus 2D do mesmo tamanho.",
   "prac.nvme_queue": "Quais dois tipos de ring o NVMe usa por par de fila de I/O?",
-
   "hold.path.usb01": "HELD-OUT (USB): USB é agendado pelo host com devices enumerados e transfers bulk/interrupt/isochronous. Cite uma diferença vs SPI/I²C bare, e por que isochronous serve áudio/vídeo.",
   "hold.path.eth01": "HELD-OUT (Ethernet MAC/PHY): Um MAC emoldura packets; um PHY serializa bits no meio. Cite um offload (checksum/TSO), e por que MDIO configura o PHY.",
   "hold.path.espresso01": "HELD-OUT (Espresso/QM): Espresso minimiza logicamente dois níveis além de K-maps manuais. Cite um ganho de escala vs métodos exatos Quine–McCluskey, e o que don't-cares permitem no covering.",
   "hold.path.false01": "HELD-OUT (false path): Um false path nunca é exercido funcionalmente mas pode parecer timing-critical estruturalmente. Cite um exemplo seguro (test mux / config estática), e um risco de over-false-path em um path real.",
-
   "prac.usb": "Cite um tipo de transfer USB adequado a streaming contínuo de áudio.",
   "prac.ethernet": "O que um PHY Ethernet faz que o MAC tipicamente não faz?",
   "prac.espresso": "Por que ferramentas usam Espresso em vez de K-maps manuais para covers grandes de dois níveis?",
   "prac.false_path": "Quando é seguro marcar um path de timing como false no SDC?",
-
   "hold.path.chiplet01": "HELD-OUT (chiplets): Packages multi-die dividem funções entre chiplets ligados por advanced packaging. Cite um ganho de yield/reuse vs um die monolítico gigante, e um custo (latência/bandwidth/power inter-die).",
   "hold.path.interposer01": "HELD-OUT (2.5D/3D): Interposers de silício (2.5D) e TSVs (3D) densificam links die-to-die. Cite um ganho de bandwidth perto de HBM, e um desafio térmico/de teste de stacks 3D.",
   "hold.path.xtalk01": "HELD-OUT (crosstalk/SI): Nets aggressor acoplam ruído em victims, deslocando delay e arriscando glitches. Cite um impacto de timing (delta delay), e uma mitigação (spacing / shielding / controle de slew).",
   "hold.path.pocv01": "HELD-OUT (POCV): Parametric OCV modela variação de delay de estágio estatisticamente em vez de derates flat. Cite um ganho de pessimismo vs OCV global, e o que um report de path sigma/slack comunica.",
   "hold.path.crand01": "HELD-OUT (constrained-random): Estímulo aleatório sob constraints explora grandes espaços de estado. Cite um loop coverage-driven (generate → simulate → measure), e por que um scoreboard é necessário além de functional coverage.",
-
   "prac.chiplet": "Cite uma razão de fabricação para dividir um SoC grande em chiplets.",
   "prac.crosstalk": "Como um net aggressor pode mudar o delay de um path victim?",
   "prac.scoreboard": "O que um scoreboard de verificação compara com o DUT?",
   "prac.crand": "O que mantém o estímulo constrained-random dentro do comportamento legal do protocolo?",
-
   "hold.path.hamming01": "HELD-OUT (Hamming SECDED): Códigos de Hamming colocam bits de parity em posições potência de dois. Cite o que single-error correction precisa, e o que um bit de parity overall adiciona para double-error detection.",
   "hold.path.viterbi01": "HELD-OUT (Viterbi): Viterbi decodifica códigos convolucionais via um trellis de survivor paths. Cite uma métrica que ele minimiza (distância Hamming/Euclidiana), e por que traceback/survivors importam.",
   "hold.path.ldpc01": "HELD-OUT (LDPC/Turbo): FEC moderno usa message-passing iterativo (LDPC) ou códigos convolucionais concatenados (Turbo). Cite uma razão de soft decisions vencerem bits hard, e onde o CRC ainda fica depois do FEC.",
   "hold.path.fec01": "HELD-OUT (FEC vs ARQ): Forward error correction adiciona símbolos redundantes para o receptor corrigir sem retry; ARQ retransmite. Cite um tradeoff latência/bandwidth, e um link que costuma combinar ambos (Wi-Fi/5G/storage).",
-
   "prac.hamming": "Onde bits de parity de Hamming são colocados na codeword?",
   "prac.fec": "Cite uma razão de um link usar FEC em vez de só retries ARQ.",
   "prac.viterbi": "Que estrutura um decodificador Viterbi busca para o melhor path?",
   "prac.ldpc": "Por que decodificadores LDPC preferem informação soft a bits hard?",
-
   "hold.path.atpg01": "HELD-OUT (ATPG/scan): Geração automática de padrões de teste mira faults stuck-at/transition via scan chains. Cite uma razão de full-scan melhorar controllability/observability, e um custo (área/timing/tempo de teste).",
   "hold.path.asyncfifo01": "HELD-OUT (async FIFO): FIFOs de CDC usam pointers gray-coded e sincronizadores multi-flop. Cite por que códigos gray mudam um bit por passo, e o que comparações dual-clock empty/full ainda devem tolerar.",
   "hold.path.meta01": "HELD-OUT (metastability): Um flip-flop amostrado perto da janela pode entrar em tensão metaestável e resolver tarde. Cite uma alavanca de MTBF (estágios FF / freq de clock), e por que um único flop não é CDC seguro.",
   "hold.path.ddr501": "HELD-OUT (DDR5): DDR5 divide channels, aumenta bank groups e move PMIC on-DIMM vs DDR4. Cite um ganho de bandwidth/eficiência, e uma nova complexidade de training/power vs DDR antigo.",
   "hold.path.boundary01": "HELD-OUT (boundary scan): Células IEEE 1149.1 JTAG boundary-scan observam/controlam pins sem bed-of-nails. Cite um ganho de board-test, e o que shifts IR/DR configuram no TAP.",
-
   "prac.atpg": "O que o ATPG gera padrões para detectar?",
   "prac.metastability": "Cite uma técnica que melhora o MTBF do sincronizador.",
   "prac.ddr5": "Cite uma mudança arquitetural que o DDR5 fez vs DDR4.",
-
   "hold.path.tomasulo01": "HELD-OUT (Tomasulo): Reservation stations rastreiam operandos por tag e fazem broadcast de resultados no common data bus. Cite um ganho vs issue só com scoreboard, e o que rename por tag evita (WAR/WAW).",
   "hold.path.roofline01": "HELD-OUT (roofline): Performance é limitada por pico de compute e pico de bandwidth dada a intensidade aritmética (flops/byte). Cite qual teto prende um kernel de baixa intensidade, e uma alavanca para subir intensidade (tiling/reuse).",
-
   "prac.rob": "Por que um ROB faz retire das instruções em program order?",
   "prac.bpred": "Cite uma estrutura que prevê endereços-alvo de branch.",
-
   "hold.path.lvs01": "HELD-OUT (LVS/PEX): Layout-versus-schematic confere paridade de device/conectividade; extração de parasitics (PEX/SPEF) alimenta timing. Cite uma classe de fail LVS (short/open/device mismatch), e por que SPEF importa após route.",
   "hold.path.clkgt01": "HELD-OUT (clock/power gating): Clock gates integrados param clocks de flops ociosos; power gates cortam Vdd de ilhas idle com cuidado de retention/isolation. Cite um ganho de power, e um risco (latência de wakeup / X-props de isolation).",
   "hold.path.coverg01": "HELD-OUT (covergroup/SVA): Covergroups amostram bins de cenários interessantes; cover/assert SVA separam hits estilo liveness de properties que devem valer. Cite uma estratégia de bin (cross/illegal), e por que coverage ≠ correctness.",
   "hold.path.skew01": "HELD-OUT (skew/jitter): Clock skew é diferença espacial de chegada; jitter é incerteza temporal. Cite como useful skew pode ajudar setup, e por que hold costuma piorar com short paths + skew.",
-
   "prac.lvs": "O que o LVS compara entre layout e schematic?",
   "prac.em_ir": "Cite um problema de confiabilidade causado por alta densidade de corrente no metal.",
   "prac.clock_gate": "O que o clock gating impede flops idle de fazer?",
   "prac.lec": "O que logic equivalence checking prova sobre dois netlists?",
   "prac.covergroup": "O que bins de covergroup medem na verificação?",
   "prac.skew": "Como clock skew difere de jitter?",
-
   "hold.path.hazard01": "HELD-OUT (pipeline hazards): Hazards estruturais, de dados (RAW/WAR/WAW) e de controle stallam ou squasam trabalho. Cite um fix clássico de RAW sem stall completo, e por que hazards de controle se ligam a preditores.",
   "hold.path.forward01": "HELD-OUT (forwarding/bypass): Muxes de bypass roteiam resultados de ALU/memória para ops dependentes mais jovens antes do writeback. Cite um stall residual (load-use), e o que ainda exige interlocking.",
   "hold.path.gds01": "HELD-OUT (GDS/LEF/DEF): GDSII/OASIS envia polígonos à mask shop; LEF abstrai abstracts de célula; DEF faz place/route do design. Cite um handoff que cada tipo de arquivo possui num fluxo estilo OpenROAD.",
   "hold.path.walloc01": "HELD-OUT (write policies): Write-allocate vs no-write-allocate; write-back vs write-through. Cite um ganho de tráfego de write-back+allocate em stores temporais, e quando write-through simplifica coerência.",
-
   "prac.forward": "Que stall residual costuma restar apesar de forwarding de ALU?",
   "prac.gds_def": "Qual arquivo tipicamente carrega células placed e routes para tools físicas?",
   "prac.amat": "Escreva a fórmula AMAT em palavras: hit time, miss rate, miss penalty.",
   "prac.write_policy": "Contraste write-back com write-through num store hit.",
-
   "hold.path.systolic01": "HELD-OUT (systolic/TPU): Arrays sistólicos fazem stream de partial sums por uma grade de MACs para matmul denso. Cite um ganho de data-reuse vs loop escalar de CPU, e um desafio de mapping (tiling/padding de shape).",
   "hold.path.sriov01": "HELD-OUT (SR-IOV/VFIO): SR-IOV expõe virtual functions de um PF; VFIO/IOMMU isola DMA aos address spaces do guest. Cite um ganho de latência vs emulação pure virtio, e por que um IOMMU é necessário para assignment seguro.",
   "hold.path.raft01": "HELD-OUT (Raft/Paxos): Consenso elege um leader e replica um log para state machines tolerantes a falha. Cite uma property de safety (election/term), e quando linearizability importa mais que caches eventual.",
   "hold.path.bloom01": "HELD-OUT (Bloom/cuckoo): Bloom filters testam membership de conjunto com erros one-sided; cuckoo hashing dá bounds de lookup no pior caso. Cite uma implicação de false-positive, e um uso em caches/redes (early reject).",
   "hold.path.quine01": "HELD-OUT (Quine–McCluskey/Petrick): Minimização exata de dois níveis enumera prime implicants e depois resolve covering. Cite uma parede de escala vs heurísticas Espresso, e o que o método de Petrick seleciona entre primes.",
-
   "prac.systolic": "Que célula aritmética é o workhorse de um array sistólico de matmul?",
   "prac.sriov": "Por que assignment SR-IOV precisa de um IOMMU para DMA do guest?",
   "prac.raft": "Que estrutura replicada o Raft usa para concordar em comandos de state machine?",
   "prac.bloom": "Que erro um Bloom filter pode cometer em testes de membership?",
   "prac.quine": "O que Quine–McCluskey enumera antes do covering?",
-
   "hold.path.spectre01": "HELD-OUT (Spectre/Meltdown): Execução especulativa pode deixar side effects microarquiteturais (timing de cache) que vazam segredos entre isolation. Cite uma classe de mitigação (fences/IBRS/retpoline/site isolation), e por que só flush é incompleto.",
   "hold.path.rowhammer01": "HELD-OUT (Rowhammer): Ativação repetida de row pode flipar bits em rows vizinhas de DRAM. Cite uma defesa (TRR/ECC/refresh), e por que ECC puro pode não parar faults multi-bit mirados.",
   "hold.path.sidechan01": "HELD-OUT (side-channels): Canais de timing, power, EM e contenção vazam segredos sem quebrar isolation de ISA. Cite um canal de recurso compartilhado (cache/TLB/porta SMT), e uma disciplina software constant-time.",
   "hold.path.firrtl01": "HELD-OUT (FIRRTL/MLIR): Chisel baixa para FIRRTL IR antes de Verilog; dialects estilo MLIR habilitam transforms. Cite uma razão de um IR ajudar (passes/inferência de width), e o que ainda deve ser verificado após emission.",
   "hold.path.llvm01": "HELD-OUT (LLVM/HDL flows): Compiladores de software (LLVM) e de hardware compartilham ideias de IR/pass mas diferem em timing/resources. Cite uma analogia (SSA≈nets), e uma preocupação só de hardware que IRs de software omitem (clocks/reset/area).",
-
   "prac.rowhammer": "Que modo de falha de DRAM flipa bits em rows vizinhas sob hammering?",
   "prac.sidechannel": "Cite uma regra constant-time usada para reduzir side-channels de timing.",
   "prac.firrtl": "Para que IR o Chisel tipicamente baixa antes de Verilog?",
-
   "hold.path.nbti01": "HELD-OUT (NBTI/HCI/TDDB): Instabilidade bias-temperature, hot-carrier injection e breakdown de óxido deslocam thresholds ao longo da vida. Cite um impacto de timing (erosão de setup slack), e uma resposta de guardband/monitor.",
   "hold.path.thermal01": "HELD-OUT (thermal/DVFS): Temperatura de junção e caps de power forçam DVFS/throttling. Cite um performance cliff sob thermal wall, e um loop sensor/policy (Tj → freq/voltage).",
   "hold.path.ssc01": "HELD-OUT (SSC/jitter): Spread-spectrum clocking modula a frequência para baixar picos de EMI; jitter é incerteza de timing. Cite um ganho de EMI, e um custo de análise de timing do SSC.",
   "hold.path.nvlink01": "HELD-OUT (NVLink/Infinity Fabric): Fabrics de scale-up de vendor oferecem maior bandwidth de coerência GPU/CPU que PCIe commodity. Cite um ganho de workload (all-reduce/model parallel), e um custo de portability vs CXL/PCIe aberto.",
   "hold.path.antenna01": "HELD-OUT (antenna rules): Metal longo ligado a um gate durante steps de processo pode carregar e danificar óxido. Cite um fix (diode/jumper), e quando checks de antenna DRC disparam no fluxo.",
-
   "prac.nbti": "Cite um mecanismo de aging de transistor que desloca threshold ao longo da vida.",
   "prac.dvfs": "Que dois knobs o DVFS tipicamente escala sob um cap térmico?",
   "prac.ssc": "Por que placas usam spread-spectrum clocking para EMI?",
   "prac.nvlink": "Cite um padrão de comunicação multi-GPU que se beneficia de bandwidth classe NVLink.",
   "prac.antenna": "De que risco de processo as regras DRC de antenna protegem o gate oxide?",
-
   "hold.path.sky13001": "HELD-OUT (Sky130/OpenLane): PDKs abertos + OpenLane/OpenROAD automatizam RTL-to-GDS. Cite uma liberdade (PDK/tooling aberto), e um passo ainda difícil (corner de signoff/limpeza de DRC).",
   "hold.path.nextpnr01": "HELD-OUT (nextpnr/Yosys): Yosys sintetiza; nextpnr faz place-and-route em fluxos FPGA abertos. Cite uma classe de arquivo de handoff (JSON/eblif), e por que timing ainda precisa de um device database.",
   "hold.path.euv01": "HELD-OUT (EUV/multi-patterning): EUV encurta o comprimento de onda para pitches mais finos; multi-patterning divide layouts quando a ótica limita. Cite um ganho de densidade, e um custo (contagem de máscaras/defeitos estocásticos).",
   "hold.path.asap701": "HELD-OUT (ASAP7/academic PDKs): PDKs preditivos habilitam pesquisa sem NDAs de foundry. Cite um uso de pesquisa (exploração de arch), e uma razão de a correlação com silício ainda ser limitada.",
-
   "prac.sky130": "Cite uma tool aberta de RTL-to-GDS frequentemente emparelhada com o PDK Sky130.",
   "prac.nextpnr": "O que o nextpnr faz depois da síntese Yosys em fluxos FPGA abertos?",
   "prac.finfet": "Que estilo de transistor 3D envolve um canal fin com o gate?",
   "prac.euv": "Que tecnologia de litografia usa luz ~13,5 nm para pitches finos?",
   "prac.cocotb": "Que linguagem dirige testbenches cocotb?",
-
   "hold.path.gaa01": "HELD-OUT (GAA/nanosheet/CFET): Gate-all-around nanosheets melhoram eletrostática além de FinFET; CFET empilha n/p. Cite um ganho de scaling, e um desafio de integração (R/C parasítico / complexidade de processo).",
   "hold.path.spice01": "HELD-OUT (SPICE/BSIM): Simuladores de circuito integram modelos de device (BSIM) para precisão analógica que STA abstrai. Cite uma pergunta que SPICE responde melhor que STA gate-level, e um custo (runtime/setup).",
   "hold.path.ptsta01": "HELD-OUT (PrimeTime/Tempus-class STA): Engines de STA de signoff consomem SDC + SPEF + libraries em corners. Cite um report em que você confia antes do tapeout (WNS/TNS/violators), e por que multi-corner multi-mode importa.",
   "hold.path.synthtool01": "HELD-OUT (Genus/DC-class synth): Síntese lógica mapeia RTL para gates sob constraints de timing/area/power. Cite um input de constraint (SDC), e uma razão de rodar LEC pós-synth antes do P&R.",
   "hold.path.jasper01": "HELD-OUT (Jasper/VC Formal-class): Property checking prova assertions SVA ou acha counters. Cite uma classe de bug que formal pega antes da sim random, e um limite (espaço de estados / constraints incompletas).",
-
   "prac.gaa": "O que significa GAA em stacks avançados de transistor?",
   "prac.spice": "Cite uma análise que SPICE faz e STA gate-level tipicamente não.",
   "prac.wns": "O que o WNS reporta num dashboard de signoff de timing?",
   "prac.cts": "O que o CTS constrói durante place-and-route?",
   "prac.synth_sdc": "Que classe de arquivo de constraint comumente dirige o timing da síntese lógica?",
   "prac.formal_prop": "O que um property checker formal tenta provar ou refutar?",
-
   "hold.path.rocket01": "HELD-OUT (Rocket/BOOM/CVA6/Ibex): Cores RISC-V abertos vão do Ibex 3-estágios ao BOOM OoO e CVA6 application-class. Cite um eixo que difere (in-order vs OoO / privilege), e uma razão de cores abertos ajudarem ensino/pesquisa.",
   "hold.path.circt01": "HELD-OUT (MLIR/CIRCT): CIRCT traz dialects MLIR para compilação de hardware (FIRRTL→HW→SV). Cite um ganho estilo pass compartilhado com compiladores de software, e uma preocupação só de hardware (clocks/resets).",
   "hold.path.cuda01": "HELD-OUT (CUDA/ROCm/OpenCL): Modelos de programação GPU expõem grids de threads/wavefronts sobre hardware SIMT. Cite uma alavanca de occupancy/hierarquia de memória, e uma tensão de portability entre CUDA vs ROCm/OpenCL.",
   "hold.path.mpi01": "HELD-OUT (MPI/OpenMP): OpenMP compartilha memória num nó; MPI passa mensagens entre ranks. Cite uma regra de quando usar cada um, e um padrão híbrido (OpenMP+MPI) em clusters multi-socket.",
   "hold.path.onnx01": "HELD-OUT (ONNX/TVM/XLA): Formatos de troca de ML e compiladores baixam graphs para kernels/aceleradores. Cite um ganho de handoff (graph portátil), e uma preocupação de lowering (layout/quantization/fusion).",
   "hold.path.tlbshoot01": "HELD-OUT (TLB shootdown): Depois de updates de page-table, CPUs remotos devem invalidar entradas TLB stale. Cite um papel de inter-processor interrupt, e por que shootdowns machucam a escalabilidade de mmap/munmap frequentes.",
-
   "prac.rocket": "Cite um gerador de core RISC-V aberto usado em ensino/pesquisa.",
   "prac.circt": "Que projeto baseado em MLIR mira dialects de compilação de hardware?",
   "prac.cuda": "Que modelo de hardware paralelo o CUDA mira principalmente?",
   "prac.mpi": "O MPI mira principalmente threads de memória compartilhada ou ranks distribuídos?",
   "prac.onnx": "O que o ONNX troca entre tools de ML?",
   "prac.tlb_shootdown": "Por que CPUs remotos devem fazer flush de entradas TLB após alguns updates de page-table?",
-
   "hold.path.rat01": "HELD-OUT (RAT/freelist): A register alias table mapeia regs arch para tags físicas; freelists reciclam temps. Cite um ganho de rename (WAR/WAW), e o que acontece com a RAT num restore de mispredict.",
   "hold.path.tilelink01": "HELD-OUT (TileLink/CHI/ACE): Protocolos cache-coherent on-chip (TileLink, AMBA CHI/ACE) carregam permissions, não só beats. Cite uma classe de mensagem de coerência (Acquire/Release/Probe), e uma diferença vs AXI4 non-coherent.",
   "hold.path.wishbone01": "HELD-OUT (Wishbone/AHB/APB): Barramentos on-chip simples trocam features por facilidade. Cite um uso clássico Wishbone/AHB em SoCs MCU, e quando APB é preferido para peripherals.",
   "hold.path.storeset01": "HELD-OUT (store sets/memory disambig): Preditores advinham se um load faz alias com store mais antigo para evitar stalls conservadores. Cite um custo de mispredict, e por que disambiguation estática perfeita é difícil.",
   "hold.path.scoreboard01": "HELD-OUT (scoreboard scheduling): Scoreboards estilo CDC 6600 rastreiam readiness de ops sem rename completo. Cite uma limitação vs tags Tomasulo, e uma classe de hazard ainda enforced.",
-
   "prac.lsq": "Que estrutura rastreia loads e stores in-flight num core OoO?",
   "prac.rat": "Que tabela mapeia registradores arquiteturais para tags físicas de rename?",
   "prac.apb": "Qual barramento AMBA é tipicamente usado para registradores de peripheral de baixa bandwidth?",
   "prac.store_set": "O que preditores store-set tentam adivinhar sobre loads e stores?",
   "prac.scoreboard_sched": "Que estrutura clássica de issue rastreia readiness de operandos sem rename completo?",
-
   "hold.path.victim01": "HELD-OUT (victim/inclusive/exclusive): Victim caches guardam linhas recentemente evicted; hierarquias inclusive vs exclusive mudam comportamento de snoop/filter. Cite um ganho de conflict-miss de victim cache, e uma implicação de directory/filter da inclusivity.",
   "hold.path.dircoh01": "HELD-OUT (directory vs snoop): Directories rastreiam sharers; broadcast snoops perguntam a todos. Cite um ganho de escala de directories, e um custo de latência/storage vs snooping de sistema pequeno.",
   "hold.path.perceptron01": "HELD-OUT (perceptron predictor): Preditores de branch perceptron aprendem correlações de history com pesos. Cite um ganho de long-history vs bimodal simples, e um custo de training (storage/latência de weights).",
   "hold.path.btbras01": "HELD-OUT (BTB+RAS): O BTB faz cache de PCs-alvo; o RAS empilha endereços de return. Cite um desafio de branch indireto para BTBs, e o que corrompe a profundidade do RAS num mismatch call/return.",
-
   "prac.tage": "O que o TAGE varia entre suas tabelas de preditor?",
   "prac.ras": "Que estrutura prevê endereços-alvo de return de função?",
   "prac.stride_pref": "Que padrão de endereço um stride prefetcher procura?",
   "prac.btb": "O que um BTB faz cache para branches taken?",
-
   "hold.path.celem01": "HELD-OUT (C-element/Muller): Um Muller C-element espera os inputs concordarem antes de comutar — o coração de handshake do async QDI. Cite um hazard que ele evita vs um AND simples, e um uso em pipelines async.",
   "hold.path.bundled01": "HELD-OUT (bundled-data vs QDI): Async bundled-data casa delays com paths matched; QDI tolera delays arbitrários de gate. Cite uma assunção de timing que bundled-data ainda precisa, e um custo de área da codificação QDI.",
   "hold.path.adc01": "HELD-OUT (ADC/DAC): Conversores ligam tensões contínuas a códigos digitais. Cite uma métrica (ENOB/SNR/INL/DNL), e um papel de filtro anti-alias ou de reconstrução.",
   "hold.path.vco01": "HELD-OUT (PLL/VCO/DLL): PLLs travam um VCO a uma referência; DLLs fazem delay-lock sem loop de VCO. Cite uma fonte de jitter dentro de um PLL, e um uso de sistema (clock multiply vs deskew).",
   "hold.path.ldo01": "HELD-OUT (LDO/buck/bandgap): Reguladores entregam rails limpos; bandgaps fazem referências PTAT/CTAT. Cite um tradeoff eficiência vs ruído (buck vs LDO), e por que blocos digitais ainda se importam com PSRR/IR drop.",
-
   "prac.celement": "Quando um Muller C-element muda sua saída?",
   "prac.qdi": "Que classe de delay o QDI é desenhado para tolerar em gates?",
   "prac.enob": "O que o ENOB mede num ADC além da largura nominal em bits?",
   "prac.vco": "Que bloco oscilador fica dentro de um PLL charge-pump típico?",
   "prac.ldo": "Cite uma razão para escolher um LDO em vez de um buck para um rail analógico silencioso.",
-
   "hold.path.ret01": "HELD-OUT (retention/always-on): Retention flops salvam estado através de power gate; ilhas always-on mantêm controle crítico vivo. Cite um ganho de energia, e um fardo de verificação (sequências save/restore).",
   "hold.path.nrz01": "HELD-OUT (NRZ vs PAM4): NRZ é dois níveis; PAM4 empacota dois bits/symbol com SNR mais apertado. Cite uma razão de reach/power para ficar em NRZ, e um custo de DSP/FEC que chega com PAM4.",
-
   "prac.isolation": "Por que inserir isolation cells nas saídas de um domain desligado?",
   "prac.retention": "O que retention flops preservam através de power gating?",
   "prac.level_shift": "Quando level shifters são necessários entre ilhas de lógica?",
   "prac.scan_chain": "Que estrutura de teste de fabricação costura flops num path de shift?",
   "prac.nrz": "Quantos níveis de tensão o signaling NRZ clássico usa por UI?",
-
   "hold.path.wormhole01": "HELD-OUT (wormhole vs store-and-forward): Wormhole encaminha flits conforme chegam; store-and-forward espera o packet inteiro. Cite um ganho de latência/buffer do wormhole, e um risco de blocking sem VCs suficientes.",
   "hold.path.deadlock01": "HELD-OUT (deadlock/livelock): Deadlock é espera circular em buffers/canais; livelock é progresso sem entrega útil. Cite um método de prevenção (turn model/VC escape), e uma preocupação de fairness sob misrouting propenso a livelock.",
   "hold.path.alloc01": "HELD-OUT (VC/SW allocators): Routers alocam virtual channels e depois ports de switch a cada ciclo. Cite um estágio de allocator separável, e uma alavanca de QoS (priority/age) em conflitos.",
-
   "prac.noc": "Que fabric on-chip substitui grandes barramentos compartilhados por routers e links?",
   "prac.wormhole": "O wormhole switching espera o packet inteiro antes de encaminhar flits?",
   "prac.xy": "Que política deadlock-free de mesh roteia uma dimensão por completo antes da próxima?",
   "prac.deadlock": "Que falha de espera circular pode congelar uma rede de routers com buffer?",
   "prac.sw_alloc": "Que estágio do router concede ports do crossbar depois da alocação de VC?",
-
   "hold.path.adaptive01": "HELD-OUT (adaptive routing): Routers adaptativos escolhem entre ports produtivos usando congestion. Cite um ganho de load-balance vs XY puro, e um risco de deadlock se a adaptivity para irrestrita.",
   "hold.path.turn01": "HELD-OUT (turn models): Odd-even e west-first proíbem turns que fecham ciclos de dependência de canal. Cite uma liberdade que eles mantêm vs DOR puro, e que property eles preservam.",
   "hold.path.credit01": "HELD-OUT (credit-based flow control): O upstream rastreia buffers livres downstream via credits. Cite um overrun que isso previne, e como credits interagem com virtual channels.",
   "hold.path.offer01": "HELD-OUT (offered load/saturation): Throughput sobe com injection rate até a saturação; hotspots colapsam cedo. Cite uma feature da curva (knee), e um padrão de tráfego que satura antes do uniform random.",
   "hold.path.headflit01": "HELD-OUT (head/body/tail flits): Head flits carregam info de rota e reservam resources; body/tail seguem. Cite um estado que um head instala no router, e o que um tail libera.",
-
   "prac.adaptive": "Que sinal local routers adaptativos costumam usar para escolher entre ports produtivos?",
   "prac.turn_model": "O que modelos de turn odd-even proíbem para manter dependências de canal acíclicas?",
   "prac.saturation": "O que acontece com a latência quando offered load passa o knee de saturação da rede?",
   "prac.fattree": "Cite uma topologia hierárquica com rica path diversity usada em datacenters.",
   "prac.head_flit": "Que tipo de flit carrega informação de rota e reserva estado do path?",
-
   "hold.path.rvstream01": "HELD-OUT (ready/valid): Uma transferência só dispara quando valid∧ready no mesmo ciclo. Cite um ganho de backpressure, e o que um skid buffer absorve quando ready cai tarde.",
   "hold.path.skid01": "HELD-OUT (skid/elastic buffer): Skid buffers registram payload quando ready downstream cai depois do upstream já ter committed. Cite um ganho de timing closure, e como elastic pipelines implementam design latency-insensitive.",
   "hold.path.axis01": "HELD-OUT (AXI-Stream/Avalon-ST): Protocolos streaming carregam beats de dados com ready/valid e sidebands opcionais (TLAST/TKEEP). Cite um sideband de packetizing, e um uso em pipelines DSP/vídeo.",
   "hold.path.rowbuf01": "HELD-OUT (row buffer): Rows abertas de DRAM acertam nos sense amps; conflitos fecham/reabrem rows. Cite um ganho de locality de row hits, e uma policy de scheduler que equilibra fairness vs throughput.",
-
   "prac.ready_valid": "Quando um handshake ready/valid completa a transferência de um beat?",
   "prac.skid": "Que problema um skid buffer resolve quando ready cai um ciclo tarde?",
   "prac.axis": "Cite um sideband opcional de AXI-Stream usado para marcar fim de packet.",
   "prac.row_buffer": "Que estrutura on-DRAM torna acessos consecutivos à mesma row mais baratos?",
   "prac.numa": "Em NUMA, por que acessos de memória remote podem custar mais que locais?",
-
   "hold.path.atomic01": "HELD-OUT (atomics/LL-SC/CAS): LL/SC e CAS implementam updates lock-free; SC fails espúrios precisam de loops de retry. Cite um risco ABA, e uma estrutura microarch envolvida (store buffer/cache line lock).",
   "hold.path.smmu01": "HELD-OUT (IOMMU/SMMU/VT-d): DMA de device é traduzido/isolado como memória virtual de CPU. Cite um ganho de segurança para passthrough/VFIO, e um imposto de performance (IOTLB misses).",
   "hold.path.hugepage01": "HELD-OUT (huge pages/THP): Pages maiores cortam pressão de TLB e profundidade de walk. Cite um ganho de TLB-miss, e um risco de fragmentação/latência de transparent huge pages.",
-
   "prac.llsc": "Que condição faz um store-conditional falhar depois de um load-linked?",
   "prac.asid": "Que tag de TLB reduz a necessidade de flush de todas as translations no context switch?",
   "prac.huge_page": "Cite um benefício de TLB de usar huge pages.",
-
   "hold.path.ltl01": "HELD-OUT (LTL/CTL safety/liveness): Lógicas temporais especificam properties always/eventually; safety é refutável por prefixo finito, liveness precisa de comportamento infinito. Cite um exemplo safety vs liveness, e uma ideia de engine de model-checking (Buchi/fix).",
   "hold.path.robdd01": "HELD-OUT (ROBDD): BDDs ordered reduzidos são canônicos para uma ordem fixa de variáveis. Cite um ganho de equivalence-checking, e um risco de blow-up por ordem ruim.",
   "hold.path.shannon01": "HELD-OUT (Shannon expansion): f = x·f_x + x'·f_x' decompõe funções Booleanas. Cite um uso em construção de BDD/decomposição mux, e como cofatores se relacionam à identidade.",
   "hold.path.safety01": "HELD-OUT (safety vs liveness proofs): Bugs de safety têm counterexamples finitos; liveness precisa de paths infinitos fair. Cite um estilo de assertion para cada, e por que BMC é naturalmente mais forte em safety.",
   "hold.path.petri01": "HELD-OUT (Petri nets): Places/transitions modelam concurrency e dependência causal além de FSMs. Cite um padrão de concurrency mais fácil em Petri nets que num FSM único, e uma pergunta de análise (reachability/deadlock).",
-
   "prac.shannon_bool": "Escreva a expansão de Shannon de f na variável x.",
   "prac.ratioed": "Por que famílias de lógica ratioed são sensíveis ao sizing dos devices?",
   "prac.noise_margin2": "Como VIL/VIH se relacionam com noise margins NML/NMH?",
@@ -904,52 +711,42 @@ const PT: Record<string, string> = {
   "prac.state_encoding": "Cite um tradeoff de encoding one-hot versus binário de estado.",
   "prac.sat": "Que forma normal os solvers SAT clássicos recebem como input?",
   "prac.ltl_safety": "'always not error' é uma property de safety ou de liveness?",
-
   "hold.path.si01": "HELD-OUT (signal integrity/crosstalk): Switching de aggressor acopla em nets vítimas, deslocando delay e noise. Cite um risco de delay-pushout, e um fix (spacing/shielding/buffering).",
   "hold.path.lbist01": "HELD-OUT (LBIST/ATPG/fault sim): Logic BIST gera patterns on-chip; ATPG mira faults stuck-at/transition. Cite uma métrica de coverage, e uma razão de precisar fault simulation após gerar patterns.",
   "hold.path.pr01": "HELD-OUT (place & route/floorplan): Floorplan define macros/power; PnR legaliza cells e roteia metals sob congestion/timing. Cite um sintoma de congestion, e um loop com STA após route.",
-
   "prac.sta": "O que a static timing analysis checa sem vetores de input?",
   "prac.ir_drop": "Como IR drop na power grid pode afetar o delay de um gate?",
   "prac.lbist": "Onde patterns de LBIST são tipicamente gerados para teste in-system?",
   "prac.place_route": "Cite um objetivo da legalization durante place and route.",
-
   "hold.path.ahb01": "HELD-OUT (AMBA AHB/APB vs AXI): AHB é single-layer pipelined; APB é peripheral simples; AXI tem canais independentes. Cite um uso de APB, e um recurso AXI que AHB não tem (burst out-of-order/canais ready-valid).",
   "hold.path.chi01": "HELD-OUT (AMBA CHI/ACE): ACE estende AXI com coherency; CHI é protocolo coerente em camadas para interconnects escaláveis. Cite uma classe de mensagem de coherency, e uma razão de CHI servir multi-chip/mesh melhor que ACE-Lite clássico.",
   "hold.path.tlm01": "HELD-OUT (SystemC/TLM): TLM-2.0 modela transactions acima de RTL para performance cedo. Cite um uso de transport blocking vs non-blocking, e um tradeoff de accuracy vs RTL cycle-accurate.",
-
   "prac.cdr": "Que bloco recupera um clock de amostragem a partir de um stream SERDES?",
   "prac.ahb": "Qual bus AMBA é tipicamente usado para peripherals simples de baixa banda?",
   "prac.chi": "Que problema ACE/CHI resolvem além de moves básicos de dados AXI?",
   "prac.tlm": "Que abstração o TLM usa em vez de togglear cada fio RTL?",
-
   "hold.path.issue01": "HELD-OUT (issue/RS): Reservation stations guardam ops até operandos ready; a largura de issue limita ILP. Cite uma razão de stall (port/operand), e uma diferença entre terminologia de issue e dispatch.",
   "hold.path.fpu01": "HELD-OUT (FPU pipeline): FP add/mul precisam align/normalize/round; div/sqrt são long-latency. Cite uma preocupação de rounding IEEE, e uma razão de FP ter pipes/RS separados do integer.",
   "hold.path.vector01": "HELD-OUT (SIMD/vector): SIMD empacotado e vetores longos amortizam fetch em muitas lanes. Cite uma preocupação de strip-mining/vl, e uma diferença versus ILP OOO escalar.",
-
   "prac.rename": "Quais false dependencies o register renaming elimina?",
   "prac.issue_rs": "Onde ops esperam operandos antes da execução numa máquina estilo Tomasulo?",
   "prac.cla": "Que dois sinais o carry-lookahead calcula para acelerar adição?",
   "prac.fpu": "Cite um passo extra que FP add precisa além de integer add.",
   "prac.vector": "O que um registrador de vector length controla numa unidade vetorial?",
-
   "hold.path.aes01": "HELD-OUT (AES/SHA accelerators): Engines de crypto trocam área por throughput constant-time; chaves devem ficar fora de buses gerais. Cite uma ideia de estrutura de round AES (SubBytes/MixColumns), e uma razão de isolamento DMA/key-vault importar.",
   "hold.path.trng01": "HELD-OUT (TRNG/PUF): TRNGs colhem entropia física; PUFs derivam chaves únicas por device a partir de variação de processo. Cite uma preocupação de health test de entropia, e um uso de PUF (key storage sem NVM).",
   "hold.path.trustzone01": "HELD-OUT (TrustZone/TEE/SGX-class): Secure worlds isolam código/dados trusted do rich OS. Cite um papel de world-switch/monitor, e um risco residual (side channel/peripheral comprometido).",
   "hold.path.amaranth01": "HELD-OUT (Amaranth/MyHDL/Spinal-class generators): HDLs em Python/Scala geram RTL com tooling de software. Cite um benefício versus Verilog à mão (parameterization/tests), e um deliverable ainda necessário para silício (Verilog/VHDL sintetizável).",
   "hold.path.cordic01": "HELD-OUT (CORDIC): Shift-add iterativo calcula rotate/transcendentals sem multipliers completos. Cite um modo (rotation/vectoring), e um ganho de recurso versus LUT/multiplier grande.",
-
   "prac.side_channel": "Cite um canal físico ou microarquitetural que pode vazar timing dependente de segredo.",
   "prac.aes": "Por que material de chave AES deve ficar fora de um memory bus general-purpose quando possível?",
   "prac.trng": "O que um true random number generator colhe que um PRNG não colhe?",
   "prac.tee": "O que um trusted execution environment isola do rich OS?",
   "prac.amaranth": "Cite uma razão de times gerarem RTL a partir de um HDL de alto nível como Amaranth ou Chisel.",
   "prac.cordic": "Que estilo aritmético o CORDIC usa em vez de multipliers grandes para rotate/transcendentals?",
-
   "hold.path.plru01": "HELD-OUT (cache replacement/PLRU): Pseudo-LRU aproxima LRU com menos bits; thrashing ainda dói. Cite um tradeoff PLRU vs true-LRU, e um sintoma de workload de uma bad replacement policy.",
   "hold.path.prefetch01": "HELD-OUT (prefetch/stride): Prefetchers de hardware aprendem strides/streams para esconder latência de memória. Cite um padrão útil, e um risco de pollution quando o prefetch erra.",
   "hold.path.directory01": "HELD-OUT (directory coherence): Directories rastreiam sharers para evitar broadcast snoops em escala. Cite um ganho de scalability versus snooping, e um custo de storage/latency do directory.",
-
   "prac.kmap_pair": "O que o emparelhamento de 1s adjacentes num K-map elimina de um product term?",
   "prac.duality": "Enuncie o dual de X + (Y · Z) sob dualidade Booleana.",
   "prac.xor_parity": "Por que XOR é um bloco natural para parity e adders?",
@@ -965,23 +762,19 @@ const PT: Record<string, string> = {
   "prac.cdc": "Por que um único flip-flop costuma ser inseguro ao amostrar um input async?",
   "prac.plru": "O que o pseudo-LRU aproxima com menos bits de status?",
   "prac.prefetch": "Cite um risco quando um prefetcher de hardware puxa lines inúteis.",
-
   "hold.path.tsv01": "HELD-OUT (2.5D/3D/TSV/HBM): HBM empilha DRAM com TSVs ao lado de um logic die num interposer/RDL. Cite um ganho de bandwidth/energy, e um desafio térmico ou de repair de stacks 3D.",
   "hold.path.pim01": "HELD-OUT (processing-in-memory): PIM/near-memory compute corta energia de data movement em kernels memory-bound. Cite um ganho de bandwidth, e uma dificuldade de programming/coherence versus caches do host CPU.",
   "hold.path.roce01": "HELD-OUT (RDMA/RoCE): Remote direct memory access contorna cópias de kernel; RoCE roda RDMA sobre Ethernet/UDP/IP. Cite um ganho de latency, e uma preocupação de reliability (lossless PFC/congestion).",
   "hold.path.approx01": "HELD-OUT (approximate/stochastic compute): Trocar bit-exactness por energy/area em apps tolerantes a erro (ML/media). Cite uma técnica (reduced precision/voltage overscaling), e um guardrail de correctness.",
   "hold.path.photonic01": "HELD-OUT (silicon photonics): Links ópticos prometem alta BW-density e reach versus SERDES elétrico. Cite um custo de conversão E/O, e um desafio de alignment de packaging.",
-
   "prac.hbm_tsv": "Que interconnect vertical é central em stacks HBM de DRAM?",
   "prac.pim": "Que custo de energia o processing-in-memory tenta evitar?",
   "prac.roce": "O que o RoCE carrega sobre fabrics Ethernet?",
   "prac.approx": "Cite uma classe de aplicação que pode tolerar aritmética aproximada.",
   "prac.photonic": "Cite um passo de conversão que chips elétricos ainda precisam para links silicon-photonic.",
-
   "hold.path.decap01": "HELD-OUT (tap/decap/filler): Well taps amarram bulk; decap combate IR drop di/dt; fillers satisfazem density. Cite uma razão de reliability para taps, e uma razão de power-integrity para cells de decap.",
   "hold.path.rvv01": "HELD-OUT (RISC-V Vector): RVV usa strip-mining com vl/vtype em vez de larguras SIMD fixas. Cite um knob vl/SEW/LMUL, e uma razão de comportamento tail/mask agnostic importar para kernels portáteis.",
   "hold.path.pdk01": "HELD-OUT (open PDKs): sky130/gf180/asap7 fornecem rules, libs e primitives para tapeouts abertos. Cite um deliverable de PDK que um fluxo digital consome, e um risco foundry-specific ao portar RTL.",
-
   "hold.q1.bool07": "HELD-OUT: Simplifique F = A·B + A·B' com álgebra Booleana. Qual literal único resta, e que lei remove B?",
   "hold.q1.bool08": "HELD-OUT: Por que XOR pode implementar odd parity de muitos bits com uma árvore de XORs de 2 entradas?",
   "hold.q1.cmos07": "HELD-OUT: Num NAND CMOS estático, por que a rede pull-up é dois PMOS em paralelo?",
@@ -994,17 +787,14 @@ const PT: Record<string, string> = {
   "hold.q1.seq08": "HELD-OUT: Por que clock skew pode roubar do budget de setup num data path multi-cycle?",
   "hold.q1.comb07": "HELD-OUT: Por que um bloco always_comb puramente combinacional deve evitar assignments incompletos a latches inferidos?",
   "hold.q1.comb08": "HELD-OUT: Que risco de síntese aparece se você mistura blocking e nonblocking assignments descuidadamente num always block?",
-
   "prac.lef_def": "Que arquivo tipicamente carrega coordenadas de cells placed após PnR?",
   "prac.decap": "Que problema de power-integrity cells de decap on-die ajudam a reduzir?",
   "prac.rvv": "Que registrador configura quantos elementos vetoriais estão ativos em RVV?",
   "prac.pdk": "Cite um PDK aberto comumente usado com fluxos educacionais de open tapeout.",
-
   "hold.path.fusa01": "HELD-OUT (FuSa/ISO 26262/ASIL): Functional safety classifica hazards e exige controles de faults systematic + random. Cite uma ideia ASIL (severity/exposure/controllability), e um diagnostic de hardware (lockstep/BIST/ECC).",
   "hold.path.lockstep01": "HELD-OUT (lockstep/redundant compute): Dual cores executam em lockstep e comparam; diversificar clocks/layout para pegar common-mode faults. Cite uma resposta a compare-fail, e um custo (area/power/determinism).",
   "hold.path.faultsim01": "HELD-OUT (fault sim/coverage): Fault simulation avalia patterns ATPG/BIST contra models stuck-at/transition. Cite uma métrica de coverage, e uma razão de 100% stuck-at ainda perder alguns defects de silício.",
   "hold.path.reedsol01": "HELD-OUT (RS/LDPC codes): Reed-Solomon corrige burst symbol errors; LDPC aproxima capacity com decode iterativo. Cite um uso storage/link de RS, e um custo de latency/power de decode FEC forte.",
-
   "prac.fusa": "Que família de standard de safety automotiva introduz níveis ASIL para hazards eletrônicos?",
   "prac.lockstep": "O que cores em lockstep comparam para detectar faults de compute?",
   "prac.ecc": "Que classe de erros de memória o SECDED pode corrigir?",
@@ -1012,7 +802,6 @@ const PT: Record<string, string> = {
   "prac.boundary_scan": "Que estrutura board-level o JTAG boundary scan testa primariamente?",
   "prac.fault_sim": "O que a fault simulation estima para um conjunto de test patterns?",
   "prac.reed_solomon": "Que classe de padrão de erro o Reed-Solomon é especialmente bom em corrigir?",
-
   "hold.path.bspdn01": "HELD-OUT (backside power/BSPDN): Entregar Vdd/Vss pela backside do wafer libera tracks de routing na frontside. Cite um ganho de IR-drop/density, e um desafio de manufacturing (wafer thin, alignment de power via).",
   "hold.path.cowos01": "HELD-OUT (CoWoS/EMIB advanced packaging): Interposers/bridges de silício conectam HBM e logic chiplets em alta densidade. Cite um ganho de BW versus substrate orgânico sozinho, e uma preocupação de cost/yield.",
   "hold.path.nanosheet01": "HELD-OUT (GAA/nanosheet): Nanosheets gate-all-around melhoram eletrostática além de FinFET em nós avançados. Cite um ganho de short-channel, e um desafio de integração de processo (sheet stacking/CFET).",
@@ -1020,7 +809,6 @@ const PT: Record<string, string> = {
   "hold.path.neuro01": "HELD-OUT (neuromorphic/spiking): Spikes event-driven podem cortar energia em workloads sensoriais esparsos versus arrays MAC densos. Cite uma ideia de spike coding, e um desafio de programming/tooling versus aceleradores DNN padrão.",
   "hold.path.mixedsig01": "HELD-OUT (mixed-signal SoC): ADCs/PLLs/SERDES compartilham substrate com digital; isolation e noise de referência importam. Cite um path de coupling (substrate/supply), e uma tática de isolation (deep N-well/domains separados).",
   "hold.path.hardfloat01": "HELD-OUT (hard-float vs soft-float): FPU/vector FP em hardware bate soft-float emulado de libgcc em throughput/latency. Cite uma preocupação de flag ABI/extension, e uma razão de área para MCUs minúsculos ainda usarem soft-float.",
-
   "prac.bspdn": "Que recurso de routing a entrega de power pela backside libera na frontside?",
   "prac.cowos": "Cite uma abordagem de packaging avançado que coloca HBM ao lado da lógica num interposer de silício.",
   "prac.nanosheet": "Que estilo de transistor envolve o channel de todos os lados além das fins FinFET?",
@@ -1028,7 +816,6 @@ const PT: Record<string, string> = {
   "prac.neuro": "Que representação esparsa de eventos chips neuromórficos podem usar em vez de frames densos?",
   "prac.mixed_signal": "Cite um path de noise do switching digital para blocos analógicos on-die.",
   "prac.hardfloat": "Por que um MCU minúsculo pode omitir FPU de hardware mesmo se o software precisa de floats?",
-
   "hold.path.clkgate01": "HELD-OUT (clock gating): Integrated clock gates param o clock de flops ociosos para cortar dynamic power. Cite um risco de glitch no enable, e uma razão de cells ICG baterem AND gates ad-hoc no clock.",
   "hold.path.pwrgate01": "HELD-OUT (power gating): Switches header/footer cortam leakage em domains idle; rush current e isolation importam no wake. Cite uma preocupação de inrush, e uma estratégia de state retention.",
   "hold.path.isolation01": "HELD-OUT (isolation/level shifters): Outputs powered-down precisam ser clamped; multi-voltage precisa de level shifters. Cite uma escolha de polaridade de clamp, e uma regra de placement de level-shifter entre domains.",
@@ -1036,37 +823,31 @@ const PT: Record<string, string> = {
   "hold.path.multivt01": "HELD-OUT (multi-Vt / multi-channel): Cells HVT cortam leakage em paths não críticos; LVT aceleram critical paths ao custo de leakage. Cite um tradeoff STA/leakage, e uma razão de libraries terem vários sabores de Vt.",
   "hold.path.bodybias01": "HELD-OUT (body bias / AVS): Forward/reverse body bias modula Vt em runtime; adaptive voltage scaling acompanha workload. Cite um knob leakage vs delay, e um risco (latch-up/noise) de FBB agressivo.",
   "hold.path.subthresh01": "HELD-OUT (near/subthreshold): Vdd ultra-baixo corta energy/op mas explode delay e variability. Cite um ganho IoT/sensor, e uma razão de functional yield precisar de margins maiores ou cells especializadas.",
-
   "prac.multi_vt": "Qual sabor de Vt é tipicamente usado em paths não críticos para cortar leakage?",
   "prac.body_bias": "Que bias de terminal de transistor pode subir ou baixar Vt efetivo em runtime?",
   "prac.subthreshold": "O que acontece com delay e variability quando Vdd entra na região subthreshold?",
-
   "hold.path.fir01": "HELD-OUT (FIR/IIR DSP): FIR é sempre estável com opções de fase linear; IIR é mais barato mas poles exigem cuidado. Cite uma estrutura de convolution/MAC, e uma preocupação de quantização fixed-point.",
   "hold.path.fft01": "HELD-OUT (FFT/NCO): FFT fatora DFTs em butterflies; NCOs/DDS sintetizam tons via phase accumulators. Cite uma ideia radix-2, e um problema de spur/phase-truncation em DDS.",
   "hold.path.sigmadelta01": "HELD-OUT (ΣΔ ADC/DAC): Oversampling + noise shaping empurram quantization noise para fora de banda; decimation segue. Cite um benefício de OSR, e uma razão de filtros digitais dominarem área após o modulator.",
   "hold.path.can01": "HELD-OUT (CAN/CAN-FD): Bus diferencial multi-master com arbitragem por prioridade de ID; FD sobe payload/bitrate. Cite uma ideia dominant/recessive, e uma razão de CRC/ACK existirem na data-link layer.",
   "hold.path.montgomery01": "HELD-OUT (Montgomery/modexp): Forma de Montgomery acelera modular multiply para RSA/ECC sem trial division a cada passo. Cite um overhead de transform, e uma razão de side-channel para modexp constant-time.",
-
   "prac.fir": "Por que um filtro FIR é incondicionalmente estável se os coeficientes são finitos?",
   "prac.fft": "Que algoritmo de rede butterfly fatora um DFT em transforms menores?",
   "prac.sigma_delta": "Que combinação deixa conversores ΣΔ empurrarem quantization noise para fora de banda?",
   "prac.can": "Como o CAN clássico decide qual nó vence a arbitragem do bus?",
   "prac.pwm": "Que quantidade de timer define a potência média entregue por um switcher PWM?",
   "prac.montgomery": "Que transform de aritmética modular acelera mul-mod repetido sem division a cada passo?",
-
   "hold.path.ltssm01": "HELD-OUT (PCIe LTSSM/PHY): LTSSM percorre detect→polling→config→L0; recovery trata erros. Cite um papel de ordered-set, e uma razão de um link quicar por Recovery.",
   "hold.path.tlp01": "HELD-OUT (PCIe TLP/DLLP): TLPs carregam tráfego memory/IO/config/message; DLLPs fazem ACK/NAK/flow control. Cite um tipo de TLP, e uma razão de credits importarem para posted vs non-posted.",
   "hold.path.ace01": "HELD-OUT (ACE/CHI coherency): ACE estende AXI com canais de snoop; CHI é protocolo coerente em camadas para meshes escaláveis. Cite uma classe de transação snoop, e uma razão de scalability de CHI bater ACE broadcast clássico em SoCs grandes.",
   "hold.path.brent01": "HELD-OUT (Brent-Kung/Kogge-Stone): Adders parallel-prefix trocam profundidade de lógica vs wiring/fanout. Cite um ganho de área/wiring de Brent-Kung vs Kogge-Stone, e uma razão de latency para ainda escolher Kogge-Stone.",
   "hold.path.avalon01": "HELD-OUT (Avalon-MM/ST): Interfaces Avalon memory-mapped e streaming da Intel/Altera aparecem em subsystems FPGA. Cite um uso MM vs ST, e uma razão de ready/valid ainda aparecer conceitualmente em streams.",
-
   "prac.ltssm": "Que state machine PCIe leva um link por detect, polling e L0?",
   "prac.tlp": "Que classe de packet PCIe carrega payloads de memory read/write?",
   "prac.ace_chi": "Que problema canais ACE/CHI resolvem além de moves básicos de dados AXI?",
   "prac.csa": "Que estilo de adder adia resolução de carry ao somar muitos partial products?",
   "prac.brent_kung": "Qual adder parallel-prefix é conhecido por menos wiring/área que Kogge-Stone?",
   "prac.avalon": "A que ecossistema de vendor FPGA Avalon-MM/ST está mais associado?",
-
   "hold.path.bmc01": "HELD-OUT (BMC/k-induction): Bounded model checking desenrola k passos procurando violações de property; k-induction tenta provar safety além do bound. Cite um uso de counterexample, e uma lacuna de completeza do BMC puro.",
   "hold.path.ic301": "HELD-OUT (IC3/PDR): Property-directed reachability constrói frames indutivos bloqueando bad states sem unrolling profundo. Cite uma ideia de frame/clause, e uma razão de IC3 escalar em algumas provas de hardware melhor que BMC profundo.",
   "hold.path.seqequiv01": "HELD-OUT (sequential equivalence): Retiming/pipelining quebram LEC combo puro; seq-equiv usa miter+formal/simulation com state mapping. Cite um desafio de retiming, e uma saída quando designs diferem (counterexample trace).",
@@ -1074,7 +855,6 @@ const PT: Record<string, string> = {
   "hold.path.resetsync01": "HELD-OUT (reset synchronizers): Async assert/sync deassert é comum; reset sync multi-flop evita surpresas de recovery/removal. Cite uma razão de async release ser perigoso, e uma preocupação de distribuição de reset multi-bit.",
   "hold.path.assertion01": "HELD-OUT (SVA/PSL assertions): Assertions concorrentes capturam intent temporal de protocolo para sim+formal. Cite uma property estilo always/eventually, e um uso de bind/cover além de assert.",
   "hold.path.pyuvm01": "HELD-OUT (pyuvm/cocotb): Testbenches Python estilo UVM e cocotb dirigem DUTs sem compilers de TB SystemVerilog. Cite um benefício de reuse, e um tradeoff de performance/debug vs SV UVM nativo.",
-
   "prac.bmc": "O que bounded model checking procura dentro de uma profundidade finita de unroll?",
   "prac.ic3": "Que engine de frames indutivos também é conhecida como property-directed reachability?",
   "prac.seq_equiv": "Por que pipelines retimed podem quebrar um setup LEC puramente combinacional?",
@@ -1082,20 +862,17 @@ const PT: Record<string, string> = {
   "prac.reset_sync": "Por que a release de reset assíncrono é frequentemente sincronizada no clock de destino?",
   "prac.sva_assert": "Que família de linguagem temporal é comumente usada para assertions concorrentes SystemVerilog?",
   "prac.pyuvm": "Que linguagem hospeda testbenches pyuvm que ainda falam com um DUT HDL?",
-
   "hold.path.qosnoc01": "HELD-OUT (NoC QoS/arbitration): Arbiters priority/WRR e classes de VC protegem flows latency-critical. Cite um risco de starvation, e uma forma de credits imporem backpressure.",
   "hold.path.router01": "HELD-OUT (router pipeline): Route compute → VC alloc → switch alloc → switch traversal é um pipeline NoC clássico. Cite um estágio, e uma diferença wormhole vs store-and-forward.",
   "hold.path.plic01": "HELD-OUT (PLIC/GIC interrupts): Controllers platform-level priorizam IRQs externas para harts/CPUs. Cite uma ideia de priority/threshold, e um papel do handshake claim/complete.",
   "hold.path.clint01": "HELD-OUT (CLINT/mtime/mtimecmp): O interruptor core-local RISC-V fornece timer e IPIs de software via mtime memory-mapped. Cite um uso de timer compare, e uma diferença vs IRQs externas do PLIC.",
   "hold.path.dma01": "HELD-OUT (DMA/IOMMU): Engines DMA movem bulk data sem cópias de CPU; IOMMU traduz/isola endereços de device. Cite um ganho de bandwidth, e uma razão de security para colocar IOMMU na frente de devices untrusted.",
   "hold.path.watchdog01": "HELD-OUT (watchdog timers): WDTs de hardware resetam software travado se não forem kicked a tempo; WDTs com janela pegam kicks early e late. Cite um uso de safety, e uma razão de windowed WDT bater um timeout free-running simples.",
-
   "prac.noc_qos": "Cite uma política de arbitragem usada para proteger tráfego NoC latency-critical.",
   "prac.plic": "Que bloco de platform RISC-V prioriza interrupts externos para harts?",
   "prac.clint": "Qual registrador de timer compare memory-mapped RISC-V emparelha com mtime?",
   "prac.dma": "Que engine move tráfego bulk de memória para a CPU não precisar copiar cada byte?",
   "prac.watchdog": "Que timer de hardware reseta um sistema se o software parar de kická-lo?",
-
   "hold.path.bimodal01": "HELD-OUT (bimodal/gshare predictors): Contadores saturating bimodais rastreiam histórico per-branch; gshare faz XOR do global history com o PC. Cite um problema de aliasing, e uma razão de history mais longo ajudar branches correlacionados.",
   "hold.path.tournament01": "HELD-OUT (tournament/hybrid predictors): Um chooser escolhe entre predictors local e global por branch. Cite um benefício de meta-predictor, e um custo de cold-start de hybrids.",
   "hold.path.indirect01": "HELD-OUT (indirect branches/iBTB): Virtual calls e switches precisam de target prediction além de taken/not-taken. Cite uma ideia iBTB/target-cache, e uma razão de mispredicts serem caros em OOOs.",
@@ -1103,7 +880,6 @@ const PT: Record<string, string> = {
   "hold.path.valuepred01": "HELD-OUT (value prediction): Predizer values de load/result pode cortar stalls de true dependence se a confidence para alta. Cite um mecanismo de confidence, e uma razão de o custo de recovery de mispredict precisar ficar baixo.",
   "hold.path.dispatch01": "HELD-OUT (dispatch/issue/retire): Rename/dispatch alocam ROB/RS/LQ/SQ; issue acorda ops ready; retire faz commit in-order. Cite um structural stall, e uma razão de retire ficar in-order para exceptions precisas.",
   "hold.path.squash01": "HELD-OUT (squash/replay): Mispredicts e memory-order violations fazem flush de ops younger e restauram maps. Cite uma estrutura de checkpoint/map-repair, e um imposto de pipeline de squashes frequentes.",
-
   "prac.bimodal": "Que tabela simples per-branch de contadores saturating se chama predictor bimodal?",
   "prac.tournament": "Que componente de predictor hybrid escolhe entre predictions local e global?",
   "prac.indirect_br": "Por que virtual calls precisam de mais do que uma prediction taken/not-taken?",
@@ -1117,21 +893,18 @@ const PT: Record<string, string> = {
   "prac.eye_diagram": "Que região aberta num eye diagram indica margin de timing/voltage?",
   "prac.overlap_seq": "Por que detectores de sequência muitas vezes permitem matches sobrepostos (ex.: 11 em 111)?",
   "prac.reset_state": "O que um FSM deve fazer no reset se um estado ilegal para latchado após SEU?",
-
   "hold.path.writepol01": "HELD-OUT (write-back/through/allocate): Write-back suje lines; write-through atualiza níveis inferiores; write-allocate busca no miss. Cite um tradeoff de bandwidth, e uma implicação de coherence de caches write-back.",
   "hold.path.inclusive01": "HELD-OUT (inclusive vs exclusive caches): L3 inclusive guarda lines de L2 (simplifica snoop filters); exclusive maximiza capacity. Cite um ganho de snoop-filter de inclusive, e um ganho de capacity de exclusive.",
   "hold.path.nested01": "HELD-OUT (nested paging/EPT/NPT): Hypervisors usam walks bidimensionais (guest + host) em vez de shadow page tables. Cite um custo de TLB/walk, e uma razão de ASIDs/VMIDs reduzirem flushes em world switches.",
   "hold.path.hypervisor01": "HELD-OUT (hypervisor traps/exits): Ops sensíveis do guest fazem trap para o VMM; exits são caros. Cite uma causa de exit (MMIO/hypercall/interrupt), e uma razão de device passthrough precisar de IOMMU.",
   "hold.path.waypred01": "HELD-OUT (way prediction/skewed assoc): Way predictors adivinham qual way dá hit para poupar energy; skewed associativity reduz conflict via hashes diferentes. Cite um custo de mispredict, e um benefício de conflict do skewing.",
   "hold.path.ccnuma01": "HELD-OUT (ccNUMA fabrics): Cache-coherent NUMA mantém uma única imagem de OS entre sockets via directory/links tipo QPI/UPI. Cite um efeito de latency de remote-memory, e uma otimização de locality (first-touch/interleave).",
-
   "prac.write_back": "Qual write policy mantém dados dirty no cache até eviction?",
   "prac.inclusive": "Que propriedade significa que toda line de L2 também está presente em L3?",
   "prac.victim_cache": "Que cache pequeno guarda lines recentemente evicted para combater thrashing de conflict?",
   "prac.nested_page": "Que esquema de translation de dois níveis hypervisors modernos usam em vez de shadow page tables?",
   "prac.vmexit": "Que evento caro ocorre quando um guest encontra uma instrução sensível tratada pelo VMM?",
   "prac.ccnuma": "Que estilo de multiprocessor shared-memory mantém coherence entre nós NUMA?",
-
   "hold.path.hls01": "HELD-OUT (HLS): High-level synthesis agenda C/C++/OpenCL em pipelines com tradeoffs de II/latency. Cite um papel de pragma/directive (pipeline/unroll), e uma razão de a verificação ainda precisar de checks em nível RTL.",
   "hold.path.cgra01": "HELD-OUT (CGRA overlays): Arrays reconfiguráveis coarse-grained mapeiam DFGs em meshes de PE com menos overhead bit-level que LUTs de FPGA. Cite um ganho de energy/area vs FPGA, e uma perda de flexibilidade vs CPUs gerais.",
   "hold.path.mlir01": "HELD-OUT (MLIR/CIRCT): IRs multi-level baixam dialects de software/hardware por passes progressivos. Cite uma ideia de dialect/pass, e uma razão de IRs compartilhadas ajudarem toolchains HLS+RTL a interoperar.",
@@ -1139,7 +912,6 @@ const PT: Record<string, string> = {
   "hold.path.systemc01": "HELD-OUT (SystemC/TLM): Library de classes C++ modela modules/channels de TLM untimed a cycle-accurate. Cite um uso de TLM-2.0, e uma razão de empresas manterem SystemC ao lado de RTL para exploração de arquitetura.",
   "hold.path.spinal01": "HELD-OUT (SpinalHDL/Amaranth generators): HDLs Scala/Python geram Verilog com metaprogramação de software. Cite um benefício de generator, e um deliverable ainda necessário para silício (netlist sintetizável).",
   "hold.path.karatsuba01": "HELD-OUT (Karatsuba multiply): Divide multiplies grandes em três products half-size mais shifts/adds. Cite um ganho assintótico vs grade-school, e um overhead que dói em widths pequenos.",
-
   "prac.hls": "O que initiation interval (II) significa num pipeline HLS?",
   "prac.cgra": "Que tipo de mesh de PE mapeia dataflow graphs com ops mais coarse que LUTs de FPGA?",
   "prac.mlir": "Que infraestrutura de compiler multi-level hospeda dialects de hardware CIRCT?",
@@ -1147,7 +919,6 @@ const PT: Record<string, string> = {
   "prac.systemc": "Que library de classes C++ é comumente usada para models de arquitetura TLM?",
   "prac.spinal": "Cite uma família de generator HDL em linguagem de software além de Chisel.",
   "prac.karatsuba": "Quantos multiplies half-size o Karatsuba clássico usa em vez de quatro?",
-
   "hold.q1.bool09": "HELD-OUT: Usando consensus, simplifique F = xy + x'z + yz. Que termo é redundante?",
   "hold.q1.bool10": "HELD-OUT: Por que XOR não é funcionalmente completo sozinho, e que gate restaura completeza com XOR?",
   "hold.q1.cmos09": "HELD-OUT: Por que o pull-down de um NAND2 coloca NMOS em série enquanto o pull-up coloca PMOS em paralelo?",
@@ -1160,34 +931,29 @@ const PT: Record<string, string> = {
   "hold.q1.seq10": "HELD-OUT: Por que um synchronizer 2-FF é insuficiente ao cruzar um counter multi-bit gray-coded sem handshake?",
   "hold.q1.comb09": "HELD-OUT: Que bug aparece se um case em lógica combinacional always omite um default?",
   "hold.q1.comb10": "HELD-OUT: Por que flops resettable devem usar nonblocking assignments num bloco always_ff clocked?",
-
   "hold.path.ctle01": "HELD-OUT (CTLE/DFE/FFE equalization): TX FFE faz pre-emphasis; RX CTLE reforça alta frequência; DFE cancela ISI post-cursor. Cite um sintoma de ISI, e uma razão de PAM4 precisar de EQ mais forte que NRZ.",
   "hold.path.jitter01": "HELD-OUT (jitter types): RJ é Gaussian unbounded; DJ inclui DDJ/PJ; SSC espalha espectro para aliviar EMI. Cite um limite de tracking do CDR, e uma razão de EMI para habilitar SSC com cuidado.",
   "hold.path.gpio01": "HELD-OUT (GPIO/pad control): Pads definem direction, pull, drive strength e schmitt; open-drain precisa de pull-ups externos. Cite um risco elétrico de dois drivers push-pull brigando, e um uso de GPIO interrupt-capable.",
   "hold.path.i2s01": "HELD-OUT (I²S audio): BCLK/LRCLK/SDATA carregam samples stereo; o master fornece clocks. Cite um papel de clocking, e uma razão de mismatch de sample-rate causar dropouts sem ASRC.",
   "hold.path.saradc01": "HELD-OUT (SAR vs pipeline vs flash ADC): SAR faz binary-search com um DAC; pipeline refina em stages; flash é comparators em paralelo. Cite um tradeoff latency/power, e um use case que favorece SAR em MCUs.",
-
   "prac.ctle": "Qual equalizer de RX reforça conteúdo de alta frequência para combater perda de canal?",
   "prac.dfe": "Que equalizer de feedback cancela ISI post-cursor usando symbols já decididos?",
   "prac.prbs": "Que sequência pseudo-aleatória é comumente usada para estressar links seriais de alta velocidade?",
   "prac.gpio": "Por que pins GPIO open-drain precisam de um resistor pull-up externo?",
   "prac.i2s": "Qual clock I²S seleciona canais de áudio left vs right?",
   "prac.sar": "Que estratégia de busca um SAR ADC usa com seu DAC e comparator?",
-
   "hold.path.cfet01": "HELD-OUT (CFET/forksheet): FETs complementares empilhados / variantes forksheet sobem density além de cells nanosheet planares. Cite um ganho de área, e um risco de integração de processo (thermal budget n/p, middle dielectric).",
   "hold.path.dtco01": "HELD-OUT (DTCO/STCO): Design-technology co-optimization ajusta juntos standard cells, routing tracks e knobs de processo; system-technology sobe até arquitetura. Cite um tradeoff cell/track, e uma razão de scaling PPAC puro precisar de DTCO.",
   "hold.path.multipat01": "HELD-OUT (multi-patterning/SADP): LELE/SADP dividem patterns densos entre máscaras ou spacers. Cite uma ideia de pitch-splitting, e uma constraint de overlay/coloring que designers devem obedecer.",
   "hold.path.lpddr501": "HELD-OUT (LPDDR5/5X): DRAM mobile sobe data rates com WCK, deep sleep e truques de bank-group mantendo foco em power. Cite um feature de power, e uma razão de SoCs de phone escolherem LPDDR em vez de HBM.",
   "hold.path.cim01": "HELD-OUT (compute-in-memory): CIM analógico/digital faz MAC dentro de arrays para cortar data movement. Cite um ganho de energy, e um desafio de precision/noise versus arrays sistólicos digitais.",
   "hold.path.optical01": "HELD-OUT (co-packaged optics): Trazer optics para o package encurta o reach elétrico de switch ASICs. Cite um ganho de power/reach, e um desafio de integração packaging/thermal.",
-
   "prac.cfet": "Que estilo de transistor empilhado coloca devices n e p verticalmente para cells CMOS mais densas?",
   "prac.dtco": "Que co-optimization ajusta juntos knobs de processo e arquitetura de standard-cell/track?",
   "prac.multipattern": "Que abordagem de patterning divide uma layer densa entre múltiplas máscaras ou spacers?",
   "prac.lpddr5": "Qual família de DRAM mobile é comumente emparelhada com processadores de phone/application por baixo power?",
   "prac.cim": "Que estilo de compute faz operações MAC dentro do array de memória para cortar data movement?",
   "prac.cpo": "Que abordagem de packaging coloca optics ao lado de switch ASICs para encurtar reach elétrico?",
-
   "hold.path.pipeline01": "HELD-OUT (classic 5-stage pipeline): IF/ID/EX/MEM/WB sobrepõe trabalho de instruções; hazards forçam stalls ou forwards. Cite um fix de data hazard (forwarding), e um custo de control-hazard de um branch taken sem prediction.",
   "hold.path.exception01": "HELD-OUT (precise exceptions): Num fault, o estado arquitetural deve bater com o PC faulting como se fosse in-order. Cite um papel do ROB/commit, e uma diferença entre exceptions síncronas e interrupts assíncronos.",
   "hold.path.interrupt01": "HELD-OUT (interrupt handling): IRQs externas são priorizadas, masked e vetoradas para handlers; IRQs nested precisam de disciplina de stack. Cite uma ideia de mask/priority, e uma razão de ISRs longas doerem na latency real-time.",
@@ -1195,7 +961,6 @@ const PT: Record<string, string> = {
   "hold.path.relacq01": "HELD-OUT (release/acquire): Release stores publicam writes anteriores; acquire loads sincronizam com um release correspondente. Cite um padrão message-passing, e um benefício weaker-than-SC para performance.",
   "hold.path.weakmem01": "HELD-OUT (weak memory / ARM/RISC-V): Modelos mais fracos que TSO permitem mais reordering load/store a menos que fenced. Cite uma ISA mais fraca que x86-TSO, e uma razão de compilers também emitirem fences para atomics.",
   "hold.path.pagetable01": "HELD-OUT (page tables/PTE flags): Tables multi-level mapeiam VPN→PPN com bits R/W/X/U e accessed/dirty. Cite um permission fault, e uma razão de TLB shootdown após uma mudança de permission.",
-
   "prac.pipeline5": "Nomeie os cinco estágios clássicos de pipeline em ordem começando em fetch.",
   "prac.forwarding": "Que técnica faz bypass de results de ALU para instruções younger para cortar stalls de data-hazard?",
   "prac.precise_exc": "O que uma precise exception garante sobre o estado arquitetural no PC faulting?",
@@ -1204,14 +969,12 @@ const PT: Record<string, string> = {
   "prac.release_acquire": "No idioma message-passing, qual atomic store publica dados para um acquire load em espera?",
   "prac.weak_mem": "Cite uma família ISA mainstream cujo memory model default é mais fraco que x86 TSO.",
   "prac.pte_perm": "Qual bit de permission de page-table tipicamente distingue acesso user vs supervisor?",
-
   "hold.path.lvlshft01": "HELD-OUT (level shifters): Islands multi-voltage precisam de shifters high↔low explícitos nas crossings. Cite um risco de omitir um shifter, e uma razão de shifters low-to-high serem mais difíceis que high-to-low.",
   "hold.path.muller01": "HELD-OUT (Muller C-element): C-elements sincronizam wires de handshake em pipelines async (output sobe só quando todos os inputs sobem). Cite um uso de handshake, e uma razão de C-elements resistirem hazards melhor que AND sozinho.",
   "hold.path.ooo01": "HELD-OUT (out-of-order execution): Rename + issue queues + ROB deixam ops independentes passar as stalled preservando estado preciso no retire. Cite um resource estrutural que limita ILP, e uma razão de memory disambiguation ser difícil.",
   "hold.path.dragon01": "HELD-OUT (Dragon/update protocols): Coherence update-based escreve through para sharers em vez de invalidar. Cite um ganho de traffic vs invalidates MESI em producer-consumer, e uma razão de protocolos de invalidation ganharem no geral.",
   "hold.path.hybond01": "HELD-OUT (hybrid bonding): Hybrid bonds Cu-Cu habilitam interconnect 3D/stack de pitch ultra-fino vs microbumps. Cite um ganho de density/bandwidth, e um desafio de yield/thermal do stacking.",
   "hold.path.bspd01": "HELD-OUT (backside power delivery): Mover power rails para o backside do wafer libera tracks de routing no frontside. Cite um ganho de IR-drop/routing, e um risco de integração de processo (wafer thin, alignment).",
-
   "prac.power_gate": "Que técnica usa sleep transistors para cortar leakage em power domains não usados?",
   "prac.level_shifter": "Que cell traduz níveis lógicos entre voltage islands diferentes?",
   "prac.muller_c": "Qual gate async sobe sua saída só depois que todos os inputs subiram, usado em handshakes?",
@@ -1220,7 +983,6 @@ const PT: Record<string, string> = {
   "prac.dragon": "Qual classe de protocolo de coherence atualiza sharers em writes em vez de invalidá-los?",
   "prac.hybrid_bond": "Que método de stacking Cu-Cu de pitch fino supera microbumps em density de interconnect 3D?",
   "prac.backside_pdn": "Que esquema de power de nó avançado move rails para o backside do wafer para liberar tracks no frontside?",
-
   "hold.path.seu01": "HELD-OUT (SEU/soft errors): Raios cósmicos e partículas alfa do package flipam bits; SER sobe com density. Cite uma técnica de detection/correction, e uma razão de scrubbing importar em SRAMs grandes.",
   "hold.path.esd01": "HELD-OUT (ESD/latch-up): Pads precisam de clamps ESD; paths SCR parasitários causam latch-up sob overstress. Cite uma classe de estrutura ESD on-die, e uma prática de layout que reduz risco de latch-up.",
   "hold.path.openroad01": "HELD-OUT (OpenROAD/open PDK flow): OpenROAD automatiza RTL-to-GDS com PDKs abertos (ex.: SKY130). Cite um estágio de place-and-route que ele cobre, e uma razão de signoff DRC/LVS ainda precisar de checks separados.",
@@ -1230,7 +992,6 @@ const PT: Record<string, string> = {
   "hold.path.mipi01": "HELD-OUT (MIPI CSI/DSI): Interfaces seriais de camera/display usam lanes high-speed mais modos low-power. Cite um split de papel CSI vs DSI, e uma razão de SoCs mobile preferirem MIPI a RGB paralelo.",
   "hold.path.latchup01": "HELD-OUT (latch-up): Paths p-n-p-n parasitários podem fazer crowbar das supplies após um trigger. Cite uma fonte de trigger, e uma regra de foundry (tap spacing / guard rings) que mitiga.",
   "hold.path.emir01": "HELD-OUT (EM/IR signoff): Flows static/dynamic vectorless ou vector-based checam voltage drop e reliability de metal. Cite uma diferença entre análise IR static e dynamic, e um blocker de tapeout por violação EM.",
-
   "prac.seu": "Como se chamam bit flips transitórios por partículas, e que código costuma corrigi-los em DRAM/SRAM?",
   "prac.esd": "Que proteção on-die nos pads de I/O desvia discharge eletrostático perigoso longe dos transistors do core?",
   "prac.em": "Que falha de reliability move átomos de metal sob current density alta sustentada?",
@@ -1238,7 +999,6 @@ const PT: Record<string, string> = {
   "prac.k_induction": "Que método formal prova safety com base cases mais um passo indutivo em k time frames?",
   "prac.pdr": "Qual engine formal (também chamado IC3) bloqueia bad states com frames de clauses sem unrolling BMC completo?",
   "prac.mipi": "Qual família de interface mobile cobre links seriais de camera CSI e display DSI?",
-
   "hold.path.encoding01": "HELD-OUT (FSM state encoding): Encodings binary, gray e one-hot trocam contagem de flip-flops vs lógica de next-state. Cite um benefício de one-hot, e uma razão de gray codes ajudarem em transitions quase adjacentes.",
   "hold.path.seqdet01": "HELD-OUT (sequence detectors): Patterns com overlap (ex.: 11011) precisam reutilizar estados de partial-match com cuidado. Cite uma diferença entre detecção overlapping e non-overlapping, e uma forma de desenhar os estados de progresso parcial.",
   "hold.path.onehot01": "HELD-OUT (safe one-hot FSMs): Estados multi-hot ilegais por SEUs ou resets precisam de recovery. Cite um default seguro (forçar idle), e uma razão de encoding plain binary counter não ser automaticamente mais seguro.",
@@ -1248,7 +1008,6 @@ const PT: Record<string, string> = {
   "hold.path.fsmcdc01": "HELD-OUT (FSM across CDC): Estado multi-bit não deve ser amostrado direto noutro clock; use gray codes ou qualifiers de handshake. Cite um hazard de multi-bit CDC, e um padrão seguro de transferência.",
   "hold.path.outputreg01": "HELD-OUT (registered FSM outputs): Registrar outputs quebra paths de timing Mealy para o próximo bloco. Cite um benefício de STA, e um tradeoff de latency funcional vs decode Mealy combinacional puro.",
   "hold.path.fsmcover01": "HELD-OUT (FSM coverage): Coverage de state, transition e sequence acha arcs não testados. Cite uma métrica de coverage além de line coverage, e uma classe de bug que transition coverage pega e statement coverage perde.",
-
   "prac.fsm_mealy_moore": "Saídas Mealy dependem de inputs além do estado, ao contrário de saídas Moore clássicas?",
   "prac.fsm_onehot_safe": "Por que um FSM one-hot pode detectar e recuperar explicitamente de estados ilegais multi-hot?",
   "prac.fsm_overlap": "Num sequence detector overlapping para 1011, por que os últimos bits podem iniciar um novo match?",
@@ -1257,20 +1016,17 @@ const PT: Record<string, string> = {
   "prac.fsm_cdc_gray": "Ao enviar um estado FSM multi-bit entre clocks, por que um gray code é frequentemente usado?",
   "prac.fsm_cover_trans": "Qual métrica de coverage verifica que cada transition legal de estado foi exercitada em simulação?",
   "prac.fsm_dead_state": "Como chamamos um estado que pode ser entrado mas não tem path de volta à operação útil?",
-
   "hold.path.lin01": "HELD-OUT (LIN bus): Bus master/slave single-wire com schedule para body electronics de baixo custo. Cite uma razão de LIN ser mais barato que CAN, e uma responsabilidade do master-schedule.",
   "hold.path.flexray01": "HELD-OUT (FlexRay): TDMA time-triggered mais segmento dinâmico opcional para chassis/x-by-wire. Cite um ganho de determinismo vs CAN, e uma razão de custo/complexidade de Ethernet o estar substituindo em novas arquiteturas EE.",
   "hold.path.i3c01": "HELD-OUT (I3C): I²C melhorado MIPI com data rates maiores, in-band interrupts e addressing dinâmico mantendo feeling 2-wire. Cite um feature além do I²C clássico, e uma razão de sensor hubs o adotarem.",
   "hold.path.qdi01": "HELD-OUT (QDI async): Circuitos quasi-delay-insensitive assumem forks isochronic mas toleram delays de gate no resto. Cite uma ideia de handshake/encoding de dados (dual-rail), e uma razão de timing closure diferir de bundled-data.",
   "hold.path.riscvvec01": "HELD-OUT (RISC-V vector): Extensão V usa strip-mining com vsetvl e LMUL/SEW para mapear código vetorial portátil em VLENs diferentes. Cite uma razão de vsetvl importar para portability, e uma diferença vs packs SIMD de largura fixa.",
-
   "prac.can_arb": "Como bits dominant e recessive deixam IDs CAN arbitrar sem destruir o frame vencedor?",
   "prac.lin_master": "Quem dono da schedule table que chama frames slave num cluster LIN?",
   "prac.flexray_tdma": "Que método de acesso time-triggered dá ao FlexRay timing de slot determinístico?",
   "prac.i3c_ibi": "Que feature I3C deixa um sensor sinalizar o controller sem um fio IRQ separado?",
   "prac.qdi_dualrail": "Qual encoding async de dados costuma combinar com handshakes QDI usando wires true/false por bit?",
   "prac.riscv_vsetvl": "Qual instrução vetorial RISC-V configura application vector length para loops de strip-mining?",
-
   "hold.path.bool01": "HELD-OUT (Boolean algebra axioms): Leis idempotent, complement e distributive reescrevem lógica sem mudar a função. Cite uma lei que remove um termo redundante, e uma que empurra inversão por um operador (De Morgan).",
   "hold.path.demorgan02": "HELD-OUT (De Morgan forms): NOT(A AND B) = NOT A OR NOT B; dual para OR. Cite um uso de bubble-pushing num schematic de gates, e uma razão de NAND/NOR serem functionally complete com De Morgan.",
   "hold.path.kmap02": "HELD-OUT (K-map minimization): Agrupe 1s (ou 0s para POS) em potências de dois que wrap nas bordas para dropar variáveis. Cite um tamanho de grupo ilegal, e uma razão de don't-cares poderem ampliar groups com segurança.",
@@ -1286,7 +1042,6 @@ const PT: Record<string, string> = {
   "hold.path.fanout01": "HELD-OUT (fanout & RC delay): Cada load adiciona C; delay cresce com RC e logical effort. Cite uma razão de bufferizar um net pesado ajudar, e uma métrica (fanout-of-4) usada como unidade de delay.",
   "hold.path.restore01": "HELD-OUT (level restoration): VTCs não lineares de gates comprimem voltages inválidas de volta aos rails. Cite uma rede passiva que NÃO restaura (RC ladder), e uma propriedade de gate ativo que restaura.",
   "hold.path.glitchabs01": "HELD-OUT (glitches vs hazards): Static hazards podem pulsar uma saída quando inputs mudam numa função que deveria ficar constante. Cite um cover-fix que remove um static-1 hazard, e uma razão de janelas de timing importarem mais que pure Boolean minimization.",
-
   "prac.bool_idempotent": "Qual lei Boolean diz A OR A = A (e A AND A = A)?",
   "prac.bool_complement": "O que é A AND NOT A sob as leis de complement?",
   "prac.demorgan_nand": "Aplique De Morgan: NOT(A AND B) equivale a qual forma OR?",
@@ -1296,7 +1051,6 @@ const PT: Record<string, string> = {
   "prac.noise_nml": "Noise margin low é VIL menos qual nível de saída?",
   "prac.forbidden_vih": "Acima de qual threshold de input um nível é lido confiavelmente como high?",
   "prac.fo4_delay": "Que unidade canônica de delay de inversor dirige uma cópia quatro vezes maior que ele?",
-
   "hold.path.sdf01": "HELD-OUT (SDF back-annotation): Standard Delay Format anota delays de gate/net na simulação após STA/extraction. Cite um uso em sim gate-level, e uma razão de o SDF ter de bater com o corner usado no signoff.",
   "hold.path.def01": "HELD-OUT (DEF placement/routing): Design Exchange Format carrega placement de components, rows e nets roteadas entre tools. Cite uma diferença vs LEF (geometria de library), e um handoff que precisa de DEF após P&R.",
   "hold.path.gds02": "HELD-OUT (GDSII/OASIS tapeout): Layers de máscara em stream são o handoff da foundry; DRC/LVS tem de estar clean antes. Cite um conteúdo de um stream GDS, e uma razão de OASIS muitas vezes encolher o file size vs GDSII.",
@@ -1312,7 +1066,6 @@ const PT: Record<string, string> = {
   "hold.path.regener01": "HELD-OUT (regeneration): Alto ganho small-signal em torno do switch point estala voltages mid-level para os rails. Cite um feature da VTC (slope íngreme), e uma cascata de stages só-RC que falha em regenerar.",
   "hold.path.hbm301": "HELD-OUT (HBM3): DRAM empilhada num silicon interposer/base die entrega enorme bandwidth com alta power density. Cite um ingrediente de packaging (interposer/TSV), e uma razão térmica de HBM ficar ao lado, não só sob, GPUs/accelerators.",
   "hold.path.rram01": "HELD-OUT (RRAM/ReRAM): Cells de resistance-switching guardam dados em estado de filament/oxide para memória nonvolatile densa. Cite um desafio de endurance/variability, e um apelo compute-in-memory vs SRAM.",
-
   "prac.sdc_clock": "Qual comando SDC tipicamente declara um clock period e source pin?",
   "prac.sdf_backanno": "Que formato de arquivo de delay é comumente back-annotated na simulação gate-level?",
   "prac.def_place": "Qual arquivo de interchange carrega components placed e nets roteadas após P&R?",
@@ -1328,7 +1081,6 @@ const PT: Record<string, string> = {
   "prac.regen_gain": "Por que um slope íngreme da VTC perto do switch point restaura níveis degradados?",
   "prac.hbm3": "Qual padrão de DRAM empilhada fica num interposer para bandwidth de accelerator?",
   "prac.rram": "Qual memória nonvolatile guarda dados como um estado de resistência ajustável?",
-
   "hold.path.setupfix01": "HELD-OUT (setup fix / timing ECO): Setup falha quando o data path é lento demais vs o cycle time. Cite um fix físico (upsizing/buffering), e um fix lógico (pipeline/retiming) que pode recuperar setup.",
   "hold.path.holdfix01": "HELD-OUT (hold fix): Hold falha quando o data é rápido demais no próximo flop. Cite uma ideia de delay-cell/buffer insertion, e uma razão de hold ser muitas vezes fixado após CTS no corner de data mais lento.",
   "hold.path.falsepath01": "HELD-OUT (false paths): set_false_path exclui arcs de timing static-impossible ou don't-care do STA. Cite um false path legítimo, e um perigo de over-false-pathing um arc funcional real.",
@@ -1338,7 +1090,6 @@ const PT: Record<string, string> = {
   "hold.path.pwrsw01": "HELD-OUT (power switches): Header/footer switches em daisy-chain limitam inrush ao acordar um domain. Cite uma preocupação de inrush/rush-current, e um uso de always-on buffer perto do controle do switch.",
   "hold.path.aon01": "HELD-OUT (always-on islands): Lógica AON permanece powered para controlar wakes, RTC e isolation clamps. Cite um signal que deve permanecer vivo, e uma razão de leakage para a área AON ser mantida pequena.",
   "hold.path.upfiso01": "HELD-OUT (UPF isolation strategy): UPF/CPF especificam clamp values e isolation enables em crossings de domain. Cite uma razão de escolha clamp-to-0 vs clamp-to-1, e um mismatch sim vs silicon se enables estiverem errados.",
-
   "prac.cts_skew": "Que métrica da clock-network o CTS tenta principalmente balancear entre sinks?",
   "prac.setup_upsize": "Cite um movimento de cell-sizing comumente usado para fixar uma violação de setup num data path lento.",
   "prac.hold_delay_cell": "Que tipo de cell é frequentemente inserida num path rápido demais para fixar hold?",
@@ -1350,7 +1101,6 @@ const PT: Record<string, string> = {
   "prac.power_switch": "Que device header/footer corta Vdd/Vss de um power domain comutável?",
   "prac.always_on": "Que pequena island permanece powered para gerir wake e isolation quando cores estão off?",
   "prac.upf_clamp": "Em isolation UPF, por que um designer pode clampar um bus em 0 em vez de 1 com um domain off?",
-
   "hold.path.stuckat01": "HELD-OUT (stuck-at faults): Modelos clássicos SA0/SA1 assumem um node permanentemente amarrado. Cite uma razão de stuck-at ser incompleto para CMOS moderno, e um goal de ATPG (detect/propagate/observe).",
   "hold.path.tfault01": "HELD-OUT (transition/path-delay faults): Modelos slow-to-rise/fall e path-delay pegam defeitos de timing que stuck-at perde. Cite uma ideia de launch com two-vector, e uma razão de at-speed test precisar de clocking cuidadoso.",
   "hold.path.bscan01": "HELD-OUT (boundary scan / IEEE 1149.1): TAP board-level faz shift de EXTEST/SAMPLE por pin cells sem bed-of-nails. Cite um uso de teste de interconnect de board, e um uso de debug on-chip do mesmo TAP.",
@@ -1362,7 +1112,6 @@ const PT: Record<string, string> = {
   "hold.path.diag01": "HELD-OUT (fault diagnosis/yield): Failing bits + diagnosis layout-aware localizam sítios prováveis de defect para FA. Cite um uso de volume-diagnosis no yield ramp, e uma razão de assumptions perfect single-fault quebrarem no silicon real.",
   "hold.path.lbistdft01": "HELD-OUT (LBIST in the field): Logic BIST roda patterns PRPG→scan→MISR sem vectors externos de ATE. Cite um benefício de in-system test, e um desafio de coverage/X-state vs ATPG determinístico.",
   "hold.path.mbistdft01": "HELD-OUT (MBIST algorithms): March C-/outras sequences stressam coupling e stuck cells de SRAM at speed. Cite uma classe de fault que March tests miram, e uma razão de repair/redundancy muitas vezes combinar com MBIST.",
-
   "prac.stuck_at": "Que modelo clássico de fault amarra um node permanentemente a 0 ou 1?",
   "prac.transition_fault": "Qual modelo de fault mira defeitos slow-to-rise e slow-to-fall com testes two-vector?",
   "prac.scan_shift": "Em scan DFT, qual mode carrega flops serialmente antes de um capture paralelo?",
@@ -1374,14 +1123,12 @@ const PT: Record<string, string> = {
   "prac.diagnosis": "Que processo mapeia failing bits de tester de volta a locais prováveis de defect para failure analysis?",
   "prac.lbist_misr": "Em LBIST, que signature register compacta responses de scan-out on chip?",
   "prac.march_c": "Qual família de algoritmos MBIST percorre cells com patterns sequenciados de read/write?",
-
   "hold.path.crossbar01": "HELD-OUT (crossbar switch): Fabric nonblocking N×N conecta qualquer input livre a qualquer output livre num hop. Cite uma preocupação de scaling de area/energy quando N cresce, e uma razão de existir speculative switch allocation.",
   "hold.path.islip01": "HELD-OUT (iSLIP): Matching iterative round-robin para switches input-queued aproxima maximum matching com hardware baixo. Cite um round request-grant-accept, e uma razão de múltiplas iterations ajudarem sob load.",
   "hold.path.cutthru01": "HELD-OUT (cut-through vs store-and-forward): Cut-through encaminha assim que o header é parseado; store-and-forward espera o packet inteiro. Cite um ganho de latency de cut-through, e um ganho de error-containment de store-and-forward.",
   "hold.path.torus01": "HELD-OUT (mesh vs torus): Links wrap de torus cortam hop count vs mesh ao custo de links mais longos e folding. Cite um ganho de average-hop, e um desafio de packaging/layout de channels wrap-around.",
   "hold.path.routerpipe01": "HELD-OUT (router pipeline): Stages BW → RC → VA → SA → ST → LT sobrepõem handling de flit; speculation colapsa cycles. Cite um stage que você pode especular, e um custo de mis-speculation (bubble/kill).",
   "hold.path.clos01": "HELD-OUT (Clos/Beneš): Networks multi-stage montam fabrics rearrangeably nonblocking a partir de crossbars menores. Cite um ganho de scalability vs um crossbar monolítico, e um custo de complexidade de path-setup/control.",
-
   "prac.virtual_channel": "Que estrutura NoC multiplexa várias flit queues num physical link?",
   "prac.xy_routing": "Qual política determinística de mesh roteia todos os hops X antes de qualquer hop Y?",
   "prac.credit_flow": "Qual flow control devolve tokens de free-buffer upstream para senders nunca darem overrun?",
@@ -1393,7 +1140,6 @@ const PT: Record<string, string> = {
   "prac.noc_deadlock": "Que failure mode congela um NoC quando packets esperam uns pelos outros numa dependência cíclica?",
   "prac.router_pipe": "Cite um stage clássico de router pipeline após route compute (VA/SA/ST).",
   "prac.clos": "Qual família de network multi-stage monta fabrics nonblocking grandes a partir de crossbars menores?",
-
   "hold.path.ittage01": "HELD-OUT (ITTAGE / indirect targets): History geométrica tagged prevê targets de branch/call indiretos além de um BTB simples. Cite um exemplo de controle indireto (vtables/switches), e uma razão de target prediction ser mais difícil que direction.",
   "hold.path.looppred01": "HELD-OUT (loop predictors): Conta iterações taken e depois prevê o exit. Cite um pattern de loop que captura bem, e uma razão de loops nested/variable-bound ainda mispredictarem.",
   "hold.path.stridepf01": "HELD-OUT (stride prefetchers): Detectam deltas constantes de address e buscam à frente. Cite um ganho em array-scan, e um pattern irregular de pointer-chasing que quebra pure stride.",
@@ -1402,7 +1148,6 @@ const PT: Record<string, string> = {
   "hold.path.runahead01": "HELD-OUT (runahead execution): Quando stalled num miss de longa latency, executa especulativamente à frente para aquecer caches e depois faz roll back. Cite um ganho side-effect de prefetch, e uma razão de o estado arquitetural ter de ser checkpointed.",
   "hold.path.btbcap01": "HELD-OUT (BTB capacity/aliasing): Entries finitas de BTB colidem; targets cold missam. Cite uma mitigação set-associative, e uma razão de bubbles de taken-branch ainda doerem na fetch bandwidth.",
   "hold.path.conddir01": "HELD-OUT (conditional direction basics): Counters saturating de 2 bits enviesam taken/not-taken; global history captura correlação. Cite um uso de local-history, e uma razão de um único counter de 2 bits falhar em patterns fortemente alternating.",
-
   "prac.tournament_bp": "Qual estilo de predictor usa um meta-chooser entre experts local e global?",
   "prac.perceptron_bp": "Qual branch predictor aprende uma soma ponderada de history bits contra um threshold?",
   "prac.ittage": "Qual família tagged-history é comumente usada para prediction de target de branch indireto?",
@@ -1413,7 +1158,6 @@ const PT: Record<string, string> = {
   "prac.runahead": "Que técnica executa especulativamente durante um stall de longa latency para aquecer caches e depois faz roll back?",
   "prac.mem_dep_pred": "Que predictor decide se um load pode fazer bypass com segurança de um store earlier unresolved?",
   "prac.btb_alias": "Por que dois branches diferentes podem colidir num set finito de BTB?",
-
   "hold.path.freelist01": "HELD-OUT (free list / phys regs): Entries do physical register file são alocadas no rename e liberadas no retire. Cite uma razão de free-list empty stallar decode, e um benefício de precise-exception ao atrasar free até o retire.",
   "hold.path.wakeup01": "HELD-OUT (wakeup/select): Ops que completam fazem broadcast de tags; entries ready competem na select logic por issue ports. Cite uma ideia CAM/tag-match, e uma razão de select ter de escolher entre muitas ops ready de forma fair/crítica.",
   "hold.path.bypass01": "HELD-OUT (bypass/forwarding network): Results fazem forward para ops dependentes antes do writeback para cortar stalls RAW. Cite um par de pipeline que precisa de um bypass mux, e uma razão de full bypass ser caro em cores OOO wide.",
@@ -1422,7 +1166,6 @@ const PT: Record<string, string> = {
   "hold.path.exclusive01": "HELD-OUT (exclusive/non-inclusive): Lines vivem num nível para subir effective capacity. Cite um ganho de capacity, e um tradeoff de complexidade coherence/snoop vs inclusivity estrita.",
   "hold.path.srrip01": "HELD-OUT (SRRIP/DRRIP): Insertion/promotion por re-reference interval prediction supera LRU em scans. Cite uma ideia scan-resistant, e uma razão de RRIP precisar de poucos bits por line e não de uma stack full.",
   "hold.path.sb01": "HELD-OUT (store buffer): Stores retired drenam assincronamente para cache/memory enquanto loads younger fazem snoop nele. Cite um ganho de latency-hiding, e uma razão de consistency para loads checarem o store buffer.",
-
   "prac.res_station": "Que estrutura segura ops renamed até os operands estarem ready para issue?",
   "prac.free_list": "Que estrutura rastreia physical registers livres para o renamer?",
   "prac.wakeup_select": "Qual par de steps da issue-window faz broadcast de results e depois escolhe ops ready?",
@@ -1432,7 +1175,6 @@ const PT: Record<string, string> = {
   "prac.exclusive_cache": "Que estilo de hierarchy mantém uma line em só um nível para aumentar effective capacity?",
   "prac.srrip": "Qual família de replacement usa re-reference interval prediction em vez de stacks LRU?",
   "prac.store_buffer": "Que buffer post-retire deixa stores drenar para memory enquanto loads younger fazem snoop nele?",
-
   "hold.path.minterm01": "HELD-OUT (minterms/maxterms): Cada minterm é um product que é 1 para uma row de input; maxterms são sums que são 0 para uma row. Cite uma forma de escrever SOP a partir de minterms do ON-set, e um dual para POS a partir de maxterms do OFF-set.",
   "hold.path.unate01": "HELD-OUT (unate/binate): Uma função é unate em x se é monótona em x ou x'. Cite uma razão de synthesis pela qual unateness ajuda, e um exemplo de variável binate que aparece tanto true quanto complemented.",
   "hold.path.hazardbool01": "HELD-OUT (static-1 hazard cover): Quando dois minterms ON adjacentes estão em product terms diferentes, um glitch momentâneo a 0 pode aparecer. Cite um fix de consensus/cover term, e uma razão de pure minimal SOP ainda poder ser hazardous.",
@@ -1445,7 +1187,6 @@ const PT: Record<string, string> = {
   "hold.path.rent01": "HELD-OUT (Rent's rule): Terminals T ≈ t·G^p relacionam gates a pins e demanda de wire. Cite um insight de wireability, e uma razão de designs high-p estressarem resources de routing.",
   "hold.path.encodingabs01": "HELD-OUT (digital encoding): Bits mapeiam voltages contínuas para symbols discretos com noise margins. Cite uma razão de multi-level signaling subir pressão de SNR, e um benefício de binary rails para regeneration.",
   "hold.path.synchron01": "HELD-OUT (synchronizers): Dois flops cortam metastability mean-time-between-failure ao cruzar domains. Cite um risco residual (MTBF ainda nonzero), e uma razão de um único flop não bastar em high toggle rates.",
-
   "prac.minterm": "Como chamamos um product term que é 1 para exatamente uma combinação de input?",
   "prac.maxterm": "Como chamamos um sum term que é 0 para exatamente uma combinação de input?",
   "prac.unate": "Se uma variável aparece só true ou só complemented numa função, essa função é o quê nessa variável?",
@@ -1457,7 +1198,6 @@ const PT: Record<string, string> = {
   "prac.elmore": "Qual estimate de delay de RC-tree soma cada resistance vezes a capacitance downstream?",
   "prac.rent_rule": "Qual regra empírica relaciona gate count de módulo a terminal/pin count?",
   "prac.two_flop_sync": "Que estrutura de dois flops melhora MTBF ao amostrar um input async?",
-
   "hold.path.trap01": "HELD-OUT (trap entry): Em exception/interrupt, PC→xEPC, cause→xCAUSE, privilege cai, depois jump para xtvec. Cite uma diferença entre modes mtvec direct e vectored, e uma razão de mepc ter de ser aligned.",
   "hold.path.satp01": "HELD-OUT (satp/ASID): satp seleciona root page table e ASID; SFENCE.VMA sincroniza TLB após mudanças de map. Cite um benefício de ASID (evitar full TLB flush), e uma razão de walkers se importarem com bits MODE de satp.",
   "hold.path.sfence01": "HELD-OUT (SFENCE.VMA): Após stores em page-table, software faz fence de entries TLB stale por ASID/address. Cite um bug de stale-entry se omitido, e uma razão de HFENCE/IPI remoto existir em systems multi-hart.",
@@ -1467,7 +1207,6 @@ const PT: Record<string, string> = {
   "hold.path.timer01": "HELD-OUT (mtime/mtimecmp): Timer memory-mapped do CLINT compara mtime a mtimecmp para subir timer interrupts. Cite um uso de OS scheduling, e uma razão de mtime ser shared enquanto mtimecmp é per-hart.",
   "hold.path.mealy02": "HELD-OUT (Mealy timing closure): Decode Mealy combinational coloca paths input→output no STA; registrar outputs alonga a reação em um ciclo. Cite um risco de critical-path, e um caso de protocol que ainda quer velocidade pure Mealy.",
   "hold.path.onehot02": "HELD-OUT (one-hot area/speed): Um flip-flop por estado simplifica a estrutura OR de next-state mas cresce area sequential. Cite um ganho de speed na lógica de next-state, e uma razão SEU para multi-hot ilegal ter de ser trapped.",
-
   "prac.csr_mstatus": "Qual família de CSR RISC-V guarda interrupt enables, privilege stack e status bits como MIE?",
   "prac.trap_epc": "Num trap, qual classe de register salva o PC interrupted para return posterior?",
   "prac.pmp": "Que feature RISC-V impõe regions físicas R/W/X mesmo sem virtual memory?",
@@ -1479,7 +1218,6 @@ const PT: Record<string, string> = {
   "prac.mtimecmp": "Qual register CLINT é programado per hart para agendar o próximo timer interrupt?",
   "prac.mealy_sta": "Por que decode pure Mealy de output pode alongar paths de timing input-to-output vs outputs Moore registered?",
   "prac.onehot_seu": "Por que FSMs one-hot safe devem detectar estados multi-hot após soft errors?",
-
   "hold.path.validrdy01": "HELD-OUT (valid/ready): Transfer ocorre só quando valid∧ready no mesmo ciclo; qualquer lado pode stall. Cite um risco de deadlock se ambos esperam um pelo outro sem skid/elastic buffer, e uma razão de ready não depender combinationalmente de valid em alguns styles.",
   "hold.path.axi4full01": "HELD-OUT (AXI4 channels): Cinco channels (AR/R/AW/W/B) desacoplam address, data e write response. Cite um benefício de outstanding-transaction, e uma razão de write data poder interleave antes de BRESP com cuidado.",
   "hold.path.burst01": "HELD-OUT (burst types): Bursts INCR/FIXED/WRAP amortizam overhead de address entre beats. Cite um uso de WRAP de cache-line, e uma boundary rule que masters não devem cruzar (4KB).",
@@ -1487,7 +1225,6 @@ const PT: Record<string, string> = {
   "hold.path.grayptr01": "HELD-OUT (gray code pointers): Só um bit muda por increment para samples multi-bit CDC ficarem coherent. Cite uma razão de counters binary serem unsafe entre clocks, e um uso de threshold almost-full.",
   "hold.path.elastic01": "HELD-OUT (elastic pipeline): Stages registered com valid/ready propagam backpressure sem combo loops. Cite um ganho de STA, e um tradeoff bubble/throughput sob ready esparso.",
   "hold.path.tilelink2": "HELD-OUT (TileLink vs AXI): Channels priorizados do TileLink e messages de coherence built-in diferem do memory map five-channel do AXI. Cite uma razão cache-coherent SoC para escolher TileLink, e uma razão de ecosystem de o AXI ainda dominar IP.",
-
   "prac.valid_ready": "Num handshake valid/ready, quando um beat transfer completa?",
   "prac.skid_buffer": "Que elastic stage de uma entry quebra ready combinational loops mantendo upstream registered?",
   "prac.axis_tlast": "Qual signal AXI-Stream marca o last beat de um packet?",
@@ -1497,7 +1234,6 @@ const PT: Record<string, string> = {
   "prac.gray_ptr": "Por que pointers de FIFO são frequentemente gray-coded antes de cruzar para outro clock?",
   "prac.elastic_pipe": "Que estilo de pipeline registered valid/ready propaga backpressure sem combo loops?",
   "prac.tilelink_coh": "Qual família open de protocol SoC inclui messages de cache-coherence first-class ao contrário do AXI básico?",
-
   "hold.path.crand01b": "HELD-OUT (constrained-random): Stimulus random sob constraints explora espaços enormes melhor que pure directed tests. Cite um papel de solver/constraint, e uma razão de coverage feedback guiar as próximas seeds.",
   "hold.path.toggle01": "HELD-OUT (toggle/code coverage): Métricas line/toggle/FSM mostram o que executou, não o que foi checked. Cite um risco de false confidence, e uma razão de assertion/functional coverage ainda serem required.",
   "hold.path.crosscov01": "HELD-OUT (cross coverage): Crossing bins pega combinações illegal/interesting de múltiplas variáveis. Cite um ganho de corner-case, e um risco de explosion precisando de ignores/illegal bins.",
@@ -1507,7 +1243,6 @@ const PT: Record<string, string> = {
   "hold.path.lint01": "HELD-OUT (RTL lint): Rules de style/semantic pegam width mismatches, latches e buracos de FSM antes do sim. Cite um lint finding high-value, e uma razão de lint ser necessary but not sufficient para correctness.",
   "hold.path.assertion01b": "HELD-OUT (SVA assert/assume/cover): Assert checa DUT; assume constrange environment; cover busca reachability. Cite um uso formal de assume, e um uso sim de cover para guiar stimulus.",
   "hold.path.fcover01b": "HELD-OUT (formal coverage): Cover points unreachable e bounded proofs quantificam buracos de verification. Cite um risco de vacuity, e uma razão de bounded proof depth ter de ser justificada.",
-
   "prac.toggle_cov": "Qual métrica structural de coverage rastreia activity 0→1 e 1→0 em signals?",
   "prac.cross_cov": "Que feature de coverage checa bins joint across multiple variables de uma vez?",
   "prac.comb_equiv": "Que proof mostra que duas netlists computam a mesma função Boolean?",
@@ -1517,7 +1252,6 @@ const PT: Record<string, string> = {
   "prac.sva_assume": "Em formal, qual diretiva SVA constrange o environment em vez de checar o DUT?",
   "prac.formal_vacuity": "Que problema ocorre quando uma assertion passa só porque seu antecedent nunca fica true?",
   "prac.lec_cex": "Que artefato de debug o LEC tipicamente devolve quando dois designs não são equivalent?",
-
   "hold.q1.org01": "HELD-OUT: Num datapath RISC-V single-cycle, por que o write do register-file tem de acontecer na borda oposta ou late phase em relação ao decode read da mesma instrução?",
   "hold.q1.org02": "HELD-OUT: Um hazard load-use stalla um ciclo num pipeline 5-stage. Por que um hazard ALU-use costuma ser fixado só com forwarding enquanto load-use não?",
   "hold.q1.org03": "HELD-OUT: Explique por que um branch mispredict faz flush de instruções younger e como um BTB+direction predictor reduz essa penalty.",
@@ -1528,7 +1262,6 @@ const PT: Record<string, string> = {
   "hold.q1.org08": "HELD-OUT: Um device DMA escreve physical memory. Por que um IOMMU pode ser required para safety, e qual é uma concern de IOTLB após unmap?",
   "hold.q1.org09": "HELD-OUT: Compare memory-mapped I/O com port-mapped I/O: como a CPU addressa um device register em cada model?",
   "hold.q1.org10": "HELD-OUT: Por que um write-back cache pode atrasar o update DRAM de um store, e que problema de coherence aparece com multiple cores?",
-
   "hold.q1.mem01": "HELD-OUT: Um cache direct-mapped tem mais conflict misses que um set-associative do mesmo size. Por quê, e qual é um custo de maior associativity?",
   "hold.q1.mem02": "HELD-OUT: Distinga compulsory, capacity e conflict misses. Dê uma mitigation para cada.",
   "hold.q1.mem03": "HELD-OUT: Em MESI, quando uma line entra em Modified, e o que deve acontecer antes de outro core poder lê-la?",
@@ -1549,7 +1282,6 @@ const PT: Record<string, string> = {
   "hold.q1.uarch08": "HELD-OUT: Numa reservation station, o que causa um structural stall quando todas as entries estão full?",
   "hold.q1.uarch09": "HELD-OUT: Explique runahead execution: o que é checkpointed, e que useful work acontece durante um long miss stall?",
   "hold.q1.uarch10": "HELD-OUT: Uma bypass network faz forward de results de ALU antes do writeback. Cite um ganho RAW e uma razão de full bypass ser costly em wide issue.",
-
   "hold.q1.ic01": "HELD-OUT: Num handshake valid/ready, quando um beat transfere, e que deadlock pode ocorrer se ambos os lados esperam sem skid/elastic buffer?",
   "hold.q1.ic02": "HELD-OUT: Por que pointers de async FIFO são frequentemente gray-coded antes de cruzar clocks, e que hazard full/empty aparece com pointers binary raw?",
   "hold.q1.ic03": "HELD-OUT: Nomeie os cinco channels AXI4 e um benefício de outstanding transaction IDs.",
@@ -1560,7 +1292,6 @@ const PT: Record<string, string> = {
   "hold.q1.ic08": "HELD-OUT: APB vs AXI: por que APB é preferred para low-bandwidth CSRs, e que feature de bulk-transfer o AXI adiciona?",
   "hold.q1.ic09": "HELD-OUT: Na arbitragem CAN, como bits dominant/recessive deixam o menor ID vencer sem destruir seu frame?",
   "hold.q1.ic10": "HELD-OUT: O que é NoC deadlock, uma prevention (turn model / escape VC), e como livelock difere.",
-
   "hold.path.xorbool01": "HELD-OUT (XOR identities): A⊕B = AB'+A'B e A⊕A=0. Cite um uso de parity-check, e uma razão de XOR sozinho não ser functionally complete.",
   "hold.path.nandcomplete01": "HELD-OUT (NAND completeness): Monte NOT/AND/OR só com NAND. Cite a construção de NOT, e uma razão de foundries favorecerem libraries NAND/NOR.",
   "hold.path.implicant01": "HELD-OUT (prime implicants): Um prime implicant não pode dropar outro literal e continuar válido. Cite um passo Quine–McCluskey, e um papel de essential prime num minimal cover.",
@@ -1577,7 +1308,6 @@ const PT: Record<string, string> = {
   "hold.path.moore02": "HELD-OUT (Moore latency): Outputs só atualizam depois do state settle, adicionando até um ciclo vs Mealy. Cite um benefício de interface em block boundaries, e um caso onde essa latency é unacceptable.",
   "hold.path.grayfsm01": "HELD-OUT (Gray FSM encoding): States adjacentes diferem por um bit para facilitar multi-bit CDC e reduzir simultaneous toggles. Cite um ganho CDC, e uma razão de FSMs dense random ainda usarem one-hot.",
   "hold.path.fsmassert01": "HELD-OUT (FSM assertions): Assert illegal states e required transition properties em sim/formal. Cite um check multi-hot illegal, e um cover estilo liveness de um handshake path.",
-
   "prac.xor_complete": "Por que XOR não é functionally complete sozinho, e que constant restaura completeness com XOR?",
   "prac.nand_not": "Como você monta um gate NOT usando só um NAND?",
   "prac.prime_imp": "O que é um prime implicant, e por que essential primes são required num SOP minimal?",
@@ -1591,7 +1321,6 @@ const PT: Record<string, string> = {
   "prac.level_shift_need": "Por que um block 0.8V deve usar um level shifter antes de dirigir um input 1.8V?",
   "prac.moore_cycle": "Por que outputs Moore podem atrasar Mealy em até um clock para a mesma state machine?",
   "prac.fsm_assert": "Cite uma assertion útil para pegar estados one-hot multi-hot ilegais em simulation.",
-
   "hold.path.lvlshft02": "HELD-OUT (level shifter types): High-to-low é mais fácil que low-to-high; alguns shifters precisam de ambos os rails. Cite um risco de contention em low-to-high, e um lugar onde UPF insere shifters automáticos.",
   "hold.path.aonbuf01": "HELD-OUT (always-on buffers): Controle de power switches e isolation enables deve permanecer vivo quando um domain está off. Cite um signal que precisa de AON buffering, e uma razão de leakage para AON logic ser minimized.",
   "hold.path.pst01": "HELD-OUT (power state table): PST enumera combinações legais de estados de domain (ON/OFF/RET). Cite uma combo illegal a forbid, e um uso de verification do PST em power-aware sim.",
@@ -1599,7 +1328,6 @@ const PT: Record<string, string> = {
   "hold.path.secpower01": "HELD-OUT (secondary power): Retention flops e AON cells precisam de um rail que fica up enquanto VDD é gated. Cite uma ideia de naming de pin/rail, e uma concern de IR-drop no always-on grid.",
   "hold.path.halfcyc01": "HELD-OUT (half-cycle paths): Launch e capture em opposite edges deixam só half a period. Cite um uso comum (de flop to negedge flop), e uma sensitivity a duty-cycle.",
   "hold.path.cgcheck01": "HELD-OUT (clock-gating checks): Enable deve estar stable cobrindo o clock pulse (setup/hold to ICG). Cite um risco de glitch no enable, e um par de STA checks para integrated clock gates.",
-
   "prac.single_cycle_rf": "Num CPU single-cycle, por que o register file deve suportar write after read da same-instruction?",
   "prac.load_use": "Por que um hazard load-use precisa de stall mesmo com forwarding present?",
   "prac.branch_flush": "Que ação de pipeline descarta instruções younger após um branch mispredict?",
@@ -1614,7 +1342,6 @@ const PT: Record<string, string> = {
   "prac.pst": "Que tabela UPF lista combinações legais ON/OFF/RET across domains?",
   "prac.half_cycle": "Que path class faz launch e capture em opposite clock edges?",
   "prac.icg_enable": "Por que um clock-gate enable deve estar stable em torno do pulso ativo do clock?",
-
   "hold.path.dfe01": "HELD-OUT (DFE): Decision-feedback equalization cancela post-cursor ISI usando decisions anteriores. Cite um risco de error-propagation, e uma razão de DFE combinar com CTLE/FFE.",
   "hold.path.ffe01": "HELD-OUT (FFE): Taps feed-forward TX/RX pré-distorcem o waveform para lutar contra channel loss. Cite um papel de tap pre-cursor vs post-cursor, e um custo de peak-power de strong emphasis.",
   "hold.path.prbs01": "HELD-OUT (PRBS/BERT): Pseudo-random bit sequences stressam equalizers; BERTs contam errors over time. Cite um tradeoff de PRBS length, e uma razão de long runs importarem para DFE training.",
@@ -1622,7 +1349,6 @@ const PT: Record<string, string> = {
   "hold.path.z0imp01": "HELD-OUT (controlled impedance): Trace geometry mira Z0 (muitas vezes 50/100Ω diff) para limitar reflections. Cite um knob de geometry (w/h/spacing), e um risco de discontinuity stub/via.",
   "hold.path.pciegen01": "HELD-OUT (PCIe gens): Cada generation sobe GT/s e complexidade de EQ (CTLE/DFE/FEC). Cite um papel de LTSSM link-training, e uma razão de retimers aparecerem em long channels.",
   "hold.path.nvmesq01": "HELD-OUT (NVMe queues): Submission/completion queues na host memory são acionadas via doorbells over PCIe. Cite um ganho de parallelism de many queues, e uma concern de DMA/coherency.",
-
   "prac.mux_tree": "Como um wide mux pode ser montado de muxes 2:1, e o que cresce com select width?",
   "prac.priority_enc": "O que um priority encoder outputa quando multiple request inputs estão high?",
   "prac.decoder_oh": "Quantos outputs um binary decoder n-to-2^n ativa para one legal code?",
@@ -1637,7 +1363,6 @@ const PT: Record<string, string> = {
   "prac.pll_lock": "Que loop locks an on-chip oscillator phase to a reference clock?",
   "prac.ber": "Que rate metric counts bit errors over transmitted bits on a link?",
   "prac.z0": "Que characteristic impedance target limits reflections on PCB traces?",
-
   "prac.direct_mapped": "Por que dois addresses que mapeiam para o mesmo conjunto podem thrash num cache direct-mapped?",
   "prac.three_cs": "Nomeie as três classes clássicas de cache miss e um fix para conflict misses.",
   "prac.mesi_m": "Em MESI, o que um cache deve fazer before another core reads a line in Modified?",
@@ -1666,7 +1391,6 @@ const PT: Record<string, string> = {
   "prac.mdp_store_set": "Que predictor estilo tabela adivinha whether a load depends on an earlier store?",
   "prac.free_list_stall": "Por que uma free list de physical-register vazia stalla rename?",
   "prac.bypass_raw": "Como uma bypass network corta RAW stalls before register writeback?",
-
   "hold.path.uop02": "HELD-OUT (µop cache/trace): Cachear µops decoded pode pular o frontend legacy. Cite um ganho de bandwidth em hot loops, e uma razão de capacity/aliasing ainda importar.",
   "hold.path.testpt01": "HELD-OUT (test points): Control/observe points sobem ATPG coverage em hard faults. Cite um insert de observability, e um custo de area/timing de too many test points.",
   "hold.path.pdfault01": "HELD-OUT (path-delay faults): Um path específico deve cumprir um delay bound sob um two-vector test. Cite uma diferença de transition faults, e uma razão de robust tests serem hard.",
@@ -1674,7 +1398,6 @@ const PT: Record<string, string> = {
   "hold.path.cellaw02": "HELD-OUT (cell-aware volume): Modelos de defect de library explodem pattern count. Cite uma classe de defect inside a standard cell, e uma razão de pattern compression ainda importar.",
   "hold.path.ocv02": "HELD-OUT (AOCV/POCV): Advanced OCV derates variam por path depth/stage count; parametric OCV usa stats. Cite um corte de pessimism vs flat OCV, e uma need de library/characterization.",
   "hold.path.mcp02": "HELD-OUT (MCP hold relationship): Setup pode ser N cycles while hold often stays single-cycle unless adjusted. Cite um sintoma de wrong-MCP, e um check pair to review com design.",
-
   "prac.setup_slack": "O que negative setup slack significa para um timing path?",
   "prac.hold_slack": "O que negative hold slack significa right after a clock edge?",
   "prac.skew_launch": "Como clock skew between launch and capture flops pode doer setup?",
@@ -1694,7 +1417,6 @@ const PT: Record<string, string> = {
   "prac.uop_cache": "Que cache de decoded micro-ops pode bypass the legacy decode frontend?",
   "prac.test_point": "Que insert DFT sobe observability of a hard-to-see internal node?",
   "prac.path_delay_fault": "Que delay fault model mira a specific structural path meeting a bound?",
-
   "hold.path.emib01": "HELD-OUT (EMIB/embedded bridge): Small silicon bridges under package connect adjacent dies without a full interposer. Cite um density win vs organic package, e um risco thermal/assembly.",
   "hold.path.foveros01": "HELD-OUT (Foveros 3D): Face-to-face stacking com TSVs/micro-bumps stacks logic tiers. Cite um ganho de bandwidth/area, e um desafio de power-delivery ou yield.",
   "hold.path.voq01": "HELD-OUT (VOQ): Virtual output queues per destination cortam HOL blocking em input-buffered switches. Cite um memory cost, e um scheduling benefit.",
@@ -1708,7 +1430,6 @@ const PT: Record<string, string> = {
   "hold.path.ccix01": "HELD-OUT (CCIX): Cache-coherent interconnect para accelerators over PCIe-like links. Cite um coherence goal vs plain DMA, e uma razão de CXL later dominated mindshare.",
   "hold.path.rvv02": "HELD-OUT (RVV strip-mining): Vector length agnostic code loops com vsetvl. Cite um portability win vs fixed SIMD width, e uma razão de tail/mask handling still matters.",
   "hold.path.npu01": "HELD-OUT (NPU/TPU-class): Dataflow engines favor matrix/tensor ops over general ILP. Cite um data-reuse advantage of systolic arrays, e um host-offload interface concern.",
-
   "prac.isa_vs_uarch": "Qual a diferença entre um contrato ISA e uma implementação de microarquitetura?",
   "prac.endian": "O que little-endian significa para o endereço do byte menos significativo de um inteiro multi-byte?",
   "prac.abi_call": "Cite uma regra de calling-convention que uma ABI deve definir além do encoding da ISA.",
@@ -1727,7 +1448,6 @@ const PT: Record<string, string> = {
   "prac.atomic_rmw": "Por que um compare-and-swap must appear atomic to other cores?",
   "prac.fence_order": "Que memory-ordering problem fences/barriers constrain across cores?",
   "prac.boot_reset": "O que o reset must initialize before the first instruction fetch is meaningful?",
-
   "hold.path.mesif01": "HELD-OUT (MESIF): Forward state deixa um sharer responder snoop para cortar memory hops. Cite como F difere de plain Shared, e uma razão de clean owners still matter.",
   "hold.path.cxlmem01": "HELD-OUT (CXL.mem): Host CPUs podem cache-map device-attached memory com opções de coherence. Cite um tradeoff latency/bandwidth vs local DRAM, e uma preocupação NUMA-like software-visible.",
   "hold.path.trr01": "HELD-OUT (TRR / Rowhammer mitigations): Target row refresh tenta refresh neighbors of hot rows. Cite uma pressão de attack that still challenges TRR, e um papel complementar de ECC/scrub.",
@@ -1740,7 +1460,6 @@ const PT: Record<string, string> = {
   "hold.path.ghdl01": "HELD-OUT (GHDL/NVC): Simulação VHDL open (e synthesis paths via yosys plugins em alguns flows). Cite um use case VHDL-centric, e uma need de interoperability com Verilog TB.",
   "hold.path.ihp01": "HELD-OUT (IHP open PDK): PDK open SG13G2-class BiCMOS/RF expande opções acadêmicas de tapeout. Cite uma diferença vs pure CMOS MCU PDKs, e um open-tool flow still required.",
   "hold.path.xschem01": "HELD-OUT (Xschem+ngspice): Flows schematic-driven analog/mixed pair com open SPICE. Cite um role beside digital PnR, e uma skill de netlist/sim loop students need.",
-
   "prac.mesif_fwd": "Que extra job a cache MESIF Forward pode fazer num snoop versus plain Shared?",
   "prac.cxl_mem": "Que modelo de memory expansion deixa o host fazer cache de device-attached memory over CXL?",
   "prac.trr": "Que mitigação de Rowhammer faz refresh dos neighbors of aggressively activated rows?",
@@ -1759,7 +1478,6 @@ const PT: Record<string, string> = {
   "prac.ghdl": "Nomeie um open-source VHDL simulator used in academic flows.",
   "prac.xschem": "Que open schematic tool is often paired com ngspice para analog/mixed labs?",
   "prac.ihp_pdk": "O que um open BiCMOS/RF PDK such as IHP adds beyond pure digital CMOS PDKs?",
-
   "hold.path.axil01": "HELD-OUT (AXI4-Lite): AXI simplificado para register files drops bursts/IDs. Cite uma signal class still required, e uma razão de full AXI still wins para bulk DMA.",
   "hold.path.backpres01": "HELD-OUT (backpressure): Ready/valid ou credits param overrun when sinks stall. Cite uma falha de design FIFO-less incorreto, e um latency cost of deep elastic buffers.",
   "hold.path.qspi01": "HELD-OUT (QSPI/OSPI): Quad/octal SPI multiplica data pins para flash bandwidth. Cite um tradeoff pin/throughput vs classic SPI, e um use case XIP.",
@@ -1769,7 +1487,6 @@ const PT: Record<string, string> = {
   "hold.path.rgmii01": "HELD-OUT (RGMII): Interface paralela reduced-gigabit MAC–PHY com DDR data. Cite um pin-count win vs GMII, e um timing skew risk on the board.",
   "hold.path.swd01": "HELD-OUT (SWD): Serial wire debug reduz JTAG pins para Cortex-class MCUs. Cite um pin advantage, e uma capability still needed para boundary scan vs SWD.",
   "hold.path.fec02": "HELD-OUT (FEC vs BER): Forward error correction troca latency/power por usable BER on harsh links. Cite uma ideia de code family, e uma razão de some control paths stay uncorrected or lightly protected.",
-
   "prac.axi_lite": "O que AXI4-Lite remove em relação ao AXI completo e ainda mantém MMIO de registradores viável?",
   "prac.ace_snoop": "Que tráfego extra lado snoop o ACE adiciona para masters com cache ficarem coerentes?",
   "prac.chi_home": "Por que um home node CHI importa para rastrear ownership de linhas em escala?",
@@ -1784,7 +1501,6 @@ const PT: Record<string, string> = {
   "prac.fec_ber": "O que FEC troca para improve effective BER on a noisy high-speed link?",
   "prac.skid_buf": "Por que um skid buffer ajuda when ready falls late in a ready/valid pipeline?",
   "prac.elastic": "Que rate mismatch problem elastic buffers absorb in link designs?",
-
   "prac.dont_care_kmap": "Como células don't-care podem enlarge prime implicants on a K-map without changing on-set care minterms?",
   "prac.mux_logic": "Como um mux can implement an arbitrary Boolean function of its select lines?",
   "prac.decoder_en": "O que um pino enable de decoder buys you when cascading into larger one-hot spaces?",
@@ -1799,7 +1515,6 @@ const PT: Record<string, string> = {
   "prac.param_overflow": "O que dá errado if a parameterized adder width is narrower than the values it must hold?",
   "prac.case_full": "Por que um case always_comb combinacional should include a default or be full/parallel-case clean?",
   "prac.synth_loop": "Que risco de synthesis aparece if a for-loop bound is not static/elaboration-time constant?",
-
   "hold.path.occ01": "HELD-OUT (OCC): On-chip clock controller alterna between shift and capture clocks para at-speed test. Cite uma razão de PLL/internal clocks at capture, e um hazard if OCC is mis-sequenced.",
   "hold.path.ijtag02": "HELD-OUT (IEEE 1687 IJTAG): Instrument access networks retargetam tests to embedded instruments. Cite uma diferença vs plain 1149.1 boundary scan, e um retargeting benefit.",
   "hold.path.ieee1500": "HELD-OUT (IEEE 1500): Core wrappers standardizam test access para SoC blocks. Cite uma ideia de wrapper serial/parallel port, e uma razão de hierarchical SoC test needs wrappers.",
@@ -1809,7 +1524,6 @@ const PT: Record<string, string> = {
   "hold.path.aging01": "HELD-OUT (device aging): NBTI/HCI deslocam thresholds and mobility over lifetime. Cite uma system-level margin response, e uma razão de mission-profile matters in reliability signoff.",
   "hold.path.slm01": "HELD-OUT (silicon lifecycle management): Monitores in-field + dados IJTAG/MBIST track health after tapeout. Cite um in-field use (fail prediction), e uma data/security concern.",
   "hold.path.cpf01": "HELD-OUT (CPF vs UPF): CPF antigo e IEEE 1801 UPF both capture power intent. Cite uma razão de flows standardized on UPF/1801, e um artifact still verified (isolation/retention).",
-
   "prac.axis_stream": "Como AXI-Stream difere do AXI memory-mapped no tratamento de endereço?",
   "prac.occ": "Que controller alterna clocks between scan shift and at-speed capture?",
   "prac.ieee1500": "Que padrão de wrapper dá a each SoC core a consistent test access interface?",
@@ -1822,7 +1536,6 @@ const PT: Record<string, string> = {
   "prac.capture_at_speed": "Por que transition-fault capture often uses functional/PLL clocks rather than slow scan clocks?",
   "prac.iso_clamp": "O que um isolation clamp faz when the driving power domain is off?",
   "prac.ret_save": "Que sequência save/restore retention registers need across power-gating?",
-
   "hold.path.rmo01": "HELD-OUT (RMO/weak models): Modelos relaxed reorder loads/stores more aggressively than TSO. Cite um software cost (fences/atomics), e um hardware win (bandwidth/ILP).",
   "hold.path.mob01": "HELD-OUT (memory order buffer / LSQ): Rastreia loads/stores in-flight para forwarding and violation checks. Cite um store-to-load forward case, e um nuke/replay cause on order violation.",
   "hold.path.llsc02": "HELD-OUT (LR/SC vs CAS): Load-reserved/store-conditional can implement lock-free updates without a wide CAS. Cite um spurious-fail cause, e um progress concern versus strong CAS loops.",
@@ -1832,7 +1545,6 @@ const PT: Record<string, string> = {
   "hold.path.meltdown01": "HELD-OUT (Meltdown-class): Speculative permission bypass can touch kernel data before fault squashes architecturally. Cite um microarchitectural residue (cache), e uma OS/hardware mitigation family.",
   "hold.path.retpoline01": "HELD-OUT (retpoline/IBRS-class): Indirect-branch speculation barriers slow Spectre v2 gadgets. Cite um performance cost, e uma razão de hardware IBT/CET later complements software mitigations.",
   "hold.path.smt02": "HELD-OUT (SMT contention): Sibling threads share execution ports, ROB capacity, and caches. Cite um throughput win on mixed workloads, e uma isolation/side-channel concern.",
-
   "prac.tso": "Que relaxation de store-order o TSO permite compared com sequential consistency?",
   "prac.rmo": "Por que modelos weak/RMO usually need more explicit fences in concurrent software?",
   "prac.mob_lsq": "Que structure in-flight rastreia loads/stores para forwarding and order checks?",
@@ -1844,18 +1556,15 @@ const PT: Record<string, string> = {
   "prac.cet_ibt": "O que CET/IBT rastreiam to harden control-flow integrity in hardware?",
   "prac.stlf_fail": "Quando store-to-load forwarding fails and force a pipeline replay?",
   "prac.fence_why": "Que programmer-visible guarantee memory fences restore on weak hardware?",
-
   "hold.path.adaptroute01": "HELD-OUT (adaptive routing): Paths may change com congestion while avoiding deadlock. Cite um throughput win vs pure DOR, e um deadlock-avoidance constraint still required.",
   "hold.path.dllp01": "HELD-OUT (PCIe DLLP): Data link layer packets carregam ACK/NAK and flow control, not transaction payloads. Cite um DLLP job, e uma razão de TLPs still need link-layer reliability.",
   "hold.path.e2ecredit01": "HELD-OUT (end-to-end credits): Credits rastreiam buffer occupancy across a hop or virtual channel. Cite um overrun prevented, e uma razão de credit return latency shapes throughput.",
   "hold.path.scratchpad01": "HELD-OUT (scratchpad/TCM): Software-managed local memories skip tag lookups of hardware caches. Cite um predictability win, e um programmer burden versus automatic caches.",
-
   "prac.adaptive_route": "Que deadlock risk adaptive NoC routing still must avoid while chasing free VCs?",
   "prac.dllp": "Que camada PCIe usa DLLPs para ACK/NAK and flow control separate de TLPs?",
   "prac.e2e_credit": "Por que credit-return latency limita throughput even when peak link rate is high?",
   "prac.scratchpad": "Como um scratchpad software-managed difere de um automatic hardware cache?",
   "prac.vc_hol": "Como virtual channels reduzem head-of-line blocking at a NoC router input?",
-
   "hold.path.rstsync01": "HELD-OUT (reset synchronizer): Async assert / sync deassert evita recovery/removal issues on release. Cite uma ideia de two-flop reset release, e uma razão de async assert still is used.",
   "hold.path.glitchmux01": "HELD-OUT (glitch-free clock mux): Switching clocks without a glitch-free mux can pulse a runt clock. Cite uma safe switch condition, e um failure mode of a plain data mux on clocks.",
   "hold.path.usefulskew01": "HELD-OUT (useful skew): Intentionally delaying capture or launching clocks can fix setup/hold. Cite uma setup borrow idea, e um hold risk if skew is overdone.",
@@ -1864,7 +1573,6 @@ const PT: Record<string, string> = {
   "hold.path.emir02": "HELD-OUT (EM/IR signoff): Electromigration limits current density; IR drop steals voltage margin. Cite um reliability fail mode, e um timing impact of excessive IR drop.",
   "hold.path.xtalk02": "HELD-OUT (SI crosstalk delta delay): Aggressor switching can speed or slow a victim net. Cite uma timing windowing idea, e um physical fix (spacing/shielding).",
   "hold.path.cdc_fifo02": "HELD-OUT (async FIFO hardens): Gray pointers + multi-flop sync close most CDC cases para buses. Cite uma remaining full/empty race to reason about, e uma razão de data is not gray-coded word-wise.",
-
   "prac.rst_sync": "Por que async-assert / sync-deassert é uma estratégia comum de release de reset?",
   "prac.glitch_clk_mux": "O que dá errado se um mux de dados comum alterna entre dois clocks?",
   "prac.recovery": "O que um check de recovery verifica sobre o release de reset async versus o clock?",
@@ -1872,7 +1580,6 @@ const PT: Record<string, string> = {
   "prac.xtalk_delay": "Como a comutação de um net agressor pode mudar o delay de um net vítima?",
   "prac.async_fifo_gray": "Por que ponteiros de async FIFO costumam ser Gray-coded entre domínios de clock?",
   "prac.thermal_corner": "Por que bibliotecas de timing incluem corners quentes e frios de temperatura?",
-
   "hold.path.sv3901": "HELD-OUT (Sv39): Three-level virtual pages com 39-bit VA. Cite uma implication TLB/page-walk, e uma razão de ASID fields matter para context switch cost.",
   "hold.path.bitmanip01": "HELD-OUT (Zba/Zbb bitmanip): Extensões de bit-manipulation aceleram addressing and bit ops without full vectors. Cite um addressing win (shNadd), e uma software portability concern.",
   "hold.path.rocc02": "HELD-OUT (custom/RoCC-class accelerators): Coprocessors tightly coupled share the core's memory path. Cite um latency win vs PCIe offload, e um ISA/decoding integration cost.",
@@ -1881,7 +1588,6 @@ const PT: Record<string, string> = {
   "hold.path.coresight01": "HELD-OUT (CoreSight-class trace): Embedded trace funnels PC/data streams off-chip or to buffers. Cite um bandwidth problem, e um use in post-silicon bring-up.",
   "hold.path.devicetree01": "HELD-OUT (device tree): Hardware description blobs tell the OS about MMIO, interrupts, and clocks. Cite um boot-time consumer, e uma razão de discovery beats hard-coded addresses.",
   "hold.path.hyp01": "HELD-OUT (H-extension / two-stage translate): Hypervisor mode adds VS-stage translation under G-stage. Cite um isolation win para guests, e um TLB cost of two-stage walks.",
-
   "prac.sv39": "Quantos níveis de page table o Sv39 usa para um VA de 39 bits?",
   "prac.bitmanip": "Que classe de operações as extensões Zba/Zbb aceleram sem unidade vetorial?",
   "prac.rocc": "Qual é um benefício de um acelerador custom tightly coupled versus uma placa PCIe?",
@@ -1895,7 +1601,6 @@ const PT: Record<string, string> = {
   "prac.vc_credit": "Como créditos por VC impedem uma classe de tráfego de overrun nos buffers de outra?",
   "prac.tlp_vs_dllp": "Qual é um papel dos TLPs PCIe que os DLLPs não carregam?",
   "prac.priority_arb": "Que risco de starvation aparece se o switch sempre atende a entrada de maior prioridade?",
-
   "hold.path.lut02": "HELD-OUT (FPGA LUT mapping): K-input LUTs cover SOP cubes; packing and fracturable LUTs change utilization. Cite uma razão de two small functions share one LUT, e um timing cost of poor packing.",
   "hold.path.bram02": "HELD-OUT (Block RAM inference): Width/depth cascading and dual-port modes map to BRAM tiles. Cite um inference style pitfall (asynchronous read), e uma razão de byte-enables matter.",
   "hold.path.dsp01": "HELD-OUT (DSP slices): Hard multipliers/accumulators beat soft logic para MAC chains. Cite uma pipeline register reason inside DSP, e uma quantization/overflow concern.",
@@ -1906,7 +1611,6 @@ const PT: Record<string, string> = {
   "hold.path.efuse01": "HELD-OUT (eFuse/OTP): One-time programmable bits store keys, trimming, and configuration. Cite uma irreversibility property, e uma secure-provisioning concern.",
   "hold.path.secboot01": "HELD-OUT (secure boot / root of trust): ROM verifies signed images before handoff. Cite um cryptographic check, e uma razão de the first immutable stage matters.",
   "hold.path.faultinj01": "HELD-OUT (fault injection): Clock/voltage glitches can skip checks in secure engines. Cite uma countermeasure class (redundancy/sensors), e um verification mindset beyond functional tests.",
-
   "prac.lut_pack": "Por que duas funções lógicas pequenas podem ser empacotadas numa única LUT de FPGA?",
   "prac.bram_infer": "Que estilo de código costuma impedir as tools de inferir block RAM?",
   "prac.dsp_mac": "Por que DSP slices de FPGA vencem a fabric de LUTs em cadeias longas de MAC?",
@@ -1922,7 +1626,6 @@ const PT: Record<string, string> = {
   "prac.useful_skew2": "Quando atrasar o capture clock pode corrigir setup without a logic change?",
   "prac.ssc_margin": "Por que as margens de STA devem considerar a modulação spread-spectrum do clock?",
   "prac.ir_drop_setup": "Como IR drop na power grid pode piorar setup num critical path?",
-
   "hold.path.clflush01": "HELD-OUT (CLFLUSH/CLWB): Software can write back/invalidate lines para persistence or I/O coherency. Cite uma diferença between flush and write-back-without-invalidate, e um ordering fence still required para durability.",
   "hold.path.nontemp01": "HELD-OUT (non-temporal stores): Streaming stores bypass or minimize cache pollution. Cite um bandwidth win para large copies, e um coherency/visibility caveat.",
   "hold.path.snoopfilt01": "HELD-OUT (snoop filter): A filter tracks which lines a cache might hold to cut broadcast snoops. Cite um false-positive cost, e um scalability win versus pure broadcast.",
@@ -1932,7 +1635,6 @@ const PT: Record<string, string> = {
   "hold.path.sevtdx01": "HELD-OUT (SEV/TDX-class VM isolation): Memory encryption and attestation protect guests de a malicious host. Cite um threat model shift vs ordinary VMs, e um performance cost class.",
   "hold.path.spdm01": "HELD-OUT (SPDM/IDE-class link security): Device authentication and optional traffic encryption on PCIe/CXL-class links. Cite um spoofing threat it addresses, e um handshake/latency cost.",
   "hold.path.homeagent01": "HELD-OUT (home agent / CHA-class): A home rastreia ownership e completa transações coerentes para um address slice. Cite um directory-like duty, e uma razão de slicing homes aids mesh scale.",
-
   "prac.clflush": "O que uma instrução de flush de cache line força para uma linha dirty?",
   "prac.clwb": "Como write-back-without-invalidate ajuda programação de persistent memory?",
   "prac.nontemporal": "Por que non-temporal stores reduzem poluição de cache em cópias streaming enormes?",
@@ -1944,7 +1646,6 @@ const PT: Record<string, string> = {
   "prac.sev_tdx": "Que proteção extra VMs classe SEV/TDX claim against a malicious hypervisor/host?",
   "prac.spdm": "Que problema de spoofing a autenticação de device num link (classe SPDM) address?",
   "prac.persist_fence": "Por que stores para persistent memory must be fenced/flushed before a commit is durable?",
-
   "hold.path.sram6t01": "HELD-OUT (6T SRAM): Cross-coupled inverters + access FETs store a bit. Cite uma tensão read-stability vs write-ability, e uma razão de bitline precharge matters.",
   "hold.path.snm01": "HELD-OUT (SNM): Static noise margin quantifies how much noise a cell tolerates before flipping. Cite uma butterfly-curve idea, e um read-upset risk when access devices are strong.",
   "hold.path.sram8t01": "HELD-OUT (8T/decoupled read): Separate read port improves read stability versus 6T. Cite um area cost, e um use in register files or low-voltage caches.",
@@ -1955,7 +1656,6 @@ const PT: Record<string, string> = {
   "hold.path.d2d02": "HELD-OUT (D2D PHY training): Die-to-die links train equalization and alignment like serial PHYs at short reach. Cite um training goal, e uma razão de BER targets still matter on-package.",
   "hold.path.gddr701": "HELD-OUT (GDDR7-class): Graphics DRAMs push very high pin bandwidth com PAM-like signaling generations. Cite um bandwidth-per-pin goal, e um power/thermal packaging constraint.",
   "hold.path.secdec01": "HELD-OUT (SECDED): Single-error correct, double-error detect codes protect DRAM/cache lines. Cite uma syndrome idea, e uma razão de silent double errors are worse than detected uncorrectable.",
-
   "prac.sram6t": "Que seis transistors formam a topologia clássica da bitcell SRAM?",
   "prac.snm": "O que a static noise margin mede para uma célula SRAM?",
   "prac.sram8t": "Por que adicionar um read port decoupled numa célula 8T versus 6T?",
@@ -1969,7 +1669,6 @@ const PT: Record<string, string> = {
   "prac.overflow_signed": "Quando a adição em complemento de dois overflow mesmo com carry-out 0?",
   "prac.latch_infer": "Que padrão de assignment incompleto infere latch em always combinacional?",
   "prac.x_prop": "Por que a propagação de X pode esconder bugs se mal modelada na sim?",
-
   "hold.path.tomasulo02": "HELD-OUT (Tomasulo tags): Reservation stations track operand readiness by tag, not architectural names. Cite um WAR/WAW win, e um broadcast/CDB bottleneck.",
   "hold.path.physreg01": "HELD-OUT (physical register file): Rename maps arch regs to a larger PRF; free list recycles at retire. Cite uma squash recovery need, e uma razão de PRF ports are expensive.",
   "hold.path.issueq01": "HELD-OUT (issue queue): Wakeup matches tags; select picks ready ops under port limits. Cite uma age/priority policy, e uma razão de a full IQ stalls dispatch.",
@@ -1979,7 +1678,6 @@ const PT: Record<string, string> = {
   "hold.path.clint02": "HELD-OUT (CLINT timer/IPI): Core-local interruptor provides timer and software interrupts. Cite um mtimecmp use, e um multi-hart IPI role.",
   "hold.path.vectirq01": "HELD-OUT (vectored interrupts): Hardware vectors to per-cause entries instead of one shared handler prologue. Cite um latency win, e um table-size software cost.",
   "hold.path.amo01": "HELD-OUT (AMOs): Atomic memory operations perform RMW in the memory system. Cite um lock-free use, e uma razão de AMOs still need a coherent interconnect path.",
-
   "prac.tomasulo_tag": "O que uma reservation station Tomasulo casa para saber que um operando está pronto?",
   "prac.prf": "Por que um physical register file é maior que o conjunto de registradores arquiteturais?",
   "prac.issue_select": "Que dois passos transformam uma op em espera numa op em execução numa issue queue?",
@@ -1989,7 +1687,6 @@ const PT: Record<string, string> = {
   "prac.amo": "Que propriedade read-modify-write um AMO deve apresentar a outros agentes?",
   "prac.ipi": "Para que se usa um IPI entre harts num sistema multi-core?",
   "prac.cdb": "Que barramento compartilhado de resultado os Tomasulo clássicos usavam para broadcast de completions?",
-
   "hold.path.htree01": "HELD-OUT (H-tree/mesh clocks): Balanced trees equalize insertion delay; meshes average skew. Cite um skew win of H-trees, e um power/route cost of dense meshes.",
   "hold.path.dll01": "HELD-OUT (DLL deskew): Delay-locked loops align edges without multiplying frequency like a PLL. Cite um deskew use, e uma diferença versus a multiplying PLL.",
   "hold.path.fracpll01": "HELD-OUT (frac-N PLL): Fractional-N synthesis hits fine frequency grids at a spur/jitter cost. Cite um frequency-flexibility win, e uma spectral purity concern.",
@@ -2002,7 +1699,6 @@ const PT: Record<string, string> = {
   "hold.path.liveness01": "HELD-OUT (liveness/fairness): Eventually properties need fairness assumptions or they false-fail. Cite um grant-eventually example, e um unfair scheduler counterexample shape.",
   "hold.path.icg02": "HELD-OUT (integrated clock gating cell): Latch+AND style ICGs freeze clocks glitch-free when enable is stable. Cite um enable-timing requirement, e um power win versus datapath mux gating.",
   "hold.path.jitterbud01": "HELD-OUT (jitter budget): Period jitter eats setup margin; allocation spans PLL, supply, and SI. Cite um budget line item, e um measurement vs model mismatch risk.",
-
   "prac.htree": "Que forma de distribuição de clock equaliza o atraso de inserção com ramos espelhados?",
   "prac.dll": "Como um DLL faz deskew de clocks de forma diferente de um PLL que multiplica frequência?",
   "prac.frac_pll": "Que custo de spur/jitter vem com passos finos de frequência de um PLL fractional-N?",
@@ -2018,7 +1714,6 @@ const PT: Record<string, string> = {
   "prac.clock_mesh": "Como um clock mesh pode reduzir skew local versus uma árvore pura, com custo de potência?",
   "prac.false_path_doc": "Que documentação deve acompanhar cada set_false_path no signoff?",
   "prac.mode_sta": "Por que rodar STA em múltiplos modes funcionais e de teste em vez de um default só?",
-
   "hold.path.8b10b01": "HELD-OUT (8b/10b): Maps bytes to 10-bit symbols para DC balance and comma alignment. Cite um disparity/run-length win, e um bandwidth overhead cost versus raw 8-bit.",
   "hold.path.64b66b01": "HELD-OUT (64b/66b): Low-overhead block coding com sync headers replaces heavy 8b/10b on fast Ethernet-class links. Cite um overhead win, e um scrambler role para transitions.",
   "hold.path.scrambl01": "HELD-OUT (scrambling): Self-synchronous or additive scramblers whiten long runs para CDR. Cite um transition-density win, e um error-propagation caveat of self-synchronous designs.",
@@ -2030,7 +1725,6 @@ const PT: Record<string, string> = {
   "hold.path.ats01": "HELD-OUT (ATS/PRI): Address Translation Services let devices cache IOMMU translations; page request interface handles faults. Cite um latency win, e uma security reason the IOMMU remains the authority.",
   "hold.path.pasid01": "HELD-OUT (PASID): Process Address Space IDs tag DMA com multiple application contexts behind one device. Cite um shared-virtual-memory use, e um isolation requirement in the IOMMU.",
   "hold.path.flitcrc01": "HELD-OUT (flit CRC/retry): NoC/link layers protect flits and replay on error. Cite um end-to-end vs hop-by-hop choice, e um latency cost of store-and-forward retry buffers.",
-
   "prac.8b10b": "Por que o 8b/10b expande cada byte se o payload é só 8 bits?",
   "prac.64b66b": "Que vantagem de overhead o 64b/66b tem sobre o 8b/10b em links de alta velocidade?",
   "prac.scrambler": "Como o scrambling ajuda um CDR a travar em longas sequências de bits idênticos?",
@@ -2045,7 +1739,6 @@ const PT: Record<string, string> = {
   "prac.comma": "Que marco de alinhamento as commas 8b/10b fornecem a um receptor?",
   "prac.drr": "Que ideia de deficit deixa o DRR aproximar compartilhamento justo em bytes entre tamanhos de packet?",
   "prac.ack_nak": "Que par de feedback de link-layer aciona replay buffers em muitos links confiáveis?",
-
   "hold.path.mdp02": "HELD-OUT (memory dependence prediction): Predict whether a load collides com an older store to issue early. Cite um replay/nuke cost on mispredict, e um store-set style idea.",
   "hold.path.loadreplay01": "HELD-OUT (load replay/nuke): Failed store-to-load forward or order violation replays the load pipeline. Cite um common fail cause (size/align), e uma razão de younger dependents also squash.",
   "hold.path.ittage02": "HELD-OUT (ITTAGE): Indirect-target TAGE variants use geometric histories para multi-target branches. Cite um vtable/switch win, e uma razão de capacity still limits accuracy.",
@@ -2053,7 +1746,6 @@ const PT: Record<string, string> = {
   "hold.path.valpred01": "HELD-OUT (value prediction): Speculatively supply a load/ALU result to cut RAW latency. Cite um validation requirement, e uma razão de confidence filtering matters.",
   "hold.path.memdis01": "HELD-OUT (memory disambiguation): Allow loads past unknown older stores when predicted safe. Cite um correctness check at address resolve, e um pipeline action on a bad bet.",
   "hold.path.branchconf01": "HELD-OUT (branch confidence): Low-confidence predictions may take a slower safe path or limit speculation. Cite um energy/recovery win, e um throughput tradeoff.",
-
   "prac.load_replay": "Que ação de pipeline segue um store-to-load forward falho?",
   "prac.move_elim": "Como o register renaming pode eliminar um uop MOV register-to-register?",
   "prac.zero_idiom": "Por que XOR de um registrador consigo mesmo é um idiom especial de zeroing em muitos cores x86?",
@@ -2063,7 +1755,6 @@ const PT: Record<string, string> = {
   "prac.branch_conf": "O que um core pode fazer de diferente numa branch prediction de baixa confiança?",
   "prac.pref_pollute2": "Cite uma métrica que mostra que um prefetcher está thrashing a cache.",
   "prac.btb_miss": "Que penalidade de fetch permanece com direção corretamente prevista se o BTB erra o target?",
-
   "hold.path.skewed01": "HELD-OUT (skewed-associative): Different hash functions per way reduce systematic conflict misses. Cite um conflict win versus standard set-assoc, e um complexity cost at lookup.",
   "hold.path.noninc01": "HELD-OUT (non-inclusive / mostly-exclusive): Outer caches need not contain all inner lines. Cite um capacity win, e um snoop/back-invalidate complexity versus strict inclusivity.",
   "hold.path.sector01": "HELD-OUT (sectored cache): A tag covers multiple sectors com separate valid bits. Cite um tag-area win, e um false-sharing/bandwidth risk when only one sector is hot.",
@@ -2074,7 +1765,6 @@ const PT: Record<string, string> = {
   "hold.path.firsttouch01": "HELD-OUT (first-touch NUMA): Pages bind to the node of the first writer/fault. Cite um locality win, e um pitfall when an init thread touches everything first.",
   "hold.path.writedrain01": "HELD-OUT (write drain / read priority): Controllers drain write queues in bursts so reads are not always blocked. Cite um read-latency win, e um bursty write traffic side-effect.",
   "hold.path.rrip02": "HELD-OUT (RRIP family): Re-reference interval prediction inserts lines as distant unless promoted. Cite um scan-resistance win versus LRU, e uma razão de dynamic policies duel inserts.",
-
   "prac.skewed_assoc": "O que um cache skewed-associative muda por way para combater conflitos?",
   "prac.noninclusive": "Que regra de contenção um outer cache non-inclusive relaxa versus inclusive?",
   "prac.sectored": "Que bits valid extras aparecem quando uma tag cobre múltiplos sectors?",
@@ -2088,7 +1778,6 @@ const PT: Record<string, string> = {
   "prac.karnaugh": "Que regra de adjacência no K-map deixa dois minterms fundirem num implicant maior?",
   "prac.hazard_static0": "Quando um hazard static-0 pode gerar glitch numa rede sum-of-products?",
   "prac.dup_logic": "Por que a síntese pode manter cones lógicos duplicados em vez de sempre fazer CSE?",
-
   "hold.path.srtdiv01": "HELD-OUT (SRT division): Digit recurrence com redundant partial remainders. Cite uma quotient-digit selection idea, e uma razão de higher radix cuts iterations at table cost.",
   "hold.path.ieee75401": "HELD-OUT (IEEE-754 essentials): Formats, rounding modes, NaN/Inf, and signed zero. Cite um default rounding mode, e uma razão de subnormals complicate hardware.",
   "hold.path.subnorm01": "HELD-OUT (subnormals): Gradual underflow fills the gap near zero com leading-zero mantissas. Cite um numerical win, e uma razão de designs trap or flush-to-zero in hot paths.",
@@ -2097,7 +1786,6 @@ const PT: Record<string, string> = {
   "hold.path.fixed01": "HELD-OUT (Q-format fixed-point): Fractional bits are implicit scaling. Cite uma overflow policy (wrap/saturate), e uma razão de alignment shifts matter before add.",
   "hold.path.nrdiv01": "HELD-OUT (Newton–Raphson / Goldschmidt): Iteração multiplicativa refina o reciproco/divisão. Cite uma quadratic convergence idea, e um seed-table role.",
   "hold.path.nanprop01": "HELD-OUT (NaN propagation): Quiet NaNs flow through; signaling NaNs raise invalid. Cite um default quieting behavior, e uma razão de payload/canonical NaN rules matter para reproducibility.",
-
   "prac.booth": "Como a recodificação de Booth reduz o número de partial products?",
   "prac.srt": "Que tipo de algoritmo de divisão seleciona dígitos de quociente a partir de um remainder redundante?",
   "prac.subnormal": "Que problema perto de zero os subnormals suavizam comparado com underflow abrupto?",
@@ -2113,7 +1801,6 @@ const PT: Record<string, string> = {
   "prac.smt_tlb": "Cite um issue de contenção TLB/cache único de siblings SMT.",
   "prac.ld_order": "Que regra de memory model pode forçar um load especulativo a replay em algumas ISAs?",
   "prac.alloc_stall": "Que interface frontend/backend stalla quando rename não obtém um physical register livre?",
-
   "hold.path.maxterm01": "HELD-OUT (maxterms/POS): A maxterm is zero para exactly one input combination. Cite how POS is built de maxterms, e um De Morgan dual to SOP minterms.",
   "hold.path.petrick01": "HELD-OUT (Petrick's method): After essentials, enumerate prime-implicant covers com a Boolean product-of-sums. Cite um use when multiple minimal covers exist, e um cost versus K-maps on many variables.",
   "hold.path.dynhaz01": "HELD-OUT (dynamic hazards): Multiple transitions on one output para um single input change. Cite uma multi-level cause, e uma razão de static hazard covers alone may not fix it.",
@@ -2124,7 +1811,6 @@ const PT: Record<string, string> = {
   "hold.path.wiredor01": "HELD-OUT (wired-OR/open-drain): Multiple open-drain drivers share a pulled-up net. Cite um bus-protocol use, e uma contention rule if a push-pull driver is wrongly attached.",
   "hold.path.delta02": "HELD-OUT (delta cycles): Zero-delay event iterations order same-time updates in event-driven sim. Cite um race they expose, e uma razão de #0 delays are a code smell.",
   "hold.path.fsmenc02": "HELD-OUT (FSM encoding tradeoffs): Binary vs one-hot vs Gray affect area, speed, and glitch. Cite um one-hot decode win, e um binary code density win.",
-
   "prac.petrick": "Quando você precisa do método de Petrick depois de achar essential prime implicants?",
   "prac.dyn_hazard": "Como um dynamic hazard difere de um static-1 hazard na waveform de saída?",
   "prac.contamination": "Que número de min-delay se emparelha com hold time num check de flip-flop?",
@@ -2138,7 +1824,6 @@ const PT: Record<string, string> = {
   "prac.prop_delay": "Que número max-delay de clock-to-Q alimenta a análise de setup no próximo estágio?",
   "prac.skew_hold": "Como skew positivo útil que ajuda setup pode doer hold na mesma borda?",
   "prac.sdc_create_clock": "O que create_clock deve declarar para um primary clock em SDC?",
-
   "hold.path.tgate01": "HELD-OUT (transmission gate): Parallel nMOS/pMOS pass both strong 0 and 1. Cite um full-swing win versus a single nMOS pass transistor, e um enable pairing requirement.",
   "hold.path.passn01": "HELD-OUT (nMOS pass transistor): Passes strong 0 but degraded 1 (Vdd-Vt). Cite um level-restore need, e uma razão de body effect worsens the high level.",
   "hold.path.pseudon01": "HELD-OUT (pseudo-nMOS): Ratioed logic com pMOS load always weakly on. Cite um area/speed win versus complementary CMOS, e um static power cost when the output is low.",
@@ -2149,7 +1834,6 @@ const PT: Record<string, string> = {
   "hold.path.svclking01": "HELD-OUT (clocking block): Samples/drives TB signals at defined clock skews to avoid races. Cite um race it prevents com the DUT, e um input skew versus output skew idea.",
   "hold.path.crv01": "HELD-OUT (constrained-random): Randomize legal stimulus under constraints; coverage guides closing holes. Cite um legal-space win versus pure directed tests, e uma razão de constraints can over-bias.",
   "hold.path.assume01": "HELD-OUT (assume-guarantee): Assumptions constrain the environment; assertions check the DUT. Cite um over-constraining risk, e um composition use across units.",
-
   "prac.tgate": "Por que emparelhar nMOS e pMOS num transmission gate para passagem full-swing?",
   "prac.pass_nmos": "Que tensão um pass transistor nMOS falha em passar com força na saída?",
   "prac.sense_amp": "Que small signal um sense amp de memória amplifica nos bitlines?",
@@ -2162,7 +1846,6 @@ const PT: Record<string, string> = {
   "prac.priority_enc2": "Que saída indica que pelo menos um request está presente num priority encoder?",
   "prac.barrel2": "Como uma árvore de mux logarítmica implementa um shift amount arbitrário num ciclo?",
   "prac.gray_inc": "Por que um contador Gray muda só um bit por passo?",
-
   "prac.inclusive_filter": "Como inclusivity ajuda um outer cache a filtrar snoops para inner caches?",
   "prac.write_allocate2": "O que write-allocate faz num write miss antes de mesclar os dados do store?",
   "prac.no_write_alloc": "Quando no-write-allocate pode ser melhor que write-allocate para streaming stores?",
@@ -2174,7 +1857,6 @@ const PT: Record<string, string> = {
   "prac.ecc_sec_ded": "O que SECDED corrige e o que apenas detecta?",
   "prac.directory_ack": "Por que um protocolo directory pode coletar acks de invalidação antes de completar um write?",
   "prac.false_share2": "Como padding pode separar dois campos quentes em cache lines diferentes?",
-
   "hold.path.scancomp01": "HELD-OUT (scan compression): Decompressor/compactor on-chip corta custo de pinos/tempo de ATE. Cite uma necessidade de X-masking no compactor, e uma razão de o pattern count ainda crescer com o número de cores.",
   "hold.path.mbist02": "HELD-OUT (MBIST repair): Redundancy + BIRA podem remapear rows/cols falhos. Cite uma diferença soft versus hard repair, e uma razão de MBIST at-speed ainda precisar de timing closure no wrapper BIST.",
   "hold.path.pwrint01": "HELD-OUT (power intent UPF): Isolation, level shifters e retention são especificados separados do RTL. Cite um risco de corrupção se isolation faltar num boundary powered-down→on, e um check de consistência sim versus implementation.",
@@ -2185,7 +1867,6 @@ const PT: Record<string, string> = {
   "hold.path.seqitem01": "HELD-OUT (UVM sequence item): Transaction object randomizado e depois driven. Cite um field that belongs no item versus na sequence, e uma razão de do_copy/do_compare para scoreboards.",
   "hold.path.factory01": "HELD-OUT (UVM factory): type_id::create e overrides trocam components without rewriting parents. Cite um uso de override no nível de test, e um pitfall de override after build_phase.",
   "hold.path.cfgdb01": "HELD-OUT (config_db): set/get hierárquico de virtual interfaces e knobs. Cite um risco de wildcard path, e uma razão de a ordem set-before-get importar across phases.",
-
   "prac.x_mask": "Por que valores unknown de scan precisam ser mascarados antes de um signature compactor?",
   "prac.mbist_repair": "O que a BIRA calcula quando o MBIST acha um mapa de falhas reparável?",
   "prac.upf_iso": "Que estratégia UPF impede um bloco desligado de injetar lixo num domínio ligado?",
@@ -2197,7 +1878,6 @@ const PT: Record<string, string> = {
   "prac.irq_nest": "Que estado de hardware deve ser salvo quando um IRQ de prioridade maior preempta um handler?",
   "prac.iommu_map": "Que translation um IOMMU aplica para um endereço DMA de device?",
   "prac.mmio_order": "Por que stores MMIO podem precisar de barriers antes de um doorbell ficar visível ao device?",
-
   "hold.path.rv32i01": "HELD-OUT (RV32I base): Encodings fixos de 32 bits, 32 GPRs (x0 hardwired 0). Cite um benefício de x0, e uma razão de load/store ser a única classe de acesso à memória na ISA base.",
   "hold.path.trap02": "HELD-OUT (RISC-V traps): Exceptions e interrupts vetoram via mtvec com mcause/mepc. Cite uma distinção synchronous versus asynchronous, e uma razão de mepc apontar ao faulting ou next PC dependendo do tipo.",
   "hold.path.lrsc01": "HELD-OUT (LR/SC): Load-reserved/store-conditional implementa updates lock-free. Cite uma causa de invalidate do reservation-set, e um risco de forward-progress sob contenção (livelock).",
@@ -2205,7 +1885,6 @@ const PT: Record<string, string> = {
   "hold.path.cts02": "HELD-OUT (CTS balance): Clock tree synthesis mira skew/latency sob OCV. Cite um useful-skew intencional, e um custo de power de over-buffering da tree.",
   "hold.path.fill01": "HELD-OUT (density fill): Dummy metal/poly atende janelas de densidade CMP. Cite um side effect de timing/parasitic de fill perto de nets sensíveis, e uma razão de foundries mandarem min/max density.",
   "hold.path.ssn01": "HELD-OUT (SSN/ground bounce): Muitos IOs switching compartilham indutância de package. Cite um sintoma de simultaneous-switching noise num pino quiet, e um fix de decap/return-path.",
-
   "prac.rv32i_x0": "Por que o registrador x0 do RISC-V hardwired a zero é útil para codegen?",
   "prac.rvc_size": "Que benefício de code-size os encodings RVC de 16 bits dão em I-caches?",
   "prac.csr_side": "Por que uma instrução de read de CSR ainda pode ter write side effects?",
@@ -2220,7 +1899,6 @@ const PT: Record<string, string> = {
   "prac.ocv_derate": "Contra o que fatores de derate OCV protegem across on-chip variation?",
   "prac.reconvergence": "Por que fanout reconvergente é lugar clássico para análise de glitch/hazard?",
   "prac.clock_gating_lat": "Por que uma integrated clock-gating cell deve dar latch no enable?",
-
   "hold.path.cover01": "HELD-OUT (two-level cover): Prime implicants formam um cover; covers mínimos trocam product count vs literals. Cite um caso de cyclic core que Petrick aborda, e uma heurística que Espresso usa instead of exact minimum.",
   "hold.path.noisem01": "HELD-OUT (noise margins): NML=VIL-VOL e NMH=VOH-VIH quantificam imunidade a ruído DC. Cite uma razão de NML/NMH desiguais ainda funcionarem, e um caso de ruído dinâmico que margens estáticas perdem.",
   "hold.path.disc01": "HELD-OUT (discrete abstraction): Bandas valid/invalid escondem detalhe analógico para Boolean reasoning. Cite um link invalid-band↔metastability, e uma razão de X não ser um third stable rail voltage.",
@@ -2228,7 +1906,6 @@ const PT: Record<string, string> = {
   "hold.path.statemin01": "HELD-OUT (state minimization): Estados equivalentes merge se future outputs batem para all input sequences. Cite uma ideia de partition-refinement, e uma razão de don't-cares complicarem exact minimization.",
   "hold.path.xyroute01": "HELD-OUT (XY routing): Dimension-order routing é deadlock-free em meshes without turns that close cycles. Cite um custo de path-diversity versus adaptive routing, e uma ideia de turn-model that still avoids cycles.",
   "hold.path.graycdc01": "HELD-OUT (Gray CDC pointers): Ponteiros multi-bit de async FIFO cruzam domínios em Gray so only one bit changes. Cite uma razão de binary pointers serem unsafe raw, e uma sutileza full/empty compare after Gray sync.",
-
   "prac.bdd_order": "Por que o tamanho de um BDD pode explodir com uma má variable order?",
   "prac.prime_cover": "O que é um prime implicant num cover SOP de dois níveis?",
   "prac.nml_nmh": "Como NML e NMH são calculados a partir de VIL/VOL e VOH/VIH?",
@@ -2238,7 +1915,6 @@ const PT: Record<string, string> = {
   "prac.virtual_ch": "Como virtual channels reduzem head-of-line blocking num link?",
   "prac.xy_route": "Por que XY dimension-order routing puro é deadlock-free num mesh 2D?",
   "prac.demorgan2": "Como De Morgan reescreve um NAND de somas numa forma produto mais simples?",
-
   "hold.path.clb01": "HELD-OUT (FPGA CLB/slice): LUTs + carry + FFs formam um configurable logic block. Cite uma razão de carry chains vencerem soft adders no fabric, e uma constraint de packing when a design is FF-heavy versus LUT-heavy.",
   "hold.path.bram03": "HELD-OUT (block RAM modes): Simple dual-port versus true dual-port trocam concurrent access. Cite um comportamento collision/read-during-write a especificar, e uma razão de memórias shallow wide queimarem more BRAMs than deep narrow ones.",
   "hold.path.bitstream01": "HELD-OUT (FPGA bitstream): Configuration memory programa LUTs, routes e BRAMs no boot. Cite uma necessidade de power-up em FPGA SRAM volátil, e um risco de segurança de um bitstream unencrypted at rest.",
@@ -2250,7 +1926,6 @@ const PT: Record<string, string> = {
   "hold.path.ila01": "HELD-OUT (on-chip logic analyzer): ILA/VIO capturam nets internas post-place. Cite um tradeoff BRAM/sample-depth, e uma razão de trigger design importar more than dumping every net.",
   "hold.path.timingw01": "HELD-OUT (timing windows): Anotações early/late sob OCV montam janelas setup/hold. Cite um link de clock reconvergence pessimism ao CRPR, e uma razão de IO delays precisarem de board flight-time numbers.",
   "hold.path.fpgaio01": "HELD-OUT (FPGA IO standards): LVCMOS/SSTL/LVDS escolhem voltage, termination e uso diferencial. Cite uma constraint de bank voltage, e uma razão de unterminated high-speed single-ended IO rings.",
-
   "prac.clb_carry": "Por que carry chains de FPGA superam soft LUT adders na largura?",
   "prac.bram_rdw": "Que comportamentos read-during-write você deve especificar para true dual-port BRAM?",
   "prac.bitstream_vol": "Por que uma FPGA SRAM deve recarregar o bitstream após perda de energia?",
@@ -2264,7 +1939,6 @@ const PT: Record<string, string> = {
   "prac.period_constraint": "Como uma constraint de clock period define o setup required time entre flops?",
   "prac.data_check": "Quando você usaria set_data_check em vez de um setup flop-to-flop normal?",
   "prac.remove_from": "O que set_max_delay -datapath_only ignora comparado com um full setup check?",
-
   "hold.path.legeff01": "HELD-OUT (logical effort): Stage effort G·H·B e path effort F guiam sizing de gates. Cite um effort unitless de um inverter, e uma razão de branching effort B importar num path com fork.",
   "hold.path.domino02": "HELD-OUT (domino logic): Evaluate dinâmico + estágio estático inversor. Cite uma razão de só lógica non-inverting entrar na árvore dinâmica, e um papel do keeper contra charge sharing/leakage.",
   "hold.path.npdom01": "HELD-OUT (np-domino / zipper): Estágios dinâmicos N e P alternados evitam inverters extras. Cite um tradeoff footed versus footless evaluate, e uma sensitividade a ruído versus static CMOS.",
@@ -2273,7 +1947,6 @@ const PT: Record<string, string> = {
   "hold.path.hazard02": "HELD-OUT (static-1 hazard): Glitch momentâneo em 0 when one product turns off before another turns on covering the same onset. Cite um fix de consensus-term cover, e uma razão de hazards matter para unclocked SR inputs.",
   "hold.path.vmrest01": "HELD-OUT (unity-gain points): VIL/VIH often taken where dVout/dVin = −1 on the VTC. Cite um link desses pontos às noise margins, e uma razão de shallow VTC slope destruir restorative behavior.",
   "hold.path.asyncrace01": "HELD-OUT (async FSM races): Dois state bits mudando juntos can take a wrong intermediate code. Cite uma distinção critical-race versus noncritical-race, e uma mitigação de encoding single-bit-change.",
-
   "prac.domino_keeper": "Que failure modes um weak keeper combate num nó dinâmico domino?",
   "prac.np_domino": "Por que alternar estágios N-dynamic e P-dynamic em np-domino/zipper?",
   "prac.elmore_sum": "Que termos de produto o Elmore delay soma ao longo de um path de árvore RC?",
@@ -2287,7 +1960,6 @@ const PT: Record<string, string> = {
   "prac.dual_fn": "Como se obtém o dual de uma expressão Booleana a partir de +/* e constants?",
   "prac.transfer_char": "Que plot relaciona Vin a Vout no comportamento DC de um único gate?",
   "prac.invalid_region": "Por que saídas lógicas válidas devem evitar a intermediate invalid voltage band?",
-
   "hold.path.rename02": "HELD-OUT (register rename): Mapeia regs arquiteturais para físicos to break WAR/WAW. Cite um papel de RAT/free-list, e uma razão de um branch mispredict must restore the rename map.",
   "hold.path.rob02": "HELD-OUT (reorder buffer commit): Bufferiza resultados until oldest-ready para in-order architected state. Cite um ganho exception/precise-state, e um stall when the head is not yet complete.",
   "hold.path.issuew01": "HELD-OUT (issue width): N-way issue needs N ready ops and N FU ports. Cite um custo de complexidade de select-logic, e uma razão de front-end fetch/decode must match backend issue width.",
@@ -2299,7 +1971,6 @@ const PT: Record<string, string> = {
   "hold.path.asmchart01": "HELD-OUT (ASM charts): State boxes, decision diamonds, and conditional outputs link control to datapath. Cite uma colocação Moore-in-state versus Mealy-on-arc, e uma razão de ASM beats a bare state bubble para RTL handoff.",
   "hold.path.dpathctrl01": "HELD-OUT (datapath+controller split): Controller emits enables/mux selects; datapath holds regs/ALUs. Cite um ganho de testability do split, e um interface contract you must freeze early (ready/valid or start/done).",
   "hold.path.soppos01": "HELD-OUT (SOP vs POS duality): Minterm SOPs and maxterm POSs implement the same f com dual networks. Cite uma ponte De Morgan between them, e uma razão de technology AOI/OAI gates match factored forms.",
-
   "prac.rs_wakeup": "Como uma reservation station sabe que um operando chegou pelo CDB?",
   "prac.rob_commit": "Por que o ROB costuma fazer commit só a partir da entrada head?",
   "prac.issue_width": "Que dois recursos precisam estar livres para issue N-way num ciclo?",
@@ -2313,7 +1984,6 @@ const PT: Record<string, string> = {
   "prac.cdb_broadcast": "Que bus faz broadcast de results e tags para reservation stations à espera?",
   "prac.front_end_width": "Por que a largura de fetch/decode precisa acompanhar a issue width do backend?",
   "prac.predication": "Como predication pode reduzir branches em regiões curtas if-converted?",
-
   "hold.path.mesi02": "HELD-OUT (MESI transitions): Modified/Exclusive/Shared/Invalid track write permission and cleanliness. Cite um path BusRdX/upgrade into M, e uma razão de Silent E→M be allowed without a bus data transfer.",
   "hold.path.moesi02": "HELD-OUT (MOESI Owned): Owned lets a dirty sharer supply data without writing back first. Cite um ganho de bandwidth versus forcing writeback-to-Shared, e um custo de complexidade no probe response path.",
   "hold.path.winv01": "HELD-OUT (write-invalidate vs update): Invalidate sharers on write versus push updates. Cite um ganho de traffic de invalidate para migratory writes, e um caso where update protocols waste less bandwidth.",
@@ -2325,7 +1995,6 @@ const PT: Record<string, string> = {
   "hold.path.bias01": "HELD-OUT (biased exponents): IEEE exponents store E+bias so magnitude compares work as unsigned. Cite um par all-0/all-1 reserved meaning, e uma razão de bias simplifies float sort hardware.",
   "hold.path.secded02": "HELD-OUT (SECDED codes): Extra parity over Hamming distance-3 yields distance-4. Cite um split single-error correct / double-error detect, e uma razão de silent double corruption is worse than a detected scrub.",
   "hold.path.crc02": "HELD-OUT (CRC strength): Polynomial division residual catches burst errors on links. Cite uma razão de CRC is weaker than ECC para random bit flips in DRAM, e uma ideia de implementação hardware LFSR.",
-
   "prac.moesi_o": "O que o estado Owned permite a um dirty sharer fazer num snoop read?",
   "prac.write_inv": "O que um protocolo write-invalidate faz às cópias dos outros caches num store?",
   "prac.dir_scale": "Por que multicores grandes preferem directories a snooping broadcast puro?",
@@ -2337,7 +2006,6 @@ const PT: Record<string, string> = {
   "prac.exclusive_l2": "O que um L2 exclusive evita armazenar que um L2 inclusive mantém?",
   "prac.tlb_asid": "Como uma tag ASID reduz flushes de TLB across process switches?",
   "prac.dirty_bit": "Que bit da page-table registra that a mapped page was written?",
-
   "hold.path.dhaz01": "HELD-OUT (data hazard): RAW true dependence can stall or forward in a pipeline. Cite um caso EX/MEM→EX forward, e um load-use hazard that still needs a bubble.",
   "hold.path.chaz01": "HELD-OUT (control hazard): Branches change the PC after younger fetches. Cite uma política simples predict-not-taken, e um custo de pipeline flush on mispredict.",
   "hold.path.shaz01": "HELD-OUT (structural hazard): Two stages want one memory or FU port. Cite uma mitigação Harvard I/D split, e um stall when a single-port DMEM is used para IF and MEM.",
@@ -2345,7 +2013,6 @@ const PT: Record<string, string> = {
   "hold.path.syncrel01": "HELD-OUT (sync release / async set): Prefer async preset only at POR then sync operation. Cite um timing arc that async resets add to STA, e uma razão de software soft-reset often uses sync clear.",
   "hold.path.essential01": "HELD-OUT (essential prime implicant): A prime that uniquely covers some minterm must appear in every minimal cover. Cite um chart mark that reveals essentials, e um cyclic core case com no essential left.",
   "hold.path.demux01": "HELD-OUT (demux vs decoder): Demux steers one data input to 2^n outputs; decoder activates one-hot de a select. Cite um wiring win of demux para bus fanout, e uma razão de decoder outputs are not data-bearing.",
-
   "prac.data_haz": "Que problema de pipeline uma dependência RAW entre instruções próximas cria?",
   "prac.ctrl_haz": "Que hazard branches não resolvidos criam para o fetch de instruções mais jovens?",
   "prac.struct_haz": "Que hazard aparece quando IF e MEM precisam do mesmo memory port?",
@@ -2354,7 +2021,6 @@ const PT: Record<string, string> = {
   "prac.onehot_ff": "Quantos flip-flops de estado um encoding one-hot puro usa para N estados?",
   "prac.demux": "O que um demultiplexer desvia a partir de uma entrada com base nos bits de select?",
   "prac.reset_fanout": "Por que liberar uma árvore larga de async reset num ciclo ainda pode criar races?",
-
   "hold.path.cla02": "HELD-OUT (CLA generate/propagate): G=ab, P=a⊕b (or a+b) build carry look-ahead. Cite um ganho log-depth versus ripple, e um custo de area/wire de wide CLA trees.",
   "hold.path.lzc01": "HELD-OUT (leading-zero count): Priority encode the top 1 para normalize/shift. Cite um uso FP normalize, e uma ideia tree-reduction versus linear scan.",
   "hold.path.sra01": "HELD-OUT (SRA vs SRL): Arithmetic right shift copies the sign; logical fills zeros. Cite um uso two's-division-by-two de SRA, e um bug if SRL is used on signed values.",
@@ -2364,7 +2030,6 @@ const PT: Record<string, string> = {
   "hold.path.uart02": "HELD-OUT (UART framing): Start/data/parity/stop bits plus baud sampling. Cite uma ideia 16× oversample center-sample, e uma causa de framing-error de baud mismatch.",
   "hold.path.invol01": "HELD-OUT (involution/De Morgan): ¬¬x=x and dualizes AND/OR com complement. Cite um uso bubble-pushing on gate networks, e uma razão de dual forms preserve evaluation.",
   "hold.path.vtc02": "HELD-OUT (VTC regions): Low/transition/high map to valid 0, invalid, valid 1. Cite uma definição switching-threshold near mid-rail, e uma razão de cascaded stages sharpen the effective transfer.",
-
   "prac.cla_gp": "O que generate e propagate significam num bit de carry-lookahead adder?",
   "prac.saturate": "O que saturating add faz em vez de wrapping on overflow?",
   "prac.lzc": "O que um leading-zero counter reporta sobre uma word binária?",
@@ -2378,7 +2043,6 @@ const PT: Record<string, string> = {
   "prac.vtc_region": "Que três regiões de Vin aparecem numa VTC típica de inverter?",
   "prac.mid_threshold": "Aproximadamente onde fica o switching threshold numa VTC de inverter CMOS simétrico?",
   "prac.ripple_vs_cla": "Por que o delay de CLA é less sensitive to bit-width than pure ripple carry?",
-
   "hold.path.jk02": "HELD-OUT (JK toggle): J=K=1 toggles; otherwise set/reset/hold. Cite um uso toggle-counter, e uma razão de edge-triggering avoids the level JK race of the classic latch.",
   "hold.path.lfsr02": "HELD-OUT (LFSR maximal): A primitive polynomial yields period 2^n−1 excluding all-zero. Cite um estilo Fibonacci versus Galois tap, e um lockup risk if the all-zero state is reachable.",
   "hold.path.johnson01": "HELD-OUT (Johnson counter): Inverted serial feedback on a shift register. Cite 2n distinct states de n flops, e uma simplicidade de decoding versus a binary counter.",
@@ -2387,7 +2051,6 @@ const PT: Record<string, string> = {
   "hold.path.gidl01": "HELD-OUT (GIDL): Gate-induced drain leakage rises com high Vdg in off devices. Cite uma preocupação low-power memory, e um knob voltage/oxide that worsens GIDL.",
   "hold.path.hci01": "HELD-OUT (hot-carrier injection): Energetic carriers damage oxide near the drain over life. Cite uma preocupação AC stress versus DC, e uma mitigação length/voltage derating.",
   "hold.path.overlap01": "HELD-OUT (overlapping covers): Shared onset between products can hide static hazards. Cite um intentional overlap that removes a static-1 glitch, e um area cost of adding the consensus term.",
-
   "prac.master_slave": "Como duas latches em série criam um flip-flop edge-triggered?",
   "prac.jk_toggle": "O que um JK flip-flop faz quando J=K=1 na borda ativa?",
   "prac.lfsr_max": "Que período um LFSR maximal-length de n bits pode atingir excluindo all-zero?",
@@ -2404,7 +2067,6 @@ const PT: Record<string, string> = {
   "prac.well_tap": "Por que colocar well/substrate taps frequentes num layout CMOS?",
   "prac.t_ff": "Que único input faz um T flip-flop toggle when asserted?",
   "prac.mealy_overlap": "Por que um sequence detector Mealy pode assertar earlier than a Moore version?",
-
   "hold.path.assoc02": "HELD-OUT (associativity): Direct-mapped vs set-associative vs fully-associative trade conflict misses vs compare cost. Cite um ganho conflict-miss de higher associativity, e um custo tag/comparator area.",
   "hold.path.mshr02": "HELD-OUT (MSHR/nonblocking): Miss status holding registers track outstanding misses so the cache stays lockup-free. Cite um ganho secondary-miss merge, e um structural stall when MSHRs are exhausted.",
   "hold.path.vipt01": "HELD-OUT (VIPT): Virtually indexed, physically tagged L1 overlaps TLB com set index. Cite um risco synonym/alias if index bits leave the page offset, e uma restrição page-coloring or anti-alias.",
@@ -2417,7 +2079,6 @@ const PT: Record<string, string> = {
   "hold.path.ashen01": "HELD-OUT (functional decomposition): Ashenhurst–Curtis style splits f(X,Y)=g(h(X),Y) when the decomposition chart allows. Cite um ganho simple disjoint decomposition para multilevel logic, e uma ideia chart column-compatibility.",
   "hold.path.imptbl01": "HELD-OUT (implication table): Pairwise state compatibility para incomplete machines. Cite uma implied-pair chain that forces incompatibility, e um uso merger-class after the table closes.",
   "hold.path.statdisc01": "HELD-OUT (static discipline): Valid output levels must sit inside receiver valid input levels com margin. Cite um mapping forbidden-zone to the VTC transition region, e uma razão de cascaded gates can still fail under noise without meeting the discipline.",
-
   "prac.assoc": "Como aumentar a associatividade do cache reduz conflict misses?",
   "prac.vipt": "O que significa VIPT no design de cache L1?",
   "prac.write_alloc": "O que write-allocate faz num write miss antes de mesclar os dados do store?",
@@ -2431,7 +2092,6 @@ const PT: Record<string, string> = {
   "prac.synonym": "Que problema de synonym de cache pode aparecer com indexação virtual across page mappings?",
   "prac.boundary_cell": "Onde ficam as células JTAG de boundary-scan em relação ao pino e ao core?",
   "prac.mux_shannon": "Como um mux 2:1 pode implementar a expansão de Shannon em torno de x?",
-
   "hold.path.synccnt01": "HELD-OUT (sync vs ripple counters): All flops share one clock in synchronous designs. Cite um risco decode-glitch de ripple, e um custo enable-chain on a wide sync binary counter.",
   "hold.path.updown01": "HELD-OUT (up/down counter): Direction input selects increment vs decrement next-state. Cite um uso terminal-count, e uma razão de load/preset pins matter para arbitrary modulo.",
   "hold.path.prescale01": "HELD-OUT (prescaler/baud gen): Divide a fast clock to tick timers or UART baud. Cite um ganho de power de ticking peripherals slower, e uma preocupação jitter/edge when resyncing to the fast domain.",
@@ -2444,7 +2104,6 @@ const PT: Record<string, string> = {
   "hold.path.odrain01": "HELD-OUT (open-drain/wired logic): Pull-down only plus external pull-up enables wire-OR/AND buses. Cite um ganho I2C-style multi-driver, e um custo rise-time/RC versus push-pull CMOS.",
   "hold.path.schmitt01": "HELD-OUT (Schmitt trigger): Hysteresis separates rising/falling thresholds. Cite um ganho slow/noisy input cleanup, e uma razão de hysteresis width trades noise immunity versus delay.",
   "hold.path.xnor01": "HELD-OUT (XOR/XNOR algebra): Parity and equality tests use ⊕ / ⊙. Cite uma expansão a⊕b = a'b + ab', e uma razão de XOR is not associative com AND the same way AND/OR distribute.",
-
   "prac.sync_counter": "Por que contadores síncronos clockam todos os flops na mesma borda?",
   "prac.up_down": "Que controle extra transforma um contador binário em up/down?",
   "prac.prescaler": "O que um prescaler de clock produz para timers e geradores de baud?",
@@ -2459,14 +2118,12 @@ const PT: Record<string, string> = {
   "prac.tor_pmp": "O que uma entrada PMP TOR usa como limite da região?",
   "prac.oai": "Como OAI difere de AOI na ordem das redes series/parallel?",
   "prac.hysteresis": "Como se chama a diferença de tensão entre thresholds rising e falling do Schmitt?",
-
   "hold.path.round02": "HELD-OUT (IEEE rounding): RNE ties-to-even; other modes include toward zero/±∞. Cite um ganho statistical bias de ties-to-even, e um uso directed-rounding in interval arithmetic.",
   "hold.path.qnan01": "HELD-OUT (qNaN vs sNaN): Quiet NaNs propagate; signaling NaNs raise invalid. Cite uma ideia default-result payload propagation, e uma razão de libraries prefer qNaN para missing data.",
   "hold.path.flit02": "HELD-OUT (head/body/tail flits): Packets split into flow-control digits. Cite um papel head-flit route allocation, e uma responsabilidade tail-flit resource free.",
   "hold.path.sidech01": "HELD-OUT (side channels): Timing/power/EM leak secrets without breaking crypto math. Cite uma mitigação constant-time coding, e uma razão de shared caches enable cross-tenant attacks.",
   "hold.path.dualrail01": "HELD-OUT (dual-rail async): 01/10 encode 0/1 com spacer nulls para delay-insensitive handshakes. Cite um ganho completion-detection, e um tradeoff wire-cost vs single-rail bundled-data.",
   "hold.path.esop01": "HELD-OUT (ESOP): Exclusive-sum-of-products uses XOR of products. Cite um fit parity/arith circuit, e uma razão de ESOP minimization differs de ordinary SOP covers.",
-
   "prac.rne": "O que o IEEE default round-ties-to-even faz num caso halfway exato?",
   "prac.qnan": "Como um quiet NaN costuma diferir de um signaling NaN na operação?",
   "prac.dual_rail": "Como o encoding dual-rail async representa lógica 0 e 1 mais um spacer?",
@@ -2476,7 +2133,6 @@ const PT: Record<string, string> = {
   "prac.rollback": "Por que cadeias de secure boot rastreiam versões monotônicas de firmware?",
   "prac.constant_time": "Que disciplina de coding evita branches e indexes de memória dependentes de segredo?",
   "prac.gradual_uf": "Que benefício subnormals dão perto de zero versus flush-to-zero?",
-
   "hold.path.syncch01": "HELD-OUT (sync chain depth): Extra flops buy MTBF but add latency. Cite uma alternativa multi-bit gray/handshake to syncing a whole bus bit-wise, e uma razão de control pulses need pulse synchronizers not bare multi-FF.",
   "hold.path.fifo03": "HELD-OUT (async FIFO full/empty): Pointer compare after Gray sync sets flags. Cite um style where full uses one-slot waste, e uma diferença FWFT versus standard latency.",
   "hold.path.bingray01": "HELD-OUT (binary↔Gray): g = b ⊕ (b>>1); recover com prefix XORs. Cite um ganho async interface de single-bit change, e uma razão de adjacent Gray codes differ by one bit.",
@@ -2485,7 +2141,6 @@ const PT: Record<string, string> = {
   "hold.path.uniqcase01": "HELD-OUT (unique/priority case): SV unique checks overlap; priority encodes first-match. Cite um risco full_case in old Verilog synthesizers, e uma causa latched-output de incomplete case without default.",
   "hold.path.carry02": "HELD-OUT (FPGA carry chain): Hard carry muxes accelerate adders/counters in fabric. Cite uma necessidade inferability in HDL, e uma razão de soft LUT-only adders lose at width.",
   "hold.path.muxtree01": "HELD-OUT (mux tree encode): Binary select trees implement wide mux/priority. Cite um tradeoff one-hot mux area/timing, e um bubble-pushing De Morgan rewrite on inverted selects.",
-
   "prac.sync_chain": "Por que bit-blasting de um bus multi-bit por 2FF por bit é inseguro?",
   "prac.fifo_flags": "Como flags full/empty de async FIFO são derivadas de ponteiros Gray?",
   "prac.bin_gray": "Como converter binary para Gray com shift e XOR?",
@@ -2499,7 +2154,6 @@ const PT: Record<string, string> = {
   "prac.incomplete_case": "Que storage indesejado um case combo incompleto without default pode inferir?",
   "prac.gray_adj": "Quantos bits mudam between two adjacent Gray codes?",
   "prac.dont_care_tt": "Como rows X numa truth table ajudam a minimização de dois níveis?",
-
   "hold.path.ctxsw01": "HELD-OUT (context switch): Save/restore GPRs, PC, and status across threads. Cite um privilege drop on return-to-user, e uma razão TLB/ASID de switches can be expensive.",
   "hold.path.pgfault01": "HELD-OUT (page fault): MMU traps on missing/forbidden PTE; OS may allocate, COW-copy, or signal. Cite uma distinção major vs minor fault, e uma necessidade restartable-instruction after the handler.",
   "hold.path.ipi01": "HELD-OUT (IPI): Inter-processor interrupts poke remote harts para TLB shootdown or reschedule. Cite uma necessidade shootdown acknowledgement, e um risco spam if IPIs are not coalesced.",
@@ -2510,7 +2164,6 @@ const PT: Record<string, string> = {
   "hold.path.antenna02": "HELD-OUT (antenna effect): Plasma etch charges long metal on thin gates. Cite um fix diode/jumpers, e uma ideia ratio metal-area/gate-area rule.",
   "hold.path.booldiff01": "HELD-OUT (Boolean difference): ∂f/∂x = f_x ⊕ f_x' detects x-sensitivity. Cite um uso test-generation, e um caso unate where the difference is 0 or 1 constantly.",
   "hold.path.consensus02": "HELD-OUT (consensus theorem): xy + x'z = xy + x'z + yz. Cite um uso hazard-cover do termo yz, e uma visão multilevel factoring of consensus.",
-
   "prac.ctx_switch": "Que estado do processador um context switch deve salvar além do PC?",
   "prac.cas": "O que compare-and-swap verifica antes de escrever um novo valor?",
   "prac.spinlock": "Por que spinlocks são mau encaixe para critical sections longas e bloqueantes?",
@@ -2522,7 +2175,6 @@ const PT: Record<string, string> = {
   "prac.minor_fault": "Que tipo de page fault se resolve without disk I/O (ex.: COW fill)?",
   "prac.user_ptr": "Por que o kernel deve validar user pointers before dereference?",
   "prac.binate": "Como chamamos uma variável that appears both true and complemented in f?",
-
   "hold.path.fundmode01": "HELD-OUT (fundamental mode): Async machines assume one input changes and settles before the next. Cite uma restrição fundamental-mode, e um hazard critical-race if two state bits race.",
   "hold.path.racefree01": "HELD-OUT (race-free assignment): Encode so simultaneous bit flips cannot reach a wrong stable state. Cite uma ajuda single-bit-change adjacency, e uma técnica state-variable insertion when adjacency is impossible.",
   "hold.path.fanout02": "HELD-OUT (fanout/unit load): DC fanout limits how many inputs one output may drive. Cite uma ideia TTL unit-load, e uma razão de AC/timing fanout is stricter than pure DC current budgets.",
@@ -2532,7 +2184,6 @@ const PT: Record<string, string> = {
   "hold.path.techmap01": "HELD-OUT (technology mapping): Cover subject graph com library cells under delay/area. Cite uma ideia dynamic-programming tree-cover, e uma razão de cell drive strength choices affect both delay and power.",
   "hold.path.pass02": "HELD-OUT (pass-transistor logic): Network of passes steers values com fewer devices. Cite uma necessidade threshold-drop restore, e uma técnica ratioed/swing restoration (keeper/tgate).",
   "hold.path.npcmos01": "HELD-OUT (np-CMOS/zipper logic): Alternating dynamic n/p stages without static inverters between. Cite uma ideia footed evaluate control, e uma fragilidade noise versus static CMOS.",
-
   "prac.fund_mode": "Que restrição de mudança de input define FSMs assíncronas em fundamental mode?",
   "prac.burst_mode": "Como a especificação burst-mode async difere do fundamental mode puro?",
   "prac.race_free": "Que objetivo de encoding evita critical races em assignments async de estado?",
@@ -2547,7 +2198,6 @@ const PT: Record<string, string> = {
   "prac.critical_race": "O que pode dar errado se dois bits de estado async mudam ao mesmo tempo?",
   "prac.nldm": "O que tabelas Liberty NLDM interpolam para delay de célula?",
   "prac.wireload": "Por que modelos wire-load pré-route são só estimativas grosseiras de net?",
-
   "hold.path.legeff02": "HELD-OUT (logical effort sizing): Stage effort ρ≈4 is near-optimal; path effort F=GBH. Cite um papel electrical effort H=Cout/Cin, e um branching effort B on a forked net.",
   "hold.path.pardly01": "HELD-OUT (parasitic delay p): Diffusion/self-load adds p·τ even at zero electrical effort. Cite uma referência inverter p≈1, e uma razão de wide NOR stacks raise p.",
   "hold.path.flowtab01": "HELD-OUT (flow table): Primitive flow tables list total states before merging stable compatibles. Cite uma notação stable-state circle, e uma race condition visible as multi-bit unstabilized transitions.",
@@ -2559,7 +2209,6 @@ const PT: Record<string, string> = {
   "hold.path.elmore03": "HELD-OUT (Elmore vs moments): First-moment Elmore is fast but optimistic/pessimistic by topology. Cite uma ideia higher-moment/AWE para better waveforms, e um caso buffered-tree where Elmore guides tap points.",
   "hold.path.staticii01": "HELD-OUT (static IR drop): Average current · grid R lowers local Vdd. Cite um path timing slowdown, e uma mitigação decap/grid-density.",
   "hold.path.dynii01": "HELD-OUT (dynamic IR/L di/dt): Simultaneous switching rings the supply. Cite um papel package inductance, e uma interação on-die decap versus slow-corner timing.",
-
   "prac.stage_effort": "Que produto dos efforts lógico, elétrico e de branching é o stage effort?",
   "prac.electrical_h": "Como o electrical effort H se define a partir de load e capacitância de entrada?",
   "prac.parasitic_p": "O que o parasitic delay captura mesmo com electrical effort zero?",
@@ -2573,7 +2222,6 @@ const PT: Record<string, string> = {
   "prac.branching_b": "O que o branching effort B contabiliza num path lógico?",
   "prac.c2c_jitter": "Que métrica de jitter compara comprimentos de períodos de clock adjacentes?",
   "prac.shield_wire": "Como um shield wire a ground pode reduzir crosstalk capacitivo?",
-
   "hold.path.indbp01": "HELD-OUT (indirect branch pred): iBTB/targets para virtual calls and switches. Cite uma razão de RAS alone fails on indirect calls, e uma ideia context/path hashing para target selection.",
   "hold.path.trcd01": "HELD-OUT (DRAM tRCD/tRP/tRAS): ACT-to-READ, precharge, and active window constraints. Cite uma serialização bank conflict, e um ganho row-buffer hit bandwidth.",
   "hold.path.cdcl01": "HELD-OUT (CDCL SAT): Conflict-driven clause learning + VSIDS-like activity. Cite um ganho watched-literal unit-prop, e um papel restart/clause-delete heuristic.",
@@ -2582,7 +2230,6 @@ const PT: Record<string, string> = {
   "hold.path.bufins01": "HELD-OUT (buffer insertion): Repeaters restore slew on long RC wires. Cite uma ideia critical-length beyond which delay grows quadratically, e uma constraint polarity/inverter-pair.",
   "hold.path.wiresz01": "HELD-OUT (wire sizing/taper): Wider near-driver segments cut Elmore delay. Cite uma intuição tapering, e uma razão congestion/via resistance you cannot widen unboundedly.",
   "hold.path.hamenc01": "HELD-OUT (Hamming encoding): Place parity at power-of-two positions para SEC. Cite uma localização syndrome→bit, e um passo extra overall parity to reach SECDED.",
-
   "prac.indirect_bp": "Por que uma return stack sozinha não prevê targets de virtual calls?",
   "prac.trcd": "Que parâmetro de timing DRAM limita de ACTIVATE até o column command?",
   "prac.refresh": "Por que células DRAM precisam ser refreshed periodicamente?",
@@ -2596,7 +2243,6 @@ const PT: Record<string, string> = {
   "prac.watched_lit": "O que watched literals aceleram durante unit propagation?",
   "prac.bank_conflict": "O que acontece quando dois requests precisam de rows diferentes no mesmo bank DRAM?",
   "prac.critical_len": "O que acontece ao delay RC do fio além do critical length de buffer insertion?",
-
   "hold.path.stset01": "HELD-OUT (store sets): Predict which stores a load may depend on to cut false memory stalls. Cite um ganho dependence-prediction, e um custo recovery on a memory-order violation.",
   "hold.path.lhs01": "HELD-OUT (load-hit-store): Younger load reads de an older store in the buffer/queue. Cite um ganho forwarding path, e uma complicação size/alignment mismatch.",
   "hold.path.nandonly01": "HELD-OUT (NAND universality): {NAND} is functionally complete (Sheffer stroke). Cite uma construção NOT-as-NAND-tie, e uma razão de NOR is likewise a universal singleton basis.",
@@ -2607,7 +2253,6 @@ const PT: Record<string, string> = {
   "hold.path.cvsl01": "HELD-OUT (CVSL): Cascode voltage switch logic uses dual n-trees and cross-coupled p loads. Cite uma necessidade dual-rail completeness, e um custo power/area versus static CMOS.",
   "hold.path.linkbud01": "HELD-OUT (link budget): Launch power minus losses/penalties must exceed receiver sensitivity. Cite um contributor insertion-loss, e um termo ISI/crosstalk penalty.",
   "hold.path.peirce01": "HELD-OUT (Peirce arrow NOR): ↓ is universal like NAND. Cite uma ponte De Morgan duality NAND↔NOR, e uma forma two-level NOR–NOR dual to NAND–NAND.",
-
   "prac.load_hit_store": "Quando um load pode fazer forward de um store mais antigo no store buffer?",
   "prac.nand_univ": "Por que o conjunto {NAND} é funcionalmente completo sozinho?",
   "prac.mux_ite": "Como um mux 2:1 expressa if-then-else numa variável de select?",
@@ -2621,7 +2266,6 @@ const PT: Record<string, string> = {
   "prac.vertical_micro": "Por que microcode vertical pode usar um control store menor que o horizontal?",
   "prac.insertion_loss": "O que a insertion loss mede ao longo de um canal passivo?",
   "prac.sheffer": "Qual outro nome do conectivo NAND como base única?",
-
   "hold.path.latchff01": "HELD-OUT (latch vs FF): Level-sensitive latch is transparent while enable is high; edge FF samples only on a clock edge. Cite um uso cycle-stealing de latches, e um risco hold-time de long transparent windows.",
   "hold.path.setup03": "HELD-OUT (setup/hold checklist): Tclk ≥ Tcq+Tlogic+Tsetup (+skew); hold uses Tcq+Tlogic ≥ Thold−skew terms. Cite uma direção intentional useful-skew para setup, e um min-delay pad para hold.",
   "hold.path.clkskew03": "HELD-OUT (clock skew sign): Positive skew (capture late) helps setup, hurts hold. Cite um goal CTS balance, e um crédito CRPR when launch/capture share a prefix.",
@@ -2634,7 +2278,6 @@ const PT: Record<string, string> = {
   "hold.path.ttlcm02": "HELD-OUT (TTL/CMOS thresholds): Classic 5 V TTL VIH is lower than many 5 V CMOS VIH specs imply when interfacing down. Cite um risco pull-up to 5 V into 3.3 V-tolerant, e uma ideia series-resistor/clamp.",
   "hold.path.staticdisc02": "HELD-OUT (static discipline chain): Each stage must restore levels into the next valid band com noise margin. Cite um mapping forbidden-zone, e um requisito cascade gain near the threshold.",
   "hold.path.pseudo02": "HELD-OUT (pseudo-nMOS ratio): Weak pMOS load vs strong nMOS pull-down sets VOL. Cite um static power when out=0, e um trade noise-margin vs speed on the ratio.",
-
   "prac.latch_vs_ff": "Quando uma latch fica transparente comparado com um flop edge-triggered?",
   "prac.setup_ineq": "Escreva a desigualdade básica de setup de ciclo único com Tcq, Tlogic, Tsetup.",
   "prac.pos_skew": "Como skew de capture atrasado afeta setup versus hold?",
@@ -2647,7 +2290,6 @@ const PT: Record<string, string> = {
   "prac.cycle_steal": "Como uma latch pode borrow time across a half-cycle boundary?",
   "prac.bubble_push": "O que bubble pushing implementa numa rede de gates?",
   "prac.incomplete_if": "Que storage um if/case incompleto without else/default pode inferir?",
-
   "hold.path.rrarb01": "HELD-OUT (round-robin arbiter): Rotating priority avoids permanent starvation. Cite uma ideia pointer-update after grant, e uma unfairness fixed-priority it fixes under continuous high-priority traffic.",
   "hold.path.ahbapb01": "HELD-OUT (AHB/APB): AHB para pipelined peers; APB para simple peripherals. Cite uma ideia APB PSEL/PENABLE setup/access phase, e uma razão de bridges isolate clock/bandwidth domains.",
   "hold.path.b8b10b01": "HELD-OUT (8b/10b): Maps bytes to 10-bit symbols com disparity control. Cite um ganho run-length/DC-balance para CDR, e um custo bandwidth overhead versus 64b/66b.",
@@ -2657,7 +2299,6 @@ const PT: Record<string, string> = {
   "hold.path.satnp01": "HELD-OUT (2-SAT vs 3-SAT): 2-SAT is poly-time via implication graphs; 3-SAT is NP-complete. Cite uma ideia strongly-connected-component para 2-SAT, e uma razão de CDCL still matters in practice para 3-SAT.",
   "hold.path.horn01": "HELD-OUT (Horn-SAT): Clauses com ≤1 positive literal are P-time. Cite uma ideia unit-propagation completeness, e um uso knowledge-base/forward-chaining.",
   "hold.path.sync02": "HELD-OUT (synchronizer cookbook): 2FF para single-bit controls; Gray/handshake para multi-bit. Cite um illegal bare multi-bit 2FF bus sync, e um trade MTBF vs latency depth.",
-
   "prac.round_robin": "Como um arbiter round-robin evita starvation permanente?",
   "prac.apb_phase": "Que duas fases APB o PENABLE distingue depois do PSEL?",
   "prac.ring_osc": "Por que um ring oscillator CMOS precisa de um número ímpar de inverters?",
@@ -2669,7 +2310,6 @@ const PT: Record<string, string> = {
   "prac.fixed_prio": "Que problema de fairness um arbiter fixed-priority puro pode criar?",
   "prac.fin_quant": "Como a width efetiva de FinFET tipicamente se quantiza no layout?",
   "prac.2sat_scc": "Que estrutura de grafo decide satisfatibilidade 2-SAT via SCCs?",
-
   "hold.path.retime01": "HELD-OUT (retiming): Move registers across combo logic to balance stages without changing function. Cite um ganho min-period, e uma constraint initial-state/reset that retiming must respect.",
   "hold.path.wavepipe01": "HELD-OUT (wave pipelining): Multiple data waves in flight in combo logic without mid registers. Cite uma necessidade clocking precision, e um risco PVT sensitivity versus ordinary pipelining.",
   "hold.path.mousetrap01": "HELD-OUT (mousetrap/async pipeline): Transition-signaling stages com local handshakes. Cite uma ideia bubble/token flow, e um ganho elasticity versus a global clock.",
@@ -2681,7 +2321,6 @@ const PT: Record<string, string> = {
   "hold.path.dj01": "HELD-OUT (DJ/RJ/TJ): Deterministic vs random jitter; total closes the eye. Cite uma ideia dual-Dirac DJ model, e um uso BER extrapolation of RJ sigma.",
   "hold.path.davio01": "HELD-OUT (Davio expansions): Positive/negative Davio relate to Reed–Muller forms com XOR. Cite uma identidade f = f0 ⊕ x(f0⊕f1) style, e um fit AND-XOR circuit.",
   "hold.path.click01": "HELD-OUT (CLICK/async controllers): Phase-decoding templates build QDI-ish controllers de standard cells. Cite um papel click-element handshake, e uma razão de templates ease timing closure vs ad-hoc async.",
-
   "prac.retiming": "O que o retiming de registradores move através da lógica combinacional?",
   "prac.wave_pipe": "Como wave pipelining mantém múltiplas waves de dados without mid-stage flops?",
   "prac.mousetrap": "Que mecanismo local substitui um global clock num estágio mousetrap?",
@@ -2697,7 +2336,6 @@ const PT: Record<string, string> = {
   "prac.aig_hash": "O que o structural hashing evita ao construir um AIG?",
   "prac.zq_cal": "Por que PHYs DDR rodam calibração ZQ para ODT/drive strength?",
   "prac.petri_bound": "O que a boundedness de uma rede de Petri garante para contagens de tokens?",
-
   "hold.path.mesi03": "HELD-OUT (MESI silent upgrade): E→M needs no bus data if the line is exclusive clean. Cite um path BusRdX/upgrade into M de S, e uma razão de silent E→M saves bandwidth.",
   "hold.path.fshare02": "HELD-OUT (false sharing fix): Independent fields on one line thrash under write-invalidate. Cite um fix padding/alignment, e um sintoma performance (ping-pong / high bus traffic).",
   "hold.path.tso02": "HELD-OUT (TSO litmus): Store buffer allows load→earlier-store reorder visibility to others. Cite um exemplo store-load reordering, e um fix fence/x86 MFENCE-style when sequential consistency is required.",
@@ -2710,7 +2348,6 @@ const PT: Record<string, string> = {
   "hold.path.binate02": "HELD-OUT (binate vs unate): x appears both true and complemented → binate. Cite um teste cofactor para unateness, e um jump covering hardness when the matrix becomes binate.",
   "hold.path.chargesh01": "HELD-OUT (charge sharing): Internal dynamic nodes steal charge de the evaluate node. Cite um fix precharge-internal, e um papel weak keeper against share/leak.",
   "hold.path.vcut01": "HELD-OUT (virtual cut-through): Forward when the next hop has buffer para the whole packet. Cite um ganho latency vs store-and-forward, e uma diferença buffer occupancy vs pure wormhole.",
-
   "prac.silent_em": "Por que o MESI pode fazer upgrade silencioso Exclusive→Modified sem transfer de data no bus?",
   "prac.false_share_pad": "Como o padding de cache line reduz false sharing entre cores?",
   "prac.tso_sl": "Que reordering store→load um store buffer TSO pode tornar visível?",
@@ -2725,7 +2362,6 @@ const PT: Record<string, string> = {
   "prac.sc_fence": "Que ordem mais forte que TSO puro ainda pode precisar de fence/barrier explícito?",
   "prac.d_trio": "Que padrão de essential hazard sensível a delay envolve três path delays?",
   "prac.nml_formula": "Como o NML é calculado a partir de VIL e VOL?",
-
   "hold.path.wallace02": "HELD-OUT (Wallace/Dadda): CSA trees compress partial products before a final CPA. Cite um ganho depth versus array multiplier, e um custo wiring/area of the reduction tree.",
   "hold.path.srt01": "HELD-OUT (SRT division): Redundant digit sets allow overlap of quotient select and residual update. Cite uma ideia radix-4 digit set, e uma razão de partial remainder stays in redundant form mid-loop.",
   "hold.path.fma02": "HELD-OUT (FMA pipeline): Align addend com product before a single round. Cite um papel sticky/guard/round bit, e um trade latency vs two-op mul-add throughput.",
@@ -2737,7 +2373,6 @@ const PT: Record<string, string> = {
   "hold.path.skid02": "HELD-OUT (skid + backpressure): Extra data register absorbs ready drops without combo ready loops. Cite um ganho bubble-free transfer, e um custo latency/area of the skid stage.",
   "hold.path.axis02": "HELD-OUT (AXI-Stream): TVALID/TREADY/TLAST(+TKEEP) move packets without addresses. Cite um uso sideband (TUSER), e uma regra backpressure when TREADY is low.",
   "hold.path.asm02": "HELD-OUT (ASM→RTL): State boxes become sequential; decision diamonds become combo next-state; conditional outputs become Mealy/Moore RTL. Cite um ganho registered-output timing, e uma placement ready/valid handshake in an ASM.",
-
   "prac.fma_align": "O que um FMA deve alinhar antes do único add com rounding?",
   "prac.fill_buf": "Que estrutura monta os dados de miss que retornam numa cache line?",
   "prac.stack_effect": "Como empilhar transistores off reduz leakage subthreshold?",
@@ -2750,7 +2385,6 @@ const PT: Record<string, string> = {
   "prac.guard_bit": "O que bits guard/round/sticky preservam durante shifts de alinhamento FP?",
   "prac.x_poison": "Por que o unknown X deve contaminar a lógica downstream na sim de quatro valores?",
   "prac.bound_set": "O que é o bound set numa decomposição funcional disjunta simples?",
-
   "hold.path.exctab01": "HELD-OUT (excitation tables): Map present→next state to FF inputs (D/T/JK). Cite uma simplicidade D excitation (D=Q+), e um par JK para um 0→1 transition.",
   "hold.path.transtab01": "HELD-OUT (transition/output tables): Rows are present state; columns are inputs; cells hold next/outputs. Cite um conteúdo Mealy cell vs Moore, e um uso don't-care next-state in minimization.",
   "hold.path.anf01": "HELD-OUT (ANF/Reed–Muller): Unique XOR-of-ANDs algebraic normal form over GF(2). Cite uma ideia Möbius/transform de truth table to ANF, e um uso crypto/S-box analysis.",
@@ -2761,7 +2395,6 @@ const PT: Record<string, string> = {
   "hold.path.align01": "HELD-OUT (alignment): Natural alignment avoids split-line penalties/exceptions. Cite um custo unaligned load HW assist, e uma regra ABI stack 16-byte example on common ISAs.",
   "hold.path.tffexc01": "HELD-OUT (T excitation): T = Q ⊕ Q+ toggles only when next differs. Cite um uso counter-bit, e um don't-care when Q is unused in a state assignment.",
   "hold.path.keeper02": "HELD-OUT (bus keeper): Weak feedback holds last value when all drivers are Z. Cite um fight against a strong new driver, e uma razão leakage/noise keepers beat pure float.",
-
   "prac.d_exc": "Qual a equação de excitação D em termos do próximo estado Q+?",
   "prac.jk_01": "Que entradas JK forçam uma transição 0→1?",
   "prac.trans_table": "O que as colunas representam numa transition table clássica de FSM?",
@@ -2777,7 +2410,6 @@ const PT: Record<string, string> = {
   "prac.callee_saved": "Quem deve salvar registradores callee-saved ao longo de uma call se os usar?",
   "prac.deficit_rr": "O que o deficit round-robin carrega entre rounds para uma fila?",
   "prac.pc_rel": "Que addressing mode computa targets a partir de PC mais um displacement?",
-
   "hold.path.s1haz01": "HELD-OUT (static-1 hazard): For F=1 steady, a single input change can glitch 1→0→1 if covers don't overlap. Cite um fix consensus term, e um when a cover is already hazard-free.",
   "hold.path.s0haz01": "HELD-OUT (static-0 hazard): Dual of static-1 on product-of-sums / 0-covers. Cite uma ideia dual consensus, e uma razão de two-level SOP often focuses on static-1 first.",
   "hold.path.dynhaz02": "HELD-OUT (dynamic hazard): Intended 0→1 (or 1→0) transitions can triple-switch under multi-level paths. Cite uma causa path-reconvergence, e uma razão de eliminating static hazards is necessary but not sufficient.",
@@ -2788,7 +2420,6 @@ const PT: Record<string, string> = {
   "hold.path.tap01": "HELD-OUT (JTAG TAP): TMS/TCK walk a 16-state FSM controlling IR/DR shifts. Cite um uso boundary-scan cell, e uma razão de TAP stays independent of functional clocks.",
   "hold.path.tdfault01": "HELD-OUT (transition/path-delay faults): At-speed tests catch slow-to-rise/fall and long-path defects stuck-at misses. Cite uma ideia launch-on-capture, e uma razão de false paths confuse delay ATPG.",
   "hold.path.obsctrl01": "HELD-OUT (SCOAP-ish DFT metrics): Controllability/observability guide testpoint insertion. Cite um symptom hard-to-control node, e um papel observation point vs control point.",
-
   "prac.s1_haz": "Que padrão de glitch define um hazard static-1 num 1 estável pretendido?",
   "prac.s0_haz": "Que estilo de cover é o foco dual ao eliminar hazards static-0?",
   "prac.dyn_haz": "Por que reconvergência multi-nível pode criar hazards dinâmicos após fixes estáticos?",
@@ -2800,7 +2431,6 @@ const PT: Record<string, string> = {
   "prac.observability": "Que métrica DFT mede a facilidade de ver uma falha de nó nas saídas/scan?",
   "prac.scan_capture": "Que modo scan deixa o circuito responder a um padrão lançado at speed?",
   "prac.aliasing": "Que risco de MISR faz um circuito falho casar a good signature?",
-
   "hold.path.onehot03": "HELD-OUT (one-hot counters/FSMs): Exactly one bit set; next state often a rotate. Cite uma need illegal-state recovery, e um trade LUT/FF area vs binary encoding.",
   "hold.path.johns01": "HELD-OUT (Johnson counter): Inverted last-bit feedback into a shift register yields 2N states. Cite um uso decoded self-timed state, e um risco stuck-bit lockup without correction.",
   "hold.path.asyncfifo02": "HELD-OUT (async FIFO pointers): Gray-coded pointers cross domains; full/empty compare in local binary. Cite um two-flop sync on the pointer bus, e uma razão de binary ripples are unsafe across CDC.",
@@ -2812,7 +2442,6 @@ const PT: Record<string, string> = {
   "hold.path.debounce02": "HELD-OUT (switch debounce): Mechanical bounce is ms-scale multi-edge noise. Cite uma ideia counter/saturate digital filter, e uma razão de bare 2FF sync is not a debounce.",
   "hold.path.bcdcnt01": "HELD-OUT (BCD decade counters): Count 0–9 then roll; cascade decades com TC. Cite um recovery illegal 1010–1111, e um uso display nibble mapping.",
   "hold.path.byteen02": "HELD-OUT (byte enables): Partial-word writes mask BRAM/SRAM bytes. Cite um hazard RMW without byte enables, e uma interaction ECC when only some bytes change.",
-
   "prac.onehot_cnt": "Quantos bits ficam set em um estado legal de contador one-hot?",
   "prac.updown": "Que controle seleciona incremento vs decremento num contador up/down?",
   "prac.toggle_sync": "Como um toggle synchronizer recria um pulso de um ciclo após CDC?",
@@ -2824,7 +2453,6 @@ const PT: Record<string, string> = {
   "prac.read_first": "No modo read-first, que dados aparecem num read same-port colidente?",
   "prac.illegal_oh": "Por que FSMs one-hot devem planejar recovery de estados ilegais multi-bit-set?",
   "prac.no_change": "O que o modo no-change de BRAM mantém na saída durante um write?",
-
   "hold.path.prech02": "HELD-OUT (bitline precharge): Equalize/precharge BL/BLB before access. Cite um ganho sense-amp differential start, e um custo power of full-swing bitlines vs hierarchical/low-swing.",
   "hold.path.rowdec01": "HELD-OUT (row decoder / wordline): One-hot WL drives a row of cells. Cite um ganho predecode tree area, e uma razão RC delay WLs are heavily buffered.",
   "hold.path.dram1t01": "HELD-OUT (1T1C DRAM): Cap stores charge; access FET connects to BL. Cite uma need destructive-read restore, e um link leakage/refresh interval.",
@@ -2832,7 +2460,6 @@ const PT: Record<string, string> = {
   "hold.path.serdes02": "HELD-OUT (SerDes PMA/PCS): Serialize, drive channel, recover clock, deserialize. Cite uma concern CDR lock, e um papel PCS para encoding/scrambling above the PMA.",
   "hold.path.scram01": "HELD-OUT (line scramblers): Self-sync polynomials whiten long runs para CDR. Cite um risco error multiplication, e uma razão de sync headers still need protection (64b/66b).",
   "hold.path.sense02": "HELD-OUT (sense amplifier): Regenerative latch amplifies tiny BL delta. Cite um timing enable vs develop window, e um risco offset/mismatch fail-to-latch.",
-
   "prac.precharge": "O que as bitlines fazem antes de começar um read diferencial de SRAM?",
   "prac.wordline": "Que linha one-hot liga os access FETs de uma row de memória?",
   "prac.dram1t": "Que elemento passivo armazena carga numa célula DRAM 1T1C?",
@@ -2840,7 +2467,6 @@ const PT: Record<string, string> = {
   "prac.serdes_pcs": "Qual subcamada SerDes tipicamente cuida do encoding acima do PMA analógico?",
   "prac.destructive": "Por que a DRAM deve restaurar a row depois de um read?",
   "prac.syndrome": "Que vetor ECC aponta a posição do bit a corrigir no Hamming SEC?",
-
   "hold.path.stateenc01": "HELD-OUT (state assignment): Binary vs Gray vs one-hot change next-state/output logic. Cite um ganho adjacent-transition Gray, e um pattern safe illegal-state trap para one-hot.",
   "hold.path.safefsm02": "HELD-OUT (safe FSM recovery): SEU/illegal codes must not wedge outputs. Cite uma ideia default-next-state to IDLE, e uma choice Hamming-distance encoding that limits multi-bit flips.",
   "hold.path.vtc04": "HELD-OUT (VTC trip/gain): Switching threshold VM where Vin=Vout; gain is slope. Cite um shift skewed-P/N VM, e um link noise-margin to unity-gain points VIL/VIH.",
@@ -2848,7 +2474,6 @@ const PT: Record<string, string> = {
   "hold.path.disamb01": "HELD-OUT (memory disambiguation): Predict load/store independence to issue loads early. Cite um predictor store-set style, e um custo squash when the prediction is wrong.",
   "hold.path.bypass02": "HELD-OUT (result bypass): Forward ALU results before writeback to kill load-use-like EX hazards. Cite um custo bypass mux network, e um multi-cycle op that still needs a stall/scoreboard.",
   "hold.path.hamstate01": "HELD-OUT (Hamming state codes): Space states so 1-bit flips land in detectable illegal set. Cite uma ideia SEC-on-state-register, e um custo area vs dense binary encoding.",
-
   "prac.rename_rat": "Que tabela mapeia registradores arquiteturais para tags físicas após o rename?",
   "prac.wakeup": "Que broadcast avisa entradas da reservation-station que um result produtor está ready?",
   "prac.lsq_fwd": "Que feature da LSQ pode satisfazer um load a partir de um store older overlapping?",
@@ -2859,7 +2484,6 @@ const PT: Record<string, string> = {
   "prac.bypass": "Que rede encaminha um resultado ALU recém-produzido para um EX input dependente?",
   "prac.ham_state": "Por que espaçar códigos de estado FSM com Hamming distance >1 sob risco SEU?",
   "prac.mov_replay": "O que acontece quando uma violação de ordem load-store é detectada após early issue?",
-
   "hold.path.quine02": "HELD-OUT (Quine–McCluskey): Tabular prime implicant generation then covering. Cite um papel don't-care in PI generation, e um step Petrick/mincover after the PI table.",
   "hold.path.bdd02": "HELD-OUT (ROBDD): Reduced ordered BDDs are canonical para um fixed variable order. Cite um risco variable-order blowup, e um uso apply/ITE para Boolean operations on BDDs.",
   "hold.path.tseitin01": "HELD-OUT (Tseitin CNF): Introduce vars per gate para linear-size CNF. Cite um caveat equisatisfiability (not equivalence), e um benefit CDCL of the sparse CNF shape.",
@@ -2868,7 +2492,6 @@ const PT: Record<string, string> = {
   "hold.path.unate02": "HELD-OUT (unate covering): Min PI cover reduces to unate set cover when the table is unate. Cite uma difficulty bimate table, e um papel branch-and-bound / heuristic solver.",
   "hold.path.critpath02": "HELD-OUT (critical path report): Worst negative slack path pins the clock. Cite um uso cell vs net delay breakdown, e uma razão de fixing a near-critical path can expose the next WNS path.",
   "hold.path.iodelay01": "HELD-OUT (I/O delay constraints): set_input_delay/set_output_delay model external paths. Cite uma relation board trace + peer-chip clock, e uma difference system-synchronous vs source-synchronous.",
-
   "prac.tseitin": "Que encoding CNF adiciona uma variável por gate para tamanho linear?",
   "prac.k_lut": "Que bloco FPGA implementa uma truth table arbitrária de K inputs?",
   "prac.pnr": "Que estágio de backend legaliza lógica nos sites e depois liga nets?",
@@ -2877,7 +2500,6 @@ const PT: Record<string, string> = {
   "prac.input_delay": "Que constraint modela o path externo de arrival até um input do chip?",
   "prac.multicycle": "Como uma exceção multicycle path muda o setup requirement?",
   "prac.src_sync": "Que estilo de timing de I/O encaminha um clock com o bundle de data?",
-
   "hold.path.hlsm02": "HELD-OUT (HLSM/datapath+controller): Split algorithm into datapath ops and control states. Cite uma choice register-transfer binding, e um state ready/valid stall in the controller.",
   "hold.path.gcdfsm01": "HELD-OUT (GCD HLSM): Subtract/compare loop until equal. Cite uma razão de registers hold A/B across cycles, e um terminal state when A=B (result ready).",
   "hold.path.strength02": "HELD-OUT (Verilog strengths): supply/strong/pull/weak/highz resolve multi-drivers. Cite um winner strong0 vs weak1, e um when equal-strength 0/1 fight yields X.",
@@ -2888,7 +2510,6 @@ const PT: Record<string, string> = {
   "hold.path.csel01": "HELD-OUT (carry-select): Dual ripple blocks + mux on carry-in. Cite um trade area vs RCA, e uma ideia sqrt-select / unequal block sizing para delay balance.",
   "hold.path.force01": "HELD-OUT (force/release & deposit): Testbench overrides outrank design drivers until released. Cite um uso debug, e uma razão de force must not ship in synthesizable RTL.",
   "hold.path.npass01": "HELD-OUT (nMOS pass logic): Fast fall/weak rise; VT drop on high. Cite um fix bootstrap/restorer, e um custo ratioed / pseudo-nMOS static power if used para restore.",
-
   "prac.seq_det": "Que FSM reconhece um padrão de bits alvo num input serial?",
   "prac.gcd_rtl": "Quais dois registradores de datapath um GCD HLSM subtrativo atualiza a cada passo?",
   "prac.strong0": "Quem vence quando strong0 e weak1 dirigem o mesmo net?",
@@ -2902,20 +2523,17 @@ const PT: Record<string, string> = {
   "prac.bk_adder": "Que prefix adder é conhecido por menor wiring que Kogge–Stone?",
   "prac.mealy_accept": "Quando um sequence detector Mealy pode assertar detect um ciclo antes que Moore?",
   "prac.equal_strength_x": "Que valor resulta quando 0 e 1 de igual strength brigam num net resolvido?",
-
   "hold.path.sva03": "HELD-OUT (SVA assert/assume/cover): Assert checks DUT; assume constrains environment; cover seeks reachability. Cite um split formal vs sim use, e um risco vacuity when assumptions are too strong.",
   "hold.path.kind02": "HELD-OUT (k-induction): Base BMC + inductive step over k frames. Cite uma need strengthening/invariant when plain induction fails, e uma completeness relative vs pure BMC.",
   "hold.path.lec02": "HELD-OUT (LEC/combinational EQ): Prove two netlists match under keypoint maps. Cite um uso non-equivalent debug (CEX), e um case sequential/retimed needing extra setup beyond combo LEC.",
   "hold.path.seqeq01": "HELD-OUT (sequential equivalence): Match retimed/pipelined machines, not just combo cones. Cite um symptom broken keypoint map, e um papel induction/unrolling style engine.",
   "hold.path.isol01": "HELD-OUT (isolation & level shift): Clamp signals leaving a powered-down domain; shift between rails. Cite um risco X-propagation without isolation, e um gotcha enable polarity on iso cells.",
-
   "prac.k_ind": "Que método de prova emparelha um base case BMC com um passo indutivo de k frames?",
   "prac.icg": "Que célula gateia um clock para parar toggling sequencial ocioso?",
   "prac.pll_jitter": "Que não-idealidade de PLL consome margem setup/hold como incerteza de borda?",
   "prac.seq_eq": "Que sabor de equivalence lida com retiming e state machines pipelined?",
   "prac.cover_prop": "Que tipo de property pergunta se um cenário pode alguma vez acontecer?",
   "prac.vacuity": "Por que assumptions fortes demais podem fazer um assert passar vacuously?",
-
   "hold.path.spectre02": "HELD-OUT (Spectre-style): Speculative exec leaves microarch footprints (cache/BTB). Cite uma observation flush/reload or prime/probe, e uma ideia barrier/serialization mitigation.",
   "hold.path.consttime01": "HELD-OUT (constant-time coding): No secret-dependent branches/indexes. Cite uma razão de secret-dependent load leaks via cache, e uma alternative cmov/bitwise select to a branch.",
   "hold.path.rowham01": "HELD-OUT (Rowhammer): Repeated row activate disturbs neighbors via coupling. Cite uma mitigation TRR/target-row refresh, e uma razão de ECC alone is an incomplete defense.",
@@ -2926,7 +2544,6 @@ const PT: Record<string, string> = {
   "hold.path.enclave01": "HELD-OUT (enclave/TEE): Hardware-isolated execution com sealed memory. Cite um boundary world-switch / monitor call, e um residual risk side-channel even inside an enclave.",
   "hold.path.masked01": "HELD-OUT (boolean masking): Split secrets into random shares; recombine at the end. Cite uma ideia non-completeness / probing-model, e uma need refresh against averaging over time.",
   "hold.path.tagged01": "HELD-OUT (tagged/capability memory): Pointers carry bounds/permissions in HW. Cite um ganho spatial safety vs bare addresses, e uma hardness revocation / garbage-collection.",
-
   "prac.const_time": "Por que crypto deve evitar índices de memória dependentes de segredo?",
   "prac.puf": "Que primitiva transforma variation de fabricação num segredo per-chip?",
   "prac.aes_sbox": "Que transform AES é a principal não-linearidade byte-wise em HW?",
@@ -2940,7 +2557,6 @@ const PT: Record<string, string> = {
   "prac.flush_reload": "Que par de cache attack cronometra reloads depois de fazer flush de uma linha compartilhada?",
   "prac.merkle_mem": "Por que emparelhar memory encryption com uma integrity tree?",
   "prac.attestation": "Que relatório assinado convence uma parte remota de um estado de measured boot?",
-
   "hold.path.pagetbl01": "HELD-OUT (page tables): Multi-level PTE walks translate VA→PA. Cite um custo TLB miss walk, e um trade huge-page (TLBreach vs internal fragmentation).",
   "hold.path.ept01": "HELD-OUT (EPT/NPT): Hardware nested page tables avoid shadow-PT traps. Cite um custo 2D walk (guest+host) latency, e uma razão de shadow PT caused more VM exits historically.",
   "hold.path.vmexit01": "HELD-OUT (VM exit/entry): Sensitive ops trap to the hypervisor. Cite uma class exit reason (I/O, CPUID, EPT fault), e uma razão de exit latency dominates oversubscribed I/O.",
@@ -2951,13 +2567,11 @@ const PT: Record<string, string> = {
   "hold.path.asid01b": "HELD-OUT (ASID/PCID): Tag TLB entries by address space to skip full shootdowns. Cite um ganho context-switch, e um when a global shootdown is still required.",
   "hold.path.sriov02": "HELD-OUT (SR-IOV): PF spawns VFs com their own config/BARs. Cite um bypass datapath of the hypervisor, e uma razão de IOMMU is still required para isolation.",
   "hold.path.loaduse01": "HELD-OUT (load-use hazard): ALU needing a just-loaded value can't forward de EX. Cite uma insertion interlock bubble, e um schedule compiler that hides the slot.",
-
   "prac.ept": "Que feature de HW percorre page tables de guest e host para VMs?",
   "prac.raw": "Que data hazard é uma verdadeira dependência read-after-write?",
   "prac.vf": "Que objeto SR-IOV parece uma função PCIe leve para um guest?",
   "prac.issue_w": "Que parâmetro superscalar limita quantas ops podem começar a cada ciclo?",
   "prac.shadow_pt": "Que esquema de PT em software trapava mais antes de EPT/NPT em HW?",
-
   "hold.path.fpadd01": "HELD-OUT (FP add pipeline): Align exponents, add significands, normalize, round. Cite um papel sticky/guard on right-shifts, e um risco cancellation when subtracting close values.",
   "hold.path.denorm01": "HELD-OUT (denormals/NaN): Subnormals fill the gap near zero; NaNs poison. Cite um ganho gradual-underflow, e uma razão de many HW paths flush-to-zero or slow-path denorms.",
   "hold.path.traffic01": "HELD-OUT (traffic-light FSM): Timed color phases + pedestrian request. Cite um split timer datapath vs pure FSM, e um default safe on illegal/power-up state.",
@@ -2966,7 +2580,6 @@ const PT: Record<string, string> = {
   "hold.path.r2rdac01": "HELD-OUT (R-2R DAC): Ladder of R and 2R com digital switches. Cite um ganho impedance regularity, e um limit matching/resistor-tolerance linearity.",
   "hold.path.graylab01": "HELD-OUT (Gray code): Adjacent values differ by one bit. Cite um ganho rotary-encoder bounce, e uma razão de async pointer CDC prefers Gray over binary.",
   "hold.path.satarith01": "HELD-OUT (saturating arithmetic): Clamp to max/min on overflow instead of wrap. Cite um uso DSP/SIMD, e uma still-need para exact modular wrap in address math.",
-
   "prac.q_format": "O que o n conta na notação fixed-point Qm.n?",
   "prac.fp_align": "O que um somador FP deve fazer aos significands antes de somar?",
   "prac.denorm": "Que valores IEEE preenchem gaps de magnitude logo abaixo do menor normal?",
@@ -2980,7 +2593,6 @@ const PT: Record<string, string> = {
   "prac.stop_bit": "Que erro de framing UART é sinalizado quando o nível de stop está errado?",
   "prac.sample_hold": "Que front-end congela a entrada analógica durante os bit trials do SAR?",
   "prac.signed_add_ovf": "Quando a soma em complemento de dois de dois positivos pode overflow?",
-
   "hold.path.nba01": "HELD-OUT (blocking vs nonblocking): = is procedural immediate; <= is NBA scheduled. Cite uma razão de seq logic should use <= in always_ff, e um race sim when mixing = on shared vars across always blocks.",
   "hold.path.latchinf01": "HELD-OUT (inferred latches): Incomplete if/case in comb processes keep prior values. Cite um fix default assignment, e uma razão de always_comb still warns on latch intent.",
   "hold.path.fullcase01": "HELD-OUT (full/parallel_case & unique/priority): Directives promise completeness/one-hot. Cite um risco synth vs sim mismatch if the promise is false, e um benefit SystemVerilog unique case check.",
@@ -2990,7 +2602,6 @@ const PT: Record<string, string> = {
   "hold.path.concat01": "HELD-OUT (concat/replicate/reduce): {} and {{n{}}} build buses; &/|/ ^ reduce. Cite um uso reduction-XOR parity, e um pattern replication para sign-extend.",
   "hold.path.alwaysl01": "HELD-OUT (always_ff/comb/latch): Intent-checked process kinds in SV. Cite um error tool if you write a flop in always_comb, e um still intentional latch uses always_latch.",
   "hold.path.stream01": "HELD-OUT (streaming operators): Bit-stream pack/unpack com {<<{}}/{>>{}}. Cite um uso endian/byte-reorder, e um ganho packed-struct serialization on interfaces.",
-
   "prac.nba": "Que operador de assignment os blocos always_ff sequenciais devem usar?",
   "prac.inf_latch": "Que storage é inferida quando um case comb omite o próximo valor?",
   "prac.generate": "Que construto elabora hardware em loop/condicional em compile time?",
@@ -3006,13 +2617,11 @@ const PT: Record<string, string> = {
   "prac.sign_extend": "Como a replication monta um bus sign-extended a partir do MSB?",
   "prac.full_case_risk": "Por que uma diretiva full_case falsa pode esconder mismatches sim/synth?",
   "prac.wire_multi": "Quando você ainda precisa de um net wire em vez de uma variável logic?",
-
   "hold.path.pkg01": "HELD-OUT (packaging): Wirebond vs flip-chip vs interposer/3D stack. Cite um custo loop-inductance SI of long bonds, e um ganho TSV/microbump density on 2.5D.",
   "hold.path.pwrgrid01": "HELD-OUT (power grid signoff): Static/dynamic IR + EM on straps/vias. Cite um placement decap near hot blocks, e uma redundancy via-array para EM.",
   "hold.path.dpt01": "HELD-OUT (multi-patterning): Split dense colors across masks (LELE/SADP). Cite um conflict odd-cycle coloring, e uma razão de pin access gets harder at tight pitches.",
   "hold.path.floor01": "HELD-OUT (floorplan): Macro placement, channels, power rings before stdcell PnR. Cite um risco long-wire timing de bad macro abutment, e um uso keepout/halo near hard IPs.",
   "hold.path.bodyb01": "HELD-OUT (body/back-bias): Vbb/Vbb modulates Vt on bulk; limited on FinFET. Cite um ganho reverse-bias leakage, e um ganho forward-bias performance com risk of junction leakage.",
-
   "prac.ocv": "Que margem de timing leva em conta spread on-chip de process/voltage/temperature?",
   "prac.xtalk": "Que ruído acopla o switch de um net agressor no delay da vítima?",
   "prac.flipchip": "Que attach de package coloca bumps do die diretamente no substrate?",
@@ -3020,7 +2629,6 @@ const PT: Record<string, string> = {
   "prac.metal_fill": "Por que foundries exigem densidade mínima de metal com dummy fill?",
   "prac.dpt": "Que abordagem de patterning divide uma layer densa em múltiplas masks?",
   "prac.interposer": "Que substrate 2.5D roteia microbumps entre múltiplos chiplets?",
-
   "hold.path.ssa01": "HELD-OUT (SSA form): Each value assigned once; φ-nodes merge at joins. Cite um ganho sparse dataflow, e um custo register-pressure after many live ranges.",
   "hold.path.regalloc01": "HELD-OUT (register allocation): Graph coloring / linear scan assign physical regs. Cite um spill to stack when chromatic number exceeds K, e uma interaction callee-saved vs caller-saved ABI.",
   "hold.path.pltgot01": "HELD-OUT (PLT/GOT): Lazy dynamic linking stubs and global offset table. Cite um path first-call resolver, e uma razão PIE/ASLR addresses stay relative.",
@@ -3032,7 +2640,6 @@ const PT: Record<string, string> = {
   "hold.path.aslr01": "HELD-OUT (ASLR/PIE): Randomize load base of images and stacks. Cite um path info-leak defeat, e uma requirement PIC/PIE relocation para shared objects.",
   "hold.path.arp01": "HELD-OUT (ARP): Map IPv4→MAC on a LAN; cache replies. Cite um risco spoofing without authentication, e um uso gratuitous ARP after migration.",
   "hold.path.varargs01": "HELD-OUT (varargs ABI): Overflow args spill to stack in defined slots; va_list walks them. Cite uma razão de FP/vector regs may need separate save areas, e um risco prototype mismatch UB.",
-
   "prac.ssa": "Que propriedade de IR diz que cada registrador virtual é assigned exatamente uma vez?",
   "prac.spill": "O que um register allocator faz quando acaba os registradores físicos?",
   "prac.got": "Que tabela guarda endereços resolvidos de símbolos linkados dinamicamente?",
@@ -3049,7 +2656,6 @@ const PT: Record<string, string> = {
   "prac.phi": "Que nó SSA faz merge de valores de predecessores diferentes num join de CFG?",
   "prac.vlan": "Que campo 802.1Q marca um frame Ethernet para uma virtual LAN?",
   "prac.shadow_stack": "Que estrutura de HW guarda uma cópia protegida de return addresses para CFI?",
-
   "hold.path.lepath01": "HELD-OUT (logical effort path): F = GBH; stage effort ρ ≈ 4 is near-optimal. Cite um papel branching effort H/b, e uma chain tapered buffer when driving huge Cload.",
   "hold.path.domino03": "HELD-OUT (domino/NP-domino): Dynamic footed evaluate + static inverter; NP domains alternate. Cite um risco charge-sharing, e uma need keeper against leakage during evaluate.",
   "hold.path.cpl01": "HELD-OUT (CPL/pass-logic families): Complementary pass networks compute dual rails. Cite uma need swing restoration, e um custo wiring/area vs static CMOS SOP.",
@@ -3059,7 +2665,6 @@ const PT: Record<string, string> = {
   "hold.path.bufchain01": "HELD-OUT (tapered buffers): Scale each inverter ~ρ× to drive Cbig. Cite um wall too-few stages RC, e um penalty too-many stages self-load.",
   "hold.path.cofact01": "HELD-OUT (cofactors): f_x = f(x=1), f_x' = f(x=0). Cite um test unateness via cofactors, e uma Boolean difference f_x ⊕ f_x' para sensitivity.",
   "hold.path.invdrive01": "HELD-OUT (restoring logic abstraction): Digital gates must be nonlinear amplifiers of levels. Cite uma definition VTC unity-gain of VIL/VIH, e um when analog pass networks break the abstraction.",
-
   "prac.imptable": "Que tabela checa compatibilidade pairwise de estados na minimização?",
   "prac.path_effort": "No logical effort, como se chama o produto F = GBH?",
   "prac.domino_keep": "Que device fraco combate leakage num nó domino dinâmico durante evaluate?",
@@ -3071,12 +2676,10 @@ const PT: Record<string, string> = {
   "prac.branch_effort": "Que fator de logical effort leva em conta side load fora do path?",
   "prac.merger": "Que cliques do grafo viram superestados merged após compatibilidade?",
   "prac.crit_race_free": "Que meta de assignment async evita races multi-bit simultâneos?",
-
   "hold.path.incl01": "HELD-OUT (inclusive vs exclusive): Inclusive L3 holds L1/L2 lines; exclusive avoids duplication. Cite um custo snoop-filter/back-invalidate of inclusive, e um ganho capacity of exclusive at more complexity.",
   "hold.path.miss3c01": "HELD-OUT (3C misses): Compulsory, capacity, conflict (+coherence). Cite um fix associativity para conflict, e um prefetch that only helps compulsory/stream patterns.",
   "hold.path.fshare03": "HELD-OUT (false vs true sharing): Same line, different words vs real producer-consumer. Cite um fix padding/align para false sharing, e uma razão de true sharing still needs sync/atomics.",
   "hold.path.pagecolor01": "HELD-OUT (page coloring): Align OS pages to cache-set bits to reduce conflict. Cite uma interaction physically indexed cache, e um custo fragmentation of strict coloring.",
-
   "prac.conflict_miss": "Que tipo de miss 3C é reduzido por maior associativity?",
   "prac.tlb_shoot": "Que ação multi-core invalida TLBs remotos após mudança de page table?",
   "prac.owned": "Que estado MOESI pode fornecer dirty data a peers sem escrever a memória antes?",
@@ -3085,7 +2688,6 @@ const PT: Record<string, string> = {
   "prac.exclusive_c": "Que policy de hierarquia evita manter a mesma line em L2 e L3 juntos?",
   "prac.true_share": "Que padrão de sharing precisa de sincronização real producer-consumer?",
   "prac.interleave_m": "Que placement NUMA espalha pages consecutivas entre nós?",
-
   "hold.path.simt02": "HELD-OUT (SIMT divergence): Warp/wavefront lanes take both branch paths serially when predicates differ. Cite uma ideia reconvergence stack, e um trade occupancy vs register-file.",
   "hold.path.shmem01": "HELD-OUT (shared memory banks): On-chip scratchpad multi-banked para warp access. Cite uma serialization bank conflict, e um fix padding stride para power-of-two arrays.",
   "hold.path.systol01": "HELD-OUT (systolic/GEMM arrays): Data rhythms through local PE registers (weight/input stationary). Cite uma reduction bandwidth vs all-to-all, e um tax pipeline fill/drain on small tiles.",
@@ -3094,7 +2696,6 @@ const PT: Record<string, string> = {
   "hold.path.ledr01": "HELD-OUT (LEDR/indication): Level-encoded dual-rail carries data+spacer in levels. Cite uma completeness strong vs weak indication, e uma razão de QDI needs validity detection.",
   "hold.path.ohsafe01": "HELD-OUT (safe one-hot): Illegal multi-hot/zero-hot must recover. Cite um default-next to IDLE, e uma alternative Hamming-distance-2 encoding under SEU.",
   "hold.path.hsfsm01": "HELD-OUT (ready/valid FSM): Transfer when both ready and valid; hold data while valid&&!ready. Cite uma need skid-buffer, e um hazard combo ready loop without registering.",
-
   "prac.divergence": "O que acontece a um warp quando threads tomam branch targets diferentes?",
   "prac.bank_conf": "Que problema de shared-memory serializa múltiplos acessos de lane a um bank?",
   "prac.fft_twid": "Que coeficientes complexos rotacionam pares dentro de um butterfly FFT?",
@@ -3105,7 +2706,6 @@ const PT: Record<string, string> = {
   "prac.nco": "Que bloco acumula phase para sintetizar um sinusoid digital?",
   "prac.bitrev": "Que permutação de índices costuma seguir uma FFT radix-2 in-place?",
   "prac.linear_phase": "Por que coeficientes FIR simétricos preservam linear phase?",
-
   "hold.path.viterbi01b": "HELD-OUT (Viterbi/trellis): ACS survivors on a convolutional trellis; traceback. Cite um metric soft vs hard, e um custo constraint-length exponential state.",
   "hold.path.ldpc02": "HELD-OUT (LDPC): Sparse parity-check iterative belief propagation. Cite uma view bipartite Tanner graph, e um behavior floor/threshold vs dense classical codes.",
   "hold.path.prbs01b": "HELD-OUT (PRBS/LFSR): Maximal-length sequences de primitive polys. Cite um uso BERT/link stress, e uma ideia lock/correlation detect on the receiver.",
@@ -3116,7 +2716,6 @@ const PT: Record<string, string> = {
   "hold.path.clken01": "HELD-OUT (clock enable vs gated clock): CE flops keep a free-running clock; ICG stops toggles. Cite uma simplicity timing-analysis of CE, e um ganho power of true gating on huge domains.",
   "hold.path.interlv01": "HELD-OUT (interleaving): Spread burst errors across many codewords. Cite um interleaver block vs convolutional, e um custo latency of deep interleave depth.",
   "hold.path.synd01": "HELD-OUT (syndrome decode): H·r marks error pattern; zero means valid codeword. Cite um locate SEC single-bit, e um case DED nonzero-but-uncorrectable.",
-
   "prac.rs": "Que código nonbinary sobre símbolos GF é famoso por correção de burst?",
   "prac.icg_latch": "Que estilo de ICG faz latch do enable para evitar glitches de enable no clk?",
   "prac.edge_det": "Que circuito emite um pulso de um ciclo numa rising input edge?",
@@ -3127,7 +2726,6 @@ const PT: Record<string, string> = {
   "prac.soft_met": "Por que Viterbi soft-decision pode superar métricas hard bit?",
   "prac.scan_icg": "Por que test/scan deve poder override functional clock enables?",
   "prac.debounce_vs_edge": "Por que debouncing não é o mesmo que gerar um single clean edge pulse?",
-
   "hold.path.can02": "HELD-OUT (CAN): Differential dominant/recessive; CSMA/CR arbitration by ID. Cite um uso error frame, e uma razão de lower ID wins the bus without collision damage.",
   "hold.path.pcie02b": "HELD-OUT (PCIe layers): TLPs over data link/ACK DLLPs on a SERDES PHY. Cite um flow control credit-based, e um papel LTSSM link-training.",
   "hold.path.swd01b": "HELD-OUT (SWD/CoreSight): 2-wire debug access port; ITM/ETM/SWO trace. Cite um ganho fewer-pin vs JTAG, e um uso real-time trace bandwidth in bring-up.",
@@ -3137,7 +2735,6 @@ const PT: Record<string, string> = {
   "hold.path.nvme01b": "HELD-OUT (NVMe): SQ/CQ doorbells over PCIe; many deep queues. Cite um uso PRP/SGL data pointer, e uma razão de polling CQs can beat interrupt latency.",
   "hold.path.bod01b": "HELD-OUT (BOD/LVD): Brown-out detectors freeze or reset when VDD sags. Cite uma need threshold hysteresis, e uma razão de BOD pairs com POR on noisy supplies.",
   "hold.path.crchw01": "HELD-OUT (HW CRC engines): Parallel LFSR folds bytes per cycle para Ethernet/CAN/storage. Cite um parameter init/xorout/reflected poly, e um uso streaming DMA+CRC offload.",
-
   "prac.i2c_ack": "Que bit open-drain um receiver I²C puxa a low para acknowledge um byte?",
   "prac.pcie_credit": "Que mecanismo PCIe impede um transmitter de overrun nos buffers do receiver?",
   "prac.wdt": "Que timer reseta o sistema se o software parar de dar kick nele?",
@@ -3148,7 +2745,6 @@ const PT: Record<string, string> = {
   "prac.clock_stretch": "Como um slave I²C pode pausar o bus no meio da transfer?",
   "prac.cs_spi": "Que sinal SPI seleciona qual slave pode dirigir MISO?",
   "prac.itm": "Que porta de stimulus CoreSight costuma servir para printf trace de baixo overhead?",
-
   "hold.path.pfd01": "HELD-OUT (PFD/CP PLL): Phase-freq detector steers a charge pump into the loop filter driving the VCO. Cite um issue dead-zone / reset-delay, e uma ideia type-II lock (zero steady phase error).",
   "hold.path.fracn01": "HELD-OUT (frac-N PLL): Multi-modulus divider + ΔΣ modulates N para fine steps. Cite um risco fractional spur, e um trade integer-N simplicity vs resolution.",
   "hold.path.flashadc01": "HELD-OUT (flash ADC): 2^N−1 comparators + thermometer→binary. Cite um risco bubble-error, e um wall area/power vs SAR at high N.",
@@ -3159,7 +2755,6 @@ const PT: Record<string, string> = {
   "hold.path.swcap01": "HELD-OUT (switched-cap): MOS switches + caps realize precise ratios. Cite um floor kT/C noise, e uma need nonoverlapping clock to avoid charge steal.",
   "hold.path.pipeadc01": "HELD-OUT (pipeline ADC): Cascaded low-res stages com MDAC residue amp. Cite uma redundancy digital error correction, e um ganho latency vs sample-rate over pure SAR.",
   "hold.path.lockdet01": "HELD-OUT (lock detect): Monitor PFD UP/DN duty or cycle slip counters. Cite um risco false-lock near harmonics, e um uso unlock interrupt in SoC clocking.",
-
   "prac.pfd": "Que bloco do PLL compara bordas de referência e feedback para dirigir UP/DN?",
   "prac.frac_n": "Que estilo de PLL faz dither do modulus do divider para passos finos de frequência?",
   "prac.flash_adc": "Que ADC compara o input a todos os thresholds em um passo?",
@@ -3174,14 +2769,12 @@ const PT: Record<string, string> = {
   "prac.ktc": "Que variância de ruído limita a tensão amostrada num capacitor?",
   "prac.dropout": "Que VIN−VOUT mínimo um LDO deve manter para ficar em regulation?",
   "prac.thermo_enc": "Que código de um flash ADC precisa ser convertido para binary?",
-
   "hold.path.demorg02": "HELD-OUT (De Morgan duals): bubble-push NAND/NOR networks. Cite um ganho all-NAND synthesis, e uma razão de dualizing SOP↔POS preserves function under complement-of-sum/product.",
   "hold.path.paull01": "HELD-OUT (Paull–Unger): Maximal compatible classes → minimum-state covers. Cite uma need prime-closed cover, e um when compatibility is not transitive.",
   "hold.path.mmconv01": "HELD-OUT (Mealy↔Moore conversion): Split Mealy edges into states holding outputs. Cite um growth state-count, e um ganho latency/registered-output timing of Moore.",
   "hold.path.setuph02": "HELD-OUT (setup/hold/contamination): Tclk ≥ tcq+tlogic+tsetup; thold ≤ tcd+tlogic,min. Cite um borrow useful-skew on setup, e um fix hold by delay pad not speed-up.",
   "hold.path.stack02": "HELD-OUT (series stacks): n series nMOS ≈ n× resistance; body effect raises |Vt|. Cite um penalty logical-effort stack, e uma razão decode/wide-AND stacks get buffered.",
   "hold.path.clkq01": "HELD-OUT (tCQ library arcs): Clock-to-Q is a characterized cell delay, not ideal zero. Cite um spread multi-corner tCQ, e uma razão de hold uses min tCQ while setup uses max.",
-
   "prac.paull": "Que procedimento monta covers de mínimo estado a partir de maximais compatíveis?",
   "prac.mm_conv": "Que conversão costuma aumentar o número de estados para registrar saídas Mealy?",
   "prac.setup_eq": "Que desigualdade limita o período mínimo de clock para setup?",
@@ -3194,7 +2787,6 @@ const PT: Record<string, string> = {
   "prac.all_nand": "Por que qualquer rede Booleana pode ser mapeada só para gates NAND?",
   "prac.nontransitive": "Por que A~B e B~C podem não implicar A~C na compatibilidade de estados?",
   "prac.pi_wire": "Que modelo concentrado parte a capacitância do fio em torno da resistência série?",
-
   "hold.path.uopcache01": "HELD-OUT (μop/trace cache): Cache already-decoded ops or hot traces to cut frontend energy. Cite um risco capacity thrash on diverse code, e um bottleneck decode-width it relieves.",
   "hold.path.fusion01": "HELD-OUT (macro/micro-fusion): Fuse cmp+br or load+op into fewer μops/RS entries. Cite um ganho issue bandwidth, e um case fusion must break (exceptions/interrupts).",
   "hold.path.tage02": "HELD-OUT (TAGE/indirect): Geometric history lengths + tagged tables; iBTB/ITTAGE para targets. Cite um allocate cold-tag miss, e uma specialization RAS para returns.",
@@ -3203,7 +2795,6 @@ const PT: Record<string, string> = {
   "hold.path.indir01": "HELD-OUT (indirect branches): Targets vary (vtables/switch). Cite uma need iBTB multiple-target capacity, e uma razão de returns deserve a dedicated RAS.",
   "hold.path.robretire01": "HELD-OUT (ROB retire): In-order commit restores precise state; frees physical regs. Cite um block-on-head oldest unready, e um drain store buffer at retire.",
   "hold.path.stridev01": "HELD-OUT (stride value pred): Last value + delta predicts next. Cite um ganho loop induction, e uma razão de context/history predictors beat pure last-value on irregular codes.",
-
   "prac.macro_fuse": "Que fusão pode combinar um compare e um branch num issue slot?",
   "prac.fgmt": "Que multithreading troca threads a cada ciclo para esconder short stalls?",
   "prac.ibtb": "Que variante de BTB rastreia múltiplos targets para indirect branches?",
@@ -3212,7 +2803,6 @@ const PT: Record<string, string> = {
   "prac.ras_ret": "Que estrutura prediz return addresses de subroutine melhor que um BTB genérico?",
   "prac.trace_c": "Que cache guarda sequências dinamicamente montadas de basic blocks?",
   "prac.cgmt": "Que multithreading só troca em eventos de longa latência como misses?",
-
   "hold.path.sevenseg01": "HELD-OUT (7-seg / BCD): Map digit nibbles to segment patterns; time-mux digits. Cite um blanking/leading-zero suppress, e uma razão POV persistence para digit scan.",
   "hold.path.keypad01": "HELD-OUT (keypad matrix): Drive rows, sense columns; debounce + scan. Cite uma need ghosting/diode on multi-key, e uma queue rollover para multi-press.",
   "hold.path.rotary01": "HELD-OUT (rotary encoder): Quadrature A/B Gray edges encode direction. Cite um decode 4× on both edges, e uma razão de Gray beats binary on mechanical bounce.",
@@ -3223,7 +2813,6 @@ const PT: Record<string, string> = {
   "hold.path.muxlogic01": "HELD-OUT (mux logic): Shannon expand f as MUX(x, f_x, f_x'). Cite um isomorphism BDD node, e um ganho area mapping irregular SOP to MUX trees on FPGAs.",
   "hold.path.lvds01b": "HELD-OUT (LVDS): Low-swing differential pairs reject common-mode noise. Cite uma need 100Ω termination, e uma razão de single-ended CMOS fails long cables.",
   "hold.path.pwm_aud01": "HELD-OUT (PWM audio / class-D): High-rate duty encodes sample; LC filters recover. Cite um noise quantization vs rate, e uma need click-pop para soft start/stop.",
-
   "prac.seven_seg": "Que display mapeia um dígito BCD para sete segmentos acesos?",
   "prac.keypad": "Como um keypad N×M costuma ser varrido em hardware de lab digital?",
   "prac.rotary": "Que sinais Gray de duas fases reportam a direção de um rotary encoder?",
@@ -3233,7 +2822,6 @@ const PT: Record<string, string> = {
   "prac.pwm_audio": "Como PWM de alta taxa mais um filtro LC aproxima um sample de áudio?",
   "prac.digit_mux": "Por que displays 7-seg multi-dígito costumam ser time-multiplexed?",
   "prac.ghost_key": "Que artefato de keypad aparece quando três teclas fecham sem diodos?",
-
   "hold.path.xorcan01": "HELD-OUT (XOR canonical / ANF): Unique XOR-of-AND monomials over GF(2). Cite um link positive Davio expansion, e um read-off crypto S-box algebraic degree.",
   "hold.path.timediag01": "HELD-OUT (timing diagrams): Draw clk, D, Q com tsetup/thold/tcq windows. Cite uma region metastability X if D changes in the window, e uma arrow contamination para hold.",
   "hold.path.triabs01": "HELD-OUT (bus abstraction): Only one strong driver; others Z; keeper holds. Cite uma need enable-one-hot decode, e um X when two enables overlap.",
@@ -3242,7 +2830,6 @@ const PT: Record<string, string> = {
   "hold.path.inputcap01": "HELD-OUT (pin capacitance): Cin loads the previous stage; Cout+wire is the load. Cite uma ideia logical effort g = Cin_ref ratio, e uma razão de upsizing helps receivers but hurts drivers upstream.",
   "hold.path.aocv02": "HELD-OUT (AOCV/POCV depth): Derates ease on deep paths; parametric models add random var. Cite uma ideia path-depth binning, e um credit CRPR on shared clock path.",
   "hold.path.nldm01": "HELD-OUT (NLDM vs CCS): Nonlinear delay model tables vs current-source models. Cite um ganho CCS accuracy on complex receivers, e uma razão de SI needs more than pure NLDM.",
-
   "prac.techmap": "Que passo de síntese cobre a rede Booleana com cells/LUTs de library?",
   "prac.anf_deg": "O que é o grau algébrico de um polinômio ANF?",
   "prac.time_diag": "Quais três números de timing aparecem como janelas em torno da borda de um flop no diagrama?",
@@ -3255,7 +2842,6 @@ const PT: Record<string, string> = {
   "prac.essential_prime": "Que prime implicant é o único a cobrir algum minterm do onset?",
   "prac.lvt_hvt": "Que sabor de VT é tipicamente mais rápido mas mais leaky numa library multi-VT?",
   "prac.meta_window": "O que pode aparecer em Q se D transiciona dentro da janela setup/hold?",
-
   "hold.path.coverpt01": "HELD-OUT (covergroup/coverpoint): Sample bins of interesting values/transitions; crosses multiply axes. Cite um uso illegal_bins, e um feedback coverage hole into constrained random.",
   "hold.path.crv02": "HELD-OUT (constrained random): rand/randc + constraints; solve before order. Cite um uso dist weight, e uma razão de over-constraint causes solver fail / narrow stimulus.",
   "hold.path.clocking01": "HELD-OUT (clocking block): Sample/drive skew relative to a clocking event. Cite uma reduction testbench race, e um uso ## cycle delay in sequences.",
@@ -3267,7 +2853,6 @@ const PT: Record<string, string> = {
   "hold.path.phase01": "HELD-OUT (UVM phases): build/connect/run/extract/check/report ordered. Cite um mechanism objection to extend run, e um risk phase jump rarity.",
   "hold.path.auto01": "HELD-OUT (automatic vs static): Per-call locals vs shared static lifetime in tasks/functions. Cite uma need re-entrant TB task, e um bug static when forking the same task.",
   "hold.path.event01": "HELD-OUT (SV events): -> trigger; @ wait; wait(ev.triggered). Cite um race if trigger before wait without triggered, e um uso event to sync TB threads.",
-
   "prac.coverpoint": "Que construct de functional coverage amostra bins de um sinal ou expressão?",
   "prac.randc": "Que sabor random SV cicla sem reposição até esgotar o conjunto?",
   "prac.clocking": "Que bloco SV define sample/drive skew do testbench versus um clock?",
@@ -3281,7 +2866,6 @@ const PT: Record<string, string> = {
   "prac.sv_event": "Que objeto SV é triggered com -> e waited com @ ou .triggered?",
   "prac.factory": "Que facility UVM faz override de tipos de component/object por nome no build?",
   "prac.semaphore": "Que objeto sync SV concede um número limitado de keys para exclusão mútua?",
-
   "hold.path.entropy01": "HELD-OUT (Shannon entropy): H(X)=−Σ p log p bits of uncertainty. Cite um fair-coin H=1 bit, e uma mutual information I(X;Y)=H(X)−H(X|Y) as shared surprise.",
   "hold.path.capacity01": "HELD-OUT (channel capacity): C = max I(X;Y) reliable rate. Cite um sketch BSC capacity (1−H(p)), e uma razão de practical codes aim near but below C.",
   "hold.path.huffman01": "HELD-OUT (Huffman coding): Greedy merge rarest symbols into a prefix code. Cite uma need Kraft inequality / prefix-free, e um when arithmetic coding beats Huffman on skewed streams.",
@@ -3294,7 +2878,6 @@ const PT: Record<string, string> = {
   "hold.path.hambound01": "HELD-OUT (Hamming/sphere-packing bound): Packing radius-t balls limits code size. Cite um Hamming code meeting the bound (perfect), e uma intuition Singleton/MDS (d ≤ n−k+1).",
   "hold.path.adiabatic01": "HELD-OUT (adiabatic switching): Slow ramps recycle charge; energy ~CV²(RC/T). Cite um trade speed vs energy, e uma razão de fully adiabatic is hard in general CMOS SoCs.",
   "hold.path.nisq01": "HELD-OUT (NISQ era): Noisy intermediate-scale quantum — few qubits, no full FT. Cite um loop variational hybrid classical-quantum, e um limit decoherence/depth.",
-
   "prac.entropy": "O que a entropia de Shannon H(X) quantifica sobre uma variável aleatória?",
   "prac.capacity": "Que taxa máxima de comunicação confiável o channel capacity nomeia?",
   "prac.huffman": "Que algoritmo guloso monta um prefix code ótimo a partir de frequências de símbolos?",
@@ -3311,14 +2894,12 @@ const PT: Record<string, string> = {
   "prac.no_clone": "Por que um estado quântico desconhecido não pode ser copiado perfeitamente?",
   "prac.bennett": "Que truque de uncompute limpa garbage de ancilla em circuitos reversíveis?",
   "prac.mds": "Que códigos que encontram o Singleton bound satisfazem d = n−k+1?",
-
   "hold.path.qmclus01": "HELD-OUT (Quine–McCluskey): Tabular prime-implicant generation then covering. Cite uma razão de scales poorly vs espresso, e um step Petrick/exact cover after PI table.",
   "hold.path.stathaz01": "HELD-OUT (static-1 hazard): Momentary 0 while function stays 1 de single input change. Cite um fix consensus term cover, e uma razão de K-map adjacency must include that implicant.",
   "hold.path.mullerc01": "HELD-OUT (Muller C-element): Output switches only when all inputs agree; holds otherwise. Cite um uso async pipeline join, e uma intuition majority/hysteresis.",
   "hold.path.ncl01": "HELD-OUT (NCL / dual-rail NULL): DATA and NULL wavefronts; completion detection. Cite um appeal DI delay-insensitive, e um cost wire/area vs sync CMOS.",
   "hold.path.eulerpath01": "HELD-OUT (Euler path layout): Find dual Euler paths in pull-up/pull-down graphs to share diffusion. Cite um benefit unbroken diffusion strip, e um when no common Euler path forces breaks/area.",
   "hold.path.drcpex01": "HELD-OUT (DRC/LVS/PEX): Geometry rules, schematic netlist match, then parasitic extract. Cite uma class LVS short/open, e uma razão de timing signoff needs PEX RC not just ideal nets.",
-
   "prac.qm": "Que método tabular enumera prime implicants antes de um passo de covering?",
   "prac.static_haz": "Que hazard é um glitch momentâneo enquanto o valor estável da função não muda?",
   "prac.ess_haz": "Que hazard de FSM async permanece mesmo com lógica combinacional livre de hazards?",
@@ -3327,7 +2908,6 @@ const PT: Record<string, string> = {
   "prac.lambda_rule": "Que unidade Mead–Conway escala as design rules clássicas de MOS?",
   "prac.pex": "Que passo de extraction puxa parasitics R/C da geometria para timing?",
   "prac.completion": "Que detector async afirma quando uma palavra dual-rail está fully DATA ou fully NULL?",
-
   "hold.path.restdiv01": "HELD-OUT (restoring vs non-restoring div): Trial subtract; restore if negative, or keep running remainder com signed steps. Cite um difference mux/cycle cost, e uma razão de SRT adds quotient digit speculation.",
   "hold.path.fpfma01": "HELD-OUT (FMA): Single-rounding a*b+c. Cite um win error-bound vs separate mul-add, e uma razão de intermediate product width matters before add.",
   "hold.path.fpround01": "HELD-OUT (IEEE rounding): RNE default; RTZ/RUp/RDn/RMM modes. Cite uma triad guard/round/sticky, e uma rule tie-to-even on exact midpoint.",
@@ -3335,7 +2915,6 @@ const PT: Record<string, string> = {
   "hold.path.funnel01": "HELD-OUT (funnel/barrel shifter): Concatenate two words and extract a window; barrel rotates/shifts in log stages. Cite um uso multi-precision shift, e uma depth mux-tree vs shift amount bits.",
   "hold.path.lfsrhw01": "HELD-OUT (LFSR/PRBS HW): Linear feedback shift register; maximal taps de primitive polynomials. Cite um uso BIST/signature, e um care lock-up all-zero state (XNOR form).",
   "hold.path.rns02": "HELD-OUT (residue number system): Parallel mod-mi channels; CRT reconstructs. Cite um win mul/add speed without carry, e uma hardness comparison/division.",
-
   "prac.restoring": "Que algoritmo de divisão restaura o remainder após um trial subtract que falha?",
   "prac.goldschmidt": "Que divisão iterativa multiplica numerador e denominador em direção ao reciproco 1?",
   "prac.sticky": "Que rounding bit é o OR de todos os bits deslocados além do round bit?",
@@ -3345,7 +2924,6 @@ const PT: Record<string, string> = {
   "prac.lfsr": "Que shift register usa taps XOR/XNOR de um polinômio primitivo?",
   "prac.crt": "Que teorema reconstrói um inteiro a partir de seus resíduos mod moduli coprimos?",
   "prac.ftz": "Que modo FP faz flush de resultados tiny para zero em vez de produzir subnormais?",
-
   "hold.path.falsesh01": "HELD-OUT (false sharing): Distinct variables on one cache line thrash ownership. Cite um fix padding/align, e um contrast true-sharing where the same word is actually contested.",
   "hold.path.pso01": "HELD-OUT (TSO/PSO/RMO spectrum): TSO allows store→load reorder; PSO also store→store; RMO freer. Cite uma fence needed when porting TSO assumptions to RMO, e um role store buffer.",
   "hold.path.lockfree01": "HELD-OUT (lock-free vs wait-free): Some thread makes progress; wait-free bounds every thread. Cite um pattern CAS loop retry, e um hazard ABA com tagged pointers/hazard pointers/RCU.",
@@ -3353,7 +2931,6 @@ const PT: Record<string, string> = {
   "hold.path.cow01b": "HELD-OUT (copy-on-write): Map shared read-only; fault+copy on first write. Cite um win fork speed, e uma need map-count / dirty-bit bookkeeping.",
   "hold.path.msiirq01": "HELD-OUT (MSI/MSI-X): Device writes a message to signal IRQ instead of a dedicated wire. Cite um win vector-table scale, e uma interaction IOMMU/ATS invalidation on DMA.",
   "hold.path.apic01": "HELD-OUT (APIC/GIC): Local + I/O interrupt controllers; IPIs between cores. Cite um uso affinity/routing, e um care nested/virtualized IRQ injection.",
-
   "prac.release": "Que ordem atômica publica writes anteriores para um acquire sincronizante?",
   "prac.lock_free": "Que garantia de progresso diz que alguma thread completa em passos limitados no sistema?",
   "prac.rcu": "Que estilo de sync deixa readers rodarem lockless até o grace period do writer acabar?",
@@ -3362,7 +2939,6 @@ const PT: Record<string, string> = {
   "prac.apic": "Que par de controllers x86 trata IRQs locais e inter-processor interrupts?",
   "prac.snoop": "Que método de bus deixa cada cache observar e filtrar transactions compartilhadas?",
   "prac.seq_cst": "Que ordem atômica user-facing mais forte aparece como um único interleaving global?",
-
   "hold.path.mlsynth01": "HELD-OUT (multi-level synthesis): Factor/share common subexpressions beyond two-level SOP. Cite uma distinction algebraic vs Boolean division, e uma intuition kernel/cokernel extraction.",
   "hold.path.abcflow01": "HELD-OUT (ABC-style script): rewrite/refactor/balance/resub/fraig passes on AIGs. Cite um trade area-delay per pass family, e uma razão de scripts are iterated not single-shot.",
   "hold.path.cutmap01": "HELD-OUT (cut enumeration / LUT map): K-feasible cuts cover the AIG into k-LUTs. Cite uma choice priority-cut depth vs area, e um follow-on FPGA packing/BLE cluster.",
@@ -3373,7 +2949,6 @@ const PT: Record<string, string> = {
   "hold.path.factshare01": "HELD-OUT (factorization/sharing): Extract common cubes/kernels to cut literal count. Cite uma view rectangle-cover of cube-literal matrix, e um when sharing hurts depth.",
   "hold.path.satsweep01": "HELD-OUT (SAT sweeping / FRAIG): Merge nodes proven equivalent under simulation+SAT. Cite uma class candidate de random sim, e uma razão de CEC miters shrink dramatically after sweep.",
   "hold.path.treecov01": "HELD-OUT (tree-cover techmap): Dynamic program best matches on subject trees/DAGs. Cite um match library pattern, e um trade DAG mapping sharing vs tree duplication.",
-
   "prac.ml_synth": "Que estilo de synthesis fatia lógica compartilhada além de covers SOP de dois níveis?",
   "prac.abc_rewrite": "Que pass estilo ABC troca subgraphs AIG por equivalentes menores?",
   "prac.kcut": "Que enumeração acha cuts k-feasible para technology mapping em LUT?",
@@ -3385,7 +2960,6 @@ const PT: Record<string, string> = {
   "prac.mig": "Que IR majority-inverter graph mira lógica baseada em majority?",
   "prac.balance": "Que pass AIG reduz profundidade lógica reestruturando árvores AND?",
   "prac.cec": "Que tarefa de verification prova que dois netlists implementam a mesma função?",
-
   "hold.path.impchart01": "HELD-OUT (implication chart): Mark state-pair compatibility; propagate incompatibilities. Cite um merger-graph clique = maximally compatible class, e um when incompletely specified machines allow extra merges.",
   "hold.path.stateasg01": "HELD-OUT (state assignment): Binary vs one-hot vs Gray adjacency. Cite um trade next-state logic cost, e um benefit async-adjacent Gray reducing bit flips.",
   "hold.path.asmhlsm01": "HELD-OUT (ASM / HLSM): Algorithmic state machine boxes link control to datapath ops. Cite um rectangular state vs diamond decision vs oval conditional output, e uma razão de HLSM beats flat gate soup para RTL.",
@@ -3394,14 +2968,12 @@ const PT: Record<string, string> = {
   "hold.path.sscalar01": "HELD-OUT (superscalar): Multiple issue/execute/commit per cycle. Cite um limit dependency on IPC, e um bottleneck frontend fetch/decode bandwidth.",
   "hold.path.datapath01": "HELD-OUT (datapath+control split): Shared ALU/regfile/mem ports steered by control. Cite um example bus/mux steering, e uma razão de timing closure cares about control arrival vs datapath.",
   "hold.path.onehot02b": "HELD-OUT (one-hot deep dive): N FFs para N states; next-state often simple OR of arcs. Cite uma need illegal multi-hot recovery, e um win area on FPGAs com abundant FFs.",
-
   "prac.imp_chart": "Que tabela marca compatibilidade pairwise de estados para minimização?",
   "prac.asm": "Que tipo de chart usa caixas de state, decision e conditional-output para controle RTL?",
   "prac.y_chart": "Que diagrama Gajski–Kuhn cruza behavior/structure/physical com níveis de abstração?",
   "prac.superscalar": "Que pipeline emite mais de uma instrução por ciclo?",
   "prac.one_hot": "Que encoding usa um flip-flop por estado com ORs simples de next-state?",
   "prac.structural_haz": "Que hazard é um conflito de recurso como uma porta de mem para IF e MEM?",
-
   "hold.path.vtcnm01": "HELD-OUT (VTC / noise margins): Plot Vout vs Vin; NML=VIL−VOLmin, NMH=VOHmin−VIH. Cite uma definition unity-gain point of VIL/VIH, e uma razão de restoring logic needs gain >1 in transition.",
   "hold.path.logeff01": "HELD-OUT (logical effort): g = in-cap ratio vs inverter driving same current; h = Cout/Cin; GHBP path effort. Cite um sketch stage effort ρ≈4 optimum, e um term parasitic p delay.",
   "hold.path.gatesize01": "HELD-OUT (progressive sizing): Upsize along a path by ~ρ each stage; taper off-path. Cite um care inverted ladder / side-load, e um growth diffusion capacitance com width.",
@@ -3409,14 +2981,12 @@ const PT: Record<string, string> = {
   "hold.path.millerc01": "HELD-OUT (Miller / diffusion C): Cgd amplified by gain during switch; diffusion sidewall/bottom caps. Cite uma razão de input cap depends on activity, e um layout finger/split to cut parasitics.",
   "hold.path.velsat01": "HELD-OUT (velocity sat / CLM): Carriers saturate; Id no longer ∝ (Vgs−Vth)² long-channel. Cite um slope channel-length modulation Early-like output, e uma razão de short L hurts output resistance.",
   "hold.path.tpdcont01": "HELD-OUT (tpd vs tcd): Propagation max delay para setup; contamination min delay para hold. Cite uma razão de slow corner hits setup, e uma razão de fast/min-delay paths fail hold.",
-
   "prac.log_effort": "Que g adimensional compara a cap de entrada de um gate a um inversor de mesmo drive?",
   "prac.elec_effort": "Que razão h = Cout/Cin é o electrical effort de um estágio?",
   "prac.repeater": "Que gate inserido quebra fios longos para restaurar slew e cortar delay RC?",
   "prac.subth_leak": "Que corrente off-state flui exponentialmente com Vgs abaixo do threshold?",
   "prac.tpd": "Que número de max path delay é usado em checks de setup timing?",
   "prac.tcd": "Que número de min path delay é usado em checks de hold timing?",
-
   "hold.path.twos01": "HELD-OUT (2's complement): Negate by invert+1; range −2^(n−1)…2^(n−1)−1. Cite uma razão de adders need no separate subtractor, e uma distinction overflow vs carry on signed add.",
   "hold.path.grayj01": "HELD-OUT (Gray / Johnson / ring): Unit-distance Gray; Johnson twisted ring; one-hot ring. Cite um uso rotary-encoder of Gray, e uma need illegal-state recovery on counters.",
   "hold.path.biasbcd01": "HELD-OUT (excess/bias & BCD): Biased exponents para FP compare-as-int; BCD packs decimal digits. Cite um sketch bias = 2^(k−1)−1, e uma razão de BCD wastes codes vs pure binary.",
@@ -3427,7 +2997,6 @@ const PT: Record<string, string> = {
   "hold.path.complex01": "HELD-OUT (complex CMOS AOI/OAI): Series-parallel PUN/PDN duals. Cite um goal Euler-path diffusion share, e um limit stack-height / body-effect speed.",
   "hold.path.paritycrc01": "HELD-OUT (parity / CRC poly): Even/odd parity; CRC as poly mod over GF(2). Cite um limit single-bit detect of parity, e um degree generator-polynomial vs burst detect.",
   "hold.path.onescomp01": "HELD-OUT (1's complement / sign-mag): Two zeros; end-around carry. Cite uma razão de 2's won para HW add, e uma simplicity sign-magnitude compare vs arithmetic pain.",
-
   "prac.twos": "Que encoding com sinal nega com invert bitwise mais um?",
   "prac.ones": "Que encoding com sinal tem dois zeros e usa end-around carry?",
   "prac.gray": "Que código muda apenas um bit entre valores sucessivos?",
@@ -3435,14 +3004,12 @@ const PT: Record<string, string> = {
   "prac.bcd": "Que encoding guarda cada dígito decimal no seu próprio nibble de 4 bits?",
   "prac.involution": "Que lei diz que o complemento duplo devolve a variável original?",
   "prac.universal_nand": "Por que qualquer função Booleana pode ser montada só com NANDs?",
-
   "hold.path.cmpalu01": "HELD-OUT (comparator / ALU slice): Magnitude via subtractor flags; ALU muxes add/logic/shift. Cite um care signed vs unsigned compare flag, e um trade barrel-shift vs iterative shift area.",
   "hold.path.sramcell01": "HELD-OUT (6T SRAM): Cross-coupled inverters + access nMOS; SNM read/write margins. Cite um role bitline precharge + sense amp, e uns knobs cell ratio / pull-up ratio sizing.",
   "hold.path.dramcell01": "HELD-OUT (1T1C DRAM): Capacitor stores charge; destructive read needs rewrite. Cite uma reason refresh interval, e uma organization row decoder + column mux.",
   "hold.path.ddrtim01": "HELD-OUT (DDR timing): tRCD/tRP/tCL/tRAS chain; bank groups hide latency. Cite uma constraint command bus schedule, e um link burst length / prefetch width to data rate.",
   "hold.path.multiport01": "HELD-OUT (multi-port regfile): Extra ports via more bitlines/decoders or banked cells. Cite uma need 3R1W CPU RF, e uma rule area ∝ ports² rough.",
   "hold.path.eccmem01": "HELD-OUT (ECC DIMM / chipkill): SECDED per beat; chipkill survives device fail. Cite um sketch check-bit overhead, e um uso scrubbing against soft-error accumulation.",
-
   "prac.kogge": "Que adder parallel-prefix minimiza profundidade lógica com alto custo de wiring?",
   "prac.brent": "Que prefix adder reduz wiring com mais níveis lógicos que KS?",
   "prac.decoder": "Que bloco transforma um índice binário numa linha select one-hot?",
@@ -3450,7 +3017,6 @@ const PT: Record<string, string> = {
   "prac.dram_cap": "Que elemento passivo guarda carga numa célula DRAM 1T1C?",
   "prac.tcam": "Que variante de CAM guarda bits don't-care X na match line?",
   "prac.multiport": "Que feature de register file permite ports multi-read/write simultâneos?",
-
   "hold.path.srjk01": "HELD-OUT (SR/JK/T/D): SR forbidden 11; JK toggles on 11; T is toggle; D is data. Cite um uso excitation-table para state assignment, e uma razão de D dominates synthesizable RTL.",
   "hold.path.metamtbf01": "HELD-OUT (metastability / MTBF): Violating setup/hold can hang Q mid-rail; τ resolution time. Cite uma idea dual-FF synchronizer, e uma sensitivity MTBF exponential to τ and clock.",
   "hold.path.cdcfifo01": "HELD-OUT (async FIFO / Gray ptr): Cross clocks com dual-port mem; Gray pointers cross domains. Cite um compare full/empty conservative, e uma razão de binary ptrs multi-bit-sync fail.",
@@ -3458,7 +3024,6 @@ const PT: Record<string, string> = {
   "hold.path.arbiter01": "HELD-OUT (arbiters): Mutex/ME element; round-robin, fixed priority, matrix/tree. Cite um risk starvation of fixed priority, e uma need grant-release handshake.",
   "hold.path.clkskew01": "HELD-OUT (skew / jitter): Useful skew can help setup; hold fails on short paths + positive skew. Cite um goal clock-tree balance, e uma margin jitter in period budget.",
   "hold.path.msedge01": "HELD-OUT (master-slave edge): Two latches opposite phases → edge FF. Cite uma alternative pulse-triggered, e uma razão de race-through is blocked when enables don't overlap.",
-
   "prac.latch": "Que elemento de storage fica transparente enquanto o nível de enable está ativo?",
   "prac.edge_ff": "Que elemento de storage amostra D só na borda do clock?",
   "prac.jk_ff": "Que FF faz toggle quando J e K estão ambos assertados?",
@@ -3466,7 +3031,6 @@ const PT: Record<string, string> = {
   "prac.req_ack": "Que protocolo async de dois fios transfere ownership de um item de data?",
   "prac.clock_mux": "Por que muxes de clock precisam de break-before-make em vez de um mux de data simples?",
   "prac.mutex": "Que elemento async concede exatamente um de dois requests em contenção?",
-
   "hold.path.littleq01": "HELD-OUT (Little's law / queues): L = λW; utilization ρ=λ/μ. Cite um blow-up M/M/1 wait as ρ→1, e um pipeline in-flight = throughput × latency.",
   "hold.path.ilpmlp01": "HELD-OUT (ILP vs MLP): Instruction-level parallelism vs memory-level multi-miss overlap. Cite um limit ROB/window on ILP, e um role MSHR para MLP.",
   "hold.path.walls01": "HELD-OUT (memory/power/dark silicon walls): BW and energy limit scale-out of logic. Cite uma fraction dark-silicon underclocked, e um trade DVFS latency vs watts.",
@@ -3477,7 +3041,6 @@ const PT: Record<string, string> = {
   "hold.path.loadbal01": "HELD-OUT (load balance): Static blocks vs dynamic work-stealing. Cite um effect tail-latency straggler, e um when oversubscription hurts cache locality.",
   "hold.path.pram01": "HELD-OUT (PRAM / circuit depth): Ideal shared-memory parallel steps; NC vs P intuition. Cite uma rule CRCW vs EREW conflict, e uma razão de depth ≈ span in circuits.",
   "hold.path.misscost01": "HELD-OUT (miss cost math): AMAT = hit + miss×penalty; multilevel inclusive. Cite uma choice write-allocate vs no-write-allocate, e uma razão de compulsory/capacity/conflict split guides fixes.",
-
   "prac.gustafson": "Que visão de scaling cresce o tamanho do problema com os processadores para a serial encolher?",
   "prac.little": "Que lei diz que jobs médios no sistema equalam taxa de chegada vezes espera?",
   "prac.utilization": "Que razão ρ = λ/μ é demanda de serviço sobre capacidade?",
@@ -3487,7 +3050,6 @@ const PT: Record<string, string> = {
   "prac.ridge": "Que joelho do roofline é peak flops dividido por peak bandwidth?",
   "prac.work_steal": "Que balancer dinâmico deixa workers ociosos pegarem tasks de filas ocupadas?",
   "prac.pram": "Que modelo ideal de máquina paralela conta passos síncronos de shared-memory?",
-
   "hold.path.esspi01": "HELD-OUT (essential prime implicants): PIs that uniquely cover some minterm must be in every minimum cover. Cite um cyclic core needing Petrick/branching, e um don't-care that can create/remove essentials.",
   "hold.path.fpgable01": "HELD-OUT (FPGA BLE/CLB): LUT+FF basic logic element; carry chains and fracturable LUTs. Cite um goal packing BLE density, e um uso hard DSP/BRAM block vs soft logic.",
   "hold.path.bitstream01b": "HELD-OUT (bitstream / partial reconfig): SRAM cells hold LUT/route config; frames load at boot. Cite um uso partial-reconfig region, e um risk integrity/CRC on config memory.",
@@ -3497,7 +3059,6 @@ const PT: Record<string, string> = {
   "hold.path.carrych01": "HELD-OUT (FPGA carry chain): Hard dedicated propagate path beats soft LUT adders. Cite um win wide-adder mapping, e um when DSP cascade beats carry logic.",
   "hold.path.multout01": "HELD-OUT (multi-output minimization): Share product terms across functions; espresso -Dso. Cite um when separate single-output covers win area, e um extract cube commonality.",
   "hold.path.tdplace01": "HELD-OUT (timing-driven PnR): Net weights de slack; iterate place-route-STA. Cite um insert hold-fix buffer after CTS, e uma razão de congestion can thrash timing closure.",
-
   "prac.ess_pi": "Que prime implicant cobre unicamente um minterm e deve ficar em todo cover mínimo?",
   "prac.pal": "Que PLD tem AND plane programável mas OR plane fixo?",
   "prac.ble": "Que átomo de FPGA tipicamente emparelha uma LUT com um flip-flop?",
@@ -3510,7 +3071,6 @@ const PT: Record<string, string> = {
   "prac.multi_out": "Que minimização compartilha product terms across several output functions?",
   "prac.timing_pnr": "Que modo de PnR pesa nets por slack para fechar setup?",
   "prac.dsp_slice": "Que bloco hard de FPGA acelera multiply-add melhor que o fabric de LUT?",
-
   "hold.path.axilite01": "HELD-OUT (AXI4-Lite vs Stream): Lite drops bursts para simple MMIO; Stream is ready/valid dataflow without addresses. Cite uma razão de Lite suits CSR banks, e um uso backpressure of TREADY/TVALID.",
   "hold.path.axich01": "HELD-OUT (AXI channels): AW/W/B + AR/R independent; IDs reorder. Cite um uso outstanding transaction, e um risk interconnect deadlock if responses can block requests.",
   "hold.path.serdeseq01": "HELD-OUT (SerDes EQ): TX FFE/pre-emphasis; RX CTLE + DFE cancel ISI. Cite um goal eye opening, e um risk adaptation loop if DFE error propagates.",
@@ -3521,11 +3081,9 @@ const PT: Record<string, string> = {
   "hold.path.vccredit01": "HELD-OUT (VC / credits): Multiple logical lanes share a wire; credits track free buffers. Cite uma class protocol-level deadlock avoided by VCs, e um sizing credit-return latency.",
   "hold.path.bert01": "HELD-OUT (PRBS/BERT): Pseudo-random patterns stress ISI/CDR; compare TX/RX bits. Cite um uso PRBS7/31, e uma razão de synchronized checkers need slip control.",
   "hold.path.pch01": "HELD-OUT (port/switch alloc): NoC VC/switch allocators; separable ishii/wavefront. Cite um speedup of speculative alloc, e um trade fairness vs matching quality.",
-
   "prac.axi_stream": "Que perfil AXI move data com TVALID/TREADY e sem endereços?",
   "prac.bert": "Que teste compara um PRBS conhecido com o bit stream recebido?",
   "prac.rs_fec": "Que FEC simbólico corrige bursts de erros de símbolo em links de alta velocidade?",
-
   "hold.path.rvisa01": "HELD-OUT (RISC-V base ISA): Fixed 32-bit encodings; rd/rs1/rs2; load-store only. Cite uma razão de immutability of base ops eases decoding, e um trade compressed C extension 16-bit.",
   "hold.path.callconv01": "HELD-OUT (calling convention / ABI): a0–a7 args; s0–s11 callee-saved; ra/sp. Cite uma optimization leaf function, e um reuse tail-call of the current frame.",
   "hold.path.priv01": "HELD-OUT (privilege modes): U/S/M; traps raise privilege. Cite uma razão de user cannot CSR-write satp freely, e um restore mret/sret of pc + mode.",
@@ -3535,7 +3093,6 @@ const PT: Record<string, string> = {
   "hold.path.rvv01b": "HELD-OUT (RVV vectors): vl/vtype set strip-mining; LMUL groups registers. Cite uma razão de VLMAX depends on VLEN, e uma policy tail/mask agnostic.",
   "hold.path.fencei01": "HELD-OUT (FENCE/FENCE.I): Order device/memory observes; I$ sync after store-to-text. Cite uma need JIT self-mod, e um pairing multi-hart IPI shootdown.",
   "hold.path.ecall01": "HELD-OUT (ecall path): U→S/M environment call; a7 syscall number. Cite uma razão de return uses sret not plain jump, e um marshalling argument in a0–a5.",
-
   "prac.callee_save": "Que registradores um callee deve restaurar antes de retornar sob a ABI?",
   "prac.ra": "Que registrador RISC-V guarda o return address de JAL/JALR?",
   "prac.m_mode": "Que modo de privilégio RISC-V mais alto roda firmware e trata M-traps?",
@@ -3545,14 +3102,12 @@ const PT: Record<string, string> = {
   "prac.satp": "Que CSR guarda MODE, ASID e o PPN da page-table raiz?",
   "prac.vl": "Que CSR/setting RVV limita quantos elements uma op vetorial processa?",
   "prac.fence_i": "Que fence sincroniza instruction fetch após stores em texto executável?",
-
   "hold.path.pelgrom01": "HELD-OUT (Pelgrom mismatch): σ(ΔVth) ∝ 1/√(WL); area fights random mismatch. Cite um win common-centroid layout, e uma razão de systematic gradients need interdigitation/dummies.",
   "hold.path.cmirr01": "HELD-OUT (current mirror / diff pair): Matched devices copy Iref; tail sets gm. Cite um error channel-length modulation, e uma razão de cascode raises output resistance.",
   "hold.path.wpe01": "HELD-OUT (WPE/LOD stress): Well-proximity and length-of-diffusion shift Vth/mobility. Cite um fix dummy poly/OD fill, e uma razão de matched pairs keep identical OD neighborhoods.",
   "hold.path.sigdel01": "HELD-OUT (ΣΔ ADC): Over-sample + noise shape; decimate. Cite um trade order vs stability, e uma razão de digital filter dominates area/power at high OSR.",
   "hold.path.mcarlo01": "HELD-OUT (corners / Monte Carlo): PVT corners bound global; MC samples local mismatch. Cite uma razão de FF/SS corners ≠ random mismatch, e um estimate yield de σ specs.",
   "hold.path.guard01b": "HELD-OUT (guard rings / substrate): Tie wells/substrate to kill latchup and noise. Cite um split analog/digital domain, e um uso Kelvin sense on power bonds.",
-
   "prac.pelgrom": "Que lei diz que o sigma de mismatch de threshold cai com 1 sobre a raiz da área do device?",
   "prac.common_cent": "Que layout coloca devices matched em torno de um centro de massa compartilhado?",
   "prac.current_mirr": "Que bloco analógico copia uma corrente de referência para um branch matched?",
@@ -3561,7 +3116,6 @@ const PT: Record<string, string> = {
   "prac.monte_carlo": "Que sim estatística sorteia mismatch aleatório de device para estimar yield?",
   "prac.pipeline_adc": "Que ADC cascateia estágios coarse e amplifica o residue?",
   "prac.guard_ring": "Que anel difundido amarra substrate/well para suprimir latchup e ruído?",
-
   "hold.path.ltlctl01": "HELD-OUT (LTL vs CTL): Linear traces (□◇p) vs branching (AG EF p). Cite um uso fairness constraint, e uma razão de BMC targets LTL safety/bounded liveness well.",
   "hold.path.bisim01": "HELD-OUT (bisimulation / sim relation): Matching steps preserve observations; sim is one-way. Cite um uso state-space collapse, e uma razão de bisim implies trace equivalence but not vice versa.",
   "hold.path.zdd01": "HELD-OUT (ZDD / combinational sets): Zero-suppressed DDs excel at sparse combination sets. Cite um vs ROBDD when solutions are sparse, e um uso family algebra (union/intersect).",
@@ -3574,7 +3128,6 @@ const PT: Record<string, string> = {
   "hold.path.invariant01": "HELD-OUT (inductive invariants): I ∧ T ⇒ I'; I⇒¬Bad. Cite um strengthening when plain reachability fails, e um link IC3/PDR clause learning.",
   "hold.path.property01": "HELD-OUT (SVA assert/assume/cover): Assert must hold; assume constrains env; cover seeks witness. Cite um risk over-constraint vacuity, e um workflow cover→bug hunt.",
   "hold.path.abduce01": "HELD-OUT (unsat cores / interpolation): Minimal unsat subset explains conflict; interpolants cut refutations. Cite um uso debug of cores, e um sketch CEGAR/abstraction-refinement.",
-
   "prac.ltl": "Que lógica temporal raciocina sobre traces lineares infinitos?",
   "prac.ctl": "Que lógica temporal quantifica sobre árvores de computação com branching?",
   "prac.bisim": "Que equivalência casa passos para observations ficarem alinhadas nos dois sentidos?",
@@ -3731,7 +3284,7 @@ const PT: Record<string, string> = {
   "path.direct_mapped_set": "Direct-mapped vs set-associative no Dispositivo Vivo: como index/tag/valid bits colocam uma linha, e que padrão de conflict-miss a associativity reduz?",
   "path.tag_valid_compare": "Compare tag/valid no Dispositivo Vivo: o que deve casar num hit além do index, e por que valid bit limpo força miss mesmo se tags colidem?",
   "path.lru_replacement": "Substituição LRU no Dispositivo Vivo: que stack de recência o LRU aproxima, e por que pseudo-LRU/random costuma substituir LRU verdadeiro em alta associativity?",
-  "path.btb_ras": "BTB vs RAS no Dispositivo Vivo: o que cada um prediz (endereço alvo vs endereço de retorno), e por que returns precisam de stack enquanto calls indiretos estressam o BTB?",
+  "path.btb_ras": "BTB vs RAS no Dispositivo Vivo: qual prevê alvos de branch, qual liga call/return, e o que falha no under/overflow do RAS?",
   "path.sequential_consistency": "Sequential consistency no Dispositivo Vivo: que ordem total SC exige entre cores, e como TSO relaxa store→load ainda proibindo muitas surpresas?",
   "path.scan_chain_dft": "Scan chain DFT no Dispositivo Vivo: como shift de uma chain torna estado sequencial controlável/observável, e que tradeoff test-mode vs mission-mode permanece?",
   "path.signal_integrity_xtalk": "Signal integrity / crosstalk no Dispositivo Vivo: como acoplamento de aggressor pode glitchar um net vítima, e por que margens de timing/ruído encolhem em barramentos densos?",
@@ -3835,7 +3388,7 @@ const PT: Record<string, string> = {
   "path.sar_fsm_sequence": "Sequência FSM de SAR no Dispositivo Vivo: quais bit trials do MSB ao LSB, e que handshake done/valid encerra um ciclo de conversão?",
   "path.pipeline_adc_stages": "Estágios de pipeline ADC no Dispositivo Vivo: como residue amplification entre estágios compra velocidade, e que latência em ciclos permanece?",
   "path.row_hammer": "Row hammer no Dispositivo Vivo: como ativação repetida de row perturba células vizinhas, e que mitigações de refresh/TRR reduzem bit flips?",
-  "path.chipkill_ecc": "Chipkill ECC no Dispositivo Vivo: como o layout de símbolo sobrevive falha de device inteiro melhor que SECDED simples, e que overhead isso custa?",
+  "path.chipkill_ecc": "ECC chipkill no Dispositivo Vivo: device/simbolo DRAM inteiro falha. Contraste com SECDED e nomeie taxa de capacidade.",
   "path.fpga_bitstream_scrub": "Scrub de bitstream FPGA no Dispositivo Vivo: por que configuration memory precisa de scrubbing contra SEU, e o que partial reconfig ainda arrisca?",
   "path.sample_hold_aperture": "Aperture de sample-and-hold no Dispositivo Vivo: o que aperture jitter faz com SNR numa borda amostrada, e por que hold droop ainda importa depois do sample?",
   "path.sstl_hstl_class": "Classe SSTL / HSTL no Dispositivo Vivo: como stub-series terminated logic define swing/termination para I/O classe memória versus LVCMOS simples?",
@@ -4011,7 +3564,7 @@ const PT: Record<string, string> = {
   "path.carry_save_adder": "Adder carry-save no Dispositivo Vivo: por que CSA adia o propagate de carry num somatório multi-operando, e quando o CPA final ainda domina o delay?",
   "path.read_gate_training": "Read-gate training no Dispositivo Vivo: como janelas de read-enable DQS são centradas por rank, e como fica o colapso do eye quando o training está stale?",
   "path.refresh_steal": "Refresh steal no Dispositivo Vivo: como controladores escondem tRFC atrás de banks ociosos, e que penhasco de bandwidth aparece quando refresh não pode ser roubado?",
-  "path.tlb_shootdown": "TLB shootdown no Dispositivo Vivo: por que um update de page-table num core deve invalidar TLBs remotos, e que custo de latência IPI/ack entra no caminho crítico?",
+  "path.tlb_shootdown": "TLB shootdown no Dispositivo Vivo: apos write de PTE, nomeie por que cada hart pode precisar de invalidate e o que ASID ainda marca.",
   "path.load_queue_disambig": "Desambiguação load-queue no Dispositivo Vivo: como loads mais novos checam stores mais velhos por overlap de endereço, e o que o replay de memory-order violation repara?",
   "path.directory_coherence": "Coerência por diretório no Dispositivo Vivo: como um home node rastreia sharers sem broadcast snoopy completo, e o que overflow/evict de entry faz a sharers silenciosos?",
   "path.privilege_pmp": "Privilege / PMP no Dispositivo Vivo: como modos machine/supervisor/user mais physical memory protection isolam DMA e código untrusted de regiões secretas?",
@@ -4310,7 +3863,6 @@ const PT: Record<string, string> = {
   "path.wifi_ble_mac": "MAC Wi-Fi/BLE no Dispositivo Vivo: CSMA/CA e advertising BLE compartilham espectro. Nomeie limites de retries/link budget.",
   "path.spectre_fence": "Classe Spectre no Dispositivo Vivo: load transitório após predict ruim. Nomeie resíduo de cache e como fences encolhem a janela.",
   "path.rowhammer_trr": "Rowhammer no Dispositivo Vivo: ACT adjacente perturba row vítima. Nomeie TRR e por que ECC ainda pode perder flips multi-bit.",
-  "path.btb_ras": "BTB vs RAS no Dispositivo Vivo: qual prevê alvos de branch, qual liga call/return, e o que falha no under/overflow do RAS?",
   "path.cdc_reconverge": "Reconvergência CDC no Dispositivo Vivo: dois bits sincronizados formam par ilegal. Nomeie proteção Gray ou handshake.",
   "path.mbist_patterns": "MBIST no Dispositivo Vivo: MARCH lê/escreve SRAM. Nomeie faults estressados e como repair mapeia linhas ruins.",
   "path.boundary_scan": "Boundary scan no Dispositivo Vivo: EXTEST usa boundary cells via TAP. Nomeie papéis de SAMPLE/PRELOAD vs EXTEST.",
@@ -4322,7 +3874,13 @@ const PT: Record<string, string> = {
   "path.nand_functional_complete": "Completeza funcional NAND no Dispositivo Vivo: monte NOT e AND so com NAND.",
   "path.threshold_region": "Regiao de threshold no Dispositivo Vivo: nomeie por que tensoes intermediarias nao sao simbolos digitais legais.",
   "path.fsm_depth_0": "Item de profundidade path.fsm_depth_0 no Dispositivo Vivo: nomeie a lei que governa e um modo de falha.",
-  "path.credit_based_flow": "Flow control baseado em creditos no Dispositivo Vivo: nomeie como creditos impedem overflow de buffer sem dropar a intencao ready/valid."
+  "path.credit_based_flow": "Flow control baseado em creditos no Dispositivo Vivo: nomeie como creditos impedem overflow de buffer sem dropar a intencao ready/valid.",
+  "path.lsq_store_fwd": "LSQ store-forward no Dispositivo Vivo: quando um load mais jovem pode pegar bytes de um store mais velho antes do fill de cache?",
+  "path.iommu_translate": "IOMMU no Dispositivo Vivo: contraste IOVA vs VA de CPU e nomeie como DMA selvagem de device e bloqueado.",
+  "path.tee_enclave": "Enclave TEE no Dispositivo Vivo: nomeie measurement e memoria sealed para um OS hostil ainda nao ler segredos.",
+  "path.amba_chi": "AMBA CHI no Dispositivo Vivo: nomeie canais separados e o papel do home node na coerencia escalavel.",
+  "path.microcode_seq": "Sequenciador de microcode no Dispositivo Vivo: opcode complexo expande em micro-ops ordenados. Nomeie restart preciso de excecao.",
+  "path.retention_ff": "Flops de retention no Dispositivo Vivo: faca power-gate de uma island de logica mas mantenha estado. Nomeie clamp/isolate na fronteira."
 };
 
 

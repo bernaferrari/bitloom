@@ -444,6 +444,20 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["code_is_structure"];
     case "sf.cxl-mem":
       return ["handshake_pro"];
+
+    case "sf.tlb-shootdown":
+    case "sf.chipkill-ecc":
+      return ["cache_sense"];
+    case "sf.lsq-store-fwd":
+    case "sf.microcode-seq":
+      return ["hazard_sense"];
+    case "sf.iommu-translate":
+    case "sf.tee-enclave":
+      return ["datapath_cartographer"];
+    case "sf.amba-chi":
+      return ["handshake_pro"];
+    case "sf.retention-ff":
+      return ["cmos_opened"];
 default:
       return [];
   }

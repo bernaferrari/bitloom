@@ -5925,9 +5925,8 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     keyPhrases: ["cxl", "hdm", "mem", "cache", "io", "coherence", "load/store", "latency"],
     minPhrases: 3,
     difficulty: 3,
-  }
-,
-  {
+  },
+{
     domainId: "boolean_algebra",
     bankId: "path.absorb_idempotent",
     prompt: "Absorption and idempotent laws on Living Device: simplify A OR (A AND B) and A AND A. Name the results.",
@@ -5935,7 +5934,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.xor_as_neq",
     prompt: "XOR as not-equal on Living Device: write Y when A differs from B and name parity use.",
@@ -5943,7 +5942,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.fanout_budget",
     prompt: "Fanout budget on Living Device: name how load capacitance and input count still limit clean edges.",
@@ -5951,16 +5950,15 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.fsm_depth_0",
     prompt: "fsm depth item 0 on Living Device: name the governing law and one failure mode.",
     keyPhrases: ["law", "failure", "depth", "fsm", "transfer"],
     minPhrases: 3,
     difficulty: 2,
-  }
-,
-  {
+  },
+{
     domainId: "interconnect",
     bankId: "path.credit_based_flow",
     prompt: "Credit-based flow control on Living Device: name how credits prevent buffer overflow without dropping ready/valid intent.",
@@ -5968,6 +5966,54 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.lsq_store_fwd",
+    prompt: "LSQ store-forward on Living Device: when may a younger load take bytes from an older store before cache fill?",
+    keyPhrases: ["lsq", "store", "forward", "load", "address", "size", "order"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.iommu_translate",
+    prompt: "IOMMU on Living Device: contrast IOVA vs CPU VA and name how wild device DMA is blocked.",
+    keyPhrases: ["iommu", "iova", "dma", "translate", "device", "isolation", "physical"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.tee_enclave",
+    prompt: "TEE enclave on Living Device: name measurement and sealed memory so a hostile OS still cannot read secrets.",
+    keyPhrases: ["tee", "enclave", "measurement", "sealed", "attest", "os", "isolate"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.amba_chi",
+    prompt: "AMBA CHI on Living Device: name split channels and the home node role in scalable coherence.",
+    keyPhrases: ["chi", "snoop", "home", "channel", "coherence", "request", "mesh"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.microcode_seq",
+    prompt: "Microcode sequencer on Living Device: complex opcode expands to ordered micro-ops. Name precise exception restart.",
+    keyPhrases: ["microcode", "micro-op", "sequencer", "expand", "precise", "exception", "order"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.retention_ff",
+    prompt: "Retention flops on Living Device: power-gate a logic island but keep state. Name clamp/isolate at the boundary.",
+    keyPhrases: ["retention", "power-gate", "clamp", "isolate", "rail", "state", "island"],
+    minPhrases: 3,
+    difficulty: 2,
+  }
 ];
 
 

@@ -1247,6 +1247,63 @@ const PT: Record<string, TipFields> = {
     truth: "Taxa de latência vs DRAM local · Dispositivo Vivo",
     blurb: "Lei: CXL.mem é profundidade de device-memory cacheável em servers do Dispositivo Vivo.",
   },
+  "sf.tlb-shootdown": {
+    title: "TLB shootdown",
+    goal: "Mudanca de PTE → invalida TLBs; ASID marca espacos",
+    place: "Traducoes stale · Dispositivo Vivo",
+    truth: "Cache multi-hart de VA→PA · Dispositivo Vivo",
+    blurb: "Lei: TLB shootdown e profundidade de coerencia de memoria virtual multi-core no Dispositivo Vivo.",
+  },
+  "sf.lsq-store-fwd": {
+    title: "LSQ store-forward",
+    goal: "Load mais jovem faz forward de store mais velho matching",
+    place: "Ordenacao de memoria no pipe · Dispositivo Vivo",
+    truth: "Address/size tem que bater · Dispositivo Vivo",
+    blurb: "Lei: LSQ/forwarding e profundidade de pipeline de memoria em cores do Dispositivo Vivo.",
+  },
+  "sf.iommu-translate": {
+    title: "Translate IOMMU",
+    goal: "IOVA de device→PA; bloqueia DMA selvagem",
+    place: "Seguranca de DMA de device · Dispositivo Vivo",
+    truth: "Devices nao confiaveis ficam cercados · Dispositivo Vivo",
+    blurb: "Lei: IOMMU e profundidade de isolamento de DMA em SoCs do Dispositivo Vivo.",
+  },
+  "sf.tee-enclave": {
+    title: "Enclave TEE",
+    goal: "Measured + sealed; OS nao le segredos",
+    place: "Execucao confiavel · Dispositivo Vivo",
+    truth: "OS hostil ainda bloqueado · Dispositivo Vivo",
+    blurb: "Lei: TEE e profundidade de confianca com base em hardware em plataformas do Dispositivo Vivo.",
+  },
+  "sf.amba-chi": {
+    title: "AMBA CHI",
+    goal: "Canais separados + home node de coerencia",
+    place: "Mesh de coerencia escalavel · Dispositivo Vivo",
+    truth: "Alem de buses snoopy pequenos · Dispositivo Vivo",
+    blurb: "Lei: CHI e profundidade de protocolo de coerencia classe servidor nos interconnects do Dispositivo Vivo.",
+  },
+  "sf.microcode-seq": {
+    title: "Sequenciador de microcode",
+    goal: "Op complexa → uops ordenados; restart preciso",
+    place: "Decomposicao de op complexa · Dispositivo Vivo",
+    truth: "Excecoes ficam precisas · Dispositivo Vivo",
+    blurb: "Lei: microcode e profundidade CISC/helper sob pipelines simples do Dispositivo Vivo.",
+  },
+  "sf.chipkill-ecc": {
+    title: "ECC chipkill",
+    goal: "Corrige device/simbolo inteiro; taxa de capacidade",
+    place: "Sobrevivencia DRAM em nivel de device · Dispositivo Vivo",
+    truth: "Alem de bits SECDED · Dispositivo Vivo",
+    blurb: "Lei: chipkill e profundidade de falha de device multi-bit alem de SECDED na memoria do Dispositivo Vivo.",
+  },
+  "sf.retention-ff": {
+    title: "Flops de retention",
+    goal: "Mantem estado no rail vivo; clampeia islands",
+    place: "Power-gate sem amnesia · Dispositivo Vivo",
+    truth: "Sneak paths ainda clampeados · Dispositivo Vivo",
+    blurb: "Lei: retention e profundidade de estado de power-domain sob islands CMOS do Dispositivo Vivo.",
+  },
+
 
 
 

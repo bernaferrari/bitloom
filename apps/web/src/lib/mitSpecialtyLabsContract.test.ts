@@ -109,6 +109,14 @@ const SPECIALTY = [
   "sf.boundary-scan",
   "sf.ic3-pdr",
   "sf.cxl-mem",
+  "sf.tlb-shootdown",
+  "sf.lsq-store-fwd",
+  "sf.iommu-translate",
+  "sf.tee-enclave",
+  "sf.amba-chi",
+  "sf.microcode-seq",
+  "sf.chipkill-ecc",
+  "sf.retention-ff",
   "sf.branch-predict",
 ] as const;
 

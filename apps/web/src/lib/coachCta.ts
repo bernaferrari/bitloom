@@ -177,6 +177,14 @@ const EN: Record<string, string> = {
   "sf.boundary-scan": "Explain boundary scan · Living Device",
   "sf.ic3-pdr": "Explain IC3/PDR · Living Device",
   "sf.cxl-mem": "Explain CXL.mem · Living Device",
+  "sf.tlb-shootdown": "Explain TLB shootdown · Living Device",
+  "sf.lsq-store-fwd": "Explain LSQ store forward · Living Device",
+  "sf.iommu-translate": "Explain IOMMU translate · Living Device",
+  "sf.tee-enclave": "Explain TEE enclave · Living Device",
+  "sf.amba-chi": "Explain AMBA CHI · Living Device",
+  "sf.microcode-seq": "Explain microcode sequencer · Living Device",
+  "sf.chipkill-ecc": "Explain chipkill ECC · Living Device",
+  "sf.retention-ff": "Explain retention flops · Living Device",
 
 };
 
@@ -356,6 +364,14 @@ const PT: Record<string, string> = {
   "sf.boundary-scan": "Explique boundary scan · Dispositivo Vivo",
   "sf.ic3-pdr": "Explique IC3/PDR · Dispositivo Vivo",
   "sf.cxl-mem": "Explique CXL.mem · Dispositivo Vivo",
+  "sf.tlb-shootdown": "Explique TLB shootdown · Dispositivo Vivo",
+  "sf.lsq-store-fwd": "Explique LSQ store-forward · Dispositivo Vivo",
+  "sf.iommu-translate": "Explique translate IOMMU · Dispositivo Vivo",
+  "sf.tee-enclave": "Explique enclave TEE · Dispositivo Vivo",
+  "sf.amba-chi": "Explique AMBA CHI · Dispositivo Vivo",
+  "sf.microcode-seq": "Explique sequenciador de microcode · Dispositivo Vivo",
+  "sf.chipkill-ecc": "Explique ECC chipkill · Dispositivo Vivo",
+  "sf.retention-ff": "Explique flops de retention · Dispositivo Vivo",
 
 };
 
@@ -552,6 +568,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.boundary-scan": "Boundary scan",
   "sf.ic3-pdr": "IC3/PDR",
   "sf.cxl-mem": "CXL.mem",
+  "sf.tlb-shootdown": "TLB shootdown",
+  "sf.lsq-store-fwd": "LSQ store forward",
+  "sf.iommu-translate": "IOMMU translate",
+  "sf.tee-enclave": "TEE enclave",
+  "sf.amba-chi": "AMBA CHI",
+  "sf.microcode-seq": "Microcode sequencer",
+  "sf.chipkill-ecc": "Chipkill ECC",
+  "sf.retention-ff": "Retention flops",
 
 };
 
@@ -731,6 +755,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.boundary-scan": "Boundary scan",
   "sf.ic3-pdr": "IC3/PDR",
   "sf.cxl-mem": "CXL.mem",
+  "sf.tlb-shootdown": "TLB shootdown",
+  "sf.lsq-store-fwd": "LSQ store-forward",
+  "sf.iommu-translate": "Translate IOMMU",
+  "sf.tee-enclave": "Enclave TEE",
+  "sf.amba-chi": "AMBA CHI",
+  "sf.microcode-seq": "Sequenciador de microcode",
+  "sf.chipkill-ecc": "ECC chipkill",
+  "sf.retention-ff": "Flops de retention",
 
 };
 
