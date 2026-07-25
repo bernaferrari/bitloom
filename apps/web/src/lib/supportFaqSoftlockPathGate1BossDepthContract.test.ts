@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("softlock/pathChoice FAQ Gate-1 boss and datapath depth", () => {
   it("names static boss dark desk and datapath/cache/handshake path depth", () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
@@ -42,11 +42,16 @@ describe("MTBF / IO / arith path depth + stuck Law prefix", () => {
     expect(counts.computer_org).toBeGreaterThanOrEqual(28);
     expect(counts.digital_abstraction).toBeGreaterThanOrEqual(13);
 
-    for (const id of ["mit", "softlock", "factory", "pathChoice"] as const) {
+        for (const id of ["mit", "softlock", "factory", "pathChoice"] as const) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(/MTBF|I2C|SPI|PWM|Booth|overflow|BCD|CRC|Schmitt/i);
       expect(en, id).toMatch(/Gate-2 transfer catalog/i);
       expect((en.match(/Gate-2 transfer catalog/gi) || []).length, id).toBe(1);
+      if (id === "softlock" || id === "hierarchy" as any) {
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives under MIT topics/i);
+        expect(gate2TransferCatalog("en")).toMatch(/MTBF|I2C|SPI|PWM|Booth|overflow|BCD|CRC|Schmitt/i);
+      } else {
+        expect(en, id).toMatch(/MTBF|I2C|SPI|PWM|Booth|overflow|BCD|CRC|Schmitt/i);
+      }
     }
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");

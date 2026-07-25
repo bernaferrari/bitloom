@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { specialtyElectivesForWeakDomains, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { t } from "./i18n";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("path-fail specialty elective handoff + softlock/progress Transfer complete", () => {
   it("weak domains yield specialty electives; panel wires rebuild; FAQs name Transfer complete", () => {
