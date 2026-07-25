@@ -919,6 +919,7 @@ try {
     "apps/web/src/lib/supportToastLawPrefixContract.test.ts",
     "apps/web/src/lib/notTipLawPrefixLivingContract.test.ts",
     "apps/web/src/lib/pathQuizSpecialtyDepthContract.test.ts",
+    "apps/web/src/lib/pathQuizMicroarchDepthContract.test.ts",
     "apps/web/src/lib/storeSpecialtyElectivePitchContract.test.ts",
     "apps/web/src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",
     "apps/web/src/lib/specialtyAchievementElectiveContract.test.ts",

@@ -3597,7 +3597,12 @@ const PT: Record<string, string> = {
   "path.branch_predict": "Predição de desvio no Dispositivo Vivo: como corta CPI de hazard de controle, e o que você ainda paga num mispredict?",
   "path.dont_care_cover": "Entradas don't-care em K-maps no Dispositivo Vivo: como X pode ampliar um cover de consenso sem forçar saída 1?",
   "path.majority_sop": "Maioria de 3 entradas no Dispositivo Vivo: nomeie o cover SOP (três produtos aos pares) e por que vota dois-de-três.",
-  "path.gray_async": "Códigos Gray em interfaces async no Dispositivo Vivo: por que mudança de um bit vence contadores binários entre domínios de clock?"
+  "path.gray_async": "Códigos Gray em interfaces async no Dispositivo Vivo: por que mudança de um bit vence contadores binários entre domínios de clock?",
+  "path.amat_miss": "AMAT no Dispositivo Vivo: escreva AMAT em termos de hit time, miss rate e miss penalty — e nomeie um botão que a reduz.",
+  "path.writeback_mux": "Writeback de ciclo único no Dispositivo Vivo: entre o que o mux WD escolhe, e qual bit de controle o dirige?",
+  "path.forward_ex": "Forwarding EX-EX no Dispositivo Vivo: quando você pode desviar o writeback do banco de registradores, e qual hazard isso corta?",
+  "path.cdc_twoflop": "Cruzamento de domínio de clock no Dispositivo Vivo: por que um sincronizador de dois flops reduz risco de metastab numa entrada async de 1 bit?",
+  "path.contamination_hold": "Atraso de contaminação no Dispositivo Vivo: como t_cd (ou t_clk-q min) protege hold time num caminho curto?"
 };
 
 export function quizPromptCopy(

@@ -192,6 +192,48 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 2,
   },
 
+
+  {
+    domainId: "memory_systems",
+    bankId: "path.amat_miss",
+    prompt: "AMAT on Living Device: write AMAT in terms of hit time, miss rate, and miss penalty — and name one knob that lowers it.",
+    keyPhrases: ["amat", "hit time", "miss rate", "miss penalty", "cache", "lower"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.writeback_mux",
+    prompt: "Single-cycle writeback on Living Device: what does the WD mux select between, and which control bit steers it?",
+    keyPhrases: ["writeback", "mux", "memtoreg", "alu", "memory", "wd"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.forward_ex",
+    prompt: "EX-EX forwarding on Living Device: when can you bypass register file writeback, and what hazard does that cut?",
+    keyPhrases: ["forwarding", "bypass", "data hazard", "ex", "writeback", "stall"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.cdc_twoflop",
+    prompt: "Clock-domain crossing on Living Device: why does a two-flop synchronizer reduce metastability risk on a single-bit async input?",
+    keyPhrases: ["two-flop", "synchronizer", "metastability", "clock domain", "async", "cdc"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.contamination_hold",
+    prompt: "Contamination delay on Living Device: how does t_cd (or t_clk-q min) protect hold time on a short path?",
+    keyPhrases: ["contamination", "hold time", "min delay", "clk-to-q", "short path", "t_cd"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+
 ];
 
 
