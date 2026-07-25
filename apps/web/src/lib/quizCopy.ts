@@ -4133,7 +4133,23 @@ const PT: Record<string, string> = {
   "path.integrated_clock_gate": "Clock gate integrado (ICG) no Dispositivo Vivo: como latch+AND param o clock sem glitch no enable, e que setup de enable até o latch ainda precisa?",
   "path.prbs_ber_link": "Link PRBS/BER no Dispositivo Vivo: como um PRBS conhecido estressa o eye de um SerDes, e o que o piso de BER diz sobre noise/jitter residual?",
   "path.usb_eth_mac": "MAC USB/Ethernet no Dispositivo Vivo: qual split PCS/MAC dono de framing vs line coding, e o que CRC/retry ainda fica acima do PHY?",
-  "path.antenna_drc_lvs": "Antenna / DRC / LVS no Dispositivo Vivo: como carga de antenna de plasma arrisca óxido de gate, e o que DRC vs LVS cada um prova antes do tapeout?"
+  "path.antenna_drc_lvs": "Antenna / DRC / LVS no Dispositivo Vivo: como carga de antenna de plasma arrisca óxido de gate, e o que DRC vs LVS cada um prova antes do tapeout?",
+  "path.tilelink_chi_fabric": "Fabric TileLink/CHI no Dispositivo Vivo: como papéis coherent manager/client diferem de AXI cru, e o que canais probe/ack ainda carregam?",
+  "path.axi_ahb_apb": "AXI/AHB/APB no Dispositivo Vivo: quando canais burst AXI completos vencem singles AHB, e o que APB ainda dono para periféricos lado CSR?",
+  "path.noc_mesh_xy": "Roteamento XY de NoC mesh no Dispositivo Vivo: como rotas dimension-order evitam deadlocks, e que turns adaptativos ainda arriscam ciclos de dependência de canal?",
+  "path.qos_weighted_rr": "QoS weighted RR no Dispositivo Vivo: como pesos compartilham bandwidth do link entre classes de tráfego, e que guards de starvation ainda valem sob flows high-priority bursty?",
+  "path.huge_page_cow": "Huge page / COW no Dispositivo Vivo: como pages maiores cortam pressão de TLB, e o que copy-on-write ainda faz na primeira write após fork?",
+  "path.spectre_constant_time": "Spectre / constant-time no Dispositivo Vivo: por que side channels especulativos vazam via timing de cache, e o que paths crypto constant-time recusam indexes data-dependent?",
+  "path.hypervisor_h_ext": "Hypervisor H-extension no Dispositivo Vivo: como modos VS/VU adicionam camada guest sob HS, e o que walks two-stage ainda custam em TLB misses?",
+  "path.iommu_ats_pri": "IOMMU ATS/PRI no Dispositivo Vivo: como address translation services cortam TLB misses de device, e o que page request interface ainda precisa de cooperação do host?",
+  "path.patrol_scrub_ppr": "Patrol scrub / PPR no Dispositivo Vivo: como scrub ECC em background acha faults latentes de DRAM, e o que post-package repair ainda salva antes de falha em campo?",
+  "path.lpddr_gddr": "LPDDR/GDDR no Dispositivo Vivo: como DRAMs low-power vs graphics trocam pin speed e energia, e o que refresh/training ainda difere de DDR?",
+  "path.macro_micro_fusion": "Macro/micro-fusion no Dispositivo Vivo: como decoders colapsam cmp+branch ou store-address+data, e o que quebra fusion sob flags parciais ou limites de length?",
+  "path.move_elimination": "Move elimination no Dispositivo Vivo: como renames de registrador pulam cópia de dados em mov/zero idioms, e o que ainda aloca physical register em side-effects de flags?",
+  "path.useful_skew_mcp": "Useful skew / multi-cycle path no Dispositivo Vivo: como skew intencional ou exceções MCP pegam tempo emprestado, e o que hold/min-delay ainda proíbe na mesma borda?",
+  "path.clock_uncertainty_budget": "Budget de clock uncertainty no Dispositivo Vivo: quais termos de jitter/skew/margin encolhem setup slack, e por que STA ainda adiciona uncertainty depois de CRPR?",
+  "path.sar_pipeline_adc": "ADC SAR / pipeline no Dispositivo Vivo: como SAR binary-search troca latência por área vs estágios pipelined, e o que amplificação de residue ainda precisa?",
+  "path.esd_latchup": "ESD / latchup no Dispositivo Vivo: como clamp diodes e guard rings protegem pads, e o que SCR parasitário ainda dispara sob corrente de substrate?"
 };
 
 export function quizPromptCopy(

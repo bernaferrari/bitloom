@@ -1781,7 +1781,7 @@ export type MessageKey =
   | "home.resetBlurb"
   | "home.supportBlurb"
   | "settings.supportOpen"
-  | "home.supportOpen"
+  | "support.gate2CatalogOpen" | "support.gate2CatalogBlurb" | "home.supportOpen"
   | "home.support"
   | "settings.keyboard"
   | "settings.playtime"
@@ -3521,6 +3521,8 @@ const en: Record<MessageKey, string> = {
   "banner.viewerSupport": "Law: viewer mode is read-only on Living Device fabric. Support FAQ · viewer mode on Living Device.",
   "home.welcomeTipGoal": "Law: first hour is place → wire → predict → test. First hour = place → wire → predict → test · Living Device lamps (Support FAQ if stuck later)",
   "home.supportOpen": "Show answers · Living Device FAQ",
+  "support.gate2CatalogOpen": "Law: full Gate-2 depth list is optional transfer on Living Device. Show full Gate-2 transfer catalog",
+  "support.gate2CatalogBlurb": "Law: not a softlock wall — optional MIT-depth topics for Transfer complete. Full optional catalog (Gate-2 path quiz / living labs). Weak domains reopen denser labs; Transfer complete stays optional.",
   "settings.supportOpen": "Show answers · Living Device FAQ",
   "quiz.supportTipLink": "Law: open Home Support FAQ for rescue. Open Support FAQ on Home → · Living Device rescue.",
   "exam.resultFailBlurb": "Law: fail maps weak domains to rebuild labs on lamps — specialty electives included. Open weak domains above, rebuild those labs on Living Device (living primary + hazard/bus/Mealy/predict electives when offered), then retry. Home → Support FAQ (#support).",
@@ -5516,6 +5518,8 @@ const ptBR: Record<MessageKey, string> = {
   "banner.viewerSupport": "Lei: modo visualizador é somente leitura no tecido do Dispositivo Vivo. FAQ de Suporte · modo visualizador no Dispositivo Vivo.",
   "home.welcomeTipGoal": "Lei: a primeira hora é colocar → ligar → prever → testar. Primeira hora = colocar → ligar → prever → testar · lâmpadas do Dispositivo Vivo (FAQ de Suporte se travar depois)",
   "home.supportOpen": "Mostrar respostas · FAQ do Dispositivo Vivo",
+  "support.gate2CatalogOpen": "Lei: lista completa Gate-2 é transferência opcional no Dispositivo Vivo. Mostrar catálogo completo de transferência Gate-2",
+  "support.gate2CatalogBlurb": "Lei: não é parede de softlock — tópicos opcionais de profundidade MIT para Transferência completa. Catálogo opcional completo (path quiz Gate-2 / labs vivos). Domínios fracos reabrem labs mais densos; Transferência completa fica opcional.",
   "settings.supportOpen": "Mostrar respostas · FAQ do Dispositivo Vivo",
   "quiz.supportTipLink": "Lei: abra o FAQ de Suporte no Início para resgate. Abrir FAQ de Suporte no Início → · resgate do Dispositivo Vivo.",
   "exam.resultFailBlurb": "Lei: falha mapeia domínios fracos para reconstruir labs nas lâmpadas — eletivas de especialidade inclusas. Abra os domínios fracos acima, reconstrua esses labs no Dispositivo Vivo (living primário + eletivas hazard/barramento/Mealy/preditor quando oferecidas), depois tente de novo. Início → FAQ de Suporte (#support).",

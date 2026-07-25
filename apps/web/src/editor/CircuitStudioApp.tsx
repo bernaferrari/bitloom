@@ -134,7 +134,7 @@ import {
   onboardComplete,
   type OnboardState} from "../lib/onboardingChecklist";
 import { onboardStepCopy } from "../lib/onboardCopy";
-import { supportFaqItems } from "../lib/supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "../lib/supportFaq";
 import { pathChallengeScore, setCampaignDifficulty, PATH_DIFFICULTIES,
   ARCHITECTURE_PATHS,
   chooseArchitecturePath,
@@ -9600,6 +9600,19 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       <div class="mt-0.5 text-[10px] leading-snug text-muted-foreground" data-support-a>
                         {item.a}
                       </div>
+                      <Show when={item.id === "mit"}>
+                        <details class="mt-2 rounded-md border border-sky-500/25 bg-sky-950/20 px-2 py-1.5" data-settings-support-gate2-catalog>
+                          <summary class="cursor-pointer list-none text-[10px] font-650 text-sky-200/95" data-settings-support-gate2-open>
+                            {t("support.gate2CatalogOpen", localeId())}
+                          </summary>
+                          <p class="mt-1 text-[10px] leading-snug text-muted-foreground" data-settings-support-gate2-blurb>
+                            {t("support.gate2CatalogBlurb", localeId())}
+                          </p>
+                          <p class="mt-1.5 text-[10px] leading-snug text-sky-100/85 whitespace-pre-wrap" data-settings-support-gate2-body>
+                            {gate2TransferCatalog(localeId())}
+                          </p>
+                        </details>
+                      </Show>
                     </li>
                   )}
                 </For>

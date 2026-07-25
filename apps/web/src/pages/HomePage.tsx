@@ -10,7 +10,7 @@ import { examPassed } from "../lib/examGate";
 import { createMemo, createSignal, For, Show, onMount, onCleanup } from "solid-js";
 import { steamHomeCta } from "../lib/steamStore";
 import { t, setLocale, configuredLocale, availableLocales, type LocaleId } from "../lib/i18n";
-import { supportFaqItems } from "../lib/supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "../lib/supportFaq";
 import { useNavigate } from "@solidjs/router";
 import { Button, StatePanel } from "@circuit-studio/ui";
 import { createAndSaveProject, listProjects } from "../lib/projectStore";
@@ -1468,6 +1468,19 @@ export function HomePage() {
                   <div class="mt-0.5 text-[10px] leading-snug text-muted-foreground" data-home-support-a>
                     {item.a}
                   </div>
+                  <Show when={item.id === "mit"}>
+                    <details class="mt-2 rounded-md border border-sky-500/25 bg-sky-950/20 px-2 py-1.5" data-home-support-gate2-catalog>
+                      <summary class="cursor-pointer list-none text-[10px] font-650 text-sky-200/95" data-home-support-gate2-open>
+                        {t("support.gate2CatalogOpen", localeId())}
+                      </summary>
+                      <p class="mt-1 text-[10px] leading-snug text-muted-foreground" data-home-support-gate2-blurb>
+                        {t("support.gate2CatalogBlurb", localeId())}
+                      </p>
+                      <p class="mt-1.5 text-[10px] leading-snug text-sky-100/85 whitespace-pre-wrap" data-home-support-gate2-body>
+                        {gate2TransferCatalog(localeId())}
+                      </p>
+                    </details>
+                  </Show>
                 </li>
               )}
             </For>
