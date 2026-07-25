@@ -3941,7 +3941,19 @@ const PT: Record<string, string> = {
   "path.dont_care_x_prop": "X-propagation de don't-care no Dispositivo Vivo: quando X na sim é optimism versus pessimism, e como casez/casex escondem bugs reais?",
   "path.resource_sharing": "Resource sharing no Dispositivo Vivo: quando um ALU/multiplier pode ser mux-shared entre ops, e que tradeoff critical-path/área permanece?",
   "path.shannon_cofactor_bdd": "Shannon cofactor para BDD no Dispositivo Vivo: como cofactoring recursivo monta um decision diagram, e quando complement edges cortam nós?",
-  "path.lsd_uop_cache": "LSD / uop cache no Dispositivo Vivo: como um loop-stream detector ou decoded-uop cache corta bandwidth do frontend, e que custo um capacity miss ainda tem?"
+  "path.lsd_uop_cache": "LSD / uop cache no Dispositivo Vivo: como um loop-stream detector ou decoded-uop cache corta bandwidth do frontend, e que custo um capacity miss ainda tem?",
+  "path.store_set_replay": "Store set / load replay no Dispositivo Vivo: como um preditor store-set rastreia dependências prováveis de memória, e que custo um load replay tem numa predição ruim?",
+  "path.alias_predictor": "Preditor de alias de memória no Dispositivo Vivo: o que ele advinha sobre overlap load/store, e como isso habilita bypass especulativo sem endereço completo?",
+  "path.spec_store_bypass": "Speculative store bypass no Dispositivo Vivo: que tensão segurança/correção existe quando loads mais jovens fazem bypass de stores mais velhos, e o que fencing faz?",
+  "path.partial_reg_merge": "Merge de partial-register no Dispositivo Vivo: por que escrever AL depois de RAX cria um uop de merge, e como isso stall o frontend/rename?",
+  "path.allocator_rename_stall": "Stall de allocator / rename no Dispositivo Vivo: que limites estruturais (ROB, free list PRF, filas load/store) param allocate mesmo com uops ready?",
+  "path.footless_np_domino": "Footless / np-domino no Dispositivo Vivo: o que remover o device foot compra de velocidade, e como np-domino restaura níveis entre estágios dinâmicos?",
+  "path.branching_effort": "Branching effort no Dispositivo Vivo: como logical effort conta fanout off-path, e por que branching multiplica path effort além do stage effort puro?",
+  "path.bondwire_substrate": "Bond-wire / ruído de substrate no Dispositivo Vivo: como indutância de bond do package e acoplamento de substrate injetam bounce em ilhas quietas analógicas/digitais?",
+  "path.deep_nwell_triple": "Deep n-well / triple-well no Dispositivo Vivo: como p-wells isolados cortam ruído de substrate em blocos sensíveis, e que tradeoffs de latchup permanecem?",
+  "path.confidence_path_hist": "Confidence / path history no Dispositivo Vivo: como um counter de confidence gateia predição agressiva, e o que path history adiciona além de histórico global/local de branch?",
+  "path.eol_via_rule": "End-of-line / via enclosure no Dispositivo Vivo: por que regras de spacing end-of-line de metal e via enclosure protegem yield, e o que dummy metal ainda corrige em CMP?",
+  "path.fsm_one_hot_hazard": "Hazard de decode one-hot FSM no Dispositivo Vivo: como glitches multi-hot durante transição criam saídas falsas, e o que saídas registradas ou códigos grayish mitigam?"
 };
 
 export function quizPromptCopy(
