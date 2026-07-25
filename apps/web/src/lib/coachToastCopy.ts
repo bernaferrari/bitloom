@@ -324,7 +324,12 @@ const PT: Record<string, string> = {
   "NAND lab — place NAND, wire A/B → LED Y (universal gate) · Living Device": "Lab NAND — coloque NAND, ligue A/B → LED Y (gate universal) · Dispositivo Vivo",
   "NOR lab — place NOR, wire A/B → LED Y · Living Device": "Lab NOR — coloque NOR, ligue A/B → LED Y · Dispositivo Vivo",
   "Stall lab — STALL = VALID ∧ ¬READY under backpressure · Living Device": "Lab de stall — STALL = VALID ∧ ¬READY sob backpressure · Dispositivo Vivo",
-  "Bus drive — DRIVE = SEL ∧ OE before the pin fights · Living Device": "Drive de bus — DRIVE = SEL ∧ OE antes da briga no pino · Dispositivo Vivo"
+  "Bus drive — DRIVE = SEL ∧ OE before the pin fights · Living Device": "Drive de bus — DRIVE = SEL ∧ OE antes da briga no pino · Dispositivo Vivo",
+  "SIPO — place 2×REGISTER so bits walk DIN→Q1→Q0 on CLK · Living Device": "SIPO — coloque 2×REGISTER para bits andarem DIN→Q1→Q0 no CLK · Dispositivo Vivo",
+  "PISO — LOAD captures A/B, then shift SOUT on CLK · Living Device": "PISO — LOAD captura A/B, depois shift SOUT no CLK · Dispositivo Vivo",
+  "1:2 demux — route D to Y0/Y1 by S · Living Device": "Demux 1:2 — roteie D para Y0/Y1 por S · Dispositivo Vivo",
+  "2-way arbiter — G0=R0, G1=R1∧¬R0 (fixed priority) · Living Device": "Arbiter 2 vias — G0=R0, G1=R1∧¬R0 (prioridade fixa) · Dispositivo Vivo",
+  "Glitch filter — 2-flop agree: Y high only when both samples of A are 1 · Living Device": "Filtro de glitch — 2 flops concordam: Y alto so quando ambas amostras de A sao 1 · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

@@ -223,6 +223,12 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.nor2": {"prompt": "NOR: quando Y esta high? Como montar NOT e OR so com NOR, e onde latches SR ainda usam NOR no Dispositivo Vivo?", "hint": "Coloque NOR; Y e 1 so quando A=B=0 · Dispositivo Vivo."},
   "sf.valid-stall": {"prompt": "Backpressure: quando STALL esta high? Quem deve segurar dados estaveis, e como isso se relaciona com FIRE=VALID∧READY no Dispositivo Vivo?", "hint": "AND de VALID com NOT READY · Dispositivo Vivo."},
   "sf.sel-oe-drive": {"prompt": "Enable de bus: por que AND de select com OE antes de dirigir, o que e Z vs fight, e como isso ainda protege pinos multi-drop no Dispositivo Vivo?", "hint": "AND de SEL com OE para DRIVE · Dispositivo Vivo."},
+  "sf.sipo2": {"prompt": "SIPO: apos um clock, onde esta DIN? Apos dois clocks, que palavra paralela aparece? Por que UARTs ainda usam isso no Dispositivo Vivo?", "hint": "Dois registradores em serie: DIN→Q1→Q0 no CLK · Dispositivo Vivo."},
+  "sf.piso2": {"prompt": "PISO: o que LOAD faz versus modo shift, qual bit sai primeiro em SOUT, e onde masters SPI ainda usam isso no Dispositivo Vivo?", "hint": "LOAD captura A/B; depois shift SOUT no CLK · Dispositivo Vivo."},
+  "sf.demux12": {"prompt": "Demux vs mux: qual espalha uma entrada para muitas saidas, escreva Y0/Y1 para 1:2, e onde decoders de endereco ainda parecem demux no Dispositivo Vivo?", "hint": "Y0=D AND NOT S; Y1=D AND S · Dispositivo Vivo."},
+  "sf.arbiter2": {"prompt": "Arbiter: escreva G0/G1 para prioridade fixa favorecendo R0. Por que grants devem ficar one-hot, e que fairness ainda se perde no Dispositivo Vivo?", "hint": "G0=R0; G1=R1 AND NOT R0 · Dispositivo Vivo."},
+  "sf.glitch-filter": {"prompt": "Filtro de glitch: por que AND de duas amostras atrasadas, que largura de pulso ainda morre, e como isso difere de um sincronizador CDC de 2 flops no Dispositivo Vivo?", "hint": "Dois flops amostram A; AND para Y · Dispositivo Vivo."},
+
 
 
 

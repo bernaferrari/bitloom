@@ -6166,7 +6166,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.xor2",
     prompt: "XOR on Living Device: Y=1 iff A differs from B. Name half-adder Sum and self-inverse.",
@@ -6174,7 +6174,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.nand2",
     prompt: "NAND on Living Device: Y=0 only when both inputs are 1. Name NOT/AND from NAND only.",
@@ -6182,7 +6182,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.nor2",
     prompt: "NOR on Living Device: Y=1 only when both inputs are 0. Name SR latch use of NOR.",
@@ -6190,7 +6190,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 1,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.valid_stall",
     prompt: "Valid stall on Living Device: STALL=VALID∧¬READY. Name who holds data under backpressure.",
@@ -6198,11 +6198,51 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.sel_oe_drive",
     prompt: "Bus drive on Living Device: DRIVE=SEL∧OE. Name Z vs fight if two drivers enable.",
     keyPhrases: ["drive", "sel", "oe", "enable", "z", "fight", "bus"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.sipo2",
+    prompt: "SIPO on Living Device: DIN walks Q1 then Q0 on posedge. Name UART/SPI receive use.",
+    keyPhrases: ["sipo", "serial", "parallel", "shift", "din", "uart", "spi"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.piso2",
+    prompt: "PISO on Living Device: LOAD captures parallel bits then SOUT shifts. Name SPI master use.",
+    keyPhrases: ["piso", "load", "shift", "serial", "sout", "spi", "parallel"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.demux12",
+    prompt: "1:2 demux on Living Device: Y0=D∧¬S, Y1=D∧S. Contrast with mux and address decode.",
+    keyPhrases: ["demux", "mux", "route", "select", "decode", "y0", "y1"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.arbiter2",
+    prompt: "2-way arbiter on Living Device: G0=R0, G1=R1∧¬R0. Name one-hot grants and fairness loss.",
+    keyPhrases: ["arbiter", "grant", "request", "priority", "one-hot", "fair", "mutex"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.glitch_filter",
+    prompt: "Glitch filter on Living Device: AND two samples of A. Contrast with full 2-flop CDC sync.",
+    keyPhrases: ["glitch", "sample", "and", "filter", "spike", "sync", "debounce"],
     minPhrases: 3,
     difficulty: 2,
   }

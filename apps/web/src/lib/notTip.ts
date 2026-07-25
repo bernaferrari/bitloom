@@ -2042,5 +2042,56 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.sipo2") {
+    return {
+      title: "SIPO shift out",
+      missionId,
+      goal: "Two registers in series: DIN→Q1→Q0 on CLK",
+      place: "Serial-in parallel-out · Living Device",
+      truth: "UART/SPI receivers · Living Device",
+      blurb: "Law: Serial-in parallel-out — widen the wire on Living Device.",
+    };
+  }
+  if (missionId === "sf.piso2") {
+    return {
+      title: "PISO shift in",
+      missionId,
+      goal: "LOAD captures A/B; then shift SOUT on CLK",
+      place: "Parallel-in serial-out · Living Device",
+      truth: "SPI masters · Living Device",
+      blurb: "Law: Parallel-in serial-out — narrow the word on Living Device.",
+    };
+  }
+  if (missionId === "sf.demux12") {
+    return {
+      title: "1:2 demux",
+      missionId,
+      goal: "Y0=D AND NOT S; Y1=D AND S",
+      place: "Steer one wire to many · Living Device",
+      truth: "Decoder cousin · Living Device",
+      blurb: "Law: Demux steers one wire to many on Living Device.",
+    };
+  }
+  if (missionId === "sf.arbiter2") {
+    return {
+      title: "2-way priority arbiter",
+      missionId,
+      goal: "G0=R0; G1=R1 AND NOT R0",
+      place: "Shared resource without fights · Living Device",
+      truth: "Grants stay one-hot · Living Device",
+      blurb: "Law: Priority arbiter — shared resource without fights on Living Device.",
+    };
+  }
+  if (missionId === "sf.glitch-filter") {
+    return {
+      title: "Two-sample glitch filter",
+      missionId,
+      goal: "Two flops sample A; AND them for Y",
+      place: "Kill spikes before logic · Living Device",
+      truth: "Agree twice · Living Device",
+      blurb: "Law: Agree twice — kill spikes before logic on Living Device.",
+    };
+  }
+
   return null;
 }

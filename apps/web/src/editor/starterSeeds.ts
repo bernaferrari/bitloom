@@ -1150,6 +1150,74 @@ if (kind === "rv32i-core") {
     return;
   }
 
+
+  if (kind === "sipo") {
+    // Serial-in parallel-out — 2-bit shift to Q1..Q0
+    placeComponent(binding, "C-INPUT", { x: 120, y: 180 }, { label: "DIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 300 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 700, y: 160 }, { label: "Q1" });
+    placeComponent(binding, "C-LED", { x: 700, y: 280 }, { label: "Q0" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SIPO — place 2×REGISTER so bits walk DIN→Q1→Q0 on CLK · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-REGISTER");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "piso") {
+    // Parallel-in serial-out — LOAD captures A/B, then shift out SOUT
+    placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 220 }, { label: "B" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 300 }, { label: "LOAD" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 380 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 720, y: 250 }, { label: "SOUT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PISO — LOAD captures A/B, then shift SOUT on CLK · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-REGISTER");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "demux12") {
+    placeComponent(binding, "C-INPUT", { x: 140, y: 180 }, { label: "D" });
+    placeComponent(binding, "C-INPUT", { x: 140, y: 280 }, { label: "S" });
+    placeComponent(binding, "C-LED", { x: 640, y: 160 }, { label: "Y0" });
+    placeComponent(binding, "C-LED", { x: 640, y: 280 }, { label: "Y1" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("1:2 demux — route D to Y0/Y1 by S · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "arbiter2") {
+    placeComponent(binding, "C-INPUT", { x: 140, y: 180 }, { label: "R0" });
+    placeComponent(binding, "C-INPUT", { x: 140, y: 280 }, { label: "R1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 160 }, { label: "G0" });
+    placeComponent(binding, "C-LED", { x: 640, y: 280 }, { label: "G1" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("2-way arbiter — G0=R0, G1=R1∧¬R0 (fixed priority) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "glitch-filter") {
+    placeComponent(binding, "C-INPUT", { x: 140, y: 180 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 140, y: 300 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 680, y: 220 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Glitch filter — 2-flop agree: Y high only when both samples of A are 1 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-REGISTER");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   setStatus(coachToastCopy("Unknown starter seed: {kind} — blank board · Living Device", configuredLocale()).replace("{kind}", String(kind)));
   setSeededEmpty(true);
   queueMicrotask(() => fitCircuitToView());

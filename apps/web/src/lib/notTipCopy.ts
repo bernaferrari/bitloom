@@ -1478,6 +1478,42 @@ const PT: Record<string, TipFields> = {
     truth: "Sem brigas silenciosas de bus · Dispositivo Vivo",
     blurb: "Lei: disciplina de enable — sem brigas silenciosas de bus no Dispositivo Vivo.",
   },
+  "sf.sipo2": {
+    title: "SIPO serial→paralelo",
+    goal: "Dois registradores em serie: DIN→Q1→Q0 no CLK",
+    place: "Serial-in parallel-out · Dispositivo Vivo",
+    truth: "Receptores UART/SPI · Dispositivo Vivo",
+    blurb: "Lei: serial-in parallel-out — alargue o fio no Dispositivo Vivo.",
+  },
+  "sf.piso2": {
+    title: "PISO paralelo→serial",
+    goal: "LOAD captura A/B; depois shift SOUT no CLK",
+    place: "Parallel-in serial-out · Dispositivo Vivo",
+    truth: "Masters SPI · Dispositivo Vivo",
+    blurb: "Lei: parallel-in serial-out — estreite a palavra no Dispositivo Vivo.",
+  },
+  "sf.demux12": {
+    title: "Demux 1:2",
+    goal: "Y0=D AND NOT S; Y1=D AND S",
+    place: "Desvia um fio para muitos · Dispositivo Vivo",
+    truth: "Primo do decoder · Dispositivo Vivo",
+    blurb: "Lei: demux desvia um fio para muitos no Dispositivo Vivo.",
+  },
+  "sf.arbiter2": {
+    title: "Arbiter prioridade 2 vias",
+    goal: "G0=R0; G1=R1 AND NOT R0",
+    place: "Recurso compartilhado sem briga · Dispositivo Vivo",
+    truth: "Grants ficam one-hot · Dispositivo Vivo",
+    blurb: "Lei: arbiter de prioridade — recurso compartilhado sem brigas no Dispositivo Vivo.",
+  },
+  "sf.glitch-filter": {
+    title: "Filtro de glitch 2 amostras",
+    goal: "Dois flops amostram A; AND para Y",
+    place: "Mate spikes antes da logica · Dispositivo Vivo",
+    truth: "Concorde duas vezes · Dispositivo Vivo",
+    blurb: "Lei: concorde duas vezes — mate spikes antes da logica no Dispositivo Vivo.",
+  },
+
 
 
 

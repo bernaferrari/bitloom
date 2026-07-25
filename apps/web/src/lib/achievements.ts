@@ -499,6 +499,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.valid-stall":
     case "sf.sel-oe-drive":
       return ["handshake_pro"];
+
+    case "sf.sipo2":
+    case "sf.piso2":
+      return ["ring_master"];
+    case "sf.demux12":
+      return ["mux_master"];
+    case "sf.arbiter2":
+      return ["handshake_pro"];
+    case "sf.glitch-filter":
+      return ["meta_mind"];
 default:
       return [];
   }

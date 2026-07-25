@@ -29,6 +29,17 @@ describe("starterSeeds module", () => {
     expect(boss).not.toMatch(/addWire/);
   });
 
+  it("living SIPO/PISO/demux/arbiter/glitch-filter seeds are I/O-only", () => {
+    for (const kind of ["sipo", "piso", "demux12", "arbiter2", "glitch-filter"] as const) {
+      const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
+      expect(block, kind).toMatch(/C-INPUT/);
+      expect(block, kind).toMatch(/C-LED/);
+      expect(block, kind).toMatch(/armPlaceType/);
+      expect(block, kind).not.toMatch(/addWire/);
+      expect(block, kind).toMatch(/Living Device/);
+    }
+  });
+
   it("living XOR/NAND/NOR and interconnect handshake seeds are I/O-only", () => {
     for (const kind of ["xor", "nand", "nor", "valid-stall", "sel-oe"] as const) {
       const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";

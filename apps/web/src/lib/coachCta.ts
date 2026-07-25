@@ -210,6 +210,11 @@ const EN: Record<string, string> = {
   "sf.nor2": "Build NOR · Living Device",
   "sf.valid-stall": "Build valid stall · Living Device",
   "sf.sel-oe-drive": "Build SEL∧OE drive · Living Device",
+  "sf.sipo2": "Build SIPO · Living Device",
+  "sf.piso2": "Build PISO · Living Device",
+  "sf.demux12": "Build 1:2 demux · Living Device",
+  "sf.arbiter2": "Build 2-way arbiter · Living Device",
+  "sf.glitch-filter": "Build glitch filter · Living Device",
 
 };
 
@@ -422,6 +427,11 @@ const PT: Record<string, string> = {
   "sf.nor2": "Monte NOR · Dispositivo Vivo",
   "sf.valid-stall": "Monte stall de valid · Dispositivo Vivo",
   "sf.sel-oe-drive": "Monte drive SEL∧OE · Dispositivo Vivo",
+  "sf.sipo2": "Monte SIPO · Dispositivo Vivo",
+  "sf.piso2": "Monte PISO · Dispositivo Vivo",
+  "sf.demux12": "Monte demux 1:2 · Dispositivo Vivo",
+  "sf.arbiter2": "Monte arbiter 2 vias · Dispositivo Vivo",
+  "sf.glitch-filter": "Monte filtro de glitch · Dispositivo Vivo",
 
 };
 
@@ -651,6 +661,11 @@ const TITLE_EN: Record<string, string> = {
   "sf.nor2": "Universal NOR",
   "sf.valid-stall": "Valid stall",
   "sf.sel-oe-drive": "Select and OE drive",
+  "sf.sipo2": "SIPO shift out",
+  "sf.piso2": "PISO shift in",
+  "sf.demux12": "1:2 demux",
+  "sf.arbiter2": "2-way priority arbiter",
+  "sf.glitch-filter": "Two-sample glitch filter",
 
 };
 
@@ -863,6 +878,11 @@ const TITLE_PT: Record<string, string> = {
   "sf.nor2": "NOR universal",
   "sf.valid-stall": "Stall de valid",
   "sf.sel-oe-drive": "Drive SEL e OE",
+  "sf.sipo2": "SIPO serial→paralelo",
+  "sf.piso2": "PISO paralelo→serial",
+  "sf.demux12": "Demux 1:2",
+  "sf.arbiter2": "Arbiter prioridade 2 vias",
+  "sf.glitch-filter": "Filtro de glitch 2 amostras",
 
 };
 

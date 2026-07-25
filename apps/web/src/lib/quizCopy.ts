@@ -3904,7 +3904,12 @@ const PT: Record<string, string> = {
   "path.nand2": "NAND no Dispositivo Vivo: Y=0 so quando ambas entradas sao 1. Nomeie NOT/AND so com NAND.",
   "path.nor2": "NOR no Dispositivo Vivo: Y=1 so quando ambas entradas sao 0. Nomeie uso de NOR no latch SR.",
   "path.valid_stall": "Stall de valid no Dispositivo Vivo: STALL=VALID∧¬READY. Nomeie quem segura dados sob backpressure.",
-  "path.sel_oe_drive": "Drive de bus no Dispositivo Vivo: DRIVE=SEL∧OE. Nomeie Z vs fight se dois drivers habilitam."
+  "path.sel_oe_drive": "Drive de bus no Dispositivo Vivo: DRIVE=SEL∧OE. Nomeie Z vs fight se dois drivers habilitam.",
+  "path.sipo2": "SIPO no Dispositivo Vivo: DIN caminha Q1 depois Q0 no posedge. Nomeie uso em receptor UART/SPI.",
+  "path.piso2": "PISO no Dispositivo Vivo: LOAD captura bits paralelos depois SOUT faz shift. Nomeie uso em master SPI.",
+  "path.demux12": "Demux 1:2 no Dispositivo Vivo: Y0=D∧¬S, Y1=D∧S. Contraste com mux e decode de endereco.",
+  "path.arbiter2": "Arbiter 2 vias no Dispositivo Vivo: G0=R0, G1=R1∧¬R0. Nomeie grants one-hot e perda de fairness.",
+  "path.glitch_filter": "Filtro de glitch no Dispositivo Vivo: AND de duas amostras de A. Contraste com sync CDC de 2 flops."
 };
 
 
