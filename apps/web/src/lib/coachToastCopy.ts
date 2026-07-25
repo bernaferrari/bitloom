@@ -369,7 +369,14 @@ const PT: Record<string, string> = {
   "Skid buffer — accept when !FULL; present when FULL∨V_I · Living Device": "Skid buffer — aceite quando !FULL; apresente quando FULL∨V_I · Dispositivo Vivo",
   "Credit go — GO=REQ∧NZ when credits remain · Living Device": "Credit go — GO=REQ∧NZ quando restam creditos · Dispositivo Vivo",
   "Gray sync — 2-FF sample of Gray ptr bits · Living Device": "Gray sync — amostra 2-FF dos bits do ptr Gray · Dispositivo Vivo",
-  "Prio3 — G0=R0, G1=R1∧¬R0, G2=R2∧¬R0∧¬R1 · Living Device": "Prio3 — G0=R0, G1=R1∧¬R0, G2=R2∧¬R0∧¬R1 · Dispositivo Vivo"
+  "Prio3 — G0=R0, G1=R1∧¬R0, G2=R2∧¬R0∧¬R1 · Living Device": "Prio3 — G0=R0, G1=R1∧¬R0, G2=R2∧¬R0∧¬R1 · Dispositivo Vivo",
+  "Store-forward — FWD=ST_V∧TAG_EQ (younger load hits store buf) · Living Device": "Store-forward — FWD=ST_V∧TAG_EQ (load novo acerta store buf) · Dispositivo Vivo",
+  "FIFO flags — EMPTY=¬CNT0, FULL=CNT0 (1-deep toy) · Living Device": "Flags de FIFO — EMPTY=¬CNT0, FULL=CNT0 (toy 1-deep) · Dispositivo Vivo",
+  "JAL link — when JAL, L=PC+1 else hold 0 (toy link) · Living Device": "Link JAL — quando JAL, L=PC+1 senao 0 (link toy) · Dispositivo Vivo",
+  "Rotate2 — R=0 pass; R=1 rotate left (wrap) · Living Device": "Rotate2 — R=0 passa; R=1 rotate left (wrap) · Dispositivo Vivo",
+  "MESI M — enter Modified on exclusive write: M=E∧W · Living Device": "MESI M — entra Modified em write exclusive: M=E∧W · Dispositivo Vivo",
+  "CLA Cout — Cout=G∨(P∧Cin) parallel carry · Living Device": "CLA Cout — Cout=G∨(P∧Cin) carry paralelo · Dispositivo Vivo",
+  "ROB/scoreboard issue — ISSUE=SRC_RDY∧¬BUSY · Living Device": "Issue ROB/scoreboard — ISSUE=SRC_RDY∧¬BUSY · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

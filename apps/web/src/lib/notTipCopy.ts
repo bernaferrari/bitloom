@@ -1793,6 +1793,56 @@ const PT: Record<string, TipFields> = {
     truth: "Indice alto cede · Dispositivo Vivo",
     blurb: "Lei: cascata de prio fixa — indice alto cede no Dispositivo Vivo.",
   },
+  "sf.store-fwd": {
+    title: "Forward de store-buffer",
+    goal: "FWD = ST_V AND TAG_EQ",
+    place: "Loads mais novos espiam o buffer · Dispositivo Vivo",
+    truth: "Idade ordena multiplos matches · Dispositivo Vivo",
+    blurb: "Lei: store-forward — loads mais novos espiam o buffer no Dispositivo Vivo.",
+  },
+  "sf.fifo-flag": {
+    title: "EMPTY/FULL de FIFO",
+    goal: "EMPTY = NOT CNT0; FULL = CNT0",
+    place: "Nao faca push cheio nem pop vazio · Dispositivo Vivo",
+    truth: "Ponteiros comparam em FIFOs mais fundos · Dispositivo Vivo",
+    blurb: "Lei: flags de FIFO — nao faca push cheio nem pop vazio no Dispositivo Vivo.",
+  },
+  "sf.jal-link": {
+    title: "Endereco link de JAL",
+    goal: "Mux PC+1 vs 0 com JAL",
+    place: "Calls lembram onde retomar · Dispositivo Vivo",
+    truth: "RET usa o link · Dispositivo Vivo",
+    blurb: "Lei: registrador de link — calls lembram onde retomar no Dispositivo Vivo.",
+  },
+  "sf.rotate2": {
+    title: "Rotate left 2 bits",
+    goal: "Mux entre passa-direto e bits trocados",
+    place: "Bits recirculam · Dispositivo Vivo",
+    truth: "Nao e shift — nada se perde · Dispositivo Vivo",
+    blurb: "Lei: rotate — bits recirculam no Dispositivo Vivo.",
+  },
+  "sf.mesi-m": {
+    title: "MESI entra Modified",
+    goal: "M = E AND W",
+    place: "Ownership sujo · Dispositivo Vivo",
+    truth: "Shared precisa upgrade antes · Dispositivo Vivo",
+    blurb: "Lei: MESI M — ownership sujo no Dispositivo Vivo.",
+  },
+  "sf.cla-cout": {
+    title: "Carry-out CLA",
+    goal: "Cout = G OR (P AND Cin)",
+    place: "Carry sem a cadeia ripple · Dispositivo Vivo",
+    truth: "Generate mata Cin · Dispositivo Vivo",
+    blurb: "Lei: CLA Cout — carry sem a cadeia ripple no Dispositivo Vivo.",
+  },
+  "sf.rob-ready": {
+    title: "Gate de issue scoreboard",
+    goal: "ISSUE = SRC_RDY AND NOT BUSY",
+    place: "Nao sobrescreva dest busy · Dispositivo Vivo",
+    truth: "ROB ainda retira em ordem · Dispositivo Vivo",
+    blurb: "Lei: gate de issue — nao sobrescreva dest busy no Dispositivo Vivo.",
+  },
+
 
 
 

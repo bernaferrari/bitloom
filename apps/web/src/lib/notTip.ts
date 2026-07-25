@@ -2499,5 +2499,76 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.store-fwd") {
+    return {
+      title: "Store-buffer forward",
+      missionId,
+      goal: "FWD = ST_V AND TAG_EQ",
+      place: "Younger loads snoop the buffer · Living Device",
+      truth: "Age orders multiple matches · Living Device",
+      blurb: "Law: Store-forward — younger loads snoop the buffer on Living Device.",
+    };
+  }
+  if (missionId === "sf.fifo-flag") {
+    return {
+      title: "FIFO empty/full",
+      missionId,
+      goal: "EMPTY = NOT CNT0; FULL = CNT0",
+      place: "Don't push full or pop empty · Living Device",
+      truth: "Pointers compare in deeper FIFOs · Living Device",
+      blurb: "Law: FIFO flags — don't push full or pop empty on Living Device.",
+    };
+  }
+  if (missionId === "sf.jal-link") {
+    return {
+      title: "JAL link address",
+      missionId,
+      goal: "Mux PC+1 vs 0 with JAL",
+      place: "Calls remember where to resume · Living Device",
+      truth: "RET uses the link · Living Device",
+      blurb: "Law: Link register — calls remember where to resume on Living Device.",
+    };
+  }
+  if (missionId === "sf.rotate2") {
+    return {
+      title: "2-bit rotate left",
+      missionId,
+      goal: "Mux between pass-through and swapped bits",
+      place: "Bits recirculate · Living Device",
+      truth: "Not a shift — nothing is lost · Living Device",
+      blurb: "Law: Rotate — bits recirculate on Living Device.",
+    };
+  }
+  if (missionId === "sf.mesi-m") {
+    return {
+      title: "MESI enter Modified",
+      missionId,
+      goal: "M = E AND W",
+      place: "Dirty ownership · Living Device",
+      truth: "Shared needs upgrade first · Living Device",
+      blurb: "Law: MESI M — dirty ownership on Living Device.",
+    };
+  }
+  if (missionId === "sf.cla-cout") {
+    return {
+      title: "CLA carry out",
+      missionId,
+      goal: "Cout = G OR (P AND Cin)",
+      place: "Carry without the ripple chain · Living Device",
+      truth: "Generate kills Cin · Living Device",
+      blurb: "Law: CLA Cout — carry without the ripple chain on Living Device.",
+    };
+  }
+  if (missionId === "sf.rob-ready") {
+    return {
+      title: "Scoreboard issue gate",
+      missionId,
+      goal: "ISSUE = SRC_RDY AND NOT BUSY",
+      place: "Don't clobber a busy dest · Living Device",
+      truth: "ROB still retires in order · Living Device",
+      blurb: "Law: Issue gate — don't clobber a busy dest on Living Device.",
+    };
+  }
+
   return null;
 }

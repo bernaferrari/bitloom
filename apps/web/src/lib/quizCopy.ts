@@ -3949,7 +3949,14 @@ const PT: Record<string, string> = {
   "path.skid": "Skid buffer no Dispositivo Vivo: R_I=¬FULL, V_O=FULL∨V_I. Nomeie elasticidade sob stall.",
   "path.credit": "Creditos no Dispositivo Vivo: GO=REQ∧NZ. Nomeie prevencao de overflow via retorno.",
   "path.gray_sync": "Gray sync no Dispositivo Vivo: amostra 2-FF do ptr Gray. Nomeie falha CDC binaria.",
-  "path.prio3": "Prio3 no Dispositivo Vivo: grants em cascata one-hot. Nomeie starvation vs RR."
+  "path.prio3": "Prio3 no Dispositivo Vivo: grants em cascata one-hot. Nomeie starvation vs RR.",
+  "path.store_fwd": "Store-forward no Dispositivo Vivo: FWD=ST_V∧TAG_EQ. Nomeie ordenacao por idade em multi-match.",
+  "path.fifo_flag": "Flags de FIFO no Dispositivo Vivo: EMPTY/FULL a partir da contagem. Nomeie casos ilegais de push/pop.",
+  "path.jal_link": "Link JAL no Dispositivo Vivo: L=PC+1 quando JAL. Nomeie como RET usa o link.",
+  "path.rotate2": "Rotate2 no Dispositivo Vivo: wrap MSB→LSB. Nomeie perda rotate vs shift.",
+  "path.mesi_m": "MESI M no Dispositivo Vivo: M=E∧W. Nomeie upgrade de Shared antes do write.",
+  "path.cla_cout": "CLA Cout no Dispositivo Vivo: Cout=G∨(P∧Cin). Nomeie generate vs propagate.",
+  "path.rob_ready": "Issue de scoreboard no Dispositivo Vivo: ISSUE=SRC_RDY∧¬BUSY. Nomeie retire em ordem."
 };
 
 

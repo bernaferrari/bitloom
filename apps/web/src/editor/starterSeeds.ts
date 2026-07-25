@@ -41,6 +41,98 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
   const binding = host.binding;
   if (!binding) return;
   // Prevent StrictMode double-seed of the same kind on an empty board only
+
+  if (kind === "store-fwd") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 140 }, { label: "ST_V" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 240 }, { label: "TAG_EQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 180 }, { label: "FWD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Store-forward — FWD=ST_V∧TAG_EQ (younger load hits store buf) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fifo-flag") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 140 }, { label: "WR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 240 }, { label: "RD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 340 }, { label: "CNT0" });
+    placeComponent(binding, "C-LED", { x: 660, y: 140 }, { label: "EMPTY" });
+    placeComponent(binding, "C-LED", { x: 660, y: 280 }, { label: "FULL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("FIFO flags — EMPTY=¬CNT0, FULL=CNT0 (1-deep toy) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-NOT");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "jal-link") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "PC0" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 240 }, { label: "PC1" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 340 }, { label: "JAL" });
+    placeComponent(binding, "C-LED", { x: 660, y: 140 }, { label: "L0" });
+    placeComponent(binding, "C-LED", { x: 660, y: 280 }, { label: "L1" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("JAL link — when JAL, L=PC+1 else hold 0 (toy link) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rotate2") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "A0" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 240 }, { label: "A1" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 340 }, { label: "R" });
+    placeComponent(binding, "C-LED", { x: 660, y: 140 }, { label: "Y0" });
+    placeComponent(binding, "C-LED", { x: 660, y: 280 }, { label: "Y1" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Rotate2 — R=0 pass; R=1 rotate left (wrap) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-MUX2");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mesi-m") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "E" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "W" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "M" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MESI M — enter Modified on exclusive write: M=E∧W · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cla-cout") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 140 }, { label: "G" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 240 }, { label: "P" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 340 }, { label: "Cin" });
+    placeComponent(binding, "C-LED", { x: 640, y: 220 }, { label: "Cout" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CLA Cout — Cout=G∨(P∧Cin) parallel carry · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rob-ready") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BUSY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SRC_RDY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ISSUE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ROB/scoreboard issue — ISSUE=SRC_RDY∧¬BUSY · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

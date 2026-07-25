@@ -255,6 +255,13 @@ const EN: Record<string, string> = {
   "sf.credit": "Build credit GO · Living Device",
   "sf.gray-sync": "Build Gray pointer sync · Living Device",
   "sf.prio3": "Build 3-way priority arb · Living Device",
+  "sf.store-fwd": "Build store-buffer forward · Living Device",
+  "sf.fifo-flag": "Build FIFO empty/full · Living Device",
+  "sf.jal-link": "Build JAL link · Living Device",
+  "sf.rotate2": "Build 2-bit rotate · Living Device",
+  "sf.mesi-m": "Build MESI Modified · Living Device",
+  "sf.cla-cout": "Build CLA Cout · Living Device",
+  "sf.rob-ready": "Build scoreboard issue · Living Device",
 
 };
 
@@ -512,6 +519,13 @@ const PT: Record<string, string> = {
   "sf.credit": "Monte GO de credito · Dispositivo Vivo",
   "sf.gray-sync": "Monte sync de ponteiro Gray · Dispositivo Vivo",
   "sf.prio3": "Monte arbiter prioridade 3 vias · Dispositivo Vivo",
+  "sf.store-fwd": "Monte forward de store-buffer · Dispositivo Vivo",
+  "sf.fifo-flag": "Monte EMPTY/FULL de FIFO · Dispositivo Vivo",
+  "sf.jal-link": "Monte link de JAL · Dispositivo Vivo",
+  "sf.rotate2": "Monte rotate 2 bits · Dispositivo Vivo",
+  "sf.mesi-m": "Monte MESI Modified · Dispositivo Vivo",
+  "sf.cla-cout": "Monte CLA Cout · Dispositivo Vivo",
+  "sf.rob-ready": "Monte issue de scoreboard · Dispositivo Vivo",
 
 };
 
@@ -786,6 +800,13 @@ const TITLE_EN: Record<string, string> = {
   "sf.credit": "Credit-based go",
   "sf.gray-sync": "Gray pointer sync",
   "sf.prio3": "3-way priority arbiter",
+  "sf.store-fwd": "Store-buffer forward",
+  "sf.fifo-flag": "FIFO empty/full",
+  "sf.jal-link": "JAL link address",
+  "sf.rotate2": "2-bit rotate left",
+  "sf.mesi-m": "MESI enter Modified",
+  "sf.cla-cout": "CLA carry out",
+  "sf.rob-ready": "Scoreboard issue gate",
 
 };
 
@@ -1043,6 +1064,13 @@ const TITLE_PT: Record<string, string> = {
   "sf.credit": "GO baseado em credito",
   "sf.gray-sync": "Sync de ponteiro Gray",
   "sf.prio3": "Arbiter prioridade 3 vias",
+  "sf.store-fwd": "Forward de store-buffer",
+  "sf.fifo-flag": "EMPTY/FULL de FIFO",
+  "sf.jal-link": "Endereco link de JAL",
+  "sf.rotate2": "Rotate left 2 bits",
+  "sf.mesi-m": "MESI entra Modified",
+  "sf.cla-cout": "Carry-out CLA",
+  "sf.rob-ready": "Gate de issue scoreboard",
 
 };
 

@@ -581,6 +581,19 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["handshake_pro"];
     case "sf.gray-sync":
       return ["gray_walker"];
+
+    case "sf.store-fwd":
+    case "sf.fifo-flag":
+    case "sf.mesi-m":
+      return ["cache_sense"];
+    case "sf.jal-link":
+      return ["datapath_cartographer"];
+    case "sf.rotate2":
+      return ["shift_muxer"];
+    case "sf.cla-cout":
+      return ["adder_chain"];
+    case "sf.rob-ready":
+      return ["hazard_sense"];
 default:
       return [];
   }

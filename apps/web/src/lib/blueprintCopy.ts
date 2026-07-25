@@ -268,6 +268,14 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.credit": {"prompt": "Creditos: o que NZ significa, quando GO pode fire, e por que devolucao de credito ainda evita overflow de buffer no Dispositivo Vivo?", "hint": "GO = NZ AND REQ · Dispositivo Vivo."},
   "sf.gray-sync": {"prompt": "Gray sync: por que Gray antes de CDC, o que 2-FF faz por bit, e por que ponteiros binarios ainda glitcham FIFOs async no Dispositivo Vivo?", "hint": "Dois registradores amostram G0/G1 · Dispositivo Vivo."},
   "sf.prio3": {"prompt": "Prio3: escreva as tres equacoes de grant, prove one-hot, e quando RR ainda ganha de prioridade fixa no Dispositivo Vivo?", "hint": "Mascare prioridade baixa com NOT dos requests altos · Dispositivo Vivo."},
+  "sf.store-fwd": {"prompt": "Store forward: quando um load pode pegar dado do store-buffer, o que TAG_EQ significa, e por que idade ainda ordena multiplos matches no Dispositivo Vivo?", "hint": "FWD = ST_V AND TAG_EQ · Dispositivo Vivo."},
+  "sf.fifo-flag": {"prompt": "Flags de FIFO: quando e EMPTY, quando FULL, e como FIFOs mais fundos ainda comparam ponteiros de leitura/escrita no Dispositivo Vivo?", "hint": "EMPTY = NOT CNT0; FULL = CNT0 · Dispositivo Vivo."},
+  "sf.jal-link": {"prompt": "Link JAL: que valor vai em rd, por que PC+1 (ou +4), e como RET ainda usa o link no Dispositivo Vivo?", "hint": "Mux PC+1 vs 0 com JAL · Dispositivo Vivo."},
+  "sf.rotate2": {"prompt": "Rotate vs shift: o que se preserva, como muxes ainda implementam rotate, e onde crypto/ALU ainda usam no Dispositivo Vivo?", "hint": "Mux entre passa-direto e bits trocados · Dispositivo Vivo."},
+  "sf.mesi-m": {"prompt": "MESI M: por que write em Exclusive vira Modified, o que Shared ainda exige antes, e como writeback ainda drena M no Dispositivo Vivo?", "hint": "M = E AND W · Dispositivo Vivo."},
+  "sf.cla-cout": {"prompt": "CLA Cout: expanda G∨(P∧Cin), quando generate mata Cin, e por que somadores largos ainda bloqueiam niveis CLA no Dispositivo Vivo?", "hint": "Cout = G OR (P AND Cin) · Dispositivo Vivo."},
+  "sf.rob-ready": {"prompt": "Issue de scoreboard: o que BUSY significa, quando SRC_RDY libera, e como ROB ainda retira em ordem no Dispositivo Vivo?", "hint": "ISSUE = SRC_RDY AND NOT BUSY · Dispositivo Vivo."},
+
 
 
 

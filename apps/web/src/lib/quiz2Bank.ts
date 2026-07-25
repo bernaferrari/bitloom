@@ -6510,7 +6510,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.comp2",
     prompt: "Comparator on Living Device: GT=A∧¬B, EQ=¬(A⊕B). Name multi-bit flag chain.",
@@ -6518,7 +6518,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.nor3",
     prompt: "NOR3 on Living Device: Y=¬(A∨B∨C). Name all-zero detect dual of NAND3.",
@@ -6526,7 +6526,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.pop2",
     prompt: "Popcount2 on Living Device: half-adder sums ones. Name XOR/AND roles.",
@@ -6534,7 +6534,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.skid",
     prompt: "Skid buffer on Living Device: R_I=¬FULL, V_O=FULL∨V_I. Name elasticity under stall.",
@@ -6542,7 +6542,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.credit",
     prompt: "Credits on Living Device: GO=REQ∧NZ. Name overflow prevention via return.",
@@ -6550,7 +6550,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.gray_sync",
     prompt: "Gray sync on Living Device: 2-FF sample Gray ptr. Name binary CDC failure mode.",
@@ -6558,11 +6558,67 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.prio3",
     prompt: "Prio3 on Living Device: cascade grants one-hot. Name starvation vs RR.",
     keyPhrases: ["priority", "grant", "one-hot", "request", "cascade", "starve", "arbiter"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.store_fwd",
+    prompt: "Store-forward on Living Device: FWD=ST_V∧TAG_EQ. Name age ordering on multi-match.",
+    keyPhrases: ["store buffer", "forward", "tag", "load", "cam", "age", "match"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.fifo_flag",
+    prompt: "FIFO flags on Living Device: EMPTY/FULL from count. Name push/pop illegal cases.",
+    keyPhrases: ["fifo", "empty", "full", "pointer", "count", "push", "pop"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.jal_link",
+    prompt: "JAL link on Living Device: L=PC+1 when JAL. Name how RET uses the link.",
+    keyPhrases: ["jal", "link", "return", "pc", "call", "rd", "ret"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.rotate2",
+    prompt: "Rotate2 on Living Device: wrap MSB→LSB. Name rotate vs shift loss.",
+    keyPhrases: ["rotate", "shift", "wrap", "mux", "barrel", "msb", "lsb"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.mesi_m",
+    prompt: "MESI M on Living Device: M=E∧W. Name Shared upgrade before write.",
+    keyPhrases: ["mesi", "modified", "exclusive", "write", "shared", "writeback", "coherence"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.cla_cout",
+    prompt: "CLA Cout on Living Device: Cout=G∨(P∧Cin). Name generate vs propagate.",
+    keyPhrases: ["cla", "carry", "generate", "propagate", "cin", "parallel", "adder"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.rob_ready",
+    prompt: "Scoreboard issue on Living Device: ISSUE=SRC_RDY∧¬BUSY. Name in-order retire.",
+    keyPhrases: ["scoreboard", "issue", "busy", "ready", "rob", "hazard", "retire"],
     minPhrases: 3,
     difficulty: 2,
   }
