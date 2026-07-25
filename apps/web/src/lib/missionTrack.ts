@@ -32,7 +32,20 @@ export function missionTrackOf(m: MissionTrackInput | null | undefined): Mission
     return "explain";
   }
 
-  // BUILD before RUN — assemble/datapath ids must not fall through on kind=commission
+  // RUN before broad RV/living BUILD — Core lab / sum programs are execute track
+  if (
+    id.includes("-sum") ||
+    id.includes("core-run") ||
+    id.includes("corerun") ||
+    id.includes("-run") ||
+    id.endsWith("-run") ||
+    title.includes("core lab") ||
+    title.includes("sum 1")
+  ) {
+    return "run";
+  }
+
+  // BUILD — assemble/datapath scaffolds (not program-pass commissions)
   if (
     id.includes("build") ||
     id.includes("assemble") ||
@@ -43,15 +56,7 @@ export function missionTrackOf(m: MissionTrackInput | null | undefined): Mission
     return "build";
   }
 
-  if (
-    id.includes("-sum") ||
-    id.includes("core-run") ||
-    id.includes("corerun") ||
-    id.includes("-run") ||
-    id.endsWith("-run") ||
-    kind === "commission" ||
-    title.includes("core lab")
-  ) {
+  if (kind === "commission") {
     return "run";
   }
 
