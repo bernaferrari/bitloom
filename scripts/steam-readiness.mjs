@@ -936,6 +936,7 @@ try {
     "apps/web/src/lib/faqCmosMitHdlQuizContract.test.ts",
     "apps/web/src/lib/faqCmosDeckLogisimFsmQuizContract.test.ts",
     "apps/web/src/lib/faqAchievementsPathClaQuizContract.test.ts",
+    "apps/web/src/lib/storeCmosStageCrossContract.test.ts",
     "apps/web/src/lib/specialtyBlueprintFreepassContract.test.ts",
     "apps/web/src/lib/storeSpecialtyElectivePitchContract.test.ts",
     "apps/web/src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",

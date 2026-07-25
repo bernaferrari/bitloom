@@ -44,7 +44,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     index: 1,
     title: "Boolean craft",
     blurb: "Mux, SOP/PLA, K-map, shifts — clean combinational thinking. Make Chip when a slice is reusable on Living Device. Hazard electives (static/dynamic) and CMOS atoms stay optional desks on Living Device.",
-    narrative: "Lab 1 — Combinational craft on Living Device in three beats: (1) select→cover — ALU XOR/OR, OR-of-ANDs, K-map, PLA majority; (2) encode/decode/memory — priority encode, 2-to-4 one-hot, ROM/LUT; (3) compare & steer — 1-bit GT, IEEE float-order desk, then shift2 boss. Control a function, compress it, then steer bits — lamps stay the honesty check. Electives on this stage: static-1/static-0/dynamic hazard desks and CMOS inverter/NAND atoms (plus valid-levels) — closed-tool/living desks on purpose, still Living Device law.",
+    narrative: "Lab 1 — Combinational craft on Living Device in three beats: (1) select→cover — ALU XOR/OR, OR-of-ANDs, K-map, PLA majority; (2) encode/decode/memory — priority encode, 2-to-4 one-hot, ROM/LUT; (3) compare & steer — 1-bit GT, IEEE float-order desk, then shift2 boss. Control a function, compress it, then steer bits — lamps stay the honesty check. Electives on this stage: static-1/static-0/dynamic hazard desks and CMOS inverter/NAND atoms (plus valid-levels) — closed-tool/living desks on purpose, still Living Device law Later Mealy/Moore and bus electives wait on sequential/structure stages on Living Device.",
     labPath: ["sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.rom-lut", "sf.cmp-gt", "sf.fp-order", "sf.shift2"],
     bossId: "sf.shift2",
     capsuleIds: [
@@ -75,8 +75,8 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     id: "sequential",
     index: 2,
     title: "Sequential & timing",
-    blurb: "State, edges, counters, UART sample, timing contracts. Living Device still shows the clocks and lamps Mealy/Moore elective deepens FSM output timing on Living Device.",
-    narrative: "Lab 2 — Time on Living Device in four MIT beats: (1) count/encode — 2-bit→4-bit→Gray→one-hot ring; (2) edges & FSMs — rise detect, traffic, mutex SAFE, Mealy-10; (3) memory cells & timing — SR latch, JK, capture window, setup/hold desk; (4) CDC & off-chip — two-flop sync, metastability desk, UART sample shift. Clock is the contract lamps obey — finish a beat before rushing the boss.",
+    blurb: "State, edges, counters, UART sample, timing contracts. Living Device still shows the clocks and lamps Mealy/Moore elective deepens FSM output timing on Living Device Hazard electives stay optional on Living Device.",
+    narrative: "Lab 2 — Time on Living Device in four MIT beats: (1) count/encode — 2-bit→4-bit→Gray→one-hot ring; (2) edges & FSMs — rise detect, traffic, mutex SAFE, Mealy-10; (3) memory cells & timing — SR latch, JK, capture window, setup/hold desk; (4) CDC & off-chip — two-flop sync, metastability desk, UART sample shift. Clock is the contract lamps obey — finish a beat before rushing the boss Earlier CMOS atoms stay inspectable in sealed guts; hazard desks remain optional closed-tool depth on Living Device.",
     labPath: ["sf.counter2", "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.meta-sync", "sf.uart-shift"],
     bossId: "sf.uart-shift",
     capsuleIds: [
@@ -132,7 +132,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     index: 4,
     title: "Processor structure",
     blurb: "Single-cycle map, PC mux, regfile, handshakes, cache intuition. Seal blocks under Living Device demand Bus electives (tri-state, open-drain, margins) keep four-state honesty on Living Device.",
-    narrative: "Lab 4 — Processor structure on Living Device in three MIT beats: (1) name the cycle — WB mux, single-cycle map desk, next-PC branch; (2) memory hierarchy — WE bit cell, 2-slot regfile, tag-hit lamp, hit/miss desk; (3) flow control — ready/valid fire, handshake boss. Seal blocks under demand before pipeline pressure. Electives: tri-state/open-drain/noise-margin desks — four-state bus honesty on Living Device CMOS pMOS/nMOS guts stay inspectable inside sealed chips on Living Device.",
+    narrative: "Lab 4 — Processor structure on Living Device in three MIT beats: (1) name the cycle — WB mux, single-cycle map desk, next-PC branch; (2) memory hierarchy — WE bit cell, 2-slot regfile, tag-hit lamp, hit/miss desk; (3) flow control — ready/valid fire, handshake boss. Seal blocks under demand before pipeline pressure. Electives: tri-state/open-drain/noise-margin desks — four-state bus honesty on Living Device CMOS pMOS/nMOS guts stay inspectable inside sealed chips on Living Device Optional hazard/Mealy/Moore desks remain valid closed-tool depth before pipeline pressure on Living Device.",
     labPath: ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.mem-bit", "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake"],
     bossId: "sf.handshake",
     capsuleIds: [
@@ -179,7 +179,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     index: 6,
     title: "Pipeline & systems",
     blurb: "Hazards, CPI, and what comes after a working single-cycle core. Factory pressure still rewards clean chips on Living Device.",
-    narrative: "Lab 6 — Pipeline honesty on Living Device in three MIT beats: (1) fix data hazards — forward mux, load-use stall; (2) name the cost — bubble desk, stall-tax lamp; (3) defend the path — CPI after the bubble, path-synthesis review boss. CPI is a living measurement, not a poster — finish a beat before claiming the factory. Elective: branch-predict desk — control-hazard CPI on Living Device.",
+    narrative: "Lab 6 — Pipeline honesty on Living Device in three MIT beats: (1) fix data hazards — forward mux, load-use stall; (2) name the cost — bubble desk, stall-tax lamp; (3) defend the path — CPI after the bubble, path-synthesis review boss. CPI is a living measurement, not a poster — finish a beat before claiming the factory. Elective: branch-predict desk — control-hazard CPI on Living Device Sealed CMOS guts from earlier stages stay inspectable; bus electives still enforce four-state honesty on Living Device.",
     labPath: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"],
     bossId: "sf.path-synth",
     capsuleIds: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.branch-predict", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"],
