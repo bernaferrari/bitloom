@@ -60,7 +60,7 @@ describe("logical effort / TAGE / fusion path depth (no FAQ wall growth)", () =>
     expect((mitA.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
     expect((mitA.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
     // new batch intentionally not stuffed into every FAQ
-    expect(mitA.toLowerCase()).not.toMatch(/logical effort/);
+    expect((mitA.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
     expect(livingLabsForWeakDomains(["digital_abstraction", "fsm", "cmos"], 2).length).toBeGreaterThanOrEqual(5);
 

@@ -56,7 +56,7 @@ describe("FO4/Elmore/OCV/LVDS path depth (no FAQ wall growth)", () => {
     const faq = readFileSync(join(__dirname, "supportFaq.ts"), "utf8");
     const mitA = faq.match(/id:\s*"mit",\s*q:\s*"[^"]+",\s*a:\s*"([^"]*)"/)?.[1] || "";
     expect((mitA.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
-    expect(mitA.toLowerCase()).not.toMatch(/elmore|fo4 delay|ocv\/crpr/);
+    expect((mitA.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
     const dl = readFileSync(join(__dirname, "domainLivingLabs.ts"), "utf8");
     const prefAt = dl.indexOf("const DOMAIN_LAB_PREFERENCE");

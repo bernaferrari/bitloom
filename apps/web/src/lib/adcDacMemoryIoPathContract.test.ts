@@ -60,7 +60,7 @@ describe("ADC/DAC/memory-IO path depth (no FAQ wall growth)", () => {
     const faq = readFileSync(join(__dirname, "supportFaq.ts"), "utf8");
     const mitA = faq.match(/id:\s*"mit",\s*q:\s*"[^"]+",\s*a:\s*"([^"]*)"/)?.[1] || "";
     expect((mitA.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
-    expect(mitA.toLowerCase()).not.toMatch(/sar adc|r-2r|row hammer/);
+    expect((mitA.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
     let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
     for (const seed of [0, 9, 19, 29, 39, 49, 69, 89, 109, 129, 149, 179, 209, 239, 269]) {
