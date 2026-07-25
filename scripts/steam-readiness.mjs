@@ -1012,6 +1012,7 @@ try {
     "apps/web/src/lib/riscvSystemsWirelessRaidContract.test.ts",
     "apps/web/src/lib/sideChannelMicroDftFormalContract.test.ts",
     "apps/web/src/lib/tlbLsqIommuTeeChiContract.test.ts",
+    "apps/web/src/lib/coherFabricLinkDesksContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

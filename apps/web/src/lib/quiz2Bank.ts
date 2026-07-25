@@ -5966,7 +5966,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.lsq_store_fwd",
     prompt: "LSQ store-forward on Living Device: when may a younger load take bytes from an older store before cache fill?",
@@ -5974,7 +5974,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.iommu_translate",
     prompt: "IOMMU on Living Device: contrast IOVA vs CPU VA and name how wild device DMA is blocked.",
@@ -5982,7 +5982,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.tee_enclave",
     prompt: "TEE enclave on Living Device: name measurement and sealed memory so a hostile OS still cannot read secrets.",
@@ -5990,7 +5990,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.amba_chi",
     prompt: "AMBA CHI on Living Device: name split channels and the home node role in scalable coherence.",
@@ -5998,7 +5998,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.microcode_seq",
     prompt: "Microcode sequencer on Living Device: complex opcode expands to ordered micro-ops. Name precise exception restart.",
@@ -6006,11 +6006,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.retention_ff",
     prompt: "Retention flops on Living Device: power-gate a logic island but keep state. Name clamp/isolate at the boundary.",
     keyPhrases: ["retention", "power-gate", "clamp", "isolate", "rail", "state", "island"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.mesi_protocol",
+    prompt: "MESI on Living Device: name what Modified may do that Shared may not, and when Invalid forces a miss.",
+    keyPhrases: ["mesi", "modified", "exclusive", "shared", "invalid", "snoop", "owner"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.directory_coher",
+    prompt: "Directory coherence on Living Device: home tracks sharers. Name why targeted messages beat full-chip snoop.",
+    keyPhrases: ["directory", "home", "sharers", "snoop", "scale", "mesh", "coherence"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.noc_qos",
+    prompt: "NoC QoS on Living Device: virtual channels and classes. Name how starvation of a flow is still prevented.",
+    keyPhrases: ["noc", "qos", "virtual channel", "priority", "starvation", "credit", "fabric"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.tilelink_uh",
+    prompt: "TileLink UH on Living Device: contrast A vs D channels and UH vs UL for bursts/cached ops.",
+    keyPhrases: ["tilelink", "uh", "ul", "channel", "burst", "manager", "client"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.serdes_eq",
+    prompt: "SerDes EQ on Living Device: CTLE vs DFE against channel loss. Name why taps still adapt over time.",
+    keyPhrases: ["serdes", "ctle", "dfe", "equalization", "eye", "adapt", "ber"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.link_retry",
+    prompt: "Link retry on Living Device: sequence numbers with ACK/NAK. Name what the sender buffers until ACK.",
+    keyPhrases: ["retry", "ack", "nak", "sequence", "replay", "buffer", "flit"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.axi_stream",
+    prompt: "AXI-Stream on Living Device: TVALID/TREADY transfers a beat. Name TLAST and backpressure.",
+    keyPhrases: ["axi-stream", "tvalid", "tready", "tlast", "beat", "backpressure", "packet"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.dll_deskew",
+    prompt: "DLL deskew on Living Device: delay-lock phase vs PLL multiply. Name why multi-lane links still align per lane.",
+    keyPhrases: ["dll", "deskew", "delay", "phase", "pll", "lane", "align"],
     minPhrases: 3,
     difficulty: 2,
   }

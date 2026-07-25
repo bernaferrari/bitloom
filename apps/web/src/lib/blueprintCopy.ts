@@ -198,6 +198,15 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.microcode-seq": {"prompt": "Sequenciador de microcode: quando um opcode ainda expande em multiplos micro-ops, como a ordem e preservada, e como excecoes precisas ainda reiniciam estado arquitetural do Dispositivo Vivo?", "hint": "Op complexa → uops ordenados; restart preciso · Dispositivo Vivo."},
   "sf.chipkill-ecc": {"prompt": "ECC chipkill: como correcao de simbolo/device difere de correcao de bit SECDED, que falha ainda cobre num rank do Dispositivo Vivo, e que taxa de capacidade resta?", "hint": "Corrige device/simbolo inteiro; taxa de capacidade · Dispositivo Vivo."},
   "sf.retention-ff": {"prompt": "Flops de retention: o que fica powered durante um power-gate do Dispositivo Vivo, por que clamp/isolate ainda importa na fronteira, e como restore ainda retoma sem reboot completo?", "hint": "Mantem estado no rail vivo; clampeia islands · Dispositivo Vivo."},
+  "sf.mesi-protocol": {"prompt": "MESI: o que um owner Modified pode fazer que Shared nao pode, o que Exclusive ainda significa para silent upgrade, e quando Invalid forca miss no Dispositivo Vivo?", "hint": "M escrita exclusiva; S compartilhado; I miss · Dispositivo Vivo."},
+  "sf.directory-coher": {"prompt": "Coerencia directory: o que o directory home guarda por line, como bitvectors de sharers ainda cortam trafego de snoop, e quando isso e exigido em meshes grandes do Dispositivo Vivo?", "hint": "Home rastreia sharers; mensagens miradas · Dispositivo Vivo."},
+  "sf.noc-qos": {"prompt": "QoS de NoC: que problema virtual channels resolvem vs uma unica fila, como prioridade ainda pode starve uma classe, e o que aging/credits mantem flows do Dispositivo Vivo em movimento?", "hint": "VCs + classes; evita starvation · Dispositivo Vivo."},
+  "sf.tilelink-uh": {"prompt": "TileLink UH: o que viaja nos canais A vs D, como UH ainda difere de UL para bursts/ops cached, e quem e manager vs client no Dispositivo Vivo?", "hint": "A request / D response; UH adiciona bursts/cached · Dispositivo Vivo."},
+  "sf.serdes-eq": {"prompt": "EQ SerDes: que distorcao CTLE combate versus DFE, por que adaptar taps no tempo, e o que um eye fechado ainda significa para BER no Dispositivo Vivo?", "hint": "CTLE/DFE abrem o eye; adaptam drift · Dispositivo Vivo."},
+  "sf.link-retry": {"prompt": "Link retry: o que sequence numbers e ACK/NAK decidem, o que o sender deve bufferizar ate ACK, e por que isso ainda esta abaixo de sockets de software no Dispositivo Vivo?", "hint": "Buffer ate ACK; NAK faz replay de flits · Dispositivo Vivo."},
+  "sf.axi-stream": {"prompt": "AXI-Stream: que handshake transfere um beat, o que TLAST marca, e como backpressure ainda protege buffers downstream do Dispositivo Vivo?", "hint": "Beats VALID/READY; TLAST termina packet · Dispositivo Vivo."},
+  "sf.dll-deskew": {"prompt": "DLL deskew: como uma delay line trava fase de forma diferente de um PLL que multiplica frequencia, e por que links multi-lane do Dispositivo Vivo ainda precisam de align por lane?", "hint": "Delay-lock de fase; lanes alinham independente · Dispositivo Vivo."},
+
 
 
 

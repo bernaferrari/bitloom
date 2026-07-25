@@ -117,6 +117,14 @@ const SPECIALTY = [
   "sf.microcode-seq",
   "sf.chipkill-ecc",
   "sf.retention-ff",
+  "sf.mesi-protocol",
+  "sf.directory-coher",
+  "sf.noc-qos",
+  "sf.tilelink-uh",
+  "sf.serdes-eq",
+  "sf.link-retry",
+  "sf.axi-stream",
+  "sf.dll-deskew",
   "sf.branch-predict",
 ] as const;
 

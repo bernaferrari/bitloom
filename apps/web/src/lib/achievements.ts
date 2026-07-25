@@ -458,6 +458,18 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["handshake_pro"];
     case "sf.retention-ff":
       return ["cmos_opened"];
+
+    case "sf.mesi-protocol":
+    case "sf.directory-coher":
+      return ["cache_sense"];
+    case "sf.noc-qos":
+    case "sf.tilelink-uh":
+    case "sf.serdes-eq":
+    case "sf.link-retry":
+    case "sf.axi-stream":
+      return ["handshake_pro"];
+    case "sf.dll-deskew":
+      return ["meta_mind"];
 default:
       return [];
   }

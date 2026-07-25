@@ -41,6 +41,14 @@ const SIGNOFF = [
   "sf.microcode-seq",
   "sf.chipkill-ecc",
   "sf.retention-ff",
+  "sf.mesi-protocol",
+  "sf.directory-coher",
+  "sf.noc-qos",
+  "sf.tilelink-uh",
+  "sf.serdes-eq",
+  "sf.link-retry",
+  "sf.axi-stream",
+  "sf.dll-deskew",
 ] as const;
 
 describe("full lab Steam achievement coverage + signoff desks", () => {

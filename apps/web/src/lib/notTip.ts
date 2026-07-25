@@ -1788,5 +1788,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.mesi-protocol") {
+    return {
+      title: "MESI protocol",
+      missionId,
+      goal: "M exclusive write; S share; I miss",
+      place: "Cache line ownership · Living Device",
+      truth: "Snoop keeps writers honest · Living Device",
+      blurb: "Law: MESI is classic snooping-coherence depth on Living Device multiprocessors.",
+    };
+  }
+  if (missionId === "sf.directory-coher") {
+    return {
+      title: "Directory coherence",
+      missionId,
+      goal: "Home tracks sharers; targeted messages",
+      place: "Scale beyond broadcast · Living Device",
+      truth: "No full-chip snoop storm · Living Device",
+      blurb: "Law: directory coherence is scalable-sharing depth beyond snoopy Living Device buses.",
+    };
+  }
+  if (missionId === "sf.noc-qos") {
+    return {
+      title: "NoC QoS",
+      missionId,
+      goal: "VCs + classes; prevent starvation",
+      place: "Fair on-chip traffic · Living Device",
+      truth: "Latency-critical flows stay alive · Living Device",
+      blurb: "Law: NoC QoS is shared-fabric scheduling depth on Living Device SoCs.",
+    };
+  }
+  if (missionId === "sf.tilelink-uh") {
+    return {
+      title: "TileLink UH",
+      missionId,
+      goal: "A request / D response; UH adds bursts/cached",
+      place: "RISC-V SoC fabric · Living Device",
+      truth: "Managers and clients complete txns · Living Device",
+      blurb: "Law: TileLink is open RISC-V interconnect depth on Living Device SoCs.",
+    };
+  }
+  if (missionId === "sf.serdes-eq") {
+    return {
+      title: "SerDes equalization",
+      missionId,
+      goal: "CTLE/DFE open the eye; adapt drift",
+      place: "Open a closed eye · Living Device",
+      truth: "Channel loss is physical · Living Device",
+      blurb: "Law: SerDes equalization is physical-link depth under Living Device protocols.",
+    };
+  }
+  if (missionId === "sf.link-retry") {
+    return {
+      title: "Link retry buffer",
+      missionId,
+      goal: "Buffer until ACK; NAK replays flits",
+      place: "Recover corrupt flits · Living Device",
+      truth: "Below software sockets · Living Device",
+      blurb: "Law: link retry is reliable-transport depth under Living Device fabrics.",
+    };
+  }
+  if (missionId === "sf.axi-stream") {
+    return {
+      title: "AXI-Stream",
+      missionId,
+      goal: "VALID/READY beats; TLAST ends packet",
+      place: "Dataflow without addresses · Living Device",
+      truth: "Backpressure without address phases · Living Device",
+      blurb: "Law: AXI-Stream is addressless dataflow depth on Living Device accelerators.",
+    };
+  }
+  if (missionId === "sf.dll-deskew") {
+    return {
+      title: "DLL deskew",
+      missionId,
+      goal: "Delay-lock phase; lanes align independently",
+      place: "Align multi-bit arrival · Living Device",
+      truth: "Not the same as PLL multiply · Living Device",
+      blurb: "Law: DLL deskew is timing-alignment depth under Living Device high-speed I/O.",
+    };
+  }
+
   return null;
 }

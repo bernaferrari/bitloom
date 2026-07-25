@@ -185,6 +185,14 @@ const EN: Record<string, string> = {
   "sf.microcode-seq": "Explain microcode sequencer · Living Device",
   "sf.chipkill-ecc": "Explain chipkill ECC · Living Device",
   "sf.retention-ff": "Explain retention flops · Living Device",
+  "sf.mesi-protocol": "Explain MESI protocol · Living Device",
+  "sf.directory-coher": "Explain directory coherence · Living Device",
+  "sf.noc-qos": "Explain NoC QoS · Living Device",
+  "sf.tilelink-uh": "Explain TileLink UH · Living Device",
+  "sf.serdes-eq": "Explain SerDes equalization · Living Device",
+  "sf.link-retry": "Explain link retry buffer · Living Device",
+  "sf.axi-stream": "Explain AXI-Stream · Living Device",
+  "sf.dll-deskew": "Explain DLL deskew · Living Device",
 
 };
 
@@ -372,6 +380,14 @@ const PT: Record<string, string> = {
   "sf.microcode-seq": "Explique sequenciador de microcode · Dispositivo Vivo",
   "sf.chipkill-ecc": "Explique ECC chipkill · Dispositivo Vivo",
   "sf.retention-ff": "Explique flops de retention · Dispositivo Vivo",
+  "sf.mesi-protocol": "Explique protocolo MESI · Dispositivo Vivo",
+  "sf.directory-coher": "Explique coerencia directory · Dispositivo Vivo",
+  "sf.noc-qos": "Explique QoS de NoC · Dispositivo Vivo",
+  "sf.tilelink-uh": "Explique TileLink UH · Dispositivo Vivo",
+  "sf.serdes-eq": "Explique equalizacao SerDes · Dispositivo Vivo",
+  "sf.link-retry": "Explique buffer de link retry · Dispositivo Vivo",
+  "sf.axi-stream": "Explique AXI-Stream · Dispositivo Vivo",
+  "sf.dll-deskew": "Explique DLL deskew · Dispositivo Vivo",
 
 };
 
@@ -576,6 +592,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.microcode-seq": "Microcode sequencer",
   "sf.chipkill-ecc": "Chipkill ECC",
   "sf.retention-ff": "Retention flops",
+  "sf.mesi-protocol": "MESI protocol",
+  "sf.directory-coher": "Directory coherence",
+  "sf.noc-qos": "NoC QoS",
+  "sf.tilelink-uh": "TileLink UH",
+  "sf.serdes-eq": "SerDes equalization",
+  "sf.link-retry": "Link retry buffer",
+  "sf.axi-stream": "AXI-Stream",
+  "sf.dll-deskew": "DLL deskew",
 
 };
 
@@ -763,6 +787,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.microcode-seq": "Sequenciador de microcode",
   "sf.chipkill-ecc": "ECC chipkill",
   "sf.retention-ff": "Flops de retention",
+  "sf.mesi-protocol": "Protocolo MESI",
+  "sf.directory-coher": "Coerencia directory",
+  "sf.noc-qos": "QoS de NoC",
+  "sf.tilelink-uh": "TileLink UH",
+  "sf.serdes-eq": "Equalizacao SerDes",
+  "sf.link-retry": "Buffer de link retry",
+  "sf.axi-stream": "AXI-Stream",
+  "sf.dll-deskew": "DLL deskew",
 
 };
 

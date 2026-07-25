@@ -1303,6 +1303,63 @@ const PT: Record<string, TipFields> = {
     truth: "Sneak paths ainda clampeados · Dispositivo Vivo",
     blurb: "Lei: retention e profundidade de estado de power-domain sob islands CMOS do Dispositivo Vivo.",
   },
+  "sf.mesi-protocol": {
+    title: "Protocolo MESI",
+    goal: "M escrita exclusiva; S compartilhado; I miss",
+    place: "Dono da cache line · Dispositivo Vivo",
+    truth: "Snoop mantem writers honestos · Dispositivo Vivo",
+    blurb: "Lei: MESI e profundidade classica de coerencia snooping em multiprocessadores do Dispositivo Vivo.",
+  },
+  "sf.directory-coher": {
+    title: "Coerencia directory",
+    goal: "Home rastreia sharers; mensagens miradas",
+    place: "Escalar alem de broadcast · Dispositivo Vivo",
+    truth: "Sem tempestade de snoop full-chip · Dispositivo Vivo",
+    blurb: "Lei: coerencia directory e profundidade de sharing escalavel alem de buses snoopy do Dispositivo Vivo.",
+  },
+  "sf.noc-qos": {
+    title: "QoS de NoC",
+    goal: "VCs + classes; evita starvation",
+    place: "Trafego on-chip justo · Dispositivo Vivo",
+    truth: "Flows latency-critical ficam vivos · Dispositivo Vivo",
+    blurb: "Lei: QoS de NoC e profundidade de scheduling de fabric compartilhada em SoCs do Dispositivo Vivo.",
+  },
+  "sf.tilelink-uh": {
+    title: "TileLink UH",
+    goal: "A request / D response; UH adiciona bursts/cached",
+    place: "Fabric SoC RISC-V · Dispositivo Vivo",
+    truth: "Managers e clients completam txns · Dispositivo Vivo",
+    blurb: "Lei: TileLink e profundidade de interconnect RISC-V aberto em SoCs do Dispositivo Vivo.",
+  },
+  "sf.serdes-eq": {
+    title: "Equalizacao SerDes",
+    goal: "CTLE/DFE abrem o eye; adaptam drift",
+    place: "Abrir um eye fechado · Dispositivo Vivo",
+    truth: "Perda de canal e fisica · Dispositivo Vivo",
+    blurb: "Lei: equalizacao SerDes e profundidade de link fisico sob protocolos do Dispositivo Vivo.",
+  },
+  "sf.link-retry": {
+    title: "Buffer de link retry",
+    goal: "Buffer ate ACK; NAK faz replay de flits",
+    place: "Recuperar flits corruptos · Dispositivo Vivo",
+    truth: "Abaixo de sockets de software · Dispositivo Vivo",
+    blurb: "Lei: link retry e profundidade de transporte confiavel sob fabrics do Dispositivo Vivo.",
+  },
+  "sf.axi-stream": {
+    title: "AXI-Stream",
+    goal: "Beats VALID/READY; TLAST termina packet",
+    place: "Dataflow sem enderecos · Dispositivo Vivo",
+    truth: "Backpressure sem address phases · Dispositivo Vivo",
+    blurb: "Lei: AXI-Stream e profundidade de dataflow sem endereco em aceleradores do Dispositivo Vivo.",
+  },
+  "sf.dll-deskew": {
+    title: "DLL deskew",
+    goal: "Delay-lock de fase; lanes alinham independente",
+    place: "Alinhar chegada multi-bit · Dispositivo Vivo",
+    truth: "Nao e o mesmo que PLL multiply · Dispositivo Vivo",
+    blurb: "Lei: DLL deskew e profundidade de alinhamento de timing sob I/O high-speed do Dispositivo Vivo.",
+  },
+
 
 
 

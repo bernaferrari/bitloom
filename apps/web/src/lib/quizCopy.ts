@@ -3880,7 +3880,15 @@ const PT: Record<string, string> = {
   "path.tee_enclave": "Enclave TEE no Dispositivo Vivo: nomeie measurement e memoria sealed para um OS hostil ainda nao ler segredos.",
   "path.amba_chi": "AMBA CHI no Dispositivo Vivo: nomeie canais separados e o papel do home node na coerencia escalavel.",
   "path.microcode_seq": "Sequenciador de microcode no Dispositivo Vivo: opcode complexo expande em micro-ops ordenados. Nomeie restart preciso de excecao.",
-  "path.retention_ff": "Flops de retention no Dispositivo Vivo: faca power-gate de uma island de logica mas mantenha estado. Nomeie clamp/isolate na fronteira."
+  "path.retention_ff": "Flops de retention no Dispositivo Vivo: faca power-gate de uma island de logica mas mantenha estado. Nomeie clamp/isolate na fronteira.",
+  "path.mesi_protocol": "MESI no Dispositivo Vivo: nomeie o que Modified pode fazer que Shared nao pode, e quando Invalid forca miss.",
+  "path.directory_coher": "Coerencia directory no Dispositivo Vivo: home rastreia sharers. Nomeie por que mensagens miradas batem snoop full-chip.",
+  "path.noc_qos": "QoS de NoC no Dispositivo Vivo: virtual channels e classes. Nomeie como starvation de um flow ainda e evitada.",
+  "path.tilelink_uh": "TileLink UH no Dispositivo Vivo: contraste canais A vs D e UH vs UL para bursts/ops cached.",
+  "path.serdes_eq": "EQ SerDes no Dispositivo Vivo: CTLE vs DFE contra perda de canal. Nomeie por que taps ainda adaptam no tempo.",
+  "path.link_retry": "Link retry no Dispositivo Vivo: sequence numbers com ACK/NAK. Nomeie o que o sender bufferiza ate ACK.",
+  "path.axi_stream": "AXI-Stream no Dispositivo Vivo: TVALID/TREADY transfere um beat. Nomeie TLAST e backpressure.",
+  "path.dll_deskew": "DLL deskew no Dispositivo Vivo: delay-lock de fase vs PLL multiply. Nomeie por que links multi-lane ainda alinham por lane."
 };
 
 
