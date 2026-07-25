@@ -3785,7 +3785,19 @@ const PT: Record<string, string> = {
   "path.open_collector_wired_or": "Open-collector / wired-OR no Dispositivo Vivo: como vários sinks compartilham uma linha com pull-up, e que regras de idle e fight valem versus push-pull?",
   "path.watchdog_nmi": "Watchdog / NMI no Dispositivo Vivo: o que um watchdog timer faz num hang de software, e como um non-maskable interrupt difere de IRQs comuns?",
   "path.trap_vector_mret": "Trap vector / mret no Dispositivo Vivo: para onde um core RISC-V salta numa exception, e o que mret restaura que um branch simples não restaura?",
-  "path.thermometer_code": "Código thermometer no Dispositivo Vivo: como um padrão unary/thermometer difere de binary/one-hot, e onde flash ADCs ou bubble-suppression o usam?"
+  "path.thermometer_code": "Código thermometer no Dispositivo Vivo: como um padrão unary/thermometer difere de binary/one-hot, e onde flash ADCs ou bubble-suppression o usam?",
+  "path.master_slave_ff": "Flip-flop master-slave no Dispositivo Vivo: como duas latches level-sensitive em série fazem um flop edge-triggered, e que race uma latch única ainda permite?",
+  "path.sr_latch_race": "Race de SR latch no Dispositivo Vivo: o que acontece quando S=R=1 e ambos soltam, e por que NOR/NAND cross-coupled precisa de disciplina de entrada proibida?",
+  "path.d_latch_enable": "Enable de D latch no Dispositivo Vivo: quando Q é transparente a D, quando fica em hold, e como isso difere de um DFF edge-triggered?",
+  "path.icg_glitch_clock": "ICG / gated clock no Dispositivo Vivo: como um integrated clock gate para toggles inúteis, e que hazard de glitch um AND ingênuo no clock cria?",
+  "path.clock_tree_skew": "Skew de clock tree no Dispositivo Vivo: como delay desbalanceado de H-tree/mesh cria skew útil ou nocivo, e o que paths de hold mais temem?",
+  "path.pll_lock": "Lock de PLL no Dispositivo Vivo: o que lock de fase/frequência significa para um clock gerado, e por que você deve gatear lógica até o lock ficar estável?",
+  "path.store_to_load_forward": "Store-to-load forwarding no Dispositivo Vivo: quando um load mais jovem pega dados de um store buffer mais velho, e que mismatch de endereço força replay?",
+  "path.issue_queue_wakeup": "Wakeup de issue queue no Dispositivo Vivo: como um resultado que completa faz broadcast de tags para uops à espera, e o que um scoreboard/issue queue cheio stall?",
+  "path.axi_ready_valid": "Ready/valid estilo AXI no Dispositivo Vivo: quando um transfer bate, quem pode baixar ready para backpressure, e como isso mapeia para buffers skid/elastic?",
+  "path.serdes_8b10b": "SerDes 8b/10b no Dispositivo Vivo: o que DC balance e alinhamento de comma compram num link serial, e por que um gearbox/elastic buffer ainda fica no PCS?",
+  "path.directory_mesi": "Directory MESI no Dispositivo Vivo: o que uma entrada de directory rastreia que um snoop bus puro não escala, e como um upgrade shared→modified funciona?",
+  "path.onehot_vs_binary_area": "Área one-hot vs binary de FSM no Dispositivo Vivo: quando lógica next-state one-hot é mais simples/rápida, e quando encoding binary vence em contagem de flops?"
 };
 
 export function quizPromptCopy(

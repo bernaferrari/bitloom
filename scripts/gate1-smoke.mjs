@@ -618,6 +618,7 @@ const tests = [
   "src/lib/coreMitFaqCompactPathContract.test.ts",
   "src/lib/mtbfIoArithPathContract.test.ts",
   "src/lib/ffResetIoPathOnboardContract.test.ts",
+  "src/lib/cmosLatchClockMicroPathContract.test.ts",
   "src/lib/specialtyBlueprintFreepassContract.test.ts",
   "src/lib/storeSpecialtyElectivePitchContract.test.ts",
   "src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",

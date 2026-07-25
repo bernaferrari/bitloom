@@ -979,6 +979,7 @@ try {
     "apps/web/src/lib/coreMitFaqCompactPathContract.test.ts",
     "apps/web/src/lib/mtbfIoArithPathContract.test.ts",
     "apps/web/src/lib/ffResetIoPathOnboardContract.test.ts",
+    "apps/web/src/lib/cmosLatchClockMicroPathContract.test.ts",
     "apps/web/src/lib/specialtyBlueprintFreepassContract.test.ts",
     "apps/web/src/lib/storeSpecialtyElectivePitchContract.test.ts",
     "apps/web/src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",
