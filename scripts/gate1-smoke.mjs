@@ -615,6 +615,7 @@ const tests = [
   "src/lib/storeSetDominoNoisePathContract.test.ts",
   "src/lib/rasBtbCheckpointPathContract.test.ts",
   "src/lib/rasStoreFoundationPathContract.test.ts",
+  "src/lib/thinDomainFoundationPathContract.test.ts",
   "src/lib/microarchPathDepthContract.test.ts",
   "src/lib/oooPathStoreFaqContract.test.ts",
   "src/lib/ilpSimdAtomicPathFaqContract.test.ts",

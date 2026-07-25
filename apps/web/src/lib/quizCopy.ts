@@ -3977,7 +3977,19 @@ const PT: Record<string, string> = {
   "path.ratioed_vs_complementary": "CMOS ratioed vs complementary no Dispositivo Vivo: por que complementary restaura rails cheios enquanto VOL ratioed depende de razões de força?",
   "path.forwarding_vs_stall": "Forwarding vs stall no Dispositivo Vivo: quais hazards de dados o forwarding consegue limpar, e quais casos load-use ainda precisam de bubble?",
   "path.cla_gp_terms": "Termos generate/propagate de CLA no Dispositivo Vivo: defina G e P para um bit, e como eles encurtam carry versus ripple puro?",
-  "path.mealy_moore_latency_port": "Latência de porto Mealy/Moore no Dispositivo Vivo: qual estilo reage no mesmo ciclo num porto de saída, e quando um handshake precisa de um beat registrado extra?"
+  "path.mealy_moore_latency_port": "Latência de porto Mealy/Moore no Dispositivo Vivo: qual estilo reage no mesmo ciclo num porto de saída, e quando um handshake precisa de um beat registrado extra?",
+  "path.kmap_prime_essential": "Primes essenciais de K-map no Dispositivo Vivo: como um minterm coberto por só um prime força esse implicant em toda cobertura mínima?",
+  "path.sop_pos_dual": "Dual SOP/POS no Dispositivo Vivo: quando uma cobertura de células 0 prefere maxterms POS, e como dualizar troca a estrutura AND/OR?",
+  "path.fsm_reset_release_sync": "Sync de soltura de reset FSM no Dispositivo Vivo: por que assert de reset async pode ser async mas a soltura deve ser sincronizada, e que estado ilegal isso evita?",
+  "path.fsm_priority_arc": "Arcos de prioridade FSM no Dispositivo Vivo: como inputs simultâneos precisam de prioridade documentada, e o que um case incompleto cria de latch no next-state combo?",
+  "path.full_case_parallel": "full_case / parallel_case no Dispositivo Vivo: que optimism de síntese cada diretiva habilita, e como isso pode discordar do comportamento X da simulação?",
+  "path.operator_sharing_mux": "Árvore mux de operator sharing no Dispositivo Vivo: quando um adder é time-multiplexed entre statements, e que hazard de select aparece se enables se sobrepõem?",
+  "path.vol_voh_chain": "Budget de cadeia VOL/VOH no Dispositivo Vivo: como gates sucessivos comem noise margin, e quando uma cadeia longa precisa de restoration ou hops mais curtos?",
+  "path.z_state_pull": "Rede de pull em Z-state no Dispositivo Vivo: o que um net flutuante lê sem pull, e como pull-up/down fraco define idle sem lutar com drivers?",
+  "path.multi_cycle_exception": "Exceção multicycle path no Dispositivo Vivo: quando STA pode permitir N ciclos para um path, e que disciplina de enable ainda deve proteger estado arquitetural?",
+  "path.false_path_exception": "Exceção false path no Dispositivo Vivo: por que um path estruturalmente conectado pode ser timing-false, e o que over-constrain como setup real custa?",
+  "path.transmission_gate_levels": "Níveis de transmission-gate no Dispositivo Vivo: o que um TG completo passa que nMOS-only não passa, e por que body effect ainda importa no stack?",
+  "path.skid_elastic_slot": "Slot skid / elastic no Dispositivo Vivo: como um beat registrado extra preserva throughput ready/valid sob backpressure downstream?"
 };
 
 export function quizPromptCopy(
