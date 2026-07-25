@@ -535,6 +535,8 @@ const tests = [
   "src/lib/foundryRemainingG1LawBlurbsContract.test.ts",
   "src/lib/examBlueprintDockLawPrefixContract.test.ts",
   "src/lib/foundryCapsuleBlurbsLawPrefixContract.test.ts",
+  "src/lib/supportFaqAiHardlineAcceptDepthContract.test.ts",
+  "src/lib/foundryGoalsLawPrefixContract.test.ts",
   "src/lib/analyticsStatusRailLawPrefixContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",

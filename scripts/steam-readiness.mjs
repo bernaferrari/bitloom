@@ -896,6 +896,8 @@ try {
     "apps/web/src/lib/foundryRemainingG1LawBlurbsContract.test.ts",
     "apps/web/src/lib/examBlueprintDockLawPrefixContract.test.ts",
     "apps/web/src/lib/foundryCapsuleBlurbsLawPrefixContract.test.ts",
+    "apps/web/src/lib/supportFaqAiHardlineAcceptDepthContract.test.ts",
+    "apps/web/src/lib/foundryGoalsLawPrefixContract.test.ts",
     "apps/web/src/lib/analyticsStatusRailLawPrefixContract.test.ts",
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/stageBeatNarrativeContract.test.ts",
