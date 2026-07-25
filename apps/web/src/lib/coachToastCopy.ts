@@ -676,7 +676,15 @@ const PT: Record<string, string> = {
   "Slack — POS=REQ∧ARR required beats arrival · Living Device": "Slack — POS=REQ∧ARR required bate arrival · Dispositivo Vivo",
   "Uncertainty — UNC=JIT∧SKEW clock uncertainty budget · Living Device": "Uncertainty — UNC=JIT∧SKEW budget de uncertainty de clock · Dispositivo Vivo",
   "Duty cycle — OK=HI∧LO both half-cycles meet pulse · Living Device": "Duty cycle — OK=HI∧LO ambos meios-ciclos batem o pulso · Dispositivo Vivo",
-  "Reconverge — CRPR=A∧B common path pessimism removed · Living Device": "Reconverge — CRPR=A∧B pessimismo de trecho comum removido · Dispositivo Vivo"
+  "Reconverge — CRPR=A∧B common path pessimism removed · Living Device": "Reconverge — CRPR=A∧B pessimismo de trecho comum removido · Dispositivo Vivo",
+  "MOESI-O — O=DIRTY∧SHARE owned shared dirty · Living Device": "MOESI-O — O=DIRTY∧SHARE owned shared dirty · Dispositivo Vivo",
+  "Dir own — OWN=HOME∧REQ directory tracks owner · Living Device": "Dir own — OWN=HOME∧REQ directory rastreia owner · Dispositivo Vivo",
+  "STLB — HIT=L1M∧ST L2 TLB hits after L1 miss · Living Device": "STLB — HIT=L1M∧ST TLB L2 acerta apos miss L1 · Dispositivo Vivo",
+  "G-bit — GLOB=G∧V global PTE skips ASID match · Living Device": "G-bit — GLOB=G∧V PTE global pula match de ASID · Dispositivo Vivo",
+  "PTE U — OK=V∧U user-mode access allowed · Living Device": "PTE U — OK=V∧U acesso user-mode permitido · Dispositivo Vivo",
+  "PTE A — SET=ACC∧V accessed bit updates · Living Device": "PTE A — SET=ACC∧V bit accessed atualiza · Dispositivo Vivo",
+  "PTE D — DIRTY=WR∧V dirty bit on first store · Living Device": "PTE D — DIRTY=WR∧V bit dirty no primeiro store · Dispositivo Vivo",
+  "MSHR full — STALL=FULL∧MISS no free miss slot · Living Device": "MSHR cheio — STALL=FULL∧MISS sem slot de miss livre · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

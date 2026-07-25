@@ -1060,6 +1060,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.duty":
     case "sf.reconv":
       return ["path_walker"];
+
+    case "sf.moesi-o":
+    case "sf.dir-o":
+    case "sf.stlb-m":
+    case "sf.g-bit":
+    case "sf.pte-u":
+    case "sf.pte-a":
+    case "sf.pte-d":
+    case "sf.mshr-f":
+      return ["cache_sense"];
 default:
       return [];
   }

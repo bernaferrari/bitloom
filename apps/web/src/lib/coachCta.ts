@@ -562,6 +562,14 @@ const EN: Record<string, string> = {
   "sf.unc": "Build clock uncertainty · Living Device",
   "sf.duty": "Build duty-cycle check · Living Device",
   "sf.reconv": "Build CRPR reconverge · Living Device",
+  "sf.moesi-o": "Build MOESI Owned · Living Device",
+  "sf.dir-o": "Build directory owner · Living Device",
+  "sf.stlb-m": "Build STLB hit · Living Device",
+  "sf.g-bit": "Build global PTE G-bit · Living Device",
+  "sf.pte-u": "Build PTE user access · Living Device",
+  "sf.pte-a": "Build PTE accessed · Living Device",
+  "sf.pte-d": "Build PTE dirty · Living Device",
+  "sf.mshr-f": "Build MSHR full stall · Living Device",
 
 };
 
@@ -1126,6 +1134,14 @@ const PT: Record<string, string> = {
   "sf.unc": "Monte uncertainty de clock · Dispositivo Vivo",
   "sf.duty": "Monte check de duty-cycle · Dispositivo Vivo",
   "sf.reconv": "Monte CRPR reconverge · Dispositivo Vivo",
+  "sf.moesi-o": "Monte MOESI Owned · Dispositivo Vivo",
+  "sf.dir-o": "Monte owner de directory · Dispositivo Vivo",
+  "sf.stlb-m": "Monte hit de STLB · Dispositivo Vivo",
+  "sf.g-bit": "Monte G-bit global de PTE · Dispositivo Vivo",
+  "sf.pte-u": "Monte acesso user de PTE · Dispositivo Vivo",
+  "sf.pte-a": "Monte accessed de PTE · Dispositivo Vivo",
+  "sf.pte-d": "Monte dirty de PTE · Dispositivo Vivo",
+  "sf.mshr-f": "Monte stall de MSHR cheio · Dispositivo Vivo",
 
 };
 
@@ -1707,6 +1723,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.unc": "Clock uncertainty budget",
   "sf.duty": "Duty cycle both halves",
   "sf.reconv": "Reconvergent clock CRPR",
+  "sf.moesi-o": "MOESI enter Owned",
+  "sf.dir-o": "Directory owner track",
+  "sf.stlb-m": "Second-level TLB hit",
+  "sf.g-bit": "Global PTE G-bit",
+  "sf.pte-u": "PTE user access",
+  "sf.pte-a": "PTE accessed update",
+  "sf.pte-d": "PTE dirty on store",
+  "sf.mshr-f": "MSHR full stall",
 
 };
 
@@ -2271,6 +2295,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.unc": "Budget de uncertainty de clock",
   "sf.duty": "Duty cycle nos dois meios",
   "sf.reconv": "CRPR de clock reconvergente",
+  "sf.moesi-o": "MOESI entra Owned",
+  "sf.dir-o": "Track de owner de directory",
+  "sf.stlb-m": "Hit de TLB de segundo nivel",
+  "sf.g-bit": "G-bit global de PTE",
+  "sf.pte-u": "Acesso user de PTE",
+  "sf.pte-a": "Update de accessed de PTE",
+  "sf.pte-d": "Dirty de PTE em store",
+  "sf.mshr-f": "Stall de MSHR cheio",
 
 };
 

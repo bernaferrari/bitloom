@@ -4246,7 +4246,15 @@ const PT: Record<string, string> = {
   "path.slack": "Slack no Dispositivo Vivo: REQ∧ARR. Nomeie slack de setup positivo.",
   "path.unc": "Uncertainty no Dispositivo Vivo: JIT∧SKEW. Nomeie budget de margem de clock.",
   "path.duty": "Duty cycle no Dispositivo Vivo: HI∧LO. Nomeie OK de pulso nos dois meios.",
-  "path.reconv": "CRPR no Dispositivo Vivo: A∧B. Nomeie remocao de pessimismo de common-path."
+  "path.reconv": "CRPR no Dispositivo Vivo: A∧B. Nomeie remocao de pessimismo de common-path.",
+  "path.moesi_o": "MOESI-O no Dispositivo Vivo: DIRTY∧SHARE. Nomeie owned shared dirty.",
+  "path.dir_o": "Directory no Dispositivo Vivo: HOME∧REQ. Nomeie track de owner no home.",
+  "path.stlb_m": "STLB no Dispositivo Vivo: L1M∧ST. Nomeie hit de TLB de segundo nivel.",
+  "path.g_bit": "G-bit no Dispositivo Vivo: G∧V. Nomeie PTE global que pula ASID.",
+  "path.pte_u": "PTE U no Dispositivo Vivo: V∧U. Nomeie allow de acesso user-mode.",
+  "path.pte_a": "PTE A no Dispositivo Vivo: ACC∧V. Nomeie update do bit accessed.",
+  "path.pte_d": "PTE D no Dispositivo Vivo: WR∧V. Nomeie bit dirty em store.",
+  "path.mshr_f": "MSHR cheio no Dispositivo Vivo: FULL∧MISS. Nomeie stall de miss sem slot."
 };
 
 

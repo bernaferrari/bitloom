@@ -8878,7 +8878,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.minp",
     prompt: "Min period on Living Device: TCO∧LOGIC. Name clock period floor.",
@@ -8886,7 +8886,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.jit",
     prompt: "Jitter on Living Device: EDGE∧NOISE. Name edge wander with noise.",
@@ -8894,7 +8894,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.mcyc",
     prompt: "Multi-cycle on Living Device: PATH∧N. Name N-cycle path allow.",
@@ -8902,7 +8902,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.fpath",
     prompt: "False path on Living Device: EXC∧TIMED. Name STA exception drop.",
@@ -8910,7 +8910,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.slack",
     prompt: "Slack on Living Device: REQ∧ARR. Name positive setup slack.",
@@ -8918,7 +8918,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.unc",
     prompt: "Uncertainty on Living Device: JIT∧SKEW. Name clock margin budget.",
@@ -8926,7 +8926,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.duty",
     prompt: "Duty cycle on Living Device: HI∧LO. Name both half-cycle pulse OK.",
@@ -8934,11 +8934,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.reconv",
     prompt: "CRPR on Living Device: A∧B. Name common-path pessimism remove.",
     keyPhrases: ["crpr", "reconvergent", "clock", "path", "pessimism", "ocv", "skew"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.moesi_o",
+    prompt: "MOESI-O on Living Device: DIRTY∧SHARE. Name owned shared dirty.",
+    keyPhrases: ["moesi", "owned", "dirty", "shared", "coherence", "cache", "snoop"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.dir_o",
+    prompt: "Directory on Living Device: HOME∧REQ. Name owner track at home.",
+    keyPhrases: ["directory", "owner", "home", "coherence", "sharers", "snoop", "cache"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.stlb_m",
+    prompt: "STLB on Living Device: L1M∧ST. Name second-level TLB hit.",
+    keyPhrases: ["stlb", "tlb", "miss", "hit", "page", "walk", "asid"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.g_bit",
+    prompt: "G-bit on Living Device: G∧V. Name global PTE skip ASID.",
+    keyPhrases: ["global", "pte", "g-bit", "asid", "tlb", "sfence", "kernel"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.pte_u",
+    prompt: "PTE U on Living Device: V∧U. Name user-mode access allow.",
+    keyPhrases: ["pte", "user", "u-bit", "privilege", "page", "fault", "valid"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.pte_a",
+    prompt: "PTE A on Living Device: ACC∧V. Name accessed bit update.",
+    keyPhrases: ["pte", "accessed", "a-bit", "page", "hardware", "software", "valid"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.pte_d",
+    prompt: "PTE D on Living Device: WR∧V. Name dirty bit on store.",
+    keyPhrases: ["pte", "dirty", "d-bit", "store", "write", "page", "valid"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.mshr_f",
+    prompt: "MSHR full on Living Device: FULL∧MISS. Name miss stall no slot.",
+    keyPhrases: ["mshr", "full", "miss", "stall", "outstanding", "cache", "fill"],
     minPhrases: 3,
     difficulty: 2,
   }

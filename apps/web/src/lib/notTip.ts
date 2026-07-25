@@ -5608,5 +5608,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.moesi-o") {
+    return {
+      title: "MOESI enter Owned",
+      missionId,
+      goal: "O = DIRTY AND SHARE",
+      place: "Dirty and shared is Owned · Living Device",
+      truth: "Silent drop still needs writeback · Living Device",
+      blurb: "Law: MOESI-O — dirty and shared is Owned on Living Device.",
+    };
+  }
+  if (missionId === "sf.dir-o") {
+    return {
+      title: "Directory owner track",
+      missionId,
+      goal: "OWN = HOME AND REQ",
+      place: "Home plus request tracks the owner · Living Device",
+      truth: "Scales better than broadcast · Living Device",
+      blurb: "Law: Directory — home plus request tracks the owner on Living Device.",
+    };
+  }
+  if (missionId === "sf.stlb-m") {
+    return {
+      title: "Second-level TLB hit",
+      missionId,
+      goal: "HIT = L1M AND ST",
+      place: "L1 miss can still hit the second level · Living Device",
+      truth: "Shootdowns still invalidate both · Living Device",
+      blurb: "Law: STLB — L1 miss can still hit the second level on Living Device.",
+    };
+  }
+  if (missionId === "sf.g-bit") {
+    return {
+      title: "Global PTE G-bit",
+      missionId,
+      goal: "GLOB = G AND V",
+      place: "Global valid PTEs skip ASID match · Living Device",
+      truth: "Kernel still uses G · Living Device",
+      blurb: "Law: G-bit — global valid PTEs skip ASID match on Living Device.",
+    };
+  }
+  if (missionId === "sf.pte-u") {
+    return {
+      title: "PTE user access",
+      missionId,
+      goal: "OK = V AND U",
+      place: "Valid and user before U-mode access · Living Device",
+      truth: "U=0 still traps U-mode · Living Device",
+      blurb: "Law: PTE U — valid and user before U-mode access on Living Device.",
+    };
+  }
+  if (missionId === "sf.pte-a") {
+    return {
+      title: "PTE accessed update",
+      missionId,
+      goal: "SET = ACC AND V",
+      place: "Touch a valid page and A is set · Living Device",
+      truth: "Software still clears A · Living Device",
+      blurb: "Law: PTE A — touch a valid page and A is set on Living Device.",
+    };
+  }
+  if (missionId === "sf.pte-d") {
+    return {
+      title: "PTE dirty on store",
+      missionId,
+      goal: "DIRTY = WR AND V",
+      place: "First store on a valid page dirties it · Living Device",
+      truth: "Pairs with A · Living Device",
+      blurb: "Law: PTE D — first store on a valid page dirties it on Living Device.",
+    };
+  }
+  if (missionId === "sf.mshr-f") {
+    return {
+      title: "MSHR full stall",
+      missionId,
+      goal: "STALL = FULL AND MISS",
+      place: "No free miss slot means stall · Living Device",
+      truth: "Fill still frees a slot · Living Device",
+      blurb: "Law: MSHR full — no free miss slot means stall on Living Device.",
+    };
+  }
+
   return null;
 }
