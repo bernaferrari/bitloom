@@ -4186,7 +4186,15 @@ const PT: Record<string, string> = {
   "path.rob_f": "ROB cheio no Dispositivo Vivo: DISP∧FULL. Nomeie stall de rename com ROB cheio.",
 
   "path.consen": "Consensus no Dispositivo Vivo: XY∧X'Y. Nomeie termo de consensus Y.",
-  "path.shannon": "Shannon no Dispositivo Vivo: X∧FX. Nomeie expansao por cofator.",
+
+  "path.casex": "Casex no Dispositivo Vivo: PAT∧X. Nomeie wild-match de bit X.",
+  "path.uif": "Unique if no Dispositivo Vivo: A∧B. Nomeie conflito de duas branches.",
+  "path.pif": "Priority if no Dispositivo Vivo: FIRST∧EN. Nomeie primeira branch true.",
+  "path.infl": "Latch inferido no Dispositivo Vivo: IF∧MISS. Nomeie hold de if incompleto.",
+  "path.block": "Blocking no Dispositivo Vivo: SEQ∧SAME. Nomeie update imediato de =.",
+  "path.nba": "NBA no Dispositivo Vivo: CLK∧D. Nomeie update adiado de <=.",
+  "path.alwc": "always_comb no Dispositivo Vivo: SENS∧FULL. Nomeie combo completo.",
+  "path.genv": "genvar no Dispositivo Vivo: GEN∧N. Nomeie elaborate de loop generate.",  "path.shannon": "Shannon no Dispositivo Vivo: X∧FX. Nomeie expansao por cofator.",
   "path.quine": "Quine no Dispositivo Vivo: M1∧M2. Nomeie merge de implicant primo.",
   "path.absorb": "Absorb no Dispositivo Vivo: A∨AB. Nomeie absorption para A.",
   "path.distrib": "Distribute no Dispositivo Vivo: A∧(B∨C). Nomeie AND sobre OR.",

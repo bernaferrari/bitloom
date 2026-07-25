@@ -1120,6 +1120,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.dual":
     case "sf.unate":
       return ["both_agree", "layer_walker"];
+
+    case "sf.casex":
+    case "sf.uif":
+    case "sf.pif":
+    case "sf.infl":
+    case "sf.block":
+    case "sf.nba":
+    case "sf.alwc":
+    case "sf.genv":
+      return ["code_is_structure", "both_agree"];
 default:
       return [];
   }

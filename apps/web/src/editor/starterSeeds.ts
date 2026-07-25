@@ -4404,6 +4404,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "casex") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PAT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "X" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Casex — HIT=PAT∧X X-bits wild-match · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "uif") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BAD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Unique if — BAD=A∧B two true branches conflict · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pif") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FIRST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Priority if — HIT=FIRST∧EN first true branch wins · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "infl") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IF" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MISS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LAT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Inferred latch — LAT=IF∧MISS incomplete if holds · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "block") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SEQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SAME" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "NOW" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Blocking — NOW=SEQ∧SAME = updates immediately · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "nba") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CLK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "D" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Q" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("NBA — Q=CLK∧D <= updates after region · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "alwc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SENS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FULL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("always_comb — OK=SENS∧FULL complete combo sensitivity · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "genv") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "GEN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "N" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("genvar — OK=GEN∧N generate loop elaborates N · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

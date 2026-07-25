@@ -610,6 +610,14 @@ const EN: Record<string, string> = {
   "sf.dmorg": "Build DeMorgan NAND form · Living Device",
   "sf.dual": "Build boolean dual swap · Living Device",
   "sf.unate": "Build unate monotone function · Living Device",
+  "sf.casex": "Build casex X wildcard · Living Device",
+  "sf.uif": "Build unique if conflict · Living Device",
+  "sf.pif": "Build priority if first hit · Living Device",
+  "sf.infl": "Build inferred latch · Living Device",
+  "sf.block": "Build blocking assign · Living Device",
+  "sf.nba": "Build nonblocking assign · Living Device",
+  "sf.alwc": "Build always_comb complete · Living Device",
+  "sf.genv": "Build genvar generate loop · Living Device",
 
 };
 
@@ -1222,6 +1230,14 @@ const PT: Record<string, string> = {
   "sf.dmorg": "Monte forma NAND de DeMorgan · Dispositivo Vivo",
   "sf.dual": "Monte dual booleano · Dispositivo Vivo",
   "sf.unate": "Monte funcao unate monotona · Dispositivo Vivo",
+  "sf.casex": "Monte casex com wildcard X · Dispositivo Vivo",
+  "sf.uif": "Monte conflito de unique if · Dispositivo Vivo",
+  "sf.pif": "Monte priority if first hit · Dispositivo Vivo",
+  "sf.infl": "Monte latch inferido · Dispositivo Vivo",
+  "sf.block": "Monte assign blocking · Dispositivo Vivo",
+  "sf.nba": "Monte assign nonblocking · Dispositivo Vivo",
+  "sf.alwc": "Monte always_comb completo · Dispositivo Vivo",
+  "sf.genv": "Monte loop generate com genvar · Dispositivo Vivo",
 
 };
 
@@ -1851,6 +1867,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.dmorg": "DeMorgan NAND form",
   "sf.dual": "Boolean dual swap",
   "sf.unate": "Unate monotone function",
+  "sf.casex": "Casex X wildcard match",
+  "sf.uif": "Unique if conflict",
+  "sf.pif": "Priority if first hit",
+  "sf.infl": "Inferred latch from if",
+  "sf.block": "Blocking assign now",
+  "sf.nba": "Nonblocking assign later",
+  "sf.alwc": "always_comb complete",
+  "sf.genv": "genvar generate loop",
 
 };
 
@@ -2463,6 +2487,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.dmorg": "Forma NAND de DeMorgan",
   "sf.dual": "Dual booleano",
   "sf.unate": "Funcao unate monotona",
+  "sf.casex": "Match casex com wildcard X",
+  "sf.uif": "Conflito de unique if",
+  "sf.pif": "Priority if first hit",
+  "sf.infl": "Latch inferido de if",
+  "sf.block": "Assign blocking agora",
+  "sf.nba": "Assign nonblocking depois",
+  "sf.alwc": "always_comb completo",
+  "sf.genv": "Loop generate com genvar",
 
 };
 

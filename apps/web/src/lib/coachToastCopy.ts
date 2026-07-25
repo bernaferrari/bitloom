@@ -724,7 +724,15 @@ const PT: Record<string, string> = {
   "Distribute — Y=A∧(B∨C) factors across OR · Living Device": "Distribute — Y=A∧(B∨C) fatora sobre OR · Dispositivo Vivo",
   "DeMorgan — Y=A'∧B' equals (A∨B)' · Living Device": "DeMorgan — Y=A'∧B' igual a (A∨B)' · Dispositivo Vivo",
   "Dual — OR=AND∧SWAP dual swaps AND/OR and 0/1 · Living Device": "Dual — OR=AND∧SWAP dual troca AND/OR e 0/1 · Dispositivo Vivo",
-  "Unate — U=F∧MONO function monotone in the variable · Living Device": "Unate — U=F∧MONO funcao monotona na variavel · Dispositivo Vivo"
+  "Unate — U=F∧MONO function monotone in the variable · Living Device": "Unate — U=F∧MONO funcao monotona na variavel · Dispositivo Vivo",
+  "Casex — HIT=PAT∧X X-bits wild-match · Living Device": "Casex — HIT=PAT∧X bits X fazem wild-match · Dispositivo Vivo",
+  "Unique if — BAD=A∧B two true branches conflict · Living Device": "Unique if — BAD=A∧B duas branches true conflitam · Dispositivo Vivo",
+  "Priority if — HIT=FIRST∧EN first true branch wins · Living Device": "Priority if — HIT=FIRST∧EN primeira branch true vence · Dispositivo Vivo",
+  "Inferred latch — LAT=IF∧MISS incomplete if holds · Living Device": "Latch inferido — LAT=IF∧MISS if incompleto segura · Dispositivo Vivo",
+  "Blocking — NOW=SEQ∧SAME = updates immediately · Living Device": "Blocking — NOW=SEQ∧SAME = atualiza na hora · Dispositivo Vivo",
+  "NBA — Q=CLK∧D <= updates after region · Living Device": "NBA — Q=CLK∧D <= atualiza depois da regiao · Dispositivo Vivo",
+  "always_comb — OK=SENS∧FULL complete combo sensitivity · Living Device": "always_comb — OK=SENS∧FULL sensitivity combo completa · Dispositivo Vivo",
+  "genvar — OK=GEN∧N generate loop elaborates N · Living Device": "genvar — OK=GEN∧N loop generate elabora N · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

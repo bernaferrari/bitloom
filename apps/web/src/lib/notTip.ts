@@ -6094,5 +6094,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.casex") {
+    return {
+      title: "Casex X wildcard match",
+      missionId,
+      goal: "HIT = PAT AND X",
+      place: "X-bits wild-match the pattern · Living Device",
+      truth: "casez still differs on Z · Living Device",
+      blurb: "Law: Casex — X-bits wild-match the pattern on Living Device.",
+    };
+  }
+  if (missionId === "sf.uif") {
+    return {
+      title: "Unique if conflict",
+      missionId,
+      goal: "BAD = A AND B",
+      place: "Two true branches conflict · Living Device",
+      truth: "Priority still differs · Living Device",
+      blurb: "Law: Unique if — two true branches conflict on Living Device.",
+    };
+  }
+  if (missionId === "sf.pif") {
+    return {
+      title: "Priority if first hit",
+      missionId,
+      goal: "HIT = FIRST AND EN",
+      place: "First true branch wins · Living Device",
+      truth: "Later still masks · Living Device",
+      blurb: "Law: Priority if — first true branch wins on Living Device.",
+    };
+  }
+  if (missionId === "sf.infl") {
+    return {
+      title: "Inferred latch from if",
+      missionId,
+      goal: "LAT = IF AND MISS",
+      place: "Incomplete if holds the prior value · Living Device",
+      truth: "else still closes · Living Device",
+      blurb: "Law: Inferred latch — incomplete if holds the prior value on Living Device.",
+    };
+  }
+  if (missionId === "sf.block") {
+    return {
+      title: "Blocking assign now",
+      missionId,
+      goal: "NOW = SEQ AND SAME",
+      place: "= updates immediately in the block · Living Device",
+      truth: "NBA still defers · Living Device",
+      blurb: "Law: Blocking — = updates immediately in the block on Living Device.",
+    };
+  }
+  if (missionId === "sf.nba") {
+    return {
+      title: "Nonblocking assign later",
+      missionId,
+      goal: "Q = CLK AND D",
+      place: "<= updates after the active region · Living Device",
+      truth: "Flop still prefers <= · Living Device",
+      blurb: "Law: NBA — <= updates after the active region on Living Device.",
+    };
+  }
+  if (missionId === "sf.alwc") {
+    return {
+      title: "always_comb complete",
+      missionId,
+      goal: "OK = SENS AND FULL",
+      place: "Full combo with auto sensitivity · Living Device",
+      truth: "Latch still flags gaps · Living Device",
+      blurb: "Law: always_comb — full combo with auto sensitivity on Living Device.",
+    };
+  }
+  if (missionId === "sf.genv") {
+    return {
+      title: "genvar generate loop",
+      missionId,
+      goal: "OK = GEN AND N",
+      place: "Generate loop elaborates N copies · Living Device",
+      truth: "genvar is not runtime · Living Device",
+      blurb: "Law: genvar — generate loop elaborates N copies on Living Device.",
+    };
+  }
+
   return null;
 }
