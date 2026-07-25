@@ -1515,6 +1515,39 @@ const PRACTICE_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 2,
     difficulty: 2,
   },
+  {
+    domainId: "digital_abstraction",
+    bankId: "prac.wired_and",
+    prompt: "Open-drain with pull-up: what level is the idle bus, and why is a shared low called wired-AND?",
+    keyPhrases: ["pull-up", "open-drain", "wired-and", "idle high", "sink", "0"],
+    minPhrases: 2,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "prac.tri_state_fight",
+    prompt: "Tri-state bus: what is Y when EN=0? What do you read if two enabled drivers fight with opposite levels?",
+    keyPhrases: ["z", "float", "x", "fight", "contention", "enable", "tri-state"],
+    minPhrases: 2,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "prac.branch_predict_cpi",
+    prompt: "How does a branch predictor reduce average CPI, and what do you still pay on a mispredict/flush?",
+    keyPhrases: ["branch", "predict", "mispredict", "cpi", "bubble", "flush", "control hazard"],
+    minPhrases: 2,
+    difficulty: 3,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "prac.amat_basic",
+    prompt: "Write the AMAT intuition: hit time, miss rate, and miss penalty — what does each term mean?",
+    keyPhrases: ["amat", "hit time", "miss rate", "miss penalty", "average"],
+    minPhrases: 2,
+    difficulty: 2,
+  },
+
 
 
   {

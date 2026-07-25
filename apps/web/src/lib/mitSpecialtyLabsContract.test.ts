@@ -54,5 +54,6 @@ describe("MIT specialty labs on Living Device (hazards, buses, Mealy/Moore, pred
     expect(q1).toMatch(/prac\.dynamic_hazard/);
     expect(q1).toMatch(/prac\.static_0_hazard/);
     expect(q1).toMatch(/prac\.mealy_moore/);
+    expect(q1).toMatch(/prac\.wired_and|prac\.tri_state_fight|prac\.branch_predict_cpi|prac\.amat_basic/);
   });
 });

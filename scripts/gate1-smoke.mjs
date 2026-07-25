@@ -545,6 +545,8 @@ const tests = [
   "src/lib/missionCheckLawPrefixLivingContract.test.ts",
   "src/lib/domainLivingLabsCoverageContract.test.ts",
   "src/lib/mitSpecialtyLabsContract.test.ts",
+  "src/lib/stageNarrativeSpecialtyElectivesContract.test.ts",
+  "src/lib/stageRequiredTipLawPrefixContract.test.ts",
   "src/lib/supportFaqProgressLocalFirstDepthContract.test.ts",
   "src/lib/blueprintExplainLawPrefixContract.test.ts",
   "src/lib/scaleLadderLawLivingContract.test.ts",
