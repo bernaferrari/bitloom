@@ -10,7 +10,7 @@ const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
   sequential_timing: ["sf.setup-live", "sf.two-ff", "sf.edge-rise", "sf.reg-hold", "sf.meta-sync", "sf.fsm-toggle", "sf.shift-reg"],
   fsm: ["sf.fsm-door", "sf.fsm-toggle", "sf.seq-10", "sf.traffic", "sf.mealy-moore"],
   microarchitecture: ["sf.wb-mux", "sf.alu-bit", "sf.branch-pc", "sf.forward-mux", "sf.load-use-stall", "sf.stall-tax", "sf.ready-valid", "sf.alu-or", "sf.branch-predict", "sf.pipe-hazard", "sf.cpi-reflect"],
-  memory_systems: ["sf.tag-hit", "sf.cache-hit", "sf.mem-bit", "sf.regfile2", "sf.rom-lut"],
+  memory_systems: ["sf.tag-hit", "sf.cache-hit", "sf.mem-bit", "sf.regfile2", "sf.rom-lut", "sf.ready-valid", "sf.handshake"],
   interconnect: ["sf.ready-valid", "sf.handshake", "sf.uart-shift", "sf.wb-mux", "sf.tri-state", "sf.open-drain"],
   computer_org: ["sf.datapath1", "sf.fp-order", "sf.rv-explain", "sf.cpi-reflect", "sf.branch-pc", "sf.branch-predict"],
 };

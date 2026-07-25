@@ -336,6 +336,40 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 2,
   },
 
+
+  {
+    domainId: "memory_systems",
+    bankId: "path.regfile_we",
+    prompt: "Regfile write enable on Living Device: when does rd update, and what must stay stable through the write window?",
+    keyPhrases: ["write enable", "rd", "regfile", "stable", "write", "clock"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.compulsory_miss",
+    prompt: "Compulsory cache miss on Living Device: why does the first reference miss even with a perfect predictor of reuse, and what fills after?",
+    keyPhrases: ["compulsory", "miss", "cold", "first", "fill", "cache"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.mem_bit_we",
+    prompt: "Bit-cell WE on Living Device: what happens when WE=0 vs WE=1, and why is that the atom under regfiles and SRAMs?",
+    keyPhrases: ["we", "hold", "write", "bit cell", "memory", "store"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.onehot_illegal",
+    prompt: "One-hot FSM outputs on Living Device: why is multi-hot illegal for mutex/SAFE lamps, and what does that buy in decoding?",
+    keyPhrases: ["one-hot", "multi-hot", "illegal", "mutex", "decode", "safe"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+
 ];
 
 

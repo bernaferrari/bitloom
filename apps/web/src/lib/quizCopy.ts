@@ -3614,7 +3614,11 @@ const PT: Record<string, string> = {
   "path.single_cycle_map": "Datapath de ciclo único no Dispositivo Vivo: nomeie o que o PC endereça, o que a IMEM devolve, e quando o WB escreve rd — uma coisa que este mapa NÃO é vs um núcleo gate-level.",
   "path.cpi_ideal": "CPI ideal de ciclo único no Dispositivo Vivo: por que CPI≈1 antes dos hazards, e qual imposto quebra essa história primeiro?",
   "path.next_pc_steer": "Steer de Next-PC no Dispositivo Vivo: quando o caminho de branch ganha de PC+4, e qual sinal de controle nomeia essa escolha?",
-  "path.code_is_structure": "Código-é-estrutura no Dispositivo Vivo: por que pinos se movem com a expressão, e qual checagem honesta ainda roda nas lâmpadas após elaborar?"
+  "path.code_is_structure": "Código-é-estrutura no Dispositivo Vivo: por que pinos se movem com a expressão, e qual checagem honesta ainda roda nas lâmpadas após elaborar?",
+  "path.regfile_we": "Write enable do regfile no Dispositivo Vivo: quando rd atualiza, e o que deve ficar estável na janela de escrita?",
+  "path.compulsory_miss": "Miss compulsório de cache no Dispositivo Vivo: por que a primeira referência erra mesmo com preditor perfeito de reuso, e o que preenche depois?",
+  "path.mem_bit_we": "WE da célula de bit no Dispositivo Vivo: o que acontece com WE=0 vs WE=1, e por que isso é o átomo sob regfiles e SRAMs?",
+  "path.onehot_illegal": "Saídas one-hot de FSM no Dispositivo Vivo: por que multi-hot é ilegal para lâmpadas mutex/SAFE, e o que isso ganha na decodificação?"
 };
 
 export function quizPromptCopy(

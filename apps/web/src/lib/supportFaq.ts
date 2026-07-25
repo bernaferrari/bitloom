@@ -38,7 +38,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "softlock",
     q: "Board empty or mission stuck on Living Device?",
-    a: "Law: softlock is dark fabric or missing wires — lamps still decide. Watch Living Device first — dark fabric usually means sim off or missing wires. Use the MIT coach, Restore seed from Mission, or Softlock escape in Settings after you export a backup. Softlock reset clears progress rows as a last resort — rescue before rage. Lab beat and stuck kicker point at the same honesty check: Test structure on lamps, then Why. Closed-tool and Gate-1 static boss dark desks are curriculum pressure, not a softlock — escape the trap and keep the law; do not wipe. Free play and electives still enforce physics while you recover. R runs sim; Esc pauses. Support FAQ · crash for export before hard reset; progress for backup.",
+    a: "Law: softlock is dark fabric or missing wires — lamps still decide. Watch Living Device first — dark fabric usually means sim off or missing wires. Use the MIT coach, Restore seed from Mission, or Softlock escape in Settings after you export a backup. Softlock reset clears progress rows as a last resort — rescue before rage. Lab beat and stuck kicker point at the same honesty check: Test structure on lamps, then Why. Closed-tool and Gate-1 static boss dark desks (CMOS, hazards, buses, Mealy/predict) are curriculum pressure, not a softlock — escape the trap and keep the law; do not wipe. Free play and electives still enforce physics while you recover. R runs sim; Esc pauses. Support FAQ · crash for export before hard reset; progress for backup.",
   },
   {
     id: "testStructure",
@@ -113,7 +113,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   softlock: {
     q: "Placa vazia ou missão travada no Dispositivo Vivo?",
-    a: "Lei: trava é tecido escuro ou fios faltando — lâmpadas ainda decidem. Olhe o Dispositivo Vivo primeiro — tecido escuro costuma ser sim desligada ou fios faltando. Use o coach MIT, restaure a semente na Missão (placa inicial) ou Escape de trava em Ajustes depois de exportar um backup. Reset de trava limpa linhas de progresso como último recurso — resgate antes da raiva. Lab beat e chute de trava apontam a mesma checagem honesta: Testar estrutura nas lâmpadas, depois Por quê?. Mesa escura de ferramenta fechada e chefe estático Gate-1 é pressão de currículo, não é softlock — escape a armadilha e mantenha a lei; não apague. Jogo livre e eletivas ainda aplicam física enquanto você se recupera. R roda a sim; Esc pausa. FAQ de Suporte · crash para exportar antes de hard reset; progress para backup.",
+    a: "Lei: trava é tecido escuro ou fios faltando — lâmpadas ainda decidem. Olhe o Dispositivo Vivo primeiro — tecido escuro costuma ser sim desligada ou fios faltando. Use o coach MIT, restaure a semente na Missão (placa inicial) ou Escape de trava em Ajustes depois de exportar um backup. Reset de trava limpa linhas de progresso como último recurso — resgate antes da raiva. Lab beat e chute de trava apontam a mesma checagem honesta: Testar estrutura nas lâmpadas, depois Por quê?. Mesa escura de ferramenta fechada e chefe estático Gate-1 (CMOS, hazards, barramentos, Mealy/preditor) é pressão de currículo, não é softlock — escape a armadilha e mantenha a lei; não apague. Jogo livre e eletivas ainda aplicam física enquanto você se recupera. R roda a sim; Esc pausa. FAQ de Suporte · crash para exportar antes de hard reset; progress para backup.",
   },
   testStructure: {
     q: "Travado em Testar estrutura no Dispositivo Vivo?",
