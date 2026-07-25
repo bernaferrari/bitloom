@@ -412,7 +412,15 @@ const PT: Record<string, string> = {
   "MESI S — Exclusive demotes to Shared on remote read: S=E∧RREM · Living Device": "MESI S — Exclusive rebaixa para Shared em read remoto: S=E∧RREM · Dispositivo Vivo",
   "TLB hit — HIT=VPN_EQ∧V (valid translation) · Living Device": "Hit TLB — HIT=VPN_EQ∧V (traducao valida) · Dispositivo Vivo",
   "MMIO select — DEV=A_HI∧ST (store into device window) · Living Device": "Select MMIO — DEV=A_HI∧ST (store na janela de device) · Dispositivo Vivo",
-  "Fanout OK — OK=DRV∧¬OVER (driver meets load budget) · Living Device": "Fanout OK — OK=DRV∧¬OVER (driver respeita orcamento de carga) · Dispositivo Vivo"
+  "Fanout OK — OK=DRV∧¬OVER (driver meets load budget) · Living Device": "Fanout OK — OK=DRV∧¬OVER (driver respeita orcamento de carga) · Dispositivo Vivo",
+  "Gray→bin — B1=G1, B0=G1⊕G0 decode · Living Device": "Gray→bin — B1=G1, B0=G1⊕G0 decode · Dispositivo Vivo",
+  "SLL — SH=1 → {A0,0}; else pass · Living Device": "SLL — SH=1 → {A0,0}; senao passa · Dispositivo Vivo",
+  "SRL — SH=1 → {0,A1}; else pass · Living Device": "SRL — SH=1 → {0,A1}; senao passa · Dispositivo Vivo",
+  "WB sel3 — choose ALU/MEM/PC+4 by S1S0 · Living Device": "WB sel3 — escolha ALU/MEM/PC+4 por S1S0 · Dispositivo Vivo",
+  "Pred T — PRED=BR∧HIST (taken if history says so) · Living Device": "Pred T — PRED=BR∧HIST (taken se o historico diz) · Dispositivo Vivo",
+  "BTB hit — HIT=TAG_EQ∧V predicted target valid · Living Device": "Hit BTB — HIT=TAG_EQ∧V alvo previsto valid · Dispositivo Vivo",
+  "ECC parity — ERR=D⊕P single-bit check · Living Device": "Paridade ECC — ERR=D⊕P check de 1 bit · Dispositivo Vivo",
+  "PTE V — OK=V∧R (valid readable leaf) · Living Device": "PTE V — OK=V∧R (leaf valid legivel) · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

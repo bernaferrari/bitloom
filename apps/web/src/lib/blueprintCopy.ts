@@ -311,6 +311,15 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.tlb-hit": {"prompt": "Hit TLB: o que VPN_EQ compara, por que V importa, e como um miss ainda caminha a page table no Dispositivo Vivo?", "hint": "HIT = VPN_EQ AND V · Dispositivo Vivo."},
   "sf.mmio-sel": {"prompt": "MMIO: o que A_HI significa, por que AND com ST, e como loads ainda leem regs de device no Dispositivo Vivo?", "hint": "DEV = A_HI AND ST · Dispositivo Vivo."},
   "sf.fanout2": {"prompt": "Fanout: o que OVER significa, por que so DRV nao basta, e como buffers ainda restauram margens no Dispositivo Vivo?", "hint": "OK = DRV AND NOT OVER · Dispositivo Vivo."},
+  "sf.gray-bin": {"prompt": "Gray→bin: escreva as equacoes, por que o MSB copia, e onde FIFO async ainda converte antes de comparar full/empty no Dispositivo Vivo?", "hint": "B1=G1; B0=G1 XOR G0 · Dispositivo Vivo."},
+  "sf.sll2": {"prompt": "SLL: o que preenche o bit novo, como difere de rotate, e onde escala de endereco ainda usa <<2 no Dispositivo Vivo?", "hint": "Mux passa vs {A0,0} · Dispositivo Vivo."},
+  "sf.srl2": {"prompt": "SRL vs SRA: o que preenche o MSB, por que unsigned quer zero, e onde mascaras ainda preferem SRL no Dispositivo Vivo?", "hint": "Mux passa vs {0,A1} · Dispositivo Vivo."},
+  "sf.wb-sel3": {"prompt": "WB sel3: quais ops escolhem MEM vs ALU vs PC+4, e como JAL ainda precisa do caminho de link no Dispositivo Vivo?", "hint": "Arvore de muxes em S0/S1 · Dispositivo Vivo."},
+  "sf.pred-t": {"prompt": "Pred T: o que HIST guarda, quando PRED dirige o fetch, e como mispredict ainda faz flush no Dispositivo Vivo?", "hint": "PRED = BR AND HIST · Dispositivo Vivo."},
+  "sf.btb-hit": {"prompt": "Hit BTB: o que a tag compara, por que V importa, e como miss ainda cai para PC+4 no Dispositivo Vivo?", "hint": "HIT = TAG_EQ AND V · Dispositivo Vivo."},
+  "sf.ecc-par": {"prompt": "ECC de paridade: quando ERR sobe, o que cobertura de 1 bit significa, e por que SECDED ainda precisa de mais bits no Dispositivo Vivo?", "hint": "ERR = D XOR P · Dispositivo Vivo."},
+  "sf.pte-v": {"prompt": "PTE V/R: quando OK e low, o que page fault ainda significa, e como bits W/X ainda refinam permissao no Dispositivo Vivo?", "hint": "OK = V AND R · Dispositivo Vivo."},
+
 
 
 

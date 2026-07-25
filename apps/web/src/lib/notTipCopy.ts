@@ -2094,6 +2094,63 @@ const PT: Record<string, TipFields> = {
     truth: "Buffers restauram margens · Dispositivo Vivo",
     blurb: "Lei: fanout — dirija so o que o orcamento permite no Dispositivo Vivo.",
   },
+  "sf.gray-bin": {
+    title: "Gray para binario",
+    goal: "B1=G1; B0=G1 XOR G0",
+    place: "Recupere a contagem · Dispositivo Vivo",
+    truth: "FIFO converte antes de full/empty · Dispositivo Vivo",
+    blurb: "Lei: decode Gray — recupere a contagem no Dispositivo Vivo.",
+  },
+  "sf.sll2": {
+    title: "Shift left logico",
+    goal: "Mux passa vs {A0,0}",
+    place: "Deslize left, zero entra · Dispositivo Vivo",
+    truth: "Escala de endereco usa << · Dispositivo Vivo",
+    blurb: "Lei: SLL — deslize left, zero entra no Dispositivo Vivo.",
+  },
+  "sf.srl2": {
+    title: "Shift right logico",
+    goal: "Mux passa vs {0,A1}",
+    place: "Deslize right, zero entra · Dispositivo Vivo",
+    truth: "SRA copiaria o sinal · Dispositivo Vivo",
+    blurb: "Lei: SRL — deslize right, zero entra no Dispositivo Vivo.",
+  },
+  "sf.wb-sel3": {
+    title: "Select de writeback 3 vias",
+    goal: "Arvore de muxes em S0/S1",
+    place: "Tres fontes, um rd · Dispositivo Vivo",
+    truth: "JAL precisa do caminho de link · Dispositivo Vivo",
+    blurb: "Lei: select WB — tres fontes, um rd no Dispositivo Vivo.",
+  },
+  "sf.pred-t": {
+    title: "Gate de predicao taken",
+    goal: "PRED = BR AND HIST",
+    place: "Historico vota taken · Dispositivo Vivo",
+    truth: "Mispredict ainda faz flush · Dispositivo Vivo",
+    blurb: "Lei: pred T — historico vota taken no Dispositivo Vivo.",
+  },
+  "sf.btb-hit": {
+    title: "Hit de alvo BTB",
+    goal: "HIT = TAG_EQ AND V",
+    place: "Alvo em cache quando valid · Dispositivo Vivo",
+    truth: "Miss cai para PC+4 · Dispositivo Vivo",
+    blurb: "Lei: hit BTB — alvo em cache quando valid no Dispositivo Vivo.",
+  },
+  "sf.ecc-par": {
+    title: "Check ECC de paridade",
+    goal: "ERR = D XOR P",
+    place: "Mismatch significa corrupcao · Dispositivo Vivo",
+    truth: "SECDED precisa de mais bits · Dispositivo Vivo",
+    blurb: "Lei: check de paridade — mismatch significa corrupcao no Dispositivo Vivo.",
+  },
+  "sf.pte-v": {
+    title: "PTE valid legivel",
+    goal: "OK = V AND R",
+    place: "Valid e legivel antes de usar · Dispositivo Vivo",
+    truth: "Fault quando OK e low · Dispositivo Vivo",
+    blurb: "Lei: gate PTE — valid e legivel antes de usar no Dispositivo Vivo.",
+  },
+
 
 
 

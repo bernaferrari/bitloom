@@ -6854,7 +6854,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.axi_fire",
     prompt: "AXI addr fire on Living Device: FIRE=AV∧AR. Name channel split vs plain ready/valid.",
@@ -6862,7 +6862,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.credit_ret",
     prompt: "Credit return on Living Device: INC=RET. Name how NZ still gates send.",
@@ -6870,7 +6870,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.skid_full",
     prompt: "Skid FULL on Living Device: HOLD∧¬DRAIN. Name upstream ready drop.",
@@ -6878,7 +6878,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.mesi_s",
     prompt: "MESI S on Living Device: E∧RREM. Name Exclusive demotion on remote read.",
@@ -6886,7 +6886,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.tlb_hit",
     prompt: "TLB hit on Living Device: VPN_EQ∧V. Name page-walk on miss.",
@@ -6894,7 +6894,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.mmio_sel",
     prompt: "MMIO select on Living Device: A_HI∧ST. Name device window vs DRAM.",
@@ -6902,11 +6902,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.fanout2",
     prompt: "Fanout OK on Living Device: DRV∧¬OVER. Name buffer restore of margins.",
     keyPhrases: ["fanout", "load", "driver", "budget", "noise margin", "buffer", "level"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.gray_bin",
+    prompt: "Gray→bin on Living Device: B1=G1, B0=G1⊕G0. Name FIFO convert use.",
+    keyPhrases: ["gray", "binary", "decode", "xor", "pointer", "fifo", "msb"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.sll2",
+    prompt: "SLL on Living Device: zero-fill left shift. Name address << use.",
+    keyPhrases: ["sll", "shift left", "zero fill", "mux", "multiply", "address", "lsb"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.srl2",
+    prompt: "SRL on Living Device: zero-fill right shift. Name SRL vs SRA.",
+    keyPhrases: ["srl", "shift right", "zero fill", "sra", "unsigned", "msb", "mux"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.wb_sel3",
+    prompt: "WB sel3 on Living Device: ALU/MEM/PC+4 mux. Name JAL link path.",
+    keyPhrases: ["writeback", "mux", "alu", "mem", "pc+4", "jal", "rd"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.pred_t",
+    prompt: "Pred T on Living Device: BR∧HIST. Name mispredict flush hook.",
+    keyPhrases: ["predict", "taken", "history", "branch", "fetch", "mispredict", "btb"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.btb_hit",
+    prompt: "BTB hit on Living Device: TAG_EQ∧V. Name PC+4 fallthrough on miss.",
+    keyPhrases: ["btb", "tag", "valid", "target", "predict", "hit", "miss"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.ecc_par",
+    prompt: "Parity ECC on Living Device: ERR=D⊕P. Name single-bit coverage limit.",
+    keyPhrases: ["parity", "ecc", "xor", "error", "check", "flip", "secded"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.pte_v",
+    prompt: "PTE V/R on Living Device: OK=V∧R. Name page-fault when low.",
+    keyPhrases: ["pte", "valid", "readable", "page fault", "permission", "leaf", "walk"],
     minPhrases: 3,
     difficulty: 2,
   }

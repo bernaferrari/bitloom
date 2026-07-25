@@ -2935,5 +2935,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.gray-bin") {
+    return {
+      title: "Gray to binary",
+      missionId,
+      goal: "B1=G1; B0=G1 XOR G0",
+      place: "Recover the count · Living Device",
+      truth: "FIFO converts before full/empty · Living Device",
+      blurb: "Law: Gray decode — recover the count on Living Device.",
+    };
+  }
+  if (missionId === "sf.sll2") {
+    return {
+      title: "Logical shift left",
+      missionId,
+      goal: "Mux pass vs {A0,0}",
+      place: "Slide left, zero enters · Living Device",
+      truth: "Address scaling uses << · Living Device",
+      blurb: "Law: SLL — slide left, zero enters on Living Device.",
+    };
+  }
+  if (missionId === "sf.srl2") {
+    return {
+      title: "Logical shift right",
+      missionId,
+      goal: "Mux pass vs {0,A1}",
+      place: "Slide right, zero enters · Living Device",
+      truth: "SRA would copy the sign · Living Device",
+      blurb: "Law: SRL — slide right, zero enters on Living Device.",
+    };
+  }
+  if (missionId === "sf.wb-sel3") {
+    return {
+      title: "3-way writeback select",
+      missionId,
+      goal: "Tree of muxes on S0/S1",
+      place: "Three sources, one rd · Living Device",
+      truth: "JAL needs the link path · Living Device",
+      blurb: "Law: WB select — three sources, one rd on Living Device.",
+    };
+  }
+  if (missionId === "sf.pred-t") {
+    return {
+      title: "Taken predict gate",
+      missionId,
+      goal: "PRED = BR AND HIST",
+      place: "History votes taken · Living Device",
+      truth: "Mispredict still flushes · Living Device",
+      blurb: "Law: Pred T — history votes taken on Living Device.",
+    };
+  }
+  if (missionId === "sf.btb-hit") {
+    return {
+      title: "BTB target hit",
+      missionId,
+      goal: "HIT = TAG_EQ AND V",
+      place: "Cached target when valid · Living Device",
+      truth: "Miss falls through to PC+4 · Living Device",
+      blurb: "Law: BTB hit — cached target when valid on Living Device.",
+    };
+  }
+  if (missionId === "sf.ecc-par") {
+    return {
+      title: "Parity ECC check",
+      missionId,
+      goal: "ERR = D XOR P",
+      place: "Mismatch means corruption · Living Device",
+      truth: "SECDED needs more bits · Living Device",
+      blurb: "Law: Parity check — mismatch means corruption on Living Device.",
+    };
+  }
+  if (missionId === "sf.pte-v") {
+    return {
+      title: "PTE valid readable",
+      missionId,
+      goal: "OK = V AND R",
+      place: "Valid and readable before use · Living Device",
+      truth: "Fault when OK is low · Living Device",
+      blurb: "Law: PTE gate — valid and readable before use on Living Device.",
+    };
+  }
+
   return null;
 }

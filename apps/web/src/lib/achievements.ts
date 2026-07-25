@@ -658,6 +658,20 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["datapath_cartographer"];
     case "sf.fanout2":
       return ["bus_discipline"];
+
+    case "sf.gray-bin":
+      return ["gray_walker"];
+    case "sf.sll2":
+    case "sf.srl2":
+      return ["shift_muxer"];
+    case "sf.wb-sel3":
+      return ["datapath_cartographer"];
+    case "sf.pred-t":
+    case "sf.btb-hit":
+      return ["predict_ctrl"];
+    case "sf.ecc-par":
+    case "sf.pte-v":
+      return ["cache_sense"];
 default:
       return [];
   }

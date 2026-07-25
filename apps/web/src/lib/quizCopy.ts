@@ -3992,7 +3992,15 @@ const PT: Record<string, string> = {
   "path.mesi_s": "MESI S no Dispositivo Vivo: E∧RREM. Nomeie rebaixamento de Exclusive no read remoto.",
   "path.tlb_hit": "Hit TLB no Dispositivo Vivo: VPN_EQ∧V. Nomeie page-walk no miss.",
   "path.mmio_sel": "Select MMIO no Dispositivo Vivo: A_HI∧ST. Nomeie janela de device vs DRAM.",
-  "path.fanout2": "Fanout OK no Dispositivo Vivo: DRV∧¬OVER. Nomeie restore de margens por buffer."
+  "path.fanout2": "Fanout OK no Dispositivo Vivo: DRV∧¬OVER. Nomeie restore de margens por buffer.",
+  "path.gray_bin": "Gray→bin no Dispositivo Vivo: B1=G1, B0=G1⊕G0. Nomeie uso de conversao em FIFO.",
+  "path.sll2": "SLL no Dispositivo Vivo: shift left com zero-fill. Nomeie uso de << em endereco.",
+  "path.srl2": "SRL no Dispositivo Vivo: shift right com zero-fill. Nomeie SRL vs SRA.",
+  "path.wb_sel3": "WB sel3 no Dispositivo Vivo: mux ALU/MEM/PC+4. Nomeie caminho de link JAL.",
+  "path.pred_t": "Pred T no Dispositivo Vivo: BR∧HIST. Nomeie gancho de flush em mispredict.",
+  "path.btb_hit": "Hit BTB no Dispositivo Vivo: TAG_EQ∧V. Nomeie fallthrough PC+4 no miss.",
+  "path.ecc_par": "ECC de paridade no Dispositivo Vivo: ERR=D⊕P. Nomeie limite de cobertura de 1 bit.",
+  "path.pte_v": "PTE V/R no Dispositivo Vivo: OK=V∧R. Nomeie page-fault quando low."
 };
 
 

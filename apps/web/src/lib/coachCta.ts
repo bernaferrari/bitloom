@@ -298,6 +298,14 @@ const EN: Record<string, string> = {
   "sf.tlb-hit": "Build TLB hit · Living Device",
   "sf.mmio-sel": "Build MMIO select · Living Device",
   "sf.fanout2": "Build fanout budget · Living Device",
+  "sf.gray-bin": "Build Gray→binary · Living Device",
+  "sf.sll2": "Build SLL · Living Device",
+  "sf.srl2": "Build SRL · Living Device",
+  "sf.wb-sel3": "Build 3-way WB select · Living Device",
+  "sf.pred-t": "Build taken predict · Living Device",
+  "sf.btb-hit": "Build BTB hit · Living Device",
+  "sf.ecc-par": "Build parity ECC check · Living Device",
+  "sf.pte-v": "Build PTE valid/read · Living Device",
 
 };
 
@@ -598,6 +606,14 @@ const PT: Record<string, string> = {
   "sf.tlb-hit": "Monte hit de TLB · Dispositivo Vivo",
   "sf.mmio-sel": "Monte select MMIO · Dispositivo Vivo",
   "sf.fanout2": "Monte orcamento de fanout · Dispositivo Vivo",
+  "sf.gray-bin": "Monte Gray→binario · Dispositivo Vivo",
+  "sf.sll2": "Monte SLL · Dispositivo Vivo",
+  "sf.srl2": "Monte SRL · Dispositivo Vivo",
+  "sf.wb-sel3": "Monte select WB 3 vias · Dispositivo Vivo",
+  "sf.pred-t": "Monte predicao taken · Dispositivo Vivo",
+  "sf.btb-hit": "Monte hit de BTB · Dispositivo Vivo",
+  "sf.ecc-par": "Monte check ECC de paridade · Dispositivo Vivo",
+  "sf.pte-v": "Monte PTE valid/read · Dispositivo Vivo",
 
 };
 
@@ -915,6 +931,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.tlb-hit": "TLB translation hit",
   "sf.mmio-sel": "MMIO device select",
   "sf.fanout2": "Fanout budget OK",
+  "sf.gray-bin": "Gray to binary",
+  "sf.sll2": "Logical shift left",
+  "sf.srl2": "Logical shift right",
+  "sf.wb-sel3": "3-way writeback select",
+  "sf.pred-t": "Taken predict gate",
+  "sf.btb-hit": "BTB target hit",
+  "sf.ecc-par": "Parity ECC check",
+  "sf.pte-v": "PTE valid readable",
 
 };
 
@@ -1215,6 +1239,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.tlb-hit": "Hit de traducao TLB",
   "sf.mmio-sel": "Select de device MMIO",
   "sf.fanout2": "Orcamento de fanout OK",
+  "sf.gray-bin": "Gray para binario",
+  "sf.sll2": "Shift left logico",
+  "sf.srl2": "Shift right logico",
+  "sf.wb-sel3": "Select de writeback 3 vias",
+  "sf.pred-t": "Gate de predicao taken",
+  "sf.btb-hit": "Hit de alvo BTB",
+  "sf.ecc-par": "Check ECC de paridade",
+  "sf.pte-v": "PTE valid legivel",
 
 };
 
