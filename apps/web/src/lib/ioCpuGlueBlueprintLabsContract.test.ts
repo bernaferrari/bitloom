@@ -34,26 +34,26 @@ describe("I/O + CPU-glue blueprint living labs", () => {
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(4);
       expect(coachCtaLabel(id, "en"), id).toMatch(/Living Device/);
     }
-    expect(specialtyElectivesForWeakDomains(["interconnect"], 10).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["interconnect"], 12).map((l) => l.missionId)).toContain(
       "sf.spi-i2c",
     );
-    expect(specialtyElectivesForWeakDomains(["digital_abstraction"], 10).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["digital_abstraction"], 12).map((l) => l.missionId)).toContain(
       "sf.debounce-sync",
     );
-    expect(specialtyElectivesForWeakDomains(["boolean_algebra"], 10).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["boolean_algebra"], 12).map((l) => l.missionId)).toContain(
       "sf.lfsr-crc",
     );
-    expect(specialtyElectivesForWeakDomains(["fsm"], 10).map((l) => l.missionId)).toContain("sf.onehot-encode");
-    expect(specialtyElectivesForWeakDomains(["combinational_hdl"], 10).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["fsm"], 12).map((l) => l.missionId)).toContain("sf.onehot-encode");
+    expect(specialtyElectivesForWeakDomains(["combinational_hdl"], 12).map((l) => l.missionId)).toContain(
       "sf.barrel-shifter",
     );
-    expect(specialtyElectivesForWeakDomains(["computer_org"], 10).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["computer_org"], 12).map((l) => l.missionId)).toContain(
       "sf.mmio-trap",
     );
-    expect(specialtyElectivesForWeakDomains(["memory_systems"], 10).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["memory_systems"], 12).map((l) => l.missionId)).toContain(
       "sf.cache-write-tlb",
     );
-    expect(specialtyElectivesForWeakDomains(["microarchitecture"], 10).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["microarchitecture"], 12).map((l) => l.missionId)).toContain(
       "sf.microcode-stack",
     );
     const fsmLive = livingLabsForWeakDomains(["fsm"], 5).map((l) => l.missionId);

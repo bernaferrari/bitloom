@@ -1221,6 +1221,87 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.virtio-queue") {
+    return {
+      title: "Virtio queue",
+      missionId,
+      goal: "Descriptor/avail/used rings + kick",
+      place: "Paravirtual I/O · Living Device",
+      truth: "Barriers before notify · Living Device",
+      blurb: "Law: virtio is ring-based device I/O on Living Device.",
+    };
+  }
+  if (missionId === "sf.sha-trng") {
+    return {
+      title: "SHA and TRNG",
+      missionId,
+      goal: "Hash compresses blocks; TRNG needs health",
+      place: "Integrity and entropy · Living Device",
+      truth: "LFSR is not true entropy · Living Device",
+      blurb: "Law: hash/TRNG engines are trust datapath depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.gpio-pinmux") {
+    return {
+      title: "GPIO and pinmux",
+      missionId,
+      goal: "Alternate functions; match dir/pull/drive",
+      place: "Pad composition · Living Device",
+      truth: "Wrong pull fights the net · Living Device",
+      blurb: "Law: pinmux is pad composition on Living Device.",
+    };
+  }
+  if (missionId === "sf.sg-dma") {
+    return {
+      title: "Scatter-gather DMA",
+      missionId,
+      goal: "Descriptor chains for non-contiguous buffers",
+      place: "Bulk I/O without CPU copies · Living Device",
+      truth: "Completion retires the chain · Living Device",
+      blurb: "Law: SG-DMA is descriptor DMA depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.cxl-link") {
+    return {
+      title: "CXL link",
+      missionId,
+      goal: ".io/.cache/.mem on coherent attach",
+      place: "Cache-coherent device memory · Living Device",
+      truth: "Coherency still required · Living Device",
+      blurb: "Law: CXL is coherent memory-attach depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.hbm-stack") {
+    return {
+      title: "HBM stack",
+      missionId,
+      goal: "Stacked channels; refresh still rules",
+      place: "3D bandwidth memory · Living Device",
+      truth: "Timing bounds correctness · Living Device",
+      blurb: "Law: HBM is stacked high-bandwidth memory depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.ucie-die") {
+    return {
+      title: "UCIe die-to-die",
+      missionId,
+      goal: "D2D flits + sideband; package limits reach",
+      place: "Chiplet interconnect · Living Device",
+      truth: "Retimers when reach demands · Living Device",
+      blurb: "Law: die-to-die I/O is package-scale interconnect on Living Device.",
+    };
+  }
+  if (missionId === "sf.i3c-bus") {
+    return {
+      title: "I3C bus",
+      missionId,
+      goal: "Dynamic addr + in-band IRQ on two wires",
+      place: "Next-gen sensor bus · Living Device",
+      truth: "Still multi-drop composition · Living Device",
+      blurb: "Law: I3C is evolved multi-drop sensor interconnect on Living Device.",
+    };
+  }
+
   return null;
 }
 

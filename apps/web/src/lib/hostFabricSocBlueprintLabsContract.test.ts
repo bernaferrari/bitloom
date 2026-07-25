@@ -32,15 +32,16 @@ describe("host-fabric/SoC blueprint living labs", () => {
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(4);
       expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/Dispositivo Vivo/);
     }
-    const ic = specialtyElectivesForWeakDomains(["interconnect"], 10).map((l) => l.missionId);
-    expect(ic).toEqual(expect.arrayContaining(["sf.usb-device", "sf.pcie-link"]));
-    expect(specialtyElectivesForWeakDomains(["computer_org"], 10).map((l) => l.missionId)).toEqual(
+    const ic = specialtyElectivesForWeakDomains(["interconnect"], 12).map((l) => l.missionId);
+    expect(ic).toContain("sf.usb-device");
+    expect(ic).toContain("sf.pcie-link");
+    expect(specialtyElectivesForWeakDomains(["computer_org"], 12).map((l) => l.missionId)).toEqual(
       expect.arrayContaining(["sf.secure-boot", "sf.crypto-aes"]),
     );
-    expect(specialtyElectivesForWeakDomains(["memory_systems"], 10).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["memory_systems"], 12).map((l) => l.missionId)).toContain(
       "sf.iommu-map",
     );
-    expect(specialtyElectivesForWeakDomains(["microarchitecture"], 10).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["microarchitecture"], 12).map((l) => l.missionId)).toContain(
       "sf.fpu-pipe",
     );
     const live = livingLabsForWeakDomains(["interconnect"], 5).map((l) => l.missionId);

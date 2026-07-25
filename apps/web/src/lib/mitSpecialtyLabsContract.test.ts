@@ -61,6 +61,14 @@ const SPECIALTY = [
   "sf.fpu-pipe",
   "sf.sd-emmc",
   "sf.hdmi-link",
+  "sf.virtio-queue",
+  "sf.sha-trng",
+  "sf.gpio-pinmux",
+  "sf.sg-dma",
+  "sf.cxl-link",
+  "sf.hbm-stack",
+  "sf.ucie-die",
+  "sf.i3c-bus",
   "sf.branch-predict",
 ] as const;
 

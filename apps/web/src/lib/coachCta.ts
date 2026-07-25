@@ -129,6 +129,14 @@ const EN: Record<string, string> = {
   "sf.fpu-pipe": "Explain FPU pipe · Living Device",
   "sf.sd-emmc": "Explain SD/eMMC · Living Device",
   "sf.hdmi-link": "Explain HDMI link · Living Device",
+  "sf.virtio-queue": "Explain virtio queue · Living Device",
+  "sf.sha-trng": "Explain SHA and TRNG · Living Device",
+  "sf.gpio-pinmux": "Explain GPIO and pinmux · Living Device",
+  "sf.sg-dma": "Explain scatter-gather DMA · Living Device",
+  "sf.cxl-link": "Explain CXL link · Living Device",
+  "sf.hbm-stack": "Explain HBM stack · Living Device",
+  "sf.ucie-die": "Explain UCIe die-to-die · Living Device",
+  "sf.i3c-bus": "Explain I3C bus · Living Device",
 
 };
 
@@ -260,6 +268,14 @@ const PT: Record<string, string> = {
   "sf.fpu-pipe": "Explique FPU pipe · Dispositivo Vivo",
   "sf.sd-emmc": "Explique SD/eMMC · Dispositivo Vivo",
   "sf.hdmi-link": "Explique HDMI link · Dispositivo Vivo",
+  "sf.virtio-queue": "Explique virtio queue · Dispositivo Vivo",
+  "sf.sha-trng": "Explique SHA and TRNG · Dispositivo Vivo",
+  "sf.gpio-pinmux": "Explique GPIO and pinmux · Dispositivo Vivo",
+  "sf.sg-dma": "Explique scatter-gather DMA · Dispositivo Vivo",
+  "sf.cxl-link": "Explique CXL link · Dispositivo Vivo",
+  "sf.hbm-stack": "Explique HBM stack · Dispositivo Vivo",
+  "sf.ucie-die": "Explique UCIe die-to-die · Dispositivo Vivo",
+  "sf.i3c-bus": "Explique I3C bus · Dispositivo Vivo",
 
 };
 
@@ -408,6 +424,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.fpu-pipe": "FPU pipe",
   "sf.sd-emmc": "SD/eMMC",
   "sf.hdmi-link": "HDMI link",
+  "sf.virtio-queue": "Virtio queue",
+  "sf.sha-trng": "SHA and TRNG",
+  "sf.gpio-pinmux": "GPIO and pinmux",
+  "sf.sg-dma": "Scatter-gather DMA",
+  "sf.cxl-link": "CXL link",
+  "sf.hbm-stack": "HBM stack",
+  "sf.ucie-die": "UCIe die-to-die",
+  "sf.i3c-bus": "I3C bus",
 
 };
 
@@ -539,6 +563,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.fpu-pipe": "Pipe FPU",
   "sf.sd-emmc": "SD/eMMC",
   "sf.hdmi-link": "Link HDMI",
+  "sf.virtio-queue": "Fila virtio",
+  "sf.sha-trng": "SHA e TRNG",
+  "sf.gpio-pinmux": "GPIO e pinmux",
+  "sf.sg-dma": "DMA scatter-gather",
+  "sf.cxl-link": "Link CXL",
+  "sf.hbm-stack": "Stack HBM",
+  "sf.ucie-die": "UCIe die-to-die",
+  "sf.i3c-bus": "Barramento I3C",
 
 };
 

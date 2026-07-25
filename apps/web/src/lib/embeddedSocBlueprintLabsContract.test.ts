@@ -31,16 +31,16 @@ describe("embedded/SoC blueprint living labs", () => {
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(4);
       expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/Dispositivo Vivo/);
     }
-    const ic = specialtyElectivesForWeakDomains(["interconnect"], 10).map((l) => l.missionId);
+    const ic = specialtyElectivesForWeakDomains(["interconnect"], 12).map((l) => l.missionId);
     expect(ic).toContain("sf.axi-lite");
     expect(ic).toContain("sf.i2s-audio");
-    expect(specialtyElectivesForWeakDomains(["microarchitecture"], 10).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["microarchitecture"], 12).map((l) => l.missionId)).toContain(
       "sf.delay-slot",
     );
-    expect(specialtyElectivesForWeakDomains(["memory_systems"], 10).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["memory_systems"], 12).map((l) => l.missionId)).toContain(
       "sf.split-cache",
     );
-    expect(specialtyElectivesForWeakDomains(["digital_abstraction"], 10).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["digital_abstraction"], 12).map((l) => l.missionId)).toContain(
       "sf.watchdog-por",
     );
     const live = livingLabsForWeakDomains(["interconnect"], 5).map((l) => l.missionId);

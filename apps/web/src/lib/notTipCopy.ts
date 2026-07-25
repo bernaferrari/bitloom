@@ -911,6 +911,63 @@ const PT: Record<string, TipFields> = {
     truth: "Blanking não é tempo desperdiçado · Dispositivo Vivo",
     blurb: "Lei: links de display são interconnect temporizado high-speed no Dispositivo Vivo.",
   },
+  "sf.virtio-queue": {
+    title: "Fila virtio",
+    goal: "Anéis descriptor/avail/used + kick",
+    place: "I/O paravirtual · Dispositivo Vivo",
+    truth: "Barreiras antes do notify · Dispositivo Vivo",
+    blurb: "Lei: virtio é I/O de device baseado em anéis no Dispositivo Vivo.",
+  },
+  "sf.sha-trng": {
+    title: "SHA e TRNG",
+    goal: "Hash comprime blocos; TRNG precisa de health",
+    place: "Integridade e entropia · Dispositivo Vivo",
+    truth: "LFSR não é entropia verdadeira · Dispositivo Vivo",
+    blurb: "Lei: engines hash/TRNG são profundidade de trust no datapath do Dispositivo Vivo.",
+  },
+  "sf.gpio-pinmux": {
+    title: "GPIO e pinmux",
+    goal: "Funções alternate; combine dir/pull/drive",
+    place: "Composição de pad · Dispositivo Vivo",
+    truth: "Pull errado luta com o net · Dispositivo Vivo",
+    blurb: "Lei: pinmux é composição de pad no Dispositivo Vivo.",
+  },
+  "sf.sg-dma": {
+    title: "DMA scatter-gather",
+    goal: "Cadeias de descriptor para buffers não contíguos",
+    place: "I/O em bloco sem cópias da CPU · Dispositivo Vivo",
+    truth: "Completion aposenta a cadeia · Dispositivo Vivo",
+    blurb: "Lei: SG-DMA é profundidade de DMA por descriptor no Dispositivo Vivo.",
+  },
+  "sf.cxl-link": {
+    title: "Link CXL",
+    goal: ".io/.cache/.mem em attach coerente",
+    place: "Memória de device cache-coherent · Dispositivo Vivo",
+    truth: "Coerência ainda é exigida · Dispositivo Vivo",
+    blurb: "Lei: CXL é profundidade de attach de memória coerente no Dispositivo Vivo.",
+  },
+  "sf.hbm-stack": {
+    title: "Stack HBM",
+    goal: "Canais empilhados; refresh ainda manda",
+    place: "Memória 3D de bandwidth · Dispositivo Vivo",
+    truth: "Timing limita correção · Dispositivo Vivo",
+    blurb: "Lei: HBM é profundidade de memória empilhada de alta bandwidth no Dispositivo Vivo.",
+  },
+  "sf.ucie-die": {
+    title: "UCIe die-to-die",
+    goal: "Flits D2D + sideband; package limita alcance",
+    place: "Interconnect de chiplet · Dispositivo Vivo",
+    truth: "Retimers quando o alcance exige · Dispositivo Vivo",
+    blurb: "Lei: I/O die-to-die é interconnect em escala de package no Dispositivo Vivo.",
+  },
+  "sf.i3c-bus": {
+    title: "Barramento I3C",
+    goal: "Addr dinâmico + IRQ in-band em dois fios",
+    place: "Barramento de sensor de nova geração · Dispositivo Vivo",
+    truth: "Ainda é composição multi-drop · Dispositivo Vivo",
+    blurb: "Lei: I3C é interconnect de sensor multi-drop evoluído no Dispositivo Vivo.",
+  },
+
 
 
 
