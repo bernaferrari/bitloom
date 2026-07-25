@@ -3797,7 +3797,19 @@ const PT: Record<string, string> = {
   "path.axi_ready_valid": "Ready/valid estilo AXI no Dispositivo Vivo: quando um transfer bate, quem pode baixar ready para backpressure, e como isso mapeia para buffers skid/elastic?",
   "path.serdes_8b10b": "SerDes 8b/10b no Dispositivo Vivo: o que DC balance e alinhamento de comma compram num link serial, e por que um gearbox/elastic buffer ainda fica no PCS?",
   "path.directory_mesi": "Directory MESI no Dispositivo Vivo: o que uma entrada de directory rastreia que um snoop bus puro não escala, e como um upgrade shared→modified funciona?",
-  "path.onehot_vs_binary_area": "Área one-hot vs binary de FSM no Dispositivo Vivo: quando lógica next-state one-hot é mais simples/rápida, e quando encoding binary vence em contagem de flops?"
+  "path.onehot_vs_binary_area": "Área one-hot vs binary de FSM no Dispositivo Vivo: quando lógica next-state one-hot é mais simples/rápida, e quando encoding binary vence em contagem de flops?",
+  "path.logical_effort": "Logical effort no Dispositivo Vivo: defina logical effort g, electrical effort h e path effort F=GH, e como stage effort ajuda a dimensionar um path?",
+  "path.charge_sharing": "Charge sharing no Dispositivo Vivo: como nós dinâmicos perdem tensão ao conectar a difusão não driven, e o que keepers/disciplina de precharge previnem?",
+  "path.latchup_guard": "Latchup / guard rings no Dispositivo Vivo: que estrutura SCR parasitária dispara latchup, e como guard rings ou triple-well reduzem loops de corrente no substrate?",
+  "path.time_borrowing": "Time borrowing no Dispositivo Vivo: como uma soft edge ou latch transparente deixa um estágio lento emprestar tempo do próximo, e o que hold ainda proíbe?",
+  "path.decap_grid_noise": "Decap / grid noise no Dispositivo Vivo: como capacitância de decoupling on-die combate simultaneous switching noise, e o que a indutância de package ainda acopla?",
+  "path.gshare_tage": "gshare vs TAGE no Dispositivo Vivo: como indexação XOR de global-history difere de históricos geométricos tagged do TAGE, e o que cada um vence?",
+  "path.mispredict_recovery": "Recovery de mispredict no Dispositivo Vivo: o que frontend clear / ROB squash faz após um branch ruim, e por que checkpoints de rename aceleram o recovery?",
+  "path.phys_reg_freelist": "Free list de physical register no Dispositivo Vivo: como rename mapeia regs arquiteturais para físicos, e o que uma free list / ROB cheia stall?",
+  "path.mealy_moore_factor": "Fatoração Mealy/Moore no Dispositivo Vivo: quando empurrar lógica de saída para estados (Moore) vs combo de entrada (Mealy) muda critical path e risco de glitch?",
+  "path.handshake_fsm": "FSM de handshake no Dispositivo Vivo: como protocolos req/ack four-phase ou two-phase evitam data races em fronteiras async sem clock compartilhado?",
+  "path.termination_series": "Termination / series resistor no Dispositivo Vivo: como terminação source-series ou no fim amortece reflexões num net transmission-line?",
+  "path.macro_micro_fusion": "Macro/micro-fusion no Dispositivo Vivo: o que macro-fusion x86 faz com compare+branch, e como micro-fusion mantém store address+data como um slot de issue?"
 };
 
 export function quizPromptCopy(
