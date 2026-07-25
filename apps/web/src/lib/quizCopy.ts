@@ -3965,7 +3965,19 @@ const PT: Record<string, string> = {
   "path.return_loss_flight": "Return loss vs flight time no Dispositivo Vivo: como RL mostra mismatch de impedância enquanto flight time define delay; quando cada um domina a margem do link?",
   "path.unate_vs_binate": "Unate vs binate covering no Dispositivo Vivo: quando uma matriz de covering é unate (sem ambas polaridades), e por que binate covering precisa de branching?",
   "path.fsm_retimed_output": "Saídas FSM retimed no Dispositivo Vivo: como mover registradores através de lógica combo encurta critical path, e que contrato de latência/IO ainda vale?",
-  "path.triple_well_isolation": "Isolamento triple-well no Dispositivo Vivo: como p-wells isolados em deep n-well cortam bounce digital no analógico, e o que contatos de well ainda devem fornecer?"
+  "path.triple_well_isolation": "Isolamento triple-well no Dispositivo Vivo: como p-wells isolados em deep n-well cortam bounce digital no analógico, e o que contatos de well ainda devem fornecer?",
+  "path.setup_hold_race": "Race setup vs hold no Dispositivo Vivo: por que o mesmo path curto que ajuda setup pode violar hold, e como delay pads corrigem um sem quebrar o outro?",
+  "path.mealy_moore_io_contract": "Contrato I/O Mealy vs Moore no Dispositivo Vivo: qual estilo pode mudar saídas no mesmo ciclo que as entradas, e que latência de handshake isso implica num porto?",
+  "path.sign_extend_vs_zero": "Sign-extend vs zero-extend no Dispositivo Vivo: quando um immediate RISC-V deve sign-extend, e que bug zero-extender um offset de branch negativo causa?",
+  "path.demorgan_bubble_push": "Bubble-push De Morgan no Dispositivo Vivo: como empurrar bubbles através de um gate dualiza AND/OR, e por que isso preserva função mudando estrutura?",
+  "path.byte_enable_store": "Byte enables em stores no Dispositivo Vivo: como um store estreito usa byte enables dentro de uma word do barramento, e o que acontece se a máscara de enable estiver errada?",
+  "path.virt_phys_translate": "Translate virtual-to-physical no Dispositivo Vivo: o que um TLB hit devolve versus um page-table walk, e como isso difere de um path de cache miss puro?",
+  "path.ready_valid_fire": "Regra de fire ready/valid no Dispositivo Vivo: quando um beat transfere, quem pode baixar ready para backpressure, e como isso não é hazard de dados de pipeline?",
+  "path.static_noise_margin": "Static noise margin no Dispositivo Vivo: defina NMH e NML a partir de VOH/VIH/VIL/VOL, e o que load faz à margem utilizável numa cadeia longa?",
+  "path.ratioed_vs_complementary": "CMOS ratioed vs complementary no Dispositivo Vivo: por que complementary restaura rails cheios enquanto VOL ratioed depende de razões de força?",
+  "path.forwarding_vs_stall": "Forwarding vs stall no Dispositivo Vivo: quais hazards de dados o forwarding consegue limpar, e quais casos load-use ainda precisam de bubble?",
+  "path.cla_gp_terms": "Termos generate/propagate de CLA no Dispositivo Vivo: defina G e P para um bit, e como eles encurtam carry versus ripple puro?",
+  "path.mealy_moore_latency_port": "Latência de porto Mealy/Moore no Dispositivo Vivo: qual estilo reage no mesmo ciclo num porto de saída, e quando um handshake precisa de um beat registrado extra?"
 };
 
 export function quizPromptCopy(
