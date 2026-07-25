@@ -2909,6 +2909,32 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Static-0 hazard crystallizes",
   },
 
+  {
+    id: "sf.branch-predict",
+    title: "Blueprint: branch predict",
+    kind: "static_cert",
+    domainId: "microarchitecture",
+    skillIds: ["g1.path.hazard", "g1.path.branch_ctrl"],
+    scaffold: "blueprint",
+    desire: "Mispredicts cost bubbles — name why predictors attack control hazard on Living Device.",
+    goal: "Law: branch predictors cut control-hazard CPI; mispredict still pays a bubble on Living Device.",
+    blurb: "Law: prediction is control-hazard depth, not magic IPC on Living Device.",
+    difficulty: 3,
+    inputs: ["TAKEN"],
+    outputs: ["STEER"],
+    rows: [{ in: { TAKEN: "0" }, out: { STEER: "0" } }],
+    requirePrediction: false,
+    relatedIds: ["sf.branch-pc", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.forward-mux"],
+    blueprint: {
+      prompt: "Why do control hazards stall or flush a pipeline? How does a branch predictor reduce average CPI, and what do you still pay on a mispredict? Living Device stays dark on this closed-tool desk.",
+      keyPhrases: ["control hazard", "branch", "predict", "mispredict", "cpi", "bubble", "flush", "redirect"],
+      minPhrases: 3,
+    },
+    hint: "Predict correct → fewer bubbles; mispredict → redirect + flush cost · Living Device.",
+    reward: "Branch-predict crystallizes",
+  },
+
+
 
 ];
 

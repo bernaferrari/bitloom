@@ -714,6 +714,18 @@ function notTipForMissionEn(
     };
   }
 
+  
+  if (missionId === "sf.branch-predict") {
+    return {
+      title: "Branch predict",
+      missionId,
+      goal: "Predictors cut control-hazard CPI; mispredict still costs a bubble",
+      place: "Next-PC steer + predictor table · Living Device",
+      truth: "Correct predict skips bubble; wrong predict flushes · Living Device",
+      blurb: "Law: branch prediction is control-hazard depth on Living Device.",
+    };
+  }
+
   return null;
 }
 

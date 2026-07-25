@@ -28,7 +28,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "factory",
     q: "What are Living Device, Demand Dial, and Make Chip?",
-    a: "Living Device shows your board lamps as a display fabric. Demand Dial is optional pressure (empty sockets can look starved — invitation to scale, not a FOMO timer). Make Chip seals a working region into a black box; stamp width after seal once — ownership frontier. Four-state: 0/1 drive, X=fight, Z=silence still show on stamped instances. CMOS fight: pMOS/nMOS contention reads as X until one side wins. Seal once, stamp width, then Test structure. Support FAQ · hierarchy for Make Chip guts; testStructure for Predict → Why. Law: factory is optional scale on honest lamps.",
+    a: "Living Device shows your board lamps as a display fabric. Demand Dial is optional pressure (empty sockets can look starved — invitation to scale, not a FOMO timer). Make Chip seals a working region into a black box; stamp width after seal once — ownership frontier. Four-state: 0/1 drive, X=fight, Z=silence still show on stamped instances — tri-state and open-drain buses keep that honesty. CMOS fight: pMOS/nMOS contention reads as X until one side wins. Static-1/static-0/dynamic hazard desks and Mealy/Moore notes stay closed-tool dark on purpose. Seal once, stamp width, then Test structure. Support FAQ · hierarchy for Make Chip guts; testStructure for Predict → Why. Law: factory is optional scale on honest lamps.",
   },
   {
     id: "hierarchy",
@@ -105,7 +105,7 @@ const EN: SupportFaqItem[] = [
 const PT: Record<SupportFaqId, { q: string; a: string }> = {
   factory: {
     q: "O que são Dispositivo Vivo, demanda e Make Chip?",
-    a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. Seletor de demanda é pressão opcional (soquetes vazios podem parecer famintos — convite a escalar, não timer de FOMO). Make Chip sela uma região que funciona num black box; carimbe largura depois de selar uma vez — fronteira de posse. Quatro estados: drive 0/1, X=briga, Z=silêncio ainda aparecem nas instâncias carimbadas. Briga CMOS: contenção pMOS/nMOS lê X até um lado vencer. Sele uma vez, carimbe largura, depois Testar estrutura. FAQ de Suporte · hierarchy para miolo do Make Chip; testStructure para Prever → Por quê?. Lei: fábrica é escala opcional em lâmpadas honestas.",
+    a: "O Dispositivo Vivo mostra as lâmpadas da placa como tecido de display. Seletor de demanda é pressão opcional (soquetes vazios podem parecer famintos — convite a escalar, não timer de FOMO). Make Chip sela uma região que funciona num black box; carimbe largura depois de selar uma vez — fronteira de posse. Quatro estados: drive 0/1, X=briga, Z=silêncio ainda aparecem nas instâncias carimbadas — barramentos tri-state e open-drain mantêm essa honestidade. Briga CMOS: contenção pMOS/nMOS lê X até um lado vencer. Mesas static-1/static-0/hazard dinâmico e notas Mealy/Moore ficam escuras de ferramenta fechada de propósito. Sele uma vez, carimbe largura, depois Testar estrutura. FAQ de Suporte · hierarchy para miolo do Make Chip; testStructure para Prever → Por quê?. Lei: fábrica é escala opcional em lâmpadas honestas.",
   },
   hierarchy: {
     q: "Hierarquia ou muro de portas planas no Dispositivo Vivo?",

@@ -79,6 +79,7 @@ const EN: Record<string, string> = {
   "sf.dynamic-hazard": "Fill dynamic hazard notes · submit · Living Device",
   "sf.mealy-moore": "Fill Mealy/Moore notes · submit · Living Device",
   "sf.static-0-hazard": "Fill static-0 hazard notes · submit · Living Device",
+  "sf.branch-predict": "Fill branch-predict notes · submit · Living Device",
 
 };
 
@@ -160,6 +161,7 @@ const PT: Record<string, string> = {
   "sf.dynamic-hazard": "Preencha notas de hazard dinâmico · envie · Dispositivo Vivo",
   "sf.mealy-moore": "Preencha notas Mealy/Moore · envie · Dispositivo Vivo",
   "sf.static-0-hazard": "Preencha notas de hazard static-0 · envie · Dispositivo Vivo",
+  "sf.branch-predict": "Preencha notas de preditor de desvio · envie · Dispositivo Vivo",
 
 };
 
@@ -258,6 +260,7 @@ const TITLE_EN: Record<string, string> = {
   "sf.dynamic-hazard": "Dynamic hazard",
   "sf.mealy-moore": "Mealy vs Moore",
   "sf.static-0-hazard": "Static-0 hazard",
+  "sf.branch-predict": "Branch predict",
 
 };
 
@@ -339,6 +342,7 @@ const TITLE_PT: Record<string, string> = {
   "sf.dynamic-hazard": "Hazard dinâmico",
   "sf.mealy-moore": "Mealy vs Moore",
   "sf.static-0-hazard": "Hazard static-0",
+  "sf.branch-predict": "Preditor de desvio",
 
 };
 

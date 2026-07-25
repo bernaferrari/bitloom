@@ -95,6 +95,8 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.mealy-moore": {"prompt": "Defina saídas Mealy vs Moore. Qual pode mudar no mesmo ciclo que a entrada? Dê um motivo de glitch/timing para preferir Moore. O Dispositivo Vivo fica apagado nesta mesa fechada.", "hint": "Mealy vê entrada no mesmo ciclo; Moore espera atualização de estado."},
   "sf.static-0-hazard": {"prompt": "O que é um hazard static-0? Como é dual do static-1? Nomeie a intuição POS/consenso que remove um 1 momentâneo enquanto F deveria ficar 0. O Dispositivo Vivo fica apagado nesta mesa fechada.", "hint": "0 estável, 1 breve na passagem de termos — cobertura dual."},
 
+  "sf.branch-predict": {"prompt": "Por que hazards de controle stallam ou flusham um pipeline? Como um preditor de desvio reduz o CPI médio, e o que você ainda paga num mispredict? O Dispositivo Vivo fica apagado nesta mesa fechada.", "hint": "Acerto → menos bolhas; erro → redirect + flush."},
+
 };
 
 
