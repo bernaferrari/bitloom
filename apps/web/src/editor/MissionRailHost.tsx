@@ -106,6 +106,23 @@ export function MissionRailHost(props: HostProps) {
               <p class="mt-2 text-[11px] leading-snug text-muted-foreground" data-free-play-rail-tip>
                 {t("rail.freePlayTip", localeId())}
               </p>
+              <Show
+                when={(() => {
+                  const done = [
+                    ...props.completedIds,
+                    ...getStudioSession().completedIds,
+                    ...loadMissionProgress().completed,
+                  ];
+                  return teachingSpineComplete(done) || highestClearedStageIndex(done) >= 6;
+                })()}
+              >
+                <p class="mt-1.5 text-[11px] leading-snug text-muted-foreground" data-free-play-gate2-tip>
+                  {t("rail.gate2Tip", localeId())}
+                </p>
+                <p class="mt-1 text-[10px] leading-snug text-muted-foreground/90" data-free-play-gate2-blurb>
+                  {t("rail.freePlayGate2", localeId())}
+                </p>
+              </Show>
               <button
                 type="button"
                 class="cs-btn cs-btn--xs mt-1.5 w-full"

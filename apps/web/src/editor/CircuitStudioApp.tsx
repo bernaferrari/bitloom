@@ -15821,6 +15821,19 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     <div class="opacity-85" data-free-play-tip-blurb>
                       {t("freePlay.tipBlurb", localeId())}
                     </div>
+                    <Show
+                      when={
+                        teachingSpineComplete(completedMissions()) ||
+                        highestClearedStageIndex(completedMissions()) >= 6
+                      }
+                    >
+                      <div class="mt-1 font-650 opacity-90" data-free-play-gate2-tip>
+                        {t("rail.gate2Tip", localeId())}
+                      </div>
+                      <div class="opacity-85" data-free-play-gate2-blurb>
+                        {t("rail.freePlayGate2", localeId())}
+                      </div>
+                    </Show>
                     <button
                       type="button"
                       class="cs-btn cs-btn--xs mt-1 w-full"

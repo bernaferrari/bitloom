@@ -131,6 +131,12 @@ export type MessageKey =
   | "project.crashSupport"
   | "project.backHome"
   | "rail.freePlayTip"
+  | "living.gate2Elective"
+  | "mission.gate2PathTip"
+  | "home.gate2AfterCert"
+  | "rail.freePlayGate2"
+  | "rail.gate2Tip"
+  | "coach.gate2Transfer"
   | "rail.freePlaySupport"
   | "dock.clearedTip"
   | "dock.clearedSupport"
@@ -3824,6 +3830,12 @@ const en: Record<MessageKey, string> = {
   "status.spineComplete": "Law: teaching spine complete unlocks free build on honest fabric — specialty electives stay open. Teaching spine complete — free build unlocked · Living Device fabric grows free · hazard/bus/Mealy/predict desks remain.",
   "toast.spineComplete": "Law: teaching spine done unlocks electives & free build — fabric stays honest. Teaching spine complete — electives & free build unlocked (hazards, buses, Mealy/Moore, branch-predict). Living Device fabric stays honest. Empty endgame keeps specialty desks open. Support FAQ · electives & free build.",
   "rail.freePlayTip": "Law: free play still has physics. When you want the MIT loop, start Gate-1 First light on Living Device. Support FAQ if free-play feels blank.",
+  "coach.gate2Transfer": "Law: Gate-2 path quiz is optional MIT transfer after cert — scoreboard/Tomasulo, MESI/TLB, 3C/LRU, ready/valid, fence — not a second wall on Living Device.",
+  "rail.gate2Tip": "Law: post-cert Gate-2 transfers memory/μarch depth (MESI, AMAT, ROB, BTB) while lamps still decide on Living Device.",
+  "rail.freePlayGate2": "Law: free play keeps specialty electives open; Gate-2 path quiz adds MESI/3C/fence transfer without a credits roll on Living Device.",
+  "home.gate2AfterCert": "Law: cert is readiness, not the end — Gate-2 path quiz transfers scoreboard, MESI, page faults, and Harvard vs von Neumann on Living Device.",
+  "mission.gate2PathTip": "Law: path quiz grades phrases on Living Device — Gate-2 items cover set-associative AMAT, write policies, and out-of-order ROB commit.",
+  "living.gate2Elective": "Law: sealed chips stay honest; Gate-2 electives deepen CMOS ratioed/TG, static discipline, and bus fight X without reopening width on Living Device.",
   "rail.freePlaySupport": "Law: free play still runs Living Device physics. Support FAQ · free play on Living Device.",
   "share.sandboxMode": "Law: free play keeps lamps as truth. Sandbox mode — build anything. Electives, factories, and Core lab stay open. Living Device still the lamp truth.",
   "studio.sandboxFirstLightHint": "Law: first light teaches predict → build → test on Living Device lamps. Free play is open. First light teaches predict → build → test — start there. Stuck empty? Support FAQ · softlock.",
@@ -5806,6 +5818,12 @@ const ptBR: Record<MessageKey, string> = {
   "status.spineComplete": "Lei: eixo de ensino completo libera construção livre no tecido honesto — eletivas de especialidade ficam abertas. Eixo de ensino completo — construção livre liberada · tecido do Dispositivo Vivo cresce livre · mesas hazard/barramento/Mealy/preditor permanecem.",
   "toast.spineComplete": "Lei: eixo de ensino concluído libera eletivas e construção livre — tecido fica honesto. Eixo de ensino completo — eletivas e construção livre liberados (hazards, barramentos, Mealy/Moore, preditor). Tecido do Dispositivo Vivo fica honesto. Fim vazio mantém mesas de especialidade abertas. FAQ de Suporte · eletivas e construção livre.",
   "rail.freePlayTip": "Lei: jogo livre ainda tem física. Quando quiser o loop MIT, comece Gate-1 Primeira luz no Dispositivo Vivo. FAQ de Suporte se o jogo livre parecer em branco.",
+  "coach.gate2Transfer": "Lei: quiz de caminho Gate-2 é transferência MIT opcional depois da cert — scoreboard/Tomasulo, MESI/TLB, 3C/LRU, ready/valid, fence — não um segundo muro no Dispositivo Vivo.",
+  "rail.gate2Tip": "Lei: Gate-2 pós-cert transfere profundidade de memória/μarch (MESI, AMAT, ROB, BTB) enquanto lâmpadas ainda decidem no Dispositivo Vivo.",
+  "rail.freePlayGate2": "Lei: jogo livre mantém eletivas de especialidade abertas; quiz Gate-2 adiciona transferência MESI/3C/fence sem rolagem de créditos no Dispositivo Vivo.",
+  "home.gate2AfterCert": "Lei: cert é prontidão, não o fim — quiz Gate-2 transfere scoreboard, MESI, page faults e Harvard vs von Neumann no Dispositivo Vivo.",
+  "mission.gate2PathTip": "Lei: quiz de caminho nota frases no Dispositivo Vivo — itens Gate-2 cobrem AMAT set-associative, políticas de escrita e commit ROB out-of-order.",
+  "living.gate2Elective": "Lei: chips selados ficam honestos; eletivas Gate-2 aprofundam CMOS ratioed/TG, disciplina estática e briga de barramento X sem reabrir largura no Dispositivo Vivo.",
   "rail.freePlaySupport": "Lei: jogo livre ainda roda física do Dispositivo Vivo. FAQ de Suporte · jogo livre no Dispositivo Vivo.",
   "share.sandboxMode": "Lei: área livre mantém lâmpadas como verdade. Modo área livre — construa qualquer coisa. Eletivas, fábricas e Lab central ficam abertos. O Dispositivo Vivo ainda é a verdade das lâmpadas.",
   "studio.sandboxFirstLightHint": "Lei: primeira luz ensina prever → construir → testar nas lâmpadas do Dispositivo Vivo. Jogo livre aberto. Primeira luz ensina prever → construir → testar — comece aí. Travou vazio? FAQ de Suporte · softlock.",
