@@ -4160,7 +4160,15 @@ const PT: Record<string, string> = {
   "path.c_inv": "Cache inv no Dispositivo Vivo: HIT∧INV. Nomeie drop de invalidate em hit.",
   "path.way_l": "Way LRU no Dispositivo Vivo: OLD∧MISS. Nomeie escolha de victim least-recent.",
   "path.pte_r": "PTE R no Dispositivo Vivo: V∧R. Nomeie check de leaf valid legivel.",
-  "path.pref": "Prefetch no Dispositivo Vivo: MISS∧STRIDE. Nomeie fire de next-line de stride."
+  "path.pref": "Prefetch no Dispositivo Vivo: MISS∧STRIDE. Nomeie fire de next-line de stride.",
+  "path.wstrb": "WSTRB no Dispositivo Vivo: WSTRB∧WVALID. Nomeie arm de byte-enable vivo.",
+  "path.bid_m": "BID match no Dispositivo Vivo: EQ∧BVALID. Nomeie hit de ID de resposta de write.",
+  "path.rid_m": "RID match no Dispositivo Vivo: EQ∧RVALID. Nomeie hit de ID de data de read.",
+  "path.excl_ok": "Exclusive OK no Dispositivo Vivo: EXCL∧OK. Nomeie pass do monitor exclusive.",
+  "path.resp_s": "SLVERR no Dispositivo Vivo: SLV∧BVALID. Nomeie erro de slave em beat B.",
+  "path.resp_d": "DECERR no Dispositivo Vivo: DEC∧BVALID. Nomeie erro de decode em beat B.",
+  "path.apb_e": "APB enable no Dispositivo Vivo: PSEL∧PENABLE. Nomeie complete da fase access.",
+  "path.ahb_t": "AHB HTRANS no Dispositivo Vivo: NSEQ∧HREADY. Nomeie accept NONSEQ."
 };
 
 

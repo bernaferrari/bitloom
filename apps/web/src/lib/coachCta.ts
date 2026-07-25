@@ -466,6 +466,14 @@ const EN: Record<string, string> = {
   "sf.way-l": "Build LRU victim · Living Device",
   "sf.pte-r": "Build PTE readable · Living Device",
   "sf.pref": "Build stride prefetch · Living Device",
+  "sf.wstrb": "Build WSTRB byte enable · Living Device",
+  "sf.bid-m": "Build BID match · Living Device",
+  "sf.rid-m": "Build RID match · Living Device",
+  "sf.excl-ok": "Build exclusive OK · Living Device",
+  "sf.resp-s": "Build SLVERR response · Living Device",
+  "sf.resp-d": "Build DECERR response · Living Device",
+  "sf.apb-e": "Build APB enable phase · Living Device",
+  "sf.ahb-t": "Build AHB NONSEQ accept · Living Device",
 
 };
 
@@ -934,6 +942,14 @@ const PT: Record<string, string> = {
   "sf.way-l": "Monte victim LRU · Dispositivo Vivo",
   "sf.pte-r": "Monte PTE legivel · Dispositivo Vivo",
   "sf.pref": "Monte prefetch de stride · Dispositivo Vivo",
+  "sf.wstrb": "Monte enable de byte WSTRB · Dispositivo Vivo",
+  "sf.bid-m": "Monte match de BID · Dispositivo Vivo",
+  "sf.rid-m": "Monte match de RID · Dispositivo Vivo",
+  "sf.excl-ok": "Monte exclusive OK · Dispositivo Vivo",
+  "sf.resp-s": "Monte resposta SLVERR · Dispositivo Vivo",
+  "sf.resp-d": "Monte resposta DECERR · Dispositivo Vivo",
+  "sf.apb-e": "Monte fase enable APB · Dispositivo Vivo",
+  "sf.ahb-t": "Monte accept NONSEQ AHB · Dispositivo Vivo",
 
 };
 
@@ -1419,6 +1435,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.way-l": "LRU victim on miss",
   "sf.pte-r": "PTE valid readable",
   "sf.pref": "Stride prefetch fire",
+  "sf.wstrb": "AXI WSTRB byte enable",
+  "sf.bid-m": "AXI BID response match",
+  "sf.rid-m": "AXI RID read match",
+  "sf.excl-ok": "AXI exclusive monitor pass",
+  "sf.resp-s": "AXI SLVERR response",
+  "sf.resp-d": "AXI DECERR response",
+  "sf.apb-e": "APB enable access phase",
+  "sf.ahb-t": "AHB nonseq accept",
 
 };
 
@@ -1887,6 +1911,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.way-l": "Victim LRU em miss",
   "sf.pte-r": "PTE valid legivel",
   "sf.pref": "Fire de prefetch de stride",
+  "sf.wstrb": "Enable de byte AXI WSTRB",
+  "sf.bid-m": "Match de resposta AXI BID",
+  "sf.rid-m": "Match de leitura AXI RID",
+  "sf.excl-ok": "Pass do monitor exclusive AXI",
+  "sf.resp-s": "Resposta AXI SLVERR",
+  "sf.resp-d": "Resposta AXI DECERR",
+  "sf.apb-e": "Fase de acesso enable APB",
+  "sf.ahb-t": "Accept nonseq AHB",
 
 };
 

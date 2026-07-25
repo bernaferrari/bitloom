@@ -580,7 +580,15 @@ const PT: Record<string, string> = {
   "Cache inv — DROP=HIT∧INV invalidate matching line · Living Device": "Cache inv — DROP=HIT∧INV invalida linha matching · Dispositivo Vivo",
   "Way LRU — VICT=OLD∧MISS replace least-recent on miss · Living Device": "Way LRU — VICT=OLD∧MISS substitui least-recent em miss · Dispositivo Vivo",
   "PTE R — OK=V∧R valid readable leaf · Living Device": "PTE R — OK=V∧R leaf valid legivel · Dispositivo Vivo",
-  "Prefetch — PF=MISS∧STRIDE fetch next on stride miss · Living Device": "Prefetch — PF=MISS∧STRIDE busca proximo em miss de stride · Dispositivo Vivo"
+  "Prefetch — PF=MISS∧STRIDE fetch next on stride miss · Living Device": "Prefetch — PF=MISS∧STRIDE busca proximo em miss de stride · Dispositivo Vivo",
+  "WSTRB — BE=WSTRB∧WVALID byte-enable active · Living Device": "WSTRB — BE=WSTRB∧WVALID byte-enable ativo · Dispositivo Vivo",
+  "BID match — HIT=EQ∧BVALID response ID matches · Living Device": "BID match — HIT=EQ∧BVALID ID de resposta bate · Dispositivo Vivo",
+  "RID match — HIT=EQ∧RVALID read ID matches · Living Device": "RID match — HIT=EQ∧RVALID ID de leitura bate · Dispositivo Vivo",
+  "Exclusive OK — PASS=EXCL∧OK exclusive monitor passes · Living Device": "Exclusive OK — PASS=EXCL∧OK monitor exclusive passa · Dispositivo Vivo",
+  "SLVERR — ERR=SLV∧BVALID slave error response · Living Device": "SLVERR — ERR=SLV∧BVALID resposta de erro de slave · Dispositivo Vivo",
+  "DECERR — ERR=DEC∧BVALID decode error response · Living Device": "DECERR — ERR=DEC∧BVALID resposta de erro de decode · Dispositivo Vivo",
+  "APB enable — ACC=PSEL∧PENABLE access phase · Living Device": "APB enable — ACC=PSEL∧PENABLE fase de acesso · Dispositivo Vivo",
+  "AHB HTRANS — GO=NSEQ∧HREADY nonseq transfer accepts · Living Device": "AHB HTRANS — GO=NSEQ∧HREADY transfer nonseq aceita · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

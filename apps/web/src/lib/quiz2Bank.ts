@@ -8190,7 +8190,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.aw_fire",
     prompt: "AXI AW on Living Device: AWVALID∧AWREADY. Name write address fire.",
@@ -8198,7 +8198,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.w_fire",
     prompt: "AXI W on Living Device: WVALID∧WREADY. Name write data beat fire.",
@@ -8206,7 +8206,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.r_fire",
     prompt: "AXI R on Living Device: RVALID∧RREADY. Name read data beat fire.",
@@ -8214,7 +8214,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.c_wb",
     prompt: "Cache WB on Living Device: DIRTY∧EVICT. Name dirty victim writeback.",
@@ -8222,7 +8222,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.c_inv",
     prompt: "Cache inv on Living Device: HIT∧INV. Name invalidate drop on hit.",
@@ -8230,7 +8230,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.way_l",
     prompt: "Way LRU on Living Device: OLD∧MISS. Name least-recent victim pick.",
@@ -8238,7 +8238,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.pte_r",
     prompt: "PTE R on Living Device: V∧R. Name valid readable leaf check.",
@@ -8246,11 +8246,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.pref",
     prompt: "Prefetch on Living Device: MISS∧STRIDE. Name stride next-line fire.",
     keyPhrases: ["prefetch", "stride", "miss", "cache", "bandwidth", "hardware", "stream"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.wstrb",
+    prompt: "WSTRB on Living Device: WSTRB∧WVALID. Name live byte-enable arm.",
+    keyPhrases: ["axi", "wstrb", "strobe", "byte", "enable", "write", "mask"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.bid_m",
+    prompt: "BID match on Living Device: EQ∧BVALID. Name write response ID hit.",
+    keyPhrases: ["axi", "bid", "id", "match", "response", "write", "outstanding"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.rid_m",
+    prompt: "RID match on Living Device: EQ∧RVALID. Name read data ID hit.",
+    keyPhrases: ["axi", "rid", "id", "match", "read", "response", "outstanding"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.excl_ok",
+    prompt: "Exclusive OK on Living Device: EXCL∧OK. Name exclusive monitor pass.",
+    keyPhrases: ["axi", "exclusive", "exokay", "monitor", "reservation", "atomic"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.resp_s",
+    prompt: "SLVERR on Living Device: SLV∧BVALID. Name slave error on B beat.",
+    keyPhrases: ["axi", "slverr", "error", "response", "bresp", "slave", "fault"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.resp_d",
+    prompt: "DECERR on Living Device: DEC∧BVALID. Name decode error on B beat.",
+    keyPhrases: ["axi", "decerr", "error", "response", "decode", "address", "bresp"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.apb_e",
+    prompt: "APB enable on Living Device: PSEL∧PENABLE. Name access-phase complete.",
+    keyPhrases: ["apb", "psel", "penable", "access", "setup", "ready", "peripheral"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.ahb_t",
+    prompt: "AHB HTRANS on Living Device: NSEQ∧HREADY. Name NONSEQ accept.",
+    keyPhrases: ["ahb", "htrans", "nonseq", "hready", "transfer", "pipeline", "bus"],
     minPhrases: 3,
     difficulty: 2,
   }

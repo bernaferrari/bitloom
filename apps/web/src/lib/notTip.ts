@@ -4636,5 +4636,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.wstrb") {
+    return {
+      title: "AXI WSTRB byte enable",
+      missionId,
+      goal: "BE = WSTRB AND WVALID",
+      place: "Only live beats carry byte enables · Living Device",
+      truth: "Narrow writes still need strobes · Living Device",
+      blurb: "Law: WSTRB — only live beats carry byte enables on Living Device.",
+    };
+  }
+  if (missionId === "sf.bid-m") {
+    return {
+      title: "AXI BID response match",
+      missionId,
+      goal: "HIT = EQ AND BVALID",
+      place: "Only the matching write ID retires · Living Device",
+      truth: "Out-of-order B still needs IDs · Living Device",
+      blurb: "Law: BID match — only the matching write ID retires on Living Device.",
+    };
+  }
+  if (missionId === "sf.rid-m") {
+    return {
+      title: "AXI RID read match",
+      missionId,
+      goal: "HIT = EQ AND RVALID",
+      place: "Only the matching read ID delivers data · Living Device",
+      truth: "Interleaved R beats still need IDs · Living Device",
+      blurb: "Law: RID match — only the matching read ID delivers data on Living Device.",
+    };
+  }
+  if (missionId === "sf.excl-ok") {
+    return {
+      title: "AXI exclusive monitor pass",
+      missionId,
+      goal: "PASS = EXCL AND OK",
+      place: "Reservation plus OK means the atomic passed · Living Device",
+      truth: "Failed exclusive writes nothing architectural · Living Device",
+      blurb: "Law: Exclusive OK — reservation plus OK means the atomic passed on Living Device.",
+    };
+  }
+  if (missionId === "sf.resp-s") {
+    return {
+      title: "AXI SLVERR response",
+      missionId,
+      goal: "ERR = SLV AND BVALID",
+      place: "A valid B beat can carry slave failure · Living Device",
+      truth: "Differs from DECERR · Living Device",
+      blurb: "Law: SLVERR — a valid B beat can carry slave failure on Living Device.",
+    };
+  }
+  if (missionId === "sf.resp-d") {
+    return {
+      title: "AXI DECERR response",
+      missionId,
+      goal: "ERR = DEC AND BVALID",
+      place: "Nobody decoded that address on a valid B beat · Living Device",
+      truth: "Differs from SLVERR · Living Device",
+      blurb: "Law: DECERR — nobody decoded that address on a valid B beat on Living Device.",
+    };
+  }
+  if (missionId === "sf.apb-e") {
+    return {
+      title: "APB enable access phase",
+      missionId,
+      goal: "ACC = PSEL AND PENABLE",
+      place: "SETUP then ACCESS with PSEL∧PENABLE · Living Device",
+      truth: "PREADY still stretches access · Living Device",
+      blurb: "Law: APB enable — SETUP then ACCESS with PSEL∧PENABLE on Living Device.",
+    };
+  }
+  if (missionId === "sf.ahb-t") {
+    return {
+      title: "AHB nonseq accept",
+      missionId,
+      goal: "GO = NSEQ AND HREADY",
+      place: "NONSEQ accepts only with HREADY · Living Device",
+      truth: "Pipelined address still overlaps data · Living Device",
+      blurb: "Law: AHB HTRANS — NONSEQ accepts only with HREADY on Living Device.",
+    };
+  }
+
   return null;
 }

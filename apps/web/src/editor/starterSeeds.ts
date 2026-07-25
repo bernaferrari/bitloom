@@ -2658,6 +2658,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "wstrb") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WSTRB" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WVALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("WSTRB — BE=WSTRB∧WVALID byte-enable active · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "bid-m") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BVALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BID match — HIT=EQ∧BVALID response ID matches · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rid-m") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RVALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RID match — HIT=EQ∧RVALID read ID matches · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "excl-ok") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EXCL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PASS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Exclusive OK — PASS=EXCL∧OK exclusive monitor passes · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "resp-s") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SLV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BVALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ERR" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SLVERR — ERR=SLV∧BVALID slave error response · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "resp-d") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DEC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BVALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ERR" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("DECERR — ERR=DEC∧BVALID decode error response · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "apb-e") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PSEL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PENABLE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ACC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("APB enable — ACC=PSEL∧PENABLE access phase · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ahb-t") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NSEQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HREADY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AHB HTRANS — GO=NSEQ∧HREADY nonseq transfer accepts · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;
