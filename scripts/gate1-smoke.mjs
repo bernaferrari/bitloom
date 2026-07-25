@@ -609,6 +609,7 @@ const tests = [
   "src/lib/ilpSimdExtendedPathContract.test.ts",
   "src/lib/tournamentVliwStoreFaqPrefsContract.test.ts",
   "src/lib/cacheBranchPathDepthContract.test.ts",
+  "src/lib/cacheBranchFaqStoreCoverageContract.test.ts",
   "src/lib/specialtyBlueprintFreepassContract.test.ts",
   "src/lib/storeSpecialtyElectivePitchContract.test.ts",
   "src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",

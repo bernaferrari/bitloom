@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { supportFaqItems } from "./supportFaq";
+import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { quizPromptCopy } from "./quizCopy";
+
+const IDS = [
+  "path.indirect_branch",
+  "path.write_combining",
+  "path.capacity_miss",
+  "path.critical_word",
+  "path.way_prediction",
+] as const;
+
+const FAQ_ALL = [
+  "factory",
+  "hierarchy",
+  "softlock",
+  "testStructure",
+  "progress",
+  "crash",
+  "exam",
+  "deck",
+  "achievements",
+  "language",
+  "ai",
+  "logisim",
+  "mit",
+  "pathChoice",
+  "emptyEndgame",
+] as const;
+
+describe("cache/branch path FAQ+store coverage", () => {
+  it("capacity/indirect/way items grade; every FAQ and store name the transfer", () => {
+    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
+    for (const id of IDS) {
+      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
+      expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
+        /Dispositivo Vivo/,
+      );
+    }
+
+    for (const id of FAQ_ALL) {
+      const en = supportFaqItems("en").find((x) => x.id === id)!.a;
+      const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
+      expect(en, id).toMatch(/capacity|critical-word|indirect-branch|way prediction|write combining/i);
+      expect(pt, id).toMatch(/capacity|critical-word|indireto|way prediction|write combining/i);
+      expect(en, id).toMatch(/Living Device|Gate-2|Transfer complete/i);
+    }
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    const storePt = readFileSync(
+      join(__dirname, "../../../desktop/steam/STORE_PAGE.pt-BR.md"),
+      "utf8",
+    );
+    expect(store).toMatch(/capacity|critical-word|indirect-branch|way prediction|write combining/i);
+    expect(store).toMatch(/false.sharing|false-sharing/i);
+    expect(storePt).toMatch(/capacity|critical-word|indireto|way prediction|write combining/i);
+
+    const sample =
+      generatePathQuiz(59, 190).find((i) => i.bankId === "path.way_prediction") ||
+      generatePathQuiz(29, 420).find((i) => i.bankId === "path.way_prediction");
+    expect(sample).toBeTruthy();
+    expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);
+    expect(
+      scorePathQuizAnswer(
+        sample!,
+        "way prediction saves energy and latency in set-associative caches; mispredict costs extra",
+      ).ok,
+    ).toBe(true);
+  });
+});
