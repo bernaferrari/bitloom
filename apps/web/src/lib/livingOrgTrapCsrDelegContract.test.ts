@@ -19,7 +19,7 @@ const IDS = [
   "sf.stval",
 ] as const;
 const SEEDS: [string, string][] = [
-  ["sf.mtvec-b", "mtvecb"],
+  ["sf.mtvec-b", "mtvec-b"],
   ["sf.medeleg", "medeleg"],
   ["sf.mideleg", "mideleg"],
   ["sf.stvec", "stvec"],

@@ -4599,7 +4599,7 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
   }
 
 
-  if (kind === "mtvecb") {
+  if (kind === "mtvec-b") {
     placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BASE" });
     placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TRAP" });
     placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PC" });

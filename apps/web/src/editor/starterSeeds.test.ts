@@ -29,8 +29,8 @@ describe("starterSeeds module", () => {
     expect(boss).not.toMatch(/addWire/);
   });
 
-  it("living mtvecb/medeleg/mideleg/stvec/sepc/scause/sie/stval seeds are I/O-only", () => {
-    for (const kind of ["mtvecb", "medeleg", "mideleg", "stvec", "sepc", "scause", "sie", "stval"] as const) {
+  it("living mtvec-b/medeleg/mideleg/stvec/sepc/scause/sie/stval seeds are I/O-only", () => {
+    for (const kind of ["mtvec-b", "medeleg", "mideleg", "stvec", "sepc", "scause", "sie", "stval"] as const) {
       const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
       expect(block, kind).toMatch(/C-INPUT|C-LED/);
       expect(block, kind).toMatch(/armPlaceType/);

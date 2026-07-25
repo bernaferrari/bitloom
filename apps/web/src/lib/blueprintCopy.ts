@@ -674,6 +674,13 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.tim-irq": {"prompt": "IRQ de timer: o que MATCH significa, por que IE qualifica, e como mtimecmp ainda limpa pending no Dispositivo Vivo?", "hint": "IRQ = MATCH AND IE · Dispositivo Vivo."},
   "sf.ecall": {"prompt": "ECALL: o que OP decodifica, por que U-mode importa, e como mtvec ainda vetora o handler no Dispositivo Vivo?", "hint": "TRAP = OP AND U · Dispositivo Vivo."},
   "sf.mtvec-b": {"prompt": "MTVEC: o que BASE guarda, modo direct vs vectored, e como cause ainda desloca o vetor no Dispositivo Vivo?", "hint": "TVEC = BASE AND TRAP · Dispositivo Vivo."},
+  "sf.medeleg": {"prompt": "MEDELEG: o que M ainda guarda, por que cause ainda indexa, e como STVEC ainda recebe no Dispositivo Vivo?", "hint": "S = EXC AND DELEG · Dispositivo Vivo."},
+  "sf.mideleg": {"prompt": "MIDELEG: o que MIE ainda gateia, por que SIP ainda fica pending, e como SIE ainda enable no Dispositivo Vivo?", "hint": "S = IRQ AND DELEG · Dispositivo Vivo."},
+  "sf.stvec": {"prompt": "STVEC: o que MODE ainda vetoriza, por que SEPC ainda salva, e como SRET ainda retorna no Dispositivo Vivo?", "hint": "PC = BASE AND S · Dispositivo Vivo."},
+  "sf.sepc": {"prompt": "SEPC: o que IALIGN ainda forca, por que SRET ainda restaura, e como nested ainda empilha no Dispositivo Vivo?", "hint": "SAVE = TRAP AND PC · Dispositivo Vivo."},
+  "sf.scause": {"prompt": "SCAUSE: o que bit de interrupt ainda seta, por que handler ainda faz branch, e como SEPC ainda emparelha no Dispositivo Vivo?", "hint": "W = TRAP AND CODE · Dispositivo Vivo."},
+  "sf.sie": {"prompt": "SIE: o que SPIE ainda salva, por que mideleg ainda filtra, e como sie CSR ainda mascara no Dispositivo Vivo?", "hint": "TAKE = PEND AND SIE · Dispositivo Vivo."},
+  "sf.stval": {"prompt": "STVAL: o que causes ainda zeram, por que mtval ainda e dual, e como page-fault ainda preenche no Dispositivo Vivo?", "hint": "V = TRAP AND BAD · Dispositivo Vivo."},
   "sf.or-red": {"prompt": "OR-reduce: quando ANY e 0, como arvores mais largas ainda dobram, e onde zero-detect ainda usa NOR-reduce no Dispositivo Vivo?", "hint": "ANY = A0 OR A1 · Dispositivo Vivo."},
   "sf.full-sub": {"prompt": "Full sub: escreva D e Bout, dual do full add, e onde ALUs ainda fazem A+~B+1 no Dispositivo Vivo?", "hint": "XOR triplo para D; borrow de paths NOT-A · Dispositivo Vivo."},
 
