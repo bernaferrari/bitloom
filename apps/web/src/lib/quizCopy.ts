@@ -4040,7 +4040,15 @@ const PT: Record<string, string> = {
   "path.ras_po": "Pop RAS no Dispositivo Vivo: RET∧NZ. Nomeie check de stack nao vazia.",
   "path.fence_i": "FENCE.I no Dispositivo Vivo: FENCE∧I. Nomeie fetch ver stores novos.",
   "path.z_det": "Detect Z no Dispositivo Vivo: ¬OE∨¬DRV. Nomeie caso de bus flutuante.",
-  "path.keeper": "Keeper no Dispositivo Vivo: DRV sobrescreve HOLD. Nomeie papel de retencao fraca."
+  "path.keeper": "Keeper no Dispositivo Vivo: DRV sobrescreve HOLD. Nomeie papel de retencao fraca.",
+  "path.mshr_a": "MSHR no Dispositivo Vivo: MISS∧FREE. Nomeie slot de miss outstanding.",
+  "path.victim": "WB de victim no Dispositivo Vivo: EVICT∧DIRTY. Nomeie caminho de writeback dirty.",
+  "path.snoop_h": "Snoop hit no Dispositivo Vivo: SNP∧HIT. Nomeie resposta de probe do bus.",
+  "path.inv_ack": "Ack inv no Dispositivo Vivo: INV∧DONE. Nomeie coleta de sharer antes de exclusive.",
+  "path.lr_sc": "LR/SC no Dispositivo Vivo: SC∧RES. Nomeie condicao de sucesso da reserva.",
+  "path.st_buf": "Store buffer no Dispositivo Vivo: ST∧DRAIN. Nomeie regra de fire de store pendente.",
+  "path.sfence": "SFENCE.VMA no Dispositivo Vivo: SF∧ASID. Nomeie escopo de invalidate de TLB.",
+  "path.gfree": "Mux glitch-free no Dispositivo Vivo: SEL escolhe A/B. Nomeie hazard de troca de clock."
 };
 
 

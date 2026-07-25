@@ -3421,5 +3421,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.mshr-a") {
+    return {
+      title: "MSHR allocate miss",
+      missionId,
+      goal: "ALLOC = MISS AND FREE",
+      place: "Track in-flight misses · Living Device",
+      truth: "Full MSHRs stall the core · Living Device",
+      blurb: "Law: MSHR alloc — track in-flight misses on Living Device.",
+    };
+  }
+  if (missionId === "sf.victim") {
+    return {
+      title: "Dirty victim writeback",
+      missionId,
+      goal: "WB = EVICT AND DIRTY",
+      place: "Dirty lines must go home · Living Device",
+      truth: "Clean victims skip memory write · Living Device",
+      blurb: "Law: Victim WB — dirty lines must go home on Living Device.",
+    };
+  }
+  if (missionId === "sf.snoop-h") {
+    return {
+      title: "Snoop hit answer",
+      missionId,
+      goal: "HITM = SNP AND HIT",
+      place: "Answer the bus probe · Living Device",
+      truth: "HITM can still supply data · Living Device",
+      blurb: "Law: Snoop hit — answer the bus probe on Living Device.",
+    };
+  }
+  if (missionId === "sf.inv-ack") {
+    return {
+      title: "Invalidate ack gather",
+      missionId,
+      goal: "ACK = INV AND DONE",
+      place: "Gather sharer drops before exclusive · Living Device",
+      truth: "Silent drops deadlock upgrades · Living Device",
+      blurb: "Law: Inv ack — gather sharer drops before exclusive on Living Device.",
+    };
+  }
+  if (missionId === "sf.lr-sc") {
+    return {
+      title: "LR/SC reservation ok",
+      missionId,
+      goal: "OK = SC AND RES",
+      place: "Atomic only while reserved · Living Device",
+      truth: "Intervening stores clear reservation · Living Device",
+      blurb: "Law: LR/SC — atomic only while reserved on Living Device.",
+    };
+  }
+  if (missionId === "sf.st-buf") {
+    return {
+      title: "Store buffer drain",
+      missionId,
+      goal: "FIRE = ST AND DRAIN",
+      place: "Hold stores until safe to fire · Living Device",
+      truth: "Forwarding can still bypass memory · Living Device",
+      blurb: "Law: Store buffer — hold stores until safe to fire on Living Device.",
+    };
+  }
+  if (missionId === "sf.sfence") {
+    return {
+      title: "SFENCE.VMA TLB inv",
+      missionId,
+      goal: "INV = SF AND ASID",
+      place: "Drop stale translations · Living Device",
+      truth: "Remote harts still need IPIs · Living Device",
+      blurb: "Law: SFENCE.VMA — drop stale translations on Living Device.",
+    };
+  }
+  if (missionId === "sf.gfree") {
+    return {
+      title: "Glitch-free clock mux",
+      missionId,
+      goal: "Mux: if SEL take A else B",
+      place: "Never spike the clock tree · Living Device",
+      truth: "Real cells wait both clocks safe · Living Device",
+      blurb: "Law: Glitch-free mux — never spike the clock tree on Living Device.",
+    };
+  }
+
   return null;
 }

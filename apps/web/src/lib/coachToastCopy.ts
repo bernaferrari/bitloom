@@ -460,7 +460,15 @@ const PT: Record<string, string> = {
   "RAS pop — POP=RET∧NZ nonempty return stack · Living Device": "Pop RAS — POP=RET∧NZ stack de return nao vazia · Dispositivo Vivo",
   "FENCE.I — FLUSH=FENCE∧I invalidate instruction fetch · Living Device": "FENCE.I — FLUSH=FENCE∧I invalida fetch de instrucao · Dispositivo Vivo",
   "Z detect — Z=¬OE∨¬DRV bus not driven · Living Device": "Detect Z — Z=¬OE∨¬DRV bus nao dirigido · Dispositivo Vivo",
-  "Keeper — Q follows DRV else HOLD weak retain · Living Device": "Keeper — Q segue DRV senao HOLD retencao fraca · Dispositivo Vivo"
+  "Keeper — Q follows DRV else HOLD weak retain · Living Device": "Keeper — Q segue DRV senao HOLD retencao fraca · Dispositivo Vivo",
+  "MSHR alloc — ALLOC=MISS∧FREE outstanding miss slot · Living Device": "Alloc MSHR — ALLOC=MISS∧FREE slot de miss outstanding · Dispositivo Vivo",
+  "Victim WB — WB=EVICT∧DIRTY write dirty line back · Living Device": "WB de victim — WB=EVICT∧DIRTY escreve linha dirty de volta · Dispositivo Vivo",
+  "Snoop hit — HITM=SNP∧HIT cache answers bus probe · Living Device": "Snoop hit — HITM=SNP∧HIT cache responde probe do bus · Dispositivo Vivo",
+  "Inv ack — ACK=INV∧DONE all sharers dropped line · Living Device": "Ack inv — ACK=INV∧DONE todos sharers droparam a linha · Dispositivo Vivo",
+  "LR/SC — OK=SC∧RES reservation still held · Living Device": "LR/SC — OK=SC∧RES reserva ainda segura · Dispositivo Vivo",
+  "Store buf — FIRE=ST∧DRAIN commit pending store · Living Device": "Store buf — FIRE=ST∧DRAIN commit store pendente · Dispositivo Vivo",
+  "SFENCE.VMA — INV=SF∧ASID shoot TLB entries · Living Device": "SFENCE.VMA — INV=SF∧ASID invalida entradas TLB · Dispositivo Vivo",
+  "Glitch-free mux — CLK follows A/B only when SEL stable · Living Device": "Mux glitch-free — CLK segue A/B so quando SEL estavel · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

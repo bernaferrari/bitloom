@@ -740,6 +740,20 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["bus_discipline"];
     case "sf.keeper":
       return ["cmos_opened"];
+
+    case "sf.mshr-a":
+    case "sf.victim":
+    case "sf.snoop-h":
+      return ["cache_sense"];
+    case "sf.inv-ack":
+      return ["bus_discipline"];
+    case "sf.lr-sc":
+    case "sf.sfence":
+      return ["datapath_cartographer"];
+    case "sf.st-buf":
+      return ["hazard_sense"];
+    case "sf.gfree":
+      return ["ring_master"];
 default:
       return [];
   }

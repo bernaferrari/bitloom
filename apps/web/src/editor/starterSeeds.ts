@@ -1196,6 +1196,104 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "mshr-a") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FREE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ALLOC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MSHR alloc — ALLOC=MISS∧FREE outstanding miss slot · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "victim") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EVICT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DIRTY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WB" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Victim WB — WB=EVICT∧DIRTY write dirty line back · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "snoop-h") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SNP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HITM" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Snoop hit — HITM=SNP∧HIT cache answers bus probe · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "inv-ack") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "INV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DONE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ACK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Inv ack — ACK=INV∧DONE all sharers dropped line · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lr-sc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RES" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LR/SC — OK=SC∧RES reservation still held · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "st-buf") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DRAIN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FIRE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Store buf — FIRE=ST∧DRAIN commit pending store · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sfence") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SF" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ASID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "INV" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SFENCE.VMA — INV=SF∧ASID shoot TLB entries · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "gfree") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "SEL" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 240 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 340 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 660, y: 220 }, { label: "CLK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Glitch-free mux — CLK follows A/B only when SEL stable · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-MUX2");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

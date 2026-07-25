@@ -7230,7 +7230,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.tag_way",
     prompt: "Way OR on Living Device: HIT=W0∨W1. Name set-assoc any-way hit.",
@@ -7238,7 +7238,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.tlb_ms",
     prompt: "TLB miss on Living Device: ¬HIT∧WALK. Name walker fill path.",
@@ -7246,7 +7246,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.pfault",
     prompt: "Page fault on Living Device: ACC∧¬V. Name invalid PTE trap.",
@@ -7254,7 +7254,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.ras_pu",
     prompt: "RAS push on Living Device: CALL∧LINK. Name return-stack depth risk.",
@@ -7262,7 +7262,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.ras_po",
     prompt: "RAS pop on Living Device: RET∧NZ. Name nonempty stack check.",
@@ -7270,7 +7270,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.fence_i",
     prompt: "FENCE.I on Living Device: FENCE∧I. Name fetch sees new stores.",
@@ -7278,7 +7278,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.z_det",
     prompt: "Z detect on Living Device: ¬OE∨¬DRV. Name floating bus case.",
@@ -7286,11 +7286,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.keeper",
     prompt: "Keeper on Living Device: DRV overrides HOLD. Name weak retain role.",
     keyPhrases: ["keeper", "hold", "weak", "dynamic", "retain", "drive", "leakage"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.mshr_a",
+    prompt: "MSHR on Living Device: MISS∧FREE. Name outstanding miss slot.",
+    keyPhrases: ["mshr", "miss", "allocate", "outstanding", "fill", "stall", "free"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.victim",
+    prompt: "Victim WB on Living Device: EVICT∧DIRTY. Name dirty writeback path.",
+    keyPhrases: ["victim", "writeback", "dirty", "evict", "replace", "cache", "fill"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.snoop_h",
+    prompt: "Snoop hit on Living Device: SNP∧HIT. Name bus probe answer.",
+    keyPhrases: ["snoop", "hit", "probe", "bus", "coherence", "shared", "hitm"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.inv_ack",
+    prompt: "Inv ack on Living Device: INV∧DONE. Name sharer gather before exclusive.",
+    keyPhrases: ["invalidate", "ack", "directory", "sharer", "coherence", "upgrade", "collect"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.lr_sc",
+    prompt: "LR/SC on Living Device: SC∧RES. Name reservation success condition.",
+    keyPhrases: ["lr", "sc", "reservation", "atomic", "success", "fail", "store conditional"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.st_buf",
+    prompt: "Store buffer on Living Device: ST∧DRAIN. Name pending store fire rule.",
+    keyPhrases: ["store buffer", "drain", "pending", "commit", "fire", "forward", "memory"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.sfence",
+    prompt: "SFENCE.VMA on Living Device: SF∧ASID. Name TLB invalidate scope.",
+    keyPhrases: ["sfence", "tlb", "asid", "invalidate", "page table", "vma", "fence"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.gfree",
+    prompt: "Glitch-free mux on Living Device: SEL picks A/B. Name clock switch hazard.",
+    keyPhrases: ["glitch free", "clock mux", "select", "switch", "timing", "enable", "domain"],
     minPhrases: 3,
     difficulty: 2,
   }

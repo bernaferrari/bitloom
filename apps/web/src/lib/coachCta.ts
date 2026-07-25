@@ -346,6 +346,14 @@ const EN: Record<string, string> = {
   "sf.fence-i": "Build FENCE.I flush · Living Device",
   "sf.z-det": "Build bus Z detect · Living Device",
   "sf.keeper": "Build weak keeper · Living Device",
+  "sf.mshr-a": "Build MSHR allocate · Living Device",
+  "sf.victim": "Build dirty victim WB · Living Device",
+  "sf.snoop-h": "Build snoop hit answer · Living Device",
+  "sf.inv-ack": "Build invalidate ack · Living Device",
+  "sf.lr-sc": "Build LR/SC success · Living Device",
+  "sf.st-buf": "Build store buffer drain · Living Device",
+  "sf.sfence": "Build SFENCE.VMA inv · Living Device",
+  "sf.gfree": "Build glitch-free clock mux · Living Device",
 
 };
 
@@ -694,6 +702,14 @@ const PT: Record<string, string> = {
   "sf.fence-i": "Monte flush FENCE.I · Dispositivo Vivo",
   "sf.z-det": "Monte detect Z de bus · Dispositivo Vivo",
   "sf.keeper": "Monte keeper fraco · Dispositivo Vivo",
+  "sf.mshr-a": "Monte alloc MSHR · Dispositivo Vivo",
+  "sf.victim": "Monte WB de victim dirty · Dispositivo Vivo",
+  "sf.snoop-h": "Monte resposta de snoop hit · Dispositivo Vivo",
+  "sf.inv-ack": "Monte ack de invalidate · Dispositivo Vivo",
+  "sf.lr-sc": "Monte sucesso LR/SC · Dispositivo Vivo",
+  "sf.st-buf": "Monte drain de store buffer · Dispositivo Vivo",
+  "sf.sfence": "Monte inv SFENCE.VMA · Dispositivo Vivo",
+  "sf.gfree": "Monte mux de clock glitch-free · Dispositivo Vivo",
 
 };
 
@@ -1059,6 +1075,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.fence-i": "FENCE.I fetch flush",
   "sf.z-det": "Bus Z detect",
   "sf.keeper": "Weak keeper hold",
+  "sf.mshr-a": "MSHR allocate miss",
+  "sf.victim": "Dirty victim writeback",
+  "sf.snoop-h": "Snoop hit answer",
+  "sf.inv-ack": "Invalidate ack gather",
+  "sf.lr-sc": "LR/SC reservation ok",
+  "sf.st-buf": "Store buffer drain",
+  "sf.sfence": "SFENCE.VMA TLB inv",
+  "sf.gfree": "Glitch-free clock mux",
 
 };
 
@@ -1407,6 +1431,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.fence-i": "Flush FENCE.I de fetch",
   "sf.z-det": "Detect Z de bus",
   "sf.keeper": "Hold de keeper fraco",
+  "sf.mshr-a": "Alloc MSHR em miss",
+  "sf.victim": "Writeback de victim dirty",
+  "sf.snoop-h": "Resposta de snoop hit",
+  "sf.inv-ack": "Coleta de ack invalidate",
+  "sf.lr-sc": "OK de reserva LR/SC",
+  "sf.st-buf": "Drain de store buffer",
+  "sf.sfence": "Inv TLB SFENCE.VMA",
+  "sf.gfree": "Mux de clock glitch-free",
 
 };
 
