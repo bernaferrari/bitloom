@@ -4184,7 +4184,15 @@ const PT: Record<string, string> = {
   "path.axi_b": "AXI B no Dispositivo Vivo: BVALID∧BREADY. Nomeie fire de write response.",
 
   "path.rob_f": "ROB cheio no Dispositivo Vivo: DISP∧FULL. Nomeie stall de rename com ROB cheio.",
-  "path.iq_e": "IQ vazio no Dispositivo Vivo: SCHED∧EMPTY. Nomeie idle do scheduler com IQ vazio.",
+
+  "path.consen": "Consensus no Dispositivo Vivo: XY∧X'Y. Nomeie termo de consensus Y.",
+  "path.shannon": "Shannon no Dispositivo Vivo: X∧FX. Nomeie expansao por cofator.",
+  "path.quine": "Quine no Dispositivo Vivo: M1∧M2. Nomeie merge de implicant primo.",
+  "path.absorb": "Absorb no Dispositivo Vivo: A∨AB. Nomeie absorption para A.",
+  "path.distrib": "Distribute no Dispositivo Vivo: A∧(B∨C). Nomeie AND sobre OR.",
+  "path.dmorg": "DeMorgan no Dispositivo Vivo: A'∧B'. Nomeie forma NAND com barra.",
+  "path.dual": "Dual no Dispositivo Vivo: AND∧SWAP. Nomeie troca dual AND/OR.",
+  "path.unate": "Unate no Dispositivo Vivo: F∧MONO. Nomeie monotona na variavel.",  "path.iq_e": "IQ vazio no Dispositivo Vivo: SCHED∧EMPTY. Nomeie idle do scheduler com IQ vazio.",
   "path.lsq_f": "LSQ cheio no Dispositivo Vivo: MEM∧FULL. Nomeie stall de mem com LSQ cheio.",
   "path.st_fwd": "Store forward no Dispositivo Vivo: LD∧MATCH. Nomeie load pegando store matching.",
   "path.ld_kill": "Load kill no Dispositivo Vivo: LD∧VIOL. Nomeie kill por violacao de ordem.",

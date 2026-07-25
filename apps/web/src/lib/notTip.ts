@@ -6013,5 +6013,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.consen") {
+    return {
+      title: "Consensus theorem term",
+      missionId,
+      goal: "Y = XY AND X'Y",
+      place: "XY and X'Y agree on Y · Living Device",
+      truth: "Hazard covers still need it · Living Device",
+      blurb: "Law: Consensus — XY and X'Y agree on Y on Living Device.",
+    };
+  }
+  if (missionId === "sf.shannon") {
+    return {
+      title: "Shannon expansion cofactor",
+      missionId,
+      goal: "F = X AND FX",
+      place: "Expand F on a variable cofactor · Living Device",
+      truth: "BDD still builds on it · Living Device",
+      blurb: "Law: Shannon — expand F on a variable cofactor on Living Device.",
+    };
+  }
+  if (missionId === "sf.quine") {
+    return {
+      title: "Quine prime implicant",
+      missionId,
+      goal: "PI = M1 AND M2",
+      place: "Adjacent ON minterms merge to a prime · Living Device",
+      truth: "Essential still covers first · Living Device",
+      blurb: "Law: Quine — adjacent ON minterms merge to a prime on Living Device.",
+    };
+  }
+  if (missionId === "sf.absorb") {
+    return {
+      title: "Absorption law",
+      missionId,
+      goal: "Y follows A when A∨AB",
+      place: "A or AB is just A · Living Device",
+      truth: "AB is still redundant · Living Device",
+      blurb: "Law: Absorb — A or AB is just A on Living Device.",
+    };
+  }
+  if (missionId === "sf.distrib") {
+    return {
+      title: "Distributive factor",
+      missionId,
+      goal: "Y = A AND BC",
+      place: "AND factors across OR · Living Device",
+      truth: "Factoring still saves gates · Living Device",
+      blurb: "Law: Distribute — AND factors across OR on Living Device.",
+    };
+  }
+  if (missionId === "sf.dmorg") {
+    return {
+      title: "DeMorgan NAND form",
+      missionId,
+      goal: "Y = NA AND NB",
+      place: "OR under bar becomes AND of bars · Living Device",
+      truth: "Bubble still pushes · Living Device",
+      blurb: "Law: DeMorgan — OR under bar becomes AND of bars on Living Device.",
+    };
+  }
+  if (missionId === "sf.dual") {
+    return {
+      title: "Boolean dual swap",
+      missionId,
+      goal: "OR = AND AND SWAP",
+      place: "Swap AND/OR and constants · Living Device",
+      truth: "DeMorgan still pairs · Living Device",
+      blurb: "Law: Dual — swap AND/OR and constants on Living Device.",
+    };
+  }
+  if (missionId === "sf.unate") {
+    return {
+      title: "Unate monotone function",
+      missionId,
+      goal: "U = F AND MONO",
+      place: "Monotone in the variable · Living Device",
+      truth: "Binate still blocks Espresso · Living Device",
+      blurb: "Law: Unate — monotone in the variable on Living Device.",
+    };
+  }
+
   return null;
 }

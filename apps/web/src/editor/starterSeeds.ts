@@ -4307,6 +4307,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "consen") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "XY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "XNY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Consensus — Y=XY∧X'Y consensus term is Y · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "shannon") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "X" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FX" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "F" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Shannon — F=X∧F(X=1) expand on X cofactor · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "quine") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "M1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "M2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PI" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Quine — PI=M1∧M2 adjacent minterms merge to prime · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "absorb") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "AB" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Absorb — Y=A∨AB simplifies to A · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "distrib") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Distribute — Y=A∧(B∨C) factors across OR · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dmorg") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NA" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NB" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("DeMorgan — Y=A'∧B' equals (A∨B)' · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dual") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AND" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SWAP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OR" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Dual — OR=AND∧SWAP dual swaps AND/OR and 0/1 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "unate") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "F" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MONO" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "U" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Unate — U=F∧MONO function monotone in the variable · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

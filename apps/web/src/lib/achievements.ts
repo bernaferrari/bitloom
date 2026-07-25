@@ -1110,6 +1110,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.btb-f":
     case "sf.ras-f":
       return ["datapath_cartographer", "path_walker"];
+
+    case "sf.consen":
+    case "sf.shannon":
+    case "sf.quine":
+    case "sf.absorb":
+    case "sf.distrib":
+    case "sf.dmorg":
+    case "sf.dual":
+    case "sf.unate":
+      return ["both_agree", "layer_walker"];
 default:
       return [];
   }

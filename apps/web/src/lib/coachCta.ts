@@ -602,6 +602,14 @@ const EN: Record<string, string> = {
   "sf.tage-a": "Build TAGE entry allocate · Living Device",
   "sf.btb-f": "Build BTB full eviction · Living Device",
   "sf.ras-f": "Build RAS full drop · Living Device",
+  "sf.consen": "Build consensus theorem · Living Device",
+  "sf.shannon": "Build Shannon expansion · Living Device",
+  "sf.quine": "Build Quine prime implicant · Living Device",
+  "sf.absorb": "Build absorption law · Living Device",
+  "sf.distrib": "Build distributive factor · Living Device",
+  "sf.dmorg": "Build DeMorgan NAND form · Living Device",
+  "sf.dual": "Build boolean dual swap · Living Device",
+  "sf.unate": "Build unate monotone function · Living Device",
 
 };
 
@@ -1206,6 +1214,14 @@ const PT: Record<string, string> = {
   "sf.tage-a": "Monte allocate de entrada TAGE · Dispositivo Vivo",
   "sf.btb-f": "Monte eviction de BTB cheio · Dispositivo Vivo",
   "sf.ras-f": "Monte drop de RAS cheio · Dispositivo Vivo",
+  "sf.consen": "Monte teorema do consensus · Dispositivo Vivo",
+  "sf.shannon": "Monte expansao de Shannon · Dispositivo Vivo",
+  "sf.quine": "Monte implicant primo de Quine · Dispositivo Vivo",
+  "sf.absorb": "Monte lei de absorption · Dispositivo Vivo",
+  "sf.distrib": "Monte fator distributivo · Dispositivo Vivo",
+  "sf.dmorg": "Monte forma NAND de DeMorgan · Dispositivo Vivo",
+  "sf.dual": "Monte dual booleano · Dispositivo Vivo",
+  "sf.unate": "Monte funcao unate monotona · Dispositivo Vivo",
 
 };
 
@@ -1827,6 +1843,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.tage-a": "TAGE entry allocate",
   "sf.btb-f": "BTB full eviction",
   "sf.ras-f": "RAS full drop",
+  "sf.consen": "Consensus theorem term",
+  "sf.shannon": "Shannon expansion cofactor",
+  "sf.quine": "Quine prime implicant",
+  "sf.absorb": "Absorption law",
+  "sf.distrib": "Distributive factor",
+  "sf.dmorg": "DeMorgan NAND form",
+  "sf.dual": "Boolean dual swap",
+  "sf.unate": "Unate monotone function",
 
 };
 
@@ -2431,6 +2455,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.tage-a": "Allocate de entrada TAGE",
   "sf.btb-f": "Eviction de BTB cheio",
   "sf.ras-f": "Drop de RAS cheio",
+  "sf.consen": "Termo do teorema do consensus",
+  "sf.shannon": "Cofator da expansao de Shannon",
+  "sf.quine": "Implicant primo de Quine",
+  "sf.absorb": "Lei de absorption",
+  "sf.distrib": "Fator distributivo",
+  "sf.dmorg": "Forma NAND de DeMorgan",
+  "sf.dual": "Dual booleano",
+  "sf.unate": "Funcao unate monotona",
 
 };
 

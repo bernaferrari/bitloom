@@ -716,7 +716,15 @@ const PT: Record<string, string> = {
   "Load kill — KILL=LD∧VIOL order violation kills load · Living Device": "Load kill — KILL=LD∧VIOL violacao de ordem mata load · Dispositivo Vivo",
   "TAGE alloc — NEW=MISS∧ALLOC allocate tagged entry on miss · Living Device": "TAGE alloc — NEW=MISS∧ALLOC aloca entrada tagged no miss · Dispositivo Vivo",
   "BTB full — EVICT=BR∧FULL new branch evicts BTB way · Living Device": "BTB cheio — EVICT=BR∧FULL branch novo evicta way do BTB · Dispositivo Vivo",
-  "RAS full — DROP=CALL∧FULL call drops when RAS full · Living Device": "RAS cheio — DROP=CALL∧FULL call dropa quando RAS cheio · Dispositivo Vivo"
+  "RAS full — DROP=CALL∧FULL call drops when RAS full · Living Device": "RAS cheio — DROP=CALL∧FULL call dropa quando RAS cheio · Dispositivo Vivo",
+  "Consensus — Y=XY∧X'Y consensus term is Y · Living Device": "Consensus — Y=XY∧X'Y termo de consensus e Y · Dispositivo Vivo",
+  "Shannon — F=X∧F(X=1) expand on X cofactor · Living Device": "Shannon — F=X∧F(X=1) expanda no cofator de X · Dispositivo Vivo",
+  "Quine — PI=M1∧M2 adjacent minterms merge to prime · Living Device": "Quine — PI=M1∧M2 minterms adjacentes viram primo · Dispositivo Vivo",
+  "Absorb — Y=A∨AB simplifies to A · Living Device": "Absorb — Y=A∨AB simplifica para A · Dispositivo Vivo",
+  "Distribute — Y=A∧(B∨C) factors across OR · Living Device": "Distribute — Y=A∧(B∨C) fatora sobre OR · Dispositivo Vivo",
+  "DeMorgan — Y=A'∧B' equals (A∨B)' · Living Device": "DeMorgan — Y=A'∧B' igual a (A∨B)' · Dispositivo Vivo",
+  "Dual — OR=AND∧SWAP dual swaps AND/OR and 0/1 · Living Device": "Dual — OR=AND∧SWAP dual troca AND/OR e 0/1 · Dispositivo Vivo",
+  "Unate — U=F∧MONO function monotone in the variable · Living Device": "Unate — U=F∧MONO funcao monotona na variavel · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
