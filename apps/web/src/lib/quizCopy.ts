@@ -4033,7 +4033,15 @@ const PT: Record<string, string> = {
   "path.spie": "SPIE no Dispositivo Vivo: TRAP∧SIE. Nomeie SIE previo salvo no trap.",
 
   "path.unreach": "Unreach no Dispositivo Vivo: ENC∧NREACH. Nomeie encoding nunca entrado.",
-  "path.dead_st": "Dead state no Dispositivo Vivo: IN∧STUCK. Nomeie estado sem saida.",
+
+  "path.vipt_a": "VIPT alias no Dispositivo Vivo: VTAG∧PTAG. Nomeie mesmo index pagina diferente.",
+  "path.tlb_m": "TLB miss no Dispositivo Vivo: LOOKUP∧MISS. Nomeie walk iniciando no miss.",
+  "path.pg_flt": "Page fault no Dispositivo Vivo: WALK∧BAD. Nomeie trap em PTE ruim.",
+  "path.fshare": "False share no Dispositivo Vivo: LINE∧CORE. Nomeie bounce mesma linha words diferentes.",
+  "path.fillb": "Fill buffer no Dispositivo Vivo: MISS∧SLOT. Nomeie allocate de fill entry.",
+  "path.walloc": "Write-allocate no Dispositivo Vivo: STORE∧MISS. Nomeie store miss alocando.",
+  "path.pte_g": "PTE G no Dispositivo Vivo: GLOBAL∧SFENCE. Nomeie global sobrevivendo flush ASID.",
+  "path.excl_c": "Exclusive cache no Dispositivo Vivo: L1∧L2. Nomeie ambos niveis reclamando linha.",  "path.dead_st": "Dead state no Dispositivo Vivo: IN∧STUCK. Nomeie estado sem saida.",
   "path.lock_in": "Lock-in no Dispositivo Vivo: ERR∧HOLD. Nomeie fault segurando ate reset.",
   "path.cov_arc": "Cov arc no Dispositivo Vivo: FROM∧TO. Nomeie arco de transicao coberto.",
   "path.oh_dec": "Onehot decode no Dispositivo Vivo: BIN∧EN. Nomeie binary virando one-hot.",

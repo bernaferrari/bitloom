@@ -1077,6 +1077,7 @@ try {
     "apps/web/src/lib/livingIcAxiArBurstQosContract.test.ts",
     "apps/web/src/lib/livingOrgMstatusPrivCsrContract.test.ts",
     "apps/web/src/lib/livingFsmUnreachLockCovContract.test.ts",
+    "apps/web/src/lib/livingMemViptTlbFaultContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

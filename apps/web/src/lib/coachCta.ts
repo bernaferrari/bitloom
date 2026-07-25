@@ -681,6 +681,14 @@ const EN: Record<string, string> = {
   "sf.def-x": "Build default unknown to safe · Living Device",
   "sf.min-h": "Build min Hamming adjacent codes · Living Device",
   "sf.sync-rel": "Build async reset sync release · Living Device",
+  "sf.vipt-a": "Build VIPT synonym alias · Living Device",
+  "sf.tlb-m": "Build TLB miss starts walk · Living Device",
+  "sf.pg-flt": "Build page fault on bad PTE · Living Device",
+  "sf.fshare": "Build false sharing bounce · Living Device",
+  "sf.fillb": "Build fill buffer allocate · Living Device",
+  "sf.walloc": "Build write-allocate on miss · Living Device",
+  "sf.pte-g": "Build PTE global survives flush · Living Device",
+  "sf.excl-c": "Build exclusive L1/L2 line · Living Device",
 
 };
 
@@ -1364,6 +1372,14 @@ const PT: Record<string, string> = {
   "sf.def-x": "Monte default unknown para safe · Dispositivo Vivo",
   "sf.min-h": "Monte Hamming minimo em codigos adjacentes · Dispositivo Vivo",
   "sf.sync-rel": "Monte release sync de reset async · Dispositivo Vivo",
+  "sf.vipt-a": "Monte alias synonym VIPT · Dispositivo Vivo",
+  "sf.tlb-m": "Monte TLB miss iniciando walk · Dispositivo Vivo",
+  "sf.pg-flt": "Monte page fault em PTE ruim · Dispositivo Vivo",
+  "sf.fshare": "Monte bounce de false sharing · Dispositivo Vivo",
+  "sf.fillb": "Monte allocate de fill buffer · Dispositivo Vivo",
+  "sf.walloc": "Monte write-allocate em miss · Dispositivo Vivo",
+  "sf.pte-g": "Monte PTE global sobrevivendo flush · Dispositivo Vivo",
+  "sf.excl-c": "Monte linha exclusiva L1/L2 · Dispositivo Vivo",
 
 };
 
@@ -2064,6 +2080,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.def-x": "Default unknown to safe",
   "sf.min-h": "Min Hamming adjacent codes",
   "sf.sync-rel": "Async reset sync release",
+  "sf.vipt-a": "VIPT synonym alias",
+  "sf.tlb-m": "TLB miss starts walk",
+  "sf.pg-flt": "Page fault on bad PTE",
+  "sf.fshare": "False sharing bounce",
+  "sf.fillb": "Fill buffer allocate",
+  "sf.walloc": "Write-allocate on miss",
+  "sf.pte-g": "PTE global survives flush",
+  "sf.excl-c": "Exclusive L1/L2 line",
 
 };
 
@@ -2747,6 +2771,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.def-x": "Default unknown para safe",
   "sf.min-h": "Hamming minimo em codigos adjacentes",
   "sf.sync-rel": "Release sync de reset async",
+  "sf.vipt-a": "Alias synonym VIPT",
+  "sf.tlb-m": "TLB miss inicia walk",
+  "sf.pg-flt": "Page fault em PTE ruim",
+  "sf.fshare": "Bounce de false sharing",
+  "sf.fillb": "Allocate de fill buffer",
+  "sf.walloc": "Write-allocate em miss",
+  "sf.pte-g": "PTE global sobrevive flush",
+  "sf.excl-c": "Linha exclusiva L1/L2",
 
 };
 

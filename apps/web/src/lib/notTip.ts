@@ -6814,5 +6814,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.vipt-a") {
+    return {
+      title: "VIPT synonym alias",
+      missionId,
+      goal: "ALIAS = VTAG AND PTAG",
+      place: "Same index, different page collides · Living Device",
+      truth: "Physical tag still checks · Living Device",
+      blurb: "Law: VIPT alias — same index, different page collides on Living Device.",
+    };
+  }
+  if (missionId === "sf.tlb-m") {
+    return {
+      title: "TLB miss starts walk",
+      missionId,
+      goal: "WALK = LOOKUP AND MISS",
+      place: "Lookup miss starts the walk · Living Device",
+      truth: "Hit still skips the walk · Living Device",
+      blurb: "Law: TLB miss — lookup miss starts the walk on Living Device.",
+    };
+  }
+  if (missionId === "sf.pg-flt") {
+    return {
+      title: "Page fault on bad PTE",
+      missionId,
+      goal: "FAULT = WALK AND BAD",
+      place: "Walk hits a bad PTE · Living Device",
+      truth: "Handler still runs · Living Device",
+      blurb: "Law: Page fault — walk hits a bad PTE on Living Device.",
+    };
+  }
+  if (missionId === "sf.fshare") {
+    return {
+      title: "False sharing bounce",
+      missionId,
+      goal: "BOUNCE = LINE AND CORE",
+      place: "Same line, different words bounce · Living Device",
+      truth: "Padding still helps · Living Device",
+      blurb: "Law: False share — same line, different words bounce on Living Device.",
+    };
+  }
+  if (missionId === "sf.fillb") {
+    return {
+      title: "Fill buffer allocate",
+      missionId,
+      goal: "FILL = MISS AND SLOT",
+      place: "Miss plus free slot allocates · Living Device",
+      truth: "Full still stalls · Living Device",
+      blurb: "Law: Fill buffer — miss plus free slot allocates on Living Device.",
+    };
+  }
+  if (missionId === "sf.walloc") {
+    return {
+      title: "Write-allocate on miss",
+      missionId,
+      goal: "ALLOC = STORE AND MISS",
+      place: "Store miss allocates the line · Living Device",
+      truth: "Write-no-allocate still skips · Living Device",
+      blurb: "Law: Write-allocate — store miss allocates the line on Living Device.",
+    };
+  }
+  if (missionId === "sf.pte-g") {
+    return {
+      title: "PTE global survives flush",
+      missionId,
+      goal: "KEEP = GLOBAL AND SFENCE",
+      place: "Global mappings survive ASID flush · Living Device",
+      truth: "Full fence still drops · Living Device",
+      blurb: "Law: PTE G — global mappings survive ASID flush on Living Device.",
+    };
+  }
+  if (missionId === "sf.excl-c") {
+    return {
+      title: "Exclusive L1/L2 line",
+      missionId,
+      goal: "EXCL = L1 AND L2",
+      place: "Detect when both levels claim the line · Living Device",
+      truth: "Inclusive still duplicates · Living Device",
+      blurb: "Law: Exclusive — detect when both levels claim the line on Living Device.",
+    };
+  }
+
   return null;
 }

@@ -5277,6 +5277,109 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "vipt-a") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VTAG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PTAG" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ALIAS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VIPT alias — ALIAS=VTAG∧PTAG same index different page · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  
+  
+  
+  
+  
+  if (kind === "tlb-m") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LOOKUP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MISS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WALK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TLB miss — WALK=LOOKUP∧MISS start page-table walk · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pg-flt") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WALK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BAD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FAULT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Page fault — FAULT=WALK∧BAD invalid PTE traps · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
+  if (kind === "fshare") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LINE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CORE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BOUNCE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("False share — BOUNCE=LINE∧CORE same line different words · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fillb") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SLOT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FILL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Fill buffer — FILL=MISS∧SLOT allocate fill buffer entry · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "walloc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "STORE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MISS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ALLOC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Write allocate — ALLOC=STORE∧MISS miss allocates on store · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pte-g") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "GLOBAL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SFENCE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "KEEP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PTE G — KEEP=GLOBAL∧SFENCE global survives ASID flush · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "excl-c") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "L1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "L2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EXCL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Exclusive cache — EXCL=L1∧L2 line not in both levels · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

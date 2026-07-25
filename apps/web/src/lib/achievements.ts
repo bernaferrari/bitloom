@@ -1211,6 +1211,22 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.min-h":
     case "sf.sync-rel":
       return ["fsm_pulse", "both_agree"];
+    case "sf.pte-r":
+    case "sf.pte-w":
+    case "sf.pte-x":
+    case "sf.pte-a":
+    case "sf.pte-d":
+      return ["layer_walker", "both_agree"];
+
+    case "sf.vipt-a":
+    case "sf.tlb-m":
+    case "sf.pg-flt":
+    case "sf.fshare":
+    case "sf.fillb":
+    case "sf.walloc":
+    case "sf.pte-g":
+    case "sf.excl-c":
+      return ["layer_walker", "both_agree"];
 default:
       return [];
   }

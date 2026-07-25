@@ -532,6 +532,14 @@ const KNOWN = [
   "def-x",
   "min-h",
   "sync-rel",
+  "vipt-a",
+  "tlb-m",
+  "pg-flt",
+  "fshare",
+  "fillb",
+  "walloc",
+  "pte-g",
+  "excl-c",
   "blank",
 ] as const;
 
@@ -539,6 +547,21 @@ export type MissionStarterSeed = (typeof KNOWN)[number] | StarterSpec["seed"];
 
 /** Id suffix → starter seed when mission.seed is absent. */
 const ALIAS: Record<string, MissionStarterSeed> = {
+  "fshare": "fshare",
+  "fillb": "fillb",
+  "walloc": "walloc",
+  "pte-g": "pte-g",
+  "excl-c": "excl-c",
+
+  "vipt-a": "vipt-a",
+  "pte-r": "pte-r",
+  "pte-w": "pte-w",
+  "pte-x": "pte-x",
+  "pte-a": "pte-a",
+  "pte-d": "pte-d",
+  "tlb-m": "tlb-m",
+  "pg-flt": "pg-flt",
+
   "sync-rel": "sync-rel",
   "unreach": "unreach",
   "dead-st": "dead-st",

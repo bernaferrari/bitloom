@@ -796,7 +796,15 @@ const PT: Record<string, string> = {
   "Onehot decode — OH=BIN∧EN binary decodes one-hot · Living Device": "Onehot decode — OH=BIN∧EN binary decodifica one-hot · Dispositivo Vivo",
   "Default X — GO=UNK∧SAFE unknown maps to safe · Living Device": "Default X — GO=UNK∧SAFE unknown mapeia para safe · Dispositivo Vivo",
   "Min Hamming — D1=A∧B adjacent codes differ by one · Living Device": "Min Hamming — D1=A∧B codigos adjacentes diferem por um · Dispositivo Vivo",
-  "Sync release — SYNC=ASYNC∧CLK reset releases on clock · Living Device": "Sync release — SYNC=ASYNC∧CLK reset libera no clock · Dispositivo Vivo"
+  "Sync release — SYNC=ASYNC∧CLK reset releases on clock · Living Device": "Sync release — SYNC=ASYNC∧CLK reset libera no clock · Dispositivo Vivo",
+  "VIPT alias — ALIAS=VTAG∧PTAG same index different page · Living Device": "VIPT alias — ALIAS=VTAG∧PTAG mesmo index pagina diferente · Dispositivo Vivo",
+  "TLB miss — WALK=LOOKUP∧MISS start page-table walk · Living Device": "TLB miss — WALK=LOOKUP∧MISS inicia page-table walk · Dispositivo Vivo",
+  "Page fault — FAULT=WALK∧BAD invalid PTE traps · Living Device": "Page fault — FAULT=WALK∧BAD PTE invalida trap · Dispositivo Vivo",
+  "False share — BOUNCE=LINE∧CORE same line different words · Living Device": "False share — BOUNCE=LINE∧CORE mesma linha words diferentes · Dispositivo Vivo",
+  "Fill buffer — FILL=MISS∧SLOT allocate fill buffer entry · Living Device": "Fill buffer — FILL=MISS∧SLOT aloca entrada de fill buffer · Dispositivo Vivo",
+  "Write allocate — ALLOC=STORE∧MISS miss allocates on store · Living Device": "Write allocate — ALLOC=STORE∧MISS miss aloca em store · Dispositivo Vivo",
+  "PTE G — KEEP=GLOBAL∧SFENCE global survives ASID flush · Living Device": "PTE G — KEEP=GLOBAL∧SFENCE global sobrevive flush ASID · Dispositivo Vivo",
+  "Exclusive cache — EXCL=L1∧L2 line not in both levels · Living Device": "Exclusive cache — EXCL=L1∧L2 linha nao nos dois niveis · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
