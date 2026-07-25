@@ -75,7 +75,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     id: "sequential",
     index: 2,
     title: "Sequential & timing",
-    blurb: "State, edges, counters, UART sample, timing contracts. Living Device still shows the clocks and lamps Mealy/Moore elective deepens FSM output timing on Living Device Hazard electives stay optional on Living Device Tri-state/open-drain bus electives stay on structure stage on Living Device.",
+    blurb: "State, edges, counters, UART sample, timing contracts. Living Device still shows the clocks and lamps Mealy/Moore elective deepens FSM output timing on Living Device Hazard electives stay optional on Living Device Tri-state/open-drain bus electives stay on structure stage on Living Device Post-cert Gate-2 path transfer stays optional depth after sequential honesty on Living Device.",
     narrative: "Lab 2 — Time on Living Device in four MIT beats: (1) count/encode — 2-bit→4-bit→Gray→one-hot ring; (2) edges & FSMs — rise detect, traffic, mutex SAFE, Mealy-10; (3) memory cells & timing — SR latch, JK, capture window, setup/hold desk; (4) CDC & off-chip — two-flop sync, metastability desk, UART sample shift. Clock is the contract lamps obey — finish a beat before rushing the boss Earlier CMOS atoms stay inspectable in sealed guts; hazard desks remain optional closed-tool depth on Living Device Bus electives stay on structure stage; Living Device lamps still decide Branch-predict elective opens with pipeline pressure on Living Device.",
     labPath: ["sf.counter2", "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.meta-sync", "sf.uart-shift"],
     bossId: "sf.uart-shift",
