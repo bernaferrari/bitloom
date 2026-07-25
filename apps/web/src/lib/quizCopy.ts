@@ -4293,7 +4293,25 @@ const PT: Record<string, string> = {
   "path.cache_write_policy": "Write-through / write-back de cache no Dispositivo Vivo: qual atualiza memória a cada store, qual precisa de dirty bit, e o que write-allocate ainda faz num miss?",
   "path.tlb_miss_page_walk": "TLB miss / page walk no Dispositivo Vivo: o que o hardware faz num miss antes do acesso aos dados, e o que um page fault ainda entrega ao software?",
   "path.ps2_keyboard_scan": "Scan de teclado PS/2 no Dispositivo Vivo: como clock/data open-drain emolduram scan codes, e o que o host puxando clock low ainda faz para inibir o device?",
-  "path.assembler_pseudo_ops": "Pseudo-ops de assembler no Dispositivo Vivo: como li/la expandem em instruções reais, e o que o assembler ainda não corrige sem o linker?"
+  "path.assembler_pseudo_ops": "Pseudo-ops de assembler no Dispositivo Vivo: como li/la expandem em instruções reais, e o que o assembler ainda não corrige sem o linker?",
+  "path.mealy_vs_moore": "Mealy vs Moore no Dispositivo Vivo: quais saídas dependem dos inputs agora, quais só do estado, e como isso ainda muda o timing de glitches de saída?",
+  "path.edge_detector_enable": "Detector de borda / clock enable no Dispositivo Vivo: como um pulso marca rising edge sem um segundo domínio de clock, e o que clock-enable ainda faz versus gating da clock tree?",
+  "path.gray_johnson_counter": "Contador Gray / Johnson / ring no Dispositivo Vivo: qual código flipa um bit por passo, como é a sequência Johnson twisted-ring, e quando um ring ainda gasta flops para timing one-hot?",
+  "path.magnitude_comparator": "Comparador de magnitude no Dispositivo Vivo: como A>B / A=B / A<B cascateiam do MSB, e o que ainda difere de um subtrator com flags?",
+  "path.priority_encoder_tree": "Priority encoder no Dispositivo Vivo: qual input vence quando vários estão high, como uma árvore ainda reduz delay, e o que um valid bit ainda significa quando todos os inputs são zero?",
+  "path.noise_margin_vih_vil": "Noise margin / VIH/VIL no Dispositivo Vivo: o que são NMH e NML a partir de VOH/VIH e VOL/VIL, e por que um nível lógico válido ainda precisa de margem contra coupling noise?",
+  "path.fanout_drive_strength": "Fanout / drive strength no Dispositivo Vivo: por que um gate não dirige loads ilimitados, como drivers mais fortes ainda custam área e energia de short-circuit, e o que uma buffer tree ainda corrige?",
+  "path.pull_open_drain_schmitt": "Pull-up / open-drain / Schmitt no Dispositivo Vivo: quando um resistor define o nível high, como open-drain wired-OR ainda precisa de pull, e o que histerese ainda faz em bordas lentas?",
+  "path.req_ack_handshake": "Handshake req/ack no Dispositivo Vivo: o que um handshake 4-phase garante, como um protocolo 2-phase por transição ainda transfere dados, e quando backpressure ainda trava o producer?",
+  "path.async_fifo_pointers": "Ponteiros de async FIFO no Dispositivo Vivo: por que ponteiros Gray cruzam domínios de clock, o que full/empty ainda compara, e como um sync de dois flops ainda protege os bits do ponteiro?",
+  "path.timing_diagram_setup_hold": "Diagrama de timing setup/hold no Dispositivo Vivo: como ler janelas de data valid contra uma borda de clock, onde setup é medido antes da borda, e onde hold ainda fica depois?",
+  "path.xtal_watchdog_clock": "Crystal / watchdog no Dispositivo Vivo: por que um oscilador de quartz precisa de amp Pierce e load caps, e o que um watchdog timer ainda faz se o firmware trava?",
+  "path.endian_alignment": "Endianness / alignment no Dispositivo Vivo: qual byte de uma word multi-byte fica no endereço mais baixo, e o que um alignment fault ainda significa para loads unaligned?",
+  "path.dma_privilege_trap": "DMA / privilege / trap no Dispositivo Vivo: como DMA move blocos sem a CPU por word, o que user vs machine mode ainda restringe, e como um syscall trap ainda entra no kernel?",
+  "path.booth_multiply_basics": "Booth multiply no Dispositivo Vivo: como a recodificação examina pares de bits para pular runs de 0/1, e o que ainda resta versus um multiplicador array shift-add simples?",
+  "path.ieee754_float_basics": "Bases IEEE-754 no Dispositivo Vivo: o que significam os campos sign/exponent/mantissa, como o bias codifica o expoente, e o que NaN vs infinity ainda sinalizam?",
+  "path.barrel_shifter_rotate": "Barrel shifter / rotate no Dispositivo Vivo: como uma árvore de mux em profundidade log desloca qualquer quantidade em um ciclo, e o que rotate ainda difere de shift lógico/aritmético?",
+  "path.restoring_divide_basics": "Divisão restoring no Dispositivo Vivo: como subtract-and-restore monta um bit de quociente por passo, e o que non-restoring ainda muda no ciclo de correção?"
 };
 
 export function quizPromptCopy(
