@@ -327,6 +327,15 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.retain-en": {"prompt": "Retention: o que SAVE significa, por que VRET tem que ficar up, e como balloon latches ainda guardam bits no Dispositivo Vivo?", "hint": "HOLD = SAVE AND VRET · Dispositivo Vivo."},
   "sf.schmitt-t": {"prompt": "Schmitt: o que histerese faz, por que HI importa, e onde botoes ainda preferem entradas Schmitt no Dispositivo Vivo?", "hint": "OUT = IN AND HI · Dispositivo Vivo."},
   "sf.csr-we": {"prompt": "Write CSR: o que decode CSR significa, por que WE ainda qualifica, e como CSRs com side-effect ainda trapam ops ilegais no Dispositivo Vivo?", "hint": "WOK = CSR AND WE · Dispositivo Vivo."},
+  "sf.mret-pc": {"prompt": "MRET: o que MEPC guardava, quando e restaurado, e como privilegio ainda cai no Dispositivo Vivo?", "hint": "AND de cada bit MEPC com MRET · Dispositivo Vivo."},
+  "sf.mie-bit": {"prompt": "MIE: onde vive, como difere de bits mie por causa, e por que handlers ainda limpam MIE na entrada no Dispositivo Vivo?", "hint": "TAKE = MIE AND IRQ · Dispositivo Vivo."},
+  "sf.mepc-sv": {"prompt": "Save MEPC: quando o PC e escrito, o que MRET depois le, e como epc[0] comprimido ainda importa no Dispositivo Vivo?", "hint": "EPC = TRAP AND PC · Dispositivo Vivo."},
+  "sf.i2c-ack": {"prompt": "ACK I2C: quem dirige SDA, quando ADDR bate, e como NACK ainda termina a transferencia no Dispositivo Vivo?", "hint": "ACK = ADDR AND SLV · Dispositivo Vivo."},
+  "sf.apb-psel": {"prompt": "APB: o que PSEL vs PENABLE significam, quando a transferencia dispara, e como wait states ainda esticam ACCESS no Dispositivo Vivo?", "hint": "XFER = PSEL AND PEN · Dispositivo Vivo."},
+  "sf.uart-st": {"prompt": "Start UART: o que IDLE significa, por que RX caindo inicia o frame, e como baud ainda amostra no meio do bit no Dispositivo Vivo?", "hint": "START = IDLE AND NOT RX · Dispositivo Vivo."},
+  "sf.sra2": {"prompt": "SRA vs SRL: o que preenche o MSB, por que divisao signed precisa, e onde immediates ainda usam srai no Dispositivo Vivo?", "hint": "Mux passa vs {A1,A1} · Dispositivo Vivo."},
+  "sf.mesi-e": {"prompt": "MESI E: o que UNIQ significa, como E difere de S/M, e por que write local depois ainda sobe para M no Dispositivo Vivo?", "hint": "E = FILL AND UNIQ · Dispositivo Vivo."},
+
 
 
 

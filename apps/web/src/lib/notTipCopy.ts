@@ -2206,6 +2206,63 @@ const PT: Record<string, TipFields> = {
     truth: "CSRs com side-effect trapam ops ilegais · Dispositivo Vivo",
     blurb: "Lei: write CSR — decode encontra enable no Dispositivo Vivo.",
   },
+  "sf.mret-pc": {
+    title: "Restore PC de MRET",
+    goal: "AND de cada bit MEPC com MRET",
+    place: "Volte pelo MEPC · Dispositivo Vivo",
+    truth: "Privilegio cai no return · Dispositivo Vivo",
+    blurb: "Lei: MRET — volte pelo MEPC no Dispositivo Vivo.",
+  },
+  "sf.mie-bit": {
+    title: "Gate global MIE",
+    goal: "TAKE = MIE AND IRQ",
+    place: "Chave mestre de interrupt · Dispositivo Vivo",
+    truth: "Handlers limpam MIE na entrada · Dispositivo Vivo",
+    blurb: "Lei: MIE — chave mestre de interrupt no Dispositivo Vivo.",
+  },
+  "sf.mepc-sv": {
+    title: "Captura MEPC",
+    goal: "EPC = TRAP AND PC",
+    place: "Lembre onde retomar · Dispositivo Vivo",
+    truth: "MRET depois le isso · Dispositivo Vivo",
+    blurb: "Lei: MEPC — lembre onde retomar no Dispositivo Vivo.",
+  },
+  "sf.i2c-ack": {
+    title: "ACK de slave I2C",
+    goal: "ACK = ADDR AND SLV",
+    place: "Slave matched puxa SDA · Dispositivo Vivo",
+    truth: "NACK termina a transferencia · Dispositivo Vivo",
+    blurb: "Lei: ACK I2C — slave matched puxa SDA no Dispositivo Vivo.",
+  },
+  "sf.apb-psel": {
+    title: "Fase de acesso APB",
+    goal: "XFER = PSEL AND PEN",
+    place: "Select depois enable · Dispositivo Vivo",
+    truth: "Wait states esticam ACCESS · Dispositivo Vivo",
+    blurb: "Lei: xfer APB — select depois enable no Dispositivo Vivo.",
+  },
+  "sf.uart-st": {
+    title: "Detect start UART",
+    goal: "START = IDLE AND NOT RX",
+    place: "Linha idle cai no frame · Dispositivo Vivo",
+    truth: "Baud amostra no meio do bit · Dispositivo Vivo",
+    blurb: "Lei: start UART — linha idle cai no frame no Dispositivo Vivo.",
+  },
+  "sf.sra2": {
+    title: "Shift right aritmetico",
+    goal: "Mux passa vs {A1,A1}",
+    place: "Deslize right, sinal entra · Dispositivo Vivo",
+    truth: "Divisao signed precisa disso · Dispositivo Vivo",
+    blurb: "Lei: SRA — deslize right, sinal entra no Dispositivo Vivo.",
+  },
+  "sf.mesi-e": {
+    title: "MESI entra Exclusive",
+    goal: "E = FILL AND UNIQ",
+    place: "Ownership limpo e unico · Dispositivo Vivo",
+    truth: "Write local sobe para M · Dispositivo Vivo",
+    blurb: "Lei: MESI E — ownership limpo e unico no Dispositivo Vivo.",
+  },
+
 
 
 

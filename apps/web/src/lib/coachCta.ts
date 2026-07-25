@@ -314,6 +314,14 @@ const EN: Record<string, string> = {
   "sf.retain-en": "Build retention hold · Living Device",
   "sf.schmitt-t": "Build Schmitt clean · Living Device",
   "sf.csr-we": "Build CSR write enable · Living Device",
+  "sf.mret-pc": "Build MRET restore PC · Living Device",
+  "sf.mie-bit": "Build MIE gate · Living Device",
+  "sf.mepc-sv": "Build MEPC capture · Living Device",
+  "sf.i2c-ack": "Build I2C ACK · Living Device",
+  "sf.apb-psel": "Build APB access · Living Device",
+  "sf.uart-st": "Build UART start · Living Device",
+  "sf.sra2": "Build SRA · Living Device",
+  "sf.mesi-e": "Build MESI Exclusive · Living Device",
 
 };
 
@@ -630,6 +638,14 @@ const PT: Record<string, string> = {
   "sf.retain-en": "Monte hold de retention · Dispositivo Vivo",
   "sf.schmitt-t": "Monte limpeza Schmitt · Dispositivo Vivo",
   "sf.csr-we": "Monte enable de write CSR · Dispositivo Vivo",
+  "sf.mret-pc": "Monte restore PC de MRET · Dispositivo Vivo",
+  "sf.mie-bit": "Monte gate MIE · Dispositivo Vivo",
+  "sf.mepc-sv": "Monte captura MEPC · Dispositivo Vivo",
+  "sf.i2c-ack": "Monte ACK I2C · Dispositivo Vivo",
+  "sf.apb-psel": "Monte acesso APB · Dispositivo Vivo",
+  "sf.uart-st": "Monte start UART · Dispositivo Vivo",
+  "sf.sra2": "Monte SRA · Dispositivo Vivo",
+  "sf.mesi-e": "Monte MESI Exclusive · Dispositivo Vivo",
 
 };
 
@@ -963,6 +979,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.retain-en": "Retention hold enable",
   "sf.schmitt-t": "Schmitt threshold clean",
   "sf.csr-we": "CSR write enable",
+  "sf.mret-pc": "MRET restore PC",
+  "sf.mie-bit": "Global MIE gate",
+  "sf.mepc-sv": "MEPC capture",
+  "sf.i2c-ack": "I2C slave ACK",
+  "sf.apb-psel": "APB access phase",
+  "sf.uart-st": "UART start detect",
+  "sf.sra2": "Arithmetic shift right",
+  "sf.mesi-e": "MESI enter Exclusive",
 
 };
 
@@ -1279,6 +1303,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.retain-en": "Enable de hold de retention",
   "sf.schmitt-t": "Limpeza de limiar Schmitt",
   "sf.csr-we": "Enable de write CSR",
+  "sf.mret-pc": "Restore PC de MRET",
+  "sf.mie-bit": "Gate global MIE",
+  "sf.mepc-sv": "Captura MEPC",
+  "sf.i2c-ack": "ACK de slave I2C",
+  "sf.apb-psel": "Fase de acesso APB",
+  "sf.uart-st": "Detect start UART",
+  "sf.sra2": "Shift right aritmetico",
+  "sf.mesi-e": "MESI entra Exclusive",
 
 };
 

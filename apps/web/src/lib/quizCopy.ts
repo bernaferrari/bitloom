@@ -4008,7 +4008,15 @@ const PT: Record<string, string> = {
   "path.clk_gate": "Clock gate no Dispositivo Vivo: GCLK=CLK∧EN. Nomeie risco de glitch vs latch EN.",
   "path.retain_en": "Retention no Dispositivo Vivo: HOLD=SAVE∧VRET. Nomeie keep no rail de sleep.",
   "path.schmitt_t": "Schmitt no Dispositivo Vivo: OUT=IN∧HI. Nomeie borda limpa por histerese.",
-  "path.csr_we": "Write CSR no Dispositivo Vivo: WOK=CSR∧WE. Nomeie trap de side-effect privilegiado."
+  "path.csr_we": "Write CSR no Dispositivo Vivo: WOK=CSR∧WE. Nomeie trap de side-effect privilegiado.",
+  "path.mret_pc": "MRET no Dispositivo Vivo: next PC de MEPC. Nomeie queda de privilegio no return.",
+  "path.mie_bit": "MIE no Dispositivo Vivo: TAKE=MIE∧IRQ. Nomeie enables globais vs por causa.",
+  "path.mepc_sv": "Save MEPC no Dispositivo Vivo: EPC←PC no TRAP. Nomeie leitura posterior no MRET.",
+  "path.i2c_ack": "ACK I2C no Dispositivo Vivo: ADDR∧SLV. Nomeie pull open-drain de SDA.",
+  "path.apb_psel": "Xfer APB no Dispositivo Vivo: PSEL∧PENABLE. Nomeie SETUP vs ACCESS.",
+  "path.uart_st": "Start UART no Dispositivo Vivo: IDLE∧¬RX. Nomeie amostra baud no meio do bit.",
+  "path.sra2": "SRA no Dispositivo Vivo: shift right com fill de sinal. Nomeie SRA vs SRL.",
+  "path.mesi_e": "MESI E no Dispositivo Vivo: FILL∧UNIQ. Nomeie caminho de upgrade para M."
 };
 
 

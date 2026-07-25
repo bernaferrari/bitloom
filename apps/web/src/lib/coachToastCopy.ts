@@ -428,7 +428,15 @@ const PT: Record<string, string> = {
   "Clock gate — GCLK=CLK∧EN (AND gate; prefer EN flop) · Living Device": "Clock gate — GCLK=CLK∧EN (porta AND; prefira flop EN) · Dispositivo Vivo",
   "Retention — HOLD=SAVE∧VRET keep state in sleep · Living Device": "Retention — HOLD=SAVE∧VRET guarda estado no sleep · Dispositivo Vivo",
   "Schmitt — OUT follows clean HI threshold (toy) · Living Device": "Schmitt — OUT segue limiar HI limpo (toy) · Dispositivo Vivo",
-  "CSR write — WOK=CSR∧WE privileged write enable · Living Device": "Write CSR — WOK=CSR∧WE enable de write privilegiado · Dispositivo Vivo"
+  "CSR write — WOK=CSR∧WE privileged write enable · Living Device": "Write CSR — WOK=CSR∧WE enable de write privilegiado · Dispositivo Vivo",
+  "MRET — when MRET, next PC = MEPC else 0 (toy) · Living Device": "MRET — quando MRET, next PC = MEPC senao 0 (toy) · Dispositivo Vivo",
+  "MIE gate — TAKE=MIE∧IRQ global interrupt enable · Living Device": "Gate MIE — TAKE=MIE∧IRQ enable global de interrupt · Dispositivo Vivo",
+  "MEPC save — EPC=PC when TRAP (capture return PC) · Living Device": "Save MEPC — EPC=PC quando TRAP (captura PC de retorno) · Dispositivo Vivo",
+  "I2C ACK — ACK=ADDR∧SLV slave pulls SDA · Living Device": "ACK I2C — ACK=ADDR∧SLV slave puxa SDA · Dispositivo Vivo",
+  "APB xfer — XFER=PSEL∧PENABLE access phase · Living Device": "Xfer APB — XFER=PSEL∧PENABLE fase de acesso · Dispositivo Vivo",
+  "UART start — START=IDLE∧¬RX falling into frame · Living Device": "Start UART — START=IDLE∧¬RX caindo no frame · Dispositivo Vivo",
+  "SRA — SH=1 → {A1,A1} sign fill; else pass · Living Device": "SRA — SH=1 → {A1,A1} fill de sinal; senao passa · Dispositivo Vivo",
+  "MESI E — E=FILL∧UNIQ clean unique install · Living Device": "MESI E — E=FILL∧UNIQ install limpo unico · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

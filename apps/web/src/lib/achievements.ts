@@ -686,6 +686,20 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["bus_discipline"];
     case "sf.csr-we":
       return ["datapath_cartographer"];
+
+    case "sf.mret-pc":
+    case "sf.mie-bit":
+    case "sf.mepc-sv":
+      return ["datapath_cartographer"];
+    case "sf.i2c-ack":
+    case "sf.apb-psel":
+      return ["handshake_pro"];
+    case "sf.uart-st":
+      return ["uart_shifter"];
+    case "sf.sra2":
+      return ["shift_muxer"];
+    case "sf.mesi-e":
+      return ["cache_sense"];
 default:
       return [];
   }

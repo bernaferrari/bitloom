@@ -1031,6 +1031,7 @@ try {
     "apps/web/src/lib/livingAxiMesiTlbMmioFanoutContract.test.ts",
     "apps/web/src/lib/livingGrayShiftPredBtbEccContract.test.ts",
     "apps/web/src/lib/livingNocSpiJohnsonCmosCsrContract.test.ts",
+    "apps/web/src/lib/livingMretMieBusSraMesiContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

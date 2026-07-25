@@ -6974,7 +6974,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.noc_route",
     prompt: "NoC route on Living Device: GO=MATCH∧V. Name credit free after turn.",
@@ -6982,7 +6982,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.spi_fire",
     prompt: "SPI shift on Living Device: ¬CSn∧SCK. Name multi-slave SCK share.",
@@ -6990,7 +6990,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.johnson3",
     prompt: "Johnson ring on Living Device: N0=¬Q1,N1=Q0. Name twisted feedback cycle.",
@@ -6998,7 +6998,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.series_n",
     prompt: "Series nMOS on Living Device: PD=A∧B. Name NAND stack slowdown.",
@@ -7006,7 +7006,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.clk_gate",
     prompt: "Clock gate on Living Device: GCLK=CLK∧EN. Name glitch risk vs latch EN.",
@@ -7014,7 +7014,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.retain_en",
     prompt: "Retention on Living Device: HOLD=SAVE∧VRET. Name sleep rail keep.",
@@ -7022,7 +7022,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.schmitt_t",
     prompt: "Schmitt on Living Device: OUT=IN∧HI. Name hysteresis clean edge.",
@@ -7030,11 +7030,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.csr_we",
     prompt: "CSR write on Living Device: WOK=CSR∧WE. Name privileged side-effect trap.",
     keyPhrases: ["csr", "write", "enable", "opcode", "privilege", "side effect", "trap"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.mret_pc",
+    prompt: "MRET on Living Device: next PC from MEPC. Name privilege drop on return.",
+    keyPhrases: ["mret", "mepc", "trap", "return", "pc", "privilege", "restore"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.mie_bit",
+    prompt: "MIE on Living Device: TAKE=MIE∧IRQ. Name global vs per-cause enables.",
+    keyPhrases: ["mie", "mstatus", "interrupt", "enable", "global", "irq", "trap"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.mepc_sv",
+    prompt: "MEPC save on Living Device: EPC←PC on TRAP. Name later MRET read.",
+    keyPhrases: ["mepc", "trap", "capture", "pc", "exception", "save", "return"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.i2c_ack",
+    prompt: "I2C ACK on Living Device: ADDR∧SLV. Name SDA open-drain pull.",
+    keyPhrases: ["i2c", "ack", "sda", "address", "slave", "nack", "open-drain"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.apb_psel",
+    prompt: "APB xfer on Living Device: PSEL∧PENABLE. Name SETUP vs ACCESS.",
+    keyPhrases: ["apb", "psel", "penable", "access", "setup", "peripheral", "transfer"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.uart_st",
+    prompt: "UART start on Living Device: IDLE∧¬RX. Name baud mid-bit sample.",
+    keyPhrases: ["uart", "start", "idle", "rx", "falling", "frame", "baud"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.sra2",
+    prompt: "SRA on Living Device: sign-fill right shift. Name SRA vs SRL.",
+    keyPhrases: ["sra", "shift right", "sign", "msb", "signed", "srl", "arithmetic"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.mesi_e",
+    prompt: "MESI E on Living Device: FILL∧UNIQ. Name upgrade path to M.",
+    keyPhrases: ["mesi", "exclusive", "unique", "fill", "clean", "shared", "modified"],
     minPhrases: 3,
     difficulty: 2,
   }

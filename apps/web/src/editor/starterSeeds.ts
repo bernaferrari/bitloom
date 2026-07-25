@@ -801,6 +801,107 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "mret-pc") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "EPC0" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 240 }, { label: "EPC1" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 340 }, { label: "MRET" });
+    placeComponent(binding, "C-LED", { x: 660, y: 140 }, { label: "N0" });
+    placeComponent(binding, "C-LED", { x: 660, y: 280 }, { label: "N1" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MRET — when MRET, next PC = MEPC else 0 (toy) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mie-bit") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MIE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IRQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MIE gate — TAKE=MIE∧IRQ global interrupt enable · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mepc-sv") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TRAP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EPC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MEPC save — EPC=PC when TRAP (capture return PC) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "i2c-ack") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ADDR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SLV" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ACK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("I2C ACK — ACK=ADDR∧SLV slave pulls SDA · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "apb-psel") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PSEL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PEN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "XFER" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("APB xfer — XFER=PSEL∧PENABLE access phase · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "uart-st") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RX" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IDLE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "START" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("UART start — START=IDLE∧¬RX falling into frame · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sra2") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "A0" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 240 }, { label: "A1" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 340 }, { label: "SH" });
+    placeComponent(binding, "C-LED", { x: 660, y: 160 }, { label: "Y0" });
+    placeComponent(binding, "C-LED", { x: 660, y: 280 }, { label: "Y1" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SRA — SH=1 → {A1,A1} sign fill; else pass · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-MUX2");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mesi-e") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FILL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "UNIQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "E" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MESI E — E=FILL∧UNIQ clean unique install · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

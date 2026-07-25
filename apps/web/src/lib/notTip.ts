@@ -3097,5 +3097,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.mret-pc") {
+    return {
+      title: "MRET restore PC",
+      missionId,
+      goal: "AND each MEPC bit with MRET",
+      place: "Jump back through MEPC · Living Device",
+      truth: "Privilege drops on return · Living Device",
+      blurb: "Law: MRET — jump back through MEPC on Living Device.",
+    };
+  }
+  if (missionId === "sf.mie-bit") {
+    return {
+      title: "Global MIE gate",
+      missionId,
+      goal: "TAKE = MIE AND IRQ",
+      place: "Master interrupt key · Living Device",
+      truth: "Handlers clear MIE on entry · Living Device",
+      blurb: "Law: MIE — master interrupt key on Living Device.",
+    };
+  }
+  if (missionId === "sf.mepc-sv") {
+    return {
+      title: "MEPC capture",
+      missionId,
+      goal: "EPC = TRAP AND PC",
+      place: "Remember where to resume · Living Device",
+      truth: "MRET later reads it · Living Device",
+      blurb: "Law: MEPC — remember where to resume on Living Device.",
+    };
+  }
+  if (missionId === "sf.i2c-ack") {
+    return {
+      title: "I2C slave ACK",
+      missionId,
+      goal: "ACK = ADDR AND SLV",
+      place: "Matched slave pulls SDA · Living Device",
+      truth: "NACK ends the transfer · Living Device",
+      blurb: "Law: I2C ACK — matched slave pulls SDA on Living Device.",
+    };
+  }
+  if (missionId === "sf.apb-psel") {
+    return {
+      title: "APB access phase",
+      missionId,
+      goal: "XFER = PSEL AND PEN",
+      place: "Select then enable · Living Device",
+      truth: "Wait states stretch ACCESS · Living Device",
+      blurb: "Law: APB xfer — select then enable on Living Device.",
+    };
+  }
+  if (missionId === "sf.uart-st") {
+    return {
+      title: "UART start detect",
+      missionId,
+      goal: "START = IDLE AND NOT RX",
+      place: "Idle line falls into the frame · Living Device",
+      truth: "Baud samples mid-bit · Living Device",
+      blurb: "Law: UART start — idle line falls into the frame on Living Device.",
+    };
+  }
+  if (missionId === "sf.sra2") {
+    return {
+      title: "Arithmetic shift right",
+      missionId,
+      goal: "Mux pass vs {A1,A1}",
+      place: "Slide right, sign enters · Living Device",
+      truth: "Signed divide needs it · Living Device",
+      blurb: "Law: SRA — slide right, sign enters on Living Device.",
+    };
+  }
+  if (missionId === "sf.mesi-e") {
+    return {
+      title: "MESI enter Exclusive",
+      missionId,
+      goal: "E = FILL AND UNIQ",
+      place: "Unique clean ownership · Living Device",
+      truth: "Local write upgrades to M · Living Device",
+      blurb: "Law: MESI E — unique clean ownership on Living Device.",
+    };
+  }
+
   return null;
 }
