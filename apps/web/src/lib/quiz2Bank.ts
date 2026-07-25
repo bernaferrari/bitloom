@@ -5733,13 +5733,51 @@ export function timedGate2PathExam(n = 20, seed = 1): QuizItem[] {
 }
 
 export function generatePathQuiz(seed: number, n = 6): QuizItem[] {
-  const rnd = mulberry32(seed);
-  const pool = [...PATH_POOL];
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1));
-    [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+  const rnd = mulberry32(seed >>> 0);
+  const target = Math.min(Math.max(1, n), PATH_POOL.length);
+  const shuffle = <T,>(arr: T[]): T[] => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [a[i], a[j]] = [a[j]!, a[i]!];
+    }
+    return a;
+  };
+  // Domain-round-robin so advanced computer_org/microarch depth cannot drown fundamentals
+  // when PATH_POOL is large (MIT transfer still available via full catalog + timed exam).
+  const byDom = new Map<string, (typeof PATH_POOL)[number][]>();
+  for (const p of shuffle(PATH_POOL)) {
+    const arr = byDom.get(p.domainId) ?? [];
+    arr.push(p);
+    byDom.set(p.domainId, arr);
   }
-  return pool.slice(0, n).map((p, i) => ({ ...p, id: `path.${seed}.${i}` }));
+  const domains = shuffle([...byDom.keys()]);
+  const picked: (typeof PATH_POOL)[number][] = [];
+  const used = new Set<string>();
+  let guard = 0;
+  while (picked.length < target && guard < target * domains.length + 16) {
+    let progress = false;
+    for (const d of domains) {
+      if (picked.length >= target) break;
+      const arr = byDom.get(d) ?? [];
+      const next = arr.find((x) => !used.has(x.bankId));
+      if (!next) continue;
+      used.add(next.bankId);
+      picked.push(next);
+      progress = true;
+    }
+    if (!progress) break;
+    guard++;
+  }
+  if (picked.length < target) {
+    for (const p of shuffle(PATH_POOL)) {
+      if (picked.length >= target) break;
+      if (used.has(p.bankId)) continue;
+      used.add(p.bankId);
+      picked.push(p);
+    }
+  }
+  return shuffle(picked).map((p, i) => ({ ...p, id: `path.${seed}.${i}` }));
 }
 
 export function pathQuizBankIds(): string[] {
