@@ -823,6 +823,19 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.lfsr-t":
     case "sf.hold-x":
       return ["ring_master"];
+
+    case "sf.pmp-en":
+    case "sf.mtcmp":
+      return ["datapath_cartographer"];
+    case "sf.asid-t":
+    case "sf.way-pr":
+      return ["cache_sense"];
+    case "sf.dir-ow":
+    case "sf.msip":
+    case "sf.plic-c":
+      return ["bus_discipline"];
+    case "sf.sat-ad":
+      return ["adder_chain"];
 default:
       return [];
   }

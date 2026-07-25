@@ -1783,6 +1783,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "pmp-en") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MATCH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PMP — HIT=MATCH∧EN region armed and address hits · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "asid-t") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TAG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ASID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ASID tag — HIT=TAG∧ASID VPN and address-space both match · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "way-pr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PRED" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "V" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WAY" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Way pred — WAY=PRED∧V predicted way only if valid · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dir-ow") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FREE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OWN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Dir own — OWN=REQ∧FREE directory grants exclusive · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mtcmp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "GE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "IRQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("mtimecmp — IRQ=GE∧EN mtime past compare while armed · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "msip") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MSIP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MIE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "IRQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MSIP — IRQ=MSIP∧MIE software IPI bit unmasked · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "plic-c") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PEND" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CLAIM" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PLIC claim — CLAIM=PEND∧EN highest enabled pending · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sat-ad") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "COUT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SIGN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SAT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Sat add — SAT=COUT∨SIGN clamp on overflow/underflow · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

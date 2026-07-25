@@ -508,7 +508,15 @@ const PT: Record<string, string> = {
   "Static-0 cover — F=T1∧T2 overlap kills 0-hazard glitch · Living Device": "Cover static-0 — F=T1∧T2 overlap mata glitch 0-hazard · Dispositivo Vivo",
   "CRC nibble — FB=DIN⊕TAP poly feedback bit · Living Device": "Nibble CRC — FB=DIN⊕TAP bit de feedback do poly · Dispositivo Vivo",
   "LFSR tap — TAP=Q0⊕Q2 Fibonacci feedback · Living Device": "Tap LFSR — TAP=Q0⊕Q2 feedback Fibonacci · Dispositivo Vivo",
-  "Hold fix — OK=MARGIN∧CAP delay covers hold window · Living Device": "Hold fix — OK=MARGIN∧CAP delay cobre janela de hold · Dispositivo Vivo"
+  "Hold fix — OK=MARGIN∧CAP delay covers hold window · Living Device": "Hold fix — OK=MARGIN∧CAP delay cobre janela de hold · Dispositivo Vivo",
+  "PMP — HIT=MATCH∧EN region armed and address hits · Living Device": "PMP — HIT=MATCH∧EN regiao armada e endereco bate · Dispositivo Vivo",
+  "ASID tag — HIT=TAG∧ASID VPN and address-space both match · Living Device": "Tag ASID — HIT=TAG∧ASID VPN e address-space ambos batem · Dispositivo Vivo",
+  "Way pred — WAY=PRED∧V predicted way only if valid · Living Device": "Way pred — WAY=PRED∧V way prevista so se valid · Dispositivo Vivo",
+  "Dir own — OWN=REQ∧FREE directory grants exclusive · Living Device": "Dir own — OWN=REQ∧FREE directory concede exclusive · Dispositivo Vivo",
+  "mtimecmp — IRQ=GE∧EN mtime past compare while armed · Living Device": "mtimecmp — IRQ=GE∧EN mtime passou compare enquanto armado · Dispositivo Vivo",
+  "MSIP — IRQ=MSIP∧MIE software IPI bit unmasked · Living Device": "MSIP — IRQ=MSIP∧MIE bit IPI software desmascarado · Dispositivo Vivo",
+  "PLIC claim — CLAIM=PEND∧EN highest enabled pending · Living Device": "Claim PLIC — CLAIM=PEND∧EN pending enabled mais alto · Dispositivo Vivo",
+  "Sat add — SAT=COUT∨SIGN clamp on overflow/underflow · Living Device": "Sat add — SAT=COUT∨SIGN clamp em overflow/underflow · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

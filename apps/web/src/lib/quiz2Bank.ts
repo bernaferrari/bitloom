@@ -7614,7 +7614,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.lvds",
     prompt: "LVDS on Living Device: EN∧PAIR. Name differential pair enable.",
@@ -7622,7 +7622,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.diff_rx",
     prompt: "Diff RX on Living Device: P⊕N. Name leg-compare common-mode reject.",
@@ -7630,7 +7630,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.xor_rd",
     prompt: "XOR-reduce on Living Device: A⊕B. Name parity fold leaf.",
@@ -7638,7 +7638,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.therm",
     prompt: "Thermometer on Living Device: ¬T1∨T0. Name no-hole unary legality.",
@@ -7646,7 +7646,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.s0_cov",
     prompt: "Static-0 cover on Living Device: T1∧T2. Name anti-spike consensus term.",
@@ -7654,7 +7654,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.crc_n",
     prompt: "CRC on Living Device: DIN⊕TAP. Name poly feedback XOR.",
@@ -7662,7 +7662,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.lfsr_t",
     prompt: "LFSR tap on Living Device: Q0⊕Q2. Name Fibonacci feedback XOR.",
@@ -7670,11 +7670,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.hold_x",
     prompt: "Hold fix on Living Device: MARGIN∧CAP. Name delay-closed hold window.",
     keyPhrases: ["hold", "fix", "margin", "delay", "capture", "setup", "skew"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.pmp_en",
+    prompt: "PMP on Living Device: MATCH∧EN. Name armed region hit.",
+    keyPhrases: ["pmp", "physical memory", "protection", "match", "enable", "region", "riscv"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.asid_t",
+    prompt: "ASID tag on Living Device: TAG∧ASID. Name VPN+ASID TLB hit.",
+    keyPhrases: ["asid", "tlb", "tag", "vpn", "context", "sfence", "match"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.way_pr",
+    prompt: "Way pred on Living Device: PRED∧V. Name valid-only way steer.",
+    keyPhrases: ["way predictor", "cache", "valid", "predict", "set associative", "tag", "steer"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.dir_ow",
+    prompt: "Dir own on Living Device: REQ∧FREE. Name exclusive directory grant.",
+    keyPhrases: ["directory", "owner", "exclusive", "coherence", "grant", "request", "free"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.mtcmp",
+    prompt: "mtimecmp on Living Device: GE∧EN. Name timer compare fire.",
+    keyPhrases: ["mtimecmp", "mtime", "timer", "clint", "interrupt", "compare", "riscv"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.msip",
+    prompt: "MSIP on Living Device: MSIP∧MIE. Name software IPI unmask.",
+    keyPhrases: ["msip", "software interrupt", "ipi", "clint", "mie", "hart", "pending"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.plic_c",
+    prompt: "PLIC claim on Living Device: PEND∧EN. Name enabled pending claim.",
+    keyPhrases: ["plic", "claim", "complete", "pending", "enable", "priority", "context"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.sat_ad",
+    prompt: "Sat add on Living Device: COUT∨SIGN. Name clamp-on-overflow flag.",
+    keyPhrases: ["saturating", "overflow", "clamp", "carry", "signed", "unsigned", "adder"],
     minPhrases: 3,
     difficulty: 2,
   }

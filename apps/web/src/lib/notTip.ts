@@ -3907,5 +3907,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.pmp-en") {
+    return {
+      title: "PMP region hit",
+      missionId,
+      goal: "HIT = MATCH AND EN",
+      place: "Only armed regions police the bus · Living Device",
+      truth: "Priority walks entries top-down · Living Device",
+      blurb: "Law: PMP — only armed regions police the bus on Living Device.",
+    };
+  }
+  if (missionId === "sf.asid-t") {
+    return {
+      title: "TLB ASID tag hit",
+      missionId,
+      goal: "HIT = TAG AND ASID",
+      place: "Same VPN, right address space · Living Device",
+      truth: "Global entries can skip ASID · Living Device",
+      blurb: "Law: ASID tag — same VPN, right address space on Living Device.",
+    };
+  }
+  if (missionId === "sf.way-pr") {
+    return {
+      title: "Way predictor valid",
+      missionId,
+      goal: "WAY = PRED AND V",
+      place: "Trust the guess only if valid · Living Device",
+      truth: "Mispredict rewalks tags · Living Device",
+      blurb: "Law: Way pred — trust the guess only if valid on Living Device.",
+    };
+  }
+  if (missionId === "sf.dir-ow") {
+    return {
+      title: "Directory owner grant",
+      missionId,
+      goal: "OWN = REQ AND FREE",
+      place: "Exclusive only when the line is free · Living Device",
+      truth: "Inv-ack may drain first · Living Device",
+      blurb: "Law: Dir own — exclusive only when the line is free on Living Device.",
+    };
+  }
+  if (missionId === "sf.mtcmp") {
+    return {
+      title: "mtimecmp fire",
+      missionId,
+      goal: "IRQ = GE AND EN",
+      place: "Fire when time catches the deadline · Living Device",
+      truth: "Clear needs a new compare write · Living Device",
+      blurb: "Law: mtimecmp — fire when time catches the deadline on Living Device.",
+    };
+  }
+  if (missionId === "sf.msip") {
+    return {
+      title: "MSIP software IRQ",
+      missionId,
+      goal: "IRQ = MSIP AND MIE",
+      place: "Software IPI bit, still needs MIE · Living Device",
+      truth: "CLINT bit crosses harts · Living Device",
+      blurb: "Law: MSIP — software IPI bit, still needs MIE on Living Device.",
+    };
+  }
+  if (missionId === "sf.plic-c") {
+    return {
+      title: "PLIC claim enable",
+      missionId,
+      goal: "CLAIM = PEND AND EN",
+      place: "Take the highest enabled pending · Living Device",
+      truth: "Complete after the handler · Living Device",
+      blurb: "Law: PLIC claim — take the highest enabled pending on Living Device.",
+    };
+  }
+  if (missionId === "sf.sat-ad") {
+    return {
+      title: "Saturating add flag",
+      missionId,
+      goal: "SAT = COUT OR SIGN",
+      place: "Clamp instead of wrap · Living Device",
+      truth: "DSP/media prefer clamp · Living Device",
+      blurb: "Law: Sat add — clamp instead of wrap on Living Device.",
+    };
+  }
+
   return null;
 }

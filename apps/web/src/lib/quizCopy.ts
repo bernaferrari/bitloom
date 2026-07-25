@@ -4088,7 +4088,15 @@ const PT: Record<string, string> = {
   "path.s0_cov": "Cover static-0 no Dispositivo Vivo: T1∧T2. Nomeie termo consensus anti-spike.",
   "path.crc_n": "CRC no Dispositivo Vivo: DIN⊕TAP. Nomeie XOR de feedback do poly.",
   "path.lfsr_t": "Tap LFSR no Dispositivo Vivo: Q0⊕Q2. Nomeie XOR de feedback Fibonacci.",
-  "path.hold_x": "Hold fix no Dispositivo Vivo: MARGIN∧CAP. Nomeie janela de hold fechada por delay."
+  "path.hold_x": "Hold fix no Dispositivo Vivo: MARGIN∧CAP. Nomeie janela de hold fechada por delay.",
+  "path.pmp_en": "PMP no Dispositivo Vivo: MATCH∧EN. Nomeie hit de regiao armada.",
+  "path.asid_t": "Tag ASID no Dispositivo Vivo: TAG∧ASID. Nomeie hit TLB de VPN+ASID.",
+  "path.way_pr": "Way pred no Dispositivo Vivo: PRED∧V. Nomeie steer de way so se valid.",
+  "path.dir_ow": "Dir own no Dispositivo Vivo: REQ∧FREE. Nomeie grant exclusive de directory.",
+  "path.mtcmp": "mtimecmp no Dispositivo Vivo: GE∧EN. Nomeie fire de compare de timer.",
+  "path.msip": "MSIP no Dispositivo Vivo: MSIP∧MIE. Nomeie unmask de IPI software.",
+  "path.plic_c": "Claim PLIC no Dispositivo Vivo: PEND∧EN. Nomeie claim de pending enabled.",
+  "path.sat_ad": "Sat add no Dispositivo Vivo: COUT∨SIGN. Nomeie flag de clamp em overflow."
 };
 
 

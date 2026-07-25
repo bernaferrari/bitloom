@@ -394,6 +394,14 @@ const EN: Record<string, string> = {
   "sf.crc-n": "Build CRC feedback · Living Device",
   "sf.lfsr-t": "Build LFSR tap · Living Device",
   "sf.hold-x": "Build hold-fix path · Living Device",
+  "sf.pmp-en": "Build PMP region hit · Living Device",
+  "sf.asid-t": "Build TLB ASID tag · Living Device",
+  "sf.way-pr": "Build way predictor · Living Device",
+  "sf.dir-ow": "Build directory owner · Living Device",
+  "sf.mtcmp": "Build mtimecmp fire · Living Device",
+  "sf.msip": "Build MSIP software IRQ · Living Device",
+  "sf.plic-c": "Build PLIC claim · Living Device",
+  "sf.sat-ad": "Build saturating add · Living Device",
 
 };
 
@@ -790,6 +798,14 @@ const PT: Record<string, string> = {
   "sf.crc-n": "Monte feedback CRC · Dispositivo Vivo",
   "sf.lfsr-t": "Monte tap LFSR · Dispositivo Vivo",
   "sf.hold-x": "Monte path de hold-fix · Dispositivo Vivo",
+  "sf.pmp-en": "Monte hit de regiao PMP · Dispositivo Vivo",
+  "sf.asid-t": "Monte tag ASID de TLB · Dispositivo Vivo",
+  "sf.way-pr": "Monte preditor de way · Dispositivo Vivo",
+  "sf.dir-ow": "Monte owner de directory · Dispositivo Vivo",
+  "sf.mtcmp": "Monte fire de mtimecmp · Dispositivo Vivo",
+  "sf.msip": "Monte IRQ software MSIP · Dispositivo Vivo",
+  "sf.plic-c": "Monte claim PLIC · Dispositivo Vivo",
+  "sf.sat-ad": "Monte add saturante · Dispositivo Vivo",
 
 };
 
@@ -1203,6 +1219,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.crc-n": "CRC feedback nibble",
   "sf.lfsr-t": "LFSR Fibonacci tap",
   "sf.hold-x": "Hold-fix delay path",
+  "sf.pmp-en": "PMP region hit",
+  "sf.asid-t": "TLB ASID tag hit",
+  "sf.way-pr": "Way predictor valid",
+  "sf.dir-ow": "Directory owner grant",
+  "sf.mtcmp": "mtimecmp fire",
+  "sf.msip": "MSIP software IRQ",
+  "sf.plic-c": "PLIC claim enable",
+  "sf.sat-ad": "Saturating add flag",
 
 };
 
@@ -1599,6 +1623,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.crc-n": "Nibble de feedback CRC",
   "sf.lfsr-t": "Tap Fibonacci LFSR",
   "sf.hold-x": "Path de delay hold-fix",
+  "sf.pmp-en": "Hit de regiao PMP",
+  "sf.asid-t": "Hit de tag ASID TLB",
+  "sf.way-pr": "Way predictor valido",
+  "sf.dir-ow": "Grant de owner directory",
+  "sf.mtcmp": "Fire de mtimecmp",
+  "sf.msip": "IRQ software MSIP",
+  "sf.plic-c": "Enable de claim PLIC",
+  "sf.sat-ad": "Flag de add saturante",
 
 };
 
