@@ -1891,6 +1891,56 @@ const PT: Record<string, TipFields> = {
     truth: "Baud clocka o shifter · Dispositivo Vivo",
     blurb: "Lei: bit UART — tempo serial e um shift register no Dispositivo Vivo.",
   },
+  "sf.beat-two": {
+    title: "Par de batida handshake",
+    goal: "FIRE = V AND R; IDLE = NOT (V OR R)",
+    place: "Transfer vs bus quieto · Dispositivo Vivo",
+    truth: "STALL fica entre eles · Dispositivo Vivo",
+    blurb: "Lei: par de batida — transfer vs bus quieto no Dispositivo Vivo.",
+  },
+  "sf.async-rst": {
+    title: "Flop com reset async",
+    goal: "AND/mux de reset sobre o path D",
+    place: "Limpe agora, sincronize o release · Dispositivo Vivo",
+    truth: "RSTn active-low · Dispositivo Vivo",
+    blurb: "Lei: reset async — limpe agora, sincronize o release no Dispositivo Vivo.",
+  },
+  "sf.por-sync": {
+    title: "Sync de release POR",
+    goal: "Dois registradores amostram PORn",
+    place: "Boot so apos release limpo · Dispositivo Vivo",
+    truth: "PORn cru nao e RUN · Dispositivo Vivo",
+    blurb: "Lei: sync POR — boot so apos release limpo no Dispositivo Vivo.",
+  },
+  "sf.oai21": {
+    title: "Porta complexa OAI21",
+    goal: "NAND de C com (A OR B)",
+    place: "Densidade OR-AND-invert · Dispositivo Vivo",
+    truth: "Dual de AOI21 · Dispositivo Vivo",
+    blurb: "Lei: OAI21 — densidade OR-AND-invert no Dispositivo Vivo.",
+  },
+  "sf.tg-en": {
+    title: "Enable de transmission gate",
+    goal: "Y = D AND EN",
+    place: "Passe so quando habilitado · Dispositivo Vivo",
+    truth: "TG completa quer EN e not-EN · Dispositivo Vivo",
+    blurb: "Lei: enable TG — passe so quando habilitado no Dispositivo Vivo.",
+  },
+  "sf.demux14": {
+    title: "Demux 1:4",
+    goal: "AND D com cada decode de S1S0",
+    place: "Uma fonte, muitas lanes gated · Dispositivo Vivo",
+    truth: "Dual de MUX4 · Dispositivo Vivo",
+    blurb: "Lei: arvore demux — uma fonte, muitas lanes gated no Dispositivo Vivo.",
+  },
+  "sf.irq-mask": {
+    title: "Mascara de enable IRQ",
+    goal: "TAKE = IRQ AND IE",
+    place: "Software porta requests de hardware · Dispositivo Vivo",
+    truth: "Enables aninhados ainda empilham · Dispositivo Vivo",
+    blurb: "Lei: mascara IRQ — software porta requests de hardware no Dispositivo Vivo.",
+  },
+
 
 
 

@@ -3963,7 +3963,14 @@ const PT: Record<string, string> = {
   "path.debounce2": "Debounce2 no Dispositivo Vivo: duas amostras estaveis. Nomeie bounce vs filtro de glitch.",
   "path.jk_tog": "Toggle JK no Dispositivo Vivo: J=K=1 alterna. Nomeie casos hold/set/reset.",
   "path.sr_hold": "Latch SR no Dispositivo Vivo: 00 segura, 11 ilegal. Nomeie NOR cruzado.",
-  "path.uart_bit": "Bit UART no Dispositivo Vivo: SHIFT avanca SOUT. Nomeie framing de baud."
+  "path.uart_bit": "Bit UART no Dispositivo Vivo: SHIFT avanca SOUT. Nomeie framing de baud.",
+  "path.beat_two": "Par de batida no Dispositivo Vivo: FIRE=V∧R, IDLE=¬(V∨R). Nomeie STALL entre eles.",
+  "path.async_rst": "Reset async no Dispositivo Vivo: RSTn limpa sem CLK. Nomeie sync no release.",
+  "path.por_sync": "Sync POR no Dispositivo Vivo: release 2-FF antes de RUN. Nomeie hazard de PORn cru.",
+  "path.oai21": "OAI21 no Dispositivo Vivo: Y=¬((A∨B)∧C). Nomeie dual de AOI21.",
+  "path.tg_en": "Enable TG no Dispositivo Vivo: Y=D∧EN. Nomeie necessidade de gate complementar.",
+  "path.demux14": "DEMUX14 no Dispositivo Vivo: rota one-hot por S1S0. Nomeie dual de MUX.",
+  "path.irq_mask": "Mascara IRQ no Dispositivo Vivo: TAKE=IRQ∧IE. Nomeie pilha de enable aninhado."
 };
 
 

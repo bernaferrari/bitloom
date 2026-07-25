@@ -6622,7 +6622,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.tri_read",
     prompt: "Tri-state on Living Device: DRV=OE, Y=D∧OE. Name multi-drop fight mode.",
@@ -6630,7 +6630,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.maj3",
     prompt: "Majority3 on Living Device: Y=AB∨BC∨CA. Name TMR vote use.",
@@ -6638,7 +6638,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.wired_or",
     prompt: "Wired-OR on Living Device: Y=A∨B. Name polarity vs wired-AND.",
@@ -6646,7 +6646,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.debounce2",
     prompt: "Debounce2 on Living Device: two stable samples. Name bounce vs glitch filter.",
@@ -6654,7 +6654,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.jk_tog",
     prompt: "JK toggle on Living Device: J=K=1 toggles. Name hold/set/reset cases.",
@@ -6662,7 +6662,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.sr_hold",
     prompt: "SR latch on Living Device: 00 holds, 11 illegal. Name cross-coupled NOR.",
@@ -6670,11 +6670,67 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.uart_bit",
     prompt: "UART bit on Living Device: SHIFT advances SOUT. Name baud framing.",
     keyPhrases: ["uart", "shift", "serial", "baud", "start", "stop", "bit"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.beat_two",
+    prompt: "Beat pair on Living Device: FIRE=V∧R, IDLE=¬(V∨R). Name STALL between them.",
+    keyPhrases: ["fire", "idle", "valid", "ready", "stall", "handshake", "beat"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.async_rst",
+    prompt: "Async reset on Living Device: RSTn clears without CLK. Name sync on release.",
+    keyPhrases: ["async", "reset", "rstn", "clear", "clock", "release", "sync"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.por_sync",
+    prompt: "POR sync on Living Device: 2-FF release before RUN. Name raw PORn hazard.",
+    keyPhrases: ["por", "reset", "sync", "run", "release", "2-ff", "boot"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.oai21",
+    prompt: "OAI21 on Living Device: Y=¬((A∨B)∧C). Name dual of AOI21.",
+    keyPhrases: ["oai", "aoi", "complex", "or", "and", "not", "cmos"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.tg_en",
+    prompt: "TG enable on Living Device: Y=D∧EN. Name complementary gate need.",
+    keyPhrases: ["transmission gate", "pass", "enable", "complement", "mux", "weak", "cmos"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.demux14",
+    prompt: "DEMUX14 on Living Device: one-hot route by S1S0. Name MUX dual.",
+    keyPhrases: ["demux", "one-hot", "select", "route", "decoder", "mux dual", "lane"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.irq_mask",
+    prompt: "IRQ mask on Living Device: TAKE=IRQ∧IE. Name nested enable stack.",
+    keyPhrases: ["irq", "enable", "mask", "interrupt", "trap", "ie", "take"],
     minPhrases: 3,
     difficulty: 2,
   }

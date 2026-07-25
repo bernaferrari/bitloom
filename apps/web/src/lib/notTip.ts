@@ -2641,5 +2641,76 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.beat-two") {
+    return {
+      title: "Handshake beat pair",
+      missionId,
+      goal: "FIRE = V AND R; IDLE = NOT (V OR R)",
+      place: "Transfer vs quiet bus · Living Device",
+      truth: "STALL sits between them · Living Device",
+      blurb: "Law: Beat pair — transfer vs quiet bus on Living Device.",
+    };
+  }
+  if (missionId === "sf.async-rst") {
+    return {
+      title: "Async reset flop",
+      missionId,
+      goal: "AND/mux reset over the D path",
+      place: "Clear now, sync the release · Living Device",
+      truth: "Active-low RSTn · Living Device",
+      blurb: "Law: Async reset — clear now, sync the release on Living Device.",
+    };
+  }
+  if (missionId === "sf.por-sync") {
+    return {
+      title: "POR release sync",
+      missionId,
+      goal: "Two registers sample PORn",
+      place: "Boot only after a clean release · Living Device",
+      truth: "Raw PORn is not RUN · Living Device",
+      blurb: "Law: POR sync — boot only after a clean release on Living Device.",
+    };
+  }
+  if (missionId === "sf.oai21") {
+    return {
+      title: "OAI21 complex gate",
+      missionId,
+      goal: "NAND of C with (A OR B)",
+      place: "OR-AND-invert density · Living Device",
+      truth: "Dual of AOI21 · Living Device",
+      blurb: "Law: OAI21 — OR-AND-invert density on Living Device.",
+    };
+  }
+  if (missionId === "sf.tg-en") {
+    return {
+      title: "Transmission-gate enable",
+      missionId,
+      goal: "Y = D AND EN",
+      place: "Pass only when enabled · Living Device",
+      truth: "Full TG wants EN and not-EN · Living Device",
+      blurb: "Law: TG enable — pass only when enabled on Living Device.",
+    };
+  }
+  if (missionId === "sf.demux14") {
+    return {
+      title: "1:4 demux",
+      missionId,
+      goal: "AND D with each decode of S1S0",
+      place: "One source, many gated lanes · Living Device",
+      truth: "Dual of MUX4 · Living Device",
+      blurb: "Law: Demux tree — one source, many gated lanes on Living Device.",
+    };
+  }
+  if (missionId === "sf.irq-mask") {
+    return {
+      title: "IRQ enable mask",
+      missionId,
+      goal: "TAKE = IRQ AND IE",
+      place: "Software gates hardware requests · Living Device",
+      truth: "Nested enables still stack · Living Device",
+      blurb: "Law: IRQ mask — software gates hardware requests on Living Device.",
+    };
+  }
+
   return null;
 }

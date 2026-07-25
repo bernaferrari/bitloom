@@ -606,6 +606,19 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["fsm_pulse"];
     case "sf.uart-bit":
       return ["uart_shifter"];
+
+    case "sf.beat-two":
+      return ["handshake_pro"];
+    case "sf.async-rst":
+    case "sf.por-sync":
+      return ["meta_mind"];
+    case "sf.oai21":
+    case "sf.tg-en":
+      return ["cmos_opened"];
+    case "sf.demux14":
+      return ["mux_master"];
+    case "sf.irq-mask":
+      return ["datapath_cartographer"];
 default:
       return [];
   }

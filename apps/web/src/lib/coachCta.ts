@@ -269,6 +269,13 @@ const EN: Record<string, string> = {
   "sf.jk-tog": "Build JK toggle · Living Device",
   "sf.sr-hold": "Build SR latch hold · Living Device",
   "sf.uart-bit": "Build UART serial bit · Living Device",
+  "sf.beat-two": "Build handshake beat pair · Living Device",
+  "sf.async-rst": "Build async reset flop · Living Device",
+  "sf.por-sync": "Build POR release sync · Living Device",
+  "sf.oai21": "Build OAI21 · Living Device",
+  "sf.tg-en": "Build TG enable · Living Device",
+  "sf.demux14": "Build 1:4 demux · Living Device",
+  "sf.irq-mask": "Build IRQ enable mask · Living Device",
 
 };
 
@@ -540,6 +547,13 @@ const PT: Record<string, string> = {
   "sf.jk-tog": "Monte toggle JK · Dispositivo Vivo",
   "sf.sr-hold": "Monte hold de latch SR · Dispositivo Vivo",
   "sf.uart-bit": "Monte bit serial UART · Dispositivo Vivo",
+  "sf.beat-two": "Monte par de batida handshake · Dispositivo Vivo",
+  "sf.async-rst": "Monte flop com reset async · Dispositivo Vivo",
+  "sf.por-sync": "Monte sync de release POR · Dispositivo Vivo",
+  "sf.oai21": "Monte OAI21 · Dispositivo Vivo",
+  "sf.tg-en": "Monte enable de TG · Dispositivo Vivo",
+  "sf.demux14": "Monte demux 1:4 · Dispositivo Vivo",
+  "sf.irq-mask": "Monte mascara de enable IRQ · Dispositivo Vivo",
 
 };
 
@@ -828,6 +842,13 @@ const TITLE_EN: Record<string, string> = {
   "sf.jk-tog": "JK toggle mode",
   "sf.sr-hold": "SR latch hold",
   "sf.uart-bit": "UART serial bit",
+  "sf.beat-two": "Handshake beat pair",
+  "sf.async-rst": "Async reset flop",
+  "sf.por-sync": "POR release sync",
+  "sf.oai21": "OAI21 complex gate",
+  "sf.tg-en": "Transmission-gate enable",
+  "sf.demux14": "1:4 demux",
+  "sf.irq-mask": "IRQ enable mask",
 
 };
 
@@ -1099,6 +1120,13 @@ const TITLE_PT: Record<string, string> = {
   "sf.jk-tog": "Modo toggle JK",
   "sf.sr-hold": "Hold de latch SR",
   "sf.uart-bit": "Bit serial UART",
+  "sf.beat-two": "Par de batida handshake",
+  "sf.async-rst": "Flop com reset async",
+  "sf.por-sync": "Sync de release POR",
+  "sf.oai21": "Porta complexa OAI21",
+  "sf.tg-en": "Enable de transmission gate",
+  "sf.demux14": "Demux 1:4",
+  "sf.irq-mask": "Mascara de enable IRQ",
 
 };
 

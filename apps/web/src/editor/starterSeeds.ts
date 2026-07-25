@@ -223,6 +223,98 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "beat-two") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "V" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "R" });
+    placeComponent(binding, "C-LED", { x: 640, y: 160 }, { label: "FIRE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 280 }, { label: "IDLE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Beat two — FIRE=V∧R, IDLE=¬(V∨R) quiet bus · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "async-rst") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 140 }, { label: "D" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 240 }, { label: "CLK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 340 }, { label: "RSTn" });
+    placeComponent(binding, "C-LED", { x: 640, y: 220 }, { label: "Q" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Async reset — RSTn=0 forces Q=0 else D on CLK · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-REGISTER");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "por-sync") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PORn" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RUN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("POR sync — release reset through 2-FF before RUN · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-REGISTER");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "oai21") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 120 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 220 }, { label: "B" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 320 }, { label: "C" });
+    placeComponent(binding, "C-LED", { x: 660, y: 220 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("OAI21 — Y=¬((A∨B)∧C) complex CMOS · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-NAND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tg-en") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "D" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TG enable — Y=D∧EN (pass when enabled) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "demux14") {
+    placeComponent(binding, "C-INPUT", { x: 80, y: 100 }, { label: "D" });
+    placeComponent(binding, "C-INPUT", { x: 80, y: 200 }, { label: "S1" });
+    placeComponent(binding, "C-INPUT", { x: 80, y: 300 }, { label: "S0" });
+    placeComponent(binding, "C-LED", { x: 700, y: 80 }, { label: "Y0" });
+    placeComponent(binding, "C-LED", { x: 700, y: 180 }, { label: "Y1" });
+    placeComponent(binding, "C-LED", { x: 700, y: 280 }, { label: "Y2" });
+    placeComponent(binding, "C-LED", { x: 700, y: 380 }, { label: "Y3" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("DEMUX14 — one-hot route D by S1S0 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "irq-mask") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IRQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("IRQ mask — TAKE=IRQ∧IE (enable gates interrupt) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

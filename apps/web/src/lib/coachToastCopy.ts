@@ -383,7 +383,14 @@ const PT: Record<string, string> = {
   "Debounce2 — Y high only after two stable high samples · Living Device": "Debounce2 — Y high so apos duas amostras high estaveis · Dispositivo Vivo",
   "JK toggle — J=K=1 toggles Q on clock · Living Device": "Toggle JK — J=K=1 alterna Q no clock · Dispositivo Vivo",
   "SR hold — S sets, R resets, 00 holds (no 11) · Living Device": "Hold SR — S seta, R reseta, 00 segura (sem 11) · Dispositivo Vivo",
-  "UART bit — shift register serial out on SHIFT·CLK · Living Device": "Bit UART — saida serial do shift register em SHIFT·CLK · Dispositivo Vivo"
+  "UART bit — shift register serial out on SHIFT·CLK · Living Device": "Bit UART — saida serial do shift register em SHIFT·CLK · Dispositivo Vivo",
+  "Beat two — FIRE=V∧R, IDLE=¬(V∨R) quiet bus · Living Device": "Beat two — FIRE=V∧R, IDLE=¬(V∨R) bus quieto · Dispositivo Vivo",
+  "Async reset — RSTn=0 forces Q=0 else D on CLK · Living Device": "Reset async — RSTn=0 forca Q=0 senao D no CLK · Dispositivo Vivo",
+  "POR sync — release reset through 2-FF before RUN · Living Device": "Sync POR — liberte reset por 2-FF antes de RUN · Dispositivo Vivo",
+  "OAI21 — Y=¬((A∨B)∧C) complex CMOS · Living Device": "OAI21 — Y=¬((A∨B)∧C) CMOS complexa · Dispositivo Vivo",
+  "TG enable — Y=D∧EN (pass when enabled) · Living Device": "Enable TG — Y=D∧EN (passa quando habilitado) · Dispositivo Vivo",
+  "DEMUX14 — one-hot route D by S1S0 · Living Device": "DEMUX14 — rota one-hot de D por S1S0 · Dispositivo Vivo",
+  "IRQ mask — TAKE=IRQ∧IE (enable gates interrupt) · Living Device": "Mascara IRQ — TAKE=IRQ∧IE (enable porta interrupt) · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

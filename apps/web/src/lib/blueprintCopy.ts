@@ -282,6 +282,14 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.jk-tog": {"prompt": "Toggle JK: complete a tabela JK para 00/01/10/11, por que 11 alterna, e onde contadores ainda encadeiam modo T no Dispositivo Vivo?", "hint": "J=K=1 alterna; monte com XOR no D · Dispositivo Vivo."},
   "sf.sr-hold": {"prompt": "Latch SR: desenhe NORs cruzados, o que 00 faz, por que 11 e ilegal, e onde set/reset async ainda aparece no Dispositivo Vivo?", "hint": "NOR cruzado; nunca dirija S=R=1 · Dispositivo Vivo."},
   "sf.uart-bit": {"prompt": "Bit UART: o que SHIFT faz, como start/stop ainda emolduram bytes, e por que baud ainda clocka o shifter no Dispositivo Vivo?", "hint": "Registrador gated por SHIFT · Dispositivo Vivo."},
+  "sf.beat-two": {"prompt": "Par de batida: quando e FIRE, quando e IDLE, e como STALL ainda fica entre eles no Dispositivo Vivo?", "hint": "FIRE = V AND R; IDLE = NOT (V OR R) · Dispositivo Vivo."},
+  "sf.async-rst": {"prompt": "Reset async: quando Q limpa sem CLK, por que active-low, e como o release ainda precisa de sync no Dispositivo Vivo?", "hint": "AND/mux de reset sobre o path D · Dispositivo Vivo."},
+  "sf.por-sync": {"prompt": "Sync POR: por que nao usar PORn cru como RUN, o que dois flops compram, e onde SoCs ainda encadeiam isso no Dispositivo Vivo?", "hint": "Dois registradores amostram PORn · Dispositivo Vivo."},
+  "sf.oai21": {"prompt": "OAI21: escreva Y, dual de AOI21, e por que portas complexas ainda encolhem CMOS estatico no Dispositivo Vivo?", "hint": "NAND de C com (A OR B) · Dispositivo Vivo."},
+  "sf.tg-en": {"prompt": "Enable TG: o que EN faz, por que TG completa quer gates complementares, e onde muxes ainda usam pass logic no Dispositivo Vivo?", "hint": "Y = D AND EN · Dispositivo Vivo."},
+  "sf.demux14": {"prompt": "DEMUX14: escreva Y0..Y3, como dualiza MUX4, e onde writes de memoria ainda usam byte enables assim no Dispositivo Vivo?", "hint": "AND D com cada decode de S1S0 · Dispositivo Vivo."},
+  "sf.irq-mask": {"prompt": "Mascara IRQ: o que IE significa, quando TAKE pode trap, e como enables aninhados ainda empilham no Dispositivo Vivo?", "hint": "TAKE = IRQ AND IE · Dispositivo Vivo."},
+
 
 
 
