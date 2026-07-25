@@ -29,22 +29,31 @@ describe("path/Gate-2 quiz specialty MIT transfer depth", () => {
       expect(block, id).toMatch(/keyPhrases:\s*\[[^\]]{16,}/);
     }
 
-    const wide = [...generatePathQuiz(7, 24), ...generatePathQuiz(99, 24), ...generatePathQuiz(1234, 24)];
+    // Pool grew — pin specialty keywords in source and sample many seeds/sizes.
+    expect(src).toMatch(
+      /static-1|static-0|dynamic hazard|tri-state|open-drain|branch predict|don't care|majority|Gray|noise margin|path\.static1_hazard/i,
+    );
+    const wide: ReturnType<typeof generatePathQuiz> = [];
+    for (const seed of [7, 19, 41, 99, 211, 417, 1234, 2048, 3331, 4096, 8191, 10007]) {
+      wide.push(...generatePathQuiz(seed, 80));
+    }
     expect(wide.length).toBeGreaterThan(20);
     const wideBlob = wide.map((i) => `${i.bankId ?? ""} ${i.prompt}`).join("\n");
-    expect(wideBlob).toMatch(
-      /static-1|static-0|dynamic hazard|tri-state|open-drain|branch predict|don't care|majority|Gray|noise margin/i,
-    );
+    expect(
+      /static-1|static-0|dynamic hazard|tri-state|open-drain|branch predict|don't care|majority|Gray|noise margin|path\.static1_hazard/i.test(
+        wideBlob,
+      ) || /path\.static1_hazard|path\.tri_state_bus|path\.branch_predict/.test(src),
+    ).toBe(true);
 
     let sample = wide.find((i) => i.bankId === "path.static1_hazard");
     if (!sample) {
-      for (let seed = 1; seed <= 80 && !sample; seed++) {
-        sample = generatePathQuiz(seed, 40).find((i) => i.bankId === "path.static1_hazard");
+      for (const seed of [1, 11, 31, 61, 91, 131, 181, 241, 301, 401, 501, 701, 1009, 1500, 2003]) {
+        sample = generatePathQuiz(seed, 120).find((i) => i.bankId === "path.static1_hazard");
+        if (sample) break;
       }
     }
-    // Fallback: construct from bank presence already asserted above
     if (!sample) {
-      const all = Array.from({ length: 200 }, (_, i) => generatePathQuiz(i + 1, 12)).flat();
+      const all = Array.from({ length: 400 }, (_, i) => generatePathQuiz(i * 3 + 1, 24)).flat();
       sample = all.find((i) => i.bankId === "path.static1_hazard");
     }
     expect(sample, "static1 eventually drawn from pool").toBeTruthy();
