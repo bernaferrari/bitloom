@@ -3773,7 +3773,19 @@ const PT: Record<string, string> = {
   "path.bcd_excess3": "BCD / excess-3 no Dispositivo Vivo: como dígitos BCD diferem de binary puro, e o que excess-3 compra para códigos decimais self-complementing?",
   "path.crc_lfsr": "CRC via LFSR no Dispositivo Vivo: como um polinômio de feedback divide um stream de bits, e que resíduo restante detecta erros de linha?",
   "path.unaligned_byte_lane": "Acesso unaligned / byte lanes no Dispositivo Vivo: por que uma word desalinhada pode precisar de dois beats, e como byte enables selecionam lanes dentro de uma word do barramento?",
-  "path.schmitt_hysteresis": "Histerese de Schmitt trigger no Dispositivo Vivo: como limiares duais limpam uma borda lenta/ruidosa, e por que isso vence um buffer de limiar único em switches?"
+  "path.schmitt_hysteresis": "Histerese de Schmitt trigger no Dispositivo Vivo: como limiares duais limpam uma borda lenta/ruidosa, e por que isso vence um buffer de limiar único em switches?",
+  "path.jk_t_flipflop": "Flip-flop JK / T no Dispositivo Vivo: como JK faz toggle quando J=K=1, e como T é uma especialização toggle de JK?",
+  "path.async_sync_reset": "Reset async vs sync no Dispositivo Vivo: quando cada um age em relação ao clock, e por que a soltura de reset async costuma precisar de synchronizers?",
+  "path.edge_vs_level": "Sensível a edge vs level no Dispositivo Vivo: como um latch que passa com enable alto difere de um flip-flop que amostra só na borda de clock?",
+  "path.reset_synchronizer": "Reset synchronizer no Dispositivo Vivo: por que soltar um reset async através de flops evita violações de recovery-time no domínio?",
+  "path.restoring_divider": "Divisor restoring no Dispositivo Vivo: o que os passos de trial subtract e restore fazem em cada bit, e por que non-restoring vira o restore em escolhas add/sub?",
+  "path.seven_segment": "Decode seven-segment no Dispositivo Vivo: como padrões ativos mapeiam dígitos BCD em segmentos, e por que blanking/códigos ilegais importam?",
+  "path.sign_magnitude": "Sign-magnitude vs complemento de dois no Dispositivo Vivo: que problema de dual-zero o sign-magnitude tem, e por que adders preferem complemento de dois?",
+  "path.saturation_arith": "Aritmética de saturação no Dispositivo Vivo: o que acontece no overflow em vez de wrap, e quando paths DSP/pixel preferem saturar a wrap modular?",
+  "path.open_collector_wired_or": "Open-collector / wired-OR no Dispositivo Vivo: como vários sinks compartilham uma linha com pull-up, e que regras de idle e fight valem versus push-pull?",
+  "path.watchdog_nmi": "Watchdog / NMI no Dispositivo Vivo: o que um watchdog timer faz num hang de software, e como um non-maskable interrupt difere de IRQs comuns?",
+  "path.trap_vector_mret": "Trap vector / mret no Dispositivo Vivo: para onde um core RISC-V salta numa exception, e o que mret restaura que um branch simples não restaura?",
+  "path.thermometer_code": "Código thermometer no Dispositivo Vivo: como um padrão unary/thermometer difere de binary/one-hot, e onde flash ADCs ou bubble-suppression o usam?"
 };
 
 export function quizPromptCopy(
