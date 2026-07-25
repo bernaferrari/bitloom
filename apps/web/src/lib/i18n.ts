@@ -1781,7 +1781,7 @@ export type MessageKey =
   | "home.resetBlurb"
   | "home.supportBlurb"
   | "settings.supportOpen"
-  | "support.gate2CatalogOpen" | "support.gate2CatalogBlurb" | "home.supportOpen"
+  | "support.gate2CatalogOpen" | "mission.failRebuild" | "exam.transferHint" | "support.gate2CatalogBlurb" | "home.supportOpen"
   | "home.support"
   | "settings.keyboard"
   | "settings.playtime"
@@ -3523,6 +3523,8 @@ const en: Record<MessageKey, string> = {
   "home.supportOpen": "Show answers · Living Device FAQ",
   "support.gate2CatalogOpen": "Law: full Gate-2 depth list is optional transfer on Living Device. Show full Gate-2 transfer catalog",
   "support.gate2CatalogBlurb": "Law: not a softlock wall — optional MIT-depth topics for Transfer complete. Full optional catalog (Gate-2 path quiz / living labs). Weak domains reopen denser labs; Transfer complete stays optional.",
+  "mission.failRebuild": "Law: fail → rebuild on Living Device lamps, not rage-reset. Rerun Test structure, open Support FAQ, then specialty electives if the path exam marked a weak domain.",
+  "exam.transferHint": "Law: failed path exam maps weak domains to rebuild labs — not a hard lock. Weak domains reopen denser Living Device labs and specialty electives; Transfer complete stays optional · Support FAQ.",
   "settings.supportOpen": "Show answers · Living Device FAQ",
   "quiz.supportTipLink": "Law: open Home Support FAQ for rescue. Open Support FAQ on Home → · Living Device rescue.",
   "exam.resultFailBlurb": "Law: fail maps weak domains to rebuild labs on lamps — specialty electives included. Open weak domains above, rebuild those labs on Living Device (living primary + hazard/bus/Mealy/predict electives when offered), then retry. Home → Support FAQ (#support).",
@@ -5520,6 +5522,9 @@ const ptBR: Record<MessageKey, string> = {
   "home.supportOpen": "Mostrar respostas · FAQ do Dispositivo Vivo",
   "support.gate2CatalogOpen": "Lei: lista completa Gate-2 é transferência opcional no Dispositivo Vivo. Mostrar catálogo completo de transferência Gate-2",
   "support.gate2CatalogBlurb": "Lei: não é parede de softlock — tópicos opcionais de profundidade MIT para Transferência completa. Catálogo opcional completo (path quiz Gate-2 / labs vivos). Domínios fracos reabrem labs mais densos; Transferência completa fica opcional.",
+  "mission.failRebuild": "Lei: falha → rebuild nas lâmpadas do Dispositivo Vivo, não rage-reset. Rode Test structure, abra o FAQ de Suporte e então eletivas se o path exam marcou domínio fraco.",
+  "exam.transferHint": "Lei: path exam falho mapeia domínios fracos para labs de rebuild — não é hard lock. Domínios fracos reabrem labs mais densos no Dispositivo Vivo e eletivas; Transferência completa fica opcional · FAQ de Suporte.",
+  "mission.failRebuild": "Lei: falha → rebuild nas lâmpadas do Dispositivo Vivo, não rage-reset. Rode Test structure, abra o FAQ de Suporte e então eletivas se o path exam marcou domínio fraco.",
   "settings.supportOpen": "Mostrar respostas · FAQ do Dispositivo Vivo",
   "quiz.supportTipLink": "Lei: abra o FAQ de Suporte no Início para resgate. Abrir FAQ de Suporte no Início → · resgate do Dispositivo Vivo.",
   "exam.resultFailBlurb": "Lei: falha mapeia domínios fracos para reconstruir labs nas lâmpadas — eletivas de especialidade inclusas. Abra os domínios fracos acima, reconstrua esses labs no Dispositivo Vivo (living primário + eletivas hazard/barramento/Mealy/preditor quando oferecidas), depois tente de novo. Início → FAQ de Suporte (#support).",

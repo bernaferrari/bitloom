@@ -4165,7 +4165,23 @@ const PT: Record<string, string> = {
   "path.write_combining_lfb": "Write-combining / LFB no Dispositivo Vivo: como buffers WC e line-fill coalescem tráfego, e que ordering ainda drena antes de um fence?",
   "path.flit_credit_state": "FSM de crédito de flit no Dispositivo Vivo: como contagens de crédito por VC gateiam launch de flit, e que leak off-by-one de crédito ainda deadlocks um canal?",
   "path.crc32_fcs_poly": "Polinômio CRC32/FCS no Dispositivo Vivo: por que FCS Ethernet usa um poly e check de remainder específicos, e que burst errors ele ainda pode perder vs RS-FEC?",
-  "path.checksum_offload_fold": "Fold de checksum offload no Dispositivo Vivo: como folding de one's-complement implementa checksums IP/TCP em HW, e o que pseudo-header ainda precisa da stack?"
+  "path.checksum_offload_fold": "Fold de checksum offload no Dispositivo Vivo: como folding de one's-complement implementa checksums IP/TCP em HW, e o que pseudo-header ainda precisa da stack?",
+  "path.march_c_bist": "BIST MARCH C no Dispositivo Vivo: quais elementos march pegam faults stuck-at e de transição em arrays, e o que ainda precisa de cobertura separada de coupling?",
+  "path.misr_lbist_signature": "Signature MISR LBIST no Dispositivo Vivo: como um multiple-input signature register compacta responses, e o que X-masking ainda protege contra poluição de unknowns?",
+  "path.extest_ieee1500": "EXTEST / IEEE 1500 no Dispositivo Vivo: como boundary-scan EXTEST checa nets de board, e o que um wrapper serial 1500 ainda adiciona dentro de um core?",
+  "path.adc_bist_histogram": "Histogram ADC BIST no Dispositivo Vivo: como histograms de code-density estimam INL/DNL sem um DAC perfeito, e o que ainda precisa de referência de precisão?",
+  "path.dcls_lockstep": "Lockstep DCLS no Dispositivo Vivo: como dual cores executam em lockstep com um estágio de compare, e que faults common-mode ainda escapam da detecção?",
+  "path.window_watchdog": "Watchdog com janela no Dispositivo Vivo: por que petting cedo demais ou tarde demais ambos faultam, e o que um ISR stuck-open ainda não prova sozinho?",
+  "path.por_brownout_sequence": "Sequência POR/brownout no Dispositivo Vivo: quais thresholds de rail soltam reset, e o que re-brownout durante boot ainda corrompe state machines?",
+  "path.lost_clock_monitor": "Monitor de lost-clock no Dispositivo Vivo: como uma referência detecta PLL/clock tree mortos, e que safe state o SoC entra antes do tráfego corromper?",
+  "path.avfs_ro_aging": "AVFS / aging RO no Dispositivo Vivo: como voltage-frequency adaptativo usa sensores ring-oscillator, e que guardband ainda cobre corners de aging rápido?",
+  "path.thermal_throttle_tj": "Thermal throttle / Tj no Dispositivo Vivo: como sensores de junction temperature cortam freq/voltage, e o que runaway ainda precisa de cooling no package?",
+  "path.hybrid_bond_emib": "Hybrid bond / EMIB no Dispositivo Vivo: o que advanced packaging compra vs SoC monolítico, e que riscos térmicos/yield multi-die ainda adicionam?",
+  "path.ucie_retimer_pam4": "Retimer UCIe / PAM4 no Dispositivo Vivo: quando um retimer regenera o eye die-to-die, e o que PAM4 ainda exige de EQ e FEC?",
+  "path.moesi_owned_mlc": "MOESI Owned / MLC no Dispositivo Vivo: o que Owned adiciona vs MESI para dirty sharing, e como uma slice de mid-level cache ainda filtra snoops?",
+  "path.rcu_hazard_pointer": "RCU / hazard pointer no Dispositivo Vivo: como readers evitam locks em estruturas shared, e o que grace periods ou retires de HP ainda liberam memória com segurança?",
+  "path.sva_vfio": "SVA / VFIO no Dispositivo Vivo: como shared virtual addressing deixa devices usarem PTs de processo, e o que VFIO ainda isola do host?",
+  "path.congestion_ecn_mark": "Marca ECN de congestion no Dispositivo Vivo: como explicit congestion notification marca packets antes do drop, e o que end hosts ainda devem reagir?"
 };
 
 export function quizPromptCopy(

@@ -520,6 +520,11 @@ return (
                       <div class="mt-1 opacity-90" data-exam-path-gate2-tip>
                         {t("coach.gate2Transfer", localeId())}
                       </div>
+                      <Show when={!s().pass}>
+                        <div class="mt-1 opacity-90" data-exam-transfer-hint>
+                          {t("exam.transferHint", localeId())}
+                        </div>
+                      </Show>
                     </Show>
                   </div>
                 </div>

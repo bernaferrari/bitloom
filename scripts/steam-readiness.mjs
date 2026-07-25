@@ -988,6 +988,7 @@ try {
     "apps/web/src/lib/faqCatalogCollapseMicroPathContract.test.ts",
     "apps/web/src/lib/gate2CatalogUiSocPathContract.test.ts",
     "apps/web/src/lib/pcieSerdesPlatformPathContract.test.ts",
+    "apps/web/src/lib/dftReliabilityStrangerPathContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

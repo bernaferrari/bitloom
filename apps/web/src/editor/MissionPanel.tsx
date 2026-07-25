@@ -983,6 +983,9 @@ export function MissionPanel(props: {
                 {t("mission.failCoachSupport", localeId())}
               </button>
             </Show>
+            <p class="mt-1 text-[10px] leading-snug text-muted-foreground" data-mission-fail-rebuild>
+              {t("mission.failRebuild", localeId())}
+            </p>
           </div>
         </Show>
 
