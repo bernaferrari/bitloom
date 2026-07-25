@@ -8254,7 +8254,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.wstrb",
     prompt: "WSTRB on Living Device: WSTRB∧WVALID. Name live byte-enable arm.",
@@ -8262,7 +8262,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.bid_m",
     prompt: "BID match on Living Device: EQ∧BVALID. Name write response ID hit.",
@@ -8270,7 +8270,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.rid_m",
     prompt: "RID match on Living Device: EQ∧RVALID. Name read data ID hit.",
@@ -8278,7 +8278,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.excl_ok",
     prompt: "Exclusive OK on Living Device: EXCL∧OK. Name exclusive monitor pass.",
@@ -8286,7 +8286,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.resp_s",
     prompt: "SLVERR on Living Device: SLV∧BVALID. Name slave error on B beat.",
@@ -8294,7 +8294,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.resp_d",
     prompt: "DECERR on Living Device: DEC∧BVALID. Name decode error on B beat.",
@@ -8302,7 +8302,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.apb_e",
     prompt: "APB enable on Living Device: PSEL∧PENABLE. Name access-phase complete.",
@@ -8310,11 +8310,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.ahb_t",
     prompt: "AHB HTRANS on Living Device: NSEQ∧HREADY. Name NONSEQ accept.",
     keyPhrases: ["ahb", "htrans", "nonseq", "hready", "transfer", "pipeline", "bus"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.bimod",
+    prompt: "Bimodal on Living Device: SAT∧BR. Name saturating taken predict.",
+    keyPhrases: ["bimodal", "predictor", "saturating", "counter", "branch", "taken", "pht"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.gshare",
+    prompt: "Gshare on Living Device: IDX∧BR. Name history⊕PC PHT index.",
+    keyPhrases: ["gshare", "global", "history", "xor", "pht", "branch", "predictor"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.rename",
+    prompt: "Rename on Living Device: DST∧FREE. Name phys reg allocate.",
+    keyPhrases: ["rename", "physical", "register", "allocate", "waw", "war", "rat"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.flist",
+    prompt: "Free-list on Living Device: EMPTY∧NEED. Name rename stall empty.",
+    keyPhrases: ["free-list", "physical", "stall", "rename", "empty", "rob", "allocate"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.rat_m",
+    prompt: "RAT map on Living Device: SRC∧VALID. Name arch source phys lookup.",
+    keyPhrases: ["rat", "rename", "source", "physical", "map", "lookup", "register"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.snap",
+    prompt: "Snapshot on Living Device: BR∧ALLOC. Name branch RAT checkpoint.",
+    keyPhrases: ["snapshot", "rat", "branch", "checkpoint", "recovery", "mispredict", "rename"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.nuke",
+    prompt: "Nuke on Living Device: MIS∧YOUNG. Name mispredict squash younger.",
+    keyPhrases: ["nuke", "squash", "mispredict", "younger", "rob", "kill", "flush"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.replay",
+    prompt: "Replay on Living Device: NACK∧ISS. Name issue replay after NACK.",
+    keyPhrases: ["replay", "nack", "issue", "scheduler", "load", "wake", "iq"],
     minPhrases: 3,
     difficulty: 2,
   }

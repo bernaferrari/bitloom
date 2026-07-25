@@ -2755,6 +2755,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "bimod") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SAT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Bimodal — TK=SAT∧BR saturating counter predicts taken · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "gshare") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IDX" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Gshare — TK=IDX∧BR global history XOR PC indexes PHT · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rename") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FREE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Rename — MAP=DST∧FREE allocate phys reg for arch dst · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "flist") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EMPTY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NEED" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Free-list — STALL=EMPTY∧NEED rename stalls without free phys · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rat-m") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SRC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PHYS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RAT map — PHYS=SRC∧VALID arch src reads renamed phys · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "snap") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ALLOC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SAVE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Snapshot — SAVE=BR∧ALLOC checkpoint RAT at branch · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "nuke") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MIS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "YOUNG" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "KILL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Nuke — KILL=MIS∧YOUNG squash younger after mispredict · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "replay") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NACK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ISS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Replay — RE=NACK∧ISS re-issue after load wake fail · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

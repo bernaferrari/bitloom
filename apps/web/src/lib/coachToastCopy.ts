@@ -588,7 +588,15 @@ const PT: Record<string, string> = {
   "SLVERR — ERR=SLV∧BVALID slave error response · Living Device": "SLVERR — ERR=SLV∧BVALID resposta de erro de slave · Dispositivo Vivo",
   "DECERR — ERR=DEC∧BVALID decode error response · Living Device": "DECERR — ERR=DEC∧BVALID resposta de erro de decode · Dispositivo Vivo",
   "APB enable — ACC=PSEL∧PENABLE access phase · Living Device": "APB enable — ACC=PSEL∧PENABLE fase de acesso · Dispositivo Vivo",
-  "AHB HTRANS — GO=NSEQ∧HREADY nonseq transfer accepts · Living Device": "AHB HTRANS — GO=NSEQ∧HREADY transfer nonseq aceita · Dispositivo Vivo"
+  "AHB HTRANS — GO=NSEQ∧HREADY nonseq transfer accepts · Living Device": "AHB HTRANS — GO=NSEQ∧HREADY transfer nonseq aceita · Dispositivo Vivo",
+  "Bimodal — TK=SAT∧BR saturating counter predicts taken · Living Device": "Bimodal — TK=SAT∧BR contador saturante prediz taken · Dispositivo Vivo",
+  "Gshare — TK=IDX∧BR global history XOR PC indexes PHT · Living Device": "Gshare — TK=IDX∧BR historia global XOR PC indexa PHT · Dispositivo Vivo",
+  "Rename — MAP=DST∧FREE allocate phys reg for arch dst · Living Device": "Rename — MAP=DST∧FREE aloca phys reg para dst arch · Dispositivo Vivo",
+  "Free-list — STALL=EMPTY∧NEED rename stalls without free phys · Living Device": "Free-list — STALL=EMPTY∧NEED rename trava sem phys livre · Dispositivo Vivo",
+  "RAT map — PHYS=SRC∧VALID arch src reads renamed phys · Living Device": "RAT map — PHYS=SRC∧VALID src arch le phys renomeado · Dispositivo Vivo",
+  "Snapshot — SAVE=BR∧ALLOC checkpoint RAT at branch · Living Device": "Snapshot — SAVE=BR∧ALLOC checkpoint do RAT no branch · Dispositivo Vivo",
+  "Nuke — KILL=MIS∧YOUNG squash younger after mispredict · Living Device": "Nuke — KILL=MIS∧YOUNG squash younger apos mispredict · Dispositivo Vivo",
+  "Replay — RE=NACK∧ISS re-issue after load wake fail · Living Device": "Replay — RE=NACK∧ISS re-issue apos falha de wake de load · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

@@ -4168,7 +4168,15 @@ const PT: Record<string, string> = {
   "path.resp_s": "SLVERR no Dispositivo Vivo: SLV∧BVALID. Nomeie erro de slave em beat B.",
   "path.resp_d": "DECERR no Dispositivo Vivo: DEC∧BVALID. Nomeie erro de decode em beat B.",
   "path.apb_e": "APB enable no Dispositivo Vivo: PSEL∧PENABLE. Nomeie complete da fase access.",
-  "path.ahb_t": "AHB HTRANS no Dispositivo Vivo: NSEQ∧HREADY. Nomeie accept NONSEQ."
+  "path.ahb_t": "AHB HTRANS no Dispositivo Vivo: NSEQ∧HREADY. Nomeie accept NONSEQ.",
+  "path.bimod": "Bimodal no Dispositivo Vivo: SAT∧BR. Nomeie predicao taken saturante.",
+  "path.gshare": "Gshare no Dispositivo Vivo: IDX∧BR. Nomeie indice PHT historia⊕PC.",
+  "path.rename": "Rename no Dispositivo Vivo: DST∧FREE. Nomeie allocate de phys reg.",
+  "path.flist": "Free-list no Dispositivo Vivo: EMPTY∧NEED. Nomeie stall de rename vazia.",
+  "path.rat_m": "RAT map no Dispositivo Vivo: SRC∧VALID. Nomeie lookup phys de source arch.",
+  "path.snap": "Snapshot no Dispositivo Vivo: BR∧ALLOC. Nomeie checkpoint RAT de branch.",
+  "path.nuke": "Nuke no Dispositivo Vivo: MIS∧YOUNG. Nomeie squash younger de mispredict.",
+  "path.replay": "Replay no Dispositivo Vivo: NACK∧ISS. Nomeie replay de issue apos NACK."
 };
 
 

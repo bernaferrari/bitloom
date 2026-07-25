@@ -474,6 +474,14 @@ const EN: Record<string, string> = {
   "sf.resp-d": "Build DECERR response · Living Device",
   "sf.apb-e": "Build APB enable phase · Living Device",
   "sf.ahb-t": "Build AHB NONSEQ accept · Living Device",
+  "sf.bimod": "Build bimodal predictor · Living Device",
+  "sf.gshare": "Build gshare index · Living Device",
+  "sf.rename": "Build rename allocate · Living Device",
+  "sf.flist": "Build free-list stall · Living Device",
+  "sf.rat-m": "Build RAT source map · Living Device",
+  "sf.snap": "Build branch snapshot · Living Device",
+  "sf.nuke": "Build mispredict nuke · Living Device",
+  "sf.replay": "Build issue replay · Living Device",
 
 };
 
@@ -950,6 +958,14 @@ const PT: Record<string, string> = {
   "sf.resp-d": "Monte resposta DECERR · Dispositivo Vivo",
   "sf.apb-e": "Monte fase enable APB · Dispositivo Vivo",
   "sf.ahb-t": "Monte accept NONSEQ AHB · Dispositivo Vivo",
+  "sf.bimod": "Monte preditor bimodal · Dispositivo Vivo",
+  "sf.gshare": "Monte indice gshare · Dispositivo Vivo",
+  "sf.rename": "Monte allocate de rename · Dispositivo Vivo",
+  "sf.flist": "Monte stall de free-list · Dispositivo Vivo",
+  "sf.rat-m": "Monte mapa RAT de source · Dispositivo Vivo",
+  "sf.snap": "Monte snapshot de branch · Dispositivo Vivo",
+  "sf.nuke": "Monte nuke de mispredict · Dispositivo Vivo",
+  "sf.replay": "Monte replay de issue · Dispositivo Vivo",
 
 };
 
@@ -1443,6 +1459,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.resp-d": "AXI DECERR response",
   "sf.apb-e": "APB enable access phase",
   "sf.ahb-t": "AHB nonseq accept",
+  "sf.bimod": "Bimodal taken predict",
+  "sf.gshare": "Gshare history index",
+  "sf.rename": "Rename phys allocate",
+  "sf.flist": "Free-list empty stall",
+  "sf.rat-m": "RAT source lookup",
+  "sf.snap": "Branch RAT snapshot",
+  "sf.nuke": "Mispredict squash younger",
+  "sf.replay": "Issue replay on NACK",
 
 };
 
@@ -1919,6 +1943,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.resp-d": "Resposta AXI DECERR",
   "sf.apb-e": "Fase de acesso enable APB",
   "sf.ahb-t": "Accept nonseq AHB",
+  "sf.bimod": "Predicao taken bimodal",
+  "sf.gshare": "Indice de historia gshare",
+  "sf.rename": "Allocate phys de rename",
+  "sf.flist": "Stall de free-list vazia",
+  "sf.rat-m": "Lookup de source RAT",
+  "sf.snap": "Snapshot RAT de branch",
+  "sf.nuke": "Squash younger em mispredict",
+  "sf.replay": "Replay de issue em NACK",
 
 };
 

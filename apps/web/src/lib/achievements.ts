@@ -948,6 +948,17 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.apb-e":
     case "sf.ahb-t":
       return ["handshake_pro", "bus_discipline"];
+
+    case "sf.bimod":
+    case "sf.gshare":
+      return ["branch_steerer", "predict_ctrl"];
+    case "sf.rename":
+    case "sf.flist":
+    case "sf.rat-m":
+    case "sf.snap":
+    case "sf.nuke":
+    case "sf.replay":
+      return ["hazard_sense", "datapath_cartographer"];
 default:
       return [];
   }

@@ -4717,5 +4717,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.bimod") {
+    return {
+      title: "Bimodal taken predict",
+      missionId,
+      goal: "TK = SAT AND BR",
+      place: "Saturating counters vote taken · Living Device",
+      truth: "Weakly taken still flips · Living Device",
+      blurb: "Law: Bimodal — saturating counters vote taken on Living Device.",
+    };
+  }
+  if (missionId === "sf.gshare") {
+    return {
+      title: "Gshare history index",
+      missionId,
+      goal: "TK = IDX AND BR",
+      place: "History XOR PC indexes the PHT · Living Device",
+      truth: "Aliasing still hurts · Living Device",
+      blurb: "Law: Gshare — history XOR PC indexes the PHT on Living Device.",
+    };
+  }
+  if (missionId === "sf.rename") {
+    return {
+      title: "Rename phys allocate",
+      missionId,
+      goal: "MAP = DST AND FREE",
+      place: "Arch dst gets a free phys reg · Living Device",
+      truth: "WAW/WAR still disappear · Living Device",
+      blurb: "Law: Rename — arch dst gets a free phys reg on Living Device.",
+    };
+  }
+  if (missionId === "sf.flist") {
+    return {
+      title: "Free-list empty stall",
+      missionId,
+      goal: "STALL = EMPTY AND NEED",
+      place: "No free phys means rename stalls · Living Device",
+      truth: "Retire still returns phys · Living Device",
+      blurb: "Law: Free-list empty — no free phys means rename stalls on Living Device.",
+    };
+  }
+  if (missionId === "sf.rat-m") {
+    return {
+      title: "RAT source lookup",
+      missionId,
+      goal: "PHYS = SRC AND VALID",
+      place: "Arch sources read through the rename table · Living Device",
+      truth: "x0 still never renames · Living Device",
+      blurb: "Law: RAT map — arch sources read through the rename table on Living Device.",
+    };
+  }
+  if (missionId === "sf.snap") {
+    return {
+      title: "Branch RAT snapshot",
+      missionId,
+      goal: "SAVE = BR AND ALLOC",
+      place: "Branches checkpoint the RAT · Living Device",
+      truth: "Nested branches still stack checkpoints · Living Device",
+      blurb: "Law: Snapshot — branches checkpoint the RAT on Living Device.",
+    };
+  }
+  if (missionId === "sf.nuke") {
+    return {
+      title: "Mispredict squash younger",
+      missionId,
+      goal: "KILL = MIS AND YOUNG",
+      place: "Mispredict kills everything younger · Living Device",
+      truth: "Younger stores still never retire · Living Device",
+      blurb: "Law: Nuke — mispredict kills everything younger on Living Device.",
+    };
+  }
+  if (missionId === "sf.replay") {
+    return {
+      title: "Issue replay on NACK",
+      missionId,
+      goal: "RE = NACK AND ISS",
+      place: "Issued ops come back when the pipe NACKs · Living Device",
+      truth: "Load-hit speculation still breaks · Living Device",
+      blurb: "Law: Replay — issued ops come back when the pipe NACKs on Living Device.",
+    };
+  }
+
   return null;
 }
