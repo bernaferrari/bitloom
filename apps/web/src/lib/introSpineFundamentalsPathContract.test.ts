@@ -54,10 +54,17 @@ describe("intro-spine fundamentals path depth", () => {
     expect(new Set(draw.map((i) => i.domainId)).size).toBeGreaterThanOrEqual(4);
 
     const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(/one-hot vs binary|state minimization|LFSR\/CRC|PLA\/PAL\/ROM|debounce|PWM\/UART|SPI CPOL\/CPHA|I2C start\/ACK|MMIO\/IVT|stack call\/linker|forward\/stall\/delay-slot|microcoded control|cache write policies|TLB miss|PS\/2|assembler pseudo-ops/i);
+    expect(cat).toMatch(/one-hot vs binary/i);
+    expect(cat).toMatch(/SPI CPOL\/CPHA/i);
+    expect(cat).toMatch(/I2C start\/ACK/i);
+    expect(cat).toMatch(/MMIO\/IVT/i);
+    expect(cat).toMatch(/TLB miss/i);
+    expect(cat).toMatch(/assembler pseudo-ops/i);
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/one-hot vs binary|SPI\/I2C|MMIO\/IVT|TLB|debounce|microcode|assembler/i);
+    expect(store).toMatch(/one-hot vs binary/i);
+    expect(store).toMatch(/SPI\/I2C/i);
+    expect(store).toMatch(/MMIO\/IVT/i);
 
     const sample = pathQuizItemByBankId("path.i2c_start_ack");
     expect(sample).toBeTruthy();
