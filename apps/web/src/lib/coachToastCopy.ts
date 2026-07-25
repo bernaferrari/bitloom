@@ -596,7 +596,15 @@ const PT: Record<string, string> = {
   "RAT map — PHYS=SRC∧VALID arch src reads renamed phys · Living Device": "RAT map — PHYS=SRC∧VALID src arch le phys renomeado · Dispositivo Vivo",
   "Snapshot — SAVE=BR∧ALLOC checkpoint RAT at branch · Living Device": "Snapshot — SAVE=BR∧ALLOC checkpoint do RAT no branch · Dispositivo Vivo",
   "Nuke — KILL=MIS∧YOUNG squash younger after mispredict · Living Device": "Nuke — KILL=MIS∧YOUNG squash younger apos mispredict · Dispositivo Vivo",
-  "Replay — RE=NACK∧ISS re-issue after load wake fail · Living Device": "Replay — RE=NACK∧ISS re-issue apos falha de wake de load · Dispositivo Vivo"
+  "Replay — RE=NACK∧ISS re-issue after load wake fail · Living Device": "Replay — RE=NACK∧ISS re-issue apos falha de wake de load · Dispositivo Vivo",
+  "VIH — HI=VIN∧VIH input meets high threshold · Living Device": "VIH — HI=VIN∧VIH input atinge limiar alto · Dispositivo Vivo",
+  "VIL — LO=VIN∧VIL input meets low threshold · Living Device": "VIL — LO=VIN∧VIL input atinge limiar baixo · Dispositivo Vivo",
+  "VOH — OK=OUT1∧VOH output high meets VOH min · Living Device": "VOH — OK=OUT1∧VOH saida alta atinge minimo VOH · Dispositivo Vivo",
+  "VOL — OK=OUT0∧VOL output low meets VOL max · Living Device": "VOL — OK=OUT0∧VOL saida baixa atinge maximo VOL · Dispositivo Vivo",
+  "Fan-in — OK=LOADS∧BUDGET inputs within gate budget · Living Device": "Fan-in — OK=LOADS∧BUDGET inputs dentro do orcamento do gate · Dispositivo Vivo",
+  "Contention X — X=D0∧D1 two drivers fight · Living Device": "Contencao X — X=D0∧D1 dois drivers brigam · Dispositivo Vivo",
+  "Wire-OR — BUS=A∧B both release high side · Living Device": "Wire-OR — BUS=A∧B ambos soltam o lado high · Dispositivo Vivo",
+  "Pull-down — LO=FLOAT∧PD weak pull holds low · Living Device": "Pull-down — LO=FLOAT∧PD pull fraco segura low · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

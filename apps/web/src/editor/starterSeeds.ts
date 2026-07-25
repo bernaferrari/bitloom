@@ -2852,6 +2852,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "vih") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VIH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HI" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VIH — HI=VIN∧VIH input meets high threshold · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vil") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VIL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VIL — LO=VIN∧VIL input meets low threshold · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "voh") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OUT1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VOH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VOH — OK=OUT1∧VOH output high meets VOH min · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vol") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OUT0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VOL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VOL — OK=OUT0∧VOL output low meets VOL max · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fan-i") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LOADS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BUDGET" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Fan-in — OK=LOADS∧BUDGET inputs within gate budget · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cont-x") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "D0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "D1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "X" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Contention X — X=D0∧D1 two drivers fight · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wire-o") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BUS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Wire-OR — BUS=A∧B both release high side · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pd-en") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FLOAT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Pull-down — LO=FLOAT∧PD weak pull holds low · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

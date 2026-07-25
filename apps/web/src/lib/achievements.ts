@@ -959,6 +959,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.nuke":
     case "sf.replay":
       return ["hazard_sense", "datapath_cartographer"];
+
+    case "sf.vih":
+    case "sf.vil":
+    case "sf.voh":
+    case "sf.vol":
+    case "sf.fan-i":
+    case "sf.cont-x":
+    case "sf.wire-o":
+    case "sf.pd-en":
+      return ["layer_walker"];
 default:
       return [];
   }

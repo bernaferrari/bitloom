@@ -482,6 +482,14 @@ const EN: Record<string, string> = {
   "sf.snap": "Build branch snapshot · Living Device",
   "sf.nuke": "Build mispredict nuke · Living Device",
   "sf.replay": "Build issue replay · Living Device",
+  "sf.vih": "Build VIH high threshold · Living Device",
+  "sf.vil": "Build VIL low threshold · Living Device",
+  "sf.voh": "Build VOH output high · Living Device",
+  "sf.vol": "Build VOL output low · Living Device",
+  "sf.fan-i": "Build fan-in budget · Living Device",
+  "sf.cont-x": "Build contention X · Living Device",
+  "sf.wire-o": "Build wired-OR release · Living Device",
+  "sf.pd-en": "Build pull-down hold · Living Device",
 
 };
 
@@ -966,6 +974,14 @@ const PT: Record<string, string> = {
   "sf.snap": "Monte snapshot de branch · Dispositivo Vivo",
   "sf.nuke": "Monte nuke de mispredict · Dispositivo Vivo",
   "sf.replay": "Monte replay de issue · Dispositivo Vivo",
+  "sf.vih": "Monte limiar alto VIH · Dispositivo Vivo",
+  "sf.vil": "Monte limiar baixo VIL · Dispositivo Vivo",
+  "sf.voh": "Monte saida alta VOH · Dispositivo Vivo",
+  "sf.vol": "Monte saida baixa VOL · Dispositivo Vivo",
+  "sf.fan-i": "Monte orcamento de fan-in · Dispositivo Vivo",
+  "sf.cont-x": "Monte contencao X · Dispositivo Vivo",
+  "sf.wire-o": "Monte release wired-OR · Dispositivo Vivo",
+  "sf.pd-en": "Monte hold de pull-down · Dispositivo Vivo",
 
 };
 
@@ -1467,6 +1483,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.snap": "Branch RAT snapshot",
   "sf.nuke": "Mispredict squash younger",
   "sf.replay": "Issue replay on NACK",
+  "sf.vih": "VIH high threshold met",
+  "sf.vil": "VIL low threshold met",
+  "sf.voh": "VOH output high min",
+  "sf.vol": "VOL output low max",
+  "sf.fan-i": "Fan-in budget OK",
+  "sf.cont-x": "Bus contention X",
+  "sf.wire-o": "Wired-OR release high",
+  "sf.pd-en": "Pull-down holds float low",
 
 };
 
@@ -1951,6 +1975,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.snap": "Snapshot RAT de branch",
   "sf.nuke": "Squash younger em mispredict",
   "sf.replay": "Replay de issue em NACK",
+  "sf.vih": "Limiar alto VIH atingido",
+  "sf.vil": "Limiar baixo VIL atingido",
+  "sf.voh": "Minimo de saida alta VOH",
+  "sf.vol": "Maximo de saida baixa VOL",
+  "sf.fan-i": "Orcamento de fan-in OK",
+  "sf.cont-x": "Contencao X no bus",
+  "sf.wire-o": "Release alto wired-OR",
+  "sf.pd-en": "Pull-down segura float baixo",
 
 };
 

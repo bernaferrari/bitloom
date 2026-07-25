@@ -4798,5 +4798,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.vih") {
+    return {
+      title: "VIH high threshold met",
+      missionId,
+      goal: "HI = VIN AND VIH",
+      place: "Input high is legal only above the threshold · Living Device",
+      truth: "NMH is still VOH−VIH · Living Device",
+      blurb: "Law: VIH — input high is legal only above the threshold on Living Device.",
+    };
+  }
+  if (missionId === "sf.vil") {
+    return {
+      title: "VIL low threshold met",
+      missionId,
+      goal: "LO = VIN AND VIL",
+      place: "Input low is legal only below the threshold · Living Device",
+      truth: "NML is still VIL−VOL · Living Device",
+      blurb: "Law: VIL — input low is legal only below the threshold on Living Device.",
+    };
+  }
+  if (missionId === "sf.voh") {
+    return {
+      title: "VOH output high min",
+      missionId,
+      goal: "OK = OUT1 AND VOH",
+      place: "Driven highs must clear the VOH floor · Living Device",
+      truth: "Load current still droops VOH · Living Device",
+      blurb: "Law: VOH — driven highs must clear the VOH floor on Living Device.",
+    };
+  }
+  if (missionId === "sf.vol") {
+    return {
+      title: "VOL output low max",
+      missionId,
+      goal: "OK = OUT0 AND VOL",
+      place: "Driven lows must stay under the VOL ceiling · Living Device",
+      truth: "Sink current still raises VOL · Living Device",
+      blurb: "Law: VOL — driven lows must stay under the VOL ceiling on Living Device.",
+    };
+  }
+  if (missionId === "sf.fan-i") {
+    return {
+      title: "Fan-in budget OK",
+      missionId,
+      goal: "OK = LOADS AND BUDGET",
+      place: "Too many inputs blow the gate budget · Living Device",
+      truth: "Fan-out still differs · Living Device",
+      blurb: "Law: Fan-in — too many inputs blow the gate budget on Living Device.",
+    };
+  }
+  if (missionId === "sf.cont-x") {
+    return {
+      title: "Bus contention X",
+      missionId,
+      goal: "X = D0 AND D1",
+      place: "Two drivers on one net make X · Living Device",
+      truth: "Tri-state still prevents fights · Living Device",
+      blurb: "Law: Contention X — two drivers on one net make X on Living Device.",
+    };
+  }
+  if (missionId === "sf.wire-o") {
+    return {
+      title: "Wired-OR release high",
+      missionId,
+      goal: "BUS = A AND B",
+      place: "Bus is high only when every driver lets go · Living Device",
+      truth: "Pull-ups still set rise time · Living Device",
+      blurb: "Law: Wire-OR — the bus is high only when every driver lets go on Living Device.",
+    };
+  }
+  if (missionId === "sf.pd-en") {
+    return {
+      title: "Pull-down holds float low",
+      missionId,
+      goal: "LO = FLOAT AND PD",
+      place: "Enable the weak path to park a float low · Living Device",
+      truth: "Bus-hold still differs · Living Device",
+      blurb: "Law: Pull-down — enable the weak path to park a float low on Living Device.",
+    };
+  }
+
   return null;
 }

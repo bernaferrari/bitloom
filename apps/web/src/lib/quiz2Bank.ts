@@ -8318,7 +8318,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.bimod",
     prompt: "Bimodal on Living Device: SAT∧BR. Name saturating taken predict.",
@@ -8326,7 +8326,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.gshare",
     prompt: "Gshare on Living Device: IDX∧BR. Name history⊕PC PHT index.",
@@ -8334,7 +8334,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.rename",
     prompt: "Rename on Living Device: DST∧FREE. Name phys reg allocate.",
@@ -8342,7 +8342,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.flist",
     prompt: "Free-list on Living Device: EMPTY∧NEED. Name rename stall empty.",
@@ -8350,7 +8350,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.rat_m",
     prompt: "RAT map on Living Device: SRC∧VALID. Name arch source phys lookup.",
@@ -8358,7 +8358,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.snap",
     prompt: "Snapshot on Living Device: BR∧ALLOC. Name branch RAT checkpoint.",
@@ -8366,7 +8366,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.nuke",
     prompt: "Nuke on Living Device: MIS∧YOUNG. Name mispredict squash younger.",
@@ -8374,11 +8374,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.replay",
     prompt: "Replay on Living Device: NACK∧ISS. Name issue replay after NACK.",
     keyPhrases: ["replay", "nack", "issue", "scheduler", "load", "wake", "iq"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.vih",
+    prompt: "VIH on Living Device: VIN∧VIH. Name input high threshold met.",
+    keyPhrases: ["vih", "threshold", "input", "high", "noise margin", "valid", "cmos"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.vil",
+    prompt: "VIL on Living Device: VIN∧VIL. Name input low threshold met.",
+    keyPhrases: ["vil", "threshold", "input", "low", "noise margin", "valid", "schmitt"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.voh",
+    prompt: "VOH on Living Device: OUT1∧VOH. Name output high min met.",
+    keyPhrases: ["voh", "output", "high", "drive", "noise margin", "load", "valid"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.vol",
+    prompt: "VOL on Living Device: OUT0∧VOL. Name output low max met.",
+    keyPhrases: ["vol", "output", "low", "sink", "noise margin", "drive", "valid"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.fan_i",
+    prompt: "Fan-in on Living Device: LOADS∧BUDGET. Name input-count budget OK.",
+    keyPhrases: ["fan-in", "budget", "inputs", "load", "capacitance", "gate", "spec"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.cont_x",
+    prompt: "Contention on Living Device: D0∧D1. Name two-driver bus X.",
+    keyPhrases: ["contention", "bus", "x", "driver", "tri-state", "fight", "conflict"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.wire_o",
+    prompt: "Wire-OR on Living Device: A∧B. Name shared-bus release high.",
+    keyPhrases: ["wired-or", "open-collector", "open-drain", "pull-up", "bus", "release", "driver"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.pd_en",
+    prompt: "Pull-down on Living Device: FLOAT∧PD. Name weak hold low enable.",
+    keyPhrases: ["pull-down", "float", "weak", "hold", "bus", "enable", "resistor"],
     minPhrases: 3,
     difficulty: 2,
   }

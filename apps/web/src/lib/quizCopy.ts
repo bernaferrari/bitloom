@@ -4176,7 +4176,15 @@ const PT: Record<string, string> = {
   "path.rat_m": "RAT map no Dispositivo Vivo: SRC∧VALID. Nomeie lookup phys de source arch.",
   "path.snap": "Snapshot no Dispositivo Vivo: BR∧ALLOC. Nomeie checkpoint RAT de branch.",
   "path.nuke": "Nuke no Dispositivo Vivo: MIS∧YOUNG. Nomeie squash younger de mispredict.",
-  "path.replay": "Replay no Dispositivo Vivo: NACK∧ISS. Nomeie replay de issue apos NACK."
+  "path.replay": "Replay no Dispositivo Vivo: NACK∧ISS. Nomeie replay de issue apos NACK.",
+  "path.vih": "VIH no Dispositivo Vivo: VIN∧VIH. Nomeie limiar alto de input atingido.",
+  "path.vil": "VIL no Dispositivo Vivo: VIN∧VIL. Nomeie limiar baixo de input atingido.",
+  "path.voh": "VOH no Dispositivo Vivo: OUT1∧VOH. Nomeie minimo de saida alta atingido.",
+  "path.vol": "VOL no Dispositivo Vivo: OUT0∧VOL. Nomeie maximo de saida baixa atingido.",
+  "path.fan_i": "Fan-in no Dispositivo Vivo: LOADS∧BUDGET. Nomeie orcamento de contagem de inputs OK.",
+  "path.cont_x": "Contencao no Dispositivo Vivo: D0∧D1. Nomeie X de bus com dois drivers.",
+  "path.wire_o": "Wire-OR no Dispositivo Vivo: A∧B. Nomeie release high de bus compartilhado.",
+  "path.pd_en": "Pull-down no Dispositivo Vivo: FLOAT∧PD. Nomeie enable de hold low fraco."
 };
 
 
