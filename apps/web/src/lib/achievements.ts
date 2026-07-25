@@ -631,6 +631,21 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["cache_sense"];
     case "sf.fwd-ab":
       return ["hazard_sense"];
+
+    case "sf.barrel2":
+      return ["shift_muxer"];
+    case "sf.auipc":
+      return ["datapath_cartographer"];
+    case "sf.kill-f":
+    case "sf.br-flush":
+      return ["branch_steerer"];
+    case "sf.haz-raw":
+    case "sf.haz-waw":
+      return ["hazard_sense"];
+    case "sf.clk-en":
+      return ["meta_mind"];
+    case "sf.store-sz":
+      return ["cache_sense"];
 default:
       return [];
   }

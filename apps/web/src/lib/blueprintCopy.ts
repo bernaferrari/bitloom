@@ -296,6 +296,15 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.load-al": {"prompt": "Align: quando OK e low, por que word se importa com A0, e como loads desalinhados ainda falham no Dispositivo Vivo?", "hint": "OK = NOT (WORD AND A0) · Dispositivo Vivo."},
   "sf.cache-repl": {"prompt": "Replace: quando voce escolhe vitima, o que FREE significa, e como LRU/dirty ainda refinam a escolha no Dispositivo Vivo?", "hint": "VICT = MISS AND NOT FREE · Dispositivo Vivo."},
   "sf.fwd-ab": {"prompt": "Forward dual: quando FA e FB diferem, o que ANY significa para stall, e por que load-use ainda bloqueia ambos no Dispositivo Vivo?", "hint": "Passe hazards para FA/FB; ANY e OR · Dispositivo Vivo."},
+  "sf.barrel2": {"prompt": "Barrel: por que estagios log, o que S1S0 codifica, e onde ALUs ainda cascateiam muxes no Dispositivo Vivo?", "hint": "Mux passa vs fios deslocados por S · Dispositivo Vivo."},
+  "sf.auipc": {"prompt": "AUIPC: o que e somado ao PC, como difere de LUI, e onde PIC ainda usa no Dispositivo Vivo?", "hint": "Quando AU, XOR PC com IMM; senao 0 · Dispositivo Vivo."},
+  "sf.kill-f": {"prompt": "Kill F: quando KILL e high, o que acontece com F_V, e como flush ainda difere de stall no Dispositivo Vivo?", "hint": "KILL = TAKE AND F_V · Dispositivo Vivo."},
+  "sf.haz-raw": {"prompt": "RAW: o que MATCH significa, por que idade importa, e como forwarding ainda corrige muitos RAWs no Dispositivo Vivo?", "hint": "RAW = MATCH AND OLDER_WR · Dispositivo Vivo."},
+  "sf.haz-waw": {"prompt": "WAW: quando importa in-order vs OoO, o que SAME_RD significa, e como rename ainda mata WAW no Dispositivo Vivo?", "hint": "WAW = SAME_RD AND BOTH_WR · Dispositivo Vivo."},
+  "sf.br-flush": {"prompt": "Flush: o que MISP significa, quem e IN_PIPE, e como recovery ainda refaz fetch do PC correto no Dispositivo Vivo?", "hint": "FLUSH = MISP AND IN_PIPE · Dispositivo Vivo."},
+  "sf.clk-en": {"prompt": "Clock enable: por que nao AND o clock, o que o mux faz, e onde stalls de pipe ainda usam EN no Dispositivo Vivo?", "hint": "Mux D vs Q antigo com EN no registrador · Dispositivo Vivo."},
+  "sf.store-sz": {"prompt": "Tamanho de store: quais lanes sb vs sh tocam, por que WE ainda qualifica, e como sw ainda acende todas as lanes no Dispositivo Vivo?", "hint": "AND WE com decodes de size nas lanes · Dispositivo Vivo."},
+
 
 
 

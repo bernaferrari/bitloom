@@ -3977,7 +3977,15 @@ const PT: Record<string, string> = {
   "path.lui_hi": "LUI no Dispositivo Vivo: IMM no high, low zerado. Nomeie diferenca de AUIPC.",
   "path.load_al": "Align de load no Dispositivo Vivo: OK=¬(WORD∧A0). Nomeie fault desalinhado.",
   "path.cache_repl": "Replace de cache no Dispositivo Vivo: VICT=MISS∧¬FREE. Nomeie gancho de politica de vitima.",
-  "path.fwd_ab": "Forward dual no Dispositivo Vivo: FA/FB por porta, ANY=OR. Nomeie interacao com load-use."
+  "path.fwd_ab": "Forward dual no Dispositivo Vivo: FA/FB por porta, ANY=OR. Nomeie interacao com load-use.",
+  "path.barrel2": "Barrel2 no Dispositivo Vivo: estagios mux por S1S0. Nomeie shift de profundidade log.",
+  "path.auipc": "AUIPC no Dispositivo Vivo: PC+upper imm. Nomeie diferenca de LUI.",
+  "path.kill_f": "Kill F no Dispositivo Vivo: KILL=TAKE∧F_V. Nomeie squash vs stall.",
+  "path.haz_raw": "RAW no Dispositivo Vivo: MATCH∧OLDER_WR. Nomeie dependencia verdadeira + forward.",
+  "path.haz_waw": "WAW no Dispositivo Vivo: SAME_RD∧BOTH_WR. Nomeie cura por rename.",
+  "path.br_flush": "Flush de branch no Dispositivo Vivo: MISP∧IN_PIPE. Nomeie refetch de recovery.",
+  "path.clk_en": "Clock enable no Dispositivo Vivo: Q←EN?D:Q. Nomeie evitar gated clock.",
+  "path.store_sz": "Tamanho de store no Dispositivo Vivo: enables sb/sh sob WE. Nomeie sw em todas as lanes."
 };
 
 

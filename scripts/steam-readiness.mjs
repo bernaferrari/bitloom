@@ -1027,6 +1027,7 @@ try {
     "apps/web/src/lib/livingTriMajDebounceJkUartContract.test.ts",
     "apps/web/src/lib/livingBeatRstOaiDemuxIrqContract.test.ts",
     "apps/web/src/lib/livingSubEqJalrCacheFwdContract.test.ts",
+    "apps/web/src/lib/livingBarrelHazFlushStoreContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

@@ -6734,7 +6734,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.sub_bin",
     prompt: "Half-subtract on Living Device: D=A⊕B, BO=¬A∧B. Name twos-complement ALU path.",
@@ -6742,7 +6742,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.eq_w2",
     prompt: "Wide EQ on Living Device: AND of XNORs. Name BEQ flag use.",
@@ -6750,7 +6750,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.jalr_base",
     prompt: "JALR on Living Device: target from base register. Name return idiom.",
@@ -6758,7 +6758,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.lui_hi",
     prompt: "LUI on Living Device: IMM to high, low zeroed. Name AUIPC difference.",
@@ -6766,7 +6766,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.load_al",
     prompt: "Load align on Living Device: OK=¬(WORD∧A0). Name misaligned fault.",
@@ -6774,7 +6774,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.cache_repl",
     prompt: "Cache replace on Living Device: VICT=MISS∧¬FREE. Name victim policy hook.",
@@ -6782,11 +6782,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.fwd_ab",
     prompt: "Dual forward on Living Device: FA/FB per port, ANY=OR. Name load-use interaction.",
     keyPhrases: ["forward", "hazard", "rs1", "rs2", "bypass", "dual", "stall"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.barrel2",
+    prompt: "Barrel2 on Living Device: mux stages by S1S0. Name log-depth shift.",
+    keyPhrases: ["barrel", "shift", "mux", "stage", "amount", "log", "alu"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.auipc",
+    prompt: "AUIPC on Living Device: PC+upper imm. Name LUI difference.",
+    keyPhrases: ["auipc", "pc", "immediate", "relative", "lui", "address", "pic"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.kill_f",
+    prompt: "Kill F on Living Device: KILL=TAKE∧F_V. Name squash vs stall.",
+    keyPhrases: ["kill", "fetch", "take", "squash", "flush", "branch", "valid"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.haz_raw",
+    prompt: "RAW on Living Device: MATCH∧OLDER_WR. Name true dependence + forward.",
+    keyPhrases: ["raw", "true dependence", "match", "write", "read", "forward", "hazard"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.haz_waw",
+    prompt: "WAW on Living Device: SAME_RD∧BOTH_WR. Name rename cure.",
+    keyPhrases: ["waw", "output dependence", "same rd", "write", "rename", "ooo", "hazard"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.br_flush",
+    prompt: "Branch flush on Living Device: MISP∧IN_PIPE. Name recovery refetch.",
+    keyPhrases: ["flush", "mispredict", "branch", "pipe", "recovery", "wrong path", "refetch"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.clk_en",
+    prompt: "Clock enable on Living Device: Q←EN?D:Q. Name gated-clock avoidance.",
+    keyPhrases: ["clock enable", "hold", "mux", "stall", "gated clock", "register", "en"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.store_sz",
+    prompt: "Store size on Living Device: sb/sh lane enables under WE. Name sw all-lanes.",
+    keyPhrases: ["store", "byte enable", "sb", "sh", "sw", "lane", "size", "we"],
     minPhrases: 3,
     difficulty: 2,
   }

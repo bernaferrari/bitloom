@@ -397,7 +397,15 @@ const PT: Record<string, string> = {
   "LUI place — HI=IMM∧LUI, LO=0 when LUI · Living Device": "Place LUI — HI=IMM∧LUI, LO=0 quando LUI · Dispositivo Vivo",
   "Load align — OK=¬(WORD∧A0) (word needs even addr) · Living Device": "Align de load — OK=¬(WORD∧A0) (word precisa addr par) · Dispositivo Vivo",
   "Cache replace — VICT=MISS∧¬FREE (need victim when full miss) · Living Device": "Replace de cache — VICT=MISS∧¬FREE (precisa vitima no miss cheio) · Dispositivo Vivo",
-  "Fwd A/B — FA=HA, FB=HB, ANY=HA∨HB dual-port forward · Living Device": "Fwd A/B — FA=HA, FB=HB, ANY=HA∨HB forward dual-port · Dispositivo Vivo"
+  "Fwd A/B — FA=HA, FB=HB, ANY=HA∨HB dual-port forward · Living Device": "Fwd A/B — FA=HA, FB=HB, ANY=HA∨HB forward dual-port · Dispositivo Vivo",
+  "Barrel2 — mux stages shift by S1S0 · Living Device": "Barrel2 — estagios mux deslocam por S1S0 · Dispositivo Vivo",
+  "AUIPC — Y=PC⊕IMM when AU (toy sum bit) · Living Device": "AUIPC — Y=PC⊕IMM quando AU (bit de soma toy) · Dispositivo Vivo",
+  "Kill F — KILL=TAKE∧F_V squashes wrong-path fetch · Living Device": "Kill F — KILL=TAKE∧F_V squash do fetch no caminho errado · Dispositivo Vivo",
+  "RAW hazard — RAW=MATCH∧OLDER_WR true dependence · Living Device": "Hazard RAW — RAW=MATCH∧OLDER_WR dependencia verdadeira · Dispositivo Vivo",
+  "WAW hazard — WAW=SAME_RD∧BOTH_WR output dependence · Living Device": "Hazard WAW — WAW=SAME_RD∧BOTH_WR dependencia de saida · Dispositivo Vivo",
+  "Branch flush — FLUSH=MISP∧IN_PIPE clear wrong path · Living Device": "Flush de branch — FLUSH=MISP∧IN_PIPE limpa o caminho errado · Dispositivo Vivo",
+  "Clock enable — capture D only when EN on CLK · Living Device": "Clock enable — capture D so quando EN no CLK · Dispositivo Vivo",
+  "Store size — SB enables B0; SH enables B0∧B1 with WE · Living Device": "Tamanho de store — SB habilita B0; SH habilita B0∧B1 com WE · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

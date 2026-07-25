@@ -283,6 +283,14 @@ const EN: Record<string, string> = {
   "sf.load-al": "Build load align check · Living Device",
   "sf.cache-repl": "Build cache victim need · Living Device",
   "sf.fwd-ab": "Build dual-port forward · Living Device",
+  "sf.barrel2": "Build 2-bit barrel stage · Living Device",
+  "sf.auipc": "Build AUIPC sum bit · Living Device",
+  "sf.kill-f": "Build kill-fetch · Living Device",
+  "sf.haz-raw": "Build RAW hazard · Living Device",
+  "sf.haz-waw": "Build WAW hazard · Living Device",
+  "sf.br-flush": "Build branch flush · Living Device",
+  "sf.clk-en": "Build clock enable · Living Device",
+  "sf.store-sz": "Build store size enables · Living Device",
 
 };
 
@@ -568,6 +576,14 @@ const PT: Record<string, string> = {
   "sf.load-al": "Monte check de align de load · Dispositivo Vivo",
   "sf.cache-repl": "Monte necessidade de vitima de cache · Dispositivo Vivo",
   "sf.fwd-ab": "Monte forward dual-port · Dispositivo Vivo",
+  "sf.barrel2": "Monte estagio barrel 2 bits · Dispositivo Vivo",
+  "sf.auipc": "Monte bit de soma AUIPC · Dispositivo Vivo",
+  "sf.kill-f": "Monte kill de fetch · Dispositivo Vivo",
+  "sf.haz-raw": "Monte hazard RAW · Dispositivo Vivo",
+  "sf.haz-waw": "Monte hazard WAW · Dispositivo Vivo",
+  "sf.br-flush": "Monte flush de branch · Dispositivo Vivo",
+  "sf.clk-en": "Monte clock enable · Dispositivo Vivo",
+  "sf.store-sz": "Monte enables de tamanho de store · Dispositivo Vivo",
 
 };
 
@@ -870,6 +886,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.load-al": "Load alignment check",
   "sf.cache-repl": "Cache victim need",
   "sf.fwd-ab": "Dual-port forward enables",
+  "sf.barrel2": "2-bit barrel stage",
+  "sf.auipc": "AUIPC sum bit",
+  "sf.kill-f": "Kill fetch on take",
+  "sf.haz-raw": "RAW true dependence",
+  "sf.haz-waw": "WAW output dependence",
+  "sf.br-flush": "Branch mispredict flush",
+  "sf.clk-en": "Register clock enable",
+  "sf.store-sz": "Store size byte enables",
 
 };
 
@@ -1155,6 +1179,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.load-al": "Check de alinhamento de load",
   "sf.cache-repl": "Necessidade de vitima de cache",
   "sf.fwd-ab": "Enables de forward dual-port",
+  "sf.barrel2": "Estagio barrel 2 bits",
+  "sf.auipc": "Bit de soma AUIPC",
+  "sf.kill-f": "Kill de fetch no take",
+  "sf.haz-raw": "Dependencia verdadeira RAW",
+  "sf.haz-waw": "Dependencia de saida WAW",
+  "sf.br-flush": "Flush de mispredict de branch",
+  "sf.clk-en": "Clock enable de registrador",
+  "sf.store-sz": "Enables de byte por tamanho de store",
 
 };
 

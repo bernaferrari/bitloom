@@ -2783,5 +2783,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.barrel2") {
+    return {
+      title: "2-bit barrel stage",
+      missionId,
+      goal: "Mux pass vs shifted wires by S",
+      place: "Log mux stages shift by amount · Living Device",
+      truth: "ALUs cascade mux layers · Living Device",
+      blurb: "Law: Barrel — log mux stages shift by amount on Living Device.",
+    };
+  }
+  if (missionId === "sf.auipc") {
+    return {
+      title: "AUIPC sum bit",
+      missionId,
+      goal: "When AU, XOR PC with IMM; else 0",
+      place: "PC plus upper immediate · Living Device",
+      truth: "Differs from LUI · Living Device",
+      blurb: "Law: AUIPC — PC plus upper immediate on Living Device.",
+    };
+  }
+  if (missionId === "sf.kill-f") {
+    return {
+      title: "Kill fetch on take",
+      missionId,
+      goal: "KILL = TAKE AND F_V",
+      place: "Wrong-path fetch dies · Living Device",
+      truth: "Flush is not stall · Living Device",
+      blurb: "Law: Kill F — wrong-path fetch dies on Living Device.",
+    };
+  }
+  if (missionId === "sf.haz-raw") {
+    return {
+      title: "RAW true dependence",
+      missionId,
+      goal: "RAW = MATCH AND OLDER_WR",
+      place: "Read needs an older write · Living Device",
+      truth: "Forwarding fixes many RAWs · Living Device",
+      blurb: "Law: RAW — read needs an older write on Living Device.",
+    };
+  }
+  if (missionId === "sf.haz-waw") {
+    return {
+      title: "WAW output dependence",
+      missionId,
+      goal: "WAW = SAME_RD AND BOTH_WR",
+      place: "Two writers, one architectural name · Living Device",
+      truth: "Rename kills WAW · Living Device",
+      blurb: "Law: WAW — two writers, one architectural name on Living Device.",
+    };
+  }
+  if (missionId === "sf.br-flush") {
+    return {
+      title: "Branch mispredict flush",
+      missionId,
+      goal: "FLUSH = MISP AND IN_PIPE",
+      place: "Erase the wrong path · Living Device",
+      truth: "Recovery refetches correct PC · Living Device",
+      blurb: "Law: Flush — erase the wrong path on Living Device.",
+    };
+  }
+  if (missionId === "sf.clk-en") {
+    return {
+      title: "Register clock enable",
+      missionId,
+      goal: "Mux D vs old Q with EN into the register",
+      place: "Hold without chopping CLK · Living Device",
+      truth: "Pipe stalls use EN · Living Device",
+      blurb: "Law: Clock enable — hold without chopping CLK on Living Device.",
+    };
+  }
+  if (missionId === "sf.store-sz") {
+    return {
+      title: "Store size byte enables",
+      missionId,
+      goal: "AND WE with size decodes into lane enables",
+      place: "Width becomes byte enables · Living Device",
+      truth: "sb/sh/sw light different lanes · Living Device",
+      blurb: "Law: Store size — width becomes byte enables on Living Device.",
+    };
+  }
+
   return null;
 }

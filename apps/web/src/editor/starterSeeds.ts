@@ -408,6 +408,110 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "barrel2") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 120 }, { label: "A0" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 200 }, { label: "A1" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 280 }, { label: "S0" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 360 }, { label: "S1" });
+    placeComponent(binding, "C-LED", { x: 680, y: 160 }, { label: "Y0" });
+    placeComponent(binding, "C-LED", { x: 680, y: 300 }, { label: "Y1" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Barrel2 — mux stages shift by S1S0 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-MUX2");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "auipc") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "PC0" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 240 }, { label: "IMM" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 340 }, { label: "AU" });
+    placeComponent(binding, "C-LED", { x: 660, y: 220 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AUIPC — Y=PC⊕IMM when AU (toy sum bit) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "kill-f") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TAKE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "F_V" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "KILL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Kill F — KILL=TAKE∧F_V squashes wrong-path fetch · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "haz-raw") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MATCH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OLDER_WR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RAW" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RAW hazard — RAW=MATCH∧OLDER_WR true dependence · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "haz-waw") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SAME_RD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BOTH_WR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WAW" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("WAW hazard — WAW=SAME_RD∧BOTH_WR output dependence · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "br-flush") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IN_PIPE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FLUSH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Branch flush — FLUSH=MISP∧IN_PIPE clear wrong path · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "clk-en") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 140 }, { label: "D" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 240 }, { label: "EN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 340 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 220 }, { label: "Q" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Clock enable — capture D only when EN on CLK · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-MUX2");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "store-sz") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 120 }, { label: "WE" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 220 }, { label: "SB" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 320 }, { label: "SH" });
+    placeComponent(binding, "C-LED", { x: 660, y: 120 }, { label: "B0" });
+    placeComponent(binding, "C-LED", { x: 660, y: 240 }, { label: "B1" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Store size — SB enables B0; SH enables B0∧B1 with WE · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

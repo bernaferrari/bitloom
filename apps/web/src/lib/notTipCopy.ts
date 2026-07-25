@@ -1989,6 +1989,63 @@ const PT: Record<string, TipFields> = {
     truth: "Load-use ainda pode bloquear ambos · Dispositivo Vivo",
     blurb: "Lei: forward dual — cada porta fonte decide no Dispositivo Vivo.",
   },
+  "sf.barrel2": {
+    title: "Estagio barrel 2 bits",
+    goal: "Mux passa vs fios deslocados por S",
+    place: "Estagios mux log deslocam pelo amount · Dispositivo Vivo",
+    truth: "ALUs cascateiam camadas de mux · Dispositivo Vivo",
+    blurb: "Lei: barrel — estagios mux log deslocam pelo amount no Dispositivo Vivo.",
+  },
+  "sf.auipc": {
+    title: "Bit de soma AUIPC",
+    goal: "Quando AU, XOR PC com IMM; senao 0",
+    place: "PC mais immediate superior · Dispositivo Vivo",
+    truth: "Difere de LUI · Dispositivo Vivo",
+    blurb: "Lei: AUIPC — PC mais immediate superior no Dispositivo Vivo.",
+  },
+  "sf.kill-f": {
+    title: "Kill de fetch no take",
+    goal: "KILL = TAKE AND F_V",
+    place: "Fetch do wrong-path morre · Dispositivo Vivo",
+    truth: "Flush nao e stall · Dispositivo Vivo",
+    blurb: "Lei: kill F — fetch do wrong-path morre no Dispositivo Vivo.",
+  },
+  "sf.haz-raw": {
+    title: "Dependencia verdadeira RAW",
+    goal: "RAW = MATCH AND OLDER_WR",
+    place: "Leitura precisa de write mais velho · Dispositivo Vivo",
+    truth: "Forwarding corrige muitos RAWs · Dispositivo Vivo",
+    blurb: "Lei: RAW — leitura precisa de write mais velho no Dispositivo Vivo.",
+  },
+  "sf.haz-waw": {
+    title: "Dependencia de saida WAW",
+    goal: "WAW = SAME_RD AND BOTH_WR",
+    place: "Dois writers, um nome arquitetural · Dispositivo Vivo",
+    truth: "Rename mata WAW · Dispositivo Vivo",
+    blurb: "Lei: WAW — dois writers, um nome arquitetural no Dispositivo Vivo.",
+  },
+  "sf.br-flush": {
+    title: "Flush de mispredict de branch",
+    goal: "FLUSH = MISP AND IN_PIPE",
+    place: "Apague o wrong path · Dispositivo Vivo",
+    truth: "Recovery refaz fetch do PC correto · Dispositivo Vivo",
+    blurb: "Lei: flush — apague o wrong path no Dispositivo Vivo.",
+  },
+  "sf.clk-en": {
+    title: "Clock enable de registrador",
+    goal: "Mux D vs Q antigo com EN no registrador",
+    place: "Segure sem cortar CLK · Dispositivo Vivo",
+    truth: "Stalls de pipe usam EN · Dispositivo Vivo",
+    blurb: "Lei: clock enable — segure sem cortar CLK no Dispositivo Vivo.",
+  },
+  "sf.store-sz": {
+    title: "Enables de byte por tamanho de store",
+    goal: "AND WE com decodes de size nas lanes",
+    place: "Largura vira byte enables · Dispositivo Vivo",
+    truth: "sb/sh/sw acendem lanes diferentes · Dispositivo Vivo",
+    blurb: "Lei: tamanho de store — largura vira byte enables no Dispositivo Vivo.",
+  },
+
 
 
 
