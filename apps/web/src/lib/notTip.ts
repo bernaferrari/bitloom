@@ -3745,5 +3745,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.aoi22") {
+    return {
+      title: "AOI22 complex gate",
+      missionId,
+      goal: "Y = NOT ((A AND B) OR (C AND D))",
+      place: "AND-OR-INVERT in one cell · Living Device",
+      truth: "OAI is the dual · Living Device",
+      blurb: "Law: AOI22 — AND-OR-INVERT in one cell on Living Device.",
+    };
+  }
+  if (missionId === "sf.oai22") {
+    return {
+      title: "OAI22 complex gate",
+      missionId,
+      goal: "Y = NOT ((A OR B) AND (C OR D))",
+      place: "OR-AND-INVERT dual cell · Living Device",
+      truth: "Bubble-pushing rewrites nets · Living Device",
+      blurb: "Law: OAI22 — OR-AND-INVERT dual cell on Living Device.",
+    };
+  }
+  if (missionId === "sf.tg-ps") {
+    return {
+      title: "TG complementary pass",
+      missionId,
+      goal: "PASS = EN AND ENB",
+      place: "Both device enables on · Living Device",
+      truth: "Single FET weakens a level · Living Device",
+      blurb: "Law: TG pass — both device enables on Living Device.",
+    };
+  }
+  if (missionId === "sf.weak-1") {
+    return {
+      title: "Weak-1 pull-up float",
+      missionId,
+      goal: "H = PU AND Z",
+      place: "Pull-up only while floating · Living Device",
+      truth: "Strong drivers still win · Living Device",
+      blurb: "Law: Weak-1 — pull-up only while floating on Living Device.",
+    };
+  }
+  if (missionId === "sf.gray-n") {
+    return {
+      title: "Gray bit from binary",
+      missionId,
+      goal: "G0 = B0 XOR B1",
+      place: "XOR neighbors for one-bit steps · Living Device",
+      truth: "Async pointers prefer Gray · Living Device",
+      blurb: "Law: Gray bit — XOR neighbors for one-bit steps on Living Device.",
+    };
+  }
+  if (missionId === "sf.bin-oh") {
+    return {
+      title: "Binary to one-hot Y3",
+      missionId,
+      goal: "Y3 = A AND B",
+      place: "Each code lights one wire · Living Device",
+      truth: "Illegal codes need a default · Living Device",
+      blurb: "Law: Bin→OH — each code lights one wire on Living Device.",
+    };
+  }
+  if (missionId === "sf.bcd-cy") {
+    return {
+      title: "BCD digit carry out",
+      missionId,
+      goal: "COUT = GE10 OR CIN",
+      place: "Leave the 0–9 digit lane · Living Device",
+      truth: "+6 correction after ≥10 · Living Device",
+      blurb: "Law: BCD carry — leave the 0–9 digit lane on Living Device.",
+    };
+  }
+  if (missionId === "sf.hyst") {
+    return {
+      title: "Hysteresis arm band",
+      missionId,
+      goal: "ARM = HI AND LO",
+      place: "Two thresholds kill chatter · Living Device",
+      truth: "Schmitt clean uses this band · Living Device",
+      blurb: "Law: Hysteresis — two thresholds kill chatter on Living Device.",
+    };
+  }
+
   return null;
 }

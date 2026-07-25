@@ -378,6 +378,14 @@ const EN: Record<string, string> = {
   "sf.prio-t": "Build priority take · Living Device",
   "sf.s1-cov": "Build static-1 cover · Living Device",
   "sf.skew": "Build clock skew risk · Living Device",
+  "sf.aoi22": "Build AOI22 complex gate · Living Device",
+  "sf.oai22": "Build OAI22 complex gate · Living Device",
+  "sf.tg-ps": "Build TG complementary pass · Living Device",
+  "sf.weak-1": "Build weak-1 pull-up · Living Device",
+  "sf.gray-n": "Build Gray bit XOR · Living Device",
+  "sf.bin-oh": "Build bin→one-hot Y3 · Living Device",
+  "sf.bcd-cy": "Build BCD digit carry · Living Device",
+  "sf.hyst": "Build hysteresis arm · Living Device",
 
 };
 
@@ -758,6 +766,14 @@ const PT: Record<string, string> = {
   "sf.prio-t": "Monte take de prioridade · Dispositivo Vivo",
   "sf.s1-cov": "Monte cover static-1 · Dispositivo Vivo",
   "sf.skew": "Monte risco de clock skew · Dispositivo Vivo",
+  "sf.aoi22": "Monte gate complexa AOI22 · Dispositivo Vivo",
+  "sf.oai22": "Monte gate complexa OAI22 · Dispositivo Vivo",
+  "sf.tg-ps": "Monte pass complementar TG · Dispositivo Vivo",
+  "sf.weak-1": "Monte pull-up weak-1 · Dispositivo Vivo",
+  "sf.gray-n": "Monte bit Gray XOR · Dispositivo Vivo",
+  "sf.bin-oh": "Monte bin→one-hot Y3 · Dispositivo Vivo",
+  "sf.bcd-cy": "Monte carry de digito BCD · Dispositivo Vivo",
+  "sf.hyst": "Monte arm de histerese · Dispositivo Vivo",
 
 };
 
@@ -1155,6 +1171,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.prio-t": "Priority low takes free",
   "sf.s1-cov": "Static-1 hazard cover",
   "sf.skew": "Clock skew risk window",
+  "sf.aoi22": "AOI22 complex gate",
+  "sf.oai22": "OAI22 complex gate",
+  "sf.tg-ps": "TG complementary pass",
+  "sf.weak-1": "Weak-1 pull-up float",
+  "sf.gray-n": "Gray bit from binary",
+  "sf.bin-oh": "Binary to one-hot Y3",
+  "sf.bcd-cy": "BCD digit carry out",
+  "sf.hyst": "Hysteresis arm band",
 
 };
 
@@ -1535,6 +1559,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.prio-t": "Low de prioridade pega free",
   "sf.s1-cov": "Cover de hazard static-1",
   "sf.skew": "Janela de risco de clock skew",
+  "sf.aoi22": "Gate complexa AOI22",
+  "sf.oai22": "Gate complexa OAI22",
+  "sf.tg-ps": "Pass complementar TG",
+  "sf.weak-1": "Pull-up weak-1 em float",
+  "sf.gray-n": "Bit Gray a partir de binary",
+  "sf.bin-oh": "Binary para one-hot Y3",
+  "sf.bcd-cy": "Carry out de digito BCD",
+  "sf.hyst": "Banda de arm de histerese",
 
 };
 

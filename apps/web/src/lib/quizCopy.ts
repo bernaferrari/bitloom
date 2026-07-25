@@ -4072,7 +4072,15 @@ const PT: Record<string, string> = {
   "path.pop_2": "Popcount no Dispositivo Vivo: A∧B. Nomeie tally high de ambos uns.",
   "path.prio_t": "Prioridade no Dispositivo Vivo: LO∧FREE. Nomeie grant low quando high free.",
   "path.s1_cov": "Cover static-1 no Dispositivo Vivo: T1∨T2. Nomeie termo overlap anti-glitch.",
-  "path.skew": "Skew no Dispositivo Vivo: EARLY∧LATE. Nomeie risco de chegada desigual na mesma borda."
+  "path.skew": "Skew no Dispositivo Vivo: EARLY∧LATE. Nomeie risco de chegada desigual na mesma borda.",
+  "path.aoi22": "AOI22 no Dispositivo Vivo: ¬((A∧B)∨(C∧D)). Nomeie cell complexa AND-OR-INVERT.",
+  "path.oai22": "OAI22 no Dispositivo Vivo: ¬((A∨B)∧(C∨D)). Nomeie cell dual OR-AND-INVERT.",
+  "path.tg_ps": "Pass TG no Dispositivo Vivo: EN∧ENB. Nomeie enable complementar de transmission.",
+  "path.weak_1": "Weak-1 no Dispositivo Vivo: PU∧Z. Nomeie high de pull-up so em float.",
+  "path.gray_n": "Bit Gray no Dispositivo Vivo: B0⊕B1. Nomeie encode XOR de binary adjacente.",
+  "path.bin_oh": "Bin→OH no Dispositivo Vivo: A∧B. Nomeie linha one-hot do code 3.",
+  "path.bcd_cy": "Carry BCD no Dispositivo Vivo: GE10∨CIN. Nomeie overflow de digito decimal.",
+  "path.hyst": "Histerese no Dispositivo Vivo: HI∧LO. Nomeie banda anti-chatter de dois thresholds."
 };
 
 

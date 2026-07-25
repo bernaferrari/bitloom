@@ -492,7 +492,15 @@ const PT: Record<string, string> = {
   "Popcount 2 — TWO=A∧B both ones, count saturates · Living Device": "Popcount 2 — TWO=A∧B ambos uns, count satura · Dispositivo Vivo",
   "Priority take — TAKE=LO∧FREE low wins only if high free · Living Device": "Take de prioridade — TAKE=LO∧FREE low ganha so se high free · Dispositivo Vivo",
   "Static-1 cover — F=T1∨T2 overlap kills 1-hazard glitch · Living Device": "Cover static-1 — F=T1∨T2 overlap mata glitch 1-hazard · Dispositivo Vivo",
-  "Clock skew — RISK=EARLY∧LATE same edge unequal arrival · Living Device": "Clock skew — RISK=EARLY∧LATE mesma borda chegada desigual · Dispositivo Vivo"
+  "Clock skew — RISK=EARLY∧LATE same edge unequal arrival · Living Device": "Clock skew — RISK=EARLY∧LATE mesma borda chegada desigual · Dispositivo Vivo",
+  "AOI22 — Y=¬((A∧B)∨(C∧D)) complex CMOS gate · Living Device": "AOI22 — Y=¬((A∧B)∨(C∧D)) gate CMOS complexa · Dispositivo Vivo",
+  "OAI22 — Y=¬((A∨B)∧(C∨D)) dual complex CMOS · Living Device": "OAI22 — Y=¬((A∨B)∧(C∨D)) CMOS complexa dual · Dispositivo Vivo",
+  "TG pass — PASS=EN∧ENB complementary enables on · Living Device": "Pass TG — PASS=EN∧ENB enables complementares on · Dispositivo Vivo",
+  "Weak-1 — H=PU∧Z pull-up wins only while floating · Living Device": "Weak-1 — H=PU∧Z pull-up ganha so enquanto floating · Dispositivo Vivo",
+  "Gray next — G0=B0⊕B1 adjacent codes one bit flip · Living Device": "Gray next — G0=B0⊕B1 codes adjacentes um bit flip · Dispositivo Vivo",
+  "Bin→OH — Y3=A∧B only code 11 lights bit3 · Living Device": "Bin→OH — Y3=A∧B so code 11 acende bit3 · Dispositivo Vivo",
+  "BCD carry — COUT=GE10∨CIN decimal digit overflow · Living Device": "Carry BCD — COUT=GE10∨CIN overflow de digito decimal · Dispositivo Vivo",
+  "Hysteresis — ARM=HI∧¬LO band between thresholds · Living Device": "Histerese — ARM=HI∧LO banda entre thresholds · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

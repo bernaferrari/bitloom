@@ -794,6 +794,20 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.prio-t":
     case "sf.s1-cov":
       return ["kmap_folder"];
+
+    case "sf.aoi22":
+    case "sf.oai22":
+    case "sf.tg-ps":
+    case "sf.weak-1":
+      return ["cmos_opened"];
+    case "sf.gray-n":
+      return ["gray_walker"];
+    case "sf.bin-oh":
+      return ["fsm_pulse"];
+    case "sf.bcd-cy":
+      return ["adder_chain"];
+    case "sf.hyst":
+      return ["layer_walker"];
 default:
       return [];
   }

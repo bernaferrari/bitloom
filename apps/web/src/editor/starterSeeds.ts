@@ -1585,6 +1585,107 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "aoi22") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 120 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 200 }, { label: "B" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 280 }, { label: "C" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 360 }, { label: "D" });
+    placeComponent(binding, "C-LED", { x: 660, y: 220 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AOI22 — Y=¬((A∧B)∨(C∧D)) complex CMOS gate · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-NAND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "oai22") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 120 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 200 }, { label: "B" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 280 }, { label: "C" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 360 }, { label: "D" });
+    placeComponent(binding, "C-LED", { x: 660, y: 220 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("OAI22 — Y=¬((A∨B)∧(C∨D)) dual complex CMOS · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-NOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tg-ps") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ENB" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PASS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TG pass — PASS=EN∧ENB complementary enables on · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "weak-1") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PU" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "Z" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "H" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Weak-1 — H=PU∧Z pull-up wins only while floating · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "gray-n") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "B0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "G0" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Gray next — G0=B0⊕B1 adjacent codes one bit flip · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "bin-oh") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y3" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Bin→OH — Y3=A∧B only code 11 lights bit3 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "bcd-cy") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "GE10" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CIN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "COUT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BCD carry — COUT=GE10∨CIN decimal digit overflow · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "hyst") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HI" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LO" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ARM" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Hysteresis — ARM=HI∧¬LO band between thresholds · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

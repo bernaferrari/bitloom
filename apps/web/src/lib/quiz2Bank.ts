@@ -7486,7 +7486,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.nmi",
     prompt: "NMI on Living Device: NMI∧EN. Name non-maskable arm trap.",
@@ -7494,7 +7494,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.div2",
     prompt: "Clock div on Living Device: CLK∧EN. Name enabled-edge toggle path.",
@@ -7502,7 +7502,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.bist_g",
     prompt: "BIST on Living Device: START∧IDLE. Name idle-safe march start.",
@@ -7510,7 +7510,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.bscan_c",
     prompt: "Boundary capture on Living Device: CAP∧SE. Name pin snapshot into chain.",
@@ -7518,7 +7518,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.pop_2",
     prompt: "Popcount on Living Device: A∧B. Name both-ones high tally.",
@@ -7526,7 +7526,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.prio_t",
     prompt: "Priority on Living Device: LO∧FREE. Name low grant when high free.",
@@ -7534,7 +7534,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.s1_cov",
     prompt: "Static-1 cover on Living Device: T1∨T2. Name overlap anti-glitch term.",
@@ -7542,11 +7542,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.skew",
     prompt: "Skew on Living Device: EARLY∧LATE. Name same-edge unequal arrival risk.",
     keyPhrases: ["clock skew", "hold", "setup", "early", "late", "edge", "timing"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.aoi22",
+    prompt: "AOI22 on Living Device: ¬((A∧B)∨(C∧D)). Name complex AND-OR-INVERT cell.",
+    keyPhrases: ["aoi", "complex gate", "and or invert", "cmos", "standard cell", "series", "parallel"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.oai22",
+    prompt: "OAI22 on Living Device: ¬((A∨B)∧(C∨D)). Name dual OR-AND-INVERT cell.",
+    keyPhrases: ["oai", "complex gate", "or and invert", "cmos", "dual", "bubble", "standard cell"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.tg_ps",
+    prompt: "TG pass on Living Device: EN∧ENB. Name complementary transmission enable.",
+    keyPhrases: ["transmission gate", "pass", "enable", "complementary", "nmos", "pmos", "mux"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.weak_1",
+    prompt: "Weak-1 on Living Device: PU∧Z. Name float-only pull-up high.",
+    keyPhrases: ["weak", "pull-up", "float", "z", "bus hold", "contention", "level"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.gray_n",
+    prompt: "Gray bit on Living Device: B0⊕B1. Name adjacent binary XOR encode.",
+    keyPhrases: ["gray", "binary", "xor", "adjacent", "encode", "counter", "async"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.bin_oh",
+    prompt: "Bin→OH on Living Device: A∧B. Name decode code-3 one-hot line.",
+    keyPhrases: ["one hot", "binary", "decode", "mutex", "state", "code", "select"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.bcd_cy",
+    prompt: "BCD carry on Living Device: GE10∨CIN. Name decimal digit overflow.",
+    keyPhrases: ["bcd", "decimal", "carry", "overflow", "correction", "digit", "adder"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.hyst",
+    prompt: "Hysteresis on Living Device: HI∧LO. Name two-threshold anti-chatter band.",
+    keyPhrases: ["hysteresis", "schmitt", "threshold", "band", "noise", "trip", "arm"],
     minPhrases: 3,
     difficulty: 2,
   }
