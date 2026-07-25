@@ -979,6 +979,7 @@ try {
     "apps/web/src/lib/thinDomainFoundationPathContract.test.ts",
     "apps/web/src/lib/strangerExamLawPathContract.test.ts",
     "apps/web/src/lib/timingMemLinkPathContract.test.ts",
+    "apps/web/src/lib/arithCoherPathStageToastContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

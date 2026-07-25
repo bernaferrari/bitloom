@@ -4013,7 +4013,19 @@ const PT: Record<string, string> = {
   "path.ucie_die_to_die": "UCIe die-to-die no Dispositivo Vivo: o que links standard de advanced package fornecem vs PHYs proprietários, e como isso habilita chiplets multi-vendor?",
   "path.quine_mccluskey_table": "Tabela Quine-McCluskey no Dispositivo Vivo: como charts de prime implicant marcam colunas essenciais, e quando covers cíclicos precisam de branching vs Petrick?",
   "path.dont_care_cover": "Cobertura don't-care no Dispositivo Vivo: quando entradas X podem ser tratadas como 1 para ampliar primes, e por que não devem forçar minterms do ON-set incorretamente?",
-  "path.jitter_ssc_margin": "Margem jitter/SSC no Dispositivo Vivo: como period jitter e clock spread-spectrum comem budget de setup/hold, e o que a margem residual ainda deve cobrir?"
+  "path.jitter_ssc_margin": "Margem jitter/SSC no Dispositivo Vivo: como period jitter e clock spread-spectrum comem budget de setup/hold, e o que a margem residual ainda deve cobrir?",
+  "path.petrick_cyclic_cover": "Cover cíclico Petrick no Dispositivo Vivo: quando o chart de primes não tem coluna essencial, como Petrick/branching escolhe um cover irredundante mínimo?",
+  "path.hazard_free_cover": "Cover hazard-free no Dispositivo Vivo: quais product terms de consenso matam hazards static-1, e por que um SOP mínimo nem sempre é hazard-free?",
+  "path.one_hot_hazard": "Hazard de encoding one-hot no Dispositivo Vivo: que glitch multi-hot ilegal aparece nas transições, e como one-hot sincronizado ou gray coding reduz isso?",
+  "path.async_assert_sync_deassert": "Reset async-assert / sync-deassert no Dispositivo Vivo: por que o assert pode ser assíncrono mas a soltura deve ser sincronizada, e o que o sincronizador dual-FF protege?",
+  "path.wallace_dadda_tree": "Árvore Wallace/Dadda no Dispositivo Vivo: como a altura de redução de partial products cai antes do CPA final, e o que Dadda troca vs Wallace em contagem de compressores?",
+  "path.carry_save_adder": "Adder carry-save no Dispositivo Vivo: por que CSA adia o propagate de carry num somatório multi-operando, e quando o CPA final ainda domina o delay?",
+  "path.read_gate_training": "Read-gate training no Dispositivo Vivo: como janelas de read-enable DQS são centradas por rank, e como fica o colapso do eye quando o training está stale?",
+  "path.refresh_steal": "Refresh steal no Dispositivo Vivo: como controladores escondem tRFC atrás de banks ociosos, e que penhasco de bandwidth aparece quando refresh não pode ser roubado?",
+  "path.tlb_shootdown": "TLB shootdown no Dispositivo Vivo: por que um update de page-table num core deve invalidar TLBs remotos, e que custo de latência IPI/ack entra no caminho crítico?",
+  "path.load_queue_disambig": "Desambiguação load-queue no Dispositivo Vivo: como loads mais novos checam stores mais velhos por overlap de endereço, e o que o replay de memory-order violation repara?",
+  "path.directory_coherence": "Coerência por diretório no Dispositivo Vivo: como um home node rastreia sharers sem broadcast snoopy completo, e o que overflow/evict de entry faz a sharers silenciosos?",
+  "path.privilege_pmp": "Privilege / PMP no Dispositivo Vivo: como modos machine/supervisor/user mais physical memory protection isolam DMA e código untrusted de regiões secretas?"
 };
 
 export function quizPromptCopy(
