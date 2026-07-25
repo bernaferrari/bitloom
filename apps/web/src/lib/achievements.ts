@@ -543,6 +543,20 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["ring_master"];
     case "sf.moore-out":
       return ["fsm_pulse"];
+
+    case "sf.xnor2":
+      return ["both_agree"];
+    case "sf.parity-even":
+      return ["both_agree"];
+    case "sf.mealy-out":
+    case "sf.onehot-ok":
+      return ["fsm_pulse"];
+    case "sf.gray-inc":
+      return ["ring_master"];
+    case "sf.byp-mux":
+      return ["hazard_sense"];
+    case "sf.gp-bit":
+      return ["half_adder"];
 default:
       return [];
   }

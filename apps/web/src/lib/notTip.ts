@@ -2286,5 +2286,76 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.xnor2") {
+    return {
+      title: "Equality bit",
+      missionId,
+      goal: "Place XNOR; Y is 1 when A=B",
+      place: "Agree lamp · Living Device",
+      truth: "¬XOR equality · Living Device",
+      blurb: "Law: Equality — the agree lamp on Living Device.",
+    };
+  }
+  if (missionId === "sf.parity-even") {
+    return {
+      title: "Even parity tree",
+      missionId,
+      goal: "Odd-parity XOR tree, then invert",
+      place: "Even ones light · Living Device",
+      truth: "Dual of odd parity · Living Device",
+      blurb: "Law: Even parity — the other reliability polarity on Living Device.",
+    };
+  }
+  if (missionId === "sf.mealy-out") {
+    return {
+      title: "Mealy output gate",
+      missionId,
+      goal: "Z = S AND X",
+      place: "State and input paint Z · Living Device",
+      truth: "Same-cycle reaction · Living Device",
+      blurb: "Law: Mealy outs — input paints with state on Living Device.",
+    };
+  }
+  if (missionId === "sf.onehot-ok") {
+    return {
+      title: "One-hot legality",
+      missionId,
+      goal: "Exactly one of A/B/C is high",
+      place: "Illegal multi-hot · Living Device",
+      truth: "Mutex police · Living Device",
+      blurb: "Law: One-hot police — illegal states glow on Living Device.",
+    };
+  }
+  if (missionId === "sf.gray-inc") {
+    return {
+      title: "Gray code +1",
+      missionId,
+      goal: "Gray cycle 00→01→11→10→00",
+      place: "One-bit pointer step · Living Device",
+      truth: "Async FIFO walk · Living Device",
+      blurb: "Law: Gray step — safe pointer walk on Living Device.",
+    };
+  }
+  if (missionId === "sf.byp-mux") {
+    return {
+      title: "Forwarding bypass mux",
+      missionId,
+      goal: "2:1 mux: FWD picks EX else RF",
+      place: "Steal just-made value · Living Device",
+      truth: "Fix RAW without full stall · Living Device",
+      blurb: "Law: Bypass — steal the just-made value on Living Device.",
+    };
+  }
+  if (missionId === "sf.gp-bit") {
+    return {
+      title: "CLA generate/propagate",
+      missionId,
+      goal: "G = A AND B; P = A XOR B",
+      place: "CLA vocabulary · Living Device",
+      truth: "Parallel carry prep · Living Device",
+      blurb: "Law: G and P — CLA's vocabulary on Living Device.",
+    };
+  }
+
   return null;
 }

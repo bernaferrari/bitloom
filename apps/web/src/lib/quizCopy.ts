@@ -3928,7 +3928,14 @@ const PT: Record<string, string> = {
   "path.rr_arb": "Arbiter RR no Dispositivo Vivo: estado lembra ultimo grant. Contraste fairness com prioridade fixa.",
   "path.hazard_or": "OR de hazards no Dispositivo Vivo: HZ=RAW∨WAW∨WAR. Nomeie por que OR combina pedidos de stall.",
   "path.edge_both": "Detect both-edge no Dispositivo Vivo: Y=A⊕prev(A). Contraste so-rise e uso DDR.",
-  "path.moore_out": "Decode Moore no Dispositivo Vivo: OUT so do estado. Contraste latencia Mealy vs glitch."
+  "path.moore_out": "Decode Moore no Dispositivo Vivo: OUT so do estado. Contraste latencia Mealy vs glitch.",
+  "path.xnor2": "XNOR no Dispositivo Vivo: Y=1 iff A igual B. Nomeie arvores de igualdade e ¬XOR.",
+  "path.parity_even": "Paridade par no Dispositivo Vivo: P=¬(A⊕B⊕C). Contraste polaridade da paridade impar.",
+  "path.mealy_out": "Saida Mealy no Dispositivo Vivo: Z=f(estado,entrada). Contraste latencia/glitch Moore.",
+  "path.onehot_ok": "One-hot OK no Dispositivo Vivo: exatamente um hot. Nomeie multi-hot ilegal de mutex.",
+  "path.gray_inc": "Gray +1 no Dispositivo Vivo: 00→01→11→10. Nomeie caminhadas de ponteiro FIFO de um bit.",
+  "path.byp_mux": "Mux bypass no Dispositivo Vivo: Y=FWD?EX:RF. Nomeie conserto RAW vs stall forcado.",
+  "path.gp_bit": "G/P CLA no Dispositivo Vivo: G=A∧B, P=A⊕B. Nomeie prep de carry paralelo."
 };
 
 

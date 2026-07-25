@@ -247,6 +247,14 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.hazard-or": {"prompt": "Hazard OR: nomeie um exemplo de RAW/WAW/WAR, por que OR (nao AND) combina, e o que o pipe ainda faz com HZ=1 no Dispositivo Vivo?", "hint": "OR das tres flags de hazard em HZ · Dispositivo Vivo."},
   "sf.edge-both": {"prompt": "Both edges: por que XOR com copia atrasada, como difere de so rise, e onde sinalizacao DDR/toggle ainda usa isso no Dispositivo Vivo?", "hint": "Registre A; Y = A XOR Qprev · Dispositivo Vivo."},
   "sf.moore-out": {"prompt": "Moore vs Mealy: de onde vem as saidas, por que Moore costuma ser mais seguro a glitch, e quando Mealy ainda ganha latencia no Dispositivo Vivo?", "hint": "OUT = S1 AND NOT S0 · Dispositivo Vivo."},
+  "sf.xnor2": {"prompt": "XNOR: quando Y e high? Como e ¬XOR, e onde comparadores ainda usam arvores XNOR no Dispositivo Vivo?", "hint": "Coloque XNOR; Y e 1 quando A=B · Dispositivo Vivo."},
+  "sf.parity-even": {"prompt": "Paridade par vs impar: escreva P para tres bits, como XNOR fecha a arvore, e quando links ainda escolhem paridade par no Dispositivo Vivo?", "hint": "Arvore XOR de paridade impar, depois inverta · Dispositivo Vivo."},
+  "sf.mealy-out": {"prompt": "Mealy vs Moore: por que Mealy pode reagir no mesmo ciclo, que risco de glitch resta, e quando detectores de sequencia ainda preferem Mealy no Dispositivo Vivo?", "hint": "Z = S AND X · Dispositivo Vivo."},
+  "sf.onehot-ok": {"prompt": "Check one-hot: como detectar exatamente-um, por que multi-hot e ilegal em FSMs one-hot, e onde lampadas SAFE ainda usam isso no Dispositivo Vivo?", "hint": "Exatamente um de A/B/C alto · Dispositivo Vivo."},
+  "sf.gray-inc": {"prompt": "Gray +1: liste o ciclo Gray de 2 bits, mostre mudancas de um bit, e por que ponteiros de FIFO async ainda incrementam em Gray no Dispositivo Vivo?", "hint": "Ciclo Gray 00→01→11→10→00 · Dispositivo Vivo."},
+  "sf.byp-mux": {"prompt": "Bypass: quando FWD escolhe EX sobre RF, que RAW isso corrige, e quando voce ainda tem que stall no Dispositivo Vivo?", "hint": "Mux 2:1: FWD escolhe EX senao RF · Dispositivo Vivo."},
+  "sf.gp-bit": {"prompt": "G/P: escreva generate e propagate, como Cout usa G/P, e por que CLA ainda precomputa isso no Dispositivo Vivo?", "hint": "G = A AND B; P = A XOR B · Dispositivo Vivo."},
+
 
 
 

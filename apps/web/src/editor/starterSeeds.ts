@@ -1461,6 +1461,96 @@ if (kind === "rv32i-core") {
     return;
   }
 
+
+  if (kind === "xnor") {
+    placeComponent(binding, "C-INPUT", { x: 200, y: 200 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 200, y: 280 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 560, y: 238 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("XNOR lab — place XNOR, wire A/B → LED Y (equality) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XNOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "parity-even") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 240 }, { label: "B" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 320 }, { label: "C" });
+    placeComponent(binding, "C-LED", { x: 640, y: 220 }, { label: "P" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Even parity — P=¬(A⊕B⊕C) so even ones light · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XNOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mealy-out") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "S" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "X" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Z" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Mealy out — Z from state and input (e.g. Z=S∧X) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "onehot-ok") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 140 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 220 }, { label: "B" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 300 }, { label: "C" });
+    placeComponent(binding, "C-LED", { x: 660, y: 210 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("One-hot OK — exactly one of A/B/C high (mutex legal) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "gray-inc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 180 }, { label: "G1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 280 }, { label: "G0" });
+    placeComponent(binding, "C-LED", { x: 660, y: 160 }, { label: "N1" });
+    placeComponent(binding, "C-LED", { x: 660, y: 280 }, { label: "N0" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Gray +1 — next Gray code from G1G0 (one-bit change) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "byp-mux") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "RF" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 220 }, { label: "EX" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 300 }, { label: "FWD" });
+    placeComponent(binding, "C-LED", { x: 660, y: 210 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Bypass mux — Y=EX when FWD else RF (forwarded operand) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-MUX2");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "gp-bit") {
+    placeComponent(binding, "C-INPUT", { x: 140, y: 180 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 140, y: 280 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 160 }, { label: "G" });
+    placeComponent(binding, "C-LED", { x: 640, y: 280 }, { label: "P" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CLA GP — G=A∧B generate, P=A⊕B propagate · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   setStatus(coachToastCopy("Unknown starter seed: {kind} — blank board · Living Device", configuredLocale()).replace("{kind}", String(kind)));
   setSeededEmpty(true);
   queueMicrotask(() => fitCircuitToView());

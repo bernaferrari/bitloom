@@ -1646,6 +1646,56 @@ const PT: Record<string, TipFields> = {
     truth: "Mais seguro a glitch que Mealy · Dispositivo Vivo",
     blurb: "Lei: saidas Moore — o estado pinta os pinos no Dispositivo Vivo.",
   },
+  "sf.xnor2": {
+    title: "Bit de igualdade",
+    goal: "Coloque XNOR; Y e 1 quando A=B",
+    place: "Lampada de acordo · Dispositivo Vivo",
+    truth: "Igualdade ¬XOR · Dispositivo Vivo",
+    blurb: "Lei: igualdade — a lampada de acordo no Dispositivo Vivo.",
+  },
+  "sf.parity-even": {
+    title: "Paridade par",
+    goal: "Arvore XOR de paridade impar, depois inverta",
+    place: "Numero par de uns acende · Dispositivo Vivo",
+    truth: "Dual da paridade impar · Dispositivo Vivo",
+    blurb: "Lei: paridade par — a outra polaridade de confiabilidade no Dispositivo Vivo.",
+  },
+  "sf.mealy-out": {
+    title: "Saida Mealy",
+    goal: "Z = S AND X",
+    place: "Estado e entrada pintam Z · Dispositivo Vivo",
+    truth: "Reacao no mesmo ciclo · Dispositivo Vivo",
+    blurb: "Lei: saidas Mealy — entrada pinta com o estado no Dispositivo Vivo.",
+  },
+  "sf.onehot-ok": {
+    title: "Legalidade one-hot",
+    goal: "Exatamente um de A/B/C alto",
+    place: "Multi-hot ilegal · Dispositivo Vivo",
+    truth: "Policia de mutex · Dispositivo Vivo",
+    blurb: "Lei: policia one-hot — estados ilegais brilham no Dispositivo Vivo.",
+  },
+  "sf.gray-inc": {
+    title: "Gray +1",
+    goal: "Ciclo Gray 00→01→11→10→00",
+    place: "Passo de ponteiro de um bit · Dispositivo Vivo",
+    truth: "Caminhada de FIFO async · Dispositivo Vivo",
+    blurb: "Lei: passo Gray — caminhada segura de ponteiro no Dispositivo Vivo.",
+  },
+  "sf.byp-mux": {
+    title: "Mux de bypass",
+    goal: "Mux 2:1: FWD escolhe EX senao RF",
+    place: "Roube o valor recem-feito · Dispositivo Vivo",
+    truth: "Conserte RAW sem stall completo · Dispositivo Vivo",
+    blurb: "Lei: bypass — roube o valor recem-feito no Dispositivo Vivo.",
+  },
+  "sf.gp-bit": {
+    title: "G/P de CLA",
+    goal: "G = A AND B; P = A XOR B",
+    place: "Vocabulario CLA · Dispositivo Vivo",
+    truth: "Prep de carry paralelo · Dispositivo Vivo",
+    blurb: "Lei: G e P — vocabulario da CLA no Dispositivo Vivo.",
+  },
+
 
 
 

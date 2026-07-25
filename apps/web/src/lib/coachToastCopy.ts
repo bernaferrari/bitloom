@@ -348,7 +348,14 @@ const PT: Record<string, string> = {
   "RR arbiter — last-grant state flips priority fairly on CLK · Living Device": "Arbiter RR — estado de ultimo grant inverte prioridade com fairness no CLK · Dispositivo Vivo",
   "Hazard OR — HZ = RAW ∨ WAW ∨ WAR pipeline stall request · Living Device": "OR de hazards — HZ = RAW ∨ WAW ∨ WAR pedido de stall do pipeline · Dispositivo Vivo",
   "Both edges — Y pulses on rise or fall: A XOR prev(A) · Living Device": "Ambas bordas — Y pulsa na subida ou descida: A XOR prev(A) · Dispositivo Vivo",
-  "Moore decode — OUT from state only (e.g. OUT=S1∧¬S0) · Living Device": "Decode Moore — OUT so do estado (ex. OUT=S1∧¬S0) · Dispositivo Vivo"
+  "Moore decode — OUT from state only (e.g. OUT=S1∧¬S0) · Living Device": "Decode Moore — OUT so do estado (ex. OUT=S1∧¬S0) · Dispositivo Vivo",
+  "XNOR lab — place XNOR, wire A/B → LED Y (equality) · Living Device": "Lab XNOR — coloque XNOR, ligue A/B → LED Y (igualdade) · Dispositivo Vivo",
+  "Even parity — P=¬(A⊕B⊕C) so even ones light · Living Device": "Paridade par — P=¬(A⊕B⊕C) para numero par de uns · Dispositivo Vivo",
+  "Mealy out — Z from state and input (e.g. Z=S∧X) · Living Device": "Saida Mealy — Z de estado e entrada (ex. Z=S∧X) · Dispositivo Vivo",
+  "One-hot OK — exactly one of A/B/C high (mutex legal) · Living Device": "One-hot OK — exatamente um de A/B/C alto (mutex legal) · Dispositivo Vivo",
+  "Gray +1 — next Gray code from G1G0 (one-bit change) · Living Device": "Gray +1 — proximo codigo Gray de G1G0 (mudanca de um bit) · Dispositivo Vivo",
+  "Bypass mux — Y=EX when FWD else RF (forwarded operand) · Living Device": "Mux bypass — Y=EX quando FWD senao RF (operando forwarded) · Dispositivo Vivo",
+  "CLA GP — G=A∧B generate, P=A⊕B propagate · Living Device": "CLA GP — G=A∧B generate, P=A⊕B propagate · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

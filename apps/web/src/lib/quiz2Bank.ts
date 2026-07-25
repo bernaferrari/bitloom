@@ -6342,7 +6342,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.od_and",
     prompt: "Open-drain wired-AND on Living Device: pull-up makes 1, sinks make 0. Name multi-drop use.",
@@ -6350,7 +6350,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.sign_ext",
     prompt: "Sign-extend on Living Device: copy sign into upper bits. Contrast zero-extend of negatives.",
@@ -6358,7 +6358,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.rca2",
     prompt: "RCA2 on Living Device: Cout of bit0 is Cin of bit1. Name ripple critical path vs CLA.",
@@ -6366,7 +6366,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.rr_arb",
     prompt: "RR arbiter on Living Device: state remembers last grant. Contrast fixed priority fairness.",
@@ -6374,7 +6374,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.hazard_or",
     prompt: "Hazard OR on Living Device: HZ=RAW∨WAW∨WAR. Name why OR combines stall requests.",
@@ -6382,7 +6382,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.edge_both",
     prompt: "Both-edge detect on Living Device: Y=A⊕prev(A). Contrast rise-only and DDR use.",
@@ -6390,11 +6390,67 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.moore_out",
     prompt: "Moore decode on Living Device: OUT from state only. Contrast Mealy latency vs glitch.",
     keyPhrases: ["moore", "mealy", "state", "output", "decode", "glitch", "latency"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.xnor2",
+    prompt: "XNOR on Living Device: Y=1 iff A equals B. Name equality trees and ¬XOR.",
+    keyPhrases: ["xnor", "equality", "match", "xor", "compare", "same"],
+    minPhrases: 3,
+    difficulty: 1,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.parity_even",
+    prompt: "Even parity on Living Device: P=¬(A⊕B⊕C). Contrast odd parity polarity.",
+    keyPhrases: ["even", "odd", "parity", "xnor", "xor", "ones"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.mealy_out",
+    prompt: "Mealy output on Living Device: Z=f(state,input). Contrast Moore latency/glitch.",
+    keyPhrases: ["mealy", "moore", "input", "state", "latency", "glitch", "output"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.onehot_ok",
+    prompt: "One-hot OK on Living Device: exactly one hot. Name multi-hot illegal mutex.",
+    keyPhrases: ["one-hot", "exactly one", "mutex", "illegal", "multi-hot", "safe"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.gray_inc",
+    prompt: "Gray +1 on Living Device: 00→01→11→10. Name one-bit FIFO pointer walks.",
+    keyPhrases: ["gray", "successor", "one bit", "pointer", "fifo", "cycle"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.byp_mux",
+    prompt: "Bypass mux on Living Device: Y=FWD?EX:RF. Name RAW fix vs forced stall.",
+    keyPhrases: ["bypass", "forward", "mux", "ex", "rf", "raw", "stall"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.gp_bit",
+    prompt: "CLA G/P on Living Device: G=A∧B, P=A⊕B. Name parallel carry prep.",
+    keyPhrases: ["generate", "propagate", "cla", "carry", "and", "xor"],
     minPhrases: 3,
     difficulty: 2,
   }

@@ -84,6 +84,13 @@ const KNOWN = [
   "hazard-or",
   "edge-both",
   "moore-out",
+  "xnor",
+  "parity-even",
+  "mealy-out",
+  "onehot-ok",
+  "gray-inc",
+  "byp-mux",
+  "gp-bit",
   "blank",
 ] as const;
 
@@ -91,6 +98,22 @@ export type MissionStarterSeed = (typeof KNOWN)[number] | StarterSpec["seed"];
 
 /** Id suffix → starter seed when mission.seed is absent. */
 const ALIAS: Record<string, MissionStarterSeed> = {
+  xnor2: "xnor",
+  "parity-even": "parity-even",
+  "mealy-out": "mealy-out",
+  "onehot-ok": "onehot-ok",
+  "gray-inc": "gray-inc",
+  "byp-mux": "byp-mux",
+  "gp-bit": "gp-bit",
+
+  xnor: "xnor",
+  "parity-even": "parity-even",
+  "mealy-out": "mealy-out",
+  "onehot-ok": "onehot-ok",
+  "gray-inc": "gray-inc",
+  "byp-mux": "byp-mux",
+  "gp-bit": "gp-bit",
+
   "od-and": "od-and",
   "sign-ext": "sign-ext",
   rca2: "rca2",

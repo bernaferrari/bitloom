@@ -234,6 +234,13 @@ const EN: Record<string, string> = {
   "sf.hazard-or": "Build hazard OR · Living Device",
   "sf.edge-both": "Build both-edge pulse · Living Device",
   "sf.moore-out": "Build Moore decode · Living Device",
+  "sf.xnor2": "Build XNOR · Living Device",
+  "sf.parity-even": "Build even parity · Living Device",
+  "sf.mealy-out": "Build Mealy output · Living Device",
+  "sf.onehot-ok": "Build one-hot OK · Living Device",
+  "sf.gray-inc": "Build Gray +1 · Living Device",
+  "sf.byp-mux": "Build bypass mux · Living Device",
+  "sf.gp-bit": "Build CLA G/P · Living Device",
 
 };
 
@@ -470,6 +477,13 @@ const PT: Record<string, string> = {
   "sf.hazard-or": "Monte OR de hazards · Dispositivo Vivo",
   "sf.edge-both": "Monte pulso dual-edge · Dispositivo Vivo",
   "sf.moore-out": "Monte decode Moore · Dispositivo Vivo",
+  "sf.xnor2": "Monte XNOR · Dispositivo Vivo",
+  "sf.parity-even": "Monte paridade par · Dispositivo Vivo",
+  "sf.mealy-out": "Monte saida Mealy · Dispositivo Vivo",
+  "sf.onehot-ok": "Monte one-hot OK · Dispositivo Vivo",
+  "sf.gray-inc": "Monte Gray +1 · Dispositivo Vivo",
+  "sf.byp-mux": "Monte mux bypass · Dispositivo Vivo",
+  "sf.gp-bit": "Monte G/P CLA · Dispositivo Vivo",
 
 };
 
@@ -723,6 +737,13 @@ const TITLE_EN: Record<string, string> = {
   "sf.hazard-or": "Pipeline hazard OR",
   "sf.edge-both": "Both-edge pulse",
   "sf.moore-out": "Moore output decode",
+  "sf.xnor2": "Equality bit",
+  "sf.parity-even": "Even parity tree",
+  "sf.mealy-out": "Mealy output gate",
+  "sf.onehot-ok": "One-hot legality",
+  "sf.gray-inc": "Gray code +1",
+  "sf.byp-mux": "Forwarding bypass mux",
+  "sf.gp-bit": "CLA generate/propagate",
 
 };
 
@@ -959,6 +980,13 @@ const TITLE_PT: Record<string, string> = {
   "sf.hazard-or": "OR de hazards",
   "sf.edge-both": "Pulso dual-edge",
   "sf.moore-out": "Decode de saida Moore",
+  "sf.xnor2": "Bit de igualdade",
+  "sf.parity-even": "Paridade par",
+  "sf.mealy-out": "Saida Mealy",
+  "sf.onehot-ok": "Legalidade one-hot",
+  "sf.gray-inc": "Gray +1",
+  "sf.byp-mux": "Mux de bypass",
+  "sf.gp-bit": "G/P de CLA",
 
 };
 
