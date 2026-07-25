@@ -4150,5 +4150,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.gray-f") {
+    return {
+      title: "Gray FIFO full flag",
+      missionId,
+      goal: "FULL = WEQ AND MSB",
+      place: "Equal after the wrap bits flip · Living Device",
+      truth: "Almost-full still needs slack · Living Device",
+      blurb: "Law: Gray full — equal after the wrap bits flip on Living Device.",
+    };
+  }
+  if (missionId === "sf.gray-e") {
+    return {
+      title: "Gray FIFO empty flag",
+      missionId,
+      goal: "EMPTY = EQ AND SYNC",
+      place: "Pointers agree after sync · Living Device",
+      truth: "EMPTY can be pessimistic · Living Device",
+      blurb: "Law: Gray empty — pointers agree after sync on Living Device.",
+    };
+  }
+  if (missionId === "sf.uart-rx") {
+    return {
+      title: "UART RX mid sample",
+      missionId,
+      goal: "SAMP = MID AND RX",
+      place: "Sample the wire at bit center · Living Device",
+      truth: "Oversampling rejects edges · Living Device",
+      blurb: "Law: UART RX — sample the wire at bit center on Living Device.",
+    };
+  }
+  if (missionId === "sf.spi-mo") {
+    return {
+      title: "SPI MOSI bit out",
+      missionId,
+      goal: "MOSI = SCK AND BIT",
+      place: "Drive the bit on the clocked enable · Living Device",
+      truth: "CPOL/CPHA still matter · Living Device",
+      blurb: "Law: SPI MOSI — drive the bit on the clocked enable on Living Device.",
+    };
+  }
+  if (missionId === "sf.i2c-st") {
+    return {
+      title: "I2C start condition",
+      missionId,
+      goal: "START = SCL AND SDAF",
+      place: "SDA falls under high SCL · Living Device",
+      truth: "STOP is the dual rise · Living Device",
+      blurb: "Law: I2C start — SDA falls under high SCL on Living Device.",
+    };
+  }
+  if (missionId === "sf.ctz-b") {
+    return {
+      title: "CTZ both halves zero",
+      missionId,
+      goal: "Z = LO0 AND HI0",
+      place: "Trailing emptiness of the whole word · Living Device",
+      truth: "Mirrors CLZ with bit-reverse · Living Device",
+      blurb: "Law: CTZ — trailing emptiness of the whole word on Living Device.",
+    };
+  }
+  if (missionId === "sf.lt2") {
+    return {
+      title: "One-bit less-than",
+      missionId,
+      goal: "LT = NOT A AND B",
+      place: "Smaller only when low meets high · Living Device",
+      truth: "Wider SLT still chains · Living Device",
+      blurb: "Law: LT — smaller only when low meets high on Living Device.",
+    };
+  }
+  if (missionId === "sf.sret") {
+    return {
+      title: "SRET mode enable",
+      missionId,
+      goal: "RET = SRET AND S",
+      place: "Supervisor trap return only when allowed · Living Device",
+      truth: "TSR can still trap SRET · Living Device",
+      blurb: "Law: SRET — supervisor trap return only when allowed on Living Device.",
+    };
+  }
+
   return null;
 }

@@ -7806,7 +7806,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.meip",
     prompt: "MEIP on Living Device: MEIP∧MIE. Name machine external unmask.",
@@ -7814,7 +7814,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.mtip",
     prompt: "MTIP on Living Device: MTIP∧MIE. Name machine timer unmask.",
@@ -7822,7 +7822,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.seip",
     prompt: "SEIP on Living Device: SEIP∧SIE. Name supervisor external unmask.",
@@ -7830,7 +7830,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.mret_e",
     prompt: "MRET on Living Device: MRET∧M. Name M-mode-only trap return.",
@@ -7838,7 +7838,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.clz_b",
     prompt: "CLZ on Living Device: HI0∧LO0. Name hierarchical all-zero detect.",
@@ -7846,7 +7846,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.csa",
     prompt: "CSA on Living Device: XOR3+majority. Name 3:2 Wallace compress.",
@@ -7854,7 +7854,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.fclass",
     prompt: "FClass on Living Device: EXP0∧FRAC0. Name IEEE zero class.",
@@ -7862,11 +7862,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.afifo_f",
     prompt: "Async FIFO full on Living Device: WR∧FULL. Name full-side write drop.",
     keyPhrases: ["async fifo", "full", "drop", "gray", "pointer", "clock domain", "write"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.gray_f",
+    prompt: "Gray full on Living Device: WEQ∧MSB. Name wrap-bit full detect.",
+    keyPhrases: ["gray", "fifo", "full", "pointer", "wrap", "msb", "async"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.gray_e",
+    prompt: "Gray empty on Living Device: EQ∧SYNC. Name synced pointer empty.",
+    keyPhrases: ["gray", "fifo", "empty", "pointer", "sync", "equal", "async"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.uart_rx",
+    prompt: "UART RX on Living Device: MID∧RX. Name mid-bit sample enable.",
+    keyPhrases: ["uart", "receive", "sample", "baud", "mid", "oversample", "serial"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.spi_mo",
+    prompt: "SPI MOSI on Living Device: SCK∧BIT. Name clocked bit launch.",
+    keyPhrases: ["spi", "mosi", "shift", "sck", "bit", "master", "cpha"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.i2c_st",
+    prompt: "I2C start on Living Device: SCL∧SDAF. Name SDA-fall start.",
+    keyPhrases: ["i2c", "start", "sda", "scl", "condition", "bus", "fall"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.ctz_b",
+    prompt: "CTZ on Living Device: LO0∧HI0. Name trailing all-zero fold.",
+    keyPhrases: ["ctz", "trailing zeros", "count", "zero", "ffs", "bit reverse", "priority"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.lt2",
+    prompt: "LT on Living Device: ¬A∧B. Name one-bit unsigned less-than.",
+    keyPhrases: ["less than", "compare", "slt", "unsigned", "bit", "subtract", "flag"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.sret",
+    prompt: "SRET on Living Device: SRET∧S. Name S-mode trap return gate.",
+    keyPhrases: ["sret", "supervisor", "privilege", "sepc", "sstatus", "return", "trap"],
     minPhrases: 3,
     difficulty: 2,
   }

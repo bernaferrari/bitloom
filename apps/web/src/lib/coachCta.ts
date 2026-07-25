@@ -418,6 +418,14 @@ const EN: Record<string, string> = {
   "sf.csa": "Build carry-save 3:2 · Living Device",
   "sf.fclass": "Build FP class zero · Living Device",
   "sf.afifo-f": "Build async FIFO full drop · Living Device",
+  "sf.gray-f": "Build Gray FIFO full · Living Device",
+  "sf.gray-e": "Build Gray FIFO empty · Living Device",
+  "sf.uart-rx": "Build UART RX sample · Living Device",
+  "sf.spi-mo": "Build SPI MOSI out · Living Device",
+  "sf.i2c-st": "Build I2C start · Living Device",
+  "sf.ctz-b": "Build CTZ both-halves · Living Device",
+  "sf.lt2": "Build one-bit less-than · Living Device",
+  "sf.sret": "Build SRET mode enable · Living Device",
 
 };
 
@@ -838,6 +846,14 @@ const PT: Record<string, string> = {
   "sf.csa": "Monte carry-save 3:2 · Dispositivo Vivo",
   "sf.fclass": "Monte FP class zero · Dispositivo Vivo",
   "sf.afifo-f": "Monte drop full de async FIFO · Dispositivo Vivo",
+  "sf.gray-f": "Monte full Gray FIFO · Dispositivo Vivo",
+  "sf.gray-e": "Monte empty Gray FIFO · Dispositivo Vivo",
+  "sf.uart-rx": "Monte sample UART RX · Dispositivo Vivo",
+  "sf.spi-mo": "Monte saida SPI MOSI · Dispositivo Vivo",
+  "sf.i2c-st": "Monte start I2C · Dispositivo Vivo",
+  "sf.ctz-b": "Monte CTZ ambas metades · Dispositivo Vivo",
+  "sf.lt2": "Monte less-than de 1 bit · Dispositivo Vivo",
+  "sf.sret": "Monte enable de modo SRET · Dispositivo Vivo",
 
 };
 
@@ -1275,6 +1291,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.csa": "Carry-save 3:2 compress",
   "sf.fclass": "FP class zero",
   "sf.afifo-f": "Async FIFO full drop",
+  "sf.gray-f": "Gray FIFO full flag",
+  "sf.gray-e": "Gray FIFO empty flag",
+  "sf.uart-rx": "UART RX mid sample",
+  "sf.spi-mo": "SPI MOSI bit out",
+  "sf.i2c-st": "I2C start condition",
+  "sf.ctz-b": "CTZ both halves zero",
+  "sf.lt2": "One-bit less-than",
+  "sf.sret": "SRET mode enable",
 
 };
 
@@ -1695,6 +1719,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.csa": "Compress carry-save 3:2",
   "sf.fclass": "FP class zero",
   "sf.afifo-f": "Drop full de async FIFO",
+  "sf.gray-f": "Flag full Gray FIFO",
+  "sf.gray-e": "Flag empty Gray FIFO",
+  "sf.uart-rx": "Sample mid UART RX",
+  "sf.spi-mo": "Bit out SPI MOSI",
+  "sf.i2c-st": "Condicao start I2C",
+  "sf.ctz-b": "CTZ ambas metades zero",
+  "sf.lt2": "Less-than de um bit",
+  "sf.sret": "Enable de modo SRET",
 
 };
 

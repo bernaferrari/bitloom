@@ -2076,6 +2076,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "gray-f") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WEQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MSB" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FULL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Gray full — FULL=WEQ∧MSB wrap with inverted MSBs · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "gray-e") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SYNC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EMPTY" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Gray empty — EMPTY=EQ∧SYNC pointers equal after sync · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "uart-rx") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RX" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SAMP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("UART RX — SAMP=MID∧RX sample line at baud center · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "spi-mo") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SCK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MOSI" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SPI MOSI — MOSI=SCK∧BIT shift bit on active edge · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "i2c-st") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SCL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SDAF" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "START" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("I2C start — START=SCL∧SDAF SDA falls while SCL high · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ctz-b") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LO0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HI0" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Z" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CTZ bit — Z=LO0∧HI0 trailing zeros both halves · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lt2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LT2 — LT=¬A∧B one-bit less-than · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sret") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SRET" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "S" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RET" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SRET — RET=SRET∧S return only in S-mode · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

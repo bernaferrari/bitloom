@@ -863,6 +863,19 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["adder_chain"];
     case "sf.fclass":
       return ["float_sense"];
+
+    case "sf.gray-f":
+    case "sf.gray-e":
+    case "sf.spi-mo":
+    case "sf.i2c-st":
+      return ["bus_discipline"];
+    case "sf.uart-rx":
+      return ["uart_shifter"];
+    case "sf.ctz-b":
+    case "sf.lt2":
+      return ["adder_chain"];
+    case "sf.sret":
+      return ["datapath_cartographer"];
 default:
       return [];
   }

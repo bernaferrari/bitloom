@@ -532,7 +532,15 @@ const PT: Record<string, string> = {
   "CLZ bit — Z=HI0∧LO0 both halves leading-zero · Living Device": "Bit CLZ — Z=HI0∧LO0 ambas metades leading-zero · Dispositivo Vivo",
   "CSA — S=A⊕B⊕C, CO=majority; Wallace compresses 3:2 · Living Device": "CSA — S=A⊕B⊕C, CO=majority; Wallace comprime 3:2 · Dispositivo Vivo",
   "FClass zero — ZERO=EXP0∧FRAC0 both fields empty · Living Device": "FClass zero — ZERO=EXP0∧FRAC0 ambos campos vazios · Dispositivo Vivo",
-  "Async FIFO full — DROP=WR∧FULL write while full is lost · Living Device": "Async FIFO full — DROP=WR∧FULL write em full e perdido · Dispositivo Vivo"
+  "Async FIFO full — DROP=WR∧FULL write while full is lost · Living Device": "Async FIFO full — DROP=WR∧FULL write em full e perdido · Dispositivo Vivo",
+  "Gray full — FULL=WEQ∧MSB wrap with inverted MSBs · Living Device": "Gray full — FULL=WEQ∧MSB wrap com MSBs invertidos · Dispositivo Vivo",
+  "Gray empty — EMPTY=EQ∧SYNC pointers equal after sync · Living Device": "Gray empty — EMPTY=EQ∧SYNC ponteiros iguais apos sync · Dispositivo Vivo",
+  "UART RX — SAMP=MID∧RX sample line at baud center · Living Device": "UART RX — SAMP=MID∧RX sample linha no centro do baud · Dispositivo Vivo",
+  "SPI MOSI — MOSI=SCK∧BIT shift bit on active edge · Living Device": "SPI MOSI — MOSI=SCK∧BIT shift bit na borda ativa · Dispositivo Vivo",
+  "I2C start — START=SCL∧SDAF SDA falls while SCL high · Living Device": "I2C start — START=SCL∧SDAF SDA cai com SCL high · Dispositivo Vivo",
+  "CTZ bit — Z=LO0∧HI0 trailing zeros both halves · Living Device": "Bit CTZ — Z=LO0∧HI0 trailing zeros ambas metades · Dispositivo Vivo",
+  "LT2 — LT=¬A∧B one-bit less-than · Living Device": "LT2 — LT=¬A∧B less-than de um bit · Dispositivo Vivo",
+  "SRET — RET=SRET∧S return only in S-mode · Living Device": "SRET — RET=SRET∧S return so em S-mode · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

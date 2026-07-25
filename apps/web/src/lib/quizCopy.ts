@@ -4112,7 +4112,15 @@ const PT: Record<string, string> = {
   "path.clz_b": "CLZ no Dispositivo Vivo: HI0∧LO0. Nomeie detect hierarquico all-zero.",
   "path.csa": "CSA no Dispositivo Vivo: XOR3+majority. Nomeie compress Wallace 3:2.",
   "path.fclass": "FClass no Dispositivo Vivo: EXP0∧FRAC0. Nomeie class zero IEEE.",
-  "path.afifo_f": "Async FIFO full no Dispositivo Vivo: WR∧FULL. Nomeie drop de write no lado full."
+  "path.afifo_f": "Async FIFO full no Dispositivo Vivo: WR∧FULL. Nomeie drop de write no lado full.",
+  "path.gray_f": "Gray full no Dispositivo Vivo: WEQ∧MSB. Nomeie detect full de bit de wrap.",
+  "path.gray_e": "Gray empty no Dispositivo Vivo: EQ∧SYNC. Nomeie empty de ponteiro sincronizado.",
+  "path.uart_rx": "UART RX no Dispositivo Vivo: MID∧RX. Nomeie enable de sample mid-bit.",
+  "path.spi_mo": "SPI MOSI no Dispositivo Vivo: SCK∧BIT. Nomeie launch de bit clocked.",
+  "path.i2c_st": "I2C start no Dispositivo Vivo: SCL∧SDAF. Nomeie start de queda de SDA.",
+  "path.ctz_b": "CTZ no Dispositivo Vivo: LO0∧HI0. Nomeie fold trailing all-zero.",
+  "path.lt2": "LT no Dispositivo Vivo: ¬A∧B. Nomeie less-than unsigned de um bit.",
+  "path.sret": "SRET no Dispositivo Vivo: SRET∧S. Nomeie gate de return de trap S-mode."
 };
 
 
