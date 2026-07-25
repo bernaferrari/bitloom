@@ -1,7 +1,7 @@
 /**
  * Path / Gate-2 style practice (post-cert). Not MIT questions.
  */
-import { scoreQuizAnswer, type QuizItem } from "./quiz1Bank";
+import { scoreQuizAnswer, pathHeldOutQuiz, type QuizItem } from "./quiz1Bank";
 import { READINESS } from "./foundryCurriculum";
 
 function mulberry32(a: number) {
@@ -700,6 +700,76 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
 
 ];
 
+
+
+/** Full Gate-2 / path transfer bank as held-out-style items for timed path exam merge. */
+export function gate2PathHeldOutItems(): QuizItem[] {
+  return PATH_POOL.map((p, i) => ({
+    id: `hold.path.gate2.${p.bankId.replace(/^path\./, "")}`,
+    bankId: p.bankId,
+    domainId: p.domainId,
+    prompt: p.prompt.startsWith("HELD-OUT") ? p.prompt : `HELD-OUT (Gate-2): ${p.prompt}`,
+    keyPhrases: p.keyPhrases,
+    minPhrases: p.minPhrases,
+    heldOut: true as const,
+    difficulty: p.difficulty,
+  }));
+}
+
+
+/** Merge primary held-out path bank with Gate-2 transfer items (dedupe by prompt stem). */
+export function mergePathExamPool(primary: QuizItem[]): QuizItem[] {
+  const seen = new Set(primary.map((p) => p.id));
+  const extra = gate2PathHeldOutItems().filter((p) => !seen.has(p.id));
+  return primary.concat(extra);
+}
+
+
+/**
+ * Timed path transfer form for AssessmentPanel — merges the large held-out path
+ * bank with Gate-2 PATH_POOL so post-cert MESI/ROB/3C items are live, not test-only.
+ */
+export function timedGate2PathExam(n = 20, seed = 1): QuizItem[] {
+  const pool = mergePathExamPool(pathHeldOutQuiz());
+  const target = Math.min(Math.max(1, n), pool.length);
+  const rnd = mulberry32(seed >>> 0);
+  const byDom = new Map<string, QuizItem[]>();
+  for (const h of pool) {
+    const arr = byDom.get(h.domainId) ?? [];
+    arr.push(h);
+    byDom.set(h.domainId, arr);
+  }
+  for (const [d, arr] of byDom) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [arr[i], arr[j]] = [arr[j]!, arr[i]!];
+    }
+    byDom.set(d, arr);
+  }
+  const domains = [...byDom.keys()].sort();
+  for (let i = domains.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [domains[i], domains[j]] = [domains[j]!, domains[i]!];
+  }
+  const picked: QuizItem[] = [];
+  const used = new Set<string>();
+  let guard = 0;
+  while (picked.length < target && guard < target * domains.length + 8) {
+    let progress = false;
+    for (const d of domains) {
+      if (picked.length >= target) break;
+      const arr = byDom.get(d) ?? [];
+      const next = arr.find((x) => !used.has(x.id));
+      if (!next) continue;
+      used.add(next.id);
+      picked.push(next);
+      progress = true;
+    }
+    if (!progress) break;
+    guard++;
+  }
+  return picked.map((h) => ({ ...h }));
+}
 
 export function generatePathQuiz(seed: number, n = 6): QuizItem[] {
   const rnd = mulberry32(seed);

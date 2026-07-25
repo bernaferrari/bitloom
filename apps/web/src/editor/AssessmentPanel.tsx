@@ -5,12 +5,12 @@ import {
   heldOutQuiz1,
   pathHeldOutQuiz,
   timedGate1Exam,
-  timedPathExam,
   scoreQuizAnswer,
   scoreExamForm,
   scorePathHeldOut,
   type QuizItem,
 } from "../lib/quiz1Bank";
+import { timedGate2PathExam } from "../lib/quiz2Bank";
 import { markGate1StaticReady } from "../lib/campaignPaths";
 import { recordExamPass, loadExamRecord } from "../lib/examGate";
 import { READINESS, domainById } from "../lib/foundryCurriculum";
@@ -121,7 +121,7 @@ export function AssessmentPanel(props: {
     const seed = sessionSeed();
     if (m === "exam" || m === "delayed") return timedGate1Exam(m === "delayed" ? 5 : 8, seed);
     if (m === "heldout") return heldOutQuiz1();
-    if (m === "path") return timedPathExam(20, seed);
+    if (m === "path") return timedGate2PathExam(20, seed);
     return generatePracticeQuiz(seed, 5, props.domainIds);
   });
   const delayedLocked = () => mode() === "delayed" && !delayedReadyOrDebug();

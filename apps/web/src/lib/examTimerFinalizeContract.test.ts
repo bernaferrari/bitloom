@@ -16,7 +16,7 @@ describe("exam timer finalize", () => {
     expect(panel).toMatch(/finalizeClosedTool\(ans\)/);
     // path mode is closed-tool timed too
     expect(panel).toMatch(/mode\(\) === "path"/);
-    expect(panel).toMatch(/timedPathExam/);
+    expect(panel).toMatch(/timedGate2PathExam|timedPathExam/);
     expect(panel).toMatch(/data-exam-timer/);
     // path transfer is longer free-response — 60 min, not the 45 min Gate-1 slot
     expect(panel).toMatch(/examSeconds|mode\(\) === "path" \? 60/);

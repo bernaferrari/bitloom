@@ -125,6 +125,13 @@ export function MissionRailHost(props: HostProps) {
                 <p class="mt-1 text-[10px] leading-snug text-muted-foreground/90" data-free-play-gate2-elective>
                   {t("living.gate2Elective", localeId())}
                 </p>
+                <a
+                  class="cs-btn cs-btn--xs mt-1.5 w-full text-center"
+                  href="/quiz?mode=path"
+                  data-free-play-path-quiz
+                >
+                  {t("rail.openPathQuiz", localeId())}
+                </a>
               </Show>
               <button
                 type="button"

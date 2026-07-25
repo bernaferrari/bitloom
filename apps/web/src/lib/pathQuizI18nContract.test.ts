@@ -20,7 +20,7 @@ describe("path quiz MIT depth + i18n", () => {
       expect(pt, it.id).not.toBe(it.prompt);
       expect(pt.length).toBeGreaterThan(20);
     }
-    expect(panel).toMatch(/timedPathExam|pathHeldOutQuiz|scorePathHeldOut/);
+    expect(panel).toMatch(/timedGate2PathExam|timedPathExam|pathHeldOutQuiz|scorePathHeldOut/);
     expect(panel).toMatch(/quizPromptCopy\(/);
   });
 

@@ -97,7 +97,7 @@ describe("Steam review-killer guards", () => {
   it("assessment path/practice seeds are stable (no Date.now inside items memo)", () => {
     const panel = readFileSync(join(here, "../editor/AssessmentPanel.tsx"), "utf8");
     expect(panel).toMatch(/sessionSeed/);
-    expect(panel).toMatch(/timedPathExam\(20, seed\)|timedPathExam\(12, sessionSeed\(\)\)/);
+    expect(panel).toMatch(/timedGate2PathExam\(20, seed\)|timedPathExam\(20, seed\)|timedPathExam\(12, sessionSeed\(\)\)/);
     expect(panel).toMatch(/setSessionSeed|newFormSession/);
     expect(panel).toMatch(/generatePracticeQuiz\(seed|generatePracticeQuiz\(sessionSeed/);
     // Seed is captured once at mount; items memo must not call Date.now
@@ -121,7 +121,7 @@ describe("Steam review-killer guards", () => {
   it("path transfer exam allows 60 minutes for long-form systems answers", () => {
     const panel = readFileSync(join(here, "../editor/AssessmentPanel.tsx"), "utf8");
     expect(panel).toMatch(/mode\(\) === "path" \? 60 \* 60|path" \? 60 \* 60/);
-    expect(panel).toMatch(/timedPathExam\(20/);
+    expect(panel).toMatch(/timedGate2PathExam\(20|timedPathExam\(20/);
   });
 
 
