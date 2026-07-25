@@ -12,7 +12,7 @@ const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
   microarchitecture: ["sf.wb-mux", "sf.alu-bit", "sf.branch-pc", "sf.forward-mux", "sf.load-use-stall", "sf.stall-tax", "sf.ready-valid", "sf.alu-or", "sf.branch-predict", "sf.pipe-hazard", "sf.cpi-reflect"],
   memory_systems: ["sf.tag-hit", "sf.cache-hit", "sf.mem-bit", "sf.regfile2", "sf.rom-lut"],
   interconnect: ["sf.ready-valid", "sf.handshake", "sf.uart-shift", "sf.wb-mux"],
-  computer_org: ["sf.datapath1", "sf.fp-order", "sf.rv-explain", "sf.cpi-reflect", "sf.branch-pc"],
+  computer_org: ["sf.datapath1", "sf.fp-order", "sf.rv-explain", "sf.cpi-reflect", "sf.branch-pc", "sf.branch-predict"],
 };
 
 export type DomainLabLink = {
@@ -51,19 +51,31 @@ export function livingLabsForWeakDomains(
     const prefs = DOMAIN_LAB_PREFERENCE[d] ?? [];
     const candidates: ChallengeCapsule[] = [];
     // 1) One living primary (stranger rebuild default)
-    // 2) Preferred blueprint electives (hazards/buses/Mealy/predict desks)
+    // 2) Preferred labs from the explicit pref list (may cross domain on purpose:
+    //    computer_org → branch-predict, boolean → hazards, etc.)
     // 3) Other same-domain peers
-    // Pref lists may include related labs from other domains — only keep same-domain rebuilds.
-    const livingPrimary = prefs
-      .map((id) => capsuleById(id))
-      .find((c) => c && c.domainId === d && c.scaffold === "living");
+    const livingPrimary =
+      prefs
+        .map((id) => capsuleById(id))
+        .find((c) => c && c.scaffold === "living") ??
+      SIGNAL_FOUNDRY.find((c) => c.domainId === d && c.scaffold === "living");
     if (livingPrimary) candidates.push(livingPrimary);
+    // Blueprint electives next (hazards/buses/Mealy/predict) — before predict-scaffold peers
+    // that would otherwise fill the limit (and/half-add/gate1 are often "predict").
     for (const id of prefs) {
       const c = capsuleById(id);
-      if (c && c.domainId === d && c.scaffold !== "living") candidates.push(c);
+      if (c && c.scaffold === "blueprint") candidates.push(c);
+    }
+    for (const id of prefs) {
+      const c = capsuleById(id);
+      if (c && c.scaffold !== "living" && c.scaffold !== "blueprint") candidates.push(c);
+    }
+    for (const id of prefs) {
+      const c = capsuleById(id);
+      if (c && c.scaffold === "living") candidates.push(c);
     }
     for (const c of SIGNAL_FOUNDRY) {
-      if (c.domainId === d && c.scaffold === "living") candidates.push(c);
+      if (c.domainId === d && c.scaffold === "blueprint") candidates.push(c);
     }
     for (const c of SIGNAL_FOUNDRY) {
       if (c.domainId === d) candidates.push(c);
