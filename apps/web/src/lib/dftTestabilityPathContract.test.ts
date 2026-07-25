@@ -49,10 +49,14 @@ describe("DFT/testability path depth + FAQ JTAG/SECDED tokens", () => {
     expect(counts.microarchitecture / counts.fsm).toBeLessThan(1.75);
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/JTAG TAP|scan\/ATPG|MBIST\/LBIST|DFT compression|SECDED|soft-error SER|hot-carrier|IR drop|CRPR\/CPPR|MCMM|AOCV\/POCV|glitch power|async FIFO|req\/ack|charge sharing/i);
+    for (const tok of ["JTAG TAP", "scan", "MBIST", "SECDED", "hot-carrier", "MCMM", "glitch power", "async FIFO", "req/ack"]) {
+      expect(store, tok).toMatch(new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
+    }
 
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(/JTAG TAP|scan chain|MBIST|LBIST|DFT compression|SECDED|soft-error SER|hot-carrier|IR drop|CRPR|CPPR|MCMM|AOCV|POCV|glitch power|async FIFO|req\/ack|charge sharing/i);
+    for (const tok of ["JTAG TAP", "scan", "MBIST", "SECDED", "hot-carrier", "MCMM", "glitch power", "async FIFO", "req/ack"]) {
+      expect(mit, tok).toMatch(new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
+    }
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
     let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
