@@ -4315,9 +4315,17 @@ const PT: Record<string, string> = {
   "path.mbist_patterns": "MBIST no Dispositivo Vivo: MARCH lê/escreve SRAM. Nomeie faults estressados e como repair mapeia linhas ruins.",
   "path.boundary_scan": "Boundary scan no Dispositivo Vivo: EXTEST usa boundary cells via TAP. Nomeie papéis de SAMPLE/PRELOAD vs EXTEST.",
   "path.ic3_pdr": "IC3/PDR no Dispositivo Vivo: frames crescem indutividade relativa. Nomeie bloqueio/generalização de cube vs counterexample.",
-  "path.cxl_mem": "CXL.mem no Dispositivo Vivo: HDM é alcançável por load/store. Contraste coerência .mem vs .cache/.io."
-
+  "path.cxl_mem": "CXL.mem no Dispositivo Vivo: HDM é alcançável por load/store. Contraste coerência .mem vs .cache/.io.",
+  "path.absorb_idempotent": "Absorcao e idempotencia no Dispositivo Vivo: simplifique A OR (A AND B) e A AND A. Nomeie os resultados.",
+  "path.fanout_budget": "Orcamento de fanout no Dispositivo Vivo: nomeie como capacitancia de carga e contagem de entradas ainda limitam bordas limpas.",
+  "path.xor_as_neq": "XOR como not-equal no Dispositivo Vivo: escreva Y quando A difere de B e nomeie uso de parity.",
+  "path.nand_functional_complete": "Completeza funcional NAND no Dispositivo Vivo: monte NOT e AND so com NAND.",
+  "path.threshold_region": "Regiao de threshold no Dispositivo Vivo: nomeie por que tensoes intermediarias nao sao simbolos digitais legais.",
+  "path.fsm_depth_0": "Item de profundidade path.fsm_depth_0 no Dispositivo Vivo: nomeie a lei que governa e um modo de falha.",
+  "path.credit_based_flow": "Flow control baseado em creditos no Dispositivo Vivo: nomeie como creditos impedem overflow de buffer sem dropar a intencao ready/valid."
 };
+
+
 
 
 export function quizPromptCopy(

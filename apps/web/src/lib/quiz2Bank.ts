@@ -5926,6 +5926,48 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   }
+,
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.absorb_idempotent",
+    prompt: "Absorption and idempotent laws on Living Device: simplify A OR (A AND B) and A AND A. Name the results.",
+    keyPhrases: ["absorb", "idempotent", "simplify", "or-and", "boolean"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.xor_as_neq",
+    prompt: "XOR as not-equal on Living Device: write Y when A differs from B and name parity use.",
+    keyPhrases: ["xor", "not-equal", "parity", "boolean", "compare"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.fanout_budget",
+    prompt: "Fanout budget on Living Device: name how load capacitance and input count still limit clean edges.",
+    keyPhrases: ["fanout", "capacitance", "load", "edge", "budget"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.fsm_depth_0",
+    prompt: "fsm depth item 0 on Living Device: name the governing law and one failure mode.",
+    keyPhrases: ["law", "failure", "depth", "fsm", "transfer"],
+    minPhrases: 3,
+    difficulty: 2,
+  }
+,
+  {
+    domainId: "interconnect",
+    bankId: "path.credit_based_flow",
+    prompt: "Credit-based flow control on Living Device: name how credits prevent buffer overflow without dropping ready/valid intent.",
+    keyPhrases: ["credit", "flow control", "buffer", "overflow", "ready", "valid"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
 ];
 
 
