@@ -540,7 +540,15 @@ const PT: Record<string, string> = {
   "I2C start — START=SCL∧SDAF SDA falls while SCL high · Living Device": "I2C start — START=SCL∧SDAF SDA cai com SCL high · Dispositivo Vivo",
   "CTZ bit — Z=LO0∧HI0 trailing zeros both halves · Living Device": "Bit CTZ — Z=LO0∧HI0 trailing zeros ambas metades · Dispositivo Vivo",
   "LT2 — LT=¬A∧B one-bit less-than · Living Device": "LT2 — LT=¬A∧B less-than de um bit · Dispositivo Vivo",
-  "SRET — RET=SRET∧S return only in S-mode · Living Device": "SRET — RET=SRET∧S return so em S-mode · Dispositivo Vivo"
+  "SRET — RET=SRET∧S return only in S-mode · Living Device": "SRET — RET=SRET∧S return so em S-mode · Dispositivo Vivo",
+  "Bus hold — HOLD=KE∧Z keeper only while floating · Living Device": "Bus hold — HOLD=KE∧Z keeper so enquanto floating · Dispositivo Vivo",
+  "Noise low — OK=VIN∧VIL input under low ceiling · Living Device": "Noise low — OK=VIN∧VIL input sob teto low · Dispositivo Vivo",
+  "UART TX — TX=EN∧BIT drive shift bit while framing · Living Device": "UART TX — TX=EN∧BIT drive bit de shift no framing · Dispositivo Vivo",
+  "I2C stop — STOP=SCL∧SDAR SDA rises while SCL high · Living Device": "I2C stop — STOP=SCL∧SDAR SDA sobe com SCL high · Dispositivo Vivo",
+  "SPI MISO — MISO=SCK∧BIT slave returns bit on edge · Living Device": "SPI MISO — MISO=SCK∧BIT slave devolve bit na borda · Dispositivo Vivo",
+  "GE2 — GE=A∨¬B one-bit greater-or-equal · Living Device": "GE2 — GE=A∨¬B greater-or-equal de um bit · Dispositivo Vivo",
+  "nMOS pass — Y=EN∧D strong-0 path when enabled · Living Device": "Pass nMOS — Y=EN∧D caminho strong-0 quando enabled · Dispositivo Vivo",
+  "Weak-0 — L=PD∧Z pull-down only while floating · Living Device": "Weak-0 — L=PD∧Z pull-down so enquanto floating · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

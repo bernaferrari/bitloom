@@ -684,6 +684,7 @@ const tests = [
   "src/lib/livingEccIrqMirrorSetupContract.test.ts",
   "src/lib/livingTrapMicroFifoContract.test.ts",
   "src/lib/livingFifoUartSpiSretContract.test.ts",
+  "src/lib/livingAbsProtoGePassContract.test.ts",
   "src/lib/microarchPathDepthContract.test.ts",
   "src/lib/oooPathStoreFaqContract.test.ts",
   "src/lib/ilpSimdAtomicPathFaqContract.test.ts",

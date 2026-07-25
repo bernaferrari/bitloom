@@ -4231,5 +4231,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.bus-h") {
+    return {
+      title: "Bus-hold on float",
+      missionId,
+      goal: "HOLD = KE AND Z",
+      place: "Remember the last level only while floating · Living Device",
+      truth: "Strong drivers still win · Living Device",
+      blurb: "Law: Bus hold — remember the last level only while floating on Living Device.",
+    };
+  }
+  if (missionId === "sf.noise-l") {
+    return {
+      title: "Noise margin low OK",
+      missionId,
+      goal: "OK = VIN AND VIL",
+      place: "Stay solidly below the low ceiling · Living Device",
+      truth: "Dual of VIH high margin · Living Device",
+      blurb: "Law: Noise low — stay solidly below the low ceiling on Living Device.",
+    };
+  }
+  if (missionId === "sf.uart-tx") {
+    return {
+      title: "UART TX bit drive",
+      missionId,
+      goal: "TX = EN AND BIT",
+      place: "Drive the framed bit onto the wire · Living Device",
+      truth: "Idle stays high · Living Device",
+      blurb: "Law: UART TX — drive the framed bit onto the wire on Living Device.",
+    };
+  }
+  if (missionId === "sf.i2c-sp") {
+    return {
+      title: "I2C stop condition",
+      missionId,
+      goal: "STOP = SCL AND SDAR",
+      place: "SDA rises under high SCL · Living Device",
+      truth: "Dual of START · Living Device",
+      blurb: "Law: I2C stop — SDA rises under high SCL on Living Device.",
+    };
+  }
+  if (missionId === "sf.spi-mi") {
+    return {
+      title: "SPI MISO bit in",
+      missionId,
+      goal: "MISO = SCK AND BIT",
+      place: "Sample the slave bit on the clocked window · Living Device",
+      truth: "Full-duplex pairs with MOSI · Living Device",
+      blurb: "Law: SPI MISO — sample the slave bit on the clocked window on Living Device.",
+    };
+  }
+  if (missionId === "sf.ge2") {
+    return {
+      title: "One-bit greater-or-equal",
+      missionId,
+      goal: "GE = A OR NOT B",
+      place: "Not strictly less · Living Device",
+      truth: "Dual of LT · Living Device",
+      blurb: "Law: GE — not strictly less on Living Device.",
+    };
+  }
+  if (missionId === "sf.pass-n") {
+    return {
+      title: "nMOS pass enable",
+      missionId,
+      goal: "Y = EN AND D",
+      place: "Enable the path, mind the weak high · Living Device",
+      truth: "TG still beats a single FET · Living Device",
+      blurb: "Law: nMOS pass — enable the path, mind the weak high on Living Device.",
+    };
+  }
+  if (missionId === "sf.weak-0") {
+    return {
+      title: "Weak-0 pull-down float",
+      missionId,
+      goal: "L = PD AND Z",
+      place: "Pull-down only while floating · Living Device",
+      truth: "Dual of weak-1 · Living Device",
+      blurb: "Law: Weak-0 — pull-down only while floating on Living Device.",
+    };
+  }
+
   return null;
 }

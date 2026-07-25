@@ -7870,7 +7870,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.gray_f",
     prompt: "Gray full on Living Device: WEQ∧MSB. Name wrap-bit full detect.",
@@ -7878,7 +7878,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.gray_e",
     prompt: "Gray empty on Living Device: EQ∧SYNC. Name synced pointer empty.",
@@ -7886,7 +7886,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.uart_rx",
     prompt: "UART RX on Living Device: MID∧RX. Name mid-bit sample enable.",
@@ -7894,7 +7894,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.spi_mo",
     prompt: "SPI MOSI on Living Device: SCK∧BIT. Name clocked bit launch.",
@@ -7902,7 +7902,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.i2c_st",
     prompt: "I2C start on Living Device: SCL∧SDAF. Name SDA-fall start.",
@@ -7910,7 +7910,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.ctz_b",
     prompt: "CTZ on Living Device: LO0∧HI0. Name trailing all-zero fold.",
@@ -7918,7 +7918,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.lt2",
     prompt: "LT on Living Device: ¬A∧B. Name one-bit unsigned less-than.",
@@ -7926,11 +7926,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.sret",
     prompt: "SRET on Living Device: SRET∧S. Name S-mode trap return gate.",
     keyPhrases: ["sret", "supervisor", "privilege", "sepc", "sstatus", "return", "trap"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.bus_h",
+    prompt: "Bus hold on Living Device: KE∧Z. Name float-only keeper retain.",
+    keyPhrases: ["bus hold", "keeper", "float", "z", "leakage", "weak", "retain"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.noise_l",
+    prompt: "Noise low on Living Device: VIN∧VIL. Name valid low region.",
+    keyPhrases: ["noise margin", "vil", "threshold", "valid", "levels", "input", "low"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.uart_tx",
+    prompt: "UART TX on Living Device: EN∧BIT. Name framed bit drive.",
+    keyPhrases: ["uart", "transmit", "shift", "bit", "frame", "idle", "baud"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.i2c_sp",
+    prompt: "I2C stop on Living Device: SCL∧SDAR. Name SDA-rise stop.",
+    keyPhrases: ["i2c", "stop", "sda", "scl", "condition", "bus", "rise"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.spi_mi",
+    prompt: "SPI MISO on Living Device: SCK∧BIT. Name clocked slave sample.",
+    keyPhrases: ["spi", "miso", "shift", "sck", "bit", "slave", "sample"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.ge2",
+    prompt: "GE on Living Device: A∨¬B. Name one-bit greater-or-equal.",
+    keyPhrases: ["greater equal", "compare", "sge", "unsigned", "bit", "subtract", "flag"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.pass_n",
+    prompt: "nMOS pass on Living Device: EN∧D. Name enabled strong-0 path.",
+    keyPhrases: ["nmos", "pass transistor", "enable", "weak 1", "strong 0", "transmission", "switch"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.weak_0",
+    prompt: "Weak-0 on Living Device: PD∧Z. Name float-only pull-down low.",
+    keyPhrases: ["weak", "pull-down", "float", "z", "bus hold", "open drain", "level"],
     minPhrases: 3,
     difficulty: 2,
   }

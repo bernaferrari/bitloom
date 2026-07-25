@@ -426,6 +426,14 @@ const EN: Record<string, string> = {
   "sf.ctz-b": "Build CTZ both-halves · Living Device",
   "sf.lt2": "Build one-bit less-than · Living Device",
   "sf.sret": "Build SRET mode enable · Living Device",
+  "sf.bus-h": "Build bus-hold on float · Living Device",
+  "sf.noise-l": "Build noise-margin low · Living Device",
+  "sf.uart-tx": "Build UART TX drive · Living Device",
+  "sf.i2c-sp": "Build I2C stop · Living Device",
+  "sf.spi-mi": "Build SPI MISO in · Living Device",
+  "sf.ge2": "Build one-bit ≥ · Living Device",
+  "sf.pass-n": "Build nMOS pass · Living Device",
+  "sf.weak-0": "Build weak-0 pull-down · Living Device",
 
 };
 
@@ -854,6 +862,14 @@ const PT: Record<string, string> = {
   "sf.ctz-b": "Monte CTZ ambas metades · Dispositivo Vivo",
   "sf.lt2": "Monte less-than de 1 bit · Dispositivo Vivo",
   "sf.sret": "Monte enable de modo SRET · Dispositivo Vivo",
+  "sf.bus-h": "Monte bus-hold em float · Dispositivo Vivo",
+  "sf.noise-l": "Monte noise-margin low · Dispositivo Vivo",
+  "sf.uart-tx": "Monte drive UART TX · Dispositivo Vivo",
+  "sf.i2c-sp": "Monte stop I2C · Dispositivo Vivo",
+  "sf.spi-mi": "Monte SPI MISO in · Dispositivo Vivo",
+  "sf.ge2": "Monte ≥ de um bit · Dispositivo Vivo",
+  "sf.pass-n": "Monte pass nMOS · Dispositivo Vivo",
+  "sf.weak-0": "Monte pull-down weak-0 · Dispositivo Vivo",
 
 };
 
@@ -1299,6 +1315,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.ctz-b": "CTZ both halves zero",
   "sf.lt2": "One-bit less-than",
   "sf.sret": "SRET mode enable",
+  "sf.bus-h": "Bus-hold on float",
+  "sf.noise-l": "Noise margin low OK",
+  "sf.uart-tx": "UART TX bit drive",
+  "sf.i2c-sp": "I2C stop condition",
+  "sf.spi-mi": "SPI MISO bit in",
+  "sf.ge2": "One-bit greater-or-equal",
+  "sf.pass-n": "nMOS pass enable",
+  "sf.weak-0": "Weak-0 pull-down float",
 
 };
 
@@ -1727,6 +1751,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.ctz-b": "CTZ ambas metades zero",
   "sf.lt2": "Less-than de um bit",
   "sf.sret": "Enable de modo SRET",
+  "sf.bus-h": "Bus-hold em float",
+  "sf.noise-l": "OK de noise margin low",
+  "sf.uart-tx": "Drive de bit UART TX",
+  "sf.i2c-sp": "Condicao stop I2C",
+  "sf.spi-mi": "Bit in SPI MISO",
+  "sf.ge2": "Greater-or-equal de um bit",
+  "sf.pass-n": "Enable de pass nMOS",
+  "sf.weak-0": "Pull-down weak-0 em float",
 
 };
 

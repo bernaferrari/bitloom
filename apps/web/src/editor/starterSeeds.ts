@@ -2173,6 +2173,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "bus-h") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "KE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "Z" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Bus hold — HOLD=KE∧Z keeper only while floating · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "noise-l") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VIL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Noise low — OK=VIN∧VIL input under low ceiling · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "uart-tx") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TX" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("UART TX — TX=EN∧BIT drive shift bit while framing · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "i2c-sp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SCL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SDAR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STOP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("I2C stop — STOP=SCL∧SDAR SDA rises while SCL high · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "spi-mi") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SCK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MISO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SPI MISO — MISO=SCK∧BIT slave returns bit on edge · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ge2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("GE2 — GE=A∨¬B one-bit greater-or-equal · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pass-n") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "D" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("nMOS pass — Y=EN∧D strong-0 path when enabled · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "weak-0") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "Z" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "L" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Weak-0 — L=PD∧Z pull-down only while floating · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

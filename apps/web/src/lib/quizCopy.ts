@@ -4120,7 +4120,15 @@ const PT: Record<string, string> = {
   "path.i2c_st": "I2C start no Dispositivo Vivo: SCL∧SDAF. Nomeie start de queda de SDA.",
   "path.ctz_b": "CTZ no Dispositivo Vivo: LO0∧HI0. Nomeie fold trailing all-zero.",
   "path.lt2": "LT no Dispositivo Vivo: ¬A∧B. Nomeie less-than unsigned de um bit.",
-  "path.sret": "SRET no Dispositivo Vivo: SRET∧S. Nomeie gate de return de trap S-mode."
+  "path.sret": "SRET no Dispositivo Vivo: SRET∧S. Nomeie gate de return de trap S-mode.",
+  "path.bus_h": "Bus hold no Dispositivo Vivo: KE∧Z. Nomeie retain de keeper so em float.",
+  "path.noise_l": "Noise low no Dispositivo Vivo: VIN∧VIL. Nomeie regiao low valida.",
+  "path.uart_tx": "UART TX no Dispositivo Vivo: EN∧BIT. Nomeie drive de bit enquadrado.",
+  "path.i2c_sp": "I2C stop no Dispositivo Vivo: SCL∧SDAR. Nomeie stop de subida de SDA.",
+  "path.spi_mi": "SPI MISO no Dispositivo Vivo: SCK∧BIT. Nomeie sample clocked do slave.",
+  "path.ge2": "GE no Dispositivo Vivo: A∨¬B. Nomeie greater-or-equal de um bit.",
+  "path.pass_n": "Pass nMOS no Dispositivo Vivo: EN∧D. Nomeie path strong-0 enabled.",
+  "path.weak_0": "Weak-0 no Dispositivo Vivo: PD∧Z. Nomeie low de pull-down so em float."
 };
 
 
