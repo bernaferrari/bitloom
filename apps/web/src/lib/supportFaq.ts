@@ -98,7 +98,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "emptyEndgame",
     q: "Spine done — now what on Living Device?",
-    a: "Teaching spine done is not the end — electives, architecture, free play, and Make Chip stamps stay open. Living Device factory still runs; Demand Dial is optional pressure / optional scale, not a fail wall. First light still enforces physics on lamps. Backup before OS wipes; electives and Make Chip keep depth open. Opens the factory — not a credits wall. Support FAQ · pathChoice for architecture depth; progress for backup. Law: spine done opens the factory — lamps still decide.",
+    a: "Teaching spine done is not the end — electives, architecture, free play, and Make Chip stamps stay open. Living Device factory still runs; Demand Dial is optional pressure / optional scale, not a fail wall. First light still enforces physics on lamps. Backup before OS wipes; electives and Make Chip keep depth open. Opens the factory — not a credits wall. Keep the ritmo with Logic craft, Ring of three, and free play after cert. Support FAQ · pathChoice for architecture depth; progress for backup; factory for seal-once stamp-width. Law: spine done opens the factory — lamps still decide.",
   },
 ];
 
@@ -161,7 +161,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   emptyEndgame: {
     q: "Trilha principal concluída — e agora no Dispositivo Vivo?",
-    a: "Eixo de ensino feito não é o fim — eletivas, arquitetura, jogo livre e carimbos Make Chip ficam abertos. A fábrica do Dispositivo Vivo ainda roda; Seletor de demanda é pressão opcional / escala opcional, não parede de falha. Primeira luz ainda aplica física nas lâmpadas. Backup antes de limpeza de SO; eletivas e Make Chip mantêm profundidade aberta. Abre a fábrica — não é parede de créditos. FAQ de Suporte · pathChoice para profundidade de arquitetura; progress para backup. Lei: eixo feito abre a fábrica — lâmpadas ainda decidem.",
+    a: "Eixo de ensino feito não é o fim — eletivas, arquitetura, jogo livre e carimbos Make Chip ficam abertos. A fábrica do Dispositivo Vivo ainda roda; Seletor de demanda é pressão opcional / escala opcional, não parede de falha. Primeira luz ainda aplica física nas lâmpadas. Backup antes de limpeza de SO; eletivas e Make Chip mantêm profundidade aberta. Abre a fábrica — não é parede de créditos. Mantenha o ritmo com Ofício lógico, Anel de três e jogo livre após o cert. FAQ de Suporte · pathChoice para profundidade de arquitetura; progress para backup; factory para selar-uma-vez carimbar-largura. Lei: eixo feito abre a fábrica — lâmpadas ainda decidem.",
   },
 };
 

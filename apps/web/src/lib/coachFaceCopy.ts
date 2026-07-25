@@ -831,20 +831,29 @@ function withCoachFaceLiving(text: string, locale: LocaleId): string {
     return text;
   }
   const closed = /offline|static|Blueprint|esqueleto|sem sim|closed-tool|apagado/i.test(text);
+  let out = text;
   if (closed) {
     if (locale === "pt-BR") {
-      if (!/Dispositivo Vivo/i.test(text)) return `${text.replace(/[.\s]+$/, "")} · Dispositivo Vivo apagado de propósito`;
-    } else if (!/Living Device/i.test(text)) {
-      return `${text.replace(/[.\s]+$/, "")} · Living Device dark on purpose`;
+      if (!/Dispositivo Vivo/i.test(out)) out = `${out.replace(/[.\s]+$/, "")} · Dispositivo Vivo apagado de propósito`;
+    } else if (!/Living Device/i.test(out)) {
+      out = `${out.replace(/[.\s]+$/, "")} · Living Device dark on purpose`;
     }
-    return text;
+  } else if (locale === "pt-BR") {
+    if (!/Dispositivo Vivo/i.test(out)) out = `${out.replace(/[.\s]+$/, "")} · Dispositivo Vivo`;
+  } else if (!/Living Device/i.test(out)) {
+    out = `${out.replace(/[.\s]+$/, "")} · Living Device`;
   }
-  if (locale === "pt-BR") {
-    if (!/Dispositivo Vivo/i.test(text)) return `${text.replace(/[.\s]+$/, "")} · Dispositivo Vivo`;
-  } else if (!/Living Device/i.test(text)) {
-    return `${text.replace(/[.\s]+$/, "")} · Living Device`;
+  // MIT stranger coach: lead long teaching faces with Law:/Lei: once.
+  if (out.length >= 40 && !/^(Law:|Lei:)/.test(out.trim())) {
+    const teach =
+      /Living Device|Dispositivo Vivo|hazard|setup|hold|mux|ALU|CMOS|NAND|NOR|De Morgan|one-hot|Gray|Mealy|Moore|pipeline|forward|stall|CPI|clk|edge|truth|predict|metastab|fanout|tri-state|open-drain|AMAT|handshake|valid|ready|X=|Z=|µop|decode|branch/i.test(
+        out,
+      );
+    if (teach) {
+      out = locale === "pt-BR" ? `Lei: ${out}` : `Law: ${out}`;
+    }
   }
-  return text;
+  return out;
 }
 
 export function localizeCoachFace(text: string | null | undefined, locale: LocaleId = "en"): string {
