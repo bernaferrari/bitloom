@@ -147,27 +147,41 @@ const PT_PREFIX: { re: RegExp; to: (m: RegExpMatchArray) => string }[] = [
 function withLivingDeviceCheck(message: string, locale: LocaleId): string {
   const closed =
     /Blueprint Desk|static prompt|no live sim|Mesa de esqueleto|sem simulação|offline/i.test(message);
+  let out = message;
   if (closed) {
     if (locale === "pt-BR") {
-      if (!/Dispositivo Vivo/i.test(message))
-        return `${message.replace(/[.\s]+$/, "")} · Dispositivo Vivo apagado de propósito`;
-    } else if (!/Living Device/i.test(message)) {
-      return `${message.replace(/[.\s]+$/, "")} · Living Device dark on purpose`;
+      if (!/Dispositivo Vivo/i.test(out))
+        out = `${out.replace(/[.\s]+$/, "")} · Dispositivo Vivo apagado de propósito`;
+    } else if (!/Living Device/i.test(out)) {
+      out = `${out.replace(/[.\s]+$/, "")} · Living Device dark on purpose`;
     }
-    return message;
+  } else {
+    const looksBuild =
+      /\b(Place|wire|Label|LED|Register|REGISTER|NOT|AND|OR|XOR|MUX|gate|pin|Test|re-test|build)\b/i.test(
+        out,
+      ) || /Coloque|ligue|Rotule|LED|Registrador|porta|pino|Teste|reteste/i.test(out);
+    const looksLaw =
+      /\b(needs|precisa|MUX|REGISTER|AND|OR|XOR|NOT|stall|forward|hazard|sync|READY|VALID|HIT|tag|ALU|CMOS|NAND)\b/i.test(
+        out,
+      );
+    if (looksBuild || looksLaw) {
+      if (locale === "pt-BR") {
+        if (!/Dispositivo Vivo/i.test(out))
+          out = `${out.replace(/[.\s]+$/, "")} · Dispositivo Vivo`;
+      } else if (!/Living Device/i.test(out)) {
+        out = `${out.replace(/[.\s]+$/, "")} · Living Device`;
+      }
+    }
   }
-  const looksBuild =
-    /\b(Place|wire|Label|LED|Register|REGISTER|NOT|AND|OR|XOR|MUX|gate|pin|Test|re-test|build)\b/i.test(
-      message,
-    ) || /Coloque|ligue|Rotule|LED|Registrador|porta|pino|Teste|reteste/i.test(message);
-  if (!looksBuild) return message;
-  if (locale === "pt-BR") {
-    if (!/Dispositivo Vivo/i.test(message))
-      return `${message.replace(/[.\s]+$/, "")} · Dispositivo Vivo`;
-  } else if (!/Living Device/i.test(message)) {
-    return `${message.replace(/[.\s]+$/, "")} · Living Device`;
+  // MIT stranger: structure-check fails lead with Law:/Lei: once.
+  if (out.length >= 24 && !/^(Law:|Lei:)/.test(out.trim())) {
+    const teach =
+      /Living Device|Dispositivo Vivo|needs|precisa|MUX|REGISTER|hazard|stall|forward|sync|READY|VALID|HIT|ALU|CMOS|NAND|OR|AND|XOR|NOT|wire|Place|Test/i.test(
+        out,
+      );
+    if (teach) out = locale === "pt-BR" ? `Lei: ${out}` : `Law: ${out}`;
   }
-  return message;
+  return out;
 }
 
 export function missionCheckMessageCopy(message: string | null | undefined, locale: LocaleId): string {

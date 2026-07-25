@@ -83,7 +83,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "language",
     q: "How do I switch to Portuguese on Living Device?",
-    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device tips, and Support FAQ switch together on the same profile. Sealed chips and progress stay. Law: and Support FAQ phrasing stay aligned with the locale — Lei: and FAQ de Suporte in pt-BR. Path labels, ofício wording, Mission/beat chrome, climb-labs spine, and single-cycle CPI copy follow the same switch. Four-state, setup/hold, two-flop sync, CMOS pMOS/nMOS, and Predict → Test copy switch with the tongue. Law: same profile, same fabric, switched tongue.",
+    a: "Home or Studio Settings → Language → Português (Brasil). Coaches, missions, Living Device tips, and Support FAQ switch together on the same profile. Sealed chips and progress stay. Law: and Support FAQ phrasing stay aligned with the locale — Lei: and FAQ de Suporte in pt-BR. Path labels, ofício wording, Mission/beat chrome, climb-labs spine, single-cycle CPI, and onboard Predict → Test copy follow the same switch. Four-state, setup/hold, two-flop sync, CMOS pMOS/nMOS, clk-to-q, and De Morgan coach faces switch with the tongue. Same profile, same fabric, switched tongue. Law: locale is chrome — lamps still decide.",
   },
   {
     id: "ai",
@@ -149,7 +149,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",
-    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, dicas do Dispositivo Vivo e FAQ de Suporte trocam juntos no mesmo perfil. Chips selados e progresso ficam. Lei: e o FAQ de Suporte acompanham o idioma — Law: e Support FAQ em inglês. Rótulos de caminho, ofício, chrome de Missão/batida, subir labs e cópia de ciclo único CPI seguem a mesma troca. Quatro estados, setup/hold, sync de dois flops, CMOS pMOS/nMOS e Prever → Testar trocam com a língua. Lei: mesmo perfil, mesmo tecido, língua trocada.",
+    a: "Início ou Ajustes do Studio → Idioma → Português (Brasil). Coaches, missões, dicas do Dispositivo Vivo e FAQ de Suporte trocam juntos no mesmo perfil. Chips selados e progresso ficam. Lei: e o FAQ de Suporte acompanham o idioma — Law: e Support FAQ em inglês. Rótulos de caminho, ofício, chrome de Missão/batida, subir labs, CPI de ciclo único e cópia onboard Prever → Testar seguem a mesma troca. Quatro estados, setup/hold, sync de dois flops, CMOS pMOS/nMOS, clk-to-q e faces De Morgan do coach trocam com a língua. Mesmo perfil, mesmo tecido, língua trocada. Lei: idioma é chrome — lâmpadas ainda decidem.",
   },
   ai: {
     q: "IA é permitida nos labs do Dispositivo Vivo?",
