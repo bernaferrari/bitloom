@@ -654,6 +654,7 @@ const tests = [
   "src/lib/powerDftCacheSharePathContract.test.ts",
   "src/lib/coreMitFaqCompactPathContract.test.ts",
   "src/lib/strangerFaqSharedFooterContract.test.ts",
+  "src/lib/livingGuideLawPrefixContract.test.ts",
   "src/lib/mtbfIoArithPathContract.test.ts",
   "src/lib/ffResetIoPathOnboardContract.test.ts",
   "src/lib/cmosLatchClockMicroPathContract.test.ts",
