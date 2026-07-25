@@ -19,7 +19,7 @@ Signal Foundry é uma **fábrica de sinais** e estúdio de sistemas digitais, fi
 - **Progresso local-first** (exportar/restaurar backup JSON; ainda sem nuvem silenciosa)
 - FAQ de suporte no app (Início + Ajustes, recolhido; expandir Mostrar respostas): trava/softlock, Testar estrutura, exame, Deck, honestidade MIT
 
-Não afiliado ao MIT. Padrão interno de prontidão alinhado a tópicos de cursos como 6.1910.
+Não afiliado ao MIT. Padrão interno de prontidão alinhado a tópicos de cursos como 6.1911.
 
 ## Roteiro do trailer cápsula (30–45s)
 1. Abertura fria: grade escura, LED Y acende no Dispositivo Vivo. VO: "Não assista a resposta. Preveja."
@@ -34,9 +34,9 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
 ## Automatizado verde (repo — não substitui Steamworks)
 
-- [x] `pnpm gate1:smoke` — cert + trilha completa (**1451+ arquivos / 2099+ testes**)
+- [x] `pnpm gate1:smoke` — cert + trilha completa (**1452+ arquivos / 2099+ testes**)
 - [x] Living-spine MIT softlock pack **7/7** + cert spine MIT pack **3/3** + post-cert MIT pack **6/6** (`steam-readiness.mjs`)
-- [x] Contratos stranger-quality **910+** (`steam-readiness.mjs`)
+- [x] Contratos stranger-quality **911+** (`steam-readiness.mjs`)
 - [x] FAQ de Suporte no app + depot (`SUPPORT_FAQ.pt-BR.md`)
 - [x] `steamStore` recusa AppID `0` (sem deep-link falso de wishlist)
 - [x] Trilhas MONTAR / RODAR / EXPLICAR + dicas honestas de Lab central

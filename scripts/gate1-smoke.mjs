@@ -613,6 +613,7 @@ const tests = [
   "src/lib/emptyLawDftLinkPathContract.test.ts",
   "src/lib/electiveDensityFlightChipletPathContract.test.ts",
   "src/lib/storeSetDominoNoisePathContract.test.ts",
+  "src/lib/rasBtbCheckpointPathContract.test.ts",
   "src/lib/microarchPathDepthContract.test.ts",
   "src/lib/oooPathStoreFaqContract.test.ts",
   "src/lib/ilpSimdAtomicPathFaqContract.test.ts",

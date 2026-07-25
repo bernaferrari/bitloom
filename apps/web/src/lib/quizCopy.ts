@@ -3953,7 +3953,19 @@ const PT: Record<string, string> = {
   "path.deep_nwell_triple": "Deep n-well / triple-well no Dispositivo Vivo: como p-wells isolados cortam ruído de substrate em blocos sensíveis, e que tradeoffs de latchup permanecem?",
   "path.confidence_path_hist": "Confidence / path history no Dispositivo Vivo: como um counter de confidence gateia predição agressiva, e o que path history adiciona além de histórico global/local de branch?",
   "path.eol_via_rule": "End-of-line / via enclosure no Dispositivo Vivo: por que regras de spacing end-of-line de metal e via enclosure protegem yield, e o que dummy metal ainda corrige em CMP?",
-  "path.fsm_one_hot_hazard": "Hazard de decode one-hot FSM no Dispositivo Vivo: como glitches multi-hot durante transição criam saídas falsas, e o que saídas registradas ou códigos grayish mitigam?"
+  "path.fsm_one_hot_hazard": "Hazard de decode one-hot FSM no Dispositivo Vivo: como glitches multi-hot durante transição criam saídas falsas, e o que saídas registradas ou códigos grayish mitigam?",
+  "path.return_stack_ras": "Return stack (RAS) no Dispositivo Vivo: como um call empurra um endereço de retorno e ret faz pop, e o que overflow/underflow faz à taxa de mispredict?",
+  "path.indirect_target_btb": "Indirect target / BTB no Dispositivo Vivo: como um branch target buffer cacheia destinos de jumps indiretos, e por que polymorphism o thrash?",
+  "path.checkpoint_rename_clear": "Checkpoint rename / pipeline clear no Dispositivo Vivo: o que um checkpoint de rename restaura após mispredict, e como um pipeline clear difere de um stall suave?",
+  "path.flag_merge_partial": "Flag merge / partial flags no Dispositivo Vivo: por que updates parciais de flags forçam merges em ISAs estilo x86, e o que rename faz para escondê-los?",
+  "path.nonly_pass_keeper": "N-only pass / keeper contention no Dispositivo Vivo: que degradação de nível um pass só-nMOS cria, e como um keeper luta contention sem lutar writes?",
+  "path.litho_hotspot_eol": "Litho hotspot / end-of-line no Dispositivo Vivo: como hotspots de printability forçam regras de layout, e o que extensões end-of-line previnem de metal pullback?",
+  "path.bpu_update_timing": "Timing de update BPU no Dispositivo Vivo: quando preditores de branch treinam relativos a retire vs execute, e que custo a poluição de wrong-path ainda tem?",
+  "path.return_stack_security": "Segurança de RAS no Dispositivo Vivo: como ataques estilo ROP abusam predição de retorno, e o que shadow stacks ou checks estilo CET adicionam?",
+  "path.return_loss_flight": "Return loss vs flight time no Dispositivo Vivo: como RL mostra mismatch de impedância enquanto flight time define delay; quando cada um domina a margem do link?",
+  "path.unate_vs_binate": "Unate vs binate covering no Dispositivo Vivo: quando uma matriz de covering é unate (sem ambas polaridades), e por que binate covering precisa de branching?",
+  "path.fsm_retimed_output": "Saídas FSM retimed no Dispositivo Vivo: como mover registradores através de lógica combo encurta critical path, e que contrato de latência/IO ainda vale?",
+  "path.triple_well_isolation": "Isolamento triple-well no Dispositivo Vivo: como p-wells isolados em deep n-well cortam bounce digital no analógico, e o que contatos de well ainda devem fornecer?"
 };
 
 export function quizPromptCopy(
