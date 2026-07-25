@@ -1,3 +1,4 @@
+import { gate2TransferCatalog } from "./supportFaq";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -60,9 +61,10 @@ describe("delta-sigma / microcode / AOCV path depth (no FAQ wall)", () => {
     const faq = readFileSync(join(__dirname, "supportFaq.ts"), "utf8");
     const mitA = faq.match(/id:\s*"mit",\s*q:\s*"[^"]+",\s*a:\s*"([^"]*)"/)?.[1] || "";
     expect((mitA.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
-    // densified single catalog may name these; must not become multi-graft walls
     expect((mitA.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
-    expect(mitA.toLowerCase()).toMatch(/delta-sigma|bandgap|value prediction|microcode/);
+    expect(mitA).toMatch(/Gate-2 transfer catalog lives|Depth themes/i);
+    const cat = faq.match(/GATE2_TRANSFER_CATALOG_EN = "((?:\\.|[^"\\])*)"/)?.[1] || "";
+    expect(cat.toLowerCase()).toMatch(/delta-sigma|bandgap|value prediction|microcode|wakeup|rvv/);
 
     let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
     for (const seed of [0, 8, 18, 28, 38, 48, 68, 88, 108, 128, 148, 178, 208, 238, 268]) {

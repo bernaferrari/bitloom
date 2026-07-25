@@ -59,6 +59,7 @@ describe("empty Support Law-prefix + DFT/link path depth", () => {
     const faq = readFileSync(join(__dirname, "supportFaq.ts"), "utf8");
     const mitA = faq.match(/id:\s*"mit",\s*q:\s*"[^"]+",\s*a:\s*"([^"]*)"/)?.[1] || "";
     expect((mitA.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
+    expect(mitA).toMatch(/Gate-2 transfer catalog lives|Depth themes/i);
     expect((mitA.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
     let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
@@ -71,7 +72,7 @@ describe("empty Support Law-prefix + DFT/link path depth", () => {
     expect(
       scorePathQuizAnswer(
         sample!,
-        "Espresso-class multi-level heuristics follow two-level prime cover; exact Quine-McCluskey still explodes",
+        "Espresso minimize uses unate recursive expand and irredundant shrink; don't-care primes enlarge the cover safely",
       ).ok,
     ).toBe(true);
   });
