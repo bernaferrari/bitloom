@@ -13,6 +13,10 @@ function isLampOutputType(typeId: string | undefined): boolean {
 }
 
 /** First-hour rescue heuristics (Steam review-killer: softlock). */
+/** Stranger tip: Living Device lamps + Support FAQ before softlock escape. */
+export const FIRST_HOUR_SOFTLOCK_TIP =
+  "Law: first-hour softlock rescue stays on Living Device — Test structure, MIT coach, then Support FAQ; Softlock escape is last resort after export backup.";
+
 
 export function needsSeedRescue(opts: {
   mission: Mission | null | undefined;

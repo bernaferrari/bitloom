@@ -3821,7 +3821,19 @@ const PT: Record<string, string> = {
   "path.ttl_lvcmos_levels": "Níveis TTL vs LVCMOS no Dispositivo Vivo: por que limiares VOH/VIH diferem entre famílias, e o que acontece se você as mistura sem translation?",
   "path.fanout_of_4_budget": "Orçamento fanout-of-4 no Dispositivo Vivo: aproximadamente quantos delays FO4 cabem num ciclo de clock moderno normalizado em FO4, e por que isso guia cortes de estágio de pipeline?",
   "path.move_elim_zeroing": "Move elimination / zeroing idioms no Dispositivo Vivo: como rename pode dropar MOV ou XOR-zero sem unidade de execução, e que dependência isso quebra?",
-  "path.rob_lsq_full": "ROB/LSQ full no Dispositivo Vivo: que hazard estrutural um reorder buffer ou load-store queue cheio cria, e como o frontend stall?"
+  "path.rob_lsq_full": "ROB/LSQ full no Dispositivo Vivo: que hazard estrutural um reorder buffer ou load-store queue cheio cria, e como o frontend stall?",
+  "path.soft_error_seu": "Soft error / SEU no Dispositivo Vivo: o que um single-event upset faz a um bit armazenado, e como ECC scrub ou TMR mitiga corrupção silenciosa?",
+  "path.nbti_em_ttdb": "NBTI / EM / TDDB no Dispositivo Vivo: nomeie um mecanismo de aging ou wearout e como guardbanding ou derating mantém timing de lifetime honesto?",
+  "path.lockstep_tmr": "Lockstep / TMR no Dispositivo Vivo: como cores redundantes ou triple modular redundancy votam um fault para fora, e que custo isso compra em área/potência?",
+  "path.march_mbist": "March C / MBIST no Dispositivo Vivo: o que um teste March de memória percorre para células stuck, e por que built-in self-test vence só ATE externo em arrays grandes?",
+  "path.transition_path_fault": "Fault transition / path-delay no Dispositivo Vivo: como um fault slow-to-rise/fall difere de stuck-at, e que padrões at-speed miram?",
+  "path.metastability_window": "Janela / aperture de metastability no Dispositivo Vivo: que janela de timing em torno da borda de clock arrisca resolve longo, e como MTBF modela esse risco?",
+  "path.por_brownout": "POR / brownout no Dispositivo Vivo: por que power-on reset e detectores de brownout gateiam lógica até os rails ficarem válidos, e o que acontece se você os pula?",
+  "path.iddq_test": "Teste IDDQ no Dispositivo Vivo: como screening de corrente quiescente pega bridging/shorts que vetores lógicos podem perder, e que pisos de leakage o limitam?",
+  "path.antenna_diode": "Antenna diode / rule no Dispositivo Vivo: por que metal longo num gate durante etch precisa de path de descarga, e o que um antenna diode protege?",
+  "path.design_rule_via": "Design rules / via enclosure no Dispositivo Vivo: o que minimum width/spacing e via enclosure previnem em yield killers, e por que dummy fill existe?",
+  "path.watchdog_window": "Janela de watchdog no Dispositivo Vivo: por que um watchdog com janela rejeita kicks rápido demais e lento demais, e que fault isso pega?",
+  "path.cml_lvds_swing": "Swing CML vs LVDS no Dispositivo Vivo: como swings de current-mode logic diferem de LVDS, e quando serial de alta velocidade prefere um ao outro?"
 };
 
 export function quizPromptCopy(

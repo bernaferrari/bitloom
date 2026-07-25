@@ -1,10 +1,25 @@
 /**
- * Softlock escape hatch for Steam strangers.
+ * Softlock escape hatch for Steam strangers on Living Device.
  * Clears progress keys only — never wipes project circuits unless asked.
+ * Point humans at Support FAQ before escape; export backup first.
  */
 
 import { BACKUP_KEYS } from "./localBackup";
 import { resetStudioSession } from "./studioSession";
+
+
+/** Stranger-facing law: escape never wipes Living Device circuit files. */
+export const SOFTLOCK_STRANGER_LAW =
+  "Law: softlock escape restarts the Living Device spine after export backup — Support FAQ first; circuit files stay unless you delete them.";
+
+/** One-line coach tip for Steam Deck / first-hour softlock panels. */
+export const SOFTLOCK_STRANGER_TIP =
+  "Dark fabric or a wedged mission is not a crash: Test structure on Living Device lamps, then Support FAQ · Softlock escape in Settings is last resort after export backup.";
+
+/** True when a reset scope is progress-only (keeps prefs + circuit projects). */
+export function isProgressOnlySoftlockScope(scope: ResetScope): boolean {
+  return scope === "progress";
+}
 
 /** Progress / meta keys safe to wipe when "Start certification over" is chosen. */
 export const PROGRESS_RESET_KEYS = [

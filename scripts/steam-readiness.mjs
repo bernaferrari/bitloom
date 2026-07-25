@@ -982,6 +982,7 @@ try {
     "apps/web/src/lib/cmosLatchClockMicroPathContract.test.ts",
     "apps/web/src/lib/logicalEffortTagePathContract.test.ts",
     "apps/web/src/lib/fo4ElmoreOcvPathContract.test.ts",
+    "apps/web/src/lib/reliabilitySoftlockStrangerPathContract.test.ts",
     "apps/web/src/lib/specialtyBlueprintFreepassContract.test.ts",
     "apps/web/src/lib/storeSpecialtyElectivePitchContract.test.ts",
     "apps/web/src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",

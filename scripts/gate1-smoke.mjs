@@ -621,6 +621,7 @@ const tests = [
   "src/lib/cmosLatchClockMicroPathContract.test.ts",
   "src/lib/logicalEffortTagePathContract.test.ts",
   "src/lib/fo4ElmoreOcvPathContract.test.ts",
+  "src/lib/reliabilitySoftlockStrangerPathContract.test.ts",
   "src/lib/specialtyBlueprintFreepassContract.test.ts",
   "src/lib/storeSpecialtyElectivePitchContract.test.ts",
   "src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",
