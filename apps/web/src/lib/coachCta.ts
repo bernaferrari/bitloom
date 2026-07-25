@@ -538,6 +538,14 @@ const EN: Record<string, string> = {
   "sf.cloop": "Build comb-loop flag · Living Device",
   "sf.synth": "Build synth-OK rule · Living Device",
   "sf.casez": "Build casez wildcard · Living Device",
+  "sf.ratio": "Build ratioed fight · Living Device",
+  "sf.pseudo": "Build pseudo-nMOS · Living Device",
+  "sf.domino": "Build domino evaluate · Living Device",
+  "sf.chrg": "Build charge-share droop · Living Device",
+  "sf.leak": "Build stack leakage · Living Device",
+  "sf.stackp": "Build series pMOS pull-up · Living Device",
+  "sf.passp": "Build pMOS pass strong-1 · Living Device",
+  "sf.foot": "Build domino footer · Living Device",
 
 };
 
@@ -1078,6 +1086,14 @@ const PT: Record<string, string> = {
   "sf.cloop": "Monte flag de comb-loop · Dispositivo Vivo",
   "sf.synth": "Monte regra synth-OK · Dispositivo Vivo",
   "sf.casez": "Monte wildcard casez · Dispositivo Vivo",
+  "sf.ratio": "Monte briga ratioed · Dispositivo Vivo",
+  "sf.pseudo": "Monte pseudo-nMOS · Dispositivo Vivo",
+  "sf.domino": "Monte evaluate domino · Dispositivo Vivo",
+  "sf.chrg": "Monte droop de charge-share · Dispositivo Vivo",
+  "sf.leak": "Monte leakage de stack · Dispositivo Vivo",
+  "sf.stackp": "Monte pull-up pMOS em serie · Dispositivo Vivo",
+  "sf.passp": "Monte pass pMOS strong-1 · Dispositivo Vivo",
+  "sf.foot": "Monte footer domino · Dispositivo Vivo",
 
 };
 
@@ -1635,6 +1651,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.cloop": "Combinational loop flag",
   "sf.synth": "Synthesizable RTL rule",
   "sf.casez": "Casez wildcard match",
+  "sf.ratio": "Ratioed logic fight",
+  "sf.pseudo": "Pseudo-nMOS pull fight",
+  "sf.domino": "Domino evaluate discharge",
+  "sf.chrg": "Charge sharing droop",
+  "sf.leak": "Subthreshold stack leak",
+  "sf.stackp": "Series pMOS pull-up",
+  "sf.passp": "pMOS pass strong 1",
+  "sf.foot": "Domino footer enable",
 
 };
 
@@ -2175,6 +2199,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.cloop": "Flag de loop combinacional",
   "sf.synth": "Regra de RTL sintetizavel",
   "sf.casez": "Match wildcard casez",
+  "sf.ratio": "Briga de logica ratioed",
+  "sf.pseudo": "Briga de pull pseudo-nMOS",
+  "sf.domino": "Discharge de evaluate domino",
+  "sf.chrg": "Droop de charge sharing",
+  "sf.leak": "Leak de stack subthreshold",
+  "sf.stackp": "Pull-up pMOS em serie",
+  "sf.passp": "Pass pMOS strong 1",
+  "sf.foot": "Enable de footer domino",
 
 };
 

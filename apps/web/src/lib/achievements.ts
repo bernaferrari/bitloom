@@ -1030,6 +1030,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.synth":
     case "sf.casez":
       return ["code_is_structure"];
+
+    case "sf.ratio":
+    case "sf.pseudo":
+    case "sf.domino":
+    case "sf.chrg":
+    case "sf.leak":
+    case "sf.stackp":
+    case "sf.passp":
+    case "sf.foot":
+      return ["cmos_opened"];
 default:
       return [];
   }

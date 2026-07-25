@@ -8686,7 +8686,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.prio",
     prompt: "Priority case on Living Device: HIT∧EN. Name first enabled arm select.",
@@ -8694,7 +8694,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.uniq",
     prompt: "Unique case on Living Device: A∧B. Name two-match conflict flag.",
@@ -8702,7 +8702,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.fullc",
     prompt: "Full case on Living Device: COV∧EN. Name complete bin coverage OK.",
@@ -8710,7 +8710,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.dcx",
     prompt: "Dont-care on Living Device: DC∧USE. Name free assign on used path.",
@@ -8718,7 +8718,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.xprop",
     prompt: "X-prop on Living Device: XIN∧SENS. Name X along sensitive path.",
@@ -8726,7 +8726,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.cloop",
     prompt: "Comb loop on Living Device: FB∧EN. Name combinational feedback flag.",
@@ -8734,7 +8734,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.synth",
     prompt: "Synth-OK on Living Device: RTL∧RULE. Name synthesizable construct check.",
@@ -8742,11 +8742,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.casez",
     prompt: "Casez on Living Device: PAT∧Z. Name Z-wildcard pattern match.",
     keyPhrases: ["casez", "wildcard", "z", "match", "case", "hdl", "pattern"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.ratio",
+    prompt: "Ratioed on Living Device: PD∧PU. Name pull-down wins weak load.",
+    keyPhrases: ["ratioed", "pull-up", "pull-down", "sizing", "static", "power", "nmos"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.pseudo",
+    prompt: "Pseudo-nMOS on Living Device: N∧LOAD. Name nMOS fights load low.",
+    keyPhrases: ["pseudo-nmos", "load", "nmos", "ratio", "static", "pull-down", "gate"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.domino",
+    prompt: "Domino on Living Device: EVAL∧PD. Name evaluate dynamic discharge.",
+    keyPhrases: ["domino", "dynamic", "evaluate", "precharge", "keeper", "nmos", "clock"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.chrg",
+    prompt: "Charge share on Living Device: SHARE∧FLOAT. Name dynamic node droop.",
+    keyPhrases: ["charge", "sharing", "dynamic", "float", "droop", "keeper", "capacitance"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.leak",
+    prompt: "Leak on Living Device: OFF∧STACK. Name subthreshold stack current.",
+    keyPhrases: ["leakage", "subthreshold", "stack", "ioff", "power", "off", "transistor"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.stackp",
+    prompt: "Stack pMOS on Living Device: A∧B. Name series pMOS pull-up path.",
+    keyPhrases: ["pmos", "series", "pull-up", "nor", "stack", "cmos", "gate"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.passp",
+    prompt: "pMOS pass on Living Device: EN∧IN. Name strong-1 pass enable.",
+    keyPhrases: ["pmos", "pass", "transistor", "strong", "one", "transmission", "gate"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.foot",
+    prompt: "Footer on Living Device: CLK∧PD. Name footed domino stack enable.",
+    keyPhrases: ["footer", "domino", "clock", "evaluate", "nmos", "dynamic", "stack"],
     minPhrases: 3,
     difficulty: 2,
   }

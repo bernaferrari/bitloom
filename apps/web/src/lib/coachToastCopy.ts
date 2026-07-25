@@ -652,7 +652,15 @@ const PT: Record<string, string> = {
   "X-prop — XOUT=XIN∧SENS X rides sensitive path · Living Device": "X-prop — XOUT=XIN∧SENS X anda em caminho sensivel · Dispositivo Vivo",
   "Comb loop — LOOP=FB∧EN combinational feedback flagged · Living Device": "Comb-loop — LOOP=FB∧EN feedback combinacional marcado · Dispositivo Vivo",
   "Synth-OK — OK=RTL∧RULE construct is synthesizable · Living Device": "Synth-OK — OK=RTL∧RULE construto e sintetizavel · Dispositivo Vivo",
-  "Casez — HIT=PAT∧Z Z-bits wildcard the match · Living Device": "Casez — HIT=PAT∧Z bits Z fazem wildcard no match · Dispositivo Vivo"
+  "Casez — HIT=PAT∧Z Z-bits wildcard the match · Living Device": "Casez — HIT=PAT∧Z bits Z fazem wildcard no match · Dispositivo Vivo",
+  "Ratioed — OK=PD∧PU pull-down beats weak pull-up · Living Device": "Ratioed — OK=PD∧PU pull-down vence pull-up fraco · Dispositivo Vivo",
+  "Pseudo-nMOS — LO=N∧LOAD nMOS fights load to low · Living Device": "Pseudo-nMOS — LO=N∧LOAD nMOS luta com load para low · Dispositivo Vivo",
+  "Domino — DYN=EVAL∧PD evaluate discharges dynamic node · Living Device": "Domino — DYN=EVAL∧PD evaluate descarrega no dinamico · Dispositivo Vivo",
+  "Charge share — DROP=SHARE∧FLOAT dynamic node droops · Living Device": "Charge share — DROP=SHARE∧FLOAT no dinamico cai · Dispositivo Vivo",
+  "Leak — I=OFF∧STACK off devices still leak through stack · Living Device": "Leak — I=OFF∧STACK devices off ainda vazam pelo stack · Dispositivo Vivo",
+  "Stack pMOS — PU=A∧B series pMOS pull-up path · Living Device": "Stack pMOS — PU=A∧B caminho de pull-up pMOS em serie · Dispositivo Vivo",
+  "pMOS pass — OUT=EN∧IN pMOS passes strong 1 · Living Device": "Pass pMOS — OUT=EN∧IN pMOS passa 1 forte · Dispositivo Vivo",
+  "Footer — FOOT=CLK∧PD evaluate footer enables stack · Living Device": "Footer — FOOT=CLK∧PD footer de evaluate habilita stack · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

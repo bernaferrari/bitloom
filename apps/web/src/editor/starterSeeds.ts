@@ -3531,6 +3531,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "ratio") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PU" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Ratioed — OK=PD∧PU pull-down beats weak pull-up · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pseudo") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "N" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOAD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Pseudo-nMOS — LO=N∧LOAD nMOS fights load to low · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "domino") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EVAL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DYN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Domino — DYN=EVAL∧PD evaluate discharges dynamic node · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "chrg") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SHARE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FLOAT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DROP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Charge share — DROP=SHARE∧FLOAT dynamic node droops · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "leak") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OFF" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "STACK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "I" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Leak — I=OFF∧STACK off devices still leak through stack · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stackp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PU" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Stack pMOS — PU=A∧B series pMOS pull-up path · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "passp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OUT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("pMOS pass — OUT=EN∧IN pMOS passes strong 1 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "foot") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CLK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FOOT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Footer — FOOT=CLK∧PD evaluate footer enables stack · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

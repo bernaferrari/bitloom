@@ -4222,7 +4222,15 @@ const PT: Record<string, string> = {
   "path.xprop": "X-prop no Dispositivo Vivo: XIN∧SENS. Nomeie X ao longo de caminho sensivel.",
   "path.cloop": "Comb-loop no Dispositivo Vivo: FB∧EN. Nomeie flag de feedback combinacional.",
   "path.synth": "Synth-OK no Dispositivo Vivo: RTL∧RULE. Nomeie check de construto sintetizavel.",
-  "path.casez": "Casez no Dispositivo Vivo: PAT∧Z. Nomeie match de padrao com wildcard Z."
+  "path.casez": "Casez no Dispositivo Vivo: PAT∧Z. Nomeie match de padrao com wildcard Z.",
+  "path.ratio": "Ratioed no Dispositivo Vivo: PD∧PU. Nomeie pull-down que vence carga fraca.",
+  "path.pseudo": "Pseudo-nMOS no Dispositivo Vivo: N∧LOAD. Nomeie nMOS que luta com load para low.",
+  "path.domino": "Domino no Dispositivo Vivo: EVAL∧PD. Nomeie discharge dinamico de evaluate.",
+  "path.chrg": "Charge share no Dispositivo Vivo: SHARE∧FLOAT. Nomeie droop de no dinamico.",
+  "path.leak": "Leak no Dispositivo Vivo: OFF∧STACK. Nomeie corrente de stack subthreshold.",
+  "path.stackp": "Stack pMOS no Dispositivo Vivo: A∧B. Nomeie caminho de pull-up pMOS em serie.",
+  "path.passp": "Pass pMOS no Dispositivo Vivo: EN∧IN. Nomeie enable de pass strong-1.",
+  "path.foot": "Footer no Dispositivo Vivo: CLK∧PD. Nomeie enable de stack domino com footer."
 };
 
 

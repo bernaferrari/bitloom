@@ -5365,5 +5365,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.ratio") {
+    return {
+      title: "Ratioed logic fight",
+      missionId,
+      goal: "OK = PD AND PU",
+      place: "The strong path must beat the weak load · Living Device",
+      truth: "Static power still burns · Living Device",
+      blurb: "Law: Ratioed — the strong path must beat the weak load on Living Device.",
+    };
+  }
+  if (missionId === "sf.pseudo") {
+    return {
+      title: "Pseudo-nMOS pull fight",
+      missionId,
+      goal: "LO = N AND LOAD",
+      place: "nMOS fights the load to make a low · Living Device",
+      truth: "Ratio still matters · Living Device",
+      blurb: "Law: Pseudo-nMOS — nMOS fights the load to make a low on Living Device.",
+    };
+  }
+  if (missionId === "sf.domino") {
+    return {
+      title: "Domino evaluate discharge",
+      missionId,
+      goal: "DYN = EVAL AND PD",
+      place: "Evaluate plus pull-down dumps the dynamic node · Living Device",
+      truth: "Keeper still fights leakage · Living Device",
+      blurb: "Law: Domino — evaluate plus pull-down dumps the dynamic node on Living Device.",
+    };
+  }
+  if (missionId === "sf.chrg") {
+    return {
+      title: "Charge sharing droop",
+      missionId,
+      goal: "DROP = SHARE AND FLOAT",
+      place: "Float plus share path droops the node · Living Device",
+      truth: "Keepers still help · Living Device",
+      blurb: "Law: Charge share — float plus share path droops the node on Living Device.",
+    };
+  }
+  if (missionId === "sf.leak") {
+    return {
+      title: "Subthreshold stack leak",
+      missionId,
+      goal: "I = OFF AND STACK",
+      place: "Off stacks still conduct a whisper of current · Living Device",
+      truth: "Stacking still reduces Ioff · Living Device",
+      blurb: "Law: Leak — off stacks still conduct a whisper of current on Living Device.",
+    };
+  }
+  if (missionId === "sf.stackp") {
+    return {
+      title: "Series pMOS pull-up",
+      missionId,
+      goal: "PU = A AND B",
+      place: "Series pMOS must both conduct to pull up · Living Device",
+      truth: "Stack height still slows NOR · Living Device",
+      blurb: "Law: Stack pMOS — series pMOS must both conduct to pull up on Living Device.",
+    };
+  }
+  if (missionId === "sf.passp") {
+    return {
+      title: "pMOS pass strong 1",
+      missionId,
+      goal: "OUT = EN AND IN",
+      place: "Strong ones when enabled · Living Device",
+      truth: "Still fails at 0 · Living Device",
+      blurb: "Law: pMOS pass — strong ones when enabled on Living Device.",
+    };
+  }
+  if (missionId === "sf.foot") {
+    return {
+      title: "Domino footer enable",
+      missionId,
+      goal: "FOOT = CLK AND PD",
+      place: "Clock and pull-down must both enable the stack · Living Device",
+      truth: "Precharge still isolates · Living Device",
+      blurb: "Law: Footer — clock and pull-down must both enable the stack on Living Device.",
+    };
+  }
+
   return null;
 }
