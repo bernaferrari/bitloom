@@ -48,7 +48,7 @@ describe("power/DFT/cache-share path + dense living-lab prefs", () => {
     const prefAt = dl.indexOf("const DOMAIN_LAB_PREFERENCE");
     const elecAt = dl.indexOf("const DOMAIN_SPECIALTY_ELECTIVES");
     const prefBlock = dl.slice(prefAt, elecAt);
-    const elecBlock = dl.slice(elecAt, elecAt + 2500);
+    const elecBlock = dl.slice(elecAt, elecAt + 12000);
     for (const key of [
       "boolean_algebra",
       "digital_abstraction",
