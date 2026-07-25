@@ -3881,7 +3881,19 @@ const PT: Record<string, string> = {
   "path.fsm_hybrid_encoding": "Encoding híbrido de FSM no Dispositivo Vivo: quando um híbrido nearly-one-hot ou gray-ish vence pure binary ou pure one-hot em area×speed?",
   "path.dll_clock_mesh": "DLL / clock mesh no Dispositivo Vivo: como um delay-locked loop faz deskew versus um PLL, e o que um híbrido mesh/H-tree faz para skew em dies grandes?",
   "path.buffer_tree_hold": "Hold fixing com buffer tree no Dispositivo Vivo: como buffer trees dimensionadas equilibram fanout para max-delay enquanto delay cells intencionais fecham min-delay?",
-  "path.cmrr_kickback": "CMRR / kickback no Dispositivo Vivo: como common-mode rejection ajuda receivers diferenciais, e o que kickback de comparator injeta num net quieto?"
+  "path.cmrr_kickback": "CMRR / kickback no Dispositivo Vivo: como common-mode rejection ajuda receivers diferenciais, e o que kickback de comparator injeta num net quieto?",
+  "path.wirebond_c4_bga": "Wirebond vs C4/BGA no Dispositivo Vivo: que indutância/área de loop cada estilo de package define, e como isso afeta simultaneous switching noise?",
+  "path.thermal_foldback": "Thermal shutdown / foldback no Dispositivo Vivo: como um regulator se protege sob overload, e o que limitação de corrente foldback faz versus trip duro?",
+  "path.boost_converter": "Boost converter no Dispositivo Vivo: como um indutor e switch elevam a tensão acima da entrada, e o que condução contínua vs descontínua muda?",
+  "path.depletion_nmos_logic": "Lógica NMOS depletion-load no Dispositivo Vivo: como um pull-up de depletion define níveis ratioed, e por que static CMOS em grande parte a substituiu?",
+  "path.swing_restore": "Swing restoration no Dispositivo Vivo: por que lógica pass-transistor precisa de restorers/keepers, e o que níveis degradados fazem com static power?",
+  "path.transimpedance_tia": "Amp transimpedance no Dispositivo Vivo: como um TIA transforma corrente de photodiode em tensão, e que produto gain-bandwidth limita a borda?",
+  "path.anti_alias_filter": "Filtro anti-alias no Dispositivo Vivo: por que sistemas sample-rate precisam limitar bandwidth antes do sampler, e como uma violação de Nyquist aparece?",
+  "path.burnin_htol": "Burn-in / HTOL no Dispositivo Vivo: que stress elevado de temperatura-tensão elimina mortalidade infantil, e o que isso não prova sobre soft errors em campo?",
+  "path.fuse_map_otp": "Fuse map / readout OTP no Dispositivo Vivo: como um fuse map programado configura trim/keys, e por que sense amps ainda precisam de margem após o blow?",
+  "path.fsm_coverage_cross": "Coverage / cross products de FSM no Dispositivo Vivo: o que coverage state×input perde em arcos ilegais, e por que constrained-random ainda precisa de assertions de estado ilegal?",
+  "path.pciex_serdes_eq": "Equalização SerDes PCIe no Dispositivo Vivo: o que CTLE/DFE fazem para loss de canal, e por que link training ainda negocia presets?",
+  "path.smt_thread_select": "Select de thread SMT no Dispositivo Vivo: como um frontend escolhe entre hardware threads a cada ciclo, e que tradeoff fairness vs throughput permanece?"
 };
 
 export function quizPromptCopy(

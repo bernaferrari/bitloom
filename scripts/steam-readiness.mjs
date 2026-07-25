@@ -968,6 +968,7 @@ try {
     "apps/web/src/lib/deltaSigmaMicrocodePathContract.test.ts",
     "apps/web/src/lib/fsmSoftlockUiPathContract.test.ts",
     "apps/web/src/lib/firstHourSoftlockUiPathContract.test.ts",
+    "apps/web/src/lib/buildRescuePackagingPathContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

@@ -10594,6 +10594,13 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             >
               <div class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-24 z-40 flex justify-center" data-build-rescue>
                 <div class="cs-toast pointer-events-auto flex max-w-[min(400px,92vw)] flex-col gap-2" role="status">
+                  <div
+                    class="rounded border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[9px] leading-snug"
+                    data-build-rescue-softlock-tip
+                    data-first-hour-softlock-tip
+                  >
+                    {FIRST_HOUR_SOFTLOCK_TIP}
+                  </div>
                   <div>
                     <span class="cs-toast-kicker">{t("toast.buildNext", localeId())}</span>
                     <Show

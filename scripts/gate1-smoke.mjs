@@ -607,6 +607,7 @@ const tests = [
   "src/lib/deltaSigmaMicrocodePathContract.test.ts",
   "src/lib/fsmSoftlockUiPathContract.test.ts",
   "src/lib/firstHourSoftlockUiPathContract.test.ts",
+  "src/lib/buildRescuePackagingPathContract.test.ts",
   "src/lib/microarchPathDepthContract.test.ts",
   "src/lib/oooPathStoreFaqContract.test.ts",
   "src/lib/ilpSimdAtomicPathFaqContract.test.ts",
