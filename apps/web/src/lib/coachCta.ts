@@ -113,6 +113,14 @@ const EN: Record<string, string> = {
   "sf.timer-irq": "Explain timer and IRQ · Living Device",
   "sf.page-table-walk": "Explain page table walk · Living Device",
   "sf.muldiv-unit": "Explain mul/div unit · Living Device",
+  "sf.i2s-audio": "Explain I2S audio · Living Device",
+  "sf.axi-lite": "Explain AXI-lite fabric · Living Device",
+  "sf.qspi-flash": "Explain QSPI flash · Living Device",
+  "sf.can-ctrl": "Explain CAN controller · Living Device",
+  "sf.delay-slot": "Explain branch delay slot · Living Device",
+  "sf.split-cache": "Explain split I/D cache · Living Device",
+  "sf.watchdog-por": "Explain watchdog and POR · Living Device",
+  "sf.mipi-csi": "Explain MIPI CSI · Living Device",
 
 };
 
@@ -228,6 +236,14 @@ const PT: Record<string, string> = {
   "sf.timer-irq": "Explique timer and IRQ · Dispositivo Vivo",
   "sf.page-table-walk": "Explique page table walk · Dispositivo Vivo",
   "sf.muldiv-unit": "Explique mul/div unit · Dispositivo Vivo",
+  "sf.i2s-audio": "Explique I2S audio · Dispositivo Vivo",
+  "sf.axi-lite": "Explique AXI-lite fabric · Dispositivo Vivo",
+  "sf.qspi-flash": "Explique QSPI flash · Dispositivo Vivo",
+  "sf.can-ctrl": "Explique CAN controller · Dispositivo Vivo",
+  "sf.delay-slot": "Explique branch delay slot · Dispositivo Vivo",
+  "sf.split-cache": "Explique split I/D cache · Dispositivo Vivo",
+  "sf.watchdog-por": "Explique watchdog and POR · Dispositivo Vivo",
+  "sf.mipi-csi": "Explique MIPI CSI · Dispositivo Vivo",
 
 };
 
@@ -360,6 +376,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.timer-irq": "Timer and IRQ",
   "sf.page-table-walk": "Page table walk",
   "sf.muldiv-unit": "Mul/div unit",
+  "sf.i2s-audio": "I2S audio",
+  "sf.axi-lite": "AXI-lite fabric",
+  "sf.qspi-flash": "QSPI flash",
+  "sf.can-ctrl": "CAN controller",
+  "sf.delay-slot": "Branch delay slot",
+  "sf.split-cache": "Split I/D cache",
+  "sf.watchdog-por": "Watchdog and POR",
+  "sf.mipi-csi": "MIPI CSI",
 
 };
 
@@ -475,6 +499,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.timer-irq": "Timer e IRQ",
   "sf.page-table-walk": "Walk de page table",
   "sf.muldiv-unit": "Unidade mul/div",
+  "sf.i2s-audio": "Áudio I2S",
+  "sf.axi-lite": "Tecido AXI-lite",
+  "sf.qspi-flash": "Flash QSPI",
+  "sf.can-ctrl": "Controlador CAN",
+  "sf.delay-slot": "Branch delay slot",
+  "sf.split-cache": "Cache I/D split",
+  "sf.watchdog-por": "Watchdog e POR",
+  "sf.mipi-csi": "MIPI CSI",
 
 };
 

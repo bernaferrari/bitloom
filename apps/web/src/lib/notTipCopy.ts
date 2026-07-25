@@ -799,6 +799,63 @@ const PT: Record<string, TipFields> = {
     truth: "Scoreboard/busy protege ops mais jovens · Dispositivo Vivo",
     blurb: "Lei: unidades mul/div são profundidade de ALU de longa latência no Dispositivo Vivo.",
   },
+  "sf.i2s-audio": {
+    title: "Áudio I2S",
+    goal: "SCK/WS/SD emolduram samples L/R",
+    place: "Stream de áudio digital · Dispositivo Vivo",
+    truth: "Underrun faz o DAC passar fome · Dispositivo Vivo",
+    blurb: "Lei: I2S é áudio serial temporizado no Dispositivo Vivo.",
+  },
+  "sf.axi-lite": {
+    title: "Tecido AXI-lite",
+    goal: "AW/W/B e AR/R com VALID/READY",
+    place: "Tecido de memory map SoC · Dispositivo Vivo",
+    truth: "Deps ilegais READY/VALID dão deadlock · Dispositivo Vivo",
+    blurb: "Lei: tecidos de bus são handshakes multi-canal no Dispositivo Vivo.",
+  },
+  "sf.qspi-flash": {
+    title: "Flash QSPI",
+    goal: "Fases SPI largas; XIP mapeia flash",
+    place: "Interconnect de boot/storage · Dispositivo Vivo",
+    truth: "CS disciplina multi-drop · Dispositivo Vivo",
+    blurb: "Lei: QSPI é interconnect de storage+boot no Dispositivo Vivo.",
+  },
+  "sf.can-ctrl": {
+    title: "Controlador CAN",
+    goal: "Arbitragem de ID dominant/recessive",
+    place: "Barramento multi-drop de campo · Dispositivo Vivo",
+    truth: "Frames ACK/error protegem integridade · Dispositivo Vivo",
+    blurb: "Lei: CAN é interconnect real-time robusto no Dispositivo Vivo.",
+  },
+  "sf.delay-slot": {
+    title: "Branch delay slot",
+    goal: "Slot executa; moderno squash+predict",
+    place: "Hazard de controle clássico · Dispositivo Vivo",
+    truth: "Custo de control-hazard permanece · Dispositivo Vivo",
+    blurb: "Lei: delay slots são profundidade histórica de control-hazard no Dispositivo Vivo.",
+  },
+  "sf.split-cache": {
+    title: "Cache I/D split",
+    goal: "L1 Harvard paralelo; fence/inval em stores",
+    place: "Bandwidth de fetch/load · Dispositivo Vivo",
+    truth: "Store-to-I exige dever de coerência · Dispositivo Vivo",
+    blurb: "Lei: caches split compram bandwidth com dever de coerência no Dispositivo Vivo.",
+  },
+  "sf.watchdog-por": {
+    title: "Watchdog e POR",
+    goal: "Rails depois run; kick ou reset",
+    place: "Bring-up / firmware runaway · Dispositivo Vivo",
+    truth: "Filtre glitches nos dois · Dispositivo Vivo",
+    blurb: "Lei: POR/watchdog são bordas de confiabilidade no Dispositivo Vivo.",
+  },
+  "sf.mipi-csi": {
+    title: "MIPI CSI",
+    goal: "Lanes HS/LP; short packets limitam frames",
+    place: "Stream de pacotes de câmera · Dispositivo Vivo",
+    truth: "Timing de lane alinha pixels · Dispositivo Vivo",
+    blurb: "Lei: CSI é interconnect de sensor high-speed no Dispositivo Vivo.",
+  },
+
 
 
 

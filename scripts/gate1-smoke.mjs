@@ -641,6 +641,7 @@ const tests = [
   "src/lib/ioCpuGlueBlueprintLabsContract.test.ts",
   "src/lib/platformSystemsBlueprintLabsContract.test.ts",
   "src/lib/verificationSystemsBlueprintLabsContract.test.ts",
+  "src/lib/embeddedSocBlueprintLabsContract.test.ts",
   "src/lib/microarchPathDepthContract.test.ts",
   "src/lib/oooPathStoreFaqContract.test.ts",
   "src/lib/ilpSimdAtomicPathFaqContract.test.ts",

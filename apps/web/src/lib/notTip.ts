@@ -1059,6 +1059,87 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.i2s-audio") {
+    return {
+      title: "I2S audio",
+      missionId,
+      goal: "SCK/WS/SD frame L/R samples",
+      place: "Digital audio stream · Living Device",
+      truth: "Underrun starves the DAC · Living Device",
+      blurb: "Law: I2S is timed serial audio on Living Device.",
+    };
+  }
+  if (missionId === "sf.axi-lite") {
+    return {
+      title: "AXI-lite fabric",
+      missionId,
+      goal: "AW/W/B and AR/R with VALID/READY",
+      place: "SoC memory map fabric · Living Device",
+      truth: "Illegal READY/VALID deps deadlock · Living Device",
+      blurb: "Law: bus fabrics are multi-channel handshakes on Living Device.",
+    };
+  }
+  if (missionId === "sf.qspi-flash") {
+    return {
+      title: "QSPI flash",
+      missionId,
+      goal: "Wide SPI phases; XIP maps flash",
+      place: "Boot/storage interconnect · Living Device",
+      truth: "CS disciplines multi-drop · Living Device",
+      blurb: "Law: QSPI is storage+boot interconnect on Living Device.",
+    };
+  }
+  if (missionId === "sf.can-ctrl") {
+    return {
+      title: "CAN controller",
+      missionId,
+      goal: "Dominant/recessive ID arbitration",
+      place: "Field multi-drop bus · Living Device",
+      truth: "ACK/error frames protect integrity · Living Device",
+      blurb: "Law: CAN is robust real-time interconnect on Living Device.",
+    };
+  }
+  if (missionId === "sf.delay-slot") {
+    return {
+      title: "Branch delay slot",
+      missionId,
+      goal: "Slot executes; modern squash+predict",
+      place: "Classic control hazard · Living Device",
+      truth: "Control-hazard cost remains · Living Device",
+      blurb: "Law: delay slots are historical control-hazard depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.split-cache") {
+    return {
+      title: "Split I/D cache",
+      missionId,
+      goal: "Parallel Harvard L1; fence/inval stores",
+      place: "Fetch/load bandwidth · Living Device",
+      truth: "Store-to-I needs coherence duty · Living Device",
+      blurb: "Law: split caches buy bandwidth with coherence duty on Living Device.",
+    };
+  }
+  if (missionId === "sf.watchdog-por") {
+    return {
+      title: "Watchdog and POR",
+      missionId,
+      goal: "Rails then run; kick or reset",
+      place: "Bring-up / runaway firmware · Living Device",
+      truth: "Filter glitches on both · Living Device",
+      blurb: "Law: POR/watchdog are reliability edges on Living Device.",
+    };
+  }
+  if (missionId === "sf.mipi-csi") {
+    return {
+      title: "MIPI CSI",
+      missionId,
+      goal: "HS/LP lanes; short packets bound frames",
+      place: "Camera packet stream · Living Device",
+      truth: "Lane timing keeps pixels aligned · Living Device",
+      blurb: "Law: CSI is high-speed sensor interconnect on Living Device.",
+    };
+  }
+
   return null;
 }
 

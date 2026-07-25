@@ -45,6 +45,14 @@ const SPECIALTY = [
   "sf.timer-irq",
   "sf.page-table-walk",
   "sf.muldiv-unit",
+  "sf.i2s-audio",
+  "sf.axi-lite",
+  "sf.qspi-flash",
+  "sf.can-ctrl",
+  "sf.delay-slot",
+  "sf.split-cache",
+  "sf.watchdog-por",
+  "sf.mipi-csi",
   "sf.branch-predict",
 ] as const;
 

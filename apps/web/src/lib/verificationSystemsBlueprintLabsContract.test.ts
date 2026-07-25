@@ -31,22 +31,22 @@ describe("verification/systems blueprint living labs", () => {
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(4);
       expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/Dispositivo Vivo/);
     }
-    expect(specialtyElectivesForWeakDomains(["sequential_timing"], 6).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["sequential_timing"], 8).map((l) => l.missionId)).toContain(
       "sf.jtag-scan",
     );
-    expect(specialtyElectivesForWeakDomains(["cmos"], 6).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["cmos"], 8).map((l) => l.missionId)).toContain(
       "sf.clock-power-gate",
     );
-    expect(specialtyElectivesForWeakDomains(["computer_org"], 6).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["computer_org"], 8).map((l) => l.missionId)).toContain(
       "sf.atomics-lrsc",
     );
-    expect(specialtyElectivesForWeakDomains(["memory_systems"], 6).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["memory_systems"], 8).map((l) => l.missionId)).toContain(
       "sf.mesi-coherence",
     );
-    expect(specialtyElectivesForWeakDomains(["interconnect"], 6).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["interconnect"], 8).map((l) => l.missionId)).toContain(
       "sf.noc-router",
     );
-    expect(specialtyElectivesForWeakDomains(["microarchitecture"], 6).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["microarchitecture"], 8).map((l) => l.missionId)).toContain(
       "sf.muldiv-unit",
     );
     const memLive = livingLabsForWeakDomains(["memory_systems"], 5).map((l) => l.missionId);
