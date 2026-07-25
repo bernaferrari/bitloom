@@ -657,6 +657,14 @@ const EN: Record<string, string> = {
   "sf.pjit": "Build pattern-dependent jitter · Living Device",
   "sf.xtalk": "Build aggressor crosstalk · Living Device",
   "sf.sso": "Build simultaneous switching bounce · Living Device",
+  "sf.axi-ar": "Build AXI AR address fire · Living Device",
+  "sf.arlen": "Build AXI ARLEN latch · Living Device",
+  "sf.awid": "Build AXI AWID tag · Living Device",
+  "sf.arid": "Build AXI ARID tag · Living Device",
+  "sf.axbrst": "Build AxBURST type accept · Living Device",
+  "sf.fixed-b": "Build AXI FIXED burst · Living Device",
+  "sf.axlock": "Build AxLOCK exclusive attr · Living Device",
+  "sf.qos-n": "Build QoS high wins narrow · Living Device",
 
 };
 
@@ -1316,6 +1324,14 @@ const PT: Record<string, string> = {
   "sf.pjit": "Monte jitter dependente de padrao · Dispositivo Vivo",
   "sf.xtalk": "Monte crosstalk de aggressor · Dispositivo Vivo",
   "sf.sso": "Monte bounce de switching simultaneo · Dispositivo Vivo",
+  "sf.axi-ar": "Monte fire de address AXI AR · Dispositivo Vivo",
+  "sf.arlen": "Monte latch de ARLEN AXI · Dispositivo Vivo",
+  "sf.awid": "Monte tag AWID AXI · Dispositivo Vivo",
+  "sf.arid": "Monte tag ARID AXI · Dispositivo Vivo",
+  "sf.axbrst": "Monte accept de tipo AxBURST · Dispositivo Vivo",
+  "sf.fixed-b": "Monte burst FIXED AXI · Dispositivo Vivo",
+  "sf.axlock": "Monte attr exclusive AxLOCK · Dispositivo Vivo",
+  "sf.qos-n": "Monte QoS high ganhando narrow · Dispositivo Vivo",
 
 };
 
@@ -1992,6 +2008,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.pjit": "Pattern-dependent jitter",
   "sf.xtalk": "Aggressor crosstalk couple",
   "sf.sso": "Simultaneous switching bounce",
+  "sf.axi-ar": "AXI AR address fire",
+  "sf.arlen": "AXI ARLEN latch",
+  "sf.awid": "AXI AWID tag",
+  "sf.arid": "AXI ARID tag",
+  "sf.axbrst": "AxBURST type accept",
+  "sf.fixed-b": "AXI FIXED burst same addr",
+  "sf.axlock": "AxLOCK exclusive attr",
+  "sf.qos-n": "QoS high wins narrow",
 
 };
 
@@ -2651,6 +2675,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.pjit": "Jitter dependente de padrao",
   "sf.xtalk": "Crosstalk de aggressor",
   "sf.sso": "Bounce de switching simultaneo",
+  "sf.axi-ar": "Fire de address AXI AR",
+  "sf.arlen": "Latch de ARLEN AXI",
+  "sf.awid": "Tag AWID AXI",
+  "sf.arid": "Tag ARID AXI",
+  "sf.axbrst": "Accept de tipo AxBURST",
+  "sf.fixed-b": "Burst FIXED AXI mesmo addr",
+  "sf.axlock": "Attr exclusive AxLOCK",
+  "sf.qos-n": "QoS high ganha narrow",
 
 };
 

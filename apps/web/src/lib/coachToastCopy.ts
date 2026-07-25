@@ -772,7 +772,15 @@ const PT: Record<string, string> = {
   "BER — OK=SNR∧EYE link meets bit-error budget · Living Device": "BER — OK=SNR∧EYE link atende budget de bit-error · Dispositivo Vivo",
   "PJIT — PJ=DATA∧EDGE data-dependent edge jitter · Living Device": "PJIT — PJ=DATA∧EDGE jitter de borda dependente de data · Dispositivo Vivo",
   "Xtalk — XT=AGG∧COUP aggressor couples into victim · Living Device": "Xtalk — XT=AGG∧COUP aggressor acopla na victim · Dispositivo Vivo",
-  "SSO — BOUNCE=N∧L many drivers bounce ground · Living Device": "SSO — BOUNCE=N∧L muitos drivers bounceiam ground · Dispositivo Vivo"
+  "SSO — BOUNCE=N∧L many drivers bounce ground · Living Device": "SSO — BOUNCE=N∧L muitos drivers bounceiam ground · Dispositivo Vivo",
+  "AXI AR — AR=ARVALID∧ARREADY read addr fire · Living Device": "AXI AR — AR=ARVALID∧ARREADY fire de read addr · Dispositivo Vivo",
+  "ARLEN — HOLD=AR∧LEN read burst length latches · Living Device": "ARLEN — HOLD=AR∧LEN comprimento de burst de read latcha · Dispositivo Vivo",
+  "AWID — TAG=AW∧ID write id tags outstanding · Living Device": "AWID — TAG=AW∧ID id de write marca outstanding · Dispositivo Vivo",
+  "ARID — TAG=AR∧ID read id tags outstanding · Living Device": "ARID — TAG=AR∧ID id de read marca outstanding · Dispositivo Vivo",
+  "AxBURST — OK=AX∧TYPE burst type accepted · Living Device": "AxBURST — OK=AX∧TYPE tipo de burst aceito · Dispositivo Vivo",
+  "FIXED burst — SAME=FIXED∧BEAT address stays put · Living Device": "FIXED burst — SAME=FIXED∧BEAT address fica parado · Dispositivo Vivo",
+  "AxLOCK — EX=AX∧LOCK exclusive attr armed · Living Device": "AxLOCK — EX=AX∧LOCK attr exclusive armado · Dispositivo Vivo",
+  "QoS narrow — GO=HI∧WIN high QoS wins the port · Living Device": "QoS narrow — GO=HI∧WIN QoS alto ganha a porta · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

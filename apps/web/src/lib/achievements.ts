@@ -1181,6 +1181,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.xtalk":
     case "sf.sso":
       return ["layer_walker", "both_agree"];
+
+    case "sf.axi-ar":
+    case "sf.arlen":
+    case "sf.awid":
+    case "sf.arid":
+    case "sf.axbrst":
+    case "sf.fixed-b":
+    case "sf.axlock":
+    case "sf.qos-n":
+      return ["handshake_pro", "path_walker"];
 default:
       return [];
   }

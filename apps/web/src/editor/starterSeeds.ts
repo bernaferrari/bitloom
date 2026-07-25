@@ -4986,6 +4986,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "axi-ar") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ARVALID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ARREADY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "AR" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AXI AR — AR=ARVALID∧ARREADY read addr fire · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "arlen") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LEN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ARLEN — HOLD=AR∧LEN read burst length latches · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "awid") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AW" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAG" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AWID — TAG=AW∧ID write id tags outstanding · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "arid") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAG" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ARID — TAG=AR∧ID read id tags outstanding · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "axbrst") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AX" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TYPE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AxBURST — OK=AX∧TYPE burst type accepted · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fixed-b") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FIXED" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BEAT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SAME" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("FIXED burst — SAME=FIXED∧BEAT address stays put · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "axlock") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AX" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOCK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EX" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AxLOCK — EX=AX∧LOCK exclusive attr armed · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "qos-n") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HI" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WIN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("QoS narrow — GO=HI∧WIN high QoS wins the port · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

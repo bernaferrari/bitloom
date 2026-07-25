@@ -6571,5 +6571,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.axi-ar") {
+    return {
+      title: "AXI AR address fire",
+      missionId,
+      goal: "AR = ARVALID AND ARREADY",
+      place: "Read address fires on valid and ready · Living Device",
+      truth: "ARLEN still counts beats · Living Device",
+      blurb: "Law: AXI AR — read address fires on valid and ready on Living Device.",
+    };
+  }
+  if (missionId === "sf.arlen") {
+    return {
+      title: "AXI ARLEN latch",
+      missionId,
+      goal: "HOLD = AR AND LEN",
+      place: "Read burst length latches with AR · Living Device",
+      truth: "RLAST still ends the burst · Living Device",
+      blurb: "Law: ARLEN — read burst length latches with AR on Living Device.",
+    };
+  }
+  if (missionId === "sf.awid") {
+    return {
+      title: "AXI AWID tag",
+      missionId,
+      goal: "TAG = AW AND ID",
+      place: "Write ID tags the outstanding write · Living Device",
+      truth: "BID still mirrors the tag · Living Device",
+      blurb: "Law: AWID — write ID tags the outstanding write on Living Device.",
+    };
+  }
+  if (missionId === "sf.arid") {
+    return {
+      title: "AXI ARID tag",
+      missionId,
+      goal: "TAG = AR AND ID",
+      place: "Read ID tags the outstanding read · Living Device",
+      truth: "RID still returns the tag · Living Device",
+      blurb: "Law: ARID — read ID tags the outstanding read on Living Device.",
+    };
+  }
+  if (missionId === "sf.axbrst") {
+    return {
+      title: "AxBURST type accept",
+      missionId,
+      goal: "OK = AX AND TYPE",
+      place: "Legal burst type is accepted with AX · Living Device",
+      truth: "FIXED/INCR/WRAP still differ · Living Device",
+      blurb: "Law: AxBURST — legal burst type is accepted with AX on Living Device.",
+    };
+  }
+  if (missionId === "sf.fixed-b") {
+    return {
+      title: "AXI FIXED burst same addr",
+      missionId,
+      goal: "SAME = FIXED AND BEAT",
+      place: "Address stays put across beats · Living Device",
+      truth: "Peripherals still use FIXED · Living Device",
+      blurb: "Law: FIXED — address stays put across beats on Living Device.",
+    };
+  }
+  if (missionId === "sf.axlock") {
+    return {
+      title: "AxLOCK exclusive attr",
+      missionId,
+      goal: "EX = AX AND LOCK",
+      place: "Exclusive attribute arms with AX · Living Device",
+      truth: "Monitor still tracks the pair · Living Device",
+      blurb: "Law: AxLOCK — exclusive attribute arms with AX on Living Device.",
+    };
+  }
+  if (missionId === "sf.qos-n") {
+    return {
+      title: "QoS high wins narrow",
+      missionId,
+      goal: "GO = HI AND WIN",
+      place: "High QoS wins the contended port · Living Device",
+      truth: "Starvation still needs aging · Living Device",
+      blurb: "Law: QoS narrow — high QoS wins the contended port on Living Device.",
+    };
+  }
+
   return null;
 }
