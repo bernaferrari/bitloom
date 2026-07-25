@@ -3337,6 +3337,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "tage") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TAG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TAGE — TK=TAG∧BR tagged geometric history hits · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "btb-u") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MIS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "UP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BTB update — UP=MIS∧BR install correct target after miss · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "iss-p") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RDY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PORT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ISS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Issue port — ISS=RDY∧PORT ready op claims free port · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "alu-i") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ALU" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RDY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ALU issue — GO=ALU∧RDY ALU op issues when ready · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mem-i") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MEM" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RDY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MEM issue — GO=MEM∧RDY load/store issues when ready · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lsq-l") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ADDR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Q" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LSQ load — Q=LD∧ADDR allocate load queue entry · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lsq-s") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DATA" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Q" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LSQ store — Q=ST∧DATA allocate store queue entry · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ras-m") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RET" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MIS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FIX" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RAS mis — FIX=RET∧MIS repair stack after return mispredict · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

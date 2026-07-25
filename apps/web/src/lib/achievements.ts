@@ -1009,6 +1009,17 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.dnsz":
     case "sf.awc":
       return ["handshake_pro", "bus_discipline"];
+
+    case "sf.tage":
+    case "sf.btb-u":
+    case "sf.ras-m":
+      return ["branch_steerer", "predict_ctrl"];
+    case "sf.iss-p":
+    case "sf.alu-i":
+    case "sf.mem-i":
+    case "sf.lsq-l":
+    case "sf.lsq-s":
+      return ["hazard_sense", "datapath_cartographer"];
 default:
       return [];
   }

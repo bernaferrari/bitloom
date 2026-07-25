@@ -636,7 +636,15 @@ const PT: Record<string, string> = {
   "Region — SEL=HIT∧AW decode region on address fire · Living Device": "Regiao — SEL=HIT∧AW decode de regiao no fire de endereco · Dispositivo Vivo",
   "Upsizer — UP=NARR∧FULL gather narrow beats to wide · Living Device": "Upsizer — UP=NARR∧FULL junta beats narrow para wide · Dispositivo Vivo",
   "Downsizer — DOWN=WIDE∧NEED split wide beat to narrow · Living Device": "Downsizer — DOWN=WIDE∧NEED parte beat wide para narrow · Dispositivo Vivo",
-  "AWCACHE — OK=BUF∧AW bufferable write attr on fire · Living Device": "AWCACHE — OK=BUF∧AW attr de write bufferable no fire · Dispositivo Vivo"
+  "AWCACHE — OK=BUF∧AW bufferable write attr on fire · Living Device": "AWCACHE — OK=BUF∧AW attr de write bufferable no fire · Dispositivo Vivo",
+  "TAGE — TK=TAG∧BR tagged geometric history hits · Living Device": "TAGE — TK=TAG∧BR hits de historia geometrica tagged · Dispositivo Vivo",
+  "BTB update — UP=MIS∧BR install correct target after miss · Living Device": "Update BTB — UP=MIS∧BR instala alvo correto apos miss · Dispositivo Vivo",
+  "Issue port — ISS=RDY∧PORT ready op claims free port · Living Device": "Porta de issue — ISS=RDY∧PORT op ready reivindica porta livre · Dispositivo Vivo",
+  "ALU issue — GO=ALU∧RDY ALU op issues when ready · Living Device": "Issue ALU — GO=ALU∧RDY op ALU faz issue quando ready · Dispositivo Vivo",
+  "MEM issue — GO=MEM∧RDY load/store issues when ready · Living Device": "Issue mem — GO=MEM∧RDY load/store faz issue quando ready · Dispositivo Vivo",
+  "LSQ load — Q=LD∧ADDR allocate load queue entry · Living Device": "Load LSQ — Q=LD∧ADDR aloca entrada na fila de load · Dispositivo Vivo",
+  "LSQ store — Q=ST∧DATA allocate store queue entry · Living Device": "Store LSQ — Q=ST∧DATA aloca entrada na fila de store · Dispositivo Vivo",
+  "RAS mis — FIX=RET∧MIS repair stack after return mispredict · Living Device": "RAS mis — FIX=RET∧MIS repara pilha apos mispredict de return · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

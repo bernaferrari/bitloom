@@ -3835,7 +3835,7 @@ const PT: Record<string, string> = {
   "path.tlb_miss_page_walk": "TLB miss / page walk no Dispositivo Vivo: o que o hardware faz num miss antes do acesso aos dados, e o que um page fault ainda entrega ao software?",
   "path.ps2_keyboard_scan": "Scan de teclado PS/2 no Dispositivo Vivo: como clock/data open-drain emolduram scan codes, e o que o host puxando clock low ainda faz para inibir o device?",
   "path.assembler_pseudo_ops": "Pseudo-ops de assembler no Dispositivo Vivo: como li/la expandem em instruções reais, e o que o assembler ainda não corrige sem o linker?",
-  "path.mealy_vs_moore": "Mealy vs Moore no Dispositivo Vivo: quais saídas dependem dos inputs agora, quais só do estado, e como isso ainda muda o timing de glitches de saída?",
+  "path.mealy_vs_moore": "Mealy vs Moore no Dispositivo Vivo: timing de saida. Nomeie Mealy que combina input.",
   "path.edge_detector_enable": "Detector de borda / clock enable no Dispositivo Vivo: como um pulso marca rising edge sem um segundo domínio de clock, e o que clock-enable ainda faz versus gating da clock tree?",
   "path.gray_johnson_counter": "Contador Gray / Johnson / ring no Dispositivo Vivo: qual código flipa um bit por passo, como é a sequência Johnson twisted-ring, e quando um ring ainda gasta flops para timing one-hot?",
   "path.magnitude_comparator": "Comparador de magnitude no Dispositivo Vivo: como A>B / A=B / A<B cascateiam do MSB, e o que ainda difere de um subtrator com flags?",
@@ -4208,7 +4208,13 @@ const PT: Record<string, string> = {
   "path.region": "Regiao no Dispositivo Vivo: HIT∧AW. Nomeie decode de regiao de slave no fire.",
   "path.upsz": "Upsizer no Dispositivo Vivo: NARR∧FULL. Nomeie gather de narrow para wide.",
   "path.dnsz": "Downsizer no Dispositivo Vivo: WIDE∧NEED. Nomeie split de wide para narrow.",
-  "path.awc": "AWCACHE no Dispositivo Vivo: BUF∧AW. Nomeie attr de write bufferable no fire."
+  "path.awc": "AWCACHE no Dispositivo Vivo: BUF∧AW. Nomeie attr de write bufferable no fire.",
+  "path.tage": "TAGE no Dispositivo Vivo: TAG∧BR. Nomeie predicao taken tagged geometrica.",
+  "path.iss_p": "Porta de issue no Dispositivo Vivo: RDY∧PORT. Nomeie claim de porta por op ready.",
+  "path.lsq_l": "Load LSQ no Dispositivo Vivo: LD∧ADDR. Nomeie allocate na fila de load.",
+  "path.ras_m": "RAS mis no Dispositivo Vivo: RET∧MIS. Nomeie reparo da pilha de return.",
+  "path.safe_onehot": "One-hot seguro no Dispositivo Vivo: so codigos legais. Nomeie detect de estado ilegal.",
+  "path.vending_fsm_lock": "Trava de vending no Dispositivo Vivo: coin∧select. Nomeie fire de next-state travado."
 };
 
 

@@ -522,6 +522,14 @@ const EN: Record<string, string> = {
   "sf.upsz": "Build upsizer gather · Living Device",
   "sf.dnsz": "Build downsizer split · Living Device",
   "sf.awc": "Build AWCACHE bufferable · Living Device",
+  "sf.tage": "Build TAGE predictor · Living Device",
+  "sf.btb-u": "Build BTB target update · Living Device",
+  "sf.iss-p": "Build issue port claim · Living Device",
+  "sf.alu-i": "Build ALU issue · Living Device",
+  "sf.mem-i": "Build mem issue · Living Device",
+  "sf.lsq-l": "Build LSQ load allocate · Living Device",
+  "sf.lsq-s": "Build LSQ store allocate · Living Device",
+  "sf.ras-m": "Build RAS mispredict repair · Living Device",
 
 };
 
@@ -1046,6 +1054,14 @@ const PT: Record<string, string> = {
   "sf.upsz": "Monte gather de upsizer · Dispositivo Vivo",
   "sf.dnsz": "Monte split de downsizer · Dispositivo Vivo",
   "sf.awc": "Monte AWCACHE bufferable · Dispositivo Vivo",
+  "sf.tage": "Monte preditor TAGE · Dispositivo Vivo",
+  "sf.btb-u": "Monte update de alvo BTB · Dispositivo Vivo",
+  "sf.iss-p": "Monte claim de porta de issue · Dispositivo Vivo",
+  "sf.alu-i": "Monte issue de ALU · Dispositivo Vivo",
+  "sf.mem-i": "Monte issue de mem · Dispositivo Vivo",
+  "sf.lsq-l": "Monte allocate de load LSQ · Dispositivo Vivo",
+  "sf.lsq-s": "Monte allocate de store LSQ · Dispositivo Vivo",
+  "sf.ras-m": "Monte reparo de mispredict RAS · Dispositivo Vivo",
 
 };
 
@@ -1587,6 +1603,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.upsz": "Upsizer gather narrow",
   "sf.dnsz": "Downsizer split wide",
   "sf.awc": "AWCACHE bufferable",
+  "sf.tage": "TAGE tagged predict",
+  "sf.btb-u": "BTB target update",
+  "sf.iss-p": "Issue port claim",
+  "sf.alu-i": "ALU issue when ready",
+  "sf.mem-i": "Mem issue when ready",
+  "sf.lsq-l": "LSQ load allocate",
+  "sf.lsq-s": "LSQ store allocate",
+  "sf.ras-m": "RAS mispredict repair",
 
 };
 
@@ -2111,6 +2135,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.upsz": "Gather narrow do upsizer",
   "sf.dnsz": "Split wide do downsizer",
   "sf.awc": "AWCACHE bufferable",
+  "sf.tage": "Predicao tagged TAGE",
+  "sf.btb-u": "Update de alvo BTB",
+  "sf.iss-p": "Claim de porta de issue",
+  "sf.alu-i": "Issue de ALU quando ready",
+  "sf.mem-i": "Issue de mem quando ready",
+  "sf.lsq-l": "Allocate de load LSQ",
+  "sf.lsq-s": "Allocate de store LSQ",
+  "sf.ras-m": "Reparo de mispredict RAS",
 
 };
 

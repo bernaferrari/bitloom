@@ -8574,7 +8574,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.tl_d",
     prompt: "TileLink D on Living Device: DVALID∧DREADY. Name response channel fire.",
@@ -8582,7 +8582,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.chi_r",
     prompt: "CHI req on Living Device: REQ∧CRED. Name credit-gated request advance.",
@@ -8590,7 +8590,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.axc",
     prompt: "AxCACHE on Living Device: CACHE∧AW. Name cache attrs latch on fire.",
@@ -8598,7 +8598,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.axp",
     prompt: "AxPROT on Living Device: PROT∧AW. Name privilege/secure attrs on fire.",
@@ -8606,7 +8606,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.region",
     prompt: "Region on Living Device: HIT∧AW. Name slave region decode on fire.",
@@ -8614,7 +8614,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.upsz",
     prompt: "Upsizer on Living Device: NARR∧FULL. Name gather narrow to wide.",
@@ -8622,7 +8622,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.dnsz",
     prompt: "Downsizer on Living Device: WIDE∧NEED. Name split wide to narrow.",
@@ -8630,11 +8630,59 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.awc",
     prompt: "AWCACHE on Living Device: BUF∧AW. Name bufferable write attr on fire.",
     keyPhrases: ["awcache", "bufferable", "write", "axi", "attrs", "bresp", "memory"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+{
+    domainId: "microarchitecture",
+    bankId: "path.tage",
+    prompt: "TAGE on Living Device: TAG∧BR. Name tagged geometric taken predict.",
+    keyPhrases: ["tage", "tagged", "geometric", "history", "predictor", "branch", "provider"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+{
+    domainId: "microarchitecture",
+    bankId: "path.iss_p",
+    prompt: "Issue port on Living Device: RDY∧PORT. Name ready op port claim.",
+    keyPhrases: ["issue", "port", "ready", "scheduler", "dispatch", "alu", "memory"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+{
+    domainId: "microarchitecture",
+    bankId: "path.lsq_l",
+    prompt: "LSQ load on Living Device: LD∧ADDR. Name load queue allocate.",
+    keyPhrases: ["lsq", "load", "allocate", "address", "queue", "forward", "memory"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+{
+    domainId: "microarchitecture",
+    bankId: "path.ras_m",
+    prompt: "RAS mis on Living Device: RET∧MIS. Name return stack repair.",
+    keyPhrases: ["ras", "return", "mispredict", "stack", "repair", "call", "branch"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+{
+    domainId: "fsm",
+    bankId: "path.safe_onehot",
+    prompt: "Safe one-hot on Living Device: legal codes only. Name illegal-state detect.",
+    keyPhrases: ["one-hot", "illegal", "safe", "fsm", "state", "encoding", "reset"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.vending_fsm_lock",
+    prompt: "Vending lock on Living Device: coin∧select. Name locked next-state fire.",
+    keyPhrases: ["vending", "fsm", "lock", "coin", "select", "state", "next"],
     minPhrases: 3,
     difficulty: 2,
   }

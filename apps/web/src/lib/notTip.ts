@@ -5203,5 +5203,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.tage") {
+    return {
+      title: "TAGE tagged predict",
+      missionId,
+      goal: "TK = TAG AND BR",
+      place: "Tagged long history votes taken · Living Device",
+      truth: "Still beats plain gshare · Living Device",
+      blurb: "Law: TAGE — tagged long history votes taken on Living Device.",
+    };
+  }
+  if (missionId === "sf.btb-u") {
+    return {
+      title: "BTB target update",
+      missionId,
+      goal: "UP = MIS AND BR",
+      place: "Miss plus resolve installs the target · Living Device",
+      truth: "Returns still prefer RAS · Living Device",
+      blurb: "Law: BTB update — miss plus resolve installs the target on Living Device.",
+    };
+  }
+  if (missionId === "sf.iss-p") {
+    return {
+      title: "Issue port claim",
+      missionId,
+      goal: "ISS = RDY AND PORT",
+      place: "Ready ops still need a free port · Living Device",
+      truth: "Age still breaks ties · Living Device",
+      blurb: "Law: Issue port — ready ops still need a free port on Living Device.",
+    };
+  }
+  if (missionId === "sf.alu-i") {
+    return {
+      title: "ALU issue when ready",
+      missionId,
+      goal: "GO = ALU AND RDY",
+      place: "Class plus ready fires the ALU port · Living Device",
+      truth: "Bypass still feeds · Living Device",
+      blurb: "Law: ALU issue — class plus ready fires the ALU port on Living Device.",
+    };
+  }
+  if (missionId === "sf.mem-i") {
+    return {
+      title: "Mem issue when ready",
+      missionId,
+      goal: "GO = MEM AND RDY",
+      place: "Mem class plus ready fires the mem port · Living Device",
+      truth: "AGU still computes · Living Device",
+      blurb: "Law: Mem issue — mem class plus ready fires the mem port on Living Device.",
+    };
+  }
+  if (missionId === "sf.lsq-l") {
+    return {
+      title: "LSQ load allocate",
+      missionId,
+      goal: "Q = LD AND ADDR",
+      place: "Loads need an address slot in the queue · Living Device",
+      truth: "Store-forward still searches · Living Device",
+      blurb: "Law: LSQ load — loads need an address slot in the queue on Living Device.",
+    };
+  }
+  if (missionId === "sf.lsq-s") {
+    return {
+      title: "LSQ store allocate",
+      missionId,
+      goal: "Q = ST AND DATA",
+      place: "Stores park data in the queue · Living Device",
+      truth: "Commit still drains to memory · Living Device",
+      blurb: "Law: LSQ store — stores park data in the queue on Living Device.",
+    };
+  }
+  if (missionId === "sf.ras-m") {
+    return {
+      title: "RAS mispredict repair",
+      missionId,
+      goal: "FIX = RET AND MIS",
+      place: "Wrong returns force a stack repair · Living Device",
+      truth: "Call/ret imbalance still corrupts · Living Device",
+      blurb: "Law: RAS mis — wrong returns force a stack repair on Living Device.",
+    };
+  }
+
   return null;
 }
