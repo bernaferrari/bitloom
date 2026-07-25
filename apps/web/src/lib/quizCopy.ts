@@ -4277,7 +4277,23 @@ const PT: Record<string, string> = {
   "path.cmos_inverter_vtc": "VTC de inversor CMOS no Dispositivo Vivo: onde VIH/VIL ficam na curva de transferência, e o que noise margins ainda igualam a VOH−VIH e VIL−VOL?",
   "path.pass_transistor_logic": "Lógica pass-transistor no Dispositivo Vivo: que queda de threshold um pass gate nMOS sofre, e quando um transmission gate ainda restaura níveis cheios?",
   "path.single_multi_cycle_cpu": "CPU single-cycle vs multi-cycle no Dispositivo Vivo: o que um critical path longo custa no single-cycle, e como multi-cycle reutiliza unidades entre steps?",
-  "path.harvard_stack_abi": "Harvard / stack ABI no Dispositivo Vivo: como espaços I/D separados diferem de von Neumann, e o que uma calling convention ainda coloca em stack frames?"
+  "path.harvard_stack_abi": "Harvard / stack ABI no Dispositivo Vivo: como espaços I/D separados diferem de von Neumann, e o que uma calling convention ainda coloca em stack frames?",
+  "path.one_hot_vs_binary": "One-hot vs binary no Dispositivo Vivo: qual precisa de mais flops, qual simplifica a lógica de next-state, e que códigos ilegais ainda precisam de arco de recovery?",
+  "path.state_min_encoding": "Minimização / encoding de estados no Dispositivo Vivo: quando estados equivalentes se fundem, e como a escolha de encoding ainda muda o custo da lógica após a minimização?",
+  "path.lfsr_crc_serial": "LFSR / CRC serial no Dispositivo Vivo: como um shift register com taps faz um PRBS, e como a mesma estrutura ainda calcula o remainder de um CRC serial?",
+  "path.pla_pal_rom": "PLA / PAL / ROM no Dispositivo Vivo: qual plano é programável em cada um, e quando uma truth-table em ROM ainda vence um SOP minimizado?",
+  "path.debounce_sync_input": "Debounce / sync de input no Dispositivo Vivo: por que bounce mecânico precisa de tempo ou filtro de majority, e o que um sincronizador de dois flops ainda faz depois dos níveis limpos?",
+  "path.pwm_uart_frame": "PWM / frame UART no Dispositivo Vivo: como duty cycle define potência média, e quais bits start/data/stop ainda emolduram um byte async?",
+  "path.spi_cpol_cpha": "SPI CPOL/CPHA no Dispositivo Vivo: qual modo amostra em qual borda, e o que chip-select ainda faz para slaves multi-drop?",
+  "path.i2c_start_ack": "I2C start / ACK no Dispositivo Vivo: como SDA caindo com SCL high inicia uma transferência, e quem dirige ACK no nono clock?",
+  "path.mmio_ivt": "MMIO / tabela de vetores de interrupt no Dispositivo Vivo: como registradores de controle aparecem no mapa de endereços, e o que uma IVT ainda indexa no interrupt?",
+  "path.stack_call_linker": "Stack call / linker no Dispositivo Vivo: o que o caller salva versus o callee, e como relocation ainda corrige endereços no link time?",
+  "path.forward_stall_delay_slot": "Forward / stall / delay slot no Dispositivo Vivo: quando forwarding esconde um hazard RAW, quando um stall ainda é exigido, e o que um branch delay slot ainda expõe?",
+  "path.microcoded_control": "Controle microcoded no Dispositivo Vivo: como um microstore sequencia ops multi-cycle, e o que ainda difere de controle hardwired para ISAs irregulares?",
+  "path.cache_write_policy": "Write-through / write-back de cache no Dispositivo Vivo: qual atualiza memória a cada store, qual precisa de dirty bit, e o que write-allocate ainda faz num miss?",
+  "path.tlb_miss_page_walk": "TLB miss / page walk no Dispositivo Vivo: o que o hardware faz num miss antes do acesso aos dados, e o que um page fault ainda entrega ao software?",
+  "path.ps2_keyboard_scan": "Scan de teclado PS/2 no Dispositivo Vivo: como clock/data open-drain emolduram scan codes, e o que o host puxando clock low ainda faz para inibir o device?",
+  "path.assembler_pseudo_ops": "Pseudo-ops de assembler no Dispositivo Vivo: como li/la expandem em instruções reais, e o que o assembler ainda não corrige sem o linker?"
 };
 
 export function quizPromptCopy(

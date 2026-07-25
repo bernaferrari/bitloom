@@ -635,6 +635,7 @@ const tests = [
   "src/lib/mediaMlVerifyPathContract.test.ts",
   "src/lib/pathQuizDomainBalanceContract.test.ts",
   "src/lib/fundamentalsCoachBalancePathContract.test.ts",
+  "src/lib/introSpineFundamentalsPathContract.test.ts",
   "src/lib/microarchPathDepthContract.test.ts",
   "src/lib/oooPathStoreFaqContract.test.ts",
   "src/lib/ilpSimdAtomicPathFaqContract.test.ts",
