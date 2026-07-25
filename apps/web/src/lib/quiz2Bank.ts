@@ -370,6 +370,32 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 2,
   },
 
+
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.kmap_cover",
+    prompt: "K-map cover on Living Device: why do largest power-of-two groups win, and how can a don't-care enlarge a consensus cover?",
+    keyPhrases: ["k-map", "power-of-two", "cover", "don't care", "consensus", "minimize"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.pla_and_or",
+    prompt: "PLA planes on Living Device: name the AND plane vs OR plane roles, and why SOP maps cleanly onto that fabric.",
+    keyPhrases: ["pla", "and plane", "or plane", "sop", "product", "sum"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.mux_select",
+    prompt: "2:1 mux on Living Device: write Y in terms of S,A,B product terms, and say why select is control not data.",
+    keyPhrases: ["mux", "select", "product", "control", "data", "y"],
+    minPhrases: 3,
+    difficulty: 1,
+  },
+
 ];
 
 

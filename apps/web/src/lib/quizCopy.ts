@@ -3618,7 +3618,10 @@ const PT: Record<string, string> = {
   "path.regfile_we": "Write enable do regfile no Dispositivo Vivo: quando rd atualiza, e o que deve ficar estável na janela de escrita?",
   "path.compulsory_miss": "Miss compulsório de cache no Dispositivo Vivo: por que a primeira referência erra mesmo com preditor perfeito de reuso, e o que preenche depois?",
   "path.mem_bit_we": "WE da célula de bit no Dispositivo Vivo: o que acontece com WE=0 vs WE=1, e por que isso é o átomo sob regfiles e SRAMs?",
-  "path.onehot_illegal": "Saídas one-hot de FSM no Dispositivo Vivo: por que multi-hot é ilegal para lâmpadas mutex/SAFE, e o que isso ganha na decodificação?"
+  "path.onehot_illegal": "Saídas one-hot de FSM no Dispositivo Vivo: por que multi-hot é ilegal para lâmpadas mutex/SAFE, e o que isso ganha na decodificação?",
+  "path.kmap_cover": "Cover de K-map no Dispositivo Vivo: por que grupos maiores em potência de dois vencem, e como um don't-care amplia um cover de consenso?",
+  "path.pla_and_or": "Planos PLA no Dispositivo Vivo: nomeie os papéis do plano AND vs plano OR, e por que SOP mapeia limpo nesse tecido.",
+  "path.mux_select": "Mux 2:1 no Dispositivo Vivo: escreva Y em termos de produtos S,A,B, e diga por que select é controle, não dado."
 };
 
 export function quizPromptCopy(
