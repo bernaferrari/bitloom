@@ -193,6 +193,14 @@ const EN: Record<string, string> = {
   "sf.link-retry": "Explain link retry buffer · Living Device",
   "sf.axi-stream": "Explain AXI-Stream · Living Device",
   "sf.dll-deskew": "Explain DLL deskew · Living Device",
+  "sf.apb-bridge": "Explain APB bridge · Living Device",
+  "sf.wishbone-classic": "Explain Wishbone classic · Living Device",
+  "sf.flash-ftl": "Explain flash FTL · Living Device",
+  "sf.rpmb-auth": "Explain RPMB auth · Living Device",
+  "sf.store-buffer": "Explain store buffer · Living Device",
+  "sf.fault-inject": "Explain fault injection · Living Device",
+  "sf.ddr5-train": "Explain DDR5 train · Living Device",
+  "sf.ucie-retimer": "Explain UCIe retimer · Living Device",
 
 };
 
@@ -388,6 +396,14 @@ const PT: Record<string, string> = {
   "sf.link-retry": "Explique buffer de link retry · Dispositivo Vivo",
   "sf.axi-stream": "Explique AXI-Stream · Dispositivo Vivo",
   "sf.dll-deskew": "Explique DLL deskew · Dispositivo Vivo",
+  "sf.apb-bridge": "Explique APB bridge · Dispositivo Vivo",
+  "sf.wishbone-classic": "Explique Wishbone classic · Dispositivo Vivo",
+  "sf.flash-ftl": "Explique flash FTL · Dispositivo Vivo",
+  "sf.rpmb-auth": "Explique RPMB auth · Dispositivo Vivo",
+  "sf.store-buffer": "Explique store buffer · Dispositivo Vivo",
+  "sf.fault-inject": "Explique fault injection · Dispositivo Vivo",
+  "sf.ddr5-train": "Explique DDR5 train · Dispositivo Vivo",
+  "sf.ucie-retimer": "Explique UCIe retimer · Dispositivo Vivo",
 
 };
 
@@ -600,6 +616,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.link-retry": "Link retry buffer",
   "sf.axi-stream": "AXI-Stream",
   "sf.dll-deskew": "DLL deskew",
+  "sf.apb-bridge": "APB bridge",
+  "sf.wishbone-classic": "Wishbone classic",
+  "sf.flash-ftl": "Flash FTL",
+  "sf.rpmb-auth": "RPMB auth",
+  "sf.store-buffer": "Store buffer",
+  "sf.fault-inject": "Fault injection",
+  "sf.ddr5-train": "DDR5 train",
+  "sf.ucie-retimer": "UCIe retimer",
 
 };
 
@@ -795,6 +819,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.link-retry": "Buffer de link retry",
   "sf.axi-stream": "AXI-Stream",
   "sf.dll-deskew": "DLL deskew",
+  "sf.apb-bridge": "Ponte APB",
+  "sf.wishbone-classic": "Wishbone classic",
+  "sf.flash-ftl": "FTL de flash",
+  "sf.rpmb-auth": "Auth RPMB",
+  "sf.store-buffer": "Store buffer",
+  "sf.fault-inject": "Injecao de fault",
+  "sf.ddr5-train": "Treino DDR5",
+  "sf.ucie-retimer": "Retimer UCIe",
 
 };
 

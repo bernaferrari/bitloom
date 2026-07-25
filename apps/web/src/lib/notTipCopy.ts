@@ -1359,6 +1359,63 @@ const PT: Record<string, TipFields> = {
     truth: "Nao e o mesmo que PLL multiply · Dispositivo Vivo",
     blurb: "Lei: DLL deskew e profundidade de alinhamento de timing sob I/O high-speed do Dispositivo Vivo.",
   },
+  "sf.apb-bridge": {
+    title: "Ponte APB",
+    goal: "Setup depois access; PREADY completa",
+    place: "Perifericos lentos · Dispositivo Vivo",
+    truth: "Regs simples sem AXI completo · Dispositivo Vivo",
+    blurb: "Lei: APB e profundidade de bus de periferico sob fabrics SoC do Dispositivo Vivo.",
+  },
+  "sf.wishbone-classic": {
+    title: "Wishbone classic",
+    goal: "CYC+STB ate ACK",
+    place: "Bus SoC aberto · Dispositivo Vivo",
+    truth: "IP FPGA compartilha um bus sync · Dispositivo Vivo",
+    blurb: "Lei: Wishbone e profundidade de bus open-core em SoCs FPGA do Dispositivo Vivo.",
+  },
+  "sf.flash-ftl": {
+    title: "FTL de flash",
+    goal: "Remap LBA→page; GC apos overwrite",
+    place: "Esconder blocos de erase · Dispositivo Vivo",
+    truth: "Host ve disco plano · Dispositivo Vivo",
+    blurb: "Lei: FTL e profundidade de abstracao NAND sob storage do Dispositivo Vivo.",
+  },
+  "sf.rpmb-auth": {
+    title: "Auth RPMB",
+    goal: "Counter+MAC; bloqueia rollback",
+    place: "Storage com protecao de replay · Dispositivo Vivo",
+    truth: "Host hostil nao rebobina em silencio · Dispositivo Vivo",
+    blurb: "Lei: RPMB e profundidade de storage a prova de adulteracao em produtos seguros do Dispositivo Vivo.",
+  },
+  "sf.store-buffer": {
+    title: "Store buffer",
+    goal: "Retire no buffer; drain para cache; loads podem forward",
+    place: "Desacoplar retire da DRAM · Dispositivo Vivo",
+    truth: "Pipe continua andando · Dispositivo Vivo",
+    blurb: "Lei: store buffer e profundidade de plumbing de memory-consistency em cores do Dispositivo Vivo.",
+  },
+  "sf.fault-inject": {
+    title: "Injecao de fault",
+    goal: "Glitch pula checks; detect+redundancia sobem o custo",
+    place: "Glitch na fronteira de confianca · Dispositivo Vivo",
+    truth: "Ataques fisicos sao reais · Dispositivo Vivo",
+    blurb: "Lei: injecao de fault e profundidade de ataque fisico contra secure boots do Dispositivo Vivo.",
+  },
+  "sf.ddr5-train": {
+    title: "Treino DDR5",
+    goal: "Treine delays/Vref antes do trafego",
+    place: "Subir eyes de DRAM · Dispositivo Vivo",
+    truth: "Cold boot precisa de eyes primeiro · Dispositivo Vivo",
+    blurb: "Lei: treino DDR5 e profundidade de bring-up de DRAM high-speed em plataformas do Dispositivo Vivo.",
+  },
+  "sf.ucie-retimer": {
+    title: "Retimer UCIe",
+    goal: "Recover+retransmit estende reach",
+    place: "Reach die-to-die maior · Dispositivo Vivo",
+    truth: "Alem de pass-through de PHY nua · Dispositivo Vivo",
+    blurb: "Lei: retimer UCIe e profundidade de reach die-to-die em sistemas multi-die do Dispositivo Vivo.",
+  },
+
 
 
 

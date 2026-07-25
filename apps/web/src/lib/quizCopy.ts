@@ -3226,7 +3226,7 @@ const PT: Record<string, string> = {
   "path.blocking_vs_nba": "Blocking vs nonblocking no Dispositivo Vivo: quando = vs <= na sim RTL cria race X que a síntese não mostra?",
   "path.superscalar_issue": "Issue superscalar no Dispositivo Vivo: o que limita emitir N ops/ciclo além da largura de fetch (dependências, portas, largura de decode)?",
   "path.reservation_station": "Reservation station no Dispositivo Vivo: o que espera na estação até os operandos chegarem, e como isso habilita issue out-of-order?",
-  "path.store_buffer": "Store buffer no Dispositivo Vivo: por que um store pode completar no buffer antes do cache, e que risco de forwarding load-store aparece?",
+  "path.store_buffer": "Store buffer no Dispositivo Vivo: retire no buffer depois drain. Nomeie forwarding de load a partir dele.",
   "path.ecall_privilege": "ecall/privilege no Dispositivo Vivo: o que muda quando código user faz trap para privilégio maior, e o que o handler deve restaurar?",
   "path.mem_disambig": "Desambiguação de memória no Dispositivo Vivo: quando um load pode contornar com segurança um store anterior, e o que acontece num conflito de endereço?",
   "path.rob_retire": "Retire de ROB no Dispositivo Vivo: o que o retire em ordem compra para exceptions precisas depois de execute out-of-order?",
@@ -3888,7 +3888,14 @@ const PT: Record<string, string> = {
   "path.serdes_eq": "EQ SerDes no Dispositivo Vivo: CTLE vs DFE contra perda de canal. Nomeie por que taps ainda adaptam no tempo.",
   "path.link_retry": "Link retry no Dispositivo Vivo: sequence numbers com ACK/NAK. Nomeie o que o sender bufferiza ate ACK.",
   "path.axi_stream": "AXI-Stream no Dispositivo Vivo: TVALID/TREADY transfere um beat. Nomeie TLAST e backpressure.",
-  "path.dll_deskew": "DLL deskew no Dispositivo Vivo: delay-lock de fase vs PLL multiply. Nomeie por que links multi-lane ainda alinham por lane."
+  "path.dll_deskew": "DLL deskew no Dispositivo Vivo: delay-lock de fase vs PLL multiply. Nomeie por que links multi-lane ainda alinham por lane.",
+  "path.apb_bridge": "APB no Dispositivo Vivo: setup depois access com PSEL/PENABLE. Nomeie completação PREADY sob uma ponte.",
+  "path.wishbone_classic": "Wishbone classic no Dispositivo Vivo: CYC+STB ate ACK. Nomeie por que isso fica mais simples que AXI completo.",
+  "path.flash_ftl": "FTL de flash no Dispositivo Vivo: remap de LBA e wear-level. Nomeie GC apos overwrite de uma page.",
+  "path.rpmb_auth": "RPMB no Dispositivo Vivo: write counter mais MAC. Nomeie como rollback de uma imagem anterior e rejeitado.",
+  "path.fault_inject": "Injecao de fault no Dispositivo Vivo: glitch de clock/tensao pula um check. Nomeie detect e redundancia.",
+  "path.ddr5_train": "Treino DDR5 no Dispositivo Vivo: ajuste delays/Vref para eye de read. Nomeie por que cold boot ainda treina primeiro.",
+  "path.ucie_retimer": "Retimer UCIe no Dispositivo Vivo: recover e retransmit. Nomeie quando reach precisa de mais que um PHY nu."
 };
 
 

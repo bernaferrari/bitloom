@@ -125,6 +125,14 @@ const SPECIALTY = [
   "sf.link-retry",
   "sf.axi-stream",
   "sf.dll-deskew",
+  "sf.apb-bridge",
+  "sf.wishbone-classic",
+  "sf.flash-ftl",
+  "sf.rpmb-auth",
+  "sf.store-buffer",
+  "sf.fault-inject",
+  "sf.ddr5-train",
+  "sf.ucie-retimer",
   "sf.branch-predict",
 ] as const;
 

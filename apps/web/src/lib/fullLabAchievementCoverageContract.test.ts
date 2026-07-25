@@ -49,6 +49,14 @@ const SIGNOFF = [
   "sf.link-retry",
   "sf.axi-stream",
   "sf.dll-deskew",
+  "sf.apb-bridge",
+  "sf.wishbone-classic",
+  "sf.flash-ftl",
+  "sf.rpmb-auth",
+  "sf.store-buffer",
+  "sf.fault-inject",
+  "sf.ddr5-train",
+  "sf.ucie-retimer",
 ] as const;
 
 describe("full lab Steam achievement coverage + signoff desks", () => {

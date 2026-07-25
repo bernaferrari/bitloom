@@ -6014,7 +6014,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.mesi_protocol",
     prompt: "MESI on Living Device: name what Modified may do that Shared may not, and when Invalid forces a miss.",
@@ -6022,7 +6022,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.directory_coher",
     prompt: "Directory coherence on Living Device: home tracks sharers. Name why targeted messages beat full-chip snoop.",
@@ -6030,7 +6030,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.noc_qos",
     prompt: "NoC QoS on Living Device: virtual channels and classes. Name how starvation of a flow is still prevented.",
@@ -6038,7 +6038,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.tilelink_uh",
     prompt: "TileLink UH on Living Device: contrast A vs D channels and UH vs UL for bursts/cached ops.",
@@ -6046,7 +6046,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.serdes_eq",
     prompt: "SerDes EQ on Living Device: CTLE vs DFE against channel loss. Name why taps still adapt over time.",
@@ -6054,7 +6054,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.link_retry",
     prompt: "Link retry on Living Device: sequence numbers with ACK/NAK. Name what the sender buffers until ACK.",
@@ -6062,7 +6062,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.axi_stream",
     prompt: "AXI-Stream on Living Device: TVALID/TREADY transfers a beat. Name TLAST and backpressure.",
@@ -6070,13 +6070,69 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.dll_deskew",
     prompt: "DLL deskew on Living Device: delay-lock phase vs PLL multiply. Name why multi-lane links still align per lane.",
     keyPhrases: ["dll", "deskew", "delay", "phase", "pll", "lane", "align"],
     minPhrases: 3,
     difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.apb_bridge",
+    prompt: "APB on Living Device: setup then access with PSEL/PENABLE. Name PREADY completion under a bridge.",
+    keyPhrases: ["apb", "psel", "penable", "pready", "setup", "access", "bridge"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.wishbone_classic",
+    prompt: "Wishbone classic on Living Device: CYC+STB until ACK. Name why this stays simpler than full AXI.",
+    keyPhrases: ["wishbone", "cyc", "stb", "ack", "classic", "master", "bus"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.flash_ftl",
+    prompt: "Flash FTL on Living Device: LBA remap and wear-level. Name GC after overwrite of a page.",
+    keyPhrases: ["ftl", "lba", "remap", "wear", "garbage", "erase", "nand"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.rpmb_auth",
+    prompt: "RPMB on Living Device: write counter plus MAC. Name how rollback of a prior image is rejected.",
+    keyPhrases: ["rpmb", "mac", "counter", "replay", "auth", "rollback", "secure"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.fault_inject",
+    prompt: "Fault injection on Living Device: clock/voltage glitch skips a check. Name detect and redundancy.",
+    keyPhrases: ["fault", "glitch", "voltage", "clock", "detect", "redundancy", "secure"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.ddr5_train",
+    prompt: "DDR5 train on Living Device: adjust delays/Vref for read eye. Name why cold boot still trains first.",
+    keyPhrases: ["ddr5", "train", "vref", "eye", "read", "write", "delay"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.ucie_retimer",
+    prompt: "UCIe retimer on Living Device: recover and retransmit. Name when reach needs more than a bare PHY.",
+    keyPhrases: ["ucie", "retimer", "phy", "recover", "reach", "chiplet", "train"],
+    minPhrases: 3,
+    difficulty: 3,
   }
 ];
 

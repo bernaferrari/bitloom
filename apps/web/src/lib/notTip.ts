@@ -1869,5 +1869,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.apb-bridge") {
+    return {
+      title: "APB bridge",
+      missionId,
+      goal: "Setup then access; PREADY completes",
+      place: "Slow peripherals · Living Device",
+      truth: "Simple regs without full AXI · Living Device",
+      blurb: "Law: APB is peripheral-bus depth under Living Device SoC fabrics.",
+    };
+  }
+  if (missionId === "sf.wishbone-classic") {
+    return {
+      title: "Wishbone classic",
+      missionId,
+      goal: "CYC+STB until ACK",
+      place: "Open SoC bus · Living Device",
+      truth: "FPGA IP shares one sync bus · Living Device",
+      blurb: "Law: Wishbone is open-core bus depth on Living Device FPGA SoCs.",
+    };
+  }
+  if (missionId === "sf.flash-ftl") {
+    return {
+      title: "Flash FTL",
+      missionId,
+      goal: "LBA→page remap; GC after overwrite",
+      place: "Hide erase blocks · Living Device",
+      truth: "Host sees a flat disk · Living Device",
+      blurb: "Law: FTL is NAND abstraction depth under Living Device storage.",
+    };
+  }
+  if (missionId === "sf.rpmb-auth") {
+    return {
+      title: "RPMB auth",
+      missionId,
+      goal: "Counter+MAC; blocks rollback",
+      place: "Replay-protected storage · Living Device",
+      truth: "Hostile host cannot silently rewind · Living Device",
+      blurb: "Law: RPMB is tamper-evident storage depth on Living Device secure products.",
+    };
+  }
+  if (missionId === "sf.store-buffer") {
+    return {
+      title: "Store buffer",
+      missionId,
+      goal: "Retire into buffer; drain to cache; loads may forward",
+      place: "Decouple retire from DRAM · Living Device",
+      truth: "Pipe keeps moving · Living Device",
+      blurb: "Law: store buffer is memory-consistency plumbing depth on Living Device cores.",
+    };
+  }
+  if (missionId === "sf.fault-inject") {
+    return {
+      title: "Fault injection",
+      missionId,
+      goal: "Glitch skips checks; detect+redundancy raise cost",
+      place: "Glitch the trust boundary · Living Device",
+      truth: "Physical attacks are real · Living Device",
+      blurb: "Law: fault injection is physical-attack depth against Living Device secure boots.",
+    };
+  }
+  if (missionId === "sf.ddr5-train") {
+    return {
+      title: "DDR5 train",
+      missionId,
+      goal: "Train delays/Vref before traffic",
+      place: "Bring up DRAM eyes · Living Device",
+      truth: "Cold boot needs eyes first · Living Device",
+      blurb: "Law: DDR5 train is high-speed DRAM bring-up depth on Living Device platforms.",
+    };
+  }
+  if (missionId === "sf.ucie-retimer") {
+    return {
+      title: "UCIe retimer",
+      missionId,
+      goal: "Recover+retransmit extends reach",
+      place: "Longer die-to-die reach · Living Device",
+      truth: "Beyond bare PHY pass-through · Living Device",
+      blurb: "Law: UCIe retimer is die-to-die reach depth on Living Device multi-die systems.",
+    };
+  }
+
   return null;
 }

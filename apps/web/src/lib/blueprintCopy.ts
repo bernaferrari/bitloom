@@ -206,6 +206,15 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.link-retry": {"prompt": "Link retry: o que sequence numbers e ACK/NAK decidem, o que o sender deve bufferizar ate ACK, e por que isso ainda esta abaixo de sockets de software no Dispositivo Vivo?", "hint": "Buffer ate ACK; NAK faz replay de flits · Dispositivo Vivo."},
   "sf.axi-stream": {"prompt": "AXI-Stream: que handshake transfere um beat, o que TLAST marca, e como backpressure ainda protege buffers downstream do Dispositivo Vivo?", "hint": "Beats VALID/READY; TLAST termina packet · Dispositivo Vivo."},
   "sf.dll-deskew": {"prompt": "DLL deskew: como uma delay line trava fase de forma diferente de um PLL que multiplica frequencia, e por que links multi-lane do Dispositivo Vivo ainda precisam de align por lane?", "hint": "Delay-lock de fase; lanes alinham independente · Dispositivo Vivo."},
+  "sf.apb-bridge": {"prompt": "Ponte APB: o que acontece em setup vs access, o que PSEL/PENABLE/PREADY significam, e por que bridge de AXI/AHB ainda ajuda regs simples do Dispositivo Vivo?", "hint": "Setup depois access; PREADY completa · Dispositivo Vivo."},
+  "sf.wishbone-classic": {"prompt": "Wishbone classic: o que CYC e STB significam juntos, quando ACK termina um ciclo, e como isso ainda e mais simples que AXI completo no Dispositivo Vivo?", "hint": "CYC+STB ate ACK · Dispositivo Vivo."},
+  "sf.flash-ftl": {"prompt": "FTL de flash: por que LBAs precisam remap, o que wear-leveling ainda equilibra, e como garbage collection reclama blocos do Dispositivo Vivo apos overwrite?", "hint": "Remap LBA→page; GC apos overwrite · Dispositivo Vivo."},
+  "sf.rpmb-auth": {"prompt": "RPMB: o que o write counter impede, o que um MAC cobre, e por que um host hostil do Dispositivo Vivo ainda nao consegue rebobinar uma imagem anterior em silencio?", "hint": "Counter+MAC; bloqueia rollback · Dispositivo Vivo."},
+  "sf.store-buffer": {"prompt": "Store buffer: quando um store pode ficar apos retire, como um load mais jovem ainda pode ve-lo, e que evento de drain ainda chega na memoria coerente do Dispositivo Vivo?", "hint": "Retire no buffer; drain para cache; loads podem forward · Dispositivo Vivo."},
+  "sf.fault-inject": {"prompt": "Injecao de fault: como um glitch de clock ou tensao pode pular um check do Dispositivo Vivo, que sensores ainda pegam isso, e por que redundancia/verify-twice ainda importa?", "hint": "Glitch pula checks; detect+redundancia sobem o custo · Dispositivo Vivo."},
+  "sf.ddr5-train": {"prompt": "Treino DDR5: o que o treino de eye de read ajusta, por que treino de write/CS ainda difere, e o que falha se o Dispositivo Vivo pular o treino apos cold boot?", "hint": "Treine delays/Vref antes do trafego · Dispositivo Vivo."},
+  "sf.ucie-retimer": {"prompt": "Retimer UCIe: o que recover/retransmit adiciona sobre um PHY, quando um retimer ainda e exigido para reach do Dispositivo Vivo, e como link states ainda treinam?", "hint": "Recover+retransmit estende reach · Dispositivo Vivo."},
+
 
 
 

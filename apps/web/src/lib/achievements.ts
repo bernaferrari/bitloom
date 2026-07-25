@@ -470,6 +470,19 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["handshake_pro"];
     case "sf.dll-deskew":
       return ["meta_mind"];
+
+    case "sf.apb-bridge":
+    case "sf.wishbone-classic":
+    case "sf.ucie-retimer":
+      return ["handshake_pro"];
+    case "sf.flash-ftl":
+    case "sf.ddr5-train":
+      return ["cache_sense"];
+    case "sf.rpmb-auth":
+    case "sf.fault-inject":
+      return ["datapath_cartographer"];
+    case "sf.store-buffer":
+      return ["hazard_sense"];
 default:
       return [];
   }
