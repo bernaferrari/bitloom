@@ -416,6 +416,20 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["datapath_cartographer"];
     case "sf.advanced-packaging":
       return ["handshake_pro"];
+
+    case "sf.riscv-pmp":
+    case "sf.debug-module":
+    case "sf.sbom-supply":
+      return ["datapath_cartographer"];
+    case "sf.sv39-walk":
+    case "sf.raid-levels":
+      return ["cache_sense"];
+    case "sf.rvv-vector":
+      return ["alu_muxer"];
+    case "sf.chisel-hdl":
+      return ["code_is_structure"];
+    case "sf.wifi-ble-mac":
+      return ["handshake_pro"];
 default:
       return [];
   }

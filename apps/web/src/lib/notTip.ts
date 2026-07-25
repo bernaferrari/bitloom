@@ -1545,5 +1545,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.riscv-pmp") {
+    return {
+      title: "RISC-V PMP",
+      missionId,
+      goal: "PMP matches phys ranges; deny traps",
+      place: "Physical memory protection · Living Device",
+      truth: "Privilege still filters RAM · Living Device",
+      blurb: "Law: PMP is physical-side privilege depth on Living Device RISC-V.",
+    };
+  }
+  if (missionId === "sf.sv39-walk") {
+    return {
+      title: "Sv39 page walk",
+      missionId,
+      goal: "3-level walk; V+perms or fault",
+      place: "Virtual memory · Living Device",
+      truth: "Faults protect isolation · Living Device",
+      blurb: "Law: Sv39 is virtual-memory depth under Living Device cores.",
+    };
+  }
+  if (missionId === "sf.rvv-vector") {
+    return {
+      title: "RVV vectors",
+      missionId,
+      goal: "VL×SEW/LMUL lanes; mask/tail safe",
+      place: "Vector lanes · Living Device",
+      truth: "Inactive lanes stay clean · Living Device",
+      blurb: "Law: RVV is data-parallel depth on Living Device cores.",
+    };
+  }
+  if (missionId === "sf.debug-module") {
+    return {
+      title: "Debug module",
+      missionId,
+      goal: "Halt hart; DMI abstract access",
+      place: "Halt and examine · Living Device",
+      truth: "Not an app breakpoint library · Living Device",
+      blurb: "Law: debug module is silicon observability depth on Living Device SoCs.",
+    };
+  }
+  if (missionId === "sf.chisel-hdl") {
+    return {
+      title: "Chisel HDL gen",
+      missionId,
+      goal: "Elaborate generators → FIRRTL → Verilog",
+      place: "Generator HDL · Living Device",
+      truth: "Parameters expand before gates · Living Device",
+      blurb: "Law: Chisel is generative-HDL depth above Living Device RTL.",
+    };
+  }
+  if (missionId === "sf.raid-levels") {
+    return {
+      title: "RAID levels",
+      missionId,
+      goal: "Stripe/mirror/parity trade capacity",
+      place: "Storage redundancy · Living Device",
+      truth: "Rebuild tax is real · Living Device",
+      blurb: "Law: RAID is multi-disk reliability depth under Living Device data paths.",
+    };
+  }
+  if (missionId === "sf.sbom-supply") {
+    return {
+      title: "SBOM supply chain",
+      missionId,
+      goal: "Inventory versions; CVE maps to shipped bits",
+      place: "Know what you ship · Living Device",
+      truth: "Bitstreams count too · Living Device",
+      blurb: "Law: SBOM is software/firmware supply-chain depth on Living Device releases.",
+    };
+  }
+  if (missionId === "sf.wifi-ble-mac") {
+    return {
+      title: "Wi-Fi/BLE MAC",
+      missionId,
+      goal: "CSMA/CA + BLE adv; retries/budget",
+      place: "Wireless MAC basics · Living Device",
+      truth: "Spectrum is shared · Living Device",
+      blurb: "Law: Wi-Fi/BLE MAC is wireless medium-access depth on Living Device devices.",
+    };
+  }
+
   return null;
 }

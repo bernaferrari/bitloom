@@ -17,6 +17,14 @@ const SIGNOFF = [
   "sf.rust-embedded-rt",
   "sf.atpg-patterns",
   "sf.advanced-packaging",
+  "sf.riscv-pmp",
+  "sf.sv39-walk",
+  "sf.rvv-vector",
+  "sf.debug-module",
+  "sf.chisel-hdl",
+  "sf.raid-levels",
+  "sf.sbom-supply",
+  "sf.wifi-ble-mac",
 ] as const;
 
 describe("full lab Steam achievement coverage + signoff desks", () => {

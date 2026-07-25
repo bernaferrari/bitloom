@@ -1135,6 +1135,63 @@ const PT: Record<string, TipFields> = {
     truth: "Térmica limita links multi-die · Dispositivo Vivo",
     blurb: "Lei: packaging avançado é profundidade de integração multi-die no Dispositivo Vivo.",
   },
+  "sf.riscv-pmp": {
+    title: "PMP RISC-V",
+    goal: "PMP casa ranges físicos; deny gera trap",
+    place: "Proteção de memória física · Dispositivo Vivo",
+    truth: "Privilégio ainda filtra RAM · Dispositivo Vivo",
+    blurb: "Lei: PMP é profundidade de privilégio do lado físico no RISC-V do Dispositivo Vivo.",
+  },
+  "sf.sv39-walk": {
+    title: "Walk Sv39",
+    goal: "Walk de 3 níveis; V+perms ou fault",
+    place: "Memória virtual · Dispositivo Vivo",
+    truth: "Faults protegem isolamento · Dispositivo Vivo",
+    blurb: "Lei: Sv39 é profundidade de memória virtual sob cores do Dispositivo Vivo.",
+  },
+  "sf.rvv-vector": {
+    title: "Vetores RVV",
+    goal: "Lanes VL×SEW/LMUL; mask/tail seguros",
+    place: "Lanes vetoriais · Dispositivo Vivo",
+    truth: "Lanes inativas ficam limpas · Dispositivo Vivo",
+    blurb: "Lei: RVV é profundidade data-parallel em cores do Dispositivo Vivo.",
+  },
+  "sf.debug-module": {
+    title: "Módulo de debug",
+    goal: "Para o hart; acesso abstrato DMI",
+    place: "Halt e examine · Dispositivo Vivo",
+    truth: "Não é biblioteca de breakpoint de app · Dispositivo Vivo",
+    blurb: "Lei: módulo de debug é profundidade de observabilidade de silício em SoCs do Dispositivo Vivo.",
+  },
+  "sf.chisel-hdl": {
+    title: "Geração HDL Chisel",
+    goal: "Elabora generators → FIRRTL → Verilog",
+    place: "HDL gerador · Dispositivo Vivo",
+    truth: "Parâmetros expandem antes dos gates · Dispositivo Vivo",
+    blurb: "Lei: Chisel é profundidade de HDL generativo acima do RTL do Dispositivo Vivo.",
+  },
+  "sf.raid-levels": {
+    title: "Níveis RAID",
+    goal: "Stripe/mirror/parity trocam capacidade",
+    place: "Redundância de storage · Dispositivo Vivo",
+    truth: "Taxa de rebuild é real · Dispositivo Vivo",
+    blurb: "Lei: RAID é profundidade de confiabilidade multi-disco sob paths de dados do Dispositivo Vivo.",
+  },
+  "sf.sbom-supply": {
+    title: "Supply chain SBOM",
+    goal: "Inventário de versões; CVE mapeia bits enviados",
+    place: "Saiba o que envia · Dispositivo Vivo",
+    truth: "Bitstreams também contam · Dispositivo Vivo",
+    blurb: "Lei: SBOM é profundidade de supply-chain de software/firmware em releases do Dispositivo Vivo.",
+  },
+  "sf.wifi-ble-mac": {
+    title: "MAC Wi-Fi/BLE",
+    goal: "CSMA/CA + adv BLE; retries/budget",
+    place: "MAC wireless básico · Dispositivo Vivo",
+    truth: "Espectro é compartilhado · Dispositivo Vivo",
+    blurb: "Lei: MAC Wi-Fi/BLE é profundidade de medium-access wireless em devices do Dispositivo Vivo.",
+  },
+
 
 
 

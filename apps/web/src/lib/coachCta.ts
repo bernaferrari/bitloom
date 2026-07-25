@@ -161,6 +161,14 @@ const EN: Record<string, string> = {
   "sf.rust-embedded-rt": "Explain Rust embedded RT · Living Device",
   "sf.atpg-patterns": "Explain ATPG patterns · Living Device",
   "sf.advanced-packaging": "Explain advanced packaging · Living Device",
+  "sf.riscv-pmp": "Explain RISC-V PMP · Living Device",
+  "sf.sv39-walk": "Explain Sv39 page walk · Living Device",
+  "sf.rvv-vector": "Explain RVV vectors · Living Device",
+  "sf.debug-module": "Explain debug module · Living Device",
+  "sf.chisel-hdl": "Explain Chisel HDL gen · Living Device",
+  "sf.raid-levels": "Explain RAID levels · Living Device",
+  "sf.sbom-supply": "Explain SBOM supply chain · Living Device",
+  "sf.wifi-ble-mac": "Explain Wi-Fi/BLE MAC · Living Device",
 
 };
 
@@ -324,6 +332,14 @@ const PT: Record<string, string> = {
   "sf.rust-embedded-rt": "Explique Rust embedded RT · Dispositivo Vivo",
   "sf.atpg-patterns": "Explique ATPG patterns · Dispositivo Vivo",
   "sf.advanced-packaging": "Explique advanced packaging · Dispositivo Vivo",
+  "sf.riscv-pmp": "Explique PMP RISC-V · Dispositivo Vivo",
+  "sf.sv39-walk": "Explique walk Sv39 · Dispositivo Vivo",
+  "sf.rvv-vector": "Explique vetores RVV · Dispositivo Vivo",
+  "sf.debug-module": "Explique módulo de debug · Dispositivo Vivo",
+  "sf.chisel-hdl": "Explique geração HDL Chisel · Dispositivo Vivo",
+  "sf.raid-levels": "Explique níveis RAID · Dispositivo Vivo",
+  "sf.sbom-supply": "Explique supply chain SBOM · Dispositivo Vivo",
+  "sf.wifi-ble-mac": "Explique MAC Wi-Fi/BLE · Dispositivo Vivo",
 
 };
 
@@ -504,6 +520,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.rust-embedded-rt": "Rust embedded RT",
   "sf.atpg-patterns": "ATPG patterns",
   "sf.advanced-packaging": "Advanced packaging",
+  "sf.riscv-pmp": "RISC-V PMP",
+  "sf.sv39-walk": "Sv39 page walk",
+  "sf.rvv-vector": "RVV vectors",
+  "sf.debug-module": "Debug module",
+  "sf.chisel-hdl": "Chisel HDL gen",
+  "sf.raid-levels": "RAID levels",
+  "sf.sbom-supply": "SBOM supply chain",
+  "sf.wifi-ble-mac": "Wi-Fi/BLE MAC",
 
 };
 
@@ -667,6 +691,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.rust-embedded-rt": "RT embutida Rust",
   "sf.atpg-patterns": "Padrões ATPG",
   "sf.advanced-packaging": "Packaging avançado",
+  "sf.riscv-pmp": "PMP RISC-V",
+  "sf.sv39-walk": "Walk Sv39",
+  "sf.rvv-vector": "Vetores RVV",
+  "sf.debug-module": "Módulo de debug",
+  "sf.chisel-hdl": "Geração HDL Chisel",
+  "sf.raid-levels": "Níveis RAID",
+  "sf.sbom-supply": "Supply chain SBOM",
+  "sf.wifi-ble-mac": "MAC Wi-Fi/BLE",
 
 };
 

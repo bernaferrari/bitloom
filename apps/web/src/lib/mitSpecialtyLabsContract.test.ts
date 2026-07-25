@@ -93,6 +93,14 @@ const SPECIALTY = [
   "sf.rust-embedded-rt",
   "sf.atpg-patterns",
   "sf.advanced-packaging",
+  "sf.riscv-pmp",
+  "sf.sv39-walk",
+  "sf.rvv-vector",
+  "sf.debug-module",
+  "sf.chisel-hdl",
+  "sf.raid-levels",
+  "sf.sbom-supply",
+  "sf.wifi-ble-mac",
   "sf.branch-predict",
 ] as const;
 

@@ -174,6 +174,15 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.rust-embedded-rt": {"prompt": "Rust embutido: o que no_std remove, como critical sections substituem mutabilidade compartilhada solta, e onde unsafe ainda toca MMIO do Dispositivo Vivo?", "hint": "no_std + ownership; unsafe no MMIO · Dispositivo Vivo."},
   "sf.atpg-patterns": {"prompt": "ATPG: o que é fault stuck-at vs transition, como scan chains os tornam controláveis/observáveis, e o que a % de coverage ainda significa para teste de silício do Dispositivo Vivo?", "hint": "Modelos de fault + scan; coverage é completeza de teste · Dispositivo Vivo."},
   "sf.advanced-packaging": {"prompt": "Packaging avançado: o que interposers ou bridges de silício oferecem versus substrates orgânicos, e como micro-bumps/térmica ainda limitam sistemas chiplet do Dispositivo Vivo?", "hint": "Interposer/bridge + bumps; limites térmicos/alcance · Dispositivo Vivo."},
+  "sf.riscv-pmp": {"prompt": "PMP RISC-V: o que uma entrada matching decide para load/store/execute, o que são ranges TOR vs NAPOT, e como um acesso negado ainda gera trap no Dispositivo Vivo?", "hint": "PMP casa ranges físicos; deny gera trap · Dispositivo Vivo."},
+  "sf.sv39-walk": {"prompt": "Sv39: quantos níveis de VPN são percorridos, o que um leaf PTE precisa para um load user válido, e como um fault ainda protege isolamento no Dispositivo Vivo?", "hint": "Walk de 3 níveis; V+perms ou fault · Dispositivo Vivo."},
+  "sf.rvv-vector": {"prompt": "RVV: o que VL, SEW e LMUL configuram, e como políticas de mask/tail ainda impedem lanes inativas do Dispositivo Vivo de corromper estado arquitetural?", "hint": "Lanes VL×SEW/LMUL; mask/tail seguros · Dispositivo Vivo."},
+  "sf.debug-module": {"prompt": "Módulo de debug RISC-V: o que o halt de um hart congela, o que viaja em comandos abstratos DMI, e por que isso ainda é distinto de uma biblioteca de breakpoint de aplicação no Dispositivo Vivo?", "hint": "Para o hart; acesso abstrato DMI · Dispositivo Vivo."},
+  "sf.chisel-hdl": {"prompt": "Chisel: o que é elaborado antes do Verilog existir, para que serve FIRRTL, e como generators ainda mantêm estrutura do Dispositivo Vivo parametrizada sem RTL copy-paste?", "hint": "Elabora generators → FIRRTL → Verilog · Dispositivo Vivo."},
+  "sf.raid-levels": {"prompt": "RAID: o que striping compra vs mirroring, como parity XOR reconstrói um disco ausente, e que taxa de capacidade ainda vale em arrays do Dispositivo Vivo?", "hint": "Stripe/mirror/parity trocam capacidade · Dispositivo Vivo."},
+  "sf.sbom-supply": {"prompt": "SBOM: que inventário ele guarda, como um CVE ainda mapeia para uma versão de pacote do Dispositivo Vivo, e por que proveniência de bitstream/firmware faz parte da mesma história?", "hint": "Inventário de versões; CVE mapeia bits enviados · Dispositivo Vivo."},
+  "sf.wifi-ble-mac": {"prompt": "MAC Wi-Fi vs BLE: o que CSMA/CA evita, para que serve advertising BLE, e como retries/link budget ainda limitam links wireless confiáveis no Dispositivo Vivo?", "hint": "CSMA/CA + adv BLE; retries/budget · Dispositivo Vivo."},
+
 
 
 
