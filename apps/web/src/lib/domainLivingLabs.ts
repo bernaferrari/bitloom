@@ -3,7 +3,7 @@ import { SIGNAL_FOUNDRY, type ChallengeCapsule } from "./foundryCurriculum";
 
 /** Preferred living (or blueprint) labs when a domain shows weak on exam. */
 const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
-  boolean_algebra: ["sf.or-cover", "sf.and", "sf.gate1-boss", "sf.cmos-nand", "sf.blink", "sf.mux21", "sf.half-add", "sf.full-add", "sf.kmap2", "sf.pla-sop", "sf.code-and", "sf.static-hazard", "sf.dynamic-hazard", "sf.static-0-hazard", "sf.priority-encoder", "sf.mag-compare"],
+  boolean_algebra: ["sf.or-cover", "sf.blink", "sf.mux21", "sf.full-add", "sf.half-add", "sf.code-and", "sf.and", "sf.gate1-boss", "sf.pla-sop", "sf.cmos-nand", "sf.static-hazard", "sf.dynamic-hazard", "sf.static-0-hazard", "sf.priority-encoder", "sf.mag-compare", "sf.kmap2"],
   digital_abstraction: ["sf.tri-state", "sf.open-drain", "sf.noise-fanout", "sf.voltage", "sf.or-static", "sf.timing-delay", "sf.cmos-inv", "sf.handshake", "sf.ready-valid", "sf.meta-sync", "sf.uart-shift", "sf.static-hazard", "sf.schmitt-pull"],
   cmos: ["sf.cmos-inv", "sf.cmos-nand", "sf.voltage", "sf.noise-fanout", "sf.open-drain", "sf.timing-delay", "sf.static-hazard", "sf.dynamic-hazard", "sf.or-static", "sf.tri-state", "sf.and", "sf.handshake"],
   combinational_hdl: ["sf.code-and", "sf.add2", "sf.rom-lut", "sf.mux21", "sf.alu-bit", "sf.kmap2", "sf.pla-sop", "sf.cmos-nand", "sf.full-add", "sf.half-add", "sf.or-cover", "sf.gate1-boss"],
@@ -90,54 +90,62 @@ export function livingLabsForWeakDomains(
   const lim = Math.max(1, Math.min(6, limitPerDomain | 0));
   for (const d of domainIds) {
     const prefs = DOMAIN_LAB_PREFERENCE[d] ?? [];
-    const candidates: ChallengeCapsule[] = [];
-    // 1) One living primary (stranger rebuild default)
-    // 2) Preferred labs from the explicit pref list (may cross domain on purpose:
-    //    computer_org → branch-predict, boolean → hazards, etc.)
-    // 3) Other same-domain peers
+    const specialty = DOMAIN_SPECIALTY_ELECTIVES[d] ?? [];
+    const pick = (c: ChallengeCapsule | undefined): boolean => {
+      if (!c || seen.has(c.id)) return false;
+      seen.add(c.id);
+      out.push(toLink(d, c));
+      return true;
+    };
+    const prefCaps = prefs.map((id) => capsuleById(id)).filter(Boolean) as ChallengeCapsule[];
+    const livingPrefs = prefCaps.filter((c) => c.scaffold === "living");
+    const otherPrefs = prefCaps.filter((c) => c.scaffold !== "living" && c.scaffold !== "blueprint");
+    const blueprintRank = (id: string) => {
+      const si = specialty.indexOf(id);
+      if (si >= 0) return si;
+      const pi = prefs.indexOf(id);
+      return 100 + (pi < 0 ? 50 : pi);
+    };
+    const blueprintPrefs = [
+      ...specialty.map((id) => capsuleById(id)).filter((c): c is ChallengeCapsule => !!c && c.scaffold === "blueprint"),
+      ...prefCaps.filter((c) => c.scaffold === "blueprint"),
+    ].sort((a, b) => blueprintRank(a.id) - blueprintRank(b.id));
+
     const livingPrimary =
-      prefs
-        .map((id) => capsuleById(id))
-        .find((c) => c && c.scaffold === "living") ??
-      SIGNAL_FOUNDRY.find((c) => c.domainId === d && c.scaffold === "living");
-    if (livingPrimary) candidates.push(livingPrimary);
-    // Prefer other living rebuild desks next so strangers get lamps before closed-tool depth.
-    for (const id of prefs) {
-      const c = capsuleById(id);
-      if (c && c.scaffold === "living") candidates.push(c);
-    }
-    // Predict/limited peers from prefs (still interactive) before pure blueprint electives.
-    for (const id of prefs) {
-      const c = capsuleById(id);
-      if (c && c.scaffold !== "living" && c.scaffold !== "blueprint") candidates.push(c);
-    }
-    // Blueprint electives (hazards/buses/Mealy/building-blocks) after living rebuild path.
-    for (const id of prefs) {
-      const c = capsuleById(id);
-      if (c && c.scaffold === "blueprint") candidates.push(c);
-    }
-    for (const c of SIGNAL_FOUNDRY) {
-      if (c.domainId === d && c.scaffold === "living") candidates.push(c);
-    }
-    for (const c of SIGNAL_FOUNDRY) {
-      if (c.domainId === d && c.scaffold === "blueprint") candidates.push(c);
-    }
-    for (const c of SIGNAL_FOUNDRY) {
-      if (c.domainId === d) candidates.push(c);
-    }
+      livingPrefs[0] ?? SIGNAL_FOUNDRY.find((c) => c.domainId === d && c.scaffold === "living");
+    const reserveBlueprint = blueprintPrefs.length > 0 && lim >= 2 ? 1 : 0;
+    const livingBudget = Math.max(1, lim - reserveBlueprint);
+
     let n = 0;
-    for (const pick of candidates) {
-      if (!pick || seen.has(pick.id)) continue;
-      seen.add(pick.id);
-      out.push(toLink(d, pick));
-      n += 1;
+    if (livingPrimary && pick(livingPrimary)) n++;
+    for (const c of livingPrefs) {
+      if (n >= livingBudget) break;
+      if (pick(c)) n++;
+    }
+    for (const c of SIGNAL_FOUNDRY) {
+      if (n >= livingBudget) break;
+      if (c.domainId === d && c.scaffold === "living" && pick(c)) n++;
+    }
+    for (const c of blueprintPrefs) {
       if (n >= lim) break;
+      if (pick(c)) n++;
+    }
+    for (const c of otherPrefs) {
+      if (n >= lim) break;
+      if (pick(c)) n++;
+    }
+    for (const c of SIGNAL_FOUNDRY) {
+      if (n >= lim) break;
+      if (c.domainId === d && c.scaffold === "blueprint" && pick(c)) n++;
+    }
+    for (const c of SIGNAL_FOUNDRY) {
+      if (n >= lim) break;
+      if (c.domainId === d && pick(c)) n++;
     }
   }
   return out;
 }
 
-/** Resolve a single mission rebuild target (Home deep-link). */
 export function livingLabForMission(missionId: string | null | undefined): DomainLabLink | null {
   if (!missionId?.startsWith("sf.")) return null;
   const pick = capsuleById(missionId);
