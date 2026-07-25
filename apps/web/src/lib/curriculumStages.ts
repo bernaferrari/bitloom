@@ -110,7 +110,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     index: 3,
     title: "N-bit datapath",
     blurb: "The same ideas at 4- and 8-bit width — stamp Make Chip slices, not new magic on Living Device Electives stay optional — Living Device still enforces width honesty on lamps.",
-    narrative: "Lab 3 — Width on Living Device in three MIT beats: (1) bit→nibble — ALU bit-slice then 4-bit ALU; (2) add & speed — 2-bit ripple, 4-bit ripple, CLA vs ripple desk; (3) store & scale — 4-slot regfile, then 8-bit ALU boss. Stamp Make Chip slices — same laws, more wires, same lamp truth.",
+    narrative: "Lab 3 — Width on Living Device in three MIT beats: (1) bit→nibble — ALU bit-slice then 4-bit ALU; (2) add & speed — 2-bit ripple, 4-bit ripple, CLA vs ripple desk; (3) store & scale — 4-slot regfile, then 8-bit ALU boss. Stamp Make Chip slices — same laws, more wires, same lamp truth. Electives: open-drain/tri-state/noise-margin desks — fanout and bus honesty still decide at width on Living Device.",
     labPath: ["sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.cla-idea", "sf.reg-w4", "sf.alu-w8"],
     bossId: "sf.alu-w8",
     capsuleIds: [
@@ -121,6 +121,9 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
       "sf.reg-w4",
       "sf.alu-w8",
       "sf.cla-idea",
+      "sf.open-drain",
+      "sf.noise-fanout",
+      "sf.tri-state",
     ],
     requiredIds: ["sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.cla-idea", "sf.reg-w4", "sf.alu-w8"],
   },

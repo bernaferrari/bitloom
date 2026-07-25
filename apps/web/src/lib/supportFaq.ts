@@ -88,7 +88,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "ai",
     q: "Is AI allowed on Living Device labs?",
-    a: "Law: agent proposes — you accept on lamps. AI assist is optional and off on hardline / exam paths. When enabled, the agent only uses typed tools on a sandbox proposal — never raw project JSON under normal operation. AI drafts; sealed law stays yours. Agent proposes; you accept on lamps after Predict → Test. Reject keeps Living Device unchanged. Typed tools, isolated proposal, explicit Accept. Hardline and exam modes keep the agent off so closed-tool honesty holds — including specialty desks (hazards, tri-state, Mealy/Moore, branch-predict). Support FAQ · exam for closed-tool; testStructure for Predict → Why.",
+    a: "Law: agent proposes — you accept on lamps. AI assist is optional and off on hardline / exam paths. When enabled, the agent only uses typed tools on a sandbox proposal — never raw project JSON under normal operation. AI drafts; sealed law stays yours. Agent proposes; you accept on lamps after Predict → Test. Reject keeps Living Device unchanged. Typed tools, isolated proposal, explicit Accept. Hardline and exam modes keep the agent off so closed-tool honesty holds — including specialty desks (CMOS atoms, hazards, tri-state/open-drain, Mealy/Moore, branch-predict). Support FAQ · exam for closed-tool; testStructure for Predict → Why.",
   },
   {
     id: "logisim",
@@ -153,7 +153,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   ai: {
     q: "IA é permitida nos labs do Dispositivo Vivo?",
-    a: "Lei: o agente propõe — você aceita nas lâmpadas. Assistência de IA é opcional e fica off em caminhos rígidos / exame. Quando ligada, o agente só usa ferramentas tipadas numa proposta isolada — nunca JSON cru do projeto no fluxo normal. A IA rascunha; a lei selada continua sua. O agente propõe; você aceita nas lâmpadas depois de Prever → Testar. Rejeitar mantém o Dispositivo Vivo inalterado. Ferramentas tipadas, proposta isolada, Aceitar explícito. Modos rígido e exame mantêm o agente off para honestidade de ferramenta fechada — inclusive mesas de especialidade (hazards, tri-state, Mealy/Moore, branch-predict/preditor). FAQ de Suporte · exame para ferramenta fechada; testStructure para Prever → Por quê.",
+    a: "Lei: o agente propõe — você aceita nas lâmpadas. Assistência de IA é opcional e fica off em caminhos rígidos / exame. Quando ligada, o agente só usa ferramentas tipadas numa proposta isolada — nunca JSON cru do projeto no fluxo normal. A IA rascunha; a lei selada continua sua. O agente propõe; você aceita nas lâmpadas depois de Prever → Testar. Rejeitar mantém o Dispositivo Vivo inalterado. Ferramentas tipadas, proposta isolada, Aceitar explícito. Modos rígido e exame mantêm o agente off para honestidade de ferramenta fechada — inclusive mesas de especialidade (átomos CMOS, hazards, tri-state/open-drain, Mealy/Moore, branch-predict/preditor). FAQ de Suporte · exame para ferramenta fechada; testStructure para Prever → Por quê.",
   },
   logisim: {
     q: "Posso importar circuitos Logisim no Dispositivo Vivo?",
