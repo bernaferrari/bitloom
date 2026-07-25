@@ -4016,7 +4016,15 @@ const PT: Record<string, string> = {
   "path.apb_psel": "Xfer APB no Dispositivo Vivo: PSEL∧PENABLE. Nomeie SETUP vs ACCESS.",
   "path.uart_st": "Start UART no Dispositivo Vivo: IDLE∧¬RX. Nomeie amostra baud no meio do bit.",
   "path.sra2": "SRA no Dispositivo Vivo: shift right com fill de sinal. Nomeie SRA vs SRL.",
-  "path.mesi_e": "MESI E no Dispositivo Vivo: FILL∧UNIQ. Nomeie caminho de upgrade para M."
+  "path.mesi_e": "MESI E no Dispositivo Vivo: FILL∧UNIQ. Nomeie caminho de upgrade para M.",
+  "path.ahb_rdy": "Done AHB no Dispositivo Vivo: HSEL∧HREADY. Nomeie esticar wait-state.",
+  "path.can_arb": "Arb CAN no Dispositivo Vivo: WIN=XNOR(TX,BUS). Nomeie regra de win dominant.",
+  "path.dma_req": "Run DMA no Dispositivo Vivo: REQ∧GRANT. Nomeie stall da CPU com DMA dono do bus.",
+  "path.tim_irq": "IRQ de timer no Dispositivo Vivo: MATCH∧IE. Nomeie clear de pending mtimecmp.",
+  "path.ecall": "ECALL no Dispositivo Vivo: OP∧U. Nomeie vetoracao de handler mtvec.",
+  "path.mtvec_b": "MTVEC no Dispositivo Vivo: BASE∧TRAP. Nomeie modo direct vs vectored.",
+  "path.or_red": "OR-reduce no Dispositivo Vivo: ANY=A0∨A1. Nomeie dual de zero-detect.",
+  "path.full_sub": "Full sub no Dispositivo Vivo: D=A⊕B⊕Bin. Nomeie cadeia de borrow Bout."
 };
 
 

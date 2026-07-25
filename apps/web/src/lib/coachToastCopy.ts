@@ -436,7 +436,15 @@ const PT: Record<string, string> = {
   "APB xfer — XFER=PSEL∧PENABLE access phase · Living Device": "Xfer APB — XFER=PSEL∧PENABLE fase de acesso · Dispositivo Vivo",
   "UART start — START=IDLE∧¬RX falling into frame · Living Device": "Start UART — START=IDLE∧¬RX caindo no frame · Dispositivo Vivo",
   "SRA — SH=1 → {A1,A1} sign fill; else pass · Living Device": "SRA — SH=1 → {A1,A1} fill de sinal; senao passa · Dispositivo Vivo",
-  "MESI E — E=FILL∧UNIQ clean unique install · Living Device": "MESI E — E=FILL∧UNIQ install limpo unico · Dispositivo Vivo"
+  "MESI E — E=FILL∧UNIQ clean unique install · Living Device": "MESI E — E=FILL∧UNIQ install limpo unico · Dispositivo Vivo",
+  "AHB done — DONE=HSEL∧HREADY transfer completes · Living Device": "Done AHB — DONE=HSEL∧HREADY transferencia completa · Dispositivo Vivo",
+  "CAN arb — WIN when TX matches recessive/dominant sample · Living Device": "Arb CAN — WIN quando TX bate amostra recessive/dominant · Dispositivo Vivo",
+  "DMA run — RUN=REQ∧GRANT engine owns the bus · Living Device": "Run DMA — RUN=REQ∧GRANT motor dono do bus · Dispositivo Vivo",
+  "Timer IRQ — IRQ=MATCH∧IE compare fires interrupt · Living Device": "IRQ de timer — IRQ=MATCH∧IE compare dispara interrupt · Dispositivo Vivo",
+  "ECALL — TRAP=OP∧U environment call from U-mode · Living Device": "ECALL — TRAP=OP∧U environment call de U-mode · Dispositivo Vivo",
+  "MTVEC — TVEC=BASE∧TRAP vector base on trap · Living Device": "MTVEC — TVEC=BASE∧TRAP base do vetor no trap · Dispositivo Vivo",
+  "OR-reduce — ANY=A0∨A1 nonzero detect · Living Device": "OR-reduce — ANY=A0∨A1 detect nonzero · Dispositivo Vivo",
+  "Full sub — D=A⊕B⊕Bin, Bout borrow out · Living Device": "Full sub — D=A⊕B⊕Bin, Bout borrow out · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

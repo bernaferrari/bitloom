@@ -322,6 +322,14 @@ const EN: Record<string, string> = {
   "sf.uart-st": "Build UART start · Living Device",
   "sf.sra2": "Build SRA · Living Device",
   "sf.mesi-e": "Build MESI Exclusive · Living Device",
+  "sf.ahb-rdy": "Build AHB transfer done · Living Device",
+  "sf.can-arb": "Build CAN arbitration · Living Device",
+  "sf.dma-req": "Build DMA grant run · Living Device",
+  "sf.tim-irq": "Build timer compare IRQ · Living Device",
+  "sf.ecall": "Build ECALL trap · Living Device",
+  "sf.mtvec-b": "Build MTVEC base · Living Device",
+  "sf.or-red": "Build OR-reduce · Living Device",
+  "sf.full-sub": "Build full subtractor · Living Device",
 
 };
 
@@ -646,6 +654,14 @@ const PT: Record<string, string> = {
   "sf.uart-st": "Monte start UART · Dispositivo Vivo",
   "sf.sra2": "Monte SRA · Dispositivo Vivo",
   "sf.mesi-e": "Monte MESI Exclusive · Dispositivo Vivo",
+  "sf.ahb-rdy": "Monte done de transferencia AHB · Dispositivo Vivo",
+  "sf.can-arb": "Monte arbitragem CAN · Dispositivo Vivo",
+  "sf.dma-req": "Monte run de grant DMA · Dispositivo Vivo",
+  "sf.tim-irq": "Monte IRQ de compare de timer · Dispositivo Vivo",
+  "sf.ecall": "Monte trap ECALL · Dispositivo Vivo",
+  "sf.mtvec-b": "Monte base MTVEC · Dispositivo Vivo",
+  "sf.or-red": "Monte OR-reduce · Dispositivo Vivo",
+  "sf.full-sub": "Monte full subtractor · Dispositivo Vivo",
 
 };
 
@@ -987,6 +1003,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.uart-st": "UART start detect",
   "sf.sra2": "Arithmetic shift right",
   "sf.mesi-e": "MESI enter Exclusive",
+  "sf.ahb-rdy": "AHB transfer done",
+  "sf.can-arb": "CAN bit arbitration",
+  "sf.dma-req": "DMA grant run",
+  "sf.tim-irq": "Timer compare IRQ",
+  "sf.ecall": "ECALL trap raise",
+  "sf.mtvec-b": "MTVEC base select",
+  "sf.or-red": "OR-reduction any",
+  "sf.full-sub": "Full subtractor",
 
 };
 
@@ -1311,6 +1335,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.uart-st": "Detect start UART",
   "sf.sra2": "Shift right aritmetico",
   "sf.mesi-e": "MESI entra Exclusive",
+  "sf.ahb-rdy": "Done de transferencia AHB",
+  "sf.can-arb": "Arbitragem de bit CAN",
+  "sf.dma-req": "Run de grant DMA",
+  "sf.tim-irq": "IRQ de compare de timer",
+  "sf.ecall": "Raise de trap ECALL",
+  "sf.mtvec-b": "Select de base MTVEC",
+  "sf.or-red": "OR-reducao any",
+  "sf.full-sub": "Full subtractor",
 
 };
 

@@ -335,6 +335,15 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.uart-st": {"prompt": "Start UART: o que IDLE significa, por que RX caindo inicia o frame, e como baud ainda amostra no meio do bit no Dispositivo Vivo?", "hint": "START = IDLE AND NOT RX · Dispositivo Vivo."},
   "sf.sra2": {"prompt": "SRA vs SRL: o que preenche o MSB, por que divisao signed precisa, e onde immediates ainda usam srai no Dispositivo Vivo?", "hint": "Mux passa vs {A1,A1} · Dispositivo Vivo."},
   "sf.mesi-e": {"prompt": "MESI E: o que UNIQ significa, como E difere de S/M, e por que write local depois ainda sobe para M no Dispositivo Vivo?", "hint": "E = FILL AND UNIQ · Dispositivo Vivo."},
+  "sf.ahb-rdy": {"prompt": "AHB: o que HSEL vs HREADY significam, quando o beat termina, e como wait states ainda esticam HREADY low no Dispositivo Vivo?", "hint": "DONE = HSEL AND HREADY · Dispositivo Vivo."},
+  "sf.can-arb": {"prompt": "Arb CAN: o que dominant significa, quando um no perde, e por que IDs menores ainda ganham no Dispositivo Vivo?", "hint": "WIN e XNOR de TX e BUS · Dispositivo Vivo."},
+  "sf.dma-req": {"prompt": "DMA: quem asserta REQ, o que GRANT significa, e como a CPU ainda faz stall no Dispositivo Vivo?", "hint": "RUN = REQ AND GRANT · Dispositivo Vivo."},
+  "sf.tim-irq": {"prompt": "IRQ de timer: o que MATCH significa, por que IE qualifica, e como mtimecmp ainda limpa pending no Dispositivo Vivo?", "hint": "IRQ = MATCH AND IE · Dispositivo Vivo."},
+  "sf.ecall": {"prompt": "ECALL: o que OP decodifica, por que U-mode importa, e como mtvec ainda vetora o handler no Dispositivo Vivo?", "hint": "TRAP = OP AND U · Dispositivo Vivo."},
+  "sf.mtvec-b": {"prompt": "MTVEC: o que BASE guarda, modo direct vs vectored, e como cause ainda desloca o vetor no Dispositivo Vivo?", "hint": "TVEC = BASE AND TRAP · Dispositivo Vivo."},
+  "sf.or-red": {"prompt": "OR-reduce: quando ANY e 0, como arvores mais largas ainda dobram, e onde zero-detect ainda usa NOR-reduce no Dispositivo Vivo?", "hint": "ANY = A0 OR A1 · Dispositivo Vivo."},
+  "sf.full-sub": {"prompt": "Full sub: escreva D e Bout, dual do full add, e onde ALUs ainda fazem A+~B+1 no Dispositivo Vivo?", "hint": "XOR triplo para D; borrow de paths NOT-A · Dispositivo Vivo."},
+
 
 
 

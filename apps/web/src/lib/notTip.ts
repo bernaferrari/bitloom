@@ -3178,5 +3178,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.ahb-rdy") {
+    return {
+      title: "AHB transfer done",
+      missionId,
+      goal: "DONE = HSEL AND HREADY",
+      place: "Select meets ready · Living Device",
+      truth: "Wait states hold HREADY low · Living Device",
+      blurb: "Law: AHB done — select meets ready on Living Device.",
+    };
+  }
+  if (missionId === "sf.can-arb") {
+    return {
+      title: "CAN bit arbitration",
+      missionId,
+      goal: "WIN is XNOR of TX and BUS",
+      place: "Match the wire or lose · Living Device",
+      truth: "Lower IDs win · Living Device",
+      blurb: "Law: CAN arb — match the wire or lose on Living Device.",
+    };
+  }
+  if (missionId === "sf.dma-req") {
+    return {
+      title: "DMA grant run",
+      missionId,
+      goal: "RUN = REQ AND GRANT",
+      place: "Request meets grant · Living Device",
+      truth: "CPU may stall while DMA owns bus · Living Device",
+      blurb: "Law: DMA run — request meets grant on Living Device.",
+    };
+  }
+  if (missionId === "sf.tim-irq") {
+    return {
+      title: "Timer compare IRQ",
+      missionId,
+      goal: "IRQ = MATCH AND IE",
+      place: "Match meets enable · Living Device",
+      truth: "mtimecmp clears pending · Living Device",
+      blurb: "Law: Timer IRQ — match meets enable on Living Device.",
+    };
+  }
+  if (missionId === "sf.ecall") {
+    return {
+      title: "ECALL trap raise",
+      missionId,
+      goal: "TRAP = OP AND U",
+      place: "Deliberate trap into the kernel · Living Device",
+      truth: "mtvec vectors the handler · Living Device",
+      blurb: "Law: ECALL — deliberate trap into the kernel on Living Device.",
+    };
+  }
+  if (missionId === "sf.mtvec-b") {
+    return {
+      title: "MTVEC base select",
+      missionId,
+      goal: "TVEC = BASE AND TRAP",
+      place: "Where traps land · Living Device",
+      truth: "Cause may offset vectored mode · Living Device",
+      blurb: "Law: MTVEC — where traps land on Living Device.",
+    };
+  }
+  if (missionId === "sf.or-red") {
+    return {
+      title: "OR-reduction any",
+      missionId,
+      goal: "ANY = A0 OR A1",
+      place: "Any lane lights ANY · Living Device",
+      truth: "Zero-detect is NOR-reduce · Living Device",
+      blurb: "Law: OR-reduce — any lane lights ANY on Living Device.",
+    };
+  }
+  if (missionId === "sf.full-sub") {
+    return {
+      title: "Full subtractor",
+      missionId,
+      goal: "XOR triple for D; borrow from NOT-A paths",
+      place: "Borrow chains like carry · Living Device",
+      truth: "ALU still does A+~B+1 · Living Device",
+      blurb: "Law: Full sub — borrow chains like carry on Living Device.",
+    };
+  }
+
   return null;
 }

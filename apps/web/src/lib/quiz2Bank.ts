@@ -7038,7 +7038,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.mret_pc",
     prompt: "MRET on Living Device: next PC from MEPC. Name privilege drop on return.",
@@ -7046,7 +7046,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.mie_bit",
     prompt: "MIE on Living Device: TAKE=MIE∧IRQ. Name global vs per-cause enables.",
@@ -7054,7 +7054,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.mepc_sv",
     prompt: "MEPC save on Living Device: EPC←PC on TRAP. Name later MRET read.",
@@ -7062,7 +7062,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.i2c_ack",
     prompt: "I2C ACK on Living Device: ADDR∧SLV. Name SDA open-drain pull.",
@@ -7070,7 +7070,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.apb_psel",
     prompt: "APB xfer on Living Device: PSEL∧PENABLE. Name SETUP vs ACCESS.",
@@ -7078,7 +7078,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.uart_st",
     prompt: "UART start on Living Device: IDLE∧¬RX. Name baud mid-bit sample.",
@@ -7086,7 +7086,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.sra2",
     prompt: "SRA on Living Device: sign-fill right shift. Name SRA vs SRL.",
@@ -7094,11 +7094,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.mesi_e",
     prompt: "MESI E on Living Device: FILL∧UNIQ. Name upgrade path to M.",
     keyPhrases: ["mesi", "exclusive", "unique", "fill", "clean", "shared", "modified"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.ahb_rdy",
+    prompt: "AHB done on Living Device: HSEL∧HREADY. Name wait-state stretch.",
+    keyPhrases: ["ahb", "hsel", "hready", "transfer", "beat", "slave", "wait"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.can_arb",
+    prompt: "CAN arb on Living Device: WIN=XNOR(TX,BUS). Name dominant win rule.",
+    keyPhrases: ["can", "arbitration", "dominant", "recessive", "id", "bus", "lose"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.dma_req",
+    prompt: "DMA run on Living Device: REQ∧GRANT. Name CPU stall while DMA owns bus.",
+    keyPhrases: ["dma", "request", "grant", "bus", "engine", "transfer", "cpu"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.tim_irq",
+    prompt: "Timer IRQ on Living Device: MATCH∧IE. Name mtimecmp pending clear.",
+    keyPhrases: ["timer", "compare", "match", "irq", "enable", "mtimecmp", "pending"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.ecall",
+    prompt: "ECALL on Living Device: OP∧U. Name mtvec handler vectoring.",
+    keyPhrases: ["ecall", "trap", "user", "syscall", "exception", "privilege", "handler"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.mtvec_b",
+    prompt: "MTVEC on Living Device: BASE∧TRAP. Name direct vs vectored mode.",
+    keyPhrases: ["mtvec", "base", "trap", "vector", "handler", "cause", "direct"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.or_red",
+    prompt: "OR-reduce on Living Device: ANY=A0∨A1. Name zero-detect dual.",
+    keyPhrases: ["or-reduce", "any", "fold", "tree", "bus", "nonzero", "lane"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.full_sub",
+    prompt: "Full sub on Living Device: D=A⊕B⊕Bin. Name Bout borrow chain.",
+    keyPhrases: ["full subtract", "borrow", "difference", "xor", "bin", "bout", "adder"],
     minPhrases: 3,
     difficulty: 2,
   }

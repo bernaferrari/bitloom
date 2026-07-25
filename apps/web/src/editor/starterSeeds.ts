@@ -902,6 +902,105 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "ahb-rdy") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HSEL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HREADY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DONE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AHB done — DONE=HSEL∧HREADY transfer completes · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "can-arb") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TX" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BUS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WIN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CAN arb — WIN when TX matches recessive/dominant sample · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XNOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dma-req") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "GRANT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RUN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("DMA run — RUN=REQ∧GRANT engine owns the bus · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tim-irq") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MATCH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "IRQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Timer IRQ — IRQ=MATCH∧IE compare fires interrupt · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ecall") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "U" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TRAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ECALL — TRAP=OP∧U environment call from U-mode · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mtvec-b") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BASE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TRAP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TVEC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MTVEC — TVEC=BASE∧TRAP vector base on trap · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "or-red") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "A1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ANY" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("OR-reduce — ANY=A0∨A1 nonzero detect · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "full-sub") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 120 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 220 }, { label: "B" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 320 }, { label: "Bin" });
+    placeComponent(binding, "C-LED", { x: 660, y: 160 }, { label: "D" });
+    placeComponent(binding, "C-LED", { x: 660, y: 280 }, { label: "Bout" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Full sub — D=A⊕B⊕Bin, Bout borrow out · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

@@ -700,6 +700,19 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["shift_muxer"];
     case "sf.mesi-e":
       return ["cache_sense"];
+
+    case "sf.ahb-rdy":
+    case "sf.can-arb":
+      return ["handshake_pro"];
+    case "sf.dma-req":
+    case "sf.tim-irq":
+    case "sf.ecall":
+    case "sf.mtvec-b":
+      return ["datapath_cartographer"];
+    case "sf.or-red":
+      return ["both_agree"];
+    case "sf.full-sub":
+      return ["adder_chain"];
 default:
       return [];
   }

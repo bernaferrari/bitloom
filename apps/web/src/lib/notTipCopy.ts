@@ -2262,6 +2262,63 @@ const PT: Record<string, TipFields> = {
     truth: "Write local sobe para M · Dispositivo Vivo",
     blurb: "Lei: MESI E — ownership limpo e unico no Dispositivo Vivo.",
   },
+  "sf.ahb-rdy": {
+    title: "Done de transferencia AHB",
+    goal: "DONE = HSEL AND HREADY",
+    place: "Select encontra ready · Dispositivo Vivo",
+    truth: "Wait states seguram HREADY low · Dispositivo Vivo",
+    blurb: "Lei: done AHB — select encontra ready no Dispositivo Vivo.",
+  },
+  "sf.can-arb": {
+    title: "Arbitragem de bit CAN",
+    goal: "WIN e XNOR de TX e BUS",
+    place: "Combine com o fio ou perca · Dispositivo Vivo",
+    truth: "IDs menores ganham · Dispositivo Vivo",
+    blurb: "Lei: arb CAN — combine com o fio ou perca no Dispositivo Vivo.",
+  },
+  "sf.dma-req": {
+    title: "Run de grant DMA",
+    goal: "RUN = REQ AND GRANT",
+    place: "Request encontra grant · Dispositivo Vivo",
+    truth: "CPU pode stall enquanto DMA dono do bus · Dispositivo Vivo",
+    blurb: "Lei: run DMA — request encontra grant no Dispositivo Vivo.",
+  },
+  "sf.tim-irq": {
+    title: "IRQ de compare de timer",
+    goal: "IRQ = MATCH AND IE",
+    place: "Match encontra enable · Dispositivo Vivo",
+    truth: "mtimecmp limpa pending · Dispositivo Vivo",
+    blurb: "Lei: IRQ de timer — match encontra enable no Dispositivo Vivo.",
+  },
+  "sf.ecall": {
+    title: "Raise de trap ECALL",
+    goal: "TRAP = OP AND U",
+    place: "Trap deliberado no kernel · Dispositivo Vivo",
+    truth: "mtvec vetora o handler · Dispositivo Vivo",
+    blurb: "Lei: ECALL — trap deliberado no kernel no Dispositivo Vivo.",
+  },
+  "sf.mtvec-b": {
+    title: "Select de base MTVEC",
+    goal: "TVEC = BASE AND TRAP",
+    place: "Onde traps pousam · Dispositivo Vivo",
+    truth: "Cause pode deslocar modo vetorado · Dispositivo Vivo",
+    blurb: "Lei: MTVEC — onde traps pousam no Dispositivo Vivo.",
+  },
+  "sf.or-red": {
+    title: "OR-reducao any",
+    goal: "ANY = A0 OR A1",
+    place: "Qualquer lane acende ANY · Dispositivo Vivo",
+    truth: "Zero-detect e NOR-reduce · Dispositivo Vivo",
+    blurb: "Lei: OR-reduce — qualquer lane acende ANY no Dispositivo Vivo.",
+  },
+  "sf.full-sub": {
+    title: "Full subtractor",
+    goal: "XOR triplo para D; borrow de paths NOT-A",
+    place: "Borrow encadeia como carry · Dispositivo Vivo",
+    truth: "ALU ainda faz A+~B+1 · Dispositivo Vivo",
+    blurb: "Lei: full sub — borrow encadeia como carry no Dispositivo Vivo.",
+  },
+
 
 
 
