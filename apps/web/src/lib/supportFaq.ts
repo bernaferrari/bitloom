@@ -58,7 +58,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "exam",
     q: "Exam failed on Living Device?",
-    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Architecture paths stay reachable. Closed-book / offline on purpose during the attempt — readiness, not a permanent wall. Delayed / held-out path transfer still wants Predict and a backup before OS wipes. 17+ domains map to spine labs; grey rows are curriculum ahead. Support FAQ · progress for backup; pathChoice for depth after cert. Law: exam is readiness badge — lamps still teach.",
+    a: "It is a readiness badge, not a hard lock. Retry, practice weak domains, rebuild named Living Device labs from the fail map, or return Home — Living Device labs stay open. Architecture paths stay reachable. Closed-book / offline on purpose during the attempt — readiness, not a permanent wall. Delayed / held-out path transfer still wants Predict and a backup before OS wipes. 17+ domains map to spine labs; grey rows are curriculum ahead. Weak boolean/abstraction rows can rebuild on static-1/dynamic hazard, tri-state/open-drain, or noise-margin electives; FSM rows on Mealy/Moore; microarch rows on branch-predict — still lamp law. Support FAQ · progress for backup; pathChoice for depth after cert. Law: exam is readiness badge — lamps still teach.",
   },
   {
     id: "deck",
@@ -88,7 +88,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "ai",
     q: "Is AI allowed on Living Device labs?",
-    a: "AI assist is optional and off on hardline / exam paths. When enabled, the agent only uses typed tools on a sandbox proposal — never raw project JSON under normal operation. AI drafts; sealed law stays yours. Agent proposes; you accept on lamps after Predict → Test. Reject keeps Living Device unchanged. Typed tools, isolated proposal, explicit Accept. Hardline and exam modes keep the agent off so closed-tool honesty holds. Support FAQ · exam for closed-tool; testStructure for Predict → Why. Law: agent proposes — you accept on lamps.",
+    a: "AI assist is optional and off on hardline / exam paths. When enabled, the agent only uses typed tools on a sandbox proposal — never raw project JSON under normal operation. AI drafts; sealed law stays yours. Agent proposes; you accept on lamps after Predict → Test. Reject keeps Living Device unchanged. Typed tools, isolated proposal, explicit Accept. Hardline and exam modes keep the agent off so closed-tool honesty holds — including specialty desks (hazards, tri-state, Mealy/Moore, branch-predict). Support FAQ · exam for closed-tool; testStructure for Predict → Why. Law: agent proposes — you accept on lamps.",
   },
   {
     id: "logisim",
@@ -129,7 +129,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   exam: {
     q: "Exame reprovado no Dispositivo Vivo?",
-    a: "É um selo de prontidão, não um bloqueio duro. Tente de novo, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo a partir do mapa de falhas, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Caminhos de arquitetura continuam alcançáveis. Closed-book / offline de propósito durante a tentativa — prontidão, não parede permanente. Transferência atrasada / held-out ainda quer Prever e um backup antes de limpeza de SO. 17+ domínios mapeiam labs do eixo; linhas cinzas são currículo à frente. FAQ de Suporte · progress para backup; pathChoice para profundidade após o cert. Lei: exame é selo de prontidão — lâmpadas ainda ensinam.",
+    a: "É um selo de prontidão, não um bloqueio duro. Tente de novo, pratique domínios fracos, reconstrua labs nomeados do Dispositivo Vivo a partir do mapa de falhas, ou volte ao Início — labs do Dispositivo Vivo ficam abertos. Caminhos de arquitetura continuam alcançáveis. Closed-book / offline de propósito durante a tentativa — prontidão, não parede permanente. Transferência atrasada / held-out ainda quer Prever e um backup antes de limpeza de SO. 17+ domínios mapeiam labs do eixo; linhas cinzas são currículo à frente. Linhas fracas de boolean/abstração podem reconstruir em eletivas static-1/hazard dinâmico, tri-state/open-drain ou margem de ruído; FSM em Mealy/Moore; microarch em preditor de desvio — ainda lei das lâmpadas. FAQ de Suporte · progress para backup; pathChoice para profundidade após o cert. Lei: exame é selo de prontidão — lâmpadas ainda ensinam.",
   },
   deck: {
     q: "Controles no Steam Deck estranhos no Dispositivo Vivo?",
@@ -153,7 +153,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   ai: {
     q: "IA é permitida nos labs do Dispositivo Vivo?",
-    a: "Assistência de IA é opcional e fica off em caminhos rígidos / exame. Quando ligada, o agente só usa ferramentas tipadas numa proposta isolada — nunca JSON cru do projeto no fluxo normal. A IA rascunha; a lei selada continua sua. O agente propõe; você aceita nas lâmpadas depois de Prever → Testar. Rejeitar mantém o Dispositivo Vivo inalterado. Ferramentas tipadas, proposta isolada, Aceitar explícito. Modos rígido e exame mantêm o agente off para honestidade de ferramenta fechada. FAQ de Suporte · exam para ferramenta fechada; testStructure para Prever → Por quê?. Lei: o agente propõe — você aceita nas lâmpadas.",
+    a: "Assistência de IA é opcional e fica off em caminhos rígidos / exame. Quando ligada, o agente só usa ferramentas tipadas numa proposta isolada — nunca JSON cru do projeto no fluxo normal. A IA rascunha; a lei selada continua sua. O agente propõe; você aceita nas lâmpadas depois de Prever → Testar. Rejeitar mantém o Dispositivo Vivo inalterado. Ferramentas tipadas, proposta isolada, Aceitar explícito. Modos rígido e exame mantêm o agente off para honestidade de ferramenta fechada — inclusive mesas especiais (hazards, tri-state, Mealy/Moore, preditor). FAQ de Suporte · exam para ferramenta fechada; testStructure para Prever → Por quê?. Lei: o agente propõe — você aceita nas lâmpadas.",
   },
   logisim: {
     q: "Posso importar circuitos Logisim no Dispositivo Vivo?",
