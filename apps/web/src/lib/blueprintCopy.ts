@@ -85,6 +85,12 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.traffic": {"prompt": "Lâmpadas a partir de Q1Q0: G=¬Q1¬Q0, Y=¬Q1Q0, R=Q1. Por que codificar fases em estado binário e decodificar para lâmpadas one-hot?", "hint": "Estado compacto; saídas one-hot amigáveis."},
   "sf.seq-10": {"prompt": "Detector Mealy do padrão 10: Y=1 quando prev A era 1 e agora A é 0. Contraste saídas Mealy (entrada+estado) vs Moore (só estado).", "hint": "Mealy usa entrada atual; Moore só estado."},
   "sf.rom-lut": {"prompt": "ROM/LUT de Y=A⊕B: quais linhas de endereço são A,B e quais linhas guardam 1? Por que LUTs são o tecido de FPGAs?", "hint": "Endereço=entradas; 01 e 10 → 1; função programável."},
+  "sf.open-drain": {"prompt": "Uma linha open-drain fica idle em alto por pull-up. Que nível você lê quando ninguém afunda? E quando qualquer dispositivo liga o sink? Por que isso se chama wired-AND? O Dispositivo Vivo fica apagado nesta mesa fechada.", "hint": "Idle = pull-up 1. Qualquer sink força 0 — wired-AND."},
+  "sf.noise-fanout": {"prompt": "Defina margens de ruído NMH e NML com VOH/VIH/VIL/VOL. O que fanout significa para a saída de uma porta, e por que sobrecarga pode colapsar margens? O Dispositivo Vivo fica apagado nesta mesa fechada.", "hint": "NMH=VOH−VIH, NML=VIL−VOL. Fanout carrega o driver."},
+
+  "sf.tri-state": {"prompt": "Com EN=0 num driver tri-state, qual valor é Y (use quatro estados)? Se dois drivers habilitados dirigem níveis opostos num net, o que você lê e por quê? O Dispositivo Vivo fica apagado nesta mesa fechada.", "hint": "Desligado → Z (silêncio). Dois opostos → X (briga)."},
+  "sf.static-hazard": {"prompt": "O que é um hazard static-1? Dê um SOP de dois produtos que glitcha 1→0→1 quando uma entrada muda, e nomeie o termo de consenso que remove. O Dispositivo Vivo fica apagado nesta mesa fechada.", "hint": "Mesmo 1 estável, 0 breve na passagem de covers — adicione consenso."},
+
 };
 
 
@@ -148,6 +154,7 @@ const PT_KEY_PHRASES: Record<string, string[]> = {
   "sf.uart-shift": ["shift", "desloca", "deslocamento", "sample", "amostra", "uart", "edge", "borda", "serial", "bit", "si"],
   "sf.voltage": ["alto", "baixo", "limiar", "threshold", "inválido", "invalido", "valid 0", "valid", "válido", "valido", "0.4", "invalid", "2.0", "cannot", "noise margin", "noise", "margin", "vih", "voh", "3.5", "composition"],
   "sf.x86-micro": ["variable", "variável", "variavel", "length", "comprimento", "prefix", "prefixo", "micro", "µop", "uop", "micro-op", "decode", "decodifica", "decod", "complex", "complexo", "stall", "parada", "bolha", "buffer", "tampão", "tampao", "cis"],
+
 };
 
 export function blueprintKeyPhrases(

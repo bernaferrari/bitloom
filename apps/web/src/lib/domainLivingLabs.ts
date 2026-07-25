@@ -3,8 +3,8 @@ import { SIGNAL_FOUNDRY, type ChallengeCapsule } from "./foundryCurriculum";
 
 /** Preferred living (or blueprint) labs when a domain shows weak on exam. */
 const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
-  boolean_algebra: ["sf.or-cover", "sf.and", "sf.gate1-boss", "sf.cmos-nand", "sf.blink", "sf.mux21", "sf.half-add", "sf.full-add"],
-  digital_abstraction: ["sf.voltage", "sf.or-static", "sf.blink", "sf.cmos-inv", "sf.timing-delay"],
+  boolean_algebra: ["sf.or-cover", "sf.and", "sf.gate1-boss", "sf.cmos-nand", "sf.blink", "sf.mux21", "sf.half-add", "sf.full-add", "sf.static-hazard", "sf.kmap2"],
+  digital_abstraction: ["sf.tri-state", "sf.open-drain", "sf.noise-fanout", "sf.voltage", "sf.or-static", "sf.blink", "sf.cmos-inv", "sf.timing-delay"],
   cmos: ["sf.cmos-inv", "sf.cmos-nand", "sf.voltage", "sf.and"],
   combinational_hdl: ["sf.code-and", "sf.add2", "sf.rom-lut", "sf.mux21", "sf.alu-bit"],
   sequential_timing: ["sf.setup-live", "sf.two-ff", "sf.edge-rise", "sf.reg-hold", "sf.fsm-toggle", "sf.shift-reg"],

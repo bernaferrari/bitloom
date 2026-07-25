@@ -1475,6 +1475,22 @@ const PRACTICE_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 2,
     difficulty: 2,
   },
+  {
+    domainId: "sequential_timing",
+    bankId: "prac.clk_to_q",
+    prompt: "What is clock-to-Q (clk-to-q / tCQ)? How does it enter the minimum period inequality with setup?",
+    keyPhrases: ["clk-to-q", "tcq", "clock-to-q", "setup", "period", "propagation"],
+    minPhrases: 2,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "prac.clk_to_q_hold",
+    prompt: "Why can a short clk-to-q plus a fast next-stage path threaten hold time even when setup is met?",
+    keyPhrases: ["hold", "clk-to-q", "tcq", "fast path", "contamination", "race"],
+    minPhrases: 2,
+    difficulty: 3,
+  },
 
   {
     domainId: "cmos",

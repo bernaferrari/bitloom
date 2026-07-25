@@ -70,7 +70,11 @@ const EN: Record<string, string> = {
   "sf.traffic": "Build traffic lamps · lock G/Y/R · Living Device",
   "sf.uart-shift": "Assemble UART sample shift · Living Device",
   "sf.voltage": "Fill voltage notes · submit · Living Device",
-  "sf.x86-micro": "Fill x86 micro-op notes · submit · Living Device"
+  "sf.x86-micro": "Fill x86 micro-op notes · submit · Living Device",
+  "sf.tri-state": "Fill tri-state bus notes · submit · Living Device",
+  "sf.open-drain": "Fill open-drain pull-up notes · submit · Living Device",
+  "sf.static-hazard": "Fill static-1 hazard notes · submit · Living Device",
+  "sf.noise-fanout": "Fill noise margin notes · submit · Living Device",
 
 };
 
@@ -143,7 +147,11 @@ const PT: Record<string, string> = {
   "sf.traffic": "Monte lâmpadas de semáforo · trave G/Y/R · Dispositivo Vivo",
   "sf.uart-shift": "Monte shift de amostra UART · Dispositivo Vivo",
   "sf.voltage": "Preencha notas de tensão · enviar · Dispositivo Vivo",
-  "sf.x86-micro": "Preencha notas de micro-op x86 · enviar · Dispositivo Vivo"
+  "sf.x86-micro": "Preencha notas de micro-op x86 · enviar · Dispositivo Vivo",
+  "sf.tri-state": "Preencha notas de barramento tri-state · envie · Dispositivo Vivo",
+  "sf.open-drain": "Preencha notas de open-drain/pull-up · envie · Dispositivo Vivo",
+  "sf.static-hazard": "Preencha notas de hazard static-1 · envie · Dispositivo Vivo",
+  "sf.noise-fanout": "Preencha notas de margem de ruído · envie · Dispositivo Vivo",
 
 };
 
@@ -234,6 +242,11 @@ const TITLE_EN: Record<string, string> = {
   "sf.uart-shift": "Serial bits walk SI→Q0→Q1→Q2",
   "sf.voltage": "Valid levels and composition",
   "sf.x86-micro": "Variable length needs more state",
+  "sf.tri-state": "Tri-state bus",
+  "sf.open-drain": "Open-drain pull-up",
+  "sf.static-hazard": "Static-1 hazard",
+  "sf.noise-fanout": "Noise margin + fanout",
+
 };
 
 const TITLE_PT: Record<string, string> = {
@@ -306,6 +319,11 @@ const TITLE_PT: Record<string, string> = {
   "sf.uart-shift": "Amostra serial no shift",
   "sf.voltage": "Níveis válidos e composição",
   "sf.x86-micro": "Comprimento variável precisa de mais estado",
+  "sf.tri-state": "Barramento tri-state",
+  "sf.open-drain": "Pull-up open-drain",
+  "sf.static-hazard": "Hazard static-1",
+  "sf.noise-fanout": "Margem de ruído + fanout",
+
 };
 
 export function coachTitleLabel(missionId: string | null | undefined, locale: LocaleId = "en"): string {

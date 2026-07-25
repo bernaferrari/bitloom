@@ -80,6 +80,11 @@ const PT: Record<string, MissionCopy> = {
   'sf.pipe-hazard': { title: 'Por que a bolha?', desire: 'Pipe5 rodou load-use e o CPI subiu — nomeie a pausa no Dispositivo Vivo.', goal: 'Explique o risco load-use e por que bolha/encaminhamento.', blurb: 'Honestidade de pipeline: riscos custam tempo real no Dispositivo Vivo.' },
   'sf.rv-decode': { title: 'Trilhas de opcode RV', desire: 'Dois bits funct escolhem ops estilo ADD vs OR numa fatia toy.', goal: 'Y = A XOR B se S=0, Y = A OR B se S=1', blurb: 'Path RISC-V — decode vira mux.' },
   'sf.x86-micro': { title: 'Mentalidade micro-op', desire: 'x86 parece complexo — quebre CISC em ops simples.', goal: 'Explique por que decode de comprimento variável precisa de mais estado que RV 32-bit fixo', blurb: 'Contraste ISA honesto.' },
+  'sf.tri-state': { title: 'Blueprint: dirigido ou flutuante', desire: 'Um barramento compartilhado precisa de disciplina de enable — nomeie Z vs briga no Dispositivo Vivo.', goal: 'Lei: enable tri-state dirige 0/1; desligado flutua Z — dois drivers brigam como X no Dispositivo Vivo.', blurb: 'Lei: tri-state e enable de barramento são contratos de composição no Dispositivo Vivo.', reward: 'Disciplina tri-state cristaliza' },
+  'sf.open-drain': { title: 'Blueprint: wired-AND com pull-up', desire: 'Open-drain multi-drop precisa de pull-up — nomeie idle e lows no Dispositivo Vivo.', goal: 'Lei: open-drain afunda 0; idle precisa de pull-up em 1 — wired-AND no Dispositivo Vivo.', blurb: 'Lei: open-drain + pull-up é composição de linha compartilhada no Dispositivo Vivo.', reward: 'Pull-up open-drain cristaliza' },
+  'sf.static-hazard': { title: 'Blueprint: glitch static-1', desire: 'Um 0 momentâneo enquanto a função deveria ficar 1 — nomeie o hazard static-1 no Dispositivo Vivo.', goal: 'Lei: hazard static-1 é 0 momentâneo na troca de entrada enquanto F deveria ficar 1 — cubra consenso no Dispositivo Vivo.', blurb: 'Lei: hazards static-1 e dinâmicos são reais no Dispositivo Vivo mesmo com tabela-verdade certa.', reward: 'Hazard static-1 cristaliza' },
+  'sf.noise-fanout': { title: 'Blueprint: margens e fanout', desire: 'Alto/baixo válido é contrato — nomeie margens de ruído e carga de fanout no Dispositivo Vivo.', goal: 'Lei: margens de ruído (VOH−VIH, VIL−VOL) e fanout limitam composição legal no Dispositivo Vivo.', blurb: 'Lei: margem de ruído e fanout decidem se módulos podem conectar no Dispositivo Vivo.', reward: 'Margem de ruído + fanout cristalizam' },
+
 };
 
 const REWARD_PT: Record<string, string> = {
@@ -209,6 +214,7 @@ const EN: Record<string, Partial<MissionCopy>> = {
   'sf.uart-shift': { desire: 'Each baud sample clocks the next serial bit deeper into the chain — on the Living Device.', blurb: 'The sampler behind every UART RX — start with the chain on the Living Device.' },
   'sf.voltage': { desire: 'Sensors spit messy voltages — when is a level a legal 0 or 1?; Living Device stays dark on this closed-tool desk.', blurb: 'Digital abstraction is a contract between modules — Living Device offline on purpose.' },
   'sf.x86-micro': { desire: 'x86 looks complex — split CISC into simple ops; Living Device stays dark on this closed-tool desk.', blurb: 'x86 path — decode cost intuition — Living Device offline on purpose.' },
+
 };
 
 export function missionCopy(

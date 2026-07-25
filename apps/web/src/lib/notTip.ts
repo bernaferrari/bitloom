@@ -640,6 +640,48 @@ function notTipForMissionEn(
       blurb: "Feel the tax bit before the CPI desk — Living Device OR of load-use and branch penalties.",
     };
   }
+  
+  if (missionId === "sf.tri-state") {
+    return {
+      title: "Driven or floating",
+      missionId,
+      goal: "EN drives 0/1; EN off floats Z — two drivers fight as X",
+      place: "Tri-state buffer / bus enable · Living Device",
+      truth: "Z = silence, X = fight · Living Device four-state",
+      blurb: "Law: tri-state enable is a composition contract on Living Device.",
+    };
+  }
+  if (missionId === "sf.open-drain") {
+    return {
+      title: "Wired-AND pull-up",
+      missionId,
+      goal: "Open-drain sinks 0; pull-up idles 1 — any sink wins low",
+      place: "Open-drain + pull-up · Living Device",
+      truth: "Idle high, wired-AND lows · Living Device",
+      blurb: "Law: open-drain + pull-up is shared-line honesty on Living Device.",
+    };
+  }
+  if (missionId === "sf.static-hazard") {
+    return {
+      title: "Static-1 glitch",
+      missionId,
+      goal: "Momentary 0 while F should stay 1 — add consensus cover",
+      place: "SOP covers + consensus term · Living Device",
+      truth: "Steady 1 can still glitch without overlap · Living Device",
+      blurb: "Law: static-1 hazard is real even when the truth table is right on Living Device.",
+    };
+  }
+  if (missionId === "sf.noise-fanout") {
+    return {
+      title: "Margins and fanout",
+      missionId,
+      goal: "NMH/NML and fanout limit legal module composition",
+      place: "Voltage thresholds + load count · Living Device",
+      truth: "NMH=VOH−VIH, NML=VIL−VOL · Living Device",
+      blurb: "Law: noise margins and fanout decide whether modules may connect on Living Device.",
+    };
+  }
+
   return null;
 }
 

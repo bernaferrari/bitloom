@@ -905,6 +905,7 @@ try {
     "apps/web/src/lib/onboardMitLoopLawPrefixContract.test.ts",
     "apps/web/src/lib/missionCheckLawPrefixLivingContract.test.ts",
     "apps/web/src/lib/domainLivingLabsCoverageContract.test.ts",
+    "apps/web/src/lib/mitSpecialtyLabsContract.test.ts",
     "apps/web/src/lib/supportFaqProgressLocalFirstDepthContract.test.ts",
     "apps/web/src/lib/blueprintExplainLawPrefixContract.test.ts",
     "apps/web/src/lib/scaleLadderLawLivingContract.test.ts",
