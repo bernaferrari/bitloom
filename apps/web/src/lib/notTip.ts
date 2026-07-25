@@ -806,6 +806,96 @@ function notTipForMissionEn(
       blurb: "Law: Booth and IEEE-754 are arithmetic transfer depth on Living Device.",
     };
   }
+  if (missionId === "sf.debounce-sync") {
+    return {
+      title: "Debounce and sync",
+      missionId,
+      goal: "Filter bounce; then two-flop sync async pins",
+      place: "Button/async input path · Living Device",
+      truth: "Bounce ≠ metastability · Living Device",
+      blurb: "Law: debounce and synchronizers fix different pin failures on Living Device.",
+    };
+  }
+  if (missionId === "sf.uart-pwm") {
+    return {
+      title: "UART and PWM",
+      missionId,
+      goal: "Start/data/stop framing; duty sets average power",
+      place: "Serial line / LED energy · Living Device",
+      truth: "Baud and duty are timed contracts · Living Device",
+      blurb: "Law: UART frames bytes; PWM duties energy on Living Device.",
+    };
+  }
+  if (missionId === "sf.spi-i2c") {
+    return {
+      title: "SPI and I2C",
+      missionId,
+      goal: "CPOL/CPHA + CS; I2C start and ACK",
+      place: "Board multi-drop buses · Living Device",
+      truth: "SPI is edged+CS; I2C is open-drain ACK · Living Device",
+      blurb: "Law: SPI/I2C are multi-drop composition on Living Device.",
+    };
+  }
+  if (missionId === "sf.lfsr-crc") {
+    return {
+      title: "LFSR and CRC",
+      missionId,
+      goal: "Tapped shift PRBS; same core folds CRC",
+      place: "Shift+XOR feedback · Living Device",
+      truth: "All-zero lockout still matters · Living Device",
+      blurb: "Law: linear feedback serves PRBS and CRC on Living Device.",
+    };
+  }
+  if (missionId === "sf.onehot-encode") {
+    return {
+      title: "One-hot encoding",
+      missionId,
+      goal: "One flop/state vs log2 binary pack",
+      place: "FSM state registers · Living Device",
+      truth: "Illegal codes need recovery · Living Device",
+      blurb: "Law: encoding trades flops for next-state simplicity on Living Device.",
+    };
+  }
+  if (missionId === "sf.barrel-shifter") {
+    return {
+      title: "Barrel shifter",
+      missionId,
+      goal: "Log-depth mux tree for any shift/rotate",
+      place: "Datapath shifter · Living Device",
+      truth: "Rotate reinserts; arithmetic keeps sign · Living Device",
+      blurb: "Law: barrel shifters are combinational datapath depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.mmio-trap") {
+    return {
+      title: "MMIO and traps",
+      missionId,
+      goal: "Device regs in map; IVT and syscall trap",
+      place: "Load/store edge / privilege · Living Device",
+      truth: "MMIO is just decoded addresses · Living Device",
+      blurb: "Law: MMIO and traps are the OS edge of the datapath on Living Device.",
+    };
+  }
+  if (missionId === "sf.cache-write-tlb") {
+    return {
+      title: "Cache write and TLB",
+      missionId,
+      goal: "Write-through/back; TLB miss walks",
+      place: "Memory hierarchy · Living Device",
+      truth: "Dirty bit marks WB lines · Living Device",
+      blurb: "Law: write policy and translation dominate memory cost on Living Device.",
+    };
+  }
+  if (missionId === "sf.microcode-stack") {
+    return {
+      title: "Microcode and stack",
+      missionId,
+      goal: "Microstore sequences; ABI owns spill/return",
+      place: "Control store / call frame · Living Device",
+      truth: "Caller vs callee save is ABI law · Living Device",
+      blurb: "Law: microcode and stack ABI are control-plane depth on Living Device.",
+    };
+  }
 
   return null;
 }

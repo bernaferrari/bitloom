@@ -20,6 +20,15 @@ const SPECIALTY = [
   "sf.timing-diagram",
   "sf.endian-align",
   "sf.booth-float",
+  "sf.debounce-sync",
+  "sf.uart-pwm",
+  "sf.spi-i2c",
+  "sf.lfsr-crc",
+  "sf.onehot-encode",
+  "sf.barrel-shifter",
+  "sf.mmio-trap",
+  "sf.cache-write-tlb",
+  "sf.microcode-stack",
   "sf.branch-predict",
 ] as const;
 

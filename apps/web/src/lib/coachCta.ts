@@ -88,6 +88,15 @@ const EN: Record<string, string> = {
   "sf.timing-diagram": "Explain timing diagram setup/hold · Living Device",
   "sf.endian-align": "Explain endian/align · Living Device",
   "sf.booth-float": "Explain Booth and IEEE-754 · Living Device",
+  "sf.debounce-sync": "Explain debounce and sync \u00b7 Living Device",
+  "sf.uart-pwm": "Explain UART and PWM \u00b7 Living Device",
+  "sf.spi-i2c": "Explain SPI and I2C \u00b7 Living Device",
+  "sf.lfsr-crc": "Explain LFSR and CRC \u00b7 Living Device",
+  "sf.onehot-encode": "Explain one-hot encoding \u00b7 Living Device",
+  "sf.barrel-shifter": "Explain barrel shifter \u00b7 Living Device",
+  "sf.mmio-trap": "Explain MMIO and traps \u00b7 Living Device",
+  "sf.cache-write-tlb": "Explain cache write and TLB \u00b7 Living Device",
+  "sf.microcode-stack": "Explain microcode and stack \u00b7 Living Device",
 
 };
 
@@ -178,6 +187,15 @@ const PT: Record<string, string> = {
   "sf.timing-diagram": "Explique setup/hold no diagrama · Dispositivo Vivo",
   "sf.endian-align": "Explique endian/align · Dispositivo Vivo",
   "sf.booth-float": "Explique Booth e IEEE-754 · Dispositivo Vivo",
+  "sf.debounce-sync": "Explique debounce e sync \u00b7 Dispositivo Vivo",
+  "sf.uart-pwm": "Explique UART e PWM \u00b7 Dispositivo Vivo",
+  "sf.spi-i2c": "Explique SPI e I2C \u00b7 Dispositivo Vivo",
+  "sf.lfsr-crc": "Explique LFSR e CRC \u00b7 Dispositivo Vivo",
+  "sf.onehot-encode": "Explique encoding one-hot \u00b7 Dispositivo Vivo",
+  "sf.barrel-shifter": "Explique barrel shifter \u00b7 Dispositivo Vivo",
+  "sf.mmio-trap": "Explique MMIO e traps \u00b7 Dispositivo Vivo",
+  "sf.cache-write-tlb": "Explique write de cache e TLB \u00b7 Dispositivo Vivo",
+  "sf.microcode-stack": "Explique microcode e stack \u00b7 Dispositivo Vivo",
 
 };
 
@@ -285,6 +303,15 @@ const TITLE_EN: Record<string, string> = {
   "sf.timing-diagram": "Timing diagram",
   "sf.endian-align": "Endian and align",
   "sf.booth-float": "Booth and float",
+  "sf.debounce-sync": "Debounce and sync",
+  "sf.uart-pwm": "UART and PWM",
+  "sf.spi-i2c": "SPI and I2C",
+  "sf.lfsr-crc": "LFSR and CRC",
+  "sf.onehot-encode": "One-hot encoding",
+  "sf.barrel-shifter": "Barrel shifter",
+  "sf.mmio-trap": "MMIO and traps",
+  "sf.cache-write-tlb": "Cache write and TLB",
+  "sf.microcode-stack": "Microcode and stack",
 
 };
 
@@ -375,6 +402,15 @@ const TITLE_PT: Record<string, string> = {
   "sf.timing-diagram": "Diagrama de timing",
   "sf.endian-align": "Endian e align",
   "sf.booth-float": "Booth e float",
+  "sf.debounce-sync": "Debounce e sync",
+  "sf.uart-pwm": "UART e PWM",
+  "sf.spi-i2c": "SPI e I2C",
+  "sf.lfsr-crc": "LFSR e CRC",
+  "sf.onehot-encode": "Encoding one-hot",
+  "sf.barrel-shifter": "Barrel shifter",
+  "sf.mmio-trap": "MMIO e traps",
+  "sf.cache-write-tlb": "Write de cache e TLB",
+  "sf.microcode-stack": "Microcode e stack",
 
 };
 
