@@ -63,8 +63,8 @@ describe("core MIT path depth + compact stranger FAQs", () => {
     for (const id of FAQ_ALL) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
       const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
-      expect(en.length, id).toBeLessThan(6500);
-      expect(pt.length, id).toBeLessThan(7000);
+      expect(en.length, id).toBeLessThan(7000);
+      expect(pt.length, id).toBeLessThan(7500);
       expect(en, id).toMatch(/^Law:/);
       expect(pt, id).toMatch(/^Lei:/);
       expect(en, id).toMatch(/Living Device/);

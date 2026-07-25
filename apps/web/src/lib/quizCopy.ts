@@ -4025,7 +4025,19 @@ const PT: Record<string, string> = {
   "path.tlb_shootdown": "TLB shootdown no Dispositivo Vivo: por que um update de page-table num core deve invalidar TLBs remotos, e que custo de latência IPI/ack entra no caminho crítico?",
   "path.load_queue_disambig": "Desambiguação load-queue no Dispositivo Vivo: como loads mais novos checam stores mais velhos por overlap de endereço, e o que o replay de memory-order violation repara?",
   "path.directory_coherence": "Coerência por diretório no Dispositivo Vivo: como um home node rastreia sharers sem broadcast snoopy completo, e o que overflow/evict de entry faz a sharers silenciosos?",
-  "path.privilege_pmp": "Privilege / PMP no Dispositivo Vivo: como modos machine/supervisor/user mais physical memory protection isolam DMA e código untrusted de regiões secretas?"
+  "path.privilege_pmp": "Privilege / PMP no Dispositivo Vivo: como modos machine/supervisor/user mais physical memory protection isolam DMA e código untrusted de regiões secretas?",
+  "path.satp_sv39_walk": "Walk satp / Sv39 no Dispositivo Vivo: como MODE+PPN selecionam a raiz, e o que um PTE folha de três níveis ainda deve checar em V/R/W/X/U?",
+  "path.sfence_vma": "sfence.vma no Dispositivo Vivo: depois de um store de PTE folha, por que o software deve fazer fence de entradas TLB stale, e o que bits ASID/global mudam no raio de explosão?",
+  "path.btb_alias_collision": "Colisão de alias BTB no Dispositivo Vivo: como dois branches compartilhando slot tag/index roubam predições, e o que aliasing de tag parcial custa na taxa de mispredict?",
+  "path.ras_mispredict_recover": "Recuperação de mispredict RAS no Dispositivo Vivo: quando um call/return especulativo corrompe a stack, como checkpoint/rebuild restaura o caminho do endereço de retorno?",
+  "path.mem_dep_predictor": "Preditor de dependência de memória no Dispositivo Vivo: como store-set/MD predictors adivinham ordem load-store, e o que acontece num replay de mispredict de dependência?",
+  "path.inclusive_exclusive_cache": "Cache inclusive vs exclusive no Dispositivo Vivo: que inclusão garante para snoop filters, e que duplicação de capacidade hierarquias exclusive evitam?",
+  "path.stack_sizing_ratio": "Ratio de sizing de stack CMOS no Dispositivo Vivo: por que nMOS em série num NAND precisam de devices mais largos para rise/fall iguais, e como o ratio de mobilidade entra na conta de width?",
+  "path.np_domino_logic": "Lógica NP-domino no Dispositivo Vivo: como estágios dinâmicos N/P alternados removem inversores entre blocos domino, e que regras de foot/keeper ainda valem?",
+  "path.keeper_ratio": "Keeper ratio no Dispositivo Vivo: como um half-keeper fraco luta contra leakage sem overpower no stack de evaluate, e que faixa de ratio é típica?",
+  "path.stack_effect_leakage": "Leakage stack-effect no Dispositivo Vivo: por que devices series-off vazam menos que um único FET off, e como a tensão do nó intermediário habilita o efeito?",
+  "path.booth_encoding": "Encoding Booth no Dispositivo Vivo: como a recodificação de partial products corta linhas, e que cuidado de sign-extension permanece na borda da árvore CSA?",
+  "path.logical_effort_path": "Path de logical effort no Dispositivo Vivo: como G·H·B define stage effort, e quando adicionar estágios vence um único gate enorme em delay FO4?"
 };
 
 export function quizPromptCopy(

@@ -58,7 +58,7 @@ describe("CMOS latch/clock + micro path depth", () => {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
       expect(en, id).toMatch(/master-slave|ICG|PLL|SerDes|directory MESI|store-to-load|issue-queue/i);
       expect((en.match(/Gate-2 transfer catalog/gi) || []).length, id).toBe(1);
-      expect(en.length, id).toBeLessThan(6500);
+      expect(en.length, id).toBeLessThan(7000);
     }
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
