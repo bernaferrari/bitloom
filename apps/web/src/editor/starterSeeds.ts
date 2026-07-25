@@ -4113,6 +4113,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "axi-b") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BVALID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BREADY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "B" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AXI B — B=BVALID∧BREADY write response fire · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "axi-r") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RVALID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RREADY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "R" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AXI R — R=RVALID∧RREADY read data fire · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "axi-ex") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EXCL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MATCH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AXI exclusive — OK=EXCL∧MATCH exclusive monitor hit · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tl-c") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CVALID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CREADY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "C" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TileLink C — C=CVALID∧CREADY probe ack fire · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "chi-snp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SNP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CRED" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CHI snoop — GO=SNP∧CRED snoop with credit · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "noc-vc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FLIT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("NoC VC — GO=FLIT∧VC virtual channel admits flit · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "id-cam") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TAG" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ID CAM — HIT=ID∧TAG response ID matches outstanding · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wrap-b") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WRAP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BOUND" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("WRAP burst — OK=WRAP∧BOUND address wraps at boundary · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

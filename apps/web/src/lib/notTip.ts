@@ -5851,5 +5851,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.axi-b") {
+    return {
+      title: "AXI B response fire",
+      missionId,
+      goal: "B = BVALID AND BREADY",
+      place: "Write response fires on valid and ready · Living Device",
+      truth: "BRESP still encodes status · Living Device",
+      blurb: "Law: AXI B — write response fires on valid and ready on Living Device.",
+    };
+  }
+  if (missionId === "sf.axi-r") {
+    return {
+      title: "AXI R data fire",
+      missionId,
+      goal: "R = RVALID AND RREADY",
+      place: "Read data fires on valid and ready · Living Device",
+      truth: "RLAST still marks last beat · Living Device",
+      blurb: "Law: AXI R — read data fires on valid and ready on Living Device.",
+    };
+  }
+  if (missionId === "sf.axi-ex") {
+    return {
+      title: "AXI exclusive monitor OK",
+      missionId,
+      goal: "OK = EXCL AND MATCH",
+      place: "Exclusive plus match yields OK · Living Device",
+      truth: "Snoop still clears the monitor · Living Device",
+      blurb: "Law: AXI exclusive — exclusive plus match yields OK on Living Device.",
+    };
+  }
+  if (missionId === "sf.tl-c") {
+    return {
+      title: "TileLink C channel fire",
+      missionId,
+      goal: "C = CVALID AND CREADY",
+      place: "Probe-ack fires on valid and ready · Living Device",
+      truth: "Release still pairs with D · Living Device",
+      blurb: "Law: TileLink C — probe-ack fires on valid and ready on Living Device.",
+    };
+  }
+  if (missionId === "sf.chi-snp") {
+    return {
+      title: "CHI snoop with credit",
+      missionId,
+      goal: "GO = SNP AND CRED",
+      place: "Snoop plus credit advances · Living Device",
+      truth: "SNPRESP still returns · Living Device",
+      blurb: "Law: CHI snoop — snoop plus credit advances on Living Device.",
+    };
+  }
+  if (missionId === "sf.noc-vc") {
+    return {
+      title: "NoC virtual channel admit",
+      missionId,
+      goal: "GO = FLIT AND VC",
+      place: "Flit plus free VC admits · Living Device",
+      truth: "Credits still per-VC · Living Device",
+      blurb: "Law: NoC VC — flit plus free VC admits on Living Device.",
+    };
+  }
+  if (missionId === "sf.id-cam") {
+    return {
+      title: "Response ID CAM hit",
+      missionId,
+      goal: "HIT = ID AND TAG",
+      place: "Response ID must hit outstanding tag · Living Device",
+      truth: "Out-of-order still needs it · Living Device",
+      blurb: "Law: ID CAM — response ID must hit outstanding tag on Living Device.",
+    };
+  }
+  if (missionId === "sf.wrap-b") {
+    return {
+      title: "AXI WRAP burst bound",
+      missionId,
+      goal: "OK = WRAP AND BOUND",
+      place: "Wrap plus boundary keeps the burst legal · Living Device",
+      truth: "Boundary equals size×len · Living Device",
+      blurb: "Law: WRAP — wrap plus boundary keeps the burst legal on Living Device.",
+    };
+  }
+
   return null;
 }

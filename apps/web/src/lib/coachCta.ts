@@ -586,6 +586,14 @@ const EN: Record<string, string> = {
   "sf.vil-n": "Build VIL with noise · Living Device",
   "sf.vih-n": "Build VIH with noise · Living Device",
   "sf.vsat": "Build output rail saturation · Living Device",
+  "sf.axi-b": "Build AXI B response fire · Living Device",
+  "sf.axi-r": "Build AXI R data fire · Living Device",
+  "sf.axi-ex": "Build AXI exclusive monitor · Living Device",
+  "sf.tl-c": "Build TileLink C channel · Living Device",
+  "sf.chi-snp": "Build CHI snoop with credit · Living Device",
+  "sf.noc-vc": "Build NoC virtual channel · Living Device",
+  "sf.id-cam": "Build response ID CAM · Living Device",
+  "sf.wrap-b": "Build AXI WRAP burst bound · Living Device",
 
 };
 
@@ -1174,6 +1182,14 @@ const PT: Record<string, string> = {
   "sf.vil-n": "Monte VIL com ruido · Dispositivo Vivo",
   "sf.vih-n": "Monte VIH com ruido · Dispositivo Vivo",
   "sf.vsat": "Monte saturacao de rail de saida · Dispositivo Vivo",
+  "sf.axi-b": "Monte fire de response AXI B · Dispositivo Vivo",
+  "sf.axi-r": "Monte fire de data AXI R · Dispositivo Vivo",
+  "sf.axi-ex": "Monte monitor exclusive AXI · Dispositivo Vivo",
+  "sf.tl-c": "Monte canal C TileLink · Dispositivo Vivo",
+  "sf.chi-snp": "Monte snoop CHI com credit · Dispositivo Vivo",
+  "sf.noc-vc": "Monte virtual channel NoC · Dispositivo Vivo",
+  "sf.id-cam": "Monte CAM de ID de response · Dispositivo Vivo",
+  "sf.wrap-b": "Monte bound de burst WRAP AXI · Dispositivo Vivo",
 
 };
 
@@ -1779,6 +1795,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.vil-n": "VIL with coupled noise",
   "sf.vih-n": "VIH with coupled noise",
   "sf.vsat": "Output rail saturation",
+  "sf.axi-b": "AXI B response fire",
+  "sf.axi-r": "AXI R data fire",
+  "sf.axi-ex": "AXI exclusive monitor OK",
+  "sf.tl-c": "TileLink C channel fire",
+  "sf.chi-snp": "CHI snoop with credit",
+  "sf.noc-vc": "NoC virtual channel admit",
+  "sf.id-cam": "Response ID CAM hit",
+  "sf.wrap-b": "AXI WRAP burst bound",
 
 };
 
@@ -2367,6 +2391,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.vil-n": "VIL com ruido acoplado",
   "sf.vih-n": "VIH com ruido acoplado",
   "sf.vsat": "Saturacao de rail de saida",
+  "sf.axi-b": "Fire de response AXI B",
+  "sf.axi-r": "Fire de data AXI R",
+  "sf.axi-ex": "Monitor exclusive AXI OK",
+  "sf.tl-c": "Fire do canal C TileLink",
+  "sf.chi-snp": "Snoop CHI com credit",
+  "sf.noc-vc": "Admit de virtual channel NoC",
+  "sf.id-cam": "Hit de CAM de ID de response",
+  "sf.wrap-b": "Bound de burst WRAP AXI",
 
 };
 

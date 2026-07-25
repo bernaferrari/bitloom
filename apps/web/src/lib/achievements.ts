@@ -1090,6 +1090,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.vih-n":
     case "sf.vsat":
       return ["layer_walker", "both_agree"];
+
+    case "sf.axi-b":
+    case "sf.axi-r":
+    case "sf.axi-ex":
+    case "sf.tl-c":
+    case "sf.chi-snp":
+    case "sf.noc-vc":
+    case "sf.id-cam":
+    case "sf.wrap-b":
+      return ["handshake_pro", "path_walker"];
 default:
       return [];
   }

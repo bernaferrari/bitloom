@@ -4180,7 +4180,15 @@ const PT: Record<string, string> = {
   "path.vih": "VIH no Dispositivo Vivo: VIN∧VIH. Nomeie limiar alto de input atingido.",
 
   "path.elmore": "Elmore no Dispositivo Vivo: R∧C. Nomeie crescimento de delay RC do fio.",
-  "path.miller_c": "Miller no Dispositivo Vivo: CGD∧GAIN. Nomeie Cgd multiplicado por gain.",
+
+  "path.axi_b": "AXI B no Dispositivo Vivo: BVALID∧BREADY. Nomeie fire de write response.",
+  "path.axi_r": "AXI R no Dispositivo Vivo: RVALID∧RREADY. Nomeie fire de read data.",
+  "path.axi_ex": "AXI exclusive no Dispositivo Vivo: EXCL∧MATCH. Nomeie monitor exclusive OK.",
+  "path.tl_c": "TileLink C no Dispositivo Vivo: CVALID∧CREADY. Nomeie fire de probe-ack.",
+  "path.chi_snp": "CHI snoop no Dispositivo Vivo: SNP∧CRED. Nomeie snoop com credit.",
+  "path.noc_vc": "NoC VC no Dispositivo Vivo: FLIT∧VC. Nomeie admit de virtual channel.",
+  "path.id_cam": "ID CAM no Dispositivo Vivo: ID∧TAG. Nomeie hit de ID de response.",
+  "path.wrap_b": "WRAP no Dispositivo Vivo: WRAP∧BOUND. Nomeie boundary de burst wrap.",  "path.miller_c": "Miller no Dispositivo Vivo: CGD∧GAIN. Nomeie Cgd multiplicado por gain.",
   "path.trip_p": "Trip no Dispositivo Vivo: VIN∧MID. Nomeie comutacao no midpoint do inversor.",
   "path.fo4": "FO4 no Dispositivo Vivo: DRV∧FO4. Nomeie delay unitario fanout-of-4.",
   "path.nbud": "Budget de ruido no Dispositivo Vivo: NMH∧NML. Nomeie ambas margens positivas.",
