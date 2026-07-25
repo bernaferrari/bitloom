@@ -633,6 +633,14 @@ const EN: Record<string, string> = {
   "sf.scause": "Build SCAUSE write cause · Living Device",
   "sf.sie": "Build SIE interrupt enable · Living Device",
   "sf.stval": "Build STVAL badaddr capture · Living Device",
+  "sf.mesi-f": "Build MESI forwarder hit · Living Device",
+  "sf.dir-inv": "Build directory invalidate · Living Device",
+  "sf.way-p": "Build way predictor hit · Living Device",
+  "sf.nru": "Build NRU victim pick · Living Device",
+  "sf.rrpv": "Build RRPV max victim · Living Device",
+  "sf.incl2": "Build inclusive L2 holds L1 · Living Device",
+  "sf.mshr-m": "Build MSHR miss merge · Living Device",
+  "sf.tlb-sd": "Build TLB shootdown match drop · Living Device",
 
 };
 
@@ -1268,6 +1276,14 @@ const PT: Record<string, string> = {
   "sf.scause": "Monte write de cause em SCAUSE · Dispositivo Vivo",
   "sf.sie": "Monte enable de interrupt SIE · Dispositivo Vivo",
   "sf.stval": "Monte capture de badaddr em STVAL · Dispositivo Vivo",
+  "sf.mesi-f": "Monte hit de forwarder MESI · Dispositivo Vivo",
+  "sf.dir-inv": "Monte invalidate de directory · Dispositivo Vivo",
+  "sf.way-p": "Monte hit de way predictor · Dispositivo Vivo",
+  "sf.nru": "Monte vitima NRU · Dispositivo Vivo",
+  "sf.rrpv": "Monte vitima RRPV max · Dispositivo Vivo",
+  "sf.incl2": "Monte L2 inclusivo com L1 · Dispositivo Vivo",
+  "sf.mshr-m": "Monte merge de miss MSHR · Dispositivo Vivo",
+  "sf.tlb-sd": "Monte drop de match de TLB shootdown · Dispositivo Vivo",
 
 };
 
@@ -1920,6 +1936,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.scause": "SCAUSE write cause",
   "sf.sie": "SIE interrupt enable",
   "sf.stval": "STVAL badaddr capture",
+  "sf.mesi-f": "MESI forwarder hit",
+  "sf.dir-inv": "Directory invalidate sharers",
+  "sf.way-p": "Way predictor hit",
+  "sf.nru": "NRU victim pick",
+  "sf.rrpv": "RRPV max victim",
+  "sf.incl2": "Inclusive L2 holds L1",
+  "sf.mshr-m": "MSHR miss merge",
+  "sf.tlb-sd": "TLB shootdown match drop",
 
 };
 
@@ -2555,6 +2579,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.scause": "Write de cause em SCAUSE",
   "sf.sie": "Enable de interrupt SIE",
   "sf.stval": "Capture de badaddr em STVAL",
+  "sf.mesi-f": "Hit de forwarder MESI",
+  "sf.dir-inv": "Invalidate de sharers no directory",
+  "sf.way-p": "Hit de way predictor",
+  "sf.nru": "Vitima NRU",
+  "sf.rrpv": "Vitima RRPV max",
+  "sf.incl2": "L2 inclusivo segura L1",
+  "sf.mshr-m": "Merge de miss MSHR",
+  "sf.tlb-sd": "Drop de match de TLB shootdown",
 
 };
 

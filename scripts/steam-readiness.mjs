@@ -1071,6 +1071,7 @@ try {
     "apps/web/src/lib/livingCombCasexIfNbaContract.test.ts",
     "apps/web/src/lib/livingIcAxiTlChannelsContract.test.ts",
     "apps/web/src/lib/livingOrgTrapCsrDelegContract.test.ts",
+    "apps/web/src/lib/livingMemMesiDirReplContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

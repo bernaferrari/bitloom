@@ -29,6 +29,16 @@ describe("starterSeeds module", () => {
     expect(boss).not.toMatch(/addWire/);
   });
 
+  it("living mesif/dirinv/tlbsh/wayp/nru/rrpv/incl2/mshrm seeds are I/O-only", () => {
+    for (const kind of ["mesi-f", "dir-inv", "tlb-sd", "way-p", "nru", "rrpv", "incl2", "mshr-m"] as const) {
+      const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
+      expect(block, kind).toMatch(/C-INPUT|C-LED/);
+      expect(block, kind).toMatch(/armPlaceType/);
+      expect(block, kind).not.toMatch(/addWire/);
+      expect(block, kind).toMatch(/Living Device/);
+    }
+  });
+
   it("living mtvec-b/medeleg/mideleg/stvec/sepc/scause/sie/stval seeds are I/O-only", () => {
     for (const kind of ["mtvec-b", "medeleg", "mideleg", "stvec", "sepc", "scause", "sie", "stval"] as const) {
       const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
@@ -360,7 +370,7 @@ describe("starterSeeds module", () => {
   });
 
   it("living bankcf/rowhit/refresh/ecccor/amoadd/ipi/tlbsh/wdt seeds are I/O-only", () => {
-    for (const kind of ["bank-cf", "row-hit", "refresh", "ecc-cor", "amo-add", "ipi", "tlb-sh", "wdt"] as const) {
+    for (const kind of ["bank-cf", "row-hit", "refresh", "ecc-cor", "amo-add", "ipi", "tlb-sd", "wdt"] as const) {
       const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
       expect(block, kind).toMatch(/C-INPUT|C-LED/);
       expect(block, kind).toMatch(/armPlaceType/);

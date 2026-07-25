@@ -748,7 +748,15 @@ const PT: Record<string, string> = {
   "SEPC — SAVE=TRAP∧PC sepc captures return PC · Living Device": "SEPC — SAVE=TRAP∧PC sepc captura return PC · Dispositivo Vivo",
   "SCAUSE — W=TRAP∧CODE scause writes cause · Living Device": "SCAUSE — W=TRAP∧CODE scause escreve cause · Dispositivo Vivo",
   "SIE — TAKE=PEND∧SIE S-mode interrupt enable · Living Device": "SIE — TAKE=PEND∧SIE enable de interrupt modo S · Dispositivo Vivo",
-  "STVAL — V=TRAP∧BAD stval captures badaddr · Living Device": "STVAL — V=TRAP∧BAD stval captura badaddr · Dispositivo Vivo"
+  "STVAL — V=TRAP∧BAD stval captures badaddr · Living Device": "STVAL — V=TRAP∧BAD stval captura badaddr · Dispositivo Vivo",
+  "MESI-F — F=FWD∧HIT forwarder supplies shared line · Living Device": "MESI-F — F=FWD∧HIT forwarder entrega linha shared · Dispositivo Vivo",
+  "Dir inv — ACK=DIR∧INV directory invalidates sharers · Living Device": "Dir inv — ACK=DIR∧INV directory invalida sharers · Dispositivo Vivo",
+  "Way pred — OK=PRED∧HIT predicted way hits · Living Device": "Way pred — OK=PRED∧HIT way prevista bate · Dispositivo Vivo",
+  "NRU — EVICT=REF∧VICT not-recently-used victim · Living Device": "NRU — EVICT=REF∧VICT vitima not-recently-used · Dispositivo Vivo",
+  "RRPV — EVICT=MAX∧MISS re-ref interval victim · Living Device": "RRPV — EVICT=MAX∧MISS vitima re-ref interval · Dispositivo Vivo",
+  "Incl L2 — OK=L1∧L2 L1 line also in inclusive L2 · Living Device": "Incl L2 — OK=L1∧L2 linha L1 tambem no L2 inclusivo · Dispositivo Vivo",
+  "MSHR merge — MERGE=MISS∧SAME second miss merges to MSHR · Living Device": "MSHR merge — MERGE=MISS∧SAME segundo miss mergeia · Dispositivo Vivo",
+  "TLB shoot — DROP=SHOOT∧MATCH shootdown drops matching entries · Living Device": "TLB shoot — DROP=SHOOT∧MATCH shootdown dropa entradas matching · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

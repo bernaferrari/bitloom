@@ -1150,6 +1150,17 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.sie":
     case "sf.stval":
       return ["core_runner", "datapath_cartographer"];
+
+    case "sf.tlb-sd":
+    case "sf.mesi-f":
+    case "sf.dir-inv":
+    case "sf.tlb-sh":
+    case "sf.way-p":
+    case "sf.nru":
+    case "sf.rrpv":
+    case "sf.incl2":
+    case "sf.mshr-m":
+      return ["cache_sense", "path_walker"];
 default:
       return [];
   }

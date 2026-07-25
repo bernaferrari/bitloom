@@ -4695,6 +4695,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "mesi-f") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FWD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "F" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MESI-F — F=FWD∧HIT forwarder supplies shared line · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dir-inv") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DIR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "INV" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ACK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Dir inv — ACK=DIR∧INV directory invalidates sharers · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tlb-sd") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SHOOT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MATCH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DROP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TLB shoot — DROP=SHOOT∧MATCH shootdown drops matching entries · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "way-p") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PRED" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Way pred — OK=PRED∧HIT predicted way hits · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "nru") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REF" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VICT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EVICT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("NRU — EVICT=REF∧VICT not-recently-used victim · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rrpv") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MAX" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MISS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EVICT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RRPV — EVICT=MAX∧MISS re-ref interval victim · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "incl2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "L1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "L2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Incl L2 — OK=L1∧L2 L1 line also in inclusive L2 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mshr-m") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SAME" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MERGE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MSHR merge — MERGE=MISS∧SAME second miss merges to MSHR · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

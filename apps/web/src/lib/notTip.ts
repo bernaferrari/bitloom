@@ -6327,5 +6327,87 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.mesi-f") {
+    return {
+      title: "MESI forwarder hit",
+      missionId,
+      goal: "F = FWD AND HIT",
+      place: "Forwarder hit supplies the shared line · Living Device",
+      truth: "Owned still prefers dirty share · Living Device",
+      blurb: "Law: MESI-F — forwarder hit supplies the shared line on Living Device.",
+    };
+  }
+  if (missionId === "sf.dir-inv") {
+    return {
+      title: "Directory invalidate sharers",
+      missionId,
+      goal: "ACK = DIR AND INV",
+      place: "Directory invalidates sharers on request · Living Device",
+      truth: "Ack still gathers · Living Device",
+      blurb: "Law: Dir inv — directory invalidates sharers on request on Living Device.",
+    };
+  }
+  if (missionId === "sf.way-p") {
+    return {
+      title: "Way predictor hit",
+      missionId,
+      goal: "OK = PRED AND HIT",
+      place: "Predicted way must hit · Living Device",
+      truth: "Mispred still rescans · Living Device",
+      blurb: "Law: Way pred — predicted way must hit on Living Device.",
+    };
+  }
+  if (missionId === "sf.nru") {
+    return {
+      title: "NRU victim pick",
+      missionId,
+      goal: "EVICT = REF AND VICT",
+      place: "Not-recently-used victim is chosen · Living Device",
+      truth: "Clock-hand still scans · Living Device",
+      blurb: "Law: NRU — not-recently-used victim is chosen on Living Device.",
+    };
+  }
+  if (missionId === "sf.rrpv") {
+    return {
+      title: "RRPV max victim",
+      missionId,
+      goal: "EVICT = MAX AND MISS",
+      place: "Max re-reference interval is the victim · Living Device",
+      truth: "Hit still promotes · Living Device",
+      blurb: "Law: RRPV — max re-reference interval is the victim on Living Device.",
+    };
+  }
+  if (missionId === "sf.incl2") {
+    return {
+      title: "Inclusive L2 holds L1",
+      missionId,
+      goal: "OK = L1 AND L2",
+      place: "L1 lines stay in inclusive L2 · Living Device",
+      truth: "Back-inv still filters · Living Device",
+      blurb: "Law: Incl L2 — L1 lines stay in inclusive L2 on Living Device.",
+    };
+  }
+  if (missionId === "sf.mshr-m") {
+    return {
+      title: "MSHR miss merge",
+      missionId,
+      goal: "MERGE = MISS AND SAME",
+      place: "Same-line misses share one MSHR · Living Device",
+      truth: "Full still stalls new lines · Living Device",
+      blurb: "Law: MSHR merge — same-line misses share one MSHR on Living Device.",
+    };
+  }
+
+  if (missionId === "sf.tlb-sd") {
+    return {
+      title: "TLB shootdown match drop",
+      missionId,
+      goal: "DROP = SHOOT AND MATCH",
+      place: "Matching entries drop on shootdown · Living Device",
+      truth: "Global G still spares · Living Device",
+      blurb: "Law: TLB shoot — matching entries drop on shootdown on Living Device.",
+    };
+  }
+
   return null;
 }
