@@ -7191,7 +7191,7 @@ function focusPredictCoach() {
       setImplLevel("gate");
     }
     setMissionCheckGate(null);
-    setBlueprintMode(m.scaffold === "blueprint" || m.kind === "static_cert");
+    setBlueprintMode(m.scaffold === "blueprint" || m.kind === "static_cert" || m.kind === "design_review" || missionTrackOf(m) === "explain");
     if (m.scaffold === "blueprint") setSimValues({});
     if (m.id === "sf.gate1-boss") setBossPhase("living");
     queueMicrotask(() => seedMissionBoard(m));
@@ -8219,7 +8219,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
         predictionLocked: !next.requirePrediction,
         blueprintMode: next.scaffold === "blueprint" || next.kind === "static_cert"});
       setMissionCheckGate(null);
-      setBlueprintMode(next.scaffold === "blueprint" || next.kind === "static_cert");
+      setBlueprintMode(next.scaffold === "blueprint" || next.kind === "static_cert" || next.kind === "design_review" || missionTrackOf(next) === "explain");
       setMissionCheck(null);
       setMissionOpen(true);
       setInspectorTab("mission");
