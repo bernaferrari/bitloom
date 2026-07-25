@@ -564,6 +564,7 @@ const tests = [
   "src/lib/chromeTipLawPrefixContract.test.ts",
   "src/lib/homeFeatLawPrefixContract.test.ts",
   "src/lib/examRebuildScaffoldLabelContract.test.ts",
+  "src/lib/supportChromeLawPrefixContract.test.ts",
   "src/lib/specialtyBlueprintFreepassContract.test.ts",
   "src/lib/storeSpecialtyElectivePitchContract.test.ts",
   "src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",
