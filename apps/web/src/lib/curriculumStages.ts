@@ -178,7 +178,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     id: "pipeline",
     index: 6,
     title: "Pipeline & systems",
-    blurb: "Hazards, CPI, and what comes after a working single-cycle core. Factory pressure still rewards clean chips on Living Device Tri-state/open-drain bus electives remain available from structure on Living Device.",
+    blurb: "Hazards, CPI, and what comes after a working single-cycle core. Factory pressure still rewards clean chips on Living Device Tri-state/open-drain bus electives remain available from structure on Living Device Post-cert Gate-2 transfer (scoreboard/Tomasulo, MESI, TLB, exception/EPC) stays optional depth after CPI honesty on Living Device.",
     narrative: "Lab 6 — Pipeline honesty on Living Device in three MIT beats: (1) fix data hazards — forward mux, load-use stall; (2) name the cost — bubble desk, stall-tax lamp; (3) defend the path — CPI after the bubble, path-synthesis review boss. CPI is a living measurement, not a poster — finish a beat before claiming the factory. Elective: branch-predict desk — control-hazard CPI on Living Device Sealed CMOS guts from earlier stages stay inspectable; bus electives still enforce four-state honesty on Living Device Mealy/Moore electives remain available from sequential on Living Device Bus electives remain available from structure on Living Device.",
     labPath: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"],
     bossId: "sf.path-synth",
