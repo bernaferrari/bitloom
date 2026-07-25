@@ -476,7 +476,15 @@ const PT: Record<string, string> = {
   "AMO add — GO=AMO∧LOCK atomic RMW owns line · Living Device": "AMO add — GO=AMO∧LOCK RMW atomico dono da linha · Dispositivo Vivo",
   "IPI — IRQ=SEND∧TGT interrupt other hart · Living Device": "IPI — IRQ=SEND∧TGT interrompe outro hart · Dispositivo Vivo",
   "TLB shootdown — IPI=SF∧REMOTE other harts drop TLB · Living Device": "Shootdown TLB — IPI=SF∧REMOTE outros harts dropam TLB · Dispositivo Vivo",
-  "Watchdog — RST=TMO∧EN bite resets stuck core · Living Device": "Watchdog — RST=TMO∧EN bite reseta core travado · Dispositivo Vivo"
+  "Watchdog — RST=TMO∧EN bite resets stuck core · Living Device": "Watchdog — RST=TMO∧EN bite reseta core travado · Dispositivo Vivo",
+  "POR — RST_N=VOK∧DLY rails up then release · Living Device": "POR — RST_N=VOK∧DLY rails ok depois release · Dispositivo Vivo",
+  "Brownout — TRIP=VLOW∧EN voltage under floor · Living Device": "Brownout — TRIP=VLOW∧EN tensao sob o piso · Dispositivo Vivo",
+  "Sync reset — SYNC follows ASYNC through two-flop path · Living Device": "Reset sync — SYNC segue ASYNC pelo caminho two-flop · Dispositivo Vivo",
+  "PLL lock — USE=LOCK∧EN clock safe to switch · Living Device": "Lock PLL — USE=LOCK∧EN clock seguro para trocar · Dispositivo Vivo",
+  "Scan enable — CHAIN=SE∧SHIFT flops become shift path · Living Device": "Scan enable — CHAIN=SE∧SHIFT flops viram caminho de shift · Dispositivo Vivo",
+  "JTAG TMS — ADV=TMS∧CLK TAP state advances · Living Device": "JTAG TMS — ADV=TMS∧CLK estado TAP avanca · Dispositivo Vivo",
+  "Noise margin — OK=VIN∧VIH input above high floor · Living Device": "Noise margin — OK=VIN∧VIH input acima do piso high · Dispositivo Vivo",
+  "Termination — MATCH=EN∧LINE Z0 matched, no reflect · Living Device": "Terminacao — MATCH=EN∧LINE Z0 casado, sem reflect · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

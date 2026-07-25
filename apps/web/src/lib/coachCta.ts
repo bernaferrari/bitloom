@@ -362,6 +362,14 @@ const EN: Record<string, string> = {
   "sf.ipi": "Build inter-processor IRQ · Living Device",
   "sf.tlb-sh": "Build TLB shootdown · Living Device",
   "sf.wdt": "Build watchdog bite · Living Device",
+  "sf.por": "Build power-on reset · Living Device",
+  "sf.bod": "Build brownout trip · Living Device",
+  "sf.sync-r": "Build sync reset release · Living Device",
+  "sf.pll-lk": "Build PLL lock gate · Living Device",
+  "sf.scan-e": "Build scan-chain enable · Living Device",
+  "sf.jtag-t": "Build JTAG TMS advance · Living Device",
+  "sf.noise-m": "Build noise-margin OK · Living Device",
+  "sf.term": "Build line termination · Living Device",
 
 };
 
@@ -726,6 +734,14 @@ const PT: Record<string, string> = {
   "sf.ipi": "Monte IRQ inter-processor · Dispositivo Vivo",
   "sf.tlb-sh": "Monte shootdown de TLB · Dispositivo Vivo",
   "sf.wdt": "Monte bite de watchdog · Dispositivo Vivo",
+  "sf.por": "Monte power-on reset · Dispositivo Vivo",
+  "sf.bod": "Monte trip de brownout · Dispositivo Vivo",
+  "sf.sync-r": "Monte release de reset sync · Dispositivo Vivo",
+  "sf.pll-lk": "Monte gate de lock PLL · Dispositivo Vivo",
+  "sf.scan-e": "Monte enable de scan-chain · Dispositivo Vivo",
+  "sf.jtag-t": "Monte advance JTAG TMS · Dispositivo Vivo",
+  "sf.noise-m": "Monte OK de noise-margin · Dispositivo Vivo",
+  "sf.term": "Monte terminacao de linha · Dispositivo Vivo",
 
 };
 
@@ -1107,6 +1123,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.ipi": "Inter-processor IRQ",
   "sf.tlb-sh": "TLB shootdown IPI",
   "sf.wdt": "Watchdog bite reset",
+  "sf.por": "Power-on reset release",
+  "sf.bod": "Brownout detector trip",
+  "sf.sync-r": "Synchronized reset release",
+  "sf.pll-lk": "PLL lock before use",
+  "sf.scan-e": "Scan-chain enable",
+  "sf.jtag-t": "JTAG TMS advance",
+  "sf.noise-m": "Noise margin high OK",
+  "sf.term": "Line termination match",
 
 };
 
@@ -1471,6 +1495,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.ipi": "IRQ inter-processor",
   "sf.tlb-sh": "IPI de shootdown TLB",
   "sf.wdt": "Reset bite de watchdog",
+  "sf.por": "Release de power-on reset",
+  "sf.bod": "Trip de detector brownout",
+  "sf.sync-r": "Release de reset sincronizado",
+  "sf.pll-lk": "Lock PLL antes de usar",
+  "sf.scan-e": "Enable de scan-chain",
+  "sf.jtag-t": "Advance JTAG TMS",
+  "sf.noise-m": "OK de noise margin high",
+  "sf.term": "Match de terminacao de linha",
 
 };
 

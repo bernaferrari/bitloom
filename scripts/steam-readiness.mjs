@@ -1037,6 +1037,7 @@ try {
     "apps/web/src/lib/livingTagWayRasFenceZContract.test.ts",
     "apps/web/src/lib/livingMshrCohereSfenceGfreeContract.test.ts",
     "apps/web/src/lib/livingDramSocWdtContract.test.ts",
+    "apps/web/src/lib/livingPorDftNoiseTermContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

@@ -767,6 +767,18 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["bus_discipline"];
     case "sf.wdt":
       return ["debug_kit"];
+
+    case "sf.por":
+    case "sf.sync-r":
+    case "sf.pll-lk":
+      return ["ring_master"];
+    case "sf.bod":
+    case "sf.noise-m":
+    case "sf.term":
+      return ["layer_walker"];
+    case "sf.scan-e":
+    case "sf.jtag-t":
+      return ["debug_kit"];
 default:
       return [];
   }

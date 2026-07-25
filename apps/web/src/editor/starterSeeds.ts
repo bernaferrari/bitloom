@@ -1391,6 +1391,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "por") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VOK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DLY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RST_N" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("POR — RST_N=VOK∧DLY rails up then release · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "bod") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VLOW" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TRIP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Brownout — TRIP=VLOW∧EN voltage under floor · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sync-r") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ASYNC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SYNC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Sync reset — SYNC follows ASYNC through two-flop path · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pll-lk") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LOCK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "USE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PLL lock — USE=LOCK∧EN clock safe to switch · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "scan-e") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SHIFT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CHAIN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Scan enable — CHAIN=SE∧SHIFT flops become shift path · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "jtag-t") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TMS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ADV" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("JTAG TMS — ADV=TMS∧CLK TAP state advances · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "noise-m") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VIH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Noise margin — OK=VIN∧VIH input above high floor · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "term") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LINE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MATCH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Termination — MATCH=EN∧LINE Z0 matched, no reflect · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

@@ -3583,5 +3583,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.por") {
+    return {
+      title: "Power-on reset release",
+      missionId,
+      goal: "RST_N = VOK AND DLY",
+      place: "Wait for clean power before run · Living Device",
+      truth: "Brownout can re-assert reset · Living Device",
+      blurb: "Law: POR — wait for clean power before run on Living Device.",
+    };
+  }
+  if (missionId === "sf.bod") {
+    return {
+      title: "Brownout detector trip",
+      missionId,
+      goal: "TRIP = VLOW AND EN",
+      place: "Catch collapsing rails · Living Device",
+      truth: "TRIP still gates clocks/resets · Living Device",
+      blurb: "Law: Brownout — catch collapsing rails on Living Device.",
+    };
+  }
+  if (missionId === "sf.sync-r") {
+    return {
+      title: "Synchronized reset release",
+      missionId,
+      goal: "SYNC = ASYNC AND CLK",
+      place: "Assert async, release clean · Living Device",
+      truth: "Two-flop paths clean the edge · Living Device",
+      blurb: "Law: Sync reset — assert async, release clean on Living Device.",
+    };
+  }
+  if (missionId === "sf.pll-lk") {
+    return {
+      title: "PLL lock before use",
+      missionId,
+      goal: "USE = LOCK AND EN",
+      place: "Do not ride an unlocked clock · Living Device",
+      truth: "Unlock forces fallback clocks · Living Device",
+      blurb: "Law: PLL lock — do not ride an unlocked clock on Living Device.",
+    };
+  }
+  if (missionId === "sf.scan-e") {
+    return {
+      title: "Scan-chain enable",
+      missionId,
+      goal: "CHAIN = SE AND SHIFT",
+      place: "Flops become a shift register · Living Device",
+      truth: "Mission mode needs SE=0 · Living Device",
+      blurb: "Law: Scan enable — flops become a shift register on Living Device.",
+    };
+  }
+  if (missionId === "sf.jtag-t") {
+    return {
+      title: "JTAG TMS advance",
+      missionId,
+      goal: "ADV = TMS AND CLK",
+      place: "Steer the TAP on each TCK · Living Device",
+      truth: "TRST still force-resets the TAP · Living Device",
+      blurb: "Law: JTAG TMS — steer the TAP on each TCK on Living Device.",
+    };
+  }
+  if (missionId === "sf.noise-m") {
+    return {
+      title: "Noise margin high OK",
+      missionId,
+      goal: "OK = VIN AND VIH",
+      place: "Stay out of the forbidden band · Living Device",
+      truth: "VOL/VIL still set the low side · Living Device",
+      blurb: "Law: Noise margin — stay out of the forbidden band on Living Device.",
+    };
+  }
+  if (missionId === "sf.term") {
+    return {
+      title: "Line termination match",
+      missionId,
+      goal: "MATCH = EN AND LINE",
+      place: "Match the line, kill echoes · Living Device",
+      truth: "Stubs still reflect without it · Living Device",
+      blurb: "Law: Termination — match the line, kill echoes on Living Device.",
+    };
+  }
+
   return null;
 }

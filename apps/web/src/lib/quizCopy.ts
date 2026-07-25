@@ -4056,7 +4056,15 @@ const PT: Record<string, string> = {
   "path.amo_add": "AMO no Dispositivo Vivo: AMO∧LOCK. Nomeie grant exclusive de RMW.",
   "path.ipi": "IPI no Dispositivo Vivo: SEND∧TGT. Nomeie interrupt cross-hart.",
   "path.tlb_sh": "Shootdown TLB no Dispositivo Vivo: SF∧REMOTE. Nomeie IPI de invalidate remoto.",
-  "path.wdt": "Watchdog no Dispositivo Vivo: TMO∧EN. Nomeie reset bite de core travado."
+  "path.wdt": "Watchdog no Dispositivo Vivo: TMO∧EN. Nomeie reset bite de core travado.",
+  "path.por": "POR no Dispositivo Vivo: VOK∧DLY. Nomeie release de reset com energia limpa.",
+  "path.bod": "Brownout no Dispositivo Vivo: VLOW∧EN. Nomeie trip de subtensao.",
+  "path.sync_r": "Reset sync no Dispositivo Vivo: ASYNC∧CLK. Nomeie caminho de release limpo.",
+  "path.pll_lk": "Lock PLL no Dispositivo Vivo: LOCK∧EN. Nomeie uso seguro de clock derivado.",
+  "path.scan_e": "Scan enable no Dispositivo Vivo: SE∧SHIFT. Nomeie costura DFT de shift-chain.",
+  "path.jtag_t": "JTAG TMS no Dispositivo Vivo: TMS∧CLK. Nomeie advance de estado TAP.",
+  "path.noise_m": "Noise margin no Dispositivo Vivo: VIN∧VIH. Nomeie regiao high valida.",
+  "path.term": "Terminacao no Dispositivo Vivo: EN∧LINE. Nomeie match Z0 sem reflect."
 };
 
 

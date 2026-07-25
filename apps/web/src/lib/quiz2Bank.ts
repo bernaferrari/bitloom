@@ -7358,7 +7358,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.bank_cf",
     prompt: "Bank conflict on Living Device: A∧B. Name same-bank serialize stall.",
@@ -7366,7 +7366,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.row_hit",
     prompt: "Row hit on Living Device: OPEN∧MATCH. Name open-page reuse.",
@@ -7374,7 +7374,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.refresh",
     prompt: "Refresh on Living Device: TMO∧IDLE. Name leak charge top-up.",
@@ -7382,7 +7382,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.ecc_cor",
     prompt: "ECC fix on Living Device: ERR∧SGL. Name single-bit correct path.",
@@ -7390,7 +7390,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.amo_add",
     prompt: "AMO on Living Device: AMO∧LOCK. Name exclusive RMW grant.",
@@ -7398,7 +7398,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.ipi",
     prompt: "IPI on Living Device: SEND∧TGT. Name cross-hart interrupt.",
@@ -7406,7 +7406,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.tlb_sh",
     prompt: "TLB shootdown on Living Device: SF∧REMOTE. Name remote invalidate IPI.",
@@ -7414,11 +7414,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.wdt",
     prompt: "Watchdog on Living Device: TMO∧EN. Name bite reset of stuck core.",
     keyPhrases: ["watchdog", "reset", "timeout", "enable", "pet", "stuck", "timer"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.por",
+    prompt: "POR on Living Device: VOK∧DLY. Name clean-power reset release.",
+    keyPhrases: ["por", "power on", "reset", "rail", "delay", "release", "voltage"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.bod",
+    prompt: "Brownout on Living Device: VLOW∧EN. Name under-voltage trip.",
+    keyPhrases: ["brownout", "voltage", "trip", "supply", "droop", "protect", "detector"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.sync_r",
+    prompt: "Sync reset on Living Device: ASYNC∧CLK. Name clean release path.",
+    keyPhrases: ["sync reset", "async", "release", "synchronizer", "metastability", "flop", "clock"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.pll_lk",
+    prompt: "PLL lock on Living Device: LOCK∧EN. Name safe derived-clock use.",
+    keyPhrases: ["pll", "lock", "clock", "enable", "switch", "frequency", "phase"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.scan_e",
+    prompt: "Scan enable on Living Device: SE∧SHIFT. Name DFT shift-chain stitch.",
+    keyPhrases: ["scan", "dft", "shift", "enable", "chain", "test", "flop"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.jtag_t",
+    prompt: "JTAG TMS on Living Device: TMS∧CLK. Name TAP state advance.",
+    keyPhrases: ["jtag", "tms", "tap", "tck", "state", "boundary", "scan"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.noise_m",
+    prompt: "Noise margin on Living Device: VIN∧VIH. Name valid high region.",
+    keyPhrases: ["noise margin", "vih", "threshold", "valid", "levels", "input", "high"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.term",
+    prompt: "Termination on Living Device: EN∧LINE. Name Z0 match no-reflect.",
+    keyPhrases: ["termination", "impedance", "match", "reflect", "line", "z0", "enable"],
     minPhrases: 3,
     difficulty: 2,
   }
