@@ -15833,6 +15833,9 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       <div class="opacity-85" data-free-play-gate2-blurb>
                         {t("rail.freePlayGate2", localeId())}
                       </div>
+                      <div class="mt-0.5 opacity-85" data-free-play-gate2-elective>
+                        {t("living.gate2Elective", localeId())}
+                      </div>
                     </Show>
                     <button
                       type="button"
@@ -16277,6 +16280,12 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   <div class="mt-1 rounded border border-violet-500/30 bg-violet-500/10 px-2 py-1.5" data-path-delayed>
                     <p class="text-[10px] leading-snug text-violet-50/95">
                       {t("rail.pathDelayedReady", localeId())}
+                    </p>
+                    <p class="mt-1 text-[10px] leading-snug text-violet-50/90" data-path-delayed-gate2-tip>
+                      {t("coach.gate2Transfer", localeId())}
+                    </p>
+                    <p class="mt-0.5 text-[9px] leading-snug text-violet-50/80" data-path-delayed-gate2-path>
+                      {t("mission.gate2PathTip", localeId())}
                     </p>
                     <button
                       type="button"

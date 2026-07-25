@@ -1013,6 +1013,20 @@ export function HomePage() {
                     <p class="text-center text-[10px] leading-snug text-muted-foreground" data-home-exam-tip>
                       {t("home.examTip", localeId())}
                     </p>
+                    <p
+                      class="mt-1.5 text-center text-[10px] leading-snug text-violet-100/90"
+                      data-home-gate2-after-cert
+                    >
+                      {t("home.gate2AfterCert", localeId())}
+                    </p>
+                    <a
+                      class="text-center text-[11px] text-violet-200/90 hover:underline"
+                      href="/quiz?mode=path"
+                      aria-label={t("rail.openPathQuiz", localeId())}
+                      data-home-gate2-path-quiz
+                    >
+                      {t("rail.openPathQuiz", localeId())}
+                    </a>
                     <button
                       type="button"
                       class="cs-btn cs-btn--xs mt-1.5 w-full"
@@ -1090,6 +1104,9 @@ export function HomePage() {
                     </span>
                     <span class="mt-0.5 block text-[10px] leading-snug text-muted-foreground" data-home-path-delayed-tip>
                       {t("home.pathDelayedTip", localeId())}
+                    </span>
+                    <span class="mt-0.5 block text-[10px] leading-snug text-violet-100/85" data-home-gate2-path-tip>
+                      {t("mission.gate2PathTip", localeId())}
                     </span>
                     <button
                       type="button"

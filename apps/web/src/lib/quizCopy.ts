@@ -3654,7 +3654,10 @@ const PT: Record<string, string> = {
   "path.onehot_illegal": "Códigos one-hot ilegais no Dispositivo Vivo: por que uma FSM deve definir comportamento para multi-hot ou all-zero, e o que falha se não definir?",
   "path.async_gray": "Contadores Gray assíncronos no Dispositivo Vivo: por que Gray reduz glitches multi-bit em cruzamentos de domínio assíncronos versus binário?",
   "path.fence_order": "Fence / ordenação de memória no Dispositivo Vivo: o que um fence força sobre loads/stores anteriores antes de ops posteriores ficarem visíveis, e por que cores relaxed precisam disso?",
-  "path.latch_infer": "Inferência de latch no Dispositivo Vivo: que if/case incompleto em HDL combo cria latch, e por que isso costuma ser bug num bloco combo puro?"
+  "path.latch_infer": "Inferência de latch no Dispositivo Vivo: que if/case incompleto em HDL combo cria latch, e por que isso costuma ser bug num bloco combo puro?",
+  "path.multicycle_cpi": "CPI multicycle no Dispositivo Vivo: por que o CPI médio pode passar de 1 mesmo sem hazards, e o que um passo longo de memória custa?",
+  "path.isa_vs_micro": "ISA vs microarquitetura no Dispositivo Vivo: o que a ISA promete ao software, e o que dois cores podem mudar por baixo sem quebrar binários?",
+  "path.clk_skew_budget": "Orçamento de skew de clock no Dispositivo Vivo: como skew útil aperta ou relaxa setup num caminho, e que risco de hold aparece?"
 };
 
 export function quizPromptCopy(

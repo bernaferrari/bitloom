@@ -672,6 +672,32 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 2,
   },
 
+
+  {
+    domainId: "computer_org",
+    bankId: "path.multicycle_cpi",
+    prompt: "Multicycle CPI on Living Device: why can average CPI exceed 1 even without hazards, and what does a long memory step cost?",
+    keyPhrases: ["multicycle", "cpi", "memory", "step", "average", "cycle"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.isa_vs_micro",
+    prompt: "ISA vs microarchitecture on Living Device: what does the ISA promise to software, and what may two cores change underneath without breaking binaries?",
+    keyPhrases: ["isa", "microarchitecture", "software", "binary", "promise", "implement"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.clk_skew_budget",
+    prompt: "Clock skew budget on Living Device: how does useful skew tighten or relax setup on a path, and what hold risk appears?",
+    keyPhrases: ["skew", "setup", "hold", "clock", "budget", "path"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+
 ];
 
 

@@ -96,6 +96,14 @@ export function QuizPage() {
                   ? t("quiz.modeDelayedBlurb", localeId())
                   : t("quiz.modePracticeBlurb", localeId())}
             </div>
+            <Show when={mode() === "path"}>
+              <div class="mt-1.5 font-650 text-violet-100/95 opacity-95" data-quiz-gate2-path-tip>
+                {t("mission.gate2PathTip", localeId())}
+              </div>
+              <div class="mt-1 opacity-90" data-quiz-gate2-coach-tip>
+                {t("coach.gate2Transfer", localeId())}
+              </div>
+            </Show>
           <A href="/#support" class="cs-btn cs-btn--xs mt-1.5 inline-flex" data-quiz-mode-support-faq>
             {t("quiz.modeSupport", localeId())}
           </A>

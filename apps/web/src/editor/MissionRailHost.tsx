@@ -122,6 +122,9 @@ export function MissionRailHost(props: HostProps) {
                 <p class="mt-1 text-[10px] leading-snug text-muted-foreground/90" data-free-play-gate2-blurb>
                   {t("rail.freePlayGate2", localeId())}
                 </p>
+                <p class="mt-1 text-[10px] leading-snug text-muted-foreground/90" data-free-play-gate2-elective>
+                  {t("living.gate2Elective", localeId())}
+                </p>
               </Show>
               <button
                 type="button"
