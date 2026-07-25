@@ -605,6 +605,7 @@ const tests = [
   "src/lib/stageNarrativePunctuationContract.test.ts",
   "src/lib/stageNarrativeGate2CatalogContract.test.ts",
   "src/lib/deltaSigmaMicrocodePathContract.test.ts",
+  "src/lib/fsmSoftlockUiPathContract.test.ts",
   "src/lib/microarchPathDepthContract.test.ts",
   "src/lib/oooPathStoreFaqContract.test.ts",
   "src/lib/ilpSimdAtomicPathFaqContract.test.ts",

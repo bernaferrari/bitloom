@@ -214,7 +214,7 @@ import { missionCopy,
 } from "../lib/missionCopy";
 import { componentCopy } from "../lib/componentCopy";
 import { applyLocalBackup, collectLocalBackup, parseBackupJson } from "../lib/localBackup";
-import { resetLocalProgress } from "../lib/softlockRecovery";
+import { resetLocalProgress, SOFTLOCK_STRANGER_TIP, SOFTLOCK_STRANGER_LAW } from "../lib/softlockRecovery";
 import { defaultDeckMode, persistDeckMode, applyDeckMode, persistDeckMode } from "../lib/deckDetect";
 import { defaultMuteSimSound } from "../lib/muteDefault";
 import { applyUiScale, persistUiScale, readUiScale } from "../lib/uiScale";
@@ -9890,6 +9890,12 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 </div>
                 <div class="opacity-85" data-settings-softlock-tip-blurb>
                   {t("settings.softlockTipBlurb", localeId())}
+                </div>
+                <div class="opacity-80" data-settings-softlock-stranger-tip data-softlock-stranger-tip>
+                  {SOFTLOCK_STRANGER_TIP}
+                </div>
+                <div class="opacity-75" data-settings-softlock-stranger-law data-softlock-stranger-law>
+                  {SOFTLOCK_STRANGER_LAW}
                 </div>
                 <button
                   type="button"

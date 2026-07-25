@@ -3857,7 +3857,19 @@ const PT: Record<string, string> = {
   "path.aocv_pocv": "AOCV / POCV no Dispositivo Vivo: como modelos advanced/parametric on-chip variation deratam delay de path além de OCV flat, e por que CRPR ainda importa?",
   "path.cascode_gain": "Gain de cascode no Dispositivo Vivo: como empilhar um device common-gate sobe impedância/gain de saída, e que headroom de swing isso custa?",
   "path.parasitic_delay_cv": "Delay parasitário / CV/I no Dispositivo Vivo: como capacitância de difusão e self-loading adicionam delay além do effort delay de logical effort, e o que FO4 ainda esconde?",
-  "path.logic_bist_xmask": "Logic BIST / compactors X-tolerant no Dispositivo Vivo: como geração de padrões + compactação on-chip testam lógica sem enorme memória de vetores ATE, e que estados X ainda estragam signatures?"
+  "path.logic_bist_xmask": "Logic BIST / compactors X-tolerant no Dispositivo Vivo: como geração de padrões + compactação on-chip testam lógica sem enorme memória de vetores ATE, e que estados X ainda estragam signatures?",
+  "path.fsm_state_minimize": "Minimização de estados FSM no Dispositivo Vivo: quando dois estados são equivalentes, e o que fundi-los faz com o tamanho da lógica next-state/output?",
+  "path.fsm_unreachable": "Estados FSM inalcançáveis no Dispositivo Vivo: como você prova que um estado não pode ser entrado a partir do reset, e por que ainda defini-lo ajuda recovery seguro?",
+  "path.fsm_output_registered": "Saídas FSM registradas no Dispositivo Vivo: por que registrar saídas Mealy pode remover glitches combo ao custo de um ciclo de latência?",
+  "path.fsm_two_always": "Estilo two-always de FSM no Dispositivo Vivo: o que vai no always sequencial versus o always combo next-state/output, e que bug os mistura?",
+  "path.eye_diagram_jitter": "Eye diagram / orçamento de jitter no Dispositivo Vivo: o que um eye aberto mostra sobre margem de ruído/jitter, e como um jitter budget apertado fecha o eye?",
+  "path.spread_spectrum_clock": "Clock spread-spectrum no Dispositivo Vivo: como modular a frequência do clock baixa EMI de pico, e que margem de timing ainda consome?",
+  "path.hold_fix_buffer": "Hold fixing com buffers no Dispositivo Vivo: por que delay intencional num path curto corrige hold sem ajudar setup, e que check min-delay confirma?",
+  "path.otp_efuse": "OTP / eFuse no Dispositivo Vivo: o que fuses one-time programmable guardam (keys, config), e por que proteção de readout ainda importa após programar?",
+  "path.slew_rate_unity_gain": "Slew rate / unity-gain bandwidth no Dispositivo Vivo: como slew large-signal difere de GBW small-signal, e qual limita uma borda rápida numa carga?",
+  "path.comparator_offset_hyst": "Offset / histerese de comparator no Dispositivo Vivo: como offset referred à entrada desloca o trip point, e por que histerese para chatter em bordas lentas?",
+  "path.trace_cache_perceptron": "Trace cache / preditor perceptron no Dispositivo Vivo: o que um trace cache guarda além de basic blocks, e como um perceptron usa históricos mais longos que um counter simples?",
+  "path.retention_galloping": "Testes de memória retention / galloping no Dispositivo Vivo: o que uma pausa de retention checa para leakage, e o que um padrão galloping estressa em decoders de endereço?"
 };
 
 export function quizPromptCopy(

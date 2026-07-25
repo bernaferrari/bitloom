@@ -33,7 +33,7 @@ import { STARTERS } from "../lib/starters";
 import { livingLabForMission } from "../lib/domainLivingLabs";
 import { seedForMissionId } from "../lib/missionSeed";
 import { applyLocalBackup, collectLocalBackup, parseBackupJson } from "../lib/localBackup";
-import { resetLocalProgress } from "../lib/softlockRecovery";
+import { resetLocalProgress, SOFTLOCK_STRANGER_TIP, SOFTLOCK_STRANGER_LAW } from "../lib/softlockRecovery";
 
 
 function weekCopy(w: { week: number; title: string; focus: string; hours: number }, locale: LocaleId) {
@@ -1367,6 +1367,12 @@ export function HomePage() {
           <h2 class="text-sm font-650 tracking-tight text-muted-foreground">{t("home.backupTitle", localeId())}</h2>
           <p class="mt-1 max-w-xl text-[12px] text-muted-foreground">
             {t("home.backupBlurb", localeId())}</p>
+          <p class="mt-2 max-w-xl text-[11px] leading-snug text-muted-foreground" data-home-softlock-stranger-tip data-softlock-stranger-tip>
+            {SOFTLOCK_STRANGER_TIP}
+          </p>
+          <p class="mt-1 max-w-xl text-[11px] leading-snug text-muted-foreground/90" data-home-softlock-stranger-law data-softlock-stranger-law>
+            {SOFTLOCK_STRANGER_LAW}
+          </p>
           <p class="mt-2 max-w-xl text-[11px] leading-snug text-muted-foreground" data-cloud-disclaimer data-home-cloud-disclaimer>
             {t("settings.cloud", localeId())}
           </p>
