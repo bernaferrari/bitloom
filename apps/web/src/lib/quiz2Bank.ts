@@ -802,6 +802,40 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 3,
   },
 
+
+  {
+    domainId: "cmos",
+    bankId: "path.miller_cap",
+    prompt: "Miller capacitance on Living Device: why gate-drain C multiplies under voltage gain and slows a CMOS inverter edge.",
+    keyPhrases: ["miller", "capacitance", "gain", "gate-drain", "slow", "inverter"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.synchronous_discipline",
+    prompt: "Synchronous discipline on Living Device: what single clock edge assumption lets us ignore most analog hazards between flops?",
+    keyPhrases: ["synchronous", "clock", "edge", "flop", "hazard", "analog"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.elastic_buffer",
+    prompt: "Elastic buffer on Living Device: how ready/valid decoupling absorbs burstiness without dropping beats when average rates match.",
+    keyPhrases: ["elastic", "buffer", "ready", "valid", "burst", "rate"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.blocking_vs_nba",
+    prompt: "Blocking vs nonblocking on Living Device: when does = vs <= in RTL sim create race X that synthesis will not show?",
+    keyPhrases: ["blocking", "nonblocking", "race", "sim", "synthesis", "rtl"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+
 ];
 
 

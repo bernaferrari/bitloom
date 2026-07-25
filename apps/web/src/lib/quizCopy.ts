@@ -3669,7 +3669,11 @@ const PT: Record<string, string> = {
   "path.priority_case": "Case prioritário no Dispositivo Vivo: como casex/casez ou if-else prioritário codifica don't-cares, e que risco de X-pessimism resta na sim.",
   "path.fsm_encoding_area": "Área/velocidade de encoding de FSM no Dispositivo Vivo: troque one-hot vs binário para tamanho de lógica next-state versus flops.",
   "path.generate_for_loop": "Generate for-loop no Dispositivo Vivo: o que deve ficar constante entre iterações ao carimbar N bit-slices idênticos, e o que quebra a parametrização?",
-  "path.fsm_reset_safe": "FSM reset-safe no Dispositivo Vivo: por que a liberação de reset async deve ser sincronizada, e que risco de estado ilegal resta se next-state ignora a recuperação de reset?"
+  "path.fsm_reset_safe": "FSM reset-safe no Dispositivo Vivo: por que a liberação de reset async deve ser sincronizada, e que risco de estado ilegal resta se next-state ignora a recuperação de reset?",
+  "path.miller_cap": "Capacitância Miller no Dispositivo Vivo: por que C gate-drain multiplica sob ganho de tensão e atrasa a borda de um inversor CMOS.",
+  "path.synchronous_discipline": "Disciplina síncrona no Dispositivo Vivo: que hipótese de uma única borda de clock deixa ignorar a maioria dos hazards analógicos entre flops?",
+  "path.elastic_buffer": "Buffer elástico no Dispositivo Vivo: como o desacoplamento ready/valid absorve rajadas sem dropar beats quando as taxas médias batem.",
+  "path.blocking_vs_nba": "Blocking vs nonblocking no Dispositivo Vivo: quando = vs <= na sim RTL cria race X que a síntese não mostra?"
 };
 
 export function quizPromptCopy(
