@@ -3869,7 +3869,19 @@ const PT: Record<string, string> = {
   "path.slew_rate_unity_gain": "Slew rate / unity-gain bandwidth no Dispositivo Vivo: como slew large-signal difere de GBW small-signal, e qual limita uma borda rápida numa carga?",
   "path.comparator_offset_hyst": "Offset / histerese de comparator no Dispositivo Vivo: como offset referred à entrada desloca o trip point, e por que histerese para chatter em bordas lentas?",
   "path.trace_cache_perceptron": "Trace cache / preditor perceptron no Dispositivo Vivo: o que um trace cache guarda além de basic blocks, e como um perceptron usa históricos mais longos que um counter simples?",
-  "path.retention_galloping": "Testes de memória retention / galloping no Dispositivo Vivo: o que uma pausa de retention checa para leakage, e o que um padrão galloping estressa em decoders de endereço?"
+  "path.retention_galloping": "Testes de memória retention / galloping no Dispositivo Vivo: o que uma pausa de retention checa para leakage, e o que um padrão galloping estressa em decoders de endereço?",
+  "path.pulse_latch": "Pulse latch no Dispositivo Vivo: como um pulso curto de transparência rouba tempo como soft edge, e que risco de hold um pulso largo cria?",
+  "path.pecl_cml": "PECL vs CML no Dispositivo Vivo: como swings emitter-coupled vs current-mode diferem, e quando links de alta velocidade escolhem um em vez de LVDS?",
+  "path.segmented_dac": "DAC segmentado no Dispositivo Vivo: por que MSBs usam fontes thermometer enquanto LSBs ficam binary, e o que isso compra para DNL/glitch?",
+  "path.wilson_folded_cascode": "Wilson mirror / folded cascode no Dispositivo Vivo: o que um Wilson mirror melhora versus um mirror simples, e o que folding compra em swing para um amp cascode?",
+  "path.charge_pump_buck": "Charge pump / buck no Dispositivo Vivo: como capacitores ou indutores comutados fazem rails além do dropout de LDO, e que tradeoffs de ripple/EMI permanecem?",
+  "path.hci_pbti_aging": "Aging HCI / PBTI no Dispositivo Vivo: nomeie um mecanismo hot-carrier ou bias-temperature e como ele desloca Vth/mobility ao longo da lifetime?",
+  "path.cram_sefi": "CRAM / SEFI no Dispositivo Vivo: como upsets de configuration RAM viram single-event functional interrupts em FPGAs, e o que scrubbing ainda perde?",
+  "path.checkerboard_ndetect": "Checkerboard / N-detect no Dispositivo Vivo: o que um padrão checkerboard pega em coupling, e por que ATPG N-detect melhora cobertura de defeitos além de single detect?",
+  "path.fsm_hybrid_encoding": "Encoding híbrido de FSM no Dispositivo Vivo: quando um híbrido nearly-one-hot ou gray-ish vence pure binary ou pure one-hot em area×speed?",
+  "path.dll_clock_mesh": "DLL / clock mesh no Dispositivo Vivo: como um delay-locked loop faz deskew versus um PLL, e o que um híbrido mesh/H-tree faz para skew em dies grandes?",
+  "path.buffer_tree_hold": "Hold fixing com buffer tree no Dispositivo Vivo: como buffer trees dimensionadas equilibram fanout para max-delay enquanto delay cells intencionais fecham min-delay?",
+  "path.cmrr_kickback": "CMRR / kickback no Dispositivo Vivo: como common-mode rejection ajuda receivers diferenciais, e o que kickback de comparator injeta num net quieto?"
 };
 
 export function quizPromptCopy(

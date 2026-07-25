@@ -224,6 +224,7 @@ import { defaultPerfMode } from "../lib/perfDefault";
 import { pulseHaptic } from "../lib/haptics";
 import { queueSteamUnlock, emptyStuck, noteMissionCheckFail, stuckThreshold, type StuckState } from "../lib/steamBridge";
 import {
+  FIRST_HOUR_SOFTLOCK_TIP,
   CODE_AND_SOLUTION,
   PLA_SOP_SOLUTION,
   ADD2_SOLUTION,
@@ -10512,6 +10513,13 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   <span class="cs-toast-kicker">{t("coach.firstHourRescue", localeId())}</span>
                   <span class="cs-toast-title">{t("coach.boardEmpty", localeId())}</span>
                   <span class="cs-toast-next">{t("coach.placeSeed", localeId())}</span>
+                </div>
+                <div
+                  class="rounded border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[9px] leading-snug"
+                  data-seed-rescue-softlock-tip
+                  data-first-hour-softlock-tip
+                >
+                  {FIRST_HOUR_SOFTLOCK_TIP}
                 </div>
                 <Show when={notTipSnap()}>
                   <div
