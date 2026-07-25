@@ -890,6 +890,19 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.pass-n":
     case "sf.weak-0":
       return ["cmos_opened"];
+
+    case "sf.ld-use":
+    case "sf.fwd-m":
+    case "sf.iq-fl":
+    case "sf.lsq-o":
+      return ["hazard_sense"];
+    case "sf.br-mis":
+    case "sf.btb-ms":
+      return ["branch_steerer"];
+    case "sf.rob-rt":
+      return ["core_runner"];
+    case "sf.d-en":
+      return ["fsm_pulse"];
 default:
       return [];
   }

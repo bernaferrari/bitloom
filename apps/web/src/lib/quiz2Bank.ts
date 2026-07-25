@@ -7934,7 +7934,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.bus_h",
     prompt: "Bus hold on Living Device: KE∧Z. Name float-only keeper retain.",
@@ -7942,7 +7942,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.noise_l",
     prompt: "Noise low on Living Device: VIN∧VIL. Name valid low region.",
@@ -7950,7 +7950,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.uart_tx",
     prompt: "UART TX on Living Device: EN∧BIT. Name framed bit drive.",
@@ -7958,7 +7958,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.i2c_sp",
     prompt: "I2C stop on Living Device: SCL∧SDAR. Name SDA-rise stop.",
@@ -7966,7 +7966,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.spi_mi",
     prompt: "SPI MISO on Living Device: SCK∧BIT. Name clocked slave sample.",
@@ -7974,7 +7974,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.ge2",
     prompt: "GE on Living Device: A∨¬B. Name one-bit greater-or-equal.",
@@ -7982,7 +7982,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.pass_n",
     prompt: "nMOS pass on Living Device: EN∧D. Name enabled strong-0 path.",
@@ -7990,11 +7990,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.weak_0",
     prompt: "Weak-0 on Living Device: PD∧Z. Name float-only pull-down low.",
     keyPhrases: ["weak", "pull-down", "float", "z", "bus hold", "open drain", "level"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.ld_use",
+    prompt: "Load-use on Living Device: LOAD∧USE. Name interlock stall fire.",
+    keyPhrases: ["load use", "stall", "hazard", "pipeline", "forward", "bubble", "dependence"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.fwd_m",
+    prompt: "Fwd MEM on Living Device: MATCH∧M_WB. Name MEM/WB bypass enable.",
+    keyPhrases: ["forward", "bypass", "mem", "wb", "match", "pipeline", "hazard"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.br_mis",
+    prompt: "Branch mis on Living Device: PRED⊕ACT. Name direction disagreement.",
+    keyPhrases: ["mispredict", "branch", "predict", "xor", "flush", "pipeline", "direction"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.btb_ms",
+    prompt: "BTB miss on Living Device: BR∧NH. Name no-target branch miss.",
+    keyPhrases: ["btb", "miss", "branch", "target", "hit", "predict", "fetch"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.rob_rt",
+    prompt: "ROB retire on Living Device: HEAD∧DONE. Name oldest-commit fire.",
+    keyPhrases: ["rob", "retire", "head", "done", "in order", "commit", "exception"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.iq_fl",
+    prompt: "IQ full on Living Device: DISP∧FULL. Name dispatch backpressure.",
+    keyPhrases: ["issue queue", "full", "dispatch", "stall", "backpressure", "uop", "scheduler"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.lsq_o",
+    prompt: "LSQ order on Living Device: YOUNG∧OLDER. Name age-ordered wait.",
+    keyPhrases: ["lsq", "load store", "order", "alias", "young", "older", "forward"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.d_en",
+    prompt: "D enable on Living Device: EN∧D. Name load-enable next-state gate.",
+    keyPhrases: ["d flip flop", "enable", "clock gate", "hold", "register", "load", "next state"],
     minPhrases: 3,
     difficulty: 2,
   }

@@ -548,7 +548,15 @@ const PT: Record<string, string> = {
   "SPI MISO — MISO=SCK∧BIT slave returns bit on edge · Living Device": "SPI MISO — MISO=SCK∧BIT slave devolve bit na borda · Dispositivo Vivo",
   "GE2 — GE=A∨¬B one-bit greater-or-equal · Living Device": "GE2 — GE=A∨¬B greater-or-equal de um bit · Dispositivo Vivo",
   "nMOS pass — Y=EN∧D strong-0 path when enabled · Living Device": "Pass nMOS — Y=EN∧D caminho strong-0 quando enabled · Dispositivo Vivo",
-  "Weak-0 — L=PD∧Z pull-down only while floating · Living Device": "Weak-0 — L=PD∧Z pull-down so enquanto floating · Dispositivo Vivo"
+  "Weak-0 — L=PD∧Z pull-down only while floating · Living Device": "Weak-0 — L=PD∧Z pull-down so enquanto floating · Dispositivo Vivo",
+  "Load-use — STALL=LOAD∧USE next instr needs the load · Living Device": "Load-use — STALL=LOAD∧USE proxima instr precisa do load · Dispositivo Vivo",
+  "Fwd MEM — FWD=MATCH∧M_WB MEM/WB has the value · Living Device": "Fwd MEM — FWD=MATCH∧M_WB MEM/WB tem o valor · Dispositivo Vivo",
+  "Branch mis — MIS=PRED⊕ACT prediction disagreed · Living Device": "Branch mis — MIS=PRED⊕ACT predicao discordou · Dispositivo Vivo",
+  "BTB miss — MISS=BR∧NH branch with no-hit · Living Device": "BTB miss — MISS=BR∧NH branch sem hit · Dispositivo Vivo",
+  "ROB retire — RET=HEAD∧DONE oldest finished commits · Living Device": "ROB retire — RET=HEAD∧DONE o mais antigo pronto commit · Dispositivo Vivo",
+  "IQ full — BLOCK=DISP∧FULL cannot dispatch · Living Device": "IQ full — BLOCK=DISP∧FULL nao pode despachar · Dispositivo Vivo",
+  "LSQ order — WAIT=YOUNG∧OLDER younger load waits store · Living Device": "LSQ order — WAIT=YOUNG∧OLDER load jovem espera store · Dispositivo Vivo",
+  "D enable — Qnext=EN∧D gated data into the flop · Living Device": "D enable — Qnext=EN∧D dados gateados no flop · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

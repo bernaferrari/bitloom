@@ -2270,6 +2270,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "ld-use") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LOAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "USE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Load-use — STALL=LOAD∧USE next instr needs the load · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fwd-m") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MATCH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "M_WB" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FWD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Fwd MEM — FWD=MATCH∧M_WB MEM/WB has the value · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "br-mis") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PRED" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ACT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MIS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Branch mis — MIS=PRED⊕ACT prediction disagreed · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "btb-ms") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MISS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BTB miss — MISS=BR∧NH branch with no-hit · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rob-rt") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HEAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DONE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RET" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ROB retire — RET=HEAD∧DONE oldest finished commits · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "iq-fl") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DISP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FULL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BLOCK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("IQ full — BLOCK=DISP∧FULL cannot dispatch · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lsq-o") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "YOUNG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OLDER" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WAIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LSQ order — WAIT=YOUNG∧OLDER younger load waits store · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "d-en") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "D" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Qnext" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("D enable — Qnext=EN∧D gated data into the flop · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

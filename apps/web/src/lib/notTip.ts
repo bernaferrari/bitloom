@@ -4312,5 +4312,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.ld-use") {
+    return {
+      title: "Load-use stall fire",
+      missionId,
+      goal: "STALL = LOAD AND USE",
+      place: "The next instr cannot eat the load yet · Living Device",
+      truth: "Bubble inserts one cycle · Living Device",
+      blurb: "Law: Load-use — the next instr cannot eat the load yet on Living Device.",
+    };
+  }
+  if (missionId === "sf.fwd-m") {
+    return {
+      title: "Forward from MEM/WB",
+      missionId,
+      goal: "FWD = MATCH AND M_WB",
+      place: "Steal the value before it retires · Living Device",
+      truth: "EX/EX still wins priority · Living Device",
+      blurb: "Law: Fwd MEM — steal the value before it retires on Living Device.",
+    };
+  }
+  if (missionId === "sf.br-mis") {
+    return {
+      title: "Branch mispredict XOR",
+      missionId,
+      goal: "MIS = PRED XOR ACT",
+      place: "Prediction and reality disagree · Living Device",
+      truth: "Flush still kills the shadow path · Living Device",
+      blurb: "Law: Branch mis — prediction and reality disagree on Living Device.",
+    };
+  }
+  if (missionId === "sf.btb-ms") {
+    return {
+      title: "BTB miss on branch",
+      missionId,
+      goal: "MISS = BR AND NH",
+      place: "No remembered target for this branch · Living Device",
+      truth: "Allocate-on-taken still fills · Living Device",
+      blurb: "Law: BTB miss — no remembered target for this branch on Living Device.",
+    };
+  }
+  if (missionId === "sf.rob-rt") {
+    return {
+      title: "ROB head retire",
+      missionId,
+      goal: "RET = HEAD AND DONE",
+      place: "Oldest finished leaves the window · Living Device",
+      truth: "Exceptions still block DONE · Living Device",
+      blurb: "Law: ROB retire — oldest finished leaves the window on Living Device.",
+    };
+  }
+  if (missionId === "sf.iq-fl") {
+    return {
+      title: "Issue queue full",
+      missionId,
+      goal: "BLOCK = DISP AND FULL",
+      place: "Nowhere to put the next uop · Living Device",
+      truth: "Backpressure stalls rename · Living Device",
+      blurb: "Law: IQ full — nowhere to put the next uop on Living Device.",
+    };
+  }
+  if (missionId === "sf.lsq-o") {
+    return {
+      title: "LSQ age order wait",
+      missionId,
+      goal: "WAIT = YOUNG AND OLDER",
+      place: "Younger traffic respects older stores · Living Device",
+      truth: "Forwarding can still win · Living Device",
+      blurb: "Law: LSQ order — younger traffic respects older stores on Living Device.",
+    };
+  }
+  if (missionId === "sf.d-en") {
+    return {
+      title: "Enabled D next-state",
+      missionId,
+      goal: "Qnext = EN AND D",
+      place: "Only load when the enable says so · Living Device",
+      truth: "Mux-hold is the other style · Living Device",
+      blurb: "Law: D enable — only load when the enable says so on Living Device.",
+    };
+  }
+
   return null;
 }

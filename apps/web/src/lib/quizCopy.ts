@@ -4128,7 +4128,15 @@ const PT: Record<string, string> = {
   "path.spi_mi": "SPI MISO no Dispositivo Vivo: SCK∧BIT. Nomeie sample clocked do slave.",
   "path.ge2": "GE no Dispositivo Vivo: A∨¬B. Nomeie greater-or-equal de um bit.",
   "path.pass_n": "Pass nMOS no Dispositivo Vivo: EN∧D. Nomeie path strong-0 enabled.",
-  "path.weak_0": "Weak-0 no Dispositivo Vivo: PD∧Z. Nomeie low de pull-down so em float."
+  "path.weak_0": "Weak-0 no Dispositivo Vivo: PD∧Z. Nomeie low de pull-down so em float.",
+  "path.ld_use": "Load-use no Dispositivo Vivo: LOAD∧USE. Nomeie fire de stall de interlock.",
+  "path.fwd_m": "Fwd MEM no Dispositivo Vivo: MATCH∧M_WB. Nomeie enable de bypass MEM/WB.",
+  "path.br_mis": "Branch mis no Dispositivo Vivo: PRED⊕ACT. Nomeie discordancia de direcao.",
+  "path.btb_ms": "BTB miss no Dispositivo Vivo: BR∧NH. Nomeie miss de branch sem alvo.",
+  "path.rob_rt": "ROB retire no Dispositivo Vivo: HEAD∧DONE. Nomeie fire de commit do mais antigo.",
+  "path.iq_fl": "IQ full no Dispositivo Vivo: DISP∧FULL. Nomeie backpressure de dispatch.",
+  "path.lsq_o": "LSQ order no Dispositivo Vivo: YOUNG∧OLDER. Nomeie wait ordenado por idade.",
+  "path.d_en": "D enable no Dispositivo Vivo: EN∧D. Nomeie gate de next-state com load-enable."
 };
 
 

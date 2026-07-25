@@ -434,6 +434,14 @@ const EN: Record<string, string> = {
   "sf.ge2": "Build one-bit ≥ · Living Device",
   "sf.pass-n": "Build nMOS pass · Living Device",
   "sf.weak-0": "Build weak-0 pull-down · Living Device",
+  "sf.ld-use": "Build load-use stall · Living Device",
+  "sf.fwd-m": "Build MEM/WB forward · Living Device",
+  "sf.br-mis": "Build branch mispredict · Living Device",
+  "sf.btb-ms": "Build BTB miss · Living Device",
+  "sf.rob-rt": "Build ROB retire · Living Device",
+  "sf.iq-fl": "Build IQ full block · Living Device",
+  "sf.lsq-o": "Build LSQ age wait · Living Device",
+  "sf.d-en": "Build D-FF enable · Living Device",
 
 };
 
@@ -870,6 +878,14 @@ const PT: Record<string, string> = {
   "sf.ge2": "Monte ≥ de um bit · Dispositivo Vivo",
   "sf.pass-n": "Monte pass nMOS · Dispositivo Vivo",
   "sf.weak-0": "Monte pull-down weak-0 · Dispositivo Vivo",
+  "sf.ld-use": "Monte stall load-use · Dispositivo Vivo",
+  "sf.fwd-m": "Monte forward MEM/WB · Dispositivo Vivo",
+  "sf.br-mis": "Monte mispredict de branch · Dispositivo Vivo",
+  "sf.btb-ms": "Monte miss de BTB · Dispositivo Vivo",
+  "sf.rob-rt": "Monte retire de ROB · Dispositivo Vivo",
+  "sf.iq-fl": "Monte block IQ full · Dispositivo Vivo",
+  "sf.lsq-o": "Monte wait de idade LSQ · Dispositivo Vivo",
+  "sf.d-en": "Monte enable de D-FF · Dispositivo Vivo",
 
 };
 
@@ -1323,6 +1339,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.ge2": "One-bit greater-or-equal",
   "sf.pass-n": "nMOS pass enable",
   "sf.weak-0": "Weak-0 pull-down float",
+  "sf.ld-use": "Load-use stall fire",
+  "sf.fwd-m": "Forward from MEM/WB",
+  "sf.br-mis": "Branch mispredict XOR",
+  "sf.btb-ms": "BTB miss on branch",
+  "sf.rob-rt": "ROB head retire",
+  "sf.iq-fl": "Issue queue full",
+  "sf.lsq-o": "LSQ age order wait",
+  "sf.d-en": "Enabled D next-state",
 
 };
 
@@ -1759,6 +1783,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.ge2": "Greater-or-equal de um bit",
   "sf.pass-n": "Enable de pass nMOS",
   "sf.weak-0": "Pull-down weak-0 em float",
+  "sf.ld-use": "Fire de stall load-use",
+  "sf.fwd-m": "Forward de MEM/WB",
+  "sf.br-mis": "XOR de mispredict de branch",
+  "sf.btb-ms": "Miss de BTB em branch",
+  "sf.rob-rt": "Retire de head ROB",
+  "sf.iq-fl": "Issue queue full",
+  "sf.lsq-o": "Wait de ordem de idade LSQ",
+  "sf.d-en": "Next-state D com enable",
 
 };
 
