@@ -7102,7 +7102,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.ahb_rdy",
     prompt: "AHB done on Living Device: HSEL∧HREADY. Name wait-state stretch.",
@@ -7110,7 +7110,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.can_arb",
     prompt: "CAN arb on Living Device: WIN=XNOR(TX,BUS). Name dominant win rule.",
@@ -7118,7 +7118,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.dma_req",
     prompt: "DMA run on Living Device: REQ∧GRANT. Name CPU stall while DMA owns bus.",
@@ -7126,7 +7126,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.tim_irq",
     prompt: "Timer IRQ on Living Device: MATCH∧IE. Name mtimecmp pending clear.",
@@ -7134,7 +7134,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.ecall",
     prompt: "ECALL on Living Device: OP∧U. Name mtvec handler vectoring.",
@@ -7142,7 +7142,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.mtvec_b",
     prompt: "MTVEC on Living Device: BASE∧TRAP. Name direct vs vectored mode.",
@@ -7150,7 +7150,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.or_red",
     prompt: "OR-reduce on Living Device: ANY=A0∨A1. Name zero-detect dual.",
@@ -7158,11 +7158,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.full_sub",
     prompt: "Full sub on Living Device: D=A⊕B⊕Bin. Name Bout borrow chain.",
     keyPhrases: ["full subtract", "borrow", "difference", "xor", "bin", "bout", "adder"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.qspi_cs",
+    prompt: "QSPI CS on Living Device: ACTIVE=¬CSn∧CMD. Name multi-IO CS share.",
+    keyPhrases: ["qspi", "cs", "flash", "command", "select", "spi", "active"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.i2s_lr",
+    prompt: "I2S LR on Living Device: L/R from LRCK∧V. Name BCLK bit clock role.",
+    keyPhrases: ["i2s", "lrck", "left", "right", "audio", "valid", "channel"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.uart_sp",
+    prompt: "UART stop on Living Device: LAST∧RX. Name framing error on low stop.",
+    keyPhrases: ["uart", "stop", "framing", "rx", "last", "idle", "error"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.wfi_wt",
+    prompt: "WFI on Living Device: WAKE=WFI∧IRQ. Name MIE still gating wake.",
+    keyPhrases: ["wfi", "wake", "irq", "sleep", "interrupt", "wait", "mie"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.cause_c",
+    prompt: "Cause INT on Living Device: IRQ∧TRAP. Name interrupt vs exception.",
+    keyPhrases: ["mcause", "interrupt", "exception", "trap", "cause", "vector", "irq"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.mip_bit",
+    prompt: "MIP fire on Living Device: PEND∧EN. Name mip meets mie bit.",
+    keyPhrases: ["mip", "mie", "pending", "enable", "interrupt", "latch", "fire"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.and_red",
+    prompt: "AND-reduce on Living Device: ALL=A0∧A1. Name mask all-ones check.",
+    keyPhrases: ["and-reduce", "all", "fold", "tree", "bus", "ones", "mask"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.pwm_dy",
+    prompt: "PWM duty on Living Device: HI=DUTY∧¬CNT. Name count-below-duty window.",
+    keyPhrases: ["pwm", "duty", "counter", "compare", "high", "period", "setpoint"],
     minPhrases: 3,
     difficulty: 2,
   }

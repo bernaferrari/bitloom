@@ -3259,5 +3259,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.qspi-cs") {
+    return {
+      title: "QSPI chip-select active",
+      missionId,
+      goal: "ACTIVE = NOT CSn AND CMD",
+      place: "Selected command window · Living Device",
+      truth: "Multi-IO still shares CS · Living Device",
+      blurb: "Law: QSPI CS — selected command window on Living Device.",
+    };
+  }
+  if (missionId === "sf.i2s-lr") {
+    return {
+      title: "I2S left/right strobe",
+      missionId,
+      goal: "AND VALID with LRCK and NOT LRCK",
+      place: "Channel strobes from LRCK · Living Device",
+      truth: "BCLK still clocks bits · Living Device",
+      blurb: "Law: I2S LR — channel strobes from LRCK on Living Device.",
+    };
+  }
+  if (missionId === "sf.uart-sp") {
+    return {
+      title: "UART stop check",
+      missionId,
+      goal: "STOP = LAST AND RX",
+      place: "End high or frame error · Living Device",
+      truth: "Framing errors flag bad stop · Living Device",
+      blurb: "Law: UART stop — end high or frame error on Living Device.",
+    };
+  }
+  if (missionId === "sf.wfi-wt") {
+    return {
+      title: "WFI wake on IRQ",
+      missionId,
+      goal: "WAKE = WFI AND IRQ",
+      place: "Sleep until IRQ · Living Device",
+      truth: "MIE still gates the IRQ · Living Device",
+      blurb: "Law: WFI — sleep until IRQ on Living Device.",
+    };
+  }
+  if (missionId === "sf.cause-c") {
+    return {
+      title: "Cause interrupt bit",
+      missionId,
+      goal: "INT = IRQ AND TRAP",
+      place: "Interrupt vs exception class · Living Device",
+      truth: "Vectored mtvec uses it · Living Device",
+      blurb: "Law: Cause INT — interrupt vs exception class on Living Device.",
+    };
+  }
+  if (missionId === "sf.mip-bit") {
+    return {
+      title: "MIP pending enable",
+      missionId,
+      goal: "FIRE = PEND AND EN",
+      place: "Pending meets enable · Living Device",
+      truth: "Global MIE still ANDs · Living Device",
+      blurb: "Law: MIP fire — pending meets enable on Living Device.",
+    };
+  }
+  if (missionId === "sf.and-red") {
+    return {
+      title: "AND-reduction all",
+      missionId,
+      goal: "ALL = A0 AND A1",
+      place: "Every lane must agree high · Living Device",
+      truth: "Mask checks still use it · Living Device",
+      blurb: "Law: AND-reduce — every lane must agree high on Living Device.",
+    };
+  }
+  if (missionId === "sf.pwm-dy") {
+    return {
+      title: "PWM duty compare",
+      missionId,
+      goal: "HI = DUTY AND NOT CNT",
+      place: "High until count catches duty · Living Device",
+      truth: "Wider counters still compare · Living Device",
+      blurb: "Law: PWM duty — high until count catches duty on Living Device.",
+    };
+  }
+
   return null;
 }

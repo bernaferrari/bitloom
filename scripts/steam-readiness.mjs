@@ -1033,6 +1033,7 @@ try {
     "apps/web/src/lib/livingNocSpiJohnsonCmosCsrContract.test.ts",
     "apps/web/src/lib/livingMretMieBusSraMesiContract.test.ts",
     "apps/web/src/lib/livingAhbCanDmaTrapReduceContract.test.ts",
+    "apps/web/src/lib/livingQspiI2sWfiReduceContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

@@ -1001,6 +1001,104 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "qspi-cs") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CSn" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CMD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ACTIVE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("QSPI CS — ACTIVE=¬CSn∧CMD selected command phase · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "i2s-lr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LRCK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 160 }, { label: "L" });
+    placeComponent(binding, "C-LED", { x: 640, y: 280 }, { label: "R" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("I2S LR — L=¬LRCK∧V, R=LRCK∧V channel strobes · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "uart-sp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RX" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LAST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STOP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("UART stop — STOP=LAST∧RX line high after data · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wfi-wt") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WFI" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IRQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("WFI wake — WAKE=WFI∧IRQ leave wait-for-interrupt · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cause-c") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IRQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TRAP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "INT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Cause INT — INT=IRQ∧TRAP interrupt bit in cause · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mip-bit") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PEND" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FIRE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MIP fire — FIRE=PEND∧EN pending meets enable · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "and-red") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "A1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AND-reduce — ALL=A0∧A1 all-ones detect · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pwm-dy") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CNT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DUTY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HI" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PWM duty — HI=DUTY∧¬CNT (high while count below duty) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

@@ -330,6 +330,14 @@ const EN: Record<string, string> = {
   "sf.mtvec-b": "Build MTVEC base · Living Device",
   "sf.or-red": "Build OR-reduce · Living Device",
   "sf.full-sub": "Build full subtractor · Living Device",
+  "sf.qspi-cs": "Build QSPI CS active · Living Device",
+  "sf.i2s-lr": "Build I2S LR strobe · Living Device",
+  "sf.uart-sp": "Build UART stop check · Living Device",
+  "sf.wfi-wt": "Build WFI wake · Living Device",
+  "sf.cause-c": "Build cause INT bit · Living Device",
+  "sf.mip-bit": "Build MIP fire · Living Device",
+  "sf.and-red": "Build AND-reduce · Living Device",
+  "sf.pwm-dy": "Build PWM duty compare · Living Device",
 
 };
 
@@ -662,6 +670,14 @@ const PT: Record<string, string> = {
   "sf.mtvec-b": "Monte base MTVEC · Dispositivo Vivo",
   "sf.or-red": "Monte OR-reduce · Dispositivo Vivo",
   "sf.full-sub": "Monte full subtractor · Dispositivo Vivo",
+  "sf.qspi-cs": "Monte CS ativo QSPI · Dispositivo Vivo",
+  "sf.i2s-lr": "Monte strobe LR I2S · Dispositivo Vivo",
+  "sf.uart-sp": "Monte check stop UART · Dispositivo Vivo",
+  "sf.wfi-wt": "Monte wake WFI · Dispositivo Vivo",
+  "sf.cause-c": "Monte bit INT de cause · Dispositivo Vivo",
+  "sf.mip-bit": "Monte fire MIP · Dispositivo Vivo",
+  "sf.and-red": "Monte AND-reduce · Dispositivo Vivo",
+  "sf.pwm-dy": "Monte compare de duty PWM · Dispositivo Vivo",
 
 };
 
@@ -1011,6 +1027,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.mtvec-b": "MTVEC base select",
   "sf.or-red": "OR-reduction any",
   "sf.full-sub": "Full subtractor",
+  "sf.qspi-cs": "QSPI chip-select active",
+  "sf.i2s-lr": "I2S left/right strobe",
+  "sf.uart-sp": "UART stop check",
+  "sf.wfi-wt": "WFI wake on IRQ",
+  "sf.cause-c": "Cause interrupt bit",
+  "sf.mip-bit": "MIP pending enable",
+  "sf.and-red": "AND-reduction all",
+  "sf.pwm-dy": "PWM duty compare",
 
 };
 
@@ -1343,6 +1367,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.mtvec-b": "Select de base MTVEC",
   "sf.or-red": "OR-reducao any",
   "sf.full-sub": "Full subtractor",
+  "sf.qspi-cs": "CS ativo QSPI",
+  "sf.i2s-lr": "Strobe left/right I2S",
+  "sf.uart-sp": "Check stop UART",
+  "sf.wfi-wt": "Wake WFI no IRQ",
+  "sf.cause-c": "Bit interrupt de cause",
+  "sf.mip-bit": "Enable de pending MIP",
+  "sf.and-red": "AND-reducao all",
+  "sf.pwm-dy": "Compare de duty PWM",
 
 };
 

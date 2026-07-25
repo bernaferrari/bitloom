@@ -713,6 +713,19 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["both_agree"];
     case "sf.full-sub":
       return ["adder_chain"];
+
+    case "sf.qspi-cs":
+    case "sf.i2s-lr":
+      return ["handshake_pro"];
+    case "sf.uart-sp":
+    case "sf.pwm-dy":
+      return ["uart_shifter"];
+    case "sf.wfi-wt":
+    case "sf.cause-c":
+    case "sf.mip-bit":
+      return ["datapath_cartographer"];
+    case "sf.and-red":
+      return ["both_agree"];
 default:
       return [];
   }

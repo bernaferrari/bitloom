@@ -444,7 +444,15 @@ const PT: Record<string, string> = {
   "ECALL — TRAP=OP∧U environment call from U-mode · Living Device": "ECALL — TRAP=OP∧U environment call de U-mode · Dispositivo Vivo",
   "MTVEC — TVEC=BASE∧TRAP vector base on trap · Living Device": "MTVEC — TVEC=BASE∧TRAP base do vetor no trap · Dispositivo Vivo",
   "OR-reduce — ANY=A0∨A1 nonzero detect · Living Device": "OR-reduce — ANY=A0∨A1 detect nonzero · Dispositivo Vivo",
-  "Full sub — D=A⊕B⊕Bin, Bout borrow out · Living Device": "Full sub — D=A⊕B⊕Bin, Bout borrow out · Dispositivo Vivo"
+  "Full sub — D=A⊕B⊕Bin, Bout borrow out · Living Device": "Full sub — D=A⊕B⊕Bin, Bout borrow out · Dispositivo Vivo",
+  "QSPI CS — ACTIVE=¬CSn∧CMD selected command phase · Living Device": "CS QSPI — ACTIVE=¬CSn∧CMD fase de comando selecionada · Dispositivo Vivo",
+  "I2S LR — L=¬LRCK∧V, R=LRCK∧V channel strobes · Living Device": "LR I2S — L=¬LRCK∧V, R=LRCK∧V strobes de canal · Dispositivo Vivo",
+  "UART stop — STOP=LAST∧RX line high after data · Living Device": "Stop UART — STOP=LAST∧RX linha high apos data · Dispositivo Vivo",
+  "WFI wake — WAKE=WFI∧IRQ leave wait-for-interrupt · Living Device": "Wake WFI — WAKE=WFI∧IRQ sai de wait-for-interrupt · Dispositivo Vivo",
+  "Cause INT — INT=IRQ∧TRAP interrupt bit in cause · Living Device": "Cause INT — INT=IRQ∧TRAP bit interrupt em cause · Dispositivo Vivo",
+  "MIP fire — FIRE=PEND∧EN pending meets enable · Living Device": "Fire MIP — FIRE=PEND∧EN pending encontra enable · Dispositivo Vivo",
+  "AND-reduce — ALL=A0∧A1 all-ones detect · Living Device": "AND-reduce — ALL=A0∧A1 detect all-ones · Dispositivo Vivo",
+  "PWM duty — HI=DUTY∧¬CNT (high while count below duty) · Living Device": "Duty PWM — HI=DUTY∧¬CNT (high enquanto contagem abaixo do duty) · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

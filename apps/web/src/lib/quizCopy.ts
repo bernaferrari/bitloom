@@ -4024,7 +4024,15 @@ const PT: Record<string, string> = {
   "path.ecall": "ECALL no Dispositivo Vivo: OP∧U. Nomeie vetoracao de handler mtvec.",
   "path.mtvec_b": "MTVEC no Dispositivo Vivo: BASE∧TRAP. Nomeie modo direct vs vectored.",
   "path.or_red": "OR-reduce no Dispositivo Vivo: ANY=A0∨A1. Nomeie dual de zero-detect.",
-  "path.full_sub": "Full sub no Dispositivo Vivo: D=A⊕B⊕Bin. Nomeie cadeia de borrow Bout."
+  "path.full_sub": "Full sub no Dispositivo Vivo: D=A⊕B⊕Bin. Nomeie cadeia de borrow Bout.",
+  "path.qspi_cs": "CS QSPI no Dispositivo Vivo: ACTIVE=¬CSn∧CMD. Nomeie compartilhamento CS multi-IO.",
+  "path.i2s_lr": "LR I2S no Dispositivo Vivo: L/R de LRCK∧V. Nomeie papel do BCLK.",
+  "path.uart_sp": "Stop UART no Dispositivo Vivo: LAST∧RX. Nomeie frame error em stop low.",
+  "path.wfi_wt": "WFI no Dispositivo Vivo: WAKE=WFI∧IRQ. Nomeie MIE ainda portando wake.",
+  "path.cause_c": "Cause INT no Dispositivo Vivo: IRQ∧TRAP. Nomeie interrupt vs exception.",
+  "path.mip_bit": "Fire MIP no Dispositivo Vivo: PEND∧EN. Nomeie mip encontra bit mie.",
+  "path.and_red": "AND-reduce no Dispositivo Vivo: ALL=A0∧A1. Nomeie check de mask all-ones.",
+  "path.pwm_dy": "Duty PWM no Dispositivo Vivo: HI=DUTY∧¬CNT. Nomeie janela contagem abaixo do duty."
 };
 
 
