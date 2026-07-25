@@ -4197,7 +4197,23 @@ const PT: Record<string, string> = {
   "path.droop_fivr_detect": "Droop / FIVR detect no Dispositivo Vivo: como sensores on-die pegam emergências de voltage, e o que adaptive clocking ainda faz antes de um hard crash?",
   "path.rowhammer_trr_mte": "Rowhammer TRR / MTE no Dispositivo Vivo: como target row refresh mitiga hammering, e o que memory tagging ainda adiciona para segurança espacial?",
   "path.cheri_capabilities": "Capabilities CHERI no Dispositivo Vivo: como capabilities com bounds substituem pointers inteiros, e o que compartmentalization ainda precisa da ABI?",
-  "path.dpa_fault_glitch": "DPA / fault glitch no Dispositivo Vivo: como power traces e glitches de clock/voltage extraem segredos, e o que constant-time mais sensores ainda endurece?"
+  "path.dpa_fault_glitch": "DPA / fault glitch no Dispositivo Vivo: como power traces e glitches de clock/voltage extraem segredos, e o que constant-time mais sensores ainda endurece?",
+  "path.jtag_idcode_bypass": "JTAG IDCODE / BYPASS no Dispositivo Vivo: que instruções mandatórias todo TAP deve implementar, e como BYPASS ainda mantém a chain com um bit de largura?",
+  "path.jtag_sample_intest": "JTAG SAMPLE / INTEST no Dispositivo Vivo: como SAMPLE/PRELOAD tira snapshot dos pinos sem perturbar a função, e o que INTEST ainda testa dentro do package?",
+  "path.jtag_clamp_highz": "JTAG CLAMP / HIGHZ no Dispositivo Vivo: quando CLAMP segura valores de pino durante EXTEST dos vizinhos, e o que HIGHZ ainda arrisca em barramentos compartilhados?",
+  "path.mbist_bisr_repair": "Reparo MBIST BISR no Dispositivo Vivo: como built-in self-repair desvia spares após falhas march, e o que fuse/soft repair ainda distingue?",
+  "path.prpg_edt_compress": "Compressão PRPG / EDT no Dispositivo Vivo: como geradores de padrão pseudo-aleatório mais EDT cortam canais do tester, e o que X-control ainda protege nas signatures?",
+  "path.transition_path_atpg": "ATPG transition / path-delay no Dispositivo Vivo: como launch-on-capture mira paths lentos, e o que padrões stuck-at ainda perdem?",
+  "path.bridge_cell_aware": "Fault bridge / cell-aware no Dispositivo Vivo: como bridges wired-AND/OR diferem de stuck-at, e o que ATPG cell-aware ainda precisa dos models de library?",
+  "path.iddq_quiescent": "Teste IDDQ quiescent no Dispositivo Vivo: como corrente de supply elevada marca defeitos em CMOS, e o que o scaling de leakage ainda limita na utilidade do IDDQ?",
+  "path.sdpd_pocv": "SDPD / POCV no Dispositivo Vivo: como derates por estágio ou estatísticos refinam OCV, e o que a profundidade do path ainda muda na tabela?",
+  "path.si_crosstalk_delta": "Delta-delay SI crosstalk no Dispositivo Vivo: como switching de aggressor rouba budget de delay da vítima, e o que espaçamento/blindagem ainda restaura de margem?",
+  "path.signal_em_via_array": "Signal EM / via array no Dispositivo Vivo: por que densidade de corrente AC ainda limita lifetime em nets de sinal, e o que multiplicidade de vias compra?",
+  "path.double_pattern_fill": "Double patterning / density fill no Dispositivo Vivo: como litografia multi-pattern e dummy fill batem densidade de DRC, e o que fill de coupling ainda adiciona?",
+  "path.antenna_diode_cdm": "Diodo antenna / CDM no Dispositivo Vivo: como diodos drenam carga de plasma durante a fab, e que eventos do modelo charged-device ainda ameaçam packages?",
+  "path.hbm_mm_esd": "Modelos ESD HBM / MM no Dispositivo Vivo: como pulses human-body vs machine-model diferem, e que estratégia de clamp ainda cobre ambos?",
+  "path.spef_rc_ir_drop": "SPEF / RC / IR drop no Dispositivo Vivo: como parasitics extraídos alimentam STA e análise de rail, e o que IR estático vs dinâmico ainda distingue?",
+  "path.em_signoff_black_wire": "Signoff EM / black-wire no Dispositivo Vivo: quando signoff de signal EM bloqueia tapeout, e que exceções black-wire ainda precisam de review explícito do owner?"
 };
 
 export function quizPromptCopy(
