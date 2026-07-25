@@ -6910,7 +6910,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.gray_bin",
     prompt: "Gray→bin on Living Device: B1=G1, B0=G1⊕G0. Name FIFO convert use.",
@@ -6918,7 +6918,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.sll2",
     prompt: "SLL on Living Device: zero-fill left shift. Name address << use.",
@@ -6926,7 +6926,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.srl2",
     prompt: "SRL on Living Device: zero-fill right shift. Name SRL vs SRA.",
@@ -6934,7 +6934,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.wb_sel3",
     prompt: "WB sel3 on Living Device: ALU/MEM/PC+4 mux. Name JAL link path.",
@@ -6942,7 +6942,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.pred_t",
     prompt: "Pred T on Living Device: BR∧HIST. Name mispredict flush hook.",
@@ -6950,7 +6950,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.btb_hit",
     prompt: "BTB hit on Living Device: TAG_EQ∧V. Name PC+4 fallthrough on miss.",
@@ -6958,7 +6958,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.ecc_par",
     prompt: "Parity ECC on Living Device: ERR=D⊕P. Name single-bit coverage limit.",
@@ -6966,11 +6966,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.pte_v",
     prompt: "PTE V/R on Living Device: OK=V∧R. Name page-fault when low.",
     keyPhrases: ["pte", "valid", "readable", "page fault", "permission", "leaf", "walk"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.noc_route",
+    prompt: "NoC route on Living Device: GO=MATCH∧V. Name credit free after turn.",
+    keyPhrases: ["noc", "route", "match", "flit", "valid", "destination", "credit"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.spi_fire",
+    prompt: "SPI shift on Living Device: ¬CSn∧SCK. Name multi-slave SCK share.",
+    keyPhrases: ["spi", "cs", "sck", "shift", "select", "slave", "serial"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.johnson3",
+    prompt: "Johnson ring on Living Device: N0=¬Q1,N1=Q0. Name twisted feedback cycle.",
+    keyPhrases: ["johnson", "ring", "twisted", "feedback", "counter", "decode", "state"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.series_n",
+    prompt: "Series nMOS on Living Device: PD=A∧B. Name NAND stack slowdown.",
+    keyPhrases: ["series", "nmos", "pull-down", "nand", "stack", "conduct", "pmos"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.clk_gate",
+    prompt: "Clock gate on Living Device: GCLK=CLK∧EN. Name glitch risk vs latch EN.",
+    keyPhrases: ["clock gate", "enable", "power", "glitch", "and", "latch", "gclk"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "cmos",
+    bankId: "path.retain_en",
+    prompt: "Retention on Living Device: HOLD=SAVE∧VRET. Name sleep rail keep.",
+    keyPhrases: ["retention", "save", "sleep", "vret", "hold", "balloon", "power"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.schmitt_t",
+    prompt: "Schmitt on Living Device: OUT=IN∧HI. Name hysteresis clean edge.",
+    keyPhrases: ["schmitt", "hysteresis", "threshold", "noise", "clean", "button", "edge"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.csr_we",
+    prompt: "CSR write on Living Device: WOK=CSR∧WE. Name privileged side-effect trap.",
+    keyPhrases: ["csr", "write", "enable", "opcode", "privilege", "side effect", "trap"],
     minPhrases: 3,
     difficulty: 2,
   }

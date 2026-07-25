@@ -306,6 +306,14 @@ const EN: Record<string, string> = {
   "sf.btb-hit": "Build BTB hit · Living Device",
   "sf.ecc-par": "Build parity ECC check · Living Device",
   "sf.pte-v": "Build PTE valid/read · Living Device",
+  "sf.noc-route": "Build NoC route match · Living Device",
+  "sf.spi-fire": "Build SPI selected shift · Living Device",
+  "sf.johnson3": "Build Johnson ring · Living Device",
+  "sf.series-n": "Build series nMOS PD · Living Device",
+  "sf.clk-gate": "Build AND clock gate · Living Device",
+  "sf.retain-en": "Build retention hold · Living Device",
+  "sf.schmitt-t": "Build Schmitt clean · Living Device",
+  "sf.csr-we": "Build CSR write enable · Living Device",
 
 };
 
@@ -614,6 +622,14 @@ const PT: Record<string, string> = {
   "sf.btb-hit": "Monte hit de BTB · Dispositivo Vivo",
   "sf.ecc-par": "Monte check ECC de paridade · Dispositivo Vivo",
   "sf.pte-v": "Monte PTE valid/read · Dispositivo Vivo",
+  "sf.noc-route": "Monte match de rota NoC · Dispositivo Vivo",
+  "sf.spi-fire": "Monte shift SPI selecionado · Dispositivo Vivo",
+  "sf.johnson3": "Monte anel Johnson · Dispositivo Vivo",
+  "sf.series-n": "Monte PD series nMOS · Dispositivo Vivo",
+  "sf.clk-gate": "Monte clock gate AND · Dispositivo Vivo",
+  "sf.retain-en": "Monte hold de retention · Dispositivo Vivo",
+  "sf.schmitt-t": "Monte limpeza Schmitt · Dispositivo Vivo",
+  "sf.csr-we": "Monte enable de write CSR · Dispositivo Vivo",
 
 };
 
@@ -939,6 +955,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.btb-hit": "BTB target hit",
   "sf.ecc-par": "Parity ECC check",
   "sf.pte-v": "PTE valid readable",
+  "sf.noc-route": "NoC destination match",
+  "sf.spi-fire": "SPI selected shift",
+  "sf.johnson3": "Johnson ring step",
+  "sf.series-n": "Series nMOS pull-down",
+  "sf.clk-gate": "AND clock gate",
+  "sf.retain-en": "Retention hold enable",
+  "sf.schmitt-t": "Schmitt threshold clean",
+  "sf.csr-we": "CSR write enable",
 
 };
 
@@ -1247,6 +1271,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.btb-hit": "Hit de alvo BTB",
   "sf.ecc-par": "Check ECC de paridade",
   "sf.pte-v": "PTE valid legivel",
+  "sf.noc-route": "Match de destino NoC",
+  "sf.spi-fire": "Shift SPI selecionado",
+  "sf.johnson3": "Passo de anel Johnson",
+  "sf.series-n": "Pull-down series nMOS",
+  "sf.clk-gate": "Clock gate AND",
+  "sf.retain-en": "Enable de hold de retention",
+  "sf.schmitt-t": "Limpeza de limiar Schmitt",
+  "sf.csr-we": "Enable de write CSR",
 
 };
 

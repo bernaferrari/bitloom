@@ -702,6 +702,105 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "noc-route") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MATCH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "V" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("NoC route — GO=MATCH∧V (dest hit with valid flit) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "spi-fire") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CSn" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SCK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SHIFT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SPI fire — SHIFT=¬CSn∧SCK (selected clock edge) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "johnson3") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "Q0" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 240 }, { label: "Q1" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 340 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 660, y: 140 }, { label: "N0" });
+    placeComponent(binding, "C-LED", { x: 660, y: 280 }, { label: "N1" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Johnson — N0=¬Q1, N1=Q0 twisted ring next · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-NOT");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "series-n") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Series nMOS — PD=A∧B (NAND pull-down conducts) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "clk-gate") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CLK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GCLK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Clock gate — GCLK=CLK∧EN (AND gate; prefer EN flop) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "retain-en") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SAVE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VRET" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Retention — HOLD=SAVE∧VRET keep state in sleep · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "schmitt-t") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HI" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OUT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Schmitt — OUT follows clean HI threshold (toy) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "csr-we") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CSR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WOK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CSR write — WOK=CSR∧WE privileged write enable · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

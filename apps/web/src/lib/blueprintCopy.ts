@@ -319,6 +319,15 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.btb-hit": {"prompt": "Hit BTB: o que a tag compara, por que V importa, e como miss ainda cai para PC+4 no Dispositivo Vivo?", "hint": "HIT = TAG_EQ AND V · Dispositivo Vivo."},
   "sf.ecc-par": {"prompt": "ECC de paridade: quando ERR sobe, o que cobertura de 1 bit significa, e por que SECDED ainda precisa de mais bits no Dispositivo Vivo?", "hint": "ERR = D XOR P · Dispositivo Vivo."},
   "sf.pte-v": {"prompt": "PTE V/R: quando OK e low, o que page fault ainda significa, e como bits W/X ainda refinam permissao no Dispositivo Vivo?", "hint": "OK = V AND R · Dispositivo Vivo."},
+  "sf.noc-route": {"prompt": "Rota NoC: o que MATCH compara, por que AND com V, e como creditos ainda liberam o VC no Dispositivo Vivo?", "hint": "GO = MATCH AND V · Dispositivo Vivo."},
+  "sf.spi-fire": {"prompt": "SPI: por que CSn porta o shift, o que bordas SCK fazem, e como multi-slave ainda compartilha SCK/MOSI no Dispositivo Vivo?", "hint": "SHIFT = NOT CSn AND SCK · Dispositivo Vivo."},
+  "sf.johnson3": {"prompt": "Johnson: desenhe o feedback twisted, liste o ciclo de 4 estados, e por que decode ainda ganha de binario no Dispositivo Vivo?", "hint": "N0 = NOT Q1; N1 = Q0 · Dispositivo Vivo."},
+  "sf.series-n": {"prompt": "Series nMOS: quando PD conduz, historia dual de pMOS paralelo, e por que altura de stack ainda atrasa NAND no Dispositivo Vivo?", "hint": "PD = A AND B · Dispositivo Vivo."},
+  "sf.clk-gate": {"prompt": "Clock gate: por que AND e o modelo toy, que risco de glitch resta, e por que flops de enable ainda batem AND cru no Dispositivo Vivo?", "hint": "GCLK = CLK AND EN · Dispositivo Vivo."},
+  "sf.retain-en": {"prompt": "Retention: o que SAVE significa, por que VRET tem que ficar up, e como balloon latches ainda guardam bits no Dispositivo Vivo?", "hint": "HOLD = SAVE AND VRET · Dispositivo Vivo."},
+  "sf.schmitt-t": {"prompt": "Schmitt: o que histerese faz, por que HI importa, e onde botoes ainda preferem entradas Schmitt no Dispositivo Vivo?", "hint": "OUT = IN AND HI · Dispositivo Vivo."},
+  "sf.csr-we": {"prompt": "Write CSR: o que decode CSR significa, por que WE ainda qualifica, e como CSRs com side-effect ainda trapam ops ilegais no Dispositivo Vivo?", "hint": "WOK = CSR AND WE · Dispositivo Vivo."},
+
 
 
 

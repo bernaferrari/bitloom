@@ -672,6 +672,20 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.ecc-par":
     case "sf.pte-v":
       return ["cache_sense"];
+
+    case "sf.noc-route":
+    case "sf.spi-fire":
+      return ["handshake_pro"];
+    case "sf.johnson3":
+      return ["ring_master"];
+    case "sf.series-n":
+    case "sf.clk-gate":
+    case "sf.retain-en":
+      return ["cmos_opened"];
+    case "sf.schmitt-t":
+      return ["bus_discipline"];
+    case "sf.csr-we":
+      return ["datapath_cartographer"];
 default:
       return [];
   }

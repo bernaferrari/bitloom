@@ -420,7 +420,15 @@ const PT: Record<string, string> = {
   "Pred T — PRED=BR∧HIST (taken if history says so) · Living Device": "Pred T — PRED=BR∧HIST (taken se o historico diz) · Dispositivo Vivo",
   "BTB hit — HIT=TAG_EQ∧V predicted target valid · Living Device": "Hit BTB — HIT=TAG_EQ∧V alvo previsto valid · Dispositivo Vivo",
   "ECC parity — ERR=D⊕P single-bit check · Living Device": "Paridade ECC — ERR=D⊕P check de 1 bit · Dispositivo Vivo",
-  "PTE V — OK=V∧R (valid readable leaf) · Living Device": "PTE V — OK=V∧R (leaf valid legivel) · Dispositivo Vivo"
+  "PTE V — OK=V∧R (valid readable leaf) · Living Device": "PTE V — OK=V∧R (leaf valid legivel) · Dispositivo Vivo",
+  "NoC route — GO=MATCH∧V (dest hit with valid flit) · Living Device": "Rota NoC — GO=MATCH∧V (hit de dest com flit valid) · Dispositivo Vivo",
+  "SPI fire — SHIFT=¬CSn∧SCK (selected clock edge) · Living Device": "Fire SPI — SHIFT=¬CSn∧SCK (borda de clock selecionada) · Dispositivo Vivo",
+  "Johnson — N0=¬Q1, N1=Q0 twisted ring next · Living Device": "Johnson — N0=¬Q1, N1=Q0 proximo do anel twisted · Dispositivo Vivo",
+  "Series nMOS — PD=A∧B (NAND pull-down conducts) · Living Device": "Series nMOS — PD=A∧B (pull-down NAND conduz) · Dispositivo Vivo",
+  "Clock gate — GCLK=CLK∧EN (AND gate; prefer EN flop) · Living Device": "Clock gate — GCLK=CLK∧EN (porta AND; prefira flop EN) · Dispositivo Vivo",
+  "Retention — HOLD=SAVE∧VRET keep state in sleep · Living Device": "Retention — HOLD=SAVE∧VRET guarda estado no sleep · Dispositivo Vivo",
+  "Schmitt — OUT follows clean HI threshold (toy) · Living Device": "Schmitt — OUT segue limiar HI limpo (toy) · Dispositivo Vivo",
+  "CSR write — WOK=CSR∧WE privileged write enable · Living Device": "Write CSR — WOK=CSR∧WE enable de write privilegiado · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

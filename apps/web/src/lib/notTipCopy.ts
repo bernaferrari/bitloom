@@ -2150,6 +2150,63 @@ const PT: Record<string, TipFields> = {
     truth: "Fault quando OK e low · Dispositivo Vivo",
     blurb: "Lei: gate PTE — valid e legivel antes de usar no Dispositivo Vivo.",
   },
+  "sf.noc-route": {
+    title: "Match de destino NoC",
+    goal: "GO = MATCH AND V",
+    place: "Faça match antes de virar · Dispositivo Vivo",
+    truth: "Creditos liberam o VC · Dispositivo Vivo",
+    blurb: "Lei: rota NoC — faça match antes de virar no Dispositivo Vivo.",
+  },
+  "sf.spi-fire": {
+    title: "Shift SPI selecionado",
+    goal: "SHIFT = NOT CSn AND SCK",
+    place: "So clocks selecionados · Dispositivo Vivo",
+    truth: "Multi-slave compartilha SCK · Dispositivo Vivo",
+    blurb: "Lei: shift SPI — so clocks selecionados no Dispositivo Vivo.",
+  },
+  "sf.johnson3": {
+    title: "Passo de anel Johnson",
+    goal: "N0 = NOT Q1; N1 = Q0",
+    place: "Inverta o ultimo no primeiro · Dispositivo Vivo",
+    truth: "Codigo denso de contador · Dispositivo Vivo",
+    blurb: "Lei: Johnson — inverta o ultimo estagio no primeiro no Dispositivo Vivo.",
+  },
+  "sf.series-n": {
+    title: "Pull-down series nMOS",
+    goal: "PD = A AND B",
+    place: "Ambos on para sink · Dispositivo Vivo",
+    truth: "Altura de stack NAND atrasa · Dispositivo Vivo",
+    blurb: "Lei: series n — ambos on para sink no Dispositivo Vivo.",
+  },
+  "sf.clk-gate": {
+    title: "Clock gate AND",
+    goal: "GCLK = CLK AND EN",
+    place: "Pare a arvore quando idle · Dispositivo Vivo",
+    truth: "Prefira cells com latch enable · Dispositivo Vivo",
+    blurb: "Lei: clock gate — pare a arvore quando idle no Dispositivo Vivo.",
+  },
+  "sf.retain-en": {
+    title: "Enable de hold de retention",
+    goal: "HOLD = SAVE AND VRET",
+    place: "Guarde bits enquanto logica dorme · Dispositivo Vivo",
+    truth: "VRET tem que ficar up · Dispositivo Vivo",
+    blurb: "Lei: retention — guarde bits enquanto logica dorme no Dispositivo Vivo.",
+  },
+  "sf.schmitt-t": {
+    title: "Limpeza de limiar Schmitt",
+    goal: "OUT = IN AND HI",
+    place: "Histerese limpa a borda · Dispositivo Vivo",
+    truth: "Botoes preferem Schmitt · Dispositivo Vivo",
+    blurb: "Lei: Schmitt — histerese limpa a borda no Dispositivo Vivo.",
+  },
+  "sf.csr-we": {
+    title: "Enable de write CSR",
+    goal: "WOK = CSR AND WE",
+    place: "Decode encontra enable · Dispositivo Vivo",
+    truth: "CSRs com side-effect trapam ops ilegais · Dispositivo Vivo",
+    blurb: "Lei: write CSR — decode encontra enable no Dispositivo Vivo.",
+  },
+
 
 
 

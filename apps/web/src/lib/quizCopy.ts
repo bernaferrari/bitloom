@@ -4000,7 +4000,15 @@ const PT: Record<string, string> = {
   "path.pred_t": "Pred T no Dispositivo Vivo: BR∧HIST. Nomeie gancho de flush em mispredict.",
   "path.btb_hit": "Hit BTB no Dispositivo Vivo: TAG_EQ∧V. Nomeie fallthrough PC+4 no miss.",
   "path.ecc_par": "ECC de paridade no Dispositivo Vivo: ERR=D⊕P. Nomeie limite de cobertura de 1 bit.",
-  "path.pte_v": "PTE V/R no Dispositivo Vivo: OK=V∧R. Nomeie page-fault quando low."
+  "path.pte_v": "PTE V/R no Dispositivo Vivo: OK=V∧R. Nomeie page-fault quando low.",
+  "path.noc_route": "Rota NoC no Dispositivo Vivo: GO=MATCH∧V. Nomeie liberacao de credito apos virar.",
+  "path.spi_fire": "Shift SPI no Dispositivo Vivo: ¬CSn∧SCK. Nomeie compartilhamento SCK multi-slave.",
+  "path.johnson3": "Anel Johnson no Dispositivo Vivo: N0=¬Q1,N1=Q0. Nomeie ciclo de feedback twisted.",
+  "path.series_n": "Series nMOS no Dispositivo Vivo: PD=A∧B. Nomeie atraso de stack NAND.",
+  "path.clk_gate": "Clock gate no Dispositivo Vivo: GCLK=CLK∧EN. Nomeie risco de glitch vs latch EN.",
+  "path.retain_en": "Retention no Dispositivo Vivo: HOLD=SAVE∧VRET. Nomeie keep no rail de sleep.",
+  "path.schmitt_t": "Schmitt no Dispositivo Vivo: OUT=IN∧HI. Nomeie borda limpa por histerese.",
+  "path.csr_we": "Write CSR no Dispositivo Vivo: WOK=CSR∧WE. Nomeie trap de side-effect privilegiado."
 };
 
 

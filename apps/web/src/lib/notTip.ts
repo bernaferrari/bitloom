@@ -3016,5 +3016,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.noc-route") {
+    return {
+      title: "NoC destination match",
+      missionId,
+      goal: "GO = MATCH AND V",
+      place: "Match before you turn · Living Device",
+      truth: "Credits free the VC · Living Device",
+      blurb: "Law: NoC route — match before you turn on Living Device.",
+    };
+  }
+  if (missionId === "sf.spi-fire") {
+    return {
+      title: "SPI selected shift",
+      missionId,
+      goal: "SHIFT = NOT CSn AND SCK",
+      place: "Selected clocks only · Living Device",
+      truth: "Multi-slave shares SCK · Living Device",
+      blurb: "Law: SPI shift — selected clocks only on Living Device.",
+    };
+  }
+  if (missionId === "sf.johnson3") {
+    return {
+      title: "Johnson ring step",
+      missionId,
+      goal: "N0 = NOT Q1; N1 = Q0",
+      place: "Invert last into first · Living Device",
+      truth: "Dense counter code · Living Device",
+      blurb: "Law: Johnson — invert the last stage into the first on Living Device.",
+    };
+  }
+  if (missionId === "sf.series-n") {
+    return {
+      title: "Series nMOS pull-down",
+      missionId,
+      goal: "PD = A AND B",
+      place: "Both on to sink · Living Device",
+      truth: "NAND stack height slows · Living Device",
+      blurb: "Law: Series n — both on to sink on Living Device.",
+    };
+  }
+  if (missionId === "sf.clk-gate") {
+    return {
+      title: "AND clock gate",
+      missionId,
+      goal: "GCLK = CLK AND EN",
+      place: "Stop the tree when idle · Living Device",
+      truth: "Prefer latch enable cells · Living Device",
+      blurb: "Law: Clock gate — stop the tree when idle on Living Device.",
+    };
+  }
+  if (missionId === "sf.retain-en") {
+    return {
+      title: "Retention hold enable",
+      missionId,
+      goal: "HOLD = SAVE AND VRET",
+      place: "Keep bits while logic sleeps · Living Device",
+      truth: "VRET must stay up · Living Device",
+      blurb: "Law: Retention — keep bits while logic sleeps on Living Device.",
+    };
+  }
+  if (missionId === "sf.schmitt-t") {
+    return {
+      title: "Schmitt threshold clean",
+      missionId,
+      goal: "OUT = IN AND HI",
+      place: "Hysteresis cleans the edge · Living Device",
+      truth: "Buttons prefer Schmitt · Living Device",
+      blurb: "Law: Schmitt — hysteresis cleans the edge on Living Device.",
+    };
+  }
+  if (missionId === "sf.csr-we") {
+    return {
+      title: "CSR write enable",
+      missionId,
+      goal: "WOK = CSR AND WE",
+      place: "Decode meets enable · Living Device",
+      truth: "Side-effect CSRs trap illegal ops · Living Device",
+      blurb: "Law: CSR write — decode meets enable on Living Device.",
+    };
+  }
+
   return null;
 }
