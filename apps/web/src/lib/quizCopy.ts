@@ -4229,7 +4229,23 @@ const PT: Record<string, string> = {
   "path.level_shifter_iso": "Level-shifter / célula ISO no Dispositivo Vivo: quando cruzar domínios de voltage precisa de LS vs isolation clamp, e o que float durante power-down ainda arrisca?",
   "path.retention_save_restore": "Retention save/restore no Dispositivo Vivo: como flops balloon/clone guardam estado no power-gate, e que sequência de software ainda envolve isolation?",
   "path.cover_property_hole": "Cover property / hole no Dispositivo Vivo: como diretivas cover provam que um cenário é reachable, e o que coverage holes ainda significam para completeza de verificação?",
-  "path.occ_pll_bypass_test": "OCC / teste PLL bypass no Dispositivo Vivo: como on-chip clock controllers lançam padrões at-speed, e o que bypass ainda faz quando o PLL funcional está unlocked?"
+  "path.occ_pll_bypass_test": "OCC / teste PLL bypass no Dispositivo Vivo: como on-chip clock controllers lançam padrões at-speed, e o que bypass ainda faz quando o PLL funcional está unlocked?",
+  "path.iso26262_fmeda": "ISO 26262 / FMEDA no Dispositivo Vivo: como alvos ASIL impulsionam diagnostic coverage, e o que FMEDA ainda quantifica para faults aleatórios de hardware?",
+  "path.qspi_ospi_flash": "Flash QSPI/OSPI no Dispositivo Vivo: como modos multi-IO SDR/DDR sobem bandwidth, e que fases command/address ainda serializam antes dos dados?",
+  "path.i3c_can_fd": "I3C / CAN-FD no Dispositivo Vivo: o que in-band interrupts e bit rates maiores compram vs I2C/CAN clássico, e o que arbitration ainda limita?",
+  "path.jesd204_cpri": "JESD204 / CPRI no Dispositivo Vivo: como links de latência determinística ligam arrays ADC/DAC ou equipamentos de rádio, e o que subclass/sync ainda impõe?",
+  "path.tsn_ptp_synce": "TSN / PTP / SyncE no Dispositivo Vivo: como time-sensitive networking mais 1588/SyncE alinham clocks, e o que latência limitada ainda precisa dos shapers?",
+  "path.macsec_ipsec_tls": "MACsec / IPsec / TLS offload no Dispositivo Vivo: qual camada cada um protege, e o que engines de crypto inline ainda deixam para key management?",
+  "path.dma_mailbox_ipc": "DMA / mailbox IPC no Dispositivo Vivo: como engines movem bulk data enquanto mailboxes sinalizam cores AMP, e o que coherency ainda precisa em torno de buffers shared?",
+  "path.k_induction_ic3": "k-induction / IC3 no Dispositivo Vivo: como provas indutivas e PDR/IC3 reforçam BMC, e o que ainda pode precisar de lemmas para bugs profundos?",
+  "path.abc_aig_yosys": "ABC/AIG / Yosys no Dispositivo Vivo: como AIGs reescrevem lógica para area/delay, e o que síntese aberta ainda entrega ao techmap/nextpnr?",
+  "path.openroad_openlane": "OpenROAD / OpenLane no Dispositivo Vivo: quais estágios RTL-to-GDS o flow cobre, e o que liberty/LEF do PDK ainda deve fornecer?",
+  "path.sky130_gf180_pdk": "PDK SKY130 / GF180 no Dispositivo Vivo: o que PDKs abertos habilitam para estudantes, e que decks DRC/LVS/PEX ainda gateiam um tapeout real?",
+  "path.lef_def_gds": "LEF/DEF / GDS no Dispositivo Vivo: qual arquivo carrega geometria abstrata de library vs netlist placed vs dados finais de máscara, e o que OASIS ainda comprime?",
+  "path.primetime_tempus_sta": "STA PrimeTime / Tempus no Dispositivo Vivo: como timers de signoff fecham setup/hold com SI, e o que ECO ainda itera após um cluster de violations?",
+  "path.voltus_redhawk_power": "Power Voltus / RedHawk no Dispositivo Vivo: como análise de rail dinâmica/estática pega IR/EM, e o que cobertura de vectors ainda limita de confiança?",
+  "path.flexray_lin_bus": "FlexRay / LIN no Dispositivo Vivo: quando FlexRay TDMA determinístico vence CAN event-triggered, e o que LIN ainda custa como sub-bus barato?",
+  "path.sgx_tdx_cca": "SGX / TDX / CCA no Dispositivo Vivo: como enclaves e VMs confidenciais diferem em trust boundaries, e o que attestation ainda prova a um verifier remoto?"
 };
 
 export function quizPromptCopy(

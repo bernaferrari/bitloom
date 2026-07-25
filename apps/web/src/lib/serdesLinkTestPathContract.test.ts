@@ -51,11 +51,11 @@ describe("SerDes/link-test + power-intent path depth", () => {
     expect(counts.microarchitecture / counts.boolean_algebra).toBeLessThan(2.0);
 
     const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(/at-speed|LOC\/LOS|stuck-open|N-detect|IJTAG|BERT|eye scan|CTLE\/FFE|SSC|bathtub|PCS\/PMA|CXL\.io|home agent|full-map directory|power-switch|level-shifter|retention|cover propert|OCC/i);
+    expect(cat).toMatch(/at-speed|LOC\/LOS|stuck-open|N-detect|IJTAG|BERT|eye scan|CTLE\/FFE|SSC|bathtub|PCS\/PMA|CXL\.io|home agent|full-map directory|power-switch|level-shifter|retention|cover propert|cover properties|OCC/i);
     expect(cat.toLowerCase()).toMatch(/secure boot|em signoff/);
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/at-speed|BERT|CXL\.io|OCC|retention|cover propert|IJTAG|eye scan/i);
+    expect(store).toMatch(/at-speed|BERT|CXL\.io|OCC|retention|cover propert|cover properties|IJTAG|eye scan/i);
 
     let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
     for (const seed of [0, 19, 38, 57, 76, 114, 152, 190, 228, 285, 342, 399, 456, 513, 570]) {
