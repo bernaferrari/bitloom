@@ -25,6 +25,14 @@ const SIGNOFF = [
   "sf.raid-levels",
   "sf.sbom-supply",
   "sf.wifi-ble-mac",
+  "sf.spectre-fence",
+  "sf.rowhammer-trr",
+  "sf.btb-ras",
+  "sf.cdc-reconverge",
+  "sf.mbist-patterns",
+  "sf.boundary-scan",
+  "sf.ic3-pdr",
+  "sf.cxl-mem",
 ] as const;
 
 describe("full lab Steam achievement coverage + signoff desks", () => {

@@ -169,6 +169,14 @@ const EN: Record<string, string> = {
   "sf.raid-levels": "Explain RAID levels · Living Device",
   "sf.sbom-supply": "Explain SBOM supply chain · Living Device",
   "sf.wifi-ble-mac": "Explain Wi-Fi/BLE MAC · Living Device",
+  "sf.spectre-fence": "Explain Spectre fences · Living Device",
+  "sf.rowhammer-trr": "Explain Rowhammer TRR · Living Device",
+  "sf.btb-ras": "Explain BTB and RAS · Living Device",
+  "sf.cdc-reconverge": "Explain CDC reconvergence · Living Device",
+  "sf.mbist-patterns": "Explain MBIST patterns · Living Device",
+  "sf.boundary-scan": "Explain boundary scan · Living Device",
+  "sf.ic3-pdr": "Explain IC3/PDR · Living Device",
+  "sf.cxl-mem": "Explain CXL.mem · Living Device",
 
 };
 
@@ -340,6 +348,14 @@ const PT: Record<string, string> = {
   "sf.raid-levels": "Explique níveis RAID · Dispositivo Vivo",
   "sf.sbom-supply": "Explique supply chain SBOM · Dispositivo Vivo",
   "sf.wifi-ble-mac": "Explique MAC Wi-Fi/BLE · Dispositivo Vivo",
+  "sf.spectre-fence": "Explique fences Spectre · Dispositivo Vivo",
+  "sf.rowhammer-trr": "Explique Rowhammer TRR · Dispositivo Vivo",
+  "sf.btb-ras": "Explique BTB e RAS · Dispositivo Vivo",
+  "sf.cdc-reconverge": "Explique reconvergência CDC · Dispositivo Vivo",
+  "sf.mbist-patterns": "Explique padrões MBIST · Dispositivo Vivo",
+  "sf.boundary-scan": "Explique boundary scan · Dispositivo Vivo",
+  "sf.ic3-pdr": "Explique IC3/PDR · Dispositivo Vivo",
+  "sf.cxl-mem": "Explique CXL.mem · Dispositivo Vivo",
 
 };
 
@@ -528,6 +544,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.raid-levels": "RAID levels",
   "sf.sbom-supply": "SBOM supply chain",
   "sf.wifi-ble-mac": "Wi-Fi/BLE MAC",
+  "sf.spectre-fence": "Spectre fences",
+  "sf.rowhammer-trr": "Rowhammer TRR",
+  "sf.btb-ras": "BTB and RAS",
+  "sf.cdc-reconverge": "CDC reconvergence",
+  "sf.mbist-patterns": "MBIST patterns",
+  "sf.boundary-scan": "Boundary scan",
+  "sf.ic3-pdr": "IC3/PDR",
+  "sf.cxl-mem": "CXL.mem",
 
 };
 
@@ -699,6 +723,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.raid-levels": "Níveis RAID",
   "sf.sbom-supply": "Supply chain SBOM",
   "sf.wifi-ble-mac": "MAC Wi-Fi/BLE",
+  "sf.spectre-fence": "Fences Spectre",
+  "sf.rowhammer-trr": "Rowhammer TRR",
+  "sf.btb-ras": "BTB e RAS",
+  "sf.cdc-reconverge": "Reconvergência CDC",
+  "sf.mbist-patterns": "Padrões MBIST",
+  "sf.boundary-scan": "Boundary scan",
+  "sf.ic3-pdr": "IC3/PDR",
+  "sf.cxl-mem": "CXL.mem",
 
 };
 

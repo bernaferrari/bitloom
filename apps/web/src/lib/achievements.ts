@@ -430,6 +430,20 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["code_is_structure"];
     case "sf.wifi-ble-mac":
       return ["handshake_pro"];
+
+    case "sf.spectre-fence":
+    case "sf.btb-ras":
+      return ["predict_ctrl"];
+    case "sf.rowhammer-trr":
+    case "sf.mbist-patterns":
+      return ["cache_sense"];
+    case "sf.cdc-reconverge":
+    case "sf.boundary-scan":
+      return ["meta_mind"];
+    case "sf.ic3-pdr":
+      return ["code_is_structure"];
+    case "sf.cxl-mem":
+      return ["handshake_pro"];
 default:
       return [];
   }

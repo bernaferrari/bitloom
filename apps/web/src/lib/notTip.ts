@@ -1626,5 +1626,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.spectre-fence") {
+    return {
+      title: "Spectre fences",
+      missionId,
+      goal: "Transient load + cache residue; fences curb window",
+      place: "Speculative side channels · Living Device",
+      truth: "ISA-correct still leaks microarch · Living Device",
+      blurb: "Law: side-channel depth is microarchitectural honesty beyond Living Device ISA specs.",
+    };
+  }
+  if (missionId === "sf.rowhammer-trr") {
+    return {
+      title: "Rowhammer TRR",
+      missionId,
+      goal: "Adjacent ACT disturbs; TRR refreshes victims",
+      place: "DRAM disturbance · Living Device",
+      truth: "ECC may miss multi-bit flips · Living Device",
+      blurb: "Law: Rowhammer is physical-memory integrity depth under Living Device DRAM.",
+    };
+  }
+  if (missionId === "sf.btb-ras") {
+    return {
+      title: "BTB and RAS",
+      missionId,
+      goal: "BTB targets; RAS call/return links",
+      place: "Next-fetch prediction · Living Device",
+      truth: "Under/overflow still mispredicts · Living Device",
+      blurb: "Law: BTB/RAS is control-flow prediction depth on Living Device pipelines.",
+    };
+  }
+  if (missionId === "sf.cdc-reconverge") {
+    return {
+      title: "CDC reconvergence",
+      missionId,
+      goal: "Per-bit sync ≠ vector-safe; Gray/handshake",
+      place: "Multi-bit CDC hazards · Living Device",
+      truth: "Illegal pairs are real · Living Device",
+      blurb: "Law: reconvergence is multi-bit CDC depth beyond single-flop Living Device sync.",
+    };
+  }
+  if (missionId === "sf.mbist-patterns") {
+    return {
+      title: "MBIST patterns",
+      missionId,
+      goal: "MARCH R/W sequences; repair maps bad lines",
+      place: "On-chip memory test · Living Device",
+      truth: "Not the same as logic ATPG · Living Device",
+      blurb: "Law: MBIST is embedded-memory manufacturing depth on Living Device SoCs.",
+    };
+  }
+  if (missionId === "sf.boundary-scan") {
+    return {
+      title: "Boundary scan",
+      missionId,
+      goal: "EXTEST drives/captures pins via TAP",
+      place: "Board interconnect test · Living Device",
+      truth: "No bed-of-nails required · Living Device",
+      blurb: "Law: boundary scan is board-level DFT depth around Living Device packages.",
+    };
+  }
+  if (missionId === "sf.ic3-pdr") {
+    return {
+      title: "IC3/PDR",
+      missionId,
+      goal: "Frames + clause generalization; CEX or invariant",
+      place: "Incremental safety proofs · Living Device",
+      truth: "Stronger than bounded BMC alone · Living Device",
+      blurb: "Law: IC3/PDR is modern model-checking depth beyond BMC on Living Device properties.",
+    };
+  }
+  if (missionId === "sf.cxl-mem") {
+    return {
+      title: "CXL.mem",
+      missionId,
+      goal: "HDM load/store; mode picks coherence owner",
+      place: "Memory expander links · Living Device",
+      truth: "Latency tax vs local DRAM · Living Device",
+      blurb: "Law: CXL.mem is cacheable-device-memory depth on Living Device servers.",
+    };
+  }
+
   return null;
 }

@@ -1191,6 +1191,63 @@ const PT: Record<string, TipFields> = {
     truth: "Espectro é compartilhado · Dispositivo Vivo",
     blurb: "Lei: MAC Wi-Fi/BLE é profundidade de medium-access wireless em devices do Dispositivo Vivo.",
   },
+  "sf.spectre-fence": {
+    title: "Fences Spectre",
+    goal: "Load transitório + resíduo de cache; fences encolhem a janela",
+    place: "Side channels especulativos · Dispositivo Vivo",
+    truth: "ISA-correto ainda vaza microarch · Dispositivo Vivo",
+    blurb: "Lei: profundidade de side-channel é honestidade microarquitetural além das specs de ISA do Dispositivo Vivo.",
+  },
+  "sf.rowhammer-trr": {
+    title: "Rowhammer TRR",
+    goal: "ACT adjacente perturba; TRR refresca vítimas",
+    place: "Disturbance de DRAM · Dispositivo Vivo",
+    truth: "ECC pode perder flips multi-bit · Dispositivo Vivo",
+    blurb: "Lei: Rowhammer é profundidade de integridade de memória física sob DRAM do Dispositivo Vivo.",
+  },
+  "sf.btb-ras": {
+    title: "BTB e RAS",
+    goal: "BTB prevê alvos; RAS liga call/return",
+    place: "Predição de next-fetch · Dispositivo Vivo",
+    truth: "Under/overflow ainda mispredicta · Dispositivo Vivo",
+    blurb: "Lei: BTB/RAS é profundidade de predição de control-flow em pipelines do Dispositivo Vivo.",
+  },
+  "sf.cdc-reconverge": {
+    title: "Reconvergência CDC",
+    goal: "Sync por bit ≠ vetor-seguro; Gray/handshake",
+    place: "Hazards de CDC multi-bit · Dispositivo Vivo",
+    truth: "Pares ilegais são reais · Dispositivo Vivo",
+    blurb: "Lei: reconvergência é profundidade de CDC multi-bit além do sync single-flop no Dispositivo Vivo.",
+  },
+  "sf.mbist-patterns": {
+    title: "Padrões MBIST",
+    goal: "Sequências MARCH R/W; repair mapeia linhas ruins",
+    place: "Teste de memória on-chip · Dispositivo Vivo",
+    truth: "Não é o mesmo que ATPG de lógica · Dispositivo Vivo",
+    blurb: "Lei: MBIST é profundidade de manufatura de memória embutida em SoCs do Dispositivo Vivo.",
+  },
+  "sf.boundary-scan": {
+    title: "Boundary scan",
+    goal: "EXTEST dirige/captura pins via TAP",
+    place: "Teste de interconnect de board · Dispositivo Vivo",
+    truth: "Sem bed-of-nails · Dispositivo Vivo",
+    blurb: "Lei: boundary scan é profundidade de DFT em board ao redor de packages do Dispositivo Vivo.",
+  },
+  "sf.ic3-pdr": {
+    title: "IC3/PDR",
+    goal: "Frames + generalização de cláusulas; CEX ou invariante",
+    place: "Provas de safety incrementais · Dispositivo Vivo",
+    truth: "Mais forte que BMC limitado sozinho · Dispositivo Vivo",
+    blurb: "Lei: IC3/PDR é profundidade moderna de model-checking além de BMC nas propriedades do Dispositivo Vivo.",
+  },
+  "sf.cxl-mem": {
+    title: "CXL.mem",
+    goal: "HDM load/store; modo escolhe dono da coerência",
+    place: "Links de memory expander · Dispositivo Vivo",
+    truth: "Taxa de latência vs DRAM local · Dispositivo Vivo",
+    blurb: "Lei: CXL.mem é profundidade de device-memory cacheável em servers do Dispositivo Vivo.",
+  },
+
 
 
 

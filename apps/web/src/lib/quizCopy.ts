@@ -4307,9 +4307,18 @@ const PT: Record<string, string> = {
   "path.chisel_hdl": "Chisel no Dispositivo Vivo: generators elaboram para FIRRTL e depois Verilog. Nomeie por que parâmetros expandem antes dos gates fixarem.",
   "path.raid_levels": "RAID no Dispositivo Vivo: contraste stripe vs mirror e como parity XOR reconstrói um disco ausente.",
   "path.sbom_supply": "SBOM no Dispositivo Vivo: inventário mapeia CVE para versão de pacote/bitstream enviada. Nomeie proveniência.",
-  "path.wifi_ble_mac": "MAC Wi-Fi/BLE no Dispositivo Vivo: CSMA/CA e advertising BLE compartilham espectro. Nomeie limites de retries/link budget."
+  "path.wifi_ble_mac": "MAC Wi-Fi/BLE no Dispositivo Vivo: CSMA/CA e advertising BLE compartilham espectro. Nomeie limites de retries/link budget.",
+  "path.spectre_fence": "Classe Spectre no Dispositivo Vivo: load transitório após predict ruim. Nomeie resíduo de cache e como fences encolhem a janela.",
+  "path.rowhammer_trr": "Rowhammer no Dispositivo Vivo: ACT adjacente perturba row vítima. Nomeie TRR e por que ECC ainda pode perder flips multi-bit.",
+  "path.btb_ras": "BTB vs RAS no Dispositivo Vivo: qual prevê alvos de branch, qual liga call/return, e o que falha no under/overflow do RAS?",
+  "path.cdc_reconverge": "Reconvergência CDC no Dispositivo Vivo: dois bits sincronizados formam par ilegal. Nomeie proteção Gray ou handshake.",
+  "path.mbist_patterns": "MBIST no Dispositivo Vivo: MARCH lê/escreve SRAM. Nomeie faults estressados e como repair mapeia linhas ruins.",
+  "path.boundary_scan": "Boundary scan no Dispositivo Vivo: EXTEST usa boundary cells via TAP. Nomeie papéis de SAMPLE/PRELOAD vs EXTEST.",
+  "path.ic3_pdr": "IC3/PDR no Dispositivo Vivo: frames crescem indutividade relativa. Nomeie bloqueio/generalização de cube vs counterexample.",
+  "path.cxl_mem": "CXL.mem no Dispositivo Vivo: HDM é alcançável por load/store. Contraste coerência .mem vs .cache/.io."
 
 };
+
 
 export function quizPromptCopy(
   item: { id?: string; bankId?: string; prompt: string },

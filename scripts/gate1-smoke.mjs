@@ -649,6 +649,7 @@ const tests = [
   "src/lib/formalToolingBlueprintLabsContract.test.ts",
   "src/lib/fullLabAchievementCoverageContract.test.ts",
   "src/lib/riscvSystemsWirelessRaidContract.test.ts",
+  "src/lib/sideChannelMicroDftFormalContract.test.ts",
   "src/lib/microarchPathDepthContract.test.ts",
   "src/lib/oooPathStoreFaqContract.test.ts",
   "src/lib/ilpSimdAtomicPathFaqContract.test.ts",
