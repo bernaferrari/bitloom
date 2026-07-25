@@ -1938,7 +1938,7 @@ const en: Record<MessageKey, string> = {
   "mission.prereqSupport": "Law: prereqs keep Living Device spine honest. Support FAQ · prereqs on Living Device.",
   "mission.prereqSoftGap": "Law: soft-gap is playable; fabric still runs. Prereq soft-gap · Living Device still runs.",
   "mission.difficultyLabel": "Difficulty · Living Device",
-  "lock.curriculumStage": "Locked by curriculum stage on Living Device path",
+  "lock.curriculumStage": "Law: locked by curriculum stage on Living Device path.",
 
 
   "status.partsWires": "Law: fabric count is parts and wires under Test. {p} part(s), {w} wire(s) · Living Device fabric.",
@@ -3588,7 +3588,7 @@ const en: Record<MessageKey, string> = {
   "settings.muteChime": "Law: mute clear chime; lamps still light. Mute clear chime · Living Device still lights.",
   "mission.blueprintPromptLabel": "Review prompt · Living Device",
   "path.archHeader": "Law: architecture path deepens Living Device factory labs. Architecture path · Living Device factory.",
-  "lock.clearStageFirst": "Clear stage {n} ({title}) first on Living Device before this lab unlocks",
+  "lock.clearStageFirst": "Law: clear stage {n} ({title}) first on Living Device before this lab unlocks.",
   "analytics.empty": "Law: no events yet — place a gate or clear a mission on lamps. No studio events yet — place a gate or clear a mission on Living Device, then Refresh.",
   "status.noFurtherMissions": "Law: free play stays when the queue is empty. No further unlocked missions — clear stage requirements or pick electives · Living Device free play stays open.",
   "path.staticTip": "Law: clear a static capsule before a hard path. Tip: clear a static capsule (Blueprint OR, Voltage, or Gate 1 review) before a hard path — that warms the closed-tool muscle. Optional Living Device demand is when you want pressure, not a fail timer. Living Device returns after Submit. Support FAQ · path choice.",
@@ -3731,7 +3731,7 @@ const en: Record<MessageKey, string> = {
   "home.beatsAhead": "Law: beats ahead are curriculum remaining. {n} MIT beats{theme} · Living Device.",
   "core.modeSingle": "Law: single-cycle CPI≈1 on lamps. Single-cycle · CPI≈1 on Living Device.",
   "cta.nestRv32i": "Law: nest into RV32I single-cycle on the Living Device spine. Nest into RV32I single-cycle · Living Device spine.",
-  "lock.finishGate1": "Finish Gate-1 certification before this lab stage on Living Device",
+  "lock.finishGate1": "Law: finish Gate-1 certification before this lab stage on Living Device.",
   "status.bossNotesIncomplete": "Law: finish teaching notes before Submit — fabric stays dark. Boss notes incomplete ({n} hits) · finish teaching notes before Submit · Living Device still dark on purpose.",
   "status.bossStaticDeskMissing": "Law: boss static desk needs Blueprint Desk — fabric stays dark here. Boss static desk missing · open Blueprint Desk · Living Device stays dark here.",
   "status.bossStaticNotes": "Law: boss static finale is closed-tool dark desk on purpose — teaching notes then Submit. Boss STATIC FINALE — teaching notes ready, then Submit · Living Device stays dark on purpose.",
@@ -3934,7 +3934,7 @@ const ptBR: Record<MessageKey, string> = {
   "mission.prereqSupport": "Lei: pré-requisitos mantêm o eixo do Dispositivo Vivo honesto. FAQ de Suporte · pré-requisitos no Dispositivo Vivo.",
   "mission.prereqSoftGap": "Lei: lacuna suave é jogável; o tecido ainda roda. Lacuna suave de pré-req · o Dispositivo Vivo ainda roda.",
   "mission.difficultyLabel": "Dificuldade · Dispositivo Vivo",
-  "lock.curriculumStage": "Travado pelo estágio do currículo no caminho do Dispositivo Vivo",
+  "lock.curriculumStage": "Lei: travado pelo estágio do currículo no caminho do Dispositivo Vivo.",
 
 
   "status.partsWires": "Lei: contagem do tecido é peças e fios sob o Teste. {p} peça(s), {w} fio(s) · tecido do Dispositivo Vivo.",
@@ -5583,7 +5583,7 @@ const ptBR: Record<MessageKey, string> = {
   "settings.muteChime": "Lei: silenciar sino de conclusão; lâmpadas ainda acendem. Silenciar sino de conclusão · o Dispositivo Vivo ainda acende.",
   "mission.blueprintPromptLabel": "Prompt da revisão · Dispositivo Vivo",
   "path.archHeader": "Lei: caminho de arquitetura aprofunda labs da fábrica do Dispositivo Vivo. Caminho de arquitetura · fábrica do Dispositivo Vivo.",
-  "lock.clearStageFirst": "Conclua o estágio {n} ({title}) primeiro no Dispositivo Vivo antes deste lab destrancar",
+  "lock.clearStageFirst": "Lei: conclua o estágio {n} ({title}) primeiro no Dispositivo Vivo antes deste lab destrancar.",
   "analytics.empty": "Lei: ainda sem eventos — coloque uma porta ou limpe uma missão nas lâmpadas. Ainda sem eventos do studio — coloque uma porta ou limpe uma missão no Dispositivo Vivo, depois Atualizar.",
   "status.noFurtherMissions": "Lei: free play fica quando a fila esvazia. Sem mais missões destravadas — limpe requisitos de estágio ou pegue eletivas · free play do Dispositivo Vivo fica aberto.",
   "path.staticTip": "Lei: limpe uma cápsula estática antes de um caminho duro. Dica: limpe uma cápsula estática (OR de esqueleto, Tensão ou revisão Gate 1) antes de um caminho duro — isso aquece o músculo de ferramenta fechada. Demanda opcional do Dispositivo Vivo é quando você quer pressão, não timer de falha. O Dispositivo Vivo volta após Enviar. FAQ de Suporte · escolha de caminho.",
@@ -5726,7 +5726,7 @@ const ptBR: Record<MessageKey, string> = {
   "home.beatsAhead": "Lei: batidas à frente são currículo restante. {n} batidas MIT{theme} · Dispositivo Vivo.",
   "core.modeSingle": "Lei: ciclo único CPI≈1 nas lâmpadas. Ciclo único · CPI≈1 no Dispositivo Vivo.",
   "cta.nestRv32i": "Lei: aninhe no ciclo único RV32I no eixo do Dispositivo Vivo. Aninhar no ciclo único RV32I · eixo do Dispositivo Vivo.",
-  "lock.finishGate1": "Feche a certificação Gate-1 antes deste estágio lab no Dispositivo Vivo",
+  "lock.finishGate1": "Lei: feche a certificação Gate-1 antes deste estágio lab no Dispositivo Vivo.",
   "status.bossNotesIncomplete": "Lei: termine as notas de ensino antes de Enviar — tecido fica escuro. Notas do chefe incompletas ({n} acertos) · termine as notas de ensino antes de Enviar · o Dispositivo Vivo ainda escuro de propósito.",
   "status.bossStaticDeskMissing": "Lei: mesa estática do chefe precisa do Blueprint Desk — tecido fica escuro aqui. Mesa estática do chefe ausente · abra o Blueprint Desk · o Dispositivo Vivo fica escuro aqui.",
   "status.bossStaticNotes": "Lei: chefe final estático é mesa escura de ferramenta fechada de propósito — notas de ensino depois Enviar. CHEFE FINAL ESTÁTICO — notas de ensino prontas, depois Enviar · o Dispositivo Vivo fica escuro de propósito.",
