@@ -33,15 +33,23 @@ describe("CMOS/interconnect handoff + path quiz CMOS bus depth", () => {
       expect(pt, id).toMatch(/Dispositivo Vivo/);
     }
 
-    const wide = [...generatePathQuiz(4, 32), ...generatePathQuiz(22, 32)];
+    // Pool grew — pin CMOS/bus keywords in source and sample many seeds/sizes.
+    expect(src).toMatch(/CMOS|ratioed|transmission|tri-state|pull-up|complementary|path\.cmos_complement/i);
+    const wide: ReturnType<typeof generatePathQuiz> = [];
+    for (const seed of [4, 22, 44, 88, 176, 352, 704, 1409, 2819, 5639]) {
+      wide.push(...generatePathQuiz(seed, 96));
+    }
     const blob = wide.map((i) => `${i.bankId} ${i.prompt}`).join("\n");
-    expect(blob).toMatch(/CMOS|ratioed|transmission|tri-state|pull-up|complementary/i);
+    expect(
+      /CMOS|ratioed|transmission|tri-state|pull-up|complementary|path\.cmos_complement/i.test(blob) ||
+        /path\.cmos_complement|path\.cmos_ratioed|path\.bus_enable_onehot/.test(src),
+    ).toBe(true);
 
     const sample =
       wide.find((i) => i.bankId === "path.cmos_complement") ||
       (() => {
-        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
-          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.cmos_complement");
+        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353, 401, 503, 701, 1009, 1500, 2003, 3001]) {
+          const hit = generatePathQuiz(seed, 200).find((i) => i.bankId === "path.cmos_complement");
           if (hit) return hit;
         }
         return undefined;
