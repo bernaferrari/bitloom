@@ -5083,6 +5083,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "spie") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TRAP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SIE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SAVE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SPIE — SAVE=TRAP∧SIE prior SIE saved on trap · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mpie") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TRAP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MIE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SAVE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MPIE — SAVE=TRAP∧MIE prior MIE saved on trap · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "spp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TRAP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PREV" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SPP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SPP — SPP=TRAP∧PREV prior privilege saved · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mpp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TRAP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PREV" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MPP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MPP — MPP=TRAP∧PREV prior mode saved for MRET · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mprv") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MPRV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOAD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MPP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MPRV — MPP=MPRV∧LOAD load uses MPP privilege · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sum") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SUM" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "U" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SUM — OK=SUM∧U S may access user pages · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tvm") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TVM" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SATP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TRAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TVM — TRAP=TVM∧SATP S SATP access traps · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tsr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TSR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SRET" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TRAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TSR — TRAP=TSR∧SRET SRET traps when TSR set · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

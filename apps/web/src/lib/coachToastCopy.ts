@@ -780,7 +780,15 @@ const PT: Record<string, string> = {
   "AxBURST — OK=AX∧TYPE burst type accepted · Living Device": "AxBURST — OK=AX∧TYPE tipo de burst aceito · Dispositivo Vivo",
   "FIXED burst — SAME=FIXED∧BEAT address stays put · Living Device": "FIXED burst — SAME=FIXED∧BEAT address fica parado · Dispositivo Vivo",
   "AxLOCK — EX=AX∧LOCK exclusive attr armed · Living Device": "AxLOCK — EX=AX∧LOCK attr exclusive armado · Dispositivo Vivo",
-  "QoS narrow — GO=HI∧WIN high QoS wins the port · Living Device": "QoS narrow — GO=HI∧WIN QoS alto ganha a porta · Dispositivo Vivo"
+  "QoS narrow — GO=HI∧WIN high QoS wins the port · Living Device": "QoS narrow — GO=HI∧WIN QoS alto ganha a porta · Dispositivo Vivo",
+  "SPIE — SAVE=TRAP∧SIE prior SIE saved on trap · Living Device": "SPIE — SAVE=TRAP∧SIE SIE previo salvo no trap · Dispositivo Vivo",
+  "MPIE — SAVE=TRAP∧MIE prior MIE saved on trap · Living Device": "MPIE — SAVE=TRAP∧MIE MIE previo salvo no trap · Dispositivo Vivo",
+  "SPP — SPP=TRAP∧PREV prior privilege saved · Living Device": "SPP — SPP=TRAP∧PREV privilegio previo salvo · Dispositivo Vivo",
+  "MPP — MPP=TRAP∧PREV prior mode saved for MRET · Living Device": "MPP — MPP=TRAP∧PREV modo previo salvo para MRET · Dispositivo Vivo",
+  "MPRV — MPP=MPRV∧LOAD load uses MPP privilege · Living Device": "MPRV — MPP=MPRV∧LOAD load usa privilegio MPP · Dispositivo Vivo",
+  "SUM — OK=SUM∧U S may access user pages · Living Device": "SUM — OK=SUM∧U S pode acessar paginas user · Dispositivo Vivo",
+  "TVM — TRAP=TVM∧SATP S SATP access traps · Living Device": "TVM — TRAP=TVM∧SATP acesso SATP modo S trapa · Dispositivo Vivo",
+  "TSR — TRAP=TSR∧SRET SRET traps when TSR set · Living Device": "TSR — TRAP=TSR∧SRET SRET trapa quando TSR set · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

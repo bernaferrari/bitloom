@@ -6652,5 +6652,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.spie") {
+    return {
+      title: "SPIE save prior SIE",
+      missionId,
+      goal: "SAVE = TRAP AND SIE",
+      place: "Trap saves prior SIE · Living Device",
+      truth: "SRET still restores SIE · Living Device",
+      blurb: "Law: SPIE — trap saves prior SIE on Living Device.",
+    };
+  }
+  if (missionId === "sf.mpie") {
+    return {
+      title: "MPIE save prior MIE",
+      missionId,
+      goal: "SAVE = TRAP AND MIE",
+      place: "Trap saves prior MIE · Living Device",
+      truth: "MRET still restores MIE · Living Device",
+      blurb: "Law: MPIE — trap saves prior MIE on Living Device.",
+    };
+  }
+  if (missionId === "sf.spp") {
+    return {
+      title: "SPP prior privilege",
+      missionId,
+      goal: "SPP = TRAP AND PREV",
+      place: "Trap saves prior privilege · Living Device",
+      truth: "SRET still returns to it · Living Device",
+      blurb: "Law: SPP — trap saves prior privilege on Living Device.",
+    };
+  }
+  if (missionId === "sf.mpp") {
+    return {
+      title: "MPP prior mode for MRET",
+      missionId,
+      goal: "MPP = TRAP AND PREV",
+      place: "Trap saves prior mode for MRET · Living Device",
+      truth: "MPRV still reads MPP · Living Device",
+      blurb: "Law: MPP — trap saves prior mode for MRET on Living Device.",
+    };
+  }
+  if (missionId === "sf.mprv") {
+    return {
+      title: "MPRV load uses MPP",
+      missionId,
+      goal: "MPP = MPRV AND LOAD",
+      place: "Loads use MPP privilege when set · Living Device",
+      truth: "Fetch still ignores MPRV · Living Device",
+      blurb: "Law: MPRV — loads use MPP privilege when set on Living Device.",
+    };
+  }
+  if (missionId === "sf.sum") {
+    return {
+      title: "SUM supervisor user memory",
+      missionId,
+      goal: "OK = SUM AND U",
+      place: "S may touch user pages when set · Living Device",
+      truth: "PTE.U still marks user · Living Device",
+      blurb: "Law: SUM — S may touch user pages when set on Living Device.",
+    };
+  }
+  if (missionId === "sf.tvm") {
+    return {
+      title: "TVM traps SATP access",
+      missionId,
+      goal: "TRAP = TVM AND SATP",
+      place: "S-mode SATP access traps when set · Living Device",
+      truth: "SFENCE still traps too · Living Device",
+      blurb: "Law: TVM — S-mode SATP access traps when set on Living Device.",
+    };
+  }
+  if (missionId === "sf.tsr") {
+    return {
+      title: "TSR traps SRET",
+      missionId,
+      goal: "TRAP = TSR AND SRET",
+      place: "SRET traps when TSR is set · Living Device",
+      truth: "Hypervisor still intercepts · Living Device",
+      blurb: "Law: TSR — SRET traps when TSR is set on Living Device.",
+    };
+  }
+
   return null;
 }

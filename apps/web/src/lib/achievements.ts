@@ -1191,6 +1191,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.axlock":
     case "sf.qos-n":
       return ["handshake_pro", "path_walker"];
+
+    case "sf.spie":
+    case "sf.mpie":
+    case "sf.spp":
+    case "sf.mpp":
+    case "sf.mprv":
+    case "sf.sum":
+    case "sf.tvm":
+    case "sf.tsr":
+      return ["core_runner", "datapath_cartographer"];
 default:
       return [];
   }

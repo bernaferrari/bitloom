@@ -665,6 +665,14 @@ const EN: Record<string, string> = {
   "sf.fixed-b": "Build AXI FIXED burst · Living Device",
   "sf.axlock": "Build AxLOCK exclusive attr · Living Device",
   "sf.qos-n": "Build QoS high wins narrow · Living Device",
+  "sf.spie": "Build SPIE save prior SIE · Living Device",
+  "sf.mpie": "Build MPIE save prior MIE · Living Device",
+  "sf.spp": "Build SPP prior privilege · Living Device",
+  "sf.mpp": "Build MPP prior mode · Living Device",
+  "sf.mprv": "Build MPRV load uses MPP · Living Device",
+  "sf.sum": "Build SUM supervisor user memory · Living Device",
+  "sf.tvm": "Build TVM traps SATP · Living Device",
+  "sf.tsr": "Build TSR traps SRET · Living Device",
 
 };
 
@@ -1332,6 +1340,14 @@ const PT: Record<string, string> = {
   "sf.fixed-b": "Monte burst FIXED AXI · Dispositivo Vivo",
   "sf.axlock": "Monte attr exclusive AxLOCK · Dispositivo Vivo",
   "sf.qos-n": "Monte QoS high ganhando narrow · Dispositivo Vivo",
+  "sf.spie": "Monte SPIE salvando SIE previo · Dispositivo Vivo",
+  "sf.mpie": "Monte MPIE salvando MIE previo · Dispositivo Vivo",
+  "sf.spp": "Monte SPP de privilegio previo · Dispositivo Vivo",
+  "sf.mpp": "Monte MPP de modo previo · Dispositivo Vivo",
+  "sf.mprv": "Monte MPRV load usando MPP · Dispositivo Vivo",
+  "sf.sum": "Monte SUM supervisor em memoria user · Dispositivo Vivo",
+  "sf.tvm": "Monte TVM trapando SATP · Dispositivo Vivo",
+  "sf.tsr": "Monte TSR trapando SRET · Dispositivo Vivo",
 
 };
 
@@ -2016,6 +2032,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.fixed-b": "AXI FIXED burst same addr",
   "sf.axlock": "AxLOCK exclusive attr",
   "sf.qos-n": "QoS high wins narrow",
+  "sf.spie": "SPIE save prior SIE",
+  "sf.mpie": "MPIE save prior MIE",
+  "sf.spp": "SPP prior privilege",
+  "sf.mpp": "MPP prior mode for MRET",
+  "sf.mprv": "MPRV load uses MPP",
+  "sf.sum": "SUM supervisor user memory",
+  "sf.tvm": "TVM traps SATP access",
+  "sf.tsr": "TSR traps SRET",
 
 };
 
@@ -2683,6 +2707,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.fixed-b": "Burst FIXED AXI mesmo addr",
   "sf.axlock": "Attr exclusive AxLOCK",
   "sf.qos-n": "QoS high ganha narrow",
+  "sf.spie": "SPIE salva SIE previo",
+  "sf.mpie": "MPIE salva MIE previo",
+  "sf.spp": "SPP privilegio previo",
+  "sf.mpp": "MPP modo previo para MRET",
+  "sf.mprv": "MPRV load usa MPP",
+  "sf.sum": "SUM supervisor em memoria user",
+  "sf.tvm": "TVM trapa acesso SATP",
+  "sf.tsr": "TSR trapa SRET",
 
 };
 

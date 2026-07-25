@@ -4029,7 +4029,15 @@ const PT: Record<string, string> = {
   "path.rob_ret": "ROB retire no Dispositivo Vivo: HEAD∧DONE. Nomeie commit do mais velho done.",
 
   "path.eye_m": "Eye mask no Dispositivo Vivo: OPEN∧MASK. Nomeie eye limpando mascara de compliance.",
-  "path.isi": "ISI no Dispositivo Vivo: PREV∧CUR. Nomeie simbolo previo derramando no atual.",
+
+  "path.spie": "SPIE no Dispositivo Vivo: TRAP∧SIE. Nomeie SIE previo salvo no trap.",
+  "path.mpie": "MPIE no Dispositivo Vivo: TRAP∧MIE. Nomeie MIE previo salvo no trap.",
+  "path.spp": "SPP no Dispositivo Vivo: TRAP∧PREV. Nomeie privilegio previo salvo.",
+  "path.mpp": "MPP no Dispositivo Vivo: TRAP∧PREV. Nomeie modo previo salvo para MRET.",
+  "path.mprv": "MPRV no Dispositivo Vivo: MPRV∧LOAD. Nomeie load usando privilegio MPP.",
+  "path.sum": "SUM no Dispositivo Vivo: SUM∧U. Nomeie S acessando paginas user.",
+  "path.tvm": "TVM no Dispositivo Vivo: TVM∧SATP. Nomeie acesso SATP modo S trapando.",
+  "path.tsr": "TSR no Dispositivo Vivo: TSR∧SRET. Nomeie SRET trapando com TSR set.",  "path.isi": "ISI no Dispositivo Vivo: PREV∧CUR. Nomeie simbolo previo derramando no atual.",
   "path.ring": "Ringing no Dispositivo Vivo: EDGE∧LC. Nomeie borda excitando ring LC.",
   "path.over": "Overshoot no Dispositivo Vivo: FAST∧Z. Nomeie borda rapida overshootando rail.",
   "path.ber": "BER no Dispositivo Vivo: SNR∧EYE. Nomeie link atendendo budget de bit-error.",
