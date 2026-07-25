@@ -20,14 +20,14 @@ const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
 const DOMAIN_SPECIALTY_ELECTIVES: Record<string, string[]> = {
   boolean_algebra: ["sf.static-hazard", "sf.lfsr-crc", "sf.priority-encoder", "sf.mag-compare", "sf.dynamic-hazard", "sf.static-0-hazard", "sf.cmos-nand", "sf.kmap2", "sf.pla-sop", "sf.or-cover"],
   digital_abstraction: ["sf.tri-state", "sf.debounce-sync", "sf.pll-adc", "sf.schmitt-pull", "sf.open-drain", "sf.noise-fanout", "sf.voltage", "sf.timing-delay", "sf.handshake"],
-  cmos: ["sf.cmos-inv", "sf.clock-power-gate", "sf.cmos-nand", "sf.noise-fanout", "sf.static-hazard", "sf.dynamic-hazard", "sf.voltage"],
+  cmos: ["sf.cmos-inv", "sf.clock-power-gate", "sf.cmos-nand", "sf.noise-fanout", "sf.static-hazard", "sf.dynamic-hazard", "sf.voltage", "sf.open-drain"],
   combinational_hdl: ["sf.kmap2", "sf.barrel-shifter", "sf.pla-sop", "sf.cmos-nand", "sf.alu-bit", "sf.code-and", "sf.full-add"],
-  sequential_timing: ["sf.meta-sync", "sf.jtag-scan", "sf.reset-cdc", "sf.vga-ps2", "sf.timing-diagram", "sf.setup-live", "sf.two-ff", "sf.reg-hold", "sf.edge-rise", "sf.timing-delay"],
+  sequential_timing: ["sf.meta-sync", "sf.timing-diagram", "sf.jtag-scan", "sf.reset-cdc", "sf.vga-ps2", "sf.setup-live", "sf.two-ff", "sf.reg-hold", "sf.edge-rise", "sf.timing-delay"],
   fsm: ["sf.mealy-moore", "sf.onehot-encode", "sf.johnson-ring", "sf.mutex-light", "sf.gray2", "sf.fsm-toggle", "sf.traffic", "sf.counter4"],
-  microarchitecture: ["sf.branch-predict", "sf.muldiv-unit", "sf.hazard-forward", "sf.scoreboard-csr", "sf.booth-float", "sf.microcode-stack", "sf.pipe-hazard", "sf.forward-mux", "sf.stall-tax", "sf.load-use-stall", "sf.cpi-reflect", "sf.path-synth"],
-  memory_systems: ["sf.cache-hit", "sf.mesi-coherence", "sf.page-table-walk", "sf.ecc-hamming", "sf.cache-write-tlb", "sf.async-fifo", "sf.tag-hit", "sf.regfile2", "sf.mem-bit", "sf.rom-lut", "sf.handshake"],
-  interconnect: ["sf.tri-state", "sf.noc-router", "sf.spi-i2c", "sf.sync-fifo-arb", "sf.async-fifo", "sf.uart-pwm", "sf.open-drain", "sf.ready-valid", "sf.handshake", "sf.uart-shift", "sf.wb-mux"],
-  computer_org: ["sf.branch-predict", "sf.atomics-lrsc", "sf.timer-irq", "sf.dma-bus", "sf.mmio-trap", "sf.endian-align", "sf.cpi-reflect", "sf.datapath1", "sf.pipe-hazard", "sf.path-synth", "sf.forward-mux"],
+  microarchitecture: ["sf.branch-predict", "sf.hazard-forward", "sf.microcode-stack", "sf.muldiv-unit", "sf.scoreboard-csr", "sf.booth-float", "sf.pipe-hazard", "sf.forward-mux", "sf.stall-tax", "sf.load-use-stall", "sf.cpi-reflect", "sf.path-synth"],
+  memory_systems: ["sf.cache-hit", "sf.cache-write-tlb", "sf.ecc-hamming", "sf.mesi-coherence", "sf.page-table-walk", "sf.async-fifo", "sf.tag-hit", "sf.regfile2", "sf.mem-bit", "sf.rom-lut", "sf.handshake"],
+  interconnect: ["sf.tri-state", "sf.spi-i2c", "sf.noc-router", "sf.sync-fifo-arb", "sf.async-fifo", "sf.uart-pwm", "sf.open-drain", "sf.ready-valid", "sf.handshake", "sf.uart-shift", "sf.wb-mux"],
+  computer_org: ["sf.branch-predict", "sf.mmio-trap", "sf.endian-align", "sf.dma-bus", "sf.atomics-lrsc", "sf.timer-irq", "sf.cpi-reflect", "sf.datapath1", "sf.pipe-hazard", "sf.path-synth", "sf.forward-mux"],
 };
 
 export type DomainLabLink = {
