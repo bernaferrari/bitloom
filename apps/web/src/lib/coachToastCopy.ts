@@ -700,7 +700,15 @@ const PT: Record<string, string> = {
   "Noise budget — OK=NMH∧NML both margins positive · Living Device": "Budget de ruido — OK=NMH∧NML ambas margens positivas · Dispositivo Vivo",
   "VIL noise — OK=LOW∧NOISE low stays under VIL with noise · Living Device": "VIL noise — OK=LOW∧NOISE low fica sob VIL com ruido · Dispositivo Vivo",
   "VIH noise — OK=HIGH∧NOISE high stays over VIH with noise · Living Device": "VIH noise — OK=HIGH∧NOISE high fica sobre VIH com ruido · Dispositivo Vivo",
-  "Rail sat — RAIL=DRIVE∧SAT output reaches VOH/VOL rail · Living Device": "Rail sat — RAIL=DRIVE∧SAT saida alcanca rail VOH/VOL · Dispositivo Vivo"
+  "Rail sat — RAIL=DRIVE∧SAT output reaches VOH/VOL rail · Living Device": "Rail sat — RAIL=DRIVE∧SAT saida alcanca rail VOH/VOL · Dispositivo Vivo",
+  "AXI B — B=BVALID∧BREADY write response fire · Living Device": "AXI B — B=BVALID∧BREADY fire de write response · Dispositivo Vivo",
+  "AXI R — R=RVALID∧RREADY read data fire · Living Device": "AXI R — R=RVALID∧RREADY fire de read data · Dispositivo Vivo",
+  "AXI exclusive — OK=EXCL∧MATCH exclusive monitor hit · Living Device": "AXI exclusive — OK=EXCL∧MATCH hit de monitor exclusive · Dispositivo Vivo",
+  "TileLink C — C=CVALID∧CREADY probe ack fire · Living Device": "TileLink C — C=CVALID∧CREADY fire de probe ack · Dispositivo Vivo",
+  "CHI snoop — GO=SNP∧CRED snoop with credit · Living Device": "CHI snoop — GO=SNP∧CRED snoop com credit · Dispositivo Vivo",
+  "NoC VC — GO=FLIT∧VC virtual channel admits flit · Living Device": "NoC VC — GO=FLIT∧VC virtual channel admite flit · Dispositivo Vivo",
+  "ID CAM — HIT=ID∧TAG response ID matches outstanding · Living Device": "ID CAM — HIT=ID∧TAG ID de response bate outstanding · Dispositivo Vivo",
+  "WRAP burst — OK=WRAP∧BOUND address wraps at boundary · Living Device": "WRAP burst — OK=WRAP∧BOUND address wrapa no boundary · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
