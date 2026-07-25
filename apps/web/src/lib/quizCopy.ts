@@ -3588,6 +3588,16 @@ const PT: Record<string, string> = {
   "prac.unsat_core": "Que subset mínimo de clauses ainda prova uma fórmula insatisfazível?",
   "prac.interpolant": "Que fórmula separa A de B num par unsat A∧B para CEGAR?",
   "prac.cover_sva": "Que diretiva SVA pede à tool para achar um witness trace?",
+  "path.static1_hazard": "Hazard static-1 no Dispositivo Vivo: nomeie o glitch momentâneo enquanto F deveria ficar 1, e o conserto de consenso/cover em SOP.",
+  "path.static0_hazard": "Hazard static-0 no Dispositivo Vivo: como é dual do static-1, e qual intuição POS/cobertura dual remove um 1 momentâneo?",
+  "path.dynamic_hazard": "Hazard dinâmico no Dispositivo Vivo: como uma corrida multi-caminho faz um blip 0→1→0 enquanto F estável é constante?",
+  "path.tri_state_bus": "Barramento tri-state no Dispositivo Vivo: qual valor de quatro estados é um driver desligado, e o que dois enables opostos leem?",
+  "path.open_drain_pullup": "Open-drain + pull-up no Dispositivo Vivo: nomeie nível idle, sink em 0, e por que a linha compartilhada é wired-AND.",
+  "path.noise_fanout": "Margens de ruído e fanout no Dispositivo Vivo: defina NMH/NML com VOH/VIH/VIL/VOL e por que carga pode quebrar níveis legais.",
+  "path.branch_predict": "Predição de desvio no Dispositivo Vivo: como corta CPI de hazard de controle, e o que você ainda paga num mispredict?",
+  "path.dont_care_cover": "Entradas don't-care em K-maps no Dispositivo Vivo: como X pode ampliar um cover de consenso sem forçar saída 1?",
+  "path.majority_sop": "Maioria de 3 entradas no Dispositivo Vivo: nomeie o cover SOP (três produtos aos pares) e por que vota dois-de-três.",
+  "path.gray_async": "Códigos Gray em interfaces async no Dispositivo Vivo: por que mudança de um bit vence contadores binários entre domínios de clock?"
 };
 
 export function quizPromptCopy(
