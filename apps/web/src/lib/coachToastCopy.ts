@@ -756,7 +756,15 @@ const PT: Record<string, string> = {
   "RRPV — EVICT=MAX∧MISS re-ref interval victim · Living Device": "RRPV — EVICT=MAX∧MISS vitima re-ref interval · Dispositivo Vivo",
   "Incl L2 — OK=L1∧L2 L1 line also in inclusive L2 · Living Device": "Incl L2 — OK=L1∧L2 linha L1 tambem no L2 inclusivo · Dispositivo Vivo",
   "MSHR merge — MERGE=MISS∧SAME second miss merges to MSHR · Living Device": "MSHR merge — MERGE=MISS∧SAME segundo miss mergeia · Dispositivo Vivo",
-  "TLB shoot — DROP=SHOOT∧MATCH shootdown drops matching entries · Living Device": "TLB shoot — DROP=SHOOT∧MATCH shootdown dropa entradas matching · Dispositivo Vivo"
+  "TLB shoot — DROP=SHOOT∧MATCH shootdown drops matching entries · Living Device": "TLB shoot — DROP=SHOOT∧MATCH shootdown dropa entradas matching · Dispositivo Vivo",
+  "ROB retire — RET=HEAD∧DONE oldest done commits · Living Device": "ROB retire — RET=HEAD∧DONE mais velho done commit · Dispositivo Vivo",
+  "IQ wake — RDY=SRC∧WAKE source ready after wake · Living Device": "IQ wake — RDY=SRC∧WAKE source ready apos wake · Dispositivo Vivo",
+  "LDQ order — OK=LD∧OLDER load respects older stores · Living Device": "LDQ order — OK=LD∧OLDER load respeita stores mais velhos · Dispositivo Vivo",
+  "Store age — PICK=MATCH∧OLD oldest matching store wins · Living Device": "Store age — PICK=MATCH∧OLD store matching mais velho vence · Dispositivo Vivo",
+  "Wake bus — WAKE=TAG∧COMP complete broadcasts wake · Living Device": "Wake bus — WAKE=TAG∧COMP complete faz broadcast de wake · Dispositivo Vivo",
+  "Age select — ISS=RDY∧OLD oldest ready issues · Living Device": "Age select — ISS=RDY∧OLD ready mais velho emite · Dispositivo Vivo",
+  "Br free — FREE=MISP∧SNAP mispredict restores freelist · Living Device": "Br free — FREE=MISP∧SNAP mispredict restaura freelist · Dispositivo Vivo",
+  "ALU port1 — ISS=RDY∧P1 second ALU port issues · Living Device": "ALU port1 — ISS=RDY∧P1 segunda porta ALU emite · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

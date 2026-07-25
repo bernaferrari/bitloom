@@ -1161,6 +1161,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.incl2":
     case "sf.mshr-m":
       return ["cache_sense", "path_walker"];
+
+    case "sf.rob-ret":
+    case "sf.iq-w":
+    case "sf.ldq-ord":
+    case "sf.st-age":
+    case "sf.wake-b":
+    case "sf.sel-age":
+    case "sf.br-free":
+    case "sf.alu-p1":
+      return ["datapath_cartographer", "path_walker"];
 default:
       return [];
   }

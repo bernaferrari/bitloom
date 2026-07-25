@@ -4025,7 +4025,18 @@ const PT: Record<string, string> = {
   "path.mtvec_b": "MTVEC no Dispositivo Vivo: BASE∧TRAP. Nomeie modo direct vs vectored.",
 
   "path.mesi_f": "MESI-F no Dispositivo Vivo: FWD∧HIT. Nomeie forwarder entregando linha shared.",
-  "path.dir_inv": "Dir inv no Dispositivo Vivo: DIR∧INV. Nomeie directory invalidando sharers.",
+
+  "path.rob_ret": "ROB retire no Dispositivo Vivo: HEAD∧DONE. Nomeie commit do mais velho done.",
+
+  "path.safe_f": "Safe FSM no Dispositivo Vivo: BAD∧RST. Nomeie recovery para estado inicial.",
+  "path.ovlap": "Overlap Mealy no Dispositivo Vivo: CUR∧IN. Nomeie fire de sequencia overlapping.",
+  "path.genc": "Gray encode no Dispositivo Vivo: BIN∧ENC. Nomeie bit binary-to-Gray.",  "path.iq_w": "IQ wake no Dispositivo Vivo: SRC∧WAKE. Nomeie source ready apos wake.",
+  "path.ldq_ord": "LDQ order no Dispositivo Vivo: LD∧OLDER. Nomeie load respeitando stores mais velhos.",
+  "path.st_age": "Store age no Dispositivo Vivo: MATCH∧OLD. Nomeie store matching mais velho.",
+  "path.wake_b": "Wake bus no Dispositivo Vivo: TAG∧COMP. Nomeie complete fazendo broadcast de wake.",
+  "path.sel_age": "Age select no Dispositivo Vivo: RDY∧OLD. Nomeie issue do ready mais velho.",
+  "path.br_free": "Br free no Dispositivo Vivo: MISP∧SNAP. Nomeie mispredict restaurando freelist.",
+  "path.alu_p1": "ALU p1 no Dispositivo Vivo: RDY∧P1. Nomeie issue na segunda porta ALU.",  "path.dir_inv": "Dir inv no Dispositivo Vivo: DIR∧INV. Nomeie directory invalidando sharers.",
   "path.tlb_sd": "TLB shoot no Dispositivo Vivo: SHOOT∧MATCH. Nomeie shootdown dropando matches.",
   "path.way_p": "Way pred no Dispositivo Vivo: PRED∧HIT. Nomeie way prevista batendo.",
   "path.nru": "NRU no Dispositivo Vivo: REF∧VICT. Nomeie vitima not-recently-used.",

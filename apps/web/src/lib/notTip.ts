@@ -6409,5 +6409,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.rob-ret") {
+    return {
+      title: "ROB retire commit",
+      missionId,
+      goal: "RET = HEAD AND DONE",
+      place: "Oldest completed uop commits · Living Device",
+      truth: "Exception still blocks retire · Living Device",
+      blurb: "Law: ROB retire — oldest completed uop commits on Living Device.",
+    };
+  }
+  if (missionId === "sf.iq-w") {
+    return {
+      title: "IQ source wake ready",
+      missionId,
+      goal: "RDY = SRC AND WAKE",
+      place: "Matching wake marks the source ready · Living Device",
+      truth: "Ready still gates issue · Living Device",
+      blurb: "Law: IQ wake — matching wake marks the source ready on Living Device.",
+    };
+  }
+  if (missionId === "sf.ldq-ord") {
+    return {
+      title: "Load queue order check",
+      missionId,
+      goal: "OK = LD AND OLDER",
+      place: "Loads respect older stores · Living Device",
+      truth: "Unknown store still stalls · Living Device",
+      blurb: "Law: LDQ order — loads respect older stores on Living Device.",
+    };
+  }
+  if (missionId === "sf.st-age") {
+    return {
+      title: "Oldest matching store",
+      missionId,
+      goal: "PICK = MATCH AND OLD",
+      place: "Oldest matching store is selected · Living Device",
+      truth: "Younger still loses · Living Device",
+      blurb: "Law: Store age — oldest matching store is selected on Living Device.",
+    };
+  }
+  if (missionId === "sf.wake-b") {
+    return {
+      title: "Complete wake broadcast",
+      missionId,
+      goal: "WAKE = TAG AND COMP",
+      place: "Completing tags broadcast wake · Living Device",
+      truth: "Width still limits the bus · Living Device",
+      blurb: "Law: Wake bus — completing tags broadcast wake on Living Device.",
+    };
+  }
+  if (missionId === "sf.sel-age") {
+    return {
+      title: "Oldest-ready issue select",
+      missionId,
+      goal: "ISS = RDY AND OLD",
+      place: "Oldest ready uop issues · Living Device",
+      truth: "Port still binds the pick · Living Device",
+      blurb: "Law: Age select — oldest ready uop issues on Living Device.",
+    };
+  }
+  if (missionId === "sf.br-free") {
+    return {
+      title: "Mispredict freelist restore",
+      missionId,
+      goal: "FREE = MISP AND SNAP",
+      place: "Mispredict restores the freelist snapshot · Living Device",
+      truth: "RAT still recovers · Living Device",
+      blurb: "Law: Br free — mispredict restores the freelist snapshot on Living Device.",
+    };
+  }
+  if (missionId === "sf.alu-p1") {
+    return {
+      title: "Second ALU port issue",
+      missionId,
+      goal: "ISS = RDY AND P1",
+      place: "Ready uops issue on the second ALU port · Living Device",
+      truth: "Port0 still steals first · Living Device",
+      blurb: "Law: ALU p1 — ready uops issue on the second ALU port on Living Device.",
+    };
+  }
+
   return null;
 }

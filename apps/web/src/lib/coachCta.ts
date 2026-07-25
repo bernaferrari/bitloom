@@ -641,6 +641,14 @@ const EN: Record<string, string> = {
   "sf.incl2": "Build inclusive L2 holds L1 · Living Device",
   "sf.mshr-m": "Build MSHR miss merge · Living Device",
   "sf.tlb-sd": "Build TLB shootdown match drop · Living Device",
+  "sf.rob-ret": "Build ROB retire commit · Living Device",
+  "sf.iq-w": "Build IQ source wake · Living Device",
+  "sf.ldq-ord": "Build load queue order · Living Device",
+  "sf.st-age": "Build oldest matching store · Living Device",
+  "sf.wake-b": "Build complete wake broadcast · Living Device",
+  "sf.sel-age": "Build oldest-ready issue select · Living Device",
+  "sf.br-free": "Build mispredict freelist restore · Living Device",
+  "sf.alu-p1": "Build second ALU port issue · Living Device",
 
 };
 
@@ -1284,6 +1292,14 @@ const PT: Record<string, string> = {
   "sf.incl2": "Monte L2 inclusivo com L1 · Dispositivo Vivo",
   "sf.mshr-m": "Monte merge de miss MSHR · Dispositivo Vivo",
   "sf.tlb-sd": "Monte drop de match de TLB shootdown · Dispositivo Vivo",
+  "sf.rob-ret": "Monte retire commit do ROB · Dispositivo Vivo",
+  "sf.iq-w": "Monte wake de source no IQ · Dispositivo Vivo",
+  "sf.ldq-ord": "Monte ordem da load queue · Dispositivo Vivo",
+  "sf.st-age": "Monte store matching mais velho · Dispositivo Vivo",
+  "sf.wake-b": "Monte broadcast de wake no complete · Dispositivo Vivo",
+  "sf.sel-age": "Monte select de issue oldest-ready · Dispositivo Vivo",
+  "sf.br-free": "Monte restore de freelist no mispredict · Dispositivo Vivo",
+  "sf.alu-p1": "Monte issue na segunda porta ALU · Dispositivo Vivo",
 
 };
 
@@ -1944,6 +1960,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.incl2": "Inclusive L2 holds L1",
   "sf.mshr-m": "MSHR miss merge",
   "sf.tlb-sd": "TLB shootdown match drop",
+  "sf.rob-ret": "ROB retire commit",
+  "sf.iq-w": "IQ source wake ready",
+  "sf.ldq-ord": "Load queue order check",
+  "sf.st-age": "Oldest matching store",
+  "sf.wake-b": "Complete wake broadcast",
+  "sf.sel-age": "Oldest-ready issue select",
+  "sf.br-free": "Mispredict freelist restore",
+  "sf.alu-p1": "Second ALU port issue",
 
 };
 
@@ -2587,6 +2611,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.incl2": "L2 inclusivo segura L1",
   "sf.mshr-m": "Merge de miss MSHR",
   "sf.tlb-sd": "Drop de match de TLB shootdown",
+  "sf.rob-ret": "Retire commit do ROB",
+  "sf.iq-w": "Wake de source no IQ",
+  "sf.ldq-ord": "Check de ordem da load queue",
+  "sf.st-age": "Store matching mais velho",
+  "sf.wake-b": "Broadcast de wake no complete",
+  "sf.sel-age": "Select de issue oldest-ready",
+  "sf.br-free": "Restore de freelist no mispredict",
+  "sf.alu-p1": "Issue na segunda porta ALU",
 
 };
 
