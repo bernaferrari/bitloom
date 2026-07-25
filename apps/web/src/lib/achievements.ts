@@ -989,6 +989,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.tl-a":
     case "sf.lock-ax":
       return ["handshake_pro", "bus_discipline"];
+
+    case "sf.illegal":
+    case "sf.ebreak":
+    case "sf.mtval":
+    case "sf.priv-m":
+    case "sf.trap-e":
+    case "sf.irq-t":
+    case "sf.cause-x":
+    case "sf.vect":
+      return ["core_runner", "datapath_cartographer"];
 default:
       return [];
   }

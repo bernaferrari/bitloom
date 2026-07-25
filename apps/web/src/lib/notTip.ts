@@ -5041,5 +5041,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.illegal") {
+    return {
+      title: "Illegal instruction trap",
+      missionId,
+      goal: "ILL = BAD AND DEC",
+      place: "Bad decode means trap, not silent skip · Living Device",
+      truth: "MTVAL still captures the instr · Living Device",
+      blurb: "Law: Illegal — bad decode means trap, not silent skip on Living Device.",
+    };
+  }
+  if (missionId === "sf.ebreak") {
+    return {
+      title: "EBREAK debug trap",
+      missionId,
+      goal: "TRAP = BRK AND M",
+      place: "A deliberate breakpoint trap · Living Device",
+      truth: "Still differs from ECALL · Living Device",
+      blurb: "Law: EBREAK — a deliberate breakpoint trap on Living Device.",
+    };
+  }
+  if (missionId === "sf.mtval") {
+    return {
+      title: "MTVAL fault capture",
+      missionId,
+      goal: "SAVE = TRAP AND BAD",
+      place: "Trap plus bad value captures the evidence · Living Device",
+      truth: "Some causes still zero it · Living Device",
+      blurb: "Law: MTVAL — trap plus bad value captures the evidence on Living Device.",
+    };
+  }
+  if (missionId === "sf.priv-m") {
+    return {
+      title: "M-mode privilege gate",
+      missionId,
+      goal: "OK = NEED AND M",
+      place: "Machine ops need machine mode · Living Device",
+      truth: "S/U still fault on M-only CSRs · Living Device",
+      blurb: "Law: Priv-M — machine ops need machine mode on Living Device.",
+    };
+  }
+  if (missionId === "sf.trap-e") {
+    return {
+      title: "Exception trap entry",
+      missionId,
+      goal: "TAKE = EXC AND EN",
+      place: "Exception plus enable vectors the core · Living Device",
+      truth: "MEPC/MCAUSE still save · Living Device",
+      blurb: "Law: Trap entry — exception plus enable vectors the core on Living Device.",
+    };
+  }
+  if (missionId === "sf.irq-t") {
+    return {
+      title: "Interrupt take when MIE",
+      missionId,
+      goal: "TAKE = PEND AND MIE",
+      place: "Pending and MIE both required · Living Device",
+      truth: "WFI still waits here · Living Device",
+      blurb: "Law: IRQ take — pending and MIE both required on Living Device.",
+    };
+  }
+  if (missionId === "sf.cause-x") {
+    return {
+      title: "Exception cause write",
+      missionId,
+      goal: "CODE = EXC AND SAVE",
+      place: "Exceptions write their code on entry · Living Device",
+      truth: "Interrupt bit still distinguishes IRQ vs exc · Living Device",
+      blurb: "Law: Cause — exceptions write their code on entry on Living Device.",
+    };
+  }
+  if (missionId === "sf.vect") {
+    return {
+      title: "Vectored MTVEC offset",
+      missionId,
+      goal: "VEC = MODE AND IRQ",
+      place: "IRQs add cause·4 to MTVEC base · Living Device",
+      truth: "Exceptions still ignore the offset · Living Device",
+      blurb: "Law: Vectored — IRQs add cause·4 to MTVEC base on Living Device.",
+    };
+  }
+
   return null;
 }

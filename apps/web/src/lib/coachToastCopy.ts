@@ -620,7 +620,15 @@ const PT: Record<string, string> = {
   "Narrow — PACK=NARR∧W pack narrow beat into lane · Living Device": "Narrow — PACK=NARR∧W empacota beat narrow na lane · Dispositivo Vivo",
   "Wishbone — BUS=CYC∧STB classic cycle strobe · Living Device": "Wishbone — BUS=CYC∧STB strobe de ciclo classic · Dispositivo Vivo",
   "TileLink A — A=AVALID∧AREADY request channel fire · Living Device": "TileLink A — A=AVALID∧AREADY fire do canal de request · Dispositivo Vivo",
-  "AXI LOCK — EX=LOCK∧AW locked sequence starts · Living Device": "AXI LOCK — EX=LOCK∧AW sequencia locked comeca · Dispositivo Vivo"
+  "AXI LOCK — EX=LOCK∧AW locked sequence starts · Living Device": "AXI LOCK — EX=LOCK∧AW sequencia locked comeca · Dispositivo Vivo",
+  "Illegal — ILL=BAD∧DEC undecodable op traps · Living Device": "Ilegal — ILL=BAD∧DEC op indecodificavel faz trap · Dispositivo Vivo",
+  "EBREAK — TRAP=BRK∧M breakpoint enters debug trap · Living Device": "EBREAK — TRAP=BRK∧M breakpoint entra em trap de debug · Dispositivo Vivo",
+  "MTVAL — SAVE=TRAP∧BAD capture faulting address/instr · Living Device": "MTVAL — SAVE=TRAP∧BAD captura endereco/instr com fault · Dispositivo Vivo",
+  "Priv-M — OK=NEED∧M M-mode privilege allows CSR · Living Device": "Priv-M — OK=NEED∧M privilegio modo M permite CSR · Dispositivo Vivo",
+  "Trap entry — TAKE=EXC∧EN exception vectors when enabled · Living Device": "Entrada de trap — TAKE=EXC∧EN excecao vetora quando habilitada · Dispositivo Vivo",
+  "IRQ take — TAKE=PEND∧MIE pending interrupt taken · Living Device": "Take de IRQ — TAKE=PEND∧MIE interrupt pending tomado · Dispositivo Vivo",
+  "Cause exc — CODE=EXC∧SAVE exception code written · Living Device": "Cause exc — CODE=EXC∧SAVE codigo de excecao escrito · Dispositivo Vivo",
+  "Vectored — VEC=MODE∧IRQ vectored MTVEC adds cause·4 · Living Device": "Vetorado — VEC=MODE∧IRQ MTVEC vetorado soma cause·4 · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

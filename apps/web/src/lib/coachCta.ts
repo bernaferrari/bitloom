@@ -506,6 +506,14 @@ const EN: Record<string, string> = {
   "sf.wb-c": "Build Wishbone CYC/STB · Living Device",
   "sf.tl-a": "Build TileLink A fire · Living Device",
   "sf.lock-ax": "Build AXI LOCK start · Living Device",
+  "sf.illegal": "Build illegal-instruction trap · Living Device",
+  "sf.ebreak": "Build EBREAK trap · Living Device",
+  "sf.mtval": "Build MTVAL capture · Living Device",
+  "sf.priv-m": "Build M-mode privilege gate · Living Device",
+  "sf.trap-e": "Build exception trap entry · Living Device",
+  "sf.irq-t": "Build IRQ take with MIE · Living Device",
+  "sf.cause-x": "Build exception cause write · Living Device",
+  "sf.vect": "Build vectored MTVEC · Living Device",
 
 };
 
@@ -1014,6 +1022,14 @@ const PT: Record<string, string> = {
   "sf.wb-c": "Monte Wishbone CYC/STB · Dispositivo Vivo",
   "sf.tl-a": "Monte fire TileLink A · Dispositivo Vivo",
   "sf.lock-ax": "Monte inicio AXI LOCK · Dispositivo Vivo",
+  "sf.illegal": "Monte trap de instrucao ilegal · Dispositivo Vivo",
+  "sf.ebreak": "Monte trap EBREAK · Dispositivo Vivo",
+  "sf.mtval": "Monte captura MTVAL · Dispositivo Vivo",
+  "sf.priv-m": "Monte gate de privilegio M · Dispositivo Vivo",
+  "sf.trap-e": "Monte entrada de trap de excecao · Dispositivo Vivo",
+  "sf.irq-t": "Monte take de IRQ com MIE · Dispositivo Vivo",
+  "sf.cause-x": "Monte escrita de cause de excecao · Dispositivo Vivo",
+  "sf.vect": "Monte MTVEC vetorado · Dispositivo Vivo",
 
 };
 
@@ -1539,6 +1555,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.wb-c": "Wishbone CYC and STB",
   "sf.tl-a": "TileLink A channel fire",
   "sf.lock-ax": "AXI LOCK sequence start",
+  "sf.illegal": "Illegal instruction trap",
+  "sf.ebreak": "EBREAK debug trap",
+  "sf.mtval": "MTVAL fault capture",
+  "sf.priv-m": "M-mode privilege gate",
+  "sf.trap-e": "Exception trap entry",
+  "sf.irq-t": "Interrupt take when MIE",
+  "sf.cause-x": "Exception cause write",
+  "sf.vect": "Vectored MTVEC offset",
 
 };
 
@@ -2047,6 +2071,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.wb-c": "Wishbone CYC e STB",
   "sf.tl-a": "Fire do canal TileLink A",
   "sf.lock-ax": "Inicio de sequencia AXI LOCK",
+  "sf.illegal": "Trap de instrucao ilegal",
+  "sf.ebreak": "Trap de debug EBREAK",
+  "sf.mtval": "Captura de fault MTVAL",
+  "sf.priv-m": "Gate de privilegio modo M",
+  "sf.trap-e": "Entrada de trap de excecao",
+  "sf.irq-t": "Take de interrupt com MIE",
+  "sf.cause-x": "Escrita de cause de excecao",
+  "sf.vect": "Offset vetorado de MTVEC",
 
 };
 

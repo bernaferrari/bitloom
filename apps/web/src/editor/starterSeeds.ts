@@ -3143,6 +3143,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "illegal") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DEC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ILL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Illegal — ILL=BAD∧DEC undecodable op traps · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ebreak") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BRK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "M" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TRAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("EBREAK — TRAP=BRK∧M breakpoint enters debug trap · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mtval") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TRAP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BAD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SAVE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MTVAL — SAVE=TRAP∧BAD capture faulting address/instr · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "priv-m") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NEED" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "M" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Priv-M — OK=NEED∧M M-mode privilege allows CSR · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "trap-e") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EXC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Trap entry — TAKE=EXC∧EN exception vectors when enabled · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "irq-t") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PEND" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MIE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("IRQ take — TAKE=PEND∧MIE pending interrupt taken · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cause-x") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EXC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SAVE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CODE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Cause exc — CODE=EXC∧SAVE exception code written · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vect") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MODE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IRQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "VEC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Vectored — VEC=MODE∧IRQ vectored MTVEC adds cause·4 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;
