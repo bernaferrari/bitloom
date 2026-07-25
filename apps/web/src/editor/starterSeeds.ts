@@ -4016,6 +4016,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "elmore") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "R" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "C" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "D" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Elmore — D=R∧C delay grows with RC · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "miller") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CGD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "GAIN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CM" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Miller — CM=CGD∧GAIN input sees amplified Cgd · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "trip") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SW" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Trip — SW=VIN∧MID switch when Vin crosses midpoint · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fo4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DRV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FO4" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("FO4 — OK=DRV∧FO4 fanout-of-4 is the unit delay · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "nbud") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NMH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NML" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Noise budget — OK=NMH∧NML both margins positive · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "viln") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LOW" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NOISE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VIL noise — OK=LOW∧NOISE low stays under VIL with noise · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vihn") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HIGH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NOISE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VIH noise — OK=HIGH∧NOISE high stays over VIH with noise · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vsat") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DRIVE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SAT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RAIL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Rail sat — RAIL=DRIVE∧SAT output reaches VOH/VOL rail · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

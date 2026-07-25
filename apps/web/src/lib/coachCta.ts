@@ -578,6 +578,14 @@ const EN: Record<string, string> = {
   "sf.satp-m": "Build SATP mode enable · Living Device",
   "sf.epc-a": "Build EPC aligned return · Living Device",
   "sf.mtval-z": "Build MTVAL clear · Living Device",
+  "sf.elmore": "Build Elmore RC delay · Living Device",
+  "sf.miller-c": "Build Miller capacitance · Living Device",
+  "sf.trip-p": "Build inverter trip point · Living Device",
+  "sf.fo4": "Build FO4 unit delay · Living Device",
+  "sf.nbud": "Build noise budget both sides · Living Device",
+  "sf.vil-n": "Build VIL with noise · Living Device",
+  "sf.vih-n": "Build VIH with noise · Living Device",
+  "sf.vsat": "Build output rail saturation · Living Device",
 
 };
 
@@ -1158,6 +1166,14 @@ const PT: Record<string, string> = {
   "sf.satp-m": "Monte enable de modo SATP · Dispositivo Vivo",
   "sf.epc-a": "Monte return alinhado de EPC · Dispositivo Vivo",
   "sf.mtval-z": "Monte clear de MTVAL · Dispositivo Vivo",
+  "sf.elmore": "Monte delay RC Elmore · Dispositivo Vivo",
+  "sf.miller-c": "Monte capacitancia Miller · Dispositivo Vivo",
+  "sf.trip-p": "Monte trip point do inversor · Dispositivo Vivo",
+  "sf.fo4": "Monte delay unitario FO4 · Dispositivo Vivo",
+  "sf.nbud": "Monte budget de ruido dos dois lados · Dispositivo Vivo",
+  "sf.vil-n": "Monte VIL com ruido · Dispositivo Vivo",
+  "sf.vih-n": "Monte VIH com ruido · Dispositivo Vivo",
+  "sf.vsat": "Monte saturacao de rail de saida · Dispositivo Vivo",
 
 };
 
@@ -1755,6 +1771,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.satp-m": "SATP mode enable",
   "sf.epc-a": "EPC aligned return",
   "sf.mtval-z": "MTVAL clear when none",
+  "sf.elmore": "Elmore RC delay",
+  "sf.miller-c": "Miller capacitance",
+  "sf.trip-p": "Inverter trip point",
+  "sf.fo4": "Fanout-of-4 unit delay",
+  "sf.nbud": "Noise budget both sides",
+  "sf.vil-n": "VIL with coupled noise",
+  "sf.vih-n": "VIH with coupled noise",
+  "sf.vsat": "Output rail saturation",
 
 };
 
@@ -2335,6 +2359,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.satp-m": "Enable de modo SATP",
   "sf.epc-a": "Return alinhado de EPC",
   "sf.mtval-z": "Clear de MTVAL quando nenhum",
+  "sf.elmore": "Delay RC Elmore",
+  "sf.miller-c": "Capacitancia Miller",
+  "sf.trip-p": "Trip point do inversor",
+  "sf.fo4": "Delay unitario FO4",
+  "sf.nbud": "Budget de ruido dos dois lados",
+  "sf.vil-n": "VIL com ruido acoplado",
+  "sf.vih-n": "VIH com ruido acoplado",
+  "sf.vsat": "Saturacao de rail de saida",
 
 };
 

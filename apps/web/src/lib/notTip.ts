@@ -5770,5 +5770,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.elmore") {
+    return {
+      title: "Elmore RC delay",
+      missionId,
+      goal: "D = R AND C",
+      place: "Delay grows with R and C · Living Device",
+      truth: "Distributed still beats lumped · Living Device",
+      blurb: "Law: Elmore — delay grows with R and C on Living Device.",
+    };
+  }
+  if (missionId === "sf.miller-c") {
+    return {
+      title: "Miller capacitance",
+      missionId,
+      goal: "CM = CGD AND GAIN",
+      place: "Gain multiplies Cgd at the input · Living Device",
+      truth: "Cgd still dominates input · Living Device",
+      blurb: "Law: Miller — gain multiplies Cgd at the input on Living Device.",
+    };
+  }
+  if (missionId === "sf.trip-p") {
+    return {
+      title: "Inverter trip point",
+      missionId,
+      goal: "SW = VIN AND MID",
+      place: "Switch when Vin hits the midpoint · Living Device",
+      truth: "Sizing still moves VM · Living Device",
+      blurb: "Law: Trip — switch when Vin hits the midpoint on Living Device.",
+    };
+  }
+  if (missionId === "sf.fo4") {
+    return {
+      title: "Fanout-of-4 unit delay",
+      missionId,
+      goal: "OK = DRV AND FO4",
+      place: "FO4 is the unit delay · Living Device",
+      truth: "Logical effort still uses it · Living Device",
+      blurb: "Law: FO4 — fanout-of-4 is the unit delay on Living Device.",
+    };
+  }
+  if (missionId === "sf.nbud") {
+    return {
+      title: "Noise budget both sides",
+      missionId,
+      goal: "OK = NMH AND NML",
+      place: "Both high and low margins must hold · Living Device",
+      truth: "Supply still shrinks both · Living Device",
+      blurb: "Law: Noise budget — both high and low margins must hold on Living Device.",
+    };
+  }
+  if (missionId === "sf.vil-n") {
+    return {
+      title: "VIL with coupled noise",
+      missionId,
+      goal: "OK = LOW AND NOISE",
+      place: "Low plus remaining margin stays legal · Living Device",
+      truth: "Ground still bounces · Living Device",
+      blurb: "Law: VIL noise — low plus remaining margin stays legal on Living Device.",
+    };
+  }
+  if (missionId === "sf.vih-n") {
+    return {
+      title: "VIH with coupled noise",
+      missionId,
+      goal: "OK = HIGH AND NOISE",
+      place: "High plus remaining margin stays legal · Living Device",
+      truth: "Supply droop still subtracts · Living Device",
+      blurb: "Law: VIH noise — high plus remaining margin stays legal on Living Device.",
+    };
+  }
+  if (missionId === "sf.vsat") {
+    return {
+      title: "Output rail saturation",
+      missionId,
+      goal: "RAIL = DRIVE AND SAT",
+      place: "Drive plus sat reaches the rail · Living Device",
+      truth: "Linear region still fails · Living Device",
+      blurb: "Law: Rail sat — drive plus sat reaches the rail on Living Device.",
+    };
+  }
+
   return null;
 }

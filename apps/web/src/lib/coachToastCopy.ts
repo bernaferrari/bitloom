@@ -692,7 +692,15 @@ const PT: Record<string, string> = {
   "PMP X — OK=HIT∧X region allows execute · Living Device": "PMP X — OK=HIT∧X regiao permite execute · Dispositivo Vivo",
   "SATP — VM=MODE∧EN virtual memory mode armed · Living Device": "SATP — VM=MODE∧EN modo de memoria virtual armado · Dispositivo Vivo",
   "EPC align — OK=PC∧ALIGN mepc holds aligned return · Living Device": "EPC align — OK=PC∧ALIGN mepc segura return alinhado · Dispositivo Vivo",
-  "MTVAL zero — Z=TRAP∧NONE no badaddr clears mtval · Living Device": "MTVAL zero — Z=TRAP∧NONE sem badaddr limpa mtval · Dispositivo Vivo"
+  "MTVAL zero — Z=TRAP∧NONE no badaddr clears mtval · Living Device": "MTVAL zero — Z=TRAP∧NONE sem badaddr limpa mtval · Dispositivo Vivo",
+  "Elmore — D=R∧C delay grows with RC · Living Device": "Elmore — D=R∧C delay cresce com RC · Dispositivo Vivo",
+  "Miller — CM=CGD∧GAIN input sees amplified Cgd · Living Device": "Miller — CM=CGD∧GAIN entrada ve Cgd amplificado · Dispositivo Vivo",
+  "Trip — SW=VIN∧MID switch when Vin crosses midpoint · Living Device": "Trip — SW=VIN∧MID comuta quando Vin cruza midpoint · Dispositivo Vivo",
+  "FO4 — OK=DRV∧FO4 fanout-of-4 is the unit delay · Living Device": "FO4 — OK=DRV∧FO4 fanout-of-4 e o delay unitario · Dispositivo Vivo",
+  "Noise budget — OK=NMH∧NML both margins positive · Living Device": "Budget de ruido — OK=NMH∧NML ambas margens positivas · Dispositivo Vivo",
+  "VIL noise — OK=LOW∧NOISE low stays under VIL with noise · Living Device": "VIL noise — OK=LOW∧NOISE low fica sob VIL com ruido · Dispositivo Vivo",
+  "VIH noise — OK=HIGH∧NOISE high stays over VIH with noise · Living Device": "VIH noise — OK=HIGH∧NOISE high fica sobre VIH com ruido · Dispositivo Vivo",
+  "Rail sat — RAIL=DRIVE∧SAT output reaches VOH/VOL rail · Living Device": "Rail sat — RAIL=DRIVE∧SAT saida alcanca rail VOH/VOL · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

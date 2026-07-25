@@ -1080,6 +1080,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.epc-a":
     case "sf.mtval-z":
       return ["core_runner", "datapath_cartographer"];
+
+    case "sf.elmore":
+    case "sf.miller-c":
+    case "sf.trip-p":
+    case "sf.fo4":
+    case "sf.nbud":
+    case "sf.vil-n":
+    case "sf.vih-n":
+    case "sf.vsat":
+      return ["layer_walker", "both_agree"];
 default:
       return [];
   }
