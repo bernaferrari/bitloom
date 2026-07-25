@@ -9,65 +9,68 @@ import {
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
-const DEPTH = ["mit", "pathChoice", "exam", "emptyEndgame", "factory"] as const;
-const SHORT = [
+const ALL = [
+  "factory",
   "hierarchy",
   "softlock",
   "testStructure",
   "progress",
   "crash",
+  "exam",
   "deck",
+  "mit",
+  "pathChoice",
   "achievements",
   "language",
   "ai",
   "logisim",
+  "emptyEndgame",
 ] as const;
 
 const IDS = [
-  "path.wakeup_select_logic",
-  "path.bypass_network_forward",
-  "path.load_hit_store",
-  "path.in_order_commit",
-  "path.msi_protocol_states",
-  "path.write_invalidate_vs_update",
-  "path.stride_prefetcher",
-  "path.inclusive_l3_filter",
-  "path.lsq_age_order",
-  "path.store_set_predictor",
-  "path.espresso_minimize",
-  "path.noise_margin_snm_vs_dynamic",
-  "path.cycle_stealing_borrow",
-  "path.snoop_filter_directory",
-  "path.scoreboard_vs_tomasulo",
-  "path.rob_vs_retirement",
+  "path.rvv_vector_ops",
+  "path.rvc_compressed_fetch",
+  "path.bitmanip_zba_zbb",
+  "path.m_extension_muldiv",
+  "path.fpu_fma_subnormal",
+  "path.clint_mtime_timer",
+  "path.cordic_rotate",
+  "path.nco_dds_phase",
+  "path.fir_iir_cic",
+  "path.pulse_toggle_sync",
+  "path.reset_domain_crossing",
+  "path.glitch_free_clock_mux",
+  "path.integrated_clock_gate",
+  "path.prbs_ber_link",
+  "path.usb_eth_mac",
+  "path.antenna_drc_lvs",
 ] as const;
 
-describe("FAQ catalog collapse + microarch path depth", () => {
-  it("stranger FAQs stay short with pointer; depth cards keep full catalog; new path items grade", () => {
-    for (const id of SHORT) {
+describe("FAQ catalog collapse + ISA/DSP/CDC path depth", () => {
+  it("every stranger FAQ stays short; full catalog is shared helper; new path items grade", () => {
+    for (const id of ALL) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
       const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
-      expect(en.length, id).toBeLessThan(2200);
-      expect(pt.length, id).toBeLessThan(2400);
+      expect(en.length, id).toBeLessThan(2800);
+      expect(pt.length, id).toBeLessThan(3000);
       expect(en, id).toMatch(/^Law:/);
-      expect(en, id).toMatch(/Gate-2 transfer catalog lives under MIT topics/i);
-      expect(en, id).toMatch(/Transfer complete stays optional/);
-      expect(en, id).not.toMatch(/load-to-use\/bypass\/structural hazards/);
       expect(pt, id).toMatch(/^Lei:/);
-      expect(pt, id).toMatch(/catálogo de transferência Gate-2 fica em tópicos MIT/i);
-      expect(pt, id).toMatch(/Transferência completa fica opcional/);
-    }
-    for (const id of DEPTH) {
-      const en = supportFaqItems("en").find((x) => x.id === id)!.a;
-      expect(en.length, id).toBeGreaterThan(4000);
-      expect(en, id).toMatch(/Gate-2 transfer catalog on Living Device \(not softlock\)/i);
-      expect(en, id).toMatch(/load-to-use/);
-      expect(en, id).toMatch(/wakeup\/select|scoreboard vs Tomasulo|in-order commit/i);
+      expect(en, id).toMatch(/Living Device/);
+      expect(en, id).toMatch(/Transfer complete stays optional/);
+      expect(en, id).toMatch(/Gate-2 transfer catalog lives on the MIT topics depth list|Gate-2 transfer catalog lives under/i);
+      expect(en, id).not.toMatch(/load-to-use\/bypass\/structural hazards/);
       expect((en.match(/Gate-2 transfer catalog/gi) || []).length, id).toBe(1);
+      expect(pt, id).toMatch(/Transferência completa fica opcional/);
+      expect(pt, id).toMatch(/catálogo de transferência Gate-2 fica/i);
     }
+    const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
+    expect(mit).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes|Living Device/i);
+    expect(gate2TransferCatalog("en")).toMatch(/Depth themes:|RVV|CMOS|DFT/i);
+
     expect(gate2TransferCatalog("en")).toBe(GATE2_TRANSFER_CATALOG_EN);
-    expect(gate2TransferCatalog("en")).toMatch(/wakeup\/select/);
-    expect(gate2TransferCatalog("pt-BR")).toMatch(/wakeup\/select|scoreboard vs Tomasulo/i);
+    expect(gate2TransferCatalog("en").length).toBeGreaterThan(4000);
+    expect(gate2TransferCatalog("en")).toMatch(/RVV vector ops|CORDIC|ICG|PRBS|antenna/i);
+    expect(gate2TransferCatalog("pt-BR")).toMatch(/RVV|CORDIC|ICG|PRBS|antenna/i);
 
     const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const id of IDS) {
@@ -81,13 +84,17 @@ describe("FAQ catalog collapse + microarch path depth", () => {
     }
     const counts: Record<string, number> = {};
     for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
-    expect(counts.microarchitecture).toBeGreaterThanOrEqual(76);
-    expect(counts.memory_systems).toBeGreaterThanOrEqual(62);
-    expect(counts.computer_org).toBeGreaterThanOrEqual(72);
+    expect(counts.computer_org).toBeGreaterThanOrEqual(76);
+    expect(counts.combinational_hdl).toBeGreaterThanOrEqual(47);
+    expect(counts.sequential_timing).toBeGreaterThanOrEqual(52);
+    expect(counts.digital_abstraction).toBeGreaterThanOrEqual(48);
+    expect(counts.interconnect).toBeGreaterThanOrEqual(54);
+    expect(counts.cmos).toBeGreaterThanOrEqual(53);
+    expect(counts.boolean_algebra).toBeGreaterThanOrEqual(45);
 
     let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 12, 24, 36, 48, 72, 96, 120, 144, 180, 216, 252, 288, 324, 360]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.in_order_commit");
+    for (const seed of [0, 13, 26, 39, 52, 78, 104, 130, 156, 195, 234, 273, 312, 351, 390]) {
+      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.glitch_free_clock_mux");
       if (sample) break;
     }
     expect(sample).toBeTruthy();
@@ -95,7 +102,7 @@ describe("FAQ catalog collapse + microarch path depth", () => {
     expect(
       scorePathQuizAnswer(
         sample!,
-        "ROB retirement is oldest-first in-order commit so precise exceptions hold even when execute is OOO",
+        "glitch-free clock mux uses break-before-make select so a runt pulse does not clock the flops",
       ).ok,
     ).toBe(true);
   });

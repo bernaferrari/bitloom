@@ -5,7 +5,7 @@ import { CURRICULUM_STAGES } from "./curriculumStages";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 const MEM_PATH = [
   "path.regfile_we",

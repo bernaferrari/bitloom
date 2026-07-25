@@ -57,15 +57,17 @@ describe("pipeline hazard / rename / barrier path depth", () => {
     for (const id of FAQ_ALL) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
       if (DEPTH_FAQ.has(id)) {
-        expect(en, id).toMatch(/load-to-use|structural hazard|bypass|pipeline bubble|precise interrupt|memory barrier|register renaming|store queue/i);
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
+      expect(gate2TransferCatalog("en"), id).toMatch(/load-to-use|structural hazard|bypass|pipeline bubble|precise interrupt|memory barrier|register renaming|store queue/i);
       } else {
-        expect(en, id).toMatch(/Gate-2 transfer catalog lives under MIT topics/i);
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives on the MIT topics|Gate-2 transfer catalog lives under/i);
         expect(gate2TransferCatalog("en")).toMatch(/load-to-use|structural hazard|bypass|pipeline bubble|precise interrupt|memory barrier|register renaming|store queue/i);
       }
       if (DEPTH_FAQ.has(id)) {
-        expect(en, id).toMatch(/MOESI|write-allocate|NUMA/i);
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
+      expect(gate2TransferCatalog("en"), id).toMatch(/MOESI|write-allocate|NUMA/i);
       } else {
-        expect(en, id).toMatch(/Gate-2 transfer catalog lives under MIT topics/i);
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives on the MIT topics|Gate-2 transfer catalog lives under/i);
         expect(gate2TransferCatalog("en")).toMatch(/MOESI|write-allocate|NUMA/i);
       }
     }

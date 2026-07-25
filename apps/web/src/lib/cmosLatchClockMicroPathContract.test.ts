@@ -58,7 +58,8 @@ describe("CMOS latch/clock + micro path depth", () => {
     for (const id of ["mit", "softlock", "factory"] as const) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
       if (DEPTH_FAQ.has(id as any)) {
-        expect(en, id).toMatch(/master-slave|ICG|PLL|SerDes|directory MESI|store-to-load|issue-queue/i);
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
+      expect(gate2TransferCatalog("en"), id).toMatch(/master-slave|ICG|PLL|SerDes|directory MESI|store-to-load|issue-queue/i);
       } else {
         expect(en, id).toMatch(/Gate-2 transfer catalog|catálogo de transferência Gate-2|lives under MIT topics|fica em tópicos MIT/i);
         expect(gate2TransferCatalog("en")).toMatch(/master-slave|ICG|PLL|SerDes|directory MESI|store-to-load|issue-queue/i);

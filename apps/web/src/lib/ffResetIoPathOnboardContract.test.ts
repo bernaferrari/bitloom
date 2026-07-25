@@ -48,13 +48,13 @@ describe("FF/reset/IO path depth + onboard softlock tip", () => {
       expect((en.match(/Gate-2 transfer catalog/gi) || []).length, id).toBe(1);
       expect(en.length, id).toBeLessThan(14000);
       if (id === "softlock") {
-        expect(en, id).toMatch(/Gate-2 transfer catalog lives under MIT topics/i);
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives on the MIT topics|Gate-2 transfer catalog lives under/i);
         expect(gate2TransferCatalog("en")).toMatch(
           /JK\/T|async\/sync reset|watchdog|trap vector|seven-segment|sign-magnitude|open-collector|thermometer/i,
         );
       } else {
-        expect(en, id).toMatch(
-          /JK\/T|async\/sync reset|watchdog|trap vector|seven-segment|sign-magnitude|open-collector|thermometer/i,
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives|Depth themes/i);
+      expect(gate2TransferCatalog("en"), id).toMatch(/JK\/T|async\/sync reset|watchdog|trap vector|seven-segment|sign-magnitude|open-collector|thermometer/i,
         );
       }
     }

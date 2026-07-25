@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CURRICULUM_STAGES } from "./curriculumStages";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 const ADV_RE = /scoreboard|Tomasulo|MESI|TLB|exception\/EPC|exception/i;
 

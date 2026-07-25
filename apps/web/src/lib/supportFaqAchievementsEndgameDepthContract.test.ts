@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("achievements + emptyEndgame FAQ depth", () => {
   it("names grey curriculum and free-play physics entry", () => {

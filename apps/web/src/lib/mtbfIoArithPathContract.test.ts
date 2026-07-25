@@ -47,10 +47,11 @@ describe("MTBF / IO / arith path depth + stuck Law prefix", () => {
       expect(en, id).toMatch(/Gate-2 transfer catalog/i);
       expect((en.match(/Gate-2 transfer catalog/gi) || []).length, id).toBe(1);
       if (id === "softlock" || id === "hierarchy" as any) {
-        expect(en, id).toMatch(/Gate-2 transfer catalog lives under MIT topics/i);
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives on the MIT topics|Gate-2 transfer catalog lives under/i);
         expect(gate2TransferCatalog("en")).toMatch(/MTBF|I2C|SPI|PWM|Booth|overflow|BCD|CRC|Schmitt/i);
       } else {
-        expect(en, id).toMatch(/MTBF|I2C|SPI|PWM|Booth|overflow|BCD|CRC|Schmitt/i);
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
+      expect(gate2TransferCatalog("en"), id).toMatch(/MTBF|I2C|SPI|PWM|Booth|overflow|BCD|CRC|Schmitt/i);
       }
     }
 

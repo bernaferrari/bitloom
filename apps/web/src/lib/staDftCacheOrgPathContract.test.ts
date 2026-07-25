@@ -44,7 +44,8 @@ describe("STA/DFT/cache-org/BTB path depth", () => {
 
     for (const id of ["mit", "pathChoice", "emptyEndgame", "factory", "softlock"] as const) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(/prime implicant|clock gating|direct-mapped|BTB|scan|STA|stuck-at/i);
+      expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
+      expect(gate2TransferCatalog("en"), id).toMatch(/prime implicant|clock gating|direct-mapped|BTB|scan|STA|stuck-at/i);
     }
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");

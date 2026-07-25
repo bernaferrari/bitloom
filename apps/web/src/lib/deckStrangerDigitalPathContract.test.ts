@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { t } from "./i18n";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { missionTrackOf } from "./missionTrack";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("pathChoice/language FAQ K-map and timing depth", () => {
   it("names K-maps/mux depth track and setup/hold language switch", () => {

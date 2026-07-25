@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("support FAQ achievements + language", () => {
   it("explains local achievements and pt-BR locale switch", () => {

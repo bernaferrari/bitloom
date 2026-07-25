@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("Support FAQ residual answers name Living Device", () => {
   it("progress/crash/exam/deck/path answers keep Living Device honesty in EN and PT", () => {

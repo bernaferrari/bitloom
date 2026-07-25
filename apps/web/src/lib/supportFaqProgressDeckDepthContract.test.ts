@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("progress + Deck FAQ depth", () => {
   it("names profile isolation, restore seed, and Steam Input mapping", () => {

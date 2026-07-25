@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CURRICULUM_STAGES } from "./curriculumStages";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("store CMOS pitch + stage narrative cross-links", () => {
   it("Steam About names CMOS specialty; stages keep Living Device electives coherent", () => {

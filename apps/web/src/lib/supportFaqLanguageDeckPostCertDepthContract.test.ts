@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("language/deck FAQ post-cert path and CPI locale depth", () => {
   it("names single-cycle CPI locale switch and post-cert Logic craft pick", () => {

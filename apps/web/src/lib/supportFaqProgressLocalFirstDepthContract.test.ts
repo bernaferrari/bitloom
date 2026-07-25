@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("progress FAQ local-first sealed-law depth", () => {
   it("names backup before OS wipe, AppID not wipe, closed-tool not data loss", () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("Gate-2 achievement toast publish + FAQ transfer mastery", () => {
   it("publishAchievementUnlock events toast; path pass marks delay; FAQs name Transfer complete", () => {

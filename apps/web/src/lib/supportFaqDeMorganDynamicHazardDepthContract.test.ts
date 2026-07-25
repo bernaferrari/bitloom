@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("MIT/pathChoice FAQ De Morgan and dynamic hazard depth", () => {
   it("names De Morgan, dynamic hazards, and path-as-depth", () => {

@@ -49,12 +49,14 @@ describe("ILP/SIMD/atomic path depth + FAQ OoO coverage", () => {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
       const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
       if (DEPTH_FAQ.has(id)) {
-        expect(en, id).toMatch(/superscalar|ILP|SIMD|reservation|store-buffer|atomic/i);
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
+      expect(gate2TransferCatalog("en"), id).toMatch(/superscalar|ILP|SIMD|reservation|store-buffer|atomic/i);
       } else {
-        expect(en, id).toMatch(/Gate-2 transfer catalog lives under MIT topics/i);
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives on the MIT topics|Gate-2 transfer catalog lives under/i);
         expect(gate2TransferCatalog("en")).toMatch(/superscalar|ILP|SIMD|reservation|store-buffer|atomic/i);
       }
-      expect(pt, id).toMatch(/superscalar|ILP|SIMD|reservation|store-buffer|atomic/i);
+      expect(pt, id).toMatch(/catálogo de transferência Gate-2|Dispositivo Vivo/i);
+      expect(gate2TransferCatalog("pt-BR"), id).toMatch(/superscalar|ILP|SIMD|reservation|store-buffer|atomic/i);
       expect(en, id).toMatch(/Living Device|Gate-2|Transfer complete/i);
     }
 

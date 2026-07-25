@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 const ADV = [
   "path.scoreboard_intro",

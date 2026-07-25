@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 const IDS = [
   "path.precise_exception",
@@ -53,7 +53,8 @@ describe("arch exception/memory-model path depth + FAQ tokens", () => {
 
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
     for (const tok of ["precise vs imprecise", "PLIC", "page walk", "ASID", "IOMMU", "MESI", "false sharing", "RVWMO", "LR/SC", "ABA", "watchdog", "POR"] as const) {
-      expect(mit, tok).toMatch(new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
+      expect(gate2TransferCatalog("en"), tok).toMatch(new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
+      expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
     }
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 

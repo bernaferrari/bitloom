@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("crash/pathChoice FAQ free-play physics and CPI depth", () => {
   it("names free-play physics after crash and single-cycle CPI path depth", () => {

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 const IDS = [
   "path.satp_sv39_walk",
@@ -47,7 +47,8 @@ describe("CMOS/cache/VM path depth + FAQ read-gate tokens", () => {
     expect(store).toMatch(/satp\/Sv39|sfence\.vma|BTB alias|RAS mispredict|memory-dependence|inclusive vs exclusive|stack sizing|NP-domino|keeper ratio|stack-effect/i);
 
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(/read-gate training|refresh steal|satp\/Sv39|sfence\.vma|BTB alias|RAS mispredict|memory-dependence|inclusive vs exclusive|stack sizing|NP-domino|keeper ratio|stack-effect/i);
+    expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
+    expect(gate2TransferCatalog("en")).toMatch(/read-gate training|refresh steal|satp\/Sv39|sfence\.vma|BTB alias|RAS mispredict|memory-dependence|inclusive vs exclusive|stack sizing|NP-domino|keeper ratio|stack-effect/i);
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
     let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;

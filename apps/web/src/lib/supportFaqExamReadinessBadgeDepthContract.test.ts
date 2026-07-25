@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("exam FAQ readiness badge and closed-book offline depth", () => {
   it("names readiness not hard lock, closed-book offline, delayed Predict backup", () => {

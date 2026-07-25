@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("crash/language FAQ static-desk and beat chrome depth", () => {
   it("names static finale dark desks and Mission/beat locale switch", () => {

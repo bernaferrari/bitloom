@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("exam/AI FAQ specialty rebuild and closed-tool depth", () => {
   it("exam names hazard/bus/Mealy/predict rebuilds; AI keeps hardline off on specialty desks", () => {

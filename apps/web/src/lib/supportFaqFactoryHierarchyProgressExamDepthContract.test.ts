@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("factory/hierarchy/progress/exam/achievements/logisim FAQ depth", () => {
   it("names four-state after stamp, X/Z on sealed pins, and classification honesty", () => {

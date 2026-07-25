@@ -84,7 +84,8 @@ describe("power/DFT/cache-share path + dense living-lab prefs", () => {
 
     for (const id of ["mit", "pathChoice", "emptyEndgame", "softlock", "factory"] as const) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(/power gating|JTAG|Quine|write buffer|VIPT|true vs false|softlock/i);
+      expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
+      expect(gate2TransferCatalog("en"), id).toMatch(/power gating|JTAG|Quine|write buffer|VIPT|true vs false|softlock/i);
     }
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");

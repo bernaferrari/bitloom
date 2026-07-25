@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 const IDS = [
   "path.snm_butterfly",
@@ -51,7 +51,9 @@ describe("systems/reliability path depth + FAQ SRT/Amdahl tokens", () => {
     expect(store).toMatch(/SNM|subthreshold|BTI|electromigration|power\/clock gating|DVFS|dark silicon|roofline|Amdahl|Gustafson|Little|iron-law|SRT/i);
 
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(/SRT division|unate recursive|SNM|subthreshold|BTI|electromigration|power gating|clock gating|DVFS|dark silicon|roofline|Amdahl|Gustafson|Little|iron-law/i);
+    expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
+    expect(gate2TransferCatalog("en")).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes|Living Device/i);
+    expect(gate2TransferCatalog("en")).toMatch(/SRT division|unate recursive|SNM|subthreshold|BTI|electromigration|power gating|clock gating|DVFS|dark silicon|roofline|Amdahl|Gustafson|Little|iron-law/i);
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
     let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;

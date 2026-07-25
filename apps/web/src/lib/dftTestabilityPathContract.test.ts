@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 const IDS = [
   "path.jtag_tap_boundary",
@@ -55,7 +55,8 @@ describe("DFT/testability path depth + FAQ JTAG/SECDED tokens", () => {
 
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
     for (const tok of ["JTAG TAP", "scan", "MBIST", "SECDED", "hot-carrier", "MCMM", "glitch power", "async FIFO", "req/ack"]) {
-      expect(mit, tok).toMatch(new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
+      expect(gate2TransferCatalog("en"), tok).toMatch(new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
+      expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
     }
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 

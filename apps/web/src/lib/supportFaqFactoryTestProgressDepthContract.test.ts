@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("factory/testStructure/progress FAQ depth", () => {
   it("names seal-once stamp-width, one failing row, and local-first export", () => {

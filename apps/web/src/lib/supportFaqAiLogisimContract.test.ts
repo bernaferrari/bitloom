@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqCoverageIds, supportFaqItems } from "./supportFaq";
+import { supportFaqCoverageIds, supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("support FAQ AI + Logisim topics", () => {
   it("covers optional AI safety and Logisim classification honesty", () => {

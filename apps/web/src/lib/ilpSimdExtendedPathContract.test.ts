@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CURRICULUM_STAGES } from "./curriculumStages";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
@@ -33,8 +33,10 @@ describe("extended ILP/SIMD/predictor/cache path depth + store/FAQ coverage", ()
     for (const id of ["mit", "pathChoice", "emptyEndgame"] as const) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
       const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(/ILP|SIMD|atomic|false sharing|MSHR/i);
-      expect(pt, id).toMatch(/ILP|SIMD|atomic|false sharing|MSHR/i);
+      expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
+      expect(gate2TransferCatalog("en"), id).toMatch(/ILP|SIMD|atomic|false sharing|MSHR/i);
+      expect(pt, id).toMatch(/catálogo de transferência Gate-2|Dispositivo Vivo/i);
+      expect(gate2TransferCatalog("pt-BR"), id).toMatch(/ILP|SIMD|atomic|false sharing|MSHR/i);
     }
 
     const pipe = CURRICULUM_STAGES.find((s) => s.id === "pipeline")!;

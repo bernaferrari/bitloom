@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 const IDS = [
   "path.gray_code_encoding",
@@ -45,8 +45,10 @@ describe("timing/memory/link path depth + FAQ stranger/digital tokens", () => {
     expect(store).toMatch(/gray-code|setup slack|hold-fix|clock-skew|jitter|write leveling|ZQ|bank-group|HBM TSV|UCIe/i);
 
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(/exam transfer|softlock law|Living Device law|empty-endgame|path-choice|Transfer complete optional|Support FAQ before escape|specialty elective/i);
-    expect(mit).toMatch(/gray-code|setup slack|write leveling|ZQ|bank-group|HBM TSV|UCIe/i);
+    expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
+    expect(gate2TransferCatalog("en")).toMatch(/exam transfer|softlock law|Living Device law|empty-endgame|path-choice|Transfer complete optional|Support FAQ before escape|specialty elective/i);
+    expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
+    expect(gate2TransferCatalog("en")).toMatch(/gray-code|setup slack|write leveling|ZQ|bank-group|HBM TSV|UCIe/i);
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
     let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;

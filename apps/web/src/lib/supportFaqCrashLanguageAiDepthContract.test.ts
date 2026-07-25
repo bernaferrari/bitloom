@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("crash/language/ai/achievements FAQ depth", () => {
   it("keeps recovery and locale honesty concrete on Living Device", () => {

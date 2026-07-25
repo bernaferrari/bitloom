@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { missionTrackOf } from "./missionTrack";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 import { t } from "./i18n";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";

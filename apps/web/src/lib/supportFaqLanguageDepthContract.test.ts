@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("language FAQ depth", () => {
   it("names sealed chips, Support reread, and law-first coach alignment", () => {

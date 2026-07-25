@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 import { t } from "./i18n";
 
 const IDS = [
@@ -46,7 +46,8 @@ describe("arith/coherence path depth + stageOpens Law toast", () => {
     expect(store).toMatch(/Petrick|hazard-free|one-hot|async-assert|Wallace\/Dadda|carry-save|TLB shootdown|directory coherence|load-queue|privilege\/PMP|read-gate|refresh steal/i);
 
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(/Quine-McCluskey|don't-care|Petrick|hazard-free|one-hot|async-assert|Wallace\/Dadda|carry-save|TLB shootdown|directory coherence|load-queue|privilege\/PMP/i);
+    expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
+    expect(gate2TransferCatalog("en")).toMatch(/Quine-McCluskey|don't-care|Petrick|hazard-free|one-hot|async-assert|Wallace\/Dadda|carry-save|TLB shootdown|directory coherence|load-queue|privilege\/PMP/i);
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
     const opens = t("toast.stageOpens", "en");

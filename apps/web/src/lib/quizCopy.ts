@@ -4117,7 +4117,23 @@ const PT: Record<string, string> = {
   "path.cycle_stealing_borrow": "Cycle stealing / time borrow no Dispositivo Vivo: como uma soft edge deixa um path pegar emprestado do próximo estágio, e o que hold/min-delay ainda proíbe?",
   "path.snoop_filter_directory": "Snoop filter / directory no Dispositivo Vivo: como rastrear presence bits evita broadcast de cada probe, e o que overflow faz a sharers silenciosos?",
   "path.scoreboard_vs_tomasulo": "Scoreboard vs Tomasulo no Dispositivo Vivo: que hazards WAW/WAR scoreboards stallam e renaming+RS eliminam, e onde cada um ainda espera RAW?",
-  "path.rob_vs_retirement": "ROB vs retirement no Dispositivo Vivo: como o reorder buffer rastreia finish antes do estado arquitetado atualizar, e o que squash faz no mispredict?"
+  "path.rob_vs_retirement": "ROB vs retirement no Dispositivo Vivo: como o reorder buffer rastreia finish antes do estado arquitetado atualizar, e o que squash faz no mispredict?",
+  "path.rvv_vector_ops": "Ops vetoriais RVV no Dispositivo Vivo: como LMUL/SEW definem o grupo de registradores vetoriais, e o que políticas tail/mask agnostic ainda significam para lanes parciais?",
+  "path.rvc_compressed_fetch": "Fetch comprimido RVC no Dispositivo Vivo: por que parcels de 16 bits melhoram densidade de I$, e que checks de alignment/illegal-slot o decoder ainda precisa?",
+  "path.bitmanip_zba_zbb": "Bitmanip Zba/Zbb no Dispositivo Vivo: quais ops de address-generation e bit-basic caem a contagem de instruções, e quando um acelerador custom ainda vence?",
+  "path.m_extension_muldiv": "Mul/div extensão M no Dispositivo Vivo: como mul/div multi-cycle compartilha uma unidade de execute, e que paths de early-out ou remainder a ISA ainda exige?",
+  "path.fpu_fma_subnormal": "FPU FMA / subnormais no Dispositivo Vivo: por que multiply-add fundido precisa de um único rounding, e o que flush-to-zero vs underflow gradual muda numericamente?",
+  "path.clint_mtime_timer": "Timer CLINT mtime no Dispositivo Vivo: como mtime/mtimecmp disparam interrupts de timer, e o que o compartilhamento de memory-map entre harts ainda exige?",
+  "path.cordic_rotate": "Rotação CORDIC no Dispositivo Vivo: como micro-rotações shift-add convergem ângulo/magnitude, e que fator de gain residual permanece?",
+  "path.nco_dds_phase": "Fase NCO/DDS no Dispositivo Vivo: como um acumulador de fase + LUT monta um senóide sintonizado digitalmente, e que spurs a truncagem cria?",
+  "path.fir_iir_cic": "Filtros FIR/IIR/CIC no Dispositivo Vivo: quando FIR de fase linear vence IIR, e o que decimação CIC compra antes de um FIR de cleanup?",
+  "path.pulse_toggle_sync": "Sincronizador pulse/toggle no Dispositivo Vivo: como um CDC de nível perde pulses de um ciclo, e o que toggle ou handshake os recupera?",
+  "path.reset_domain_crossing": "Cruzamento de domínio de reset no Dispositivo Vivo: por que async assert / sync deassert ainda precisa de sincronizadores por domínio, e que races de re-reset restam?",
+  "path.glitch_free_clock_mux": "Mux de clock glitch-free no Dispositivo Vivo: como select break-before-make evita um runt pulse, e que casos com ambos os clocks parados ainda travam?",
+  "path.integrated_clock_gate": "Clock gate integrado (ICG) no Dispositivo Vivo: como latch+AND param o clock sem glitch no enable, e que setup de enable até o latch ainda precisa?",
+  "path.prbs_ber_link": "Link PRBS/BER no Dispositivo Vivo: como um PRBS conhecido estressa o eye de um SerDes, e o que o piso de BER diz sobre noise/jitter residual?",
+  "path.usb_eth_mac": "MAC USB/Ethernet no Dispositivo Vivo: qual split PCS/MAC dono de framing vs line coding, e o que CRC/retry ainda fica acima do PHY?",
+  "path.antenna_drc_lvs": "Antenna / DRC / LVS no Dispositivo Vivo: como carga de antenna de plasma arrisca óxido de gate, e o que DRC vs LVS cada um prova antes do tapeout?"
 };
 
 export function quizPromptCopy(

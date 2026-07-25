@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("empty endgame FAQ depth", () => {
   it("keeps free-play from feeling like a soft wall on Living Device", () => {

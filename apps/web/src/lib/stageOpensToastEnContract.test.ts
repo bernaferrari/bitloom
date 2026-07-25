@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { t } from "./i18n";
 import { stageClearEvent, CURRICULUM_STAGES } from "./curriculumStages";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("EN stage opens toast lists unlock titles; spine mentions Gate-2", () => {
   it("toast.stageOpens is English on en locale; stageClearEvent titles non-empty; hierarchy FAQ Transfer complete", () => {

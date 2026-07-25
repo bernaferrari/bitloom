@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 const IDS = [
   "path.velocity_saturation",
@@ -52,7 +52,8 @@ describe("device/interconnect path depth + FAQ logical-effort tokens", () => {
     expect(store).toMatch(/velocity saturation|body effect|DIBL|FO4|Miller|crosstalk|Elmore|repeater|credit-based|virtual channel|wormhole|clock mesh|PLL\/DLL|SerDes CDR/i);
 
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(/logical effort|velocity saturation|body effect|crosstalk|credit-based|virtual channel|wormhole|Elmore|FO4|Miller|DIBL|repeater|clock mesh|PLL\/DLL|SerDes CDR/i);
+    expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
+    expect(gate2TransferCatalog("en")).toMatch(/logical effort|velocity saturation|body effect|crosstalk|credit-based|virtual channel|wormhole|Elmore|FO4|Miller|DIBL|repeater|clock mesh|PLL\/DLL|SerDes CDR/i);
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
     let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;

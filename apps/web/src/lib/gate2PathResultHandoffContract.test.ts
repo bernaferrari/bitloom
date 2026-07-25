@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { t } from "./i18n";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("Gate-2 path result handoff + achievements FAQ/store", () => {
   it("path exam results use Gate-2 tips; achievements FAQ names Transfer complete; store tracks it", () => {

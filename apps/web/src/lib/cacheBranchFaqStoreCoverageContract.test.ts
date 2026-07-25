@@ -47,17 +47,19 @@ describe("cache/branch path FAQ+store coverage", () => {
       const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
       if (DEPTH_FAQ.has(id)) {
         if (DEPTH_FAQ.has(id as any)) {
-        expect(en, id).toMatch(/capacity|critical-word|indirect-branch|way prediction|write combining/i);
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
+      expect(gate2TransferCatalog("en"), id).toMatch(/capacity|critical-word|indirect-branch|way prediction|write combining/i);
       } else {
         expect(en, id).toMatch(/Gate-2 transfer catalog|catálogo de transferência Gate-2|lives under MIT topics|fica em tópicos MIT/i);
         expect(gate2TransferCatalog("en")).toMatch(/capacity|critical-word|indirect-branch|way prediction|write combining/i);
       }
       } else {
-        expect(en, id).toMatch(/Gate-2 transfer catalog lives under MIT topics/i);
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives on the MIT topics|Gate-2 transfer catalog lives under/i);
         expect(gate2TransferCatalog("en")).toMatch(/capacity|critical-word|indirect-branch|way prediction|write combining/i);
       }
       if (DEPTH_FAQ.has(id as any)) {
-        expect(pt, id).toMatch(/capacity|critical-word|indireto|way prediction|write combining/i);
+        expect(pt, id).toMatch(/catálogo de transferência Gate-2|Dispositivo Vivo/i);
+      expect(gate2TransferCatalog("pt-BR"), id).toMatch(/capacity|critical-word|indireto|way prediction|write combining/i);
       } else {
         expect(pt, id).toMatch(/Gate-2 transfer catalog|catálogo de transferência Gate-2|lives under MIT topics|fica em tópicos MIT/i);
         expect(gate2TransferCatalog("pt-BR")).toMatch(/capacity|critical-word|indireto|way prediction|write combining/i);

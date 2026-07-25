@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("deck/achievements/language FAQ depth for Steam strangers", () => {
   it("names Steam Input, grey mastery, and locale-safe switch", () => {

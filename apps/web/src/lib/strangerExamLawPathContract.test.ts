@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 import { t } from "./i18n";
 
 const IDS = [
@@ -50,7 +50,8 @@ describe("stranger/exam law path depth + thin-domain store tokens", () => {
     expect(store).toMatch(/K-map essential|full_case|Z-state|skid\/elastic|transmission-gate|exam transfer|softlock law|Living Device law|empty-endgame|Deck softlock|path-choice|Transfer complete optional|Support FAQ before escape|closed-tool|specialty elective/i);
 
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(/K-map essential|full_case|Z-state|skid|transmission-gate|multicycle|false-path/i);
+    expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
+    expect(gate2TransferCatalog("en")).toMatch(/K-map essential|full_case|Z-state|skid|transmission-gate|multicycle|false-path/i);
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
     // stranger copy still Law-led

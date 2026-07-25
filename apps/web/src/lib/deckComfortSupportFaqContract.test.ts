@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("Deck comfort cross-links Support FAQ", () => {
   it("deck FAQ and settings tip mention mute/motion and Support", () => {

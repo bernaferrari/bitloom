@@ -60,12 +60,11 @@ describe("core MIT path depth + compact stranger FAQs", () => {
     expect(counts.digital_abstraction).toBeGreaterThanOrEqual(12);
     expect(counts.fsm).toBeGreaterThanOrEqual(12);
 
-    const DEPTH_FAQ = new Set(["mit", "pathChoice", "exam", "emptyEndgame", "factory"]);
     for (const id of FAQ_ALL) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
       const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
-      expect(en.length, id).toBeLessThan(14000);
-      expect(pt.length, id).toBeLessThan(15000);
+      expect(en.length, id).toBeLessThan(2800);
+      expect(pt.length, id).toBeLessThan(3000);
       expect(en, id).toMatch(/^Law:/);
       expect(pt, id).toMatch(/^Lei:/);
       expect(en, id).toMatch(/Living Device/);
@@ -74,22 +73,11 @@ describe("core MIT path depth + compact stranger FAQs", () => {
       expect(graftRepeats, id).toBe(0);
       const catalogs = (en.match(/Gate-2 transfer catalog/gi) || []).length;
       expect(catalogs, id).toBe(1);
-      if (DEPTH_FAQ.has(id)) {
-        if (DEPTH_FAQ.has(id)) {
-        expect(en, id).toMatch(/load-to-use|MOESI|capacity|tournament|prime implicant|power gating|AMAT/i);
-      } else {
-        expect(en, id).toMatch(/Gate-2 transfer catalog lives under MIT topics/i);
-        expect(gate2TransferCatalog("en")).toMatch(/load-to-use|MOESI|capacity|tournament|prime implicant|power gating|AMAT/i);
-      }
-        expect(en, id).toMatch(/Gate-2 transfer catalog (?:on Living Device|lives under MIT topics)/i);
-        expect(en.length, id).toBeGreaterThan(4000);
-      } else {
-        // stranger FAQs point at depth cards instead of inlining the wall
-        expect(en, id).toMatch(/Gate-2 transfer catalog lives under MIT topics/i);
-        expect(en.length, id).toBeLessThan(2200);
-        expect(en, id).not.toMatch(/load-to-use\/bypass\/structural hazards/);
-      }
+      expect(en, id).toMatch(/Gate-2 transfer catalog lives/i);
+      expect(en, id).not.toMatch(/load-to-use\/bypass\/structural hazards/);
     }
+    // deep tokens live on the shared catalog helper, not every stranger card
+    expect(gate2TransferCatalog("en")).toMatch(/load-to-use|MOESI|capacity|tournament|prime implicant|power gating|AMAT|RVV|CORDIC/i);
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
     expect(store).toMatch(/carry-lookahead|two's complement|virtual memory|ECC|sign-extend|MMIO/i);

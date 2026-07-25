@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 import { t } from "./i18n";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("cert spine names CMOS; width stage offers bus electives", () => {
   it("home cert spine + climb labs + width capsules + AI specialty CMOS", () => {

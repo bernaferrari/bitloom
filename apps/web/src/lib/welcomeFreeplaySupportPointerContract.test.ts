@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("welcome/freeplay point at Support without drowning first hour", () => {
   it("keeps Support pointers and pathChoice FAQ", () => {

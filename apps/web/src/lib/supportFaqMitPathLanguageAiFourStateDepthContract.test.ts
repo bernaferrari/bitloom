@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("MIT/path/language/AI FAQ four-state depth", () => {
   it("names 0/1/X/Z honesty and path-as-depth", () => {

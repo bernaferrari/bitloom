@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
-import { supportFaqCoverageIds, supportFaqItems } from "./supportFaq";
+import { supportFaqCoverageIds, supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const app = readFileSync(join(root, "apps/web/src/editor/CircuitStudioApp.tsx"), "utf8");

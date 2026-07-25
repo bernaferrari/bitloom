@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("logisim/hierarchy FAQ classify and seal-once depth", () => {
   it("names classification honesty and ownership-frontier stamp width", () => {

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 const IDS = [
   "path.return_stack_ras",
@@ -44,7 +44,8 @@ describe("RAS/BTB/checkpoint path depth", () => {
     expect(counts.digital_abstraction).toBeGreaterThanOrEqual(33);
 
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(/return-stack|RAS|indirect|BTB|checkpoint rename|deep n-well|N-only pass|litho/i);
+    expect(mit).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes|Living Device/i);
+    expect(gate2TransferCatalog("en")).toMatch(/return-stack|RAS|indirect|BTB|checkpoint rename|deep n-well|N-only pass|litho/i);
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");

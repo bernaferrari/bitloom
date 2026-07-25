@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 describe("exam/path/achievements FAQ depth", () => {
   it("keeps post-cert and mastery framing concrete on Living Device", () => {
