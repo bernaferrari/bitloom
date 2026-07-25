@@ -78,7 +78,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "achievements",
     q: "Do achievements need Steam online on Living Device?",
-    a: "Law: achievements mirror Living Device mastery — not a store wall. No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot; grey is curriculum, not a paywall, and sealed laws stay. Softlock reset can clear progress rows; export a backup first. Offline play still awards Core lab PASS and Lab central OK without Steam. Steam AppID 0 never wipes sealed chips or remaining curriculum. Specialty electives (hazards, buses, Mealy/Moore, branch-predict) count as mastery desks when cleared — not loot. Mastery is sealed laws on lamps, not a grind loop. Support FAQ · progress for backup; exam for readiness badge.",
+    a: "Law: achievements mirror Living Device mastery — not a store wall. No. They unlock locally with Living Device progress and map for Steamworks when AppID is live. Grey rows mean labs still ahead — mastery, not loot; grey is curriculum, not a paywall, and sealed laws stay. Softlock reset can clear progress rows; export a backup first. Offline play still awards Core lab PASS and Lab central OK without Steam. Steam AppID 0 never wipes sealed chips or remaining curriculum. Specialty electives unlock mastery rows too: Glitch sense (static/dynamic hazards), Bus discipline (tri-state/open-drain/noise-fanout), Control hazard sense (branch-predict) — sealed laws on lamps, not a grind loop. Support FAQ · progress for backup; exam for readiness badge.",
   },
   {
     id: "language",
@@ -145,7 +145,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   achievements: {
     q: "Conquistas precisam da Steam online no Dispositivo Vivo?",
-    a: "Lei: conquistas espelham maestria no Dispositivo Vivo — não muro da loja. Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver no ar. Linhas cinzas significam labs ainda à frente — maestria, não loot; cinza é currículo restante, não paywall, e leis seladas ficam. Reset de softlock pode limpar linhas de progresso; exporte um backup antes. Jogo offline ainda concede Lab central OK e PASS do lab central sem Steam. AppID 0 nunca apaga chips selados nem o currículo restante. Eletivas de especialidade (hazards, barramentos, Mealy/Moore, branch-predict) contam como mesas de maestria quando limpas — não loot. Maestria é lei selada nas lâmpadas, não grind. FAQ de Suporte · progresso para backup; exame para selo de prontidão.",
+    a: "Lei: conquistas espelham maestria no Dispositivo Vivo — não muro da loja. Não. Elas desbloqueiam localmente com o progresso do Dispositivo Vivo e mapeiam para Steamworks quando o AppID estiver no ar. Linhas cinzas significam labs ainda à frente — maestria, não loot; cinza é currículo restante, não paywall, e leis seladas ficam. Reset de softlock pode limpar linhas de progresso; exporte um backup antes. Jogo offline ainda concede Lab central OK e PASS do lab central sem Steam. AppID 0 nunca apaga chips selados nem o currículo restante. Eletivas de especialidade também desbloqueiam linhas de maestria: Senso de glitch (hazards static/dinâmico), Disciplina de barramento (tri-state/open-drain/noise-fanout), Senso de hazard de controle (preditor de desvio) — leis seladas nas lâmpadas, não grind. FAQ de Suporte · progresso para backup; exame para selo de prontidão.",
   },
   language: {
     q: "Como mudar para português no Dispositivo Vivo?",

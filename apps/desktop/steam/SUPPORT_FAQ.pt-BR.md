@@ -156,3 +156,6 @@ Lei: escolha de caminho é profundidade, não parede. Escolha um caminho de arqu
 
 ### IA é permitida nos labs do Dispositivo Vivo?
 Lei: o agente propõe — você aceita nas lâmpadas. Assistência de IA é opcional e fica off em caminhos rígidos / exame. Quando ligada, o agente só usa ferramentas tipadas numa proposta isolada — nunca JSON cru do projeto no fluxo normal. A IA rascunha; a lei selada continua sua. O agente propõe; você aceita nas lâmpadas depois de Prever → Testar. Rejeitar mantém o Dispositivo Vivo inalterado. Ferramentas tipadas, proposta isolada, Aceitar explícito. Modos rígido e exame mantêm o agente off para honestidade de ferramenta fechada — inclusive mesas de especialidade (hazards, tri-state, Mealy/Moore, branch-predict/preditor). FAQ de Suporte · exame para ferramenta fechada; testStructure para Prever → Por quê.
+
+### Conquistas de eletivas de especialidade
+Lei: conquistas espelham maestria. Senso de glitch (hazards static/dinâmico), Disciplina de barramento (tri-state/open-drain/noise-fanout) e Senso de hazard de controle (preditor de desvio) desbloqueiam localmente no Dispositivo Vivo — cinza é currículo restante, não paywall. AppID 0 não apaga leis seladas.
