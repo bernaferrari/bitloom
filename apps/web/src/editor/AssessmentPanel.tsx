@@ -464,15 +464,28 @@ return (
                     data-exam-result-tip-pass={s().pass ? "1" : "0"}
                   >
                     <div class="font-650 opacity-90" data-exam-result-tip-goal>
-                      {s().pass
-                        ? t("exam.resultPassGoal", localeId())
-                        : t("exam.resultFailGoal", localeId())}
+                      {mode() === "path"
+                        ? s().pass
+                          ? t("exam.pathPassGoal", localeId())
+                          : t("exam.pathFailGoal", localeId())
+                        : s().pass
+                          ? t("exam.resultPassGoal", localeId())
+                          : t("exam.resultFailGoal", localeId())}
                     </div>
                     <div class="opacity-85" data-exam-result-tip-blurb>
-                      {s().pass
-                        ? t("exam.resultPassBlurb", localeId())
-                        : t("exam.resultFailBlurb", localeId())}
+                      {mode() === "path"
+                        ? s().pass
+                          ? t("exam.pathPassBlurb", localeId())
+                          : t("exam.pathFailBlurb", localeId())
+                        : s().pass
+                          ? t("exam.resultPassBlurb", localeId())
+                          : t("exam.resultFailBlurb", localeId())}
                     </div>
+                    <Show when={mode() === "path"}>
+                      <div class="mt-1 opacity-90" data-exam-path-gate2-tip>
+                        {t("coach.gate2Transfer", localeId())}
+                      </div>
+                    </Show>
                   </div>
                 </div>
               )}
@@ -571,7 +584,7 @@ return (
                     )}
                   </For>
                   <p class="text-[10px] leading-snug text-muted-foreground" data-exam-living-labs-blurb>
-                    {t("exam.rebuildLabsBlurb", localeId())}
+                    {mode() === "path" ? t("exam.pathLivingLabsBlurb", localeId()) : t("exam.rebuildLabsBlurb", localeId())}
                   </p>
                 </div>
               </Show>

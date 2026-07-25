@@ -13,6 +13,7 @@ Signal Foundry é uma **fábrica de sinais** e estúdio de sistemas digitais, fi
 - Eletivas de especialidade ficam profundidade honesta de ferramenta fechada: miolo CMOS, hazards static-1/static-0/dinâmico, barramentos tri-state/open-drain, margens de ruído e fanout, timing Mealy vs Moore, CPI de hazard de controle branch-predict; Gate-2 pós-cert também transfere tags scoreboard/Tomasulo, MESI, TLB/page walk e exception/EPC, AMAT set-associative, misses 3C/LRU, Harvard vs von Neumann, BTB/RAS e backpressure ready/valid sem reivindicar problem sets do MIT.
 - Exame Gate-1 cronometrado + recuperação espaçada
 - Trilhas de arquitetura e caminho de dados (RISC-V, ARM, x86, craft lógico)
+- Conquistas locais rastreiam domínio de lâmpadas até Transferência completa (quiz de caminho Gate-2) sem exigir AppID ao vivo durante o desenvolvimento.
 - Conquistas locais mapeadas para Steamworks (maestria de especialidade: hazards, disciplina de barramento, preditor de desvio)
 - Build Electron offline com dumps de crash para QA
 - **Progresso local-first** (exportar/restaurar backup JSON; ainda sem nuvem silenciosa)
@@ -33,9 +34,9 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
 ## Automatizado verde (repo — não substitui Steamworks)
 
-- [x] `pnpm gate1:smoke` — cert + trilha completa (**1404+ arquivos / 2099+ testes**)
+- [x] `pnpm gate1:smoke` — cert + trilha completa (**1405+ arquivos / 2099+ testes**)
 - [x] Living-spine MIT softlock pack **7/7** + cert spine MIT pack **3/3** + post-cert MIT pack **6/6** (`steam-readiness.mjs`)
-- [x] Contratos stranger-quality **863+** (`steam-readiness.mjs`)
+- [x] Contratos stranger-quality **864+** (`steam-readiness.mjs`)
 - [x] FAQ de Suporte no app + depot (`SUPPORT_FAQ.pt-BR.md`)
 - [x] `steamStore` recusa AppID `0` (sem deep-link falso de wishlist)
 - [x] Trilhas MONTAR / RODAR / EXPLICAR + dicas honestas de Lab central

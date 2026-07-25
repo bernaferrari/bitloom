@@ -131,6 +131,11 @@ export type MessageKey =
   | "project.crashSupport"
   | "project.backHome"
   | "rail.freePlayTip"
+  | "exam.pathLivingLabsBlurb"
+  | "exam.pathFailBlurb"
+  | "exam.pathFailGoal"
+  | "exam.pathPassBlurb"
+  | "exam.pathPassGoal"
   | "living.gate2Elective"
   | "mission.gate2PathTip"
   | "home.gate2AfterCert"
@@ -3516,6 +3521,11 @@ const en: Record<MessageKey, string> = {
   "settings.supportOpen": "Show answers · Living Device FAQ",
   "quiz.supportTipLink": "Law: open Home Support FAQ for rescue. Open Support FAQ on Home → · Living Device rescue.",
   "exam.resultFailBlurb": "Law: fail maps weak domains to rebuild labs on lamps — specialty electives included. Open weak domains above, rebuild those labs on Living Device (living primary + hazard/bus/Mealy/predict electives when offered), then retry. Home → Support FAQ (#support).",
+  "exam.pathPassGoal": "Law: Gate-2 transfer held on Living Device — MESI/ROB/3C phrases graded, not a second wall.",
+  "exam.pathPassBlurb": "Law: Transfer complete unlocks locally; keep specialty electives and free play open on Living Device.",
+  "exam.pathFailGoal": "Law: path fail is domain handoff — rebuild weak lamps on Living Device, then retry Gate-2 transfer.",
+  "exam.pathFailBlurb": "Law: open a Living Device lab for each weak domain; CMOS/hazard/bus electives stay valid closed-tool depth before the next Gate-2 path form.",
+  "exam.pathLivingLabsBlurb": "Law: Gate-2 weak domains hand off Living Device labs — Predict → Test before another timed path form.",
   "project.backHome": "Back home · Living Device lobby",
   "status.openSupportBeforeReset": "Law: read softlock help before wiping Living Device progress. Support FAQ opened — read Living Device softlock help before wiping progress.",
   "confirm.resetCertDevice": "Support FAQ is open for softlock help. Reset certification progress on this device? Saved circuits and Living Device boards stay.",
@@ -5503,6 +5513,11 @@ const ptBR: Record<MessageKey, string> = {
   "settings.supportOpen": "Mostrar respostas · FAQ do Dispositivo Vivo",
   "quiz.supportTipLink": "Lei: abra o FAQ de Suporte no Início para resgate. Abrir FAQ de Suporte no Início → · resgate do Dispositivo Vivo.",
   "exam.resultFailBlurb": "Lei: falha mapeia domínios fracos para reconstruir labs nas lâmpadas — eletivas de especialidade inclusas. Abra os domínios fracos acima, reconstrua esses labs no Dispositivo Vivo (living primário + eletivas hazard/barramento/Mealy/preditor quando oferecidas), depois tente de novo. Início → FAQ de Suporte (#support).",
+  "exam.pathPassGoal": "Lei: transferência Gate-2 valeu no Dispositivo Vivo — frases MESI/ROB/3C avaliadas, não um segundo muro.",
+  "exam.pathPassBlurb": "Lei: Transferência completa destrava localmente; mantenha eletivas de especialidade e jogo livre abertos no Dispositivo Vivo.",
+  "exam.pathFailGoal": "Lei: falha de caminho é handoff de domínio — reconstrua lâmpadas fracas no Dispositivo Vivo e retente a transferência Gate-2.",
+  "exam.pathFailBlurb": "Lei: abra um lab no Dispositivo Vivo por domínio fraco; eletivas CMOS/hazard/barramento ficam profundidade válida de ferramenta fechada antes do próximo formulário Gate-2 de caminho.",
+  "exam.pathLivingLabsBlurb": "Lei: domínios fracos Gate-2 entregam labs no Dispositivo Vivo — Prever → Testar antes de outro formulário cronometrado de caminho.",
   "project.backHome": "Voltar ao início · lobby do Dispositivo Vivo",
   "status.openSupportBeforeReset": "Lei: leia ajuda de trava antes de apagar progresso do Dispositivo Vivo. FAQ de Suporte aberto — leia ajuda de trava do Dispositivo Vivo antes de apagar progresso.",
   "confirm.resetCertDevice": "O FAQ de Suporte está aberto para ajuda de trava/softlock. Zerar progresso de certificação neste dispositivo? Circuitos salvos e placas do Dispositivo Vivo ficam.",
