@@ -6175,5 +6175,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.axi-w") {
+    return {
+      title: "AXI W data fire",
+      missionId,
+      goal: "W = WVALID AND WREADY",
+      place: "Write data fires on valid and ready · Living Device",
+      truth: "WLAST still ends the burst · Living Device",
+      blurb: "Law: AXI W — write data fires on valid and ready on Living Device.",
+    };
+  }
+  if (missionId === "sf.axi-aw") {
+    return {
+      title: "AXI AW address fire",
+      missionId,
+      goal: "AW = AWVALID AND AWREADY",
+      place: "Write address fires on valid and ready · Living Device",
+      truth: "AWLEN still counts beats · Living Device",
+      blurb: "Law: AXI AW — write address fires on valid and ready on Living Device.",
+    };
+  }
+  if (missionId === "sf.tl-b") {
+    return {
+      title: "TileLink B channel fire",
+      missionId,
+      goal: "B = BVALID AND BREADY",
+      place: "Probe fires on valid and ready · Living Device",
+      truth: "C still acks the probe · Living Device",
+      blurb: "Law: TileLink B — probe fires on valid and ready on Living Device.",
+    };
+  }
+  if (missionId === "sf.tl-e") {
+    return {
+      title: "TileLink E grant-ack fire",
+      missionId,
+      goal: "E = EVALID AND EREADY",
+      place: "Grant-ack fires on valid and ready · Living Device",
+      truth: "Sink still matches Grant · Living Device",
+      blurb: "Law: TileLink E — grant-ack fires on valid and ready on Living Device.",
+    };
+  }
+  if (missionId === "sf.chi-dat") {
+    return {
+      title: "CHI DAT with credit",
+      missionId,
+      goal: "GO = DAT AND CRED",
+      place: "Data plus credit advances · Living Device",
+      truth: "CompData still ends · Living Device",
+      blurb: "Law: CHI DAT — data plus credit advances on Living Device.",
+    };
+  }
+  if (missionId === "sf.chi-rsp") {
+    return {
+      title: "CHI RSP with credit",
+      missionId,
+      goal: "GO = RSP AND CRED",
+      place: "Response plus credit advances · Living Device",
+      truth: "Comp still finalizes · Living Device",
+      blurb: "Law: CHI RSP — response plus credit advances on Living Device.",
+    };
+  }
+  if (missionId === "sf.wlast") {
+    return {
+      title: "AXI WLAST ends burst",
+      missionId,
+      goal: "DONE = W AND LAST",
+      place: "Last write beat ends the burst · Living Device",
+      truth: "B still waits for last · Living Device",
+      blurb: "Law: WLAST — last write beat ends the burst on Living Device.",
+    };
+  }
+  if (missionId === "sf.rlast") {
+    return {
+      title: "AXI RLAST ends burst",
+      missionId,
+      goal: "DONE = R AND LAST",
+      place: "Last read beat ends the burst · Living Device",
+      truth: "RID still matches AR · Living Device",
+      blurb: "Law: RLAST — last read beat ends the burst on Living Device.",
+    };
+  }
+
   return null;
 }

@@ -732,7 +732,15 @@ const PT: Record<string, string> = {
   "Blocking — NOW=SEQ∧SAME = updates immediately · Living Device": "Blocking — NOW=SEQ∧SAME = atualiza na hora · Dispositivo Vivo",
   "NBA — Q=CLK∧D <= updates after region · Living Device": "NBA — Q=CLK∧D <= atualiza depois da regiao · Dispositivo Vivo",
   "always_comb — OK=SENS∧FULL complete combo sensitivity · Living Device": "always_comb — OK=SENS∧FULL sensitivity combo completa · Dispositivo Vivo",
-  "genvar — OK=GEN∧N generate loop elaborates N · Living Device": "genvar — OK=GEN∧N loop generate elabora N · Dispositivo Vivo"
+  "genvar — OK=GEN∧N generate loop elaborates N · Living Device": "genvar — OK=GEN∧N loop generate elabora N · Dispositivo Vivo",
+  "AXI W — W=WVALID∧WREADY write data fire · Living Device": "AXI W — W=WVALID∧WREADY fire de write data · Dispositivo Vivo",
+  "AXI AW — AW=AWVALID∧AWREADY write addr fire · Living Device": "AXI AW — AW=AWVALID∧AWREADY fire de write addr · Dispositivo Vivo",
+  "TileLink B — B=BVALID∧BREADY probe fire · Living Device": "TileLink B — B=BVALID∧BREADY fire de probe · Dispositivo Vivo",
+  "TileLink E — E=EVALID∧EREADY grant-ack fire · Living Device": "TileLink E — E=EVALID∧EREADY fire de grant-ack · Dispositivo Vivo",
+  "CHI DAT — GO=DAT∧CRED data flit with credit · Living Device": "CHI DAT — GO=DAT∧CRED flit de data com credit · Dispositivo Vivo",
+  "CHI RSP — GO=RSP∧CRED response with credit · Living Device": "CHI RSP — GO=RSP∧CRED response com credit · Dispositivo Vivo",
+  "WLAST — DONE=W∧LAST last write beat ends burst · Living Device": "WLAST — DONE=W∧LAST ultimo beat de write termina burst · Dispositivo Vivo",
+  "RLAST — DONE=R∧LAST last read beat ends burst · Living Device": "RLAST — DONE=R∧LAST ultimo beat de read termina burst · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

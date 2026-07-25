@@ -1130,6 +1130,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.alwc":
     case "sf.genv":
       return ["code_is_structure", "both_agree"];
+
+    case "sf.axi-w":
+    case "sf.axi-aw":
+    case "sf.tl-b":
+    case "sf.tl-e":
+    case "sf.chi-dat":
+    case "sf.chi-rsp":
+    case "sf.wlast":
+    case "sf.rlast":
+      return ["handshake_pro", "path_walker"];
 default:
       return [];
   }

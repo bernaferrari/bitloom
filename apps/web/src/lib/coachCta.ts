@@ -618,6 +618,14 @@ const EN: Record<string, string> = {
   "sf.nba": "Build nonblocking assign · Living Device",
   "sf.alwc": "Build always_comb complete · Living Device",
   "sf.genv": "Build genvar generate loop · Living Device",
+  "sf.axi-w": "Build AXI W data fire · Living Device",
+  "sf.axi-aw": "Build AXI AW address fire · Living Device",
+  "sf.tl-b": "Build TileLink B probe · Living Device",
+  "sf.tl-e": "Build TileLink E grant-ack · Living Device",
+  "sf.chi-dat": "Build CHI DAT with credit · Living Device",
+  "sf.chi-rsp": "Build CHI RSP with credit · Living Device",
+  "sf.wlast": "Build AXI WLAST ends burst · Living Device",
+  "sf.rlast": "Build AXI RLAST ends burst · Living Device",
 
 };
 
@@ -1238,6 +1246,14 @@ const PT: Record<string, string> = {
   "sf.nba": "Monte assign nonblocking · Dispositivo Vivo",
   "sf.alwc": "Monte always_comb completo · Dispositivo Vivo",
   "sf.genv": "Monte loop generate com genvar · Dispositivo Vivo",
+  "sf.axi-w": "Monte fire de data AXI W · Dispositivo Vivo",
+  "sf.axi-aw": "Monte fire de address AXI AW · Dispositivo Vivo",
+  "sf.tl-b": "Monte probe TileLink B · Dispositivo Vivo",
+  "sf.tl-e": "Monte grant-ack TileLink E · Dispositivo Vivo",
+  "sf.chi-dat": "Monte CHI DAT com credit · Dispositivo Vivo",
+  "sf.chi-rsp": "Monte CHI RSP com credit · Dispositivo Vivo",
+  "sf.wlast": "Monte WLAST terminando burst · Dispositivo Vivo",
+  "sf.rlast": "Monte RLAST terminando burst · Dispositivo Vivo",
 
 };
 
@@ -1875,6 +1891,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.nba": "Nonblocking assign later",
   "sf.alwc": "always_comb complete",
   "sf.genv": "genvar generate loop",
+  "sf.axi-w": "AXI W data fire",
+  "sf.axi-aw": "AXI AW address fire",
+  "sf.tl-b": "TileLink B channel fire",
+  "sf.tl-e": "TileLink E grant-ack fire",
+  "sf.chi-dat": "CHI DAT with credit",
+  "sf.chi-rsp": "CHI RSP with credit",
+  "sf.wlast": "AXI WLAST ends burst",
+  "sf.rlast": "AXI RLAST ends burst",
 
 };
 
@@ -2495,6 +2519,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.nba": "Assign nonblocking depois",
   "sf.alwc": "always_comb completo",
   "sf.genv": "Loop generate com genvar",
+  "sf.axi-w": "Fire de data AXI W",
+  "sf.axi-aw": "Fire de address AXI AW",
+  "sf.tl-b": "Fire do canal B TileLink",
+  "sf.tl-e": "Fire de grant-ack TileLink E",
+  "sf.chi-dat": "CHI DAT com credit",
+  "sf.chi-rsp": "CHI RSP com credit",
+  "sf.wlast": "WLAST termina burst",
+  "sf.rlast": "RLAST termina burst",
 
 };
 
