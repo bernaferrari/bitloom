@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {supportFaqItems, gate2TransferCatalog} from "./supportFaq";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
 
@@ -71,11 +71,7 @@ describe("CMOS latch/clock + micro path depth", () => {
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
     expect(store).toMatch(/master-slave|ICG|PLL|SerDes|directory MESI|store-to-load/i);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [3, 13, 23, 33, 43, 53, 73, 93, 113, 133, 153, 183, 213, 243, 273]) {
-      sample = generatePathQuiz(seed, 220).find((i) => i.bankId === "path.master_slave_ff");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.master_slave_ff");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

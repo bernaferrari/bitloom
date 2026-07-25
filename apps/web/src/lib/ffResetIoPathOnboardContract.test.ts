@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {supportFaqItems, gate2TransferCatalog} from "./supportFaq";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { ONBOARD_STEPS } from "./onboardingChecklist";
 
@@ -68,11 +68,7 @@ describe("FF/reset/IO path depth + onboard softlock tip", () => {
     expect(blurbs).toMatch(/Support FAQ/);
     expect(ONBOARD_STEPS.every((s) => s.blurb.startsWith("Law:"))).toBe(true);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [4, 14, 24, 34, 44, 54, 74, 94, 114, 134, 154, 184, 214, 244, 274]) {
-      sample = generatePathQuiz(seed, 200).find((i) => i.bankId === "path.async_sync_reset");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.async_sync_reset");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

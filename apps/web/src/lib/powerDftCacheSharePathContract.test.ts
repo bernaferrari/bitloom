@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { livingLabsForWeakDomains, specialtyElectivesForWeakDomains } from "./domainLivingLabs";
 import { t } from "./i18n";
@@ -95,11 +95,7 @@ describe("power/DFT/cache-share path + dense living-lab prefs", () => {
     expect(t("settings.softlockTipGoal", "pt-BR")).toMatch(/eletivas|labs vivos/i);
     expect(t("settings.softlockTipSupport", "en")).toMatch(/export backup|specialty electives/i);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [9, 21, 33, 45, 57, 69, 81, 93, 105, 129, 157, 189, 225, 261, 301]) {
-      sample = generatePathQuiz(seed, 200).find((i) => i.bankId === "path.power_gating");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.power_gating");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

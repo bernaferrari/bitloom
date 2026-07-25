@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 import { t } from "./i18n";
@@ -56,11 +56,7 @@ describe("arith/coherence path depth + stageOpens Law toast", () => {
     expect(opens).toMatch(/Living Device/);
     expect(t("toast.stageOpens", "pt-BR")).toMatch(/^Lei:/);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 4, 14, 24, 34, 44, 64, 84, 104, 124, 144, 174, 204, 234, 264]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.carry_save_adder");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.carry_save_adder");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

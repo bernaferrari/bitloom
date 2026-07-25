@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {supportFaqItems, gate2TransferCatalog } from "./supportFaq";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const IDS = [
@@ -83,11 +83,7 @@ describe("core MIT path depth + compact stranger FAQs", () => {
     expect(store).toMatch(/carry-lookahead|two's complement|virtual memory|ECC|sign-extend|MMIO/i);
     expect(store).toMatch(/denser living labs|specialty electives/i);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [8, 18, 28, 38, 48, 58, 78, 98, 118, 138, 158, 188, 218, 248, 288]) {
-      sample = generatePathQuiz(seed, 200).find((i) => i.bankId === "path.twos_complement");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.twos_complement");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

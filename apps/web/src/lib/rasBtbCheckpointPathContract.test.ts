@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
@@ -51,11 +51,7 @@ describe("RAS/BTB/checkpoint path depth", () => {
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
     expect(store).toMatch(/return-stack|RAS|indirect-target|BTB|checkpoint rename|flag merge|N-only pass|litho|BPU update|ROP|return-loss|unate vs binate|retimed FSM|triple-well/i);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 3, 13, 23, 33, 43, 63, 83, 103, 123, 143, 173, 203, 233, 263]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.return_stack_ras");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.return_stack_ras");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

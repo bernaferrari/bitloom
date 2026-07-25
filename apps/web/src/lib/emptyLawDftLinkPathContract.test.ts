@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
 
@@ -62,11 +62,7 @@ describe("empty Support Law-prefix + DFT/link path depth", () => {
     expect(mitA).toMatch(/Gate-2 transfer catalog lives|Depth themes/i);
     expect((mitA.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 2, 12, 22, 32, 42, 62, 82, 102, 122, 142, 172, 202, 232, 262]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.espresso_minimize");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.espresso_minimize");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

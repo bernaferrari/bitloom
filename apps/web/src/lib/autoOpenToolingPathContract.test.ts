@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gate2TransferCatalog } from "./supportFaq";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const IDS = [
@@ -56,11 +56,7 @@ describe("automotive/open-tooling path depth", () => {
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
     expect(store).toMatch(/ISO 26262|OpenROAD|Yosys|SKY130|FMEDA|TSN|QSPI/i);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 20, 40, 60, 80, 120, 160, 200, 240, 300, 360, 420, 480, 540, 600]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.openroad_openlane");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.openroad_openlane");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

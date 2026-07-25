@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 import { t } from "./i18n";
@@ -59,11 +59,7 @@ describe("stranger/exam law path depth + thin-domain store tokens", () => {
     expect(t("studio.freePlayHint", "en")).toMatch(/Support FAQ|softlock/i);
     expect(t("empty.boardSupport", "en")).toMatch(/^Law:/);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 1, 11, 21, 31, 41, 61, 81, 101, 121, 141, 171, 201, 231, 261]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.stranger_softlock_law");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.stranger_softlock_law");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

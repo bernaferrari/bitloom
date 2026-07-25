@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gate2TransferCatalog } from "./supportFaq";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const IDS = [
@@ -55,11 +55,7 @@ describe("media/ML/verification path depth", () => {
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
     expect(store).toMatch(/MIPI|NPU|flash attention|UVM|Verilator|SymbiYosys|AUTOSAR|retpoline/i);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 21, 42, 63, 84, 126, 168, 210, 252, 315, 378, 441, 504, 567, 630]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.kv_cache_flash_attn");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.kv_cache_flash_attn");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

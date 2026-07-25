@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
 
@@ -73,11 +73,7 @@ describe("FO4/Elmore/OCV/LVDS path depth (no FAQ wall growth)", () => {
       livingLabsForWeakDomains(["sequential_timing", "interconnect", "memory_systems"], 2).length,
     ).toBeGreaterThanOrEqual(5);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [1, 11, 21, 31, 41, 51, 71, 91, 111, 131, 151, 181, 211, 241, 271]) {
-      sample = generatePathQuiz(seed, 220).find((i) => i.bankId === "path.fo4_delay");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.fo4_delay");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

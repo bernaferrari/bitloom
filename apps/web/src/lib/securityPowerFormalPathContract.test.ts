@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gate2TransferCatalog } from "./supportFaq";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
 
@@ -61,11 +61,7 @@ describe("security/power/formal path depth + PT stageOpens Lei", () => {
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
     expect(store).toMatch(/secure\/measured boot|PUF\/TRNG|MTE\/PAC|TEE|CHERI|UPF|RAPL|Rowhammer TRR/i);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 17, 34, 51, 68, 102, 136, 170, 204, 255, 306, 357, 408, 459, 510]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.upf_isolation_retention");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.upf_isolation_retention");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

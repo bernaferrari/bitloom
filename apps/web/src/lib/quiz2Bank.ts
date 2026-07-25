@@ -5914,6 +5914,12 @@ export function pathQuizBankIds(): string[] {
   return PATH_POOL.map((p) => p.bankId);
 }
 
+/** Deterministic lookup for tests/contracts — does not depend on draw dilution. */
+export function pathQuizItemByBankId(bankId: string): QuizItem | undefined {
+  const p = PATH_POOL.find((x) => x.bankId === bankId);
+  return p ? { ...p, id: bankId } : undefined;
+}
+
 /** Drop glue tokens so "or and mux" cannot freepass path transfer. */
 function pathEligiblePhrases(phrases: string[]): string[] {
   return phrases.filter((p) => {

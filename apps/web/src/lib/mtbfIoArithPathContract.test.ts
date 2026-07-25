@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
 
@@ -63,11 +63,7 @@ describe("MTBF / IO / arith path depth + stuck Law prefix", () => {
     expect(t("stuck.resetProgress", "en")).toMatch(/Living Device|Support FAQ/i);
     expect(t("stuck.resetProgress", "pt-BR")).toMatch(/Dispositivo Vivo|FAQ de Suporte/i);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [6, 16, 26, 36, 46, 56, 76, 96, 116, 136, 156, 186, 216, 246, 286]) {
-      sample = generatePathQuiz(seed, 200).find((i) => i.bankId === "path.mtbf_synchronizer");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.mtbf_synchronizer");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

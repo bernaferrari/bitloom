@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
@@ -50,11 +50,7 @@ describe("store-set/domino/noise path depth + FAQ catalog tokens", () => {
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
     expect(store).toMatch(/store-set|load-replay|alias predictor|speculative store bypass|partial-register|allocator|footless|branching effort|bond-wire|deep n-well|end-of-line/i);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 2, 12, 22, 32, 42, 62, 82, 102, 122, 142, 172, 202, 232, 262]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.store_set_replay");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.store_set_replay");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

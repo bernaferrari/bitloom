@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { livingLabsForWeakDomains, specialtyElectivesForWeakDomains } from "./domainLivingLabs";
 
@@ -83,11 +83,7 @@ describe("elective density + flight/CDR/chiplet path depth", () => {
     expect(store).toMatch(/flight-time|flight time|CDR lock|UCIe|chiplet|safe-default|noise-immunity|four-state|X-propagation|resource sharing|Shannon-cofactor|LSD|uop-cache/i);
     expect(store).toMatch(/specialty electives \(6\+|specialty electives/i);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 1, 11, 21, 31, 41, 61, 81, 101, 121, 141, 171, 201, 231, 261]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.flight_time_ddr");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.flight_time_ddr");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

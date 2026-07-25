@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
 
@@ -62,11 +62,7 @@ describe("ADC/DAC/memory-IO path depth (no FAQ wall growth)", () => {
     expect((mitA.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
     expect((mitA.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 9, 19, 29, 39, 49, 69, 89, 109, 129, 149, 179, 209, 239, 269]) {
-      sample = generatePathQuiz(seed, 220).find((i) => i.bankId === "path.sar_adc");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.sar_adc");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
@@ -56,11 +56,7 @@ describe("device/interconnect path depth + FAQ logical-effort tokens", () => {
     expect(gate2TransferCatalog("en")).toMatch(/logical effort|velocity saturation|body effect|crosstalk|credit-based|virtual channel|wormhole|Elmore|FO4|Miller|DIBL|repeater|clock mesh|PLL\/DLL|SerDes CDR/i);
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 7, 17, 27, 37, 47, 67, 87, 107, 127, 147, 177, 207, 237, 267]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.virtual_channel_router");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.virtual_channel_router");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

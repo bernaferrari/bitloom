@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
@@ -56,11 +56,7 @@ describe("systems/reliability path depth + FAQ SRT/Amdahl tokens", () => {
     expect(gate2TransferCatalog("en")).toMatch(/SRT division|unate recursive|SNM|subthreshold|BTI|electromigration|power gating|clock gating|DVFS|dark silicon|roofline|Amdahl|Gustafson|Little|iron-law/i);
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 8, 18, 28, 38, 48, 68, 88, 108, 128, 148, 178, 208, 238, 268]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.amdahl_speedup");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.amdahl_speedup");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

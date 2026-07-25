@@ -2,7 +2,7 @@ import { gate2TransferCatalog } from "./supportFaq";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const IDS = [
@@ -66,11 +66,7 @@ describe("delta-sigma / microcode / AOCV path depth (no FAQ wall)", () => {
     const cat = faq.match(/GATE2_TRANSFER_CATALOG_EN = "((?:\\.|[^"\\])*)"/)?.[1] || "";
     expect(cat.toLowerCase()).toMatch(/delta-sigma|bandgap|value prediction|microcode|wakeup|rvv/);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 8, 18, 28, 38, 48, 68, 88, 108, 128, 148, 178, 208, 238, 268]) {
-      sample = generatePathQuiz(seed, 220).find((i) => i.bankId === "path.delta_sigma");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.delta_sigma");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

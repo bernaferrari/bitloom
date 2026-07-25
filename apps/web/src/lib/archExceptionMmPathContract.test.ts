@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
@@ -58,11 +58,7 @@ describe("arch exception/memory-model path depth + FAQ tokens", () => {
     }
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 10, 20, 30, 40, 50, 70, 90, 110, 130, 150, 180, 210, 240, 270]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.mesi_protocol_states");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.mesi_protocol_states");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

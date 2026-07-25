@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { FIRST_HOUR_SOFTLOCK_TIP } from "./firstHour";
 
@@ -57,11 +57,7 @@ describe("first-hour softlock tip UI + mixed path depth", () => {
     expect(store).toMatch(/pulse latch|PECL|segmented DAC|Wilson|charge-pump|HCI|CRAM|SEFI|checkerboard|DLL|buffer-tree|CMRR|kickback/i);
     expect(store).toMatch(/first-hour seed-rescue|seed-rescue toast|FIRST_HOUR|Living Device softlock law/i);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 6, 16, 26, 36, 46, 66, 86, 106, 126, 146, 176, 206, 236, 266]) {
-      sample = generatePathQuiz(seed, 220).find((i) => i.bankId === "path.pulse_latch");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.pulse_latch");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

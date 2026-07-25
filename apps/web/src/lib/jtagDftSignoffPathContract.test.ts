@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gate2TransferCatalog } from "./supportFaq";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const IDS = [
@@ -57,11 +57,7 @@ describe("JTAG/DFT/signoff path depth", () => {
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
     expect(store).toMatch(/IDCODE|BISR|PRPG\/EDT|transition ATPG|IDDQ|POCV|SPEF|EM signoff/i);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 18, 36, 54, 72, 108, 144, 180, 216, 270, 324, 378, 432, 486, 540]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.jtag_idcode_bypass");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.jtag_idcode_bypass");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

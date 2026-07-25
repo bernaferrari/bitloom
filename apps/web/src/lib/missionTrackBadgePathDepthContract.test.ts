@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { missionTrackOf } from "./missionTrack";
 import { t } from "./i18n";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 describe("mission track BUILD/RUN/EXPLAIN badge + HDL generate path item", () => {
@@ -42,21 +42,7 @@ describe("mission track BUILD/RUN/EXPLAIN badge + HDL generate path item", () =>
     for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(8);
 
-    const sample =
-      (() => {
-        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
-          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.generate_for_loop");
-          if (hit) return hit;
-        }
-        return undefined;
-      })() ||
-      (() => {
-        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
-          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.generate_for_loop");
-          if (hit) return hit;
-        }
-        return undefined;
-      })();
+    const sample = pathQuizItemByBankId("path.generate_for_loop");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);
     expect(

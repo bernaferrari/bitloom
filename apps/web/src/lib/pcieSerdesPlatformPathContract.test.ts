@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gate2TransferCatalog } from "./supportFaq";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const IDS = [
@@ -59,11 +59,7 @@ describe("PCIe/SerDes/platform path depth + catalog tokens", () => {
     expect(home).toMatch(/import \{[^}]*\bShow\b[^}]*\} from "solid-js"/);
     expect(home).toMatch(/data-home-support-gate2-catalog/);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 15, 30, 45, 60, 90, 120, 150, 180, 225, 270, 315, 360, 405, 450]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.axis_stream_backpressure");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.axis_stream_backpressure");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

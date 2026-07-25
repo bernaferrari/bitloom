@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
 
@@ -64,11 +64,7 @@ describe("logical effort / TAGE / fusion path depth (no FAQ wall growth)", () =>
 
     expect(livingLabsForWeakDomains(["digital_abstraction", "fsm", "cmos"], 2).length).toBeGreaterThanOrEqual(5);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [2, 12, 22, 32, 42, 52, 72, 92, 112, 132, 152, 182, 212, 242, 272]) {
-      sample = generatePathQuiz(seed, 220).find((i) => i.bankId === "path.logical_effort");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.logical_effort");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

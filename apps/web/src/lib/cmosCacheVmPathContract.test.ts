@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
@@ -51,11 +51,7 @@ describe("CMOS/cache/VM path depth + FAQ read-gate tokens", () => {
     expect(gate2TransferCatalog("en")).toMatch(/read-gate training|refresh steal|satp\/Sv39|sfence\.vma|BTB alias|RAS mispredict|memory-dependence|inclusive vs exclusive|stack sizing|NP-domino|keeper ratio|stack-effect/i);
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 6, 16, 26, 36, 46, 66, 86, 106, 126, 146, 176, 206, 236, 266]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.logical_effort_path");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.logical_effort_path");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

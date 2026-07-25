@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const IDS = [
@@ -59,11 +59,7 @@ describe("GALS/HBM/chiplet path depth (no FAQ wall growth)", () => {
       expect(narr, sid).toMatch(/Gate-2 transfer catalog on Living Device/);
     }
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 4, 14, 24, 34, 44, 64, 84, 104, 124, 144, 174, 204, 234, 264]) {
-      sample = generatePathQuiz(seed, 220).find((i) => i.bankId === "path.hbm_cxl_ucie");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.hbm_cxl_ucie");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

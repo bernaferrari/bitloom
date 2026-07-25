@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import {
   SOFTLOCK_STRANGER_LAW,
@@ -75,11 +75,7 @@ describe("reliability path depth + softlock stranger law", () => {
     expect((mitA.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
     expect((mitA.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 10, 20, 30, 40, 50, 70, 90, 110, 130, 150, 180, 210, 240, 270]) {
-      sample = generatePathQuiz(seed, 220).find((i) => i.bankId === "path.soft_error_seu");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.soft_error_seu");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

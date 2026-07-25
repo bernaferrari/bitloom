@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gate2TransferCatalog } from "./supportFaq";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const IDS = [
@@ -57,11 +57,7 @@ describe("SerDes/link-test + power-intent path depth", () => {
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
     expect(store).toMatch(/at-speed|BERT|CXL\.io|OCC|retention|cover propert|cover properties|IJTAG|eye scan/i);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 19, 38, 57, 76, 114, 152, 190, 228, 285, 342, 399, 456, 513, 570]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.internal_bert_eye");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.internal_bert_eye");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
@@ -53,11 +53,7 @@ describe("thin-domain foundation path depth + store/FAQ foundation tokens", () =
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
     expect((mit.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 5, 15, 25, 35, 45, 65, 85, 105, 125, 145, 175, 205, 235, 265]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.kmap_prime_essential");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.kmap_prime_essential");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const IDS = [
@@ -61,11 +61,7 @@ describe("STA/DFT/cache-org/BTB path depth", () => {
       );
     }
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [7, 19, 31, 47, 61, 89, 101, 127, 151, 181, 211, 241, 281, 313, 349]) {
-      sample = generatePathQuiz(seed, 180).find((i) => i.bankId === "path.direct_mapped_set");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.direct_mapped_set");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

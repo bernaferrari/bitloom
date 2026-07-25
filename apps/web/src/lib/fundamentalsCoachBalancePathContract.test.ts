@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gate2TransferCatalog } from "./supportFaq";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
 
@@ -66,11 +66,7 @@ describe("fundamentals path depth + coach Gate-2 balance tip", () => {
     const assess = readFileSync(join(__dirname, "../editor/AssessmentPanel.tsx"), "utf8");
     expect(assess).toMatch(/coach\.gate2Transfer/);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 8, 16, 24, 32, 48, 64, 80, 96, 128, 160, 192, 224, 256, 320]) {
-      sample = generatePathQuiz(seed, 24).find((i) => i.bankId === "path.setup_hold_meta");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.setup_hold_meta");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

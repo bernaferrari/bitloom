@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
@@ -60,11 +60,7 @@ describe("DFT/testability path depth + FAQ JTAG/SECDED tokens", () => {
     }
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 9, 19, 29, 39, 49, 69, 89, 109, 129, 149, 179, 209, 239, 269]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.scan_chain_atpg");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.scan_chain_atpg");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

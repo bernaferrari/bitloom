@@ -6,7 +6,7 @@ import {
   supportFaqItems,
   GATE2_TRANSFER_CATALOG_EN,
 } from "./supportFaq";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const ALL = [
@@ -92,11 +92,7 @@ describe("FAQ catalog collapse + ISA/DSP/CDC path depth", () => {
     expect(counts.cmos).toBeGreaterThanOrEqual(53);
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(45);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 13, 26, 39, 52, 78, 104, 130, 156, 195, 234, 273, 312, 351, 390]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.glitch_free_clock_mux");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.glitch_free_clock_mux");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

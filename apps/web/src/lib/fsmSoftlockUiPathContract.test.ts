@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { SOFTLOCK_STRANGER_LAW, SOFTLOCK_STRANGER_TIP } from "./softlockRecovery";
 import { FIRST_HOUR_SOFTLOCK_TIP } from "./firstHour";
@@ -65,11 +65,7 @@ describe("FSM depth + softlock stranger UI wiring", () => {
     expect(store).toMatch(/FSM state minimization|state minimization|eye-diagram|OTP\/eFuse|perceptron|retention\/galloping|spread-spectrum|hold-fix/i);
     expect(store).toMatch(/stranger tip|Home \+ Settings|softlock escape/i);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 7, 17, 27, 37, 47, 67, 87, 107, 127, 147, 177, 207, 237, 267]) {
-      sample = generatePathQuiz(seed, 220).find((i) => i.bankId === "path.fsm_state_minimize");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.fsm_state_minimize");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

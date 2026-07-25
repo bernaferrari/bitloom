@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { FIRST_HOUR_SOFTLOCK_TIP } from "./firstHour";
 
@@ -56,11 +56,7 @@ describe("build-rescue softlock tip + packaging/power path depth", () => {
     expect(store).toMatch(/wirebond|C4\/BGA|foldback|boost|depletion|swing restoration|TIA|anti-alias|burn-in|HTOL|fuse-map|PCIe|SMT/i);
     expect(store).toMatch(/build-rescue/i);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 5, 15, 25, 35, 45, 65, 85, 105, 125, 145, 175, 205, 235, 265]) {
-      sample = generatePathQuiz(seed, 220).find((i) => i.bankId === "path.wirebond_c4_bga");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.wirebond_c4_bga");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
@@ -65,11 +65,7 @@ describe("boolean depth + empty-endgame softlock handoff", () => {
     expect(store).toMatch(/Reed–Muller|BDD|unate|consensus|unit-interval|Vmin|shmoo|MESIF|NVLink|plesiochronous|FEXT|CFET/i);
     expect(store).toMatch(/empty-endgame|free-build|spine-complete|Support FAQ/i);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 3, 13, 23, 33, 43, 63, 83, 103, 123, 143, 173, 203, 233, 263]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.consensus_theorem");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.consensus_theorem");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

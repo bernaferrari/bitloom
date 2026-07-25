@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
@@ -59,11 +59,7 @@ describe("RAS store/FAQ tokens + foundation path refresh", () => {
     expect(counts.cmos).toBeGreaterThanOrEqual(38);
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(60);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 4, 14, 24, 34, 44, 64, 84, 104, 124, 144, 174, 204, 234, 264]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.setup_hold_race");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.setup_hold_race");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

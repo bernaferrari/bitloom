@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const IDS = [
@@ -26,21 +26,7 @@ describe("microarch/org Gate-2 path depth", () => {
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(16);
     expect(counts.computer_org).toBeGreaterThanOrEqual(10);
 
-    const sample =
-      (() => {
-        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
-          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.reservation_station");
-          if (hit) return hit;
-        }
-        return undefined;
-      })() ||
-      (() => {
-        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
-          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.reservation_station");
-          if (hit) return hit;
-        }
-        return undefined;
-      })();
+    const sample = pathQuizItemByBankId("path.reservation_station");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);
     expect(

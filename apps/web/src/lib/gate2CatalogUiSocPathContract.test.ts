@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gate2TransferCatalog, supportFaqItems } from "./supportFaq";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
 
@@ -77,11 +77,7 @@ describe("Gate-2 catalog UI surface + SoC/security path depth", () => {
     expect(counts.digital_abstraction).toBeGreaterThanOrEqual(49);
     expect(counts.cmos).toBeGreaterThanOrEqual(54);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 14, 28, 42, 56, 84, 112, 140, 168, 210, 252, 294, 336, 378, 420]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.spectre_constant_time");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.spectre_constant_time");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

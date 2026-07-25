@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gate2TransferCatalog } from "./supportFaq";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
 
@@ -71,11 +71,7 @@ describe("DFT/reliability path depth + exam transfer stranger copy", () => {
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
     expect(store).toMatch(/MARCH C|DCLS|AVFS|thermal throttle|hybrid bond|UCIe retimer|MOESI|RCU|SVA|ECN/i);
 
-    let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
-    for (const seed of [0, 16, 32, 48, 64, 96, 128, 160, 192, 240, 288, 336, 384, 432, 480]) {
-      sample = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.window_watchdog");
-      if (sample) break;
-    }
+    const sample = pathQuizItemByBankId("path.window_watchdog");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(
