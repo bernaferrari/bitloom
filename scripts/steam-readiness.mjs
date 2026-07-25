@@ -961,6 +961,7 @@ try {
     "apps/web/src/lib/missionTrackBadgePathDepthContract.test.ts",
     "apps/web/src/lib/trackLawExplainBlueprintContract.test.ts",
     "apps/web/src/lib/seedMissionTrackStoreDepthContract.test.ts",
+    "apps/web/src/lib/rvLabPathFactorySoftlockContract.test.ts",
     "apps/web/src/lib/specialtyBlueprintFreepassContract.test.ts",
     "apps/web/src/lib/storeSpecialtyElectivePitchContract.test.ts",
     "apps/web/src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",

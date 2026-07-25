@@ -792,6 +792,16 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 2,
   },
 
+
+  {
+    domainId: "fsm",
+    bankId: "path.fsm_reset_safe",
+    prompt: "FSM reset-safe on Living Device: why must async reset release be synchronized, and what illegal state risk remains if next-state ignores reset recovery?",
+    keyPhrases: ["reset", "async", "synchron", "illegal", "next-state", "fsm"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+
 ];
 
 
