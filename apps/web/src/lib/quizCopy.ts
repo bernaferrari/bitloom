@@ -4230,7 +4230,15 @@ const PT: Record<string, string> = {
   "path.leak": "Leak no Dispositivo Vivo: OFF∧STACK. Nomeie corrente de stack subthreshold.",
   "path.stackp": "Stack pMOS no Dispositivo Vivo: A∧B. Nomeie caminho de pull-up pMOS em serie.",
   "path.passp": "Pass pMOS no Dispositivo Vivo: EN∧IN. Nomeie enable de pass strong-1.",
-  "path.foot": "Footer no Dispositivo Vivo: CLK∧PD. Nomeie enable de stack domino com footer."
+  "path.foot": "Footer no Dispositivo Vivo: CLK∧PD. Nomeie enable de stack domino com footer.",
+  "path.safe_f_rec": "FSM safe no Dispositivo Vivo: BAD∧EN. Nomeie fire de recovery ilegal.",
+  "path.illeg_mh": "Multi-hot ilegal no Dispositivo Vivo: A∧B. Nomeie estado ilegal de dois bits.",
+  "path.vend_disp": "Vending no Dispositivo Vivo: COIN∧SEL. Nomeie dispense de select pago.",
+  "path.ufsm_start": "FSM UART no Dispositivo Vivo: START∧IDLE. Nomeie saida de idle no start.",
+  "path.hamp_pair": "Hamming no Dispositivo Vivo: D0∧D1. Nomeie subida de distancia de dois bits.",
+  "path.rst_init": "Estado de reset no Dispositivo Vivo: RST∧GO. Nomeie entrada inicial forcada.",
+  "path.genc_bit": "Encode Gray no Dispositivo Vivo: B∧SH. Nomeie bit Gray de par binario.",
+  "path.ovlap_mealy": "Mealy overlap no Dispositivo Vivo: IN∧ST. Nomeie fire de sequencia no mesmo ciclo."
 };
 
 

@@ -1040,6 +1040,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.passp":
     case "sf.foot":
       return ["cmos_opened"];
+
+    case "sf.safe-f":
+    case "sf.illeg":
+    case "sf.vend":
+    case "sf.ufsm":
+    case "sf.hamp":
+    case "sf.rst-s":
+    case "sf.genc":
+    case "sf.ovlap":
+      return ["fsm_pulse"];
 default:
       return [];
   }

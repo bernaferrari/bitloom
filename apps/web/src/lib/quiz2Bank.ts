@@ -8750,7 +8750,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.ratio",
     prompt: "Ratioed on Living Device: PD∧PU. Name pull-down wins weak load.",
@@ -8758,7 +8758,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.pseudo",
     prompt: "Pseudo-nMOS on Living Device: N∧LOAD. Name nMOS fights load low.",
@@ -8766,7 +8766,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.domino",
     prompt: "Domino on Living Device: EVAL∧PD. Name evaluate dynamic discharge.",
@@ -8774,7 +8774,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.chrg",
     prompt: "Charge share on Living Device: SHARE∧FLOAT. Name dynamic node droop.",
@@ -8782,7 +8782,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.leak",
     prompt: "Leak on Living Device: OFF∧STACK. Name subthreshold stack current.",
@@ -8790,7 +8790,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.stackp",
     prompt: "Stack pMOS on Living Device: A∧B. Name series pMOS pull-up path.",
@@ -8798,7 +8798,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.passp",
     prompt: "pMOS pass on Living Device: EN∧IN. Name strong-1 pass enable.",
@@ -8806,11 +8806,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.foot",
     prompt: "Footer on Living Device: CLK∧PD. Name footed domino stack enable.",
     keyPhrases: ["footer", "domino", "clock", "evaluate", "nmos", "dynamic", "stack"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.safe_f_rec",
+    prompt: "Safe FSM on Living Device: BAD∧EN. Name illegal recovery fire.",
+    keyPhrases: ["safe", "fsm", "illegal", "recovery", "default", "encoding", "reset"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.illeg_mh",
+    prompt: "Illegal multi-hot on Living Device: A∧B. Name two-bit illegal state.",
+    keyPhrases: ["illegal", "multi-hot", "one-hot", "state", "encoding", "fsm", "fault"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.vend_disp",
+    prompt: "Vending on Living Device: COIN∧SEL. Name paid select dispense.",
+    keyPhrases: ["vending", "coin", "select", "dispense", "fsm", "credit", "lock"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.ufsm_start",
+    prompt: "UART FSM on Living Device: START∧IDLE. Name leave-idle on start.",
+    keyPhrases: ["uart", "fsm", "start", "idle", "receive", "serial", "framing"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.hamp_pair",
+    prompt: "Hamming on Living Device: D0∧D1. Name two-bit distance raise.",
+    keyPhrases: ["hamming", "distance", "encoding", "gray", "error", "state", "parity"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.rst_init",
+    prompt: "Reset state on Living Device: RST∧GO. Name forced initial entry.",
+    keyPhrases: ["reset", "initial", "state", "fsm", "async", "sync", "por"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.genc_bit",
+    prompt: "Gray enc on Living Device: B∧SH. Name binary-pair Gray bit.",
+    keyPhrases: ["gray", "encode", "binary", "fsm", "pointer", "adjacent", "code"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.ovlap_mealy",
+    prompt: "Overlap Mealy on Living Device: IN∧ST. Name same-cycle sequence fire.",
+    keyPhrases: ["mealy", "overlap", "sequence", "fsm", "input", "state", "output"],
     minPhrases: 3,
     difficulty: 2,
   }

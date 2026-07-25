@@ -660,7 +660,15 @@ const PT: Record<string, string> = {
   "Leak — I=OFF∧STACK off devices still leak through stack · Living Device": "Leak — I=OFF∧STACK devices off ainda vazam pelo stack · Dispositivo Vivo",
   "Stack pMOS — PU=A∧B series pMOS pull-up path · Living Device": "Stack pMOS — PU=A∧B caminho de pull-up pMOS em serie · Dispositivo Vivo",
   "pMOS pass — OUT=EN∧IN pMOS passes strong 1 · Living Device": "Pass pMOS — OUT=EN∧IN pMOS passa 1 forte · Dispositivo Vivo",
-  "Footer — FOOT=CLK∧PD evaluate footer enables stack · Living Device": "Footer — FOOT=CLK∧PD footer de evaluate habilita stack · Dispositivo Vivo"
+  "Footer — FOOT=CLK∧PD evaluate footer enables stack · Living Device": "Footer — FOOT=CLK∧PD footer de evaluate habilita stack · Dispositivo Vivo",
+  "Safe FSM — SAFE=BAD∧EN illegal state forces recovery · Living Device": "FSM safe — SAFE=BAD∧EN estado ilegal forca recovery · Dispositivo Vivo",
+  "Illegal state — ILL=A∧B multi-hot encoding illegal · Living Device": "Estado ilegal — ILL=A∧B encoding multi-hot ilegal · Dispositivo Vivo",
+  "Vending — DISP=COIN∧SEL paid select dispenses · Living Device": "Vending — DISP=COIN∧SEL pago e select dispensa · Dispositivo Vivo",
+  "UART FSM — RX=START∧IDLE start bit leaves idle · Living Device": "FSM UART — RX=START∧IDLE start bit sai de idle · Dispositivo Vivo",
+  "Hamming dist — HD=D0∧D1 two bits differ · Living Device": "Dist Hamming — HD=D0∧D1 dois bits diferem · Dispositivo Vivo",
+  "Reset state — INIT=RST∧GO forced initial on release · Living Device": "Estado de reset — INIT=RST∧GO inicial forcado no release · Dispositivo Vivo",
+  "Gray enc — G=B∧SH binary to Gray bit · Living Device": "Encode Gray — G=B∧SH bit binario para Gray · Dispositivo Vivo",
+  "Overlap Mealy — MEALY=IN∧ST input with state fires early · Living Device": "Mealy overlap — MEALY=IN∧ST input com estado dispara cedo · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

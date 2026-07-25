@@ -5446,5 +5446,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.safe-f") {
+    return {
+      title: "Safe FSM recovery",
+      missionId,
+      goal: "SAFE = BAD AND EN",
+      place: "Illegal plus enable recovers · Living Device",
+      truth: "One-hot still helps · Living Device",
+      blurb: "Law: Safe FSM — illegal plus enable recovers on Living Device.",
+    };
+  }
+  if (missionId === "sf.illeg") {
+    return {
+      title: "Illegal multi-hot state",
+      missionId,
+      goal: "ILL = A AND B",
+      place: "Two state bits high is multi-hot · Living Device",
+      truth: "Hamming distance still buys detection · Living Device",
+      blurb: "Law: Illegal — two state bits high is multi-hot on Living Device.",
+    };
+  }
+  if (missionId === "sf.vend") {
+    return {
+      title: "Vending dispense fire",
+      missionId,
+      goal: "DISP = COIN AND SEL",
+      place: "Paid plus select dispenses · Living Device",
+      truth: "Lockout still blocks double vend · Living Device",
+      blurb: "Law: Vending — paid plus select dispenses on Living Device.",
+    };
+  }
+  if (missionId === "sf.ufsm") {
+    return {
+      title: "UART RX leave idle",
+      missionId,
+      goal: "RX = START AND IDLE",
+      place: "Start in idle begins the frame · Living Device",
+      truth: "Stop still checks framing · Living Device",
+      blurb: "Law: UART FSM — start in idle begins the frame on Living Device.",
+    };
+  }
+  if (missionId === "sf.hamp") {
+    return {
+      title: "Hamming distance bit pair",
+      missionId,
+      goal: "HD = D0 AND D1",
+      place: "Two bit diffs raise the distance · Living Device",
+      truth: "Gray still is HD=1 neighbors · Living Device",
+      blurb: "Law: Hamming — two bit diffs raise the distance on Living Device.",
+    };
+  }
+  if (missionId === "sf.rst-s") {
+    return {
+      title: "Reset to initial state",
+      missionId,
+      goal: "INIT = RST AND GO",
+      place: "Reset plus arm forces INIT · Living Device",
+      truth: "Async vs sync still changes timing · Living Device",
+      blurb: "Law: Reset state — reset plus arm forces INIT on Living Device.",
+    };
+  }
+  if (missionId === "sf.genc") {
+    return {
+      title: "Binary to Gray encode",
+      missionId,
+      goal: "G = B AND SH",
+      place: "Paired binary bits build the Gray code · Living Device",
+      truth: "Real formula is still XOR · Living Device",
+      blurb: "Law: Gray enc — paired binary bits build the Gray code on Living Device.",
+    };
+  }
+  if (missionId === "sf.ovlap") {
+    return {
+      title: "Overlapping Mealy fire",
+      missionId,
+      goal: "MEALY = IN AND ST",
+      place: "Input in state fires this cycle · Living Device",
+      truth: "Moore still lags a cycle · Living Device",
+      blurb: "Law: Overlap Mealy — input in state fires this cycle on Living Device.",
+    };
+  }
+
   return null;
 }

@@ -546,6 +546,14 @@ const EN: Record<string, string> = {
   "sf.stackp": "Build series pMOS pull-up · Living Device",
   "sf.passp": "Build pMOS pass strong-1 · Living Device",
   "sf.foot": "Build domino footer · Living Device",
+  "sf.safe-f": "Build safe FSM recovery · Living Device",
+  "sf.illeg": "Build illegal multi-hot · Living Device",
+  "sf.vend": "Build vending dispense · Living Device",
+  "sf.ufsm": "Build UART RX FSM · Living Device",
+  "sf.hamp": "Build Hamming distance · Living Device",
+  "sf.rst-s": "Build reset initial state · Living Device",
+  "sf.genc": "Build Gray encode · Living Device",
+  "sf.ovlap": "Build overlap Mealy · Living Device",
 
 };
 
@@ -1094,6 +1102,14 @@ const PT: Record<string, string> = {
   "sf.stackp": "Monte pull-up pMOS em serie · Dispositivo Vivo",
   "sf.passp": "Monte pass pMOS strong-1 · Dispositivo Vivo",
   "sf.foot": "Monte footer domino · Dispositivo Vivo",
+  "sf.safe-f": "Monte recovery de FSM safe · Dispositivo Vivo",
+  "sf.illeg": "Monte multi-hot ilegal · Dispositivo Vivo",
+  "sf.vend": "Monte dispense de vending · Dispositivo Vivo",
+  "sf.ufsm": "Monte FSM de UART RX · Dispositivo Vivo",
+  "sf.hamp": "Monte distancia de Hamming · Dispositivo Vivo",
+  "sf.rst-s": "Monte estado inicial de reset · Dispositivo Vivo",
+  "sf.genc": "Monte encode Gray · Dispositivo Vivo",
+  "sf.ovlap": "Monte Mealy com overlap · Dispositivo Vivo",
 
 };
 
@@ -1659,6 +1675,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.stackp": "Series pMOS pull-up",
   "sf.passp": "pMOS pass strong 1",
   "sf.foot": "Domino footer enable",
+  "sf.safe-f": "Safe FSM recovery",
+  "sf.illeg": "Illegal multi-hot state",
+  "sf.vend": "Vending dispense fire",
+  "sf.ufsm": "UART RX leave idle",
+  "sf.hamp": "Hamming distance bit pair",
+  "sf.rst-s": "Reset to initial state",
+  "sf.genc": "Binary to Gray encode",
+  "sf.ovlap": "Overlapping Mealy fire",
 
 };
 
@@ -2207,6 +2231,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.stackp": "Pull-up pMOS em serie",
   "sf.passp": "Pass pMOS strong 1",
   "sf.foot": "Enable de footer domino",
+  "sf.safe-f": "Recovery de FSM safe",
+  "sf.illeg": "Estado multi-hot ilegal",
+  "sf.vend": "Fire de dispense de vending",
+  "sf.ufsm": "UART RX sai de idle",
+  "sf.hamp": "Par de bits de distancia Hamming",
+  "sf.rst-s": "Reset para estado inicial",
+  "sf.genc": "Encode binario para Gray",
+  "sf.ovlap": "Fire Mealy com overlap",
 
 };
 

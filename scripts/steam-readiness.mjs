@@ -1060,6 +1060,7 @@ try {
     "apps/web/src/lib/livingMicroIssueLsqTageContract.test.ts",
     "apps/web/src/lib/livingCombCaseSynthContract.test.ts",
     "apps/web/src/lib/livingCmosRatioDominoContract.test.ts",
+    "apps/web/src/lib/livingFsmSafeVendUartContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

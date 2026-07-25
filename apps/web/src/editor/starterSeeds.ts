@@ -3628,6 +3628,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "safe-f") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SAFE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Safe FSM — SAFE=BAD∧EN illegal state forces recovery · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "illeg") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ILL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Illegal state — ILL=A∧B multi-hot encoding illegal · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vend") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "COIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SEL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DISP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Vending — DISP=COIN∧SEL paid select dispenses · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ufsm") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "START" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IDLE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RX" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("UART FSM — RX=START∧IDLE start bit leaves idle · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "hamp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "D0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "D1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Hamming dist — HD=D0∧D1 two bits differ · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rst-s") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "GO" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "INIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Reset state — INIT=RST∧GO forced initial on release · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "genc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "B" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "G" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Gray enc — G=B∧SH binary to Gray bit · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ovlap") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MEALY" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Overlap Mealy — MEALY=IN∧ST input with state fires early · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;
