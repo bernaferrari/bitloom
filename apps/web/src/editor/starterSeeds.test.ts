@@ -29,6 +29,17 @@ describe("starterSeeds module", () => {
     expect(boss).not.toMatch(/addWire/);
   });
 
+  it("living PC/zero/imm/Gray/byte-WE seeds are I/O-only", () => {
+    for (const kind of ["pc-inc", "zero-detect", "imm-mux", "bin2gray", "byte-we"] as const) {
+      const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
+      expect(block, kind).toMatch(/C-INPUT/);
+      expect(block, kind).toMatch(/C-LED/);
+      expect(block, kind).toMatch(/armPlaceType/);
+      expect(block, kind).not.toMatch(/addWire/);
+      expect(block, kind).toMatch(/Living Device/);
+    }
+  });
+
   it("living SIPO/PISO/demux/arbiter/glitch-filter seeds are I/O-only", () => {
     for (const kind of ["sipo", "piso", "demux12", "arbiter2", "glitch-filter"] as const) {
       const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";

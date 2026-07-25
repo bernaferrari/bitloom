@@ -329,7 +329,12 @@ const PT: Record<string, string> = {
   "PISO — LOAD captures A/B, then shift SOUT on CLK · Living Device": "PISO — LOAD captura A/B, depois shift SOUT no CLK · Dispositivo Vivo",
   "1:2 demux — route D to Y0/Y1 by S · Living Device": "Demux 1:2 — roteie D para Y0/Y1 por S · Dispositivo Vivo",
   "2-way arbiter — G0=R0, G1=R1∧¬R0 (fixed priority) · Living Device": "Arbiter 2 vias — G0=R0, G1=R1∧¬R0 (prioridade fixa) · Dispositivo Vivo",
-  "Glitch filter — 2-flop agree: Y high only when both samples of A are 1 · Living Device": "Filtro de glitch — 2 flops concordam: Y alto so quando ambas amostras de A sao 1 · Dispositivo Vivo"
+  "Glitch filter — 2-flop agree: Y high only when both samples of A are 1 · Living Device": "Filtro de glitch — 2 flops concordam: Y alto so quando ambas amostras de A sao 1 · Dispositivo Vivo",
+  "PC+1 — build 2-bit +1: N0=¬PC0, N1=PC0⊕PC1 · Living Device": "PC+1 — monte +1 de 2 bits: N0=¬PC0, N1=PC0⊕PC1 · Dispositivo Vivo",
+  "Zero detect — Z=1 only when B1B0=00 (NOR of bits) · Living Device": "Detect zero — Z=1 so quando B1B0=00 (NOR dos bits) · Dispositivo Vivo",
+  "Imm mux — B=IMM when USEI=1 else REG (ALU srcB) · Living Device": "Mux imm — B=IMM quando USEI=1 senao REG (ALU srcB) · Dispositivo Vivo",
+  "Bin→Gray — G1=B1, G0=B1⊕B0 for safe async pointers · Living Device": "Bin→Gray — G1=B1, G0=B1⊕B0 para ponteiros async seguros · Dispositivo Vivo",
+  "Byte WE — WEout=WE∧SEL qualifies store to one lane · Living Device": "WE de byte — WEout=WE∧SEL qualifica store em uma lane · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

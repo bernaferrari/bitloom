@@ -1513,6 +1513,42 @@ const PT: Record<string, TipFields> = {
     truth: "Concorde duas vezes · Dispositivo Vivo",
     blurb: "Lei: concorde duas vezes — mate spikes antes da logica no Dispositivo Vivo.",
   },
+  "sf.pc-inc": {
+    title: "PC mais um",
+    goal: "N0 = NOT PC0; N1 = PC0 XOR PC1",
+    place: "Atomo de fetch next-PC · Dispositivo Vivo",
+    truth: "Fluxo sequencial de instrucoes · Dispositivo Vivo",
+    blurb: "Lei: next-PC — atomo de fetch sequencial no Dispositivo Vivo.",
+  },
+  "sf.zero-detect": {
+    title: "Flag zero da ALU",
+    goal: "Z = NOT (B0 OR B1)",
+    place: "Atomo de condicao de branch · Dispositivo Vivo",
+    truth: "beq/bne leem Z · Dispositivo Vivo",
+    blurb: "Lei: detect zero — atomo de condicao de branch no Dispositivo Vivo.",
+  },
+  "sf.imm-mux": {
+    title: "Mux imm srcB",
+    goal: "Mux 2:1: USEI escolhe IMM senao REG",
+    place: "srcB ALU tipo I · Dispositivo Vivo",
+    truth: "Reg ou immediate · Dispositivo Vivo",
+    blurb: "Lei: imm vs reg — srcB do datapath no Dispositivo Vivo.",
+  },
+  "sf.bin2gray": {
+    title: "Binario para Gray",
+    goal: "G1=B1; G0=B1 XOR B0",
+    place: "Ponteiros CDC multi-bit seguros · Dispositivo Vivo",
+    truth: "Ponteiros de FIFO async · Dispositivo Vivo",
+    blurb: "Lei: codigo Gray — ponteiros CDC multi-bit seguros no Dispositivo Vivo.",
+  },
+  "sf.byte-we": {
+    title: "WE de byte",
+    goal: "AND de WE com SEL na lane",
+    place: "Stores parciais · Dispositivo Vivo",
+    truth: "Nao pise bytes vizinhos · Dispositivo Vivo",
+    blurb: "Lei: WE de lane — stores parciais sem pisar vizinhos no Dispositivo Vivo.",
+  },
+
 
 
 

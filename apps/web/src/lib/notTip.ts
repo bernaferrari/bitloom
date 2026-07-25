@@ -2093,5 +2093,56 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.pc-inc") {
+    return {
+      title: "PC plus one",
+      missionId,
+      goal: "N0 = NOT PC0; N1 = PC0 XOR PC1",
+      place: "Next-PC fetch atom · Living Device",
+      truth: "Sequential instruction stream · Living Device",
+      blurb: "Law: Next-PC — sequential fetch atom on Living Device.",
+    };
+  }
+  if (missionId === "sf.zero-detect") {
+    return {
+      title: "ALU zero flag",
+      missionId,
+      goal: "Z = NOT (B0 OR B1)",
+      place: "Branch condition atom · Living Device",
+      truth: "beq/bne read Z · Living Device",
+      blurb: "Law: Zero detect — branch condition atom on Living Device.",
+    };
+  }
+  if (missionId === "sf.imm-mux") {
+    return {
+      title: "Immediate srcB mux",
+      missionId,
+      goal: "2:1 mux: USEI picks IMM else REG",
+      place: "I-type ALU srcB · Living Device",
+      truth: "Reg or immediate · Living Device",
+      blurb: "Law: Imm vs reg — datapath srcB on Living Device.",
+    };
+  }
+  if (missionId === "sf.bin2gray") {
+    return {
+      title: "Binary to Gray",
+      missionId,
+      goal: "G1=B1; G0=B1 XOR B0",
+      place: "Safe multi-bit CDC pointers · Living Device",
+      truth: "Async FIFO pointers · Living Device",
+      blurb: "Law: Gray code — safe multi-bit CDC pointers on Living Device.",
+    };
+  }
+  if (missionId === "sf.byte-we") {
+    return {
+      title: "Byte write qualify",
+      missionId,
+      goal: "AND WE with SEL for the lane",
+      place: "Partial stores · Living Device",
+      truth: "Don't stomp neighbor bytes · Living Device",
+      blurb: "Law: Lane WE — partial stores without stomping neighbors on Living Device.",
+    };
+  }
+
   return null;
 }

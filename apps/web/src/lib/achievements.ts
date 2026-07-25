@@ -509,6 +509,14 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["handshake_pro"];
     case "sf.glitch-filter":
       return ["meta_mind"];
+
+    case "sf.pc-inc":
+    case "sf.zero-detect":
+    case "sf.imm-mux":
+    case "sf.bin2gray":
+      return ["datapath_cartographer"];
+    case "sf.byte-we":
+      return ["cache_sense"];
 default:
       return [];
   }

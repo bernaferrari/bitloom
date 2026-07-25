@@ -65,6 +65,11 @@ const KNOWN = [
   "demux12",
   "arbiter2",
   "glitch-filter",
+  "pc-inc",
+  "zero-detect",
+  "imm-mux",
+  "bin2gray",
+  "byte-we",
   "blank",
 ] as const;
 
@@ -72,6 +77,12 @@ export type MissionStarterSeed = (typeof KNOWN)[number] | StarterSpec["seed"];
 
 /** Id suffix → starter seed when mission.seed is absent. */
 const ALIAS: Record<string, MissionStarterSeed> = {
+  "pc-inc": "pc-inc",
+  "zero-detect": "zero-detect",
+  "imm-mux": "imm-mux",
+  bin2gray: "bin2gray",
+  "byte-we": "byte-we",
+
   sipo2: "sipo",
   piso2: "piso",
   sipo: "sipo",

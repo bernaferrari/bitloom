@@ -6206,7 +6206,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.sipo2",
     prompt: "SIPO on Living Device: DIN walks Q1 then Q0 on posedge. Name UART/SPI receive use.",
@@ -6214,7 +6214,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.piso2",
     prompt: "PISO on Living Device: LOAD captures parallel bits then SOUT shifts. Name SPI master use.",
@@ -6222,7 +6222,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.demux12",
     prompt: "1:2 demux on Living Device: Y0=D∧¬S, Y1=D∧S. Contrast with mux and address decode.",
@@ -6230,7 +6230,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.arbiter2",
     prompt: "2-way arbiter on Living Device: G0=R0, G1=R1∧¬R0. Name one-hot grants and fairness loss.",
@@ -6238,11 +6238,51 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.glitch_filter",
     prompt: "Glitch filter on Living Device: AND two samples of A. Contrast with full 2-flop CDC sync.",
     keyPhrases: ["glitch", "sample", "and", "filter", "spike", "sync", "debounce"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.pc_inc",
+    prompt: "PC+1 on Living Device: N0=¬PC0, N1=PC0⊕PC1. Name fetch and wider adder story.",
+    keyPhrases: ["pc", "increment", "not", "xor", "fetch", "next", "adder"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.zero_detect",
+    prompt: "Zero flag on Living Device: Z=¬(B1∨B0). Name beq/bne use of Z.",
+    keyPhrases: ["zero", "flag", "nor", "branch", "beq", "alu", "result"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.imm_mux",
+    prompt: "Imm mux on Living Device: B=USEI?IMM:REG. Name I-type ALU srcB.",
+    keyPhrases: ["immediate", "mux", "reg", "usei", "alu", "i-type", "srcb"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.bin2gray",
+    prompt: "Bin→Gray on Living Device: G1=B1, G0=B1⊕B0. Name async FIFO pointer use.",
+    keyPhrases: ["gray", "binary", "xor", "one bit", "fifo", "async", "pointer"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.byte_we",
+    prompt: "Byte WE on Living Device: WEout=WE∧SEL. Name lane stores sb/sh/sw.",
+    keyPhrases: ["byte", "write enable", "lane", "sel", "store", "and", "mask"],
     minPhrases: 3,
     difficulty: 2,
   }

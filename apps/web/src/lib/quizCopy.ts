@@ -3909,7 +3909,12 @@ const PT: Record<string, string> = {
   "path.piso2": "PISO no Dispositivo Vivo: LOAD captura bits paralelos depois SOUT faz shift. Nomeie uso em master SPI.",
   "path.demux12": "Demux 1:2 no Dispositivo Vivo: Y0=D∧¬S, Y1=D∧S. Contraste com mux e decode de endereco.",
   "path.arbiter2": "Arbiter 2 vias no Dispositivo Vivo: G0=R0, G1=R1∧¬R0. Nomeie grants one-hot e perda de fairness.",
-  "path.glitch_filter": "Filtro de glitch no Dispositivo Vivo: AND de duas amostras de A. Contraste com sync CDC de 2 flops."
+  "path.glitch_filter": "Filtro de glitch no Dispositivo Vivo: AND de duas amostras de A. Contraste com sync CDC de 2 flops.",
+  "path.pc_inc": "PC+1 no Dispositivo Vivo: N0=¬PC0, N1=PC0⊕PC1. Nomeie fetch e historia de adder mais largo.",
+  "path.zero_detect": "Flag zero no Dispositivo Vivo: Z=¬(B1∨B0). Nomeie uso de Z em beq/bne.",
+  "path.imm_mux": "Mux imm no Dispositivo Vivo: B=USEI?IMM:REG. Nomeie srcB ALU tipo I.",
+  "path.bin2gray": "Bin→Gray no Dispositivo Vivo: G1=B1, G0=B1⊕B0. Nomeie uso em ponteiro de FIFO async.",
+  "path.byte_we": "WE de byte no Dispositivo Vivo: WEout=WE∧SEL. Nomeie stores de lane sb/sh/sw."
 };
 
 

@@ -215,6 +215,11 @@ const EN: Record<string, string> = {
   "sf.demux12": "Build 1:2 demux · Living Device",
   "sf.arbiter2": "Build 2-way arbiter · Living Device",
   "sf.glitch-filter": "Build glitch filter · Living Device",
+  "sf.pc-inc": "Build PC+1 · Living Device",
+  "sf.zero-detect": "Build zero flag · Living Device",
+  "sf.imm-mux": "Build imm srcB mux · Living Device",
+  "sf.bin2gray": "Build bin→Gray · Living Device",
+  "sf.byte-we": "Build byte WE · Living Device",
 
 };
 
@@ -432,6 +437,11 @@ const PT: Record<string, string> = {
   "sf.demux12": "Monte demux 1:2 · Dispositivo Vivo",
   "sf.arbiter2": "Monte arbiter 2 vias · Dispositivo Vivo",
   "sf.glitch-filter": "Monte filtro de glitch · Dispositivo Vivo",
+  "sf.pc-inc": "Monte PC+1 · Dispositivo Vivo",
+  "sf.zero-detect": "Monte flag zero · Dispositivo Vivo",
+  "sf.imm-mux": "Monte mux imm srcB · Dispositivo Vivo",
+  "sf.bin2gray": "Monte bin→Gray · Dispositivo Vivo",
+  "sf.byte-we": "Monte WE de byte · Dispositivo Vivo",
 
 };
 
@@ -666,6 +676,11 @@ const TITLE_EN: Record<string, string> = {
   "sf.demux12": "1:2 demux",
   "sf.arbiter2": "2-way priority arbiter",
   "sf.glitch-filter": "Two-sample glitch filter",
+  "sf.pc-inc": "PC plus one",
+  "sf.zero-detect": "ALU zero flag",
+  "sf.imm-mux": "Immediate srcB mux",
+  "sf.bin2gray": "Binary to Gray",
+  "sf.byte-we": "Byte write qualify",
 
 };
 
@@ -883,6 +898,11 @@ const TITLE_PT: Record<string, string> = {
   "sf.demux12": "Demux 1:2",
   "sf.arbiter2": "Arbiter prioridade 2 vias",
   "sf.glitch-filter": "Filtro de glitch 2 amostras",
+  "sf.pc-inc": "PC mais um",
+  "sf.zero-detect": "Flag zero da ALU",
+  "sf.imm-mux": "Mux imm srcB",
+  "sf.bin2gray": "Binario para Gray",
+  "sf.byte-we": "WE de byte",
 
 };
 

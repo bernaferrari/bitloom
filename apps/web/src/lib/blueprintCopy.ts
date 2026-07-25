@@ -228,6 +228,12 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.demux12": {"prompt": "Demux vs mux: qual espalha uma entrada para muitas saidas, escreva Y0/Y1 para 1:2, e onde decoders de endereco ainda parecem demux no Dispositivo Vivo?", "hint": "Y0=D AND NOT S; Y1=D AND S · Dispositivo Vivo."},
   "sf.arbiter2": {"prompt": "Arbiter: escreva G0/G1 para prioridade fixa favorecendo R0. Por que grants devem ficar one-hot, e que fairness ainda se perde no Dispositivo Vivo?", "hint": "G0=R0; G1=R1 AND NOT R0 · Dispositivo Vivo."},
   "sf.glitch-filter": {"prompt": "Filtro de glitch: por que AND de duas amostras atrasadas, que largura de pulso ainda morre, e como isso difere de um sincronizador CDC de 2 flops no Dispositivo Vivo?", "hint": "Dois flops amostram A; AND para Y · Dispositivo Vivo."},
+  "sf.pc-inc": {"prompt": "PC+1: escreva N1N0 para +1 de 2 bits. Por que o LSB e so NOT, e onde uma CPU real ainda usa um adder mais largo no Dispositivo Vivo?", "hint": "N0 = NOT PC0; N1 = PC0 XOR PC1 · Dispositivo Vivo."},
+  "sf.zero-detect": {"prompt": "Flag zero: escreva Z para um bus de 2 bits. Por que NOR (nao AND) dos bits, e como beq/bne ainda usam Z no Dispositivo Vivo?", "hint": "Z = NOT (B0 OR B1) · Dispositivo Vivo."},
+  "sf.imm-mux": {"prompt": "Mux imm: quando ALU srcB pega IMM vs REG, que bit de controle seleciona, e quais ops RISC-V ainda precisam disso no Dispositivo Vivo?", "hint": "Mux 2:1: USEI escolhe IMM senao REG · Dispositivo Vivo."},
+  "sf.bin2gray": {"prompt": "Bin→Gray: escreva G1G0. Por que so um bit flipa entre codigos adjacentes, e onde FIFOs async ainda precisam disso no Dispositivo Vivo?", "hint": "G1=B1; G0=B1 XOR B0 · Dispositivo Vivo."},
+  "sf.byte-we": {"prompt": "Byte enables: por que AND de WE global com SEL da lane, o que acontece se todas as lanes disparam, e como sb/sh/sw ainda diferem no Dispositivo Vivo?", "hint": "AND de WE com SEL na lane · Dispositivo Vivo."},
+
 
 
 

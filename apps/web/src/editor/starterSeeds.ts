@@ -1218,6 +1218,70 @@ if (kind === "rv32i-core") {
     return;
   }
 
+
+  if (kind === "pc-inc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 180 }, { label: "PC0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 280 }, { label: "PC1" });
+    placeComponent(binding, "C-LED", { x: 680, y: 160 }, { label: "N0" });
+    placeComponent(binding, "C-LED", { x: 680, y: 280 }, { label: "N1" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PC+1 — build 2-bit +1: N0=¬PC0, N1=PC0⊕PC1 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "zero-detect") {
+    placeComponent(binding, "C-INPUT", { x: 140, y: 180 }, { label: "B0" });
+    placeComponent(binding, "C-INPUT", { x: 140, y: 280 }, { label: "B1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 220 }, { label: "Z" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Zero detect — Z=1 only when B1B0=00 (NOR of bits) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-NOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "imm-mux") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 240 }, { label: "IMM" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 320 }, { label: "USEI" });
+    placeComponent(binding, "C-LED", { x: 660, y: 230 }, { label: "B" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Imm mux — B=IMM when USEI=1 else REG (ALU srcB) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-MUX2");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "bin2gray") {
+    placeComponent(binding, "C-INPUT", { x: 140, y: 180 }, { label: "B1" });
+    placeComponent(binding, "C-INPUT", { x: 140, y: 280 }, { label: "B0" });
+    placeComponent(binding, "C-LED", { x: 640, y: 160 }, { label: "G1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 280 }, { label: "G0" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Bin→Gray — G1=B1, G0=B1⊕B0 for safe async pointers · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "byte-we") {
+    placeComponent(binding, "C-INPUT", { x: 140, y: 180 }, { label: "WE" });
+    placeComponent(binding, "C-INPUT", { x: 140, y: 280 }, { label: "SEL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 220 }, { label: "WEout" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Byte WE — WEout=WE∧SEL qualifies store to one lane · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   setStatus(coachToastCopy("Unknown starter seed: {kind} — blank board · Living Device", configuredLocale()).replace("{kind}", String(kind)));
   setSeededEmpty(true);
   queueMicrotask(() => fitCircuitToView());
