@@ -1079,6 +1079,63 @@ const PT: Record<string, TipFields> = {
     truth: "Debounce antes do NVIC · Dispositivo Vivo",
     blurb: "Lei: IRQ GPIO é profundidade de atenção a eventos de pad no Dispositivo Vivo.",
   },
+  "sf.equiv-lec": {
+    title: "LEC de equivalência",
+    goal: "Compare golden vs revised; debug por cone de CEX",
+    place: "Verdade RTL vs netlist · Dispositivo Vivo",
+    truth: "Pontos non-eq viram cones · Dispositivo Vivo",
+    blurb: "Lei: LEC é profundidade de fidelidade de implementação após prova no Dispositivo Vivo.",
+  },
+  "sf.sta-signoff": {
+    title: "Signoff STA",
+    goal: "Setup/hold + corners OCV; função primeiro",
+    place: "Fechamento de timing · Dispositivo Vivo",
+    truth: "Paths falhos forçam redesign · Dispositivo Vivo",
+    blurb: "Lei: signoff STA é profundidade de timing multi-corner após função no Dispositivo Vivo.",
+  },
+  "sf.k-induction": {
+    title: "k-induction",
+    goal: "Base 0..k + passo; CEX se falhar",
+    place: "Provas mais fortes que BMC · Dispositivo Vivo",
+    truth: "Passo falho ainda gera prefixo CEX · Dispositivo Vivo",
+    blurb: "Lei: k-induction é profundidade de prova mais forte que BMC no Dispositivo Vivo.",
+  },
+  "sf.em-ir-drop": {
+    title: "EM e IR drop",
+    goal: "IR é perda de tensão; EM é wearout",
+    place: "Integridade de power · Dispositivo Vivo",
+    truth: "Lógica correta ainda morre em rails ruins · Dispositivo Vivo",
+    blurb: "Lei: EM/IR é profundidade de confiabilidade da power grid no Dispositivo Vivo.",
+  },
+  "sf.devicetree-zephyr": {
+    title: "Devicetree Zephyr",
+    goal: "compatible faz bind; reg/IRQ têm que bater o mapa",
+    place: "Descrição de board para RTOS · Dispositivo Vivo",
+    truth: "Endereços errados ligam drivers errados · Dispositivo Vivo",
+    blurb: "Lei: devicetree é profundidade de contrato board/firmware no Dispositivo Vivo.",
+  },
+  "sf.rust-embedded-rt": {
+    title: "RT embutida Rust",
+    goal: "no_std + ownership; unsafe no MMIO",
+    place: "Runtime de firmware seguro · Dispositivo Vivo",
+    truth: "Corridas bloqueadas exceto unsafe explícito · Dispositivo Vivo",
+    blurb: "Lei: RT Rust é profundidade de firmware memory-safe no Dispositivo Vivo.",
+  },
+  "sf.atpg-patterns": {
+    title: "Padrões ATPG",
+    goal: "Modelos de fault + scan; coverage é completeza",
+    place: "Teste de manufatura · Dispositivo Vivo",
+    truth: "Coverage reporta o que o silício pega · Dispositivo Vivo",
+    blurb: "Lei: ATPG é profundidade de teste de manufatura em designs do Dispositivo Vivo.",
+  },
+  "sf.advanced-packaging": {
+    title: "Packaging avançado",
+    goal: "Interposer/bridge + bumps; limites térmicos/alcance",
+    place: "Chiplets num package · Dispositivo Vivo",
+    truth: "Térmica limita links multi-die · Dispositivo Vivo",
+    blurb: "Lei: packaging avançado é profundidade de integração multi-die no Dispositivo Vivo.",
+  },
+
 
 
 

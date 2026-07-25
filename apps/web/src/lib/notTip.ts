@@ -1464,5 +1464,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.equiv-lec") {
+    return {
+      title: "Equivalence LEC",
+      missionId,
+      goal: "Compare golden vs revised; CEX cone debug",
+      place: "RTL vs netlist truth · Living Device",
+      truth: "Non-eq points become cones · Living Device",
+      blurb: "Law: LEC is implementation-fidelity depth after Living Device proof.",
+    };
+  }
+  if (missionId === "sf.sta-signoff") {
+    return {
+      title: "STA signoff",
+      missionId,
+      goal: "Setup/hold + OCV corners; function first",
+      place: "Timing closure · Living Device",
+      truth: "Failing paths force redesign · Living Device",
+      blurb: "Law: STA signoff is multi-corner timing depth after Living Device function.",
+    };
+  }
+  if (missionId === "sf.k-induction") {
+    return {
+      title: "k-induction",
+      missionId,
+      goal: "Base 0..k + step; CEX on fail",
+      place: "Stronger-than-BMC proofs · Living Device",
+      truth: "Failed step still yields prefix CEX · Living Device",
+      blurb: "Law: k-induction is stronger-than-BMC proof depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.em-ir-drop") {
+    return {
+      title: "EM and IR drop",
+      missionId,
+      goal: "IR is voltage loss; EM is wearout",
+      place: "Power integrity · Living Device",
+      truth: "Logic-correct still dies on bad rails · Living Device",
+      blurb: "Law: EM/IR is power-grid reliability depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.devicetree-zephyr") {
+    return {
+      title: "Devicetree Zephyr",
+      missionId,
+      goal: "compatible binds; reg/IRQ must match map",
+      place: "Board description for RTOS · Living Device",
+      truth: "Wrong addresses bind wrong drivers · Living Device",
+      blurb: "Law: devicetree is board/firmware contract depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.rust-embedded-rt") {
+    return {
+      title: "Rust embedded RT",
+      missionId,
+      goal: "no_std + ownership; unsafe at MMIO",
+      place: "Safe firmware runtime · Living Device",
+      truth: "Races blocked except explicit unsafe · Living Device",
+      blurb: "Law: Rust RT is memory-safe firmware depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.atpg-patterns") {
+    return {
+      title: "ATPG patterns",
+      missionId,
+      goal: "Fault models + scan; coverage is completeness",
+      place: "Manufacturing test · Living Device",
+      truth: "Coverage reports what silicon catches · Living Device",
+      blurb: "Law: ATPG is manufacturing-test depth on Living Device designs.",
+    };
+  }
+  if (missionId === "sf.advanced-packaging") {
+    return {
+      title: "Advanced packaging",
+      missionId,
+      goal: "Interposer/bridge + bumps; thermal/reach limits",
+      place: "Chiplets in one package · Living Device",
+      truth: "Thermals bound multi-die links · Living Device",
+      blurb: "Law: advanced packaging is multi-die integration depth on Living Device.",
+    };
+  }
+
   return null;
 }

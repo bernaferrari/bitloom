@@ -85,6 +85,14 @@ const SPECIALTY = [
   "sf.yosys-fpga",
   "sf.canfd-lin",
   "sf.gpio-irq",
+  "sf.equiv-lec",
+  "sf.sta-signoff",
+  "sf.k-induction",
+  "sf.em-ir-drop",
+  "sf.devicetree-zephyr",
+  "sf.rust-embedded-rt",
+  "sf.atpg-patterns",
+  "sf.advanced-packaging",
   "sf.branch-predict",
 ] as const;
 

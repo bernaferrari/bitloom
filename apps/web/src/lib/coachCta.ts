@@ -153,6 +153,14 @@ const EN: Record<string, string> = {
   "sf.yosys-fpga": "Explain Yosys FPGA flow · Living Device",
   "sf.canfd-lin": "Explain CAN-FD and LIN · Living Device",
   "sf.gpio-irq": "Explain GPIO IRQ · Living Device",
+  "sf.equiv-lec": "Explain equivalence LEC · Living Device",
+  "sf.sta-signoff": "Explain STA signoff · Living Device",
+  "sf.k-induction": "Explain k-induction · Living Device",
+  "sf.em-ir-drop": "Explain EM and IR drop · Living Device",
+  "sf.devicetree-zephyr": "Explain devicetree Zephyr · Living Device",
+  "sf.rust-embedded-rt": "Explain Rust embedded RT · Living Device",
+  "sf.atpg-patterns": "Explain ATPG patterns · Living Device",
+  "sf.advanced-packaging": "Explain advanced packaging · Living Device",
 
 };
 
@@ -308,6 +316,14 @@ const PT: Record<string, string> = {
   "sf.yosys-fpga": "Explique Yosys FPGA flow · Dispositivo Vivo",
   "sf.canfd-lin": "Explique CAN-FD and LIN · Dispositivo Vivo",
   "sf.gpio-irq": "Explique GPIO IRQ · Dispositivo Vivo",
+  "sf.equiv-lec": "Explique equivalence LEC · Dispositivo Vivo",
+  "sf.sta-signoff": "Explique STA signoff · Dispositivo Vivo",
+  "sf.k-induction": "Explique k-induction · Dispositivo Vivo",
+  "sf.em-ir-drop": "Explique EM and IR drop · Dispositivo Vivo",
+  "sf.devicetree-zephyr": "Explique devicetree Zephyr · Dispositivo Vivo",
+  "sf.rust-embedded-rt": "Explique Rust embedded RT · Dispositivo Vivo",
+  "sf.atpg-patterns": "Explique ATPG patterns · Dispositivo Vivo",
+  "sf.advanced-packaging": "Explique advanced packaging · Dispositivo Vivo",
 
 };
 
@@ -480,6 +496,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.yosys-fpga": "Yosys FPGA flow",
   "sf.canfd-lin": "CAN-FD and LIN",
   "sf.gpio-irq": "GPIO IRQ",
+  "sf.equiv-lec": "Equivalence LEC",
+  "sf.sta-signoff": "STA signoff",
+  "sf.k-induction": "k-induction",
+  "sf.em-ir-drop": "EM and IR drop",
+  "sf.devicetree-zephyr": "Devicetree Zephyr",
+  "sf.rust-embedded-rt": "Rust embedded RT",
+  "sf.atpg-patterns": "ATPG patterns",
+  "sf.advanced-packaging": "Advanced packaging",
 
 };
 
@@ -635,6 +659,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.yosys-fpga": "Fluxo Yosys FPGA",
   "sf.canfd-lin": "CAN-FD e LIN",
   "sf.gpio-irq": "IRQ GPIO",
+  "sf.equiv-lec": "LEC de equivalência",
+  "sf.sta-signoff": "Signoff STA",
+  "sf.k-induction": "k-induction",
+  "sf.em-ir-drop": "EM e IR drop",
+  "sf.devicetree-zephyr": "Devicetree Zephyr",
+  "sf.rust-embedded-rt": "RT embutida Rust",
+  "sf.atpg-patterns": "Padrões ATPG",
+  "sf.advanced-packaging": "Packaging avançado",
 
 };
 

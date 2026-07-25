@@ -166,6 +166,15 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.yosys-fpga": {"prompt": "Fluxo FPGA classe Yosys/nextpnr: o que o techmap para LUTs muda, e o que um report de Fmax falho ainda força você a reescrever antes do bitstream no RTL provado no Dispositivo Vivo?", "hint": "Synth→map→P&R; corrija timing depois da função · Dispositivo Vivo."},
   "sf.canfd-lin": {"prompt": "CAN-FD vs CAN clássico: o que fica flexível depois da arbitragem? LIN: por que um schedule de master é natural num bus single-wire de baixo custo no Dispositivo Vivo?", "hint": "FD acelera data phase; LIN é master-scheduled · Dispositivo Vivo."},
   "sf.gpio-irq": {"prompt": "IRQ GPIO: o que sense de subida/descida, mask e clear fazem cada um? Por que sincronizar/debounce antes do NVIC/CPU ver o interrupt no Dispositivo Vivo?", "hint": "Sense+mask+clear; sync pinos async · Dispositivo Vivo."},
+  "sf.equiv-lec": {"prompt": "LEC: o que se compara entre netlists golden e revised, o que é um key point non-equivalent, e como isso ainda vira um cone de debug no Dispositivo Vivo?", "hint": "Compare golden vs revised; debug por cone de CEX · Dispositivo Vivo."},
+  "sf.sta-signoff": {"prompt": "Signoff STA: o que reports de setup e hold significam entre corners, para que serve OCV/derate, e por que as leis funcionais do Dispositivo Vivo ainda têm que passar antes de caçar picossegundos?", "hint": "Setup/hold + corners OCV; função primeiro · Dispositivo Vivo."},
+  "sf.k-induction": {"prompt": "k-induction: o que é o caso base vs o passo indutivo, e como um passo falho ainda produz um counterexample útil para debug no Dispositivo Vivo?", "hint": "Base 0..k + passo; CEX se falhar · Dispositivo Vivo."},
+  "sf.em-ir-drop": {"prompt": "IR drop vs EM: qual é perda estática de tensão sob corrente, qual é wearout de longo prazo, e por que ambos ainda importam depois que a lógica do Dispositivo Vivo está correta?", "hint": "IR é perda de tensão; EM é wearout · Dispositivo Vivo."},
+  "sf.devicetree-zephyr": {"prompt": "Devicetree: o que compatible, reg e interrupts significam para o bind de um driver classe Zephyr, e o que quebra se os endereços mentem sobre o MMIO do Dispositivo Vivo?", "hint": "compatible faz bind; reg/IRQ têm que bater o mapa · Dispositivo Vivo."},
+  "sf.rust-embedded-rt": {"prompt": "Rust embutido: o que no_std remove, como critical sections substituem mutabilidade compartilhada solta, e onde unsafe ainda toca MMIO do Dispositivo Vivo?", "hint": "no_std + ownership; unsafe no MMIO · Dispositivo Vivo."},
+  "sf.atpg-patterns": {"prompt": "ATPG: o que é fault stuck-at vs transition, como scan chains os tornam controláveis/observáveis, e o que a % de coverage ainda significa para teste de silício do Dispositivo Vivo?", "hint": "Modelos de fault + scan; coverage é completeza de teste · Dispositivo Vivo."},
+  "sf.advanced-packaging": {"prompt": "Packaging avançado: o que interposers ou bridges de silício oferecem versus substrates orgânicos, e como micro-bumps/térmica ainda limitam sistemas chiplet do Dispositivo Vivo?", "hint": "Interposer/bridge + bumps; limites térmicos/alcance · Dispositivo Vivo."},
+
 
 
 

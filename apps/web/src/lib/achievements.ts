@@ -397,6 +397,25 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["datapath_cartographer"];
     case "sf.canfd-lin":
       return ["handshake_pro"];
+
+    case "sf.alu-bit":
+      return ["alu_muxer"];
+    case "sf.x86-micro":
+      return ["rv_explain"];
+
+    case "sf.equiv-lec":
+    case "sf.k-induction":
+      return ["code_is_structure"];
+    case "sf.sta-signoff":
+    case "sf.atpg-patterns":
+      return ["meta_mind"];
+    case "sf.em-ir-drop":
+      return ["cmos_opened"];
+    case "sf.devicetree-zephyr":
+    case "sf.rust-embedded-rt":
+      return ["datapath_cartographer"];
+    case "sf.advanced-packaging":
+      return ["handshake_pro"];
 default:
       return [];
   }
