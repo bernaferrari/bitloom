@@ -3602,7 +3602,11 @@ const PT: Record<string, string> = {
   "path.writeback_mux": "Writeback de ciclo único no Dispositivo Vivo: entre o que o mux WD escolhe, e qual bit de controle o dirige?",
   "path.forward_ex": "Forwarding EX-EX no Dispositivo Vivo: quando você pode desviar o writeback do banco de registradores, e qual hazard isso corta?",
   "path.cdc_twoflop": "Cruzamento de domínio de clock no Dispositivo Vivo: por que um sincronizador de dois flops reduz risco de metastab numa entrada async de 1 bit?",
-  "path.contamination_hold": "Atraso de contaminação no Dispositivo Vivo: como t_cd (ou t_clk-q min) protege hold time num caminho curto?"
+  "path.contamination_hold": "Atraso de contaminação no Dispositivo Vivo: como t_cd (ou t_clk-q min) protege hold time num caminho curto?",
+  "path.ready_valid": "Handshake ready/valid no Dispositivo Vivo: quando uma transferência dispara, e o que é backpressure se ready fica 0?",
+  "path.handshake_stall": "Valid sem ready no Dispositivo Vivo: quem espera, e por que isso não é o mesmo que hazard de dados de pipeline?",
+  "path.cache_tag_hit": "Hit de tag de cache no Dispositivo Vivo: o que deve bater além da tag, e o que é miss compulsório?",
+  "path.uart_shift": "Link shift estilo UART no Dispositivo Vivo: nomeie framing start/stop e por que a amostragem fica longe da borda."
 };
 
 export function quizPromptCopy(

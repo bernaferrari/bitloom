@@ -234,6 +234,40 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 3,
   },
 
+
+  {
+    domainId: "interconnect",
+    bankId: "path.ready_valid",
+    prompt: "Ready/valid handshake on Living Device: when does a transfer fire, and what does backpressure mean if ready stays 0?",
+    keyPhrases: ["ready", "valid", "handshake", "transfer", "backpressure", "fire"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.handshake_stall",
+    prompt: "Valid without ready on Living Device: who waits, and why is that not the same as a pipeline data hazard?",
+    keyPhrases: ["valid", "ready", "stall", "producer", "consumer", "backpressure"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.cache_tag_hit",
+    prompt: "Cache tag hit on Living Device: what must match besides the tag, and what is a compulsory miss?",
+    keyPhrases: ["tag", "hit", "valid", "compulsory", "miss", "cache"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.uart_shift",
+    prompt: "UART-style shift link on Living Device: name start/stop framing and why sampling sits away from the edge.",
+    keyPhrases: ["uart", "start", "stop", "shift", "sample", "framing"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+
 ];
 
 

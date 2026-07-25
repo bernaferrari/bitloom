@@ -927,6 +927,8 @@ try {
     "apps/web/src/lib/examRebuildScaffoldLabelContract.test.ts",
     "apps/web/src/lib/supportChromeLawPrefixContract.test.ts",
     "apps/web/src/lib/bannerQuitLawPrefixContract.test.ts",
+    "apps/web/src/lib/pathStudioLawPrefixContract.test.ts",
+    "apps/web/src/lib/pathInterconnectQuizDepthContract.test.ts",
     "apps/web/src/lib/specialtyBlueprintFreepassContract.test.ts",
     "apps/web/src/lib/storeSpecialtyElectivePitchContract.test.ts",
     "apps/web/src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",
