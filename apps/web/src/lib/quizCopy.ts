@@ -3833,7 +3833,19 @@ const PT: Record<string, string> = {
   "path.antenna_diode": "Antenna diode / rule no Dispositivo Vivo: por que metal longo num gate durante etch precisa de path de descarga, e o que um antenna diode protege?",
   "path.design_rule_via": "Design rules / via enclosure no Dispositivo Vivo: o que minimum width/spacing e via enclosure previnem em yield killers, e por que dummy fill existe?",
   "path.watchdog_window": "Janela de watchdog no Dispositivo Vivo: por que um watchdog com janela rejeita kicks rápido demais e lento demais, e que fault isso pega?",
-  "path.cml_lvds_swing": "Swing CML vs LVDS no Dispositivo Vivo: como swings de current-mode logic diferem de LVDS, e quando serial de alta velocidade prefere um ao outro?"
+  "path.cml_lvds_swing": "Swing CML vs LVDS no Dispositivo Vivo: como swings de current-mode logic diferem de LVDS, e quando serial de alta velocidade prefere um ao outro?",
+  "path.sar_adc": "SAR ADC no Dispositivo Vivo: como successive approximation faz binary-search de um código DAC, e o que sample-and-hold deve congelar durante a conversão?",
+  "path.r2r_dac": "DAC R-2R ladder no Dispositivo Vivo: como só dois valores de resistor montam pesos binários, e o que erro de matching faz com INL/DNL?",
+  "path.flash_thermometer_adc": "Flash thermometer ADC no Dispositivo Vivo: por que 2^n-1 comparators geram código thermometer, e o que bubble-suppression/ROM encode fazem em seguida?",
+  "path.current_mirror": "Current mirror no Dispositivo Vivo: como devices casados copiam uma corrente de referência, e o que Early effect / channel-length modulation estraga a cópia ideal?",
+  "path.miller_phase_margin": "Miller compensation / phase margin no Dispositivo Vivo: por que um cap de compensação separa polos para estabilidade do amplifier, e que phase margin evita ringing?",
+  "path.sar_fsm_sequence": "Sequência FSM de SAR no Dispositivo Vivo: quais bit trials do MSB ao LSB, e que handshake done/valid encerra um ciclo de conversão?",
+  "path.pipeline_adc_stages": "Estágios de pipeline ADC no Dispositivo Vivo: como residue amplification entre estágios compra velocidade, e que latência em ciclos permanece?",
+  "path.row_hammer": "Row hammer no Dispositivo Vivo: como ativação repetida de row perturba células vizinhas, e que mitigações de refresh/TRR reduzem bit flips?",
+  "path.chipkill_ecc": "Chipkill ECC no Dispositivo Vivo: como o layout de símbolo sobrevive falha de device inteiro melhor que SECDED simples, e que overhead isso custa?",
+  "path.fpga_bitstream_scrub": "Scrub de bitstream FPGA no Dispositivo Vivo: por que configuration memory precisa de scrubbing contra SEU, e o que partial reconfig ainda arrisca?",
+  "path.sample_hold_aperture": "Aperture de sample-and-hold no Dispositivo Vivo: o que aperture jitter faz com SNR numa borda amostrada, e por que hold droop ainda importa depois do sample?",
+  "path.sstl_hstl_class": "Classe SSTL / HSTL no Dispositivo Vivo: como stub-series terminated logic define swing/termination para I/O classe memória versus LVCMOS simples?"
 };
 
 export function quizPromptCopy(
