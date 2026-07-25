@@ -3917,7 +3917,19 @@ const PT: Record<string, string> = {
   "path.nvlink_scaleup": "Scale-up classe NVLink no Dispositivo Vivo: o que um fabric GPU/acelerador de alta bandwidth compra versus PCIe, e que custo coerência/ordenação ainda tem?",
   "path.plesiochronous_link": "Link plesiochronous no Dispositivo Vivo: como clocks independentes quase iguais derivam, e o que buffering elástico absorve sem PLL compartilhado?",
   "path.fext_next": "FEXT / NEXT no Dispositivo Vivo: como crosstalk far-end versus near-end acopla diferente em pares diferenciais, e o que spacing/shielding corta em cada um?",
-  "path.cfet_self_heat": "CFET / self-heat no Dispositivo Vivo: o que stacking complementary FET compra para densidade, e por que self-heating ainda derata mobility/timing?"
+  "path.cfet_self_heat": "CFET / self-heat no Dispositivo Vivo: o que stacking complementary FET compra para densidade, e por que self-heating ainda derata mobility/timing?",
+  "path.ijtag_p1687": "IJTAG / P1687 no Dispositivo Vivo: como redes de acesso a instrumentos estendem boundary scan, e o que um path segment-insertion-bit habilita sem um TAP IR enorme?",
+  "path.lvf_socv": "LVF / SOCV no Dispositivo Vivo: como liberty variation format ou OCV estatístico derata delay de path além de tabelas AOCV, e o que cantos sigma significam?",
+  "path.qfactor_bathtub": "Q-factor / bathtub no Dispositivo Vivo: como Q relaciona BER à abertura do eye, e o que uma parede vertical de bathtub versus floor diz sobre jitter determinístico vs aleatório?",
+  "path.sparam_il_rl": "S-parameters IL/RL no Dispositivo Vivo: o que insertion loss e return loss dizem sobre um canal, e por que ambos importam antes do budget de EQ?",
+  "path.loopback_prbs": "Loopback PRBS no Dispositivo Vivo: como loopback near-end ou far-end isola falhas de SERDES vs canal, e o que um PRBS conhecido pega?",
+  "path.bspdn_backside": "BSPDN backside power no Dispositivo Vivo: como a rede de power delivery no backside libera tracks de sinal no front-side, e que resistência de via ainda queima IR drop?",
+  "path.xfill_atpg": "X-fill ATPG no Dispositivo Vivo: como preencher bits don't-care após ATPG corta power ou sobe coverage, e o que random versus adjacent fill troca?",
+  "path.hbm3_stack": "Stack HBM3 no Dispositivo Vivo: o que bandwidth de interposer 2.5D compra versus GDDR, e que restrições térmicas/TSV permanecem?",
+  "path.cxl_mem_cache": "CXL.mem vs CXL.cache no Dispositivo Vivo: qual protocolo deixa um device hospedar memória versus cachear memória do host, e que tráfego de coerência cada um cria?",
+  "path.fsm_assertion_cover": "Cover de assertion FSM no Dispositivo Vivo: como propriedades cover/assume/assert pegam arcos ilegais que testes funcionais perdem, e o que vacuity ainda esconde?",
+  "path.espresso_minimize": "Minimize classe Espresso no Dispositivo Vivo: o que heurísticas multi-level fazem após cover prime two-level, e por que Quine–McCluskey exato ainda explode?",
+  "path.baud_ui_channel": "Baud / UI channel budget no Dispositivo Vivo: como baud rate e unit interval definem largura do eye antes de ISI, e o que um channel budget aloca a package vs board?"
 };
 
 export function quizPromptCopy(
