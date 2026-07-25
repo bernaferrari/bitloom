@@ -3929,7 +3929,19 @@ const PT: Record<string, string> = {
   "path.cxl_mem_cache": "CXL.mem vs CXL.cache no Dispositivo Vivo: qual protocolo deixa um device hospedar memória versus cachear memória do host, e que tráfego de coerência cada um cria?",
   "path.fsm_assertion_cover": "Cover de assertion FSM no Dispositivo Vivo: como propriedades cover/assume/assert pegam arcos ilegais que testes funcionais perdem, e o que vacuity ainda esconde?",
   "path.espresso_minimize": "Minimize classe Espresso no Dispositivo Vivo: o que heurísticas multi-level fazem após cover prime two-level, e por que Quine–McCluskey exato ainda explode?",
-  "path.baud_ui_channel": "Baud / UI channel budget no Dispositivo Vivo: como baud rate e unit interval definem largura do eye antes de ISI, e o que um channel budget aloca a package vs board?"
+  "path.baud_ui_channel": "Baud / UI channel budget no Dispositivo Vivo: como baud rate e unit interval definem largura do eye antes de ISI, e o que um channel budget aloca a package vs board?",
+  "path.flight_time_ddr": "Flight time / strobe DDR no Dispositivo Vivo: como flight time da placa define budget de skew DQS-DQ, e o que write-leveling compensa?",
+  "path.cdr_lock_time": "Tempo de lock de CDR no Dispositivo Vivo: o que um loop de clock-data recovery precisa antes de dados válidos, e por que lock longo dói em links bursty?",
+  "path.chiplet_ucie_bump": "Bumps UCIe de chiplet no Dispositivo Vivo: o que bumps de packaging avançado compram para bandwidth/energia die-to-die, e que repair/redundancy ainda precisa?",
+  "path.chiplets_partition": "Partição chiplet no Dispositivo Vivo: quando dividir um SoC entre dies vence limites de yield/reticle, e que latência de interface ainda taxa?",
+  "path.fsm_safe_default": "FSM safe-default no Dispositivo Vivo: por que todo encoding não usado deve mapear para um estado de recovery, e como isso difere de X-optimism na sim?",
+  "path.fsm_overlap_mealy": "Inputs Mealy sobrepostos no Dispositivo Vivo: o que encoding de prioridade faz quando dois inputs assertam juntos, e por que saídas Moore evitam esse hazard combo?",
+  "path.noise_immunity_margin": "Margem de noise immunity no Dispositivo Vivo: como NMH/NML se relacionam a VOH/VIH/VIL/VOL, e o que load/crosstalk faz à margem utilizável?",
+  "path.four_state_strength": "Drive strength four-state no Dispositivo Vivo: como 0/1 strong vence drives weak/resistive, e o que X significa quando strengths brigam?",
+  "path.dont_care_x_prop": "X-propagation de don't-care no Dispositivo Vivo: quando X na sim é optimism versus pessimism, e como casez/casex escondem bugs reais?",
+  "path.resource_sharing": "Resource sharing no Dispositivo Vivo: quando um ALU/multiplier pode ser mux-shared entre ops, e que tradeoff critical-path/área permanece?",
+  "path.shannon_cofactor_bdd": "Shannon cofactor para BDD no Dispositivo Vivo: como cofactoring recursivo monta um decision diagram, e quando complement edges cortam nós?",
+  "path.lsd_uop_cache": "LSD / uop cache no Dispositivo Vivo: como um loop-stream detector ou decoded-uop cache corta bandwidth do frontend, e que custo um capacity miss ainda tem?"
 };
 
 export function quizPromptCopy(

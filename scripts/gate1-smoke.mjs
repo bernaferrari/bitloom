@@ -611,6 +611,7 @@ const tests = [
   "src/lib/galsHbmChipletPathContract.test.ts",
   "src/lib/booleanEndgameSoftlockPathContract.test.ts",
   "src/lib/emptyLawDftLinkPathContract.test.ts",
+  "src/lib/electiveDensityFlightChipletPathContract.test.ts",
   "src/lib/microarchPathDepthContract.test.ts",
   "src/lib/oooPathStoreFaqContract.test.ts",
   "src/lib/ilpSimdAtomicPathFaqContract.test.ts",

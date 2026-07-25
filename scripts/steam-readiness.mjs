@@ -972,6 +972,7 @@ try {
     "apps/web/src/lib/galsHbmChipletPathContract.test.ts",
     "apps/web/src/lib/booleanEndgameSoftlockPathContract.test.ts",
     "apps/web/src/lib/emptyLawDftLinkPathContract.test.ts",
+    "apps/web/src/lib/electiveDensityFlightChipletPathContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",
