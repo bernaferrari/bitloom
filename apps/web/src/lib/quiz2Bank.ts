@@ -302,6 +302,40 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 2,
   },
 
+
+  {
+    domainId: "computer_org",
+    bankId: "path.single_cycle_map",
+    prompt: "Single-cycle datapath on Living Device: name what PC addresses, what IMEM returns, and when WB writes rd — one thing this map is NOT vs a gate-level core.",
+    keyPhrases: ["pc", "imem", "regfile", "writeback", "single-cycle", "not gate-level"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.cpi_ideal",
+    prompt: "Ideal single-cycle CPI on Living Device: why is CPI≈1 before hazards, and which tax first breaks that story?",
+    keyPhrases: ["cpi", "single-cycle", "hazard", "stall", "ideal", "one"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.next_pc_steer",
+    prompt: "Next-PC steer on Living Device: when does the branch path win over PC+4, and what control signal names that choice?",
+    keyPhrases: ["next-pc", "branch", "pc+4", "mux", "taken", "control"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.code_is_structure",
+    prompt: "Code-is-structure on Living Device: why do pin moves follow the expression, and what honesty check still runs on lamps after elaborate?",
+    keyPhrases: ["code", "structure", "pins", "elaborate", "lamps", "predict"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+
 ];
 
 

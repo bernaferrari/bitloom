@@ -3610,7 +3610,11 @@ const PT: Record<string, string> = {
   "path.cmos_complement": "CMOS complementar no Dispositivo Vivo: por que uma porta CMOS estática precisa de rede pull-up dual à pull-down, e que nível é briga se ambas conduzem?",
   "path.cmos_ratioed": "Pseudo-nMOS ratioed no Dispositivo Vivo: o que define VOL, e por que isso é mais fraco que CMOS complementar para margens de ruído?",
   "path.cmos_pass": "Pass-transistor / transmission gate no Dispositivo Vivo: nomeie um problema de restauração de nível de um pass nMOS só e como a transmission gate ajuda.",
-  "path.bus_enable_onehot": "Enables de barramento compartilhado no Dispositivo Vivo: por que enables tri-state devem ser one-hot no protocolo, e qual valor de quatro estados é briga?"
+  "path.bus_enable_onehot": "Enables de barramento compartilhado no Dispositivo Vivo: por que enables tri-state devem ser one-hot no protocolo, e qual valor de quatro estados é briga?",
+  "path.single_cycle_map": "Datapath de ciclo único no Dispositivo Vivo: nomeie o que o PC endereça, o que a IMEM devolve, e quando o WB escreve rd — uma coisa que este mapa NÃO é vs um núcleo gate-level.",
+  "path.cpi_ideal": "CPI ideal de ciclo único no Dispositivo Vivo: por que CPI≈1 antes dos hazards, e qual imposto quebra essa história primeiro?",
+  "path.next_pc_steer": "Steer de Next-PC no Dispositivo Vivo: quando o caminho de branch ganha de PC+4, e qual sinal de controle nomeia essa escolha?",
+  "path.code_is_structure": "Código-é-estrutura no Dispositivo Vivo: por que pinos se movem com a expressão, e qual checagem honesta ainda roda nas lâmpadas após elaborar?"
 };
 
 export function quizPromptCopy(

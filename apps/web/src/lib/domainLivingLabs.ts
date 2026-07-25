@@ -6,7 +6,7 @@ const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
   boolean_algebra: ["sf.or-cover", "sf.and", "sf.gate1-boss", "sf.cmos-nand", "sf.blink", "sf.mux21", "sf.half-add", "sf.full-add", "sf.static-hazard", "sf.kmap2", "sf.dynamic-hazard", "sf.static-0-hazard"],
   digital_abstraction: ["sf.tri-state", "sf.open-drain", "sf.noise-fanout", "sf.voltage", "sf.or-static", "sf.timing-delay"],
   cmos: ["sf.cmos-inv", "sf.cmos-nand", "sf.voltage", "sf.noise-fanout", "sf.open-drain"],
-  combinational_hdl: ["sf.code-and", "sf.add2", "sf.rom-lut", "sf.mux21", "sf.alu-bit"],
+  combinational_hdl: ["sf.code-and", "sf.add2", "sf.rom-lut", "sf.mux21", "sf.alu-bit", "sf.kmap2", "sf.pla-sop", "sf.cmos-nand"],
   sequential_timing: ["sf.setup-live", "sf.two-ff", "sf.edge-rise", "sf.reg-hold", "sf.meta-sync", "sf.fsm-toggle", "sf.shift-reg"],
   fsm: ["sf.fsm-door", "sf.fsm-toggle", "sf.seq-10", "sf.traffic", "sf.mealy-moore"],
   microarchitecture: ["sf.wb-mux", "sf.alu-bit", "sf.branch-pc", "sf.forward-mux", "sf.load-use-stall", "sf.stall-tax", "sf.ready-valid", "sf.alu-or", "sf.branch-predict", "sf.pipe-hazard", "sf.cpi-reflect"],
