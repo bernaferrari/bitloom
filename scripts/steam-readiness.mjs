@@ -951,6 +951,7 @@ try {
     "apps/web/src/lib/gate2AchievementToastContract.test.ts",
     "apps/web/src/lib/pathFailSpecialtyHandoffContract.test.ts",
     "apps/web/src/lib/stageOpensToastEnContract.test.ts",
+    "apps/web/src/lib/faqTransferCompleteCoverageContract.test.ts",
     "apps/web/src/lib/specialtyBlueprintFreepassContract.test.ts",
     "apps/web/src/lib/storeSpecialtyElectivePitchContract.test.ts",
     "apps/web/src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",
