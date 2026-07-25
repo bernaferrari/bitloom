@@ -4245,7 +4245,23 @@ const PT: Record<string, string> = {
   "path.primetime_tempus_sta": "STA PrimeTime / Tempus no Dispositivo Vivo: como timers de signoff fecham setup/hold com SI, e o que ECO ainda itera após um cluster de violations?",
   "path.voltus_redhawk_power": "Power Voltus / RedHawk no Dispositivo Vivo: como análise de rail dinâmica/estática pega IR/EM, e o que cobertura de vectors ainda limita de confiança?",
   "path.flexray_lin_bus": "FlexRay / LIN no Dispositivo Vivo: quando FlexRay TDMA determinístico vence CAN event-triggered, e o que LIN ainda custa como sub-bus barato?",
-  "path.sgx_tdx_cca": "SGX / TDX / CCA no Dispositivo Vivo: como enclaves e VMs confidenciais diferem em trust boundaries, e o que attestation ainda prova a um verifier remoto?"
+  "path.sgx_tdx_cca": "SGX / TDX / CCA no Dispositivo Vivo: como enclaves e VMs confidenciais diferem em trust boundaries, e o que attestation ainda prova a um verifier remoto?",
+  "path.mipi_csi_dsi": "MIPI CSI/DSI no Dispositivo Vivo: como lanes packetized de camera/display compartilham um D-PHY, e o que modos LP/HS ainda trocam por power?",
+  "path.hdmi_displayport": "HDMI / DisplayPort no Dispositivo Vivo: qual link carrega TMDS vs micro-packets, e o que HDCP ainda adiciona acima do stream de pixels?",
+  "path.i2s_tdm_audio": "Áudio I2S / TDM no Dispositivo Vivo: como word-select e frames multi-slot carregam canais, e o que master clocks ainda definem de sample rate?",
+  "path.isp_pipeline": "Pipeline ISP no Dispositivo Vivo: quais estágios debayer demosaic, AWB e gamma antes de YUV, e o que ainda precisa de tabelas de tuning?",
+  "path.npu_systolic_int8": "NPU sistólico / INT8 no Dispositivo Vivo: como arrays MAC streamam weights/activations, e o que quantização ainda troca por accuracy?",
+  "path.winograd_attention_hw": "Winograd / attention HW no Dispositivo Vivo: como conv de multiply reduzido e blocos softmax/attention aceleram nets, e o que estabilidade numérica ainda precisa?",
+  "path.kv_cache_flash_attn": "KV cache / flash attention no Dispositivo Vivo: como keys/values em cache evitam recompute, e o que tiling ainda mantém attention bound a SRAM rápida?",
+  "path.autosar_someip_doip": "AUTOSAR / SOME-IP / DoIP no Dispositivo Vivo: como service discovery e diagnostic-over-IP ficam em Ethernet automotivo, e o que CAN clássico ainda coexiste?",
+  "path.j1939_sent_psi5": "J1939 / SENT / PSI5 no Dispositivo Vivo: quais links de veículo pesado e sensores cabem onde, e o que schedule/CRC ainda protege nos payloads?",
+  "path.uvm_agent_sequencer": "UVM agent / sequencer no Dispositivo Vivo: como sequencer→driver→monitor separa estímulo de checking, e o que factory overrides ainda habilitam de reuse?",
+  "path.cocotb_verilator": "cocotb / Verilator no Dispositivo Vivo: como testbenches Python dirigem models C++ cycle-accurate, e o que ainda difere de full sim event-driven?",
+  "path.symbiyosys_smt": "SymbiYosys / SMT no Dispositivo Vivo: como sby orquestra BMC/prove com Z3/Bitwuzla, e o que a profundidade ainda limita na busca de bugs?",
+  "path.mutation_coverage_vplan": "Mutation / coverage vplan no Dispositivo Vivo: como fault injection pontua testes, e o que um verification plan ainda rastreia além de code coverage?",
+  "path.retpoline_ibt_lvi": "Retpoline / IBT / LVI no Dispositivo Vivo: quais mitigações suavizam Spectre-v2 e load-value injection, e o que ainda custa de performance?",
+  "path.lvds_fpd_link": "LVDS / FPD-Link no Dispositivo Vivo: como pares diferenciais carregam vídeo high-speed com low swing, e o que deskew ainda precisa entre lanes?",
+  "path.int8_mac_array": "Array MAC INT8 no Dispositivo Vivo: como multipliers de precisão reduzida empacotam densidade, e que largura de accumulation ainda previne overflow?"
 };
 
 export function quizPromptCopy(

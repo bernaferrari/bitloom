@@ -632,6 +632,7 @@ const tests = [
   "src/lib/jtagDftSignoffPathContract.test.ts",
   "src/lib/serdesLinkTestPathContract.test.ts",
   "src/lib/autoOpenToolingPathContract.test.ts",
+  "src/lib/mediaMlVerifyPathContract.test.ts",
   "src/lib/microarchPathDepthContract.test.ts",
   "src/lib/oooPathStoreFaqContract.test.ts",
   "src/lib/ilpSimdAtomicPathFaqContract.test.ts",
