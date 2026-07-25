@@ -530,6 +530,8 @@ const tests = [
   "src/lib/netlistShareSpineLawPrefixContract.test.ts",
   "src/lib/nandDemorganCoachLawPrefixContract.test.ts",
   "src/lib/examFailMapRebuildLawPrefixContract.test.ts",
+  "src/lib/foundryMitTopicBlurbsContract.test.ts",
+  "src/lib/welcomeAnalyticsExamLawPrefixContract.test.ts",
   "src/lib/certSpineEmptyFreepassContract.test.ts",
   "src/lib/budgetCoachI18nContract.test.ts",
   "src/lib/skillGraphCoverageContract.test.ts",
