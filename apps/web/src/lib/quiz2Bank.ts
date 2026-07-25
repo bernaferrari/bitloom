@@ -422,6 +422,40 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 3,
   },
 
+
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.cla_vs_ripple",
+    prompt: "CLA vs ripple on Living Device: what does generate/propagate buy versus a pure ripple chain, and what still limits clock period?",
+    keyPhrases: ["cla", "ripple", "generate", "propagate", "carry", "critical path"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.demorgan_push",
+    prompt: "De Morgan on Living Device: rewrite NOT(A OR B) with only AND/NOT, and name why bubble-pushing preserves the law on lamps.",
+    keyPhrases: ["de morgan", "not", "and", "or", "bubble", "push"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.karnaugh_group",
+    prompt: "Karnaugh grouping on Living Device: why must groups be power-of-two and adjacent, and how does that become a simpler SOP?",
+    keyPhrases: ["karnaugh", "power-of-two", "adjacent", "sop", "group", "simplify"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.branch_resolve",
+    prompt: "Branch resolve timing on Living Device: when is the taken path known relative to decode, and what CPI tax remains on a mispredict?",
+    keyPhrases: ["branch", "resolve", "decode", "mispredict", "cpi", "redirect"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+
 ];
 
 

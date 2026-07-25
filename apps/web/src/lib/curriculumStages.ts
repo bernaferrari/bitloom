@@ -110,7 +110,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     index: 3,
     title: "N-bit datapath",
     blurb: "The same ideas at 4- and 8-bit width — stamp Make Chip slices, not new magic on Living Device Electives stay optional — Living Device still enforces width honesty on lamps.",
-    narrative: "Lab 3 — Width on Living Device in three MIT beats: (1) bit→nibble — ALU bit-slice then 4-bit ALU; (2) add & speed — 2-bit ripple, 4-bit ripple, CLA vs ripple desk; (3) store & scale — 4-slot regfile, then 8-bit ALU boss. Stamp Make Chip slices — same laws, more wires, same lamp truth. Electives: open-drain/tri-state/noise-margin desks — fanout and bus honesty still decide at width on Living Device.",
+    narrative: "Lab 3 — Width on Living Device in three MIT beats: (1) bit→nibble — ALU bit-slice then 4-bit ALU; (2) add & speed — 2-bit ripple, 4-bit ripple, CLA vs ripple desk; (3) store & scale — 4-slot regfile, then 8-bit ALU boss. Stamp Make Chip slices — same laws, more wires, same lamp truth. Electives: open-drain/tri-state/noise-margin desks — fanout and bus honesty still decide at width on Living Device; CMOS atoms from earlier stages stay inspectable in sealed guts.",
     labPath: ["sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.cla-idea", "sf.reg-w4", "sf.alu-w8"],
     bossId: "sf.alu-w8",
     capsuleIds: [
@@ -132,7 +132,7 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     index: 4,
     title: "Processor structure",
     blurb: "Single-cycle map, PC mux, regfile, handshakes, cache intuition. Seal blocks under Living Device demand Bus electives (tri-state, open-drain, margins) keep four-state honesty on Living Device.",
-    narrative: "Lab 4 — Processor structure on Living Device in three MIT beats: (1) name the cycle — WB mux, single-cycle map desk, next-PC branch; (2) memory hierarchy — WE bit cell, 2-slot regfile, tag-hit lamp, hit/miss desk; (3) flow control — ready/valid fire, handshake boss. Seal blocks under demand before pipeline pressure. Electives: tri-state/open-drain/noise-margin desks — four-state bus honesty on Living Device.",
+    narrative: "Lab 4 — Processor structure on Living Device in three MIT beats: (1) name the cycle — WB mux, single-cycle map desk, next-PC branch; (2) memory hierarchy — WE bit cell, 2-slot regfile, tag-hit lamp, hit/miss desk; (3) flow control — ready/valid fire, handshake boss. Seal blocks under demand before pipeline pressure. Electives: tri-state/open-drain/noise-margin desks — four-state bus honesty on Living Device CMOS pMOS/nMOS guts stay inspectable inside sealed chips on Living Device.",
     labPath: ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.mem-bit", "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake"],
     bossId: "sf.handshake",
     capsuleIds: [
