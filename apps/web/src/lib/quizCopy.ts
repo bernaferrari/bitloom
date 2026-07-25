@@ -4069,7 +4069,23 @@ const PT: Record<string, string> = {
   "path.iron_law_cpi": "CPI iron-law no Dispositivo Vivo: como time = IC × CPI × Tclk decompõe performance, e qual termo ISA, microarch e circuito cada um possui?",
   "path.critical_word_first": "Critical-word-first no Dispositivo Vivo: como um fill de cache devolve a word do miss antes da linha inteira, e o que early-restart faz pela latência do load?",
   "path.write_allocate_policy": "Política write-allocate no Dispositivo Vivo: quando um write miss busca a linha vs write-no-allocate, e o que stores streaming preferem?",
-  "path.fp_round_modes": "Modos de round FP no Dispositivo Vivo: como RNE vs RTZ/RU/RD mudam resultados sticky, e por que IEEE-754 exige default ties-to-even exato?"
+  "path.fp_round_modes": "Modos de round FP no Dispositivo Vivo: como RNE vs RTZ/RU/RD mudam resultados sticky, e por que IEEE-754 exige default ties-to-even exato?",
+  "path.jtag_tap_boundary": "JTAG TAP / boundary scan no Dispositivo Vivo: como TMS percorre a state machine do TAP, e o que células de boundary-scan habilitam sem probes no package?",
+  "path.scan_chain_atpg": "Scan chain ATPG no Dispositivo Vivo: como shift/capture transforma lógica sequencial em padrões combinacionais, e o que cobertura stuck-at de ATPG ainda perde?",
+  "path.mbist_lbist": "MBIST/LBIST no Dispositivo Vivo: como geradores de padrão on-chip testam arrays e lógica sem vetores ATE, e que caminhos de repair/signature retornam?",
+  "path.dft_compression": "Compressão DFT no Dispositivo Vivo: como decompress/compactors on-chip cortam contagem de canais do tester, e o que X-masking ainda protege nas signatures?",
+  "path.secded_ecc": "ECC SECDED no Dispositivo Vivo: como códigos Hamming de distância-4 corrigem erros single e detectam double, e onde o decode de syndrome fica no read path?",
+  "path.soft_error_ser": "Soft-error SER no Dispositivo Vivo: como particle strikes alteram bits sem dano permanente, e o que ECC/scrubbing/hardening corta na taxa FIT?",
+  "path.hot_carrier_injection": "Hot-carrier injection no Dispositivo Vivo: como carriers de alto campo danificam óxido ao longo da vida, e que regras de stress Vds / lifetime guardam contra HCI?",
+  "path.charge_sharing_dynamic": "Charge sharing dinâmico no Dispositivo Vivo: como capacitância intermediária rouba nível de precharge, e o que keepers ou devices de precharge previnem de falha lógica?",
+  "path.ir_drop_decap": "IR drop & decap no Dispositivo Vivo: como corrente de supply pela resistência do grid derruba Vdd, e o que capacitância de decoupling restaura de margem di/dt?",
+  "path.crpr_cppr": "CRPR/CPPR no Dispositivo Vivo: por que pessimismo de common-path é removido de launch/capture, e o que reconvergência ainda mantém como skew real?",
+  "path.mcmm_corners": "Cantos MCMM no Dispositivo Vivo: como STA multi-corner multi-mode cobre matrizes PVT×mode, e por que um único canto de setup nunca basta?",
+  "path.aocv_pocv": "AOCV/POCV no Dispositivo Vivo: como derates por contagem de estágios ou estatísticos substituem OCV flat, e o que a profundidade do path faz à tabela de derate?",
+  "path.glitch_power": "Glitch power no Dispositivo Vivo: como hazards reconvergentes causam transitions extras, e o que balancing ou retiming corta de desperdício dinâmico?",
+  "path.async_fifo_gray": "Ponteiros gray de async FIFO no Dispositivo Vivo: por que códigos gray cruzam clock domains com segurança, e o que full/empty ainda precisa de comparações sincronizadas?",
+  "path.req_ack_handshake": "Handshake req/ack no Dispositivo Vivo: como protocolos 2-phase vs 4-phase transferem dados sem clock compartilhado, e que deadlock um ack faltante causa?",
+  "path.stuck_at_fault_model": "Modelo de fault stuck-at no Dispositivo Vivo: o que abstrações sa0/sa1 cobrem em ATPG, e quais faults de delay/bridge elas perdem sistematicamente?"
 };
 
 export function quizPromptCopy(
