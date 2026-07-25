@@ -554,6 +554,7 @@ const tests = [
   "src/lib/specialtyElectiveDepthContract.test.ts",
   "src/lib/specialtyCoachFacePtContract.test.ts",
   "src/lib/supportFaqChromeLawPrefixContract.test.ts",
+  "src/lib/supportFaqSpineLawPrefixContract.test.ts",
   "src/lib/supportFaqProgressLocalFirstDepthContract.test.ts",
   "src/lib/blueprintExplainLawPrefixContract.test.ts",
   "src/lib/scaleLadderLawLivingContract.test.ts",
