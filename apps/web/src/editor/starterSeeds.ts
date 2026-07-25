@@ -1686,6 +1686,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "lvds") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PAIR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DIFF" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LVDS — DIFF=EN∧PAIR differential pair driven · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "diff-rx") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "P" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "N" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OUT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Diff RX — OUT=P⊕N compare legs, reject common · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "xor-rd") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "P" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("XOR-reduce — P=A⊕B parity of the vector · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "therm") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "T1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "T0" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Thermometer — OK=¬T1∨T0 no hole below a set bit · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "s0-cov") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "T1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "T2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "F" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Static-0 cover — F=T1∧T2 overlap kills 0-hazard glitch · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "crc-n") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TAP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FB" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CRC nibble — FB=DIN⊕TAP poly feedback bit · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lfsr-t") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "Q0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "Q2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LFSR tap — TAP=Q0⊕Q2 Fibonacci feedback · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "hold-x") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MARGIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CAP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Hold fix — OK=MARGIN∧CAP delay covers hold window · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

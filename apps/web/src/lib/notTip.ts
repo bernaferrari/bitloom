@@ -3826,5 +3826,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.lvds") {
+    return {
+      title: "LVDS pair enable",
+      missionId,
+      goal: "DIFF = EN AND PAIR",
+      place: "Drive the pair only when armed · Living Device",
+      truth: "Termination still needs Z0/2 · Living Device",
+      blurb: "Law: LVDS — drive the pair only when armed on Living Device.",
+    };
+  }
+  if (missionId === "sf.diff-rx") {
+    return {
+      title: "Diff receiver compare",
+      missionId,
+      goal: "OUT = P XOR N",
+      place: "Compare the legs, reject shared junk · Living Device",
+      truth: "Hysteresis still cleans the compare · Living Device",
+      blurb: "Law: Diff RX — compare the legs, reject the shared junk on Living Device.",
+    };
+  }
+  if (missionId === "sf.xor-rd") {
+    return {
+      title: "XOR-reduction parity",
+      missionId,
+      goal: "P = A XOR B",
+      place: "Fold bits into parity · Living Device",
+      truth: "SECDED builds on parity trees · Living Device",
+      blurb: "Law: XOR-reduce — fold bits into parity on Living Device.",
+    };
+  }
+  if (missionId === "sf.therm") {
+    return {
+      title: "Thermometer no-hole",
+      missionId,
+      goal: "OK = NOT T1 OR T0",
+      place: "Fill from the bottom, no holes · Living Device",
+      truth: "Bubble correction repairs stacks · Living Device",
+      blurb: "Law: Thermometer — fill from the bottom, no holes on Living Device.",
+    };
+  }
+  if (missionId === "sf.s0-cov") {
+    return {
+      title: "Static-0 hazard cover",
+      missionId,
+      goal: "F = T1 AND T2",
+      place: "Overlap so F never spikes · Living Device",
+      truth: "Dual of static-1 on K-maps · Living Device",
+      blurb: "Law: Static-0 cover — overlap so F never spikes on Living Device.",
+    };
+  }
+  if (missionId === "sf.crc-n") {
+    return {
+      title: "CRC feedback nibble",
+      missionId,
+      goal: "FB = DIN XOR TAP",
+      place: "XOR data into the poly taps · Living Device",
+      truth: "GF(2) addition is XOR · Living Device",
+      blurb: "Law: CRC feedback — XOR data into the poly taps on Living Device.",
+    };
+  }
+  if (missionId === "sf.lfsr-t") {
+    return {
+      title: "LFSR Fibonacci tap",
+      missionId,
+      goal: "TAP = Q0 XOR Q2",
+      place: "XOR the poly positions · Living Device",
+      truth: "All-zero lock-up still matters · Living Device",
+      blurb: "Law: LFSR tap — XOR the poly positions on Living Device.",
+    };
+  }
+  if (missionId === "sf.hold-x") {
+    return {
+      title: "Hold-fix delay path",
+      missionId,
+      goal: "OK = MARGIN AND CAP",
+      place: "Add delay until capture is safe · Living Device",
+      truth: "Useful skew still trades setup · Living Device",
+      blurb: "Law: Hold fix — add delay until capture is safe on Living Device.",
+    };
+  }
+
   return null;
 }

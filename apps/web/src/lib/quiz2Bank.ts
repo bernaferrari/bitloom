@@ -7550,7 +7550,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.aoi22",
     prompt: "AOI22 on Living Device: ¬((A∧B)∨(C∧D)). Name complex AND-OR-INVERT cell.",
@@ -7558,7 +7558,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.oai22",
     prompt: "OAI22 on Living Device: ¬((A∨B)∧(C∨D)). Name dual OR-AND-INVERT cell.",
@@ -7566,7 +7566,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.tg_ps",
     prompt: "TG pass on Living Device: EN∧ENB. Name complementary transmission enable.",
@@ -7574,7 +7574,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.weak_1",
     prompt: "Weak-1 on Living Device: PU∧Z. Name float-only pull-up high.",
@@ -7582,7 +7582,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.gray_n",
     prompt: "Gray bit on Living Device: B0⊕B1. Name adjacent binary XOR encode.",
@@ -7590,7 +7590,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.bin_oh",
     prompt: "Bin→OH on Living Device: A∧B. Name decode code-3 one-hot line.",
@@ -7598,7 +7598,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.bcd_cy",
     prompt: "BCD carry on Living Device: GE10∨CIN. Name decimal digit overflow.",
@@ -7606,11 +7606,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.hyst",
     prompt: "Hysteresis on Living Device: HI∧LO. Name two-threshold anti-chatter band.",
     keyPhrases: ["hysteresis", "schmitt", "threshold", "band", "noise", "trip", "arm"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.lvds",
+    prompt: "LVDS on Living Device: EN∧PAIR. Name differential pair enable.",
+    keyPhrases: ["lvds", "differential", "pair", "enable", "swing", "termination", "noise"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.diff_rx",
+    prompt: "Diff RX on Living Device: P⊕N. Name leg-compare common-mode reject.",
+    keyPhrases: ["differential", "receiver", "compare", "common mode", "noise", "xor", "legs"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.xor_rd",
+    prompt: "XOR-reduce on Living Device: A⊕B. Name parity fold leaf.",
+    keyPhrases: ["xor", "reduction", "parity", "fold", "tree", "even", "odd"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.therm",
+    prompt: "Thermometer on Living Device: ¬T1∨T0. Name no-hole unary legality.",
+    keyPhrases: ["thermometer", "code", "hole", "stack", "adc", "unary", "legal"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.s0_cov",
+    prompt: "Static-0 cover on Living Device: T1∧T2. Name anti-spike consensus term.",
+    keyPhrases: ["static-0", "hazard", "cover", "consensus", "glitch", "overlap", "karnaugh"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.crc_n",
+    prompt: "CRC on Living Device: DIN⊕TAP. Name poly feedback XOR.",
+    keyPhrases: ["crc", "feedback", "polynomial", "tap", "xor", "gf2", "remainder"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.lfsr_t",
+    prompt: "LFSR tap on Living Device: Q0⊕Q2. Name Fibonacci feedback XOR.",
+    keyPhrases: ["lfsr", "tap", "fibonacci", "feedback", "shift", "primitive", "poly"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.hold_x",
+    prompt: "Hold fix on Living Device: MARGIN∧CAP. Name delay-closed hold window.",
+    keyPhrases: ["hold", "fix", "margin", "delay", "capture", "setup", "skew"],
     minPhrases: 3,
     difficulty: 2,
   }

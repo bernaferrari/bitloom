@@ -808,6 +808,21 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["adder_chain"];
     case "sf.hyst":
       return ["layer_walker"];
+
+    case "sf.lvds":
+      return ["bus_discipline"];
+    case "sf.diff-rx":
+      return ["layer_walker"];
+    case "sf.xor-rd":
+    case "sf.s0-cov":
+      return ["kmap_folder"];
+    case "sf.therm":
+      return ["fsm_pulse"];
+    case "sf.crc-n":
+      return ["adder_chain"];
+    case "sf.lfsr-t":
+    case "sf.hold-x":
+      return ["ring_master"];
 default:
       return [];
   }

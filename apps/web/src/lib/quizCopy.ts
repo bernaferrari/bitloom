@@ -4080,7 +4080,15 @@ const PT: Record<string, string> = {
   "path.gray_n": "Bit Gray no Dispositivo Vivo: B0⊕B1. Nomeie encode XOR de binary adjacente.",
   "path.bin_oh": "Bin→OH no Dispositivo Vivo: A∧B. Nomeie linha one-hot do code 3.",
   "path.bcd_cy": "Carry BCD no Dispositivo Vivo: GE10∨CIN. Nomeie overflow de digito decimal.",
-  "path.hyst": "Histerese no Dispositivo Vivo: HI∧LO. Nomeie banda anti-chatter de dois thresholds."
+  "path.hyst": "Histerese no Dispositivo Vivo: HI∧LO. Nomeie banda anti-chatter de dois thresholds.",
+  "path.lvds": "LVDS no Dispositivo Vivo: EN∧PAIR. Nomeie enable de par diferencial.",
+  "path.diff_rx": "RX diff no Dispositivo Vivo: P⊕N. Nomeie compare de pernas com reject de common-mode.",
+  "path.xor_rd": "XOR-reduce no Dispositivo Vivo: A⊕B. Nomeie folha de fold de paridade.",
+  "path.therm": "Thermometer no Dispositivo Vivo: ¬T1∨T0. Nomeie legalidade unary sem buraco.",
+  "path.s0_cov": "Cover static-0 no Dispositivo Vivo: T1∧T2. Nomeie termo consensus anti-spike.",
+  "path.crc_n": "CRC no Dispositivo Vivo: DIN⊕TAP. Nomeie XOR de feedback do poly.",
+  "path.lfsr_t": "Tap LFSR no Dispositivo Vivo: Q0⊕Q2. Nomeie XOR de feedback Fibonacci.",
+  "path.hold_x": "Hold fix no Dispositivo Vivo: MARGIN∧CAP. Nomeie janela de hold fechada por delay."
 };
 
 

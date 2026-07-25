@@ -500,7 +500,15 @@ const PT: Record<string, string> = {
   "Gray next — G0=B0⊕B1 adjacent codes one bit flip · Living Device": "Gray next — G0=B0⊕B1 codes adjacentes um bit flip · Dispositivo Vivo",
   "Bin→OH — Y3=A∧B only code 11 lights bit3 · Living Device": "Bin→OH — Y3=A∧B so code 11 acende bit3 · Dispositivo Vivo",
   "BCD carry — COUT=GE10∨CIN decimal digit overflow · Living Device": "Carry BCD — COUT=GE10∨CIN overflow de digito decimal · Dispositivo Vivo",
-  "Hysteresis — ARM=HI∧¬LO band between thresholds · Living Device": "Histerese — ARM=HI∧LO banda entre thresholds · Dispositivo Vivo"
+  "Hysteresis — ARM=HI∧¬LO band between thresholds · Living Device": "Histerese — ARM=HI∧LO banda entre thresholds · Dispositivo Vivo",
+  "LVDS — DIFF=EN∧PAIR differential pair driven · Living Device": "LVDS — DIFF=EN∧PAIR par diferencial dirigido · Dispositivo Vivo",
+  "Diff RX — OUT=P⊕N compare legs, reject common · Living Device": "RX diff — OUT=P⊕N compare pernas, rejeite common · Dispositivo Vivo",
+  "XOR-reduce — P=A⊕B parity of the vector · Living Device": "XOR-reduce — P=A⊕B paridade do vetor · Dispositivo Vivo",
+  "Thermometer — OK=¬T1∨T0 no hole below a set bit · Living Device": "Thermometer — OK=¬T1∨T0 sem buraco abaixo de bit set · Dispositivo Vivo",
+  "Static-0 cover — F=T1∧T2 overlap kills 0-hazard glitch · Living Device": "Cover static-0 — F=T1∧T2 overlap mata glitch 0-hazard · Dispositivo Vivo",
+  "CRC nibble — FB=DIN⊕TAP poly feedback bit · Living Device": "Nibble CRC — FB=DIN⊕TAP bit de feedback do poly · Dispositivo Vivo",
+  "LFSR tap — TAP=Q0⊕Q2 Fibonacci feedback · Living Device": "Tap LFSR — TAP=Q0⊕Q2 feedback Fibonacci · Dispositivo Vivo",
+  "Hold fix — OK=MARGIN∧CAP delay covers hold window · Living Device": "Hold fix — OK=MARGIN∧CAP delay cobre janela de hold · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

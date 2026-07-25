@@ -386,6 +386,14 @@ const EN: Record<string, string> = {
   "sf.bin-oh": "Build bin→one-hot Y3 · Living Device",
   "sf.bcd-cy": "Build BCD digit carry · Living Device",
   "sf.hyst": "Build hysteresis arm · Living Device",
+  "sf.lvds": "Build LVDS pair enable · Living Device",
+  "sf.diff-rx": "Build diff receiver · Living Device",
+  "sf.xor-rd": "Build XOR-reduce parity · Living Device",
+  "sf.therm": "Build thermometer no-hole · Living Device",
+  "sf.s0-cov": "Build static-0 cover · Living Device",
+  "sf.crc-n": "Build CRC feedback · Living Device",
+  "sf.lfsr-t": "Build LFSR tap · Living Device",
+  "sf.hold-x": "Build hold-fix path · Living Device",
 
 };
 
@@ -774,6 +782,14 @@ const PT: Record<string, string> = {
   "sf.bin-oh": "Monte bin→one-hot Y3 · Dispositivo Vivo",
   "sf.bcd-cy": "Monte carry de digito BCD · Dispositivo Vivo",
   "sf.hyst": "Monte arm de histerese · Dispositivo Vivo",
+  "sf.lvds": "Monte enable de par LVDS · Dispositivo Vivo",
+  "sf.diff-rx": "Monte receptor diff · Dispositivo Vivo",
+  "sf.xor-rd": "Monte paridade XOR-reduce · Dispositivo Vivo",
+  "sf.therm": "Monte thermometer sem buraco · Dispositivo Vivo",
+  "sf.s0-cov": "Monte cover static-0 · Dispositivo Vivo",
+  "sf.crc-n": "Monte feedback CRC · Dispositivo Vivo",
+  "sf.lfsr-t": "Monte tap LFSR · Dispositivo Vivo",
+  "sf.hold-x": "Monte path de hold-fix · Dispositivo Vivo",
 
 };
 
@@ -1179,6 +1195,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.bin-oh": "Binary to one-hot Y3",
   "sf.bcd-cy": "BCD digit carry out",
   "sf.hyst": "Hysteresis arm band",
+  "sf.lvds": "LVDS pair enable",
+  "sf.diff-rx": "Diff receiver compare",
+  "sf.xor-rd": "XOR-reduction parity",
+  "sf.therm": "Thermometer no-hole",
+  "sf.s0-cov": "Static-0 hazard cover",
+  "sf.crc-n": "CRC feedback nibble",
+  "sf.lfsr-t": "LFSR Fibonacci tap",
+  "sf.hold-x": "Hold-fix delay path",
 
 };
 
@@ -1567,6 +1591,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.bin-oh": "Binary para one-hot Y3",
   "sf.bcd-cy": "Carry out de digito BCD",
   "sf.hyst": "Banda de arm de histerese",
+  "sf.lvds": "Enable de par LVDS",
+  "sf.diff-rx": "Compare de receptor diff",
+  "sf.xor-rd": "Paridade XOR-reduction",
+  "sf.therm": "Thermometer sem buraco",
+  "sf.s0-cov": "Cover de hazard static-0",
+  "sf.crc-n": "Nibble de feedback CRC",
+  "sf.lfsr-t": "Tap Fibonacci LFSR",
+  "sf.hold-x": "Path de delay hold-fix",
 
 };
 
