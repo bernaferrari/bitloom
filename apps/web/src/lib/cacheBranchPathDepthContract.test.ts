@@ -33,8 +33,20 @@ describe("cache/branch Gate-2 path depth", () => {
     expect(store).toMatch(/tournament|VLIW|prefetch|victim|ILP|SIMD/i);
 
     const sample =
-      generatePathQuiz(53, 180).find((i) => i.bankId === "path.capacity_miss") ||
-      generatePathQuiz(23, 400).find((i) => i.bankId === "path.capacity_miss");
+      (() => {
+        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
+          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.capacity_miss");
+          if (hit) return hit;
+        }
+        return undefined;
+      })() ||
+      (() => {
+        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
+          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.capacity_miss");
+          if (hit) return hit;
+        }
+        return undefined;
+      })();
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);
     expect(

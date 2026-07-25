@@ -83,8 +83,20 @@ describe("tournament/VLIW/prefetch/victim coverage + living-lab pref density", (
     expect(livingLabsForWeakDomains(["computer_org", "cmos"], 2).length).toBeGreaterThanOrEqual(3);
 
     const sample =
-      generatePathQuiz(47, 170).find((i) => i.bankId === "path.tournament_predict") ||
-      generatePathQuiz(21, 380).find((i) => i.bankId === "path.tournament_predict");
+      (() => {
+        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
+          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.tournament_predict");
+          if (hit) return hit;
+        }
+        return undefined;
+      })() ||
+      (() => {
+        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
+          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.tournament_predict");
+          if (hit) return hit;
+        }
+        return undefined;
+      })();
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);
     expect(

@@ -44,7 +44,13 @@ describe("Home Support above reset; Suporte title; RV assemble honesty; org path
     const wide = [...generatePathQuiz(17, 80), ...generatePathQuiz(41, 80)];
     const sample =
       wide.find((i) => i.bankId === "path.mmio_vs_dma") ||
-      generatePathQuiz(12, 200).find((i) => i.bankId === "path.mmio_vs_dma");
+      (() => {
+        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
+          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.mmio_vs_dma");
+          if (hit) return hit;
+        }
+        return undefined;
+      })();
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);
     expect(

@@ -3725,7 +3725,19 @@ const PT: Record<string, string> = {
   "path.amat_equation": "Equação AMAT no Dispositivo Vivo: enuncie AMAT = hit time + miss rate × miss penalty, e nomeie um knob que move cada termo.",
   "path.cpi_equation": "Equação CPI no Dispositivo Vivo: como CPI ideal, ciclos de stall e stalls de memória compõem performance wall-clock com período de clock?",
   "path.compulsory_conflict": "Misses compulsory vs conflict no Dispositivo Vivo: o que são misses compulsory de cold-start, e como thrashing de associativity/conflict difere de capacity?",
-  "path.hazard_detection_unit": "Unidade de detecção de hazard no Dispositivo Vivo: que compare de rs/rt vs destinos EX/MEM insere bubble para load-use antes do forwarding ajudar?"
+  "path.hazard_detection_unit": "Unidade de detecção de hazard no Dispositivo Vivo: que compare de rs/rt vs destinos EX/MEM insere bubble para load-use antes do forwarding ajudar?",
+  "path.prime_implicant": "Prime implicants no Dispositivo Vivo: o que torna um implicant primo, e por que primes essenciais devem aparecer em toda cobertura mínima?",
+  "path.stuck_at_fault": "Falha stuck-at no Dispositivo Vivo: o que stuck-at-0/1 significa num net, e por que um modelo stuck-at único ainda guia ATPG mesmo quando defeitos reais diferem?",
+  "path.sta_false_path": "False path de STA no Dispositivo Vivo: por que um caminho estruturalmente conectado pode ser timing-false, e o que acontece se você over-constrain como setup path real?",
+  "path.multicycle_path": "Multicycle path no Dispositivo Vivo: quando um path pode legalmente levar N ciclos, e que disciplina enable/ready ainda deve proteger estado arquitetural?",
+  "path.clock_gating": "Clock gating no Dispositivo Vivo: como um integrated clock gate para toggles inúteis, e que hazard de glitch/enable-timing a estrutura latch/ICG deve prevenir?",
+  "path.direct_mapped_set": "Direct-mapped vs set-associative no Dispositivo Vivo: como index/tag/valid bits colocam uma linha, e que padrão de conflict-miss a associativity reduz?",
+  "path.tag_valid_compare": "Compare tag/valid no Dispositivo Vivo: o que deve casar num hit além do index, e por que valid bit limpo força miss mesmo se tags colidem?",
+  "path.lru_replacement": "Substituição LRU no Dispositivo Vivo: que stack de recência o LRU aproxima, e por que pseudo-LRU/random costuma substituir LRU verdadeiro em alta associativity?",
+  "path.btb_ras": "BTB vs RAS no Dispositivo Vivo: o que cada um prediz (endereço alvo vs endereço de retorno), e por que returns precisam de stack enquanto calls indiretos estressam o BTB?",
+  "path.sequential_consistency": "Sequential consistency no Dispositivo Vivo: que ordem total SC exige entre cores, e como TSO relaxa store→load ainda proibindo muitas surpresas?",
+  "path.scan_chain_dft": "Scan chain DFT no Dispositivo Vivo: como shift de uma chain torna estado sequencial controlável/observável, e que tradeoff test-mode vs mission-mode permanece?",
+  "path.signal_integrity_xtalk": "Signal integrity / crosstalk no Dispositivo Vivo: como acoplamento de aggressor pode glitchar um net vítima, e por que margens de timing/ruído encolhem em barramentos densos?"
 };
 
 export function quizPromptCopy(

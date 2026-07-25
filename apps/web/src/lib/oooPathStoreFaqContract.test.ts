@@ -49,8 +49,20 @@ describe("OoO/coherence/interrupt path depth + store/FAQ/pipeline foreshadow", (
     expect(storePt).toMatch(/superscalar|reservation|store buffer|ecall/i);
 
     const sample =
-      generatePathQuiz(37, 140).find((i) => i.bankId === "path.rob_retire") ||
-      generatePathQuiz(15, 320).find((i) => i.bankId === "path.rob_retire");
+      (() => {
+        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
+          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.rob_retire");
+          if (hit) return hit;
+        }
+        return undefined;
+      })() ||
+      (() => {
+        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
+          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.rob_retire");
+          if (hit) return hit;
+        }
+        return undefined;
+      })();
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);
     expect(

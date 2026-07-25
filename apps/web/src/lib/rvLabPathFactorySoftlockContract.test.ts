@@ -54,8 +54,20 @@ describe("RV lab path assemble→explain→sum + factory softlock escape + FSM r
       /Dispositivo Vivo/,
     );
     const sample =
-      generatePathQuiz(23, 110).find((i) => i.bankId === "path.fsm_reset_safe") ||
-      generatePathQuiz(9, 260).find((i) => i.bankId === "path.fsm_reset_safe");
+      (() => {
+        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
+          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.fsm_reset_safe");
+          if (hit) return hit;
+        }
+        return undefined;
+      })() ||
+      (() => {
+        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
+          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.fsm_reset_safe");
+          if (hit) return hit;
+        }
+        return undefined;
+      })();
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);
     expect(

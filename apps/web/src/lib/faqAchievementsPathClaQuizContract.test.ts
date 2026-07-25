@@ -55,7 +55,13 @@ describe("achievements/pathChoice CMOS FAQ + CLA/De Morgan path quiz", () => {
 
     const sample =
       wide.find((i) => i.bankId === "path.demorgan_push") ||
-      generatePathQuiz(4, 130).find((i) => i.bankId === "path.demorgan_push");
+      (() => {
+        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
+          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.demorgan_push");
+          if (hit) return hit;
+        }
+        return undefined;
+      })();
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);
     expect(

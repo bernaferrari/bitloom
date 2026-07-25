@@ -43,8 +43,20 @@ describe("mission track BUILD/RUN/EXPLAIN badge + HDL generate path item", () =>
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(8);
 
     const sample =
-      generatePathQuiz(21, 100).find((i) => i.bankId === "path.generate_for_loop") ||
-      generatePathQuiz(8, 240).find((i) => i.bankId === "path.generate_for_loop");
+      (() => {
+        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
+          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.generate_for_loop");
+          if (hit) return hit;
+        }
+        return undefined;
+      })() ||
+      (() => {
+        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
+          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.generate_for_loop");
+          if (hit) return hit;
+        }
+        return undefined;
+      })();
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);
     expect(

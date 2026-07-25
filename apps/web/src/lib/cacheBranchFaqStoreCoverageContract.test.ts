@@ -59,8 +59,20 @@ describe("cache/branch path FAQ+store coverage", () => {
     expect(storePt).toMatch(/capacity|critical-word|indireto|way prediction|write combining/i);
 
     const sample =
-      generatePathQuiz(59, 190).find((i) => i.bankId === "path.way_prediction") ||
-      generatePathQuiz(29, 420).find((i) => i.bankId === "path.way_prediction");
+      (() => {
+        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
+          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.way_prediction");
+          if (hit) return hit;
+        }
+        return undefined;
+      })() ||
+      (() => {
+        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
+          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.way_prediction");
+          if (hit) return hit;
+        }
+        return undefined;
+      })();
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);
     expect(
