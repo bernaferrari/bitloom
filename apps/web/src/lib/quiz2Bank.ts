@@ -8126,7 +8126,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.w_last",
     prompt: "AXI WLAST on Living Device: WVALID∧WLAST. Name final write beat.",
@@ -8134,7 +8134,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.b_fire",
     prompt: "AXI B on Living Device: BVALID∧BREADY. Name write response fire.",
@@ -8142,7 +8142,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.ar_fire",
     prompt: "AXI AR on Living Device: ARVALID∧ARREADY. Name read address fire.",
@@ -8150,7 +8150,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.r_last",
     prompt: "AXI RLAST on Living Device: RVALID∧RLAST. Name final read beat.",
@@ -8158,7 +8158,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.pull_u",
     prompt: "Pull-up on Living Device: PU∧OD. Name OD release to high.",
@@ -8166,7 +8166,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.drv_ok",
     prompt: "Drive OK on Living Device: STR∧LOAD. Name strength covers fanout.",
@@ -8174,7 +8174,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.od_w",
     prompt: "OD wired-AND on Living Device: A∧B. Name shared low-wins net.",
@@ -8182,11 +8182,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.bnce",
     prompt: "Debounce on Living Device: S0∧S1. Name two-sample stable press.",
     keyPhrases: ["debounce", "sample", "stable", "button", "noise", "agree", "filter"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.aw_fire",
+    prompt: "AXI AW on Living Device: AWVALID∧AWREADY. Name write address fire.",
+    keyPhrases: ["axi", "awvalid", "awready", "write", "address", "handshake", "burst"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.w_fire",
+    prompt: "AXI W on Living Device: WVALID∧WREADY. Name write data beat fire.",
+    keyPhrases: ["axi", "wvalid", "wready", "write", "data", "handshake", "beat"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.r_fire",
+    prompt: "AXI R on Living Device: RVALID∧RREADY. Name read data beat fire.",
+    keyPhrases: ["axi", "rvalid", "rready", "read", "data", "handshake", "beat"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.c_wb",
+    prompt: "Cache WB on Living Device: DIRTY∧EVICT. Name dirty victim writeback.",
+    keyPhrases: ["writeback", "dirty", "evict", "cache", "victim", "miss", "replace"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.c_inv",
+    prompt: "Cache inv on Living Device: HIT∧INV. Name invalidate drop on hit.",
+    keyPhrases: ["invalidate", "cache", "hit", "coherence", "snoop", "drop", "line"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.way_l",
+    prompt: "Way LRU on Living Device: OLD∧MISS. Name least-recent victim pick.",
+    keyPhrases: ["lru", "victim", "way", "miss", "replace", "set associative", "age"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.pte_r",
+    prompt: "PTE R on Living Device: V∧R. Name valid readable leaf check.",
+    keyPhrases: ["pte", "valid", "read", "page table", "permission", "leaf", "fault"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.pref",
+    prompt: "Prefetch on Living Device: MISS∧STRIDE. Name stride next-line fire.",
+    keyPhrases: ["prefetch", "stride", "miss", "cache", "bandwidth", "hardware", "stream"],
     minPhrases: 3,
     difficulty: 2,
   }

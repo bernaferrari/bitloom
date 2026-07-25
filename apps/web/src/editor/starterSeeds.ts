@@ -2561,6 +2561,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "aw-fire") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AWVALID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "AWREADY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "AW" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AXI AW — AW=AWVALID∧AWREADY write address fire · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "w-fire") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WVALID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WREADY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "W" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AXI W — W=WVALID∧WREADY write data beat fire · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "r-fire") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RVALID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RREADY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "R" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AXI R — R=RVALID∧RREADY read data beat fire · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "c-wb") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DIRTY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EVICT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WB" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Cache WB — WB=DIRTY∧EVICT writeback dirty victim · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "c-inv") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HIT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "INV" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DROP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Cache inv — DROP=HIT∧INV invalidate matching line · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "way-l") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OLD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MISS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "VICT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Way LRU — VICT=OLD∧MISS replace least-recent on miss · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pte-r") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "V" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "R" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PTE R — OK=V∧R valid readable leaf · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pref") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "STRIDE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PF" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Prefetch — PF=MISS∧STRIDE fetch next on stride miss · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

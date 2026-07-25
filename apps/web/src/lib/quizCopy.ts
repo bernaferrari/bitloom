@@ -4152,7 +4152,15 @@ const PT: Record<string, string> = {
   "path.pull_u": "Pull-up no Dispositivo Vivo: PU∧OD. Nomeie release OD para high.",
   "path.drv_ok": "Drive OK no Dispositivo Vivo: STR∧LOAD. Nomeie strength cobrindo fanout.",
   "path.od_w": "OD wired-AND no Dispositivo Vivo: A∧B. Nomeie net shared low-wins.",
-  "path.bnce": "Debounce no Dispositivo Vivo: S0∧S1. Nomeie press estavel de duas amostras."
+  "path.bnce": "Debounce no Dispositivo Vivo: S0∧S1. Nomeie press estavel de duas amostras.",
+  "path.aw_fire": "AXI AW no Dispositivo Vivo: AWVALID∧AWREADY. Nomeie fire de endereco de write.",
+  "path.w_fire": "AXI W no Dispositivo Vivo: WVALID∧WREADY. Nomeie fire de beat de write data.",
+  "path.r_fire": "AXI R no Dispositivo Vivo: RVALID∧RREADY. Nomeie fire de beat de read data.",
+  "path.c_wb": "Cache WB no Dispositivo Vivo: DIRTY∧EVICT. Nomeie writeback de victim dirty.",
+  "path.c_inv": "Cache inv no Dispositivo Vivo: HIT∧INV. Nomeie drop de invalidate em hit.",
+  "path.way_l": "Way LRU no Dispositivo Vivo: OLD∧MISS. Nomeie escolha de victim least-recent.",
+  "path.pte_r": "PTE R no Dispositivo Vivo: V∧R. Nomeie check de leaf valid legivel.",
+  "path.pref": "Prefetch no Dispositivo Vivo: MISS∧STRIDE. Nomeie fire de next-line de stride."
 };
 
 

@@ -458,6 +458,14 @@ const EN: Record<string, string> = {
   "sf.drv-ok": "Build drive-strength OK · Living Device",
   "sf.od-w": "Build OD wired-AND · Living Device",
   "sf.bnce": "Build two-sample debounce · Living Device",
+  "sf.aw-fire": "Build AXI AW fire · Living Device",
+  "sf.w-fire": "Build AXI W fire · Living Device",
+  "sf.r-fire": "Build AXI R fire · Living Device",
+  "sf.c-wb": "Build cache writeback · Living Device",
+  "sf.c-inv": "Build cache invalidate · Living Device",
+  "sf.way-l": "Build LRU victim · Living Device",
+  "sf.pte-r": "Build PTE readable · Living Device",
+  "sf.pref": "Build stride prefetch · Living Device",
 
 };
 
@@ -918,6 +926,14 @@ const PT: Record<string, string> = {
   "sf.drv-ok": "Monte OK de drive-strength · Dispositivo Vivo",
   "sf.od-w": "Monte wired-AND OD · Dispositivo Vivo",
   "sf.bnce": "Monte debounce duas amostras · Dispositivo Vivo",
+  "sf.aw-fire": "Monte fire AXI AW · Dispositivo Vivo",
+  "sf.w-fire": "Monte fire AXI W · Dispositivo Vivo",
+  "sf.r-fire": "Monte fire AXI R · Dispositivo Vivo",
+  "sf.c-wb": "Monte writeback de cache · Dispositivo Vivo",
+  "sf.c-inv": "Monte invalidate de cache · Dispositivo Vivo",
+  "sf.way-l": "Monte victim LRU · Dispositivo Vivo",
+  "sf.pte-r": "Monte PTE legivel · Dispositivo Vivo",
+  "sf.pref": "Monte prefetch de stride · Dispositivo Vivo",
 
 };
 
@@ -1395,6 +1411,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.drv-ok": "Drive strength meets load",
   "sf.od-w": "Open-drain wired-AND pair",
   "sf.bnce": "Two-sample debounce stable",
+  "sf.aw-fire": "AXI AW address fire",
+  "sf.w-fire": "AXI W data fire",
+  "sf.r-fire": "AXI R data fire",
+  "sf.c-wb": "Cache dirty writeback",
+  "sf.c-inv": "Cache invalidate hit",
+  "sf.way-l": "LRU victim on miss",
+  "sf.pte-r": "PTE valid readable",
+  "sf.pref": "Stride prefetch fire",
 
 };
 
@@ -1855,6 +1879,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.drv-ok": "Drive strength atende load",
   "sf.od-w": "Par wired-AND open-drain",
   "sf.bnce": "Debounce estavel duas amostras",
+  "sf.aw-fire": "Fire de endereco AXI AW",
+  "sf.w-fire": "Fire de data AXI W",
+  "sf.r-fire": "Fire de data AXI R",
+  "sf.c-wb": "Writeback dirty de cache",
+  "sf.c-inv": "Invalidate hit de cache",
+  "sf.way-l": "Victim LRU em miss",
+  "sf.pte-r": "PTE valid legivel",
+  "sf.pref": "Fire de prefetch de stride",
 
 };
 

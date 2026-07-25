@@ -1049,6 +1049,7 @@ try {
     "apps/web/src/lib/livingMicroPipeRobContract.test.ts",
     "apps/web/src/lib/livingIsaAmoFpNormContract.test.ts",
     "apps/web/src/lib/livingAxiAbsDriveContract.test.ts",
+    "apps/web/src/lib/livingMemAxiCachePteContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

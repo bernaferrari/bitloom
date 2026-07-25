@@ -927,6 +927,17 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.od-w":
     case "sf.bnce":
       return ["layer_walker"];
+
+    case "sf.aw-fire":
+    case "sf.w-fire":
+    case "sf.r-fire":
+      return ["handshake_pro"];
+    case "sf.c-wb":
+    case "sf.c-inv":
+    case "sf.way-l":
+    case "sf.pte-r":
+    case "sf.pref":
+      return ["cache_sense"];
 default:
       return [];
   }

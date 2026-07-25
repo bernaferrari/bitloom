@@ -4555,5 +4555,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.aw-fire") {
+    return {
+      title: "AXI AW address fire",
+      missionId,
+      goal: "AW = AWVALID AND AWREADY",
+      place: "Hand the write address across · Living Device",
+      truth: "B still closes the write · Living Device",
+      blurb: "Law: AXI AW — hand the write address across on Living Device.",
+    };
+  }
+  if (missionId === "sf.w-fire") {
+    return {
+      title: "AXI W data fire",
+      missionId,
+      goal: "W = WVALID AND WREADY",
+      place: "Push write data when both sides agree · Living Device",
+      truth: "WLAST still ends the burst · Living Device",
+      blurb: "Law: AXI W — push write data when both sides agree on Living Device.",
+    };
+  }
+  if (missionId === "sf.r-fire") {
+    return {
+      title: "AXI R data fire",
+      missionId,
+      goal: "R = RVALID AND RREADY",
+      place: "Accept read data when both sides agree · Living Device",
+      truth: "RLAST still ends the burst · Living Device",
+      blurb: "Law: AXI R — accept read data when both sides agree on Living Device.",
+    };
+  }
+  if (missionId === "sf.c-wb") {
+    return {
+      title: "Cache dirty writeback",
+      missionId,
+      goal: "WB = DIRTY AND EVICT",
+      place: "Dirty lines must go home before reuse · Living Device",
+      truth: "Clean victims skip memory · Living Device",
+      blurb: "Law: Cache WB — dirty lines must go home before reuse on Living Device.",
+    };
+  }
+  if (missionId === "sf.c-inv") {
+    return {
+      title: "Cache invalidate hit",
+      missionId,
+      goal: "DROP = HIT AND INV",
+      place: "If you have it, drop it · Living Device",
+      truth: "Ack still gathers · Living Device",
+      blurb: "Law: Cache inv — if you have it, drop it on Living Device.",
+    };
+  }
+  if (missionId === "sf.way-l") {
+    return {
+      title: "LRU victim on miss",
+      missionId,
+      goal: "VICT = OLD AND MISS",
+      place: "Miss kicks the oldest way · Living Device",
+      truth: "Tree-PLRU still approximates · Living Device",
+      blurb: "Law: Way LRU — miss kicks the oldest way on Living Device.",
+    };
+  }
+  if (missionId === "sf.pte-r") {
+    return {
+      title: "PTE valid readable",
+      missionId,
+      goal: "OK = V AND R",
+      place: "Valid and readable before the load · Living Device",
+      truth: "R=0 W=1 is reserved · Living Device",
+      blurb: "Law: PTE R — valid and readable before the load on Living Device.",
+    };
+  }
+  if (missionId === "sf.pref") {
+    return {
+      title: "Stride prefetch fire",
+      missionId,
+      goal: "PF = MISS AND STRIDE",
+      place: "Miss with a stride fetches ahead · Living Device",
+      truth: "Useless prefetch wastes bandwidth · Living Device",
+      blurb: "Law: Prefetch — miss with a stride fetches ahead on Living Device.",
+    };
+  }
+
   return null;
 }

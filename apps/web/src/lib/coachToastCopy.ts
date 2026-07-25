@@ -572,7 +572,15 @@ const PT: Record<string, string> = {
   "Pull-up — HI=PU∧OD open-drain released to high · Living Device": "Pull-up — HI=PU∧OD open-drain liberado para high · Dispositivo Vivo",
   "Drive OK — OK=STR∧LOAD strength meets fanout load · Living Device": "Drive OK — OK=STR∧LOAD strength atende load de fanout · Dispositivo Vivo",
   "OD wired-AND — Y=A∧B both open-drains released · Living Device": "OD wired-AND — Y=A∧B ambos open-drains liberados · Dispositivo Vivo",
-  "Debounce stable — STB=S0∧S1 two samples agree · Living Device": "Debounce estavel — STB=S0∧S1 duas amostras batem · Dispositivo Vivo"
+  "Debounce stable — STB=S0∧S1 two samples agree · Living Device": "Debounce estavel — STB=S0∧S1 duas amostras batem · Dispositivo Vivo",
+  "AXI AW — AW=AWVALID∧AWREADY write address fire · Living Device": "AXI AW — AW=AWVALID∧AWREADY fire de endereco de write · Dispositivo Vivo",
+  "AXI W — W=WVALID∧WREADY write data beat fire · Living Device": "AXI W — W=WVALID∧WREADY fire de beat de write data · Dispositivo Vivo",
+  "AXI R — R=RVALID∧RREADY read data beat fire · Living Device": "AXI R — R=RVALID∧RREADY fire de beat de read data · Dispositivo Vivo",
+  "Cache WB — WB=DIRTY∧EVICT writeback dirty victim · Living Device": "Cache WB — WB=DIRTY∧EVICT writeback de victim dirty · Dispositivo Vivo",
+  "Cache inv — DROP=HIT∧INV invalidate matching line · Living Device": "Cache inv — DROP=HIT∧INV invalida linha matching · Dispositivo Vivo",
+  "Way LRU — VICT=OLD∧MISS replace least-recent on miss · Living Device": "Way LRU — VICT=OLD∧MISS substitui least-recent em miss · Dispositivo Vivo",
+  "PTE R — OK=V∧R valid readable leaf · Living Device": "PTE R — OK=V∧R leaf valid legivel · Dispositivo Vivo",
+  "Prefetch — PF=MISS∧STRIDE fetch next on stride miss · Living Device": "Prefetch — PF=MISS∧STRIDE busca proximo em miss de stride · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
