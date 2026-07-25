@@ -4261,7 +4261,23 @@ const PT: Record<string, string> = {
   "path.mutation_coverage_vplan": "Mutation / coverage vplan no Dispositivo Vivo: como fault injection pontua testes, e o que um verification plan ainda rastreia além de code coverage?",
   "path.retpoline_ibt_lvi": "Retpoline / IBT / LVI no Dispositivo Vivo: quais mitigações suavizam Spectre-v2 e load-value injection, e o que ainda custa de performance?",
   "path.lvds_fpd_link": "LVDS / FPD-Link no Dispositivo Vivo: como pares diferenciais carregam vídeo high-speed com low swing, e o que deskew ainda precisa entre lanes?",
-  "path.int8_mac_array": "Array MAC INT8 no Dispositivo Vivo: como multipliers de precisão reduzida empacotam densidade, e que largura de accumulation ainda previne overflow?"
+  "path.int8_mac_array": "Array MAC INT8 no Dispositivo Vivo: como multipliers de precisão reduzida empacotam densidade, e que largura de accumulation ainda previne overflow?",
+  "path.decoder_demux": "Decoder / demux no Dispositivo Vivo: como um decoder 2-para-4 faz one-hot de um endereço, e como um demux desvia um bit de dados para muitas linhas?",
+  "path.mux_tree_priority": "Árvore mux / prioridade no Dispositivo Vivo: como muxes 2:1 em cascata montam selects largos, e por que priority encoders precisam de um vencedor definido quando muitos reqs assertam?",
+  "path.radix_bcd_convert": "Radix / BCD no Dispositivo Vivo: converta um valor entre binary e BCD, e nomeie uma razão pela qual códigos decimais ainda aparecem em interfaces humanas?",
+  "path.sr_d_latch": "Latch SR / D no Dispositivo Vivo: que input proibido quebra um latch SR NOR, e como um latch D gated fica transparente no enable?",
+  "path.master_slave_edge": "Borda master-slave no Dispositivo Vivo: como dois latches fazem um FF edge-triggered, e o que ainda raceia se enable sobrepõe ambas as fases?",
+  "path.counter_shift_reg": "Counter / shift register no Dispositivo Vivo: como um counter binário difere de um shift register SIPO, e o que rollover ainda precisa para terminal count?",
+  "path.setup_hold_meta": "Setup / hold / metastability no Dispositivo Vivo: qual janela relativa à borda do clock viola cada um, e o que um sincronizador ainda faz para inputs async?",
+  "path.sync_fifo_circular": "FIFO sync / circular buffer no Dispositivo Vivo: como full/empty usam distância de ponteiros num único clock, e o que ainda difere de um FIFO async gray?",
+  "path.ripple_cla_adder": "Adder ripple / CLA no Dispositivo Vivo: por que o delay de carry ripple cresce com a largura, e o que generate/propagate ainda compra num CLA?",
+  "path.hamming_parity_sec": "Hamming / parity SEC no Dispositivo Vivo: como bits de parity localizam um erro de um bit, e o que SEC ainda não corrige sem detecção extra?",
+  "path.vga_hsync_vsync": "VGA hsync/vsync no Dispositivo Vivo: quais porches emolduram o vídeo ativo, e o que o pixel clock ainda define no timing da resolução?",
+  "path.sram6t_dram1t": "SRAM 6T / DRAM 1T1C no Dispositivo Vivo: qual precisa de refresh, qual é mais densa, e o que sensing de bitline ainda faz num read?",
+  "path.cmos_inverter_vtc": "VTC de inversor CMOS no Dispositivo Vivo: onde VIH/VIL ficam na curva de transferência, e o que noise margins ainda igualam a VOH−VIH e VIL−VOL?",
+  "path.pass_transistor_logic": "Lógica pass-transistor no Dispositivo Vivo: que queda de threshold um pass gate nMOS sofre, e quando um transmission gate ainda restaura níveis cheios?",
+  "path.single_multi_cycle_cpu": "CPU single-cycle vs multi-cycle no Dispositivo Vivo: o que um critical path longo custa no single-cycle, e como multi-cycle reutiliza unidades entre steps?",
+  "path.harvard_stack_abi": "Harvard / stack ABI no Dispositivo Vivo: como espaços I/D separados diferem de von Neumann, e o que uma calling convention ainda coloca em stack frames?"
 };
 
 export function quizPromptCopy(
