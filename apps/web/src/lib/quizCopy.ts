@@ -3749,7 +3749,19 @@ const PT: Record<string, string> = {
   "path.true_sharing": "True vs false sharing no Dispositivo Vivo: quando dois cores escrevem a mesma variável (true) versus variáveis diferentes na mesma linha (false), e qual fix difere?",
   "path.loop_unroll_buffer": "Loop buffer / unrolling no Dispositivo Vivo: como um decoded-loop buffer ou unroll reduz pressão de fetch/branch, e que tradeoff de code-size/I$ permanece?",
   "path.ground_bounce": "Ground bounce no Dispositivo Vivo: como saídas switching simultâneas chutam indutância de terra compartilhada e corrompem margens de ruído de receivers próximos?",
-  "path.safe_fsm_encoding": "Encoding seguro de FSM no Dispositivo Vivo: por que códigos ilegais/inalcançáveis precisam de arco de recovery definido, e como isso difere de assumir só estados happy-path?"
+  "path.safe_fsm_encoding": "Encoding seguro de FSM no Dispositivo Vivo: por que códigos ilegais/inalcançáveis precisam de arco de recovery definido, e como isso difere de assumir só estados happy-path?",
+  "path.cla_generate_propagate": "Carry-lookahead no Dispositivo Vivo: defina generate e propagate, e por que CLA encurta a cadeia de carry versus ripple puro?",
+  "path.twos_complement": "Complemento de dois no Dispositivo Vivo: como você nega um valor, e por que o hardware de adição também faz subtração?",
+  "path.virtual_memory_pt": "Memória virtual no Dispositivo Vivo: o que o page-table walk faz num TLB miss, e como isso difere de um cache miss puro?",
+  "path.ecc_secded": "ECC SECDED no Dispositivo Vivo: o que single-error correct / double-error detect compra, e por que parity sozinha é mais fraca?",
+  "path.sign_extend_imm": "Sign-extend de immediate no Dispositivo Vivo: quando um immediate RISC-V deve sign-extend, e o que quebra se você zero-extend um offset negativo?",
+  "path.mmio_byte_enable": "MMIO / byte enables no Dispositivo Vivo: como registradores memory-mapped usam byte enables para stores estreitos, e por que MMIO desalinhado dói?",
+  "path.priority_encoder": "Priority encoder no Dispositivo Vivo: o que ele devolve quando vários bits de request estão altos, e por que isso não é um encoder binário simples?",
+  "path.barrel_shifter": "Barrel shifter no Dispositivo Vivo: como camadas de mux fazem qualquer shift num passe combo, e que tradeoff área/delay vs shift iterativo?",
+  "path.ieee754_round": "Arredondamento IEEE 754 no Dispositivo Vivo: nomeie um modo de rounding e o que acontece num tie, e por que NaN/denormal precisam de casos especiais?",
+  "path.debounce_switch": "Debounce de switch no Dispositivo Vivo: por que bounce mecânico gera múltiplas bordas, e como um timer ou synchronizer limpa um press digital limpo?",
+  "path.ring_johnson": "Contador ring vs Johnson no Dispositivo Vivo: quantos estados cada um dá com N flops, e que recovery de estado ilegal ainda precisa?",
+  "path.parity_hamming": "Parity vs Hamming ECC no Dispositivo Vivo: o que uma parity simples detecta, e como a distância de Hamming habilita correção de erro único?"
 };
 
 export function quizPromptCopy(
