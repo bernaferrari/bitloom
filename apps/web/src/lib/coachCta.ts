@@ -570,6 +570,14 @@ const EN: Record<string, string> = {
   "sf.pte-a": "Build PTE accessed · Living Device",
   "sf.pte-d": "Build PTE dirty · Living Device",
   "sf.mshr-f": "Build MSHR full stall · Living Device",
+  "sf.priv-s": "Build S-mode privilege · Living Device",
+  "sf.priv-u": "Build U-mode privilege · Living Device",
+  "sf.pmp-r": "Build PMP read allow · Living Device",
+  "sf.pmp-w": "Build PMP write allow · Living Device",
+  "sf.pmp-x": "Build PMP execute allow · Living Device",
+  "sf.satp-m": "Build SATP mode enable · Living Device",
+  "sf.epc-a": "Build EPC aligned return · Living Device",
+  "sf.mtval-z": "Build MTVAL clear · Living Device",
 
 };
 
@@ -1142,6 +1150,14 @@ const PT: Record<string, string> = {
   "sf.pte-a": "Monte accessed de PTE · Dispositivo Vivo",
   "sf.pte-d": "Monte dirty de PTE · Dispositivo Vivo",
   "sf.mshr-f": "Monte stall de MSHR cheio · Dispositivo Vivo",
+  "sf.priv-s": "Monte privilegio modo S · Dispositivo Vivo",
+  "sf.priv-u": "Monte privilegio modo U · Dispositivo Vivo",
+  "sf.pmp-r": "Monte allow de read PMP · Dispositivo Vivo",
+  "sf.pmp-w": "Monte allow de write PMP · Dispositivo Vivo",
+  "sf.pmp-x": "Monte allow de execute PMP · Dispositivo Vivo",
+  "sf.satp-m": "Monte enable de modo SATP · Dispositivo Vivo",
+  "sf.epc-a": "Monte return alinhado de EPC · Dispositivo Vivo",
+  "sf.mtval-z": "Monte clear de MTVAL · Dispositivo Vivo",
 
 };
 
@@ -1731,6 +1747,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.pte-a": "PTE accessed update",
   "sf.pte-d": "PTE dirty on store",
   "sf.mshr-f": "MSHR full stall",
+  "sf.priv-s": "S-mode privilege gate",
+  "sf.priv-u": "U-mode privilege gate",
+  "sf.pmp-r": "PMP read allow",
+  "sf.pmp-w": "PMP write allow",
+  "sf.pmp-x": "PMP execute allow",
+  "sf.satp-m": "SATP mode enable",
+  "sf.epc-a": "EPC aligned return",
+  "sf.mtval-z": "MTVAL clear when none",
 
 };
 
@@ -2303,6 +2327,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.pte-a": "Update de accessed de PTE",
   "sf.pte-d": "Dirty de PTE em store",
   "sf.mshr-f": "Stall de MSHR cheio",
+  "sf.priv-s": "Gate de privilegio modo S",
+  "sf.priv-u": "Gate de privilegio modo U",
+  "sf.pmp-r": "Allow de read PMP",
+  "sf.pmp-w": "Allow de write PMP",
+  "sf.pmp-x": "Allow de execute PMP",
+  "sf.satp-m": "Enable de modo SATP",
+  "sf.epc-a": "Return alinhado de EPC",
+  "sf.mtval-z": "Clear de MTVAL quando nenhum",
 
 };
 

@@ -684,7 +684,15 @@ const PT: Record<string, string> = {
   "PTE U — OK=V∧U user-mode access allowed · Living Device": "PTE U — OK=V∧U acesso user-mode permitido · Dispositivo Vivo",
   "PTE A — SET=ACC∧V accessed bit updates · Living Device": "PTE A — SET=ACC∧V bit accessed atualiza · Dispositivo Vivo",
   "PTE D — DIRTY=WR∧V dirty bit on first store · Living Device": "PTE D — DIRTY=WR∧V bit dirty no primeiro store · Dispositivo Vivo",
-  "MSHR full — STALL=FULL∧MISS no free miss slot · Living Device": "MSHR cheio — STALL=FULL∧MISS sem slot de miss livre · Dispositivo Vivo"
+  "MSHR full — STALL=FULL∧MISS no free miss slot · Living Device": "MSHR cheio — STALL=FULL∧MISS sem slot de miss livre · Dispositivo Vivo",
+  "Priv-S — OK=NEED∧S S-mode privilege allows op · Living Device": "Priv-S — OK=NEED∧S privilegio modo S permite op · Dispositivo Vivo",
+  "Priv-U — OK=NEED∧U U-mode privilege allows op · Living Device": "Priv-U — OK=NEED∧U privilegio modo U permite op · Dispositivo Vivo",
+  "PMP R — OK=HIT∧R region allows read · Living Device": "PMP R — OK=HIT∧R regiao permite read · Dispositivo Vivo",
+  "PMP W — OK=HIT∧W region allows write · Living Device": "PMP W — OK=HIT∧W regiao permite write · Dispositivo Vivo",
+  "PMP X — OK=HIT∧X region allows execute · Living Device": "PMP X — OK=HIT∧X regiao permite execute · Dispositivo Vivo",
+  "SATP — VM=MODE∧EN virtual memory mode armed · Living Device": "SATP — VM=MODE∧EN modo de memoria virtual armado · Dispositivo Vivo",
+  "EPC align — OK=PC∧ALIGN mepc holds aligned return · Living Device": "EPC align — OK=PC∧ALIGN mepc segura return alinhado · Dispositivo Vivo",
+  "MTVAL zero — Z=TRAP∧NONE no badaddr clears mtval · Living Device": "MTVAL zero — Z=TRAP∧NONE sem badaddr limpa mtval · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

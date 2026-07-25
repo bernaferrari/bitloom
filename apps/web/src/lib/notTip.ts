@@ -5689,5 +5689,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.priv-s") {
+    return {
+      title: "S-mode privilege gate",
+      missionId,
+      goal: "OK = NEED AND S",
+      place: "Supervisor ops need S-mode · Living Device",
+      truth: "M still overrides · Living Device",
+      blurb: "Law: Priv-S — supervisor ops need S-mode on Living Device.",
+    };
+  }
+  if (missionId === "sf.priv-u") {
+    return {
+      title: "U-mode privilege gate",
+      missionId,
+      goal: "OK = NEED AND U",
+      place: "User ops stay in U-mode · Living Device",
+      truth: "CSR still traps · Living Device",
+      blurb: "Law: Priv-U — user ops stay in U-mode on Living Device.",
+    };
+  }
+  if (missionId === "sf.pmp-r") {
+    return {
+      title: "PMP read allow",
+      missionId,
+      goal: "OK = HIT AND R",
+      place: "Hit plus R allows the load · Living Device",
+      truth: "Lock still freezes rules · Living Device",
+      blurb: "Law: PMP R — hit plus R allows the load on Living Device.",
+    };
+  }
+  if (missionId === "sf.pmp-w") {
+    return {
+      title: "PMP write allow",
+      missionId,
+      goal: "OK = HIT AND W",
+      place: "Hit plus W allows the store · Living Device",
+      truth: "Execute still separate · Living Device",
+      blurb: "Law: PMP W — hit plus W allows the store on Living Device.",
+    };
+  }
+  if (missionId === "sf.pmp-x") {
+    return {
+      title: "PMP execute allow",
+      missionId,
+      goal: "OK = HIT AND X",
+      place: "Hit plus X allows the fetch · Living Device",
+      truth: "Pairs with PTE X · Living Device",
+      blurb: "Law: PMP X — hit plus X allows the fetch on Living Device.",
+    };
+  }
+  if (missionId === "sf.satp-m") {
+    return {
+      title: "SATP mode enable",
+      missionId,
+      goal: "VM = MODE AND EN",
+      place: "Mode plus enable arms virtual memory · Living Device",
+      truth: "Bare still disables walk · Living Device",
+      blurb: "Law: SATP — mode plus enable arms virtual memory on Living Device.",
+    };
+  }
+  if (missionId === "sf.epc-a") {
+    return {
+      title: "EPC aligned return",
+      missionId,
+      goal: "OK = PC AND ALIGN",
+      place: "Return PCs must be aligned · Living Device",
+      truth: "MRET still restores · Living Device",
+      blurb: "Law: EPC align — return PCs must be aligned on Living Device.",
+    };
+  }
+  if (missionId === "sf.mtval-z") {
+    return {
+      title: "MTVAL clear when none",
+      missionId,
+      goal: "Z = TRAP AND NONE",
+      place: "No bad value means clear · Living Device",
+      truth: "Some causes still zero · Living Device",
+      blurb: "Law: MTVAL zero — no bad value means clear on Living Device.",
+    };
+  }
+
   return null;
 }

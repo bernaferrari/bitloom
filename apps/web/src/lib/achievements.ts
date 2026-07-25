@@ -1070,6 +1070,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.pte-d":
     case "sf.mshr-f":
       return ["cache_sense"];
+
+    case "sf.priv-s":
+    case "sf.priv-u":
+    case "sf.pmp-r":
+    case "sf.pmp-w":
+    case "sf.pmp-x":
+    case "sf.satp-m":
+    case "sf.epc-a":
+    case "sf.mtval-z":
+      return ["core_runner", "datapath_cartographer"];
 default:
       return [];
   }
