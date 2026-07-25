@@ -304,6 +304,14 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.br-flush": {"prompt": "Flush: o que MISP significa, quem e IN_PIPE, e como recovery ainda refaz fetch do PC correto no Dispositivo Vivo?", "hint": "FLUSH = MISP AND IN_PIPE · Dispositivo Vivo."},
   "sf.clk-en": {"prompt": "Clock enable: por que nao AND o clock, o que o mux faz, e onde stalls de pipe ainda usam EN no Dispositivo Vivo?", "hint": "Mux D vs Q antigo com EN no registrador · Dispositivo Vivo."},
   "sf.store-sz": {"prompt": "Tamanho de store: quais lanes sb vs sh tocam, por que WE ainda qualifica, e como sw ainda acende todas as lanes no Dispositivo Vivo?", "hint": "AND WE com decodes de size nas lanes · Dispositivo Vivo."},
+  "sf.axi-fire": {"prompt": "Fire AXI: mapeie AV/AR para VALID/READY, quando a batida confirma, e como canais W/R ainda se separam no Dispositivo Vivo?", "hint": "FIRE = AV AND AR · Dispositivo Vivo."},
+  "sf.credit-ret": {"prompt": "Retorno de credito: quando RET pulsa, o que INC faz no contador, e por que NZ ainda porta GO no Dispositivo Vivo?", "hint": "INC segue RET · Dispositivo Vivo."},
+  "sf.skid-full": {"prompt": "Skid FULL: o que HOLD significa, quando DRAIN limpa, e como R_I ainda cai quando FULL no Dispositivo Vivo?", "hint": "FULL = HOLD AND NOT DRAIN · Dispositivo Vivo."},
+  "sf.mesi-s": {"prompt": "MESI S: por que Exclusive nao pode ficar E sob read remoto, o que e RREM, e como M ainda faz writeback antes no Dispositivo Vivo?", "hint": "S = E AND RREM · Dispositivo Vivo."},
+  "sf.tlb-hit": {"prompt": "Hit TLB: o que VPN_EQ compara, por que V importa, e como um miss ainda caminha a page table no Dispositivo Vivo?", "hint": "HIT = VPN_EQ AND V · Dispositivo Vivo."},
+  "sf.mmio-sel": {"prompt": "MMIO: o que A_HI significa, por que AND com ST, e como loads ainda leem regs de device no Dispositivo Vivo?", "hint": "DEV = A_HI AND ST · Dispositivo Vivo."},
+  "sf.fanout2": {"prompt": "Fanout: o que OVER significa, por que so DRV nao basta, e como buffers ainda restauram margens no Dispositivo Vivo?", "hint": "OK = DRV AND NOT OVER · Dispositivo Vivo."},
+
 
 
 

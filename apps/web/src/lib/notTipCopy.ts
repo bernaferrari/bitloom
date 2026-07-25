@@ -2045,6 +2045,56 @@ const PT: Record<string, TipFields> = {
     truth: "sb/sh/sw acendem lanes diferentes · Dispositivo Vivo",
     blurb: "Lei: tamanho de store — largura vira byte enables no Dispositivo Vivo.",
   },
+  "sf.axi-fire": {
+    title: "Fire de batida addr AXI",
+    goal: "FIRE = AV AND AR",
+    place: "Mesmo handshake, canais nomeados · Dispositivo Vivo",
+    truth: "Batida de addr confirma quando ambos high · Dispositivo Vivo",
+    blurb: "Lei: batida AXI — mesmo handshake, canais nomeados no Dispositivo Vivo.",
+  },
+  "sf.credit-ret": {
+    title: "Pulso de retorno de credito",
+    goal: "INC segue RET",
+    place: "Reabasteca o orcamento de envio · Dispositivo Vivo",
+    truth: "NZ ainda porta GO · Dispositivo Vivo",
+    blurb: "Lei: retorno de credito — reabasteca o orcamento de envio no Dispositivo Vivo.",
+  },
+  "sf.skid-full": {
+    title: "Ocupacao FULL de skid",
+    goal: "FULL = HOLD AND NOT DRAIN",
+    place: "Slot elastico ocupado · Dispositivo Vivo",
+    truth: "R_I cai quando FULL · Dispositivo Vivo",
+    blurb: "Lei: skid FULL — slot elastico ocupado no Dispositivo Vivo.",
+  },
+  "sf.mesi-s": {
+    title: "MESI entra Shared",
+    goal: "S = E AND RREM",
+    place: "Compartilhamento limpo apos read remoto · Dispositivo Vivo",
+    truth: "Exclusive rebaixa no snoop read · Dispositivo Vivo",
+    blurb: "Lei: MESI S — compartilhamento limpo apos read remoto no Dispositivo Vivo.",
+  },
+  "sf.tlb-hit": {
+    title: "Hit de traducao TLB",
+    goal: "HIT = VPN_EQ AND V",
+    place: "Match VPN valido · Dispositivo Vivo",
+    truth: "Miss caminha a page table · Dispositivo Vivo",
+    blurb: "Lei: hit TLB — match VPN valido no Dispositivo Vivo.",
+  },
+  "sf.mmio-sel": {
+    title: "Select de device MMIO",
+    goal: "DEV = A_HI AND ST",
+    place: "Janela de endereco encontra store · Dispositivo Vivo",
+    truth: "Nao e DRAM na janela de device · Dispositivo Vivo",
+    blurb: "Lei: select MMIO — janela de endereco encontra store no Dispositivo Vivo.",
+  },
+  "sf.fanout2": {
+    title: "Orcamento de fanout OK",
+    goal: "OK = DRV AND NOT OVER",
+    place: "Dirija so o que o orcamento permite · Dispositivo Vivo",
+    truth: "Buffers restauram margens · Dispositivo Vivo",
+    blurb: "Lei: fanout — dirija so o que o orcamento permite no Dispositivo Vivo.",
+  },
+
 
 
 

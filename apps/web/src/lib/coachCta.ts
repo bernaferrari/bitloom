@@ -291,6 +291,13 @@ const EN: Record<string, string> = {
   "sf.br-flush": "Build branch flush · Living Device",
   "sf.clk-en": "Build clock enable · Living Device",
   "sf.store-sz": "Build store size enables · Living Device",
+  "sf.axi-fire": "Build AXI addr fire · Living Device",
+  "sf.credit-ret": "Build credit return · Living Device",
+  "sf.skid-full": "Build skid FULL · Living Device",
+  "sf.mesi-s": "Build MESI Shared · Living Device",
+  "sf.tlb-hit": "Build TLB hit · Living Device",
+  "sf.mmio-sel": "Build MMIO select · Living Device",
+  "sf.fanout2": "Build fanout budget · Living Device",
 
 };
 
@@ -584,6 +591,13 @@ const PT: Record<string, string> = {
   "sf.br-flush": "Monte flush de branch · Dispositivo Vivo",
   "sf.clk-en": "Monte clock enable · Dispositivo Vivo",
   "sf.store-sz": "Monte enables de tamanho de store · Dispositivo Vivo",
+  "sf.axi-fire": "Monte fire de addr AXI · Dispositivo Vivo",
+  "sf.credit-ret": "Monte retorno de credito · Dispositivo Vivo",
+  "sf.skid-full": "Monte FULL de skid · Dispositivo Vivo",
+  "sf.mesi-s": "Monte MESI Shared · Dispositivo Vivo",
+  "sf.tlb-hit": "Monte hit de TLB · Dispositivo Vivo",
+  "sf.mmio-sel": "Monte select MMIO · Dispositivo Vivo",
+  "sf.fanout2": "Monte orcamento de fanout · Dispositivo Vivo",
 
 };
 
@@ -894,6 +908,13 @@ const TITLE_EN: Record<string, string> = {
   "sf.br-flush": "Branch mispredict flush",
   "sf.clk-en": "Register clock enable",
   "sf.store-sz": "Store size byte enables",
+  "sf.axi-fire": "AXI addr beat fire",
+  "sf.credit-ret": "Credit return pulse",
+  "sf.skid-full": "Skid occupancy full",
+  "sf.mesi-s": "MESI enter Shared",
+  "sf.tlb-hit": "TLB translation hit",
+  "sf.mmio-sel": "MMIO device select",
+  "sf.fanout2": "Fanout budget OK",
 
 };
 
@@ -1187,6 +1208,13 @@ const TITLE_PT: Record<string, string> = {
   "sf.br-flush": "Flush de mispredict de branch",
   "sf.clk-en": "Clock enable de registrador",
   "sf.store-sz": "Enables de byte por tamanho de store",
+  "sf.axi-fire": "Fire de batida addr AXI",
+  "sf.credit-ret": "Pulso de retorno de credito",
+  "sf.skid-full": "Ocupacao FULL de skid",
+  "sf.mesi-s": "MESI entra Shared",
+  "sf.tlb-hit": "Hit de traducao TLB",
+  "sf.mmio-sel": "Select de device MMIO",
+  "sf.fanout2": "Orcamento de fanout OK",
 
 };
 

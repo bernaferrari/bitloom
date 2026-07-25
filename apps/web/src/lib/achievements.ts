@@ -646,6 +646,18 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["meta_mind"];
     case "sf.store-sz":
       return ["cache_sense"];
+
+    case "sf.axi-fire":
+    case "sf.credit-ret":
+    case "sf.skid-full":
+      return ["handshake_pro"];
+    case "sf.mesi-s":
+    case "sf.tlb-hit":
+      return ["cache_sense"];
+    case "sf.mmio-sel":
+      return ["datapath_cartographer"];
+    case "sf.fanout2":
+      return ["bus_discipline"];
 default:
       return [];
   }

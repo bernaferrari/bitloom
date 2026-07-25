@@ -405,7 +405,14 @@ const PT: Record<string, string> = {
   "WAW hazard — WAW=SAME_RD∧BOTH_WR output dependence · Living Device": "Hazard WAW — WAW=SAME_RD∧BOTH_WR dependencia de saida · Dispositivo Vivo",
   "Branch flush — FLUSH=MISP∧IN_PIPE clear wrong path · Living Device": "Flush de branch — FLUSH=MISP∧IN_PIPE limpa o caminho errado · Dispositivo Vivo",
   "Clock enable — capture D only when EN on CLK · Living Device": "Clock enable — capture D so quando EN no CLK · Dispositivo Vivo",
-  "Store size — SB enables B0; SH enables B0∧B1 with WE · Living Device": "Tamanho de store — SB habilita B0; SH habilita B0∧B1 com WE · Dispositivo Vivo"
+  "Store size — SB enables B0; SH enables B0∧B1 with WE · Living Device": "Tamanho de store — SB habilita B0; SH habilita B0∧B1 com WE · Dispositivo Vivo",
+  "AXI fire — FIRE=AV∧AR (addr beat handshake) · Living Device": "Fire AXI — FIRE=AV∧AR (handshake de batida addr) · Dispositivo Vivo",
+  "Credit return — INC=RET (restore token; NZ is status) · Living Device": "Retorno de credito — INC=RET (restaura token; NZ e status) · Dispositivo Vivo",
+  "Skid full — FULL=HOLD∧¬DRAIN elastic occupancy · Living Device": "Skid full — FULL=HOLD∧¬DRAIN ocupacao elastica · Dispositivo Vivo",
+  "MESI S — Exclusive demotes to Shared on remote read: S=E∧RREM · Living Device": "MESI S — Exclusive rebaixa para Shared em read remoto: S=E∧RREM · Dispositivo Vivo",
+  "TLB hit — HIT=VPN_EQ∧V (valid translation) · Living Device": "Hit TLB — HIT=VPN_EQ∧V (traducao valida) · Dispositivo Vivo",
+  "MMIO select — DEV=A_HI∧ST (store into device window) · Living Device": "Select MMIO — DEV=A_HI∧ST (store na janela de device) · Dispositivo Vivo",
+  "Fanout OK — OK=DRV∧¬OVER (driver meets load budget) · Living Device": "Fanout OK — OK=DRV∧¬OVER (driver respeita orcamento de carga) · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

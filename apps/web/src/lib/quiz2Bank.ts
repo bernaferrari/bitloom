@@ -6790,7 +6790,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.barrel2",
     prompt: "Barrel2 on Living Device: mux stages by S1S0. Name log-depth shift.",
@@ -6798,7 +6798,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.auipc",
     prompt: "AUIPC on Living Device: PC+upper imm. Name LUI difference.",
@@ -6806,7 +6806,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.kill_f",
     prompt: "Kill F on Living Device: KILL=TAKE∧F_V. Name squash vs stall.",
@@ -6814,7 +6814,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.haz_raw",
     prompt: "RAW on Living Device: MATCH∧OLDER_WR. Name true dependence + forward.",
@@ -6822,7 +6822,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.haz_waw",
     prompt: "WAW on Living Device: SAME_RD∧BOTH_WR. Name rename cure.",
@@ -6830,7 +6830,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.br_flush",
     prompt: "Branch flush on Living Device: MISP∧IN_PIPE. Name recovery refetch.",
@@ -6838,7 +6838,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.clk_en",
     prompt: "Clock enable on Living Device: Q←EN?D:Q. Name gated-clock avoidance.",
@@ -6846,11 +6846,67 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.store_sz",
     prompt: "Store size on Living Device: sb/sh lane enables under WE. Name sw all-lanes.",
     keyPhrases: ["store", "byte enable", "sb", "sh", "sw", "lane", "size", "we"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.axi_fire",
+    prompt: "AXI addr fire on Living Device: FIRE=AV∧AR. Name channel split vs plain ready/valid.",
+    keyPhrases: ["axi", "valid", "ready", "beat", "address", "handshake", "channel"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.credit_ret",
+    prompt: "Credit return on Living Device: INC=RET. Name how NZ still gates send.",
+    keyPhrases: ["credit", "return", "token", "increment", "noc", "buffer", "nz"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.skid_full",
+    prompt: "Skid FULL on Living Device: HOLD∧¬DRAIN. Name upstream ready drop.",
+    keyPhrases: ["skid", "full", "hold", "drain", "elastic", "backpressure", "ready"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.mesi_s",
+    prompt: "MESI S on Living Device: E∧RREM. Name Exclusive demotion on remote read.",
+    keyPhrases: ["mesi", "shared", "exclusive", "remote", "read", "demote", "snoop"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.tlb_hit",
+    prompt: "TLB hit on Living Device: VPN_EQ∧V. Name page-walk on miss.",
+    keyPhrases: ["tlb", "vpn", "valid", "hit", "walk", "page", "translate"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.mmio_sel",
+    prompt: "MMIO select on Living Device: A_HI∧ST. Name device window vs DRAM.",
+    keyPhrases: ["mmio", "device", "decode", "address", "store", "window", "peripheral"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.fanout2",
+    prompt: "Fanout OK on Living Device: DRV∧¬OVER. Name buffer restore of margins.",
+    keyPhrases: ["fanout", "load", "driver", "budget", "noise margin", "buffer", "level"],
     minPhrases: 3,
     difficulty: 2,
   }

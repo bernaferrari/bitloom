@@ -3985,7 +3985,14 @@ const PT: Record<string, string> = {
   "path.haz_waw": "WAW no Dispositivo Vivo: SAME_RD∧BOTH_WR. Nomeie cura por rename.",
   "path.br_flush": "Flush de branch no Dispositivo Vivo: MISP∧IN_PIPE. Nomeie refetch de recovery.",
   "path.clk_en": "Clock enable no Dispositivo Vivo: Q←EN?D:Q. Nomeie evitar gated clock.",
-  "path.store_sz": "Tamanho de store no Dispositivo Vivo: enables sb/sh sob WE. Nomeie sw em todas as lanes."
+  "path.store_sz": "Tamanho de store no Dispositivo Vivo: enables sb/sh sob WE. Nomeie sw em todas as lanes.",
+  "path.axi_fire": "Fire addr AXI no Dispositivo Vivo: FIRE=AV∧AR. Nomeie split de canal vs ready/valid simples.",
+  "path.credit_ret": "Retorno de credito no Dispositivo Vivo: INC=RET. Nomeie como NZ ainda porta envio.",
+  "path.skid_full": "Skid FULL no Dispositivo Vivo: HOLD∧¬DRAIN. Nomeie queda de ready upstream.",
+  "path.mesi_s": "MESI S no Dispositivo Vivo: E∧RREM. Nomeie rebaixamento de Exclusive no read remoto.",
+  "path.tlb_hit": "Hit TLB no Dispositivo Vivo: VPN_EQ∧V. Nomeie page-walk no miss.",
+  "path.mmio_sel": "Select MMIO no Dispositivo Vivo: A_HI∧ST. Nomeie janela de device vs DRAM.",
+  "path.fanout2": "Fanout OK no Dispositivo Vivo: DRV∧¬OVER. Nomeie restore de margens por buffer."
 };
 
 

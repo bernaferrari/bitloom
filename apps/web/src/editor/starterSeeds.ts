@@ -512,6 +512,91 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "axi-fire") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "AR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FIRE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AXI fire — FIRE=AV∧AR (addr beat handshake) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "credit-ret") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RET" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NZ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "INC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Credit return — INC=RET (restore token; NZ is status) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "skid-full") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HOLD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DRAIN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FULL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Skid full — FULL=HOLD∧¬DRAIN elastic occupancy · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mesi-s") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "E" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RREM" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "S" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MESI S — Exclusive demotes to Shared on remote read: S=E∧RREM · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tlb-hit") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VPN_EQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "V" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TLB hit — HIT=VPN_EQ∧V (valid translation) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mmio-sel") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A_HI" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DEV" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MMIO select — DEV=A_HI∧ST (store into device window) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fanout2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DRV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OVER" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Fanout OK — OK=DRV∧¬OVER (driver meets load budget) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

@@ -2864,5 +2864,76 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.axi-fire") {
+    return {
+      title: "AXI addr beat fire",
+      missionId,
+      goal: "FIRE = AV AND AR",
+      place: "Same handshake, named channels · Living Device",
+      truth: "Addr beat commits when both high · Living Device",
+      blurb: "Law: AXI beat — same handshake, named channels on Living Device.",
+    };
+  }
+  if (missionId === "sf.credit-ret") {
+    return {
+      title: "Credit return pulse",
+      missionId,
+      goal: "INC follows RET",
+      place: "Refill the send budget · Living Device",
+      truth: "NZ still gates GO · Living Device",
+      blurb: "Law: Credit return — refill the send budget on Living Device.",
+    };
+  }
+  if (missionId === "sf.skid-full") {
+    return {
+      title: "Skid occupancy full",
+      missionId,
+      goal: "FULL = HOLD AND NOT DRAIN",
+      place: "Occupied elastic slot · Living Device",
+      truth: "R_I drops when FULL · Living Device",
+      blurb: "Law: Skid FULL — occupied elastic slot on Living Device.",
+    };
+  }
+  if (missionId === "sf.mesi-s") {
+    return {
+      title: "MESI enter Shared",
+      missionId,
+      goal: "S = E AND RREM",
+      place: "Clean sharing after remote read · Living Device",
+      truth: "Exclusive demotes on snoop read · Living Device",
+      blurb: "Law: MESI S — clean sharing after remote read on Living Device.",
+    };
+  }
+  if (missionId === "sf.tlb-hit") {
+    return {
+      title: "TLB translation hit",
+      missionId,
+      goal: "HIT = VPN_EQ AND V",
+      place: "Valid VPN match · Living Device",
+      truth: "Miss walks the page table · Living Device",
+      blurb: "Law: TLB hit — valid VPN match on Living Device.",
+    };
+  }
+  if (missionId === "sf.mmio-sel") {
+    return {
+      title: "MMIO device select",
+      missionId,
+      goal: "DEV = A_HI AND ST",
+      place: "Address window meets store · Living Device",
+      truth: "Not DRAM when device window · Living Device",
+      blurb: "Law: MMIO select — address window meets store on Living Device.",
+    };
+  }
+  if (missionId === "sf.fanout2") {
+    return {
+      title: "Fanout budget OK",
+      missionId,
+      goal: "OK = DRV AND NOT OVER",
+      place: "Drive only what the budget allows · Living Device",
+      truth: "Buffers restore margins · Living Device",
+      blurb: "Law: Fanout — drive only what the budget allows on Living Device.",
+    };
+  }
+
   return null;
 }
