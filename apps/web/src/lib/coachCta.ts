@@ -227,6 +227,13 @@ const EN: Record<string, string> = {
   "sf.slt-bit": "Build SLT bit · Living Device",
   "sf.cdc-pulse": "Build CDC pulse · Living Device",
   "sf.pwm2": "Build 2-bit PWM · Living Device",
+  "sf.od-and": "Build open-drain AND · Living Device",
+  "sf.sign-ext": "Build sign-extend · Living Device",
+  "sf.rca2": "Build 2-bit RCA · Living Device",
+  "sf.rr-arb": "Build RR arbiter · Living Device",
+  "sf.hazard-or": "Build hazard OR · Living Device",
+  "sf.edge-both": "Build both-edge pulse · Living Device",
+  "sf.moore-out": "Build Moore decode · Living Device",
 
 };
 
@@ -456,6 +463,13 @@ const PT: Record<string, string> = {
   "sf.slt-bit": "Monte bit SLT · Dispositivo Vivo",
   "sf.cdc-pulse": "Monte pulso CDC · Dispositivo Vivo",
   "sf.pwm2": "Monte PWM 2 bits · Dispositivo Vivo",
+  "sf.od-and": "Monte AND open-drain · Dispositivo Vivo",
+  "sf.sign-ext": "Monte sign-extend · Dispositivo Vivo",
+  "sf.rca2": "Monte RCA 2 bits · Dispositivo Vivo",
+  "sf.rr-arb": "Monte arbiter RR · Dispositivo Vivo",
+  "sf.hazard-or": "Monte OR de hazards · Dispositivo Vivo",
+  "sf.edge-both": "Monte pulso dual-edge · Dispositivo Vivo",
+  "sf.moore-out": "Monte decode Moore · Dispositivo Vivo",
 
 };
 
@@ -702,6 +716,13 @@ const TITLE_EN: Record<string, string> = {
   "sf.slt-bit": "Set-less-than bit",
   "sf.cdc-pulse": "Pulse into other clock",
   "sf.pwm2": "2-bit PWM slice",
+  "sf.od-and": "Open-drain wired-AND",
+  "sf.sign-ext": "Sign extend 1→2",
+  "sf.rca2": "2-bit ripple adder",
+  "sf.rr-arb": "Round-robin arbiter",
+  "sf.hazard-or": "Pipeline hazard OR",
+  "sf.edge-both": "Both-edge pulse",
+  "sf.moore-out": "Moore output decode",
 
 };
 
@@ -931,6 +952,13 @@ const TITLE_PT: Record<string, string> = {
   "sf.slt-bit": "Bit set-less-than",
   "sf.cdc-pulse": "Pulso em outro clock",
   "sf.pwm2": "PWM 2 bits",
+  "sf.od-and": "AND open-drain wired",
+  "sf.sign-ext": "Sign-extend 1→2",
+  "sf.rca2": "Somador ripple 2 bits",
+  "sf.rr-arb": "Arbiter round-robin",
+  "sf.hazard-or": "OR de hazards",
+  "sf.edge-both": "Pulso dual-edge",
+  "sf.moore-out": "Decode de saida Moore",
 
 };
 

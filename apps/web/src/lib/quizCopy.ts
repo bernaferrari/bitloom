@@ -3921,7 +3921,14 @@ const PT: Record<string, string> = {
   "path.lfsr3": "LFSR3 no Dispositivo Vivo: tap Q1⊕Q0. Nomeie lock all-zero e uso BIST/PRBS.",
   "path.slt_bit": "Bit SLT no Dispositivo Vivo: LT=¬A∧B unsigned. Contraste com A>B e uso em branch.",
   "path.cdc_pulse": "Pulso CDC no Dispositivo Vivo: toggle-sync depois borda XOR. Nomeie por que pulsos finos sao dificeis.",
-  "path.pwm2": "PWM2 no Dispositivo Vivo: PWM high enquanto count < duty. Nomeie resolucao vs largura do contador."
+  "path.pwm2": "PWM2 no Dispositivo Vivo: PWM high enquanto count < duty. Nomeie resolucao vs largura do contador.",
+  "path.od_and": "Open-drain wired-AND no Dispositivo Vivo: pull-up faz 1, sinks fazem 0. Nomeie uso multi-drop.",
+  "path.sign_ext": "Sign-extend no Dispositivo Vivo: copie o sinal para bits altos. Contraste zero-extend de negativos.",
+  "path.rca2": "RCA2 no Dispositivo Vivo: Cout do bit0 e Cin do bit1. Nomeie path critico ripple vs CLA.",
+  "path.rr_arb": "Arbiter RR no Dispositivo Vivo: estado lembra ultimo grant. Contraste fairness com prioridade fixa.",
+  "path.hazard_or": "OR de hazards no Dispositivo Vivo: HZ=RAW∨WAW∨WAR. Nomeie por que OR combina pedidos de stall.",
+  "path.edge_both": "Detect both-edge no Dispositivo Vivo: Y=A⊕prev(A). Contraste so-rise e uso DDR.",
+  "path.moore_out": "Decode Moore no Dispositivo Vivo: OUT so do estado. Contraste latencia Mealy vs glitch."
 };
 
 

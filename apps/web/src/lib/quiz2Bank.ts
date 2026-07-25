@@ -6286,7 +6286,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.aoi21",
     prompt: "AOI21 on Living Device: Y=¬(A∨(B∧C)). Name complex-gate density vs discrete AND/OR/NOT.",
@@ -6294,7 +6294,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.cmos_nor",
     prompt: "CMOS NOR on Living Device: parallel nMOS pull-down. Contrast series/parallel with NAND.",
@@ -6302,7 +6302,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.push_pull",
     prompt: "Push-pull buffer on Living Device: two inverters restore Y=A. Name level restore vs polarity.",
@@ -6310,7 +6310,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.lfsr3",
     prompt: "LFSR3 on Living Device: tap Q1⊕Q0. Name all-zero lock and BIST/PRBS use.",
@@ -6318,7 +6318,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.slt_bit",
     prompt: "SLT bit on Living Device: LT=¬A∧B unsigned. Contrast with A>B and branch use.",
@@ -6326,7 +6326,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.cdc_pulse",
     prompt: "CDC pulse on Living Device: toggle-sync then XOR edge. Name why thin pulses are hard.",
@@ -6334,11 +6334,67 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.pwm2",
     prompt: "PWM2 on Living Device: PWM high while count < duty. Name resolution vs counter width.",
     keyPhrases: ["pwm", "duty", "counter", "compare", "resolution", "period"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.od_and",
+    prompt: "Open-drain wired-AND on Living Device: pull-up makes 1, sinks make 0. Name multi-drop use.",
+    keyPhrases: ["open-drain", "wired-and", "pull-up", "sink", "bus", "shared"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.sign_ext",
+    prompt: "Sign-extend on Living Device: copy sign into upper bits. Contrast zero-extend of negatives.",
+    keyPhrases: ["sign extend", "sign bit", "zero extend", "immediate", "negative", "widen"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.rca2",
+    prompt: "RCA2 on Living Device: Cout of bit0 is Cin of bit1. Name ripple critical path vs CLA.",
+    keyPhrases: ["ripple", "full adder", "cout", "cin", "carry", "cla", "chain"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.rr_arb",
+    prompt: "RR arbiter on Living Device: state remembers last grant. Contrast fixed priority fairness.",
+    keyPhrases: ["round-robin", "fair", "grant", "state", "priority", "last", "arbiter"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.hazard_or",
+    prompt: "Hazard OR on Living Device: HZ=RAW∨WAW∨WAR. Name why OR combines stall requests.",
+    keyPhrases: ["raw", "waw", "war", "hazard", "stall", "or", "pipeline"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.edge_both",
+    prompt: "Both-edge detect on Living Device: Y=A⊕prev(A). Contrast rise-only and DDR use.",
+    keyPhrases: ["both edge", "xor", "delay", "rise", "fall", "ddr", "pulse"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.moore_out",
+    prompt: "Moore decode on Living Device: OUT from state only. Contrast Mealy latency vs glitch.",
+    keyPhrases: ["moore", "mealy", "state", "output", "decode", "glitch", "latency"],
     minPhrases: 3,
     difficulty: 2,
   }

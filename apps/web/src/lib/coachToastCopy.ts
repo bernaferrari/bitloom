@@ -341,7 +341,14 @@ const PT: Record<string, string> = {
   "LFSR3 — taps Q1⊕Q0 into DIN, shift on CLK (never all-zero lock) · Living Device": "LFSR3 — taps Q1⊕Q0 em DIN, shift no CLK (nunca lock all-zero) · Dispositivo Vivo",
   "SLT bit — LT=1 when A<B unsigned ( ¬A ∧ B ) · Living Device": "Bit SLT — LT=1 quando A<B unsigned ( ¬A ∧ B ) · Dispositivo Vivo",
   "CDC pulse — stretch/sync: toggle toggle-flop in A, XOR edge in B · Living Device": "Pulso CDC — stretch/sync: toggle no dominio A, borda XOR no B · Dispositivo Vivo",
-  "PWM2 — counter vs duty D1D0, PWM high while count < duty · Living Device": "PWM2 — contador vs duty D1D0, PWM high enquanto count < duty · Dispositivo Vivo"
+  "PWM2 — counter vs duty D1D0, PWM high while count < duty · Living Device": "PWM2 — contador vs duty D1D0, PWM high enquanto count < duty · Dispositivo Vivo",
+  "Open-drain AND — wired-AND story: Y low only if A and B allow · Living Device": "AND open-drain — historia wired-AND: Y low so se A e B permitem · Dispositivo Vivo",
+  "Sign extend — replicate sign S into E1E0 (both = S) · Living Device": "Sign-extend — replique sinal S em E1E0 (ambos = S) · Dispositivo Vivo",
+  "RCA2 — chain two full-adders: ripple Cout0 into Cin1 · Living Device": "RCA2 — encadeie dois full-adders: ripple Cout0 em Cin1 · Dispositivo Vivo",
+  "RR arbiter — last-grant state flips priority fairly on CLK · Living Device": "Arbiter RR — estado de ultimo grant inverte prioridade com fairness no CLK · Dispositivo Vivo",
+  "Hazard OR — HZ = RAW ∨ WAW ∨ WAR pipeline stall request · Living Device": "OR de hazards — HZ = RAW ∨ WAW ∨ WAR pedido de stall do pipeline · Dispositivo Vivo",
+  "Both edges — Y pulses on rise or fall: A XOR prev(A) · Living Device": "Ambas bordas — Y pulsa na subida ou descida: A XOR prev(A) · Dispositivo Vivo",
+  "Moore decode — OUT from state only (e.g. OUT=S1∧¬S0) · Living Device": "Decode Moore — OUT so do estado (ex. OUT=S1∧¬S0) · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

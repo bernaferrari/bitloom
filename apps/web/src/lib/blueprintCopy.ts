@@ -240,6 +240,14 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.slt-bit": {"prompt": "SLT: quando LT e high para A,B unsigned de 1 bit? Como difere de A>B, e onde slt ainda alimenta branches no Dispositivo Vivo?", "hint": "LT = (NOT A) AND B · Dispositivo Vivo."},
   "sf.cdc-pulse": {"prompt": "Pulse CDC: por que toggle+sync vence tentar pegar pulso fino, o que o XOR no lado B detecta, e como isso ainda casa com sync de 2 flops no Dispositivo Vivo?", "hint": "Toggle no pulso A; sync em B; XOR na borda · Dispositivo Vivo."},
   "sf.pwm2": {"prompt": "PWM: o que comparar count com duty faz, como resolucao liga a largura do contador, e onde LEDs/motores ainda usam isso no Dispositivo Vivo?", "hint": "Conte no CLK; PWM = count < {D1,D0} · Dispositivo Vivo."},
+  "sf.od-and": {"prompt": "Open-drain: quem fornece o 1, quando o bus e 0, e por que isso ainda e wired-AND em linhas multi-drop do Dispositivo Vivo?", "hint": "AND modela acordo open-drain com pull-up · Dispositivo Vivo."},
+  "sf.sign-ext": {"prompt": "Sign-extend: por que copiar o sinal para bits altos, o que quebra se voce zero-extend um negativo, e onde immediates RISC-V ainda precisam disso no Dispositivo Vivo?", "hint": "Ligue S em E1 e E0 · Dispositivo Vivo."},
+  "sf.rca2": {"prompt": "RCA: onde esconde o path lento, por que Cout do bit0 e Cin do bit1, e quando CLA ainda vence ripple no Dispositivo Vivo?", "hint": "Dois full-adders; Cout0 → Cin1 · Dispositivo Vivo."},
+  "sf.rr-arb": {"prompt": "RR vs prioridade fixa: que estado voce guarda, quando o perdedor ainda starve, e por que NoCs ainda misturam RR com urgencia no Dispositivo Vivo?", "hint": "Registre ultimo grant; inverta preferencia se ambos pedem · Dispositivo Vivo."},
+  "sf.hazard-or": {"prompt": "Hazard OR: nomeie um exemplo de RAW/WAW/WAR, por que OR (nao AND) combina, e o que o pipe ainda faz com HZ=1 no Dispositivo Vivo?", "hint": "OR das tres flags de hazard em HZ · Dispositivo Vivo."},
+  "sf.edge-both": {"prompt": "Both edges: por que XOR com copia atrasada, como difere de so rise, e onde sinalizacao DDR/toggle ainda usa isso no Dispositivo Vivo?", "hint": "Registre A; Y = A XOR Qprev · Dispositivo Vivo."},
+  "sf.moore-out": {"prompt": "Moore vs Mealy: de onde vem as saidas, por que Moore costuma ser mais seguro a glitch, e quando Mealy ainda ganha latencia no Dispositivo Vivo?", "hint": "OUT = S1 AND NOT S0 · Dispositivo Vivo."},
+
 
 
 

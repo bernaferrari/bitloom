@@ -1597,6 +1597,56 @@ const PT: Record<string, TipFields> = {
     truth: "Analogico por media no tempo · Dispositivo Vivo",
     blurb: "Lei: PWM — analogico por media temporal a partir de bits no Dispositivo Vivo.",
   },
+  "sf.od-and": {
+    title: "AND open-drain wired",
+    goal: "AND modela acordo open-drain com pull-up",
+    place: "Bus open-drain compartilhado · Dispositivo Vivo",
+    truth: "Pull-up faz o 1 · Dispositivo Vivo",
+    blurb: "Lei: wired-AND — verdade open-drain compartilhada no Dispositivo Vivo.",
+  },
+  "sf.sign-ext": {
+    title: "Sign-extend 1→2",
+    goal: "Ligue S em E1 e E0",
+    place: "Alargar valores com sinal · Dispositivo Vivo",
+    truth: "Nao faca zero-extend de negativos · Dispositivo Vivo",
+    blurb: "Lei: sign-extend — preserve valor com sinal ao alargar no Dispositivo Vivo.",
+  },
+  "sf.rca2": {
+    title: "Somador ripple 2 bits",
+    goal: "Dois full-adders; Cout0 → Cin1",
+    place: "Cadeia de carry ripple · Dispositivo Vivo",
+    truth: "Path critico e o carry · Dispositivo Vivo",
+    blurb: "Lei: carry ripple — largura simples no Dispositivo Vivo.",
+  },
+  "sf.rr-arb": {
+    title: "Arbiter round-robin",
+    goal: "Registre ultimo grant; inverta preferencia se ambos pedem",
+    place: "Grants justos · Dispositivo Vivo",
+    truth: "Estado lembra o vencedor · Dispositivo Vivo",
+    blurb: "Lei: round-robin — fairness com memoria no Dispositivo Vivo.",
+  },
+  "sf.hazard-or": {
+    title: "OR de hazards",
+    goal: "OR das tres flags de hazard em HZ",
+    place: "Qualquer hazard pede stall · Dispositivo Vivo",
+    truth: "RAW/WAW/WAR se unem · Dispositivo Vivo",
+    blurb: "Lei: uniao de hazards — uma linha de stall no Dispositivo Vivo.",
+  },
+  "sf.edge-both": {
+    title: "Pulso dual-edge",
+    goal: "Registre A; Y = A XOR Qprev",
+    place: "Subida ou descida · Dispositivo Vivo",
+    truth: "Bordas estilo DDR · Dispositivo Vivo",
+    blurb: "Lei: qualquer transicao — consciencia dual-edge no Dispositivo Vivo.",
+  },
+  "sf.moore-out": {
+    title: "Decode de saida Moore",
+    goal: "OUT = S1 AND NOT S0",
+    place: "Saidas so do estado · Dispositivo Vivo",
+    truth: "Mais seguro a glitch que Mealy · Dispositivo Vivo",
+    blurb: "Lei: saidas Moore — o estado pinta os pinos no Dispositivo Vivo.",
+  },
+
 
 
 

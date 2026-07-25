@@ -2215,5 +2215,76 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.od-and") {
+    return {
+      title: "Open-drain wired-AND",
+      missionId,
+      goal: "AND models pulled-up open-drain agreement",
+      place: "Shared open-drain bus · Living Device",
+      truth: "Pull-up makes the 1 · Living Device",
+      blurb: "Law: Wired-AND — shared open-drain truth on Living Device.",
+    };
+  }
+  if (missionId === "sf.sign-ext") {
+    return {
+      title: "Sign extend 1→2",
+      missionId,
+      goal: "Wire S to both E1 and E0",
+      place: "Widen signed values · Living Device",
+      truth: "Don't zero-extend negatives · Living Device",
+      blurb: "Law: Sign extend — keep signed value when widening on Living Device.",
+    };
+  }
+  if (missionId === "sf.rca2") {
+    return {
+      title: "2-bit ripple adder",
+      missionId,
+      goal: "Two full-adders; wire Cout0 → Cin1",
+      place: "Ripple carry chain · Living Device",
+      truth: "Critical path is the carry · Living Device",
+      blurb: "Law: Ripple carry — simple width on Living Device.",
+    };
+  }
+  if (missionId === "sf.rr-arb") {
+    return {
+      title: "Round-robin arbiter",
+      missionId,
+      goal: "Register last grant; flip preference when both request",
+      place: "Fair grants · Living Device",
+      truth: "State remembers the winner · Living Device",
+      blurb: "Law: Round-robin — fairness with memory on Living Device.",
+    };
+  }
+  if (missionId === "sf.hazard-or") {
+    return {
+      title: "Pipeline hazard OR",
+      missionId,
+      goal: "OR the three hazard flags into HZ",
+      place: "Any hazard stalls · Living Device",
+      truth: "RAW/WAW/WAR unite · Living Device",
+      blurb: "Law: Hazard unite — one stall line on Living Device.",
+    };
+  }
+  if (missionId === "sf.edge-both") {
+    return {
+      title: "Both-edge pulse",
+      missionId,
+      goal: "Register A; Y = A XOR Qprev",
+      place: "Rise or fall · Living Device",
+      truth: "DDR-style edges · Living Device",
+      blurb: "Law: Any transition — dual-edge awareness on Living Device.",
+    };
+  }
+  if (missionId === "sf.moore-out") {
+    return {
+      title: "Moore output decode",
+      missionId,
+      goal: "OUT = S1 AND NOT S0",
+      place: "Outputs from state only · Living Device",
+      truth: "Glitch-safer than Mealy · Living Device",
+      blurb: "Law: Moore outs — state paints the pins on Living Device.",
+    };
+  }
+
   return null;
 }

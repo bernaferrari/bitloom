@@ -528,6 +528,21 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["ring_master"];
     case "sf.slt-bit":
       return ["alu_muxer"];
+
+    case "sf.od-and":
+      return ["both_agree"];
+    case "sf.sign-ext":
+      return ["datapath_cartographer"];
+    case "sf.rca2":
+      return ["half_adder"];
+    case "sf.rr-arb":
+      return ["handshake_pro"];
+    case "sf.hazard-or":
+      return ["hazard_sense"];
+    case "sf.edge-both":
+      return ["ring_master"];
+    case "sf.moore-out":
+      return ["fsm_pulse"];
 default:
       return [];
   }
