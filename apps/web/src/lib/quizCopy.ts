@@ -3809,7 +3809,19 @@ const PT: Record<string, string> = {
   "path.mealy_moore_factor": "Fatoração Mealy/Moore no Dispositivo Vivo: quando empurrar lógica de saída para estados (Moore) vs combo de entrada (Mealy) muda critical path e risco de glitch?",
   "path.handshake_fsm": "FSM de handshake no Dispositivo Vivo: como protocolos req/ack four-phase ou two-phase evitam data races em fronteiras async sem clock compartilhado?",
   "path.termination_series": "Termination / series resistor no Dispositivo Vivo: como terminação source-series ou no fim amortece reflexões num net transmission-line?",
-  "path.macro_micro_fusion": "Macro/micro-fusion no Dispositivo Vivo: o que macro-fusion x86 faz com compare+branch, e como micro-fusion mantém store address+data como um slot de issue?"
+  "path.macro_micro_fusion": "Macro/micro-fusion no Dispositivo Vivo: o que macro-fusion x86 faz com compare+branch, e como micro-fusion mantém store address+data como um slot de issue?",
+  "path.fo4_delay": "Delay FO4 no Dispositivo Vivo: o que o delay de inverter fanout-of-4 mede, e por que é um yardstick normalizado por processo para orçamentos de path?",
+  "path.elmore_wire": "Delay Elmore no Dispositivo Vivo: como a soma de uma RC tree estima delay de fio, e quando repeaters vencem um run passivo?",
+  "path.dibl_stack": "DIBL / stack effect no Dispositivo Vivo: como a tensão de dreno baixa Vth em canais curtos, e por que stacks em série vazam menos que um device largo único?",
+  "path.ocv_crpr": "OCV / CRPR no Dispositivo Vivo: o que margens de on-chip variation fazem com setup/hold, e como clock reconvergence pessimism removal evita double-counting de path compartilhado?",
+  "path.min_max_delay": "Min-delay vs max-delay no Dispositivo Vivo: qual check é hold versus setup, e o que exceções false/multicycle mudam no STA?",
+  "path.contamination_tcd": "Contamination delay tcd no Dispositivo Vivo: por que t_cd (min clk-to-q + min logic) protege hold, e como difere de t_pd max usado para setup?",
+  "path.lvds_diff_pair": "Par diferencial LVDS no Dispositivo Vivo: como corrente constante e low swing rejeitam ruído common-mode, e que resistência de termination fecha o loop?",
+  "path.repeater_insertion": "Inserção de repeater no Dispositivo Vivo: quando inserir buffers num fio RC longo vence upsizing uma vez, e que tradeoff delay/área permanece?",
+  "path.ttl_lvcmos_levels": "Níveis TTL vs LVCMOS no Dispositivo Vivo: por que limiares VOH/VIH diferem entre famílias, e o que acontece se você as mistura sem translation?",
+  "path.fanout_of_4_budget": "Orçamento fanout-of-4 no Dispositivo Vivo: aproximadamente quantos delays FO4 cabem num ciclo de clock moderno normalizado em FO4, e por que isso guia cortes de estágio de pipeline?",
+  "path.move_elim_zeroing": "Move elimination / zeroing idioms no Dispositivo Vivo: como rename pode dropar MOV ou XOR-zero sem unidade de execução, e que dependência isso quebra?",
+  "path.rob_lsq_full": "ROB/LSQ full no Dispositivo Vivo: que hazard estrutural um reorder buffer ou load-store queue cheio cria, e como o frontend stall?"
 };
 
 export function quizPromptCopy(
