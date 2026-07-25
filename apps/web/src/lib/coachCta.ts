@@ -530,6 +530,14 @@ const EN: Record<string, string> = {
   "sf.lsq-l": "Build LSQ load allocate · Living Device",
   "sf.lsq-s": "Build LSQ store allocate · Living Device",
   "sf.ras-m": "Build RAS mispredict repair · Living Device",
+  "sf.prio": "Build priority case · Living Device",
+  "sf.uniq": "Build unique-case conflict · Living Device",
+  "sf.fullc": "Build full-case coverage · Living Device",
+  "sf.dcx": "Build dont-care optimize · Living Device",
+  "sf.xprop": "Build X-propagation · Living Device",
+  "sf.cloop": "Build comb-loop flag · Living Device",
+  "sf.synth": "Build synth-OK rule · Living Device",
+  "sf.casez": "Build casez wildcard · Living Device",
 
 };
 
@@ -1062,6 +1070,14 @@ const PT: Record<string, string> = {
   "sf.lsq-l": "Monte allocate de load LSQ · Dispositivo Vivo",
   "sf.lsq-s": "Monte allocate de store LSQ · Dispositivo Vivo",
   "sf.ras-m": "Monte reparo de mispredict RAS · Dispositivo Vivo",
+  "sf.prio": "Monte case priority · Dispositivo Vivo",
+  "sf.uniq": "Monte conflito unique-case · Dispositivo Vivo",
+  "sf.fullc": "Monte cobertura full-case · Dispositivo Vivo",
+  "sf.dcx": "Monte otimizacao dont-care · Dispositivo Vivo",
+  "sf.xprop": "Monte propagacao de X · Dispositivo Vivo",
+  "sf.cloop": "Monte flag de comb-loop · Dispositivo Vivo",
+  "sf.synth": "Monte regra synth-OK · Dispositivo Vivo",
+  "sf.casez": "Monte wildcard casez · Dispositivo Vivo",
 
 };
 
@@ -1611,6 +1627,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.lsq-l": "LSQ load allocate",
   "sf.lsq-s": "LSQ store allocate",
   "sf.ras-m": "RAS mispredict repair",
+  "sf.prio": "Priority case first hit",
+  "sf.uniq": "Unique case conflict",
+  "sf.fullc": "Full case coverage",
+  "sf.dcx": "Dont-care assign free",
+  "sf.xprop": "X propagates sensitive",
+  "sf.cloop": "Combinational loop flag",
+  "sf.synth": "Synthesizable RTL rule",
+  "sf.casez": "Casez wildcard match",
 
 };
 
@@ -2143,6 +2167,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.lsq-l": "Allocate de load LSQ",
   "sf.lsq-s": "Allocate de store LSQ",
   "sf.ras-m": "Reparo de mispredict RAS",
+  "sf.prio": "Primeiro hit de case priority",
+  "sf.uniq": "Conflito de unique-case",
+  "sf.fullc": "Cobertura de full-case",
+  "sf.dcx": "Assign livre dont-care",
+  "sf.xprop": "X propaga em caminho sensivel",
+  "sf.cloop": "Flag de loop combinacional",
+  "sf.synth": "Regra de RTL sintetizavel",
+  "sf.casez": "Match wildcard casez",
 
 };
 

@@ -4214,7 +4214,15 @@ const PT: Record<string, string> = {
   "path.lsq_l": "Load LSQ no Dispositivo Vivo: LD∧ADDR. Nomeie allocate na fila de load.",
   "path.ras_m": "RAS mis no Dispositivo Vivo: RET∧MIS. Nomeie reparo da pilha de return.",
   "path.safe_onehot": "One-hot seguro no Dispositivo Vivo: so codigos legais. Nomeie detect de estado ilegal.",
-  "path.vending_fsm_lock": "Trava de vending no Dispositivo Vivo: coin∧select. Nomeie fire de next-state travado."
+  "path.vending_fsm_lock": "Trava de vending no Dispositivo Vivo: coin∧select. Nomeie fire de next-state travado.",
+  "path.prio": "Case priority no Dispositivo Vivo: HIT∧EN. Nomeie select do primeiro arm habilitado.",
+  "path.uniq": "Unique-case no Dispositivo Vivo: A∧B. Nomeie flag de conflito de dois matches.",
+  "path.fullc": "Full-case no Dispositivo Vivo: COV∧EN. Nomeie OK de cobertura completa de bins.",
+  "path.dcx": "Dont-care no Dispositivo Vivo: DC∧USE. Nomeie assign livre em caminho usado.",
+  "path.xprop": "X-prop no Dispositivo Vivo: XIN∧SENS. Nomeie X ao longo de caminho sensivel.",
+  "path.cloop": "Comb-loop no Dispositivo Vivo: FB∧EN. Nomeie flag de feedback combinacional.",
+  "path.synth": "Synth-OK no Dispositivo Vivo: RTL∧RULE. Nomeie check de construto sintetizavel.",
+  "path.casez": "Casez no Dispositivo Vivo: PAT∧Z. Nomeie match de padrao com wildcard Z."
 };
 
 

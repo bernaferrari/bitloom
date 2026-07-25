@@ -644,7 +644,15 @@ const PT: Record<string, string> = {
   "MEM issue — GO=MEM∧RDY load/store issues when ready · Living Device": "Issue mem — GO=MEM∧RDY load/store faz issue quando ready · Dispositivo Vivo",
   "LSQ load — Q=LD∧ADDR allocate load queue entry · Living Device": "Load LSQ — Q=LD∧ADDR aloca entrada na fila de load · Dispositivo Vivo",
   "LSQ store — Q=ST∧DATA allocate store queue entry · Living Device": "Store LSQ — Q=ST∧DATA aloca entrada na fila de store · Dispositivo Vivo",
-  "RAS mis — FIX=RET∧MIS repair stack after return mispredict · Living Device": "RAS mis — FIX=RET∧MIS repara pilha apos mispredict de return · Dispositivo Vivo"
+  "RAS mis — FIX=RET∧MIS repair stack after return mispredict · Living Device": "RAS mis — FIX=RET∧MIS repara pilha apos mispredict de return · Dispositivo Vivo",
+  "Priority — SEL=HIT∧EN first match wins when enabled · Living Device": "Priority — SEL=HIT∧EN primeiro match vence quando habilitado · Dispositivo Vivo",
+  "Unique case — BAD=A∧B two matches violate unique · Living Device": "Unique-case — BAD=A∧B dois matches violam unique · Dispositivo Vivo",
+  "Full case — OK=COV∧EN all bins covered when checked · Living Device": "Full-case — OK=COV∧EN todos bins cobertos quando checado · Dispositivo Vivo",
+  "Dont-care — OPT=DC∧USE synthesizer may assign freely · Living Device": "Dont-care — OPT=DC∧USE sintetizador pode assign livre · Dispositivo Vivo",
+  "X-prop — XOUT=XIN∧SENS X rides sensitive path · Living Device": "X-prop — XOUT=XIN∧SENS X anda em caminho sensivel · Dispositivo Vivo",
+  "Comb loop — LOOP=FB∧EN combinational feedback flagged · Living Device": "Comb-loop — LOOP=FB∧EN feedback combinacional marcado · Dispositivo Vivo",
+  "Synth-OK — OK=RTL∧RULE construct is synthesizable · Living Device": "Synth-OK — OK=RTL∧RULE construto e sintetizavel · Dispositivo Vivo",
+  "Casez — HIT=PAT∧Z Z-bits wildcard the match · Living Device": "Casez — HIT=PAT∧Z bits Z fazem wildcard no match · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

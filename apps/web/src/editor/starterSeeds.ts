@@ -3434,6 +3434,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "prio") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HIT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SEL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Priority — SEL=HIT∧EN first match wins when enabled · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "uniq") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BAD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Unique case — BAD=A∧B two matches violate unique · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fullc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "COV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Full case — OK=COV∧EN all bins covered when checked · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dcx") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "USE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OPT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Dont-care — OPT=DC∧USE synthesizer may assign freely · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "xprop") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "XIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SENS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "XOUT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("X-prop — XOUT=XIN∧SENS X rides sensitive path · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cloop") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FB" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LOOP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Comb loop — LOOP=FB∧EN combinational feedback flagged · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "synth") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RTL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RULE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Synth-OK — OK=RTL∧RULE construct is synthesizable · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "casez") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PAT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "Z" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Casez — HIT=PAT∧Z Z-bits wildcard the match · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

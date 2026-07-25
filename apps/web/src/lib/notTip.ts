@@ -5284,5 +5284,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.prio") {
+    return {
+      title: "Priority case first hit",
+      missionId,
+      goal: "SEL = HIT AND EN",
+      place: "First enabled hit wins the case · Living Device",
+      truth: "Order still matters · Living Device",
+      blurb: "Law: Priority — first enabled hit wins the case on Living Device.",
+    };
+  }
+  if (missionId === "sf.uniq") {
+    return {
+      title: "Unique case conflict",
+      missionId,
+      goal: "BAD = A AND B",
+      place: "Two matches at once is illegal · Living Device",
+      truth: "Sim still checks · Living Device",
+      blurb: "Law: Unique — two matches at once is illegal on Living Device.",
+    };
+  }
+  if (missionId === "sf.fullc") {
+    return {
+      title: "Full case coverage",
+      missionId,
+      goal: "OK = COV AND EN",
+      place: "Every bin covered under the check · Living Device",
+      truth: "Incomplete still makes latches · Living Device",
+      blurb: "Law: Full case — every bin covered under the check on Living Device.",
+    };
+  }
+  if (missionId === "sf.dcx") {
+    return {
+      title: "Dont-care assign free",
+      missionId,
+      goal: "OPT = DC AND USE",
+      place: "Only marked DC on a used path is free · Living Device",
+      truth: "Casex still is risky · Living Device",
+      blurb: "Law: Dont-care — only marked DC on a used path is free on Living Device.",
+    };
+  }
+  if (missionId === "sf.xprop") {
+    return {
+      title: "X propagates sensitive",
+      missionId,
+      goal: "XOUT = XIN AND SENS",
+      place: "X rides only sensitive paths · Living Device",
+      truth: "X-optimism still hides bugs · Living Device",
+      blurb: "Law: X-prop — X rides only sensitive paths on Living Device.",
+    };
+  }
+  if (missionId === "sf.cloop") {
+    return {
+      title: "Combinational loop flag",
+      missionId,
+      goal: "LOOP = FB AND EN",
+      place: "Feedback with checks on means break the cycle · Living Device",
+      truth: "always_comb still forbids it · Living Device",
+      blurb: "Law: Comb loop — feedback with checks on means break the cycle on Living Device.",
+    };
+  }
+  if (missionId === "sf.synth") {
+    return {
+      title: "Synthesizable RTL rule",
+      missionId,
+      goal: "OK = RTL AND RULE",
+      place: "Real RTL plus rule check · Living Device",
+      truth: "Delays still are sim-only · Living Device",
+      blurb: "Law: Synth-OK — real RTL plus rule check on Living Device.",
+    };
+  }
+  if (missionId === "sf.casez") {
+    return {
+      title: "Casez wildcard match",
+      missionId,
+      goal: "HIT = PAT AND Z",
+      place: "Z-bits wildcard the pattern match · Living Device",
+      truth: "Casex still is scarier with X · Living Device",
+      blurb: "Law: Casez — Z-bits wildcard the pattern match on Living Device.",
+    };
+  }
+
   return null;
 }

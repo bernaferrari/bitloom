@@ -1020,6 +1020,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.lsq-l":
     case "sf.lsq-s":
       return ["hazard_sense", "datapath_cartographer"];
+
+    case "sf.prio":
+    case "sf.uniq":
+    case "sf.fullc":
+    case "sf.dcx":
+    case "sf.xprop":
+    case "sf.cloop":
+    case "sf.synth":
+    case "sf.casez":
+      return ["code_is_structure"];
 default:
       return [];
   }
