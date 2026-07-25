@@ -972,6 +972,7 @@ try {
     "apps/web/src/lib/cacheBranchPathDepthContract.test.ts",
     "apps/web/src/lib/cacheBranchFaqStoreCoverageContract.test.ts",
     "apps/web/src/lib/moesiWriteAllocPathContract.test.ts",
+    "apps/web/src/lib/pipelineHazardPathDepthContract.test.ts",
     "apps/web/src/lib/specialtyBlueprintFreepassContract.test.ts",
     "apps/web/src/lib/storeSpecialtyElectivePitchContract.test.ts",
     "apps/web/src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",

@@ -3703,7 +3703,15 @@ const PT: Record<string, string> = {
   "path.inclusive_exclusive": "Hierarquia inclusive vs exclusive no Dispositivo Vivo: o que L2 deve conter se for inclusive de L1, e que tradeoff de bandwidth o exclusive compra?",
   "path.load_buffer": "Load buffer no Dispositivo Vivo: que loads in-flight ele rastreia para ordenação/forwarding, e como interage com o store buffer num conflito?",
   "path.issue_width": "Issue width no Dispositivo Vivo: que limites estruturais (portas, rename, unidades de execução) limitam quantas ops emitem por ciclo mesmo com ILP presente?",
-  "path.numa_locality": "Localidade NUMA no Dispositivo Vivo: por que latência de memória remote dói mais que local, e o que first-touch placement tenta otimizar?"
+  "path.numa_locality": "Localidade NUMA no Dispositivo Vivo: por que latência de memória remote dói mais que local, e o que first-touch placement tenta otimizar?",
+  "path.load_to_use": "Hazard load-to-use no Dispositivo Vivo: por que uma op ALU dependente logo após um load costuma stall de um ciclo mesmo com forwarding, e o que o pipeline insere?",
+  "path.bypass_forward": "Caminho de bypass/forwarding no Dispositivo Vivo: quais estágios alimentam estágios anteriores para produtores não esperarem writeback, e que hazards ainda precisam de stall?",
+  "path.structural_hazard": "Hazard estrutural no Dispositivo Vivo: nomeie um conflito de recurso compartilhado (porta de memória única, um ALU) que força stall mesmo sem dependência de dados.",
+  "path.pipeline_bubble": "Bubble de pipeline no Dispositivo Vivo: que slot vazio um stall ou flush insere, e como isso custa throughput sem mudar estado arquitetural?",
+  "path.precise_interrupt": "Interrupt preciso no Dispositivo Vivo: que estado arquitetural in-order deve aparecer na instrução com fault, e por que exceções imprecisas complicam o restart?",
+  "path.memory_barrier": "Memory barrier/fence no Dispositivo Vivo: que reordenação uma fence proíbe entre cores ou devices, e quando semântica release/acquire precisa de uma?",
+  "path.register_rename": "Register renaming no Dispositivo Vivo: como registradores físicos matam dependências falsas WAR/WAW para issue out-of-order seguir só com hazards RAW verdadeiros?",
+  "path.store_queue": "Store queue no Dispositivo Vivo: que stores committed-mas-não-retired ela segura para forwarding de load e ordenação de memória antes de drenar para o cache?"
 };
 
 export function quizPromptCopy(

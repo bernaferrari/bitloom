@@ -1088,6 +1088,72 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 2,
   },
 
+
+  {
+    domainId: "microarchitecture",
+    bankId: "path.load_to_use",
+    prompt: "Load-to-use hazard on Living Device: why a dependent ALU op right after a load often stalls one cycle even with forwarding, and what the pipeline inserts?",
+    keyPhrases: ["load-to-use", "hazard", "stall", "forward", "load", "dependent"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.bypass_forward",
+    prompt: "Bypass/forwarding path on Living Device: which pipeline stages feed earlier stages so producers avoid waiting for writeback, and what hazards still need a stall?",
+    keyPhrases: ["bypass", "forward", "pipeline", "writeback", "hazard", "stall"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.structural_hazard",
+    prompt: "Structural hazard on Living Device: name a shared resource conflict (single memory port, one ALU) that forces a stall even with no data dependence.",
+    keyPhrases: ["structural", "hazard", "resource", "port", "memory", "stall"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.pipeline_bubble",
+    prompt: "Pipeline bubble on Living Device: what empty slot a stall or flush inserts, and how it costs throughput without changing architectural state?",
+    keyPhrases: ["bubble", "stall", "flush", "throughput", "empty", "pipeline"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.precise_interrupt",
+    prompt: "Precise interrupt on Living Device: what in-order architectural state must appear at the faulting instruction, and why imprecise exceptions complicate restart?",
+    keyPhrases: ["precise", "interrupt", "exception", "in-order", "restart", "architectural"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.memory_barrier",
+    prompt: "Memory barrier/fence on Living Device: what reordering a fence forbids across cores or devices, and when release/acquire semantics need one?",
+    keyPhrases: ["barrier", "fence", "reorder", "release", "acquire", "memory"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.register_rename",
+    prompt: "Register renaming on Living Device: how physical registers kill WAR/WAW false dependencies so out-of-order issue can proceed with true RAW hazards only?",
+    keyPhrases: ["rename", "physical", "war", "waw", "raw", "out-of-order"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.store_queue",
+    prompt: "Store queue on Living Device: what committed-but-not-retired stores it holds for load forwarding and memory ordering before they drain to cache?",
+    keyPhrases: ["store queue", "forward", "ordering", "retire", "cache", "load"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+
 ];
 
 
