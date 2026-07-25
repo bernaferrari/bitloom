@@ -788,7 +788,15 @@ const PT: Record<string, string> = {
   "MPRV — MPP=MPRV∧LOAD load uses MPP privilege · Living Device": "MPRV — MPP=MPRV∧LOAD load usa privilegio MPP · Dispositivo Vivo",
   "SUM — OK=SUM∧U S may access user pages · Living Device": "SUM — OK=SUM∧U S pode acessar paginas user · Dispositivo Vivo",
   "TVM — TRAP=TVM∧SATP S SATP access traps · Living Device": "TVM — TRAP=TVM∧SATP acesso SATP modo S trapa · Dispositivo Vivo",
-  "TSR — TRAP=TSR∧SRET SRET traps when TSR set · Living Device": "TSR — TRAP=TSR∧SRET SRET trapa quando TSR set · Dispositivo Vivo"
+  "TSR — TRAP=TSR∧SRET SRET traps when TSR set · Living Device": "TSR — TRAP=TSR∧SRET SRET trapa quando TSR set · Dispositivo Vivo",
+  "Unreach — BAD=ENC∧NREACH encoding never entered · Living Device": "Unreach — BAD=ENC∧NREACH encoding nunca entrado · Dispositivo Vivo",
+  "Dead state — DEAD=IN∧STUCK no exit from state · Living Device": "Dead state — DEAD=IN∧STUCK sem saida do estado · Dispositivo Vivo",
+  "Lock-in — LOCK=ERR∧HOLD fault locks until reset · Living Device": "Lock-in — LOCK=ERR∧HOLD fault trava ate reset · Dispositivo Vivo",
+  "Cov arc — HIT=FROM∧TO transition arc covered · Living Device": "Cov arc — HIT=FROM∧TO arco de transicao coberto · Dispositivo Vivo",
+  "Onehot decode — OH=BIN∧EN binary decodes one-hot · Living Device": "Onehot decode — OH=BIN∧EN binary decodifica one-hot · Dispositivo Vivo",
+  "Default X — GO=UNK∧SAFE unknown maps to safe · Living Device": "Default X — GO=UNK∧SAFE unknown mapeia para safe · Dispositivo Vivo",
+  "Min Hamming — D1=A∧B adjacent codes differ by one · Living Device": "Min Hamming — D1=A∧B codigos adjacentes diferem por um · Dispositivo Vivo",
+  "Sync release — SYNC=ASYNC∧CLK reset releases on clock · Living Device": "Sync release — SYNC=ASYNC∧CLK reset libera no clock · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

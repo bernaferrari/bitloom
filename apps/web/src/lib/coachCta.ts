@@ -673,6 +673,14 @@ const EN: Record<string, string> = {
   "sf.sum": "Build SUM supervisor user memory · Living Device",
   "sf.tvm": "Build TVM traps SATP · Living Device",
   "sf.tsr": "Build TSR traps SRET · Living Device",
+  "sf.unreach": "Build unreachable state encoding · Living Device",
+  "sf.dead-st": "Build dead state no exit · Living Device",
+  "sf.lock-in": "Build fault lock-in hold · Living Device",
+  "sf.cov-arc": "Build transition arc coverage · Living Device",
+  "sf.oh-dec": "Build binary to one-hot decode · Living Device",
+  "sf.def-x": "Build default unknown to safe · Living Device",
+  "sf.min-h": "Build min Hamming adjacent codes · Living Device",
+  "sf.sync-rel": "Build async reset sync release · Living Device",
 
 };
 
@@ -1348,6 +1356,14 @@ const PT: Record<string, string> = {
   "sf.sum": "Monte SUM supervisor em memoria user · Dispositivo Vivo",
   "sf.tvm": "Monte TVM trapando SATP · Dispositivo Vivo",
   "sf.tsr": "Monte TSR trapando SRET · Dispositivo Vivo",
+  "sf.unreach": "Monte encoding de estado unreachable · Dispositivo Vivo",
+  "sf.dead-st": "Monte dead state sem saida · Dispositivo Vivo",
+  "sf.lock-in": "Monte hold de fault lock-in · Dispositivo Vivo",
+  "sf.cov-arc": "Monte coverage de arco de transicao · Dispositivo Vivo",
+  "sf.oh-dec": "Monte decode binary para one-hot · Dispositivo Vivo",
+  "sf.def-x": "Monte default unknown para safe · Dispositivo Vivo",
+  "sf.min-h": "Monte Hamming minimo em codigos adjacentes · Dispositivo Vivo",
+  "sf.sync-rel": "Monte release sync de reset async · Dispositivo Vivo",
 
 };
 
@@ -2040,6 +2056,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.sum": "SUM supervisor user memory",
   "sf.tvm": "TVM traps SATP access",
   "sf.tsr": "TSR traps SRET",
+  "sf.unreach": "Unreachable state encoding",
+  "sf.dead-st": "Dead state no exit",
+  "sf.lock-in": "Fault lock-in hold",
+  "sf.cov-arc": "Transition arc coverage",
+  "sf.oh-dec": "Binary to one-hot decode",
+  "sf.def-x": "Default unknown to safe",
+  "sf.min-h": "Min Hamming adjacent codes",
+  "sf.sync-rel": "Async reset sync release",
 
 };
 
@@ -2715,6 +2739,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.sum": "SUM supervisor em memoria user",
   "sf.tvm": "TVM trapa acesso SATP",
   "sf.tsr": "TSR trapa SRET",
+  "sf.unreach": "Encoding de estado unreachable",
+  "sf.dead-st": "Dead state sem saida",
+  "sf.lock-in": "Hold de fault lock-in",
+  "sf.cov-arc": "Coverage de arco de transicao",
+  "sf.oh-dec": "Decode binary para one-hot",
+  "sf.def-x": "Default unknown para safe",
+  "sf.min-h": "Hamming minimo em codigos adjacentes",
+  "sf.sync-rel": "Release sync de reset async",
 
 };
 

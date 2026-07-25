@@ -1421,7 +1421,7 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLK" });
     placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SYNC" });
     setSeededEmpty(true);
-    setStatus(coachToastCopy("Sync reset — SYNC follows ASYNC through two-flop path · Living Device", configuredLocale()));
+    setStatus(coachToastCopy("Sync release — SYNC=ASYNC∧CLK reset releases on clock · Living Device", configuredLocale()));
     host.armPlaceType?.("C-AND");
     queueMicrotask(() => fitCircuitToView());
     refresh();
@@ -5174,6 +5174,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TRAP" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("TSR — TRAP=TSR∧SRET SRET traps when TSR set · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
+  if (kind === "unreach") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ENC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NREACH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BAD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Unreach — BAD=ENC∧NREACH encoding never entered · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dead-st") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "STUCK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DEAD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Dead state — DEAD=IN∧STUCK no exit from state · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lock-in") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ERR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HOLD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LOCK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Lock-in — LOCK=ERR∧HOLD fault locks until reset · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cov-arc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FROM" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TO" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Cov arc — HIT=FROM∧TO transition arc covered · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "oh-dec") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Onehot decode — OH=BIN∧EN binary decodes one-hot · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "def-x") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "UNK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SAFE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Default X — GO=UNK∧SAFE unknown maps to safe · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "min-h") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "D1" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Min Hamming — D1=A∧B adjacent codes differ by one · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sync-rel") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ASYNC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SYNC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Sync release — SYNC=ASYNC∧CLK reset releases on clock · Living Device", configuredLocale()));
     host.armPlaceType?.("C-AND");
     queueMicrotask(() => fitCircuitToView());
     refresh();

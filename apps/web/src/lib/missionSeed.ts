@@ -524,6 +524,14 @@ const KNOWN = [
   "sum",
   "tvm",
   "tsr",
+  "unreach",
+  "dead-st",
+  "lock-in",
+  "cov-arc",
+  "oh-dec",
+  "def-x",
+  "min-h",
+  "sync-rel",
   "blank",
 ] as const;
 
@@ -531,6 +539,16 @@ export type MissionStarterSeed = (typeof KNOWN)[number] | StarterSpec["seed"];
 
 /** Id suffix → starter seed when mission.seed is absent. */
 const ALIAS: Record<string, MissionStarterSeed> = {
+  "sync-rel": "sync-rel",
+  "unreach": "unreach",
+  "dead-st": "dead-st",
+  "lock-in": "lock-in",
+  "cov-arc": "cov-arc",
+  "oh-dec": "oh-dec",
+  "def-x": "def-x",
+  "min-h": "min-h",
+  "sync-r": "sync-r",
+
   "spie": "spie",
   "mpie": "mpie",
   "spp": "spp",

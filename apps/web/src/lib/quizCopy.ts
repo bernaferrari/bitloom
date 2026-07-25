@@ -4031,7 +4031,15 @@ const PT: Record<string, string> = {
   "path.eye_m": "Eye mask no Dispositivo Vivo: OPEN∧MASK. Nomeie eye limpando mascara de compliance.",
 
   "path.spie": "SPIE no Dispositivo Vivo: TRAP∧SIE. Nomeie SIE previo salvo no trap.",
-  "path.mpie": "MPIE no Dispositivo Vivo: TRAP∧MIE. Nomeie MIE previo salvo no trap.",
+
+  "path.unreach": "Unreach no Dispositivo Vivo: ENC∧NREACH. Nomeie encoding nunca entrado.",
+  "path.dead_st": "Dead state no Dispositivo Vivo: IN∧STUCK. Nomeie estado sem saida.",
+  "path.lock_in": "Lock-in no Dispositivo Vivo: ERR∧HOLD. Nomeie fault segurando ate reset.",
+  "path.cov_arc": "Cov arc no Dispositivo Vivo: FROM∧TO. Nomeie arco de transicao coberto.",
+  "path.oh_dec": "Onehot decode no Dispositivo Vivo: BIN∧EN. Nomeie binary virando one-hot.",
+  "path.def_x": "Default X no Dispositivo Vivo: UNK∧SAFE. Nomeie unknown mapeando para safe.",
+  "path.min_h": "Min Hamming no Dispositivo Vivo: A∧B. Nomeie codigos adjacentes diferindo por um.",
+  "path.sync_rel": "Sync release no Dispositivo Vivo: ASYNC∧CLK. Nomeie reset liberando no clock.",  "path.mpie": "MPIE no Dispositivo Vivo: TRAP∧MIE. Nomeie MIE previo salvo no trap.",
   "path.spp": "SPP no Dispositivo Vivo: TRAP∧PREV. Nomeie privilegio previo salvo.",
   "path.mpp": "MPP no Dispositivo Vivo: TRAP∧PREV. Nomeie modo previo salvo para MRET.",
   "path.mprv": "MPRV no Dispositivo Vivo: MPRV∧LOAD. Nomeie load usando privilegio MPP.",

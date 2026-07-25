@@ -6733,5 +6733,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.unreach") {
+    return {
+      title: "Unreachable state encoding",
+      missionId,
+      goal: "BAD = ENC AND NREACH",
+      place: "Encoded but never entered is bad · Living Device",
+      truth: "Coverage still misses it · Living Device",
+      blurb: "Law: Unreach — encoded but never entered is bad on Living Device.",
+    };
+  }
+  if (missionId === "sf.dead-st") {
+    return {
+      title: "Dead state no exit",
+      missionId,
+      goal: "DEAD = IN AND STUCK",
+      place: "Stuck with input and no exit · Living Device",
+      truth: "Reset still escapes · Living Device",
+      blurb: "Law: Dead state — stuck with input and no exit on Living Device.",
+    };
+  }
+  if (missionId === "sf.lock-in") {
+    return {
+      title: "Fault lock-in hold",
+      missionId,
+      goal: "LOCK = ERR AND HOLD",
+      place: "Fault holds until reset · Living Device",
+      truth: "Clear still needs reset · Living Device",
+      blurb: "Law: Lock-in — fault holds until reset on Living Device.",
+    };
+  }
+  if (missionId === "sf.cov-arc") {
+    return {
+      title: "Transition arc coverage",
+      missionId,
+      goal: "HIT = FROM AND TO",
+      place: "FROM and TO together cover the edge · Living Device",
+      truth: "State coverage still misses arcs · Living Device",
+      blurb: "Law: Cov arc — FROM and TO together cover the edge on Living Device.",
+    };
+  }
+  if (missionId === "sf.oh-dec") {
+    return {
+      title: "Binary to one-hot decode",
+      missionId,
+      goal: "OH = BIN AND EN",
+      place: "Enabled binary becomes one-hot · Living Device",
+      truth: "Multi-hot still illegal · Living Device",
+      blurb: "Law: Onehot decode — enabled binary becomes one-hot on Living Device.",
+    };
+  }
+  if (missionId === "sf.def-x") {
+    return {
+      title: "Default unknown to safe",
+      missionId,
+      goal: "GO = UNK AND SAFE",
+      place: "Unknown maps to safe when armed · Living Device",
+      truth: "full_case still lies · Living Device",
+      blurb: "Law: Default X — unknown maps to safe when armed on Living Device.",
+    };
+  }
+  if (missionId === "sf.min-h") {
+    return {
+      title: "Min Hamming adjacent codes",
+      missionId,
+      goal: "D1 = A AND B",
+      place: "Adjacent codes differ by one · Living Device",
+      truth: "Multi-bit still glitches · Living Device",
+      blurb: "Law: Min Hamming — adjacent codes differ by one on Living Device.",
+    };
+  }
+  if (missionId === "sf.sync-rel") {
+    return {
+      title: "Async reset sync release",
+      missionId,
+      goal: "SYNC = ASYNC AND CLK",
+      place: "Reset releases on the clock · Living Device",
+      truth: "Assert still stays async · Living Device",
+      blurb: "Law: Sync release — reset releases on the clock on Living Device.",
+    };
+  }
+
   return null;
 }

@@ -1201,6 +1201,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.tvm":
     case "sf.tsr":
       return ["core_runner", "datapath_cartographer"];
+
+    case "sf.unreach":
+    case "sf.dead-st":
+    case "sf.lock-in":
+    case "sf.cov-arc":
+    case "sf.oh-dec":
+    case "sf.def-x":
+    case "sf.min-h":
+    case "sf.sync-rel":
+      return ["fsm_pulse", "both_agree"];
 default:
       return [];
   }
