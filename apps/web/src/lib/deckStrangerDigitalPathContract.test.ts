@@ -80,21 +80,23 @@ describe("Deck stranger digital path aggregate (code-level)", () => {
     expect(g2).toBeGreaterThan(40);
 
     // new thin-domain depth item
-    const sample =
-      (() => {
-        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
-          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.blocking_vs_nba");
-          if (hit) return hit;
-        }
-        return undefined;
-      })() ||
-      (() => {
-        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
-          const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.blocking_vs_nba");
-          if (hit) return hit;
-        }
-        return undefined;
-      })();
+    // Pool grew — pin bank presence and sample many seeds/sizes for blocking_vs_nba.
+    expect(readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8")).toMatch(/bankId:\s*"path\.blocking_vs_nba"/);
+    const sample = (() => {
+      const seeds = [
+        5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353,
+        401, 503, 701, 1009, 1500, 2003, 3001, 4001, 5003, 7001, 9001, 12007, 15013, 20011,
+      ];
+      for (const seed of seeds) {
+        const hit = generatePathQuiz(seed, 240).find((i) => i.bankId === "path.blocking_vs_nba");
+        if (hit) return hit;
+      }
+      for (let i = 0; i < 800; i++) {
+        const hit = generatePathQuiz(i * 7 + 3, 48).find((i) => i.bankId === "path.blocking_vs_nba");
+        if (hit) return hit;
+      }
+      return undefined;
+    })();
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);
     expect(
