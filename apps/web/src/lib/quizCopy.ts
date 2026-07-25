@@ -3893,7 +3893,19 @@ const PT: Record<string, string> = {
   "path.fuse_map_otp": "Fuse map / readout OTP no Dispositivo Vivo: como um fuse map programado configura trim/keys, e por que sense amps ainda precisam de margem após o blow?",
   "path.fsm_coverage_cross": "Coverage / cross products de FSM no Dispositivo Vivo: o que coverage state×input perde em arcos ilegais, e por que constrained-random ainda precisa de assertions de estado ilegal?",
   "path.pciex_serdes_eq": "Equalização SerDes PCIe no Dispositivo Vivo: o que CTLE/DFE fazem para loss de canal, e por que link training ainda negocia presets?",
-  "path.smt_thread_select": "Select de thread SMT no Dispositivo Vivo: como um frontend escolhe entre hardware threads a cada ciclo, e que tradeoff fairness vs throughput permanece?"
+  "path.smt_thread_select": "Select de thread SMT no Dispositivo Vivo: como um frontend escolhe entre hardware threads a cada ciclo, e que tradeoff fairness vs throughput permanece?",
+  "path.gals_mesochronous": "GALS / mesochronous no Dispositivo Vivo: como domínios globally-async locally-sync diferem de links mesochronous mesma frequência fase desconhecida, e o que o FIFO ainda faz?",
+  "path.source_sync_dqs": "DQS source-synchronous no Dispositivo Vivo: como um strobe encaminhado captura dados DDR, e por que centrar DQS no eye dos dados importa?",
+  "path.odt_isi": "ODT / ISI no Dispositivo Vivo: como on-die termination amortece reflexões, e o que interferência inter-símbolo faz ao eye de um canal longo?",
+  "path.cdr_prbs_ber": "CDR / PRBS / BER no Dispositivo Vivo: como clock-data recovery trava em transições, e o que um bathtub/BER floor de PRBS diz sobre margem do link?",
+  "path.hbm_cxl_ucie": "HBM / CXL / UCIe no Dispositivo Vivo: que problema cada um mira (bandwidth de stack, memory pooling, die-to-die chiplet), e que custo a coerência ainda tem?",
+  "path.chiplet_home_agent": "Home/caching agent de chiplet no Dispositivo Vivo: o que um home agent rastreia versus um caching agent num sistema multi-die coerente?",
+  "path.snoop_filter": "Snoop filter no Dispositivo Vivo: como um filter evita broadcast de cada probe, e que risco há de falsos positivos versus drops silenciosos?",
+  "path.ffe_preemphasis": "FFE / pre-emphasis no Dispositivo Vivo: como equalização feed-forward reforça transições antes do canal, e o que de-emphasis troca por ISI?",
+  "path.finfet_gaa_backside": "FinFET / GAA / backside power no Dispositivo Vivo: o que devices fin/nanosheet compram para controle de leakage, e por que backside power delivery libera roteamento front-side?",
+  "path.si_crosstalk_delay": "Delay de crosstalk SI-aware no Dispositivo Vivo: como switching de aggressor muda delay/ruído da vítima, e o que spacing/shielding faz nas margens de STA?",
+  "path.bridging_fault": "Fault bridging no Dispositivo Vivo: como um short entre nets difere de stuck-at, e que comportamento wired-AND/OR o ATPG deve considerar?",
+  "path.async_fifo_gray": "Ponteiros Gray de async FIFO no Dispositivo Vivo: por que ponteiros read/write Gray cruzam domínios de clock com segurança, e o que full/empty ainda raceia sem sync?"
 };
 
 export function quizPromptCopy(
