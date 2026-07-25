@@ -54,7 +54,7 @@ describe("arith/coherence path depth + stageOpens Law toast", () => {
     expect(opens).toMatch(/^Law:/);
     expect(opens).toMatch(/opens \{list\} on Living Device/i);
     expect(opens).toMatch(/Living Device/);
-    expect(t("toast.stageOpens", "pt-BR")).toMatch(/^Law:/);
+    expect(t("toast.stageOpens", "pt-BR")).toMatch(/^Lei:/);
 
     let sample: ReturnType<typeof generatePathQuiz>[number] | undefined;
     for (const seed of [0, 4, 14, 24, 34, 44, 64, 84, 104, 124, 144, 174, 204, 234, 264]) {

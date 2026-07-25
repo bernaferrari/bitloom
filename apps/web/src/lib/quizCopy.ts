@@ -4181,7 +4181,23 @@ const PT: Record<string, string> = {
   "path.moesi_owned_mlc": "MOESI Owned / MLC no Dispositivo Vivo: o que Owned adiciona vs MESI para dirty sharing, e como uma slice de mid-level cache ainda filtra snoops?",
   "path.rcu_hazard_pointer": "RCU / hazard pointer no Dispositivo Vivo: como readers evitam locks em estruturas shared, e o que grace periods ou retires de HP ainda liberam memória com segurança?",
   "path.sva_vfio": "SVA / VFIO no Dispositivo Vivo: como shared virtual addressing deixa devices usarem PTs de processo, e o que VFIO ainda isola do host?",
-  "path.congestion_ecn_mark": "Marca ECN de congestion no Dispositivo Vivo: como explicit congestion notification marca packets antes do drop, e o que end hosts ainda devem reagir?"
+  "path.congestion_ecn_mark": "Marca ECN de congestion no Dispositivo Vivo: como explicit congestion notification marca packets antes do drop, e o que end hosts ainda devem reagir?",
+  "path.secure_measured_boot": "Secure / measured boot no Dispositivo Vivo: como uma raiz ROM verifica cada estágio, e o que um extend de PCR TPM ainda prova depois do load?",
+  "path.puf_trng_entropy": "Entropia PUF / TRNG no Dispositivo Vivo: como variação de manufatura ou ruído semeia keys, e que health tests ainda rejeitam fontes de entropia stuck?",
+  "path.spdm_link_encrypt": "SPDM / link encryption no Dispositivo Vivo: como attestations de identidade de device amarram uma session key, e o que ainda fica acima da criptografia bulk do link?",
+  "path.mte_pac_bti_cet": "MTE/PAC/BTI/CET no Dispositivo Vivo: quais proteções de tag/auth/branch de hardware param ataques espaciais e de control-flow, e o que o software ainda deve optar por usar?",
+  "path.tee_sev_tdx": "TEE / SEV / TDX no Dispositivo Vivo: como VMs confidenciais isolam memória do hypervisor, e o que attestation ainda prova para uma parte remota?",
+  "path.formal_bmc_sva": "Formal BMC / SVA no Dispositivo Vivo: como bounded model checking desenrola properties, e o que cover vs assert ainda significa para completeza?",
+  "path.lec_equivalence": "Equivalência LEC no Dispositivo Vivo: como compare points provam RTL vs netlist, e que don't-cares não equivalentes ainda exigem waivers?",
+  "path.cdc_rdc_lint": "Lint CDC/RDC no Dispositivo Vivo: quais checks estruturais pegam sincronizadores faltando ou cruzamentos de reset antes da sim, e o que ainda precisa de review funcional?",
+  "path.xprop_gls_sdf": "X-prop / GLS / SDF no Dispositivo Vivo: como X-propagation e gate sim anotada com SDF pegam optimism, e o que ainda difere do silício?",
+  "path.upf_isolation_retention": "UPF isolation / retention no Dispositivo Vivo: como power intent insere células ISO/LS e flops de retention, e que sequências save/restore o software ainda dono?",
+  "path.aon_inrush_pdn": "AON / inrush / PDN no Dispositivo Vivo: por que islands always-on e power switches em estágios limitam inrush, e que ressonância mid-frequency do PDN ainda precisa de decap?",
+  "path.pstate_cstate_rapl": "P-state / C-state / RAPL no Dispositivo Vivo: como estados de performance e idle trocam power, e o que caps de package power ainda throttle sob RAPL?",
+  "path.droop_fivr_detect": "Droop / FIVR detect no Dispositivo Vivo: como sensores on-die pegam emergências de voltage, e o que adaptive clocking ainda faz antes de um hard crash?",
+  "path.rowhammer_trr_mte": "Rowhammer TRR / MTE no Dispositivo Vivo: como target row refresh mitiga hammering, e o que memory tagging ainda adiciona para segurança espacial?",
+  "path.cheri_capabilities": "Capabilities CHERI no Dispositivo Vivo: como capabilities com bounds substituem pointers inteiros, e o que compartmentalization ainda precisa da ABI?",
+  "path.dpa_fault_glitch": "DPA / fault glitch no Dispositivo Vivo: como power traces e glitches de clock/voltage extraem segredos, e o que constant-time mais sensores ainda endurece?"
 };
 
 export function quizPromptCopy(

@@ -3903,7 +3903,7 @@ const ptBR: Record<MessageKey, string> = {
   "mission.testPass": "Lei: PASSOU significa que as lâmpadas batem. PASSOU · lâmpadas do Dispositivo Vivo batem.",
   "mission.testLabel": "Lei: Testar lê a verdade das lâmpadas. Testar · lâmpadas do Dispositivo Vivo.",
   "toast.stageKicker": "Estágio · Dispositivo Vivo",
-  "toast.stageOpens": "Law: unlocks listam o próximo lab no Dispositivo Vivo — não é tela de créditos · abre {list} no Dispositivo Vivo · FAQ de Suporte",
+  "toast.stageOpens": "Lei: desbloqueios listam o próximo lab no Dispositivo Vivo — não é tela de créditos · abre {list} no Dispositivo Vivo · FAQ de Suporte",
   "toast.stageClearedNext": "Lei: limpar estágio abre o próximo; sem timer de pressa. Estágio {index} {cleared} limpo → {next}{opens} · caminho do Dispositivo Vivo (sem pressa).",
   "toast.beatCleared": "Lei: clear de batida é lâmpadas segurando a lei do tema. Batida {beat}/{beats} completa · {theme} · caminho do Dispositivo Vivo.",
   "toast.nextMission": "Lei: próxima missão quando pronto — sem pressa. Próximo: {title} — continue quando pronto no Dispositivo Vivo.",
