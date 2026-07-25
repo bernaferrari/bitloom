@@ -15,6 +15,21 @@ const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
   computer_org: ["sf.datapath1", "sf.fp-order", "sf.rv-explain", "sf.cpi-reflect", "sf.branch-pc", "sf.branch-predict", "sf.stall-tax", "sf.path-synth"],
 };
 
+
+/** Closed-tool specialty electives when path/exam domains are weak (not a second wall). */
+const DOMAIN_SPECIALTY_ELECTIVES: Record<string, string[]> = {
+  boolean_algebra: ["sf.static-hazard", "sf.dynamic-hazard", "sf.static-0-hazard", "sf.cmos-nand"],
+  digital_abstraction: ["sf.tri-state", "sf.open-drain", "sf.noise-fanout"],
+  cmos: ["sf.cmos-inv", "sf.cmos-nand", "sf.noise-fanout"],
+  combinational_hdl: ["sf.kmap2", "sf.pla-sop", "sf.cmos-nand"],
+  sequential_timing: ["sf.meta-sync", "sf.setup-live", "sf.two-ff"],
+  fsm: ["sf.mealy-moore", "sf.mutex-light", "sf.gray2"],
+  microarchitecture: ["sf.branch-predict", "sf.pipe-hazard", "sf.forward-mux", "sf.stall-tax"],
+  memory_systems: ["sf.cache-hit", "sf.tag-hit", "sf.regfile2"],
+  interconnect: ["sf.tri-state", "sf.open-drain", "sf.ready-valid", "sf.handshake"],
+  computer_org: ["sf.branch-predict", "sf.cpi-reflect", "sf.datapath1"],
+};
+
 export type DomainLabLink = {
   domainId: string;
   missionId: string;
@@ -39,6 +54,32 @@ function toLink(domainId: string, pick: ChallengeCapsule): DomainLabLink {
 }
 
 /** Preferred rebuild labs per weak domain (living first, then blueprint electives). */
+
+/** Specialty electives for weak domains (path/exam fail handoff). */
+export function specialtyElectivesForWeakDomains(
+  domainIds: string[] | null | undefined,
+  limitPerDomain = 2,
+): DomainLabLink[] {
+  if (!domainIds?.length) return [];
+  const out: DomainLabLink[] = [];
+  const seen = new Set<string>();
+  const lim = Math.max(1, Math.min(4, limitPerDomain | 0));
+  for (const d of domainIds) {
+    const prefs = DOMAIN_SPECIALTY_ELECTIVES[d] ?? DOMAIN_LAB_PREFERENCE[d] ?? [];
+    let n = 0;
+    for (const id of prefs) {
+      if (n >= lim) break;
+      if (seen.has(id)) continue;
+      const cap = capsuleById(id);
+      if (!cap) continue;
+      seen.add(id);
+      out.push(toLink(d, cap));
+      n++;
+    }
+  }
+  return out;
+}
+
 export function livingLabsForWeakDomains(
   domainIds: string[] | null | undefined,
   limitPerDomain = 3,

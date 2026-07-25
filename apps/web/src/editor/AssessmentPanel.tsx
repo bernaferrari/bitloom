@@ -18,7 +18,7 @@ import { achievementCopy } from "../lib/achievementCopy";
 import { READINESS, domainById } from "../lib/foundryCurriculum";
 import { domainCopy } from "../lib/foundryCopy";
 import { quizPromptCopy } from "../lib/quizCopy";
-import { livingLabsForWeakDomains } from "../lib/domainLivingLabs";
+import { livingLabsForWeakDomains, specialtyElectivesForWeakDomains } from "../lib/domainLivingLabs";
 import {
   delayedReadyOrDebug,
   markDelayedComplete,
@@ -623,7 +623,34 @@ return (
                   </p>
                 </div>
               </Show>
-              <a
+              
+            <Show when={(examSummary()?.domainFail?.length ?? 0) > 0 && specialtyElectivesForWeakDomains(examSummary()?.domainFail).length > 0}>
+              <div class="mt-2 space-y-1.5" data-exam-specialty-electives data-exam-specialty-path={mode() === "path" ? "1" : "0"}>
+                <div class="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                  {t("exam.specialtyElectivesGoal", localeId())}
+                </div>
+                <Show when={mode() === "path"}>
+                  <p class="text-[10px] leading-snug text-muted-foreground" data-exam-path-specialty-blurb>
+                    {t("exam.pathSpecialtyBlurb", localeId())}
+                  </p>
+                </Show>
+                <For each={specialtyElectivesForWeakDomains(examSummary()?.domainFail)}>
+                  {(lab) => (
+                    <a
+                      class="cs-btn cs-btn--xs w-full text-center"
+                      href={`/?rebuildMission=${encodeURIComponent(lab.missionId)}`}
+                      data-exam-specialty-lab={lab.missionId}
+                      data-exam-specialty-domain={lab.domainId}
+                    >
+                      {t("exam.specialtyElectiveCta", localeId())
+                        .replace("{domain}", humanizeDomain(lab.domainId, localeId()))
+                        .replace("{lab}", lab.title)}
+                    </a>
+                  )}
+                </For>
+              </div>
+            </Show>
+<a
                 class="cs-btn cs-btn--ghost cs-btn--sm w-full text-center"
                 href="/#support"
                 data-exam-home

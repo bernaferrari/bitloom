@@ -133,6 +133,9 @@ export type MessageKey =
   | "rail.freePlayTip"
   | "exam.pathLivingLabsBlurb"
   | "exam.pathFailBlurb"
+  | "exam.pathSpecialtyBlurb"
+  | "exam.specialtyElectiveCta"
+  | "exam.specialtyElectivesGoal"
   | "exam.pathFailGoal"
   | "exam.pathPassBlurb"
   | "exam.pathPassGoal"
@@ -3526,6 +3529,9 @@ const en: Record<MessageKey, string> = {
   "exam.pathFailGoal": "Law: path fail is domain handoff — rebuild weak lamps on Living Device, then retry Gate-2 transfer.",
   "exam.pathFailBlurb": "Law: open a Living Device lab for each weak domain; CMOS/hazard/bus electives stay valid closed-tool depth before the next Gate-2 path form.",
   "exam.pathLivingLabsBlurb": "Law: Gate-2 weak domains hand off Living Device labs — Predict → Test before another timed path form.",
+  "exam.specialtyElectivesGoal": "Law: specialty electives stay closed-tool depth on Living Device — hazards, buses, Mealy, branch-predict — not a fail wall.",
+  "exam.specialtyElectiveCta": "Law: open {lab} specialty · {domain} on Living Device.",
+  "exam.pathSpecialtyBlurb": "Law: Gate-2 weak domains also unlock specialty electives on Living Device before the next timed path form.",
   "project.backHome": "Back home · Living Device lobby",
   "status.openSupportBeforeReset": "Law: read softlock help before wiping Living Device progress. Support FAQ opened — read Living Device softlock help before wiping progress.",
   "confirm.resetCertDevice": "Support FAQ is open for softlock help. Reset certification progress on this device? Saved circuits and Living Device boards stay.",
@@ -5518,6 +5524,9 @@ const ptBR: Record<MessageKey, string> = {
   "exam.pathFailGoal": "Lei: falha de caminho é handoff de domínio — reconstrua lâmpadas fracas no Dispositivo Vivo e retente a transferência Gate-2.",
   "exam.pathFailBlurb": "Lei: abra um lab no Dispositivo Vivo por domínio fraco; eletivas CMOS/hazard/barramento ficam profundidade válida de ferramenta fechada antes do próximo formulário Gate-2 de caminho.",
   "exam.pathLivingLabsBlurb": "Lei: domínios fracos Gate-2 entregam labs no Dispositivo Vivo — Prever → Testar antes de outro formulário cronometrado de caminho.",
+  "exam.specialtyElectivesGoal": "Lei: eletivas de especialidade ficam profundidade de ferramenta fechada no Dispositivo Vivo — hazards, barramentos, Mealy, branch-predict — não muro de falha.",
+  "exam.specialtyElectiveCta": "Lei: abra especialidade {lab} · {domain} no Dispositivo Vivo.",
+  "exam.pathSpecialtyBlurb": "Lei: domínios fracos Gate-2 também abrem eletivas de especialidade no Dispositivo Vivo antes do próximo formulário de caminho cronometrado.",
   "project.backHome": "Voltar ao início · lobby do Dispositivo Vivo",
   "status.openSupportBeforeReset": "Lei: leia ajuda de trava antes de apagar progresso do Dispositivo Vivo. FAQ de Suporte aberto — leia ajuda de trava do Dispositivo Vivo antes de apagar progresso.",
   "confirm.resetCertDevice": "O FAQ de Suporte está aberto para ajuda de trava/softlock. Zerar progresso de certificação neste dispositivo? Circuitos salvos e placas do Dispositivo Vivo ficam.",

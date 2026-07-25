@@ -949,6 +949,7 @@ try {
     "apps/web/src/lib/gate2TransferAchievementContract.test.ts",
     "apps/web/src/lib/gate2PathResultHandoffContract.test.ts",
     "apps/web/src/lib/gate2AchievementToastContract.test.ts",
+    "apps/web/src/lib/pathFailSpecialtyHandoffContract.test.ts",
     "apps/web/src/lib/specialtyBlueprintFreepassContract.test.ts",
     "apps/web/src/lib/storeSpecialtyElectivePitchContract.test.ts",
     "apps/web/src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",
