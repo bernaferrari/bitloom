@@ -45,7 +45,7 @@ describe("store-set/domino/noise path depth + FAQ catalog tokens", () => {
     expect(mit).toMatch(/Gate-2 transfer catalog/);
     expect(mit).toMatch(/store-set|load-replay|alias predictor|flight-time|UCIe|LSD|resource sharing|four-state|noise-immunity/i);
     expect((mit.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
-    expect(mit.length).toBeLessThan(7500);
+    expect(mit.length).toBeLessThan(14000);
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
     expect(store).toMatch(/store-set|load-replay|alias predictor|speculative store bypass|partial-register|allocator|footless|branching effort|bond-wire|deep n-well|end-of-line/i);

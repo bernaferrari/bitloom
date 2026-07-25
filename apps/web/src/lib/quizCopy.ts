@@ -4085,7 +4085,23 @@ const PT: Record<string, string> = {
   "path.glitch_power": "Glitch power no Dispositivo Vivo: como hazards reconvergentes causam transitions extras, e o que balancing ou retiming corta de desperdício dinâmico?",
   "path.async_fifo_gray": "Ponteiros gray de async FIFO no Dispositivo Vivo: por que códigos gray cruzam clock domains com segurança, e o que full/empty ainda precisa de comparações sincronizadas?",
   "path.req_ack_handshake": "Handshake req/ack no Dispositivo Vivo: como protocolos 2-phase vs 4-phase transferem dados sem clock compartilhado, e que deadlock um ack faltante causa?",
-  "path.stuck_at_fault_model": "Modelo de fault stuck-at no Dispositivo Vivo: o que abstrações sa0/sa1 cobrem em ATPG, e quais faults de delay/bridge elas perdem sistematicamente?"
+  "path.stuck_at_fault_model": "Modelo de fault stuck-at no Dispositivo Vivo: o que abstrações sa0/sa1 cobrem em ATPG, e quais faults de delay/bridge elas perdem sistematicamente?",
+  "path.precise_exception": "Exceção precisa no Dispositivo Vivo: por que instruções mais antigas devem parecer totalmente completas e as mais novas de modo algum, e como o commit do ROB impõe essa ilusão?",
+  "path.imprecise_exception": "Exceção imprecisa no Dispositivo Vivo: quando a máquina reporta fault sem um único PC de restart, e o que a recuperação em software fica mais difícil?",
+  "path.interrupt_latency": "Latência de interrupt no Dispositivo Vivo: quantos ciclos passam do assert até a primeira instrução do handler, e quais drains de pipeline ou stalls de scoreboard dominam?",
+  "path.plic_vector_interrupt": "Interrupt PLIC / vetorado no Dispositivo Vivo: como um controller de plataforma prioriza fontes, e o que uma base+cause vetorada compra vs um único entry point?",
+  "path.page_walk_levels": "Níveis de page-walk no Dispositivo Vivo: como page tables multi-nível trocam memória por latência de walk, e o que um TLB miss ainda paga antes do acesso aos dados?",
+  "path.asid_global_pte": "ASID / PTE global no Dispositivo Vivo: como address-space IDs evitam flush completo de TLB no context switch, e quando um mapping global ainda fica residente?",
+  "path.iommu_device_walk": "Walk de device IOMMU no Dispositivo Vivo: por que masters DMA precisam de endereços traduzidos, e o que um device unbound ainda pode corromper sem isolamento IOMMU?",
+  "path.mesi_protocol_states": "Estados do protocolo MESI no Dispositivo Vivo: o que Modified/Exclusive/Shared/Invalid cada um permite para reads e writes, e qual transição precisa de bus upgrade?",
+  "path.false_sharing_line": "False sharing no Dispositivo Vivo: como variáveis não relacionadas numa cache line quicam ownership, e o que padding ou layout corrige no ping-pong?",
+  "path.memory_model_rvwmo": "Modelo de memória RVWMO / TSO no Dispositivo Vivo: quais reorderings load/store são permitidos, e quando fence ou release/acquire é exigido para correção?",
+  "path.lr_sc_reservation": "Reservação LR/SC no Dispositivo Vivo: como um load-reserved arma um watch numa line, e o que falha de store-conditional significa para progresso lock-free?",
+  "path.aba_problem": "Problema ABA no Dispositivo Vivo: como um valor muda A→B→A sob um CAS, e por que tagged pointers ou hazard pointers derrotam o false success?",
+  "path.watchdog_timeout": "Timeout de watchdog no Dispositivo Vivo: como um timer de hardware força recovery se o software para de petting, e que paths de interrupt stuck ele ainda não corrige sozinho?",
+  "path.por_brownout": "POR / brownout no Dispositivo Vivo: por que power-on reset e detectores de brownout seguram a lógica até os rails serem válidos, e como fica boot metastable sem eles?",
+  "path.shannon_expansion_cover": "Cover de expansão de Shannon no Dispositivo Vivo: como f = x·fx + x'·fx' monta uma decision tree, e quando compartilhar cofatores isomorfos comprime o BDD?",
+  "path.lockstep_compare": "Compare lockstep no Dispositivo Vivo: como dual cores executam o mesmo stream e um comparator pega divergência, e que faults common-mode ainda escapam?"
 };
 
 export function quizPromptCopy(
