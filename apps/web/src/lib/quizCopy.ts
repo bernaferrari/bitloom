@@ -4213,7 +4213,23 @@ const PT: Record<string, string> = {
   "path.antenna_diode_cdm": "Diodo antenna / CDM no Dispositivo Vivo: como diodos drenam carga de plasma durante a fab, e que eventos do modelo charged-device ainda ameaçam packages?",
   "path.hbm_mm_esd": "Modelos ESD HBM / MM no Dispositivo Vivo: como pulses human-body vs machine-model diferem, e que estratégia de clamp ainda cobre ambos?",
   "path.spef_rc_ir_drop": "SPEF / RC / IR drop no Dispositivo Vivo: como parasitics extraídos alimentam STA e análise de rail, e o que IR estático vs dinâmico ainda distingue?",
-  "path.em_signoff_black_wire": "Signoff EM / black-wire no Dispositivo Vivo: quando signoff de signal EM bloqueia tapeout, e que exceções black-wire ainda precisam de review explícito do owner?"
+  "path.em_signoff_black_wire": "Signoff EM / black-wire no Dispositivo Vivo: quando signoff de signal EM bloqueia tapeout, e que exceções black-wire ainda precisam de review explícito do owner?",
+  "path.at_speed_loc_los": "At-speed LOC/LOS no Dispositivo Vivo: como launch-on-capture vs launch-on-shift temporizam transitions, e o que OCC ainda fornece on-chip?",
+  "path.stuck_open_ndetect": "Stuck-open / N-detect no Dispositivo Vivo: por que opens CMOS precisam de testes de dois vetores, e o que N-detect ainda melhora sobre single detect?",
+  "path.ijtag_sib_pdl": "IJTAG SIB / PDL no Dispositivo Vivo: como segment insertion bits montam uma rede on-chip, e o que PDL procedural ainda descreve para instruments?",
+  "path.analog_boundary_loopback": "Analog boundary / loopback MS no Dispositivo Vivo: como ABMs acessam pinos analógicos digitalmente, e o que loopback ADC/DAC ainda prova sem ATE completo?",
+  "path.internal_bert_eye": "BERT interno / eye scan no Dispositivo Vivo: como checkers PRBS on-die medem BER enquanto varrem o eye, e o que JTOL ainda caracteriza?",
+  "path.ctle_ffe_tune": "Tune CTLE/FFE no Dispositivo Vivo: como presets de CTLE de RX e FFE de TX abrem eyes PAM4, e o que adaptation ainda rastreia de drift do canal?",
+  "path.ssc_jitter_bathtub": "SSC / jitter bathtub no Dispositivo Vivo: como spread-spectrum corta o pico de EMI, e o que PJ/DJ/RJ ainda separam numa curva bathtub?",
+  "path.pcs_pma_an_lt": "PCS/PMA AN/LT no Dispositivo Vivo: qual sublayer dono de coding vs analógico, e o que auto-negotiation mais link training ainda assenta antes do tráfego?",
+  "path.cxl_io_mem": "CXL.io / CXL.mem no Dispositivo Vivo: como semantics io diferem de flits de protocolo memory, e o que coherency ainda opcional em devices type-3?",
+  "path.mesh_home_agent": "Mesh stop / home agent no Dispositivo Vivo: como caching agents e home agents dividem ownership de snoop num mesh, e o que SF ainda filtra?",
+  "path.directory_full_map": "Directory full-map no Dispositivo Vivo: como presence bits rastreiam sharers sem broadcast, e o que directories limitados ainda aproximam sob pressão?",
+  "path.power_switch_header": "Header de power-switch no Dispositivo Vivo: como headers em daisy-chain limitam inrush num bloco, e o que a contagem daisy ainda troca de wake latency?",
+  "path.level_shifter_iso": "Level-shifter / célula ISO no Dispositivo Vivo: quando cruzar domínios de voltage precisa de LS vs isolation clamp, e o que float durante power-down ainda arrisca?",
+  "path.retention_save_restore": "Retention save/restore no Dispositivo Vivo: como flops balloon/clone guardam estado no power-gate, e que sequência de software ainda envolve isolation?",
+  "path.cover_property_hole": "Cover property / hole no Dispositivo Vivo: como diretivas cover provam que um cenário é reachable, e o que coverage holes ainda significam para completeza de verificação?",
+  "path.occ_pll_bypass_test": "OCC / teste PLL bypass no Dispositivo Vivo: como on-chip clock controllers lançam padrões at-speed, e o que bypass ainda faz quando o PLL funcional está unlocked?"
 };
 
 export function quizPromptCopy(

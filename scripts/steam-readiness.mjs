@@ -991,6 +991,7 @@ try {
     "apps/web/src/lib/dftReliabilityStrangerPathContract.test.ts",
     "apps/web/src/lib/securityPowerFormalPathContract.test.ts",
     "apps/web/src/lib/jtagDftSignoffPathContract.test.ts",
+    "apps/web/src/lib/serdesLinkTestPathContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",
