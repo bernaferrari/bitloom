@@ -9,7 +9,9 @@ describe("EN stage opens toast lists unlock titles; spine mentions Gate-2", () =
   it("toast.stageOpens is English on en locale; stageClearEvent titles non-empty; hierarchy FAQ Transfer complete", () => {
     const opensEn = t("toast.stageOpens", "en");
     const opensPt = t("toast.stageOpens", "pt-BR");
-    expect(opensEn).toMatch(/^ · opens \{list\} on Living Device$/);
+    expect(opensEn).toMatch(/^Law:/);
+    expect(opensEn).toMatch(/opens \{list\} on Living Device/i);
+    expect(opensEn).toMatch(/Support FAQ/);
     expect(opensEn).not.toMatch(/abre/);
     expect(opensPt).toMatch(/abre \{list\}|Dispositivo Vivo/);
 

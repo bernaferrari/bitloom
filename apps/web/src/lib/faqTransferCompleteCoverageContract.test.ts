@@ -35,7 +35,8 @@ describe("Support FAQ Transfer complete coverage + EN stage opens", () => {
       expect(en.length, id).toBeGreaterThan(400);
     }
 
-    expect(t("toast.stageOpens", "en")).toMatch(/^ · opens \{list\} on Living Device$/);
+    expect(t("toast.stageOpens", "en")).toMatch(/^Law:/);
+    expect(t("toast.stageOpens", "en")).toMatch(/opens \{list\} on Living Device/i);
     expect(t("toast.stageOpens", "en")).not.toMatch(/abre/);
     expect(t("toast.stageClearedNext", "en")).toMatch(/\{opens\}/);
     expect(t("toast.stageClearedSpine", "en")).toMatch(/Gate-2/);

@@ -51,6 +51,7 @@ describe("arith/coherence path depth + stageOpens Law toast", () => {
 
     const opens = t("toast.stageOpens", "en");
     expect(opens).toMatch(/^Law:/);
+    expect(opens).toMatch(/opens \{list\} on Living Device/i);
     expect(opens).toMatch(/Living Device/);
     expect(t("toast.stageOpens", "pt-BR")).toMatch(/^Law:/);
 
