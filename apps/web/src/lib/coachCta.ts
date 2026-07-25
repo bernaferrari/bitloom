@@ -248,6 +248,13 @@ const EN: Record<string, string> = {
   "sf.branch-eq": "Build BEQ take · Living Device",
   "sf.mux41": "Build 4:1 mux · Living Device",
   "sf.nand3": "Build NAND3 · Living Device",
+  "sf.comp2": "Build 1-bit comparator · Living Device",
+  "sf.nor3": "Build NOR3 · Living Device",
+  "sf.pop2": "Build popcount2 · Living Device",
+  "sf.skid": "Build skid buffer · Living Device",
+  "sf.credit": "Build credit GO · Living Device",
+  "sf.gray-sync": "Build Gray pointer sync · Living Device",
+  "sf.prio3": "Build 3-way priority arb · Living Device",
 
 };
 
@@ -498,6 +505,13 @@ const PT: Record<string, string> = {
   "sf.branch-eq": "Monte TAKE de BEQ · Dispositivo Vivo",
   "sf.mux41": "Monte mux 4:1 · Dispositivo Vivo",
   "sf.nand3": "Monte NAND3 · Dispositivo Vivo",
+  "sf.comp2": "Monte comparador 1 bit · Dispositivo Vivo",
+  "sf.nor3": "Monte NOR3 · Dispositivo Vivo",
+  "sf.pop2": "Monte popcount2 · Dispositivo Vivo",
+  "sf.skid": "Monte skid buffer · Dispositivo Vivo",
+  "sf.credit": "Monte GO de credito · Dispositivo Vivo",
+  "sf.gray-sync": "Monte sync de ponteiro Gray · Dispositivo Vivo",
+  "sf.prio3": "Monte arbiter prioridade 3 vias · Dispositivo Vivo",
 
 };
 
@@ -765,6 +779,13 @@ const TITLE_EN: Record<string, string> = {
   "sf.branch-eq": "BEQ take gate",
   "sf.mux41": "4:1 mux tree",
   "sf.nand3": "3-input NAND",
+  "sf.comp2": "1-bit comparator",
+  "sf.nor3": "3-input NOR",
+  "sf.pop2": "2-bit popcount",
+  "sf.skid": "Skid buffer ready",
+  "sf.credit": "Credit-based go",
+  "sf.gray-sync": "Gray pointer sync",
+  "sf.prio3": "3-way priority arbiter",
 
 };
 
@@ -1015,6 +1036,13 @@ const TITLE_PT: Record<string, string> = {
   "sf.branch-eq": "Gate TAKE de BEQ",
   "sf.mux41": "Arvore mux 4:1",
   "sf.nand3": "NAND de 3 entradas",
+  "sf.comp2": "Comparador 1 bit",
+  "sf.nor3": "NOR de 3 entradas",
+  "sf.pop2": "Popcount de 2 bits",
+  "sf.skid": "Skid buffer ready",
+  "sf.credit": "GO baseado em credito",
+  "sf.gray-sync": "Sync de ponteiro Gray",
+  "sf.prio3": "Arbiter prioridade 3 vias",
 
 };
 

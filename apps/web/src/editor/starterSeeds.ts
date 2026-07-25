@@ -1631,6 +1631,101 @@ if (kind === "rv32i-core") {
     return;
   }
 
+
+  if (kind === "comp2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 140 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 240 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 140 }, { label: "GT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 260 }, { label: "EQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Comparator — GT=A∧¬B, EQ=¬(A⊕B) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "nor3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 240 }, { label: "B" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 320 }, { label: "C" });
+    placeComponent(binding, "C-LED", { x: 640, y: 220 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("NOR3 — Y=¬(A∨B∨C) wide gate · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-NOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pop2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 140 }, { label: "S0" });
+    placeComponent(binding, "C-LED", { x: 640, y: 280 }, { label: "S1" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Popcount2 — S1S0 = A+B as 2-bit sum · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "skid") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "V_I" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 220 }, { label: "R_O" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 300 }, { label: "FULL" });
+    placeComponent(binding, "C-LED", { x: 660, y: 140 }, { label: "R_I" });
+    placeComponent(binding, "C-LED", { x: 660, y: 280 }, { label: "V_O" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Skid buffer — accept when !FULL; present when FULL∨V_I · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "credit") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NZ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Credit go — GO=REQ∧NZ when credits remain · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "gray-sync") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 140 }, { label: "G0" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 220 }, { label: "G1" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 300 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 660, y: 160 }, { label: "S0" });
+    placeComponent(binding, "C-LED", { x: 660, y: 280 }, { label: "S1" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Gray sync — 2-FF sample of Gray ptr bits · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-REGISTER");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "prio3") {
+    placeComponent(binding, "C-INPUT", { x: 100, y: 120 }, { label: "R0" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 220 }, { label: "R1" });
+    placeComponent(binding, "C-INPUT", { x: 100, y: 320 }, { label: "R2" });
+    placeComponent(binding, "C-LED", { x: 680, y: 120 }, { label: "G0" });
+    placeComponent(binding, "C-LED", { x: 680, y: 220 }, { label: "G1" });
+    placeComponent(binding, "C-LED", { x: 680, y: 320 }, { label: "G2" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Prio3 — G0=R0, G1=R1∧¬R0, G2=R2∧¬R0∧¬R1 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (kind === "nand3") {
     placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
     placeComponent(binding, "C-INPUT", { x: 120, y: 240 }, { label: "B" });

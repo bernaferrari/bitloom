@@ -362,7 +362,14 @@ const PT: Record<string, string> = {
   "Stack ptr — PUSH? SP-1 : SP+1 (2-bit wrap toy) · Living Device": "Stack ptr — PUSH? SP-1 : SP+1 (toy 2 bits com wrap) · Dispositivo Vivo",
   "Branch EQ — TAKE=BEQ∧EQ redirects PC · Living Device": "Branch EQ — TAKE=BEQ∧EQ redireciona PC · Dispositivo Vivo",
   "MUX4 — tree of 2:1 muxes selects D0..D3 by S1S0 · Living Device": "MUX4 — arvore de mux 2:1 seleciona D0..D3 por S1S0 · Dispositivo Vivo",
-  "NAND3 — Y=¬(A∧B∧C) wide gate · Living Device": "NAND3 — Y=¬(A∧B∧C) gate larga · Dispositivo Vivo"
+  "NAND3 — Y=¬(A∧B∧C) wide gate · Living Device": "NAND3 — Y=¬(A∧B∧C) gate larga · Dispositivo Vivo",
+  "Comparator — GT=A∧¬B, EQ=¬(A⊕B) · Living Device": "Comparador — GT=A∧¬B, EQ=¬(A⊕B) · Dispositivo Vivo",
+  "NOR3 — Y=¬(A∨B∨C) wide gate · Living Device": "NOR3 — Y=¬(A∨B∨C) gate larga · Dispositivo Vivo",
+  "Popcount2 — S1S0 = A+B as 2-bit sum · Living Device": "Popcount2 — S1S0 = A+B como soma 2 bits · Dispositivo Vivo",
+  "Skid buffer — accept when !FULL; present when FULL∨V_I · Living Device": "Skid buffer — aceite quando !FULL; apresente quando FULL∨V_I · Dispositivo Vivo",
+  "Credit go — GO=REQ∧NZ when credits remain · Living Device": "Credit go — GO=REQ∧NZ quando restam creditos · Dispositivo Vivo",
+  "Gray sync — 2-FF sample of Gray ptr bits · Living Device": "Gray sync — amostra 2-FF dos bits do ptr Gray · Dispositivo Vivo",
+  "Prio3 — G0=R0, G1=R1∧¬R0, G2=R2∧¬R0∧¬R1 · Living Device": "Prio3 — G0=R0, G1=R1∧¬R0, G2=R2∧¬R0∧¬R1 · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

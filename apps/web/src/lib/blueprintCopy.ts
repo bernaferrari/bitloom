@@ -261,6 +261,14 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.branch-eq": {"prompt": "BEQ: o que EQ significa, por que AND com opcode BEQ, e como TAKE ainda dirige o mux de PC no Dispositivo Vivo?", "hint": "TAKE = EQ AND BEQ · Dispositivo Vivo."},
   "sf.mux41": {"prompt": "MUX4: quantos mux 2:1, qual bit de select e a raiz, e onde ALUs ainda fazem mux de resultados no Dispositivo Vivo?", "hint": "Dois niveis de mux 2:1 em S0 depois S1 · Dispositivo Vivo."},
   "sf.nand3": {"prompt": "NAND3: quando Y e low, como montar com NAND2, e por que NANDs largas ainda atrasam stacks CMOS no Dispositivo Vivo?", "hint": "Y low so quando A=B=C=1 · Dispositivo Vivo."},
+  "sf.comp2": {"prompt": "Compare 1 bit: escreva GT e EQ, como magnitude multi-bit ainda encadeia, e onde ALUs ainda emitem flags no Dispositivo Vivo?", "hint": "EQ e XNOR; GT e A AND NOT B · Dispositivo Vivo."},
+  "sf.nor3": {"prompt": "NOR3: quando Y e high, dual De Morgan de NAND3, e por que NORs largas ainda atrasam stacks de pull-up no Dispositivo Vivo?", "hint": "Y high so quando A=B=C=0 · Dispositivo Vivo."},
+  "sf.pop2": {"prompt": "Popcount2: por que isso e half-adder, como arvores ainda somam palavras largas, e onde ALUs ainda usam population count no Dispositivo Vivo?", "hint": "Half-adder: XOR + AND · Dispositivo Vivo."},
+  "sf.skid": {"prompt": "Skid buffer: quando upstream pode fire, o que FULL significa, e por que pipes ainda precisam de elasticidade sob backpressure no Dispositivo Vivo?", "hint": "R_I = NOT FULL; V_O = FULL OR V_I · Dispositivo Vivo."},
+  "sf.credit": {"prompt": "Creditos: o que NZ significa, quando GO pode fire, e por que devolucao de credito ainda evita overflow de buffer no Dispositivo Vivo?", "hint": "GO = NZ AND REQ · Dispositivo Vivo."},
+  "sf.gray-sync": {"prompt": "Gray sync: por que Gray antes de CDC, o que 2-FF faz por bit, e por que ponteiros binarios ainda glitcham FIFOs async no Dispositivo Vivo?", "hint": "Dois registradores amostram G0/G1 · Dispositivo Vivo."},
+  "sf.prio3": {"prompt": "Prio3: escreva as tres equacoes de grant, prove one-hot, e quando RR ainda ganha de prioridade fixa no Dispositivo Vivo?", "hint": "Mascare prioridade baixa com NOT dos requests altos · Dispositivo Vivo."},
+
 
 
 

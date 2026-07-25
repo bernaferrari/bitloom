@@ -6454,7 +6454,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.tag_valid",
     prompt: "Tag+valid on Living Device: HIT=EQ∧V. Name cold-line behavior after power-on.",
@@ -6462,7 +6462,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.dirty_bit",
     prompt: "Dirty bit on Living Device: set on store hit. Name writeback vs clean miss.",
@@ -6470,7 +6470,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.wbuf_fire",
     prompt: "Write-buffer stall on Living Device: STALL=ST∧FULL. Name pipe/DRAM decoupling.",
@@ -6478,7 +6478,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.stack_ptr",
     prompt: "Stack pointer on Living Device: PUSH moves SP which way? Name ABI growth.",
@@ -6486,7 +6486,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.branch_eq",
     prompt: "BEQ take on Living Device: TAKE=BEQ∧EQ. Name PC redirect control.",
@@ -6494,7 +6494,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.mux41",
     prompt: "MUX4 on Living Device: 2:1 tree by S1S0. Name log select growth.",
@@ -6502,11 +6502,67 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.nand3",
     prompt: "NAND3 on Living Device: Y=¬(A∧B∧C). Name wide-gate CMOS stack cost.",
     keyPhrases: ["nand3", "wide", "series", "and", "not", "stack", "all ones"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.comp2",
+    prompt: "Comparator on Living Device: GT=A∧¬B, EQ=¬(A⊕B). Name multi-bit flag chain.",
+    keyPhrases: ["compare", "gt", "eq", "xor", "magnitude", "flag", "alu"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.nor3",
+    prompt: "NOR3 on Living Device: Y=¬(A∨B∨C). Name all-zero detect dual of NAND3.",
+    keyPhrases: ["nor3", "wide", "or", "not", "de morgan", "zero", "stack"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.pop2",
+    prompt: "Popcount2 on Living Device: half-adder sums ones. Name XOR/AND roles.",
+    keyPhrases: ["popcount", "half adder", "xor", "and", "sum", "ones", "carry"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.skid",
+    prompt: "Skid buffer on Living Device: R_I=¬FULL, V_O=FULL∨V_I. Name elasticity under stall.",
+    keyPhrases: ["skid", "elastic", "full", "ready", "valid", "backpressure", "buffer"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.credit",
+    prompt: "Credits on Living Device: GO=REQ∧NZ. Name overflow prevention via return.",
+    keyPhrases: ["credit", "nz", "go", "req", "overflow", "noc", "return"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.gray_sync",
+    prompt: "Gray sync on Living Device: 2-FF sample Gray ptr. Name binary CDC failure mode.",
+    keyPhrases: ["gray", "sync", "cdc", "fifo", "2-ff", "pointer", "metastability"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.prio3",
+    prompt: "Prio3 on Living Device: cascade grants one-hot. Name starvation vs RR.",
+    keyPhrases: ["priority", "grant", "one-hot", "request", "cascade", "starve", "arbiter"],
     minPhrases: 3,
     difficulty: 2,
   }

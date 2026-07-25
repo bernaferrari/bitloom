@@ -3942,7 +3942,14 @@ const PT: Record<string, string> = {
   "path.stack_ptr": "Stack pointer no Dispositivo Vivo: PUSH move SP para que lado? Nomeie crescimento ABI.",
   "path.branch_eq": "TAKE de BEQ no Dispositivo Vivo: TAKE=BEQ∧EQ. Nomeie controle de redirect de PC.",
   "path.mux41": "MUX4 no Dispositivo Vivo: arvore 2:1 por S1S0. Nomeie crescimento log do select.",
-  "path.nand3": "NAND3 no Dispositivo Vivo: Y=¬(A∧B∧C). Nomeie custo de stack CMOS de gate larga."
+  "path.nand3": "NAND3 no Dispositivo Vivo: Y=¬(A∧B∧C). Nomeie custo de stack CMOS de gate larga.",
+  "path.comp2": "Comparador no Dispositivo Vivo: GT=A∧¬B, EQ=¬(A⊕B). Nomeie cadeia de flags multi-bit.",
+  "path.nor3": "NOR3 no Dispositivo Vivo: Y=¬(A∨B∨C). Nomeie dual all-zero de NAND3.",
+  "path.pop2": "Popcount2 no Dispositivo Vivo: half-adder soma uns. Nomeie papeis de XOR/AND.",
+  "path.skid": "Skid buffer no Dispositivo Vivo: R_I=¬FULL, V_O=FULL∨V_I. Nomeie elasticidade sob stall.",
+  "path.credit": "Creditos no Dispositivo Vivo: GO=REQ∧NZ. Nomeie prevencao de overflow via retorno.",
+  "path.gray_sync": "Gray sync no Dispositivo Vivo: amostra 2-FF do ptr Gray. Nomeie falha CDC binaria.",
+  "path.prio3": "Prio3 no Dispositivo Vivo: grants em cascata one-hot. Nomeie starvation vs RR."
 };
 
 

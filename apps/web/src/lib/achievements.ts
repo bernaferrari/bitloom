@@ -569,6 +569,18 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["mux_master"];
     case "sf.nand3":
       return ["both_agree"];
+
+    case "sf.comp2":
+    case "sf.pop2":
+      return ["both_agree"];
+    case "sf.nor3":
+      return ["both_agree"];
+    case "sf.skid":
+    case "sf.credit":
+    case "sf.prio3":
+      return ["handshake_pro"];
+    case "sf.gray-sync":
+      return ["gray_walker"];
 default:
       return [];
   }

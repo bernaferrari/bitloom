@@ -2428,5 +2428,76 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.comp2") {
+    return {
+      title: "1-bit comparator",
+      missionId,
+      goal: "EQ is XNOR; GT is A AND NOT B",
+      place: "Order and equality lamps · Living Device",
+      truth: "ALU flags cousin · Living Device",
+      blurb: "Law: Compare flags — order and equality on Living Device.",
+    };
+  }
+  if (missionId === "sf.nor3") {
+    return {
+      title: "3-input NOR",
+      missionId,
+      goal: "Y high only when A=B=C=0",
+      place: "Wide gate · Living Device",
+      truth: "De Morgan dual of NAND3 · Living Device",
+      blurb: "Law: Wide NOR — all-zero detect cousin on Living Device.",
+    };
+  }
+  if (missionId === "sf.pop2") {
+    return {
+      title: "2-bit popcount",
+      missionId,
+      goal: "Half-adder: XOR + AND",
+      place: "Ones become binary weight · Living Device",
+      truth: "Popcount trees widen · Living Device",
+      blurb: "Law: Popcount — ones become a binary weight on Living Device.",
+    };
+  }
+  if (missionId === "sf.skid") {
+    return {
+      title: "Skid buffer ready",
+      missionId,
+      goal: "R_I = NOT FULL; V_O = FULL OR V_I",
+      place: "One-slot elasticity · Living Device",
+      truth: "Absorb downstream stall · Living Device",
+      blurb: "Law: Skid — one-slot elasticity on Living Device.",
+    };
+  }
+  if (missionId === "sf.credit") {
+    return {
+      title: "Credit-based go",
+      missionId,
+      goal: "GO = NZ AND REQ",
+      place: "Permission tokens · Living Device",
+      truth: "Return credits to avoid overflow · Living Device",
+      blurb: "Law: Credits — permission tokens on Living Device.",
+    };
+  }
+  if (missionId === "sf.gray-sync") {
+    return {
+      title: "Gray pointer sync",
+      missionId,
+      goal: "Two registers sample G0/G1",
+      place: "One-bit changes cross domains · Living Device",
+      truth: "Binary pointers glitch CDC · Living Device",
+      blurb: "Law: Gray CDC — one-bit changes cross domains on Living Device.",
+    };
+  }
+  if (missionId === "sf.prio3") {
+    return {
+      title: "3-way priority arbiter",
+      missionId,
+      goal: "Mask lower priority with NOT of higher requests",
+      place: "One-hot grants · Living Device",
+      truth: "Higher index yields · Living Device",
+      blurb: "Law: Fixed prio cascade — higher index yields on Living Device.",
+    };
+  }
+
   return null;
 }

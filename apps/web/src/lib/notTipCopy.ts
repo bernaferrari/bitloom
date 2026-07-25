@@ -1744,6 +1744,56 @@ const PT: Record<string, TipFields> = {
     truth: "Stacks CMOS mais altas · Dispositivo Vivo",
     blurb: "Lei: NAND larga — mais entradas, stacks mais altas no Dispositivo Vivo.",
   },
+  "sf.comp2": {
+    title: "Comparador 1 bit",
+    goal: "EQ e XNOR; GT e A AND NOT B",
+    place: "Lampadas de ordem e igualdade · Dispositivo Vivo",
+    truth: "Primo das flags da ALU · Dispositivo Vivo",
+    blurb: "Lei: flags de compare — ordem e igualdade no Dispositivo Vivo.",
+  },
+  "sf.nor3": {
+    title: "NOR de 3 entradas",
+    goal: "Y high so quando A=B=C=0",
+    place: "Gate larga · Dispositivo Vivo",
+    truth: "Dual De Morgan de NAND3 · Dispositivo Vivo",
+    blurb: "Lei: NOR larga — prima do detect all-zero no Dispositivo Vivo.",
+  },
+  "sf.pop2": {
+    title: "Popcount de 2 bits",
+    goal: "Half-adder: XOR + AND",
+    place: "Uns viram peso binario · Dispositivo Vivo",
+    truth: "Arvores de popcount alargam · Dispositivo Vivo",
+    blurb: "Lei: popcount — uns viram peso binario no Dispositivo Vivo.",
+  },
+  "sf.skid": {
+    title: "Skid buffer ready",
+    goal: "R_I = NOT FULL; V_O = FULL OR V_I",
+    place: "Elasticidade de um slot · Dispositivo Vivo",
+    truth: "Absorve stall downstream · Dispositivo Vivo",
+    blurb: "Lei: skid — elasticidade de um slot no Dispositivo Vivo.",
+  },
+  "sf.credit": {
+    title: "GO baseado em credito",
+    goal: "GO = NZ AND REQ",
+    place: "Tokens de permissao · Dispositivo Vivo",
+    truth: "Devolva creditos para evitar overflow · Dispositivo Vivo",
+    blurb: "Lei: creditos — tokens de permissao no Dispositivo Vivo.",
+  },
+  "sf.gray-sync": {
+    title: "Sync de ponteiro Gray",
+    goal: "Dois registradores amostram G0/G1",
+    place: "Mudancas de 1 bit cruzam dominios · Dispositivo Vivo",
+    truth: "Ponteiros binarios glitcham CDC · Dispositivo Vivo",
+    blurb: "Lei: Gray CDC — mudancas de 1 bit cruzam dominios no Dispositivo Vivo.",
+  },
+  "sf.prio3": {
+    title: "Arbiter prioridade 3 vias",
+    goal: "Mascare prioridade baixa com NOT dos requests altos",
+    place: "Grants one-hot · Dispositivo Vivo",
+    truth: "Indice alto cede · Dispositivo Vivo",
+    blurb: "Lei: cascata de prio fixa — indice alto cede no Dispositivo Vivo.",
+  },
+
 
 
 
