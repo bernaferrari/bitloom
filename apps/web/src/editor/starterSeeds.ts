@@ -4889,6 +4889,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "eye-m") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OPEN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MASK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Eye mask — OK=OPEN∧MASK eye clears the mask · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "isi") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PREV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CUR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ISI" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ISI — ISI=PREV∧CUR prior symbol spills into current · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ring") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EDGE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RING" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Ringing — RING=EDGE∧LC edge excites LC ring · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "over") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FAST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "Z" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Overshoot — OS=FAST∧Z fast edge overshoots rail · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ber") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SNR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EYE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BER — OK=SNR∧EYE link meets bit-error budget · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pjit") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DATA" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EDGE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PJ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PJIT — PJ=DATA∧EDGE data-dependent edge jitter · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "xtalk") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AGG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "COUP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "XT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Xtalk — XT=AGG∧COUP aggressor couples into victim · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sso") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "N" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "L" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BOUNCE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SSO — BOUNCE=N∧L many drivers bounce ground · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

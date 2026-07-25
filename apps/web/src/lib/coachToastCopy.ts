@@ -764,7 +764,15 @@ const PT: Record<string, string> = {
   "Wake bus — WAKE=TAG∧COMP complete broadcasts wake · Living Device": "Wake bus — WAKE=TAG∧COMP complete faz broadcast de wake · Dispositivo Vivo",
   "Age select — ISS=RDY∧OLD oldest ready issues · Living Device": "Age select — ISS=RDY∧OLD ready mais velho emite · Dispositivo Vivo",
   "Br free — FREE=MISP∧SNAP mispredict restores freelist · Living Device": "Br free — FREE=MISP∧SNAP mispredict restaura freelist · Dispositivo Vivo",
-  "ALU port1 — ISS=RDY∧P1 second ALU port issues · Living Device": "ALU port1 — ISS=RDY∧P1 segunda porta ALU emite · Dispositivo Vivo"
+  "ALU port1 — ISS=RDY∧P1 second ALU port issues · Living Device": "ALU port1 — ISS=RDY∧P1 segunda porta ALU emite · Dispositivo Vivo",
+  "Eye mask — OK=OPEN∧MASK eye clears the mask · Living Device": "Eye mask — OK=OPEN∧MASK eye limpa a mascara · Dispositivo Vivo",
+  "ISI — ISI=PREV∧CUR prior symbol spills into current · Living Device": "ISI — ISI=PREV∧CUR simbolo previo derrama no atual · Dispositivo Vivo",
+  "Ringing — RING=EDGE∧LC edge excites LC ring · Living Device": "Ringing — RING=EDGE∧LC borda excita ring LC · Dispositivo Vivo",
+  "Overshoot — OS=FAST∧Z fast edge overshoots rail · Living Device": "Overshoot — OS=FAST∧Z borda rapida overshoota rail · Dispositivo Vivo",
+  "BER — OK=SNR∧EYE link meets bit-error budget · Living Device": "BER — OK=SNR∧EYE link atende budget de bit-error · Dispositivo Vivo",
+  "PJIT — PJ=DATA∧EDGE data-dependent edge jitter · Living Device": "PJIT — PJ=DATA∧EDGE jitter de borda dependente de data · Dispositivo Vivo",
+  "Xtalk — XT=AGG∧COUP aggressor couples into victim · Living Device": "Xtalk — XT=AGG∧COUP aggressor acopla na victim · Dispositivo Vivo",
+  "SSO — BOUNCE=N∧L many drivers bounce ground · Living Device": "SSO — BOUNCE=N∧L muitos drivers bounceiam ground · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

@@ -649,6 +649,14 @@ const EN: Record<string, string> = {
   "sf.sel-age": "Build oldest-ready issue select · Living Device",
   "sf.br-free": "Build mispredict freelist restore · Living Device",
   "sf.alu-p1": "Build second ALU port issue · Living Device",
+  "sf.eye-m": "Build eye diagram mask · Living Device",
+  "sf.isi": "Build inter-symbol interference · Living Device",
+  "sf.ring": "Build LC edge ringing · Living Device",
+  "sf.over": "Build edge overshoot · Living Device",
+  "sf.ber": "Build bit-error rate budget · Living Device",
+  "sf.pjit": "Build pattern-dependent jitter · Living Device",
+  "sf.xtalk": "Build aggressor crosstalk · Living Device",
+  "sf.sso": "Build simultaneous switching bounce · Living Device",
 
 };
 
@@ -1300,6 +1308,14 @@ const PT: Record<string, string> = {
   "sf.sel-age": "Monte select de issue oldest-ready · Dispositivo Vivo",
   "sf.br-free": "Monte restore de freelist no mispredict · Dispositivo Vivo",
   "sf.alu-p1": "Monte issue na segunda porta ALU · Dispositivo Vivo",
+  "sf.eye-m": "Monte mascara de eye diagram · Dispositivo Vivo",
+  "sf.isi": "Monte interferencia inter-simbolo · Dispositivo Vivo",
+  "sf.ring": "Monte ringing LC na borda · Dispositivo Vivo",
+  "sf.over": "Monte overshoot de borda · Dispositivo Vivo",
+  "sf.ber": "Monte budget de bit-error rate · Dispositivo Vivo",
+  "sf.pjit": "Monte jitter dependente de padrao · Dispositivo Vivo",
+  "sf.xtalk": "Monte crosstalk de aggressor · Dispositivo Vivo",
+  "sf.sso": "Monte bounce de switching simultaneo · Dispositivo Vivo",
 
 };
 
@@ -1968,6 +1984,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.sel-age": "Oldest-ready issue select",
   "sf.br-free": "Mispredict freelist restore",
   "sf.alu-p1": "Second ALU port issue",
+  "sf.eye-m": "Eye diagram mask pass",
+  "sf.isi": "Inter-symbol interference",
+  "sf.ring": "LC edge ringing",
+  "sf.over": "Edge overshoot rail",
+  "sf.ber": "Bit-error rate budget",
+  "sf.pjit": "Pattern-dependent jitter",
+  "sf.xtalk": "Aggressor crosstalk couple",
+  "sf.sso": "Simultaneous switching bounce",
 
 };
 
@@ -2619,6 +2643,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.sel-age": "Select de issue oldest-ready",
   "sf.br-free": "Restore de freelist no mispredict",
   "sf.alu-p1": "Issue na segunda porta ALU",
+  "sf.eye-m": "Pass de mascara de eye",
+  "sf.isi": "Interferencia inter-simbolo",
+  "sf.ring": "Ringing LC na borda",
+  "sf.over": "Overshoot de borda no rail",
+  "sf.ber": "Budget de bit-error rate",
+  "sf.pjit": "Jitter dependente de padrao",
+  "sf.xtalk": "Crosstalk de aggressor",
+  "sf.sso": "Bounce de switching simultaneo",
 
 };
 

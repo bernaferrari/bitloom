@@ -6490,5 +6490,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.eye-m") {
+    return {
+      title: "Eye diagram mask pass",
+      missionId,
+      goal: "OK = OPEN AND MASK",
+      place: "Open eye must clear the mask · Living Device",
+      truth: "Jitter still closes the eye · Living Device",
+      blurb: "Law: Eye mask — open eye must clear the mask on Living Device.",
+    };
+  }
+  if (missionId === "sf.isi") {
+    return {
+      title: "Inter-symbol interference",
+      missionId,
+      goal: "ISI = PREV AND CUR",
+      place: "Prior symbols spill into the current bit · Living Device",
+      truth: "DFE still cancels tails · Living Device",
+      blurb: "Law: ISI — prior symbols spill into the current bit on Living Device.",
+    };
+  }
+  if (missionId === "sf.ring") {
+    return {
+      title: "LC edge ringing",
+      missionId,
+      goal: "RING = EDGE AND LC",
+      place: "Edges excite LC parasitics · Living Device",
+      truth: "Damping still kills the ring · Living Device",
+      blurb: "Law: Ringing — edges excite LC parasitics on Living Device.",
+    };
+  }
+  if (missionId === "sf.over") {
+    return {
+      title: "Edge overshoot rail",
+      missionId,
+      goal: "OS = FAST AND Z",
+      place: "Fast edges on mismatched Z spike the rail · Living Device",
+      truth: "Termination still matches Z · Living Device",
+      blurb: "Law: Overshoot — fast edges on mismatched Z spike the rail on Living Device.",
+    };
+  }
+  if (missionId === "sf.ber") {
+    return {
+      title: "Bit-error rate budget",
+      missionId,
+      goal: "OK = SNR AND EYE",
+      place: "SNR and eye must both clear the budget · Living Device",
+      truth: "FEC still relaxes the floor · Living Device",
+      blurb: "Law: BER — SNR and eye must both clear the budget on Living Device.",
+    };
+  }
+  if (missionId === "sf.pjit") {
+    return {
+      title: "Pattern-dependent jitter",
+      missionId,
+      goal: "PJ = DATA AND EDGE",
+      place: "Data patterns shift edge timing · Living Device",
+      truth: "RJ still looks random · Living Device",
+      blurb: "Law: PJIT — data patterns shift edge timing on Living Device.",
+    };
+  }
+  if (missionId === "sf.xtalk") {
+    return {
+      title: "Aggressor crosstalk couple",
+      missionId,
+      goal: "XT = AGG AND COUP",
+      place: "Aggressor plus coupling disturbs the victim · Living Device",
+      truth: "Spacing still cuts couple · Living Device",
+      blurb: "Law: Xtalk — aggressor plus coupling disturbs the victim on Living Device.",
+    };
+  }
+  if (missionId === "sf.sso") {
+    return {
+      title: "Simultaneous switching bounce",
+      missionId,
+      goal: "BOUNCE = N AND L",
+      place: "Many drivers plus inductance bounce the rail · Living Device",
+      truth: "Decap still holds the rail · Living Device",
+      blurb: "Law: SSO — many drivers plus inductance bounce the rail on Living Device.",
+    };
+  }
+
   return null;
 }

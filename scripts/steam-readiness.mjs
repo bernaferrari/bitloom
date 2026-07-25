@@ -1073,6 +1073,7 @@ try {
     "apps/web/src/lib/livingOrgTrapCsrDelegContract.test.ts",
     "apps/web/src/lib/livingMemMesiDirReplContract.test.ts",
     "apps/web/src/lib/livingMicroRobWakeAgeContract.test.ts",
+    "apps/web/src/lib/livingAbsEyeIsiSsoContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

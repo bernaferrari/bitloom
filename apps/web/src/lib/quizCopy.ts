@@ -4028,6 +4028,14 @@ const PT: Record<string, string> = {
 
   "path.rob_ret": "ROB retire no Dispositivo Vivo: HEAD∧DONE. Nomeie commit do mais velho done.",
 
+  "path.eye_m": "Eye mask no Dispositivo Vivo: OPEN∧MASK. Nomeie eye limpando mascara de compliance.",
+  "path.isi": "ISI no Dispositivo Vivo: PREV∧CUR. Nomeie simbolo previo derramando no atual.",
+  "path.ring": "Ringing no Dispositivo Vivo: EDGE∧LC. Nomeie borda excitando ring LC.",
+  "path.over": "Overshoot no Dispositivo Vivo: FAST∧Z. Nomeie borda rapida overshootando rail.",
+  "path.ber": "BER no Dispositivo Vivo: SNR∧EYE. Nomeie link atendendo budget de bit-error.",
+  "path.pjit": "PJIT no Dispositivo Vivo: DATA∧EDGE. Nomeie jitter de borda dependente de data.",
+  "path.xtalk": "Xtalk no Dispositivo Vivo: AGG∧COUP. Nomeie aggressor acoplando na victim.",
+  "path.sso": "SSO no Dispositivo Vivo: N∧L. Nomeie muitos drivers bounceando ground.",
   "path.safe_f": "Safe FSM no Dispositivo Vivo: BAD∧RST. Nomeie recovery para estado inicial.",
   "path.ovlap": "Overlap Mealy no Dispositivo Vivo: CUR∧IN. Nomeie fire de sequencia overlapping.",
   "path.genc": "Gray encode no Dispositivo Vivo: BIN∧ENC. Nomeie bit binary-to-Gray.",  "path.iq_w": "IQ wake no Dispositivo Vivo: SRC∧WAKE. Nomeie source ready apos wake.",

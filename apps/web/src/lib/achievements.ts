@@ -1171,6 +1171,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.br-free":
     case "sf.alu-p1":
       return ["datapath_cartographer", "path_walker"];
+
+    case "sf.eye-m":
+    case "sf.isi":
+    case "sf.ring":
+    case "sf.over":
+    case "sf.ber":
+    case "sf.pjit":
+    case "sf.xtalk":
+    case "sf.sso":
+      return ["layer_walker", "both_agree"];
 default:
       return [];
   }
