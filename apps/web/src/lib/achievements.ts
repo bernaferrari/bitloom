@@ -707,7 +707,6 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.dma-req":
     case "sf.tim-irq":
     case "sf.ecall":
-    case "sf.mtvec-b":
       return ["datapath_cartographer"];
     case "sf.or-red":
       return ["both_agree"];
@@ -1140,6 +1139,17 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.wlast":
     case "sf.rlast":
       return ["handshake_pro", "path_walker"];
+      return ["core_runner", "datapath_cartographer"];
+
+    case "sf.mtvec-b":
+    case "sf.medeleg":
+    case "sf.mideleg":
+    case "sf.stvec":
+    case "sf.sepc":
+    case "sf.scause":
+    case "sf.sie":
+    case "sf.stval":
+      return ["core_runner", "datapath_cartographer"];
 default:
       return [];
   }

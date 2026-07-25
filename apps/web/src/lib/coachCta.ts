@@ -626,6 +626,13 @@ const EN: Record<string, string> = {
   "sf.chi-rsp": "Build CHI RSP with credit · Living Device",
   "sf.wlast": "Build AXI WLAST ends burst · Living Device",
   "sf.rlast": "Build AXI RLAST ends burst · Living Device",
+  "sf.medeleg": "Build MEDELEG to S-mode · Living Device",
+  "sf.mideleg": "Build MIDELEG to S-mode · Living Device",
+  "sf.stvec": "Build STVEC S-mode vector · Living Device",
+  "sf.sepc": "Build SEPC save return PC · Living Device",
+  "sf.scause": "Build SCAUSE write cause · Living Device",
+  "sf.sie": "Build SIE interrupt enable · Living Device",
+  "sf.stval": "Build STVAL badaddr capture · Living Device",
 
 };
 
@@ -1254,6 +1261,13 @@ const PT: Record<string, string> = {
   "sf.chi-rsp": "Monte CHI RSP com credit · Dispositivo Vivo",
   "sf.wlast": "Monte WLAST terminando burst · Dispositivo Vivo",
   "sf.rlast": "Monte RLAST terminando burst · Dispositivo Vivo",
+  "sf.medeleg": "Monte MEDELEG para modo S · Dispositivo Vivo",
+  "sf.mideleg": "Monte MIDELEG para modo S · Dispositivo Vivo",
+  "sf.stvec": "Monte vetor STVEC modo S · Dispositivo Vivo",
+  "sf.sepc": "Monte save de return PC em SEPC · Dispositivo Vivo",
+  "sf.scause": "Monte write de cause em SCAUSE · Dispositivo Vivo",
+  "sf.sie": "Monte enable de interrupt SIE · Dispositivo Vivo",
+  "sf.stval": "Monte capture de badaddr em STVAL · Dispositivo Vivo",
 
 };
 
@@ -1899,6 +1913,13 @@ const TITLE_EN: Record<string, string> = {
   "sf.chi-rsp": "CHI RSP with credit",
   "sf.wlast": "AXI WLAST ends burst",
   "sf.rlast": "AXI RLAST ends burst",
+  "sf.medeleg": "MEDELEG to S-mode",
+  "sf.mideleg": "MIDELEG to S-mode",
+  "sf.stvec": "STVEC S-mode vector",
+  "sf.sepc": "SEPC save return PC",
+  "sf.scause": "SCAUSE write cause",
+  "sf.sie": "SIE interrupt enable",
+  "sf.stval": "STVAL badaddr capture",
 
 };
 
@@ -2527,6 +2548,13 @@ const TITLE_PT: Record<string, string> = {
   "sf.chi-rsp": "CHI RSP com credit",
   "sf.wlast": "WLAST termina burst",
   "sf.rlast": "RLAST termina burst",
+  "sf.medeleg": "MEDELEG para modo S",
+  "sf.mideleg": "MIDELEG para modo S",
+  "sf.stvec": "Vetor STVEC modo S",
+  "sf.sepc": "Save de return PC em SEPC",
+  "sf.scause": "Write de cause em SCAUSE",
+  "sf.sie": "Enable de interrupt SIE",
+  "sf.stval": "Capture de badaddr em STVAL",
 
 };
 

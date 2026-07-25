@@ -4188,7 +4188,14 @@ const PT: Record<string, string> = {
   "path.consen": "Consensus no Dispositivo Vivo: XY∧X'Y. Nomeie termo de consensus Y.",
 
   "path.casex": "Casex no Dispositivo Vivo: PAT∧X. Nomeie wild-match de bit X.",
-  "path.uif": "Unique if no Dispositivo Vivo: A∧B. Nomeie conflito de duas branches.",
+
+  "path.medeleg": "MEDELEG no Dispositivo Vivo: EXC∧DELEG. Nomeie exception para modo S.",
+  "path.mideleg": "MIDELEG no Dispositivo Vivo: IRQ∧DELEG. Nomeie interrupt para modo S.",
+  "path.stvec": "STVEC no Dispositivo Vivo: BASE∧S. Nomeie vetor de trap modo S.",
+  "path.sepc": "SEPC no Dispositivo Vivo: TRAP∧PC. Nomeie save de return PC.",
+  "path.scause": "SCAUSE no Dispositivo Vivo: TRAP∧CODE. Nomeie write de cause code.",
+  "path.sie": "SIE no Dispositivo Vivo: PEND∧SIE. Nomeie enable de interrupt modo S.",
+  "path.stval": "STVAL no Dispositivo Vivo: TRAP∧BAD. Nomeie capture de badaddr.",  "path.uif": "Unique if no Dispositivo Vivo: A∧B. Nomeie conflito de duas branches.",
   "path.pif": "Priority if no Dispositivo Vivo: FIRST∧EN. Nomeie primeira branch true.",
   "path.infl": "Latch inferido no Dispositivo Vivo: IF∧MISS. Nomeie hold de if incompleto.",
   "path.block": "Blocking no Dispositivo Vivo: SEQ∧SAME. Nomeie update imediato de =.",

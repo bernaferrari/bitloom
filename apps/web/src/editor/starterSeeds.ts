@@ -4598,6 +4598,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "mtvecb") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BASE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TRAP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MTVEC base — PC=BASE∧TRAP trap jumps to base · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "medeleg") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EXC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DELEG" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "S" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MEDELEG — S=EXC∧DELEG exception delegates to S · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mideleg") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IRQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DELEG" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "S" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MIDELEG — S=IRQ∧DELEG interrupt delegates to S · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stvec") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BASE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "S" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("STVEC — PC=BASE∧S S-mode trap vector base · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sepc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TRAP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SAVE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SEPC — SAVE=TRAP∧PC sepc captures return PC · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "scause") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TRAP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CODE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "W" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SCAUSE — W=TRAP∧CODE scause writes cause · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sie") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PEND" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SIE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SIE — TAKE=PEND∧SIE S-mode interrupt enable · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stval") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TRAP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BAD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "V" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("STVAL — V=TRAP∧BAD stval captures badaddr · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

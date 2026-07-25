@@ -6256,5 +6256,76 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.medeleg") {
+    return {
+      title: "MEDELEG to S-mode",
+      missionId,
+      goal: "S = EXC AND DELEG",
+      place: "Delegated exceptions enter S-mode · Living Device",
+      truth: "M still keeps undelegated · Living Device",
+      blurb: "Law: MEDELEG — delegated exceptions enter S-mode on Living Device.",
+    };
+  }
+  if (missionId === "sf.mideleg") {
+    return {
+      title: "MIDELEG to S-mode",
+      missionId,
+      goal: "S = IRQ AND DELEG",
+      place: "Delegated interrupts enter S-mode · Living Device",
+      truth: "MIE still gates globally · Living Device",
+      blurb: "Law: MIDELEG — delegated interrupts enter S-mode on Living Device.",
+    };
+  }
+  if (missionId === "sf.stvec") {
+    return {
+      title: "STVEC S-mode vector",
+      missionId,
+      goal: "PC = BASE AND S",
+      place: "S-mode traps jump to stvec base · Living Device",
+      truth: "SEPC still saves return · Living Device",
+      blurb: "Law: STVEC — S-mode traps jump to stvec base on Living Device.",
+    };
+  }
+  if (missionId === "sf.sepc") {
+    return {
+      title: "SEPC save return PC",
+      missionId,
+      goal: "SAVE = TRAP AND PC",
+      place: "S-mode trap saves the return PC · Living Device",
+      truth: "SRET still restores · Living Device",
+      blurb: "Law: SEPC — S-mode trap saves the return PC on Living Device.",
+    };
+  }
+  if (missionId === "sf.scause") {
+    return {
+      title: "SCAUSE write cause",
+      missionId,
+      goal: "W = TRAP AND CODE",
+      place: "S-mode trap writes the cause code · Living Device",
+      truth: "Handler still branches on it · Living Device",
+      blurb: "Law: SCAUSE — S-mode trap writes the cause code on Living Device.",
+    };
+  }
+  if (missionId === "sf.sie") {
+    return {
+      title: "SIE interrupt enable",
+      missionId,
+      goal: "TAKE = PEND AND SIE",
+      place: "S-mode interrupts need pending and enable · Living Device",
+      truth: "SPIE still saves prior · Living Device",
+      blurb: "Law: SIE — S-mode interrupts need pending and enable on Living Device.",
+    };
+  }
+  if (missionId === "sf.stval") {
+    return {
+      title: "STVAL badaddr capture",
+      missionId,
+      goal: "V = TRAP AND BAD",
+      place: "S-mode trap captures badaddr · Living Device",
+      truth: "mtval still duals in M · Living Device",
+      blurb: "Law: STVAL — S-mode trap captures badaddr on Living Device.",
+    };
+  }
+
   return null;
 }

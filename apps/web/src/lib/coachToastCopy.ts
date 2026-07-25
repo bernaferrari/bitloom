@@ -740,7 +740,15 @@ const PT: Record<string, string> = {
   "CHI DAT — GO=DAT∧CRED data flit with credit · Living Device": "CHI DAT — GO=DAT∧CRED flit de data com credit · Dispositivo Vivo",
   "CHI RSP — GO=RSP∧CRED response with credit · Living Device": "CHI RSP — GO=RSP∧CRED response com credit · Dispositivo Vivo",
   "WLAST — DONE=W∧LAST last write beat ends burst · Living Device": "WLAST — DONE=W∧LAST ultimo beat de write termina burst · Dispositivo Vivo",
-  "RLAST — DONE=R∧LAST last read beat ends burst · Living Device": "RLAST — DONE=R∧LAST ultimo beat de read termina burst · Dispositivo Vivo"
+  "RLAST — DONE=R∧LAST last read beat ends burst · Living Device": "RLAST — DONE=R∧LAST ultimo beat de read termina burst · Dispositivo Vivo",
+  "MTVEC base — PC=BASE∧TRAP trap jumps to base · Living Device": "MTVEC base — PC=BASE∧TRAP trap salta para base · Dispositivo Vivo",
+  "MEDELEG — S=EXC∧DELEG exception delegates to S · Living Device": "MEDELEG — S=EXC∧DELEG exception delega para S · Dispositivo Vivo",
+  "MIDELEG — S=IRQ∧DELEG interrupt delegates to S · Living Device": "MIDELEG — S=IRQ∧DELEG interrupt delega para S · Dispositivo Vivo",
+  "STVEC — PC=BASE∧S S-mode trap vector base · Living Device": "STVEC — PC=BASE∧S vetor de trap modo S · Dispositivo Vivo",
+  "SEPC — SAVE=TRAP∧PC sepc captures return PC · Living Device": "SEPC — SAVE=TRAP∧PC sepc captura return PC · Dispositivo Vivo",
+  "SCAUSE — W=TRAP∧CODE scause writes cause · Living Device": "SCAUSE — W=TRAP∧CODE scause escreve cause · Dispositivo Vivo",
+  "SIE — TAKE=PEND∧SIE S-mode interrupt enable · Living Device": "SIE — TAKE=PEND∧SIE enable de interrupt modo S · Dispositivo Vivo",
+  "STVAL — V=TRAP∧BAD stval captures badaddr · Living Device": "STVAL — V=TRAP∧BAD stval captura badaddr · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
