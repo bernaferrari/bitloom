@@ -41,6 +41,7 @@ const PT: Record<string, { title: string; blurb: string }> = {
   "rv_explain": { title: "Defenda o eixo", blurb: "Explique o fluxo do esqueleto RV no Dispositivo Vivo." },
   "hazard_sense": { title: "Senso de glitch", blurb: "Conclua uma eletiva de hazard static/dinâmico no Dispositivo Vivo." },
   "bus_discipline": { title: "Disciplina de barramento", blurb: "Conclua eletiva tri-state ou open-drain no Dispositivo Vivo." },
+  "mealy_timing": { title: "Timing de saída", blurb: "Conclua a eletiva Mealy vs Moore no Dispositivo Vivo." },
   "predict_ctrl": { title: "Senso de hazard de controle", blurb: "Conclua a eletiva de preditor de desvio no Dispositivo Vivo." },
   "cpi_sense": { title: "Conte as bolhas", blurb: "Relacione pausas ao CPI no Dispositivo Vivo." },
 };

@@ -282,6 +282,13 @@
       "display_en": "Control hazard sense",
       "display_pt_BR": "Senso de hazard de controle",
       "blurb_pt_BR": "Conclua a eletiva de preditor de desvio no Dispositivo Vivo."
+    },
+    {
+      "local_id": "mealy_timing",
+      "steam_api": "ACH_MEALY_TIMING",
+      "display_en": "Output timing",
+      "display_pt_BR": "Timing de saída",
+      "blurb_pt_BR": "Conclua a eletiva Mealy vs Moore no Dispositivo Vivo."
     }
   ]
 }

@@ -921,6 +921,8 @@ try {
     "apps/web/src/lib/pathQuizSpecialtyDepthContract.test.ts",
     "apps/web/src/lib/pathQuizMicroarchDepthContract.test.ts",
     "apps/web/src/lib/supportTipLawPrefixContract.test.ts",
+    "apps/web/src/lib/mealyTimingAchievementContract.test.ts",
+    "apps/web/src/lib/chromeTipLawPrefixContract.test.ts",
     "apps/web/src/lib/specialtyBlueprintFreepassContract.test.ts",
     "apps/web/src/lib/storeSpecialtyElectivePitchContract.test.ts",
     "apps/web/src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",

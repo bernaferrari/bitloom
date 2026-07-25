@@ -201,6 +201,11 @@
       "local_id": "predict_ctrl",
       "steam_api": "ACH_PREDICT_CTRL",
       "display": "Control hazard sense"
+    },
+    {
+      "local_id": "mealy_timing",
+      "steam_api": "ACH_MEALY_TIMING",
+      "display": "Output timing"
     }
   ],
   "notes": [

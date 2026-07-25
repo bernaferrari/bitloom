@@ -41,7 +41,8 @@ export type AchievementId =
   | "cpi_sense"
   | "hazard_sense"
   | "bus_discipline"
-  | "predict_ctrl";
+  | "predict_ctrl"
+  | "mealy_timing";
 
 export type Achievement = {
   id: AchievementId;
@@ -91,6 +92,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "hazard_sense", title: "Glitch sense", blurb: "Finish a static/dynamic hazard elective on Living Device.", icon: "⚡" },
   { id: "bus_discipline", title: "Bus discipline", blurb: "Finish a tri-state or open-drain bus elective on Living Device.", icon: "🚌" },
   { id: "predict_ctrl", title: "Control hazard sense", blurb: "Finish the branch-predict elective on Living Device.", icon: "🔀" },
+  { id: "mealy_timing", title: "Output timing", blurb: "Finish the Mealy vs Moore elective on Living Device.", icon: "⏱" },
 ];
 
 export type AchievementState = {
@@ -219,7 +221,7 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.branch-predict":
       return ["predict_ctrl"];
     case "sf.mealy-moore":
-      return ["fsm_pulse"];
+      return ["mealy_timing", "fsm_pulse"];
     default:
       return [];
   }

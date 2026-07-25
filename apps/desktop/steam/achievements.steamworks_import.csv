@@ -39,3 +39,4 @@ ACH_CPI,cpi_sense,CPI sense,Relate stalls to CPI.,Conte as bolhas,Relacione paus
 ACH_HAZARD_SENSE,hazard_sense,Glitch sense,Finish a static/dynamic hazard elective on Living Device.,Senso de glitch,Conclua uma eletiva de hazard static/dinâmico no Dispositivo Vivo.,0,0
 ACH_BUS_DISCIPLINE,bus_discipline,Bus discipline,Finish a tri-state or open-drain bus elective on Living Device.,Disciplina de barramento,Conclua eletiva tri-state ou open-drain no Dispositivo Vivo.,0,0
 ACH_PREDICT_CTRL,predict_ctrl,Control hazard sense,Finish the branch-predict elective on Living Device.,Senso de hazard de controle,Conclua a eletiva de preditor de desvio no Dispositivo Vivo.,0,0
+ACH_MEALY_TIMING,mealy_timing,Output timing,Finish the Mealy vs Moore elective on Living Device.,Timing de saída,Conclua a eletiva Mealy vs Moore no Dispositivo Vivo.,0,0
