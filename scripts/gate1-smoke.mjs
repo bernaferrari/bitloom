@@ -602,6 +602,7 @@ const tests = [
   "src/lib/seedMissionTrackStoreDepthContract.test.ts",
   "src/lib/rvLabPathFactorySoftlockContract.test.ts",
   "src/lib/deckStrangerDigitalPathContract.test.ts",
+  "src/lib/stageNarrativePunctuationContract.test.ts",
   "src/lib/specialtyBlueprintFreepassContract.test.ts",
   "src/lib/storeSpecialtyElectivePitchContract.test.ts",
   "src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",
