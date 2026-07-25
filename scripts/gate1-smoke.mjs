@@ -560,6 +560,7 @@ const tests = [
   "src/lib/pathQuizSpecialtyDepthContract.test.ts",
   "src/lib/storeSpecialtyElectivePitchContract.test.ts",
   "src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",
+  "src/lib/specialtyAchievementElectiveContract.test.ts",
   "src/lib/supportFaqProgressLocalFirstDepthContract.test.ts",
   "src/lib/blueprintExplainLawPrefixContract.test.ts",
   "src/lib/scaleLadderLawLivingContract.test.ts",

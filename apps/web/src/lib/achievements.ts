@@ -38,7 +38,10 @@ export type AchievementId =
   | "width_byte"
   | "rv_builder"
   | "rv_explain"
-  | "cpi_sense";
+  | "cpi_sense"
+  | "hazard_sense"
+  | "bus_discipline"
+  | "predict_ctrl";
 
 export type Achievement = {
   id: AchievementId;
@@ -85,6 +88,9 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "rv_builder", title: "Core wright", blurb: "Assemble RV datapath scaffold on Living Device.", icon: "⚒" },
   { id: "rv_explain", title: "Defend the spine", blurb: "Explain RV scaffold dataflow on Living Device.", icon: "🗣" },
   { id: "cpi_sense", title: "Count the bubbles", blurb: "Relate stalls to CPI on Living Device.", icon: "📉" },
+  { id: "hazard_sense", title: "Glitch sense", blurb: "Finish a static/dynamic hazard elective on Living Device.", icon: "⚡" },
+  { id: "bus_discipline", title: "Bus discipline", blurb: "Finish a tri-state or open-drain bus elective on Living Device.", icon: "🚌" },
+  { id: "predict_ctrl", title: "Control hazard sense", blurb: "Finish the branch-predict elective on Living Device.", icon: "🔀" },
 ];
 
 export type AchievementState = {
@@ -202,6 +208,18 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["rv_explain"];
     case "sf.cpi-reflect":
       return ["cpi_sense"];
+    case "sf.static-hazard":
+    case "sf.static-0-hazard":
+    case "sf.dynamic-hazard":
+      return ["hazard_sense"];
+    case "sf.tri-state":
+    case "sf.open-drain":
+    case "sf.noise-fanout":
+      return ["bus_discipline"];
+    case "sf.branch-predict":
+      return ["predict_ctrl"];
+    case "sf.mealy-moore":
+      return ["fsm_pulse"];
     default:
       return [];
   }

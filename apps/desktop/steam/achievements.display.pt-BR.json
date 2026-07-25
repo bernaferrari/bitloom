@@ -261,6 +261,27 @@
       "display_en": "CPI sense",
       "display_pt_BR": "Conte as bolhas",
       "blurb_pt_BR": "Relacione pausas ao CPI."
+    },
+    {
+      "local_id": "hazard_sense",
+      "steam_api": "ACH_HAZARD_SENSE",
+      "display_en": "Glitch sense",
+      "display_pt_BR": "Senso de glitch",
+      "blurb_pt_BR": "Conclua uma eletiva de hazard static/dinâmico no Dispositivo Vivo."
+    },
+    {
+      "local_id": "bus_discipline",
+      "steam_api": "ACH_BUS_DISCIPLINE",
+      "display_en": "Bus discipline",
+      "display_pt_BR": "Disciplina de barramento",
+      "blurb_pt_BR": "Conclua eletiva tri-state ou open-drain no Dispositivo Vivo."
+    },
+    {
+      "local_id": "predict_ctrl",
+      "steam_api": "ACH_PREDICT_CTRL",
+      "display_en": "Control hazard sense",
+      "display_pt_BR": "Senso de hazard de controle",
+      "blurb_pt_BR": "Conclua a eletiva de preditor de desvio no Dispositivo Vivo."
     }
   ]
 }

@@ -36,3 +36,6 @@ ACH_COUNTER_NIBBLE,counter_nibble,Nibble clock,Complete the 4-bit counter.,Clock
 ACH_ADDER_CHAIN,adder_chain,Carry the one,Complete two-bit ripple add.,Leve o vai-um,Conclua a soma ripple de 2 bits.,0,0
 ACH_EXAM_CLEARED,exam_cleared,Exam cleared,Pass the Gate 1 held-out exam.,Exame limpo,Passe o exame de retenção do Gate 1.,0,0
 ACH_CPI,cpi_sense,CPI sense,Relate stalls to CPI.,Conte as bolhas,Relacione pausas ao CPI.,0,0
+ACH_HAZARD_SENSE,hazard_sense,Glitch sense,Finish a static/dynamic hazard elective on Living Device.,Senso de glitch,Conclua uma eletiva de hazard static/dinâmico no Dispositivo Vivo.,0,0
+ACH_BUS_DISCIPLINE,bus_discipline,Bus discipline,Finish a tri-state or open-drain bus elective on Living Device.,Disciplina de barramento,Conclua eletiva tri-state ou open-drain no Dispositivo Vivo.,0,0
+ACH_PREDICT_CTRL,predict_ctrl,Control hazard sense,Finish the branch-predict elective on Living Device.,Senso de hazard de controle,Conclua a eletiva de preditor de desvio no Dispositivo Vivo.,0,0

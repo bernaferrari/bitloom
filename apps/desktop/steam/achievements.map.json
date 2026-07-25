@@ -1,5 +1,5 @@
 {
-  "$schema_comment": "Map local Signal Foundry achievement ids → Steamworks API names. Fill steam_id after partner site setup.",
+  "$schema_comment": "Map local Signal Foundry achievement ids \u2192 Steamworks API names. Fill steam_id after partner site setup.",
   "appid": 0,
   "achievements": [
     {
@@ -186,6 +186,21 @@
       "local_id": "cpi_sense",
       "steam_api": "ACH_CPI",
       "display": "CPI sense"
+    },
+    {
+      "local_id": "hazard_sense",
+      "steam_api": "ACH_HAZARD_SENSE",
+      "display": "Glitch sense"
+    },
+    {
+      "local_id": "bus_discipline",
+      "steam_api": "ACH_BUS_DISCIPLINE",
+      "display": "Bus discipline"
+    },
+    {
+      "local_id": "predict_ctrl",
+      "steam_api": "ACH_PREDICT_CTRL",
+      "display": "Control hazard sense"
     }
   ],
   "notes": [

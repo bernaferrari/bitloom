@@ -39,6 +39,9 @@ const PT: Record<string, { title: string; blurb: string }> = {
   "width_byte": { title: "Byte na poeira", blurb: "Conclua a ALU de 8 bits no Dispositivo Vivo." },
   "rv_builder": { title: "Artesão do core", blurb: "Monte o esqueleto do caminho de dados RV no Dispositivo Vivo." },
   "rv_explain": { title: "Defenda o eixo", blurb: "Explique o fluxo do esqueleto RV no Dispositivo Vivo." },
+  "hazard_sense": { title: "Senso de glitch", blurb: "Conclua uma eletiva de hazard static/dinâmico no Dispositivo Vivo." },
+  "bus_discipline": { title: "Disciplina de barramento", blurb: "Conclua eletiva tri-state ou open-drain no Dispositivo Vivo." },
+  "predict_ctrl": { title: "Senso de hazard de controle", blurb: "Conclua a eletiva de preditor de desvio no Dispositivo Vivo." },
   "cpi_sense": { title: "Conte as bolhas", blurb: "Relacione pausas ao CPI no Dispositivo Vivo." },
 };
 

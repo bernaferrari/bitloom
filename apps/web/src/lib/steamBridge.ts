@@ -44,6 +44,9 @@ export const STEAM_ACHIEVEMENT_API: Partial<Record<AchievementId, string>> = {
   adder_chain: "ACH_ADDER_CHAIN",
   exam_cleared: "ACH_EXAM_CLEARED",
   cpi_sense: "ACH_CPI",
+  hazard_sense: "ACH_HAZARD_SENSE",
+  bus_discipline: "ACH_BUS_DISCIPLINE",
+  predict_ctrl: "ACH_PREDICT_CTRL",
 };
 
 const QUEUE_KEY = "circuit-studio.steamAchQueue.v1";
