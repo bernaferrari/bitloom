@@ -4053,7 +4053,23 @@ const PT: Record<string, string> = {
   "path.pll_dll_lock": "Lock PLL/DLL no Dispositivo Vivo: como o alinhamento de fase gera ou deskew clocks, e que budgets de lock-time/jitter ainda batem em setup/hold?",
   "path.serdes_cdr_lock": "Lock SerDes CDR no Dispositivo Vivo: como clock-data recovery amostra mid-eye sem clock forwarded, e que offset PPM ele deve rastrear?",
   "path.srt_division_radix": "Radix de divisão SRT no Dispositivo Vivo: como dígitos de quociente redundantes sobrepõem partial remainders, e por que radix maior corta iterações ao custo de tabela?",
-  "path.unate_recursive_cover": "Cover recursivo unate no Dispositivo Vivo: como recursão de cofator monta um cover, e quando blocking binate precisa de case splits vs simplify unate?"
+  "path.unate_recursive_cover": "Cover recursivo unate no Dispositivo Vivo: como recursão de cofator monta um cover, e quando blocking binate precisa de case splits vs simplify unate?",
+  "path.snm_butterfly": "SNM butterfly no Dispositivo Vivo: como o maior quadrado aninhado na curva butterfly mede static noise margin, e o que low-Vdd faz ao SNM?",
+  "path.subthreshold_leakage": "Leakage subthreshold no Dispositivo Vivo: por que Id não vai a zero abaixo de Vth, e como temperatura e escolha de Vth definem standby power?",
+  "path.bti_aging": "Envelhecimento BTI no Dispositivo Vivo: como bias-temperature instability desloca Vth ao longo da vida, e que guardband ou adaptivity compensa timing?",
+  "path.electromigration_rule": "Regra de electromigration no Dispositivo Vivo: por que densidade de corrente DC limita lifetime do fio, e como metais mais largos ou arrays de via sobem o budget EM?",
+  "path.power_gating_header": "Header de power-gating no Dispositivo Vivo: como sleep transistors cortam domínios de leakage, e que custo de wake latency / rush current ainda resta?",
+  "path.clock_gating_enable": "Enable de clock-gating no Dispositivo Vivo: como células AND/ICG param toggles inúteis, e que setup de enable até o gate ainda é exigido?",
+  "path.dvfs_operating_point": "Ponto de operação DVFS no Dispositivo Vivo: como pares voltage-frequency trocam energia vs throughput, e o que timing/guardband ainda limita no bin mais baixo?",
+  "path.dark_silicon": "Dark silicon no Dispositivo Vivo: por que power density impede todos os transistores de switchar ao mesmo tempo, e como specialization ou sparse activation responde?",
+  "path.roofline_model": "Modelo roofline no Dispositivo Vivo: como arithmetic intensity fica sob tetos de compute e bandwidth, e o que move um kernel de memory-bound para compute-bound?",
+  "path.amdahl_speedup": "Speedup de Amdahl no Dispositivo Vivo: como a fração serial limita o speedup paralelo, e por que otimizar só a parte paralela eventualmente achata?",
+  "path.gustafson_scaled": "Speedup escalado de Gustafson no Dispositivo Vivo: como crescer o problema com os cores mantém a fração serial pequena, e quando esse modelo cabe melhor que Amdahl?",
+  "path.littles_law_queue": "Fila da lei de Little no Dispositivo Vivo: como L=λW liga ocupação, taxa de chegada e latência no sizing de ROB/LQ/SQ, e o que acontece se λ excede o serviço?",
+  "path.iron_law_cpi": "CPI iron-law no Dispositivo Vivo: como time = IC × CPI × Tclk decompõe performance, e qual termo ISA, microarch e circuito cada um possui?",
+  "path.critical_word_first": "Critical-word-first no Dispositivo Vivo: como um fill de cache devolve a word do miss antes da linha inteira, e o que early-restart faz pela latência do load?",
+  "path.write_allocate_policy": "Política write-allocate no Dispositivo Vivo: quando um write miss busca a linha vs write-no-allocate, e o que stores streaming preferem?",
+  "path.fp_round_modes": "Modos de round FP no Dispositivo Vivo: como RNE vs RTZ/RU/RD mudam resultados sticky, e por que IEEE-754 exige default ties-to-even exato?"
 };
 
 export function quizPromptCopy(
