@@ -954,6 +954,48 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 2,
   },
 
+
+  {
+    domainId: "microarchitecture",
+    bankId: "path.tournament_predict",
+    prompt: "Tournament predictor on Living Device: what local vs global histories compete, and how a chooser picks the winner each branch?",
+    keyPhrases: ["tournament", "local", "global", "chooser", "branch", "predict"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.uop_cache",
+    prompt: "Micro-op cache on Living Device: what decoded uops it stores to skip front-end decode, and when a miss still costs decode width?",
+    keyPhrases: ["micro-op", "uop", "cache", "decode", "front-end", "miss"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.prefetch_stream",
+    prompt: "Stream prefetch on Living Device: what pattern triggers a prefetcher, and how can over-prefetch hurt bandwidth/cache pollution?",
+    keyPhrases: ["prefetch", "stream", "pattern", "bandwidth", "pollution", "cache"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.victim_cache",
+    prompt: "Victim cache on Living Device: what recently evicted lines it holds, and which miss class (conflict) it most helps?",
+    keyPhrases: ["victim", "cache", "evict", "conflict", "miss", "line"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.vliw_bundle",
+    prompt: "VLIW bundle on Living Device: who finds independent ops at compile time, and what NOPs pad when ILP is insufficient?",
+    keyPhrases: ["vliw", "bundle", "compile", "independent", "nop", "ilp"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+
 ];
 
 

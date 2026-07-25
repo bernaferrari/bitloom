@@ -3687,7 +3687,12 @@ const PT: Record<string, string> = {
   "path.amo_lrsc": "AMO vs LR/SC no Dispositivo Vivo: o que um atomic read-modify-write garante, e como load-reserved/store-conditional detecta interferência?",
   "path.false_sharing": "False sharing no Dispositivo Vivo: por que dois cores escrevendo campos diferentes da mesma linha de cache thrasheiam coerência sem compartilhar o dado de verdade.",
   "path.mshr_miss": "MSHR no Dispositivo Vivo: o que o status de miss pendente rastreia, e como habilita hit-under-miss / miss-under-miss.",
-  "path.syscall_trap": "Trap de syscall no Dispositivo Vivo: o que o SO deve salvar/restaurar num syscall, e como isso difere de uma chamada de função comum."
+  "path.syscall_trap": "Trap de syscall no Dispositivo Vivo: o que o SO deve salvar/restaurar num syscall, e como isso difere de uma chamada de função comum.",
+  "path.tournament_predict": "Preditor tournament no Dispositivo Vivo: que históricos local vs global competem, e como um chooser escolhe o vencedor a cada branch?",
+  "path.uop_cache": "Cache de micro-ops no Dispositivo Vivo: que uops decodificados ele guarda para pular decode do front-end, e quando um miss ainda custa largura de decode?",
+  "path.prefetch_stream": "Prefetch de stream no Dispositivo Vivo: que padrão dispara um prefetcher, e como over-prefetch pode ferir bandwidth/poluição de cache?",
+  "path.victim_cache": "Victim cache no Dispositivo Vivo: que linhas recentemente evicted ele guarda, e qual classe de miss (conflict) ele mais ajuda?",
+  "path.vliw_bundle": "Bundle VLIW no Dispositivo Vivo: quem acha ops independentes em compile time, e que NOPs preenchem quando ILP é insuficiente?"
 };
 
 export function quizPromptCopy(
