@@ -4101,7 +4101,23 @@ const PT: Record<string, string> = {
   "path.watchdog_timeout": "Timeout de watchdog no Dispositivo Vivo: como um timer de hardware força recovery se o software para de petting, e que paths de interrupt stuck ele ainda não corrige sozinho?",
   "path.por_brownout": "POR / brownout no Dispositivo Vivo: por que power-on reset e detectores de brownout seguram a lógica até os rails serem válidos, e como fica boot metastable sem eles?",
   "path.shannon_expansion_cover": "Cover de expansão de Shannon no Dispositivo Vivo: como f = x·fx + x'·fx' monta uma decision tree, e quando compartilhar cofatores isomorfos comprime o BDD?",
-  "path.lockstep_compare": "Compare lockstep no Dispositivo Vivo: como dual cores executam o mesmo stream e um comparator pega divergência, e que faults common-mode ainda escapam?"
+  "path.lockstep_compare": "Compare lockstep no Dispositivo Vivo: como dual cores executam o mesmo stream e um comparator pega divergência, e que faults common-mode ainda escapam?",
+  "path.wakeup_select_logic": "Lógica wakeup/select no Dispositivo Vivo: como um grant escolhe entre uops ready após tag match, e que regras de age/priority previnem starvation?",
+  "path.bypass_network_forward": "Forward de bypass network no Dispositivo Vivo: como result buses pulam o writeback do RF para dependentes back-to-back, e que paths de meio ciclo ainda arriscam?",
+  "path.load_hit_store": "Load-hit-store no Dispositivo Vivo: quando um load mais novo sobrepõe bytes de um store mais velho, e que stall ou forward do store buffer repara correção?",
+  "path.in_order_commit": "Commit in-order no Dispositivo Vivo: por que a retirement do ROB é oldest-first mesmo com execute OOO, e como isso restaura exceções precisas?",
+  "path.msi_protocol_states": "Estados do protocolo MSI no Dispositivo Vivo: o que Modified/Shared/Invalid permitem vs MESI, e que otimização exclusive clean o MESI adiciona?",
+  "path.write_invalidate_vs_update": "Write-invalidate vs write-update no Dispositivo Vivo: como protocolos invalidate cortam bandwidth em lines clean amplamente shared, e quando update protocols vencem?",
+  "path.stride_prefetcher": "Prefetcher stride no Dispositivo Vivo: como deltas constantes treinam streams, e que estruturas linked irregulares ainda thrasham com prefetch ruim?",
+  "path.inclusive_l3_filter": "Filtro L3 inclusive no Dispositivo Vivo: como inclusion deixa snoop filters rastrear lines de níveis inferiores, e que duplicação de capacidade designs exclusive evitam?",
+  "path.lsq_age_order": "Age order LSQ no Dispositivo Vivo: por que loads e stores guardam tags de program order mesmo com endereços desconhecidos, e o que replay corrige num guess errado?",
+  "path.store_set_predictor": "Preditor store-set no Dispositivo Vivo: como PCs load/store colidentes aprendem dependência, e o que acontece num flush de memory-order violation?",
+  "path.espresso_minimize": "Espresso minimize no Dispositivo Vivo: como expand/irredundant unate recursivo encolhe um cover, e quando don't-cares ampliam primes com segurança?",
+  "path.noise_margin_snm_vs_dynamic": "SNM vs dynamic noise margin no Dispositivo Vivo: por que SNM butterfly estático difere da tolerância a ruído transitório no switching, e quando cada um limita?",
+  "path.cycle_stealing_borrow": "Cycle stealing / time borrow no Dispositivo Vivo: como uma soft edge deixa um path pegar emprestado do próximo estágio, e o que hold/min-delay ainda proíbe?",
+  "path.snoop_filter_directory": "Snoop filter / directory no Dispositivo Vivo: como rastrear presence bits evita broadcast de cada probe, e o que overflow faz a sharers silenciosos?",
+  "path.scoreboard_vs_tomasulo": "Scoreboard vs Tomasulo no Dispositivo Vivo: que hazards WAW/WAR scoreboards stallam e renaming+RS eliminam, e onde cada um ainda espera RAW?",
+  "path.rob_vs_retirement": "ROB vs retirement no Dispositivo Vivo: como o reorder buffer rastreia finish antes do estado arquitetado atualizar, e o que squash faz no mispredict?"
 };
 
 export function quizPromptCopy(

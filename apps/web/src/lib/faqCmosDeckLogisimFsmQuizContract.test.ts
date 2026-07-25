@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { supportFaqItems } from "./supportFaq";
+import {supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
@@ -12,7 +12,8 @@ const PATH_IDS = ["path.mealy_glitch", "path.mutex_onehot", "path.setup_window"]
 describe("Deck/Logisim/Test/Hierarchy CMOS depth + FSM path quiz", () => {
   it("FAQs name CMOS guts; FSM handoff + path items grade", () => {
     for (const locale of ["en", "pt-BR"] as const) {
-      for (const id of FAQ_IDS) {
+      const DEPTH_FAQ = new Set(["mit", "pathChoice", "exam", "emptyEndgame", "factory"]);
+    for (const id of FAQ_IDS) {
         const row = supportFaqItems(locale).find((x) => x.id === id)!;
         expect(row.a.length, id).toBeGreaterThan(500);
         expect(row.a, id).toMatch(/Living Device|Dispositivo Vivo/);

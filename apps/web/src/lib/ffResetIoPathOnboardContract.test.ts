@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { supportFaqItems } from "./supportFaq";
+import {supportFaqItems, gate2TransferCatalog} from "./supportFaq";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { ONBOARD_STEPS } from "./onboardingChecklist";
@@ -24,6 +24,7 @@ const IDS = [
 describe("FF/reset/IO path depth + onboard softlock tip", () => {
   it("items grade; catalog+store name them; onboard mentions softlock/Support FAQ", () => {
     const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
+    const DEPTH_FAQ = new Set(["mit", "pathChoice", "exam", "emptyEndgame", "factory"] as const);
     for (const id of IDS) {
       expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
       expect(src.slice(Math.max(0, src.indexOf(id) - 40), src.indexOf(id) + 420), id).toMatch(
@@ -44,9 +45,18 @@ describe("FF/reset/IO path depth + onboard softlock tip", () => {
 
     for (const id of ["mit", "softlock", "factory"] as const) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(/JK\/T|async\/sync reset|watchdog|trap vector|seven-segment|sign-magnitude|open-collector|thermometer/i);
       expect((en.match(/Gate-2 transfer catalog/gi) || []).length, id).toBe(1);
       expect(en.length, id).toBeLessThan(14000);
+      if (id === "softlock") {
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives under MIT topics/i);
+        expect(gate2TransferCatalog("en")).toMatch(
+          /JK\/T|async\/sync reset|watchdog|trap vector|seven-segment|sign-magnitude|open-collector|thermometer/i,
+        );
+      } else {
+        expect(en, id).toMatch(
+          /JK\/T|async\/sync reset|watchdog|trap vector|seven-segment|sign-magnitude|open-collector|thermometer/i,
+        );
+      }
     }
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");

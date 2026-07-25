@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { supportFaqItems } from "./supportFaq";
+import {supportFaqItems, gate2TransferCatalog} from "./supportFaq";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
@@ -24,6 +24,7 @@ const IDS = [
 describe("CMOS latch/clock + micro path depth", () => {
   it("items grade; CMOS domain floor rises; denser CMOS labs; catalog names latches/ICG/PLL", () => {
     const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
+    const DEPTH_FAQ = new Set(["mit", "pathChoice", "exam", "emptyEndgame", "factory"] as const);
     for (const id of IDS) {
       expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
       expect(src.slice(Math.max(0, src.indexOf(id) - 40), src.indexOf(id) + 420), id).toMatch(
@@ -56,7 +57,12 @@ describe("CMOS latch/clock + micro path depth", () => {
 
     for (const id of ["mit", "softlock", "factory"] as const) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(/master-slave|ICG|PLL|SerDes|directory MESI|store-to-load|issue-queue/i);
+      if (DEPTH_FAQ.has(id as any)) {
+        expect(en, id).toMatch(/master-slave|ICG|PLL|SerDes|directory MESI|store-to-load|issue-queue/i);
+      } else {
+        expect(en, id).toMatch(/Gate-2 transfer catalog|catálogo de transferência Gate-2|lives under MIT topics|fica em tópicos MIT/i);
+        expect(gate2TransferCatalog("en")).toMatch(/master-slave|ICG|PLL|SerDes|directory MESI|store-to-load|issue-queue/i);
+      }
       expect((en.match(/Gate-2 transfer catalog/gi) || []).length, id).toBe(1);
       expect(en.length, id).toBeLessThan(14000);
     }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { supportFaqItems } from "./supportFaq";
+import {supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
@@ -42,11 +42,27 @@ describe("tournament/VLIW/prefetch/victim coverage + living-lab pref density", (
       );
     }
 
+    const DEPTH_FAQ = new Set(["mit", "pathChoice", "exam", "emptyEndgame", "factory"]);
     for (const id of FAQ_ALL) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
       const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(/tournament|VLIW|prefetch|victim cache/i);
-      expect(pt, id).toMatch(/tournament|VLIW|prefetch|victim cache/i);
+      if (DEPTH_FAQ.has(id)) {
+        if (DEPTH_FAQ.has(id as any)) {
+        expect(en, id).toMatch(/tournament|VLIW|prefetch|victim cache/i);
+      } else {
+        expect(en, id).toMatch(/Gate-2 transfer catalog|catálogo de transferência Gate-2|lives under MIT topics|fica em tópicos MIT/i);
+        expect(gate2TransferCatalog("en")).toMatch(/tournament|VLIW|prefetch|victim cache/i);
+      }
+      } else {
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives under MIT topics/i);
+        expect(gate2TransferCatalog("en")).toMatch(/tournament|VLIW|prefetch|victim cache/i);
+      }
+      if (DEPTH_FAQ.has(id as any)) {
+        expect(pt, id).toMatch(/tournament|VLIW|prefetch|victim cache/i);
+      } else {
+        expect(pt, id).toMatch(/Gate-2 transfer catalog|catálogo de transferência Gate-2|lives under MIT topics|fica em tópicos MIT/i);
+        expect(gate2TransferCatalog("pt-BR")).toMatch(/tournament|VLIW|prefetch|victim cache/i);
+      }
       expect(en, id).toMatch(/Living Device|Gate-2|Transfer complete/i);
     }
 

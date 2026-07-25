@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { supportFaqItems } from "./supportFaq";
+import {supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
@@ -41,11 +41,27 @@ describe("cache/branch path FAQ+store coverage", () => {
       );
     }
 
+    const DEPTH_FAQ = new Set(["mit", "pathChoice", "exam", "emptyEndgame", "factory"]);
     for (const id of FAQ_ALL) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
       const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(/capacity|critical-word|indirect-branch|way prediction|write combining/i);
-      expect(pt, id).toMatch(/capacity|critical-word|indireto|way prediction|write combining/i);
+      if (DEPTH_FAQ.has(id)) {
+        if (DEPTH_FAQ.has(id as any)) {
+        expect(en, id).toMatch(/capacity|critical-word|indirect-branch|way prediction|write combining/i);
+      } else {
+        expect(en, id).toMatch(/Gate-2 transfer catalog|catálogo de transferência Gate-2|lives under MIT topics|fica em tópicos MIT/i);
+        expect(gate2TransferCatalog("en")).toMatch(/capacity|critical-word|indirect-branch|way prediction|write combining/i);
+      }
+      } else {
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives under MIT topics/i);
+        expect(gate2TransferCatalog("en")).toMatch(/capacity|critical-word|indirect-branch|way prediction|write combining/i);
+      }
+      if (DEPTH_FAQ.has(id as any)) {
+        expect(pt, id).toMatch(/capacity|critical-word|indireto|way prediction|write combining/i);
+      } else {
+        expect(pt, id).toMatch(/Gate-2 transfer catalog|catálogo de transferência Gate-2|lives under MIT topics|fica em tópicos MIT/i);
+        expect(gate2TransferCatalog("pt-BR")).toMatch(/capacity|critical-word|indireto|way prediction|write combining/i);
+      }
       expect(en, id).toMatch(/Living Device|Gate-2|Transfer complete/i);
     }
 

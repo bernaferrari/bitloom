@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { supportFaqItems } from "./supportFaq";
+import {supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
@@ -60,6 +60,7 @@ describe("core MIT path depth + compact stranger FAQs", () => {
     expect(counts.digital_abstraction).toBeGreaterThanOrEqual(12);
     expect(counts.fsm).toBeGreaterThanOrEqual(12);
 
+    const DEPTH_FAQ = new Set(["mit", "pathChoice", "exam", "emptyEndgame", "factory"]);
     for (const id of FAQ_ALL) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
       const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
@@ -69,13 +70,25 @@ describe("core MIT path depth + compact stranger FAQs", () => {
       expect(pt, id).toMatch(/^Lei:/);
       expect(en, id).toMatch(/Living Device/);
       expect(en, id).toMatch(/Transfer complete|Gate-2/);
-      expect(en, id).toMatch(/load-to-use|MOESI|capacity|tournament|prime implicant|power gating|AMAT/i);
-      // one catalog — not a wall of repeated "stay optional Gate-2" graft sentences
-      expect(en, id).toMatch(/Gate-2 transfer catalog on Living Device/i);
       const graftRepeats = (en.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length;
       expect(graftRepeats, id).toBe(0);
       const catalogs = (en.match(/Gate-2 transfer catalog/gi) || []).length;
       expect(catalogs, id).toBe(1);
+      if (DEPTH_FAQ.has(id)) {
+        if (DEPTH_FAQ.has(id)) {
+        expect(en, id).toMatch(/load-to-use|MOESI|capacity|tournament|prime implicant|power gating|AMAT/i);
+      } else {
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives under MIT topics/i);
+        expect(gate2TransferCatalog("en")).toMatch(/load-to-use|MOESI|capacity|tournament|prime implicant|power gating|AMAT/i);
+      }
+        expect(en, id).toMatch(/Gate-2 transfer catalog (?:on Living Device|lives under MIT topics)/i);
+        expect(en.length, id).toBeGreaterThan(4000);
+      } else {
+        // stranger FAQs point at depth cards instead of inlining the wall
+        expect(en, id).toMatch(/Gate-2 transfer catalog lives under MIT topics/i);
+        expect(en.length, id).toBeLessThan(2200);
+        expect(en, id).not.toMatch(/load-to-use\/bypass\/structural hazards/);
+      }
     }
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
