@@ -22,7 +22,10 @@ describe("exam weak domains hand off to Living Device labs", () => {
       "interconnect",
     ]);
     expect(labs.length).toBeGreaterThanOrEqual(5);
-    const byDom = Object.fromEntries(labs.map((l) => [l.domainId, l]));
+    const byDom: Record<string, (typeof labs)[number]> = {};
+    for (const l of labs) {
+      if (!byDom[l.domainId]) byDom[l.domainId] = l;
+    }
     expect(byDom.microarchitecture.missionId).toMatch(/^sf\./);
     expect(byDom.microarchitecture.scaffold).toBe("living");
     expect(SIGNAL_FOUNDRY.some((c) => c.id === byDom.microarchitecture.missionId)).toBe(true);

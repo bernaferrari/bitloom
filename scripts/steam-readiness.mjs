@@ -910,6 +910,7 @@ try {
     "apps/web/src/lib/stageRequiredTipLawPrefixContract.test.ts",
     "apps/web/src/lib/supportFaqExamAiSpecialtyRebuildDepthContract.test.ts",
     "apps/web/src/lib/spineCompleteElectivesLawPrefixContract.test.ts",
+    "apps/web/src/lib/spineCertResetLawPrefixContract.test.ts",
     "apps/web/src/lib/supportFaqProgressLocalFirstDepthContract.test.ts",
     "apps/web/src/lib/blueprintExplainLawPrefixContract.test.ts",
     "apps/web/src/lib/scaleLadderLawLivingContract.test.ts",

@@ -4,8 +4,8 @@ import { SIGNAL_FOUNDRY, type ChallengeCapsule } from "./foundryCurriculum";
 /** Preferred living (or blueprint) labs when a domain shows weak on exam. */
 const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
   boolean_algebra: ["sf.or-cover", "sf.and", "sf.gate1-boss", "sf.cmos-nand", "sf.blink", "sf.mux21", "sf.half-add", "sf.full-add", "sf.static-hazard", "sf.kmap2", "sf.dynamic-hazard", "sf.static-0-hazard"],
-  digital_abstraction: ["sf.tri-state", "sf.open-drain", "sf.noise-fanout", "sf.voltage", "sf.or-static", "sf.blink", "sf.cmos-inv", "sf.timing-delay"],
-  cmos: ["sf.cmos-inv", "sf.cmos-nand", "sf.voltage", "sf.and"],
+  digital_abstraction: ["sf.tri-state", "sf.open-drain", "sf.noise-fanout", "sf.voltage", "sf.or-static", "sf.timing-delay"],
+  cmos: ["sf.cmos-inv", "sf.cmos-nand"],
   combinational_hdl: ["sf.code-and", "sf.add2", "sf.rom-lut", "sf.mux21", "sf.alu-bit"],
   sequential_timing: ["sf.setup-live", "sf.two-ff", "sf.edge-rise", "sf.reg-hold", "sf.fsm-toggle", "sf.shift-reg"],
   fsm: ["sf.fsm-door", "sf.fsm-toggle", "sf.seq-10", "sf.traffic", "sf.mealy-moore"],
@@ -38,24 +38,44 @@ function toLink(domainId: string, pick: ChallengeCapsule): DomainLabLink {
   };
 }
 
-/** First preferred lab per weak domain that still exists in the foundry. */
-export function livingLabsForWeakDomains(domainIds: string[] | null | undefined): DomainLabLink[] {
+/** Preferred rebuild labs per weak domain (living first, then blueprint electives). */
+export function livingLabsForWeakDomains(
+  domainIds: string[] | null | undefined,
+  limitPerDomain = 3,
+): DomainLabLink[] {
   if (!domainIds?.length) return [];
   const out: DomainLabLink[] = [];
   const seen = new Set<string>();
+  const lim = Math.max(1, Math.min(6, limitPerDomain | 0));
   for (const d of domainIds) {
     const prefs = DOMAIN_LAB_PREFERENCE[d] ?? [];
-    // Prefer living scaffold, then any preferred, then any capsule in domain
-    const pick =
-      prefs
-        .map((id) => capsuleById(id))
-        .find((c) => c && c.scaffold === "living") ??
-      prefs.map((id) => capsuleById(id)).find((c) => !!c) ??
-      SIGNAL_FOUNDRY.find((c) => c.domainId === d && c.scaffold === "living") ??
-      SIGNAL_FOUNDRY.find((c) => c.domainId === d);
-    if (!pick || seen.has(pick.id)) continue;
-    seen.add(pick.id);
-    out.push(toLink(d, pick));
+    const candidates: ChallengeCapsule[] = [];
+    // 1) One living primary (stranger rebuild default)
+    // 2) Preferred blueprint electives (hazards/buses/Mealy/predict desks)
+    // 3) Other same-domain peers
+    // Pref lists may include related labs from other domains — only keep same-domain rebuilds.
+    const livingPrimary = prefs
+      .map((id) => capsuleById(id))
+      .find((c) => c && c.domainId === d && c.scaffold === "living");
+    if (livingPrimary) candidates.push(livingPrimary);
+    for (const id of prefs) {
+      const c = capsuleById(id);
+      if (c && c.domainId === d && c.scaffold !== "living") candidates.push(c);
+    }
+    for (const c of SIGNAL_FOUNDRY) {
+      if (c.domainId === d && c.scaffold === "living") candidates.push(c);
+    }
+    for (const c of SIGNAL_FOUNDRY) {
+      if (c.domainId === d) candidates.push(c);
+    }
+    let n = 0;
+    for (const pick of candidates) {
+      if (!pick || seen.has(pick.id)) continue;
+      seen.add(pick.id);
+      out.push(toLink(d, pick));
+      n += 1;
+      if (n >= lim) break;
+    }
   }
   return out;
 }

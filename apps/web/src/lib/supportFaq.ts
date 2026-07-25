@@ -33,7 +33,7 @@ const EN: SupportFaqItem[] = [
   {
     id: "hierarchy",
     q: "Hierarchy or flat-gate wall on Living Device?",
-    a: "That is MIT abstraction pressure, not a fail timer. Select a working slice → Make Chip → stamp instances when you want width; place sealed chips on the board if the flat gate wall is the pain. Double-click / Open chip guts to edit; Test structure still runs on Living Device lamps. Ownership frontier: seal once when the law held, then stamp width — do not re-seal every instance. X/Z and four-state still show on stamped instances. Predict → Test before seal. Support FAQ · factory for Demand Dial optional pressure; softlock if fabric goes dark. Law: hierarchy is seal-once stamp-width — lamps still decide.",
+    a: "That is MIT abstraction pressure, not a fail timer. Select a working slice → Make Chip → stamp instances when you want width; place sealed chips on the board if the flat gate wall is the pain. Double-click / Open chip guts to edit; Test structure still runs on Living Device lamps. Ownership frontier: seal once when the law held, then stamp width — do not re-seal every instance. X/Z and four-state still show on stamped instances — tri-state/open-drain bus slices keep fight/float honesty after seal. Predict → Test before seal; hazard and Mealy/Moore electives stay valid closed-tool depth before you fold. Support FAQ · factory for Demand Dial optional pressure; softlock if fabric goes dark. Law: hierarchy is seal-once stamp-width — lamps still decide.",
   },
   {
     id: "softlock",
@@ -109,7 +109,7 @@ const PT: Record<SupportFaqId, { q: string; a: string }> = {
   },
   hierarchy: {
     q: "Hierarquia ou muro de portas planas no Dispositivo Vivo?",
-    a: "Isso é pressão de abstração MIT, não timer de falha. Selecione um pedaço que funciona → Make Chip → carimbe instâncias quando quiser largura; coloque chips selados na placa se a parede plana de portas for a dor. Clique duplo / Abrir miolo do chip para editar; Testar estrutura ainda roda nas lâmpadas do Dispositivo Vivo. Fronteira de posse: sele uma vez quando a lei segurou, depois carimbe largura — não resele cada instância. X/Z e quatro estados ainda aparecem nas instâncias carimbadas. Prever → Testar antes de selar. FAQ de Suporte · factory para pressão opcional do Seletor de demanda; softlock se o tecido apagar. Lei: hierarquia é selar uma vez e carimbar largura — lâmpadas ainda decidem.",
+    a: "Isso é pressão de abstração MIT, não timer de falha. Selecione um pedaço que funciona → Make Chip → carimbe instâncias quando quiser largura; coloque chips selados na placa se a parede plana de portas for a dor. Clique duplo / Abrir miolo do chip para editar; Testar estrutura ainda roda nas lâmpadas do Dispositivo Vivo. Fronteira de posse: sele uma vez quando a lei segurou, depois carimbe largura — não resele cada instância. X/Z e quatro estados ainda aparecem nas instâncias carimbadas — fatias de barramento tri-state/open-drain mantêm honestidade de briga/flutuação após selar. Prever → Testar antes de selar; eletivas de hazard e Mealy/Moore continuam profundidade válida de ferramenta fechada antes de dobrar. FAQ de Suporte · factory para pressão opcional do Seletor de demanda; softlock se o tecido apagar. Lei: hierarquia é selar uma vez e carimbar largura — lâmpadas ainda decidem.",
   },
   softlock: {
     q: "Placa vazia ou missão travada no Dispositivo Vivo?",
