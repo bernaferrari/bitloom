@@ -782,6 +782,16 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 2,
   },
 
+
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.generate_for_loop",
+    prompt: "Generate for-loop on Living Device: what must stay constant across iterations when you stamp N identical bit-slices, and what breaks parameterization?",
+    keyPhrases: ["generate", "for", "parameter", "slice", "identical", "width"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+
 ];
 
 

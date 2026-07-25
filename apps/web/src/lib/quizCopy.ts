@@ -3667,7 +3667,8 @@ const PT: Record<string, string> = {
   "path.skid_buffer": "Skid buffer no Dispositivo Vivo: como um slot registrado extra preserva throughput ready/valid quando o downstream stall.",
   "path.cdc_fifo": "FIFO async CDC no Dispositivo Vivo: por que ponteiros Gray cruzam domínios e o que ainda falha se o reset não for sincronizado.",
   "path.priority_case": "Case prioritário no Dispositivo Vivo: como casex/casez ou if-else prioritário codifica don't-cares, e que risco de X-pessimism resta na sim.",
-  "path.fsm_encoding_area": "Área/velocidade de encoding de FSM no Dispositivo Vivo: troque one-hot vs binário para tamanho de lógica next-state versus flops."
+  "path.fsm_encoding_area": "Área/velocidade de encoding de FSM no Dispositivo Vivo: troque one-hot vs binário para tamanho de lógica next-state versus flops.",
+  "path.generate_for_loop": "Generate for-loop no Dispositivo Vivo: o que deve ficar constante entre iterações ao carimbar N bit-slices idênticos, e o que quebra a parametrização?"
 };
 
 export function quizPromptCopy(

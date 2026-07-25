@@ -279,6 +279,17 @@ export function MissionPanel(props: {
                 </p>
               )}
             </Show>
+            <Show when={missionTrackOf(liveMission())}>
+              {(tr) => (
+                <p
+                  class="mt-0.5 text-[10px] font-700 uppercase tracking-wide text-emerald-200/90"
+                  data-mission-track
+                  data-mission-track-kind={tr()}
+                >
+                  {t(missionTrackI18nKey(tr()), localeId())}
+                </p>
+              )}
+            </Show>
             <Show when={copy().goal}>
               <p class="mt-0.5 font-mono text-[11px] text-primary/90" data-mission-goal>
                 {copy().goal}

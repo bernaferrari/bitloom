@@ -597,6 +597,7 @@ const tests = [
   "src/lib/lockLawFailToastCoachContract.test.ts",
   "src/lib/homeSupportAboveResetRvContract.test.ts",
   "src/lib/settingsSupportBlueprintPathDepthContract.test.ts",
+  "src/lib/missionTrackBadgePathDepthContract.test.ts",
   "src/lib/specialtyBlueprintFreepassContract.test.ts",
   "src/lib/storeSpecialtyElectivePitchContract.test.ts",
   "src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",
