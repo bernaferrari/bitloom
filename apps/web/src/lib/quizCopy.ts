@@ -4200,7 +4200,15 @@ const PT: Record<string, string> = {
   "path.narrow": "Narrow no Dispositivo Vivo: NARR∧W. Nomeie pack de beat fino na lane.",
   "path.wb_c": "Wishbone no Dispositivo Vivo: CYC∧STB. Nomeie strobe de ciclo classic vivo.",
   "path.tl_a": "TileLink A no Dispositivo Vivo: AVALID∧AREADY. Nomeie fire do canal de request.",
-  "path.lock_ax": "AXI LOCK no Dispositivo Vivo: LOCK∧AW. Nomeie inicio de sequencia locked."
+  "path.lock_ax": "AXI LOCK no Dispositivo Vivo: LOCK∧AW. Nomeie inicio de sequencia locked.",
+  "path.tl_d": "TileLink D no Dispositivo Vivo: DVALID∧DREADY. Nomeie fire do canal de response.",
+  "path.chi_r": "CHI req no Dispositivo Vivo: REQ∧CRED. Nomeie avanco de request com credito.",
+  "path.axc": "AxCACHE no Dispositivo Vivo: CACHE∧AW. Nomeie latch de attrs de cache no fire.",
+  "path.axp": "AxPROT no Dispositivo Vivo: PROT∧AW. Nomeie attrs de privilegio/secure no fire.",
+  "path.region": "Regiao no Dispositivo Vivo: HIT∧AW. Nomeie decode de regiao de slave no fire.",
+  "path.upsz": "Upsizer no Dispositivo Vivo: NARR∧FULL. Nomeie gather de narrow para wide.",
+  "path.dnsz": "Downsizer no Dispositivo Vivo: WIDE∧NEED. Nomeie split de wide para narrow.",
+  "path.awc": "AWCACHE no Dispositivo Vivo: BUF∧AW. Nomeie attr de write bufferable no fire."
 };
 
 

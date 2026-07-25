@@ -514,6 +514,14 @@ const EN: Record<string, string> = {
   "sf.irq-t": "Build IRQ take with MIE · Living Device",
   "sf.cause-x": "Build exception cause write · Living Device",
   "sf.vect": "Build vectored MTVEC · Living Device",
+  "sf.tl-d": "Build TileLink D fire · Living Device",
+  "sf.chi-r": "Build CHI credit request · Living Device",
+  "sf.axc": "Build AxCACHE latch · Living Device",
+  "sf.axp": "Build AxPROT attrs · Living Device",
+  "sf.region": "Build region decode · Living Device",
+  "sf.upsz": "Build upsizer gather · Living Device",
+  "sf.dnsz": "Build downsizer split · Living Device",
+  "sf.awc": "Build AWCACHE bufferable · Living Device",
 
 };
 
@@ -1030,6 +1038,14 @@ const PT: Record<string, string> = {
   "sf.irq-t": "Monte take de IRQ com MIE · Dispositivo Vivo",
   "sf.cause-x": "Monte escrita de cause de excecao · Dispositivo Vivo",
   "sf.vect": "Monte MTVEC vetorado · Dispositivo Vivo",
+  "sf.tl-d": "Monte fire TileLink D · Dispositivo Vivo",
+  "sf.chi-r": "Monte request CHI com credito · Dispositivo Vivo",
+  "sf.axc": "Monte latch AxCACHE · Dispositivo Vivo",
+  "sf.axp": "Monte attrs AxPROT · Dispositivo Vivo",
+  "sf.region": "Monte decode de regiao · Dispositivo Vivo",
+  "sf.upsz": "Monte gather de upsizer · Dispositivo Vivo",
+  "sf.dnsz": "Monte split de downsizer · Dispositivo Vivo",
+  "sf.awc": "Monte AWCACHE bufferable · Dispositivo Vivo",
 
 };
 
@@ -1563,6 +1579,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.irq-t": "Interrupt take when MIE",
   "sf.cause-x": "Exception cause write",
   "sf.vect": "Vectored MTVEC offset",
+  "sf.tl-d": "TileLink D channel fire",
+  "sf.chi-r": "CHI request with credit",
+  "sf.axc": "AxCACHE attrs latch",
+  "sf.axp": "AxPROT privilege attrs",
+  "sf.region": "Address region decode",
+  "sf.upsz": "Upsizer gather narrow",
+  "sf.dnsz": "Downsizer split wide",
+  "sf.awc": "AWCACHE bufferable",
 
 };
 
@@ -2079,6 +2103,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.irq-t": "Take de interrupt com MIE",
   "sf.cause-x": "Escrita de cause de excecao",
   "sf.vect": "Offset vetorado de MTVEC",
+  "sf.tl-d": "Fire do canal TileLink D",
+  "sf.chi-r": "Request CHI com credito",
+  "sf.axc": "Latch de attrs AxCACHE",
+  "sf.axp": "Attrs de privilegio AxPROT",
+  "sf.region": "Decode de regiao de endereco",
+  "sf.upsz": "Gather narrow do upsizer",
+  "sf.dnsz": "Split wide do downsizer",
+  "sf.awc": "AWCACHE bufferable",
 
 };
 

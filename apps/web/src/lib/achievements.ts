@@ -999,6 +999,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.cause-x":
     case "sf.vect":
       return ["core_runner", "datapath_cartographer"];
+
+    case "sf.tl-d":
+    case "sf.chi-r":
+    case "sf.axc":
+    case "sf.axp":
+    case "sf.region":
+    case "sf.upsz":
+    case "sf.dnsz":
+    case "sf.awc":
+      return ["handshake_pro", "bus_discipline"];
 default:
       return [];
   }

@@ -8510,7 +8510,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.awlen",
     prompt: "AWLEN on Living Device: LEN∧AW. Name burst length latch on AW fire.",
@@ -8518,7 +8518,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.awbrst",
     prompt: "AWBURST on Living Device: INCR∧AW. Name incremental burst accept.",
@@ -8526,7 +8526,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.axsize",
     prompt: "AxSIZE on Living Device: SIZE∧AW. Name legal beat width on fire.",
@@ -8534,7 +8534,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.qos",
     prompt: "QoS on Living Device: HI∧REQ. Name high-priority arbitration win.",
@@ -8542,7 +8542,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.narrow",
     prompt: "Narrow on Living Device: NARR∧W. Name pack thin beat into lane.",
@@ -8550,7 +8550,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.wb_c",
     prompt: "Wishbone on Living Device: CYC∧STB. Name classic cycle strobe live.",
@@ -8558,7 +8558,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.tl_a",
     prompt: "TileLink A on Living Device: AVALID∧AREADY. Name request channel fire.",
@@ -8566,11 +8566,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.lock_ax",
     prompt: "AXI LOCK on Living Device: LOCK∧AW. Name locked sequence start.",
     keyPhrases: ["axi", "lock", "exclusive", "sequence", "atomic", "monitor", "write"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.tl_d",
+    prompt: "TileLink D on Living Device: DVALID∧DREADY. Name response channel fire.",
+    keyPhrases: ["tilelink", "dvalid", "dready", "response", "channel", "grant", "ack"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.chi_r",
+    prompt: "CHI req on Living Device: REQ∧CRED. Name credit-gated request advance.",
+    keyPhrases: ["chi", "credit", "request", "flit", "noc", "coherence", "link"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.axc",
+    prompt: "AxCACHE on Living Device: CACHE∧AW. Name cache attrs latch on fire.",
+    keyPhrases: ["axi", "axcache", "cache", "bufferable", "allocate", "attrs", "write"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.axp",
+    prompt: "AxPROT on Living Device: PROT∧AW. Name privilege/secure attrs on fire.",
+    keyPhrases: ["axi", "axprot", "privilege", "secure", "instruction", "attrs", "protection"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.region",
+    prompt: "Region on Living Device: HIT∧AW. Name slave region decode on fire.",
+    keyPhrases: ["region", "decode", "address", "slave", "map", "decerr", "axi"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.upsz",
+    prompt: "Upsizer on Living Device: NARR∧FULL. Name gather narrow to wide.",
+    keyPhrases: ["upsizer", "narrow", "wide", "pack", "gather", "axi", "beat"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.dnsz",
+    prompt: "Downsizer on Living Device: WIDE∧NEED. Name split wide to narrow.",
+    keyPhrases: ["downsizer", "wide", "narrow", "split", "axi", "beat", "bridge"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.awc",
+    prompt: "AWCACHE on Living Device: BUF∧AW. Name bufferable write attr on fire.",
+    keyPhrases: ["awcache", "bufferable", "write", "axi", "attrs", "bresp", "memory"],
     minPhrases: 3,
     difficulty: 2,
   }

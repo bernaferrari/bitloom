@@ -5122,5 +5122,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.tl-d") {
+    return {
+      title: "TileLink D channel fire",
+      missionId,
+      goal: "D = DVALID AND DREADY",
+      place: "Response channel fires on valid/ready · Living Device",
+      truth: "Opcode still pairs with A · Living Device",
+      blurb: "Law: TileLink D — response channel fires on valid/ready on Living Device.",
+    };
+  }
+  if (missionId === "sf.chi-r") {
+    return {
+      title: "CHI request with credit",
+      missionId,
+      goal: "GO = REQ AND CRED",
+      place: "No credit, no flit · Living Device",
+      truth: "Credits still bound the link · Living Device",
+      blurb: "Law: CHI req — no credit, no flit on Living Device.",
+    };
+  }
+  if (missionId === "sf.axc") {
+    return {
+      title: "AxCACHE attrs latch",
+      missionId,
+      goal: "OK = CACHE AND AW",
+      place: "Cache attrs latch only on a live address fire · Living Device",
+      truth: "Device regions still clear them · Living Device",
+      blurb: "Law: AxCACHE — cache attrs latch only on a live address fire on Living Device.",
+    };
+  }
+  if (missionId === "sf.axp") {
+    return {
+      title: "AxPROT privilege attrs",
+      missionId,
+      goal: "OK = PROT AND AW",
+      place: "Protection attrs only count on a live AW fire · Living Device",
+      truth: "Slaves still check them · Living Device",
+      blurb: "Law: AxPROT — protection attrs only count on a live AW fire on Living Device.",
+    };
+  }
+  if (missionId === "sf.region") {
+    return {
+      title: "Address region decode",
+      missionId,
+      goal: "SEL = HIT AND AW",
+      place: "Hit plus AW fire selects the slave · Living Device",
+      truth: "Gaps still DECERR · Living Device",
+      blurb: "Law: Region — hit plus AW fire selects the slave on Living Device.",
+    };
+  }
+  if (missionId === "sf.upsz") {
+    return {
+      title: "Upsizer gather narrow",
+      missionId,
+      goal: "UP = NARR AND FULL",
+      place: "Gather narrow beats until the wide word is full · Living Device",
+      truth: "WSTRB still merges · Living Device",
+      blurb: "Law: Upsizer — gather narrow beats until the wide word is full on Living Device.",
+    };
+  }
+  if (missionId === "sf.dnsz") {
+    return {
+      title: "Downsizer split wide",
+      missionId,
+      goal: "DOWN = WIDE AND NEED",
+      place: "Split the wide beat when the narrow side needs it · Living Device",
+      truth: "RESP still waits for all slices · Living Device",
+      blurb: "Law: Downsizer — split the wide beat when the narrow side needs it on Living Device.",
+    };
+  }
+  if (missionId === "sf.awc") {
+    return {
+      title: "AWCACHE bufferable",
+      missionId,
+      goal: "OK = BUF AND AW",
+      place: "BUF only counts on a live AW fire · Living Device",
+      truth: "Early BRESP still allowed when bufferable · Living Device",
+      blurb: "Law: AWCACHE bufferable — BUF only counts on a live AW fire on Living Device.",
+    };
+  }
+
   return null;
 }

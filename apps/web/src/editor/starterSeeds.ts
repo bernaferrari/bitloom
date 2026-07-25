@@ -3240,6 +3240,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "tl-d") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DVALID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DREADY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "D" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TileLink D — D=DVALID∧DREADY response channel fire · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "chi-r") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CRED" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CHI req — GO=REQ∧CRED request advances with credit · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "axc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CACHE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "AW" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AxCACHE — OK=CACHE∧AW cache attrs latched on fire · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "axp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PROT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "AW" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AxPROT — OK=PROT∧AW privilege/secure attrs on fire · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "region") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HIT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "AW" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SEL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Region — SEL=HIT∧AW decode region on address fire · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "upsz") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NARR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FULL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "UP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Upsizer — UP=NARR∧FULL gather narrow beats to wide · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dnsz") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WIDE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NEED" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DOWN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Downsizer — DOWN=WIDE∧NEED split wide beat to narrow · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "awc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BUF" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "AW" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AWCACHE — OK=BUF∧AW bufferable write attr on fire · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

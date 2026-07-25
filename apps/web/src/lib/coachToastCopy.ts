@@ -628,7 +628,15 @@ const PT: Record<string, string> = {
   "Trap entry — TAKE=EXC∧EN exception vectors when enabled · Living Device": "Entrada de trap — TAKE=EXC∧EN excecao vetora quando habilitada · Dispositivo Vivo",
   "IRQ take — TAKE=PEND∧MIE pending interrupt taken · Living Device": "Take de IRQ — TAKE=PEND∧MIE interrupt pending tomado · Dispositivo Vivo",
   "Cause exc — CODE=EXC∧SAVE exception code written · Living Device": "Cause exc — CODE=EXC∧SAVE codigo de excecao escrito · Dispositivo Vivo",
-  "Vectored — VEC=MODE∧IRQ vectored MTVEC adds cause·4 · Living Device": "Vetorado — VEC=MODE∧IRQ MTVEC vetorado soma cause·4 · Dispositivo Vivo"
+  "Vectored — VEC=MODE∧IRQ vectored MTVEC adds cause·4 · Living Device": "Vetorado — VEC=MODE∧IRQ MTVEC vetorado soma cause·4 · Dispositivo Vivo",
+  "TileLink D — D=DVALID∧DREADY response channel fire · Living Device": "TileLink D — D=DVALID∧DREADY fire do canal de response · Dispositivo Vivo",
+  "CHI req — GO=REQ∧CRED request advances with credit · Living Device": "CHI req — GO=REQ∧CRED request avanca com credito · Dispositivo Vivo",
+  "AxCACHE — OK=CACHE∧AW cache attrs latched on fire · Living Device": "AxCACHE — OK=CACHE∧AW attrs de cache travados no fire · Dispositivo Vivo",
+  "AxPROT — OK=PROT∧AW privilege/secure attrs on fire · Living Device": "AxPROT — OK=PROT∧AW attrs de privilegio/secure no fire · Dispositivo Vivo",
+  "Region — SEL=HIT∧AW decode region on address fire · Living Device": "Regiao — SEL=HIT∧AW decode de regiao no fire de endereco · Dispositivo Vivo",
+  "Upsizer — UP=NARR∧FULL gather narrow beats to wide · Living Device": "Upsizer — UP=NARR∧FULL junta beats narrow para wide · Dispositivo Vivo",
+  "Downsizer — DOWN=WIDE∧NEED split wide beat to narrow · Living Device": "Downsizer — DOWN=WIDE∧NEED parte beat wide para narrow · Dispositivo Vivo",
+  "AWCACHE — OK=BUF∧AW bufferable write attr on fire · Living Device": "AWCACHE — OK=BUF∧AW attr de write bufferable no fire · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
