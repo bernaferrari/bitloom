@@ -6,6 +6,8 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
   "register file": { def: "Array of registers with address ports for read/write — the CPU's ID/WB storage.", example: "Read ports rs1/rs2 plus write-enable on rd at the clock edge." },
   "one-hot": { def: "Encoding where exactly one bit is 1; multi-hot is typically illegal in FSM outputs.", example: "Traffic light G,Y,R must never light two colors — a SAFE monitor checks this." },
   "setup time": { def: "Data must be stable before the clock capturing edge.", example: "T_clk ≥ t_clk→q + t_pd + t_setup on the longest path." },
+  "clk-to-q": { def: "Law: clock-to-Q delay from active clock edge to valid flip-flop output on Living Device lamps.", example: "T_clk ≥ t_clk-to-q + t_pd + t_setup on the longest path." },
+  
   "hold time": { def: "Data must remain stable after the clock capturing edge.", example: "Fast paths need enough delay so D doesn't race into the next flop." },
   "hazard": { def: "Pipeline situation where the next instruction depends on data not yet ready.", example: "Load-use: lw followed by add using rt needs a stall or MEM forward." },
   "forwarding": { def: "Bypassing computed results to dependent instructions before register writeback.", example: "ALU-ALU forward clears many RAW stalls; load-use often still interlocks one cycle." },
@@ -1243,6 +1245,8 @@ const GLOSSARY_PT: Record<string, GlossaryEntry> = {
   "register file": { def: "Array de registradores com portas de endereço para leitura/escrita — armazenamento ID/WB da CPU.", example: "Portas de leitura rs1/rs2 + write-enable de rd na borda do clock." },
   "one-hot": { def: "Codificação em que exatamente um bit é 1; multi-hot costuma ser ilegal em saídas de FSM.", example: "Semáforo G,Y,R nunca deve acender duas cores — SAFE monitora isso." },
   "setup time": { def: "Os dados devem estar estáveis antes da borda de captura do clock.", example: "T_clk ≥ t_clk→q + t_pd + t_setup no caminho mais longo." },
+  "clk-to-q": { def: "Lei: atraso clk-to-q da borda ativa do clock até a saída válida do flip-flop nas lâmpadas do Dispositivo Vivo.", example: "T_clk ≥ t_clk-to-q + t_pd + t_setup no caminho mais longo." },
+  
   "hold time": { def: "Os dados devem permanecer estáveis depois da borda de captura do clock.", example: "Caminhos rápidos precisam de atraso suficiente para D não correr no próximo flop." },
   "hazard": { def: "Situação de pipeline em que a próxima instrução depende de dado ainda não pronto.", example: "Load-use: lw depois add usando rt precisa de stall ou forward de MEM." },
   "forwarding": { def: "Caminho de bypass que manda um resultado a um estágio anterior sem esperar WB.", example: "Bypass EX/MEM → EX corrige a maioria das dependências ALU→ALU." },
