@@ -4037,7 +4037,23 @@ const PT: Record<string, string> = {
   "path.keeper_ratio": "Keeper ratio no Dispositivo Vivo: como um half-keeper fraco luta contra leakage sem overpower no stack de evaluate, e que faixa de ratio é típica?",
   "path.stack_effect_leakage": "Leakage stack-effect no Dispositivo Vivo: por que devices series-off vazam menos que um único FET off, e como a tensão do nó intermediário habilita o efeito?",
   "path.booth_encoding": "Encoding Booth no Dispositivo Vivo: como a recodificação de partial products corta linhas, e que cuidado de sign-extension permanece na borda da árvore CSA?",
-  "path.logical_effort_path": "Path de logical effort no Dispositivo Vivo: como G·H·B define stage effort, e quando adicionar estágios vence um único gate enorme em delay FO4?"
+  "path.logical_effort_path": "Path de logical effort no Dispositivo Vivo: como G·H·B define stage effort, e quando adicionar estágios vence um único gate enorme em delay FO4?",
+  "path.velocity_saturation": "Velocity saturation no Dispositivo Vivo: como carriers short-channel param de obedecer mobilidade linear, e o que isso faz às expectativas de Id vs overdrive?",
+  "path.body_effect_vth": "Body effect Vth no Dispositivo Vivo: por que reverse bias source-body sobe o threshold, e como nMOS empilhados num NAND sentem isso nos nós intermediários?",
+  "path.dibl_barrier": "Abaixamento de barreira DIBL no Dispositivo Vivo: como a tensão de dreno amolece a barreira de source em devices curtos, e o que isso faz a off-current e roll-off de Vth?",
+  "path.fo4_inverter_delay": "Delay de inversor FO4 no Dispositivo Vivo: por que fanout-of-4 é uma régua portátil de tecnologia, e como path effort compara estágios em unidades FO4?",
+  "path.miller_capacitance": "Capacitância Miller no Dispositivo Vivo: como Cgd gate-drain multiplica durante switching, e por que infla a carga efetiva além dos números Ciss do datasheet?",
+  "path.crosstalk_victim": "Crosstalk vítima/agressor no Dispositivo Vivo: como switching simultâneo acopla ruído numa vítima quieta, e o que espaçamento/blindagem/return paths cortam?",
+  "path.elmore_wire_delay": "Delay Elmore de fio no Dispositivo Vivo: como RC distribuído soma ri·Cdownstream, e quando inserção de repeater vence um net longo passivo?",
+  "path.repeater_insertion": "Inserção de repeater no Dispositivo Vivo: por que o delay cresce ~L² em fios sem buffer, e como o espaçamento ótimo de repeater troca delay de buffer vs RC do fio?",
+  "path.credit_flow_control": "Flow control credit-based no Dispositivo Vivo: como créditos downstream previnem overrun de buffer sem um fio de stall ready/valid em cada hop?",
+  "path.virtual_channel_router": "Router de virtual-channel no Dispositivo Vivo: como múltiplos VCs multiplexam um link físico, e que HOL blocking uma única fila causaria?",
+  "path.wormhole_routing": "Roteamento wormhole no Dispositivo Vivo: como flits avançam antes do pacote inteiro chegar, e que risco de deadlock vs store-and-forward isso troca?",
+  "path.clock_mesh_tree": "Clock mesh vs tree no Dispositivo Vivo: o que shorting de skew uma mesh compra, e que custo de power/routing trees evitam em dies menores?",
+  "path.pll_dll_lock": "Lock PLL/DLL no Dispositivo Vivo: como o alinhamento de fase gera ou deskew clocks, e que budgets de lock-time/jitter ainda batem em setup/hold?",
+  "path.serdes_cdr_lock": "Lock SerDes CDR no Dispositivo Vivo: como clock-data recovery amostra mid-eye sem clock forwarded, e que offset PPM ele deve rastrear?",
+  "path.srt_division_radix": "Radix de divisão SRT no Dispositivo Vivo: como dígitos de quociente redundantes sobrepõem partial remainders, e por que radix maior corta iterações ao custo de tabela?",
+  "path.unate_recursive_cover": "Cover recursivo unate no Dispositivo Vivo: como recursão de cofator monta um cover, e quando blocking binate precisa de case splits vs simplify unate?"
 };
 
 export function quizPromptCopy(
