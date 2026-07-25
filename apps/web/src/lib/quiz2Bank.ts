@@ -396,6 +396,32 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 1,
   },
 
+
+  {
+    domainId: "fsm",
+    bankId: "path.mealy_glitch",
+    prompt: "Mealy output glitch on Living Device: why can Y change in the same cycle as an input, and when would you prefer Moore?",
+    keyPhrases: ["mealy", "moore", "same cycle", "glitch", "input", "state"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.mutex_onehot",
+    prompt: "Mutex SAFE lamp on Living Device: what one-hot invariant keeps both grants off, and what multi-hot means as a bug?",
+    keyPhrases: ["mutex", "one-hot", "safe", "grant", "multi-hot", "illegal"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.setup_window",
+    prompt: "Setup window on Living Device: state the inequality with t_clk-q, t_pdmax, and t_setup, and name what violates it.",
+    keyPhrases: ["setup", "clk-to-q", "combinational", "period", "violate", "critical path"],
+    minPhrases: 3,
+    difficulty: 3,
+  },
+
 ];
 
 

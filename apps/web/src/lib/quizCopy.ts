@@ -3621,7 +3621,10 @@ const PT: Record<string, string> = {
   "path.onehot_illegal": "Saídas one-hot de FSM no Dispositivo Vivo: por que multi-hot é ilegal para lâmpadas mutex/SAFE, e o que isso ganha na decodificação?",
   "path.kmap_cover": "Cover de K-map no Dispositivo Vivo: por que grupos maiores em potência de dois vencem, e como um don't-care amplia um cover de consenso?",
   "path.pla_and_or": "Planos PLA no Dispositivo Vivo: nomeie os papéis do plano AND vs plano OR, e por que SOP mapeia limpo nesse tecido.",
-  "path.mux_select": "Mux 2:1 no Dispositivo Vivo: escreva Y em termos de produtos S,A,B, e diga por que select é controle, não dado."
+  "path.mux_select": "Mux 2:1 no Dispositivo Vivo: escreva Y em termos de produtos S,A,B, e diga por que select é controle, não dado.",
+  "path.mealy_glitch": "Glitch de saída Mealy no Dispositivo Vivo: por que Y pode mudar no mesmo ciclo que a entrada, e quando você preferiria Moore?",
+  "path.mutex_onehot": "Lâmpada SAFE de mutex no Dispositivo Vivo: que invariante one-hot mantém ambos grants off, e o que multi-hot significa como bug?",
+  "path.setup_window": "Janela de setup no Dispositivo Vivo: enuncie a desigualdade com t_clk-q, t_pdmax e t_setup, e nomeie o que a viola."
 };
 
 export function quizPromptCopy(

@@ -573,6 +573,7 @@ const tests = [
   "src/lib/certSpineCmosWidthElectivesContract.test.ts",
   "src/lib/rvStageMemoryQuizDepthContract.test.ts",
   "src/lib/faqCmosMitHdlQuizContract.test.ts",
+  "src/lib/faqCmosDeckLogisimFsmQuizContract.test.ts",
   "src/lib/specialtyBlueprintFreepassContract.test.ts",
   "src/lib/storeSpecialtyElectivePitchContract.test.ts",
   "src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",
