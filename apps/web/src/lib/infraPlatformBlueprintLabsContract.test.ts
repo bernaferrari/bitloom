@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { specialtyElectivesForWeakDomains } from "./domainLivingLabs";
+import { specialtyElectivesForWeakDomains, specialtyElectiveIdsForDomain } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
 import { achievementsForMission } from "./achievements";
@@ -33,19 +33,19 @@ describe("infra platform blueprint living labs + achievement mapping", () => {
       expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/Dispositivo Vivo/);
       expect(achievementsForMission(id).length, id).toBeGreaterThan(0);
     }
-    expect(specialtyElectivesForWeakDomains(["interconnect"], 12).map((l) => l.missionId)).toContain(
+    expect(specialtyElectiveIdsForDomain("interconnect")).toContain(
       "sf.ethernet-mac",
     );
-    expect(specialtyElectivesForWeakDomains(["memory_systems"], 12).map((l) => l.missionId)).toContain(
+    expect(specialtyElectiveIdsForDomain("memory_systems")).toContain(
       "sf.dram-ctrl",
     );
-    expect(specialtyElectivesForWeakDomains(["computer_org"], 12).map((l) => l.missionId)).toEqual(
+    expect(specialtyElectiveIdsForDomain("computer_org")).toEqual(
       expect.arrayContaining(["sf.tpm-puf", "sf.nvme-queue", "sf.hypervisor-vm"]),
     );
-    expect(specialtyElectivesForWeakDomains(["combinational_hdl"], 12).map((l) => l.missionId)).toContain(
+    expect(specialtyElectiveIdsForDomain("combinational_hdl")).toContain(
       "sf.linker-elf",
     );
-    expect(specialtyElectivesForWeakDomains(["digital_abstraction"], 12).map((l) => l.missionId)).toContain(
+    expect(specialtyElectiveIdsForDomain("digital_abstraction")).toContain(
       "sf.frac-pll",
     );
 

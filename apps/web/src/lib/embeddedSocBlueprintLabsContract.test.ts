@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { specialtyElectivesForWeakDomains, livingLabsForWeakDomains } from "./domainLivingLabs";
+import { specialtyElectivesForWeakDomains, specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
 import { gate2TransferCatalog } from "./supportFaq";
@@ -31,16 +31,16 @@ describe("embedded/SoC blueprint living labs", () => {
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(4);
       expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/Dispositivo Vivo/);
     }
-    const ic = specialtyElectivesForWeakDomains(["interconnect"], 12).map((l) => l.missionId);
+    const ic = specialtyElectiveIdsForDomain("interconnect");
     expect(ic).toContain("sf.axi-lite");
     expect(ic).toContain("sf.i2s-audio");
-    expect(specialtyElectivesForWeakDomains(["microarchitecture"], 12).map((l) => l.missionId)).toContain(
+    expect(specialtyElectiveIdsForDomain("microarchitecture")).toContain(
       "sf.delay-slot",
     );
-    expect(specialtyElectivesForWeakDomains(["memory_systems"], 12).map((l) => l.missionId)).toContain(
+    expect(specialtyElectiveIdsForDomain("memory_systems")).toContain(
       "sf.split-cache",
     );
-    expect(specialtyElectivesForWeakDomains(["digital_abstraction"], 12).map((l) => l.missionId)).toContain(
+    expect(specialtyElectiveIdsForDomain("digital_abstraction")).toContain(
       "sf.watchdog-por",
     );
     const live = livingLabsForWeakDomains(["interconnect"], 5).map((l) => l.missionId);

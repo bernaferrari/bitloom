@@ -19,15 +19,15 @@ const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
 /** Closed-tool specialty electives when path/exam domains are weak (not a second wall). */
 const DOMAIN_SPECIALTY_ELECTIVES: Record<string, string[]> = {
   boolean_algebra: ["sf.static-hazard", "sf.lfsr-crc", "sf.priority-encoder", "sf.mag-compare", "sf.dynamic-hazard", "sf.static-0-hazard", "sf.cmos-nand", "sf.kmap2", "sf.pla-sop", "sf.or-cover"],
-  digital_abstraction: ["sf.tri-state", "sf.debounce-sync", "sf.frac-pll", "sf.gpio-pinmux", "sf.watchdog-por", "sf.pll-adc", "sf.schmitt-pull", "sf.open-drain", "sf.noise-fanout", "sf.voltage", "sf.timing-delay", "sf.handshake"],
+  digital_abstraction: ["sf.tri-state", "sf.debounce-sync", "sf.pll-adc", "sf.frac-pll", "sf.gpio-pinmux", "sf.watchdog-por", "sf.schmitt-pull", "sf.open-drain", "sf.noise-fanout", "sf.voltage", "sf.timing-delay", "sf.handshake"],
   cmos: ["sf.cmos-inv", "sf.clock-power-gate", "sf.cmos-nand", "sf.noise-fanout", "sf.static-hazard", "sf.dynamic-hazard", "sf.voltage", "sf.open-drain"],
   combinational_hdl: ["sf.kmap2", "sf.barrel-shifter", "sf.linker-elf", "sf.pla-sop", "sf.code-and", "sf.alu-bit", "sf.full-add", "sf.cmos-nand"],
   sequential_timing: ["sf.meta-sync", "sf.timing-diagram", "sf.jtag-scan", "sf.reset-cdc", "sf.vga-ps2", "sf.setup-live", "sf.two-ff", "sf.reg-hold", "sf.edge-rise", "sf.timing-delay"],
   fsm: ["sf.mealy-moore", "sf.onehot-encode", "sf.johnson-ring", "sf.mutex-light", "sf.gray2", "sf.fsm-toggle", "sf.traffic", "sf.counter4"],
   microarchitecture: ["sf.branch-predict", "sf.hazard-forward", "sf.fpu-pipe", "sf.booth-float", "sf.delay-slot", "sf.microcode-stack", "sf.muldiv-unit", "sf.scoreboard-csr", "sf.pipe-hazard", "sf.forward-mux", "sf.stall-tax", "sf.load-use-stall", "sf.cpi-reflect", "sf.path-synth"],
   memory_systems: ["sf.cache-hit", "sf.cache-write-tlb", "sf.dram-ctrl", "sf.iommu-map", "sf.hbm-stack", "sf.cxl-link", "sf.split-cache", "sf.ecc-hamming", "sf.mesi-coherence", "sf.page-table-walk", "sf.async-fifo", "sf.tag-hit", "sf.regfile2", "sf.mem-bit", "sf.rom-lut", "sf.handshake"],
-  interconnect: ["sf.tri-state", "sf.spi-i2c", "sf.axi-lite", "sf.ethernet-mac", "sf.i3c-bus", "sf.serdes-cdr", "sf.usb-device", "sf.pcie-link", "sf.noc-router", "sf.async-fifo", "sf.sync-fifo-arb", "sf.ucie-die", "sf.i2s-audio", "sf.sd-emmc", "sf.hdmi-link", "sf.qspi-flash", "sf.can-ctrl", "sf.mipi-csi", "sf.uart-pwm", "sf.open-drain", "sf.ready-valid", "sf.handshake", "sf.uart-shift", "sf.wb-mux"],
-  computer_org: ["sf.branch-predict", "sf.mmio-trap", "sf.endian-align", "sf.atomics-lrsc", "sf.secure-boot", "sf.tpm-puf", "sf.nvme-queue", "sf.hypervisor-vm", "sf.virtio-queue", "sf.sha-trng", "sf.sg-dma", "sf.crypto-aes", "sf.dma-bus", "sf.timer-irq", "sf.cpi-reflect", "sf.datapath1", "sf.pipe-hazard", "sf.path-synth", "sf.forward-mux"],
+  interconnect: ["sf.tri-state", "sf.spi-i2c", "sf.axi-lite", "sf.i2s-audio", "sf.ethernet-mac", "sf.usb-device", "sf.pcie-link", "sf.noc-router", "sf.async-fifo", "sf.sync-fifo-arb", "sf.serdes-cdr", "sf.i3c-bus", "sf.ucie-die", "sf.sd-emmc", "sf.hdmi-link", "sf.qspi-flash", "sf.can-ctrl", "sf.mipi-csi", "sf.uart-pwm", "sf.open-drain", "sf.ready-valid", "sf.handshake", "sf.uart-shift", "sf.wb-mux"],
+  computer_org: ["sf.branch-predict", "sf.mmio-trap", "sf.endian-align", "sf.dma-bus", "sf.atomics-lrsc", "sf.secure-boot", "sf.tpm-puf", "sf.nvme-queue", "sf.hypervisor-vm", "sf.virtio-queue", "sf.sha-trng", "sf.sg-dma", "sf.crypto-aes", "sf.timer-irq", "sf.cpi-reflect", "sf.datapath1", "sf.pipe-hazard", "sf.path-synth", "sf.forward-mux"],
 };
 
 export type DomainLabLink = {
@@ -63,7 +63,7 @@ export function specialtyElectivesForWeakDomains(
   if (!domainIds?.length) return [];
   const out: DomainLabLink[] = [];
   const seen = new Set<string>();
-  const lim = Math.max(1, Math.min(12, limitPerDomain | 0));
+  const lim = Math.max(1, Math.min(24, limitPerDomain | 0));
   for (const d of domainIds) {
     const prefs = DOMAIN_SPECIALTY_ELECTIVES[d] ?? DOMAIN_LAB_PREFERENCE[d] ?? [];
     let n = 0;
@@ -78,6 +78,12 @@ export function specialtyElectivesForWeakDomains(
     }
   }
   return out;
+}
+
+
+/** Full specialty elective mission ids for a domain (test/debug). */
+export function specialtyElectiveIdsForDomain(domainId: string): string[] {
+  return [...(DOMAIN_SPECIALTY_ELECTIVES[domainId] ?? [])];
 }
 
 export function livingLabsForWeakDomains(

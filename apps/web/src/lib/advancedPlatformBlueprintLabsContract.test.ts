@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { specialtyElectivesForWeakDomains, livingLabsForWeakDomains } from "./domainLivingLabs";
+import { specialtyElectivesForWeakDomains, specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
 import { gate2TransferCatalog } from "./supportFaq";
@@ -31,16 +31,16 @@ describe("advanced platform blueprint living labs", () => {
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(4);
       expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/Dispositivo Vivo/);
     }
-    expect(specialtyElectivesForWeakDomains(["computer_org"], 12).map((l) => l.missionId)).toEqual(
+    expect(specialtyElectiveIdsForDomain("computer_org")).toEqual(
       expect.arrayContaining(["sf.virtio-queue", "sf.sha-trng", "sf.sg-dma"]),
     );
-    expect(specialtyElectivesForWeakDomains(["digital_abstraction"], 12).map((l) => l.missionId)).toContain(
+    expect(specialtyElectiveIdsForDomain("digital_abstraction")).toContain(
       "sf.gpio-pinmux",
     );
-    expect(specialtyElectivesForWeakDomains(["memory_systems"], 12).map((l) => l.missionId)).toEqual(
+    expect(specialtyElectiveIdsForDomain("memory_systems")).toEqual(
       expect.arrayContaining(["sf.cxl-link", "sf.hbm-stack"]),
     );
-    const ic = specialtyElectivesForWeakDomains(["interconnect"], 12).map((l) => l.missionId);
+    const ic = specialtyElectiveIdsForDomain("interconnect");
     expect(ic).toContain("sf.ucie-die");
     expect(ic).toContain("sf.i3c-bus");
     const live = livingLabsForWeakDomains(["memory_systems"], 5).map((l) => l.missionId);

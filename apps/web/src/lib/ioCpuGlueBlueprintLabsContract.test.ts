@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { specialtyElectivesForWeakDomains, livingLabsForWeakDomains } from "./domainLivingLabs";
+import { specialtyElectivesForWeakDomains, specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
 import { gate2TransferCatalog } from "./supportFaq";
@@ -34,26 +34,26 @@ describe("I/O + CPU-glue blueprint living labs", () => {
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(4);
       expect(coachCtaLabel(id, "en"), id).toMatch(/Living Device/);
     }
-    expect(specialtyElectivesForWeakDomains(["interconnect"], 12).map((l) => l.missionId)).toContain(
+    expect(specialtyElectiveIdsForDomain("interconnect")).toContain(
       "sf.spi-i2c",
     );
-    expect(specialtyElectivesForWeakDomains(["digital_abstraction"], 12).map((l) => l.missionId)).toContain(
+    expect(specialtyElectiveIdsForDomain("digital_abstraction")).toContain(
       "sf.debounce-sync",
     );
-    expect(specialtyElectivesForWeakDomains(["boolean_algebra"], 12).map((l) => l.missionId)).toContain(
+    expect(specialtyElectiveIdsForDomain("boolean_algebra")).toContain(
       "sf.lfsr-crc",
     );
-    expect(specialtyElectivesForWeakDomains(["fsm"], 12).map((l) => l.missionId)).toContain("sf.onehot-encode");
-    expect(specialtyElectivesForWeakDomains(["combinational_hdl"], 12).map((l) => l.missionId)).toContain(
+    expect(specialtyElectiveIdsForDomain("fsm")).toContain("sf.onehot-encode");
+    expect(specialtyElectiveIdsForDomain("combinational_hdl")).toContain(
       "sf.barrel-shifter",
     );
-    expect(specialtyElectivesForWeakDomains(["computer_org"], 12).map((l) => l.missionId)).toContain(
+    expect(specialtyElectiveIdsForDomain("computer_org")).toContain(
       "sf.mmio-trap",
     );
-    expect(specialtyElectivesForWeakDomains(["memory_systems"], 12).map((l) => l.missionId)).toContain(
+    expect(specialtyElectiveIdsForDomain("memory_systems")).toContain(
       "sf.cache-write-tlb",
     );
-    expect(specialtyElectivesForWeakDomains(["microarchitecture"], 12).map((l) => l.missionId)).toContain(
+    expect(specialtyElectiveIdsForDomain("microarchitecture")).toContain(
       "sf.microcode-stack",
     );
     const fsmLive = livingLabsForWeakDomains(["fsm"], 5).map((l) => l.missionId);

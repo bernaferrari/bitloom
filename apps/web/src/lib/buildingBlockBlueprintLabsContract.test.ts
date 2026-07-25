@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { livingLabsForWeakDomains, specialtyElectivesForWeakDomains } from "./domainLivingLabs";
+import { livingLabsForWeakDomains, specialtyElectivesForWeakDomains, specialtyElectiveIdsForDomain } from "./domainLivingLabs";
 import { t } from "./i18n";
 
 const IDS = [
@@ -27,19 +27,19 @@ describe("building-block blueprint living labs", () => {
       expect(cap!.blueprint?.prompt, id).toMatch(/Living Device/);
       expect((cap!.blueprint?.keyPhrases.length ?? 0), id).toBeGreaterThanOrEqual(3);
     }
-    const bool = specialtyElectivesForWeakDomains(["boolean_algebra"], 12).map((l) => l.missionId);
+    const bool = specialtyElectiveIdsForDomain("boolean_algebra");
     expect(bool.some((id) => id === "sf.priority-encoder" || id === "sf.mag-compare")).toBe(true);
-    const fsm = specialtyElectivesForWeakDomains(["fsm"], 12).map((l) => l.missionId);
+    const fsm = specialtyElectiveIdsForDomain("fsm");
     expect(fsm).toContain("sf.johnson-ring");
-    const abs = specialtyElectivesForWeakDomains(["digital_abstraction"], 12).map((l) => l.missionId);
+    const abs = specialtyElectiveIdsForDomain("digital_abstraction");
     expect(abs).toContain("sf.schmitt-pull");
-    const ic = specialtyElectivesForWeakDomains(["interconnect"], 12).map((l) => l.missionId);
+    const ic = specialtyElectiveIdsForDomain("interconnect");
     expect(ic).toContain("sf.async-fifo");
-    const seq = specialtyElectivesForWeakDomains(["sequential_timing"], 12).map((l) => l.missionId);
+    const seq = specialtyElectiveIdsForDomain("sequential_timing");
     expect(seq).toContain("sf.timing-diagram");
-    const org = specialtyElectivesForWeakDomains(["computer_org"], 12).map((l) => l.missionId);
+    const org = specialtyElectiveIdsForDomain("computer_org");
     expect(org).toContain("sf.endian-align");
-    const micro = specialtyElectivesForWeakDomains(["microarchitecture"], 12).map((l) => l.missionId);
+    const micro = specialtyElectiveIdsForDomain("microarchitecture");
     expect(micro).toContain("sf.booth-float");
     // stranger rebuild still surfaces living FSM peers beside electives
     const fsmLive = livingLabsForWeakDomains(["fsm"], 5).map((l) => l.missionId);
