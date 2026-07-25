@@ -31,20 +31,20 @@ describe("platform/systems blueprint living labs", () => {
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(4);
       expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/Dispositivo Vivo/);
     }
-    expect(specialtyElectivesForWeakDomains(["sequential_timing"], 8).map((l) => l.missionId)).toEqual(
+    expect(specialtyElectivesForWeakDomains(["sequential_timing"], 10).map((l) => l.missionId)).toEqual(
       expect.arrayContaining(["sf.reset-cdc"]),
     );
-    expect(specialtyElectivesForWeakDomains(["interconnect"], 8).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["interconnect"], 10).map((l) => l.missionId)).toContain(
       "sf.sync-fifo-arb",
     );
-    expect(specialtyElectivesForWeakDomains(["memory_systems"], 8).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["memory_systems"], 10).map((l) => l.missionId)).toContain(
       "sf.ecc-hamming",
     );
-    expect(specialtyElectivesForWeakDomains(["microarchitecture"], 8).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["microarchitecture"], 10).map((l) => l.missionId)).toContain(
       "sf.hazard-forward",
     );
-    expect(specialtyElectivesForWeakDomains(["computer_org"], 8).map((l) => l.missionId)).toContain("sf.dma-bus");
-    expect(specialtyElectivesForWeakDomains(["digital_abstraction"], 8).map((l) => l.missionId)).toContain(
+    expect(specialtyElectivesForWeakDomains(["computer_org"], 10).map((l) => l.missionId)).toContain("sf.dma-bus");
+    expect(specialtyElectivesForWeakDomains(["digital_abstraction"], 10).map((l) => l.missionId)).toContain(
       "sf.pll-adc",
     );
     const memLive = livingLabsForWeakDomains(["memory_systems"], 5).map((l) => l.missionId);

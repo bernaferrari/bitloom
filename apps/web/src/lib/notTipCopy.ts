@@ -855,6 +855,63 @@ const PT: Record<string, TipFields> = {
     truth: "Timing de lane alinha pixels · Dispositivo Vivo",
     blurb: "Lei: CSI é interconnect de sensor high-speed no Dispositivo Vivo.",
   },
+  "sf.usb-device": {
+    title: "Dispositivo USB",
+    goal: "Endpoints após enumeration; ACK/NAK/STALL",
+    place: "Serial agendado pelo host · Dispositivo Vivo",
+    truth: "Backpressure sem overrun de buffer · Dispositivo Vivo",
+    blurb: "Lei: USB é interconnect agendado pelo host no Dispositivo Vivo.",
+  },
+  "sf.pcie-link": {
+    title: "Link PCIe",
+    goal: "Camadas + LTSSM; créditos ritmam TLPs",
+    place: "Tecido high-speed de host · Dispositivo Vivo",
+    truth: "Treine antes do tráfego L0 · Dispositivo Vivo",
+    blurb: "Lei: PCIe é interconnect high-speed em camadas no Dispositivo Vivo.",
+  },
+  "sf.secure-boot": {
+    title: "Secure boot",
+    goal: "Raiz ROM verifica imagem assinada",
+    place: "Bring-up confiável · Dispositivo Vivo",
+    truth: "Falha fecha em recovery/reset · Dispositivo Vivo",
+    blurb: "Lei: secure boot é profundidade de cadeia de confiança no reset do Dispositivo Vivo.",
+  },
+  "sf.crypto-aes": {
+    title: "Crypto AES",
+    goal: "Transforms de round; modo encadeia blocos",
+    place: "Engine de confidencialidade em bloco · Dispositivo Vivo",
+    truth: "ECB costuma ser o modo errado · Dispositivo Vivo",
+    blurb: "Lei: AES é profundidade de crypto no datapath do Dispositivo Vivo.",
+  },
+  "sf.iommu-map": {
+    title: "Mapa IOMMU",
+    goal: "DMA de device traduzido; faults isolam",
+    place: "Memória virtual de DMA · Dispositivo Vivo",
+    truth: "Masters bugados não rabiscam DRAM · Dispositivo Vivo",
+    blurb: "Lei: IOMMU é profundidade de isolamento de DMA no Dispositivo Vivo.",
+  },
+  "sf.fpu-pipe": {
+    title: "Pipe FPU",
+    goal: "FP multi-cycle com scoreboard/round",
+    place: "Caminho numérico de longa latência · Dispositivo Vivo",
+    truth: "Busy protege ops mais jovens · Dispositivo Vivo",
+    blurb: "Lei: pipes FPU são profundidade numérica de longa latência no Dispositivo Vivo.",
+  },
+  "sf.sd-emmc": {
+    title: "SD/eMMC",
+    goal: "CMD comanda; DAT blocos + CRC",
+    place: "Storage em cartão/embutido · Dispositivo Vivo",
+    truth: "Init antes do tráfego de bloco · Dispositivo Vivo",
+    blurb: "Lei: SD/eMMC é interconnect de storage em bloco no Dispositivo Vivo.",
+  },
+  "sf.hdmi-link": {
+    title: "Link HDMI",
+    goal: "PCLK + TMDS; blanking carrega controle",
+    place: "Egress de display · Dispositivo Vivo",
+    truth: "Blanking não é tempo desperdiçado · Dispositivo Vivo",
+    blurb: "Lei: links de display são interconnect temporizado high-speed no Dispositivo Vivo.",
+  },
+
 
 
 

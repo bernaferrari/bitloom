@@ -121,6 +121,14 @@ const EN: Record<string, string> = {
   "sf.split-cache": "Explain split I/D cache · Living Device",
   "sf.watchdog-por": "Explain watchdog and POR · Living Device",
   "sf.mipi-csi": "Explain MIPI CSI · Living Device",
+  "sf.usb-device": "Explain USB device · Living Device",
+  "sf.pcie-link": "Explain PCIe link · Living Device",
+  "sf.secure-boot": "Explain secure boot · Living Device",
+  "sf.crypto-aes": "Explain AES crypto · Living Device",
+  "sf.iommu-map": "Explain IOMMU map · Living Device",
+  "sf.fpu-pipe": "Explain FPU pipe · Living Device",
+  "sf.sd-emmc": "Explain SD/eMMC · Living Device",
+  "sf.hdmi-link": "Explain HDMI link · Living Device",
 
 };
 
@@ -244,6 +252,14 @@ const PT: Record<string, string> = {
   "sf.split-cache": "Explique split I/D cache · Dispositivo Vivo",
   "sf.watchdog-por": "Explique watchdog and POR · Dispositivo Vivo",
   "sf.mipi-csi": "Explique MIPI CSI · Dispositivo Vivo",
+  "sf.usb-device": "Explique USB device · Dispositivo Vivo",
+  "sf.pcie-link": "Explique PCIe link · Dispositivo Vivo",
+  "sf.secure-boot": "Explique secure boot · Dispositivo Vivo",
+  "sf.crypto-aes": "Explique AES crypto · Dispositivo Vivo",
+  "sf.iommu-map": "Explique IOMMU map · Dispositivo Vivo",
+  "sf.fpu-pipe": "Explique FPU pipe · Dispositivo Vivo",
+  "sf.sd-emmc": "Explique SD/eMMC · Dispositivo Vivo",
+  "sf.hdmi-link": "Explique HDMI link · Dispositivo Vivo",
 
 };
 
@@ -384,6 +400,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.split-cache": "Split I/D cache",
   "sf.watchdog-por": "Watchdog and POR",
   "sf.mipi-csi": "MIPI CSI",
+  "sf.usb-device": "USB device",
+  "sf.pcie-link": "PCIe link",
+  "sf.secure-boot": "Secure boot",
+  "sf.crypto-aes": "AES crypto",
+  "sf.iommu-map": "IOMMU map",
+  "sf.fpu-pipe": "FPU pipe",
+  "sf.sd-emmc": "SD/eMMC",
+  "sf.hdmi-link": "HDMI link",
 
 };
 
@@ -507,6 +531,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.split-cache": "Cache I/D split",
   "sf.watchdog-por": "Watchdog e POR",
   "sf.mipi-csi": "MIPI CSI",
+  "sf.usb-device": "Dispositivo USB",
+  "sf.pcie-link": "Link PCIe",
+  "sf.secure-boot": "Secure boot",
+  "sf.crypto-aes": "Crypto AES",
+  "sf.iommu-map": "Mapa IOMMU",
+  "sf.fpu-pipe": "Pipe FPU",
+  "sf.sd-emmc": "SD/eMMC",
+  "sf.hdmi-link": "Link HDMI",
 
 };
 

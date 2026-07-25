@@ -53,6 +53,14 @@ const SPECIALTY = [
   "sf.split-cache",
   "sf.watchdog-por",
   "sf.mipi-csi",
+  "sf.usb-device",
+  "sf.pcie-link",
+  "sf.secure-boot",
+  "sf.crypto-aes",
+  "sf.iommu-map",
+  "sf.fpu-pipe",
+  "sf.sd-emmc",
+  "sf.hdmi-link",
   "sf.branch-predict",
 ] as const;
 

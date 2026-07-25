@@ -9,10 +9,10 @@ const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
   combinational_hdl: ["sf.code-and", "sf.add2", "sf.rom-lut", "sf.mux21", "sf.alu-bit", "sf.kmap2", "sf.pla-sop", "sf.cmos-nand", "sf.full-add", "sf.half-add", "sf.or-cover", "sf.gate1-boss", "sf.barrel-shifter"],
   sequential_timing: ["sf.setup-live", "sf.two-ff", "sf.edge-rise", "sf.reg-hold", "sf.meta-sync", "sf.fsm-toggle", "sf.shift-reg", "sf.counter4", "sf.gray2", "sf.timing-delay", "sf.handshake", "sf.ready-valid", "sf.timing-diagram", "sf.vga-ps2", "sf.reset-cdc", "sf.jtag-scan"],
   fsm: ["sf.fsm-toggle", "sf.seq-10", "sf.traffic", "sf.mutex-light", "sf.edge-rise", "sf.gray2", "sf.counter4", "sf.two-ff", "sf.meta-sync", "sf.setup-live", "sf.fsm-door", "sf.mealy-moore", "sf.johnson-ring", "sf.onehot-encode"],
-  microarchitecture: ["sf.wb-mux", "sf.alu-bit", "sf.branch-pc", "sf.forward-mux", "sf.load-use-stall", "sf.stall-tax", "sf.ready-valid", "sf.alu-or", "sf.pipe-hazard", "sf.cpi-reflect", "sf.path-synth", "sf.datapath1", "sf.branch-predict", "sf.booth-float", "sf.microcode-stack", "sf.hazard-forward", "sf.scoreboard-csr", "sf.muldiv-unit", "sf.delay-slot"],
-  memory_systems: ["sf.tag-hit", "sf.mem-bit", "sf.regfile2", "sf.ready-valid", "sf.handshake", "sf.rom-lut", "sf.counter4", "sf.add2", "sf.datapath1", "sf.wb-mux", "sf.alu-bit", "sf.cache-hit", "sf.async-fifo", "sf.cache-write-tlb", "sf.ecc-hamming", "sf.mesi-coherence", "sf.page-table-walk", "sf.split-cache"],
-  interconnect: ["sf.ready-valid", "sf.handshake", "sf.uart-shift", "sf.wb-mux", "sf.tri-state", "sf.open-drain", "sf.branch-pc", "sf.noise-fanout", "sf.mutex-light", "sf.voltage", "sf.timing-delay", "sf.meta-sync", "sf.async-fifo", "sf.uart-pwm", "sf.spi-i2c", "sf.sync-fifo-arb", "sf.noc-router", "sf.i2s-audio", "sf.axi-lite", "sf.qspi-flash", "sf.can-ctrl", "sf.mipi-csi"],
-  computer_org: ["sf.datapath1", "sf.fp-order", "sf.rv-explain", "sf.cpi-reflect", "sf.branch-pc", "sf.stall-tax", "sf.path-synth", "sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.alu-bit", "sf.branch-predict", "sf.endian-align", "sf.mmio-trap", "sf.dma-bus", "sf.atomics-lrsc", "sf.timer-irq"],
+  microarchitecture: ["sf.wb-mux", "sf.alu-bit", "sf.branch-pc", "sf.forward-mux", "sf.load-use-stall", "sf.stall-tax", "sf.ready-valid", "sf.alu-or", "sf.pipe-hazard", "sf.cpi-reflect", "sf.path-synth", "sf.datapath1", "sf.branch-predict", "sf.booth-float", "sf.microcode-stack", "sf.hazard-forward", "sf.scoreboard-csr", "sf.muldiv-unit", "sf.delay-slot", "sf.fpu-pipe"],
+  memory_systems: ["sf.tag-hit", "sf.mem-bit", "sf.regfile2", "sf.ready-valid", "sf.handshake", "sf.rom-lut", "sf.counter4", "sf.add2", "sf.datapath1", "sf.wb-mux", "sf.alu-bit", "sf.cache-hit", "sf.async-fifo", "sf.cache-write-tlb", "sf.ecc-hamming", "sf.mesi-coherence", "sf.page-table-walk", "sf.split-cache", "sf.iommu-map"],
+  interconnect: ["sf.ready-valid", "sf.handshake", "sf.uart-shift", "sf.wb-mux", "sf.tri-state", "sf.open-drain", "sf.branch-pc", "sf.noise-fanout", "sf.mutex-light", "sf.voltage", "sf.timing-delay", "sf.meta-sync", "sf.async-fifo", "sf.uart-pwm", "sf.spi-i2c", "sf.sync-fifo-arb", "sf.noc-router", "sf.i2s-audio", "sf.axi-lite", "sf.qspi-flash", "sf.can-ctrl", "sf.mipi-csi", "sf.usb-device", "sf.pcie-link", "sf.sd-emmc", "sf.hdmi-link"],
+  computer_org: ["sf.datapath1", "sf.fp-order", "sf.rv-explain", "sf.cpi-reflect", "sf.branch-pc", "sf.stall-tax", "sf.path-synth", "sf.pipe-hazard", "sf.forward-mux", "sf.load-use-stall", "sf.alu-bit", "sf.branch-predict", "sf.endian-align", "sf.mmio-trap", "sf.dma-bus", "sf.atomics-lrsc", "sf.timer-irq", "sf.secure-boot", "sf.crypto-aes"],
 };
 
 
@@ -24,10 +24,10 @@ const DOMAIN_SPECIALTY_ELECTIVES: Record<string, string[]> = {
   combinational_hdl: ["sf.kmap2", "sf.barrel-shifter", "sf.pla-sop", "sf.cmos-nand", "sf.alu-bit", "sf.code-and", "sf.full-add"],
   sequential_timing: ["sf.meta-sync", "sf.timing-diagram", "sf.jtag-scan", "sf.reset-cdc", "sf.vga-ps2", "sf.setup-live", "sf.two-ff", "sf.reg-hold", "sf.edge-rise", "sf.timing-delay"],
   fsm: ["sf.mealy-moore", "sf.onehot-encode", "sf.johnson-ring", "sf.mutex-light", "sf.gray2", "sf.fsm-toggle", "sf.traffic", "sf.counter4"],
-  microarchitecture: ["sf.branch-predict", "sf.hazard-forward", "sf.booth-float", "sf.delay-slot", "sf.microcode-stack", "sf.muldiv-unit", "sf.scoreboard-csr", "sf.pipe-hazard", "sf.forward-mux", "sf.stall-tax", "sf.load-use-stall", "sf.cpi-reflect", "sf.path-synth"],
-  memory_systems: ["sf.cache-hit", "sf.cache-write-tlb", "sf.split-cache", "sf.ecc-hamming", "sf.mesi-coherence", "sf.page-table-walk", "sf.async-fifo", "sf.tag-hit", "sf.regfile2", "sf.mem-bit", "sf.rom-lut", "sf.handshake"],
-  interconnect: ["sf.tri-state", "sf.spi-i2c", "sf.axi-lite", "sf.i2s-audio", "sf.sync-fifo-arb", "sf.async-fifo", "sf.noc-router", "sf.qspi-flash", "sf.can-ctrl", "sf.mipi-csi", "sf.uart-pwm", "sf.open-drain", "sf.ready-valid", "sf.handshake", "sf.uart-shift", "sf.wb-mux"],
-  computer_org: ["sf.branch-predict", "sf.mmio-trap", "sf.endian-align", "sf.dma-bus", "sf.atomics-lrsc", "sf.timer-irq", "sf.cpi-reflect", "sf.datapath1", "sf.pipe-hazard", "sf.path-synth", "sf.forward-mux"],
+  microarchitecture: ["sf.branch-predict", "sf.hazard-forward", "sf.fpu-pipe", "sf.booth-float", "sf.delay-slot", "sf.microcode-stack", "sf.muldiv-unit", "sf.scoreboard-csr", "sf.pipe-hazard", "sf.forward-mux", "sf.stall-tax", "sf.load-use-stall", "sf.cpi-reflect", "sf.path-synth"],
+  memory_systems: ["sf.cache-hit", "sf.cache-write-tlb", "sf.iommu-map", "sf.split-cache", "sf.ecc-hamming", "sf.mesi-coherence", "sf.page-table-walk", "sf.async-fifo", "sf.tag-hit", "sf.regfile2", "sf.mem-bit", "sf.rom-lut", "sf.handshake"],
+  interconnect: ["sf.tri-state", "sf.spi-i2c", "sf.axi-lite", "sf.noc-router", "sf.i2s-audio", "sf.usb-device", "sf.pcie-link", "sf.sync-fifo-arb", "sf.async-fifo", "sf.sd-emmc", "sf.hdmi-link", "sf.qspi-flash", "sf.can-ctrl", "sf.mipi-csi", "sf.uart-pwm", "sf.open-drain", "sf.ready-valid", "sf.handshake", "sf.uart-shift", "sf.wb-mux"],
+  computer_org: ["sf.branch-predict", "sf.mmio-trap", "sf.secure-boot", "sf.crypto-aes", "sf.endian-align", "sf.dma-bus", "sf.atomics-lrsc", "sf.timer-irq", "sf.cpi-reflect", "sf.datapath1", "sf.pipe-hazard", "sf.path-synth", "sf.forward-mux"],
 };
 
 export type DomainLabLink = {
@@ -63,7 +63,7 @@ export function specialtyElectivesForWeakDomains(
   if (!domainIds?.length) return [];
   const out: DomainLabLink[] = [];
   const seen = new Set<string>();
-  const lim = Math.max(1, Math.min(8, limitPerDomain | 0));
+  const lim = Math.max(1, Math.min(10, limitPerDomain | 0));
   for (const d of domainIds) {
     const prefs = DOMAIN_SPECIALTY_ELECTIVES[d] ?? DOMAIN_LAB_PREFERENCE[d] ?? [];
     let n = 0;

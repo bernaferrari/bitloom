@@ -1140,6 +1140,87 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.usb-device") {
+    return {
+      title: "USB device",
+      missionId,
+      goal: "Endpoints after enumeration; ACK/NAK/STALL",
+      place: "Host-scheduled serial · Living Device",
+      truth: "Backpressure without buffer overrun · Living Device",
+      blurb: "Law: USB is host-scheduled interconnect on Living Device.",
+    };
+  }
+  if (missionId === "sf.pcie-link") {
+    return {
+      title: "PCIe link",
+      missionId,
+      goal: "Layers + LTSSM; credits pace TLPs",
+      place: "High-speed host fabric · Living Device",
+      truth: "Train before L0 traffic · Living Device",
+      blurb: "Law: PCIe is layered high-speed interconnect on Living Device.",
+    };
+  }
+  if (missionId === "sf.secure-boot") {
+    return {
+      title: "Secure boot",
+      missionId,
+      goal: "ROM root verifies signed image",
+      place: "Trusted bring-up · Living Device",
+      truth: "Fail closed to recovery/reset · Living Device",
+      blurb: "Law: secure boot is trust-chain depth at reset on Living Device.",
+    };
+  }
+  if (missionId === "sf.crypto-aes") {
+    return {
+      title: "AES crypto",
+      missionId,
+      goal: "Round transforms; mode chains blocks",
+      place: "Bulk confidentiality engine · Living Device",
+      truth: "ECB is usually the wrong mode · Living Device",
+      blurb: "Law: AES is datapath crypto depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.iommu-map") {
+    return {
+      title: "IOMMU map",
+      missionId,
+      goal: "Device DMA translated; faults isolate",
+      place: "DMA virtual memory · Living Device",
+      truth: "Buggy masters cannot scribble DRAM · Living Device",
+      blurb: "Law: IOMMU is DMA isolation depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.fpu-pipe") {
+    return {
+      title: "FPU pipe",
+      missionId,
+      goal: "Multi-cycle FP with scoreboard/round",
+      place: "Long-latency numeric path · Living Device",
+      truth: "Busy protects younger ops · Living Device",
+      blurb: "Law: FPU pipes are long-latency numeric depth on Living Device.",
+    };
+  }
+  if (missionId === "sf.sd-emmc") {
+    return {
+      title: "SD/eMMC",
+      missionId,
+      goal: "CMD commands; DAT blocks + CRC",
+      place: "Card/embedded storage · Living Device",
+      truth: "Init before block traffic · Living Device",
+      blurb: "Law: SD/eMMC is block-storage interconnect on Living Device.",
+    };
+  }
+  if (missionId === "sf.hdmi-link") {
+    return {
+      title: "HDMI link",
+      missionId,
+      goal: "PCLK + TMDS; blanking carries control",
+      place: "Display egress · Living Device",
+      truth: "Blanking is not wasted time · Living Device",
+      blurb: "Law: display links are high-speed timed interconnect on Living Device.",
+    };
+  }
+
   return null;
 }
 
