@@ -315,8 +315,11 @@ const PT: Record<string, string> = {
   "Mutex — edit CODE: SAFE iff exactly one of G/Y/R is hot · Living Device": "Mutex — edite CODE: SAFE sse exatamente uma de G/Y/R está acesa · Dispositivo Vivo",
   "Mutex — edit CODE: SAFE iff exactly one of G/Y/R is hot": "Mutex — edite CODE: SAFE sse exatamente uma de G/Y/R está acesa · Dispositivo Vivo",
   "Setup live — place REGISTER, wire D/CLK → Q, lock prediction · Living Device": "Setup ao vivo — coloque REGISTRADOR, ligue D/CLK → Q, trave a previsão · Dispositivo Vivo",
-  "Setup live — place REGISTER, wire D/CLK → Q, lock prediction": "Setup ao vivo — coloque REGISTRADOR, ligue D/CLK → Q, trave a previsão · Dispositivo Vivo"
-
+  "Setup live — place REGISTER, wire D/CLK → Q, lock prediction": "Setup ao vivo — coloque REGISTRADOR, ligue D/CLK → Q, trave a previsão · Dispositivo Vivo",
+  "T flip-flop — place REGISTER + XOR so D=T⊕Q, wire CLK · Living Device": "T flip-flop — coloque REGISTER + XOR com D=T⊕Q, ligue CLK · Dispositivo Vivo",
+  "D latch — build gated latch (follow D while EN=1, hold when EN=0) · Living Device": "Latch D — monte latch com enable (segue D com EN=1, segura com EN=0) · Dispositivo Vivo",
+  "Parity lab — place XOR tree so P=A⊕B⊕C (odd parity) · Living Device": "Lab de paridade — coloque arvore XOR com P=A⊕B⊕C (paridade impar) · Dispositivo Vivo",
+  "Majority lab — Y=1 when ≥2 of A/B/C are 1 (AND/OR cover) · Living Device": "Lab de maioria — Y=1 quando ≥2 de A/B/C sao 1 (cover AND/OR) · Dispositivo Vivo",
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

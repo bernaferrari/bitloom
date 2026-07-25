@@ -133,10 +133,6 @@ const SPECIALTY = [
   "sf.fault-inject",
   "sf.ddr5-train",
   "sf.ucie-retimer",
-  "sf.t-ff",
-  "sf.d-latch",
-  "sf.parity3",
-  "sf.majority3",
   "sf.branch-predict",
 ] as const;
 
