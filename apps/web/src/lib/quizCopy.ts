@@ -3761,7 +3761,19 @@ const PT: Record<string, string> = {
   "path.ieee754_round": "Arredondamento IEEE 754 no Dispositivo Vivo: nomeie um modo de rounding e o que acontece num tie, e por que NaN/denormal precisam de casos especiais?",
   "path.debounce_switch": "Debounce de switch no Dispositivo Vivo: por que bounce mecânico gera múltiplas bordas, e como um timer ou synchronizer limpa um press digital limpo?",
   "path.ring_johnson": "Contador ring vs Johnson no Dispositivo Vivo: quantos estados cada um dá com N flops, e que recovery de estado ilegal ainda precisa?",
-  "path.parity_hamming": "Parity vs Hamming ECC no Dispositivo Vivo: o que uma parity simples detecta, e como a distância de Hamming habilita correção de erro único?"
+  "path.parity_hamming": "Parity vs Hamming ECC no Dispositivo Vivo: o que uma parity simples detecta, e como a distância de Hamming habilita correção de erro único?",
+  "path.mtbf_synchronizer": "MTBF de um synchronizer no Dispositivo Vivo: como estágios extras de flop elevam o mean time between failures de metastability, e o que ainda falha com estágios infinitos?",
+  "path.setup_hold_slack": "Slack de setup/hold no Dispositivo Vivo: defina slack como tempo required menos arrival, e o que slack positivo significa para setup versus hold?",
+  "path.clock_jitter_duty": "Jitter de clock / duty cycle no Dispositivo Vivo: como jitter de período come margem de setup, e por que duty cycle ruim dói nas duas bordas em paths estilo DDR?",
+  "path.i2c_open_drain": "I2C open-drain no Dispositivo Vivo: por que SDA/SCL precisam de pull-ups, como ACK funciona puxando low, e no que a arbitragem multi-master se apoia?",
+  "path.spi_modes": "Modos SPI no Dispositivo Vivo: o que CPOL/CPHA selecionam para clock idle e borda de sample, e por que mismatch dessincroniza MOSI/MISO?",
+  "path.pwm_duty": "Duty cycle PWM no Dispositivo Vivo: como on-time versus período define potência/nível médio, e que resolução a largura do counter compra?",
+  "path.booth_wallace": "Multiply Booth / Wallace no Dispositivo Vivo: o que a recoding Booth reduz, e como uma Wallace tree comprime partial products antes do add final?",
+  "path.overflow_detect": "Detect de overflow no Dispositivo Vivo: num add em complemento de dois, que condição de sign-bit marca overflow, e por que só carry-out não basta?",
+  "path.bcd_excess3": "BCD / excess-3 no Dispositivo Vivo: como dígitos BCD diferem de binary puro, e o que excess-3 compra para códigos decimais self-complementing?",
+  "path.crc_lfsr": "CRC via LFSR no Dispositivo Vivo: como um polinômio de feedback divide um stream de bits, e que resíduo restante detecta erros de linha?",
+  "path.unaligned_byte_lane": "Acesso unaligned / byte lanes no Dispositivo Vivo: por que uma word desalinhada pode precisar de dois beats, e como byte enables selecionam lanes dentro de uma word do barramento?",
+  "path.schmitt_hysteresis": "Histerese de Schmitt trigger no Dispositivo Vivo: como limiares duais limpam uma borda lenta/ruidosa, e por que isso vence um buffer de limiar único em switches?"
 };
 
 export function quizPromptCopy(
