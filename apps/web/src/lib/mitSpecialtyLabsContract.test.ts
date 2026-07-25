@@ -12,6 +12,14 @@ const SPECIALTY = [
   "sf.dynamic-hazard",
   "sf.noise-fanout",
   "sf.mealy-moore",
+  "sf.priority-encoder",
+  "sf.mag-compare",
+  "sf.johnson-ring",
+  "sf.schmitt-pull",
+  "sf.async-fifo",
+  "sf.timing-diagram",
+  "sf.endian-align",
+  "sf.booth-float",
   "sf.branch-predict",
 ] as const;
 

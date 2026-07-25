@@ -80,6 +80,14 @@ const EN: Record<string, string> = {
   "sf.mealy-moore": "Fill Mealy/Moore notes · submit · Living Device",
   "sf.static-0-hazard": "Fill static-0 hazard notes · submit · Living Device",
   "sf.branch-predict": "Fill branch-predict notes · submit · Living Device",
+"sf.priority-encoder": "Explain priority encoder · Living Device",
+  "sf.mag-compare": "Explain magnitude compare · Living Device",
+  "sf.johnson-ring": "Explain Johnson/ring · Living Device",
+  "sf.schmitt-pull": "Explain Schmitt/pulls · Living Device",
+  "sf.async-fifo": "Explain async FIFO pointers · Living Device",
+  "sf.timing-diagram": "Explain timing diagram setup/hold · Living Device",
+  "sf.endian-align": "Explain endian/align · Living Device",
+  "sf.booth-float": "Explain Booth and IEEE-754 · Living Device",
 
 };
 
@@ -162,6 +170,14 @@ const PT: Record<string, string> = {
   "sf.mealy-moore": "Preencha notas Mealy/Moore · envie · Dispositivo Vivo",
   "sf.static-0-hazard": "Preencha notas de hazard static-0 · envie · Dispositivo Vivo",
   "sf.branch-predict": "Preencha notas de preditor de desvio · envie · Dispositivo Vivo",
+"sf.priority-encoder": "Explique priority encoder · Dispositivo Vivo",
+  "sf.mag-compare": "Explique comparador de magnitude · Dispositivo Vivo",
+  "sf.johnson-ring": "Explique Johnson/ring · Dispositivo Vivo",
+  "sf.schmitt-pull": "Explique Schmitt/pulls · Dispositivo Vivo",
+  "sf.async-fifo": "Explique ponteiros async FIFO · Dispositivo Vivo",
+  "sf.timing-diagram": "Explique setup/hold no diagrama · Dispositivo Vivo",
+  "sf.endian-align": "Explique endian/align · Dispositivo Vivo",
+  "sf.booth-float": "Explique Booth e IEEE-754 · Dispositivo Vivo",
 
 };
 
