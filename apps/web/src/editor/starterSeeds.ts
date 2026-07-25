@@ -2367,6 +2367,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "pwm-f") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PWM" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PWM fire — PWM=LT∧EN count under duty while armed · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "amo-an") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AMO" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOCK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AMO.AND — GO=AMO∧LOCK atomic AND owns the line · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "div0") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DIV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B0" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TRAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Div0 — TRAP=DIV∧B0 divide by zero · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mul-s") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SA" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SB" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Mul sign — PS=SA⊕SB product sign from operand signs · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cdc-h") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ACK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BUSY" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CDC HS — BUSY=REQ∧NACK request waiting for ack · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stk-pu") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PUSH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ROOM" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Stack push — OK=PUSH∧ROOM only push with space · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "norm-l") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LEAD0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NZ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SHL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("FP norm — SHL=LEAD0∧NZ left-shift until hidden 1 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rnd-s") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "G" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "S" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "UP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Round sticky — UP=G∧S guard with sticky means round up · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

@@ -903,6 +903,19 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["core_runner"];
     case "sf.d-en":
       return ["fsm_pulse"];
+
+    case "sf.pwm-f":
+    case "sf.cdc-h":
+      return ["ring_master"];
+    case "sf.amo-an":
+    case "sf.div0":
+    case "sf.stk-pu":
+      return ["datapath_cartographer"];
+    case "sf.mul-s":
+    case "sf.rnd-s":
+      return ["adder_chain"];
+    case "sf.norm-l":
+      return ["float_sense"];
 default:
       return [];
   }

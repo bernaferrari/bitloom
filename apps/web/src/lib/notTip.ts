@@ -4393,5 +4393,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.pwm-f") {
+    return {
+      title: "PWM output fire",
+      missionId,
+      goal: "PWM = LT AND EN",
+      place: "High under the duty, only when armed · Living Device",
+      truth: "Period still wraps the counter · Living Device",
+      blurb: "Law: PWM fire — high under the duty, only when armed on Living Device.",
+    };
+  }
+  if (missionId === "sf.amo-an") {
+    return {
+      title: "AMO.AND lock go",
+      missionId,
+      goal: "GO = AMO AND LOCK",
+      place: "RMW AND only with the line locked · Living Device",
+      truth: "Differs from AMOADD op · Living Device",
+      blurb: "Law: AMO.AND — RMW AND only with the line locked on Living Device.",
+    };
+  }
+  if (missionId === "sf.div0") {
+    return {
+      title: "Divide-by-zero trap",
+      missionId,
+      goal: "TRAP = DIV AND B0",
+      place: "Never divide by nothing · Living Device",
+      truth: "Some DIV encodings return all-1s · Living Device",
+      blurb: "Law: Div0 — never divide by nothing on Living Device.",
+    };
+  }
+  if (missionId === "sf.mul-s") {
+    return {
+      title: "Product sign XOR",
+      missionId,
+      goal: "PS = SA XOR SB",
+      place: "Opposite signs make a negative product · Living Device",
+      truth: "Unsigned mul ignores SA/SB · Living Device",
+      blurb: "Law: Mul sign — opposite signs make a negative product on Living Device.",
+    };
+  }
+  if (missionId === "sf.cdc-h") {
+    return {
+      title: "CDC req/ack busy",
+      missionId,
+      goal: "BUSY = REQ AND NACK",
+      place: "Wait until the other domain acks · Living Device",
+      truth: "Both edges still synchronize · Living Device",
+      blurb: "Law: CDC handshake — wait until the other domain acks on Living Device.",
+    };
+  }
+  if (missionId === "sf.stk-pu") {
+    return {
+      title: "Stack push with room",
+      missionId,
+      goal: "OK = PUSH AND ROOM",
+      place: "Only push when space remains · Living Device",
+      truth: "Overflow still traps · Living Device",
+      blurb: "Law: Stack push — only push when space remains on Living Device.",
+    };
+  }
+  if (missionId === "sf.norm-l") {
+    return {
+      title: "FP normalize shift",
+      missionId,
+      goal: "SHL = LEAD0 AND NZ",
+      place: "Shift until the hidden one appears · Living Device",
+      truth: "Exponent decrements each SHL · Living Device",
+      blurb: "Law: FP norm — shift until the hidden one appears on Living Device.",
+    };
+  }
+  if (missionId === "sf.rnd-s") {
+    return {
+      title: "Round-up sticky guard",
+      missionId,
+      goal: "UP = G AND S",
+      place: "Guard with junk below means round up · Living Device",
+      truth: "Sticky ORs all lower bits · Living Device",
+      blurb: "Law: Round sticky — guard with junk below means round up on Living Device.",
+    };
+  }
+
   return null;
 }

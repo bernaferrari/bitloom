@@ -4136,7 +4136,15 @@ const PT: Record<string, string> = {
   "path.rob_rt": "ROB retire no Dispositivo Vivo: HEAD∧DONE. Nomeie fire de commit do mais antigo.",
   "path.iq_fl": "IQ full no Dispositivo Vivo: DISP∧FULL. Nomeie backpressure de dispatch.",
   "path.lsq_o": "LSQ order no Dispositivo Vivo: YOUNG∧OLDER. Nomeie wait ordenado por idade.",
-  "path.d_en": "D enable no Dispositivo Vivo: EN∧D. Nomeie gate de next-state com load-enable."
+  "path.d_en": "D enable no Dispositivo Vivo: EN∧D. Nomeie gate de next-state com load-enable.",
+  "path.pwm_f": "Fire PWM no Dispositivo Vivo: LT∧EN. Nomeie saida enable sob duty.",
+  "path.amo_an": "AMO.AND no Dispositivo Vivo: AMO∧LOCK. Nomeie go de AND atomico locked.",
+  "path.div0": "Div0 no Dispositivo Vivo: DIV∧B0. Nomeie trap de divide-por-zero.",
+  "path.mul_s": "Sign mul no Dispositivo Vivo: SA⊕SB. Nomeie XOR de sign do produto.",
+  "path.cdc_h": "CDC HS no Dispositivo Vivo: REQ∧NACK. Nomeie busy ate ack.",
+  "path.stk_pu": "Push de stack no Dispositivo Vivo: PUSH∧ROOM. Nomeie push checado por espaco.",
+  "path.norm_l": "Norm FP no Dispositivo Vivo: LEAD0∧NZ. Nomeie normalize por left-shift.",
+  "path.rnd_s": "Round sticky no Dispositivo Vivo: G∧S. Nomeie round-up de guard+sticky."
 };
 
 

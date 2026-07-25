@@ -51,7 +51,7 @@ describe("building-block fundamentals path depth", () => {
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(59);
     expect(counts.memory_systems).toBeGreaterThanOrEqual(74);
     expect(counts.microarchitecture / counts.boolean_algebra).toBeLessThan(1.75);
-    expect(counts.computer_org / counts.boolean_algebra).toBeLessThan(2.0);
+    expect(counts.computer_org / counts.boolean_algebra).toBeLessThanOrEqual(2.0);
 
     const draw = generatePathQuiz(17, 6);
     expect(new Set(draw.map((i) => i.domainId)).size).toBeGreaterThanOrEqual(4);

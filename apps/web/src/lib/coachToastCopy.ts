@@ -556,7 +556,15 @@ const PT: Record<string, string> = {
   "ROB retire — RET=HEAD∧DONE oldest finished commits · Living Device": "ROB retire — RET=HEAD∧DONE o mais antigo pronto commit · Dispositivo Vivo",
   "IQ full — BLOCK=DISP∧FULL cannot dispatch · Living Device": "IQ full — BLOCK=DISP∧FULL nao pode despachar · Dispositivo Vivo",
   "LSQ order — WAIT=YOUNG∧OLDER younger load waits store · Living Device": "LSQ order — WAIT=YOUNG∧OLDER load jovem espera store · Dispositivo Vivo",
-  "D enable — Qnext=EN∧D gated data into the flop · Living Device": "D enable — Qnext=EN∧D dados gateados no flop · Dispositivo Vivo"
+  "D enable — Qnext=EN∧D gated data into the flop · Living Device": "D enable — Qnext=EN∧D dados gateados no flop · Dispositivo Vivo",
+  "PWM fire — PWM=LT∧EN count under duty while armed · Living Device": "Fire PWM — PWM=LT∧EN contagem sob duty enquanto armado · Dispositivo Vivo",
+  "AMO.AND — GO=AMO∧LOCK atomic AND owns the line · Living Device": "AMO.AND — GO=AMO∧LOCK AND atomico dono da linha · Dispositivo Vivo",
+  "Div0 — TRAP=DIV∧B0 divide by zero · Living Device": "Div0 — TRAP=DIV∧B0 divide por zero · Dispositivo Vivo",
+  "Mul sign — PS=SA⊕SB product sign from operand signs · Living Device": "Sign mul — PS=SA⊕SB sign do produto pelos signs dos operandos · Dispositivo Vivo",
+  "CDC HS — BUSY=REQ∧NACK request waiting for ack · Living Device": "CDC HS — BUSY=REQ∧NACK pedido esperando ack · Dispositivo Vivo",
+  "Stack push — OK=PUSH∧ROOM only push with space · Living Device": "Push de stack — OK=PUSH∧ROOM so push com espaco · Dispositivo Vivo",
+  "FP norm — SHL=LEAD0∧NZ left-shift until hidden 1 · Living Device": "Norm FP — SHL=LEAD0∧NZ left-shift ate 1 escondido · Dispositivo Vivo",
+  "Round sticky — UP=G∧S guard with sticky means round up · Living Device": "Round sticky — UP=G∧S guard com sticky significa round up · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

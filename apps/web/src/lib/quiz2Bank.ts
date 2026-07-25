@@ -7998,7 +7998,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.ld_use",
     prompt: "Load-use on Living Device: LOAD∧USE. Name interlock stall fire.",
@@ -8006,7 +8006,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.fwd_m",
     prompt: "Fwd MEM on Living Device: MATCH∧M_WB. Name MEM/WB bypass enable.",
@@ -8014,7 +8014,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.br_mis",
     prompt: "Branch mis on Living Device: PRED⊕ACT. Name direction disagreement.",
@@ -8022,7 +8022,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.btb_ms",
     prompt: "BTB miss on Living Device: BR∧NH. Name no-target branch miss.",
@@ -8030,7 +8030,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.rob_rt",
     prompt: "ROB retire on Living Device: HEAD∧DONE. Name oldest-commit fire.",
@@ -8038,7 +8038,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.iq_fl",
     prompt: "IQ full on Living Device: DISP∧FULL. Name dispatch backpressure.",
@@ -8046,7 +8046,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.lsq_o",
     prompt: "LSQ order on Living Device: YOUNG∧OLDER. Name age-ordered wait.",
@@ -8054,11 +8054,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.d_en",
     prompt: "D enable on Living Device: EN∧D. Name load-enable next-state gate.",
     keyPhrases: ["d flip flop", "enable", "clock gate", "hold", "register", "load", "next state"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.pwm_f",
+    prompt: "PWM fire on Living Device: LT∧EN. Name duty-under enable output.",
+    keyPhrases: ["pwm", "duty", "counter", "compare", "enable", "period", "pulse"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.amo_an",
+    prompt: "AMO.AND on Living Device: AMO∧LOCK. Name locked atomic AND go.",
+    keyPhrases: ["amo", "atomic", "and", "lock", "rmw", "exclusive", "memory"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.div0",
+    prompt: "Div0 on Living Device: DIV∧B0. Name divide-by-zero trap.",
+    keyPhrases: ["divide", "zero", "trap", "divisor", "exception", "integer", "fault"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.mul_s",
+    prompt: "Mul sign on Living Device: SA⊕SB. Name product sign XOR.",
+    keyPhrases: ["multiply", "sign", "xor", "product", "signed", "booth", "operand"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.cdc_h",
+    prompt: "CDC HS on Living Device: REQ∧NACK. Name busy until ack.",
+    keyPhrases: ["cdc", "handshake", "req", "ack", "busy", "clock domain", "sync"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.stk_pu",
+    prompt: "Stack push on Living Device: PUSH∧ROOM. Name space-checked push.",
+    keyPhrases: ["stack", "push", "pointer", "overflow", "room", "sp", "call"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.norm_l",
+    prompt: "FP norm on Living Device: LEAD0∧NZ. Name left-shift normalize.",
+    keyPhrases: ["normalize", "float", "leading zero", "shift", "mantissa", "exponent", "ieee"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.rnd_s",
+    prompt: "Round sticky on Living Device: G∧S. Name guard+sticky round-up.",
+    keyPhrases: ["round", "sticky", "guard", "float", "nearest", "tie", "ieee"],
     minPhrases: 3,
     difficulty: 2,
   }

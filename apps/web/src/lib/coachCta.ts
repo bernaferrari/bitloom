@@ -442,6 +442,14 @@ const EN: Record<string, string> = {
   "sf.iq-fl": "Build IQ full block · Living Device",
   "sf.lsq-o": "Build LSQ age wait · Living Device",
   "sf.d-en": "Build D-FF enable · Living Device",
+  "sf.pwm-f": "Build PWM fire · Living Device",
+  "sf.amo-an": "Build AMO.AND lock · Living Device",
+  "sf.div0": "Build div-by-zero trap · Living Device",
+  "sf.mul-s": "Build product sign · Living Device",
+  "sf.cdc-h": "Build CDC req/ack busy · Living Device",
+  "sf.stk-pu": "Build stack push room · Living Device",
+  "sf.norm-l": "Build FP normalize shift · Living Device",
+  "sf.rnd-s": "Build round sticky · Living Device",
 
 };
 
@@ -886,6 +894,14 @@ const PT: Record<string, string> = {
   "sf.iq-fl": "Monte block IQ full · Dispositivo Vivo",
   "sf.lsq-o": "Monte wait de idade LSQ · Dispositivo Vivo",
   "sf.d-en": "Monte enable de D-FF · Dispositivo Vivo",
+  "sf.pwm-f": "Monte fire PWM · Dispositivo Vivo",
+  "sf.amo-an": "Monte lock AMO.AND · Dispositivo Vivo",
+  "sf.div0": "Monte trap div-por-zero · Dispositivo Vivo",
+  "sf.mul-s": "Monte sign do produto · Dispositivo Vivo",
+  "sf.cdc-h": "Monte busy CDC req/ack · Dispositivo Vivo",
+  "sf.stk-pu": "Monte push de stack com room · Dispositivo Vivo",
+  "sf.norm-l": "Monte shift de normalize FP · Dispositivo Vivo",
+  "sf.rnd-s": "Monte round sticky · Dispositivo Vivo",
 
 };
 
@@ -1347,6 +1363,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.iq-fl": "Issue queue full",
   "sf.lsq-o": "LSQ age order wait",
   "sf.d-en": "Enabled D next-state",
+  "sf.pwm-f": "PWM output fire",
+  "sf.amo-an": "AMO.AND lock go",
+  "sf.div0": "Divide-by-zero trap",
+  "sf.mul-s": "Product sign XOR",
+  "sf.cdc-h": "CDC req/ack busy",
+  "sf.stk-pu": "Stack push with room",
+  "sf.norm-l": "FP normalize shift",
+  "sf.rnd-s": "Round-up sticky guard",
 
 };
 
@@ -1791,6 +1815,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.iq-fl": "Issue queue full",
   "sf.lsq-o": "Wait de ordem de idade LSQ",
   "sf.d-en": "Next-state D com enable",
+  "sf.pwm-f": "Fire de saida PWM",
+  "sf.amo-an": "Go de lock AMO.AND",
+  "sf.div0": "Trap de divide-por-zero",
+  "sf.mul-s": "XOR de sign do produto",
+  "sf.cdc-h": "Busy CDC req/ack",
+  "sf.stk-pu": "Push de stack com room",
+  "sf.norm-l": "Shift de normalize FP",
+  "sf.rnd-s": "Guard sticky de round-up",
 
 };
 
