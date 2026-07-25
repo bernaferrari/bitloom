@@ -594,6 +594,18 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["adder_chain"];
     case "sf.rob-ready":
       return ["hazard_sense"];
+
+    case "sf.tri-read":
+    case "sf.wired-or":
+      return ["bus_discipline"];
+    case "sf.maj3":
+    case "sf.debounce2":
+      return ["meta_mind"];
+    case "sf.jk-tog":
+    case "sf.sr-hold":
+      return ["fsm_pulse"];
+    case "sf.uart-bit":
+      return ["uart_shifter"];
 default:
       return [];
   }

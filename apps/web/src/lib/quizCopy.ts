@@ -3956,7 +3956,14 @@ const PT: Record<string, string> = {
   "path.rotate2": "Rotate2 no Dispositivo Vivo: wrap MSB→LSB. Nomeie perda rotate vs shift.",
   "path.mesi_m": "MESI M no Dispositivo Vivo: M=E∧W. Nomeie upgrade de Shared antes do write.",
   "path.cla_cout": "CLA Cout no Dispositivo Vivo: Cout=G∨(P∧Cin). Nomeie generate vs propagate.",
-  "path.rob_ready": "Issue de scoreboard no Dispositivo Vivo: ISSUE=SRC_RDY∧¬BUSY. Nomeie retire em ordem."
+  "path.rob_ready": "Issue de scoreboard no Dispositivo Vivo: ISSUE=SRC_RDY∧¬BUSY. Nomeie retire em ordem.",
+  "path.tri_read": "Tri-state no Dispositivo Vivo: DRV=OE, Y=D∧OE. Nomeie modo de briga multi-drop.",
+  "path.maj3": "Majority3 no Dispositivo Vivo: Y=AB∨BC∨CA. Nomeie uso de voto TMR.",
+  "path.wired_or": "Wired-OR no Dispositivo Vivo: Y=A∨B. Nomeie polaridade vs wired-AND.",
+  "path.debounce2": "Debounce2 no Dispositivo Vivo: duas amostras estaveis. Nomeie bounce vs filtro de glitch.",
+  "path.jk_tog": "Toggle JK no Dispositivo Vivo: J=K=1 alterna. Nomeie casos hold/set/reset.",
+  "path.sr_hold": "Latch SR no Dispositivo Vivo: 00 segura, 11 ilegal. Nomeie NOR cruzado.",
+  "path.uart_bit": "Bit UART no Dispositivo Vivo: SHIFT avanca SOUT. Nomeie framing de baud."
 };
 
 

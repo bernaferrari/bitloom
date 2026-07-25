@@ -2570,5 +2570,76 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.tri-read") {
+    return {
+      title: "Tri-state bus read",
+      missionId,
+      goal: "DRV = OE; Y = D AND OE",
+      place: "Enable before you claim the wire · Living Device",
+      truth: "Two OE high still fights · Living Device",
+      blurb: "Law: Tri-state — enable before you claim the wire on Living Device.",
+    };
+  }
+  if (missionId === "sf.maj3") {
+    return {
+      title: "3-input majority",
+      missionId,
+      goal: "OR of pairwise ANDs",
+      place: "Redundant sensors vote · Living Device",
+      truth: "Single flip can still lose · Living Device",
+      blurb: "Law: Majority — redundant sensors vote on Living Device.",
+    };
+  }
+  if (missionId === "sf.wired-or") {
+    return {
+      title: "Wired-OR net",
+      missionId,
+      goal: "Y = A OR B",
+      place: "Either side can assert the net · Living Device",
+      truth: "Polarity differs from wired-AND · Living Device",
+      blurb: "Law: Wired-OR — either side can assert the net on Living Device.",
+    };
+  }
+  if (missionId === "sf.debounce2") {
+    return {
+      title: "Two-sample debounce",
+      missionId,
+      goal: "AND two successive samples of A",
+      place: "Stable twice before you trust the press · Living Device",
+      truth: "GPIO still needs this · Living Device",
+      blurb: "Law: Debounce — stable twice before you trust the press on Living Device.",
+    };
+  }
+  if (missionId === "sf.jk-tog") {
+    return {
+      title: "JK toggle mode",
+      missionId,
+      goal: "J=K=1 toggles; build with XOR into D",
+      place: "Deliberate toggle · Living Device",
+      truth: "Counters chain T mode · Living Device",
+      blurb: "Law: JK 11 — deliberate toggle on Living Device.",
+    };
+  }
+  if (missionId === "sf.sr-hold") {
+    return {
+      title: "SR latch hold",
+      missionId,
+      goal: "Cross-coupled NOR; never drive S=R=1",
+      place: "First bit of memory · Living Device",
+      truth: "00 holds last state · Living Device",
+      blurb: "Law: SR hold — the first bit of memory on Living Device.",
+    };
+  }
+  if (missionId === "sf.uart-bit") {
+    return {
+      title: "UART serial bit",
+      missionId,
+      goal: "Register gated by SHIFT",
+      place: "Serial time is a shift register · Living Device",
+      truth: "Baud clocks the shifter · Living Device",
+      blurb: "Law: UART bit — serial time is a shift register on Living Device.",
+    };
+  }
+
   return null;
 }

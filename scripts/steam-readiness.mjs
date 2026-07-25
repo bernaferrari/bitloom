@@ -1024,6 +1024,7 @@ try {
     "apps/web/src/lib/livingMemStackBranchMuxContract.test.ts",
     "apps/web/src/lib/livingCompSkidCreditPrioContract.test.ts",
     "apps/web/src/lib/livingStoreFifoJalClaRobContract.test.ts",
+    "apps/web/src/lib/livingTriMajDebounceJkUartContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

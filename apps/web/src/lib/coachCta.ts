@@ -262,6 +262,13 @@ const EN: Record<string, string> = {
   "sf.mesi-m": "Build MESI Modified · Living Device",
   "sf.cla-cout": "Build CLA Cout · Living Device",
   "sf.rob-ready": "Build scoreboard issue · Living Device",
+  "sf.tri-read": "Build tri-state bus read · Living Device",
+  "sf.maj3": "Build majority-3 · Living Device",
+  "sf.wired-or": "Build wired-OR · Living Device",
+  "sf.debounce2": "Build two-sample debounce · Living Device",
+  "sf.jk-tog": "Build JK toggle · Living Device",
+  "sf.sr-hold": "Build SR latch hold · Living Device",
+  "sf.uart-bit": "Build UART serial bit · Living Device",
 
 };
 
@@ -526,6 +533,13 @@ const PT: Record<string, string> = {
   "sf.mesi-m": "Monte MESI Modified · Dispositivo Vivo",
   "sf.cla-cout": "Monte CLA Cout · Dispositivo Vivo",
   "sf.rob-ready": "Monte issue de scoreboard · Dispositivo Vivo",
+  "sf.tri-read": "Monte leitura tri-state · Dispositivo Vivo",
+  "sf.maj3": "Monte majority-3 · Dispositivo Vivo",
+  "sf.wired-or": "Monte wired-OR · Dispositivo Vivo",
+  "sf.debounce2": "Monte debounce 2 amostras · Dispositivo Vivo",
+  "sf.jk-tog": "Monte toggle JK · Dispositivo Vivo",
+  "sf.sr-hold": "Monte hold de latch SR · Dispositivo Vivo",
+  "sf.uart-bit": "Monte bit serial UART · Dispositivo Vivo",
 
 };
 
@@ -807,6 +821,13 @@ const TITLE_EN: Record<string, string> = {
   "sf.mesi-m": "MESI enter Modified",
   "sf.cla-cout": "CLA carry out",
   "sf.rob-ready": "Scoreboard issue gate",
+  "sf.tri-read": "Tri-state bus read",
+  "sf.maj3": "3-input majority",
+  "sf.wired-or": "Wired-OR net",
+  "sf.debounce2": "Two-sample debounce",
+  "sf.jk-tog": "JK toggle mode",
+  "sf.sr-hold": "SR latch hold",
+  "sf.uart-bit": "UART serial bit",
 
 };
 
@@ -1071,6 +1092,13 @@ const TITLE_PT: Record<string, string> = {
   "sf.mesi-m": "MESI entra Modified",
   "sf.cla-cout": "Carry-out CLA",
   "sf.rob-ready": "Gate de issue scoreboard",
+  "sf.tri-read": "Leitura de barramento tri-state",
+  "sf.maj3": "Majority de 3 entradas",
+  "sf.wired-or": "Rede wired-OR",
+  "sf.debounce2": "Debounce de 2 amostras",
+  "sf.jk-tog": "Modo toggle JK",
+  "sf.sr-hold": "Hold de latch SR",
+  "sf.uart-bit": "Bit serial UART",
 
 };
 

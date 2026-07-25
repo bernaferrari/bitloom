@@ -275,6 +275,14 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.mesi-m": {"prompt": "MESI M: por que write em Exclusive vira Modified, o que Shared ainda exige antes, e como writeback ainda drena M no Dispositivo Vivo?", "hint": "M = E AND W · Dispositivo Vivo."},
   "sf.cla-cout": {"prompt": "CLA Cout: expanda G∨(P∧Cin), quando generate mata Cin, e por que somadores largos ainda bloqueiam niveis CLA no Dispositivo Vivo?", "hint": "Cout = G OR (P AND Cin) · Dispositivo Vivo."},
   "sf.rob-ready": {"prompt": "Issue de scoreboard: o que BUSY significa, quando SRC_RDY libera, e como ROB ainda retira em ordem no Dispositivo Vivo?", "hint": "ISSUE = SRC_RDY AND NOT BUSY · Dispositivo Vivo."},
+  "sf.tri-read": {"prompt": "Tri-state: quando Y pode seguir D, o que DRV significa, e por que buses multi-drop ainda brigam se dois OE estao high no Dispositivo Vivo?", "hint": "DRV = OE; Y = D AND OE · Dispositivo Vivo."},
+  "sf.maj3": {"prompt": "Majority3: expanda AB∨BC∨CA, quando um flip sozinho ainda perde, e onde TMR ainda vota assim no Dispositivo Vivo?", "hint": "OR de ANDs aos pares · Dispositivo Vivo."},
+  "sf.wired-or": {"prompt": "Wired-OR vs wired-AND: qual polaridade, quando pull-downs ainda importam, e como buses open-collector ainda usam isso no Dispositivo Vivo?", "hint": "Y = A OR B · Dispositivo Vivo."},
+  "sf.debounce2": {"prompt": "Debounce: por que duas amostras, como isso difere de um delay puro, e onde GPIO ainda precisa disso no Dispositivo Vivo?", "hint": "AND de duas amostras sucessivas de A · Dispositivo Vivo."},
+  "sf.jk-tog": {"prompt": "Toggle JK: complete a tabela JK para 00/01/10/11, por que 11 alterna, e onde contadores ainda encadeiam modo T no Dispositivo Vivo?", "hint": "J=K=1 alterna; monte com XOR no D · Dispositivo Vivo."},
+  "sf.sr-hold": {"prompt": "Latch SR: desenhe NORs cruzados, o que 00 faz, por que 11 e ilegal, e onde set/reset async ainda aparece no Dispositivo Vivo?", "hint": "NOR cruzado; nunca dirija S=R=1 · Dispositivo Vivo."},
+  "sf.uart-bit": {"prompt": "Bit UART: o que SHIFT faz, como start/stop ainda emolduram bytes, e por que baud ainda clocka o shifter no Dispositivo Vivo?", "hint": "Registrador gated por SHIFT · Dispositivo Vivo."},
+
 
 
 

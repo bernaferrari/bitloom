@@ -1842,6 +1842,56 @@ const PT: Record<string, TipFields> = {
     truth: "ROB ainda retira em ordem · Dispositivo Vivo",
     blurb: "Lei: gate de issue — nao sobrescreva dest busy no Dispositivo Vivo.",
   },
+  "sf.tri-read": {
+    title: "Leitura de barramento tri-state",
+    goal: "DRV = OE; Y = D AND OE",
+    place: "Habilite antes de reivindicar o fio · Dispositivo Vivo",
+    truth: "Dois OE high ainda brigam · Dispositivo Vivo",
+    blurb: "Lei: tri-state — habilite antes de reivindicar o fio no Dispositivo Vivo.",
+  },
+  "sf.maj3": {
+    title: "Majority de 3 entradas",
+    goal: "OR de ANDs aos pares",
+    place: "Sensores redundantes votam · Dispositivo Vivo",
+    truth: "Um flip sozinho ainda pode perder · Dispositivo Vivo",
+    blurb: "Lei: majority — sensores redundantes votam no Dispositivo Vivo.",
+  },
+  "sf.wired-or": {
+    title: "Rede wired-OR",
+    goal: "Y = A OR B",
+    place: "Qualquer lado pode assertar a rede · Dispositivo Vivo",
+    truth: "Polaridade difere de wired-AND · Dispositivo Vivo",
+    blurb: "Lei: wired-OR — qualquer lado pode assertar a rede no Dispositivo Vivo.",
+  },
+  "sf.debounce2": {
+    title: "Debounce de 2 amostras",
+    goal: "AND de duas amostras sucessivas de A",
+    place: "Estavel duas vezes antes de confiar no press · Dispositivo Vivo",
+    truth: "GPIO ainda precisa disso · Dispositivo Vivo",
+    blurb: "Lei: debounce — estavel duas vezes antes de confiar no press no Dispositivo Vivo.",
+  },
+  "sf.jk-tog": {
+    title: "Modo toggle JK",
+    goal: "J=K=1 alterna; monte com XOR no D",
+    place: "Toggle deliberado · Dispositivo Vivo",
+    truth: "Contadores encadeiam modo T · Dispositivo Vivo",
+    blurb: "Lei: JK 11 — toggle deliberado no Dispositivo Vivo.",
+  },
+  "sf.sr-hold": {
+    title: "Hold de latch SR",
+    goal: "NOR cruzado; nunca dirija S=R=1",
+    place: "Primeiro bit de memoria · Dispositivo Vivo",
+    truth: "00 segura o ultimo estado · Dispositivo Vivo",
+    blurb: "Lei: hold SR — o primeiro bit de memoria no Dispositivo Vivo.",
+  },
+  "sf.uart-bit": {
+    title: "Bit serial UART",
+    goal: "Registrador gated por SHIFT",
+    place: "Tempo serial e um shift register · Dispositivo Vivo",
+    truth: "Baud clocka o shifter · Dispositivo Vivo",
+    blurb: "Lei: bit UART — tempo serial e um shift register no Dispositivo Vivo.",
+  },
+
 
 
 

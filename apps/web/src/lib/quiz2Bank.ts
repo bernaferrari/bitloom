@@ -6566,7 +6566,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.store_fwd",
     prompt: "Store-forward on Living Device: FWD=ST_V∧TAG_EQ. Name age ordering on multi-match.",
@@ -6574,7 +6574,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.fifo_flag",
     prompt: "FIFO flags on Living Device: EMPTY/FULL from count. Name push/pop illegal cases.",
@@ -6582,7 +6582,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.jal_link",
     prompt: "JAL link on Living Device: L=PC+1 when JAL. Name how RET uses the link.",
@@ -6590,7 +6590,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.rotate2",
     prompt: "Rotate2 on Living Device: wrap MSB→LSB. Name rotate vs shift loss.",
@@ -6598,7 +6598,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "memory_systems",
     bankId: "path.mesi_m",
     prompt: "MESI M on Living Device: M=E∧W. Name Shared upgrade before write.",
@@ -6606,7 +6606,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.cla_cout",
     prompt: "CLA Cout on Living Device: Cout=G∨(P∧Cin). Name generate vs propagate.",
@@ -6614,11 +6614,67 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "microarchitecture",
     bankId: "path.rob_ready",
     prompt: "Scoreboard issue on Living Device: ISSUE=SRC_RDY∧¬BUSY. Name in-order retire.",
     keyPhrases: ["scoreboard", "issue", "busy", "ready", "rob", "hazard", "retire"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.tri_read",
+    prompt: "Tri-state on Living Device: DRV=OE, Y=D∧OE. Name multi-drop fight mode.",
+    keyPhrases: ["tri-state", "oe", "drive", "z", "bus", "float", "fight"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.maj3",
+    prompt: "Majority3 on Living Device: Y=AB∨BC∨CA. Name TMR vote use.",
+    keyPhrases: ["majority", "vote", "tmr", "and", "or", "noise", "redundant"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.wired_or",
+    prompt: "Wired-OR on Living Device: Y=A∨B. Name polarity vs wired-AND.",
+    keyPhrases: ["wired-or", "or", "assert", "pull", "bus", "open collector", "polarity"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.debounce2",
+    prompt: "Debounce2 on Living Device: two stable samples. Name bounce vs glitch filter.",
+    keyPhrases: ["debounce", "sample", "stable", "bounce", "button", "gpio", "clock"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.jk_tog",
+    prompt: "JK toggle on Living Device: J=K=1 toggles. Name hold/set/reset cases.",
+    keyPhrases: ["jk", "toggle", "hold", "set", "reset", "t flip-flop", "counter"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "fsm",
+    bankId: "path.sr_hold",
+    prompt: "SR latch on Living Device: 00 holds, 11 illegal. Name cross-coupled NOR.",
+    keyPhrases: ["sr", "latch", "set", "reset", "hold", "nor", "illegal"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.uart_bit",
+    prompt: "UART bit on Living Device: SHIFT advances SOUT. Name baud framing.",
+    keyPhrases: ["uart", "shift", "serial", "baud", "start", "stop", "bit"],
     minPhrases: 3,
     difficulty: 2,
   }

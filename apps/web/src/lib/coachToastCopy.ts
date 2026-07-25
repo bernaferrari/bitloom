@@ -376,7 +376,14 @@ const PT: Record<string, string> = {
   "Rotate2 — R=0 pass; R=1 rotate left (wrap) · Living Device": "Rotate2 — R=0 passa; R=1 rotate left (wrap) · Dispositivo Vivo",
   "MESI M — enter Modified on exclusive write: M=E∧W · Living Device": "MESI M — entra Modified em write exclusive: M=E∧W · Dispositivo Vivo",
   "CLA Cout — Cout=G∨(P∧Cin) parallel carry · Living Device": "CLA Cout — Cout=G∨(P∧Cin) carry paralelo · Dispositivo Vivo",
-  "ROB/scoreboard issue — ISSUE=SRC_RDY∧¬BUSY · Living Device": "Issue ROB/scoreboard — ISSUE=SRC_RDY∧¬BUSY · Dispositivo Vivo"
+  "ROB/scoreboard issue — ISSUE=SRC_RDY∧¬BUSY · Living Device": "Issue ROB/scoreboard — ISSUE=SRC_RDY∧¬BUSY · Dispositivo Vivo",
+  "Tri-state read — DRV=OE; Y follows D only when OE · Living Device": "Leitura tri-state — DRV=OE; Y segue D so com OE · Dispositivo Vivo",
+  "Majority3 — Y=1 when ≥2 of A,B,C are 1 · Living Device": "Majority3 — Y=1 quando ≥2 de A,B,C sao 1 · Dispositivo Vivo",
+  "Wired-OR — Y=A∨B (either sink/assert pulls the net) · Living Device": "Wired-OR — Y=A∨B (qualquer assert puxa a rede) · Dispositivo Vivo",
+  "Debounce2 — Y high only after two stable high samples · Living Device": "Debounce2 — Y high so apos duas amostras high estaveis · Dispositivo Vivo",
+  "JK toggle — J=K=1 toggles Q on clock · Living Device": "Toggle JK — J=K=1 alterna Q no clock · Dispositivo Vivo",
+  "SR hold — S sets, R resets, 00 holds (no 11) · Living Device": "Hold SR — S seta, R reseta, 00 segura (sem 11) · Dispositivo Vivo",
+  "UART bit — shift register serial out on SHIFT·CLK · Living Device": "Bit UART — saida serial do shift register em SHIFT·CLK · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
