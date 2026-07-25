@@ -484,7 +484,15 @@ const PT: Record<string, string> = {
   "Scan enable — CHAIN=SE∧SHIFT flops become shift path · Living Device": "Scan enable — CHAIN=SE∧SHIFT flops viram caminho de shift · Dispositivo Vivo",
   "JTAG TMS — ADV=TMS∧CLK TAP state advances · Living Device": "JTAG TMS — ADV=TMS∧CLK estado TAP avanca · Dispositivo Vivo",
   "Noise margin — OK=VIN∧VIH input above high floor · Living Device": "Noise margin — OK=VIN∧VIH input acima do piso high · Dispositivo Vivo",
-  "Termination — MATCH=EN∧LINE Z0 matched, no reflect · Living Device": "Terminacao — MATCH=EN∧LINE Z0 casado, sem reflect · Dispositivo Vivo"
+  "Termination — MATCH=EN∧LINE Z0 matched, no reflect · Living Device": "Terminacao — MATCH=EN∧LINE Z0 casado, sem reflect · Dispositivo Vivo",
+  "NMI — TRAP=NMI∧EN non-maskable still gated by arm · Living Device": "NMI — TRAP=NMI∧EN non-maskable ainda gateado pelo arm · Dispositivo Vivo",
+  "Clock div — PULSE=CLK∧EN gated edges feed toggle flop · Living Device": "Clock div — PULSE=CLK∧EN bordas gateadas alimentam toggle flop · Dispositivo Vivo",
+  "BIST go — GO=START∧IDLE march begins when free · Living Device": "BIST go — GO=START∧IDLE march comeca quando livre · Dispositivo Vivo",
+  "Boundary capture — SNAP=CAP∧SE sample pins into chain · Living Device": "Capture boundary — SNAP=CAP∧SE sampleia pinos na chain · Dispositivo Vivo",
+  "Popcount 2 — TWO=A∧B both ones, count saturates · Living Device": "Popcount 2 — TWO=A∧B ambos uns, count satura · Dispositivo Vivo",
+  "Priority take — TAKE=LO∧FREE low wins only if high free · Living Device": "Take de prioridade — TAKE=LO∧FREE low ganha so se high free · Dispositivo Vivo",
+  "Static-1 cover — F=T1∨T2 overlap kills 1-hazard glitch · Living Device": "Cover static-1 — F=T1∨T2 overlap mata glitch 1-hazard · Dispositivo Vivo",
+  "Clock skew — RISK=EARLY∧LATE same edge unequal arrival · Living Device": "Clock skew — RISK=EARLY∧LATE mesma borda chegada desigual · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

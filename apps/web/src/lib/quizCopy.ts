@@ -4064,7 +4064,15 @@ const PT: Record<string, string> = {
   "path.scan_e": "Scan enable no Dispositivo Vivo: SE∧SHIFT. Nomeie costura DFT de shift-chain.",
   "path.jtag_t": "JTAG TMS no Dispositivo Vivo: TMS∧CLK. Nomeie advance de estado TAP.",
   "path.noise_m": "Noise margin no Dispositivo Vivo: VIN∧VIH. Nomeie regiao high valida.",
-  "path.term": "Terminacao no Dispositivo Vivo: EN∧LINE. Nomeie match Z0 sem reflect."
+  "path.term": "Terminacao no Dispositivo Vivo: EN∧LINE. Nomeie match Z0 sem reflect.",
+  "path.nmi": "NMI no Dispositivo Vivo: NMI∧EN. Nomeie trap armado non-maskable.",
+  "path.div2": "Clock div no Dispositivo Vivo: CLK∧EN. Nomeie caminho de toggle em borda enabled.",
+  "path.bist_g": "BIST no Dispositivo Vivo: START∧IDLE. Nomeie start de march idle-safe.",
+  "path.bscan_c": "Capture boundary no Dispositivo Vivo: CAP∧SE. Nomeie snapshot de pino na chain.",
+  "path.pop_2": "Popcount no Dispositivo Vivo: A∧B. Nomeie tally high de ambos uns.",
+  "path.prio_t": "Prioridade no Dispositivo Vivo: LO∧FREE. Nomeie grant low quando high free.",
+  "path.s1_cov": "Cover static-1 no Dispositivo Vivo: T1∨T2. Nomeie termo overlap anti-glitch.",
+  "path.skew": "Skew no Dispositivo Vivo: EARLY∧LATE. Nomeie risco de chegada desigual na mesma borda."
 };
 
 

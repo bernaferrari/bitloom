@@ -1488,6 +1488,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "nmi") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NMI" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TRAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("NMI — TRAP=NMI∧EN non-maskable still gated by arm · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "div2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CLK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PULSE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Clock div — PULSE=CLK∧EN gated edges feed toggle flop · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "bist-g") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "START" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IDLE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BIST go — GO=START∧IDLE march begins when free · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "bscan-c") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CAP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SNAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Boundary capture — SNAP=CAP∧SE sample pins into chain · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pop-2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TWO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Popcount 2 — TWO=A∧B both ones, count saturates · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "prio-t") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LO" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FREE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Priority take — TAKE=LO∧FREE low wins only if high free · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "s1-cov") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "T1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "T2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "F" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Static-1 cover — F=T1∨T2 overlap kills 1-hazard glitch · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "skew") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EARLY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LATE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RISK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Clock skew — RISK=EARLY∧LATE same edge unequal arrival · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

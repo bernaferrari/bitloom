@@ -370,6 +370,14 @@ const EN: Record<string, string> = {
   "sf.jtag-t": "Build JTAG TMS advance · Living Device",
   "sf.noise-m": "Build noise-margin OK · Living Device",
   "sf.term": "Build line termination · Living Device",
+  "sf.nmi": "Build NMI arm trap · Living Device",
+  "sf.div2": "Build clock divide enable · Living Device",
+  "sf.bist-g": "Build BIST start · Living Device",
+  "sf.bscan-c": "Build boundary capture · Living Device",
+  "sf.pop-2": "Build popcount both-ones · Living Device",
+  "sf.prio-t": "Build priority take · Living Device",
+  "sf.s1-cov": "Build static-1 cover · Living Device",
+  "sf.skew": "Build clock skew risk · Living Device",
 
 };
 
@@ -742,6 +750,14 @@ const PT: Record<string, string> = {
   "sf.jtag-t": "Monte advance JTAG TMS · Dispositivo Vivo",
   "sf.noise-m": "Monte OK de noise-margin · Dispositivo Vivo",
   "sf.term": "Monte terminacao de linha · Dispositivo Vivo",
+  "sf.nmi": "Monte trap armado de NMI · Dispositivo Vivo",
+  "sf.div2": "Monte enable de clock divide · Dispositivo Vivo",
+  "sf.bist-g": "Monte start de BIST · Dispositivo Vivo",
+  "sf.bscan-c": "Monte capture boundary · Dispositivo Vivo",
+  "sf.pop-2": "Monte popcount ambos-um · Dispositivo Vivo",
+  "sf.prio-t": "Monte take de prioridade · Dispositivo Vivo",
+  "sf.s1-cov": "Monte cover static-1 · Dispositivo Vivo",
+  "sf.skew": "Monte risco de clock skew · Dispositivo Vivo",
 
 };
 
@@ -1131,6 +1147,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.jtag-t": "JTAG TMS advance",
   "sf.noise-m": "Noise margin high OK",
   "sf.term": "Line termination match",
+  "sf.nmi": "NMI arm trap",
+  "sf.div2": "Clock divide enable",
+  "sf.bist-g": "BIST start when idle",
+  "sf.bscan-c": "Boundary-scan capture",
+  "sf.pop-2": "Popcount both ones",
+  "sf.prio-t": "Priority low takes free",
+  "sf.s1-cov": "Static-1 hazard cover",
+  "sf.skew": "Clock skew risk window",
 
 };
 
@@ -1503,6 +1527,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.jtag-t": "Advance JTAG TMS",
   "sf.noise-m": "OK de noise margin high",
   "sf.term": "Match de terminacao de linha",
+  "sf.nmi": "Trap armado de NMI",
+  "sf.div2": "Enable de clock divide",
+  "sf.bist-g": "Start BIST quando idle",
+  "sf.bscan-c": "Capture de boundary-scan",
+  "sf.pop-2": "Popcount ambos uns",
+  "sf.prio-t": "Low de prioridade pega free",
+  "sf.s1-cov": "Cover de hazard static-1",
+  "sf.skew": "Janela de risco de clock skew",
 
 };
 

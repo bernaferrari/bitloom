@@ -3664,5 +3664,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.nmi") {
+    return {
+      title: "NMI arm trap",
+      missionId,
+      goal: "TRAP = NMI AND EN",
+      place: "Highest interrupt, still needs the wire live · Living Device",
+      truth: "Firmware cannot soft-mask NMI · Living Device",
+      blurb: "Law: NMI — highest interrupt, still needs the wire live on Living Device.",
+    };
+  }
+  if (missionId === "sf.div2") {
+    return {
+      title: "Clock divide enable",
+      missionId,
+      goal: "PULSE = CLK AND EN",
+      place: "Toggle on enabled edges · Living Device",
+      truth: "Odd divisors need more flops · Living Device",
+      blurb: "Law: ÷2 — toggle on enabled edges on Living Device.",
+    };
+  }
+  if (missionId === "sf.bist-g") {
+    return {
+      title: "BIST start when idle",
+      missionId,
+      goal: "GO = START AND IDLE",
+      place: "Test only when the array is free · Living Device",
+      truth: "Failures sticky-latch · Living Device",
+      blurb: "Law: BIST go — test only when the array is free on Living Device.",
+    };
+  }
+  if (missionId === "sf.bscan-c") {
+    return {
+      title: "Boundary-scan capture",
+      missionId,
+      goal: "SNAP = CAP AND SE",
+      place: "Snapshot pins into the chain · Living Device",
+      truth: "UPDATE still drives pins later · Living Device",
+      blurb: "Law: Boundary capture — snapshot pins into the chain on Living Device.",
+    };
+  }
+  if (missionId === "sf.pop-2") {
+    return {
+      title: "Popcount both ones",
+      missionId,
+      goal: "TWO = A AND B",
+      place: "Both ones set the high tally · Living Device",
+      truth: "Wider popcount trees ANDs/XORs · Living Device",
+      blurb: "Law: Popcount 2 — both ones set the high tally on Living Device.",
+    };
+  }
+  if (missionId === "sf.prio-t") {
+    return {
+      title: "Priority low takes free",
+      missionId,
+      goal: "TAKE = LO AND FREE",
+      place: "Low wins only if high left free · Living Device",
+      truth: "FREE cascades downward · Living Device",
+      blurb: "Law: Priority take — low wins only if high left free on Living Device.",
+    };
+  }
+  if (missionId === "sf.s1-cov") {
+    return {
+      title: "Static-1 hazard cover",
+      missionId,
+      goal: "F = T1 OR T2",
+      place: "Overlap so F never dips · Living Device",
+      truth: "Karnaugh spots the missing cover · Living Device",
+      blurb: "Law: Static-1 cover — overlap so F never dips on Living Device.",
+    };
+  }
+  if (missionId === "sf.skew") {
+    return {
+      title: "Clock skew risk window",
+      missionId,
+      goal: "RISK = EARLY AND LATE",
+      place: "Same edge, unequal arrival · Living Device",
+      truth: "Hold fails first under skew · Living Device",
+      blurb: "Law: Skew risk — same edge, unequal arrival on Living Device.",
+    };
+  }
+
   return null;
 }

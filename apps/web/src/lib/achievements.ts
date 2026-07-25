@@ -779,6 +779,21 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.scan-e":
     case "sf.jtag-t":
       return ["debug_kit"];
+
+    case "sf.nmi":
+      return ["datapath_cartographer"];
+    case "sf.div2":
+    case "sf.skew":
+      return ["ring_master"];
+    case "sf.bist-g":
+      return ["cache_sense"];
+    case "sf.bscan-c":
+      return ["debug_kit"];
+    case "sf.pop-2":
+      return ["adder_chain"];
+    case "sf.prio-t":
+    case "sf.s1-cov":
+      return ["kmap_folder"];
 default:
       return [];
   }

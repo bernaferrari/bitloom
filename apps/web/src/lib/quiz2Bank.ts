@@ -7422,7 +7422,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.por",
     prompt: "POR on Living Device: VOK∧DLY. Name clean-power reset release.",
@@ -7430,7 +7430,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.bod",
     prompt: "Brownout on Living Device: VLOW∧EN. Name under-voltage trip.",
@@ -7438,7 +7438,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.sync_r",
     prompt: "Sync reset on Living Device: ASYNC∧CLK. Name clean release path.",
@@ -7446,7 +7446,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.pll_lk",
     prompt: "PLL lock on Living Device: LOCK∧EN. Name safe derived-clock use.",
@@ -7454,7 +7454,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.scan_e",
     prompt: "Scan enable on Living Device: SE∧SHIFT. Name DFT shift-chain stitch.",
@@ -7462,7 +7462,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.jtag_t",
     prompt: "JTAG TMS on Living Device: TMS∧CLK. Name TAP state advance.",
@@ -7470,7 +7470,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.noise_m",
     prompt: "Noise margin on Living Device: VIN∧VIH. Name valid high region.",
@@ -7478,11 +7478,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.term",
     prompt: "Termination on Living Device: EN∧LINE. Name Z0 match no-reflect.",
     keyPhrases: ["termination", "impedance", "match", "reflect", "line", "z0", "enable"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.nmi",
+    prompt: "NMI on Living Device: NMI∧EN. Name non-maskable arm trap.",
+    keyPhrases: ["nmi", "non maskable", "interrupt", "trap", "arm", "vector", "fault"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.div2",
+    prompt: "Clock div on Living Device: CLK∧EN. Name enabled-edge toggle path.",
+    keyPhrases: ["clock divide", "toggle", "enable", "edge", "counter", "frequency", "half"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.bist_g",
+    prompt: "BIST on Living Device: START∧IDLE. Name idle-safe march start.",
+    keyPhrases: ["bist", "self test", "march", "start", "idle", "memory", "test"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.bscan_c",
+    prompt: "Boundary capture on Living Device: CAP∧SE. Name pin snapshot into chain.",
+    keyPhrases: ["boundary scan", "capture", "jtag", "scan", "pin", "sample", "chain"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.pop_2",
+    prompt: "Popcount on Living Device: A∧B. Name both-ones high tally.",
+    keyPhrases: ["popcount", "count ones", "adder", "carry", "both", "hamming", "weight"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.prio_t",
+    prompt: "Priority on Living Device: LO∧FREE. Name low grant when high free.",
+    keyPhrases: ["priority", "encoder", "grant", "request", "free", "arbiter", "higher"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.s1_cov",
+    prompt: "Static-1 cover on Living Device: T1∨T2. Name overlap anti-glitch term.",
+    keyPhrases: ["static-1", "hazard", "cover", "consensus", "glitch", "overlap", "karnaugh"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.skew",
+    prompt: "Skew on Living Device: EARLY∧LATE. Name same-edge unequal arrival risk.",
+    keyPhrases: ["clock skew", "hold", "setup", "early", "late", "edge", "timing"],
     minPhrases: 3,
     difficulty: 2,
   }
