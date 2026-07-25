@@ -581,6 +581,7 @@ const tests = [
   "src/lib/advancedArchFaqStoreContract.test.ts",
   "src/lib/memoryIsaPathQuizContract.test.ts",
   "src/lib/thinDomainPathQuizContract.test.ts",
+  "src/lib/stageMemoryGate2FaqContract.test.ts",
   "src/lib/specialtyBlueprintFreepassContract.test.ts",
   "src/lib/storeSpecialtyElectivePitchContract.test.ts",
   "src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",

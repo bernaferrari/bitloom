@@ -942,6 +942,7 @@ try {
     "apps/web/src/lib/advancedArchFaqStoreContract.test.ts",
     "apps/web/src/lib/memoryIsaPathQuizContract.test.ts",
     "apps/web/src/lib/thinDomainPathQuizContract.test.ts",
+    "apps/web/src/lib/stageMemoryGate2FaqContract.test.ts",
     "apps/web/src/lib/specialtyBlueprintFreepassContract.test.ts",
     "apps/web/src/lib/storeSpecialtyElectivePitchContract.test.ts",
     "apps/web/src/lib/desktopSupportFaqSpecialtyDepthContract.test.ts",
