@@ -218,6 +218,12 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.d-latch": {"prompt": "Latch D vs FF D: qual e level-sensitive, qual e edge-triggered, e por que um latch ainda cria risco de hold-time em buses do Dispositivo Vivo?", "hint": "Com EN=1, Q segue D; EN=0 congela Q · Dispositivo Vivo."},
   "sf.parity3": {"prompt": "Paridade impar em tres bits: escreva P=A⊕B⊕C. Por que a cadeia XOR detecta flip de um bit, e o que falha se dois bits flipam no Dispositivo Vivo?", "hint": "Arvore XOR: P = A XOR B XOR C · Dispositivo Vivo."},
   "sf.majority3": {"prompt": "Maioria de 3 entradas: escreva a cover SOP. Como se relaciona com Cout do full-adder, e onde votantes TMR ainda usam isso no Dispositivo Vivo?", "hint": "Y = (A∧B)∨(A∧C)∨(B∧C) · Dispositivo Vivo."},
+  "sf.xor2": {"prompt": "XOR: escreva Y quando A e B diferem. Como XOR monta o Sum do half-adder, e por que e o proprio inverso no Dispositivo Vivo?", "hint": "Coloque XOR; Y e 1 so quando A≠B · Dispositivo Vivo."},
+  "sf.nand2": {"prompt": "NAND: quando Y esta low? Como montar NOT e AND so com NAND, e por que isso e universal no Dispositivo Vivo?", "hint": "Coloque NAND; Y cai so quando A=B=1 · Dispositivo Vivo."},
+  "sf.nor2": {"prompt": "NOR: quando Y esta high? Como montar NOT e OR so com NOR, e onde latches SR ainda usam NOR no Dispositivo Vivo?", "hint": "Coloque NOR; Y e 1 so quando A=B=0 · Dispositivo Vivo."},
+  "sf.valid-stall": {"prompt": "Backpressure: quando STALL esta high? Quem deve segurar dados estaveis, e como isso se relaciona com FIRE=VALID∧READY no Dispositivo Vivo?", "hint": "AND de VALID com NOT READY · Dispositivo Vivo."},
+  "sf.sel-oe-drive": {"prompt": "Enable de bus: por que AND de select com OE antes de dirigir, o que e Z vs fight, e como isso ainda protege pinos multi-drop no Dispositivo Vivo?", "hint": "AND de SEL com OE para DRIVE · Dispositivo Vivo."},
+
 
 
 

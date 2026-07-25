@@ -654,6 +654,7 @@ const tests = [
   "src/lib/coherFabricLinkDesksContract.test.ts",
   "src/lib/busStorageSecurityDesksContract.test.ts",
   "src/lib/livingFundamentalsHandsOnContract.test.ts",
+  "src/lib/livingGateHandshakeLabsContract.test.ts",
   "src/lib/microarchPathDepthContract.test.ts",
   "src/lib/oooPathStoreFaqContract.test.ts",
   "src/lib/ilpSimdAtomicPathFaqContract.test.ts",

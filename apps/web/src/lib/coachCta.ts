@@ -205,6 +205,11 @@ const EN: Record<string, string> = {
   "sf.d-latch": "Build gated D latch · Living Device",
   "sf.parity3": "Build odd parity tree · Living Device",
   "sf.majority3": "Build 3-input majority · Living Device",
+  "sf.xor2": "Build XOR · Living Device",
+  "sf.nand2": "Build NAND · Living Device",
+  "sf.nor2": "Build NOR · Living Device",
+  "sf.valid-stall": "Build valid stall · Living Device",
+  "sf.sel-oe-drive": "Build SEL∧OE drive · Living Device",
 
 };
 
@@ -412,6 +417,11 @@ const PT: Record<string, string> = {
   "sf.d-latch": "Monte latch D com enable · Dispositivo Vivo",
   "sf.parity3": "Monte arvore de paridade impar · Dispositivo Vivo",
   "sf.majority3": "Monte maioria de 3 entradas · Dispositivo Vivo",
+  "sf.xor2": "Monte XOR · Dispositivo Vivo",
+  "sf.nand2": "Monte NAND · Dispositivo Vivo",
+  "sf.nor2": "Monte NOR · Dispositivo Vivo",
+  "sf.valid-stall": "Monte stall de valid · Dispositivo Vivo",
+  "sf.sel-oe-drive": "Monte drive SEL∧OE · Dispositivo Vivo",
 
 };
 
@@ -636,6 +646,11 @@ const TITLE_EN: Record<string, string> = {
   "sf.d-latch": "Gated D latch",
   "sf.parity3": "Odd parity tree",
   "sf.majority3": "3-input majority",
+  "sf.xor2": "Difference bit",
+  "sf.nand2": "Universal NAND",
+  "sf.nor2": "Universal NOR",
+  "sf.valid-stall": "Valid stall",
+  "sf.sel-oe-drive": "Select and OE drive",
 
 };
 
@@ -843,6 +858,11 @@ const TITLE_PT: Record<string, string> = {
   "sf.d-latch": "Latch D com enable",
   "sf.parity3": "Paridade impar",
   "sf.majority3": "Maioria 3 entradas",
+  "sf.xor2": "Bit de diferenca",
+  "sf.nand2": "NAND universal",
+  "sf.nor2": "NOR universal",
+  "sf.valid-stall": "Stall de valid",
+  "sf.sel-oe-drive": "Drive SEL e OE",
 
 };
 

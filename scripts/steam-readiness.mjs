@@ -1015,6 +1015,7 @@ try {
     "apps/web/src/lib/coherFabricLinkDesksContract.test.ts",
     "apps/web/src/lib/busStorageSecurityDesksContract.test.ts",
     "apps/web/src/lib/livingFundamentalsHandsOnContract.test.ts",
+    "apps/web/src/lib/livingGateHandshakeLabsContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

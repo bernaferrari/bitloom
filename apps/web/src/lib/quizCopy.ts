@@ -3899,7 +3899,12 @@ const PT: Record<string, string> = {
   "path.t_ff": "T flip-flop no Dispositivo Vivo: Q+ = T XOR Q no posedge. Nomeie hold vs toggle e uso em contador.",
   "path.d_latch": "Latch D no Dispositivo Vivo: segue D com EN=1, segura com EN=0. Contraste com FF edge-triggered.",
   "path.parity3": "Paridade impar no Dispositivo Vivo: P=A⊕B⊕C. Nomeie deteccao de 1 bit e falha de 2 bits.",
-  "path.majority3": "Maioria 3 entradas no Dispositivo Vivo: Y=AB∨AC∨BC. Nomeie ligacao com Cout do full-adder e voto TMR."
+  "path.majority3": "Maioria 3 entradas no Dispositivo Vivo: Y=AB∨AC∨BC. Nomeie ligacao com Cout do full-adder e voto TMR.",
+  "path.xor2": "XOR no Dispositivo Vivo: Y=1 iff A difere de B. Nomeie Sum do half-adder e auto-inverso.",
+  "path.nand2": "NAND no Dispositivo Vivo: Y=0 so quando ambas entradas sao 1. Nomeie NOT/AND so com NAND.",
+  "path.nor2": "NOR no Dispositivo Vivo: Y=1 so quando ambas entradas sao 0. Nomeie uso de NOR no latch SR.",
+  "path.valid_stall": "Stall de valid no Dispositivo Vivo: STALL=VALID∧¬READY. Nomeie quem segura dados sob backpressure.",
+  "path.sel_oe_drive": "Drive de bus no Dispositivo Vivo: DRIVE=SEL∧OE. Nomeie Z vs fight se dois drivers habilitam."
 };
 
 

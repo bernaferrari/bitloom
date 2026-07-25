@@ -1089,6 +1089,67 @@ if (kind === "rv32i-core") {
     return;
   }
 
+
+  if (kind === "xor") {
+    placeComponent(binding, "C-INPUT", { x: 200, y: 200 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 200, y: 280 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 560, y: 238 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("XOR lab — place XOR, wire A/B → LED Y, lock prediction · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "nand") {
+    placeComponent(binding, "C-INPUT", { x: 200, y: 200 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 200, y: 280 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 560, y: 238 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("NAND lab — place NAND, wire A/B → LED Y (universal gate) · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-NAND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "nor") {
+    placeComponent(binding, "C-INPUT", { x: 200, y: 200 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 200, y: 280 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 560, y: 238 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("NOR lab — place NOR, wire A/B → LED Y · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-NOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "valid-stall") {
+    placeComponent(binding, "C-INPUT", { x: 160, y: 180 }, { label: "VALID" });
+    placeComponent(binding, "C-INPUT", { x: 160, y: 280 }, { label: "READY" });
+    placeComponent(binding, "C-LED", { x: 620, y: 220 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Stall lab — STALL = VALID ∧ ¬READY under backpressure · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sel-oe") {
+    placeComponent(binding, "C-INPUT", { x: 160, y: 180 }, { label: "SEL" });
+    placeComponent(binding, "C-INPUT", { x: 160, y: 280 }, { label: "OE" });
+    placeComponent(binding, "C-LED", { x: 620, y: 220 }, { label: "DRIVE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Bus drive — DRIVE = SEL ∧ OE before the pin fights · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   setStatus(coachToastCopy("Unknown starter seed: {kind} — blank board · Living Device", configuredLocale()).replace("{kind}", String(kind)));
   setSeededEmpty(true);
   queueMicrotask(() => fitCircuitToView());

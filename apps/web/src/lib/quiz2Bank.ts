@@ -6134,7 +6134,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 3,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.t_ff",
     prompt: "T flip-flop on Living Device: Q+ = T XOR Q on posedge. Name hold vs toggle and counter use.",
@@ -6142,7 +6142,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.d_latch",
     prompt: "D latch on Living Device: follow D while EN=1, hold when EN=0. Contrast with edge-triggered FF.",
@@ -6150,7 +6150,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "digital_abstraction",
     bankId: "path.parity3",
     prompt: "Odd parity on Living Device: P=A⊕B⊕C. Name single-bit detect and double-bit failure.",
@@ -6158,11 +6158,51 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.majority3",
     prompt: "3-input majority on Living Device: Y=AB∨AC∨BC. Name link to full-adder Cout and TMR vote.",
     keyPhrases: ["majority", "sop", "vote", "cout", "tmr", "two of three", "cover"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.xor2",
+    prompt: "XOR on Living Device: Y=1 iff A differs from B. Name half-adder Sum and self-inverse.",
+    keyPhrases: ["xor", "differ", "sum", "half", "inverse", "parity", "disagree"],
+    minPhrases: 3,
+    difficulty: 1,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.nand2",
+    prompt: "NAND on Living Device: Y=0 only when both inputs are 1. Name NOT/AND from NAND only.",
+    keyPhrases: ["nand", "not", "and", "universal", "both", "low", "complete"],
+    minPhrases: 3,
+    difficulty: 1,
+  },
+  {
+    domainId: "boolean_algebra",
+    bankId: "path.nor2",
+    prompt: "NOR on Living Device: Y=1 only when both inputs are 0. Name SR latch use of NOR.",
+    keyPhrases: ["nor", "not", "or", "universal", "sr", "both zero", "complete"],
+    minPhrases: 3,
+    difficulty: 1,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.valid_stall",
+    prompt: "Valid stall on Living Device: STALL=VALID∧¬READY. Name who holds data under backpressure.",
+    keyPhrases: ["stall", "valid", "ready", "backpressure", "hold", "fire", "handshake"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.sel_oe_drive",
+    prompt: "Bus drive on Living Device: DRIVE=SEL∧OE. Name Z vs fight if two drivers enable.",
+    keyPhrases: ["drive", "sel", "oe", "enable", "z", "fight", "bus"],
     minPhrases: 3,
     difficulty: 2,
   }

@@ -491,6 +491,14 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["both_agree"];
     case "sf.majority3":
       return ["half_adder"];
+
+    case "sf.xor2":
+    case "sf.nand2":
+    case "sf.nor2":
+      return ["both_agree"];
+    case "sf.valid-stall":
+    case "sf.sel-oe-drive":
+      return ["handshake_pro"];
 default:
       return [];
   }

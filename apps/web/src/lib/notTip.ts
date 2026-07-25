@@ -1991,5 +1991,56 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.xor2") {
+    return {
+      title: "Difference bit",
+      missionId,
+      goal: "Place XOR; Y is 1 only when A≠B",
+      place: "Disagree lamp · Living Device",
+      truth: "Half-adder Sum atom · Living Device",
+      blurb: "Law: Exclusive-or — the disagree lamp on Living Device.",
+    };
+  }
+  if (missionId === "sf.nand2") {
+    return {
+      title: "Universal NAND",
+      missionId,
+      goal: "Place NAND; Y drops only when A=B=1",
+      place: "Universal brick · Living Device",
+      truth: "Build NOT/AND from NAND · Living Device",
+      blurb: "Law: NAND completeness — one gate family on Living Device.",
+    };
+  }
+  if (missionId === "sf.nor2") {
+    return {
+      title: "Universal NOR",
+      missionId,
+      goal: "Place NOR; Y is 1 only when A=B=0",
+      place: "Other universal brick · Living Device",
+      truth: "SR latches use NOR · Living Device",
+      blurb: "Law: NOR completeness — latches and duals on Living Device.",
+    };
+  }
+  if (missionId === "sf.valid-stall") {
+    return {
+      title: "Valid stall",
+      missionId,
+      goal: "AND VALID with NOT READY",
+      place: "Backpressure lamp · Living Device",
+      truth: "Hold data while stalled · Living Device",
+      blurb: "Law: Stall is the other half of ready/valid on Living Device.",
+    };
+  }
+  if (missionId === "sf.sel-oe-drive") {
+    return {
+      title: "Select and OE drive",
+      missionId,
+      goal: "AND SEL with OE for DRIVE",
+      place: "Enable before the pin fights · Living Device",
+      truth: "No silent bus fights · Living Device",
+      blurb: "Law: Enable discipline — no silent bus fights on Living Device.",
+    };
+  }
+
   return null;
 }

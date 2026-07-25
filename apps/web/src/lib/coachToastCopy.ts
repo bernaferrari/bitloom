@@ -320,6 +320,11 @@ const PT: Record<string, string> = {
   "D latch — build gated latch (follow D while EN=1, hold when EN=0) · Living Device": "Latch D — monte latch com enable (segue D com EN=1, segura com EN=0) · Dispositivo Vivo",
   "Parity lab — place XOR tree so P=A⊕B⊕C (odd parity) · Living Device": "Lab de paridade — coloque arvore XOR com P=A⊕B⊕C (paridade impar) · Dispositivo Vivo",
   "Majority lab — Y=1 when ≥2 of A/B/C are 1 (AND/OR cover) · Living Device": "Lab de maioria — Y=1 quando ≥2 de A/B/C sao 1 (cover AND/OR) · Dispositivo Vivo",
+  "XOR lab — place XOR, wire A/B → LED Y, lock prediction · Living Device": "Lab XOR — coloque XOR, ligue A/B → LED Y, trave a previsao · Dispositivo Vivo",
+  "NAND lab — place NAND, wire A/B → LED Y (universal gate) · Living Device": "Lab NAND — coloque NAND, ligue A/B → LED Y (gate universal) · Dispositivo Vivo",
+  "NOR lab — place NOR, wire A/B → LED Y · Living Device": "Lab NOR — coloque NOR, ligue A/B → LED Y · Dispositivo Vivo",
+  "Stall lab — STALL = VALID ∧ ¬READY under backpressure · Living Device": "Lab de stall — STALL = VALID ∧ ¬READY sob backpressure · Dispositivo Vivo",
+  "Bus drive — DRIVE = SEL ∧ OE before the pin fights · Living Device": "Drive de bus — DRIVE = SEL ∧ OE antes da briga no pino · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

@@ -1443,6 +1443,42 @@ const PT: Record<string, TipFields> = {
     truth: "Mesma cover do Cout do somador · Dispositivo Vivo",
     blurb: "Lei: logica de voto — confiabilidade e carry compartilham uma cover no Dispositivo Vivo.",
   },
+  "sf.xor2": {
+    title: "Bit de diferenca",
+    goal: "Coloque XOR; Y e 1 so quando A≠B",
+    place: "Lampada de desacordo · Dispositivo Vivo",
+    truth: "Atomo de Sum do half-adder · Dispositivo Vivo",
+    blurb: "Lei: exclusive-or — a lampada de desacordo no Dispositivo Vivo.",
+  },
+  "sf.nand2": {
+    title: "NAND universal",
+    goal: "Coloque NAND; Y cai so quando A=B=1",
+    place: "Tijolo universal · Dispositivo Vivo",
+    truth: "Monte NOT/AND a partir de NAND · Dispositivo Vivo",
+    blurb: "Lei: completeza NAND — uma familia de gates no Dispositivo Vivo.",
+  },
+  "sf.nor2": {
+    title: "NOR universal",
+    goal: "Coloque NOR; Y e 1 so quando A=B=0",
+    place: "Outro tijolo universal · Dispositivo Vivo",
+    truth: "Latches SR usam NOR · Dispositivo Vivo",
+    blurb: "Lei: completeza NOR — latches e duais no Dispositivo Vivo.",
+  },
+  "sf.valid-stall": {
+    title: "Stall de valid",
+    goal: "AND de VALID com NOT READY",
+    place: "Lampada de backpressure · Dispositivo Vivo",
+    truth: "Segure dados enquanto stalled · Dispositivo Vivo",
+    blurb: "Lei: stall e a outra metade de ready/valid no Dispositivo Vivo.",
+  },
+  "sf.sel-oe-drive": {
+    title: "Drive SEL e OE",
+    goal: "AND de SEL com OE para DRIVE",
+    place: "Enable antes da briga no pino · Dispositivo Vivo",
+    truth: "Sem brigas silenciosas de bus · Dispositivo Vivo",
+    blurb: "Lei: disciplina de enable — sem brigas silenciosas de bus no Dispositivo Vivo.",
+  },
+
 
 
 
