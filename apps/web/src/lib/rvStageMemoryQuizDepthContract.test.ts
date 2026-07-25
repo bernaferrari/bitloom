@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
@@ -46,6 +46,7 @@ describe("RV stage specialty electives + memory/FSM path quiz depth", () => {
     expect(blob).toMatch(/regfile|compulsory|WE|one-hot|cache|miss/i);
 
     const sample =
+      pathQuizItemByBankId("path.compulsory_miss") ||
       wide.find((i) => i.bankId === "path.compulsory_miss") ||
       (() => {
         for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {

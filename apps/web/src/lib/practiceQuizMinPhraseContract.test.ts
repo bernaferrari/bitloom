@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 
 describe("practice + path quiz min phrase bar", () => {
   it("quiz1Bank has no minPhrases: 1 freepass items", () => {

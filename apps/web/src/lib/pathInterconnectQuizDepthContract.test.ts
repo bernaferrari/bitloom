@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
 
@@ -28,7 +28,7 @@ describe("path quiz interconnect/memory transfer depth", () => {
     const blob = wide.map((i) => `${i.bankId} ${i.prompt}`).join("\n");
     expect(blob).toMatch(/ready|valid|handshake|tag|UART|cache/i);
 
-    let sample = wide.find((i) => i.bankId === "path.ready_valid");
+    let sample = pathQuizItemByBankId("path.ready_valid") || wide.find((i) => i.bankId === "path.ready_valid");
     if (!sample) {
       for (let seed = 1; seed <= 100 && !sample; seed++) {
         sample = generatePathQuiz(seed, 40).find((i) => i.bankId === "path.ready_valid");

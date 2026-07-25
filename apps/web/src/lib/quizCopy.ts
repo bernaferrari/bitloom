@@ -3970,7 +3970,14 @@ const PT: Record<string, string> = {
   "path.oai21": "OAI21 no Dispositivo Vivo: Y=¬((A∨B)∧C). Nomeie dual de AOI21.",
   "path.tg_en": "Enable TG no Dispositivo Vivo: Y=D∧EN. Nomeie necessidade de gate complementar.",
   "path.demux14": "DEMUX14 no Dispositivo Vivo: rota one-hot por S1S0. Nomeie dual de MUX.",
-  "path.irq_mask": "Mascara IRQ no Dispositivo Vivo: TAKE=IRQ∧IE. Nomeie pilha de enable aninhado."
+  "path.irq_mask": "Mascara IRQ no Dispositivo Vivo: TAKE=IRQ∧IE. Nomeie pilha de enable aninhado.",
+  "path.sub_bin": "Half-subtract no Dispositivo Vivo: D=A⊕B, BO=¬A∧B. Nomeie path ALU de complemento de 2.",
+  "path.eq_w2": "EQ larga no Dispositivo Vivo: AND de XNORs. Nomeie uso da flag BEQ.",
+  "path.jalr_base": "JALR no Dispositivo Vivo: alvo da base em registrador. Nomeie idioma de return.",
+  "path.lui_hi": "LUI no Dispositivo Vivo: IMM no high, low zerado. Nomeie diferenca de AUIPC.",
+  "path.load_al": "Align de load no Dispositivo Vivo: OK=¬(WORD∧A0). Nomeie fault desalinhado.",
+  "path.cache_repl": "Replace de cache no Dispositivo Vivo: VICT=MISS∧¬FREE. Nomeie gancho de politica de vitima.",
+  "path.fwd_ab": "Forward dual no Dispositivo Vivo: FA/FB por porta, ANY=OR. Nomeie interacao com load-use."
 };
 
 

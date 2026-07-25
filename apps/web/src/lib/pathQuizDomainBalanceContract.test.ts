@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generatePathQuiz, pathQuizBankIds } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, pathQuizBankIds } from "./quiz2Bank";
 
 describe("path quiz domain-balanced sampling", () => {
   it("small draws cover multiple domains; large pool does not collapse to one domain", () => {

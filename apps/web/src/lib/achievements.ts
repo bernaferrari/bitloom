@@ -619,6 +619,18 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["mux_master"];
     case "sf.irq-mask":
       return ["datapath_cartographer"];
+
+    case "sf.sub-bin":
+      return ["adder_chain"];
+    case "sf.eq-w2":
+    case "sf.jalr-base":
+    case "sf.lui-hi":
+      return ["datapath_cartographer"];
+    case "sf.load-al":
+    case "sf.cache-repl":
+      return ["cache_sense"];
+    case "sf.fwd-ab":
+      return ["hazard_sense"];
 default:
       return [];
   }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {supportFaqItems, gate2TransferCatalog } from "./supportFaq";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const HDL = ["path.kmap_cover", "path.pla_and_or", "path.mux_select"] as const;
@@ -46,6 +46,7 @@ describe("FAQ CMOS specialty depth + combinational HDL path quiz", () => {
     expect(blob).toMatch(/K-map|PLA|mux|don't care|SOP|select/i);
 
     const sample =
+      pathQuizItemByBankId("path.kmap_cover") ||
       wide.find((i) => i.bankId === "path.kmap_cover") ||
       (() => {
         for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {

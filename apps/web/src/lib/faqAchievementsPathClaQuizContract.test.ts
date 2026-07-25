@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { achievementsForMission } from "./achievements";
@@ -54,6 +54,7 @@ describe("achievements/pathChoice CMOS FAQ + CLA/De Morgan path quiz", () => {
     expect(blob).toMatch(/CLA|De Morgan|Karnaugh|branch|ripple|generate/i);
 
     const sample =
+      pathQuizItemByBankId("path.demorgan_push") ||
       wide.find((i) => i.bankId === "path.demorgan_push") ||
       (() => {
         for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {

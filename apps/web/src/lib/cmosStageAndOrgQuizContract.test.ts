@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
@@ -44,6 +44,7 @@ describe("CMOS on boolean stage electives + computer_org path transfer", () => {
     expect(blob).toMatch(/single-cycle|CPI|Next-PC|code|structure|datapath|branch/i);
 
     const sample =
+      pathQuizItemByBankId("path.single_cycle_map") ||
       wide.find((i) => i.bankId === "path.single_cycle_map") ||
       (() => {
         for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {

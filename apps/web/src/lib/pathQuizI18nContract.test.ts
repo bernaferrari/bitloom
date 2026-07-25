@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generatePathQuiz, pathQuizBankIds } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, pathQuizBankIds } from "./quiz2Bank";
 import { pathHeldOutQuiz } from "./quiz1Bank";
 import { quizPromptCopy, quizPromptCoverageIds } from "./quizCopy";
 import { readFileSync } from "node:fs";

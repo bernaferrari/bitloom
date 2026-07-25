@@ -126,6 +126,13 @@ const KNOWN = [
   "tg-en",
   "demux14",
   "irq-mask",
+  "sub-bin",
+  "eq-w2",
+  "jalr-base",
+  "lui-hi",
+  "load-al",
+  "cache-repl",
+  "fwd-ab",
   "blank",
 ] as const;
 
@@ -133,6 +140,14 @@ export type MissionStarterSeed = (typeof KNOWN)[number] | StarterSpec["seed"];
 
 /** Id suffix → starter seed when mission.seed is absent. */
 const ALIAS: Record<string, MissionStarterSeed> = {
+  "sub-bin": "sub-bin",
+  "eq-w2": "eq-w2",
+  "jalr-base": "jalr-base",
+  "lui-hi": "lui-hi",
+  "load-al": "load-al",
+  "cache-repl": "cache-repl",
+  "fwd-ab": "fwd-ab",
+
   "beat-two": "beat-two",
   "async-rst": "async-rst",
   "por-sync": "por-sync",

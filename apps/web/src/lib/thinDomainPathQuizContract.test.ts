@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
@@ -48,6 +48,7 @@ describe("thin-domain path quiz fill + progress/hierarchy/store graft", () => {
     expect(blob).toMatch(/compulsory|capacity|conflict|LRU|ready\/valid|credit|ratioed|transmission|static discipline|four-state|one-hot|Gray|fence|latch/i);
 
     const sample =
+      pathQuizItemByBankId("path.three_c_miss") ||
       wide.find((i) => i.bankId === "path.three_c_miss") ||
       (() => {
         for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {

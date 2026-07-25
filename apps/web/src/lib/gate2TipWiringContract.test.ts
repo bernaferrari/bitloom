@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { t } from "./i18n";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 describe("Gate-2 tip wiring across Home/Quiz/rail + org path depth", () => {
@@ -52,6 +52,7 @@ describe("Gate-2 tip wiring across Home/Quiz/rail + org path depth", () => {
     }
     const wide = [...generatePathQuiz(33, 70), ...generatePathQuiz(99, 70)];
     const sample =
+      pathQuizItemByBankId("path.isa_vs_micro") ||
       wide.find((i) => i.bankId === "path.isa_vs_micro") ||
       (() => {
         for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {

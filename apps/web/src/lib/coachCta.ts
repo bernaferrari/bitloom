@@ -276,6 +276,13 @@ const EN: Record<string, string> = {
   "sf.tg-en": "Build TG enable · Living Device",
   "sf.demux14": "Build 1:4 demux · Living Device",
   "sf.irq-mask": "Build IRQ enable mask · Living Device",
+  "sf.sub-bin": "Build 1-bit subtract · Living Device",
+  "sf.eq-w2": "Build 2-bit equality · Living Device",
+  "sf.jalr-base": "Build JALR base target · Living Device",
+  "sf.lui-hi": "Build LUI high place · Living Device",
+  "sf.load-al": "Build load align check · Living Device",
+  "sf.cache-repl": "Build cache victim need · Living Device",
+  "sf.fwd-ab": "Build dual-port forward · Living Device",
 
 };
 
@@ -554,6 +561,13 @@ const PT: Record<string, string> = {
   "sf.tg-en": "Monte enable de TG · Dispositivo Vivo",
   "sf.demux14": "Monte demux 1:4 · Dispositivo Vivo",
   "sf.irq-mask": "Monte mascara de enable IRQ · Dispositivo Vivo",
+  "sf.sub-bin": "Monte subtracao 1 bit · Dispositivo Vivo",
+  "sf.eq-w2": "Monte igualdade 2 bits · Dispositivo Vivo",
+  "sf.jalr-base": "Monte alvo base JALR · Dispositivo Vivo",
+  "sf.lui-hi": "Monte place high de LUI · Dispositivo Vivo",
+  "sf.load-al": "Monte check de align de load · Dispositivo Vivo",
+  "sf.cache-repl": "Monte necessidade de vitima de cache · Dispositivo Vivo",
+  "sf.fwd-ab": "Monte forward dual-port · Dispositivo Vivo",
 
 };
 
@@ -849,6 +863,13 @@ const TITLE_EN: Record<string, string> = {
   "sf.tg-en": "Transmission-gate enable",
   "sf.demux14": "1:4 demux",
   "sf.irq-mask": "IRQ enable mask",
+  "sf.sub-bin": "1-bit subtract",
+  "sf.eq-w2": "2-bit equality",
+  "sf.jalr-base": "JALR base target",
+  "sf.lui-hi": "LUI high place",
+  "sf.load-al": "Load alignment check",
+  "sf.cache-repl": "Cache victim need",
+  "sf.fwd-ab": "Dual-port forward enables",
 
 };
 
@@ -1127,6 +1148,13 @@ const TITLE_PT: Record<string, string> = {
   "sf.tg-en": "Enable de transmission gate",
   "sf.demux14": "Demux 1:4",
   "sf.irq-mask": "Mascara de enable IRQ",
+  "sf.sub-bin": "Subtracao 1 bit",
+  "sf.eq-w2": "Igualdade 2 bits",
+  "sf.jalr-base": "Alvo base JALR",
+  "sf.lui-hi": "Place high de LUI",
+  "sf.load-al": "Check de alinhamento de load",
+  "sf.cache-repl": "Necessidade de vitima de cache",
+  "sf.fwd-ab": "Enables de forward dual-port",
 
 };
 

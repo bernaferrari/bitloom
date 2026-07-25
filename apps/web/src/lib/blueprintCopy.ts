@@ -289,6 +289,14 @@ const PT: Record<string, BlueprintCopy> = {
   "sf.tg-en": {"prompt": "Enable TG: o que EN faz, por que TG completa quer gates complementares, e onde muxes ainda usam pass logic no Dispositivo Vivo?", "hint": "Y = D AND EN · Dispositivo Vivo."},
   "sf.demux14": {"prompt": "DEMUX14: escreva Y0..Y3, como dualiza MUX4, e onde writes de memoria ainda usam byte enables assim no Dispositivo Vivo?", "hint": "AND D com cada decode de S1S0 · Dispositivo Vivo."},
   "sf.irq-mask": {"prompt": "Mascara IRQ: o que IE significa, quando TAKE pode trap, e como enables aninhados ainda empilham no Dispositivo Vivo?", "hint": "TAKE = IRQ AND IE · Dispositivo Vivo."},
+  "sf.sub-bin": {"prompt": "Half-subtract: escreva D e BO, como full subtract ainda encadeia borrow, e onde ALUs ainda fazem A+~B+1 no Dispositivo Vivo?", "hint": "D e XOR; BO e NOT A AND B · Dispositivo Vivo."},
+  "sf.eq-w2": {"prompt": "EQ larga: por que XNOR por bit depois AND, como BEQ ainda usa esta flag, e o que quebra se um bit cair no Dispositivo Vivo?", "hint": "AND dos dois XNORs · Dispositivo Vivo."},
+  "sf.jalr-base": {"prompt": "JALR: de onde vem o alvo, como difere de JAL, e por que returns ainda usam jalr x0,0(ra) no Dispositivo Vivo?", "hint": "AND de cada bit base com JALR · Dispositivo Vivo."},
+  "sf.lui-hi": {"prompt": "LUI: quais bits recebem IMM, por que LO zera, e como AUIPC ainda difere somando PC no Dispositivo Vivo?", "hint": "HI = IMM AND LUI; LO fica 0 no LUI · Dispositivo Vivo."},
+  "sf.load-al": {"prompt": "Align: quando OK e low, por que word se importa com A0, e como loads desalinhados ainda falham no Dispositivo Vivo?", "hint": "OK = NOT (WORD AND A0) · Dispositivo Vivo."},
+  "sf.cache-repl": {"prompt": "Replace: quando voce escolhe vitima, o que FREE significa, e como LRU/dirty ainda refinam a escolha no Dispositivo Vivo?", "hint": "VICT = MISS AND NOT FREE · Dispositivo Vivo."},
+  "sf.fwd-ab": {"prompt": "Forward dual: quando FA e FB diferem, o que ANY significa para stall, e por que load-use ainda bloqueia ambos no Dispositivo Vivo?", "hint": "Passe hazards para FA/FB; ANY e OR · Dispositivo Vivo."},
+
 
 
 

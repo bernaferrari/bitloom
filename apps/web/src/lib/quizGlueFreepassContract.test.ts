@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { quizEligiblePhrases, scoreQuizAnswer, type QuizItem } from "./quiz1Bank";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 
 const GLUE = "or and not xor mux alu a b s op ex mem";
 

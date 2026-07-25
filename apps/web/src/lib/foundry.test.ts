@@ -63,7 +63,7 @@ import { achievementsForMission, defaultAchievements, unlockAchievement } from "
 import { canCompose, CMOS_5V, classifyVoltage, TTL_LIKE } from "./voltageSandbox";
 import { checkExpect, DEMO_PROGRAMS, runProgram } from "./rv32iMini";
 import { elaborateMinispec, estimateAreaDelay, generateMinispec, parseMinispecFunction } from "./minispec";
-import { generatePathQuiz } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId } from "./quiz2Bank";
 import { inferScaleRung, orderedRungs, SCALE_LADDER } from "./scaleLadder";
 import {
   placementFromNetwork,

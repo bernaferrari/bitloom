@@ -390,7 +390,14 @@ const PT: Record<string, string> = {
   "OAI21 — Y=¬((A∨B)∧C) complex CMOS · Living Device": "OAI21 — Y=¬((A∨B)∧C) CMOS complexa · Dispositivo Vivo",
   "TG enable — Y=D∧EN (pass when enabled) · Living Device": "Enable TG — Y=D∧EN (passa quando habilitado) · Dispositivo Vivo",
   "DEMUX14 — one-hot route D by S1S0 · Living Device": "DEMUX14 — rota one-hot de D por S1S0 · Dispositivo Vivo",
-  "IRQ mask — TAKE=IRQ∧IE (enable gates interrupt) · Living Device": "Mascara IRQ — TAKE=IRQ∧IE (enable porta interrupt) · Dispositivo Vivo"
+  "IRQ mask — TAKE=IRQ∧IE (enable gates interrupt) · Living Device": "Mascara IRQ — TAKE=IRQ∧IE (enable porta interrupt) · Dispositivo Vivo",
+  "Sub1 — D=A⊕B, BO=¬A∧B (1-bit borrow subtract) · Living Device": "Sub1 — D=A⊕B, BO=¬A∧B (subtracao 1 bit com borrow) · Dispositivo Vivo",
+  "EQ-w2 — EQ=(A0⊙B0)∧(A1⊙B1) wide compare · Living Device": "EQ-w2 — EQ=(A0⊙B0)∧(A1⊙B1) compare largo · Dispositivo Vivo",
+  "JALR target — when JALR, T=base else 0 (toy) · Living Device": "Alvo JALR — quando JALR, T=base senao 0 (toy) · Dispositivo Vivo",
+  "LUI place — HI=IMM∧LUI, LO=0 when LUI · Living Device": "Place LUI — HI=IMM∧LUI, LO=0 quando LUI · Dispositivo Vivo",
+  "Load align — OK=¬(WORD∧A0) (word needs even addr) · Living Device": "Align de load — OK=¬(WORD∧A0) (word precisa addr par) · Dispositivo Vivo",
+  "Cache replace — VICT=MISS∧¬FREE (need victim when full miss) · Living Device": "Replace de cache — VICT=MISS∧¬FREE (precisa vitima no miss cheio) · Dispositivo Vivo",
+  "Fwd A/B — FA=HA, FB=HB, ANY=HA∨HB dual-port forward · Living Device": "Fwd A/B — FA=HA, FB=HB, ANY=HA∨HB forward dual-port · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

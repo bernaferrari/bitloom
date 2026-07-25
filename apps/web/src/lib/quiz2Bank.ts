@@ -6678,7 +6678,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "interconnect",
     bankId: "path.beat_two",
     prompt: "Beat pair on Living Device: FIRE=V∧R, IDLE=¬(V∨R). Name STALL between them.",
@@ -6686,7 +6686,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.async_rst",
     prompt: "Async reset on Living Device: RSTn clears without CLK. Name sync on release.",
@@ -6694,7 +6694,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.por_sync",
     prompt: "POR sync on Living Device: 2-FF release before RUN. Name raw PORn hazard.",
@@ -6702,7 +6702,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.oai21",
     prompt: "OAI21 on Living Device: Y=¬((A∨B)∧C). Name dual of AOI21.",
@@ -6710,7 +6710,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "cmos",
     bankId: "path.tg_en",
     prompt: "TG enable on Living Device: Y=D∧EN. Name complementary gate need.",
@@ -6718,7 +6718,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "boolean_algebra",
     bankId: "path.demux14",
     prompt: "DEMUX14 on Living Device: one-hot route by S1S0. Name MUX dual.",
@@ -6726,11 +6726,67 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.irq_mask",
     prompt: "IRQ mask on Living Device: TAKE=IRQ∧IE. Name nested enable stack.",
     keyPhrases: ["irq", "enable", "mask", "interrupt", "trap", "ie", "take"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "combinational_hdl",
+    bankId: "path.sub_bin",
+    prompt: "Half-subtract on Living Device: D=A⊕B, BO=¬A∧B. Name twos-complement ALU path.",
+    keyPhrases: ["subtract", "borrow", "xor", "difference", "twos complement", "alu"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.eq_w2",
+    prompt: "Wide EQ on Living Device: AND of XNORs. Name BEQ flag use.",
+    keyPhrases: ["equality", "xnor", "and", "beq", "compare", "wide", "flag"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.jalr_base",
+    prompt: "JALR on Living Device: target from base register. Name return idiom.",
+    keyPhrases: ["jalr", "base", "register", "return", "target", "indirect", "pc"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "computer_org",
+    bankId: "path.lui_hi",
+    prompt: "LUI on Living Device: IMM to high, low zeroed. Name AUIPC difference.",
+    keyPhrases: ["lui", "immediate", "high", "zero", "upper", "auipc", "rd"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.load_al",
+    prompt: "Load align on Living Device: OK=¬(WORD∧A0). Name misaligned fault.",
+    keyPhrases: ["align", "word", "address", "fault", "even", "load", "trap"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "memory_systems",
+    bankId: "path.cache_repl",
+    prompt: "Cache replace on Living Device: VICT=MISS∧¬FREE. Name victim policy hook.",
+    keyPhrases: ["replace", "victim", "miss", "evict", "free", "lru", "cache"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "microarchitecture",
+    bankId: "path.fwd_ab",
+    prompt: "Dual forward on Living Device: FA/FB per port, ANY=OR. Name load-use interaction.",
+    keyPhrases: ["forward", "hazard", "rs1", "rs2", "bypass", "dual", "stall"],
     minPhrases: 3,
     difficulty: 2,
   }

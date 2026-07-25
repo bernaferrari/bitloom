@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CURRICULUM_STAGES } from "./curriculumStages";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
@@ -44,6 +44,7 @@ describe("advanced post-cert architecture path quiz + residual stage/FAQ polish"
     expect(blob).toMatch(/scoreboard|Tomasulo|MESI|TLB|exception|EPC|WAR|WAW/i);
 
     const sample =
+      pathQuizItemByBankId("path.mesi_intro") ||
       wide.find((i) => i.bankId === "path.mesi_intro") ||
       (() => {
         for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {

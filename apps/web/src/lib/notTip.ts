@@ -2712,5 +2712,76 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.sub-bin") {
+    return {
+      title: "1-bit subtract",
+      missionId,
+      goal: "D is XOR; BO is NOT A AND B",
+      place: "Difference meets borrow · Living Device",
+      truth: "ALU still does A+~B+1 · Living Device",
+      blurb: "Law: Subtract — difference meets borrow on Living Device.",
+    };
+  }
+  if (missionId === "sf.eq-w2") {
+    return {
+      title: "2-bit equality",
+      missionId,
+      goal: "AND the two XNORs",
+      place: "All bits agree · Living Device",
+      truth: "BEQ uses this flag · Living Device",
+      blurb: "Law: Wide EQ — all bits agree on Living Device.",
+    };
+  }
+  if (missionId === "sf.jalr-base") {
+    return {
+      title: "JALR base target",
+      missionId,
+      goal: "AND each base bit with JALR",
+      place: "PC becomes a register · Living Device",
+      truth: "Returns still jalr ra · Living Device",
+      blurb: "Law: JALR — PC becomes a register on Living Device.",
+    };
+  }
+  if (missionId === "sf.lui-hi") {
+    return {
+      title: "LUI high place",
+      missionId,
+      goal: "HI = IMM AND LUI; LO stays 0 on LUI",
+      place: "Place the upper immediate · Living Device",
+      truth: "AUIPC still adds PC · Living Device",
+      blurb: "Law: LUI — place the upper immediate on Living Device.",
+    };
+  }
+  if (missionId === "sf.load-al") {
+    return {
+      title: "Load alignment check",
+      missionId,
+      goal: "OK = NOT (WORD AND A0)",
+      place: "Width meets address LSBs · Living Device",
+      truth: "Odd word address faults · Living Device",
+      blurb: "Law: Align — width meets address LSBs on Living Device.",
+    };
+  }
+  if (missionId === "sf.cache-repl") {
+    return {
+      title: "Cache victim need",
+      missionId,
+      goal: "VICT = MISS AND NOT FREE",
+      place: "Full sets evict on miss · Living Device",
+      truth: "LRU/dirty refine the choice · Living Device",
+      blurb: "Law: Victim — full sets evict on miss on Living Device.",
+    };
+  }
+  if (missionId === "sf.fwd-ab") {
+    return {
+      title: "Dual-port forward enables",
+      missionId,
+      goal: "Pass hazards to FA/FB; ANY is OR",
+      place: "Each source port decides · Living Device",
+      truth: "Load-use can still block both · Living Device",
+      blurb: "Law: Dual forward — each source port decides on Living Device.",
+    };
+  }
+
   return null;
 }

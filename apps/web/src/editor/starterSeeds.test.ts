@@ -29,6 +29,16 @@ describe("starterSeeds module", () => {
     expect(boss).not.toMatch(/addWire/);
   });
 
+  it("living sub/eq/jalr/lui/align/repl/fwd seeds are I/O-only", () => {
+    for (const kind of ["sub-bin", "eq-w2", "jalr-base", "lui-hi", "load-al", "cache-repl", "fwd-ab"] as const) {
+      const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
+      expect(block, kind).toMatch(/C-INPUT|C-LED/);
+      expect(block, kind).toMatch(/armPlaceType/);
+      expect(block, kind).not.toMatch(/addWire/);
+      expect(block, kind).toMatch(/Living Device/);
+    }
+  });
+
   it("living beat/rst/por/oai/tg/demux/irq seeds are I/O-only", () => {
     for (const kind of ["beat-two", "async-rst", "por-sync", "oai21", "tg-en", "demux14", "irq-mask"] as const) {
       const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";

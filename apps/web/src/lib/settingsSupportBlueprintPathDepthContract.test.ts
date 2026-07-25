@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { t } from "./i18n";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const NEW = [
@@ -49,6 +49,7 @@ describe("settings Support collapsed + blueprint desk + thin-domain path depth",
     }
     const wide = [...generatePathQuiz(19, 90), ...generatePathQuiz(53, 90)];
     const sample =
+      pathQuizItemByBankId("path.skid_buffer") ||
       wide.find((i) => i.bankId === "path.skid_buffer") ||
       (() => {
         for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {

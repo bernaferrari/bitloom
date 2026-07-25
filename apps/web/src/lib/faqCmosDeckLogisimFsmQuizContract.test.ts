@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const FAQ_IDS = ["deck", "logisim", "testStructure", "hierarchy"] as const;
@@ -50,6 +50,7 @@ describe("Deck/Logisim/Test/Hierarchy CMOS depth + FSM path quiz", () => {
     expect(blob).toMatch(/Mealy|Moore|mutex|one-hot|setup|clk-to-q/i);
 
     const sample =
+      pathQuizItemByBankId("path.mealy_glitch") ||
       wide.find((i) => i.bankId === "path.mealy_glitch") ||
       (() => {
         for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {

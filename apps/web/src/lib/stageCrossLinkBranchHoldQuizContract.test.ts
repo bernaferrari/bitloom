@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { achievementsForMission } from "./achievements";
-import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const PATH_IDS = ["path.branch_delay_cost", "path.hold_short_path"] as const;
@@ -40,6 +40,7 @@ describe("stage specialty cross-links + branch-delay/hold path quiz + CMOS forge
     expect(blob).toMatch(/branch delay|hold|contamination|flush|CPI/i);
 
     const sample =
+      pathQuizItemByBankId("path.branch_delay_cost") ||
       wide.find((i) => i.bankId === "path.branch_delay_cost") ||
       (() => {
         for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {

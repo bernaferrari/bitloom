@@ -1940,6 +1940,56 @@ const PT: Record<string, TipFields> = {
     truth: "Enables aninhados ainda empilham · Dispositivo Vivo",
     blurb: "Lei: mascara IRQ — software porta requests de hardware no Dispositivo Vivo.",
   },
+  "sf.sub-bin": {
+    title: "Subtracao 1 bit",
+    goal: "D e XOR; BO e NOT A AND B",
+    place: "Diferenca encontra borrow · Dispositivo Vivo",
+    truth: "ALU ainda faz A+~B+1 · Dispositivo Vivo",
+    blurb: "Lei: subtracao — diferenca encontra borrow no Dispositivo Vivo.",
+  },
+  "sf.eq-w2": {
+    title: "Igualdade 2 bits",
+    goal: "AND dos dois XNORs",
+    place: "Todos os bits concordam · Dispositivo Vivo",
+    truth: "BEQ usa esta flag · Dispositivo Vivo",
+    blurb: "Lei: EQ larga — todos os bits concordam no Dispositivo Vivo.",
+  },
+  "sf.jalr-base": {
+    title: "Alvo base JALR",
+    goal: "AND de cada bit base com JALR",
+    place: "PC vira um registrador · Dispositivo Vivo",
+    truth: "Returns ainda usam jalr ra · Dispositivo Vivo",
+    blurb: "Lei: JALR — PC vira um registrador no Dispositivo Vivo.",
+  },
+  "sf.lui-hi": {
+    title: "Place high de LUI",
+    goal: "HI = IMM AND LUI; LO fica 0 no LUI",
+    place: "Coloque o immediate superior · Dispositivo Vivo",
+    truth: "AUIPC ainda soma PC · Dispositivo Vivo",
+    blurb: "Lei: LUI — coloque o immediate superior no Dispositivo Vivo.",
+  },
+  "sf.load-al": {
+    title: "Check de alinhamento de load",
+    goal: "OK = NOT (WORD AND A0)",
+    place: "Largura encontra LSBs do endereco · Dispositivo Vivo",
+    truth: "Endereco word impar falha · Dispositivo Vivo",
+    blurb: "Lei: align — largura encontra LSBs do endereco no Dispositivo Vivo.",
+  },
+  "sf.cache-repl": {
+    title: "Necessidade de vitima de cache",
+    goal: "VICT = MISS AND NOT FREE",
+    place: "Sets cheios expulsam no miss · Dispositivo Vivo",
+    truth: "LRU/dirty refinam a escolha · Dispositivo Vivo",
+    blurb: "Lei: vitima — sets cheios expulsam no miss no Dispositivo Vivo.",
+  },
+  "sf.fwd-ab": {
+    title: "Enables de forward dual-port",
+    goal: "Passe hazards para FA/FB; ANY e OR",
+    place: "Cada porta fonte decide · Dispositivo Vivo",
+    truth: "Load-use ainda pode bloquear ambos · Dispositivo Vivo",
+    blurb: "Lei: forward dual — cada porta fonte decide no Dispositivo Vivo.",
+  },
+
 
 
 
