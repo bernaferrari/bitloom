@@ -8814,7 +8814,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.safe_f_rec",
     prompt: "Safe FSM on Living Device: BAD∧EN. Name illegal recovery fire.",
@@ -8822,7 +8822,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.illeg_mh",
     prompt: "Illegal multi-hot on Living Device: A∧B. Name two-bit illegal state.",
@@ -8830,7 +8830,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.vend_disp",
     prompt: "Vending on Living Device: COIN∧SEL. Name paid select dispense.",
@@ -8838,7 +8838,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.ufsm_start",
     prompt: "UART FSM on Living Device: START∧IDLE. Name leave-idle on start.",
@@ -8846,7 +8846,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.hamp_pair",
     prompt: "Hamming on Living Device: D0∧D1. Name two-bit distance raise.",
@@ -8854,7 +8854,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.rst_init",
     prompt: "Reset state on Living Device: RST∧GO. Name forced initial entry.",
@@ -8862,7 +8862,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.genc_bit",
     prompt: "Gray enc on Living Device: B∧SH. Name binary-pair Gray bit.",
@@ -8870,11 +8870,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "fsm",
     bankId: "path.ovlap_mealy",
     prompt: "Overlap Mealy on Living Device: IN∧ST. Name same-cycle sequence fire.",
     keyPhrases: ["mealy", "overlap", "sequence", "fsm", "input", "state", "output"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.minp",
+    prompt: "Min period on Living Device: TCO∧LOGIC. Name clock period floor.",
+    keyPhrases: ["period", "setup", "tco", "logic", "clock", "timing", "sta"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.jit",
+    prompt: "Jitter on Living Device: EDGE∧NOISE. Name edge wander with noise.",
+    keyPhrases: ["jitter", "clock", "edge", "noise", "pll", "uncertainty", "timing"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.mcyc",
+    prompt: "Multi-cycle on Living Device: PATH∧N. Name N-cycle path allow.",
+    keyPhrases: ["multi-cycle", "path", "exception", "sta", "setup", "hold", "timing"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.fpath",
+    prompt: "False path on Living Device: EXC∧TIMED. Name STA exception drop.",
+    keyPhrases: ["false", "path", "exception", "sta", "async", "timing", "constraint"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.slack",
+    prompt: "Slack on Living Device: REQ∧ARR. Name positive setup slack.",
+    keyPhrases: ["slack", "setup", "arrival", "required", "wns", "tns", "timing"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.unc",
+    prompt: "Uncertainty on Living Device: JIT∧SKEW. Name clock margin budget.",
+    keyPhrases: ["uncertainty", "jitter", "skew", "ocv", "crpr", "clock", "timing"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.duty",
+    prompt: "Duty cycle on Living Device: HI∧LO. Name both half-cycle pulse OK.",
+    keyPhrases: ["duty", "cycle", "pulse", "high", "low", "clock", "pll"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "sequential_timing",
+    bankId: "path.reconv",
+    prompt: "CRPR on Living Device: A∧B. Name common-path pessimism remove.",
+    keyPhrases: ["crpr", "reconvergent", "clock", "path", "pessimism", "ocv", "skew"],
     minPhrases: 3,
     difficulty: 2,
   }

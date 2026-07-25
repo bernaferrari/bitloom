@@ -1050,6 +1050,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.genc":
     case "sf.ovlap":
       return ["fsm_pulse"];
+
+    case "sf.minp":
+    case "sf.jit":
+    case "sf.mcyc":
+    case "sf.fpath":
+    case "sf.slack":
+    case "sf.unc":
+    case "sf.duty":
+    case "sf.reconv":
+      return ["path_walker"];
 default:
       return [];
   }

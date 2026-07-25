@@ -4238,7 +4238,15 @@ const PT: Record<string, string> = {
   "path.hamp_pair": "Hamming no Dispositivo Vivo: D0∧D1. Nomeie subida de distancia de dois bits.",
   "path.rst_init": "Estado de reset no Dispositivo Vivo: RST∧GO. Nomeie entrada inicial forcada.",
   "path.genc_bit": "Encode Gray no Dispositivo Vivo: B∧SH. Nomeie bit Gray de par binario.",
-  "path.ovlap_mealy": "Mealy overlap no Dispositivo Vivo: IN∧ST. Nomeie fire de sequencia no mesmo ciclo."
+  "path.ovlap_mealy": "Mealy overlap no Dispositivo Vivo: IN∧ST. Nomeie fire de sequencia no mesmo ciclo.",
+  "path.minp": "Periodo minimo no Dispositivo Vivo: TCO∧LOGIC. Nomeie piso de periodo de clock.",
+  "path.jit": "Jitter no Dispositivo Vivo: EDGE∧NOISE. Nomeie vagueio de borda com ruido.",
+  "path.mcyc": "Multi-cycle no Dispositivo Vivo: PATH∧N. Nomeie allow de path em N ciclos.",
+  "path.fpath": "False path no Dispositivo Vivo: EXC∧TIMED. Nomeie drop de excecao no STA.",
+  "path.slack": "Slack no Dispositivo Vivo: REQ∧ARR. Nomeie slack de setup positivo.",
+  "path.unc": "Uncertainty no Dispositivo Vivo: JIT∧SKEW. Nomeie budget de margem de clock.",
+  "path.duty": "Duty cycle no Dispositivo Vivo: HI∧LO. Nomeie OK de pulso nos dois meios.",
+  "path.reconv": "CRPR no Dispositivo Vivo: A∧B. Nomeie remocao de pessimismo de common-path."
 };
 
 

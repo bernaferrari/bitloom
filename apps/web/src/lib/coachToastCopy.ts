@@ -668,7 +668,15 @@ const PT: Record<string, string> = {
   "Hamming dist — HD=D0∧D1 two bits differ · Living Device": "Dist Hamming — HD=D0∧D1 dois bits diferem · Dispositivo Vivo",
   "Reset state — INIT=RST∧GO forced initial on release · Living Device": "Estado de reset — INIT=RST∧GO inicial forcado no release · Dispositivo Vivo",
   "Gray enc — G=B∧SH binary to Gray bit · Living Device": "Encode Gray — G=B∧SH bit binario para Gray · Dispositivo Vivo",
-  "Overlap Mealy — MEALY=IN∧ST input with state fires early · Living Device": "Mealy overlap — MEALY=IN∧ST input com estado dispara cedo · Dispositivo Vivo"
+  "Overlap Mealy — MEALY=IN∧ST input with state fires early · Living Device": "Mealy overlap — MEALY=IN∧ST input com estado dispara cedo · Dispositivo Vivo",
+  "Min period — TMIN=TCO∧LOGIC clock period bottoms out · Living Device": "Periodo minimo — TMIN=TCO∧LOGIC periodo de clock no piso · Dispositivo Vivo",
+  "Jitter — JIT=EDGE∧NOISE edge wanders with noise · Living Device": "Jitter — JIT=EDGE∧NOISE borda vagueia com ruido · Dispositivo Vivo",
+  "Multi-cycle — OK=PATH∧N path allowed N cycles · Living Device": "Multi-cycle — OK=PATH∧N caminho permitido em N ciclos · Dispositivo Vivo",
+  "False path — FP=EXC∧TIMED excepted path skipped in STA · Living Device": "False-path — FP=EXC∧TIMED caminho exceptado pulado no STA · Dispositivo Vivo",
+  "Slack — POS=REQ∧ARR required beats arrival · Living Device": "Slack — POS=REQ∧ARR required bate arrival · Dispositivo Vivo",
+  "Uncertainty — UNC=JIT∧SKEW clock uncertainty budget · Living Device": "Uncertainty — UNC=JIT∧SKEW budget de uncertainty de clock · Dispositivo Vivo",
+  "Duty cycle — OK=HI∧LO both half-cycles meet pulse · Living Device": "Duty cycle — OK=HI∧LO ambos meios-ciclos batem o pulso · Dispositivo Vivo",
+  "Reconverge — CRPR=A∧B common path pessimism removed · Living Device": "Reconverge — CRPR=A∧B pessimismo de trecho comum removido · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

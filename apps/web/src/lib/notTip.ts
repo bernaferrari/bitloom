@@ -5527,5 +5527,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.minp") {
+    return {
+      title: "Minimum clock period",
+      missionId,
+      goal: "TMIN = TCO AND LOGIC",
+      place: "Tco plus logic set the floor · Living Device",
+      truth: "Tsu still adds · Living Device",
+      blurb: "Law: Min period — Tco plus logic set the floor on Living Device.",
+    };
+  }
+  if (missionId === "sf.jit") {
+    return {
+      title: "Clock edge jitter",
+      missionId,
+      goal: "JIT = EDGE AND NOISE",
+      place: "Noise on the edge moves time · Living Device",
+      truth: "PLL still filters · Living Device",
+      blurb: "Law: Jitter — noise on the edge moves time on Living Device.",
+    };
+  }
+  if (missionId === "sf.mcyc") {
+    return {
+      title: "Multi-cycle path allow",
+      missionId,
+      goal: "OK = PATH AND N",
+      place: "Slow path plus N cycles is legal · Living Device",
+      truth: "Hold still tightens · Living Device",
+      blurb: "Law: Multi-cycle — slow path plus N cycles is legal on Living Device.",
+    };
+  }
+  if (missionId === "sf.fpath") {
+    return {
+      title: "False path exception",
+      missionId,
+      goal: "FP = EXC AND TIMED",
+      place: "Excepted timed paths leave STA · Living Device",
+      truth: "Over-excepting still hides bugs · Living Device",
+      blurb: "Law: False path — excepted timed paths leave STA on Living Device.",
+    };
+  }
+  if (missionId === "sf.slack") {
+    return {
+      title: "Positive timing slack",
+      missionId,
+      goal: "POS = REQ AND ARR",
+      place: "Required still ahead of arrival is positive · Living Device",
+      truth: "Negative still means fail · Living Device",
+      blurb: "Law: Slack — required still ahead of arrival is positive on Living Device.",
+    };
+  }
+  if (missionId === "sf.unc") {
+    return {
+      title: "Clock uncertainty budget",
+      missionId,
+      goal: "UNC = JIT AND SKEW",
+      place: "Jitter plus skew eat the margin · Living Device",
+      truth: "OCV still adds · Living Device",
+      blurb: "Law: Uncertainty — jitter plus skew eat the margin on Living Device.",
+    };
+  }
+  if (missionId === "sf.duty") {
+    return {
+      title: "Duty cycle both halves",
+      missionId,
+      goal: "OK = HI AND LO",
+      place: "Both half-cycles must be wide enough · Living Device",
+      truth: "DDR still needs 50% · Living Device",
+      blurb: "Law: Duty — both half-cycles must be wide enough on Living Device.",
+    };
+  }
+  if (missionId === "sf.reconv") {
+    return {
+      title: "Reconvergent clock CRPR",
+      missionId,
+      goal: "CRPR = A AND B",
+      place: "Shared clock segments give margin back · Living Device",
+      truth: "Pure skew still differs · Living Device",
+      blurb: "Law: CRPR — shared clock segments give margin back on Living Device.",
+    };
+  }
+
   return null;
 }

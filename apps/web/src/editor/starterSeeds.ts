@@ -3725,6 +3725,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "minp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TCO" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOGIC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TMIN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Min period — TMIN=TCO∧LOGIC clock period bottoms out · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "jit") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EDGE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NOISE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "JIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Jitter — JIT=EDGE∧NOISE edge wanders with noise · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mcyc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PATH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "N" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Multi-cycle — OK=PATH∧N path allowed N cycles · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fpath") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EXC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TIMED" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("False path — FP=EXC∧TIMED excepted path skipped in STA · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "slack") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ARR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "POS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Slack — POS=REQ∧ARR required beats arrival · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "unc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "JIT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SKEW" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "UNC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Uncertainty — UNC=JIT∧SKEW clock uncertainty budget · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "duty") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HI" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LO" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Duty cycle — OK=HI∧LO both half-cycles meet pulse · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "reconv") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CRPR" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Reconverge — CRPR=A∧B common path pessimism removed · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

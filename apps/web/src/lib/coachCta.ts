@@ -554,6 +554,14 @@ const EN: Record<string, string> = {
   "sf.rst-s": "Build reset initial state · Living Device",
   "sf.genc": "Build Gray encode · Living Device",
   "sf.ovlap": "Build overlap Mealy · Living Device",
+  "sf.minp": "Build min clock period · Living Device",
+  "sf.jit": "Build clock jitter · Living Device",
+  "sf.mcyc": "Build multi-cycle path · Living Device",
+  "sf.fpath": "Build false-path exception · Living Device",
+  "sf.slack": "Build positive slack · Living Device",
+  "sf.unc": "Build clock uncertainty · Living Device",
+  "sf.duty": "Build duty-cycle check · Living Device",
+  "sf.reconv": "Build CRPR reconverge · Living Device",
 
 };
 
@@ -1110,6 +1118,14 @@ const PT: Record<string, string> = {
   "sf.rst-s": "Monte estado inicial de reset · Dispositivo Vivo",
   "sf.genc": "Monte encode Gray · Dispositivo Vivo",
   "sf.ovlap": "Monte Mealy com overlap · Dispositivo Vivo",
+  "sf.minp": "Monte periodo minimo de clock · Dispositivo Vivo",
+  "sf.jit": "Monte jitter de clock · Dispositivo Vivo",
+  "sf.mcyc": "Monte path multi-cycle · Dispositivo Vivo",
+  "sf.fpath": "Monte excecao false-path · Dispositivo Vivo",
+  "sf.slack": "Monte slack positivo · Dispositivo Vivo",
+  "sf.unc": "Monte uncertainty de clock · Dispositivo Vivo",
+  "sf.duty": "Monte check de duty-cycle · Dispositivo Vivo",
+  "sf.reconv": "Monte CRPR reconverge · Dispositivo Vivo",
 
 };
 
@@ -1683,6 +1699,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.rst-s": "Reset to initial state",
   "sf.genc": "Binary to Gray encode",
   "sf.ovlap": "Overlapping Mealy fire",
+  "sf.minp": "Minimum clock period",
+  "sf.jit": "Clock edge jitter",
+  "sf.mcyc": "Multi-cycle path allow",
+  "sf.fpath": "False path exception",
+  "sf.slack": "Positive timing slack",
+  "sf.unc": "Clock uncertainty budget",
+  "sf.duty": "Duty cycle both halves",
+  "sf.reconv": "Reconvergent clock CRPR",
 
 };
 
@@ -2239,6 +2263,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.rst-s": "Reset para estado inicial",
   "sf.genc": "Encode binario para Gray",
   "sf.ovlap": "Fire Mealy com overlap",
+  "sf.minp": "Periodo minimo de clock",
+  "sf.jit": "Jitter de borda de clock",
+  "sf.mcyc": "Permit path multi-cycle",
+  "sf.fpath": "Excecao de false path",
+  "sf.slack": "Slack de timing positivo",
+  "sf.unc": "Budget de uncertainty de clock",
+  "sf.duty": "Duty cycle nos dois meios",
+  "sf.reconv": "CRPR de clock reconvergente",
 
 };
 
