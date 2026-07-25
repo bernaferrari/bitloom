@@ -4001,7 +4001,19 @@ const PT: Record<string, string> = {
   "path.transfer_complete_optional": "Transferência completa opcional no Dispositivo Vivo: que badge de maestria Transferência completa marca, e por que fica opcional após rebuilds em labs vivos mais densos?",
   "path.support_faq_before_escape": "FAQ de Suporte antes do escape no Dispositivo Vivo: qual ordem de softlock (exportar backup → FAQ → coach/seed → escape) mantém arquivos de circuito seguros?",
   "path.closed_tool_not_softlock": "Mesa closed-tool não é softlock no Dispositivo Vivo: por que mesas escuras de CMOS/hazard/barramento são pressão de currículo, não motivo para apagar progresso?",
-  "path.specialty_elective_handoff": "Handoff de eletiva de especialidade no Dispositivo Vivo: como domínios fracos do exam abrem labs vivos mais densos e eletivas closed-tool sem uma segunda parede?"
+  "path.specialty_elective_handoff": "Handoff de eletiva de especialidade no Dispositivo Vivo: como domínios fracos do exam abrem labs vivos mais densos e eletivas closed-tool sem uma segunda parede?",
+  "path.gray_code_encoding": "Encoding gray-code no Dispositivo Vivo: por que estados adjacentes diferem em um bit, e como isso corta hazards de transição multi-bit vs encoding binário?",
+  "path.setup_slack_budget": "Budget de setup slack no Dispositivo Vivo: o que slack positivo significa após clock skew e jitter, e quando um path precisa de retiming vs célula mais rápida?",
+  "path.hold_fix_buffer": "Buffer de hold-fix no Dispositivo Vivo: por que violação de min-delay precisa de inserção de delay, e como over-buffering pode roubar setup slack na mesma borda?",
+  "path.clock_skew_budget": "Budget de clock-skew no Dispositivo Vivo: como useful skew pode ajudar setup mas machucar hold, e o que OCV/jitter ainda deve deixar na margem?",
+  "path.write_leveling_train": "Write leveling no Dispositivo Vivo: como o training DQS-to-CK alinha bordas de write por rank, e o que falha se leveling for pulado em topologia fly-by?",
+  "path.zq_calibration": "Calibração ZQ no Dispositivo Vivo: por que a DRAM recalibra periodicamente ODT/drive strength, e o que o drift de temperatura faz à integridade de sinal sem isso?",
+  "path.bank_group_timing": "Timing de bank-group no Dispositivo Vivo: como tCCD_L vs tCCD_S muda o espaçamento CAS back-to-back, e por que schedulers preferem bank groups diferentes?",
+  "path.hbm_tsv_stack": "Stack HBM TSV no Dispositivo Vivo: o que vias through-silicon compram em densidade de bandwidth, e que risco térmico/yield stacks multi-die adicionam?",
+  "path.ucie_die_to_die": "UCIe die-to-die no Dispositivo Vivo: o que links standard de advanced package fornecem vs PHYs proprietários, e como isso habilita chiplets multi-vendor?",
+  "path.quine_mccluskey_table": "Tabela Quine-McCluskey no Dispositivo Vivo: como charts de prime implicant marcam colunas essenciais, e quando covers cíclicos precisam de branching vs Petrick?",
+  "path.dont_care_cover": "Cobertura don't-care no Dispositivo Vivo: quando entradas X podem ser tratadas como 1 para ampliar primes, e por que não devem forçar minterms do ON-set incorretamente?",
+  "path.jitter_ssc_margin": "Margem jitter/SSC no Dispositivo Vivo: como period jitter e clock spread-spectrum comem budget de setup/hold, e o que a margem residual ainda deve cobrir?"
 };
 
 export function quizPromptCopy(
