@@ -916,6 +916,8 @@ try {
     "apps/web/src/lib/specialtyCoachFacePtContract.test.ts",
     "apps/web/src/lib/supportFaqChromeLawPrefixContract.test.ts",
     "apps/web/src/lib/supportFaqSpineLawPrefixContract.test.ts",
+    "apps/web/src/lib/supportToastLawPrefixContract.test.ts",
+    "apps/web/src/lib/notTipLawPrefixLivingContract.test.ts",
     "apps/web/src/lib/supportFaqProgressLocalFirstDepthContract.test.ts",
     "apps/web/src/lib/blueprintExplainLawPrefixContract.test.ts",
     "apps/web/src/lib/scaleLadderLawLivingContract.test.ts",

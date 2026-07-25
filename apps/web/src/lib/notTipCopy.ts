@@ -601,10 +601,22 @@ function withNotTipLiving(tip: NotTip, locale: LocaleId): NotTip {
     if (!s || has.test(s)) return s;
     return `${s.replace(/[.\s]+$/, "")} · ${tag}`;
   };
+  /** MIT stranger stuck tips: lead long teaching blurbs with Law:/Lei: once. */
+  const lawBlurb = (s: string) => {
+    let out = stamp(s);
+    if (out.length >= 40 && !/^(Law:|Lei:)/.test(out.trim())) {
+      const teach =
+        /Living Device|Dispositivo Vivo|hazard|setup|hold|mux|ALU|CMOS|NAND|NOR|De Morgan|one-hot|Gray|Mealy|Moore|pipeline|forward|stall|CPI|clk|edge|truth|predict|metastab|fanout|tri-state|open-drain|AMAT|handshake|valid|ready|X=|Z=|branch|invert|wire|lamp|gate|cover|consensus|pull-up|wired/i.test(
+          out,
+        );
+      if (teach) out = locale === "pt-BR" ? `Lei: ${out}` : `Law: ${out}`;
+    }
+    return out;
+  };
   return {
     ...tip,
     place: stamp(tip.place),
-    blurb: stamp(tip.blurb),
+    blurb: lawBlurb(tip.blurb),
     // keep goal/truth equation-short unless already long
     truth: tip.truth.length > 40 ? stamp(tip.truth) : tip.truth,
   };
