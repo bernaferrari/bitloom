@@ -916,6 +916,17 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["adder_chain"];
     case "sf.norm-l":
       return ["float_sense"];
+
+    case "sf.w-last":
+    case "sf.b-fire":
+    case "sf.ar-fire":
+    case "sf.r-last":
+      return ["handshake_pro"];
+    case "sf.pull-u":
+    case "sf.drv-ok":
+    case "sf.od-w":
+    case "sf.bnce":
+      return ["layer_walker"];
 default:
       return [];
   }

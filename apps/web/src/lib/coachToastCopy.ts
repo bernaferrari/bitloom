@@ -564,7 +564,15 @@ const PT: Record<string, string> = {
   "CDC HS — BUSY=REQ∧NACK request waiting for ack · Living Device": "CDC HS — BUSY=REQ∧NACK pedido esperando ack · Dispositivo Vivo",
   "Stack push — OK=PUSH∧ROOM only push with space · Living Device": "Push de stack — OK=PUSH∧ROOM so push com espaco · Dispositivo Vivo",
   "FP norm — SHL=LEAD0∧NZ left-shift until hidden 1 · Living Device": "Norm FP — SHL=LEAD0∧NZ left-shift ate 1 escondido · Dispositivo Vivo",
-  "Round sticky — UP=G∧S guard with sticky means round up · Living Device": "Round sticky — UP=G∧S guard com sticky significa round up · Dispositivo Vivo"
+  "Round sticky — UP=G∧S guard with sticky means round up · Living Device": "Round sticky — UP=G∧S guard com sticky significa round up · Dispositivo Vivo",
+  "AXI WLAST — END=WVALID∧WLAST final write beat · Living Device": "AXI WLAST — END=WVALID∧WLAST ultimo beat de write · Dispositivo Vivo",
+  "AXI B — B=BVALID∧BREADY write response handshake · Living Device": "AXI B — B=BVALID∧BREADY handshake de resposta de write · Dispositivo Vivo",
+  "AXI AR — AR=ARVALID∧ARREADY read address fire · Living Device": "AXI AR — AR=ARVALID∧ARREADY fire de endereco de read · Dispositivo Vivo",
+  "AXI RLAST — END=RVALID∧RLAST final read beat · Living Device": "AXI RLAST — END=RVALID∧RLAST ultimo beat de read · Dispositivo Vivo",
+  "Pull-up — HI=PU∧OD open-drain released to high · Living Device": "Pull-up — HI=PU∧OD open-drain liberado para high · Dispositivo Vivo",
+  "Drive OK — OK=STR∧LOAD strength meets fanout load · Living Device": "Drive OK — OK=STR∧LOAD strength atende load de fanout · Dispositivo Vivo",
+  "OD wired-AND — Y=A∧B both open-drains released · Living Device": "OD wired-AND — Y=A∧B ambos open-drains liberados · Dispositivo Vivo",
+  "Debounce stable — STB=S0∧S1 two samples agree · Living Device": "Debounce estavel — STB=S0∧S1 duas amostras batem · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

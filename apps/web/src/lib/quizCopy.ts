@@ -4144,7 +4144,15 @@ const PT: Record<string, string> = {
   "path.cdc_h": "CDC HS no Dispositivo Vivo: REQ∧NACK. Nomeie busy ate ack.",
   "path.stk_pu": "Push de stack no Dispositivo Vivo: PUSH∧ROOM. Nomeie push checado por espaco.",
   "path.norm_l": "Norm FP no Dispositivo Vivo: LEAD0∧NZ. Nomeie normalize por left-shift.",
-  "path.rnd_s": "Round sticky no Dispositivo Vivo: G∧S. Nomeie round-up de guard+sticky."
+  "path.rnd_s": "Round sticky no Dispositivo Vivo: G∧S. Nomeie round-up de guard+sticky.",
+  "path.w_last": "AXI WLAST no Dispositivo Vivo: WVALID∧WLAST. Nomeie ultimo beat de write.",
+  "path.b_fire": "AXI B no Dispositivo Vivo: BVALID∧BREADY. Nomeie fire de resposta de write.",
+  "path.ar_fire": "AXI AR no Dispositivo Vivo: ARVALID∧ARREADY. Nomeie fire de endereco de read.",
+  "path.r_last": "AXI RLAST no Dispositivo Vivo: RVALID∧RLAST. Nomeie ultimo beat de read.",
+  "path.pull_u": "Pull-up no Dispositivo Vivo: PU∧OD. Nomeie release OD para high.",
+  "path.drv_ok": "Drive OK no Dispositivo Vivo: STR∧LOAD. Nomeie strength cobrindo fanout.",
+  "path.od_w": "OD wired-AND no Dispositivo Vivo: A∧B. Nomeie net shared low-wins.",
+  "path.bnce": "Debounce no Dispositivo Vivo: S0∧S1. Nomeie press estavel de duas amostras."
 };
 
 

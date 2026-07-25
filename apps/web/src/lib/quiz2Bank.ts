@@ -8062,7 +8062,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.pwm_f",
     prompt: "PWM fire on Living Device: LT∧EN. Name duty-under enable output.",
@@ -8070,7 +8070,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.amo_an",
     prompt: "AMO.AND on Living Device: AMO∧LOCK. Name locked atomic AND go.",
@@ -8078,7 +8078,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.div0",
     prompt: "Div0 on Living Device: DIV∧B0. Name divide-by-zero trap.",
@@ -8086,7 +8086,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.mul_s",
     prompt: "Mul sign on Living Device: SA⊕SB. Name product sign XOR.",
@@ -8094,7 +8094,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "sequential_timing",
     bankId: "path.cdc_h",
     prompt: "CDC HS on Living Device: REQ∧NACK. Name busy until ack.",
@@ -8102,7 +8102,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.stk_pu",
     prompt: "Stack push on Living Device: PUSH∧ROOM. Name space-checked push.",
@@ -8110,7 +8110,7 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "computer_org",
     bankId: "path.norm_l",
     prompt: "FP norm on Living Device: LEAD0∧NZ. Name left-shift normalize.",
@@ -8118,11 +8118,75 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     minPhrases: 3,
     difficulty: 2,
   },
-  {
+{
     domainId: "combinational_hdl",
     bankId: "path.rnd_s",
     prompt: "Round sticky on Living Device: G∧S. Name guard+sticky round-up.",
     keyPhrases: ["round", "sticky", "guard", "float", "nearest", "tie", "ieee"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.w_last",
+    prompt: "AXI WLAST on Living Device: WVALID∧WLAST. Name final write beat.",
+    keyPhrases: ["axi", "wlast", "burst", "write", "valid", "beat", "handshake"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.b_fire",
+    prompt: "AXI B on Living Device: BVALID∧BREADY. Name write response fire.",
+    keyPhrases: ["axi", "bvalid", "bready", "response", "write", "handshake", "bresp"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.ar_fire",
+    prompt: "AXI AR on Living Device: ARVALID∧ARREADY. Name read address fire.",
+    keyPhrases: ["axi", "arvalid", "arready", "read", "address", "handshake", "burst"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.r_last",
+    prompt: "AXI RLAST on Living Device: RVALID∧RLAST. Name final read beat.",
+    keyPhrases: ["axi", "rlast", "read", "burst", "valid", "beat", "handshake"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.pull_u",
+    prompt: "Pull-up on Living Device: PU∧OD. Name OD release to high.",
+    keyPhrases: ["pull-up", "open drain", "high", "release", "i2c", "resistor", "level"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.drv_ok",
+    prompt: "Drive OK on Living Device: STR∧LOAD. Name strength covers fanout.",
+    keyPhrases: ["drive strength", "fanout", "load", "impedance", "buffer", "cwire", "output"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.od_w",
+    prompt: "OD wired-AND on Living Device: A∧B. Name shared low-wins net.",
+    keyPhrases: ["open drain", "wired and", "pull-up", "bus", "shared", "low wins", "net"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "digital_abstraction",
+    bankId: "path.bnce",
+    prompt: "Debounce on Living Device: S0∧S1. Name two-sample stable press.",
+    keyPhrases: ["debounce", "sample", "stable", "button", "noise", "agree", "filter"],
     minPhrases: 3,
     difficulty: 2,
   }

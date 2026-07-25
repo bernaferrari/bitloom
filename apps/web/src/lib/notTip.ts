@@ -4474,5 +4474,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.w-last") {
+    return {
+      title: "AXI WLAST beat end",
+      missionId,
+      goal: "END = WVALID AND WLAST",
+      place: "Mark the last write data beat · Living Device",
+      truth: "B response still follows · Living Device",
+      blurb: "Law: WLAST — mark the last write data beat on Living Device.",
+    };
+  }
+  if (missionId === "sf.b-fire") {
+    return {
+      title: "AXI B response fire",
+      missionId,
+      goal: "B = BVALID AND BREADY",
+      place: "Complete the write with a response handshake · Living Device",
+      truth: "BRESP still encodes OKAY/SLVERR · Living Device",
+      blurb: "Law: AXI B — complete the write with a response handshake on Living Device.",
+    };
+  }
+  if (missionId === "sf.ar-fire") {
+    return {
+      title: "AXI AR address fire",
+      missionId,
+      goal: "AR = ARVALID AND ARREADY",
+      place: "Hand the read address across · Living Device",
+      truth: "R data still returns later · Living Device",
+      blurb: "Law: AXI AR — hand the read address across on Living Device.",
+    };
+  }
+  if (missionId === "sf.r-last") {
+    return {
+      title: "AXI RLAST beat end",
+      missionId,
+      goal: "END = RVALID AND RLAST",
+      place: "Mark the last read data beat · Living Device",
+      truth: "Beat count still matches ARLEN · Living Device",
+      blurb: "Law: RLAST — mark the last read data beat on Living Device.",
+    };
+  }
+  if (missionId === "sf.pull-u") {
+    return {
+      title: "Pull-up on open-drain",
+      missionId,
+      goal: "HI = PU AND OD",
+      place: "Let go, then the resistor lifts the wire · Living Device",
+      truth: "I2C still needs external Rpu · Living Device",
+      blurb: "Law: Pull-up — let go, then the resistor lifts the wire on Living Device.",
+    };
+  }
+  if (missionId === "sf.drv-ok") {
+    return {
+      title: "Drive strength meets load",
+      missionId,
+      goal: "OK = STR AND LOAD",
+      place: "Strength must cover the load · Living Device",
+      truth: "Cwire still counts in LOAD · Living Device",
+      blurb: "Law: Drive OK — strength must cover the load on Living Device.",
+    };
+  }
+  if (missionId === "sf.od-w") {
+    return {
+      title: "Open-drain wired-AND pair",
+      missionId,
+      goal: "Y = A AND B",
+      place: "Anyone can pull low; all must release high · Living Device",
+      truth: "Pull-up finishes the high · Living Device",
+      blurb: "Law: OD wired-AND — anyone can pull low; all must release high on Living Device.",
+    };
+  }
+  if (missionId === "sf.bnce") {
+    return {
+      title: "Two-sample debounce stable",
+      missionId,
+      goal: "STB = S0 AND S1",
+      place: "Believe the button only when samples agree · Living Device",
+      truth: "Schmitt still helps edges · Living Device",
+      blurb: "Law: Debounce — believe the button only when samples agree on Living Device.",
+    };
+  }
+
   return null;
 }

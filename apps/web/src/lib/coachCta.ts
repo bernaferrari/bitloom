@@ -450,6 +450,14 @@ const EN: Record<string, string> = {
   "sf.stk-pu": "Build stack push room · Living Device",
   "sf.norm-l": "Build FP normalize shift · Living Device",
   "sf.rnd-s": "Build round sticky · Living Device",
+  "sf.w-last": "Build AXI WLAST end · Living Device",
+  "sf.b-fire": "Build AXI B response · Living Device",
+  "sf.ar-fire": "Build AXI AR fire · Living Device",
+  "sf.r-last": "Build AXI RLAST end · Living Device",
+  "sf.pull-u": "Build pull-up on OD · Living Device",
+  "sf.drv-ok": "Build drive-strength OK · Living Device",
+  "sf.od-w": "Build OD wired-AND · Living Device",
+  "sf.bnce": "Build two-sample debounce · Living Device",
 
 };
 
@@ -902,6 +910,14 @@ const PT: Record<string, string> = {
   "sf.stk-pu": "Monte push de stack com room · Dispositivo Vivo",
   "sf.norm-l": "Monte shift de normalize FP · Dispositivo Vivo",
   "sf.rnd-s": "Monte round sticky · Dispositivo Vivo",
+  "sf.w-last": "Monte fim AXI WLAST · Dispositivo Vivo",
+  "sf.b-fire": "Monte resposta AXI B · Dispositivo Vivo",
+  "sf.ar-fire": "Monte fire AXI AR · Dispositivo Vivo",
+  "sf.r-last": "Monte fim AXI RLAST · Dispositivo Vivo",
+  "sf.pull-u": "Monte pull-up em OD · Dispositivo Vivo",
+  "sf.drv-ok": "Monte OK de drive-strength · Dispositivo Vivo",
+  "sf.od-w": "Monte wired-AND OD · Dispositivo Vivo",
+  "sf.bnce": "Monte debounce duas amostras · Dispositivo Vivo",
 
 };
 
@@ -1371,6 +1387,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.stk-pu": "Stack push with room",
   "sf.norm-l": "FP normalize shift",
   "sf.rnd-s": "Round-up sticky guard",
+  "sf.w-last": "AXI WLAST beat end",
+  "sf.b-fire": "AXI B response fire",
+  "sf.ar-fire": "AXI AR address fire",
+  "sf.r-last": "AXI RLAST beat end",
+  "sf.pull-u": "Pull-up on open-drain",
+  "sf.drv-ok": "Drive strength meets load",
+  "sf.od-w": "Open-drain wired-AND pair",
+  "sf.bnce": "Two-sample debounce stable",
 
 };
 
@@ -1823,6 +1847,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.stk-pu": "Push de stack com room",
   "sf.norm-l": "Shift de normalize FP",
   "sf.rnd-s": "Guard sticky de round-up",
+  "sf.w-last": "Fim de beat AXI WLAST",
+  "sf.b-fire": "Fire de resposta AXI B",
+  "sf.ar-fire": "Fire de endereco AXI AR",
+  "sf.r-last": "Fim de beat AXI RLAST",
+  "sf.pull-u": "Pull-up em open-drain",
+  "sf.drv-ok": "Drive strength atende load",
+  "sf.od-w": "Par wired-AND open-drain",
+  "sf.bnce": "Debounce estavel duas amostras",
 
 };
 
