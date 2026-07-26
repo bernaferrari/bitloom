@@ -2637,7 +2637,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.mshr3": {
+  
+  "sf.reg2": {
+    title: "Enable de write do regfile",
+    goal: "WR = WE AND DATA",
+    place: "Data habilitada escreve registrador · Dispositivo Vivo",
+    truth: "x0 ainda amarra zero · Dispositivo Vivo",
+    blurb: "Lei: Regfile write — data habilitada escreve registrador no Dispositivo Vivo.",
+  },
+  "sf.dec2": {
+    title: "Decode de opcode valid",
+    goal: "CTRL = OPC AND VALID",
+    place: "Opcode valid dirige controles · Dispositivo Vivo",
+    truth: "Illegal ainda toma trap · Dispositivo Vivo",
+    blurb: "Lei: Decode enable — opcode valid dirige controles no Dispositivo Vivo.",
+  },
+  "sf.auipc2": {
+    title: "Base PC-imm do AUIPC",
+    goal: "SUM = PC AND IMM",
+    place: "PC mais upper imm forma base · Dispositivo Vivo",
+    truth: "Shift ainda coloca U-imm · Dispositivo Vivo",
+    blurb: "Lei: AUIPC sum — PC mais upper imm forma base no Dispositivo Vivo.",
+  },
+  "sf.jal2": {
+    title: "Commit de jump-and-link",
+    goal: "JAL = LINK AND TGT",
+    place: "Link e target fazem jump-and-link · Dispositivo Vivo",
+    truth: "ra ainda salva · Dispositivo Vivo",
+    blurb: "Lei: JAL link — link e target fazem jump-and-link no Dispositivo Vivo.",
+  },
+  "sf.bne3": {
+    title: "Take de branch not-equal",
+    goal: "TAKE = NE AND BR",
+    place: "Branch unequal toma · Dispositivo Vivo",
+    truth: "Xor ainda detecta diferenca · Dispositivo Vivo",
+    blurb: "Lei: Branch not-equal — branch unequal toma no Dispositivo Vivo.",
+  },
+  "sf.slt2": {
+    title: "Enable de set-less-than",
+    goal: "SET = LT AND EN",
+    place: "Less-than habilitado seta bit · Dispositivo Vivo",
+    truth: "Subtract ainda assina · Dispositivo Vivo",
+    blurb: "Lei: Set-less-than — less-than habilitado seta bit no Dispositivo Vivo.",
+  },
+  "sf.mul2": {
+    title: "Enable de op multiply",
+    goal: "MUL = OP AND EN",
+    place: "Op mul habilitada multiplica · Dispositivo Vivo",
+    truth: "Latency ainda multi-ciclos · Dispositivo Vivo",
+    blurb: "Lei: Mul enable — op mul habilitada multiplica no Dispositivo Vivo.",
+  },
+  "sf.abi2": {
+    title: "Frame de call stack",
+    goal: "FRAME = CALL AND SP",
+    place: "Call com SP monta frame · Dispositivo Vivo",
+    truth: "Callee-saved ainda faz spill · Dispositivo Vivo",
+    blurb: "Lei: ABI frame — call com SP monta frame no Dispositivo Vivo.",
+  },
+"sf.mshr3": {
     title: "Allocate de miss do MSHR",
     goal: "ALLOC = MISS AND FREE",
     place: "Miss com entry free aloca · Dispositivo Vivo",

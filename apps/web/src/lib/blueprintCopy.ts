@@ -746,7 +746,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.mshr3": {"prompt": "MSHR: o que merge ainda coalesces, por que full ainda faz nack, e como fill ainda completa no Dispositivo Vivo?", "hint": "ALLOC = MISS AND FREE · Dispositivo Vivo."},
+  
+  "sf.reg2": {"prompt": "Regfile: o que x0 ainda amarra zero, por que bypass ainda faz forward, e como ports ainda dual-read no Dispositivo Vivo?", "hint": "WR = WE AND DATA · Dispositivo Vivo."},
+  "sf.dec2": {"prompt": "Decode: o que illegal ainda toma trap, por que compressed ainda expande, e como funct ainda refina no Dispositivo Vivo?", "hint": "CTRL = OPC AND VALID · Dispositivo Vivo."},
+  "sf.auipc2": {"prompt": "AUIPC: o que shift ainda coloca U-imm, por que linker ainda relocates, e como lui ainda emparelha no Dispositivo Vivo?", "hint": "SUM = PC AND IMM · Dispositivo Vivo."},
+  "sf.jal2": {"prompt": "JAL: o que ra ainda salva, por que offset ainda assina, e como predict ainda usa RAS no Dispositivo Vivo?", "hint": "JAL = LINK AND TGT · Dispositivo Vivo."},
+  "sf.bne3": {"prompt": "BNE: o que xor ainda detecta diferenca, por que delay ainda slot legacy, e como predict ainda treina no Dispositivo Vivo?", "hint": "TAKE = NE AND BR · Dispositivo Vivo."},
+  "sf.slt2": {"prompt": "SLT: o que subtract ainda assina, por que unsigned ainda zero-extends, e como branch ainda reusa no Dispositivo Vivo?", "hint": "SET = LT AND EN · Dispositivo Vivo."},
+  "sf.mul2": {"prompt": "Mul: o que latency ainda multi-ciclos, por que hi/lo ainda divide, e como div ainda compartilha no Dispositivo Vivo?", "hint": "MUL = OP AND EN · Dispositivo Vivo."},
+  "sf.abi2": {"prompt": "ABI: o que callee-saved ainda faz spill, por que red-zone ainda existe, e como ra ainda restaura no Dispositivo Vivo?", "hint": "FRAME = CALL AND SP · Dispositivo Vivo."},"sf.mshr3": {"prompt": "MSHR: o que merge ainda coalesces, por que full ainda faz nack, e como fill ainda completa no Dispositivo Vivo?", "hint": "ALLOC = MISS AND FREE · Dispositivo Vivo."},
   "sf.tlb3": {"prompt": "TLB: o que walk ainda refaz fill, por que ASID ainda isola, e como shootdown ainda invalida no Dispositivo Vivo?", "hint": "HIT = VPN AND V · Dispositivo Vivo."},
   "sf.pref3": {"prompt": "Prefetch: o que distance ainda lidera, por que pollution ainda dói, e como throttle ainda recua no Dispositivo Vivo?", "hint": "PREF = STRIDE AND CONF · Dispositivo Vivo."},
   "sf.snoop3": {"prompt": "Snoop: o que MESI ainda transita, por que filter ainda descarta, e como directory ainda direciona no Dispositivo Vivo?", "hint": "HIT = BUS AND TAG · Dispositivo Vivo."},

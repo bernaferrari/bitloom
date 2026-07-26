@@ -1144,6 +1144,7 @@ try {
     "apps/web/src/lib/livingIcFlitQosRouteAckContract.test.ts",
     "apps/web/src/lib/livingSeqHoldSetupCdcMetaContract.test.ts",
     "apps/web/src/lib/livingMemMshrTlbPrefExclContract.test.ts",
+    "apps/web/src/lib/livingOrgRegDecJalAbiContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

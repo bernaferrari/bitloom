@@ -11793,6 +11793,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "reg2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DATA" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WR" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Regfile write — WR=WE∧DATA enabled data writes register · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dec2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OPC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CTRL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Decode enable — CTRL=OPC∧VALID valid opcode drives controls · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "auipc2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IMM" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SUM" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AUIPC sum — SUM=PC∧IMM PC plus upper imm forms base · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "jal2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LINK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TGT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "JAL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("JAL link — JAL=LINK∧TGT link and target jump-and-link · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "bne3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Branch not-equal — TAKE=NE∧BR unequal branch takes · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "slt2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SET" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Set-less-than — SET=LT∧EN enabled less-than sets bit · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mul2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MUL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Mul enable — MUL=OP∧EN enabled mul op multiplies · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "abi2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CALL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FRAME" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ABI frame — FRAME=CALL∧SP call with SP builds frame · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

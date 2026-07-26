@@ -1332,7 +1332,15 @@ const PT: Record<string, string> = {
   "Dirty set — DIRTY=WR∧HIT write hit sets dirty · Living Device": "Dirty set — DIRTY=WR∧HIT write hit seta dirty · Dispositivo Vivo",
   "Victim evict — EVICT=NEED∧FULL full set need evicts · Living Device": "Victim evict — EVICT=NEED∧FULL need em set cheio faz evict · Dispositivo Vivo",
   "Line install — INST=FILL∧V fill marks line valid · Living Device": "Line install — INST=FILL∧V fill marca line valid · Dispositivo Vivo",
-  "MESI exclusive — E=OWN∧CLEAN sole clean owner is E · Living Device": "MESI exclusive — E=OWN∧CLEAN unico owner clean e E · Dispositivo Vivo"
+  "MESI exclusive — E=OWN∧CLEAN sole clean owner is E · Living Device": "MESI exclusive — E=OWN∧CLEAN unico owner clean e E · Dispositivo Vivo",
+  "Regfile write — WR=WE∧DATA enabled data writes register · Living Device": "Regfile write — WR=WE∧DATA data habilitada escreve registrador · Dispositivo Vivo",
+  "Decode enable — CTRL=OPC∧VALID valid opcode drives controls · Living Device": "Decode enable — CTRL=OPC∧VALID opcode valid dirige controles · Dispositivo Vivo",
+  "AUIPC sum — SUM=PC∧IMM PC plus upper imm forms base · Living Device": "AUIPC sum — SUM=PC∧IMM PC mais upper imm forma base · Dispositivo Vivo",
+  "JAL link — JAL=LINK∧TGT link and target jump-and-link · Living Device": "JAL link — JAL=LINK∧TGT link e target fazem jump-and-link · Dispositivo Vivo",
+  "Branch not-equal — TAKE=NE∧BR unequal branch takes · Living Device": "Branch not-equal — TAKE=NE∧BR branch unequal toma · Dispositivo Vivo",
+  "Set-less-than — SET=LT∧EN enabled less-than sets bit · Living Device": "Set-less-than — SET=LT∧EN less-than habilitado seta bit · Dispositivo Vivo",
+  "Mul enable — MUL=OP∧EN enabled mul op multiplies · Living Device": "Mul enable — MUL=OP∧EN op mul habilitada multiplica · Dispositivo Vivo",
+  "ABI frame — FRAME=CALL∧SP call with SP builds frame · Living Device": "ABI frame — FRAME=CALL∧SP call com SP monta frame · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

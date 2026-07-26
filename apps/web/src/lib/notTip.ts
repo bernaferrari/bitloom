@@ -12241,5 +12241,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.reg2") {
+    return {
+      title: "Register-file write enable",
+      missionId,
+      goal: "WR = WE AND DATA",
+      place: "Enabled data writes register · Living Device",
+      truth: "x0 still hardwires zero · Living Device",
+      blurb: "Law: Regfile write — enabled data writes register on Living Device.",
+    };
+  }
+  if (missionId === "sf.dec2") {
+    return {
+      title: "Valid opcode decode",
+      missionId,
+      goal: "CTRL = OPC AND VALID",
+      place: "Valid opcode drives controls · Living Device",
+      truth: "Illegal still traps · Living Device",
+      blurb: "Law: Decode enable — valid opcode drives controls on Living Device.",
+    };
+  }
+  if (missionId === "sf.auipc2") {
+    return {
+      title: "AUIPC PC-imm base",
+      missionId,
+      goal: "SUM = PC AND IMM",
+      place: "PC plus upper imm forms base · Living Device",
+      truth: "Shift still places U-imm · Living Device",
+      blurb: "Law: AUIPC sum — PC plus upper imm forms base on Living Device.",
+    };
+  }
+  if (missionId === "sf.jal2") {
+    return {
+      title: "Jump-and-link commit",
+      missionId,
+      goal: "JAL = LINK AND TGT",
+      place: "Link and target jump-and-link · Living Device",
+      truth: "ra still saves · Living Device",
+      blurb: "Law: JAL link — link and target jump-and-link on Living Device.",
+    };
+  }
+  if (missionId === "sf.bne3") {
+    return {
+      title: "Branch not-equal take",
+      missionId,
+      goal: "TAKE = NE AND BR",
+      place: "Unequal branch takes · Living Device",
+      truth: "Xor still detects differ · Living Device",
+      blurb: "Law: Branch not-equal — unequal branch takes on Living Device.",
+    };
+  }
+  if (missionId === "sf.slt2") {
+    return {
+      title: "Set-less-than enable",
+      missionId,
+      goal: "SET = LT AND EN",
+      place: "Enabled less-than sets bit · Living Device",
+      truth: "Subtract still signs · Living Device",
+      blurb: "Law: Set-less-than — enabled less-than sets bit on Living Device.",
+    };
+  }
+  if (missionId === "sf.mul2") {
+    return {
+      title: "Multiply op enable",
+      missionId,
+      goal: "MUL = OP AND EN",
+      place: "Enabled mul op multiplies · Living Device",
+      truth: "Latency still multi-cycles · Living Device",
+      blurb: "Law: Mul enable — enabled mul op multiplies on Living Device.",
+    };
+  }
+  if (missionId === "sf.abi2") {
+    return {
+      title: "Call stack frame",
+      missionId,
+      goal: "FRAME = CALL AND SP",
+      place: "Call with SP builds frame · Living Device",
+      truth: "Callee-saved still spills · Living Device",
+      blurb: "Law: ABI frame — call with SP builds frame on Living Device.",
+    };
+  }
+
   return null;
 }

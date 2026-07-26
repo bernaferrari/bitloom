@@ -1217,6 +1217,14 @@ const EN: Record<string, string> = {
   "sf.victim2": "Build full-set victim evict · Living Device",
   "sf.line2": "Build fill line install valid · Living Device",
   "sf.excl2": "Build MESI exclusive clean owner · Living Device",
+  "sf.reg2": "Build register-file write enable · Living Device",
+  "sf.dec2": "Build valid opcode decode · Living Device",
+  "sf.auipc2": "Build AUIPC PC-imm base · Living Device",
+  "sf.jal2": "Build jump-and-link commit · Living Device",
+  "sf.bne3": "Build branch not-equal take · Living Device",
+  "sf.slt2": "Build set-less-than enable · Living Device",
+  "sf.mul2": "Build multiply op enable · Living Device",
+  "sf.abi2": "Build call stack frame · Living Device",
 
 };
 
@@ -2436,6 +2444,14 @@ const PT: Record<string, string> = {
   "sf.victim2": "Monte evict de victim em set cheio · Dispositivo Vivo",
   "sf.line2": "Monte install valid de fill de line · Dispositivo Vivo",
   "sf.excl2": "Monte exclusive clean owner MESI · Dispositivo Vivo",
+  "sf.reg2": "Monte enable de write do regfile · Dispositivo Vivo",
+  "sf.dec2": "Monte decode de opcode valid · Dispositivo Vivo",
+  "sf.auipc2": "Monte base PC-imm do AUIPC · Dispositivo Vivo",
+  "sf.jal2": "Monte commit de jump-and-link · Dispositivo Vivo",
+  "sf.bne3": "Monte take de branch not-equal · Dispositivo Vivo",
+  "sf.slt2": "Monte enable de set-less-than · Dispositivo Vivo",
+  "sf.mul2": "Monte enable de op multiply · Dispositivo Vivo",
+  "sf.abi2": "Monte frame de call stack · Dispositivo Vivo",
 
 };
 
@@ -3672,6 +3688,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.victim2": "Full-set victim evict",
   "sf.line2": "Fill line install valid",
   "sf.excl2": "MESI exclusive clean owner",
+  "sf.reg2": "Register-file write enable",
+  "sf.dec2": "Valid opcode decode",
+  "sf.auipc2": "AUIPC PC-imm base",
+  "sf.jal2": "Jump-and-link commit",
+  "sf.bne3": "Branch not-equal take",
+  "sf.slt2": "Set-less-than enable",
+  "sf.mul2": "Multiply op enable",
+  "sf.abi2": "Call stack frame",
 
 };
 
@@ -4891,6 +4915,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.victim2": "Evict de victim em set cheio",
   "sf.line2": "Install valid de fill de line",
   "sf.excl2": "Exclusive clean owner MESI",
+  "sf.reg2": "Enable de write do regfile",
+  "sf.dec2": "Decode de opcode valid",
+  "sf.auipc2": "Base PC-imm do AUIPC",
+  "sf.jal2": "Commit de jump-and-link",
+  "sf.bne3": "Take de branch not-equal",
+  "sf.slt2": "Enable de set-less-than",
+  "sf.mul2": "Enable de op multiply",
+  "sf.abi2": "Frame de call stack",
 
 };
 
