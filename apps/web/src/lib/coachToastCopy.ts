@@ -868,7 +868,15 @@ const PT: Record<string, string> = {
   "Stage effort — FHAT=F∧N each stage shares effort · Living Device": "Esforco de stage — FHAT=F∧N cada stage divide o esforco · Dispositivo Vivo",
   "Tau unit — TAU=RC∧UNIT process time unit · Living Device": "Unidade tau — TAU=RC∧UNIT tempo unitario de processo · Dispositivo Vivo",
   "DIBL — LEAK=SHORT∧VDS short-channel barrier lower · Living Device": "DIBL — LEAK=SHORT∧VDS barreira de canal curto baixa · Dispositivo Vivo",
-  "NP domino — DUAL=EVAL∧PRE dual-rail evaluate · Living Device": "NP domino — DUAL=EVAL∧PRE evaluate dual-rail · Dispositivo Vivo"
+  "NP domino — DUAL=EVAL∧PRE dual-rail evaluate · Living Device": "NP domino — DUAL=EVAL∧PRE evaluate dual-rail · Dispositivo Vivo",
+  "Clock skew — SKEW=LAUNCH∧CAPTURE edge difference · Living Device": "Clock skew — SKEW=LAUNCH∧CAPTURE diferenca de borda · Dispositivo Vivo",
+  "Useful skew — HELP=LATE∧SETUP late capture helps setup · Living Device": "Useful skew — HELP=LATE∧SETUP capture tarde ajuda setup · Dispositivo Vivo",
+  "Time borrow — LOAN=TRANSP∧SLACK latch borrows time · Living Device": "Time borrow — LOAN=TRANSP∧SLACK latch empresta tempo · Dispositivo Vivo",
+  "Pulse latch — Q=PULSE∧D pulsed latch samples · Living Device": "Pulse latch — Q=PULSE∧D latch pulsado amostra · Dispositivo Vivo",
+  "Scan enable — SHIFT=SE∧CLK scan shift armed · Living Device": "Scan enable — SHIFT=SE∧CLK shift de scan armado · Dispositivo Vivo",
+  "JTAG TCK — TAP=TCK∧TMS TAP advances on TCK · Living Device": "JTAG TCK — TAP=TCK∧TMS TAP avanca no TCK · Dispositivo Vivo",
+  "JTAG TDI — CHAIN=TDI∧SHIFT data enters scan chain · Living Device": "JTAG TDI — CHAIN=TDI∧SHIFT dados entram na chain · Dispositivo Vivo",
+  "Min pulse — OK=HIGH∧LOW both phases meet width · Living Device": "Min pulse — OK=HIGH∧LOW ambas fases cumprem largura · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

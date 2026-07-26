@@ -753,6 +753,14 @@ const EN: Record<string, string> = {
   "sf.tau": "Build process tau unit · Living Device",
   "sf.dibl": "Build DIBL barrier lower · Living Device",
   "sf.np-d": "Build NP dual-rail domino · Living Device",
+  "sf.cskew": "Build clock skew launch-capture · Living Device",
+  "sf.uskew": "Build useful skew helps setup · Living Device",
+  "sf.borrow": "Build latch time borrow · Living Device",
+  "sf.platch": "Build pulse latch sample · Living Device",
+  "sf.scen": "Build scan enable shift · Living Device",
+  "sf.tck": "Build JTAG TCK advances TAP · Living Device",
+  "sf.tdi": "Build JTAG TDI enters chain · Living Device",
+  "sf.mpw": "Build minimum pulse width · Living Device",
 
 };
 
@@ -1508,6 +1516,14 @@ const PT: Record<string, string> = {
   "sf.tau": "Monte unidade tau de processo · Dispositivo Vivo",
   "sf.dibl": "Monte DIBL baixando barreira · Dispositivo Vivo",
   "sf.np-d": "Monte domino NP dual-rail · Dispositivo Vivo",
+  "sf.cskew": "Monte skew de clock launch-capture · Dispositivo Vivo",
+  "sf.uskew": "Monte useful skew ajudando setup · Dispositivo Vivo",
+  "sf.borrow": "Monte time borrow de latch · Dispositivo Vivo",
+  "sf.platch": "Monte sample de pulse latch · Dispositivo Vivo",
+  "sf.scen": "Monte shift de scan enable · Dispositivo Vivo",
+  "sf.tck": "Monte TCK JTAG avancando TAP · Dispositivo Vivo",
+  "sf.tdi": "Monte TDI JTAG entrando na chain · Dispositivo Vivo",
+  "sf.mpw": "Monte largura minima de pulso · Dispositivo Vivo",
 
 };
 
@@ -2280,6 +2296,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.tau": "Process tau unit",
   "sf.dibl": "DIBL barrier lower",
   "sf.np-d": "NP dual-rail domino",
+  "sf.cskew": "Clock skew launch-capture",
+  "sf.uskew": "Useful skew helps setup",
+  "sf.borrow": "Latch time borrow",
+  "sf.platch": "Pulse latch sample",
+  "sf.scen": "Scan enable shift",
+  "sf.tck": "JTAG TCK advances TAP",
+  "sf.tdi": "JTAG TDI enters chain",
+  "sf.mpw": "Minimum pulse width",
 
 };
 
@@ -3035,6 +3059,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.tau": "Unidade tau de processo",
   "sf.dibl": "DIBL baixando barreira",
   "sf.np-d": "Domino NP dual-rail",
+  "sf.cskew": "Skew de clock launch-capture",
+  "sf.uskew": "Useful skew ajudando setup",
+  "sf.borrow": "Time borrow de latch",
+  "sf.platch": "Sample de pulse latch",
+  "sf.scen": "Shift de scan enable",
+  "sf.tck": "TCK JTAG avancando TAP",
+  "sf.tdi": "TDI JTAG entrando na chain",
+  "sf.mpw": "Largura minima de pulso",
 
 };
 

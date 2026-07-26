@@ -7543,5 +7543,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.cskew") {
+    return {
+      title: "Clock skew launch-capture",
+      missionId,
+      goal: "SKEW = LAUNCH AND CAPTURE",
+      place: "Launch versus capture edge difference · Living Device",
+      truth: "Hold still tightens · Living Device",
+      blurb: "Law: Clock skew — launch versus capture edge difference on Living Device.",
+    };
+  }
+  if (missionId === "sf.uskew") {
+    return {
+      title: "Useful skew helps setup",
+      missionId,
+      goal: "HELP = LATE AND SETUP",
+      place: "Late capture can help setup · Living Device",
+      truth: "Hold still pays · Living Device",
+      blurb: "Law: Useful skew — late capture can help setup on Living Device.",
+    };
+  }
+  if (missionId === "sf.borrow") {
+    return {
+      title: "Latch time borrow",
+      missionId,
+      goal: "LOAN = TRANSP AND SLACK",
+      place: "Open latch loans slack · Living Device",
+      truth: "Pulse latch still limits · Living Device",
+      blurb: "Law: Time borrow — open latch loans slack on Living Device.",
+    };
+  }
+  if (missionId === "sf.platch") {
+    return {
+      title: "Pulse latch sample",
+      missionId,
+      goal: "Q = PULSE AND D",
+      place: "Pulse window samples D · Living Device",
+      truth: "Min pulse still needs · Living Device",
+      blurb: "Law: Pulse latch — pulse window samples D on Living Device.",
+    };
+  }
+  if (missionId === "sf.scen") {
+    return {
+      title: "Scan enable shift",
+      missionId,
+      goal: "SHIFT = SE AND CLK",
+      place: "SE plus clock arms shift · Living Device",
+      truth: "Capture still returns · Living Device",
+      blurb: "Law: Scan enable — SE plus clock arms shift on Living Device.",
+    };
+  }
+  if (missionId === "sf.tck") {
+    return {
+      title: "JTAG TCK advances TAP",
+      missionId,
+      goal: "TAP = TCK AND TMS",
+      place: "Clock plus TMS advances TAP · Living Device",
+      truth: "IR/DR still select · Living Device",
+      blurb: "Law: JTAG TCK — clock plus TMS advances TAP on Living Device.",
+    };
+  }
+  if (missionId === "sf.tdi") {
+    return {
+      title: "JTAG TDI enters chain",
+      missionId,
+      goal: "CHAIN = TDI AND SHIFT",
+      place: "Data enters the chain in shift · Living Device",
+      truth: "TDO still exits · Living Device",
+      blurb: "Law: JTAG TDI — data enters the chain in shift on Living Device.",
+    };
+  }
+  if (missionId === "sf.mpw") {
+    return {
+      title: "Minimum pulse width",
+      missionId,
+      goal: "OK = HIGH AND LOW",
+      place: "Both phases must meet width · Living Device",
+      truth: "Duty still couples · Living Device",
+      blurb: "Law: Min pulse — both phases must meet width on Living Device.",
+    };
+  }
+
   return null;
 }

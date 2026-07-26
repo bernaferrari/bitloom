@@ -1313,6 +1313,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.dibl":
     case "sf.np-d":
       return ["cmos_opened", "both_agree"];
+
+    case "sf.cskew":
+    case "sf.uskew":
+    case "sf.borrow":
+    case "sf.platch":
+    case "sf.scen":
+    case "sf.tck":
+    case "sf.tdi":
+    case "sf.mpw":
+      return ["ring_master", "both_agree"];
 default:
       return [];
   }

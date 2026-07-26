@@ -2579,7 +2579,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.leff": {
+  
+  "sf.cskew": {
+    title: "Skew de clock launch-capture",
+    goal: "SKEW = LAUNCH AND CAPTURE",
+    place: "Diferenca de borda launch versus capture · Dispositivo Vivo",
+    truth: "Hold ainda aperta · Dispositivo Vivo",
+    blurb: "Lei: clock skew — diferenca de borda launch versus capture no Dispositivo Vivo.",
+  },
+  "sf.uskew": {
+    title: "Useful skew ajudando setup",
+    goal: "HELP = LATE AND SETUP",
+    place: "Capture tarde pode ajudar setup · Dispositivo Vivo",
+    truth: "Hold ainda paga · Dispositivo Vivo",
+    blurb: "Lei: useful skew — capture tarde pode ajudar setup no Dispositivo Vivo.",
+  },
+  "sf.borrow": {
+    title: "Time borrow de latch",
+    goal: "LOAN = TRANSP AND SLACK",
+    place: "Latch aberto empresta slack · Dispositivo Vivo",
+    truth: "Pulse latch ainda limita · Dispositivo Vivo",
+    blurb: "Lei: time borrow — latch aberto empresta slack no Dispositivo Vivo.",
+  },
+  "sf.platch": {
+    title: "Sample de pulse latch",
+    goal: "Q = PULSE AND D",
+    place: "Janela de pulso amostra D · Dispositivo Vivo",
+    truth: "Pulso minimo ainda precisa · Dispositivo Vivo",
+    blurb: "Lei: pulse latch — janela de pulso amostra D no Dispositivo Vivo.",
+  },
+  "sf.scen": {
+    title: "Shift de scan enable",
+    goal: "SHIFT = SE AND CLK",
+    place: "SE mais clock arma o shift · Dispositivo Vivo",
+    truth: "Capture ainda retorna · Dispositivo Vivo",
+    blurb: "Lei: scan enable — SE mais clock arma o shift no Dispositivo Vivo.",
+  },
+  "sf.tck": {
+    title: "TCK JTAG avancando TAP",
+    goal: "TAP = TCK AND TMS",
+    place: "Clock mais TMS avanca o TAP · Dispositivo Vivo",
+    truth: "IR/DR ainda selecionam · Dispositivo Vivo",
+    blurb: "Lei: JTAG TCK — clock mais TMS avanca o TAP no Dispositivo Vivo.",
+  },
+  "sf.tdi": {
+    title: "TDI JTAG entrando na chain",
+    goal: "CHAIN = TDI AND SHIFT",
+    place: "Dados entram na chain em shift · Dispositivo Vivo",
+    truth: "TDO ainda sai · Dispositivo Vivo",
+    blurb: "Lei: JTAG TDI — dados entram na chain em shift no Dispositivo Vivo.",
+  },
+  "sf.mpw": {
+    title: "Largura minima de pulso",
+    goal: "OK = HIGH AND LOW",
+    place: "Ambas fases precisam cumprir largura · Dispositivo Vivo",
+    truth: "Duty ainda acopla · Dispositivo Vivo",
+    blurb: "Lei: pulso minimo — ambas fases precisam cumprir largura no Dispositivo Vivo.",
+  },
+"sf.leff": {
     title: "Esforco logico G",
     goal: "G = CIN AND COUT",
     place: "Topologia molda G · Dispositivo Vivo",

@@ -6156,6 +6156,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "cskew") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LAUNCH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CAPTURE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SKEW" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Clock skew — SKEW=LAUNCH∧CAPTURE edge difference · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "uskew") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LATE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SETUP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HELP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Useful skew — HELP=LATE∧SETUP late capture helps setup · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "borrow") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TRANSP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SLACK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LOAN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Time borrow — LOAN=TRANSP∧SLACK latch borrows time · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "platch") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PULSE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "D" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Q" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Pulse latch — Q=PULSE∧D pulsed latch samples · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "scen") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SHIFT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Scan enable — SHIFT=SE∧CLK scan shift armed · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tck") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TCK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TMS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("JTAG TCK — TAP=TCK∧TMS TAP advances on TCK · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tdi") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TDI" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SHIFT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CHAIN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("JTAG TDI — CHAIN=TDI∧SHIFT data enters scan chain · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mpw") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HIGH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOW" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Min pulse — OK=HIGH∧LOW both phases meet width · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

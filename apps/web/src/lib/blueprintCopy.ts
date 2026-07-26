@@ -688,7 +688,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.leff": {"prompt": "Esforco logico: o que inversor ainda normaliza, por que NAND ainda custa mais, e como stacks em serie ainda doem no Dispositivo Vivo?", "hint": "G = CIN AND COUT · Dispositivo Vivo."},
+  
+  "sf.cskew": {"prompt": "Clock skew: o que useful skew ainda ajuda, por que hold ainda aperta, e como CRPR ainda reduz no Dispositivo Vivo?", "hint": "SKEW = LAUNCH AND CAPTURE · Dispositivo Vivo."},
+  "sf.uskew": {"prompt": "Useful skew: o que hold ainda paga, por que intencional ainda difere de uncertainty, e como balanceamento ainda vence no Dispositivo Vivo?", "hint": "HELP = LATE AND SETUP · Dispositivo Vivo."},
+  "sf.borrow": {"prompt": "Time borrow: o que cycle steal ainda significa, por que pulse latch ainda limita, e como hold ainda guarda no Dispositivo Vivo?", "hint": "LOAN = TRANSP AND SLACK · Dispositivo Vivo."},
+  "sf.platch": {"prompt": "Pulse latch: o que pulso minimo ainda precisa, por que soft edge ainda empresta, e como flop ainda difere no Dispositivo Vivo?", "hint": "Q = PULSE AND D · Dispositivo Vivo."},
+  "sf.scen": {"prompt": "Scan enable: o que capture ainda retorna, por que ATPG ainda dirige, e como timing ainda muda de modo no Dispositivo Vivo?", "hint": "SHIFT = SE AND CLK · Dispositivo Vivo."},
+  "sf.tck": {"prompt": "JTAG TCK: o que IR/DR ainda selecionam, por que boundary ainda varre, e como debug ainda compartilha no Dispositivo Vivo?", "hint": "TAP = TCK AND TMS · Dispositivo Vivo."},
+  "sf.tdi": {"prompt": "JTAG TDI: o que TDO ainda sai, por que comprimento ainda casa, e como bypass ainda encurta no Dispositivo Vivo?", "hint": "CHAIN = TDI AND SHIFT · Dispositivo Vivo."},
+  "sf.mpw": {"prompt": "Pulso minimo: o que latch ainda falha curto, por que duty ainda acopla, e como PLL ainda garante no Dispositivo Vivo?", "hint": "OK = HIGH AND LOW · Dispositivo Vivo."},"sf.leff": {"prompt": "Esforco logico: o que inversor ainda normaliza, por que NAND ainda custa mais, e como stacks em serie ainda doem no Dispositivo Vivo?", "hint": "G = CIN AND COUT · Dispositivo Vivo."},
   "sf.geff": {"prompt": "Esforco eletrico: o que sizing ainda troca, por que fio ainda carrega, e como esforco de caminho ainda multiplica no Dispositivo Vivo?", "hint": "H = FANOUT AND SIZE · Dispositivo Vivo."},
   "sf.beff": {"prompt": "Esforco de branching: o que on-path ainda importa, por que cargas laterais ainda taxam, e como esforco de caminho ainda cresce no Dispositivo Vivo?", "hint": "B = BRANCH AND OFF · Dispositivo Vivo."},
   "sf.peff": {"prompt": "Esforco de caminho: o que branching ainda entra, por que contagem de stages ainda raiz, e como FO4 ainda estima no Dispositivo Vivo?", "hint": "F = G AND H · Dispositivo Vivo."},

@@ -4041,7 +4041,15 @@ const PT: Record<string, string> = {
   "path.mcause": "MCAUSE no Dispositivo Vivo: TRAP∧CODE. Nomeie cause latchando no trap.",  "path.misp_r": "Mispred resolve no Dispositivo Vivo: RESOLVE∧WRONG. Nomeie flush younger.",
 
   "path.leff": "Esforco logico no Dispositivo Vivo: CIN∧COUT. Nomeie topologia moldando G.",
-  "path.geff": "Esforco eletrico no Dispositivo Vivo: FANOUT∧SIZE. Nomeie fanout sobre size.",
+
+  "path.cskew": "Clock skew no Dispositivo Vivo: LAUNCH∧CAPTURE. Nomeie diferenca de borda.",
+  "path.uskew": "Useful skew no Dispositivo Vivo: LATE∧SETUP. Nomeie capture tarde ajudando setup.",
+  "path.borrow": "Time borrow no Dispositivo Vivo: TRANSP∧SLACK. Nomeie latch emprestando tempo.",
+  "path.platch": "Pulse latch no Dispositivo Vivo: PULSE∧D. Nomeie latch pulsado amostrando.",
+  "path.scen": "Scan enable no Dispositivo Vivo: SE∧CLK. Nomeie shift de scan armado.",
+  "path.tck": "JTAG TCK no Dispositivo Vivo: TCK∧TMS. Nomeie TAP avancando no TCK.",
+  "path.tdi": "JTAG TDI no Dispositivo Vivo: TDI∧SHIFT. Nomeie dados entrando na chain.",
+  "path.mpw": "Pulso minimo no Dispositivo Vivo: HIGH∧LOW. Nomeie ambas fases cumprindo largura.",  "path.geff": "Esforco eletrico no Dispositivo Vivo: FANOUT∧SIZE. Nomeie fanout sobre size.",
   "path.beff": "Esforco de branching no Dispositivo Vivo: BRANCH∧OFF. Nomeie branching fora do caminho.",
   "path.peff": "Esforco de caminho no Dispositivo Vivo: G∧H. Nomeie G vezes H virando F.",
   "path.seff": "Esforco de stage no Dispositivo Vivo: F∧N. Nomeie esforco dividido por N stages.",
