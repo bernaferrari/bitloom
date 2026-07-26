@@ -726,7 +726,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.odor": {"prompt": "OD-OR: o que pull-up ainda restaura, por que wire-OR ainda precisa de OD, e como contencao ainda dói no Dispositivo Vivo?", "hint": "BUS = A_OD OR B_OD · Dispositivo Vivo."},
+  
+  "sf.wbfill": {"prompt": "WBUF fill: o que drain ainda retira, por que full ainda trava, e como coalesce ainda mescla no Dispositivo Vivo?", "hint": "ENQ = ST AND SLOT · Dispositivo Vivo."},
+  "sf.vicb": {"prompt": "Victim: o que clean ainda descarta, por que buffer ainda segura, e como MSHR ainda espera no Dispositivo Vivo?", "hint": "WB = EVICT AND DIRTY · Dispositivo Vivo."},
+  "sf.dirinv": {"prompt": "Dir inv: o que Exclusive ainda sobe, por que ack ainda coleta, e como silent ainda cai no Dispositivo Vivo?", "hint": "INV = GETM AND SHARER · Dispositivo Vivo."},
+  "sf.mesi2": {"prompt": "MESI share: o que Modified ainda faz writeback, por que Invalid ainda refill, e como Owned ainda difere no Dispositivo Vivo?", "hint": "SHARE = HIT AND SNOOP · Dispositivo Vivo."},
+  "sf.plru2": {"prompt": "PLRU: o que arvore ainda atualiza, por que LRU ainda aproxima, e como dirty ainda faz writeback no Dispositivo Vivo?", "hint": "VICTIM = MISS AND FULL · Dispositivo Vivo."},
+  "sf.mshr2": {"prompt": "MSHR merge: o que primary ainda aloca, por que full ainda nack, e como fill ainda acorda no Dispositivo Vivo?", "hint": "MERGE = MISS AND SAME · Dispositivo Vivo."},
+  "sf.pref2": {"prompt": "Prefetch: o que confidence ainda faz gate, por que useless ainda polui, e como degree ainda multiplica no Dispositivo Vivo?", "hint": "ISSUE = STRIDE AND TRAIN · Dispositivo Vivo."},
+  "sf.tlb2": {"prompt": "TLB miss: o que PTE ainda carrega, por que fault ainda trapa, e como refill ainda instala no Dispositivo Vivo?", "hint": "WALK = LOOKUP AND MISS · Dispositivo Vivo."},"sf.odor": {"prompt": "OD-OR: o que pull-up ainda restaura, por que wire-OR ainda precisa de OD, e como contencao ainda dói no Dispositivo Vivo?", "hint": "BUS = A_OD OR B_OD · Dispositivo Vivo."},
   "sf.wand": {"prompt": "Wired-AND: o que open-collector ainda afunda, por que um low ainda vence, e como pull-up ainda fica idle no Dispositivo Vivo?", "hint": "NET = A AND B · Dispositivo Vivo."},
   "sf.pup": {"prompt": "Pull-up: o que Z ainda precisa de bias, por que weak ainda perde, e como OD ainda depende dele no Dispositivo Vivo?", "hint": "HI = FLOAT AND PU · Dispositivo Vivo."},
   "sf.pdn": {"prompt": "Pull-down: o que idle ainda precisa de ground, por que weak ainda cede, e como fail-safe ainda escolhe LO no Dispositivo Vivo?", "hint": "LO = FLOAT AND PD · Dispositivo Vivo."},

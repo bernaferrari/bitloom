@@ -1693,6 +1693,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.xdet":
     case "sf.keep2":
       return ["first_light", "both_agree"];
+
+    case "sf.wbfill":
+    case "sf.vicb":
+    case "sf.dirinv":
+    case "sf.mesi2":
+    case "sf.plru2":
+    case "sf.mshr2":
+    case "sf.pref2":
+    case "sf.tlb2":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

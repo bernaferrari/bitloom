@@ -10621,5 +10621,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.wbfill") {
+    return {
+      title: "Write-buffer free fill",
+      missionId,
+      goal: "ENQ = ST AND SLOT",
+      place: "Store enters free write-buffer slot · Living Device",
+      truth: "Drain still retires · Living Device",
+      blurb: "Law: WBUF fill — store enters free write-buffer slot on Living Device.",
+    };
+  }
+  if (missionId === "sf.vicb") {
+    return {
+      title: "Dirty victim writeback",
+      missionId,
+      goal: "WB = EVICT AND DIRTY",
+      place: "Dirty victim needs writeback · Living Device",
+      truth: "Clean still drops · Living Device",
+      blurb: "Law: Victim buffer — dirty victim needs writeback on Living Device.",
+    };
+  }
+  if (missionId === "sf.dirinv") {
+    return {
+      title: "Directory sharer invalidate",
+      missionId,
+      goal: "INV = GETM AND SHARER",
+      place: "GetM invalidates sharers · Living Device",
+      truth: "Exclusive still upgrades · Living Device",
+      blurb: "Law: Directory invalidate — GetM invalidates sharers on Living Device.",
+    };
+  }
+  if (missionId === "sf.mesi2") {
+    return {
+      title: "MESI snoop keep Shared",
+      missionId,
+      goal: "SHARE = HIT AND SNOOP",
+      place: "Snoop hit keeps Shared · Living Device",
+      truth: "Modified still writebacks · Living Device",
+      blurb: "Law: MESI share — snoop hit keeps Shared on Living Device.",
+    };
+  }
+  if (missionId === "sf.plru2") {
+    return {
+      title: "PLRU full-set victim",
+      missionId,
+      goal: "VICTIM = MISS AND FULL",
+      place: "Full set picks PLRU victim · Living Device",
+      truth: "Tree still updates · Living Device",
+      blurb: "Law: PLRU victim — full set picks PLRU victim on Living Device.",
+    };
+  }
+  if (missionId === "sf.mshr2") {
+    return {
+      title: "MSHR same-line merge",
+      missionId,
+      goal: "MERGE = MISS AND SAME",
+      place: "Same-line miss merges MSHR · Living Device",
+      truth: "Primary still allocates · Living Device",
+      blurb: "Law: MSHR merge — same-line miss merges MSHR on Living Device.",
+    };
+  }
+  if (missionId === "sf.pref2") {
+    return {
+      title: "Stride prefetch issue",
+      missionId,
+      goal: "ISSUE = STRIDE AND TRAIN",
+      place: "Trained stride issues prefetch · Living Device",
+      truth: "Confidence still gates · Living Device",
+      blurb: "Law: Prefetch issue — trained stride issues prefetch on Living Device.",
+    };
+  }
+  if (missionId === "sf.tlb2") {
+    return {
+      title: "TLB miss page walk",
+      missionId,
+      goal: "WALK = LOOKUP AND MISS",
+      place: "TLB miss starts page walk · Living Device",
+      truth: "PTE still loads · Living Device",
+      blurb: "Law: TLB miss walk — TLB miss starts page walk on Living Device.",
+    };
+  }
+
   return null;
 }

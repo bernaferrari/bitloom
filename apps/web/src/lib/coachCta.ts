@@ -1057,6 +1057,14 @@ const EN: Record<string, string> = {
   "sf.str0": "Build strong-0 over weak-1 · Living Device",
   "sf.xdet": "Build contention X detect · Living Device",
   "sf.keep2": "Build bus keeper hold · Living Device",
+  "sf.wbfill": "Build write-buffer free fill · Living Device",
+  "sf.vicb": "Build dirty victim writeback · Living Device",
+  "sf.dirinv": "Build directory sharer invalidate · Living Device",
+  "sf.mesi2": "Build MESI snoop keep Shared · Living Device",
+  "sf.plru2": "Build PLRU full-set victim · Living Device",
+  "sf.mshr2": "Build MSHR same-line merge · Living Device",
+  "sf.pref2": "Build stride prefetch issue · Living Device",
+  "sf.tlb2": "Build TLB miss page walk · Living Device",
 
 };
 
@@ -2116,6 +2124,14 @@ const PT: Record<string, string> = {
   "sf.str0": "Monte strong-0 sobre weak-1 · Dispositivo Vivo",
   "sf.xdet": "Monte detect de X por contencao · Dispositivo Vivo",
   "sf.keep2": "Monte hold de bus keeper · Dispositivo Vivo",
+  "sf.wbfill": "Monte fill livre do write-buffer · Dispositivo Vivo",
+  "sf.vicb": "Monte writeback de victim dirty · Dispositivo Vivo",
+  "sf.dirinv": "Monte invalidate de sharer no directory · Dispositivo Vivo",
+  "sf.mesi2": "Monte MESI snoop mantendo Shared · Dispositivo Vivo",
+  "sf.plru2": "Monte victim PLRU em set cheio · Dispositivo Vivo",
+  "sf.mshr2": "Monte merge same-line no MSHR · Dispositivo Vivo",
+  "sf.pref2": "Monte issue de prefetch stride · Dispositivo Vivo",
+  "sf.tlb2": "Monte page walk no TLB miss · Dispositivo Vivo",
 
 };
 
@@ -3192,6 +3208,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.str0": "Strong-0 over weak-1",
   "sf.xdet": "Contention X detect",
   "sf.keep2": "Bus keeper hold",
+  "sf.wbfill": "Write-buffer free fill",
+  "sf.vicb": "Dirty victim writeback",
+  "sf.dirinv": "Directory sharer invalidate",
+  "sf.mesi2": "MESI snoop keep Shared",
+  "sf.plru2": "PLRU full-set victim",
+  "sf.mshr2": "MSHR same-line merge",
+  "sf.pref2": "Stride prefetch issue",
+  "sf.tlb2": "TLB miss page walk",
 
 };
 
@@ -4251,6 +4275,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.str0": "Strong-0 sobre weak-1",
   "sf.xdet": "Detect de X por contencao",
   "sf.keep2": "Hold de bus keeper",
+  "sf.wbfill": "Fill livre do write-buffer",
+  "sf.vicb": "Writeback de victim dirty",
+  "sf.dirinv": "Invalidate de sharer no directory",
+  "sf.mesi2": "MESI snoop mantendo Shared",
+  "sf.plru2": "Victim PLRU em set cheio",
+  "sf.mshr2": "Merge same-line no MSHR",
+  "sf.pref2": "Issue de prefetch stride",
+  "sf.tlb2": "Page walk no TLB miss",
 
 };
 

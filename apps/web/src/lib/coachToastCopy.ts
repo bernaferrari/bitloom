@@ -1172,7 +1172,15 @@ const PT: Record<string, string> = {
   "Hi-Z disable — Z=EN_N∧DRV disabled driver floats · Living Device": "Hi-Z disable — Z=EN_N∧DRV driver desabilitado flutua · Dispositivo Vivo",
   "Strong-0 win — WIN=S0∧W1 strong-0 beats weak-1 · Living Device": "Strong-0 win — WIN=S0∧W1 strong-0 vence weak-1 · Dispositivo Vivo",
   "X detect — X=A∧B opposing drives make X · Living Device": "X detect — X=A∧B drives opostos geram X · Dispositivo Vivo",
-  "Bus keeper — KEEP=BUS∧HOLD keeper holds last level · Living Device": "Bus keeper — KEEP=BUS∧HOLD keeper segura ultimo nivel · Dispositivo Vivo"
+  "Bus keeper — KEEP=BUS∧HOLD keeper holds last level · Living Device": "Bus keeper — KEEP=BUS∧HOLD keeper segura ultimo nivel · Dispositivo Vivo",
+  "WBUF fill — ENQ=ST∧SLOT store enters free write-buffer slot · Living Device": "WBUF fill — ENQ=ST∧SLOT store entra em slot livre do write-buffer · Dispositivo Vivo",
+  "Victim buffer — WB=EVICT∧DIRTY dirty victim needs writeback · Living Device": "Victim buffer — WB=EVICT∧DIRTY victim dirty precisa de writeback · Dispositivo Vivo",
+  "Directory invalidate — INV=GETM∧SHARER GetM invalidates sharers · Living Device": "Directory invalidate — INV=GETM∧SHARER GetM invalida sharers · Dispositivo Vivo",
+  "MESI share — SHARE=HIT∧SNOOP snoop hit keeps Shared · Living Device": "MESI share — SHARE=HIT∧SNOOP snoop hit mantem Shared · Dispositivo Vivo",
+  "PLRU victim — VICTIM=MISS∧FULL full set picks PLRU victim · Living Device": "PLRU victim — VICTIM=MISS∧FULL set cheio escolhe victim PLRU · Dispositivo Vivo",
+  "MSHR merge — MERGE=MISS∧SAME same-line miss merges MSHR · Living Device": "MSHR merge — MERGE=MISS∧SAME miss same-line faz merge no MSHR · Dispositivo Vivo",
+  "Prefetch issue — ISSUE=STRIDE∧TRAIN trained stride issues prefetch · Living Device": "Prefetch issue — ISSUE=STRIDE∧TRAIN stride treinado emite prefetch · Dispositivo Vivo",
+  "TLB miss walk — WALK=LOOKUP∧MISS TLB miss starts page walk · Living Device": "TLB miss walk — WALK=LOOKUP∧MISS TLB miss inicia page walk · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

@@ -2617,7 +2617,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.odor": {
+  
+  "sf.wbfill": {
+    title: "Fill livre do write-buffer",
+    goal: "ENQ = ST AND SLOT",
+    place: "Store entra em slot livre do write-buffer · Dispositivo Vivo",
+    truth: "Drain ainda retira · Dispositivo Vivo",
+    blurb: "Lei: WBUF fill — store entra em slot livre do write-buffer no Dispositivo Vivo.",
+  },
+  "sf.vicb": {
+    title: "Writeback de victim dirty",
+    goal: "WB = EVICT AND DIRTY",
+    place: "Victim dirty precisa de writeback · Dispositivo Vivo",
+    truth: "Clean ainda descarta · Dispositivo Vivo",
+    blurb: "Lei: Victim buffer — victim dirty precisa de writeback no Dispositivo Vivo.",
+  },
+  "sf.dirinv": {
+    title: "Invalidate de sharer no directory",
+    goal: "INV = GETM AND SHARER",
+    place: "GetM invalida sharers · Dispositivo Vivo",
+    truth: "Exclusive ainda sobe · Dispositivo Vivo",
+    blurb: "Lei: Directory invalidate — GetM invalida sharers no Dispositivo Vivo.",
+  },
+  "sf.mesi2": {
+    title: "MESI snoop mantendo Shared",
+    goal: "SHARE = HIT AND SNOOP",
+    place: "Snoop hit mantem Shared · Dispositivo Vivo",
+    truth: "Modified ainda faz writeback · Dispositivo Vivo",
+    blurb: "Lei: MESI share — snoop hit mantem Shared no Dispositivo Vivo.",
+  },
+  "sf.plru2": {
+    title: "Victim PLRU em set cheio",
+    goal: "VICTIM = MISS AND FULL",
+    place: "Set cheio escolhe victim PLRU · Dispositivo Vivo",
+    truth: "Arvore ainda atualiza · Dispositivo Vivo",
+    blurb: "Lei: PLRU victim — set cheio escolhe victim PLRU no Dispositivo Vivo.",
+  },
+  "sf.mshr2": {
+    title: "Merge same-line no MSHR",
+    goal: "MERGE = MISS AND SAME",
+    place: "Miss same-line faz merge no MSHR · Dispositivo Vivo",
+    truth: "Primary ainda aloca · Dispositivo Vivo",
+    blurb: "Lei: MSHR merge — miss same-line faz merge no MSHR no Dispositivo Vivo.",
+  },
+  "sf.pref2": {
+    title: "Issue de prefetch stride",
+    goal: "ISSUE = STRIDE AND TRAIN",
+    place: "Stride treinado emite prefetch · Dispositivo Vivo",
+    truth: "Confidence ainda faz gate · Dispositivo Vivo",
+    blurb: "Lei: Prefetch issue — stride treinado emite prefetch no Dispositivo Vivo.",
+  },
+  "sf.tlb2": {
+    title: "Page walk no TLB miss",
+    goal: "WALK = LOOKUP AND MISS",
+    place: "TLB miss inicia page walk · Dispositivo Vivo",
+    truth: "PTE ainda carrega · Dispositivo Vivo",
+    blurb: "Lei: TLB miss walk — TLB miss inicia page walk no Dispositivo Vivo.",
+  },
+"sf.odor": {
     title: "Wired-OR open-drain",
     goal: "BUS = A_OD OR B_OD",
     place: "Qualquer OD puxa o bus · Dispositivo Vivo",

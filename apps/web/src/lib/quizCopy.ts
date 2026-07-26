@@ -4091,7 +4091,15 @@ const PT: Record<string, string> = {
   "path.bne2": "BNE no Dispositivo Vivo: EQ_N∧EN. Nomeie branch not-equal disparando.",
 
   "path.odor": "OD-OR no Dispositivo Vivo: A_OD∨B_OD. Nomeie qualquer OD puxando o bus.",
-  "path.wand": "Wired-AND no Dispositivo Vivo: A∧B. Nomeie net wired precisando dos dois em high.",
+
+  "path.wbfill": "WBUF fill no Dispositivo Vivo: ST∧SLOT. Nomeie store entrando em slot livre do write-buffer.",
+  "path.vicb": "Victim no Dispositivo Vivo: EVICT∧DIRTY. Nomeie victim dirty precisando de writeback.",
+  "path.dirinv": "Dir inv no Dispositivo Vivo: GETM∧SHARER. Nomeie GetM invalidando sharers.",
+  "path.mesi2": "MESI share no Dispositivo Vivo: HIT∧SNOOP. Nomeie snoop hit mantendo Shared.",
+  "path.plru2": "PLRU no Dispositivo Vivo: MISS∧FULL. Nomeie set cheio escolhendo victim PLRU.",
+  "path.mshr2": "MSHR merge no Dispositivo Vivo: MISS∧SAME. Nomeie miss same-line fazendo merge no MSHR.",
+  "path.pref2": "Prefetch no Dispositivo Vivo: STRIDE∧TRAIN. Nomeie stride treinado emitindo prefetch.",
+  "path.tlb2": "TLB miss no Dispositivo Vivo: LOOKUP∧MISS. Nomeie TLB miss iniciando page walk.",  "path.wand": "Wired-AND no Dispositivo Vivo: A∧B. Nomeie net wired precisando dos dois em high.",
   "path.pup": "Pull-up no Dispositivo Vivo: FLOAT∧PU. Nomeie pull-up elevando net flutuante.",
   "path.pdn": "Pull-down no Dispositivo Vivo: FLOAT∧PD. Nomeie pull-down afundando net flutuante.",
   "path.hiz2": "Hi-Z no Dispositivo Vivo: EN_N∧DRV. Nomeie driver desabilitado flutuando.",

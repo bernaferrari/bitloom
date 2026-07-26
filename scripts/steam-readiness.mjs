@@ -1124,6 +1124,7 @@ try {
     "apps/web/src/lib/livingMicroLsqRobBypassFlushContract.test.ts",
     "apps/web/src/lib/livingOrgBneAluTrapContract.test.ts",
     "apps/web/src/lib/livingAbsOdPullHizKeepContract.test.ts",
+    "apps/web/src/lib/livingMemWbufVicMshrTlbContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",
