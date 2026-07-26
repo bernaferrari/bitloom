@@ -8353,5 +8353,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.agea") {
+    return {
+      title: "Age-based arbiter grant",
+      missionId,
+      goal: "GNT = OLD AND REQ",
+      place: "Oldest ready wins the grant · Living Device",
+      truth: "Timestamp still ranks · Living Device",
+      blurb: "Law: Age arbiter — oldest ready wins the grant on Living Device.",
+    };
+  }
+  if (missionId === "sf.marb") {
+    return {
+      title: "Matrix arbiter cell grant",
+      missionId,
+      goal: "GNT = ROW AND COL",
+      place: "Row and column cell grants · Living Device",
+      truth: "Pairwise still stores · Living Device",
+      blurb: "Law: Matrix arbiter — row and column cell grants on Living Device.",
+    };
+  }
+  if (missionId === "sf.arbl") {
+    return {
+      title: "LRU arbiter grant",
+      missionId,
+      goal: "GNT = MRU AND REQ",
+      place: "Least-recent ready wins · Living Device",
+      truth: "Recency still tracks · Living Device",
+      blurb: "Law: LRU arbiter — least-recent ready wins on Living Device.",
+    };
+  }
+  if (missionId === "sf.credb") {
+    return {
+      title: "Credit bubble on send",
+      missionId,
+      goal: "BUB = SEND AND CRED",
+      place: "Send without credit bubbles · Living Device",
+      truth: "Count still tracks · Living Device",
+      blurb: "Law: Credit bubble — send without credit bubbles on Living Device.",
+    };
+  }
+  if (missionId === "sf.vcg") {
+    return {
+      title: "VC grant hold",
+      missionId,
+      goal: "GNT = WIN AND HOLD",
+      place: "Winner holds the channel grant · Living Device",
+      truth: "Tail still releases · Living Device",
+      blurb: "Law: VC grant — winner holds the channel grant on Living Device.",
+    };
+  }
+  if (missionId === "sf.stg") {
+    return {
+      title: "Switch traversal grant",
+      missionId,
+      goal: "ST = VA AND SA",
+      place: "VA and SA unlock traversal · Living Device",
+      truth: "Crossbar still steers · Living Device",
+      blurb: "Law: ST grant — VA and SA unlock traversal on Living Device.",
+    };
+  }
+  if (missionId === "sf.rcg") {
+    return {
+      title: "Route compute on head",
+      missionId,
+      goal: "RC = HEAD AND ROUTE",
+      place: "Head flit computes the route · Living Device",
+      truth: "Body still inherits · Living Device",
+      blurb: "Law: RC grant — head flit computes the route on Living Device.",
+    };
+  }
+  if (missionId === "sf.cutt") {
+    return {
+      title: "Cut-through body follow",
+      missionId,
+      goal: "CUT = HEAD AND BODY",
+      place: "Body follows head without store · Living Device",
+      truth: "Latency still shrinks · Living Device",
+      blurb: "Law: Cut-through — body follows head without store on Living Device.",
+    };
+  }
+
   return null;
 }

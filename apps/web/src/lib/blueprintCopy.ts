@@ -698,7 +698,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.mmie": {"prompt": "MSTATUS.MIE: o que aninhamento ainda mascara, por que MRET ainda restaura, e como WFI ainda espera no Dispositivo Vivo?", "hint": "EN = MIE AND GIE · Dispositivo Vivo."},
+  
+  "sf.agea": {"prompt": "Age arbiter: o que timestamp ainda ranqueia, por que starvation ainda morre, e como wrap ainda empata no Dispositivo Vivo?", "hint": "GNT = OLD AND REQ · Dispositivo Vivo."},
+  "sf.marb": {"prompt": "Matrix arbiter: o que pairwise ainda guarda, por que update ainda rotaciona, e como fair ainda emerge no Dispositivo Vivo?", "hint": "GNT = ROW AND COL · Dispositivo Vivo."},
+  "sf.arbl": {"prompt": "LRU arbiter: o que recency ainda rastreia, por que cache ainda rima, e como tree ainda codifica no Dispositivo Vivo?", "hint": "GNT = MRU AND REQ · Dispositivo Vivo."},
+  "sf.credb": {"prompt": "Credit bubble: o que contagem ainda rastreia, por que lossless ainda precisa, e como round-trip ainda atrasa no Dispositivo Vivo?", "hint": "BUB = SEND AND CRED · Dispositivo Vivo."},
+  "sf.vcg": {"prompt": "VC grant: o que tail ainda libera, por que head ainda trava, e como escape ainda reserva no Dispositivo Vivo?", "hint": "GNT = WIN AND HOLD · Dispositivo Vivo."},
+  "sf.stg": {"prompt": "ST grant: o que crossbar ainda direciona, por que pipeline ainda estagia, e como especulativo ainda raceia no Dispositivo Vivo?", "hint": "ST = VA AND SA · Dispositivo Vivo."},
+  "sf.rcg": {"prompt": "RC grant: o que body ainda herda, por que adaptive ainda rerroteia, e como look-ahead ainda pipelineia no Dispositivo Vivo?", "hint": "RC = HEAD AND ROUTE · Dispositivo Vivo."},
+  "sf.cutt": {"prompt": "Cut-through: o que latencia ainda encolhe, por que wormhole ainda segura, e como buffer ainda afina no Dispositivo Vivo?", "hint": "CUT = HEAD AND BODY · Dispositivo Vivo."},"sf.mmie": {"prompt": "MSTATUS.MIE: o que aninhamento ainda mascara, por que MRET ainda restaura, e como WFI ainda espera no Dispositivo Vivo?", "hint": "EN = MIE AND GIE · Dispositivo Vivo."},
   "sf.mieg": {"prompt": "MIE gate: o que MIP ainda faz latch, por que mascara ainda filtra, e como prioridade ainda ranqueia no Dispositivo Vivo?", "hint": "FIRE = PEND AND MIE · Dispositivo Vivo."},
   "sf.mepcw": {"prompt": "MEPC: o que MRET ainda retoma, por que epc ainda alinha, e como nested ainda sobrescreve no Dispositivo Vivo?", "hint": "SAVE = TRAP AND PC · Dispositivo Vivo."},
   "sf.mtvalc": {"prompt": "MTVAL: o que page fault ainda reporta, por que illegal ainda zera, e como stval ainda espelha no Dispositivo Vivo?", "hint": "CAP = FAULT AND ADDR · Dispositivo Vivo."},

@@ -1413,6 +1413,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.sfencv":
     case "sf.sv39v":
       return ["core_runner", "both_agree"];
+
+    case "sf.agea":
+    case "sf.marb":
+    case "sf.arbl":
+    case "sf.credb":
+    case "sf.vcg":
+    case "sf.stg":
+    case "sf.rcg":
+    case "sf.cutt":
+      return ["path_walker", "both_agree"];
 default:
       return [];
   }

@@ -2589,7 +2589,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.mmie": {
+  
+  "sf.agea": {
+    title: "Grant de arbitro por idade",
+    goal: "GNT = OLD AND REQ",
+    place: "Mais antigo pronto vence o grant · Dispositivo Vivo",
+    truth: "Timestamp ainda ranqueia · Dispositivo Vivo",
+    blurb: "Lei: age arbiter — mais antigo pronto vence o grant no Dispositivo Vivo.",
+  },
+  "sf.marb": {
+    title: "Grant de celula de arbitro matrix",
+    goal: "GNT = ROW AND COL",
+    place: "Celula row e column concede · Dispositivo Vivo",
+    truth: "Pairwise ainda guarda · Dispositivo Vivo",
+    blurb: "Lei: matrix arbiter — celula row e column concede no Dispositivo Vivo.",
+  },
+  "sf.arbl": {
+    title: "Grant de arbitro LRU",
+    goal: "GNT = MRU AND REQ",
+    place: "Menos recente pronto vence · Dispositivo Vivo",
+    truth: "Recency ainda rastreia · Dispositivo Vivo",
+    blurb: "Lei: LRU arbiter — menos recente pronto vence no Dispositivo Vivo.",
+  },
+  "sf.credb": {
+    title: "Bolha de credito no send",
+    goal: "BUB = SEND AND CRED",
+    place: "Send sem credito gera bolha · Dispositivo Vivo",
+    truth: "Contagem ainda rastreia · Dispositivo Vivo",
+    blurb: "Lei: credit bubble — send sem credito gera bolha no Dispositivo Vivo.",
+  },
+  "sf.vcg": {
+    title: "Hold de grant de VC",
+    goal: "GNT = WIN AND HOLD",
+    place: "Vencedor segura o grant do canal · Dispositivo Vivo",
+    truth: "Tail ainda libera · Dispositivo Vivo",
+    blurb: "Lei: VC grant — vencedor segura o grant do canal no Dispositivo Vivo.",
+  },
+  "sf.stg": {
+    title: "Grant de switch traversal",
+    goal: "ST = VA AND SA",
+    place: "VA e SA liberam traversal · Dispositivo Vivo",
+    truth: "Crossbar ainda direciona · Dispositivo Vivo",
+    blurb: "Lei: ST grant — VA e SA liberam traversal no Dispositivo Vivo.",
+  },
+  "sf.rcg": {
+    title: "Route compute no head",
+    goal: "RC = HEAD AND ROUTE",
+    place: "Head flit calcula a rota · Dispositivo Vivo",
+    truth: "Body ainda herda · Dispositivo Vivo",
+    blurb: "Lei: RC grant — head flit calcula a rota no Dispositivo Vivo.",
+  },
+  "sf.cutt": {
+    title: "Follow cut-through do body",
+    goal: "CUT = HEAD AND BODY",
+    place: "Body segue head sem store · Dispositivo Vivo",
+    truth: "Latencia ainda encolhe · Dispositivo Vivo",
+    blurb: "Lei: cut-through — body segue head sem store no Dispositivo Vivo.",
+  },
+"sf.mmie": {
     title: "Gate global MIE de MSTATUS",
     goal: "EN = MIE AND GIE",
     place: "Enable global de interrupt arma · Dispositivo Vivo",

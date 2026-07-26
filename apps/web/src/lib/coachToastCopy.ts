@@ -948,7 +948,15 @@ const PT: Record<string, string> = {
   "WFI wait — WAKE=IDLE∧IRQ IRQ wakes WFI wait · Living Device": "WFI wait — WAKE=IDLE∧IRQ IRQ acorda espera WFI · Dispositivo Vivo",
   "SRET enable — RET=SRET∧SIE SRET returns with SIE restore · Living Device": "SRET enable — RET=SRET∧SIE SRET retorna com restore de SIE · Dispositivo Vivo",
   "SFENCE.VMA — INV=FENCE∧ASID fence invalidates TLB ASID · Living Device": "SFENCE.VMA — INV=FENCE∧ASID fence invalida TLB por ASID · Dispositivo Vivo",
-  "SV39 walk — PTE=VA∧VALID valid VA walks to PTE · Living Device": "SV39 walk — PTE=VA∧VALID VA valido faz walk ate PTE · Dispositivo Vivo"
+  "SV39 walk — PTE=VA∧VALID valid VA walks to PTE · Living Device": "SV39 walk — PTE=VA∧VALID VA valido faz walk ate PTE · Dispositivo Vivo",
+  "Age arbiter — GNT=OLD∧REQ oldest ready wins · Living Device": "Age arbiter — GNT=OLD∧REQ mais antigo pronto vence · Dispositivo Vivo",
+  "Matrix arbiter — GNT=ROW∧COL matrix cell grants · Living Device": "Matrix arbiter — GNT=ROW∧COL celula matrix concede · Dispositivo Vivo",
+  "LRU arbiter — GNT=MRU∧REQ least-recent ready wins · Living Device": "LRU arbiter — GNT=MRU∧REQ menos recente pronto vence · Dispositivo Vivo",
+  "Credit bubble — BUB=SEND∧CRED send without credit bubbles · Living Device": "Credit bubble — BUB=SEND∧CRED send sem credito gera bolha · Dispositivo Vivo",
+  "VC grant hold — GNT=WIN∧HOLD winner holds VC grant · Living Device": "VC grant hold — GNT=WIN∧HOLD vencedor segura grant de VC · Dispositivo Vivo",
+  "ST grant — ST=VA∧SA switch traversal after SA · Living Device": "ST grant — ST=VA∧SA traversal apos SA · Dispositivo Vivo",
+  "RC grant — RC=HEAD∧ROUTE head flit computes route · Living Device": "RC grant — RC=HEAD∧ROUTE head flit calcula rota · Dispositivo Vivo",
+  "Cut-through — CUT=HEAD∧BODY body follows head without store · Living Device": "Cut-through — CUT=HEAD∧BODY body segue head sem store · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

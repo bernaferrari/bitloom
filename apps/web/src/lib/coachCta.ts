@@ -833,6 +833,14 @@ const EN: Record<string, string> = {
   "sf.srete": "Build SRET privilege return · Living Device",
   "sf.sfencv": "Build SFENCE.VMA TLB invalidate · Living Device",
   "sf.sv39v": "Build SV39 page-table walk · Living Device",
+  "sf.agea": "Build age-based arbiter grant · Living Device",
+  "sf.marb": "Build matrix arbiter cell grant · Living Device",
+  "sf.arbl": "Build LRU arbiter grant · Living Device",
+  "sf.credb": "Build credit bubble on send · Living Device",
+  "sf.vcg": "Build VC grant hold · Living Device",
+  "sf.stg": "Build switch traversal grant · Living Device",
+  "sf.rcg": "Build route compute on head · Living Device",
+  "sf.cutt": "Build cut-through body follow · Living Device",
 
 };
 
@@ -1668,6 +1676,14 @@ const PT: Record<string, string> = {
   "sf.srete": "Monte retorno de privilegio SRET · Dispositivo Vivo",
   "sf.sfencv": "Monte invalidate de TLB SFENCE.VMA · Dispositivo Vivo",
   "sf.sv39v": "Monte walk de page-table SV39 · Dispositivo Vivo",
+  "sf.agea": "Monte grant de arbitro por idade · Dispositivo Vivo",
+  "sf.marb": "Monte grant de celula de arbitro matrix · Dispositivo Vivo",
+  "sf.arbl": "Monte grant de arbitro LRU · Dispositivo Vivo",
+  "sf.credb": "Monte bolha de credito no send · Dispositivo Vivo",
+  "sf.vcg": "Monte hold de grant de VC · Dispositivo Vivo",
+  "sf.stg": "Monte grant de switch traversal · Dispositivo Vivo",
+  "sf.rcg": "Monte route compute no head · Dispositivo Vivo",
+  "sf.cutt": "Monte follow cut-through do body · Dispositivo Vivo",
 
 };
 
@@ -2520,6 +2536,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.srete": "SRET privilege return",
   "sf.sfencv": "SFENCE.VMA TLB invalidate",
   "sf.sv39v": "SV39 page-table walk",
+  "sf.agea": "Age-based arbiter grant",
+  "sf.marb": "Matrix arbiter cell grant",
+  "sf.arbl": "LRU arbiter grant",
+  "sf.credb": "Credit bubble on send",
+  "sf.vcg": "VC grant hold",
+  "sf.stg": "Switch traversal grant",
+  "sf.rcg": "Route compute on head",
+  "sf.cutt": "Cut-through body follow",
 
 };
 
@@ -3355,6 +3379,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.srete": "Retorno de privilegio SRET",
   "sf.sfencv": "Invalidate de TLB SFENCE.VMA",
   "sf.sv39v": "Walk de page-table SV39",
+  "sf.agea": "Grant de arbitro por idade",
+  "sf.marb": "Grant de celula de arbitro matrix",
+  "sf.arbl": "Grant de arbitro LRU",
+  "sf.credb": "Bolha de credito no send",
+  "sf.vcg": "Hold de grant de VC",
+  "sf.stg": "Grant de switch traversal",
+  "sf.rcg": "Route compute no head",
+  "sf.cutt": "Follow cut-through do body",
 
 };
 

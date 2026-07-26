@@ -7135,6 +7135,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "agea") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OLD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GNT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Age arbiter — GNT=OLD∧REQ oldest ready wins · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "marb") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ROW" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "COL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GNT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Matrix arbiter — GNT=ROW∧COL matrix cell grants · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "arbl") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MRU" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GNT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LRU arbiter — GNT=MRU∧REQ least-recent ready wins · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "credb") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SEND" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CRED" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BUB" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Credit bubble — BUB=SEND∧CRED send without credit bubbles · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vcg") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HOLD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GNT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VC grant hold — GNT=WIN∧HOLD winner holds VC grant · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stg") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VA" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SA" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ST" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ST grant — ST=VA∧SA switch traversal after SA · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rcg") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HEAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ROUTE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RC grant — RC=HEAD∧ROUTE head flit computes route · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cutt") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HEAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BODY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CUT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Cut-through — CUT=HEAD∧BODY body follows head without store · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;
