@@ -2640,7 +2640,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.beat3": {
+  
+  "sf.cla3": {
+    title: "CLA generate-or-propagate",
+    goal: "C = G OR P",
+    place: "Generate ou propagate arma carry · Dispositivo Vivo",
+    truth: "Prefix ainda paraleliza · Dispositivo Vivo",
+    blurb: "Lei: CLA carry arm — generate ou propagate arma carry no Dispositivo Vivo.",
+  },
+  "sf.rot2": {
+    title: "Rotate com shift amount",
+    goal: "OUT = IN AND SH",
+    place: "Input com shift rotaciona · Dispositivo Vivo",
+    truth: "Wrap ainda religa MSB · Dispositivo Vivo",
+    blurb: "Lei: Rotate enable — input com shift rotaciona no Dispositivo Vivo.",
+  },
+  "sf.pop3": {
+    title: "Bit enabled de popcount",
+    goal: "CNT = BIT AND EN",
+    place: "One-bits enabled contam · Dispositivo Vivo",
+    truth: "Tree ainda soma · Dispositivo Vivo",
+    blurb: "Lei: Popcount bit — one-bits enabled contam no Dispositivo Vivo.",
+  },
+  "sf.bcd2": {
+    title: "Enable de binary-to-BCD",
+    goal: "BCD = BIN AND EN",
+    place: "Binary enabled vira BCD · Dispositivo Vivo",
+    truth: "Double-dabble ainda shift · Dispositivo Vivo",
+    blurb: "Lei: BCD convert — binary enabled vira BCD no Dispositivo Vivo.",
+  },
+  "sf.crc2": {
+    title: "Step CRC poly-data",
+    goal: "CRC = DATA AND POLY",
+    place: "Data com poly atualiza CRC · Dispositivo Vivo",
+    truth: "LFSR ainda shift · Dispositivo Vivo",
+    blurb: "Lei: CRC step — data com poly atualiza CRC no Dispositivo Vivo.",
+  },
+  "sf.lut2": {
+    title: "Read de address LUT enabled",
+    goal: "DOUT = ADDR AND EN",
+    place: "Address enabled le LUT · Dispositivo Vivo",
+    truth: "Init ainda programa bits · Dispositivo Vivo",
+    blurb: "Lei: LUT read — address enabled le LUT no Dispositivo Vivo.",
+  },
+  "sf.cmp3": {
+    title: "Greater-than enabled",
+    goal: "GT = AGT AND EN",
+    place: "Greater-than enabled afirma · Dispositivo Vivo",
+    truth: "Subtract ainda assina · Dispositivo Vivo",
+    blurb: "Lei: Compare GT — greater-than enabled afirma no Dispositivo Vivo.",
+  },
+  "sf.shl2": {
+    title: "Shift left logico",
+    goal: "OUT = IN AND SH",
+    place: "Input com amount faz shift left · Dispositivo Vivo",
+    truth: "Zero ainda preenche LSB · Dispositivo Vivo",
+    blurb: "Lei: Shift left — input com amount faz shift left no Dispositivo Vivo.",
+  },
+"sf.beat3": {
     title: "Fire de beat ready-valid",
     goal: "FIRE = VALID AND READY",
     place: "Ambos high disparam beat · Dispositivo Vivo",

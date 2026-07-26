@@ -1241,6 +1241,14 @@ const EN: Record<string, string> = {
   "sf.lock3": "Build owner bus lock hold · Living Device",
   "sf.split3": "Build wide beat lane split · Living Device",
   "sf.rdy3": "Build active space ready · Living Device",
+  "sf.cla3": "Build CLA generate-or-propagate · Living Device",
+  "sf.rot2": "Build rotate with shift amount · Living Device",
+  "sf.pop3": "Build popcount enabled bit · Living Device",
+  "sf.bcd2": "Build binary-to-BCD enable · Living Device",
+  "sf.crc2": "Build CRC poly data step · Living Device",
+  "sf.lut2": "Build enabled LUT address read · Living Device",
+  "sf.cmp3": "Build enabled greater-than · Living Device",
+  "sf.shl2": "Build logical shift left · Living Device",
 
 };
 
@@ -2484,6 +2492,14 @@ const PT: Record<string, string> = {
   "sf.lock3": "Monte hold de bus lock do owner · Dispositivo Vivo",
   "sf.split3": "Monte split de lane de beat wide · Dispositivo Vivo",
   "sf.rdy3": "Monte ready de space active · Dispositivo Vivo",
+  "sf.cla3": "Monte CLA generate-or-propagate · Dispositivo Vivo",
+  "sf.rot2": "Monte rotate com shift amount · Dispositivo Vivo",
+  "sf.pop3": "Monte bit enabled de popcount · Dispositivo Vivo",
+  "sf.bcd2": "Monte enable de binary-to-BCD · Dispositivo Vivo",
+  "sf.crc2": "Monte step CRC poly-data · Dispositivo Vivo",
+  "sf.lut2": "Monte read de address LUT enabled · Dispositivo Vivo",
+  "sf.cmp3": "Monte greater-than enabled · Dispositivo Vivo",
+  "sf.shl2": "Monte shift left logico · Dispositivo Vivo",
 
 };
 
@@ -3744,6 +3760,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.lock3": "Owner bus lock hold",
   "sf.split3": "Wide beat lane split",
   "sf.rdy3": "Active space ready",
+  "sf.cla3": "CLA generate-or-propagate",
+  "sf.rot2": "Rotate with shift amount",
+  "sf.pop3": "Popcount enabled bit",
+  "sf.bcd2": "Binary-to-BCD enable",
+  "sf.crc2": "CRC poly data step",
+  "sf.lut2": "Enabled LUT address read",
+  "sf.cmp3": "Enabled greater-than",
+  "sf.shl2": "Logical shift left",
 
 };
 
@@ -4987,6 +5011,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.lock3": "Hold de bus lock do owner",
   "sf.split3": "Split de lane de beat wide",
   "sf.rdy3": "Ready de space active",
+  "sf.cla3": "CLA generate-or-propagate",
+  "sf.rot2": "Rotate com shift amount",
+  "sf.pop3": "Bit enabled de popcount",
+  "sf.bcd2": "Enable de binary-to-BCD",
+  "sf.crc2": "Step CRC poly-data",
+  "sf.lut2": "Read de address LUT enabled",
+  "sf.cmp3": "Greater-than enabled",
+  "sf.shl2": "Shift left logico",
 
 };
 

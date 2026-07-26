@@ -12084,6 +12084,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "cla3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "G" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "P" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "C" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CLA carry arm — C=G∨P generate or propagate arms carry · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rot2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OUT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Rotate enable — OUT=IN∧SH input with shift rotates · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pop3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BIT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CNT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Popcount bit — CNT=BIT∧EN enabled one-bits count · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "bcd2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BCD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BCD convert — BCD=BIN∧EN enabled binary becomes BCD · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "crc2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DATA" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "POLY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CRC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CRC step — CRC=DATA∧POLY data with poly updates CRC · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lut2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ADDR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DOUT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LUT read — DOUT=ADDR∧EN enabled address reads LUT · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cmp3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AGT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Compare GT — GT=AGT∧EN enabled greater-than asserts · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "shl2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OUT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Shift left — OUT=IN∧SH input with amount shifts left · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

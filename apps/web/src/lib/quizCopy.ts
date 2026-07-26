@@ -4143,7 +4143,11 @@ const PT: Record<string, string> = {
   "path.hold2": "Hold no Dispositivo Vivo: D∧CLK. Nomeie data segura atraves do edge de clock.",
 
   "path.noise2": "Noise margin no Dispositivo Vivo: VIN∧MARGIN. Nomeie input dentro da margin ficando safe.",
-  "path.tri2": "Tri-state no Dispositivo Vivo: EN∧D. Nomeie data habilitada dirigindo o bus.",
+
+  "path.cla3": "CLA no Dispositivo Vivo: G∨P. Nomeie generate ou propagate armando carry.",
+  "path.rot2": "Rotate no Dispositivo Vivo: IN∧SH. Nomeie input com shift rotacionando.",
+  "path.pop3": "Popcount no Dispositivo Vivo: BIT∧EN. Nomeie one-bits enabled contando.",
+  "path.lut2": "LUT no Dispositivo Vivo: ADDR∧EN. Nomeie address enabled lendo LUT.",  "path.tri2": "Tri-state no Dispositivo Vivo: EN∧D. Nomeie data habilitada dirigindo o bus.",
   "path.hyst2": "Hysteresis no Dispositivo Vivo: IN∧BAND. Nomeie input alem da banda comutando.",
   "path.schmitt2": "Schmitt no Dispositivo Vivo: SLOW∧EN. Nomeie edge lento habilitado limpando.",  "path.setup2": "Setup no Dispositivo Vivo: D∧CLK. Nomeie data estavel antes do clock.",
   "path.cdc2": "CDC no Dispositivo Vivo: SRC∧DST. Nomeie dominios async cruzando.",

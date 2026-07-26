@@ -1356,7 +1356,15 @@ const PT: Record<string, string> = {
   "VC credit go — GO=CLASS∧CRED classed credit advances VC · Living Device": "VC credit go — GO=CLASS∧CRED credit classed avanca VC · Dispositivo Vivo",
   "Bus lock hold — LOCK=OWN∧HOLD owner hold keeps lock · Living Device": "Bus lock hold — LOCK=OWN∧HOLD hold do owner mantem lock · Dispositivo Vivo",
   "Lane split — LANE=WIDE∧EN enabled wide splits lanes · Living Device": "Lane split — LANE=WIDE∧EN wide habilitado faz split de lanes · Dispositivo Vivo",
-  "Downstream ready — READY=SPACE∧ACTIVE active with space is ready · Living Device": "Downstream ready — READY=SPACE∧ACTIVE active com space e ready · Dispositivo Vivo"
+  "Downstream ready — READY=SPACE∧ACTIVE active with space is ready · Living Device": "Downstream ready — READY=SPACE∧ACTIVE active com space e ready · Dispositivo Vivo",
+  "CLA carry arm — C=G∨P generate or propagate arms carry · Living Device": "CLA carry arm — C=G∨P generate ou propagate arma carry · Dispositivo Vivo",
+  "Rotate enable — OUT=IN∧SH input with shift rotates · Living Device": "Rotate enable — OUT=IN∧SH input com shift rotaciona · Dispositivo Vivo",
+  "Popcount bit — CNT=BIT∧EN enabled one-bits count · Living Device": "Popcount bit — CNT=BIT∧EN one-bits enabled contam · Dispositivo Vivo",
+  "BCD convert — BCD=BIN∧EN enabled binary becomes BCD · Living Device": "BCD convert — BCD=BIN∧EN binary enabled vira BCD · Dispositivo Vivo",
+  "CRC step — CRC=DATA∧POLY data with poly updates CRC · Living Device": "CRC step — CRC=DATA∧POLY data com poly atualiza CRC · Dispositivo Vivo",
+  "LUT read — DOUT=ADDR∧EN enabled address reads LUT · Living Device": "LUT read — DOUT=ADDR∧EN address enabled le LUT · Dispositivo Vivo",
+  "Compare GT — GT=AGT∧EN enabled greater-than asserts · Living Device": "Compare GT — GT=AGT∧EN greater-than enabled afirma · Dispositivo Vivo",
+  "Shift left — OUT=IN∧SH input with amount shifts left · Living Device": "Shift left — OUT=IN∧SH input com amount faz shift left · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

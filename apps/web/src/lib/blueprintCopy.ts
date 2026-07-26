@@ -749,7 +749,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.beat3": {"prompt": "Beat: o que skid ainda pega stall, por que backpressure ainda derruba ready, e como credit ainda rastreia no Dispositivo Vivo?", "hint": "FIRE = VALID AND READY · Dispositivo Vivo."},
+  
+  "sf.cla3": {"prompt": "CLA: o que prefix ainda paraleliza, por que RCA ainda encadeia, e como PG ainda codifica bits no Dispositivo Vivo?", "hint": "C = G OR P · Dispositivo Vivo."},
+  "sf.rot2": {"prompt": "Rotate: o que wrap ainda religa MSB, por que barrel ainda faz mux de stages, e como left/right ainda unifica no Dispositivo Vivo?", "hint": "OUT = IN AND SH · Dispositivo Vivo."},
+  "sf.pop3": {"prompt": "Popcount: o que tree ainda soma, por que SWAR ainda paraleliza, e como parity ainda dobra no Dispositivo Vivo?", "hint": "CNT = BIT AND EN · Dispositivo Vivo."},
+  "sf.bcd2": {"prompt": "BCD: o que double-dabble ainda shift, por que digit ainda corrige +3, e como pack ainda faz nibble no Dispositivo Vivo?", "hint": "BCD = BIN AND EN · Dispositivo Vivo."},
+  "sf.crc2": {"prompt": "CRC: o que LFSR ainda shift, por que reflect ainda espelha, e como residue ainda checa no Dispositivo Vivo?", "hint": "CRC = DATA AND POLY · Dispositivo Vivo."},
+  "sf.lut2": {"prompt": "LUT: o que init ainda programa bits, por que cascade ainda alarga, e como dont-care ainda empacota no Dispositivo Vivo?", "hint": "DOUT = ADDR AND EN · Dispositivo Vivo."},
+  "sf.cmp3": {"prompt": "Compare: o que subtract ainda assina, por que cascaded ainda MSB-first, e como EQ ainda compartilha no Dispositivo Vivo?", "hint": "GT = AGT AND EN · Dispositivo Vivo."},
+  "sf.shl2": {"prompt": "Shift left: o que zero ainda preenche LSB, por que barrel ainda log stages, e como arithmetic ainda difere no Dispositivo Vivo?", "hint": "OUT = IN AND SH · Dispositivo Vivo."},"sf.beat3": {"prompt": "Beat: o que skid ainda pega stall, por que backpressure ainda derruba ready, e como credit ainda rastreia no Dispositivo Vivo?", "hint": "FIRE = VALID AND READY · Dispositivo Vivo."},
   "sf.burst3": {"prompt": "Burst: o que beat-count ainda decrementa, por que last ainda marca, e como wrap ainda endereca no Dispositivo Vivo?", "hint": "BURST = LEN AND START · Dispositivo Vivo."},
   "sf.id3": {"prompt": "ID: o que reorder ainda bufferiza, por que scoreboard ainda rastreia, e como timeout ainda libera no Dispositivo Vivo?", "hint": "MATCH = SAME AND VALID · Dispositivo Vivo."},
   "sf.cred3": {"prompt": "Credit: o que return ainda incrementa, por que zero ainda bloqueia, e como init ainda sementeia no Dispositivo Vivo?", "hint": "OK = CNT AND SEND · Dispositivo Vivo."},

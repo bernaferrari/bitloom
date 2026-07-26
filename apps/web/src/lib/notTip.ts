@@ -12484,5 +12484,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.cla3") {
+    return {
+      title: "CLA generate-or-propagate",
+      missionId,
+      goal: "C = G OR P",
+      place: "Generate or propagate arms carry · Living Device",
+      truth: "Prefix still parallelizes · Living Device",
+      blurb: "Law: CLA carry arm — generate or propagate arms carry on Living Device.",
+    };
+  }
+  if (missionId === "sf.rot2") {
+    return {
+      title: "Rotate with shift amount",
+      missionId,
+      goal: "OUT = IN AND SH",
+      place: "Input with shift rotates · Living Device",
+      truth: "Wrap still reconnects MSB · Living Device",
+      blurb: "Law: Rotate enable — input with shift rotates on Living Device.",
+    };
+  }
+  if (missionId === "sf.pop3") {
+    return {
+      title: "Popcount enabled bit",
+      missionId,
+      goal: "CNT = BIT AND EN",
+      place: "Enabled one-bits count · Living Device",
+      truth: "Tree still sums · Living Device",
+      blurb: "Law: Popcount bit — enabled one-bits count on Living Device.",
+    };
+  }
+  if (missionId === "sf.bcd2") {
+    return {
+      title: "Binary-to-BCD enable",
+      missionId,
+      goal: "BCD = BIN AND EN",
+      place: "Enabled binary becomes BCD · Living Device",
+      truth: "Double-dabble still shifts · Living Device",
+      blurb: "Law: BCD convert — enabled binary becomes BCD on Living Device.",
+    };
+  }
+  if (missionId === "sf.crc2") {
+    return {
+      title: "CRC poly data step",
+      missionId,
+      goal: "CRC = DATA AND POLY",
+      place: "Data with poly updates CRC · Living Device",
+      truth: "LFSR still shifts · Living Device",
+      blurb: "Law: CRC step — data with poly updates CRC on Living Device.",
+    };
+  }
+  if (missionId === "sf.lut2") {
+    return {
+      title: "Enabled LUT address read",
+      missionId,
+      goal: "DOUT = ADDR AND EN",
+      place: "Enabled address reads LUT · Living Device",
+      truth: "Init still programs bits · Living Device",
+      blurb: "Law: LUT read — enabled address reads LUT on Living Device.",
+    };
+  }
+  if (missionId === "sf.cmp3") {
+    return {
+      title: "Enabled greater-than",
+      missionId,
+      goal: "GT = AGT AND EN",
+      place: "Enabled greater-than asserts · Living Device",
+      truth: "Subtract still signs · Living Device",
+      blurb: "Law: Compare GT — enabled greater-than asserts on Living Device.",
+    };
+  }
+  if (missionId === "sf.shl2") {
+    return {
+      title: "Logical shift left",
+      missionId,
+      goal: "OUT = IN AND SH",
+      place: "Input with amount shifts left · Living Device",
+      truth: "Zero still fills LSB · Living Device",
+      blurb: "Law: Shift left — input with amount shifts left on Living Device.",
+    };
+  }
+
   return null;
 }
