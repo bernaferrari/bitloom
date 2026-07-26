@@ -721,7 +721,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.tsu": {"prompt": "Setup: o que caminho ainda rouba, por que skew ainda prejudica, e como useful skew ainda ajuda no Dispositivo Vivo?", "hint": "OK = D AND EARLY · Dispositivo Vivo."},
+  
+  "sf.sth": {"prompt": "South turn: o que north ainda dualiza, por que XY ainda ordena, e como wrap ainda inverte no Dispositivo Vivo?", "hint": "S = DYNEG AND ROUTE · Dispositivo Vivo."},
+  "sf.est": {"prompt": "East turn: o que west ainda dualiza, por que dimensao ainda vem primeiro, e como torus ainda faz wrap no Dispositivo Vivo?", "hint": "E = DXPOS AND ROUTE · Dispositivo Vivo."},
+  "sf.vcz": {"prompt": "VC0: o que escape ainda prefere, por que dateline ainda forca VC1, e como credito ainda limita no Dispositivo Vivo?", "hint": "VC0 = REQ AND CLASS0 · Dispositivo Vivo."},
+  "sf.vco": {"prompt": "VC1: o que dateline ainda sobe, por que escape ainda compartilha, e como deadlock ainda quebra no Dispositivo Vivo?", "hint": "VC1 = REQ AND CLASS1 · Dispositivo Vivo."},
+  "sf.cthru": {"prompt": "Cut-through: o que store-and-forward ainda espera, por que latencia ainda cai, e como bloqueio ainda arrisca no Dispositivo Vivo?", "hint": "FWD = HEAD AND FREE · Dispositivo Vivo."},
+  "sf.ageq": {"prompt": "Age queue: o que fairness ainda sobe, por que starve ainda termina, e como prio ainda sobrescreve no Dispositivo Vivo?", "hint": "FRONT = PKT AND OLD · Dispositivo Vivo."},
+  "sf.priq": {"prompt": "Prio queue: o que idade ainda apoia, por que starvation ainda precisa de age, e como QoS ainda classifica no Dispositivo Vivo?", "hint": "WIN = HI AND READY · Dispositivo Vivo."},
+  "sf.wh": {"prompt": "Wormhole: o que virtual cut-through ainda bufferiza, por que HOL ainda morde, e como tail ainda libera no Dispositivo Vivo?", "hint": "PIPE = FLIT AND HOLD · Dispositivo Vivo."},"sf.tsu": {"prompt": "Setup: o que caminho ainda rouba, por que skew ainda prejudica, e como useful skew ainda ajuda no Dispositivo Vivo?", "hint": "OK = D AND EARLY · Dispositivo Vivo."},
   "sf.thld": {"prompt": "Hold: o que caminho rapido ainda corre, por que min delay ainda preenche, e como scan ainda aperta no Dispositivo Vivo?", "hint": "OK = D AND LATE · Dispositivo Vivo."},
   "sf.tcq": {"prompt": "Clk-to-Q: o que setup ainda orca, por que contaminacao ainda e cedo, e como caminho ainda comeca no Dispositivo Vivo?", "hint": "CQ = CLK AND Q · Dispositivo Vivo."},
   "sf.jitt": {"prompt": "Jitter: o que incerteza ainda orca, por que PLL ainda filtra, e como setup ainda encolhe no Dispositivo Vivo?", "hint": "JIT = EDGE AND NOISE · Dispositivo Vivo."},

@@ -10216,5 +10216,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.sth") {
+    return {
+      title: "Negative-dy south pick",
+      missionId,
+      goal: "S = DYNEG AND ROUTE",
+      place: "Negative dy picks south · Living Device",
+      truth: "North still duals · Living Device",
+      blurb: "Law: South turn — negative dy picks south on Living Device.",
+    };
+  }
+  if (missionId === "sf.est") {
+    return {
+      title: "Positive-dx east pick",
+      missionId,
+      goal: "E = DXPOS AND ROUTE",
+      place: "Positive dx picks east · Living Device",
+      truth: "West still duals · Living Device",
+      blurb: "Law: East turn — positive dx picks east on Living Device.",
+    };
+  }
+  if (missionId === "sf.vcz") {
+    return {
+      title: "VC0 class request",
+      missionId,
+      goal: "VC0 = REQ AND CLASS0",
+      place: "Class-0 request takes VC0 · Living Device",
+      truth: "Escape still prefers · Living Device",
+      blurb: "Law: VC0 class — class-0 request takes VC0 on Living Device.",
+    };
+  }
+  if (missionId === "sf.vco") {
+    return {
+      title: "VC1 class request",
+      missionId,
+      goal: "VC1 = REQ AND CLASS1",
+      place: "Class-1 request takes VC1 · Living Device",
+      truth: "Dateline still upgrades · Living Device",
+      blurb: "Law: VC1 class — class-1 request takes VC1 on Living Device.",
+    };
+  }
+  if (missionId === "sf.cthru") {
+    return {
+      title: "Cut-through head forward",
+      missionId,
+      goal: "FWD = HEAD AND FREE",
+      place: "Head forwards before tail · Living Device",
+      truth: "Store-and-forward still waits · Living Device",
+      blurb: "Law: Cut-through — head forwards before tail on Living Device.",
+    };
+  }
+  if (missionId === "sf.ageq") {
+    return {
+      title: "Oldest packet front",
+      missionId,
+      goal: "FRONT = PKT AND OLD",
+      place: "Oldest packet to front · Living Device",
+      truth: "Fairness still rises · Living Device",
+      blurb: "Law: Age queue — oldest packet to front on Living Device.",
+    };
+  }
+  if (missionId === "sf.priq") {
+    return {
+      title: "High-prio ready win",
+      missionId,
+      goal: "WIN = HI AND READY",
+      place: "High-prio ready wins · Living Device",
+      truth: "Age still backs · Living Device",
+      blurb: "Law: Prio queue — high-prio ready wins on Living Device.",
+    };
+  }
+  if (missionId === "sf.wh") {
+    return {
+      title: "Wormhole flit pipeline",
+      missionId,
+      goal: "PIPE = FLIT AND HOLD",
+      place: "Flits pipe while path held · Living Device",
+      truth: "Virtual cut-through still buffers · Living Device",
+      blurb: "Law: Wormhole — flits pipe while path held on Living Device.",
+    };
+  }
+
   return null;
 }

@@ -9368,6 +9368,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "sth") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DYNEG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ROUTE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "S" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("South turn — S=DYNEG∧ROUTE negative dy picks south · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "est") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DXPOS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ROUTE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "E" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("East turn — E=DXPOS∧ROUTE positive dx picks east · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vcz") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLASS0" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "VC0" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VC0 class — VC0=REQ∧CLASS0 class-0 request takes VC0 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vco") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLASS1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "VC1" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VC1 class — VC1=REQ∧CLASS1 class-1 request takes VC1 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cthru") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HEAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FREE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FWD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Cut-through — FWD=HEAD∧FREE head forwards before tail · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ageq") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PKT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OLD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FRONT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Age queue — FRONT=PKT∧OLD oldest packet to front · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "priq") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HI" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "READY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WIN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Prio queue — WIN=HI∧READY high-prio ready wins · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wh") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FLIT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HOLD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PIPE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Wormhole — PIPE=FLIT∧HOLD flits pipe while path held · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

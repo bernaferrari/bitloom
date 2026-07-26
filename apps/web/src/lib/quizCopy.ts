@@ -4081,7 +4081,15 @@ const PT: Record<string, string> = {
   "path.cons": "Consensus no Dispositivo Vivo: A∧B. Nomeie termo de consenso de A e B.",
 
   "path.tsu": "Setup no Dispositivo Vivo: D∧EARLY. Nomeie D estavel cedo cumprindo setup.",
-  "path.thld": "Hold no Dispositivo Vivo: D∧LATE. Nomeie D segurando tarde apos a borda.",
+
+  "path.sth": "South turn no Dispositivo Vivo: DYNEG∧ROUTE. Nomeie dy negativo escolhendo south.",
+  "path.est": "East turn no Dispositivo Vivo: DXPOS∧ROUTE. Nomeie dx positivo escolhendo east.",
+  "path.vcz": "VC0 no Dispositivo Vivo: REQ∧CLASS0. Nomeie pedido classe-0 pegando VC0.",
+  "path.vco": "VC1 no Dispositivo Vivo: REQ∧CLASS1. Nomeie pedido classe-1 pegando VC1.",
+  "path.cthru": "Cut-through no Dispositivo Vivo: HEAD∧FREE. Nomeie head avancando antes do tail.",
+  "path.ageq": "Age queue no Dispositivo Vivo: PKT∧OLD. Nomeie pacote mais antigo indo a frente.",
+  "path.priq": "Prio queue no Dispositivo Vivo: HI∧READY. Nomeie high-prio ready vencendo.",
+  "path.wh": "Wormhole no Dispositivo Vivo: FLIT∧HOLD. Nomeie flits pipelinando com caminho segurado.",  "path.thld": "Hold no Dispositivo Vivo: D∧LATE. Nomeie D segurando tarde apos a borda.",
   "path.tcq": "Clk-to-Q no Dispositivo Vivo: CLK∧Q. Nomeie Q atualizando apos clk-to-Q.",
   "path.jitt": "Jitter no Dispositivo Vivo: EDGE∧NOISE. Nomeie ruido movendo a borda em jitter.",
   "path.cdc": "CDC no Dispositivo Vivo: SRC∧DST. Nomeie cruzar dominios precisando de sync.",

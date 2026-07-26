@@ -2612,7 +2612,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.tsu": {
+  
+  "sf.sth": {
+    title: "Pick south por dy negativo",
+    goal: "S = DYNEG AND ROUTE",
+    place: "Dy negativo escolhe south · Dispositivo Vivo",
+    truth: "North ainda dualiza · Dispositivo Vivo",
+    blurb: "Lei: South turn — dy negativo escolhe south no Dispositivo Vivo.",
+  },
+  "sf.est": {
+    title: "Pick east por dx positivo",
+    goal: "E = DXPOS AND ROUTE",
+    place: "Dx positivo escolhe east · Dispositivo Vivo",
+    truth: "West ainda dualiza · Dispositivo Vivo",
+    blurb: "Lei: East turn — dx positivo escolhe east no Dispositivo Vivo.",
+  },
+  "sf.vcz": {
+    title: "Pedido de classe VC0",
+    goal: "VC0 = REQ AND CLASS0",
+    place: "Pedido classe-0 pega VC0 · Dispositivo Vivo",
+    truth: "Escape ainda prefere · Dispositivo Vivo",
+    blurb: "Lei: VC0 class — pedido classe-0 pega VC0 no Dispositivo Vivo.",
+  },
+  "sf.vco": {
+    title: "Pedido de classe VC1",
+    goal: "VC1 = REQ AND CLASS1",
+    place: "Pedido classe-1 pega VC1 · Dispositivo Vivo",
+    truth: "Dateline ainda sobe · Dispositivo Vivo",
+    blurb: "Lei: VC1 class — pedido classe-1 pega VC1 no Dispositivo Vivo.",
+  },
+  "sf.cthru": {
+    title: "Forward de head cut-through",
+    goal: "FWD = HEAD AND FREE",
+    place: "Head avanca antes do tail · Dispositivo Vivo",
+    truth: "Store-and-forward ainda espera · Dispositivo Vivo",
+    blurb: "Lei: Cut-through — head avanca antes do tail no Dispositivo Vivo.",
+  },
+  "sf.ageq": {
+    title: "Frente do pacote mais antigo",
+    goal: "FRONT = PKT AND OLD",
+    place: "Pacote mais antigo vai a frente · Dispositivo Vivo",
+    truth: "Fairness ainda sobe · Dispositivo Vivo",
+    blurb: "Lei: Age queue — pacote mais antigo vai a frente no Dispositivo Vivo.",
+  },
+  "sf.priq": {
+    title: "Vitoria de high-prio ready",
+    goal: "WIN = HI AND READY",
+    place: "High-prio ready vence · Dispositivo Vivo",
+    truth: "Idade ainda apoia · Dispositivo Vivo",
+    blurb: "Lei: Prio queue — high-prio ready vence no Dispositivo Vivo.",
+  },
+  "sf.wh": {
+    title: "Pipeline de flit wormhole",
+    goal: "PIPE = FLIT AND HOLD",
+    place: "Flits pipelinam com caminho segurado · Dispositivo Vivo",
+    truth: "Virtual cut-through ainda bufferiza · Dispositivo Vivo",
+    blurb: "Lei: Wormhole — flits pipelinam com caminho segurado no Dispositivo Vivo.",
+  },
+"sf.tsu": {
     title: "Setup com D cedo",
     goal: "OK = D AND EARLY",
     place: "D estavel cedo cumpre setup · Dispositivo Vivo",

@@ -1017,6 +1017,14 @@ const EN: Record<string, string> = {
   "sf.pw": "Build minimum pulse width · Living Device",
   "sf.asyn": "Build async input filter clean · Living Device",
   "sf.retim": "Build retiming balance path · Living Device",
+  "sf.sth": "Build negative-dy south pick · Living Device",
+  "sf.est": "Build positive-dx east pick · Living Device",
+  "sf.vcz": "Build VC0 class request · Living Device",
+  "sf.vco": "Build VC1 class request · Living Device",
+  "sf.cthru": "Build cut-through head forward · Living Device",
+  "sf.ageq": "Build oldest packet front · Living Device",
+  "sf.priq": "Build high-prio ready win · Living Device",
+  "sf.wh": "Build wormhole flit pipeline · Living Device",
 
 };
 
@@ -2036,6 +2044,14 @@ const PT: Record<string, string> = {
   "sf.pw": "Monte largura minima de pulso · Dispositivo Vivo",
   "sf.asyn": "Monte filtro limpo de entrada async · Dispositivo Vivo",
   "sf.retim": "Monte retiming que equilibra caminho · Dispositivo Vivo",
+  "sf.sth": "Monte pick south por dy negativo · Dispositivo Vivo",
+  "sf.est": "Monte pick east por dx positivo · Dispositivo Vivo",
+  "sf.vcz": "Monte pedido de classe VC0 · Dispositivo Vivo",
+  "sf.vco": "Monte pedido de classe VC1 · Dispositivo Vivo",
+  "sf.cthru": "Monte forward de head cut-through · Dispositivo Vivo",
+  "sf.ageq": "Monte frente do pacote mais antigo · Dispositivo Vivo",
+  "sf.priq": "Monte vitoria de high-prio ready · Dispositivo Vivo",
+  "sf.wh": "Monte pipeline de flit wormhole · Dispositivo Vivo",
 
 };
 
@@ -3072,6 +3088,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.pw": "Minimum pulse width",
   "sf.asyn": "Async input filter clean",
   "sf.retim": "Retiming balance path",
+  "sf.sth": "Negative-dy south pick",
+  "sf.est": "Positive-dx east pick",
+  "sf.vcz": "VC0 class request",
+  "sf.vco": "VC1 class request",
+  "sf.cthru": "Cut-through head forward",
+  "sf.ageq": "Oldest packet front",
+  "sf.priq": "High-prio ready win",
+  "sf.wh": "Wormhole flit pipeline",
 
 };
 
@@ -4091,6 +4115,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.pw": "Largura minima de pulso",
   "sf.asyn": "Filtro limpo de entrada async",
   "sf.retim": "Retiming que equilibra caminho",
+  "sf.sth": "Pick south por dy negativo",
+  "sf.est": "Pick east por dx positivo",
+  "sf.vcz": "Pedido de classe VC0",
+  "sf.vco": "Pedido de classe VC1",
+  "sf.cthru": "Forward de head cut-through",
+  "sf.ageq": "Frente do pacote mais antigo",
+  "sf.priq": "Vitoria de high-prio ready",
+  "sf.wh": "Pipeline de flit wormhole",
 
 };
 

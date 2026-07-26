@@ -1132,7 +1132,15 @@ const PT: Record<string, string> = {
   "CDC sync — SYNC=SRC∧DST cross-domain needs sync · Living Device": "CDC sync — SYNC=SRC∧DST cruzar dominios precisa de sync · Dispositivo Vivo",
   "Pulse width — OK=PULSE∧WIDE pulse meets min width · Living Device": "Pulse width — OK=PULSE∧WIDE pulso cumpre largura minima · Dispositivo Vivo",
   "Async filter — CLEAN=ASYNC∧FILT filter cleans async · Living Device": "Async filter — CLEAN=ASYNC∧FILT filtro limpa async · Dispositivo Vivo",
-  "Retiming — BAL=LOGIC∧MOVE move regs balances path · Living Device": "Retiming — BAL=LOGIC∧MOVE mover regs equilibra o caminho · Dispositivo Vivo"
+  "Retiming — BAL=LOGIC∧MOVE move regs balances path · Living Device": "Retiming — BAL=LOGIC∧MOVE mover regs equilibra o caminho · Dispositivo Vivo",
+  "South turn — S=DYNEG∧ROUTE negative dy picks south · Living Device": "South turn — S=DYNEG∧ROUTE dy negativo escolhe south · Dispositivo Vivo",
+  "East turn — E=DXPOS∧ROUTE positive dx picks east · Living Device": "East turn — E=DXPOS∧ROUTE dx positivo escolhe east · Dispositivo Vivo",
+  "VC0 class — VC0=REQ∧CLASS0 class-0 request takes VC0 · Living Device": "VC0 class — VC0=REQ∧CLASS0 pedido classe-0 pega VC0 · Dispositivo Vivo",
+  "VC1 class — VC1=REQ∧CLASS1 class-1 request takes VC1 · Living Device": "VC1 class — VC1=REQ∧CLASS1 pedido classe-1 pega VC1 · Dispositivo Vivo",
+  "Cut-through — FWD=HEAD∧FREE head forwards before tail · Living Device": "Cut-through — FWD=HEAD∧FREE head avanca antes do tail · Dispositivo Vivo",
+  "Age queue — FRONT=PKT∧OLD oldest packet to front · Living Device": "Age queue — FRONT=PKT∧OLD pacote mais antigo vai a frente · Dispositivo Vivo",
+  "Prio queue — WIN=HI∧READY high-prio ready wins · Living Device": "Prio queue — WIN=HI∧READY high-prio ready vence · Dispositivo Vivo",
+  "Wormhole — PIPE=FLIT∧HOLD flits pipe while path held · Living Device": "Wormhole — PIPE=FLIT∧HOLD flits pipelinam com caminho segurado · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
