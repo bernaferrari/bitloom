@@ -2609,7 +2609,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.wfi": {
+  
+  "sf.llsc": {
+    title: "Par de reserva LL/SC",
+    goal: "PAIR = LR AND SC",
+    place: "Load ligado emparelha com SC · Dispositivo Vivo",
+    truth: "Monitor ainda arma · Dispositivo Vivo",
+    blurb: "Lei: LL/SC pair — load ligado emparelha com SC no Dispositivo Vivo.",
+  },
+  "sf.scfl": {
+    title: "Falha de SC com reserva perdida",
+    goal: "FAIL = SC AND LOST",
+    place: "SC falha quando reserva se perde · Dispositivo Vivo",
+    truth: "Snoop ainda limpa · Dispositivo Vivo",
+    blurb: "Lei: SC fail — SC falha quando reserva se perde no Dispositivo Vivo.",
+  },
+  "sf.amoa": {
+    title: "Update atomico AMO add",
+    goal: "SUM = AMO AND ADD",
+    place: "Add atomico atualiza memoria · Dispositivo Vivo",
+    truth: "RMW ainda trava · Dispositivo Vivo",
+    blurb: "Lei: AMO add — add atomico atualiza memoria no Dispositivo Vivo.",
+  },
+  "sf.amos": {
+    title: "Old atomico AMO swap",
+    goal: "OLD = AMO AND SWAP",
+    place: "Swap atomico devolve o old · Dispositivo Vivo",
+    truth: "Troca ainda e atomica · Dispositivo Vivo",
+    blurb: "Lei: AMO swap — swap atomico devolve o old no Dispositivo Vivo.",
+  },
+  "sf.excl": {
+    title: "Arm de monitor exclusivo LR",
+    goal: "MON = LR AND ADDR",
+    place: "LR arma monitor exclusivo · Dispositivo Vivo",
+    truth: "Tamanho ainda granula · Dispositivo Vivo",
+    blurb: "Lei: Exclusive mon — LR arma monitor exclusivo no Dispositivo Vivo.",
+  },
+  "sf.rawr": {
+    title: "Hazard read-after-write",
+    goal: "HAZ = WRITE AND READ",
+    place: "Read-after-write e hazard · Dispositivo Vivo",
+    truth: "Forward ainda ajuda · Dispositivo Vivo",
+    blurb: "Lei: RAW hazard — read-after-write e hazard no Dispositivo Vivo.",
+  },
+  "sf.warw": {
+    title: "Hazard write-after-read",
+    goal: "HAZ = READ AND WRITE",
+    place: "Write-after-read e hazard · Dispositivo Vivo",
+    truth: "Antidependencia ainda nomeia · Dispositivo Vivo",
+    blurb: "Lei: WAR hazard — write-after-read e hazard no Dispositivo Vivo.",
+  },
+  "sf.waww": {
+    title: "Hazard write-after-write",
+    goal: "HAZ = W1 AND W2",
+    place: "Write-after-write e hazard · Dispositivo Vivo",
+    truth: "Ultimo ainda vence · Dispositivo Vivo",
+    blurb: "Lei: WAW hazard — write-after-write e hazard no Dispositivo Vivo.",
+  },
+"sf.wfi": {
     title: "Wake de IRQ no WFI idle",
     goal: "WAKE = IDLE AND IRQ",
     place: "Idle espera ate IRQ acordar · Dispositivo Vivo",

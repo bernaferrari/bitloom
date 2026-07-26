@@ -9077,6 +9077,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "llsc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PAIR" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LL/SC pair — PAIR=LR∧SC linked load pairs with SC · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "scfl") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FAIL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SC fail — FAIL=SC∧LOST SC fails when reservation lost · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "amoa") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AMO" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ADD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SUM" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AMO add — SUM=AMO∧ADD atomic add updates memory · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "amos") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AMO" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SWAP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AMO swap — OLD=AMO∧SWAP atomic swap returns old · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "excl") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ADDR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MON" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Exclusive mon — MON=LR∧ADDR LR arms exclusive monitor · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rawr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WRITE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "READ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HAZ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RAW hazard — HAZ=WRITE∧READ read-after-write hazards · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "warw") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "READ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WRITE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HAZ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("WAR hazard — HAZ=READ∧WRITE write-after-read hazards · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "waww") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "W1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "W2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HAZ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("WAW hazard — HAZ=W1∧W2 write-after-write hazards · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

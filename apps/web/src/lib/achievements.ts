@@ -1613,6 +1613,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.mstat":
     case "sf.mepcr":
       return ["first_light", "both_agree"];
+
+    case "sf.llsc":
+    case "sf.scfl":
+    case "sf.amoa":
+    case "sf.amos":
+    case "sf.excl":
+    case "sf.rawr":
+    case "sf.warw":
+    case "sf.waww":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

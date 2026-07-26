@@ -993,6 +993,14 @@ const EN: Record<string, string> = {
   "sf.mtimeh": "Build mtime high-word carry · Living Device",
   "sf.mstat": "Build MSTATUS MIE take pending · Living Device",
   "sf.mepcr": "Build MEPC trap PC save · Living Device",
+  "sf.llsc": "Build LL/SC reservation pair · Living Device",
+  "sf.scfl": "Build SC reservation-lost fail · Living Device",
+  "sf.amoa": "Build AMO atomic add update · Living Device",
+  "sf.amos": "Build AMO atomic swap old · Living Device",
+  "sf.excl": "Build LR exclusive monitor arm · Living Device",
+  "sf.rawr": "Build read-after-write hazard · Living Device",
+  "sf.warw": "Build write-after-read hazard · Living Device",
+  "sf.waww": "Build write-after-write hazard · Living Device",
 
 };
 
@@ -1988,6 +1996,14 @@ const PT: Record<string, string> = {
   "sf.mtimeh": "Monte carry da palavra alta mtime · Dispositivo Vivo",
   "sf.mstat": "Monte take de pending com MIE MSTATUS · Dispositivo Vivo",
   "sf.mepcr": "Monte save de PC no MEPC em trap · Dispositivo Vivo",
+  "sf.llsc": "Monte par de reserva LL/SC · Dispositivo Vivo",
+  "sf.scfl": "Monte falha de SC com reserva perdida · Dispositivo Vivo",
+  "sf.amoa": "Monte update atomico AMO add · Dispositivo Vivo",
+  "sf.amos": "Monte old atomico AMO swap · Dispositivo Vivo",
+  "sf.excl": "Monte arm de monitor exclusivo LR · Dispositivo Vivo",
+  "sf.rawr": "Monte hazard read-after-write · Dispositivo Vivo",
+  "sf.warw": "Monte hazard write-after-read · Dispositivo Vivo",
+  "sf.waww": "Monte hazard write-after-write · Dispositivo Vivo",
 
 };
 
@@ -3000,6 +3016,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.mtimeh": "mtime high-word carry",
   "sf.mstat": "MSTATUS MIE take pending",
   "sf.mepcr": "MEPC trap PC save",
+  "sf.llsc": "LL/SC reservation pair",
+  "sf.scfl": "SC reservation-lost fail",
+  "sf.amoa": "AMO atomic add update",
+  "sf.amos": "AMO atomic swap old",
+  "sf.excl": "LR exclusive monitor arm",
+  "sf.rawr": "Read-after-write hazard",
+  "sf.warw": "Write-after-read hazard",
+  "sf.waww": "Write-after-write hazard",
 
 };
 
@@ -3995,6 +4019,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.mtimeh": "Carry da palavra alta mtime",
   "sf.mstat": "Take de pending com MIE MSTATUS",
   "sf.mepcr": "Save de PC no MEPC em trap",
+  "sf.llsc": "Par de reserva LL/SC",
+  "sf.scfl": "Falha de SC com reserva perdida",
+  "sf.amoa": "Update atomico AMO add",
+  "sf.amos": "Old atomico AMO swap",
+  "sf.excl": "Arm de monitor exclusivo LR",
+  "sf.rawr": "Hazard read-after-write",
+  "sf.warw": "Hazard write-after-read",
+  "sf.waww": "Hazard write-after-write",
 
 };
 

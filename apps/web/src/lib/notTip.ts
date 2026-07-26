@@ -9973,5 +9973,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.llsc") {
+    return {
+      title: "LL/SC reservation pair",
+      missionId,
+      goal: "PAIR = LR AND SC",
+      place: "Linked load pairs with SC · Living Device",
+      truth: "Monitor still arms · Living Device",
+      blurb: "Law: LL/SC pair — linked load pairs with SC on Living Device.",
+    };
+  }
+  if (missionId === "sf.scfl") {
+    return {
+      title: "SC reservation-lost fail",
+      missionId,
+      goal: "FAIL = SC AND LOST",
+      place: "SC fails when reservation lost · Living Device",
+      truth: "Snoop still clears · Living Device",
+      blurb: "Law: SC fail — SC fails when reservation lost on Living Device.",
+    };
+  }
+  if (missionId === "sf.amoa") {
+    return {
+      title: "AMO atomic add update",
+      missionId,
+      goal: "SUM = AMO AND ADD",
+      place: "Atomic add updates memory · Living Device",
+      truth: "RMW still locks · Living Device",
+      blurb: "Law: AMO add — atomic add updates memory on Living Device.",
+    };
+  }
+  if (missionId === "sf.amos") {
+    return {
+      title: "AMO atomic swap old",
+      missionId,
+      goal: "OLD = AMO AND SWAP",
+      place: "Atomic swap returns old · Living Device",
+      truth: "Exchange still atomic · Living Device",
+      blurb: "Law: AMO swap — atomic swap returns old on Living Device.",
+    };
+  }
+  if (missionId === "sf.excl") {
+    return {
+      title: "LR exclusive monitor arm",
+      missionId,
+      goal: "MON = LR AND ADDR",
+      place: "LR arms exclusive monitor · Living Device",
+      truth: "Size still granules · Living Device",
+      blurb: "Law: Exclusive mon — LR arms exclusive monitor on Living Device.",
+    };
+  }
+  if (missionId === "sf.rawr") {
+    return {
+      title: "Read-after-write hazard",
+      missionId,
+      goal: "HAZ = WRITE AND READ",
+      place: "Read-after-write hazards · Living Device",
+      truth: "Forward still helps · Living Device",
+      blurb: "Law: RAW hazard — read-after-write hazards on Living Device.",
+    };
+  }
+  if (missionId === "sf.warw") {
+    return {
+      title: "Write-after-read hazard",
+      missionId,
+      goal: "HAZ = READ AND WRITE",
+      place: "Write-after-read hazards · Living Device",
+      truth: "Antidependence still names · Living Device",
+      blurb: "Law: WAR hazard — write-after-read hazards on Living Device.",
+    };
+  }
+  if (missionId === "sf.waww") {
+    return {
+      title: "Write-after-write hazard",
+      missionId,
+      goal: "HAZ = W1 AND W2",
+      place: "Write-after-write hazards · Living Device",
+      truth: "Last still wins · Living Device",
+      blurb: "Law: WAW hazard — write-after-write hazards on Living Device.",
+    };
+  }
+
   return null;
 }

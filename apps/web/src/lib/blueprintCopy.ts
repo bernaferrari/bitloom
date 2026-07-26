@@ -718,7 +718,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.wfi": {"prompt": "WFI: o que energia ainda cai, por que evento ainda retoma, e como MIE global ainda filtra no Dispositivo Vivo?", "hint": "WAKE = IDLE AND IRQ · Dispositivo Vivo."},
+  
+  "sf.llsc": {"prompt": "LL/SC: o que monitor ainda arma, por que intervencao ainda falha, e como AMO ainda difere no Dispositivo Vivo?", "hint": "PAIR = LR AND SC · Dispositivo Vivo."},
+  "sf.scfl": {"prompt": "SC fail: o que snoop ainda limpa, por que sucesso ainda grava, e como retry ainda loopa no Dispositivo Vivo?", "hint": "FAIL = SC AND LOST · Dispositivo Vivo."},
+  "sf.amoa": {"prompt": "AMO add: o que RMW ainda trava, por que retorno ainda e o old, e como fence ainda ordena no Dispositivo Vivo?", "hint": "SUM = AMO AND ADD · Dispositivo Vivo."},
+  "sf.amos": {"prompt": "AMO swap: o que troca ainda e atomica, por que lock ainda libera, e como LL/SC ainda emula no Dispositivo Vivo?", "hint": "OLD = AMO AND SWAP · Dispositivo Vivo."},
+  "sf.excl": {"prompt": "Exclusive mon: o que tamanho ainda granula, por que clear ainda no store, e como SC ainda checa no Dispositivo Vivo?", "hint": "MON = LR AND ADDR · Dispositivo Vivo."},
+  "sf.rawr": {"prompt": "RAW: o que forward ainda ajuda, por que fence ainda ordena, e como scoreboard ainda trava no Dispositivo Vivo?", "hint": "HAZ = WRITE AND READ · Dispositivo Vivo."},
+  "sf.warw": {"prompt": "WAR: o que antidependencia ainda nomeia, por que rename ainda mata, e como store ainda espera no Dispositivo Vivo?", "hint": "HAZ = READ AND WRITE · Dispositivo Vivo."},
+  "sf.waww": {"prompt": "WAW: o que dependencia de saida ainda nomeia, por que ultimo ainda vence, e como merge ainda colapsa no Dispositivo Vivo?", "hint": "HAZ = W1 AND W2 · Dispositivo Vivo."},"sf.wfi": {"prompt": "WFI: o que energia ainda cai, por que evento ainda retoma, e como MIE global ainda filtra no Dispositivo Vivo?", "hint": "WAKE = IDLE AND IRQ · Dispositivo Vivo."},
   "sf.vmf": {"prompt": "VM fence: o que TLB ainda faz flush, por que SATP ainda ordena, e como SFENCE ainda escopa no Dispositivo Vivo?", "hint": "SYNC = FENCE AND VM · Dispositivo Vivo."},
   "sf.pmpx": {"prompt": "PMP exec: o que fault ainda trapa, por que bit X ainda filtra, e como M-mode ainda contorna no Dispositivo Vivo?", "hint": "OK = FETCH AND XOK · Dispositivo Vivo."},
   "sf.pmpc": {"prompt": "PMP cfg: o que unlock ainda precisa de reset, por que TOR ainda emparelha, e como prioridade ainda classifica no Dispositivo Vivo?", "hint": "HOLD = CFG AND LOCK · Dispositivo Vivo."},

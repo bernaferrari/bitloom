@@ -1108,7 +1108,15 @@ const PT: Record<string, string> = {
   "HENVCFG — APPLY=HENV∧V HENVCFG applies in V-mode · Living Device": "HENVCFG — APPLY=HENV∧V HENVCFG aplica em V-mode · Dispositivo Vivo",
   "mtimeh — HIGH=LOW∧CARRY low wrap advances high · Living Device": "mtimeh — HIGH=LOW∧CARRY wrap do low avanca high · Dispositivo Vivo",
   "MSTATUS MIE — TAKE=MIE∧PEND global MIE takes pending · Living Device": "MSTATUS MIE — TAKE=MIE∧PEND MIE global toma pending · Dispositivo Vivo",
-  "MEPC save — SAVE=TRAP∧PC trap saves PC to mepc · Living Device": "MEPC save — SAVE=TRAP∧PC trap salva PC em mepc · Dispositivo Vivo"
+  "MEPC save — SAVE=TRAP∧PC trap saves PC to mepc · Living Device": "MEPC save — SAVE=TRAP∧PC trap salva PC em mepc · Dispositivo Vivo",
+  "LL/SC pair — PAIR=LR∧SC linked load pairs with SC · Living Device": "LL/SC pair — PAIR=LR∧SC load ligado emparelha com SC · Dispositivo Vivo",
+  "SC fail — FAIL=SC∧LOST SC fails when reservation lost · Living Device": "SC fail — FAIL=SC∧LOST SC falha quando reserva se perde · Dispositivo Vivo",
+  "AMO add — SUM=AMO∧ADD atomic add updates memory · Living Device": "AMO add — SUM=AMO∧ADD add atomico atualiza memoria · Dispositivo Vivo",
+  "AMO swap — OLD=AMO∧SWAP atomic swap returns old · Living Device": "AMO swap — OLD=AMO∧SWAP swap atomico devolve o old · Dispositivo Vivo",
+  "Exclusive mon — MON=LR∧ADDR LR arms exclusive monitor · Living Device": "Exclusive mon — MON=LR∧ADDR LR arma monitor exclusivo · Dispositivo Vivo",
+  "RAW hazard — HAZ=WRITE∧READ read-after-write hazards · Living Device": "RAW hazard — HAZ=WRITE∧READ read-after-write e hazard · Dispositivo Vivo",
+  "WAR hazard — HAZ=READ∧WRITE write-after-read hazards · Living Device": "WAR hazard — HAZ=READ∧WRITE write-after-read e hazard · Dispositivo Vivo",
+  "WAW hazard — HAZ=W1∧W2 write-after-write hazards · Living Device": "WAW hazard — HAZ=W1∧W2 write-after-write e hazard · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
