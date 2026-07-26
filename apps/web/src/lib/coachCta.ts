@@ -1105,6 +1105,14 @@ const EN: Record<string, string> = {
   "sf.way2": "Build free-way miss alloc · Living Device",
   "sf.inv2": "Build hit-line invalidate · Living Device",
   "sf.clean2": "Build clean victim drop · Living Device",
+  "sf.slack2": "Build positive timing slack · Living Device",
+  "sf.skew2": "Build clock edge skew · Living Device",
+  "sf.mtbf2": "Build metastability resolve · Living Device",
+  "sf.sync2": "Build async-to-clock sample · Living Device",
+  "sf.latch2": "Build level-sensitive latch · Living Device",
+  "sf.recov2": "Build async clear recovery · Living Device",
+  "sf.duty2": "Build clock duty balance · Living Device",
+  "sf.glitch2": "Build wide-pulse glitch pass · Living Device",
 
 };
 
@@ -2212,6 +2220,14 @@ const PT: Record<string, string> = {
   "sf.way2": "Monte alloc de way livre no miss · Dispositivo Vivo",
   "sf.inv2": "Monte invalidate de line hit · Dispositivo Vivo",
   "sf.clean2": "Monte drop de victim clean · Dispositivo Vivo",
+  "sf.slack2": "Monte slack de timing positivo · Dispositivo Vivo",
+  "sf.skew2": "Monte skew de edge de clock · Dispositivo Vivo",
+  "sf.mtbf2": "Monte resolve de metastabilidade · Dispositivo Vivo",
+  "sf.sync2": "Monte sample async-to-clock · Dispositivo Vivo",
+  "sf.latch2": "Monte latch level-sensitive · Dispositivo Vivo",
+  "sf.recov2": "Monte recovery de clear async · Dispositivo Vivo",
+  "sf.duty2": "Monte balance de duty de clock · Dispositivo Vivo",
+  "sf.glitch2": "Monte pass de glitch wide-pulse · Dispositivo Vivo",
 
 };
 
@@ -3336,6 +3352,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.way2": "Free-way miss alloc",
   "sf.inv2": "Hit-line invalidate",
   "sf.clean2": "Clean victim drop",
+  "sf.slack2": "Positive timing slack",
+  "sf.skew2": "Clock edge skew",
+  "sf.mtbf2": "Metastability resolve",
+  "sf.sync2": "Async-to-clock sample",
+  "sf.latch2": "Level-sensitive latch",
+  "sf.recov2": "Async clear recovery",
+  "sf.duty2": "Clock duty balance",
+  "sf.glitch2": "Wide-pulse glitch pass",
 
 };
 
@@ -4443,6 +4467,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.way2": "Alloc de way livre no miss",
   "sf.inv2": "Invalidate de line hit",
   "sf.clean2": "Drop de victim clean",
+  "sf.slack2": "Slack de timing positivo",
+  "sf.skew2": "Skew de edge de clock",
+  "sf.mtbf2": "Resolve de metastabilidade",
+  "sf.sync2": "Sample async-to-clock",
+  "sf.latch2": "Latch level-sensitive",
+  "sf.recov2": "Recovery de clear async",
+  "sf.duty2": "Balance de duty de clock",
+  "sf.glitch2": "Pass de glitch wide-pulse",
 
 };
 

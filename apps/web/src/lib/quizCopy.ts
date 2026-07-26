@@ -4095,7 +4095,15 @@ const PT: Record<string, string> = {
   "path.wbfill": "WBUF fill no Dispositivo Vivo: ST∧SLOT. Nomeie store entrando em slot livre do write-buffer.",
 
   "path.waw2": "WAW no Dispositivo Vivo: W1∧W2. Nomeie dois writes same-addr ordenando.",
-  "path.war2": "WAR no Dispositivo Vivo: RD∧WR. Nomeie read completando antes do write.",
+
+  "path.slack2": "Slack no Dispositivo Vivo: REQ∧ARR. Nomeie required encontrando arrival.",
+  "path.skew2": "Skew no Dispositivo Vivo: CLKA∧CLKB. Nomeie duas edges diferindo no tempo.",
+  "path.mtbf2": "MTBF no Dispositivo Vivo: META∧RES. Nomeie metastabilidade resolvendo a tempo.",
+  "path.sync2": "Sync no Dispositivo Vivo: ASYNC∧CLK. Nomeie async amostrando no clock.",
+  "path.latch2": "Latch no Dispositivo Vivo: D∧EN. Nomeie transparente com enable high.",
+  "path.recov2": "Recovery no Dispositivo Vivo: CLR∧CLK. Nomeie clear async encontrando recovery.",
+  "path.duty2": "Duty no Dispositivo Vivo: HI∧LO. Nomeie fases high e low equilibrando.",
+  "path.glitch2": "Glitch no Dispositivo Vivo: PULSE∧WIDE. Nomeie pulse largo sobrevivendo ao filtro.",  "path.war2": "WAR no Dispositivo Vivo: RD∧WR. Nomeie read completando antes do write.",
   "path.snoop2": "Snoop no Dispositivo Vivo: BUS∧HIT. Nomeie snoop hit dirigindo response no bus.",
   "path.incl3": "Inclusive no Dispositivo Vivo: L1∧L2. Nomeie hit L1 exigindo L2 presente.",
   "path.owner2": "Owner no Dispositivo Vivo: DIRTY∧SHARE. Nomeie sharer dirty sendo owner.",

@@ -1130,6 +1130,7 @@ try {
     "apps/web/src/lib/livingOrgBgeCsrrFenceContract.test.ts",
     "apps/web/src/lib/livingIcRetryNackRouteTokenContract.test.ts",
     "apps/web/src/lib/livingMemWawSnoopOwnerWayContract.test.ts",
+    "apps/web/src/lib/livingSeqSlackSkewMtbfLatchContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

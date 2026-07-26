@@ -10435,6 +10435,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "slack2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ARR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Timing slack — OK=REQ∧ARR required meets arrival · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "skew2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CLKA" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLKB" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SKEW" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Clock skew — SKEW=CLKA∧CLKB two edges differ in time · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mtbf2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "META" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RES" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SAFE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MTBF resolve — SAFE=META∧RES metastability resolves in time · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sync2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ASYNC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SYNC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Domain sync — SYNC=ASYNC∧CLK async samples into clock · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "latch2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "D" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Q" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Level latch — Q=D∧EN transparent when enable high · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "recov2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CLR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Recovery time — OK=CLR∧CLK async clear meets recovery · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "duty2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HI" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LO" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BAL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Duty balance — BAL=HI∧LO high and low phases balance · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "glitch2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PULSE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WIDE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PASS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Glitch filter — PASS=PULSE∧WIDE wide pulse survives filter · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

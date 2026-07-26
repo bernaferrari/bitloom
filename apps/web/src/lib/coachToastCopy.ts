@@ -1220,7 +1220,15 @@ const PT: Record<string, string> = {
   "MOESI owner — OWN=DIRTY∧SHARE dirty sharer is owner · Living Device": "MOESI owner — OWN=DIRTY∧SHARE sharer dirty e owner · Dispositivo Vivo",
   "Way alloc — ALLOC=MISS∧FREE miss fills free way · Living Device": "Way alloc — ALLOC=MISS∧FREE miss preenche way livre · Dispositivo Vivo",
   "Line invalidate — INV=CMD∧HIT invalidate cmd clears hit line · Living Device": "Line invalidate — INV=CMD∧HIT cmd invalidate limpa line hit · Dispositivo Vivo",
-  "Clean drop — DROP=EVICT∧CLEAN clean victim drops without WB · Living Device": "Clean drop — DROP=EVICT∧CLEAN victim clean dropa sem WB · Dispositivo Vivo"
+  "Clean drop — DROP=EVICT∧CLEAN clean victim drops without WB · Living Device": "Clean drop — DROP=EVICT∧CLEAN victim clean dropa sem WB · Dispositivo Vivo",
+  "Timing slack — OK=REQ∧ARR required meets arrival · Living Device": "Timing slack — OK=REQ∧ARR required encontra arrival · Dispositivo Vivo",
+  "Clock skew — SKEW=CLKA∧CLKB two edges differ in time · Living Device": "Clock skew — SKEW=CLKA∧CLKB duas edges diferem no tempo · Dispositivo Vivo",
+  "MTBF resolve — SAFE=META∧RES metastability resolves in time · Living Device": "MTBF resolve — SAFE=META∧RES metastabilidade resolve a tempo · Dispositivo Vivo",
+  "Domain sync — SYNC=ASYNC∧CLK async samples into clock · Living Device": "Domain sync — SYNC=ASYNC∧CLK async amostra no clock · Dispositivo Vivo",
+  "Level latch — Q=D∧EN transparent when enable high · Living Device": "Level latch — Q=D∧EN transparente com enable high · Dispositivo Vivo",
+  "Recovery time — OK=CLR∧CLK async clear meets recovery · Living Device": "Recovery time — OK=CLR∧CLK clear async encontra recovery · Dispositivo Vivo",
+  "Duty balance — BAL=HI∧LO high and low phases balance · Living Device": "Duty balance — BAL=HI∧LO fases high e low equilibram · Dispositivo Vivo",
+  "Glitch filter — PASS=PULSE∧WIDE wide pulse survives filter · Living Device": "Glitch filter — PASS=PULSE∧WIDE pulse largo sobrevive ao filtro · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

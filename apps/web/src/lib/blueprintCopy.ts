@@ -732,7 +732,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.waw2": {"prompt": "WAW: o que store-buffer ainda mescla, por que younger ainda espera, e como commit ainda serializa no Dispositivo Vivo?", "hint": "HAZ = W1 AND W2 · Dispositivo Vivo."},
+  
+  "sf.slack2": {"prompt": "Slack: o que path ainda domina, por que setup ainda liga, e como margin ainda erode no Dispositivo Vivo?", "hint": "OK = REQ AND ARR · Dispositivo Vivo."},
+  "sf.skew2": {"prompt": "Skew: o que useful ainda rouba, por que hold ainda dói, e como tree ainda equilibra no Dispositivo Vivo?", "hint": "SKEW = CLKA AND CLKB · Dispositivo Vivo."},
+  "sf.mtbf2": {"prompt": "MTBF: o que tau ainda decai, por que dual-FF ainda multiplica, e como async ainda ameaça no Dispositivo Vivo?", "hint": "SAFE = META AND RES · Dispositivo Vivo."},
+  "sf.sync2": {"prompt": "Sync: o que two-FF ainda encadeia, por que gray ainda cruza, e como pulse ainda estica no Dispositivo Vivo?", "hint": "SYNC = ASYNC AND CLK · Dispositivo Vivo."},
+  "sf.latch2": {"prompt": "Latch: o que edge-FF ainda difere, por que time-borrow ainda ajuda, e como hold ainda aperta no Dispositivo Vivo?", "hint": "Q = D AND EN · Dispositivo Vivo."},
+  "sf.recov2": {"prompt": "Recovery: o que removal ainda espelha, por que async ainda corre, e como sync-reset ainda evita no Dispositivo Vivo?", "hint": "OK = CLR AND CLK · Dispositivo Vivo."},
+  "sf.duty2": {"prompt": "Duty: o que PLL ainda corrige, por que pulse ainda encolhe, e como latch ainda empresta no Dispositivo Vivo?", "hint": "BAL = HI AND LO · Dispositivo Vivo."},
+  "sf.glitch2": {"prompt": "Glitch: o que narrow ainda morre, por que RC ainda integra, e como digital ainda amostra no Dispositivo Vivo?", "hint": "PASS = PULSE AND WIDE · Dispositivo Vivo."},"sf.waw2": {"prompt": "WAW: o que store-buffer ainda mescla, por que younger ainda espera, e como commit ainda serializa no Dispositivo Vivo?", "hint": "HAZ = W1 AND W2 · Dispositivo Vivo."},
   "sf.war2": {"prompt": "WAR: o que bypass ainda alimenta, por que rename ainda dissolve, e como scoreboard ainda segura no Dispositivo Vivo?", "hint": "HAZ = RD AND WR · Dispositivo Vivo."},
   "sf.snoop2": {"prompt": "Snoop: o que Modified ainda faz writeback, por que Shared ainda afirma HIT, e como directory ainda rastreia no Dispositivo Vivo?", "hint": "RESP = BUS AND HIT · Dispositivo Vivo."},
   "sf.incl3": {"prompt": "Inclusive: o que back-invalidate ainda purga, por que exclusive ainda difere, e como snoop ainda filtra no Dispositivo Vivo?", "hint": "OK = L1 AND L2 · Dispositivo Vivo."},

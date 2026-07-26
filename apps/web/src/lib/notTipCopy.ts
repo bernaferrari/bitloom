@@ -2623,7 +2623,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.waw2": {
+  
+  "sf.slack2": {
+    title: "Slack de timing positivo",
+    goal: "OK = REQ AND ARR",
+    place: "Required encontra arrival · Dispositivo Vivo",
+    truth: "Path ainda domina · Dispositivo Vivo",
+    blurb: "Lei: Timing slack — required encontra arrival no Dispositivo Vivo.",
+  },
+  "sf.skew2": {
+    title: "Skew de edge de clock",
+    goal: "SKEW = CLKA AND CLKB",
+    place: "Duas edges diferem no tempo · Dispositivo Vivo",
+    truth: "Useful ainda rouba · Dispositivo Vivo",
+    blurb: "Lei: Clock skew — duas edges diferem no tempo no Dispositivo Vivo.",
+  },
+  "sf.mtbf2": {
+    title: "Resolve de metastabilidade",
+    goal: "SAFE = META AND RES",
+    place: "Metastabilidade resolve a tempo · Dispositivo Vivo",
+    truth: "Tau ainda decai · Dispositivo Vivo",
+    blurb: "Lei: MTBF resolve — metastabilidade resolve a tempo no Dispositivo Vivo.",
+  },
+  "sf.sync2": {
+    title: "Sample async-to-clock",
+    goal: "SYNC = ASYNC AND CLK",
+    place: "Async amostra no clock · Dispositivo Vivo",
+    truth: "Two-FF ainda encadeia · Dispositivo Vivo",
+    blurb: "Lei: Domain sync — async amostra no clock no Dispositivo Vivo.",
+  },
+  "sf.latch2": {
+    title: "Latch level-sensitive",
+    goal: "Q = D AND EN",
+    place: "Transparente com enable high · Dispositivo Vivo",
+    truth: "Edge-FF ainda difere · Dispositivo Vivo",
+    blurb: "Lei: Level latch — transparente com enable high no Dispositivo Vivo.",
+  },
+  "sf.recov2": {
+    title: "Recovery de clear async",
+    goal: "OK = CLR AND CLK",
+    place: "Clear async encontra recovery · Dispositivo Vivo",
+    truth: "Removal ainda espelha · Dispositivo Vivo",
+    blurb: "Lei: Recovery time — clear async encontra recovery no Dispositivo Vivo.",
+  },
+  "sf.duty2": {
+    title: "Balance de duty de clock",
+    goal: "BAL = HI AND LO",
+    place: "Fases high e low equilibram · Dispositivo Vivo",
+    truth: "PLL ainda corrige · Dispositivo Vivo",
+    blurb: "Lei: Duty balance — fases high e low equilibram no Dispositivo Vivo.",
+  },
+  "sf.glitch2": {
+    title: "Pass de glitch wide-pulse",
+    goal: "PASS = PULSE AND WIDE",
+    place: "Pulse largo sobrevive ao filtro · Dispositivo Vivo",
+    truth: "Narrow ainda morre · Dispositivo Vivo",
+    blurb: "Lei: Glitch filter — pulse largo sobrevive ao filtro no Dispositivo Vivo.",
+  },
+"sf.waw2": {
     title: "Order WAW same-addr",
     goal: "HAZ = W1 AND W2",
     place: "Dois writes same-addr ordenam · Dispositivo Vivo",

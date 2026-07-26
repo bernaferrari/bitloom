@@ -11107,5 +11107,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.slack2") {
+    return {
+      title: "Positive timing slack",
+      missionId,
+      goal: "OK = REQ AND ARR",
+      place: "Required meets arrival · Living Device",
+      truth: "Path still dominates · Living Device",
+      blurb: "Law: Timing slack — required meets arrival on Living Device.",
+    };
+  }
+  if (missionId === "sf.skew2") {
+    return {
+      title: "Clock edge skew",
+      missionId,
+      goal: "SKEW = CLKA AND CLKB",
+      place: "Two edges differ in time · Living Device",
+      truth: "Useful still steals · Living Device",
+      blurb: "Law: Clock skew — two edges differ in time on Living Device.",
+    };
+  }
+  if (missionId === "sf.mtbf2") {
+    return {
+      title: "Metastability resolve",
+      missionId,
+      goal: "SAFE = META AND RES",
+      place: "Metastability resolves in time · Living Device",
+      truth: "Tau still decays · Living Device",
+      blurb: "Law: MTBF resolve — metastability resolves in time on Living Device.",
+    };
+  }
+  if (missionId === "sf.sync2") {
+    return {
+      title: "Async-to-clock sample",
+      missionId,
+      goal: "SYNC = ASYNC AND CLK",
+      place: "Async samples into clock · Living Device",
+      truth: "Two-FF still chains · Living Device",
+      blurb: "Law: Domain sync — async samples into clock on Living Device.",
+    };
+  }
+  if (missionId === "sf.latch2") {
+    return {
+      title: "Level-sensitive latch",
+      missionId,
+      goal: "Q = D AND EN",
+      place: "Transparent when enable high · Living Device",
+      truth: "Edge-FF still differs · Living Device",
+      blurb: "Law: Level latch — transparent when enable high on Living Device.",
+    };
+  }
+  if (missionId === "sf.recov2") {
+    return {
+      title: "Async clear recovery",
+      missionId,
+      goal: "OK = CLR AND CLK",
+      place: "Async clear meets recovery · Living Device",
+      truth: "Removal still mirrors · Living Device",
+      blurb: "Law: Recovery time — async clear meets recovery on Living Device.",
+    };
+  }
+  if (missionId === "sf.duty2") {
+    return {
+      title: "Clock duty balance",
+      missionId,
+      goal: "BAL = HI AND LO",
+      place: "High and low phases balance · Living Device",
+      truth: "PLL still corrects · Living Device",
+      blurb: "Law: Duty balance — high and low phases balance on Living Device.",
+    };
+  }
+  if (missionId === "sf.glitch2") {
+    return {
+      title: "Wide-pulse glitch pass",
+      missionId,
+      goal: "PASS = PULSE AND WIDE",
+      place: "Wide pulse survives filter · Living Device",
+      truth: "Narrow still dies · Living Device",
+      blurb: "Law: Glitch filter — wide pulse survives filter on Living Device.",
+    };
+  }
+
   return null;
 }
