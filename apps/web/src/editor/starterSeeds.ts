@@ -10726,6 +10726,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "dmorg2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A_N" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B_N" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("De Morgan — Y=A_N∨B_N NOT(A∧B) equals A'∨B' · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "absorp2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Absorption — Y=A A∨(A∧B) collapses to A · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "idem2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "A2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Idempotent — Y=A∧A2 A∧A equals A · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ident2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ONE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Identity — Y=A∧ONE A∧1 equals A · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "annul2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ZERO" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Annihilator — Y=A∧ZERO A∧0 equals 0 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dist2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Distributive — Y=A∧B factor form shares A · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "compl2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "A_N" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ONE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Complement — ONE=A∨A_N A∨A' equals 1 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "xorid2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ZERO" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("XOR identity — Y=A⊕ZERO A⊕0 equals A · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

@@ -11350,5 +11350,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.dmorg2") {
+    return {
+      title: "De Morgan NAND dual",
+      missionId,
+      goal: "Y = A_N OR B_N",
+      place: "NOT(A∧B) equals A'∨B' · Living Device",
+      truth: "Bubble still pushes · Living Device",
+      blurb: "Law: De Morgan — NOT(A∧B) equals A'∨B' on Living Device.",
+    };
+  }
+  if (missionId === "sf.absorp2") {
+    return {
+      title: "Absorption collapse",
+      missionId,
+      goal: "Y follows A",
+      place: "A∨(A∧B) collapses to A · Living Device",
+      truth: "Cover still drops · Living Device",
+      blurb: "Law: Absorption — A∨(A∧B) collapses to A on Living Device.",
+    };
+  }
+  if (missionId === "sf.idem2") {
+    return {
+      title: "Idempotent AND",
+      missionId,
+      goal: "Y = A AND A2",
+      place: "A∧A equals A · Living Device",
+      truth: "Duplicate still vanishes · Living Device",
+      blurb: "Law: Idempotent — A∧A equals A on Living Device.",
+    };
+  }
+  if (missionId === "sf.ident2") {
+    return {
+      title: "AND identity one",
+      missionId,
+      goal: "Y = A AND ONE",
+      place: "A∧1 equals A · Living Device",
+      truth: "1 still passes · Living Device",
+      blurb: "Law: Identity — A∧1 equals A on Living Device.",
+    };
+  }
+  if (missionId === "sf.annul2") {
+    return {
+      title: "AND annihilator zero",
+      missionId,
+      goal: "Y = A AND ZERO",
+      place: "A∧0 equals 0 · Living Device",
+      truth: "0 still forces · Living Device",
+      blurb: "Law: Annihilator — A∧0 equals 0 on Living Device.",
+    };
+  }
+  if (missionId === "sf.dist2") {
+    return {
+      title: "Distributive factor",
+      missionId,
+      goal: "Y = A AND B",
+      place: "Factor form shares A · Living Device",
+      truth: "Factor still pulls · Living Device",
+      blurb: "Law: Distributive — factor form shares A on Living Device.",
+    };
+  }
+  if (missionId === "sf.compl2") {
+    return {
+      title: "Complement to one",
+      missionId,
+      goal: "ONE = A OR A_N",
+      place: "A∨A' equals 1 · Living Device",
+      truth: "Pair still covers · Living Device",
+      blurb: "Law: Complement — A∨A' equals 1 on Living Device.",
+    };
+  }
+  if (missionId === "sf.xorid2") {
+    return {
+      title: "XOR identity zero",
+      missionId,
+      goal: "Y = A XOR ZERO",
+      place: "A⊕0 equals A · Living Device",
+      truth: "0 still passes · Living Device",
+      blurb: "Law: XOR identity — A⊕0 equals A on Living Device.",
+    };
+  }
+
   return null;
 }

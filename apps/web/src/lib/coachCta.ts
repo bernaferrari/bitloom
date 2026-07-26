@@ -1129,6 +1129,14 @@ const EN: Record<string, string> = {
   "sf.lb2": "Build LB byte load enable · Living Device",
   "sf.sw2": "Build SW word store enable · Living Device",
   "sf.ebreak2": "Build EBREAK breakpoint trap · Living Device",
+  "sf.dmorg2": "Build De Morgan NAND dual · Living Device",
+  "sf.absorp2": "Build absorption collapse · Living Device",
+  "sf.idem2": "Build idempotent AND · Living Device",
+  "sf.ident2": "Build AND identity one · Living Device",
+  "sf.annul2": "Build AND annihilator zero · Living Device",
+  "sf.dist2": "Build distributive factor · Living Device",
+  "sf.compl2": "Build complement to one · Living Device",
+  "sf.xorid2": "Build XOR identity zero · Living Device",
 
 };
 
@@ -2260,6 +2268,14 @@ const PT: Record<string, string> = {
   "sf.lb2": "Monte enable de load byte LB · Dispositivo Vivo",
   "sf.sw2": "Monte enable de store word SW · Dispositivo Vivo",
   "sf.ebreak2": "Monte trap breakpoint EBREAK · Dispositivo Vivo",
+  "sf.dmorg2": "Monte dual NAND De Morgan · Dispositivo Vivo",
+  "sf.absorp2": "Monte colapso de absorption · Dispositivo Vivo",
+  "sf.idem2": "Monte AND idempotent · Dispositivo Vivo",
+  "sf.ident2": "Monte identity AND one · Dispositivo Vivo",
+  "sf.annul2": "Monte annihilator AND zero · Dispositivo Vivo",
+  "sf.dist2": "Monte fator distributivo · Dispositivo Vivo",
+  "sf.compl2": "Monte complemento para one · Dispositivo Vivo",
+  "sf.xorid2": "Monte identity XOR zero · Dispositivo Vivo",
 
 };
 
@@ -3408,6 +3424,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.lb2": "LB byte load enable",
   "sf.sw2": "SW word store enable",
   "sf.ebreak2": "EBREAK breakpoint trap",
+  "sf.dmorg2": "De Morgan NAND dual",
+  "sf.absorp2": "Absorption collapse",
+  "sf.idem2": "Idempotent AND",
+  "sf.ident2": "AND identity one",
+  "sf.annul2": "AND annihilator zero",
+  "sf.dist2": "Distributive factor",
+  "sf.compl2": "Complement to one",
+  "sf.xorid2": "XOR identity zero",
 
 };
 
@@ -4539,6 +4563,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.lb2": "Enable de load byte LB",
   "sf.sw2": "Enable de store word SW",
   "sf.ebreak2": "Trap breakpoint EBREAK",
+  "sf.dmorg2": "Dual NAND De Morgan",
+  "sf.absorp2": "Colapso de absorption",
+  "sf.idem2": "AND idempotent",
+  "sf.ident2": "Identity AND one",
+  "sf.annul2": "Annihilator AND zero",
+  "sf.dist2": "Fator distributivo",
+  "sf.compl2": "Complemento para one",
+  "sf.xorid2": "Identity XOR zero",
 
 };
 

@@ -735,7 +735,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.xori2": {"prompt": "XORI: o que invert ainda alterna, por que mask ainda seleciona, e como I-type ainda decodifica no Dispositivo Vivo?", "hint": "XOR = RS1 XOR IMM · Dispositivo Vivo."},
+  
+  "sf.dmorg2": {"prompt": "De Morgan: o que bubble ainda empurra, por que NAND ainda dualiza, e como push ainda flipa ops no Dispositivo Vivo?", "hint": "Y = A_N OR B_N · Dispositivo Vivo."},
+  "sf.absorp2": {"prompt": "Absorption: o que cover ainda cai, por que prime ainda guarda, e como consensus ainda difere no Dispositivo Vivo?", "hint": "Y follows A · Dispositivo Vivo."},
+  "sf.idem2": {"prompt": "Idempotent: o que duplicate ainda some, por que OR ainda casa, e como cover ainda afina no Dispositivo Vivo?", "hint": "Y = A AND A2 · Dispositivo Vivo."},
+  "sf.ident2": {"prompt": "Identity: o que 1 ainda passa, por que 0 ainda mata, e como buffer ainda equals no Dispositivo Vivo?", "hint": "Y = A AND ONE · Dispositivo Vivo."},
+  "sf.annul2": {"prompt": "Annihilator: o que 0 ainda forca, por que OR-1 ainda levanta, e como stuck-at ainda modela no Dispositivo Vivo?", "hint": "Y = A AND ZERO · Dispositivo Vivo."},
+  "sf.dist2": {"prompt": "Distributive: o que fator ainda puxa, por que expand ainda cresce, e como multi-level ainda economiza no Dispositivo Vivo?", "hint": "Y = A AND B · Dispositivo Vivo."},
+  "sf.compl2": {"prompt": "Complement: o que par ainda cobre, por que AND-0 ainda anula, e como exclusive ainda particiona no Dispositivo Vivo?", "hint": "ONE = A OR A_N · Dispositivo Vivo."},
+  "sf.xorid2": {"prompt": "XOR id: o que 0 ainda passa, por que 1 ainda inverte, e como parity ainda encadeia no Dispositivo Vivo?", "hint": "Y = A XOR ZERO · Dispositivo Vivo."},"sf.xori2": {"prompt": "XORI: o que invert ainda alterna, por que mask ainda seleciona, e como I-type ainda decodifica no Dispositivo Vivo?", "hint": "XOR = RS1 XOR IMM · Dispositivo Vivo."},
   "sf.slli2": {"prompt": "SLLI: o que zero ainda preenche low, por que barrel ainda empilha, e como shamt ainda limita no Dispositivo Vivo?", "hint": "OUT = RS1 AND SH · Dispositivo Vivo."},
   "sf.srli2": {"prompt": "SRLI: o que zero ainda preenche high, por que SRA ainda difere, e como unsigned ainda limpa no Dispositivo Vivo?", "hint": "OUT = RS1 AND SH · Dispositivo Vivo."},
   "sf.lui2": {"prompt": "LUI: o que low ainda zera, por que AUIPC ainda soma PC, e como link ainda difere no Dispositivo Vivo?", "hint": "HI = IMM AND EN · Dispositivo Vivo."},

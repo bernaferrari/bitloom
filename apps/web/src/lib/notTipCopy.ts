@@ -2626,7 +2626,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.xori2": {
+  
+  "sf.dmorg2": {
+    title: "Dual NAND De Morgan",
+    goal: "Y = A_N OR B_N",
+    place: "NOT(A∧B) equals A'∨B' · Dispositivo Vivo",
+    truth: "Bubble ainda empurra · Dispositivo Vivo",
+    blurb: "Lei: De Morgan — NOT(A∧B) equals A'∨B' no Dispositivo Vivo.",
+  },
+  "sf.absorp2": {
+    title: "Colapso de absorption",
+    goal: "Y follows A",
+    place: "A∨(A∧B) colapsa para A · Dispositivo Vivo",
+    truth: "Cover ainda cai · Dispositivo Vivo",
+    blurb: "Lei: Absorption — A∨(A∧B) colapsa para A no Dispositivo Vivo.",
+  },
+  "sf.idem2": {
+    title: "AND idempotent",
+    goal: "Y = A AND A2",
+    place: "A∧A equals A · Dispositivo Vivo",
+    truth: "Duplicate ainda some · Dispositivo Vivo",
+    blurb: "Lei: Idempotent — A∧A equals A no Dispositivo Vivo.",
+  },
+  "sf.ident2": {
+    title: "Identity AND one",
+    goal: "Y = A AND ONE",
+    place: "A∧1 equals A · Dispositivo Vivo",
+    truth: "1 ainda passa · Dispositivo Vivo",
+    blurb: "Lei: Identity — A∧1 equals A no Dispositivo Vivo.",
+  },
+  "sf.annul2": {
+    title: "Annihilator AND zero",
+    goal: "Y = A AND ZERO",
+    place: "A∧0 equals 0 · Dispositivo Vivo",
+    truth: "0 ainda forca · Dispositivo Vivo",
+    blurb: "Lei: Annihilator — A∧0 equals 0 no Dispositivo Vivo.",
+  },
+  "sf.dist2": {
+    title: "Fator distributivo",
+    goal: "Y = A AND B",
+    place: "Forma fator compartilha A · Dispositivo Vivo",
+    truth: "Fator ainda puxa · Dispositivo Vivo",
+    blurb: "Lei: Distributive — forma fator compartilha A no Dispositivo Vivo.",
+  },
+  "sf.compl2": {
+    title: "Complemento para one",
+    goal: "ONE = A OR A_N",
+    place: "A∨A' equals 1 · Dispositivo Vivo",
+    truth: "Par ainda cobre · Dispositivo Vivo",
+    blurb: "Lei: Complement — A∨A' equals 1 no Dispositivo Vivo.",
+  },
+  "sf.xorid2": {
+    title: "Identity XOR zero",
+    goal: "Y = A XOR ZERO",
+    place: "A⊕0 equals A · Dispositivo Vivo",
+    truth: "0 ainda passa · Dispositivo Vivo",
+    blurb: "Lei: XOR identity — A⊕0 equals A no Dispositivo Vivo.",
+  },
+"sf.xori2": {
     title: "Flip immediate XORI",
     goal: "XOR = RS1 XOR IMM",
     place: "XOR immediate flipa bits · Dispositivo Vivo",

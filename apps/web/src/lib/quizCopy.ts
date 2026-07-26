@@ -4096,6 +4096,14 @@ const PT: Record<string, string> = {
 
   "path.waw2": "WAW no Dispositivo Vivo: W1∧W2. Nomeie dois writes same-addr ordenando.",
 
+  "path.dmorg2": "De Morgan no Dispositivo Vivo: A_N∨B_N. Nomeie NOT(A∧B) equals A'∨B'.",
+  "path.absorp2": "Absorption no Dispositivo Vivo: Y follows A. Nomeie A∨(A∧B) colapsando para A.",
+  "path.idem2": "Idempotent no Dispositivo Vivo: A∧A2. Nomeie A∧A equals A.",
+  "path.ident2": "Identity no Dispositivo Vivo: A∧ONE. Nomeie A∧1 equals A.",
+  "path.annul2": "Annihilator no Dispositivo Vivo: A∧ZERO. Nomeie A∧0 equals 0.",
+  "path.dist2": "Distributive no Dispositivo Vivo: A∧B. Nomeie forma fator compartilhando A.",
+  "path.compl2": "Complement no Dispositivo Vivo: A∨A_N. Nomeie A∨A' equals 1.",
+  "path.xorid2": "XOR id no Dispositivo Vivo: A⊕ZERO. Nomeie A⊕0 equals A.",
   "path.slack2": "Slack no Dispositivo Vivo: REQ∧ARR. Nomeie required encontrando arrival.",
   "path.skew2": "Skew no Dispositivo Vivo: CLKA∧CLKB. Nomeie duas edges diferindo no tempo.",
   "path.mtbf2": "MTBF no Dispositivo Vivo: META∧RES. Nomeie metastabilidade resolvendo a tempo.",

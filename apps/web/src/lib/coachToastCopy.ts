@@ -1244,7 +1244,15 @@ const PT: Record<string, string> = {
   "JALR target — TGT=BASE∧IMM base+imm forms jump target · Living Device": "JALR target — TGT=BASE∧IMM base+imm forma target de jump · Dispositivo Vivo",
   "LB load — BYTE=MEM∧EN enabled load takes low byte · Living Device": "LB load — BYTE=MEM∧EN load enabled toma low byte · Dispositivo Vivo",
   "SW store — STORE=DATA∧WE write-enable stores word · Living Device": "SW store — STORE=DATA∧WE write-enable armazena word · Dispositivo Vivo",
-  "EBREAK trap — TRAP=OPC∧EN breakpoint opcode takes trap · Living Device": "EBREAK trap — TRAP=OPC∧EN opcode breakpoint toma trap · Dispositivo Vivo"
+  "EBREAK trap — TRAP=OPC∧EN breakpoint opcode takes trap · Living Device": "EBREAK trap — TRAP=OPC∧EN opcode breakpoint toma trap · Dispositivo Vivo",
+  "De Morgan — Y=A_N∨B_N NOT(A∧B) equals A'∨B' · Living Device": "De Morgan — Y=A_N∨B_N NOT(A∧B) equals A'∨B' · Dispositivo Vivo",
+  "Absorption — Y=A A∨(A∧B) collapses to A · Living Device": "Absorption — Y=A A∨(A∧B) colapsa para A · Dispositivo Vivo",
+  "Idempotent — Y=A∧A2 A∧A equals A · Living Device": "Idempotent — Y=A∧A2 A∧A equals A · Dispositivo Vivo",
+  "Identity — Y=A∧ONE A∧1 equals A · Living Device": "Identity — Y=A∧ONE A∧1 equals A · Dispositivo Vivo",
+  "Annihilator — Y=A∧ZERO A∧0 equals 0 · Living Device": "Annihilator — Y=A∧ZERO A∧0 equals 0 · Dispositivo Vivo",
+  "Distributive — Y=A∧B factor form shares A · Living Device": "Distributive — Y=A∧B forma fator compartilha A · Dispositivo Vivo",
+  "Complement — ONE=A∨A_N A∨A' equals 1 · Living Device": "Complement — ONE=A∨A_N A∨A' equals 1 · Dispositivo Vivo",
+  "XOR identity — Y=A⊕ZERO A⊕0 equals A · Living Device": "XOR identity — Y=A⊕ZERO A⊕0 equals A · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

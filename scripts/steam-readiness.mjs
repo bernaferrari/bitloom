@@ -1133,6 +1133,7 @@ try {
     "apps/web/src/lib/livingSeqSlackSkewMtbfLatchContract.test.ts",
     "apps/web/src/lib/livingIcBurstIdLockFanContract.test.ts",
     "apps/web/src/lib/livingOrgXoriJalrLbEbreakContract.test.ts",
+    "apps/web/src/lib/livingBoolDmorgAbsorpLawsContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",
