@@ -8515,5 +8515,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.qosw") {
+    return {
+      title: "QoS weighted class grant",
+      missionId,
+      goal: "GNT = WGT AND REQ",
+      place: "Weighted class wins its share · Living Device",
+      truth: "Deficit still tracks · Living Device",
+      blurb: "Law: QoS weight — weighted class wins its share on Living Device.",
+    };
+  }
+  if (missionId === "sf.pinv") {
+    return {
+      title: "Priority inversion block",
+      missionId,
+      goal: "BLOCK = LOW AND HOLD",
+      place: "Low holder blocks high · Living Device",
+      truth: "Inheritance still lifts · Living Device",
+      blurb: "Law: Priority invert — low holder blocks high on Living Device.",
+    };
+  }
+  if (missionId === "sf.dimo") {
+    return {
+      title: "Dimension-order X-then-Y",
+      missionId,
+      goal: "TURN = XDONE AND YNEED",
+      place: "Finish X before Y turn · Living Device",
+      truth: "Deadlock still breaks · Living Device",
+      blurb: "Law: Dim-order — finish X before Y turn on Living Device.",
+    };
+  }
+  if (missionId === "sf.xyyx") {
+    return {
+      title: "XY-YX dual DOR classes",
+      missionId,
+      goal: "OK = XY OR YX",
+      place: "Dual DOR classes avoid deadlock · Living Device",
+      truth: "VC still separates · Living Device",
+      blurb: "Law: XY-YX — dual DOR classes avoid deadlock on Living Device.",
+    };
+  }
+  if (missionId === "sf.looka") {
+    return {
+      title: "Look-ahead next hop",
+      missionId,
+      goal: "LA = NEXT AND HEAD",
+      place: "Next hop known at head · Living Device",
+      truth: "Pipeline still hides · Living Device",
+      blurb: "Law: Look-ahead — next hop known at head on Living Device.",
+    };
+  }
+  if (missionId === "sf.specsa") {
+    return {
+      title: "Speculative SA with VA",
+      missionId,
+      goal: "SA = SPEC AND VA",
+      place: "Speculative SA races VA · Living Device",
+      truth: "Kill still recovers · Living Device",
+      blurb: "Law: Spec SA — speculative SA races VA on Living Device.",
+    };
+  }
+  if (missionId === "sf.tokb") {
+    return {
+      title: "Token-bucket packet admit",
+      missionId,
+      goal: "SEND = TOKEN AND PKT",
+      place: "Token admits the packet · Living Device",
+      truth: "Rate still shapes · Living Device",
+      blurb: "Law: Token bucket — token admits the packet on Living Device.",
+    };
+  }
+  if (missionId === "sf.mcast") {
+    return {
+      title: "Multicast root fanout",
+      missionId,
+      goal: "FAN = ROOT AND MASK",
+      place: "Root fans to the mask set · Living Device",
+      truth: "Tree still replicates · Living Device",
+      blurb: "Law: Multicast — root fans to the mask set on Living Device.",
+    };
+  }
+
   return null;
 }

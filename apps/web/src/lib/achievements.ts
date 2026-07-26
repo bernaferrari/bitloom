@@ -1433,6 +1433,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.mshrc":
     case "sf.dirf":
       return ["layer_walker", "both_agree"];
+
+    case "sf.qosw":
+    case "sf.pinv":
+    case "sf.dimo":
+    case "sf.xyyx":
+    case "sf.looka":
+    case "sf.specsa":
+    case "sf.tokb":
+    case "sf.mcast":
+      return ["path_walker", "both_agree"];
 default:
       return [];
   }

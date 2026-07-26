@@ -849,6 +849,14 @@ const EN: Record<string, string> = {
   "sf.fb": "Build fill buffer line hold · Living Device",
   "sf.mshrc": "Build MSHR same-line coalesce · Living Device",
   "sf.dirf": "Build directory owner data forward · Living Device",
+  "sf.qosw": "Build QoS weighted class grant · Living Device",
+  "sf.pinv": "Build priority inversion block · Living Device",
+  "sf.dimo": "Build dimension-order X-then-Y · Living Device",
+  "sf.xyyx": "Build XY-YX dual DOR classes · Living Device",
+  "sf.looka": "Build look-ahead next hop · Living Device",
+  "sf.specsa": "Build speculative SA with VA · Living Device",
+  "sf.tokb": "Build token-bucket packet admit · Living Device",
+  "sf.mcast": "Build multicast root fanout · Living Device",
 
 };
 
@@ -1700,6 +1708,14 @@ const PT: Record<string, string> = {
   "sf.fb": "Monte hold de linha no fill buffer · Dispositivo Vivo",
   "sf.mshrc": "Monte coalesce MSHR da mesma linha · Dispositivo Vivo",
   "sf.dirf": "Monte forward de dados do owner no directory · Dispositivo Vivo",
+  "sf.qosw": "Monte grant de classe QoS com peso · Dispositivo Vivo",
+  "sf.pinv": "Monte bloqueio de inversao de prioridade · Dispositivo Vivo",
+  "sf.dimo": "Monte ordem dimensional X-depois-Y · Dispositivo Vivo",
+  "sf.xyyx": "Monte classes DOR dual XY-YX · Dispositivo Vivo",
+  "sf.looka": "Monte look-ahead do proximo hop · Dispositivo Vivo",
+  "sf.specsa": "Monte SA especulativo com VA · Dispositivo Vivo",
+  "sf.tokb": "Monte admit de pacote token-bucket · Dispositivo Vivo",
+  "sf.mcast": "Monte fanout multicast na raiz · Dispositivo Vivo",
 
 };
 
@@ -2568,6 +2584,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.fb": "Fill buffer line hold",
   "sf.mshrc": "MSHR same-line coalesce",
   "sf.dirf": "Directory owner data forward",
+  "sf.qosw": "QoS weighted class grant",
+  "sf.pinv": "Priority inversion block",
+  "sf.dimo": "Dimension-order X-then-Y",
+  "sf.xyyx": "XY-YX dual DOR classes",
+  "sf.looka": "Look-ahead next hop",
+  "sf.specsa": "Speculative SA with VA",
+  "sf.tokb": "Token-bucket packet admit",
+  "sf.mcast": "Multicast root fanout",
 
 };
 
@@ -3419,6 +3443,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.fb": "Hold de linha no fill buffer",
   "sf.mshrc": "Coalesce MSHR da mesma linha",
   "sf.dirf": "Forward de dados do owner no directory",
+  "sf.qosw": "Grant de classe QoS com peso",
+  "sf.pinv": "Bloqueio de inversao de prioridade",
+  "sf.dimo": "Ordem dimensional X-depois-Y",
+  "sf.xyyx": "Classes DOR dual XY-YX",
+  "sf.looka": "Look-ahead do proximo hop",
+  "sf.specsa": "SA especulativo com VA",
+  "sf.tokb": "Admit de pacote token-bucket",
+  "sf.mcast": "Fanout multicast na raiz",
 
 };
 

@@ -2591,7 +2591,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.strp": {
+  
+  "sf.qosw": {
+    title: "Grant de classe QoS com peso",
+    goal: "GNT = WGT AND REQ",
+    place: "Classe com peso ganha sua fatia · Dispositivo Vivo",
+    truth: "Deficit ainda rastreia · Dispositivo Vivo",
+    blurb: "Lei: QoS weight — classe com peso ganha sua fatia no Dispositivo Vivo.",
+  },
+  "sf.pinv": {
+    title: "Bloqueio de inversao de prioridade",
+    goal: "BLOCK = LOW AND HOLD",
+    place: "Holder low bloqueia high · Dispositivo Vivo",
+    truth: "Inheritance ainda eleva · Dispositivo Vivo",
+    blurb: "Lei: priority invert — holder low bloqueia high no Dispositivo Vivo.",
+  },
+  "sf.dimo": {
+    title: "Ordem dimensional X-depois-Y",
+    goal: "TURN = XDONE AND YNEED",
+    place: "Termina X antes da virada Y · Dispositivo Vivo",
+    truth: "Deadlock ainda quebra · Dispositivo Vivo",
+    blurb: "Lei: dim-order — termina X antes da virada Y no Dispositivo Vivo.",
+  },
+  "sf.xyyx": {
+    title: "Classes DOR dual XY-YX",
+    goal: "OK = XY OR YX",
+    place: "Classes DOR dual evitam deadlock · Dispositivo Vivo",
+    truth: "VC ainda separa · Dispositivo Vivo",
+    blurb: "Lei: XY-YX — classes DOR dual evitam deadlock no Dispositivo Vivo.",
+  },
+  "sf.looka": {
+    title: "Look-ahead do proximo hop",
+    goal: "LA = NEXT AND HEAD",
+    place: "Proximo hop ja conhecido no head · Dispositivo Vivo",
+    truth: "Pipeline ainda esconde · Dispositivo Vivo",
+    blurb: "Lei: look-ahead — proximo hop ja conhecido no head no Dispositivo Vivo.",
+  },
+  "sf.specsa": {
+    title: "SA especulativo com VA",
+    goal: "SA = SPEC AND VA",
+    place: "SA especulativo corre com VA · Dispositivo Vivo",
+    truth: "Kill ainda recupera · Dispositivo Vivo",
+    blurb: "Lei: spec SA — SA especulativo corre com VA no Dispositivo Vivo.",
+  },
+  "sf.tokb": {
+    title: "Admit de pacote token-bucket",
+    goal: "SEND = TOKEN AND PKT",
+    place: "Token admite o pacote · Dispositivo Vivo",
+    truth: "Taxa ainda molda · Dispositivo Vivo",
+    blurb: "Lei: token bucket — token admite o pacote no Dispositivo Vivo.",
+  },
+  "sf.mcast": {
+    title: "Fanout multicast na raiz",
+    goal: "FAN = ROOT AND MASK",
+    place: "Raiz espalha para o conjunto mask · Dispositivo Vivo",
+    truth: "Arvore ainda replica · Dispositivo Vivo",
+    blurb: "Lei: multicast — raiz espalha para o conjunto mask no Dispositivo Vivo.",
+  },
+"sf.strp": {
     title: "Prefetch de stride da proxima linha",
     goal: "PREF = STRIDE AND HIT",
     place: "Stride estavel prefetche a proxima · Dispositivo Vivo",

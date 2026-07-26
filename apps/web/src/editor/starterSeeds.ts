@@ -7329,6 +7329,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "qosw") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WGT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GNT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("QoS weight — GNT=WGT∧REQ weighted class wins share · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pinv") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LOW" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HOLD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BLOCK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Priority invert — BLOCK=LOW∧HOLD low holder blocks high · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dimo") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "XDONE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "YNEED" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TURN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Dim-order — TURN=XDONE∧YNEED finish X before Y turn · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "xyyx") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "XY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "YX" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("XY-YX — OK=XY∨YX dual DOR classes avoid deadlock · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "looka") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NEXT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HEAD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LA" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Look-ahead — LA=NEXT∧HEAD next hop known at head · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "specsa") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SPEC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VA" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SA" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Spec SA — SA=SPEC∧VA speculative SA races VA · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tokb") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TOKEN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PKT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SEND" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Token bucket — SEND=TOKEN∧PKT token admits packet · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mcast") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ROOT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MASK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FAN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Multicast — FAN=ROOT∧MASK root fans to mask set · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

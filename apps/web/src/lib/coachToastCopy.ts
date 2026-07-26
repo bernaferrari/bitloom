@@ -964,7 +964,15 @@ const PT: Record<string, string> = {
   "Way predict — HIT=PRED∧TAG predicted way tag hits · Living Device": "Way predict — HIT=PRED∧TAG tag da way prevista acerta · Dispositivo Vivo",
   "Fill buffer — HOLD=MISS∧LINE miss holds fill line · Living Device": "Fill buffer — HOLD=MISS∧LINE miss segura linha de fill · Dispositivo Vivo",
   "MSHR coalesce — JOIN=MISS∧SAME same-line miss joins MSHR · Living Device": "MSHR coalesce — JOIN=MISS∧SAME miss da mesma linha entra no MSHR · Dispositivo Vivo",
-  "Directory forward — FWD=REQ∧OWNER owner forwards data · Living Device": "Directory forward — FWD=REQ∧OWNER owner encaminha dados · Dispositivo Vivo"
+  "Directory forward — FWD=REQ∧OWNER owner forwards data · Living Device": "Directory forward — FWD=REQ∧OWNER owner encaminha dados · Dispositivo Vivo",
+  "QoS weight — GNT=WGT∧REQ weighted class wins share · Living Device": "QoS weight — GNT=WGT∧REQ classe com peso ganha fatia · Dispositivo Vivo",
+  "Priority invert — BLOCK=LOW∧HOLD low holder blocks high · Living Device": "Priority invert — BLOCK=LOW∧HOLD holder low bloqueia high · Dispositivo Vivo",
+  "Dim-order — TURN=XDONE∧YNEED finish X before Y turn · Living Device": "Dim-order — TURN=XDONE∧YNEED termina X antes da virada Y · Dispositivo Vivo",
+  "XY-YX — OK=XY∨YX dual DOR classes avoid deadlock · Living Device": "XY-YX — OK=XY∨YX classes DOR dual evitam deadlock · Dispositivo Vivo",
+  "Look-ahead — LA=NEXT∧HEAD next hop known at head · Living Device": "Look-ahead — LA=NEXT∧HEAD proximo hop conhecido no head · Dispositivo Vivo",
+  "Spec SA — SA=SPEC∧VA speculative SA races VA · Living Device": "Spec SA — SA=SPEC∧VA SA especulativo corre com VA · Dispositivo Vivo",
+  "Token bucket — SEND=TOKEN∧PKT token admits packet · Living Device": "Token bucket — SEND=TOKEN∧PKT token admite pacote · Dispositivo Vivo",
+  "Multicast — FAN=ROOT∧MASK root fans to mask set · Living Device": "Multicast — FAN=ROOT∧MASK raiz espalha para mask · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

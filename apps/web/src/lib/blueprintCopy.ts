@@ -700,7 +700,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.strp": {"prompt": "Stride pref: o que distancia ainda treina, por que thrash ainda dói, e como confianca ainda filtra no Dispositivo Vivo?", "hint": "PREF = STRIDE AND HIT · Dispositivo Vivo."},
+  
+  "sf.qosw": {"prompt": "QoS weight: o que deficit ainda rastreia, por que low ainda starva, e como classe ainda isola no Dispositivo Vivo?", "hint": "GNT = WGT AND REQ · Dispositivo Vivo."},
+  "sf.pinv": {"prompt": "Priority invert: o que inheritance ainda eleva, por que ceiling ainda limita, e como deadlock ainda se forma no Dispositivo Vivo?", "hint": "BLOCK = LOW AND HOLD · Dispositivo Vivo."},
+  "sf.dimo": {"prompt": "Dim-order: o que deadlock ainda quebra, por que adaptividade ainda limita, e como mesh ainda alinha no Dispositivo Vivo?", "hint": "TURN = XDONE AND YNEED · Dispositivo Vivo."},
+  "sf.xyyx": {"prompt": "XY-YX: o que VC ainda separa, por que adaptive ainda escolhe, e como escape ainda emparelha no Dispositivo Vivo?", "hint": "OK = XY OR YX · Dispositivo Vivo."},
+  "sf.looka": {"prompt": "Look-ahead: o que pipeline ainda esconde, por que body ainda herda, e como adaptive ainda atualiza no Dispositivo Vivo?", "hint": "LA = NEXT AND HEAD · Dispositivo Vivo."},
+  "sf.specsa": {"prompt": "Spec SA: o que kill ainda recupera, por que critical ainda encurta, e como energia ainda queima no Dispositivo Vivo?", "hint": "SA = SPEC AND VA · Dispositivo Vivo."},
+  "sf.tokb": {"prompt": "Token bucket: o que taxa ainda molda, por que burst ainda permite, e como drop ainda policia no Dispositivo Vivo?", "hint": "SEND = TOKEN AND PKT · Dispositivo Vivo."},
+  "sf.mcast": {"prompt": "Multicast: o que arvore ainda replica, por que prune ainda corta, e como ACK ainda coleta no Dispositivo Vivo?", "hint": "FAN = ROOT AND MASK · Dispositivo Vivo."},"sf.strp": {"prompt": "Stride pref: o que distancia ainda treina, por que thrash ainda dói, e como confianca ainda filtra no Dispositivo Vivo?", "hint": "PREF = STRIDE AND HIT · Dispositivo Vivo."},
   "sf.sbuf": {"prompt": "Stream buffer: o que profundidade ainda esconde, por que random ainda desperdiça, e como multi-stream ainda marca no Dispositivo Vivo?", "hint": "FILL = SEQ AND MISS · Dispositivo Vivo."},
   "sf.plru": {"prompt": "PLRU: o que bits ainda aproximam, por que LRU verdadeiro ainda custa, e como update ainda vira no Dispositivo Vivo?", "hint": "VICT = TREE AND MISS · Dispositivo Vivo."},
   "sf.srrip": {"prompt": "SRRIP: o que re-ref ainda insere, por que scan ainda resiste, e como hit ainda promove no Dispositivo Vivo?", "hint": "VICT = RRPV AND MAX · Dispositivo Vivo."},
