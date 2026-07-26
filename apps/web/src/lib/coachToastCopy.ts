@@ -1380,7 +1380,15 @@ const PT: Record<string, string> = {
   "Arbiter busy — BUSY=REQA∨REQB any request keeps arbiter busy · Living Device": "Arbiter busy — BUSY=REQA∨REQB qualquer request mantem arbiter busy · Dispositivo Vivo",
   "Skid stall — STALL=FULL∧IN_V full with valid stalls input · Living Device": "Skid stall — STALL=FULL∧IN_V full com valid stall o input · Dispositivo Vivo",
   "End-of-packet — EOP=TAIL∧VALID valid tail ends packet · Living Device": "End-of-packet — EOP=TAIL∧VALID tail valid termina packet · Dispositivo Vivo",
-  "QoS weight win — WIN=WEIGHT∧ELIG weighted eligible wins · Living Device": "QoS weight win — WIN=WEIGHT∧ELIG eligible com weight vence · Dispositivo Vivo"
+  "QoS weight win — WIN=WEIGHT∧ELIG weighted eligible wins · Living Device": "QoS weight win — WIN=WEIGHT∧ELIG eligible com weight vence · Dispositivo Vivo",
+  "Div enable — DIV=OP∧EN enabled div op divides · Living Device": "Div enable — DIV=OP∧EN op div habilitada divide · Dispositivo Vivo",
+  "Rem enable — REM=OP∧EN enabled rem op remainders · Living Device": "Rem enable — REM=OP∧EN op rem habilitada faz remainder · Dispositivo Vivo",
+  "Memory fence — FENCE=PRED∧SUCC pred-succ orders memory · Living Device": "Memory fence — FENCE=PRED∧SUCC pred-succ ordena memoria · Dispositivo Vivo",
+  "ECALL trap — TRAP=SYS∧EN enabled system call traps · Living Device": "ECALL trap — TRAP=SYS∧EN system call habilitada toma trap · Dispositivo Vivo",
+  "Datapath mux — Y=SEL∧D1 select steers data1 · Living Device": "Datapath mux — Y=SEL∧D1 select dirige data1 · Dispositivo Vivo",
+  "ISA opcode hit — HIT=OPC∧MATCH matching opcode hits ISA · Living Device": "ISA opcode hit — HIT=OPC∧MATCH opcode casado da hit na ISA · Dispositivo Vivo",
+  "Sub enable — SUB=OP∧EN enabled sub op subtracts · Living Device": "Sub enable — SUB=OP∧EN op sub habilitada subtrai · Dispositivo Vivo",
+  "Add enable — ADD=OP∧EN enabled add op adds · Living Device": "Add enable — ADD=OP∧EN op add habilitada soma · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

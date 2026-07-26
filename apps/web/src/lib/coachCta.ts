@@ -1265,6 +1265,14 @@ const EN: Record<string, string> = {
   "sf.skid4": "Build full-valid skid stall · Living Device",
   "sf.flit4": "Build valid tail end-of-packet · Living Device",
   "sf.qos4": "Build weighted eligible win · Living Device",
+  "sf.div3": "Build divide op enable · Living Device",
+  "sf.rem2": "Build remainder op enable · Living Device",
+  "sf.fence3": "Build pred-succ memory fence · Living Device",
+  "sf.ecall2": "Build system-call trap · Living Device",
+  "sf.mux2": "Build select steers data1 · Living Device",
+  "sf.isa2": "Build matching opcode hit · Living Device",
+  "sf.sub2": "Build subtract op enable · Living Device",
+  "sf.add3": "Build add op enable · Living Device",
 
 };
 
@@ -2532,6 +2540,14 @@ const PT: Record<string, string> = {
   "sf.skid4": "Monte stall skid full-valid · Dispositivo Vivo",
   "sf.flit4": "Monte end-of-packet de tail valid · Dispositivo Vivo",
   "sf.qos4": "Monte win weighted eligible · Dispositivo Vivo",
+  "sf.div3": "Monte enable de op divide · Dispositivo Vivo",
+  "sf.rem2": "Monte enable de op remainder · Dispositivo Vivo",
+  "sf.fence3": "Monte fence de memoria pred-succ · Dispositivo Vivo",
+  "sf.ecall2": "Monte trap de system-call · Dispositivo Vivo",
+  "sf.mux2": "Monte select que dirige data1 · Dispositivo Vivo",
+  "sf.isa2": "Monte hit de opcode casado · Dispositivo Vivo",
+  "sf.sub2": "Monte enable de op subtract · Dispositivo Vivo",
+  "sf.add3": "Monte enable de op add · Dispositivo Vivo",
 
 };
 
@@ -3816,6 +3832,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.skid4": "Full-valid skid stall",
   "sf.flit4": "Valid tail end-of-packet",
   "sf.qos4": "Weighted eligible win",
+  "sf.div3": "Divide op enable",
+  "sf.rem2": "Remainder op enable",
+  "sf.fence3": "Pred-succ memory fence",
+  "sf.ecall2": "System-call trap",
+  "sf.mux2": "Select steers data1",
+  "sf.isa2": "Matching opcode hit",
+  "sf.sub2": "Subtract op enable",
+  "sf.add3": "Add op enable",
 
 };
 
@@ -5083,6 +5107,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.skid4": "Stall skid full-valid",
   "sf.flit4": "End-of-packet de tail valid",
   "sf.qos4": "Win weighted eligible",
+  "sf.div3": "Enable de op divide",
+  "sf.rem2": "Enable de op remainder",
+  "sf.fence3": "Fence de memoria pred-succ",
+  "sf.ecall2": "Trap de system-call",
+  "sf.mux2": "Select que dirige data1",
+  "sf.isa2": "Hit de opcode casado",
+  "sf.sub2": "Enable de op subtract",
+  "sf.add3": "Enable de op add",
 
 };
 

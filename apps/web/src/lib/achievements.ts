@@ -1953,6 +1953,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.flit4":
     case "sf.qos4":
       return ["first_light", "both_agree"];
+
+    case "sf.div3":
+    case "sf.rem2":
+    case "sf.fence3":
+    case "sf.ecall2":
+    case "sf.mux2":
+    case "sf.isa2":
+    case "sf.sub2":
+    case "sf.add3":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

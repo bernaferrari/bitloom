@@ -12375,6 +12375,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "div3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DIV" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Div enable — DIV=OP∧EN enabled div op divides · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rem2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "REM" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Rem enable — REM=OP∧EN enabled rem op remainders · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fence3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PRED" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SUCC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FENCE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Memory fence — FENCE=PRED∧SUCC pred-succ orders memory · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ecall2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SYS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TRAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ECALL trap — TRAP=SYS∧EN enabled system call traps · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mux2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SEL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "D1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Datapath mux — Y=SEL∧D1 select steers data1 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "isa2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OPC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MATCH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ISA opcode hit — HIT=OPC∧MATCH matching opcode hits ISA · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sub2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SUB" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Sub enable — SUB=OP∧EN enabled sub op subtracts · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "add3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ADD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Add enable — ADD=OP∧EN enabled add op adds · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

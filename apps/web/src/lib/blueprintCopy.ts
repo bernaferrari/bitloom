@@ -752,7 +752,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.merge3": {"prompt": "Merge: o que align ainda empacota, por que strobe ainda mascara, e como split ainda reverte no Dispositivo Vivo?", "hint": "WIDE = L0 AND L1 · Dispositivo Vivo."},
+  
+  "sf.div3": {"prompt": "Div: o que latency ainda multi-ciclos, por que by-zero ainda toma trap, e como rem ainda emparelha no Dispositivo Vivo?", "hint": "DIV = OP AND EN · Dispositivo Vivo."},
+  "sf.rem2": {"prompt": "Rem: o que sign ainda segue dividend, por que div ainda compartilha hardware, e como by-zero ainda toma trap no Dispositivo Vivo?", "hint": "REM = OP AND EN · Dispositivo Vivo."},
+  "sf.fence3": {"prompt": "Fence: o que IO ainda separa, por que pipeline ainda drena, e como multi-hart ainda observa no Dispositivo Vivo?", "hint": "FENCE = PRED AND SUCC · Dispositivo Vivo."},
+  "sf.ecall2": {"prompt": "ECALL: o que privilege ainda eleva, por que a0 ainda carrega cause, e como mret ainda retorna no Dispositivo Vivo?", "hint": "TRAP = SYS AND EN · Dispositivo Vivo."},
+  "sf.mux2": {"prompt": "Mux: o que ALU ainda fonte B, por que forward ainda sobrescreve, e como imm ainda compete no Dispositivo Vivo?", "hint": "Y = SEL AND D1 · Dispositivo Vivo."},
+  "sf.isa2": {"prompt": "ISA: o que illegal ainda toma trap, por que extension ainda faz gate, e como compressed ainda expande no Dispositivo Vivo?", "hint": "HIT = OPC AND MATCH · Dispositivo Vivo."},
+  "sf.sub2": {"prompt": "Sub: o que invert-B ainda forma, por que flags ainda setam, e como compare ainda reusa no Dispositivo Vivo?", "hint": "SUB = OP AND EN · Dispositivo Vivo."},
+  "sf.add3": {"prompt": "Add: o que carry ainda encadeia, por que imm ainda faz mux, e como AUIPC ainda reusa no Dispositivo Vivo?", "hint": "ADD = OP AND EN · Dispositivo Vivo."},"sf.merge3": {"prompt": "Merge: o que align ainda empacota, por que strobe ainda mascara, e como split ainda reverte no Dispositivo Vivo?", "hint": "WIDE = L0 AND L1 · Dispositivo Vivo."},
   "sf.wide2": {"prompt": "Width: o que gear-box ainda faz ratio, por que bubble ainda preenche, e como endian ainda coloca no Dispositivo Vivo?", "hint": "WIDE = NARROW AND PACK · Dispositivo Vivo."},
   "sf.req3": {"prompt": "Request: o que decode ainda mapeia, por que id ainda marca, e como credit ainda faz gate no Dispositivo Vivo?", "hint": "REQ = ADDR AND VALID · Dispositivo Vivo."},
   "sf.resp3": {"prompt": "Response: o que id ainda casa, por que error ainda marca, e como scoreboard ainda limpa no Dispositivo Vivo?", "hint": "DONE = DATA AND LAST · Dispositivo Vivo."},

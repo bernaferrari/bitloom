@@ -12727,5 +12727,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.div3") {
+    return {
+      title: "Divide op enable",
+      missionId,
+      goal: "DIV = OP AND EN",
+      place: "Enabled div op divides · Living Device",
+      truth: "Latency still multi-cycles · Living Device",
+      blurb: "Law: Div enable — enabled div op divides on Living Device.",
+    };
+  }
+  if (missionId === "sf.rem2") {
+    return {
+      title: "Remainder op enable",
+      missionId,
+      goal: "REM = OP AND EN",
+      place: "Enabled rem op remainders · Living Device",
+      truth: "Sign still follows dividend · Living Device",
+      blurb: "Law: Rem enable — enabled rem op remainders on Living Device.",
+    };
+  }
+  if (missionId === "sf.fence3") {
+    return {
+      title: "Pred-succ memory fence",
+      missionId,
+      goal: "FENCE = PRED AND SUCC",
+      place: "Pred-succ orders memory · Living Device",
+      truth: "IO still separates · Living Device",
+      blurb: "Law: Memory fence — pred-succ orders memory on Living Device.",
+    };
+  }
+  if (missionId === "sf.ecall2") {
+    return {
+      title: "System-call trap",
+      missionId,
+      goal: "TRAP = SYS AND EN",
+      place: "Enabled system call traps · Living Device",
+      truth: "Privilege still elevates · Living Device",
+      blurb: "Law: ECALL trap — enabled system call traps on Living Device.",
+    };
+  }
+  if (missionId === "sf.mux2") {
+    return {
+      title: "Select steers data1",
+      missionId,
+      goal: "Y = SEL AND D1",
+      place: "Select steers data1 · Living Device",
+      truth: "ALU still sources B · Living Device",
+      blurb: "Law: Datapath mux — select steers data1 on Living Device.",
+    };
+  }
+  if (missionId === "sf.isa2") {
+    return {
+      title: "Matching opcode hit",
+      missionId,
+      goal: "HIT = OPC AND MATCH",
+      place: "Matching opcode hits ISA · Living Device",
+      truth: "Illegal still traps · Living Device",
+      blurb: "Law: ISA opcode hit — matching opcode hits ISA on Living Device.",
+    };
+  }
+  if (missionId === "sf.sub2") {
+    return {
+      title: "Subtract op enable",
+      missionId,
+      goal: "SUB = OP AND EN",
+      place: "Enabled sub op subtracts · Living Device",
+      truth: "Invert-B still forms · Living Device",
+      blurb: "Law: Sub enable — enabled sub op subtracts on Living Device.",
+    };
+  }
+  if (missionId === "sf.add3") {
+    return {
+      title: "Add op enable",
+      missionId,
+      goal: "ADD = OP AND EN",
+      place: "Enabled add op adds · Living Device",
+      truth: "Carry still chains · Living Device",
+      blurb: "Law: Add enable — enabled add op adds on Living Device.",
+    };
+  }
+
   return null;
 }

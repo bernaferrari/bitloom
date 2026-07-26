@@ -2643,7 +2643,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.merge3": {
+  
+  "sf.div3": {
+    title: "Enable de op divide",
+    goal: "DIV = OP AND EN",
+    place: "Op div habilitada divide · Dispositivo Vivo",
+    truth: "Latency ainda multi-ciclos · Dispositivo Vivo",
+    blurb: "Lei: Div enable — op div habilitada divide no Dispositivo Vivo.",
+  },
+  "sf.rem2": {
+    title: "Enable de op remainder",
+    goal: "REM = OP AND EN",
+    place: "Op rem habilitada faz remainder · Dispositivo Vivo",
+    truth: "Sign ainda segue dividend · Dispositivo Vivo",
+    blurb: "Lei: Rem enable — op rem habilitada faz remainder no Dispositivo Vivo.",
+  },
+  "sf.fence3": {
+    title: "Fence de memoria pred-succ",
+    goal: "FENCE = PRED AND SUCC",
+    place: "Pred-succ ordena memoria · Dispositivo Vivo",
+    truth: "IO ainda separa · Dispositivo Vivo",
+    blurb: "Lei: Memory fence — pred-succ ordena memoria no Dispositivo Vivo.",
+  },
+  "sf.ecall2": {
+    title: "Trap de system-call",
+    goal: "TRAP = SYS AND EN",
+    place: "System call habilitada toma trap · Dispositivo Vivo",
+    truth: "Privilege ainda eleva · Dispositivo Vivo",
+    blurb: "Lei: ECALL trap — system call habilitada toma trap no Dispositivo Vivo.",
+  },
+  "sf.mux2": {
+    title: "Select que dirige data1",
+    goal: "Y = SEL AND D1",
+    place: "Select dirige data1 · Dispositivo Vivo",
+    truth: "ALU ainda fonte B · Dispositivo Vivo",
+    blurb: "Lei: Datapath mux — select dirige data1 no Dispositivo Vivo.",
+  },
+  "sf.isa2": {
+    title: "Hit de opcode casado",
+    goal: "HIT = OPC AND MATCH",
+    place: "Opcode casado da hit na ISA · Dispositivo Vivo",
+    truth: "Illegal ainda toma trap · Dispositivo Vivo",
+    blurb: "Lei: ISA opcode hit — opcode casado da hit na ISA no Dispositivo Vivo.",
+  },
+  "sf.sub2": {
+    title: "Enable de op subtract",
+    goal: "SUB = OP AND EN",
+    place: "Op sub habilitada subtrai · Dispositivo Vivo",
+    truth: "Invert-B ainda forma · Dispositivo Vivo",
+    blurb: "Lei: Sub enable — op sub habilitada subtrai no Dispositivo Vivo.",
+  },
+  "sf.add3": {
+    title: "Enable de op add",
+    goal: "ADD = OP AND EN",
+    place: "Op add habilitada soma · Dispositivo Vivo",
+    truth: "Carry ainda encadeia · Dispositivo Vivo",
+    blurb: "Lei: Add enable — op add habilitada soma no Dispositivo Vivo.",
+  },
+"sf.merge3": {
     title: "Merge wide de dual-lane",
     goal: "WIDE = L0 AND L1",
     place: "Ambas lanes fazem merge wide · Dispositivo Vivo",
