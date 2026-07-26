@@ -12403,5 +12403,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.beat3") {
+    return {
+      title: "Ready-valid beat fire",
+      missionId,
+      goal: "FIRE = VALID AND READY",
+      place: "Both high fires beat · Living Device",
+      truth: "Skid still catches stall · Living Device",
+      blurb: "Law: Ready-valid beat — both high fires beat on Living Device.",
+    };
+  }
+  if (missionId === "sf.burst3") {
+    return {
+      title: "Length-start burst open",
+      missionId,
+      goal: "BURST = LEN AND START",
+      place: "Length with start opens burst · Living Device",
+      truth: "Beat-count still decrements · Living Device",
+      blurb: "Law: Burst start — length with start opens burst on Living Device.",
+    };
+  }
+  if (missionId === "sf.id3") {
+    return {
+      title: "Same-id response match",
+      missionId,
+      goal: "MATCH = SAME AND VALID",
+      place: "Same valid ids complete txn · Living Device",
+      truth: "Reorder still buffers · Living Device",
+      blurb: "Law: ID match — same valid ids complete txn on Living Device.",
+    };
+  }
+  if (missionId === "sf.cred3") {
+    return {
+      title: "Nonzero credit send",
+      missionId,
+      goal: "OK = CNT AND SEND",
+      place: "Nonzero credit allows send · Living Device",
+      truth: "Return still increments · Living Device",
+      blurb: "Law: Credit check — nonzero credit allows send on Living Device.",
+    };
+  }
+  if (missionId === "sf.vc3") {
+    return {
+      title: "Classed VC credit go",
+      missionId,
+      goal: "GO = CLASS AND CRED",
+      place: "Classed credit advances VC · Living Device",
+      truth: "Escape still breaks deadlock · Living Device",
+      blurb: "Law: VC credit go — classed credit advances VC on Living Device.",
+    };
+  }
+  if (missionId === "sf.lock3") {
+    return {
+      title: "Owner bus lock hold",
+      missionId,
+      goal: "LOCK = OWN AND HOLD",
+      place: "Owner hold keeps lock · Living Device",
+      truth: "Atomic still RMW · Living Device",
+      blurb: "Law: Bus lock hold — owner hold keeps lock on Living Device.",
+    };
+  }
+  if (missionId === "sf.split3") {
+    return {
+      title: "Wide beat lane split",
+      missionId,
+      goal: "LANE = WIDE AND EN",
+      place: "Enabled wide splits lanes · Living Device",
+      truth: "Strobe still masks bytes · Living Device",
+      blurb: "Law: Lane split — enabled wide splits lanes on Living Device.",
+    };
+  }
+  if (missionId === "sf.rdy3") {
+    return {
+      title: "Active space ready",
+      missionId,
+      goal: "READY = SPACE AND ACTIVE",
+      place: "Active with space is ready · Living Device",
+      truth: "Almost-full still deasserts · Living Device",
+      blurb: "Law: Downstream ready — active with space is ready on Living Device.",
+    };
+  }
+
   return null;
 }

@@ -29,6 +29,16 @@ describe("starterSeeds module", () => {
     expect(boss).not.toMatch(/addWire/);
   });
 
+  it("living beat3/burst3/id3/cred3/vc3/lock3/split3/rdy3 seeds are I/O-only", () => {
+    for (const kind of ["beat3", "burst3", "id3", "cred3", "vc3", "lock3", "split3", "rdy3"] as const) {
+      const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
+      expect(block, kind).toMatch(/C-INPUT|C-LED/);
+      expect(block, kind).toMatch(/armPlaceType/);
+      expect(block, kind).not.toMatch(/addWire/);
+      expect(block, kind).toMatch(/Living Device/);
+    }
+  });
+
   it("living noise2/glitch3/tri2/od2/hyst2/zdet2/maj2/schmitt2 seeds are I/O-only", () => {
     for (const kind of ["noise2", "glitch3", "tri2", "od2", "hyst2", "zdet2", "maj2", "schmitt2"] as const) {
       const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";

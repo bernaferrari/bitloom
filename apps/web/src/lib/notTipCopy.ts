@@ -2639,7 +2639,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.noise2": {
+  
+  "sf.beat3": {
+    title: "Fire de beat ready-valid",
+    goal: "FIRE = VALID AND READY",
+    place: "Ambos high disparam beat · Dispositivo Vivo",
+    truth: "Skid ainda pega stall · Dispositivo Vivo",
+    blurb: "Lei: Ready-valid beat — ambos high disparam beat no Dispositivo Vivo.",
+  },
+  "sf.burst3": {
+    title: "Open de burst length-start",
+    goal: "BURST = LEN AND START",
+    place: "Length com start abre burst · Dispositivo Vivo",
+    truth: "Beat-count ainda decrementa · Dispositivo Vivo",
+    blurb: "Lei: Burst start — length com start abre burst no Dispositivo Vivo.",
+  },
+  "sf.id3": {
+    title: "Match de response same-id",
+    goal: "MATCH = SAME AND VALID",
+    place: "Ids same valid completam txn · Dispositivo Vivo",
+    truth: "Reorder ainda bufferiza · Dispositivo Vivo",
+    blurb: "Lei: ID match — ids same valid completam txn no Dispositivo Vivo.",
+  },
+  "sf.cred3": {
+    title: "Send com credit nonzero",
+    goal: "OK = CNT AND SEND",
+    place: "Credit nonzero permite send · Dispositivo Vivo",
+    truth: "Return ainda incrementa · Dispositivo Vivo",
+    blurb: "Lei: Credit check — credit nonzero permite send no Dispositivo Vivo.",
+  },
+  "sf.vc3": {
+    title: "Go de credit VC classed",
+    goal: "GO = CLASS AND CRED",
+    place: "Credit classed avanca VC · Dispositivo Vivo",
+    truth: "Escape ainda quebra deadlock · Dispositivo Vivo",
+    blurb: "Lei: VC credit go — credit classed avanca VC no Dispositivo Vivo.",
+  },
+  "sf.lock3": {
+    title: "Hold de bus lock do owner",
+    goal: "LOCK = OWN AND HOLD",
+    place: "Hold do owner mantem lock · Dispositivo Vivo",
+    truth: "Atomic ainda faz RMW · Dispositivo Vivo",
+    blurb: "Lei: Bus lock hold — hold do owner mantem lock no Dispositivo Vivo.",
+  },
+  "sf.split3": {
+    title: "Split de lane de beat wide",
+    goal: "LANE = WIDE AND EN",
+    place: "Wide habilitado faz split de lanes · Dispositivo Vivo",
+    truth: "Strobe ainda mascara bytes · Dispositivo Vivo",
+    blurb: "Lei: Lane split — wide habilitado faz split de lanes no Dispositivo Vivo.",
+  },
+  "sf.rdy3": {
+    title: "Ready de space active",
+    goal: "READY = SPACE AND ACTIVE",
+    place: "Active com space e ready · Dispositivo Vivo",
+    truth: "Almost-full ainda desafirma · Dispositivo Vivo",
+    blurb: "Lei: Downstream ready — active com space e ready no Dispositivo Vivo.",
+  },
+"sf.noise2": {
     title: "Banda safe de noise-margin",
     goal: "SAFE = VIN AND MARGIN",
     place: "Input dentro da margin fica safe · Dispositivo Vivo",

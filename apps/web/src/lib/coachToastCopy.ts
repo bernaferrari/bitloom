@@ -1348,7 +1348,15 @@ const PT: Record<string, string> = {
   "Hysteresis band — OUT=IN∧BAND input past band switches · Living Device": "Hysteresis band — OUT=IN∧BAND input alem da banda comuta · Dispositivo Vivo",
   "Z detect — Z=FLOAT∧SENSE floating sense detects Z · Living Device": "Z detect — Z=FLOAT∧SENSE sense em float detecta Z · Dispositivo Vivo",
   "Majority vote — MAJ=A∧B two-of-three pair votes · Living Device": "Majority vote — MAJ=A∧B par two-of-three vota · Dispositivo Vivo",
-  "Schmitt clean — CLEAN=SLOW∧EN enabled slow edge cleans · Living Device": "Schmitt clean — CLEAN=SLOW∧EN edge lento habilitado limpa · Dispositivo Vivo"
+  "Schmitt clean — CLEAN=SLOW∧EN enabled slow edge cleans · Living Device": "Schmitt clean — CLEAN=SLOW∧EN edge lento habilitado limpa · Dispositivo Vivo",
+  "Ready-valid beat — FIRE=VALID∧READY both high fires beat · Living Device": "Ready-valid beat — FIRE=VALID∧READY ambos high disparam beat · Dispositivo Vivo",
+  "Burst start — BURST=LEN∧START length with start opens burst · Living Device": "Burst start — BURST=LEN∧START length com start abre burst · Dispositivo Vivo",
+  "ID match — MATCH=SAME∧VALID same valid ids complete txn · Living Device": "ID match — MATCH=SAME∧VALID ids same valid completam txn · Dispositivo Vivo",
+  "Credit check — OK=CNT∧SEND nonzero credit allows send · Living Device": "Credit check — OK=CNT∧SEND credit nonzero permite send · Dispositivo Vivo",
+  "VC credit go — GO=CLASS∧CRED classed credit advances VC · Living Device": "VC credit go — GO=CLASS∧CRED credit classed avanca VC · Dispositivo Vivo",
+  "Bus lock hold — LOCK=OWN∧HOLD owner hold keeps lock · Living Device": "Bus lock hold — LOCK=OWN∧HOLD hold do owner mantem lock · Dispositivo Vivo",
+  "Lane split — LANE=WIDE∧EN enabled wide splits lanes · Living Device": "Lane split — LANE=WIDE∧EN wide habilitado faz split de lanes · Dispositivo Vivo",
+  "Downstream ready — READY=SPACE∧ACTIVE active with space is ready · Living Device": "Downstream ready — READY=SPACE∧ACTIVE active com space e ready · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

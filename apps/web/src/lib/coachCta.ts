@@ -1233,6 +1233,14 @@ const EN: Record<string, string> = {
   "sf.zdet2": "Build floating Z detect · Living Device",
   "sf.maj2": "Build two-input majority pair · Living Device",
   "sf.schmitt2": "Build Schmitt slow-edge clean · Living Device",
+  "sf.beat3": "Build ready-valid beat fire · Living Device",
+  "sf.burst3": "Build length-start burst open · Living Device",
+  "sf.id3": "Build same-id response match · Living Device",
+  "sf.cred3": "Build nonzero credit send · Living Device",
+  "sf.vc3": "Build classed VC credit go · Living Device",
+  "sf.lock3": "Build owner bus lock hold · Living Device",
+  "sf.split3": "Build wide beat lane split · Living Device",
+  "sf.rdy3": "Build active space ready · Living Device",
 
 };
 
@@ -2468,6 +2476,14 @@ const PT: Record<string, string> = {
   "sf.zdet2": "Monte detect de Z flutuante · Dispositivo Vivo",
   "sf.maj2": "Monte par majority de duas entradas · Dispositivo Vivo",
   "sf.schmitt2": "Monte clean Schmitt de edge lento · Dispositivo Vivo",
+  "sf.beat3": "Monte fire de beat ready-valid · Dispositivo Vivo",
+  "sf.burst3": "Monte open de burst length-start · Dispositivo Vivo",
+  "sf.id3": "Monte match de response same-id · Dispositivo Vivo",
+  "sf.cred3": "Monte send com credit nonzero · Dispositivo Vivo",
+  "sf.vc3": "Monte go de credit VC classed · Dispositivo Vivo",
+  "sf.lock3": "Monte hold de bus lock do owner · Dispositivo Vivo",
+  "sf.split3": "Monte split de lane de beat wide · Dispositivo Vivo",
+  "sf.rdy3": "Monte ready de space active · Dispositivo Vivo",
 
 };
 
@@ -3720,6 +3736,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.zdet2": "Floating Z detect",
   "sf.maj2": "Two-input majority pair",
   "sf.schmitt2": "Schmitt slow-edge clean",
+  "sf.beat3": "Ready-valid beat fire",
+  "sf.burst3": "Length-start burst open",
+  "sf.id3": "Same-id response match",
+  "sf.cred3": "Nonzero credit send",
+  "sf.vc3": "Classed VC credit go",
+  "sf.lock3": "Owner bus lock hold",
+  "sf.split3": "Wide beat lane split",
+  "sf.rdy3": "Active space ready",
 
 };
 
@@ -4955,6 +4979,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.zdet2": "Detect de Z flutuante",
   "sf.maj2": "Par majority de duas entradas",
   "sf.schmitt2": "Clean Schmitt de edge lento",
+  "sf.beat3": "Fire de beat ready-valid",
+  "sf.burst3": "Open de burst length-start",
+  "sf.id3": "Match de response same-id",
+  "sf.cred3": "Send com credit nonzero",
+  "sf.vc3": "Go de credit VC classed",
+  "sf.lock3": "Hold de bus lock do owner",
+  "sf.split3": "Split de lane de beat wide",
+  "sf.rdy3": "Ready de space active",
 
 };
 

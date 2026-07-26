@@ -748,7 +748,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.noise2": {"prompt": "Noise margin: o que VIL/VIH ainda limitam, por que NMH/NML ainda subtraem, e como fanout ainda erode no Dispositivo Vivo?", "hint": "SAFE = VIN AND MARGIN · Dispositivo Vivo."},
+  
+  "sf.beat3": {"prompt": "Beat: o que skid ainda pega stall, por que backpressure ainda derruba ready, e como credit ainda rastreia no Dispositivo Vivo?", "hint": "FIRE = VALID AND READY · Dispositivo Vivo."},
+  "sf.burst3": {"prompt": "Burst: o que beat-count ainda decrementa, por que last ainda marca, e como wrap ainda endereca no Dispositivo Vivo?", "hint": "BURST = LEN AND START · Dispositivo Vivo."},
+  "sf.id3": {"prompt": "ID: o que reorder ainda bufferiza, por que scoreboard ainda rastreia, e como timeout ainda libera no Dispositivo Vivo?", "hint": "MATCH = SAME AND VALID · Dispositivo Vivo."},
+  "sf.cred3": {"prompt": "Credit: o que return ainda incrementa, por que zero ainda bloqueia, e como init ainda sementeia no Dispositivo Vivo?", "hint": "OK = CNT AND SEND · Dispositivo Vivo."},
+  "sf.vc3": {"prompt": "VC: o que escape ainda quebra deadlock, por que alloc ainda direciona class, e como share ainda isola no Dispositivo Vivo?", "hint": "GO = CLASS AND CRED · Dispositivo Vivo."},
+  "sf.lock3": {"prompt": "Lock: o que atomic ainda faz RMW, por que unlock ainda libera, e como starvation ainda limita no Dispositivo Vivo?", "hint": "LOCK = OWN AND HOLD · Dispositivo Vivo."},
+  "sf.split3": {"prompt": "Split: o que strobe ainda mascara bytes, por que realign ainda shift, e como merge ainda rejunta no Dispositivo Vivo?", "hint": "LANE = WIDE AND EN · Dispositivo Vivo."},
+  "sf.rdy3": {"prompt": "Ready: o que almost-full ainda desafirma, por que skid ainda absorve um, e como credit ainda espelha no Dispositivo Vivo?", "hint": "READY = SPACE AND ACTIVE · Dispositivo Vivo."},"sf.noise2": {"prompt": "Noise margin: o que VIL/VIH ainda limitam, por que NMH/NML ainda subtraem, e como fanout ainda erode no Dispositivo Vivo?", "hint": "SAFE = VIN AND MARGIN · Dispositivo Vivo."},
   "sf.glitch3": {"prompt": "Glitch: o que cover ainda mata static-1, por que consensus ainda mascara, e como filter ainda atrasa no Dispositivo Vivo?", "hint": "GLITCH = HAZ AND TRANS · Dispositivo Vivo."},
   "sf.tri2": {"prompt": "Tri-state: o que contention ainda luta, por que enable ainda e one-hot, e como Z ainda le no Dispositivo Vivo?", "hint": "BUS = EN AND D · Dispositivo Vivo."},
   "sf.od2": {"prompt": "Open-drain: o que wired-AND ainda forma, por que sink ainda domina, e como rise ainda atrasa no Dispositivo Vivo?", "hint": "WIRE = PULL AND IDLE · Dispositivo Vivo."},
