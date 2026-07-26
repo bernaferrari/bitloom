@@ -713,7 +713,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.asidf": {"prompt": "ASID flush: o que global ainda sobrevive, por que SFENCE ainda escopa, e como contexto ainda troca no Dispositivo Vivo?", "hint": "FLUSH = ASID AND MATCH · Dispositivo Vivo."},
+  
+  "sf.glitchf": {"prompt": "Glitch filter: o que estreito ainda morre, por que RC ainda molda, e como hazard ainda esconde no Dispositivo Vivo?", "hint": "PASS = PULSE AND WIDE · Dispositivo Vivo."},
+  "sf.metas": {"prompt": "Metastabilidade: o que sincronizador ainda encadeia, por que MTBF ainda cresce, e como resolve ainda corre no Dispositivo Vivo?", "hint": "META = ASYNC AND EDGE · Dispositivo Vivo."},
+  "sf.drives": {"prompt": "Drive strength: o que contencao ainda vira X, por que pull ainda perde, e como tamanho ainda escala no Dispositivo Vivo?", "hint": "WIN = STRONG AND WEAK · Dispositivo Vivo."},
+  "sf.floatz": {"prompt": "Float Z: o que pull ainda define, por que barramento ainda precisa de keeper, e como Z ainda propaga no Dispositivo Vivo?", "hint": "Z = EN AND OFF · Dispositivo Vivo."},
+  "sf.pullw": {"prompt": "Pull weak: o que forte ainda sobrescreve, por que open-drain ainda precisa, e como idle ainda fica no Dispositivo Vivo?", "hint": "LEVEL = ZBUS AND PULL · Dispositivo Vivo."},
+  "sf.zprop": {"prompt": "Z propagate: o que forte ainda bloqueia, por que X ainda difere, e como bus-hold ainda luta no Dispositivo Vivo?", "hint": "OUTZ = INZ AND PASS · Dispositivo Vivo."},
+  "sf.contn": {"prompt": "Contention: o que strength ainda resolve, por que barramento ainda fuma, e como one-hot ainda previne no Dispositivo Vivo?", "hint": "X = D0 AND D1 · Dispositivo Vivo."},
+  "sf.stren": {"prompt": "Strength resolve: o que igual ainda vira X, por que supply ainda e o mais forte, e como Verilog ainda ranqueia no Dispositivo Vivo?", "hint": "RES = SUP AND INF · Dispositivo Vivo."},"sf.asidf": {"prompt": "ASID flush: o que global ainda sobrevive, por que SFENCE ainda escopa, e como contexto ainda troca no Dispositivo Vivo?", "hint": "FLUSH = ASID AND MATCH · Dispositivo Vivo."},
   "sf.tlbsf": {"prompt": "TLB SFENCE: o que ASID ainda filtra, por que remoto ainda precisa de IPI, e como page table ainda atualiza no Dispositivo Vivo?", "hint": "INV = SFENCE AND LOCAL · Dispositivo Vivo."},
   "sf.ecalu": {"prompt": "ECALL U: o que sepc ainda captura, por que scause ainda codifica, e como sret ainda retorna no Dispositivo Vivo?", "hint": "TRAP = ECALL AND UMODE · Dispositivo Vivo."},
   "sf.mretr": {"prompt": "MRET: o que mstatus ainda troca, por que mepc ainda salta, e como interrupt ainda rearma no Dispositivo Vivo?", "hint": "REST = MRET AND MMODE · Dispositivo Vivo."},

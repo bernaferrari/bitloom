@@ -4069,7 +4069,15 @@ const PT: Record<string, string> = {
   "path.snpd": "Snoop data no Dispositivo Vivo: HIT∧OWNER. Nomeie owner fornecendo data de snoop.",
 
   "path.asidf": "ASID flush no Dispositivo Vivo: ASID∧MATCH. Nomeie ASID casado fazendo flush da TLB.",
-  "path.tlbsf": "TLB SFENCE no Dispositivo Vivo: SFENCE∧LOCAL. Nomeie SFENCE local invalidando TLB.",
+
+  "path.glitchf": "Glitch filter no Dispositivo Vivo: PULSE∧WIDE. Nomeie so pulso largo passando.",
+  "path.metas": "Metastabilidade no Dispositivo Vivo: ASYNC∧EDGE. Nomeie async perto da borda metastabilizando.",
+  "path.drives": "Drive strength no Dispositivo Vivo: STRONG∧WEAK. Nomeie drive forte vencendo fraco.",
+  "path.floatz": "Float Z no Dispositivo Vivo: EN∧OFF. Nomeie driver desligado flutuando Z.",
+  "path.pullw": "Pull weak no Dispositivo Vivo: ZBUS∧PULL. Nomeie pull definindo nivel do barramento flutuante.",
+  "path.zprop": "Z propagate no Dispositivo Vivo: INZ∧PASS. Nomeie Z propagando pelo pass.",
+  "path.contn": "Contention no Dispositivo Vivo: D0∧D1. Nomeie drives opostos contendendo para X.",
+  "path.stren": "Strength resolve no Dispositivo Vivo: SUP∧INF. Nomeie strength superior resolvendo.",  "path.tlbsf": "TLB SFENCE no Dispositivo Vivo: SFENCE∧LOCAL. Nomeie SFENCE local invalidando TLB.",
   "path.ecalu": "ECALL U no Dispositivo Vivo: ECALL∧UMODE. Nomeie ecall de usuario trapando para S.",
   "path.mretr": "MRET no Dispositivo Vivo: MRET∧MMODE. Nomeie mret restaurando modo previo.",
   "path.sretr": "SRET no Dispositivo Vivo: SRET∧SMODE. Nomeie sret restaurando modo previo.",

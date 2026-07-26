@@ -9568,5 +9568,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.glitchf") {
+    return {
+      title: "Wide-pulse glitch filter",
+      missionId,
+      goal: "PASS = PULSE AND WIDE",
+      place: "Only wide pulse passes · Living Device",
+      truth: "Narrow still dies · Living Device",
+      blurb: "Law: Glitch filter — only wide pulse passes on Living Device.",
+    };
+  }
+  if (missionId === "sf.metas") {
+    return {
+      title: "Async-edge metastability",
+      missionId,
+      goal: "META = ASYNC AND EDGE",
+      place: "Async near edge can metastable · Living Device",
+      truth: "Synchronizer still chains · Living Device",
+      blurb: "Law: Metastability — async near edge can metastable on Living Device.",
+    };
+  }
+  if (missionId === "sf.drives") {
+    return {
+      title: "Strong-over-weak drive",
+      missionId,
+      goal: "WIN = STRONG AND WEAK",
+      place: "Strong drive wins weak · Living Device",
+      truth: "Contention still Xs · Living Device",
+      blurb: "Law: Drive strength — strong drive wins weak on Living Device.",
+    };
+  }
+  if (missionId === "sf.floatz") {
+    return {
+      title: "Disabled driver float Z",
+      missionId,
+      goal: "Z = EN AND OFF",
+      place: "Disabled driver floats Z · Living Device",
+      truth: "Pull still defines · Living Device",
+      blurb: "Law: Float Z — disabled driver floats Z on Living Device.",
+    };
+  }
+  if (missionId === "sf.pullw") {
+    return {
+      title: "Pull sets floating bus",
+      missionId,
+      goal: "LEVEL = ZBUS AND PULL",
+      place: "Pull sets floating bus level · Living Device",
+      truth: "Strong still overrides · Living Device",
+      blurb: "Law: Pull weak — pull sets floating bus level on Living Device.",
+    };
+  }
+  if (missionId === "sf.zprop") {
+    return {
+      title: "Z propagates through pass",
+      missionId,
+      goal: "OUTZ = INZ AND PASS",
+      place: "Z propagates through pass · Living Device",
+      truth: "Strong still blocks · Living Device",
+      blurb: "Law: Z propagate — Z propagates through pass on Living Device.",
+    };
+  }
+  if (missionId === "sf.contn") {
+    return {
+      title: "Opposing drives contend X",
+      missionId,
+      goal: "X = D0 AND D1",
+      place: "Opposing drives contend to X · Living Device",
+      truth: "Strength still resolves · Living Device",
+      blurb: "Law: Contention — opposing drives contend to X on Living Device.",
+    };
+  }
+  if (missionId === "sf.stren") {
+    return {
+      title: "Superior strength resolve",
+      missionId,
+      goal: "RES = SUP AND INF",
+      place: "Superior strength resolves · Living Device",
+      truth: "Equal still Xs · Living Device",
+      blurb: "Law: Strength resolve — superior strength resolves on Living Device.",
+    };
+  }
+
   return null;
 }

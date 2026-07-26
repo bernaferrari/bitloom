@@ -1563,6 +1563,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.pmpw":
     case "sf.satpm":
       return ["first_light", "both_agree"];
+
+    case "sf.glitchf":
+    case "sf.metas":
+    case "sf.drives":
+    case "sf.floatz":
+    case "sf.pullw":
+    case "sf.zprop":
+    case "sf.contn":
+    case "sf.stren":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

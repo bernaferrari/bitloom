@@ -8592,6 +8592,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "glitchf") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PULSE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WIDE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PASS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Glitch filter — PASS=PULSE∧WIDE only wide pulse passes · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "metas") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ASYNC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EDGE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "META" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Metastability — META=ASYNC∧EDGE async near edge can metastable · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "drives") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "STRONG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WEAK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WIN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Drive strength — WIN=STRONG∧WEAK strong drive wins weak · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "floatz") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OFF" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Z" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Float Z — Z=EN∧OFF disabled driver floats Z · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pullw") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ZBUS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PULL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LEVEL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Pull weak — LEVEL=ZBUS∧PULL pull sets floating bus level · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "zprop") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "INZ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PASS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OUTZ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Z propagate — OUTZ=INZ∧PASS Z propagates through pass · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "contn") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "D0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "D1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "X" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Contention — X=D0∧D1 opposing drives contend to X · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stren") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SUP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "INF" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RES" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Strength resolve — RES=SUP∧INF superior strength resolves · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

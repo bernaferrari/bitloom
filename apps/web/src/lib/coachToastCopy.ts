@@ -1068,7 +1068,15 @@ const PT: Record<string, string> = {
   "SRET restore — REST=SRET∧SMODE sret restores prior mode · Living Device": "SRET restore — REST=SRET∧SMODE sret restaura modo previo · Dispositivo Vivo",
   "PMP read — OK=LOAD∧ALLOW PMP allows the load · Living Device": "PMP read — OK=LOAD∧ALLOW PMP permite o load · Dispositivo Vivo",
   "PMP write — OK=STORE∧ALLOW PMP allows the store · Living Device": "PMP write — OK=STORE∧ALLOW PMP permite o store · Dispositivo Vivo",
-  "SATP mode — VM=MODE∧VALID valid mode enables VM · Living Device": "SATP mode — VM=MODE∧VALID modo valido habilita VM · Dispositivo Vivo"
+  "SATP mode — VM=MODE∧VALID valid mode enables VM · Living Device": "SATP mode — VM=MODE∧VALID modo valido habilita VM · Dispositivo Vivo",
+  "Glitch filter — PASS=PULSE∧WIDE only wide pulse passes · Living Device": "Glitch filter — PASS=PULSE∧WIDE so pulso largo passa · Dispositivo Vivo",
+  "Metastability — META=ASYNC∧EDGE async near edge can metastable · Living Device": "Metastabilidade — META=ASYNC∧EDGE async perto da borda pode metastabilizar · Dispositivo Vivo",
+  "Drive strength — WIN=STRONG∧WEAK strong drive wins weak · Living Device": "Drive strength — WIN=STRONG∧WEAK drive forte vence fraco · Dispositivo Vivo",
+  "Float Z — Z=EN∧OFF disabled driver floats Z · Living Device": "Float Z — Z=EN∧OFF driver desligado flutua Z · Dispositivo Vivo",
+  "Pull weak — LEVEL=ZBUS∧PULL pull sets floating bus level · Living Device": "Pull weak — LEVEL=ZBUS∧PULL pull define nivel do barramento flutuante · Dispositivo Vivo",
+  "Z propagate — OUTZ=INZ∧PASS Z propagates through pass · Living Device": "Z propagate — OUTZ=INZ∧PASS Z propaga pelo pass · Dispositivo Vivo",
+  "Contention — X=D0∧D1 opposing drives contend to X · Living Device": "Contention — X=D0∧D1 drives opostos contende para X · Dispositivo Vivo",
+  "Strength resolve — RES=SUP∧INF superior strength resolves · Living Device": "Strength resolve — RES=SUP∧INF strength superior resolve · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

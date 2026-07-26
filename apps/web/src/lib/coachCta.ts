@@ -953,6 +953,14 @@ const EN: Record<string, string> = {
   "sf.pmpr": "Build PMP load allow check · Living Device",
   "sf.pmpw": "Build PMP store allow check · Living Device",
   "sf.satpm": "Build SATP valid mode enable · Living Device",
+  "sf.glitchf": "Build wide-pulse glitch filter · Living Device",
+  "sf.metas": "Build async-edge metastability · Living Device",
+  "sf.drives": "Build strong-over-weak drive · Living Device",
+  "sf.floatz": "Build disabled driver float Z · Living Device",
+  "sf.pullw": "Build pull sets floating bus · Living Device",
+  "sf.zprop": "Build Z propagates through pass · Living Device",
+  "sf.contn": "Build opposing drives contend X · Living Device",
+  "sf.stren": "Build superior strength resolve · Living Device",
 
 };
 
@@ -1908,6 +1916,14 @@ const PT: Record<string, string> = {
   "sf.pmpr": "Monte check de allow de load PMP · Dispositivo Vivo",
   "sf.pmpw": "Monte check de allow de store PMP · Dispositivo Vivo",
   "sf.satpm": "Monte enable de modo valido SATP · Dispositivo Vivo",
+  "sf.glitchf": "Monte filtro de glitch de pulso largo · Dispositivo Vivo",
+  "sf.metas": "Monte metastabilidade async-edge · Dispositivo Vivo",
+  "sf.drives": "Monte drive forte sobre fraco · Dispositivo Vivo",
+  "sf.floatz": "Monte float Z de driver desligado · Dispositivo Vivo",
+  "sf.pullw": "Monte pull definindo barramento flutuante · Dispositivo Vivo",
+  "sf.zprop": "Monte Z propagando pelo pass · Dispositivo Vivo",
+  "sf.contn": "Monte contencao de drives opostos em X · Dispositivo Vivo",
+  "sf.stren": "Monte resolucao por strength superior · Dispositivo Vivo",
 
 };
 
@@ -2880,6 +2896,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.pmpr": "PMP load allow check",
   "sf.pmpw": "PMP store allow check",
   "sf.satpm": "SATP valid mode enable",
+  "sf.glitchf": "Wide-pulse glitch filter",
+  "sf.metas": "Async-edge metastability",
+  "sf.drives": "Strong-over-weak drive",
+  "sf.floatz": "Disabled driver float Z",
+  "sf.pullw": "Pull sets floating bus",
+  "sf.zprop": "Z propagates through pass",
+  "sf.contn": "Opposing drives contend X",
+  "sf.stren": "Superior strength resolve",
 
 };
 
@@ -3835,6 +3859,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.pmpr": "Check de allow de load PMP",
   "sf.pmpw": "Check de allow de store PMP",
   "sf.satpm": "Enable de modo valido SATP",
+  "sf.glitchf": "Filtro de glitch de pulso largo",
+  "sf.metas": "Metastabilidade async-edge",
+  "sf.drives": "Drive forte sobre fraco",
+  "sf.floatz": "Float Z de driver desligado",
+  "sf.pullw": "Pull definindo barramento flutuante",
+  "sf.zprop": "Z propagando pelo pass",
+  "sf.contn": "Contencao de drives opostos em X",
+  "sf.stren": "Resolucao por strength superior",
 
 };
 

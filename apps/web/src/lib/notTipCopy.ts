@@ -2604,7 +2604,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.asidf": {
+  
+  "sf.glitchf": {
+    title: "Filtro de glitch de pulso largo",
+    goal: "PASS = PULSE AND WIDE",
+    place: "So pulso largo passa · Dispositivo Vivo",
+    truth: "Estreito ainda morre · Dispositivo Vivo",
+    blurb: "Lei: Glitch filter — so pulso largo passa no Dispositivo Vivo.",
+  },
+  "sf.metas": {
+    title: "Metastabilidade async-edge",
+    goal: "META = ASYNC AND EDGE",
+    place: "Async perto da borda pode metastabilizar · Dispositivo Vivo",
+    truth: "Sincronizador ainda encadeia · Dispositivo Vivo",
+    blurb: "Lei: Metastabilidade — async perto da borda pode metastabilizar no Dispositivo Vivo.",
+  },
+  "sf.drives": {
+    title: "Drive forte sobre fraco",
+    goal: "WIN = STRONG AND WEAK",
+    place: "Drive forte vence fraco · Dispositivo Vivo",
+    truth: "Contencao ainda vira X · Dispositivo Vivo",
+    blurb: "Lei: Drive strength — drive forte vence fraco no Dispositivo Vivo.",
+  },
+  "sf.floatz": {
+    title: "Float Z de driver desligado",
+    goal: "Z = EN AND OFF",
+    place: "Driver desligado flutua Z · Dispositivo Vivo",
+    truth: "Pull ainda define · Dispositivo Vivo",
+    blurb: "Lei: Float Z — driver desligado flutua Z no Dispositivo Vivo.",
+  },
+  "sf.pullw": {
+    title: "Pull definindo barramento flutuante",
+    goal: "LEVEL = ZBUS AND PULL",
+    place: "Pull define nivel do barramento flutuante · Dispositivo Vivo",
+    truth: "Forte ainda sobrescreve · Dispositivo Vivo",
+    blurb: "Lei: Pull weak — pull define nivel do barramento flutuante no Dispositivo Vivo.",
+  },
+  "sf.zprop": {
+    title: "Z propagando pelo pass",
+    goal: "OUTZ = INZ AND PASS",
+    place: "Z propaga pelo pass · Dispositivo Vivo",
+    truth: "Forte ainda bloqueia · Dispositivo Vivo",
+    blurb: "Lei: Z propagate — Z propaga pelo pass no Dispositivo Vivo.",
+  },
+  "sf.contn": {
+    title: "Contencao de drives opostos em X",
+    goal: "X = D0 AND D1",
+    place: "Drives opostos contende para X · Dispositivo Vivo",
+    truth: "Strength ainda resolve · Dispositivo Vivo",
+    blurb: "Lei: Contention — drives opostos contende para X no Dispositivo Vivo.",
+  },
+  "sf.stren": {
+    title: "Resolucao por strength superior",
+    goal: "RES = SUP AND INF",
+    place: "Strength superior resolve · Dispositivo Vivo",
+    truth: "Igual ainda vira X · Dispositivo Vivo",
+    blurb: "Lei: Strength resolve — strength superior resolve no Dispositivo Vivo.",
+  },
+"sf.asidf": {
     title: "Flush de TLB com ASID casado",
     goal: "FLUSH = ASID AND MATCH",
     place: "ASID casado faz flush da TLB · Dispositivo Vivo",
