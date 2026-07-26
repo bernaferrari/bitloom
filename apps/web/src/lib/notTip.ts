@@ -10459,5 +10459,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.bne2") {
+    return {
+      title: "BNE take gate",
+      missionId,
+      goal: "TAKE = EQ_N AND EN",
+      place: "Not-equal branch fires · Living Device",
+      truth: "EQ still inverts · Living Device",
+      blurb: "Law: BNE take — not-equal branch fires on Living Device.",
+    };
+  }
+  if (missionId === "sf.blt2") {
+    return {
+      title: "BLT take gate",
+      missionId,
+      goal: "TAKE = LT AND EN",
+      place: "Less-than branch fires · Living Device",
+      truth: "SLT still feeds · Living Device",
+      blurb: "Law: BLT take — less-than branch fires on Living Device.",
+    };
+  }
+  if (missionId === "sf.aluctl") {
+    return {
+      title: "ALU funct control",
+      missionId,
+      goal: "OP = F3 AND DEC",
+      place: "Funct selects ALU op · Living Device",
+      truth: "Opcode still qualifies · Living Device",
+      blurb: "Law: ALU control — funct selects ALU op on Living Device.",
+    };
+  }
+  if (missionId === "sf.jtar") {
+    return {
+      title: "Jump target select",
+      missionId,
+      goal: "TGT = J AND BASE",
+      place: "Jump uses base target · Living Device",
+      truth: "PC still adds · Living Device",
+      blurb: "Law: Jump target — jump uses base target on Living Device.",
+    };
+  }
+  if (missionId === "sf.ldsext") {
+    return {
+      title: "Load sign-extend enable",
+      missionId,
+      goal: "SEXT = LD AND SIGN",
+      place: "Signed load extends · Living Device",
+      truth: "LB/LH still differ · Living Device",
+      blurb: "Law: Load sext — signed load extends on Living Device.",
+    };
+  }
+  if (missionId === "sf.stbe") {
+    return {
+      title: "Store byte-enable",
+      missionId,
+      goal: "BE = ST AND MASK",
+      place: "Store enables byte lane · Living Device",
+      truth: "SB/SH still mask · Living Device",
+      blurb: "Law: Store BE — store enables byte lane on Living Device.",
+    };
+  }
+  if (missionId === "sf.pchk") {
+    return {
+      title: "Privilege access check",
+      missionId,
+      goal: "OK = PRIV AND EN",
+      place: "Privilege allows access · Living Device",
+      truth: "U-mode still faults · Living Device",
+      blurb: "Law: Priv check — privilege allows access on Living Device.",
+    };
+  }
+  if (missionId === "sf.trapg") {
+    return {
+      title: "Exception trap gate",
+      missionId,
+      goal: "TRAP = EXC AND IE",
+      place: "Exception takes when enabled · Living Device",
+      truth: "Cause still latches · Living Device",
+      blurb: "Law: Trap gate — exception takes when enabled on Living Device.",
+    };
+  }
+
   return null;
 }

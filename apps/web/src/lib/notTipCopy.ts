@@ -2615,7 +2615,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.lsq": {
+  
+  "sf.bne2": {
+    title: "Gate de take BNE",
+    goal: "TAKE = EQ_N AND EN",
+    place: "Branch not-equal dispara · Dispositivo Vivo",
+    truth: "EQ ainda inverte · Dispositivo Vivo",
+    blurb: "Lei: BNE take — branch not-equal dispara no Dispositivo Vivo.",
+  },
+  "sf.blt2": {
+    title: "Gate de take BLT",
+    goal: "TAKE = LT AND EN",
+    place: "Branch less-than dispara · Dispositivo Vivo",
+    truth: "SLT ainda alimenta · Dispositivo Vivo",
+    blurb: "Lei: BLT take — branch less-than dispara no Dispositivo Vivo.",
+  },
+  "sf.aluctl": {
+    title: "Controle de funct da ALU",
+    goal: "OP = F3 AND DEC",
+    place: "Funct seleciona op da ALU · Dispositivo Vivo",
+    truth: "Opcode ainda qualifica · Dispositivo Vivo",
+    blurb: "Lei: ALU control — funct seleciona op da ALU no Dispositivo Vivo.",
+  },
+  "sf.jtar": {
+    title: "Select de target de jump",
+    goal: "TGT = J AND BASE",
+    place: "Jump usa target de base · Dispositivo Vivo",
+    truth: "PC ainda soma · Dispositivo Vivo",
+    blurb: "Lei: Jump target — jump usa target de base no Dispositivo Vivo.",
+  },
+  "sf.ldsext": {
+    title: "Enable de sign-extend no load",
+    goal: "SEXT = LD AND SIGN",
+    place: "Load signed estende · Dispositivo Vivo",
+    truth: "LB/LH ainda diferem · Dispositivo Vivo",
+    blurb: "Lei: Load sext — load signed estende no Dispositivo Vivo.",
+  },
+  "sf.stbe": {
+    title: "Byte-enable de store",
+    goal: "BE = ST AND MASK",
+    place: "Store habilita lane de byte · Dispositivo Vivo",
+    truth: "SB/SH ainda mascaram · Dispositivo Vivo",
+    blurb: "Lei: Store BE — store habilita lane de byte no Dispositivo Vivo.",
+  },
+  "sf.pchk": {
+    title: "Check de privilegio",
+    goal: "OK = PRIV AND EN",
+    place: "Privilegio permite acesso · Dispositivo Vivo",
+    truth: "U-mode ainda falha · Dispositivo Vivo",
+    blurb: "Lei: Priv check — privilegio permite acesso no Dispositivo Vivo.",
+  },
+  "sf.trapg": {
+    title: "Gate de trap de exception",
+    goal: "TRAP = EXC AND IE",
+    place: "Exception toma quando habilitada · Dispositivo Vivo",
+    truth: "Cause ainda trava · Dispositivo Vivo",
+    blurb: "Lei: Trap gate — exception toma quando habilitada no Dispositivo Vivo.",
+  },
+"sf.lsq": {
     title: "Enqueue de slot livre LSQ",
     goal: "ENQ = LD AND SLOT",
     place: "Load entra em slot livre da LSQ · Dispositivo Vivo",

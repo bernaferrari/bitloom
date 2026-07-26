@@ -724,7 +724,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.lsq": {"prompt": "LSQ: o que endereco ainda espera, por que STLF ainda busca, e como cheio ainda trava no Dispositivo Vivo?", "hint": "ENQ = LD AND SLOT · Dispositivo Vivo."},
+  
+  "sf.bne2": {"prompt": "BNE: o que EQ ainda inverte, por que PC ainda faz mux, e como delay-slot ainda importa no Dispositivo Vivo?", "hint": "TAKE = EQ_N AND EN · Dispositivo Vivo."},
+  "sf.blt2": {"prompt": "BLT: o que SLT ainda alimenta, por que signed ainda difere, e como BGE ainda complementa no Dispositivo Vivo?", "hint": "TAKE = LT AND EN · Dispositivo Vivo."},
+  "sf.aluctl": {"prompt": "ALU ctl: o que opcode ainda qualifica, por que R-type ainda difere, e como sub ainda usa invert no Dispositivo Vivo?", "hint": "OP = F3 AND DEC · Dispositivo Vivo."},
+  "sf.jtar": {"prompt": "Jump target: o que PC ainda soma, por que JALR ainda usa rs1, e como misalign ainda trapa no Dispositivo Vivo?", "hint": "TGT = J AND BASE · Dispositivo Vivo."},
+  "sf.ldsext": {"prompt": "Load sext: o que LB/LH ainda diferem, por que LBU ainda zera, e como WB ainda faz mux no Dispositivo Vivo?", "hint": "SEXT = LD AND SIGN · Dispositivo Vivo."},
+  "sf.stbe": {"prompt": "Store BE: o que SB/SH ainda mascaram, por que align ainda importa, e como WBUF ainda mescla no Dispositivo Vivo?", "hint": "BE = ST AND MASK · Dispositivo Vivo."},
+  "sf.pchk": {"prompt": "Priv check: o que U-mode ainda falha, por que MPRV ainda eleva, e como PMP ainda empilha no Dispositivo Vivo?", "hint": "OK = PRIV AND EN · Dispositivo Vivo."},
+  "sf.trapg": {"prompt": "Trap gate: o que cause ainda trava, por que EPC ainda salva, e como vector ainda redireciona no Dispositivo Vivo?", "hint": "TRAP = EXC AND IE · Dispositivo Vivo."},"sf.lsq": {"prompt": "LSQ: o que endereco ainda espera, por que STLF ainda busca, e como cheio ainda trava no Dispositivo Vivo?", "hint": "ENQ = LD AND SLOT · Dispositivo Vivo."},
   "sf.stq": {"prompt": "STQ: o que commit ainda drena, por que forward ainda casa, e como cheio ainda bloqueia no Dispositivo Vivo?", "hint": "ENQ = ST AND SLOT · Dispositivo Vivo."},
   "sf.iqf": {"prompt": "IQ full: o que select ainda drena, por que backpressure ainda sobe, e como rename ainda espera no Dispositivo Vivo?", "hint": "STALL = DISP AND FULL · Dispositivo Vivo."},
   "sf.robn": {"prompt": "ROB full: o que retire ainda libera, por que in-order ainda liga, e como decode ainda pausa no Dispositivo Vivo?", "hint": "STALL = DISP AND FULL · Dispositivo Vivo."},

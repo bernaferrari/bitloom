@@ -9659,6 +9659,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "bne2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EQ_N" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BNE take — TAKE=EQ_N∧EN not-equal branch fires · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "blt2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BLT take — TAKE=LT∧EN less-than branch fires · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "aluctl") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "F3" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DEC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ALU control — OP=F3∧DEC funct selects ALU op · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "jtar") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "J" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BASE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TGT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Jump target — TGT=J∧BASE jump uses base target · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ldsext") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SIGN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SEXT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Load sext — SEXT=LD∧SIGN signed load extends · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stbe") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MASK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Store BE — BE=ST∧MASK store enables byte lane · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pchk") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PRIV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Priv check — OK=PRIV∧EN privilege allows access · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "trapg") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EXC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TRAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Trap gate — TRAP=EXC∧IE exception takes when enabled · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

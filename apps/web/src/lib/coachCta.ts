@@ -1041,6 +1041,14 @@ const EN: Record<string, string> = {
   "sf.kill2": "Build kill younger on bad · Living Device",
   "sf.stal2": "Build hazard pipe stall · Living Device",
   "sf.flsh2": "Build mispredict pipe flush · Living Device",
+  "sf.bne2": "Build BNE take gate · Living Device",
+  "sf.blt2": "Build BLT take gate · Living Device",
+  "sf.aluctl": "Build ALU funct control · Living Device",
+  "sf.jtar": "Build jump target select · Living Device",
+  "sf.ldsext": "Build load sign-extend enable · Living Device",
+  "sf.stbe": "Build store byte-enable · Living Device",
+  "sf.pchk": "Build privilege access check · Living Device",
+  "sf.trapg": "Build exception trap gate · Living Device",
 
 };
 
@@ -2084,6 +2092,14 @@ const PT: Record<string, string> = {
   "sf.kill2": "Monte kill de mais jovens no bad · Dispositivo Vivo",
   "sf.stal2": "Monte stall de pipe por hazard · Dispositivo Vivo",
   "sf.flsh2": "Monte flush de pipe no mispredict · Dispositivo Vivo",
+  "sf.bne2": "Monte gate de take BNE · Dispositivo Vivo",
+  "sf.blt2": "Monte gate de take BLT · Dispositivo Vivo",
+  "sf.aluctl": "Monte controle de funct da ALU · Dispositivo Vivo",
+  "sf.jtar": "Monte select de target de jump · Dispositivo Vivo",
+  "sf.ldsext": "Monte enable de sign-extend no load · Dispositivo Vivo",
+  "sf.stbe": "Monte byte-enable de store · Dispositivo Vivo",
+  "sf.pchk": "Monte check de privilegio · Dispositivo Vivo",
+  "sf.trapg": "Monte gate de trap de exception · Dispositivo Vivo",
 
 };
 
@@ -3144,6 +3160,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.kill2": "Kill younger on bad",
   "sf.stal2": "Hazard pipe stall",
   "sf.flsh2": "Mispredict pipe flush",
+  "sf.bne2": "BNE take gate",
+  "sf.blt2": "BLT take gate",
+  "sf.aluctl": "ALU funct control",
+  "sf.jtar": "Jump target select",
+  "sf.ldsext": "Load sign-extend enable",
+  "sf.stbe": "Store byte-enable",
+  "sf.pchk": "Privilege access check",
+  "sf.trapg": "Exception trap gate",
 
 };
 
@@ -4187,6 +4211,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.kill2": "Kill de mais jovens no bad",
   "sf.stal2": "Stall de pipe por hazard",
   "sf.flsh2": "Flush de pipe no mispredict",
+  "sf.bne2": "Gate de take BNE",
+  "sf.blt2": "Gate de take BLT",
+  "sf.aluctl": "Controle de funct da ALU",
+  "sf.jtar": "Select de target de jump",
+  "sf.ldsext": "Enable de sign-extend no load",
+  "sf.stbe": "Byte-enable de store",
+  "sf.pchk": "Check de privilegio",
+  "sf.trapg": "Gate de trap de exception",
 
 };
 

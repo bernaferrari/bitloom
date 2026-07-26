@@ -1156,7 +1156,15 @@ const PT: Record<string, string> = {
   "Bypass — FWD=PROD∧NEED producer feeds needy consumer · Living Device": "Bypass — FWD=PROD∧NEED producer alimenta consumidor necessitado · Dispositivo Vivo",
   "Kill younger — KILL=BAD∧YOUNG bad event kills younger · Living Device": "Kill younger — KILL=BAD∧YOUNG evento bad mata mais jovens · Dispositivo Vivo",
   "Pipe stall — STALL=HAZ∧PIPE hazard stalls the pipe · Living Device": "Pipe stall — STALL=HAZ∧PIPE hazard trava o pipe · Dispositivo Vivo",
-  "Pipe flush — FLUSH=MISP∧PIPE mispredict flushes pipe · Living Device": "Pipe flush — FLUSH=MISP∧PIPE mispredict faz flush do pipe · Dispositivo Vivo"
+  "Pipe flush — FLUSH=MISP∧PIPE mispredict flushes pipe · Living Device": "Pipe flush — FLUSH=MISP∧PIPE mispredict faz flush do pipe · Dispositivo Vivo",
+  "BNE take — TAKE=EQ_N∧EN not-equal branch fires · Living Device": "BNE take — TAKE=EQ_N∧EN branch not-equal dispara · Dispositivo Vivo",
+  "BLT take — TAKE=LT∧EN less-than branch fires · Living Device": "BLT take — TAKE=LT∧EN branch less-than dispara · Dispositivo Vivo",
+  "ALU control — OP=F3∧DEC funct selects ALU op · Living Device": "ALU control — OP=F3∧DEC funct seleciona op da ALU · Dispositivo Vivo",
+  "Jump target — TGT=J∧BASE jump uses base target · Living Device": "Jump target — TGT=J∧BASE jump usa target de base · Dispositivo Vivo",
+  "Load sext — SEXT=LD∧SIGN signed load extends · Living Device": "Load sext — SEXT=LD∧SIGN load signed estende · Dispositivo Vivo",
+  "Store BE — BE=ST∧MASK store enables byte lane · Living Device": "Store BE — BE=ST∧MASK store habilita lane de byte · Dispositivo Vivo",
+  "Priv check — OK=PRIV∧EN privilege allows access · Living Device": "Priv check — OK=PRIV∧EN privilegio permite acesso · Dispositivo Vivo",
+  "Trap gate — TRAP=EXC∧IE exception takes when enabled · Living Device": "Trap gate — TRAP=EXC∧IE exception toma quando habilitada · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

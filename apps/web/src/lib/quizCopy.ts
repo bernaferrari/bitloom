@@ -4087,7 +4087,15 @@ const PT: Record<string, string> = {
   "path.ha": "Half adder no Dispositivo Vivo: A⊕B. Nomeie bit de soma de A e B.",
 
   "path.lsq": "LSQ no Dispositivo Vivo: LD∧SLOT. Nomeie load entrando em slot livre da LSQ.",
-  "path.flsh2": "Pipe flush no Dispositivo Vivo: MISP∧PIPE. Nomeie mispredict fazendo flush do pipe.",
+
+  "path.bne2": "BNE no Dispositivo Vivo: EQ_N∧EN. Nomeie branch not-equal disparando.",
+  "path.blt2": "BLT no Dispositivo Vivo: LT∧EN. Nomeie branch less-than disparando.",
+  "path.aluctl": "ALU ctl no Dispositivo Vivo: F3∧DEC. Nomeie funct selecionando op da ALU.",
+  "path.jtar": "Jump target no Dispositivo Vivo: J∧BASE. Nomeie jump usando target de base.",
+  "path.ldsext": "Load sext no Dispositivo Vivo: LD∧SIGN. Nomeie load signed estendendo.",
+  "path.stbe": "Store BE no Dispositivo Vivo: ST∧MASK. Nomeie store habilitando lane de byte.",
+  "path.pchk": "Priv check no Dispositivo Vivo: PRIV∧EN. Nomeie privilegio permitindo acesso.",
+  "path.trapg": "Trap gate no Dispositivo Vivo: EXC∧IE. Nomeie exception tomando quando habilitada.",  "path.flsh2": "Pipe flush no Dispositivo Vivo: MISP∧PIPE. Nomeie mispredict fazendo flush do pipe.",
   "path.moore3": "Moore no Dispositivo Vivo: STATE∧CLK. Nomeie saida seguindo so o estado.",
   "path.mealy3": "Mealy no Dispositivo Vivo: IN∧STATE. Nomeie saida dependendo de entrada e estado.",  "path.fa2": "Full adder no Dispositivo Vivo: A∧Cin. Nomeie carry quando A e Cin.",
   "path.rca": "Ripple no Dispositivo Vivo: Ci∧Gi. Nomeie carry de estagio propagando.",
