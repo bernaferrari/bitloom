@@ -702,7 +702,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.mxrb": {"prompt": "MXR: o que SUM ainda emparelha, por que fetch ainda difere, e como PTE.X ainda faz gate no Dispositivo Vivo?", "hint": "READ = MXR AND XONLY · Dispositivo Vivo."},
+  
+  "sf.meta": {"prompt": "Meta predictor: o que histerese ainda gruda, por que hybrid ainda vence, e como update ainda treina no Dispositivo Vivo?", "hint": "PICK = LOC OR GLB · Dispositivo Vivo."},
+  "sf.conf": {"prompt": "Confidence: o que override ainda trava, por que low ainda espera, e como threshold ainda afina no Dispositivo Vivo?", "hint": "USE = PRED AND HI · Dispositivo Vivo."},
+  "sf.nlu": {"prompt": "NLU: o que macro ainda expande, por que width ainda limita, e como fuse ainda encolhe no Dispositivo Vivo?", "hint": "N = UOP AND DEC · Dispositivo Vivo."},
+  "sf.awake": {"prompt": "Wakeup: o que CAM ainda varre, por que especulativo ainda envenena, e como select ainda segue no Dispositivo Vivo?", "hint": "RDY = TAG AND MATCH · Dispositivo Vivo."},
+  "sf.selq": {"prompt": "Select: o que idade ainda ranqueia, por que porta ainda liga, e como width ainda cap no Dispositivo Vivo?", "hint": "ISS = RDY AND PORT · Dispositivo Vivo."},
+  "sf.tageu": {"prompt": "TAGE useful: o que allocate ainda rouba, por que periodo ainda limpa, e como provider ainda vence no Dispositivo Vivo?", "hint": "KEEP = U AND HIT · Dispositivo Vivo."},
+  "sf.btba": {"prompt": "BTB allocate: o que LRU ainda escolhe, por que not-taken ainda pula, e como target ainda preenche no Dispositivo Vivo?", "hint": "ALLOC = MISS AND TAKEN · Dispositivo Vivo."},
+  "sf.cmw": {"prompt": "Commit width: o que in-order ainda forca, por que exception ainda para, e como free ainda recicla no Dispositivo Vivo?", "hint": "COM = HEAD AND DONE · Dispositivo Vivo."},"sf.mxrb": {"prompt": "MXR: o que SUM ainda emparelha, por que fetch ainda difere, e como PTE.X ainda faz gate no Dispositivo Vivo?", "hint": "READ = MXR AND XONLY · Dispositivo Vivo."},
   "sf.twb": {"prompt": "TW: o que idle ainda custa, por que hypervisor ainda precisa, e como WFI ainda emparelha no Dispositivo Vivo?", "hint": "TRAP = TW AND WFI · Dispositivo Vivo."},
   "sf.ube": {"prompt": "UBE: o que SBE ainda espelha, por que ABI ainda importa, e como misaligned ainda faulta no Dispositivo Vivo?", "hint": "BE = UBE AND ULOAD · Dispositivo Vivo."},
   "sf.menvc": {"prompt": "MENVCFG: o que CBZE ainda zera, por que PBMTE ainda marca, e como S-mode ainda herda no Dispositivo Vivo?", "hint": "ENV = FIOM AND APPLY · Dispositivo Vivo."},

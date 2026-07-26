@@ -8677,5 +8677,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.meta") {
+    return {
+      title: "Meta-predictor table chooser",
+      missionId,
+      goal: "PICK = LOC OR GLB",
+      place: "Chooser picks a table · Living Device",
+      truth: "Hysteresis still sticks · Living Device",
+      blurb: "Law: Meta predictor — chooser picks a table on Living Device.",
+    };
+  }
+  if (missionId === "sf.conf") {
+    return {
+      title: "High-confidence predict use",
+      missionId,
+      goal: "USE = PRED AND HI",
+      place: "High confidence uses the predict · Living Device",
+      truth: "Override still stalls · Living Device",
+      blurb: "Law: Confidence — high confidence uses the predict on Living Device.",
+    };
+  }
+  if (missionId === "sf.nlu") {
+    return {
+      title: "NLU decoded uop count",
+      missionId,
+      goal: "N = UOP AND DEC",
+      place: "Decoded uops are counted · Living Device",
+      truth: "Macro still expands · Living Device",
+      blurb: "Law: NLU — decoded uops are counted on Living Device.",
+    };
+  }
+  if (missionId === "sf.awake") {
+    return {
+      title: "Wakeup tag broadcast match",
+      missionId,
+      goal: "RDY = TAG AND MATCH",
+      place: "Broadcast tag match makes ready · Living Device",
+      truth: "CAM still scans · Living Device",
+      blurb: "Law: Wakeup — broadcast tag match makes ready on Living Device.",
+    };
+  }
+  if (missionId === "sf.selq") {
+    return {
+      title: "Select-queue ready issue",
+      missionId,
+      goal: "ISS = RDY AND PORT",
+      place: "Ready plus free port issues · Living Device",
+      truth: "Age still ranks · Living Device",
+      blurb: "Law: Select — ready plus free port issues on Living Device.",
+    };
+  }
+  if (missionId === "sf.tageu") {
+    return {
+      title: "TAGE useful-bit keep",
+      missionId,
+      goal: "KEEP = U AND HIT",
+      place: "Useful bit keeps the entry · Living Device",
+      truth: "Allocate still steals · Living Device",
+      blurb: "Law: TAGE useful — useful bit keeps the entry on Living Device.",
+    };
+  }
+  if (missionId === "sf.btba") {
+    return {
+      title: "BTB allocate on taken miss",
+      missionId,
+      goal: "ALLOC = MISS AND TAKEN",
+      place: "Taken miss allocates · Living Device",
+      truth: "LRU still picks · Living Device",
+      blurb: "Law: BTB allocate — taken miss allocates on Living Device.",
+    };
+  }
+  if (missionId === "sf.cmw") {
+    return {
+      title: "Commit width head done",
+      missionId,
+      goal: "COM = HEAD AND DONE",
+      place: "Head done commits · Living Device",
+      truth: "In-order still forces · Living Device",
+      blurb: "Law: Commit width — head done commits on Living Device.",
+    };
+  }
+
   return null;
 }

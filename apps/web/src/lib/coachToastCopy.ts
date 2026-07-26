@@ -980,7 +980,15 @@ const PT: Record<string, string> = {
   "SENVCFG — ENV=CBZE∧APPLY supervisor envcfg applies · Living Device": "SENVCFG — ENV=CBZE∧APPLY envcfg de supervisor aplica · Dispositivo Vivo",
   "SCOUNTEREN — OK=EN∧UMODE U-mode counter read allowed · Living Device": "SCOUNTEREN — OK=EN∧UMODE leitura de counter U-mode permitida · Dispositivo Vivo",
   "MCOUNTEREN — OK=EN∧SMODE S-mode counter read allowed · Living Device": "MCOUNTEREN — OK=EN∧SMODE leitura de counter S-mode permitida · Dispositivo Vivo",
-  "MCOUNTINHIBIT — HOLD=INH∧TICK inhibit freezes counter · Living Device": "MCOUNTINHIBIT — HOLD=INH∧TICK inhibit congela counter · Dispositivo Vivo"
+  "MCOUNTINHIBIT — HOLD=INH∧TICK inhibit freezes counter · Living Device": "MCOUNTINHIBIT — HOLD=INH∧TICK inhibit congela counter · Dispositivo Vivo",
+  "Meta predictor — PICK=LOC∨GLB chooser picks a table · Living Device": "Meta predictor — PICK=LOC∨GLB chooser escolhe uma tabela · Dispositivo Vivo",
+  "Confidence — USE=PRED∧HI high confidence uses predict · Living Device": "Confidence — USE=PRED∧HI alta confianca usa o predict · Dispositivo Vivo",
+  "NLU count — N=UOP∧DEC decoded uops counted · Living Device": "NLU count — N=UOP∧DEC uops decodificados contados · Dispositivo Vivo",
+  "Wakeup match — RDY=TAG∧MATCH broadcast tag wakes · Living Device": "Wakeup match — RDY=TAG∧MATCH tag broadcast acorda · Dispositivo Vivo",
+  "Select queue — ISS=RDY∧PORT ready plus free port issues · Living Device": "Select queue — ISS=RDY∧PORT ready mais porta livre emite · Dispositivo Vivo",
+  "TAGE useful — KEEP=U∧HIT useful bit keeps entry · Living Device": "TAGE useful — KEEP=U∧HIT useful bit mantem entrada · Dispositivo Vivo",
+  "BTB allocate — ALLOC=MISS∧TAKEN taken miss allocates · Living Device": "BTB allocate — ALLOC=MISS∧TAKEN miss taken aloca · Dispositivo Vivo",
+  "Commit width — COM=HEAD∧DONE head done commits · Living Device": "Commit width — COM=HEAD∧DONE head done faz commit · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

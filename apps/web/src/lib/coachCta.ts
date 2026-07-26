@@ -865,6 +865,14 @@ const EN: Record<string, string> = {
   "sf.scount": "Build SCOUNTEREN U-mode allow · Living Device",
   "sf.mcounth": "Build MCOUNTEREN S-mode allow · Living Device",
   "sf.minh": "Build MCOUNTINHIBIT freeze · Living Device",
+  "sf.meta": "Build meta-predictor table chooser · Living Device",
+  "sf.conf": "Build high-confidence predict use · Living Device",
+  "sf.nlu": "Build NLU decoded uop count · Living Device",
+  "sf.awake": "Build wakeup tag broadcast match · Living Device",
+  "sf.selq": "Build select-queue ready issue · Living Device",
+  "sf.tageu": "Build TAGE useful-bit keep · Living Device",
+  "sf.btba": "Build BTB allocate on taken miss · Living Device",
+  "sf.cmw": "Build commit width head done · Living Device",
 
 };
 
@@ -1732,6 +1740,14 @@ const PT: Record<string, string> = {
   "sf.scount": "Monte allow U-mode de SCOUNTEREN · Dispositivo Vivo",
   "sf.mcounth": "Monte allow S-mode de MCOUNTEREN · Dispositivo Vivo",
   "sf.minh": "Monte freeze de MCOUNTINHIBIT · Dispositivo Vivo",
+  "sf.meta": "Monte seletor de tabela do meta-predictor · Dispositivo Vivo",
+  "sf.conf": "Monte uso de predict com alta confianca · Dispositivo Vivo",
+  "sf.nlu": "Monte contagem NLU de uop decodificado · Dispositivo Vivo",
+  "sf.awake": "Monte match de tag de wakeup broadcast · Dispositivo Vivo",
+  "sf.selq": "Monte issue ready da select-queue · Dispositivo Vivo",
+  "sf.tageu": "Monte keep do useful-bit TAGE · Dispositivo Vivo",
+  "sf.btba": "Monte allocate de BTB em miss taken · Dispositivo Vivo",
+  "sf.cmw": "Monte commit width com head done · Dispositivo Vivo",
 
 };
 
@@ -2616,6 +2632,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.scount": "SCOUNTEREN U-mode allow",
   "sf.mcounth": "MCOUNTEREN S-mode allow",
   "sf.minh": "MCOUNTINHIBIT freeze",
+  "sf.meta": "Meta-predictor table chooser",
+  "sf.conf": "High-confidence predict use",
+  "sf.nlu": "NLU decoded uop count",
+  "sf.awake": "Wakeup tag broadcast match",
+  "sf.selq": "Select-queue ready issue",
+  "sf.tageu": "TAGE useful-bit keep",
+  "sf.btba": "BTB allocate on taken miss",
+  "sf.cmw": "Commit width head done",
 
 };
 
@@ -3483,6 +3507,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.scount": "Allow U-mode de SCOUNTEREN",
   "sf.mcounth": "Allow S-mode de MCOUNTEREN",
   "sf.minh": "Freeze de MCOUNTINHIBIT",
+  "sf.meta": "Seletor de tabela do meta-predictor",
+  "sf.conf": "Uso de predict com alta confianca",
+  "sf.nlu": "Contagem NLU de uop decodificado",
+  "sf.awake": "Match de tag de wakeup broadcast",
+  "sf.selq": "Issue ready da select-queue",
+  "sf.tageu": "Keep do useful-bit TAGE",
+  "sf.btba": "Allocate de BTB em miss taken",
+  "sf.cmw": "Commit width com head done",
 
 };
 

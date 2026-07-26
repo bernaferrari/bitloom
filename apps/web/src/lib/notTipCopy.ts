@@ -2593,7 +2593,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.mxrb": {
+  
+  "sf.meta": {
+    title: "Seletor de tabela do meta-predictor",
+    goal: "PICK = LOC OR GLB",
+    place: "Chooser escolhe uma tabela · Dispositivo Vivo",
+    truth: "Histerese ainda gruda · Dispositivo Vivo",
+    blurb: "Lei: meta predictor — chooser escolhe uma tabela no Dispositivo Vivo.",
+  },
+  "sf.conf": {
+    title: "Uso de predict com alta confianca",
+    goal: "USE = PRED AND HI",
+    place: "Alta confianca usa o predict · Dispositivo Vivo",
+    truth: "Override ainda trava · Dispositivo Vivo",
+    blurb: "Lei: confidence — alta confianca usa o predict no Dispositivo Vivo.",
+  },
+  "sf.nlu": {
+    title: "Contagem NLU de uop decodificado",
+    goal: "N = UOP AND DEC",
+    place: "Uops decodificados sao contados · Dispositivo Vivo",
+    truth: "Macro ainda expande · Dispositivo Vivo",
+    blurb: "Lei: NLU — uops decodificados sao contados no Dispositivo Vivo.",
+  },
+  "sf.awake": {
+    title: "Match de tag de wakeup broadcast",
+    goal: "RDY = TAG AND MATCH",
+    place: "Match de tag broadcast deixa ready · Dispositivo Vivo",
+    truth: "CAM ainda varre · Dispositivo Vivo",
+    blurb: "Lei: wakeup — match de tag broadcast deixa ready no Dispositivo Vivo.",
+  },
+  "sf.selq": {
+    title: "Issue ready da select-queue",
+    goal: "ISS = RDY AND PORT",
+    place: "Ready mais porta livre emite · Dispositivo Vivo",
+    truth: "Idade ainda ranqueia · Dispositivo Vivo",
+    blurb: "Lei: select — ready mais porta livre emite no Dispositivo Vivo.",
+  },
+  "sf.tageu": {
+    title: "Keep do useful-bit TAGE",
+    goal: "KEEP = U AND HIT",
+    place: "Useful bit mantem a entrada · Dispositivo Vivo",
+    truth: "Allocate ainda rouba · Dispositivo Vivo",
+    blurb: "Lei: TAGE useful — useful bit mantem a entrada no Dispositivo Vivo.",
+  },
+  "sf.btba": {
+    title: "Allocate de BTB em miss taken",
+    goal: "ALLOC = MISS AND TAKEN",
+    place: "Miss taken aloca · Dispositivo Vivo",
+    truth: "LRU ainda escolhe · Dispositivo Vivo",
+    blurb: "Lei: BTB allocate — miss taken aloca no Dispositivo Vivo.",
+  },
+  "sf.cmw": {
+    title: "Commit width com head done",
+    goal: "COM = HEAD AND DONE",
+    place: "Head done faz commit · Dispositivo Vivo",
+    truth: "In-order ainda forca · Dispositivo Vivo",
+    blurb: "Lei: commit width — head done faz commit no Dispositivo Vivo.",
+  },
+"sf.mxrb": {
     title: "Leitura MXR de pagina executavel",
     goal: "READ = MXR AND XONLY",
     place: "Paginas executaveis ficam legiveis · Dispositivo Vivo",

@@ -1453,6 +1453,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.mcounth":
     case "sf.minh":
       return ["core_runner", "both_agree"];
+
+    case "sf.meta":
+    case "sf.conf":
+    case "sf.nlu":
+    case "sf.awake":
+    case "sf.selq":
+    case "sf.tageu":
+    case "sf.btba":
+    case "sf.cmw":
+      return ["path_walker", "both_agree"];
 default:
       return [];
   }
