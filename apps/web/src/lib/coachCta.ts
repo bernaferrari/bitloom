@@ -793,6 +793,14 @@ const EN: Record<string, string> = {
   "sf.sepc-w": "Build SEPC saves trap PC · Living Device",
   "sf.stval-c": "Build STVAL fault address · Living Device",
   "sf.pmpcfg": "Build PMPCFG region arm · Living Device",
+  "sf.snp-f": "Build snoop filter pass · Living Device",
+  "sf.incl-l2": "Build inclusive L2 holds L1 · Living Device",
+  "sf.excl-l2": "Build exclusive L2 line move · Living Device",
+  "sf.wna": "Build write-no-allocate bypass · Living Device",
+  "sf.vic-c": "Build victim cache hold · Living Device",
+  "sf.page-w": "Build page-table walk PTE · Living Device",
+  "sf.tlb-w": "Build TLB miss walk fill · Living Device",
+  "sf.sf-m": "Build snoop filter directory miss · Living Device",
 
 };
 
@@ -1588,6 +1596,14 @@ const PT: Record<string, string> = {
   "sf.sepc-w": "Monte SEPC salvando PC do trap · Dispositivo Vivo",
   "sf.stval-c": "Monte STVAL com endereco de fault · Dispositivo Vivo",
   "sf.pmpcfg": "Monte arm de regiao PMPCFG · Dispositivo Vivo",
+  "sf.snp-f": "Monte pass de snoop filter · Dispositivo Vivo",
+  "sf.incl-l2": "Monte L2 inclusive segurando L1 · Dispositivo Vivo",
+  "sf.excl-l2": "Monte move de linha L2 exclusive · Dispositivo Vivo",
+  "sf.wna": "Monte bypass write-no-allocate · Dispositivo Vivo",
+  "sf.vic-c": "Monte hold de victim cache · Dispositivo Vivo",
+  "sf.page-w": "Monte walk de page-table ate PTE · Dispositivo Vivo",
+  "sf.tlb-w": "Monte fill de TLB apos walk · Dispositivo Vivo",
+  "sf.sf-m": "Monte miss de snoop filter no directory · Dispositivo Vivo",
 
 };
 
@@ -2400,6 +2416,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.sepc-w": "SEPC saves trap PC",
   "sf.stval-c": "STVAL fault address",
   "sf.pmpcfg": "PMPCFG region arm",
+  "sf.snp-f": "Snoop filter pass",
+  "sf.incl-l2": "Inclusive L2 holds L1",
+  "sf.excl-l2": "Exclusive L2 line move",
+  "sf.wna": "Write-no-allocate bypass",
+  "sf.vic-c": "Victim cache hold",
+  "sf.page-w": "Page-table walk PTE",
+  "sf.tlb-w": "TLB miss walk fill",
+  "sf.sf-m": "Snoop filter directory miss",
 
 };
 
@@ -3195,6 +3219,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.sepc-w": "SEPC salvando PC do trap",
   "sf.stval-c": "STVAL com endereco de fault",
   "sf.pmpcfg": "Arm de regiao PMPCFG",
+  "sf.snp-f": "Pass de snoop filter",
+  "sf.incl-l2": "L2 inclusive segurando L1",
+  "sf.excl-l2": "Move de linha L2 exclusive",
+  "sf.wna": "Bypass write-no-allocate",
+  "sf.vic-c": "Hold de victim cache",
+  "sf.page-w": "Walk de page-table ate PTE",
+  "sf.tlb-w": "Fill de TLB apos walk",
+  "sf.sf-m": "Miss de snoop filter no directory",
 
 };
 

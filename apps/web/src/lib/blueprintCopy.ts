@@ -693,7 +693,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.sstatus": {"prompt": "SSTATUS: o que SPIE ainda sombreia, por que U-mode ainda restringe, e como CSRRS ainda seta no Dispositivo Vivo?", "hint": "VIEW = SIE AND READ · Dispositivo Vivo."},
+  
+  "sf.snp-f": {"prompt": "Snoop filter: o que miss ainda descarta, por que directory ainda respalda, e como bandwidth ainda economiza no Dispositivo Vivo?", "hint": "PASS = SNOOP AND FILTER · Dispositivo Vivo."},
+  "sf.incl-l2": {"prompt": "Inclusive L2: o que back-invalidate ainda forca, por que capacidade ainda duplica, e como snoop ainda simplifica no Dispositivo Vivo?", "hint": "HOLD = L1 AND L2 · Dispositivo Vivo."},
+  "sf.excl-l2": {"prompt": "Exclusive L2: o que capacidade ainda cresce, por que victim ainda preenche, e como snoop ainda difere no Dispositivo Vivo?", "hint": "MOVE = L1 AND L2 · Dispositivo Vivo."},
+  "sf.wna": {"prompt": "Write-no-allocate: o que streaming ainda prefere, por que allocate ainda custa, e como write-combine ainda emparelha no Dispositivo Vivo?", "hint": "BYPASS = MISS AND STORE · Dispositivo Vivo."},
+  "sf.vic-c": {"prompt": "Victim cache: o que conflict ainda thrasha, por que fully-assoc pequena ainda ajuda, e como hit ainda salva no Dispositivo Vivo?", "hint": "HOLD = EVICT AND DIRTY · Dispositivo Vivo."},
+  "sf.page-w": {"prompt": "Page walk: o que niveis ainda em cascata, por que huge pages ainda encurtam, e como faults ainda trapam no Dispositivo Vivo?", "hint": "PTE = MISS AND WALK · Dispositivo Vivo."},
+  "sf.tlb-w": {"prompt": "TLB fill: o que ASID ainda marca, por que shootdown ainda invalida, e como refill ainda raceia no Dispositivo Vivo?", "hint": "HIT = MISS AND FILL · Dispositivo Vivo."},
+  "sf.sf-m": {"prompt": "Filter miss: o que falso positivo ainda snoopa, por que directory exato ainda custa, e como quiet ainda vence no Dispositivo Vivo?", "hint": "DROP = DIR AND SNOOP · Dispositivo Vivo."},"sf.sstatus": {"prompt": "SSTATUS: o que SPIE ainda sombreia, por que U-mode ainda restringe, e como CSRRS ainda seta no Dispositivo Vivo?", "hint": "VIEW = SIE AND READ · Dispositivo Vivo."},
   "sf.sie-g": {"prompt": "SIE: o que SIP ainda latcha, por que MIE global ainda gateia, e como SPIE ainda salva no Dispositivo Vivo?", "hint": "TAKE = SIE AND PEND · Dispositivo Vivo."},
   "sf.sip-p": {"prompt": "SIP: o que software ainda limpa, por que sticky ainda segura, e como SIE ainda gateia o take no Dispositivo Vivo?", "hint": "PEND = IRQ AND EN · Dispositivo Vivo."},
   "sf.sedeleg": {"prompt": "SEDELEG: o que medeleg ainda possui, por que page faults ainda caem em S, e como stvec ainda vetora no Dispositivo Vivo?", "hint": "TO_S = EXC AND DELEG · Dispositivo Vivo."},

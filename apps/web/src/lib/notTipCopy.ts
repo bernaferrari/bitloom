@@ -2584,7 +2584,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.sstatus": {
+  
+  "sf.snp-f": {
+    title: "Pass de snoop filter",
+    goal: "PASS = SNOOP AND FILTER",
+    place: "Filter com match passa o snoop · Dispositivo Vivo",
+    truth: "Bandwidth ainda economiza · Dispositivo Vivo",
+    blurb: "Lei: snoop filter — filter com match passa o snoop no Dispositivo Vivo.",
+  },
+  "sf.incl-l2": {
+    title: "L2 inclusive segurando L1",
+    goal: "HOLD = L1 AND L2",
+    place: "L2 segura toda linha de L1 · Dispositivo Vivo",
+    truth: "Back-invalidate ainda forca · Dispositivo Vivo",
+    blurb: "Lei: inclusive L2 — L2 segura toda linha de L1 no Dispositivo Vivo.",
+  },
+  "sf.excl-l2": {
+    title: "Move de linha L2 exclusive",
+    goal: "MOVE = L1 AND L2",
+    place: "Linha move entre niveis · Dispositivo Vivo",
+    truth: "Capacidade ainda cresce · Dispositivo Vivo",
+    blurb: "Lei: exclusive L2 — linha move entre niveis no Dispositivo Vivo.",
+  },
+  "sf.wna": {
+    title: "Bypass write-no-allocate",
+    goal: "BYPASS = MISS AND STORE",
+    place: "Store miss bypassa o fill · Dispositivo Vivo",
+    truth: "Streaming ainda prefere · Dispositivo Vivo",
+    blurb: "Lei: write-no-allocate — store miss bypassa o fill no Dispositivo Vivo.",
+  },
+  "sf.vic-c": {
+    title: "Hold de victim cache",
+    goal: "HOLD = EVICT AND DIRTY",
+    place: "Eviction dirty e segura por pouco tempo · Dispositivo Vivo",
+    truth: "Conflict ainda thrasha · Dispositivo Vivo",
+    blurb: "Lei: victim cache — eviction dirty e segura por pouco tempo no Dispositivo Vivo.",
+  },
+  "sf.page-w": {
+    title: "Walk de page-table ate PTE",
+    goal: "PTE = MISS AND WALK",
+    place: "Walk de miss devolve uma PTE · Dispositivo Vivo",
+    truth: "Huge pages ainda encurtam · Dispositivo Vivo",
+    blurb: "Lei: page walk — walk de miss devolve uma PTE no Dispositivo Vivo.",
+  },
+  "sf.tlb-w": {
+    title: "Fill de TLB apos walk",
+    goal: "HIT = MISS AND FILL",
+    place: "Miss mais fill vira hit · Dispositivo Vivo",
+    truth: "Shootdown ainda invalida · Dispositivo Vivo",
+    blurb: "Lei: TLB walk fill — miss mais fill vira hit no Dispositivo Vivo.",
+  },
+  "sf.sf-m": {
+    title: "Miss de snoop filter no directory",
+    goal: "DROP = DIR AND SNOOP",
+    place: "Miss de directory descarta o snoop · Dispositivo Vivo",
+    truth: "Falso positivo ainda snoopa · Dispositivo Vivo",
+    blurb: "Lei: filter miss — miss de directory descarta o snoop no Dispositivo Vivo.",
+  },
+"sf.sstatus": {
     title: "SSTATUS legivel",
     goal: "VIEW = SIE AND READ",
     place: "Status S-mode e legivel · Dispositivo Vivo",

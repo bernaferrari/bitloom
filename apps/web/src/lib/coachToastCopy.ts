@@ -908,7 +908,15 @@ const PT: Record<string, string> = {
   "SIDELEG — TO_S=IRQ∧DELEG interrupt delegated to S · Living Device": "SIDELEG — TO_S=IRQ∧DELEG interrupt delegado para S · Dispositivo Vivo",
   "SEPC write — SAVE=TRAP∧PC trap saves return PC · Living Device": "SEPC write — SAVE=TRAP∧PC trap salva PC de retorno · Dispositivo Vivo",
   "STVAL capture — BAD=FAULT∧ADDR fault address captured · Living Device": "STVAL capture — BAD=FAULT∧ADDR endereco de fault capturado · Dispositivo Vivo",
-  "PMPCFG — ARM=CFG∧LOCK region config armed · Living Device": "PMPCFG — ARM=CFG∧LOCK config de regiao armada · Dispositivo Vivo"
+  "PMPCFG — ARM=CFG∧LOCK region config armed · Living Device": "PMPCFG — ARM=CFG∧LOCK config de regiao armada · Dispositivo Vivo",
+  "Snoop filter — PASS=SNOOP∧FILTER filter lets snoop through · Living Device": "Snoop filter — PASS=SNOOP∧FILTER filter deixa snoop passar · Dispositivo Vivo",
+  "Inclusive L2 — HOLD=L1∧L2 L2 must hold L1 lines · Living Device": "Inclusive L2 — HOLD=L1∧L2 L2 deve segurar linhas de L1 · Dispositivo Vivo",
+  "Exclusive L2 — MOVE=L1∧L2 line moves not duplicates · Living Device": "Exclusive L2 — MOVE=L1∧L2 linha move e nao duplica · Dispositivo Vivo",
+  "Write-no-allocate — BYPASS=MISS∧STORE store miss bypasses fill · Living Device": "Write-no-allocate — BYPASS=MISS∧STORE store miss bypassa fill · Dispositivo Vivo",
+  "Victim cache — HOLD=EVICT∧DIRTY dirty victim held briefly · Living Device": "Victim cache — HOLD=EVICT∧DIRTY victim dirty seguro por pouco · Dispositivo Vivo",
+  "Page walk — PTE=MISS∧WALK walk returns page PTE · Living Device": "Page walk — PTE=MISS∧WALK walk devolve PTE da pagina · Dispositivo Vivo",
+  "TLB walk fill — HIT=MISS∧FILL miss walk fills TLB · Living Device": "TLB walk fill — HIT=MISS∧FILL miss walk preenche TLB · Dispositivo Vivo",
+  "Snoop filter miss — DROP=DIR∧SNOOP directory miss drops snoop · Living Device": "Snoop filter miss — DROP=DIR∧SNOOP miss de directory descarta snoop · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

@@ -1363,6 +1363,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.stval-c":
     case "sf.pmpcfg":
       return ["core_runner", "both_agree"];
+
+    case "sf.snp-f":
+    case "sf.incl-l2":
+    case "sf.excl-l2":
+    case "sf.wna":
+    case "sf.vic-c":
+    case "sf.page-w":
+    case "sf.tlb-w":
+    case "sf.sf-m":
+      return ["layer_walker", "both_agree"];
 default:
       return [];
   }

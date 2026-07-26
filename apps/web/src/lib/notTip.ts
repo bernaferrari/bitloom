@@ -7948,5 +7948,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.snp-f") {
+    return {
+      title: "Snoop filter pass",
+      missionId,
+      goal: "PASS = SNOOP AND FILTER",
+      place: "Matching filter passes the snoop · Living Device",
+      truth: "Bandwidth still saves · Living Device",
+      blurb: "Law: Snoop filter — matching filter passes the snoop on Living Device.",
+    };
+  }
+  if (missionId === "sf.incl-l2") {
+    return {
+      title: "Inclusive L2 holds L1",
+      missionId,
+      goal: "HOLD = L1 AND L2",
+      place: "L2 holds every L1 line · Living Device",
+      truth: "Back-invalidate still forces · Living Device",
+      blurb: "Law: Inclusive L2 — L2 holds every L1 line on Living Device.",
+    };
+  }
+  if (missionId === "sf.excl-l2") {
+    return {
+      title: "Exclusive L2 line move",
+      missionId,
+      goal: "MOVE = L1 AND L2",
+      place: "Line moves between levels · Living Device",
+      truth: "Capacity still grows · Living Device",
+      blurb: "Law: Exclusive L2 — line moves between levels on Living Device.",
+    };
+  }
+  if (missionId === "sf.wna") {
+    return {
+      title: "Write-no-allocate bypass",
+      missionId,
+      goal: "BYPASS = MISS AND STORE",
+      place: "Store miss bypasses fill · Living Device",
+      truth: "Streaming still prefers · Living Device",
+      blurb: "Law: Write-no-allocate — store miss bypasses fill on Living Device.",
+    };
+  }
+  if (missionId === "sf.vic-c") {
+    return {
+      title: "Victim cache hold",
+      missionId,
+      goal: "HOLD = EVICT AND DIRTY",
+      place: "Dirty eviction is held briefly · Living Device",
+      truth: "Conflict still thrashs · Living Device",
+      blurb: "Law: Victim cache — dirty eviction is held briefly on Living Device.",
+    };
+  }
+  if (missionId === "sf.page-w") {
+    return {
+      title: "Page-table walk PTE",
+      missionId,
+      goal: "PTE = MISS AND WALK",
+      place: "Miss walk returns a PTE · Living Device",
+      truth: "Huge pages still short-circuit · Living Device",
+      blurb: "Law: Page walk — miss walk returns a PTE on Living Device.",
+    };
+  }
+  if (missionId === "sf.tlb-w") {
+    return {
+      title: "TLB miss walk fill",
+      missionId,
+      goal: "HIT = MISS AND FILL",
+      place: "Miss plus fill becomes hit · Living Device",
+      truth: "Shootdown still invalidates · Living Device",
+      blurb: "Law: TLB walk fill — miss plus fill becomes hit on Living Device.",
+    };
+  }
+  if (missionId === "sf.sf-m") {
+    return {
+      title: "Snoop filter directory miss",
+      missionId,
+      goal: "DROP = DIR AND SNOOP",
+      place: "Directory miss drops the snoop · Living Device",
+      truth: "False positive still snoops · Living Device",
+      blurb: "Law: Filter miss — directory miss drops the snoop on Living Device.",
+    };
+  }
+
   return null;
 }

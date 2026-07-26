@@ -6641,6 +6641,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "snp-f") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SNOOP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FILTER" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PASS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Snoop filter — PASS=SNOOP∧FILTER filter lets snoop through · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "incl-l2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "L1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "L2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Inclusive L2 — HOLD=L1∧L2 L2 must hold L1 lines · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "excl-l2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "L1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "L2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MOVE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Exclusive L2 — MOVE=L1∧L2 line moves not duplicates · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wna") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "STORE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BYPASS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Write-no-allocate — BYPASS=MISS∧STORE store miss bypasses fill · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vic-c") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EVICT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DIRTY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Victim cache — HOLD=EVICT∧DIRTY dirty victim held briefly · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "page-w") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WALK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PTE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Page walk — PTE=MISS∧WALK walk returns page PTE · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tlb-w") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FILL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TLB walk fill — HIT=MISS∧FILL miss walk fills TLB · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sf-m") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DIR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SNOOP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DROP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Snoop filter miss — DROP=DIR∧SNOOP directory miss drops snoop · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

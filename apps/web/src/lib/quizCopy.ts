@@ -4045,7 +4045,15 @@ const PT: Record<string, string> = {
   "path.cskew": "Clock skew no Dispositivo Vivo: LAUNCH∧CAPTURE. Nomeie diferenca de borda.",
 
   "path.nmh": "NMH no Dispositivo Vivo: VOH∧VIH. Nomeie margem alta de ruido.",
-  "path.nml": "NML no Dispositivo Vivo: VIL∧VOL. Nomeie margem baixa de ruido.",
+
+  "path.snp_f": "Snoop filter no Dispositivo Vivo: SNOOP∧FILTER. Nomeie filter passando snoop.",
+  "path.incl_l2": "Inclusive L2 no Dispositivo Vivo: L1∧L2. Nomeie L2 segurando toda linha de L1.",
+  "path.excl_l2": "Exclusive L2 no Dispositivo Vivo: L1∧L2. Nomeie linha movendo entre niveis.",
+  "path.wna": "Write-no-allocate no Dispositivo Vivo: MISS∧STORE. Nomeie store miss bypassando fill.",
+  "path.vic_c": "Victim cache no Dispositivo Vivo: EVICT∧DIRTY. Nomeie eviction dirty segura por pouco.",
+  "path.page_w": "Page walk no Dispositivo Vivo: MISS∧WALK. Nomeie walk devolvendo PTE.",
+  "path.tlb_w": "TLB fill no Dispositivo Vivo: MISS∧FILL. Nomeie miss walk preenchendo TLB.",
+  "path.sf_m": "Filter miss no Dispositivo Vivo: DIR∧SNOOP. Nomeie miss de directory descartando snoop.",  "path.nml": "NML no Dispositivo Vivo: VIL∧VOL. Nomeie margem baixa de ruido.",
   "path.restore": "Restore no Dispositivo Vivo: DEG∧GATE. Nomeie gate restaurando nivel degradado.",
   "path.regen": "Regenerate no Dispositivo Vivo: IN∧GAIN. Nomeie ganho afiando niveis.",
   "path.vth_sw": "Switching threshold no Dispositivo Vivo: VIN∧MID. Nomeie Vin cruzando ponto medio.",

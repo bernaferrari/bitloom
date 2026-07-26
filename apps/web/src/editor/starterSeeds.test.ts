@@ -29,6 +29,16 @@ describe("starterSeeds module", () => {
     expect(boss).not.toMatch(/addWire/);
   });
 
+  it("living snpf/incll2/excll2/wna/vicc/pagew/tlbw/sfm seeds are I/O-only", () => {
+    for (const kind of ["snp-f", "incl-l2", "excl-l2", "wna", "vic-c", "page-w", "tlb-w", "sf-m"] as const) {
+      const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
+      expect(block, kind).toMatch(/C-INPUT|C-LED/);
+      expect(block, kind).toMatch(/armPlaceType/);
+      expect(block, kind).not.toMatch(/addWire/);
+      expect(block, kind).toMatch(/Living Device/);
+    }
+  });
+
   it("living sstatus/sieg/sipp/sedeleg/sideleg/sepcw/stvalc/pmpcfg seeds are I/O-only", () => {
     for (const kind of ["sstatus", "sie-g", "sip-p", "sedeleg", "sideleg", "sepc-w", "stval-c", "pmpcfg"] as const) {
       const block = src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";

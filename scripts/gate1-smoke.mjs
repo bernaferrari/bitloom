@@ -730,6 +730,7 @@ const tests = [
   "src/lib/livingMicroIqStqWidthContract.test.ts",
   "src/lib/livingAbsNoiseMarginVtcContract.test.ts",
   "src/lib/livingOrgSstatusDelegPmpContract.test.ts",
+  "src/lib/livingMemSnoopInclVictimContract.test.ts",
   "src/lib/microarchPathDepthContract.test.ts",
   "src/lib/oooPathStoreFaqContract.test.ts",
   "src/lib/ilpSimdAtomicPathFaqContract.test.ts",
