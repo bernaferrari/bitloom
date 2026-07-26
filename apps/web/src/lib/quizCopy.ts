@@ -4061,7 +4061,15 @@ const PT: Record<string, string> = {
   "path.cyc": "CYCLE no Dispositivo Vivo: EN∧CLK. Nomeie contador cycle habilitado tickando.",
 
   "path.wall": "Wallace no Dispositivo Vivo: PP∧CSA. Nomeie produtos parciais reduzindo na arvore.",
-  "path.dadd": "Dadda no Dispositivo Vivo: DOT∧MAX. Nomeie dots afinando ate altura max.",
+
+  "path.sqsh": "Squash no Dispositivo Vivo: MISP∧YOUNG. Nomeie uops mais jovens morrendo no mispredict.",
+  "path.renm": "Rename no Dispositivo Vivo: ARCH∧FREE. Nomeie arch mapeando para phys livre.",
+  "path.robc": "ROB commit no Dispositivo Vivo: HEAD∧SAFE. Nomeie head seguro se aposentando.",
+  "path.iqs": "IQ select no Dispositivo Vivo: RDY∧OLDEST. Nomeie oldest ready vencendo.",
+  "path.alu2": "ALU port2 no Dispositivo Vivo: UOP∧P1BUSY. Nomeie segunda ALU pegando overflow.",
+  "path.mulp": "MUL port no Dispositivo Vivo: MUL∧FREE. Nomeie mul emitindo para pipe livre.",
+  "path.divp": "DIV port no Dispositivo Vivo: DIV∧IDLE. Nomeie div comecando com unidade idle.",
+  "path.agen": "AGEN no Dispositivo Vivo: BASE∧OFF. Nomeie base mais offset formando EA.",  "path.dadd": "Dadda no Dispositivo Vivo: DOT∧MAX. Nomeie dots afinando ate altura max.",
   "path.hc": "Han-Carlson no Dispositivo Vivo: G∨P. Nomeie prefixo hibrido de carry.",
   "path.csa42": "CSA 4:2 no Dispositivo Vivo: A⊕B⊕Cin. Nomeie quatro bits comprimindo para dois.",
   "path.booth4": "Booth-r4 no Dispositivo Vivo: Y⊕Y2. Nomeie triplete sobreposto selecionando digito.",

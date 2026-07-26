@@ -1523,6 +1523,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.rest":
     case "sf.tzc":
       return ["first_light", "both_agree"];
+
+    case "sf.sqsh":
+    case "sf.renm":
+    case "sf.robc":
+    case "sf.iqs":
+    case "sf.alu2":
+    case "sf.mulp":
+    case "sf.divp":
+    case "sf.agen":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

@@ -8204,6 +8204,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "sqsh") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "YOUNG" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "KILL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Squash recover — KILL=MISP∧YOUNG younger uops squash · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "renm") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ARCH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FREE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PHYS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Rename map — PHYS=ARCH∧FREE arch maps to free phys · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "robc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HEAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SAFE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RET" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ROB commit — RET=HEAD∧SAFE safe head retires · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "iqs") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RDY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OLDEST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PICK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("IQ select — PICK=RDY∧OLDEST oldest ready wins IQ · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "alu2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "UOP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "P1BUSY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "P2" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ALU port2 — P2=UOP∧P1BUSY second ALU takes overflow · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mulp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MUL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FREE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ISS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MUL port — ISS=MUL∧FREE mul issues to free pipe · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "divp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DIV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IDLE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("DIV port — GO=DIV∧IDLE div starts when unit idle · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "agen") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BASE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OFF" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EA" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AGEN — EA=BASE∧OFF base plus offset forms EA · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

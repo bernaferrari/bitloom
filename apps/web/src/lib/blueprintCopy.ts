@@ -709,7 +709,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.wall": {"prompt": "Wallace: o que altura ainda cai, por que CPA final ainda espera, e como Dadda ainda afina no Dispositivo Vivo?", "hint": "RED = PP AND CSA · Dispositivo Vivo."},
+  
+  "sf.sqsh": {"prompt": "Squash: o que ROB ainda caminha, por que freelist ainda restaura, e como fetch ainda redireciona no Dispositivo Vivo?", "hint": "KILL = MISP AND YOUNG · Dispositivo Vivo."},
+  "sf.renm": {"prompt": "Rename: o que RAT ainda atualiza, por que WAW ainda some, e como reclaim ainda espera no Dispositivo Vivo?", "hint": "PHYS = ARCH AND FREE · Dispositivo Vivo."},
+  "sf.robc": {"prompt": "ROB commit: o que excecao ainda bloqueia, por que store ainda drena, e como freelist ainda recicla no Dispositivo Vivo?", "hint": "RET = HEAD AND SAFE · Dispositivo Vivo."},
+  "sf.iqs": {"prompt": "IQ select: o que idade ainda classifica, por que porta ainda liga, e como wake ainda alimenta no Dispositivo Vivo?", "hint": "PICK = RDY AND OLDEST · Dispositivo Vivo."},
+  "sf.alu2": {"prompt": "ALU port2: o que simetrico ainda ajuda, por que issue ainda limita largura, e como bypass ainda espalha no Dispositivo Vivo?", "hint": "P2 = UOP AND P1BUSY · Dispositivo Vivo."},
+  "sf.mulp": {"prompt": "MUL port: o que latencia ainda pipelina, por que early-out ainda ajuda, e como IQ ainda segura no Dispositivo Vivo?", "hint": "ISS = MUL AND FREE · Dispositivo Vivo."},
+  "sf.divp": {"prompt": "DIV port: o que longo ainda trava, por que early-out ainda e raro, e como replay ainda mata no Dispositivo Vivo?", "hint": "GO = DIV AND IDLE · Dispositivo Vivo."},
+  "sf.agen": {"prompt": "AGEN: o que scale ainda desloca, por que segmento ainda soma, e como TLB ainda segue no Dispositivo Vivo?", "hint": "EA = BASE AND OFF · Dispositivo Vivo."},"sf.wall": {"prompt": "Wallace: o que altura ainda cai, por que CPA final ainda espera, e como Dadda ainda afina no Dispositivo Vivo?", "hint": "RED = PP AND CSA · Dispositivo Vivo."},
   "sf.dadd": {"prompt": "Dadda: o que menos CSAs ainda, por que CPA final ainda fica, e como Wallace ainda difere no Dispositivo Vivo?", "hint": "THIN = DOT AND MAX · Dispositivo Vivo."},
   "sf.hc": {"prompt": "Han-Carlson: o que esparso ainda economiza, por que denso ainda acelera, e como KS/BK ainda limitam no Dispositivo Vivo?", "hint": "C = G OR P · Dispositivo Vivo (Cin dobrado no caminho de P)."},
   "sf.csa42": {"prompt": "CSA 4:2: o que Wallace ainda empilha, por que fios ainda densificam, e como CPA final ainda espera no Dispositivo Vivo?", "hint": "S = A XOR B XOR Cin; Cout = majority-style · Dispositivo Vivo."},

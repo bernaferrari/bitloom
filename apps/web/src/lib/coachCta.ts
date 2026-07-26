@@ -921,6 +921,14 @@ const EN: Record<string, string> = {
   "sf.arrm": "Build array-mul bit product · Living Device",
   "sf.rest": "Build restoring-div trial quot · Living Device",
   "sf.tzc": "Build trailing-zero count arm · Living Device",
+  "sf.sqsh": "Build squash younger kill · Living Device",
+  "sf.renm": "Build rename arch-to-phys map · Living Device",
+  "sf.robc": "Build ROB safe-head retire · Living Device",
+  "sf.iqs": "Build IQ oldest-ready pick · Living Device",
+  "sf.alu2": "Build second ALU overflow · Living Device",
+  "sf.mulp": "Build MUL free-pipe issue · Living Device",
+  "sf.divp": "Build DIV idle start · Living Device",
+  "sf.agen": "Build AGEN base+offset EA · Living Device",
 
 };
 
@@ -1844,6 +1852,14 @@ const PT: Record<string, string> = {
   "sf.arrm": "Monte produto de bit array-mul · Dispositivo Vivo",
   "sf.rest": "Monte quociente trial de restoring-div · Dispositivo Vivo",
   "sf.tzc": "Monte braco de contagem trailing-zero · Dispositivo Vivo",
+  "sf.sqsh": "Monte kill de mais jovens no squash · Dispositivo Vivo",
+  "sf.renm": "Monte mapa arch-para-phys de rename · Dispositivo Vivo",
+  "sf.robc": "Monte retire de head seguro do ROB · Dispositivo Vivo",
+  "sf.iqs": "Monte pick oldest-ready da IQ · Dispositivo Vivo",
+  "sf.alu2": "Monte overflow da segunda ALU · Dispositivo Vivo",
+  "sf.mulp": "Monte issue de pipe livre MUL · Dispositivo Vivo",
+  "sf.divp": "Monte start idle de DIV · Dispositivo Vivo",
+  "sf.agen": "Monte EA base+offset de AGEN · Dispositivo Vivo",
 
 };
 
@@ -2784,6 +2800,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.arrm": "Array-mul bit product",
   "sf.rest": "Restoring-div trial quot",
   "sf.tzc": "Trailing-zero count arm",
+  "sf.sqsh": "Squash younger kill",
+  "sf.renm": "Rename arch-to-phys map",
+  "sf.robc": "ROB safe-head retire",
+  "sf.iqs": "IQ oldest-ready pick",
+  "sf.alu2": "Second ALU overflow",
+  "sf.mulp": "MUL free-pipe issue",
+  "sf.divp": "DIV idle start",
+  "sf.agen": "AGEN base+offset EA",
 
 };
 
@@ -3707,6 +3731,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.arrm": "Produto de bit array-mul",
   "sf.rest": "Quociente trial de restoring-div",
   "sf.tzc": "Braco de contagem trailing-zero",
+  "sf.sqsh": "Kill de mais jovens no squash",
+  "sf.renm": "Mapa arch-para-phys de rename",
+  "sf.robc": "Retire de head seguro do ROB",
+  "sf.iqs": "Pick oldest-ready da IQ",
+  "sf.alu2": "Overflow da segunda ALU",
+  "sf.mulp": "Issue de pipe livre MUL",
+  "sf.divp": "Start idle de DIV",
+  "sf.agen": "EA base+offset de AGEN",
 
 };
 

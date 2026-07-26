@@ -2600,7 +2600,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.wall": {
+  
+  "sf.sqsh": {
+    title: "Kill de mais jovens no squash",
+    goal: "KILL = MISP AND YOUNG",
+    place: "Uops mais jovens morrem no mispredict · Dispositivo Vivo",
+    truth: "ROB ainda caminha · Dispositivo Vivo",
+    blurb: "Lei: Squash — uops mais jovens morrem no mispredict no Dispositivo Vivo.",
+  },
+  "sf.renm": {
+    title: "Mapa arch-para-phys de rename",
+    goal: "PHYS = ARCH AND FREE",
+    place: "Arch mapeia para phys livre · Dispositivo Vivo",
+    truth: "RAT ainda atualiza · Dispositivo Vivo",
+    blurb: "Lei: Rename — arch mapeia para phys livre no Dispositivo Vivo.",
+  },
+  "sf.robc": {
+    title: "Retire de head seguro do ROB",
+    goal: "RET = HEAD AND SAFE",
+    place: "Head seguro se aposenta · Dispositivo Vivo",
+    truth: "Excecao ainda bloqueia · Dispositivo Vivo",
+    blurb: "Lei: ROB commit — head seguro se aposenta no Dispositivo Vivo.",
+  },
+  "sf.iqs": {
+    title: "Pick oldest-ready da IQ",
+    goal: "PICK = RDY AND OLDEST",
+    place: "Oldest ready vence a IQ · Dispositivo Vivo",
+    truth: "Idade ainda classifica · Dispositivo Vivo",
+    blurb: "Lei: IQ select — oldest ready vence no Dispositivo Vivo.",
+  },
+  "sf.alu2": {
+    title: "Overflow da segunda ALU",
+    goal: "P2 = UOP AND P1BUSY",
+    place: "Segunda ALU pega overflow · Dispositivo Vivo",
+    truth: "Issue ainda limita largura · Dispositivo Vivo",
+    blurb: "Lei: ALU port2 — segunda ALU pega overflow no Dispositivo Vivo.",
+  },
+  "sf.mulp": {
+    title: "Issue de pipe livre MUL",
+    goal: "ISS = MUL AND FREE",
+    place: "Mul emite para pipe livre · Dispositivo Vivo",
+    truth: "Latencia ainda pipelina · Dispositivo Vivo",
+    blurb: "Lei: MUL port — mul emite para pipe livre no Dispositivo Vivo.",
+  },
+  "sf.divp": {
+    title: "Start idle de DIV",
+    goal: "GO = DIV AND IDLE",
+    place: "Div comeca com unidade idle · Dispositivo Vivo",
+    truth: "Longo ainda trava · Dispositivo Vivo",
+    blurb: "Lei: DIV port — div comeca com unidade idle no Dispositivo Vivo.",
+  },
+  "sf.agen": {
+    title: "EA base+offset de AGEN",
+    goal: "EA = BASE AND OFF",
+    place: "Base mais offset forma EA · Dispositivo Vivo",
+    truth: "Scale ainda desloca · Dispositivo Vivo",
+    blurb: "Lei: AGEN — base mais offset forma EA no Dispositivo Vivo.",
+  },
+"sf.wall": {
     title: "Reducao PP da arvore Wallace",
     goal: "RED = PP AND CSA",
     place: "Produtos parciais reduzem na arvore · Dispositivo Vivo",

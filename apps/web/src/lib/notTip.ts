@@ -9244,5 +9244,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.sqsh") {
+    return {
+      title: "Squash younger kill",
+      missionId,
+      goal: "KILL = MISP AND YOUNG",
+      place: "Younger uops die on mispredict · Living Device",
+      truth: "ROB still walks · Living Device",
+      blurb: "Law: Squash — younger uops die on mispredict on Living Device.",
+    };
+  }
+  if (missionId === "sf.renm") {
+    return {
+      title: "Rename arch-to-phys map",
+      missionId,
+      goal: "PHYS = ARCH AND FREE",
+      place: "Arch maps to free phys · Living Device",
+      truth: "RAT still updates · Living Device",
+      blurb: "Law: Rename — arch maps to free phys on Living Device.",
+    };
+  }
+  if (missionId === "sf.robc") {
+    return {
+      title: "ROB safe-head retire",
+      missionId,
+      goal: "RET = HEAD AND SAFE",
+      place: "Safe head retires · Living Device",
+      truth: "Exception still blocks · Living Device",
+      blurb: "Law: ROB commit — safe head retires on Living Device.",
+    };
+  }
+  if (missionId === "sf.iqs") {
+    return {
+      title: "IQ oldest-ready pick",
+      missionId,
+      goal: "PICK = RDY AND OLDEST",
+      place: "Oldest ready wins IQ · Living Device",
+      truth: "Age still ranks · Living Device",
+      blurb: "Law: IQ select — oldest ready wins on Living Device.",
+    };
+  }
+  if (missionId === "sf.alu2") {
+    return {
+      title: "Second ALU overflow",
+      missionId,
+      goal: "P2 = UOP AND P1BUSY",
+      place: "Second ALU takes overflow · Living Device",
+      truth: "Issue still width-limits · Living Device",
+      blurb: "Law: ALU port2 — second ALU takes overflow on Living Device.",
+    };
+  }
+  if (missionId === "sf.mulp") {
+    return {
+      title: "MUL free-pipe issue",
+      missionId,
+      goal: "ISS = MUL AND FREE",
+      place: "Mul issues to free pipe · Living Device",
+      truth: "Latency still pipelines · Living Device",
+      blurb: "Law: MUL port — mul issues to a free pipe on Living Device.",
+    };
+  }
+  if (missionId === "sf.divp") {
+    return {
+      title: "DIV idle start",
+      missionId,
+      goal: "GO = DIV AND IDLE",
+      place: "Div starts when unit idle · Living Device",
+      truth: "Long still stalls · Living Device",
+      blurb: "Law: DIV port — div starts when unit idle on Living Device.",
+    };
+  }
+  if (missionId === "sf.agen") {
+    return {
+      title: "AGEN base+offset EA",
+      missionId,
+      goal: "EA = BASE AND OFF",
+      place: "Base plus offset forms EA · Living Device",
+      truth: "Scale still shifts · Living Device",
+      blurb: "Law: AGEN — base plus offset forms EA on Living Device.",
+    };
+  }
+
   return null;
 }

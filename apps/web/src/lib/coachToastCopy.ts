@@ -1036,7 +1036,15 @@ const PT: Record<string, string> = {
   "Booth radix-4 — SEL=Y⊕Y2 overlapping triplet selects · Living Device": "Booth radix-4 — SEL=Y⊕Y2 triplete sobreposto seleciona · Dispositivo Vivo",
   "Array mul — PP=AI∧BJ bit product forms PP · Living Device": "Array mul — PP=AI∧BJ produto de bit forma PP · Dispositivo Vivo",
   "Restoring div — Q=R∧D trial subtract sets quotient · Living Device": "Restoring div — Q=R∧D trial subtract define quociente · Dispositivo Vivo",
-  "Trailing zero — Z=LSB0∧REST zeros while LSB clear · Living Device": "Trailing zero — Z=LSB0∧REST zeros enquanto LSB limpo · Dispositivo Vivo"
+  "Trailing zero — Z=LSB0∧REST zeros while LSB clear · Living Device": "Trailing zero — Z=LSB0∧REST zeros enquanto LSB limpo · Dispositivo Vivo",
+  "Squash recover — KILL=MISP∧YOUNG younger uops squash · Living Device": "Squash — KILL=MISP∧YOUNG uops mais jovens morrem no mispredict · Dispositivo Vivo",
+  "Rename map — PHYS=ARCH∧FREE arch maps to free phys · Living Device": "Rename map — PHYS=ARCH∧FREE arch mapeia para phys livre · Dispositivo Vivo",
+  "ROB commit — RET=HEAD∧SAFE safe head retires · Living Device": "ROB commit — RET=HEAD∧SAFE head seguro se aposenta · Dispositivo Vivo",
+  "IQ select — PICK=RDY∧OLDEST oldest ready wins IQ · Living Device": "IQ select — PICK=RDY∧OLDEST oldest ready vence a IQ · Dispositivo Vivo",
+  "ALU port2 — P2=UOP∧P1BUSY second ALU takes overflow · Living Device": "ALU port2 — P2=UOP∧P1BUSY segunda ALU pega overflow · Dispositivo Vivo",
+  "MUL port — ISS=MUL∧FREE mul issues to free pipe · Living Device": "MUL port — ISS=MUL∧FREE mul emite para pipe livre · Dispositivo Vivo",
+  "DIV port — GO=DIV∧IDLE div starts when unit idle · Living Device": "DIV port — GO=DIV∧IDLE div comeca com unidade idle · Dispositivo Vivo",
+  "AGEN — EA=BASE∧OFF base plus offset forms EA · Living Device": "AGEN — EA=BASE∧OFF base mais offset forma EA · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
