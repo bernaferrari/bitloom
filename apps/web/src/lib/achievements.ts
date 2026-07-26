@@ -1261,6 +1261,18 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.pmp-a":
     case "sf.vect-t":
       return ["core_runner", "both_agree"];
+    case "sf.b-fire":
+      return ["handshake_pro", "both_agree"];
+
+    case "sf.tok-b":
+    case "sf.bw-cap":
+    case "sf.id-haz":
+    case "sf.reord":
+    case "sf.aw-w":
+    case "sf.b-hs":
+    case "sf.ar-rdy":
+    case "sf.afifo":
+      return ["handshake_pro", "both_agree"];
 default:
       return [];
   }

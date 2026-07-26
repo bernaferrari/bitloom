@@ -828,7 +828,15 @@ const PT: Record<string, string> = {
   "MIP pending — TAKE=PEND∧EN pending enabled IRQ · Living Device": "MIP pending — TAKE=PEND∧EN IRQ pending enabled · Dispositivo Vivo",
   "PMP lock — BLOCK=LOCK∧WRITE locked entry blocks write · Living Device": "PMP lock — BLOCK=LOCK∧WRITE entrada locked bloqueia write · Dispositivo Vivo",
   "PMP A — MATCH=MODE∧HIT address mode matches · Living Device": "PMP A — MATCH=MODE∧HIT modo de endereco casa · Dispositivo Vivo",
-  "Vectored trap — OFFSET=VECT∧IRQ vector adds cause offset · Living Device": "Vectored trap — OFFSET=VECT∧IRQ vetor adiciona offset · Dispositivo Vivo"
+  "Vectored trap — OFFSET=VECT∧IRQ vector adds cause offset · Living Device": "Vectored trap — OFFSET=VECT∧IRQ vetor adiciona offset · Dispositivo Vivo",
+  "Token bucket — GO=TOKEN∧REQ token allows request · Living Device": "Token bucket — GO=TOKEN∧REQ token permite request · Dispositivo Vivo",
+  "BW cap — LIMIT=RATE∧OVER over budget is limited · Living Device": "BW cap — LIMIT=RATE∧OVER over budget e limitado · Dispositivo Vivo",
+  "ID hazard — HAZ=SAME∧OUT same-ID out-of-order hazard · Living Device": "ID hazard — HAZ=SAME∧OUT hazard same-ID out-of-order · Dispositivo Vivo",
+  "Reorder hold — HOLD=EARLY∧WAIT early beat waits older · Living Device": "Reorder hold — HOLD=EARLY∧WAIT beat early espera older · Dispositivo Vivo",
+  "AW-W couple — ISSUE=AW∧W address and data both ready · Living Device": "AW-W couple — ISSUE=AW∧W address e data prontos · Dispositivo Vivo",
+  "B fire — DONE=BVALID∧BREADY write response completes · Living Device": "B fire — DONE=BVALID∧BREADY response de write completa · Dispositivo Vivo",
+  "AR ready — ACCEPT=ARVALID∧ARREADY read address accepted · Living Device": "AR ready — ACCEPT=ARVALID∧ARREADY endereco de read aceito · Dispositivo Vivo",
+  "Async FIFO — LEVEL=WR∧RD both sides update level · Living Device": "Async FIFO — LEVEL=WR∧RD ambos lados atualizam level · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

@@ -5671,6 +5671,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "tok-b") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TOKEN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Token bucket — GO=TOKEN∧REQ token allows request · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "bw-cap") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RATE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OVER" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LIMIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BW cap — LIMIT=RATE∧OVER over budget is limited · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "id-haz") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SAME" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OUT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HAZ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ID hazard — HAZ=SAME∧OUT same-ID out-of-order hazard · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "reord") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EARLY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WAIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Reorder hold — HOLD=EARLY∧WAIT early beat waits older · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "aw-w") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AW" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "W" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ISSUE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AW-W couple — ISSUE=AW∧W address and data both ready · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "b-hs") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BVALID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BREADY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DONE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("B fire — DONE=BVALID∧BREADY write response completes · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ar-rdy") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ARVALID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ARREADY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ACCEPT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AR ready — ACCEPT=ARVALID∧ARREADY read address accepted · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "afifo") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LEVEL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Async FIFO — LEVEL=WR∧RD both sides update level · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

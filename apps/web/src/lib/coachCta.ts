@@ -713,6 +713,14 @@ const EN: Record<string, string> = {
   "sf.pmp-l": "Build PMP lock blocks write · Living Device",
   "sf.pmp-a": "Build PMP address mode match · Living Device",
   "sf.vect-t": "Build vectored trap offset · Living Device",
+  "sf.tok-b": "Build token bucket admit · Living Device",
+  "sf.bw-cap": "Build bandwidth over budget · Living Device",
+  "sf.id-haz": "Build same-ID order hazard · Living Device",
+  "sf.reord": "Build reorder buffer hold · Living Device",
+  "sf.aw-w": "Build AW and W couple · Living Device",
+  "sf.ar-rdy": "Build AR address accept · Living Device",
+  "sf.afifo": "Build async FIFO both sides · Living Device",
+  "sf.b-hs": "Build B response handshake · Living Device",
 
 };
 
@@ -1428,6 +1436,14 @@ const PT: Record<string, string> = {
   "sf.pmp-l": "Monte lock PMP bloqueando write · Dispositivo Vivo",
   "sf.pmp-a": "Monte match de modo endereco PMP · Dispositivo Vivo",
   "sf.vect-t": "Monte offset de trap vetorado · Dispositivo Vivo",
+  "sf.tok-b": "Monte admit de token bucket · Dispositivo Vivo",
+  "sf.bw-cap": "Monte limite de bandwidth over budget · Dispositivo Vivo",
+  "sf.id-haz": "Monte hazard de ordem same-ID · Dispositivo Vivo",
+  "sf.reord": "Monte hold de reorder buffer · Dispositivo Vivo",
+  "sf.aw-w": "Monte couple AW e W · Dispositivo Vivo",
+  "sf.ar-rdy": "Monte accept de endereco AR · Dispositivo Vivo",
+  "sf.afifo": "Monte async FIFO nos dois lados · Dispositivo Vivo",
+  "sf.b-hs": "Monte handshake de response B · Dispositivo Vivo",
 
 };
 
@@ -2160,6 +2176,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.pmp-l": "PMP lock blocks write",
   "sf.pmp-a": "PMP address mode match",
   "sf.vect-t": "Vectored trap offset",
+  "sf.tok-b": "Token bucket admit",
+  "sf.bw-cap": "Bandwidth over budget",
+  "sf.id-haz": "Same-ID order hazard",
+  "sf.reord": "Reorder buffer hold",
+  "sf.aw-w": "AW and W couple",
+  "sf.ar-rdy": "AR address accept",
+  "sf.afifo": "Async FIFO both sides",
+  "sf.b-hs": "B response handshake",
 
 };
 
@@ -2875,6 +2899,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.pmp-l": "Lock PMP bloqueia write",
   "sf.pmp-a": "Match de modo endereco PMP",
   "sf.vect-t": "Offset de trap vetorado",
+  "sf.tok-b": "Admit de token bucket",
+  "sf.bw-cap": "Bandwidth over budget",
+  "sf.id-haz": "Hazard de ordem same-ID",
+  "sf.reord": "Hold de reorder buffer",
+  "sf.aw-w": "Couple AW e W",
+  "sf.ar-rdy": "Accept de endereco AR",
+  "sf.afifo": "Async FIFO nos dois lados",
+  "sf.b-hs": "Handshake de response B",
 
 };
 

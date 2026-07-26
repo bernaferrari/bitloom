@@ -2574,7 +2574,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.mcause": {
+  
+  "sf.tok-b": {
+    title: "Admit de token bucket",
+    goal: "GO = TOKEN AND REQ",
+    place: "Token mais request admite · Dispositivo Vivo",
+    truth: "Vazio ainda estola · Dispositivo Vivo",
+    blurb: "Lei: token bucket — token mais request admite no Dispositivo Vivo.",
+  },
+  "sf.bw-cap": {
+    title: "Bandwidth over budget",
+    goal: "LIMIT = RATE AND OVER",
+    place: "Rate over budget e limitada · Dispositivo Vivo",
+    truth: "Token ainda emparelha · Dispositivo Vivo",
+    blurb: "Lei: BW cap — rate over budget e limitada no Dispositivo Vivo.",
+  },
+  "sf.id-haz": {
+    title: "Hazard de ordem same-ID",
+    goal: "HAZ = SAME AND OUT",
+    place: "Mesmo ID out-of-order e hazard · Dispositivo Vivo",
+    truth: "Cross-ID ainda permitido · Dispositivo Vivo",
+    blurb: "Lei: ID hazard — mesmo ID out-of-order e hazard no Dispositivo Vivo.",
+  },
+  "sf.reord": {
+    title: "Hold de reorder buffer",
+    goal: "HOLD = EARLY AND WAIT",
+    place: "Beat early espera older · Dispositivo Vivo",
+    truth: "In-order ainda entrega · Dispositivo Vivo",
+    blurb: "Lei: reorder — beat early espera older no Dispositivo Vivo.",
+  },
+  "sf.aw-w": {
+    title: "Couple AW e W",
+    goal: "ISSUE = AW AND W",
+    place: "Address e data prontos para issue · Dispositivo Vivo",
+    truth: "WLAST ainda termina · Dispositivo Vivo",
+    blurb: "Lei: AW-W — address e data prontos para issue no Dispositivo Vivo.",
+  },
+  "sf.b-hs": {
+    title: "Handshake de response B",
+    goal: "DONE = BVALID AND BREADY",
+    place: "Valid/ready completa response de write · Dispositivo Vivo",
+    truth: "ID ainda retorna · Dispositivo Vivo",
+    blurb: "Lei: B fire — valid/ready completa response de write no Dispositivo Vivo.",
+  },
+  "sf.ar-rdy": {
+    title: "Accept de endereco AR",
+    goal: "ACCEPT = ARVALID AND ARREADY",
+    place: "Valid/ready aceita endereco de read · Dispositivo Vivo",
+    truth: "R ainda segue · Dispositivo Vivo",
+    blurb: "Lei: AR ready — valid/ready aceita endereco de read no Dispositivo Vivo.",
+  },
+  "sf.afifo": {
+    title: "Async FIFO nos dois lados",
+    goal: "LEVEL = WR AND RD",
+    place: "Ambos lados de clock atualizam level · Dispositivo Vivo",
+    truth: "Gray ainda cruza · Dispositivo Vivo",
+    blurb: "Lei: async FIFO — ambos lados de clock atualizam level no Dispositivo Vivo.",
+  },
+"sf.mcause": {
     title: "Latch de MCAUSE no trap",
     goal: "CAUSE = TRAP AND CODE",
     place: "Trap latcha o codigo de cause · Dispositivo Vivo",

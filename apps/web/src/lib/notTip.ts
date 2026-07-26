@@ -7138,5 +7138,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.tok-b") {
+    return {
+      title: "Token bucket admit",
+      missionId,
+      goal: "GO = TOKEN AND REQ",
+      place: "Token plus request admits · Living Device",
+      truth: "Empty still stalls · Living Device",
+      blurb: "Law: Token bucket — token plus request admits on Living Device.",
+    };
+  }
+  if (missionId === "sf.bw-cap") {
+    return {
+      title: "Bandwidth over budget",
+      missionId,
+      goal: "LIMIT = RATE AND OVER",
+      place: "Over-budget rate is limited · Living Device",
+      truth: "Token still pairs · Living Device",
+      blurb: "Law: BW cap — over-budget rate is limited on Living Device.",
+    };
+  }
+  if (missionId === "sf.id-haz") {
+    return {
+      title: "Same-ID order hazard",
+      missionId,
+      goal: "HAZ = SAME AND OUT",
+      place: "Same ID out-of-order is a hazard · Living Device",
+      truth: "Cross-ID still allowed · Living Device",
+      blurb: "Law: ID hazard — same ID out-of-order is a hazard on Living Device.",
+    };
+  }
+  if (missionId === "sf.reord") {
+    return {
+      title: "Reorder buffer hold",
+      missionId,
+      goal: "HOLD = EARLY AND WAIT",
+      place: "Early beat waits on older · Living Device",
+      truth: "In-order still delivers · Living Device",
+      blurb: "Law: Reorder — early beat waits on older on Living Device.",
+    };
+  }
+  if (missionId === "sf.aw-w") {
+    return {
+      title: "AW and W couple",
+      missionId,
+      goal: "ISSUE = AW AND W",
+      place: "Address and data both ready to issue · Living Device",
+      truth: "WLAST still ends · Living Device",
+      blurb: "Law: AW-W — address and data both ready to issue on Living Device.",
+    };
+  }
+  if (missionId === "sf.b-hs") {
+    return {
+      title: "B response handshake",
+      missionId,
+      goal: "DONE = BVALID AND BREADY",
+      place: "Valid/ready completes the write response · Living Device",
+      truth: "ID still returns · Living Device",
+      blurb: "Law: B fire — valid/ready completes the write response on Living Device.",
+    };
+  }
+  if (missionId === "sf.ar-rdy") {
+    return {
+      title: "AR address accept",
+      missionId,
+      goal: "ACCEPT = ARVALID AND ARREADY",
+      place: "Valid/ready accepts the read address · Living Device",
+      truth: "R still follows · Living Device",
+      blurb: "Law: AR ready — valid/ready accepts the read address on Living Device.",
+    };
+  }
+  if (missionId === "sf.afifo") {
+    return {
+      title: "Async FIFO both sides",
+      missionId,
+      goal: "LEVEL = WR AND RD",
+      place: "Both clock sides update level · Living Device",
+      truth: "Gray still crosses · Living Device",
+      blurb: "Law: Async FIFO — both clock sides update level on Living Device.",
+    };
+  }
+
   return null;
 }

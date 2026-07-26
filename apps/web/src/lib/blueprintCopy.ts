@@ -683,7 +683,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.mcause": {"prompt": "MCAUSE: o que bit interrupt ainda difere, por que software ainda le, e como mtval ainda emparelha no Dispositivo Vivo?", "hint": "CAUSE = TRAP AND CODE · Dispositivo Vivo."},
+  
+  "sf.tok-b": {"prompt": "Token bucket: o que refill ainda rateia, por que burst ainda gasta, e como vazio ainda estola no Dispositivo Vivo?", "hint": "GO = TOKEN AND REQ · Dispositivo Vivo."},
+  "sf.bw-cap": {"prompt": "BW cap: o que token ainda emparelha, por que sustained ainda importa, e como QoS ainda compartilha no Dispositivo Vivo?", "hint": "LIMIT = RATE AND OVER · Dispositivo Vivo."},
+  "sf.id-haz": {"prompt": "ID hazard: o que AXI ainda permite cross-ID, por que scoreboard ainda rastreia, e como reorder ainda segura no Dispositivo Vivo?", "hint": "HAZ = SAME AND OUT · Dispositivo Vivo."},
+  "sf.reord": {"prompt": "Reorder: o que in-order ainda entrega, por que buffer ainda aprofunda, e como ID ainda chaveia no Dispositivo Vivo?", "hint": "HOLD = EARLY AND WAIT · Dispositivo Vivo."},
+  "sf.aw-w": {"prompt": "AW-W: o que independente ainda streama, por que WLAST ainda termina, e como B ainda espera no Dispositivo Vivo?", "hint": "ISSUE = AW AND W · Dispositivo Vivo."},
+  "sf.b-hs": {"prompt": "B fire: o que SLVERR ainda codifica, por que ID ainda retorna, e como outstanding ainda conta no Dispositivo Vivo?", "hint": "DONE = BVALID AND BREADY · Dispositivo Vivo."},
+  "sf.ar-rdy": {"prompt": "AR ready: o que outstanding ainda limita, por que R ainda segue, e como ID ainda marca no Dispositivo Vivo?", "hint": "ACCEPT = ARVALID AND ARREADY · Dispositivo Vivo."},
+  "sf.afifo": {"prompt": "Async FIFO: o que gray ainda cruza, por que full/empty ainda seguro, e como depth ainda dimensiona no Dispositivo Vivo?", "hint": "LEVEL = WR AND RD · Dispositivo Vivo."},"sf.mcause": {"prompt": "MCAUSE: o que bit interrupt ainda difere, por que software ainda le, e como mtval ainda emparelha no Dispositivo Vivo?", "hint": "CAUSE = TRAP AND CODE · Dispositivo Vivo."},
   "sf.mcause-i": {"prompt": "MCAUSE INT: o que exception ainda limpa, por que MSB ainda marca, e como vectored ainda usa no Dispositivo Vivo?", "hint": "INT = IRQ AND TRAP · Dispositivo Vivo."},
   "sf.mscratch": {"prompt": "MSCRATCH: o que stack ainda alterna, por que entrada de trap ainda troca, e como sscratch ainda difere no Dispositivo Vivo?", "hint": "HOLD = SWAP AND VAL · Dispositivo Vivo."},
   "sf.sscratch": {"prompt": "SSCRATCH: o que mscratch ainda separa, por que S-mode ainda possui, e como trap ainda troca no Dispositivo Vivo?", "hint": "HOLD = SWAP AND VAL · Dispositivo Vivo."},
