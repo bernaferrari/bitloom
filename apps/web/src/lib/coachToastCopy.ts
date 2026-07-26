@@ -1340,7 +1340,15 @@ const PT: Record<string, string> = {
   "Branch not-equal — TAKE=NE∧BR unequal branch takes · Living Device": "Branch not-equal — TAKE=NE∧BR branch unequal toma · Dispositivo Vivo",
   "Set-less-than — SET=LT∧EN enabled less-than sets bit · Living Device": "Set-less-than — SET=LT∧EN less-than habilitado seta bit · Dispositivo Vivo",
   "Mul enable — MUL=OP∧EN enabled mul op multiplies · Living Device": "Mul enable — MUL=OP∧EN op mul habilitada multiplica · Dispositivo Vivo",
-  "ABI frame — FRAME=CALL∧SP call with SP builds frame · Living Device": "ABI frame — FRAME=CALL∧SP call com SP monta frame · Dispositivo Vivo"
+  "ABI frame — FRAME=CALL∧SP call with SP builds frame · Living Device": "ABI frame — FRAME=CALL∧SP call com SP monta frame · Dispositivo Vivo",
+  "Noise margin safe — SAFE=VIN∧MARGIN input inside margin stays safe · Living Device": "Noise margin safe — SAFE=VIN∧MARGIN input dentro da margin fica safe · Dispositivo Vivo",
+  "Static hazard glitch — GLITCH=HAZ∧TRANS hazard transition glitches · Living Device": "Static hazard glitch — GLITCH=HAZ∧TRANS hazard em transition gera glitch · Dispositivo Vivo",
+  "Tri-state drive — BUS=EN∧D enabled data drives bus · Living Device": "Tri-state drive — BUS=EN∧D data habilitada dirige o bus · Dispositivo Vivo",
+  "Open-drain wire — WIRE=PULL∧IDLE pull-up with idle floats high · Living Device": "Open-drain wire — WIRE=PULL∧IDLE pull-up com idle flutua high · Dispositivo Vivo",
+  "Hysteresis band — OUT=IN∧BAND input past band switches · Living Device": "Hysteresis band — OUT=IN∧BAND input alem da banda comuta · Dispositivo Vivo",
+  "Z detect — Z=FLOAT∧SENSE floating sense detects Z · Living Device": "Z detect — Z=FLOAT∧SENSE sense em float detecta Z · Dispositivo Vivo",
+  "Majority vote — MAJ=A∧B two-of-three pair votes · Living Device": "Majority vote — MAJ=A∧B par two-of-three vota · Dispositivo Vivo",
+  "Schmitt clean — CLEAN=SLOW∧EN enabled slow edge cleans · Living Device": "Schmitt clean — CLEAN=SLOW∧EN edge lento habilitado limpa · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

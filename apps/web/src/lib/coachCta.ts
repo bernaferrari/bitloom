@@ -1225,6 +1225,14 @@ const EN: Record<string, string> = {
   "sf.slt2": "Build set-less-than enable · Living Device",
   "sf.mul2": "Build multiply op enable · Living Device",
   "sf.abi2": "Build call stack frame · Living Device",
+  "sf.noise2": "Build noise-margin safe band · Living Device",
+  "sf.glitch3": "Build hazard transition glitch · Living Device",
+  "sf.tri2": "Build tri-state bus drive · Living Device",
+  "sf.od2": "Build open-drain pull idle · Living Device",
+  "sf.hyst2": "Build hysteresis band switch · Living Device",
+  "sf.zdet2": "Build floating Z detect · Living Device",
+  "sf.maj2": "Build two-input majority pair · Living Device",
+  "sf.schmitt2": "Build Schmitt slow-edge clean · Living Device",
 
 };
 
@@ -2452,6 +2460,14 @@ const PT: Record<string, string> = {
   "sf.slt2": "Monte enable de set-less-than · Dispositivo Vivo",
   "sf.mul2": "Monte enable de op multiply · Dispositivo Vivo",
   "sf.abi2": "Monte frame de call stack · Dispositivo Vivo",
+  "sf.noise2": "Monte banda safe de noise-margin · Dispositivo Vivo",
+  "sf.glitch3": "Monte glitch de transition com hazard · Dispositivo Vivo",
+  "sf.tri2": "Monte drive de bus tri-state · Dispositivo Vivo",
+  "sf.od2": "Monte pull idle open-drain · Dispositivo Vivo",
+  "sf.hyst2": "Monte switch de banda de hysteresis · Dispositivo Vivo",
+  "sf.zdet2": "Monte detect de Z flutuante · Dispositivo Vivo",
+  "sf.maj2": "Monte par majority de duas entradas · Dispositivo Vivo",
+  "sf.schmitt2": "Monte clean Schmitt de edge lento · Dispositivo Vivo",
 
 };
 
@@ -3696,6 +3712,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.slt2": "Set-less-than enable",
   "sf.mul2": "Multiply op enable",
   "sf.abi2": "Call stack frame",
+  "sf.noise2": "Noise-margin safe band",
+  "sf.glitch3": "Hazard transition glitch",
+  "sf.tri2": "Tri-state bus drive",
+  "sf.od2": "Open-drain pull idle",
+  "sf.hyst2": "Hysteresis band switch",
+  "sf.zdet2": "Floating Z detect",
+  "sf.maj2": "Two-input majority pair",
+  "sf.schmitt2": "Schmitt slow-edge clean",
 
 };
 
@@ -4923,6 +4947,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.slt2": "Enable de set-less-than",
   "sf.mul2": "Enable de op multiply",
   "sf.abi2": "Frame de call stack",
+  "sf.noise2": "Banda safe de noise-margin",
+  "sf.glitch3": "Glitch de transition com hazard",
+  "sf.tri2": "Drive de bus tri-state",
+  "sf.od2": "Pull idle open-drain",
+  "sf.hyst2": "Switch de banda de hysteresis",
+  "sf.zdet2": "Detect de Z flutuante",
+  "sf.maj2": "Par majority de duas entradas",
+  "sf.schmitt2": "Clean Schmitt de edge lento",
 
 };
 

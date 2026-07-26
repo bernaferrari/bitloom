@@ -2638,7 +2638,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.reg2": {
+  
+  "sf.noise2": {
+    title: "Banda safe de noise-margin",
+    goal: "SAFE = VIN AND MARGIN",
+    place: "Input dentro da margin fica safe · Dispositivo Vivo",
+    truth: "VIL/VIH ainda limitam · Dispositivo Vivo",
+    blurb: "Lei: Noise margin safe — input dentro da margin fica safe no Dispositivo Vivo.",
+  },
+  "sf.glitch3": {
+    title: "Glitch de transition com hazard",
+    goal: "GLITCH = HAZ AND TRANS",
+    place: "Hazard em transition gera glitch · Dispositivo Vivo",
+    truth: "Cover ainda mata static-1 · Dispositivo Vivo",
+    blurb: "Lei: Static hazard glitch — hazard em transition gera glitch no Dispositivo Vivo.",
+  },
+  "sf.tri2": {
+    title: "Drive de bus tri-state",
+    goal: "BUS = EN AND D",
+    place: "Data habilitada dirige o bus · Dispositivo Vivo",
+    truth: "Contention ainda luta · Dispositivo Vivo",
+    blurb: "Lei: Tri-state drive — data habilitada dirige o bus no Dispositivo Vivo.",
+  },
+  "sf.od2": {
+    title: "Pull idle open-drain",
+    goal: "WIRE = PULL AND IDLE",
+    place: "Pull-up com idle flutua high · Dispositivo Vivo",
+    truth: "Wired-AND ainda forma · Dispositivo Vivo",
+    blurb: "Lei: Open-drain wire — pull-up com idle flutua high no Dispositivo Vivo.",
+  },
+  "sf.hyst2": {
+    title: "Switch de banda de hysteresis",
+    goal: "OUT = IN AND BAND",
+    place: "Input alem da banda comuta · Dispositivo Vivo",
+    truth: "VT+ / VT− ainda separam · Dispositivo Vivo",
+    blurb: "Lei: Hysteresis band — input alem da banda comuta no Dispositivo Vivo.",
+  },
+  "sf.zdet2": {
+    title: "Detect de Z flutuante",
+    goal: "Z = FLOAT AND SENSE",
+    place: "Sense em float detecta Z · Dispositivo Vivo",
+    truth: "Weak keeper ainda segura · Dispositivo Vivo",
+    blurb: "Lei: Z detect — sense em float detecta Z no Dispositivo Vivo.",
+  },
+  "sf.maj2": {
+    title: "Par majority de duas entradas",
+    goal: "MAJ = A AND B",
+    place: "Par two-of-three vota · Dispositivo Vivo",
+    truth: "Terceira entrada ainda completa · Dispositivo Vivo",
+    blurb: "Lei: Majority vote — par two-of-three vota no Dispositivo Vivo.",
+  },
+  "sf.schmitt2": {
+    title: "Clean Schmitt de edge lento",
+    goal: "CLEAN = SLOW AND EN",
+    place: "Edge lento habilitado limpa · Dispositivo Vivo",
+    truth: "Dual threshold ainda comuta · Dispositivo Vivo",
+    blurb: "Lei: Schmitt clean — edge lento habilitado limpa no Dispositivo Vivo.",
+  },
+"sf.reg2": {
     title: "Enable de write do regfile",
     goal: "WR = WE AND DATA",
     place: "Data habilitada escreve registrador · Dispositivo Vivo",

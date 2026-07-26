@@ -4141,7 +4141,11 @@ const PT: Record<string, string> = {
   "path.age3": "Age pick no Dispositivo Vivo: OLD∧RDY. Nomeie oldest ready vencendo issue.",
 
   "path.hold2": "Hold no Dispositivo Vivo: D∧CLK. Nomeie data segura atraves do edge de clock.",
-  "path.setup2": "Setup no Dispositivo Vivo: D∧CLK. Nomeie data estavel antes do clock.",
+
+  "path.noise2": "Noise margin no Dispositivo Vivo: VIN∧MARGIN. Nomeie input dentro da margin ficando safe.",
+  "path.tri2": "Tri-state no Dispositivo Vivo: EN∧D. Nomeie data habilitada dirigindo o bus.",
+  "path.hyst2": "Hysteresis no Dispositivo Vivo: IN∧BAND. Nomeie input alem da banda comutando.",
+  "path.schmitt2": "Schmitt no Dispositivo Vivo: SLOW∧EN. Nomeie edge lento habilitado limpando.",  "path.setup2": "Setup no Dispositivo Vivo: D∧CLK. Nomeie data estavel antes do clock.",
   "path.cdc2": "CDC no Dispositivo Vivo: SRC∧DST. Nomeie dominios async cruzando.",
   "path.meta2": "Metastability no Dispositivo Vivo: ASYNC∧CLK. Nomeie async no clock arriscando meta.",  "path.stall3": "Load-use no Dispositivo Vivo: LOAD∧USE. Nomeie load-use forcando stall.",
   "path.moore4": "Moore no Dispositivo Vivo: STATE∧OUT. Nomeie saida seguindo so o estado.",

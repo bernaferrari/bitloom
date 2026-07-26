@@ -747,7 +747,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.reg2": {"prompt": "Regfile: o que x0 ainda amarra zero, por que bypass ainda faz forward, e como ports ainda dual-read no Dispositivo Vivo?", "hint": "WR = WE AND DATA · Dispositivo Vivo."},
+  
+  "sf.noise2": {"prompt": "Noise margin: o que VIL/VIH ainda limitam, por que NMH/NML ainda subtraem, e como fanout ainda erode no Dispositivo Vivo?", "hint": "SAFE = VIN AND MARGIN · Dispositivo Vivo."},
+  "sf.glitch3": {"prompt": "Glitch: o que cover ainda mata static-1, por que consensus ainda mascara, e como filter ainda atrasa no Dispositivo Vivo?", "hint": "GLITCH = HAZ AND TRANS · Dispositivo Vivo."},
+  "sf.tri2": {"prompt": "Tri-state: o que contention ainda luta, por que enable ainda e one-hot, e como Z ainda le no Dispositivo Vivo?", "hint": "BUS = EN AND D · Dispositivo Vivo."},
+  "sf.od2": {"prompt": "Open-drain: o que wired-AND ainda forma, por que sink ainda domina, e como rise ainda atrasa no Dispositivo Vivo?", "hint": "WIRE = PULL AND IDLE · Dispositivo Vivo."},
+  "sf.hyst2": {"prompt": "Hysteresis: o que VT+ / VT− ainda separam, por que noise ainda rejeita, e como Schmitt ainda implementa no Dispositivo Vivo?", "hint": "OUT = IN AND BAND · Dispositivo Vivo."},
+  "sf.zdet2": {"prompt": "Z-detect: o que weak keeper ainda segura, por que bus-hold ainda luta, e como X ainda difere no Dispositivo Vivo?", "hint": "Z = FLOAT AND SENSE · Dispositivo Vivo."},
+  "sf.maj2": {"prompt": "Majority: o que terceira entrada ainda completa, por que TMR ainda mascara, e como voter ainda falha common-mode no Dispositivo Vivo?", "hint": "MAJ = A AND B · Dispositivo Vivo."},
+  "sf.schmitt2": {"prompt": "Schmitt: o que dual threshold ainda comuta, por que oscillator ainda para, e como RC ainda atrasa no Dispositivo Vivo?", "hint": "CLEAN = SLOW AND EN · Dispositivo Vivo."},"sf.reg2": {"prompt": "Regfile: o que x0 ainda amarra zero, por que bypass ainda faz forward, e como ports ainda dual-read no Dispositivo Vivo?", "hint": "WR = WE AND DATA · Dispositivo Vivo."},
   "sf.dec2": {"prompt": "Decode: o que illegal ainda toma trap, por que compressed ainda expande, e como funct ainda refina no Dispositivo Vivo?", "hint": "CTRL = OPC AND VALID · Dispositivo Vivo."},
   "sf.auipc2": {"prompt": "AUIPC: o que shift ainda coloca U-imm, por que linker ainda relocates, e como lui ainda emparelha no Dispositivo Vivo?", "hint": "SUM = PC AND IMM · Dispositivo Vivo."},
   "sf.jal2": {"prompt": "JAL: o que ra ainda salva, por que offset ainda assina, e como predict ainda usa RAS no Dispositivo Vivo?", "hint": "JAL = LINK AND TGT · Dispositivo Vivo."},
