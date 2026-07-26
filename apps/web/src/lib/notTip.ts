@@ -10540,5 +10540,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.odor") {
+    return {
+      title: "Open-drain wired-OR",
+      missionId,
+      goal: "BUS = A_OD OR B_OD",
+      place: "Either OD pulls bus · Living Device",
+      truth: "Pull-up still restores · Living Device",
+      blurb: "Law: Open-drain OR — either OD pulls bus on Living Device.",
+    };
+  }
+  if (missionId === "sf.wand") {
+    return {
+      title: "Wired-AND net",
+      missionId,
+      goal: "NET = A AND B",
+      place: "Wired net needs both high · Living Device",
+      truth: "Open-collector still sinks · Living Device",
+      blurb: "Law: Wired-AND — wired net needs both high on Living Device.",
+    };
+  }
+  if (missionId === "sf.pup") {
+    return {
+      title: "Pull-up float raise",
+      missionId,
+      goal: "HI = FLOAT AND PU",
+      place: "Pull-up raises floating net · Living Device",
+      truth: "Z still needs bias · Living Device",
+      blurb: "Law: Pull-up — pull-up raises floating net on Living Device.",
+    };
+  }
+  if (missionId === "sf.pdn") {
+    return {
+      title: "Pull-down float sink",
+      missionId,
+      goal: "LO = FLOAT AND PD",
+      place: "Pull-down sinks floating net · Living Device",
+      truth: "Idle still needs ground · Living Device",
+      blurb: "Law: Pull-down — pull-down sinks floating net on Living Device.",
+    };
+  }
+  if (missionId === "sf.hiz2") {
+    return {
+      title: "Hi-Z driver disable",
+      missionId,
+      goal: "Z = EN_N AND DRV",
+      place: "Disabled driver floats · Living Device",
+      truth: "Enable still gates · Living Device",
+      blurb: "Law: Hi-Z disable — disabled driver floats on Living Device.",
+    };
+  }
+  if (missionId === "sf.str0") {
+    return {
+      title: "Strong-0 over weak-1",
+      missionId,
+      goal: "WIN = S0 AND W1",
+      place: "Strong-0 beats weak-1 · Living Device",
+      truth: "Strength still orders · Living Device",
+      blurb: "Law: Strong-0 win — strong-0 beats weak-1 on Living Device.",
+    };
+  }
+  if (missionId === "sf.xdet") {
+    return {
+      title: "Contention X detect",
+      missionId,
+      goal: "X = A AND B",
+      place: "Opposing drives make X · Living Device",
+      truth: "Resolve still fails · Living Device",
+      blurb: "Law: X detect — opposing drives make X on Living Device.",
+    };
+  }
+  if (missionId === "sf.keep2") {
+    return {
+      title: "Bus keeper hold",
+      missionId,
+      goal: "KEEP = BUS AND HOLD",
+      place: "Keeper holds last level · Living Device",
+      truth: "Weak still holds · Living Device",
+      blurb: "Law: Bus keeper — keeper holds last level on Living Device.",
+    };
+  }
+
   return null;
 }

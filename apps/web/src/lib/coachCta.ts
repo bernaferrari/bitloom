@@ -1049,6 +1049,14 @@ const EN: Record<string, string> = {
   "sf.stbe": "Build store byte-enable · Living Device",
   "sf.pchk": "Build privilege access check · Living Device",
   "sf.trapg": "Build exception trap gate · Living Device",
+  "sf.odor": "Build open-drain wired-OR · Living Device",
+  "sf.wand": "Build wired-AND net · Living Device",
+  "sf.pup": "Build pull-up float raise · Living Device",
+  "sf.pdn": "Build pull-down float sink · Living Device",
+  "sf.hiz2": "Build Hi-Z driver disable · Living Device",
+  "sf.str0": "Build strong-0 over weak-1 · Living Device",
+  "sf.xdet": "Build contention X detect · Living Device",
+  "sf.keep2": "Build bus keeper hold · Living Device",
 
 };
 
@@ -2100,6 +2108,14 @@ const PT: Record<string, string> = {
   "sf.stbe": "Monte byte-enable de store · Dispositivo Vivo",
   "sf.pchk": "Monte check de privilegio · Dispositivo Vivo",
   "sf.trapg": "Monte gate de trap de exception · Dispositivo Vivo",
+  "sf.odor": "Monte wired-OR open-drain · Dispositivo Vivo",
+  "sf.wand": "Monte net wired-AND · Dispositivo Vivo",
+  "sf.pup": "Monte pull-up elevando float · Dispositivo Vivo",
+  "sf.pdn": "Monte pull-down afundando float · Dispositivo Vivo",
+  "sf.hiz2": "Monte disable Hi-Z do driver · Dispositivo Vivo",
+  "sf.str0": "Monte strong-0 sobre weak-1 · Dispositivo Vivo",
+  "sf.xdet": "Monte detect de X por contencao · Dispositivo Vivo",
+  "sf.keep2": "Monte hold de bus keeper · Dispositivo Vivo",
 
 };
 
@@ -3168,6 +3184,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.stbe": "Store byte-enable",
   "sf.pchk": "Privilege access check",
   "sf.trapg": "Exception trap gate",
+  "sf.odor": "Open-drain wired-OR",
+  "sf.wand": "Wired-AND net",
+  "sf.pup": "Pull-up float raise",
+  "sf.pdn": "Pull-down float sink",
+  "sf.hiz2": "Hi-Z driver disable",
+  "sf.str0": "Strong-0 over weak-1",
+  "sf.xdet": "Contention X detect",
+  "sf.keep2": "Bus keeper hold",
 
 };
 
@@ -4219,6 +4243,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.stbe": "Byte-enable de store",
   "sf.pchk": "Check de privilegio",
   "sf.trapg": "Gate de trap de exception",
+  "sf.odor": "Wired-OR open-drain",
+  "sf.wand": "Net wired-AND",
+  "sf.pup": "Pull-up elevando float",
+  "sf.pdn": "Pull-down afundando float",
+  "sf.hiz2": "Disable Hi-Z do driver",
+  "sf.str0": "Strong-0 sobre weak-1",
+  "sf.xdet": "Detect de X por contencao",
+  "sf.keep2": "Hold de bus keeper",
 
 };
 

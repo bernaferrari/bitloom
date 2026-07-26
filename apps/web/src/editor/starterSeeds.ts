@@ -9756,6 +9756,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "odor") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A_OD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B_OD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BUS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Open-drain OR — BUS=A_OD∨B_OD either OD pulls bus · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wand") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "NET" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Wired-AND — NET=A∧B wired net needs both high · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pup") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FLOAT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PU" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HI" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Pull-up — HI=FLOAT∧PU pull-up raises floating net · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pdn") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FLOAT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Pull-down — LO=FLOAT∧PD pull-down sinks floating net · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "hiz2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EN_N" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DRV" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Z" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Hi-Z disable — Z=EN_N∧DRV disabled driver floats · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "str0") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "S0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "W1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WIN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Strong-0 win — WIN=S0∧W1 strong-0 beats weak-1 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "xdet") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "X" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("X detect — X=A∧B opposing drives make X · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "keep2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BUS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HOLD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "KEEP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Bus keeper — KEEP=BUS∧HOLD keeper holds last level · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

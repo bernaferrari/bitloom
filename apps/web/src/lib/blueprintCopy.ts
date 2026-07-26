@@ -725,7 +725,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.bne2": {"prompt": "BNE: o que EQ ainda inverte, por que PC ainda faz mux, e como delay-slot ainda importa no Dispositivo Vivo?", "hint": "TAKE = EQ_N AND EN · Dispositivo Vivo."},
+  
+  "sf.odor": {"prompt": "OD-OR: o que pull-up ainda restaura, por que wire-OR ainda precisa de OD, e como contencao ainda dói no Dispositivo Vivo?", "hint": "BUS = A_OD OR B_OD · Dispositivo Vivo."},
+  "sf.wand": {"prompt": "Wired-AND: o que open-collector ainda afunda, por que um low ainda vence, e como pull-up ainda fica idle no Dispositivo Vivo?", "hint": "NET = A AND B · Dispositivo Vivo."},
+  "sf.pup": {"prompt": "Pull-up: o que Z ainda precisa de bias, por que weak ainda perde, e como OD ainda depende dele no Dispositivo Vivo?", "hint": "HI = FLOAT AND PU · Dispositivo Vivo."},
+  "sf.pdn": {"prompt": "Pull-down: o que idle ainda precisa de ground, por que weak ainda cede, e como fail-safe ainda escolhe LO no Dispositivo Vivo?", "hint": "LO = FLOAT AND PD · Dispositivo Vivo."},
+  "sf.hiz2": {"prompt": "Hi-Z: o que enable ainda faz gate, por que multi-drop ainda precisa de Z, e como pull ainda define idle no Dispositivo Vivo?", "hint": "Z = EN_N AND DRV · Dispositivo Vivo."},
+  "sf.str0": {"prompt": "Strong-0: o que forca ainda ordena, por que weak ainda cede, e como X ainda aparece entre strongs no Dispositivo Vivo?", "hint": "WIN = S0 AND W1 · Dispositivo Vivo."},
+  "sf.xdet": {"prompt": "X detect: o que resolve ainda falha, por que Z ainda difere, e como sim ainda marca fight no Dispositivo Vivo?", "hint": "X = A AND B · Dispositivo Vivo."},
+  "sf.keep2": {"prompt": "Keeper: o que weak ainda segura, por que driver ainda sobrescreve, e como float ainda evita X no Dispositivo Vivo?", "hint": "KEEP = BUS AND HOLD · Dispositivo Vivo."},"sf.bne2": {"prompt": "BNE: o que EQ ainda inverte, por que PC ainda faz mux, e como delay-slot ainda importa no Dispositivo Vivo?", "hint": "TAKE = EQ_N AND EN · Dispositivo Vivo."},
   "sf.blt2": {"prompt": "BLT: o que SLT ainda alimenta, por que signed ainda difere, e como BGE ainda complementa no Dispositivo Vivo?", "hint": "TAKE = LT AND EN · Dispositivo Vivo."},
   "sf.aluctl": {"prompt": "ALU ctl: o que opcode ainda qualifica, por que R-type ainda difere, e como sub ainda usa invert no Dispositivo Vivo?", "hint": "OP = F3 AND DEC · Dispositivo Vivo."},
   "sf.jtar": {"prompt": "Jump target: o que PC ainda soma, por que JALR ainda usa rs1, e como misalign ainda trapa no Dispositivo Vivo?", "hint": "TGT = J AND BASE · Dispositivo Vivo."},

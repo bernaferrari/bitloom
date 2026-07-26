@@ -1683,6 +1683,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.pchk":
     case "sf.trapg":
       return ["first_light", "both_agree"];
+
+    case "sf.odor":
+    case "sf.wand":
+    case "sf.pup":
+    case "sf.pdn":
+    case "sf.hiz2":
+    case "sf.str0":
+    case "sf.xdet":
+    case "sf.keep2":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

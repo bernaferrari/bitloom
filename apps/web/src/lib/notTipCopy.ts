@@ -2616,7 +2616,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.bne2": {
+  
+  "sf.odor": {
+    title: "Wired-OR open-drain",
+    goal: "BUS = A_OD OR B_OD",
+    place: "Qualquer OD puxa o bus · Dispositivo Vivo",
+    truth: "Pull-up ainda restaura · Dispositivo Vivo",
+    blurb: "Lei: Open-drain OR — qualquer OD puxa o bus no Dispositivo Vivo.",
+  },
+  "sf.wand": {
+    title: "Net wired-AND",
+    goal: "NET = A AND B",
+    place: "Net wired precisa dos dois em high · Dispositivo Vivo",
+    truth: "Open-collector ainda afunda · Dispositivo Vivo",
+    blurb: "Lei: Wired-AND — net wired precisa dos dois em high no Dispositivo Vivo.",
+  },
+  "sf.pup": {
+    title: "Pull-up elevando float",
+    goal: "HI = FLOAT AND PU",
+    place: "Pull-up eleva net flutuante · Dispositivo Vivo",
+    truth: "Z ainda precisa de bias · Dispositivo Vivo",
+    blurb: "Lei: Pull-up — pull-up eleva net flutuante no Dispositivo Vivo.",
+  },
+  "sf.pdn": {
+    title: "Pull-down afundando float",
+    goal: "LO = FLOAT AND PD",
+    place: "Pull-down afunda net flutuante · Dispositivo Vivo",
+    truth: "Idle ainda precisa de ground · Dispositivo Vivo",
+    blurb: "Lei: Pull-down — pull-down afunda net flutuante no Dispositivo Vivo.",
+  },
+  "sf.hiz2": {
+    title: "Disable Hi-Z do driver",
+    goal: "Z = EN_N AND DRV",
+    place: "Driver desabilitado flutua · Dispositivo Vivo",
+    truth: "Enable ainda faz gate · Dispositivo Vivo",
+    blurb: "Lei: Hi-Z disable — driver desabilitado flutua no Dispositivo Vivo.",
+  },
+  "sf.str0": {
+    title: "Strong-0 sobre weak-1",
+    goal: "WIN = S0 AND W1",
+    place: "Strong-0 vence weak-1 · Dispositivo Vivo",
+    truth: "Forca ainda ordena · Dispositivo Vivo",
+    blurb: "Lei: Strong-0 win — strong-0 vence weak-1 no Dispositivo Vivo.",
+  },
+  "sf.xdet": {
+    title: "Detect de X por contencao",
+    goal: "X = A AND B",
+    place: "Drives opostos geram X · Dispositivo Vivo",
+    truth: "Resolve ainda falha · Dispositivo Vivo",
+    blurb: "Lei: X detect — drives opostos geram X no Dispositivo Vivo.",
+  },
+  "sf.keep2": {
+    title: "Hold de bus keeper",
+    goal: "KEEP = BUS AND HOLD",
+    place: "Keeper segura ultimo nivel · Dispositivo Vivo",
+    truth: "Weak ainda segura · Dispositivo Vivo",
+    blurb: "Lei: Bus keeper — keeper segura ultimo nivel no Dispositivo Vivo.",
+  },
+"sf.bne2": {
     title: "Gate de take BNE",
     goal: "TAKE = EQ_N AND EN",
     place: "Branch not-equal dispara · Dispositivo Vivo",

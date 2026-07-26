@@ -4089,7 +4089,15 @@ const PT: Record<string, string> = {
   "path.lsq": "LSQ no Dispositivo Vivo: LD∧SLOT. Nomeie load entrando em slot livre da LSQ.",
 
   "path.bne2": "BNE no Dispositivo Vivo: EQ_N∧EN. Nomeie branch not-equal disparando.",
-  "path.blt2": "BLT no Dispositivo Vivo: LT∧EN. Nomeie branch less-than disparando.",
+
+  "path.odor": "OD-OR no Dispositivo Vivo: A_OD∨B_OD. Nomeie qualquer OD puxando o bus.",
+  "path.wand": "Wired-AND no Dispositivo Vivo: A∧B. Nomeie net wired precisando dos dois em high.",
+  "path.pup": "Pull-up no Dispositivo Vivo: FLOAT∧PU. Nomeie pull-up elevando net flutuante.",
+  "path.pdn": "Pull-down no Dispositivo Vivo: FLOAT∧PD. Nomeie pull-down afundando net flutuante.",
+  "path.hiz2": "Hi-Z no Dispositivo Vivo: EN_N∧DRV. Nomeie driver desabilitado flutuando.",
+  "path.str0": "Strong-0 no Dispositivo Vivo: S0∧W1. Nomeie strong-0 vencendo weak-1.",
+  "path.xdet": "X detect no Dispositivo Vivo: A∧B. Nomeie drives opostos gerando X.",
+  "path.keep2": "Keeper no Dispositivo Vivo: BUS∧HOLD. Nomeie keeper segurando ultimo nivel.",  "path.blt2": "BLT no Dispositivo Vivo: LT∧EN. Nomeie branch less-than disparando.",
   "path.aluctl": "ALU ctl no Dispositivo Vivo: F3∧DEC. Nomeie funct selecionando op da ALU.",
   "path.jtar": "Jump target no Dispositivo Vivo: J∧BASE. Nomeie jump usando target de base.",
   "path.ldsext": "Load sext no Dispositivo Vivo: LD∧SIGN. Nomeie load signed estendendo.",

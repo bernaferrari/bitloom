@@ -1164,7 +1164,15 @@ const PT: Record<string, string> = {
   "Load sext — SEXT=LD∧SIGN signed load extends · Living Device": "Load sext — SEXT=LD∧SIGN load signed estende · Dispositivo Vivo",
   "Store BE — BE=ST∧MASK store enables byte lane · Living Device": "Store BE — BE=ST∧MASK store habilita lane de byte · Dispositivo Vivo",
   "Priv check — OK=PRIV∧EN privilege allows access · Living Device": "Priv check — OK=PRIV∧EN privilegio permite acesso · Dispositivo Vivo",
-  "Trap gate — TRAP=EXC∧IE exception takes when enabled · Living Device": "Trap gate — TRAP=EXC∧IE exception toma quando habilitada · Dispositivo Vivo"
+  "Trap gate — TRAP=EXC∧IE exception takes when enabled · Living Device": "Trap gate — TRAP=EXC∧IE exception toma quando habilitada · Dispositivo Vivo",
+  "Open-drain OR — BUS=A_OD∨B_OD either OD pulls bus · Living Device": "Open-drain OR — BUS=A_OD∨B_OD qualquer OD puxa o bus · Dispositivo Vivo",
+  "Wired-AND — NET=A∧B wired net needs both high · Living Device": "Wired-AND — NET=A∧B net wired precisa dos dois em high · Dispositivo Vivo",
+  "Pull-up — HI=FLOAT∧PU pull-up raises floating net · Living Device": "Pull-up — HI=FLOAT∧PU pull-up eleva net flutuante · Dispositivo Vivo",
+  "Pull-down — LO=FLOAT∧PD pull-down sinks floating net · Living Device": "Pull-down — LO=FLOAT∧PD pull-down afunda net flutuante · Dispositivo Vivo",
+  "Hi-Z disable — Z=EN_N∧DRV disabled driver floats · Living Device": "Hi-Z disable — Z=EN_N∧DRV driver desabilitado flutua · Dispositivo Vivo",
+  "Strong-0 win — WIN=S0∧W1 strong-0 beats weak-1 · Living Device": "Strong-0 win — WIN=S0∧W1 strong-0 vence weak-1 · Dispositivo Vivo",
+  "X detect — X=A∧B opposing drives make X · Living Device": "X detect — X=A∧B drives opostos geram X · Dispositivo Vivo",
+  "Bus keeper — KEEP=BUS∧HOLD keeper holds last level · Living Device": "Bus keeper — KEEP=BUS∧HOLD keeper segura ultimo nivel · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
