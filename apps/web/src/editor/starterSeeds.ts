@@ -11502,6 +11502,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "flit3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HEAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BODY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PKT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Flit packet — PKT=HEAD∨BODY head or body forms packet · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "qos3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HI" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RDY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PASS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("QoS pass — PASS=HI∧RDY high-class ready passes · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "token3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HOLD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GNT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Token grant — GNT=HOLD∧REQ token holder grants request · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "route3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DEST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PORT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Route port — PORT=DEST∧VALID valid dest selects port · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "hop3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OVER" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DROP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Hop drop — DROP=OVER∧VALID over-max valid drops · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "turn3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OUT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Turn allow — OK=IN∧OUT allowed turn pair passes · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "nack3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FULL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "NACK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Full nack — NACK=FULL∧REQ full buffer nacks request · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ack3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MATCH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LAST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ACK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Match ack — ACK=MATCH∧LAST matching last beat acks · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

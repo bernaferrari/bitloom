@@ -1863,6 +1863,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.cmmt3":
     case "sf.sqsh3":
       return ["first_light", "both_agree"];
+
+    case "sf.flit3":
+    case "sf.qos3":
+    case "sf.token3":
+    case "sf.route3":
+    case "sf.hop3":
+    case "sf.turn3":
+    case "sf.nack3":
+    case "sf.ack3":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

@@ -1308,7 +1308,15 @@ const PT: Record<string, string> = {
   "Issue port — ISS=RDY∧PORT ready port issues op · Living Device": "Issue port — ISS=RDY∧PORT port ready emite op · Dispositivo Vivo",
   "Kill younger — KILL=MISP∧YOUNG mispredict kills younger · Living Device": "Kill younger — KILL=MISP∧YOUNG mispredict mata younger · Dispositivo Vivo",
   "ROB commit — CMT=HEAD∧DONE head done commits · Living Device": "ROB commit — CMT=HEAD∧DONE head done faz commit · Dispositivo Vivo",
-  "Squash tail — SQSH=TRAP∧TAIL trap squashes tail · Living Device": "Squash tail — SQSH=TRAP∧TAIL trap faz squash do tail · Dispositivo Vivo"
+  "Squash tail — SQSH=TRAP∧TAIL trap squashes tail · Living Device": "Squash tail — SQSH=TRAP∧TAIL trap faz squash do tail · Dispositivo Vivo",
+  "Flit packet — PKT=HEAD∨BODY head or body forms packet · Living Device": "Flit packet — PKT=HEAD∨BODY head ou body forma packet · Dispositivo Vivo",
+  "QoS pass — PASS=HI∧RDY high-class ready passes · Living Device": "QoS pass — PASS=HI∧RDY ready high-class passa · Dispositivo Vivo",
+  "Token grant — GNT=HOLD∧REQ token holder grants request · Living Device": "Token grant — GNT=HOLD∧REQ holder de token concede request · Dispositivo Vivo",
+  "Route port — PORT=DEST∧VALID valid dest selects port · Living Device": "Route port — PORT=DEST∧VALID dest valid seleciona port · Dispositivo Vivo",
+  "Hop drop — DROP=OVER∧VALID over-max valid drops · Living Device": "Hop drop — DROP=OVER∧VALID valid over-max e dropado · Dispositivo Vivo",
+  "Turn allow — OK=IN∧OUT allowed turn pair passes · Living Device": "Turn allow — OK=IN∧OUT par de turn permitido passa · Dispositivo Vivo",
+  "Full nack — NACK=FULL∧REQ full buffer nacks request · Living Device": "Full nack — NACK=FULL∧REQ buffer cheio faz nack do request · Dispositivo Vivo",
+  "Match ack — ACK=MATCH∧LAST matching last beat acks · Living Device": "Match ack — ACK=MATCH∧LAST last beat casado faz ack · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

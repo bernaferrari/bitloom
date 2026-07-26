@@ -11998,5 +11998,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.flit3") {
+    return {
+      title: "Head-or-body flit packet",
+      missionId,
+      goal: "PKT = HEAD OR BODY",
+      place: "Head or body forms packet · Living Device",
+      truth: "Tail still ends · Living Device",
+      blurb: "Law: Flit packet — head or body forms packet on Living Device.",
+    };
+  }
+  if (missionId === "sf.qos3") {
+    return {
+      title: "High-class QoS pass",
+      missionId,
+      goal: "PASS = HI AND RDY",
+      place: "High-class ready passes · Living Device",
+      truth: "Weight still ages · Living Device",
+      blurb: "Law: QoS pass — high-class ready passes on Living Device.",
+    };
+  }
+  if (missionId === "sf.token3") {
+    return {
+      title: "Token holder grant",
+      missionId,
+      goal: "GNT = HOLD AND REQ",
+      place: "Token holder grants request · Living Device",
+      truth: "Ring still rotates · Living Device",
+      blurb: "Law: Token grant — token holder grants request on Living Device.",
+    };
+  }
+  if (missionId === "sf.route3") {
+    return {
+      title: "Valid dest port route",
+      missionId,
+      goal: "PORT = DEST AND VALID",
+      place: "Valid dest selects port · Living Device",
+      truth: "XY still steers · Living Device",
+      blurb: "Law: Route port — valid dest selects port on Living Device.",
+    };
+  }
+  if (missionId === "sf.hop3") {
+    return {
+      title: "Over-max hop drop",
+      missionId,
+      goal: "DROP = OVER AND VALID",
+      place: "Over-max valid drops · Living Device",
+      truth: "Counter still increments · Living Device",
+      blurb: "Law: Hop drop — over-max valid drops on Living Device.",
+    };
+  }
+  if (missionId === "sf.turn3") {
+    return {
+      title: "Allowed turn pair",
+      missionId,
+      goal: "OK = IN AND OUT",
+      place: "Allowed turn pair passes · Living Device",
+      truth: "West-first still forbids · Living Device",
+      blurb: "Law: Turn allow — allowed turn pair passes on Living Device.",
+    };
+  }
+  if (missionId === "sf.nack3") {
+    return {
+      title: "Full-buffer request nack",
+      missionId,
+      goal: "NACK = FULL AND REQ",
+      place: "Full buffer nacks request · Living Device",
+      truth: "Retry still follows · Living Device",
+      blurb: "Law: Full nack — full buffer nacks request on Living Device.",
+    };
+  }
+  if (missionId === "sf.ack3") {
+    return {
+      title: "Matching last-beat ack",
+      missionId,
+      goal: "ACK = MATCH AND LAST",
+      place: "Matching last beat acks · Living Device",
+      truth: "Id still compares · Living Device",
+      blurb: "Law: Match ack — matching last beat acks on Living Device.",
+    };
+  }
+
   return null;
 }

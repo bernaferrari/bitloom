@@ -2634,7 +2634,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.ras2": {
+  
+  "sf.flit3": {
+    title: "Packet de flit head-or-body",
+    goal: "PKT = HEAD OR BODY",
+    place: "Head ou body forma packet · Dispositivo Vivo",
+    truth: "Tail ainda termina · Dispositivo Vivo",
+    blurb: "Lei: Flit packet — head ou body forma packet no Dispositivo Vivo.",
+  },
+  "sf.qos3": {
+    title: "Pass de QoS high-class",
+    goal: "PASS = HI AND RDY",
+    place: "Ready high-class passa · Dispositivo Vivo",
+    truth: "Weight ainda envelhece · Dispositivo Vivo",
+    blurb: "Lei: QoS pass — ready high-class passa no Dispositivo Vivo.",
+  },
+  "sf.token3": {
+    title: "Grant de token holder",
+    goal: "GNT = HOLD AND REQ",
+    place: "Holder de token concede request · Dispositivo Vivo",
+    truth: "Ring ainda rotaciona · Dispositivo Vivo",
+    blurb: "Lei: Token grant — holder de token concede request no Dispositivo Vivo.",
+  },
+  "sf.route3": {
+    title: "Route de port dest valid",
+    goal: "PORT = DEST AND VALID",
+    place: "Dest valid seleciona port · Dispositivo Vivo",
+    truth: "XY ainda direciona · Dispositivo Vivo",
+    blurb: "Lei: Route port — dest valid seleciona port no Dispositivo Vivo.",
+  },
+  "sf.hop3": {
+    title: "Drop de hop over-max",
+    goal: "DROP = OVER AND VALID",
+    place: "Valid over-max e dropado · Dispositivo Vivo",
+    truth: "Counter ainda incrementa · Dispositivo Vivo",
+    blurb: "Lei: Hop drop — valid over-max e dropado no Dispositivo Vivo.",
+  },
+  "sf.turn3": {
+    title: "Par de turn permitido",
+    goal: "OK = IN AND OUT",
+    place: "Par de turn permitido passa · Dispositivo Vivo",
+    truth: "West-first ainda proibe · Dispositivo Vivo",
+    blurb: "Lei: Turn allow — par de turn permitido passa no Dispositivo Vivo.",
+  },
+  "sf.nack3": {
+    title: "Nack de request em buffer cheio",
+    goal: "NACK = FULL AND REQ",
+    place: "Buffer cheio faz nack do request · Dispositivo Vivo",
+    truth: "Retry ainda segue · Dispositivo Vivo",
+    blurb: "Lei: Full nack — buffer cheio faz nack do request no Dispositivo Vivo.",
+  },
+  "sf.ack3": {
+    title: "Ack de last-beat casado",
+    goal: "ACK = MATCH AND LAST",
+    place: "Last beat casado faz ack · Dispositivo Vivo",
+    truth: "Id ainda compara · Dispositivo Vivo",
+    blurb: "Lei: Match ack — last beat casado faz ack no Dispositivo Vivo.",
+  },
+"sf.ras2": {
     title: "Pop de return do RAS",
     goal: "POP = RET AND DEPTH",
     place: "Ret com depth faz pop · Dispositivo Vivo",

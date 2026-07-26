@@ -743,7 +743,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.ras2": {"prompt": "RAS: o que call ainda faz push, por que misalign ainda repara, e como overflow ainda wrap no Dispositivo Vivo?", "hint": "POP = RET AND DEPTH · Dispositivo Vivo."},
+  
+  "sf.flit3": {"prompt": "Flit: o que tail ainda termina, por que wormhole ainda pipelina, e como VC ainda isola no Dispositivo Vivo?", "hint": "PKT = HEAD OR BODY · Dispositivo Vivo."},
+  "sf.qos3": {"prompt": "QoS: o que weight ainda envelhece, por que starvation ainda limita, e como class ainda isola no Dispositivo Vivo?", "hint": "PASS = HI AND RDY · Dispositivo Vivo."},
+  "sf.token3": {"prompt": "Token: o que ring ainda rotaciona, por que lock ainda segura, e como fairness ainda avanca no Dispositivo Vivo?", "hint": "GNT = HOLD AND REQ · Dispositivo Vivo."},
+  "sf.route3": {"prompt": "Route: o que XY ainda direciona, por que adaptive ainda desvia, e como table ainda mapeia no Dispositivo Vivo?", "hint": "PORT = DEST AND VALID · Dispositivo Vivo."},
+  "sf.hop3": {"prompt": "Hop: o que counter ainda incrementa, por que TTL ainda protege, e como loop ainda morre no Dispositivo Vivo?", "hint": "DROP = OVER AND VALID · Dispositivo Vivo."},
+  "sf.turn3": {"prompt": "Turn: o que west-first ainda proibe, por que deadlock ainda quebra, e como table ainda codifica no Dispositivo Vivo?", "hint": "OK = IN AND OUT · Dispositivo Vivo."},
+  "sf.nack3": {"prompt": "Nack: o que retry ainda segue, por que credit ainda retorna, e como backpressure ainda segura no Dispositivo Vivo?", "hint": "NACK = FULL AND REQ · Dispositivo Vivo."},
+  "sf.ack3": {"prompt": "Ack: o que id ainda compara, por que scoreboard ainda limpa, e como timeout ainda limita no Dispositivo Vivo?", "hint": "ACK = MATCH AND LAST · Dispositivo Vivo."},"sf.ras2": {"prompt": "RAS: o que call ainda faz push, por que misalign ainda repara, e como overflow ainda wrap no Dispositivo Vivo?", "hint": "POP = RET AND DEPTH · Dispositivo Vivo."},
   "sf.btb3": {"prompt": "BTB: o que tag ainda casa, por que train ainda atualiza, e como alias ainda confunde no Dispositivo Vivo?", "hint": "TGT = HIT AND PRED · Dispositivo Vivo."},
   "sf.ren3": {"prompt": "Rename: o que RAT ainda escreve, por que move ainda elimina, e como free ainda fornece no Dispositivo Vivo?", "hint": "PHYS = ARCH AND ALLOC · Dispositivo Vivo."},
   "sf.free3": {"prompt": "Freelist: o que checkpoint ainda restaura, por que squash ainda libera em lote, e como empty ainda stall rename no Dispositivo Vivo?", "hint": "FREE = RETIRE AND OLD · Dispositivo Vivo."},

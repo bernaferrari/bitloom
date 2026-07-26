@@ -1193,6 +1193,14 @@ const EN: Record<string, string> = {
   "sf.kill3": "Build mispredict kill younger · Living Device",
   "sf.cmmt3": "Build ROB head commit · Living Device",
   "sf.sqsh3": "Build trap squash tail · Living Device",
+  "sf.flit3": "Build head-or-body flit packet · Living Device",
+  "sf.qos3": "Build high-class QoS pass · Living Device",
+  "sf.token3": "Build token holder grant · Living Device",
+  "sf.route3": "Build valid dest port route · Living Device",
+  "sf.hop3": "Build over-max hop drop · Living Device",
+  "sf.turn3": "Build allowed turn pair · Living Device",
+  "sf.nack3": "Build full-buffer request nack · Living Device",
+  "sf.ack3": "Build matching last-beat ack · Living Device",
 
 };
 
@@ -2388,6 +2396,14 @@ const PT: Record<string, string> = {
   "sf.kill3": "Monte kill de younger em mispredict · Dispositivo Vivo",
   "sf.cmmt3": "Monte commit de head do ROB · Dispositivo Vivo",
   "sf.sqsh3": "Monte squash de tail em trap · Dispositivo Vivo",
+  "sf.flit3": "Monte packet de flit head-or-body · Dispositivo Vivo",
+  "sf.qos3": "Monte pass de QoS high-class · Dispositivo Vivo",
+  "sf.token3": "Monte grant de token holder · Dispositivo Vivo",
+  "sf.route3": "Monte route de port dest valid · Dispositivo Vivo",
+  "sf.hop3": "Monte drop de hop over-max · Dispositivo Vivo",
+  "sf.turn3": "Monte par de turn permitido · Dispositivo Vivo",
+  "sf.nack3": "Monte nack de request em buffer cheio · Dispositivo Vivo",
+  "sf.ack3": "Monte ack de last-beat casado · Dispositivo Vivo",
 
 };
 
@@ -3600,6 +3616,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.kill3": "Mispredict kill younger",
   "sf.cmmt3": "ROB head commit",
   "sf.sqsh3": "Trap squash tail",
+  "sf.flit3": "Head-or-body flit packet",
+  "sf.qos3": "High-class QoS pass",
+  "sf.token3": "Token holder grant",
+  "sf.route3": "Valid dest port route",
+  "sf.hop3": "Over-max hop drop",
+  "sf.turn3": "Allowed turn pair",
+  "sf.nack3": "Full-buffer request nack",
+  "sf.ack3": "Matching last-beat ack",
 
 };
 
@@ -4795,6 +4819,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.kill3": "Kill de younger em mispredict",
   "sf.cmmt3": "Commit de head do ROB",
   "sf.sqsh3": "Squash de tail em trap",
+  "sf.flit3": "Packet de flit head-or-body",
+  "sf.qos3": "Pass de QoS high-class",
+  "sf.token3": "Grant de token holder",
+  "sf.route3": "Route de port dest valid",
+  "sf.hop3": "Drop de hop over-max",
+  "sf.turn3": "Par de turn permitido",
+  "sf.nack3": "Nack de request em buffer cheio",
+  "sf.ack3": "Ack de last-beat casado",
 
 };
 
