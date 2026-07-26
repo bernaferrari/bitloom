@@ -4048,6 +4048,11 @@ const PT: Record<string, string> = {
 
   "path.snp_f": "Snoop filter no Dispositivo Vivo: SNOOP∧FILTER. Nomeie filter passando snoop.",
 
+  "path.strp": "Stride pref no Dispositivo Vivo: STRIDE∧HIT. Nomeie prefetch da proxima linha.",
+  "path.sbuf": "Stream buffer no Dispositivo Vivo: SEQ∧MISS. Nomeie fill de miss sequencial.",
+  "path.plru": "PLRU no Dispositivo Vivo: TREE∧MISS. Nomeie bits da arvore escolhendo victim.",
+  "path.srrip": "SRRIP no Dispositivo Vivo: RRPV∧MAX. Nomeie victim de RRPV max.",
+  "path.mshrc": "MSHR coalesce no Dispositivo Vivo: MISS∧SAME. Nomeie join da mesma linha.",
   "path.ks": "Kogge-Stone no Dispositivo Vivo: G∨P. Nomeie prefix carry combine.",
   "path.bk": "Brent-Kung no Dispositivo Vivo: G∨P. Nomeie prefix carry esparso.",
   "path.csa32": "CSA 3:2 no Dispositivo Vivo: A⊕B⊕Cin. Nomeie soma e carry out.",

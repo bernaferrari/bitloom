@@ -8434,5 +8434,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.strp") {
+    return {
+      title: "Stride prefetch next line",
+      missionId,
+      goal: "PREF = STRIDE AND HIT",
+      place: "Steady stride prefetches next · Living Device",
+      truth: "Distance still trains · Living Device",
+      blurb: "Law: Stride pref — steady stride prefetches next on Living Device.",
+    };
+  }
+  if (missionId === "sf.sbuf") {
+    return {
+      title: "Stream buffer sequential fill",
+      missionId,
+      goal: "FILL = SEQ AND MISS",
+      place: "Sequential miss fills the stream · Living Device",
+      truth: "Depth still hides · Living Device",
+      blurb: "Law: Stream buffer — sequential miss fills the stream on Living Device.",
+    };
+  }
+  if (missionId === "sf.plru") {
+    return {
+      title: "PLRU tree victim pick",
+      missionId,
+      goal: "VICT = TREE AND MISS",
+      place: "Tree bits pick the victim · Living Device",
+      truth: "True LRU still costs · Living Device",
+      blurb: "Law: PLRU — tree bits pick the victim on Living Device.",
+    };
+  }
+  if (missionId === "sf.srrip") {
+    return {
+      title: "SRRIP max-RRPV victim",
+      missionId,
+      goal: "VICT = RRPV AND MAX",
+      place: "Max RRPV is the victim · Living Device",
+      truth: "Scan still resists · Living Device",
+      blurb: "Law: SRRIP — max RRPV is the victim on Living Device.",
+    };
+  }
+  if (missionId === "sf.waya") {
+    return {
+      title: "Way predictor tag hit",
+      missionId,
+      goal: "HIT = PRED AND TAG",
+      place: "Predicted way tag hits · Living Device",
+      truth: "Energy still saves · Living Device",
+      blurb: "Law: Way predict — predicted way tag hits on Living Device.",
+    };
+  }
+  if (missionId === "sf.fb") {
+    return {
+      title: "Fill buffer line hold",
+      missionId,
+      goal: "HOLD = MISS AND LINE",
+      place: "Miss holds the fill line · Living Device",
+      truth: "Critical-word still first · Living Device",
+      blurb: "Law: Fill buffer — miss holds the fill line on Living Device.",
+    };
+  }
+  if (missionId === "sf.mshrc") {
+    return {
+      title: "MSHR same-line coalesce",
+      missionId,
+      goal: "JOIN = MISS AND SAME",
+      place: "Same-line miss joins MSHR · Living Device",
+      truth: "Bandwidth still saves · Living Device",
+      blurb: "Law: MSHR coalesce — same-line miss joins MSHR on Living Device.",
+    };
+  }
+  if (missionId === "sf.dirf") {
+    return {
+      title: "Directory owner data forward",
+      missionId,
+      goal: "FWD = REQ AND OWNER",
+      place: "Owner forwards data · Living Device",
+      truth: "3-hop still shortens · Living Device",
+      blurb: "Law: Directory forward — owner forwards data on Living Device.",
+    };
+  }
+
   return null;
 }

@@ -841,6 +841,14 @@ const EN: Record<string, string> = {
   "sf.stg": "Build switch traversal grant · Living Device",
   "sf.rcg": "Build route compute on head · Living Device",
   "sf.cutt": "Build cut-through body follow · Living Device",
+  "sf.strp": "Build stride prefetch next line · Living Device",
+  "sf.sbuf": "Build stream buffer sequential fill · Living Device",
+  "sf.plru": "Build PLRU tree victim pick · Living Device",
+  "sf.srrip": "Build SRRIP max-RRPV victim · Living Device",
+  "sf.waya": "Build way predictor tag hit · Living Device",
+  "sf.fb": "Build fill buffer line hold · Living Device",
+  "sf.mshrc": "Build MSHR same-line coalesce · Living Device",
+  "sf.dirf": "Build directory owner data forward · Living Device",
 
 };
 
@@ -1684,6 +1692,14 @@ const PT: Record<string, string> = {
   "sf.stg": "Monte grant de switch traversal · Dispositivo Vivo",
   "sf.rcg": "Monte route compute no head · Dispositivo Vivo",
   "sf.cutt": "Monte follow cut-through do body · Dispositivo Vivo",
+  "sf.strp": "Monte prefetch de stride da proxima linha · Dispositivo Vivo",
+  "sf.sbuf": "Monte fill sequencial de stream buffer · Dispositivo Vivo",
+  "sf.plru": "Monte escolha de victim PLRU por arvore · Dispositivo Vivo",
+  "sf.srrip": "Monte victim SRRIP de RRPV max · Dispositivo Vivo",
+  "sf.waya": "Monte hit de tag do way predictor · Dispositivo Vivo",
+  "sf.fb": "Monte hold de linha no fill buffer · Dispositivo Vivo",
+  "sf.mshrc": "Monte coalesce MSHR da mesma linha · Dispositivo Vivo",
+  "sf.dirf": "Monte forward de dados do owner no directory · Dispositivo Vivo",
 
 };
 
@@ -2544,6 +2560,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.stg": "Switch traversal grant",
   "sf.rcg": "Route compute on head",
   "sf.cutt": "Cut-through body follow",
+  "sf.strp": "Stride prefetch next line",
+  "sf.sbuf": "Stream buffer sequential fill",
+  "sf.plru": "PLRU tree victim pick",
+  "sf.srrip": "SRRIP max-RRPV victim",
+  "sf.waya": "Way predictor tag hit",
+  "sf.fb": "Fill buffer line hold",
+  "sf.mshrc": "MSHR same-line coalesce",
+  "sf.dirf": "Directory owner data forward",
 
 };
 
@@ -3387,6 +3411,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.stg": "Grant de switch traversal",
   "sf.rcg": "Route compute no head",
   "sf.cutt": "Follow cut-through do body",
+  "sf.strp": "Prefetch de stride da proxima linha",
+  "sf.sbuf": "Fill sequencial de stream buffer",
+  "sf.plru": "Escolha de victim PLRU por arvore",
+  "sf.srrip": "Victim SRRIP de RRPV max",
+  "sf.waya": "Hit de tag do way predictor",
+  "sf.fb": "Hold de linha no fill buffer",
+  "sf.mshrc": "Coalesce MSHR da mesma linha",
+  "sf.dirf": "Forward de dados do owner no directory",
 
 };
 

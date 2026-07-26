@@ -1423,6 +1423,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.rcg":
     case "sf.cutt":
       return ["path_walker", "both_agree"];
+
+    case "sf.strp":
+    case "sf.sbuf":
+    case "sf.plru":
+    case "sf.srrip":
+    case "sf.waya":
+    case "sf.fb":
+    case "sf.mshrc":
+    case "sf.dirf":
+      return ["layer_walker", "both_agree"];
 default:
       return [];
   }

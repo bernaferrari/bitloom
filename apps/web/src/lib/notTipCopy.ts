@@ -2590,7 +2590,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.agea": {
+  
+  "sf.strp": {
+    title: "Prefetch de stride da proxima linha",
+    goal: "PREF = STRIDE AND HIT",
+    place: "Stride estavel prefetche a proxima · Dispositivo Vivo",
+    truth: "Distancia ainda treina · Dispositivo Vivo",
+    blurb: "Lei: stride pref — stride estavel prefetche a proxima no Dispositivo Vivo.",
+  },
+  "sf.sbuf": {
+    title: "Fill sequencial de stream buffer",
+    goal: "FILL = SEQ AND MISS",
+    place: "Miss sequencial preenche o stream · Dispositivo Vivo",
+    truth: "Profundidade ainda esconde · Dispositivo Vivo",
+    blurb: "Lei: stream buffer — miss sequencial preenche o stream no Dispositivo Vivo.",
+  },
+  "sf.plru": {
+    title: "Escolha de victim PLRU por arvore",
+    goal: "VICT = TREE AND MISS",
+    place: "Bits da arvore escolhem o victim · Dispositivo Vivo",
+    truth: "LRU verdadeiro ainda custa · Dispositivo Vivo",
+    blurb: "Lei: PLRU — bits da arvore escolhem o victim no Dispositivo Vivo.",
+  },
+  "sf.srrip": {
+    title: "Victim SRRIP de RRPV max",
+    goal: "VICT = RRPV AND MAX",
+    place: "RRPV max e o victim · Dispositivo Vivo",
+    truth: "Scan ainda resiste · Dispositivo Vivo",
+    blurb: "Lei: SRRIP — RRPV max e o victim no Dispositivo Vivo.",
+  },
+  "sf.waya": {
+    title: "Hit de tag do way predictor",
+    goal: "HIT = PRED AND TAG",
+    place: "Tag da way prevista acerta · Dispositivo Vivo",
+    truth: "Energia ainda economiza · Dispositivo Vivo",
+    blurb: "Lei: way predict — tag da way prevista acerta no Dispositivo Vivo.",
+  },
+  "sf.fb": {
+    title: "Hold de linha no fill buffer",
+    goal: "HOLD = MISS AND LINE",
+    place: "Miss segura a linha de fill · Dispositivo Vivo",
+    truth: "Critical-word ainda vem primeiro · Dispositivo Vivo",
+    blurb: "Lei: fill buffer — miss segura a linha de fill no Dispositivo Vivo.",
+  },
+  "sf.mshrc": {
+    title: "Coalesce MSHR da mesma linha",
+    goal: "JOIN = MISS AND SAME",
+    place: "Miss da mesma linha entra no MSHR · Dispositivo Vivo",
+    truth: "Bandwidth ainda economiza · Dispositivo Vivo",
+    blurb: "Lei: MSHR coalesce — miss da mesma linha entra no MSHR no Dispositivo Vivo.",
+  },
+  "sf.dirf": {
+    title: "Forward de dados do owner no directory",
+    goal: "FWD = REQ AND OWNER",
+    place: "Owner encaminha os dados · Dispositivo Vivo",
+    truth: "3-hop ainda encurta · Dispositivo Vivo",
+    blurb: "Lei: directory forward — owner encaminha os dados no Dispositivo Vivo.",
+  },
+"sf.agea": {
     title: "Grant de arbitro por idade",
     goal: "GNT = OLD AND REQ",
     place: "Mais antigo pronto vence o grant · Dispositivo Vivo",

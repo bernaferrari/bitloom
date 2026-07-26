@@ -956,7 +956,15 @@ const PT: Record<string, string> = {
   "VC grant hold — GNT=WIN∧HOLD winner holds VC grant · Living Device": "VC grant hold — GNT=WIN∧HOLD vencedor segura grant de VC · Dispositivo Vivo",
   "ST grant — ST=VA∧SA switch traversal after SA · Living Device": "ST grant — ST=VA∧SA traversal apos SA · Dispositivo Vivo",
   "RC grant — RC=HEAD∧ROUTE head flit computes route · Living Device": "RC grant — RC=HEAD∧ROUTE head flit calcula rota · Dispositivo Vivo",
-  "Cut-through — CUT=HEAD∧BODY body follows head without store · Living Device": "Cut-through — CUT=HEAD∧BODY body segue head sem store · Dispositivo Vivo"
+  "Cut-through — CUT=HEAD∧BODY body follows head without store · Living Device": "Cut-through — CUT=HEAD∧BODY body segue head sem store · Dispositivo Vivo",
+  "Stride pref — PREF=STRIDE∧HIT steady stride prefetches next · Living Device": "Stride pref — PREF=STRIDE∧HIT stride estavel prefetche proxima · Dispositivo Vivo",
+  "Stream buffer — FILL=SEQ∧MISS sequential miss fills stream · Living Device": "Stream buffer — FILL=SEQ∧MISS miss sequencial preenche stream · Dispositivo Vivo",
+  "PLRU victim — VICT=TREE∧MISS tree bits pick victim · Living Device": "PLRU victim — VICT=TREE∧MISS bits da arvore escolhem victim · Dispositivo Vivo",
+  "SRRIP victim — VICT=RRPV∧MAX max RRPV is victim · Living Device": "SRRIP victim — VICT=RRPV∧MAX RRPV max e victim · Dispositivo Vivo",
+  "Way predict — HIT=PRED∧TAG predicted way tag hits · Living Device": "Way predict — HIT=PRED∧TAG tag da way prevista acerta · Dispositivo Vivo",
+  "Fill buffer — HOLD=MISS∧LINE miss holds fill line · Living Device": "Fill buffer — HOLD=MISS∧LINE miss segura linha de fill · Dispositivo Vivo",
+  "MSHR coalesce — JOIN=MISS∧SAME same-line miss joins MSHR · Living Device": "MSHR coalesce — JOIN=MISS∧SAME miss da mesma linha entra no MSHR · Dispositivo Vivo",
+  "Directory forward — FWD=REQ∧OWNER owner forwards data · Living Device": "Directory forward — FWD=REQ∧OWNER owner encaminha dados · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

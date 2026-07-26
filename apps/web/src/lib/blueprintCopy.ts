@@ -699,7 +699,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.agea": {"prompt": "Age arbiter: o que timestamp ainda ranqueia, por que starvation ainda morre, e como wrap ainda empata no Dispositivo Vivo?", "hint": "GNT = OLD AND REQ · Dispositivo Vivo."},
+  
+  "sf.strp": {"prompt": "Stride pref: o que distancia ainda treina, por que thrash ainda dói, e como confianca ainda filtra no Dispositivo Vivo?", "hint": "PREF = STRIDE AND HIT · Dispositivo Vivo."},
+  "sf.sbuf": {"prompt": "Stream buffer: o que profundidade ainda esconde, por que random ainda desperdiça, e como multi-stream ainda marca no Dispositivo Vivo?", "hint": "FILL = SEQ AND MISS · Dispositivo Vivo."},
+  "sf.plru": {"prompt": "PLRU: o que bits ainda aproximam, por que LRU verdadeiro ainda custa, e como update ainda vira no Dispositivo Vivo?", "hint": "VICT = TREE AND MISS · Dispositivo Vivo."},
+  "sf.srrip": {"prompt": "SRRIP: o que re-ref ainda insere, por que scan ainda resiste, e como hit ainda promove no Dispositivo Vivo?", "hint": "VICT = RRPV AND MAX · Dispositivo Vivo."},
+  "sf.waya": {"prompt": "Way predict: o que energia ainda economiza, por que mispredict ainda tenta de novo, e como set ainda indexa no Dispositivo Vivo?", "hint": "HIT = PRED AND TAG · Dispositivo Vivo."},
+  "sf.fb": {"prompt": "Fill buffer: o que critical-word ainda vem primeiro, por que merge ainda espera, e como MSHR ainda rastreia no Dispositivo Vivo?", "hint": "HOLD = MISS AND LINE · Dispositivo Vivo."},
+  "sf.mshrc": {"prompt": "MSHR coalesce: o que bandwidth ainda economiza, por que full ainda trava, e como primary ainda e dono no Dispositivo Vivo?", "hint": "JOIN = MISS AND SAME · Dispositivo Vivo."},
+  "sf.dirf": {"prompt": "Directory forward: o que 3-hop ainda encurta, por que silent ainda descarta, e como sharer ainda rastreia no Dispositivo Vivo?", "hint": "FWD = REQ AND OWNER · Dispositivo Vivo."},"sf.agea": {"prompt": "Age arbiter: o que timestamp ainda ranqueia, por que starvation ainda morre, e como wrap ainda empata no Dispositivo Vivo?", "hint": "GNT = OLD AND REQ · Dispositivo Vivo."},
   "sf.marb": {"prompt": "Matrix arbiter: o que pairwise ainda guarda, por que update ainda rotaciona, e como fair ainda emerge no Dispositivo Vivo?", "hint": "GNT = ROW AND COL · Dispositivo Vivo."},
   "sf.arbl": {"prompt": "LRU arbiter: o que recency ainda rastreia, por que cache ainda rima, e como tree ainda codifica no Dispositivo Vivo?", "hint": "GNT = MRU AND REQ · Dispositivo Vivo."},
   "sf.credb": {"prompt": "Credit bubble: o que contagem ainda rastreia, por que lossless ainda precisa, e como round-trip ainda atrasa no Dispositivo Vivo?", "hint": "BUB = SEND AND CRED · Dispositivo Vivo."},
