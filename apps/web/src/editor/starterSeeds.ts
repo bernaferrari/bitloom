@@ -9562,6 +9562,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "lsq") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SLOT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ENQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LSQ enqueue — ENQ=LD∧SLOT load enters free LSQ slot · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stq") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SLOT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ENQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("STQ enqueue — ENQ=ST∧SLOT store enters free STQ slot · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "iqf") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DISP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FULL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("IQ full — STALL=DISP∧FULL full IQ stalls dispatch · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "robn") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DISP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FULL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ROB full — STALL=DISP∧FULL full ROB stalls dispatch · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "byp2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PROD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NEED" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FWD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Bypass — FWD=PROD∧NEED producer feeds needy consumer · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "kill2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "YOUNG" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "KILL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Kill younger — KILL=BAD∧YOUNG bad event kills younger · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stal2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HAZ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PIPE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Pipe stall — STALL=HAZ∧PIPE hazard stalls the pipe · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "flsh2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PIPE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FLUSH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Pipe flush — FLUSH=MISP∧PIPE mispredict flushes pipe · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

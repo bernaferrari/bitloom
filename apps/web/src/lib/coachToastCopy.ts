@@ -1148,7 +1148,15 @@ const PT: Record<string, string> = {
   "Mux4 — Y=D∧SEL selected data passes · Living Device": "Mux4 — Y=D∧SEL data selecionada passa · Dispositivo Vivo",
   "Decoder — Y=EN∧A enabled address line fires · Living Device": "Decoder — Y=EN∧A linha de endereco habilitada dispara · Dispositivo Vivo",
   "Encoder — A=I∧HI highest active input encodes · Living Device": "Encoder — A=I∧HI entrada ativa mais alta codifica · Dispositivo Vivo",
-  "Abs value — ABS=NEG∧X negate when sign set · Living Device": "Abs value — ABS=NEG∧X nega quando o sinal esta setado · Dispositivo Vivo"
+  "Abs value — ABS=NEG∧X negate when sign set · Living Device": "Abs value — ABS=NEG∧X nega quando o sinal esta setado · Dispositivo Vivo",
+  "LSQ enqueue — ENQ=LD∧SLOT load enters free LSQ slot · Living Device": "LSQ enqueue — ENQ=LD∧SLOT load entra em slot livre da LSQ · Dispositivo Vivo",
+  "STQ enqueue — ENQ=ST∧SLOT store enters free STQ slot · Living Device": "STQ enqueue — ENQ=ST∧SLOT store entra em slot livre da STQ · Dispositivo Vivo",
+  "IQ full — STALL=DISP∧FULL full IQ stalls dispatch · Living Device": "IQ full — STALL=DISP∧FULL IQ cheia trava dispatch · Dispositivo Vivo",
+  "ROB full — STALL=DISP∧FULL full ROB stalls dispatch · Living Device": "ROB full — STALL=DISP∧FULL ROB cheio trava dispatch · Dispositivo Vivo",
+  "Bypass — FWD=PROD∧NEED producer feeds needy consumer · Living Device": "Bypass — FWD=PROD∧NEED producer alimenta consumidor necessitado · Dispositivo Vivo",
+  "Kill younger — KILL=BAD∧YOUNG bad event kills younger · Living Device": "Kill younger — KILL=BAD∧YOUNG evento bad mata mais jovens · Dispositivo Vivo",
+  "Pipe stall — STALL=HAZ∧PIPE hazard stalls the pipe · Living Device": "Pipe stall — STALL=HAZ∧PIPE hazard trava o pipe · Dispositivo Vivo",
+  "Pipe flush — FLUSH=MISP∧PIPE mispredict flushes pipe · Living Device": "Pipe flush — FLUSH=MISP∧PIPE mispredict faz flush do pipe · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

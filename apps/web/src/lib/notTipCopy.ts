@@ -2614,7 +2614,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.ha": {
+  
+  "sf.lsq": {
+    title: "Enqueue de slot livre LSQ",
+    goal: "ENQ = LD AND SLOT",
+    place: "Load entra em slot livre da LSQ · Dispositivo Vivo",
+    truth: "Endereco ainda espera · Dispositivo Vivo",
+    blurb: "Lei: LSQ enqueue — load entra em slot livre da LSQ no Dispositivo Vivo.",
+  },
+  "sf.stq": {
+    title: "Enqueue de slot livre STQ",
+    goal: "ENQ = ST AND SLOT",
+    place: "Store entra em slot livre da STQ · Dispositivo Vivo",
+    truth: "Commit ainda drena · Dispositivo Vivo",
+    blurb: "Lei: STQ enqueue — store entra em slot livre da STQ no Dispositivo Vivo.",
+  },
+  "sf.iqf": {
+    title: "Stall de dispatch com IQ cheia",
+    goal: "STALL = DISP AND FULL",
+    place: "IQ cheia trava dispatch · Dispositivo Vivo",
+    truth: "Select ainda drena · Dispositivo Vivo",
+    blurb: "Lei: IQ full — IQ cheia trava dispatch no Dispositivo Vivo.",
+  },
+  "sf.robn": {
+    title: "Stall de dispatch com ROB cheio",
+    goal: "STALL = DISP AND FULL",
+    place: "ROB cheio trava dispatch · Dispositivo Vivo",
+    truth: "Retire ainda libera · Dispositivo Vivo",
+    blurb: "Lei: ROB full — ROB cheio trava dispatch no Dispositivo Vivo.",
+  },
+  "sf.byp2": {
+    title: "Feed de producer no bypass",
+    goal: "FWD = PROD AND NEED",
+    place: "Producer alimenta consumidor necessitado · Dispositivo Vivo",
+    truth: "RF ainda atrasa · Dispositivo Vivo",
+    blurb: "Lei: Bypass — producer alimenta consumidor necessitado no Dispositivo Vivo.",
+  },
+  "sf.kill2": {
+    title: "Kill de mais jovens no bad",
+    goal: "KILL = BAD AND YOUNG",
+    place: "Evento bad mata mais jovens · Dispositivo Vivo",
+    truth: "Squash ainda caminha · Dispositivo Vivo",
+    blurb: "Lei: Kill younger — evento bad mata mais jovens no Dispositivo Vivo.",
+  },
+  "sf.stal2": {
+    title: "Stall de pipe por hazard",
+    goal: "STALL = HAZ AND PIPE",
+    place: "Hazard trava o pipe · Dispositivo Vivo",
+    truth: "Bubble ainda insere · Dispositivo Vivo",
+    blurb: "Lei: Pipe stall — hazard trava o pipe no Dispositivo Vivo.",
+  },
+  "sf.flsh2": {
+    title: "Flush de pipe no mispredict",
+    goal: "FLUSH = MISP AND PIPE",
+    place: "Mispredict faz flush do pipe · Dispositivo Vivo",
+    truth: "Redirect ainda busca · Dispositivo Vivo",
+    blurb: "Lei: Pipe flush — mispredict faz flush do pipe no Dispositivo Vivo.",
+  },
+"sf.ha": {
     title: "Bit de soma half-adder",
     goal: "S = A XOR B",
     place: "Bit de soma de A e B · Dispositivo Vivo",

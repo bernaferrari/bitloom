@@ -10378,5 +10378,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.lsq") {
+    return {
+      title: "LSQ free-slot enqueue",
+      missionId,
+      goal: "ENQ = LD AND SLOT",
+      place: "Load enters free LSQ slot · Living Device",
+      truth: "Address still waits · Living Device",
+      blurb: "Law: LSQ enqueue — load enters free LSQ slot on Living Device.",
+    };
+  }
+  if (missionId === "sf.stq") {
+    return {
+      title: "STQ free-slot enqueue",
+      missionId,
+      goal: "ENQ = ST AND SLOT",
+      place: "Store enters free STQ slot · Living Device",
+      truth: "Commit still drains · Living Device",
+      blurb: "Law: STQ enqueue — store enters free STQ slot on Living Device.",
+    };
+  }
+  if (missionId === "sf.iqf") {
+    return {
+      title: "IQ full dispatch stall",
+      missionId,
+      goal: "STALL = DISP AND FULL",
+      place: "Full IQ stalls dispatch · Living Device",
+      truth: "Select still drains · Living Device",
+      blurb: "Law: IQ full — full IQ stalls dispatch on Living Device.",
+    };
+  }
+  if (missionId === "sf.robn") {
+    return {
+      title: "ROB full dispatch stall",
+      missionId,
+      goal: "STALL = DISP AND FULL",
+      place: "Full ROB stalls dispatch · Living Device",
+      truth: "Retire still frees · Living Device",
+      blurb: "Law: ROB full — full ROB stalls dispatch on Living Device.",
+    };
+  }
+  if (missionId === "sf.byp2") {
+    return {
+      title: "Bypass producer feed",
+      missionId,
+      goal: "FWD = PROD AND NEED",
+      place: "Producer feeds needy consumer · Living Device",
+      truth: "RF still lags · Living Device",
+      blurb: "Law: Bypass — producer feeds needy consumer on Living Device.",
+    };
+  }
+  if (missionId === "sf.kill2") {
+    return {
+      title: "Kill younger on bad",
+      missionId,
+      goal: "KILL = BAD AND YOUNG",
+      place: "Bad event kills younger · Living Device",
+      truth: "Squash still walks · Living Device",
+      blurb: "Law: Kill younger — bad event kills younger on Living Device.",
+    };
+  }
+  if (missionId === "sf.stal2") {
+    return {
+      title: "Hazard pipe stall",
+      missionId,
+      goal: "STALL = HAZ AND PIPE",
+      place: "Hazard stalls the pipe · Living Device",
+      truth: "Bubble still inserts · Living Device",
+      blurb: "Law: Pipe stall — hazard stalls the pipe on Living Device.",
+    };
+  }
+  if (missionId === "sf.flsh2") {
+    return {
+      title: "Mispredict pipe flush",
+      missionId,
+      goal: "FLUSH = MISP AND PIPE",
+      place: "Mispredict flushes pipe · Living Device",
+      truth: "Redirect still fetches · Living Device",
+      blurb: "Law: Pipe flush — mispredict flushes pipe on Living Device.",
+    };
+  }
+
   return null;
 }

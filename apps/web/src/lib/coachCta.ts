@@ -1033,6 +1033,14 @@ const EN: Record<string, string> = {
   "sf.dec3": "Build enabled decode line · Living Device",
   "sf.enc4": "Build priority encode highest · Living Device",
   "sf.absv": "Build absolute-value negate · Living Device",
+  "sf.lsq": "Build LSQ free-slot enqueue · Living Device",
+  "sf.stq": "Build STQ free-slot enqueue · Living Device",
+  "sf.iqf": "Build IQ full dispatch stall · Living Device",
+  "sf.robn": "Build ROB full dispatch stall · Living Device",
+  "sf.byp2": "Build bypass producer feed · Living Device",
+  "sf.kill2": "Build kill younger on bad · Living Device",
+  "sf.stal2": "Build hazard pipe stall · Living Device",
+  "sf.flsh2": "Build mispredict pipe flush · Living Device",
 
 };
 
@@ -2068,6 +2076,14 @@ const PT: Record<string, string> = {
   "sf.dec3": "Monte linha de decode habilitada · Dispositivo Vivo",
   "sf.enc4": "Monte encode de prioridade do mais alto · Dispositivo Vivo",
   "sf.absv": "Monte negate de valor absoluto · Dispositivo Vivo",
+  "sf.lsq": "Monte enqueue de slot livre LSQ · Dispositivo Vivo",
+  "sf.stq": "Monte enqueue de slot livre STQ · Dispositivo Vivo",
+  "sf.iqf": "Monte stall de dispatch com IQ cheia · Dispositivo Vivo",
+  "sf.robn": "Monte stall de dispatch com ROB cheio · Dispositivo Vivo",
+  "sf.byp2": "Monte feed de producer no bypass · Dispositivo Vivo",
+  "sf.kill2": "Monte kill de mais jovens no bad · Dispositivo Vivo",
+  "sf.stal2": "Monte stall de pipe por hazard · Dispositivo Vivo",
+  "sf.flsh2": "Monte flush de pipe no mispredict · Dispositivo Vivo",
 
 };
 
@@ -3120,6 +3136,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.dec3": "Enabled decode line",
   "sf.enc4": "Priority encode highest",
   "sf.absv": "Absolute-value negate",
+  "sf.lsq": "LSQ free-slot enqueue",
+  "sf.stq": "STQ free-slot enqueue",
+  "sf.iqf": "IQ full dispatch stall",
+  "sf.robn": "ROB full dispatch stall",
+  "sf.byp2": "Bypass producer feed",
+  "sf.kill2": "Kill younger on bad",
+  "sf.stal2": "Hazard pipe stall",
+  "sf.flsh2": "Mispredict pipe flush",
 
 };
 
@@ -4155,6 +4179,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.dec3": "Linha de decode habilitada",
   "sf.enc4": "Encode de prioridade do mais alto",
   "sf.absv": "Negate de valor absoluto",
+  "sf.lsq": "Enqueue de slot livre LSQ",
+  "sf.stq": "Enqueue de slot livre STQ",
+  "sf.iqf": "Stall de dispatch com IQ cheia",
+  "sf.robn": "Stall de dispatch com ROB cheio",
+  "sf.byp2": "Feed de producer no bypass",
+  "sf.kill2": "Kill de mais jovens no bad",
+  "sf.stal2": "Stall de pipe por hazard",
+  "sf.flsh2": "Flush de pipe no mispredict",
 
 };
 

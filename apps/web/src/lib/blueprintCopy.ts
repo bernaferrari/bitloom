@@ -723,7 +723,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.ha": {"prompt": "Half adder: o que carry ainda faz AND, por que full ainda soma Cin, e como ripple ainda encadeia no Dispositivo Vivo?", "hint": "S = A XOR B · Dispositivo Vivo."},
+  
+  "sf.lsq": {"prompt": "LSQ: o que endereco ainda espera, por que STLF ainda busca, e como cheio ainda trava no Dispositivo Vivo?", "hint": "ENQ = LD AND SLOT · Dispositivo Vivo."},
+  "sf.stq": {"prompt": "STQ: o que commit ainda drena, por que forward ainda casa, e como cheio ainda bloqueia no Dispositivo Vivo?", "hint": "ENQ = ST AND SLOT · Dispositivo Vivo."},
+  "sf.iqf": {"prompt": "IQ full: o que select ainda drena, por que backpressure ainda sobe, e como rename ainda espera no Dispositivo Vivo?", "hint": "STALL = DISP AND FULL · Dispositivo Vivo."},
+  "sf.robn": {"prompt": "ROB full: o que retire ainda libera, por que in-order ainda liga, e como decode ainda pausa no Dispositivo Vivo?", "hint": "STALL = DISP AND FULL · Dispositivo Vivo."},
+  "sf.byp2": {"prompt": "Bypass: o que RF ainda atrasa, por que multi-level ainda espalha, e como stall ainda cobre misses no Dispositivo Vivo?", "hint": "FWD = PROD AND NEED · Dispositivo Vivo."},
+  "sf.kill2": {"prompt": "Kill: o que squash ainda caminha, por que freelist ainda restaura, e como fetch ainda redireciona no Dispositivo Vivo?", "hint": "KILL = BAD AND YOUNG · Dispositivo Vivo."},
+  "sf.stal2": {"prompt": "Stall: o que bubble ainda insere, por que bypass ainda evita, e como scoreboard ainda segura no Dispositivo Vivo?", "hint": "STALL = HAZ AND PIPE · Dispositivo Vivo."},
+  "sf.flsh2": {"prompt": "Flush: o que redirect ainda busca, por que ROB ainda recupera, e como RAS ainda repara no Dispositivo Vivo?", "hint": "FLUSH = MISP AND PIPE · Dispositivo Vivo."},"sf.ha": {"prompt": "Half adder: o que carry ainda faz AND, por que full ainda soma Cin, e como ripple ainda encadeia no Dispositivo Vivo?", "hint": "S = A XOR B · Dispositivo Vivo."},
   "sf.fa2": {"prompt": "Full adder: o que majority ainda forma Cout, por que soma ainda faz XOR tres vezes, e como CLA ainda atalha no Dispositivo Vivo?", "hint": "Cout = A AND Cin · Dispositivo Vivo."},
   "sf.rca": {"prompt": "Ripple: o que atraso ainda cresce, por que CLA ainda achata, e como critico ainda caminha no Dispositivo Vivo?", "hint": "Co = Ci AND Gi · Dispositivo Vivo."},
   "sf.cla2": {"prompt": "CLA: o que grupo ainda faz prefixo, por que KS ainda paraleliza, e como fanout ainda custa no Dispositivo Vivo?", "hint": "C = G OR P · Dispositivo Vivo (Cin dobrado no caminho de P)."},
