@@ -1088,6 +1088,7 @@ try {
     "apps/web/src/lib/livingCmosEffortTauDominoContract.test.ts",
     "apps/web/src/lib/livingSeqSkewScanJtagContract.test.ts",
     "apps/web/src/lib/livingIcMeshRouteTurnContract.test.ts",
+    "apps/web/src/lib/livingMicroIqStqWidthContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

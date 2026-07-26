@@ -769,6 +769,14 @@ const EN: Record<string, string> = {
   "sf.valiant": "Build Valiant random intermediate · Living Device",
   "sf.wfirst": "Build west-first turn order · Living Device",
   "sf.nlast": "Build north-last turn order · Living Device",
+  "sf.iq-f": "Build IQ full alloc stall · Living Device",
+  "sf.stq-f": "Build STQ full store stall · Living Device",
+  "sf.poison": "Build poisoned value squash · Living Device",
+  "sf.disp-w": "Build dispatch width limit · Living Device",
+  "sf.iss-w": "Build issue width limit · Living Device",
+  "sf.bypass": "Build result bypass forward · Living Device",
+  "sf.stset": "Build store-set dependence wait · Living Device",
+  "sf.ras-ov": "Build RAS overflow drop · Living Device",
 
 };
 
@@ -1540,6 +1548,14 @@ const PT: Record<string, string> = {
   "sf.valiant": "Monte Valiant com intermediario aleatorio · Dispositivo Vivo",
   "sf.wfirst": "Monte ordem west-first de turns · Dispositivo Vivo",
   "sf.nlast": "Monte ordem north-last de turns · Dispositivo Vivo",
+  "sf.iq-f": "Monte stall de IQ cheia · Dispositivo Vivo",
+  "sf.stq-f": "Monte stall de STQ cheia · Dispositivo Vivo",
+  "sf.poison": "Monte squash de valor poisoned · Dispositivo Vivo",
+  "sf.disp-w": "Monte limite de largura de dispatch · Dispositivo Vivo",
+  "sf.iss-w": "Monte limite de largura de issue · Dispositivo Vivo",
+  "sf.bypass": "Monte forward de bypass de resultado · Dispositivo Vivo",
+  "sf.stset": "Monte wait de dependencia store-set · Dispositivo Vivo",
+  "sf.ras-ov": "Monte drop de overflow da RAS · Dispositivo Vivo",
 
 };
 
@@ -2328,6 +2344,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.valiant": "Valiant random intermediate",
   "sf.wfirst": "West-first turn order",
   "sf.nlast": "North-last turn order",
+  "sf.iq-f": "IQ full alloc stall",
+  "sf.stq-f": "STQ full store stall",
+  "sf.poison": "Poisoned value squash",
+  "sf.disp-w": "Dispatch width limit",
+  "sf.iss-w": "Issue width limit",
+  "sf.bypass": "Result bypass forward",
+  "sf.stset": "Store-set dependence wait",
+  "sf.ras-ov": "RAS overflow drop",
 
 };
 
@@ -3099,6 +3123,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.valiant": "Valiant com intermediario aleatorio",
   "sf.wfirst": "Ordem west-first de turns",
   "sf.nlast": "Ordem north-last de turns",
+  "sf.iq-f": "Stall de IQ cheia",
+  "sf.stq-f": "Stall de STQ cheia",
+  "sf.poison": "Squash de valor poisoned",
+  "sf.disp-w": "Limite de largura de dispatch",
+  "sf.iss-w": "Limite de largura de issue",
+  "sf.bypass": "Forward de bypass de resultado",
+  "sf.stset": "Wait de dependencia store-set",
+  "sf.ras-ov": "Drop de overflow da RAS",
 
 };
 

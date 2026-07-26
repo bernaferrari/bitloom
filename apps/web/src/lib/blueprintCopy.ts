@@ -690,7 +690,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.mesh": {"prompt": "Mesh: o que diametro ainda escala, por que torus ainda envolve, e como XY ainda roteia no Dispositivo Vivo?", "hint": "HOP = X AND Y · Dispositivo Vivo."},
+  
+  "sf.iq-f": {"prompt": "IQ full: o que wake ainda libera, por que width ainda multiplica pressao, e como backpressure ainda chega no rename no Dispositivo Vivo?", "hint": "STALL = ALLOC AND FULL · Dispositivo Vivo."},
+  "sf.stq-f": {"prompt": "STQ full: o que commit ainda drena, por que load ainda busca, e como ordem de memoria ainda segura no Dispositivo Vivo?", "hint": "STALL = STORE AND FULL · Dispositivo Vivo."},
+  "sf.poison": {"prompt": "Poison: o que misspec ainda marca, por que load ainda envenena, e como recovery ainda renomeia no Dispositivo Vivo?", "hint": "SQUASH = BAD AND USE · Dispositivo Vivo."},
+  "sf.disp-w": {"prompt": "Dispatch width: o que rename ainda alimenta, por que IQ ainda absorve, e como frontend ainda freia no Dispositivo Vivo?", "hint": "DISP = READY AND SLOTS · Dispositivo Vivo."},
+  "sf.iss-w": {"prompt": "Issue width: o que wake ainda habilita, por que ports ainda especializam, e como age ainda escolhe no Dispositivo Vivo?", "hint": "ISSUE = READY AND PORTS · Dispositivo Vivo."},
+  "sf.bypass": {"prompt": "Bypass: o que RF ainda escreve depois, por que multi-level ainda encadeia, e como stall ainda preenche buracos no Dispositivo Vivo?", "hint": "FWD = PROD AND CONS · Dispositivo Vivo."},
+  "sf.stset": {"prompt": "Store set: o que alias ainda treina, por que violacao ainda recupera, e como ordem de memoria ainda checa no Dispositivo Vivo?", "hint": "WAIT = PRED AND LOAD · Dispositivo Vivo."},
+  "sf.ras-ov": {"prompt": "RAS overflow: o que underflow ainda erra, por que profundidade de call ainda cresce, e como repair ainda faz checkpoint no Dispositivo Vivo?", "hint": "DROP = PUSH AND FULL · Dispositivo Vivo."},"sf.mesh": {"prompt": "Mesh: o que diametro ainda escala, por que torus ainda envolve, e como XY ainda roteia no Dispositivo Vivo?", "hint": "HOP = X AND Y · Dispositivo Vivo."},
   "sf.adapt": {"prompt": "Adaptive: o que oblivious ainda ignora, por que livelock ainda arrisca, e como escape ainda salva no Dispositivo Vivo?", "hint": "REROUTE = CONG AND ALT · Dispositivo Vivo."},
   "sf.esc-vc": {"prompt": "Escape VC: o que turn model ainda previne, por que fully adaptive ainda precisa, e como dateline ainda emparelha no Dispositivo Vivo?", "hint": "FREE = DEAD AND ESC · Dispositivo Vivo."},
   "sf.turn-m": {"prompt": "Turn model: o que west-first ainda proibe, por que ciclos ainda quebram, e como adaptive ainda fica seguro no Dispositivo Vivo?", "hint": "OK = TURN AND ALLOW · Dispositivo Vivo."},

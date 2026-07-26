@@ -6350,6 +6350,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "iq-f") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ALLOC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FULL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("IQ full — STALL=ALLOC∧FULL issue queue full stalls · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stq-f") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "STORE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FULL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("STQ full — STALL=STORE∧FULL store queue full stalls · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "poison") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "USE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SQUASH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Poison use — SQUASH=BAD∧USE poisoned value kills uop · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "disp-w") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "READY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SLOTS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DISP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Dispatch width — DISP=READY∧SLOTS width-limited dispatch · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "iss-w") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "READY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PORTS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ISSUE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Issue width — ISSUE=READY∧PORTS port-limited issue · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "bypass") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PROD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CONS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FWD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Bypass net — FWD=PROD∧CONS result bypasses to consumer · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stset") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PRED" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOAD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WAIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Store set — WAIT=PRED∧LOAD predicted dependence waits · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ras-ov") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PUSH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FULL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DROP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RAS overflow — DROP=PUSH∧FULL full RAS drops push · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

@@ -1333,6 +1333,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.wfirst":
     case "sf.nlast":
       return ["handshake_pro", "both_agree"];
+
+    case "sf.iq-f":
+    case "sf.stq-f":
+    case "sf.poison":
+    case "sf.disp-w":
+    case "sf.iss-w":
+    case "sf.bypass":
+    case "sf.stset":
+    case "sf.ras-ov":
+      return ["path_walker", "both_agree"];
 default:
       return [];
   }

@@ -884,7 +884,15 @@ const PT: Record<string, string> = {
   "Hotspot — HOT=LOAD∧CENTER center load concentrates · Living Device": "Hotspot — HOT=LOAD∧CENTER carga no centro concentra · Dispositivo Vivo",
   "Valiant — TWO=RAND∧DEST random intermediate then dest · Living Device": "Valiant — TWO=RAND∧DEST intermediario aleatorio depois dest · Dispositivo Vivo",
   "West-first — FIRST=WEST∧NEED west before other turns · Living Device": "West-first — FIRST=WEST∧NEED west antes de outros turns · Dispositivo Vivo",
-  "North-last — LAST=NORTH∧DONE north only after others · Living Device": "North-last — LAST=NORTH∧DONE north so depois dos outros · Dispositivo Vivo"
+  "North-last — LAST=NORTH∧DONE north only after others · Living Device": "North-last — LAST=NORTH∧DONE north so depois dos outros · Dispositivo Vivo",
+  "IQ full — STALL=ALLOC∧FULL issue queue full stalls · Living Device": "IQ full — STALL=ALLOC∧FULL fila de issue cheia estola · Dispositivo Vivo",
+  "STQ full — STALL=STORE∧FULL store queue full stalls · Living Device": "STQ full — STALL=STORE∧FULL fila de store cheia estola · Dispositivo Vivo",
+  "Poison use — SQUASH=BAD∧USE poisoned value kills uop · Living Device": "Poison use — SQUASH=BAD∧USE valor poisoned mata uop · Dispositivo Vivo",
+  "Dispatch width — DISP=READY∧SLOTS width-limited dispatch · Living Device": "Dispatch width — DISP=READY∧SLOTS dispatch limitado por largura · Dispositivo Vivo",
+  "Issue width — ISSUE=READY∧PORTS port-limited issue · Living Device": "Issue width — ISSUE=READY∧PORTS issue limitado por ports · Dispositivo Vivo",
+  "Bypass net — FWD=PROD∧CONS result bypasses to consumer · Living Device": "Bypass net — FWD=PROD∧CONS resultado faz bypass ao consumidor · Dispositivo Vivo",
+  "Store set — WAIT=PRED∧LOAD predicted dependence waits · Living Device": "Store set — WAIT=PRED∧LOAD dependencia prevista espera · Dispositivo Vivo",
+  "RAS overflow — DROP=PUSH∧FULL full RAS drops push · Living Device": "RAS overflow — DROP=PUSH∧FULL RAS cheia descarta push · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

@@ -2581,7 +2581,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.mesh": {
+  
+  "sf.iq-f": {
+    title: "Stall de IQ cheia",
+    goal: "STALL = ALLOC AND FULL",
+    place: "Allocate contra IQ cheia estola · Dispositivo Vivo",
+    truth: "Wake ainda libera · Dispositivo Vivo",
+    blurb: "Lei: IQ full — allocate contra IQ cheia estola no Dispositivo Vivo.",
+  },
+  "sf.stq-f": {
+    title: "Stall de STQ cheia",
+    goal: "STALL = STORE AND FULL",
+    place: "Store contra STQ cheia estola · Dispositivo Vivo",
+    truth: "Commit ainda drena · Dispositivo Vivo",
+    blurb: "Lei: STQ full — store contra STQ cheia estola no Dispositivo Vivo.",
+  },
+  "sf.poison": {
+    title: "Squash de valor poisoned",
+    goal: "SQUASH = BAD AND USE",
+    place: "Usar valor ruim faz squash · Dispositivo Vivo",
+    truth: "Misspec ainda marca · Dispositivo Vivo",
+    blurb: "Lei: poison — usar valor ruim faz squash no Dispositivo Vivo.",
+  },
+  "sf.disp-w": {
+    title: "Limite de largura de dispatch",
+    goal: "DISP = READY AND SLOTS",
+    place: "Ops ready precisam de slots livres · Dispositivo Vivo",
+    truth: "Frontend ainda freia · Dispositivo Vivo",
+    blurb: "Lei: dispatch width — ops ready precisam de slots livres no Dispositivo Vivo.",
+  },
+  "sf.iss-w": {
+    title: "Limite de largura de issue",
+    goal: "ISSUE = READY AND PORTS",
+    place: "Ops ready precisam de ports livres · Dispositivo Vivo",
+    truth: "Ports ainda especializam · Dispositivo Vivo",
+    blurb: "Lei: issue width — ops ready precisam de ports livres no Dispositivo Vivo.",
+  },
+  "sf.bypass": {
+    title: "Forward de bypass de resultado",
+    goal: "FWD = PROD AND CONS",
+    place: "Produtor encontra consumidor na rede de forward · Dispositivo Vivo",
+    truth: "RF ainda escreve depois · Dispositivo Vivo",
+    blurb: "Lei: bypass — produtor encontra consumidor na rede de forward no Dispositivo Vivo.",
+  },
+  "sf.stset": {
+    title: "Wait de dependencia store-set",
+    goal: "WAIT = PRED AND LOAD",
+    place: "Dependencia prevista faz o load esperar · Dispositivo Vivo",
+    truth: "Violacao ainda recupera · Dispositivo Vivo",
+    blurb: "Lei: store set — dependencia prevista faz o load esperar no Dispositivo Vivo.",
+  },
+  "sf.ras-ov": {
+    title: "Drop de overflow da RAS",
+    goal: "DROP = PUSH AND FULL",
+    place: "Push contra stack cheia descarta · Dispositivo Vivo",
+    truth: "Profundidade de call ainda cresce · Dispositivo Vivo",
+    blurb: "Lei: RAS overflow — push contra stack cheia descarta no Dispositivo Vivo.",
+  },
+"sf.mesh": {
     title: "Hop vizinho em mesh",
     goal: "HOP = X AND Y",
     place: "Hop vizinho em X e Y · Dispositivo Vivo",

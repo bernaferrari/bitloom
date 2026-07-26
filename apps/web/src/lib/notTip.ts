@@ -7705,5 +7705,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.iq-f") {
+    return {
+      title: "IQ full alloc stall",
+      missionId,
+      goal: "STALL = ALLOC AND FULL",
+      place: "Allocate against full IQ stalls · Living Device",
+      truth: "Wake still frees · Living Device",
+      blurb: "Law: IQ full — allocate against full IQ stalls on Living Device.",
+    };
+  }
+  if (missionId === "sf.stq-f") {
+    return {
+      title: "STQ full store stall",
+      missionId,
+      goal: "STALL = STORE AND FULL",
+      place: "Store against full STQ stalls · Living Device",
+      truth: "Commit still drains · Living Device",
+      blurb: "Law: STQ full — store against full STQ stalls on Living Device.",
+    };
+  }
+  if (missionId === "sf.poison") {
+    return {
+      title: "Poisoned value squash",
+      missionId,
+      goal: "SQUASH = BAD AND USE",
+      place: "Using a bad value squashes · Living Device",
+      truth: "Misspec still marks · Living Device",
+      blurb: "Law: Poison — using a bad value squashes on Living Device.",
+    };
+  }
+  if (missionId === "sf.disp-w") {
+    return {
+      title: "Dispatch width limit",
+      missionId,
+      goal: "DISP = READY AND SLOTS",
+      place: "Ready ops need free slots · Living Device",
+      truth: "Frontend still throttles · Living Device",
+      blurb: "Law: Dispatch width — ready ops need free slots on Living Device.",
+    };
+  }
+  if (missionId === "sf.iss-w") {
+    return {
+      title: "Issue width limit",
+      missionId,
+      goal: "ISSUE = READY AND PORTS",
+      place: "Ready ops need free ports · Living Device",
+      truth: "Ports still specialize · Living Device",
+      blurb: "Law: Issue width — ready ops need free ports on Living Device.",
+    };
+  }
+  if (missionId === "sf.bypass") {
+    return {
+      title: "Result bypass forward",
+      missionId,
+      goal: "FWD = PROD AND CONS",
+      place: "Producer meets consumer on the forward net · Living Device",
+      truth: "RF still writes later · Living Device",
+      blurb: "Law: Bypass — producer meets consumer on the forward net on Living Device.",
+    };
+  }
+  if (missionId === "sf.stset") {
+    return {
+      title: "Store-set dependence wait",
+      missionId,
+      goal: "WAIT = PRED AND LOAD",
+      place: "Predicted dependence makes the load wait · Living Device",
+      truth: "Violation still recovers · Living Device",
+      blurb: "Law: Store set — predicted dependence makes the load wait on Living Device.",
+    };
+  }
+  if (missionId === "sf.ras-ov") {
+    return {
+      title: "RAS overflow drop",
+      missionId,
+      goal: "DROP = PUSH AND FULL",
+      place: "Push against full stack drops · Living Device",
+      truth: "Call depth still grows · Living Device",
+      blurb: "Law: RAS overflow — push against full stack drops on Living Device.",
+    };
+  }
+
   return null;
 }
