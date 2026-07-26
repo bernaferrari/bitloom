@@ -11188,5 +11188,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.burst2") {
+    return {
+      title: "Multi-beat burst start",
+      missionId,
+      goal: "BURST = LEN AND GO",
+      place: "Length+go starts multi-beat · Living Device",
+      truth: "Beat still counts · Living Device",
+      blurb: "Law: Burst fire — length+go starts multi-beat on Living Device.",
+    };
+  }
+  if (missionId === "sf.id2") {
+    return {
+      title: "Request-response ID match",
+      missionId,
+      goal: "MATCH = REQ_ID AND RSP_ID",
+      place: "Response tags request · Living Device",
+      truth: "Reorder still buffers · Living Device",
+      blurb: "Law: ID match — response tags request on Living Device.",
+    };
+  }
+  if (missionId === "sf.req2") {
+    return {
+      title: "Valid address request",
+      missionId,
+      goal: "REQ = VALID AND ADDR",
+      place: "Valid address issues request · Living Device",
+      truth: "Decode still selects · Living Device",
+      blurb: "Law: Addr request — valid address issues request on Living Device.",
+    };
+  }
+  if (missionId === "sf.resp2") {
+    return {
+      title: "Last-data response done",
+      missionId,
+      goal: "DONE = DATA AND LAST",
+      place: "Last data beat completes · Living Device",
+      truth: "ERROR still flags · Living Device",
+      blurb: "Law: Resp done — last data beat completes on Living Device.",
+    };
+  }
+  if (missionId === "sf.lock2") {
+    return {
+      title: "Exclusive bus lock hold",
+      missionId,
+      goal: "HOLD = LOCK AND OWN",
+      place: "Lock owner holds bus · Living Device",
+      truth: "Atomic still needs · Living Device",
+      blurb: "Law: Bus lock — lock owner holds bus on Living Device.",
+    };
+  }
+  if (missionId === "sf.split2") {
+    return {
+      title: "Wide-beat lane split",
+      missionId,
+      goal: "PART = WIDE AND EN",
+      place: "Wide beat splits to lanes · Living Device",
+      truth: "Align still matters · Living Device",
+      blurb: "Law: Width split — wide beat splits to lanes on Living Device.",
+    };
+  }
+  if (missionId === "sf.merge2") {
+    return {
+      title: "Lane-to-wide merge",
+      missionId,
+      goal: "WIDE = A AND B",
+      place: "Both lanes form wide beat · Living Device",
+      truth: "Packing still aligns · Living Device",
+      blurb: "Law: Lane merge — both lanes form wide beat on Living Device.",
+    };
+  }
+  if (missionId === "sf.fan2") {
+    return {
+      title: "Source fanout enable",
+      missionId,
+      goal: "FAN = SRC AND EN",
+      place: "Source fans when enabled · Living Device",
+      truth: "Load still slows · Living Device",
+      blurb: "Law: Fanout enable — source fans when enabled on Living Device.",
+    };
+  }
+
   return null;
 }

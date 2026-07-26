@@ -1228,7 +1228,15 @@ const PT: Record<string, string> = {
   "Level latch — Q=D∧EN transparent when enable high · Living Device": "Level latch — Q=D∧EN transparente com enable high · Dispositivo Vivo",
   "Recovery time — OK=CLR∧CLK async clear meets recovery · Living Device": "Recovery time — OK=CLR∧CLK clear async encontra recovery · Dispositivo Vivo",
   "Duty balance — BAL=HI∧LO high and low phases balance · Living Device": "Duty balance — BAL=HI∧LO fases high e low equilibram · Dispositivo Vivo",
-  "Glitch filter — PASS=PULSE∧WIDE wide pulse survives filter · Living Device": "Glitch filter — PASS=PULSE∧WIDE pulse largo sobrevive ao filtro · Dispositivo Vivo"
+  "Glitch filter — PASS=PULSE∧WIDE wide pulse survives filter · Living Device": "Glitch filter — PASS=PULSE∧WIDE pulse largo sobrevive ao filtro · Dispositivo Vivo",
+  "Burst fire — BURST=LEN∧GO length+go starts multi-beat · Living Device": "Burst fire — BURST=LEN∧GO length+go inicia multi-beat · Dispositivo Vivo",
+  "ID match — MATCH=REQ_ID∧RSP_ID response tags request · Living Device": "ID match — MATCH=REQ_ID∧RSP_ID response marca request · Dispositivo Vivo",
+  "Addr request — REQ=VALID∧ADDR valid address issues request · Living Device": "Addr request — REQ=VALID∧ADDR address valid emite request · Dispositivo Vivo",
+  "Resp done — DONE=DATA∧LAST last data beat completes · Living Device": "Resp done — DONE=DATA∧LAST ultimo beat de data completa · Dispositivo Vivo",
+  "Bus lock — HOLD=LOCK∧OWN lock owner holds bus · Living Device": "Bus lock — HOLD=LOCK∧OWN owner do lock segura o bus · Dispositivo Vivo",
+  "Width split — PART=WIDE∧EN wide beat splits to lanes · Living Device": "Width split — PART=WIDE∧EN beat wide split em lanes · Dispositivo Vivo",
+  "Lane merge — WIDE=A∧B both lanes form wide beat · Living Device": "Lane merge — WIDE=A∧B duas lanes formam beat wide · Dispositivo Vivo",
+  "Fanout enable — FAN=SRC∧EN source fans when enabled · Living Device": "Fanout enable — FAN=SRC∧EN source faz fan quando enabled · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

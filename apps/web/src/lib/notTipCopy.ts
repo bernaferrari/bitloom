@@ -2624,7 +2624,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.slack2": {
+  
+  "sf.burst2": {
+    title: "Start de burst multi-beat",
+    goal: "BURST = LEN AND GO",
+    place: "Length+go inicia multi-beat · Dispositivo Vivo",
+    truth: "Beat ainda conta · Dispositivo Vivo",
+    blurb: "Lei: Burst fire — length+go inicia multi-beat no Dispositivo Vivo.",
+  },
+  "sf.id2": {
+    title: "Match de ID request-response",
+    goal: "MATCH = REQ_ID AND RSP_ID",
+    place: "Response marca request · Dispositivo Vivo",
+    truth: "Reorder ainda bufferiza · Dispositivo Vivo",
+    blurb: "Lei: ID match — response marca request no Dispositivo Vivo.",
+  },
+  "sf.req2": {
+    title: "Request de address valid",
+    goal: "REQ = VALID AND ADDR",
+    place: "Address valid emite request · Dispositivo Vivo",
+    truth: "Decode ainda seleciona · Dispositivo Vivo",
+    blurb: "Lei: Addr request — address valid emite request no Dispositivo Vivo.",
+  },
+  "sf.resp2": {
+    title: "Done de response last-data",
+    goal: "DONE = DATA AND LAST",
+    place: "Ultimo beat de data completa · Dispositivo Vivo",
+    truth: "ERROR ainda marca · Dispositivo Vivo",
+    blurb: "Lei: Resp done — ultimo beat de data completa no Dispositivo Vivo.",
+  },
+  "sf.lock2": {
+    title: "Hold de lock exclusive no bus",
+    goal: "HOLD = LOCK AND OWN",
+    place: "Owner do lock segura o bus · Dispositivo Vivo",
+    truth: "Atomic ainda precisa · Dispositivo Vivo",
+    blurb: "Lei: Bus lock — owner do lock segura o bus no Dispositivo Vivo.",
+  },
+  "sf.split2": {
+    title: "Split de lane de beat wide",
+    goal: "PART = WIDE AND EN",
+    place: "Beat wide split em lanes · Dispositivo Vivo",
+    truth: "Align ainda importa · Dispositivo Vivo",
+    blurb: "Lei: Width split — beat wide split em lanes no Dispositivo Vivo.",
+  },
+  "sf.merge2": {
+    title: "Merge lane-to-wide",
+    goal: "WIDE = A AND B",
+    place: "Duas lanes formam beat wide · Dispositivo Vivo",
+    truth: "Packing ainda alinha · Dispositivo Vivo",
+    blurb: "Lei: Lane merge — duas lanes formam beat wide no Dispositivo Vivo.",
+  },
+  "sf.fan2": {
+    title: "Enable de fanout de source",
+    goal: "FAN = SRC AND EN",
+    place: "Source faz fan quando enabled · Dispositivo Vivo",
+    truth: "Load ainda atrasa · Dispositivo Vivo",
+    blurb: "Lei: Fanout enable — source faz fan quando enabled no Dispositivo Vivo.",
+  },
+"sf.slack2": {
     title: "Slack de timing positivo",
     goal: "OK = REQ AND ARR",
     place: "Required encontra arrival · Dispositivo Vivo",

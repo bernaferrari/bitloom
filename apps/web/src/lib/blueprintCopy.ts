@@ -733,7 +733,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.slack2": {"prompt": "Slack: o que path ainda domina, por que setup ainda liga, e como margin ainda erode no Dispositivo Vivo?", "hint": "OK = REQ AND ARR · Dispositivo Vivo."},
+  
+  "sf.burst2": {"prompt": "Burst: o que beat ainda conta, por que early ainda termina, e como INCR ainda faz stride no Dispositivo Vivo?", "hint": "BURST = LEN AND GO · Dispositivo Vivo."},
+  "sf.id2": {"prompt": "ID match: o que reorder ainda bufferiza, por que out-of-order ainda retira, e como free ainda abre slots no Dispositivo Vivo?", "hint": "MATCH = REQ_ID AND RSP_ID · Dispositivo Vivo."},
+  "sf.req2": {"prompt": "Request: o que decode ainda seleciona, por que protect ainda falha, e como ready ainda faz backpressure no Dispositivo Vivo?", "hint": "REQ = VALID AND ADDR · Dispositivo Vivo."},
+  "sf.resp2": {"prompt": "Response: o que ERROR ainda marca, por que ID ainda casa, e como slave ainda dirige no Dispositivo Vivo?", "hint": "DONE = DATA AND LAST · Dispositivo Vivo."},
+  "sf.lock2": {"prompt": "Lock: o que atomic ainda precisa, por que unlock ainda libera, e como starvation ainda espera no Dispositivo Vivo?", "hint": "HOLD = LOCK AND OWN · Dispositivo Vivo."},
+  "sf.split2": {"prompt": "Split: o que align ainda importa, por que strobe ainda mascara, e como serialize ainda ordena no Dispositivo Vivo?", "hint": "PART = WIDE AND EN · Dispositivo Vivo."},
+  "sf.merge2": {"prompt": "Merge: o que packing ainda alinha, por que partial ainda preenche, e como endian ainda posiciona no Dispositivo Vivo?", "hint": "WIDE = A AND B · Dispositivo Vivo."},
+  "sf.fan2": {"prompt": "Fanout: o que load ainda atrasa, por que buffer ainda restaura, e como one-hot ainda seleciona no Dispositivo Vivo?", "hint": "FAN = SRC AND EN · Dispositivo Vivo."},"sf.slack2": {"prompt": "Slack: o que path ainda domina, por que setup ainda liga, e como margin ainda erode no Dispositivo Vivo?", "hint": "OK = REQ AND ARR · Dispositivo Vivo."},
   "sf.skew2": {"prompt": "Skew: o que useful ainda rouba, por que hold ainda dói, e como tree ainda equilibra no Dispositivo Vivo?", "hint": "SKEW = CLKA AND CLKB · Dispositivo Vivo."},
   "sf.mtbf2": {"prompt": "MTBF: o que tau ainda decai, por que dual-FF ainda multiplica, e como async ainda ameaça no Dispositivo Vivo?", "hint": "SAFE = META AND RES · Dispositivo Vivo."},
   "sf.sync2": {"prompt": "Sync: o que two-FF ainda encadeia, por que gray ainda cruza, e como pulse ainda estica no Dispositivo Vivo?", "hint": "SYNC = ASYNC AND CLK · Dispositivo Vivo."},

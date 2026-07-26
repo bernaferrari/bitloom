@@ -10532,6 +10532,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "burst2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LEN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "GO" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BURST" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Burst fire — BURST=LEN∧GO length+go starts multi-beat · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "id2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQ_ID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RSP_ID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MATCH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ID match — MATCH=REQ_ID∧RSP_ID response tags request · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "req2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VALID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ADDR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "REQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Addr request — REQ=VALID∧ADDR valid address issues request · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "resp2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DATA" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LAST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DONE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Resp done — DONE=DATA∧LAST last data beat completes · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lock2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LOCK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OWN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Bus lock — HOLD=LOCK∧OWN lock owner holds bus · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "split2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WIDE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PART" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Width split — PART=WIDE∧EN wide beat splits to lanes · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "merge2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WIDE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Lane merge — WIDE=A∧B both lanes form wide beat · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fan2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SRC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FAN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Fanout enable — FAN=SRC∧EN source fans when enabled · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

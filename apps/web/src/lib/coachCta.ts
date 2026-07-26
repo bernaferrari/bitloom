@@ -1113,6 +1113,14 @@ const EN: Record<string, string> = {
   "sf.recov2": "Build async clear recovery · Living Device",
   "sf.duty2": "Build clock duty balance · Living Device",
   "sf.glitch2": "Build wide-pulse glitch pass · Living Device",
+  "sf.burst2": "Build multi-beat burst start · Living Device",
+  "sf.id2": "Build request-response ID match · Living Device",
+  "sf.req2": "Build valid address request · Living Device",
+  "sf.resp2": "Build last-data response done · Living Device",
+  "sf.lock2": "Build exclusive bus lock hold · Living Device",
+  "sf.split2": "Build wide-beat lane split · Living Device",
+  "sf.merge2": "Build lane-to-wide merge · Living Device",
+  "sf.fan2": "Build source fanout enable · Living Device",
 
 };
 
@@ -2228,6 +2236,14 @@ const PT: Record<string, string> = {
   "sf.recov2": "Monte recovery de clear async · Dispositivo Vivo",
   "sf.duty2": "Monte balance de duty de clock · Dispositivo Vivo",
   "sf.glitch2": "Monte pass de glitch wide-pulse · Dispositivo Vivo",
+  "sf.burst2": "Monte start de burst multi-beat · Dispositivo Vivo",
+  "sf.id2": "Monte match de ID request-response · Dispositivo Vivo",
+  "sf.req2": "Monte request de address valid · Dispositivo Vivo",
+  "sf.resp2": "Monte done de response last-data · Dispositivo Vivo",
+  "sf.lock2": "Monte hold de lock exclusive no bus · Dispositivo Vivo",
+  "sf.split2": "Monte split de lane de beat wide · Dispositivo Vivo",
+  "sf.merge2": "Monte merge lane-to-wide · Dispositivo Vivo",
+  "sf.fan2": "Monte enable de fanout de source · Dispositivo Vivo",
 
 };
 
@@ -3360,6 +3376,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.recov2": "Async clear recovery",
   "sf.duty2": "Clock duty balance",
   "sf.glitch2": "Wide-pulse glitch pass",
+  "sf.burst2": "Multi-beat burst start",
+  "sf.id2": "Request-response ID match",
+  "sf.req2": "Valid address request",
+  "sf.resp2": "Last-data response done",
+  "sf.lock2": "Exclusive bus lock hold",
+  "sf.split2": "Wide-beat lane split",
+  "sf.merge2": "Lane-to-wide merge",
+  "sf.fan2": "Source fanout enable",
 
 };
 
@@ -4475,6 +4499,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.recov2": "Recovery de clear async",
   "sf.duty2": "Balance de duty de clock",
   "sf.glitch2": "Pass de glitch wide-pulse",
+  "sf.burst2": "Start de burst multi-beat",
+  "sf.id2": "Match de ID request-response",
+  "sf.req2": "Request de address valid",
+  "sf.resp2": "Done de response last-data",
+  "sf.lock2": "Hold de lock exclusive no bus",
+  "sf.split2": "Split de lane de beat wide",
+  "sf.merge2": "Merge lane-to-wide",
+  "sf.fan2": "Enable de fanout de source",
 
 };
 
