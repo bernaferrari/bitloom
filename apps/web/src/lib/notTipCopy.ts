@@ -2618,7 +2618,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.wbfill": {
+  
+  "sf.skid2": {
+    title: "Hold de skid buffer",
+    goal: "HOLD = VALID AND STALL",
+    place: "Skid segura beat aceito · Dispositivo Vivo",
+    truth: "Ready ainda desativa · Dispositivo Vivo",
+    blurb: "Lei: Skid hold — skid segura beat aceito no Dispositivo Vivo.",
+  },
+  "sf.crd2": {
+    title: "Go de credit forward",
+    goal: "GO = CRED AND REQ",
+    place: "Credit permite forward · Dispositivo Vivo",
+    truth: "Return ainda libera · Dispositivo Vivo",
+    blurb: "Lei: Credit go — credit permite forward no Dispositivo Vivo.",
+  },
+  "sf.rr2": {
+    title: "Grant de turn round-robin",
+    goal: "GRANT = A AND TURN",
+    place: "Round-robin concede no turn · Dispositivo Vivo",
+    truth: "Pointer ainda avanca · Dispositivo Vivo",
+    blurb: "Lei: RR grant — round-robin concede no turn no Dispositivo Vivo.",
+  },
+  "sf.prio2": {
+    title: "Win de grant high-priority",
+    goal: "WIN = HI AND REQ",
+    place: "Alta prioridade vence grant · Dispositivo Vivo",
+    truth: "Baixa ainda espera · Dispositivo Vivo",
+    blurb: "Lei: Prio win — alta prioridade vence grant no Dispositivo Vivo.",
+  },
+  "sf.beat2": {
+    title: "Fire de beat ready-valid",
+    goal: "BEAT = VALID AND READY",
+    place: "Handshake transfere beat · Dispositivo Vivo",
+    truth: "Payload ainda trava · Dispositivo Vivo",
+    blurb: "Lei: Beat fire — handshake transfere beat no Dispositivo Vivo.",
+  },
+  "sf.stallv": {
+    title: "Stall de valid not-ready",
+    goal: "STALL = VALID AND RDY_N",
+    place: "Valid espera quando not ready · Dispositivo Vivo",
+    truth: "Hold ainda congela · Dispositivo Vivo",
+    blurb: "Lei: Valid stall — valid espera quando not ready no Dispositivo Vivo.",
+  },
+  "sf.flit2": {
+    title: "Packet flit head-body",
+    goal: "PKT = HEAD AND BODY",
+    place: "Head+body formam packet · Dispositivo Vivo",
+    truth: "Tail ainda termina · Dispositivo Vivo",
+    blurb: "Lei: Flit packet — head+body formam packet no Dispositivo Vivo.",
+  },
+  "sf.qos2": {
+    title: "Pass QoS ready",
+    goal: "PASS = QOS AND READY",
+    place: "Alto QoS passa primeiro · Dispositivo Vivo",
+    truth: "Weight ainda molda · Dispositivo Vivo",
+    blurb: "Lei: QoS pass — alto QoS passa primeiro no Dispositivo Vivo.",
+  },
+"sf.wbfill": {
     title: "Fill livre do write-buffer",
     goal: "ENQ = ST AND SLOT",
     place: "Store entra em slot livre do write-buffer · Dispositivo Vivo",

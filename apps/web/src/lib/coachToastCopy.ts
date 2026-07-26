@@ -1180,7 +1180,15 @@ const PT: Record<string, string> = {
   "PLRU victim — VICTIM=MISS∧FULL full set picks PLRU victim · Living Device": "PLRU victim — VICTIM=MISS∧FULL set cheio escolhe victim PLRU · Dispositivo Vivo",
   "MSHR merge — MERGE=MISS∧SAME same-line miss merges MSHR · Living Device": "MSHR merge — MERGE=MISS∧SAME miss same-line faz merge no MSHR · Dispositivo Vivo",
   "Prefetch issue — ISSUE=STRIDE∧TRAIN trained stride issues prefetch · Living Device": "Prefetch issue — ISSUE=STRIDE∧TRAIN stride treinado emite prefetch · Dispositivo Vivo",
-  "TLB miss walk — WALK=LOOKUP∧MISS TLB miss starts page walk · Living Device": "TLB miss walk — WALK=LOOKUP∧MISS TLB miss inicia page walk · Dispositivo Vivo"
+  "TLB miss walk — WALK=LOOKUP∧MISS TLB miss starts page walk · Living Device": "TLB miss walk — WALK=LOOKUP∧MISS TLB miss inicia page walk · Dispositivo Vivo",
+  "Skid hold — HOLD=VALID∧STALL skid holds accepted beat · Living Device": "Skid hold — HOLD=VALID∧STALL skid segura beat aceito · Dispositivo Vivo",
+  "Credit go — GO=CRED∧REQ credit allows forward · Living Device": "Credit go — GO=CRED∧REQ credit permite forward · Dispositivo Vivo",
+  "RR grant — GRANT=A∧TURN round-robin grants on turn · Living Device": "RR grant — GRANT=A∧TURN round-robin concede no turn · Dispositivo Vivo",
+  "Prio win — WIN=HI∧REQ high priority wins grant · Living Device": "Prio win — WIN=HI∧REQ alta prioridade vence grant · Dispositivo Vivo",
+  "Beat fire — BEAT=VALID∧READY handshake transfers beat · Living Device": "Beat fire — BEAT=VALID∧READY handshake transfere beat · Dispositivo Vivo",
+  "Valid stall — STALL=VALID∧RDY_N valid waits when not ready · Living Device": "Valid stall — STALL=VALID∧RDY_N valid espera quando not ready · Dispositivo Vivo",
+  "Flit packet — PKT=HEAD∧BODY head+body form packet · Living Device": "Flit packet — PKT=HEAD∧BODY head+body formam packet · Dispositivo Vivo",
+  "QoS pass — PASS=QOS∧READY high QoS passes first · Living Device": "QoS pass — PASS=QOS∧READY alto QoS passa primeiro · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

@@ -4093,7 +4093,15 @@ const PT: Record<string, string> = {
   "path.odor": "OD-OR no Dispositivo Vivo: A_OD∨B_OD. Nomeie qualquer OD puxando o bus.",
 
   "path.wbfill": "WBUF fill no Dispositivo Vivo: ST∧SLOT. Nomeie store entrando em slot livre do write-buffer.",
-  "path.vicb": "Victim no Dispositivo Vivo: EVICT∧DIRTY. Nomeie victim dirty precisando de writeback.",
+
+  "path.skid2": "Skid no Dispositivo Vivo: VALID∧STALL. Nomeie skid segurando beat aceito.",
+  "path.crd2": "Credit no Dispositivo Vivo: CRED∧REQ. Nomeie credit permitindo forward.",
+  "path.rr2": "RR no Dispositivo Vivo: A∧TURN. Nomeie round-robin concedendo no turn.",
+  "path.prio2": "Prio no Dispositivo Vivo: HI∧REQ. Nomeie alta prioridade vencendo grant.",
+  "path.beat2": "Beat no Dispositivo Vivo: VALID∧READY. Nomeie handshake transferindo beat.",
+  "path.stallv": "Valid stall no Dispositivo Vivo: VALID∧RDY_N. Nomeie valid esperando quando not ready.",
+  "path.flit2": "Flit no Dispositivo Vivo: HEAD∧BODY. Nomeie head+body formando packet.",
+  "path.qos2": "QoS no Dispositivo Vivo: QOS∧READY. Nomeie alto QoS passando primeiro.",  "path.vicb": "Victim no Dispositivo Vivo: EVICT∧DIRTY. Nomeie victim dirty precisando de writeback.",
   "path.dirinv": "Dir inv no Dispositivo Vivo: GETM∧SHARER. Nomeie GetM invalidando sharers.",
   "path.mesi2": "MESI share no Dispositivo Vivo: HIT∧SNOOP. Nomeie snoop hit mantendo Shared.",
   "path.plru2": "PLRU no Dispositivo Vivo: MISS∧FULL. Nomeie set cheio escolhendo victim PLRU.",

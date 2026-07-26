@@ -10702,5 +10702,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.skid2") {
+    return {
+      title: "Skid buffer hold",
+      missionId,
+      goal: "HOLD = VALID AND STALL",
+      place: "Skid holds accepted beat · Living Device",
+      truth: "Ready still deasserts · Living Device",
+      blurb: "Law: Skid hold — skid holds accepted beat on Living Device.",
+    };
+  }
+  if (missionId === "sf.crd2") {
+    return {
+      title: "Credit forward go",
+      missionId,
+      goal: "GO = CRED AND REQ",
+      place: "Credit allows forward · Living Device",
+      truth: "Return still frees · Living Device",
+      blurb: "Law: Credit go — credit allows forward on Living Device.",
+    };
+  }
+  if (missionId === "sf.rr2") {
+    return {
+      title: "Round-robin turn grant",
+      missionId,
+      goal: "GRANT = A AND TURN",
+      place: "Round-robin grants on turn · Living Device",
+      truth: "Pointer still advances · Living Device",
+      blurb: "Law: RR grant — round-robin grants on turn on Living Device.",
+    };
+  }
+  if (missionId === "sf.prio2") {
+    return {
+      title: "High-priority grant win",
+      missionId,
+      goal: "WIN = HI AND REQ",
+      place: "High priority wins grant · Living Device",
+      truth: "Low still waits · Living Device",
+      blurb: "Law: Prio win — high priority wins grant on Living Device.",
+    };
+  }
+  if (missionId === "sf.beat2") {
+    return {
+      title: "Ready-valid beat fire",
+      missionId,
+      goal: "BEAT = VALID AND READY",
+      place: "Handshake transfers beat · Living Device",
+      truth: "Payload still latches · Living Device",
+      blurb: "Law: Beat fire — handshake transfers beat on Living Device.",
+    };
+  }
+  if (missionId === "sf.stallv") {
+    return {
+      title: "Valid not-ready stall",
+      missionId,
+      goal: "STALL = VALID AND RDY_N",
+      place: "Valid waits when not ready · Living Device",
+      truth: "Hold still freezes · Living Device",
+      blurb: "Law: Valid stall — valid waits when not ready on Living Device.",
+    };
+  }
+  if (missionId === "sf.flit2") {
+    return {
+      title: "Head-body flit packet",
+      missionId,
+      goal: "PKT = HEAD AND BODY",
+      place: "Head+body form packet · Living Device",
+      truth: "Tail still ends · Living Device",
+      blurb: "Law: Flit packet — head+body form packet on Living Device.",
+    };
+  }
+  if (missionId === "sf.qos2") {
+    return {
+      title: "QoS ready pass",
+      missionId,
+      goal: "PASS = QOS AND READY",
+      place: "High QoS passes first · Living Device",
+      truth: "Weight still shapes · Living Device",
+      blurb: "Law: QoS pass — high QoS passes first on Living Device.",
+    };
+  }
+
   return null;
 }

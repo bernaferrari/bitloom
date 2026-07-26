@@ -9950,6 +9950,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "skid2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VALID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "STALL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Skid hold — HOLD=VALID∧STALL skid holds accepted beat · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "crd2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CRED" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Credit go — GO=CRED∧REQ credit allows forward · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rr2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TURN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GRANT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RR grant — GRANT=A∧TURN round-robin grants on turn · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "prio2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HI" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WIN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Prio win — WIN=HI∧REQ high priority wins grant · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "beat2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VALID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "READY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BEAT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Beat fire — BEAT=VALID∧READY handshake transfers beat · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stallv") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VALID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RDY_N" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Valid stall — STALL=VALID∧RDY_N valid waits when not ready · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "flit2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HEAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BODY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PKT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Flit packet — PKT=HEAD∧BODY head+body form packet · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "qos2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "QOS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "READY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PASS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("QoS pass — PASS=QOS∧READY high QoS passes first · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

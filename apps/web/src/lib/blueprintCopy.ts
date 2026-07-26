@@ -727,7 +727,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.wbfill": {"prompt": "WBUF fill: o que drain ainda retira, por que full ainda trava, e como coalesce ainda mescla no Dispositivo Vivo?", "hint": "ENQ = ST AND SLOT · Dispositivo Vivo."},
+  
+  "sf.skid2": {"prompt": "Skid: o que ready ainda desativa, por que bubble ainda absorve, e como dual-slot ainda cobre no Dispositivo Vivo?", "hint": "HOLD = VALID AND STALL · Dispositivo Vivo."},
+  "sf.crd2": {"prompt": "Credit: o que return ainda libera, por que zero ainda bloqueia, e como VC ainda rastreia no Dispositivo Vivo?", "hint": "GO = CRED AND REQ · Dispositivo Vivo."},
+  "sf.rr2": {"prompt": "RR: o que pointer ainda avanca, por que starve ainda termina, e como mask ainda rotaciona no Dispositivo Vivo?", "hint": "GRANT = A AND TURN · Dispositivo Vivo."},
+  "sf.prio2": {"prompt": "Prio: o que baixa ainda espera, por que fixed ainda starve, e como aging ainda eleva no Dispositivo Vivo?", "hint": "WIN = HI AND REQ · Dispositivo Vivo."},
+  "sf.beat2": {"prompt": "Beat: o que payload ainda trava, por que backpressure ainda segura, e como multi-beat ainda conta no Dispositivo Vivo?", "hint": "BEAT = VALID AND READY · Dispositivo Vivo."},
+  "sf.stallv": {"prompt": "Valid stall: o que hold ainda congela, por que ready ainda limpa, e como skid ainda cobre no Dispositivo Vivo?", "hint": "STALL = VALID AND RDY_N · Dispositivo Vivo."},
+  "sf.flit2": {"prompt": "Flit: o que tail ainda termina, por que wormhole ainda trava, e como VC ainda isola no Dispositivo Vivo?", "hint": "PKT = HEAD AND BODY · Dispositivo Vivo."},
+  "sf.qos2": {"prompt": "QoS: o que weight ainda molda, por que baixa ainda cede, e como budget ainda mede no Dispositivo Vivo?", "hint": "PASS = QOS AND READY · Dispositivo Vivo."},"sf.wbfill": {"prompt": "WBUF fill: o que drain ainda retira, por que full ainda trava, e como coalesce ainda mescla no Dispositivo Vivo?", "hint": "ENQ = ST AND SLOT · Dispositivo Vivo."},
   "sf.vicb": {"prompt": "Victim: o que clean ainda descarta, por que buffer ainda segura, e como MSHR ainda espera no Dispositivo Vivo?", "hint": "WB = EVICT AND DIRTY · Dispositivo Vivo."},
   "sf.dirinv": {"prompt": "Dir inv: o que Exclusive ainda sobe, por que ack ainda coleta, e como silent ainda cai no Dispositivo Vivo?", "hint": "INV = GETM AND SHARER · Dispositivo Vivo."},
   "sf.mesi2": {"prompt": "MESI share: o que Modified ainda faz writeback, por que Invalid ainda refill, e como Owned ainda difere no Dispositivo Vivo?", "hint": "SHARE = HIT AND SNOOP · Dispositivo Vivo."},

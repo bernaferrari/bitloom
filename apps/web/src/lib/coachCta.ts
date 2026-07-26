@@ -1065,6 +1065,14 @@ const EN: Record<string, string> = {
   "sf.mshr2": "Build MSHR same-line merge · Living Device",
   "sf.pref2": "Build stride prefetch issue · Living Device",
   "sf.tlb2": "Build TLB miss page walk · Living Device",
+  "sf.skid2": "Build skid buffer hold · Living Device",
+  "sf.crd2": "Build credit forward go · Living Device",
+  "sf.rr2": "Build round-robin turn grant · Living Device",
+  "sf.prio2": "Build high-priority grant win · Living Device",
+  "sf.beat2": "Build ready-valid beat fire · Living Device",
+  "sf.stallv": "Build valid not-ready stall · Living Device",
+  "sf.flit2": "Build head-body flit packet · Living Device",
+  "sf.qos2": "Build QoS ready pass · Living Device",
 
 };
 
@@ -2132,6 +2140,14 @@ const PT: Record<string, string> = {
   "sf.mshr2": "Monte merge same-line no MSHR · Dispositivo Vivo",
   "sf.pref2": "Monte issue de prefetch stride · Dispositivo Vivo",
   "sf.tlb2": "Monte page walk no TLB miss · Dispositivo Vivo",
+  "sf.skid2": "Monte hold de skid buffer · Dispositivo Vivo",
+  "sf.crd2": "Monte go de credit forward · Dispositivo Vivo",
+  "sf.rr2": "Monte grant de turn round-robin · Dispositivo Vivo",
+  "sf.prio2": "Monte win de grant high-priority · Dispositivo Vivo",
+  "sf.beat2": "Monte fire de beat ready-valid · Dispositivo Vivo",
+  "sf.stallv": "Monte stall de valid not-ready · Dispositivo Vivo",
+  "sf.flit2": "Monte packet flit head-body · Dispositivo Vivo",
+  "sf.qos2": "Monte pass QoS ready · Dispositivo Vivo",
 
 };
 
@@ -3216,6 +3232,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.mshr2": "MSHR same-line merge",
   "sf.pref2": "Stride prefetch issue",
   "sf.tlb2": "TLB miss page walk",
+  "sf.skid2": "Skid buffer hold",
+  "sf.crd2": "Credit forward go",
+  "sf.rr2": "Round-robin turn grant",
+  "sf.prio2": "High-priority grant win",
+  "sf.beat2": "Ready-valid beat fire",
+  "sf.stallv": "Valid not-ready stall",
+  "sf.flit2": "Head-body flit packet",
+  "sf.qos2": "QoS ready pass",
 
 };
 
@@ -4283,6 +4307,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.mshr2": "Merge same-line no MSHR",
   "sf.pref2": "Issue de prefetch stride",
   "sf.tlb2": "Page walk no TLB miss",
+  "sf.skid2": "Hold de skid buffer",
+  "sf.crd2": "Go de credit forward",
+  "sf.rr2": "Grant de turn round-robin",
+  "sf.prio2": "Win de grant high-priority",
+  "sf.beat2": "Fire de beat ready-valid",
+  "sf.stallv": "Stall de valid not-ready",
+  "sf.flit2": "Packet flit head-body",
+  "sf.qos2": "Pass QoS ready",
 
 };
 
