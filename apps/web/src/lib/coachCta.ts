@@ -737,6 +737,14 @@ const EN: Record<string, string> = {
   "sf.vc-cr": "Build virtual channel credit · Living Device",
   "sf.barr": "Build barrier all-arrive release · Living Device",
   "sf.xy-rt": "Build XY dimension-order turn · Living Device",
+  "sf.misa-a": "Build MISA extension advertise · Living Device",
+  "sf.mhart": "Build MHARTID readable · Living Device",
+  "sf.satp-p": "Build SATP root PPN set · Living Device",
+  "sf.stimec": "Build STIMECMP timer fire · Living Device",
+  "sf.senv": "Build SENVCFG apply · Living Device",
+  "sf.misa-m": "Build MISA MXL width · Living Device",
+  "sf.scause-i": "Build SCAUSE interrupt bit · Living Device",
+  "sf.stvec-v": "Build STVEC vectored offset · Living Device",
 
 };
 
@@ -1476,6 +1484,14 @@ const PT: Record<string, string> = {
   "sf.vc-cr": "Monte credit de virtual channel · Dispositivo Vivo",
   "sf.barr": "Monte release de barrier all-arrive · Dispositivo Vivo",
   "sf.xy-rt": "Monte turn XY dimension-order · Dispositivo Vivo",
+  "sf.misa-a": "Monte advertise de extensao MISA · Dispositivo Vivo",
+  "sf.mhart": "Monte MHARTID legivel · Dispositivo Vivo",
+  "sf.satp-p": "Monte PPN raiz do SATP · Dispositivo Vivo",
+  "sf.stimec": "Monte fire do timer STIMECMP · Dispositivo Vivo",
+  "sf.senv": "Monte apply de SENVCFG · Dispositivo Vivo",
+  "sf.misa-m": "Monte width MXL do MISA · Dispositivo Vivo",
+  "sf.scause-i": "Monte bit interrupt SCAUSE · Dispositivo Vivo",
+  "sf.stvec-v": "Monte offset vetorado STVEC · Dispositivo Vivo",
 
 };
 
@@ -2232,6 +2248,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.vc-cr": "Virtual channel credit",
   "sf.barr": "Barrier all-arrive release",
   "sf.xy-rt": "XY dimension-order turn",
+  "sf.misa-a": "MISA extension advertise",
+  "sf.mhart": "MHARTID readable",
+  "sf.satp-p": "SATP root PPN set",
+  "sf.stimec": "STIMECMP timer fire",
+  "sf.senv": "SENVCFG apply",
+  "sf.misa-m": "MISA MXL width",
+  "sf.scause-i": "SCAUSE interrupt bit",
+  "sf.stvec-v": "STVEC vectored offset",
 
 };
 
@@ -2971,6 +2995,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.vc-cr": "Credit de virtual channel",
   "sf.barr": "Release de barrier all-arrive",
   "sf.xy-rt": "Turn XY dimension-order",
+  "sf.misa-a": "Advertise de extensao MISA",
+  "sf.mhart": "MHARTID legivel",
+  "sf.satp-p": "PPN raiz do SATP",
+  "sf.stimec": "Fire do timer STIMECMP",
+  "sf.senv": "Apply de SENVCFG",
+  "sf.misa-m": "Width MXL do MISA",
+  "sf.scause-i": "Bit interrupt SCAUSE",
+  "sf.stvec-v": "Offset vetorado STVEC",
 
 };
 

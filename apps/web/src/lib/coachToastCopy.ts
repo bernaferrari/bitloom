@@ -852,7 +852,15 @@ const PT: Record<string, string> = {
   "Wormhole — HOLD=BODY∧LOCK body holds locked path · Living Device": "Wormhole — HOLD=BODY∧LOCK body segura caminho locked · Dispositivo Vivo",
   "VC credit — GO=VC∧CREDIT virtual channel has credit · Living Device": "VC credit — GO=VC∧CREDIT virtual channel tem credit · Dispositivo Vivo",
   "Barrier — RELEASE=ARRIVE∧ALL all agents release · Living Device": "Barrier — RELEASE=ARRIVE∧ALL todos agents liberam · Dispositivo Vivo",
-  "XY route — TURN=DX∧DY dimension order turns · Living Device": "XY route — TURN=DX∧DY dimension-order vira · Dispositivo Vivo"
+  "XY route — TURN=DX∧DY dimension order turns · Living Device": "XY route — TURN=DX∧DY dimension-order vira · Dispositivo Vivo",
+  "MISA — AVAIL=EXT∧EN extension advertised when enabled · Living Device": "MISA — AVAIL=EXT∧EN extensao anunciada quando enabled · Dispositivo Vivo",
+  "MHARTID — ID=HART∧READ hart id is readable · Living Device": "MHARTID — ID=HART∧READ id do hart e legivel · Dispositivo Vivo",
+  "SATP PPN — ROOT=MODE∧PPN root page table set · Living Device": "SATP PPN — ROOT=MODE∧PPN page-table raiz definida · Dispositivo Vivo",
+  "STIMECMP — IRQ=TIME∧CMP timer compare fires · Living Device": "STIMECMP — IRQ=TIME∧CMP timer compare dispara · Dispositivo Vivo",
+  "SENVCFG — ENV=CFG∧S S-mode env config applies · Living Device": "SENVCFG — ENV=CFG∧S config de env S-mode aplica · Dispositivo Vivo",
+  "MISA MXL — WIDTH=MXL∧READ XLEN field readable · Living Device": "MISA MXL — WIDTH=MXL∧READ campo XLEN legivel · Dispositivo Vivo",
+  "SCAUSE interrupt — INT=IRQ∧STRAP S-mode IRQ bit · Living Device": "SCAUSE interrupt — INT=IRQ∧STRAP bit IRQ S-mode · Dispositivo Vivo",
+  "STVEC vectored — OFF=VECT∧SIRQ S-mode vector offset · Living Device": "STVEC vectored — OFF=VECT∧SIRQ offset vetorado S-mode · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

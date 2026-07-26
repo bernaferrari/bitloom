@@ -1293,6 +1293,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.barr":
     case "sf.xy-rt":
       return ["handshake_pro", "both_agree"];
+
+    case "sf.misa-a":
+    case "sf.mhart":
+    case "sf.satp-p":
+    case "sf.stimec":
+    case "sf.senv":
+    case "sf.misa-m":
+    case "sf.scause-i":
+    case "sf.stvec-v":
+      return ["core_runner", "both_agree"];
 default:
       return [];
   }

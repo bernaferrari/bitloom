@@ -2577,7 +2577,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.chi-rq": {
+  
+  "sf.misa-a": {
+    title: "Advertise de extensao MISA",
+    goal: "AVAIL = EXT AND EN",
+    place: "Extensoes enabled sao anunciadas · Dispositivo Vivo",
+    truth: "Software ainda sonda · Dispositivo Vivo",
+    blurb: "Lei: MISA — extensoes enabled sao anunciadas no Dispositivo Vivo.",
+  },
+  "sf.mhart": {
+    title: "MHARTID legivel",
+    goal: "ID = HART AND READ",
+    place: "Id do hart e legivel · Dispositivo Vivo",
+    truth: "Boot ainda le · Dispositivo Vivo",
+    blurb: "Lei: MHARTID — id do hart e legivel no Dispositivo Vivo.",
+  },
+  "sf.satp-p": {
+    title: "PPN raiz do SATP",
+    goal: "ROOT = MODE AND PPN",
+    place: "Mode mais PPN define a raiz · Dispositivo Vivo",
+    truth: "Bare ainda desliga · Dispositivo Vivo",
+    blurb: "Lei: SATP PPN — mode mais PPN define a raiz no Dispositivo Vivo.",
+  },
+  "sf.stimec": {
+    title: "Fire do timer STIMECMP",
+    goal: "IRQ = TIME AND CMP",
+    place: "Time igual compare dispara IRQ · Dispositivo Vivo",
+    truth: "WFI ainda acorda · Dispositivo Vivo",
+    blurb: "Lei: STIMECMP — time igual compare dispara IRQ no Dispositivo Vivo.",
+  },
+  "sf.senv": {
+    title: "Apply de SENVCFG",
+    goal: "ENV = CFG AND S",
+    place: "Config S-mode aplica controles de env · Dispositivo Vivo",
+    truth: "U-mode ainda herda · Dispositivo Vivo",
+    blurb: "Lei: SENVCFG — config S-mode aplica controles de env no Dispositivo Vivo.",
+  },
+  "sf.misa-m": {
+    title: "Width MXL do MISA",
+    goal: "WIDTH = MXL AND READ",
+    place: "Width XLEN legivel · Dispositivo Vivo",
+    truth: "RV32/64 ainda codifica · Dispositivo Vivo",
+    blurb: "Lei: MISA MXL — width XLEN legivel no Dispositivo Vivo.",
+  },
+  "sf.scause-i": {
+    title: "Bit interrupt SCAUSE",
+    goal: "INT = IRQ AND STRAP",
+    place: "Trap IRQ S-mode seta bit interrupt · Dispositivo Vivo",
+    truth: "Exception ainda limpa · Dispositivo Vivo",
+    blurb: "Lei: SCAUSE INT — trap IRQ S-mode seta bit interrupt no Dispositivo Vivo.",
+  },
+  "sf.stvec-v": {
+    title: "Offset vetorado STVEC",
+    goal: "OFF = VECT AND SIRQ",
+    place: "S-IRQ adiciona offset · Dispositivo Vivo",
+    truth: "Direct ainda compartilha base · Dispositivo Vivo",
+    blurb: "Lei: STVEC vectored — S-IRQ adiciona offset no Dispositivo Vivo.",
+  },
+"sf.chi-rq": {
     title: "Request CHI com credit",
     goal: "SEND = REQ AND CREDIT",
     place: "Request precisa de credit para enviar · Dispositivo Vivo",

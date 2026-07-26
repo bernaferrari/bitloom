@@ -1084,6 +1084,7 @@ try {
     "apps/web/src/lib/livingIcTokenReorderFifoContract.test.ts",
     "apps/web/src/lib/livingMemHugePrefDirContract.test.ts",
     "apps/web/src/lib/livingIcChiFlitNocContract.test.ts",
+    "apps/web/src/lib/livingOrgMisaSatpTimerContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

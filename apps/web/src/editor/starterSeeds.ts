@@ -5962,6 +5962,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "misa-a") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EXT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "AVAIL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MISA — AVAIL=EXT∧EN extension advertised when enabled · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mhart") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HART" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "READ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ID" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MHARTID — ID=HART∧READ hart id is readable · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "satp-p") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MODE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PPN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ROOT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SATP PPN — ROOT=MODE∧PPN root page table set · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stimec") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TIME" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CMP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "IRQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("STIMECMP — IRQ=TIME∧CMP timer compare fires · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "senv") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CFG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "S" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ENV" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SENVCFG — ENV=CFG∧S S-mode env config applies · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "misa-m") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MXL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "READ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WIDTH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MISA MXL — WIDTH=MXL∧READ XLEN field readable · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "scause-i") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IRQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "STRAP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "INT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SCAUSE interrupt — INT=IRQ∧STRAP S-mode IRQ bit · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stvec-v") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VECT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SIRQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OFF" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("STVEC vectored — OFF=VECT∧SIRQ S-mode vector offset · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

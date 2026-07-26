@@ -7381,5 +7381,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.misa-a") {
+    return {
+      title: "MISA extension advertise",
+      missionId,
+      goal: "AVAIL = EXT AND EN",
+      place: "Enabled extensions are advertised · Living Device",
+      truth: "Software still probes · Living Device",
+      blurb: "Law: MISA — enabled extensions are advertised on Living Device.",
+    };
+  }
+  if (missionId === "sf.mhart") {
+    return {
+      title: "MHARTID readable",
+      missionId,
+      goal: "ID = HART AND READ",
+      place: "Hart id is readable · Living Device",
+      truth: "Boot still reads it · Living Device",
+      blurb: "Law: MHARTID — hart id is readable on Living Device.",
+    };
+  }
+  if (missionId === "sf.satp-p") {
+    return {
+      title: "SATP root PPN set",
+      missionId,
+      goal: "ROOT = MODE AND PPN",
+      place: "Mode plus PPN sets the root · Living Device",
+      truth: "Bare still disables · Living Device",
+      blurb: "Law: SATP PPN — mode plus PPN sets the root on Living Device.",
+    };
+  }
+  if (missionId === "sf.stimec") {
+    return {
+      title: "STIMECMP timer fire",
+      missionId,
+      goal: "IRQ = TIME AND CMP",
+      place: "Time equals compare fires IRQ · Living Device",
+      truth: "WFI still wakes · Living Device",
+      blurb: "Law: STIMECMP — time equals compare fires IRQ on Living Device.",
+    };
+  }
+  if (missionId === "sf.senv") {
+    return {
+      title: "SENVCFG apply",
+      missionId,
+      goal: "ENV = CFG AND S",
+      place: "S-mode config applies env controls · Living Device",
+      truth: "U-mode still inherits · Living Device",
+      blurb: "Law: SENVCFG — S-mode config applies env controls on Living Device.",
+    };
+  }
+  if (missionId === "sf.misa-m") {
+    return {
+      title: "MISA MXL width",
+      missionId,
+      goal: "WIDTH = MXL AND READ",
+      place: "Readable XLEN width · Living Device",
+      truth: "RV32/64 still encodes · Living Device",
+      blurb: "Law: MISA MXL — readable XLEN width on Living Device.",
+    };
+  }
+  if (missionId === "sf.scause-i") {
+    return {
+      title: "SCAUSE interrupt bit",
+      missionId,
+      goal: "INT = IRQ AND STRAP",
+      place: "S-mode IRQ trap sets interrupt bit · Living Device",
+      truth: "Exception still clears · Living Device",
+      blurb: "Law: SCAUSE INT — S-mode IRQ trap sets interrupt bit on Living Device.",
+    };
+  }
+  if (missionId === "sf.stvec-v") {
+    return {
+      title: "STVEC vectored offset",
+      missionId,
+      goal: "OFF = VECT AND SIRQ",
+      place: "S-IRQ adds offset · Living Device",
+      truth: "Direct still shares base · Living Device",
+      blurb: "Law: STVEC vectored — S-IRQ adds offset on Living Device.",
+    };
+  }
+
   return null;
 }

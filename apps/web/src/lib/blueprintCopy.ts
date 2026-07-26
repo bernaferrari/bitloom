@@ -686,7 +686,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.chi-rq": {"prompt": "CHI req: o que snoop ainda retorna, por que link ainda credita, e como dat/rsp ainda completa no Dispositivo Vivo?", "hint": "SEND = REQ AND CREDIT · Dispositivo Vivo."},
+  
+  "sf.misa-a": {"prompt": "MISA: o que WARL ainda derruba, por que software ainda sonda, e como ilegal ainda trap no Dispositivo Vivo?", "hint": "AVAIL = EXT AND EN · Dispositivo Vivo."},
+  "sf.mhart": {"prompt": "MHARTID: o que multi-hart ainda indexa, por que boot ainda le, e como SBI ainda usa no Dispositivo Vivo?", "hint": "ID = HART AND READ · Dispositivo Vivo."},
+  "sf.satp-p": {"prompt": "SATP PPN: o que ASID ainda marca, por que bare ainda desliga, e como SFENCE ainda emparelha no Dispositivo Vivo?", "hint": "ROOT = MODE AND PPN · Dispositivo Vivo."},
+  "sf.stimec": {"prompt": "STIMECMP: o que mip.STIP ainda sobe, por que Sstc ainda adiciona, e como WFI ainda acorda no Dispositivo Vivo?", "hint": "IRQ = TIME AND CMP · Dispositivo Vivo."},
+  "sf.senv": {"prompt": "SENVCFG: o que FIOM ainda fenceia, por que CBZE ainda zera, e como U-mode ainda herda no Dispositivo Vivo?", "hint": "ENV = CFG AND S · Dispositivo Vivo."},
+  "sf.misa-m": {"prompt": "MISA MXL: o que RV32/64 ainda codifica, por que software ainda ramifica, e como width ilegal ainda trap no Dispositivo Vivo?", "hint": "WIDTH = MXL AND READ · Dispositivo Vivo."},
+  "sf.scause-i": {"prompt": "SCAUSE INT: o que exception ainda limpa, por que delegated ainda pousa, e como stvec ainda vetora no Dispositivo Vivo?", "hint": "INT = IRQ AND STRAP · Dispositivo Vivo."},
+  "sf.stvec-v": {"prompt": "STVEC vectored: o que direct ainda compartilha base, por que exceptions ainda so base, e como mtvec ainda espelha no Dispositivo Vivo?", "hint": "OFF = VECT AND SIRQ · Dispositivo Vivo."},"sf.chi-rq": {"prompt": "CHI req: o que snoop ainda retorna, por que link ainda credita, e como dat/rsp ainda completa no Dispositivo Vivo?", "hint": "SEND = REQ AND CREDIT · Dispositivo Vivo."},
   "sf.flit": {"prompt": "Flit: o que head ainda roteia, por que body ainda segue, e como credit ainda faz backpressure no Dispositivo Vivo?", "hint": "MOVE = VALID AND READY · Dispositivo Vivo."},
   "sf.hflit": {"prompt": "Head flit: o que body ainda trava, por que VC ainda aloca, e como XY ainda decide no Dispositivo Vivo?", "hint": "SETUP = HEAD AND ROUTE · Dispositivo Vivo."},
   "sf.tflit": {"prompt": "Tail flit: o que lock ainda libera, por que credit ainda retorna, e como proximo packet ainda espera no Dispositivo Vivo?", "hint": "FREE = TAIL AND OPEN · Dispositivo Vivo."},
