@@ -985,6 +985,14 @@ const EN: Record<string, string> = {
   "sf.vali": "Build Valiant random intermediate · Living Device",
   "sf.hopc": "Build max hop-count drop · Living Device",
   "sf.turnc": "Build allowed turn-pair pass · Living Device",
+  "sf.wfi": "Build WFI idle IRQ wake · Living Device",
+  "sf.vmf": "Build VM fence translation sync · Living Device",
+  "sf.pmpx": "Build PMP execute allow check · Living Device",
+  "sf.pmpc": "Build PMP CFG lock hold · Living Device",
+  "sf.henvc": "Build HENVCFG V-mode apply · Living Device",
+  "sf.mtimeh": "Build mtime high-word carry · Living Device",
+  "sf.mstat": "Build MSTATUS MIE take pending · Living Device",
+  "sf.mepcr": "Build MEPC trap PC save · Living Device",
 
 };
 
@@ -1972,6 +1980,14 @@ const PT: Record<string, string> = {
   "sf.vali": "Monte intermediario aleatorio Valiant · Dispositivo Vivo",
   "sf.hopc": "Monte drop por hop-count max · Dispositivo Vivo",
   "sf.turnc": "Monte pass de par de virada permitido · Dispositivo Vivo",
+  "sf.wfi": "Monte wake de IRQ no WFI idle · Dispositivo Vivo",
+  "sf.vmf": "Monte sync de traducao no fence VM · Dispositivo Vivo",
+  "sf.pmpx": "Monte check de allow de execute PMP · Dispositivo Vivo",
+  "sf.pmpc": "Monte hold de lock CFG PMP · Dispositivo Vivo",
+  "sf.henvc": "Monte apply de HENVCFG em V-mode · Dispositivo Vivo",
+  "sf.mtimeh": "Monte carry da palavra alta mtime · Dispositivo Vivo",
+  "sf.mstat": "Monte take de pending com MIE MSTATUS · Dispositivo Vivo",
+  "sf.mepcr": "Monte save de PC no MEPC em trap · Dispositivo Vivo",
 
 };
 
@@ -2976,6 +2992,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.vali": "Valiant random intermediate",
   "sf.hopc": "Max hop-count drop",
   "sf.turnc": "Allowed turn-pair pass",
+  "sf.wfi": "WFI idle IRQ wake",
+  "sf.vmf": "VM fence translation sync",
+  "sf.pmpx": "PMP execute allow check",
+  "sf.pmpc": "PMP CFG lock hold",
+  "sf.henvc": "HENVCFG V-mode apply",
+  "sf.mtimeh": "mtime high-word carry",
+  "sf.mstat": "MSTATUS MIE take pending",
+  "sf.mepcr": "MEPC trap PC save",
 
 };
 
@@ -3963,6 +3987,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.vali": "Intermediario aleatorio Valiant",
   "sf.hopc": "Drop por hop-count max",
   "sf.turnc": "Pass de par de virada permitido",
+  "sf.wfi": "Wake de IRQ no WFI idle",
+  "sf.vmf": "Sync de traducao no fence VM",
+  "sf.pmpx": "Check de allow de execute PMP",
+  "sf.pmpc": "Hold de lock CFG PMP",
+  "sf.henvc": "Apply de HENVCFG em V-mode",
+  "sf.mtimeh": "Carry da palavra alta mtime",
+  "sf.mstat": "Take de pending com MIE MSTATUS",
+  "sf.mepcr": "Save de PC no MEPC em trap",
 
 };
 

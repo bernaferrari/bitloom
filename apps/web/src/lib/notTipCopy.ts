@@ -2608,7 +2608,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.minr": {
+  
+  "sf.wfi": {
+    title: "Wake de IRQ no WFI idle",
+    goal: "WAKE = IDLE AND IRQ",
+    place: "Idle espera ate IRQ acordar · Dispositivo Vivo",
+    truth: "Energia ainda cai · Dispositivo Vivo",
+    blurb: "Lei: WFI wake — idle espera ate IRQ acordar no Dispositivo Vivo.",
+  },
+  "sf.vmf": {
+    title: "Sync de traducao no fence VM",
+    goal: "SYNC = FENCE AND VM",
+    place: "Fence sincroniza traducoes VM · Dispositivo Vivo",
+    truth: "TLB ainda faz flush · Dispositivo Vivo",
+    blurb: "Lei: VM fence — fence sincroniza traducoes VM no Dispositivo Vivo.",
+  },
+  "sf.pmpx": {
+    title: "Check de allow de execute PMP",
+    goal: "OK = FETCH AND XOK",
+    place: "PMP permite execute · Dispositivo Vivo",
+    truth: "Fault ainda trapa · Dispositivo Vivo",
+    blurb: "Lei: PMP exec — PMP permite execute no Dispositivo Vivo.",
+  },
+  "sf.pmpc": {
+    title: "Hold de lock CFG PMP",
+    goal: "HOLD = CFG AND LOCK",
+    place: "CFG travado segura · Dispositivo Vivo",
+    truth: "Unlock ainda precisa de reset · Dispositivo Vivo",
+    blurb: "Lei: PMP cfg lock — CFG travado segura no Dispositivo Vivo.",
+  },
+  "sf.henvc": {
+    title: "Apply de HENVCFG em V-mode",
+    goal: "APPLY = HENV AND V",
+    place: "HENVCFG aplica em V-mode · Dispositivo Vivo",
+    truth: "HS ainda configura · Dispositivo Vivo",
+    blurb: "Lei: HENVCFG — HENVCFG aplica em V-mode no Dispositivo Vivo.",
+  },
+  "sf.mtimeh": {
+    title: "Carry da palavra alta mtime",
+    goal: "HIGH = LOW AND CARRY",
+    place: "Wrap do low avanca high · Dispositivo Vivo",
+    truth: "RV32 ainda divide · Dispositivo Vivo",
+    blurb: "Lei: mtimeh — wrap do low avanca high no Dispositivo Vivo.",
+  },
+  "sf.mstat": {
+    title: "Take de pending com MIE MSTATUS",
+    goal: "TAKE = MIE AND PEND",
+    place: "MIE global toma pending · Dispositivo Vivo",
+    truth: "MPIE ainda salva · Dispositivo Vivo",
+    blurb: "Lei: MSTATUS MIE — MIE global toma pending no Dispositivo Vivo.",
+  },
+  "sf.mepcr": {
+    title: "Save de PC no MEPC em trap",
+    goal: "SAVE = TRAP AND PC",
+    place: "Trap salva PC em mepc · Dispositivo Vivo",
+    truth: "mret ainda restaura · Dispositivo Vivo",
+    blurb: "Lei: MEPC save — trap salva PC em mepc no Dispositivo Vivo.",
+  },
+"sf.minr": {
     title: "Pick de caminho mais curto ao dest",
     goal: "PICK = DST AND SHORT",
     place: "Caminho mais curto rumo ao dest · Dispositivo Vivo",

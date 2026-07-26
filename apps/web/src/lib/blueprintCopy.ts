@@ -717,7 +717,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.minr": {"prompt": "Min route: o que adaptativo ainda desvia, por que diametro ainda limita, e como Valiant ainda alonga no Dispositivo Vivo?", "hint": "PICK = DST AND SHORT · Dispositivo Vivo."},
+  
+  "sf.wfi": {"prompt": "WFI: o que energia ainda cai, por que evento ainda retoma, e como MIE global ainda filtra no Dispositivo Vivo?", "hint": "WAKE = IDLE AND IRQ · Dispositivo Vivo."},
+  "sf.vmf": {"prompt": "VM fence: o que TLB ainda faz flush, por que SATP ainda ordena, e como SFENCE ainda escopa no Dispositivo Vivo?", "hint": "SYNC = FENCE AND VM · Dispositivo Vivo."},
+  "sf.pmpx": {"prompt": "PMP exec: o que fault ainda trapa, por que bit X ainda filtra, e como M-mode ainda contorna no Dispositivo Vivo?", "hint": "OK = FETCH AND XOK · Dispositivo Vivo."},
+  "sf.pmpc": {"prompt": "PMP cfg: o que unlock ainda precisa de reset, por que TOR ainda emparelha, e como prioridade ainda classifica no Dispositivo Vivo?", "hint": "HOLD = CFG AND LOCK · Dispositivo Vivo."},
+  "sf.henvc": {"prompt": "HENVCFG: o que HS ainda configura, por que guest ainda herda, e como menvcfg ainda paraleliza no Dispositivo Vivo?", "hint": "APPLY = HENV AND V · Dispositivo Vivo."},
+  "sf.mtimeh": {"prompt": "mtimeh: o que RV32 ainda divide, por que atomico ainda emparelha, e como compare ainda abrange no Dispositivo Vivo?", "hint": "HIGH = LOW AND CARRY · Dispositivo Vivo."},
+  "sf.mstat": {"prompt": "MSTATUS MIE: o que MPIE ainda salva, por que xIE ainda mascara, e como WFI ainda espera no Dispositivo Vivo?", "hint": "TAKE = MIE AND PEND · Dispositivo Vivo."},
+  "sf.mepcr": {"prompt": "MEPC: o que mret ainda restaura, por que epc ainda alinha, e como cause ainda emparelha no Dispositivo Vivo?", "hint": "SAVE = TRAP AND PC · Dispositivo Vivo."},"sf.minr": {"prompt": "Min route: o que adaptativo ainda desvia, por que diametro ainda limita, e como Valiant ainda alonga no Dispositivo Vivo?", "hint": "PICK = DST AND SHORT · Dispositivo Vivo."},
   "sf.holb": {"prompt": "HOL block: o que VOQ ainda divide, por que age ainda promove, e como escape ainda libera no Dispositivo Vivo?", "hint": "STALL = HEAD AND BLOCK · Dispositivo Vivo."},
   "sf.west": {"prompt": "West turn: o que east ainda dualiza, por que XY ainda ordena, e como wrap ainda inverte no Dispositivo Vivo?", "hint": "W = DXNEG AND ROUTE · Dispositivo Vivo."},
   "sf.nrth": {"prompt": "North turn: o que south ainda dualiza, por que YX ainda ordena, e como torus ainda faz wrap no Dispositivo Vivo?", "hint": "N = DYPOS AND ROUTE · Dispositivo Vivo."},

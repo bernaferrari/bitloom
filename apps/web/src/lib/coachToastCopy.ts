@@ -1100,7 +1100,15 @@ const PT: Record<string, string> = {
   "Adaptive route — DET=CONG∧ALT congestion detours on alt · Living Device": "Adaptive route — DET=CONG∧ALT congestao desvia no alt · Dispositivo Vivo",
   "Valiant route — VIA=RAND∧DST random intermediate then dest · Living Device": "Valiant route — VIA=RAND∧DST intermediario aleatorio depois dest · Dispositivo Vivo",
   "Hop count — DROP=HOP∧MAX hop count at max drops · Living Device": "Hop count — DROP=HOP∧MAX hop-count no max descarta · Dispositivo Vivo",
-  "Turn model — OK=FROM∧TO allowed turn pair passes · Living Device": "Turn model — OK=FROM∧TO par de virada permitido passa · Dispositivo Vivo"
+  "Turn model — OK=FROM∧TO allowed turn pair passes · Living Device": "Turn model — OK=FROM∧TO par de virada permitido passa · Dispositivo Vivo",
+  "WFI wake — WAKE=IDLE∧IRQ idle waits until IRQ wakes · Living Device": "WFI wake — WAKE=IDLE∧IRQ idle espera ate IRQ acordar · Dispositivo Vivo",
+  "VM fence — SYNC=FENCE∧VM fence syncs VM translations · Living Device": "VM fence — SYNC=FENCE∧VM fence sincroniza traducoes VM · Dispositivo Vivo",
+  "PMP exec — OK=FETCH∧XOK PMP allows execute · Living Device": "PMP exec — OK=FETCH∧XOK PMP permite execute · Dispositivo Vivo",
+  "PMP cfg lock — HOLD=CFG∧LOCK locked CFG holds · Living Device": "PMP cfg lock — HOLD=CFG∧LOCK CFG travado segura · Dispositivo Vivo",
+  "HENVCFG — APPLY=HENV∧V HENVCFG applies in V-mode · Living Device": "HENVCFG — APPLY=HENV∧V HENVCFG aplica em V-mode · Dispositivo Vivo",
+  "mtimeh — HIGH=LOW∧CARRY low wrap advances high · Living Device": "mtimeh — HIGH=LOW∧CARRY wrap do low avanca high · Dispositivo Vivo",
+  "MSTATUS MIE — TAKE=MIE∧PEND global MIE takes pending · Living Device": "MSTATUS MIE — TAKE=MIE∧PEND MIE global toma pending · Dispositivo Vivo",
+  "MEPC save — SAVE=TRAP∧PC trap saves PC to mepc · Living Device": "MEPC save — SAVE=TRAP∧PC trap salva PC em mepc · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

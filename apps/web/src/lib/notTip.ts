@@ -9892,5 +9892,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.wfi") {
+    return {
+      title: "WFI idle IRQ wake",
+      missionId,
+      goal: "WAKE = IDLE AND IRQ",
+      place: "Idle waits until IRQ wakes · Living Device",
+      truth: "Power still drops · Living Device",
+      blurb: "Law: WFI wake — idle waits until IRQ wakes on Living Device.",
+    };
+  }
+  if (missionId === "sf.vmf") {
+    return {
+      title: "VM fence translation sync",
+      missionId,
+      goal: "SYNC = FENCE AND VM",
+      place: "Fence syncs VM translations · Living Device",
+      truth: "TLB still flushes · Living Device",
+      blurb: "Law: VM fence — fence syncs VM translations on Living Device.",
+    };
+  }
+  if (missionId === "sf.pmpx") {
+    return {
+      title: "PMP execute allow check",
+      missionId,
+      goal: "OK = FETCH AND XOK",
+      place: "PMP allows execute · Living Device",
+      truth: "Fault still traps · Living Device",
+      blurb: "Law: PMP exec — PMP allows execute on Living Device.",
+    };
+  }
+  if (missionId === "sf.pmpc") {
+    return {
+      title: "PMP CFG lock hold",
+      missionId,
+      goal: "HOLD = CFG AND LOCK",
+      place: "Locked CFG holds · Living Device",
+      truth: "Unlock still needs reset · Living Device",
+      blurb: "Law: PMP cfg lock — locked CFG holds on Living Device.",
+    };
+  }
+  if (missionId === "sf.henvc") {
+    return {
+      title: "HENVCFG V-mode apply",
+      missionId,
+      goal: "APPLY = HENV AND V",
+      place: "HENVCFG applies in V-mode · Living Device",
+      truth: "HS still configures · Living Device",
+      blurb: "Law: HENVCFG — HENVCFG applies in V-mode on Living Device.",
+    };
+  }
+  if (missionId === "sf.mtimeh") {
+    return {
+      title: "mtime high-word carry",
+      missionId,
+      goal: "HIGH = LOW AND CARRY",
+      place: "Low wrap advances high · Living Device",
+      truth: "RV32 still splits · Living Device",
+      blurb: "Law: mtimeh — low wrap advances high on Living Device.",
+    };
+  }
+  if (missionId === "sf.mstat") {
+    return {
+      title: "MSTATUS MIE take pending",
+      missionId,
+      goal: "TAKE = MIE AND PEND",
+      place: "Global MIE takes pending · Living Device",
+      truth: "MPIE still saves · Living Device",
+      blurb: "Law: MSTATUS MIE — global MIE takes pending on Living Device.",
+    };
+  }
+  if (missionId === "sf.mepcr") {
+    return {
+      title: "MEPC trap PC save",
+      missionId,
+      goal: "SAVE = TRAP AND PC",
+      place: "Trap saves PC to mepc · Living Device",
+      truth: "mret still restores · Living Device",
+      blurb: "Law: MEPC save — trap saves PC to mepc on Living Device.",
+    };
+  }
+
   return null;
 }

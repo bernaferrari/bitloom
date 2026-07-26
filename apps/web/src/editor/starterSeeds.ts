@@ -8980,6 +8980,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "wfi") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IDLE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IRQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("WFI wake — WAKE=IDLE∧IRQ idle waits until IRQ wakes · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vmf") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FENCE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VM" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SYNC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VM fence — SYNC=FENCE∧VM fence syncs VM translations · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pmpx") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FETCH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "XOK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PMP exec — OK=FETCH∧XOK PMP allows execute · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pmpc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CFG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOCK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PMP cfg lock — HOLD=CFG∧LOCK locked CFG holds · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "henvc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HENV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "V" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "APPLY" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("HENVCFG — APPLY=HENV∧V HENVCFG applies in V-mode · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mtimeh") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LOW" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CARRY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIGH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("mtimeh — HIGH=LOW∧CARRY low wrap advances high · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mstat") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MIE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PEND" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MSTATUS MIE — TAKE=MIE∧PEND global MIE takes pending · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mepcr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TRAP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SAVE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MEPC save — SAVE=TRAP∧PC trap saves PC to mepc · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;
