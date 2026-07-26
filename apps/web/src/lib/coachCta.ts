@@ -977,6 +977,14 @@ const EN: Record<string, string> = {
   "sf.ldf": "Build load store-match forward · Living Device",
   "sf.pfq": "Build prefetch miss-queue enqueue · Living Device",
   "sf.stl2": "Build same-addr STLF hit · Living Device",
+  "sf.minr": "Build shortest-path dest pick · Living Device",
+  "sf.holb": "Build head-of-line tail stall · Living Device",
+  "sf.west": "Build negative-dx west pick · Living Device",
+  "sf.nrth": "Build positive-dy north pick · Living Device",
+  "sf.adpt": "Build congestion alt detour · Living Device",
+  "sf.vali": "Build Valiant random intermediate · Living Device",
+  "sf.hopc": "Build max hop-count drop · Living Device",
+  "sf.turnc": "Build allowed turn-pair pass · Living Device",
 
 };
 
@@ -1956,6 +1964,14 @@ const PT: Record<string, string> = {
   "sf.ldf": "Monte forward de load com store casado · Dispositivo Vivo",
   "sf.pfq": "Monte enqueue de fila de prefetch no miss · Dispositivo Vivo",
   "sf.stl2": "Monte hit STLF de mesmo endereco · Dispositivo Vivo",
+  "sf.minr": "Monte pick de caminho mais curto ao dest · Dispositivo Vivo",
+  "sf.holb": "Monte stall de tail por head-of-line · Dispositivo Vivo",
+  "sf.west": "Monte pick west por dx negativo · Dispositivo Vivo",
+  "sf.nrth": "Monte pick north por dy positivo · Dispositivo Vivo",
+  "sf.adpt": "Monte desvio adaptativo por congestao · Dispositivo Vivo",
+  "sf.vali": "Monte intermediario aleatorio Valiant · Dispositivo Vivo",
+  "sf.hopc": "Monte drop por hop-count max · Dispositivo Vivo",
+  "sf.turnc": "Monte pass de par de virada permitido · Dispositivo Vivo",
 
 };
 
@@ -2952,6 +2968,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.ldf": "Load store-match forward",
   "sf.pfq": "Prefetch miss-queue enqueue",
   "sf.stl2": "Same-addr STLF hit",
+  "sf.minr": "Shortest-path dest pick",
+  "sf.holb": "Head-of-line tail stall",
+  "sf.west": "Negative-dx west pick",
+  "sf.nrth": "Positive-dy north pick",
+  "sf.adpt": "Congestion alt detour",
+  "sf.vali": "Valiant random intermediate",
+  "sf.hopc": "Max hop-count drop",
+  "sf.turnc": "Allowed turn-pair pass",
 
 };
 
@@ -3931,6 +3955,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.ldf": "Forward de load com store casado",
   "sf.pfq": "Enqueue de fila de prefetch no miss",
   "sf.stl2": "Hit STLF de mesmo endereco",
+  "sf.minr": "Pick de caminho mais curto ao dest",
+  "sf.holb": "Stall de tail por head-of-line",
+  "sf.west": "Pick west por dx negativo",
+  "sf.nrth": "Pick north por dy positivo",
+  "sf.adpt": "Desvio adaptativo por congestao",
+  "sf.vali": "Intermediario aleatorio Valiant",
+  "sf.hopc": "Drop por hop-count max",
+  "sf.turnc": "Pass de par de virada permitido",
 
 };
 

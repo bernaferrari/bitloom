@@ -2607,7 +2607,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.lsu2": {
+  
+  "sf.minr": {
+    title: "Pick de caminho mais curto ao dest",
+    goal: "PICK = DST AND SHORT",
+    place: "Caminho mais curto rumo ao dest · Dispositivo Vivo",
+    truth: "Adaptativo ainda desvia · Dispositivo Vivo",
+    blurb: "Lei: Min route — caminho mais curto rumo ao dest no Dispositivo Vivo.",
+  },
+  "sf.holb": {
+    title: "Stall de tail por head-of-line",
+    goal: "STALL = HEAD AND BLOCK",
+    place: "Head-of-line bloqueia o tail · Dispositivo Vivo",
+    truth: "VOQ ainda divide · Dispositivo Vivo",
+    blurb: "Lei: HOL block — head-of-line bloqueia o tail no Dispositivo Vivo.",
+  },
+  "sf.west": {
+    title: "Pick west por dx negativo",
+    goal: "W = DXNEG AND ROUTE",
+    place: "Dx negativo escolhe west · Dispositivo Vivo",
+    truth: "East ainda dualiza · Dispositivo Vivo",
+    blurb: "Lei: West turn — dx negativo escolhe west no Dispositivo Vivo.",
+  },
+  "sf.nrth": {
+    title: "Pick north por dy positivo",
+    goal: "N = DYPOS AND ROUTE",
+    place: "Dy positivo escolhe north · Dispositivo Vivo",
+    truth: "South ainda dualiza · Dispositivo Vivo",
+    blurb: "Lei: North turn — dy positivo escolhe north no Dispositivo Vivo.",
+  },
+  "sf.adpt": {
+    title: "Desvio adaptativo por congestao",
+    goal: "DET = CONG AND ALT",
+    place: "Congestao desvia no alt · Dispositivo Vivo",
+    truth: "Minimo ainda e preferido · Dispositivo Vivo",
+    blurb: "Lei: Adaptive route — congestao desvia no alt no Dispositivo Vivo.",
+  },
+  "sf.vali": {
+    title: "Intermediario aleatorio Valiant",
+    goal: "VIA = RAND AND DST",
+    place: "Intermediario aleatorio depois dest · Dispositivo Vivo",
+    truth: "Carga ainda equilibra · Dispositivo Vivo",
+    blurb: "Lei: Valiant route — intermediario aleatorio depois dest no Dispositivo Vivo.",
+  },
+  "sf.hopc": {
+    title: "Drop por hop-count max",
+    goal: "DROP = HOP AND MAX",
+    place: "Hop-count no max descarta · Dispositivo Vivo",
+    truth: "TTL ainda espelha · Dispositivo Vivo",
+    blurb: "Lei: Hop count — hop-count no max descarta no Dispositivo Vivo.",
+  },
+  "sf.turnc": {
+    title: "Pass de par de virada permitido",
+    goal: "OK = FROM AND TO",
+    place: "Par de virada permitido passa · Dispositivo Vivo",
+    truth: "Proibido ainda deadlocks · Dispositivo Vivo",
+    blurb: "Lei: Turn model — par de virada permitido passa no Dispositivo Vivo.",
+  },
+"sf.lsu2": {
     title: "Issue de porta livre LSU",
     goal: "ISS = MEM AND FREE",
     place: "Uop de mem emite para LSU livre · Dispositivo Vivo",

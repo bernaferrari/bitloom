@@ -1092,7 +1092,15 @@ const PT: Record<string, string> = {
   "FPU port — ISS=FP∧FREE fp uop issues to free FPU · Living Device": "FPU port — ISS=FP∧FREE uop FP emite para FPU livre · Dispositivo Vivo",
   "Load forward — FWD=LOAD∧MATCH load forwards from matching store · Living Device": "Load forward — FWD=LOAD∧MATCH load faz forward de store casado · Dispositivo Vivo",
   "Prefetch queue — ENQ=MISS∧SLOT miss enqueues free prefetch slot · Living Device": "Prefetch queue — ENQ=MISS∧SLOT miss enfileira slot livre de prefetch · Dispositivo Vivo",
-  "STLF hit — HIT=STORE∧SAME store-to-load forward same addr · Living Device": "STLF hit — HIT=STORE∧SAME store-to-load forward no mesmo endereco · Dispositivo Vivo"
+  "STLF hit — HIT=STORE∧SAME store-to-load forward same addr · Living Device": "STLF hit — HIT=STORE∧SAME store-to-load forward no mesmo endereco · Dispositivo Vivo",
+  "Min route — PICK=DST∧SHORT shortest path toward dest · Living Device": "Min route — PICK=DST∧SHORT caminho mais curto rumo ao dest · Dispositivo Vivo",
+  "HOL block — STALL=HEAD∧BLOCK head-of-line blocks tail · Living Device": "HOL block — STALL=HEAD∧BLOCK head-of-line bloqueia o tail · Dispositivo Vivo",
+  "West turn — W=DXNEG∧ROUTE negative dx picks west · Living Device": "West turn — W=DXNEG∧ROUTE dx negativo escolhe west · Dispositivo Vivo",
+  "North turn — N=DYPOS∧ROUTE positive dy picks north · Living Device": "North turn — N=DYPOS∧ROUTE dy positivo escolhe north · Dispositivo Vivo",
+  "Adaptive route — DET=CONG∧ALT congestion detours on alt · Living Device": "Adaptive route — DET=CONG∧ALT congestao desvia no alt · Dispositivo Vivo",
+  "Valiant route — VIA=RAND∧DST random intermediate then dest · Living Device": "Valiant route — VIA=RAND∧DST intermediario aleatorio depois dest · Dispositivo Vivo",
+  "Hop count — DROP=HOP∧MAX hop count at max drops · Living Device": "Hop count — DROP=HOP∧MAX hop-count no max descarta · Dispositivo Vivo",
+  "Turn model — OK=FROM∧TO allowed turn pair passes · Living Device": "Turn model — OK=FROM∧TO par de virada permitido passa · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

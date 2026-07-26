@@ -8883,6 +8883,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "minr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SHORT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PICK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Min route — PICK=DST∧SHORT shortest path toward dest · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "holb") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HEAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BLOCK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("HOL block — STALL=HEAD∧BLOCK head-of-line blocks tail · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "west") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DXNEG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ROUTE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "W" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("West turn — W=DXNEG∧ROUTE negative dx picks west · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "nrth") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DYPOS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ROUTE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "N" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("North turn — N=DYPOS∧ROUTE positive dy picks north · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "adpt") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CONG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ALT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DET" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Adaptive route — DET=CONG∧ALT congestion detours on alt · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vali") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RAND" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "VIA" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Valiant route — VIA=RAND∧DST random intermediate then dest · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "hopc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HOP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MAX" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DROP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Hop count — DROP=HOP∧MAX hop count at max drops · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "turnc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FROM" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TO" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Turn model — OK=FROM∧TO allowed turn pair passes · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

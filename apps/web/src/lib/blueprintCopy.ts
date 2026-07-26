@@ -716,7 +716,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.lsu2": {"prompt": "LSU port: o que AGEN ainda alimenta, por que store ainda enfileira, e como load ainda faz forward no Dispositivo Vivo?", "hint": "ISS = MEM AND FREE · Dispositivo Vivo."},
+  
+  "sf.minr": {"prompt": "Min route: o que adaptativo ainda desvia, por que diametro ainda limita, e como Valiant ainda alonga no Dispositivo Vivo?", "hint": "PICK = DST AND SHORT · Dispositivo Vivo."},
+  "sf.holb": {"prompt": "HOL block: o que VOQ ainda divide, por que age ainda promove, e como escape ainda libera no Dispositivo Vivo?", "hint": "STALL = HEAD AND BLOCK · Dispositivo Vivo."},
+  "sf.west": {"prompt": "West turn: o que east ainda dualiza, por que XY ainda ordena, e como wrap ainda inverte no Dispositivo Vivo?", "hint": "W = DXNEG AND ROUTE · Dispositivo Vivo."},
+  "sf.nrth": {"prompt": "North turn: o que south ainda dualiza, por que YX ainda ordena, e como torus ainda faz wrap no Dispositivo Vivo?", "hint": "N = DYPOS AND ROUTE · Dispositivo Vivo."},
+  "sf.adpt": {"prompt": "Adaptive route: o que minimo ainda e preferido, por que livelock ainda arrisca, e como escape ainda limita no Dispositivo Vivo?", "hint": "DET = CONG AND ALT · Dispositivo Vivo."},
+  "sf.vali": {"prompt": "Valiant: o que carga ainda equilibra, por que hops ainda crescem, e como duas fases ainda dividem no Dispositivo Vivo?", "hint": "VIA = RAND AND DST · Dispositivo Vivo."},
+  "sf.hopc": {"prompt": "Hop count: o que TTL ainda espelha, por que misroute ainda gasta, e como diametro ainda cap no Dispositivo Vivo?", "hint": "DROP = HOP AND MAX · Dispositivo Vivo."},
+  "sf.turnc": {"prompt": "Turn model: o que proibido ainda deadlocks, por que odd-even ainda restringe, e como XY ainda proibe no Dispositivo Vivo?", "hint": "OK = FROM AND TO · Dispositivo Vivo."},"sf.lsu2": {"prompt": "LSU port: o que AGEN ainda alimenta, por que store ainda enfileira, e como load ainda faz forward no Dispositivo Vivo?", "hint": "ISS = MEM AND FREE · Dispositivo Vivo."},
   "sf.brp": {"prompt": "BR port: o que predicao ainda e cedo, por que resolve ainda e tarde, e como squash ainda mata no Dispositivo Vivo?", "hint": "ISS = BR AND FREE · Dispositivo Vivo."},
   "sf.dcp": {"prompt": "D$ port: o que miss ainda preenche, por que bank ainda conflita, e como MSHR ainda rastreia no Dispositivo Vivo?", "hint": "HIT = REQ AND TAG · Dispositivo Vivo."},
   "sf.icp": {"prompt": "I$ port: o que miss ainda trava fetch, por que pred ainda continua, e como linha ainda empacota no Dispositivo Vivo?", "hint": "LINE = FETCH AND HIT · Dispositivo Vivo."},

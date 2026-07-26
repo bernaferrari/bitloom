@@ -753,6 +753,7 @@ const tests = [
   "src/lib/livingAbsGlitchMetaDriveContract.test.ts",
   "src/lib/livingIcXyEscapeDatelineContract.test.ts",
   "src/lib/livingMicroLsuBrCacheFwdContract.test.ts",
+  "src/lib/livingIcMinHolTurnValiantContract.test.ts",
   "src/lib/microarchPathDepthContract.test.ts",
   "src/lib/oooPathStoreFaqContract.test.ts",
   "src/lib/ilpSimdAtomicPathFaqContract.test.ts",

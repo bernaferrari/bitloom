@@ -9811,5 +9811,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.minr") {
+    return {
+      title: "Shortest-path dest pick",
+      missionId,
+      goal: "PICK = DST AND SHORT",
+      place: "Shortest path toward dest · Living Device",
+      truth: "Adaptive still detours · Living Device",
+      blurb: "Law: Min route — shortest path toward dest on Living Device.",
+    };
+  }
+  if (missionId === "sf.holb") {
+    return {
+      title: "Head-of-line tail stall",
+      missionId,
+      goal: "STALL = HEAD AND BLOCK",
+      place: "Head-of-line blocks tail · Living Device",
+      truth: "VOQ still splits · Living Device",
+      blurb: "Law: HOL block — head-of-line blocks tail on Living Device.",
+    };
+  }
+  if (missionId === "sf.west") {
+    return {
+      title: "Negative-dx west pick",
+      missionId,
+      goal: "W = DXNEG AND ROUTE",
+      place: "Negative dx picks west · Living Device",
+      truth: "East still duals · Living Device",
+      blurb: "Law: West turn — negative dx picks west on Living Device.",
+    };
+  }
+  if (missionId === "sf.nrth") {
+    return {
+      title: "Positive-dy north pick",
+      missionId,
+      goal: "N = DYPOS AND ROUTE",
+      place: "Positive dy picks north · Living Device",
+      truth: "South still duals · Living Device",
+      blurb: "Law: North turn — positive dy picks north on Living Device.",
+    };
+  }
+  if (missionId === "sf.adpt") {
+    return {
+      title: "Congestion alt detour",
+      missionId,
+      goal: "DET = CONG AND ALT",
+      place: "Congestion detours on alt · Living Device",
+      truth: "Minimal still preferred · Living Device",
+      blurb: "Law: Adaptive route — congestion detours on alt on Living Device.",
+    };
+  }
+  if (missionId === "sf.vali") {
+    return {
+      title: "Valiant random intermediate",
+      missionId,
+      goal: "VIA = RAND AND DST",
+      place: "Random intermediate then dest · Living Device",
+      truth: "Load still balances · Living Device",
+      blurb: "Law: Valiant route — random intermediate then dest on Living Device.",
+    };
+  }
+  if (missionId === "sf.hopc") {
+    return {
+      title: "Max hop-count drop",
+      missionId,
+      goal: "DROP = HOP AND MAX",
+      place: "Hop count at max drops · Living Device",
+      truth: "TTL still mirrors · Living Device",
+      blurb: "Law: Hop count — hop count at max drops on Living Device.",
+    };
+  }
+  if (missionId === "sf.turnc") {
+    return {
+      title: "Allowed turn-pair pass",
+      missionId,
+      goal: "OK = FROM AND TO",
+      place: "Allowed turn pair passes · Living Device",
+      truth: "Forbidden still deadlocks · Living Device",
+      blurb: "Law: Turn model — allowed turn pair passes on Living Device.",
+    };
+  }
+
   return null;
 }
