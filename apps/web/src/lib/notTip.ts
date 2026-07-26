@@ -8920,5 +8920,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.flitq") {
+    return {
+      title: "Flit queue enqueue",
+      missionId,
+      goal: "ENQ = FLIT AND SPACE",
+      place: "Free slot enqueues the flit · Living Device",
+      truth: "Depth still hides · Living Device",
+      blurb: "Law: Flit queue — free slot enqueues the flit on Living Device.",
+    };
+  }
+  if (missionId === "sf.sah") {
+    return {
+      title: "SA hold through body",
+      missionId,
+      goal: "HOLD = GNT AND BODY",
+      place: "Grant held through body flits · Living Device",
+      truth: "Tail still releases · Living Device",
+      blurb: "Law: SA hold — grant held through body flits on Living Device.",
+    };
+  }
+  if (missionId === "sf.vah") {
+    return {
+      title: "VA hold while keep",
+      missionId,
+      goal: "HOLD = ALLOC AND KEEP",
+      place: "Allocated VC held while keep · Living Device",
+      truth: "Tail still frees · Living Device",
+      blurb: "Law: VA hold — allocated VC held while keep on Living Device.",
+    };
+  }
+  if (missionId === "sf.xbarg") {
+    return {
+      title: "Crossbar port match",
+      missionId,
+      goal: "XBAR = IN AND OUT",
+      place: "Matched ports connect · Living Device",
+      truth: "Conflict still blocks · Living Device",
+      blurb: "Law: Crossbar — matched ports connect on Living Device.",
+    };
+  }
+  if (missionId === "sf.routet") {
+    return {
+      title: "Route table hit port",
+      missionId,
+      goal: "PORT = DST AND HIT",
+      place: "Hit picks the output port · Living Device",
+      truth: "Miss still floods · Living Device",
+      blurb: "Law: Route table — hit picks the output port on Living Device.",
+    };
+  }
+  if (missionId === "sf.inj") {
+    return {
+      title: "Network inject ready",
+      missionId,
+      goal: "INJ = PKT AND READY",
+      place: "NI injects when ready · Living Device",
+      truth: "Credit still admits · Living Device",
+      blurb: "Law: Inject — NI injects when ready on Living Device.",
+    };
+  }
+  if (missionId === "sf.ej") {
+    return {
+      title: "Local tail eject",
+      missionId,
+      goal: "EJECT = LOCAL AND TAIL",
+      place: "Local tail ejects the packet · Living Device",
+      truth: "Head still sets up · Living Device",
+      blurb: "Law: Eject — local tail ejects the packet on Living Device.",
+    };
+  }
+  if (missionId === "sf.ordr") {
+    return {
+      title: "Reorder buffer release",
+      missionId,
+      goal: "REL = SEQ AND BUF",
+      place: "In-order seq releases the buffer · Living Device",
+      truth: "OOO still arrives · Living Device",
+      blurb: "Law: Reorder — in-order seq releases the buffer on Living Device.",
+    };
+  }
+
   return null;
 }

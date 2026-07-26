@@ -4053,7 +4053,15 @@ const PT: Record<string, string> = {
   "path.mill": "Miller no Dispositivo Vivo: CGD∧GAIN. Nomeie ganho multiplicando Cgd.",
 
   "path.esp": "Espresso no Dispositivo Vivo: ON∨DC. Nomeie cover usando ON e don't-cares.",
-  "path.bdd": "BDD no Dispositivo Vivo: VAR∧ORD. Nomeie var ordenada montando no.",
+
+  "path.flitq": "Flit queue no Dispositivo Vivo: FLIT∧SPACE. Nomeie slot livre enfileirando flit.",
+  "path.sah": "SA hold no Dispositivo Vivo: GNT∧BODY. Nomeie grant segurado pelo body.",
+  "path.vah": "VA hold no Dispositivo Vivo: ALLOC∧KEEP. Nomeie VC alocada segura enquanto keep.",
+  "path.xbarg": "Crossbar no Dispositivo Vivo: IN∧OUT. Nomeie portas casadas conectando.",
+  "path.routet": "Route table no Dispositivo Vivo: DST∧HIT. Nomeie hit escolhendo porta de saida.",
+  "path.inj": "Inject no Dispositivo Vivo: PKT∧READY. Nomeie NI injetando quando ready.",
+  "path.ej": "Eject no Dispositivo Vivo: LOCAL∧TAIL. Nomeie tail local ejetando pacote.",
+  "path.ordr": "Reorder no Dispositivo Vivo: SEQ∧BUF. Nomeie seq em ordem liberando buffer.",  "path.bdd": "BDD no Dispositivo Vivo: VAR∧ORD. Nomeie var ordenada montando no.",
   "path.sop": "SOP no Dispositivo Vivo: T1∨T2. Nomeie soma de produtos.",
   "path.pos": "POS no Dispositivo Vivo: C1∧C2. Nomeie produto de somas.",
   "path.dmx": "Demux no Dispositivo Vivo: D∧SEL. Nomeie caminho selecionado recebendo dado.",

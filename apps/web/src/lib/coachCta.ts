@@ -889,6 +889,14 @@ const EN: Record<string, string> = {
   "sf.oh": "Build one-hot exclusive check · Living Device",
   "sf.gry": "Build Gray adjacent-bit code · Living Device",
   "sf.ham": "Build Hamming parity check · Living Device",
+  "sf.flitq": "Build flit queue enqueue · Living Device",
+  "sf.sah": "Build SA hold through body · Living Device",
+  "sf.vah": "Build VA hold while keep · Living Device",
+  "sf.xbarg": "Build crossbar port match · Living Device",
+  "sf.routet": "Build route table hit port · Living Device",
+  "sf.inj": "Build network inject ready · Living Device",
+  "sf.ej": "Build local tail eject · Living Device",
+  "sf.ordr": "Build reorder buffer release · Living Device",
 
 };
 
@@ -1780,6 +1788,14 @@ const PT: Record<string, string> = {
   "sf.oh": "Monte check exclusive one-hot · Dispositivo Vivo",
   "sf.gry": "Monte codigo Gray de bits adjacentes · Dispositivo Vivo",
   "sf.ham": "Monte check de paridade Hamming · Dispositivo Vivo",
+  "sf.flitq": "Monte enqueue de fila de flit · Dispositivo Vivo",
+  "sf.sah": "Monte hold de SA pelo body · Dispositivo Vivo",
+  "sf.vah": "Monte hold de VA enquanto keep · Dispositivo Vivo",
+  "sf.xbarg": "Monte match de portas do crossbar · Dispositivo Vivo",
+  "sf.routet": "Monte hit de porta na route table · Dispositivo Vivo",
+  "sf.inj": "Monte inject de rede quando ready · Dispositivo Vivo",
+  "sf.ej": "Monte eject de tail local · Dispositivo Vivo",
+  "sf.ordr": "Monte release do reorder buffer · Dispositivo Vivo",
 
 };
 
@@ -2688,6 +2704,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.oh": "One-hot exclusive check",
   "sf.gry": "Gray adjacent-bit code",
   "sf.ham": "Hamming parity check",
+  "sf.flitq": "Flit queue enqueue",
+  "sf.sah": "SA hold through body",
+  "sf.vah": "VA hold while keep",
+  "sf.xbarg": "Crossbar port match",
+  "sf.routet": "Route table hit port",
+  "sf.inj": "Network inject ready",
+  "sf.ej": "Local tail eject",
+  "sf.ordr": "Reorder buffer release",
 
 };
 
@@ -3579,6 +3603,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.oh": "Check exclusive one-hot",
   "sf.gry": "Codigo Gray de bits adjacentes",
   "sf.ham": "Check de paridade Hamming",
+  "sf.flitq": "Enqueue de fila de flit",
+  "sf.sah": "Hold de SA pelo body",
+  "sf.vah": "Hold de VA enquanto keep",
+  "sf.xbarg": "Match de portas do crossbar",
+  "sf.routet": "Hit de porta na route table",
+  "sf.inj": "Inject de rede quando ready",
+  "sf.ej": "Eject de tail local",
+  "sf.ordr": "Release do reorder buffer",
 
 };
 

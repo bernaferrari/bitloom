@@ -7814,6 +7814,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "flitq") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FLIT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SPACE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ENQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Flit queue — ENQ=FLIT∧SPACE free slot enqueues flit · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sah") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "GNT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BODY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SA hold — HOLD=GNT∧BODY SA held through body flits · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vah") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ALLOC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "KEEP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VA hold — HOLD=ALLOC∧KEEP VC held while keep · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "xbarg") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OUT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "XBAR" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Crossbar grant — XBAR=IN∧OUT matched ports connect · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "routet") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PORT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Route table — PORT=DST∧HIT table hit picks output · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "inj") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PKT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "READY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "INJ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Inject — INJ=PKT∧READY NI injects when ready · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ej") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LOCAL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TAIL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EJECT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Eject — EJECT=LOCAL∧TAIL local tail ejects packet · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ordr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SEQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BUF" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "REL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Reorder — REL=SEQ∧BUF in-order seq releases buffer · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

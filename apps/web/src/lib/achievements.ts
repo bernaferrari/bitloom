@@ -1483,6 +1483,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.gry":
     case "sf.ham":
       return ["first_light", "both_agree"];
+
+    case "sf.flitq":
+    case "sf.sah":
+    case "sf.vah":
+    case "sf.xbarg":
+    case "sf.routet":
+    case "sf.inj":
+    case "sf.ej":
+    case "sf.ordr":
+      return ["path_walker", "both_agree"];
 default:
       return [];
   }

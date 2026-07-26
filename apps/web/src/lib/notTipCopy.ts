@@ -2596,7 +2596,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.esp": {
+  
+  "sf.flitq": {
+    title: "Enqueue de fila de flit",
+    goal: "ENQ = FLIT AND SPACE",
+    place: "Slot livre enfileira o flit · Dispositivo Vivo",
+    truth: "Profundidade ainda esconde · Dispositivo Vivo",
+    blurb: "Lei: flit queue — slot livre enfileira o flit no Dispositivo Vivo.",
+  },
+  "sf.sah": {
+    title: "Hold de SA pelo body",
+    goal: "HOLD = GNT AND BODY",
+    place: "Grant segurado pelos flits de body · Dispositivo Vivo",
+    truth: "Tail ainda libera · Dispositivo Vivo",
+    blurb: "Lei: SA hold — grant segurado pelos flits de body no Dispositivo Vivo.",
+  },
+  "sf.vah": {
+    title: "Hold de VA enquanto keep",
+    goal: "HOLD = ALLOC AND KEEP",
+    place: "VC alocada segura enquanto keep · Dispositivo Vivo",
+    truth: "Tail ainda libera · Dispositivo Vivo",
+    blurb: "Lei: VA hold — VC alocada segura enquanto keep no Dispositivo Vivo.",
+  },
+  "sf.xbarg": {
+    title: "Match de portas do crossbar",
+    goal: "XBAR = IN AND OUT",
+    place: "Portas casadas conectam · Dispositivo Vivo",
+    truth: "Conflito ainda bloqueia · Dispositivo Vivo",
+    blurb: "Lei: crossbar — portas casadas conectam no Dispositivo Vivo.",
+  },
+  "sf.routet": {
+    title: "Hit de porta na route table",
+    goal: "PORT = DST AND HIT",
+    place: "Hit escolhe a porta de saida · Dispositivo Vivo",
+    truth: "Miss ainda inundam · Dispositivo Vivo",
+    blurb: "Lei: route table — hit escolhe a porta de saida no Dispositivo Vivo.",
+  },
+  "sf.inj": {
+    title: "Inject de rede quando ready",
+    goal: "INJ = PKT AND READY",
+    place: "NI injeta quando ready · Dispositivo Vivo",
+    truth: "Credito ainda admite · Dispositivo Vivo",
+    blurb: "Lei: inject — NI injeta quando ready no Dispositivo Vivo.",
+  },
+  "sf.ej": {
+    title: "Eject de tail local",
+    goal: "EJECT = LOCAL AND TAIL",
+    place: "Tail local ejeta o pacote · Dispositivo Vivo",
+    truth: "Head ainda prepara · Dispositivo Vivo",
+    blurb: "Lei: eject — tail local ejeta o pacote no Dispositivo Vivo.",
+  },
+  "sf.ordr": {
+    title: "Release do reorder buffer",
+    goal: "REL = SEQ AND BUF",
+    place: "Seq em ordem libera o buffer · Dispositivo Vivo",
+    truth: "OOO ainda chega · Dispositivo Vivo",
+    blurb: "Lei: reorder — seq em ordem libera o buffer no Dispositivo Vivo.",
+  },
+"sf.esp": {
     title: "Cover ON/DC Espresso",
     goal: "COV = ON OR DC",
     place: "Cover usa ON e don't-cares · Dispositivo Vivo",

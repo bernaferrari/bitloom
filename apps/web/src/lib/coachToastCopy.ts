@@ -1004,7 +1004,15 @@ const PT: Record<string, string> = {
   "Demux — Y=D∧SEL selected path gets data · Living Device": "Demux — Y=D∧SEL caminho selecionado recebe dado · Dispositivo Vivo",
   "One-hot — OK=A⊕B exactly one hot · Living Device": "One-hot — OK=A⊕B exatamente um hot · Dispositivo Vivo",
   "Gray — G=B0⊕B1 adjacent codes differ by one · Living Device": "Gray — G=B0⊕B1 codigos adjacentes diferem em um · Dispositivo Vivo",
-  "Hamming — CHK=P⊕D parity checks data · Living Device": "Hamming — CHK=P⊕D paridade checa dado · Dispositivo Vivo"
+  "Hamming — CHK=P⊕D parity checks data · Living Device": "Hamming — CHK=P⊕D paridade checa dado · Dispositivo Vivo",
+  "Flit queue — ENQ=FLIT∧SPACE free slot enqueues flit · Living Device": "Flit queue — ENQ=FLIT∧SPACE slot livre enfileira flit · Dispositivo Vivo",
+  "SA hold — HOLD=GNT∧BODY SA held through body flits · Living Device": "SA hold — HOLD=GNT∧BODY SA segurada pelos flits de body · Dispositivo Vivo",
+  "VA hold — HOLD=ALLOC∧KEEP VC held while keep · Living Device": "VA hold — HOLD=ALLOC∧KEEP VC segura enquanto keep · Dispositivo Vivo",
+  "Crossbar grant — XBAR=IN∧OUT matched ports connect · Living Device": "Crossbar grant — XBAR=IN∧OUT portas casadas conectam · Dispositivo Vivo",
+  "Route table — PORT=DST∧HIT table hit picks output · Living Device": "Route table — PORT=DST∧HIT hit escolhe porta de saida · Dispositivo Vivo",
+  "Inject — INJ=PKT∧READY NI injects when ready · Living Device": "Inject — INJ=PKT∧READY NI injeta quando ready · Dispositivo Vivo",
+  "Eject — EJECT=LOCAL∧TAIL local tail ejects packet · Living Device": "Eject — EJECT=LOCAL∧TAIL tail local ejeta pacote · Dispositivo Vivo",
+  "Reorder — REL=SEQ∧BUF in-order seq releases buffer · Living Device": "Reorder — REL=SEQ∧BUF seq em ordem libera buffer · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

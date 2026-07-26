@@ -705,7 +705,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.esp": {"prompt": "Espresso: o que expand ainda cresce, por que irredundant ainda poda, e como PLA ainda mapeia no Dispositivo Vivo?", "hint": "COV = ON OR DC · Dispositivo Vivo."},
+  
+  "sf.flitq": {"prompt": "Flit queue: o que profundidade ainda esconde, por que full ainda faz backpressure, e como VC ainda isola no Dispositivo Vivo?", "hint": "ENQ = FLIT AND SPACE · Dispositivo Vivo."},
+  "sf.sah": {"prompt": "SA hold: o que tail ainda libera, por que wormhole ainda precisa, e como SA ainda pipelineia no Dispositivo Vivo?", "hint": "HOLD = GNT AND BODY · Dispositivo Vivo."},
+  "sf.vah": {"prompt": "VA hold: o que tail ainda libera, por que escape ainda reserva, e como credito ainda rastreia no Dispositivo Vivo?", "hint": "HOLD = ALLOC AND KEEP · Dispositivo Vivo."},
+  "sf.xbarg": {"prompt": "Crossbar: o que speedup ainda precisa, por que conflito ainda bloqueia, e como SA ainda direciona no Dispositivo Vivo?", "hint": "XBAR = IN AND OUT · Dispositivo Vivo."},
+  "sf.routet": {"prompt": "Route table: o que miss ainda inundam, por que adaptive ainda sobrescreve, e como ECMP ainda hasheia no Dispositivo Vivo?", "hint": "PORT = DST AND HIT · Dispositivo Vivo."},
+  "sf.inj": {"prompt": "Inject: o que credito ainda admite, por que congestao ainda trava, e como QoS ainda ranqueia no Dispositivo Vivo?", "hint": "INJ = PKT AND READY · Dispositivo Vivo."},
+  "sf.ej": {"prompt": "Eject: o que head ainda prepara, por que multicast ainda espalha, e como reorder ainda espera no Dispositivo Vivo?", "hint": "EJECT = LOCAL AND TAIL · Dispositivo Vivo."},
+  "sf.ordr": {"prompt": "Reorder: o que OOO ainda chega, por que head-of-line ainda bloqueia, e como scoreboard ainda rastreia no Dispositivo Vivo?", "hint": "REL = SEQ AND BUF · Dispositivo Vivo."},"sf.esp": {"prompt": "Espresso: o que expand ainda cresce, por que irredundant ainda poda, e como PLA ainda mapeia no Dispositivo Vivo?", "hint": "COV = ON OR DC · Dispositivo Vivo."},
   "sf.bdd": {"prompt": "BDD: o que ROBDD ainda compartilha, por que ordem ainda explode, e como ITE ainda compoe no Dispositivo Vivo?", "hint": "NODE = VAR AND ORD · Dispositivo Vivo."},
   "sf.sop": {"prompt": "SOP: o que minterm ainda lista, por que two-level ainda mapeia, e como POS ainda dualiza no Dispositivo Vivo?", "hint": "F = T1 OR T2 · Dispositivo Vivo."},
   "sf.pos": {"prompt": "POS: o que maxterm ainda lista, por que CNF ainda SAT, e como SOP ainda dualiza no Dispositivo Vivo?", "hint": "F = C1 AND C2 · Dispositivo Vivo."},
