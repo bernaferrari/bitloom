@@ -744,7 +744,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.flit3": {"prompt": "Flit: o que tail ainda termina, por que wormhole ainda pipelina, e como VC ainda isola no Dispositivo Vivo?", "hint": "PKT = HEAD OR BODY · Dispositivo Vivo."},
+  
+  "sf.hold2": {"prompt": "Hold: o que path ainda corre com clock, por que min-delay ainda preenche, e como scan ainda aperta no Dispositivo Vivo?", "hint": "HOLD = D AND CLK · Dispositivo Vivo."},
+  "sf.setup2": {"prompt": "Setup: o que max-path ainda rouba, por que multi-cycle ainda relaxa, e como skew ainda come no Dispositivo Vivo?", "hint": "SETUP = D AND CLK · Dispositivo Vivo."},
+  "sf.jitter2": {"prompt": "Jitter: o que PLL ainda filtra, por que budget ainda encolhe, e como cycle-to-cycle ainda acumula no Dispositivo Vivo?", "hint": "JIT = EDGE AND UNC · Dispositivo Vivo."},
+  "sf.cdc2": {"prompt": "CDC: o que synchronizer ainda encadeia, por que gray ainda codifica, e como pulse ainda estica no Dispositivo Vivo?", "hint": "XING = SRC AND DST · Dispositivo Vivo."},
+  "sf.meta2": {"prompt": "Meta: o que MTBF ainda multiplica, por que dual-FF ainda ajuda, e como resolve ainda espera no Dispositivo Vivo?", "hint": "META = ASYNC AND CLK · Dispositivo Vivo."},
+  "sf.async2": {"prompt": "Async reset: o que release ainda sincroniza, por que glitch ainda dispara falso, e como fanout ainda bufferiza no Dispositivo Vivo?", "hint": "CLR = RST AND EN · Dispositivo Vivo."},
+  "sf.pulse2": {"prompt": "Pulse: o que toggle ainda faz handshake, por que narrow ainda some, e como ack ainda fecha no Dispositivo Vivo?", "hint": "PULSE = IN AND WIDE · Dispositivo Vivo."},
+  "sf.edge2": {"prompt": "Edge: o que sample ainda atrasa um ciclo, por que glitch ainda faz double-edge, e como enable ainda faz gate no Dispositivo Vivo?", "hint": "RISE = WAS0 AND NOW1 · Dispositivo Vivo."},"sf.flit3": {"prompt": "Flit: o que tail ainda termina, por que wormhole ainda pipelina, e como VC ainda isola no Dispositivo Vivo?", "hint": "PKT = HEAD OR BODY · Dispositivo Vivo."},
   "sf.qos3": {"prompt": "QoS: o que weight ainda envelhece, por que starvation ainda limita, e como class ainda isola no Dispositivo Vivo?", "hint": "PASS = HI AND RDY · Dispositivo Vivo."},
   "sf.token3": {"prompt": "Token: o que ring ainda rotaciona, por que lock ainda segura, e como fairness ainda avanca no Dispositivo Vivo?", "hint": "GNT = HOLD AND REQ · Dispositivo Vivo."},
   "sf.route3": {"prompt": "Route: o que XY ainda direciona, por que adaptive ainda desvia, e como table ainda mapeia no Dispositivo Vivo?", "hint": "PORT = DEST AND VALID · Dispositivo Vivo."},

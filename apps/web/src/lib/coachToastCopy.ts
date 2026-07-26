@@ -1316,7 +1316,15 @@ const PT: Record<string, string> = {
   "Hop drop — DROP=OVER∧VALID over-max valid drops · Living Device": "Hop drop — DROP=OVER∧VALID valid over-max e dropado · Dispositivo Vivo",
   "Turn allow — OK=IN∧OUT allowed turn pair passes · Living Device": "Turn allow — OK=IN∧OUT par de turn permitido passa · Dispositivo Vivo",
   "Full nack — NACK=FULL∧REQ full buffer nacks request · Living Device": "Full nack — NACK=FULL∧REQ buffer cheio faz nack do request · Dispositivo Vivo",
-  "Match ack — ACK=MATCH∧LAST matching last beat acks · Living Device": "Match ack — ACK=MATCH∧LAST last beat casado faz ack · Dispositivo Vivo"
+  "Match ack — ACK=MATCH∧LAST matching last beat acks · Living Device": "Match ack — ACK=MATCH∧LAST last beat casado faz ack · Dispositivo Vivo",
+  "Hold window — HOLD=D∧CLK data held through clock edge · Living Device": "Hold window — HOLD=D∧CLK data segura atraves do edge de clock · Dispositivo Vivo",
+  "Setup window — SETUP=D∧CLK data stable before clock · Living Device": "Setup window — SETUP=D∧CLK data estavel antes do clock · Dispositivo Vivo",
+  "Clock jitter — JIT=EDGE∧UNC uncertain edge adds jitter · Living Device": "Clock jitter — JIT=EDGE∧UNC edge incerto adiciona jitter · Dispositivo Vivo",
+  "CDC crossing — XING=SRC∧DST async domains cross · Living Device": "CDC crossing — XING=SRC∧DST dominios async cruzam · Dispositivo Vivo",
+  "Metastability risk — META=ASYNC∧CLK async at clock risks meta · Living Device": "Metastability risk — META=ASYNC∧CLK async no clock arrisca meta · Dispositivo Vivo",
+  "Async clear — CLR=RST∧EN enabled async reset clears · Living Device": "Async clear — CLR=RST∧EN reset async habilitado limpa · Dispositivo Vivo",
+  "Pulse stretch — PULSE=IN∧WIDE wide input stretches pulse · Living Device": "Pulse stretch — PULSE=IN∧WIDE input largo estica pulse · Dispositivo Vivo",
+  "Rise detect — RISE=WAS0∧NOW1 prior-low current-high rises · Living Device": "Rise detect — RISE=WAS0∧NOW1 prior-low current-high sobe · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

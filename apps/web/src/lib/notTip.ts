@@ -12079,5 +12079,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.hold2") {
+    return {
+      title: "Hold-time data window",
+      missionId,
+      goal: "HOLD = D AND CLK",
+      place: "Data held through clock edge · Living Device",
+      truth: "Path still races clock · Living Device",
+      blurb: "Law: Hold window — data held through clock edge on Living Device.",
+    };
+  }
+  if (missionId === "sf.setup2") {
+    return {
+      title: "Setup-time data window",
+      missionId,
+      goal: "SETUP = D AND CLK",
+      place: "Data stable before clock · Living Device",
+      truth: "Max-path still steals · Living Device",
+      blurb: "Law: Setup window — data stable before clock on Living Device.",
+    };
+  }
+  if (missionId === "sf.jitter2") {
+    return {
+      title: "Clock edge jitter",
+      missionId,
+      goal: "JIT = EDGE AND UNC",
+      place: "Uncertain edge adds jitter · Living Device",
+      truth: "PLL still filters · Living Device",
+      blurb: "Law: Clock jitter — uncertain edge adds jitter on Living Device.",
+    };
+  }
+  if (missionId === "sf.cdc2") {
+    return {
+      title: "Clock-domain crossing",
+      missionId,
+      goal: "XING = SRC AND DST",
+      place: "Async domains cross · Living Device",
+      truth: "Synchronizer still chains · Living Device",
+      blurb: "Law: CDC crossing — async domains cross on Living Device.",
+    };
+  }
+  if (missionId === "sf.meta2") {
+    return {
+      title: "Async clock metastability",
+      missionId,
+      goal: "META = ASYNC AND CLK",
+      place: "Async at clock risks meta · Living Device",
+      truth: "MTBF still multiplies · Living Device",
+      blurb: "Law: Metastability risk — async at clock risks meta on Living Device.",
+    };
+  }
+  if (missionId === "sf.async2") {
+    return {
+      title: "Enabled async reset clear",
+      missionId,
+      goal: "CLR = RST AND EN",
+      place: "Enabled async reset clears · Living Device",
+      truth: "Release still syncs · Living Device",
+      blurb: "Law: Async clear — enabled async reset clears on Living Device.",
+    };
+  }
+  if (missionId === "sf.pulse2") {
+    return {
+      title: "Wide pulse stretch",
+      missionId,
+      goal: "PULSE = IN AND WIDE",
+      place: "Wide input stretches pulse · Living Device",
+      truth: "Toggle still handshakes · Living Device",
+      blurb: "Law: Pulse stretch — wide input stretches pulse on Living Device.",
+    };
+  }
+  if (missionId === "sf.edge2") {
+    return {
+      title: "Prior-low rise detect",
+      missionId,
+      goal: "RISE = WAS0 AND NOW1",
+      place: "Prior-low current-high rises · Living Device",
+      truth: "Sample still delays one cycle · Living Device",
+      blurb: "Law: Rise detect — prior-low current-high rises on Living Device.",
+    };
+  }
+
   return null;
 }

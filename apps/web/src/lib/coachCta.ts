@@ -1201,6 +1201,14 @@ const EN: Record<string, string> = {
   "sf.turn3": "Build allowed turn pair · Living Device",
   "sf.nack3": "Build full-buffer request nack · Living Device",
   "sf.ack3": "Build matching last-beat ack · Living Device",
+  "sf.hold2": "Build hold-time data window · Living Device",
+  "sf.setup2": "Build setup-time data window · Living Device",
+  "sf.jitter2": "Build clock edge jitter · Living Device",
+  "sf.cdc2": "Build clock-domain crossing · Living Device",
+  "sf.meta2": "Build async clock metastability · Living Device",
+  "sf.async2": "Build enabled async reset clear · Living Device",
+  "sf.pulse2": "Build wide pulse stretch · Living Device",
+  "sf.edge2": "Build prior-low rise detect · Living Device",
 
 };
 
@@ -2404,6 +2412,14 @@ const PT: Record<string, string> = {
   "sf.turn3": "Monte par de turn permitido · Dispositivo Vivo",
   "sf.nack3": "Monte nack de request em buffer cheio · Dispositivo Vivo",
   "sf.ack3": "Monte ack de last-beat casado · Dispositivo Vivo",
+  "sf.hold2": "Monte janela de hold-time · Dispositivo Vivo",
+  "sf.setup2": "Monte janela de setup-time · Dispositivo Vivo",
+  "sf.jitter2": "Monte jitter de edge de clock · Dispositivo Vivo",
+  "sf.cdc2": "Monte crossing de clock-domain · Dispositivo Vivo",
+  "sf.meta2": "Monte metastability de clock async · Dispositivo Vivo",
+  "sf.async2": "Monte clear de reset async habilitado · Dispositivo Vivo",
+  "sf.pulse2": "Monte stretch de pulse largo · Dispositivo Vivo",
+  "sf.edge2": "Monte detect de rise prior-low · Dispositivo Vivo",
 
 };
 
@@ -3624,6 +3640,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.turn3": "Allowed turn pair",
   "sf.nack3": "Full-buffer request nack",
   "sf.ack3": "Matching last-beat ack",
+  "sf.hold2": "Hold-time data window",
+  "sf.setup2": "Setup-time data window",
+  "sf.jitter2": "Clock edge jitter",
+  "sf.cdc2": "Clock-domain crossing",
+  "sf.meta2": "Async clock metastability",
+  "sf.async2": "Enabled async reset clear",
+  "sf.pulse2": "Wide pulse stretch",
+  "sf.edge2": "Prior-low rise detect",
 
 };
 
@@ -4827,6 +4851,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.turn3": "Par de turn permitido",
   "sf.nack3": "Nack de request em buffer cheio",
   "sf.ack3": "Ack de last-beat casado",
+  "sf.hold2": "Janela de hold-time",
+  "sf.setup2": "Janela de setup-time",
+  "sf.jitter2": "Jitter de edge de clock",
+  "sf.cdc2": "Crossing de clock-domain",
+  "sf.meta2": "Metastability de clock async",
+  "sf.async2": "Clear de reset async habilitado",
+  "sf.pulse2": "Stretch de pulse largo",
+  "sf.edge2": "Detect de rise prior-low",
 
 };
 

@@ -2635,7 +2635,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.flit3": {
+  
+  "sf.hold2": {
+    title: "Janela de hold-time",
+    goal: "HOLD = D AND CLK",
+    place: "Data segura atraves do edge de clock · Dispositivo Vivo",
+    truth: "Path ainda corre com clock · Dispositivo Vivo",
+    blurb: "Lei: Hold window — data segura atraves do edge de clock no Dispositivo Vivo.",
+  },
+  "sf.setup2": {
+    title: "Janela de setup-time",
+    goal: "SETUP = D AND CLK",
+    place: "Data estavel antes do clock · Dispositivo Vivo",
+    truth: "Max-path ainda rouba · Dispositivo Vivo",
+    blurb: "Lei: Setup window — data estavel antes do clock no Dispositivo Vivo.",
+  },
+  "sf.jitter2": {
+    title: "Jitter de edge de clock",
+    goal: "JIT = EDGE AND UNC",
+    place: "Edge incerto adiciona jitter · Dispositivo Vivo",
+    truth: "PLL ainda filtra · Dispositivo Vivo",
+    blurb: "Lei: Clock jitter — edge incerto adiciona jitter no Dispositivo Vivo.",
+  },
+  "sf.cdc2": {
+    title: "Crossing de clock-domain",
+    goal: "XING = SRC AND DST",
+    place: "Dominios async cruzam · Dispositivo Vivo",
+    truth: "Synchronizer ainda encadeia · Dispositivo Vivo",
+    blurb: "Lei: CDC crossing — dominios async cruzam no Dispositivo Vivo.",
+  },
+  "sf.meta2": {
+    title: "Metastability de clock async",
+    goal: "META = ASYNC AND CLK",
+    place: "Async no clock arrisca meta · Dispositivo Vivo",
+    truth: "MTBF ainda multiplica · Dispositivo Vivo",
+    blurb: "Lei: Metastability risk — async no clock arrisca meta no Dispositivo Vivo.",
+  },
+  "sf.async2": {
+    title: "Clear de reset async habilitado",
+    goal: "CLR = RST AND EN",
+    place: "Reset async habilitado limpa · Dispositivo Vivo",
+    truth: "Release ainda sincroniza · Dispositivo Vivo",
+    blurb: "Lei: Async clear — reset async habilitado limpa no Dispositivo Vivo.",
+  },
+  "sf.pulse2": {
+    title: "Stretch de pulse largo",
+    goal: "PULSE = IN AND WIDE",
+    place: "Input largo estica pulse · Dispositivo Vivo",
+    truth: "Toggle ainda faz handshake · Dispositivo Vivo",
+    blurb: "Lei: Pulse stretch — input largo estica pulse no Dispositivo Vivo.",
+  },
+  "sf.edge2": {
+    title: "Detect de rise prior-low",
+    goal: "RISE = WAS0 AND NOW1",
+    place: "Prior-low current-high sobe · Dispositivo Vivo",
+    truth: "Sample ainda atrasa um ciclo · Dispositivo Vivo",
+    blurb: "Lei: Rise detect — prior-low current-high sobe no Dispositivo Vivo.",
+  },
+"sf.flit3": {
     title: "Packet de flit head-or-body",
     goal: "PKT = HEAD OR BODY",
     place: "Head ou body forma packet · Dispositivo Vivo",

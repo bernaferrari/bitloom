@@ -1873,6 +1873,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.nack3":
     case "sf.ack3":
       return ["first_light", "both_agree"];
+
+    case "sf.hold2":
+    case "sf.setup2":
+    case "sf.jitter2":
+    case "sf.cdc2":
+    case "sf.meta2":
+    case "sf.async2":
+    case "sf.pulse2":
+    case "sf.edge2":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }
