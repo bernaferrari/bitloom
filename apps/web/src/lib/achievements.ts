@@ -1513,6 +1513,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.stcmp":
     case "sf.mtime":
       return ["core_runner", "both_agree"];
+
+    case "sf.wall":
+    case "sf.dadd":
+    case "sf.hc":
+    case "sf.csa42":
+    case "sf.booth4":
+    case "sf.arrm":
+    case "sf.rest":
+    case "sf.tzc":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

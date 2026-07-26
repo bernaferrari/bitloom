@@ -913,6 +913,14 @@ const EN: Record<string, string> = {
   "sf.sscof": "Build SSCOFPMF overflow IRQ · Living Device",
   "sf.stcmp": "Build STIMECMP timer compare · Living Device",
   "sf.mtime": "Build mtime free-running advance · Living Device",
+  "sf.wall": "Build Wallace tree PP reduce · Living Device",
+  "sf.dadd": "Build Dadda dot-height thin · Living Device",
+  "sf.hc": "Build Han-Carlson hybrid prefix · Living Device",
+  "sf.csa42": "Build carry-save 4:2 compressor · Living Device",
+  "sf.booth4": "Build Booth radix-4 digit select · Living Device",
+  "sf.arrm": "Build array-mul bit product · Living Device",
+  "sf.rest": "Build restoring-div trial quot · Living Device",
+  "sf.tzc": "Build trailing-zero count arm · Living Device",
 
 };
 
@@ -1828,6 +1836,14 @@ const PT: Record<string, string> = {
   "sf.sscof": "Monte IRQ de overflow SSCOFPMF · Dispositivo Vivo",
   "sf.stcmp": "Monte compare de timer STIMECMP · Dispositivo Vivo",
   "sf.mtime": "Monte avanco free-running de mtime · Dispositivo Vivo",
+  "sf.wall": "Monte reducao PP da arvore Wallace · Dispositivo Vivo",
+  "sf.dadd": "Monte thin de altura de dots Dadda · Dispositivo Vivo",
+  "sf.hc": "Monte prefixo hibrido Han-Carlson · Dispositivo Vivo",
+  "sf.csa42": "Monte compressor carry-save 4:2 · Dispositivo Vivo",
+  "sf.booth4": "Monte select de digito Booth radix-4 · Dispositivo Vivo",
+  "sf.arrm": "Monte produto de bit array-mul · Dispositivo Vivo",
+  "sf.rest": "Monte quociente trial de restoring-div · Dispositivo Vivo",
+  "sf.tzc": "Monte braco de contagem trailing-zero · Dispositivo Vivo",
 
 };
 
@@ -2760,6 +2776,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.sscof": "SSCOFPMF overflow IRQ",
   "sf.stcmp": "STIMECMP timer compare",
   "sf.mtime": "mtime free-running advance",
+  "sf.wall": "Wallace tree PP reduce",
+  "sf.dadd": "Dadda dot-height thin",
+  "sf.hc": "Han-Carlson hybrid prefix",
+  "sf.csa42": "Carry-save 4:2 compressor",
+  "sf.booth4": "Booth radix-4 digit select",
+  "sf.arrm": "Array-mul bit product",
+  "sf.rest": "Restoring-div trial quot",
+  "sf.tzc": "Trailing-zero count arm",
 
 };
 
@@ -3675,6 +3699,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.sscof": "IRQ de overflow SSCOFPMF",
   "sf.stcmp": "Compare de timer STIMECMP",
   "sf.mtime": "Avanco free-running de mtime",
+  "sf.wall": "Reducao PP da arvore Wallace",
+  "sf.dadd": "Thin de altura de dots Dadda",
+  "sf.hc": "Prefixo hibrido Han-Carlson",
+  "sf.csa42": "Compressor carry-save 4:2",
+  "sf.booth4": "Select de digito Booth radix-4",
+  "sf.arrm": "Produto de bit array-mul",
+  "sf.rest": "Quociente trial de restoring-div",
+  "sf.tzc": "Braco de contagem trailing-zero",
 
 };
 

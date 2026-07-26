@@ -708,7 +708,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.cyc": {"prompt": "CYCLE: o que inhibit ainda congela, por que U-mode ainda faz gate, e como wall-clock ainda difere no Dispositivo Vivo?", "hint": "INC = EN AND CLK · Dispositivo Vivo."},
+  
+  "sf.wall": {"prompt": "Wallace: o que altura ainda cai, por que CPA final ainda espera, e como Dadda ainda afina no Dispositivo Vivo?", "hint": "RED = PP AND CSA · Dispositivo Vivo."},
+  "sf.dadd": {"prompt": "Dadda: o que menos CSAs ainda, por que CPA final ainda fica, e como Wallace ainda difere no Dispositivo Vivo?", "hint": "THIN = DOT AND MAX · Dispositivo Vivo."},
+  "sf.hc": {"prompt": "Han-Carlson: o que esparso ainda economiza, por que denso ainda acelera, e como KS/BK ainda limitam no Dispositivo Vivo?", "hint": "C = G OR P · Dispositivo Vivo (Cin dobrado no caminho de P)."},
+  "sf.csa42": {"prompt": "CSA 4:2: o que Wallace ainda empilha, por que fios ainda densificam, e como CPA final ainda espera no Dispositivo Vivo?", "hint": "S = A XOR B XOR Cin; Cout = majority-style · Dispositivo Vivo."},
+  "sf.booth4": {"prompt": "Booth-r4: o que recode ainda divide, por que sinal ainda estende, e como PP ainda diminui no Dispositivo Vivo?", "hint": "SEL = Y XOR Y2 · Dispositivo Vivo."},
+  "sf.arrm": {"prompt": "Array mul: o que diagonal ainda desloca, por que CSA ainda reduz, e como signed ainda estende no Dispositivo Vivo?", "hint": "PP = AI AND BJ · Dispositivo Vivo."},
+  "sf.rest": {"prompt": "Restoring div: o que restore ainda soma de volta, por que nonrestoring ainda vira, e como SRT ainda chuta no Dispositivo Vivo?", "hint": "Q = R AND D · Dispositivo Vivo."},
+  "sf.tzc": {"prompt": "Trailing zero: o que CTZ ainda varre, por que find-first ainda emparelha, e como CLZ ainda dualiza no Dispositivo Vivo?", "hint": "Z = LSB0 AND REST · Dispositivo Vivo."},"sf.cyc": {"prompt": "CYCLE: o que inhibit ainda congela, por que U-mode ainda faz gate, e como wall-clock ainda difere no Dispositivo Vivo?", "hint": "INC = EN AND CLK · Dispositivo Vivo."},
   "sf.instr": {"prompt": "INSTRET: o que trap ainda pula, por que compressed ainda conta um, e como IPC ainda razao no Dispositivo Vivo?", "hint": "INC = RET AND EN · Dispositivo Vivo."},
   "sf.timr": {"prompt": "TIME: o que plataforma ainda mapeia, por que shadow ainda atrasa, e como STIMECMP ainda compara no Dispositivo Vivo?", "hint": "VAL = MTIME AND RD · Dispositivo Vivo."},
   "sf.hpme": {"prompt": "HPM: o que evento ainda seleciona, por que privilegio ainda mascara, e como overflow ainda arma no Dispositivo Vivo?", "hint": "CNT = EVT AND EN · Dispositivo Vivo."},

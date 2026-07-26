@@ -8105,6 +8105,105 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "wall") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CSA" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RED" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Wallace — RED=PP∧CSA partial products reduce in tree · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dadd") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DOT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MAX" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "THIN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Dadda — THIN=DOT∧MAX dots thin to max height · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "hc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "G" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "P" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "C" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Han-Carlson — C=G∨P hybrid prefix carry · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "csa42") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 140 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 220 }, { label: "B" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 300 }, { label: "Cin" });
+    placeComponent(binding, "C-LED", { x: 640, y: 160 }, { label: "S" });
+    placeComponent(binding, "C-LED", { x: 640, y: 260 }, { label: "Cout" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CSA 4:2 — S=A⊕B⊕Cin Cout compresses four to two · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "booth4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "Y" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "Y2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SEL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Booth radix-4 — SEL=Y⊕Y2 overlapping triplet selects · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "arrm") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AI" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BJ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Array mul — PP=AI∧BJ bit product forms PP · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rest") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "R" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "D" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Q" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Restoring div — Q=R∧D trial subtract sets quotient · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tzc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LSB0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Z" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Trailing zero — Z=LSB0∧REST zeros while LSB clear · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

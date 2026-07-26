@@ -9163,5 +9163,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.wall") {
+    return {
+      title: "Wallace tree PP reduce",
+      missionId,
+      goal: "RED = PP AND CSA",
+      place: "Partial products reduce in a tree · Living Device",
+      truth: "Height still falls · Living Device",
+      blurb: "Law: Wallace — partial products reduce in a tree on Living Device.",
+    };
+  }
+  if (missionId === "sf.dadd") {
+    return {
+      title: "Dadda dot-height thin",
+      missionId,
+      goal: "THIN = DOT AND MAX",
+      place: "Dots thin to max height · Living Device",
+      truth: "Fewer still CSAs · Living Device",
+      blurb: "Law: Dadda — dots thin to max height on Living Device.",
+    };
+  }
+  if (missionId === "sf.hc") {
+    return {
+      title: "Han-Carlson hybrid prefix",
+      missionId,
+      goal: "C = G OR P",
+      place: "Hybrid prefix forms carry · Living Device",
+      truth: "Sparse still saves · Living Device",
+      blurb: "Law: Han-Carlson — hybrid prefix forms carry on Living Device.",
+    };
+  }
+  if (missionId === "sf.csa42") {
+    return {
+      title: "Carry-save 4:2 compressor",
+      missionId,
+      goal: "S = A⊕B⊕Cin; Cout compress",
+      place: "Four bits compress toward two · Living Device",
+      truth: "Wallace still stacks · Living Device",
+      blurb: "Law: CSA 4:2 — four bits compress toward two on Living Device.",
+    };
+  }
+  if (missionId === "sf.booth4") {
+    return {
+      title: "Booth radix-4 digit select",
+      missionId,
+      goal: "SEL = Y XOR Y2",
+      place: "Overlapping bits select a digit · Living Device",
+      truth: "Recode still halves · Living Device",
+      blurb: "Law: Booth radix-4 — overlapping bits select a digit on Living Device.",
+    };
+  }
+  if (missionId === "sf.arrm") {
+    return {
+      title: "Array-mul bit product",
+      missionId,
+      goal: "PP = AI AND BJ",
+      place: "Bit product forms a PP · Living Device",
+      truth: "Diagonal still shifts · Living Device",
+      blurb: "Law: Array mul — bit product forms a PP on Living Device.",
+    };
+  }
+  if (missionId === "sf.rest") {
+    return {
+      title: "Restoring-div trial quot",
+      missionId,
+      goal: "Q = R AND D",
+      place: "Trial subtract sets quotient · Living Device",
+      truth: "Restore still adds-back · Living Device",
+      blurb: "Law: Restoring div — trial subtract sets quotient on Living Device.",
+    };
+  }
+  if (missionId === "sf.tzc") {
+    return {
+      title: "Trailing-zero count arm",
+      missionId,
+      goal: "Z = LSB0 AND REST",
+      place: "Count arms while LSB is clear · Living Device",
+      truth: "CTZ still scans · Living Device",
+      blurb: "Law: Trailing zero — count arms while LSB is clear on Living Device.",
+    };
+  }
+
   return null;
 }

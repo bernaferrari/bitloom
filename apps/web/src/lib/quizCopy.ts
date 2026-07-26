@@ -4059,7 +4059,15 @@ const PT: Record<string, string> = {
   "path.mesio": "MESI Owned no Dispositivo Vivo: SHARED∧STORE. Nomeie store promovendo shared para owned.",
 
   "path.cyc": "CYCLE no Dispositivo Vivo: EN∧CLK. Nomeie contador cycle habilitado tickando.",
-  "path.instr": "INSTRET no Dispositivo Vivo: RET∧EN. Nomeie insn retired incrementando.",
+
+  "path.wall": "Wallace no Dispositivo Vivo: PP∧CSA. Nomeie produtos parciais reduzindo na arvore.",
+  "path.dadd": "Dadda no Dispositivo Vivo: DOT∧MAX. Nomeie dots afinando ate altura max.",
+  "path.hc": "Han-Carlson no Dispositivo Vivo: G∨P. Nomeie prefixo hibrido de carry.",
+  "path.csa42": "CSA 4:2 no Dispositivo Vivo: A⊕B⊕Cin. Nomeie quatro bits comprimindo para dois.",
+  "path.booth4": "Booth-r4 no Dispositivo Vivo: Y⊕Y2. Nomeie triplete sobreposto selecionando digito.",
+  "path.arrm": "Array mul no Dispositivo Vivo: AI∧BJ. Nomeie produto de bit formando PP.",
+  "path.rest": "Restoring div no Dispositivo Vivo: R∧D. Nomeie trial subtract definindo quociente.",
+  "path.tzc": "Trailing zero no Dispositivo Vivo: LSB0∧REST. Nomeie zeros enquanto LSB limpo.",  "path.instr": "INSTRET no Dispositivo Vivo: RET∧EN. Nomeie insn retired incrementando.",
   "path.timr": "TIME no Dispositivo Vivo: MTIME∧RD. Nomeie leitura CSR devolvendo mtime.",
   "path.hpme": "HPM no Dispositivo Vivo: EVT∧EN. Nomeie evento com enable contando.",
   "path.mhpme": "MHPMEVENT no Dispositivo Vivo: SEL∧EVT. Nomeie select de evento configurando HPM.",

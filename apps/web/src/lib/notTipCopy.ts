@@ -2599,7 +2599,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.cyc": {
+  
+  "sf.wall": {
+    title: "Reducao PP da arvore Wallace",
+    goal: "RED = PP AND CSA",
+    place: "Produtos parciais reduzem na arvore · Dispositivo Vivo",
+    truth: "Altura ainda cai · Dispositivo Vivo",
+    blurb: "Lei: Wallace — produtos parciais reduzem na arvore no Dispositivo Vivo.",
+  },
+  "sf.dadd": {
+    title: "Thin de altura de dots Dadda",
+    goal: "THIN = DOT AND MAX",
+    place: "Dots afinam ate a altura max · Dispositivo Vivo",
+    truth: "Menos CSAs ainda · Dispositivo Vivo",
+    blurb: "Lei: Dadda — dots afinam ate a altura max no Dispositivo Vivo.",
+  },
+  "sf.hc": {
+    title: "Prefixo hibrido Han-Carlson",
+    goal: "C = G OR P",
+    place: "Prefixo hibrido forma carry · Dispositivo Vivo",
+    truth: "Esparso ainda economiza · Dispositivo Vivo",
+    blurb: "Lei: Han-Carlson — prefixo hibrido forma carry no Dispositivo Vivo.",
+  },
+  "sf.csa42": {
+    title: "Compressor carry-save 4:2",
+    goal: "S = A XOR B XOR Cin; Cout compress",
+    place: "Quatro bits comprimem para dois · Dispositivo Vivo",
+    truth: "Wallace ainda empilha · Dispositivo Vivo",
+    blurb: "Lei: CSA 4:2 — quatro bits comprimem para dois no Dispositivo Vivo.",
+  },
+  "sf.booth4": {
+    title: "Select de digito Booth radix-4",
+    goal: "SEL = Y XOR Y2",
+    place: "Bits sobrepostos selecionam digito · Dispositivo Vivo",
+    truth: "Recode ainda divide · Dispositivo Vivo",
+    blurb: "Lei: Booth radix-4 — bits sobrepostos selecionam digito no Dispositivo Vivo.",
+  },
+  "sf.arrm": {
+    title: "Produto de bit array-mul",
+    goal: "PP = AI AND BJ",
+    place: "Produto de bit forma PP · Dispositivo Vivo",
+    truth: "Diagonal ainda desloca · Dispositivo Vivo",
+    blurb: "Lei: array mul — produto de bit forma PP no Dispositivo Vivo.",
+  },
+  "sf.rest": {
+    title: "Quociente trial de restoring-div",
+    goal: "Q = R AND D",
+    place: "Trial subtract define quociente · Dispositivo Vivo",
+    truth: "Restore ainda soma de volta · Dispositivo Vivo",
+    blurb: "Lei: restoring div — trial subtract define quociente no Dispositivo Vivo.",
+  },
+  "sf.tzc": {
+    title: "Braco de contagem trailing-zero",
+    goal: "Z = LSB0 AND REST",
+    place: "Contagem arma enquanto LSB esta em 0 · Dispositivo Vivo",
+    truth: "CTZ ainda varre · Dispositivo Vivo",
+    blurb: "Lei: trailing zero — contagem arma enquanto LSB esta em 0 no Dispositivo Vivo.",
+  },
+"sf.cyc": {
     title: "Tick do contador CYCLE",
     goal: "INC = EN AND CLK",
     place: "Contador cycle habilitado ticka · Dispositivo Vivo",

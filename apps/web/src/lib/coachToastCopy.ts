@@ -1028,7 +1028,15 @@ const PT: Record<string, string> = {
   "MHPMEVENT — CFG=SEL∧EVT event select configures HPM · Living Device": "MHPMEVENT — CFG=SEL∧EVT select de evento configura HPM · Dispositivo Vivo",
   "SSCOFPMF — IRQ=OF∧IE overflow with IE raises IRQ · Living Device": "SSCOFPMF — IRQ=OF∧IE overflow com IE gera IRQ · Dispositivo Vivo",
   "STIMECMP — FIRE=TIME∧CMP time meets compare · Living Device": "STIMECMP — FIRE=TIME∧CMP time encontra compare · Dispositivo Vivo",
-  "mtime — ADV=TICK∧RUN free-running timer advances · Living Device": "mtime — ADV=TICK∧RUN timer free-running avanca · Dispositivo Vivo"
+  "mtime — ADV=TICK∧RUN free-running timer advances · Living Device": "mtime — ADV=TICK∧RUN timer free-running avanca · Dispositivo Vivo",
+  "Wallace — RED=PP∧CSA partial products reduce in tree · Living Device": "Wallace — RED=PP∧CSA produtos parciais reduzem na arvore · Dispositivo Vivo",
+  "Dadda — THIN=DOT∧MAX dots thin to max height · Living Device": "Dadda — THIN=DOT∧MAX dots afinam ate altura max · Dispositivo Vivo",
+  "Han-Carlson — C=G∨P hybrid prefix carry · Living Device": "Han-Carlson — C=G∨P prefixo hibrido de carry · Dispositivo Vivo",
+  "CSA 4:2 — S=A⊕B⊕Cin Cout compresses four to two · Living Device": "CSA 4:2 — S=A⊕B⊕Cin Cout comprime quatro para dois · Dispositivo Vivo",
+  "Booth radix-4 — SEL=Y⊕Y2 overlapping triplet selects · Living Device": "Booth radix-4 — SEL=Y⊕Y2 triplete sobreposto seleciona · Dispositivo Vivo",
+  "Array mul — PP=AI∧BJ bit product forms PP · Living Device": "Array mul — PP=AI∧BJ produto de bit forma PP · Dispositivo Vivo",
+  "Restoring div — Q=R∧D trial subtract sets quotient · Living Device": "Restoring div — Q=R∧D trial subtract define quociente · Dispositivo Vivo",
+  "Trailing zero — Z=LSB0∧REST zeros while LSB clear · Living Device": "Trailing zero — Z=LSB0∧REST zeros enquanto LSB limpo · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
