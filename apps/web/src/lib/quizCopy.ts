@@ -4057,7 +4057,15 @@ const PT: Record<string, string> = {
   "path.flitq": "Flit queue no Dispositivo Vivo: FLIT∧SPACE. Nomeie slot livre enfileirando flit.",
 
   "path.mesio": "MESI Owned no Dispositivo Vivo: SHARED∧STORE. Nomeie store promovendo shared para owned.",
-  "path.moesif": "MOESI Forward no Dispositivo Vivo: FWD∧REQ. Nomeie forwarder respondendo snoop.",
+
+  "path.cyc": "CYCLE no Dispositivo Vivo: EN∧CLK. Nomeie contador cycle habilitado tickando.",
+  "path.instr": "INSTRET no Dispositivo Vivo: RET∧EN. Nomeie insn retired incrementando.",
+  "path.timr": "TIME no Dispositivo Vivo: MTIME∧RD. Nomeie leitura CSR devolvendo mtime.",
+  "path.hpme": "HPM no Dispositivo Vivo: EVT∧EN. Nomeie evento com enable contando.",
+  "path.mhpme": "MHPMEVENT no Dispositivo Vivo: SEL∧EVT. Nomeie select de evento configurando HPM.",
+  "path.sscof": "SSCOFPMF no Dispositivo Vivo: OF∧IE. Nomeie overflow com IE gerando IRQ.",
+  "path.stcmp": "STIMECMP no Dispositivo Vivo: TIME∧CMP. Nomeie time encontrando compare.",
+  "path.mtime": "mtime no Dispositivo Vivo: TICK∧RUN. Nomeie timer free-running avancando.",  "path.moesif": "MOESI Forward no Dispositivo Vivo: FWD∧REQ. Nomeie forwarder respondendo snoop.",
   "path.setd": "Set duel no Dispositivo Vivo: A∨B. Nomeie politicas em duelo escolhendo vencedor.",
   "path.hitum": "Hit-under-miss no Dispositivo Vivo: HIT∧MISS. Nomeie hit avancando sob miss.",
   "path.filld": "Fill done no Dispositivo Vivo: DATA∧LAST. Nomeie ultimo beat completando fill.",

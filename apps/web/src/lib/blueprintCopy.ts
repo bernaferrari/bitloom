@@ -707,7 +707,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.mesio": {"prompt": "MESI Owned: o que invalidate ainda espalha, por que silent ainda descarta, e como exclusive ainda difere no Dispositivo Vivo?", "hint": "OWN = SHARED AND STORE · Dispositivo Vivo."},
+  
+  "sf.cyc": {"prompt": "CYCLE: o que inhibit ainda congela, por que U-mode ainda faz gate, e como wall-clock ainda difere no Dispositivo Vivo?", "hint": "INC = EN AND CLK · Dispositivo Vivo."},
+  "sf.instr": {"prompt": "INSTRET: o que trap ainda pula, por que compressed ainda conta um, e como IPC ainda razao no Dispositivo Vivo?", "hint": "INC = RET AND EN · Dispositivo Vivo."},
+  "sf.timr": {"prompt": "TIME: o que plataforma ainda mapeia, por que shadow ainda atrasa, e como STIMECMP ainda compara no Dispositivo Vivo?", "hint": "VAL = MTIME AND RD · Dispositivo Vivo."},
+  "sf.hpme": {"prompt": "HPM: o que evento ainda seleciona, por que privilegio ainda mascara, e como overflow ainda arma no Dispositivo Vivo?", "hint": "CNT = EVT AND EN · Dispositivo Vivo."},
+  "sf.mhpme": {"prompt": "MHPMEVENT: o que WARL ainda limita, por que mode ainda filtra, e como HPMCOUNTERn ainda liga no Dispositivo Vivo?", "hint": "CFG = SEL AND EVT · Dispositivo Vivo."},
+  "sf.sscof": {"prompt": "SSCOFPMF: o que scountovf ainda sticky, por que LCOFI ainda codifica, e como inhibit ainda raceia no Dispositivo Vivo?", "hint": "IRQ = OF AND IE · Dispositivo Vivo."},
+  "sf.stcmp": {"prompt": "STIMECMP: o que mtimecmp ainda dualiza, por que clear ainda escreve, e como Sstc ainda habilita no Dispositivo Vivo?", "hint": "FIRE = TIME AND CMP · Dispositivo Vivo."},
+  "sf.mtime": {"prompt": "mtime: o que memory-map ainda posiciona, por que mtimecmp ainda compara, e como TIME ainda espelha no Dispositivo Vivo?", "hint": "ADV = TICK AND RUN · Dispositivo Vivo."},"sf.mesio": {"prompt": "MESI Owned: o que invalidate ainda espalha, por que silent ainda descarta, e como exclusive ainda difere no Dispositivo Vivo?", "hint": "OWN = SHARED AND STORE · Dispositivo Vivo."},
   "sf.moesif": {"prompt": "MOESI Forward: o que dirty ainda compartilha, por que memoria ainda pula, e como owner ainda migra no Dispositivo Vivo?", "hint": "RESP = FWD AND REQ · Dispositivo Vivo."},
   "sf.setd": {"prompt": "Set duel: o que follower ainda copia, por que amostra ainda custa, e como SRRIP ainda contesta no Dispositivo Vivo?", "hint": "WIN = A OR B · Dispositivo Vivo."},
   "sf.hitum": {"prompt": "Hit-under-miss: o que MSHR ainda rastreia, por que lockup ainda congela, e como scoreboard ainda permite no Dispositivo Vivo?", "hint": "PROG = HIT AND MISS · Dispositivo Vivo."},

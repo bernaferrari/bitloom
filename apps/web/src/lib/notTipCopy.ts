@@ -2598,7 +2598,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.mesio": {
+  
+  "sf.cyc": {
+    title: "Tick do contador CYCLE",
+    goal: "INC = EN AND CLK",
+    place: "Contador cycle habilitado ticka · Dispositivo Vivo",
+    truth: "Inhibit ainda congela · Dispositivo Vivo",
+    blurb: "Lei: CYCLE — contador cycle habilitado ticka no Dispositivo Vivo.",
+  },
+  "sf.instr": {
+    title: "Contagem INSTRET de retire",
+    goal: "INC = RET AND EN",
+    place: "Insn retired incrementa · Dispositivo Vivo",
+    truth: "Trap ainda pula · Dispositivo Vivo",
+    blurb: "Lei: INSTRET — insn retired incrementa no Dispositivo Vivo.",
+  },
+  "sf.timr": {
+    title: "Leitura TIME CSR de mtime",
+    goal: "VAL = MTIME AND RD",
+    place: "Leitura CSR devolve mtime · Dispositivo Vivo",
+    truth: "Plataforma ainda mapeia · Dispositivo Vivo",
+    blurb: "Lei: TIME — leitura CSR devolve mtime no Dispositivo Vivo.",
+  },
+  "sf.hpme": {
+    title: "Contagem de evento HPM",
+    goal: "CNT = EVT AND EN",
+    place: "Evento com enable conta · Dispositivo Vivo",
+    truth: "Evento ainda seleciona · Dispositivo Vivo",
+    blurb: "Lei: HPM — evento com enable conta no Dispositivo Vivo.",
+  },
+  "sf.mhpme": {
+    title: "Config de select MHPMEVENT",
+    goal: "CFG = SEL AND EVT",
+    place: "Select de evento configura HPM · Dispositivo Vivo",
+    truth: "WARL ainda limita · Dispositivo Vivo",
+    blurb: "Lei: MHPMEVENT — select de evento configura HPM no Dispositivo Vivo.",
+  },
+  "sf.sscof": {
+    title: "IRQ de overflow SSCOFPMF",
+    goal: "IRQ = OF AND IE",
+    place: "Overflow com IE gera IRQ · Dispositivo Vivo",
+    truth: "scountovf ainda sticky · Dispositivo Vivo",
+    blurb: "Lei: SSCOFPMF — overflow com IE gera IRQ no Dispositivo Vivo.",
+  },
+  "sf.stcmp": {
+    title: "Compare de timer STIMECMP",
+    goal: "FIRE = TIME AND CMP",
+    place: "Time encontra compare e dispara · Dispositivo Vivo",
+    truth: "mtimecmp ainda dualiza · Dispositivo Vivo",
+    blurb: "Lei: STIMECMP — time encontra compare e dispara no Dispositivo Vivo.",
+  },
+  "sf.mtime": {
+    title: "Avanco free-running de mtime",
+    goal: "ADV = TICK AND RUN",
+    place: "Timer free-running avanca · Dispositivo Vivo",
+    truth: "Memory-map ainda posiciona · Dispositivo Vivo",
+    blurb: "Lei: mtime — timer free-running avanca no Dispositivo Vivo.",
+  },
+"sf.mesio": {
     title: "Store MESI de shared para owned",
     goal: "OWN = SHARED AND STORE",
     place: "Store promove shared para owned · Dispositivo Vivo",

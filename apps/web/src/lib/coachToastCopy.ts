@@ -1020,7 +1020,15 @@ const PT: Record<string, string> = {
   "Fill done — DONE=DATA∧LAST last beat completes fill · Living Device": "Fill done — DONE=DATA∧LAST ultimo beat completa fill · Dispositivo Vivo",
   "Dir invalidate — ACK=DIR∧INV directory invalidate acked · Living Device": "Dir invalidate — ACK=DIR∧INV invalidate de directory acknowledge · Dispositivo Vivo",
   "Prefetch next — ISS=NEXT∧CONF confident next issues · Living Device": "Prefetch next — ISS=NEXT∧CONF next confiante emite · Dispositivo Vivo",
-  "Victim writeback — WB=DIRTY∧EVICT dirty victim writes back · Living Device": "Victim writeback — WB=DIRTY∧EVICT victim dirty faz writeback · Dispositivo Vivo"
+  "Victim writeback — WB=DIRTY∧EVICT dirty victim writes back · Living Device": "Victim writeback — WB=DIRTY∧EVICT victim dirty faz writeback · Dispositivo Vivo",
+  "CYCLE — INC=EN∧CLK enabled cycle counter ticks · Living Device": "CYCLE — INC=EN∧CLK contador cycle habilitado ticka · Dispositivo Vivo",
+  "INSTRET — INC=RET∧EN retired insn increments · Living Device": "INSTRET — INC=RET∧EN insn retired incrementa · Dispositivo Vivo",
+  "TIME — VAL=MTIME∧RD time CSR reads mtime · Living Device": "TIME — VAL=MTIME∧RD CSR TIME le mtime · Dispositivo Vivo",
+  "HPM — CNT=EVT∧EN event with enable counts · Living Device": "HPM — CNT=EVT∧EN evento com enable conta · Dispositivo Vivo",
+  "MHPMEVENT — CFG=SEL∧EVT event select configures HPM · Living Device": "MHPMEVENT — CFG=SEL∧EVT select de evento configura HPM · Dispositivo Vivo",
+  "SSCOFPMF — IRQ=OF∧IE overflow with IE raises IRQ · Living Device": "SSCOFPMF — IRQ=OF∧IE overflow com IE gera IRQ · Dispositivo Vivo",
+  "STIMECMP — FIRE=TIME∧CMP time meets compare · Living Device": "STIMECMP — FIRE=TIME∧CMP time encontra compare · Dispositivo Vivo",
+  "mtime — ADV=TICK∧RUN free-running timer advances · Living Device": "mtime — ADV=TICK∧RUN timer free-running avanca · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

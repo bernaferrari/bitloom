@@ -905,6 +905,14 @@ const EN: Record<string, string> = {
   "sf.dinv": "Build directory invalidate ack · Living Device",
   "sf.prefn": "Build confident next prefetch · Living Device",
   "sf.vicw": "Build dirty victim writeback · Living Device",
+  "sf.cyc": "Build CYCLE counter tick · Living Device",
+  "sf.instr": "Build INSTRET retire count · Living Device",
+  "sf.timr": "Build TIME CSR mtime read · Living Device",
+  "sf.hpme": "Build HPM event count · Living Device",
+  "sf.mhpme": "Build MHPMEVENT select config · Living Device",
+  "sf.sscof": "Build SSCOFPMF overflow IRQ · Living Device",
+  "sf.stcmp": "Build STIMECMP timer compare · Living Device",
+  "sf.mtime": "Build mtime free-running advance · Living Device",
 
 };
 
@@ -1812,6 +1820,14 @@ const PT: Record<string, string> = {
   "sf.dinv": "Monte ack de invalidate do directory · Dispositivo Vivo",
   "sf.prefn": "Monte prefetch next com confianca · Dispositivo Vivo",
   "sf.vicw": "Monte writeback de victim dirty · Dispositivo Vivo",
+  "sf.cyc": "Monte tick do contador CYCLE · Dispositivo Vivo",
+  "sf.instr": "Monte contagem INSTRET de retire · Dispositivo Vivo",
+  "sf.timr": "Monte leitura TIME CSR de mtime · Dispositivo Vivo",
+  "sf.hpme": "Monte contagem de evento HPM · Dispositivo Vivo",
+  "sf.mhpme": "Monte config de select MHPMEVENT · Dispositivo Vivo",
+  "sf.sscof": "Monte IRQ de overflow SSCOFPMF · Dispositivo Vivo",
+  "sf.stcmp": "Monte compare de timer STIMECMP · Dispositivo Vivo",
+  "sf.mtime": "Monte avanco free-running de mtime · Dispositivo Vivo",
 
 };
 
@@ -2736,6 +2752,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.dinv": "Directory invalidate ack",
   "sf.prefn": "Confident next prefetch",
   "sf.vicw": "Dirty victim writeback",
+  "sf.cyc": "CYCLE counter tick",
+  "sf.instr": "INSTRET retire count",
+  "sf.timr": "TIME CSR mtime read",
+  "sf.hpme": "HPM event count",
+  "sf.mhpme": "MHPMEVENT select config",
+  "sf.sscof": "SSCOFPMF overflow IRQ",
+  "sf.stcmp": "STIMECMP timer compare",
+  "sf.mtime": "mtime free-running advance",
 
 };
 
@@ -3643,6 +3667,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.dinv": "Ack de invalidate do directory",
   "sf.prefn": "Prefetch next com confianca",
   "sf.vicw": "Writeback de victim dirty",
+  "sf.cyc": "Tick do contador CYCLE",
+  "sf.instr": "Contagem INSTRET de retire",
+  "sf.timr": "Leitura TIME CSR de mtime",
+  "sf.hpme": "Contagem de evento HPM",
+  "sf.mhpme": "Config de select MHPMEVENT",
+  "sf.sscof": "IRQ de overflow SSCOFPMF",
+  "sf.stcmp": "Compare de timer STIMECMP",
+  "sf.mtime": "Avanco free-running de mtime",
 
 };
 

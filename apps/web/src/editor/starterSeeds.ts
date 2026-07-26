@@ -8008,6 +8008,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "cyc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "INC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CYCLE — INC=EN∧CLK enabled cycle counter ticks · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "instr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RET" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "INC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("INSTRET — INC=RET∧EN retired insn increments · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "timr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MTIME" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "VAL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TIME — VAL=MTIME∧RD time CSR reads mtime · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "hpme") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EVT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CNT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("HPM — CNT=EVT∧EN event with enable counts · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mhpme") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SEL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EVT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CFG" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MHPMEVENT — CFG=SEL∧EVT event select configures HPM · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sscof") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OF" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "IRQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SSCOFPMF — IRQ=OF∧IE overflow with IE raises IRQ · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stcmp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TIME" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CMP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FIRE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("STIMECMP — FIRE=TIME∧CMP time meets compare · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mtime") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TICK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RUN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ADV" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("mtime — ADV=TICK∧RUN free-running timer advances · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

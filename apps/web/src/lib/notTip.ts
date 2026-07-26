@@ -9082,5 +9082,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.cyc") {
+    return {
+      title: "CYCLE counter tick",
+      missionId,
+      goal: "INC = EN AND CLK",
+      place: "Enabled cycle counter ticks · Living Device",
+      truth: "Inhibit still freezes · Living Device",
+      blurb: "Law: CYCLE — enabled cycle counter ticks on Living Device.",
+    };
+  }
+  if (missionId === "sf.instr") {
+    return {
+      title: "INSTRET retire count",
+      missionId,
+      goal: "INC = RET AND EN",
+      place: "Retired insn increments · Living Device",
+      truth: "Trap still skips · Living Device",
+      blurb: "Law: INSTRET — retired insn increments on Living Device.",
+    };
+  }
+  if (missionId === "sf.timr") {
+    return {
+      title: "TIME CSR mtime read",
+      missionId,
+      goal: "VAL = MTIME AND RD",
+      place: "CSR read returns mtime · Living Device",
+      truth: "Platform still maps · Living Device",
+      blurb: "Law: TIME — CSR read returns mtime on Living Device.",
+    };
+  }
+  if (missionId === "sf.hpme") {
+    return {
+      title: "HPM event count",
+      missionId,
+      goal: "CNT = EVT AND EN",
+      place: "Event with enable counts · Living Device",
+      truth: "Event still selects · Living Device",
+      blurb: "Law: HPM — event with enable counts on Living Device.",
+    };
+  }
+  if (missionId === "sf.mhpme") {
+    return {
+      title: "MHPMEVENT select config",
+      missionId,
+      goal: "CFG = SEL AND EVT",
+      place: "Event select configures HPM · Living Device",
+      truth: "WARL still clamps · Living Device",
+      blurb: "Law: MHPMEVENT — event select configures HPM on Living Device.",
+    };
+  }
+  if (missionId === "sf.sscof") {
+    return {
+      title: "SSCOFPMF overflow IRQ",
+      missionId,
+      goal: "IRQ = OF AND IE",
+      place: "Overflow with IE raises IRQ · Living Device",
+      truth: "scountovf still sticky · Living Device",
+      blurb: "Law: SSCOFPMF — overflow with IE raises IRQ on Living Device.",
+    };
+  }
+  if (missionId === "sf.stcmp") {
+    return {
+      title: "STIMECMP timer compare",
+      missionId,
+      goal: "FIRE = TIME AND CMP",
+      place: "Time meets compare fires · Living Device",
+      truth: "mtimecmp still duals · Living Device",
+      blurb: "Law: STIMECMP — time meets compare fires on Living Device.",
+    };
+  }
+  if (missionId === "sf.mtime") {
+    return {
+      title: "mtime free-running advance",
+      missionId,
+      goal: "ADV = TICK AND RUN",
+      place: "Free-running timer advances · Living Device",
+      truth: "Memory-map still places · Living Device",
+      blurb: "Law: mtime — free-running timer advances on Living Device.",
+    };
+  }
+
   return null;
 }
