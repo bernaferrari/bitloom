@@ -691,7 +691,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.iq-f": {"prompt": "IQ full: o que wake ainda libera, por que width ainda multiplica pressao, e como backpressure ainda chega no rename no Dispositivo Vivo?", "hint": "STALL = ALLOC AND FULL · Dispositivo Vivo."},
+  
+  "sf.nmh": {"prompt": "NMH: o que NML ainda emparelha, por que unity-gain ainda limita, e como ruido ainda come margem no Dispositivo Vivo?", "hint": "NMH = VOH AND VIH · Dispositivo Vivo."},
+  "sf.nml": {"prompt": "NML: o que NMH ainda emparelha, por que ground bounce ainda come, e como regioes validas ainda encolhem no Dispositivo Vivo?", "hint": "NML = VIL AND VOL · Dispositivo Vivo."},
+  "sf.restore": {"prompt": "Restore: o que nao-restaurador ainda passa, por que regeneracao ainda precisa de ganho, e como CMOS estatico ainda restaura no Dispositivo Vivo?", "hint": "RAIL = DEG AND GATE · Dispositivo Vivo."},
+  "sf.regen": {"prompt": "Regenerate: o que |gain|>1 ainda significa, por que pontos de unity ainda limitam, e como ruido ainda e rejeitado no Dispositivo Vivo?", "hint": "SHARP = IN AND GAIN · Dispositivo Vivo."},
+  "sf.vth-sw": {"prompt": "Switching threshold: o que VTC ainda molda, por que trip point ainda centra, e como skew ainda desloca no Dispositivo Vivo?", "hint": "SWITCH = VIN AND MID · Dispositivo Vivo."},
+  "sf.vtc": {"prompt": "VTC: o que inclinacao ainda significa ganho, por que rails ainda saturam, e como NM ainda se le nela no Dispositivo Vivo?", "hint": "VOUT = VIN AND INV · Dispositivo Vivo."},
+  "sf.unity": {"prompt": "Unity gain: o que VIH/VIL ainda sentam ali, por que |gain|=1 ainda define, e como NM ainda se mede no Dispositivo Vivo?", "hint": "UG = SLOPE AND NEG1 · Dispositivo Vivo."},
+  "sf.low-sw": {"prompt": "Low swing: o que potencia ainda economiza, por que amplificadores ainda restauram, e como ruido ainda ameaca no Dispositivo Vivo?", "hint": "OK = SWING AND SENSE · Dispositivo Vivo."},"sf.iq-f": {"prompt": "IQ full: o que wake ainda libera, por que width ainda multiplica pressao, e como backpressure ainda chega no rename no Dispositivo Vivo?", "hint": "STALL = ALLOC AND FULL · Dispositivo Vivo."},
   "sf.stq-f": {"prompt": "STQ full: o que commit ainda drena, por que load ainda busca, e como ordem de memoria ainda segura no Dispositivo Vivo?", "hint": "STALL = STORE AND FULL · Dispositivo Vivo."},
   "sf.poison": {"prompt": "Poison: o que misspec ainda marca, por que load ainda envenena, e como recovery ainda renomeia no Dispositivo Vivo?", "hint": "SQUASH = BAD AND USE · Dispositivo Vivo."},
   "sf.disp-w": {"prompt": "Dispatch width: o que rename ainda alimenta, por que IQ ainda absorve, e como frontend ainda freia no Dispositivo Vivo?", "hint": "DISP = READY AND SLOTS · Dispositivo Vivo."},

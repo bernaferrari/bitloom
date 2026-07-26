@@ -892,7 +892,15 @@ const PT: Record<string, string> = {
   "Issue width — ISSUE=READY∧PORTS port-limited issue · Living Device": "Issue width — ISSUE=READY∧PORTS issue limitado por ports · Dispositivo Vivo",
   "Bypass net — FWD=PROD∧CONS result bypasses to consumer · Living Device": "Bypass net — FWD=PROD∧CONS resultado faz bypass ao consumidor · Dispositivo Vivo",
   "Store set — WAIT=PRED∧LOAD predicted dependence waits · Living Device": "Store set — WAIT=PRED∧LOAD dependencia prevista espera · Dispositivo Vivo",
-  "RAS overflow — DROP=PUSH∧FULL full RAS drops push · Living Device": "RAS overflow — DROP=PUSH∧FULL RAS cheia descarta push · Dispositivo Vivo"
+  "RAS overflow — DROP=PUSH∧FULL full RAS drops push · Living Device": "RAS overflow — DROP=PUSH∧FULL RAS cheia descarta push · Dispositivo Vivo",
+  "NMH — NMH=VOH∧VIH high noise margin exists · Living Device": "NMH — NMH=VOH∧VIH margem alta de ruido existe · Dispositivo Vivo",
+  "NML — NML=VIL∧VOL low noise margin exists · Living Device": "NML — NML=VIL∧VOL margem baixa de ruido existe · Dispositivo Vivo",
+  "Restore — RAIL=DEG∧GATE gate restores degraded level · Living Device": "Restore — RAIL=DEG∧GATE gate restaura nivel degradado · Dispositivo Vivo",
+  "Regenerate — SHARP=IN∧GAIN gain regenerates levels · Living Device": "Regenerate — SHARP=IN∧GAIN ganho regenera niveis · Dispositivo Vivo",
+  "Switching threshold — SWITCH=VIN∧MID Vin crosses midpoint · Living Device": "Switching threshold — SWITCH=VIN∧MID Vin cruza ponto medio · Dispositivo Vivo",
+  "VTC — VOUT=VIN∧INV inverter transfer maps Vin · Living Device": "VTC — VOUT=VIN∧INV transferencia do inversor mapeia Vin · Dispositivo Vivo",
+  "Unity gain — UG=SLOPE∧NEG1 unity-gain points bound noise · Living Device": "Unity gain — UG=SLOPE∧NEG1 pontos de unity limitam ruido · Dispositivo Vivo",
+  "Low swing — OK=SWING∧SENSE sensed low swing valid · Living Device": "Low swing — OK=SWING∧SENSE low-swing sensoriado valido · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

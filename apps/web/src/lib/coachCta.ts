@@ -777,6 +777,14 @@ const EN: Record<string, string> = {
   "sf.bypass": "Build result bypass forward · Living Device",
   "sf.stset": "Build store-set dependence wait · Living Device",
   "sf.ras-ov": "Build RAS overflow drop · Living Device",
+  "sf.nmh": "Build high noise margin NMH · Living Device",
+  "sf.nml": "Build low noise margin NML · Living Device",
+  "sf.restore": "Build level restore to rail · Living Device",
+  "sf.regen": "Build gain regenerates levels · Living Device",
+  "sf.vth-sw": "Build switching threshold cross · Living Device",
+  "sf.vtc": "Build voltage transfer curve · Living Device",
+  "sf.unity": "Build unity-gain noise bounds · Living Device",
+  "sf.low-sw": "Build low-swing sensed valid · Living Device",
 
 };
 
@@ -1556,6 +1564,14 @@ const PT: Record<string, string> = {
   "sf.bypass": "Monte forward de bypass de resultado · Dispositivo Vivo",
   "sf.stset": "Monte wait de dependencia store-set · Dispositivo Vivo",
   "sf.ras-ov": "Monte drop de overflow da RAS · Dispositivo Vivo",
+  "sf.nmh": "Monte margem de ruido alta NMH · Dispositivo Vivo",
+  "sf.nml": "Monte margem de ruido baixa NML · Dispositivo Vivo",
+  "sf.restore": "Monte restore de nivel para rail · Dispositivo Vivo",
+  "sf.regen": "Monte ganho regenerando niveis · Dispositivo Vivo",
+  "sf.vth-sw": "Monte cruzamento de switching threshold · Dispositivo Vivo",
+  "sf.vtc": "Monte curva de transferencia VTC · Dispositivo Vivo",
+  "sf.unity": "Monte bounds de unity-gain para ruido · Dispositivo Vivo",
+  "sf.low-sw": "Monte low-swing sensoriado valido · Dispositivo Vivo",
 
 };
 
@@ -2352,6 +2368,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.bypass": "Result bypass forward",
   "sf.stset": "Store-set dependence wait",
   "sf.ras-ov": "RAS overflow drop",
+  "sf.nmh": "High noise margin NMH",
+  "sf.nml": "Low noise margin NML",
+  "sf.restore": "Level restore to rail",
+  "sf.regen": "Gain regenerates levels",
+  "sf.vth-sw": "Switching threshold cross",
+  "sf.vtc": "Voltage transfer curve",
+  "sf.unity": "Unity-gain noise bounds",
+  "sf.low-sw": "Low-swing sensed valid",
 
 };
 
@@ -3131,6 +3155,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.bypass": "Forward de bypass de resultado",
   "sf.stset": "Wait de dependencia store-set",
   "sf.ras-ov": "Drop de overflow da RAS",
+  "sf.nmh": "Margem de ruido alta NMH",
+  "sf.nml": "Margem de ruido baixa NML",
+  "sf.restore": "Restore de nivel para rail",
+  "sf.regen": "Ganho regenerando niveis",
+  "sf.vth-sw": "Cruzamento de switching threshold",
+  "sf.vtc": "Curva de transferencia VTC",
+  "sf.unity": "Bounds de unity-gain para ruido",
+  "sf.low-sw": "Low-swing sensoriado valido",
 
 };
 

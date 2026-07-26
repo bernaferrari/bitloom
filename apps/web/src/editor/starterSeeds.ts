@@ -6447,6 +6447,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "nmh") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VOH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VIH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "NMH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("NMH — NMH=VOH∧VIH high noise margin exists · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "nml") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VIL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VOL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "NML" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("NML — NML=VIL∧VOL low noise margin exists · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "restore") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DEG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "GATE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RAIL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Restore — RAIL=DEG∧GATE gate restores degraded level · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "regen") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "GAIN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SHARP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Regenerate — SHARP=IN∧GAIN gain regenerates levels · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vth-sw") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SWITCH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Switching threshold — SWITCH=VIN∧MID Vin crosses midpoint · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vtc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "INV" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "VOUT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VTC — VOUT=VIN∧INV inverter transfer maps Vin · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "unity") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SLOPE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NEG1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "UG" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Unity gain — UG=SLOPE∧NEG1 unity-gain points bound noise · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "low-sw") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SWING" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SENSE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Low swing — OK=SWING∧SENSE sensed low swing valid · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

@@ -4043,7 +4043,15 @@ const PT: Record<string, string> = {
   "path.leff": "Esforco logico no Dispositivo Vivo: CIN∧COUT. Nomeie topologia moldando G.",
 
   "path.cskew": "Clock skew no Dispositivo Vivo: LAUNCH∧CAPTURE. Nomeie diferenca de borda.",
-  "path.uskew": "Useful skew no Dispositivo Vivo: LATE∧SETUP. Nomeie capture tarde ajudando setup.",
+
+  "path.nmh": "NMH no Dispositivo Vivo: VOH∧VIH. Nomeie margem alta de ruido.",
+  "path.nml": "NML no Dispositivo Vivo: VIL∧VOL. Nomeie margem baixa de ruido.",
+  "path.restore": "Restore no Dispositivo Vivo: DEG∧GATE. Nomeie gate restaurando nivel degradado.",
+  "path.regen": "Regenerate no Dispositivo Vivo: IN∧GAIN. Nomeie ganho afiando niveis.",
+  "path.vth_sw": "Switching threshold no Dispositivo Vivo: VIN∧MID. Nomeie Vin cruzando ponto medio.",
+  "path.vtc": "VTC no Dispositivo Vivo: VIN∧INV. Nomeie inversor mapeando Vin para Vout.",
+  "path.unity": "Unity gain no Dispositivo Vivo: SLOPE∧NEG1. Nomeie slope -1 limitando margens de ruido.",
+  "path.low_sw": "Low swing no Dispositivo Vivo: SWING∧SENSE. Nomeie swing reduzido sensoriado valido.",  "path.uskew": "Useful skew no Dispositivo Vivo: LATE∧SETUP. Nomeie capture tarde ajudando setup.",
   "path.borrow": "Time borrow no Dispositivo Vivo: TRANSP∧SLACK. Nomeie latch emprestando tempo.",
   "path.platch": "Pulse latch no Dispositivo Vivo: PULSE∧D. Nomeie latch pulsado amostrando.",
   "path.scen": "Scan enable no Dispositivo Vivo: SE∧CLK. Nomeie shift de scan armado.",

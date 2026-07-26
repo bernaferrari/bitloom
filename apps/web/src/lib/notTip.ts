@@ -7786,5 +7786,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.nmh") {
+    return {
+      title: "High noise margin NMH",
+      missionId,
+      goal: "NMH = VOH AND VIH",
+      place: "VOH and VIH define high noise margin · Living Device",
+      truth: "Noise still eats margin · Living Device",
+      blurb: "Law: NMH — VOH and VIH define high noise margin on Living Device.",
+    };
+  }
+  if (missionId === "sf.nml") {
+    return {
+      title: "Low noise margin NML",
+      missionId,
+      goal: "NML = VIL AND VOL",
+      place: "VIL and VOL define low noise margin · Living Device",
+      truth: "Ground bounce still eats · Living Device",
+      blurb: "Law: NML — VIL and VOL define low noise margin on Living Device.",
+    };
+  }
+  if (missionId === "sf.restore") {
+    return {
+      title: "Level restore to rail",
+      missionId,
+      goal: "RAIL = DEG AND GATE",
+      place: "Gate restores a degraded level to the rail · Living Device",
+      truth: "Nonrestoring still passes · Living Device",
+      blurb: "Law: Restore — gate restores a degraded level to the rail on Living Device.",
+    };
+  }
+  if (missionId === "sf.regen") {
+    return {
+      title: "Gain regenerates levels",
+      missionId,
+      goal: "SHARP = IN AND GAIN",
+      place: "High gain sharpens levels · Living Device",
+      truth: "Unity points still bound · Living Device",
+      blurb: "Law: Regenerate — high gain sharpens levels on Living Device.",
+    };
+  }
+  if (missionId === "sf.vth-sw") {
+    return {
+      title: "Switching threshold cross",
+      missionId,
+      goal: "SWITCH = VIN AND MID",
+      place: "Vin crosses midpoint · Living Device",
+      truth: "VTC still shapes · Living Device",
+      blurb: "Law: Switching threshold — Vin crosses midpoint on Living Device.",
+    };
+  }
+  if (missionId === "sf.vtc") {
+    return {
+      title: "Voltage transfer curve",
+      missionId,
+      goal: "VOUT = VIN AND INV",
+      place: "Inverter maps Vin to Vout · Living Device",
+      truth: "Steepness still means gain · Living Device",
+      blurb: "Law: VTC — inverter maps Vin to Vout on Living Device.",
+    };
+  }
+  if (missionId === "sf.unity") {
+    return {
+      title: "Unity-gain noise bounds",
+      missionId,
+      goal: "UG = SLOPE AND NEG1",
+      place: "Slope -1 bounds noise margins · Living Device",
+      truth: "VIH/VIL still sit there · Living Device",
+      blurb: "Law: Unity gain — slope -1 bounds noise margins on Living Device.",
+    };
+  }
+  if (missionId === "sf.low-sw") {
+    return {
+      title: "Low-swing sensed valid",
+      missionId,
+      goal: "OK = SWING AND SENSE",
+      place: "Sensed reduced swing stays valid · Living Device",
+      truth: "Amplifiers still restore · Living Device",
+      blurb: "Law: Low swing — sensed reduced swing stays valid on Living Device.",
+    };
+  }
+
   return null;
 }

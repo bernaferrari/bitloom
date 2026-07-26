@@ -1343,6 +1343,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.stset":
     case "sf.ras-ov":
       return ["path_walker", "both_agree"];
+
+    case "sf.nmh":
+    case "sf.nml":
+    case "sf.restore":
+    case "sf.regen":
+    case "sf.vth-sw":
+    case "sf.vtc":
+    case "sf.unity":
+    case "sf.low-sw":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

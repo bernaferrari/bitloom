@@ -2582,7 +2582,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.iq-f": {
+  
+  "sf.nmh": {
+    title: "Margem de ruido alta NMH",
+    goal: "NMH = VOH AND VIH",
+    place: "VOH e VIH definem margem alta de ruido · Dispositivo Vivo",
+    truth: "Ruido ainda come margem · Dispositivo Vivo",
+    blurb: "Lei: NMH — VOH e VIH definem margem alta de ruido no Dispositivo Vivo.",
+  },
+  "sf.nml": {
+    title: "Margem de ruido baixa NML",
+    goal: "NML = VIL AND VOL",
+    place: "VIL e VOL definem margem baixa de ruido · Dispositivo Vivo",
+    truth: "Ground bounce ainda come · Dispositivo Vivo",
+    blurb: "Lei: NML — VIL e VOL definem margem baixa de ruido no Dispositivo Vivo.",
+  },
+  "sf.restore": {
+    title: "Restore de nivel para rail",
+    goal: "RAIL = DEG AND GATE",
+    place: "Gate restaura nivel degradado para o rail · Dispositivo Vivo",
+    truth: "Nao-restaurador ainda passa · Dispositivo Vivo",
+    blurb: "Lei: restore — gate restaura nivel degradado para o rail no Dispositivo Vivo.",
+  },
+  "sf.regen": {
+    title: "Ganho regenerando niveis",
+    goal: "SHARP = IN AND GAIN",
+    place: "Alto ganho afia niveis · Dispositivo Vivo",
+    truth: "Pontos de unity ainda limitam · Dispositivo Vivo",
+    blurb: "Lei: regenerate — alto ganho afia niveis no Dispositivo Vivo.",
+  },
+  "sf.vth-sw": {
+    title: "Cruzamento de switching threshold",
+    goal: "SWITCH = VIN AND MID",
+    place: "Vin cruza o ponto medio · Dispositivo Vivo",
+    truth: "VTC ainda molda · Dispositivo Vivo",
+    blurb: "Lei: switching threshold — Vin cruza o ponto medio no Dispositivo Vivo.",
+  },
+  "sf.vtc": {
+    title: "Curva de transferencia VTC",
+    goal: "VOUT = VIN AND INV",
+    place: "Inversor mapeia Vin para Vout · Dispositivo Vivo",
+    truth: "Inclinação ainda significa ganho · Dispositivo Vivo",
+    blurb: "Lei: VTC — inversor mapeia Vin para Vout no Dispositivo Vivo.",
+  },
+  "sf.unity": {
+    title: "Bounds de unity-gain para ruido",
+    goal: "UG = SLOPE AND NEG1",
+    place: "Slope -1 limita margens de ruido · Dispositivo Vivo",
+    truth: "VIH/VIL ainda sentam ali · Dispositivo Vivo",
+    blurb: "Lei: unity gain — slope -1 limita margens de ruido no Dispositivo Vivo.",
+  },
+  "sf.low-sw": {
+    title: "Low-swing sensoriado valido",
+    goal: "OK = SWING AND SENSE",
+    place: "Swing reduzido sensoriado permanece valido · Dispositivo Vivo",
+    truth: "Amplificadores ainda restauram · Dispositivo Vivo",
+    blurb: "Lei: low swing — swing reduzido sensoriado permanece valido no Dispositivo Vivo.",
+  },
+"sf.iq-f": {
     title: "Stall de IQ cheia",
     goal: "STALL = ALLOC AND FULL",
     place: "Allocate contra IQ cheia estola · Dispositivo Vivo",
