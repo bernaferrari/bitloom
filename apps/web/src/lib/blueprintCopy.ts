@@ -736,7 +736,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.dmorg2": {"prompt": "De Morgan: o que bubble ainda empurra, por que NAND ainda dualiza, e como push ainda flipa ops no Dispositivo Vivo?", "hint": "Y = A_N OR B_N · Dispositivo Vivo."},
+  
+  "sf.sat2": {"prompt": "Saturate: o que wrap ainda difere, por que DSP ainda clipa, e como flag ainda arma no Dispositivo Vivo?", "hint": "SAT = OVF AND SIGN · Dispositivo Vivo."},
+  "sf.cmp2": {"prompt": "Compare: o que subtract ainda assina, por que EQ ainda limpa, e como chain ainda alarga no Dispositivo Vivo?", "hint": "GT = A_GT AND EN · Dispositivo Vivo."},
+  "sf.eq2": {"prompt": "Equality: o que XOR ainda zera, por que wide ainda faz AND, e como branch ainda usa no Dispositivo Vivo?", "hint": "EQ = A XNOR B · Dispositivo Vivo."},
+  "sf.neq2": {"prompt": "Inequality: o que any-bit ainda faz OR, por que EQ ainda complementa, e como hazard ainda dispara no Dispositivo Vivo?", "hint": "NE = A XOR B · Dispositivo Vivo."},
+  "sf.min2": {"prompt": "Min: o que mux ainda dirige, por que signed ainda difere, e como tree ainda reduz no Dispositivo Vivo?", "hint": "MIN = A_LT AND SEL · Dispositivo Vivo."},
+  "sf.max2": {"prompt": "Max: o que dual ainda espelha min, por que clamp ainda usa, e como sort ainda troca no Dispositivo Vivo?", "hint": "MAX = A_GT AND SEL · Dispositivo Vivo."},
+  "sf.clz2": {"prompt": "CLZ: o que priority ainda varre, por que normalize ainda shift, e como float ainda usa no Dispositivo Vivo?", "hint": "CLZ = MSB0 AND EN · Dispositivo Vivo."},
+  "sf.rev2": {"prompt": "Reverse: o que FFT ainda precisa, por que wire ainda cruza, e como barrel ainda ajuda no Dispositivo Vivo?", "hint": "REV = IN AND EN · Dispositivo Vivo."},"sf.dmorg2": {"prompt": "De Morgan: o que bubble ainda empurra, por que NAND ainda dualiza, e como push ainda flipa ops no Dispositivo Vivo?", "hint": "Y = A_N OR B_N · Dispositivo Vivo."},
   "sf.absorp2": {"prompt": "Absorption: o que cover ainda cai, por que prime ainda guarda, e como consensus ainda difere no Dispositivo Vivo?", "hint": "Y follows A · Dispositivo Vivo."},
   "sf.idem2": {"prompt": "Idempotent: o que duplicate ainda some, por que OR ainda casa, e como cover ainda afina no Dispositivo Vivo?", "hint": "Y = A AND A2 · Dispositivo Vivo."},
   "sf.ident2": {"prompt": "Identity: o que 1 ainda passa, por que 0 ainda mata, e como buffer ainda equals no Dispositivo Vivo?", "hint": "Y = A AND ONE · Dispositivo Vivo."},

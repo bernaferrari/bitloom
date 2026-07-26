@@ -1252,7 +1252,15 @@ const PT: Record<string, string> = {
   "Annihilator — Y=A∧ZERO A∧0 equals 0 · Living Device": "Annihilator — Y=A∧ZERO A∧0 equals 0 · Dispositivo Vivo",
   "Distributive — Y=A∧B factor form shares A · Living Device": "Distributive — Y=A∧B forma fator compartilha A · Dispositivo Vivo",
   "Complement — ONE=A∨A_N A∨A' equals 1 · Living Device": "Complement — ONE=A∨A_N A∨A' equals 1 · Dispositivo Vivo",
-  "XOR identity — Y=A⊕ZERO A⊕0 equals A · Living Device": "XOR identity — Y=A⊕ZERO A⊕0 equals A · Dispositivo Vivo"
+  "XOR identity — Y=A⊕ZERO A⊕0 equals A · Living Device": "XOR identity — Y=A⊕ZERO A⊕0 equals A · Dispositivo Vivo",
+  "Saturate clip — SAT=OVF∧SIGN overflow clips to rail · Living Device": "Saturate clip — SAT=OVF∧SIGN overflow clipa no rail · Dispositivo Vivo",
+  "Compare GT — GT=A_GT∧EN enabled greater-than asserts · Living Device": "Compare GT — GT=A_GT∧EN greater-than enabled afirma · Dispositivo Vivo",
+  "Equality — EQ=A⊙B equal bits match · Living Device": "Equality — EQ=A⊙B bits iguais casam · Dispositivo Vivo",
+  "Inequality — NE=A⊕B unequal bits differ · Living Device": "Inequality — NE=A⊕B bits desiguais diferem · Dispositivo Vivo",
+  "Min select — MIN=A_LT∧SEL less-than picks min path · Living Device": "Min select — MIN=A_LT∧SEL less-than escolhe caminho min · Dispositivo Vivo",
+  "Max select — MAX=A_GT∧SEL greater-than picks max path · Living Device": "Max select — MAX=A_GT∧SEL greater-than escolhe caminho max · Dispositivo Vivo",
+  "Count leading zeros — CLZ=MSB0∧EN leading-zero count arms · Living Device": "Count leading zeros — CLZ=MSB0∧EN count leading-zero arma · Dispositivo Vivo",
+  "Bit reverse — REV=IN∧EN enabled reverse mirrors bits · Living Device": "Bit reverse — REV=IN∧EN reverse enabled espelha bits · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

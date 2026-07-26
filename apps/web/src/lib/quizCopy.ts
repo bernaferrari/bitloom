@@ -4086,6 +4086,14 @@ const PT: Record<string, string> = {
 
   "path.ha": "Half adder no Dispositivo Vivo: A⊕B. Nomeie bit de soma de A e B.",
 
+  "path.sat2": "Saturate no Dispositivo Vivo: OVF∧SIGN. Nomeie overflow clipando no rail.",
+  "path.cmp2": "Compare no Dispositivo Vivo: A_GT∧EN. Nomeie greater-than enabled afirmando.",
+  "path.eq2": "Equality no Dispositivo Vivo: A⊙B. Nomeie bits iguais casando.",
+  "path.neq2": "Inequality no Dispositivo Vivo: A⊕B. Nomeie bits desiguais diferindo.",
+  "path.min2": "Min no Dispositivo Vivo: A_LT∧SEL. Nomeie less-than escolhendo caminho min.",
+  "path.max2": "Max no Dispositivo Vivo: A_GT∧SEL. Nomeie greater-than escolhendo caminho max.",
+  "path.clz2": "CLZ no Dispositivo Vivo: MSB0∧EN. Nomeie count leading-zero armando.",
+  "path.rev2": "Reverse no Dispositivo Vivo: IN∧EN. Nomeie reverse enabled espelhando bits.",
   "path.lsq": "LSQ no Dispositivo Vivo: LD∧SLOT. Nomeie load entrando em slot livre da LSQ.",
 
   "path.bne2": "BNE no Dispositivo Vivo: EQ_N∧EN. Nomeie branch not-equal disparando.",

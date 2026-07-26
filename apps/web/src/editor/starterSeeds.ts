@@ -10823,6 +10823,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "sat2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OVF" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SIGN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SAT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Saturate clip — SAT=OVF∧SIGN overflow clips to rail · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cmp2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A_GT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Compare GT — GT=A_GT∧EN enabled greater-than asserts · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "eq2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Equality — EQ=A⊙B equal bits match · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XNOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "neq2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "NE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Inequality — NE=A⊕B unequal bits differ · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "min2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A_LT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SEL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MIN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Min select — MIN=A_LT∧SEL less-than picks min path · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "max2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A_GT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SEL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MAX" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Max select — MAX=A_GT∧SEL greater-than picks max path · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "clz2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MSB0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CLZ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Count leading zeros — CLZ=MSB0∧EN leading-zero count arms · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rev2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "REV" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Bit reverse — REV=IN∧EN enabled reverse mirrors bits · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

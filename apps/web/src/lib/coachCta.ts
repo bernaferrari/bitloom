@@ -1137,6 +1137,14 @@ const EN: Record<string, string> = {
   "sf.dist2": "Build distributive factor · Living Device",
   "sf.compl2": "Build complement to one · Living Device",
   "sf.xorid2": "Build XOR identity zero · Living Device",
+  "sf.sat2": "Build overflow saturate clip · Living Device",
+  "sf.cmp2": "Build enabled greater-than · Living Device",
+  "sf.eq2": "Build bitwise equality · Living Device",
+  "sf.neq2": "Build bitwise inequality · Living Device",
+  "sf.min2": "Build min path select · Living Device",
+  "sf.max2": "Build max path select · Living Device",
+  "sf.clz2": "Build leading-zero count arm · Living Device",
+  "sf.rev2": "Build bit-reverse enable · Living Device",
 
 };
 
@@ -2276,6 +2284,14 @@ const PT: Record<string, string> = {
   "sf.dist2": "Monte fator distributivo · Dispositivo Vivo",
   "sf.compl2": "Monte complemento para one · Dispositivo Vivo",
   "sf.xorid2": "Monte identity XOR zero · Dispositivo Vivo",
+  "sf.sat2": "Monte clip de saturar overflow · Dispositivo Vivo",
+  "sf.cmp2": "Monte greater-than enabled · Dispositivo Vivo",
+  "sf.eq2": "Monte equality bitwise · Dispositivo Vivo",
+  "sf.neq2": "Monte inequality bitwise · Dispositivo Vivo",
+  "sf.min2": "Monte select de path min · Dispositivo Vivo",
+  "sf.max2": "Monte select de path max · Dispositivo Vivo",
+  "sf.clz2": "Monte arm de count leading-zero · Dispositivo Vivo",
+  "sf.rev2": "Monte enable de bit-reverse · Dispositivo Vivo",
 
 };
 
@@ -3432,6 +3448,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.dist2": "Distributive factor",
   "sf.compl2": "Complement to one",
   "sf.xorid2": "XOR identity zero",
+  "sf.sat2": "Overflow saturate clip",
+  "sf.cmp2": "Enabled greater-than",
+  "sf.eq2": "Bitwise equality",
+  "sf.neq2": "Bitwise inequality",
+  "sf.min2": "Min path select",
+  "sf.max2": "Max path select",
+  "sf.clz2": "Leading-zero count arm",
+  "sf.rev2": "Bit-reverse enable",
 
 };
 
@@ -4571,6 +4595,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.dist2": "Fator distributivo",
   "sf.compl2": "Complemento para one",
   "sf.xorid2": "Identity XOR zero",
+  "sf.sat2": "Clip de saturar overflow",
+  "sf.cmp2": "Greater-than enabled",
+  "sf.eq2": "Equality bitwise",
+  "sf.neq2": "Inequality bitwise",
+  "sf.min2": "Select de path min",
+  "sf.max2": "Select de path max",
+  "sf.clz2": "Arm de count leading-zero",
+  "sf.rev2": "Enable de bit-reverse",
 
 };
 

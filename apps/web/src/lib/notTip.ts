@@ -11431,5 +11431,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.sat2") {
+    return {
+      title: "Overflow saturate clip",
+      missionId,
+      goal: "SAT = OVF AND SIGN",
+      place: "Overflow clips to rail · Living Device",
+      truth: "Wrap still differs · Living Device",
+      blurb: "Law: Saturate clip — overflow clips to rail on Living Device.",
+    };
+  }
+  if (missionId === "sf.cmp2") {
+    return {
+      title: "Enabled greater-than",
+      missionId,
+      goal: "GT = A_GT AND EN",
+      place: "Enabled greater-than asserts · Living Device",
+      truth: "Subtract still signs · Living Device",
+      blurb: "Law: Compare GT — enabled greater-than asserts on Living Device.",
+    };
+  }
+  if (missionId === "sf.eq2") {
+    return {
+      title: "Bitwise equality",
+      missionId,
+      goal: "EQ = A XNOR B",
+      place: "Equal bits match · Living Device",
+      truth: "XOR still zeros · Living Device",
+      blurb: "Law: Equality — equal bits match on Living Device.",
+    };
+  }
+  if (missionId === "sf.neq2") {
+    return {
+      title: "Bitwise inequality",
+      missionId,
+      goal: "NE = A XOR B",
+      place: "Unequal bits differ · Living Device",
+      truth: "Any-bit still ORs · Living Device",
+      blurb: "Law: Inequality — unequal bits differ on Living Device.",
+    };
+  }
+  if (missionId === "sf.min2") {
+    return {
+      title: "Min path select",
+      missionId,
+      goal: "MIN = A_LT AND SEL",
+      place: "Less-than picks min path · Living Device",
+      truth: "Mux still steers · Living Device",
+      blurb: "Law: Min select — less-than picks min path on Living Device.",
+    };
+  }
+  if (missionId === "sf.max2") {
+    return {
+      title: "Max path select",
+      missionId,
+      goal: "MAX = A_GT AND SEL",
+      place: "Greater-than picks max path · Living Device",
+      truth: "Dual still mirrors min · Living Device",
+      blurb: "Law: Max select — greater-than picks max path on Living Device.",
+    };
+  }
+  if (missionId === "sf.clz2") {
+    return {
+      title: "Leading-zero count arm",
+      missionId,
+      goal: "CLZ = MSB0 AND EN",
+      place: "Leading-zero count arms · Living Device",
+      truth: "Priority still scans · Living Device",
+      blurb: "Law: Count leading zeros — leading-zero count arms on Living Device.",
+    };
+  }
+  if (missionId === "sf.rev2") {
+    return {
+      title: "Bit-reverse enable",
+      missionId,
+      goal: "REV = IN AND EN",
+      place: "Enabled reverse mirrors bits · Living Device",
+      truth: "FFT still needs · Living Device",
+      blurb: "Law: Bit reverse — enabled reverse mirrors bits on Living Device.",
+    };
+  }
+
   return null;
 }

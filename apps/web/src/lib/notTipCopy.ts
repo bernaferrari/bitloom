@@ -2627,7 +2627,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.dmorg2": {
+  
+  "sf.sat2": {
+    title: "Clip de saturar overflow",
+    goal: "SAT = OVF AND SIGN",
+    place: "Overflow clipa no rail · Dispositivo Vivo",
+    truth: "Wrap ainda difere · Dispositivo Vivo",
+    blurb: "Lei: Saturate clip — overflow clipa no rail no Dispositivo Vivo.",
+  },
+  "sf.cmp2": {
+    title: "Greater-than enabled",
+    goal: "GT = A_GT AND EN",
+    place: "Greater-than enabled afirma · Dispositivo Vivo",
+    truth: "Subtract ainda assina · Dispositivo Vivo",
+    blurb: "Lei: Compare GT — greater-than enabled afirma no Dispositivo Vivo.",
+  },
+  "sf.eq2": {
+    title: "Equality bitwise",
+    goal: "EQ = A XNOR B",
+    place: "Bits iguais casam · Dispositivo Vivo",
+    truth: "XOR ainda zera · Dispositivo Vivo",
+    blurb: "Lei: Equality — bits iguais casam no Dispositivo Vivo.",
+  },
+  "sf.neq2": {
+    title: "Inequality bitwise",
+    goal: "NE = A XOR B",
+    place: "Bits desiguais diferem · Dispositivo Vivo",
+    truth: "Any-bit ainda faz OR · Dispositivo Vivo",
+    blurb: "Lei: Inequality — bits desiguais diferem no Dispositivo Vivo.",
+  },
+  "sf.min2": {
+    title: "Select de path min",
+    goal: "MIN = A_LT AND SEL",
+    place: "Less-than escolhe path min · Dispositivo Vivo",
+    truth: "Mux ainda dirige · Dispositivo Vivo",
+    blurb: "Lei: Min select — less-than escolhe path min no Dispositivo Vivo.",
+  },
+  "sf.max2": {
+    title: "Select de path max",
+    goal: "MAX = A_GT AND SEL",
+    place: "Greater-than escolhe path max · Dispositivo Vivo",
+    truth: "Dual ainda espelha min · Dispositivo Vivo",
+    blurb: "Lei: Max select — greater-than escolhe path max no Dispositivo Vivo.",
+  },
+  "sf.clz2": {
+    title: "Arm de count leading-zero",
+    goal: "CLZ = MSB0 AND EN",
+    place: "Count leading-zero arma · Dispositivo Vivo",
+    truth: "Priority ainda varre · Dispositivo Vivo",
+    blurb: "Lei: Count leading zeros — count leading-zero arma no Dispositivo Vivo.",
+  },
+  "sf.rev2": {
+    title: "Enable de bit-reverse",
+    goal: "REV = IN AND EN",
+    place: "Reverse enabled espelha bits · Dispositivo Vivo",
+    truth: "FFT ainda precisa · Dispositivo Vivo",
+    blurb: "Lei: Bit reverse — reverse enabled espelha bits no Dispositivo Vivo.",
+  },
+"sf.dmorg2": {
     title: "Dual NAND De Morgan",
     goal: "Y = A_N OR B_N",
     place: "NOT(A∧B) equals A'∨B' · Dispositivo Vivo",
