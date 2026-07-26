@@ -1153,6 +1153,14 @@ const EN: Record<string, string> = {
   "sf.fan3": "Build fanout load budget · Living Device",
   "sf.tau2": "Build RC delay product · Living Device",
   "sf.slew2": "Build edge slew budget · Living Device",
+  "sf.age3": "Build oldest-ready issue pick · Living Device",
+  "sf.wake3": "Build tag broadcast wake · Living Device",
+  "sf.rob3": "Build ROB head exception · Living Device",
+  "sf.iq3": "Build IQ oldest-ready select · Living Device",
+  "sf.fwd3": "Build matching result forward · Living Device",
+  "sf.stall3": "Build load-use interlock · Living Device",
+  "sf.flush3": "Build wrong-path branch flush · Living Device",
+  "sf.pred3": "Build history-bias predict · Living Device",
 
 };
 
@@ -2308,6 +2316,14 @@ const PT: Record<string, string> = {
   "sf.fan3": "Monte orcamento de fanout · Dispositivo Vivo",
   "sf.tau2": "Monte produto de delay RC · Dispositivo Vivo",
   "sf.slew2": "Monte orcamento de slew de edge · Dispositivo Vivo",
+  "sf.age3": "Monte pick de issue oldest-ready · Dispositivo Vivo",
+  "sf.wake3": "Monte wake de broadcast de tag · Dispositivo Vivo",
+  "sf.rob3": "Monte exception de head do ROB · Dispositivo Vivo",
+  "sf.iq3": "Monte select oldest-ready da IQ · Dispositivo Vivo",
+  "sf.fwd3": "Monte forward de result casado · Dispositivo Vivo",
+  "sf.stall3": "Monte interlock load-use · Dispositivo Vivo",
+  "sf.flush3": "Monte flush de branch wrong-path · Dispositivo Vivo",
+  "sf.pred3": "Monte predict history-bias · Dispositivo Vivo",
 
 };
 
@@ -3480,6 +3496,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.fan3": "Fanout load budget",
   "sf.tau2": "RC delay product",
   "sf.slew2": "Edge slew budget",
+  "sf.age3": "Oldest-ready issue pick",
+  "sf.wake3": "Tag broadcast wake",
+  "sf.rob3": "ROB head exception",
+  "sf.iq3": "IQ oldest-ready select",
+  "sf.fwd3": "Matching result forward",
+  "sf.stall3": "Load-use interlock",
+  "sf.flush3": "Wrong-path branch flush",
+  "sf.pred3": "History-bias predict",
 
 };
 
@@ -4635,6 +4659,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.fan3": "Orcamento de fanout",
   "sf.tau2": "Produto de delay RC",
   "sf.slew2": "Orcamento de slew de edge",
+  "sf.age3": "Pick de issue oldest-ready",
+  "sf.wake3": "Wake de broadcast de tag",
+  "sf.rob3": "Exception de head do ROB",
+  "sf.iq3": "Select oldest-ready da IQ",
+  "sf.fwd3": "Forward de result casado",
+  "sf.stall3": "Interlock load-use",
+  "sf.flush3": "Flush de branch wrong-path",
+  "sf.pred3": "Predict history-bias",
 
 };
 

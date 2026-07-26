@@ -2629,7 +2629,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.nm2": {
+  
+  "sf.age3": {
+    title: "Pick de issue oldest-ready",
+    goal: "PICK = OLD AND RDY",
+    place: "Oldest ready vence issue · Dispositivo Vivo",
+    truth: "Matrix ainda compara · Dispositivo Vivo",
+    blurb: "Lei: Age order pick — oldest ready vence issue no Dispositivo Vivo.",
+  },
+  "sf.wake3": {
+    title: "Wake de broadcast de tag",
+    goal: "WAKE = TAG AND BROAD",
+    place: "Broadcast de tag acorda match · Dispositivo Vivo",
+    truth: "CAM ainda casa · Dispositivo Vivo",
+    blurb: "Lei: Wake broadcast — broadcast de tag acorda match no Dispositivo Vivo.",
+  },
+  "sf.rob3": {
+    title: "Exception de head do ROB",
+    goal: "TRAP = HEAD AND EXC",
+    place: "Exception no head toma trap · Dispositivo Vivo",
+    truth: "Younger ainda faz squash · Dispositivo Vivo",
+    blurb: "Lei: ROB exception — exception no head toma trap no Dispositivo Vivo.",
+  },
+  "sf.iq3": {
+    title: "Select oldest-ready da IQ",
+    goal: "SEL = RDY AND OLD",
+    place: "Oldest ready sai da IQ · Dispositivo Vivo",
+    truth: "Port ainda liga · Dispositivo Vivo",
+    blurb: "Lei: IQ select — oldest ready sai da IQ no Dispositivo Vivo.",
+  },
+  "sf.fwd3": {
+    title: "Forward de result casado",
+    goal: "FWD = MATCH AND VALID",
+    place: "Result valid casado faz forward · Dispositivo Vivo",
+    truth: "Priority ainda escolhe stage · Dispositivo Vivo",
+    blurb: "Lei: Forward mux — result valid casado faz forward no Dispositivo Vivo.",
+  },
+  "sf.stall3": {
+    title: "Interlock load-use",
+    goal: "STALL = LOAD AND USE",
+    place: "Load-use forca stall · Dispositivo Vivo",
+    truth: "Bubble ainda insere · Dispositivo Vivo",
+    blurb: "Lei: Load-use stall — load-use forca stall no Dispositivo Vivo.",
+  },
+  "sf.flush3": {
+    title: "Flush de branch wrong-path",
+    goal: "FLUSH = TAKE AND WRONG",
+    place: "Take wrong-path faz flush · Dispositivo Vivo",
+    truth: "Redirect ainda busca · Dispositivo Vivo",
+    blurb: "Lei: Branch flush — take wrong-path faz flush no Dispositivo Vivo.",
+  },
+  "sf.pred3": {
+    title: "Predict history-bias",
+    goal: "TAKE = HIST AND BIAS",
+    place: "History e bias predizem take · Dispositivo Vivo",
+    truth: "BTB ainda fornece target · Dispositivo Vivo",
+    blurb: "Lei: Branch predict — history e bias predizem take no Dispositivo Vivo.",
+  },
+"sf.nm2": {
     title: "Margem de ruido high",
     goal: "NMH = VOH AND VIH",
     place: "Rail high limpa VIH · Dispositivo Vivo",

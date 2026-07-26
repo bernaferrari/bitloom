@@ -4138,6 +4138,10 @@ const PT: Record<string, string> = {
 
   "path.wake2": "Wake no Dispositivo Vivo: RDY∧MATCH. Nomeie tag ready acordando dependentes.",
 
+  "path.age3": "Age pick no Dispositivo Vivo: OLD∧RDY. Nomeie oldest ready vencendo issue.",
+  "path.stall3": "Load-use no Dispositivo Vivo: LOAD∧USE. Nomeie load-use forcando stall.",
+  "path.moore4": "Moore no Dispositivo Vivo: STATE∧OUT. Nomeie saida seguindo so o estado.",
+  "path.mealy4": "Mealy no Dispositivo Vivo: IN∧STATE. Nomeie saida dependendo de entrada e estado.",
   "path.bge2": "BGE no Dispositivo Vivo: GE∧EN. Nomeie branch greater-or-equal disparando.",
   "path.bltu2": "BLTU no Dispositivo Vivo: LTU∧EN. Nomeie branch unsigned less-than disparando.",
   "path.slti2": "SLTI no Dispositivo Vivo: LT∧IMM. Nomeie compare-immediate setando bit.",

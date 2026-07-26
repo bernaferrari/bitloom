@@ -11017,6 +11017,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "age3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OLD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RDY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PICK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Age order pick — PICK=OLD∧RDY oldest ready wins issue · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wake3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TAG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BROAD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Wake broadcast — WAKE=TAG∧BROAD tag broadcast wakes match · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rob3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HEAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EXC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TRAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ROB exception — TRAP=HEAD∧EXC head exception takes trap · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "iq3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RDY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OLD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SEL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("IQ select — SEL=RDY∧OLD ready oldest leaves IQ · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fwd3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MATCH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FWD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Forward mux — FWD=MATCH∧VALID matching valid result forwards · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stall3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LOAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "USE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Load-use stall — STALL=LOAD∧USE load-use forces stall · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "flush3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TAKE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WRONG" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FLUSH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Branch flush — FLUSH=TAKE∧WRONG mispredict take flushes · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pred3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HIST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BIAS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Branch predict — TAKE=HIST∧BIAS history and bias predict take · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

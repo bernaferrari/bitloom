@@ -1268,7 +1268,15 @@ const PT: Record<string, string> = {
   "VOH under load — VOH=OUT∧LOAD high out holds under load · Living Device": "VOH under load — VOH=OUT∧LOAD out high segura sob carga · Dispositivo Vivo",
   "Fanout budget — OK=DRV∧N drive meets N loads · Living Device": "Fanout budget — OK=DRV∧N drive atende N cargas · Dispositivo Vivo",
   "RC delay tau — TAU=R∧C resistance and cap set tau · Living Device": "RC delay tau — TAU=R∧C R e C definem tau · Dispositivo Vivo",
-  "Slew rate OK — OK=EDGE∧FAST edge meets slew budget · Living Device": "Slew rate OK — OK=EDGE∧FAST edge atende orcamento de slew · Dispositivo Vivo"
+  "Slew rate OK — OK=EDGE∧FAST edge meets slew budget · Living Device": "Slew rate OK — OK=EDGE∧FAST edge atende orcamento de slew · Dispositivo Vivo",
+  "Age order pick — PICK=OLD∧RDY oldest ready wins issue · Living Device": "Age order pick — PICK=OLD∧RDY oldest ready vence issue · Dispositivo Vivo",
+  "Wake broadcast — WAKE=TAG∧BROAD tag broadcast wakes match · Living Device": "Wake broadcast — WAKE=TAG∧BROAD broadcast de tag acorda match · Dispositivo Vivo",
+  "ROB exception — TRAP=HEAD∧EXC head exception takes trap · Living Device": "ROB exception — TRAP=HEAD∧EXC exception no head toma trap · Dispositivo Vivo",
+  "IQ select — SEL=RDY∧OLD ready oldest leaves IQ · Living Device": "IQ select — SEL=RDY∧OLD oldest ready sai da IQ · Dispositivo Vivo",
+  "Forward mux — FWD=MATCH∧VALID matching valid result forwards · Living Device": "Forward mux — FWD=MATCH∧VALID result valid casado faz forward · Dispositivo Vivo",
+  "Load-use stall — STALL=LOAD∧USE load-use forces stall · Living Device": "Load-use stall — STALL=LOAD∧USE load-use forca stall · Dispositivo Vivo",
+  "Branch flush — FLUSH=TAKE∧WRONG mispredict take flushes · Living Device": "Branch flush — FLUSH=TAKE∧WRONG take de mispredict faz flush · Dispositivo Vivo",
+  "Branch predict — TAKE=HIST∧BIAS history and bias predict take · Living Device": "Branch predict — TAKE=HIST∧BIAS history e bias predizem take · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

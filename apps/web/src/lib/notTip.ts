@@ -11593,5 +11593,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.age3") {
+    return {
+      title: "Oldest-ready issue pick",
+      missionId,
+      goal: "PICK = OLD AND RDY",
+      place: "Oldest ready wins issue · Living Device",
+      truth: "Matrix still compares · Living Device",
+      blurb: "Law: Age order pick — oldest ready wins issue on Living Device.",
+    };
+  }
+  if (missionId === "sf.wake3") {
+    return {
+      title: "Tag broadcast wake",
+      missionId,
+      goal: "WAKE = TAG AND BROAD",
+      place: "Tag broadcast wakes match · Living Device",
+      truth: "CAM still matches · Living Device",
+      blurb: "Law: Wake broadcast — tag broadcast wakes match on Living Device.",
+    };
+  }
+  if (missionId === "sf.rob3") {
+    return {
+      title: "ROB head exception",
+      missionId,
+      goal: "TRAP = HEAD AND EXC",
+      place: "Head exception takes trap · Living Device",
+      truth: "Younger still squashes · Living Device",
+      blurb: "Law: ROB exception — head exception takes trap on Living Device.",
+    };
+  }
+  if (missionId === "sf.iq3") {
+    return {
+      title: "IQ oldest-ready select",
+      missionId,
+      goal: "SEL = RDY AND OLD",
+      place: "Ready oldest leaves IQ · Living Device",
+      truth: "Port still binds · Living Device",
+      blurb: "Law: IQ select — ready oldest leaves IQ on Living Device.",
+    };
+  }
+  if (missionId === "sf.fwd3") {
+    return {
+      title: "Matching result forward",
+      missionId,
+      goal: "FWD = MATCH AND VALID",
+      place: "Matching valid result forwards · Living Device",
+      truth: "Priority still picks stage · Living Device",
+      blurb: "Law: Forward mux — matching valid result forwards on Living Device.",
+    };
+  }
+  if (missionId === "sf.stall3") {
+    return {
+      title: "Load-use interlock",
+      missionId,
+      goal: "STALL = LOAD AND USE",
+      place: "Load-use forces stall · Living Device",
+      truth: "Bubble still inserts · Living Device",
+      blurb: "Law: Load-use stall — load-use forces stall on Living Device.",
+    };
+  }
+  if (missionId === "sf.flush3") {
+    return {
+      title: "Wrong-path branch flush",
+      missionId,
+      goal: "FLUSH = TAKE AND WRONG",
+      place: "Mispredict take flushes · Living Device",
+      truth: "Redirect still fetches · Living Device",
+      blurb: "Law: Branch flush — mispredict take flushes on Living Device.",
+    };
+  }
+  if (missionId === "sf.pred3") {
+    return {
+      title: "History-bias predict",
+      missionId,
+      goal: "TAKE = HIST AND BIAS",
+      place: "History and bias predict take · Living Device",
+      truth: "BTB still supplies target · Living Device",
+      blurb: "Law: Branch predict — history and bias predict take on Living Device.",
+    };
+  }
+
   return null;
 }

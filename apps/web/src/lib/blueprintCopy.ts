@@ -738,7 +738,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.nm2": {"prompt": "Noise margin: o que NML ainda espelha, por que supply ainda define rails, e como fanout ainda erode no Dispositivo Vivo?", "hint": "NMH = VOH AND VIH · Dispositivo Vivo."},
+  
+  "sf.age3": {"prompt": "Age pick: o que matrix ainda compara, por que fair ainda rotaciona, e como stall ainda segura no Dispositivo Vivo?", "hint": "PICK = OLD AND RDY · Dispositivo Vivo."},
+  "sf.wake3": {"prompt": "Wake: o que CAM ainda casa, por que selective ainda filtra, e como IQ ainda arma no Dispositivo Vivo?", "hint": "WAKE = TAG AND BROAD · Dispositivo Vivo."},
+  "sf.rob3": {"prompt": "ROB trap: o que younger ainda faz squash, por que cause ainda trava, e como freelist ainda restaura no Dispositivo Vivo?", "hint": "TRAP = HEAD AND EXC · Dispositivo Vivo."},
+  "sf.iq3": {"prompt": "IQ select: o que port ainda liga, por que compacted ainda shift, e como wake ainda alimenta no Dispositivo Vivo?", "hint": "SEL = RDY AND OLD · Dispositivo Vivo."},
+  "sf.fwd3": {"prompt": "Forward: o que priority ainda escolhe stage, por que stall ainda cobre miss, e como RF ainda atrasa no Dispositivo Vivo?", "hint": "FWD = MATCH AND VALID · Dispositivo Vivo."},
+  "sf.stall3": {"prompt": "Load-use: o que bubble ainda insere, por que forward ainda erra MEM, e como scoreboard ainda segura no Dispositivo Vivo?", "hint": "STALL = LOAD AND USE · Dispositivo Vivo."},
+  "sf.flush3": {"prompt": "Flush: o que redirect ainda busca, por que RAS ainda repara, e como ROB ainda recupera no Dispositivo Vivo?", "hint": "FLUSH = TAKE AND WRONG · Dispositivo Vivo."},
+  "sf.pred3": {"prompt": "Predict: o que BTB ainda fornece target, por que train ainda atualiza, e como alias ainda confunde no Dispositivo Vivo?", "hint": "TAKE = HIST AND BIAS · Dispositivo Vivo."},"sf.nm2": {"prompt": "Noise margin: o que NML ainda espelha, por que supply ainda define rails, e como fanout ainda erode no Dispositivo Vivo?", "hint": "NMH = VOH AND VIH · Dispositivo Vivo."},
   "sf.vil2": {"prompt": "VIL: o que threshold ainda faz faixa, por que undefined ainda fica no meio, e como ruido ainda come no Dispositivo Vivo?", "hint": "LOW = VIN AND LIM · Dispositivo Vivo."},
   "sf.vih2": {"prompt": "VIH: o que hysteresis ainda alarga, por que TTL ainda difere CMOS, e como restore ainda trava no Dispositivo Vivo?", "hint": "HIGH = VIN AND LIM · Dispositivo Vivo."},
   "sf.vol2": {"prompt": "VOL: o que sink ainda conduz, por que wired-OR ainda sobe, e como pull-up ainda luta no Dispositivo Vivo?", "hint": "VOL = OUT AND LOAD · Dispositivo Vivo."},
