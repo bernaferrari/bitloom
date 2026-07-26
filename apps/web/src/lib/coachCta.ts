@@ -857,6 +857,14 @@ const EN: Record<string, string> = {
   "sf.specsa": "Build speculative SA with VA · Living Device",
   "sf.tokb": "Build token-bucket packet admit · Living Device",
   "sf.mcast": "Build multicast root fanout · Living Device",
+  "sf.mxrb": "Build MXR executable-page read · Living Device",
+  "sf.twb": "Build TW traps lower-priv WFI · Living Device",
+  "sf.ube": "Build UBE user big-endian · Living Device",
+  "sf.menvc": "Build MENVCFG apply FIOM · Living Device",
+  "sf.senvc": "Build SENVCFG apply CBZE · Living Device",
+  "sf.scount": "Build SCOUNTEREN U-mode allow · Living Device",
+  "sf.mcounth": "Build MCOUNTEREN S-mode allow · Living Device",
+  "sf.minh": "Build MCOUNTINHIBIT freeze · Living Device",
 
 };
 
@@ -1716,6 +1724,14 @@ const PT: Record<string, string> = {
   "sf.specsa": "Monte SA especulativo com VA · Dispositivo Vivo",
   "sf.tokb": "Monte admit de pacote token-bucket · Dispositivo Vivo",
   "sf.mcast": "Monte fanout multicast na raiz · Dispositivo Vivo",
+  "sf.mxrb": "Monte leitura MXR de pagina executavel · Dispositivo Vivo",
+  "sf.twb": "Monte trap TW de WFI de menor privilegio · Dispositivo Vivo",
+  "sf.ube": "Monte UBE big-endian de usuario · Dispositivo Vivo",
+  "sf.menvc": "Monte apply FIOM de MENVCFG · Dispositivo Vivo",
+  "sf.senvc": "Monte apply CBZE de SENVCFG · Dispositivo Vivo",
+  "sf.scount": "Monte allow U-mode de SCOUNTEREN · Dispositivo Vivo",
+  "sf.mcounth": "Monte allow S-mode de MCOUNTEREN · Dispositivo Vivo",
+  "sf.minh": "Monte freeze de MCOUNTINHIBIT · Dispositivo Vivo",
 
 };
 
@@ -2592,6 +2608,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.specsa": "Speculative SA with VA",
   "sf.tokb": "Token-bucket packet admit",
   "sf.mcast": "Multicast root fanout",
+  "sf.mxrb": "MXR executable-page read",
+  "sf.twb": "TW traps lower-priv WFI",
+  "sf.ube": "UBE user big-endian",
+  "sf.menvc": "MENVCFG apply FIOM",
+  "sf.senvc": "SENVCFG apply CBZE",
+  "sf.scount": "SCOUNTEREN U-mode allow",
+  "sf.mcounth": "MCOUNTEREN S-mode allow",
+  "sf.minh": "MCOUNTINHIBIT freeze",
 
 };
 
@@ -3451,6 +3475,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.specsa": "SA especulativo com VA",
   "sf.tokb": "Admit de pacote token-bucket",
   "sf.mcast": "Fanout multicast na raiz",
+  "sf.mxrb": "Leitura MXR de pagina executavel",
+  "sf.twb": "Trap TW de WFI de menor privilegio",
+  "sf.ube": "UBE big-endian de usuario",
+  "sf.menvc": "Apply FIOM de MENVCFG",
+  "sf.senvc": "Apply CBZE de SENVCFG",
+  "sf.scount": "Allow U-mode de SCOUNTEREN",
+  "sf.mcounth": "Allow S-mode de MCOUNTEREN",
+  "sf.minh": "Freeze de MCOUNTINHIBIT",
 
 };
 

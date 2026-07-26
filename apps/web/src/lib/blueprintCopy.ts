@@ -701,7 +701,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.qosw": {"prompt": "QoS weight: o que deficit ainda rastreia, por que low ainda starva, e como classe ainda isola no Dispositivo Vivo?", "hint": "GNT = WGT AND REQ · Dispositivo Vivo."},
+  
+  "sf.mxrb": {"prompt": "MXR: o que SUM ainda emparelha, por que fetch ainda difere, e como PTE.X ainda faz gate no Dispositivo Vivo?", "hint": "READ = MXR AND XONLY · Dispositivo Vivo."},
+  "sf.twb": {"prompt": "TW: o que idle ainda custa, por que hypervisor ainda precisa, e como WFI ainda emparelha no Dispositivo Vivo?", "hint": "TRAP = TW AND WFI · Dispositivo Vivo."},
+  "sf.ube": {"prompt": "UBE: o que SBE ainda espelha, por que ABI ainda importa, e como misaligned ainda faulta no Dispositivo Vivo?", "hint": "BE = UBE AND ULOAD · Dispositivo Vivo."},
+  "sf.menvc": {"prompt": "MENVCFG: o que CBZE ainda zera, por que PBMTE ainda marca, e como S-mode ainda herda no Dispositivo Vivo?", "hint": "ENV = FIOM AND APPLY · Dispositivo Vivo."},
+  "sf.senvc": {"prompt": "SENVCFG: o que FIOM ainda faz fence, por que CBIE ainda invalida, e como U-mode ainda herda no Dispositivo Vivo?", "hint": "ENV = CBZE AND APPLY · Dispositivo Vivo."},
+  "sf.scount": {"prompt": "SCOUNTEREN: o que CY/TM/IR ainda sao bits, por que illegal ainda trapam, e como MCOUNTEREN ainda faz gate no Dispositivo Vivo?", "hint": "OK = EN AND UMODE · Dispositivo Vivo."},
+  "sf.mcounth": {"prompt": "MCOUNTEREN: o que HPM ainda mascara, por que SCOUNTEREN ainda aninha, e como inhibit ainda congela no Dispositivo Vivo?", "hint": "OK = EN AND SMODE · Dispositivo Vivo."},
+  "sf.minh": {"prompt": "MCOUNTINHIBIT: o que CY/IR ainda sao bits, por que debug ainda precisa, e como overflow ainda arma no Dispositivo Vivo?", "hint": "HOLD = INH AND TICK · Dispositivo Vivo."},"sf.qosw": {"prompt": "QoS weight: o que deficit ainda rastreia, por que low ainda starva, e como classe ainda isola no Dispositivo Vivo?", "hint": "GNT = WGT AND REQ · Dispositivo Vivo."},
   "sf.pinv": {"prompt": "Priority invert: o que inheritance ainda eleva, por que ceiling ainda limita, e como deadlock ainda se forma no Dispositivo Vivo?", "hint": "BLOCK = LOW AND HOLD · Dispositivo Vivo."},
   "sf.dimo": {"prompt": "Dim-order: o que deadlock ainda quebra, por que adaptividade ainda limita, e como mesh ainda alinha no Dispositivo Vivo?", "hint": "TURN = XDONE AND YNEED · Dispositivo Vivo."},
   "sf.xyyx": {"prompt": "XY-YX: o que VC ainda separa, por que adaptive ainda escolhe, e como escape ainda emparelha no Dispositivo Vivo?", "hint": "OK = XY OR YX · Dispositivo Vivo."},

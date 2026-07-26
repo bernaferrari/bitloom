@@ -972,7 +972,15 @@ const PT: Record<string, string> = {
   "Look-ahead — LA=NEXT∧HEAD next hop known at head · Living Device": "Look-ahead — LA=NEXT∧HEAD proximo hop conhecido no head · Dispositivo Vivo",
   "Spec SA — SA=SPEC∧VA speculative SA races VA · Living Device": "Spec SA — SA=SPEC∧VA SA especulativo corre com VA · Dispositivo Vivo",
   "Token bucket — SEND=TOKEN∧PKT token admits packet · Living Device": "Token bucket — SEND=TOKEN∧PKT token admite pacote · Dispositivo Vivo",
-  "Multicast — FAN=ROOT∧MASK root fans to mask set · Living Device": "Multicast — FAN=ROOT∧MASK raiz espalha para mask · Dispositivo Vivo"
+  "Multicast — FAN=ROOT∧MASK root fans to mask set · Living Device": "Multicast — FAN=ROOT∧MASK raiz espalha para mask · Dispositivo Vivo",
+  "MXR — READ=MXR∧XONLY executable pages become readable · Living Device": "MXR — READ=MXR∧XONLY paginas executaveis ficam legiveis · Dispositivo Vivo",
+  "TW trap — TRAP=TW∧WFI TW traps lower-priv WFI · Living Device": "TW trap — TRAP=TW∧WFI TW trapam WFI de menor privilegio · Dispositivo Vivo",
+  "UBE — BE=UBE∧ULOAD user big-endian loads · Living Device": "UBE — BE=UBE∧ULOAD loads de usuario big-endian · Dispositivo Vivo",
+  "MENVCFG — ENV=FIOM∧APPLY machine envcfg applies · Living Device": "MENVCFG — ENV=FIOM∧APPLY envcfg de maquina aplica · Dispositivo Vivo",
+  "SENVCFG — ENV=CBZE∧APPLY supervisor envcfg applies · Living Device": "SENVCFG — ENV=CBZE∧APPLY envcfg de supervisor aplica · Dispositivo Vivo",
+  "SCOUNTEREN — OK=EN∧UMODE U-mode counter read allowed · Living Device": "SCOUNTEREN — OK=EN∧UMODE leitura de counter U-mode permitida · Dispositivo Vivo",
+  "MCOUNTEREN — OK=EN∧SMODE S-mode counter read allowed · Living Device": "MCOUNTEREN — OK=EN∧SMODE leitura de counter S-mode permitida · Dispositivo Vivo",
+  "MCOUNTINHIBIT — HOLD=INH∧TICK inhibit freezes counter · Living Device": "MCOUNTINHIBIT — HOLD=INH∧TICK inhibit congela counter · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

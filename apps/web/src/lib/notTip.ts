@@ -8596,5 +8596,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.mxrb") {
+    return {
+      title: "MXR executable-page read",
+      missionId,
+      goal: "READ = MXR AND XONLY",
+      place: "Executable pages become readable · Living Device",
+      truth: "SUM still pairs · Living Device",
+      blurb: "Law: MXR — executable pages become readable on Living Device.",
+    };
+  }
+  if (missionId === "sf.twb") {
+    return {
+      title: "TW traps lower-priv WFI",
+      missionId,
+      goal: "TRAP = TW AND WFI",
+      place: "Lower-priv WFI traps · Living Device",
+      truth: "Idle still costs · Living Device",
+      blurb: "Law: TW — lower-priv WFI traps on Living Device.",
+    };
+  }
+  if (missionId === "sf.ube") {
+    return {
+      title: "UBE user big-endian",
+      missionId,
+      goal: "BE = UBE AND ULOAD",
+      place: "User big-endian loads · Living Device",
+      truth: "SBE still mirrors · Living Device",
+      blurb: "Law: UBE — user big-endian loads on Living Device.",
+    };
+  }
+  if (missionId === "sf.menvc") {
+    return {
+      title: "MENVCFG apply FIOM",
+      missionId,
+      goal: "ENV = FIOM AND APPLY",
+      place: "Machine envcfg applies · Living Device",
+      truth: "CBZE still zeros · Living Device",
+      blurb: "Law: MENVCFG — machine envcfg applies on Living Device.",
+    };
+  }
+  if (missionId === "sf.senvc") {
+    return {
+      title: "SENVCFG apply CBZE",
+      missionId,
+      goal: "ENV = CBZE AND APPLY",
+      place: "Supervisor envcfg applies · Living Device",
+      truth: "FIOM still fences · Living Device",
+      blurb: "Law: SENVCFG — supervisor envcfg applies on Living Device.",
+    };
+  }
+  if (missionId === "sf.scount") {
+    return {
+      title: "SCOUNTEREN U-mode allow",
+      missionId,
+      goal: "OK = EN AND UMODE",
+      place: "U-mode counter read allowed · Living Device",
+      truth: "CY/TM/IR still bits · Living Device",
+      blurb: "Law: SCOUNTEREN — U-mode counter read allowed on Living Device.",
+    };
+  }
+  if (missionId === "sf.mcounth") {
+    return {
+      title: "MCOUNTEREN S-mode allow",
+      missionId,
+      goal: "OK = EN AND SMODE",
+      place: "S-mode counter read allowed · Living Device",
+      truth: "HPM still masks · Living Device",
+      blurb: "Law: MCOUNTEREN — S-mode counter read allowed on Living Device.",
+    };
+  }
+  if (missionId === "sf.minh") {
+    return {
+      title: "MCOUNTINHIBIT freeze",
+      missionId,
+      goal: "HOLD = INH AND TICK",
+      place: "Inhibit freezes the counter · Living Device",
+      truth: "CY/IR still bits · Living Device",
+      blurb: "Law: MCOUNTINHIBIT — inhibit freezes the counter on Living Device.",
+    };
+  }
+
   return null;
 }

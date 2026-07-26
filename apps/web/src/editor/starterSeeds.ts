@@ -7426,6 +7426,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "mxrb") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MXR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "XONLY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "READ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MXR — READ=MXR∧XONLY executable pages become readable · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "twb") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TW" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WFI" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TRAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TW trap — TRAP=TW∧WFI TW traps lower-priv WFI · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ube") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "UBE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ULOAD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("UBE — BE=UBE∧ULOAD user big-endian loads · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "menvc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FIOM" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "APPLY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ENV" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MENVCFG — ENV=FIOM∧APPLY machine envcfg applies · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "senvc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CBZE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "APPLY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ENV" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SENVCFG — ENV=CBZE∧APPLY supervisor envcfg applies · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "scount") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "UMODE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SCOUNTEREN — OK=EN∧UMODE U-mode counter read allowed · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mcounth") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SMODE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MCOUNTEREN — OK=EN∧SMODE S-mode counter read allowed · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "minh") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "INH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TICK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MCOUNTINHIBIT — HOLD=INH∧TICK inhibit freezes counter · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

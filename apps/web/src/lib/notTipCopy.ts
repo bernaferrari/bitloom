@@ -2592,7 +2592,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.qosw": {
+  
+  "sf.mxrb": {
+    title: "Leitura MXR de pagina executavel",
+    goal: "READ = MXR AND XONLY",
+    place: "Paginas executaveis ficam legiveis · Dispositivo Vivo",
+    truth: "SUM ainda emparelha · Dispositivo Vivo",
+    blurb: "Lei: MXR — paginas executaveis ficam legiveis no Dispositivo Vivo.",
+  },
+  "sf.twb": {
+    title: "Trap TW de WFI de menor privilegio",
+    goal: "TRAP = TW AND WFI",
+    place: "WFI de menor privilegio trapam · Dispositivo Vivo",
+    truth: "Idle ainda custa · Dispositivo Vivo",
+    blurb: "Lei: TW — WFI de menor privilegio trapam no Dispositivo Vivo.",
+  },
+  "sf.ube": {
+    title: "UBE big-endian de usuario",
+    goal: "BE = UBE AND ULOAD",
+    place: "Loads de usuario big-endian · Dispositivo Vivo",
+    truth: "SBE ainda espelha · Dispositivo Vivo",
+    blurb: "Lei: UBE — loads de usuario big-endian no Dispositivo Vivo.",
+  },
+  "sf.menvc": {
+    title: "Apply FIOM de MENVCFG",
+    goal: "ENV = FIOM AND APPLY",
+    place: "Envcfg de maquina aplica · Dispositivo Vivo",
+    truth: "CBZE ainda zera · Dispositivo Vivo",
+    blurb: "Lei: MENVCFG — envcfg de maquina aplica no Dispositivo Vivo.",
+  },
+  "sf.senvc": {
+    title: "Apply CBZE de SENVCFG",
+    goal: "ENV = CBZE AND APPLY",
+    place: "Envcfg de supervisor aplica · Dispositivo Vivo",
+    truth: "FIOM ainda faz fence · Dispositivo Vivo",
+    blurb: "Lei: SENVCFG — envcfg de supervisor aplica no Dispositivo Vivo.",
+  },
+  "sf.scount": {
+    title: "Allow U-mode de SCOUNTEREN",
+    goal: "OK = EN AND UMODE",
+    place: "Leitura de counter em U-mode permitida · Dispositivo Vivo",
+    truth: "CY/TM/IR ainda sao bits · Dispositivo Vivo",
+    blurb: "Lei: SCOUNTEREN — leitura de counter em U-mode permitida no Dispositivo Vivo.",
+  },
+  "sf.mcounth": {
+    title: "Allow S-mode de MCOUNTEREN",
+    goal: "OK = EN AND SMODE",
+    place: "Leitura de counter em S-mode permitida · Dispositivo Vivo",
+    truth: "HPM ainda mascara · Dispositivo Vivo",
+    blurb: "Lei: MCOUNTEREN — leitura de counter em S-mode permitida no Dispositivo Vivo.",
+  },
+  "sf.minh": {
+    title: "Freeze de MCOUNTINHIBIT",
+    goal: "HOLD = INH AND TICK",
+    place: "Inhibit congela o counter · Dispositivo Vivo",
+    truth: "CY/IR ainda sao bits · Dispositivo Vivo",
+    blurb: "Lei: MCOUNTINHIBIT — inhibit congela o counter no Dispositivo Vivo.",
+  },
+"sf.qosw": {
     title: "Grant de classe QoS com peso",
     goal: "GNT = WGT AND REQ",
     place: "Classe com peso ganha sua fatia · Dispositivo Vivo",
