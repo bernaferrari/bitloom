@@ -4097,7 +4097,15 @@ const PT: Record<string, string> = {
   "path.skid2": "Skid no Dispositivo Vivo: VALID∧STALL. Nomeie skid segurando beat aceito.",
 
   "path.wake2": "Wake no Dispositivo Vivo: RDY∧MATCH. Nomeie tag ready acordando dependentes.",
-  "path.raw2": "RAW no Dispositivo Vivo: USE∧PROD. Nomeie consumidor precisando de producer previo.",
+
+  "path.bge2": "BGE no Dispositivo Vivo: GE∧EN. Nomeie branch greater-or-equal disparando.",
+  "path.bltu2": "BLTU no Dispositivo Vivo: LTU∧EN. Nomeie branch unsigned less-than disparando.",
+  "path.slti2": "SLTI no Dispositivo Vivo: LT∧IMM. Nomeie compare-immediate setando bit.",
+  "path.andi2": "ANDI no Dispositivo Vivo: RS1∧IMM. Nomeie AND immediate mascarando bits.",
+  "path.ori2": "ORI no Dispositivo Vivo: RS1∨IMM. Nomeie OR immediate setando bits.",
+  "path.csrr2": "CSR read no Dispositivo Vivo: CSR∧EN. Nomeie CSR read retornando valor.",
+  "path.csrw2": "CSR write no Dispositivo Vivo: WR∧EN. Nomeie CSR write atualizando campo.",
+  "path.fence2": "Fence no Dispositivo Vivo: PRED∧SUCC. Nomeie fence ordenando pred antes de succ.",  "path.raw2": "RAW no Dispositivo Vivo: USE∧PROD. Nomeie consumidor precisando de producer previo.",
   "path.onehot3": "One-hot no Dispositivo Vivo: STATE∧NEXT. Nomeie one-hot codificando estado exclusivo.",
   "path.safe3": "Safe FSM no Dispositivo Vivo: ILLEGAL∧RESET. Nomeie estado ilegal recuperando para reset.",  "path.crd2": "Credit no Dispositivo Vivo: CRED∧REQ. Nomeie credit permitindo forward.",
   "path.rr2": "RR no Dispositivo Vivo: A∧TURN. Nomeie round-robin concedendo no turn.",

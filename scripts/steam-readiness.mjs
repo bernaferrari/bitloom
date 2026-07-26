@@ -1127,6 +1127,7 @@ try {
     "apps/web/src/lib/livingMemWbufVicMshrTlbContract.test.ts",
     "apps/web/src/lib/livingIcSkidCreditQosContract.test.ts",
     "apps/web/src/lib/livingMicroWakeRenameRawBtbContract.test.ts",
+    "apps/web/src/lib/livingOrgBgeCsrrFenceContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

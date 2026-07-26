@@ -1081,6 +1081,14 @@ const EN: Record<string, string> = {
   "sf.sqsh2": "Build mispredict squash younger · Living Device",
   "sf.raw2": "Build RAW producer hazard · Living Device",
   "sf.btb2": "Build BTB hit target · Living Device",
+  "sf.bge2": "Build BGE take gate · Living Device",
+  "sf.bltu2": "Build BLTU take gate · Living Device",
+  "sf.slti2": "Build SLTI set-immediate · Living Device",
+  "sf.andi2": "Build ANDI immediate mask · Living Device",
+  "sf.ori2": "Build ORI immediate set · Living Device",
+  "sf.csrr2": "Build CSR read enable · Living Device",
+  "sf.csrw2": "Build CSR write update · Living Device",
+  "sf.fence2": "Build fence memory order · Living Device",
 
 };
 
@@ -2164,6 +2172,14 @@ const PT: Record<string, string> = {
   "sf.sqsh2": "Monte squash de mais jovens no mispredict · Dispositivo Vivo",
   "sf.raw2": "Monte hazard RAW de producer · Dispositivo Vivo",
   "sf.btb2": "Monte target de hit BTB · Dispositivo Vivo",
+  "sf.bge2": "Monte gate de take BGE · Dispositivo Vivo",
+  "sf.bltu2": "Monte gate de take BLTU · Dispositivo Vivo",
+  "sf.slti2": "Monte set-immediate SLTI · Dispositivo Vivo",
+  "sf.andi2": "Monte mask immediate ANDI · Dispositivo Vivo",
+  "sf.ori2": "Monte set immediate ORI · Dispositivo Vivo",
+  "sf.csrr2": "Monte enable de CSR read · Dispositivo Vivo",
+  "sf.csrw2": "Monte update de CSR write · Dispositivo Vivo",
+  "sf.fence2": "Monte order de fence de memoria · Dispositivo Vivo",
 
 };
 
@@ -3264,6 +3280,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.sqsh2": "Mispredict squash younger",
   "sf.raw2": "RAW producer hazard",
   "sf.btb2": "BTB hit target",
+  "sf.bge2": "BGE take gate",
+  "sf.bltu2": "BLTU take gate",
+  "sf.slti2": "SLTI set-immediate",
+  "sf.andi2": "ANDI immediate mask",
+  "sf.ori2": "ORI immediate set",
+  "sf.csrr2": "CSR read enable",
+  "sf.csrw2": "CSR write update",
+  "sf.fence2": "Fence memory order",
 
 };
 
@@ -4347,6 +4371,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.sqsh2": "Squash de mais jovens no mispredict",
   "sf.raw2": "Hazard RAW de producer",
   "sf.btb2": "Target de hit BTB",
+  "sf.bge2": "Gate de take BGE",
+  "sf.bltu2": "Gate de take BLTU",
+  "sf.slti2": "Set-immediate SLTI",
+  "sf.andi2": "Mask immediate ANDI",
+  "sf.ori2": "Set immediate ORI",
+  "sf.csrr2": "Enable de CSR read",
+  "sf.csrw2": "Update de CSR write",
+  "sf.fence2": "Order de fence de memoria",
 
 };
 

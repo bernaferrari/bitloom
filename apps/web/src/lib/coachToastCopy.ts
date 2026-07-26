@@ -1196,7 +1196,15 @@ const PT: Record<string, string> = {
   "ROB commit — COMMIT=HEAD∧DONE ROB head commits when done · Living Device": "ROB commit — COMMIT=HEAD∧DONE head do ROB faz commit quando done · Dispositivo Vivo",
   "Squash younger — SQUASH=MISP∧YOUNG mispredict squashes younger · Living Device": "Squash younger — SQUASH=MISP∧YOUNG mispredict faz squash de mais jovens · Dispositivo Vivo",
   "RAW hazard — HAZ=USE∧PROD consumer needs prior producer · Living Device": "RAW hazard — HAZ=USE∧PROD consumidor precisa de producer previo · Dispositivo Vivo",
-  "BTB hit target — TGT=PC∧HIT BTB hit supplies target · Living Device": "BTB hit target — TGT=PC∧HIT hit BTB fornece target · Dispositivo Vivo"
+  "BTB hit target — TGT=PC∧HIT BTB hit supplies target · Living Device": "BTB hit target — TGT=PC∧HIT hit BTB fornece target · Dispositivo Vivo",
+  "BGE take — TAKE=GE∧EN greater-or-equal branch fires · Living Device": "BGE take — TAKE=GE∧EN branch greater-or-equal dispara · Dispositivo Vivo",
+  "BLTU take — TAKE=LTU∧EN unsigned less-than branch fires · Living Device": "BLTU take — TAKE=LTU∧EN branch unsigned less-than dispara · Dispositivo Vivo",
+  "SLTI set — SET=LT∧IMM compare-immediate sets bit · Living Device": "SLTI set — SET=LT∧IMM compare-immediate seta bit · Dispositivo Vivo",
+  "ANDI mask — AND=RS1∧IMM immediate AND masks bits · Living Device": "ANDI mask — AND=RS1∧IMM AND immediate mascara bits · Dispositivo Vivo",
+  "ORI set — OR=RS1∨IMM immediate OR sets bits · Living Device": "ORI set — OR=RS1∨IMM OR immediate seta bits · Dispositivo Vivo",
+  "CSR read — RD=CSR∧EN CSR read returns value · Living Device": "CSR read — RD=CSR∧EN CSR read retorna valor · Dispositivo Vivo",
+  "CSR write — UPD=WR∧EN CSR write updates field · Living Device": "CSR write — UPD=WR∧EN CSR write atualiza campo · Dispositivo Vivo",
+  "Fence order — ORDER=PRED∧SUCC fence orders pred before succ · Living Device": "Fence order — ORDER=PRED∧SUCC fence ordena pred antes de succ · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

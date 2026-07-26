@@ -2620,7 +2620,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.wake2": {
+  
+  "sf.bge2": {
+    title: "Gate de take BGE",
+    goal: "TAKE = GE AND EN",
+    place: "Branch greater-or-equal dispara · Dispositivo Vivo",
+    truth: "BLT ainda complementa · Dispositivo Vivo",
+    blurb: "Lei: BGE take — branch greater-or-equal dispara no Dispositivo Vivo.",
+  },
+  "sf.bltu2": {
+    title: "Gate de take BLTU",
+    goal: "TAKE = LTU AND EN",
+    place: "Branch unsigned less-than dispara · Dispositivo Vivo",
+    truth: "Unsigned ainda dropa sign · Dispositivo Vivo",
+    blurb: "Lei: BLTU take — branch unsigned less-than dispara no Dispositivo Vivo.",
+  },
+  "sf.slti2": {
+    title: "Set-immediate SLTI",
+    goal: "SET = LT AND IMM",
+    place: "Compare-immediate seta bit · Dispositivo Vivo",
+    truth: "SLT ainda compartilha ALU · Dispositivo Vivo",
+    blurb: "Lei: SLTI set — compare-immediate seta bit no Dispositivo Vivo.",
+  },
+  "sf.andi2": {
+    title: "Mask immediate ANDI",
+    goal: "AND = RS1 AND IMM",
+    place: "AND immediate mascara bits · Dispositivo Vivo",
+    truth: "Zero-extend ainda alarga · Dispositivo Vivo",
+    blurb: "Lei: ANDI mask — AND immediate mascara bits no Dispositivo Vivo.",
+  },
+  "sf.ori2": {
+    title: "Set immediate ORI",
+    goal: "OR = RS1 OR IMM",
+    place: "OR immediate seta bits · Dispositivo Vivo",
+    truth: "Bit-set ainda mescla · Dispositivo Vivo",
+    blurb: "Lei: ORI set — OR immediate seta bits no Dispositivo Vivo.",
+  },
+  "sf.csrr2": {
+    title: "Enable de CSR read",
+    goal: "RD = CSR AND EN",
+    place: "CSR read retorna valor · Dispositivo Vivo",
+    truth: "Privilegio ainda faz gate · Dispositivo Vivo",
+    blurb: "Lei: CSR read — CSR read retorna valor no Dispositivo Vivo.",
+  },
+  "sf.csrw2": {
+    title: "Update de CSR write",
+    goal: "UPD = WR AND EN",
+    place: "CSR write atualiza campo · Dispositivo Vivo",
+    truth: "WARL ainda clampa · Dispositivo Vivo",
+    blurb: "Lei: CSR write — CSR write atualiza campo no Dispositivo Vivo.",
+  },
+  "sf.fence2": {
+    title: "Order de fence de memoria",
+    goal: "ORDER = PRED AND SUCC",
+    place: "Fence ordena pred antes de succ · Dispositivo Vivo",
+    truth: "Device ainda observa · Dispositivo Vivo",
+    blurb: "Lei: Fence order — fence ordena pred antes de succ no Dispositivo Vivo.",
+  },
+"sf.wake2": {
     title: "Wake match de ready-tag",
     goal: "WAKE = RDY AND MATCH",
     place: "Tag ready acorda dependentes · Dispositivo Vivo",

@@ -10144,6 +10144,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "bge2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "GE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BGE take — TAKE=GE∧EN greater-or-equal branch fires · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "bltu2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LTU" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BLTU take — TAKE=LTU∧EN unsigned less-than branch fires · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "slti2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IMM" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SET" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SLTI set — SET=LT∧IMM compare-immediate sets bit · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "andi2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RS1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IMM" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "AND" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ANDI mask — AND=RS1∧IMM immediate AND masks bits · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ori2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RS1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IMM" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OR" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ORI set — OR=RS1∨IMM immediate OR sets bits · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "csrr2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CSR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CSR read — RD=CSR∧EN CSR read returns value · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "csrw2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "UPD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CSR write — UPD=WR∧EN CSR write updates field · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fence2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PRED" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SUCC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ORDER" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Fence order — ORDER=PRED∧SUCC fence orders pred before succ · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

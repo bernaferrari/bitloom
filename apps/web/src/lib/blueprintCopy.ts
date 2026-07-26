@@ -729,7 +729,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.wake2": {"prompt": "Wake: o que IQ ainda arma, por que broadcast ainda espalha, e como selective ainda filtra no Dispositivo Vivo?", "hint": "WAKE = RDY AND MATCH · Dispositivo Vivo."},
+  
+  "sf.bge2": {"prompt": "BGE: o que BLT ainda complementa, por que signed ainda difere, e como PC ainda faz mux no Dispositivo Vivo?", "hint": "TAKE = GE AND EN · Dispositivo Vivo."},
+  "sf.bltu2": {"prompt": "BLTU: o que unsigned ainda dropa sign, por que BGEU ainda complementa, e como carry ainda alimenta no Dispositivo Vivo?", "hint": "TAKE = LTU AND EN · Dispositivo Vivo."},
+  "sf.slti2": {"prompt": "SLTI: o que SLT ainda compartilha ALU, por que sign-extend ainda alarga imm, e como rd ainda escreve 0/1 no Dispositivo Vivo?", "hint": "SET = LT AND IMM · Dispositivo Vivo."},
+  "sf.andi2": {"prompt": "ANDI: o que zero-extend ainda alarga, por que mask ainda limpa, e como I-type ainda decodifica no Dispositivo Vivo?", "hint": "AND = RS1 AND IMM · Dispositivo Vivo."},
+  "sf.ori2": {"prompt": "ORI: o que bit-set ainda mescla, por que zero ainda passa rs1, e como lui ainda difere no Dispositivo Vivo?", "hint": "OR = RS1 OR IMM · Dispositivo Vivo."},
+  "sf.csrr2": {"prompt": "CSR read: o que privilegio ainda faz gate, por que side-effect ainda dispara, e como rd ainda captura no Dispositivo Vivo?", "hint": "RD = CSR AND EN · Dispositivo Vivo."},
+  "sf.csrw2": {"prompt": "CSR write: o que WARL ainda clampa, por que read-only ainda falha, e como swap ainda retorna old no Dispositivo Vivo?", "hint": "UPD = WR AND EN · Dispositivo Vivo."},
+  "sf.fence2": {"prompt": "Fence: o que device ainda observa, por que IO ainda separa, e como pipeline ainda drena no Dispositivo Vivo?", "hint": "ORDER = PRED AND SUCC · Dispositivo Vivo."},"sf.wake2": {"prompt": "Wake: o que IQ ainda arma, por que broadcast ainda espalha, e como selective ainda filtra no Dispositivo Vivo?", "hint": "WAKE = RDY AND MATCH · Dispositivo Vivo."},
   "sf.ren2": {"prompt": "Rename: o que RAT ainda atualiza, por que WAW ainda dissolve, e como stall ainda espera no Dispositivo Vivo?", "hint": "MAP = ARCH AND FREE · Dispositivo Vivo."},
   "sf.free2": {"prompt": "Freelist: o que squash ainda restaura, por que empty ainda trava rename, e como checkpoint ainda tira snapshot no Dispositivo Vivo?", "hint": "FREE = RETIRE AND OLD · Dispositivo Vivo."},
   "sf.iss2": {"prompt": "Issue: o que age ainda desempata, por que porta ainda liga FU, e como back-to-back ainda encadeia no Dispositivo Vivo?", "hint": "ISSUE = RDY AND PORT · Dispositivo Vivo."},

@@ -10864,5 +10864,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.bge2") {
+    return {
+      title: "BGE take gate",
+      missionId,
+      goal: "TAKE = GE AND EN",
+      place: "Greater-or-equal branch fires · Living Device",
+      truth: "BLT still complements · Living Device",
+      blurb: "Law: BGE take — greater-or-equal branch fires on Living Device.",
+    };
+  }
+  if (missionId === "sf.bltu2") {
+    return {
+      title: "BLTU take gate",
+      missionId,
+      goal: "TAKE = LTU AND EN",
+      place: "Unsigned less-than branch fires · Living Device",
+      truth: "Unsigned still drops sign · Living Device",
+      blurb: "Law: BLTU take — unsigned less-than branch fires on Living Device.",
+    };
+  }
+  if (missionId === "sf.slti2") {
+    return {
+      title: "SLTI set-immediate",
+      missionId,
+      goal: "SET = LT AND IMM",
+      place: "Compare-immediate sets bit · Living Device",
+      truth: "SLT still shares ALU · Living Device",
+      blurb: "Law: SLTI set — compare-immediate sets bit on Living Device.",
+    };
+  }
+  if (missionId === "sf.andi2") {
+    return {
+      title: "ANDI immediate mask",
+      missionId,
+      goal: "AND = RS1 AND IMM",
+      place: "Immediate AND masks bits · Living Device",
+      truth: "Zero-extend still widens · Living Device",
+      blurb: "Law: ANDI mask — immediate AND masks bits on Living Device.",
+    };
+  }
+  if (missionId === "sf.ori2") {
+    return {
+      title: "ORI immediate set",
+      missionId,
+      goal: "OR = RS1 OR IMM",
+      place: "Immediate OR sets bits · Living Device",
+      truth: "Bit-set still merges · Living Device",
+      blurb: "Law: ORI set — immediate OR sets bits on Living Device.",
+    };
+  }
+  if (missionId === "sf.csrr2") {
+    return {
+      title: "CSR read enable",
+      missionId,
+      goal: "RD = CSR AND EN",
+      place: "CSR read returns value · Living Device",
+      truth: "Privilege still gates · Living Device",
+      blurb: "Law: CSR read — CSR read returns value on Living Device.",
+    };
+  }
+  if (missionId === "sf.csrw2") {
+    return {
+      title: "CSR write update",
+      missionId,
+      goal: "UPD = WR AND EN",
+      place: "CSR write updates field · Living Device",
+      truth: "WARL still clamps · Living Device",
+      blurb: "Law: CSR write — CSR write updates field on Living Device.",
+    };
+  }
+  if (missionId === "sf.fence2") {
+    return {
+      title: "Fence memory order",
+      missionId,
+      goal: "ORDER = PRED AND SUCC",
+      place: "Fence orders pred before succ · Living Device",
+      truth: "Device still observes · Living Device",
+      blurb: "Law: Fence order — fence orders pred before succ on Living Device.",
+    };
+  }
+
   return null;
 }
