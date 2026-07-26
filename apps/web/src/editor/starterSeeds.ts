@@ -6059,6 +6059,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "leff") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "COUT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "G" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Logical effort — G=CIN∧COUT topology shapes G · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "geff") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FANOUT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SIZE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "H" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Electrical effort — H=FANOUT∧SIZE electrical load ratio · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "beff") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BRANCH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OFF" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "B" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Branching effort — B=BRANCH∧OFF off-path branching · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "peff") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "G" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "H" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "F" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Path effort — F=G∧H path effort multiplies · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "seff") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "F" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "N" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FHAT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Stage effort — FHAT=F∧N each stage shares effort · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tau") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "UNIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAU" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Tau unit — TAU=RC∧UNIT process time unit · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dibl") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SHORT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VDS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LEAK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("DIBL — LEAK=SHORT∧VDS short-channel barrier lower · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "np-d") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EVAL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PRE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DUAL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("NP domino — DUAL=EVAL∧PRE dual-rail evaluate · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

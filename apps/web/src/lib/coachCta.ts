@@ -745,6 +745,14 @@ const EN: Record<string, string> = {
   "sf.misa-m": "Build MISA MXL width · Living Device",
   "sf.scause-i": "Build SCAUSE interrupt bit · Living Device",
   "sf.stvec-v": "Build STVEC vectored offset · Living Device",
+  "sf.leff": "Build logical effort G · Living Device",
+  "sf.geff": "Build electrical effort H · Living Device",
+  "sf.beff": "Build branching effort B · Living Device",
+  "sf.peff": "Build path effort F · Living Device",
+  "sf.seff": "Build stage effort share · Living Device",
+  "sf.tau": "Build process tau unit · Living Device",
+  "sf.dibl": "Build DIBL barrier lower · Living Device",
+  "sf.np-d": "Build NP dual-rail domino · Living Device",
 
 };
 
@@ -1492,6 +1500,14 @@ const PT: Record<string, string> = {
   "sf.misa-m": "Monte width MXL do MISA · Dispositivo Vivo",
   "sf.scause-i": "Monte bit interrupt SCAUSE · Dispositivo Vivo",
   "sf.stvec-v": "Monte offset vetorado STVEC · Dispositivo Vivo",
+  "sf.leff": "Monte esforço logico G · Dispositivo Vivo",
+  "sf.geff": "Monte esforço eletrico H · Dispositivo Vivo",
+  "sf.beff": "Monte esforço de branching B · Dispositivo Vivo",
+  "sf.peff": "Monte esforço de caminho F · Dispositivo Vivo",
+  "sf.seff": "Monte share de esforço de stage · Dispositivo Vivo",
+  "sf.tau": "Monte unidade tau de processo · Dispositivo Vivo",
+  "sf.dibl": "Monte DIBL baixando barreira · Dispositivo Vivo",
+  "sf.np-d": "Monte domino NP dual-rail · Dispositivo Vivo",
 
 };
 
@@ -2256,6 +2272,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.misa-m": "MISA MXL width",
   "sf.scause-i": "SCAUSE interrupt bit",
   "sf.stvec-v": "STVEC vectored offset",
+  "sf.leff": "Logical effort G",
+  "sf.geff": "Electrical effort H",
+  "sf.beff": "Branching effort B",
+  "sf.peff": "Path effort F",
+  "sf.seff": "Stage effort share",
+  "sf.tau": "Process tau unit",
+  "sf.dibl": "DIBL barrier lower",
+  "sf.np-d": "NP dual-rail domino",
 
 };
 
@@ -3003,6 +3027,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.misa-m": "Width MXL do MISA",
   "sf.scause-i": "Bit interrupt SCAUSE",
   "sf.stvec-v": "Offset vetorado STVEC",
+  "sf.leff": "Esforco logico G",
+  "sf.geff": "Esforco eletrico H",
+  "sf.beff": "Esforco de branching B",
+  "sf.peff": "Esforco de caminho F",
+  "sf.seff": "Share de esforço de stage",
+  "sf.tau": "Unidade tau de processo",
+  "sf.dibl": "DIBL baixando barreira",
+  "sf.np-d": "Domino NP dual-rail",
 
 };
 

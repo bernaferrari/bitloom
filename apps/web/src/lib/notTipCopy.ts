@@ -2578,7 +2578,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.misa-a": {
+  
+  "sf.leff": {
+    title: "Esforco logico G",
+    goal: "G = CIN AND COUT",
+    place: "Topologia molda G · Dispositivo Vivo",
+    truth: "Inversor ainda normaliza · Dispositivo Vivo",
+    blurb: "Lei: esforco logico — topologia molda G no Dispositivo Vivo.",
+  },
+  "sf.geff": {
+    title: "Esforco eletrico H",
+    goal: "H = FANOUT AND SIZE",
+    place: "Fanout sobre size e H · Dispositivo Vivo",
+    truth: "Sizing ainda troca · Dispositivo Vivo",
+    blurb: "Lei: esforco eletrico — fanout sobre size e H no Dispositivo Vivo.",
+  },
+  "sf.beff": {
+    title: "Esforco de branching B",
+    goal: "B = BRANCH AND OFF",
+    place: "Branch off-path multiplica B · Dispositivo Vivo",
+    truth: "Cargas laterais ainda taxam · Dispositivo Vivo",
+    blurb: "Lei: esforco de branching — branch off-path multiplica B no Dispositivo Vivo.",
+  },
+  "sf.peff": {
+    title: "Esforco de caminho F",
+    goal: "F = G AND H",
+    place: "G vezes H e F · Dispositivo Vivo",
+    truth: "Contagem de stages ainda raiz · Dispositivo Vivo",
+    blurb: "Lei: esforco de caminho — G vezes H e F no Dispositivo Vivo.",
+  },
+  "sf.seff": {
+    title: "Share de esforco de stage",
+    goal: "FHAT = F AND N",
+    place: "Esforco de caminho dividido por N stages · Dispositivo Vivo",
+    truth: "Hat-F ainda mira ~4 · Dispositivo Vivo",
+    blurb: "Lei: esforco de stage — esforco de caminho dividido por N stages no Dispositivo Vivo.",
+  },
+  "sf.tau": {
+    title: "Unidade tau de processo",
+    goal: "TAU = RC AND UNIT",
+    place: "Tempo unitario RC do processo · Dispositivo Vivo",
+    truth: "FO4 ainda conta em tau · Dispositivo Vivo",
+    blurb: "Lei: tau — tempo unitario RC do processo no Dispositivo Vivo.",
+  },
+  "sf.dibl": {
+    title: "DIBL baixando barreira",
+    goal: "LEAK = SHORT AND VDS",
+    place: "Canal curto mais VDS aumenta leak · Dispositivo Vivo",
+    truth: "Vt ainda cai · Dispositivo Vivo",
+    blurb: "Lei: DIBL — canal curto mais VDS aumenta leak no Dispositivo Vivo.",
+  },
+  "sf.np-d": {
+    title: "Domino NP dual-rail",
+    goal: "DUAL = EVAL AND PRE",
+    place: "Evaluate apos precharge e dual-rail · Dispositivo Vivo",
+    truth: "Keeper ainda luta · Dispositivo Vivo",
+    blurb: "Lei: NP domino — evaluate apos precharge e dual-rail no Dispositivo Vivo.",
+  },
+"sf.misa-a": {
     title: "Advertise de extensao MISA",
     goal: "AVAIL = EXT AND EN",
     place: "Extensoes enabled sao anunciadas · Dispositivo Vivo",

@@ -860,7 +860,15 @@ const PT: Record<string, string> = {
   "SENVCFG — ENV=CFG∧S S-mode env config applies · Living Device": "SENVCFG — ENV=CFG∧S config de env S-mode aplica · Dispositivo Vivo",
   "MISA MXL — WIDTH=MXL∧READ XLEN field readable · Living Device": "MISA MXL — WIDTH=MXL∧READ campo XLEN legivel · Dispositivo Vivo",
   "SCAUSE interrupt — INT=IRQ∧STRAP S-mode IRQ bit · Living Device": "SCAUSE interrupt — INT=IRQ∧STRAP bit IRQ S-mode · Dispositivo Vivo",
-  "STVEC vectored — OFF=VECT∧SIRQ S-mode vector offset · Living Device": "STVEC vectored — OFF=VECT∧SIRQ offset vetorado S-mode · Dispositivo Vivo"
+  "STVEC vectored — OFF=VECT∧SIRQ S-mode vector offset · Living Device": "STVEC vectored — OFF=VECT∧SIRQ offset vetorado S-mode · Dispositivo Vivo",
+  "Logical effort — G=CIN∧COUT topology shapes G · Living Device": "Esforco logico — G=CIN∧COUT topologia molda G · Dispositivo Vivo",
+  "Electrical effort — H=FANOUT∧SIZE electrical load ratio · Living Device": "Esforco eletrico — H=FANOUT∧SIZE razao de carga eletrica · Dispositivo Vivo",
+  "Branching effort — B=BRANCH∧OFF off-path branching · Living Device": "Esforco de branching — B=BRANCH∧OFF branching fora do caminho · Dispositivo Vivo",
+  "Path effort — F=G∧H path effort multiplies · Living Device": "Esforco de caminho — F=G∧H esforco de caminho multiplica · Dispositivo Vivo",
+  "Stage effort — FHAT=F∧N each stage shares effort · Living Device": "Esforco de stage — FHAT=F∧N cada stage divide o esforco · Dispositivo Vivo",
+  "Tau unit — TAU=RC∧UNIT process time unit · Living Device": "Unidade tau — TAU=RC∧UNIT tempo unitario de processo · Dispositivo Vivo",
+  "DIBL — LEAK=SHORT∧VDS short-channel barrier lower · Living Device": "DIBL — LEAK=SHORT∧VDS barreira de canal curto baixa · Dispositivo Vivo",
+  "NP domino — DUAL=EVAL∧PRE dual-rail evaluate · Living Device": "NP domino — DUAL=EVAL∧PRE evaluate dual-rail · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

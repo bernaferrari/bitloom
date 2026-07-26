@@ -1303,6 +1303,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.scause-i":
     case "sf.stvec-v":
       return ["core_runner", "both_agree"];
+
+    case "sf.leff":
+    case "sf.geff":
+    case "sf.beff":
+    case "sf.peff":
+    case "sf.seff":
+    case "sf.tau":
+    case "sf.dibl":
+    case "sf.np-d":
+      return ["cmos_opened", "both_agree"];
 default:
       return [];
   }

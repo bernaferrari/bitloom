@@ -687,7 +687,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.misa-a": {"prompt": "MISA: o que WARL ainda derruba, por que software ainda sonda, e como ilegal ainda trap no Dispositivo Vivo?", "hint": "AVAIL = EXT AND EN · Dispositivo Vivo."},
+  
+  "sf.leff": {"prompt": "Esforco logico: o que inversor ainda normaliza, por que NAND ainda custa mais, e como stacks em serie ainda doem no Dispositivo Vivo?", "hint": "G = CIN AND COUT · Dispositivo Vivo."},
+  "sf.geff": {"prompt": "Esforco eletrico: o que sizing ainda troca, por que fio ainda carrega, e como esforco de caminho ainda multiplica no Dispositivo Vivo?", "hint": "H = FANOUT AND SIZE · Dispositivo Vivo."},
+  "sf.beff": {"prompt": "Esforco de branching: o que on-path ainda importa, por que cargas laterais ainda taxam, e como esforco de caminho ainda cresce no Dispositivo Vivo?", "hint": "B = BRANCH AND OFF · Dispositivo Vivo."},
+  "sf.peff": {"prompt": "Esforco de caminho: o que branching ainda entra, por que contagem de stages ainda raiz, e como FO4 ainda estima no Dispositivo Vivo?", "hint": "F = G AND H · Dispositivo Vivo."},
+  "sf.seff": {"prompt": "Esforco de stage: o que hat-F ainda mira ~4, por que mais stages ainda ajudam, e como parasitico ainda soma no Dispositivo Vivo?", "hint": "FHAT = F AND N · Dispositivo Vivo."},
+  "sf.tau": {"prompt": "Tau: o que FO4 ainda conta em tau, por que processo ainda escala, e como ns absoluto ainda converte no Dispositivo Vivo?", "hint": "TAU = RC AND UNIT · Dispositivo Vivo."},
+  "sf.dibl": {"prompt": "DIBL: o que Lmin ainda piora, por que Vt ainda cai, e como leakage ainda sobe no Dispositivo Vivo?", "hint": "LEAK = SHORT AND VDS · Dispositivo Vivo."},
+  "sf.np-d": {"prompt": "NP domino: o que keeper ainda luta, por que foot ainda habilita, e como charge share ainda arrisca no Dispositivo Vivo?", "hint": "DUAL = EVAL AND PRE · Dispositivo Vivo."},"sf.misa-a": {"prompt": "MISA: o que WARL ainda derruba, por que software ainda sonda, e como ilegal ainda trap no Dispositivo Vivo?", "hint": "AVAIL = EXT AND EN · Dispositivo Vivo."},
   "sf.mhart": {"prompt": "MHARTID: o que multi-hart ainda indexa, por que boot ainda le, e como SBI ainda usa no Dispositivo Vivo?", "hint": "ID = HART AND READ · Dispositivo Vivo."},
   "sf.satp-p": {"prompt": "SATP PPN: o que ASID ainda marca, por que bare ainda desliga, e como SFENCE ainda emparelha no Dispositivo Vivo?", "hint": "ROOT = MODE AND PPN · Dispositivo Vivo."},
   "sf.stimec": {"prompt": "STIMECMP: o que mip.STIP ainda sobe, por que Sstc ainda adiciona, e como WFI ainda acorda no Dispositivo Vivo?", "hint": "IRQ = TIME AND CMP · Dispositivo Vivo."},

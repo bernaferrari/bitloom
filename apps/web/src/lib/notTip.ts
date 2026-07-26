@@ -7462,5 +7462,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.leff") {
+    return {
+      title: "Logical effort G",
+      missionId,
+      goal: "G = CIN AND COUT",
+      place: "Topology shapes G · Living Device",
+      truth: "Inverter still normalizes · Living Device",
+      blurb: "Law: Logical effort — topology shapes G on Living Device.",
+    };
+  }
+  if (missionId === "sf.geff") {
+    return {
+      title: "Electrical effort H",
+      missionId,
+      goal: "H = FANOUT AND SIZE",
+      place: "Fanout over size is H · Living Device",
+      truth: "Sizing still trades · Living Device",
+      blurb: "Law: Electrical effort — fanout over size is H on Living Device.",
+    };
+  }
+  if (missionId === "sf.beff") {
+    return {
+      title: "Branching effort B",
+      missionId,
+      goal: "B = BRANCH AND OFF",
+      place: "Off-path branch multiplies B · Living Device",
+      truth: "Side loads still tax · Living Device",
+      blurb: "Law: Branching effort — off-path branch multiplies B on Living Device.",
+    };
+  }
+  if (missionId === "sf.peff") {
+    return {
+      title: "Path effort F",
+      missionId,
+      goal: "F = G AND H",
+      place: "G times H is F · Living Device",
+      truth: "Stage count still roots · Living Device",
+      blurb: "Law: Path effort — G times H is F on Living Device.",
+    };
+  }
+  if (missionId === "sf.seff") {
+    return {
+      title: "Stage effort share",
+      missionId,
+      goal: "FHAT = F AND N",
+      place: "Path effort shared by N stages · Living Device",
+      truth: "Hat-F still targets ~4 · Living Device",
+      blurb: "Law: Stage effort — path effort shared by N stages on Living Device.",
+    };
+  }
+  if (missionId === "sf.tau") {
+    return {
+      title: "Process tau unit",
+      missionId,
+      goal: "TAU = RC AND UNIT",
+      place: "RC unit time of the process · Living Device",
+      truth: "FO4 still counts in tau · Living Device",
+      blurb: "Law: Tau — RC unit time of the process on Living Device.",
+    };
+  }
+  if (missionId === "sf.dibl") {
+    return {
+      title: "DIBL barrier lower",
+      missionId,
+      goal: "LEAK = SHORT AND VDS",
+      place: "Short channel plus VDS increases leak · Living Device",
+      truth: "Vt still drops · Living Device",
+      blurb: "Law: DIBL — short channel plus VDS increases leak on Living Device.",
+    };
+  }
+  if (missionId === "sf.np-d") {
+    return {
+      title: "NP dual-rail domino",
+      missionId,
+      goal: "DUAL = EVAL AND PRE",
+      place: "Evaluate after precharge is dual-rail · Living Device",
+      truth: "Keeper still fights · Living Device",
+      blurb: "Law: NP domino — evaluate after precharge is dual-rail on Living Device.",
+    };
+  }
+
   return null;
 }
