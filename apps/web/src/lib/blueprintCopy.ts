@@ -720,7 +720,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.cons": {"prompt": "Consensus: o que tautologia ainda cai, por que resolucao ainda dualiza, e como SOP ainda cresce no Dispositivo Vivo?", "hint": "C = A AND B · Dispositivo Vivo."},
+  
+  "sf.tsu": {"prompt": "Setup: o que caminho ainda rouba, por que skew ainda prejudica, e como useful skew ainda ajuda no Dispositivo Vivo?", "hint": "OK = D AND EARLY · Dispositivo Vivo."},
+  "sf.thld": {"prompt": "Hold: o que caminho rapido ainda corre, por que min delay ainda preenche, e como scan ainda aperta no Dispositivo Vivo?", "hint": "OK = D AND LATE · Dispositivo Vivo."},
+  "sf.tcq": {"prompt": "Clk-to-Q: o que setup ainda orca, por que contaminacao ainda e cedo, e como caminho ainda comeca no Dispositivo Vivo?", "hint": "CQ = CLK AND Q · Dispositivo Vivo."},
+  "sf.jitt": {"prompt": "Jitter: o que incerteza ainda orca, por que PLL ainda filtra, e como setup ainda encolhe no Dispositivo Vivo?", "hint": "JIT = EDGE AND NOISE · Dispositivo Vivo."},
+  "sf.cdc": {"prompt": "CDC: o que metastabilidade ainda arrisca, por que two-ff ainda encadeia, e como gray ainda ajuda no Dispositivo Vivo?", "hint": "SYNC = SRC AND DST · Dispositivo Vivo."},
+  "sf.pw": {"prompt": "Pulse width: o que glitch ainda falha, por que MPW ainda especifica, e como filtro ainda alarga no Dispositivo Vivo?", "hint": "OK = PULSE AND WIDE · Dispositivo Vivo."},
+  "sf.asyn": {"prompt": "Async filter: o que bounce ainda vibra, por que sincronizador ainda segue, e como glitch ainda morre no Dispositivo Vivo?", "hint": "CLEAN = ASYNC AND FILT · Dispositivo Vivo."},
+  "sf.retim": {"prompt": "Retiming: o que periodo ainda cai, por que latencia ainda segura, e como pipeline ainda aprofunda no Dispositivo Vivo?", "hint": "BAL = LOGIC AND MOVE · Dispositivo Vivo."},"sf.cons": {"prompt": "Consensus: o que tautologia ainda cai, por que resolucao ainda dualiza, e como SOP ainda cresce no Dispositivo Vivo?", "hint": "C = A AND B · Dispositivo Vivo."},
   "sf.prim": {"prompt": "Prime: o que essencial ainda forca, por que tabela ainda marca, e como Quine ainda expande no Dispositivo Vivo?", "hint": "PRIME = IMP AND MAX · Dispositivo Vivo."},
   "sf.ess": {"prompt": "Essential: o que Petrick ainda termina, por que dominate ainda apaga, e como custo ainda classifica no Dispositivo Vivo?", "hint": "ESS = PRIME AND ONLY · Dispositivo Vivo."},
   "sf.petr": {"prompt": "Petrick: o que expand ainda multiplica, por que absorb ainda simplifica, e como mais barato ainda vence no Dispositivo Vivo?", "hint": "PROD = COL AND ROW · Dispositivo Vivo."},

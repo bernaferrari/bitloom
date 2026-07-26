@@ -1124,7 +1124,15 @@ const PT: Record<string, string> = {
   "Cover min — COVER=ON∧MIN minimal cover hits ON-set · Living Device": "Cover min — COVER=ON∧MIN cover minimo cobre o ON-set · Dispositivo Vivo",
   "Implicant — IMP=CUBE∧F cube implies F · Living Device": "Implicant — IMP=CUBE∧F cube implica F · Dispositivo Vivo",
   "Quine expand — COMB=M1∧M2 adjacent minterms combine · Living Device": "Quine expand — COMB=M1∧M2 mintermos adjacentes combinam · Dispositivo Vivo",
-  "Unate cover — OK=UNATE∧COVER unate cover is valid · Living Device": "Unate cover — OK=UNATE∧COVER cover unate e valido · Dispositivo Vivo"
+  "Unate cover — OK=UNATE∧COVER unate cover is valid · Living Device": "Unate cover — OK=UNATE∧COVER cover unate e valido · Dispositivo Vivo",
+  "Setup time — OK=D∧EARLY D stable early meets setup · Living Device": "Setup time — OK=D∧EARLY D estavel cedo cumpre setup · Dispositivo Vivo",
+  "Hold time — OK=D∧LATE D holds late after edge · Living Device": "Hold time — OK=D∧LATE D segura tarde apos a borda · Dispositivo Vivo",
+  "Clk-to-Q — CQ=CLK∧Q Q updates after clk-to-Q · Living Device": "Clk-to-Q — CQ=CLK∧Q Q atualiza apos clk-to-Q · Dispositivo Vivo",
+  "Jitter — JIT=EDGE∧NOISE noise moves edge into jitter · Living Device": "Jitter — JIT=EDGE∧NOISE ruido move a borda em jitter · Dispositivo Vivo",
+  "CDC sync — SYNC=SRC∧DST cross-domain needs sync · Living Device": "CDC sync — SYNC=SRC∧DST cruzar dominios precisa de sync · Dispositivo Vivo",
+  "Pulse width — OK=PULSE∧WIDE pulse meets min width · Living Device": "Pulse width — OK=PULSE∧WIDE pulso cumpre largura minima · Dispositivo Vivo",
+  "Async filter — CLEAN=ASYNC∧FILT filter cleans async · Living Device": "Async filter — CLEAN=ASYNC∧FILT filtro limpa async · Dispositivo Vivo",
+  "Retiming — BAL=LOGIC∧MOVE move regs balances path · Living Device": "Retiming — BAL=LOGIC∧MOVE mover regs equilibra o caminho · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

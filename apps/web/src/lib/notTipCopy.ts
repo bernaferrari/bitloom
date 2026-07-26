@@ -2611,7 +2611,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.cons": {
+  
+  "sf.tsu": {
+    title: "Setup com D cedo",
+    goal: "OK = D AND EARLY",
+    place: "D estavel cedo cumpre setup · Dispositivo Vivo",
+    truth: "Caminho ainda rouba · Dispositivo Vivo",
+    blurb: "Lei: Setup time — D estavel cedo cumpre setup no Dispositivo Vivo.",
+  },
+  "sf.thld": {
+    title: "Hold com D tarde",
+    goal: "OK = D AND LATE",
+    place: "D segura tarde apos a borda · Dispositivo Vivo",
+    truth: "Caminho rapido ainda corre · Dispositivo Vivo",
+    blurb: "Lei: Hold time — D segura tarde apos a borda no Dispositivo Vivo.",
+  },
+  "sf.tcq": {
+    title: "Atraso clock-to-Q",
+    goal: "CQ = CLK AND Q",
+    place: "Q atualiza apos clk-to-Q · Dispositivo Vivo",
+    truth: "Setup ainda orca · Dispositivo Vivo",
+    blurb: "Lei: Clk-to-Q — Q atualiza apos clk-to-Q no Dispositivo Vivo.",
+  },
+  "sf.jitt": {
+    title: "Jitter de ruido na borda",
+    goal: "JIT = EDGE AND NOISE",
+    place: "Ruido move a borda em jitter · Dispositivo Vivo",
+    truth: "Incerteza ainda orca · Dispositivo Vivo",
+    blurb: "Lei: Jitter — ruido move a borda em jitter no Dispositivo Vivo.",
+  },
+  "sf.cdc": {
+    title: "Necessidade de sync cross-domain",
+    goal: "SYNC = SRC AND DST",
+    place: "Cruzar dominios precisa de sync · Dispositivo Vivo",
+    truth: "Metastabilidade ainda arrisca · Dispositivo Vivo",
+    blurb: "Lei: CDC sync — cruzar dominios precisa de sync no Dispositivo Vivo.",
+  },
+  "sf.pw": {
+    title: "Largura minima de pulso",
+    goal: "OK = PULSE AND WIDE",
+    place: "Pulso cumpre largura minima · Dispositivo Vivo",
+    truth: "Glitch ainda falha · Dispositivo Vivo",
+    blurb: "Lei: Pulse width — pulso cumpre largura minima no Dispositivo Vivo.",
+  },
+  "sf.asyn": {
+    title: "Filtro limpo de entrada async",
+    goal: "CLEAN = ASYNC AND FILT",
+    place: "Filtro limpa async · Dispositivo Vivo",
+    truth: "Bounce ainda vibra · Dispositivo Vivo",
+    blurb: "Lei: Async filter — filtro limpa async no Dispositivo Vivo.",
+  },
+  "sf.retim": {
+    title: "Retiming que equilibra caminho",
+    goal: "BAL = LOGIC AND MOVE",
+    place: "Mover regs equilibra o caminho · Dispositivo Vivo",
+    truth: "Periodo ainda cai · Dispositivo Vivo",
+    blurb: "Lei: Retiming — mover regs equilibra o caminho no Dispositivo Vivo.",
+  },
+"sf.cons": {
     title: "Termo de consenso",
     goal: "C = A AND B",
     place: "Termo de consenso de A e B · Dispositivo Vivo",

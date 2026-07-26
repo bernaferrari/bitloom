@@ -1633,6 +1633,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.qexp":
     case "sf.ucov":
       return ["first_light", "both_agree"];
+
+    case "sf.tsu":
+    case "sf.thld":
+    case "sf.tcq":
+    case "sf.jitt":
+    case "sf.cdc":
+    case "sf.pw":
+    case "sf.asyn":
+    case "sf.retim":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

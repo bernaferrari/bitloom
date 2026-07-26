@@ -9271,6 +9271,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "tsu") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "D" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EARLY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Setup time — OK=D∧EARLY D stable early meets setup · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "thld") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "D" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LATE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Hold time — OK=D∧LATE D holds late after edge · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tcq") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CLK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "Q" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Clk-to-Q — CQ=CLK∧Q Q updates after clk-to-Q · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "jitt") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EDGE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NOISE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "JIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Jitter — JIT=EDGE∧NOISE noise moves edge into jitter · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cdc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SRC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SYNC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CDC sync — SYNC=SRC∧DST cross-domain needs sync · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pw") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PULSE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WIDE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Pulse width — OK=PULSE∧WIDE pulse meets min width · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "asyn") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ASYNC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FILT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CLEAN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Async filter — CLEAN=ASYNC∧FILT filter cleans async · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "retim") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LOGIC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MOVE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BAL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Retiming — BAL=LOGIC∧MOVE move regs balances path · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

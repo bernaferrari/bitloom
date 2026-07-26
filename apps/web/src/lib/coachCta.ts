@@ -1009,6 +1009,14 @@ const EN: Record<string, string> = {
   "sf.impl": "Build cube implies function · Living Device",
   "sf.qexp": "Build Quine adjacent combine · Living Device",
   "sf.ucov": "Build unate cover valid · Living Device",
+  "sf.tsu": "Build setup early-D meet · Living Device",
+  "sf.thld": "Build hold late-D meet · Living Device",
+  "sf.tcq": "Build clock-to-Q delay · Living Device",
+  "sf.jitt": "Build edge noise jitter · Living Device",
+  "sf.cdc": "Build cross-domain sync need · Living Device",
+  "sf.pw": "Build minimum pulse width · Living Device",
+  "sf.asyn": "Build async input filter clean · Living Device",
+  "sf.retim": "Build retiming balance path · Living Device",
 
 };
 
@@ -2020,6 +2028,14 @@ const PT: Record<string, string> = {
   "sf.impl": "Monte cube que implica a funcao · Dispositivo Vivo",
   "sf.qexp": "Monte combine adjacente Quine · Dispositivo Vivo",
   "sf.ucov": "Monte cover unate valido · Dispositivo Vivo",
+  "sf.tsu": "Monte setup com D cedo · Dispositivo Vivo",
+  "sf.thld": "Monte hold com D tarde · Dispositivo Vivo",
+  "sf.tcq": "Monte atraso clock-to-Q · Dispositivo Vivo",
+  "sf.jitt": "Monte jitter de ruido na borda · Dispositivo Vivo",
+  "sf.cdc": "Monte necessidade de sync cross-domain · Dispositivo Vivo",
+  "sf.pw": "Monte largura minima de pulso · Dispositivo Vivo",
+  "sf.asyn": "Monte filtro limpo de entrada async · Dispositivo Vivo",
+  "sf.retim": "Monte retiming que equilibra caminho · Dispositivo Vivo",
 
 };
 
@@ -3048,6 +3064,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.impl": "Cube implies function",
   "sf.qexp": "Quine adjacent combine",
   "sf.ucov": "Unate cover valid",
+  "sf.tsu": "Setup early-D meet",
+  "sf.thld": "Hold late-D meet",
+  "sf.tcq": "Clock-to-Q delay",
+  "sf.jitt": "Edge noise jitter",
+  "sf.cdc": "Cross-domain sync need",
+  "sf.pw": "Minimum pulse width",
+  "sf.asyn": "Async input filter clean",
+  "sf.retim": "Retiming balance path",
 
 };
 
@@ -4059,6 +4083,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.impl": "Cube que implica a funcao",
   "sf.qexp": "Combine adjacente Quine",
   "sf.ucov": "Cover unate valido",
+  "sf.tsu": "Setup com D cedo",
+  "sf.thld": "Hold com D tarde",
+  "sf.tcq": "Atraso clock-to-Q",
+  "sf.jitt": "Jitter de ruido na borda",
+  "sf.cdc": "Necessidade de sync cross-domain",
+  "sf.pw": "Largura minima de pulso",
+  "sf.asyn": "Filtro limpo de entrada async",
+  "sf.retim": "Retiming que equilibra caminho",
 
 };
 

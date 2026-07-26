@@ -1118,6 +1118,7 @@ try {
     "apps/web/src/lib/livingOrgWfiPmpMstatusContract.test.ts",
     "apps/web/src/lib/livingMemLlscAmoHazContract.test.ts",
     "apps/web/src/lib/livingBoolConsPrimePetrickContract.test.ts",
+    "apps/web/src/lib/livingSeqSetupHoldCdcContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

@@ -4079,7 +4079,15 @@ const PT: Record<string, string> = {
   "path.mealy2": "Mealy no Dispositivo Vivo: IN∧STATE. Nomeie saida dependendo de entrada e estado.",
 
   "path.cons": "Consensus no Dispositivo Vivo: A∧B. Nomeie termo de consenso de A e B.",
-  "path.prim": "Prime no Dispositivo Vivo: IMP∧MAX. Nomeie implicant maximal sendo primo.",
+
+  "path.tsu": "Setup no Dispositivo Vivo: D∧EARLY. Nomeie D estavel cedo cumprindo setup.",
+  "path.thld": "Hold no Dispositivo Vivo: D∧LATE. Nomeie D segurando tarde apos a borda.",
+  "path.tcq": "Clk-to-Q no Dispositivo Vivo: CLK∧Q. Nomeie Q atualizando apos clk-to-Q.",
+  "path.jitt": "Jitter no Dispositivo Vivo: EDGE∧NOISE. Nomeie ruido movendo a borda em jitter.",
+  "path.cdc": "CDC no Dispositivo Vivo: SRC∧DST. Nomeie cruzar dominios precisando de sync.",
+  "path.pw": "Pulse width no Dispositivo Vivo: PULSE∧WIDE. Nomeie pulso cumprindo largura minima.",
+  "path.asyn": "Async filter no Dispositivo Vivo: ASYNC∧FILT. Nomeie filtro limpando async.",
+  "path.retim": "Retiming no Dispositivo Vivo: LOGIC∧MOVE. Nomeie mover regs equilibrando o caminho.",  "path.prim": "Prime no Dispositivo Vivo: IMP∧MAX. Nomeie implicant maximal sendo primo.",
   "path.ess": "Essential no Dispositivo Vivo: PRIME∧ONLY. Nomeie unico cover tornando essencial.",
   "path.petr": "Petrick no Dispositivo Vivo: COL∧ROW. Nomeie produto de somas Petrick.",
   "path.cov2": "Cover min no Dispositivo Vivo: ON∧MIN. Nomeie cover minimo cobrindo o ON-set.",

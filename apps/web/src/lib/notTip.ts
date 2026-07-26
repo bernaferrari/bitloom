@@ -10135,5 +10135,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.tsu") {
+    return {
+      title: "Setup early-D meet",
+      missionId,
+      goal: "OK = D AND EARLY",
+      place: "D stable early meets setup · Living Device",
+      truth: "Path still steals · Living Device",
+      blurb: "Law: Setup time — D stable early meets setup on Living Device.",
+    };
+  }
+  if (missionId === "sf.thld") {
+    return {
+      title: "Hold late-D meet",
+      missionId,
+      goal: "OK = D AND LATE",
+      place: "D holds late after edge · Living Device",
+      truth: "Fast path still races · Living Device",
+      blurb: "Law: Hold time — D holds late after edge on Living Device.",
+    };
+  }
+  if (missionId === "sf.tcq") {
+    return {
+      title: "Clock-to-Q delay",
+      missionId,
+      goal: "CQ = CLK AND Q",
+      place: "Q updates after clk-to-Q · Living Device",
+      truth: "Setup still budgets · Living Device",
+      blurb: "Law: Clk-to-Q — Q updates after clk-to-Q on Living Device.",
+    };
+  }
+  if (missionId === "sf.jitt") {
+    return {
+      title: "Edge noise jitter",
+      missionId,
+      goal: "JIT = EDGE AND NOISE",
+      place: "Noise moves edge into jitter · Living Device",
+      truth: "Uncertainty still budgets · Living Device",
+      blurb: "Law: Jitter — noise moves edge into jitter on Living Device.",
+    };
+  }
+  if (missionId === "sf.cdc") {
+    return {
+      title: "Cross-domain sync need",
+      missionId,
+      goal: "SYNC = SRC AND DST",
+      place: "Cross-domain needs sync · Living Device",
+      truth: "Metastability still risks · Living Device",
+      blurb: "Law: CDC sync — cross-domain needs sync on Living Device.",
+    };
+  }
+  if (missionId === "sf.pw") {
+    return {
+      title: "Minimum pulse width",
+      missionId,
+      goal: "OK = PULSE AND WIDE",
+      place: "Pulse meets min width · Living Device",
+      truth: "Glitch still fails · Living Device",
+      blurb: "Law: Pulse width — pulse meets min width on Living Device.",
+    };
+  }
+  if (missionId === "sf.asyn") {
+    return {
+      title: "Async input filter clean",
+      missionId,
+      goal: "CLEAN = ASYNC AND FILT",
+      place: "Filter cleans async · Living Device",
+      truth: "Bounce still rings · Living Device",
+      blurb: "Law: Async filter — filter cleans async on Living Device.",
+    };
+  }
+  if (missionId === "sf.retim") {
+    return {
+      title: "Retiming balance path",
+      missionId,
+      goal: "BAL = LOGIC AND MOVE",
+      place: "Move regs balances path · Living Device",
+      truth: "Period still drops · Living Device",
+      blurb: "Law: Retiming — move regs balances path on Living Device.",
+    };
+  }
+
   return null;
 }
