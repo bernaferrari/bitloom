@@ -742,7 +742,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.pc2": {"prompt": "PC next: o que +4 ainda soma, por que branch ainda faz mux, e como stall ainda congela no Dispositivo Vivo?", "hint": "NPC = INC AND EN · Dispositivo Vivo."},
+  
+  "sf.ras2": {"prompt": "RAS: o que call ainda faz push, por que misalign ainda repara, e como overflow ainda wrap no Dispositivo Vivo?", "hint": "POP = RET AND DEPTH · Dispositivo Vivo."},
+  "sf.btb3": {"prompt": "BTB: o que tag ainda casa, por que train ainda atualiza, e como alias ainda confunde no Dispositivo Vivo?", "hint": "TGT = HIT AND PRED · Dispositivo Vivo."},
+  "sf.ren3": {"prompt": "Rename: o que RAT ainda escreve, por que move ainda elimina, e como free ainda fornece no Dispositivo Vivo?", "hint": "PHYS = ARCH AND ALLOC · Dispositivo Vivo."},
+  "sf.free3": {"prompt": "Freelist: o que checkpoint ainda restaura, por que squash ainda libera em lote, e como empty ainda stall rename no Dispositivo Vivo?", "hint": "FREE = RETIRE AND OLD · Dispositivo Vivo."},
+  "sf.iss3": {"prompt": "Issue: o que age ainda escolhe, por que wake ainda arma, e como port ainda liga FU no Dispositivo Vivo?", "hint": "ISS = RDY AND PORT · Dispositivo Vivo."},
+  "sf.kill3": {"prompt": "Kill: o que fetch ainda redireciona, por que RAS ainda repara, e como ROB ainda recupera no Dispositivo Vivo?", "hint": "KILL = MISP AND YOUNG · Dispositivo Vivo."},
+  "sf.cmmt3": {"prompt": "Commit: o que store ainda drena, por que exception ainda bloqueia, e como freelist ainda libera no Dispositivo Vivo?", "hint": "CMT = HEAD AND DONE · Dispositivo Vivo."},
+  "sf.sqsh3": {"prompt": "Squash: o que freelist ainda restaura em lote, por que precise ainda espera head, e como PC ainda faz vector no Dispositivo Vivo?", "hint": "SQSH = TRAP AND TAIL · Dispositivo Vivo."},"sf.pc2": {"prompt": "PC next: o que +4 ainda soma, por que branch ainda faz mux, e como stall ainda congela no Dispositivo Vivo?", "hint": "NPC = INC AND EN · Dispositivo Vivo."},
   "sf.imm2": {"prompt": "Imm mux: o que I/S/B/U/J ainda reformam, por que sign ainda estende, e como ALU ainda usa no Dispositivo Vivo?", "hint": "IMM = ISEL AND IR · Dispositivo Vivo."},
   "sf.alu3": {"prompt": "ALU: o que funct ainda decodifica, por que bypass ainda alimenta, e como flags ainda setam no Dispositivo Vivo?", "hint": "ALU = OP AND EN · Dispositivo Vivo."},
   "sf.beq2": {"prompt": "BEQ: o que subtract ainda zera, por que PC ainda faz mux do target, e como predict ainda chuta no Dispositivo Vivo?", "hint": "TAKE = EQ AND BR · Dispositivo Vivo."},

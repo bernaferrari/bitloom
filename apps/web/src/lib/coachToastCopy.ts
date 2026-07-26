@@ -1300,7 +1300,15 @@ const PT: Record<string, string> = {
   "Load writeback — WB=LOAD∧DATA load data writes back · Living Device": "Load writeback — WB=LOAD∧DATA data de load faz writeback · Dispositivo Vivo",
   "Store byte-enable — WE=STORE∧BE store with BE writes · Living Device": "Store byte-enable — WE=STORE∧BE store com BE escreve · Dispositivo Vivo",
   "CSR read — RDATA=CSR∧REN enabled CSR read returns · Living Device": "CSR read — RDATA=CSR∧REN CSR read habilitado retorna · Dispositivo Vivo",
-  "Trap gate — TRAP=EXC∧IE enabled exception traps · Living Device": "Trap gate — TRAP=EXC∧IE exception habilitada toma trap · Dispositivo Vivo"
+  "Trap gate — TRAP=EXC∧IE enabled exception traps · Living Device": "Trap gate — TRAP=EXC∧IE exception habilitada toma trap · Dispositivo Vivo",
+  "RAS return pop — POP=RET∧DEPTH ret with depth pops · Living Device": "RAS return pop — POP=RET∧DEPTH ret com depth faz pop · Dispositivo Vivo",
+  "BTB target — TGT=HIT∧PRED hit predict supplies target · Living Device": "BTB target — TGT=HIT∧PRED hit predict fornece target · Dispositivo Vivo",
+  "Rename map — PHYS=ARCH∧ALLOC arch dest allocates phys · Living Device": "Rename map — PHYS=ARCH∧ALLOC dest arch aloca phys · Dispositivo Vivo",
+  "Freelist release — FREE=RETIRE∧OLD retire frees old phys · Living Device": "Freelist release — FREE=RETIRE∧OLD retire libera phys antigo · Dispositivo Vivo",
+  "Issue port — ISS=RDY∧PORT ready port issues op · Living Device": "Issue port — ISS=RDY∧PORT port ready emite op · Dispositivo Vivo",
+  "Kill younger — KILL=MISP∧YOUNG mispredict kills younger · Living Device": "Kill younger — KILL=MISP∧YOUNG mispredict mata younger · Dispositivo Vivo",
+  "ROB commit — CMT=HEAD∧DONE head done commits · Living Device": "ROB commit — CMT=HEAD∧DONE head done faz commit · Dispositivo Vivo",
+  "Squash tail — SQSH=TRAP∧TAIL trap squashes tail · Living Device": "Squash tail — SQSH=TRAP∧TAIL trap faz squash do tail · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

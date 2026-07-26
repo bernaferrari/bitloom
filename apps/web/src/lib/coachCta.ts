@@ -1185,6 +1185,14 @@ const EN: Record<string, string> = {
   "sf.sw3": "Build store byte-enable write · Living Device",
   "sf.csr2": "Build CSR read enable · Living Device",
   "sf.trap2": "Build exception trap gate · Living Device",
+  "sf.ras2": "Build RAS return pop · Living Device",
+  "sf.btb3": "Build BTB hit-predict target · Living Device",
+  "sf.ren3": "Build rename allocate map · Living Device",
+  "sf.free3": "Build freelist retire release · Living Device",
+  "sf.iss3": "Build ready port issue · Living Device",
+  "sf.kill3": "Build mispredict kill younger · Living Device",
+  "sf.cmmt3": "Build ROB head commit · Living Device",
+  "sf.sqsh3": "Build trap squash tail · Living Device",
 
 };
 
@@ -2372,6 +2380,14 @@ const PT: Record<string, string> = {
   "sf.sw3": "Monte write de store byte-enable · Dispositivo Vivo",
   "sf.csr2": "Monte enable de CSR read · Dispositivo Vivo",
   "sf.trap2": "Monte gate de trap de exception · Dispositivo Vivo",
+  "sf.ras2": "Monte pop de return do RAS · Dispositivo Vivo",
+  "sf.btb3": "Monte target de hit-predict do BTB · Dispositivo Vivo",
+  "sf.ren3": "Monte map de allocate de rename · Dispositivo Vivo",
+  "sf.free3": "Monte release de retire do freelist · Dispositivo Vivo",
+  "sf.iss3": "Monte issue de port ready · Dispositivo Vivo",
+  "sf.kill3": "Monte kill de younger em mispredict · Dispositivo Vivo",
+  "sf.cmmt3": "Monte commit de head do ROB · Dispositivo Vivo",
+  "sf.sqsh3": "Monte squash de tail em trap · Dispositivo Vivo",
 
 };
 
@@ -3576,6 +3592,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.sw3": "Store byte-enable write",
   "sf.csr2": "CSR read enable",
   "sf.trap2": "Exception trap gate",
+  "sf.ras2": "RAS return pop",
+  "sf.btb3": "BTB hit-predict target",
+  "sf.ren3": "Rename allocate map",
+  "sf.free3": "Freelist retire release",
+  "sf.iss3": "Ready port issue",
+  "sf.kill3": "Mispredict kill younger",
+  "sf.cmmt3": "ROB head commit",
+  "sf.sqsh3": "Trap squash tail",
 
 };
 
@@ -4763,6 +4787,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.sw3": "Write de store byte-enable",
   "sf.csr2": "Enable de CSR read",
   "sf.trap2": "Gate de trap de exception",
+  "sf.ras2": "Pop de return do RAS",
+  "sf.btb3": "Target de hit-predict do BTB",
+  "sf.ren3": "Map de allocate de rename",
+  "sf.free3": "Release de retire do freelist",
+  "sf.iss3": "Issue de port ready",
+  "sf.kill3": "Kill de younger em mispredict",
+  "sf.cmmt3": "Commit de head do ROB",
+  "sf.sqsh3": "Squash de tail em trap",
 
 };
 

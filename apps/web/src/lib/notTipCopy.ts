@@ -2633,7 +2633,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.pc2": {
+  
+  "sf.ras2": {
+    title: "Pop de return do RAS",
+    goal: "POP = RET AND DEPTH",
+    place: "Ret com depth faz pop · Dispositivo Vivo",
+    truth: "Call ainda faz push · Dispositivo Vivo",
+    blurb: "Lei: RAS return pop — ret com depth faz pop no Dispositivo Vivo.",
+  },
+  "sf.btb3": {
+    title: "Target de hit-predict do BTB",
+    goal: "TGT = HIT AND PRED",
+    place: "Hit predict fornece target · Dispositivo Vivo",
+    truth: "Tag ainda casa · Dispositivo Vivo",
+    blurb: "Lei: BTB target — hit predict fornece target no Dispositivo Vivo.",
+  },
+  "sf.ren3": {
+    title: "Map de allocate de rename",
+    goal: "PHYS = ARCH AND ALLOC",
+    place: "Dest arch aloca phys · Dispositivo Vivo",
+    truth: "RAT ainda escreve · Dispositivo Vivo",
+    blurb: "Lei: Rename map — dest arch aloca phys no Dispositivo Vivo.",
+  },
+  "sf.free3": {
+    title: "Release de retire do freelist",
+    goal: "FREE = RETIRE AND OLD",
+    place: "Retire libera phys antigo · Dispositivo Vivo",
+    truth: "Checkpoint ainda restaura · Dispositivo Vivo",
+    blurb: "Lei: Freelist release — retire libera phys antigo no Dispositivo Vivo.",
+  },
+  "sf.iss3": {
+    title: "Issue de port ready",
+    goal: "ISS = RDY AND PORT",
+    place: "Port ready emite op · Dispositivo Vivo",
+    truth: "Age ainda escolhe · Dispositivo Vivo",
+    blurb: "Lei: Issue port — port ready emite op no Dispositivo Vivo.",
+  },
+  "sf.kill3": {
+    title: "Kill de younger em mispredict",
+    goal: "KILL = MISP AND YOUNG",
+    place: "Mispredict mata younger · Dispositivo Vivo",
+    truth: "Fetch ainda redireciona · Dispositivo Vivo",
+    blurb: "Lei: Kill younger — mispredict mata younger no Dispositivo Vivo.",
+  },
+  "sf.cmmt3": {
+    title: "Commit de head do ROB",
+    goal: "CMT = HEAD AND DONE",
+    place: "Head done faz commit · Dispositivo Vivo",
+    truth: "Store ainda drena · Dispositivo Vivo",
+    blurb: "Lei: ROB commit — head done faz commit no Dispositivo Vivo.",
+  },
+  "sf.sqsh3": {
+    title: "Squash de tail em trap",
+    goal: "SQSH = TRAP AND TAIL",
+    place: "Trap faz squash do tail · Dispositivo Vivo",
+    truth: "Freelist ainda restaura em lote · Dispositivo Vivo",
+    blurb: "Lei: Squash tail — trap faz squash do tail no Dispositivo Vivo.",
+  },
+"sf.pc2": {
     title: "Enable de incremento de PC",
     goal: "NPC = INC AND EN",
     place: "Incremento habilitado avanca PC · Dispositivo Vivo",

@@ -11917,5 +11917,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.ras2") {
+    return {
+      title: "RAS return pop",
+      missionId,
+      goal: "POP = RET AND DEPTH",
+      place: "Ret with depth pops · Living Device",
+      truth: "Call still pushes · Living Device",
+      blurb: "Law: RAS return pop — ret with depth pops on Living Device.",
+    };
+  }
+  if (missionId === "sf.btb3") {
+    return {
+      title: "BTB hit-predict target",
+      missionId,
+      goal: "TGT = HIT AND PRED",
+      place: "Hit predict supplies target · Living Device",
+      truth: "Tag still matches · Living Device",
+      blurb: "Law: BTB target — hit predict supplies target on Living Device.",
+    };
+  }
+  if (missionId === "sf.ren3") {
+    return {
+      title: "Rename allocate map",
+      missionId,
+      goal: "PHYS = ARCH AND ALLOC",
+      place: "Arch dest allocates phys · Living Device",
+      truth: "RAT still writes · Living Device",
+      blurb: "Law: Rename map — arch dest allocates phys on Living Device.",
+    };
+  }
+  if (missionId === "sf.free3") {
+    return {
+      title: "Freelist retire release",
+      missionId,
+      goal: "FREE = RETIRE AND OLD",
+      place: "Retire frees old phys · Living Device",
+      truth: "Checkpoint still restores · Living Device",
+      blurb: "Law: Freelist release — retire frees old phys on Living Device.",
+    };
+  }
+  if (missionId === "sf.iss3") {
+    return {
+      title: "Ready port issue",
+      missionId,
+      goal: "ISS = RDY AND PORT",
+      place: "Ready port issues op · Living Device",
+      truth: "Age still picks · Living Device",
+      blurb: "Law: Issue port — ready port issues op on Living Device.",
+    };
+  }
+  if (missionId === "sf.kill3") {
+    return {
+      title: "Mispredict kill younger",
+      missionId,
+      goal: "KILL = MISP AND YOUNG",
+      place: "Mispredict kills younger · Living Device",
+      truth: "Fetch still redirects · Living Device",
+      blurb: "Law: Kill younger — mispredict kills younger on Living Device.",
+    };
+  }
+  if (missionId === "sf.cmmt3") {
+    return {
+      title: "ROB head commit",
+      missionId,
+      goal: "CMT = HEAD AND DONE",
+      place: "Head done commits · Living Device",
+      truth: "Store still drains · Living Device",
+      blurb: "Law: ROB commit — head done commits on Living Device.",
+    };
+  }
+  if (missionId === "sf.sqsh3") {
+    return {
+      title: "Trap squash tail",
+      missionId,
+      goal: "SQSH = TRAP AND TAIL",
+      place: "Trap squashes tail · Living Device",
+      truth: "Freelist still bulk-restores · Living Device",
+      blurb: "Law: Squash tail — trap squashes tail on Living Device.",
+    };
+  }
+
   return null;
 }
