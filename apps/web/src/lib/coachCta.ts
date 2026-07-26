@@ -1169,6 +1169,14 @@ const EN: Record<string, string> = {
   "sf.adec2": "Build address decode device hit · Living Device",
   "sf.arb2": "Build masked request grant · Living Device",
   "sf.skid3": "Build stalled valid skid capture · Living Device",
+  "sf.tag2": "Build tag-valid cache hit · Living Device",
+  "sf.way3": "Build any-way hit OR · Living Device",
+  "sf.set2": "Build set-index enable · Living Device",
+  "sf.lru2": "Build LRU unused victim · Living Device",
+  "sf.mesi3": "Build MESI owner-write Modified · Living Device",
+  "sf.inv3": "Build snoop-hit invalidate · Living Device",
+  "sf.wb2": "Build dirty eviction writeback · Living Device",
+  "sf.fill2": "Build miss data fill · Living Device",
 
 };
 
@@ -2340,6 +2348,14 @@ const PT: Record<string, string> = {
   "sf.adec2": "Monte hit de decode de address · Dispositivo Vivo",
   "sf.arb2": "Monte grant de request mascarado · Dispositivo Vivo",
   "sf.skid3": "Monte capture de skid em stall · Dispositivo Vivo",
+  "sf.tag2": "Monte hit de tag valid · Dispositivo Vivo",
+  "sf.way3": "Monte OR de hit de way · Dispositivo Vivo",
+  "sf.set2": "Monte enable de set-index · Dispositivo Vivo",
+  "sf.lru2": "Monte victim LRU · Dispositivo Vivo",
+  "sf.mesi3": "Monte MESI Modified de owner-write · Dispositivo Vivo",
+  "sf.inv3": "Monte invalidate de snoop-hit · Dispositivo Vivo",
+  "sf.wb2": "Monte writeback de eviction dirty · Dispositivo Vivo",
+  "sf.fill2": "Monte fill de miss com data · Dispositivo Vivo",
 
 };
 
@@ -3528,6 +3544,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.adec2": "Address decode device hit",
   "sf.arb2": "Masked request grant",
   "sf.skid3": "Stalled valid skid capture",
+  "sf.tag2": "Tag-valid cache hit",
+  "sf.way3": "Any-way hit OR",
+  "sf.set2": "Set-index enable",
+  "sf.lru2": "LRU unused victim",
+  "sf.mesi3": "MESI owner-write Modified",
+  "sf.inv3": "Snoop-hit invalidate",
+  "sf.wb2": "Dirty eviction writeback",
+  "sf.fill2": "Miss data fill",
 
 };
 
@@ -4699,6 +4723,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.adec2": "Hit de decode de address",
   "sf.arb2": "Grant de request mascarado",
   "sf.skid3": "Capture de skid em stall",
+  "sf.tag2": "Hit de tag valid",
+  "sf.way3": "OR de hit de way",
+  "sf.set2": "Enable de set-index",
+  "sf.lru2": "Victim LRU",
+  "sf.mesi3": "MESI Modified de owner-write",
+  "sf.inv3": "Invalidate de snoop-hit",
+  "sf.wb2": "Writeback de eviction dirty",
+  "sf.fill2": "Fill de miss com data",
 
 };
 

@@ -11755,5 +11755,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.tag2") {
+    return {
+      title: "Tag-valid cache hit",
+      missionId,
+      goal: "HIT = TAG AND V",
+      place: "Matching valid tag hits · Living Device",
+      truth: "Compare still matches · Living Device",
+      blurb: "Law: Tag valid hit — matching valid tag hits on Living Device.",
+    };
+  }
+  if (missionId === "sf.way3") {
+    return {
+      title: "Any-way hit OR",
+      missionId,
+      goal: "WAY = HIT0 OR HIT1",
+      place: "Any way hit asserts · Living Device",
+      truth: "Mux still picks data · Living Device",
+      blurb: "Law: Way OR hit — any way hit asserts on Living Device.",
+    };
+  }
+  if (missionId === "sf.set2") {
+    return {
+      title: "Set-index enable",
+      missionId,
+      goal: "SET = IDX AND EN",
+      place: "Enabled index selects set · Living Device",
+      truth: "Bits still extract · Living Device",
+      blurb: "Law: Set index enable — enabled index selects set on Living Device.",
+    };
+  }
+  if (missionId === "sf.lru2") {
+    return {
+      title: "LRU unused victim",
+      missionId,
+      goal: "VICT = COLD AND PICK",
+      place: "Cold way pick is victim · Living Device",
+      truth: "Age still updates · Living Device",
+      blurb: "Law: LRU victim — cold way pick is victim on Living Device.",
+    };
+  }
+  if (missionId === "sf.mesi3") {
+    return {
+      title: "MESI owner-write Modified",
+      missionId,
+      goal: "M = OWN AND WR",
+      place: "Owner write enters M · Living Device",
+      truth: "Dirty still sets · Living Device",
+      blurb: "Law: MESI modified — owner write enters M on Living Device.",
+    };
+  }
+  if (missionId === "sf.inv3") {
+    return {
+      title: "Snoop-hit invalidate",
+      missionId,
+      goal: "INV = SNOOP AND HIT",
+      place: "Snoop hit invalidates line · Living Device",
+      truth: "Shared still drops · Living Device",
+      blurb: "Law: Snoop invalidate — snoop hit invalidates line on Living Device.",
+    };
+  }
+  if (missionId === "sf.wb2") {
+    return {
+      title: "Dirty eviction writeback",
+      missionId,
+      goal: "WB = DIRTY AND EVICT",
+      place: "Dirty eviction writes back · Living Device",
+      truth: "Bus still claims · Living Device",
+      blurb: "Law: Dirty writeback — dirty eviction writes back on Living Device.",
+    };
+  }
+  if (missionId === "sf.fill2") {
+    return {
+      title: "Miss data fill",
+      missionId,
+      goal: "FILL = MISS AND DATA",
+      place: "Miss with data fills line · Living Device",
+      truth: "MSHR still allocates · Living Device",
+      blurb: "Law: Miss fill — miss with data fills line on Living Device.",
+    };
+  }
+
   return null;
 }

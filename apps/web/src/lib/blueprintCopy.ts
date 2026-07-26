@@ -740,7 +740,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.cred2": {"prompt": "Credit: o que counter ainda incrementa, por que stall ainda espera vazio, e como VC ainda rastreia no Dispositivo Vivo?", "hint": "GO = RET AND FREE · Dispositivo Vivo."},
+  
+  "sf.tag2": {"prompt": "Tag hit: o que compare ainda casa, por que invalid ainda erra, e como way ainda faz OR no Dispositivo Vivo?", "hint": "HIT = TAG AND V · Dispositivo Vivo."},
+  "sf.way3": {"prompt": "Way OR: o que mux ainda escolhe data, por que multi-hit ainda falha, e como LRU ainda atualiza no Dispositivo Vivo?", "hint": "WAY = HIT0 OR HIT1 · Dispositivo Vivo."},
+  "sf.set2": {"prompt": "Set index: o que bits ainda extraem, por que power ainda faz gate, e como bank ainda direciona no Dispositivo Vivo?", "hint": "SET = IDX AND EN · Dispositivo Vivo."},
+  "sf.lru2": {"prompt": "LRU: o que age ainda atualiza, por que random ainda compete, e como PLRU ainda anda na arvore no Dispositivo Vivo?", "hint": "VICT = COLD AND PICK · Dispositivo Vivo."},
+  "sf.mesi3": {"prompt": "MESI M: o que dirty ainda seta, por que exclusive ainda sobe, e como snoop ainda sonda no Dispositivo Vivo?", "hint": "M = OWN AND WR · Dispositivo Vivo."},
+  "sf.inv3": {"prompt": "Invalidate: o que shared ainda cai, por que exclusive ainda perde, e como directory ainda rastreia no Dispositivo Vivo?", "hint": "INV = SNOOP AND HIT · Dispositivo Vivo."},
+  "sf.wb2": {"prompt": "Writeback: o que bus ainda reivindica, por que clean ainda pula, e como MSHR ainda rastreia no Dispositivo Vivo?", "hint": "WB = DIRTY AND EVICT · Dispositivo Vivo."},
+  "sf.fill2": {"prompt": "Fill: o que MSHR ainda aloca, por que critical-word ainda vem primeiro, e como valid ainda seta no Dispositivo Vivo?", "hint": "FILL = MISS AND DATA · Dispositivo Vivo."},"sf.cred2": {"prompt": "Credit: o que counter ainda incrementa, por que stall ainda espera vazio, e como VC ainda rastreia no Dispositivo Vivo?", "hint": "GO = RET AND FREE · Dispositivo Vivo."},
   "sf.vc2": {"prompt": "VC: o que classe ainda isola, por que deadlock ainda quebra, e como credit ainda e por VC no Dispositivo Vivo?", "hint": "VC = CLS AND REQ · Dispositivo Vivo."},
   "sf.rtry2": {"prompt": "Retry: o que scoreboard ainda segura, por que timeout ainda limita, e como id ainda casa no Dispositivo Vivo?", "hint": "RETRY = NACK AND PEND · Dispositivo Vivo."},
   "sf.tmo2": {"prompt": "Timeout: o que watchdog ainda conta, por que abort ainda limpa, e como retry ainda segue no Dispositivo Vivo?", "hint": "TMO = WAIT AND EXP · Dispositivo Vivo."},

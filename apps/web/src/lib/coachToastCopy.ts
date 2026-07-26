@@ -1284,7 +1284,15 @@ const PT: Record<string, string> = {
   "Backpressure hold — HOLD=FULL∧VALID full valid holds beat · Living Device": "Backpressure hold — HOLD=FULL∧VALID valid em cheio segura beat · Dispositivo Vivo",
   "Addr decode — DEV=HIT∧SEL hit select enables device · Living Device": "Addr decode — DEV=HIT∧SEL hit select habilita device · Dispositivo Vivo",
   "Masked arbiter — GNT=REQA∧MASK masked request wins grant · Living Device": "Masked arbiter — GNT=REQA∧MASK request mascarado vence grant · Dispositivo Vivo",
-  "Skid capture — CAP=IN_V∧STALL stalled valid captures skid · Living Device": "Skid capture — CAP=IN_V∧STALL valid em stall captura skid · Dispositivo Vivo"
+  "Skid capture — CAP=IN_V∧STALL stalled valid captures skid · Living Device": "Skid capture — CAP=IN_V∧STALL valid em stall captura skid · Dispositivo Vivo",
+  "Tag valid hit — HIT=TAG∧V matching valid tag hits · Living Device": "Tag valid hit — HIT=TAG∧V tag valid casado da hit · Dispositivo Vivo",
+  "Way OR hit — WAY=HIT0∨HIT1 any way hit asserts · Living Device": "Way OR hit — WAY=HIT0∨HIT1 hit em qualquer way afirma · Dispositivo Vivo",
+  "Set index enable — SET=IDX∧EN enabled index selects set · Living Device": "Set index enable — SET=IDX∧EN index habilitado seleciona set · Dispositivo Vivo",
+  "LRU victim — VICT=COLD∧PICK cold way pick is victim · Living Device": "LRU victim — VICT=COLD∧PICK pick de way cold e victim · Dispositivo Vivo",
+  "MESI modified — M=OWN∧WR owner write enters M · Living Device": "MESI modified — M=OWN∧WR write de owner entra em M · Dispositivo Vivo",
+  "Snoop invalidate — INV=SNOOP∧HIT snoop hit invalidates line · Living Device": "Snoop invalidate — INV=SNOOP∧HIT snoop hit invalida line · Dispositivo Vivo",
+  "Dirty writeback — WB=DIRTY∧EVICT dirty eviction writes back · Living Device": "Dirty writeback — WB=DIRTY∧EVICT eviction dirty faz writeback · Dispositivo Vivo",
+  "Miss fill — FILL=MISS∧DATA miss with data fills line · Living Device": "Miss fill — FILL=MISS∧DATA miss com data preenche line · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

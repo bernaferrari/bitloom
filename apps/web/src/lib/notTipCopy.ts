@@ -2631,7 +2631,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.cred2": {
+  
+  "sf.tag2": {
+    title: "Hit de tag valid",
+    goal: "HIT = TAG AND V",
+    place: "Tag valid casado da hit · Dispositivo Vivo",
+    truth: "Compare ainda casa · Dispositivo Vivo",
+    blurb: "Lei: Tag valid hit — tag valid casado da hit no Dispositivo Vivo.",
+  },
+  "sf.way3": {
+    title: "OR de hit de way",
+    goal: "WAY = HIT0 OR HIT1",
+    place: "Hit em qualquer way afirma · Dispositivo Vivo",
+    truth: "Mux ainda escolhe data · Dispositivo Vivo",
+    blurb: "Lei: Way OR hit — hit em qualquer way afirma no Dispositivo Vivo.",
+  },
+  "sf.set2": {
+    title: "Enable de set-index",
+    goal: "SET = IDX AND EN",
+    place: "Index habilitado seleciona set · Dispositivo Vivo",
+    truth: "Bits ainda extraem · Dispositivo Vivo",
+    blurb: "Lei: Set index enable — index habilitado seleciona set no Dispositivo Vivo.",
+  },
+  "sf.lru2": {
+    title: "Victim LRU",
+    goal: "VICT = COLD AND PICK",
+    place: "Pick de way cold e victim · Dispositivo Vivo",
+    truth: "Age ainda atualiza · Dispositivo Vivo",
+    blurb: "Lei: LRU victim — pick de way cold e victim no Dispositivo Vivo.",
+  },
+  "sf.mesi3": {
+    title: "MESI Modified de owner-write",
+    goal: "M = OWN AND WR",
+    place: "Write de owner entra em M · Dispositivo Vivo",
+    truth: "Dirty ainda seta · Dispositivo Vivo",
+    blurb: "Lei: MESI modified — write de owner entra em M no Dispositivo Vivo.",
+  },
+  "sf.inv3": {
+    title: "Invalidate de snoop-hit",
+    goal: "INV = SNOOP AND HIT",
+    place: "Snoop hit invalida line · Dispositivo Vivo",
+    truth: "Shared ainda cai · Dispositivo Vivo",
+    blurb: "Lei: Snoop invalidate — snoop hit invalida line no Dispositivo Vivo.",
+  },
+  "sf.wb2": {
+    title: "Writeback de eviction dirty",
+    goal: "WB = DIRTY AND EVICT",
+    place: "Eviction dirty faz writeback · Dispositivo Vivo",
+    truth: "Bus ainda reivindica · Dispositivo Vivo",
+    blurb: "Lei: Dirty writeback — eviction dirty faz writeback no Dispositivo Vivo.",
+  },
+  "sf.fill2": {
+    title: "Fill de miss com data",
+    goal: "FILL = MISS AND DATA",
+    place: "Miss com data preenche line · Dispositivo Vivo",
+    truth: "MSHR ainda aloca · Dispositivo Vivo",
+    blurb: "Lei: Miss fill — miss com data preenche line no Dispositivo Vivo.",
+  },
+"sf.cred2": {
     title: "Release de credit return",
     goal: "GO = RET AND FREE",
     place: "Credit free retornado habilita send · Dispositivo Vivo",

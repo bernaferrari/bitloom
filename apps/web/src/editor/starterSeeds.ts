@@ -11211,6 +11211,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "tag2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TAG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "V" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Tag valid hit — HIT=TAG∧V matching valid tag hits · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "way3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HIT0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HIT1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WAY" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Way OR hit — WAY=HIT0∨HIT1 any way hit asserts · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "set2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IDX" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SET" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Set index enable — SET=IDX∧EN enabled index selects set · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lru2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "COLD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PICK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "VICT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LRU victim — VICT=COLD∧PICK cold way pick is victim · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mesi3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OWN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "M" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MESI modified — M=OWN∧WR owner write enters M · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "inv3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SNOOP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "INV" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Snoop invalidate — INV=SNOOP∧HIT snoop hit invalidates line · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wb2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DIRTY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EVICT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WB" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Dirty writeback — WB=DIRTY∧EVICT dirty eviction writes back · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fill2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DATA" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FILL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Miss fill — FILL=MISS∧DATA miss with data fills line · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;
