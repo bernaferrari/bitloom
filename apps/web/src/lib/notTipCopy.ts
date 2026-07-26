@@ -2587,7 +2587,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.tori": {
+  
+  "sf.free-l": {
+    title: "Release de freelist no retire",
+    goal: "FREE = RETIRE AND OLD",
+    place: "Retire libera o phys reg antigo · Dispositivo Vivo",
+    truth: "Rename ainda aloca · Dispositivo Vivo",
+    blurb: "Lei: freelist — retire libera o phys reg antigo no Dispositivo Vivo.",
+  },
+  "sf.btb-m": {
+    title: "Fallthrough not-taken de BTB miss",
+    goal: "NT = BR AND MISS",
+    place: "Branch faz fallthrough not-taken · Dispositivo Vivo",
+    truth: "Cold ainda custa · Dispositivo Vivo",
+    blurb: "Lei: BTB miss — branch faz fallthrough not-taken no Dispositivo Vivo.",
+  },
+  "sf.ras-u": {
+    title: "Push de RAS no call",
+    goal: "PUSH = CALL AND LINK",
+    place: "Call empurra o return link · Dispositivo Vivo",
+    truth: "Profundidade ainda limita · Dispositivo Vivo",
+    blurb: "Lei: RAS push — call empurra o return link no Dispositivo Vivo.",
+  },
+  "sf.ras-d": {
+    title: "Pop de RAS no return",
+    goal: "POP = RET AND HIT",
+    place: "Return faz pop do target previsto · Dispositivo Vivo",
+    truth: "Underflow ainda falha · Dispositivo Vivo",
+    blurb: "Lei: RAS pop — return faz pop do target previsto no Dispositivo Vivo.",
+  },
+  "sf.ret-s": {
+    title: "Target do topo da return-stack",
+    goal: "TGT = RET AND TOP",
+    place: "Topo da stack e o return target · Dispositivo Vivo",
+    truth: "Vazio ainda erra · Dispositivo Vivo",
+    blurb: "Lei: return stack — topo da stack e o return target no Dispositivo Vivo.",
+  },
+  "sf.ibr": {
+    title: "Target BTB de branch indireto",
+    goal: "TGT = IND AND BTB",
+    place: "BTB fornece o target · Dispositivo Vivo",
+    truth: "ITTAGE ainda refina · Dispositivo Vivo",
+    blurb: "Lei: indirect branch — BTB fornece o target no Dispositivo Vivo.",
+  },
+  "sf.loop-t": {
+    title: "Termino de contador de loop",
+    goal: "EXIT = CNT AND ZERO",
+    place: "Contador em zero sai do loop · Dispositivo Vivo",
+    truth: "Trip count ainda treina · Dispositivo Vivo",
+    blurb: "Lei: loop terminate — contador em zero sai do loop no Dispositivo Vivo.",
+  },
+  "sf.itt": {
+    title: "Hit de historico tagged ITTAGE",
+    goal: "HIT = HIST AND TAG",
+    place: "Match de historico tagged e hit · Dispositivo Vivo",
+    truth: "Geometric ainda alonga · Dispositivo Vivo",
+    blurb: "Lei: ITTAGE — match de historico tagged e hit no Dispositivo Vivo.",
+  },
+"sf.tori": {
     title: "Hop wraparound de torus",
     goal: "HOP = EDGE AND WRAP",
     place: "Borda faz wrap para o outro lado · Dispositivo Vivo",

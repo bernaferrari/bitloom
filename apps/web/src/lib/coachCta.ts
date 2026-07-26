@@ -817,6 +817,14 @@ const EN: Record<string, string> = {
   "sf.arbf": "Build fixed-priority arbiter · Living Device",
   "sf.vchan": "Build VC allocation grant · Living Device",
   "sf.sa-g": "Build switch allocation grant · Living Device",
+  "sf.free-l": "Build freelist release on retire · Living Device",
+  "sf.btb-m": "Build BTB miss not-taken fallthrough · Living Device",
+  "sf.ras-u": "Build RAS push on call · Living Device",
+  "sf.ras-d": "Build RAS pop on return · Living Device",
+  "sf.ret-s": "Build return-stack top target · Living Device",
+  "sf.ibr": "Build indirect branch BTB target · Living Device",
+  "sf.loop-t": "Build loop counter terminate · Living Device",
+  "sf.itt": "Build ITTAGE tagged history hit · Living Device",
 
 };
 
@@ -1636,6 +1644,14 @@ const PT: Record<string, string> = {
   "sf.arbf": "Monte arbitro de prioridade fixa · Dispositivo Vivo",
   "sf.vchan": "Monte grant de alocacao de VC · Dispositivo Vivo",
   "sf.sa-g": "Monte grant de switch allocation · Dispositivo Vivo",
+  "sf.free-l": "Monte release de freelist no retire · Dispositivo Vivo",
+  "sf.btb-m": "Monte fallthrough not-taken de BTB miss · Dispositivo Vivo",
+  "sf.ras-u": "Monte push de RAS no call · Dispositivo Vivo",
+  "sf.ras-d": "Monte pop de RAS no return · Dispositivo Vivo",
+  "sf.ret-s": "Monte target do topo da return-stack · Dispositivo Vivo",
+  "sf.ibr": "Monte target BTB de branch indireto · Dispositivo Vivo",
+  "sf.loop-t": "Monte termino de contador de loop · Dispositivo Vivo",
+  "sf.itt": "Monte hit de historico tagged ITTAGE · Dispositivo Vivo",
 
 };
 
@@ -2472,6 +2488,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.arbf": "Fixed-priority arbiter",
   "sf.vchan": "VC allocation grant",
   "sf.sa-g": "Switch allocation grant",
+  "sf.free-l": "Freelist release on retire",
+  "sf.btb-m": "BTB miss not-taken fallthrough",
+  "sf.ras-u": "RAS push on call",
+  "sf.ras-d": "RAS pop on return",
+  "sf.ret-s": "Return-stack top target",
+  "sf.ibr": "Indirect branch BTB target",
+  "sf.loop-t": "Loop counter terminate",
+  "sf.itt": "ITTAGE tagged history hit",
 
 };
 
@@ -3291,6 +3315,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.arbf": "Arbitro de prioridade fixa",
   "sf.vchan": "Grant de alocacao de VC",
   "sf.sa-g": "Grant de switch allocation",
+  "sf.free-l": "Release de freelist no retire",
+  "sf.btb-m": "Fallthrough not-taken de BTB miss",
+  "sf.ras-u": "Push de RAS no call",
+  "sf.ras-d": "Pop de RAS no return",
+  "sf.ret-s": "Target do topo da return-stack",
+  "sf.ibr": "Target BTB de branch indireto",
+  "sf.loop-t": "Termino de contador de loop",
+  "sf.itt": "Hit de historico tagged ITTAGE",
 
 };
 

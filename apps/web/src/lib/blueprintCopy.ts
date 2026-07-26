@@ -696,7 +696,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.tori": {"prompt": "Torus: o que diametro ainda cai pela metade, por que wrap ainda aliasa, e como dateline ainda emparelha no Dispositivo Vivo?", "hint": "HOP = EDGE AND WRAP · Dispositivo Vivo."},
+  
+  "sf.free-l": {"prompt": "Freelist: o que rename ainda aloca, por que squash ainda restaura, e como o pool ainda drena no Dispositivo Vivo?", "hint": "FREE = RETIRE AND OLD · Dispositivo Vivo."},
+  "sf.btb-m": {"prompt": "BTB miss: o que cold ainda custa, por que allocate ainda preenche, e como taken ainda recupera no Dispositivo Vivo?", "hint": "NT = BR AND MISS · Dispositivo Vivo."},
+  "sf.ras-u": {"prompt": "RAS push: o que profundidade ainda limita, por que overflow ainda descarta, e como nested ainda empilha no Dispositivo Vivo?", "hint": "PUSH = CALL AND LINK · Dispositivo Vivo."},
+  "sf.ras-d": {"prompt": "RAS pop: o que underflow ainda falha, por que mispredict ainda faz flush, e como o par ainda casa no Dispositivo Vivo?", "hint": "POP = RET AND HIT · Dispositivo Vivo."},
+  "sf.ret-s": {"prompt": "Return stack: o que TOS ainda nomeia, por que vazio ainda erra, e como call/ret ainda equilibram no Dispositivo Vivo?", "hint": "TGT = RET AND TOP · Dispositivo Vivo."},
+  "sf.ibr": {"prompt": "Indirect branch: o que ITTAGE ainda refina, por que BTB ainda sementeia, e como jumptable ainda thrasha no Dispositivo Vivo?", "hint": "TGT = IND AND BTB · Dispositivo Vivo."},
+  "sf.loop-t": {"prompt": "Loop term: o que trip count ainda treina, por que ultima iter ainda vira, e como nested ainda confunde no Dispositivo Vivo?", "hint": "EXIT = CNT AND ZERO · Dispositivo Vivo."},
+  "sf.itt": {"prompt": "ITTAGE: o que geometric ainda alonga, por que provider ainda vence, e como altpred ainda respalda no Dispositivo Vivo?", "hint": "HIT = HIST AND TAG · Dispositivo Vivo."},"sf.tori": {"prompt": "Torus: o que diametro ainda cai pela metade, por que wrap ainda aliasa, e como dateline ainda emparelha no Dispositivo Vivo?", "hint": "HOP = EDGE AND WRAP · Dispositivo Vivo."},
   "sf.dline": {"prompt": "Dateline: o que ciclo ainda quebra, por que duas VCs ainda bastam, e como torus ainda precisa disso no Dispositivo Vivo?", "hint": "OK = CROSS AND VC1 · Dispositivo Vivo."},
   "sf.obliv": {"prompt": "Oblivious: o que carga ainda ignora, por que adaptive ainda difere, e como liberdade de deadlock ainda se mantem no Dispositivo Vivo?", "hint": "PATH = SRC AND DST · Dispositivo Vivo."},
   "sf.bpres": {"prompt": "Backpressure: o que credito ainda substitui, por que lossless ainda precisa, e como bolha ainda se forma no Dispositivo Vivo?", "hint": "STALL = FULL AND REQ · Dispositivo Vivo."},

@@ -8191,5 +8191,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.free-l") {
+    return {
+      title: "Freelist release on retire",
+      missionId,
+      goal: "FREE = RETIRE AND OLD",
+      place: "Retire frees the old phys reg · Living Device",
+      truth: "Rename still allocates · Living Device",
+      blurb: "Law: Freelist — retire frees the old phys reg on Living Device.",
+    };
+  }
+  if (missionId === "sf.btb-m") {
+    return {
+      title: "BTB miss not-taken fallthrough",
+      missionId,
+      goal: "NT = BR AND MISS",
+      place: "Branch falls through not-taken · Living Device",
+      truth: "Cold still costs · Living Device",
+      blurb: "Law: BTB miss — branch falls through not-taken on Living Device.",
+    };
+  }
+  if (missionId === "sf.ras-u") {
+    return {
+      title: "RAS push on call",
+      missionId,
+      goal: "PUSH = CALL AND LINK",
+      place: "Call pushes the return link · Living Device",
+      truth: "Depth still bounds · Living Device",
+      blurb: "Law: RAS push — call pushes the return link on Living Device.",
+    };
+  }
+  if (missionId === "sf.ras-d") {
+    return {
+      title: "RAS pop on return",
+      missionId,
+      goal: "POP = RET AND HIT",
+      place: "Return pops the predicted target · Living Device",
+      truth: "Underflow still fails · Living Device",
+      blurb: "Law: RAS pop — return pops the predicted target on Living Device.",
+    };
+  }
+  if (missionId === "sf.ret-s") {
+    return {
+      title: "Return-stack top target",
+      missionId,
+      goal: "TGT = RET AND TOP",
+      place: "Top-of-stack is the return target · Living Device",
+      truth: "Empty still misses · Living Device",
+      blurb: "Law: Return stack — top-of-stack is the return target on Living Device.",
+    };
+  }
+  if (missionId === "sf.ibr") {
+    return {
+      title: "Indirect branch BTB target",
+      missionId,
+      goal: "TGT = IND AND BTB",
+      place: "BTB supplies the target · Living Device",
+      truth: "ITTAGE still refines · Living Device",
+      blurb: "Law: Indirect branch — BTB supplies the target on Living Device.",
+    };
+  }
+  if (missionId === "sf.loop-t") {
+    return {
+      title: "Loop counter terminate",
+      missionId,
+      goal: "EXIT = CNT AND ZERO",
+      place: "Counter zero exits the loop · Living Device",
+      truth: "Trip count still trains · Living Device",
+      blurb: "Law: Loop terminate — counter zero exits the loop on Living Device.",
+    };
+  }
+  if (missionId === "sf.itt") {
+    return {
+      title: "ITTAGE tagged history hit",
+      missionId,
+      goal: "HIT = HIST AND TAG",
+      place: "Tagged history match is a hit · Living Device",
+      truth: "Geometric still lengths · Living Device",
+      blurb: "Law: ITTAGE — tagged history match is a hit on Living Device.",
+    };
+  }
+
   return null;
 }

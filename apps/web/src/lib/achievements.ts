@@ -1393,6 +1393,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.vchan":
     case "sf.sa-g":
       return ["path_walker", "both_agree"];
+
+    case "sf.free-l":
+    case "sf.btb-m":
+    case "sf.ras-u":
+    case "sf.ras-d":
+    case "sf.ret-s":
+    case "sf.ibr":
+    case "sf.loop-t":
+    case "sf.itt":
+      return ["path_walker", "both_agree"];
 default:
       return [];
   }

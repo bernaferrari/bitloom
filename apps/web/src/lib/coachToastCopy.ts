@@ -932,7 +932,15 @@ const PT: Record<string, string> = {
   "RR arbiter — GNT=R0∨R1 round-robin serves a requester · Living Device": "RR arbiter — GNT=R0∨R1 round-robin atende um requester · Dispositivo Vivo",
   "Fixed arbiter — GNT=HI∨LO high wins over low · Living Device": "Fixed arbiter — GNT=HI∨LO high vence over low · Dispositivo Vivo",
   "VC allocate — ALLOC=FREE∧REQ free VC grants request · Living Device": "VC allocate — ALLOC=FREE∧REQ VC livre concede request · Dispositivo Vivo",
-  "Switch alloc — SA=VA∧PORT VA plus free port wins SA · Living Device": "Switch alloc — SA=VA∧PORT VA mais porta livre vence SA · Dispositivo Vivo"
+  "Switch alloc — SA=VA∧PORT VA plus free port wins SA · Living Device": "Switch alloc — SA=VA∧PORT VA mais porta livre vence SA · Dispositivo Vivo",
+  "Freelist release — FREE=RETIRE∧OLD retire frees old phys reg · Living Device": "Freelist release — FREE=RETIRE∧OLD retire libera phys reg antigo · Dispositivo Vivo",
+  "BTB miss — NT=BR∧MISS miss falls through not-taken · Living Device": "BTB miss — NT=BR∧MISS miss faz fallthrough not-taken · Dispositivo Vivo",
+  "RAS push — PUSH=CALL∧LINK call pushes return link · Living Device": "RAS push — PUSH=CALL∧LINK call empurra return link · Dispositivo Vivo",
+  "RAS pop — POP=RET∧HIT return pops predicted target · Living Device": "RAS pop — POP=RET∧HIT return faz pop do target previsto · Dispositivo Vivo",
+  "Return stack — TGT=RET∧TOP top-of-stack is return target · Living Device": "Return stack — TGT=RET∧TOP topo da stack e return target · Dispositivo Vivo",
+  "Indirect branch — TGT=IND∧BTB BTB supplies indirect target · Living Device": "Indirect branch — TGT=IND∧BTB BTB fornece target indireto · Dispositivo Vivo",
+  "Loop terminate — EXIT=CNT∧ZERO counter hits zero exit · Living Device": "Loop terminate — EXIT=CNT∧ZERO contador em zero sai · Dispositivo Vivo",
+  "ITTAGE hit — HIT=HIST∧TAG tagged history matches · Living Device": "ITTAGE hit — HIT=HIST∧TAG historico tagged casa · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

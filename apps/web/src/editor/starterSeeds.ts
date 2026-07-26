@@ -6934,6 +6934,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "free-l") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RETIRE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OLD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FREE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Freelist release — FREE=RETIRE∧OLD retire frees old phys reg · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "btb-m") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MISS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "NT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BTB miss — NT=BR∧MISS miss falls through not-taken · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ras-u") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CALL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LINK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PUSH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RAS push — PUSH=CALL∧LINK call pushes return link · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ras-d") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RET" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "POP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RAS pop — POP=RET∧HIT return pops predicted target · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ret-s") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RET" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TOP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TGT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Return stack — TGT=RET∧TOP top-of-stack is return target · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ibr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IND" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BTB" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TGT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Indirect branch — TGT=IND∧BTB BTB supplies indirect target · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "loop-t") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CNT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ZERO" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EXIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Loop terminate — EXIT=CNT∧ZERO counter hits zero exit · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "itt") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HIST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TAG" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ITTAGE hit — HIT=HIST∧TAG tagged history matches · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;
