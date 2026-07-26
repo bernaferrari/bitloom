@@ -7300,5 +7300,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.chi-rq") {
+    return {
+      title: "CHI request with credit",
+      missionId,
+      goal: "SEND = REQ AND CREDIT",
+      place: "Request needs credit to send · Living Device",
+      truth: "Snoop still returns · Living Device",
+      blurb: "Law: CHI req — request needs credit to send on Living Device.",
+    };
+  }
+  if (missionId === "sf.flit") {
+    return {
+      title: "Flit link advance",
+      missionId,
+      goal: "MOVE = VALID AND READY",
+      place: "Valid/ready advances the flit · Living Device",
+      truth: "Head still routes · Living Device",
+      blurb: "Law: Flit — valid/ready advances the flit on Living Device.",
+    };
+  }
+  if (missionId === "sf.hflit") {
+    return {
+      title: "Head flit route setup",
+      missionId,
+      goal: "SETUP = HEAD AND ROUTE",
+      place: "Head plus route sets up the path · Living Device",
+      truth: "Body still locks · Living Device",
+      blurb: "Law: Head flit — head plus route sets up the path on Living Device.",
+    };
+  }
+  if (missionId === "sf.tflit") {
+    return {
+      title: "Tail flit path free",
+      missionId,
+      goal: "FREE = TAIL AND OPEN",
+      place: "Tail frees the open path · Living Device",
+      truth: "Credit still returns · Living Device",
+      blurb: "Law: Tail flit — tail frees the open path on Living Device.",
+    };
+  }
+  if (missionId === "sf.worm") {
+    return {
+      title: "Wormhole body hold",
+      missionId,
+      goal: "HOLD = BODY AND LOCK",
+      place: "Body holds the locked path · Living Device",
+      truth: "Deadlock still risks · Living Device",
+      blurb: "Law: Wormhole — body holds the locked path on Living Device.",
+    };
+  }
+  if (missionId === "sf.vc-cr") {
+    return {
+      title: "Virtual channel credit",
+      missionId,
+      goal: "GO = VC AND CREDIT",
+      place: "Selected VC with credit may go · Living Device",
+      truth: "Deadlock still breaks · Living Device",
+      blurb: "Law: VC credit — selected VC with credit may go on Living Device.",
+    };
+  }
+  if (missionId === "sf.barr") {
+    return {
+      title: "Barrier all-arrive release",
+      missionId,
+      goal: "RELEASE = ARRIVE AND ALL",
+      place: "Arrive plus all releases · Living Device",
+      truth: "Fence still pairs · Living Device",
+      blurb: "Law: Barrier — arrive plus all releases on Living Device.",
+    };
+  }
+  if (missionId === "sf.xy-rt") {
+    return {
+      title: "XY dimension-order turn",
+      missionId,
+      goal: "TURN = DX AND DY",
+      place: "Both deltas force a turn decision · Living Device",
+      truth: "X-first still orders · Living Device",
+      blurb: "Law: XY route — both deltas force a turn decision on Living Device.",
+    };
+  }
+
   return null;
 }

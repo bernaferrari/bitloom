@@ -844,7 +844,15 @@ const PT: Record<string, string> = {
   "Dir share — S=SHARE∧READ directory records sharer · Living Device": "Dir share — S=SHARE∧READ directory registra sharer · Dispositivo Vivo",
   "Dir owner — M=OWN∧WRITE directory grants owner · Living Device": "Dir owner — M=OWN∧WRITE directory concede owner · Dispositivo Vivo",
   "TLB fill — FILL=WALK∧PTE walk installs TLB entry · Living Device": "TLB fill — FILL=WALK∧PTE walk instala entry TLB · Dispositivo Vivo",
-  "Sectored line — HIT=SECTOR∧VALID sector valid hits · Living Device": "Sectored line — HIT=SECTOR∧VALID sector valid hit · Dispositivo Vivo"
+  "Sectored line — HIT=SECTOR∧VALID sector valid hits · Living Device": "Sectored line — HIT=SECTOR∧VALID sector valid hit · Dispositivo Vivo",
+  "CHI req — SEND=REQ∧CREDIT request needs credit · Living Device": "CHI req — SEND=REQ∧CREDIT request precisa de credit · Dispositivo Vivo",
+  "Flit move — MOVE=VALID∧READY flit advances on link · Living Device": "Flit move — MOVE=VALID∧READY flit avanca no link · Dispositivo Vivo",
+  "Head flit — SETUP=HEAD∧ROUTE head sets up the route · Living Device": "Head flit — SETUP=HEAD∧ROUTE head monta a rota · Dispositivo Vivo",
+  "Tail flit — FREE=TAIL∧OPEN tail frees the path · Living Device": "Tail flit — FREE=TAIL∧OPEN tail libera o caminho · Dispositivo Vivo",
+  "Wormhole — HOLD=BODY∧LOCK body holds locked path · Living Device": "Wormhole — HOLD=BODY∧LOCK body segura caminho locked · Dispositivo Vivo",
+  "VC credit — GO=VC∧CREDIT virtual channel has credit · Living Device": "VC credit — GO=VC∧CREDIT virtual channel tem credit · Dispositivo Vivo",
+  "Barrier — RELEASE=ARRIVE∧ALL all agents release · Living Device": "Barrier — RELEASE=ARRIVE∧ALL todos agents liberam · Dispositivo Vivo",
+  "XY route — TURN=DX∧DY dimension order turns · Living Device": "XY route — TURN=DX∧DY dimension-order vira · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

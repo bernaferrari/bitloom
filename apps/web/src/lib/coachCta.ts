@@ -729,6 +729,14 @@ const EN: Record<string, string> = {
   "sf.dir-own": "Build directory owner grant · Living Device",
   "sf.tlb-f": "Build TLB fill from walk · Living Device",
   "sf.sect": "Build sectored line hit · Living Device",
+  "sf.chi-rq": "Build CHI request with credit · Living Device",
+  "sf.flit": "Build flit link advance · Living Device",
+  "sf.hflit": "Build head flit route setup · Living Device",
+  "sf.tflit": "Build tail flit path free · Living Device",
+  "sf.worm": "Build wormhole body hold · Living Device",
+  "sf.vc-cr": "Build virtual channel credit · Living Device",
+  "sf.barr": "Build barrier all-arrive release · Living Device",
+  "sf.xy-rt": "Build XY dimension-order turn · Living Device",
 
 };
 
@@ -1460,6 +1468,14 @@ const PT: Record<string, string> = {
   "sf.dir-own": "Monte grant de owner no directory · Dispositivo Vivo",
   "sf.tlb-f": "Monte fill de TLB a partir do walk · Dispositivo Vivo",
   "sf.sect": "Monte hit de linha sectored · Dispositivo Vivo",
+  "sf.chi-rq": "Monte request CHI com credit · Dispositivo Vivo",
+  "sf.flit": "Monte advance de flit no link · Dispositivo Vivo",
+  "sf.hflit": "Monte setup de rota do head flit · Dispositivo Vivo",
+  "sf.tflit": "Monte free de path do tail flit · Dispositivo Vivo",
+  "sf.worm": "Monte hold de body wormhole · Dispositivo Vivo",
+  "sf.vc-cr": "Monte credit de virtual channel · Dispositivo Vivo",
+  "sf.barr": "Monte release de barrier all-arrive · Dispositivo Vivo",
+  "sf.xy-rt": "Monte turn XY dimension-order · Dispositivo Vivo",
 
 };
 
@@ -2208,6 +2224,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.dir-own": "Directory owner grant",
   "sf.tlb-f": "TLB fill from walk",
   "sf.sect": "Sectored line hit",
+  "sf.chi-rq": "CHI request with credit",
+  "sf.flit": "Flit link advance",
+  "sf.hflit": "Head flit route setup",
+  "sf.tflit": "Tail flit path free",
+  "sf.worm": "Wormhole body hold",
+  "sf.vc-cr": "Virtual channel credit",
+  "sf.barr": "Barrier all-arrive release",
+  "sf.xy-rt": "XY dimension-order turn",
 
 };
 
@@ -2939,6 +2963,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.dir-own": "Grant de owner no directory",
   "sf.tlb-f": "Fill de TLB a partir do walk",
   "sf.sect": "Hit de linha sectored",
+  "sf.chi-rq": "Request CHI com credit",
+  "sf.flit": "Advance de flit no link",
+  "sf.hflit": "Setup de rota do head flit",
+  "sf.tflit": "Free de path do tail flit",
+  "sf.worm": "Hold de body wormhole",
+  "sf.vc-cr": "Credit de virtual channel",
+  "sf.barr": "Release de barrier all-arrive",
+  "sf.xy-rt": "Turn XY dimension-order",
 
 };
 

@@ -2576,7 +2576,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.huge-p": {
+  
+  "sf.chi-rq": {
+    title: "Request CHI com credit",
+    goal: "SEND = REQ AND CREDIT",
+    place: "Request precisa de credit para enviar · Dispositivo Vivo",
+    truth: "Snoop ainda retorna · Dispositivo Vivo",
+    blurb: "Lei: CHI req — request precisa de credit para enviar no Dispositivo Vivo.",
+  },
+  "sf.flit": {
+    title: "Advance de flit no link",
+    goal: "MOVE = VALID AND READY",
+    place: "Valid/ready avanca o flit · Dispositivo Vivo",
+    truth: "Head ainda roteia · Dispositivo Vivo",
+    blurb: "Lei: flit — valid/ready avanca o flit no Dispositivo Vivo.",
+  },
+  "sf.hflit": {
+    title: "Setup de rota do head flit",
+    goal: "SETUP = HEAD AND ROUTE",
+    place: "Head mais rota monta o path · Dispositivo Vivo",
+    truth: "Body ainda trava · Dispositivo Vivo",
+    blurb: "Lei: head flit — head mais rota monta o path no Dispositivo Vivo.",
+  },
+  "sf.tflit": {
+    title: "Free de path do tail flit",
+    goal: "FREE = TAIL AND OPEN",
+    place: "Tail libera o path aberto · Dispositivo Vivo",
+    truth: "Credit ainda retorna · Dispositivo Vivo",
+    blurb: "Lei: tail flit — tail libera o path aberto no Dispositivo Vivo.",
+  },
+  "sf.worm": {
+    title: "Hold de body wormhole",
+    goal: "HOLD = BODY AND LOCK",
+    place: "Body segura o path locked · Dispositivo Vivo",
+    truth: "Deadlock ainda arrisca · Dispositivo Vivo",
+    blurb: "Lei: wormhole — body segura o path locked no Dispositivo Vivo.",
+  },
+  "sf.vc-cr": {
+    title: "Credit de virtual channel",
+    goal: "GO = VC AND CREDIT",
+    place: "VC selecionado com credit pode ir · Dispositivo Vivo",
+    truth: "Deadlock ainda quebra · Dispositivo Vivo",
+    blurb: "Lei: VC credit — VC selecionado com credit pode ir no Dispositivo Vivo.",
+  },
+  "sf.barr": {
+    title: "Release de barrier all-arrive",
+    goal: "RELEASE = ARRIVE AND ALL",
+    place: "Arrive mais all libera · Dispositivo Vivo",
+    truth: "Fence ainda emparelha · Dispositivo Vivo",
+    blurb: "Lei: barrier — arrive mais all libera no Dispositivo Vivo.",
+  },
+  "sf.xy-rt": {
+    title: "Turn XY dimension-order",
+    goal: "TURN = DX AND DY",
+    place: "Ambos deltas forcam decisao de turn · Dispositivo Vivo",
+    truth: "X-first ainda ordena · Dispositivo Vivo",
+    blurb: "Lei: XY route — ambos deltas forcam decisao de turn no Dispositivo Vivo.",
+  },
+"sf.huge-p": {
     title: "Cover de PTE huge page",
     goal: "COVER = HUGE AND HIT",
     place: "Uma PTE cobre muitas pages · Dispositivo Vivo",

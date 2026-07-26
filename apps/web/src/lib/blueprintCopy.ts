@@ -685,7 +685,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.huge-p": {"prompt": "Huge page: o que alcance de TLB ainda cresce, por que fragmentacao ainda custa, e como walk ainda encurta no Dispositivo Vivo?", "hint": "COVER = HUGE AND HIT · Dispositivo Vivo."},
+  
+  "sf.chi-rq": {"prompt": "CHI req: o que snoop ainda retorna, por que link ainda credita, e como dat/rsp ainda completa no Dispositivo Vivo?", "hint": "SEND = REQ AND CREDIT · Dispositivo Vivo."},
+  "sf.flit": {"prompt": "Flit: o que head ainda roteia, por que body ainda segue, e como credit ainda faz backpressure no Dispositivo Vivo?", "hint": "MOVE = VALID AND READY · Dispositivo Vivo."},
+  "sf.hflit": {"prompt": "Head flit: o que body ainda trava, por que VC ainda aloca, e como XY ainda decide no Dispositivo Vivo?", "hint": "SETUP = HEAD AND ROUTE · Dispositivo Vivo."},
+  "sf.tflit": {"prompt": "Tail flit: o que lock ainda libera, por que credit ainda retorna, e como proximo packet ainda espera no Dispositivo Vivo?", "hint": "FREE = TAIL AND OPEN · Dispositivo Vivo."},
+  "sf.worm": {"prompt": "Wormhole: o que store-and-forward ainda bufferiza, por que deadlock ainda arrisca, e como VC ainda escapa no Dispositivo Vivo?", "hint": "HOLD = BODY AND LOCK · Dispositivo Vivo."},
+  "sf.vc-cr": {"prompt": "VC credit: o que deadlock ainda quebra, por que class ainda separa, e como flit ainda consome no Dispositivo Vivo?", "hint": "GO = VC AND CREDIT · Dispositivo Vivo."},
+  "sf.barr": {"prompt": "Barrier: o que quorum ainda espera, por que reorder ainda precisa, e como fence ainda emparelha no Dispositivo Vivo?", "hint": "RELEASE = ARRIVE AND ALL · Dispositivo Vivo."},
+  "sf.xy-rt": {"prompt": "XY route: o que deadlock ainda evita, por que X-first ainda ordena, e como adaptive ainda difere no Dispositivo Vivo?", "hint": "TURN = DX AND DY · Dispositivo Vivo."},"sf.huge-p": {"prompt": "Huge page: o que alcance de TLB ainda cresce, por que fragmentacao ainda custa, e como walk ainda encurta no Dispositivo Vivo?", "hint": "COVER = HUGE AND HIT · Dispositivo Vivo."},
   "sf.pref-st": {"prompt": "Stream pref: o que stride ainda difere, por que pollution ainda arrisca, e como distance ainda afina no Dispositivo Vivo?", "hint": "PREF = STREAM AND MISS · Dispositivo Vivo."},
   "sf.wcomb": {"prompt": "Write combine: o que NC ainda habilita, por que eviction ainda flusha, e como ordem ainda enfraquece no Dispositivo Vivo?", "hint": "COMB = STORE AND MERGE · Dispositivo Vivo."},
   "sf.nc-r": {"prompt": "NC region: o que MMIO ainda precisa, por que allocate ainda pula, e como fence ainda ordena no Dispositivo Vivo?", "hint": "BYPASS = NC AND ACCESS · Dispositivo Vivo."},

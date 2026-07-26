@@ -5865,6 +5865,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "chi-rq") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CREDIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SEND" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CHI req — SEND=REQ∧CREDIT request needs credit · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "flit") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VALID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "READY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MOVE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Flit move — MOVE=VALID∧READY flit advances on link · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "hflit") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HEAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ROUTE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SETUP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Head flit — SETUP=HEAD∧ROUTE head sets up the route · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tflit") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TAIL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OPEN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FREE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Tail flit — FREE=TAIL∧OPEN tail frees the path · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "worm") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BODY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOCK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Wormhole — HOLD=BODY∧LOCK body holds locked path · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vc-cr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CREDIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VC credit — GO=VC∧CREDIT virtual channel has credit · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "barr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ARRIVE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ALL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RELEASE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Barrier — RELEASE=ARRIVE∧ALL all agents release · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "xy-rt") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DX" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TURN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("XY route — TURN=DX∧DY dimension order turns · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;
