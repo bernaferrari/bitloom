@@ -751,7 +751,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.lsq2": {"prompt": "LSQ: o que age ainda ordena, por que store-forward ainda casa, e como speculative ainda faz squash no Dispositivo Vivo?", "hint": "ENT = LD AND ADDR · Dispositivo Vivo."},
+  
+  "sf.merge3": {"prompt": "Merge: o que align ainda empacota, por que strobe ainda mascara, e como split ainda reverte no Dispositivo Vivo?", "hint": "WIDE = L0 AND L1 · Dispositivo Vivo."},
+  "sf.wide2": {"prompt": "Width: o que gear-box ainda faz ratio, por que bubble ainda preenche, e como endian ainda coloca no Dispositivo Vivo?", "hint": "WIDE = NARROW AND PACK · Dispositivo Vivo."},
+  "sf.req3": {"prompt": "Request: o que decode ainda mapeia, por que id ainda marca, e como credit ainda faz gate no Dispositivo Vivo?", "hint": "REQ = ADDR AND VALID · Dispositivo Vivo."},
+  "sf.resp3": {"prompt": "Response: o que id ainda casa, por que error ainda marca, e como scoreboard ainda limpa no Dispositivo Vivo?", "hint": "DONE = DATA AND LAST · Dispositivo Vivo."},
+  "sf.arb3": {"prompt": "Arbiter: o que grant ainda e one-hot, por que round-robin ainda envelhece, e como lock ainda congela no Dispositivo Vivo?", "hint": "BUSY = REQA OR REQB · Dispositivo Vivo."},
+  "sf.skid4": {"prompt": "Skid: o que capture ainda esconde um beat, por que ready ainda cai, e como drain ainda retoma no Dispositivo Vivo?", "hint": "STALL = FULL AND IN_V · Dispositivo Vivo."},
+  "sf.flit4": {"prompt": "EOP: o que head ainda abre, por que body ainda flui, e como credit ainda retorna no Dispositivo Vivo?", "hint": "EOP = TAIL AND VALID · Dispositivo Vivo."},
+  "sf.qos4": {"prompt": "QoS: o que deficit ainda acumula, por que starvation ainda limita, e como class ainda isola no Dispositivo Vivo?", "hint": "WIN = WEIGHT AND ELIG · Dispositivo Vivo."},"sf.lsq2": {"prompt": "LSQ: o que age ainda ordena, por que store-forward ainda casa, e como speculative ainda faz squash no Dispositivo Vivo?", "hint": "ENT = LD AND ADDR · Dispositivo Vivo."},
   "sf.stq2": {"prompt": "STQ: o que commit ainda drena, por que coalescing ainda merge, e como seniority ainda bloqueia loads younger no Dispositivo Vivo?", "hint": "Q = ST AND DATA · Dispositivo Vivo."},
   "sf.byp3": {"prompt": "Bypass: o que priority ainda escolhe EX sobre MEM, por que load-use ainda stall, e como WAW ainda ignora no Dispositivo Vivo?", "hint": "BYP = PROD AND NEED · Dispositivo Vivo."},
   "sf.raw3": {"prompt": "RAW: o que scoreboard ainda rastreia, por que rename ainda quebra deps falsas, e como stall ainda insere no Dispositivo Vivo?", "hint": "HAZ = WR AND RD · Dispositivo Vivo."},

@@ -12646,5 +12646,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.merge3") {
+    return {
+      title: "Dual-lane wide merge",
+      missionId,
+      goal: "WIDE = L0 AND L1",
+      place: "Both lanes merge wide · Living Device",
+      truth: "Align still packs · Living Device",
+      blurb: "Law: Lane merge — both lanes merge wide on Living Device.",
+    };
+  }
+  if (missionId === "sf.wide2") {
+    return {
+      title: "Narrow pack to wide",
+      missionId,
+      goal: "WIDE = NARROW AND PACK",
+      place: "Packed narrow becomes wide · Living Device",
+      truth: "Gear-box still ratios · Living Device",
+      blurb: "Law: Width pack — packed narrow becomes wide on Living Device.",
+    };
+  }
+  if (missionId === "sf.req3") {
+    return {
+      title: "Valid address request",
+      missionId,
+      goal: "REQ = ADDR AND VALID",
+      place: "Valid address issues request · Living Device",
+      truth: "Decode still maps · Living Device",
+      blurb: "Law: Address request — valid address issues request on Living Device.",
+    };
+  }
+  if (missionId === "sf.resp3") {
+    return {
+      title: "Last-data response done",
+      missionId,
+      goal: "DONE = DATA AND LAST",
+      place: "Last data completes response · Living Device",
+      truth: "Id still matches · Living Device",
+      blurb: "Law: Response done — last data completes response on Living Device.",
+    };
+  }
+  if (missionId === "sf.arb3") {
+    return {
+      title: "Any-request arbiter busy",
+      missionId,
+      goal: "BUSY = REQA OR REQB",
+      place: "Any request keeps arbiter busy · Living Device",
+      truth: "Grant still one-hots · Living Device",
+      blurb: "Law: Arbiter busy — any request keeps arbiter busy on Living Device.",
+    };
+  }
+  if (missionId === "sf.skid4") {
+    return {
+      title: "Full-valid skid stall",
+      missionId,
+      goal: "STALL = FULL AND IN_V",
+      place: "Full with valid stalls input · Living Device",
+      truth: "Capture still hides one beat · Living Device",
+      blurb: "Law: Skid stall — full with valid stalls input on Living Device.",
+    };
+  }
+  if (missionId === "sf.flit4") {
+    return {
+      title: "Valid tail end-of-packet",
+      missionId,
+      goal: "EOP = TAIL AND VALID",
+      place: "Valid tail ends packet · Living Device",
+      truth: "Head still opens · Living Device",
+      blurb: "Law: End-of-packet — valid tail ends packet on Living Device.",
+    };
+  }
+  if (missionId === "sf.qos4") {
+    return {
+      title: "Weighted eligible win",
+      missionId,
+      goal: "WIN = WEIGHT AND ELIG",
+      place: "Weighted eligible wins · Living Device",
+      truth: "Deficit still accumulates · Living Device",
+      blurb: "Law: QoS weight win — weighted eligible wins on Living Device.",
+    };
+  }
+
   return null;
 }

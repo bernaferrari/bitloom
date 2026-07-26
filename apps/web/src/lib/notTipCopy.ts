@@ -2642,7 +2642,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.lsq2": {
+  
+  "sf.merge3": {
+    title: "Merge wide de dual-lane",
+    goal: "WIDE = L0 AND L1",
+    place: "Ambas lanes fazem merge wide · Dispositivo Vivo",
+    truth: "Align ainda empacota · Dispositivo Vivo",
+    blurb: "Lei: Lane merge — ambas lanes fazem merge wide no Dispositivo Vivo.",
+  },
+  "sf.wide2": {
+    title: "Pack narrow para wide",
+    goal: "WIDE = NARROW AND PACK",
+    place: "Narrow empacotado vira wide · Dispositivo Vivo",
+    truth: "Gear-box ainda faz ratio · Dispositivo Vivo",
+    blurb: "Lei: Width pack — narrow empacotado vira wide no Dispositivo Vivo.",
+  },
+  "sf.req3": {
+    title: "Request de address valid",
+    goal: "REQ = ADDR AND VALID",
+    place: "Address valid emite request · Dispositivo Vivo",
+    truth: "Decode ainda mapeia · Dispositivo Vivo",
+    blurb: "Lei: Address request — address valid emite request no Dispositivo Vivo.",
+  },
+  "sf.resp3": {
+    title: "Done de response last-data",
+    goal: "DONE = DATA AND LAST",
+    place: "Last data completa response · Dispositivo Vivo",
+    truth: "Id ainda casa · Dispositivo Vivo",
+    blurb: "Lei: Response done — last data completa response no Dispositivo Vivo.",
+  },
+  "sf.arb3": {
+    title: "Busy de arbiter any-request",
+    goal: "BUSY = REQA OR REQB",
+    place: "Qualquer request mantem arbiter busy · Dispositivo Vivo",
+    truth: "Grant ainda e one-hot · Dispositivo Vivo",
+    blurb: "Lei: Arbiter busy — qualquer request mantem arbiter busy no Dispositivo Vivo.",
+  },
+  "sf.skid4": {
+    title: "Stall skid full-valid",
+    goal: "STALL = FULL AND IN_V",
+    place: "Full com valid stall o input · Dispositivo Vivo",
+    truth: "Capture ainda esconde um beat · Dispositivo Vivo",
+    blurb: "Lei: Skid stall — full com valid stall o input no Dispositivo Vivo.",
+  },
+  "sf.flit4": {
+    title: "End-of-packet de tail valid",
+    goal: "EOP = TAIL AND VALID",
+    place: "Tail valid termina packet · Dispositivo Vivo",
+    truth: "Head ainda abre · Dispositivo Vivo",
+    blurb: "Lei: End-of-packet — tail valid termina packet no Dispositivo Vivo.",
+  },
+  "sf.qos4": {
+    title: "Win weighted eligible",
+    goal: "WIN = WEIGHT AND ELIG",
+    place: "Eligible com weight vence · Dispositivo Vivo",
+    truth: "Deficit ainda acumula · Dispositivo Vivo",
+    blurb: "Lei: QoS weight win — eligible com weight vence no Dispositivo Vivo.",
+  },
+"sf.lsq2": {
     title: "Allocate de load no LSQ",
     goal: "ENT = LD AND ADDR",
     place: "Load com address entra no LSQ · Dispositivo Vivo",

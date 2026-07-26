@@ -1372,7 +1372,15 @@ const PT: Record<string, string> = {
   "Forward select — SEL=EX∨MEM EX or MEM stage can forward · Living Device": "Forward select — SEL=EX∨MEM stage EX ou MEM pode fazer forward · Dispositivo Vivo",
   "ROB allocate — SLOT=ALLOC∧SPACE alloc with space takes slot · Living Device": "ROB allocate — SLOT=ALLOC∧SPACE alloc com space toma slot · Dispositivo Vivo",
   "IQ dispatch — IQ=DISP∧ROOM dispatch with room enters IQ · Living Device": "IQ dispatch — IQ=DISP∧ROOM dispatch com room entra na IQ · Dispositivo Vivo",
-  "Wake waiting — WAKE=DONE∧WAIT done result wakes waiter · Living Device": "Wake waiting — WAKE=DONE∧WAIT result done acorda waiter · Dispositivo Vivo"
+  "Wake waiting — WAKE=DONE∧WAIT done result wakes waiter · Living Device": "Wake waiting — WAKE=DONE∧WAIT result done acorda waiter · Dispositivo Vivo",
+  "Lane merge — WIDE=L0∧L1 both lanes merge wide · Living Device": "Lane merge — WIDE=L0∧L1 ambas lanes fazem merge wide · Dispositivo Vivo",
+  "Width pack — WIDE=NARROW∧PACK packed narrow becomes wide · Living Device": "Width pack — WIDE=NARROW∧PACK narrow empacotado vira wide · Dispositivo Vivo",
+  "Address request — REQ=ADDR∧VALID valid address issues request · Living Device": "Address request — REQ=ADDR∧VALID address valid emite request · Dispositivo Vivo",
+  "Response done — DONE=DATA∧LAST last data completes response · Living Device": "Response done — DONE=DATA∧LAST last data completa response · Dispositivo Vivo",
+  "Arbiter busy — BUSY=REQA∨REQB any request keeps arbiter busy · Living Device": "Arbiter busy — BUSY=REQA∨REQB qualquer request mantem arbiter busy · Dispositivo Vivo",
+  "Skid stall — STALL=FULL∧IN_V full with valid stalls input · Living Device": "Skid stall — STALL=FULL∧IN_V full com valid stall o input · Dispositivo Vivo",
+  "End-of-packet — EOP=TAIL∧VALID valid tail ends packet · Living Device": "End-of-packet — EOP=TAIL∧VALID tail valid termina packet · Dispositivo Vivo",
+  "QoS weight win — WIN=WEIGHT∧ELIG weighted eligible wins · Living Device": "QoS weight win — WIN=WEIGHT∧ELIG eligible com weight vence · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

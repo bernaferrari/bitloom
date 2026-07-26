@@ -1257,6 +1257,14 @@ const EN: Record<string, string> = {
   "sf.rob2": "Build ROB slot allocate · Living Device",
   "sf.iq2": "Build IQ dispatch enter · Living Device",
   "sf.wake4": "Build done wakes waiter · Living Device",
+  "sf.merge3": "Build dual-lane wide merge · Living Device",
+  "sf.wide2": "Build narrow pack to wide · Living Device",
+  "sf.req3": "Build valid address request · Living Device",
+  "sf.resp3": "Build last-data response done · Living Device",
+  "sf.arb3": "Build any-request arbiter busy · Living Device",
+  "sf.skid4": "Build full-valid skid stall · Living Device",
+  "sf.flit4": "Build valid tail end-of-packet · Living Device",
+  "sf.qos4": "Build weighted eligible win · Living Device",
 
 };
 
@@ -2516,6 +2524,14 @@ const PT: Record<string, string> = {
   "sf.rob2": "Monte allocate de slot do ROB · Dispositivo Vivo",
   "sf.iq2": "Monte enter de dispatch na IQ · Dispositivo Vivo",
   "sf.wake4": "Monte wake de waiter por done · Dispositivo Vivo",
+  "sf.merge3": "Monte merge wide de dual-lane · Dispositivo Vivo",
+  "sf.wide2": "Monte pack narrow para wide · Dispositivo Vivo",
+  "sf.req3": "Monte request de address valid · Dispositivo Vivo",
+  "sf.resp3": "Monte done de response last-data · Dispositivo Vivo",
+  "sf.arb3": "Monte busy de arbiter any-request · Dispositivo Vivo",
+  "sf.skid4": "Monte stall skid full-valid · Dispositivo Vivo",
+  "sf.flit4": "Monte end-of-packet de tail valid · Dispositivo Vivo",
+  "sf.qos4": "Monte win weighted eligible · Dispositivo Vivo",
 
 };
 
@@ -3792,6 +3808,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.rob2": "ROB slot allocate",
   "sf.iq2": "IQ dispatch enter",
   "sf.wake4": "Done wakes waiter",
+  "sf.merge3": "Dual-lane wide merge",
+  "sf.wide2": "Narrow pack to wide",
+  "sf.req3": "Valid address request",
+  "sf.resp3": "Last-data response done",
+  "sf.arb3": "Any-request arbiter busy",
+  "sf.skid4": "Full-valid skid stall",
+  "sf.flit4": "Valid tail end-of-packet",
+  "sf.qos4": "Weighted eligible win",
 
 };
 
@@ -5051,6 +5075,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.rob2": "Allocate de slot do ROB",
   "sf.iq2": "Enter de dispatch na IQ",
   "sf.wake4": "Wake de waiter por done",
+  "sf.merge3": "Merge wide de dual-lane",
+  "sf.wide2": "Pack narrow para wide",
+  "sf.req3": "Request de address valid",
+  "sf.resp3": "Done de response last-data",
+  "sf.arb3": "Busy de arbiter any-request",
+  "sf.skid4": "Stall skid full-valid",
+  "sf.flit4": "End-of-packet de tail valid",
+  "sf.qos4": "Win weighted eligible",
 
 };
 

@@ -12278,6 +12278,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "merge3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "L0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "L1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WIDE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Lane merge — WIDE=L0∧L1 both lanes merge wide · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wide2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NARROW" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PACK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WIDE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Width pack — WIDE=NARROW∧PACK packed narrow becomes wide · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "req3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ADDR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "REQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Address request — REQ=ADDR∧VALID valid address issues request · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "resp3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DATA" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LAST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DONE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Response done — DONE=DATA∧LAST last data completes response · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "arb3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQA" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REQB" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BUSY" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Arbiter busy — BUSY=REQA∨REQB any request keeps arbiter busy · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "skid4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FULL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IN_V" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Skid stall — STALL=FULL∧IN_V full with valid stalls input · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "flit4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TAIL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EOP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("End-of-packet — EOP=TAIL∧VALID valid tail ends packet · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "qos4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WEIGHT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ELIG" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WIN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("QoS weight win — WIN=WEIGHT∧ELIG weighted eligible wins · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;
