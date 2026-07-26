@@ -7219,5 +7219,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.huge-p") {
+    return {
+      title: "Huge page PTE cover",
+      missionId,
+      goal: "COVER = HUGE AND HIT",
+      place: "One PTE covers many pages · Living Device",
+      truth: "Walk still shortens · Living Device",
+      blurb: "Law: Huge page — one PTE covers many pages on Living Device.",
+    };
+  }
+  if (missionId === "sf.pref-st") {
+    return {
+      title: "Stream prefetch next",
+      missionId,
+      goal: "PREF = STREAM AND MISS",
+      place: "Stream miss prefetches the next line · Living Device",
+      truth: "Pollution still risks · Living Device",
+      blurb: "Law: Stream pref — stream miss prefetches the next line on Living Device.",
+    };
+  }
+  if (missionId === "sf.wcomb") {
+    return {
+      title: "Write-combine merge",
+      missionId,
+      goal: "COMB = STORE AND MERGE",
+      place: "Mergeable stores combine · Living Device",
+      truth: "Eviction still flushes · Living Device",
+      blurb: "Law: Write combine — mergeable stores combine on Living Device.",
+    };
+  }
+  if (missionId === "sf.nc-r") {
+    return {
+      title: "Noncacheable bypass",
+      missionId,
+      goal: "BYPASS = NC AND ACCESS",
+      place: "Noncacheable access bypasses cache · Living Device",
+      truth: "MMIO still needs it · Living Device",
+      blurb: "Law: NC region — noncacheable access bypasses cache on Living Device.",
+    };
+  }
+  if (missionId === "sf.dir-sh") {
+    return {
+      title: "Directory sharer set",
+      missionId,
+      goal: "S = SHARE AND READ",
+      place: "Read in share state records a sharer · Living Device",
+      truth: "Invalidate still fans out · Living Device",
+      blurb: "Law: Dir share — read in share state records a sharer on Living Device.",
+    };
+  }
+  if (missionId === "sf.dir-own") {
+    return {
+      title: "Directory owner grant",
+      missionId,
+      goal: "M = OWN AND WRITE",
+      place: "Write ownership is granted · Living Device",
+      truth: "Sharers still invalidate · Living Device",
+      blurb: "Law: Dir owner — write ownership is granted on Living Device.",
+    };
+  }
+  if (missionId === "sf.tlb-f") {
+    return {
+      title: "TLB fill from walk",
+      missionId,
+      goal: "FILL = WALK AND PTE",
+      place: "Walk plus PTE installs the entry · Living Device",
+      truth: "Miss still starts the walk · Living Device",
+      blurb: "Law: TLB fill — walk plus PTE installs the entry on Living Device.",
+    };
+  }
+  if (missionId === "sf.sect") {
+    return {
+      title: "Sectored line hit",
+      missionId,
+      goal: "HIT = SECTOR AND VALID",
+      place: "Valid sector hits inside the line · Living Device",
+      truth: "Tag still shares · Living Device",
+      blurb: "Law: Sectored — valid sector hits inside the line on Living Device.",
+    };
+  }
+
   return null;
 }

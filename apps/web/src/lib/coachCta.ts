@@ -721,6 +721,14 @@ const EN: Record<string, string> = {
   "sf.ar-rdy": "Build AR address accept · Living Device",
   "sf.afifo": "Build async FIFO both sides · Living Device",
   "sf.b-hs": "Build B response handshake · Living Device",
+  "sf.huge-p": "Build huge page PTE cover · Living Device",
+  "sf.pref-st": "Build stream prefetch next · Living Device",
+  "sf.wcomb": "Build write-combine merge · Living Device",
+  "sf.nc-r": "Build noncacheable bypass · Living Device",
+  "sf.dir-sh": "Build directory sharer set · Living Device",
+  "sf.dir-own": "Build directory owner grant · Living Device",
+  "sf.tlb-f": "Build TLB fill from walk · Living Device",
+  "sf.sect": "Build sectored line hit · Living Device",
 
 };
 
@@ -1444,6 +1452,14 @@ const PT: Record<string, string> = {
   "sf.ar-rdy": "Monte accept de endereco AR · Dispositivo Vivo",
   "sf.afifo": "Monte async FIFO nos dois lados · Dispositivo Vivo",
   "sf.b-hs": "Monte handshake de response B · Dispositivo Vivo",
+  "sf.huge-p": "Monte cover de PTE huge page · Dispositivo Vivo",
+  "sf.pref-st": "Monte prefetch stream next · Dispositivo Vivo",
+  "sf.wcomb": "Monte merge de write-combine · Dispositivo Vivo",
+  "sf.nc-r": "Monte bypass noncacheable · Dispositivo Vivo",
+  "sf.dir-sh": "Monte set de sharer no directory · Dispositivo Vivo",
+  "sf.dir-own": "Monte grant de owner no directory · Dispositivo Vivo",
+  "sf.tlb-f": "Monte fill de TLB a partir do walk · Dispositivo Vivo",
+  "sf.sect": "Monte hit de linha sectored · Dispositivo Vivo",
 
 };
 
@@ -2184,6 +2200,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.ar-rdy": "AR address accept",
   "sf.afifo": "Async FIFO both sides",
   "sf.b-hs": "B response handshake",
+  "sf.huge-p": "Huge page PTE cover",
+  "sf.pref-st": "Stream prefetch next",
+  "sf.wcomb": "Write-combine merge",
+  "sf.nc-r": "Noncacheable bypass",
+  "sf.dir-sh": "Directory sharer set",
+  "sf.dir-own": "Directory owner grant",
+  "sf.tlb-f": "TLB fill from walk",
+  "sf.sect": "Sectored line hit",
 
 };
 
@@ -2907,6 +2931,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.ar-rdy": "Accept de endereco AR",
   "sf.afifo": "Async FIFO nos dois lados",
   "sf.b-hs": "Handshake de response B",
+  "sf.huge-p": "Cover de PTE huge page",
+  "sf.pref-st": "Prefetch stream next",
+  "sf.wcomb": "Merge de write-combine",
+  "sf.nc-r": "Bypass noncacheable",
+  "sf.dir-sh": "Set de sharer no directory",
+  "sf.dir-own": "Grant de owner no directory",
+  "sf.tlb-f": "Fill de TLB a partir do walk",
+  "sf.sect": "Hit de linha sectored",
 
 };
 

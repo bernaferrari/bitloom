@@ -836,7 +836,15 @@ const PT: Record<string, string> = {
   "AW-W couple — ISSUE=AW∧W address and data both ready · Living Device": "AW-W couple — ISSUE=AW∧W address e data prontos · Dispositivo Vivo",
   "B fire — DONE=BVALID∧BREADY write response completes · Living Device": "B fire — DONE=BVALID∧BREADY response de write completa · Dispositivo Vivo",
   "AR ready — ACCEPT=ARVALID∧ARREADY read address accepted · Living Device": "AR ready — ACCEPT=ARVALID∧ARREADY endereco de read aceito · Dispositivo Vivo",
-  "Async FIFO — LEVEL=WR∧RD both sides update level · Living Device": "Async FIFO — LEVEL=WR∧RD ambos lados atualizam level · Dispositivo Vivo"
+  "Async FIFO — LEVEL=WR∧RD both sides update level · Living Device": "Async FIFO — LEVEL=WR∧RD ambos lados atualizam level · Dispositivo Vivo",
+  "Huge page — COVER=HUGE∧HIT one PTE covers many · Living Device": "Huge page — COVER=HUGE∧HIT uma PTE cobre muitas · Dispositivo Vivo",
+  "Stream pref — PREF=STREAM∧MISS stream miss prefetches next · Living Device": "Stream pref — PREF=STREAM∧MISS miss de stream prefetcha next · Dispositivo Vivo",
+  "Write combine — COMB=STORE∧MERGE stores merge in buffer · Living Device": "Write combine — COMB=STORE∧MERGE stores mergeiam no buffer · Dispositivo Vivo",
+  "NC region — BYPASS=NC∧ACCESS noncacheable bypasses cache · Living Device": "NC region — BYPASS=NC∧ACCESS noncacheable bypassa cache · Dispositivo Vivo",
+  "Dir share — S=SHARE∧READ directory records sharer · Living Device": "Dir share — S=SHARE∧READ directory registra sharer · Dispositivo Vivo",
+  "Dir owner — M=OWN∧WRITE directory grants owner · Living Device": "Dir owner — M=OWN∧WRITE directory concede owner · Dispositivo Vivo",
+  "TLB fill — FILL=WALK∧PTE walk installs TLB entry · Living Device": "TLB fill — FILL=WALK∧PTE walk instala entry TLB · Dispositivo Vivo",
+  "Sectored line — HIT=SECTOR∧VALID sector valid hits · Living Device": "Sectored line — HIT=SECTOR∧VALID sector valid hit · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

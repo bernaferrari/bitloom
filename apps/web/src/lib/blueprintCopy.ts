@@ -684,7 +684,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.tok-b": {"prompt": "Token bucket: o que refill ainda rateia, por que burst ainda gasta, e como vazio ainda estola no Dispositivo Vivo?", "hint": "GO = TOKEN AND REQ · Dispositivo Vivo."},
+  
+  "sf.huge-p": {"prompt": "Huge page: o que alcance de TLB ainda cresce, por que fragmentacao ainda custa, e como walk ainda encurta no Dispositivo Vivo?", "hint": "COVER = HUGE AND HIT · Dispositivo Vivo."},
+  "sf.pref-st": {"prompt": "Stream pref: o que stride ainda difere, por que pollution ainda arrisca, e como distance ainda afina no Dispositivo Vivo?", "hint": "PREF = STREAM AND MISS · Dispositivo Vivo."},
+  "sf.wcomb": {"prompt": "Write combine: o que NC ainda habilita, por que eviction ainda flusha, e como ordem ainda enfraquece no Dispositivo Vivo?", "hint": "COMB = STORE AND MERGE · Dispositivo Vivo."},
+  "sf.nc-r": {"prompt": "NC region: o que MMIO ainda precisa, por que allocate ainda pula, e como fence ainda ordena no Dispositivo Vivo?", "hint": "BYPASS = NC AND ACCESS · Dispositivo Vivo."},
+  "sf.dir-sh": {"prompt": "Dir share: o que invalidate ainda espalha, por que owner ainda sobe, e como silent drop ainda arrisca no Dispositivo Vivo?", "hint": "S = SHARE AND READ · Dispositivo Vivo."},
+  "sf.dir-own": {"prompt": "Dir owner: o que sharers ainda invalidam, por que ack ainda junta, e como race ainda ordena no Dispositivo Vivo?", "hint": "M = OWN AND WRITE · Dispositivo Vivo."},
+  "sf.tlb-f": {"prompt": "TLB fill: o que miss ainda inicia, por que ASID ainda marca, e como shootdown ainda raceia no Dispositivo Vivo?", "hint": "FILL = WALK AND PTE · Dispositivo Vivo."},
+  "sf.sect": {"prompt": "Sectored: o que tag ainda compartilha, por que partial fill ainda ajuda, e como false share ainda encolhe no Dispositivo Vivo?", "hint": "HIT = SECTOR AND VALID · Dispositivo Vivo."},"sf.tok-b": {"prompt": "Token bucket: o que refill ainda rateia, por que burst ainda gasta, e como vazio ainda estola no Dispositivo Vivo?", "hint": "GO = TOKEN AND REQ · Dispositivo Vivo."},
   "sf.bw-cap": {"prompt": "BW cap: o que token ainda emparelha, por que sustained ainda importa, e como QoS ainda compartilha no Dispositivo Vivo?", "hint": "LIMIT = RATE AND OVER · Dispositivo Vivo."},
   "sf.id-haz": {"prompt": "ID hazard: o que AXI ainda permite cross-ID, por que scoreboard ainda rastreia, e como reorder ainda segura no Dispositivo Vivo?", "hint": "HAZ = SAME AND OUT · Dispositivo Vivo."},
   "sf.reord": {"prompt": "Reorder: o que in-order ainda entrega, por que buffer ainda aprofunda, e como ID ainda chaveia no Dispositivo Vivo?", "hint": "HOLD = EARLY AND WAIT · Dispositivo Vivo."},

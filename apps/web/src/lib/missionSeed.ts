@@ -572,6 +572,14 @@ const KNOWN = [
   "ar-rdy",
   "afifo",
   "b-hs",
+  "huge-p",
+  "pref-st",
+  "wcomb",
+  "nc-r",
+  "dir-sh",
+  "dir-own",
+  "tlb-f",
+  "sect",
   "blank",
 ] as const;
 
@@ -579,6 +587,15 @@ export type MissionStarterSeed = (typeof KNOWN)[number] | StarterSpec["seed"];
 
 /** Id suffix → starter seed when mission.seed is absent. */
 const ALIAS: Record<string, MissionStarterSeed> = {
+  "huge-p": "huge-p",
+  "pref-st": "pref-st",
+  "wcomb": "wcomb",
+  "nc-r": "nc-r",
+  "dir-sh": "dir-sh",
+  "dir-own": "dir-own",
+  "tlb-f": "tlb-f",
+  "sect": "sect",
+
   "b-hs": "b-hs",
   "tok-b": "tok-b",
   "bw-cap": "bw-cap",

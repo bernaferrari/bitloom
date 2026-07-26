@@ -1273,6 +1273,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.ar-rdy":
     case "sf.afifo":
       return ["handshake_pro", "both_agree"];
+
+    case "sf.huge-p":
+    case "sf.pref-st":
+    case "sf.wcomb":
+    case "sf.nc-r":
+    case "sf.dir-sh":
+    case "sf.dir-own":
+    case "sf.tlb-f":
+    case "sf.sect":
+      return ["layer_walker", "both_agree"];
 default:
       return [];
   }

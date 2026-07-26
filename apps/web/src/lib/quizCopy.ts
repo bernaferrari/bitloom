@@ -4039,7 +4039,15 @@ const PT: Record<string, string> = {
   "path.bht_t": "BHT no Dispositivo Vivo: IDX∧TAKEN. Nomeie tabela predizendo taken.",
 
   "path.mcause": "MCAUSE no Dispositivo Vivo: TRAP∧CODE. Nomeie cause latchando no trap.",  "path.misp_r": "Mispred resolve no Dispositivo Vivo: RESOLVE∧WRONG. Nomeie flush younger.",
-  "path.stlf": "STLF no Dispositivo Vivo: ADDR∧OLDER. Nomeie forward store-to-load.",
+
+  "path.huge_p": "Huge page no Dispositivo Vivo: HUGE∧HIT. Nomeie uma PTE cobrindo muitas.",
+  "path.pref_st": "Stream pref no Dispositivo Vivo: STREAM∧MISS. Nomeie prefetch da proxima line.",
+  "path.wcomb": "Write combine no Dispositivo Vivo: STORE∧MERGE. Nomeie stores mergeando no buffer.",
+  "path.nc_r": "NC region no Dispositivo Vivo: NC∧ACCESS. Nomeie bypass noncacheable.",
+  "path.dir_sh": "Dir share no Dispositivo Vivo: SHARE∧READ. Nomeie directory registrando sharer.",
+  "path.dir_own": "Dir owner no Dispositivo Vivo: OWN∧WRITE. Nomeie directory concedendo owner.",
+  "path.tlb_f": "TLB fill no Dispositivo Vivo: WALK∧PTE. Nomeie walk instalando entry TLB.",
+  "path.sect": "Sectored line no Dispositivo Vivo: SECTOR∧VALID. Nomeie hit de sector valid.",  "path.stlf": "STLF no Dispositivo Vivo: ADDR∧OLDER. Nomeie forward store-to-load.",
   "path.pfwd": "Partial fwd no Dispositivo Vivo: OVERLAP∧PARTIAL. Nomeie stall de forward incompleto.",
   "path.memdep": "Mem dep no Dispositivo Vivo: LOAD∧STORE. Nomeie hold de dependencia ambigua.",
   "path.ldq_f": "LDQ full no Dispositivo Vivo: ALLOC∧FULL. Nomeie stall de fila de load cheia.",

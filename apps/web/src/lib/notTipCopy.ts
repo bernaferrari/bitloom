@@ -2575,7 +2575,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.tok-b": {
+  
+  "sf.huge-p": {
+    title: "Cover de PTE huge page",
+    goal: "COVER = HUGE AND HIT",
+    place: "Uma PTE cobre muitas pages · Dispositivo Vivo",
+    truth: "Walk ainda encurta · Dispositivo Vivo",
+    blurb: "Lei: huge page — uma PTE cobre muitas pages no Dispositivo Vivo.",
+  },
+  "sf.pref-st": {
+    title: "Prefetch stream next",
+    goal: "PREF = STREAM AND MISS",
+    place: "Miss de stream prefetcha a proxima line · Dispositivo Vivo",
+    truth: "Pollution ainda arrisca · Dispositivo Vivo",
+    blurb: "Lei: stream pref — miss de stream prefetcha a proxima line no Dispositivo Vivo.",
+  },
+  "sf.wcomb": {
+    title: "Merge de write-combine",
+    goal: "COMB = STORE AND MERGE",
+    place: "Stores mergeaveis combinam · Dispositivo Vivo",
+    truth: "Eviction ainda flusha · Dispositivo Vivo",
+    blurb: "Lei: write combine — stores mergeaveis combinam no Dispositivo Vivo.",
+  },
+  "sf.nc-r": {
+    title: "Bypass noncacheable",
+    goal: "BYPASS = NC AND ACCESS",
+    place: "Access noncacheable bypassa cache · Dispositivo Vivo",
+    truth: "MMIO ainda precisa · Dispositivo Vivo",
+    blurb: "Lei: NC region — access noncacheable bypassa cache no Dispositivo Vivo.",
+  },
+  "sf.dir-sh": {
+    title: "Set de sharer no directory",
+    goal: "S = SHARE AND READ",
+    place: "Read em share registra sharer · Dispositivo Vivo",
+    truth: "Invalidate ainda espalha · Dispositivo Vivo",
+    blurb: "Lei: dir share — read em share registra sharer no Dispositivo Vivo.",
+  },
+  "sf.dir-own": {
+    title: "Grant de owner no directory",
+    goal: "M = OWN AND WRITE",
+    place: "Ownership de write e concedida · Dispositivo Vivo",
+    truth: "Sharers ainda invalidam · Dispositivo Vivo",
+    blurb: "Lei: dir owner — ownership de write e concedida no Dispositivo Vivo.",
+  },
+  "sf.tlb-f": {
+    title: "Fill de TLB a partir do walk",
+    goal: "FILL = WALK AND PTE",
+    place: "Walk mais PTE instala a entry · Dispositivo Vivo",
+    truth: "Miss ainda inicia o walk · Dispositivo Vivo",
+    blurb: "Lei: TLB fill — walk mais PTE instala a entry no Dispositivo Vivo.",
+  },
+  "sf.sect": {
+    title: "Hit de linha sectored",
+    goal: "HIT = SECTOR AND VALID",
+    place: "Sector valid hit dentro da line · Dispositivo Vivo",
+    truth: "Tag ainda compartilha · Dispositivo Vivo",
+    blurb: "Lei: sectored — sector valid hit dentro da line no Dispositivo Vivo.",
+  },
+"sf.tok-b": {
     title: "Admit de token bucket",
     goal: "GO = TOKEN AND REQ",
     place: "Token mais request admite · Dispositivo Vivo",

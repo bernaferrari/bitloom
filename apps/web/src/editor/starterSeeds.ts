@@ -5768,6 +5768,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "huge-p") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HUGE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "COVER" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Huge page — COVER=HUGE∧HIT one PTE covers many · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pref-st") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "STREAM" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MISS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PREF" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Stream pref — PREF=STREAM∧MISS stream miss prefetches next · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wcomb") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "STORE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MERGE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "COMB" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Write combine — COMB=STORE∧MERGE stores merge in buffer · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "nc-r") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ACCESS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BYPASS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("NC region — BYPASS=NC∧ACCESS noncacheable bypasses cache · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dir-sh") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SHARE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "READ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "S" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Dir share — S=SHARE∧READ directory records sharer · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dir-own") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OWN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WRITE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "M" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Dir owner — M=OWN∧WRITE directory grants owner · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tlb-f") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WALK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PTE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FILL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TLB fill — FILL=WALK∧PTE walk installs TLB entry · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sect") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SECTOR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Sectored line — HIT=SECTOR∧VALID sector valid hits · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;
