@@ -825,6 +825,14 @@ const EN: Record<string, string> = {
   "sf.ibr": "Build indirect branch BTB target · Living Device",
   "sf.loop-t": "Build loop counter terminate · Living Device",
   "sf.itt": "Build ITTAGE tagged history hit · Living Device",
+  "sf.mmie": "Build MSTATUS global MIE gate · Living Device",
+  "sf.mieg": "Build MIE pending interrupt fire · Living Device",
+  "sf.mepcw": "Build MEPC trap PC save · Living Device",
+  "sf.mtvalc": "Build MTVAL fault address capture · Living Device",
+  "sf.wfiw": "Build WFI wait until IRQ · Living Device",
+  "sf.srete": "Build SRET privilege return · Living Device",
+  "sf.sfencv": "Build SFENCE.VMA TLB invalidate · Living Device",
+  "sf.sv39v": "Build SV39 page-table walk · Living Device",
 
 };
 
@@ -1652,6 +1660,14 @@ const PT: Record<string, string> = {
   "sf.ibr": "Monte target BTB de branch indireto · Dispositivo Vivo",
   "sf.loop-t": "Monte termino de contador de loop · Dispositivo Vivo",
   "sf.itt": "Monte hit de historico tagged ITTAGE · Dispositivo Vivo",
+  "sf.mmie": "Monte gate global MIE de MSTATUS · Dispositivo Vivo",
+  "sf.mieg": "Monte disparo de IRQ pendente via MIE · Dispositivo Vivo",
+  "sf.mepcw": "Monte save de PC de trap em MEPC · Dispositivo Vivo",
+  "sf.mtvalc": "Monte captura de endereco de fault em MTVAL · Dispositivo Vivo",
+  "sf.wfiw": "Monte espera WFI ate IRQ · Dispositivo Vivo",
+  "sf.srete": "Monte retorno de privilegio SRET · Dispositivo Vivo",
+  "sf.sfencv": "Monte invalidate de TLB SFENCE.VMA · Dispositivo Vivo",
+  "sf.sv39v": "Monte walk de page-table SV39 · Dispositivo Vivo",
 
 };
 
@@ -2496,6 +2512,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.ibr": "Indirect branch BTB target",
   "sf.loop-t": "Loop counter terminate",
   "sf.itt": "ITTAGE tagged history hit",
+  "sf.mmie": "MSTATUS global MIE gate",
+  "sf.mieg": "MIE pending interrupt fire",
+  "sf.mepcw": "MEPC trap PC save",
+  "sf.mtvalc": "MTVAL fault address capture",
+  "sf.wfiw": "WFI wait until IRQ",
+  "sf.srete": "SRET privilege return",
+  "sf.sfencv": "SFENCE.VMA TLB invalidate",
+  "sf.sv39v": "SV39 page-table walk",
 
 };
 
@@ -3323,6 +3347,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.ibr": "Target BTB de branch indireto",
   "sf.loop-t": "Termino de contador de loop",
   "sf.itt": "Hit de historico tagged ITTAGE",
+  "sf.mmie": "Gate global MIE de MSTATUS",
+  "sf.mieg": "Disparo de IRQ pendente via MIE",
+  "sf.mepcw": "Save de PC de trap em MEPC",
+  "sf.mtvalc": "Captura de endereco de fault em MTVAL",
+  "sf.wfiw": "Espera WFI ate IRQ",
+  "sf.srete": "Retorno de privilegio SRET",
+  "sf.sfencv": "Invalidate de TLB SFENCE.VMA",
+  "sf.sv39v": "Walk de page-table SV39",
 
 };
 

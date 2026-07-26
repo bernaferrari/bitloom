@@ -8272,5 +8272,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.mmie") {
+    return {
+      title: "MSTATUS global MIE gate",
+      missionId,
+      goal: "EN = MIE AND GIE",
+      place: "Global interrupt enable arms · Living Device",
+      truth: "Nest still masks · Living Device",
+      blurb: "Law: MSTATUS.MIE — global interrupt enable arms on Living Device.",
+    };
+  }
+  if (missionId === "sf.mieg") {
+    return {
+      title: "MIE pending interrupt fire",
+      missionId,
+      goal: "FIRE = PEND AND MIE",
+      place: "Pending and enable fire the IRQ · Living Device",
+      truth: "MIP still latches · Living Device",
+      blurb: "Law: MIE gate — pending and enable fire the IRQ on Living Device.",
+    };
+  }
+  if (missionId === "sf.mepcw") {
+    return {
+      title: "MEPC trap PC save",
+      missionId,
+      goal: "SAVE = TRAP AND PC",
+      place: "Trap saves PC · Living Device",
+      truth: "MRET still resumes · Living Device",
+      blurb: "Law: MEPC — trap saves PC on Living Device.",
+    };
+  }
+  if (missionId === "sf.mtvalc") {
+    return {
+      title: "MTVAL fault address capture",
+      missionId,
+      goal: "CAP = FAULT AND ADDR",
+      place: "Fault captures the bad address · Living Device",
+      truth: "Page fault still reports · Living Device",
+      blurb: "Law: MTVAL — fault captures the bad address on Living Device.",
+    };
+  }
+  if (missionId === "sf.wfiw") {
+    return {
+      title: "WFI wait until IRQ",
+      missionId,
+      goal: "WAKE = IDLE AND IRQ",
+      place: "IRQ wakes the idle wait · Living Device",
+      truth: "Power still saves · Living Device",
+      blurb: "Law: WFI — IRQ wakes the idle wait on Living Device.",
+    };
+  }
+  if (missionId === "sf.srete") {
+    return {
+      title: "SRET privilege return",
+      missionId,
+      goal: "RET = SRET AND SIE",
+      place: "Return restores SIE · Living Device",
+      truth: "SPIE still copies · Living Device",
+      blurb: "Law: SRET — return restores SIE on Living Device.",
+    };
+  }
+  if (missionId === "sf.sfencv") {
+    return {
+      title: "SFENCE.VMA TLB invalidate",
+      missionId,
+      goal: "INV = FENCE AND ASID",
+      place: "Fence invalidates TLB by ASID · Living Device",
+      truth: "Global still shoots · Living Device",
+      blurb: "Law: SFENCE.VMA — fence invalidates TLB by ASID on Living Device.",
+    };
+  }
+  if (missionId === "sf.sv39v") {
+    return {
+      title: "SV39 page-table walk",
+      missionId,
+      goal: "PTE = VA AND VALID",
+      place: "Valid VA walks to a PTE · Living Device",
+      truth: "Levels still cascade · Living Device",
+      blurb: "Law: SV39 — valid VA walks to a PTE on Living Device.",
+    };
+  }
+
   return null;
 }

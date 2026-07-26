@@ -2588,7 +2588,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.free-l": {
+  
+  "sf.mmie": {
+    title: "Gate global MIE de MSTATUS",
+    goal: "EN = MIE AND GIE",
+    place: "Enable global de interrupt arma · Dispositivo Vivo",
+    truth: "Aninhamento ainda mascara · Dispositivo Vivo",
+    blurb: "Lei: MSTATUS.MIE — enable global de interrupt arma no Dispositivo Vivo.",
+  },
+  "sf.mieg": {
+    title: "Disparo de IRQ pendente via MIE",
+    goal: "FIRE = PEND AND MIE",
+    place: "Pendente e enable disparam o IRQ · Dispositivo Vivo",
+    truth: "MIP ainda faz latch · Dispositivo Vivo",
+    blurb: "Lei: MIE gate — pendente e enable disparam o IRQ no Dispositivo Vivo.",
+  },
+  "sf.mepcw": {
+    title: "Save de PC de trap em MEPC",
+    goal: "SAVE = TRAP AND PC",
+    place: "Trap salva o PC · Dispositivo Vivo",
+    truth: "MRET ainda retoma · Dispositivo Vivo",
+    blurb: "Lei: MEPC — trap salva o PC no Dispositivo Vivo.",
+  },
+  "sf.mtvalc": {
+    title: "Captura de endereco de fault em MTVAL",
+    goal: "CAP = FAULT AND ADDR",
+    place: "Fault captura o endereco ruim · Dispositivo Vivo",
+    truth: "Page fault ainda reporta · Dispositivo Vivo",
+    blurb: "Lei: MTVAL — fault captura o endereco ruim no Dispositivo Vivo.",
+  },
+  "sf.wfiw": {
+    title: "Espera WFI ate IRQ",
+    goal: "WAKE = IDLE AND IRQ",
+    place: "IRQ acorda a espera idle · Dispositivo Vivo",
+    truth: "Energia ainda economiza · Dispositivo Vivo",
+    blurb: "Lei: WFI — IRQ acorda a espera idle no Dispositivo Vivo.",
+  },
+  "sf.srete": {
+    title: "Retorno de privilegio SRET",
+    goal: "RET = SRET AND SIE",
+    place: "Retorno restaura SIE · Dispositivo Vivo",
+    truth: "SPIE ainda copia · Dispositivo Vivo",
+    blurb: "Lei: SRET — retorno restaura SIE no Dispositivo Vivo.",
+  },
+  "sf.sfencv": {
+    title: "Invalidate de TLB SFENCE.VMA",
+    goal: "INV = FENCE AND ASID",
+    place: "Fence invalida TLB por ASID · Dispositivo Vivo",
+    truth: "Global ainda faz shootdown · Dispositivo Vivo",
+    blurb: "Lei: SFENCE.VMA — fence invalida TLB por ASID no Dispositivo Vivo.",
+  },
+  "sf.sv39v": {
+    title: "Walk de page-table SV39",
+    goal: "PTE = VA AND VALID",
+    place: "VA valido faz walk ate PTE · Dispositivo Vivo",
+    truth: "Niveis ainda em cascata · Dispositivo Vivo",
+    blurb: "Lei: SV39 — VA valido faz walk ate PTE no Dispositivo Vivo.",
+  },
+"sf.free-l": {
     title: "Release de freelist no retire",
     goal: "FREE = RETIRE AND OLD",
     place: "Retire libera o phys reg antigo · Dispositivo Vivo",

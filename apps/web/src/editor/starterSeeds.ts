@@ -7031,6 +7031,110 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "mmie") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MIE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "GIE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("M-status MIE — EN=MIE∧GIE global interrupt enable · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
+  if (kind === "mieg") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PEND" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MIE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FIRE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MIE gate — FIRE=PEND∧MIE pending and MIE fires IRQ · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
+  if (kind === "mepcw") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TRAP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SAVE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MEPC write — SAVE=TRAP∧PC trap saves PC to MEPC · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
+  if (kind === "mtvalc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FAULT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ADDR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MTVAL capture — CAP=FAULT∧ADDR fault captures bad address · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
+  if (kind === "wfiw") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IDLE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IRQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("WFI wait — WAKE=IDLE∧IRQ IRQ wakes WFI wait · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
+  if (kind === "srete") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SRET" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SIE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RET" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SRET enable — RET=SRET∧SIE SRET returns with SIE restore · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
+  if (kind === "sfencv") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FENCE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ASID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "INV" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SFENCE.VMA — INV=FENCE∧ASID fence invalidates TLB ASID · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
+  if (kind === "sv39v") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VA" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PTE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SV39 walk — PTE=VA∧VALID valid VA walks to PTE · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

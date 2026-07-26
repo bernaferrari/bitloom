@@ -1095,6 +1095,7 @@ try {
     "apps/web/src/lib/livingCombPrefixBoothCsaContract.test.ts",
     "apps/web/src/lib/livingIcTorusDatelineArbContract.test.ts",
     "apps/web/src/lib/livingMicroRasIttageBtbContract.test.ts",
+    "apps/web/src/lib/livingOrgMieMepcSfenceContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

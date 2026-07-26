@@ -697,7 +697,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.free-l": {"prompt": "Freelist: o que rename ainda aloca, por que squash ainda restaura, e como o pool ainda drena no Dispositivo Vivo?", "hint": "FREE = RETIRE AND OLD · Dispositivo Vivo."},
+  
+  "sf.mmie": {"prompt": "MSTATUS.MIE: o que aninhamento ainda mascara, por que MRET ainda restaura, e como WFI ainda espera no Dispositivo Vivo?", "hint": "EN = MIE AND GIE · Dispositivo Vivo."},
+  "sf.mieg": {"prompt": "MIE gate: o que MIP ainda faz latch, por que mascara ainda filtra, e como prioridade ainda ranqueia no Dispositivo Vivo?", "hint": "FIRE = PEND AND MIE · Dispositivo Vivo."},
+  "sf.mepcw": {"prompt": "MEPC: o que MRET ainda retoma, por que epc ainda alinha, e como nested ainda sobrescreve no Dispositivo Vivo?", "hint": "SAVE = TRAP AND PC · Dispositivo Vivo."},
+  "sf.mtvalc": {"prompt": "MTVAL: o que page fault ainda reporta, por que illegal ainda zera, e como stval ainda espelha no Dispositivo Vivo?", "hint": "CAP = FAULT AND ADDR · Dispositivo Vivo."},
+  "sf.wfiw": {"prompt": "WFI: o que energia ainda economiza, por que pendente ainda acorda, e como MIE ainda faz gate no Dispositivo Vivo?", "hint": "WAKE = IDLE AND IRQ · Dispositivo Vivo."},
+  "sf.srete": {"prompt": "SRET: o que SPIE ainda copia, por que SPP ainda seleciona, e como SEPC ainda retoma no Dispositivo Vivo?", "hint": "RET = SRET AND SIE · Dispositivo Vivo."},
+  "sf.sfencv": {"prompt": "SFENCE.VMA: o que global ainda faz shootdown, por que local ainda filtra, e como SATP ainda ordena no Dispositivo Vivo?", "hint": "INV = FENCE AND ASID · Dispositivo Vivo."},
+  "sf.sv39v": {"prompt": "SV39: o que niveis ainda em cascata, por que huge ainda encurta, e como fault ainda trapam no Dispositivo Vivo?", "hint": "PTE = VA AND VALID · Dispositivo Vivo."},"sf.free-l": {"prompt": "Freelist: o que rename ainda aloca, por que squash ainda restaura, e como o pool ainda drena no Dispositivo Vivo?", "hint": "FREE = RETIRE AND OLD · Dispositivo Vivo."},
   "sf.btb-m": {"prompt": "BTB miss: o que cold ainda custa, por que allocate ainda preenche, e como taken ainda recupera no Dispositivo Vivo?", "hint": "NT = BR AND MISS · Dispositivo Vivo."},
   "sf.ras-u": {"prompt": "RAS push: o que profundidade ainda limita, por que overflow ainda descarta, e como nested ainda empilha no Dispositivo Vivo?", "hint": "PUSH = CALL AND LINK · Dispositivo Vivo."},
   "sf.ras-d": {"prompt": "RAS pop: o que underflow ainda falha, por que mispredict ainda faz flush, e como o par ainda casa no Dispositivo Vivo?", "hint": "POP = RET AND HIT · Dispositivo Vivo."},

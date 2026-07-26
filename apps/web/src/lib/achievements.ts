@@ -1403,6 +1403,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.loop-t":
     case "sf.itt":
       return ["path_walker", "both_agree"];
+
+    case "sf.mmie":
+    case "sf.mieg":
+    case "sf.mepcw":
+    case "sf.mtvalc":
+    case "sf.wfiw":
+    case "sf.srete":
+    case "sf.sfencv":
+    case "sf.sv39v":
+      return ["core_runner", "both_agree"];
 default:
       return [];
   }

@@ -940,7 +940,15 @@ const PT: Record<string, string> = {
   "Return stack — TGT=RET∧TOP top-of-stack is return target · Living Device": "Return stack — TGT=RET∧TOP topo da stack e return target · Dispositivo Vivo",
   "Indirect branch — TGT=IND∧BTB BTB supplies indirect target · Living Device": "Indirect branch — TGT=IND∧BTB BTB fornece target indireto · Dispositivo Vivo",
   "Loop terminate — EXIT=CNT∧ZERO counter hits zero exit · Living Device": "Loop terminate — EXIT=CNT∧ZERO contador em zero sai · Dispositivo Vivo",
-  "ITTAGE hit — HIT=HIST∧TAG tagged history matches · Living Device": "ITTAGE hit — HIT=HIST∧TAG historico tagged casa · Dispositivo Vivo"
+  "ITTAGE hit — HIT=HIST∧TAG tagged history matches · Living Device": "ITTAGE hit — HIT=HIST∧TAG historico tagged casa · Dispositivo Vivo",
+  "M-status MIE — EN=MIE∧GIE global interrupt enable · Living Device": "M-status MIE — EN=MIE∧GIE enable global de interrupt · Dispositivo Vivo",
+  "MIE gate — FIRE=PEND∧MIE pending and MIE fires IRQ · Living Device": "MIE gate — FIRE=PEND∧MIE pendente e MIE disparam IRQ · Dispositivo Vivo",
+  "MEPC write — SAVE=TRAP∧PC trap saves PC to MEPC · Living Device": "MEPC write — SAVE=TRAP∧PC trap salva PC em MEPC · Dispositivo Vivo",
+  "MTVAL capture — CAP=FAULT∧ADDR fault captures bad address · Living Device": "MTVAL capture — CAP=FAULT∧ADDR fault captura endereco ruim · Dispositivo Vivo",
+  "WFI wait — WAKE=IDLE∧IRQ IRQ wakes WFI wait · Living Device": "WFI wait — WAKE=IDLE∧IRQ IRQ acorda espera WFI · Dispositivo Vivo",
+  "SRET enable — RET=SRET∧SIE SRET returns with SIE restore · Living Device": "SRET enable — RET=SRET∧SIE SRET retorna com restore de SIE · Dispositivo Vivo",
+  "SFENCE.VMA — INV=FENCE∧ASID fence invalidates TLB ASID · Living Device": "SFENCE.VMA — INV=FENCE∧ASID fence invalida TLB por ASID · Dispositivo Vivo",
+  "SV39 walk — PTE=VA∧VALID valid VA walks to PTE · Living Device": "SV39 walk — PTE=VA∧VALID VA valido faz walk ate PTE · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
