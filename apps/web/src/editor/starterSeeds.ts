@@ -6253,6 +6253,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "mesh") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "X" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "Y" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Mesh hop — HOP=X∧Y grid neighbor hop · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "adapt") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CONG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ALT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "REROUTE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Adaptive route — REROUTE=CONG∧ALT congestion picks alternate · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "esc-vc") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DEAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ESC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FREE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Escape VC — FREE=DEAD∧ESC escape channel breaks deadlock · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "turn-m") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TURN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ALLOW" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Turn model — OK=TURN∧ALLOW allowed turn proceeds · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "hotsp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LOAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CENTER" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Hotspot — HOT=LOAD∧CENTER center load concentrates · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "valiant") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RAND" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DEST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TWO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Valiant — TWO=RAND∧DEST random intermediate then dest · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wfirst") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WEST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NEED" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FIRST" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("West-first — FIRST=WEST∧NEED west before other turns · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "nlast") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NORTH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DONE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LAST" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("North-last — LAST=NORTH∧DONE north only after others · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

@@ -2580,7 +2580,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.cskew": {
+  
+  "sf.mesh": {
+    title: "Hop vizinho em mesh",
+    goal: "HOP = X AND Y",
+    place: "Hop vizinho em X e Y · Dispositivo Vivo",
+    truth: "Diametro ainda escala · Dispositivo Vivo",
+    blurb: "Lei: mesh — hop vizinho em X e Y no Dispositivo Vivo.",
+  },
+  "sf.adapt": {
+    title: "Reroute adaptativo por congestion",
+    goal: "REROUTE = CONG AND ALT",
+    place: "Congestion mais alternate reroteia · Dispositivo Vivo",
+    truth: "Livelock ainda arrisca · Dispositivo Vivo",
+    blurb: "Lei: adaptive — congestion mais alternate reroteia no Dispositivo Vivo.",
+  },
+  "sf.esc-vc": {
+    title: "Escape VC quebrando deadlock",
+    goal: "FREE = DEAD AND ESC",
+    place: "Deadlock mais escape libera progresso · Dispositivo Vivo",
+    truth: "Turn model ainda previne · Dispositivo Vivo",
+    blurb: "Lei: escape VC — deadlock mais escape libera progresso no Dispositivo Vivo.",
+  },
+  "sf.turn-m": {
+    title: "Allow do turn model",
+    goal: "OK = TURN AND ALLOW",
+    place: "So turns permitidos seguem · Dispositivo Vivo",
+    truth: "Ciclos ainda quebram · Dispositivo Vivo",
+    blurb: "Lei: turn model — so turns permitidos seguem no Dispositivo Vivo.",
+  },
+  "sf.hotsp": {
+    title: "Hotspot de carga no centro",
+    goal: "HOT = LOAD AND CENTER",
+    place: "Carga no centro concentra trafego · Dispositivo Vivo",
+    truth: "Valiant ainda randomiza · Dispositivo Vivo",
+    blurb: "Lei: hotspot — carga no centro concentra trafego no Dispositivo Vivo.",
+  },
+  "sf.valiant": {
+    title: "Valiant com intermediario aleatorio",
+    goal: "TWO = RAND AND DEST",
+    place: "Intermediario aleatorio depois dest · Dispositivo Vivo",
+    truth: "Duas fases ainda custam hops · Dispositivo Vivo",
+    blurb: "Lei: Valiant — intermediario aleatorio depois dest no Dispositivo Vivo.",
+  },
+  "sf.wfirst": {
+    title: "Ordem west-first de turns",
+    goal: "FIRST = WEST AND NEED",
+    place: "Hops west necessarios vao primeiro · Dispositivo Vivo",
+    truth: "North-last ainda emparelha · Dispositivo Vivo",
+    blurb: "Lei: west-first — hops west necessarios vao primeiro no Dispositivo Vivo.",
+  },
+  "sf.nlast": {
+    title: "Ordem north-last de turns",
+    goal: "LAST = NORTH AND DONE",
+    place: "North so depois dos outros · Dispositivo Vivo",
+    truth: "West-first ainda comeca · Dispositivo Vivo",
+    blurb: "Lei: north-last — north so depois dos outros no Dispositivo Vivo.",
+  },
+"sf.cskew": {
     title: "Skew de clock launch-capture",
     goal: "SKEW = LAUNCH AND CAPTURE",
     place: "Diferenca de borda launch versus capture · Dispositivo Vivo",

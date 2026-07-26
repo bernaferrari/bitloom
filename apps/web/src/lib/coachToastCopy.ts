@@ -876,7 +876,15 @@ const PT: Record<string, string> = {
   "Scan enable — SHIFT=SE∧CLK scan shift armed · Living Device": "Scan enable — SHIFT=SE∧CLK shift de scan armado · Dispositivo Vivo",
   "JTAG TCK — TAP=TCK∧TMS TAP advances on TCK · Living Device": "JTAG TCK — TAP=TCK∧TMS TAP avanca no TCK · Dispositivo Vivo",
   "JTAG TDI — CHAIN=TDI∧SHIFT data enters scan chain · Living Device": "JTAG TDI — CHAIN=TDI∧SHIFT dados entram na chain · Dispositivo Vivo",
-  "Min pulse — OK=HIGH∧LOW both phases meet width · Living Device": "Min pulse — OK=HIGH∧LOW ambas fases cumprem largura · Dispositivo Vivo"
+  "Min pulse — OK=HIGH∧LOW both phases meet width · Living Device": "Min pulse — OK=HIGH∧LOW ambas fases cumprem largura · Dispositivo Vivo",
+  "Mesh hop — HOP=X∧Y grid neighbor hop · Living Device": "Mesh hop — HOP=X∧Y hop vizinho na grade · Dispositivo Vivo",
+  "Adaptive route — REROUTE=CONG∧ALT congestion picks alternate · Living Device": "Adaptive route — REROUTE=CONG∧ALT congestion escolhe alternate · Dispositivo Vivo",
+  "Escape VC — FREE=DEAD∧ESC escape channel breaks deadlock · Living Device": "Escape VC — FREE=DEAD∧ESC canal de escape quebra deadlock · Dispositivo Vivo",
+  "Turn model — OK=TURN∧ALLOW allowed turn proceeds · Living Device": "Turn model — OK=TURN∧ALLOW turn permitido segue · Dispositivo Vivo",
+  "Hotspot — HOT=LOAD∧CENTER center load concentrates · Living Device": "Hotspot — HOT=LOAD∧CENTER carga no centro concentra · Dispositivo Vivo",
+  "Valiant — TWO=RAND∧DEST random intermediate then dest · Living Device": "Valiant — TWO=RAND∧DEST intermediario aleatorio depois dest · Dispositivo Vivo",
+  "West-first — FIRST=WEST∧NEED west before other turns · Living Device": "West-first — FIRST=WEST∧NEED west antes de outros turns · Dispositivo Vivo",
+  "North-last — LAST=NORTH∧DONE north only after others · Living Device": "North-last — LAST=NORTH∧DONE north so depois dos outros · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

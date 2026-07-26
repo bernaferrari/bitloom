@@ -761,6 +761,14 @@ const EN: Record<string, string> = {
   "sf.tck": "Build JTAG TCK advances TAP · Living Device",
   "sf.tdi": "Build JTAG TDI enters chain · Living Device",
   "sf.mpw": "Build minimum pulse width · Living Device",
+  "sf.mesh": "Build mesh grid neighbor hop · Living Device",
+  "sf.adapt": "Build adaptive congestion reroute · Living Device",
+  "sf.esc-vc": "Build escape VC breaks deadlock · Living Device",
+  "sf.turn-m": "Build turn model allow · Living Device",
+  "sf.hotsp": "Build hotspot center load · Living Device",
+  "sf.valiant": "Build Valiant random intermediate · Living Device",
+  "sf.wfirst": "Build west-first turn order · Living Device",
+  "sf.nlast": "Build north-last turn order · Living Device",
 
 };
 
@@ -1524,6 +1532,14 @@ const PT: Record<string, string> = {
   "sf.tck": "Monte TCK JTAG avancando TAP · Dispositivo Vivo",
   "sf.tdi": "Monte TDI JTAG entrando na chain · Dispositivo Vivo",
   "sf.mpw": "Monte largura minima de pulso · Dispositivo Vivo",
+  "sf.mesh": "Monte hop vizinho em mesh · Dispositivo Vivo",
+  "sf.adapt": "Monte reroute adaptativo por congestion · Dispositivo Vivo",
+  "sf.esc-vc": "Monte escape VC quebrando deadlock · Dispositivo Vivo",
+  "sf.turn-m": "Monte allow do turn model · Dispositivo Vivo",
+  "sf.hotsp": "Monte hotspot de carga no centro · Dispositivo Vivo",
+  "sf.valiant": "Monte Valiant com intermediario aleatorio · Dispositivo Vivo",
+  "sf.wfirst": "Monte ordem west-first de turns · Dispositivo Vivo",
+  "sf.nlast": "Monte ordem north-last de turns · Dispositivo Vivo",
 
 };
 
@@ -2304,6 +2320,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.tck": "JTAG TCK advances TAP",
   "sf.tdi": "JTAG TDI enters chain",
   "sf.mpw": "Minimum pulse width",
+  "sf.mesh": "Mesh grid neighbor hop",
+  "sf.adapt": "Adaptive congestion reroute",
+  "sf.esc-vc": "Escape VC breaks deadlock",
+  "sf.turn-m": "Turn model allow",
+  "sf.hotsp": "Hotspot center load",
+  "sf.valiant": "Valiant random intermediate",
+  "sf.wfirst": "West-first turn order",
+  "sf.nlast": "North-last turn order",
 
 };
 
@@ -3067,6 +3091,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.tck": "TCK JTAG avancando TAP",
   "sf.tdi": "TDI JTAG entrando na chain",
   "sf.mpw": "Largura minima de pulso",
+  "sf.mesh": "Hop vizinho em mesh",
+  "sf.adapt": "Reroute adaptativo por congestion",
+  "sf.esc-vc": "Escape VC quebrando deadlock",
+  "sf.turn-m": "Allow do turn model",
+  "sf.hotsp": "Hotspot de carga no centro",
+  "sf.valiant": "Valiant com intermediario aleatorio",
+  "sf.wfirst": "Ordem west-first de turns",
+  "sf.nlast": "Ordem north-last de turns",
 
 };
 

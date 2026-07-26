@@ -689,7 +689,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.cskew": {"prompt": "Clock skew: o que useful skew ainda ajuda, por que hold ainda aperta, e como CRPR ainda reduz no Dispositivo Vivo?", "hint": "SKEW = LAUNCH AND CAPTURE · Dispositivo Vivo."},
+  
+  "sf.mesh": {"prompt": "Mesh: o que diametro ainda escala, por que torus ainda envolve, e como XY ainda roteia no Dispositivo Vivo?", "hint": "HOP = X AND Y · Dispositivo Vivo."},
+  "sf.adapt": {"prompt": "Adaptive: o que oblivious ainda ignora, por que livelock ainda arrisca, e como escape ainda salva no Dispositivo Vivo?", "hint": "REROUTE = CONG AND ALT · Dispositivo Vivo."},
+  "sf.esc-vc": {"prompt": "Escape VC: o que turn model ainda previne, por que fully adaptive ainda precisa, e como dateline ainda emparelha no Dispositivo Vivo?", "hint": "FREE = DEAD AND ESC · Dispositivo Vivo."},
+  "sf.turn-m": {"prompt": "Turn model: o que west-first ainda proibe, por que ciclos ainda quebram, e como adaptive ainda fica seguro no Dispositivo Vivo?", "hint": "OK = TURN AND ALLOW · Dispositivo Vivo."},
+  "sf.hotsp": {"prompt": "Hotspot: o que Valiant ainda randomiza, por que mesh ainda concentra, e como adaptive ainda espalha no Dispositivo Vivo?", "hint": "HOT = LOAD AND CENTER · Dispositivo Vivo."},
+  "sf.valiant": {"prompt": "Valiant: o que carga ainda balanceia, por que duas fases ainda custam hops, e como obliviousness ainda ajuda no Dispositivo Vivo?", "hint": "TWO = RAND AND DEST · Dispositivo Vivo."},
+  "sf.wfirst": {"prompt": "West-first: o que north-last ainda emparelha, por que turns proibidos ainda quebram ciclos, e como adaptive ainda fica no Dispositivo Vivo?", "hint": "FIRST = WEST AND NEED · Dispositivo Vivo."},
+  "sf.nlast": {"prompt": "North-last: o que west-first ainda comeca, por que ban de turn ainda funciona, e como mesh ainda roteia no Dispositivo Vivo?", "hint": "LAST = NORTH AND DONE · Dispositivo Vivo."},"sf.cskew": {"prompt": "Clock skew: o que useful skew ainda ajuda, por que hold ainda aperta, e como CRPR ainda reduz no Dispositivo Vivo?", "hint": "SKEW = LAUNCH AND CAPTURE · Dispositivo Vivo."},
   "sf.uskew": {"prompt": "Useful skew: o que hold ainda paga, por que intencional ainda difere de uncertainty, e como balanceamento ainda vence no Dispositivo Vivo?", "hint": "HELP = LATE AND SETUP · Dispositivo Vivo."},
   "sf.borrow": {"prompt": "Time borrow: o que cycle steal ainda significa, por que pulse latch ainda limita, e como hold ainda guarda no Dispositivo Vivo?", "hint": "LOAN = TRANSP AND SLACK · Dispositivo Vivo."},
   "sf.platch": {"prompt": "Pulse latch: o que pulso minimo ainda precisa, por que soft edge ainda empresta, e como flop ainda difere no Dispositivo Vivo?", "hint": "Q = PULSE AND D · Dispositivo Vivo."},

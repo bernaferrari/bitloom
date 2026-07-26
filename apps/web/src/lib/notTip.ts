@@ -7624,5 +7624,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.mesh") {
+    return {
+      title: "Mesh grid neighbor hop",
+      missionId,
+      goal: "HOP = X AND Y",
+      place: "X and Y neighbor hop · Living Device",
+      truth: "Diameter still scales · Living Device",
+      blurb: "Law: Mesh — X and Y neighbor hop on Living Device.",
+    };
+  }
+  if (missionId === "sf.adapt") {
+    return {
+      title: "Adaptive congestion reroute",
+      missionId,
+      goal: "REROUTE = CONG AND ALT",
+      place: "Congestion plus alternate reroutes · Living Device",
+      truth: "Livelock still risks · Living Device",
+      blurb: "Law: Adaptive — congestion plus alternate reroutes on Living Device.",
+    };
+  }
+  if (missionId === "sf.esc-vc") {
+    return {
+      title: "Escape VC breaks deadlock",
+      missionId,
+      goal: "FREE = DEAD AND ESC",
+      place: "Deadlock plus escape frees progress · Living Device",
+      truth: "Turn model still prevents · Living Device",
+      blurb: "Law: Escape VC — deadlock plus escape frees progress on Living Device.",
+    };
+  }
+  if (missionId === "sf.turn-m") {
+    return {
+      title: "Turn model allow",
+      missionId,
+      goal: "OK = TURN AND ALLOW",
+      place: "Only allowed turns proceed · Living Device",
+      truth: "Cycles still break · Living Device",
+      blurb: "Law: Turn model — only allowed turns proceed on Living Device.",
+    };
+  }
+  if (missionId === "sf.hotsp") {
+    return {
+      title: "Hotspot center load",
+      missionId,
+      goal: "HOT = LOAD AND CENTER",
+      place: "Center load concentrates traffic · Living Device",
+      truth: "Valiant still randomizes · Living Device",
+      blurb: "Law: Hotspot — center load concentrates traffic on Living Device.",
+    };
+  }
+  if (missionId === "sf.valiant") {
+    return {
+      title: "Valiant random intermediate",
+      missionId,
+      goal: "TWO = RAND AND DEST",
+      place: "Random intermediate then dest · Living Device",
+      truth: "Two-phase still costs hops · Living Device",
+      blurb: "Law: Valiant — random intermediate then dest on Living Device.",
+    };
+  }
+  if (missionId === "sf.wfirst") {
+    return {
+      title: "West-first turn order",
+      missionId,
+      goal: "FIRST = WEST AND NEED",
+      place: "Required west hops go first · Living Device",
+      truth: "North-last still pairs · Living Device",
+      blurb: "Law: West-first — required west hops go first on Living Device.",
+    };
+  }
+  if (missionId === "sf.nlast") {
+    return {
+      title: "North-last turn order",
+      missionId,
+      goal: "LAST = NORTH AND DONE",
+      place: "North only after others done · Living Device",
+      truth: "West-first still starts · Living Device",
+      blurb: "Law: North-last — north only after others done on Living Device.",
+    };
+  }
+
   return null;
 }

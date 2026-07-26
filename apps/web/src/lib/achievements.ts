@@ -1323,6 +1323,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.tdi":
     case "sf.mpw":
       return ["ring_master", "both_agree"];
+
+    case "sf.mesh":
+    case "sf.adapt":
+    case "sf.esc-vc":
+    case "sf.turn-m":
+    case "sf.hotsp":
+    case "sf.valiant":
+    case "sf.wfirst":
+    case "sf.nlast":
+      return ["handshake_pro", "both_agree"];
 default:
       return [];
   }
