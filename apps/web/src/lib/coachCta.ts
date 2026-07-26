@@ -897,6 +897,14 @@ const EN: Record<string, string> = {
   "sf.inj": "Build network inject ready · Living Device",
   "sf.ej": "Build local tail eject · Living Device",
   "sf.ordr": "Build reorder buffer release · Living Device",
+  "sf.mesio": "Build MESI shared-to-owned store · Living Device",
+  "sf.moesif": "Build MOESI forwarder snoop resp · Living Device",
+  "sf.setd": "Build set-dueling policy pick · Living Device",
+  "sf.hitum": "Build hit-under-miss progress · Living Device",
+  "sf.filld": "Build fill last-beat done · Living Device",
+  "sf.dinv": "Build directory invalidate ack · Living Device",
+  "sf.prefn": "Build confident next prefetch · Living Device",
+  "sf.vicw": "Build dirty victim writeback · Living Device",
 
 };
 
@@ -1796,6 +1804,14 @@ const PT: Record<string, string> = {
   "sf.inj": "Monte inject de rede quando ready · Dispositivo Vivo",
   "sf.ej": "Monte eject de tail local · Dispositivo Vivo",
   "sf.ordr": "Monte release do reorder buffer · Dispositivo Vivo",
+  "sf.mesio": "Monte store MESI de shared para owned · Dispositivo Vivo",
+  "sf.moesif": "Monte resp snoop do forwarder MOESI · Dispositivo Vivo",
+  "sf.setd": "Monte pick de politica set-dueling · Dispositivo Vivo",
+  "sf.hitum": "Monte progresso hit-under-miss · Dispositivo Vivo",
+  "sf.filld": "Monte fill done no last beat · Dispositivo Vivo",
+  "sf.dinv": "Monte ack de invalidate do directory · Dispositivo Vivo",
+  "sf.prefn": "Monte prefetch next com confianca · Dispositivo Vivo",
+  "sf.vicw": "Monte writeback de victim dirty · Dispositivo Vivo",
 
 };
 
@@ -2712,6 +2728,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.inj": "Network inject ready",
   "sf.ej": "Local tail eject",
   "sf.ordr": "Reorder buffer release",
+  "sf.mesio": "MESI shared-to-owned store",
+  "sf.moesif": "MOESI forwarder snoop resp",
+  "sf.setd": "Set-dueling policy pick",
+  "sf.hitum": "Hit-under-miss progress",
+  "sf.filld": "Fill last-beat done",
+  "sf.dinv": "Directory invalidate ack",
+  "sf.prefn": "Confident next prefetch",
+  "sf.vicw": "Dirty victim writeback",
 
 };
 
@@ -3611,6 +3635,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.inj": "Inject de rede quando ready",
   "sf.ej": "Eject de tail local",
   "sf.ordr": "Release do reorder buffer",
+  "sf.mesio": "Store MESI de shared para owned",
+  "sf.moesif": "Resp snoop do forwarder MOESI",
+  "sf.setd": "Pick de politica set-dueling",
+  "sf.hitum": "Progresso hit-under-miss",
+  "sf.filld": "Fill done no last beat",
+  "sf.dinv": "Ack de invalidate do directory",
+  "sf.prefn": "Prefetch next com confianca",
+  "sf.vicw": "Writeback de victim dirty",
 
 };
 

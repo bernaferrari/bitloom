@@ -4055,7 +4055,15 @@ const PT: Record<string, string> = {
   "path.esp": "Espresso no Dispositivo Vivo: ON∨DC. Nomeie cover usando ON e don't-cares.",
 
   "path.flitq": "Flit queue no Dispositivo Vivo: FLIT∧SPACE. Nomeie slot livre enfileirando flit.",
-  "path.sah": "SA hold no Dispositivo Vivo: GNT∧BODY. Nomeie grant segurado pelo body.",
+
+  "path.mesio": "MESI Owned no Dispositivo Vivo: SHARED∧STORE. Nomeie store promovendo shared para owned.",
+  "path.moesif": "MOESI Forward no Dispositivo Vivo: FWD∧REQ. Nomeie forwarder respondendo snoop.",
+  "path.setd": "Set duel no Dispositivo Vivo: A∨B. Nomeie politicas em duelo escolhendo vencedor.",
+  "path.hitum": "Hit-under-miss no Dispositivo Vivo: HIT∧MISS. Nomeie hit avancando sob miss.",
+  "path.filld": "Fill done no Dispositivo Vivo: DATA∧LAST. Nomeie ultimo beat completando fill.",
+  "path.dinv": "Dir invalidate no Dispositivo Vivo: DIR∧INV. Nomeie invalidate de directory acknowledge.",
+  "path.prefn": "Prefetch next no Dispositivo Vivo: NEXT∧CONF. Nomeie next confiante emitindo.",
+  "path.vicw": "Victim writeback no Dispositivo Vivo: DIRTY∧EVICT. Nomeie victim dirty fazendo writeback.",  "path.sah": "SA hold no Dispositivo Vivo: GNT∧BODY. Nomeie grant segurado pelo body.",
   "path.vah": "VA hold no Dispositivo Vivo: ALLOC∧KEEP. Nomeie VC alocada segura enquanto keep.",
   "path.xbarg": "Crossbar no Dispositivo Vivo: IN∧OUT. Nomeie portas casadas conectando.",
   "path.routet": "Route table no Dispositivo Vivo: DST∧HIT. Nomeie hit escolhendo porta de saida.",

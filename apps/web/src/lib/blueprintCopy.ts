@@ -706,7 +706,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.flitq": {"prompt": "Flit queue: o que profundidade ainda esconde, por que full ainda faz backpressure, e como VC ainda isola no Dispositivo Vivo?", "hint": "ENQ = FLIT AND SPACE · Dispositivo Vivo."},
+  
+  "sf.mesio": {"prompt": "MESI Owned: o que invalidate ainda espalha, por que silent ainda descarta, e como exclusive ainda difere no Dispositivo Vivo?", "hint": "OWN = SHARED AND STORE · Dispositivo Vivo."},
+  "sf.moesif": {"prompt": "MOESI Forward: o que dirty ainda compartilha, por que memoria ainda pula, e como owner ainda migra no Dispositivo Vivo?", "hint": "RESP = FWD AND REQ · Dispositivo Vivo."},
+  "sf.setd": {"prompt": "Set duel: o que follower ainda copia, por que amostra ainda custa, e como SRRIP ainda contesta no Dispositivo Vivo?", "hint": "WIN = A OR B · Dispositivo Vivo."},
+  "sf.hitum": {"prompt": "Hit-under-miss: o que MSHR ainda rastreia, por que lockup ainda congela, e como scoreboard ainda permite no Dispositivo Vivo?", "hint": "PROG = HIT AND MISS · Dispositivo Vivo."},
+  "sf.filld": {"prompt": "Fill done: o que critical-word ainda primeiro, por que MSHR ainda retira, e como ready ainda acorda no Dispositivo Vivo?", "hint": "DONE = DATA AND LAST · Dispositivo Vivo."},
+  "sf.dinv": {"prompt": "Dir invalidate: o que sharers ainda espalham, por que silent ainda descarta, e como exclusive ainda concede no Dispositivo Vivo?", "hint": "ACK = DIR AND INV · Dispositivo Vivo."},
+  "sf.prefn": {"prompt": "Prefetch next: o que thrash ainda desperdiça, por que degree ainda cap, e como stream ainda treina no Dispositivo Vivo?", "hint": "ISS = NEXT AND CONF · Dispositivo Vivo."},
+  "sf.vicw": {"prompt": "Victim writeback: o que clean ainda descarta, por que buffer ainda mergeia, e como exclusive ainda e dono no Dispositivo Vivo?", "hint": "WB = DIRTY AND EVICT · Dispositivo Vivo."},"sf.flitq": {"prompt": "Flit queue: o que profundidade ainda esconde, por que full ainda faz backpressure, e como VC ainda isola no Dispositivo Vivo?", "hint": "ENQ = FLIT AND SPACE · Dispositivo Vivo."},
   "sf.sah": {"prompt": "SA hold: o que tail ainda libera, por que wormhole ainda precisa, e como SA ainda pipelineia no Dispositivo Vivo?", "hint": "HOLD = GNT AND BODY · Dispositivo Vivo."},
   "sf.vah": {"prompt": "VA hold: o que tail ainda libera, por que escape ainda reserva, e como credito ainda rastreia no Dispositivo Vivo?", "hint": "HOLD = ALLOC AND KEEP · Dispositivo Vivo."},
   "sf.xbarg": {"prompt": "Crossbar: o que speedup ainda precisa, por que conflito ainda bloqueia, e como SA ainda direciona no Dispositivo Vivo?", "hint": "XBAR = IN AND OUT · Dispositivo Vivo."},

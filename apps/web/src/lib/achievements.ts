@@ -1493,6 +1493,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.ej":
     case "sf.ordr":
       return ["path_walker", "both_agree"];
+
+    case "sf.mesio":
+    case "sf.moesif":
+    case "sf.setd":
+    case "sf.hitum":
+    case "sf.filld":
+    case "sf.dinv":
+    case "sf.prefn":
+    case "sf.vicw":
+      return ["layer_walker", "both_agree"];
 default:
       return [];
   }

@@ -9001,5 +9001,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.mesio") {
+    return {
+      title: "MESI shared-to-owned store",
+      missionId,
+      goal: "OWN = SHARED AND STORE",
+      place: "Store upgrades shared to owned · Living Device",
+      truth: "Invalidate still fans · Living Device",
+      blurb: "Law: MESI Owned — store upgrades shared to owned on Living Device.",
+    };
+  }
+  if (missionId === "sf.moesif") {
+    return {
+      title: "MOESI forwarder snoop resp",
+      missionId,
+      goal: "RESP = FWD AND REQ",
+      place: "Forwarder answers the snoop · Living Device",
+      truth: "Dirty still shares · Living Device",
+      blurb: "Law: MOESI Forward — forwarder answers the snoop on Living Device.",
+    };
+  }
+  if (missionId === "sf.setd") {
+    return {
+      title: "Set-dueling policy pick",
+      missionId,
+      goal: "WIN = A OR B",
+      place: "Dueling policies pick a winner · Living Device",
+      truth: "Follower still copies · Living Device",
+      blurb: "Law: Set duel — dueling policies pick a winner on Living Device.",
+    };
+  }
+  if (missionId === "sf.hitum") {
+    return {
+      title: "Hit-under-miss progress",
+      missionId,
+      goal: "PROG = HIT AND MISS",
+      place: "Hit proceeds under miss · Living Device",
+      truth: "MSHR still tracks · Living Device",
+      blurb: "Law: Hit-under-miss — hit proceeds under miss on Living Device.",
+    };
+  }
+  if (missionId === "sf.filld") {
+    return {
+      title: "Fill last-beat done",
+      missionId,
+      goal: "DONE = DATA AND LAST",
+      place: "Last beat completes the fill · Living Device",
+      truth: "Critical-word still first · Living Device",
+      blurb: "Law: Fill done — last beat completes the fill on Living Device.",
+    };
+  }
+  if (missionId === "sf.dinv") {
+    return {
+      title: "Directory invalidate ack",
+      missionId,
+      goal: "ACK = DIR AND INV",
+      place: "Invalidate is acked · Living Device",
+      truth: "Sharers still fan · Living Device",
+      blurb: "Law: Dir invalidate — invalidate is acked on Living Device.",
+    };
+  }
+  if (missionId === "sf.prefn") {
+    return {
+      title: "Confident next prefetch",
+      missionId,
+      goal: "ISS = NEXT AND CONF",
+      place: "Confident next issues · Living Device",
+      truth: "Thrash still wastes · Living Device",
+      blurb: "Law: Prefetch next — confident next issues on Living Device.",
+    };
+  }
+  if (missionId === "sf.vicw") {
+    return {
+      title: "Dirty victim writeback",
+      missionId,
+      goal: "WB = DIRTY AND EVICT",
+      place: "Dirty victim writes back · Living Device",
+      truth: "Clean still drops · Living Device",
+      blurb: "Law: Victim writeback — dirty victim writes back on Living Device.",
+    };
+  }
+
   return null;
 }

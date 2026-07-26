@@ -2597,7 +2597,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.flitq": {
+  
+  "sf.mesio": {
+    title: "Store MESI de shared para owned",
+    goal: "OWN = SHARED AND STORE",
+    place: "Store promove shared para owned · Dispositivo Vivo",
+    truth: "Invalidate ainda espalha · Dispositivo Vivo",
+    blurb: "Lei: MESI Owned — store promove shared para owned no Dispositivo Vivo.",
+  },
+  "sf.moesif": {
+    title: "Resp snoop do forwarder MOESI",
+    goal: "RESP = FWD AND REQ",
+    place: "Forwarder responde o snoop · Dispositivo Vivo",
+    truth: "Dirty ainda compartilha · Dispositivo Vivo",
+    blurb: "Lei: MOESI Forward — forwarder responde o snoop no Dispositivo Vivo.",
+  },
+  "sf.setd": {
+    title: "Pick de politica set-dueling",
+    goal: "WIN = A OR B",
+    place: "Politicas em duelo escolhem vencedor · Dispositivo Vivo",
+    truth: "Follower ainda copia · Dispositivo Vivo",
+    blurb: "Lei: set duel — politicas em duelo escolhem vencedor no Dispositivo Vivo.",
+  },
+  "sf.hitum": {
+    title: "Progresso hit-under-miss",
+    goal: "PROG = HIT AND MISS",
+    place: "Hit avanca sob miss · Dispositivo Vivo",
+    truth: "MSHR ainda rastreia · Dispositivo Vivo",
+    blurb: "Lei: hit-under-miss — hit avanca sob miss no Dispositivo Vivo.",
+  },
+  "sf.filld": {
+    title: "Fill done no last beat",
+    goal: "DONE = DATA AND LAST",
+    place: "Ultimo beat completa o fill · Dispositivo Vivo",
+    truth: "Critical-word ainda primeiro · Dispositivo Vivo",
+    blurb: "Lei: fill done — ultimo beat completa o fill no Dispositivo Vivo.",
+  },
+  "sf.dinv": {
+    title: "Ack de invalidate do directory",
+    goal: "ACK = DIR AND INV",
+    place: "Invalidate e acknowledge · Dispositivo Vivo",
+    truth: "Sharers ainda espalham · Dispositivo Vivo",
+    blurb: "Lei: dir invalidate — invalidate e acknowledge no Dispositivo Vivo.",
+  },
+  "sf.prefn": {
+    title: "Prefetch next com confianca",
+    goal: "ISS = NEXT AND CONF",
+    place: "Next confiante emite · Dispositivo Vivo",
+    truth: "Thrash ainda desperdiça · Dispositivo Vivo",
+    blurb: "Lei: prefetch next — next confiante emite no Dispositivo Vivo.",
+  },
+  "sf.vicw": {
+    title: "Writeback de victim dirty",
+    goal: "WB = DIRTY AND EVICT",
+    place: "Victim dirty faz writeback · Dispositivo Vivo",
+    truth: "Clean ainda descarta · Dispositivo Vivo",
+    blurb: "Lei: victim writeback — victim dirty faz writeback no Dispositivo Vivo.",
+  },
+"sf.flitq": {
     title: "Enqueue de fila de flit",
     goal: "ENQ = FLIT AND SPACE",
     place: "Slot livre enfileira o flit · Dispositivo Vivo",

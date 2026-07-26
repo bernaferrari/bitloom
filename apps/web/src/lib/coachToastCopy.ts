@@ -1012,7 +1012,15 @@ const PT: Record<string, string> = {
   "Route table — PORT=DST∧HIT table hit picks output · Living Device": "Route table — PORT=DST∧HIT hit escolhe porta de saida · Dispositivo Vivo",
   "Inject — INJ=PKT∧READY NI injects when ready · Living Device": "Inject — INJ=PKT∧READY NI injeta quando ready · Dispositivo Vivo",
   "Eject — EJECT=LOCAL∧TAIL local tail ejects packet · Living Device": "Eject — EJECT=LOCAL∧TAIL tail local ejeta pacote · Dispositivo Vivo",
-  "Reorder — REL=SEQ∧BUF in-order seq releases buffer · Living Device": "Reorder — REL=SEQ∧BUF seq em ordem libera buffer · Dispositivo Vivo"
+  "Reorder — REL=SEQ∧BUF in-order seq releases buffer · Living Device": "Reorder — REL=SEQ∧BUF seq em ordem libera buffer · Dispositivo Vivo",
+  "MESI Owned — OWN=SHARED∧STORE store upgrades shared to owned · Living Device": "MESI Owned — OWN=SHARED∧STORE store promove shared para owned · Dispositivo Vivo",
+  "MOESI Forward — RESP=FWD∧REQ forwarder answers snoop · Living Device": "MOESI Forward — RESP=FWD∧REQ forwarder responde snoop · Dispositivo Vivo",
+  "Set duel — WIN=A∨B dueling policies pick a winner · Living Device": "Set duel — WIN=A∨B politicas em duelo escolhem vencedor · Dispositivo Vivo",
+  "Hit-under-miss — PROG=HIT∧MISS hit proceeds under miss · Living Device": "Hit-under-miss — PROG=HIT∧MISS hit avanca sob miss · Dispositivo Vivo",
+  "Fill done — DONE=DATA∧LAST last beat completes fill · Living Device": "Fill done — DONE=DATA∧LAST ultimo beat completa fill · Dispositivo Vivo",
+  "Dir invalidate — ACK=DIR∧INV directory invalidate acked · Living Device": "Dir invalidate — ACK=DIR∧INV invalidate de directory acknowledge · Dispositivo Vivo",
+  "Prefetch next — ISS=NEXT∧CONF confident next issues · Living Device": "Prefetch next — ISS=NEXT∧CONF next confiante emite · Dispositivo Vivo",
+  "Victim writeback — WB=DIRTY∧EVICT dirty victim writes back · Living Device": "Victim writeback — WB=DIRTY∧EVICT victim dirty faz writeback · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

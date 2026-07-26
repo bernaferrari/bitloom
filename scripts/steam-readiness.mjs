@@ -1104,6 +1104,7 @@ try {
     "apps/web/src/lib/livingAbsMillerEqCdrContract.test.ts",
     "apps/web/src/lib/livingBoolEspressoBddCodeContract.test.ts",
     "apps/web/src/lib/livingIcFlitXbarReorderContract.test.ts",
+    "apps/web/src/lib/livingMemMesiHitumVicwContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",
