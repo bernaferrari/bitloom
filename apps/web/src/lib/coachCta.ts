@@ -1145,6 +1145,14 @@ const EN: Record<string, string> = {
   "sf.max2": "Build max path select · Living Device",
   "sf.clz2": "Build leading-zero count arm · Living Device",
   "sf.rev2": "Build bit-reverse enable · Living Device",
+  "sf.nm2": "Build high noise margin · Living Device",
+  "sf.vil2": "Build VIL valid low · Living Device",
+  "sf.vih2": "Build VIH valid high · Living Device",
+  "sf.vol2": "Build VOL under load · Living Device",
+  "sf.voh2": "Build VOH under load · Living Device",
+  "sf.fan3": "Build fanout load budget · Living Device",
+  "sf.tau2": "Build RC delay product · Living Device",
+  "sf.slew2": "Build edge slew budget · Living Device",
 
 };
 
@@ -2292,6 +2300,14 @@ const PT: Record<string, string> = {
   "sf.max2": "Monte select de path max · Dispositivo Vivo",
   "sf.clz2": "Monte arm de count leading-zero · Dispositivo Vivo",
   "sf.rev2": "Monte enable de bit-reverse · Dispositivo Vivo",
+  "sf.nm2": "Monte margem de ruido high · Dispositivo Vivo",
+  "sf.vil2": "Monte VIL valid low · Dispositivo Vivo",
+  "sf.vih2": "Monte VIH valid high · Dispositivo Vivo",
+  "sf.vol2": "Monte VOL sob carga · Dispositivo Vivo",
+  "sf.voh2": "Monte VOH sob carga · Dispositivo Vivo",
+  "sf.fan3": "Monte orcamento de fanout · Dispositivo Vivo",
+  "sf.tau2": "Monte produto de delay RC · Dispositivo Vivo",
+  "sf.slew2": "Monte orcamento de slew de edge · Dispositivo Vivo",
 
 };
 
@@ -3456,6 +3472,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.max2": "Max path select",
   "sf.clz2": "Leading-zero count arm",
   "sf.rev2": "Bit-reverse enable",
+  "sf.nm2": "High noise margin",
+  "sf.vil2": "VIL valid low",
+  "sf.vih2": "VIH valid high",
+  "sf.vol2": "VOL under load",
+  "sf.voh2": "VOH under load",
+  "sf.fan3": "Fanout load budget",
+  "sf.tau2": "RC delay product",
+  "sf.slew2": "Edge slew budget",
 
 };
 
@@ -4603,6 +4627,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.max2": "Select de path max",
   "sf.clz2": "Arm de count leading-zero",
   "sf.rev2": "Enable de bit-reverse",
+  "sf.nm2": "Margem de ruido high",
+  "sf.vil2": "VIL valid low",
+  "sf.vih2": "VIH valid high",
+  "sf.vol2": "VOL sob carga",
+  "sf.voh2": "VOH sob carga",
+  "sf.fan3": "Orcamento de fanout",
+  "sf.tau2": "Produto de delay RC",
+  "sf.slew2": "Orcamento de slew de edge",
 
 };
 

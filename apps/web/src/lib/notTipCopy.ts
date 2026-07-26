@@ -2628,7 +2628,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.sat2": {
+  
+  "sf.nm2": {
+    title: "Margem de ruido high",
+    goal: "NMH = VOH AND VIH",
+    place: "Rail high limpa VIH · Dispositivo Vivo",
+    truth: "NML ainda espelha · Dispositivo Vivo",
+    blurb: "Lei: Noise margin high — rail high limpa VIH no Dispositivo Vivo.",
+  },
+  "sf.vil2": {
+    title: "VIL valid low",
+    goal: "LOW = VIN AND LIM",
+    place: "Input sob VIL le low · Dispositivo Vivo",
+    truth: "Threshold ainda faz faixa · Dispositivo Vivo",
+    blurb: "Lei: VIL valid low — input sob VIL le low no Dispositivo Vivo.",
+  },
+  "sf.vih2": {
+    title: "VIH valid high",
+    goal: "HIGH = VIN AND LIM",
+    place: "Input sobre VIH le high · Dispositivo Vivo",
+    truth: "Hysteresis ainda alarga · Dispositivo Vivo",
+    blurb: "Lei: VIH valid high — input sobre VIH le high no Dispositivo Vivo.",
+  },
+  "sf.vol2": {
+    title: "VOL sob carga",
+    goal: "VOL = OUT AND LOAD",
+    place: "Out low segura sob carga · Dispositivo Vivo",
+    truth: "Sink ainda conduz · Dispositivo Vivo",
+    blurb: "Lei: VOL under load — out low segura sob carga no Dispositivo Vivo.",
+  },
+  "sf.voh2": {
+    title: "VOH sob carga",
+    goal: "VOH = OUT AND LOAD",
+    place: "Out high segura sob carga · Dispositivo Vivo",
+    truth: "Source ainda conduz · Dispositivo Vivo",
+    blurb: "Lei: VOH under load — out high segura sob carga no Dispositivo Vivo.",
+  },
+  "sf.fan3": {
+    title: "Orcamento de fanout",
+    goal: "OK = DRV AND N",
+    place: "Drive atende N cargas · Dispositivo Vivo",
+    truth: "Capacitancia ainda atrasa · Dispositivo Vivo",
+    blurb: "Lei: Fanout budget — drive atende N cargas no Dispositivo Vivo.",
+  },
+  "sf.tau2": {
+    title: "Produto de delay RC",
+    goal: "TAU = R AND C",
+    place: "R e C definem tau · Dispositivo Vivo",
+    truth: "Elmore ainda soma · Dispositivo Vivo",
+    blurb: "Lei: RC delay tau — R e C definem tau no Dispositivo Vivo.",
+  },
+  "sf.slew2": {
+    title: "Orcamento de slew de edge",
+    goal: "OK = EDGE AND FAST",
+    place: "Edge atende orcamento de slew · Dispositivo Vivo",
+    truth: "di/dt ainda ressoa · Dispositivo Vivo",
+    blurb: "Lei: Slew rate OK — edge atende orcamento de slew no Dispositivo Vivo.",
+  },
+"sf.sat2": {
     title: "Clip de saturar overflow",
     goal: "SAT = OVF AND SIGN",
     place: "Overflow clipa no rail · Dispositivo Vivo",

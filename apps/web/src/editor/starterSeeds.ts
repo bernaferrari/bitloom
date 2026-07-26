@@ -10920,6 +10920,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "nm2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VOH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VIH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "NMH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Noise margin high — NMH=VOH∧VIH high rail clears VIH · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vil2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LIM" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LOW" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VIL valid low — LOW=VIN∧LIM input under VIL reads low · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vih2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LIM" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIGH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VIH valid high — HIGH=VIN∧LIM input over VIH reads high · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vol2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OUT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOAD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "VOL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VOL under load — VOL=OUT∧LOAD low out holds under load · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "voh2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OUT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOAD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "VOH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VOH under load — VOH=OUT∧LOAD high out holds under load · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fan3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DRV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "N" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Fanout budget — OK=DRV∧N drive meets N loads · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tau2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "R" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "C" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAU" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RC delay tau — TAU=R∧C resistance and cap set tau · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "slew2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EDGE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FAST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Slew rate OK — OK=EDGE∧FAST edge meets slew budget · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

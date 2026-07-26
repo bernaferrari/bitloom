@@ -1135,6 +1135,7 @@ try {
     "apps/web/src/lib/livingOrgXoriJalrLbEbreakContract.test.ts",
     "apps/web/src/lib/livingBoolDmorgAbsorpLawsContract.test.ts",
     "apps/web/src/lib/livingCombSatEqMinClzContract.test.ts",
+    "apps/web/src/lib/livingAbsNmVilFanTauContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

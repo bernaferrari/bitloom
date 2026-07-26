@@ -737,7 +737,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.sat2": {"prompt": "Saturate: o que wrap ainda difere, por que DSP ainda clipa, e como flag ainda arma no Dispositivo Vivo?", "hint": "SAT = OVF AND SIGN · Dispositivo Vivo."},
+  
+  "sf.nm2": {"prompt": "Noise margin: o que NML ainda espelha, por que supply ainda define rails, e como fanout ainda erode no Dispositivo Vivo?", "hint": "NMH = VOH AND VIH · Dispositivo Vivo."},
+  "sf.vil2": {"prompt": "VIL: o que threshold ainda faz faixa, por que undefined ainda fica no meio, e como ruido ainda come no Dispositivo Vivo?", "hint": "LOW = VIN AND LIM · Dispositivo Vivo."},
+  "sf.vih2": {"prompt": "VIH: o que hysteresis ainda alarga, por que TTL ainda difere CMOS, e como restore ainda trava no Dispositivo Vivo?", "hint": "HIGH = VIN AND LIM · Dispositivo Vivo."},
+  "sf.vol2": {"prompt": "VOL: o que sink ainda conduz, por que wired-OR ainda sobe, e como pull-up ainda luta no Dispositivo Vivo?", "hint": "VOL = OUT AND LOAD · Dispositivo Vivo."},
+  "sf.voh2": {"prompt": "VOH: o que source ainda conduz, por que open-drain ainda precisa de pull, e como fanout ainda cai no Dispositivo Vivo?", "hint": "VOH = OUT AND LOAD · Dispositivo Vivo."},
+  "sf.fan3": {"prompt": "Fanout: o que capacitancia ainda atrasa, por que buffer ainda restaura, e como static ainda consome no Dispositivo Vivo?", "hint": "OK = DRV AND N · Dispositivo Vivo."},
+  "sf.tau2": {"prompt": "Tau: o que Elmore ainda soma, por que wire ainda domina, e como repeat ainda corta no Dispositivo Vivo?", "hint": "TAU = R AND C · Dispositivo Vivo."},
+  "sf.slew2": {"prompt": "Slew: o que di/dt ainda ressoa, por que lento ainda glitcha, e como driver ainda dimensiona no Dispositivo Vivo?", "hint": "OK = EDGE AND FAST · Dispositivo Vivo."},"sf.sat2": {"prompt": "Saturate: o que wrap ainda difere, por que DSP ainda clipa, e como flag ainda arma no Dispositivo Vivo?", "hint": "SAT = OVF AND SIGN · Dispositivo Vivo."},
   "sf.cmp2": {"prompt": "Compare: o que subtract ainda assina, por que EQ ainda limpa, e como chain ainda alarga no Dispositivo Vivo?", "hint": "GT = A_GT AND EN · Dispositivo Vivo."},
   "sf.eq2": {"prompt": "Equality: o que XOR ainda zera, por que wide ainda faz AND, e como branch ainda usa no Dispositivo Vivo?", "hint": "EQ = A XNOR B · Dispositivo Vivo."},
   "sf.neq2": {"prompt": "Inequality: o que any-bit ainda faz OR, por que EQ ainda complementa, e como hazard ainda dispara no Dispositivo Vivo?", "hint": "NE = A XOR B · Dispositivo Vivo."},

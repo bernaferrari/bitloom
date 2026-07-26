@@ -1260,7 +1260,15 @@ const PT: Record<string, string> = {
   "Min select — MIN=A_LT∧SEL less-than picks min path · Living Device": "Min select — MIN=A_LT∧SEL less-than escolhe caminho min · Dispositivo Vivo",
   "Max select — MAX=A_GT∧SEL greater-than picks max path · Living Device": "Max select — MAX=A_GT∧SEL greater-than escolhe caminho max · Dispositivo Vivo",
   "Count leading zeros — CLZ=MSB0∧EN leading-zero count arms · Living Device": "Count leading zeros — CLZ=MSB0∧EN count leading-zero arma · Dispositivo Vivo",
-  "Bit reverse — REV=IN∧EN enabled reverse mirrors bits · Living Device": "Bit reverse — REV=IN∧EN reverse enabled espelha bits · Dispositivo Vivo"
+  "Bit reverse — REV=IN∧EN enabled reverse mirrors bits · Living Device": "Bit reverse — REV=IN∧EN reverse enabled espelha bits · Dispositivo Vivo",
+  "Noise margin high — NMH=VOH∧VIH high rail clears VIH · Living Device": "Noise margin high — NMH=VOH∧VIH rail high limpa VIH · Dispositivo Vivo",
+  "VIL valid low — LOW=VIN∧LIM input under VIL reads low · Living Device": "VIL valid low — LOW=VIN∧LIM input sob VIL le low · Dispositivo Vivo",
+  "VIH valid high — HIGH=VIN∧LIM input over VIH reads high · Living Device": "VIH valid high — HIGH=VIN∧LIM input sobre VIH le high · Dispositivo Vivo",
+  "VOL under load — VOL=OUT∧LOAD low out holds under load · Living Device": "VOL under load — VOL=OUT∧LOAD out low segura sob carga · Dispositivo Vivo",
+  "VOH under load — VOH=OUT∧LOAD high out holds under load · Living Device": "VOH under load — VOH=OUT∧LOAD out high segura sob carga · Dispositivo Vivo",
+  "Fanout budget — OK=DRV∧N drive meets N loads · Living Device": "Fanout budget — OK=DRV∧N drive atende N cargas · Dispositivo Vivo",
+  "RC delay tau — TAU=R∧C resistance and cap set tau · Living Device": "RC delay tau — TAU=R∧C R e C definem tau · Dispositivo Vivo",
+  "Slew rate OK — OK=EDGE∧FAST edge meets slew budget · Living Device": "Slew rate OK — OK=EDGE∧FAST edge atende orcamento de slew · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

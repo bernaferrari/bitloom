@@ -4087,7 +4087,15 @@ const PT: Record<string, string> = {
   "path.ha": "Half adder no Dispositivo Vivo: A⊕B. Nomeie bit de soma de A e B.",
 
   "path.sat2": "Saturate no Dispositivo Vivo: OVF∧SIGN. Nomeie overflow clipando no rail.",
-  "path.cmp2": "Compare no Dispositivo Vivo: A_GT∧EN. Nomeie greater-than enabled afirmando.",
+
+  "path.nm2": "Noise margin no Dispositivo Vivo: VOH∧VIH. Nomeie rail high limpando VIH.",
+  "path.vil2": "VIL no Dispositivo Vivo: VIN∧LIM. Nomeie input sob VIL lendo low.",
+  "path.vih2": "VIH no Dispositivo Vivo: VIN∧LIM. Nomeie input sobre VIH lendo high.",
+  "path.vol2": "VOL no Dispositivo Vivo: OUT∧LOAD. Nomeie out low segurando sob carga.",
+  "path.voh2": "VOH no Dispositivo Vivo: OUT∧LOAD. Nomeie out high segurando sob carga.",
+  "path.fan3": "Fanout no Dispositivo Vivo: DRV∧N. Nomeie drive atendendo N cargas.",
+  "path.tau2": "Tau no Dispositivo Vivo: R∧C. Nomeie R e C definindo tau.",
+  "path.slew2": "Slew no Dispositivo Vivo: EDGE∧FAST. Nomeie edge atendendo orcamento de slew.",  "path.cmp2": "Compare no Dispositivo Vivo: A_GT∧EN. Nomeie greater-than enabled afirmando.",
   "path.eq2": "Equality no Dispositivo Vivo: A⊙B. Nomeie bits iguais casando.",
   "path.neq2": "Inequality no Dispositivo Vivo: A⊕B. Nomeie bits desiguais diferindo.",
   "path.min2": "Min no Dispositivo Vivo: A_LT∧SEL. Nomeie less-than escolhendo caminho min.",

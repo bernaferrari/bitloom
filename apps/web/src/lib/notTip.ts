@@ -11512,5 +11512,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.nm2") {
+    return {
+      title: "High noise margin",
+      missionId,
+      goal: "NMH = VOH AND VIH",
+      place: "High rail clears VIH · Living Device",
+      truth: "NML still mirrors · Living Device",
+      blurb: "Law: Noise margin high — high rail clears VIH on Living Device.",
+    };
+  }
+  if (missionId === "sf.vil2") {
+    return {
+      title: "VIL valid low",
+      missionId,
+      goal: "LOW = VIN AND LIM",
+      place: "Input under VIL reads low · Living Device",
+      truth: "Threshold still bands · Living Device",
+      blurb: "Law: VIL valid low — input under VIL reads low on Living Device.",
+    };
+  }
+  if (missionId === "sf.vih2") {
+    return {
+      title: "VIH valid high",
+      missionId,
+      goal: "HIGH = VIN AND LIM",
+      place: "Input over VIH reads high · Living Device",
+      truth: "Hysteresis still widens · Living Device",
+      blurb: "Law: VIH valid high — input over VIH reads high on Living Device.",
+    };
+  }
+  if (missionId === "sf.vol2") {
+    return {
+      title: "VOL under load",
+      missionId,
+      goal: "VOL = OUT AND LOAD",
+      place: "Low out holds under load · Living Device",
+      truth: "Sink still currents · Living Device",
+      blurb: "Law: VOL under load — low out holds under load on Living Device.",
+    };
+  }
+  if (missionId === "sf.voh2") {
+    return {
+      title: "VOH under load",
+      missionId,
+      goal: "VOH = OUT AND LOAD",
+      place: "High out holds under load · Living Device",
+      truth: "Source still currents · Living Device",
+      blurb: "Law: VOH under load — high out holds under load on Living Device.",
+    };
+  }
+  if (missionId === "sf.fan3") {
+    return {
+      title: "Fanout load budget",
+      missionId,
+      goal: "OK = DRV AND N",
+      place: "Drive meets N loads · Living Device",
+      truth: "Capacitance still slows · Living Device",
+      blurb: "Law: Fanout budget — drive meets N loads on Living Device.",
+    };
+  }
+  if (missionId === "sf.tau2") {
+    return {
+      title: "RC delay product",
+      missionId,
+      goal: "TAU = R AND C",
+      place: "Resistance and cap set tau · Living Device",
+      truth: "Elmore still sums · Living Device",
+      blurb: "Law: RC delay tau — resistance and cap set tau on Living Device.",
+    };
+  }
+  if (missionId === "sf.slew2") {
+    return {
+      title: "Edge slew budget",
+      missionId,
+      goal: "OK = EDGE AND FAST",
+      place: "Edge meets slew budget · Living Device",
+      truth: "di/dt still rings · Living Device",
+      blurb: "Law: Slew rate OK — edge meets slew budget on Living Device.",
+    };
+  }
+
   return null;
 }
