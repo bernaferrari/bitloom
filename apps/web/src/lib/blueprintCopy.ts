@@ -730,7 +730,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.bge2": {"prompt": "BGE: o que BLT ainda complementa, por que signed ainda difere, e como PC ainda faz mux no Dispositivo Vivo?", "hint": "TAKE = GE AND EN · Dispositivo Vivo."},
+  
+  "sf.retry2": {"prompt": "Retry: o que credit ainda retorna, por que timeout ainda limita, e como order ainda segura no Dispositivo Vivo?", "hint": "RETRY = NACK AND PEND · Dispositivo Vivo."},
+  "sf.nack2": {"prompt": "Nack: o que backpressure ainda sobe, por que drop ainda difere, e como retry ainda recupera no Dispositivo Vivo?", "hint": "NACK = FULL AND REQ · Dispositivo Vivo."},
+  "sf.ack2": {"prompt": "Ack: o que ID ainda marca, por que reorder ainda bufferiza, e como free ainda abre slots no Dispositivo Vivo?", "hint": "ACK = DONE AND MATCH · Dispositivo Vivo."},
+  "sf.tail2": {"prompt": "Tail: o que head ainda abre, por que body ainda preenche, e como wormhole ainda destrava no Dispositivo Vivo?", "hint": "TAIL = LAST AND VALID · Dispositivo Vivo."},
+  "sf.route2": {"prompt": "Route: o que XY ainda decompõe, por que table ainda sobrescreve, e como adaptive ainda desvia no Dispositivo Vivo?", "hint": "SEL = DEST AND PORT · Dispositivo Vivo."},
+  "sf.hop2": {"prompt": "Hop: o que TTL ainda decrementa, por que loop ainda morre, e como credit ainda libera no Dispositivo Vivo?", "hint": "DROP = HOP AND MAX · Dispositivo Vivo."},
+  "sf.turn2": {"prompt": "Turn: o que 180 ainda proibe, por que dateline ainda restringe, e como escape ainda quebra deadlock no Dispositivo Vivo?", "hint": "OK = IN AND OUT · Dispositivo Vivo."},
+  "sf.token2": {"prompt": "Token: o que ring ainda rotaciona, por que fairness ainda visita, e como empty ainda fica idle no Dispositivo Vivo?", "hint": "GRANT = TOKEN AND REQ · Dispositivo Vivo."},"sf.bge2": {"prompt": "BGE: o que BLT ainda complementa, por que signed ainda difere, e como PC ainda faz mux no Dispositivo Vivo?", "hint": "TAKE = GE AND EN · Dispositivo Vivo."},
   "sf.bltu2": {"prompt": "BLTU: o que unsigned ainda dropa sign, por que BGEU ainda complementa, e como carry ainda alimenta no Dispositivo Vivo?", "hint": "TAKE = LTU AND EN · Dispositivo Vivo."},
   "sf.slti2": {"prompt": "SLTI: o que SLT ainda compartilha ALU, por que sign-extend ainda alarga imm, e como rd ainda escreve 0/1 no Dispositivo Vivo?", "hint": "SET = LT AND IMM · Dispositivo Vivo."},
   "sf.andi2": {"prompt": "ANDI: o que zero-extend ainda alarga, por que mask ainda limpa, e como I-type ainda decodifica no Dispositivo Vivo?", "hint": "AND = RS1 AND IMM · Dispositivo Vivo."},

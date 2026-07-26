@@ -10945,5 +10945,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.retry2") {
+    return {
+      title: "Nack pending retry",
+      missionId,
+      goal: "RETRY = NACK AND PEND",
+      place: "Nack reissues pending flit · Living Device",
+      truth: "Credit still returns · Living Device",
+      blurb: "Law: Link retry — nack reissues pending flit on Living Device.",
+    };
+  }
+  if (missionId === "sf.nack2") {
+    return {
+      title: "Full-buffer nack",
+      missionId,
+      goal: "NACK = FULL AND REQ",
+      place: "Full buffer nacks request · Living Device",
+      truth: "Backpressure still rises · Living Device",
+      blurb: "Law: Buffer nack — full buffer nacks request on Living Device.",
+    };
+  }
+  if (missionId === "sf.ack2") {
+    return {
+      title: "Match response ack",
+      missionId,
+      goal: "ACK = DONE AND MATCH",
+      place: "Completed beat acks match · Living Device",
+      truth: "ID still tags · Living Device",
+      blurb: "Law: Resp ack — completed beat acks match on Living Device.",
+    };
+  }
+  if (missionId === "sf.tail2") {
+    return {
+      title: "Last-beat tail flit",
+      missionId,
+      goal: "TAIL = LAST AND VALID",
+      place: "Last valid beat is tail · Living Device",
+      truth: "Head still opens · Living Device",
+      blurb: "Law: Tail flit — last valid beat is tail on Living Device.",
+    };
+  }
+  if (missionId === "sf.route2") {
+    return {
+      title: "Dest port route",
+      missionId,
+      goal: "SEL = DEST AND PORT",
+      place: "Dest matches output port · Living Device",
+      truth: "XY still decomposes · Living Device",
+      blurb: "Law: Route select — dest matches output port on Living Device.",
+    };
+  }
+  if (missionId === "sf.hop2") {
+    return {
+      title: "Max-hop drop",
+      missionId,
+      goal: "DROP = HOP AND MAX",
+      place: "Hop count hits max drop · Living Device",
+      truth: "TTL still decrements · Living Device",
+      blurb: "Law: Hop drop — hop count hits max drop on Living Device.",
+    };
+  }
+  if (missionId === "sf.turn2") {
+    return {
+      title: "Allowed turn pair",
+      missionId,
+      goal: "OK = IN AND OUT",
+      place: "Allowed turn pair passes · Living Device",
+      truth: "180 still bans · Living Device",
+      blurb: "Law: Turn legal — allowed turn pair passes on Living Device.",
+    };
+  }
+  if (missionId === "sf.token2") {
+    return {
+      title: "Token holder grant",
+      missionId,
+      goal: "GRANT = TOKEN AND REQ",
+      place: "Token holder grants request · Living Device",
+      truth: "Ring still rotates · Living Device",
+      blurb: "Law: Token grant — token holder grants request on Living Device.",
+    };
+  }
+
   return null;
 }

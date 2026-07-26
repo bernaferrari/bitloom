@@ -1089,6 +1089,14 @@ const EN: Record<string, string> = {
   "sf.csrr2": "Build CSR read enable · Living Device",
   "sf.csrw2": "Build CSR write update · Living Device",
   "sf.fence2": "Build fence memory order · Living Device",
+  "sf.retry2": "Build nack pending retry · Living Device",
+  "sf.nack2": "Build full-buffer nack · Living Device",
+  "sf.ack2": "Build match response ack · Living Device",
+  "sf.tail2": "Build last-beat tail flit · Living Device",
+  "sf.route2": "Build dest port route · Living Device",
+  "sf.hop2": "Build max-hop drop · Living Device",
+  "sf.turn2": "Build allowed turn pair · Living Device",
+  "sf.token2": "Build token holder grant · Living Device",
 
 };
 
@@ -2180,6 +2188,14 @@ const PT: Record<string, string> = {
   "sf.csrr2": "Monte enable de CSR read · Dispositivo Vivo",
   "sf.csrw2": "Monte update de CSR write · Dispositivo Vivo",
   "sf.fence2": "Monte order de fence de memoria · Dispositivo Vivo",
+  "sf.retry2": "Monte retry de pending no nack · Dispositivo Vivo",
+  "sf.nack2": "Monte nack de buffer cheio · Dispositivo Vivo",
+  "sf.ack2": "Monte ack de response casado · Dispositivo Vivo",
+  "sf.tail2": "Monte flit tail de last-beat · Dispositivo Vivo",
+  "sf.route2": "Monte route de porta dest · Dispositivo Vivo",
+  "sf.hop2": "Monte drop de max-hop · Dispositivo Vivo",
+  "sf.turn2": "Monte par de turn permitido · Dispositivo Vivo",
+  "sf.token2": "Monte grant do holder de token · Dispositivo Vivo",
 
 };
 
@@ -3288,6 +3304,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.csrr2": "CSR read enable",
   "sf.csrw2": "CSR write update",
   "sf.fence2": "Fence memory order",
+  "sf.retry2": "Nack pending retry",
+  "sf.nack2": "Full-buffer nack",
+  "sf.ack2": "Match response ack",
+  "sf.tail2": "Last-beat tail flit",
+  "sf.route2": "Dest port route",
+  "sf.hop2": "Max-hop drop",
+  "sf.turn2": "Allowed turn pair",
+  "sf.token2": "Token holder grant",
 
 };
 
@@ -4379,6 +4403,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.csrr2": "Enable de CSR read",
   "sf.csrw2": "Update de CSR write",
   "sf.fence2": "Order de fence de memoria",
+  "sf.retry2": "Retry de pending no nack",
+  "sf.nack2": "Nack de buffer cheio",
+  "sf.ack2": "Ack de response casado",
+  "sf.tail2": "Flit tail de last-beat",
+  "sf.route2": "Route de porta dest",
+  "sf.hop2": "Drop de max-hop",
+  "sf.turn2": "Par de turn permitido",
+  "sf.token2": "Grant do holder de token",
 
 };
 

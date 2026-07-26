@@ -2621,7 +2621,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.bge2": {
+  
+  "sf.retry2": {
+    title: "Retry de pending no nack",
+    goal: "RETRY = NACK AND PEND",
+    place: "Nack reemite flit pending · Dispositivo Vivo",
+    truth: "Credit ainda retorna · Dispositivo Vivo",
+    blurb: "Lei: Link retry — nack reemite flit pending no Dispositivo Vivo.",
+  },
+  "sf.nack2": {
+    title: "Nack de buffer cheio",
+    goal: "NACK = FULL AND REQ",
+    place: "Buffer cheio faz nack do request · Dispositivo Vivo",
+    truth: "Backpressure ainda sobe · Dispositivo Vivo",
+    blurb: "Lei: Buffer nack — buffer cheio faz nack do request no Dispositivo Vivo.",
+  },
+  "sf.ack2": {
+    title: "Ack de response casado",
+    goal: "ACK = DONE AND MATCH",
+    place: "Beat completo faz ack do match · Dispositivo Vivo",
+    truth: "ID ainda marca · Dispositivo Vivo",
+    blurb: "Lei: Resp ack — beat completo faz ack do match no Dispositivo Vivo.",
+  },
+  "sf.tail2": {
+    title: "Flit tail de last-beat",
+    goal: "TAIL = LAST AND VALID",
+    place: "Ultimo beat valid e tail · Dispositivo Vivo",
+    truth: "Head ainda abre · Dispositivo Vivo",
+    blurb: "Lei: Tail flit — ultimo beat valid e tail no Dispositivo Vivo.",
+  },
+  "sf.route2": {
+    title: "Route de porta dest",
+    goal: "SEL = DEST AND PORT",
+    place: "Dest casa com porta de saida · Dispositivo Vivo",
+    truth: "XY ainda decompõe · Dispositivo Vivo",
+    blurb: "Lei: Route select — dest casa com porta de saida no Dispositivo Vivo.",
+  },
+  "sf.hop2": {
+    title: "Drop de max-hop",
+    goal: "DROP = HOP AND MAX",
+    place: "Hop count no max faz drop · Dispositivo Vivo",
+    truth: "TTL ainda decrementa · Dispositivo Vivo",
+    blurb: "Lei: Hop drop — hop count no max faz drop no Dispositivo Vivo.",
+  },
+  "sf.turn2": {
+    title: "Par de turn permitido",
+    goal: "OK = IN AND OUT",
+    place: "Par de turn permitido passa · Dispositivo Vivo",
+    truth: "180 ainda proibe · Dispositivo Vivo",
+    blurb: "Lei: Turn legal — par de turn permitido passa no Dispositivo Vivo.",
+  },
+  "sf.token2": {
+    title: "Grant do holder de token",
+    goal: "GRANT = TOKEN AND REQ",
+    place: "Holder do token concede request · Dispositivo Vivo",
+    truth: "Ring ainda rotaciona · Dispositivo Vivo",
+    blurb: "Lei: Token grant — holder do token concede request no Dispositivo Vivo.",
+  },
+"sf.bge2": {
     title: "Gate de take BGE",
     goal: "TAKE = GE AND EN",
     place: "Branch greater-or-equal dispara · Dispositivo Vivo",

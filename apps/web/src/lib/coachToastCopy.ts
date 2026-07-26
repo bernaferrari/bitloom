@@ -1204,7 +1204,15 @@ const PT: Record<string, string> = {
   "ORI set — OR=RS1∨IMM immediate OR sets bits · Living Device": "ORI set — OR=RS1∨IMM OR immediate seta bits · Dispositivo Vivo",
   "CSR read — RD=CSR∧EN CSR read returns value · Living Device": "CSR read — RD=CSR∧EN CSR read retorna valor · Dispositivo Vivo",
   "CSR write — UPD=WR∧EN CSR write updates field · Living Device": "CSR write — UPD=WR∧EN CSR write atualiza campo · Dispositivo Vivo",
-  "Fence order — ORDER=PRED∧SUCC fence orders pred before succ · Living Device": "Fence order — ORDER=PRED∧SUCC fence ordena pred antes de succ · Dispositivo Vivo"
+  "Fence order — ORDER=PRED∧SUCC fence orders pred before succ · Living Device": "Fence order — ORDER=PRED∧SUCC fence ordena pred antes de succ · Dispositivo Vivo",
+  "Link retry — RETRY=NACK∧PEND nack reissues pending flit · Living Device": "Link retry — RETRY=NACK∧PEND nack reemite flit pending · Dispositivo Vivo",
+  "Buffer nack — NACK=FULL∧REQ full buffer nacks request · Living Device": "Buffer nack — NACK=FULL∧REQ buffer cheio faz nack do request · Dispositivo Vivo",
+  "Resp ack — ACK=DONE∧MATCH completed beat acks match · Living Device": "Resp ack — ACK=DONE∧MATCH beat completo faz ack do match · Dispositivo Vivo",
+  "Tail flit — TAIL=LAST∧VALID last valid beat is tail · Living Device": "Tail flit — TAIL=LAST∧VALID ultimo beat valid e tail · Dispositivo Vivo",
+  "Route select — SEL=DEST∧PORT dest matches output port · Living Device": "Route select — SEL=DEST∧PORT dest casa com porta de saida · Dispositivo Vivo",
+  "Hop drop — DROP=HOP∧MAX hop count hits max drop · Living Device": "Hop drop — DROP=HOP∧MAX hop count no max faz drop · Dispositivo Vivo",
+  "Turn legal — OK=IN∧OUT allowed turn pair passes · Living Device": "Turn legal — OK=IN∧OUT par de turn permitido passa · Dispositivo Vivo",
+  "Token grant — GRANT=TOKEN∧REQ token holder grants request · Living Device": "Token grant — GRANT=TOKEN∧REQ holder do token concede request · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
