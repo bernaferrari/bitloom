@@ -7743,6 +7743,22 @@ const PATH_POOL: (Omit<QuizItem, "id"> & { bankId: string })[] = [
     difficulty: 2,
   },
   {
+    domainId: "interconnect",
+    bankId: "path.xyr",
+    prompt: "XY route on Living Device: DX∧DONE. Name Y-turn after X done.",
+    keyPhrases: ["xy", "routing", "dimension", "order", "turn", "deadlock", "mesh"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
+    domainId: "interconnect",
+    bankId: "path.escp",
+    prompt: "Escape VC on Living Device: BLOCK∧ESC. Name blocked flow uses escape.",
+    keyPhrases: ["escape", "vc", "blocked", "deadlock", "virtual", "channel", "flow"],
+    minPhrases: 3,
+    difficulty: 2,
+  },
+  {
     domainId: "digital_abstraction",
     bankId: "path.metas",
     prompt: "Metastability on Living Device: ASYNC∧EDGE. Name async near edge can metastable.",

@@ -714,7 +714,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.glitchf": {"prompt": "Glitch filter: o que estreito ainda morre, por que RC ainda molda, e como hazard ainda esconde no Dispositivo Vivo?", "hint": "PASS = PULSE AND WIDE · Dispositivo Vivo."},
+  
+  "sf.xyr": {"prompt": "XY route: o que deadlock ainda evita, por que adaptativo ainda espera, e como torus ainda faz wrap no Dispositivo Vivo?", "hint": "Y = DX AND DONE · Dispositivo Vivo."},
+  "sf.yxr": {"prompt": "YX route: o que XY ainda dualiza, por que modelo de virada ainda importa, e como deadlock ainda difere no Dispositivo Vivo?", "hint": "X = DY AND DONE · Dispositivo Vivo."},
+  "sf.escp": {"prompt": "Escape VC: o que deadlock ainda quebra, por que progressive ainda precisa, e como prioridade ainda classifica no Dispositivo Vivo?", "hint": "USE = BLOCK AND ESC · Dispositivo Vivo."},
+  "sf.date": {"prompt": "Dateline: o que wrap ainda cruza, por que dois VCs ainda liberam, e como deadlock ainda morre no Dispositivo Vivo?", "hint": "VC1 = CROSS AND RING · Dispositivo Vivo."},
+  "sf.ucast": {"prompt": "Unicast: o que multicast ainda espalha, por que miss ainda encaminha, e como eject ainda localiza no Dispositivo Vivo?", "hint": "ONE = DST AND MATCH · Dispositivo Vivo."},
+  "sf.barack": {"prompt": "Barrier ack: o que cedo ainda espera, por que release ainda inunda, e como arvore ainda reduz no Dispositivo Vivo?", "hint": "ACK = ARRIVE AND ALL · Dispositivo Vivo."},
+  "sf.wrap": {"prompt": "Wrap-around: o que mesh ainda para, por que dateline ainda e preciso, e como hop ainda conta no Dispositivo Vivo?", "hint": "WRAP = EDGE AND TORUS · Dispositivo Vivo."},
+  "sf.pktg": {"prompt": "Packet age: o que fairness ainda sobe, por que HOL ainda alivia, e como age ainda satura no Dispositivo Vivo?", "hint": "PRIO = AGE AND STARVE · Dispositivo Vivo."},"sf.glitchf": {"prompt": "Glitch filter: o que estreito ainda morre, por que RC ainda molda, e como hazard ainda esconde no Dispositivo Vivo?", "hint": "PASS = PULSE AND WIDE · Dispositivo Vivo."},
   "sf.metas": {"prompt": "Metastabilidade: o que sincronizador ainda encadeia, por que MTBF ainda cresce, e como resolve ainda corre no Dispositivo Vivo?", "hint": "META = ASYNC AND EDGE · Dispositivo Vivo."},
   "sf.drives": {"prompt": "Drive strength: o que contencao ainda vira X, por que pull ainda perde, e como tamanho ainda escala no Dispositivo Vivo?", "hint": "WIN = STRONG AND WEAK · Dispositivo Vivo."},
   "sf.floatz": {"prompt": "Float Z: o que pull ainda define, por que barramento ainda precisa de keeper, e como Z ainda propaga no Dispositivo Vivo?", "hint": "Z = EN AND OFF · Dispositivo Vivo."},

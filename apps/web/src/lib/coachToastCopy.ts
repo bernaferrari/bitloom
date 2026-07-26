@@ -1076,7 +1076,15 @@ const PT: Record<string, string> = {
   "Pull weak — LEVEL=ZBUS∧PULL pull sets floating bus level · Living Device": "Pull weak — LEVEL=ZBUS∧PULL pull define nivel do barramento flutuante · Dispositivo Vivo",
   "Z propagate — OUTZ=INZ∧PASS Z propagates through pass · Living Device": "Z propagate — OUTZ=INZ∧PASS Z propaga pelo pass · Dispositivo Vivo",
   "Contention — X=D0∧D1 opposing drives contend to X · Living Device": "Contention — X=D0∧D1 drives opostos contende para X · Dispositivo Vivo",
-  "Strength resolve — RES=SUP∧INF superior strength resolves · Living Device": "Strength resolve — RES=SUP∧INF strength superior resolve · Dispositivo Vivo"
+  "Strength resolve — RES=SUP∧INF superior strength resolves · Living Device": "Strength resolve — RES=SUP∧INF strength superior resolve · Dispositivo Vivo",
+  "XY route — Y=DX∧DONE Y-turn after X done · Living Device": "XY route — Y=DX∧DONE virada Y apos X pronto · Dispositivo Vivo",
+  "YX route — X=DY∧DONE X-turn after Y done · Living Device": "YX route — X=DY∧DONE virada X apos Y pronto · Dispositivo Vivo",
+  "Escape VC — USE=BLOCK∧ESC blocked flow uses escape · Living Device": "Escape VC — USE=BLOCK∧ESC fluxo bloqueado usa escape · Dispositivo Vivo",
+  "Dateline — VC1=CROSS∧RING ring dateline forces VC1 · Living Device": "Dateline — VC1=CROSS∧RING dateline de anel forca VC1 · Dispositivo Vivo",
+  "Unicast — ONE=DST∧MATCH single dest match delivers · Living Device": "Unicast — ONE=DST∧MATCH match de dest unico entrega · Dispositivo Vivo",
+  "Barrier ack — ACK=ARRIVE∧ALL all arrivals ack barrier · Living Device": "Barrier ack — ACK=ARRIVE∧ALL todos chegando ackam a barreira · Dispositivo Vivo",
+  "Wrap-around — WRAP=EDGE∧TORUS torus edge wraps · Living Device": "Wrap-around — WRAP=EDGE∧TORUS borda torus faz wrap · Dispositivo Vivo",
+  "Packet age — PRIO=AGE∧STARVE aged starved packet gains prio · Living Device": "Packet age — PRIO=AGE∧STARVE pacote aged starving ganha prio · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

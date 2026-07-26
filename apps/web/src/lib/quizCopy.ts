@@ -4071,7 +4071,9 @@ const PT: Record<string, string> = {
   "path.asidf": "ASID flush no Dispositivo Vivo: ASID∧MATCH. Nomeie ASID casado fazendo flush da TLB.",
 
   "path.glitchf": "Glitch filter no Dispositivo Vivo: PULSE∧WIDE. Nomeie so pulso largo passando.",
-  "path.metas": "Metastabilidade no Dispositivo Vivo: ASYNC∧EDGE. Nomeie async perto da borda metastabilizando.",
+
+  "path.xyr": "XY route no Dispositivo Vivo: DX∧DONE. Nomeie virada Y apos X pronto.",
+  "path.escp": "Escape VC no Dispositivo Vivo: BLOCK∧ESC. Nomeie fluxo bloqueado usando escape.",  "path.metas": "Metastabilidade no Dispositivo Vivo: ASYNC∧EDGE. Nomeie async perto da borda metastabilizando.",
   "path.drives": "Drive strength no Dispositivo Vivo: STRONG∧WEAK. Nomeie drive forte vencendo fraco.",
   "path.floatz": "Float Z no Dispositivo Vivo: EN∧OFF. Nomeie driver desligado flutuando Z.",
   "path.pullw": "Pull weak no Dispositivo Vivo: ZBUS∧PULL. Nomeie pull definindo nivel do barramento flutuante.",

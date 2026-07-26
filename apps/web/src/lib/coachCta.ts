@@ -961,6 +961,14 @@ const EN: Record<string, string> = {
   "sf.zprop": "Build Z propagates through pass · Living Device",
   "sf.contn": "Build opposing drives contend X · Living Device",
   "sf.stren": "Build superior strength resolve · Living Device",
+  "sf.xyr": "Build XY dimension-order turn · Living Device",
+  "sf.yxr": "Build YX dimension-order turn · Living Device",
+  "sf.escp": "Build blocked flow escape VC · Living Device",
+  "sf.date": "Build ring dateline VC1 force · Living Device",
+  "sf.ucast": "Build unicast dest match deliver · Living Device",
+  "sf.barack": "Build all-arrive barrier ack · Living Device",
+  "sf.wrap": "Build torus edge wrap-around · Living Device",
+  "sf.pktg": "Build aged starved packet prio · Living Device",
 
 };
 
@@ -1924,6 +1932,14 @@ const PT: Record<string, string> = {
   "sf.zprop": "Monte Z propagando pelo pass · Dispositivo Vivo",
   "sf.contn": "Monte contencao de drives opostos em X · Dispositivo Vivo",
   "sf.stren": "Monte resolucao por strength superior · Dispositivo Vivo",
+  "sf.xyr": "Monte virada de ordem dimensional XY · Dispositivo Vivo",
+  "sf.yxr": "Monte virada de ordem dimensional YX · Dispositivo Vivo",
+  "sf.escp": "Monte VC de escape em fluxo bloqueado · Dispositivo Vivo",
+  "sf.date": "Monte forca VC1 de dateline em anel · Dispositivo Vivo",
+  "sf.ucast": "Monte entrega unicast por dest casado · Dispositivo Vivo",
+  "sf.barack": "Monte ack de barreira com todos chegando · Dispositivo Vivo",
+  "sf.wrap": "Monte wrap-around de borda torus · Dispositivo Vivo",
+  "sf.pktg": "Monte prio de pacote aged starving · Dispositivo Vivo",
 
 };
 
@@ -2904,6 +2920,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.zprop": "Z propagates through pass",
   "sf.contn": "Opposing drives contend X",
   "sf.stren": "Superior strength resolve",
+  "sf.xyr": "XY dimension-order turn",
+  "sf.yxr": "YX dimension-order turn",
+  "sf.escp": "Blocked flow escape VC",
+  "sf.date": "Ring dateline VC1 force",
+  "sf.ucast": "Unicast dest match deliver",
+  "sf.barack": "All-arrive barrier ack",
+  "sf.wrap": "Torus edge wrap-around",
+  "sf.pktg": "Aged starved packet prio",
 
 };
 
@@ -3867,6 +3891,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.zprop": "Z propagando pelo pass",
   "sf.contn": "Contencao de drives opostos em X",
   "sf.stren": "Resolucao por strength superior",
+  "sf.xyr": "Virada de ordem dimensional XY",
+  "sf.yxr": "Virada de ordem dimensional YX",
+  "sf.escp": "VC de escape em fluxo bloqueado",
+  "sf.date": "Forca VC1 de dateline em anel",
+  "sf.ucast": "Entrega unicast por dest casado",
+  "sf.barack": "Ack de barreira com todos chegando",
+  "sf.wrap": "Wrap-around de borda torus",
+  "sf.pktg": "Prio de pacote aged starving",
 
 };
 

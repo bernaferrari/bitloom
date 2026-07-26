@@ -2605,7 +2605,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.glitchf": {
+  
+  "sf.xyr": {
+    title: "Virada de ordem dimensional XY",
+    goal: "Y = DX AND DONE",
+    place: "Virada Y apos X pronto · Dispositivo Vivo",
+    truth: "Deadlock ainda evita · Dispositivo Vivo",
+    blurb: "Lei: XY route — virada Y apos X pronto no Dispositivo Vivo.",
+  },
+  "sf.yxr": {
+    title: "Virada de ordem dimensional YX",
+    goal: "X = DY AND DONE",
+    place: "Virada X apos Y pronto · Dispositivo Vivo",
+    truth: "XY ainda dualiza · Dispositivo Vivo",
+    blurb: "Lei: YX route — virada X apos Y pronto no Dispositivo Vivo.",
+  },
+  "sf.escp": {
+    title: "VC de escape em fluxo bloqueado",
+    goal: "USE = BLOCK AND ESC",
+    place: "Fluxo bloqueado usa escape · Dispositivo Vivo",
+    truth: "Deadlock ainda quebra · Dispositivo Vivo",
+    blurb: "Lei: Escape VC — fluxo bloqueado usa escape no Dispositivo Vivo.",
+  },
+  "sf.date": {
+    title: "Forca VC1 de dateline em anel",
+    goal: "VC1 = CROSS AND RING",
+    place: "Dateline de anel forca VC1 · Dispositivo Vivo",
+    truth: "Wrap ainda cruza · Dispositivo Vivo",
+    blurb: "Lei: Dateline — dateline de anel forca VC1 no Dispositivo Vivo.",
+  },
+  "sf.ucast": {
+    title: "Entrega unicast por dest casado",
+    goal: "ONE = DST AND MATCH",
+    place: "Match de dest unico entrega · Dispositivo Vivo",
+    truth: "Multicast ainda espalha · Dispositivo Vivo",
+    blurb: "Lei: Unicast — match de dest unico entrega no Dispositivo Vivo.",
+  },
+  "sf.barack": {
+    title: "Ack de barreira com todos chegando",
+    goal: "ACK = ARRIVE AND ALL",
+    place: "Todos chegando ackam a barreira · Dispositivo Vivo",
+    truth: "Cedo ainda espera · Dispositivo Vivo",
+    blurb: "Lei: Barrier ack — todos chegando ackam a barreira no Dispositivo Vivo.",
+  },
+  "sf.wrap": {
+    title: "Wrap-around de borda torus",
+    goal: "WRAP = EDGE AND TORUS",
+    place: "Borda torus faz wrap · Dispositivo Vivo",
+    truth: "Mesh ainda para · Dispositivo Vivo",
+    blurb: "Lei: Wrap-around — borda torus faz wrap no Dispositivo Vivo.",
+  },
+  "sf.pktg": {
+    title: "Prio de pacote aged starving",
+    goal: "PRIO = AGE AND STARVE",
+    place: "Pacote aged starving ganha prio · Dispositivo Vivo",
+    truth: "Fairness ainda sobe · Dispositivo Vivo",
+    blurb: "Lei: Packet age — pacote aged starving ganha prio no Dispositivo Vivo.",
+  },
+"sf.glitchf": {
     title: "Filtro de glitch de pulso largo",
     goal: "PASS = PULSE AND WIDE",
     place: "So pulso largo passa · Dispositivo Vivo",

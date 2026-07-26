@@ -9649,5 +9649,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.xyr") {
+    return {
+      title: "XY dimension-order turn",
+      missionId,
+      goal: "Y = DX AND DONE",
+      place: "Y-turn after X done · Living Device",
+      truth: "Deadlock still avoids · Living Device",
+      blurb: "Law: XY route — Y-turn after X done on Living Device.",
+    };
+  }
+  if (missionId === "sf.yxr") {
+    return {
+      title: "YX dimension-order turn",
+      missionId,
+      goal: "X = DY AND DONE",
+      place: "X-turn after Y done · Living Device",
+      truth: "XY still duals · Living Device",
+      blurb: "Law: YX route — X-turn after Y done on Living Device.",
+    };
+  }
+  if (missionId === "sf.escp") {
+    return {
+      title: "Blocked flow escape VC",
+      missionId,
+      goal: "USE = BLOCK AND ESC",
+      place: "Blocked flow uses escape · Living Device",
+      truth: "Deadlock still breaks · Living Device",
+      blurb: "Law: Escape VC — blocked flow uses escape on Living Device.",
+    };
+  }
+  if (missionId === "sf.date") {
+    return {
+      title: "Ring dateline VC1 force",
+      missionId,
+      goal: "VC1 = CROSS AND RING",
+      place: "Ring dateline forces VC1 · Living Device",
+      truth: "Wrap still crosses · Living Device",
+      blurb: "Law: Dateline — ring dateline forces VC1 on Living Device.",
+    };
+  }
+  if (missionId === "sf.ucast") {
+    return {
+      title: "Unicast dest match deliver",
+      missionId,
+      goal: "ONE = DST AND MATCH",
+      place: "Single dest match delivers · Living Device",
+      truth: "Multicast still fans · Living Device",
+      blurb: "Law: Unicast — single dest match delivers on Living Device.",
+    };
+  }
+  if (missionId === "sf.barack") {
+    return {
+      title: "All-arrive barrier ack",
+      missionId,
+      goal: "ACK = ARRIVE AND ALL",
+      place: "All arrivals ack barrier · Living Device",
+      truth: "Early still waits · Living Device",
+      blurb: "Law: Barrier ack — all arrivals ack barrier on Living Device.",
+    };
+  }
+  if (missionId === "sf.wrap") {
+    return {
+      title: "Torus edge wrap-around",
+      missionId,
+      goal: "WRAP = EDGE AND TORUS",
+      place: "Torus edge wraps · Living Device",
+      truth: "Mesh still stops · Living Device",
+      blurb: "Law: Wrap-around — torus edge wraps on Living Device.",
+    };
+  }
+  if (missionId === "sf.pktg") {
+    return {
+      title: "Aged starved packet prio",
+      missionId,
+      goal: "PRIO = AGE AND STARVE",
+      place: "Aged starved packet gains prio · Living Device",
+      truth: "Fairness still rises · Living Device",
+      blurb: "Law: Packet age — aged starved packet gains prio on Living Device.",
+    };
+  }
+
   return null;
 }

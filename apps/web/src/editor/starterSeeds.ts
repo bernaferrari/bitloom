@@ -8689,6 +8689,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "xyr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DX" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DONE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("XY route — Y=DX∧DONE Y-turn after X done · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "yxr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DONE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "X" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("YX route — X=DY∧DONE X-turn after Y done · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "escp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BLOCK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ESC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "USE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Escape VC — USE=BLOCK∧ESC blocked flow uses escape · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "date") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CROSS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RING" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "VC1" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Dateline — VC1=CROSS∧RING ring dateline forces VC1 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ucast") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MATCH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ONE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Unicast — ONE=DST∧MATCH single dest match delivers · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "barack") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ARRIVE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ALL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ACK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Barrier ack — ACK=ARRIVE∧ALL all arrivals ack barrier · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wrap") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EDGE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TORUS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WRAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Wrap-around — WRAP=EDGE∧TORUS torus edge wraps · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pktg") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AGE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "STARVE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PRIO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Packet age — PRIO=AGE∧STARVE aged starved packet gains prio · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;
