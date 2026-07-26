@@ -9174,6 +9174,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "cons") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "C" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Consensus — C=A∧B consensus term from A and B · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "prim") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IMP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MAX" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PRIME" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Prime imp — PRIME=IMP∧MAX maximal implicant is prime · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ess") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PRIME" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ONLY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ESS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Essential — ESS=PRIME∧ONLY only cover makes essential · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "petr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "COL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ROW" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PROD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Petrick — PROD=COL∧ROW Petrick product of sums · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cov2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ON" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MIN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "COVER" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Cover min — COVER=ON∧MIN minimal cover hits ON-set · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "impl") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CUBE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "F" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "IMP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Implicant — IMP=CUBE∧F cube implies F · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "qexp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "M1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "M2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "COMB" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Quine expand — COMB=M1∧M2 adjacent minterms combine · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ucov") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "UNATE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "COVER" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Unate cover — OK=UNATE∧COVER unate cover is valid · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

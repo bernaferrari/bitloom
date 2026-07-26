@@ -4077,7 +4077,15 @@ const PT: Record<string, string> = {
   "path.lsu2": "LSU port no Dispositivo Vivo: MEM∧FREE. Nomeie uop de mem emitindo para LSU livre.",
 
   "path.mealy2": "Mealy no Dispositivo Vivo: IN∧STATE. Nomeie saida dependendo de entrada e estado.",
-  "path.moore2": "Moore no Dispositivo Vivo: STATE∧VALID. Nomeie saida dependendo so do estado.",  "path.brp": "BR port no Dispositivo Vivo: BR∧FREE. Nomeie branch emitindo para unidade BR livre.",
+
+  "path.cons": "Consensus no Dispositivo Vivo: A∧B. Nomeie termo de consenso de A e B.",
+  "path.prim": "Prime no Dispositivo Vivo: IMP∧MAX. Nomeie implicant maximal sendo primo.",
+  "path.ess": "Essential no Dispositivo Vivo: PRIME∧ONLY. Nomeie unico cover tornando essencial.",
+  "path.petr": "Petrick no Dispositivo Vivo: COL∧ROW. Nomeie produto de somas Petrick.",
+  "path.cov2": "Cover min no Dispositivo Vivo: ON∧MIN. Nomeie cover minimo cobrindo o ON-set.",
+  "path.impl": "Implicant no Dispositivo Vivo: CUBE∧F. Nomeie cube implicando F.",
+  "path.qexp": "Quine expand no Dispositivo Vivo: M1∧M2. Nomeie mintermos adjacentes combinando.",
+  "path.ucov": "Unate cover no Dispositivo Vivo: UNATE∧COVER. Nomeie cover unate valido.",  "path.moore2": "Moore no Dispositivo Vivo: STATE∧VALID. Nomeie saida dependendo so do estado.",  "path.brp": "BR port no Dispositivo Vivo: BR∧FREE. Nomeie branch emitindo para unidade BR livre.",
   "path.dcp": "D$ port no Dispositivo Vivo: REQ∧TAG. Nomeie pedido dcache com tag hit.",
   "path.icp": "I$ port no Dispositivo Vivo: FETCH∧HIT. Nomeie fetch hit icache devolvendo linha.",
   "path.ldf": "Load forward no Dispositivo Vivo: LOAD∧MATCH. Nomeie load fazendo forward de store casado.",

@@ -10054,5 +10054,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.cons") {
+    return {
+      title: "Consensus term form",
+      missionId,
+      goal: "C = A AND B",
+      place: "Consensus term from A and B · Living Device",
+      truth: "Tautology still drops · Living Device",
+      blurb: "Law: Consensus — consensus term from A and B on Living Device.",
+    };
+  }
+  if (missionId === "sf.prim") {
+    return {
+      title: "Prime maximal implicant",
+      missionId,
+      goal: "PRIME = IMP AND MAX",
+      place: "Maximal implicant is prime · Living Device",
+      truth: "Essential still forces · Living Device",
+      blurb: "Law: Prime imp — maximal implicant is prime on Living Device.",
+    };
+  }
+  if (missionId === "sf.ess") {
+    return {
+      title: "Essential prime cover",
+      missionId,
+      goal: "ESS = PRIME AND ONLY",
+      place: "Only cover makes essential · Living Device",
+      truth: "Petrick still finishes · Living Device",
+      blurb: "Law: Essential — only cover makes essential on Living Device.",
+    };
+  }
+  if (missionId === "sf.petr") {
+    return {
+      title: "Petrick product-of-sums",
+      missionId,
+      goal: "PROD = COL AND ROW",
+      place: "Petrick product of sums · Living Device",
+      truth: "Expand still multiplies · Living Device",
+      blurb: "Law: Petrick — Petrick product of sums on Living Device.",
+    };
+  }
+  if (missionId === "sf.cov2") {
+    return {
+      title: "Minimal ON-set cover",
+      missionId,
+      goal: "COVER = ON AND MIN",
+      place: "Minimal cover hits ON-set · Living Device",
+      truth: "DC still free · Living Device",
+      blurb: "Law: Cover min — minimal cover hits ON-set on Living Device.",
+    };
+  }
+  if (missionId === "sf.impl") {
+    return {
+      title: "Cube implies function",
+      missionId,
+      goal: "IMP = CUBE AND F",
+      place: "Cube implies F · Living Device",
+      truth: "Prime still maximises · Living Device",
+      blurb: "Law: Implicant — cube implies F on Living Device.",
+    };
+  }
+  if (missionId === "sf.qexp") {
+    return {
+      title: "Quine adjacent combine",
+      missionId,
+      goal: "COMB = M1 AND M2",
+      place: "Adjacent minterms combine · Living Device",
+      truth: "Distance-1 still merges · Living Device",
+      blurb: "Law: Quine expand — adjacent minterms combine on Living Device.",
+    };
+  }
+  if (missionId === "sf.ucov") {
+    return {
+      title: "Unate cover valid",
+      missionId,
+      goal: "OK = UNATE AND COVER",
+      place: "Unate cover is valid · Living Device",
+      truth: "Binate still branches · Living Device",
+      blurb: "Law: Unate cover — unate cover is valid on Living Device.",
+    };
+  }
+
   return null;
 }

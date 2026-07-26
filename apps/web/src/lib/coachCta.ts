@@ -1001,6 +1001,14 @@ const EN: Record<string, string> = {
   "sf.rawr": "Build read-after-write hazard · Living Device",
   "sf.warw": "Build write-after-read hazard · Living Device",
   "sf.waww": "Build write-after-write hazard · Living Device",
+  "sf.cons": "Build consensus term form · Living Device",
+  "sf.prim": "Build prime maximal implicant · Living Device",
+  "sf.ess": "Build essential prime cover · Living Device",
+  "sf.petr": "Build Petrick product-of-sums · Living Device",
+  "sf.cov2": "Build minimal ON-set cover · Living Device",
+  "sf.impl": "Build cube implies function · Living Device",
+  "sf.qexp": "Build Quine adjacent combine · Living Device",
+  "sf.ucov": "Build unate cover valid · Living Device",
 
 };
 
@@ -2004,6 +2012,14 @@ const PT: Record<string, string> = {
   "sf.rawr": "Monte hazard read-after-write · Dispositivo Vivo",
   "sf.warw": "Monte hazard write-after-read · Dispositivo Vivo",
   "sf.waww": "Monte hazard write-after-write · Dispositivo Vivo",
+  "sf.cons": "Monte termo de consenso · Dispositivo Vivo",
+  "sf.prim": "Monte implicant maximal primo · Dispositivo Vivo",
+  "sf.ess": "Monte cover de primo essencial · Dispositivo Vivo",
+  "sf.petr": "Monte produto-de-somas Petrick · Dispositivo Vivo",
+  "sf.cov2": "Monte cover minimo do ON-set · Dispositivo Vivo",
+  "sf.impl": "Monte cube que implica a funcao · Dispositivo Vivo",
+  "sf.qexp": "Monte combine adjacente Quine · Dispositivo Vivo",
+  "sf.ucov": "Monte cover unate valido · Dispositivo Vivo",
 
 };
 
@@ -3024,6 +3040,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.rawr": "Read-after-write hazard",
   "sf.warw": "Write-after-read hazard",
   "sf.waww": "Write-after-write hazard",
+  "sf.cons": "Consensus term form",
+  "sf.prim": "Prime maximal implicant",
+  "sf.ess": "Essential prime cover",
+  "sf.petr": "Petrick product-of-sums",
+  "sf.cov2": "Minimal ON-set cover",
+  "sf.impl": "Cube implies function",
+  "sf.qexp": "Quine adjacent combine",
+  "sf.ucov": "Unate cover valid",
 
 };
 
@@ -4027,6 +4051,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.rawr": "Hazard read-after-write",
   "sf.warw": "Hazard write-after-read",
   "sf.waww": "Hazard write-after-write",
+  "sf.cons": "Termo de consenso",
+  "sf.prim": "Implicant maximal primo",
+  "sf.ess": "Cover de primo essencial",
+  "sf.petr": "Produto-de-somas Petrick",
+  "sf.cov2": "Cover minimo do ON-set",
+  "sf.impl": "Cube que implica a funcao",
+  "sf.qexp": "Combine adjacente Quine",
+  "sf.ucov": "Cover unate valido",
 
 };
 

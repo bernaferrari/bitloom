@@ -2610,7 +2610,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.llsc": {
+  
+  "sf.cons": {
+    title: "Termo de consenso",
+    goal: "C = A AND B",
+    place: "Termo de consenso de A e B · Dispositivo Vivo",
+    truth: "Tautologia ainda cai · Dispositivo Vivo",
+    blurb: "Lei: Consensus — termo de consenso de A e B no Dispositivo Vivo.",
+  },
+  "sf.prim": {
+    title: "Implicant maximal primo",
+    goal: "PRIME = IMP AND MAX",
+    place: "Implicant maximal e primo · Dispositivo Vivo",
+    truth: "Essencial ainda forca · Dispositivo Vivo",
+    blurb: "Lei: Prime imp — implicant maximal e primo no Dispositivo Vivo.",
+  },
+  "sf.ess": {
+    title: "Cover de primo essencial",
+    goal: "ESS = PRIME AND ONLY",
+    place: "Unico cover torna essencial · Dispositivo Vivo",
+    truth: "Petrick ainda termina · Dispositivo Vivo",
+    blurb: "Lei: Essential — unico cover torna essencial no Dispositivo Vivo.",
+  },
+  "sf.petr": {
+    title: "Produto-de-somas Petrick",
+    goal: "PROD = COL AND ROW",
+    place: "Produto de somas Petrick · Dispositivo Vivo",
+    truth: "Expand ainda multiplica · Dispositivo Vivo",
+    blurb: "Lei: Petrick — produto de somas Petrick no Dispositivo Vivo.",
+  },
+  "sf.cov2": {
+    title: "Cover minimo do ON-set",
+    goal: "COVER = ON AND MIN",
+    place: "Cover minimo cobre o ON-set · Dispositivo Vivo",
+    truth: "DC ainda e livre · Dispositivo Vivo",
+    blurb: "Lei: Cover min — cover minimo cobre o ON-set no Dispositivo Vivo.",
+  },
+  "sf.impl": {
+    title: "Cube que implica a funcao",
+    goal: "IMP = CUBE AND F",
+    place: "Cube implica F · Dispositivo Vivo",
+    truth: "Primo ainda maximiza · Dispositivo Vivo",
+    blurb: "Lei: Implicant — cube implica F no Dispositivo Vivo.",
+  },
+  "sf.qexp": {
+    title: "Combine adjacente Quine",
+    goal: "COMB = M1 AND M2",
+    place: "Mintermos adjacentes combinam · Dispositivo Vivo",
+    truth: "Distancia-1 ainda une · Dispositivo Vivo",
+    blurb: "Lei: Quine expand — mintermos adjacentes combinam no Dispositivo Vivo.",
+  },
+  "sf.ucov": {
+    title: "Cover unate valido",
+    goal: "OK = UNATE AND COVER",
+    place: "Cover unate e valido · Dispositivo Vivo",
+    truth: "Binate ainda ramifica · Dispositivo Vivo",
+    blurb: "Lei: Unate cover — cover unate e valido no Dispositivo Vivo.",
+  },
+"sf.llsc": {
     title: "Par de reserva LL/SC",
     goal: "PAIR = LR AND SC",
     place: "Load ligado emparelha com SC · Dispositivo Vivo",

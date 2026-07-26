@@ -719,7 +719,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.llsc": {"prompt": "LL/SC: o que monitor ainda arma, por que intervencao ainda falha, e como AMO ainda difere no Dispositivo Vivo?", "hint": "PAIR = LR AND SC · Dispositivo Vivo."},
+  
+  "sf.cons": {"prompt": "Consensus: o que tautologia ainda cai, por que resolucao ainda dualiza, e como SOP ainda cresce no Dispositivo Vivo?", "hint": "C = A AND B · Dispositivo Vivo."},
+  "sf.prim": {"prompt": "Prime: o que essencial ainda forca, por que tabela ainda marca, e como Quine ainda expande no Dispositivo Vivo?", "hint": "PRIME = IMP AND MAX · Dispositivo Vivo."},
+  "sf.ess": {"prompt": "Essential: o que Petrick ainda termina, por que dominate ainda apaga, e como custo ainda classifica no Dispositivo Vivo?", "hint": "ESS = PRIME AND ONLY · Dispositivo Vivo."},
+  "sf.petr": {"prompt": "Petrick: o que expand ainda multiplica, por que absorb ainda simplifica, e como mais barato ainda vence no Dispositivo Vivo?", "hint": "PROD = COL AND ROW · Dispositivo Vivo."},
+  "sf.cov2": {"prompt": "Cover min: o que DC ainda e livre, por que irredundante ainda cai, e como custo ainda conta no Dispositivo Vivo?", "hint": "COVER = ON AND MIN · Dispositivo Vivo."},
+  "sf.impl": {"prompt": "Implicant: o que primo ainda maximiza, por que OFF ainda proibe, e como expand ainda cresce no Dispositivo Vivo?", "hint": "IMP = CUBE AND F · Dispositivo Vivo."},
+  "sf.qexp": {"prompt": "Quine expand: o que distancia-1 ainda une, por que traco ainda marca, e como tabela ainda lista no Dispositivo Vivo?", "hint": "COMB = M1 AND M2 · Dispositivo Vivo."},
+  "sf.ucov": {"prompt": "Unate cover: o que binate ainda ramifica, por que espresso ainda usa, e como heuristica ainda acelera no Dispositivo Vivo?", "hint": "OK = UNATE AND COVER · Dispositivo Vivo."},"sf.llsc": {"prompt": "LL/SC: o que monitor ainda arma, por que intervencao ainda falha, e como AMO ainda difere no Dispositivo Vivo?", "hint": "PAIR = LR AND SC · Dispositivo Vivo."},
   "sf.scfl": {"prompt": "SC fail: o que snoop ainda limpa, por que sucesso ainda grava, e como retry ainda loopa no Dispositivo Vivo?", "hint": "FAIL = SC AND LOST · Dispositivo Vivo."},
   "sf.amoa": {"prompt": "AMO add: o que RMW ainda trava, por que retorno ainda e o old, e como fence ainda ordena no Dispositivo Vivo?", "hint": "SUM = AMO AND ADD · Dispositivo Vivo."},
   "sf.amos": {"prompt": "AMO swap: o que troca ainda e atomica, por que lock ainda libera, e como LL/SC ainda emula no Dispositivo Vivo?", "hint": "OLD = AMO AND SWAP · Dispositivo Vivo."},

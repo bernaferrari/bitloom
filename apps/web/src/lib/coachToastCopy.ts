@@ -1116,7 +1116,15 @@ const PT: Record<string, string> = {
   "Exclusive mon — MON=LR∧ADDR LR arms exclusive monitor · Living Device": "Exclusive mon — MON=LR∧ADDR LR arma monitor exclusivo · Dispositivo Vivo",
   "RAW hazard — HAZ=WRITE∧READ read-after-write hazards · Living Device": "RAW hazard — HAZ=WRITE∧READ read-after-write e hazard · Dispositivo Vivo",
   "WAR hazard — HAZ=READ∧WRITE write-after-read hazards · Living Device": "WAR hazard — HAZ=READ∧WRITE write-after-read e hazard · Dispositivo Vivo",
-  "WAW hazard — HAZ=W1∧W2 write-after-write hazards · Living Device": "WAW hazard — HAZ=W1∧W2 write-after-write e hazard · Dispositivo Vivo"
+  "WAW hazard — HAZ=W1∧W2 write-after-write hazards · Living Device": "WAW hazard — HAZ=W1∧W2 write-after-write e hazard · Dispositivo Vivo",
+  "Consensus — C=A∧B consensus term from A and B · Living Device": "Consensus — C=A∧B termo de consenso de A e B · Dispositivo Vivo",
+  "Prime imp — PRIME=IMP∧MAX maximal implicant is prime · Living Device": "Prime imp — PRIME=IMP∧MAX implicant maximal e primo · Dispositivo Vivo",
+  "Essential — ESS=PRIME∧ONLY only cover makes essential · Living Device": "Essential — ESS=PRIME∧ONLY unico cover torna essencial · Dispositivo Vivo",
+  "Petrick — PROD=COL∧ROW Petrick product of sums · Living Device": "Petrick — PROD=COL∧ROW produto de somas Petrick · Dispositivo Vivo",
+  "Cover min — COVER=ON∧MIN minimal cover hits ON-set · Living Device": "Cover min — COVER=ON∧MIN cover minimo cobre o ON-set · Dispositivo Vivo",
+  "Implicant — IMP=CUBE∧F cube implies F · Living Device": "Implicant — IMP=CUBE∧F cube implica F · Dispositivo Vivo",
+  "Quine expand — COMB=M1∧M2 adjacent minterms combine · Living Device": "Quine expand — COMB=M1∧M2 mintermos adjacentes combinam · Dispositivo Vivo",
+  "Unate cover — OK=UNATE∧COVER unate cover is valid · Living Device": "Unate cover — OK=UNATE∧COVER cover unate e valido · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
