@@ -11026,5 +11026,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.waw2") {
+    return {
+      title: "WAW same-addr order",
+      missionId,
+      goal: "HAZ = W1 AND W2",
+      place: "Two writes same addr order · Living Device",
+      truth: "Store-buffer still merges · Living Device",
+      blurb: "Law: WAW hazard — two writes same addr order on Living Device.",
+    };
+  }
+  if (missionId === "sf.war2") {
+    return {
+      title: "WAR read-before-write",
+      missionId,
+      goal: "HAZ = RD AND WR",
+      place: "Read must complete before write · Living Device",
+      truth: "Bypass still feeds · Living Device",
+      blurb: "Law: WAR hazard — read must complete before write on Living Device.",
+    };
+  }
+  if (missionId === "sf.snoop2") {
+    return {
+      title: "Snoop hit response",
+      missionId,
+      goal: "RESP = BUS AND HIT",
+      place: "Snoop hit drives bus response · Living Device",
+      truth: "Modified still writebacks · Living Device",
+      blurb: "Law: Snoop resp — snoop hit drives bus response on Living Device.",
+    };
+  }
+  if (missionId === "sf.incl3") {
+    return {
+      title: "Inclusive L1-in-L2",
+      missionId,
+      goal: "OK = L1 AND L2",
+      place: "L1 hit requires L2 present · Living Device",
+      truth: "Back-invalidate still purges · Living Device",
+      blurb: "Law: Inclusive hold — L1 hit requires L2 present on Living Device.",
+    };
+  }
+  if (missionId === "sf.owner2") {
+    return {
+      title: "MOESI dirty owner",
+      missionId,
+      goal: "OWN = DIRTY AND SHARE",
+      place: "Dirty sharer is owner · Living Device",
+      truth: "Silent still drops · Living Device",
+      blurb: "Law: MOESI owner — dirty sharer is owner on Living Device.",
+    };
+  }
+  if (missionId === "sf.way2") {
+    return {
+      title: "Free-way miss alloc",
+      missionId,
+      goal: "ALLOC = MISS AND FREE",
+      place: "Miss fills free way · Living Device",
+      truth: "PLRU still picks when full · Living Device",
+      blurb: "Law: Way alloc — miss fills free way on Living Device.",
+    };
+  }
+  if (missionId === "sf.inv2") {
+    return {
+      title: "Hit-line invalidate",
+      missionId,
+      goal: "INV = CMD AND HIT",
+      place: "Invalidate cmd clears hit line · Living Device",
+      truth: "Valid still drops · Living Device",
+      blurb: "Law: Line invalidate — invalidate cmd clears hit line on Living Device.",
+    };
+  }
+  if (missionId === "sf.clean2") {
+    return {
+      title: "Clean victim drop",
+      missionId,
+      goal: "DROP = EVICT AND CLEAN",
+      place: "Clean victim drops without WB · Living Device",
+      truth: "Dirty still writebacks · Living Device",
+      blurb: "Law: Clean drop — clean victim drops without WB on Living Device.",
+    };
+  }
+
   return null;
 }

@@ -1097,6 +1097,14 @@ const EN: Record<string, string> = {
   "sf.hop2": "Build max-hop drop · Living Device",
   "sf.turn2": "Build allowed turn pair · Living Device",
   "sf.token2": "Build token holder grant · Living Device",
+  "sf.waw2": "Build WAW same-addr order · Living Device",
+  "sf.war2": "Build WAR read-before-write · Living Device",
+  "sf.snoop2": "Build snoop hit response · Living Device",
+  "sf.incl3": "Build inclusive L1-in-L2 · Living Device",
+  "sf.owner2": "Build MOESI dirty owner · Living Device",
+  "sf.way2": "Build free-way miss alloc · Living Device",
+  "sf.inv2": "Build hit-line invalidate · Living Device",
+  "sf.clean2": "Build clean victim drop · Living Device",
 
 };
 
@@ -2196,6 +2204,14 @@ const PT: Record<string, string> = {
   "sf.hop2": "Monte drop de max-hop · Dispositivo Vivo",
   "sf.turn2": "Monte par de turn permitido · Dispositivo Vivo",
   "sf.token2": "Monte grant do holder de token · Dispositivo Vivo",
+  "sf.waw2": "Monte order WAW same-addr · Dispositivo Vivo",
+  "sf.war2": "Monte WAR read-before-write · Dispositivo Vivo",
+  "sf.snoop2": "Monte response de snoop hit · Dispositivo Vivo",
+  "sf.incl3": "Monte inclusive L1-in-L2 · Dispositivo Vivo",
+  "sf.owner2": "Monte owner dirty MOESI · Dispositivo Vivo",
+  "sf.way2": "Monte alloc de way livre no miss · Dispositivo Vivo",
+  "sf.inv2": "Monte invalidate de line hit · Dispositivo Vivo",
+  "sf.clean2": "Monte drop de victim clean · Dispositivo Vivo",
 
 };
 
@@ -3312,6 +3328,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.hop2": "Max-hop drop",
   "sf.turn2": "Allowed turn pair",
   "sf.token2": "Token holder grant",
+  "sf.waw2": "WAW same-addr order",
+  "sf.war2": "WAR read-before-write",
+  "sf.snoop2": "Snoop hit response",
+  "sf.incl3": "Inclusive L1-in-L2",
+  "sf.owner2": "MOESI dirty owner",
+  "sf.way2": "Free-way miss alloc",
+  "sf.inv2": "Hit-line invalidate",
+  "sf.clean2": "Clean victim drop",
 
 };
 
@@ -4411,6 +4435,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.hop2": "Drop de max-hop",
   "sf.turn2": "Par de turn permitido",
   "sf.token2": "Grant do holder de token",
+  "sf.waw2": "Order WAW same-addr",
+  "sf.war2": "WAR read-before-write",
+  "sf.snoop2": "Response de snoop hit",
+  "sf.incl3": "Inclusive L1-in-L2",
+  "sf.owner2": "Owner dirty MOESI",
+  "sf.way2": "Alloc de way livre no miss",
+  "sf.inv2": "Invalidate de line hit",
+  "sf.clean2": "Drop de victim clean",
 
 };
 

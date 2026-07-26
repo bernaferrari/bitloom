@@ -4094,6 +4094,14 @@ const PT: Record<string, string> = {
 
   "path.wbfill": "WBUF fill no Dispositivo Vivo: ST∧SLOT. Nomeie store entrando em slot livre do write-buffer.",
 
+  "path.waw2": "WAW no Dispositivo Vivo: W1∧W2. Nomeie dois writes same-addr ordenando.",
+  "path.war2": "WAR no Dispositivo Vivo: RD∧WR. Nomeie read completando antes do write.",
+  "path.snoop2": "Snoop no Dispositivo Vivo: BUS∧HIT. Nomeie snoop hit dirigindo response no bus.",
+  "path.incl3": "Inclusive no Dispositivo Vivo: L1∧L2. Nomeie hit L1 exigindo L2 presente.",
+  "path.owner2": "Owner no Dispositivo Vivo: DIRTY∧SHARE. Nomeie sharer dirty sendo owner.",
+  "path.way2": "Way alloc no Dispositivo Vivo: MISS∧FREE. Nomeie miss preenchendo way livre.",
+  "path.inv2": "Invalidate no Dispositivo Vivo: CMD∧HIT. Nomeie cmd invalidate limpando line hit.",
+  "path.clean2": "Clean drop no Dispositivo Vivo: EVICT∧CLEAN. Nomeie victim clean dropando sem WB.",
   "path.skid2": "Skid no Dispositivo Vivo: VALID∧STALL. Nomeie skid segurando beat aceito.",
 
   "path.wake2": "Wake no Dispositivo Vivo: RDY∧MATCH. Nomeie tag ready acordando dependentes.",

@@ -768,6 +768,7 @@ const tests = [
   "src/lib/livingMicroWakeRenameRawBtbContract.test.ts",
   "src/lib/livingOrgBgeCsrrFenceContract.test.ts",
   "src/lib/livingIcRetryNackRouteTokenContract.test.ts",
+  "src/lib/livingMemWawSnoopOwnerWayContract.test.ts",
   "src/lib/microarchPathDepthContract.test.ts",
   "src/lib/oooPathStoreFaqContract.test.ts",
   "src/lib/ilpSimdAtomicPathFaqContract.test.ts",

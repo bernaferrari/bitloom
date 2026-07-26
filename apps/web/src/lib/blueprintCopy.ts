@@ -731,7 +731,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.retry2": {"prompt": "Retry: o que credit ainda retorna, por que timeout ainda limita, e como order ainda segura no Dispositivo Vivo?", "hint": "RETRY = NACK AND PEND · Dispositivo Vivo."},
+  
+  "sf.waw2": {"prompt": "WAW: o que store-buffer ainda mescla, por que younger ainda espera, e como commit ainda serializa no Dispositivo Vivo?", "hint": "HAZ = W1 AND W2 · Dispositivo Vivo."},
+  "sf.war2": {"prompt": "WAR: o que bypass ainda alimenta, por que rename ainda dissolve, e como scoreboard ainda segura no Dispositivo Vivo?", "hint": "HAZ = RD AND WR · Dispositivo Vivo."},
+  "sf.snoop2": {"prompt": "Snoop: o que Modified ainda faz writeback, por que Shared ainda afirma HIT, e como directory ainda rastreia no Dispositivo Vivo?", "hint": "RESP = BUS AND HIT · Dispositivo Vivo."},
+  "sf.incl3": {"prompt": "Inclusive: o que back-invalidate ainda purga, por que exclusive ainda difere, e como snoop ainda filtra no Dispositivo Vivo?", "hint": "OK = L1 AND L2 · Dispositivo Vivo."},
+  "sf.owner2": {"prompt": "Owner: o que silent ainda dropa, por que data ainda fornece, e como Invalid ainda libera no Dispositivo Vivo?", "hint": "OWN = DIRTY AND SHARE · Dispositivo Vivo."},
+  "sf.way2": {"prompt": "Way alloc: o que PLRU ainda escolhe quando cheio, por que fill ainda instala, e como valid ainda arma no Dispositivo Vivo?", "hint": "ALLOC = MISS AND FREE · Dispositivo Vivo."},
+  "sf.inv2": {"prompt": "Invalidate: o que valid ainda cai, por que dirty ainda faz writeback primeiro, e como directory ainda atualiza no Dispositivo Vivo?", "hint": "INV = CMD AND HIT · Dispositivo Vivo."},
+  "sf.clean2": {"prompt": "Clean drop: o que dirty ainda faz writeback, por que silent ainda libera, e como PLRU ainda atualiza no Dispositivo Vivo?", "hint": "DROP = EVICT AND CLEAN · Dispositivo Vivo."},"sf.retry2": {"prompt": "Retry: o que credit ainda retorna, por que timeout ainda limita, e como order ainda segura no Dispositivo Vivo?", "hint": "RETRY = NACK AND PEND · Dispositivo Vivo."},
   "sf.nack2": {"prompt": "Nack: o que backpressure ainda sobe, por que drop ainda difere, e como retry ainda recupera no Dispositivo Vivo?", "hint": "NACK = FULL AND REQ · Dispositivo Vivo."},
   "sf.ack2": {"prompt": "Ack: o que ID ainda marca, por que reorder ainda bufferiza, e como free ainda abre slots no Dispositivo Vivo?", "hint": "ACK = DONE AND MATCH · Dispositivo Vivo."},
   "sf.tail2": {"prompt": "Tail: o que head ainda abre, por que body ainda preenche, e como wormhole ainda destrava no Dispositivo Vivo?", "hint": "TAIL = LAST AND VALID · Dispositivo Vivo."},

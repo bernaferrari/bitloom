@@ -2622,7 +2622,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.retry2": {
+  
+  "sf.waw2": {
+    title: "Order WAW same-addr",
+    goal: "HAZ = W1 AND W2",
+    place: "Dois writes same-addr ordenam · Dispositivo Vivo",
+    truth: "Store-buffer ainda mescla · Dispositivo Vivo",
+    blurb: "Lei: WAW hazard — dois writes same-addr ordenam no Dispositivo Vivo.",
+  },
+  "sf.war2": {
+    title: "WAR read-before-write",
+    goal: "HAZ = RD AND WR",
+    place: "Read completa antes do write · Dispositivo Vivo",
+    truth: "Bypass ainda alimenta · Dispositivo Vivo",
+    blurb: "Lei: WAR hazard — read completa antes do write no Dispositivo Vivo.",
+  },
+  "sf.snoop2": {
+    title: "Response de snoop hit",
+    goal: "RESP = BUS AND HIT",
+    place: "Snoop hit dirige response no bus · Dispositivo Vivo",
+    truth: "Modified ainda faz writeback · Dispositivo Vivo",
+    blurb: "Lei: Snoop resp — snoop hit dirige response no bus no Dispositivo Vivo.",
+  },
+  "sf.incl3": {
+    title: "Inclusive L1-in-L2",
+    goal: "OK = L1 AND L2",
+    place: "Hit L1 exige L2 presente · Dispositivo Vivo",
+    truth: "Back-invalidate ainda purga · Dispositivo Vivo",
+    blurb: "Lei: Inclusive hold — hit L1 exige L2 presente no Dispositivo Vivo.",
+  },
+  "sf.owner2": {
+    title: "Owner dirty MOESI",
+    goal: "OWN = DIRTY AND SHARE",
+    place: "Sharer dirty e owner · Dispositivo Vivo",
+    truth: "Silent ainda dropa · Dispositivo Vivo",
+    blurb: "Lei: MOESI owner — sharer dirty e owner no Dispositivo Vivo.",
+  },
+  "sf.way2": {
+    title: "Alloc de way livre no miss",
+    goal: "ALLOC = MISS AND FREE",
+    place: "Miss preenche way livre · Dispositivo Vivo",
+    truth: "PLRU ainda escolhe quando cheio · Dispositivo Vivo",
+    blurb: "Lei: Way alloc — miss preenche way livre no Dispositivo Vivo.",
+  },
+  "sf.inv2": {
+    title: "Invalidate de line hit",
+    goal: "INV = CMD AND HIT",
+    place: "Cmd invalidate limpa line hit · Dispositivo Vivo",
+    truth: "Valid ainda cai · Dispositivo Vivo",
+    blurb: "Lei: Line invalidate — cmd invalidate limpa line hit no Dispositivo Vivo.",
+  },
+  "sf.clean2": {
+    title: "Drop de victim clean",
+    goal: "DROP = EVICT AND CLEAN",
+    place: "Victim clean dropa sem WB · Dispositivo Vivo",
+    truth: "Dirty ainda faz writeback · Dispositivo Vivo",
+    blurb: "Lei: Clean drop — victim clean dropa sem WB no Dispositivo Vivo.",
+  },
+"sf.retry2": {
     title: "Retry de pending no nack",
     goal: "RETRY = NACK AND PEND",
     place: "Nack reemite flit pending · Dispositivo Vivo",

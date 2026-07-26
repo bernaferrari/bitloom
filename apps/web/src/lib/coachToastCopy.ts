@@ -1212,7 +1212,15 @@ const PT: Record<string, string> = {
   "Route select — SEL=DEST∧PORT dest matches output port · Living Device": "Route select — SEL=DEST∧PORT dest casa com porta de saida · Dispositivo Vivo",
   "Hop drop — DROP=HOP∧MAX hop count hits max drop · Living Device": "Hop drop — DROP=HOP∧MAX hop count no max faz drop · Dispositivo Vivo",
   "Turn legal — OK=IN∧OUT allowed turn pair passes · Living Device": "Turn legal — OK=IN∧OUT par de turn permitido passa · Dispositivo Vivo",
-  "Token grant — GRANT=TOKEN∧REQ token holder grants request · Living Device": "Token grant — GRANT=TOKEN∧REQ holder do token concede request · Dispositivo Vivo"
+  "Token grant — GRANT=TOKEN∧REQ token holder grants request · Living Device": "Token grant — GRANT=TOKEN∧REQ holder do token concede request · Dispositivo Vivo",
+  "WAW hazard — HAZ=W1∧W2 two writes same addr order · Living Device": "WAW hazard — HAZ=W1∧W2 dois writes same-addr ordenam · Dispositivo Vivo",
+  "WAR hazard — HAZ=RD∧WR read must complete before write · Living Device": "WAR hazard — HAZ=RD∧WR read completa antes do write · Dispositivo Vivo",
+  "Snoop resp — RESP=BUS∧HIT snoop hit drives bus response · Living Device": "Snoop resp — RESP=BUS∧HIT snoop hit dirige response no bus · Dispositivo Vivo",
+  "Inclusive hold — OK=L1∧L2 L1 hit requires L2 present · Living Device": "Inclusive hold — OK=L1∧L2 hit L1 exige L2 presente · Dispositivo Vivo",
+  "MOESI owner — OWN=DIRTY∧SHARE dirty sharer is owner · Living Device": "MOESI owner — OWN=DIRTY∧SHARE sharer dirty e owner · Dispositivo Vivo",
+  "Way alloc — ALLOC=MISS∧FREE miss fills free way · Living Device": "Way alloc — ALLOC=MISS∧FREE miss preenche way livre · Dispositivo Vivo",
+  "Line invalidate — INV=CMD∧HIT invalidate cmd clears hit line · Living Device": "Line invalidate — INV=CMD∧HIT cmd invalidate limpa line hit · Dispositivo Vivo",
+  "Clean drop — DROP=EVICT∧CLEAN clean victim drops without WB · Living Device": "Clean drop — DROP=EVICT∧CLEAN victim clean dropa sem WB · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
