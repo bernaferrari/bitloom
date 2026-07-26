@@ -628,7 +628,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0" }, out: { Y: "1" } },
-      { in: { A: "1" }, out: { Y: "0" } },
+  { in: { A: "1" }, out: { Y: "0" } },
     ],
     requirePrediction: true,
     blueprint: {
@@ -640,7 +640,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Input A → NOT → LED Y. Predict Y for A=0 before you toggle. Watch the Living Device glow.",
     reward: "Inverter crystallizes",
   },
-{
+  {
     id: "sf.and",
     title: "Both must agree",
     kind: "commission",
@@ -656,9 +656,9 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "0" } },
-      { in: { A: "0", B: "1" }, out: { Y: "0" } },
-      { in: { A: "1", B: "0" }, out: { Y: "0" } },
-      { in: { A: "1", B: "1" }, out: { Y: "1" } },
+  { in: { A: "0", B: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0" }, out: { Y: "0" } },
+  { in: { A: "1", B: "1" }, out: { Y: "1" } },
     ],
     blueprint: {
       prompt: "Fill Y for (A,B) = (1,0) on paper. Which single input flip turns Y on from that state? Living Device stays dark on this closed-tool desk.",
@@ -669,7 +669,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Y is 1 only when both inputs are 1 · Living Device.",
     reward: "AND gate crystallizes",
   },
-{
+  {
     id: "sf.half-add",
     title: "Add two bits",
     kind: "commission",
@@ -685,9 +685,9 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Sum", "Carry"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Sum: "0", Carry: "0" } },
-      { in: { A: "0", B: "1" }, out: { Sum: "1", Carry: "0" } },
-      { in: { A: "1", B: "0" }, out: { Sum: "1", Carry: "0" } },
-      { in: { A: "1", B: "1" }, out: { Sum: "0", Carry: "1" } },
+  { in: { A: "0", B: "1" }, out: { Sum: "1", Carry: "0" } },
+  { in: { A: "1", B: "0" }, out: { Sum: "1", Carry: "0" } },
+  { in: { A: "1", B: "1" }, out: { Sum: "0", Carry: "1" } },
     ],
     blueprint: {
       prompt: "For A=1,B=1: Sum=? Carry=? Why can Sum and Carry never both be 1 for a half adder? Living Device stays dark on this closed-tool desk.",
@@ -698,7 +698,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "XOR → Sum, AND → Carry · Living Device.",
     reward: "Half adder crystallizes",
   },
-{
+  {
     id: "sf.code-and",
     title: "Code is structure",
     kind: "translation",
@@ -713,7 +713,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "0" } },
-      { in: { A: "1", B: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1" }, out: { Y: "1" } },
     ],
     requirePrediction: true,
     blueprint: {
@@ -725,7 +725,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Place a Code block, set def block(a,b)->(y): y=a and b, wire A,B,Y · Living Device.",
     reward: "Function blocks unlocked",
   },
-{
+  {
     id: "sf.or-static",
     title: "Blueprint: either path",
     kind: "static_cert",
@@ -739,9 +739,9 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "0" } },
-      { in: { A: "0", B: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1" }, out: { Y: "1" } },
+  { in: { A: "0", B: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1" }, out: { Y: "1" } },
     ],
     requirePrediction: false,
     blueprint: {
@@ -752,7 +752,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Y is 0 only when both inputs are 0. Dual: NOT(NOT A AND NOT B) · Living Device.",
     reward: "Static OR certified",
   },
-{
+  {
     id: "sf.cmos-inv",
     title: "Open the inverter",
     kind: "commission",
@@ -767,7 +767,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0" }, out: { Y: "1" } },
-      { in: { A: "1" }, out: { Y: "0" } },
+  { in: { A: "1" }, out: { Y: "0" } },
     ],
     requirePrediction: true,
     blueprint: {
@@ -778,7 +778,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Select the NOT → Design → Devices. Toggle A and watch Y · Living Device.",
     reward: "CMOS inverter opened",
   },
-{
+  {
     id: "sf.cmos-nand",
     title: "Four transistors",
     kind: "commission",
@@ -792,9 +792,9 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "1" } },
-      { in: { A: "0", B: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1" }, out: { Y: "0" } },
     ],
     requirePrediction: true,
     blueprint: {
@@ -805,7 +805,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Place NAND if available, or reason from the Devices panel single-static table · Living Device dark on purpose.",
     reward: "NAND cell understood",
   },
-{
+  {
     id: "sf.voltage",
     title: "Valid or not",
     kind: "static_cert",
@@ -838,7 +838,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Valid 0 is below VOL; invalid sits between thresholds; composition needs VOH ≥ VIH · Living Device.",
     reward: "Abstraction certified",
   },
-{
+  {
     id: "sf.fsm-door",
     title: "Remember the door",
     kind: "commission",
@@ -852,7 +852,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0" }, out: { Y: "0" } },
-      { in: { A: "1" }, out: { Y: "0" } },
+  { in: { A: "1" }, out: { Y: "0" } },
     ],
     requirePrediction: false,
     blueprint: {
@@ -863,7 +863,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Same input A can require different Y depending on the past · Living Device.",
     reward: "State is necessary",
   },
-{
+  {
     id: "sf.fsm-toggle",
     title: "Toggle on clock",
     kind: "commission",
@@ -885,18 +885,18 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { T: "0", CLK: "0" }, out: { Q: "0" } },
-      { in: { T: "0", CLK: "1" }, out: { Q: "0" } },
-      { in: { T: "1", CLK: "0" }, out: { Q: "0" } },
-      { in: { T: "1", CLK: "1" }, out: { Q: "1" } },
-      { in: { T: "0", CLK: "0" }, out: { Q: "1" } },
-      { in: { T: "1", CLK: "0" }, out: { Q: "1" } },
-      { in: { T: "1", CLK: "1" }, out: { Q: "0" } },
+  { in: { T: "0", CLK: "1" }, out: { Q: "0" } },
+  { in: { T: "1", CLK: "0" }, out: { Q: "0" } },
+  { in: { T: "1", CLK: "1" }, out: { Q: "1" } },
+  { in: { T: "0", CLK: "0" }, out: { Q: "1" } },
+  { in: { T: "1", CLK: "0" }, out: { Q: "1" } },
+  { in: { T: "1", CLK: "1" }, out: { Q: "0" } },
     ],
     budget: { maxGates: 10, maxArea: 48 },
     hint: "Posedge Register + XOR feedback: D = T XOR Q. Toggle on rising CLK when T=1 · Living Device.",
     reward: "FSM pulse unlocked",
   },
-{
+  {
     id: "sf.full-add",
     title: "Full adder",
     kind: "commission",
@@ -917,16 +917,16 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Sum", "Cout"],
     rows: [
       { in: { A: "0", B: "0", Cin: "0" }, out: { Sum: "0", Cout: "0" } },
-      { in: { A: "1", B: "0", Cin: "0" }, out: { Sum: "1", Cout: "0" } },
-      { in: { A: "1", B: "1", Cin: "0" }, out: { Sum: "0", Cout: "1" } },
-      { in: { A: "1", B: "1", Cin: "1" }, out: { Sum: "1", Cout: "1" } },
-      { in: { A: "0", B: "1", Cin: "1" }, out: { Sum: "0", Cout: "1" } },
+  { in: { A: "1", B: "0", Cin: "0" }, out: { Sum: "1", Cout: "0" } },
+  { in: { A: "1", B: "1", Cin: "0" }, out: { Sum: "0", Cout: "1" } },
+  { in: { A: "1", B: "1", Cin: "1" }, out: { Sum: "1", Cout: "1" } },
+  { in: { A: "0", B: "1", Cin: "1" }, out: { Sum: "0", Cout: "1" } },
     ],
     budget: { maxGates: 12, maxArea: 56 },
     hint: "Two half-adders + OR for Cout, or XOR/AND tree. Label Sum and Cout · Living Device.",
     reward: "Full adder crystallizes",
   },
-{
+  {
     id: "sf.cmp-eq",
     title: "Equal bits",
     kind: "commission",
@@ -947,15 +947,15 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "1" } },
-      { in: { A: "0", B: "1" }, out: { Y: "0" } },
-      { in: { A: "1", B: "0" }, out: { Y: "0" } },
-      { in: { A: "1", B: "1" }, out: { Y: "1" } },
+  { in: { A: "0", B: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0" }, out: { Y: "0" } },
+  { in: { A: "1", B: "1" }, out: { Y: "1" } },
     ],
     budget: { maxGates: 6, maxArea: 28 },
     hint: "XNOR = NOT(XOR), or OR of AND terms. Budget is tight · Living Device.",
     reward: "Comparator unlocked",
   },
-{
+  {
     id: "sf.shift-reg",
     title: "Walk the bit",
     kind: "commission",
@@ -976,17 +976,17 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q0", "Q1"],
     rows: [
       { in: { D: "1", CLK: "0" }, out: { Q0: "0", Q1: "0" } },
-      { in: { D: "1", CLK: "1" }, out: { Q0: "1", Q1: "0" } },
-      { in: { D: "0", CLK: "0" }, out: { Q0: "1", Q1: "0" } },
-      { in: { D: "0", CLK: "1" }, out: { Q0: "0", Q1: "1" } },
-      { in: { D: "1", CLK: "0" }, out: { Q0: "0", Q1: "1" } },
-      { in: { D: "1", CLK: "1" }, out: { Q0: "1", Q1: "0" } },
+  { in: { D: "1", CLK: "1" }, out: { Q0: "1", Q1: "0" } },
+  { in: { D: "0", CLK: "0" }, out: { Q0: "1", Q1: "0" } },
+  { in: { D: "0", CLK: "1" }, out: { Q0: "0", Q1: "1" } },
+  { in: { D: "1", CLK: "0" }, out: { Q0: "0", Q1: "1" } },
+  { in: { D: "1", CLK: "1" }, out: { Q0: "1", Q1: "0" } },
     ],
     budget: { maxGates: 8, maxArea: 40 },
     hint: "Two Registers in series. Q0→D of second. Predict after each edge · Living Device.",
     reward: "Shift chain unlocked",
   },
-{
+  {
     id: "sf.gate1-boss",
     title: "Gate 1 review",
     kind: "commission",
@@ -1001,9 +1001,9 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "1" } },
-      { in: { A: "0", B: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1" }, out: { Y: "0" } },
     ],
     requirePrediction: true,
     blueprint: {
@@ -1029,7 +1029,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Living board: AND then NOT (open CMOS). Clear truth table, then submit Blueprint static finale · Living Device dark on purpose.",
     reward: "Gate 1 boss cleared",
   },
-{
+  {
     id: "sf.mux21",
     title: "Pick a lane",
     kind: "commission",
@@ -1050,15 +1050,15 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0", S: "0" }, out: { Y: "0" } },
-      { in: { A: "1", B: "0", S: "0" }, out: { Y: "1" } },
-      { in: { A: "0", B: "1", S: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0", S: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0", S: "0" }, out: { Y: "1" } },
+  { in: { A: "0", B: "1", S: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0", S: "1" }, out: { Y: "0" } },
     ],
     budget: { maxGates: 6, maxArea: 36 },
     hint: "Place 2:1 Mux (or AND/OR/NOT). Wire A,B,S → Y. Predict each row first · Living Device.",
     reward: "Datapath select unlocked",
   },
-{
+  {
     id: "sf.reg-hold",
     title: "Hold a bit",
     kind: "commission",
@@ -1078,18 +1078,18 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { D: "0", CLK: "0" }, out: { Q: "0" } },
-      { in: { D: "0", CLK: "1" }, out: { Q: "0" } },
-      { in: { D: "1", CLK: "0" }, out: { Q: "0" } },
-      { in: { D: "1", CLK: "1" }, out: { Q: "1" } },
-      { in: { D: "0", CLK: "0" }, out: { Q: "1" } },
-      { in: { D: "1", CLK: "0" }, out: { Q: "1" } },
+  { in: { D: "0", CLK: "1" }, out: { Q: "0" } },
+  { in: { D: "1", CLK: "0" }, out: { Q: "0" } },
+  { in: { D: "1", CLK: "1" }, out: { Q: "1" } },
+  { in: { D: "0", CLK: "0" }, out: { Q: "1" } },
+  { in: { D: "1", CLK: "0" }, out: { Q: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 8, maxArea: 40 },
     hint: "Place Register (posedge FF). Wire D, CLK → Q. Q captures D on 0→1 clock; holds while CLK low · Living Device.",
     reward: "State crystallizes",
   },
-{
+  {
     id: "sf.timing-delay",
     title: "Not quite instant",
     kind: "design_review",
@@ -1109,14 +1109,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0" }, out: { Y: "1" } },
-      { in: { A: "1" }, out: { Y: "0" } },
+  { in: { A: "1" }, out: { Y: "0" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 4, maxArea: 20 },
     hint: "Simple inverter chain. Test structure runs a timed settle — Y must invert after delay · Living Device.",
     reward: "Delay intuition unlocked",
   },
-{
+  {
     id: "sf.rv32i-sum",
     title: "Run: Core lab sum",
     kind: "commission",
@@ -1132,7 +1132,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0" }, out: { Y: "0" } },
-      { in: { A: "1" }, out: { Y: "1" } },
+  { in: { A: "1" }, out: { Y: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 48, maxArea: 140 },
@@ -1145,7 +1145,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
 
   },
-{
+  {
     id: "sf.forward-mux",
     title: "Forward the result",
     kind: "commission",
@@ -1166,11 +1166,11 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { RF: "0", EX: "1", FWD: "0" }, out: { Y: "0" } },
-      { in: { RF: "0", EX: "1", FWD: "1" }, out: { Y: "1" } },
-      { in: { RF: "1", EX: "0", FWD: "0" }, out: { Y: "1" } },
-      { in: { RF: "1", EX: "0", FWD: "1" }, out: { Y: "0" } },
-      { in: { RF: "1", EX: "1", FWD: "0" }, out: { Y: "1" } },
-      { in: { RF: "0", EX: "0", FWD: "1" }, out: { Y: "0" } },
+  { in: { RF: "0", EX: "1", FWD: "1" }, out: { Y: "1" } },
+  { in: { RF: "1", EX: "0", FWD: "0" }, out: { Y: "1" } },
+  { in: { RF: "1", EX: "0", FWD: "1" }, out: { Y: "0" } },
+  { in: { RF: "1", EX: "1", FWD: "0" }, out: { Y: "1" } },
+  { in: { RF: "0", EX: "0", FWD: "1" }, out: { Y: "0" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 6, maxArea: 24 },
@@ -1178,7 +1178,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Forward path unlocked",
     relatedIds: ["sf.pipe-hazard", "sf.load-use-stall", "sf.alu-or", "sf.cpi-reflect"],
   },
-{
+  {
     id: "sf.load-use-stall",
     title: "Stall the load-use",
     kind: "commission",
@@ -1199,9 +1199,9 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BUBBLE"],
     rows: [
       { in: { LOAD: "0", USE: "0" }, out: { BUBBLE: "0" } },
-      { in: { LOAD: "0", USE: "1" }, out: { BUBBLE: "0" } },
-      { in: { LOAD: "1", USE: "0" }, out: { BUBBLE: "0" } },
-      { in: { LOAD: "1", USE: "1" }, out: { BUBBLE: "1" } },
+  { in: { LOAD: "0", USE: "1" }, out: { BUBBLE: "0" } },
+  { in: { LOAD: "1", USE: "0" }, out: { BUBBLE: "0" } },
+  { in: { LOAD: "1", USE: "1" }, out: { BUBBLE: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 4, maxArea: 16 },
@@ -1209,7 +1209,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Load-use interlock unlocked",
     relatedIds: ["sf.pipe-hazard", "sf.forward-mux", "sf.cpi-reflect", "sf.branch-pc"],
   },
-{
+  {
     id: "sf.stall-tax",
     title: "Stall tax lamp",
     kind: "commission",
@@ -1230,9 +1230,9 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EXTRA"],
     rows: [
       { in: { LU: "0", BR: "0" }, out: { EXTRA: "0" } },
-      { in: { LU: "0", BR: "1" }, out: { EXTRA: "1" } },
-      { in: { LU: "1", BR: "0" }, out: { EXTRA: "1" } },
-      { in: { LU: "1", BR: "1" }, out: { EXTRA: "1" } },
+  { in: { LU: "0", BR: "1" }, out: { EXTRA: "1" } },
+  { in: { LU: "1", BR: "0" }, out: { EXTRA: "1" } },
+  { in: { LU: "1", BR: "1" }, out: { EXTRA: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 4, maxArea: 16 },
@@ -1240,7 +1240,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Stall tax lamp unlocked",
     relatedIds: ["sf.cpi-reflect", "sf.load-use-stall", "sf.pipe-hazard", "sf.forward-mux", "sf.branch-pc"],
   },
-{
+  {
     id: "sf.cpi-reflect",
     title: "CPI after the bubble",
     kind: "static_cert",
@@ -1265,7 +1265,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "CPI ≈ 1 + stall_rate. Forwarding helps ALU→ALU; load-use often still needs a bubble · Living Device.",
     reward: "CPI intuition unlocked",
   },
-{
+  {
     id: "sf.rv-explain",
     title: "Explain your RV spine",
     kind: "static_cert",
@@ -1289,7 +1289,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Fetch→decode/read→execute→memory→writeback. Be honest: labels+wires+runner ≠ synthesized RV32I · Living Device.",
     reward: "RV spine explained",
   },
-{
+  {
     id: "sf.alu-w4",
     title: "4-bit ALU slice",
     kind: "commission",
@@ -1311,16 +1311,16 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y0", "Y1", "Y2", "Y3"],
     rows: [
       { in: { A0: "1", A1: "0", A2: "1", A3: "0", B0: "1", B1: "1", B2: "0", B3: "0", OP: "0" }, out: { Y0: "0", Y1: "1", Y2: "1", Y3: "0" } },
-      { in: { A0: "1", A1: "0", A2: "1", A3: "0", B0: "1", B1: "1", B2: "0", B3: "0", OP: "1" }, out: { Y0: "1", Y1: "1", Y2: "1", Y3: "0" } },
-      { in: { A0: "1", A1: "1", A2: "1", A3: "1", B0: "0", B1: "0", B2: "0", B3: "0", OP: "0" }, out: { Y0: "1", Y1: "1", Y2: "1", Y3: "1" } },
-      { in: { A0: "1", A1: "1", A2: "1", A3: "1", B0: "0", B1: "0", B2: "0", B3: "0", OP: "1" }, out: { Y0: "1", Y1: "1", Y2: "1", Y3: "1" } },
+  { in: { A0: "1", A1: "0", A2: "1", A3: "0", B0: "1", B1: "1", B2: "0", B3: "0", OP: "1" }, out: { Y0: "1", Y1: "1", Y2: "1", Y3: "0" } },
+  { in: { A0: "1", A1: "1", A2: "1", A3: "1", B0: "0", B1: "0", B2: "0", B3: "0", OP: "0" }, out: { Y0: "1", Y1: "1", Y2: "1", Y3: "1" } },
+  { in: { A0: "1", A1: "1", A2: "1", A3: "1", B0: "0", B1: "0", B2: "0", B3: "0", OP: "1" }, out: { Y0: "1", Y1: "1", Y2: "1", Y3: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 40, maxArea: 120 },
     hint: "CODE block with 8 data inputs + OP is honest PLA/ALU microcode. Or four 1-bit ALU slices sharing OP · Living Device.",
     reward: "4-bit ALU unlocked",
   },
-{
+  {
     id: "sf.add-w4",
     title: "4-bit ripple add",
     kind: "commission",
@@ -1342,16 +1342,16 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["S0", "S1", "S2", "S3", "Cout"],
     rows: [
       { in: { A0: "1", A1: "0", A2: "0", A3: "0", B0: "1", B1: "0", B2: "0", B3: "0" }, out: { S0: "0", S1: "1", S2: "0", S3: "0", Cout: "0" } },
-      { in: { A0: "1", A1: "1", A2: "1", A3: "1", B0: "1", B1: "0", B2: "0", B3: "0" }, out: { S0: "0", S1: "0", S2: "0", S3: "0", Cout: "1" } },
-      { in: { A0: "0", A1: "0", A2: "0", A3: "1", B0: "0", B1: "0", B2: "0", B3: "1" }, out: { S0: "0", S1: "0", S2: "0", S3: "0", Cout: "1" } },
-      { in: { A0: "1", A1: "0", A2: "1", A3: "0", B0: "1", B1: "0", B2: "1", B3: "0" }, out: { S0: "0", S1: "1", S2: "0", S3: "1", Cout: "0" } },
+  { in: { A0: "1", A1: "1", A2: "1", A3: "1", B0: "1", B1: "0", B2: "0", B3: "0" }, out: { S0: "0", S1: "0", S2: "0", S3: "0", Cout: "1" } },
+  { in: { A0: "0", A1: "0", A2: "0", A3: "1", B0: "0", B1: "0", B2: "0", B3: "1" }, out: { S0: "0", S1: "0", S2: "0", S3: "0", Cout: "1" } },
+  { in: { A0: "1", A1: "0", A2: "1", A3: "0", B0: "1", B1: "0", B2: "1", B3: "0" }, out: { S0: "0", S1: "1", S2: "0", S3: "1", Cout: "0" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 48, maxArea: 140 },
     hint: "Ripple four full-adders or one CODE nibble adder. Check Cout on 0xF+0x1 · Living Device.",
     reward: "4-bit add unlocked",
   },
-{
+  {
     id: "sf.reg-w4",
     title: "4-slot regfile",
     kind: "commission",
@@ -1373,21 +1373,21 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { D: "1", SEL0: "0", SEL1: "0", WE: "1", CLK: "0" }, out: { Q: "0" } },
-      { in: { D: "1", SEL0: "0", SEL1: "0", WE: "1", CLK: "1" }, out: { Q: "1" } },
-      { in: { D: "0", SEL0: "1", SEL1: "0", WE: "1", CLK: "0" }, out: { Q: "0" } },
-      { in: { D: "0", SEL0: "1", SEL1: "0", WE: "1", CLK: "1" }, out: { Q: "0" } },
-      { in: { D: "1", SEL0: "0", SEL1: "0", WE: "0", CLK: "0" }, out: { Q: "1" } },
-      { in: { D: "1", SEL0: "0", SEL1: "0", WE: "0", CLK: "1" }, out: { Q: "1" } },
-      { in: { D: "1", SEL0: "0", SEL1: "1", WE: "1", CLK: "0" }, out: { Q: "0" } },
-      { in: { D: "1", SEL0: "0", SEL1: "1", WE: "1", CLK: "1" }, out: { Q: "1" } },
-      { in: { D: "0", SEL0: "0", SEL1: "0", WE: "0", CLK: "0" }, out: { Q: "1" } },
+  { in: { D: "1", SEL0: "0", SEL1: "0", WE: "1", CLK: "1" }, out: { Q: "1" } },
+  { in: { D: "0", SEL0: "1", SEL1: "0", WE: "1", CLK: "0" }, out: { Q: "0" } },
+  { in: { D: "0", SEL0: "1", SEL1: "0", WE: "1", CLK: "1" }, out: { Q: "0" } },
+  { in: { D: "1", SEL0: "0", SEL1: "0", WE: "0", CLK: "0" }, out: { Q: "1" } },
+  { in: { D: "1", SEL0: "0", SEL1: "0", WE: "0", CLK: "1" }, out: { Q: "1" } },
+  { in: { D: "1", SEL0: "0", SEL1: "1", WE: "1", CLK: "0" }, out: { Q: "0" } },
+  { in: { D: "1", SEL0: "0", SEL1: "1", WE: "1", CLK: "1" }, out: { Q: "1" } },
+  { in: { D: "0", SEL0: "0", SEL1: "0", WE: "0", CLK: "0" }, out: { Q: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 36, maxArea: 120 },
     hint: "Decode SEL to 4 write-enables; four WE-bit cells; read mux 4:1 (or CODE model) · Living Device.",
     reward: "4-slot regfile unlocked",
   },
-{
+  {
     id: "sf.alu-w8",
     title: "8-bit ALU (CODE)",
     kind: "commission",
@@ -1410,14 +1410,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y0", "Y1", "Y2", "Y3", "Y4", "Y5", "Y6", "Y7"],
     rows: [
       { in: { A0: "1", A1: "0", A2: "0", A3: "0", A4: "0", A5: "0", A6: "0", A7: "0", B0: "1", B1: "0", B2: "0", B3: "0", B4: "0", B5: "0", B6: "0", B7: "0", OP: "0" }, out: { Y0: "0", Y1: "0", Y2: "0", Y3: "0", Y4: "0", Y5: "0", Y6: "0", Y7: "0" } },
-      { in: { A0: "1", A1: "0", A2: "0", A3: "0", A4: "0", A5: "0", A6: "0", A7: "0", B0: "1", B1: "0", B2: "0", B3: "0", B4: "0", B5: "0", B6: "0", B7: "0", OP: "1" }, out: { Y0: "1", Y1: "0", Y2: "0", Y3: "0", Y4: "0", Y5: "0", Y6: "0", Y7: "0" } },
-      { in: { A0: "1", A1: "1", A2: "0", A3: "0", A4: "1", A5: "0", A6: "0", A7: "0", B0: "0", B1: "1", B2: "0", B3: "0", B4: "1", B5: "0", B6: "0", B7: "0", OP: "0" }, out: { Y0: "1", Y1: "0", Y2: "0", Y3: "0", Y4: "0", Y5: "0", Y6: "0", Y7: "0" } },
+  { in: { A0: "1", A1: "0", A2: "0", A3: "0", A4: "0", A5: "0", A6: "0", A7: "0", B0: "1", B1: "0", B2: "0", B3: "0", B4: "0", B5: "0", B6: "0", B7: "0", OP: "1" }, out: { Y0: "1", Y1: "0", Y2: "0", Y3: "0", Y4: "0", Y5: "0", Y6: "0", Y7: "0" } },
+  { in: { A0: "1", A1: "1", A2: "0", A3: "0", A4: "1", A5: "0", A6: "0", A7: "0", B0: "0", B1: "1", B2: "0", B3: "0", B4: "1", B5: "0", B6: "0", B7: "0", OP: "0" }, out: { Y0: "1", Y1: "0", Y2: "0", Y3: "0", Y4: "0", Y5: "0", Y6: "0", Y7: "0" } },
     ],
     budget: { maxGates: 80, maxArea: 200 },
     hint: "One CODE byte-ALU is the intended path — prove OP fans out across width · Living Device.",
     reward: "8-bit ALU unlocked",
   },
-{
+  {
     id: "sf.rv32i-build",
     title: "Assemble RV datapath (scaffold)",
     kind: "commission",
@@ -1443,7 +1443,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Seed labels PC/IMEM/REGFILE/ALU/DMEM/WB_MUX — you wire the spine + A→BUF→Y. Then Core lab Sum 1..3 (x5=6) · Living Device.",
     reward: "RV32I builder unlocked",
   },
-{
+  {
     id: "sf.shift2",
     title: "2-bit left shift",
     kind: "commission",
@@ -1465,18 +1465,18 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y0", "Y1"],
     rows: [
       { in: { A0: "1", A1: "0", S: "0" }, out: { Y0: "1", Y1: "0" } },
-      { in: { A0: "1", A1: "0", S: "1" }, out: { Y0: "0", Y1: "1" } },
-      { in: { A0: "0", A1: "1", S: "0" }, out: { Y0: "0", Y1: "1" } },
-      { in: { A0: "0", A1: "1", S: "1" }, out: { Y0: "0", Y1: "0" } },
-      { in: { A0: "1", A1: "1", S: "1" }, out: { Y0: "0", Y1: "1" } },
-      { in: { A0: "1", A1: "1", S: "0" }, out: { Y0: "1", Y1: "1" } },
+  { in: { A0: "1", A1: "0", S: "1" }, out: { Y0: "0", Y1: "1" } },
+  { in: { A0: "0", A1: "1", S: "0" }, out: { Y0: "0", Y1: "1" } },
+  { in: { A0: "0", A1: "1", S: "1" }, out: { Y0: "0", Y1: "0" } },
+  { in: { A0: "1", A1: "1", S: "1" }, out: { Y0: "0", Y1: "1" } },
+  { in: { A0: "1", A1: "1", S: "0" }, out: { Y0: "1", Y1: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 10, maxArea: 40 },
     hint: "Y0 = S ? 0 : A0. Y1 = S ? A0 : A1. Constants via grounded input or open with pull — use AND with NOT S for zero fill · Living Device.",
     reward: "Mux shift unlocked",
   },
-{
+  {
     id: "sf.ready-valid",
     title: "Ready/valid fire",
     kind: "commission",
@@ -1497,9 +1497,9 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FIRE"],
     rows: [
       { in: { VALID: "0", READY: "0" }, out: { FIRE: "0" } },
-      { in: { VALID: "0", READY: "1" }, out: { FIRE: "0" } },
-      { in: { VALID: "1", READY: "0" }, out: { FIRE: "0" } },
-      { in: { VALID: "1", READY: "1" }, out: { FIRE: "1" } },
+  { in: { VALID: "0", READY: "1" }, out: { FIRE: "0" } },
+  { in: { VALID: "1", READY: "0" }, out: { FIRE: "0" } },
+  { in: { VALID: "1", READY: "1" }, out: { FIRE: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 4, maxArea: 16 },
@@ -1507,7 +1507,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Handshake fire unlocked",
     relatedIds: ["sf.cache-hit", "sf.handshake", "sf.datapath1", "sf.pipe-hazard", "sf.regfile2"],
   },
-{
+  {
     id: "sf.handshake",
     title: "Ready meets valid",
     kind: "static_cert",
@@ -1532,7 +1532,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Transfer when ready∧valid. If consumer drops ready, producer must hold data (or buffer) · Living Device.",
     reward: "Handshake unlocked",
   },
-{
+  {
     id: "sf.gray2",
     title: "Gray nibble walk",
     kind: "commission",
@@ -1554,20 +1554,20 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q0", "Q1"],
     rows: [
       { in: { CLK: "0" }, out: { Q0: "0", Q1: "0" } },
-      { in: { CLK: "1" }, out: { Q0: "1", Q1: "0" } },
-      { in: { CLK: "0" }, out: { Q0: "1", Q1: "0" } },
-      { in: { CLK: "1" }, out: { Q0: "1", Q1: "1" } },
-      { in: { CLK: "0" }, out: { Q0: "1", Q1: "1" } },
-      { in: { CLK: "1" }, out: { Q0: "0", Q1: "1" } },
-      { in: { CLK: "0" }, out: { Q0: "0", Q1: "1" } },
-      { in: { CLK: "1" }, out: { Q0: "0", Q1: "0" } },
+  { in: { CLK: "1" }, out: { Q0: "1", Q1: "0" } },
+  { in: { CLK: "0" }, out: { Q0: "1", Q1: "0" } },
+  { in: { CLK: "1" }, out: { Q0: "1", Q1: "1" } },
+  { in: { CLK: "0" }, out: { Q0: "1", Q1: "1" } },
+  { in: { CLK: "1" }, out: { Q0: "0", Q1: "1" } },
+  { in: { CLK: "0" }, out: { Q0: "0", Q1: "1" } },
+  { in: { CLK: "1" }, out: { Q0: "0", Q1: "0" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 14, maxArea: 60 },
     hint: "Q0 toggles every edge (D0=¬Q0). Q1 toggles when Q0=1 (D1=Q1⊕Q0) — same T-chain as binary actually yields binary; for Gray: D0=¬Q1, D1=Q0 (reflected) · Living Device.",
     reward: "Gray counter unlocked",
   },
-{
+  {
     id: "sf.pla-sop",
     title: "PLA covers majority",
     kind: "commission",
@@ -1588,19 +1588,19 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0", C: "0" }, out: { Y: "0" } },
-      { in: { A: "1", B: "0", C: "0" }, out: { Y: "0" } },
-      { in: { A: "1", B: "1", C: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0", C: "1" }, out: { Y: "1" } },
-      { in: { A: "0", B: "1", C: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1", C: "1" }, out: { Y: "1" } },
-      { in: { A: "0", B: "1", C: "0" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0", C: "0" }, out: { Y: "0" } },
+  { in: { A: "1", B: "1", C: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0", C: "1" }, out: { Y: "1" } },
+  { in: { A: "0", B: "1", C: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1", C: "1" }, out: { Y: "1" } },
+  { in: { A: "0", B: "1", C: "0" }, out: { Y: "0" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 12, maxArea: 48 },
     hint: "Three AND terms AB, AC, BC into an OR — or one CODE block as PLA · Living Device.",
     reward: "PLA cover unlocked",
   },
-{
+  {
     id: "sf.or-cover",
     title: "OR covers three 1s",
     kind: "commission",
@@ -1621,9 +1621,9 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "0" } },
-      { in: { A: "0", B: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1" }, out: { Y: "1" } },
+  { in: { A: "0", B: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1" }, out: { Y: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 4, maxArea: 16 },
@@ -1631,7 +1631,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Cover-as-OR unlocked",
     relatedIds: ["sf.kmap2", "sf.alu-or", "sf.pla-sop", "sf.and"],
   },
-{
+  {
     id: "sf.kmap2",
     title: "K-map the OR-of-ANDs",
     kind: "static_cert",
@@ -1655,7 +1655,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "K-map unlocked",
     relatedIds: ["sf.or-cover", "sf.pla-sop", "sf.alu-or"],
   },
-{
+  {
     id: "sf.two-ff",
     title: "Two-flop sync",
     kind: "commission",
@@ -1676,13 +1676,13 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["S1", "SYNC"],
     rows: [
       { in: { ASYNC: "1", CLK: "0" }, out: { S1: "0", SYNC: "0" } },
-      { in: { ASYNC: "1", CLK: "1" }, out: { S1: "1", SYNC: "0" } },
-      { in: { ASYNC: "1", CLK: "0" }, out: { S1: "1", SYNC: "0" } },
-      { in: { ASYNC: "1", CLK: "1" }, out: { S1: "1", SYNC: "1" } },
-      { in: { ASYNC: "0", CLK: "0" }, out: { S1: "1", SYNC: "1" } },
-      { in: { ASYNC: "0", CLK: "1" }, out: { S1: "0", SYNC: "1" } },
-      { in: { ASYNC: "0", CLK: "0" }, out: { S1: "0", SYNC: "1" } },
-      { in: { ASYNC: "0", CLK: "1" }, out: { S1: "0", SYNC: "0" } },
+  { in: { ASYNC: "1", CLK: "1" }, out: { S1: "1", SYNC: "0" } },
+  { in: { ASYNC: "1", CLK: "0" }, out: { S1: "1", SYNC: "0" } },
+  { in: { ASYNC: "1", CLK: "1" }, out: { S1: "1", SYNC: "1" } },
+  { in: { ASYNC: "0", CLK: "0" }, out: { S1: "1", SYNC: "1" } },
+  { in: { ASYNC: "0", CLK: "1" }, out: { S1: "0", SYNC: "1" } },
+  { in: { ASYNC: "0", CLK: "0" }, out: { S1: "0", SYNC: "1" } },
+  { in: { ASYNC: "0", CLK: "1" }, out: { S1: "0", SYNC: "0" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 8, maxArea: 40 },
@@ -1690,7 +1690,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Two-flop synchronizer unlocked",
     relatedIds: ["sf.meta-sync", "sf.setup-live", "sf.setup-hold", "sf.shift-reg", "sf.edge-rise"],
   },
-{
+  {
     id: "sf.meta-sync",
     title: "Why two flops?",
     kind: "static_cert",
@@ -1714,7 +1714,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Synchronizer intuition unlocked",
     relatedIds: ["sf.uart-shift", "sf.two-ff", "sf.setup-live", "sf.setup-hold"],
   },
-{
+  {
     id: "sf.fp-order",
     title: "Why float compare differs",
     kind: "static_cert",
@@ -1738,7 +1738,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Biased exponent + sign-magnitude-ish layout. NaN compares unordered. −0 and +0 are equal as floats · Living Device.",
     reward: "Float compare intuition unlocked",
   },
-{
+  {
     id: "sf.uart-shift",
     title: "UART sample shift",
     kind: "commission",
@@ -1760,18 +1760,18 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q0", "Q1", "Q2"],
     rows: [
       { in: { SI: "1", CLK: "0" }, out: { Q0: "0", Q1: "0", Q2: "0" } },
-      { in: { SI: "1", CLK: "1" }, out: { Q0: "1", Q1: "0", Q2: "0" } },
-      { in: { SI: "0", CLK: "0" }, out: { Q0: "1", Q1: "0", Q2: "0" } },
-      { in: { SI: "0", CLK: "1" }, out: { Q0: "0", Q1: "1", Q2: "0" } },
-      { in: { SI: "1", CLK: "0" }, out: { Q0: "0", Q1: "1", Q2: "0" } },
-      { in: { SI: "1", CLK: "1" }, out: { Q0: "1", Q1: "0", Q2: "1" } },
+  { in: { SI: "1", CLK: "1" }, out: { Q0: "1", Q1: "0", Q2: "0" } },
+  { in: { SI: "0", CLK: "0" }, out: { Q0: "1", Q1: "0", Q2: "0" } },
+  { in: { SI: "0", CLK: "1" }, out: { Q0: "0", Q1: "1", Q2: "0" } },
+  { in: { SI: "1", CLK: "0" }, out: { Q0: "0", Q1: "1", Q2: "0" } },
+  { in: { SI: "1", CLK: "1" }, out: { Q0: "1", Q1: "0", Q2: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 10, maxArea: 48 },
     hint: "Three registers in series. SI→D0, Q0→D1, Q1→D2; all share CLK · Living Device.",
     reward: "UART shift unlocked",
   },
-{
+  {
     id: "sf.regfile2",
     title: "Two-slot regfile",
     kind: "commission",
@@ -1793,20 +1793,20 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { D: "1", SEL: "0", WE: "1", CLK: "0" }, out: { Q: "0" } },
-      { in: { D: "1", SEL: "0", WE: "1", CLK: "1" }, out: { Q: "1" } },
-      { in: { D: "0", SEL: "0", WE: "0", CLK: "0" }, out: { Q: "1" } },
-      { in: { D: "0", SEL: "0", WE: "0", CLK: "1" }, out: { Q: "1" } },
-      { in: { D: "1", SEL: "1", WE: "1", CLK: "0" }, out: { Q: "0" } },
-      { in: { D: "1", SEL: "1", WE: "1", CLK: "1" }, out: { Q: "1" } },
-      { in: { D: "0", SEL: "0", WE: "0", CLK: "0" }, out: { Q: "1" } },
-      { in: { D: "0", SEL: "0", WE: "0", CLK: "1" }, out: { Q: "1" } },
+  { in: { D: "1", SEL: "0", WE: "1", CLK: "1" }, out: { Q: "1" } },
+  { in: { D: "0", SEL: "0", WE: "0", CLK: "0" }, out: { Q: "1" } },
+  { in: { D: "0", SEL: "0", WE: "0", CLK: "1" }, out: { Q: "1" } },
+  { in: { D: "1", SEL: "1", WE: "1", CLK: "0" }, out: { Q: "0" } },
+  { in: { D: "1", SEL: "1", WE: "1", CLK: "1" }, out: { Q: "1" } },
+  { in: { D: "0", SEL: "0", WE: "0", CLK: "0" }, out: { Q: "1" } },
+  { in: { D: "0", SEL: "0", WE: "0", CLK: "1" }, out: { Q: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 18, maxArea: 80 },
     hint: "Two WE-bit cells (WE0=WE∧¬SEL, WE1=WE∧SEL) + read mux on SEL · Living Device.",
     reward: "Regfile unlocked",
   },
-{
+  {
     id: "sf.mutex-light",
     title: "One-hot lamp check",
     kind: "commission",
@@ -1828,20 +1828,20 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SAFE"],
     rows: [
       { in: { G: "1", Y: "0", R: "0" }, out: { SAFE: "1" } },
-      { in: { G: "0", Y: "1", R: "0" }, out: { SAFE: "1" } },
-      { in: { G: "0", Y: "0", R: "1" }, out: { SAFE: "1" } },
-      { in: { G: "0", Y: "0", R: "0" }, out: { SAFE: "0" } },
-      { in: { G: "1", Y: "1", R: "0" }, out: { SAFE: "0" } },
-      { in: { G: "1", Y: "0", R: "1" }, out: { SAFE: "0" } },
-      { in: { G: "0", Y: "1", R: "1" }, out: { SAFE: "0" } },
-      { in: { G: "1", Y: "1", R: "1" }, out: { SAFE: "0" } },
+  { in: { G: "0", Y: "1", R: "0" }, out: { SAFE: "1" } },
+  { in: { G: "0", Y: "0", R: "1" }, out: { SAFE: "1" } },
+  { in: { G: "0", Y: "0", R: "0" }, out: { SAFE: "0" } },
+  { in: { G: "1", Y: "1", R: "0" }, out: { SAFE: "0" } },
+  { in: { G: "1", Y: "0", R: "1" }, out: { SAFE: "0" } },
+  { in: { G: "0", Y: "1", R: "1" }, out: { SAFE: "0" } },
+  { in: { G: "1", Y: "1", R: "1" }, out: { SAFE: "0" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 14, maxArea: 48 },
     hint: "SAFE = (G∧¬Y∧¬R) ∨ (¬G∧Y∧¬R) ∨ (¬G∧¬Y∧R) · Living Device.",
     reward: "Mutex monitor unlocked",
   },
-{
+  {
     id: "sf.wb-mux",
     title: "Writeback mux",
     kind: "commission",
@@ -1862,11 +1862,11 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WD"],
     rows: [
       { in: { ALU: "0", MEM: "0", MEMTOREG: "0" }, out: { WD: "0" } },
-      { in: { ALU: "1", MEM: "0", MEMTOREG: "0" }, out: { WD: "1" } },
-      { in: { ALU: "0", MEM: "1", MEMTOREG: "0" }, out: { WD: "0" } },
-      { in: { ALU: "0", MEM: "1", MEMTOREG: "1" }, out: { WD: "1" } },
-      { in: { ALU: "1", MEM: "0", MEMTOREG: "1" }, out: { WD: "0" } },
-      { in: { ALU: "1", MEM: "1", MEMTOREG: "1" }, out: { WD: "1" } },
+  { in: { ALU: "1", MEM: "0", MEMTOREG: "0" }, out: { WD: "1" } },
+  { in: { ALU: "0", MEM: "1", MEMTOREG: "0" }, out: { WD: "0" } },
+  { in: { ALU: "0", MEM: "1", MEMTOREG: "1" }, out: { WD: "1" } },
+  { in: { ALU: "1", MEM: "0", MEMTOREG: "1" }, out: { WD: "0" } },
+  { in: { ALU: "1", MEM: "1", MEMTOREG: "1" }, out: { WD: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 6, maxArea: 24 },
@@ -1874,7 +1874,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Writeback mux unlocked",
     relatedIds: ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.mem-bit", "sf.regfile2", "sf.alu-bit", "sf.forward-mux"],
   },
-{
+  {
     id: "sf.datapath1",
     title: "Single-cycle map",
     kind: "static_cert",
@@ -1899,7 +1899,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Single-cycle map unlocked",
     relatedIds: ["sf.wb-mux", "sf.branch-pc", "sf.mem-bit", "sf.regfile2", "sf.alu-bit"],
   },
-{
+  {
     id: "sf.branch-pc",
     title: "Next-PC mux",
     kind: "commission",
@@ -1920,10 +1920,10 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["NEXT"],
     rows: [
       { in: { PC4: "0", TGT: "1", TAKEN: "0" }, out: { NEXT: "0" } },
-      { in: { PC4: "0", TGT: "1", TAKEN: "1" }, out: { NEXT: "1" } },
-      { in: { PC4: "1", TGT: "0", TAKEN: "0" }, out: { NEXT: "1" } },
-      { in: { PC4: "1", TGT: "0", TAKEN: "1" }, out: { NEXT: "0" } },
-      { in: { PC4: "1", TGT: "1", TAKEN: "0" }, out: { NEXT: "1" } },
+  { in: { PC4: "0", TGT: "1", TAKEN: "1" }, out: { NEXT: "1" } },
+  { in: { PC4: "1", TGT: "0", TAKEN: "0" }, out: { NEXT: "1" } },
+  { in: { PC4: "1", TGT: "0", TAKEN: "1" }, out: { NEXT: "0" } },
+  { in: { PC4: "1", TGT: "1", TAKEN: "0" }, out: { NEXT: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 6, maxArea: 24 },
@@ -1931,7 +1931,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Branch PC unlocked",
     relatedIds: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.datapath1"],
   },
-{
+  {
     id: "sf.alu-or",
     title: "ALU: XOR or OR",
     kind: "commission",
@@ -1952,19 +1952,19 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0", OP: "0" }, out: { Y: "0" } },
-      { in: { A: "1", B: "0", OP: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1", OP: "0" }, out: { Y: "0" } },
-      { in: { A: "0", B: "1", OP: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0", OP: "1" }, out: { Y: "1" } },
-      { in: { A: "0", B: "0", OP: "1" }, out: { Y: "0" } },
-      { in: { A: "1", B: "1", OP: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0", OP: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1", OP: "0" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1", OP: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0", OP: "1" }, out: { Y: "1" } },
+  { in: { A: "0", B: "0", OP: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "1", OP: "1" }, out: { Y: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 10, maxArea: 40 },
     hint: "I/O ready — place XOR + OR + MUX2. Wire A/B into both gates, OP to mux select, mux Y out · Living Device.",
     reward: "ALU mux unlocked",
   },
-{
+  {
     id: "sf.tag-hit",
     title: "Tag hit lamp",
     kind: "commission",
@@ -1985,9 +1985,9 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { TAG_EQ: "0", VALID: "0" }, out: { HIT: "0" } },
-      { in: { TAG_EQ: "0", VALID: "1" }, out: { HIT: "0" } },
-      { in: { TAG_EQ: "1", VALID: "0" }, out: { HIT: "0" } },
-      { in: { TAG_EQ: "1", VALID: "1" }, out: { HIT: "1" } },
+  { in: { TAG_EQ: "0", VALID: "1" }, out: { HIT: "0" } },
+  { in: { TAG_EQ: "1", VALID: "0" }, out: { HIT: "0" } },
+  { in: { TAG_EQ: "1", VALID: "1" }, out: { HIT: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 4, maxArea: 16 },
@@ -1995,7 +1995,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Cache hit lamp unlocked",
     relatedIds: ["sf.cache-hit", "sf.mem-bit", "sf.rom-lut", "sf.regfile2"],
   },
-{
+  {
     id: "sf.cache-hit",
     title: "Hit or miss?",
     kind: "static_cert",
@@ -2019,7 +2019,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Cache intuition unlocked",
     relatedIds: ["sf.ready-valid", "sf.tag-hit", "sf.mem-bit", "sf.rom-lut"],
   },
-{
+  {
     id: "sf.counter4",
     title: "Four-bit up-count",
     kind: "commission",
@@ -2041,28 +2041,28 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q0", "Q1", "Q2", "Q3"],
     rows: [
       { in: { CLK: "0" }, out: { Q0: "0", Q1: "0", Q2: "0", Q3: "0" } },
-      { in: { CLK: "1" }, out: { Q0: "1", Q1: "0", Q2: "0", Q3: "0" } },
-      { in: { CLK: "0" }, out: { Q0: "1", Q1: "0", Q2: "0", Q3: "0" } },
-      { in: { CLK: "1" }, out: { Q0: "0", Q1: "1", Q2: "0", Q3: "0" } },
-      { in: { CLK: "0" }, out: { Q0: "0", Q1: "1", Q2: "0", Q3: "0" } },
-      { in: { CLK: "1" }, out: { Q0: "1", Q1: "1", Q2: "0", Q3: "0" } },
-      { in: { CLK: "0" }, out: { Q0: "1", Q1: "1", Q2: "0", Q3: "0" } },
-      { in: { CLK: "1" }, out: { Q0: "0", Q1: "0", Q2: "1", Q3: "0" } },
-      { in: { CLK: "0" }, out: { Q0: "0", Q1: "0", Q2: "1", Q3: "0" } },
-      { in: { CLK: "1" }, out: { Q0: "1", Q1: "0", Q2: "1", Q3: "0" } },
-      { in: { CLK: "0" }, out: { Q0: "1", Q1: "0", Q2: "1", Q3: "0" } },
-      { in: { CLK: "1" }, out: { Q0: "0", Q1: "1", Q2: "1", Q3: "0" } },
-      { in: { CLK: "0" }, out: { Q0: "0", Q1: "1", Q2: "1", Q3: "0" } },
-      { in: { CLK: "1" }, out: { Q0: "1", Q1: "1", Q2: "1", Q3: "0" } },
-      { in: { CLK: "0" }, out: { Q0: "1", Q1: "1", Q2: "1", Q3: "0" } },
-      { in: { CLK: "1" }, out: { Q0: "0", Q1: "0", Q2: "0", Q3: "1" } },
+  { in: { CLK: "1" }, out: { Q0: "1", Q1: "0", Q2: "0", Q3: "0" } },
+  { in: { CLK: "0" }, out: { Q0: "1", Q1: "0", Q2: "0", Q3: "0" } },
+  { in: { CLK: "1" }, out: { Q0: "0", Q1: "1", Q2: "0", Q3: "0" } },
+  { in: { CLK: "0" }, out: { Q0: "0", Q1: "1", Q2: "0", Q3: "0" } },
+  { in: { CLK: "1" }, out: { Q0: "1", Q1: "1", Q2: "0", Q3: "0" } },
+  { in: { CLK: "0" }, out: { Q0: "1", Q1: "1", Q2: "0", Q3: "0" } },
+  { in: { CLK: "1" }, out: { Q0: "0", Q1: "0", Q2: "1", Q3: "0" } },
+  { in: { CLK: "0" }, out: { Q0: "0", Q1: "0", Q2: "1", Q3: "0" } },
+  { in: { CLK: "1" }, out: { Q0: "1", Q1: "0", Q2: "1", Q3: "0" } },
+  { in: { CLK: "0" }, out: { Q0: "1", Q1: "0", Q2: "1", Q3: "0" } },
+  { in: { CLK: "1" }, out: { Q0: "0", Q1: "1", Q2: "1", Q3: "0" } },
+  { in: { CLK: "0" }, out: { Q0: "0", Q1: "1", Q2: "1", Q3: "0" } },
+  { in: { CLK: "1" }, out: { Q0: "1", Q1: "1", Q2: "1", Q3: "0" } },
+  { in: { CLK: "0" }, out: { Q0: "1", Q1: "1", Q2: "1", Q3: "0" } },
+  { in: { CLK: "1" }, out: { Q0: "0", Q1: "0", Q2: "0", Q3: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 20, maxArea: 90 },
     hint: "T-FF chain: D0=¬Q0; D1=Q1⊕Q0; D2=Q2⊕(Q1∧Q0); D3=Q3⊕(Q2∧Q1∧Q0) · Living Device.",
     reward: "4-bit counter unlocked",
   },
-{
+  {
     id: "sf.add2",
     title: "Two-bit ripple add",
     kind: "commission",
@@ -2083,17 +2083,17 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["S0", "S1", "Cout"],
     rows: [
       { in: { A0: "0", A1: "0", B0: "0", B1: "0" }, out: { S0: "0", S1: "0", Cout: "0" } },
-      { in: { A0: "1", A1: "0", B0: "1", B1: "0" }, out: { S0: "0", S1: "1", Cout: "0" } },
-      { in: { A0: "1", A1: "1", B0: "1", B1: "0" }, out: { S0: "0", S1: "0", Cout: "1" } },
-      { in: { A0: "1", A1: "1", B0: "1", B1: "1" }, out: { S0: "0", S1: "1", Cout: "1" } },
-      { in: { A0: "0", A1: "1", B0: "1", B1: "1" }, out: { S0: "1", S1: "0", Cout: "1" } },
+  { in: { A0: "1", A1: "0", B0: "1", B1: "0" }, out: { S0: "0", S1: "1", Cout: "0" } },
+  { in: { A0: "1", A1: "1", B0: "1", B1: "0" }, out: { S0: "0", S1: "0", Cout: "1" } },
+  { in: { A0: "1", A1: "1", B0: "1", B1: "1" }, out: { S0: "0", S1: "1", Cout: "1" } },
+  { in: { A0: "0", A1: "1", B0: "1", B1: "1" }, out: { S0: "1", S1: "0", Cout: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 24, maxArea: 100 },
     hint: "Two full adders: bit0 Cin=0, Cout0 feeds Cin1. Or CODE block for each sum bit · Living Device.",
     reward: "Ripple adder unlocked",
   },
-{
+  {
     id: "sf.mem-bit",
     title: "Write-enable bit",
     kind: "commission",
@@ -2115,18 +2115,18 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { D: "1", WE: "1", CLK: "0" }, out: { Q: "0" } },
-      { in: { D: "1", WE: "1", CLK: "1" }, out: { Q: "1" } },
-      { in: { D: "0", WE: "0", CLK: "0" }, out: { Q: "1" } },
-      { in: { D: "0", WE: "0", CLK: "1" }, out: { Q: "1" } },
-      { in: { D: "0", WE: "1", CLK: "0" }, out: { Q: "1" } },
-      { in: { D: "0", WE: "1", CLK: "1" }, out: { Q: "0" } },
+  { in: { D: "1", WE: "1", CLK: "1" }, out: { Q: "1" } },
+  { in: { D: "0", WE: "0", CLK: "0" }, out: { Q: "1" } },
+  { in: { D: "0", WE: "0", CLK: "1" }, out: { Q: "1" } },
+  { in: { D: "0", WE: "1", CLK: "0" }, out: { Q: "1" } },
+  { in: { D: "0", WE: "1", CLK: "1" }, out: { Q: "0" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 10, maxArea: 40 },
     hint: "Register with D = (WE AND Din) OR (NOT WE AND Q). Seed places skeleton · Living Device.",
     reward: "Memory cell unlocked",
   },
-{
+  {
     id: "sf.path-synth",
     title: "Path synthesis review",
     kind: "static_cert",
@@ -2150,7 +2150,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Path synthesis cleared",
     relatedIds: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect"],
   },
-{
+  {
     id: "sf.ring3",
     title: "Ring of three",
     kind: "commission",
@@ -2172,18 +2172,18 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q0", "Q1", "Q2"],
     rows: [
       { in: { CLK: "0" }, out: { Q0: "1", Q1: "0", Q2: "0" } },
-      { in: { CLK: "1" }, out: { Q0: "0", Q1: "1", Q2: "0" } },
-      { in: { CLK: "0" }, out: { Q0: "0", Q1: "1", Q2: "0" } },
-      { in: { CLK: "1" }, out: { Q0: "0", Q1: "0", Q2: "1" } },
-      { in: { CLK: "0" }, out: { Q0: "0", Q1: "0", Q2: "1" } },
-      { in: { CLK: "1" }, out: { Q0: "1", Q1: "0", Q2: "0" } },
+  { in: { CLK: "1" }, out: { Q0: "0", Q1: "1", Q2: "0" } },
+  { in: { CLK: "0" }, out: { Q0: "0", Q1: "1", Q2: "0" } },
+  { in: { CLK: "1" }, out: { Q0: "0", Q1: "0", Q2: "1" } },
+  { in: { CLK: "0" }, out: { Q0: "0", Q1: "0", Q2: "1" } },
+  { in: { CLK: "1" }, out: { Q0: "1", Q1: "0", Q2: "0" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 12, maxArea: 60 },
     hint: "Three registers in a loop: D0=Q2, D1=Q0, D2=Q1. Init Q0=1 via first pattern (engine seeds first FF) · Living Device.",
     reward: "Ring counter unlocked",
   },
-{
+  {
     id: "sf.cla-idea",
     title: "Lookahead vs ripple",
     kind: "static_cert",
@@ -2207,7 +2207,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Gi = Ai Bi; Pi = Ai ⊕ Bi. Lookahead uses Pi/Gi trees instead of waiting bit-by-bit · Living Device.",
     reward: "CLA intuition unlocked",
   },
-{
+  {
     id: "sf.jk-ff",
     title: "JK flip-flop",
     kind: "commission",
@@ -2228,20 +2228,20 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { J: "0", K: "0", CLK: "0" }, out: { Q: "0" } },
-      { in: { J: "1", K: "0", CLK: "1" }, out: { Q: "1" } },
-      { in: { J: "0", K: "0", CLK: "0" }, out: { Q: "1" } },
-      { in: { J: "0", K: "0", CLK: "1" }, out: { Q: "1" } },
-      { in: { J: "0", K: "1", CLK: "0" }, out: { Q: "1" } },
-      { in: { J: "0", K: "1", CLK: "1" }, out: { Q: "0" } },
-      { in: { J: "1", K: "1", CLK: "0" }, out: { Q: "0" } },
-      { in: { J: "1", K: "1", CLK: "1" }, out: { Q: "1" } },
+  { in: { J: "1", K: "0", CLK: "1" }, out: { Q: "1" } },
+  { in: { J: "0", K: "0", CLK: "0" }, out: { Q: "1" } },
+  { in: { J: "0", K: "0", CLK: "1" }, out: { Q: "1" } },
+  { in: { J: "0", K: "1", CLK: "0" }, out: { Q: "1" } },
+  { in: { J: "0", K: "1", CLK: "1" }, out: { Q: "0" } },
+  { in: { J: "1", K: "1", CLK: "0" }, out: { Q: "0" } },
+  { in: { J: "1", K: "1", CLK: "1" }, out: { Q: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 12, maxArea: 56 },
     hint: "Register + next-state logic: D = (J AND NOT Q) OR (NOT K AND Q). Seed places skeleton · Living Device.",
     reward: "JK unlocked",
   },
-{
+  {
     id: "sf.dec24",
     title: "2-to-4 decode",
     kind: "commission",
@@ -2262,16 +2262,16 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y0", "Y1", "Y2", "Y3"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y0: "1", Y1: "0", Y2: "0", Y3: "0" } },
-      { in: { A: "1", B: "0" }, out: { Y0: "0", Y1: "1", Y2: "0", Y3: "0" } },
-      { in: { A: "0", B: "1" }, out: { Y0: "0", Y1: "0", Y2: "1", Y3: "0" } },
-      { in: { A: "1", B: "1" }, out: { Y0: "0", Y1: "0", Y2: "0", Y3: "1" } },
+  { in: { A: "1", B: "0" }, out: { Y0: "0", Y1: "1", Y2: "0", Y3: "0" } },
+  { in: { A: "0", B: "1" }, out: { Y0: "0", Y1: "0", Y2: "1", Y3: "0" } },
+  { in: { A: "1", B: "1" }, out: { Y0: "0", Y1: "0", Y2: "0", Y3: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 10, maxArea: 48 },
     hint: "Two NOTs + four ANDs. Exactly one Y high per address · Living Device.",
     reward: "Decoder unlocked",
   },
-{
+  {
     id: "sf.pri-enc",
     title: "Priority encode",
     kind: "commission",
@@ -2292,16 +2292,16 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y1", "Y0", "V"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y1: "0", Y0: "0", V: "0" } },
-      { in: { A: "0", B: "1" }, out: { Y1: "0", Y0: "1", V: "1" } },
-      { in: { A: "1", B: "0" }, out: { Y1: "1", Y0: "0", V: "1" } },
-      { in: { A: "1", B: "1" }, out: { Y1: "1", Y0: "0", V: "1" } },
+  { in: { A: "0", B: "1" }, out: { Y1: "0", Y0: "1", V: "1" } },
+  { in: { A: "1", B: "0" }, out: { Y1: "1", Y0: "0", V: "1" } },
+  { in: { A: "1", B: "1" }, out: { Y1: "1", Y0: "0", V: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 6, maxArea: 28 },
     hint: "Y1 is just A. Y0 is B only when A is low. V is OR · Living Device.",
     reward: "Priority unlocked",
   },
-{
+  {
     id: "sf.sr-nor",
     title: "NOR SR latch",
     kind: "commission",
@@ -2322,17 +2322,17 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { S: "1", R: "0" }, out: { Q: "1" } },
-      { in: { S: "0", R: "0" }, out: { Q: "1" } },
-      { in: { S: "0", R: "1" }, out: { Q: "0" } },
-      { in: { S: "0", R: "0" }, out: { Q: "0" } },
-      { in: { S: "1", R: "0" }, out: { Q: "1" } },
+  { in: { S: "0", R: "0" }, out: { Q: "1" } },
+  { in: { S: "0", R: "1" }, out: { Q: "0" } },
+  { in: { S: "0", R: "0" }, out: { Q: "0" } },
+  { in: { S: "1", R: "0" }, out: { Q: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 4, maxArea: 20 },
     hint: "Two NORs cross-coupled. Q = NOR(R, Qb), Qb = NOR(S, Q). Seed places the skeleton · Living Device.",
     reward: "SR latch unlocked",
   },
-{
+  {
     id: "sf.cmp-gt",
     title: "Greater than",
     kind: "commission",
@@ -2353,16 +2353,16 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "0" } },
-      { in: { A: "0", B: "1" }, out: { Y: "0" } },
-      { in: { A: "1", B: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1" }, out: { Y: "0" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 4, maxArea: 20 },
     hint: "NOT B, AND with A. Tight budget · Living Device.",
     reward: "GT flag unlocked",
   },
-{
+  {
     id: "sf.setup-live",
     title: "Capture window",
     kind: "commission",
@@ -2382,11 +2382,11 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { D: "1", CLK: "0" }, out: { Q: "0" } },
-      { in: { D: "1", CLK: "1" }, out: { Q: "1" } },
-      { in: { D: "0", CLK: "1" }, out: { Q: "1" } },
-      { in: { D: "0", CLK: "0" }, out: { Q: "1" } },
-      { in: { D: "0", CLK: "1" }, out: { Q: "0" } },
-      { in: { D: "1", CLK: "1" }, out: { Q: "0" } },
+  { in: { D: "1", CLK: "1" }, out: { Q: "1" } },
+  { in: { D: "0", CLK: "1" }, out: { Q: "1" } },
+  { in: { D: "0", CLK: "0" }, out: { Q: "1" } },
+  { in: { D: "0", CLK: "1" }, out: { Q: "0" } },
+  { in: { D: "1", CLK: "1" }, out: { Q: "0" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 4, maxArea: 24 },
@@ -2394,7 +2394,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Capture window felt",
     relatedIds: ["sf.jk-ff", "sf.fsm-toggle", "sf.setup-hold", "sf.edge-rise", "sf.reg-hold"],
   },
-{
+  {
     id: "sf.edge-rise",
     title: "Rising edge",
     kind: "commission",
@@ -2415,19 +2415,19 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", CLK: "0" }, out: { Y: "0" } },
-      { in: { A: "0", CLK: "1" }, out: { Y: "0" } },
-      { in: { A: "1", CLK: "0" }, out: { Y: "1" } },
-      { in: { A: "1", CLK: "1" }, out: { Y: "0" } },
-      { in: { A: "1", CLK: "0" }, out: { Y: "0" } },
-      { in: { A: "0", CLK: "1" }, out: { Y: "0" } },
-      { in: { A: "1", CLK: "0" }, out: { Y: "1" } },
+  { in: { A: "0", CLK: "1" }, out: { Y: "0" } },
+  { in: { A: "1", CLK: "0" }, out: { Y: "1" } },
+  { in: { A: "1", CLK: "1" }, out: { Y: "0" } },
+  { in: { A: "1", CLK: "0" }, out: { Y: "0" } },
+  { in: { A: "0", CLK: "1" }, out: { Y: "0" } },
+  { in: { A: "1", CLK: "0" }, out: { Y: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 8, maxArea: 36 },
     hint: "Register samples A on CLK. Y = A AND NOT Q. Pulse only on the rising transition · Living Device.",
     reward: "Edge detector unlocked",
   },
-{
+  {
     id: "sf.traffic",
     title: "Traffic phases",
     kind: "commission",
@@ -2448,16 +2448,16 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["G", "Y", "R"],
     rows: [
       { in: { Q0: "0", Q1: "0" }, out: { G: "1", Y: "0", R: "0" } },
-      { in: { Q0: "1", Q1: "0" }, out: { G: "0", Y: "1", R: "0" } },
-      { in: { Q0: "0", Q1: "1" }, out: { G: "0", Y: "0", R: "1" } },
-      { in: { Q0: "1", Q1: "1" }, out: { G: "0", Y: "0", R: "1" } },
+  { in: { Q0: "1", Q1: "0" }, out: { G: "0", Y: "1", R: "0" } },
+  { in: { Q0: "0", Q1: "1" }, out: { G: "0", Y: "0", R: "1" } },
+  { in: { Q0: "1", Q1: "1" }, out: { G: "0", Y: "0", R: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 10, maxArea: 48 },
     hint: "Treat Q1Q0 as phase inputs (or wire from a counter). Decode with NOT/AND. R can be just Q1 · Living Device.",
     reward: "Traffic encoder unlocked",
   },
-{
+  {
     id: "sf.seq-10",
     title: "Catch the 10",
     kind: "commission",
@@ -2478,19 +2478,19 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", CLK: "0" }, out: { Y: "0" } },
-      { in: { A: "1", CLK: "1" }, out: { Y: "0" } },
-      { in: { A: "0", CLK: "0" }, out: { Y: "1" } },
-      { in: { A: "0", CLK: "1" }, out: { Y: "0" } },
-      { in: { A: "1", CLK: "0" }, out: { Y: "0" } },
-      { in: { A: "1", CLK: "1" }, out: { Y: "0" } },
-      { in: { A: "0", CLK: "0" }, out: { Y: "1" } },
+  { in: { A: "1", CLK: "1" }, out: { Y: "0" } },
+  { in: { A: "0", CLK: "0" }, out: { Y: "1" } },
+  { in: { A: "0", CLK: "1" }, out: { Y: "0" } },
+  { in: { A: "1", CLK: "0" }, out: { Y: "0" } },
+  { in: { A: "1", CLK: "1" }, out: { Y: "0" } },
+  { in: { A: "0", CLK: "0" }, out: { Y: "1" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 8, maxArea: 40 },
     hint: "Register samples A on CLK. Y = Q AND NOT A. Seed places skeleton · Living Device.",
     reward: "Sequence detector unlocked",
   },
-{
+  {
     id: "sf.rom-lut",
     title: "ROM lookup",
     kind: "commission",
@@ -2511,16 +2511,16 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "0" } },
-      { in: { A: "0", B: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1" }, out: { Y: "0" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 6, maxArea: 36 },
     hint: "Place a Code block as ROM. Ports A,B → Y with y = a xor b (or gate XNOR/XOR) · Living Device.",
     reward: "ROM literacy unlocked",
   },
-{
+  {
     id: "sf.counter2",
     title: "Count the edges",
     kind: "commission",
@@ -2541,20 +2541,20 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q0", "Q1"],
     rows: [
       { in: { CLK: "0" }, out: { Q0: "0", Q1: "0" } },
-      { in: { CLK: "1" }, out: { Q0: "1", Q1: "0" } },
-      { in: { CLK: "0" }, out: { Q0: "1", Q1: "0" } },
-      { in: { CLK: "1" }, out: { Q0: "0", Q1: "1" } },
-      { in: { CLK: "0" }, out: { Q0: "0", Q1: "1" } },
-      { in: { CLK: "1" }, out: { Q0: "1", Q1: "1" } },
-      { in: { CLK: "0" }, out: { Q0: "1", Q1: "1" } },
-      { in: { CLK: "1" }, out: { Q0: "0", Q1: "0" } },
+  { in: { CLK: "1" }, out: { Q0: "1", Q1: "0" } },
+  { in: { CLK: "0" }, out: { Q0: "1", Q1: "0" } },
+  { in: { CLK: "1" }, out: { Q0: "0", Q1: "1" } },
+  { in: { CLK: "0" }, out: { Q0: "0", Q1: "1" } },
+  { in: { CLK: "1" }, out: { Q0: "1", Q1: "1" } },
+  { in: { CLK: "0" }, out: { Q0: "1", Q1: "1" } },
+  { in: { CLK: "1" }, out: { Q0: "0", Q1: "0" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 12, maxArea: 56 },
     hint: "D0=NOT Q0, D1=Q0 XOR Q1. Two Registers + XOR + NOT. Seed places skeleton · Living Device.",
     reward: "Counter unlocked",
   },
-{
+  {
     id: "sf.alu-bit",
     title: "ALU bit slice",
     kind: "commission",
@@ -2569,10 +2569,10 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0", OP: "0" }, out: { Y: "0" } },
-      { in: { A: "1", B: "0", OP: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1", OP: "0" }, out: { Y: "0" } },
-      { in: { A: "0", B: "1", OP: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0", OP: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0", OP: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1", OP: "0" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1", OP: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0", OP: "1" }, out: { Y: "0" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 8, maxArea: 40 },
@@ -2585,7 +2585,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
 
   },
-{
+  {
     id: "sf.setup-hold",
     title: "Setup & hold contract",
     kind: "static_cert",
@@ -2608,7 +2608,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Timing contract certified",
     relatedIds: ["sf.setup-live", "sf.edge-rise", "sf.reg-hold", "sf.uart-shift"],
   },
-{
+  {
     id: "sf.pipe-hazard",
     title: "Why the bubble?",
     kind: "static_cert",
@@ -2632,7 +2632,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Hazard literacy unlocked",
     relatedIds: ["sf.forward-mux", "sf.load-use-stall", "sf.branch-pc", "sf.cpi-reflect"],
   },
-{
+  {
     id: "sf.rv-decode",
     title: "RV opcode lanes",
     kind: "commission",
@@ -2647,10 +2647,10 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "1", S: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1", S: "0" }, out: { Y: "0" } },
-      { in: { A: "0", B: "1", S: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0", S: "1" }, out: { Y: "1" } },
-      { in: { A: "0", B: "0", S: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "1", S: "0" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1", S: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0", S: "1" }, out: { Y: "1" } },
+  { in: { A: "0", B: "0", S: "1" }, out: { Y: "0" } },
     ],
     requirePrediction: true,
     budget: { maxGates: 10, maxArea: 48 },
@@ -2663,7 +2663,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
 
   },
-{
+  {
     id: "sf.x86-micro",
     title: "Micro-op mindset",
     kind: "static_cert",
@@ -2686,7 +2686,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Fixed 32-bit RV is easy to fetch; x86 needs a length decoder before even knowing the next PC · Living Device.",
     reward: "x86 decode humility",
   },
-{
+  {
     id: "sf.tri-state",
     title: "Blueprint: driven or floating",
     kind: "static_cert",
@@ -2701,7 +2701,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", EN: "1" }, out: { Y: "0" } },
-      { in: { A: "1", EN: "1" }, out: { Y: "1" } },
+  { in: { A: "1", EN: "1" }, out: { Y: "1" } },
     ],
     requirePrediction: false,
     blueprint: {
@@ -2713,7 +2713,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
         relatedIds: ["sf.open-drain", "sf.noise-fanout", "sf.voltage", "sf.ready-valid", "sf.handshake"],
     reward: "Tri-state bus discipline crystallizes",
   },
-{
+  {
     id: "sf.open-drain",
     title: "Blueprint: wired-AND pull-up",
     kind: "static_cert",
@@ -2728,7 +2728,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0" }, out: { Y: "0" } },
     ],
     requirePrediction: false,
     blueprint: {
@@ -2740,7 +2740,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
         relatedIds: ["sf.tri-state", "sf.noise-fanout", "sf.voltage", "sf.cmos-nand", "sf.handshake"],
     reward: "Open-drain pull-up crystallizes",
   },
-{
+  {
     id: "sf.static-hazard",
     title: "Blueprint: static-1 glitch",
     kind: "static_cert",
@@ -2755,7 +2755,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1" }, out: { Y: "1" } },
     ],
     requirePrediction: false,
     blueprint: {
@@ -2767,7 +2767,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
         relatedIds: ["sf.kmap2", "sf.or-cover", "sf.or-static", "sf.and", "sf.gate1-boss"],
     reward: "Static-1 hazard crystallizes",
   },
-{
+  {
     id: "sf.noise-fanout",
     title: "Blueprint: margins and fanout",
     kind: "static_cert",
@@ -2791,7 +2791,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
         relatedIds: ["sf.voltage", "sf.tri-state", "sf.open-drain", "sf.cmos-inv", "sf.timing-delay"],
     reward: "Noise margin + fanout crystallizes",
   },
-{
+  {
     id: "sf.dynamic-hazard",
     title: "Blueprint: dynamic hazard",
     kind: "static_cert",
@@ -2806,7 +2806,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "0" } },
-      { in: { A: "1", B: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "1" }, out: { Y: "0" } },
     ],
     requirePrediction: false,
     relatedIds: ["sf.static-hazard", "sf.kmap2", "sf.or-cover", "sf.or-static", "sf.timing-delay"],
@@ -2818,7 +2818,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Steady F, opposite pulse from multi-path timing races · Living Device.",
     reward: "Dynamic hazard crystallizes",
   },
-{
+  {
     id: "sf.mealy-moore",
     title: "Blueprint: Mealy vs Moore",
     kind: "static_cert",
@@ -2842,7 +2842,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Mealy same-cycle with input; Moore waits state update — output-timing contract · Living Device.",
     reward: "Mealy/Moore crystallizes",
   },
-{
+  {
     id: "sf.static-0-hazard",
     title: "Blueprint: static-0 glitch",
     kind: "static_cert",
@@ -2857,7 +2857,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "0" } },
-      { in: { A: "0", B: "1" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1" }, out: { Y: "0" } },
     ],
     requirePrediction: false,
     relatedIds: ["sf.static-hazard", "sf.dynamic-hazard", "sf.kmap2", "sf.or-cover", "sf.and"],
@@ -2869,7 +2869,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Steady 0, brief 1 while product/sum terms hand off — dual cover · Living Device.",
     reward: "Static-0 hazard crystallizes",
   },
-{
+  {
     id: "sf.branch-predict",
     title: "Blueprint: branch predict",
     kind: "static_cert",
@@ -2893,7 +2893,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Correct predict → fewer bubbles; mispredict → redirect + flush cost · Living Device.",
     reward: "Branch-predict crystallizes",
   },
-{
+  {
     id: "sf.priority-encoder",
     title: "Blueprint: priority encoder",
     kind: "static_cert",
@@ -2917,7 +2917,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Highest index wins; V=0 iff no request · Living Device.",
     reward: "Priority encoder crystallizes",
   },
-{
+  {
     id: "sf.mag-compare",
     title: "Blueprint: magnitude compare",
     kind: "static_cert",
@@ -2941,7 +2941,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "MSB decides first difference · Living Device.",
     reward: "Magnitude compare crystallizes",
   },
-{
+  {
     id: "sf.johnson-ring",
     title: "Blueprint: Johnson and ring",
     kind: "static_cert",
@@ -2965,7 +2965,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Ring = n states; Johnson ≈ 2n · Living Device.",
     reward: "Johnson/ring crystallizes",
   },
-{
+  {
     id: "sf.schmitt-pull",
     title: "Blueprint: Schmitt and pulls",
     kind: "static_cert",
@@ -2989,7 +2989,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Two thresholds + idle resistor · Living Device.",
     reward: "Schmitt/pull crystallizes",
   },
-{
+  {
     id: "sf.async-fifo",
     title: "Blueprint: async FIFO pointers",
     kind: "static_cert",
@@ -3013,7 +3013,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Gray pointers, then sync, then compare · Living Device.",
     reward: "Async FIFO crystallizes",
   },
-{
+  {
     id: "sf.timing-diagram",
     title: "Blueprint: timing diagram",
     kind: "static_cert",
@@ -3037,7 +3037,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Setup before edge; hold after · Living Device.",
     reward: "Timing diagram crystallizes",
   },
-{
+  {
     id: "sf.endian-align",
     title: "Blueprint: endian and align",
     kind: "static_cert",
@@ -3061,7 +3061,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "LSB at low address in LE · Living Device.",
     reward: "Endian/align crystallizes",
   },
-{
+  {
     id: "sf.booth-float",
     title: "Blueprint: Booth and float",
     kind: "static_cert",
@@ -3085,7 +3085,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Recode multiplies; biased float fields · Living Device.",
     reward: "Booth/float crystallizes",
   },
-{
+  {
     id: "sf.debounce-sync",
     title: "Blueprint: debounce and sync",
     kind: "static_cert",
@@ -3109,7 +3109,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Time-filter bounce; sync async samples · Living Device.",
     reward: "Debounce/sync crystallizes",
   },
-{
+  {
     id: "sf.uart-pwm",
     title: "Blueprint: UART and PWM",
     kind: "static_cert",
@@ -3133,7 +3133,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Start low, stop high; duty = on-time fraction · Living Device.",
     reward: "UART/PWM crystallizes",
   },
-{
+  {
     id: "sf.spi-i2c",
     title: "Blueprint: SPI and I2C",
     kind: "static_cert",
@@ -3157,7 +3157,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "SPI edges+CS; I2C start and ACK bit · Living Device.",
     reward: "SPI/I2C crystallizes",
   },
-{
+  {
     id: "sf.lfsr-crc",
     title: "Blueprint: LFSR and CRC",
     kind: "static_cert",
@@ -3181,7 +3181,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Taps XOR into shift; CRC is polynomial divide · Living Device.",
     reward: "LFSR/CRC crystallizes",
   },
-{
+  {
     id: "sf.onehot-encode",
     title: "Blueprint: one-hot encoding",
     kind: "static_cert",
@@ -3205,7 +3205,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "One flop/state vs log2 packing · Living Device.",
     reward: "One-hot encoding crystallizes",
   },
-{
+  {
     id: "sf.barrel-shifter",
     title: "Blueprint: barrel shifter",
     kind: "static_cert",
@@ -3229,7 +3229,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Log stages of 2^k muxes · Living Device.",
     reward: "Barrel shifter crystallizes",
   },
-{
+  {
     id: "sf.mmio-trap",
     title: "Blueprint: MMIO and traps",
     kind: "static_cert",
@@ -3253,7 +3253,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Loads hit device regs; IVT→handler; trap raises mode · Living Device.",
     reward: "MMIO/trap crystallizes",
   },
-{
+  {
     id: "sf.cache-write-tlb",
     title: "Blueprint: cache write and TLB",
     kind: "static_cert",
@@ -3277,7 +3277,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Dirty bit for WB; TLB miss → walk/fault · Living Device.",
     reward: "Cache-write/TLB crystallizes",
   },
-{
+  {
     id: "sf.microcode-stack",
     title: "Blueprint: microcode and stack",
     kind: "static_cert",
@@ -3301,7 +3301,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Microstore sequences; ABI owns spill/return · Living Device.",
     reward: "Microcode/stack crystallizes",
   },
-{
+  {
     id: "sf.vga-ps2",
     title: "Blueprint: VGA and PS/2",
     kind: "static_cert",
@@ -3325,7 +3325,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Sync in porch; PS/2 host can hold clock · Living Device.",
     reward: "VGA/PS2 crystallizes",
   },
-{
+  {
     id: "sf.reset-cdc",
     title: "Blueprint: reset and CDC",
     kind: "static_cert",
@@ -3349,7 +3349,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Reset sync chain; CDC via Gray/handshake/FIFO · Living Device.",
     reward: "Reset/CDC crystallizes",
   },
-{
+  {
     id: "sf.sync-fifo-arb",
     title: "Blueprint: sync FIFO and arbiter",
     kind: "static_cert",
@@ -3373,7 +3373,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "One-clock pointers; one grant + ready/valid · Living Device.",
     reward: "Sync-FIFO/arbiter crystallizes",
   },
-{
+  {
     id: "sf.ecc-hamming",
     title: "Blueprint: ECC Hamming",
     kind: "static_cert",
@@ -3397,7 +3397,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Syndrome locates; overall parity flags doubles · Living Device.",
     reward: "ECC Hamming crystallizes",
   },
-{
+  {
     id: "sf.hazard-forward",
     title: "Blueprint: hazard and forward",
     kind: "static_cert",
@@ -3421,7 +3421,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Compare regs; forward when ready; stall load-use · Living Device.",
     reward: "Hazard/forward crystallizes",
   },
-{
+  {
     id: "sf.dma-bus",
     title: "Blueprint: DMA and bus",
     kind: "static_cert",
@@ -3445,7 +3445,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "DMA masters blocks; bus grant + handshake · Living Device.",
     reward: "DMA/bus crystallizes",
   },
-{
+  {
     id: "sf.pll-adc",
     title: "Blueprint: PLL and ADC",
     kind: "static_cert",
@@ -3469,7 +3469,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "PLL locks phase; ADC quantizes samples · Living Device.",
     reward: "PLL/ADC crystallizes",
   },
-{
+  {
     id: "sf.scoreboard-csr",
     title: "Blueprint: scoreboard and CSR",
     kind: "static_cert",
@@ -3493,7 +3493,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Track ops; CSRs are privileged state · Living Device.",
     reward: "Scoreboard/CSR crystallizes",
   },
-{
+  {
     id: "sf.jtag-scan",
     title: "Blueprint: JTAG and scan",
     kind: "static_cert",
@@ -3517,7 +3517,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "TAP ports + scan shift for ATPG · Living Device.",
     reward: "JTAG/scan crystallizes",
   },
-{
+  {
     id: "sf.clock-power-gate",
     title: "Blueprint: clock and power gate",
     kind: "static_cert",
@@ -3541,7 +3541,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Clock gate toggles; power gate VDD + retention · Living Device.",
     reward: "Clock/power gate crystallizes",
   },
-{
+  {
     id: "sf.atomics-lrsc",
     title: "Blueprint: atomics and LR/SC",
     kind: "static_cert",
@@ -3565,7 +3565,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "RMW indivisible; SC fails if reservation broken · Living Device.",
     reward: "Atomics/LRSC crystallizes",
   },
-{
+  {
     id: "sf.mesi-coherence",
     title: "Blueprint: MESI coherence",
     kind: "static_cert",
@@ -3589,7 +3589,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "One Modified writer; S needs upgrade to store · Living Device.",
     reward: "MESI coherence crystallizes",
   },
-{
+  {
     id: "sf.noc-router",
     title: "Blueprint: NoC router",
     kind: "static_cert",
@@ -3613,7 +3613,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Route+VC+credits; avoid deadlocks · Living Device.",
     reward: "NoC router crystallizes",
   },
-{
+  {
     id: "sf.timer-irq",
     title: "Blueprint: timer and IRQ",
     kind: "static_cert",
@@ -3637,7 +3637,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Compare raises IRQ; claim/complete the handler · Living Device.",
     reward: "Timer/IRQ crystallizes",
   },
-{
+  {
     id: "sf.page-table-walk",
     title: "Blueprint: page table walk",
     kind: "static_cert",
@@ -3661,7 +3661,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Miss → walk levels; leaf PTE gates access · Living Device.",
     reward: "Page-table walk crystallizes",
   },
-{
+  {
     id: "sf.muldiv-unit",
     title: "Blueprint: mul/div unit",
     kind: "static_cert",
@@ -3685,7 +3685,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Mul wide/array; div iterative + busy · Living Device.",
     reward: "Mul/div unit crystallizes",
   },
-{
+  {
     id: "sf.i2s-audio",
     title: "Blueprint: I2S audio",
     kind: "static_cert",
@@ -3709,7 +3709,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "SCK/WS/SD; WS frames L/R · Living Device.",
     reward: "I2S audio crystallizes",
   },
-{
+  {
     id: "sf.axi-lite",
     title: "Blueprint: AXI-lite fabric",
     kind: "static_cert",
@@ -3733,7 +3733,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "AW/W/B and AR/R with VALID/READY · Living Device.",
     reward: "AXI-lite crystallizes",
   },
-{
+  {
     id: "sf.qspi-flash",
     title: "Blueprint: QSPI flash",
     kind: "static_cert",
@@ -3757,7 +3757,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Wide data phases; XIP maps flash · Living Device.",
     reward: "QSPI flash crystallizes",
   },
-{
+  {
     id: "sf.can-ctrl",
     title: "Blueprint: CAN controller",
     kind: "static_cert",
@@ -3781,7 +3781,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Wire-AND IDs; ACK/error protect · Living Device.",
     reward: "CAN controller crystallizes",
   },
-{
+  {
     id: "sf.delay-slot",
     title: "Blueprint: branch delay slot",
     kind: "static_cert",
@@ -3805,7 +3805,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Slot executes; modern squash+predict · Living Device.",
     reward: "Delay slot crystallizes",
   },
-{
+  {
     id: "sf.split-cache",
     title: "Blueprint: split I/D cache",
     kind: "static_cert",
@@ -3829,7 +3829,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Parallel I/D; store needs I-inval/fence · Living Device.",
     reward: "Split I/D cache crystallizes",
   },
-{
+  {
     id: "sf.watchdog-por",
     title: "Blueprint: watchdog and POR",
     kind: "static_cert",
@@ -3853,7 +3853,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "POR waits rails; watchdog needs kicks · Living Device.",
     reward: "Watchdog/POR crystallizes",
   },
-{
+  {
     id: "sf.mipi-csi",
     title: "Blueprint: MIPI CSI",
     kind: "static_cert",
@@ -3877,7 +3877,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "HS/LP lanes; short packets bound frames · Living Device.",
     reward: "MIPI CSI crystallizes",
   },
-{
+  {
     id: "sf.usb-device",
     title: "Blueprint: USB device",
     kind: "static_cert",
@@ -3901,7 +3901,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Host enumerates; endpoints + ACK/NAK/STALL · Living Device.",
     reward: "USB device crystallizes",
   },
-{
+  {
     id: "sf.pcie-link",
     title: "Blueprint: PCIe link",
     kind: "static_cert",
@@ -3925,7 +3925,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Layers + LTSSM train; credits pace TLPs · Living Device.",
     reward: "PCIe link crystallizes",
   },
-{
+  {
     id: "sf.secure-boot",
     title: "Blueprint: secure boot",
     kind: "static_cert",
@@ -3949,7 +3949,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "ROM root verifies signed image · Living Device.",
     reward: "Secure boot crystallizes",
   },
-{
+  {
     id: "sf.crypto-aes",
     title: "Blueprint: AES crypto",
     kind: "static_cert",
@@ -3973,7 +3973,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Round transforms; mode chains blocks · Living Device.",
     reward: "AES crypto crystallizes",
   },
-{
+  {
     id: "sf.iommu-map",
     title: "Blueprint: IOMMU map",
     kind: "static_cert",
@@ -3997,7 +3997,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Device VA→PA; fault isolates bad DMA · Living Device.",
     reward: "IOMMU map crystallizes",
   },
-{
+  {
     id: "sf.fpu-pipe",
     title: "Blueprint: FPU pipe",
     kind: "static_cert",
@@ -4021,7 +4021,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Multi-cycle FP + scoreboard/round · Living Device.",
     reward: "FPU pipe crystallizes",
   },
-{
+  {
     id: "sf.sd-emmc",
     title: "Blueprint: SD/eMMC",
     kind: "static_cert",
@@ -4045,7 +4045,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "CMD commands; DAT blocks + CRC · Living Device.",
     reward: "SD/eMMC crystallizes",
   },
-{
+  {
     id: "sf.hdmi-link",
     title: "Blueprint: HDMI link",
     kind: "static_cert",
@@ -4069,7 +4069,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "PCLK + TMDS; blanking carries control · Living Device.",
     reward: "HDMI link crystallizes",
   },
-{
+  {
     id: "sf.virtio-queue",
     title: "Blueprint: virtio queue",
     kind: "static_cert",
@@ -4093,7 +4093,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Rings + kick; barriers before notify · Living Device.",
     reward: "Virtio queue crystallizes",
   },
-{
+  {
     id: "sf.sha-trng",
     title: "Blueprint: SHA and TRNG",
     kind: "static_cert",
@@ -4117,7 +4117,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Compress blocks to digest; TRNG ≠ LFSR · Living Device.",
     reward: "SHA/TRNG crystallizes",
   },
-{
+  {
     id: "sf.gpio-pinmux",
     title: "Blueprint: GPIO and pinmux",
     kind: "static_cert",
@@ -4141,7 +4141,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Mux function; match dir/pull/drive · Living Device.",
     reward: "GPIO/pinmux crystallizes",
   },
-{
+  {
     id: "sf.sg-dma",
     title: "Blueprint: scatter-gather DMA",
     kind: "static_cert",
@@ -4165,7 +4165,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Descriptor list walks buffers; IRQ completes · Living Device.",
     reward: "SG-DMA crystallizes",
   },
-{
+  {
     id: "sf.cxl-link",
     title: "Blueprint: CXL link",
     kind: "static_cert",
@@ -4189,7 +4189,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: ".io/.cache/.mem; coherency still applies · Living Device.",
     reward: "CXL link crystallizes",
   },
-{
+  {
     id: "sf.hbm-stack",
     title: "Blueprint: HBM stack",
     kind: "static_cert",
@@ -4213,7 +4213,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Stacked wide channels; refresh still rules · Living Device.",
     reward: "HBM stack crystallizes",
   },
-{
+  {
     id: "sf.ucie-die",
     title: "Blueprint: UCIe die-to-die",
     kind: "static_cert",
@@ -4237,7 +4237,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "D2D flits + sideband; package limits reach · Living Device.",
     reward: "UCIe D2D crystallizes",
   },
-{
+  {
     id: "sf.i3c-bus",
     title: "Blueprint: I3C bus",
     kind: "static_cert",
@@ -4261,7 +4261,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Dynamic addr + IBI on two wires · Living Device.",
     reward: "I3C bus crystallizes",
   },
-{
+  {
     id: "sf.ethernet-mac",
     title: "Blueprint: Ethernet MAC",
     kind: "static_cert",
@@ -4285,7 +4285,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Frame + FCS; PHY serializes · Living Device.",
     reward: "Ethernet MAC crystallizes",
   },
-{
+  {
     id: "sf.dram-ctrl",
     title: "Blueprint: DRAM controller",
     kind: "static_cert",
@@ -4309,7 +4309,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "ACT/PRE/REF with timing; banks parallelize · Living Device.",
     reward: "DRAM controller crystallizes",
   },
-{
+  {
     id: "sf.serdes-cdr",
     title: "Blueprint: SerDes CDR",
     kind: "static_cert",
@@ -4333,7 +4333,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Parallel↔serial; CDR locks from edges · Living Device.",
     reward: "SerDes/CDR crystallizes",
   },
-{
+  {
     id: "sf.tpm-puf",
     title: "Blueprint: TPM and PUF",
     kind: "static_cert",
@@ -4357,7 +4357,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "PCR extends measurements; PUF needs enroll · Living Device.",
     reward: "TPM/PUF crystallizes",
   },
-{
+  {
     id: "sf.nvme-queue",
     title: "Blueprint: NVMe queues",
     kind: "static_cert",
@@ -4381,7 +4381,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "SQ/CQ + doorbell; IRQ completes · Living Device.",
     reward: "NVMe queues crystallize",
   },
-{
+  {
     id: "sf.linker-elf",
     title: "Blueprint: linker and ELF",
     kind: "static_cert",
@@ -4405,7 +4405,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Sections + relocs; e_entry starts · Living Device.",
     reward: "Linker/ELF crystallizes",
   },
-{
+  {
     id: "sf.hypervisor-vm",
     title: "Blueprint: hypervisor VM",
     kind: "static_cert",
@@ -4429,7 +4429,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Sensitive ops exit; S2 translates guest PA · Living Device.",
     reward: "Hypervisor VM crystallizes",
   },
-{
+  {
     id: "sf.frac-pll",
     title: "Blueprint: fractional PLL",
     kind: "static_cert",
@@ -4453,7 +4453,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Modulate N for fine steps; watch jitter · Living Device.",
     reward: "Fractional PLL crystallizes",
   },
-{
+  {
     id: "sf.formal-bmc",
     title: "Blueprint: formal BMC",
     kind: "static_cert",
@@ -4477,7 +4477,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Unroll k; SAT finds CEX waveforms · Living Device.",
     reward: "Formal BMC crystallizes",
   },
-{
+  {
     id: "sf.openroad-flow",
     title: "Blueprint: OpenROAD flow",
     kind: "static_cert",
@@ -4501,7 +4501,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Synth→place→CTS→route; function before DRC · Living Device.",
     reward: "OpenROAD flow crystallizes",
   },
-{
+  {
     id: "sf.dvfs-island",
     title: "Blueprint: DVFS island",
     kind: "static_cert",
@@ -4525,7 +4525,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Lower V slows gates; shifters at boundaries · Living Device.",
     reward: "DVFS island crystallizes",
   },
-{
+  {
     id: "sf.sar-dac",
     title: "Blueprint: SAR ADC and DAC",
     kind: "static_cert",
@@ -4549,7 +4549,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Bit trials vs DAC; hold must stay flat · Living Device.",
     reward: "SAR/DAC crystallizes",
   },
-{
+  {
     id: "sf.rtos-task",
     title: "Blueprint: RTOS tasks",
     kind: "static_cert",
@@ -4573,7 +4573,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Priority schedule; short ISR + defer · Living Device.",
     reward: "RTOS tasks crystallize",
   },
-{
+  {
     id: "sf.yosys-fpga",
     title: "Blueprint: Yosys FPGA flow",
     kind: "static_cert",
@@ -4597,7 +4597,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Synth→map→P&R; fix timing after function · Living Device.",
     reward: "Yosys FPGA crystallizes",
   },
-{
+  {
     id: "sf.canfd-lin",
     title: "Blueprint: CAN-FD and LIN",
     kind: "static_cert",
@@ -4621,7 +4621,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "FD speeds data phase; LIN is master-scheduled · Living Device.",
     reward: "CAN-FD/LIN crystallizes",
   },
-{
+  {
     id: "sf.gpio-irq",
     title: "Blueprint: GPIO IRQ",
     kind: "static_cert",
@@ -4645,7 +4645,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Sense+mask+clear; sync async pins · Living Device.",
     reward: "GPIO IRQ crystallizes",
   },
-{
+  {
     id: "sf.equiv-lec",
     title: "Blueprint: equivalence LEC",
     kind: "static_cert",
@@ -4669,7 +4669,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Compare golden vs revised; CEX cone debug · Living Device.",
     reward: "Equivalence LEC crystallizes",
   },
-{
+  {
     id: "sf.sta-signoff",
     title: "Blueprint: STA signoff",
     kind: "static_cert",
@@ -4693,7 +4693,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Setup/hold + OCV corners; function first · Living Device.",
     reward: "STA signoff crystallizes",
   },
-{
+  {
     id: "sf.k-induction",
     title: "Blueprint: k-induction",
     kind: "static_cert",
@@ -4717,7 +4717,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Base 0..k + step; CEX on fail · Living Device.",
     reward: "k-induction crystallizes",
   },
-{
+  {
     id: "sf.em-ir-drop",
     title: "Blueprint: EM and IR drop",
     kind: "static_cert",
@@ -4741,7 +4741,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "IR is voltage loss; EM is wearout · Living Device.",
     reward: "EM/IR crystallizes",
   },
-{
+  {
     id: "sf.devicetree-zephyr",
     title: "Blueprint: devicetree Zephyr",
     kind: "static_cert",
@@ -4765,7 +4765,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "compatible binds; reg/IRQ must match map · Living Device.",
     reward: "Devicetree/Zephyr crystallizes",
   },
-{
+  {
     id: "sf.rust-embedded-rt",
     title: "Blueprint: Rust embedded RT",
     kind: "static_cert",
@@ -4789,7 +4789,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "no_std + ownership; unsafe at MMIO · Living Device.",
     reward: "Rust embedded RT crystallizes",
   },
-{
+  {
     id: "sf.atpg-patterns",
     title: "Blueprint: ATPG patterns",
     kind: "static_cert",
@@ -4813,7 +4813,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Fault models + scan; coverage is test completeness · Living Device.",
     reward: "ATPG patterns crystallize",
   },
-{
+  {
     id: "sf.advanced-packaging",
     title: "Blueprint: advanced packaging",
     kind: "static_cert",
@@ -4837,7 +4837,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Interposer/bridge + bumps; thermal/reach limits · Living Device.",
     reward: "Advanced packaging crystallizes",
   },
-{
+  {
     id: "sf.riscv-pmp",
     title: "Blueprint: RISC-V PMP",
     kind: "static_cert",
@@ -4861,7 +4861,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "PMP matches phys ranges; deny traps · Living Device.",
     reward: "RISC-V PMP crystallizes",
   },
-{
+  {
     id: "sf.sv39-walk",
     title: "Blueprint: Sv39 page walk",
     kind: "static_cert",
@@ -4885,7 +4885,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "3-level walk; V+perms or fault · Living Device.",
     reward: "Sv39 walk crystallizes",
   },
-{
+  {
     id: "sf.rvv-vector",
     title: "Blueprint: RVV vectors",
     kind: "static_cert",
@@ -4909,7 +4909,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "VL×SEW/LMUL lanes; mask/tail safe · Living Device.",
     reward: "RVV vectors crystallize",
   },
-{
+  {
     id: "sf.debug-module",
     title: "Blueprint: debug module",
     kind: "static_cert",
@@ -4933,7 +4933,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Halt hart; DMI abstract access · Living Device.",
     reward: "Debug module crystallizes",
   },
-{
+  {
     id: "sf.chisel-hdl",
     title: "Blueprint: Chisel HDL gen",
     kind: "static_cert",
@@ -4957,7 +4957,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Elaborate generators → FIRRTL → Verilog · Living Device.",
     reward: "Chisel HDL gen crystallizes",
   },
-{
+  {
     id: "sf.raid-levels",
     title: "Blueprint: RAID levels",
     kind: "static_cert",
@@ -4981,7 +4981,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Stripe/mirror/parity trade capacity · Living Device.",
     reward: "RAID levels crystallize",
   },
-{
+  {
     id: "sf.sbom-supply",
     title: "Blueprint: SBOM supply chain",
     kind: "static_cert",
@@ -5005,7 +5005,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Inventory versions; CVE maps to shipped bits · Living Device.",
     reward: "SBOM supply crystallizes",
   },
-{
+  {
     id: "sf.wifi-ble-mac",
     title: "Blueprint: Wi-Fi/BLE MAC",
     kind: "static_cert",
@@ -5029,7 +5029,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "CSMA/CA + BLE adv; retries/budget · Living Device.",
     reward: "Wi-Fi/BLE MAC crystallizes",
   },
-{
+  {
     id: "sf.spectre-fence",
     title: "Blueprint: Spectre fences",
     kind: "static_cert",
@@ -5053,7 +5053,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Transient load + cache residue; fences curb window · Living Device.",
     reward: "Spectre fences crystallize",
   },
-{
+  {
     id: "sf.rowhammer-trr",
     title: "Blueprint: Rowhammer TRR",
     kind: "static_cert",
@@ -5077,7 +5077,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Adjacent ACT disturbs; TRR refreshes victims · Living Device.",
     reward: "Rowhammer TRR crystallizes",
   },
-{
+  {
     id: "sf.btb-ras",
     title: "Blueprint: BTB and RAS",
     kind: "static_cert",
@@ -5101,7 +5101,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "BTB targets; RAS call/return links · Living Device.",
     reward: "BTB and RAS crystallize",
   },
-{
+  {
     id: "sf.cdc-reconverge",
     title: "Blueprint: CDC reconvergence",
     kind: "static_cert",
@@ -5125,7 +5125,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Per-bit sync ≠ vector-safe; Gray/handshake · Living Device.",
     reward: "CDC reconvergence crystallizes",
   },
-{
+  {
     id: "sf.mbist-patterns",
     title: "Blueprint: MBIST patterns",
     kind: "static_cert",
@@ -5149,7 +5149,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "MARCH R/W sequences; repair maps bad lines · Living Device.",
     reward: "MBIST patterns crystallize",
   },
-{
+  {
     id: "sf.boundary-scan",
     title: "Blueprint: boundary scan",
     kind: "static_cert",
@@ -5173,7 +5173,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "EXTEST drives/captures pins via TAP · Living Device.",
     reward: "Boundary scan crystallizes",
   },
-{
+  {
     id: "sf.ic3-pdr",
     title: "Blueprint: IC3/PDR",
     kind: "static_cert",
@@ -5197,7 +5197,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Frames + clause generalization; CEX or invariant · Living Device.",
     reward: "IC3/PDR crystallizes",
   },
-{
+  {
     id: "sf.cxl-mem",
     title: "Blueprint: CXL.mem",
     kind: "static_cert",
@@ -5221,7 +5221,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "HDM load/store; mode picks coherence owner · Living Device.",
     reward: "CXL.mem crystallizes",
   },
-{
+  {
     id: "sf.tlb-shootdown",
     title: "Blueprint: TLB shootdown",
     kind: "static_cert",
@@ -5245,7 +5245,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "PTE change → invalidate TLBs; ASID tags spaces · Living Device.",
     reward: "TLB shootdown crystallizes",
   },
-{
+  {
     id: "sf.lsq-store-fwd",
     title: "Blueprint: LSQ store forward",
     kind: "static_cert",
@@ -5269,7 +5269,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Younger load forwards from older matching store · Living Device.",
     reward: "LSQ store-forward crystallizes",
   },
-{
+  {
     id: "sf.iommu-translate",
     title: "Blueprint: IOMMU translate",
     kind: "static_cert",
@@ -5293,7 +5293,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Device IOVA→PA; blocks wild DMA · Living Device.",
     reward: "IOMMU translate crystallizes",
   },
-{
+  {
     id: "sf.tee-enclave",
     title: "Blueprint: TEE enclave",
     kind: "static_cert",
@@ -5317,7 +5317,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Measured + sealed; OS cannot read secrets · Living Device.",
     reward: "TEE enclave crystallizes",
   },
-{
+  {
     id: "sf.amba-chi",
     title: "Blueprint: AMBA CHI",
     kind: "static_cert",
@@ -5341,7 +5341,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Split channels + home node coherence · Living Device.",
     reward: "AMBA CHI crystallizes",
   },
-{
+  {
     id: "sf.microcode-seq",
     title: "Blueprint: microcode sequencer",
     kind: "static_cert",
@@ -5365,7 +5365,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Complex op → ordered uops; precise restart · Living Device.",
     reward: "Microcode sequencer crystallizes",
   },
-{
+  {
     id: "sf.chipkill-ecc",
     title: "Blueprint: chipkill ECC",
     kind: "static_cert",
@@ -5389,7 +5389,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Whole-device/symbol correct; tax on capacity · Living Device.",
     reward: "Chipkill ECC crystallizes",
   },
-{
+  {
     id: "sf.retention-ff",
     title: "Blueprint: retention flops",
     kind: "static_cert",
@@ -5413,7 +5413,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Keep state on live rail; clamp islands · Living Device.",
     reward: "Retention flops crystallize",
   },
-{
+  {
     id: "sf.mesi-protocol",
     title: "Blueprint: MESI protocol",
     kind: "static_cert",
@@ -5437,7 +5437,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "M exclusive write; S share; I miss · Living Device.",
     reward: "MESI protocol crystallizes",
   },
-{
+  {
     id: "sf.directory-coher",
     title: "Blueprint: directory coherence",
     kind: "static_cert",
@@ -5461,7 +5461,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Home tracks sharers; targeted messages · Living Device.",
     reward: "Directory coherence crystallizes",
   },
-{
+  {
     id: "sf.noc-qos",
     title: "Blueprint: NoC QoS",
     kind: "static_cert",
@@ -5485,7 +5485,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "VCs + classes; prevent starvation · Living Device.",
     reward: "NoC QoS crystallizes",
   },
-{
+  {
     id: "sf.tilelink-uh",
     title: "Blueprint: TileLink UH",
     kind: "static_cert",
@@ -5509,7 +5509,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "A request / D response; UH adds bursts/cached · Living Device.",
     reward: "TileLink UH crystallizes",
   },
-{
+  {
     id: "sf.serdes-eq",
     title: "Blueprint: SerDes equalization",
     kind: "static_cert",
@@ -5533,7 +5533,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "CTLE/DFE open the eye; adapt drift · Living Device.",
     reward: "SerDes EQ crystallizes",
   },
-{
+  {
     id: "sf.link-retry",
     title: "Blueprint: link retry buffer",
     kind: "static_cert",
@@ -5557,7 +5557,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Buffer until ACK; NAK replays flits · Living Device.",
     reward: "Link retry crystallizes",
   },
-{
+  {
     id: "sf.axi-stream",
     title: "Blueprint: AXI-Stream",
     kind: "static_cert",
@@ -5581,7 +5581,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "VALID/READY beats; TLAST ends packet · Living Device.",
     reward: "AXI-Stream crystallizes",
   },
-{
+  {
     id: "sf.dll-deskew",
     title: "Blueprint: DLL deskew",
     kind: "static_cert",
@@ -5605,7 +5605,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Delay-lock phase; lanes align independently · Living Device.",
     reward: "DLL deskew crystallizes",
   },
-{
+  {
     id: "sf.apb-bridge",
     title: "Blueprint: APB bridge",
     kind: "static_cert",
@@ -5629,7 +5629,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Setup then access; PREADY completes · Living Device.",
     reward: "APB bridge crystallizes",
   },
-{
+  {
     id: "sf.wishbone-classic",
     title: "Blueprint: Wishbone classic",
     kind: "static_cert",
@@ -5653,7 +5653,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "CYC+STB until ACK · Living Device.",
     reward: "Wishbone classic crystallizes",
   },
-{
+  {
     id: "sf.flash-ftl",
     title: "Blueprint: flash FTL",
     kind: "static_cert",
@@ -5677,7 +5677,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "LBA→page remap; GC after overwrite · Living Device.",
     reward: "Flash FTL crystallizes",
   },
-{
+  {
     id: "sf.rpmb-auth",
     title: "Blueprint: RPMB auth",
     kind: "static_cert",
@@ -5701,7 +5701,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Counter+MAC; blocks rollback · Living Device.",
     reward: "RPMB auth crystallizes",
   },
-{
+  {
     id: "sf.store-buffer",
     title: "Blueprint: store buffer",
     kind: "static_cert",
@@ -5725,7 +5725,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Retire into buffer; drain to cache; loads may forward · Living Device.",
     reward: "Store buffer crystallizes",
   },
-{
+  {
     id: "sf.fault-inject",
     title: "Blueprint: fault injection",
     kind: "static_cert",
@@ -5749,7 +5749,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Glitch skips checks; detect+redundancy raise cost · Living Device.",
     reward: "Fault injection crystallizes",
   },
-{
+  {
     id: "sf.ddr5-train",
     title: "Blueprint: DDR5 train",
     kind: "static_cert",
@@ -5773,7 +5773,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Train delays/Vref before traffic · Living Device.",
     reward: "DDR5 train crystallizes",
   },
-{
+  {
     id: "sf.ucie-retimer",
     title: "Blueprint: UCIe retimer",
     kind: "static_cert",
@@ -5797,7 +5797,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     hint: "Recover+retransmit extends reach · Living Device.",
     reward: "UCIe retimer crystallizes",
   },
-{
+  {
     id: "sf.t-ff",
     title: "T flip-flop",
     kind: "commission",
@@ -5819,18 +5819,18 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { T: "0", CLK: "0" }, out: { Q: "0" } },
-      { in: { T: "0", CLK: "1" }, out: { Q: "0" } },
-      { in: { T: "1", CLK: "0" }, out: { Q: "0" } },
-      { in: { T: "1", CLK: "1" }, out: { Q: "1" } },
-      { in: { T: "0", CLK: "0" }, out: { Q: "1" } },
-      { in: { T: "0", CLK: "1" }, out: { Q: "1" } },
-      { in: { T: "1", CLK: "0" }, out: { Q: "1" } },
-      { in: { T: "1", CLK: "1" }, out: { Q: "0" } },
+  { in: { T: "0", CLK: "1" }, out: { Q: "0" } },
+  { in: { T: "1", CLK: "0" }, out: { Q: "0" } },
+  { in: { T: "1", CLK: "1" }, out: { Q: "1" } },
+  { in: { T: "0", CLK: "0" }, out: { Q: "1" } },
+  { in: { T: "0", CLK: "1" }, out: { Q: "1" } },
+  { in: { T: "1", CLK: "0" }, out: { Q: "1" } },
+  { in: { T: "1", CLK: "1" }, out: { Q: "0" } },
     ],
     hint: "D = T XOR Q into a REGISTER on CLK · Living Device.",
     reward: "T flip-flop lights Living Device",
   },
-{
+  {
     id: "sf.d-latch",
     title: "Gated D latch",
     kind: "commission",
@@ -5852,15 +5852,15 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { D: "0", EN: "1" }, out: { Q: "0" } },
-      { in: { D: "1", EN: "1" }, out: { Q: "1" } },
-      { in: { D: "0", EN: "0" }, out: { Q: "1" } },
-      { in: { D: "1", EN: "0" }, out: { Q: "1" } },
-      { in: { D: "0", EN: "1" }, out: { Q: "0" } },
+  { in: { D: "1", EN: "1" }, out: { Q: "1" } },
+  { in: { D: "0", EN: "0" }, out: { Q: "1" } },
+  { in: { D: "1", EN: "0" }, out: { Q: "1" } },
+  { in: { D: "0", EN: "1" }, out: { Q: "0" } },
     ],
     hint: "While EN=1, Q tracks D; EN=0 freezes Q · Living Device.",
     reward: "D latch lights Living Device",
   },
-{
+  {
     id: "sf.parity3",
     title: "Odd parity tree",
     kind: "commission",
@@ -5882,15 +5882,15 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["P"],
     rows: [
       { in: { A: "0", B: "0", C: "0" }, out: { P: "0" } },
-      { in: { A: "1", B: "0", C: "0" }, out: { P: "1" } },
-      { in: { A: "1", B: "1", C: "0" }, out: { P: "0" } },
-      { in: { A: "1", B: "1", C: "1" }, out: { P: "1" } },
-      { in: { A: "0", B: "1", C: "1" }, out: { P: "0" } },
+  { in: { A: "1", B: "0", C: "0" }, out: { P: "1" } },
+  { in: { A: "1", B: "1", C: "0" }, out: { P: "0" } },
+  { in: { A: "1", B: "1", C: "1" }, out: { P: "1" } },
+  { in: { A: "0", B: "1", C: "1" }, out: { P: "0" } },
     ],
     hint: "XOR tree: P = A XOR B XOR C · Living Device.",
     reward: "Parity tree lights Living Device",
   },
-{
+  {
     id: "sf.majority3",
     title: "3-input majority",
     kind: "commission",
@@ -5912,16 +5912,16 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0", C: "0" }, out: { Y: "0" } },
-      { in: { A: "1", B: "0", C: "0" }, out: { Y: "0" } },
-      { in: { A: "1", B: "1", C: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0", C: "1" }, out: { Y: "1" } },
-      { in: { A: "0", B: "1", C: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1", C: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0", C: "0" }, out: { Y: "0" } },
+  { in: { A: "1", B: "1", C: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0", C: "1" }, out: { Y: "1" } },
+  { in: { A: "0", B: "1", C: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1", C: "1" }, out: { Y: "1" } },
     ],
     hint: "Y = (A∧B)∨(A∧C)∨(B∧C) · Living Device.",
     reward: "Majority vote lights Living Device",
   },
-{
+  {
     id: "sf.xor2",
     title: "Difference bit",
     kind: "commission",
@@ -5943,14 +5943,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "0" } },
-      { in: { A: "0", B: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1" }, out: { Y: "0" } },
     ],
     hint: "Place XOR; Y is 1 only when A≠B · Living Device.",
     reward: "XOR lights Living Device",
   },
-{
+  {
     id: "sf.nand2",
     title: "Universal NAND",
     kind: "commission",
@@ -5972,14 +5972,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "1" } },
-      { in: { A: "0", B: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1" }, out: { Y: "0" } },
     ],
     hint: "Place NAND; Y drops only when A=B=1 · Living Device.",
     reward: "NAND lights Living Device",
   },
-{
+  {
     id: "sf.nor2",
     title: "Universal NOR",
     kind: "commission",
@@ -6001,14 +6001,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "1" } },
-      { in: { A: "0", B: "1" }, out: { Y: "0" } },
-      { in: { A: "1", B: "0" }, out: { Y: "0" } },
-      { in: { A: "1", B: "1" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0" }, out: { Y: "0" } },
+  { in: { A: "1", B: "1" }, out: { Y: "0" } },
     ],
     hint: "Place NOR; Y is 1 only when A=B=0 · Living Device.",
     reward: "NOR lights Living Device",
   },
-{
+  {
     id: "sf.valid-stall",
     title: "Valid stall",
     kind: "commission",
@@ -6030,14 +6030,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { VALID: "0", READY: "0" }, out: { STALL: "0" } },
-      { in: { VALID: "0", READY: "1" }, out: { STALL: "0" } },
-      { in: { VALID: "1", READY: "1" }, out: { STALL: "0" } },
-      { in: { VALID: "1", READY: "0" }, out: { STALL: "1" } },
+  { in: { VALID: "0", READY: "1" }, out: { STALL: "0" } },
+  { in: { VALID: "1", READY: "1" }, out: { STALL: "0" } },
+  { in: { VALID: "1", READY: "0" }, out: { STALL: "1" } },
     ],
     hint: "AND VALID with NOT READY · Living Device.",
     reward: "Stall lamp lights Living Device",
   },
-{
+  {
     id: "sf.sel-oe-drive",
     title: "Select and OE drive",
     kind: "commission",
@@ -6059,14 +6059,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DRIVE"],
     rows: [
       { in: { SEL: "0", OE: "0" }, out: { DRIVE: "0" } },
-      { in: { SEL: "0", OE: "1" }, out: { DRIVE: "0" } },
-      { in: { SEL: "1", OE: "0" }, out: { DRIVE: "0" } },
-      { in: { SEL: "1", OE: "1" }, out: { DRIVE: "1" } },
+  { in: { SEL: "0", OE: "1" }, out: { DRIVE: "0" } },
+  { in: { SEL: "1", OE: "0" }, out: { DRIVE: "0" } },
+  { in: { SEL: "1", OE: "1" }, out: { DRIVE: "1" } },
     ],
     hint: "AND SEL with OE for DRIVE · Living Device.",
     reward: "Bus drive lamp lights Living Device",
   },
-{
+  {
     id: "sf.sipo2",
     title: "SIPO shift out",
     kind: "commission",
@@ -6088,14 +6088,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q1", "Q0"],
     rows: [
       { in: { DIN: "1", CLK: "0" }, out: { Q1: "0", Q0: "0" } },
-      { in: { DIN: "1", CLK: "1" }, out: { Q1: "1", Q0: "0" } },
-      { in: { DIN: "0", CLK: "0" }, out: { Q1: "1", Q0: "0" } },
-      { in: { DIN: "0", CLK: "1" }, out: { Q1: "0", Q0: "1" } },
+  { in: { DIN: "1", CLK: "1" }, out: { Q1: "1", Q0: "0" } },
+  { in: { DIN: "0", CLK: "0" }, out: { Q1: "1", Q0: "0" } },
+  { in: { DIN: "0", CLK: "1" }, out: { Q1: "0", Q0: "1" } },
     ],
     hint: "Two registers in series: DIN→Q1→Q0 on CLK · Living Device.",
     reward: "SIPO lights Living Device",
   },
-{
+  {
     id: "sf.piso2",
     title: "PISO shift in",
     kind: "commission",
@@ -6117,13 +6117,13 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SOUT"],
     rows: [
       { in: { A: "1", B: "0", LOAD: "1", CLK: "1" }, out: { SOUT: "1" } },
-      { in: { A: "1", B: "0", LOAD: "0", CLK: "0" }, out: { SOUT: "1" } },
-      { in: { A: "1", B: "0", LOAD: "0", CLK: "1" }, out: { SOUT: "0" } },
+  { in: { A: "1", B: "0", LOAD: "0", CLK: "0" }, out: { SOUT: "1" } },
+  { in: { A: "1", B: "0", LOAD: "0", CLK: "1" }, out: { SOUT: "0" } },
     ],
     hint: "LOAD captures A/B; then shift SOUT on CLK · Living Device.",
     reward: "PISO lights Living Device",
   },
-{
+  {
     id: "sf.demux12",
     title: "1:2 demux",
     kind: "commission",
@@ -6145,14 +6145,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y0", "Y1"],
     rows: [
       { in: { D: "1", S: "0" }, out: { Y0: "1", Y1: "0" } },
-      { in: { D: "1", S: "1" }, out: { Y0: "0", Y1: "1" } },
-      { in: { D: "0", S: "0" }, out: { Y0: "0", Y1: "0" } },
-      { in: { D: "0", S: "1" }, out: { Y0: "0", Y1: "0" } },
+  { in: { D: "1", S: "1" }, out: { Y0: "0", Y1: "1" } },
+  { in: { D: "0", S: "0" }, out: { Y0: "0", Y1: "0" } },
+  { in: { D: "0", S: "1" }, out: { Y0: "0", Y1: "0" } },
     ],
     hint: "Y0=D AND NOT S; Y1=D AND S · Living Device.",
     reward: "Demux lights Living Device",
   },
-{
+  {
     id: "sf.arbiter2",
     title: "2-way priority arbiter",
     kind: "commission",
@@ -6174,14 +6174,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["G0", "G1"],
     rows: [
       { in: { R0: "0", R1: "0" }, out: { G0: "0", G1: "0" } },
-      { in: { R0: "1", R1: "0" }, out: { G0: "1", G1: "0" } },
-      { in: { R0: "0", R1: "1" }, out: { G0: "0", G1: "1" } },
-      { in: { R0: "1", R1: "1" }, out: { G0: "1", G1: "0" } },
+  { in: { R0: "1", R1: "0" }, out: { G0: "1", G1: "0" } },
+  { in: { R0: "0", R1: "1" }, out: { G0: "0", G1: "1" } },
+  { in: { R0: "1", R1: "1" }, out: { G0: "1", G1: "0" } },
     ],
     hint: "G0=R0; G1=R1 AND NOT R0 · Living Device.",
     reward: "Arbiter lights Living Device",
   },
-{
+  {
     id: "sf.glitch-filter",
     title: "Two-sample glitch filter",
     kind: "commission",
@@ -6203,16 +6203,16 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", CLK: "0" }, out: { Y: "0" } },
-      { in: { A: "1", CLK: "1" }, out: { Y: "0" } },
-      { in: { A: "1", CLK: "0" }, out: { Y: "0" } },
-      { in: { A: "1", CLK: "1" }, out: { Y: "1" } },
-      { in: { A: "0", CLK: "0" }, out: { Y: "1" } },
-      { in: { A: "0", CLK: "1" }, out: { Y: "0" } },
+  { in: { A: "1", CLK: "1" }, out: { Y: "0" } },
+  { in: { A: "1", CLK: "0" }, out: { Y: "0" } },
+  { in: { A: "1", CLK: "1" }, out: { Y: "1" } },
+  { in: { A: "0", CLK: "0" }, out: { Y: "1" } },
+  { in: { A: "0", CLK: "1" }, out: { Y: "0" } },
     ],
     hint: "Two flops sample A; AND them for Y · Living Device.",
     reward: "Glitch filter lights Living Device",
   },
-{
+  {
     id: "sf.pc-inc",
     title: "PC plus one",
     kind: "commission",
@@ -6234,14 +6234,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["N0", "N1"],
     rows: [
       { in: { PC0: "0", PC1: "0" }, out: { N0: "1", N1: "0" } },
-      { in: { PC0: "1", PC1: "0" }, out: { N0: "0", N1: "1" } },
-      { in: { PC0: "0", PC1: "1" }, out: { N0: "1", N1: "1" } },
-      { in: { PC0: "1", PC1: "1" }, out: { N0: "0", N1: "0" } },
+  { in: { PC0: "1", PC1: "0" }, out: { N0: "0", N1: "1" } },
+  { in: { PC0: "0", PC1: "1" }, out: { N0: "1", N1: "1" } },
+  { in: { PC0: "1", PC1: "1" }, out: { N0: "0", N1: "0" } },
     ],
     hint: "N0 = NOT PC0; N1 = PC0 XOR PC1 · Living Device.",
     reward: "PC+1 lights Living Device",
   },
-{
+  {
     id: "sf.zero-detect",
     title: "ALU zero flag",
     kind: "commission",
@@ -6263,14 +6263,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Z"],
     rows: [
       { in: { B0: "0", B1: "0" }, out: { Z: "1" } },
-      { in: { B0: "1", B1: "0" }, out: { Z: "0" } },
-      { in: { B0: "0", B1: "1" }, out: { Z: "0" } },
-      { in: { B0: "1", B1: "1" }, out: { Z: "0" } },
+  { in: { B0: "1", B1: "0" }, out: { Z: "0" } },
+  { in: { B0: "0", B1: "1" }, out: { Z: "0" } },
+  { in: { B0: "1", B1: "1" }, out: { Z: "0" } },
     ],
     hint: "Z = NOT (B0 OR B1) · Living Device.",
     reward: "Zero flag lights Living Device",
   },
-{
+  {
     id: "sf.imm-mux",
     title: "Immediate srcB mux",
     kind: "commission",
@@ -6292,14 +6292,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["B"],
     rows: [
       { in: { REG: "0", IMM: "1", USEI: "0" }, out: { B: "0" } },
-      { in: { REG: "0", IMM: "1", USEI: "1" }, out: { B: "1" } },
-      { in: { REG: "1", IMM: "0", USEI: "0" }, out: { B: "1" } },
-      { in: { REG: "1", IMM: "0", USEI: "1" }, out: { B: "0" } },
+  { in: { REG: "0", IMM: "1", USEI: "1" }, out: { B: "1" } },
+  { in: { REG: "1", IMM: "0", USEI: "0" }, out: { B: "1" } },
+  { in: { REG: "1", IMM: "0", USEI: "1" }, out: { B: "0" } },
     ],
     hint: "2:1 mux: USEI picks IMM else REG · Living Device.",
     reward: "Imm mux lights Living Device",
   },
-{
+  {
     id: "sf.bin2gray",
     title: "Binary to Gray",
     kind: "commission",
@@ -6321,14 +6321,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["G1", "G0"],
     rows: [
       { in: { B1: "0", B0: "0" }, out: { G1: "0", G0: "0" } },
-      { in: { B1: "0", B0: "1" }, out: { G1: "0", G0: "1" } },
-      { in: { B1: "1", B0: "0" }, out: { G1: "1", G0: "1" } },
-      { in: { B1: "1", B0: "1" }, out: { G1: "1", G0: "0" } },
+  { in: { B1: "0", B0: "1" }, out: { G1: "0", G0: "1" } },
+  { in: { B1: "1", B0: "0" }, out: { G1: "1", G0: "1" } },
+  { in: { B1: "1", B0: "1" }, out: { G1: "1", G0: "0" } },
     ],
     hint: "G1=B1; G0=B1 XOR B0 · Living Device.",
     reward: "Bin→Gray lights Living Device",
   },
-{
+  {
     id: "sf.byte-we",
     title: "Byte write qualify",
     kind: "commission",
@@ -6350,14 +6350,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WEout"],
     rows: [
       { in: { WE: "0", SEL: "0" }, out: { WEout: "0" } },
-      { in: { WE: "0", SEL: "1" }, out: { WEout: "0" } },
-      { in: { WE: "1", SEL: "0" }, out: { WEout: "0" } },
-      { in: { WE: "1", SEL: "1" }, out: { WEout: "1" } },
+  { in: { WE: "0", SEL: "1" }, out: { WEout: "0" } },
+  { in: { WE: "1", SEL: "0" }, out: { WEout: "0" } },
+  { in: { WE: "1", SEL: "1" }, out: { WEout: "1" } },
     ],
     hint: "AND WE with SEL for the lane · Living Device.",
     reward: "Byte WE lights Living Device",
   },
-{
+  {
     id: "sf.aoi21",
     title: "AOI21 complex gate",
     kind: "commission",
@@ -6379,15 +6379,15 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0", C: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0", C: "0" }, out: { Y: "0" } },
-      { in: { A: "0", B: "1", C: "1" }, out: { Y: "0" } },
-      { in: { A: "0", B: "1", C: "0" }, out: { Y: "1" } },
-      { in: { A: "0", B: "0", C: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0", C: "0" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1", C: "1" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1", C: "0" }, out: { Y: "1" } },
+  { in: { A: "0", B: "0", C: "1" }, out: { Y: "1" } },
     ],
     hint: "Y low if A=1 or both B and C are 1 · Living Device.",
     reward: "AOI21 lights Living Device",
   },
-{
+  {
     id: "sf.cmos-nor",
     title: "CMOS NOR dual",
     kind: "commission",
@@ -6409,14 +6409,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "1" } },
-      { in: { A: "0", B: "1" }, out: { Y: "0" } },
-      { in: { A: "1", B: "0" }, out: { Y: "0" } },
-      { in: { A: "1", B: "1" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0" }, out: { Y: "0" } },
+  { in: { A: "1", B: "1" }, out: { Y: "0" } },
     ],
     hint: "Place NOR; Y is 1 only when A=B=0 · Living Device.",
     reward: "CMOS NOR lights Living Device",
   },
-{
+  {
     id: "sf.push-pull",
     title: "Push-pull buffer",
     kind: "commission",
@@ -6438,12 +6438,12 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0" }, out: { Y: "0" } },
-      { in: { A: "1" }, out: { Y: "1" } },
+  { in: { A: "1" }, out: { Y: "1" } },
     ],
     hint: "Two NOTs in series: Y follows A · Living Device.",
     reward: "Buffer lights Living Device",
   },
-{
+  {
     id: "sf.lfsr3",
     title: "3-bit LFSR",
     kind: "commission",
@@ -6465,14 +6465,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q2", "Q1", "Q0"],
     rows: [
       { in: { CLK: "0" }, out: { Q2: "0", Q1: "0", Q0: "1" } },
-      { in: { CLK: "1" }, out: { Q2: "0", Q1: "1", Q0: "1" } },
-      { in: { CLK: "0" }, out: { Q2: "0", Q1: "1", Q0: "1" } },
-      { in: { CLK: "1" }, out: { Q2: "1", Q1: "1", Q0: "0" } },
+  { in: { CLK: "1" }, out: { Q2: "0", Q1: "1", Q0: "1" } },
+  { in: { CLK: "0" }, out: { Q2: "0", Q1: "1", Q0: "1" } },
+  { in: { CLK: "1" }, out: { Q2: "1", Q1: "1", Q0: "0" } },
     ],
     hint: "DIN = Q1 XOR Q0 into a 3-bit shift on CLK · Living Device.",
     reward: "LFSR lights Living Device",
   },
-{
+  {
     id: "sf.slt-bit",
     title: "Set-less-than bit",
     kind: "commission",
@@ -6494,14 +6494,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LT"],
     rows: [
       { in: { A: "0", B: "0" }, out: { LT: "0" } },
-      { in: { A: "0", B: "1" }, out: { LT: "1" } },
-      { in: { A: "1", B: "0" }, out: { LT: "0" } },
-      { in: { A: "1", B: "1" }, out: { LT: "0" } },
+  { in: { A: "0", B: "1" }, out: { LT: "1" } },
+  { in: { A: "1", B: "0" }, out: { LT: "0" } },
+  { in: { A: "1", B: "1" }, out: { LT: "0" } },
     ],
     hint: "LT = (NOT A) AND B · Living Device.",
     reward: "SLT lights Living Device",
   },
-{
+  {
     id: "sf.cdc-pulse",
     title: "Pulse into other clock",
     kind: "commission",
@@ -6523,14 +6523,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["P_B"],
     rows: [
       { in: { P_A: "0", CLK_B: "0" }, out: { P_B: "0" } },
-      { in: { P_A: "1", CLK_B: "1" }, out: { P_B: "0" } },
-      { in: { P_A: "0", CLK_B: "0" }, out: { P_B: "0" } },
-      { in: { P_A: "0", CLK_B: "1" }, out: { P_B: "1" } },
+  { in: { P_A: "1", CLK_B: "1" }, out: { P_B: "0" } },
+  { in: { P_A: "0", CLK_B: "0" }, out: { P_B: "0" } },
+  { in: { P_A: "0", CLK_B: "1" }, out: { P_B: "1" } },
     ],
     hint: "Toggle on A pulse; sync into B; XOR for edge · Living Device.",
     reward: "CDC pulse lights Living Device",
   },
-{
+  {
     id: "sf.pwm2",
     title: "2-bit PWM slice",
     kind: "commission",
@@ -6552,13 +6552,13 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PWM"],
     rows: [
       { in: { D1: "1", D0: "0", CLK: "0" }, out: { PWM: "1" } },
-      { in: { D1: "0", D0: "0", CLK: "1" }, out: { PWM: "0" } },
-      { in: { D1: "1", D0: "1", CLK: "0" }, out: { PWM: "1" } },
+  { in: { D1: "0", D0: "0", CLK: "1" }, out: { PWM: "0" } },
+  { in: { D1: "1", D0: "1", CLK: "0" }, out: { PWM: "1" } },
     ],
     hint: "Count on CLK; PWM = count < {D1,D0} · Living Device.",
     reward: "PWM lights Living Device",
   },
-{
+  {
     id: "sf.od-and",
     title: "Open-drain wired-AND",
     kind: "commission",
@@ -6580,14 +6580,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "0" } },
-      { in: { A: "0", B: "1" }, out: { Y: "0" } },
-      { in: { A: "1", B: "0" }, out: { Y: "0" } },
-      { in: { A: "1", B: "1" }, out: { Y: "1" } },
+  { in: { A: "0", B: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0" }, out: { Y: "0" } },
+  { in: { A: "1", B: "1" }, out: { Y: "1" } },
     ],
     hint: "AND models pulled-up open-drain agreement · Living Device.",
     reward: "Open-drain AND lights Living Device",
   },
-{
+  {
     id: "sf.sign-ext",
     title: "Sign extend 1→2",
     kind: "commission",
@@ -6609,12 +6609,12 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["E1", "E0"],
     rows: [
       { in: { S: "0" }, out: { E1: "0", E0: "0" } },
-      { in: { S: "1" }, out: { E1: "1", E0: "1" } },
+  { in: { S: "1" }, out: { E1: "1", E0: "1" } },
     ],
     hint: "Wire S to both E1 and E0 · Living Device.",
     reward: "Sign-extend lights Living Device",
   },
-{
+  {
     id: "sf.rca2",
     title: "2-bit ripple adder",
     kind: "commission",
@@ -6636,13 +6636,13 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["S0", "S1", "Cout"],
     rows: [
       { in: { A0: "1", B0: "1", A1: "0", B1: "0" }, out: { S0: "0", S1: "1", Cout: "0" } },
-      { in: { A0: "1", B0: "1", A1: "1", B1: "0" }, out: { S0: "0", S1: "0", Cout: "1" } },
-      { in: { A0: "0", B0: "0", A1: "0", B1: "0" }, out: { S0: "0", S1: "0", Cout: "0" } },
+  { in: { A0: "1", B0: "1", A1: "1", B1: "0" }, out: { S0: "0", S1: "0", Cout: "1" } },
+  { in: { A0: "0", B0: "0", A1: "0", B1: "0" }, out: { S0: "0", S1: "0", Cout: "0" } },
     ],
     hint: "Two full-adders; wire Cout0 → Cin1 · Living Device.",
     reward: "RCA2 lights Living Device",
   },
-{
+  {
     id: "sf.rr-arb",
     title: "Round-robin arbiter",
     kind: "commission",
@@ -6664,13 +6664,13 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["G0", "G1"],
     rows: [
       { in: { R0: "1", R1: "1", CLK: "1" }, out: { G0: "1", G1: "0" } },
-      { in: { R0: "1", R1: "1", CLK: "0" }, out: { G0: "1", G1: "0" } },
-      { in: { R0: "1", R1: "1", CLK: "1" }, out: { G0: "0", G1: "1" } },
+  { in: { R0: "1", R1: "1", CLK: "0" }, out: { G0: "1", G1: "0" } },
+  { in: { R0: "1", R1: "1", CLK: "1" }, out: { G0: "0", G1: "1" } },
     ],
     hint: "Register last grant; flip preference when both request · Living Device.",
     reward: "RR arbiter lights Living Device",
   },
-{
+  {
     id: "sf.hazard-or",
     title: "Pipeline hazard OR",
     kind: "commission",
@@ -6692,14 +6692,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HZ"],
     rows: [
       { in: { RAW: "0", WAW: "0", WAR: "0" }, out: { HZ: "0" } },
-      { in: { RAW: "1", WAW: "0", WAR: "0" }, out: { HZ: "1" } },
-      { in: { RAW: "0", WAW: "1", WAR: "0" }, out: { HZ: "1" } },
-      { in: { RAW: "0", WAW: "0", WAR: "1" }, out: { HZ: "1" } },
+  { in: { RAW: "1", WAW: "0", WAR: "0" }, out: { HZ: "1" } },
+  { in: { RAW: "0", WAW: "1", WAR: "0" }, out: { HZ: "1" } },
+  { in: { RAW: "0", WAW: "0", WAR: "1" }, out: { HZ: "1" } },
     ],
     hint: "OR the three hazard flags into HZ · Living Device.",
     reward: "Hazard OR lights Living Device",
   },
-{
+  {
     id: "sf.edge-both",
     title: "Both-edge pulse",
     kind: "commission",
@@ -6721,14 +6721,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", CLK: "0" }, out: { Y: "0" } },
-      { in: { A: "1", CLK: "1" }, out: { Y: "1" } },
-      { in: { A: "1", CLK: "0" }, out: { Y: "0" } },
-      { in: { A: "0", CLK: "1" }, out: { Y: "1" } },
+  { in: { A: "1", CLK: "1" }, out: { Y: "1" } },
+  { in: { A: "1", CLK: "0" }, out: { Y: "0" } },
+  { in: { A: "0", CLK: "1" }, out: { Y: "1" } },
     ],
     hint: "Register A; Y = A XOR Qprev · Living Device.",
     reward: "Both-edge lights Living Device",
   },
-{
+  {
     id: "sf.moore-out",
     title: "Moore output decode",
     kind: "commission",
@@ -6750,14 +6750,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OUT"],
     rows: [
       { in: { S1: "0", S0: "0" }, out: { OUT: "0" } },
-      { in: { S1: "0", S0: "1" }, out: { OUT: "0" } },
-      { in: { S1: "1", S0: "0" }, out: { OUT: "1" } },
-      { in: { S1: "1", S0: "1" }, out: { OUT: "0" } },
+  { in: { S1: "0", S0: "1" }, out: { OUT: "0" } },
+  { in: { S1: "1", S0: "0" }, out: { OUT: "1" } },
+  { in: { S1: "1", S0: "1" }, out: { OUT: "0" } },
     ],
     hint: "OUT = S1 AND NOT S0 · Living Device.",
     reward: "Moore decode lights Living Device",
   },
-{
+  {
     id: "sf.xnor2",
     title: "Equality bit",
     kind: "commission",
@@ -6779,14 +6779,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "1" } },
-      { in: { A: "0", B: "1" }, out: { Y: "0" } },
-      { in: { A: "1", B: "0" }, out: { Y: "0" } },
-      { in: { A: "1", B: "1" }, out: { Y: "1" } },
+  { in: { A: "0", B: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0" }, out: { Y: "0" } },
+  { in: { A: "1", B: "1" }, out: { Y: "1" } },
     ],
     hint: "Place XNOR; Y is 1 when A=B · Living Device.",
     reward: "XNOR lights Living Device",
   },
-{
+  {
     id: "sf.parity-even",
     title: "Even parity tree",
     kind: "commission",
@@ -6808,14 +6808,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["P"],
     rows: [
       { in: { A: "0", B: "0", C: "0" }, out: { P: "1" } },
-      { in: { A: "1", B: "0", C: "0" }, out: { P: "0" } },
-      { in: { A: "1", B: "1", C: "0" }, out: { P: "1" } },
-      { in: { A: "1", B: "1", C: "1" }, out: { P: "0" } },
+  { in: { A: "1", B: "0", C: "0" }, out: { P: "0" } },
+  { in: { A: "1", B: "1", C: "0" }, out: { P: "1" } },
+  { in: { A: "1", B: "1", C: "1" }, out: { P: "0" } },
     ],
     hint: "Odd-parity XOR tree, then invert · Living Device.",
     reward: "Even parity lights Living Device",
   },
-{
+  {
     id: "sf.mealy-out",
     title: "Mealy output gate",
     kind: "commission",
@@ -6837,14 +6837,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Z"],
     rows: [
       { in: { S: "0", X: "0" }, out: { Z: "0" } },
-      { in: { S: "0", X: "1" }, out: { Z: "0" } },
-      { in: { S: "1", X: "0" }, out: { Z: "0" } },
-      { in: { S: "1", X: "1" }, out: { Z: "1" } },
+  { in: { S: "0", X: "1" }, out: { Z: "0" } },
+  { in: { S: "1", X: "0" }, out: { Z: "0" } },
+  { in: { S: "1", X: "1" }, out: { Z: "1" } },
     ],
     hint: "Z = S AND X · Living Device.",
     reward: "Mealy out lights Living Device",
   },
-{
+  {
     id: "sf.onehot-ok",
     title: "One-hot legality",
     kind: "commission",
@@ -6866,15 +6866,15 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { A: "1", B: "0", C: "0" }, out: { OK: "1" } },
-      { in: { A: "0", B: "1", C: "0" }, out: { OK: "1" } },
-      { in: { A: "0", B: "0", C: "1" }, out: { OK: "1" } },
-      { in: { A: "1", B: "1", C: "0" }, out: { OK: "0" } },
-      { in: { A: "0", B: "0", C: "0" }, out: { OK: "0" } },
+  { in: { A: "0", B: "1", C: "0" }, out: { OK: "1" } },
+  { in: { A: "0", B: "0", C: "1" }, out: { OK: "1" } },
+  { in: { A: "1", B: "1", C: "0" }, out: { OK: "0" } },
+  { in: { A: "0", B: "0", C: "0" }, out: { OK: "0" } },
     ],
     hint: "Exactly-one: (A⊕B⊕C) ∧ ¬(A∧B∨B∧C∨A∧C) style · Living Device.",
     reward: "One-hot OK lights Living Device",
   },
-{
+  {
     id: "sf.gray-inc",
     title: "Gray code +1",
     kind: "commission",
@@ -6896,14 +6896,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["N1", "N0"],
     rows: [
       { in: { G1: "0", G0: "0" }, out: { N1: "0", N0: "1" } },
-      { in: { G1: "0", G0: "1" }, out: { N1: "1", N0: "1" } },
-      { in: { G1: "1", G0: "1" }, out: { N1: "1", N0: "0" } },
-      { in: { G1: "1", G0: "0" }, out: { N1: "0", N0: "0" } },
+  { in: { G1: "0", G0: "1" }, out: { N1: "1", N0: "1" } },
+  { in: { G1: "1", G0: "1" }, out: { N1: "1", N0: "0" } },
+  { in: { G1: "1", G0: "0" }, out: { N1: "0", N0: "0" } },
     ],
     hint: "Gray cycle 00→01→11→10→00 · Living Device.",
     reward: "Gray +1 lights Living Device",
   },
-{
+  {
     id: "sf.byp-mux",
     title: "Forwarding bypass mux",
     kind: "commission",
@@ -6925,14 +6925,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { RF: "0", EX: "1", FWD: "0" }, out: { Y: "0" } },
-      { in: { RF: "0", EX: "1", FWD: "1" }, out: { Y: "1" } },
-      { in: { RF: "1", EX: "0", FWD: "0" }, out: { Y: "1" } },
-      { in: { RF: "1", EX: "0", FWD: "1" }, out: { Y: "0" } },
+  { in: { RF: "0", EX: "1", FWD: "1" }, out: { Y: "1" } },
+  { in: { RF: "1", EX: "0", FWD: "0" }, out: { Y: "1" } },
+  { in: { RF: "1", EX: "0", FWD: "1" }, out: { Y: "0" } },
     ],
     hint: "2:1 mux: FWD picks EX else RF · Living Device.",
     reward: "Bypass mux lights Living Device",
   },
-{
+  {
     id: "sf.gp-bit",
     title: "CLA generate/propagate",
     kind: "commission",
@@ -6954,14 +6954,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["G", "P"],
     rows: [
       { in: { A: "0", B: "0" }, out: { G: "0", P: "0" } },
-      { in: { A: "0", B: "1" }, out: { G: "0", P: "1" } },
-      { in: { A: "1", B: "0" }, out: { G: "0", P: "1" } },
-      { in: { A: "1", B: "1" }, out: { G: "1", P: "0" } },
+  { in: { A: "0", B: "1" }, out: { G: "0", P: "1" } },
+  { in: { A: "1", B: "0" }, out: { G: "0", P: "1" } },
+  { in: { A: "1", B: "1" }, out: { G: "1", P: "0" } },
     ],
     hint: "G = A AND B; P = A XOR B · Living Device.",
     reward: "G/P lights Living Device",
   },
-{
+  {
     id: "sf.tag-valid",
     title: "Valid qualifies tag hit",
     kind: "commission",
@@ -6983,14 +6983,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { EQ: "1", V: "0" }, out: { HIT: "0" } },
-      { in: { EQ: "1", V: "1" }, out: { HIT: "1" } },
-      { in: { EQ: "0", V: "1" }, out: { HIT: "0" } },
-      { in: { EQ: "0", V: "0" }, out: { HIT: "0" } },
+  { in: { EQ: "1", V: "1" }, out: { HIT: "1" } },
+  { in: { EQ: "0", V: "1" }, out: { HIT: "0" } },
+  { in: { EQ: "0", V: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = EQ AND V · Living Device.",
     reward: "Tag+valid lights Living Device",
   },
-{
+  {
     id: "sf.dirty-bit",
     title: "Cache dirty bit",
     kind: "commission",
@@ -7012,14 +7012,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["D"],
     rows: [
       { in: { WE: "0", HIT: "1", CLK: "1" }, out: { D: "0" } },
-      { in: { WE: "1", HIT: "1", CLK: "1" }, out: { D: "1" } },
-      { in: { WE: "0", HIT: "0", CLK: "0" }, out: { D: "1" } },
-      { in: { WE: "1", HIT: "0", CLK: "1" }, out: { D: "1" } },
+  { in: { WE: "1", HIT: "1", CLK: "1" }, out: { D: "1" } },
+  { in: { WE: "0", HIT: "0", CLK: "0" }, out: { D: "1" } },
+  { in: { WE: "1", HIT: "0", CLK: "1" }, out: { D: "1" } },
     ],
     hint: "Register sets when WE AND HIT · Living Device.",
     reward: "Dirty bit lights Living Device",
   },
-{
+  {
     id: "sf.wbuf-fire",
     title: "Write-buffer full stall",
     kind: "commission",
@@ -7041,14 +7041,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { FULL: "0", ST: "1" }, out: { STALL: "0" } },
-      { in: { FULL: "1", ST: "1" }, out: { STALL: "1" } },
-      { in: { FULL: "1", ST: "0" }, out: { STALL: "0" } },
-      { in: { FULL: "0", ST: "0" }, out: { STALL: "0" } },
+  { in: { FULL: "1", ST: "1" }, out: { STALL: "1" } },
+  { in: { FULL: "1", ST: "0" }, out: { STALL: "0" } },
+  { in: { FULL: "0", ST: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = FULL AND ST · Living Device.",
     reward: "WBuf stall lights Living Device",
   },
-{
+  {
     id: "sf.stack-ptr",
     title: "Stack pointer step",
     kind: "commission",
@@ -7070,13 +7070,13 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["N0", "N1"],
     rows: [
       { in: { SP0: "0", SP1: "0", PUSH: "0" }, out: { N0: "1", N1: "0" } },
-      { in: { SP0: "0", SP1: "0", PUSH: "1" }, out: { N0: "1", N1: "1" } },
-      { in: { SP0: "1", SP1: "0", PUSH: "0" }, out: { N0: "0", N1: "1" } },
+  { in: { SP0: "0", SP1: "0", PUSH: "1" }, out: { N0: "1", N1: "1" } },
+  { in: { SP0: "1", SP1: "0", PUSH: "0" }, out: { N0: "0", N1: "1" } },
     ],
     hint: "Mux between +1 and -1 of SP by PUSH · Living Device.",
     reward: "Stack ptr lights Living Device",
   },
-{
+  {
     id: "sf.branch-eq",
     title: "BEQ take gate",
     kind: "commission",
@@ -7098,14 +7098,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAKE"],
     rows: [
       { in: { EQ: "1", BEQ: "0" }, out: { TAKE: "0" } },
-      { in: { EQ: "1", BEQ: "1" }, out: { TAKE: "1" } },
-      { in: { EQ: "0", BEQ: "1" }, out: { TAKE: "0" } },
-      { in: { EQ: "0", BEQ: "0" }, out: { TAKE: "0" } },
+  { in: { EQ: "1", BEQ: "1" }, out: { TAKE: "1" } },
+  { in: { EQ: "0", BEQ: "1" }, out: { TAKE: "0" } },
+  { in: { EQ: "0", BEQ: "0" }, out: { TAKE: "0" } },
     ],
     hint: "TAKE = EQ AND BEQ · Living Device.",
     reward: "BEQ take lights Living Device",
   },
-{
+  {
     id: "sf.mux41",
     title: "4:1 mux tree",
     kind: "commission",
@@ -7127,14 +7127,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { D0: "1", D1: "0", D2: "0", D3: "0", S1: "0", S0: "0" }, out: { Y: "1" } },
-      { in: { D0: "0", D1: "1", D2: "0", D3: "0", S1: "0", S0: "1" }, out: { Y: "1" } },
-      { in: { D0: "0", D1: "0", D2: "1", D3: "0", S1: "1", S0: "0" }, out: { Y: "1" } },
-      { in: { D0: "0", D1: "0", D2: "0", D3: "1", S1: "1", S0: "1" }, out: { Y: "1" } },
+  { in: { D0: "0", D1: "1", D2: "0", D3: "0", S1: "0", S0: "1" }, out: { Y: "1" } },
+  { in: { D0: "0", D1: "0", D2: "1", D3: "0", S1: "1", S0: "0" }, out: { Y: "1" } },
+  { in: { D0: "0", D1: "0", D2: "0", D3: "1", S1: "1", S0: "1" }, out: { Y: "1" } },
     ],
     hint: "Two levels of 2:1 muxes on S0 then S1 · Living Device.",
     reward: "MUX4 lights Living Device",
   },
-{
+  {
     id: "sf.nand3",
     title: "3-input NAND",
     kind: "commission",
@@ -7156,14 +7156,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "1", B: "1", C: "1" }, out: { Y: "0" } },
-      { in: { A: "1", B: "1", C: "0" }, out: { Y: "1" } },
-      { in: { A: "0", B: "1", C: "1" }, out: { Y: "1" } },
-      { in: { A: "0", B: "0", C: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1", C: "0" }, out: { Y: "1" } },
+  { in: { A: "0", B: "1", C: "1" }, out: { Y: "1" } },
+  { in: { A: "0", B: "0", C: "0" }, out: { Y: "1" } },
     ],
     hint: "Y low only when A=B=C=1 · Living Device.",
     reward: "NAND3 lights Living Device",
   },
-{
+  {
     id: "sf.comp2",
     title: "1-bit comparator",
     kind: "commission",
@@ -7185,14 +7185,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GT", "EQ"],
     rows: [
       { in: { A: "0", B: "0" }, out: { GT: "0", EQ: "1" } },
-      { in: { A: "1", B: "0" }, out: { GT: "1", EQ: "0" } },
-      { in: { A: "0", B: "1" }, out: { GT: "0", EQ: "0" } },
-      { in: { A: "1", B: "1" }, out: { GT: "0", EQ: "1" } },
+  { in: { A: "1", B: "0" }, out: { GT: "1", EQ: "0" } },
+  { in: { A: "0", B: "1" }, out: { GT: "0", EQ: "0" } },
+  { in: { A: "1", B: "1" }, out: { GT: "0", EQ: "1" } },
     ],
     hint: "EQ is XNOR; GT is A AND NOT B · Living Device.",
     reward: "Comparator lights Living Device",
   },
-{
+  {
     id: "sf.nor3",
     title: "3-input NOR",
     kind: "commission",
@@ -7214,14 +7214,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0", C: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0", C: "0" }, out: { Y: "0" } },
-      { in: { A: "0", B: "1", C: "1" }, out: { Y: "0" } },
-      { in: { A: "1", B: "1", C: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0", C: "0" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1", C: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "1", C: "1" }, out: { Y: "0" } },
     ],
     hint: "Y high only when A=B=C=0 · Living Device.",
     reward: "NOR3 lights Living Device",
   },
-{
+  {
     id: "sf.pop2",
     title: "2-bit popcount",
     kind: "commission",
@@ -7243,14 +7243,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["S0", "S1"],
     rows: [
       { in: { A: "0", B: "0" }, out: { S0: "0", S1: "0" } },
-      { in: { A: "1", B: "0" }, out: { S0: "1", S1: "0" } },
-      { in: { A: "0", B: "1" }, out: { S0: "1", S1: "0" } },
-      { in: { A: "1", B: "1" }, out: { S0: "0", S1: "1" } },
+  { in: { A: "1", B: "0" }, out: { S0: "1", S1: "0" } },
+  { in: { A: "0", B: "1" }, out: { S0: "1", S1: "0" } },
+  { in: { A: "1", B: "1" }, out: { S0: "0", S1: "1" } },
     ],
     hint: "Half-adder: XOR + AND · Living Device.",
     reward: "Popcount lights Living Device",
   },
-{
+  {
     id: "sf.skid",
     title: "Skid buffer ready",
     kind: "commission",
@@ -7272,14 +7272,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["R_I", "V_O"],
     rows: [
       { in: { V_I: "1", R_O: "0", FULL: "0" }, out: { R_I: "1", V_O: "1" } },
-      { in: { V_I: "1", R_O: "0", FULL: "1" }, out: { R_I: "0", V_O: "1" } },
-      { in: { V_I: "0", R_O: "1", FULL: "0" }, out: { R_I: "1", V_O: "0" } },
-      { in: { V_I: "0", R_O: "1", FULL: "1" }, out: { R_I: "0", V_O: "1" } },
+  { in: { V_I: "1", R_O: "0", FULL: "1" }, out: { R_I: "0", V_O: "1" } },
+  { in: { V_I: "0", R_O: "1", FULL: "0" }, out: { R_I: "1", V_O: "0" } },
+  { in: { V_I: "0", R_O: "1", FULL: "1" }, out: { R_I: "0", V_O: "1" } },
     ],
     hint: "R_I = NOT FULL; V_O = FULL OR V_I · Living Device.",
     reward: "Skid buffer lights Living Device",
   },
-{
+  {
     id: "sf.credit",
     title: "Credit-based go",
     kind: "commission",
@@ -7301,14 +7301,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { NZ: "1", REQ: "1" }, out: { GO: "1" } },
-      { in: { NZ: "0", REQ: "1" }, out: { GO: "0" } },
-      { in: { NZ: "1", REQ: "0" }, out: { GO: "0" } },
-      { in: { NZ: "0", REQ: "0" }, out: { GO: "0" } },
+  { in: { NZ: "0", REQ: "1" }, out: { GO: "0" } },
+  { in: { NZ: "1", REQ: "0" }, out: { GO: "0" } },
+  { in: { NZ: "0", REQ: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = NZ AND REQ · Living Device.",
     reward: "Credit go lights Living Device",
   },
-{
+  {
     id: "sf.gray-sync",
     title: "Gray pointer sync",
     kind: "commission",
@@ -7330,14 +7330,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["S0", "S1"],
     rows: [
       { in: { G0: "0", G1: "0", CLK: "1" }, out: { S0: "0", S1: "0" } },
-      { in: { G0: "1", G1: "0", CLK: "1" }, out: { S0: "1", S1: "0" } },
-      { in: { G0: "1", G1: "1", CLK: "1" }, out: { S0: "1", S1: "1" } },
-      { in: { G0: "0", G1: "1", CLK: "0" }, out: { S0: "1", S1: "1" } },
+  { in: { G0: "1", G1: "0", CLK: "1" }, out: { S0: "1", S1: "0" } },
+  { in: { G0: "1", G1: "1", CLK: "1" }, out: { S0: "1", S1: "1" } },
+  { in: { G0: "0", G1: "1", CLK: "0" }, out: { S0: "1", S1: "1" } },
     ],
     hint: "Two registers sample G0/G1 · Living Device.",
     reward: "Gray sync lights Living Device",
   },
-{
+  {
     id: "sf.prio3",
     title: "3-way priority arbiter",
     kind: "commission",
@@ -7359,14 +7359,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["G0", "G1", "G2"],
     rows: [
       { in: { R0: "1", R1: "1", R2: "1" }, out: { G0: "1", G1: "0", G2: "0" } },
-      { in: { R0: "0", R1: "1", R2: "1" }, out: { G0: "0", G1: "1", G2: "0" } },
-      { in: { R0: "0", R1: "0", R2: "1" }, out: { G0: "0", G1: "0", G2: "1" } },
-      { in: { R0: "0", R1: "0", R2: "0" }, out: { G0: "0", G1: "0", G2: "0" } },
+  { in: { R0: "0", R1: "1", R2: "1" }, out: { G0: "0", G1: "1", G2: "0" } },
+  { in: { R0: "0", R1: "0", R2: "1" }, out: { G0: "0", G1: "0", G2: "1" } },
+  { in: { R0: "0", R1: "0", R2: "0" }, out: { G0: "0", G1: "0", G2: "0" } },
     ],
     hint: "Mask lower priority with NOT of higher requests · Living Device.",
     reward: "Prio3 lights Living Device",
   },
-{
+  {
     id: "sf.store-fwd",
     title: "Store-buffer forward",
     kind: "commission",
@@ -7388,14 +7388,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FWD"],
     rows: [
       { in: { ST_V: "1", TAG_EQ: "1" }, out: { FWD: "1" } },
-      { in: { ST_V: "1", TAG_EQ: "0" }, out: { FWD: "0" } },
-      { in: { ST_V: "0", TAG_EQ: "1" }, out: { FWD: "0" } },
-      { in: { ST_V: "0", TAG_EQ: "0" }, out: { FWD: "0" } },
+  { in: { ST_V: "1", TAG_EQ: "0" }, out: { FWD: "0" } },
+  { in: { ST_V: "0", TAG_EQ: "1" }, out: { FWD: "0" } },
+  { in: { ST_V: "0", TAG_EQ: "0" }, out: { FWD: "0" } },
     ],
     hint: "FWD = ST_V AND TAG_EQ · Living Device.",
     reward: "Store-forward lights Living Device",
   },
-{
+  {
     id: "sf.fifo-flag",
     title: "FIFO empty/full",
     kind: "commission",
@@ -7417,14 +7417,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EMPTY", "FULL"],
     rows: [
       { in: { WR: "0", RD: "0", CNT0: "0" }, out: { EMPTY: "1", FULL: "0" } },
-      { in: { WR: "1", RD: "0", CNT0: "1" }, out: { EMPTY: "0", FULL: "1" } },
-      { in: { WR: "0", RD: "1", CNT0: "0" }, out: { EMPTY: "1", FULL: "0" } },
-      { in: { WR: "1", RD: "1", CNT0: "1" }, out: { EMPTY: "0", FULL: "1" } },
+  { in: { WR: "1", RD: "0", CNT0: "1" }, out: { EMPTY: "0", FULL: "1" } },
+  { in: { WR: "0", RD: "1", CNT0: "0" }, out: { EMPTY: "1", FULL: "0" } },
+  { in: { WR: "1", RD: "1", CNT0: "1" }, out: { EMPTY: "0", FULL: "1" } },
     ],
     hint: "EMPTY = NOT CNT0; FULL = CNT0 · Living Device.",
     reward: "FIFO flags light Living Device",
   },
-{
+  {
     id: "sf.jal-link",
     title: "JAL link address",
     kind: "commission",
@@ -7446,14 +7446,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["L0", "L1"],
     rows: [
       { in: { PC0: "0", PC1: "0", JAL: "1" }, out: { L0: "1", L1: "0" } },
-      { in: { PC0: "1", PC1: "0", JAL: "1" }, out: { L0: "0", L1: "1" } },
-      { in: { PC0: "0", PC1: "0", JAL: "0" }, out: { L0: "0", L1: "0" } },
-      { in: { PC0: "1", PC1: "1", JAL: "0" }, out: { L0: "0", L1: "0" } },
+  { in: { PC0: "1", PC1: "0", JAL: "1" }, out: { L0: "0", L1: "1" } },
+  { in: { PC0: "0", PC1: "0", JAL: "0" }, out: { L0: "0", L1: "0" } },
+  { in: { PC0: "1", PC1: "1", JAL: "0" }, out: { L0: "0", L1: "0" } },
     ],
     hint: "Mux PC+1 vs 0 with JAL · Living Device.",
     reward: "JAL link lights Living Device",
   },
-{
+  {
     id: "sf.rotate2",
     title: "2-bit rotate left",
     kind: "commission",
@@ -7475,14 +7475,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y0", "Y1"],
     rows: [
       { in: { A0: "1", A1: "0", R: "0" }, out: { Y0: "1", Y1: "0" } },
-      { in: { A0: "1", A1: "0", R: "1" }, out: { Y0: "0", Y1: "1" } },
-      { in: { A0: "0", A1: "1", R: "1" }, out: { Y0: "1", Y1: "0" } },
-      { in: { A0: "1", A1: "1", R: "0" }, out: { Y0: "1", Y1: "1" } },
+  { in: { A0: "1", A1: "0", R: "1" }, out: { Y0: "0", Y1: "1" } },
+  { in: { A0: "0", A1: "1", R: "1" }, out: { Y0: "1", Y1: "0" } },
+  { in: { A0: "1", A1: "1", R: "0" }, out: { Y0: "1", Y1: "1" } },
     ],
     hint: "Mux between pass-through and swapped bits · Living Device.",
     reward: "Rotate lights Living Device",
   },
-{
+  {
     id: "sf.mesi-m",
     title: "MESI enter Modified",
     kind: "commission",
@@ -7504,14 +7504,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["M"],
     rows: [
       { in: { E: "1", W: "1" }, out: { M: "1" } },
-      { in: { E: "1", W: "0" }, out: { M: "0" } },
-      { in: { E: "0", W: "1" }, out: { M: "0" } },
-      { in: { E: "0", W: "0" }, out: { M: "0" } },
+  { in: { E: "1", W: "0" }, out: { M: "0" } },
+  { in: { E: "0", W: "1" }, out: { M: "0" } },
+  { in: { E: "0", W: "0" }, out: { M: "0" } },
     ],
     hint: "M = E AND W · Living Device.",
     reward: "MESI M lights Living Device",
   },
-{
+  {
     id: "sf.cla-cout",
     title: "CLA carry out",
     kind: "commission",
@@ -7533,14 +7533,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Cout"],
     rows: [
       { in: { G: "1", P: "0", Cin: "0" }, out: { Cout: "1" } },
-      { in: { G: "0", P: "1", Cin: "1" }, out: { Cout: "1" } },
-      { in: { G: "0", P: "1", Cin: "0" }, out: { Cout: "0" } },
-      { in: { G: "0", P: "0", Cin: "1" }, out: { Cout: "0" } },
+  { in: { G: "0", P: "1", Cin: "1" }, out: { Cout: "1" } },
+  { in: { G: "0", P: "1", Cin: "0" }, out: { Cout: "0" } },
+  { in: { G: "0", P: "0", Cin: "1" }, out: { Cout: "0" } },
     ],
     hint: "Cout = G OR (P AND Cin) · Living Device.",
     reward: "CLA Cout lights Living Device",
   },
-{
+  {
     id: "sf.rob-ready",
     title: "Scoreboard issue gate",
     kind: "commission",
@@ -7562,14 +7562,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ISSUE"],
     rows: [
       { in: { BUSY: "0", SRC_RDY: "1" }, out: { ISSUE: "1" } },
-      { in: { BUSY: "1", SRC_RDY: "1" }, out: { ISSUE: "0" } },
-      { in: { BUSY: "0", SRC_RDY: "0" }, out: { ISSUE: "0" } },
-      { in: { BUSY: "1", SRC_RDY: "0" }, out: { ISSUE: "0" } },
+  { in: { BUSY: "1", SRC_RDY: "1" }, out: { ISSUE: "0" } },
+  { in: { BUSY: "0", SRC_RDY: "0" }, out: { ISSUE: "0" } },
+  { in: { BUSY: "1", SRC_RDY: "0" }, out: { ISSUE: "0" } },
     ],
     hint: "ISSUE = SRC_RDY AND NOT BUSY · Living Device.",
     reward: "Issue gate lights Living Device",
   },
-{
+  {
     id: "sf.tri-read",
     title: "Tri-state bus read",
     kind: "commission",
@@ -7591,14 +7591,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y", "DRV"],
     rows: [
       { in: { D: "1", OE: "1" }, out: { Y: "1", DRV: "1" } },
-      { in: { D: "0", OE: "1" }, out: { Y: "0", DRV: "1" } },
-      { in: { D: "1", OE: "0" }, out: { Y: "0", DRV: "0" } },
-      { in: { D: "0", OE: "0" }, out: { Y: "0", DRV: "0" } },
+  { in: { D: "0", OE: "1" }, out: { Y: "0", DRV: "1" } },
+  { in: { D: "1", OE: "0" }, out: { Y: "0", DRV: "0" } },
+  { in: { D: "0", OE: "0" }, out: { Y: "0", DRV: "0" } },
     ],
     hint: "DRV = OE; Y = D AND OE · Living Device.",
     reward: "Tri-state read lights Living Device",
   },
-{
+  {
     id: "sf.maj3",
     title: "3-input majority",
     kind: "commission",
@@ -7620,14 +7620,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "1", B: "1", C: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0", C: "0" }, out: { Y: "0" } },
-      { in: { A: "1", B: "1", C: "1" }, out: { Y: "1" } },
-      { in: { A: "0", B: "0", C: "0" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0", C: "0" }, out: { Y: "0" } },
+  { in: { A: "1", B: "1", C: "1" }, out: { Y: "1" } },
+  { in: { A: "0", B: "0", C: "0" }, out: { Y: "0" } },
     ],
     hint: "OR of pairwise ANDs · Living Device.",
     reward: "Majority lights Living Device",
   },
-{
+  {
     id: "sf.wired-or",
     title: "Wired-OR net",
     kind: "commission",
@@ -7649,14 +7649,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0" }, out: { Y: "0" } },
-      { in: { A: "1", B: "0" }, out: { Y: "1" } },
-      { in: { A: "0", B: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0" }, out: { Y: "1" } },
+  { in: { A: "0", B: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1" }, out: { Y: "1" } },
     ],
     hint: "Y = A OR B · Living Device.",
     reward: "Wired-OR lights Living Device",
   },
-{
+  {
     id: "sf.debounce2",
     title: "Two-sample debounce",
     kind: "commission",
@@ -7678,14 +7678,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", CLK: "1" }, out: { Y: "0" } },
-      { in: { A: "1", CLK: "1" }, out: { Y: "0" } },
-      { in: { A: "1", CLK: "0" }, out: { Y: "0" } },
-      { in: { A: "1", CLK: "1" }, out: { Y: "1" } },
+  { in: { A: "1", CLK: "1" }, out: { Y: "0" } },
+  { in: { A: "1", CLK: "0" }, out: { Y: "0" } },
+  { in: { A: "1", CLK: "1" }, out: { Y: "1" } },
     ],
     hint: "AND two successive samples of A · Living Device.",
     reward: "Debounce lights Living Device",
   },
-{
+  {
     id: "sf.jk-tog",
     title: "JK toggle mode",
     kind: "commission",
@@ -7707,14 +7707,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { J: "0", K: "0", CLK: "1" }, out: { Q: "0" } },
-      { in: { J: "1", K: "0", CLK: "1" }, out: { Q: "1" } },
-      { in: { J: "1", K: "1", CLK: "1" }, out: { Q: "0" } },
-      { in: { J: "0", K: "1", CLK: "1" }, out: { Q: "0" } },
+  { in: { J: "1", K: "0", CLK: "1" }, out: { Q: "1" } },
+  { in: { J: "1", K: "1", CLK: "1" }, out: { Q: "0" } },
+  { in: { J: "0", K: "1", CLK: "1" }, out: { Q: "0" } },
     ],
     hint: "J=K=1 toggles; build with XOR into D · Living Device.",
     reward: "JK toggle lights Living Device",
   },
-{
+  {
     id: "sf.sr-hold",
     title: "SR latch hold",
     kind: "commission",
@@ -7736,14 +7736,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q", "Qn"],
     rows: [
       { in: { S: "1", R: "0" }, out: { Q: "1", Qn: "0" } },
-      { in: { S: "0", R: "1" }, out: { Q: "0", Qn: "1" } },
-      { in: { S: "0", R: "0" }, out: { Q: "1", Qn: "0" } },
-      { in: { S: "0", R: "0" }, out: { Q: "1", Qn: "0" } },
+  { in: { S: "0", R: "1" }, out: { Q: "0", Qn: "1" } },
+  { in: { S: "0", R: "0" }, out: { Q: "1", Qn: "0" } },
+  { in: { S: "0", R: "0" }, out: { Q: "1", Qn: "0" } },
     ],
     hint: "Cross-coupled NOR; never drive S=R=1 · Living Device.",
     reward: "SR latch lights Living Device",
   },
-{
+  {
     id: "sf.uart-bit",
     title: "UART serial bit",
     kind: "commission",
@@ -7765,14 +7765,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SOUT"],
     rows: [
       { in: { DIN: "1", SHIFT: "1", CLK: "1" }, out: { SOUT: "1" } },
-      { in: { DIN: "0", SHIFT: "1", CLK: "1" }, out: { SOUT: "0" } },
-      { in: { DIN: "1", SHIFT: "0", CLK: "1" }, out: { SOUT: "0" } },
-      { in: { DIN: "0", SHIFT: "0", CLK: "0" }, out: { SOUT: "0" } },
+  { in: { DIN: "0", SHIFT: "1", CLK: "1" }, out: { SOUT: "0" } },
+  { in: { DIN: "1", SHIFT: "0", CLK: "1" }, out: { SOUT: "0" } },
+  { in: { DIN: "0", SHIFT: "0", CLK: "0" }, out: { SOUT: "0" } },
     ],
     hint: "Register gated by SHIFT · Living Device.",
     reward: "UART bit lights Living Device",
   },
-{
+  {
     id: "sf.beat-two",
     title: "Handshake beat pair",
     kind: "commission",
@@ -7794,14 +7794,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FIRE", "IDLE"],
     rows: [
       { in: { V: "1", R: "1" }, out: { FIRE: "1", IDLE: "0" } },
-      { in: { V: "0", R: "0" }, out: { FIRE: "0", IDLE: "1" } },
-      { in: { V: "1", R: "0" }, out: { FIRE: "0", IDLE: "0" } },
-      { in: { V: "0", R: "1" }, out: { FIRE: "0", IDLE: "0" } },
+  { in: { V: "0", R: "0" }, out: { FIRE: "0", IDLE: "1" } },
+  { in: { V: "1", R: "0" }, out: { FIRE: "0", IDLE: "0" } },
+  { in: { V: "0", R: "1" }, out: { FIRE: "0", IDLE: "0" } },
     ],
     hint: "FIRE = V AND R; IDLE = NOT (V OR R) · Living Device.",
     reward: "Beat pair lights Living Device",
   },
-{
+  {
     id: "sf.async-rst",
     title: "Async reset flop",
     kind: "commission",
@@ -7823,14 +7823,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { D: "1", CLK: "0", RSTn: "0" }, out: { Q: "0" } },
-      { in: { D: "1", CLK: "1", RSTn: "1" }, out: { Q: "1" } },
-      { in: { D: "0", CLK: "1", RSTn: "1" }, out: { Q: "0" } },
-      { in: { D: "1", CLK: "1", RSTn: "0" }, out: { Q: "0" } },
+  { in: { D: "1", CLK: "1", RSTn: "1" }, out: { Q: "1" } },
+  { in: { D: "0", CLK: "1", RSTn: "1" }, out: { Q: "0" } },
+  { in: { D: "1", CLK: "1", RSTn: "0" }, out: { Q: "0" } },
     ],
     hint: "AND/mux reset over the D path · Living Device.",
     reward: "Async reset lights Living Device",
   },
-{
+  {
     id: "sf.por-sync",
     title: "POR release sync",
     kind: "commission",
@@ -7852,14 +7852,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RUN"],
     rows: [
       { in: { PORn: "0", CLK: "1" }, out: { RUN: "0" } },
-      { in: { PORn: "1", CLK: "1" }, out: { RUN: "0" } },
-      { in: { PORn: "1", CLK: "0" }, out: { RUN: "0" } },
-      { in: { PORn: "1", CLK: "1" }, out: { RUN: "1" } },
+  { in: { PORn: "1", CLK: "1" }, out: { RUN: "0" } },
+  { in: { PORn: "1", CLK: "0" }, out: { RUN: "0" } },
+  { in: { PORn: "1", CLK: "1" }, out: { RUN: "1" } },
     ],
     hint: "Two registers sample PORn · Living Device.",
     reward: "POR sync lights Living Device",
   },
-{
+  {
     id: "sf.oai21",
     title: "OAI21 complex gate",
     kind: "commission",
@@ -7881,14 +7881,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0", C: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0", C: "1" }, out: { Y: "0" } },
-      { in: { A: "0", B: "1", C: "1" }, out: { Y: "0" } },
-      { in: { A: "1", B: "1", C: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0", C: "1" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1", C: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "1", C: "0" }, out: { Y: "1" } },
     ],
     hint: "NAND of C with (A OR B) · Living Device.",
     reward: "OAI21 lights Living Device",
   },
-{
+  {
     id: "sf.tg-en",
     title: "Transmission-gate enable",
     kind: "commission",
@@ -7910,14 +7910,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { D: "1", EN: "1" }, out: { Y: "1" } },
-      { in: { D: "0", EN: "1" }, out: { Y: "0" } },
-      { in: { D: "1", EN: "0" }, out: { Y: "0" } },
-      { in: { D: "0", EN: "0" }, out: { Y: "0" } },
+  { in: { D: "0", EN: "1" }, out: { Y: "0" } },
+  { in: { D: "1", EN: "0" }, out: { Y: "0" } },
+  { in: { D: "0", EN: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = D AND EN · Living Device.",
     reward: "TG enable lights Living Device",
   },
-{
+  {
     id: "sf.demux14",
     title: "1:4 demux",
     kind: "commission",
@@ -7939,14 +7939,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y0", "Y1", "Y2", "Y3"],
     rows: [
       { in: { D: "1", S1: "0", S0: "0" }, out: { Y0: "1", Y1: "0", Y2: "0", Y3: "0" } },
-      { in: { D: "1", S1: "0", S0: "1" }, out: { Y0: "0", Y1: "1", Y2: "0", Y3: "0" } },
-      { in: { D: "1", S1: "1", S0: "0" }, out: { Y0: "0", Y1: "0", Y2: "1", Y3: "0" } },
-      { in: { D: "1", S1: "1", S0: "1" }, out: { Y0: "0", Y1: "0", Y2: "0", Y3: "1" } },
+  { in: { D: "1", S1: "0", S0: "1" }, out: { Y0: "0", Y1: "1", Y2: "0", Y3: "0" } },
+  { in: { D: "1", S1: "1", S0: "0" }, out: { Y0: "0", Y1: "0", Y2: "1", Y3: "0" } },
+  { in: { D: "1", S1: "1", S0: "1" }, out: { Y0: "0", Y1: "0", Y2: "0", Y3: "1" } },
     ],
     hint: "AND D with each decode of S1S0 · Living Device.",
     reward: "DEMUX14 lights Living Device",
   },
-{
+  {
     id: "sf.irq-mask",
     title: "IRQ enable mask",
     kind: "commission",
@@ -7968,14 +7968,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAKE"],
     rows: [
       { in: { IRQ: "1", IE: "1" }, out: { TAKE: "1" } },
-      { in: { IRQ: "1", IE: "0" }, out: { TAKE: "0" } },
-      { in: { IRQ: "0", IE: "1" }, out: { TAKE: "0" } },
-      { in: { IRQ: "0", IE: "0" }, out: { TAKE: "0" } },
+  { in: { IRQ: "1", IE: "0" }, out: { TAKE: "0" } },
+  { in: { IRQ: "0", IE: "1" }, out: { TAKE: "0" } },
+  { in: { IRQ: "0", IE: "0" }, out: { TAKE: "0" } },
     ],
     hint: "TAKE = IRQ AND IE · Living Device.",
     reward: "IRQ mask lights Living Device",
   },
-{
+  {
     id: "sf.sub-bin",
     title: "1-bit subtract",
     kind: "commission",
@@ -7997,14 +7997,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["D", "BO"],
     rows: [
       { in: { A: "0", B: "0" }, out: { D: "0", BO: "0" } },
-      { in: { A: "1", B: "0" }, out: { D: "1", BO: "0" } },
-      { in: { A: "0", B: "1" }, out: { D: "1", BO: "1" } },
-      { in: { A: "1", B: "1" }, out: { D: "0", BO: "0" } },
+  { in: { A: "1", B: "0" }, out: { D: "1", BO: "0" } },
+  { in: { A: "0", B: "1" }, out: { D: "1", BO: "1" } },
+  { in: { A: "1", B: "1" }, out: { D: "0", BO: "0" } },
     ],
     hint: "D is XOR; BO is NOT A AND B · Living Device.",
     reward: "Subtract lights Living Device",
   },
-{
+  {
     id: "sf.eq-w2",
     title: "2-bit equality",
     kind: "commission",
@@ -8026,14 +8026,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EQ"],
     rows: [
       { in: { A0: "1", A1: "0", B0: "1", B1: "0" }, out: { EQ: "1" } },
-      { in: { A0: "1", A1: "0", B0: "0", B1: "0" }, out: { EQ: "0" } },
-      { in: { A0: "1", A1: "1", B0: "1", B1: "1" }, out: { EQ: "1" } },
-      { in: { A0: "0", A1: "1", B0: "0", B1: "0" }, out: { EQ: "0" } },
+  { in: { A0: "1", A1: "0", B0: "0", B1: "0" }, out: { EQ: "0" } },
+  { in: { A0: "1", A1: "1", B0: "1", B1: "1" }, out: { EQ: "1" } },
+  { in: { A0: "0", A1: "1", B0: "0", B1: "0" }, out: { EQ: "0" } },
     ],
     hint: "AND the two XNORs · Living Device.",
     reward: "Wide EQ lights Living Device",
   },
-{
+  {
     id: "sf.jalr-base",
     title: "JALR base target",
     kind: "commission",
@@ -8055,14 +8055,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["T0", "T1"],
     rows: [
       { in: { B0: "1", B1: "0", JALR: "1" }, out: { T0: "1", T1: "0" } },
-      { in: { B0: "0", B1: "1", JALR: "1" }, out: { T0: "0", T1: "1" } },
-      { in: { B0: "1", B1: "1", JALR: "0" }, out: { T0: "0", T1: "0" } },
-      { in: { B0: "0", B1: "0", JALR: "1" }, out: { T0: "0", T1: "0" } },
+  { in: { B0: "0", B1: "1", JALR: "1" }, out: { T0: "0", T1: "1" } },
+  { in: { B0: "1", B1: "1", JALR: "0" }, out: { T0: "0", T1: "0" } },
+  { in: { B0: "0", B1: "0", JALR: "1" }, out: { T0: "0", T1: "0" } },
     ],
     hint: "AND each base bit with JALR · Living Device.",
     reward: "JALR target lights Living Device",
   },
-{
+  {
     id: "sf.lui-hi",
     title: "LUI high place",
     kind: "commission",
@@ -8084,14 +8084,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HI", "LO"],
     rows: [
       { in: { IMM: "1", LUI: "1" }, out: { HI: "1", LO: "0" } },
-      { in: { IMM: "0", LUI: "1" }, out: { HI: "0", LO: "0" } },
-      { in: { IMM: "1", LUI: "0" }, out: { HI: "0", LO: "0" } },
-      { in: { IMM: "0", LUI: "0" }, out: { HI: "0", LO: "0" } },
+  { in: { IMM: "0", LUI: "1" }, out: { HI: "0", LO: "0" } },
+  { in: { IMM: "1", LUI: "0" }, out: { HI: "0", LO: "0" } },
+  { in: { IMM: "0", LUI: "0" }, out: { HI: "0", LO: "0" } },
     ],
     hint: "HI = IMM AND LUI; LO stays 0 on LUI · Living Device.",
     reward: "LUI place lights Living Device",
   },
-{
+  {
     id: "sf.load-al",
     title: "Load alignment check",
     kind: "commission",
@@ -8113,14 +8113,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { A0: "0", WORD: "1" }, out: { OK: "1" } },
-      { in: { A0: "1", WORD: "1" }, out: { OK: "0" } },
-      { in: { A0: "1", WORD: "0" }, out: { OK: "1" } },
-      { in: { A0: "0", WORD: "0" }, out: { OK: "1" } },
+  { in: { A0: "1", WORD: "1" }, out: { OK: "0" } },
+  { in: { A0: "1", WORD: "0" }, out: { OK: "1" } },
+  { in: { A0: "0", WORD: "0" }, out: { OK: "1" } },
     ],
     hint: "OK = NOT (WORD AND A0) · Living Device.",
     reward: "Align check lights Living Device",
   },
-{
+  {
     id: "sf.cache-repl",
     title: "Cache victim need",
     kind: "commission",
@@ -8142,14 +8142,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VICT"],
     rows: [
       { in: { MISS: "1", FREE: "0" }, out: { VICT: "1" } },
-      { in: { MISS: "1", FREE: "1" }, out: { VICT: "0" } },
-      { in: { MISS: "0", FREE: "0" }, out: { VICT: "0" } },
-      { in: { MISS: "0", FREE: "1" }, out: { VICT: "0" } },
+  { in: { MISS: "1", FREE: "1" }, out: { VICT: "0" } },
+  { in: { MISS: "0", FREE: "0" }, out: { VICT: "0" } },
+  { in: { MISS: "0", FREE: "1" }, out: { VICT: "0" } },
     ],
     hint: "VICT = MISS AND NOT FREE · Living Device.",
     reward: "Victim need lights Living Device",
   },
-{
+  {
     id: "sf.fwd-ab",
     title: "Dual-port forward enables",
     kind: "commission",
@@ -8171,14 +8171,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FA", "FB", "ANY"],
     rows: [
       { in: { HA: "1", HB: "0" }, out: { FA: "1", FB: "0", ANY: "1" } },
-      { in: { HA: "0", HB: "1" }, out: { FA: "0", FB: "1", ANY: "1" } },
-      { in: { HA: "1", HB: "1" }, out: { FA: "1", FB: "1", ANY: "1" } },
-      { in: { HA: "0", HB: "0" }, out: { FA: "0", FB: "0", ANY: "0" } },
+  { in: { HA: "0", HB: "1" }, out: { FA: "0", FB: "1", ANY: "1" } },
+  { in: { HA: "1", HB: "1" }, out: { FA: "1", FB: "1", ANY: "1" } },
+  { in: { HA: "0", HB: "0" }, out: { FA: "0", FB: "0", ANY: "0" } },
     ],
     hint: "Pass hazards to FA/FB; ANY is OR · Living Device.",
     reward: "Dual forward lights Living Device",
   },
-{
+  {
     id: "sf.barrel2",
     title: "2-bit barrel stage",
     kind: "commission",
@@ -8200,14 +8200,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y0", "Y1"],
     rows: [
       { in: { A0: "1", A1: "0", S0: "0", S1: "0" }, out: { Y0: "1", Y1: "0" } },
-      { in: { A0: "1", A1: "0", S0: "1", S1: "0" }, out: { Y0: "0", Y1: "1" } },
-      { in: { A0: "0", A1: "1", S0: "0", S1: "0" }, out: { Y0: "0", Y1: "1" } },
-      { in: { A0: "1", A1: "1", S0: "0", S1: "1" }, out: { Y0: "0", Y1: "0" } },
+  { in: { A0: "1", A1: "0", S0: "1", S1: "0" }, out: { Y0: "0", Y1: "1" } },
+  { in: { A0: "0", A1: "1", S0: "0", S1: "0" }, out: { Y0: "0", Y1: "1" } },
+  { in: { A0: "1", A1: "1", S0: "0", S1: "1" }, out: { Y0: "0", Y1: "0" } },
     ],
     hint: "Mux pass vs shifted wires by S · Living Device.",
     reward: "Barrel stage lights Living Device",
   },
-{
+  {
     id: "sf.auipc",
     title: "AUIPC sum bit",
     kind: "commission",
@@ -8229,14 +8229,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { PC0: "1", IMM: "0", AU: "1" }, out: { Y: "1" } },
-      { in: { PC0: "1", IMM: "1", AU: "1" }, out: { Y: "0" } },
-      { in: { PC0: "0", IMM: "1", AU: "1" }, out: { Y: "1" } },
-      { in: { PC0: "1", IMM: "1", AU: "0" }, out: { Y: "0" } },
+  { in: { PC0: "1", IMM: "1", AU: "1" }, out: { Y: "0" } },
+  { in: { PC0: "0", IMM: "1", AU: "1" }, out: { Y: "1" } },
+  { in: { PC0: "1", IMM: "1", AU: "0" }, out: { Y: "0" } },
     ],
     hint: "When AU, XOR PC with IMM; else 0 · Living Device.",
     reward: "AUIPC lights Living Device",
   },
-{
+  {
     id: "sf.kill-f",
     title: "Kill fetch on take",
     kind: "commission",
@@ -8258,14 +8258,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["KILL"],
     rows: [
       { in: { TAKE: "1", F_V: "1" }, out: { KILL: "1" } },
-      { in: { TAKE: "1", F_V: "0" }, out: { KILL: "0" } },
-      { in: { TAKE: "0", F_V: "1" }, out: { KILL: "0" } },
-      { in: { TAKE: "0", F_V: "0" }, out: { KILL: "0" } },
+  { in: { TAKE: "1", F_V: "0" }, out: { KILL: "0" } },
+  { in: { TAKE: "0", F_V: "1" }, out: { KILL: "0" } },
+  { in: { TAKE: "0", F_V: "0" }, out: { KILL: "0" } },
     ],
     hint: "KILL = TAKE AND F_V · Living Device.",
     reward: "Kill F lights Living Device",
   },
-{
+  {
     id: "sf.haz-raw",
     title: "RAW true dependence",
     kind: "commission",
@@ -8287,14 +8287,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RAW"],
     rows: [
       { in: { MATCH: "1", OLDER_WR: "1" }, out: { RAW: "1" } },
-      { in: { MATCH: "1", OLDER_WR: "0" }, out: { RAW: "0" } },
-      { in: { MATCH: "0", OLDER_WR: "1" }, out: { RAW: "0" } },
-      { in: { MATCH: "0", OLDER_WR: "0" }, out: { RAW: "0" } },
+  { in: { MATCH: "1", OLDER_WR: "0" }, out: { RAW: "0" } },
+  { in: { MATCH: "0", OLDER_WR: "1" }, out: { RAW: "0" } },
+  { in: { MATCH: "0", OLDER_WR: "0" }, out: { RAW: "0" } },
     ],
     hint: "RAW = MATCH AND OLDER_WR · Living Device.",
     reward: "RAW lamp lights Living Device",
   },
-{
+  {
     id: "sf.haz-waw",
     title: "WAW output dependence",
     kind: "commission",
@@ -8316,14 +8316,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WAW"],
     rows: [
       { in: { SAME_RD: "1", BOTH_WR: "1" }, out: { WAW: "1" } },
-      { in: { SAME_RD: "1", BOTH_WR: "0" }, out: { WAW: "0" } },
-      { in: { SAME_RD: "0", BOTH_WR: "1" }, out: { WAW: "0" } },
-      { in: { SAME_RD: "0", BOTH_WR: "0" }, out: { WAW: "0" } },
+  { in: { SAME_RD: "1", BOTH_WR: "0" }, out: { WAW: "0" } },
+  { in: { SAME_RD: "0", BOTH_WR: "1" }, out: { WAW: "0" } },
+  { in: { SAME_RD: "0", BOTH_WR: "0" }, out: { WAW: "0" } },
     ],
     hint: "WAW = SAME_RD AND BOTH_WR · Living Device.",
     reward: "WAW lamp lights Living Device",
   },
-{
+  {
     id: "sf.br-flush",
     title: "Branch mispredict flush",
     kind: "commission",
@@ -8345,14 +8345,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FLUSH"],
     rows: [
       { in: { MISP: "1", IN_PIPE: "1" }, out: { FLUSH: "1" } },
-      { in: { MISP: "1", IN_PIPE: "0" }, out: { FLUSH: "0" } },
-      { in: { MISP: "0", IN_PIPE: "1" }, out: { FLUSH: "0" } },
-      { in: { MISP: "0", IN_PIPE: "0" }, out: { FLUSH: "0" } },
+  { in: { MISP: "1", IN_PIPE: "0" }, out: { FLUSH: "0" } },
+  { in: { MISP: "0", IN_PIPE: "1" }, out: { FLUSH: "0" } },
+  { in: { MISP: "0", IN_PIPE: "0" }, out: { FLUSH: "0" } },
     ],
     hint: "FLUSH = MISP AND IN_PIPE · Living Device.",
     reward: "Branch flush lights Living Device",
   },
-{
+  {
     id: "sf.clk-en",
     title: "Register clock enable",
     kind: "commission",
@@ -8374,14 +8374,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { D: "1", EN: "1", CLK: "1" }, out: { Q: "1" } },
-      { in: { D: "0", EN: "1", CLK: "1" }, out: { Q: "0" } },
-      { in: { D: "1", EN: "0", CLK: "1" }, out: { Q: "0" } },
-      { in: { D: "1", EN: "0", CLK: "0" }, out: { Q: "0" } },
+  { in: { D: "0", EN: "1", CLK: "1" }, out: { Q: "0" } },
+  { in: { D: "1", EN: "0", CLK: "1" }, out: { Q: "0" } },
+  { in: { D: "1", EN: "0", CLK: "0" }, out: { Q: "0" } },
     ],
     hint: "Mux D vs old Q with EN into the register · Living Device.",
     reward: "Clock enable lights Living Device",
   },
-{
+  {
     id: "sf.store-sz",
     title: "Store size byte enables",
     kind: "commission",
@@ -8403,14 +8403,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["B0", "B1"],
     rows: [
       { in: { WE: "1", SB: "1", SH: "0" }, out: { B0: "1", B1: "0" } },
-      { in: { WE: "1", SB: "0", SH: "1" }, out: { B0: "1", B1: "1" } },
-      { in: { WE: "0", SB: "1", SH: "1" }, out: { B0: "0", B1: "0" } },
-      { in: { WE: "1", SB: "0", SH: "0" }, out: { B0: "0", B1: "0" } },
+  { in: { WE: "1", SB: "0", SH: "1" }, out: { B0: "1", B1: "1" } },
+  { in: { WE: "0", SB: "1", SH: "1" }, out: { B0: "0", B1: "0" } },
+  { in: { WE: "1", SB: "0", SH: "0" }, out: { B0: "0", B1: "0" } },
     ],
     hint: "AND WE with size decodes into lane enables · Living Device.",
     reward: "Store size lights Living Device",
   },
-{
+  {
     id: "sf.axi-fire",
     title: "AXI addr beat fire",
     kind: "commission",
@@ -8432,14 +8432,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FIRE"],
     rows: [
       { in: { AV: "1", AR: "1" }, out: { FIRE: "1" } },
-      { in: { AV: "1", AR: "0" }, out: { FIRE: "0" } },
-      { in: { AV: "0", AR: "1" }, out: { FIRE: "0" } },
-      { in: { AV: "0", AR: "0" }, out: { FIRE: "0" } },
+  { in: { AV: "1", AR: "0" }, out: { FIRE: "0" } },
+  { in: { AV: "0", AR: "1" }, out: { FIRE: "0" } },
+  { in: { AV: "0", AR: "0" }, out: { FIRE: "0" } },
     ],
     hint: "FIRE = AV AND AR · Living Device.",
     reward: "AXI fire lights Living Device",
   },
-{
+  {
     id: "sf.credit-ret",
     title: "Credit return pulse",
     kind: "commission",
@@ -8461,14 +8461,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["INC"],
     rows: [
       { in: { RET: "1", NZ: "0" }, out: { INC: "1" } },
-      { in: { RET: "1", NZ: "1" }, out: { INC: "1" } },
-      { in: { RET: "0", NZ: "1" }, out: { INC: "0" } },
-      { in: { RET: "0", NZ: "0" }, out: { INC: "0" } },
+  { in: { RET: "1", NZ: "1" }, out: { INC: "1" } },
+  { in: { RET: "0", NZ: "1" }, out: { INC: "0" } },
+  { in: { RET: "0", NZ: "0" }, out: { INC: "0" } },
     ],
     hint: "INC follows RET (AND with 1) · Living Device.",
     reward: "Credit return lights Living Device",
   },
-{
+  {
     id: "sf.skid-full",
     title: "Skid occupancy full",
     kind: "commission",
@@ -8490,14 +8490,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FULL"],
     rows: [
       { in: { HOLD: "1", DRAIN: "0" }, out: { FULL: "1" } },
-      { in: { HOLD: "1", DRAIN: "1" }, out: { FULL: "0" } },
-      { in: { HOLD: "0", DRAIN: "0" }, out: { FULL: "0" } },
-      { in: { HOLD: "0", DRAIN: "1" }, out: { FULL: "0" } },
+  { in: { HOLD: "1", DRAIN: "1" }, out: { FULL: "0" } },
+  { in: { HOLD: "0", DRAIN: "0" }, out: { FULL: "0" } },
+  { in: { HOLD: "0", DRAIN: "1" }, out: { FULL: "0" } },
     ],
     hint: "FULL = HOLD AND NOT DRAIN · Living Device.",
     reward: "Skid FULL lights Living Device",
   },
-{
+  {
     id: "sf.mesi-s",
     title: "MESI enter Shared",
     kind: "commission",
@@ -8519,14 +8519,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["S"],
     rows: [
       { in: { E: "1", RREM: "1" }, out: { S: "1" } },
-      { in: { E: "1", RREM: "0" }, out: { S: "0" } },
-      { in: { E: "0", RREM: "1" }, out: { S: "0" } },
-      { in: { E: "0", RREM: "0" }, out: { S: "0" } },
+  { in: { E: "1", RREM: "0" }, out: { S: "0" } },
+  { in: { E: "0", RREM: "1" }, out: { S: "0" } },
+  { in: { E: "0", RREM: "0" }, out: { S: "0" } },
     ],
     hint: "S = E AND RREM · Living Device.",
     reward: "MESI S lights Living Device",
   },
-{
+  {
     id: "sf.tlb-hit",
     title: "TLB translation hit",
     kind: "commission",
@@ -8548,14 +8548,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { VPN_EQ: "1", V: "1" }, out: { HIT: "1" } },
-      { in: { VPN_EQ: "1", V: "0" }, out: { HIT: "0" } },
-      { in: { VPN_EQ: "0", V: "1" }, out: { HIT: "0" } },
-      { in: { VPN_EQ: "0", V: "0" }, out: { HIT: "0" } },
+  { in: { VPN_EQ: "1", V: "0" }, out: { HIT: "0" } },
+  { in: { VPN_EQ: "0", V: "1" }, out: { HIT: "0" } },
+  { in: { VPN_EQ: "0", V: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = VPN_EQ AND V · Living Device.",
     reward: "TLB hit lights Living Device",
   },
-{
+  {
     id: "sf.mmio-sel",
     title: "MMIO device select",
     kind: "commission",
@@ -8577,14 +8577,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DEV"],
     rows: [
       { in: { A_HI: "1", ST: "1" }, out: { DEV: "1" } },
-      { in: { A_HI: "1", ST: "0" }, out: { DEV: "0" } },
-      { in: { A_HI: "0", ST: "1" }, out: { DEV: "0" } },
-      { in: { A_HI: "0", ST: "0" }, out: { DEV: "0" } },
+  { in: { A_HI: "1", ST: "0" }, out: { DEV: "0" } },
+  { in: { A_HI: "0", ST: "1" }, out: { DEV: "0" } },
+  { in: { A_HI: "0", ST: "0" }, out: { DEV: "0" } },
     ],
     hint: "DEV = A_HI AND ST · Living Device.",
     reward: "MMIO select lights Living Device",
   },
-{
+  {
     id: "sf.fanout2",
     title: "Fanout budget OK",
     kind: "commission",
@@ -8606,14 +8606,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { DRV: "1", OVER: "0" }, out: { OK: "1" } },
-      { in: { DRV: "1", OVER: "1" }, out: { OK: "0" } },
-      { in: { DRV: "0", OVER: "0" }, out: { OK: "0" } },
-      { in: { DRV: "0", OVER: "1" }, out: { OK: "0" } },
+  { in: { DRV: "1", OVER: "1" }, out: { OK: "0" } },
+  { in: { DRV: "0", OVER: "0" }, out: { OK: "0" } },
+  { in: { DRV: "0", OVER: "1" }, out: { OK: "0" } },
     ],
     hint: "OK = DRV AND NOT OVER · Living Device.",
     reward: "Fanout OK lights Living Device",
   },
-{
+  {
     id: "sf.gray-bin",
     title: "Gray to binary",
     kind: "commission",
@@ -8635,14 +8635,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["B0", "B1"],
     rows: [
       { in: { G0: "0", G1: "0" }, out: { B0: "0", B1: "0" } },
-      { in: { G0: "1", G1: "0" }, out: { B0: "1", B1: "0" } },
-      { in: { G0: "1", G1: "1" }, out: { B0: "0", B1: "1" } },
-      { in: { G0: "0", G1: "1" }, out: { B0: "1", B1: "1" } },
+  { in: { G0: "1", G1: "0" }, out: { B0: "1", B1: "0" } },
+  { in: { G0: "1", G1: "1" }, out: { B0: "0", B1: "1" } },
+  { in: { G0: "0", G1: "1" }, out: { B0: "1", B1: "1" } },
     ],
     hint: "B1=G1; B0=G1 XOR G0 · Living Device.",
     reward: "Gray decode lights Living Device",
   },
-{
+  {
     id: "sf.sll2",
     title: "Logical shift left",
     kind: "commission",
@@ -8664,14 +8664,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y0", "Y1"],
     rows: [
       { in: { A0: "1", A1: "0", SH: "0" }, out: { Y0: "1", Y1: "0" } },
-      { in: { A0: "1", A1: "0", SH: "1" }, out: { Y0: "0", Y1: "1" } },
-      { in: { A0: "0", A1: "1", SH: "1" }, out: { Y0: "0", Y1: "0" } },
-      { in: { A0: "1", A1: "1", SH: "0" }, out: { Y0: "1", Y1: "1" } },
+  { in: { A0: "1", A1: "0", SH: "1" }, out: { Y0: "0", Y1: "1" } },
+  { in: { A0: "0", A1: "1", SH: "1" }, out: { Y0: "0", Y1: "0" } },
+  { in: { A0: "1", A1: "1", SH: "0" }, out: { Y0: "1", Y1: "1" } },
     ],
     hint: "Mux pass vs {A0,0} · Living Device.",
     reward: "SLL lights Living Device",
   },
-{
+  {
     id: "sf.srl2",
     title: "Logical shift right",
     kind: "commission",
@@ -8693,14 +8693,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y0", "Y1"],
     rows: [
       { in: { A0: "0", A1: "1", SH: "0" }, out: { Y0: "0", Y1: "1" } },
-      { in: { A0: "0", A1: "1", SH: "1" }, out: { Y0: "1", Y1: "0" } },
-      { in: { A0: "1", A1: "1", SH: "1" }, out: { Y0: "1", Y1: "0" } },
-      { in: { A0: "1", A1: "0", SH: "0" }, out: { Y0: "1", Y1: "0" } },
+  { in: { A0: "0", A1: "1", SH: "1" }, out: { Y0: "1", Y1: "0" } },
+  { in: { A0: "1", A1: "1", SH: "1" }, out: { Y0: "1", Y1: "0" } },
+  { in: { A0: "1", A1: "0", SH: "0" }, out: { Y0: "1", Y1: "0" } },
     ],
     hint: "Mux pass vs {0,A1} · Living Device.",
     reward: "SRL lights Living Device",
   },
-{
+  {
     id: "sf.wb-sel3",
     title: "3-way writeback select",
     kind: "commission",
@@ -8722,14 +8722,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WD"],
     rows: [
       { in: { ALU: "1", MEM: "0", PC4: "0", S0: "0", S1: "0" }, out: { WD: "1" } },
-      { in: { ALU: "0", MEM: "1", PC4: "0", S0: "1", S1: "0" }, out: { WD: "1" } },
-      { in: { ALU: "0", MEM: "0", PC4: "1", S0: "0", S1: "1" }, out: { WD: "1" } },
-      { in: { ALU: "0", MEM: "0", PC4: "0", S0: "1", S1: "1" }, out: { WD: "0" } },
+  { in: { ALU: "0", MEM: "1", PC4: "0", S0: "1", S1: "0" }, out: { WD: "1" } },
+  { in: { ALU: "0", MEM: "0", PC4: "1", S0: "0", S1: "1" }, out: { WD: "1" } },
+  { in: { ALU: "0", MEM: "0", PC4: "0", S0: "1", S1: "1" }, out: { WD: "0" } },
     ],
     hint: "Tree of muxes on S0/S1 · Living Device.",
     reward: "WB sel3 lights Living Device",
   },
-{
+  {
     id: "sf.pred-t",
     title: "Taken predict gate",
     kind: "commission",
@@ -8751,14 +8751,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PRED"],
     rows: [
       { in: { HIST: "1", BR: "1" }, out: { PRED: "1" } },
-      { in: { HIST: "0", BR: "1" }, out: { PRED: "0" } },
-      { in: { HIST: "1", BR: "0" }, out: { PRED: "0" } },
-      { in: { HIST: "0", BR: "0" }, out: { PRED: "0" } },
+  { in: { HIST: "0", BR: "1" }, out: { PRED: "0" } },
+  { in: { HIST: "1", BR: "0" }, out: { PRED: "0" } },
+  { in: { HIST: "0", BR: "0" }, out: { PRED: "0" } },
     ],
     hint: "PRED = BR AND HIST · Living Device.",
     reward: "Pred T lights Living Device",
   },
-{
+  {
     id: "sf.btb-hit",
     title: "BTB target hit",
     kind: "commission",
@@ -8780,14 +8780,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { TAG_EQ: "1", V: "1" }, out: { HIT: "1" } },
-      { in: { TAG_EQ: "1", V: "0" }, out: { HIT: "0" } },
-      { in: { TAG_EQ: "0", V: "1" }, out: { HIT: "0" } },
-      { in: { TAG_EQ: "0", V: "0" }, out: { HIT: "0" } },
+  { in: { TAG_EQ: "1", V: "0" }, out: { HIT: "0" } },
+  { in: { TAG_EQ: "0", V: "1" }, out: { HIT: "0" } },
+  { in: { TAG_EQ: "0", V: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = TAG_EQ AND V · Living Device.",
     reward: "BTB hit lights Living Device",
   },
-{
+  {
     id: "sf.ecc-par",
     title: "Parity ECC check",
     kind: "commission",
@@ -8809,14 +8809,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ERR"],
     rows: [
       { in: { D: "0", P: "0" }, out: { ERR: "0" } },
-      { in: { D: "1", P: "0" }, out: { ERR: "1" } },
-      { in: { D: "0", P: "1" }, out: { ERR: "1" } },
-      { in: { D: "1", P: "1" }, out: { ERR: "0" } },
+  { in: { D: "1", P: "0" }, out: { ERR: "1" } },
+  { in: { D: "0", P: "1" }, out: { ERR: "1" } },
+  { in: { D: "1", P: "1" }, out: { ERR: "0" } },
     ],
     hint: "ERR = D XOR P · Living Device.",
     reward: "Parity ECC lights Living Device",
   },
-{
+  {
     id: "sf.pte-v",
     title: "PTE valid readable",
     kind: "commission",
@@ -8838,14 +8838,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { V: "1", R: "1" }, out: { OK: "1" } },
-      { in: { V: "1", R: "0" }, out: { OK: "0" } },
-      { in: { V: "0", R: "1" }, out: { OK: "0" } },
-      { in: { V: "0", R: "0" }, out: { OK: "0" } },
+  { in: { V: "1", R: "0" }, out: { OK: "0" } },
+  { in: { V: "0", R: "1" }, out: { OK: "0" } },
+  { in: { V: "0", R: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = V AND R · Living Device.",
     reward: "PTE gate lights Living Device",
   },
-{
+  {
     id: "sf.noc-route",
     title: "NoC destination match",
     kind: "commission",
@@ -8867,14 +8867,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { MATCH: "1", V: "1" }, out: { GO: "1" } },
-      { in: { MATCH: "1", V: "0" }, out: { GO: "0" } },
-      { in: { MATCH: "0", V: "1" }, out: { GO: "0" } },
-      { in: { MATCH: "0", V: "0" }, out: { GO: "0" } },
+  { in: { MATCH: "1", V: "0" }, out: { GO: "0" } },
+  { in: { MATCH: "0", V: "1" }, out: { GO: "0" } },
+  { in: { MATCH: "0", V: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = MATCH AND V · Living Device.",
     reward: "NoC route lights Living Device",
   },
-{
+  {
     id: "sf.spi-fire",
     title: "SPI selected shift",
     kind: "commission",
@@ -8896,14 +8896,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SHIFT"],
     rows: [
       { in: { CSn: "0", SCK: "1" }, out: { SHIFT: "1" } },
-      { in: { CSn: "0", SCK: "0" }, out: { SHIFT: "0" } },
-      { in: { CSn: "1", SCK: "1" }, out: { SHIFT: "0" } },
-      { in: { CSn: "1", SCK: "0" }, out: { SHIFT: "0" } },
+  { in: { CSn: "0", SCK: "0" }, out: { SHIFT: "0" } },
+  { in: { CSn: "1", SCK: "1" }, out: { SHIFT: "0" } },
+  { in: { CSn: "1", SCK: "0" }, out: { SHIFT: "0" } },
     ],
     hint: "SHIFT = NOT CSn AND SCK · Living Device.",
     reward: "SPI fire lights Living Device",
   },
-{
+  {
     id: "sf.johnson3",
     title: "Johnson ring step",
     kind: "commission",
@@ -8925,14 +8925,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["N0", "N1"],
     rows: [
       { in: { Q0: "0", Q1: "0", CLK: "1" }, out: { N0: "1", N1: "0" } },
-      { in: { Q0: "1", Q1: "0", CLK: "1" }, out: { N0: "1", N1: "1" } },
-      { in: { Q0: "1", Q1: "1", CLK: "1" }, out: { N0: "0", N1: "1" } },
-      { in: { Q0: "0", Q1: "1", CLK: "1" }, out: { N0: "0", N1: "0" } },
+  { in: { Q0: "1", Q1: "0", CLK: "1" }, out: { N0: "1", N1: "1" } },
+  { in: { Q0: "1", Q1: "1", CLK: "1" }, out: { N0: "0", N1: "1" } },
+  { in: { Q0: "0", Q1: "1", CLK: "1" }, out: { N0: "0", N1: "0" } },
     ],
     hint: "N0 = NOT Q1; N1 = Q0 · Living Device.",
     reward: "Johnson ring lights Living Device",
   },
-{
+  {
     id: "sf.series-n",
     title: "Series nMOS pull-down",
     kind: "commission",
@@ -8954,14 +8954,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PD"],
     rows: [
       { in: { A: "1", B: "1" }, out: { PD: "1" } },
-      { in: { A: "1", B: "0" }, out: { PD: "0" } },
-      { in: { A: "0", B: "1" }, out: { PD: "0" } },
-      { in: { A: "0", B: "0" }, out: { PD: "0" } },
+  { in: { A: "1", B: "0" }, out: { PD: "0" } },
+  { in: { A: "0", B: "1" }, out: { PD: "0" } },
+  { in: { A: "0", B: "0" }, out: { PD: "0" } },
     ],
     hint: "PD = A AND B · Living Device.",
     reward: "Series nMOS lights Living Device",
   },
-{
+  {
     id: "sf.clk-gate",
     title: "AND clock gate",
     kind: "commission",
@@ -8983,14 +8983,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GCLK"],
     rows: [
       { in: { CLK: "1", EN: "1" }, out: { GCLK: "1" } },
-      { in: { CLK: "1", EN: "0" }, out: { GCLK: "0" } },
-      { in: { CLK: "0", EN: "1" }, out: { GCLK: "0" } },
-      { in: { CLK: "0", EN: "0" }, out: { GCLK: "0" } },
+  { in: { CLK: "1", EN: "0" }, out: { GCLK: "0" } },
+  { in: { CLK: "0", EN: "1" }, out: { GCLK: "0" } },
+  { in: { CLK: "0", EN: "0" }, out: { GCLK: "0" } },
     ],
     hint: "GCLK = CLK AND EN · Living Device.",
     reward: "Clock gate lights Living Device",
   },
-{
+  {
     id: "sf.retain-en",
     title: "Retention hold enable",
     kind: "commission",
@@ -9012,14 +9012,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { SAVE: "1", VRET: "1" }, out: { HOLD: "1" } },
-      { in: { SAVE: "1", VRET: "0" }, out: { HOLD: "0" } },
-      { in: { SAVE: "0", VRET: "1" }, out: { HOLD: "0" } },
-      { in: { SAVE: "0", VRET: "0" }, out: { HOLD: "0" } },
+  { in: { SAVE: "1", VRET: "0" }, out: { HOLD: "0" } },
+  { in: { SAVE: "0", VRET: "1" }, out: { HOLD: "0" } },
+  { in: { SAVE: "0", VRET: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = SAVE AND VRET · Living Device.",
     reward: "Retention lights Living Device",
   },
-{
+  {
     id: "sf.schmitt-t",
     title: "Schmitt threshold clean",
     kind: "commission",
@@ -9041,14 +9041,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OUT"],
     rows: [
       { in: { IN: "1", HI: "1" }, out: { OUT: "1" } },
-      { in: { IN: "1", HI: "0" }, out: { OUT: "0" } },
-      { in: { IN: "0", HI: "1" }, out: { OUT: "0" } },
-      { in: { IN: "0", HI: "0" }, out: { OUT: "0" } },
+  { in: { IN: "1", HI: "0" }, out: { OUT: "0" } },
+  { in: { IN: "0", HI: "1" }, out: { OUT: "0" } },
+  { in: { IN: "0", HI: "0" }, out: { OUT: "0" } },
     ],
     hint: "OUT = IN AND HI · Living Device.",
     reward: "Schmitt clean lights Living Device",
   },
-{
+  {
     id: "sf.csr-we",
     title: "CSR write enable",
     kind: "commission",
@@ -9070,14 +9070,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WOK"],
     rows: [
       { in: { CSR: "1", WE: "1" }, out: { WOK: "1" } },
-      { in: { CSR: "1", WE: "0" }, out: { WOK: "0" } },
-      { in: { CSR: "0", WE: "1" }, out: { WOK: "0" } },
-      { in: { CSR: "0", WE: "0" }, out: { WOK: "0" } },
+  { in: { CSR: "1", WE: "0" }, out: { WOK: "0" } },
+  { in: { CSR: "0", WE: "1" }, out: { WOK: "0" } },
+  { in: { CSR: "0", WE: "0" }, out: { WOK: "0" } },
     ],
     hint: "WOK = CSR AND WE · Living Device.",
     reward: "CSR write lights Living Device",
   },
-{
+  {
     id: "sf.mret-pc",
     title: "MRET restore PC",
     kind: "commission",
@@ -9099,14 +9099,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["N0", "N1"],
     rows: [
       { in: { EPC0: "1", EPC1: "0", MRET: "1" }, out: { N0: "1", N1: "0" } },
-      { in: { EPC0: "0", EPC1: "1", MRET: "1" }, out: { N0: "0", N1: "1" } },
-      { in: { EPC0: "1", EPC1: "1", MRET: "0" }, out: { N0: "0", N1: "0" } },
-      { in: { EPC0: "0", EPC1: "0", MRET: "1" }, out: { N0: "0", N1: "0" } },
+  { in: { EPC0: "0", EPC1: "1", MRET: "1" }, out: { N0: "0", N1: "1" } },
+  { in: { EPC0: "1", EPC1: "1", MRET: "0" }, out: { N0: "0", N1: "0" } },
+  { in: { EPC0: "0", EPC1: "0", MRET: "1" }, out: { N0: "0", N1: "0" } },
     ],
     hint: "AND each MEPC bit with MRET · Living Device.",
     reward: "MRET PC lights Living Device",
   },
-{
+  {
     id: "sf.mie-bit",
     title: "Global MIE gate",
     kind: "commission",
@@ -9128,14 +9128,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAKE"],
     rows: [
       { in: { MIE: "1", IRQ: "1" }, out: { TAKE: "1" } },
-      { in: { MIE: "0", IRQ: "1" }, out: { TAKE: "0" } },
-      { in: { MIE: "1", IRQ: "0" }, out: { TAKE: "0" } },
-      { in: { MIE: "0", IRQ: "0" }, out: { TAKE: "0" } },
+  { in: { MIE: "0", IRQ: "1" }, out: { TAKE: "0" } },
+  { in: { MIE: "1", IRQ: "0" }, out: { TAKE: "0" } },
+  { in: { MIE: "0", IRQ: "0" }, out: { TAKE: "0" } },
     ],
     hint: "TAKE = MIE AND IRQ · Living Device.",
     reward: "MIE gate lights Living Device",
   },
-{
+  {
     id: "sf.mepc-sv",
     title: "MEPC capture",
     kind: "commission",
@@ -9157,14 +9157,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EPC"],
     rows: [
       { in: { TRAP: "1", PC: "1" }, out: { EPC: "1" } },
-      { in: { TRAP: "1", PC: "0" }, out: { EPC: "0" } },
-      { in: { TRAP: "0", PC: "1" }, out: { EPC: "0" } },
-      { in: { TRAP: "0", PC: "0" }, out: { EPC: "0" } },
+  { in: { TRAP: "1", PC: "0" }, out: { EPC: "0" } },
+  { in: { TRAP: "0", PC: "1" }, out: { EPC: "0" } },
+  { in: { TRAP: "0", PC: "0" }, out: { EPC: "0" } },
     ],
     hint: "EPC = TRAP AND PC · Living Device.",
     reward: "MEPC capture lights Living Device",
   },
-{
+  {
     id: "sf.i2c-ack",
     title: "I2C slave ACK",
     kind: "commission",
@@ -9186,14 +9186,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ACK"],
     rows: [
       { in: { ADDR: "1", SLV: "1" }, out: { ACK: "1" } },
-      { in: { ADDR: "1", SLV: "0" }, out: { ACK: "0" } },
-      { in: { ADDR: "0", SLV: "1" }, out: { ACK: "0" } },
-      { in: { ADDR: "0", SLV: "0" }, out: { ACK: "0" } },
+  { in: { ADDR: "1", SLV: "0" }, out: { ACK: "0" } },
+  { in: { ADDR: "0", SLV: "1" }, out: { ACK: "0" } },
+  { in: { ADDR: "0", SLV: "0" }, out: { ACK: "0" } },
     ],
     hint: "ACK = ADDR AND SLV · Living Device.",
     reward: "I2C ACK lights Living Device",
   },
-{
+  {
     id: "sf.apb-psel",
     title: "APB access phase",
     kind: "commission",
@@ -9215,14 +9215,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["XFER"],
     rows: [
       { in: { PSEL: "1", PEN: "1" }, out: { XFER: "1" } },
-      { in: { PSEL: "1", PEN: "0" }, out: { XFER: "0" } },
-      { in: { PSEL: "0", PEN: "1" }, out: { XFER: "0" } },
-      { in: { PSEL: "0", PEN: "0" }, out: { XFER: "0" } },
+  { in: { PSEL: "1", PEN: "0" }, out: { XFER: "0" } },
+  { in: { PSEL: "0", PEN: "1" }, out: { XFER: "0" } },
+  { in: { PSEL: "0", PEN: "0" }, out: { XFER: "0" } },
     ],
     hint: "XFER = PSEL AND PEN · Living Device.",
     reward: "APB xfer lights Living Device",
   },
-{
+  {
     id: "sf.uart-st",
     title: "UART start detect",
     kind: "commission",
@@ -9244,14 +9244,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["START"],
     rows: [
       { in: { RX: "0", IDLE: "1" }, out: { START: "1" } },
-      { in: { RX: "1", IDLE: "1" }, out: { START: "0" } },
-      { in: { RX: "0", IDLE: "0" }, out: { START: "0" } },
-      { in: { RX: "1", IDLE: "0" }, out: { START: "0" } },
+  { in: { RX: "1", IDLE: "1" }, out: { START: "0" } },
+  { in: { RX: "0", IDLE: "0" }, out: { START: "0" } },
+  { in: { RX: "1", IDLE: "0" }, out: { START: "0" } },
     ],
     hint: "START = IDLE AND NOT RX · Living Device.",
     reward: "UART start lights Living Device",
   },
-{
+  {
     id: "sf.sra2",
     title: "Arithmetic shift right",
     kind: "commission",
@@ -9273,14 +9273,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y0", "Y1"],
     rows: [
       { in: { A0: "0", A1: "1", SH: "0" }, out: { Y0: "0", Y1: "1" } },
-      { in: { A0: "0", A1: "1", SH: "1" }, out: { Y0: "1", Y1: "1" } },
-      { in: { A0: "1", A1: "0", SH: "1" }, out: { Y0: "0", Y1: "0" } },
-      { in: { A0: "1", A1: "1", SH: "0" }, out: { Y0: "1", Y1: "1" } },
+  { in: { A0: "0", A1: "1", SH: "1" }, out: { Y0: "1", Y1: "1" } },
+  { in: { A0: "1", A1: "0", SH: "1" }, out: { Y0: "0", Y1: "0" } },
+  { in: { A0: "1", A1: "1", SH: "0" }, out: { Y0: "1", Y1: "1" } },
     ],
     hint: "Mux pass vs {A1,A1} · Living Device.",
     reward: "SRA lights Living Device",
   },
-{
+  {
     id: "sf.mesi-e",
     title: "MESI enter Exclusive",
     kind: "commission",
@@ -9302,14 +9302,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["E"],
     rows: [
       { in: { FILL: "1", UNIQ: "1" }, out: { E: "1" } },
-      { in: { FILL: "1", UNIQ: "0" }, out: { E: "0" } },
-      { in: { FILL: "0", UNIQ: "1" }, out: { E: "0" } },
-      { in: { FILL: "0", UNIQ: "0" }, out: { E: "0" } },
+  { in: { FILL: "1", UNIQ: "0" }, out: { E: "0" } },
+  { in: { FILL: "0", UNIQ: "1" }, out: { E: "0" } },
+  { in: { FILL: "0", UNIQ: "0" }, out: { E: "0" } },
     ],
     hint: "E = FILL AND UNIQ · Living Device.",
     reward: "MESI E lights Living Device",
   },
-{
+  {
     id: "sf.ahb-rdy",
     title: "AHB transfer done",
     kind: "commission",
@@ -9331,14 +9331,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DONE"],
     rows: [
       { in: { HSEL: "1", HREADY: "1" }, out: { DONE: "1" } },
-      { in: { HSEL: "1", HREADY: "0" }, out: { DONE: "0" } },
-      { in: { HSEL: "0", HREADY: "1" }, out: { DONE: "0" } },
-      { in: { HSEL: "0", HREADY: "0" }, out: { DONE: "0" } },
+  { in: { HSEL: "1", HREADY: "0" }, out: { DONE: "0" } },
+  { in: { HSEL: "0", HREADY: "1" }, out: { DONE: "0" } },
+  { in: { HSEL: "0", HREADY: "0" }, out: { DONE: "0" } },
     ],
     hint: "DONE = HSEL AND HREADY · Living Device.",
     reward: "AHB done lights Living Device",
   },
-{
+  {
     id: "sf.can-arb",
     title: "CAN bit arbitration",
     kind: "commission",
@@ -9360,14 +9360,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WIN"],
     rows: [
       { in: { TX: "0", BUS: "0" }, out: { WIN: "1" } },
-      { in: { TX: "1", BUS: "1" }, out: { WIN: "1" } },
-      { in: { TX: "1", BUS: "0" }, out: { WIN: "0" } },
-      { in: { TX: "0", BUS: "1" }, out: { WIN: "0" } },
+  { in: { TX: "1", BUS: "1" }, out: { WIN: "1" } },
+  { in: { TX: "1", BUS: "0" }, out: { WIN: "0" } },
+  { in: { TX: "0", BUS: "1" }, out: { WIN: "0" } },
     ],
     hint: "WIN is XNOR of TX and BUS · Living Device.",
     reward: "CAN arb lights Living Device",
   },
-{
+  {
     id: "sf.dma-req",
     title: "DMA grant run",
     kind: "commission",
@@ -9389,14 +9389,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RUN"],
     rows: [
       { in: { REQ: "1", GRANT: "1" }, out: { RUN: "1" } },
-      { in: { REQ: "1", GRANT: "0" }, out: { RUN: "0" } },
-      { in: { REQ: "0", GRANT: "1" }, out: { RUN: "0" } },
-      { in: { REQ: "0", GRANT: "0" }, out: { RUN: "0" } },
+  { in: { REQ: "1", GRANT: "0" }, out: { RUN: "0" } },
+  { in: { REQ: "0", GRANT: "1" }, out: { RUN: "0" } },
+  { in: { REQ: "0", GRANT: "0" }, out: { RUN: "0" } },
     ],
     hint: "RUN = REQ AND GRANT · Living Device.",
     reward: "DMA run lights Living Device",
   },
-{
+  {
     id: "sf.tim-irq",
     title: "Timer compare IRQ",
     kind: "commission",
@@ -9418,14 +9418,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["IRQ"],
     rows: [
       { in: { MATCH: "1", IE: "1" }, out: { IRQ: "1" } },
-      { in: { MATCH: "1", IE: "0" }, out: { IRQ: "0" } },
-      { in: { MATCH: "0", IE: "1" }, out: { IRQ: "0" } },
-      { in: { MATCH: "0", IE: "0" }, out: { IRQ: "0" } },
+  { in: { MATCH: "1", IE: "0" }, out: { IRQ: "0" } },
+  { in: { MATCH: "0", IE: "1" }, out: { IRQ: "0" } },
+  { in: { MATCH: "0", IE: "0" }, out: { IRQ: "0" } },
     ],
     hint: "IRQ = MATCH AND IE · Living Device.",
     reward: "Timer IRQ lights Living Device",
   },
-{
+  {
     id: "sf.ecall",
     title: "ECALL trap raise",
     kind: "commission",
@@ -9447,14 +9447,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TRAP"],
     rows: [
       { in: { OP: "1", U: "1" }, out: { TRAP: "1" } },
-      { in: { OP: "1", U: "0" }, out: { TRAP: "0" } },
-      { in: { OP: "0", U: "1" }, out: { TRAP: "0" } },
-      { in: { OP: "0", U: "0" }, out: { TRAP: "0" } },
+  { in: { OP: "1", U: "0" }, out: { TRAP: "0" } },
+  { in: { OP: "0", U: "1" }, out: { TRAP: "0" } },
+  { in: { OP: "0", U: "0" }, out: { TRAP: "0" } },
     ],
     hint: "TRAP = OP AND U · Living Device.",
     reward: "ECALL lights Living Device",
   },
-{
+  {
     id: "sf.mtvec-b",
     title: "MTVEC base select",
     kind: "commission",
@@ -9476,14 +9476,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TVEC"],
     rows: [
       { in: { BASE: "1", TRAP: "1" }, out: { TVEC: "1" } },
-      { in: { BASE: "1", TRAP: "0" }, out: { TVEC: "0" } },
-      { in: { BASE: "0", TRAP: "1" }, out: { TVEC: "0" } },
-      { in: { BASE: "0", TRAP: "0" }, out: { TVEC: "0" } },
+  { in: { BASE: "1", TRAP: "0" }, out: { TVEC: "0" } },
+  { in: { BASE: "0", TRAP: "1" }, out: { TVEC: "0" } },
+  { in: { BASE: "0", TRAP: "0" }, out: { TVEC: "0" } },
     ],
     hint: "TVEC = BASE AND TRAP · Living Device.",
     reward: "MTVEC lights Living Device",
   },
-{
+  {
     id: "sf.or-red",
     title: "OR-reduction any",
     kind: "commission",
@@ -9505,14 +9505,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ANY"],
     rows: [
       { in: { A0: "0", A1: "0" }, out: { ANY: "0" } },
-      { in: { A0: "1", A1: "0" }, out: { ANY: "1" } },
-      { in: { A0: "0", A1: "1" }, out: { ANY: "1" } },
-      { in: { A0: "1", A1: "1" }, out: { ANY: "1" } },
+  { in: { A0: "1", A1: "0" }, out: { ANY: "1" } },
+  { in: { A0: "0", A1: "1" }, out: { ANY: "1" } },
+  { in: { A0: "1", A1: "1" }, out: { ANY: "1" } },
     ],
     hint: "ANY = A0 OR A1 · Living Device.",
     reward: "OR-reduce lights Living Device",
   },
-{
+  {
     id: "sf.full-sub",
     title: "Full subtractor",
     kind: "commission",
@@ -9534,14 +9534,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["D", "Bout"],
     rows: [
       { in: { A: "0", B: "0", Bin: "0" }, out: { D: "0", Bout: "0" } },
-      { in: { A: "0", B: "1", Bin: "0" }, out: { D: "1", Bout: "1" } },
-      { in: { A: "1", B: "1", Bin: "1" }, out: { D: "1", Bout: "1" } },
-      { in: { A: "1", B: "0", Bin: "0" }, out: { D: "1", Bout: "0" } },
+  { in: { A: "0", B: "1", Bin: "0" }, out: { D: "1", Bout: "1" } },
+  { in: { A: "1", B: "1", Bin: "1" }, out: { D: "1", Bout: "1" } },
+  { in: { A: "1", B: "0", Bin: "0" }, out: { D: "1", Bout: "0" } },
     ],
     hint: "XOR triple for D; borrow from NOT-A paths · Living Device.",
     reward: "Full sub lights Living Device",
   },
-{
+  {
     id: "sf.qspi-cs",
     title: "QSPI chip-select active",
     kind: "commission",
@@ -9563,14 +9563,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ACTIVE"],
     rows: [
       { in: { CSn: "0", CMD: "1" }, out: { ACTIVE: "1" } },
-      { in: { CSn: "0", CMD: "0" }, out: { ACTIVE: "0" } },
-      { in: { CSn: "1", CMD: "1" }, out: { ACTIVE: "0" } },
-      { in: { CSn: "1", CMD: "0" }, out: { ACTIVE: "0" } },
+  { in: { CSn: "0", CMD: "0" }, out: { ACTIVE: "0" } },
+  { in: { CSn: "1", CMD: "1" }, out: { ACTIVE: "0" } },
+  { in: { CSn: "1", CMD: "0" }, out: { ACTIVE: "0" } },
     ],
     hint: "ACTIVE = NOT CSn AND CMD · Living Device.",
     reward: "QSPI CS lights Living Device",
   },
-{
+  {
     id: "sf.i2s-lr",
     title: "I2S left/right strobe",
     kind: "commission",
@@ -9592,14 +9592,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["L", "R"],
     rows: [
       { in: { LRCK: "0", VALID: "1" }, out: { L: "1", R: "0" } },
-      { in: { LRCK: "1", VALID: "1" }, out: { L: "0", R: "1" } },
-      { in: { LRCK: "0", VALID: "0" }, out: { L: "0", R: "0" } },
-      { in: { LRCK: "1", VALID: "0" }, out: { L: "0", R: "0" } },
+  { in: { LRCK: "1", VALID: "1" }, out: { L: "0", R: "1" } },
+  { in: { LRCK: "0", VALID: "0" }, out: { L: "0", R: "0" } },
+  { in: { LRCK: "1", VALID: "0" }, out: { L: "0", R: "0" } },
     ],
     hint: "AND VALID with LRCK and NOT LRCK · Living Device.",
     reward: "I2S LR lights Living Device",
   },
-{
+  {
     id: "sf.uart-sp",
     title: "UART stop check",
     kind: "commission",
@@ -9621,14 +9621,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STOP"],
     rows: [
       { in: { RX: "1", LAST: "1" }, out: { STOP: "1" } },
-      { in: { RX: "0", LAST: "1" }, out: { STOP: "0" } },
-      { in: { RX: "1", LAST: "0" }, out: { STOP: "0" } },
-      { in: { RX: "0", LAST: "0" }, out: { STOP: "0" } },
+  { in: { RX: "0", LAST: "1" }, out: { STOP: "0" } },
+  { in: { RX: "1", LAST: "0" }, out: { STOP: "0" } },
+  { in: { RX: "0", LAST: "0" }, out: { STOP: "0" } },
     ],
     hint: "STOP = LAST AND RX · Living Device.",
     reward: "UART stop lights Living Device",
   },
-{
+  {
     id: "sf.wfi-wt",
     title: "WFI wake on IRQ",
     kind: "commission",
@@ -9650,14 +9650,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WAKE"],
     rows: [
       { in: { WFI: "1", IRQ: "1" }, out: { WAKE: "1" } },
-      { in: { WFI: "1", IRQ: "0" }, out: { WAKE: "0" } },
-      { in: { WFI: "0", IRQ: "1" }, out: { WAKE: "0" } },
-      { in: { WFI: "0", IRQ: "0" }, out: { WAKE: "0" } },
+  { in: { WFI: "1", IRQ: "0" }, out: { WAKE: "0" } },
+  { in: { WFI: "0", IRQ: "1" }, out: { WAKE: "0" } },
+  { in: { WFI: "0", IRQ: "0" }, out: { WAKE: "0" } },
     ],
     hint: "WAKE = WFI AND IRQ · Living Device.",
     reward: "WFI wake lights Living Device",
   },
-{
+  {
     id: "sf.cause-c",
     title: "Cause interrupt bit",
     kind: "commission",
@@ -9679,14 +9679,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["INT"],
     rows: [
       { in: { IRQ: "1", TRAP: "1" }, out: { INT: "1" } },
-      { in: { IRQ: "0", TRAP: "1" }, out: { INT: "0" } },
-      { in: { IRQ: "1", TRAP: "0" }, out: { INT: "0" } },
-      { in: { IRQ: "0", TRAP: "0" }, out: { INT: "0" } },
+  { in: { IRQ: "0", TRAP: "1" }, out: { INT: "0" } },
+  { in: { IRQ: "1", TRAP: "0" }, out: { INT: "0" } },
+  { in: { IRQ: "0", TRAP: "0" }, out: { INT: "0" } },
     ],
     hint: "INT = IRQ AND TRAP · Living Device.",
     reward: "Cause INT lights Living Device",
   },
-{
+  {
     id: "sf.mip-bit",
     title: "MIP pending enable",
     kind: "commission",
@@ -9708,14 +9708,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FIRE"],
     rows: [
       { in: { PEND: "1", EN: "1" }, out: { FIRE: "1" } },
-      { in: { PEND: "1", EN: "0" }, out: { FIRE: "0" } },
-      { in: { PEND: "0", EN: "1" }, out: { FIRE: "0" } },
-      { in: { PEND: "0", EN: "0" }, out: { FIRE: "0" } },
+  { in: { PEND: "1", EN: "0" }, out: { FIRE: "0" } },
+  { in: { PEND: "0", EN: "1" }, out: { FIRE: "0" } },
+  { in: { PEND: "0", EN: "0" }, out: { FIRE: "0" } },
     ],
     hint: "FIRE = PEND AND EN · Living Device.",
     reward: "MIP fire lights Living Device",
   },
-{
+  {
     id: "sf.and-red",
     title: "AND-reduction all",
     kind: "commission",
@@ -9737,14 +9737,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ALL"],
     rows: [
       { in: { A0: "1", A1: "1" }, out: { ALL: "1" } },
-      { in: { A0: "1", A1: "0" }, out: { ALL: "0" } },
-      { in: { A0: "0", A1: "1" }, out: { ALL: "0" } },
-      { in: { A0: "0", A1: "0" }, out: { ALL: "0" } },
+  { in: { A0: "1", A1: "0" }, out: { ALL: "0" } },
+  { in: { A0: "0", A1: "1" }, out: { ALL: "0" } },
+  { in: { A0: "0", A1: "0" }, out: { ALL: "0" } },
     ],
     hint: "ALL = A0 AND A1 · Living Device.",
     reward: "AND-reduce lights Living Device",
   },
-{
+  {
     id: "sf.pwm-dy",
     title: "PWM duty compare",
     kind: "commission",
@@ -9766,14 +9766,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HI"],
     rows: [
       { in: { CNT: "0", DUTY: "1" }, out: { HI: "1" } },
-      { in: { CNT: "1", DUTY: "1" }, out: { HI: "0" } },
-      { in: { CNT: "0", DUTY: "0" }, out: { HI: "0" } },
-      { in: { CNT: "1", DUTY: "0" }, out: { HI: "0" } },
+  { in: { CNT: "1", DUTY: "1" }, out: { HI: "0" } },
+  { in: { CNT: "0", DUTY: "0" }, out: { HI: "0" } },
+  { in: { CNT: "1", DUTY: "0" }, out: { HI: "0" } },
     ],
     hint: "HI = DUTY AND NOT CNT · Living Device.",
     reward: "PWM duty lights Living Device",
   },
-{
+  {
     id: "sf.tag-way",
     title: "Set-assoc way OR",
     kind: "commission",
@@ -9795,14 +9795,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { W0: "0", W1: "0" }, out: { HIT: "0" } },
-      { in: { W0: "1", W1: "0" }, out: { HIT: "1" } },
-      { in: { W0: "0", W1: "1" }, out: { HIT: "1" } },
-      { in: { W0: "1", W1: "1" }, out: { HIT: "1" } },
+  { in: { W0: "1", W1: "0" }, out: { HIT: "1" } },
+  { in: { W0: "0", W1: "1" }, out: { HIT: "1" } },
+  { in: { W0: "1", W1: "1" }, out: { HIT: "1" } },
     ],
     hint: "HIT = W0 OR W1 · Living Device.",
     reward: "Way hit lights Living Device",
   },
-{
+  {
     id: "sf.tlb-ms",
     title: "TLB miss walk",
     kind: "commission",
@@ -9824,14 +9824,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MISS"],
     rows: [
       { in: { HIT: "0", WALK: "1" }, out: { MISS: "1" } },
-      { in: { HIT: "1", WALK: "1" }, out: { MISS: "0" } },
-      { in: { HIT: "0", WALK: "0" }, out: { MISS: "0" } },
-      { in: { HIT: "1", WALK: "0" }, out: { MISS: "0" } },
+  { in: { HIT: "1", WALK: "1" }, out: { MISS: "0" } },
+  { in: { HIT: "0", WALK: "0" }, out: { MISS: "0" } },
+  { in: { HIT: "1", WALK: "0" }, out: { MISS: "0" } },
     ],
     hint: "MISS = NOT HIT AND WALK · Living Device.",
     reward: "TLB miss lights Living Device",
   },
-{
+  {
     id: "sf.pfault",
     title: "Page-fault on invalid",
     kind: "commission",
@@ -9853,14 +9853,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PF"],
     rows: [
       { in: { V: "0", ACC: "1" }, out: { PF: "1" } },
-      { in: { V: "1", ACC: "1" }, out: { PF: "0" } },
-      { in: { V: "0", ACC: "0" }, out: { PF: "0" } },
-      { in: { V: "1", ACC: "0" }, out: { PF: "0" } },
+  { in: { V: "1", ACC: "1" }, out: { PF: "0" } },
+  { in: { V: "0", ACC: "0" }, out: { PF: "0" } },
+  { in: { V: "1", ACC: "0" }, out: { PF: "0" } },
     ],
     hint: "PF = ACC AND NOT V · Living Device.",
     reward: "Page fault lights Living Device",
   },
-{
+  {
     id: "sf.ras-pu",
     title: "RAS push on call",
     kind: "commission",
@@ -9882,14 +9882,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PUSH"],
     rows: [
       { in: { CALL: "1", LINK: "1" }, out: { PUSH: "1" } },
-      { in: { CALL: "1", LINK: "0" }, out: { PUSH: "0" } },
-      { in: { CALL: "0", LINK: "1" }, out: { PUSH: "0" } },
-      { in: { CALL: "0", LINK: "0" }, out: { PUSH: "0" } },
+  { in: { CALL: "1", LINK: "0" }, out: { PUSH: "0" } },
+  { in: { CALL: "0", LINK: "1" }, out: { PUSH: "0" } },
+  { in: { CALL: "0", LINK: "0" }, out: { PUSH: "0" } },
     ],
     hint: "PUSH = CALL AND LINK · Living Device.",
     reward: "RAS push lights Living Device",
   },
-{
+  {
     id: "sf.ras-po",
     title: "RAS pop on return",
     kind: "commission",
@@ -9911,14 +9911,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["POP"],
     rows: [
       { in: { RET: "1", NZ: "1" }, out: { POP: "1" } },
-      { in: { RET: "1", NZ: "0" }, out: { POP: "0" } },
-      { in: { RET: "0", NZ: "1" }, out: { POP: "0" } },
-      { in: { RET: "0", NZ: "0" }, out: { POP: "0" } },
+  { in: { RET: "1", NZ: "0" }, out: { POP: "0" } },
+  { in: { RET: "0", NZ: "1" }, out: { POP: "0" } },
+  { in: { RET: "0", NZ: "0" }, out: { POP: "0" } },
     ],
     hint: "POP = RET AND NZ · Living Device.",
     reward: "RAS pop lights Living Device",
   },
-{
+  {
     id: "sf.fence-i",
     title: "FENCE.I fetch flush",
     kind: "commission",
@@ -9940,14 +9940,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FLUSH"],
     rows: [
       { in: { FENCE: "1", I: "1" }, out: { FLUSH: "1" } },
-      { in: { FENCE: "1", I: "0" }, out: { FLUSH: "0" } },
-      { in: { FENCE: "0", I: "1" }, out: { FLUSH: "0" } },
-      { in: { FENCE: "0", I: "0" }, out: { FLUSH: "0" } },
+  { in: { FENCE: "1", I: "0" }, out: { FLUSH: "0" } },
+  { in: { FENCE: "0", I: "1" }, out: { FLUSH: "0" } },
+  { in: { FENCE: "0", I: "0" }, out: { FLUSH: "0" } },
     ],
     hint: "FLUSH = FENCE AND I · Living Device.",
     reward: "FENCE.I lights Living Device",
   },
-{
+  {
     id: "sf.z-det",
     title: "Bus Z detect",
     kind: "commission",
@@ -9969,14 +9969,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Z"],
     rows: [
       { in: { OE: "0", DRV: "0" }, out: { Z: "1" } },
-      { in: { OE: "0", DRV: "1" }, out: { Z: "1" } },
-      { in: { OE: "1", DRV: "0" }, out: { Z: "1" } },
-      { in: { OE: "1", DRV: "1" }, out: { Z: "0" } },
+  { in: { OE: "0", DRV: "1" }, out: { Z: "1" } },
+  { in: { OE: "1", DRV: "0" }, out: { Z: "1" } },
+  { in: { OE: "1", DRV: "1" }, out: { Z: "0" } },
     ],
     hint: "Z = NOT OE OR NOT DRV · Living Device.",
     reward: "Z detect lights Living Device",
   },
-{
+  {
     id: "sf.keeper",
     title: "Weak keeper hold",
     kind: "commission",
@@ -9998,14 +9998,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { DRV: "1", HOLD: "0" }, out: { Q: "1" } },
-      { in: { DRV: "0", HOLD: "1" }, out: { Q: "0" } },
-      { in: { DRV: "1", HOLD: "1" }, out: { Q: "1" } },
-      { in: { DRV: "0", HOLD: "0" }, out: { Q: "0" } },
+  { in: { DRV: "0", HOLD: "1" }, out: { Q: "0" } },
+  { in: { DRV: "1", HOLD: "1" }, out: { Q: "1" } },
+  { in: { DRV: "0", HOLD: "0" }, out: { Q: "0" } },
     ],
     hint: "Mux: if driving take DRV else HOLD · Living Device.",
     reward: "Keeper lights Living Device",
   },
-{
+  {
     id: "sf.mshr-a",
     title: "MSHR allocate miss",
     kind: "commission",
@@ -10027,14 +10027,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ALLOC"],
     rows: [
       { in: { MISS: "1", FREE: "1" }, out: { ALLOC: "1" } },
-      { in: { MISS: "1", FREE: "0" }, out: { ALLOC: "0" } },
-      { in: { MISS: "0", FREE: "1" }, out: { ALLOC: "0" } },
-      { in: { MISS: "0", FREE: "0" }, out: { ALLOC: "0" } },
+  { in: { MISS: "1", FREE: "0" }, out: { ALLOC: "0" } },
+  { in: { MISS: "0", FREE: "1" }, out: { ALLOC: "0" } },
+  { in: { MISS: "0", FREE: "0" }, out: { ALLOC: "0" } },
     ],
     hint: "ALLOC = MISS AND FREE · Living Device.",
     reward: "MSHR alloc lights Living Device",
   },
-{
+  {
     id: "sf.victim",
     title: "Dirty victim writeback",
     kind: "commission",
@@ -10056,14 +10056,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WB"],
     rows: [
       { in: { EVICT: "1", DIRTY: "1" }, out: { WB: "1" } },
-      { in: { EVICT: "1", DIRTY: "0" }, out: { WB: "0" } },
-      { in: { EVICT: "0", DIRTY: "1" }, out: { WB: "0" } },
-      { in: { EVICT: "0", DIRTY: "0" }, out: { WB: "0" } },
+  { in: { EVICT: "1", DIRTY: "0" }, out: { WB: "0" } },
+  { in: { EVICT: "0", DIRTY: "1" }, out: { WB: "0" } },
+  { in: { EVICT: "0", DIRTY: "0" }, out: { WB: "0" } },
     ],
     hint: "WB = EVICT AND DIRTY · Living Device.",
     reward: "Victim WB lights Living Device",
   },
-{
+  {
     id: "sf.snoop-h",
     title: "Snoop hit answer",
     kind: "commission",
@@ -10085,14 +10085,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HITM"],
     rows: [
       { in: { SNP: "1", HIT: "1" }, out: { HITM: "1" } },
-      { in: { SNP: "1", HIT: "0" }, out: { HITM: "0" } },
-      { in: { SNP: "0", HIT: "1" }, out: { HITM: "0" } },
-      { in: { SNP: "0", HIT: "0" }, out: { HITM: "0" } },
+  { in: { SNP: "1", HIT: "0" }, out: { HITM: "0" } },
+  { in: { SNP: "0", HIT: "1" }, out: { HITM: "0" } },
+  { in: { SNP: "0", HIT: "0" }, out: { HITM: "0" } },
     ],
     hint: "HITM = SNP AND HIT · Living Device.",
     reward: "Snoop hit lights Living Device",
   },
-{
+  {
     id: "sf.inv-ack",
     title: "Invalidate ack gather",
     kind: "commission",
@@ -10114,14 +10114,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ACK"],
     rows: [
       { in: { INV: "1", DONE: "1" }, out: { ACK: "1" } },
-      { in: { INV: "1", DONE: "0" }, out: { ACK: "0" } },
-      { in: { INV: "0", DONE: "1" }, out: { ACK: "0" } },
-      { in: { INV: "0", DONE: "0" }, out: { ACK: "0" } },
+  { in: { INV: "1", DONE: "0" }, out: { ACK: "0" } },
+  { in: { INV: "0", DONE: "1" }, out: { ACK: "0" } },
+  { in: { INV: "0", DONE: "0" }, out: { ACK: "0" } },
     ],
     hint: "ACK = INV AND DONE · Living Device.",
     reward: "Inv ack lights Living Device",
   },
-{
+  {
     id: "sf.lr-sc",
     title: "LR/SC reservation ok",
     kind: "commission",
@@ -10143,14 +10143,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { SC: "1", RES: "1" }, out: { OK: "1" } },
-      { in: { SC: "1", RES: "0" }, out: { OK: "0" } },
-      { in: { SC: "0", RES: "1" }, out: { OK: "0" } },
-      { in: { SC: "0", RES: "0" }, out: { OK: "0" } },
+  { in: { SC: "1", RES: "0" }, out: { OK: "0" } },
+  { in: { SC: "0", RES: "1" }, out: { OK: "0" } },
+  { in: { SC: "0", RES: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = SC AND RES · Living Device.",
     reward: "LR/SC lights Living Device",
   },
-{
+  {
     id: "sf.st-buf",
     title: "Store buffer drain",
     kind: "commission",
@@ -10172,14 +10172,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FIRE"],
     rows: [
       { in: { ST: "1", DRAIN: "1" }, out: { FIRE: "1" } },
-      { in: { ST: "1", DRAIN: "0" }, out: { FIRE: "0" } },
-      { in: { ST: "0", DRAIN: "1" }, out: { FIRE: "0" } },
-      { in: { ST: "0", DRAIN: "0" }, out: { FIRE: "0" } },
+  { in: { ST: "1", DRAIN: "0" }, out: { FIRE: "0" } },
+  { in: { ST: "0", DRAIN: "1" }, out: { FIRE: "0" } },
+  { in: { ST: "0", DRAIN: "0" }, out: { FIRE: "0" } },
     ],
     hint: "FIRE = ST AND DRAIN · Living Device.",
     reward: "Store buffer lights Living Device",
   },
-{
+  {
     id: "sf.sfence",
     title: "SFENCE.VMA TLB inv",
     kind: "commission",
@@ -10201,14 +10201,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["INV"],
     rows: [
       { in: { SF: "1", ASID: "1" }, out: { INV: "1" } },
-      { in: { SF: "1", ASID: "0" }, out: { INV: "0" } },
-      { in: { SF: "0", ASID: "1" }, out: { INV: "0" } },
-      { in: { SF: "0", ASID: "0" }, out: { INV: "0" } },
+  { in: { SF: "1", ASID: "0" }, out: { INV: "0" } },
+  { in: { SF: "0", ASID: "1" }, out: { INV: "0" } },
+  { in: { SF: "0", ASID: "0" }, out: { INV: "0" } },
     ],
     hint: "INV = SF AND ASID · Living Device.",
     reward: "SFENCE lights Living Device",
   },
-{
+  {
     id: "sf.gfree",
     title: "Glitch-free clock mux",
     kind: "commission",
@@ -10230,15 +10230,15 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CLK"],
     rows: [
       { in: { SEL: "0", A: "0", B: "0" }, out: { CLK: "0" } },
-      { in: { SEL: "0", A: "1", B: "0" }, out: { CLK: "0" } },
-      { in: { SEL: "0", A: "0", B: "1" }, out: { CLK: "1" } },
-      { in: { SEL: "1", A: "1", B: "0" }, out: { CLK: "1" } },
-      { in: { SEL: "1", A: "0", B: "1" }, out: { CLK: "0" } },
+  { in: { SEL: "0", A: "1", B: "0" }, out: { CLK: "0" } },
+  { in: { SEL: "0", A: "0", B: "1" }, out: { CLK: "1" } },
+  { in: { SEL: "1", A: "1", B: "0" }, out: { CLK: "1" } },
+  { in: { SEL: "1", A: "0", B: "1" }, out: { CLK: "0" } },
     ],
     hint: "Mux: if SEL take A else B · Living Device.",
     reward: "Glitch-free mux lights Living Device",
   },
-{
+  {
     id: "sf.bank-cf",
     title: "DRAM bank conflict",
     kind: "commission",
@@ -10260,14 +10260,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CONF"],
     rows: [
       { in: { A: "1", B: "1" }, out: { CONF: "1" } },
-      { in: { A: "1", B: "0" }, out: { CONF: "0" } },
-      { in: { A: "0", B: "1" }, out: { CONF: "0" } },
-      { in: { A: "0", B: "0" }, out: { CONF: "0" } },
+  { in: { A: "1", B: "0" }, out: { CONF: "0" } },
+  { in: { A: "0", B: "1" }, out: { CONF: "0" } },
+  { in: { A: "0", B: "0" }, out: { CONF: "0" } },
     ],
     hint: "CONF = A AND B · Living Device.",
     reward: "Bank conflict lights Living Device",
   },
-{
+  {
     id: "sf.row-hit",
     title: "Row-buffer hit",
     kind: "commission",
@@ -10289,14 +10289,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { OPEN: "1", MATCH: "1" }, out: { HIT: "1" } },
-      { in: { OPEN: "1", MATCH: "0" }, out: { HIT: "0" } },
-      { in: { OPEN: "0", MATCH: "1" }, out: { HIT: "0" } },
-      { in: { OPEN: "0", MATCH: "0" }, out: { HIT: "0" } },
+  { in: { OPEN: "1", MATCH: "0" }, out: { HIT: "0" } },
+  { in: { OPEN: "0", MATCH: "1" }, out: { HIT: "0" } },
+  { in: { OPEN: "0", MATCH: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = OPEN AND MATCH · Living Device.",
     reward: "Row hit lights Living Device",
   },
-{
+  {
     id: "sf.refresh",
     title: "DRAM refresh window",
     kind: "commission",
@@ -10318,14 +10318,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["REF"],
     rows: [
       { in: { TMO: "1", IDLE: "1" }, out: { REF: "1" } },
-      { in: { TMO: "1", IDLE: "0" }, out: { REF: "0" } },
-      { in: { TMO: "0", IDLE: "1" }, out: { REF: "0" } },
-      { in: { TMO: "0", IDLE: "0" }, out: { REF: "0" } },
+  { in: { TMO: "1", IDLE: "0" }, out: { REF: "0" } },
+  { in: { TMO: "0", IDLE: "1" }, out: { REF: "0" } },
+  { in: { TMO: "0", IDLE: "0" }, out: { REF: "0" } },
     ],
     hint: "REF = TMO AND IDLE · Living Device.",
     reward: "Refresh lights Living Device",
   },
-{
+  {
     id: "sf.ecc-cor",
     title: "ECC single-bit fix",
     kind: "commission",
@@ -10347,14 +10347,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FIX"],
     rows: [
       { in: { ERR: "1", SGL: "1" }, out: { FIX: "1" } },
-      { in: { ERR: "1", SGL: "0" }, out: { FIX: "0" } },
-      { in: { ERR: "0", SGL: "1" }, out: { FIX: "0" } },
-      { in: { ERR: "0", SGL: "0" }, out: { FIX: "0" } },
+  { in: { ERR: "1", SGL: "0" }, out: { FIX: "0" } },
+  { in: { ERR: "0", SGL: "1" }, out: { FIX: "0" } },
+  { in: { ERR: "0", SGL: "0" }, out: { FIX: "0" } },
     ],
     hint: "FIX = ERR AND SGL · Living Device.",
     reward: "ECC fix lights Living Device",
   },
-{
+  {
     id: "sf.amo-add",
     title: "AMO add lock",
     kind: "commission",
@@ -10376,14 +10376,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { AMO: "1", LOCK: "1" }, out: { GO: "1" } },
-      { in: { AMO: "1", LOCK: "0" }, out: { GO: "0" } },
-      { in: { AMO: "0", LOCK: "1" }, out: { GO: "0" } },
-      { in: { AMO: "0", LOCK: "0" }, out: { GO: "0" } },
+  { in: { AMO: "1", LOCK: "0" }, out: { GO: "0" } },
+  { in: { AMO: "0", LOCK: "1" }, out: { GO: "0" } },
+  { in: { AMO: "0", LOCK: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = AMO AND LOCK · Living Device.",
     reward: "AMO add lights Living Device",
   },
-{
+  {
     id: "sf.ipi",
     title: "Inter-processor IRQ",
     kind: "commission",
@@ -10405,14 +10405,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["IRQ"],
     rows: [
       { in: { SEND: "1", TGT: "1" }, out: { IRQ: "1" } },
-      { in: { SEND: "1", TGT: "0" }, out: { IRQ: "0" } },
-      { in: { SEND: "0", TGT: "1" }, out: { IRQ: "0" } },
-      { in: { SEND: "0", TGT: "0" }, out: { IRQ: "0" } },
+  { in: { SEND: "1", TGT: "0" }, out: { IRQ: "0" } },
+  { in: { SEND: "0", TGT: "1" }, out: { IRQ: "0" } },
+  { in: { SEND: "0", TGT: "0" }, out: { IRQ: "0" } },
     ],
     hint: "IRQ = SEND AND TGT · Living Device.",
     reward: "IPI lights Living Device",
   },
-{
+  {
     id: "sf.tlb-sh",
     title: "TLB shootdown IPI",
     kind: "commission",
@@ -10434,14 +10434,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["IPI"],
     rows: [
       { in: { SF: "1", REMOTE: "1" }, out: { IPI: "1" } },
-      { in: { SF: "1", REMOTE: "0" }, out: { IPI: "0" } },
-      { in: { SF: "0", REMOTE: "1" }, out: { IPI: "0" } },
-      { in: { SF: "0", REMOTE: "0" }, out: { IPI: "0" } },
+  { in: { SF: "1", REMOTE: "0" }, out: { IPI: "0" } },
+  { in: { SF: "0", REMOTE: "1" }, out: { IPI: "0" } },
+  { in: { SF: "0", REMOTE: "0" }, out: { IPI: "0" } },
     ],
     hint: "IPI = SF AND REMOTE · Living Device.",
     reward: "TLB shootdown lights Living Device",
   },
-{
+  {
     id: "sf.wdt",
     title: "Watchdog bite reset",
     kind: "commission",
@@ -10463,14 +10463,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RST"],
     rows: [
       { in: { TMO: "1", EN: "1" }, out: { RST: "1" } },
-      { in: { TMO: "1", EN: "0" }, out: { RST: "0" } },
-      { in: { TMO: "0", EN: "1" }, out: { RST: "0" } },
-      { in: { TMO: "0", EN: "0" }, out: { RST: "0" } },
+  { in: { TMO: "1", EN: "0" }, out: { RST: "0" } },
+  { in: { TMO: "0", EN: "1" }, out: { RST: "0" } },
+  { in: { TMO: "0", EN: "0" }, out: { RST: "0" } },
     ],
     hint: "RST = TMO AND EN · Living Device.",
     reward: "Watchdog lights Living Device",
   },
-{
+  {
     id: "sf.por",
     title: "Power-on reset release",
     kind: "commission",
@@ -10492,14 +10492,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RST_N"],
     rows: [
       { in: { VOK: "1", DLY: "1" }, out: { RST_N: "1" } },
-      { in: { VOK: "1", DLY: "0" }, out: { RST_N: "0" } },
-      { in: { VOK: "0", DLY: "1" }, out: { RST_N: "0" } },
-      { in: { VOK: "0", DLY: "0" }, out: { RST_N: "0" } },
+  { in: { VOK: "1", DLY: "0" }, out: { RST_N: "0" } },
+  { in: { VOK: "0", DLY: "1" }, out: { RST_N: "0" } },
+  { in: { VOK: "0", DLY: "0" }, out: { RST_N: "0" } },
     ],
     hint: "RST_N = VOK AND DLY · Living Device.",
     reward: "POR lights Living Device",
   },
-{
+  {
     id: "sf.bod",
     title: "Brownout detector trip",
     kind: "commission",
@@ -10521,14 +10521,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TRIP"],
     rows: [
       { in: { VLOW: "1", EN: "1" }, out: { TRIP: "1" } },
-      { in: { VLOW: "1", EN: "0" }, out: { TRIP: "0" } },
-      { in: { VLOW: "0", EN: "1" }, out: { TRIP: "0" } },
-      { in: { VLOW: "0", EN: "0" }, out: { TRIP: "0" } },
+  { in: { VLOW: "1", EN: "0" }, out: { TRIP: "0" } },
+  { in: { VLOW: "0", EN: "1" }, out: { TRIP: "0" } },
+  { in: { VLOW: "0", EN: "0" }, out: { TRIP: "0" } },
     ],
     hint: "TRIP = VLOW AND EN · Living Device.",
     reward: "Brownout lights Living Device",
   },
-{
+  {
     id: "sf.sync-r",
     title: "Synchronized reset release",
     kind: "commission",
@@ -10550,14 +10550,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SYNC"],
     rows: [
       { in: { ASYNC: "1", CLK: "1" }, out: { SYNC: "1" } },
-      { in: { ASYNC: "1", CLK: "0" }, out: { SYNC: "0" } },
-      { in: { ASYNC: "0", CLK: "1" }, out: { SYNC: "0" } },
-      { in: { ASYNC: "0", CLK: "0" }, out: { SYNC: "0" } },
+  { in: { ASYNC: "1", CLK: "0" }, out: { SYNC: "0" } },
+  { in: { ASYNC: "0", CLK: "1" }, out: { SYNC: "0" } },
+  { in: { ASYNC: "0", CLK: "0" }, out: { SYNC: "0" } },
     ],
     hint: "SYNC = ASYNC AND CLK · Living Device.",
     reward: "Sync reset lights Living Device",
   },
-{
+  {
     id: "sf.pll-lk",
     title: "PLL lock before use",
     kind: "commission",
@@ -10579,14 +10579,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["USE"],
     rows: [
       { in: { LOCK: "1", EN: "1" }, out: { USE: "1" } },
-      { in: { LOCK: "1", EN: "0" }, out: { USE: "0" } },
-      { in: { LOCK: "0", EN: "1" }, out: { USE: "0" } },
-      { in: { LOCK: "0", EN: "0" }, out: { USE: "0" } },
+  { in: { LOCK: "1", EN: "0" }, out: { USE: "0" } },
+  { in: { LOCK: "0", EN: "1" }, out: { USE: "0" } },
+  { in: { LOCK: "0", EN: "0" }, out: { USE: "0" } },
     ],
     hint: "USE = LOCK AND EN · Living Device.",
     reward: "PLL lock lights Living Device",
   },
-{
+  {
     id: "sf.scan-e",
     title: "Scan-chain enable",
     kind: "commission",
@@ -10608,14 +10608,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CHAIN"],
     rows: [
       { in: { SE: "1", SHIFT: "1" }, out: { CHAIN: "1" } },
-      { in: { SE: "1", SHIFT: "0" }, out: { CHAIN: "0" } },
-      { in: { SE: "0", SHIFT: "1" }, out: { CHAIN: "0" } },
-      { in: { SE: "0", SHIFT: "0" }, out: { CHAIN: "0" } },
+  { in: { SE: "1", SHIFT: "0" }, out: { CHAIN: "0" } },
+  { in: { SE: "0", SHIFT: "1" }, out: { CHAIN: "0" } },
+  { in: { SE: "0", SHIFT: "0" }, out: { CHAIN: "0" } },
     ],
     hint: "CHAIN = SE AND SHIFT · Living Device.",
     reward: "Scan enable lights Living Device",
   },
-{
+  {
     id: "sf.jtag-t",
     title: "JTAG TMS advance",
     kind: "commission",
@@ -10637,14 +10637,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ADV"],
     rows: [
       { in: { TMS: "1", CLK: "1" }, out: { ADV: "1" } },
-      { in: { TMS: "1", CLK: "0" }, out: { ADV: "0" } },
-      { in: { TMS: "0", CLK: "1" }, out: { ADV: "0" } },
-      { in: { TMS: "0", CLK: "0" }, out: { ADV: "0" } },
+  { in: { TMS: "1", CLK: "0" }, out: { ADV: "0" } },
+  { in: { TMS: "0", CLK: "1" }, out: { ADV: "0" } },
+  { in: { TMS: "0", CLK: "0" }, out: { ADV: "0" } },
     ],
     hint: "ADV = TMS AND CLK · Living Device.",
     reward: "JTAG TMS lights Living Device",
   },
-{
+  {
     id: "sf.noise-m",
     title: "Noise margin high OK",
     kind: "commission",
@@ -10666,14 +10666,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { VIN: "1", VIH: "1" }, out: { OK: "1" } },
-      { in: { VIN: "1", VIH: "0" }, out: { OK: "0" } },
-      { in: { VIN: "0", VIH: "1" }, out: { OK: "0" } },
-      { in: { VIN: "0", VIH: "0" }, out: { OK: "0" } },
+  { in: { VIN: "1", VIH: "0" }, out: { OK: "0" } },
+  { in: { VIN: "0", VIH: "1" }, out: { OK: "0" } },
+  { in: { VIN: "0", VIH: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = VIN AND VIH · Living Device.",
     reward: "Noise margin lights Living Device",
   },
-{
+  {
     id: "sf.term",
     title: "Line termination match",
     kind: "commission",
@@ -10695,14 +10695,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MATCH"],
     rows: [
       { in: { EN: "1", LINE: "1" }, out: { MATCH: "1" } },
-      { in: { EN: "1", LINE: "0" }, out: { MATCH: "0" } },
-      { in: { EN: "0", LINE: "1" }, out: { MATCH: "0" } },
-      { in: { EN: "0", LINE: "0" }, out: { MATCH: "0" } },
+  { in: { EN: "1", LINE: "0" }, out: { MATCH: "0" } },
+  { in: { EN: "0", LINE: "1" }, out: { MATCH: "0" } },
+  { in: { EN: "0", LINE: "0" }, out: { MATCH: "0" } },
     ],
     hint: "MATCH = EN AND LINE · Living Device.",
     reward: "Termination lights Living Device",
   },
-{
+  {
     id: "sf.nmi",
     title: "NMI arm trap",
     kind: "commission",
@@ -10724,14 +10724,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TRAP"],
     rows: [
       { in: { NMI: "1", EN: "1" }, out: { TRAP: "1" } },
-      { in: { NMI: "1", EN: "0" }, out: { TRAP: "0" } },
-      { in: { NMI: "0", EN: "1" }, out: { TRAP: "0" } },
-      { in: { NMI: "0", EN: "0" }, out: { TRAP: "0" } },
+  { in: { NMI: "1", EN: "0" }, out: { TRAP: "0" } },
+  { in: { NMI: "0", EN: "1" }, out: { TRAP: "0" } },
+  { in: { NMI: "0", EN: "0" }, out: { TRAP: "0" } },
     ],
     hint: "TRAP = NMI AND EN · Living Device.",
     reward: "NMI lights Living Device",
   },
-{
+  {
     id: "sf.div2",
     title: "Clock divide enable",
     kind: "commission",
@@ -10753,14 +10753,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PULSE"],
     rows: [
       { in: { CLK: "1", EN: "1" }, out: { PULSE: "1" } },
-      { in: { CLK: "1", EN: "0" }, out: { PULSE: "0" } },
-      { in: { CLK: "0", EN: "1" }, out: { PULSE: "0" } },
-      { in: { CLK: "0", EN: "0" }, out: { PULSE: "0" } },
+  { in: { CLK: "1", EN: "0" }, out: { PULSE: "0" } },
+  { in: { CLK: "0", EN: "1" }, out: { PULSE: "0" } },
+  { in: { CLK: "0", EN: "0" }, out: { PULSE: "0" } },
     ],
     hint: "PULSE = CLK AND EN · Living Device.",
     reward: "Clock div lights Living Device",
   },
-{
+  {
     id: "sf.bist-g",
     title: "BIST start when idle",
     kind: "commission",
@@ -10782,14 +10782,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { START: "1", IDLE: "1" }, out: { GO: "1" } },
-      { in: { START: "1", IDLE: "0" }, out: { GO: "0" } },
-      { in: { START: "0", IDLE: "1" }, out: { GO: "0" } },
-      { in: { START: "0", IDLE: "0" }, out: { GO: "0" } },
+  { in: { START: "1", IDLE: "0" }, out: { GO: "0" } },
+  { in: { START: "0", IDLE: "1" }, out: { GO: "0" } },
+  { in: { START: "0", IDLE: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = START AND IDLE · Living Device.",
     reward: "BIST go lights Living Device",
   },
-{
+  {
     id: "sf.bscan-c",
     title: "Boundary-scan capture",
     kind: "commission",
@@ -10811,14 +10811,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SNAP"],
     rows: [
       { in: { CAP: "1", SE: "1" }, out: { SNAP: "1" } },
-      { in: { CAP: "1", SE: "0" }, out: { SNAP: "0" } },
-      { in: { CAP: "0", SE: "1" }, out: { SNAP: "0" } },
-      { in: { CAP: "0", SE: "0" }, out: { SNAP: "0" } },
+  { in: { CAP: "1", SE: "0" }, out: { SNAP: "0" } },
+  { in: { CAP: "0", SE: "1" }, out: { SNAP: "0" } },
+  { in: { CAP: "0", SE: "0" }, out: { SNAP: "0" } },
     ],
     hint: "SNAP = CAP AND SE · Living Device.",
     reward: "Boundary capture lights Living Device",
   },
-{
+  {
     id: "sf.pop-2",
     title: "Popcount both ones",
     kind: "commission",
@@ -10840,14 +10840,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TWO"],
     rows: [
       { in: { A: "1", B: "1" }, out: { TWO: "1" } },
-      { in: { A: "1", B: "0" }, out: { TWO: "0" } },
-      { in: { A: "0", B: "1" }, out: { TWO: "0" } },
-      { in: { A: "0", B: "0" }, out: { TWO: "0" } },
+  { in: { A: "1", B: "0" }, out: { TWO: "0" } },
+  { in: { A: "0", B: "1" }, out: { TWO: "0" } },
+  { in: { A: "0", B: "0" }, out: { TWO: "0" } },
     ],
     hint: "TWO = A AND B · Living Device.",
     reward: "Popcount lights Living Device",
   },
-{
+  {
     id: "sf.prio-t",
     title: "Priority low takes free",
     kind: "commission",
@@ -10869,14 +10869,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAKE"],
     rows: [
       { in: { LO: "1", FREE: "1" }, out: { TAKE: "1" } },
-      { in: { LO: "1", FREE: "0" }, out: { TAKE: "0" } },
-      { in: { LO: "0", FREE: "1" }, out: { TAKE: "0" } },
-      { in: { LO: "0", FREE: "0" }, out: { TAKE: "0" } },
+  { in: { LO: "1", FREE: "0" }, out: { TAKE: "0" } },
+  { in: { LO: "0", FREE: "1" }, out: { TAKE: "0" } },
+  { in: { LO: "0", FREE: "0" }, out: { TAKE: "0" } },
     ],
     hint: "TAKE = LO AND FREE · Living Device.",
     reward: "Priority take lights Living Device",
   },
-{
+  {
     id: "sf.s1-cov",
     title: "Static-1 hazard cover",
     kind: "commission",
@@ -10898,14 +10898,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["F"],
     rows: [
       { in: { T1: "0", T2: "0" }, out: { F: "0" } },
-      { in: { T1: "1", T2: "0" }, out: { F: "1" } },
-      { in: { T1: "0", T2: "1" }, out: { F: "1" } },
-      { in: { T1: "1", T2: "1" }, out: { F: "1" } },
+  { in: { T1: "1", T2: "0" }, out: { F: "1" } },
+  { in: { T1: "0", T2: "1" }, out: { F: "1" } },
+  { in: { T1: "1", T2: "1" }, out: { F: "1" } },
     ],
     hint: "F = T1 OR T2 · Living Device.",
     reward: "Static-1 cover lights Living Device",
   },
-{
+  {
     id: "sf.skew",
     title: "Clock skew risk window",
     kind: "commission",
@@ -10927,14 +10927,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RISK"],
     rows: [
       { in: { EARLY: "1", LATE: "1" }, out: { RISK: "1" } },
-      { in: { EARLY: "1", LATE: "0" }, out: { RISK: "0" } },
-      { in: { EARLY: "0", LATE: "1" }, out: { RISK: "0" } },
-      { in: { EARLY: "0", LATE: "0" }, out: { RISK: "0" } },
+  { in: { EARLY: "1", LATE: "0" }, out: { RISK: "0" } },
+  { in: { EARLY: "0", LATE: "1" }, out: { RISK: "0" } },
+  { in: { EARLY: "0", LATE: "0" }, out: { RISK: "0" } },
     ],
     hint: "RISK = EARLY AND LATE · Living Device.",
     reward: "Skew risk lights Living Device",
   },
-{
+  {
     id: "sf.aoi22",
     title: "AOI22 complex gate",
     kind: "commission",
@@ -10956,15 +10956,15 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0", C: "0", D: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1", C: "0", D: "0" }, out: { Y: "0" } },
-      { in: { A: "0", B: "0", C: "1", D: "1" }, out: { Y: "0" } },
-      { in: { A: "1", B: "0", C: "1", D: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1", C: "1", D: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "1", C: "0", D: "0" }, out: { Y: "0" } },
+  { in: { A: "0", B: "0", C: "1", D: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0", C: "1", D: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1", C: "1", D: "1" }, out: { Y: "0" } },
     ],
     hint: "Y = NOT ((A AND B) OR (C AND D)) · Living Device.",
     reward: "AOI22 lights Living Device",
   },
-{
+  {
     id: "sf.oai22",
     title: "OAI22 complex gate",
     kind: "commission",
@@ -10986,15 +10986,15 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "0", B: "0", C: "0", D: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0", C: "1", D: "0" }, out: { Y: "0" } },
-      { in: { A: "0", B: "0", C: "1", D: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1", C: "0", D: "0" }, out: { Y: "1" } },
-      { in: { A: "1", B: "1", C: "1", D: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0", C: "1", D: "0" }, out: { Y: "0" } },
+  { in: { A: "0", B: "0", C: "1", D: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1", C: "0", D: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1", C: "1", D: "1" }, out: { Y: "0" } },
     ],
     hint: "Y = NOT ((A OR B) AND (C OR D)) · Living Device.",
     reward: "OAI22 lights Living Device",
   },
-{
+  {
     id: "sf.tg-ps",
     title: "TG complementary pass",
     kind: "commission",
@@ -11016,14 +11016,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PASS"],
     rows: [
       { in: { EN: "1", ENB: "1" }, out: { PASS: "1" } },
-      { in: { EN: "1", ENB: "0" }, out: { PASS: "0" } },
-      { in: { EN: "0", ENB: "1" }, out: { PASS: "0" } },
-      { in: { EN: "0", ENB: "0" }, out: { PASS: "0" } },
+  { in: { EN: "1", ENB: "0" }, out: { PASS: "0" } },
+  { in: { EN: "0", ENB: "1" }, out: { PASS: "0" } },
+  { in: { EN: "0", ENB: "0" }, out: { PASS: "0" } },
     ],
     hint: "PASS = EN AND ENB · Living Device.",
     reward: "TG pass lights Living Device",
   },
-{
+  {
     id: "sf.weak-1",
     title: "Weak-1 pull-up float",
     kind: "commission",
@@ -11045,14 +11045,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["H"],
     rows: [
       { in: { PU: "1", Z: "1" }, out: { H: "1" } },
-      { in: { PU: "1", Z: "0" }, out: { H: "0" } },
-      { in: { PU: "0", Z: "1" }, out: { H: "0" } },
-      { in: { PU: "0", Z: "0" }, out: { H: "0" } },
+  { in: { PU: "1", Z: "0" }, out: { H: "0" } },
+  { in: { PU: "0", Z: "1" }, out: { H: "0" } },
+  { in: { PU: "0", Z: "0" }, out: { H: "0" } },
     ],
     hint: "H = PU AND Z · Living Device.",
     reward: "Weak-1 lights Living Device",
   },
-{
+  {
     id: "sf.gray-n",
     title: "Gray bit from binary",
     kind: "commission",
@@ -11074,14 +11074,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["G0"],
     rows: [
       { in: { B0: "0", B1: "0" }, out: { G0: "0" } },
-      { in: { B0: "1", B1: "0" }, out: { G0: "1" } },
-      { in: { B0: "0", B1: "1" }, out: { G0: "1" } },
-      { in: { B0: "1", B1: "1" }, out: { G0: "0" } },
+  { in: { B0: "1", B1: "0" }, out: { G0: "1" } },
+  { in: { B0: "0", B1: "1" }, out: { G0: "1" } },
+  { in: { B0: "1", B1: "1" }, out: { G0: "0" } },
     ],
     hint: "G0 = B0 XOR B1 · Living Device.",
     reward: "Gray bit lights Living Device",
   },
-{
+  {
     id: "sf.bin-oh",
     title: "Binary to one-hot Y3",
     kind: "commission",
@@ -11103,14 +11103,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y3"],
     rows: [
       { in: { A: "1", B: "1" }, out: { Y3: "1" } },
-      { in: { A: "1", B: "0" }, out: { Y3: "0" } },
-      { in: { A: "0", B: "1" }, out: { Y3: "0" } },
-      { in: { A: "0", B: "0" }, out: { Y3: "0" } },
+  { in: { A: "1", B: "0" }, out: { Y3: "0" } },
+  { in: { A: "0", B: "1" }, out: { Y3: "0" } },
+  { in: { A: "0", B: "0" }, out: { Y3: "0" } },
     ],
     hint: "Y3 = A AND B · Living Device.",
     reward: "Bin→OH lights Living Device",
   },
-{
+  {
     id: "sf.bcd-cy",
     title: "BCD digit carry out",
     kind: "commission",
@@ -11132,14 +11132,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["COUT"],
     rows: [
       { in: { GE10: "1", CIN: "0" }, out: { COUT: "1" } },
-      { in: { GE10: "0", CIN: "1" }, out: { COUT: "1" } },
-      { in: { GE10: "1", CIN: "1" }, out: { COUT: "1" } },
-      { in: { GE10: "0", CIN: "0" }, out: { COUT: "0" } },
+  { in: { GE10: "0", CIN: "1" }, out: { COUT: "1" } },
+  { in: { GE10: "1", CIN: "1" }, out: { COUT: "1" } },
+  { in: { GE10: "0", CIN: "0" }, out: { COUT: "0" } },
     ],
     hint: "COUT = GE10 OR CIN · Living Device.",
     reward: "BCD carry lights Living Device",
   },
-{
+  {
     id: "sf.hyst",
     title: "Hysteresis arm band",
     kind: "commission",
@@ -11161,14 +11161,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ARM"],
     rows: [
       { in: { HI: "1", LO: "1" }, out: { ARM: "1" } },
-      { in: { HI: "1", LO: "0" }, out: { ARM: "0" } },
-      { in: { HI: "0", LO: "1" }, out: { ARM: "0" } },
-      { in: { HI: "0", LO: "0" }, out: { ARM: "0" } },
+  { in: { HI: "1", LO: "0" }, out: { ARM: "0" } },
+  { in: { HI: "0", LO: "1" }, out: { ARM: "0" } },
+  { in: { HI: "0", LO: "0" }, out: { ARM: "0" } },
     ],
     hint: "ARM = HI AND LO · Living Device.",
     reward: "Hysteresis lights Living Device",
   },
-{
+  {
     id: "sf.lvds",
     title: "LVDS pair enable",
     kind: "commission",
@@ -11190,14 +11190,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DIFF"],
     rows: [
       { in: { EN: "1", PAIR: "1" }, out: { DIFF: "1" } },
-      { in: { EN: "1", PAIR: "0" }, out: { DIFF: "0" } },
-      { in: { EN: "0", PAIR: "1" }, out: { DIFF: "0" } },
-      { in: { EN: "0", PAIR: "0" }, out: { DIFF: "0" } },
+  { in: { EN: "1", PAIR: "0" }, out: { DIFF: "0" } },
+  { in: { EN: "0", PAIR: "1" }, out: { DIFF: "0" } },
+  { in: { EN: "0", PAIR: "0" }, out: { DIFF: "0" } },
     ],
     hint: "DIFF = EN AND PAIR · Living Device.",
     reward: "LVDS lights Living Device",
   },
-{
+  {
     id: "sf.diff-rx",
     title: "Diff receiver compare",
     kind: "commission",
@@ -11219,14 +11219,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OUT"],
     rows: [
       { in: { P: "0", N: "0" }, out: { OUT: "0" } },
-      { in: { P: "1", N: "0" }, out: { OUT: "1" } },
-      { in: { P: "0", N: "1" }, out: { OUT: "1" } },
-      { in: { P: "1", N: "1" }, out: { OUT: "0" } },
+  { in: { P: "1", N: "0" }, out: { OUT: "1" } },
+  { in: { P: "0", N: "1" }, out: { OUT: "1" } },
+  { in: { P: "1", N: "1" }, out: { OUT: "0" } },
     ],
     hint: "OUT = P XOR N · Living Device.",
     reward: "Diff RX lights Living Device",
   },
-{
+  {
     id: "sf.xor-rd",
     title: "XOR-reduction parity",
     kind: "commission",
@@ -11248,14 +11248,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["P"],
     rows: [
       { in: { A: "0", B: "0" }, out: { P: "0" } },
-      { in: { A: "1", B: "0" }, out: { P: "1" } },
-      { in: { A: "0", B: "1" }, out: { P: "1" } },
-      { in: { A: "1", B: "1" }, out: { P: "0" } },
+  { in: { A: "1", B: "0" }, out: { P: "1" } },
+  { in: { A: "0", B: "1" }, out: { P: "1" } },
+  { in: { A: "1", B: "1" }, out: { P: "0" } },
     ],
     hint: "P = A XOR B · Living Device.",
     reward: "XOR-reduce lights Living Device",
   },
-{
+  {
     id: "sf.therm",
     title: "Thermometer no-hole",
     kind: "commission",
@@ -11277,14 +11277,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { T1: "0", T0: "0" }, out: { OK: "1" } },
-      { in: { T1: "0", T0: "1" }, out: { OK: "1" } },
-      { in: { T1: "1", T0: "1" }, out: { OK: "1" } },
-      { in: { T1: "1", T0: "0" }, out: { OK: "0" } },
+  { in: { T1: "0", T0: "1" }, out: { OK: "1" } },
+  { in: { T1: "1", T0: "1" }, out: { OK: "1" } },
+  { in: { T1: "1", T0: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = NOT T1 OR T0 · Living Device.",
     reward: "Thermometer lights Living Device",
   },
-{
+  {
     id: "sf.s0-cov",
     title: "Static-0 hazard cover",
     kind: "commission",
@@ -11306,14 +11306,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["F"],
     rows: [
       { in: { T1: "0", T2: "0" }, out: { F: "0" } },
-      { in: { T1: "1", T2: "0" }, out: { F: "0" } },
-      { in: { T1: "0", T2: "1" }, out: { F: "0" } },
-      { in: { T1: "1", T2: "1" }, out: { F: "1" } },
+  { in: { T1: "1", T2: "0" }, out: { F: "0" } },
+  { in: { T1: "0", T2: "1" }, out: { F: "0" } },
+  { in: { T1: "1", T2: "1" }, out: { F: "1" } },
     ],
     hint: "F = T1 AND T2 · Living Device.",
     reward: "Static-0 cover lights Living Device",
   },
-{
+  {
     id: "sf.crc-n",
     title: "CRC feedback nibble",
     kind: "commission",
@@ -11335,14 +11335,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FB"],
     rows: [
       { in: { DIN: "0", TAP: "0" }, out: { FB: "0" } },
-      { in: { DIN: "1", TAP: "0" }, out: { FB: "1" } },
-      { in: { DIN: "0", TAP: "1" }, out: { FB: "1" } },
-      { in: { DIN: "1", TAP: "1" }, out: { FB: "0" } },
+  { in: { DIN: "1", TAP: "0" }, out: { FB: "1" } },
+  { in: { DIN: "0", TAP: "1" }, out: { FB: "1" } },
+  { in: { DIN: "1", TAP: "1" }, out: { FB: "0" } },
     ],
     hint: "FB = DIN XOR TAP · Living Device.",
     reward: "CRC nibble lights Living Device",
   },
-{
+  {
     id: "sf.lfsr-t",
     title: "LFSR Fibonacci tap",
     kind: "commission",
@@ -11364,14 +11364,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAP"],
     rows: [
       { in: { Q0: "0", Q2: "0" }, out: { TAP: "0" } },
-      { in: { Q0: "1", Q2: "0" }, out: { TAP: "1" } },
-      { in: { Q0: "0", Q2: "1" }, out: { TAP: "1" } },
-      { in: { Q0: "1", Q2: "1" }, out: { TAP: "0" } },
+  { in: { Q0: "1", Q2: "0" }, out: { TAP: "1" } },
+  { in: { Q0: "0", Q2: "1" }, out: { TAP: "1" } },
+  { in: { Q0: "1", Q2: "1" }, out: { TAP: "0" } },
     ],
     hint: "TAP = Q0 XOR Q2 · Living Device.",
     reward: "LFSR tap lights Living Device",
   },
-{
+  {
     id: "sf.hold-x",
     title: "Hold-fix delay path",
     kind: "commission",
@@ -11393,14 +11393,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { MARGIN: "1", CAP: "1" }, out: { OK: "1" } },
-      { in: { MARGIN: "1", CAP: "0" }, out: { OK: "0" } },
-      { in: { MARGIN: "0", CAP: "1" }, out: { OK: "0" } },
-      { in: { MARGIN: "0", CAP: "0" }, out: { OK: "0" } },
+  { in: { MARGIN: "1", CAP: "0" }, out: { OK: "0" } },
+  { in: { MARGIN: "0", CAP: "1" }, out: { OK: "0" } },
+  { in: { MARGIN: "0", CAP: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = MARGIN AND CAP · Living Device.",
     reward: "Hold fix lights Living Device",
   },
-{
+  {
     id: "sf.pmp-en",
     title: "PMP region hit",
     kind: "commission",
@@ -11422,14 +11422,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { MATCH: "1", EN: "1" }, out: { HIT: "1" } },
-      { in: { MATCH: "1", EN: "0" }, out: { HIT: "0" } },
-      { in: { MATCH: "0", EN: "1" }, out: { HIT: "0" } },
-      { in: { MATCH: "0", EN: "0" }, out: { HIT: "0" } },
+  { in: { MATCH: "1", EN: "0" }, out: { HIT: "0" } },
+  { in: { MATCH: "0", EN: "1" }, out: { HIT: "0" } },
+  { in: { MATCH: "0", EN: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = MATCH AND EN · Living Device.",
     reward: "PMP lights Living Device",
   },
-{
+  {
     id: "sf.asid-t",
     title: "TLB ASID tag hit",
     kind: "commission",
@@ -11451,14 +11451,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { TAG: "1", ASID: "1" }, out: { HIT: "1" } },
-      { in: { TAG: "1", ASID: "0" }, out: { HIT: "0" } },
-      { in: { TAG: "0", ASID: "1" }, out: { HIT: "0" } },
-      { in: { TAG: "0", ASID: "0" }, out: { HIT: "0" } },
+  { in: { TAG: "1", ASID: "0" }, out: { HIT: "0" } },
+  { in: { TAG: "0", ASID: "1" }, out: { HIT: "0" } },
+  { in: { TAG: "0", ASID: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = TAG AND ASID · Living Device.",
     reward: "ASID tag lights Living Device",
   },
-{
+  {
     id: "sf.way-pr",
     title: "Way predictor valid",
     kind: "commission",
@@ -11480,14 +11480,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WAY"],
     rows: [
       { in: { PRED: "1", V: "1" }, out: { WAY: "1" } },
-      { in: { PRED: "1", V: "0" }, out: { WAY: "0" } },
-      { in: { PRED: "0", V: "1" }, out: { WAY: "0" } },
-      { in: { PRED: "0", V: "0" }, out: { WAY: "0" } },
+  { in: { PRED: "1", V: "0" }, out: { WAY: "0" } },
+  { in: { PRED: "0", V: "1" }, out: { WAY: "0" } },
+  { in: { PRED: "0", V: "0" }, out: { WAY: "0" } },
     ],
     hint: "WAY = PRED AND V · Living Device.",
     reward: "Way pred lights Living Device",
   },
-{
+  {
     id: "sf.dir-ow",
     title: "Directory owner grant",
     kind: "commission",
@@ -11509,14 +11509,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OWN"],
     rows: [
       { in: { REQ: "1", FREE: "1" }, out: { OWN: "1" } },
-      { in: { REQ: "1", FREE: "0" }, out: { OWN: "0" } },
-      { in: { REQ: "0", FREE: "1" }, out: { OWN: "0" } },
-      { in: { REQ: "0", FREE: "0" }, out: { OWN: "0" } },
+  { in: { REQ: "1", FREE: "0" }, out: { OWN: "0" } },
+  { in: { REQ: "0", FREE: "1" }, out: { OWN: "0" } },
+  { in: { REQ: "0", FREE: "0" }, out: { OWN: "0" } },
     ],
     hint: "OWN = REQ AND FREE · Living Device.",
     reward: "Dir own lights Living Device",
   },
-{
+  {
     id: "sf.mtcmp",
     title: "mtimecmp fire",
     kind: "commission",
@@ -11538,14 +11538,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["IRQ"],
     rows: [
       { in: { GE: "1", EN: "1" }, out: { IRQ: "1" } },
-      { in: { GE: "1", EN: "0" }, out: { IRQ: "0" } },
-      { in: { GE: "0", EN: "1" }, out: { IRQ: "0" } },
-      { in: { GE: "0", EN: "0" }, out: { IRQ: "0" } },
+  { in: { GE: "1", EN: "0" }, out: { IRQ: "0" } },
+  { in: { GE: "0", EN: "1" }, out: { IRQ: "0" } },
+  { in: { GE: "0", EN: "0" }, out: { IRQ: "0" } },
     ],
     hint: "IRQ = GE AND EN · Living Device.",
     reward: "mtimecmp lights Living Device",
   },
-{
+  {
     id: "sf.msip",
     title: "MSIP software IRQ",
     kind: "commission",
@@ -11567,14 +11567,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["IRQ"],
     rows: [
       { in: { MSIP: "1", MIE: "1" }, out: { IRQ: "1" } },
-      { in: { MSIP: "1", MIE: "0" }, out: { IRQ: "0" } },
-      { in: { MSIP: "0", MIE: "1" }, out: { IRQ: "0" } },
-      { in: { MSIP: "0", MIE: "0" }, out: { IRQ: "0" } },
+  { in: { MSIP: "1", MIE: "0" }, out: { IRQ: "0" } },
+  { in: { MSIP: "0", MIE: "1" }, out: { IRQ: "0" } },
+  { in: { MSIP: "0", MIE: "0" }, out: { IRQ: "0" } },
     ],
     hint: "IRQ = MSIP AND MIE · Living Device.",
     reward: "MSIP lights Living Device",
   },
-{
+  {
     id: "sf.plic-c",
     title: "PLIC claim enable",
     kind: "commission",
@@ -11596,14 +11596,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CLAIM"],
     rows: [
       { in: { PEND: "1", EN: "1" }, out: { CLAIM: "1" } },
-      { in: { PEND: "1", EN: "0" }, out: { CLAIM: "0" } },
-      { in: { PEND: "0", EN: "1" }, out: { CLAIM: "0" } },
-      { in: { PEND: "0", EN: "0" }, out: { CLAIM: "0" } },
+  { in: { PEND: "1", EN: "0" }, out: { CLAIM: "0" } },
+  { in: { PEND: "0", EN: "1" }, out: { CLAIM: "0" } },
+  { in: { PEND: "0", EN: "0" }, out: { CLAIM: "0" } },
     ],
     hint: "CLAIM = PEND AND EN · Living Device.",
     reward: "PLIC claim lights Living Device",
   },
-{
+  {
     id: "sf.sat-ad",
     title: "Saturating add flag",
     kind: "commission",
@@ -11625,14 +11625,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SAT"],
     rows: [
       { in: { COUT: "1", SIGN: "0" }, out: { SAT: "1" } },
-      { in: { COUT: "0", SIGN: "1" }, out: { SAT: "1" } },
-      { in: { COUT: "1", SIGN: "1" }, out: { SAT: "1" } },
-      { in: { COUT: "0", SIGN: "0" }, out: { SAT: "0" } },
+  { in: { COUT: "0", SIGN: "1" }, out: { SAT: "1" } },
+  { in: { COUT: "1", SIGN: "1" }, out: { SAT: "1" } },
+  { in: { COUT: "0", SIGN: "0" }, out: { SAT: "0" } },
     ],
     hint: "SAT = COUT OR SIGN · Living Device.",
     reward: "Sat add lights Living Device",
   },
-{
+  {
     id: "sf.ham-sy",
     title: "Hamming syndrome any",
     kind: "commission",
@@ -11654,14 +11654,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ERR"],
     rows: [
       { in: { S0: "0", S1: "0" }, out: { ERR: "0" } },
-      { in: { S0: "1", S1: "0" }, out: { ERR: "1" } },
-      { in: { S0: "0", S1: "1" }, out: { ERR: "1" } },
-      { in: { S0: "1", S1: "1" }, out: { ERR: "1" } },
+  { in: { S0: "1", S1: "0" }, out: { ERR: "1" } },
+  { in: { S0: "0", S1: "1" }, out: { ERR: "1" } },
+  { in: { S0: "1", S1: "1" }, out: { ERR: "1" } },
     ],
     hint: "ERR = S0 OR S1 · Living Device.",
     reward: "Hamming syndrome lights Living Device",
   },
-{
+  {
     id: "sf.secded",
     title: "SECDED double detect",
     kind: "commission",
@@ -11683,14 +11683,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DED"],
     rows: [
       { in: { SYN: "1", PZ: "1" }, out: { DED: "1" } },
-      { in: { SYN: "1", PZ: "0" }, out: { DED: "0" } },
-      { in: { SYN: "0", PZ: "1" }, out: { DED: "0" } },
-      { in: { SYN: "0", PZ: "0" }, out: { DED: "0" } },
+  { in: { SYN: "1", PZ: "0" }, out: { DED: "0" } },
+  { in: { SYN: "0", PZ: "1" }, out: { DED: "0" } },
+  { in: { SYN: "0", PZ: "0" }, out: { DED: "0" } },
     ],
     hint: "DED = SYN AND PZ · Living Device.",
     reward: "SECDED lights Living Device",
   },
-{
+  {
     id: "sf.raid-p",
     title: "RAID parity rebuild",
     kind: "commission",
@@ -11712,14 +11712,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["P"],
     rows: [
       { in: { D0: "0", D1: "0" }, out: { P: "0" } },
-      { in: { D0: "1", D1: "0" }, out: { P: "1" } },
-      { in: { D0: "0", D1: "1" }, out: { P: "1" } },
-      { in: { D0: "1", D1: "1" }, out: { P: "0" } },
+  { in: { D0: "1", D1: "0" }, out: { P: "1" } },
+  { in: { D0: "0", D1: "1" }, out: { P: "1" } },
+  { in: { D0: "1", D1: "1" }, out: { P: "0" } },
     ],
     hint: "P = D0 XOR D1 · Living Device.",
     reward: "RAID parity lights Living Device",
   },
-{
+  {
     id: "sf.setup-x",
     title: "Setup-fix launch path",
     kind: "commission",
@@ -11741,14 +11741,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { MARGIN: "1", LAUNCH: "1" }, out: { OK: "1" } },
-      { in: { MARGIN: "1", LAUNCH: "0" }, out: { OK: "0" } },
-      { in: { MARGIN: "0", LAUNCH: "1" }, out: { OK: "0" } },
-      { in: { MARGIN: "0", LAUNCH: "0" }, out: { OK: "0" } },
+  { in: { MARGIN: "1", LAUNCH: "0" }, out: { OK: "0" } },
+  { in: { MARGIN: "0", LAUNCH: "1" }, out: { OK: "0" } },
+  { in: { MARGIN: "0", LAUNCH: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = MARGIN AND LAUNCH · Living Device.",
     reward: "Setup fix lights Living Device",
   },
-{
+  {
     id: "sf.eq-fd",
     title: "Equality fold AND",
     kind: "commission",
@@ -11770,14 +11770,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EQ"],
     rows: [
       { in: { E0: "1", E1: "1" }, out: { EQ: "1" } },
-      { in: { E0: "1", E1: "0" }, out: { EQ: "0" } },
-      { in: { E0: "0", E1: "1" }, out: { EQ: "0" } },
-      { in: { E0: "0", E1: "0" }, out: { EQ: "0" } },
+  { in: { E0: "1", E1: "0" }, out: { EQ: "0" } },
+  { in: { E0: "0", E1: "1" }, out: { EQ: "0" } },
+  { in: { E0: "0", E1: "0" }, out: { EQ: "0" } },
     ],
     hint: "EQ = E0 AND E1 · Living Device.",
     reward: "Eq fold lights Living Device",
   },
-{
+  {
     id: "sf.ssip",
     title: "SSIP supervisor IPI",
     kind: "commission",
@@ -11799,14 +11799,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["IRQ"],
     rows: [
       { in: { SSIP: "1", SIE: "1" }, out: { IRQ: "1" } },
-      { in: { SSIP: "1", SIE: "0" }, out: { IRQ: "0" } },
-      { in: { SSIP: "0", SIE: "1" }, out: { IRQ: "0" } },
-      { in: { SSIP: "0", SIE: "0" }, out: { IRQ: "0" } },
+  { in: { SSIP: "1", SIE: "0" }, out: { IRQ: "0" } },
+  { in: { SSIP: "0", SIE: "1" }, out: { IRQ: "0" } },
+  { in: { SSIP: "0", SIE: "0" }, out: { IRQ: "0" } },
     ],
     hint: "IRQ = SSIP AND SIE · Living Device.",
     reward: "SSIP lights Living Device",
   },
-{
+  {
     id: "sf.stip",
     title: "STIP supervisor timer",
     kind: "commission",
@@ -11828,14 +11828,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["IRQ"],
     rows: [
       { in: { STIP: "1", SIE: "1" }, out: { IRQ: "1" } },
-      { in: { STIP: "1", SIE: "0" }, out: { IRQ: "0" } },
-      { in: { STIP: "0", SIE: "1" }, out: { IRQ: "0" } },
-      { in: { STIP: "0", SIE: "0" }, out: { IRQ: "0" } },
+  { in: { STIP: "1", SIE: "0" }, out: { IRQ: "0" } },
+  { in: { STIP: "0", SIE: "1" }, out: { IRQ: "0" } },
+  { in: { STIP: "0", SIE: "0" }, out: { IRQ: "0" } },
     ],
     hint: "IRQ = STIP AND SIE · Living Device.",
     reward: "STIP lights Living Device",
   },
-{
+  {
     id: "sf.mirror",
     title: "Mirror write both",
     kind: "commission",
@@ -11857,14 +11857,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { WR: "1", BOTH: "1" }, out: { OK: "1" } },
-      { in: { WR: "1", BOTH: "0" }, out: { OK: "0" } },
-      { in: { WR: "0", BOTH: "1" }, out: { OK: "0" } },
-      { in: { WR: "0", BOTH: "0" }, out: { OK: "0" } },
+  { in: { WR: "1", BOTH: "0" }, out: { OK: "0" } },
+  { in: { WR: "0", BOTH: "1" }, out: { OK: "0" } },
+  { in: { WR: "0", BOTH: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = WR AND BOTH · Living Device.",
     reward: "Mirror write lights Living Device",
   },
-{
+  {
     id: "sf.meip",
     title: "MEIP machine external",
     kind: "commission",
@@ -11886,14 +11886,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["IRQ"],
     rows: [
       { in: { MEIP: "1", MIE: "1" }, out: { IRQ: "1" } },
-      { in: { MEIP: "1", MIE: "0" }, out: { IRQ: "0" } },
-      { in: { MEIP: "0", MIE: "1" }, out: { IRQ: "0" } },
-      { in: { MEIP: "0", MIE: "0" }, out: { IRQ: "0" } },
+  { in: { MEIP: "1", MIE: "0" }, out: { IRQ: "0" } },
+  { in: { MEIP: "0", MIE: "1" }, out: { IRQ: "0" } },
+  { in: { MEIP: "0", MIE: "0" }, out: { IRQ: "0" } },
     ],
     hint: "IRQ = MEIP AND MIE · Living Device.",
     reward: "MEIP lights Living Device",
   },
-{
+  {
     id: "sf.mtip",
     title: "MTIP machine timer",
     kind: "commission",
@@ -11915,14 +11915,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["IRQ"],
     rows: [
       { in: { MTIP: "1", MIE: "1" }, out: { IRQ: "1" } },
-      { in: { MTIP: "1", MIE: "0" }, out: { IRQ: "0" } },
-      { in: { MTIP: "0", MIE: "1" }, out: { IRQ: "0" } },
-      { in: { MTIP: "0", MIE: "0" }, out: { IRQ: "0" } },
+  { in: { MTIP: "1", MIE: "0" }, out: { IRQ: "0" } },
+  { in: { MTIP: "0", MIE: "1" }, out: { IRQ: "0" } },
+  { in: { MTIP: "0", MIE: "0" }, out: { IRQ: "0" } },
     ],
     hint: "IRQ = MTIP AND MIE · Living Device.",
     reward: "MTIP lights Living Device",
   },
-{
+  {
     id: "sf.seip",
     title: "SEIP supervisor external",
     kind: "commission",
@@ -11944,14 +11944,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["IRQ"],
     rows: [
       { in: { SEIP: "1", SIE: "1" }, out: { IRQ: "1" } },
-      { in: { SEIP: "1", SIE: "0" }, out: { IRQ: "0" } },
-      { in: { SEIP: "0", SIE: "1" }, out: { IRQ: "0" } },
-      { in: { SEIP: "0", SIE: "0" }, out: { IRQ: "0" } },
+  { in: { SEIP: "1", SIE: "0" }, out: { IRQ: "0" } },
+  { in: { SEIP: "0", SIE: "1" }, out: { IRQ: "0" } },
+  { in: { SEIP: "0", SIE: "0" }, out: { IRQ: "0" } },
     ],
     hint: "IRQ = SEIP AND SIE · Living Device.",
     reward: "SEIP lights Living Device",
   },
-{
+  {
     id: "sf.mret-e",
     title: "MRET mode enable",
     kind: "commission",
@@ -11973,14 +11973,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RET"],
     rows: [
       { in: { MRET: "1", M: "1" }, out: { RET: "1" } },
-      { in: { MRET: "1", M: "0" }, out: { RET: "0" } },
-      { in: { MRET: "0", M: "1" }, out: { RET: "0" } },
-      { in: { MRET: "0", M: "0" }, out: { RET: "0" } },
+  { in: { MRET: "1", M: "0" }, out: { RET: "0" } },
+  { in: { MRET: "0", M: "1" }, out: { RET: "0" } },
+  { in: { MRET: "0", M: "0" }, out: { RET: "0" } },
     ],
     hint: "RET = MRET AND M · Living Device.",
     reward: "MRET lights Living Device",
   },
-{
+  {
     id: "sf.clz-b",
     title: "CLZ both halves zero",
     kind: "commission",
@@ -12002,14 +12002,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Z"],
     rows: [
       { in: { HI0: "1", LO0: "1" }, out: { Z: "1" } },
-      { in: { HI0: "1", LO0: "0" }, out: { Z: "0" } },
-      { in: { HI0: "0", LO0: "1" }, out: { Z: "0" } },
-      { in: { HI0: "0", LO0: "0" }, out: { Z: "0" } },
+  { in: { HI0: "1", LO0: "0" }, out: { Z: "0" } },
+  { in: { HI0: "0", LO0: "1" }, out: { Z: "0" } },
+  { in: { HI0: "0", LO0: "0" }, out: { Z: "0" } },
     ],
     hint: "Z = HI0 AND LO0 · Living Device.",
     reward: "CLZ lights Living Device",
   },
-{
+  {
     id: "sf.csa",
     title: "Carry-save 3:2 compress",
     kind: "commission",
@@ -12031,15 +12031,15 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["S", "CO"],
     rows: [
       { in: { A: "0", B: "0", C: "0" }, out: { S: "0", CO: "0" } },
-      { in: { A: "1", B: "0", C: "0" }, out: { S: "1", CO: "0" } },
-      { in: { A: "1", B: "1", C: "0" }, out: { S: "0", CO: "1" } },
-      { in: { A: "1", B: "1", C: "1" }, out: { S: "1", CO: "1" } },
-      { in: { A: "0", B: "1", C: "1" }, out: { S: "0", CO: "1" } },
+  { in: { A: "1", B: "0", C: "0" }, out: { S: "1", CO: "0" } },
+  { in: { A: "1", B: "1", C: "0" }, out: { S: "0", CO: "1" } },
+  { in: { A: "1", B: "1", C: "1" }, out: { S: "1", CO: "1" } },
+  { in: { A: "0", B: "1", C: "1" }, out: { S: "0", CO: "1" } },
     ],
     hint: "S = A XOR B XOR C; CO = majority · Living Device.",
     reward: "CSA lights Living Device",
   },
-{
+  {
     id: "sf.fclass",
     title: "FP class zero",
     kind: "commission",
@@ -12061,14 +12061,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ZERO"],
     rows: [
       { in: { EXP0: "1", FRAC0: "1" }, out: { ZERO: "1" } },
-      { in: { EXP0: "1", FRAC0: "0" }, out: { ZERO: "0" } },
-      { in: { EXP0: "0", FRAC0: "1" }, out: { ZERO: "0" } },
-      { in: { EXP0: "0", FRAC0: "0" }, out: { ZERO: "0" } },
+  { in: { EXP0: "1", FRAC0: "0" }, out: { ZERO: "0" } },
+  { in: { EXP0: "0", FRAC0: "1" }, out: { ZERO: "0" } },
+  { in: { EXP0: "0", FRAC0: "0" }, out: { ZERO: "0" } },
     ],
     hint: "ZERO = EXP0 AND FRAC0 · Living Device.",
     reward: "FClass lights Living Device",
   },
-{
+  {
     id: "sf.afifo-f",
     title: "Async FIFO full drop",
     kind: "commission",
@@ -12090,14 +12090,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DROP"],
     rows: [
       { in: { WR: "1", FULL: "1" }, out: { DROP: "1" } },
-      { in: { WR: "1", FULL: "0" }, out: { DROP: "0" } },
-      { in: { WR: "0", FULL: "1" }, out: { DROP: "0" } },
-      { in: { WR: "0", FULL: "0" }, out: { DROP: "0" } },
+  { in: { WR: "1", FULL: "0" }, out: { DROP: "0" } },
+  { in: { WR: "0", FULL: "1" }, out: { DROP: "0" } },
+  { in: { WR: "0", FULL: "0" }, out: { DROP: "0" } },
     ],
     hint: "DROP = WR AND FULL · Living Device.",
     reward: "Async FIFO full lights Living Device",
   },
-{
+  {
     id: "sf.gray-f",
     title: "Gray FIFO full flag",
     kind: "commission",
@@ -12119,14 +12119,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FULL"],
     rows: [
       { in: { WEQ: "1", MSB: "1" }, out: { FULL: "1" } },
-      { in: { WEQ: "1", MSB: "0" }, out: { FULL: "0" } },
-      { in: { WEQ: "0", MSB: "1" }, out: { FULL: "0" } },
-      { in: { WEQ: "0", MSB: "0" }, out: { FULL: "0" } },
+  { in: { WEQ: "1", MSB: "0" }, out: { FULL: "0" } },
+  { in: { WEQ: "0", MSB: "1" }, out: { FULL: "0" } },
+  { in: { WEQ: "0", MSB: "0" }, out: { FULL: "0" } },
     ],
     hint: "FULL = WEQ AND MSB · Living Device.",
     reward: "Gray full lights Living Device",
   },
-{
+  {
     id: "sf.gray-e",
     title: "Gray FIFO empty flag",
     kind: "commission",
@@ -12148,14 +12148,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EMPTY"],
     rows: [
       { in: { EQ: "1", SYNC: "1" }, out: { EMPTY: "1" } },
-      { in: { EQ: "1", SYNC: "0" }, out: { EMPTY: "0" } },
-      { in: { EQ: "0", SYNC: "1" }, out: { EMPTY: "0" } },
-      { in: { EQ: "0", SYNC: "0" }, out: { EMPTY: "0" } },
+  { in: { EQ: "1", SYNC: "0" }, out: { EMPTY: "0" } },
+  { in: { EQ: "0", SYNC: "1" }, out: { EMPTY: "0" } },
+  { in: { EQ: "0", SYNC: "0" }, out: { EMPTY: "0" } },
     ],
     hint: "EMPTY = EQ AND SYNC · Living Device.",
     reward: "Gray empty lights Living Device",
   },
-{
+  {
     id: "sf.uart-rx",
     title: "UART RX mid sample",
     kind: "commission",
@@ -12177,14 +12177,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SAMP"],
     rows: [
       { in: { MID: "1", RX: "1" }, out: { SAMP: "1" } },
-      { in: { MID: "1", RX: "0" }, out: { SAMP: "0" } },
-      { in: { MID: "0", RX: "1" }, out: { SAMP: "0" } },
-      { in: { MID: "0", RX: "0" }, out: { SAMP: "0" } },
+  { in: { MID: "1", RX: "0" }, out: { SAMP: "0" } },
+  { in: { MID: "0", RX: "1" }, out: { SAMP: "0" } },
+  { in: { MID: "0", RX: "0" }, out: { SAMP: "0" } },
     ],
     hint: "SAMP = MID AND RX · Living Device.",
     reward: "UART RX lights Living Device",
   },
-{
+  {
     id: "sf.spi-mo",
     title: "SPI MOSI bit out",
     kind: "commission",
@@ -12206,14 +12206,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MOSI"],
     rows: [
       { in: { SCK: "1", BIT: "1" }, out: { MOSI: "1" } },
-      { in: { SCK: "1", BIT: "0" }, out: { MOSI: "0" } },
-      { in: { SCK: "0", BIT: "1" }, out: { MOSI: "0" } },
-      { in: { SCK: "0", BIT: "0" }, out: { MOSI: "0" } },
+  { in: { SCK: "1", BIT: "0" }, out: { MOSI: "0" } },
+  { in: { SCK: "0", BIT: "1" }, out: { MOSI: "0" } },
+  { in: { SCK: "0", BIT: "0" }, out: { MOSI: "0" } },
     ],
     hint: "MOSI = SCK AND BIT · Living Device.",
     reward: "SPI MOSI lights Living Device",
   },
-{
+  {
     id: "sf.i2c-st",
     title: "I2C start condition",
     kind: "commission",
@@ -12235,14 +12235,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["START"],
     rows: [
       { in: { SCL: "1", SDAF: "1" }, out: { START: "1" } },
-      { in: { SCL: "1", SDAF: "0" }, out: { START: "0" } },
-      { in: { SCL: "0", SDAF: "1" }, out: { START: "0" } },
-      { in: { SCL: "0", SDAF: "0" }, out: { START: "0" } },
+  { in: { SCL: "1", SDAF: "0" }, out: { START: "0" } },
+  { in: { SCL: "0", SDAF: "1" }, out: { START: "0" } },
+  { in: { SCL: "0", SDAF: "0" }, out: { START: "0" } },
     ],
     hint: "START = SCL AND SDAF · Living Device.",
     reward: "I2C start lights Living Device",
   },
-{
+  {
     id: "sf.ctz-b",
     title: "CTZ both halves zero",
     kind: "commission",
@@ -12264,14 +12264,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Z"],
     rows: [
       { in: { LO0: "1", HI0: "1" }, out: { Z: "1" } },
-      { in: { LO0: "1", HI0: "0" }, out: { Z: "0" } },
-      { in: { LO0: "0", HI0: "1" }, out: { Z: "0" } },
-      { in: { LO0: "0", HI0: "0" }, out: { Z: "0" } },
+  { in: { LO0: "1", HI0: "0" }, out: { Z: "0" } },
+  { in: { LO0: "0", HI0: "1" }, out: { Z: "0" } },
+  { in: { LO0: "0", HI0: "0" }, out: { Z: "0" } },
     ],
     hint: "Z = LO0 AND HI0 · Living Device.",
     reward: "CTZ lights Living Device",
   },
-{
+  {
     id: "sf.lt2",
     title: "One-bit less-than",
     kind: "commission",
@@ -12293,14 +12293,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LT"],
     rows: [
       { in: { A: "0", B: "1" }, out: { LT: "1" } },
-      { in: { A: "0", B: "0" }, out: { LT: "0" } },
-      { in: { A: "1", B: "0" }, out: { LT: "0" } },
-      { in: { A: "1", B: "1" }, out: { LT: "0" } },
+  { in: { A: "0", B: "0" }, out: { LT: "0" } },
+  { in: { A: "1", B: "0" }, out: { LT: "0" } },
+  { in: { A: "1", B: "1" }, out: { LT: "0" } },
     ],
     hint: "LT = NOT A AND B · Living Device.",
     reward: "LT lights Living Device",
   },
-{
+  {
     id: "sf.sret",
     title: "SRET mode enable",
     kind: "commission",
@@ -12322,14 +12322,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RET"],
     rows: [
       { in: { SRET: "1", S: "1" }, out: { RET: "1" } },
-      { in: { SRET: "1", S: "0" }, out: { RET: "0" } },
-      { in: { SRET: "0", S: "1" }, out: { RET: "0" } },
-      { in: { SRET: "0", S: "0" }, out: { RET: "0" } },
+  { in: { SRET: "1", S: "0" }, out: { RET: "0" } },
+  { in: { SRET: "0", S: "1" }, out: { RET: "0" } },
+  { in: { SRET: "0", S: "0" }, out: { RET: "0" } },
     ],
     hint: "RET = SRET AND S · Living Device.",
     reward: "SRET lights Living Device",
   },
-{
+  {
     id: "sf.bus-h",
     title: "Bus-hold on float",
     kind: "commission",
@@ -12351,14 +12351,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { KE: "1", Z: "1" }, out: { HOLD: "1" } },
-      { in: { KE: "1", Z: "0" }, out: { HOLD: "0" } },
-      { in: { KE: "0", Z: "1" }, out: { HOLD: "0" } },
-      { in: { KE: "0", Z: "0" }, out: { HOLD: "0" } },
+  { in: { KE: "1", Z: "0" }, out: { HOLD: "0" } },
+  { in: { KE: "0", Z: "1" }, out: { HOLD: "0" } },
+  { in: { KE: "0", Z: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = KE AND Z · Living Device.",
     reward: "Bus hold lights Living Device",
   },
-{
+  {
     id: "sf.noise-l",
     title: "Noise margin low OK",
     kind: "commission",
@@ -12380,14 +12380,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { VIN: "1", VIL: "1" }, out: { OK: "1" } },
-      { in: { VIN: "1", VIL: "0" }, out: { OK: "0" } },
-      { in: { VIN: "0", VIL: "1" }, out: { OK: "0" } },
-      { in: { VIN: "0", VIL: "0" }, out: { OK: "0" } },
+  { in: { VIN: "1", VIL: "0" }, out: { OK: "0" } },
+  { in: { VIN: "0", VIL: "1" }, out: { OK: "0" } },
+  { in: { VIN: "0", VIL: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = VIN AND VIL · Living Device.",
     reward: "Noise low lights Living Device",
   },
-{
+  {
     id: "sf.uart-tx",
     title: "UART TX bit drive",
     kind: "commission",
@@ -12409,14 +12409,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TX"],
     rows: [
       { in: { EN: "1", BIT: "1" }, out: { TX: "1" } },
-      { in: { EN: "1", BIT: "0" }, out: { TX: "0" } },
-      { in: { EN: "0", BIT: "1" }, out: { TX: "0" } },
-      { in: { EN: "0", BIT: "0" }, out: { TX: "0" } },
+  { in: { EN: "1", BIT: "0" }, out: { TX: "0" } },
+  { in: { EN: "0", BIT: "1" }, out: { TX: "0" } },
+  { in: { EN: "0", BIT: "0" }, out: { TX: "0" } },
     ],
     hint: "TX = EN AND BIT · Living Device.",
     reward: "UART TX lights Living Device",
   },
-{
+  {
     id: "sf.i2c-sp",
     title: "I2C stop condition",
     kind: "commission",
@@ -12438,14 +12438,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STOP"],
     rows: [
       { in: { SCL: "1", SDAR: "1" }, out: { STOP: "1" } },
-      { in: { SCL: "1", SDAR: "0" }, out: { STOP: "0" } },
-      { in: { SCL: "0", SDAR: "1" }, out: { STOP: "0" } },
-      { in: { SCL: "0", SDAR: "0" }, out: { STOP: "0" } },
+  { in: { SCL: "1", SDAR: "0" }, out: { STOP: "0" } },
+  { in: { SCL: "0", SDAR: "1" }, out: { STOP: "0" } },
+  { in: { SCL: "0", SDAR: "0" }, out: { STOP: "0" } },
     ],
     hint: "STOP = SCL AND SDAR · Living Device.",
     reward: "I2C stop lights Living Device",
   },
-{
+  {
     id: "sf.spi-mi",
     title: "SPI MISO bit in",
     kind: "commission",
@@ -12467,14 +12467,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MISO"],
     rows: [
       { in: { SCK: "1", BIT: "1" }, out: { MISO: "1" } },
-      { in: { SCK: "1", BIT: "0" }, out: { MISO: "0" } },
-      { in: { SCK: "0", BIT: "1" }, out: { MISO: "0" } },
-      { in: { SCK: "0", BIT: "0" }, out: { MISO: "0" } },
+  { in: { SCK: "1", BIT: "0" }, out: { MISO: "0" } },
+  { in: { SCK: "0", BIT: "1" }, out: { MISO: "0" } },
+  { in: { SCK: "0", BIT: "0" }, out: { MISO: "0" } },
     ],
     hint: "MISO = SCK AND BIT · Living Device.",
     reward: "SPI MISO lights Living Device",
   },
-{
+  {
     id: "sf.ge2",
     title: "One-bit greater-or-equal",
     kind: "commission",
@@ -12496,14 +12496,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GE"],
     rows: [
       { in: { A: "0", B: "0" }, out: { GE: "1" } },
-      { in: { A: "0", B: "1" }, out: { GE: "0" } },
-      { in: { A: "1", B: "0" }, out: { GE: "1" } },
-      { in: { A: "1", B: "1" }, out: { GE: "1" } },
+  { in: { A: "0", B: "1" }, out: { GE: "0" } },
+  { in: { A: "1", B: "0" }, out: { GE: "1" } },
+  { in: { A: "1", B: "1" }, out: { GE: "1" } },
     ],
     hint: "GE = A OR NOT B · Living Device.",
     reward: "GE lights Living Device",
   },
-{
+  {
     id: "sf.pass-n",
     title: "nMOS pass enable",
     kind: "commission",
@@ -12525,14 +12525,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { EN: "1", D: "1" }, out: { Y: "1" } },
-      { in: { EN: "1", D: "0" }, out: { Y: "0" } },
-      { in: { EN: "0", D: "1" }, out: { Y: "0" } },
-      { in: { EN: "0", D: "0" }, out: { Y: "0" } },
+  { in: { EN: "1", D: "0" }, out: { Y: "0" } },
+  { in: { EN: "0", D: "1" }, out: { Y: "0" } },
+  { in: { EN: "0", D: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = EN AND D · Living Device.",
     reward: "nMOS pass lights Living Device",
   },
-{
+  {
     id: "sf.weak-0",
     title: "Weak-0 pull-down float",
     kind: "commission",
@@ -12554,14 +12554,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["L"],
     rows: [
       { in: { PD: "1", Z: "1" }, out: { L: "1" } },
-      { in: { PD: "1", Z: "0" }, out: { L: "0" } },
-      { in: { PD: "0", Z: "1" }, out: { L: "0" } },
-      { in: { PD: "0", Z: "0" }, out: { L: "0" } },
+  { in: { PD: "1", Z: "0" }, out: { L: "0" } },
+  { in: { PD: "0", Z: "1" }, out: { L: "0" } },
+  { in: { PD: "0", Z: "0" }, out: { L: "0" } },
     ],
     hint: "L = PD AND Z · Living Device.",
     reward: "Weak-0 lights Living Device",
   },
-{
+  {
     id: "sf.ld-use",
     title: "Load-use stall fire",
     kind: "commission",
@@ -12583,14 +12583,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { LOAD: "1", USE: "1" }, out: { STALL: "1" } },
-      { in: { LOAD: "1", USE: "0" }, out: { STALL: "0" } },
-      { in: { LOAD: "0", USE: "1" }, out: { STALL: "0" } },
-      { in: { LOAD: "0", USE: "0" }, out: { STALL: "0" } },
+  { in: { LOAD: "1", USE: "0" }, out: { STALL: "0" } },
+  { in: { LOAD: "0", USE: "1" }, out: { STALL: "0" } },
+  { in: { LOAD: "0", USE: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = LOAD AND USE · Living Device.",
     reward: "Load-use lights Living Device",
   },
-{
+  {
     id: "sf.fwd-m",
     title: "Forward from MEM/WB",
     kind: "commission",
@@ -12612,14 +12612,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FWD"],
     rows: [
       { in: { MATCH: "1", M_WB: "1" }, out: { FWD: "1" } },
-      { in: { MATCH: "1", M_WB: "0" }, out: { FWD: "0" } },
-      { in: { MATCH: "0", M_WB: "1" }, out: { FWD: "0" } },
-      { in: { MATCH: "0", M_WB: "0" }, out: { FWD: "0" } },
+  { in: { MATCH: "1", M_WB: "0" }, out: { FWD: "0" } },
+  { in: { MATCH: "0", M_WB: "1" }, out: { FWD: "0" } },
+  { in: { MATCH: "0", M_WB: "0" }, out: { FWD: "0" } },
     ],
     hint: "FWD = MATCH AND M_WB · Living Device.",
     reward: "Fwd MEM lights Living Device",
   },
-{
+  {
     id: "sf.br-mis",
     title: "Branch mispredict XOR",
     kind: "commission",
@@ -12641,14 +12641,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MIS"],
     rows: [
       { in: { PRED: "0", ACT: "0" }, out: { MIS: "0" } },
-      { in: { PRED: "1", ACT: "0" }, out: { MIS: "1" } },
-      { in: { PRED: "0", ACT: "1" }, out: { MIS: "1" } },
-      { in: { PRED: "1", ACT: "1" }, out: { MIS: "0" } },
+  { in: { PRED: "1", ACT: "0" }, out: { MIS: "1" } },
+  { in: { PRED: "0", ACT: "1" }, out: { MIS: "1" } },
+  { in: { PRED: "1", ACT: "1" }, out: { MIS: "0" } },
     ],
     hint: "MIS = PRED XOR ACT · Living Device.",
     reward: "Branch mis lights Living Device",
   },
-{
+  {
     id: "sf.btb-ms",
     title: "BTB miss on branch",
     kind: "commission",
@@ -12670,14 +12670,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MISS"],
     rows: [
       { in: { BR: "1", NH: "1" }, out: { MISS: "1" } },
-      { in: { BR: "1", NH: "0" }, out: { MISS: "0" } },
-      { in: { BR: "0", NH: "1" }, out: { MISS: "0" } },
-      { in: { BR: "0", NH: "0" }, out: { MISS: "0" } },
+  { in: { BR: "1", NH: "0" }, out: { MISS: "0" } },
+  { in: { BR: "0", NH: "1" }, out: { MISS: "0" } },
+  { in: { BR: "0", NH: "0" }, out: { MISS: "0" } },
     ],
     hint: "MISS = BR AND NH · Living Device.",
     reward: "BTB miss lights Living Device",
   },
-{
+  {
     id: "sf.rob-rt",
     title: "ROB head retire",
     kind: "commission",
@@ -12699,14 +12699,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RET"],
     rows: [
       { in: { HEAD: "1", DONE: "1" }, out: { RET: "1" } },
-      { in: { HEAD: "1", DONE: "0" }, out: { RET: "0" } },
-      { in: { HEAD: "0", DONE: "1" }, out: { RET: "0" } },
-      { in: { HEAD: "0", DONE: "0" }, out: { RET: "0" } },
+  { in: { HEAD: "1", DONE: "0" }, out: { RET: "0" } },
+  { in: { HEAD: "0", DONE: "1" }, out: { RET: "0" } },
+  { in: { HEAD: "0", DONE: "0" }, out: { RET: "0" } },
     ],
     hint: "RET = HEAD AND DONE · Living Device.",
     reward: "ROB retire lights Living Device",
   },
-{
+  {
     id: "sf.iq-fl",
     title: "Issue queue full",
     kind: "commission",
@@ -12728,14 +12728,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BLOCK"],
     rows: [
       { in: { DISP: "1", FULL: "1" }, out: { BLOCK: "1" } },
-      { in: { DISP: "1", FULL: "0" }, out: { BLOCK: "0" } },
-      { in: { DISP: "0", FULL: "1" }, out: { BLOCK: "0" } },
-      { in: { DISP: "0", FULL: "0" }, out: { BLOCK: "0" } },
+  { in: { DISP: "1", FULL: "0" }, out: { BLOCK: "0" } },
+  { in: { DISP: "0", FULL: "1" }, out: { BLOCK: "0" } },
+  { in: { DISP: "0", FULL: "0" }, out: { BLOCK: "0" } },
     ],
     hint: "BLOCK = DISP AND FULL · Living Device.",
     reward: "IQ full lights Living Device",
   },
-{
+  {
     id: "sf.lsq-o",
     title: "LSQ age order wait",
     kind: "commission",
@@ -12757,14 +12757,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WAIT"],
     rows: [
       { in: { YOUNG: "1", OLDER: "1" }, out: { WAIT: "1" } },
-      { in: { YOUNG: "1", OLDER: "0" }, out: { WAIT: "0" } },
-      { in: { YOUNG: "0", OLDER: "1" }, out: { WAIT: "0" } },
-      { in: { YOUNG: "0", OLDER: "0" }, out: { WAIT: "0" } },
+  { in: { YOUNG: "1", OLDER: "0" }, out: { WAIT: "0" } },
+  { in: { YOUNG: "0", OLDER: "1" }, out: { WAIT: "0" } },
+  { in: { YOUNG: "0", OLDER: "0" }, out: { WAIT: "0" } },
     ],
     hint: "WAIT = YOUNG AND OLDER · Living Device.",
     reward: "LSQ order lights Living Device",
   },
-{
+  {
     id: "sf.d-en",
     title: "Enabled D next-state",
     kind: "commission",
@@ -12786,14 +12786,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Qnext"],
     rows: [
       { in: { EN: "1", D: "1" }, out: { Qnext: "1" } },
-      { in: { EN: "1", D: "0" }, out: { Qnext: "0" } },
-      { in: { EN: "0", D: "1" }, out: { Qnext: "0" } },
-      { in: { EN: "0", D: "0" }, out: { Qnext: "0" } },
+  { in: { EN: "1", D: "0" }, out: { Qnext: "0" } },
+  { in: { EN: "0", D: "1" }, out: { Qnext: "0" } },
+  { in: { EN: "0", D: "0" }, out: { Qnext: "0" } },
     ],
     hint: "Qnext = EN AND D · Living Device.",
     reward: "D enable lights Living Device",
   },
-{
+  {
     id: "sf.pwm-f",
     title: "PWM output fire",
     kind: "commission",
@@ -12815,14 +12815,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PWM"],
     rows: [
       { in: { LT: "1", EN: "1" }, out: { PWM: "1" } },
-      { in: { LT: "1", EN: "0" }, out: { PWM: "0" } },
-      { in: { LT: "0", EN: "1" }, out: { PWM: "0" } },
-      { in: { LT: "0", EN: "0" }, out: { PWM: "0" } },
+  { in: { LT: "1", EN: "0" }, out: { PWM: "0" } },
+  { in: { LT: "0", EN: "1" }, out: { PWM: "0" } },
+  { in: { LT: "0", EN: "0" }, out: { PWM: "0" } },
     ],
     hint: "PWM = LT AND EN · Living Device.",
     reward: "PWM fire lights Living Device",
   },
-{
+  {
     id: "sf.amo-an",
     title: "AMO.AND lock go",
     kind: "commission",
@@ -12844,14 +12844,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { AMO: "1", LOCK: "1" }, out: { GO: "1" } },
-      { in: { AMO: "1", LOCK: "0" }, out: { GO: "0" } },
-      { in: { AMO: "0", LOCK: "1" }, out: { GO: "0" } },
-      { in: { AMO: "0", LOCK: "0" }, out: { GO: "0" } },
+  { in: { AMO: "1", LOCK: "0" }, out: { GO: "0" } },
+  { in: { AMO: "0", LOCK: "1" }, out: { GO: "0" } },
+  { in: { AMO: "0", LOCK: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = AMO AND LOCK · Living Device.",
     reward: "AMO.AND lights Living Device",
   },
-{
+  {
     id: "sf.div0",
     title: "Divide-by-zero trap",
     kind: "commission",
@@ -12873,14 +12873,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TRAP"],
     rows: [
       { in: { DIV: "1", B0: "1" }, out: { TRAP: "1" } },
-      { in: { DIV: "1", B0: "0" }, out: { TRAP: "0" } },
-      { in: { DIV: "0", B0: "1" }, out: { TRAP: "0" } },
-      { in: { DIV: "0", B0: "0" }, out: { TRAP: "0" } },
+  { in: { DIV: "1", B0: "0" }, out: { TRAP: "0" } },
+  { in: { DIV: "0", B0: "1" }, out: { TRAP: "0" } },
+  { in: { DIV: "0", B0: "0" }, out: { TRAP: "0" } },
     ],
     hint: "TRAP = DIV AND B0 · Living Device.",
     reward: "Div0 lights Living Device",
   },
-{
+  {
     id: "sf.mul-s",
     title: "Product sign XOR",
     kind: "commission",
@@ -12902,14 +12902,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PS"],
     rows: [
       { in: { SA: "0", SB: "0" }, out: { PS: "0" } },
-      { in: { SA: "1", SB: "0" }, out: { PS: "1" } },
-      { in: { SA: "0", SB: "1" }, out: { PS: "1" } },
-      { in: { SA: "1", SB: "1" }, out: { PS: "0" } },
+  { in: { SA: "1", SB: "0" }, out: { PS: "1" } },
+  { in: { SA: "0", SB: "1" }, out: { PS: "1" } },
+  { in: { SA: "1", SB: "1" }, out: { PS: "0" } },
     ],
     hint: "PS = SA XOR SB · Living Device.",
     reward: "Mul sign lights Living Device",
   },
-{
+  {
     id: "sf.cdc-h",
     title: "CDC req/ack busy",
     kind: "commission",
@@ -12931,14 +12931,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BUSY"],
     rows: [
       { in: { REQ: "1", NACK: "1" }, out: { BUSY: "1" } },
-      { in: { REQ: "1", NACK: "0" }, out: { BUSY: "0" } },
-      { in: { REQ: "0", NACK: "1" }, out: { BUSY: "0" } },
-      { in: { REQ: "0", NACK: "0" }, out: { BUSY: "0" } },
+  { in: { REQ: "1", NACK: "0" }, out: { BUSY: "0" } },
+  { in: { REQ: "0", NACK: "1" }, out: { BUSY: "0" } },
+  { in: { REQ: "0", NACK: "0" }, out: { BUSY: "0" } },
     ],
     hint: "BUSY = REQ AND NACK · Living Device.",
     reward: "CDC HS lights Living Device",
   },
-{
+  {
     id: "sf.stk-pu",
     title: "Stack push with room",
     kind: "commission",
@@ -12960,14 +12960,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { PUSH: "1", ROOM: "1" }, out: { OK: "1" } },
-      { in: { PUSH: "1", ROOM: "0" }, out: { OK: "0" } },
-      { in: { PUSH: "0", ROOM: "1" }, out: { OK: "0" } },
-      { in: { PUSH: "0", ROOM: "0" }, out: { OK: "0" } },
+  { in: { PUSH: "1", ROOM: "0" }, out: { OK: "0" } },
+  { in: { PUSH: "0", ROOM: "1" }, out: { OK: "0" } },
+  { in: { PUSH: "0", ROOM: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = PUSH AND ROOM · Living Device.",
     reward: "Stack push lights Living Device",
   },
-{
+  {
     id: "sf.norm-l",
     title: "FP normalize shift",
     kind: "commission",
@@ -12989,14 +12989,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SHL"],
     rows: [
       { in: { LEAD0: "1", NZ: "1" }, out: { SHL: "1" } },
-      { in: { LEAD0: "1", NZ: "0" }, out: { SHL: "0" } },
-      { in: { LEAD0: "0", NZ: "1" }, out: { SHL: "0" } },
-      { in: { LEAD0: "0", NZ: "0" }, out: { SHL: "0" } },
+  { in: { LEAD0: "1", NZ: "0" }, out: { SHL: "0" } },
+  { in: { LEAD0: "0", NZ: "1" }, out: { SHL: "0" } },
+  { in: { LEAD0: "0", NZ: "0" }, out: { SHL: "0" } },
     ],
     hint: "SHL = LEAD0 AND NZ · Living Device.",
     reward: "FP norm lights Living Device",
   },
-{
+  {
     id: "sf.rnd-s",
     title: "Round-up sticky guard",
     kind: "commission",
@@ -13018,14 +13018,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["UP"],
     rows: [
       { in: { G: "1", S: "1" }, out: { UP: "1" } },
-      { in: { G: "1", S: "0" }, out: { UP: "0" } },
-      { in: { G: "0", S: "1" }, out: { UP: "0" } },
-      { in: { G: "0", S: "0" }, out: { UP: "0" } },
+  { in: { G: "1", S: "0" }, out: { UP: "0" } },
+  { in: { G: "0", S: "1" }, out: { UP: "0" } },
+  { in: { G: "0", S: "0" }, out: { UP: "0" } },
     ],
     hint: "UP = G AND S · Living Device.",
     reward: "Round sticky lights Living Device",
   },
-{
+  {
     id: "sf.w-last",
     title: "AXI WLAST beat end",
     kind: "commission",
@@ -13047,14 +13047,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["END"],
     rows: [
       { in: { WVALID: "1", WLAST: "1" }, out: { END: "1" } },
-      { in: { WVALID: "1", WLAST: "0" }, out: { END: "0" } },
-      { in: { WVALID: "0", WLAST: "1" }, out: { END: "0" } },
-      { in: { WVALID: "0", WLAST: "0" }, out: { END: "0" } },
+  { in: { WVALID: "1", WLAST: "0" }, out: { END: "0" } },
+  { in: { WVALID: "0", WLAST: "1" }, out: { END: "0" } },
+  { in: { WVALID: "0", WLAST: "0" }, out: { END: "0" } },
     ],
     hint: "END = WVALID AND WLAST · Living Device.",
     reward: "WLAST lights Living Device",
   },
-{
+  {
     id: "sf.b-fire",
     title: "AXI B response fire",
     kind: "commission",
@@ -13076,14 +13076,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["B"],
     rows: [
       { in: { BVALID: "1", BREADY: "1" }, out: { B: "1" } },
-      { in: { BVALID: "1", BREADY: "0" }, out: { B: "0" } },
-      { in: { BVALID: "0", BREADY: "1" }, out: { B: "0" } },
-      { in: { BVALID: "0", BREADY: "0" }, out: { B: "0" } },
+  { in: { BVALID: "1", BREADY: "0" }, out: { B: "0" } },
+  { in: { BVALID: "0", BREADY: "1" }, out: { B: "0" } },
+  { in: { BVALID: "0", BREADY: "0" }, out: { B: "0" } },
     ],
     hint: "B = BVALID AND BREADY · Living Device.",
     reward: "B fire lights Living Device",
   },
-{
+  {
     id: "sf.ar-fire",
     title: "AXI AR address fire",
     kind: "commission",
@@ -13105,14 +13105,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["AR"],
     rows: [
       { in: { ARVALID: "1", ARREADY: "1" }, out: { AR: "1" } },
-      { in: { ARVALID: "1", ARREADY: "0" }, out: { AR: "0" } },
-      { in: { ARVALID: "0", ARREADY: "1" }, out: { AR: "0" } },
-      { in: { ARVALID: "0", ARREADY: "0" }, out: { AR: "0" } },
+  { in: { ARVALID: "1", ARREADY: "0" }, out: { AR: "0" } },
+  { in: { ARVALID: "0", ARREADY: "1" }, out: { AR: "0" } },
+  { in: { ARVALID: "0", ARREADY: "0" }, out: { AR: "0" } },
     ],
     hint: "AR = ARVALID AND ARREADY · Living Device.",
     reward: "AR fire lights Living Device",
   },
-{
+  {
     id: "sf.r-last",
     title: "AXI RLAST beat end",
     kind: "commission",
@@ -13134,14 +13134,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["END"],
     rows: [
       { in: { RVALID: "1", RLAST: "1" }, out: { END: "1" } },
-      { in: { RVALID: "1", RLAST: "0" }, out: { END: "0" } },
-      { in: { RVALID: "0", RLAST: "1" }, out: { END: "0" } },
-      { in: { RVALID: "0", RLAST: "0" }, out: { END: "0" } },
+  { in: { RVALID: "1", RLAST: "0" }, out: { END: "0" } },
+  { in: { RVALID: "0", RLAST: "1" }, out: { END: "0" } },
+  { in: { RVALID: "0", RLAST: "0" }, out: { END: "0" } },
     ],
     hint: "END = RVALID AND RLAST · Living Device.",
     reward: "RLAST lights Living Device",
   },
-{
+  {
     id: "sf.pull-u",
     title: "Pull-up on open-drain",
     kind: "commission",
@@ -13163,14 +13163,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HI"],
     rows: [
       { in: { PU: "1", OD: "1" }, out: { HI: "1" } },
-      { in: { PU: "1", OD: "0" }, out: { HI: "0" } },
-      { in: { PU: "0", OD: "1" }, out: { HI: "0" } },
-      { in: { PU: "0", OD: "0" }, out: { HI: "0" } },
+  { in: { PU: "1", OD: "0" }, out: { HI: "0" } },
+  { in: { PU: "0", OD: "1" }, out: { HI: "0" } },
+  { in: { PU: "0", OD: "0" }, out: { HI: "0" } },
     ],
     hint: "HI = PU AND OD · Living Device.",
     reward: "Pull-up lights Living Device",
   },
-{
+  {
     id: "sf.drv-ok",
     title: "Drive strength meets load",
     kind: "commission",
@@ -13192,14 +13192,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { STR: "1", LOAD: "1" }, out: { OK: "1" } },
-      { in: { STR: "1", LOAD: "0" }, out: { OK: "0" } },
-      { in: { STR: "0", LOAD: "1" }, out: { OK: "0" } },
-      { in: { STR: "0", LOAD: "0" }, out: { OK: "0" } },
+  { in: { STR: "1", LOAD: "0" }, out: { OK: "0" } },
+  { in: { STR: "0", LOAD: "1" }, out: { OK: "0" } },
+  { in: { STR: "0", LOAD: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = STR AND LOAD · Living Device.",
     reward: "Drive OK lights Living Device",
   },
-{
+  {
     id: "sf.od-w",
     title: "Open-drain wired-AND pair",
     kind: "commission",
@@ -13221,14 +13221,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "1", B: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0" }, out: { Y: "0" } },
-      { in: { A: "0", B: "1" }, out: { Y: "0" } },
-      { in: { A: "0", B: "0" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1" }, out: { Y: "0" } },
+  { in: { A: "0", B: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = A AND B · Living Device.",
     reward: "OD wired-AND lights Living Device",
   },
-{
+  {
     id: "sf.bnce",
     title: "Two-sample debounce stable",
     kind: "commission",
@@ -13250,14 +13250,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STB"],
     rows: [
       { in: { S0: "1", S1: "1" }, out: { STB: "1" } },
-      { in: { S0: "1", S1: "0" }, out: { STB: "0" } },
-      { in: { S0: "0", S1: "1" }, out: { STB: "0" } },
-      { in: { S0: "0", S1: "0" }, out: { STB: "0" } },
+  { in: { S0: "1", S1: "0" }, out: { STB: "0" } },
+  { in: { S0: "0", S1: "1" }, out: { STB: "0" } },
+  { in: { S0: "0", S1: "0" }, out: { STB: "0" } },
     ],
     hint: "STB = S0 AND S1 · Living Device.",
     reward: "Debounce stable lights Living Device",
   },
-{
+  {
     id: "sf.aw-fire",
     title: "AXI AW address fire",
     kind: "commission",
@@ -13279,14 +13279,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["AW"],
     rows: [
       { in: { AWVALID: "1", AWREADY: "1" }, out: { AW: "1" } },
-      { in: { AWVALID: "1", AWREADY: "0" }, out: { AW: "0" } },
-      { in: { AWVALID: "0", AWREADY: "1" }, out: { AW: "0" } },
-      { in: { AWVALID: "0", AWREADY: "0" }, out: { AW: "0" } },
+  { in: { AWVALID: "1", AWREADY: "0" }, out: { AW: "0" } },
+  { in: { AWVALID: "0", AWREADY: "1" }, out: { AW: "0" } },
+  { in: { AWVALID: "0", AWREADY: "0" }, out: { AW: "0" } },
     ],
     hint: "AW = AWVALID AND AWREADY · Living Device.",
     reward: "AW fire lights Living Device",
   },
-{
+  {
     id: "sf.w-fire",
     title: "AXI W data fire",
     kind: "commission",
@@ -13308,14 +13308,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["W"],
     rows: [
       { in: { WVALID: "1", WREADY: "1" }, out: { W: "1" } },
-      { in: { WVALID: "1", WREADY: "0" }, out: { W: "0" } },
-      { in: { WVALID: "0", WREADY: "1" }, out: { W: "0" } },
-      { in: { WVALID: "0", WREADY: "0" }, out: { W: "0" } },
+  { in: { WVALID: "1", WREADY: "0" }, out: { W: "0" } },
+  { in: { WVALID: "0", WREADY: "1" }, out: { W: "0" } },
+  { in: { WVALID: "0", WREADY: "0" }, out: { W: "0" } },
     ],
     hint: "W = WVALID AND WREADY · Living Device.",
     reward: "W fire lights Living Device",
   },
-{
+  {
     id: "sf.r-fire",
     title: "AXI R data fire",
     kind: "commission",
@@ -13337,14 +13337,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["R"],
     rows: [
       { in: { RVALID: "1", RREADY: "1" }, out: { R: "1" } },
-      { in: { RVALID: "1", RREADY: "0" }, out: { R: "0" } },
-      { in: { RVALID: "0", RREADY: "1" }, out: { R: "0" } },
-      { in: { RVALID: "0", RREADY: "0" }, out: { R: "0" } },
+  { in: { RVALID: "1", RREADY: "0" }, out: { R: "0" } },
+  { in: { RVALID: "0", RREADY: "1" }, out: { R: "0" } },
+  { in: { RVALID: "0", RREADY: "0" }, out: { R: "0" } },
     ],
     hint: "R = RVALID AND RREADY · Living Device.",
     reward: "R fire lights Living Device",
   },
-{
+  {
     id: "sf.c-wb",
     title: "Cache dirty writeback",
     kind: "commission",
@@ -13366,14 +13366,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WB"],
     rows: [
       { in: { DIRTY: "1", EVICT: "1" }, out: { WB: "1" } },
-      { in: { DIRTY: "1", EVICT: "0" }, out: { WB: "0" } },
-      { in: { DIRTY: "0", EVICT: "1" }, out: { WB: "0" } },
-      { in: { DIRTY: "0", EVICT: "0" }, out: { WB: "0" } },
+  { in: { DIRTY: "1", EVICT: "0" }, out: { WB: "0" } },
+  { in: { DIRTY: "0", EVICT: "1" }, out: { WB: "0" } },
+  { in: { DIRTY: "0", EVICT: "0" }, out: { WB: "0" } },
     ],
     hint: "WB = DIRTY AND EVICT · Living Device.",
     reward: "Cache WB lights Living Device",
   },
-{
+  {
     id: "sf.c-inv",
     title: "Cache invalidate hit",
     kind: "commission",
@@ -13395,14 +13395,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DROP"],
     rows: [
       { in: { HIT: "1", INV: "1" }, out: { DROP: "1" } },
-      { in: { HIT: "1", INV: "0" }, out: { DROP: "0" } },
-      { in: { HIT: "0", INV: "1" }, out: { DROP: "0" } },
-      { in: { HIT: "0", INV: "0" }, out: { DROP: "0" } },
+  { in: { HIT: "1", INV: "0" }, out: { DROP: "0" } },
+  { in: { HIT: "0", INV: "1" }, out: { DROP: "0" } },
+  { in: { HIT: "0", INV: "0" }, out: { DROP: "0" } },
     ],
     hint: "DROP = HIT AND INV · Living Device.",
     reward: "Cache inv lights Living Device",
   },
-{
+  {
     id: "sf.way-l",
     title: "LRU victim on miss",
     kind: "commission",
@@ -13424,14 +13424,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VICT"],
     rows: [
       { in: { OLD: "1", MISS: "1" }, out: { VICT: "1" } },
-      { in: { OLD: "1", MISS: "0" }, out: { VICT: "0" } },
-      { in: { OLD: "0", MISS: "1" }, out: { VICT: "0" } },
-      { in: { OLD: "0", MISS: "0" }, out: { VICT: "0" } },
+  { in: { OLD: "1", MISS: "0" }, out: { VICT: "0" } },
+  { in: { OLD: "0", MISS: "1" }, out: { VICT: "0" } },
+  { in: { OLD: "0", MISS: "0" }, out: { VICT: "0" } },
     ],
     hint: "VICT = OLD AND MISS · Living Device.",
     reward: "Way LRU lights Living Device",
   },
-{
+  {
     id: "sf.pte-r",
     title: "PTE valid readable",
     kind: "commission",
@@ -13453,14 +13453,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { V: "1", R: "1" }, out: { OK: "1" } },
-      { in: { V: "1", R: "0" }, out: { OK: "0" } },
-      { in: { V: "0", R: "1" }, out: { OK: "0" } },
-      { in: { V: "0", R: "0" }, out: { OK: "0" } },
+  { in: { V: "1", R: "0" }, out: { OK: "0" } },
+  { in: { V: "0", R: "1" }, out: { OK: "0" } },
+  { in: { V: "0", R: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = V AND R · Living Device.",
     reward: "PTE R lights Living Device",
   },
-{
+  {
     id: "sf.pref",
     title: "Stride prefetch fire",
     kind: "commission",
@@ -13482,14 +13482,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PF"],
     rows: [
       { in: { MISS: "1", STRIDE: "1" }, out: { PF: "1" } },
-      { in: { MISS: "1", STRIDE: "0" }, out: { PF: "0" } },
-      { in: { MISS: "0", STRIDE: "1" }, out: { PF: "0" } },
-      { in: { MISS: "0", STRIDE: "0" }, out: { PF: "0" } },
+  { in: { MISS: "1", STRIDE: "0" }, out: { PF: "0" } },
+  { in: { MISS: "0", STRIDE: "1" }, out: { PF: "0" } },
+  { in: { MISS: "0", STRIDE: "0" }, out: { PF: "0" } },
     ],
     hint: "PF = MISS AND STRIDE · Living Device.",
     reward: "Prefetch lights Living Device",
   },
-{
+  {
     id: "sf.wstrb",
     title: "AXI WSTRB byte enable",
     kind: "commission",
@@ -13511,14 +13511,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BE"],
     rows: [
       { in: { WSTRB: "1", WVALID: "1" }, out: { BE: "1" } },
-      { in: { WSTRB: "1", WVALID: "0" }, out: { BE: "0" } },
-      { in: { WSTRB: "0", WVALID: "1" }, out: { BE: "0" } },
-      { in: { WSTRB: "0", WVALID: "0" }, out: { BE: "0" } },
+  { in: { WSTRB: "1", WVALID: "0" }, out: { BE: "0" } },
+  { in: { WSTRB: "0", WVALID: "1" }, out: { BE: "0" } },
+  { in: { WSTRB: "0", WVALID: "0" }, out: { BE: "0" } },
     ],
     hint: "BE = WSTRB AND WVALID · Living Device.",
     reward: "WSTRB lights Living Device",
   },
-{
+  {
     id: "sf.bid-m",
     title: "AXI BID response match",
     kind: "commission",
@@ -13540,14 +13540,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { EQ: "1", BVALID: "1" }, out: { HIT: "1" } },
-      { in: { EQ: "1", BVALID: "0" }, out: { HIT: "0" } },
-      { in: { EQ: "0", BVALID: "1" }, out: { HIT: "0" } },
-      { in: { EQ: "0", BVALID: "0" }, out: { HIT: "0" } },
+  { in: { EQ: "1", BVALID: "0" }, out: { HIT: "0" } },
+  { in: { EQ: "0", BVALID: "1" }, out: { HIT: "0" } },
+  { in: { EQ: "0", BVALID: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = EQ AND BVALID · Living Device.",
     reward: "BID match lights Living Device",
   },
-{
+  {
     id: "sf.rid-m",
     title: "AXI RID read match",
     kind: "commission",
@@ -13569,14 +13569,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { EQ: "1", RVALID: "1" }, out: { HIT: "1" } },
-      { in: { EQ: "1", RVALID: "0" }, out: { HIT: "0" } },
-      { in: { EQ: "0", RVALID: "1" }, out: { HIT: "0" } },
-      { in: { EQ: "0", RVALID: "0" }, out: { HIT: "0" } },
+  { in: { EQ: "1", RVALID: "0" }, out: { HIT: "0" } },
+  { in: { EQ: "0", RVALID: "1" }, out: { HIT: "0" } },
+  { in: { EQ: "0", RVALID: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = EQ AND RVALID · Living Device.",
     reward: "RID match lights Living Device",
   },
-{
+  {
     id: "sf.excl-ok",
     title: "AXI exclusive monitor pass",
     kind: "commission",
@@ -13598,14 +13598,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PASS"],
     rows: [
       { in: { EXCL: "1", OK: "1" }, out: { PASS: "1" } },
-      { in: { EXCL: "1", OK: "0" }, out: { PASS: "0" } },
-      { in: { EXCL: "0", OK: "1" }, out: { PASS: "0" } },
-      { in: { EXCL: "0", OK: "0" }, out: { PASS: "0" } },
+  { in: { EXCL: "1", OK: "0" }, out: { PASS: "0" } },
+  { in: { EXCL: "0", OK: "1" }, out: { PASS: "0" } },
+  { in: { EXCL: "0", OK: "0" }, out: { PASS: "0" } },
     ],
     hint: "PASS = EXCL AND OK · Living Device.",
     reward: "Exclusive OK lights Living Device",
   },
-{
+  {
     id: "sf.resp-s",
     title: "AXI SLVERR response",
     kind: "commission",
@@ -13627,14 +13627,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ERR"],
     rows: [
       { in: { SLV: "1", BVALID: "1" }, out: { ERR: "1" } },
-      { in: { SLV: "1", BVALID: "0" }, out: { ERR: "0" } },
-      { in: { SLV: "0", BVALID: "1" }, out: { ERR: "0" } },
-      { in: { SLV: "0", BVALID: "0" }, out: { ERR: "0" } },
+  { in: { SLV: "1", BVALID: "0" }, out: { ERR: "0" } },
+  { in: { SLV: "0", BVALID: "1" }, out: { ERR: "0" } },
+  { in: { SLV: "0", BVALID: "0" }, out: { ERR: "0" } },
     ],
     hint: "ERR = SLV AND BVALID · Living Device.",
     reward: "SLVERR lights Living Device",
   },
-{
+  {
     id: "sf.resp-d",
     title: "AXI DECERR response",
     kind: "commission",
@@ -13656,14 +13656,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ERR"],
     rows: [
       { in: { DEC: "1", BVALID: "1" }, out: { ERR: "1" } },
-      { in: { DEC: "1", BVALID: "0" }, out: { ERR: "0" } },
-      { in: { DEC: "0", BVALID: "1" }, out: { ERR: "0" } },
-      { in: { DEC: "0", BVALID: "0" }, out: { ERR: "0" } },
+  { in: { DEC: "1", BVALID: "0" }, out: { ERR: "0" } },
+  { in: { DEC: "0", BVALID: "1" }, out: { ERR: "0" } },
+  { in: { DEC: "0", BVALID: "0" }, out: { ERR: "0" } },
     ],
     hint: "ERR = DEC AND BVALID · Living Device.",
     reward: "DECERR lights Living Device",
   },
-{
+  {
     id: "sf.apb-e",
     title: "APB enable access phase",
     kind: "commission",
@@ -13685,14 +13685,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ACC"],
     rows: [
       { in: { PSEL: "1", PENABLE: "1" }, out: { ACC: "1" } },
-      { in: { PSEL: "1", PENABLE: "0" }, out: { ACC: "0" } },
-      { in: { PSEL: "0", PENABLE: "1" }, out: { ACC: "0" } },
-      { in: { PSEL: "0", PENABLE: "0" }, out: { ACC: "0" } },
+  { in: { PSEL: "1", PENABLE: "0" }, out: { ACC: "0" } },
+  { in: { PSEL: "0", PENABLE: "1" }, out: { ACC: "0" } },
+  { in: { PSEL: "0", PENABLE: "0" }, out: { ACC: "0" } },
     ],
     hint: "ACC = PSEL AND PENABLE · Living Device.",
     reward: "APB enable lights Living Device",
   },
-{
+  {
     id: "sf.ahb-t",
     title: "AHB nonseq accept",
     kind: "commission",
@@ -13714,14 +13714,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { NSEQ: "1", HREADY: "1" }, out: { GO: "1" } },
-      { in: { NSEQ: "1", HREADY: "0" }, out: { GO: "0" } },
-      { in: { NSEQ: "0", HREADY: "1" }, out: { GO: "0" } },
-      { in: { NSEQ: "0", HREADY: "0" }, out: { GO: "0" } },
+  { in: { NSEQ: "1", HREADY: "0" }, out: { GO: "0" } },
+  { in: { NSEQ: "0", HREADY: "1" }, out: { GO: "0" } },
+  { in: { NSEQ: "0", HREADY: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = NSEQ AND HREADY · Living Device.",
     reward: "AHB HTRANS lights Living Device",
   },
-{
+  {
     id: "sf.bimod",
     title: "Bimodal taken predict",
     kind: "commission",
@@ -13743,14 +13743,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TK"],
     rows: [
       { in: { SAT: "1", BR: "1" }, out: { TK: "1" } },
-      { in: { SAT: "1", BR: "0" }, out: { TK: "0" } },
-      { in: { SAT: "0", BR: "1" }, out: { TK: "0" } },
-      { in: { SAT: "0", BR: "0" }, out: { TK: "0" } },
+  { in: { SAT: "1", BR: "0" }, out: { TK: "0" } },
+  { in: { SAT: "0", BR: "1" }, out: { TK: "0" } },
+  { in: { SAT: "0", BR: "0" }, out: { TK: "0" } },
     ],
     hint: "TK = SAT AND BR · Living Device.",
     reward: "Bimodal lights Living Device",
   },
-{
+  {
     id: "sf.gshare",
     title: "Gshare history index",
     kind: "commission",
@@ -13772,14 +13772,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TK"],
     rows: [
       { in: { IDX: "1", BR: "1" }, out: { TK: "1" } },
-      { in: { IDX: "1", BR: "0" }, out: { TK: "0" } },
-      { in: { IDX: "0", BR: "1" }, out: { TK: "0" } },
-      { in: { IDX: "0", BR: "0" }, out: { TK: "0" } },
+  { in: { IDX: "1", BR: "0" }, out: { TK: "0" } },
+  { in: { IDX: "0", BR: "1" }, out: { TK: "0" } },
+  { in: { IDX: "0", BR: "0" }, out: { TK: "0" } },
     ],
     hint: "TK = IDX AND BR · Living Device.",
     reward: "Gshare lights Living Device",
   },
-{
+  {
     id: "sf.rename",
     title: "Rename phys allocate",
     kind: "commission",
@@ -13801,14 +13801,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MAP"],
     rows: [
       { in: { DST: "1", FREE: "1" }, out: { MAP: "1" } },
-      { in: { DST: "1", FREE: "0" }, out: { MAP: "0" } },
-      { in: { DST: "0", FREE: "1" }, out: { MAP: "0" } },
-      { in: { DST: "0", FREE: "0" }, out: { MAP: "0" } },
+  { in: { DST: "1", FREE: "0" }, out: { MAP: "0" } },
+  { in: { DST: "0", FREE: "1" }, out: { MAP: "0" } },
+  { in: { DST: "0", FREE: "0" }, out: { MAP: "0" } },
     ],
     hint: "MAP = DST AND FREE · Living Device.",
     reward: "Rename lights Living Device",
   },
-{
+  {
     id: "sf.flist",
     title: "Free-list empty stall",
     kind: "commission",
@@ -13830,14 +13830,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { EMPTY: "1", NEED: "1" }, out: { STALL: "1" } },
-      { in: { EMPTY: "1", NEED: "0" }, out: { STALL: "0" } },
-      { in: { EMPTY: "0", NEED: "1" }, out: { STALL: "0" } },
-      { in: { EMPTY: "0", NEED: "0" }, out: { STALL: "0" } },
+  { in: { EMPTY: "1", NEED: "0" }, out: { STALL: "0" } },
+  { in: { EMPTY: "0", NEED: "1" }, out: { STALL: "0" } },
+  { in: { EMPTY: "0", NEED: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = EMPTY AND NEED · Living Device.",
     reward: "Free-list lights Living Device",
   },
-{
+  {
     id: "sf.rat-m",
     title: "RAT source lookup",
     kind: "commission",
@@ -13859,14 +13859,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PHYS"],
     rows: [
       { in: { SRC: "1", VALID: "1" }, out: { PHYS: "1" } },
-      { in: { SRC: "1", VALID: "0" }, out: { PHYS: "0" } },
-      { in: { SRC: "0", VALID: "1" }, out: { PHYS: "0" } },
-      { in: { SRC: "0", VALID: "0" }, out: { PHYS: "0" } },
+  { in: { SRC: "1", VALID: "0" }, out: { PHYS: "0" } },
+  { in: { SRC: "0", VALID: "1" }, out: { PHYS: "0" } },
+  { in: { SRC: "0", VALID: "0" }, out: { PHYS: "0" } },
     ],
     hint: "PHYS = SRC AND VALID · Living Device.",
     reward: "RAT map lights Living Device",
   },
-{
+  {
     id: "sf.snap",
     title: "Branch RAT snapshot",
     kind: "commission",
@@ -13888,14 +13888,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SAVE"],
     rows: [
       { in: { BR: "1", ALLOC: "1" }, out: { SAVE: "1" } },
-      { in: { BR: "1", ALLOC: "0" }, out: { SAVE: "0" } },
-      { in: { BR: "0", ALLOC: "1" }, out: { SAVE: "0" } },
-      { in: { BR: "0", ALLOC: "0" }, out: { SAVE: "0" } },
+  { in: { BR: "1", ALLOC: "0" }, out: { SAVE: "0" } },
+  { in: { BR: "0", ALLOC: "1" }, out: { SAVE: "0" } },
+  { in: { BR: "0", ALLOC: "0" }, out: { SAVE: "0" } },
     ],
     hint: "SAVE = BR AND ALLOC · Living Device.",
     reward: "Snapshot lights Living Device",
   },
-{
+  {
     id: "sf.nuke",
     title: "Mispredict squash younger",
     kind: "commission",
@@ -13917,14 +13917,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["KILL"],
     rows: [
       { in: { MIS: "1", YOUNG: "1" }, out: { KILL: "1" } },
-      { in: { MIS: "1", YOUNG: "0" }, out: { KILL: "0" } },
-      { in: { MIS: "0", YOUNG: "1" }, out: { KILL: "0" } },
-      { in: { MIS: "0", YOUNG: "0" }, out: { KILL: "0" } },
+  { in: { MIS: "1", YOUNG: "0" }, out: { KILL: "0" } },
+  { in: { MIS: "0", YOUNG: "1" }, out: { KILL: "0" } },
+  { in: { MIS: "0", YOUNG: "0" }, out: { KILL: "0" } },
     ],
     hint: "KILL = MIS AND YOUNG · Living Device.",
     reward: "Nuke lights Living Device",
   },
-{
+  {
     id: "sf.replay",
     title: "Issue replay on NACK",
     kind: "commission",
@@ -13946,14 +13946,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RE"],
     rows: [
       { in: { NACK: "1", ISS: "1" }, out: { RE: "1" } },
-      { in: { NACK: "1", ISS: "0" }, out: { RE: "0" } },
-      { in: { NACK: "0", ISS: "1" }, out: { RE: "0" } },
-      { in: { NACK: "0", ISS: "0" }, out: { RE: "0" } },
+  { in: { NACK: "1", ISS: "0" }, out: { RE: "0" } },
+  { in: { NACK: "0", ISS: "1" }, out: { RE: "0" } },
+  { in: { NACK: "0", ISS: "0" }, out: { RE: "0" } },
     ],
     hint: "RE = NACK AND ISS · Living Device.",
     reward: "Replay lights Living Device",
   },
-{
+  {
     id: "sf.vih",
     title: "VIH high threshold met",
     kind: "commission",
@@ -13975,14 +13975,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HI"],
     rows: [
       { in: { VIN: "1", VIH: "1" }, out: { HI: "1" } },
-      { in: { VIN: "1", VIH: "0" }, out: { HI: "0" } },
-      { in: { VIN: "0", VIH: "1" }, out: { HI: "0" } },
-      { in: { VIN: "0", VIH: "0" }, out: { HI: "0" } },
+  { in: { VIN: "1", VIH: "0" }, out: { HI: "0" } },
+  { in: { VIN: "0", VIH: "1" }, out: { HI: "0" } },
+  { in: { VIN: "0", VIH: "0" }, out: { HI: "0" } },
     ],
     hint: "HI = VIN AND VIH · Living Device.",
     reward: "VIH lights Living Device",
   },
-{
+  {
     id: "sf.vil",
     title: "VIL low threshold met",
     kind: "commission",
@@ -14004,14 +14004,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LO"],
     rows: [
       { in: { VIN: "1", VIL: "1" }, out: { LO: "1" } },
-      { in: { VIN: "1", VIL: "0" }, out: { LO: "0" } },
-      { in: { VIN: "0", VIL: "1" }, out: { LO: "0" } },
-      { in: { VIN: "0", VIL: "0" }, out: { LO: "0" } },
+  { in: { VIN: "1", VIL: "0" }, out: { LO: "0" } },
+  { in: { VIN: "0", VIL: "1" }, out: { LO: "0" } },
+  { in: { VIN: "0", VIL: "0" }, out: { LO: "0" } },
     ],
     hint: "LO = VIN AND VIL · Living Device.",
     reward: "VIL lights Living Device",
   },
-{
+  {
     id: "sf.voh",
     title: "VOH output high min",
     kind: "commission",
@@ -14033,14 +14033,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { OUT1: "1", VOH: "1" }, out: { OK: "1" } },
-      { in: { OUT1: "1", VOH: "0" }, out: { OK: "0" } },
-      { in: { OUT1: "0", VOH: "1" }, out: { OK: "0" } },
-      { in: { OUT1: "0", VOH: "0" }, out: { OK: "0" } },
+  { in: { OUT1: "1", VOH: "0" }, out: { OK: "0" } },
+  { in: { OUT1: "0", VOH: "1" }, out: { OK: "0" } },
+  { in: { OUT1: "0", VOH: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = OUT1 AND VOH · Living Device.",
     reward: "VOH lights Living Device",
   },
-{
+  {
     id: "sf.vol",
     title: "VOL output low max",
     kind: "commission",
@@ -14062,14 +14062,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { OUT0: "1", VOL: "1" }, out: { OK: "1" } },
-      { in: { OUT0: "1", VOL: "0" }, out: { OK: "0" } },
-      { in: { OUT0: "0", VOL: "1" }, out: { OK: "0" } },
-      { in: { OUT0: "0", VOL: "0" }, out: { OK: "0" } },
+  { in: { OUT0: "1", VOL: "0" }, out: { OK: "0" } },
+  { in: { OUT0: "0", VOL: "1" }, out: { OK: "0" } },
+  { in: { OUT0: "0", VOL: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = OUT0 AND VOL · Living Device.",
     reward: "VOL lights Living Device",
   },
-{
+  {
     id: "sf.fan-i",
     title: "Fan-in budget OK",
     kind: "commission",
@@ -14091,14 +14091,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { LOADS: "1", BUDGET: "1" }, out: { OK: "1" } },
-      { in: { LOADS: "1", BUDGET: "0" }, out: { OK: "0" } },
-      { in: { LOADS: "0", BUDGET: "1" }, out: { OK: "0" } },
-      { in: { LOADS: "0", BUDGET: "0" }, out: { OK: "0" } },
+  { in: { LOADS: "1", BUDGET: "0" }, out: { OK: "0" } },
+  { in: { LOADS: "0", BUDGET: "1" }, out: { OK: "0" } },
+  { in: { LOADS: "0", BUDGET: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = LOADS AND BUDGET · Living Device.",
     reward: "Fan-in lights Living Device",
   },
-{
+  {
     id: "sf.cont-x",
     title: "Bus contention X",
     kind: "commission",
@@ -14120,14 +14120,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["X"],
     rows: [
       { in: { D0: "1", D1: "1" }, out: { X: "1" } },
-      { in: { D0: "1", D1: "0" }, out: { X: "0" } },
-      { in: { D0: "0", D1: "1" }, out: { X: "0" } },
-      { in: { D0: "0", D1: "0" }, out: { X: "0" } },
+  { in: { D0: "1", D1: "0" }, out: { X: "0" } },
+  { in: { D0: "0", D1: "1" }, out: { X: "0" } },
+  { in: { D0: "0", D1: "0" }, out: { X: "0" } },
     ],
     hint: "X = D0 AND D1 · Living Device.",
     reward: "Contention X lights Living Device",
   },
-{
+  {
     id: "sf.wire-o",
     title: "Wired-OR release high",
     kind: "commission",
@@ -14149,14 +14149,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BUS"],
     rows: [
       { in: { A: "1", B: "1" }, out: { BUS: "1" } },
-      { in: { A: "1", B: "0" }, out: { BUS: "0" } },
-      { in: { A: "0", B: "1" }, out: { BUS: "0" } },
-      { in: { A: "0", B: "0" }, out: { BUS: "0" } },
+  { in: { A: "1", B: "0" }, out: { BUS: "0" } },
+  { in: { A: "0", B: "1" }, out: { BUS: "0" } },
+  { in: { A: "0", B: "0" }, out: { BUS: "0" } },
     ],
     hint: "BUS = A AND B · Living Device.",
     reward: "Wire-OR lights Living Device",
   },
-{
+  {
     id: "sf.pd-en",
     title: "Pull-down holds float low",
     kind: "commission",
@@ -14178,14 +14178,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LO"],
     rows: [
       { in: { FLOAT: "1", PD: "1" }, out: { LO: "1" } },
-      { in: { FLOAT: "1", PD: "0" }, out: { LO: "0" } },
-      { in: { FLOAT: "0", PD: "1" }, out: { LO: "0" } },
-      { in: { FLOAT: "0", PD: "0" }, out: { LO: "0" } },
+  { in: { FLOAT: "1", PD: "0" }, out: { LO: "0" } },
+  { in: { FLOAT: "0", PD: "1" }, out: { LO: "0" } },
+  { in: { FLOAT: "0", PD: "0" }, out: { LO: "0" } },
     ],
     hint: "LO = FLOAT AND PD · Living Device.",
     reward: "Pull-down lights Living Device",
   },
-{
+  {
     id: "sf.mesi-i",
     title: "MESI enter Invalid",
     kind: "commission",
@@ -14207,14 +14207,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["I"],
     rows: [
       { in: { INV: "1", HIT: "1" }, out: { I: "1" } },
-      { in: { INV: "1", HIT: "0" }, out: { I: "0" } },
-      { in: { INV: "0", HIT: "1" }, out: { I: "0" } },
-      { in: { INV: "0", HIT: "0" }, out: { I: "0" } },
+  { in: { INV: "1", HIT: "0" }, out: { I: "0" } },
+  { in: { INV: "0", HIT: "1" }, out: { I: "0" } },
+  { in: { INV: "0", HIT: "0" }, out: { I: "0" } },
     ],
     hint: "I = INV AND HIT · Living Device.",
     reward: "MESI-I lights Living Device",
   },
-{
+  {
     id: "sf.l2-h",
     title: "L2 cache hit",
     kind: "commission",
@@ -14236,14 +14236,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { TAG: "1", V: "1" }, out: { HIT: "1" } },
-      { in: { TAG: "1", V: "0" }, out: { HIT: "0" } },
-      { in: { TAG: "0", V: "1" }, out: { HIT: "0" } },
-      { in: { TAG: "0", V: "0" }, out: { HIT: "0" } },
+  { in: { TAG: "1", V: "0" }, out: { HIT: "0" } },
+  { in: { TAG: "0", V: "1" }, out: { HIT: "0" } },
+  { in: { TAG: "0", V: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = TAG AND V · Living Device.",
     reward: "L2 hit lights Living Device",
   },
-{
+  {
     id: "sf.l2-m",
     title: "L2 miss to memory",
     kind: "commission",
@@ -14265,14 +14265,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MEM"],
     rows: [
       { in: { MISS1: "1", MISS2: "1" }, out: { MEM: "1" } },
-      { in: { MISS1: "1", MISS2: "0" }, out: { MEM: "0" } },
-      { in: { MISS1: "0", MISS2: "1" }, out: { MEM: "0" } },
-      { in: { MISS1: "0", MISS2: "0" }, out: { MEM: "0" } },
+  { in: { MISS1: "1", MISS2: "0" }, out: { MEM: "0" } },
+  { in: { MISS1: "0", MISS2: "1" }, out: { MEM: "0" } },
+  { in: { MISS1: "0", MISS2: "0" }, out: { MEM: "0" } },
     ],
     hint: "MEM = MISS1 AND MISS2 · Living Device.",
     reward: "L2 miss lights Living Device",
   },
-{
+  {
     id: "sf.line-f",
     title: "Cache line fill install",
     kind: "commission",
@@ -14294,14 +14294,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FILL"],
     rows: [
       { in: { MISS: "1", DATA: "1" }, out: { FILL: "1" } },
-      { in: { MISS: "1", DATA: "0" }, out: { FILL: "0" } },
-      { in: { MISS: "0", DATA: "1" }, out: { FILL: "0" } },
-      { in: { MISS: "0", DATA: "0" }, out: { FILL: "0" } },
+  { in: { MISS: "1", DATA: "0" }, out: { FILL: "0" } },
+  { in: { MISS: "0", DATA: "1" }, out: { FILL: "0" } },
+  { in: { MISS: "0", DATA: "0" }, out: { FILL: "0" } },
     ],
     hint: "FILL = MISS AND DATA · Living Device.",
     reward: "Line fill lights Living Device",
   },
-{
+  {
     id: "sf.crit-w",
     title: "Critical word first",
     kind: "commission",
@@ -14323,14 +14323,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CW"],
     rows: [
       { in: { FIRST: "1", NEED: "1" }, out: { CW: "1" } },
-      { in: { FIRST: "1", NEED: "0" }, out: { CW: "0" } },
-      { in: { FIRST: "0", NEED: "1" }, out: { CW: "0" } },
-      { in: { FIRST: "0", NEED: "0" }, out: { CW: "0" } },
+  { in: { FIRST: "1", NEED: "0" }, out: { CW: "0" } },
+  { in: { FIRST: "0", NEED: "1" }, out: { CW: "0" } },
+  { in: { FIRST: "0", NEED: "0" }, out: { CW: "0" } },
     ],
     hint: "CW = FIRST AND NEED · Living Device.",
     reward: "Critical word lights Living Device",
   },
-{
+  {
     id: "sf.pte-w",
     title: "PTE valid writable",
     kind: "commission",
@@ -14352,14 +14352,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { V: "1", W: "1" }, out: { OK: "1" } },
-      { in: { V: "1", W: "0" }, out: { OK: "0" } },
-      { in: { V: "0", W: "1" }, out: { OK: "0" } },
-      { in: { V: "0", W: "0" }, out: { OK: "0" } },
+  { in: { V: "1", W: "0" }, out: { OK: "0" } },
+  { in: { V: "0", W: "1" }, out: { OK: "0" } },
+  { in: { V: "0", W: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = V AND W · Living Device.",
     reward: "PTE W lights Living Device",
   },
-{
+  {
     id: "sf.pte-x",
     title: "PTE valid executable",
     kind: "commission",
@@ -14381,14 +14381,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { V: "1", X: "1" }, out: { OK: "1" } },
-      { in: { V: "1", X: "0" }, out: { OK: "0" } },
-      { in: { V: "0", X: "1" }, out: { OK: "0" } },
-      { in: { V: "0", X: "0" }, out: { OK: "0" } },
+  { in: { V: "1", X: "0" }, out: { OK: "0" } },
+  { in: { V: "0", X: "1" }, out: { OK: "0" } },
+  { in: { V: "0", X: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = V AND X · Living Device.",
     reward: "PTE X lights Living Device",
   },
-{
+  {
     id: "sf.i-hit",
     title: "I-cache fetch hit",
     kind: "commission",
@@ -14410,14 +14410,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { TAG: "1", V: "1" }, out: { HIT: "1" } },
-      { in: { TAG: "1", V: "0" }, out: { HIT: "0" } },
-      { in: { TAG: "0", V: "1" }, out: { HIT: "0" } },
-      { in: { TAG: "0", V: "0" }, out: { HIT: "0" } },
+  { in: { TAG: "1", V: "0" }, out: { HIT: "0" } },
+  { in: { TAG: "0", V: "1" }, out: { HIT: "0" } },
+  { in: { TAG: "0", V: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = TAG AND V · Living Device.",
     reward: "I-cache hit lights Living Device",
   },
-{
+  {
     id: "sf.awlen",
     title: "AXI AWLEN latch",
     kind: "commission",
@@ -14439,14 +14439,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["N"],
     rows: [
       { in: { LEN: "1", AW: "1" }, out: { N: "1" } },
-      { in: { LEN: "1", AW: "0" }, out: { N: "0" } },
-      { in: { LEN: "0", AW: "1" }, out: { N: "0" } },
-      { in: { LEN: "0", AW: "0" }, out: { N: "0" } },
+  { in: { LEN: "1", AW: "0" }, out: { N: "0" } },
+  { in: { LEN: "0", AW: "1" }, out: { N: "0" } },
+  { in: { LEN: "0", AW: "0" }, out: { N: "0" } },
     ],
     hint: "N = LEN AND AW · Living Device.",
     reward: "AWLEN lights Living Device",
   },
-{
+  {
     id: "sf.awbrst",
     title: "AXI INCR burst accept",
     kind: "commission",
@@ -14468,14 +14468,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { INCR: "1", AW: "1" }, out: { OK: "1" } },
-      { in: { INCR: "1", AW: "0" }, out: { OK: "0" } },
-      { in: { INCR: "0", AW: "1" }, out: { OK: "0" } },
-      { in: { INCR: "0", AW: "0" }, out: { OK: "0" } },
+  { in: { INCR: "1", AW: "0" }, out: { OK: "0" } },
+  { in: { INCR: "0", AW: "1" }, out: { OK: "0" } },
+  { in: { INCR: "0", AW: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = INCR AND AW · Living Device.",
     reward: "AWBURST lights Living Device",
   },
-{
+  {
     id: "sf.axsize",
     title: "AXI SIZE legal width",
     kind: "commission",
@@ -14497,14 +14497,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { SIZE: "1", AW: "1" }, out: { OK: "1" } },
-      { in: { SIZE: "1", AW: "0" }, out: { OK: "0" } },
-      { in: { SIZE: "0", AW: "1" }, out: { OK: "0" } },
-      { in: { SIZE: "0", AW: "0" }, out: { OK: "0" } },
+  { in: { SIZE: "1", AW: "0" }, out: { OK: "0" } },
+  { in: { SIZE: "0", AW: "1" }, out: { OK: "0" } },
+  { in: { SIZE: "0", AW: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = SIZE AND AW · Living Device.",
     reward: "AxSIZE lights Living Device",
   },
-{
+  {
     id: "sf.qos",
     title: "QoS priority win",
     kind: "commission",
@@ -14526,14 +14526,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WIN"],
     rows: [
       { in: { HI: "1", REQ: "1" }, out: { WIN: "1" } },
-      { in: { HI: "1", REQ: "0" }, out: { WIN: "0" } },
-      { in: { HI: "0", REQ: "1" }, out: { WIN: "0" } },
-      { in: { HI: "0", REQ: "0" }, out: { WIN: "0" } },
+  { in: { HI: "1", REQ: "0" }, out: { WIN: "0" } },
+  { in: { HI: "0", REQ: "1" }, out: { WIN: "0" } },
+  { in: { HI: "0", REQ: "0" }, out: { WIN: "0" } },
     ],
     hint: "WIN = HI AND REQ · Living Device.",
     reward: "QoS lights Living Device",
   },
-{
+  {
     id: "sf.narrow",
     title: "Narrow beat pack",
     kind: "commission",
@@ -14555,14 +14555,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PACK"],
     rows: [
       { in: { NARR: "1", W: "1" }, out: { PACK: "1" } },
-      { in: { NARR: "1", W: "0" }, out: { PACK: "0" } },
-      { in: { NARR: "0", W: "1" }, out: { PACK: "0" } },
-      { in: { NARR: "0", W: "0" }, out: { PACK: "0" } },
+  { in: { NARR: "1", W: "0" }, out: { PACK: "0" } },
+  { in: { NARR: "0", W: "1" }, out: { PACK: "0" } },
+  { in: { NARR: "0", W: "0" }, out: { PACK: "0" } },
     ],
     hint: "PACK = NARR AND W · Living Device.",
     reward: "Narrow lights Living Device",
   },
-{
+  {
     id: "sf.wb-c",
     title: "Wishbone CYC and STB",
     kind: "commission",
@@ -14584,14 +14584,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BUS"],
     rows: [
       { in: { CYC: "1", STB: "1" }, out: { BUS: "1" } },
-      { in: { CYC: "1", STB: "0" }, out: { BUS: "0" } },
-      { in: { CYC: "0", STB: "1" }, out: { BUS: "0" } },
-      { in: { CYC: "0", STB: "0" }, out: { BUS: "0" } },
+  { in: { CYC: "1", STB: "0" }, out: { BUS: "0" } },
+  { in: { CYC: "0", STB: "1" }, out: { BUS: "0" } },
+  { in: { CYC: "0", STB: "0" }, out: { BUS: "0" } },
     ],
     hint: "BUS = CYC AND STB · Living Device.",
     reward: "Wishbone lights Living Device",
   },
-{
+  {
     id: "sf.tl-a",
     title: "TileLink A channel fire",
     kind: "commission",
@@ -14613,14 +14613,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["A"],
     rows: [
       { in: { AVALID: "1", AREADY: "1" }, out: { A: "1" } },
-      { in: { AVALID: "1", AREADY: "0" }, out: { A: "0" } },
-      { in: { AVALID: "0", AREADY: "1" }, out: { A: "0" } },
-      { in: { AVALID: "0", AREADY: "0" }, out: { A: "0" } },
+  { in: { AVALID: "1", AREADY: "0" }, out: { A: "0" } },
+  { in: { AVALID: "0", AREADY: "1" }, out: { A: "0" } },
+  { in: { AVALID: "0", AREADY: "0" }, out: { A: "0" } },
     ],
     hint: "A = AVALID AND AREADY · Living Device.",
     reward: "TileLink A lights Living Device",
   },
-{
+  {
     id: "sf.lock-ax",
     title: "AXI LOCK sequence start",
     kind: "commission",
@@ -14642,14 +14642,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EX"],
     rows: [
       { in: { LOCK: "1", AW: "1" }, out: { EX: "1" } },
-      { in: { LOCK: "1", AW: "0" }, out: { EX: "0" } },
-      { in: { LOCK: "0", AW: "1" }, out: { EX: "0" } },
-      { in: { LOCK: "0", AW: "0" }, out: { EX: "0" } },
+  { in: { LOCK: "1", AW: "0" }, out: { EX: "0" } },
+  { in: { LOCK: "0", AW: "1" }, out: { EX: "0" } },
+  { in: { LOCK: "0", AW: "0" }, out: { EX: "0" } },
     ],
     hint: "EX = LOCK AND AW · Living Device.",
     reward: "AXI LOCK lights Living Device",
   },
-{
+  {
     id: "sf.illegal",
     title: "Illegal instruction trap",
     kind: "commission",
@@ -14671,14 +14671,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ILL"],
     rows: [
       { in: { BAD: "1", DEC: "1" }, out: { ILL: "1" } },
-      { in: { BAD: "1", DEC: "0" }, out: { ILL: "0" } },
-      { in: { BAD: "0", DEC: "1" }, out: { ILL: "0" } },
-      { in: { BAD: "0", DEC: "0" }, out: { ILL: "0" } },
+  { in: { BAD: "1", DEC: "0" }, out: { ILL: "0" } },
+  { in: { BAD: "0", DEC: "1" }, out: { ILL: "0" } },
+  { in: { BAD: "0", DEC: "0" }, out: { ILL: "0" } },
     ],
     hint: "ILL = BAD AND DEC · Living Device.",
     reward: "Illegal lights Living Device",
   },
-{
+  {
     id: "sf.ebreak",
     title: "EBREAK debug trap",
     kind: "commission",
@@ -14700,14 +14700,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TRAP"],
     rows: [
       { in: { BRK: "1", M: "1" }, out: { TRAP: "1" } },
-      { in: { BRK: "1", M: "0" }, out: { TRAP: "0" } },
-      { in: { BRK: "0", M: "1" }, out: { TRAP: "0" } },
-      { in: { BRK: "0", M: "0" }, out: { TRAP: "0" } },
+  { in: { BRK: "1", M: "0" }, out: { TRAP: "0" } },
+  { in: { BRK: "0", M: "1" }, out: { TRAP: "0" } },
+  { in: { BRK: "0", M: "0" }, out: { TRAP: "0" } },
     ],
     hint: "TRAP = BRK AND M · Living Device.",
     reward: "EBREAK lights Living Device",
   },
-{
+  {
     id: "sf.mtval",
     title: "MTVAL fault capture",
     kind: "commission",
@@ -14729,14 +14729,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SAVE"],
     rows: [
       { in: { TRAP: "1", BAD: "1" }, out: { SAVE: "1" } },
-      { in: { TRAP: "1", BAD: "0" }, out: { SAVE: "0" } },
-      { in: { TRAP: "0", BAD: "1" }, out: { SAVE: "0" } },
-      { in: { TRAP: "0", BAD: "0" }, out: { SAVE: "0" } },
+  { in: { TRAP: "1", BAD: "0" }, out: { SAVE: "0" } },
+  { in: { TRAP: "0", BAD: "1" }, out: { SAVE: "0" } },
+  { in: { TRAP: "0", BAD: "0" }, out: { SAVE: "0" } },
     ],
     hint: "SAVE = TRAP AND BAD · Living Device.",
     reward: "MTVAL lights Living Device",
   },
-{
+  {
     id: "sf.priv-m",
     title: "M-mode privilege gate",
     kind: "commission",
@@ -14758,14 +14758,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { NEED: "1", M: "1" }, out: { OK: "1" } },
-      { in: { NEED: "1", M: "0" }, out: { OK: "0" } },
-      { in: { NEED: "0", M: "1" }, out: { OK: "0" } },
-      { in: { NEED: "0", M: "0" }, out: { OK: "0" } },
+  { in: { NEED: "1", M: "0" }, out: { OK: "0" } },
+  { in: { NEED: "0", M: "1" }, out: { OK: "0" } },
+  { in: { NEED: "0", M: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = NEED AND M · Living Device.",
     reward: "Priv-M lights Living Device",
   },
-{
+  {
     id: "sf.trap-e",
     title: "Exception trap entry",
     kind: "commission",
@@ -14787,14 +14787,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAKE"],
     rows: [
       { in: { EXC: "1", EN: "1" }, out: { TAKE: "1" } },
-      { in: { EXC: "1", EN: "0" }, out: { TAKE: "0" } },
-      { in: { EXC: "0", EN: "1" }, out: { TAKE: "0" } },
-      { in: { EXC: "0", EN: "0" }, out: { TAKE: "0" } },
+  { in: { EXC: "1", EN: "0" }, out: { TAKE: "0" } },
+  { in: { EXC: "0", EN: "1" }, out: { TAKE: "0" } },
+  { in: { EXC: "0", EN: "0" }, out: { TAKE: "0" } },
     ],
     hint: "TAKE = EXC AND EN · Living Device.",
     reward: "Trap entry lights Living Device",
   },
-{
+  {
     id: "sf.irq-t",
     title: "Interrupt take when MIE",
     kind: "commission",
@@ -14816,14 +14816,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAKE"],
     rows: [
       { in: { PEND: "1", MIE: "1" }, out: { TAKE: "1" } },
-      { in: { PEND: "1", MIE: "0" }, out: { TAKE: "0" } },
-      { in: { PEND: "0", MIE: "1" }, out: { TAKE: "0" } },
-      { in: { PEND: "0", MIE: "0" }, out: { TAKE: "0" } },
+  { in: { PEND: "1", MIE: "0" }, out: { TAKE: "0" } },
+  { in: { PEND: "0", MIE: "1" }, out: { TAKE: "0" } },
+  { in: { PEND: "0", MIE: "0" }, out: { TAKE: "0" } },
     ],
     hint: "TAKE = PEND AND MIE · Living Device.",
     reward: "IRQ take lights Living Device",
   },
-{
+  {
     id: "sf.cause-x",
     title: "Exception cause write",
     kind: "commission",
@@ -14845,14 +14845,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CODE"],
     rows: [
       { in: { EXC: "1", SAVE: "1" }, out: { CODE: "1" } },
-      { in: { EXC: "1", SAVE: "0" }, out: { CODE: "0" } },
-      { in: { EXC: "0", SAVE: "1" }, out: { CODE: "0" } },
-      { in: { EXC: "0", SAVE: "0" }, out: { CODE: "0" } },
+  { in: { EXC: "1", SAVE: "0" }, out: { CODE: "0" } },
+  { in: { EXC: "0", SAVE: "1" }, out: { CODE: "0" } },
+  { in: { EXC: "0", SAVE: "0" }, out: { CODE: "0" } },
     ],
     hint: "CODE = EXC AND SAVE · Living Device.",
     reward: "Cause exc lights Living Device",
   },
-{
+  {
     id: "sf.vect",
     title: "Vectored MTVEC offset",
     kind: "commission",
@@ -14874,14 +14874,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VEC"],
     rows: [
       { in: { MODE: "1", IRQ: "1" }, out: { VEC: "1" } },
-      { in: { MODE: "1", IRQ: "0" }, out: { VEC: "0" } },
-      { in: { MODE: "0", IRQ: "1" }, out: { VEC: "0" } },
-      { in: { MODE: "0", IRQ: "0" }, out: { VEC: "0" } },
+  { in: { MODE: "1", IRQ: "0" }, out: { VEC: "0" } },
+  { in: { MODE: "0", IRQ: "1" }, out: { VEC: "0" } },
+  { in: { MODE: "0", IRQ: "0" }, out: { VEC: "0" } },
     ],
     hint: "VEC = MODE AND IRQ · Living Device.",
     reward: "Vectored lights Living Device",
   },
-{
+  {
     id: "sf.tl-d",
     title: "TileLink D channel fire",
     kind: "commission",
@@ -14903,14 +14903,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["D"],
     rows: [
       { in: { DVALID: "1", DREADY: "1" }, out: { D: "1" } },
-      { in: { DVALID: "1", DREADY: "0" }, out: { D: "0" } },
-      { in: { DVALID: "0", DREADY: "1" }, out: { D: "0" } },
-      { in: { DVALID: "0", DREADY: "0" }, out: { D: "0" } },
+  { in: { DVALID: "1", DREADY: "0" }, out: { D: "0" } },
+  { in: { DVALID: "0", DREADY: "1" }, out: { D: "0" } },
+  { in: { DVALID: "0", DREADY: "0" }, out: { D: "0" } },
     ],
     hint: "D = DVALID AND DREADY · Living Device.",
     reward: "TileLink D lights Living Device",
   },
-{
+  {
     id: "sf.chi-r",
     title: "CHI request with credit",
     kind: "commission",
@@ -14932,14 +14932,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { REQ: "1", CRED: "1" }, out: { GO: "1" } },
-      { in: { REQ: "1", CRED: "0" }, out: { GO: "0" } },
-      { in: { REQ: "0", CRED: "1" }, out: { GO: "0" } },
-      { in: { REQ: "0", CRED: "0" }, out: { GO: "0" } },
+  { in: { REQ: "1", CRED: "0" }, out: { GO: "0" } },
+  { in: { REQ: "0", CRED: "1" }, out: { GO: "0" } },
+  { in: { REQ: "0", CRED: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = REQ AND CRED · Living Device.",
     reward: "CHI req lights Living Device",
   },
-{
+  {
     id: "sf.axc",
     title: "AxCACHE attrs latch",
     kind: "commission",
@@ -14961,14 +14961,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { CACHE: "1", AW: "1" }, out: { OK: "1" } },
-      { in: { CACHE: "1", AW: "0" }, out: { OK: "0" } },
-      { in: { CACHE: "0", AW: "1" }, out: { OK: "0" } },
-      { in: { CACHE: "0", AW: "0" }, out: { OK: "0" } },
+  { in: { CACHE: "1", AW: "0" }, out: { OK: "0" } },
+  { in: { CACHE: "0", AW: "1" }, out: { OK: "0" } },
+  { in: { CACHE: "0", AW: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = CACHE AND AW · Living Device.",
     reward: "AxCACHE lights Living Device",
   },
-{
+  {
     id: "sf.axp",
     title: "AxPROT privilege attrs",
     kind: "commission",
@@ -14990,14 +14990,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { PROT: "1", AW: "1" }, out: { OK: "1" } },
-      { in: { PROT: "1", AW: "0" }, out: { OK: "0" } },
-      { in: { PROT: "0", AW: "1" }, out: { OK: "0" } },
-      { in: { PROT: "0", AW: "0" }, out: { OK: "0" } },
+  { in: { PROT: "1", AW: "0" }, out: { OK: "0" } },
+  { in: { PROT: "0", AW: "1" }, out: { OK: "0" } },
+  { in: { PROT: "0", AW: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = PROT AND AW · Living Device.",
     reward: "AxPROT lights Living Device",
   },
-{
+  {
     id: "sf.region",
     title: "Address region decode",
     kind: "commission",
@@ -15019,14 +15019,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SEL"],
     rows: [
       { in: { HIT: "1", AW: "1" }, out: { SEL: "1" } },
-      { in: { HIT: "1", AW: "0" }, out: { SEL: "0" } },
-      { in: { HIT: "0", AW: "1" }, out: { SEL: "0" } },
-      { in: { HIT: "0", AW: "0" }, out: { SEL: "0" } },
+  { in: { HIT: "1", AW: "0" }, out: { SEL: "0" } },
+  { in: { HIT: "0", AW: "1" }, out: { SEL: "0" } },
+  { in: { HIT: "0", AW: "0" }, out: { SEL: "0" } },
     ],
     hint: "SEL = HIT AND AW · Living Device.",
     reward: "Region lights Living Device",
   },
-{
+  {
     id: "sf.upsz",
     title: "Upsizer gather narrow",
     kind: "commission",
@@ -15048,14 +15048,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["UP"],
     rows: [
       { in: { NARR: "1", FULL: "1" }, out: { UP: "1" } },
-      { in: { NARR: "1", FULL: "0" }, out: { UP: "0" } },
-      { in: { NARR: "0", FULL: "1" }, out: { UP: "0" } },
-      { in: { NARR: "0", FULL: "0" }, out: { UP: "0" } },
+  { in: { NARR: "1", FULL: "0" }, out: { UP: "0" } },
+  { in: { NARR: "0", FULL: "1" }, out: { UP: "0" } },
+  { in: { NARR: "0", FULL: "0" }, out: { UP: "0" } },
     ],
     hint: "UP = NARR AND FULL · Living Device.",
     reward: "Upsizer lights Living Device",
   },
-{
+  {
     id: "sf.dnsz",
     title: "Downsizer split wide",
     kind: "commission",
@@ -15077,14 +15077,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DOWN"],
     rows: [
       { in: { WIDE: "1", NEED: "1" }, out: { DOWN: "1" } },
-      { in: { WIDE: "1", NEED: "0" }, out: { DOWN: "0" } },
-      { in: { WIDE: "0", NEED: "1" }, out: { DOWN: "0" } },
-      { in: { WIDE: "0", NEED: "0" }, out: { DOWN: "0" } },
+  { in: { WIDE: "1", NEED: "0" }, out: { DOWN: "0" } },
+  { in: { WIDE: "0", NEED: "1" }, out: { DOWN: "0" } },
+  { in: { WIDE: "0", NEED: "0" }, out: { DOWN: "0" } },
     ],
     hint: "DOWN = WIDE AND NEED · Living Device.",
     reward: "Downsizer lights Living Device",
   },
-{
+  {
     id: "sf.awc",
     title: "AWCACHE bufferable",
     kind: "commission",
@@ -15106,14 +15106,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { BUF: "1", AW: "1" }, out: { OK: "1" } },
-      { in: { BUF: "1", AW: "0" }, out: { OK: "0" } },
-      { in: { BUF: "0", AW: "1" }, out: { OK: "0" } },
-      { in: { BUF: "0", AW: "0" }, out: { OK: "0" } },
+  { in: { BUF: "1", AW: "0" }, out: { OK: "0" } },
+  { in: { BUF: "0", AW: "1" }, out: { OK: "0" } },
+  { in: { BUF: "0", AW: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = BUF AND AW · Living Device.",
     reward: "AWCACHE lights Living Device",
   },
-{
+  {
     id: "sf.tage",
     title: "TAGE tagged predict",
     kind: "commission",
@@ -15135,14 +15135,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TK"],
     rows: [
       { in: { TAG: "1", BR: "1" }, out: { TK: "1" } },
-      { in: { TAG: "1", BR: "0" }, out: { TK: "0" } },
-      { in: { TAG: "0", BR: "1" }, out: { TK: "0" } },
-      { in: { TAG: "0", BR: "0" }, out: { TK: "0" } },
+  { in: { TAG: "1", BR: "0" }, out: { TK: "0" } },
+  { in: { TAG: "0", BR: "1" }, out: { TK: "0" } },
+  { in: { TAG: "0", BR: "0" }, out: { TK: "0" } },
     ],
     hint: "TK = TAG AND BR · Living Device.",
     reward: "TAGE lights Living Device",
   },
-{
+  {
     id: "sf.btb-u",
     title: "BTB target update",
     kind: "commission",
@@ -15164,14 +15164,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["UP"],
     rows: [
       { in: { MIS: "1", BR: "1" }, out: { UP: "1" } },
-      { in: { MIS: "1", BR: "0" }, out: { UP: "0" } },
-      { in: { MIS: "0", BR: "1" }, out: { UP: "0" } },
-      { in: { MIS: "0", BR: "0" }, out: { UP: "0" } },
+  { in: { MIS: "1", BR: "0" }, out: { UP: "0" } },
+  { in: { MIS: "0", BR: "1" }, out: { UP: "0" } },
+  { in: { MIS: "0", BR: "0" }, out: { UP: "0" } },
     ],
     hint: "UP = MIS AND BR · Living Device.",
     reward: "BTB update lights Living Device",
   },
-{
+  {
     id: "sf.iss-p",
     title: "Issue port claim",
     kind: "commission",
@@ -15193,14 +15193,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ISS"],
     rows: [
       { in: { RDY: "1", PORT: "1" }, out: { ISS: "1" } },
-      { in: { RDY: "1", PORT: "0" }, out: { ISS: "0" } },
-      { in: { RDY: "0", PORT: "1" }, out: { ISS: "0" } },
-      { in: { RDY: "0", PORT: "0" }, out: { ISS: "0" } },
+  { in: { RDY: "1", PORT: "0" }, out: { ISS: "0" } },
+  { in: { RDY: "0", PORT: "1" }, out: { ISS: "0" } },
+  { in: { RDY: "0", PORT: "0" }, out: { ISS: "0" } },
     ],
     hint: "ISS = RDY AND PORT · Living Device.",
     reward: "Issue port lights Living Device",
   },
-{
+  {
     id: "sf.alu-i",
     title: "ALU issue when ready",
     kind: "commission",
@@ -15222,14 +15222,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { ALU: "1", RDY: "1" }, out: { GO: "1" } },
-      { in: { ALU: "1", RDY: "0" }, out: { GO: "0" } },
-      { in: { ALU: "0", RDY: "1" }, out: { GO: "0" } },
-      { in: { ALU: "0", RDY: "0" }, out: { GO: "0" } },
+  { in: { ALU: "1", RDY: "0" }, out: { GO: "0" } },
+  { in: { ALU: "0", RDY: "1" }, out: { GO: "0" } },
+  { in: { ALU: "0", RDY: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = ALU AND RDY · Living Device.",
     reward: "ALU issue lights Living Device",
   },
-{
+  {
     id: "sf.mem-i",
     title: "Mem issue when ready",
     kind: "commission",
@@ -15251,14 +15251,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { MEM: "1", RDY: "1" }, out: { GO: "1" } },
-      { in: { MEM: "1", RDY: "0" }, out: { GO: "0" } },
-      { in: { MEM: "0", RDY: "1" }, out: { GO: "0" } },
-      { in: { MEM: "0", RDY: "0" }, out: { GO: "0" } },
+  { in: { MEM: "1", RDY: "0" }, out: { GO: "0" } },
+  { in: { MEM: "0", RDY: "1" }, out: { GO: "0" } },
+  { in: { MEM: "0", RDY: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = MEM AND RDY · Living Device.",
     reward: "MEM issue lights Living Device",
   },
-{
+  {
     id: "sf.lsq-l",
     title: "LSQ load allocate",
     kind: "commission",
@@ -15280,14 +15280,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { LD: "1", ADDR: "1" }, out: { Q: "1" } },
-      { in: { LD: "1", ADDR: "0" }, out: { Q: "0" } },
-      { in: { LD: "0", ADDR: "1" }, out: { Q: "0" } },
-      { in: { LD: "0", ADDR: "0" }, out: { Q: "0" } },
+  { in: { LD: "1", ADDR: "0" }, out: { Q: "0" } },
+  { in: { LD: "0", ADDR: "1" }, out: { Q: "0" } },
+  { in: { LD: "0", ADDR: "0" }, out: { Q: "0" } },
     ],
     hint: "Q = LD AND ADDR · Living Device.",
     reward: "LSQ load lights Living Device",
   },
-{
+  {
     id: "sf.lsq-s",
     title: "LSQ store allocate",
     kind: "commission",
@@ -15309,14 +15309,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { ST: "1", DATA: "1" }, out: { Q: "1" } },
-      { in: { ST: "1", DATA: "0" }, out: { Q: "0" } },
-      { in: { ST: "0", DATA: "1" }, out: { Q: "0" } },
-      { in: { ST: "0", DATA: "0" }, out: { Q: "0" } },
+  { in: { ST: "1", DATA: "0" }, out: { Q: "0" } },
+  { in: { ST: "0", DATA: "1" }, out: { Q: "0" } },
+  { in: { ST: "0", DATA: "0" }, out: { Q: "0" } },
     ],
     hint: "Q = ST AND DATA · Living Device.",
     reward: "LSQ store lights Living Device",
   },
-{
+  {
     id: "sf.ras-m",
     title: "RAS mispredict repair",
     kind: "commission",
@@ -15338,14 +15338,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FIX"],
     rows: [
       { in: { RET: "1", MIS: "1" }, out: { FIX: "1" } },
-      { in: { RET: "1", MIS: "0" }, out: { FIX: "0" } },
-      { in: { RET: "0", MIS: "1" }, out: { FIX: "0" } },
-      { in: { RET: "0", MIS: "0" }, out: { FIX: "0" } },
+  { in: { RET: "1", MIS: "0" }, out: { FIX: "0" } },
+  { in: { RET: "0", MIS: "1" }, out: { FIX: "0" } },
+  { in: { RET: "0", MIS: "0" }, out: { FIX: "0" } },
     ],
     hint: "FIX = RET AND MIS · Living Device.",
     reward: "RAS mis lights Living Device",
   },
-{
+  {
     id: "sf.prio",
     title: "Priority case first hit",
     kind: "commission",
@@ -15367,14 +15367,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SEL"],
     rows: [
       { in: { HIT: "1", EN: "1" }, out: { SEL: "1" } },
-      { in: { HIT: "1", EN: "0" }, out: { SEL: "0" } },
-      { in: { HIT: "0", EN: "1" }, out: { SEL: "0" } },
-      { in: { HIT: "0", EN: "0" }, out: { SEL: "0" } },
+  { in: { HIT: "1", EN: "0" }, out: { SEL: "0" } },
+  { in: { HIT: "0", EN: "1" }, out: { SEL: "0" } },
+  { in: { HIT: "0", EN: "0" }, out: { SEL: "0" } },
     ],
     hint: "SEL = HIT AND EN · Living Device.",
     reward: "Priority lights Living Device",
   },
-{
+  {
     id: "sf.uniq",
     title: "Unique case conflict",
     kind: "commission",
@@ -15396,14 +15396,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BAD"],
     rows: [
       { in: { A: "1", B: "1" }, out: { BAD: "1" } },
-      { in: { A: "1", B: "0" }, out: { BAD: "0" } },
-      { in: { A: "0", B: "1" }, out: { BAD: "0" } },
-      { in: { A: "0", B: "0" }, out: { BAD: "0" } },
+  { in: { A: "1", B: "0" }, out: { BAD: "0" } },
+  { in: { A: "0", B: "1" }, out: { BAD: "0" } },
+  { in: { A: "0", B: "0" }, out: { BAD: "0" } },
     ],
     hint: "BAD = A AND B · Living Device.",
     reward: "Unique case lights Living Device",
   },
-{
+  {
     id: "sf.fullc",
     title: "Full case coverage",
     kind: "commission",
@@ -15425,14 +15425,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { COV: "1", EN: "1" }, out: { OK: "1" } },
-      { in: { COV: "1", EN: "0" }, out: { OK: "0" } },
-      { in: { COV: "0", EN: "1" }, out: { OK: "0" } },
-      { in: { COV: "0", EN: "0" }, out: { OK: "0" } },
+  { in: { COV: "1", EN: "0" }, out: { OK: "0" } },
+  { in: { COV: "0", EN: "1" }, out: { OK: "0" } },
+  { in: { COV: "0", EN: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = COV AND EN · Living Device.",
     reward: "Full case lights Living Device",
   },
-{
+  {
     id: "sf.dcx",
     title: "Dont-care assign free",
     kind: "commission",
@@ -15454,14 +15454,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OPT"],
     rows: [
       { in: { DC: "1", USE: "1" }, out: { OPT: "1" } },
-      { in: { DC: "1", USE: "0" }, out: { OPT: "0" } },
-      { in: { DC: "0", USE: "1" }, out: { OPT: "0" } },
-      { in: { DC: "0", USE: "0" }, out: { OPT: "0" } },
+  { in: { DC: "1", USE: "0" }, out: { OPT: "0" } },
+  { in: { DC: "0", USE: "1" }, out: { OPT: "0" } },
+  { in: { DC: "0", USE: "0" }, out: { OPT: "0" } },
     ],
     hint: "OPT = DC AND USE · Living Device.",
     reward: "Dont-care lights Living Device",
   },
-{
+  {
     id: "sf.xprop",
     title: "X propagates sensitive",
     kind: "commission",
@@ -15483,14 +15483,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["XOUT"],
     rows: [
       { in: { XIN: "1", SENS: "1" }, out: { XOUT: "1" } },
-      { in: { XIN: "1", SENS: "0" }, out: { XOUT: "0" } },
-      { in: { XIN: "0", SENS: "1" }, out: { XOUT: "0" } },
-      { in: { XIN: "0", SENS: "0" }, out: { XOUT: "0" } },
+  { in: { XIN: "1", SENS: "0" }, out: { XOUT: "0" } },
+  { in: { XIN: "0", SENS: "1" }, out: { XOUT: "0" } },
+  { in: { XIN: "0", SENS: "0" }, out: { XOUT: "0" } },
     ],
     hint: "XOUT = XIN AND SENS · Living Device.",
     reward: "X-prop lights Living Device",
   },
-{
+  {
     id: "sf.cloop",
     title: "Combinational loop flag",
     kind: "commission",
@@ -15512,14 +15512,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LOOP"],
     rows: [
       { in: { FB: "1", EN: "1" }, out: { LOOP: "1" } },
-      { in: { FB: "1", EN: "0" }, out: { LOOP: "0" } },
-      { in: { FB: "0", EN: "1" }, out: { LOOP: "0" } },
-      { in: { FB: "0", EN: "0" }, out: { LOOP: "0" } },
+  { in: { FB: "1", EN: "0" }, out: { LOOP: "0" } },
+  { in: { FB: "0", EN: "1" }, out: { LOOP: "0" } },
+  { in: { FB: "0", EN: "0" }, out: { LOOP: "0" } },
     ],
     hint: "LOOP = FB AND EN · Living Device.",
     reward: "Comb loop lights Living Device",
   },
-{
+  {
     id: "sf.synth",
     title: "Synthesizable RTL rule",
     kind: "commission",
@@ -15541,14 +15541,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { RTL: "1", RULE: "1" }, out: { OK: "1" } },
-      { in: { RTL: "1", RULE: "0" }, out: { OK: "0" } },
-      { in: { RTL: "0", RULE: "1" }, out: { OK: "0" } },
-      { in: { RTL: "0", RULE: "0" }, out: { OK: "0" } },
+  { in: { RTL: "1", RULE: "0" }, out: { OK: "0" } },
+  { in: { RTL: "0", RULE: "1" }, out: { OK: "0" } },
+  { in: { RTL: "0", RULE: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = RTL AND RULE · Living Device.",
     reward: "Synth-OK lights Living Device",
   },
-{
+  {
     id: "sf.casez",
     title: "Casez wildcard match",
     kind: "commission",
@@ -15570,14 +15570,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { PAT: "1", Z: "1" }, out: { HIT: "1" } },
-      { in: { PAT: "1", Z: "0" }, out: { HIT: "0" } },
-      { in: { PAT: "0", Z: "1" }, out: { HIT: "0" } },
-      { in: { PAT: "0", Z: "0" }, out: { HIT: "0" } },
+  { in: { PAT: "1", Z: "0" }, out: { HIT: "0" } },
+  { in: { PAT: "0", Z: "1" }, out: { HIT: "0" } },
+  { in: { PAT: "0", Z: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = PAT AND Z · Living Device.",
     reward: "Casez lights Living Device",
   },
-{
+  {
     id: "sf.ratio",
     title: "Ratioed logic fight",
     kind: "commission",
@@ -15599,14 +15599,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { PD: "1", PU: "1" }, out: { OK: "1" } },
-      { in: { PD: "1", PU: "0" }, out: { OK: "0" } },
-      { in: { PD: "0", PU: "1" }, out: { OK: "0" } },
-      { in: { PD: "0", PU: "0" }, out: { OK: "0" } },
+  { in: { PD: "1", PU: "0" }, out: { OK: "0" } },
+  { in: { PD: "0", PU: "1" }, out: { OK: "0" } },
+  { in: { PD: "0", PU: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = PD AND PU · Living Device.",
     reward: "Ratioed lights Living Device",
   },
-{
+  {
     id: "sf.pseudo",
     title: "Pseudo-nMOS pull fight",
     kind: "commission",
@@ -15628,14 +15628,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LO"],
     rows: [
       { in: { N: "1", LOAD: "1" }, out: { LO: "1" } },
-      { in: { N: "1", LOAD: "0" }, out: { LO: "0" } },
-      { in: { N: "0", LOAD: "1" }, out: { LO: "0" } },
-      { in: { N: "0", LOAD: "0" }, out: { LO: "0" } },
+  { in: { N: "1", LOAD: "0" }, out: { LO: "0" } },
+  { in: { N: "0", LOAD: "1" }, out: { LO: "0" } },
+  { in: { N: "0", LOAD: "0" }, out: { LO: "0" } },
     ],
     hint: "LO = N AND LOAD · Living Device.",
     reward: "Pseudo-nMOS lights Living Device",
   },
-{
+  {
     id: "sf.domino",
     title: "Domino evaluate discharge",
     kind: "commission",
@@ -15657,14 +15657,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DYN"],
     rows: [
       { in: { EVAL: "1", PD: "1" }, out: { DYN: "1" } },
-      { in: { EVAL: "1", PD: "0" }, out: { DYN: "0" } },
-      { in: { EVAL: "0", PD: "1" }, out: { DYN: "0" } },
-      { in: { EVAL: "0", PD: "0" }, out: { DYN: "0" } },
+  { in: { EVAL: "1", PD: "0" }, out: { DYN: "0" } },
+  { in: { EVAL: "0", PD: "1" }, out: { DYN: "0" } },
+  { in: { EVAL: "0", PD: "0" }, out: { DYN: "0" } },
     ],
     hint: "DYN = EVAL AND PD · Living Device.",
     reward: "Domino lights Living Device",
   },
-{
+  {
     id: "sf.chrg",
     title: "Charge sharing droop",
     kind: "commission",
@@ -15686,14 +15686,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DROP"],
     rows: [
       { in: { SHARE: "1", FLOAT: "1" }, out: { DROP: "1" } },
-      { in: { SHARE: "1", FLOAT: "0" }, out: { DROP: "0" } },
-      { in: { SHARE: "0", FLOAT: "1" }, out: { DROP: "0" } },
-      { in: { SHARE: "0", FLOAT: "0" }, out: { DROP: "0" } },
+  { in: { SHARE: "1", FLOAT: "0" }, out: { DROP: "0" } },
+  { in: { SHARE: "0", FLOAT: "1" }, out: { DROP: "0" } },
+  { in: { SHARE: "0", FLOAT: "0" }, out: { DROP: "0" } },
     ],
     hint: "DROP = SHARE AND FLOAT · Living Device.",
     reward: "Charge share lights Living Device",
   },
-{
+  {
     id: "sf.leak",
     title: "Subthreshold stack leak",
     kind: "commission",
@@ -15715,14 +15715,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["I"],
     rows: [
       { in: { OFF: "1", STACK: "1" }, out: { I: "1" } },
-      { in: { OFF: "1", STACK: "0" }, out: { I: "0" } },
-      { in: { OFF: "0", STACK: "1" }, out: { I: "0" } },
-      { in: { OFF: "0", STACK: "0" }, out: { I: "0" } },
+  { in: { OFF: "1", STACK: "0" }, out: { I: "0" } },
+  { in: { OFF: "0", STACK: "1" }, out: { I: "0" } },
+  { in: { OFF: "0", STACK: "0" }, out: { I: "0" } },
     ],
     hint: "I = OFF AND STACK · Living Device.",
     reward: "Leak lights Living Device",
   },
-{
+  {
     id: "sf.stackp",
     title: "Series pMOS pull-up",
     kind: "commission",
@@ -15744,14 +15744,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PU"],
     rows: [
       { in: { A: "1", B: "1" }, out: { PU: "1" } },
-      { in: { A: "1", B: "0" }, out: { PU: "0" } },
-      { in: { A: "0", B: "1" }, out: { PU: "0" } },
-      { in: { A: "0", B: "0" }, out: { PU: "0" } },
+  { in: { A: "1", B: "0" }, out: { PU: "0" } },
+  { in: { A: "0", B: "1" }, out: { PU: "0" } },
+  { in: { A: "0", B: "0" }, out: { PU: "0" } },
     ],
     hint: "PU = A AND B · Living Device.",
     reward: "Stack pMOS lights Living Device",
   },
-{
+  {
     id: "sf.passp",
     title: "pMOS pass strong 1",
     kind: "commission",
@@ -15773,14 +15773,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OUT"],
     rows: [
       { in: { EN: "1", IN: "1" }, out: { OUT: "1" } },
-      { in: { EN: "1", IN: "0" }, out: { OUT: "0" } },
-      { in: { EN: "0", IN: "1" }, out: { OUT: "0" } },
-      { in: { EN: "0", IN: "0" }, out: { OUT: "0" } },
+  { in: { EN: "1", IN: "0" }, out: { OUT: "0" } },
+  { in: { EN: "0", IN: "1" }, out: { OUT: "0" } },
+  { in: { EN: "0", IN: "0" }, out: { OUT: "0" } },
     ],
     hint: "OUT = EN AND IN · Living Device.",
     reward: "pMOS pass lights Living Device",
   },
-{
+  {
     id: "sf.foot",
     title: "Domino footer enable",
     kind: "commission",
@@ -15802,14 +15802,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FOOT"],
     rows: [
       { in: { CLK: "1", PD: "1" }, out: { FOOT: "1" } },
-      { in: { CLK: "1", PD: "0" }, out: { FOOT: "0" } },
-      { in: { CLK: "0", PD: "1" }, out: { FOOT: "0" } },
-      { in: { CLK: "0", PD: "0" }, out: { FOOT: "0" } },
+  { in: { CLK: "1", PD: "0" }, out: { FOOT: "0" } },
+  { in: { CLK: "0", PD: "1" }, out: { FOOT: "0" } },
+  { in: { CLK: "0", PD: "0" }, out: { FOOT: "0" } },
     ],
     hint: "FOOT = CLK AND PD · Living Device.",
     reward: "Footer lights Living Device",
   },
-{
+  {
     id: "sf.safe-f",
     title: "Safe FSM recovery",
     kind: "commission",
@@ -15831,14 +15831,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SAFE"],
     rows: [
       { in: { BAD: "1", EN: "1" }, out: { SAFE: "1" } },
-      { in: { BAD: "1", EN: "0" }, out: { SAFE: "0" } },
-      { in: { BAD: "0", EN: "1" }, out: { SAFE: "0" } },
-      { in: { BAD: "0", EN: "0" }, out: { SAFE: "0" } },
+  { in: { BAD: "1", EN: "0" }, out: { SAFE: "0" } },
+  { in: { BAD: "0", EN: "1" }, out: { SAFE: "0" } },
+  { in: { BAD: "0", EN: "0" }, out: { SAFE: "0" } },
     ],
     hint: "SAFE = BAD AND EN · Living Device.",
     reward: "Safe FSM lights Living Device",
   },
-{
+  {
     id: "sf.illeg",
     title: "Illegal multi-hot state",
     kind: "commission",
@@ -15860,14 +15860,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ILL"],
     rows: [
       { in: { A: "1", B: "1" }, out: { ILL: "1" } },
-      { in: { A: "1", B: "0" }, out: { ILL: "0" } },
-      { in: { A: "0", B: "1" }, out: { ILL: "0" } },
-      { in: { A: "0", B: "0" }, out: { ILL: "0" } },
+  { in: { A: "1", B: "0" }, out: { ILL: "0" } },
+  { in: { A: "0", B: "1" }, out: { ILL: "0" } },
+  { in: { A: "0", B: "0" }, out: { ILL: "0" } },
     ],
     hint: "ILL = A AND B · Living Device.",
     reward: "Illegal state lights Living Device",
   },
-{
+  {
     id: "sf.vend",
     title: "Vending dispense fire",
     kind: "commission",
@@ -15889,14 +15889,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DISP"],
     rows: [
       { in: { COIN: "1", SEL: "1" }, out: { DISP: "1" } },
-      { in: { COIN: "1", SEL: "0" }, out: { DISP: "0" } },
-      { in: { COIN: "0", SEL: "1" }, out: { DISP: "0" } },
-      { in: { COIN: "0", SEL: "0" }, out: { DISP: "0" } },
+  { in: { COIN: "1", SEL: "0" }, out: { DISP: "0" } },
+  { in: { COIN: "0", SEL: "1" }, out: { DISP: "0" } },
+  { in: { COIN: "0", SEL: "0" }, out: { DISP: "0" } },
     ],
     hint: "DISP = COIN AND SEL · Living Device.",
     reward: "Vending lights Living Device",
   },
-{
+  {
     id: "sf.ufsm",
     title: "UART RX leave idle",
     kind: "commission",
@@ -15918,14 +15918,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RX"],
     rows: [
       { in: { START: "1", IDLE: "1" }, out: { RX: "1" } },
-      { in: { START: "1", IDLE: "0" }, out: { RX: "0" } },
-      { in: { START: "0", IDLE: "1" }, out: { RX: "0" } },
-      { in: { START: "0", IDLE: "0" }, out: { RX: "0" } },
+  { in: { START: "1", IDLE: "0" }, out: { RX: "0" } },
+  { in: { START: "0", IDLE: "1" }, out: { RX: "0" } },
+  { in: { START: "0", IDLE: "0" }, out: { RX: "0" } },
     ],
     hint: "RX = START AND IDLE · Living Device.",
     reward: "UART FSM lights Living Device",
   },
-{
+  {
     id: "sf.hamp",
     title: "Hamming distance bit pair",
     kind: "commission",
@@ -15947,14 +15947,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HD"],
     rows: [
       { in: { D0: "1", D1: "1" }, out: { HD: "1" } },
-      { in: { D0: "1", D1: "0" }, out: { HD: "0" } },
-      { in: { D0: "0", D1: "1" }, out: { HD: "0" } },
-      { in: { D0: "0", D1: "0" }, out: { HD: "0" } },
+  { in: { D0: "1", D1: "0" }, out: { HD: "0" } },
+  { in: { D0: "0", D1: "1" }, out: { HD: "0" } },
+  { in: { D0: "0", D1: "0" }, out: { HD: "0" } },
     ],
     hint: "HD = D0 AND D1 · Living Device.",
     reward: "Hamming lights Living Device",
   },
-{
+  {
     id: "sf.rst-s",
     title: "Reset to initial state",
     kind: "commission",
@@ -15976,14 +15976,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["INIT"],
     rows: [
       { in: { RST: "1", GO: "1" }, out: { INIT: "1" } },
-      { in: { RST: "1", GO: "0" }, out: { INIT: "0" } },
-      { in: { RST: "0", GO: "1" }, out: { INIT: "0" } },
-      { in: { RST: "0", GO: "0" }, out: { INIT: "0" } },
+  { in: { RST: "1", GO: "0" }, out: { INIT: "0" } },
+  { in: { RST: "0", GO: "1" }, out: { INIT: "0" } },
+  { in: { RST: "0", GO: "0" }, out: { INIT: "0" } },
     ],
     hint: "INIT = RST AND GO · Living Device.",
     reward: "Reset state lights Living Device",
   },
-{
+  {
     id: "sf.genc",
     title: "Binary to Gray encode",
     kind: "commission",
@@ -16005,14 +16005,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["G"],
     rows: [
       { in: { B: "1", SH: "1" }, out: { G: "1" } },
-      { in: { B: "1", SH: "0" }, out: { G: "0" } },
-      { in: { B: "0", SH: "1" }, out: { G: "0" } },
-      { in: { B: "0", SH: "0" }, out: { G: "0" } },
+  { in: { B: "1", SH: "0" }, out: { G: "0" } },
+  { in: { B: "0", SH: "1" }, out: { G: "0" } },
+  { in: { B: "0", SH: "0" }, out: { G: "0" } },
     ],
     hint: "G = B AND SH · Living Device.",
     reward: "Gray enc lights Living Device",
   },
-{
+  {
     id: "sf.ovlap",
     title: "Overlapping Mealy fire",
     kind: "commission",
@@ -16034,14 +16034,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MEALY"],
     rows: [
       { in: { IN: "1", ST: "1" }, out: { MEALY: "1" } },
-      { in: { IN: "1", ST: "0" }, out: { MEALY: "0" } },
-      { in: { IN: "0", ST: "1" }, out: { MEALY: "0" } },
-      { in: { IN: "0", ST: "0" }, out: { MEALY: "0" } },
+  { in: { IN: "1", ST: "0" }, out: { MEALY: "0" } },
+  { in: { IN: "0", ST: "1" }, out: { MEALY: "0" } },
+  { in: { IN: "0", ST: "0" }, out: { MEALY: "0" } },
     ],
     hint: "MEALY = IN AND ST · Living Device.",
     reward: "Overlap Mealy lights Living Device",
   },
-{
+  {
     id: "sf.minp",
     title: "Minimum clock period",
     kind: "commission",
@@ -16063,14 +16063,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TMIN"],
     rows: [
       { in: { TCO: "1", LOGIC: "1" }, out: { TMIN: "1" } },
-      { in: { TCO: "1", LOGIC: "0" }, out: { TMIN: "0" } },
-      { in: { TCO: "0", LOGIC: "1" }, out: { TMIN: "0" } },
-      { in: { TCO: "0", LOGIC: "0" }, out: { TMIN: "0" } },
+  { in: { TCO: "1", LOGIC: "0" }, out: { TMIN: "0" } },
+  { in: { TCO: "0", LOGIC: "1" }, out: { TMIN: "0" } },
+  { in: { TCO: "0", LOGIC: "0" }, out: { TMIN: "0" } },
     ],
     hint: "TMIN = TCO AND LOGIC · Living Device.",
     reward: "Min period lights Living Device",
   },
-{
+  {
     id: "sf.jit",
     title: "Clock edge jitter",
     kind: "commission",
@@ -16092,14 +16092,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["JIT"],
     rows: [
       { in: { EDGE: "1", NOISE: "1" }, out: { JIT: "1" } },
-      { in: { EDGE: "1", NOISE: "0" }, out: { JIT: "0" } },
-      { in: { EDGE: "0", NOISE: "1" }, out: { JIT: "0" } },
-      { in: { EDGE: "0", NOISE: "0" }, out: { JIT: "0" } },
+  { in: { EDGE: "1", NOISE: "0" }, out: { JIT: "0" } },
+  { in: { EDGE: "0", NOISE: "1" }, out: { JIT: "0" } },
+  { in: { EDGE: "0", NOISE: "0" }, out: { JIT: "0" } },
     ],
     hint: "JIT = EDGE AND NOISE · Living Device.",
     reward: "Jitter lights Living Device",
   },
-{
+  {
     id: "sf.mcyc",
     title: "Multi-cycle path allow",
     kind: "commission",
@@ -16121,14 +16121,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { PATH: "1", N: "1" }, out: { OK: "1" } },
-      { in: { PATH: "1", N: "0" }, out: { OK: "0" } },
-      { in: { PATH: "0", N: "1" }, out: { OK: "0" } },
-      { in: { PATH: "0", N: "0" }, out: { OK: "0" } },
+  { in: { PATH: "1", N: "0" }, out: { OK: "0" } },
+  { in: { PATH: "0", N: "1" }, out: { OK: "0" } },
+  { in: { PATH: "0", N: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = PATH AND N · Living Device.",
     reward: "Multi-cycle lights Living Device",
   },
-{
+  {
     id: "sf.fpath",
     title: "False path exception",
     kind: "commission",
@@ -16150,14 +16150,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FP"],
     rows: [
       { in: { EXC: "1", TIMED: "1" }, out: { FP: "1" } },
-      { in: { EXC: "1", TIMED: "0" }, out: { FP: "0" } },
-      { in: { EXC: "0", TIMED: "1" }, out: { FP: "0" } },
-      { in: { EXC: "0", TIMED: "0" }, out: { FP: "0" } },
+  { in: { EXC: "1", TIMED: "0" }, out: { FP: "0" } },
+  { in: { EXC: "0", TIMED: "1" }, out: { FP: "0" } },
+  { in: { EXC: "0", TIMED: "0" }, out: { FP: "0" } },
     ],
     hint: "FP = EXC AND TIMED · Living Device.",
     reward: "False path lights Living Device",
   },
-{
+  {
     id: "sf.slack",
     title: "Positive timing slack",
     kind: "commission",
@@ -16179,14 +16179,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["POS"],
     rows: [
       { in: { REQ: "1", ARR: "1" }, out: { POS: "1" } },
-      { in: { REQ: "1", ARR: "0" }, out: { POS: "0" } },
-      { in: { REQ: "0", ARR: "1" }, out: { POS: "0" } },
-      { in: { REQ: "0", ARR: "0" }, out: { POS: "0" } },
+  { in: { REQ: "1", ARR: "0" }, out: { POS: "0" } },
+  { in: { REQ: "0", ARR: "1" }, out: { POS: "0" } },
+  { in: { REQ: "0", ARR: "0" }, out: { POS: "0" } },
     ],
     hint: "POS = REQ AND ARR · Living Device.",
     reward: "Slack lights Living Device",
   },
-{
+  {
     id: "sf.unc",
     title: "Clock uncertainty budget",
     kind: "commission",
@@ -16208,14 +16208,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["UNC"],
     rows: [
       { in: { JIT: "1", SKEW: "1" }, out: { UNC: "1" } },
-      { in: { JIT: "1", SKEW: "0" }, out: { UNC: "0" } },
-      { in: { JIT: "0", SKEW: "1" }, out: { UNC: "0" } },
-      { in: { JIT: "0", SKEW: "0" }, out: { UNC: "0" } },
+  { in: { JIT: "1", SKEW: "0" }, out: { UNC: "0" } },
+  { in: { JIT: "0", SKEW: "1" }, out: { UNC: "0" } },
+  { in: { JIT: "0", SKEW: "0" }, out: { UNC: "0" } },
     ],
     hint: "UNC = JIT AND SKEW · Living Device.",
     reward: "Uncertainty lights Living Device",
   },
-{
+  {
     id: "sf.duty",
     title: "Duty cycle both halves",
     kind: "commission",
@@ -16237,14 +16237,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { HI: "1", LO: "1" }, out: { OK: "1" } },
-      { in: { HI: "1", LO: "0" }, out: { OK: "0" } },
-      { in: { HI: "0", LO: "1" }, out: { OK: "0" } },
-      { in: { HI: "0", LO: "0" }, out: { OK: "0" } },
+  { in: { HI: "1", LO: "0" }, out: { OK: "0" } },
+  { in: { HI: "0", LO: "1" }, out: { OK: "0" } },
+  { in: { HI: "0", LO: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = HI AND LO · Living Device.",
     reward: "Duty cycle lights Living Device",
   },
-{
+  {
     id: "sf.reconv",
     title: "Reconvergent clock CRPR",
     kind: "commission",
@@ -16266,14 +16266,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CRPR"],
     rows: [
       { in: { A: "1", B: "1" }, out: { CRPR: "1" } },
-      { in: { A: "1", B: "0" }, out: { CRPR: "0" } },
-      { in: { A: "0", B: "1" }, out: { CRPR: "0" } },
-      { in: { A: "0", B: "0" }, out: { CRPR: "0" } },
+  { in: { A: "1", B: "0" }, out: { CRPR: "0" } },
+  { in: { A: "0", B: "1" }, out: { CRPR: "0" } },
+  { in: { A: "0", B: "0" }, out: { CRPR: "0" } },
     ],
     hint: "CRPR = A AND B · Living Device.",
     reward: "CRPR lights Living Device",
   },
-{
+  {
     id: "sf.moesi-o",
     title: "MOESI enter Owned",
     kind: "commission",
@@ -16295,14 +16295,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["O"],
     rows: [
       { in: { DIRTY: "1", SHARE: "1" }, out: { O: "1" } },
-      { in: { DIRTY: "1", SHARE: "0" }, out: { O: "0" } },
-      { in: { DIRTY: "0", SHARE: "1" }, out: { O: "0" } },
-      { in: { DIRTY: "0", SHARE: "0" }, out: { O: "0" } },
+  { in: { DIRTY: "1", SHARE: "0" }, out: { O: "0" } },
+  { in: { DIRTY: "0", SHARE: "1" }, out: { O: "0" } },
+  { in: { DIRTY: "0", SHARE: "0" }, out: { O: "0" } },
     ],
     hint: "O = DIRTY AND SHARE · Living Device.",
     reward: "MOESI-O lights Living Device",
   },
-{
+  {
     id: "sf.dir-o",
     title: "Directory owner track",
     kind: "commission",
@@ -16324,14 +16324,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OWN"],
     rows: [
       { in: { HOME: "1", REQ: "1" }, out: { OWN: "1" } },
-      { in: { HOME: "1", REQ: "0" }, out: { OWN: "0" } },
-      { in: { HOME: "0", REQ: "1" }, out: { OWN: "0" } },
-      { in: { HOME: "0", REQ: "0" }, out: { OWN: "0" } },
+  { in: { HOME: "1", REQ: "0" }, out: { OWN: "0" } },
+  { in: { HOME: "0", REQ: "1" }, out: { OWN: "0" } },
+  { in: { HOME: "0", REQ: "0" }, out: { OWN: "0" } },
     ],
     hint: "OWN = HOME AND REQ · Living Device.",
     reward: "Directory lights Living Device",
   },
-{
+  {
     id: "sf.stlb-m",
     title: "Second-level TLB hit",
     kind: "commission",
@@ -16353,14 +16353,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { L1M: "1", ST: "1" }, out: { HIT: "1" } },
-      { in: { L1M: "1", ST: "0" }, out: { HIT: "0" } },
-      { in: { L1M: "0", ST: "1" }, out: { HIT: "0" } },
-      { in: { L1M: "0", ST: "0" }, out: { HIT: "0" } },
+  { in: { L1M: "1", ST: "0" }, out: { HIT: "0" } },
+  { in: { L1M: "0", ST: "1" }, out: { HIT: "0" } },
+  { in: { L1M: "0", ST: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = L1M AND ST · Living Device.",
     reward: "STLB lights Living Device",
   },
-{
+  {
     id: "sf.g-bit",
     title: "Global PTE G-bit",
     kind: "commission",
@@ -16382,14 +16382,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GLOB"],
     rows: [
       { in: { G: "1", V: "1" }, out: { GLOB: "1" } },
-      { in: { G: "1", V: "0" }, out: { GLOB: "0" } },
-      { in: { G: "0", V: "1" }, out: { GLOB: "0" } },
-      { in: { G: "0", V: "0" }, out: { GLOB: "0" } },
+  { in: { G: "1", V: "0" }, out: { GLOB: "0" } },
+  { in: { G: "0", V: "1" }, out: { GLOB: "0" } },
+  { in: { G: "0", V: "0" }, out: { GLOB: "0" } },
     ],
     hint: "GLOB = G AND V · Living Device.",
     reward: "G-bit lights Living Device",
   },
-{
+  {
     id: "sf.pte-u",
     title: "PTE user access",
     kind: "commission",
@@ -16411,14 +16411,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { V: "1", U: "1" }, out: { OK: "1" } },
-      { in: { V: "1", U: "0" }, out: { OK: "0" } },
-      { in: { V: "0", U: "1" }, out: { OK: "0" } },
-      { in: { V: "0", U: "0" }, out: { OK: "0" } },
+  { in: { V: "1", U: "0" }, out: { OK: "0" } },
+  { in: { V: "0", U: "1" }, out: { OK: "0" } },
+  { in: { V: "0", U: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = V AND U · Living Device.",
     reward: "PTE U lights Living Device",
   },
-{
+  {
     id: "sf.pte-a",
     title: "PTE accessed update",
     kind: "commission",
@@ -16440,14 +16440,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SET"],
     rows: [
       { in: { ACC: "1", V: "1" }, out: { SET: "1" } },
-      { in: { ACC: "1", V: "0" }, out: { SET: "0" } },
-      { in: { ACC: "0", V: "1" }, out: { SET: "0" } },
-      { in: { ACC: "0", V: "0" }, out: { SET: "0" } },
+  { in: { ACC: "1", V: "0" }, out: { SET: "0" } },
+  { in: { ACC: "0", V: "1" }, out: { SET: "0" } },
+  { in: { ACC: "0", V: "0" }, out: { SET: "0" } },
     ],
     hint: "SET = ACC AND V · Living Device.",
     reward: "PTE A lights Living Device",
   },
-{
+  {
     id: "sf.pte-d",
     title: "PTE dirty on store",
     kind: "commission",
@@ -16469,14 +16469,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DIRTY"],
     rows: [
       { in: { WR: "1", V: "1" }, out: { DIRTY: "1" } },
-      { in: { WR: "1", V: "0" }, out: { DIRTY: "0" } },
-      { in: { WR: "0", V: "1" }, out: { DIRTY: "0" } },
-      { in: { WR: "0", V: "0" }, out: { DIRTY: "0" } },
+  { in: { WR: "1", V: "0" }, out: { DIRTY: "0" } },
+  { in: { WR: "0", V: "1" }, out: { DIRTY: "0" } },
+  { in: { WR: "0", V: "0" }, out: { DIRTY: "0" } },
     ],
     hint: "DIRTY = WR AND V · Living Device.",
     reward: "PTE D lights Living Device",
   },
-{
+  {
     id: "sf.mshr-f",
     title: "MSHR full stall",
     kind: "commission",
@@ -16498,14 +16498,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { FULL: "1", MISS: "1" }, out: { STALL: "1" } },
-      { in: { FULL: "1", MISS: "0" }, out: { STALL: "0" } },
-      { in: { FULL: "0", MISS: "1" }, out: { STALL: "0" } },
-      { in: { FULL: "0", MISS: "0" }, out: { STALL: "0" } },
+  { in: { FULL: "1", MISS: "0" }, out: { STALL: "0" } },
+  { in: { FULL: "0", MISS: "1" }, out: { STALL: "0" } },
+  { in: { FULL: "0", MISS: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = FULL AND MISS · Living Device.",
     reward: "MSHR full lights Living Device",
   },
-{
+  {
     id: "sf.priv-s",
     title: "S-mode privilege gate",
     kind: "commission",
@@ -16527,14 +16527,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { NEED: "1", S: "1" }, out: { OK: "1" } },
-      { in: { NEED: "1", S: "0" }, out: { OK: "0" } },
-      { in: { NEED: "0", S: "1" }, out: { OK: "0" } },
-      { in: { NEED: "0", S: "0" }, out: { OK: "0" } },
+  { in: { NEED: "1", S: "0" }, out: { OK: "0" } },
+  { in: { NEED: "0", S: "1" }, out: { OK: "0" } },
+  { in: { NEED: "0", S: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = NEED AND S · Living Device.",
     reward: "Priv-S lights Living Device",
   },
-{
+  {
     id: "sf.priv-u",
     title: "U-mode privilege gate",
     kind: "commission",
@@ -16556,14 +16556,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { NEED: "1", U: "1" }, out: { OK: "1" } },
-      { in: { NEED: "1", U: "0" }, out: { OK: "0" } },
-      { in: { NEED: "0", U: "1" }, out: { OK: "0" } },
-      { in: { NEED: "0", U: "0" }, out: { OK: "0" } },
+  { in: { NEED: "1", U: "0" }, out: { OK: "0" } },
+  { in: { NEED: "0", U: "1" }, out: { OK: "0" } },
+  { in: { NEED: "0", U: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = NEED AND U · Living Device.",
     reward: "Priv-U lights Living Device",
   },
-{
+  {
     id: "sf.pmp-r",
     title: "PMP read allow",
     kind: "commission",
@@ -16585,14 +16585,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { HIT: "1", R: "1" }, out: { OK: "1" } },
-      { in: { HIT: "1", R: "0" }, out: { OK: "0" } },
-      { in: { HIT: "0", R: "1" }, out: { OK: "0" } },
-      { in: { HIT: "0", R: "0" }, out: { OK: "0" } },
+  { in: { HIT: "1", R: "0" }, out: { OK: "0" } },
+  { in: { HIT: "0", R: "1" }, out: { OK: "0" } },
+  { in: { HIT: "0", R: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = HIT AND R · Living Device.",
     reward: "PMP R lights Living Device",
   },
-{
+  {
     id: "sf.pmp-w",
     title: "PMP write allow",
     kind: "commission",
@@ -16614,14 +16614,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { HIT: "1", W: "1" }, out: { OK: "1" } },
-      { in: { HIT: "1", W: "0" }, out: { OK: "0" } },
-      { in: { HIT: "0", W: "1" }, out: { OK: "0" } },
-      { in: { HIT: "0", W: "0" }, out: { OK: "0" } },
+  { in: { HIT: "1", W: "0" }, out: { OK: "0" } },
+  { in: { HIT: "0", W: "1" }, out: { OK: "0" } },
+  { in: { HIT: "0", W: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = HIT AND W · Living Device.",
     reward: "PMP W lights Living Device",
   },
-{
+  {
     id: "sf.pmp-x",
     title: "PMP execute allow",
     kind: "commission",
@@ -16643,14 +16643,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { HIT: "1", X: "1" }, out: { OK: "1" } },
-      { in: { HIT: "1", X: "0" }, out: { OK: "0" } },
-      { in: { HIT: "0", X: "1" }, out: { OK: "0" } },
-      { in: { HIT: "0", X: "0" }, out: { OK: "0" } },
+  { in: { HIT: "1", X: "0" }, out: { OK: "0" } },
+  { in: { HIT: "0", X: "1" }, out: { OK: "0" } },
+  { in: { HIT: "0", X: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = HIT AND X · Living Device.",
     reward: "PMP X lights Living Device",
   },
-{
+  {
     id: "sf.satp-m",
     title: "SATP mode enable",
     kind: "commission",
@@ -16672,14 +16672,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VM"],
     rows: [
       { in: { MODE: "1", EN: "1" }, out: { VM: "1" } },
-      { in: { MODE: "1", EN: "0" }, out: { VM: "0" } },
-      { in: { MODE: "0", EN: "1" }, out: { VM: "0" } },
-      { in: { MODE: "0", EN: "0" }, out: { VM: "0" } },
+  { in: { MODE: "1", EN: "0" }, out: { VM: "0" } },
+  { in: { MODE: "0", EN: "1" }, out: { VM: "0" } },
+  { in: { MODE: "0", EN: "0" }, out: { VM: "0" } },
     ],
     hint: "VM = MODE AND EN · Living Device.",
     reward: "SATP lights Living Device",
   },
-{
+  {
     id: "sf.epc-a",
     title: "EPC aligned return",
     kind: "commission",
@@ -16701,14 +16701,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { PC: "1", ALIGN: "1" }, out: { OK: "1" } },
-      { in: { PC: "1", ALIGN: "0" }, out: { OK: "0" } },
-      { in: { PC: "0", ALIGN: "1" }, out: { OK: "0" } },
-      { in: { PC: "0", ALIGN: "0" }, out: { OK: "0" } },
+  { in: { PC: "1", ALIGN: "0" }, out: { OK: "0" } },
+  { in: { PC: "0", ALIGN: "1" }, out: { OK: "0" } },
+  { in: { PC: "0", ALIGN: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = PC AND ALIGN · Living Device.",
     reward: "EPC align lights Living Device",
   },
-{
+  {
     id: "sf.mtval-z",
     title: "MTVAL clear when none",
     kind: "commission",
@@ -16730,14 +16730,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Z"],
     rows: [
       { in: { TRAP: "1", NONE: "1" }, out: { Z: "1" } },
-      { in: { TRAP: "1", NONE: "0" }, out: { Z: "0" } },
-      { in: { TRAP: "0", NONE: "1" }, out: { Z: "0" } },
-      { in: { TRAP: "0", NONE: "0" }, out: { Z: "0" } },
+  { in: { TRAP: "1", NONE: "0" }, out: { Z: "0" } },
+  { in: { TRAP: "0", NONE: "1" }, out: { Z: "0" } },
+  { in: { TRAP: "0", NONE: "0" }, out: { Z: "0" } },
     ],
     hint: "Z = TRAP AND NONE · Living Device.",
     reward: "MTVAL zero lights Living Device",
   },
-{
+  {
     id: "sf.elmore",
     title: "Elmore RC delay",
     kind: "commission",
@@ -16759,14 +16759,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["D"],
     rows: [
       { in: { R: "1", C: "1" }, out: { D: "1" } },
-      { in: { R: "1", C: "0" }, out: { D: "0" } },
-      { in: { R: "0", C: "1" }, out: { D: "0" } },
-      { in: { R: "0", C: "0" }, out: { D: "0" } },
+  { in: { R: "1", C: "0" }, out: { D: "0" } },
+  { in: { R: "0", C: "1" }, out: { D: "0" } },
+  { in: { R: "0", C: "0" }, out: { D: "0" } },
     ],
     hint: "D = R AND C · Living Device.",
     reward: "Elmore lights Living Device",
   },
-{
+  {
     id: "sf.miller-c",
     title: "Miller capacitance",
     kind: "commission",
@@ -16788,14 +16788,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CM"],
     rows: [
       { in: { CGD: "1", GAIN: "1" }, out: { CM: "1" } },
-      { in: { CGD: "1", GAIN: "0" }, out: { CM: "0" } },
-      { in: { CGD: "0", GAIN: "1" }, out: { CM: "0" } },
-      { in: { CGD: "0", GAIN: "0" }, out: { CM: "0" } },
+  { in: { CGD: "1", GAIN: "0" }, out: { CM: "0" } },
+  { in: { CGD: "0", GAIN: "1" }, out: { CM: "0" } },
+  { in: { CGD: "0", GAIN: "0" }, out: { CM: "0" } },
     ],
     hint: "CM = CGD AND GAIN · Living Device.",
     reward: "Miller lights Living Device",
   },
-{
+  {
     id: "sf.trip-p",
     title: "Inverter trip point",
     kind: "commission",
@@ -16817,14 +16817,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SW"],
     rows: [
       { in: { VIN: "1", MID: "1" }, out: { SW: "1" } },
-      { in: { VIN: "1", MID: "0" }, out: { SW: "0" } },
-      { in: { VIN: "0", MID: "1" }, out: { SW: "0" } },
-      { in: { VIN: "0", MID: "0" }, out: { SW: "0" } },
+  { in: { VIN: "1", MID: "0" }, out: { SW: "0" } },
+  { in: { VIN: "0", MID: "1" }, out: { SW: "0" } },
+  { in: { VIN: "0", MID: "0" }, out: { SW: "0" } },
     ],
     hint: "SW = VIN AND MID · Living Device.",
     reward: "Trip lights Living Device",
   },
-{
+  {
     id: "sf.fo4",
     title: "Fanout-of-4 unit delay",
     kind: "commission",
@@ -16846,14 +16846,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { DRV: "1", FO4: "1" }, out: { OK: "1" } },
-      { in: { DRV: "1", FO4: "0" }, out: { OK: "0" } },
-      { in: { DRV: "0", FO4: "1" }, out: { OK: "0" } },
-      { in: { DRV: "0", FO4: "0" }, out: { OK: "0" } },
+  { in: { DRV: "1", FO4: "0" }, out: { OK: "0" } },
+  { in: { DRV: "0", FO4: "1" }, out: { OK: "0" } },
+  { in: { DRV: "0", FO4: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = DRV AND FO4 · Living Device.",
     reward: "FO4 lights Living Device",
   },
-{
+  {
     id: "sf.nbud",
     title: "Noise budget both sides",
     kind: "commission",
@@ -16875,14 +16875,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { NMH: "1", NML: "1" }, out: { OK: "1" } },
-      { in: { NMH: "1", NML: "0" }, out: { OK: "0" } },
-      { in: { NMH: "0", NML: "1" }, out: { OK: "0" } },
-      { in: { NMH: "0", NML: "0" }, out: { OK: "0" } },
+  { in: { NMH: "1", NML: "0" }, out: { OK: "0" } },
+  { in: { NMH: "0", NML: "1" }, out: { OK: "0" } },
+  { in: { NMH: "0", NML: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = NMH AND NML · Living Device.",
     reward: "Noise budget lights Living Device",
   },
-{
+  {
     id: "sf.vil-n",
     title: "VIL with coupled noise",
     kind: "commission",
@@ -16904,14 +16904,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { LOW: "1", NOISE: "1" }, out: { OK: "1" } },
-      { in: { LOW: "1", NOISE: "0" }, out: { OK: "0" } },
-      { in: { LOW: "0", NOISE: "1" }, out: { OK: "0" } },
-      { in: { LOW: "0", NOISE: "0" }, out: { OK: "0" } },
+  { in: { LOW: "1", NOISE: "0" }, out: { OK: "0" } },
+  { in: { LOW: "0", NOISE: "1" }, out: { OK: "0" } },
+  { in: { LOW: "0", NOISE: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = LOW AND NOISE · Living Device.",
     reward: "VIL noise lights Living Device",
   },
-{
+  {
     id: "sf.vih-n",
     title: "VIH with coupled noise",
     kind: "commission",
@@ -16933,14 +16933,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { HIGH: "1", NOISE: "1" }, out: { OK: "1" } },
-      { in: { HIGH: "1", NOISE: "0" }, out: { OK: "0" } },
-      { in: { HIGH: "0", NOISE: "1" }, out: { OK: "0" } },
-      { in: { HIGH: "0", NOISE: "0" }, out: { OK: "0" } },
+  { in: { HIGH: "1", NOISE: "0" }, out: { OK: "0" } },
+  { in: { HIGH: "0", NOISE: "1" }, out: { OK: "0" } },
+  { in: { HIGH: "0", NOISE: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = HIGH AND NOISE · Living Device.",
     reward: "VIH noise lights Living Device",
   },
-{
+  {
     id: "sf.vsat",
     title: "Output rail saturation",
     kind: "commission",
@@ -16962,14 +16962,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RAIL"],
     rows: [
       { in: { DRIVE: "1", SAT: "1" }, out: { RAIL: "1" } },
-      { in: { DRIVE: "1", SAT: "0" }, out: { RAIL: "0" } },
-      { in: { DRIVE: "0", SAT: "1" }, out: { RAIL: "0" } },
-      { in: { DRIVE: "0", SAT: "0" }, out: { RAIL: "0" } },
+  { in: { DRIVE: "1", SAT: "0" }, out: { RAIL: "0" } },
+  { in: { DRIVE: "0", SAT: "1" }, out: { RAIL: "0" } },
+  { in: { DRIVE: "0", SAT: "0" }, out: { RAIL: "0" } },
     ],
     hint: "RAIL = DRIVE AND SAT · Living Device.",
     reward: "Rail sat lights Living Device",
   },
-{
+  {
     id: "sf.axi-b",
     title: "AXI B response fire",
     kind: "commission",
@@ -16991,14 +16991,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["B"],
     rows: [
       { in: { BVALID: "1", BREADY: "1" }, out: { B: "1" } },
-      { in: { BVALID: "1", BREADY: "0" }, out: { B: "0" } },
-      { in: { BVALID: "0", BREADY: "1" }, out: { B: "0" } },
-      { in: { BVALID: "0", BREADY: "0" }, out: { B: "0" } },
+  { in: { BVALID: "1", BREADY: "0" }, out: { B: "0" } },
+  { in: { BVALID: "0", BREADY: "1" }, out: { B: "0" } },
+  { in: { BVALID: "0", BREADY: "0" }, out: { B: "0" } },
     ],
     hint: "B = BVALID AND BREADY · Living Device.",
     reward: "AXI B lights Living Device",
   },
-{
+  {
     id: "sf.axi-r",
     title: "AXI R data fire",
     kind: "commission",
@@ -17020,14 +17020,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["R"],
     rows: [
       { in: { RVALID: "1", RREADY: "1" }, out: { R: "1" } },
-      { in: { RVALID: "1", RREADY: "0" }, out: { R: "0" } },
-      { in: { RVALID: "0", RREADY: "1" }, out: { R: "0" } },
-      { in: { RVALID: "0", RREADY: "0" }, out: { R: "0" } },
+  { in: { RVALID: "1", RREADY: "0" }, out: { R: "0" } },
+  { in: { RVALID: "0", RREADY: "1" }, out: { R: "0" } },
+  { in: { RVALID: "0", RREADY: "0" }, out: { R: "0" } },
     ],
     hint: "R = RVALID AND RREADY · Living Device.",
     reward: "AXI R lights Living Device",
   },
-{
+  {
     id: "sf.axi-ex",
     title: "AXI exclusive monitor OK",
     kind: "commission",
@@ -17049,14 +17049,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { EXCL: "1", MATCH: "1" }, out: { OK: "1" } },
-      { in: { EXCL: "1", MATCH: "0" }, out: { OK: "0" } },
-      { in: { EXCL: "0", MATCH: "1" }, out: { OK: "0" } },
-      { in: { EXCL: "0", MATCH: "0" }, out: { OK: "0" } },
+  { in: { EXCL: "1", MATCH: "0" }, out: { OK: "0" } },
+  { in: { EXCL: "0", MATCH: "1" }, out: { OK: "0" } },
+  { in: { EXCL: "0", MATCH: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = EXCL AND MATCH · Living Device.",
     reward: "AXI exclusive lights Living Device",
   },
-{
+  {
     id: "sf.tl-c",
     title: "TileLink C channel fire",
     kind: "commission",
@@ -17078,14 +17078,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["C"],
     rows: [
       { in: { CVALID: "1", CREADY: "1" }, out: { C: "1" } },
-      { in: { CVALID: "1", CREADY: "0" }, out: { C: "0" } },
-      { in: { CVALID: "0", CREADY: "1" }, out: { C: "0" } },
-      { in: { CVALID: "0", CREADY: "0" }, out: { C: "0" } },
+  { in: { CVALID: "1", CREADY: "0" }, out: { C: "0" } },
+  { in: { CVALID: "0", CREADY: "1" }, out: { C: "0" } },
+  { in: { CVALID: "0", CREADY: "0" }, out: { C: "0" } },
     ],
     hint: "C = CVALID AND CREADY · Living Device.",
     reward: "TileLink C lights Living Device",
   },
-{
+  {
     id: "sf.chi-snp",
     title: "CHI snoop with credit",
     kind: "commission",
@@ -17107,14 +17107,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { SNP: "1", CRED: "1" }, out: { GO: "1" } },
-      { in: { SNP: "1", CRED: "0" }, out: { GO: "0" } },
-      { in: { SNP: "0", CRED: "1" }, out: { GO: "0" } },
-      { in: { SNP: "0", CRED: "0" }, out: { GO: "0" } },
+  { in: { SNP: "1", CRED: "0" }, out: { GO: "0" } },
+  { in: { SNP: "0", CRED: "1" }, out: { GO: "0" } },
+  { in: { SNP: "0", CRED: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = SNP AND CRED · Living Device.",
     reward: "CHI snoop lights Living Device",
   },
-{
+  {
     id: "sf.noc-vc",
     title: "NoC virtual channel admit",
     kind: "commission",
@@ -17136,14 +17136,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { FLIT: "1", VC: "1" }, out: { GO: "1" } },
-      { in: { FLIT: "1", VC: "0" }, out: { GO: "0" } },
-      { in: { FLIT: "0", VC: "1" }, out: { GO: "0" } },
-      { in: { FLIT: "0", VC: "0" }, out: { GO: "0" } },
+  { in: { FLIT: "1", VC: "0" }, out: { GO: "0" } },
+  { in: { FLIT: "0", VC: "1" }, out: { GO: "0" } },
+  { in: { FLIT: "0", VC: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = FLIT AND VC · Living Device.",
     reward: "NoC VC lights Living Device",
   },
-{
+  {
     id: "sf.id-cam",
     title: "Response ID CAM hit",
     kind: "commission",
@@ -17165,14 +17165,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { ID: "1", TAG: "1" }, out: { HIT: "1" } },
-      { in: { ID: "1", TAG: "0" }, out: { HIT: "0" } },
-      { in: { ID: "0", TAG: "1" }, out: { HIT: "0" } },
-      { in: { ID: "0", TAG: "0" }, out: { HIT: "0" } },
+  { in: { ID: "1", TAG: "0" }, out: { HIT: "0" } },
+  { in: { ID: "0", TAG: "1" }, out: { HIT: "0" } },
+  { in: { ID: "0", TAG: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = ID AND TAG · Living Device.",
     reward: "ID CAM lights Living Device",
   },
-{
+  {
     id: "sf.wrap-b",
     title: "AXI WRAP burst bound",
     kind: "commission",
@@ -17194,14 +17194,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { WRAP: "1", BOUND: "1" }, out: { OK: "1" } },
-      { in: { WRAP: "1", BOUND: "0" }, out: { OK: "0" } },
-      { in: { WRAP: "0", BOUND: "1" }, out: { OK: "0" } },
-      { in: { WRAP: "0", BOUND: "0" }, out: { OK: "0" } },
+  { in: { WRAP: "1", BOUND: "0" }, out: { OK: "0" } },
+  { in: { WRAP: "0", BOUND: "1" }, out: { OK: "0" } },
+  { in: { WRAP: "0", BOUND: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = WRAP AND BOUND · Living Device.",
     reward: "WRAP burst lights Living Device",
   },
-{
+  {
     id: "sf.rob-f",
     title: "ROB full stall",
     kind: "commission",
@@ -17223,14 +17223,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { DISP: "1", FULL: "1" }, out: { STALL: "1" } },
-      { in: { DISP: "1", FULL: "0" }, out: { STALL: "0" } },
-      { in: { DISP: "0", FULL: "1" }, out: { STALL: "0" } },
-      { in: { DISP: "0", FULL: "0" }, out: { STALL: "0" } },
+  { in: { DISP: "1", FULL: "0" }, out: { STALL: "0" } },
+  { in: { DISP: "0", FULL: "1" }, out: { STALL: "0" } },
+  { in: { DISP: "0", FULL: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = DISP AND FULL · Living Device.",
     reward: "ROB full lights Living Device",
   },
-{
+  {
     id: "sf.iq-e",
     title: "IQ empty idle",
     kind: "commission",
@@ -17252,14 +17252,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["IDLE"],
     rows: [
       { in: { SCHED: "1", EMPTY: "1" }, out: { IDLE: "1" } },
-      { in: { SCHED: "1", EMPTY: "0" }, out: { IDLE: "0" } },
-      { in: { SCHED: "0", EMPTY: "1" }, out: { IDLE: "0" } },
-      { in: { SCHED: "0", EMPTY: "0" }, out: { IDLE: "0" } },
+  { in: { SCHED: "1", EMPTY: "0" }, out: { IDLE: "0" } },
+  { in: { SCHED: "0", EMPTY: "1" }, out: { IDLE: "0" } },
+  { in: { SCHED: "0", EMPTY: "0" }, out: { IDLE: "0" } },
     ],
     hint: "IDLE = SCHED AND EMPTY · Living Device.",
     reward: "IQ empty lights Living Device",
   },
-{
+  {
     id: "sf.lsq-f",
     title: "LSQ full stall",
     kind: "commission",
@@ -17281,14 +17281,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { MEM: "1", FULL: "1" }, out: { STALL: "1" } },
-      { in: { MEM: "1", FULL: "0" }, out: { STALL: "0" } },
-      { in: { MEM: "0", FULL: "1" }, out: { STALL: "0" } },
-      { in: { MEM: "0", FULL: "0" }, out: { STALL: "0" } },
+  { in: { MEM: "1", FULL: "0" }, out: { STALL: "0" } },
+  { in: { MEM: "0", FULL: "1" }, out: { STALL: "0" } },
+  { in: { MEM: "0", FULL: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = MEM AND FULL · Living Device.",
     reward: "LSQ full lights Living Device",
   },
-{
+  {
     id: "sf.st-fwd",
     title: "Store-to-load forward",
     kind: "commission",
@@ -17310,14 +17310,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FWD"],
     rows: [
       { in: { LD: "1", MATCH: "1" }, out: { FWD: "1" } },
-      { in: { LD: "1", MATCH: "0" }, out: { FWD: "0" } },
-      { in: { LD: "0", MATCH: "1" }, out: { FWD: "0" } },
-      { in: { LD: "0", MATCH: "0" }, out: { FWD: "0" } },
+  { in: { LD: "1", MATCH: "0" }, out: { FWD: "0" } },
+  { in: { LD: "0", MATCH: "1" }, out: { FWD: "0" } },
+  { in: { LD: "0", MATCH: "0" }, out: { FWD: "0" } },
     ],
     hint: "FWD = LD AND MATCH · Living Device.",
     reward: "Store forward lights Living Device",
   },
-{
+  {
     id: "sf.ld-kill",
     title: "Load order-violation kill",
     kind: "commission",
@@ -17339,14 +17339,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["KILL"],
     rows: [
       { in: { LD: "1", VIOL: "1" }, out: { KILL: "1" } },
-      { in: { LD: "1", VIOL: "0" }, out: { KILL: "0" } },
-      { in: { LD: "0", VIOL: "1" }, out: { KILL: "0" } },
-      { in: { LD: "0", VIOL: "0" }, out: { KILL: "0" } },
+  { in: { LD: "1", VIOL: "0" }, out: { KILL: "0" } },
+  { in: { LD: "0", VIOL: "1" }, out: { KILL: "0" } },
+  { in: { LD: "0", VIOL: "0" }, out: { KILL: "0" } },
     ],
     hint: "KILL = LD AND VIOL · Living Device.",
     reward: "Load kill lights Living Device",
   },
-{
+  {
     id: "sf.tage-a",
     title: "TAGE entry allocate",
     kind: "commission",
@@ -17368,14 +17368,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["NEW"],
     rows: [
       { in: { MISS: "1", ALLOC: "1" }, out: { NEW: "1" } },
-      { in: { MISS: "1", ALLOC: "0" }, out: { NEW: "0" } },
-      { in: { MISS: "0", ALLOC: "1" }, out: { NEW: "0" } },
-      { in: { MISS: "0", ALLOC: "0" }, out: { NEW: "0" } },
+  { in: { MISS: "1", ALLOC: "0" }, out: { NEW: "0" } },
+  { in: { MISS: "0", ALLOC: "1" }, out: { NEW: "0" } },
+  { in: { MISS: "0", ALLOC: "0" }, out: { NEW: "0" } },
     ],
     hint: "NEW = MISS AND ALLOC · Living Device.",
     reward: "TAGE alloc lights Living Device",
   },
-{
+  {
     id: "sf.btb-f",
     title: "BTB full eviction",
     kind: "commission",
@@ -17397,14 +17397,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EVICT"],
     rows: [
       { in: { BR: "1", FULL: "1" }, out: { EVICT: "1" } },
-      { in: { BR: "1", FULL: "0" }, out: { EVICT: "0" } },
-      { in: { BR: "0", FULL: "1" }, out: { EVICT: "0" } },
-      { in: { BR: "0", FULL: "0" }, out: { EVICT: "0" } },
+  { in: { BR: "1", FULL: "0" }, out: { EVICT: "0" } },
+  { in: { BR: "0", FULL: "1" }, out: { EVICT: "0" } },
+  { in: { BR: "0", FULL: "0" }, out: { EVICT: "0" } },
     ],
     hint: "EVICT = BR AND FULL · Living Device.",
     reward: "BTB full lights Living Device",
   },
-{
+  {
     id: "sf.ras-f",
     title: "RAS full drop",
     kind: "commission",
@@ -17426,14 +17426,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DROP"],
     rows: [
       { in: { CALL: "1", FULL: "1" }, out: { DROP: "1" } },
-      { in: { CALL: "1", FULL: "0" }, out: { DROP: "0" } },
-      { in: { CALL: "0", FULL: "1" }, out: { DROP: "0" } },
-      { in: { CALL: "0", FULL: "0" }, out: { DROP: "0" } },
+  { in: { CALL: "1", FULL: "0" }, out: { DROP: "0" } },
+  { in: { CALL: "0", FULL: "1" }, out: { DROP: "0" } },
+  { in: { CALL: "0", FULL: "0" }, out: { DROP: "0" } },
     ],
     hint: "DROP = CALL AND FULL · Living Device.",
     reward: "RAS full lights Living Device",
   },
-{
+  {
     id: "sf.consen",
     title: "Consensus theorem term",
     kind: "commission",
@@ -17455,14 +17455,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { XY: "1", XNY: "1" }, out: { Y: "1" } },
-      { in: { XY: "1", XNY: "0" }, out: { Y: "0" } },
-      { in: { XY: "0", XNY: "1" }, out: { Y: "0" } },
-      { in: { XY: "0", XNY: "0" }, out: { Y: "0" } },
+  { in: { XY: "1", XNY: "0" }, out: { Y: "0" } },
+  { in: { XY: "0", XNY: "1" }, out: { Y: "0" } },
+  { in: { XY: "0", XNY: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = XY AND X'Y · Living Device.",
     reward: "Consensus lights Living Device",
   },
-{
+  {
     id: "sf.shannon",
     title: "Shannon expansion cofactor",
     kind: "commission",
@@ -17484,14 +17484,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["F"],
     rows: [
       { in: { X: "1", FX: "1" }, out: { F: "1" } },
-      { in: { X: "1", FX: "0" }, out: { F: "0" } },
-      { in: { X: "0", FX: "1" }, out: { F: "0" } },
-      { in: { X: "0", FX: "0" }, out: { F: "0" } },
+  { in: { X: "1", FX: "0" }, out: { F: "0" } },
+  { in: { X: "0", FX: "1" }, out: { F: "0" } },
+  { in: { X: "0", FX: "0" }, out: { F: "0" } },
     ],
     hint: "F = X AND FX · Living Device.",
     reward: "Shannon lights Living Device",
   },
-{
+  {
     id: "sf.quine",
     title: "Quine prime implicant",
     kind: "commission",
@@ -17513,14 +17513,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PI"],
     rows: [
       { in: { M1: "1", M2: "1" }, out: { PI: "1" } },
-      { in: { M1: "1", M2: "0" }, out: { PI: "0" } },
-      { in: { M1: "0", M2: "1" }, out: { PI: "0" } },
-      { in: { M1: "0", M2: "0" }, out: { PI: "0" } },
+  { in: { M1: "1", M2: "0" }, out: { PI: "0" } },
+  { in: { M1: "0", M2: "1" }, out: { PI: "0" } },
+  { in: { M1: "0", M2: "0" }, out: { PI: "0" } },
     ],
     hint: "PI = M1 AND M2 · Living Device.",
     reward: "Quine lights Living Device",
   },
-{
+  {
     id: "sf.absorb",
     title: "Absorption law",
     kind: "commission",
@@ -17542,14 +17542,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "1", AB: "1" }, out: { Y: "1" } },
-      { in: { A: "1", AB: "0" }, out: { Y: "1" } },
-      { in: { A: "0", AB: "1" }, out: { Y: "0" } },
-      { in: { A: "0", AB: "0" }, out: { Y: "0" } },
+  { in: { A: "1", AB: "0" }, out: { Y: "1" } },
+  { in: { A: "0", AB: "1" }, out: { Y: "0" } },
+  { in: { A: "0", AB: "0" }, out: { Y: "0" } },
     ],
     hint: "Y follows A when A∨AB · Living Device.",
     reward: "Absorb lights Living Device",
   },
-{
+  {
     id: "sf.distrib",
     title: "Distributive factor",
     kind: "commission",
@@ -17571,14 +17571,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "1", BC: "1" }, out: { Y: "1" } },
-      { in: { A: "1", BC: "0" }, out: { Y: "0" } },
-      { in: { A: "0", BC: "1" }, out: { Y: "0" } },
-      { in: { A: "0", BC: "0" }, out: { Y: "0" } },
+  { in: { A: "1", BC: "0" }, out: { Y: "0" } },
+  { in: { A: "0", BC: "1" }, out: { Y: "0" } },
+  { in: { A: "0", BC: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = A AND BC · Living Device.",
     reward: "Distribute lights Living Device",
   },
-{
+  {
     id: "sf.dmorg",
     title: "DeMorgan NAND form",
     kind: "commission",
@@ -17600,14 +17600,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { NA: "1", NB: "1" }, out: { Y: "1" } },
-      { in: { NA: "1", NB: "0" }, out: { Y: "0" } },
-      { in: { NA: "0", NB: "1" }, out: { Y: "0" } },
-      { in: { NA: "0", NB: "0" }, out: { Y: "0" } },
+  { in: { NA: "1", NB: "0" }, out: { Y: "0" } },
+  { in: { NA: "0", NB: "1" }, out: { Y: "0" } },
+  { in: { NA: "0", NB: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = NA AND NB · Living Device.",
     reward: "DeMorgan lights Living Device",
   },
-{
+  {
     id: "sf.dual",
     title: "Boolean dual swap",
     kind: "commission",
@@ -17629,14 +17629,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OR"],
     rows: [
       { in: { AND: "1", SWAP: "1" }, out: { OR: "1" } },
-      { in: { AND: "1", SWAP: "0" }, out: { OR: "0" } },
-      { in: { AND: "0", SWAP: "1" }, out: { OR: "0" } },
-      { in: { AND: "0", SWAP: "0" }, out: { OR: "0" } },
+  { in: { AND: "1", SWAP: "0" }, out: { OR: "0" } },
+  { in: { AND: "0", SWAP: "1" }, out: { OR: "0" } },
+  { in: { AND: "0", SWAP: "0" }, out: { OR: "0" } },
     ],
     hint: "OR = AND AND SWAP · Living Device.",
     reward: "Dual lights Living Device",
   },
-{
+  {
     id: "sf.unate",
     title: "Unate monotone function",
     kind: "commission",
@@ -17658,14 +17658,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["U"],
     rows: [
       { in: { F: "1", MONO: "1" }, out: { U: "1" } },
-      { in: { F: "1", MONO: "0" }, out: { U: "0" } },
-      { in: { F: "0", MONO: "1" }, out: { U: "0" } },
-      { in: { F: "0", MONO: "0" }, out: { U: "0" } },
+  { in: { F: "1", MONO: "0" }, out: { U: "0" } },
+  { in: { F: "0", MONO: "1" }, out: { U: "0" } },
+  { in: { F: "0", MONO: "0" }, out: { U: "0" } },
     ],
     hint: "U = F AND MONO · Living Device.",
     reward: "Unate lights Living Device",
   },
-{
+  {
     id: "sf.casex",
     title: "Casex X wildcard match",
     kind: "commission",
@@ -17687,14 +17687,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { PAT: "1", X: "1" }, out: { HIT: "1" } },
-      { in: { PAT: "1", X: "0" }, out: { HIT: "0" } },
-      { in: { PAT: "0", X: "1" }, out: { HIT: "0" } },
-      { in: { PAT: "0", X: "0" }, out: { HIT: "0" } },
+  { in: { PAT: "1", X: "0" }, out: { HIT: "0" } },
+  { in: { PAT: "0", X: "1" }, out: { HIT: "0" } },
+  { in: { PAT: "0", X: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = PAT AND X · Living Device.",
     reward: "Casex lights Living Device",
   },
-{
+  {
     id: "sf.uif",
     title: "Unique if conflict",
     kind: "commission",
@@ -17716,14 +17716,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BAD"],
     rows: [
       { in: { A: "1", B: "1" }, out: { BAD: "1" } },
-      { in: { A: "1", B: "0" }, out: { BAD: "0" } },
-      { in: { A: "0", B: "1" }, out: { BAD: "0" } },
-      { in: { A: "0", B: "0" }, out: { BAD: "0" } },
+  { in: { A: "1", B: "0" }, out: { BAD: "0" } },
+  { in: { A: "0", B: "1" }, out: { BAD: "0" } },
+  { in: { A: "0", B: "0" }, out: { BAD: "0" } },
     ],
     hint: "BAD = A AND B · Living Device.",
     reward: "Unique if lights Living Device",
   },
-{
+  {
     id: "sf.pif",
     title: "Priority if first hit",
     kind: "commission",
@@ -17745,14 +17745,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { FIRST: "1", EN: "1" }, out: { HIT: "1" } },
-      { in: { FIRST: "1", EN: "0" }, out: { HIT: "0" } },
-      { in: { FIRST: "0", EN: "1" }, out: { HIT: "0" } },
-      { in: { FIRST: "0", EN: "0" }, out: { HIT: "0" } },
+  { in: { FIRST: "1", EN: "0" }, out: { HIT: "0" } },
+  { in: { FIRST: "0", EN: "1" }, out: { HIT: "0" } },
+  { in: { FIRST: "0", EN: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = FIRST AND EN · Living Device.",
     reward: "Priority if lights Living Device",
   },
-{
+  {
     id: "sf.infl",
     title: "Inferred latch from if",
     kind: "commission",
@@ -17774,14 +17774,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LAT"],
     rows: [
       { in: { IF: "1", MISS: "1" }, out: { LAT: "1" } },
-      { in: { IF: "1", MISS: "0" }, out: { LAT: "0" } },
-      { in: { IF: "0", MISS: "1" }, out: { LAT: "0" } },
-      { in: { IF: "0", MISS: "0" }, out: { LAT: "0" } },
+  { in: { IF: "1", MISS: "0" }, out: { LAT: "0" } },
+  { in: { IF: "0", MISS: "1" }, out: { LAT: "0" } },
+  { in: { IF: "0", MISS: "0" }, out: { LAT: "0" } },
     ],
     hint: "LAT = IF AND MISS · Living Device.",
     reward: "Inferred latch lights Living Device",
   },
-{
+  {
     id: "sf.block",
     title: "Blocking assign now",
     kind: "commission",
@@ -17803,14 +17803,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["NOW"],
     rows: [
       { in: { SEQ: "1", SAME: "1" }, out: { NOW: "1" } },
-      { in: { SEQ: "1", SAME: "0" }, out: { NOW: "0" } },
-      { in: { SEQ: "0", SAME: "1" }, out: { NOW: "0" } },
-      { in: { SEQ: "0", SAME: "0" }, out: { NOW: "0" } },
+  { in: { SEQ: "1", SAME: "0" }, out: { NOW: "0" } },
+  { in: { SEQ: "0", SAME: "1" }, out: { NOW: "0" } },
+  { in: { SEQ: "0", SAME: "0" }, out: { NOW: "0" } },
     ],
     hint: "NOW = SEQ AND SAME · Living Device.",
     reward: "Blocking lights Living Device",
   },
-{
+  {
     id: "sf.nba",
     title: "Nonblocking assign later",
     kind: "commission",
@@ -17832,14 +17832,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { CLK: "1", D: "1" }, out: { Q: "1" } },
-      { in: { CLK: "1", D: "0" }, out: { Q: "0" } },
-      { in: { CLK: "0", D: "1" }, out: { Q: "0" } },
-      { in: { CLK: "0", D: "0" }, out: { Q: "0" } },
+  { in: { CLK: "1", D: "0" }, out: { Q: "0" } },
+  { in: { CLK: "0", D: "1" }, out: { Q: "0" } },
+  { in: { CLK: "0", D: "0" }, out: { Q: "0" } },
     ],
     hint: "Q = CLK AND D · Living Device.",
     reward: "NBA lights Living Device",
   },
-{
+  {
     id: "sf.alwc",
     title: "always_comb complete",
     kind: "commission",
@@ -17861,14 +17861,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { SENS: "1", FULL: "1" }, out: { OK: "1" } },
-      { in: { SENS: "1", FULL: "0" }, out: { OK: "0" } },
-      { in: { SENS: "0", FULL: "1" }, out: { OK: "0" } },
-      { in: { SENS: "0", FULL: "0" }, out: { OK: "0" } },
+  { in: { SENS: "1", FULL: "0" }, out: { OK: "0" } },
+  { in: { SENS: "0", FULL: "1" }, out: { OK: "0" } },
+  { in: { SENS: "0", FULL: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = SENS AND FULL · Living Device.",
     reward: "always_comb lights Living Device",
   },
-{
+  {
     id: "sf.genv",
     title: "genvar generate loop",
     kind: "commission",
@@ -17890,14 +17890,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { GEN: "1", N: "1" }, out: { OK: "1" } },
-      { in: { GEN: "1", N: "0" }, out: { OK: "0" } },
-      { in: { GEN: "0", N: "1" }, out: { OK: "0" } },
-      { in: { GEN: "0", N: "0" }, out: { OK: "0" } },
+  { in: { GEN: "1", N: "0" }, out: { OK: "0" } },
+  { in: { GEN: "0", N: "1" }, out: { OK: "0" } },
+  { in: { GEN: "0", N: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = GEN AND N · Living Device.",
     reward: "genvar lights Living Device",
   },
-{
+  {
     id: "sf.axi-w",
     title: "AXI W data fire",
     kind: "commission",
@@ -17919,14 +17919,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["W"],
     rows: [
       { in: { WVALID: "1", WREADY: "1" }, out: { W: "1" } },
-      { in: { WVALID: "1", WREADY: "0" }, out: { W: "0" } },
-      { in: { WVALID: "0", WREADY: "1" }, out: { W: "0" } },
-      { in: { WVALID: "0", WREADY: "0" }, out: { W: "0" } },
+  { in: { WVALID: "1", WREADY: "0" }, out: { W: "0" } },
+  { in: { WVALID: "0", WREADY: "1" }, out: { W: "0" } },
+  { in: { WVALID: "0", WREADY: "0" }, out: { W: "0" } },
     ],
     hint: "W = WVALID AND WREADY · Living Device.",
     reward: "AXI W lights Living Device",
   },
-{
+  {
     id: "sf.axi-aw",
     title: "AXI AW address fire",
     kind: "commission",
@@ -17948,14 +17948,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["AW"],
     rows: [
       { in: { AWVALID: "1", AWREADY: "1" }, out: { AW: "1" } },
-      { in: { AWVALID: "1", AWREADY: "0" }, out: { AW: "0" } },
-      { in: { AWVALID: "0", AWREADY: "1" }, out: { AW: "0" } },
-      { in: { AWVALID: "0", AWREADY: "0" }, out: { AW: "0" } },
+  { in: { AWVALID: "1", AWREADY: "0" }, out: { AW: "0" } },
+  { in: { AWVALID: "0", AWREADY: "1" }, out: { AW: "0" } },
+  { in: { AWVALID: "0", AWREADY: "0" }, out: { AW: "0" } },
     ],
     hint: "AW = AWVALID AND AWREADY · Living Device.",
     reward: "AXI AW lights Living Device",
   },
-{
+  {
     id: "sf.tl-b",
     title: "TileLink B channel fire",
     kind: "commission",
@@ -17977,14 +17977,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["B"],
     rows: [
       { in: { BVALID: "1", BREADY: "1" }, out: { B: "1" } },
-      { in: { BVALID: "1", BREADY: "0" }, out: { B: "0" } },
-      { in: { BVALID: "0", BREADY: "1" }, out: { B: "0" } },
-      { in: { BVALID: "0", BREADY: "0" }, out: { B: "0" } },
+  { in: { BVALID: "1", BREADY: "0" }, out: { B: "0" } },
+  { in: { BVALID: "0", BREADY: "1" }, out: { B: "0" } },
+  { in: { BVALID: "0", BREADY: "0" }, out: { B: "0" } },
     ],
     hint: "B = BVALID AND BREADY · Living Device.",
     reward: "TileLink B lights Living Device",
   },
-{
+  {
     id: "sf.tl-e",
     title: "TileLink E grant-ack fire",
     kind: "commission",
@@ -18006,14 +18006,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["E"],
     rows: [
       { in: { EVALID: "1", EREADY: "1" }, out: { E: "1" } },
-      { in: { EVALID: "1", EREADY: "0" }, out: { E: "0" } },
-      { in: { EVALID: "0", EREADY: "1" }, out: { E: "0" } },
-      { in: { EVALID: "0", EREADY: "0" }, out: { E: "0" } },
+  { in: { EVALID: "1", EREADY: "0" }, out: { E: "0" } },
+  { in: { EVALID: "0", EREADY: "1" }, out: { E: "0" } },
+  { in: { EVALID: "0", EREADY: "0" }, out: { E: "0" } },
     ],
     hint: "E = EVALID AND EREADY · Living Device.",
     reward: "TileLink E lights Living Device",
   },
-{
+  {
     id: "sf.chi-dat",
     title: "CHI DAT with credit",
     kind: "commission",
@@ -18035,14 +18035,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { DAT: "1", CRED: "1" }, out: { GO: "1" } },
-      { in: { DAT: "1", CRED: "0" }, out: { GO: "0" } },
-      { in: { DAT: "0", CRED: "1" }, out: { GO: "0" } },
-      { in: { DAT: "0", CRED: "0" }, out: { GO: "0" } },
+  { in: { DAT: "1", CRED: "0" }, out: { GO: "0" } },
+  { in: { DAT: "0", CRED: "1" }, out: { GO: "0" } },
+  { in: { DAT: "0", CRED: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = DAT AND CRED · Living Device.",
     reward: "CHI DAT lights Living Device",
   },
-{
+  {
     id: "sf.chi-rsp",
     title: "CHI RSP with credit",
     kind: "commission",
@@ -18064,14 +18064,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { RSP: "1", CRED: "1" }, out: { GO: "1" } },
-      { in: { RSP: "1", CRED: "0" }, out: { GO: "0" } },
-      { in: { RSP: "0", CRED: "1" }, out: { GO: "0" } },
-      { in: { RSP: "0", CRED: "0" }, out: { GO: "0" } },
+  { in: { RSP: "1", CRED: "0" }, out: { GO: "0" } },
+  { in: { RSP: "0", CRED: "1" }, out: { GO: "0" } },
+  { in: { RSP: "0", CRED: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = RSP AND CRED · Living Device.",
     reward: "CHI RSP lights Living Device",
   },
-{
+  {
     id: "sf.wlast",
     title: "AXI WLAST ends burst",
     kind: "commission",
@@ -18093,14 +18093,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DONE"],
     rows: [
       { in: { W: "1", LAST: "1" }, out: { DONE: "1" } },
-      { in: { W: "1", LAST: "0" }, out: { DONE: "0" } },
-      { in: { W: "0", LAST: "1" }, out: { DONE: "0" } },
-      { in: { W: "0", LAST: "0" }, out: { DONE: "0" } },
+  { in: { W: "1", LAST: "0" }, out: { DONE: "0" } },
+  { in: { W: "0", LAST: "1" }, out: { DONE: "0" } },
+  { in: { W: "0", LAST: "0" }, out: { DONE: "0" } },
     ],
     hint: "DONE = W AND LAST · Living Device.",
     reward: "WLAST lights Living Device",
   },
-{
+  {
     id: "sf.rlast",
     title: "AXI RLAST ends burst",
     kind: "commission",
@@ -18122,14 +18122,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DONE"],
     rows: [
       { in: { R: "1", LAST: "1" }, out: { DONE: "1" } },
-      { in: { R: "1", LAST: "0" }, out: { DONE: "0" } },
-      { in: { R: "0", LAST: "1" }, out: { DONE: "0" } },
-      { in: { R: "0", LAST: "0" }, out: { DONE: "0" } },
+  { in: { R: "1", LAST: "0" }, out: { DONE: "0" } },
+  { in: { R: "0", LAST: "1" }, out: { DONE: "0" } },
+  { in: { R: "0", LAST: "0" }, out: { DONE: "0" } },
     ],
     hint: "DONE = R AND LAST · Living Device.",
     reward: "RLAST lights Living Device",
   },
-{
+  {
     id: "sf.medeleg",
     title: "MEDELEG to S-mode",
     kind: "commission",
@@ -18151,14 +18151,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["S"],
     rows: [
       { in: { EXC: "1", DELEG: "1" }, out: { S: "1" } },
-      { in: { EXC: "1", DELEG: "0" }, out: { S: "0" } },
-      { in: { EXC: "0", DELEG: "1" }, out: { S: "0" } },
-      { in: { EXC: "0", DELEG: "0" }, out: { S: "0" } },
+  { in: { EXC: "1", DELEG: "0" }, out: { S: "0" } },
+  { in: { EXC: "0", DELEG: "1" }, out: { S: "0" } },
+  { in: { EXC: "0", DELEG: "0" }, out: { S: "0" } },
     ],
     hint: "S = EXC AND DELEG · Living Device.",
     reward: "MEDELEG lights Living Device",
   },
-{
+  {
     id: "sf.mideleg",
     title: "MIDELEG to S-mode",
     kind: "commission",
@@ -18180,14 +18180,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["S"],
     rows: [
       { in: { IRQ: "1", DELEG: "1" }, out: { S: "1" } },
-      { in: { IRQ: "1", DELEG: "0" }, out: { S: "0" } },
-      { in: { IRQ: "0", DELEG: "1" }, out: { S: "0" } },
-      { in: { IRQ: "0", DELEG: "0" }, out: { S: "0" } },
+  { in: { IRQ: "1", DELEG: "0" }, out: { S: "0" } },
+  { in: { IRQ: "0", DELEG: "1" }, out: { S: "0" } },
+  { in: { IRQ: "0", DELEG: "0" }, out: { S: "0" } },
     ],
     hint: "S = IRQ AND DELEG · Living Device.",
     reward: "MIDELEG lights Living Device",
   },
-{
+  {
     id: "sf.stvec",
     title: "STVEC S-mode vector",
     kind: "commission",
@@ -18209,14 +18209,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PC"],
     rows: [
       { in: { BASE: "1", S: "1" }, out: { PC: "1" } },
-      { in: { BASE: "1", S: "0" }, out: { PC: "0" } },
-      { in: { BASE: "0", S: "1" }, out: { PC: "0" } },
-      { in: { BASE: "0", S: "0" }, out: { PC: "0" } },
+  { in: { BASE: "1", S: "0" }, out: { PC: "0" } },
+  { in: { BASE: "0", S: "1" }, out: { PC: "0" } },
+  { in: { BASE: "0", S: "0" }, out: { PC: "0" } },
     ],
     hint: "PC = BASE AND S · Living Device.",
     reward: "STVEC lights Living Device",
   },
-{
+  {
     id: "sf.sepc",
     title: "SEPC save return PC",
     kind: "commission",
@@ -18238,14 +18238,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SAVE"],
     rows: [
       { in: { TRAP: "1", PC: "1" }, out: { SAVE: "1" } },
-      { in: { TRAP: "1", PC: "0" }, out: { SAVE: "0" } },
-      { in: { TRAP: "0", PC: "1" }, out: { SAVE: "0" } },
-      { in: { TRAP: "0", PC: "0" }, out: { SAVE: "0" } },
+  { in: { TRAP: "1", PC: "0" }, out: { SAVE: "0" } },
+  { in: { TRAP: "0", PC: "1" }, out: { SAVE: "0" } },
+  { in: { TRAP: "0", PC: "0" }, out: { SAVE: "0" } },
     ],
     hint: "SAVE = TRAP AND PC · Living Device.",
     reward: "SEPC lights Living Device",
   },
-{
+  {
     id: "sf.scause",
     title: "SCAUSE write cause",
     kind: "commission",
@@ -18267,14 +18267,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["W"],
     rows: [
       { in: { TRAP: "1", CODE: "1" }, out: { W: "1" } },
-      { in: { TRAP: "1", CODE: "0" }, out: { W: "0" } },
-      { in: { TRAP: "0", CODE: "1" }, out: { W: "0" } },
-      { in: { TRAP: "0", CODE: "0" }, out: { W: "0" } },
+  { in: { TRAP: "1", CODE: "0" }, out: { W: "0" } },
+  { in: { TRAP: "0", CODE: "1" }, out: { W: "0" } },
+  { in: { TRAP: "0", CODE: "0" }, out: { W: "0" } },
     ],
     hint: "W = TRAP AND CODE · Living Device.",
     reward: "SCAUSE lights Living Device",
   },
-{
+  {
     id: "sf.sie",
     title: "SIE interrupt enable",
     kind: "commission",
@@ -18296,14 +18296,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAKE"],
     rows: [
       { in: { PEND: "1", SIE: "1" }, out: { TAKE: "1" } },
-      { in: { PEND: "1", SIE: "0" }, out: { TAKE: "0" } },
-      { in: { PEND: "0", SIE: "1" }, out: { TAKE: "0" } },
-      { in: { PEND: "0", SIE: "0" }, out: { TAKE: "0" } },
+  { in: { PEND: "1", SIE: "0" }, out: { TAKE: "0" } },
+  { in: { PEND: "0", SIE: "1" }, out: { TAKE: "0" } },
+  { in: { PEND: "0", SIE: "0" }, out: { TAKE: "0" } },
     ],
     hint: "TAKE = PEND AND SIE · Living Device.",
     reward: "SIE lights Living Device",
   },
-{
+  {
     id: "sf.stval",
     title: "STVAL badaddr capture",
     kind: "commission",
@@ -18325,14 +18325,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["V"],
     rows: [
       { in: { TRAP: "1", BAD: "1" }, out: { V: "1" } },
-      { in: { TRAP: "1", BAD: "0" }, out: { V: "0" } },
-      { in: { TRAP: "0", BAD: "1" }, out: { V: "0" } },
-      { in: { TRAP: "0", BAD: "0" }, out: { V: "0" } },
+  { in: { TRAP: "1", BAD: "0" }, out: { V: "0" } },
+  { in: { TRAP: "0", BAD: "1" }, out: { V: "0" } },
+  { in: { TRAP: "0", BAD: "0" }, out: { V: "0" } },
     ],
     hint: "V = TRAP AND BAD · Living Device.",
     reward: "STVAL lights Living Device",
   },
-{
+  {
     id: "sf.mesi-f",
     title: "MESI forwarder hit",
     kind: "commission",
@@ -18354,14 +18354,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["F"],
     rows: [
       { in: { FWD: "1", HIT: "1" }, out: { F: "1" } },
-      { in: { FWD: "1", HIT: "0" }, out: { F: "0" } },
-      { in: { FWD: "0", HIT: "1" }, out: { F: "0" } },
-      { in: { FWD: "0", HIT: "0" }, out: { F: "0" } },
+  { in: { FWD: "1", HIT: "0" }, out: { F: "0" } },
+  { in: { FWD: "0", HIT: "1" }, out: { F: "0" } },
+  { in: { FWD: "0", HIT: "0" }, out: { F: "0" } },
     ],
     hint: "F = FWD AND HIT · Living Device.",
     reward: "MESI-F lights Living Device",
   },
-{
+  {
     id: "sf.dir-inv",
     title: "Directory invalidate sharers",
     kind: "commission",
@@ -18383,14 +18383,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ACK"],
     rows: [
       { in: { DIR: "1", INV: "1" }, out: { ACK: "1" } },
-      { in: { DIR: "1", INV: "0" }, out: { ACK: "0" } },
-      { in: { DIR: "0", INV: "1" }, out: { ACK: "0" } },
-      { in: { DIR: "0", INV: "0" }, out: { ACK: "0" } },
+  { in: { DIR: "1", INV: "0" }, out: { ACK: "0" } },
+  { in: { DIR: "0", INV: "1" }, out: { ACK: "0" } },
+  { in: { DIR: "0", INV: "0" }, out: { ACK: "0" } },
     ],
     hint: "ACK = DIR AND INV · Living Device.",
     reward: "Dir inv lights Living Device",
   },
-{
+  {
     id: "sf.tlb-sd",
     title: "TLB shootdown match drop",
     kind: "commission",
@@ -18412,14 +18412,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DROP"],
     rows: [
       { in: { SHOOT: "1", MATCH: "1" }, out: { DROP: "1" } },
-      { in: { SHOOT: "1", MATCH: "0" }, out: { DROP: "0" } },
-      { in: { SHOOT: "0", MATCH: "1" }, out: { DROP: "0" } },
-      { in: { SHOOT: "0", MATCH: "0" }, out: { DROP: "0" } },
+  { in: { SHOOT: "1", MATCH: "0" }, out: { DROP: "0" } },
+  { in: { SHOOT: "0", MATCH: "1" }, out: { DROP: "0" } },
+  { in: { SHOOT: "0", MATCH: "0" }, out: { DROP: "0" } },
     ],
     hint: "DROP = SHOOT AND MATCH · Living Device.",
     reward: "TLB shoot lights Living Device.",
   },
-{
+  {
     id: "sf.way-p",
     title: "Way predictor hit",
     kind: "commission",
@@ -18441,14 +18441,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { PRED: "1", HIT: "1" }, out: { OK: "1" } },
-      { in: { PRED: "1", HIT: "0" }, out: { OK: "0" } },
-      { in: { PRED: "0", HIT: "1" }, out: { OK: "0" } },
-      { in: { PRED: "0", HIT: "0" }, out: { OK: "0" } },
+  { in: { PRED: "1", HIT: "0" }, out: { OK: "0" } },
+  { in: { PRED: "0", HIT: "1" }, out: { OK: "0" } },
+  { in: { PRED: "0", HIT: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = PRED AND HIT · Living Device.",
     reward: "Way pred lights Living Device",
   },
-{
+  {
     id: "sf.nru",
     title: "NRU victim pick",
     kind: "commission",
@@ -18470,14 +18470,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EVICT"],
     rows: [
       { in: { REF: "1", VICT: "1" }, out: { EVICT: "1" } },
-      { in: { REF: "1", VICT: "0" }, out: { EVICT: "0" } },
-      { in: { REF: "0", VICT: "1" }, out: { EVICT: "0" } },
-      { in: { REF: "0", VICT: "0" }, out: { EVICT: "0" } },
+  { in: { REF: "1", VICT: "0" }, out: { EVICT: "0" } },
+  { in: { REF: "0", VICT: "1" }, out: { EVICT: "0" } },
+  { in: { REF: "0", VICT: "0" }, out: { EVICT: "0" } },
     ],
     hint: "EVICT = REF AND VICT · Living Device.",
     reward: "NRU lights Living Device",
   },
-{
+  {
     id: "sf.rrpv",
     title: "RRPV max victim",
     kind: "commission",
@@ -18499,14 +18499,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EVICT"],
     rows: [
       { in: { MAX: "1", MISS: "1" }, out: { EVICT: "1" } },
-      { in: { MAX: "1", MISS: "0" }, out: { EVICT: "0" } },
-      { in: { MAX: "0", MISS: "1" }, out: { EVICT: "0" } },
-      { in: { MAX: "0", MISS: "0" }, out: { EVICT: "0" } },
+  { in: { MAX: "1", MISS: "0" }, out: { EVICT: "0" } },
+  { in: { MAX: "0", MISS: "1" }, out: { EVICT: "0" } },
+  { in: { MAX: "0", MISS: "0" }, out: { EVICT: "0" } },
     ],
     hint: "EVICT = MAX AND MISS · Living Device.",
     reward: "RRPV lights Living Device",
   },
-{
+  {
     id: "sf.incl2",
     title: "Inclusive L2 holds L1",
     kind: "commission",
@@ -18528,14 +18528,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { L1: "1", L2: "1" }, out: { OK: "1" } },
-      { in: { L1: "1", L2: "0" }, out: { OK: "0" } },
-      { in: { L1: "0", L2: "1" }, out: { OK: "0" } },
-      { in: { L1: "0", L2: "0" }, out: { OK: "0" } },
+  { in: { L1: "1", L2: "0" }, out: { OK: "0" } },
+  { in: { L1: "0", L2: "1" }, out: { OK: "0" } },
+  { in: { L1: "0", L2: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = L1 AND L2 · Living Device.",
     reward: "Incl L2 lights Living Device",
   },
-{
+  {
     id: "sf.mshr-m",
     title: "MSHR miss merge",
     kind: "commission",
@@ -18557,14 +18557,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MERGE"],
     rows: [
       { in: { MISS: "1", SAME: "1" }, out: { MERGE: "1" } },
-      { in: { MISS: "1", SAME: "0" }, out: { MERGE: "0" } },
-      { in: { MISS: "0", SAME: "1" }, out: { MERGE: "0" } },
-      { in: { MISS: "0", SAME: "0" }, out: { MERGE: "0" } },
+  { in: { MISS: "1", SAME: "0" }, out: { MERGE: "0" } },
+  { in: { MISS: "0", SAME: "1" }, out: { MERGE: "0" } },
+  { in: { MISS: "0", SAME: "0" }, out: { MERGE: "0" } },
     ],
     hint: "MERGE = MISS AND SAME · Living Device.",
     reward: "MSHR merge lights Living Device",
   },
-{
+  {
     id: "sf.rob-ret",
     title: "ROB retire commit",
     kind: "commission",
@@ -18586,14 +18586,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RET"],
     rows: [
       { in: { HEAD: "1", DONE: "1" }, out: { RET: "1" } },
-      { in: { HEAD: "1", DONE: "0" }, out: { RET: "0" } },
-      { in: { HEAD: "0", DONE: "1" }, out: { RET: "0" } },
-      { in: { HEAD: "0", DONE: "0" }, out: { RET: "0" } },
+  { in: { HEAD: "1", DONE: "0" }, out: { RET: "0" } },
+  { in: { HEAD: "0", DONE: "1" }, out: { RET: "0" } },
+  { in: { HEAD: "0", DONE: "0" }, out: { RET: "0" } },
     ],
     hint: "RET = HEAD AND DONE · Living Device.",
     reward: "ROB retire lights Living Device",
   },
-{
+  {
     id: "sf.iq-w",
     title: "IQ source wake ready",
     kind: "commission",
@@ -18615,14 +18615,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RDY"],
     rows: [
       { in: { SRC: "1", WAKE: "1" }, out: { RDY: "1" } },
-      { in: { SRC: "1", WAKE: "0" }, out: { RDY: "0" } },
-      { in: { SRC: "0", WAKE: "1" }, out: { RDY: "0" } },
-      { in: { SRC: "0", WAKE: "0" }, out: { RDY: "0" } },
+  { in: { SRC: "1", WAKE: "0" }, out: { RDY: "0" } },
+  { in: { SRC: "0", WAKE: "1" }, out: { RDY: "0" } },
+  { in: { SRC: "0", WAKE: "0" }, out: { RDY: "0" } },
     ],
     hint: "RDY = SRC AND WAKE · Living Device.",
     reward: "IQ wake lights Living Device",
   },
-{
+  {
     id: "sf.ldq-ord",
     title: "Load queue order check",
     kind: "commission",
@@ -18644,14 +18644,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { LD: "1", OLDER: "1" }, out: { OK: "1" } },
-      { in: { LD: "1", OLDER: "0" }, out: { OK: "0" } },
-      { in: { LD: "0", OLDER: "1" }, out: { OK: "0" } },
-      { in: { LD: "0", OLDER: "0" }, out: { OK: "0" } },
+  { in: { LD: "1", OLDER: "0" }, out: { OK: "0" } },
+  { in: { LD: "0", OLDER: "1" }, out: { OK: "0" } },
+  { in: { LD: "0", OLDER: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = LD AND OLDER · Living Device.",
     reward: "LDQ order lights Living Device",
   },
-{
+  {
     id: "sf.st-age",
     title: "Oldest matching store",
     kind: "commission",
@@ -18673,14 +18673,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PICK"],
     rows: [
       { in: { MATCH: "1", OLD: "1" }, out: { PICK: "1" } },
-      { in: { MATCH: "1", OLD: "0" }, out: { PICK: "0" } },
-      { in: { MATCH: "0", OLD: "1" }, out: { PICK: "0" } },
-      { in: { MATCH: "0", OLD: "0" }, out: { PICK: "0" } },
+  { in: { MATCH: "1", OLD: "0" }, out: { PICK: "0" } },
+  { in: { MATCH: "0", OLD: "1" }, out: { PICK: "0" } },
+  { in: { MATCH: "0", OLD: "0" }, out: { PICK: "0" } },
     ],
     hint: "PICK = MATCH AND OLD · Living Device.",
     reward: "Store age lights Living Device",
   },
-{
+  {
     id: "sf.wake-b",
     title: "Complete wake broadcast",
     kind: "commission",
@@ -18702,14 +18702,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WAKE"],
     rows: [
       { in: { TAG: "1", COMP: "1" }, out: { WAKE: "1" } },
-      { in: { TAG: "1", COMP: "0" }, out: { WAKE: "0" } },
-      { in: { TAG: "0", COMP: "1" }, out: { WAKE: "0" } },
-      { in: { TAG: "0", COMP: "0" }, out: { WAKE: "0" } },
+  { in: { TAG: "1", COMP: "0" }, out: { WAKE: "0" } },
+  { in: { TAG: "0", COMP: "1" }, out: { WAKE: "0" } },
+  { in: { TAG: "0", COMP: "0" }, out: { WAKE: "0" } },
     ],
     hint: "WAKE = TAG AND COMP · Living Device.",
     reward: "Wake bus lights Living Device",
   },
-{
+  {
     id: "sf.sel-age",
     title: "Oldest-ready issue select",
     kind: "commission",
@@ -18731,14 +18731,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ISS"],
     rows: [
       { in: { RDY: "1", OLD: "1" }, out: { ISS: "1" } },
-      { in: { RDY: "1", OLD: "0" }, out: { ISS: "0" } },
-      { in: { RDY: "0", OLD: "1" }, out: { ISS: "0" } },
-      { in: { RDY: "0", OLD: "0" }, out: { ISS: "0" } },
+  { in: { RDY: "1", OLD: "0" }, out: { ISS: "0" } },
+  { in: { RDY: "0", OLD: "1" }, out: { ISS: "0" } },
+  { in: { RDY: "0", OLD: "0" }, out: { ISS: "0" } },
     ],
     hint: "ISS = RDY AND OLD · Living Device.",
     reward: "Age select lights Living Device",
   },
-{
+  {
     id: "sf.br-free",
     title: "Mispredict freelist restore",
     kind: "commission",
@@ -18760,14 +18760,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FREE"],
     rows: [
       { in: { MISP: "1", SNAP: "1" }, out: { FREE: "1" } },
-      { in: { MISP: "1", SNAP: "0" }, out: { FREE: "0" } },
-      { in: { MISP: "0", SNAP: "1" }, out: { FREE: "0" } },
-      { in: { MISP: "0", SNAP: "0" }, out: { FREE: "0" } },
+  { in: { MISP: "1", SNAP: "0" }, out: { FREE: "0" } },
+  { in: { MISP: "0", SNAP: "1" }, out: { FREE: "0" } },
+  { in: { MISP: "0", SNAP: "0" }, out: { FREE: "0" } },
     ],
     hint: "FREE = MISP AND SNAP · Living Device.",
     reward: "Br free lights Living Device",
   },
-{
+  {
     id: "sf.alu-p1",
     title: "Second ALU port issue",
     kind: "commission",
@@ -18789,14 +18789,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ISS"],
     rows: [
       { in: { RDY: "1", P1: "1" }, out: { ISS: "1" } },
-      { in: { RDY: "1", P1: "0" }, out: { ISS: "0" } },
-      { in: { RDY: "0", P1: "1" }, out: { ISS: "0" } },
-      { in: { RDY: "0", P1: "0" }, out: { ISS: "0" } },
+  { in: { RDY: "1", P1: "0" }, out: { ISS: "0" } },
+  { in: { RDY: "0", P1: "1" }, out: { ISS: "0" } },
+  { in: { RDY: "0", P1: "0" }, out: { ISS: "0" } },
     ],
     hint: "ISS = RDY AND P1 · Living Device.",
     reward: "ALU p1 lights Living Device",
   },
-{
+  {
     id: "sf.eye-m",
     title: "Eye diagram mask pass",
     kind: "commission",
@@ -18818,14 +18818,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { OPEN: "1", MASK: "1" }, out: { OK: "1" } },
-      { in: { OPEN: "1", MASK: "0" }, out: { OK: "0" } },
-      { in: { OPEN: "0", MASK: "1" }, out: { OK: "0" } },
-      { in: { OPEN: "0", MASK: "0" }, out: { OK: "0" } },
+  { in: { OPEN: "1", MASK: "0" }, out: { OK: "0" } },
+  { in: { OPEN: "0", MASK: "1" }, out: { OK: "0" } },
+  { in: { OPEN: "0", MASK: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = OPEN AND MASK · Living Device.",
     reward: "Eye mask lights Living Device",
   },
-{
+  {
     id: "sf.isi",
     title: "Inter-symbol interference",
     kind: "commission",
@@ -18847,14 +18847,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ISI"],
     rows: [
       { in: { PREV: "1", CUR: "1" }, out: { ISI: "1" } },
-      { in: { PREV: "1", CUR: "0" }, out: { ISI: "0" } },
-      { in: { PREV: "0", CUR: "1" }, out: { ISI: "0" } },
-      { in: { PREV: "0", CUR: "0" }, out: { ISI: "0" } },
+  { in: { PREV: "1", CUR: "0" }, out: { ISI: "0" } },
+  { in: { PREV: "0", CUR: "1" }, out: { ISI: "0" } },
+  { in: { PREV: "0", CUR: "0" }, out: { ISI: "0" } },
     ],
     hint: "ISI = PREV AND CUR · Living Device.",
     reward: "ISI lights Living Device",
   },
-{
+  {
     id: "sf.ring",
     title: "LC edge ringing",
     kind: "commission",
@@ -18876,14 +18876,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RING"],
     rows: [
       { in: { EDGE: "1", LC: "1" }, out: { RING: "1" } },
-      { in: { EDGE: "1", LC: "0" }, out: { RING: "0" } },
-      { in: { EDGE: "0", LC: "1" }, out: { RING: "0" } },
-      { in: { EDGE: "0", LC: "0" }, out: { RING: "0" } },
+  { in: { EDGE: "1", LC: "0" }, out: { RING: "0" } },
+  { in: { EDGE: "0", LC: "1" }, out: { RING: "0" } },
+  { in: { EDGE: "0", LC: "0" }, out: { RING: "0" } },
     ],
     hint: "RING = EDGE AND LC · Living Device.",
     reward: "Ringing lights Living Device",
   },
-{
+  {
     id: "sf.over",
     title: "Edge overshoot rail",
     kind: "commission",
@@ -18905,14 +18905,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OS"],
     rows: [
       { in: { FAST: "1", Z: "1" }, out: { OS: "1" } },
-      { in: { FAST: "1", Z: "0" }, out: { OS: "0" } },
-      { in: { FAST: "0", Z: "1" }, out: { OS: "0" } },
-      { in: { FAST: "0", Z: "0" }, out: { OS: "0" } },
+  { in: { FAST: "1", Z: "0" }, out: { OS: "0" } },
+  { in: { FAST: "0", Z: "1" }, out: { OS: "0" } },
+  { in: { FAST: "0", Z: "0" }, out: { OS: "0" } },
     ],
     hint: "OS = FAST AND Z · Living Device.",
     reward: "Overshoot lights Living Device",
   },
-{
+  {
     id: "sf.ber",
     title: "Bit-error rate budget",
     kind: "commission",
@@ -18934,14 +18934,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { SNR: "1", EYE: "1" }, out: { OK: "1" } },
-      { in: { SNR: "1", EYE: "0" }, out: { OK: "0" } },
-      { in: { SNR: "0", EYE: "1" }, out: { OK: "0" } },
-      { in: { SNR: "0", EYE: "0" }, out: { OK: "0" } },
+  { in: { SNR: "1", EYE: "0" }, out: { OK: "0" } },
+  { in: { SNR: "0", EYE: "1" }, out: { OK: "0" } },
+  { in: { SNR: "0", EYE: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = SNR AND EYE · Living Device.",
     reward: "BER lights Living Device",
   },
-{
+  {
     id: "sf.pjit",
     title: "Pattern-dependent jitter",
     kind: "commission",
@@ -18963,14 +18963,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PJ"],
     rows: [
       { in: { DATA: "1", EDGE: "1" }, out: { PJ: "1" } },
-      { in: { DATA: "1", EDGE: "0" }, out: { PJ: "0" } },
-      { in: { DATA: "0", EDGE: "1" }, out: { PJ: "0" } },
-      { in: { DATA: "0", EDGE: "0" }, out: { PJ: "0" } },
+  { in: { DATA: "1", EDGE: "0" }, out: { PJ: "0" } },
+  { in: { DATA: "0", EDGE: "1" }, out: { PJ: "0" } },
+  { in: { DATA: "0", EDGE: "0" }, out: { PJ: "0" } },
     ],
     hint: "PJ = DATA AND EDGE · Living Device.",
     reward: "PJIT lights Living Device",
   },
-{
+  {
     id: "sf.xtalk",
     title: "Aggressor crosstalk couple",
     kind: "commission",
@@ -18992,14 +18992,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["XT"],
     rows: [
       { in: { AGG: "1", COUP: "1" }, out: { XT: "1" } },
-      { in: { AGG: "1", COUP: "0" }, out: { XT: "0" } },
-      { in: { AGG: "0", COUP: "1" }, out: { XT: "0" } },
-      { in: { AGG: "0", COUP: "0" }, out: { XT: "0" } },
+  { in: { AGG: "1", COUP: "0" }, out: { XT: "0" } },
+  { in: { AGG: "0", COUP: "1" }, out: { XT: "0" } },
+  { in: { AGG: "0", COUP: "0" }, out: { XT: "0" } },
     ],
     hint: "XT = AGG AND COUP · Living Device.",
     reward: "Xtalk lights Living Device",
   },
-{
+  {
     id: "sf.sso",
     title: "Simultaneous switching bounce",
     kind: "commission",
@@ -19021,14 +19021,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BOUNCE"],
     rows: [
       { in: { N: "1", L: "1" }, out: { BOUNCE: "1" } },
-      { in: { N: "1", L: "0" }, out: { BOUNCE: "0" } },
-      { in: { N: "0", L: "1" }, out: { BOUNCE: "0" } },
-      { in: { N: "0", L: "0" }, out: { BOUNCE: "0" } },
+  { in: { N: "1", L: "0" }, out: { BOUNCE: "0" } },
+  { in: { N: "0", L: "1" }, out: { BOUNCE: "0" } },
+  { in: { N: "0", L: "0" }, out: { BOUNCE: "0" } },
     ],
     hint: "BOUNCE = N AND L · Living Device.",
     reward: "SSO lights Living Device",
   },
-{
+  {
     id: "sf.axi-ar",
     title: "AXI AR address fire",
     kind: "commission",
@@ -19050,14 +19050,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["AR"],
     rows: [
       { in: { ARVALID: "1", ARREADY: "1" }, out: { AR: "1" } },
-      { in: { ARVALID: "1", ARREADY: "0" }, out: { AR: "0" } },
-      { in: { ARVALID: "0", ARREADY: "1" }, out: { AR: "0" } },
-      { in: { ARVALID: "0", ARREADY: "0" }, out: { AR: "0" } },
+  { in: { ARVALID: "1", ARREADY: "0" }, out: { AR: "0" } },
+  { in: { ARVALID: "0", ARREADY: "1" }, out: { AR: "0" } },
+  { in: { ARVALID: "0", ARREADY: "0" }, out: { AR: "0" } },
     ],
     hint: "AR = ARVALID AND ARREADY · Living Device.",
     reward: "AXI AR lights Living Device",
   },
-{
+  {
     id: "sf.arlen",
     title: "AXI ARLEN latch",
     kind: "commission",
@@ -19079,14 +19079,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { AR: "1", LEN: "1" }, out: { HOLD: "1" } },
-      { in: { AR: "1", LEN: "0" }, out: { HOLD: "0" } },
-      { in: { AR: "0", LEN: "1" }, out: { HOLD: "0" } },
-      { in: { AR: "0", LEN: "0" }, out: { HOLD: "0" } },
+  { in: { AR: "1", LEN: "0" }, out: { HOLD: "0" } },
+  { in: { AR: "0", LEN: "1" }, out: { HOLD: "0" } },
+  { in: { AR: "0", LEN: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = AR AND LEN · Living Device.",
     reward: "ARLEN lights Living Device",
   },
-{
+  {
     id: "sf.awid",
     title: "AXI AWID tag",
     kind: "commission",
@@ -19108,14 +19108,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAG"],
     rows: [
       { in: { AW: "1", ID: "1" }, out: { TAG: "1" } },
-      { in: { AW: "1", ID: "0" }, out: { TAG: "0" } },
-      { in: { AW: "0", ID: "1" }, out: { TAG: "0" } },
-      { in: { AW: "0", ID: "0" }, out: { TAG: "0" } },
+  { in: { AW: "1", ID: "0" }, out: { TAG: "0" } },
+  { in: { AW: "0", ID: "1" }, out: { TAG: "0" } },
+  { in: { AW: "0", ID: "0" }, out: { TAG: "0" } },
     ],
     hint: "TAG = AW AND ID · Living Device.",
     reward: "AWID lights Living Device",
   },
-{
+  {
     id: "sf.arid",
     title: "AXI ARID tag",
     kind: "commission",
@@ -19137,14 +19137,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAG"],
     rows: [
       { in: { AR: "1", ID: "1" }, out: { TAG: "1" } },
-      { in: { AR: "1", ID: "0" }, out: { TAG: "0" } },
-      { in: { AR: "0", ID: "1" }, out: { TAG: "0" } },
-      { in: { AR: "0", ID: "0" }, out: { TAG: "0" } },
+  { in: { AR: "1", ID: "0" }, out: { TAG: "0" } },
+  { in: { AR: "0", ID: "1" }, out: { TAG: "0" } },
+  { in: { AR: "0", ID: "0" }, out: { TAG: "0" } },
     ],
     hint: "TAG = AR AND ID · Living Device.",
     reward: "ARID lights Living Device",
   },
-{
+  {
     id: "sf.axbrst",
     title: "AxBURST type accept",
     kind: "commission",
@@ -19166,14 +19166,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { AX: "1", TYPE: "1" }, out: { OK: "1" } },
-      { in: { AX: "1", TYPE: "0" }, out: { OK: "0" } },
-      { in: { AX: "0", TYPE: "1" }, out: { OK: "0" } },
-      { in: { AX: "0", TYPE: "0" }, out: { OK: "0" } },
+  { in: { AX: "1", TYPE: "0" }, out: { OK: "0" } },
+  { in: { AX: "0", TYPE: "1" }, out: { OK: "0" } },
+  { in: { AX: "0", TYPE: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = AX AND TYPE · Living Device.",
     reward: "AxBURST lights Living Device",
   },
-{
+  {
     id: "sf.fixed-b",
     title: "AXI FIXED burst same addr",
     kind: "commission",
@@ -19195,14 +19195,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SAME"],
     rows: [
       { in: { FIXED: "1", BEAT: "1" }, out: { SAME: "1" } },
-      { in: { FIXED: "1", BEAT: "0" }, out: { SAME: "0" } },
-      { in: { FIXED: "0", BEAT: "1" }, out: { SAME: "0" } },
-      { in: { FIXED: "0", BEAT: "0" }, out: { SAME: "0" } },
+  { in: { FIXED: "1", BEAT: "0" }, out: { SAME: "0" } },
+  { in: { FIXED: "0", BEAT: "1" }, out: { SAME: "0" } },
+  { in: { FIXED: "0", BEAT: "0" }, out: { SAME: "0" } },
     ],
     hint: "SAME = FIXED AND BEAT · Living Device.",
     reward: "FIXED burst lights Living Device",
   },
-{
+  {
     id: "sf.axlock",
     title: "AxLOCK exclusive attr",
     kind: "commission",
@@ -19224,14 +19224,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EX"],
     rows: [
       { in: { AX: "1", LOCK: "1" }, out: { EX: "1" } },
-      { in: { AX: "1", LOCK: "0" }, out: { EX: "0" } },
-      { in: { AX: "0", LOCK: "1" }, out: { EX: "0" } },
-      { in: { AX: "0", LOCK: "0" }, out: { EX: "0" } },
+  { in: { AX: "1", LOCK: "0" }, out: { EX: "0" } },
+  { in: { AX: "0", LOCK: "1" }, out: { EX: "0" } },
+  { in: { AX: "0", LOCK: "0" }, out: { EX: "0" } },
     ],
     hint: "EX = AX AND LOCK · Living Device.",
     reward: "AxLOCK lights Living Device",
   },
-{
+  {
     id: "sf.qos-n",
     title: "QoS high wins narrow",
     kind: "commission",
@@ -19253,14 +19253,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { HI: "1", WIN: "1" }, out: { GO: "1" } },
-      { in: { HI: "1", WIN: "0" }, out: { GO: "0" } },
-      { in: { HI: "0", WIN: "1" }, out: { GO: "0" } },
-      { in: { HI: "0", WIN: "0" }, out: { GO: "0" } },
+  { in: { HI: "1", WIN: "0" }, out: { GO: "0" } },
+  { in: { HI: "0", WIN: "1" }, out: { GO: "0" } },
+  { in: { HI: "0", WIN: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = HI AND WIN · Living Device.",
     reward: "QoS narrow lights Living Device",
   },
-{
+  {
     id: "sf.spie",
     title: "SPIE save prior SIE",
     kind: "commission",
@@ -19282,14 +19282,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SAVE"],
     rows: [
       { in: { TRAP: "1", SIE: "1" }, out: { SAVE: "1" } },
-      { in: { TRAP: "1", SIE: "0" }, out: { SAVE: "0" } },
-      { in: { TRAP: "0", SIE: "1" }, out: { SAVE: "0" } },
-      { in: { TRAP: "0", SIE: "0" }, out: { SAVE: "0" } },
+  { in: { TRAP: "1", SIE: "0" }, out: { SAVE: "0" } },
+  { in: { TRAP: "0", SIE: "1" }, out: { SAVE: "0" } },
+  { in: { TRAP: "0", SIE: "0" }, out: { SAVE: "0" } },
     ],
     hint: "SAVE = TRAP AND SIE · Living Device.",
     reward: "SPIE lights Living Device",
   },
-{
+  {
     id: "sf.mpie",
     title: "MPIE save prior MIE",
     kind: "commission",
@@ -19311,14 +19311,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SAVE"],
     rows: [
       { in: { TRAP: "1", MIE: "1" }, out: { SAVE: "1" } },
-      { in: { TRAP: "1", MIE: "0" }, out: { SAVE: "0" } },
-      { in: { TRAP: "0", MIE: "1" }, out: { SAVE: "0" } },
-      { in: { TRAP: "0", MIE: "0" }, out: { SAVE: "0" } },
+  { in: { TRAP: "1", MIE: "0" }, out: { SAVE: "0" } },
+  { in: { TRAP: "0", MIE: "1" }, out: { SAVE: "0" } },
+  { in: { TRAP: "0", MIE: "0" }, out: { SAVE: "0" } },
     ],
     hint: "SAVE = TRAP AND MIE · Living Device.",
     reward: "MPIE lights Living Device",
   },
-{
+  {
     id: "sf.spp",
     title: "SPP prior privilege",
     kind: "commission",
@@ -19340,14 +19340,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SPP"],
     rows: [
       { in: { TRAP: "1", PREV: "1" }, out: { SPP: "1" } },
-      { in: { TRAP: "1", PREV: "0" }, out: { SPP: "0" } },
-      { in: { TRAP: "0", PREV: "1" }, out: { SPP: "0" } },
-      { in: { TRAP: "0", PREV: "0" }, out: { SPP: "0" } },
+  { in: { TRAP: "1", PREV: "0" }, out: { SPP: "0" } },
+  { in: { TRAP: "0", PREV: "1" }, out: { SPP: "0" } },
+  { in: { TRAP: "0", PREV: "0" }, out: { SPP: "0" } },
     ],
     hint: "SPP = TRAP AND PREV · Living Device.",
     reward: "SPP lights Living Device",
   },
-{
+  {
     id: "sf.mpp",
     title: "MPP prior mode for MRET",
     kind: "commission",
@@ -19369,14 +19369,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MPP"],
     rows: [
       { in: { TRAP: "1", PREV: "1" }, out: { MPP: "1" } },
-      { in: { TRAP: "1", PREV: "0" }, out: { MPP: "0" } },
-      { in: { TRAP: "0", PREV: "1" }, out: { MPP: "0" } },
-      { in: { TRAP: "0", PREV: "0" }, out: { MPP: "0" } },
+  { in: { TRAP: "1", PREV: "0" }, out: { MPP: "0" } },
+  { in: { TRAP: "0", PREV: "1" }, out: { MPP: "0" } },
+  { in: { TRAP: "0", PREV: "0" }, out: { MPP: "0" } },
     ],
     hint: "MPP = TRAP AND PREV · Living Device.",
     reward: "MPP lights Living Device",
   },
-{
+  {
     id: "sf.mprv",
     title: "MPRV load uses MPP",
     kind: "commission",
@@ -19398,14 +19398,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MPP"],
     rows: [
       { in: { MPRV: "1", LOAD: "1" }, out: { MPP: "1" } },
-      { in: { MPRV: "1", LOAD: "0" }, out: { MPP: "0" } },
-      { in: { MPRV: "0", LOAD: "1" }, out: { MPP: "0" } },
-      { in: { MPRV: "0", LOAD: "0" }, out: { MPP: "0" } },
+  { in: { MPRV: "1", LOAD: "0" }, out: { MPP: "0" } },
+  { in: { MPRV: "0", LOAD: "1" }, out: { MPP: "0" } },
+  { in: { MPRV: "0", LOAD: "0" }, out: { MPP: "0" } },
     ],
     hint: "MPP = MPRV AND LOAD · Living Device.",
     reward: "MPRV lights Living Device",
   },
-{
+  {
     id: "sf.sum",
     title: "SUM supervisor user memory",
     kind: "commission",
@@ -19427,14 +19427,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { SUM: "1", U: "1" }, out: { OK: "1" } },
-      { in: { SUM: "1", U: "0" }, out: { OK: "0" } },
-      { in: { SUM: "0", U: "1" }, out: { OK: "0" } },
-      { in: { SUM: "0", U: "0" }, out: { OK: "0" } },
+  { in: { SUM: "1", U: "0" }, out: { OK: "0" } },
+  { in: { SUM: "0", U: "1" }, out: { OK: "0" } },
+  { in: { SUM: "0", U: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = SUM AND U · Living Device.",
     reward: "SUM lights Living Device",
   },
-{
+  {
     id: "sf.tvm",
     title: "TVM traps SATP access",
     kind: "commission",
@@ -19456,14 +19456,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TRAP"],
     rows: [
       { in: { TVM: "1", SATP: "1" }, out: { TRAP: "1" } },
-      { in: { TVM: "1", SATP: "0" }, out: { TRAP: "0" } },
-      { in: { TVM: "0", SATP: "1" }, out: { TRAP: "0" } },
-      { in: { TVM: "0", SATP: "0" }, out: { TRAP: "0" } },
+  { in: { TVM: "1", SATP: "0" }, out: { TRAP: "0" } },
+  { in: { TVM: "0", SATP: "1" }, out: { TRAP: "0" } },
+  { in: { TVM: "0", SATP: "0" }, out: { TRAP: "0" } },
     ],
     hint: "TRAP = TVM AND SATP · Living Device.",
     reward: "TVM lights Living Device",
   },
-{
+  {
     id: "sf.tsr",
     title: "TSR traps SRET",
     kind: "commission",
@@ -19485,14 +19485,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TRAP"],
     rows: [
       { in: { TSR: "1", SRET: "1" }, out: { TRAP: "1" } },
-      { in: { TSR: "1", SRET: "0" }, out: { TRAP: "0" } },
-      { in: { TSR: "0", SRET: "1" }, out: { TRAP: "0" } },
-      { in: { TSR: "0", SRET: "0" }, out: { TRAP: "0" } },
+  { in: { TSR: "1", SRET: "0" }, out: { TRAP: "0" } },
+  { in: { TSR: "0", SRET: "1" }, out: { TRAP: "0" } },
+  { in: { TSR: "0", SRET: "0" }, out: { TRAP: "0" } },
     ],
     hint: "TRAP = TSR AND SRET · Living Device.",
     reward: "TSR lights Living Device",
   },
-{
+  {
     id: "sf.unreach",
     title: "Unreachable state encoding",
     kind: "commission",
@@ -19514,14 +19514,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BAD"],
     rows: [
       { in: { ENC: "1", NREACH: "1" }, out: { BAD: "1" } },
-      { in: { ENC: "1", NREACH: "0" }, out: { BAD: "0" } },
-      { in: { ENC: "0", NREACH: "1" }, out: { BAD: "0" } },
-      { in: { ENC: "0", NREACH: "0" }, out: { BAD: "0" } },
+  { in: { ENC: "1", NREACH: "0" }, out: { BAD: "0" } },
+  { in: { ENC: "0", NREACH: "1" }, out: { BAD: "0" } },
+  { in: { ENC: "0", NREACH: "0" }, out: { BAD: "0" } },
     ],
     hint: "BAD = ENC AND NREACH · Living Device.",
     reward: "Unreach lights Living Device",
   },
-{
+  {
     id: "sf.dead-st",
     title: "Dead state no exit",
     kind: "commission",
@@ -19543,14 +19543,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DEAD"],
     rows: [
       { in: { IN: "1", STUCK: "1" }, out: { DEAD: "1" } },
-      { in: { IN: "1", STUCK: "0" }, out: { DEAD: "0" } },
-      { in: { IN: "0", STUCK: "1" }, out: { DEAD: "0" } },
-      { in: { IN: "0", STUCK: "0" }, out: { DEAD: "0" } },
+  { in: { IN: "1", STUCK: "0" }, out: { DEAD: "0" } },
+  { in: { IN: "0", STUCK: "1" }, out: { DEAD: "0" } },
+  { in: { IN: "0", STUCK: "0" }, out: { DEAD: "0" } },
     ],
     hint: "DEAD = IN AND STUCK · Living Device.",
     reward: "Dead state lights Living Device",
   },
-{
+  {
     id: "sf.lock-in",
     title: "Fault lock-in hold",
     kind: "commission",
@@ -19572,14 +19572,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LOCK"],
     rows: [
       { in: { ERR: "1", HOLD: "1" }, out: { LOCK: "1" } },
-      { in: { ERR: "1", HOLD: "0" }, out: { LOCK: "0" } },
-      { in: { ERR: "0", HOLD: "1" }, out: { LOCK: "0" } },
-      { in: { ERR: "0", HOLD: "0" }, out: { LOCK: "0" } },
+  { in: { ERR: "1", HOLD: "0" }, out: { LOCK: "0" } },
+  { in: { ERR: "0", HOLD: "1" }, out: { LOCK: "0" } },
+  { in: { ERR: "0", HOLD: "0" }, out: { LOCK: "0" } },
     ],
     hint: "LOCK = ERR AND HOLD · Living Device.",
     reward: "Lock-in lights Living Device",
   },
-{
+  {
     id: "sf.cov-arc",
     title: "Transition arc coverage",
     kind: "commission",
@@ -19601,14 +19601,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { FROM: "1", TO: "1" }, out: { HIT: "1" } },
-      { in: { FROM: "1", TO: "0" }, out: { HIT: "0" } },
-      { in: { FROM: "0", TO: "1" }, out: { HIT: "0" } },
-      { in: { FROM: "0", TO: "0" }, out: { HIT: "0" } },
+  { in: { FROM: "1", TO: "0" }, out: { HIT: "0" } },
+  { in: { FROM: "0", TO: "1" }, out: { HIT: "0" } },
+  { in: { FROM: "0", TO: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = FROM AND TO · Living Device.",
     reward: "Cov arc lights Living Device",
   },
-{
+  {
     id: "sf.oh-dec",
     title: "Binary to one-hot decode",
     kind: "commission",
@@ -19630,14 +19630,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OH"],
     rows: [
       { in: { BIN: "1", EN: "1" }, out: { OH: "1" } },
-      { in: { BIN: "1", EN: "0" }, out: { OH: "0" } },
-      { in: { BIN: "0", EN: "1" }, out: { OH: "0" } },
-      { in: { BIN: "0", EN: "0" }, out: { OH: "0" } },
+  { in: { BIN: "1", EN: "0" }, out: { OH: "0" } },
+  { in: { BIN: "0", EN: "1" }, out: { OH: "0" } },
+  { in: { BIN: "0", EN: "0" }, out: { OH: "0" } },
     ],
     hint: "OH = BIN AND EN · Living Device.",
     reward: "Onehot decode lights Living Device",
   },
-{
+  {
     id: "sf.def-x",
     title: "Default unknown to safe",
     kind: "commission",
@@ -19659,14 +19659,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { UNK: "1", SAFE: "1" }, out: { GO: "1" } },
-      { in: { UNK: "1", SAFE: "0" }, out: { GO: "0" } },
-      { in: { UNK: "0", SAFE: "1" }, out: { GO: "0" } },
-      { in: { UNK: "0", SAFE: "0" }, out: { GO: "0" } },
+  { in: { UNK: "1", SAFE: "0" }, out: { GO: "0" } },
+  { in: { UNK: "0", SAFE: "1" }, out: { GO: "0" } },
+  { in: { UNK: "0", SAFE: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = UNK AND SAFE · Living Device.",
     reward: "Default X lights Living Device",
   },
-{
+  {
     id: "sf.min-h",
     title: "Min Hamming adjacent codes",
     kind: "commission",
@@ -19688,14 +19688,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["D1"],
     rows: [
       { in: { A: "1", B: "1" }, out: { D1: "1" } },
-      { in: { A: "1", B: "0" }, out: { D1: "0" } },
-      { in: { A: "0", B: "1" }, out: { D1: "0" } },
-      { in: { A: "0", B: "0" }, out: { D1: "0" } },
+  { in: { A: "1", B: "0" }, out: { D1: "0" } },
+  { in: { A: "0", B: "1" }, out: { D1: "0" } },
+  { in: { A: "0", B: "0" }, out: { D1: "0" } },
     ],
     hint: "D1 = A AND B · Living Device.",
     reward: "Min Hamming lights Living Device",
   },
-{
+  {
     id: "sf.sync-rel",
     title: "Async reset sync release",
     kind: "commission",
@@ -19717,14 +19717,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SYNC"],
     rows: [
       { in: { ASYNC: "1", CLK: "1" }, out: { SYNC: "1" } },
-      { in: { ASYNC: "1", CLK: "0" }, out: { SYNC: "0" } },
-      { in: { ASYNC: "0", CLK: "1" }, out: { SYNC: "0" } },
-      { in: { ASYNC: "0", CLK: "0" }, out: { SYNC: "0" } },
+  { in: { ASYNC: "1", CLK: "0" }, out: { SYNC: "0" } },
+  { in: { ASYNC: "0", CLK: "1" }, out: { SYNC: "0" } },
+  { in: { ASYNC: "0", CLK: "0" }, out: { SYNC: "0" } },
     ],
     hint: "SYNC = ASYNC AND CLK · Living Device.",
     reward: "Sync release lights Living Device",
   },
-{
+  {
     id: "sf.vipt-a",
     title: "VIPT synonym alias",
     kind: "commission",
@@ -19746,14 +19746,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ALIAS"],
     rows: [
       { in: { VTAG: "1", PTAG: "1" }, out: { ALIAS: "1" } },
-      { in: { VTAG: "1", PTAG: "0" }, out: { ALIAS: "0" } },
-      { in: { VTAG: "0", PTAG: "1" }, out: { ALIAS: "0" } },
-      { in: { VTAG: "0", PTAG: "0" }, out: { ALIAS: "0" } },
+  { in: { VTAG: "1", PTAG: "0" }, out: { ALIAS: "0" } },
+  { in: { VTAG: "0", PTAG: "1" }, out: { ALIAS: "0" } },
+  { in: { VTAG: "0", PTAG: "0" }, out: { ALIAS: "0" } },
     ],
     hint: "ALIAS = VTAG AND PTAG · Living Device.",
     reward: "VIPT alias lights Living Device",
   },
-{
+  {
     id: "sf.tlb-m",
     title: "TLB miss starts walk",
     kind: "commission",
@@ -19775,14 +19775,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WALK"],
     rows: [
       { in: { LOOKUP: "1", MISS: "1" }, out: { WALK: "1" } },
-      { in: { LOOKUP: "1", MISS: "0" }, out: { WALK: "0" } },
-      { in: { LOOKUP: "0", MISS: "1" }, out: { WALK: "0" } },
-      { in: { LOOKUP: "0", MISS: "0" }, out: { WALK: "0" } },
+  { in: { LOOKUP: "1", MISS: "0" }, out: { WALK: "0" } },
+  { in: { LOOKUP: "0", MISS: "1" }, out: { WALK: "0" } },
+  { in: { LOOKUP: "0", MISS: "0" }, out: { WALK: "0" } },
     ],
     hint: "WALK = LOOKUP AND MISS · Living Device.",
     reward: "TLB miss lights Living Device",
   },
-{
+  {
     id: "sf.pg-flt",
     title: "Page fault on bad PTE",
     kind: "commission",
@@ -19804,14 +19804,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FAULT"],
     rows: [
       { in: { WALK: "1", BAD: "1" }, out: { FAULT: "1" } },
-      { in: { WALK: "1", BAD: "0" }, out: { FAULT: "0" } },
-      { in: { WALK: "0", BAD: "1" }, out: { FAULT: "0" } },
-      { in: { WALK: "0", BAD: "0" }, out: { FAULT: "0" } },
+  { in: { WALK: "1", BAD: "0" }, out: { FAULT: "0" } },
+  { in: { WALK: "0", BAD: "1" }, out: { FAULT: "0" } },
+  { in: { WALK: "0", BAD: "0" }, out: { FAULT: "0" } },
     ],
     hint: "FAULT = WALK AND BAD · Living Device.",
     reward: "Page fault lights Living Device",
   },
-{
+  {
     id: "sf.fshare",
     title: "False sharing bounce",
     kind: "commission",
@@ -19833,14 +19833,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BOUNCE"],
     rows: [
       { in: { LINE: "1", CORE: "1" }, out: { BOUNCE: "1" } },
-      { in: { LINE: "1", CORE: "0" }, out: { BOUNCE: "0" } },
-      { in: { LINE: "0", CORE: "1" }, out: { BOUNCE: "0" } },
-      { in: { LINE: "0", CORE: "0" }, out: { BOUNCE: "0" } },
+  { in: { LINE: "1", CORE: "0" }, out: { BOUNCE: "0" } },
+  { in: { LINE: "0", CORE: "1" }, out: { BOUNCE: "0" } },
+  { in: { LINE: "0", CORE: "0" }, out: { BOUNCE: "0" } },
     ],
     hint: "BOUNCE = LINE AND CORE · Living Device.",
     reward: "False share lights Living Device",
   },
-{
+  {
     id: "sf.fillb",
     title: "Fill buffer allocate",
     kind: "commission",
@@ -19862,14 +19862,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FILL"],
     rows: [
       { in: { MISS: "1", SLOT: "1" }, out: { FILL: "1" } },
-      { in: { MISS: "1", SLOT: "0" }, out: { FILL: "0" } },
-      { in: { MISS: "0", SLOT: "1" }, out: { FILL: "0" } },
-      { in: { MISS: "0", SLOT: "0" }, out: { FILL: "0" } },
+  { in: { MISS: "1", SLOT: "0" }, out: { FILL: "0" } },
+  { in: { MISS: "0", SLOT: "1" }, out: { FILL: "0" } },
+  { in: { MISS: "0", SLOT: "0" }, out: { FILL: "0" } },
     ],
     hint: "FILL = MISS AND SLOT · Living Device.",
     reward: "Fill buffer lights Living Device",
   },
-{
+  {
     id: "sf.walloc",
     title: "Write-allocate on miss",
     kind: "commission",
@@ -19891,14 +19891,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ALLOC"],
     rows: [
       { in: { STORE: "1", MISS: "1" }, out: { ALLOC: "1" } },
-      { in: { STORE: "1", MISS: "0" }, out: { ALLOC: "0" } },
-      { in: { STORE: "0", MISS: "1" }, out: { ALLOC: "0" } },
-      { in: { STORE: "0", MISS: "0" }, out: { ALLOC: "0" } },
+  { in: { STORE: "1", MISS: "0" }, out: { ALLOC: "0" } },
+  { in: { STORE: "0", MISS: "1" }, out: { ALLOC: "0" } },
+  { in: { STORE: "0", MISS: "0" }, out: { ALLOC: "0" } },
     ],
     hint: "ALLOC = STORE AND MISS · Living Device.",
     reward: "Write-allocate lights Living Device",
   },
-{
+  {
     id: "sf.pte-g",
     title: "PTE global survives flush",
     kind: "commission",
@@ -19920,14 +19920,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["KEEP"],
     rows: [
       { in: { GLOBAL: "1", SFENCE: "1" }, out: { KEEP: "1" } },
-      { in: { GLOBAL: "1", SFENCE: "0" }, out: { KEEP: "0" } },
-      { in: { GLOBAL: "0", SFENCE: "1" }, out: { KEEP: "0" } },
-      { in: { GLOBAL: "0", SFENCE: "0" }, out: { KEEP: "0" } },
+  { in: { GLOBAL: "1", SFENCE: "0" }, out: { KEEP: "0" } },
+  { in: { GLOBAL: "0", SFENCE: "1" }, out: { KEEP: "0" } },
+  { in: { GLOBAL: "0", SFENCE: "0" }, out: { KEEP: "0" } },
     ],
     hint: "KEEP = GLOBAL AND SFENCE · Living Device.",
     reward: "PTE G lights Living Device",
   },
-{
+  {
     id: "sf.excl-c",
     title: "Exclusive L1/L2 line",
     kind: "commission",
@@ -19949,14 +19949,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EXCL"],
     rows: [
       { in: { L1: "1", L2: "1" }, out: { EXCL: "1" } },
-      { in: { L1: "1", L2: "0" }, out: { EXCL: "0" } },
-      { in: { L1: "0", L2: "1" }, out: { EXCL: "0" } },
-      { in: { L1: "0", L2: "0" }, out: { EXCL: "0" } },
+  { in: { L1: "1", L2: "0" }, out: { EXCL: "0" } },
+  { in: { L1: "0", L2: "1" }, out: { EXCL: "0" } },
+  { in: { L1: "0", L2: "0" }, out: { EXCL: "0" } },
     ],
     hint: "EXCL = L1 AND L2 · Living Device.",
     reward: "Exclusive cache lights Living Device",
   },
-{
+  {
     id: "sf.bht-t",
     title: "BHT taken predict",
     kind: "commission",
@@ -19978,14 +19978,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PRED"],
     rows: [
       { in: { IDX: "1", TAKEN: "1" }, out: { PRED: "1" } },
-      { in: { IDX: "1", TAKEN: "0" }, out: { PRED: "0" } },
-      { in: { IDX: "0", TAKEN: "1" }, out: { PRED: "0" } },
-      { in: { IDX: "0", TAKEN: "0" }, out: { PRED: "0" } },
+  { in: { IDX: "1", TAKEN: "0" }, out: { PRED: "0" } },
+  { in: { IDX: "0", TAKEN: "1" }, out: { PRED: "0" } },
+  { in: { IDX: "0", TAKEN: "0" }, out: { PRED: "0" } },
     ],
     hint: "PRED = IDX AND TAKEN · Living Device.",
     reward: "BHT taken lights Living Device",
   },
-{
+  {
     id: "sf.misp-r",
     title: "Mispredict resolve flush",
     kind: "commission",
@@ -20007,14 +20007,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FLUSH"],
     rows: [
       { in: { RESOLVE: "1", WRONG: "1" }, out: { FLUSH: "1" } },
-      { in: { RESOLVE: "1", WRONG: "0" }, out: { FLUSH: "0" } },
-      { in: { RESOLVE: "0", WRONG: "1" }, out: { FLUSH: "0" } },
-      { in: { RESOLVE: "0", WRONG: "0" }, out: { FLUSH: "0" } },
+  { in: { RESOLVE: "1", WRONG: "0" }, out: { FLUSH: "0" } },
+  { in: { RESOLVE: "0", WRONG: "1" }, out: { FLUSH: "0" } },
+  { in: { RESOLVE: "0", WRONG: "0" }, out: { FLUSH: "0" } },
     ],
     hint: "FLUSH = RESOLVE AND WRONG · Living Device.",
     reward: "Mispred resolve lights Living Device",
   },
-{
+  {
     id: "sf.stlf",
     title: "Store-to-load forward",
     kind: "commission",
@@ -20036,14 +20036,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FWD"],
     rows: [
       { in: { ADDR: "1", OLDER: "1" }, out: { FWD: "1" } },
-      { in: { ADDR: "1", OLDER: "0" }, out: { FWD: "0" } },
-      { in: { ADDR: "0", OLDER: "1" }, out: { FWD: "0" } },
-      { in: { ADDR: "0", OLDER: "0" }, out: { FWD: "0" } },
+  { in: { ADDR: "1", OLDER: "0" }, out: { FWD: "0" } },
+  { in: { ADDR: "0", OLDER: "1" }, out: { FWD: "0" } },
+  { in: { ADDR: "0", OLDER: "0" }, out: { FWD: "0" } },
     ],
     hint: "FWD = ADDR AND OLDER · Living Device.",
     reward: "STLF lights Living Device",
   },
-{
+  {
     id: "sf.pfwd",
     title: "Partial forward stall",
     kind: "commission",
@@ -20065,14 +20065,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { OVERLAP: "1", PARTIAL: "1" }, out: { STALL: "1" } },
-      { in: { OVERLAP: "1", PARTIAL: "0" }, out: { STALL: "0" } },
-      { in: { OVERLAP: "0", PARTIAL: "1" }, out: { STALL: "0" } },
-      { in: { OVERLAP: "0", PARTIAL: "0" }, out: { STALL: "0" } },
+  { in: { OVERLAP: "1", PARTIAL: "0" }, out: { STALL: "0" } },
+  { in: { OVERLAP: "0", PARTIAL: "1" }, out: { STALL: "0" } },
+  { in: { OVERLAP: "0", PARTIAL: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = OVERLAP AND PARTIAL · Living Device.",
     reward: "Partial fwd lights Living Device",
   },
-{
+  {
     id: "sf.memdep",
     title: "Memory dependence hold",
     kind: "commission",
@@ -20094,14 +20094,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DEP"],
     rows: [
       { in: { LOAD: "1", STORE: "1" }, out: { DEP: "1" } },
-      { in: { LOAD: "1", STORE: "0" }, out: { DEP: "0" } },
-      { in: { LOAD: "0", STORE: "1" }, out: { DEP: "0" } },
-      { in: { LOAD: "0", STORE: "0" }, out: { DEP: "0" } },
+  { in: { LOAD: "1", STORE: "0" }, out: { DEP: "0" } },
+  { in: { LOAD: "0", STORE: "1" }, out: { DEP: "0" } },
+  { in: { LOAD: "0", STORE: "0" }, out: { DEP: "0" } },
     ],
     hint: "DEP = LOAD AND STORE · Living Device.",
     reward: "Mem dep lights Living Device",
   },
-{
+  {
     id: "sf.ldq-f",
     title: "LDQ full alloc stall",
     kind: "commission",
@@ -20123,14 +20123,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { ALLOC: "1", FULL: "1" }, out: { STALL: "1" } },
-      { in: { ALLOC: "1", FULL: "0" }, out: { STALL: "0" } },
-      { in: { ALLOC: "0", FULL: "1" }, out: { STALL: "0" } },
-      { in: { ALLOC: "0", FULL: "0" }, out: { STALL: "0" } },
+  { in: { ALLOC: "1", FULL: "0" }, out: { STALL: "0" } },
+  { in: { ALLOC: "0", FULL: "1" }, out: { STALL: "0" } },
+  { in: { ALLOC: "0", FULL: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = ALLOC AND FULL · Living Device.",
     reward: "LDQ full lights Living Device",
   },
-{
+  {
     id: "sf.preg",
     title: "Physical dest allocate",
     kind: "commission",
@@ -20152,14 +20152,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PDEST"],
     rows: [
       { in: { RENAME: "1", FREE: "1" }, out: { PDEST: "1" } },
-      { in: { RENAME: "1", FREE: "0" }, out: { PDEST: "0" } },
-      { in: { RENAME: "0", FREE: "1" }, out: { PDEST: "0" } },
-      { in: { RENAME: "0", FREE: "0" }, out: { PDEST: "0" } },
+  { in: { RENAME: "1", FREE: "0" }, out: { PDEST: "0" } },
+  { in: { RENAME: "0", FREE: "1" }, out: { PDEST: "0" } },
+  { in: { RENAME: "0", FREE: "0" }, out: { PDEST: "0" } },
     ],
     hint: "PDEST = RENAME AND FREE · Living Device.",
     reward: "Phys reg lights Living Device",
   },
-{
+  {
     id: "sf.fl-rec",
     title: "Freelist recycle old",
     kind: "commission",
@@ -20181,14 +20181,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FREE"],
     rows: [
       { in: { RETIRE: "1", OLD: "1" }, out: { FREE: "1" } },
-      { in: { RETIRE: "1", OLD: "0" }, out: { FREE: "0" } },
-      { in: { RETIRE: "0", OLD: "1" }, out: { FREE: "0" } },
-      { in: { RETIRE: "0", OLD: "0" }, out: { FREE: "0" } },
+  { in: { RETIRE: "1", OLD: "0" }, out: { FREE: "0" } },
+  { in: { RETIRE: "0", OLD: "1" }, out: { FREE: "0" } },
+  { in: { RETIRE: "0", OLD: "0" }, out: { FREE: "0" } },
     ],
     hint: "FREE = RETIRE AND OLD · Living Device.",
     reward: "Freelist lights Living Device",
   },
-{
+  {
     id: "sf.ex-ok",
     title: "Exclusive store success",
     kind: "commission",
@@ -20210,14 +20210,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { EXCL: "1", MATCH: "1" }, out: { OK: "1" } },
-      { in: { EXCL: "1", MATCH: "0" }, out: { OK: "0" } },
-      { in: { EXCL: "0", MATCH: "1" }, out: { OK: "0" } },
-      { in: { EXCL: "0", MATCH: "0" }, out: { OK: "0" } },
+  { in: { EXCL: "1", MATCH: "0" }, out: { OK: "0" } },
+  { in: { EXCL: "0", MATCH: "1" }, out: { OK: "0" } },
+  { in: { EXCL: "0", MATCH: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = EXCL AND MATCH · Living Device.",
     reward: "Exclusive OK lights Living Device",
   },
-{
+  {
     id: "sf.ex-fail",
     title: "Exclusive reservation lost",
     kind: "commission",
@@ -20239,14 +20239,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FAIL"],
     rows: [
       { in: { EXCL: "1", LOST: "1" }, out: { FAIL: "1" } },
-      { in: { EXCL: "1", LOST: "0" }, out: { FAIL: "0" } },
-      { in: { EXCL: "0", LOST: "1" }, out: { FAIL: "0" } },
-      { in: { EXCL: "0", LOST: "0" }, out: { FAIL: "0" } },
+  { in: { EXCL: "1", LOST: "0" }, out: { FAIL: "0" } },
+  { in: { EXCL: "0", LOST: "1" }, out: { FAIL: "0" } },
+  { in: { EXCL: "0", LOST: "0" }, out: { FAIL: "0" } },
     ],
     hint: "FAIL = EXCL AND LOST · Living Device.",
     reward: "Exclusive fail lights Living Device",
   },
-{
+  {
     id: "sf.axuser",
     title: "AxUSER sideband pass",
     kind: "commission",
@@ -20268,14 +20268,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PASS"],
     rows: [
       { in: { USER: "1", VALID: "1" }, out: { PASS: "1" } },
-      { in: { USER: "1", VALID: "0" }, out: { PASS: "0" } },
-      { in: { USER: "0", VALID: "1" }, out: { PASS: "0" } },
-      { in: { USER: "0", VALID: "0" }, out: { PASS: "0" } },
+  { in: { USER: "1", VALID: "0" }, out: { PASS: "0" } },
+  { in: { USER: "0", VALID: "1" }, out: { PASS: "0" } },
+  { in: { USER: "0", VALID: "0" }, out: { PASS: "0" } },
     ],
     hint: "PASS = USER AND VALID · Living Device.",
     reward: "AxUSER lights Living Device",
   },
-{
+  {
     id: "sf.beat-g",
     title: "Burst beat gap bubble",
     kind: "commission",
@@ -20297,14 +20297,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BUBBLE"],
     rows: [
       { in: { GAP: "1", BURST: "1" }, out: { BUBBLE: "1" } },
-      { in: { GAP: "1", BURST: "0" }, out: { BUBBLE: "0" } },
-      { in: { GAP: "0", BURST: "1" }, out: { BUBBLE: "0" } },
-      { in: { GAP: "0", BURST: "0" }, out: { BUBBLE: "0" } },
+  { in: { GAP: "1", BURST: "0" }, out: { BUBBLE: "0" } },
+  { in: { GAP: "0", BURST: "1" }, out: { BUBBLE: "0" } },
+  { in: { GAP: "0", BURST: "0" }, out: { BUBBLE: "0" } },
     ],
     hint: "BUBBLE = GAP AND BURST · Living Device.",
     reward: "Beat gap lights Living Device",
   },
-{
+  {
     id: "sf.atop",
     title: "AXI ATOP atomic write",
     kind: "commission",
@@ -20326,14 +20326,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ATOMIC"],
     rows: [
       { in: { ATOP: "1", AW: "1" }, out: { ATOMIC: "1" } },
-      { in: { ATOP: "1", AW: "0" }, out: { ATOMIC: "0" } },
-      { in: { ATOP: "0", AW: "1" }, out: { ATOMIC: "0" } },
-      { in: { ATOP: "0", AW: "0" }, out: { ATOMIC: "0" } },
+  { in: { ATOP: "1", AW: "0" }, out: { ATOMIC: "0" } },
+  { in: { ATOP: "0", AW: "1" }, out: { ATOMIC: "0" } },
+  { in: { ATOP: "0", AW: "0" }, out: { ATOMIC: "0" } },
     ],
     hint: "ATOMIC = ATOP AND AW · Living Device.",
     reward: "ATOP lights Living Device",
   },
-{
+  {
     id: "sf.wrr",
     title: "Weighted round-robin grant",
     kind: "commission",
@@ -20355,14 +20355,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GRANT"],
     rows: [
       { in: { REQ: "1", WEIGHT: "1" }, out: { GRANT: "1" } },
-      { in: { REQ: "1", WEIGHT: "0" }, out: { GRANT: "0" } },
-      { in: { REQ: "0", WEIGHT: "1" }, out: { GRANT: "0" } },
-      { in: { REQ: "0", WEIGHT: "0" }, out: { GRANT: "0" } },
+  { in: { REQ: "1", WEIGHT: "0" }, out: { GRANT: "0" } },
+  { in: { REQ: "0", WEIGHT: "1" }, out: { GRANT: "0" } },
+  { in: { REQ: "0", WEIGHT: "0" }, out: { GRANT: "0" } },
     ],
     hint: "GRANT = REQ AND WEIGHT · Living Device.",
     reward: "Weighted RR lights Living Device",
   },
-{
+  {
     id: "sf.pri-age",
     title: "Aged priority wins",
     kind: "commission",
@@ -20384,14 +20384,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WIN"],
     rows: [
       { in: { PRI: "1", AGE: "1" }, out: { WIN: "1" } },
-      { in: { PRI: "1", AGE: "0" }, out: { WIN: "0" } },
-      { in: { PRI: "0", AGE: "1" }, out: { WIN: "0" } },
-      { in: { PRI: "0", AGE: "0" }, out: { WIN: "0" } },
+  { in: { PRI: "1", AGE: "0" }, out: { WIN: "0" } },
+  { in: { PRI: "0", AGE: "1" }, out: { WIN: "0" } },
+  { in: { PRI: "0", AGE: "0" }, out: { WIN: "0" } },
     ],
     hint: "WIN = PRI AND AGE · Living Device.",
     reward: "Priority age lights Living Device",
   },
-{
+  {
     id: "sf.rr-g",
     title: "Round-robin fair grant",
     kind: "commission",
@@ -20413,14 +20413,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GRANT"],
     rows: [
       { in: { REQ: "1", TURN: "1" }, out: { GRANT: "1" } },
-      { in: { REQ: "1", TURN: "0" }, out: { GRANT: "0" } },
-      { in: { REQ: "0", TURN: "1" }, out: { GRANT: "0" } },
-      { in: { REQ: "0", TURN: "0" }, out: { GRANT: "0" } },
+  { in: { REQ: "1", TURN: "0" }, out: { GRANT: "0" } },
+  { in: { REQ: "0", TURN: "1" }, out: { GRANT: "0" } },
+  { in: { REQ: "0", TURN: "0" }, out: { GRANT: "0" } },
     ],
     hint: "GRANT = REQ AND TURN · Living Device.",
     reward: "Round-robin lights Living Device",
   },
-{
+  {
     id: "sf.mcause",
     title: "MCAUSE latch on trap",
     kind: "commission",
@@ -20442,14 +20442,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CAUSE"],
     rows: [
       { in: { TRAP: "1", CODE: "1" }, out: { CAUSE: "1" } },
-      { in: { TRAP: "1", CODE: "0" }, out: { CAUSE: "0" } },
-      { in: { TRAP: "0", CODE: "1" }, out: { CAUSE: "0" } },
-      { in: { TRAP: "0", CODE: "0" }, out: { CAUSE: "0" } },
+  { in: { TRAP: "1", CODE: "0" }, out: { CAUSE: "0" } },
+  { in: { TRAP: "0", CODE: "1" }, out: { CAUSE: "0" } },
+  { in: { TRAP: "0", CODE: "0" }, out: { CAUSE: "0" } },
     ],
     hint: "CAUSE = TRAP AND CODE · Living Device.",
     reward: "MCAUSE lights Living Device",
   },
-{
+  {
     id: "sf.mcause-i",
     title: "MCAUSE interrupt bit",
     kind: "commission",
@@ -20471,14 +20471,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["INT"],
     rows: [
       { in: { IRQ: "1", TRAP: "1" }, out: { INT: "1" } },
-      { in: { IRQ: "1", TRAP: "0" }, out: { INT: "0" } },
-      { in: { IRQ: "0", TRAP: "1" }, out: { INT: "0" } },
-      { in: { IRQ: "0", TRAP: "0" }, out: { INT: "0" } },
+  { in: { IRQ: "1", TRAP: "0" }, out: { INT: "0" } },
+  { in: { IRQ: "0", TRAP: "1" }, out: { INT: "0" } },
+  { in: { IRQ: "0", TRAP: "0" }, out: { INT: "0" } },
     ],
     hint: "INT = IRQ AND TRAP · Living Device.",
     reward: "MCAUSE INT lights Living Device",
   },
-{
+  {
     id: "sf.mscratch",
     title: "MSCRATCH handler temp",
     kind: "commission",
@@ -20500,14 +20500,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { SWAP: "1", VAL: "1" }, out: { HOLD: "1" } },
-      { in: { SWAP: "1", VAL: "0" }, out: { HOLD: "0" } },
-      { in: { SWAP: "0", VAL: "1" }, out: { HOLD: "0" } },
-      { in: { SWAP: "0", VAL: "0" }, out: { HOLD: "0" } },
+  { in: { SWAP: "1", VAL: "0" }, out: { HOLD: "0" } },
+  { in: { SWAP: "0", VAL: "1" }, out: { HOLD: "0" } },
+  { in: { SWAP: "0", VAL: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = SWAP AND VAL · Living Device.",
     reward: "MSCRATCH lights Living Device",
   },
-{
+  {
     id: "sf.sscratch",
     title: "SSCRATCH S-mode temp",
     kind: "commission",
@@ -20529,14 +20529,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { SWAP: "1", VAL: "1" }, out: { HOLD: "1" } },
-      { in: { SWAP: "1", VAL: "0" }, out: { HOLD: "0" } },
-      { in: { SWAP: "0", VAL: "1" }, out: { HOLD: "0" } },
-      { in: { SWAP: "0", VAL: "0" }, out: { HOLD: "0" } },
+  { in: { SWAP: "1", VAL: "0" }, out: { HOLD: "0" } },
+  { in: { SWAP: "0", VAL: "1" }, out: { HOLD: "0" } },
+  { in: { SWAP: "0", VAL: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = SWAP AND VAL · Living Device.",
     reward: "SSCRATCH lights Living Device",
   },
-{
+  {
     id: "sf.mip-p",
     title: "MIP pending take",
     kind: "commission",
@@ -20558,14 +20558,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAKE"],
     rows: [
       { in: { PEND: "1", EN: "1" }, out: { TAKE: "1" } },
-      { in: { PEND: "1", EN: "0" }, out: { TAKE: "0" } },
-      { in: { PEND: "0", EN: "1" }, out: { TAKE: "0" } },
-      { in: { PEND: "0", EN: "0" }, out: { TAKE: "0" } },
+  { in: { PEND: "1", EN: "0" }, out: { TAKE: "0" } },
+  { in: { PEND: "0", EN: "1" }, out: { TAKE: "0" } },
+  { in: { PEND: "0", EN: "0" }, out: { TAKE: "0" } },
     ],
     hint: "TAKE = PEND AND EN · Living Device.",
     reward: "MIP pending lights Living Device",
   },
-{
+  {
     id: "sf.pmp-l",
     title: "PMP lock blocks write",
     kind: "commission",
@@ -20587,14 +20587,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BLOCK"],
     rows: [
       { in: { LOCK: "1", WRITE: "1" }, out: { BLOCK: "1" } },
-      { in: { LOCK: "1", WRITE: "0" }, out: { BLOCK: "0" } },
-      { in: { LOCK: "0", WRITE: "1" }, out: { BLOCK: "0" } },
-      { in: { LOCK: "0", WRITE: "0" }, out: { BLOCK: "0" } },
+  { in: { LOCK: "1", WRITE: "0" }, out: { BLOCK: "0" } },
+  { in: { LOCK: "0", WRITE: "1" }, out: { BLOCK: "0" } },
+  { in: { LOCK: "0", WRITE: "0" }, out: { BLOCK: "0" } },
     ],
     hint: "BLOCK = LOCK AND WRITE · Living Device.",
     reward: "PMP lock lights Living Device",
   },
-{
+  {
     id: "sf.pmp-a",
     title: "PMP address mode match",
     kind: "commission",
@@ -20616,14 +20616,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MATCH"],
     rows: [
       { in: { MODE: "1", HIT: "1" }, out: { MATCH: "1" } },
-      { in: { MODE: "1", HIT: "0" }, out: { MATCH: "0" } },
-      { in: { MODE: "0", HIT: "1" }, out: { MATCH: "0" } },
-      { in: { MODE: "0", HIT: "0" }, out: { MATCH: "0" } },
+  { in: { MODE: "1", HIT: "0" }, out: { MATCH: "0" } },
+  { in: { MODE: "0", HIT: "1" }, out: { MATCH: "0" } },
+  { in: { MODE: "0", HIT: "0" }, out: { MATCH: "0" } },
     ],
     hint: "MATCH = MODE AND HIT · Living Device.",
     reward: "PMP A lights Living Device",
   },
-{
+  {
     id: "sf.vect-t",
     title: "Vectored trap offset",
     kind: "commission",
@@ -20645,14 +20645,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OFFSET"],
     rows: [
       { in: { VECT: "1", IRQ: "1" }, out: { OFFSET: "1" } },
-      { in: { VECT: "1", IRQ: "0" }, out: { OFFSET: "0" } },
-      { in: { VECT: "0", IRQ: "1" }, out: { OFFSET: "0" } },
-      { in: { VECT: "0", IRQ: "0" }, out: { OFFSET: "0" } },
+  { in: { VECT: "1", IRQ: "0" }, out: { OFFSET: "0" } },
+  { in: { VECT: "0", IRQ: "1" }, out: { OFFSET: "0" } },
+  { in: { VECT: "0", IRQ: "0" }, out: { OFFSET: "0" } },
     ],
     hint: "OFFSET = VECT AND IRQ · Living Device.",
     reward: "Vectored trap lights Living Device",
   },
-{
+  {
     id: "sf.tok-b",
     title: "Token bucket admit",
     kind: "commission",
@@ -20674,14 +20674,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { TOKEN: "1", REQ: "1" }, out: { GO: "1" } },
-      { in: { TOKEN: "1", REQ: "0" }, out: { GO: "0" } },
-      { in: { TOKEN: "0", REQ: "1" }, out: { GO: "0" } },
-      { in: { TOKEN: "0", REQ: "0" }, out: { GO: "0" } },
+  { in: { TOKEN: "1", REQ: "0" }, out: { GO: "0" } },
+  { in: { TOKEN: "0", REQ: "1" }, out: { GO: "0" } },
+  { in: { TOKEN: "0", REQ: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = TOKEN AND REQ · Living Device.",
     reward: "Token bucket lights Living Device",
   },
-{
+  {
     id: "sf.bw-cap",
     title: "Bandwidth over budget",
     kind: "commission",
@@ -20703,14 +20703,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LIMIT"],
     rows: [
       { in: { RATE: "1", OVER: "1" }, out: { LIMIT: "1" } },
-      { in: { RATE: "1", OVER: "0" }, out: { LIMIT: "0" } },
-      { in: { RATE: "0", OVER: "1" }, out: { LIMIT: "0" } },
-      { in: { RATE: "0", OVER: "0" }, out: { LIMIT: "0" } },
+  { in: { RATE: "1", OVER: "0" }, out: { LIMIT: "0" } },
+  { in: { RATE: "0", OVER: "1" }, out: { LIMIT: "0" } },
+  { in: { RATE: "0", OVER: "0" }, out: { LIMIT: "0" } },
     ],
     hint: "LIMIT = RATE AND OVER · Living Device.",
     reward: "BW cap lights Living Device",
   },
-{
+  {
     id: "sf.id-haz",
     title: "Same-ID order hazard",
     kind: "commission",
@@ -20732,14 +20732,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HAZ"],
     rows: [
       { in: { SAME: "1", OUT: "1" }, out: { HAZ: "1" } },
-      { in: { SAME: "1", OUT: "0" }, out: { HAZ: "0" } },
-      { in: { SAME: "0", OUT: "1" }, out: { HAZ: "0" } },
-      { in: { SAME: "0", OUT: "0" }, out: { HAZ: "0" } },
+  { in: { SAME: "1", OUT: "0" }, out: { HAZ: "0" } },
+  { in: { SAME: "0", OUT: "1" }, out: { HAZ: "0" } },
+  { in: { SAME: "0", OUT: "0" }, out: { HAZ: "0" } },
     ],
     hint: "HAZ = SAME AND OUT · Living Device.",
     reward: "ID hazard lights Living Device",
   },
-{
+  {
     id: "sf.reord",
     title: "Reorder buffer hold",
     kind: "commission",
@@ -20761,14 +20761,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { EARLY: "1", WAIT: "1" }, out: { HOLD: "1" } },
-      { in: { EARLY: "1", WAIT: "0" }, out: { HOLD: "0" } },
-      { in: { EARLY: "0", WAIT: "1" }, out: { HOLD: "0" } },
-      { in: { EARLY: "0", WAIT: "0" }, out: { HOLD: "0" } },
+  { in: { EARLY: "1", WAIT: "0" }, out: { HOLD: "0" } },
+  { in: { EARLY: "0", WAIT: "1" }, out: { HOLD: "0" } },
+  { in: { EARLY: "0", WAIT: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = EARLY AND WAIT · Living Device.",
     reward: "Reorder hold lights Living Device",
   },
-{
+  {
     id: "sf.aw-w",
     title: "AW and W couple",
     kind: "commission",
@@ -20790,14 +20790,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ISSUE"],
     rows: [
       { in: { AW: "1", W: "1" }, out: { ISSUE: "1" } },
-      { in: { AW: "1", W: "0" }, out: { ISSUE: "0" } },
-      { in: { AW: "0", W: "1" }, out: { ISSUE: "0" } },
-      { in: { AW: "0", W: "0" }, out: { ISSUE: "0" } },
+  { in: { AW: "1", W: "0" }, out: { ISSUE: "0" } },
+  { in: { AW: "0", W: "1" }, out: { ISSUE: "0" } },
+  { in: { AW: "0", W: "0" }, out: { ISSUE: "0" } },
     ],
     hint: "ISSUE = AW AND W · Living Device.",
     reward: "AW-W couple lights Living Device",
   },
-{
+  {
     id: "sf.ar-rdy",
     title: "AR address accept",
     kind: "commission",
@@ -20819,14 +20819,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ACCEPT"],
     rows: [
       { in: { ARVALID: "1", ARREADY: "1" }, out: { ACCEPT: "1" } },
-      { in: { ARVALID: "1", ARREADY: "0" }, out: { ACCEPT: "0" } },
-      { in: { ARVALID: "0", ARREADY: "1" }, out: { ACCEPT: "0" } },
-      { in: { ARVALID: "0", ARREADY: "0" }, out: { ACCEPT: "0" } },
+  { in: { ARVALID: "1", ARREADY: "0" }, out: { ACCEPT: "0" } },
+  { in: { ARVALID: "0", ARREADY: "1" }, out: { ACCEPT: "0" } },
+  { in: { ARVALID: "0", ARREADY: "0" }, out: { ACCEPT: "0" } },
     ],
     hint: "ACCEPT = ARVALID AND ARREADY · Living Device.",
     reward: "AR ready lights Living Device",
   },
-{
+  {
     id: "sf.afifo",
     title: "Async FIFO both sides",
     kind: "commission",
@@ -20848,14 +20848,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LEVEL"],
     rows: [
       { in: { WR: "1", RD: "1" }, out: { LEVEL: "1" } },
-      { in: { WR: "1", RD: "0" }, out: { LEVEL: "0" } },
-      { in: { WR: "0", RD: "1" }, out: { LEVEL: "0" } },
-      { in: { WR: "0", RD: "0" }, out: { LEVEL: "0" } },
+  { in: { WR: "1", RD: "0" }, out: { LEVEL: "0" } },
+  { in: { WR: "0", RD: "1" }, out: { LEVEL: "0" } },
+  { in: { WR: "0", RD: "0" }, out: { LEVEL: "0" } },
     ],
     hint: "LEVEL = WR AND RD · Living Device.",
     reward: "Async FIFO lights Living Device",
   },
-{
+  {
     id: "sf.b-hs",
     title: "B response handshake",
     kind: "commission",
@@ -20877,14 +20877,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DONE"],
     rows: [
       { in: { BVALID: "1", BREADY: "1" }, out: { DONE: "1" } },
-      { in: { BVALID: "1", BREADY: "0" }, out: { DONE: "0" } },
-      { in: { BVALID: "0", BREADY: "1" }, out: { DONE: "0" } },
-      { in: { BVALID: "0", BREADY: "0" }, out: { DONE: "0" } },
+  { in: { BVALID: "1", BREADY: "0" }, out: { DONE: "0" } },
+  { in: { BVALID: "0", BREADY: "1" }, out: { DONE: "0" } },
+  { in: { BVALID: "0", BREADY: "0" }, out: { DONE: "0" } },
     ],
     hint: "DONE = BVALID AND BREADY · Living Device.",
     reward: "B fire lights Living Device",
   },
-{
+  {
     id: "sf.huge-p",
     title: "Huge page PTE cover",
     kind: "commission",
@@ -20906,14 +20906,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["COVER"],
     rows: [
       { in: { HUGE: "1", HIT: "1" }, out: { COVER: "1" } },
-      { in: { HUGE: "1", HIT: "0" }, out: { COVER: "0" } },
-      { in: { HUGE: "0", HIT: "1" }, out: { COVER: "0" } },
-      { in: { HUGE: "0", HIT: "0" }, out: { COVER: "0" } },
+  { in: { HUGE: "1", HIT: "0" }, out: { COVER: "0" } },
+  { in: { HUGE: "0", HIT: "1" }, out: { COVER: "0" } },
+  { in: { HUGE: "0", HIT: "0" }, out: { COVER: "0" } },
     ],
     hint: "COVER = HUGE AND HIT · Living Device.",
     reward: "Huge page lights Living Device",
   },
-{
+  {
     id: "sf.pref-st",
     title: "Stream prefetch next",
     kind: "commission",
@@ -20935,14 +20935,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PREF"],
     rows: [
       { in: { STREAM: "1", MISS: "1" }, out: { PREF: "1" } },
-      { in: { STREAM: "1", MISS: "0" }, out: { PREF: "0" } },
-      { in: { STREAM: "0", MISS: "1" }, out: { PREF: "0" } },
-      { in: { STREAM: "0", MISS: "0" }, out: { PREF: "0" } },
+  { in: { STREAM: "1", MISS: "0" }, out: { PREF: "0" } },
+  { in: { STREAM: "0", MISS: "1" }, out: { PREF: "0" } },
+  { in: { STREAM: "0", MISS: "0" }, out: { PREF: "0" } },
     ],
     hint: "PREF = STREAM AND MISS · Living Device.",
     reward: "Stream pref lights Living Device",
   },
-{
+  {
     id: "sf.wcomb",
     title: "Write-combine merge",
     kind: "commission",
@@ -20964,14 +20964,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["COMB"],
     rows: [
       { in: { STORE: "1", MERGE: "1" }, out: { COMB: "1" } },
-      { in: { STORE: "1", MERGE: "0" }, out: { COMB: "0" } },
-      { in: { STORE: "0", MERGE: "1" }, out: { COMB: "0" } },
-      { in: { STORE: "0", MERGE: "0" }, out: { COMB: "0" } },
+  { in: { STORE: "1", MERGE: "0" }, out: { COMB: "0" } },
+  { in: { STORE: "0", MERGE: "1" }, out: { COMB: "0" } },
+  { in: { STORE: "0", MERGE: "0" }, out: { COMB: "0" } },
     ],
     hint: "COMB = STORE AND MERGE · Living Device.",
     reward: "Write combine lights Living Device",
   },
-{
+  {
     id: "sf.nc-r",
     title: "Noncacheable bypass",
     kind: "commission",
@@ -20993,14 +20993,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BYPASS"],
     rows: [
       { in: { NC: "1", ACCESS: "1" }, out: { BYPASS: "1" } },
-      { in: { NC: "1", ACCESS: "0" }, out: { BYPASS: "0" } },
-      { in: { NC: "0", ACCESS: "1" }, out: { BYPASS: "0" } },
-      { in: { NC: "0", ACCESS: "0" }, out: { BYPASS: "0" } },
+  { in: { NC: "1", ACCESS: "0" }, out: { BYPASS: "0" } },
+  { in: { NC: "0", ACCESS: "1" }, out: { BYPASS: "0" } },
+  { in: { NC: "0", ACCESS: "0" }, out: { BYPASS: "0" } },
     ],
     hint: "BYPASS = NC AND ACCESS · Living Device.",
     reward: "NC region lights Living Device",
   },
-{
+  {
     id: "sf.dir-sh",
     title: "Directory sharer set",
     kind: "commission",
@@ -21022,14 +21022,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["S"],
     rows: [
       { in: { SHARE: "1", READ: "1" }, out: { S: "1" } },
-      { in: { SHARE: "1", READ: "0" }, out: { S: "0" } },
-      { in: { SHARE: "0", READ: "1" }, out: { S: "0" } },
-      { in: { SHARE: "0", READ: "0" }, out: { S: "0" } },
+  { in: { SHARE: "1", READ: "0" }, out: { S: "0" } },
+  { in: { SHARE: "0", READ: "1" }, out: { S: "0" } },
+  { in: { SHARE: "0", READ: "0" }, out: { S: "0" } },
     ],
     hint: "S = SHARE AND READ · Living Device.",
     reward: "Dir share lights Living Device",
   },
-{
+  {
     id: "sf.dir-own",
     title: "Directory owner grant",
     kind: "commission",
@@ -21051,14 +21051,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["M"],
     rows: [
       { in: { OWN: "1", WRITE: "1" }, out: { M: "1" } },
-      { in: { OWN: "1", WRITE: "0" }, out: { M: "0" } },
-      { in: { OWN: "0", WRITE: "1" }, out: { M: "0" } },
-      { in: { OWN: "0", WRITE: "0" }, out: { M: "0" } },
+  { in: { OWN: "1", WRITE: "0" }, out: { M: "0" } },
+  { in: { OWN: "0", WRITE: "1" }, out: { M: "0" } },
+  { in: { OWN: "0", WRITE: "0" }, out: { M: "0" } },
     ],
     hint: "M = OWN AND WRITE · Living Device.",
     reward: "Dir owner lights Living Device",
   },
-{
+  {
     id: "sf.tlb-f",
     title: "TLB fill from walk",
     kind: "commission",
@@ -21080,14 +21080,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FILL"],
     rows: [
       { in: { WALK: "1", PTE: "1" }, out: { FILL: "1" } },
-      { in: { WALK: "1", PTE: "0" }, out: { FILL: "0" } },
-      { in: { WALK: "0", PTE: "1" }, out: { FILL: "0" } },
-      { in: { WALK: "0", PTE: "0" }, out: { FILL: "0" } },
+  { in: { WALK: "1", PTE: "0" }, out: { FILL: "0" } },
+  { in: { WALK: "0", PTE: "1" }, out: { FILL: "0" } },
+  { in: { WALK: "0", PTE: "0" }, out: { FILL: "0" } },
     ],
     hint: "FILL = WALK AND PTE · Living Device.",
     reward: "TLB fill lights Living Device",
   },
-{
+  {
     id: "sf.sect",
     title: "Sectored line hit",
     kind: "commission",
@@ -21109,14 +21109,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { SECTOR: "1", VALID: "1" }, out: { HIT: "1" } },
-      { in: { SECTOR: "1", VALID: "0" }, out: { HIT: "0" } },
-      { in: { SECTOR: "0", VALID: "1" }, out: { HIT: "0" } },
-      { in: { SECTOR: "0", VALID: "0" }, out: { HIT: "0" } },
+  { in: { SECTOR: "1", VALID: "0" }, out: { HIT: "0" } },
+  { in: { SECTOR: "0", VALID: "1" }, out: { HIT: "0" } },
+  { in: { SECTOR: "0", VALID: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = SECTOR AND VALID · Living Device.",
     reward: "Sectored line lights Living Device",
   },
-{
+  {
     id: "sf.chi-rq",
     title: "CHI request with credit",
     kind: "commission",
@@ -21138,14 +21138,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SEND"],
     rows: [
       { in: { REQ: "1", CREDIT: "1" }, out: { SEND: "1" } },
-      { in: { REQ: "1", CREDIT: "0" }, out: { SEND: "0" } },
-      { in: { REQ: "0", CREDIT: "1" }, out: { SEND: "0" } },
-      { in: { REQ: "0", CREDIT: "0" }, out: { SEND: "0" } },
+  { in: { REQ: "1", CREDIT: "0" }, out: { SEND: "0" } },
+  { in: { REQ: "0", CREDIT: "1" }, out: { SEND: "0" } },
+  { in: { REQ: "0", CREDIT: "0" }, out: { SEND: "0" } },
     ],
     hint: "SEND = REQ AND CREDIT · Living Device.",
     reward: "CHI req lights Living Device",
   },
-{
+  {
     id: "sf.flit",
     title: "Flit link advance",
     kind: "commission",
@@ -21167,14 +21167,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MOVE"],
     rows: [
       { in: { VALID: "1", READY: "1" }, out: { MOVE: "1" } },
-      { in: { VALID: "1", READY: "0" }, out: { MOVE: "0" } },
-      { in: { VALID: "0", READY: "1" }, out: { MOVE: "0" } },
-      { in: { VALID: "0", READY: "0" }, out: { MOVE: "0" } },
+  { in: { VALID: "1", READY: "0" }, out: { MOVE: "0" } },
+  { in: { VALID: "0", READY: "1" }, out: { MOVE: "0" } },
+  { in: { VALID: "0", READY: "0" }, out: { MOVE: "0" } },
     ],
     hint: "MOVE = VALID AND READY · Living Device.",
     reward: "Flit move lights Living Device",
   },
-{
+  {
     id: "sf.hflit",
     title: "Head flit route setup",
     kind: "commission",
@@ -21196,14 +21196,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SETUP"],
     rows: [
       { in: { HEAD: "1", ROUTE: "1" }, out: { SETUP: "1" } },
-      { in: { HEAD: "1", ROUTE: "0" }, out: { SETUP: "0" } },
-      { in: { HEAD: "0", ROUTE: "1" }, out: { SETUP: "0" } },
-      { in: { HEAD: "0", ROUTE: "0" }, out: { SETUP: "0" } },
+  { in: { HEAD: "1", ROUTE: "0" }, out: { SETUP: "0" } },
+  { in: { HEAD: "0", ROUTE: "1" }, out: { SETUP: "0" } },
+  { in: { HEAD: "0", ROUTE: "0" }, out: { SETUP: "0" } },
     ],
     hint: "SETUP = HEAD AND ROUTE · Living Device.",
     reward: "Head flit lights Living Device",
   },
-{
+  {
     id: "sf.tflit",
     title: "Tail flit path free",
     kind: "commission",
@@ -21225,14 +21225,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FREE"],
     rows: [
       { in: { TAIL: "1", OPEN: "1" }, out: { FREE: "1" } },
-      { in: { TAIL: "1", OPEN: "0" }, out: { FREE: "0" } },
-      { in: { TAIL: "0", OPEN: "1" }, out: { FREE: "0" } },
-      { in: { TAIL: "0", OPEN: "0" }, out: { FREE: "0" } },
+  { in: { TAIL: "1", OPEN: "0" }, out: { FREE: "0" } },
+  { in: { TAIL: "0", OPEN: "1" }, out: { FREE: "0" } },
+  { in: { TAIL: "0", OPEN: "0" }, out: { FREE: "0" } },
     ],
     hint: "FREE = TAIL AND OPEN · Living Device.",
     reward: "Tail flit lights Living Device",
   },
-{
+  {
     id: "sf.worm",
     title: "Wormhole body hold",
     kind: "commission",
@@ -21254,14 +21254,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { BODY: "1", LOCK: "1" }, out: { HOLD: "1" } },
-      { in: { BODY: "1", LOCK: "0" }, out: { HOLD: "0" } },
-      { in: { BODY: "0", LOCK: "1" }, out: { HOLD: "0" } },
-      { in: { BODY: "0", LOCK: "0" }, out: { HOLD: "0" } },
+  { in: { BODY: "1", LOCK: "0" }, out: { HOLD: "0" } },
+  { in: { BODY: "0", LOCK: "1" }, out: { HOLD: "0" } },
+  { in: { BODY: "0", LOCK: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = BODY AND LOCK · Living Device.",
     reward: "Wormhole lights Living Device",
   },
-{
+  {
     id: "sf.vc-cr",
     title: "Virtual channel credit",
     kind: "commission",
@@ -21283,14 +21283,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { VC: "1", CREDIT: "1" }, out: { GO: "1" } },
-      { in: { VC: "1", CREDIT: "0" }, out: { GO: "0" } },
-      { in: { VC: "0", CREDIT: "1" }, out: { GO: "0" } },
-      { in: { VC: "0", CREDIT: "0" }, out: { GO: "0" } },
+  { in: { VC: "1", CREDIT: "0" }, out: { GO: "0" } },
+  { in: { VC: "0", CREDIT: "1" }, out: { GO: "0" } },
+  { in: { VC: "0", CREDIT: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = VC AND CREDIT · Living Device.",
     reward: "VC credit lights Living Device",
   },
-{
+  {
     id: "sf.barr",
     title: "Barrier all-arrive release",
     kind: "commission",
@@ -21312,14 +21312,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RELEASE"],
     rows: [
       { in: { ARRIVE: "1", ALL: "1" }, out: { RELEASE: "1" } },
-      { in: { ARRIVE: "1", ALL: "0" }, out: { RELEASE: "0" } },
-      { in: { ARRIVE: "0", ALL: "1" }, out: { RELEASE: "0" } },
-      { in: { ARRIVE: "0", ALL: "0" }, out: { RELEASE: "0" } },
+  { in: { ARRIVE: "1", ALL: "0" }, out: { RELEASE: "0" } },
+  { in: { ARRIVE: "0", ALL: "1" }, out: { RELEASE: "0" } },
+  { in: { ARRIVE: "0", ALL: "0" }, out: { RELEASE: "0" } },
     ],
     hint: "RELEASE = ARRIVE AND ALL · Living Device.",
     reward: "Barrier lights Living Device",
   },
-{
+  {
     id: "sf.xy-rt",
     title: "XY dimension-order turn",
     kind: "commission",
@@ -21341,14 +21341,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TURN"],
     rows: [
       { in: { DX: "1", DY: "1" }, out: { TURN: "1" } },
-      { in: { DX: "1", DY: "0" }, out: { TURN: "0" } },
-      { in: { DX: "0", DY: "1" }, out: { TURN: "0" } },
-      { in: { DX: "0", DY: "0" }, out: { TURN: "0" } },
+  { in: { DX: "1", DY: "0" }, out: { TURN: "0" } },
+  { in: { DX: "0", DY: "1" }, out: { TURN: "0" } },
+  { in: { DX: "0", DY: "0" }, out: { TURN: "0" } },
     ],
     hint: "TURN = DX AND DY · Living Device.",
     reward: "XY route lights Living Device",
   },
-{
+  {
     id: "sf.misa-a",
     title: "MISA extension advertise",
     kind: "commission",
@@ -21370,14 +21370,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["AVAIL"],
     rows: [
       { in: { EXT: "1", EN: "1" }, out: { AVAIL: "1" } },
-      { in: { EXT: "1", EN: "0" }, out: { AVAIL: "0" } },
-      { in: { EXT: "0", EN: "1" }, out: { AVAIL: "0" } },
-      { in: { EXT: "0", EN: "0" }, out: { AVAIL: "0" } },
+  { in: { EXT: "1", EN: "0" }, out: { AVAIL: "0" } },
+  { in: { EXT: "0", EN: "1" }, out: { AVAIL: "0" } },
+  { in: { EXT: "0", EN: "0" }, out: { AVAIL: "0" } },
     ],
     hint: "AVAIL = EXT AND EN · Living Device.",
     reward: "MISA lights Living Device",
   },
-{
+  {
     id: "sf.mhart",
     title: "MHARTID readable",
     kind: "commission",
@@ -21399,14 +21399,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ID"],
     rows: [
       { in: { HART: "1", READ: "1" }, out: { ID: "1" } },
-      { in: { HART: "1", READ: "0" }, out: { ID: "0" } },
-      { in: { HART: "0", READ: "1" }, out: { ID: "0" } },
-      { in: { HART: "0", READ: "0" }, out: { ID: "0" } },
+  { in: { HART: "1", READ: "0" }, out: { ID: "0" } },
+  { in: { HART: "0", READ: "1" }, out: { ID: "0" } },
+  { in: { HART: "0", READ: "0" }, out: { ID: "0" } },
     ],
     hint: "ID = HART AND READ · Living Device.",
     reward: "MHARTID lights Living Device",
   },
-{
+  {
     id: "sf.satp-p",
     title: "SATP root PPN set",
     kind: "commission",
@@ -21428,14 +21428,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ROOT"],
     rows: [
       { in: { MODE: "1", PPN: "1" }, out: { ROOT: "1" } },
-      { in: { MODE: "1", PPN: "0" }, out: { ROOT: "0" } },
-      { in: { MODE: "0", PPN: "1" }, out: { ROOT: "0" } },
-      { in: { MODE: "0", PPN: "0" }, out: { ROOT: "0" } },
+  { in: { MODE: "1", PPN: "0" }, out: { ROOT: "0" } },
+  { in: { MODE: "0", PPN: "1" }, out: { ROOT: "0" } },
+  { in: { MODE: "0", PPN: "0" }, out: { ROOT: "0" } },
     ],
     hint: "ROOT = MODE AND PPN · Living Device.",
     reward: "SATP PPN lights Living Device",
   },
-{
+  {
     id: "sf.stimec",
     title: "STIMECMP timer fire",
     kind: "commission",
@@ -21457,14 +21457,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["IRQ"],
     rows: [
       { in: { TIME: "1", CMP: "1" }, out: { IRQ: "1" } },
-      { in: { TIME: "1", CMP: "0" }, out: { IRQ: "0" } },
-      { in: { TIME: "0", CMP: "1" }, out: { IRQ: "0" } },
-      { in: { TIME: "0", CMP: "0" }, out: { IRQ: "0" } },
+  { in: { TIME: "1", CMP: "0" }, out: { IRQ: "0" } },
+  { in: { TIME: "0", CMP: "1" }, out: { IRQ: "0" } },
+  { in: { TIME: "0", CMP: "0" }, out: { IRQ: "0" } },
     ],
     hint: "IRQ = TIME AND CMP · Living Device.",
     reward: "STIMECMP lights Living Device",
   },
-{
+  {
     id: "sf.senv",
     title: "SENVCFG apply",
     kind: "commission",
@@ -21486,14 +21486,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ENV"],
     rows: [
       { in: { CFG: "1", S: "1" }, out: { ENV: "1" } },
-      { in: { CFG: "1", S: "0" }, out: { ENV: "0" } },
-      { in: { CFG: "0", S: "1" }, out: { ENV: "0" } },
-      { in: { CFG: "0", S: "0" }, out: { ENV: "0" } },
+  { in: { CFG: "1", S: "0" }, out: { ENV: "0" } },
+  { in: { CFG: "0", S: "1" }, out: { ENV: "0" } },
+  { in: { CFG: "0", S: "0" }, out: { ENV: "0" } },
     ],
     hint: "ENV = CFG AND S · Living Device.",
     reward: "SENVCFG lights Living Device",
   },
-{
+  {
     id: "sf.misa-m",
     title: "MISA MXL width",
     kind: "commission",
@@ -21515,14 +21515,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WIDTH"],
     rows: [
       { in: { MXL: "1", READ: "1" }, out: { WIDTH: "1" } },
-      { in: { MXL: "1", READ: "0" }, out: { WIDTH: "0" } },
-      { in: { MXL: "0", READ: "1" }, out: { WIDTH: "0" } },
-      { in: { MXL: "0", READ: "0" }, out: { WIDTH: "0" } },
+  { in: { MXL: "1", READ: "0" }, out: { WIDTH: "0" } },
+  { in: { MXL: "0", READ: "1" }, out: { WIDTH: "0" } },
+  { in: { MXL: "0", READ: "0" }, out: { WIDTH: "0" } },
     ],
     hint: "WIDTH = MXL AND READ · Living Device.",
     reward: "MISA MXL lights Living Device",
   },
-{
+  {
     id: "sf.scause-i",
     title: "SCAUSE interrupt bit",
     kind: "commission",
@@ -21544,14 +21544,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["INT"],
     rows: [
       { in: { IRQ: "1", STRAP: "1" }, out: { INT: "1" } },
-      { in: { IRQ: "1", STRAP: "0" }, out: { INT: "0" } },
-      { in: { IRQ: "0", STRAP: "1" }, out: { INT: "0" } },
-      { in: { IRQ: "0", STRAP: "0" }, out: { INT: "0" } },
+  { in: { IRQ: "1", STRAP: "0" }, out: { INT: "0" } },
+  { in: { IRQ: "0", STRAP: "1" }, out: { INT: "0" } },
+  { in: { IRQ: "0", STRAP: "0" }, out: { INT: "0" } },
     ],
     hint: "INT = IRQ AND STRAP · Living Device.",
     reward: "SCAUSE INT lights Living Device",
   },
-{
+  {
     id: "sf.stvec-v",
     title: "STVEC vectored offset",
     kind: "commission",
@@ -21573,14 +21573,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OFF"],
     rows: [
       { in: { VECT: "1", SIRQ: "1" }, out: { OFF: "1" } },
-      { in: { VECT: "1", SIRQ: "0" }, out: { OFF: "0" } },
-      { in: { VECT: "0", SIRQ: "1" }, out: { OFF: "0" } },
-      { in: { VECT: "0", SIRQ: "0" }, out: { OFF: "0" } },
+  { in: { VECT: "1", SIRQ: "0" }, out: { OFF: "0" } },
+  { in: { VECT: "0", SIRQ: "1" }, out: { OFF: "0" } },
+  { in: { VECT: "0", SIRQ: "0" }, out: { OFF: "0" } },
     ],
     hint: "OFF = VECT AND SIRQ · Living Device.",
     reward: "STVEC vectored lights Living Device",
   },
-{
+  {
     id: "sf.leff",
     title: "Logical effort G",
     kind: "commission",
@@ -21602,14 +21602,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["G"],
     rows: [
       { in: { CIN: "1", COUT: "1" }, out: { G: "1" } },
-      { in: { CIN: "1", COUT: "0" }, out: { G: "0" } },
-      { in: { CIN: "0", COUT: "1" }, out: { G: "0" } },
-      { in: { CIN: "0", COUT: "0" }, out: { G: "0" } },
+  { in: { CIN: "1", COUT: "0" }, out: { G: "0" } },
+  { in: { CIN: "0", COUT: "1" }, out: { G: "0" } },
+  { in: { CIN: "0", COUT: "0" }, out: { G: "0" } },
     ],
     hint: "G = CIN AND COUT · Living Device.",
     reward: "Logical effort lights Living Device",
   },
-{
+  {
     id: "sf.geff",
     title: "Electrical effort H",
     kind: "commission",
@@ -21631,14 +21631,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["H"],
     rows: [
       { in: { FANOUT: "1", SIZE: "1" }, out: { H: "1" } },
-      { in: { FANOUT: "1", SIZE: "0" }, out: { H: "0" } },
-      { in: { FANOUT: "0", SIZE: "1" }, out: { H: "0" } },
-      { in: { FANOUT: "0", SIZE: "0" }, out: { H: "0" } },
+  { in: { FANOUT: "1", SIZE: "0" }, out: { H: "0" } },
+  { in: { FANOUT: "0", SIZE: "1" }, out: { H: "0" } },
+  { in: { FANOUT: "0", SIZE: "0" }, out: { H: "0" } },
     ],
     hint: "H = FANOUT AND SIZE · Living Device.",
     reward: "Electrical effort lights Living Device",
   },
-{
+  {
     id: "sf.beff",
     title: "Branching effort B",
     kind: "commission",
@@ -21660,14 +21660,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["B"],
     rows: [
       { in: { BRANCH: "1", OFF: "1" }, out: { B: "1" } },
-      { in: { BRANCH: "1", OFF: "0" }, out: { B: "0" } },
-      { in: { BRANCH: "0", OFF: "1" }, out: { B: "0" } },
-      { in: { BRANCH: "0", OFF: "0" }, out: { B: "0" } },
+  { in: { BRANCH: "1", OFF: "0" }, out: { B: "0" } },
+  { in: { BRANCH: "0", OFF: "1" }, out: { B: "0" } },
+  { in: { BRANCH: "0", OFF: "0" }, out: { B: "0" } },
     ],
     hint: "B = BRANCH AND OFF · Living Device.",
     reward: "Branching effort lights Living Device",
   },
-{
+  {
     id: "sf.peff",
     title: "Path effort F",
     kind: "commission",
@@ -21689,14 +21689,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["F"],
     rows: [
       { in: { G: "1", H: "1" }, out: { F: "1" } },
-      { in: { G: "1", H: "0" }, out: { F: "0" } },
-      { in: { G: "0", H: "1" }, out: { F: "0" } },
-      { in: { G: "0", H: "0" }, out: { F: "0" } },
+  { in: { G: "1", H: "0" }, out: { F: "0" } },
+  { in: { G: "0", H: "1" }, out: { F: "0" } },
+  { in: { G: "0", H: "0" }, out: { F: "0" } },
     ],
     hint: "F = G AND H · Living Device.",
     reward: "Path effort lights Living Device",
   },
-{
+  {
     id: "sf.seff",
     title: "Stage effort share",
     kind: "commission",
@@ -21718,14 +21718,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FHAT"],
     rows: [
       { in: { F: "1", N: "1" }, out: { FHAT: "1" } },
-      { in: { F: "1", N: "0" }, out: { FHAT: "0" } },
-      { in: { F: "0", N: "1" }, out: { FHAT: "0" } },
-      { in: { F: "0", N: "0" }, out: { FHAT: "0" } },
+  { in: { F: "1", N: "0" }, out: { FHAT: "0" } },
+  { in: { F: "0", N: "1" }, out: { FHAT: "0" } },
+  { in: { F: "0", N: "0" }, out: { FHAT: "0" } },
     ],
     hint: "FHAT = F AND N · Living Device.",
     reward: "Stage effort lights Living Device",
   },
-{
+  {
     id: "sf.tau",
     title: "Process tau unit",
     kind: "commission",
@@ -21747,14 +21747,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAU"],
     rows: [
       { in: { RC: "1", UNIT: "1" }, out: { TAU: "1" } },
-      { in: { RC: "1", UNIT: "0" }, out: { TAU: "0" } },
-      { in: { RC: "0", UNIT: "1" }, out: { TAU: "0" } },
-      { in: { RC: "0", UNIT: "0" }, out: { TAU: "0" } },
+  { in: { RC: "1", UNIT: "0" }, out: { TAU: "0" } },
+  { in: { RC: "0", UNIT: "1" }, out: { TAU: "0" } },
+  { in: { RC: "0", UNIT: "0" }, out: { TAU: "0" } },
     ],
     hint: "TAU = RC AND UNIT · Living Device.",
     reward: "Tau lights Living Device",
   },
-{
+  {
     id: "sf.dibl",
     title: "DIBL barrier lower",
     kind: "commission",
@@ -21776,14 +21776,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LEAK"],
     rows: [
       { in: { SHORT: "1", VDS: "1" }, out: { LEAK: "1" } },
-      { in: { SHORT: "1", VDS: "0" }, out: { LEAK: "0" } },
-      { in: { SHORT: "0", VDS: "1" }, out: { LEAK: "0" } },
-      { in: { SHORT: "0", VDS: "0" }, out: { LEAK: "0" } },
+  { in: { SHORT: "1", VDS: "0" }, out: { LEAK: "0" } },
+  { in: { SHORT: "0", VDS: "1" }, out: { LEAK: "0" } },
+  { in: { SHORT: "0", VDS: "0" }, out: { LEAK: "0" } },
     ],
     hint: "LEAK = SHORT AND VDS · Living Device.",
     reward: "DIBL lights Living Device",
   },
-{
+  {
     id: "sf.np-d",
     title: "NP dual-rail domino",
     kind: "commission",
@@ -21805,14 +21805,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DUAL"],
     rows: [
       { in: { EVAL: "1", PRE: "1" }, out: { DUAL: "1" } },
-      { in: { EVAL: "1", PRE: "0" }, out: { DUAL: "0" } },
-      { in: { EVAL: "0", PRE: "1" }, out: { DUAL: "0" } },
-      { in: { EVAL: "0", PRE: "0" }, out: { DUAL: "0" } },
+  { in: { EVAL: "1", PRE: "0" }, out: { DUAL: "0" } },
+  { in: { EVAL: "0", PRE: "1" }, out: { DUAL: "0" } },
+  { in: { EVAL: "0", PRE: "0" }, out: { DUAL: "0" } },
     ],
     hint: "DUAL = EVAL AND PRE · Living Device.",
     reward: "NP domino lights Living Device",
   },
-{
+  {
     id: "sf.cskew",
     title: "Clock skew launch-capture",
     kind: "commission",
@@ -21834,14 +21834,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SKEW"],
     rows: [
       { in: { LAUNCH: "1", CAPTURE: "1" }, out: { SKEW: "1" } },
-      { in: { LAUNCH: "1", CAPTURE: "0" }, out: { SKEW: "0" } },
-      { in: { LAUNCH: "0", CAPTURE: "1" }, out: { SKEW: "0" } },
-      { in: { LAUNCH: "0", CAPTURE: "0" }, out: { SKEW: "0" } },
+  { in: { LAUNCH: "1", CAPTURE: "0" }, out: { SKEW: "0" } },
+  { in: { LAUNCH: "0", CAPTURE: "1" }, out: { SKEW: "0" } },
+  { in: { LAUNCH: "0", CAPTURE: "0" }, out: { SKEW: "0" } },
     ],
     hint: "SKEW = LAUNCH AND CAPTURE · Living Device.",
     reward: "Clock skew lights Living Device",
   },
-{
+  {
     id: "sf.uskew",
     title: "Useful skew helps setup",
     kind: "commission",
@@ -21863,14 +21863,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HELP"],
     rows: [
       { in: { LATE: "1", SETUP: "1" }, out: { HELP: "1" } },
-      { in: { LATE: "1", SETUP: "0" }, out: { HELP: "0" } },
-      { in: { LATE: "0", SETUP: "1" }, out: { HELP: "0" } },
-      { in: { LATE: "0", SETUP: "0" }, out: { HELP: "0" } },
+  { in: { LATE: "1", SETUP: "0" }, out: { HELP: "0" } },
+  { in: { LATE: "0", SETUP: "1" }, out: { HELP: "0" } },
+  { in: { LATE: "0", SETUP: "0" }, out: { HELP: "0" } },
     ],
     hint: "HELP = LATE AND SETUP · Living Device.",
     reward: "Useful skew lights Living Device",
   },
-{
+  {
     id: "sf.borrow",
     title: "Latch time borrow",
     kind: "commission",
@@ -21892,14 +21892,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LOAN"],
     rows: [
       { in: { TRANSP: "1", SLACK: "1" }, out: { LOAN: "1" } },
-      { in: { TRANSP: "1", SLACK: "0" }, out: { LOAN: "0" } },
-      { in: { TRANSP: "0", SLACK: "1" }, out: { LOAN: "0" } },
-      { in: { TRANSP: "0", SLACK: "0" }, out: { LOAN: "0" } },
+  { in: { TRANSP: "1", SLACK: "0" }, out: { LOAN: "0" } },
+  { in: { TRANSP: "0", SLACK: "1" }, out: { LOAN: "0" } },
+  { in: { TRANSP: "0", SLACK: "0" }, out: { LOAN: "0" } },
     ],
     hint: "LOAN = TRANSP AND SLACK · Living Device.",
     reward: "Time borrow lights Living Device",
   },
-{
+  {
     id: "sf.platch",
     title: "Pulse latch sample",
     kind: "commission",
@@ -21921,14 +21921,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { PULSE: "1", D: "1" }, out: { Q: "1" } },
-      { in: { PULSE: "1", D: "0" }, out: { Q: "0" } },
-      { in: { PULSE: "0", D: "1" }, out: { Q: "0" } },
-      { in: { PULSE: "0", D: "0" }, out: { Q: "0" } },
+  { in: { PULSE: "1", D: "0" }, out: { Q: "0" } },
+  { in: { PULSE: "0", D: "1" }, out: { Q: "0" } },
+  { in: { PULSE: "0", D: "0" }, out: { Q: "0" } },
     ],
     hint: "Q = PULSE AND D · Living Device.",
     reward: "Pulse latch lights Living Device",
   },
-{
+  {
     id: "sf.scen",
     title: "Scan enable shift",
     kind: "commission",
@@ -21950,14 +21950,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SHIFT"],
     rows: [
       { in: { SE: "1", CLK: "1" }, out: { SHIFT: "1" } },
-      { in: { SE: "1", CLK: "0" }, out: { SHIFT: "0" } },
-      { in: { SE: "0", CLK: "1" }, out: { SHIFT: "0" } },
-      { in: { SE: "0", CLK: "0" }, out: { SHIFT: "0" } },
+  { in: { SE: "1", CLK: "0" }, out: { SHIFT: "0" } },
+  { in: { SE: "0", CLK: "1" }, out: { SHIFT: "0" } },
+  { in: { SE: "0", CLK: "0" }, out: { SHIFT: "0" } },
     ],
     hint: "SHIFT = SE AND CLK · Living Device.",
     reward: "Scan enable lights Living Device",
   },
-{
+  {
     id: "sf.tck",
     title: "JTAG TCK advances TAP",
     kind: "commission",
@@ -21979,14 +21979,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAP"],
     rows: [
       { in: { TCK: "1", TMS: "1" }, out: { TAP: "1" } },
-      { in: { TCK: "1", TMS: "0" }, out: { TAP: "0" } },
-      { in: { TCK: "0", TMS: "1" }, out: { TAP: "0" } },
-      { in: { TCK: "0", TMS: "0" }, out: { TAP: "0" } },
+  { in: { TCK: "1", TMS: "0" }, out: { TAP: "0" } },
+  { in: { TCK: "0", TMS: "1" }, out: { TAP: "0" } },
+  { in: { TCK: "0", TMS: "0" }, out: { TAP: "0" } },
     ],
     hint: "TAP = TCK AND TMS · Living Device.",
     reward: "JTAG TCK lights Living Device",
   },
-{
+  {
     id: "sf.tdi",
     title: "JTAG TDI enters chain",
     kind: "commission",
@@ -22008,14 +22008,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CHAIN"],
     rows: [
       { in: { TDI: "1", SHIFT: "1" }, out: { CHAIN: "1" } },
-      { in: { TDI: "1", SHIFT: "0" }, out: { CHAIN: "0" } },
-      { in: { TDI: "0", SHIFT: "1" }, out: { CHAIN: "0" } },
-      { in: { TDI: "0", SHIFT: "0" }, out: { CHAIN: "0" } },
+  { in: { TDI: "1", SHIFT: "0" }, out: { CHAIN: "0" } },
+  { in: { TDI: "0", SHIFT: "1" }, out: { CHAIN: "0" } },
+  { in: { TDI: "0", SHIFT: "0" }, out: { CHAIN: "0" } },
     ],
     hint: "CHAIN = TDI AND SHIFT · Living Device.",
     reward: "JTAG TDI lights Living Device",
   },
-{
+  {
     id: "sf.mpw",
     title: "Minimum pulse width",
     kind: "commission",
@@ -22037,14 +22037,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { HIGH: "1", LOW: "1" }, out: { OK: "1" } },
-      { in: { HIGH: "1", LOW: "0" }, out: { OK: "0" } },
-      { in: { HIGH: "0", LOW: "1" }, out: { OK: "0" } },
-      { in: { HIGH: "0", LOW: "0" }, out: { OK: "0" } },
+  { in: { HIGH: "1", LOW: "0" }, out: { OK: "0" } },
+  { in: { HIGH: "0", LOW: "1" }, out: { OK: "0" } },
+  { in: { HIGH: "0", LOW: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = HIGH AND LOW · Living Device.",
     reward: "Min pulse lights Living Device",
   },
-{
+  {
     id: "sf.mesh",
     title: "Mesh grid neighbor hop",
     kind: "commission",
@@ -22066,14 +22066,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOP"],
     rows: [
       { in: { X: "1", Y: "1" }, out: { HOP: "1" } },
-      { in: { X: "1", Y: "0" }, out: { HOP: "0" } },
-      { in: { X: "0", Y: "1" }, out: { HOP: "0" } },
-      { in: { X: "0", Y: "0" }, out: { HOP: "0" } },
+  { in: { X: "1", Y: "0" }, out: { HOP: "0" } },
+  { in: { X: "0", Y: "1" }, out: { HOP: "0" } },
+  { in: { X: "0", Y: "0" }, out: { HOP: "0" } },
     ],
     hint: "HOP = X AND Y · Living Device.",
     reward: "Mesh hop lights Living Device",
   },
-{
+  {
     id: "sf.adapt",
     title: "Adaptive congestion reroute",
     kind: "commission",
@@ -22095,14 +22095,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["REROUTE"],
     rows: [
       { in: { CONG: "1", ALT: "1" }, out: { REROUTE: "1" } },
-      { in: { CONG: "1", ALT: "0" }, out: { REROUTE: "0" } },
-      { in: { CONG: "0", ALT: "1" }, out: { REROUTE: "0" } },
-      { in: { CONG: "0", ALT: "0" }, out: { REROUTE: "0" } },
+  { in: { CONG: "1", ALT: "0" }, out: { REROUTE: "0" } },
+  { in: { CONG: "0", ALT: "1" }, out: { REROUTE: "0" } },
+  { in: { CONG: "0", ALT: "0" }, out: { REROUTE: "0" } },
     ],
     hint: "REROUTE = CONG AND ALT · Living Device.",
     reward: "Adaptive route lights Living Device",
   },
-{
+  {
     id: "sf.esc-vc",
     title: "Escape VC breaks deadlock",
     kind: "commission",
@@ -22124,14 +22124,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FREE"],
     rows: [
       { in: { DEAD: "1", ESC: "1" }, out: { FREE: "1" } },
-      { in: { DEAD: "1", ESC: "0" }, out: { FREE: "0" } },
-      { in: { DEAD: "0", ESC: "1" }, out: { FREE: "0" } },
-      { in: { DEAD: "0", ESC: "0" }, out: { FREE: "0" } },
+  { in: { DEAD: "1", ESC: "0" }, out: { FREE: "0" } },
+  { in: { DEAD: "0", ESC: "1" }, out: { FREE: "0" } },
+  { in: { DEAD: "0", ESC: "0" }, out: { FREE: "0" } },
     ],
     hint: "FREE = DEAD AND ESC · Living Device.",
     reward: "Escape VC lights Living Device",
   },
-{
+  {
     id: "sf.turn-m",
     title: "Turn model allow",
     kind: "commission",
@@ -22153,14 +22153,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { TURN: "1", ALLOW: "1" }, out: { OK: "1" } },
-      { in: { TURN: "1", ALLOW: "0" }, out: { OK: "0" } },
-      { in: { TURN: "0", ALLOW: "1" }, out: { OK: "0" } },
-      { in: { TURN: "0", ALLOW: "0" }, out: { OK: "0" } },
+  { in: { TURN: "1", ALLOW: "0" }, out: { OK: "0" } },
+  { in: { TURN: "0", ALLOW: "1" }, out: { OK: "0" } },
+  { in: { TURN: "0", ALLOW: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = TURN AND ALLOW · Living Device.",
     reward: "Turn model lights Living Device",
   },
-{
+  {
     id: "sf.hotsp",
     title: "Hotspot center load",
     kind: "commission",
@@ -22182,14 +22182,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOT"],
     rows: [
       { in: { LOAD: "1", CENTER: "1" }, out: { HOT: "1" } },
-      { in: { LOAD: "1", CENTER: "0" }, out: { HOT: "0" } },
-      { in: { LOAD: "0", CENTER: "1" }, out: { HOT: "0" } },
-      { in: { LOAD: "0", CENTER: "0" }, out: { HOT: "0" } },
+  { in: { LOAD: "1", CENTER: "0" }, out: { HOT: "0" } },
+  { in: { LOAD: "0", CENTER: "1" }, out: { HOT: "0" } },
+  { in: { LOAD: "0", CENTER: "0" }, out: { HOT: "0" } },
     ],
     hint: "HOT = LOAD AND CENTER · Living Device.",
     reward: "Hotspot lights Living Device",
   },
-{
+  {
     id: "sf.valiant",
     title: "Valiant random intermediate",
     kind: "commission",
@@ -22211,14 +22211,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TWO"],
     rows: [
       { in: { RAND: "1", DEST: "1" }, out: { TWO: "1" } },
-      { in: { RAND: "1", DEST: "0" }, out: { TWO: "0" } },
-      { in: { RAND: "0", DEST: "1" }, out: { TWO: "0" } },
-      { in: { RAND: "0", DEST: "0" }, out: { TWO: "0" } },
+  { in: { RAND: "1", DEST: "0" }, out: { TWO: "0" } },
+  { in: { RAND: "0", DEST: "1" }, out: { TWO: "0" } },
+  { in: { RAND: "0", DEST: "0" }, out: { TWO: "0" } },
     ],
     hint: "TWO = RAND AND DEST · Living Device.",
     reward: "Valiant lights Living Device",
   },
-{
+  {
     id: "sf.wfirst",
     title: "West-first turn order",
     kind: "commission",
@@ -22240,14 +22240,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FIRST"],
     rows: [
       { in: { WEST: "1", NEED: "1" }, out: { FIRST: "1" } },
-      { in: { WEST: "1", NEED: "0" }, out: { FIRST: "0" } },
-      { in: { WEST: "0", NEED: "1" }, out: { FIRST: "0" } },
-      { in: { WEST: "0", NEED: "0" }, out: { FIRST: "0" } },
+  { in: { WEST: "1", NEED: "0" }, out: { FIRST: "0" } },
+  { in: { WEST: "0", NEED: "1" }, out: { FIRST: "0" } },
+  { in: { WEST: "0", NEED: "0" }, out: { FIRST: "0" } },
     ],
     hint: "FIRST = WEST AND NEED · Living Device.",
     reward: "West-first lights Living Device",
   },
-{
+  {
     id: "sf.nlast",
     title: "North-last turn order",
     kind: "commission",
@@ -22269,14 +22269,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LAST"],
     rows: [
       { in: { NORTH: "1", DONE: "1" }, out: { LAST: "1" } },
-      { in: { NORTH: "1", DONE: "0" }, out: { LAST: "0" } },
-      { in: { NORTH: "0", DONE: "1" }, out: { LAST: "0" } },
-      { in: { NORTH: "0", DONE: "0" }, out: { LAST: "0" } },
+  { in: { NORTH: "1", DONE: "0" }, out: { LAST: "0" } },
+  { in: { NORTH: "0", DONE: "1" }, out: { LAST: "0" } },
+  { in: { NORTH: "0", DONE: "0" }, out: { LAST: "0" } },
     ],
     hint: "LAST = NORTH AND DONE · Living Device.",
     reward: "North-last lights Living Device",
   },
-{
+  {
     id: "sf.iq-f",
     title: "IQ full alloc stall",
     kind: "commission",
@@ -22298,14 +22298,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { ALLOC: "1", FULL: "1" }, out: { STALL: "1" } },
-      { in: { ALLOC: "1", FULL: "0" }, out: { STALL: "0" } },
-      { in: { ALLOC: "0", FULL: "1" }, out: { STALL: "0" } },
-      { in: { ALLOC: "0", FULL: "0" }, out: { STALL: "0" } },
+  { in: { ALLOC: "1", FULL: "0" }, out: { STALL: "0" } },
+  { in: { ALLOC: "0", FULL: "1" }, out: { STALL: "0" } },
+  { in: { ALLOC: "0", FULL: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = ALLOC AND FULL · Living Device.",
     reward: "IQ full lights Living Device",
   },
-{
+  {
     id: "sf.stq-f",
     title: "STQ full store stall",
     kind: "commission",
@@ -22327,14 +22327,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { STORE: "1", FULL: "1" }, out: { STALL: "1" } },
-      { in: { STORE: "1", FULL: "0" }, out: { STALL: "0" } },
-      { in: { STORE: "0", FULL: "1" }, out: { STALL: "0" } },
-      { in: { STORE: "0", FULL: "0" }, out: { STALL: "0" } },
+  { in: { STORE: "1", FULL: "0" }, out: { STALL: "0" } },
+  { in: { STORE: "0", FULL: "1" }, out: { STALL: "0" } },
+  { in: { STORE: "0", FULL: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = STORE AND FULL · Living Device.",
     reward: "STQ full lights Living Device",
   },
-{
+  {
     id: "sf.poison",
     title: "Poisoned value squash",
     kind: "commission",
@@ -22356,14 +22356,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SQUASH"],
     rows: [
       { in: { BAD: "1", USE: "1" }, out: { SQUASH: "1" } },
-      { in: { BAD: "1", USE: "0" }, out: { SQUASH: "0" } },
-      { in: { BAD: "0", USE: "1" }, out: { SQUASH: "0" } },
-      { in: { BAD: "0", USE: "0" }, out: { SQUASH: "0" } },
+  { in: { BAD: "1", USE: "0" }, out: { SQUASH: "0" } },
+  { in: { BAD: "0", USE: "1" }, out: { SQUASH: "0" } },
+  { in: { BAD: "0", USE: "0" }, out: { SQUASH: "0" } },
     ],
     hint: "SQUASH = BAD AND USE · Living Device.",
     reward: "Poison lights Living Device",
   },
-{
+  {
     id: "sf.disp-w",
     title: "Dispatch width limit",
     kind: "commission",
@@ -22385,14 +22385,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DISP"],
     rows: [
       { in: { READY: "1", SLOTS: "1" }, out: { DISP: "1" } },
-      { in: { READY: "1", SLOTS: "0" }, out: { DISP: "0" } },
-      { in: { READY: "0", SLOTS: "1" }, out: { DISP: "0" } },
-      { in: { READY: "0", SLOTS: "0" }, out: { DISP: "0" } },
+  { in: { READY: "1", SLOTS: "0" }, out: { DISP: "0" } },
+  { in: { READY: "0", SLOTS: "1" }, out: { DISP: "0" } },
+  { in: { READY: "0", SLOTS: "0" }, out: { DISP: "0" } },
     ],
     hint: "DISP = READY AND SLOTS · Living Device.",
     reward: "Dispatch width lights Living Device",
   },
-{
+  {
     id: "sf.iss-w",
     title: "Issue width limit",
     kind: "commission",
@@ -22414,14 +22414,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ISSUE"],
     rows: [
       { in: { READY: "1", PORTS: "1" }, out: { ISSUE: "1" } },
-      { in: { READY: "1", PORTS: "0" }, out: { ISSUE: "0" } },
-      { in: { READY: "0", PORTS: "1" }, out: { ISSUE: "0" } },
-      { in: { READY: "0", PORTS: "0" }, out: { ISSUE: "0" } },
+  { in: { READY: "1", PORTS: "0" }, out: { ISSUE: "0" } },
+  { in: { READY: "0", PORTS: "1" }, out: { ISSUE: "0" } },
+  { in: { READY: "0", PORTS: "0" }, out: { ISSUE: "0" } },
     ],
     hint: "ISSUE = READY AND PORTS · Living Device.",
     reward: "Issue width lights Living Device",
   },
-{
+  {
     id: "sf.bypass",
     title: "Result bypass forward",
     kind: "commission",
@@ -22443,14 +22443,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FWD"],
     rows: [
       { in: { PROD: "1", CONS: "1" }, out: { FWD: "1" } },
-      { in: { PROD: "1", CONS: "0" }, out: { FWD: "0" } },
-      { in: { PROD: "0", CONS: "1" }, out: { FWD: "0" } },
-      { in: { PROD: "0", CONS: "0" }, out: { FWD: "0" } },
+  { in: { PROD: "1", CONS: "0" }, out: { FWD: "0" } },
+  { in: { PROD: "0", CONS: "1" }, out: { FWD: "0" } },
+  { in: { PROD: "0", CONS: "0" }, out: { FWD: "0" } },
     ],
     hint: "FWD = PROD AND CONS · Living Device.",
     reward: "Bypass lights Living Device",
   },
-{
+  {
     id: "sf.stset",
     title: "Store-set dependence wait",
     kind: "commission",
@@ -22472,14 +22472,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WAIT"],
     rows: [
       { in: { PRED: "1", LOAD: "1" }, out: { WAIT: "1" } },
-      { in: { PRED: "1", LOAD: "0" }, out: { WAIT: "0" } },
-      { in: { PRED: "0", LOAD: "1" }, out: { WAIT: "0" } },
-      { in: { PRED: "0", LOAD: "0" }, out: { WAIT: "0" } },
+  { in: { PRED: "1", LOAD: "0" }, out: { WAIT: "0" } },
+  { in: { PRED: "0", LOAD: "1" }, out: { WAIT: "0" } },
+  { in: { PRED: "0", LOAD: "0" }, out: { WAIT: "0" } },
     ],
     hint: "WAIT = PRED AND LOAD · Living Device.",
     reward: "Store set lights Living Device",
   },
-{
+  {
     id: "sf.ras-ov",
     title: "RAS overflow drop",
     kind: "commission",
@@ -22501,14 +22501,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DROP"],
     rows: [
       { in: { PUSH: "1", FULL: "1" }, out: { DROP: "1" } },
-      { in: { PUSH: "1", FULL: "0" }, out: { DROP: "0" } },
-      { in: { PUSH: "0", FULL: "1" }, out: { DROP: "0" } },
-      { in: { PUSH: "0", FULL: "0" }, out: { DROP: "0" } },
+  { in: { PUSH: "1", FULL: "0" }, out: { DROP: "0" } },
+  { in: { PUSH: "0", FULL: "1" }, out: { DROP: "0" } },
+  { in: { PUSH: "0", FULL: "0" }, out: { DROP: "0" } },
     ],
     hint: "DROP = PUSH AND FULL · Living Device.",
     reward: "RAS overflow lights Living Device",
   },
-{
+  {
     id: "sf.nmh",
     title: "High noise margin NMH",
     kind: "commission",
@@ -22530,14 +22530,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["NMH"],
     rows: [
       { in: { VOH: "1", VIH: "1" }, out: { NMH: "1" } },
-      { in: { VOH: "1", VIH: "0" }, out: { NMH: "0" } },
-      { in: { VOH: "0", VIH: "1" }, out: { NMH: "0" } },
-      { in: { VOH: "0", VIH: "0" }, out: { NMH: "0" } },
+  { in: { VOH: "1", VIH: "0" }, out: { NMH: "0" } },
+  { in: { VOH: "0", VIH: "1" }, out: { NMH: "0" } },
+  { in: { VOH: "0", VIH: "0" }, out: { NMH: "0" } },
     ],
     hint: "NMH = VOH AND VIH · Living Device.",
     reward: "NMH lights Living Device",
   },
-{
+  {
     id: "sf.nml",
     title: "Low noise margin NML",
     kind: "commission",
@@ -22559,14 +22559,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["NML"],
     rows: [
       { in: { VIL: "1", VOL: "1" }, out: { NML: "1" } },
-      { in: { VIL: "1", VOL: "0" }, out: { NML: "0" } },
-      { in: { VIL: "0", VOL: "1" }, out: { NML: "0" } },
-      { in: { VIL: "0", VOL: "0" }, out: { NML: "0" } },
+  { in: { VIL: "1", VOL: "0" }, out: { NML: "0" } },
+  { in: { VIL: "0", VOL: "1" }, out: { NML: "0" } },
+  { in: { VIL: "0", VOL: "0" }, out: { NML: "0" } },
     ],
     hint: "NML = VIL AND VOL · Living Device.",
     reward: "NML lights Living Device",
   },
-{
+  {
     id: "sf.restore",
     title: "Level restore to rail",
     kind: "commission",
@@ -22588,14 +22588,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RAIL"],
     rows: [
       { in: { DEG: "1", GATE: "1" }, out: { RAIL: "1" } },
-      { in: { DEG: "1", GATE: "0" }, out: { RAIL: "0" } },
-      { in: { DEG: "0", GATE: "1" }, out: { RAIL: "0" } },
-      { in: { DEG: "0", GATE: "0" }, out: { RAIL: "0" } },
+  { in: { DEG: "1", GATE: "0" }, out: { RAIL: "0" } },
+  { in: { DEG: "0", GATE: "1" }, out: { RAIL: "0" } },
+  { in: { DEG: "0", GATE: "0" }, out: { RAIL: "0" } },
     ],
     hint: "RAIL = DEG AND GATE · Living Device.",
     reward: "Restore lights Living Device",
   },
-{
+  {
     id: "sf.regen",
     title: "Gain regenerates levels",
     kind: "commission",
@@ -22617,14 +22617,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SHARP"],
     rows: [
       { in: { IN: "1", GAIN: "1" }, out: { SHARP: "1" } },
-      { in: { IN: "1", GAIN: "0" }, out: { SHARP: "0" } },
-      { in: { IN: "0", GAIN: "1" }, out: { SHARP: "0" } },
-      { in: { IN: "0", GAIN: "0" }, out: { SHARP: "0" } },
+  { in: { IN: "1", GAIN: "0" }, out: { SHARP: "0" } },
+  { in: { IN: "0", GAIN: "1" }, out: { SHARP: "0" } },
+  { in: { IN: "0", GAIN: "0" }, out: { SHARP: "0" } },
     ],
     hint: "SHARP = IN AND GAIN · Living Device.",
     reward: "Regenerate lights Living Device",
   },
-{
+  {
     id: "sf.vth-sw",
     title: "Switching threshold cross",
     kind: "commission",
@@ -22646,14 +22646,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SWITCH"],
     rows: [
       { in: { VIN: "1", MID: "1" }, out: { SWITCH: "1" } },
-      { in: { VIN: "1", MID: "0" }, out: { SWITCH: "0" } },
-      { in: { VIN: "0", MID: "1" }, out: { SWITCH: "0" } },
-      { in: { VIN: "0", MID: "0" }, out: { SWITCH: "0" } },
+  { in: { VIN: "1", MID: "0" }, out: { SWITCH: "0" } },
+  { in: { VIN: "0", MID: "1" }, out: { SWITCH: "0" } },
+  { in: { VIN: "0", MID: "0" }, out: { SWITCH: "0" } },
     ],
     hint: "SWITCH = VIN AND MID · Living Device.",
     reward: "Switching threshold lights Living Device",
   },
-{
+  {
     id: "sf.vtc",
     title: "Voltage transfer curve",
     kind: "commission",
@@ -22675,14 +22675,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VOUT"],
     rows: [
       { in: { VIN: "1", INV: "1" }, out: { VOUT: "1" } },
-      { in: { VIN: "1", INV: "0" }, out: { VOUT: "0" } },
-      { in: { VIN: "0", INV: "1" }, out: { VOUT: "0" } },
-      { in: { VIN: "0", INV: "0" }, out: { VOUT: "0" } },
+  { in: { VIN: "1", INV: "0" }, out: { VOUT: "0" } },
+  { in: { VIN: "0", INV: "1" }, out: { VOUT: "0" } },
+  { in: { VIN: "0", INV: "0" }, out: { VOUT: "0" } },
     ],
     hint: "VOUT = VIN AND INV · Living Device.",
     reward: "VTC lights Living Device",
   },
-{
+  {
     id: "sf.unity",
     title: "Unity-gain noise bounds",
     kind: "commission",
@@ -22704,14 +22704,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["UG"],
     rows: [
       { in: { SLOPE: "1", NEG1: "1" }, out: { UG: "1" } },
-      { in: { SLOPE: "1", NEG1: "0" }, out: { UG: "0" } },
-      { in: { SLOPE: "0", NEG1: "1" }, out: { UG: "0" } },
-      { in: { SLOPE: "0", NEG1: "0" }, out: { UG: "0" } },
+  { in: { SLOPE: "1", NEG1: "0" }, out: { UG: "0" } },
+  { in: { SLOPE: "0", NEG1: "1" }, out: { UG: "0" } },
+  { in: { SLOPE: "0", NEG1: "0" }, out: { UG: "0" } },
     ],
     hint: "UG = SLOPE AND NEG1 · Living Device.",
     reward: "Unity gain lights Living Device",
   },
-{
+  {
     id: "sf.low-sw",
     title: "Low-swing sensed valid",
     kind: "commission",
@@ -22733,14 +22733,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { SWING: "1", SENSE: "1" }, out: { OK: "1" } },
-      { in: { SWING: "1", SENSE: "0" }, out: { OK: "0" } },
-      { in: { SWING: "0", SENSE: "1" }, out: { OK: "0" } },
-      { in: { SWING: "0", SENSE: "0" }, out: { OK: "0" } },
+  { in: { SWING: "1", SENSE: "0" }, out: { OK: "0" } },
+  { in: { SWING: "0", SENSE: "1" }, out: { OK: "0" } },
+  { in: { SWING: "0", SENSE: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = SWING AND SENSE · Living Device.",
     reward: "Low swing lights Living Device",
   },
-{
+  {
     id: "sf.sstatus",
     title: "SSTATUS readable view",
     kind: "commission",
@@ -22762,14 +22762,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VIEW"],
     rows: [
       { in: { SIE: "1", READ: "1" }, out: { VIEW: "1" } },
-      { in: { SIE: "1", READ: "0" }, out: { VIEW: "0" } },
-      { in: { SIE: "0", READ: "1" }, out: { VIEW: "0" } },
-      { in: { SIE: "0", READ: "0" }, out: { VIEW: "0" } },
+  { in: { SIE: "1", READ: "0" }, out: { VIEW: "0" } },
+  { in: { SIE: "0", READ: "1" }, out: { VIEW: "0" } },
+  { in: { SIE: "0", READ: "0" }, out: { VIEW: "0" } },
     ],
     hint: "VIEW = SIE AND READ · Living Device.",
     reward: "SSTATUS lights Living Device",
   },
-{
+  {
     id: "sf.sie-g",
     title: "SIE enables pending IRQ",
     kind: "commission",
@@ -22791,14 +22791,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAKE"],
     rows: [
       { in: { SIE: "1", PEND: "1" }, out: { TAKE: "1" } },
-      { in: { SIE: "1", PEND: "0" }, out: { TAKE: "0" } },
-      { in: { SIE: "0", PEND: "1" }, out: { TAKE: "0" } },
-      { in: { SIE: "0", PEND: "0" }, out: { TAKE: "0" } },
+  { in: { SIE: "1", PEND: "0" }, out: { TAKE: "0" } },
+  { in: { SIE: "0", PEND: "1" }, out: { TAKE: "0" } },
+  { in: { SIE: "0", PEND: "0" }, out: { TAKE: "0" } },
     ],
     hint: "TAKE = SIE AND PEND · Living Device.",
     reward: "SIE gate lights Living Device",
   },
-{
+  {
     id: "sf.sip-p",
     title: "SIP pending latch",
     kind: "commission",
@@ -22820,14 +22820,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PEND"],
     rows: [
       { in: { IRQ: "1", EN: "1" }, out: { PEND: "1" } },
-      { in: { IRQ: "1", EN: "0" }, out: { PEND: "0" } },
-      { in: { IRQ: "0", EN: "1" }, out: { PEND: "0" } },
-      { in: { IRQ: "0", EN: "0" }, out: { PEND: "0" } },
+  { in: { IRQ: "1", EN: "0" }, out: { PEND: "0" } },
+  { in: { IRQ: "0", EN: "1" }, out: { PEND: "0" } },
+  { in: { IRQ: "0", EN: "0" }, out: { PEND: "0" } },
     ],
     hint: "PEND = IRQ AND EN · Living Device.",
     reward: "SIP pending lights Living Device",
   },
-{
+  {
     id: "sf.sedeleg",
     title: "Exception delegate to S",
     kind: "commission",
@@ -22849,14 +22849,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TO_S"],
     rows: [
       { in: { EXC: "1", DELEG: "1" }, out: { TO_S: "1" } },
-      { in: { EXC: "1", DELEG: "0" }, out: { TO_S: "0" } },
-      { in: { EXC: "0", DELEG: "1" }, out: { TO_S: "0" } },
-      { in: { EXC: "0", DELEG: "0" }, out: { TO_S: "0" } },
+  { in: { EXC: "1", DELEG: "0" }, out: { TO_S: "0" } },
+  { in: { EXC: "0", DELEG: "1" }, out: { TO_S: "0" } },
+  { in: { EXC: "0", DELEG: "0" }, out: { TO_S: "0" } },
     ],
     hint: "TO_S = EXC AND DELEG · Living Device.",
     reward: "SEDELEG lights Living Device",
   },
-{
+  {
     id: "sf.sideleg",
     title: "Interrupt delegate to S",
     kind: "commission",
@@ -22878,14 +22878,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TO_S"],
     rows: [
       { in: { IRQ: "1", DELEG: "1" }, out: { TO_S: "1" } },
-      { in: { IRQ: "1", DELEG: "0" }, out: { TO_S: "0" } },
-      { in: { IRQ: "0", DELEG: "1" }, out: { TO_S: "0" } },
-      { in: { IRQ: "0", DELEG: "0" }, out: { TO_S: "0" } },
+  { in: { IRQ: "1", DELEG: "0" }, out: { TO_S: "0" } },
+  { in: { IRQ: "0", DELEG: "1" }, out: { TO_S: "0" } },
+  { in: { IRQ: "0", DELEG: "0" }, out: { TO_S: "0" } },
     ],
     hint: "TO_S = IRQ AND DELEG · Living Device.",
     reward: "SIDELEG lights Living Device",
   },
-{
+  {
     id: "sf.sepc-w",
     title: "SEPC saves trap PC",
     kind: "commission",
@@ -22907,14 +22907,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SAVE"],
     rows: [
       { in: { TRAP: "1", PC: "1" }, out: { SAVE: "1" } },
-      { in: { TRAP: "1", PC: "0" }, out: { SAVE: "0" } },
-      { in: { TRAP: "0", PC: "1" }, out: { SAVE: "0" } },
-      { in: { TRAP: "0", PC: "0" }, out: { SAVE: "0" } },
+  { in: { TRAP: "1", PC: "0" }, out: { SAVE: "0" } },
+  { in: { TRAP: "0", PC: "1" }, out: { SAVE: "0" } },
+  { in: { TRAP: "0", PC: "0" }, out: { SAVE: "0" } },
     ],
     hint: "SAVE = TRAP AND PC · Living Device.",
     reward: "SEPC write lights Living Device",
   },
-{
+  {
     id: "sf.stval-c",
     title: "STVAL fault address",
     kind: "commission",
@@ -22936,14 +22936,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BAD"],
     rows: [
       { in: { FAULT: "1", ADDR: "1" }, out: { BAD: "1" } },
-      { in: { FAULT: "1", ADDR: "0" }, out: { BAD: "0" } },
-      { in: { FAULT: "0", ADDR: "1" }, out: { BAD: "0" } },
-      { in: { FAULT: "0", ADDR: "0" }, out: { BAD: "0" } },
+  { in: { FAULT: "1", ADDR: "0" }, out: { BAD: "0" } },
+  { in: { FAULT: "0", ADDR: "1" }, out: { BAD: "0" } },
+  { in: { FAULT: "0", ADDR: "0" }, out: { BAD: "0" } },
     ],
     hint: "BAD = FAULT AND ADDR · Living Device.",
     reward: "STVAL capture lights Living Device",
   },
-{
+  {
     id: "sf.pmpcfg",
     title: "PMPCFG region arm",
     kind: "commission",
@@ -22965,14 +22965,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ARM"],
     rows: [
       { in: { CFG: "1", LOCK: "1" }, out: { ARM: "1" } },
-      { in: { CFG: "1", LOCK: "0" }, out: { ARM: "0" } },
-      { in: { CFG: "0", LOCK: "1" }, out: { ARM: "0" } },
-      { in: { CFG: "0", LOCK: "0" }, out: { ARM: "0" } },
+  { in: { CFG: "1", LOCK: "0" }, out: { ARM: "0" } },
+  { in: { CFG: "0", LOCK: "1" }, out: { ARM: "0" } },
+  { in: { CFG: "0", LOCK: "0" }, out: { ARM: "0" } },
     ],
     hint: "ARM = CFG AND LOCK · Living Device.",
     reward: "PMPCFG lights Living Device",
   },
-{
+  {
     id: "sf.snp-f",
     title: "Snoop filter pass",
     kind: "commission",
@@ -22994,14 +22994,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PASS"],
     rows: [
       { in: { SNOOP: "1", FILTER: "1" }, out: { PASS: "1" } },
-      { in: { SNOOP: "1", FILTER: "0" }, out: { PASS: "0" } },
-      { in: { SNOOP: "0", FILTER: "1" }, out: { PASS: "0" } },
-      { in: { SNOOP: "0", FILTER: "0" }, out: { PASS: "0" } },
+  { in: { SNOOP: "1", FILTER: "0" }, out: { PASS: "0" } },
+  { in: { SNOOP: "0", FILTER: "1" }, out: { PASS: "0" } },
+  { in: { SNOOP: "0", FILTER: "0" }, out: { PASS: "0" } },
     ],
     hint: "PASS = SNOOP AND FILTER · Living Device.",
     reward: "Snoop filter lights Living Device",
   },
-{
+  {
     id: "sf.incl-l2",
     title: "Inclusive L2 holds L1",
     kind: "commission",
@@ -23023,14 +23023,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { L1: "1", L2: "1" }, out: { HOLD: "1" } },
-      { in: { L1: "1", L2: "0" }, out: { HOLD: "0" } },
-      { in: { L1: "0", L2: "1" }, out: { HOLD: "0" } },
-      { in: { L1: "0", L2: "0" }, out: { HOLD: "0" } },
+  { in: { L1: "1", L2: "0" }, out: { HOLD: "0" } },
+  { in: { L1: "0", L2: "1" }, out: { HOLD: "0" } },
+  { in: { L1: "0", L2: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = L1 AND L2 · Living Device.",
     reward: "Inclusive L2 lights Living Device",
   },
-{
+  {
     id: "sf.excl-l2",
     title: "Exclusive L2 line move",
     kind: "commission",
@@ -23052,14 +23052,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MOVE"],
     rows: [
       { in: { L1: "1", L2: "1" }, out: { MOVE: "1" } },
-      { in: { L1: "1", L2: "0" }, out: { MOVE: "0" } },
-      { in: { L1: "0", L2: "1" }, out: { MOVE: "0" } },
-      { in: { L1: "0", L2: "0" }, out: { MOVE: "0" } },
+  { in: { L1: "1", L2: "0" }, out: { MOVE: "0" } },
+  { in: { L1: "0", L2: "1" }, out: { MOVE: "0" } },
+  { in: { L1: "0", L2: "0" }, out: { MOVE: "0" } },
     ],
     hint: "MOVE = L1 AND L2 · Living Device.",
     reward: "Exclusive L2 lights Living Device",
   },
-{
+  {
     id: "sf.wna",
     title: "Write-no-allocate bypass",
     kind: "commission",
@@ -23081,14 +23081,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BYPASS"],
     rows: [
       { in: { MISS: "1", STORE: "1" }, out: { BYPASS: "1" } },
-      { in: { MISS: "1", STORE: "0" }, out: { BYPASS: "0" } },
-      { in: { MISS: "0", STORE: "1" }, out: { BYPASS: "0" } },
-      { in: { MISS: "0", STORE: "0" }, out: { BYPASS: "0" } },
+  { in: { MISS: "1", STORE: "0" }, out: { BYPASS: "0" } },
+  { in: { MISS: "0", STORE: "1" }, out: { BYPASS: "0" } },
+  { in: { MISS: "0", STORE: "0" }, out: { BYPASS: "0" } },
     ],
     hint: "BYPASS = MISS AND STORE · Living Device.",
     reward: "Write-no-allocate lights Living Device",
   },
-{
+  {
     id: "sf.vic-c",
     title: "Victim cache hold",
     kind: "commission",
@@ -23110,14 +23110,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { EVICT: "1", DIRTY: "1" }, out: { HOLD: "1" } },
-      { in: { EVICT: "1", DIRTY: "0" }, out: { HOLD: "0" } },
-      { in: { EVICT: "0", DIRTY: "1" }, out: { HOLD: "0" } },
-      { in: { EVICT: "0", DIRTY: "0" }, out: { HOLD: "0" } },
+  { in: { EVICT: "1", DIRTY: "0" }, out: { HOLD: "0" } },
+  { in: { EVICT: "0", DIRTY: "1" }, out: { HOLD: "0" } },
+  { in: { EVICT: "0", DIRTY: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = EVICT AND DIRTY · Living Device.",
     reward: "Victim cache lights Living Device",
   },
-{
+  {
     id: "sf.page-w",
     title: "Page-table walk PTE",
     kind: "commission",
@@ -23139,14 +23139,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PTE"],
     rows: [
       { in: { MISS: "1", WALK: "1" }, out: { PTE: "1" } },
-      { in: { MISS: "1", WALK: "0" }, out: { PTE: "0" } },
-      { in: { MISS: "0", WALK: "1" }, out: { PTE: "0" } },
-      { in: { MISS: "0", WALK: "0" }, out: { PTE: "0" } },
+  { in: { MISS: "1", WALK: "0" }, out: { PTE: "0" } },
+  { in: { MISS: "0", WALK: "1" }, out: { PTE: "0" } },
+  { in: { MISS: "0", WALK: "0" }, out: { PTE: "0" } },
     ],
     hint: "PTE = MISS AND WALK · Living Device.",
     reward: "Page walk lights Living Device",
   },
-{
+  {
     id: "sf.tlb-w",
     title: "TLB miss walk fill",
     kind: "commission",
@@ -23168,14 +23168,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { MISS: "1", FILL: "1" }, out: { HIT: "1" } },
-      { in: { MISS: "1", FILL: "0" }, out: { HIT: "0" } },
-      { in: { MISS: "0", FILL: "1" }, out: { HIT: "0" } },
-      { in: { MISS: "0", FILL: "0" }, out: { HIT: "0" } },
+  { in: { MISS: "1", FILL: "0" }, out: { HIT: "0" } },
+  { in: { MISS: "0", FILL: "1" }, out: { HIT: "0" } },
+  { in: { MISS: "0", FILL: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = MISS AND FILL · Living Device.",
     reward: "TLB walk fill lights Living Device",
   },
-{
+  {
     id: "sf.sf-m",
     title: "Snoop filter directory miss",
     kind: "commission",
@@ -23197,14 +23197,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DROP"],
     rows: [
       { in: { DIR: "1", SNOOP: "1" }, out: { DROP: "1" } },
-      { in: { DIR: "1", SNOOP: "0" }, out: { DROP: "0" } },
-      { in: { DIR: "0", SNOOP: "1" }, out: { DROP: "0" } },
-      { in: { DIR: "0", SNOOP: "0" }, out: { DROP: "0" } },
+  { in: { DIR: "1", SNOOP: "0" }, out: { DROP: "0" } },
+  { in: { DIR: "0", SNOOP: "1" }, out: { DROP: "0" } },
+  { in: { DIR: "0", SNOOP: "0" }, out: { DROP: "0" } },
     ],
     hint: "DROP = DIR AND SNOOP · Living Device.",
     reward: "Snoop filter miss lights Living Device",
   },
-{
+  {
     id: "sf.ks",
     title: "Kogge-Stone prefix carry",
     kind: "commission",
@@ -23226,14 +23226,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["C"],
     rows: [
       { in: { G: "1", P: "0" }, out: { C: "1" } },
-      { in: { G: "0", P: "1" }, out: { C: "1" } },
-      { in: { G: "1", P: "1" }, out: { C: "1" } },
-      { in: { G: "0", P: "0" }, out: { C: "0" } },
+  { in: { G: "0", P: "1" }, out: { C: "1" } },
+  { in: { G: "1", P: "1" }, out: { C: "1" } },
+  { in: { G: "0", P: "0" }, out: { C: "0" } },
     ],
     hint: "C = G OR P · Living Device (Cin folded into P path).",
     reward: "Kogge-Stone lights Living Device",
   },
-{
+  {
     id: "sf.bk",
     title: "Brent-Kung sparse prefix",
     kind: "commission",
@@ -23255,14 +23255,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["C"],
     rows: [
       { in: { G: "1", P: "0" }, out: { C: "1" } },
-      { in: { G: "0", P: "1" }, out: { C: "1" } },
-      { in: { G: "1", P: "1" }, out: { C: "1" } },
-      { in: { G: "0", P: "0" }, out: { C: "0" } },
+  { in: { G: "0", P: "1" }, out: { C: "1" } },
+  { in: { G: "1", P: "1" }, out: { C: "1" } },
+  { in: { G: "0", P: "0" }, out: { C: "0" } },
     ],
     hint: "C = G OR P · Living Device (Cin folded into P path).",
     reward: "Brent-Kung lights Living Device",
   },
-{
+  {
     id: "sf.csa32",
     title: "Carry-save 3:2 compressor",
     kind: "commission",
@@ -23284,14 +23284,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["S", "Cout"],
     rows: [
       { in: { A: "0", B: "0", Cin: "0" }, out: { S: "0", Cout: "0" } },
-      { in: { A: "1", B: "0", Cin: "0" }, out: { S: "1", Cout: "0" } },
-      { in: { A: "1", B: "1", Cin: "0" }, out: { S: "0", Cout: "1" } },
-      { in: { A: "1", B: "1", Cin: "1" }, out: { S: "1", Cout: "1" } },
+  { in: { A: "1", B: "0", Cin: "0" }, out: { S: "1", Cout: "0" } },
+  { in: { A: "1", B: "1", Cin: "0" }, out: { S: "0", Cout: "1" } },
+  { in: { A: "1", B: "1", Cin: "1" }, out: { S: "1", Cout: "1" } },
     ],
     hint: "S = A XOR B XOR Cin; Cout = majority · Living Device.",
     reward: "CSA 3:2 lights Living Device",
   },
-{
+  {
     id: "sf.be",
     title: "Booth radix-2 encode",
     kind: "commission",
@@ -23313,14 +23313,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SEL"],
     rows: [
       { in: { Y0: "0", Y1: "0" }, out: { SEL: "0" } },
-      { in: { Y0: "1", Y1: "0" }, out: { SEL: "1" } },
-      { in: { Y0: "0", Y1: "1" }, out: { SEL: "1" } },
-      { in: { Y0: "1", Y1: "1" }, out: { SEL: "0" } },
+  { in: { Y0: "1", Y1: "0" }, out: { SEL: "1" } },
+  { in: { Y0: "0", Y1: "1" }, out: { SEL: "1" } },
+  { in: { Y0: "1", Y1: "1" }, out: { SEL: "0" } },
     ],
     hint: "SEL = Y0 XOR Y1 · Living Device.",
     reward: "Booth encode lights Living Device",
   },
-{
+  {
     id: "sf.popc",
     title: "Popcount ones contribute",
     kind: "commission",
@@ -23342,14 +23342,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["N"],
     rows: [
       { in: { A: "1", B: "0" }, out: { N: "1" } },
-      { in: { A: "0", B: "1" }, out: { N: "1" } },
-      { in: { A: "1", B: "1" }, out: { N: "1" } },
-      { in: { A: "0", B: "0" }, out: { N: "0" } },
+  { in: { A: "0", B: "1" }, out: { N: "1" } },
+  { in: { A: "1", B: "1" }, out: { N: "1" } },
+  { in: { A: "0", B: "0" }, out: { N: "0" } },
     ],
     hint: "N = A OR B · Living Device.",
     reward: "Popcount lights Living Device",
   },
-{
+  {
     id: "sf.lzc",
     title: "Leading-zero count arm",
     kind: "commission",
@@ -23371,14 +23371,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Z"],
     rows: [
       { in: { MSB: "0", REST: "1" }, out: { Z: "1" } },
-      { in: { MSB: "0", REST: "0" }, out: { Z: "0" } },
-      { in: { MSB: "1", REST: "1" }, out: { Z: "0" } },
-      { in: { MSB: "1", REST: "0" }, out: { Z: "0" } },
+  { in: { MSB: "0", REST: "0" }, out: { Z: "0" } },
+  { in: { MSB: "1", REST: "1" }, out: { Z: "0" } },
+  { in: { MSB: "1", REST: "0" }, out: { Z: "0" } },
     ],
     hint: "Z = NOT MSB AND REST · Living Device.",
     reward: "Leading zero lights Living Device",
   },
-{
+  {
     id: "sf.satadd",
     title: "Saturating add clamp",
     kind: "commission",
@@ -23400,14 +23400,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SAT"],
     rows: [
       { in: { SUM: "1", OV: "0" }, out: { SAT: "1" } },
-      { in: { SUM: "0", OV: "1" }, out: { SAT: "1" } },
-      { in: { SUM: "1", OV: "1" }, out: { SAT: "1" } },
-      { in: { SUM: "0", OV: "0" }, out: { SAT: "0" } },
+  { in: { SUM: "0", OV: "1" }, out: { SAT: "1" } },
+  { in: { SUM: "1", OV: "1" }, out: { SAT: "1" } },
+  { in: { SUM: "0", OV: "0" }, out: { SAT: "0" } },
     ],
     hint: "SAT = SUM OR OV · Living Device.",
     reward: "Saturate add lights Living Device",
   },
-{
+  {
     id: "sf.ohmux",
     title: "One-hot mux select",
     kind: "commission",
@@ -23429,14 +23429,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { OH: "1", D: "1" }, out: { Y: "1" } },
-      { in: { OH: "1", D: "0" }, out: { Y: "0" } },
-      { in: { OH: "0", D: "1" }, out: { Y: "0" } },
-      { in: { OH: "0", D: "0" }, out: { Y: "0" } },
+  { in: { OH: "1", D: "0" }, out: { Y: "0" } },
+  { in: { OH: "0", D: "1" }, out: { Y: "0" } },
+  { in: { OH: "0", D: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = OH AND D · Living Device.",
     reward: "One-hot mux lights Living Device",
   },
-{
+  {
     id: "sf.tori",
     title: "Torus wraparound hop",
     kind: "commission",
@@ -23458,14 +23458,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOP"],
     rows: [
       { in: { EDGE: "1", WRAP: "1" }, out: { HOP: "1" } },
-      { in: { EDGE: "1", WRAP: "0" }, out: { HOP: "0" } },
-      { in: { EDGE: "0", WRAP: "1" }, out: { HOP: "0" } },
-      { in: { EDGE: "0", WRAP: "0" }, out: { HOP: "0" } },
+  { in: { EDGE: "1", WRAP: "0" }, out: { HOP: "0" } },
+  { in: { EDGE: "0", WRAP: "1" }, out: { HOP: "0" } },
+  { in: { EDGE: "0", WRAP: "0" }, out: { HOP: "0" } },
     ],
     hint: "HOP = EDGE AND WRAP · Living Device.",
     reward: "Torus wrap lights Living Device",
   },
-{
+  {
     id: "sf.dline",
     title: "Dateline escape VC",
     kind: "commission",
@@ -23487,14 +23487,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { CROSS: "1", VC1: "1" }, out: { OK: "1" } },
-      { in: { CROSS: "1", VC1: "0" }, out: { OK: "0" } },
-      { in: { CROSS: "0", VC1: "1" }, out: { OK: "0" } },
-      { in: { CROSS: "0", VC1: "0" }, out: { OK: "0" } },
+  { in: { CROSS: "1", VC1: "0" }, out: { OK: "0" } },
+  { in: { CROSS: "0", VC1: "1" }, out: { OK: "0" } },
+  { in: { CROSS: "0", VC1: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = CROSS AND VC1 · Living Device.",
     reward: "Dateline lights Living Device",
   },
-{
+  {
     id: "sf.obliv",
     title: "Oblivious fixed path",
     kind: "commission",
@@ -23516,14 +23516,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PATH"],
     rows: [
       { in: { SRC: "1", DST: "1" }, out: { PATH: "1" } },
-      { in: { SRC: "1", DST: "0" }, out: { PATH: "0" } },
-      { in: { SRC: "0", DST: "1" }, out: { PATH: "0" } },
-      { in: { SRC: "0", DST: "0" }, out: { PATH: "0" } },
+  { in: { SRC: "1", DST: "0" }, out: { PATH: "0" } },
+  { in: { SRC: "0", DST: "1" }, out: { PATH: "0" } },
+  { in: { SRC: "0", DST: "0" }, out: { PATH: "0" } },
     ],
     hint: "PATH = SRC AND DST · Living Device.",
     reward: "Oblivious route lights Living Device",
   },
-{
+  {
     id: "sf.bpres",
     title: "Backpressure stall",
     kind: "commission",
@@ -23545,14 +23545,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { FULL: "1", REQ: "1" }, out: { STALL: "1" } },
-      { in: { FULL: "1", REQ: "0" }, out: { STALL: "0" } },
-      { in: { FULL: "0", REQ: "1" }, out: { STALL: "0" } },
-      { in: { FULL: "0", REQ: "0" }, out: { STALL: "0" } },
+  { in: { FULL: "1", REQ: "0" }, out: { STALL: "0" } },
+  { in: { FULL: "0", REQ: "1" }, out: { STALL: "0" } },
+  { in: { FULL: "0", REQ: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = FULL AND REQ · Living Device.",
     reward: "Backpressure lights Living Device",
   },
-{
+  {
     id: "sf.arbr",
     title: "Round-robin arbiter grant",
     kind: "commission",
@@ -23574,14 +23574,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GNT"],
     rows: [
       { in: { R0: "1", R1: "0" }, out: { GNT: "1" } },
-      { in: { R0: "0", R1: "1" }, out: { GNT: "1" } },
-      { in: { R0: "1", R1: "1" }, out: { GNT: "1" } },
-      { in: { R0: "0", R1: "0" }, out: { GNT: "0" } },
+  { in: { R0: "0", R1: "1" }, out: { GNT: "1" } },
+  { in: { R0: "1", R1: "1" }, out: { GNT: "1" } },
+  { in: { R0: "0", R1: "0" }, out: { GNT: "0" } },
     ],
     hint: "GNT = R0 OR R1 · Living Device.",
     reward: "RR arbiter lights Living Device",
   },
-{
+  {
     id: "sf.arbf",
     title: "Fixed-priority arbiter",
     kind: "commission",
@@ -23603,14 +23603,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GNT"],
     rows: [
       { in: { HI: "1", LO: "0" }, out: { GNT: "1" } },
-      { in: { HI: "0", LO: "1" }, out: { GNT: "1" } },
-      { in: { HI: "1", LO: "1" }, out: { GNT: "1" } },
-      { in: { HI: "0", LO: "0" }, out: { GNT: "0" } },
+  { in: { HI: "0", LO: "1" }, out: { GNT: "1" } },
+  { in: { HI: "1", LO: "1" }, out: { GNT: "1" } },
+  { in: { HI: "0", LO: "0" }, out: { GNT: "0" } },
     ],
     hint: "GNT = HI OR LO · Living Device.",
     reward: "Fixed arbiter lights Living Device",
   },
-{
+  {
     id: "sf.vchan",
     title: "VC allocation grant",
     kind: "commission",
@@ -23632,14 +23632,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ALLOC"],
     rows: [
       { in: { FREE: "1", REQ: "1" }, out: { ALLOC: "1" } },
-      { in: { FREE: "1", REQ: "0" }, out: { ALLOC: "0" } },
-      { in: { FREE: "0", REQ: "1" }, out: { ALLOC: "0" } },
-      { in: { FREE: "0", REQ: "0" }, out: { ALLOC: "0" } },
+  { in: { FREE: "1", REQ: "0" }, out: { ALLOC: "0" } },
+  { in: { FREE: "0", REQ: "1" }, out: { ALLOC: "0" } },
+  { in: { FREE: "0", REQ: "0" }, out: { ALLOC: "0" } },
     ],
     hint: "ALLOC = FREE AND REQ · Living Device.",
     reward: "VC allocate lights Living Device",
   },
-{
+  {
     id: "sf.sa-g",
     title: "Switch allocation grant",
     kind: "commission",
@@ -23661,14 +23661,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SA"],
     rows: [
       { in: { VA: "1", PORT: "1" }, out: { SA: "1" } },
-      { in: { VA: "1", PORT: "0" }, out: { SA: "0" } },
-      { in: { VA: "0", PORT: "1" }, out: { SA: "0" } },
-      { in: { VA: "0", PORT: "0" }, out: { SA: "0" } },
+  { in: { VA: "1", PORT: "0" }, out: { SA: "0" } },
+  { in: { VA: "0", PORT: "1" }, out: { SA: "0" } },
+  { in: { VA: "0", PORT: "0" }, out: { SA: "0" } },
     ],
     hint: "SA = VA AND PORT · Living Device.",
     reward: "Switch alloc lights Living Device",
   },
-{
+  {
     id: "sf.free-l",
     title: "Freelist release on retire",
     kind: "commission",
@@ -23690,14 +23690,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FREE"],
     rows: [
       { in: { RETIRE: "1", OLD: "1" }, out: { FREE: "1" } },
-      { in: { RETIRE: "1", OLD: "0" }, out: { FREE: "0" } },
-      { in: { RETIRE: "0", OLD: "1" }, out: { FREE: "0" } },
-      { in: { RETIRE: "0", OLD: "0" }, out: { FREE: "0" } },
+  { in: { RETIRE: "1", OLD: "0" }, out: { FREE: "0" } },
+  { in: { RETIRE: "0", OLD: "1" }, out: { FREE: "0" } },
+  { in: { RETIRE: "0", OLD: "0" }, out: { FREE: "0" } },
     ],
     hint: "FREE = RETIRE AND OLD · Living Device.",
     reward: "Freelist release lights Living Device",
   },
-{
+  {
     id: "sf.btb-m",
     title: "BTB miss not-taken fallthrough",
     kind: "commission",
@@ -23719,14 +23719,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["NT"],
     rows: [
       { in: { BR: "1", MISS: "1" }, out: { NT: "1" } },
-      { in: { BR: "1", MISS: "0" }, out: { NT: "0" } },
-      { in: { BR: "0", MISS: "1" }, out: { NT: "0" } },
-      { in: { BR: "0", MISS: "0" }, out: { NT: "0" } },
+  { in: { BR: "1", MISS: "0" }, out: { NT: "0" } },
+  { in: { BR: "0", MISS: "1" }, out: { NT: "0" } },
+  { in: { BR: "0", MISS: "0" }, out: { NT: "0" } },
     ],
     hint: "NT = BR AND MISS · Living Device.",
     reward: "BTB miss lights Living Device",
   },
-{
+  {
     id: "sf.ras-u",
     title: "RAS push on call",
     kind: "commission",
@@ -23748,14 +23748,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PUSH"],
     rows: [
       { in: { CALL: "1", LINK: "1" }, out: { PUSH: "1" } },
-      { in: { CALL: "1", LINK: "0" }, out: { PUSH: "0" } },
-      { in: { CALL: "0", LINK: "1" }, out: { PUSH: "0" } },
-      { in: { CALL: "0", LINK: "0" }, out: { PUSH: "0" } },
+  { in: { CALL: "1", LINK: "0" }, out: { PUSH: "0" } },
+  { in: { CALL: "0", LINK: "1" }, out: { PUSH: "0" } },
+  { in: { CALL: "0", LINK: "0" }, out: { PUSH: "0" } },
     ],
     hint: "PUSH = CALL AND LINK · Living Device.",
     reward: "RAS push lights Living Device",
   },
-{
+  {
     id: "sf.ras-d",
     title: "RAS pop on return",
     kind: "commission",
@@ -23777,14 +23777,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["POP"],
     rows: [
       { in: { RET: "1", HIT: "1" }, out: { POP: "1" } },
-      { in: { RET: "1", HIT: "0" }, out: { POP: "0" } },
-      { in: { RET: "0", HIT: "1" }, out: { POP: "0" } },
-      { in: { RET: "0", HIT: "0" }, out: { POP: "0" } },
+  { in: { RET: "1", HIT: "0" }, out: { POP: "0" } },
+  { in: { RET: "0", HIT: "1" }, out: { POP: "0" } },
+  { in: { RET: "0", HIT: "0" }, out: { POP: "0" } },
     ],
     hint: "POP = RET AND HIT · Living Device.",
     reward: "RAS pop lights Living Device",
   },
-{
+  {
     id: "sf.ret-s",
     title: "Return-stack top target",
     kind: "commission",
@@ -23806,14 +23806,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TGT"],
     rows: [
       { in: { RET: "1", TOP: "1" }, out: { TGT: "1" } },
-      { in: { RET: "1", TOP: "0" }, out: { TGT: "0" } },
-      { in: { RET: "0", TOP: "1" }, out: { TGT: "0" } },
-      { in: { RET: "0", TOP: "0" }, out: { TGT: "0" } },
+  { in: { RET: "1", TOP: "0" }, out: { TGT: "0" } },
+  { in: { RET: "0", TOP: "1" }, out: { TGT: "0" } },
+  { in: { RET: "0", TOP: "0" }, out: { TGT: "0" } },
     ],
     hint: "TGT = RET AND TOP · Living Device.",
     reward: "Return stack lights Living Device",
   },
-{
+  {
     id: "sf.ibr",
     title: "Indirect branch BTB target",
     kind: "commission",
@@ -23835,14 +23835,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TGT"],
     rows: [
       { in: { IND: "1", BTB: "1" }, out: { TGT: "1" } },
-      { in: { IND: "1", BTB: "0" }, out: { TGT: "0" } },
-      { in: { IND: "0", BTB: "1" }, out: { TGT: "0" } },
-      { in: { IND: "0", BTB: "0" }, out: { TGT: "0" } },
+  { in: { IND: "1", BTB: "0" }, out: { TGT: "0" } },
+  { in: { IND: "0", BTB: "1" }, out: { TGT: "0" } },
+  { in: { IND: "0", BTB: "0" }, out: { TGT: "0" } },
     ],
     hint: "TGT = IND AND BTB · Living Device.",
     reward: "Indirect branch lights Living Device",
   },
-{
+  {
     id: "sf.loop-t",
     title: "Loop counter terminate",
     kind: "commission",
@@ -23864,14 +23864,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EXIT"],
     rows: [
       { in: { CNT: "1", ZERO: "1" }, out: { EXIT: "1" } },
-      { in: { CNT: "1", ZERO: "0" }, out: { EXIT: "0" } },
-      { in: { CNT: "0", ZERO: "1" }, out: { EXIT: "0" } },
-      { in: { CNT: "0", ZERO: "0" }, out: { EXIT: "0" } },
+  { in: { CNT: "1", ZERO: "0" }, out: { EXIT: "0" } },
+  { in: { CNT: "0", ZERO: "1" }, out: { EXIT: "0" } },
+  { in: { CNT: "0", ZERO: "0" }, out: { EXIT: "0" } },
     ],
     hint: "EXIT = CNT AND ZERO · Living Device.",
     reward: "Loop terminate lights Living Device",
   },
-{
+  {
     id: "sf.itt",
     title: "ITTAGE tagged history hit",
     kind: "commission",
@@ -23893,14 +23893,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { HIST: "1", TAG: "1" }, out: { HIT: "1" } },
-      { in: { HIST: "1", TAG: "0" }, out: { HIT: "0" } },
-      { in: { HIST: "0", TAG: "1" }, out: { HIT: "0" } },
-      { in: { HIST: "0", TAG: "0" }, out: { HIT: "0" } },
+  { in: { HIST: "1", TAG: "0" }, out: { HIT: "0" } },
+  { in: { HIST: "0", TAG: "1" }, out: { HIT: "0" } },
+  { in: { HIST: "0", TAG: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = HIST AND TAG · Living Device.",
     reward: "ITTAGE hit lights Living Device",
   },
-{
+  {
     id: "sf.mmie",
     title: "MSTATUS global MIE gate",
     kind: "commission",
@@ -23922,14 +23922,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EN"],
     rows: [
       { in: { MIE: "1", GIE: "1" }, out: { EN: "1" } },
-      { in: { MIE: "1", GIE: "0" }, out: { EN: "0" } },
-      { in: { MIE: "0", GIE: "1" }, out: { EN: "0" } },
-      { in: { MIE: "0", GIE: "0" }, out: { EN: "0" } },
+  { in: { MIE: "1", GIE: "0" }, out: { EN: "0" } },
+  { in: { MIE: "0", GIE: "1" }, out: { EN: "0" } },
+  { in: { MIE: "0", GIE: "0" }, out: { EN: "0" } },
     ],
     hint: "EN = MIE AND GIE · Living Device.",
     reward: "MSTATUS.MIE lights Living Device",
   },
-{
+  {
     id: "sf.mieg",
     title: "MIE pending interrupt fire",
     kind: "commission",
@@ -23951,14 +23951,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FIRE"],
     rows: [
       { in: { PEND: "1", MIE: "1" }, out: { FIRE: "1" } },
-      { in: { PEND: "1", MIE: "0" }, out: { FIRE: "0" } },
-      { in: { PEND: "0", MIE: "1" }, out: { FIRE: "0" } },
-      { in: { PEND: "0", MIE: "0" }, out: { FIRE: "0" } },
+  { in: { PEND: "1", MIE: "0" }, out: { FIRE: "0" } },
+  { in: { PEND: "0", MIE: "1" }, out: { FIRE: "0" } },
+  { in: { PEND: "0", MIE: "0" }, out: { FIRE: "0" } },
     ],
     hint: "FIRE = PEND AND MIE · Living Device.",
     reward: "MIE gate lights Living Device",
   },
-{
+  {
     id: "sf.mepcw",
     title: "MEPC trap PC save",
     kind: "commission",
@@ -23980,14 +23980,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SAVE"],
     rows: [
       { in: { TRAP: "1", PC: "1" }, out: { SAVE: "1" } },
-      { in: { TRAP: "1", PC: "0" }, out: { SAVE: "0" } },
-      { in: { TRAP: "0", PC: "1" }, out: { SAVE: "0" } },
-      { in: { TRAP: "0", PC: "0" }, out: { SAVE: "0" } },
+  { in: { TRAP: "1", PC: "0" }, out: { SAVE: "0" } },
+  { in: { TRAP: "0", PC: "1" }, out: { SAVE: "0" } },
+  { in: { TRAP: "0", PC: "0" }, out: { SAVE: "0" } },
     ],
     hint: "SAVE = TRAP AND PC · Living Device.",
     reward: "MEPC write lights Living Device",
   },
-{
+  {
     id: "sf.mtvalc",
     title: "MTVAL fault address capture",
     kind: "commission",
@@ -24009,14 +24009,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CAP"],
     rows: [
       { in: { FAULT: "1", ADDR: "1" }, out: { CAP: "1" } },
-      { in: { FAULT: "1", ADDR: "0" }, out: { CAP: "0" } },
-      { in: { FAULT: "0", ADDR: "1" }, out: { CAP: "0" } },
-      { in: { FAULT: "0", ADDR: "0" }, out: { CAP: "0" } },
+  { in: { FAULT: "1", ADDR: "0" }, out: { CAP: "0" } },
+  { in: { FAULT: "0", ADDR: "1" }, out: { CAP: "0" } },
+  { in: { FAULT: "0", ADDR: "0" }, out: { CAP: "0" } },
     ],
     hint: "CAP = FAULT AND ADDR · Living Device.",
     reward: "MTVAL capture lights Living Device",
   },
-{
+  {
     id: "sf.wfiw",
     title: "WFI wait until IRQ",
     kind: "commission",
@@ -24038,14 +24038,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WAKE"],
     rows: [
       { in: { IDLE: "1", IRQ: "1" }, out: { WAKE: "1" } },
-      { in: { IDLE: "1", IRQ: "0" }, out: { WAKE: "0" } },
-      { in: { IDLE: "0", IRQ: "1" }, out: { WAKE: "0" } },
-      { in: { IDLE: "0", IRQ: "0" }, out: { WAKE: "0" } },
+  { in: { IDLE: "1", IRQ: "0" }, out: { WAKE: "0" } },
+  { in: { IDLE: "0", IRQ: "1" }, out: { WAKE: "0" } },
+  { in: { IDLE: "0", IRQ: "0" }, out: { WAKE: "0" } },
     ],
     hint: "WAKE = IDLE AND IRQ · Living Device.",
     reward: "WFI wait lights Living Device",
   },
-{
+  {
     id: "sf.srete",
     title: "SRET privilege return",
     kind: "commission",
@@ -24067,14 +24067,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RET"],
     rows: [
       { in: { SRET: "1", SIE: "1" }, out: { RET: "1" } },
-      { in: { SRET: "1", SIE: "0" }, out: { RET: "0" } },
-      { in: { SRET: "0", SIE: "1" }, out: { RET: "0" } },
-      { in: { SRET: "0", SIE: "0" }, out: { RET: "0" } },
+  { in: { SRET: "1", SIE: "0" }, out: { RET: "0" } },
+  { in: { SRET: "0", SIE: "1" }, out: { RET: "0" } },
+  { in: { SRET: "0", SIE: "0" }, out: { RET: "0" } },
     ],
     hint: "RET = SRET AND SIE · Living Device.",
     reward: "SRET enable lights Living Device",
   },
-{
+  {
     id: "sf.sfencv",
     title: "SFENCE.VMA TLB invalidate",
     kind: "commission",
@@ -24096,14 +24096,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["INV"],
     rows: [
       { in: { FENCE: "1", ASID: "1" }, out: { INV: "1" } },
-      { in: { FENCE: "1", ASID: "0" }, out: { INV: "0" } },
-      { in: { FENCE: "0", ASID: "1" }, out: { INV: "0" } },
-      { in: { FENCE: "0", ASID: "0" }, out: { INV: "0" } },
+  { in: { FENCE: "1", ASID: "0" }, out: { INV: "0" } },
+  { in: { FENCE: "0", ASID: "1" }, out: { INV: "0" } },
+  { in: { FENCE: "0", ASID: "0" }, out: { INV: "0" } },
     ],
     hint: "INV = FENCE AND ASID · Living Device.",
     reward: "SFENCE.VMA lights Living Device",
   },
-{
+  {
     id: "sf.sv39v",
     title: "SV39 page-table walk",
     kind: "commission",
@@ -24125,14 +24125,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PTE"],
     rows: [
       { in: { VA: "1", VALID: "1" }, out: { PTE: "1" } },
-      { in: { VA: "1", VALID: "0" }, out: { PTE: "0" } },
-      { in: { VA: "0", VALID: "1" }, out: { PTE: "0" } },
-      { in: { VA: "0", VALID: "0" }, out: { PTE: "0" } },
+  { in: { VA: "1", VALID: "0" }, out: { PTE: "0" } },
+  { in: { VA: "0", VALID: "1" }, out: { PTE: "0" } },
+  { in: { VA: "0", VALID: "0" }, out: { PTE: "0" } },
     ],
     hint: "PTE = VA AND VALID · Living Device.",
     reward: "SV39 walk lights Living Device",
   },
-{
+  {
     id: "sf.agea",
     title: "Age-based arbiter grant",
     kind: "commission",
@@ -24154,14 +24154,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GNT"],
     rows: [
       { in: { OLD: "1", REQ: "1" }, out: { GNT: "1" } },
-      { in: { OLD: "1", REQ: "0" }, out: { GNT: "0" } },
-      { in: { OLD: "0", REQ: "1" }, out: { GNT: "0" } },
-      { in: { OLD: "0", REQ: "0" }, out: { GNT: "0" } },
+  { in: { OLD: "1", REQ: "0" }, out: { GNT: "0" } },
+  { in: { OLD: "0", REQ: "1" }, out: { GNT: "0" } },
+  { in: { OLD: "0", REQ: "0" }, out: { GNT: "0" } },
     ],
     hint: "GNT = OLD AND REQ · Living Device.",
     reward: "Age arbiter lights Living Device",
   },
-{
+  {
     id: "sf.marb",
     title: "Matrix arbiter cell grant",
     kind: "commission",
@@ -24183,14 +24183,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GNT"],
     rows: [
       { in: { ROW: "1", COL: "1" }, out: { GNT: "1" } },
-      { in: { ROW: "1", COL: "0" }, out: { GNT: "0" } },
-      { in: { ROW: "0", COL: "1" }, out: { GNT: "0" } },
-      { in: { ROW: "0", COL: "0" }, out: { GNT: "0" } },
+  { in: { ROW: "1", COL: "0" }, out: { GNT: "0" } },
+  { in: { ROW: "0", COL: "1" }, out: { GNT: "0" } },
+  { in: { ROW: "0", COL: "0" }, out: { GNT: "0" } },
     ],
     hint: "GNT = ROW AND COL · Living Device.",
     reward: "Matrix arbiter lights Living Device",
   },
-{
+  {
     id: "sf.arbl",
     title: "LRU arbiter grant",
     kind: "commission",
@@ -24212,14 +24212,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GNT"],
     rows: [
       { in: { MRU: "1", REQ: "1" }, out: { GNT: "1" } },
-      { in: { MRU: "1", REQ: "0" }, out: { GNT: "0" } },
-      { in: { MRU: "0", REQ: "1" }, out: { GNT: "0" } },
-      { in: { MRU: "0", REQ: "0" }, out: { GNT: "0" } },
+  { in: { MRU: "1", REQ: "0" }, out: { GNT: "0" } },
+  { in: { MRU: "0", REQ: "1" }, out: { GNT: "0" } },
+  { in: { MRU: "0", REQ: "0" }, out: { GNT: "0" } },
     ],
     hint: "GNT = MRU AND REQ · Living Device.",
     reward: "LRU arbiter lights Living Device",
   },
-{
+  {
     id: "sf.credb",
     title: "Credit bubble on send",
     kind: "commission",
@@ -24241,14 +24241,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BUB"],
     rows: [
       { in: { SEND: "1", CRED: "1" }, out: { BUB: "1" } },
-      { in: { SEND: "1", CRED: "0" }, out: { BUB: "0" } },
-      { in: { SEND: "0", CRED: "1" }, out: { BUB: "0" } },
-      { in: { SEND: "0", CRED: "0" }, out: { BUB: "0" } },
+  { in: { SEND: "1", CRED: "0" }, out: { BUB: "0" } },
+  { in: { SEND: "0", CRED: "1" }, out: { BUB: "0" } },
+  { in: { SEND: "0", CRED: "0" }, out: { BUB: "0" } },
     ],
     hint: "BUB = SEND AND CRED · Living Device.",
     reward: "Credit bubble lights Living Device",
   },
-{
+  {
     id: "sf.vcg",
     title: "VC grant hold",
     kind: "commission",
@@ -24270,14 +24270,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GNT"],
     rows: [
       { in: { WIN: "1", HOLD: "1" }, out: { GNT: "1" } },
-      { in: { WIN: "1", HOLD: "0" }, out: { GNT: "0" } },
-      { in: { WIN: "0", HOLD: "1" }, out: { GNT: "0" } },
-      { in: { WIN: "0", HOLD: "0" }, out: { GNT: "0" } },
+  { in: { WIN: "1", HOLD: "0" }, out: { GNT: "0" } },
+  { in: { WIN: "0", HOLD: "1" }, out: { GNT: "0" } },
+  { in: { WIN: "0", HOLD: "0" }, out: { GNT: "0" } },
     ],
     hint: "GNT = WIN AND HOLD · Living Device.",
     reward: "VC grant hold lights Living Device",
   },
-{
+  {
     id: "sf.stg",
     title: "Switch traversal grant",
     kind: "commission",
@@ -24299,14 +24299,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ST"],
     rows: [
       { in: { VA: "1", SA: "1" }, out: { ST: "1" } },
-      { in: { VA: "1", SA: "0" }, out: { ST: "0" } },
-      { in: { VA: "0", SA: "1" }, out: { ST: "0" } },
-      { in: { VA: "0", SA: "0" }, out: { ST: "0" } },
+  { in: { VA: "1", SA: "0" }, out: { ST: "0" } },
+  { in: { VA: "0", SA: "1" }, out: { ST: "0" } },
+  { in: { VA: "0", SA: "0" }, out: { ST: "0" } },
     ],
     hint: "ST = VA AND SA · Living Device.",
     reward: "ST grant lights Living Device",
   },
-{
+  {
     id: "sf.rcg",
     title: "Route compute on head",
     kind: "commission",
@@ -24328,14 +24328,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RC"],
     rows: [
       { in: { HEAD: "1", ROUTE: "1" }, out: { RC: "1" } },
-      { in: { HEAD: "1", ROUTE: "0" }, out: { RC: "0" } },
-      { in: { HEAD: "0", ROUTE: "1" }, out: { RC: "0" } },
-      { in: { HEAD: "0", ROUTE: "0" }, out: { RC: "0" } },
+  { in: { HEAD: "1", ROUTE: "0" }, out: { RC: "0" } },
+  { in: { HEAD: "0", ROUTE: "1" }, out: { RC: "0" } },
+  { in: { HEAD: "0", ROUTE: "0" }, out: { RC: "0" } },
     ],
     hint: "RC = HEAD AND ROUTE · Living Device.",
     reward: "RC grant lights Living Device",
   },
-{
+  {
     id: "sf.cutt",
     title: "Cut-through body follow",
     kind: "commission",
@@ -24357,14 +24357,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CUT"],
     rows: [
       { in: { HEAD: "1", BODY: "1" }, out: { CUT: "1" } },
-      { in: { HEAD: "1", BODY: "0" }, out: { CUT: "0" } },
-      { in: { HEAD: "0", BODY: "1" }, out: { CUT: "0" } },
-      { in: { HEAD: "0", BODY: "0" }, out: { CUT: "0" } },
+  { in: { HEAD: "1", BODY: "0" }, out: { CUT: "0" } },
+  { in: { HEAD: "0", BODY: "1" }, out: { CUT: "0" } },
+  { in: { HEAD: "0", BODY: "0" }, out: { CUT: "0" } },
     ],
     hint: "CUT = HEAD AND BODY · Living Device.",
     reward: "Cut-through lights Living Device",
   },
-{
+  {
     id: "sf.strp",
     title: "Stride prefetch next line",
     kind: "commission",
@@ -24386,14 +24386,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PREF"],
     rows: [
       { in: { STRIDE: "1", HIT: "1" }, out: { PREF: "1" } },
-      { in: { STRIDE: "1", HIT: "0" }, out: { PREF: "0" } },
-      { in: { STRIDE: "0", HIT: "1" }, out: { PREF: "0" } },
-      { in: { STRIDE: "0", HIT: "0" }, out: { PREF: "0" } },
+  { in: { STRIDE: "1", HIT: "0" }, out: { PREF: "0" } },
+  { in: { STRIDE: "0", HIT: "1" }, out: { PREF: "0" } },
+  { in: { STRIDE: "0", HIT: "0" }, out: { PREF: "0" } },
     ],
     hint: "PREF = STRIDE AND HIT · Living Device.",
     reward: "Stride pref lights Living Device",
   },
-{
+  {
     id: "sf.sbuf",
     title: "Stream buffer sequential fill",
     kind: "commission",
@@ -24415,14 +24415,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FILL"],
     rows: [
       { in: { SEQ: "1", MISS: "1" }, out: { FILL: "1" } },
-      { in: { SEQ: "1", MISS: "0" }, out: { FILL: "0" } },
-      { in: { SEQ: "0", MISS: "1" }, out: { FILL: "0" } },
-      { in: { SEQ: "0", MISS: "0" }, out: { FILL: "0" } },
+  { in: { SEQ: "1", MISS: "0" }, out: { FILL: "0" } },
+  { in: { SEQ: "0", MISS: "1" }, out: { FILL: "0" } },
+  { in: { SEQ: "0", MISS: "0" }, out: { FILL: "0" } },
     ],
     hint: "FILL = SEQ AND MISS · Living Device.",
     reward: "Stream buffer lights Living Device",
   },
-{
+  {
     id: "sf.plru",
     title: "PLRU tree victim pick",
     kind: "commission",
@@ -24444,14 +24444,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VICT"],
     rows: [
       { in: { TREE: "1", MISS: "1" }, out: { VICT: "1" } },
-      { in: { TREE: "1", MISS: "0" }, out: { VICT: "0" } },
-      { in: { TREE: "0", MISS: "1" }, out: { VICT: "0" } },
-      { in: { TREE: "0", MISS: "0" }, out: { VICT: "0" } },
+  { in: { TREE: "1", MISS: "0" }, out: { VICT: "0" } },
+  { in: { TREE: "0", MISS: "1" }, out: { VICT: "0" } },
+  { in: { TREE: "0", MISS: "0" }, out: { VICT: "0" } },
     ],
     hint: "VICT = TREE AND MISS · Living Device.",
     reward: "PLRU victim lights Living Device",
   },
-{
+  {
     id: "sf.srrip",
     title: "SRRIP max-RRPV victim",
     kind: "commission",
@@ -24473,14 +24473,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VICT"],
     rows: [
       { in: { RRPV: "1", MAX: "1" }, out: { VICT: "1" } },
-      { in: { RRPV: "1", MAX: "0" }, out: { VICT: "0" } },
-      { in: { RRPV: "0", MAX: "1" }, out: { VICT: "0" } },
-      { in: { RRPV: "0", MAX: "0" }, out: { VICT: "0" } },
+  { in: { RRPV: "1", MAX: "0" }, out: { VICT: "0" } },
+  { in: { RRPV: "0", MAX: "1" }, out: { VICT: "0" } },
+  { in: { RRPV: "0", MAX: "0" }, out: { VICT: "0" } },
     ],
     hint: "VICT = RRPV AND MAX · Living Device.",
     reward: "SRRIP victim lights Living Device",
   },
-{
+  {
     id: "sf.waya",
     title: "Way predictor tag hit",
     kind: "commission",
@@ -24502,14 +24502,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { PRED: "1", TAG: "1" }, out: { HIT: "1" } },
-      { in: { PRED: "1", TAG: "0" }, out: { HIT: "0" } },
-      { in: { PRED: "0", TAG: "1" }, out: { HIT: "0" } },
-      { in: { PRED: "0", TAG: "0" }, out: { HIT: "0" } },
+  { in: { PRED: "1", TAG: "0" }, out: { HIT: "0" } },
+  { in: { PRED: "0", TAG: "1" }, out: { HIT: "0" } },
+  { in: { PRED: "0", TAG: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = PRED AND TAG · Living Device.",
     reward: "Way predict lights Living Device",
   },
-{
+  {
     id: "sf.fb",
     title: "Fill buffer line hold",
     kind: "commission",
@@ -24531,14 +24531,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { MISS: "1", LINE: "1" }, out: { HOLD: "1" } },
-      { in: { MISS: "1", LINE: "0" }, out: { HOLD: "0" } },
-      { in: { MISS: "0", LINE: "1" }, out: { HOLD: "0" } },
-      { in: { MISS: "0", LINE: "0" }, out: { HOLD: "0" } },
+  { in: { MISS: "1", LINE: "0" }, out: { HOLD: "0" } },
+  { in: { MISS: "0", LINE: "1" }, out: { HOLD: "0" } },
+  { in: { MISS: "0", LINE: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = MISS AND LINE · Living Device.",
     reward: "Fill buffer lights Living Device",
   },
-{
+  {
     id: "sf.mshrc",
     title: "MSHR same-line coalesce",
     kind: "commission",
@@ -24560,14 +24560,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["JOIN"],
     rows: [
       { in: { MISS: "1", SAME: "1" }, out: { JOIN: "1" } },
-      { in: { MISS: "1", SAME: "0" }, out: { JOIN: "0" } },
-      { in: { MISS: "0", SAME: "1" }, out: { JOIN: "0" } },
-      { in: { MISS: "0", SAME: "0" }, out: { JOIN: "0" } },
+  { in: { MISS: "1", SAME: "0" }, out: { JOIN: "0" } },
+  { in: { MISS: "0", SAME: "1" }, out: { JOIN: "0" } },
+  { in: { MISS: "0", SAME: "0" }, out: { JOIN: "0" } },
     ],
     hint: "JOIN = MISS AND SAME · Living Device.",
     reward: "MSHR coalesce lights Living Device",
   },
-{
+  {
     id: "sf.dirf",
     title: "Directory owner data forward",
     kind: "commission",
@@ -24589,14 +24589,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FWD"],
     rows: [
       { in: { REQ: "1", OWNER: "1" }, out: { FWD: "1" } },
-      { in: { REQ: "1", OWNER: "0" }, out: { FWD: "0" } },
-      { in: { REQ: "0", OWNER: "1" }, out: { FWD: "0" } },
-      { in: { REQ: "0", OWNER: "0" }, out: { FWD: "0" } },
+  { in: { REQ: "1", OWNER: "0" }, out: { FWD: "0" } },
+  { in: { REQ: "0", OWNER: "1" }, out: { FWD: "0" } },
+  { in: { REQ: "0", OWNER: "0" }, out: { FWD: "0" } },
     ],
     hint: "FWD = REQ AND OWNER · Living Device.",
     reward: "Directory forward lights Living Device",
   },
-{
+  {
     id: "sf.qosw",
     title: "QoS weighted class grant",
     kind: "commission",
@@ -24618,14 +24618,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GNT"],
     rows: [
       { in: { WGT: "1", REQ: "1" }, out: { GNT: "1" } },
-      { in: { WGT: "1", REQ: "0" }, out: { GNT: "0" } },
-      { in: { WGT: "0", REQ: "1" }, out: { GNT: "0" } },
-      { in: { WGT: "0", REQ: "0" }, out: { GNT: "0" } },
+  { in: { WGT: "1", REQ: "0" }, out: { GNT: "0" } },
+  { in: { WGT: "0", REQ: "1" }, out: { GNT: "0" } },
+  { in: { WGT: "0", REQ: "0" }, out: { GNT: "0" } },
     ],
     hint: "GNT = WGT AND REQ · Living Device.",
     reward: "QoS weight lights Living Device",
   },
-{
+  {
     id: "sf.pinv",
     title: "Priority inversion block",
     kind: "commission",
@@ -24647,14 +24647,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BLOCK"],
     rows: [
       { in: { LOW: "1", HOLD: "1" }, out: { BLOCK: "1" } },
-      { in: { LOW: "1", HOLD: "0" }, out: { BLOCK: "0" } },
-      { in: { LOW: "0", HOLD: "1" }, out: { BLOCK: "0" } },
-      { in: { LOW: "0", HOLD: "0" }, out: { BLOCK: "0" } },
+  { in: { LOW: "1", HOLD: "0" }, out: { BLOCK: "0" } },
+  { in: { LOW: "0", HOLD: "1" }, out: { BLOCK: "0" } },
+  { in: { LOW: "0", HOLD: "0" }, out: { BLOCK: "0" } },
     ],
     hint: "BLOCK = LOW AND HOLD · Living Device.",
     reward: "Priority invert lights Living Device",
   },
-{
+  {
     id: "sf.dimo",
     title: "Dimension-order X-then-Y",
     kind: "commission",
@@ -24676,14 +24676,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TURN"],
     rows: [
       { in: { XDONE: "1", YNEED: "1" }, out: { TURN: "1" } },
-      { in: { XDONE: "1", YNEED: "0" }, out: { TURN: "0" } },
-      { in: { XDONE: "0", YNEED: "1" }, out: { TURN: "0" } },
-      { in: { XDONE: "0", YNEED: "0" }, out: { TURN: "0" } },
+  { in: { XDONE: "1", YNEED: "0" }, out: { TURN: "0" } },
+  { in: { XDONE: "0", YNEED: "1" }, out: { TURN: "0" } },
+  { in: { XDONE: "0", YNEED: "0" }, out: { TURN: "0" } },
     ],
     hint: "TURN = XDONE AND YNEED · Living Device.",
     reward: "Dim-order lights Living Device",
   },
-{
+  {
     id: "sf.xyyx",
     title: "XY-YX dual DOR classes",
     kind: "commission",
@@ -24705,14 +24705,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { XY: "1", YX: "0" }, out: { OK: "1" } },
-      { in: { XY: "0", YX: "1" }, out: { OK: "1" } },
-      { in: { XY: "1", YX: "1" }, out: { OK: "1" } },
-      { in: { XY: "0", YX: "0" }, out: { OK: "0" } },
+  { in: { XY: "0", YX: "1" }, out: { OK: "1" } },
+  { in: { XY: "1", YX: "1" }, out: { OK: "1" } },
+  { in: { XY: "0", YX: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = XY OR YX · Living Device.",
     reward: "XY-YX lights Living Device",
   },
-{
+  {
     id: "sf.looka",
     title: "Look-ahead next hop",
     kind: "commission",
@@ -24734,14 +24734,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LA"],
     rows: [
       { in: { NEXT: "1", HEAD: "1" }, out: { LA: "1" } },
-      { in: { NEXT: "1", HEAD: "0" }, out: { LA: "0" } },
-      { in: { NEXT: "0", HEAD: "1" }, out: { LA: "0" } },
-      { in: { NEXT: "0", HEAD: "0" }, out: { LA: "0" } },
+  { in: { NEXT: "1", HEAD: "0" }, out: { LA: "0" } },
+  { in: { NEXT: "0", HEAD: "1" }, out: { LA: "0" } },
+  { in: { NEXT: "0", HEAD: "0" }, out: { LA: "0" } },
     ],
     hint: "LA = NEXT AND HEAD · Living Device.",
     reward: "Look-ahead lights Living Device",
   },
-{
+  {
     id: "sf.specsa",
     title: "Speculative SA with VA",
     kind: "commission",
@@ -24763,14 +24763,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SA"],
     rows: [
       { in: { SPEC: "1", VA: "1" }, out: { SA: "1" } },
-      { in: { SPEC: "1", VA: "0" }, out: { SA: "0" } },
-      { in: { SPEC: "0", VA: "1" }, out: { SA: "0" } },
-      { in: { SPEC: "0", VA: "0" }, out: { SA: "0" } },
+  { in: { SPEC: "1", VA: "0" }, out: { SA: "0" } },
+  { in: { SPEC: "0", VA: "1" }, out: { SA: "0" } },
+  { in: { SPEC: "0", VA: "0" }, out: { SA: "0" } },
     ],
     hint: "SA = SPEC AND VA · Living Device.",
     reward: "Spec SA lights Living Device",
   },
-{
+  {
     id: "sf.tokb",
     title: "Token-bucket packet admit",
     kind: "commission",
@@ -24792,14 +24792,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SEND"],
     rows: [
       { in: { TOKEN: "1", PKT: "1" }, out: { SEND: "1" } },
-      { in: { TOKEN: "1", PKT: "0" }, out: { SEND: "0" } },
-      { in: { TOKEN: "0", PKT: "1" }, out: { SEND: "0" } },
-      { in: { TOKEN: "0", PKT: "0" }, out: { SEND: "0" } },
+  { in: { TOKEN: "1", PKT: "0" }, out: { SEND: "0" } },
+  { in: { TOKEN: "0", PKT: "1" }, out: { SEND: "0" } },
+  { in: { TOKEN: "0", PKT: "0" }, out: { SEND: "0" } },
     ],
     hint: "SEND = TOKEN AND PKT · Living Device.",
     reward: "Token bucket lights Living Device",
   },
-{
+  {
     id: "sf.mcast",
     title: "Multicast root fanout",
     kind: "commission",
@@ -24821,14 +24821,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FAN"],
     rows: [
       { in: { ROOT: "1", MASK: "1" }, out: { FAN: "1" } },
-      { in: { ROOT: "1", MASK: "0" }, out: { FAN: "0" } },
-      { in: { ROOT: "0", MASK: "1" }, out: { FAN: "0" } },
-      { in: { ROOT: "0", MASK: "0" }, out: { FAN: "0" } },
+  { in: { ROOT: "1", MASK: "0" }, out: { FAN: "0" } },
+  { in: { ROOT: "0", MASK: "1" }, out: { FAN: "0" } },
+  { in: { ROOT: "0", MASK: "0" }, out: { FAN: "0" } },
     ],
     hint: "FAN = ROOT AND MASK · Living Device.",
     reward: "Multicast lights Living Device",
   },
-{
+  {
     id: "sf.mxrb",
     title: "MXR executable-page read",
     kind: "commission",
@@ -24850,14 +24850,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["READ"],
     rows: [
       { in: { MXR: "1", XONLY: "1" }, out: { READ: "1" } },
-      { in: { MXR: "1", XONLY: "0" }, out: { READ: "0" } },
-      { in: { MXR: "0", XONLY: "1" }, out: { READ: "0" } },
-      { in: { MXR: "0", XONLY: "0" }, out: { READ: "0" } },
+  { in: { MXR: "1", XONLY: "0" }, out: { READ: "0" } },
+  { in: { MXR: "0", XONLY: "1" }, out: { READ: "0" } },
+  { in: { MXR: "0", XONLY: "0" }, out: { READ: "0" } },
     ],
     hint: "READ = MXR AND XONLY · Living Device.",
     reward: "MXR lights Living Device",
   },
-{
+  {
     id: "sf.twb",
     title: "TW traps lower-priv WFI",
     kind: "commission",
@@ -24879,14 +24879,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TRAP"],
     rows: [
       { in: { TW: "1", WFI: "1" }, out: { TRAP: "1" } },
-      { in: { TW: "1", WFI: "0" }, out: { TRAP: "0" } },
-      { in: { TW: "0", WFI: "1" }, out: { TRAP: "0" } },
-      { in: { TW: "0", WFI: "0" }, out: { TRAP: "0" } },
+  { in: { TW: "1", WFI: "0" }, out: { TRAP: "0" } },
+  { in: { TW: "0", WFI: "1" }, out: { TRAP: "0" } },
+  { in: { TW: "0", WFI: "0" }, out: { TRAP: "0" } },
     ],
     hint: "TRAP = TW AND WFI · Living Device.",
     reward: "TW trap lights Living Device",
   },
-{
+  {
     id: "sf.ube",
     title: "UBE user big-endian",
     kind: "commission",
@@ -24908,14 +24908,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BE"],
     rows: [
       { in: { UBE: "1", ULOAD: "1" }, out: { BE: "1" } },
-      { in: { UBE: "1", ULOAD: "0" }, out: { BE: "0" } },
-      { in: { UBE: "0", ULOAD: "1" }, out: { BE: "0" } },
-      { in: { UBE: "0", ULOAD: "0" }, out: { BE: "0" } },
+  { in: { UBE: "1", ULOAD: "0" }, out: { BE: "0" } },
+  { in: { UBE: "0", ULOAD: "1" }, out: { BE: "0" } },
+  { in: { UBE: "0", ULOAD: "0" }, out: { BE: "0" } },
     ],
     hint: "BE = UBE AND ULOAD · Living Device.",
     reward: "UBE lights Living Device",
   },
-{
+  {
     id: "sf.menvc",
     title: "MENVCFG apply FIOM",
     kind: "commission",
@@ -24937,14 +24937,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ENV"],
     rows: [
       { in: { FIOM: "1", APPLY: "1" }, out: { ENV: "1" } },
-      { in: { FIOM: "1", APPLY: "0" }, out: { ENV: "0" } },
-      { in: { FIOM: "0", APPLY: "1" }, out: { ENV: "0" } },
-      { in: { FIOM: "0", APPLY: "0" }, out: { ENV: "0" } },
+  { in: { FIOM: "1", APPLY: "0" }, out: { ENV: "0" } },
+  { in: { FIOM: "0", APPLY: "1" }, out: { ENV: "0" } },
+  { in: { FIOM: "0", APPLY: "0" }, out: { ENV: "0" } },
     ],
     hint: "ENV = FIOM AND APPLY · Living Device.",
     reward: "MENVCFG lights Living Device",
   },
-{
+  {
     id: "sf.senvc",
     title: "SENVCFG apply CBZE",
     kind: "commission",
@@ -24966,14 +24966,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ENV"],
     rows: [
       { in: { CBZE: "1", APPLY: "1" }, out: { ENV: "1" } },
-      { in: { CBZE: "1", APPLY: "0" }, out: { ENV: "0" } },
-      { in: { CBZE: "0", APPLY: "1" }, out: { ENV: "0" } },
-      { in: { CBZE: "0", APPLY: "0" }, out: { ENV: "0" } },
+  { in: { CBZE: "1", APPLY: "0" }, out: { ENV: "0" } },
+  { in: { CBZE: "0", APPLY: "1" }, out: { ENV: "0" } },
+  { in: { CBZE: "0", APPLY: "0" }, out: { ENV: "0" } },
     ],
     hint: "ENV = CBZE AND APPLY · Living Device.",
     reward: "SENVCFG lights Living Device",
   },
-{
+  {
     id: "sf.scount",
     title: "SCOUNTEREN U-mode allow",
     kind: "commission",
@@ -24995,14 +24995,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { EN: "1", UMODE: "1" }, out: { OK: "1" } },
-      { in: { EN: "1", UMODE: "0" }, out: { OK: "0" } },
-      { in: { EN: "0", UMODE: "1" }, out: { OK: "0" } },
-      { in: { EN: "0", UMODE: "0" }, out: { OK: "0" } },
+  { in: { EN: "1", UMODE: "0" }, out: { OK: "0" } },
+  { in: { EN: "0", UMODE: "1" }, out: { OK: "0" } },
+  { in: { EN: "0", UMODE: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = EN AND UMODE · Living Device.",
     reward: "SCOUNTEREN lights Living Device",
   },
-{
+  {
     id: "sf.mcounth",
     title: "MCOUNTEREN S-mode allow",
     kind: "commission",
@@ -25024,14 +25024,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { EN: "1", SMODE: "1" }, out: { OK: "1" } },
-      { in: { EN: "1", SMODE: "0" }, out: { OK: "0" } },
-      { in: { EN: "0", SMODE: "1" }, out: { OK: "0" } },
-      { in: { EN: "0", SMODE: "0" }, out: { OK: "0" } },
+  { in: { EN: "1", SMODE: "0" }, out: { OK: "0" } },
+  { in: { EN: "0", SMODE: "1" }, out: { OK: "0" } },
+  { in: { EN: "0", SMODE: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = EN AND SMODE · Living Device.",
     reward: "MCOUNTEREN lights Living Device",
   },
-{
+  {
     id: "sf.minh",
     title: "MCOUNTINHIBIT freeze",
     kind: "commission",
@@ -25053,14 +25053,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { INH: "1", TICK: "1" }, out: { HOLD: "1" } },
-      { in: { INH: "1", TICK: "0" }, out: { HOLD: "0" } },
-      { in: { INH: "0", TICK: "1" }, out: { HOLD: "0" } },
-      { in: { INH: "0", TICK: "0" }, out: { HOLD: "0" } },
+  { in: { INH: "1", TICK: "0" }, out: { HOLD: "0" } },
+  { in: { INH: "0", TICK: "1" }, out: { HOLD: "0" } },
+  { in: { INH: "0", TICK: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = INH AND TICK · Living Device.",
     reward: "MCOUNTINHIBIT lights Living Device",
   },
-{
+  {
     id: "sf.meta",
     title: "Meta-predictor table chooser",
     kind: "commission",
@@ -25082,14 +25082,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PICK"],
     rows: [
       { in: { LOC: "1", GLB: "0" }, out: { PICK: "1" } },
-      { in: { LOC: "0", GLB: "1" }, out: { PICK: "1" } },
-      { in: { LOC: "1", GLB: "1" }, out: { PICK: "1" } },
-      { in: { LOC: "0", GLB: "0" }, out: { PICK: "0" } },
+  { in: { LOC: "0", GLB: "1" }, out: { PICK: "1" } },
+  { in: { LOC: "1", GLB: "1" }, out: { PICK: "1" } },
+  { in: { LOC: "0", GLB: "0" }, out: { PICK: "0" } },
     ],
     hint: "PICK = LOC OR GLB · Living Device.",
     reward: "Meta predictor lights Living Device",
   },
-{
+  {
     id: "sf.conf",
     title: "High-confidence predict use",
     kind: "commission",
@@ -25111,14 +25111,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["USE"],
     rows: [
       { in: { PRED: "1", HI: "1" }, out: { USE: "1" } },
-      { in: { PRED: "1", HI: "0" }, out: { USE: "0" } },
-      { in: { PRED: "0", HI: "1" }, out: { USE: "0" } },
-      { in: { PRED: "0", HI: "0" }, out: { USE: "0" } },
+  { in: { PRED: "1", HI: "0" }, out: { USE: "0" } },
+  { in: { PRED: "0", HI: "1" }, out: { USE: "0" } },
+  { in: { PRED: "0", HI: "0" }, out: { USE: "0" } },
     ],
     hint: "USE = PRED AND HI · Living Device.",
     reward: "Confidence lights Living Device",
   },
-{
+  {
     id: "sf.nlu",
     title: "NLU decoded uop count",
     kind: "commission",
@@ -25140,14 +25140,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["N"],
     rows: [
       { in: { UOP: "1", DEC: "1" }, out: { N: "1" } },
-      { in: { UOP: "1", DEC: "0" }, out: { N: "0" } },
-      { in: { UOP: "0", DEC: "1" }, out: { N: "0" } },
-      { in: { UOP: "0", DEC: "0" }, out: { N: "0" } },
+  { in: { UOP: "1", DEC: "0" }, out: { N: "0" } },
+  { in: { UOP: "0", DEC: "1" }, out: { N: "0" } },
+  { in: { UOP: "0", DEC: "0" }, out: { N: "0" } },
     ],
     hint: "N = UOP AND DEC · Living Device.",
     reward: "NLU count lights Living Device",
   },
-{
+  {
     id: "sf.awake",
     title: "Wakeup tag broadcast match",
     kind: "commission",
@@ -25169,14 +25169,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RDY"],
     rows: [
       { in: { TAG: "1", MATCH: "1" }, out: { RDY: "1" } },
-      { in: { TAG: "1", MATCH: "0" }, out: { RDY: "0" } },
-      { in: { TAG: "0", MATCH: "1" }, out: { RDY: "0" } },
-      { in: { TAG: "0", MATCH: "0" }, out: { RDY: "0" } },
+  { in: { TAG: "1", MATCH: "0" }, out: { RDY: "0" } },
+  { in: { TAG: "0", MATCH: "1" }, out: { RDY: "0" } },
+  { in: { TAG: "0", MATCH: "0" }, out: { RDY: "0" } },
     ],
     hint: "RDY = TAG AND MATCH · Living Device.",
     reward: "Wakeup match lights Living Device",
   },
-{
+  {
     id: "sf.selq",
     title: "Select-queue ready issue",
     kind: "commission",
@@ -25198,14 +25198,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ISS"],
     rows: [
       { in: { RDY: "1", PORT: "1" }, out: { ISS: "1" } },
-      { in: { RDY: "1", PORT: "0" }, out: { ISS: "0" } },
-      { in: { RDY: "0", PORT: "1" }, out: { ISS: "0" } },
-      { in: { RDY: "0", PORT: "0" }, out: { ISS: "0" } },
+  { in: { RDY: "1", PORT: "0" }, out: { ISS: "0" } },
+  { in: { RDY: "0", PORT: "1" }, out: { ISS: "0" } },
+  { in: { RDY: "0", PORT: "0" }, out: { ISS: "0" } },
     ],
     hint: "ISS = RDY AND PORT · Living Device.",
     reward: "Select queue lights Living Device",
   },
-{
+  {
     id: "sf.tageu",
     title: "TAGE useful-bit keep",
     kind: "commission",
@@ -25227,14 +25227,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["KEEP"],
     rows: [
       { in: { U: "1", HIT: "1" }, out: { KEEP: "1" } },
-      { in: { U: "1", HIT: "0" }, out: { KEEP: "0" } },
-      { in: { U: "0", HIT: "1" }, out: { KEEP: "0" } },
-      { in: { U: "0", HIT: "0" }, out: { KEEP: "0" } },
+  { in: { U: "1", HIT: "0" }, out: { KEEP: "0" } },
+  { in: { U: "0", HIT: "1" }, out: { KEEP: "0" } },
+  { in: { U: "0", HIT: "0" }, out: { KEEP: "0" } },
     ],
     hint: "KEEP = U AND HIT · Living Device.",
     reward: "TAGE useful lights Living Device",
   },
-{
+  {
     id: "sf.btba",
     title: "BTB allocate on taken miss",
     kind: "commission",
@@ -25256,14 +25256,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ALLOC"],
     rows: [
       { in: { MISS: "1", TAKEN: "1" }, out: { ALLOC: "1" } },
-      { in: { MISS: "1", TAKEN: "0" }, out: { ALLOC: "0" } },
-      { in: { MISS: "0", TAKEN: "1" }, out: { ALLOC: "0" } },
-      { in: { MISS: "0", TAKEN: "0" }, out: { ALLOC: "0" } },
+  { in: { MISS: "1", TAKEN: "0" }, out: { ALLOC: "0" } },
+  { in: { MISS: "0", TAKEN: "1" }, out: { ALLOC: "0" } },
+  { in: { MISS: "0", TAKEN: "0" }, out: { ALLOC: "0" } },
     ],
     hint: "ALLOC = MISS AND TAKEN · Living Device.",
     reward: "BTB allocate lights Living Device",
   },
-{
+  {
     id: "sf.cmw",
     title: "Commit width head done",
     kind: "commission",
@@ -25285,14 +25285,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["COM"],
     rows: [
       { in: { HEAD: "1", DONE: "1" }, out: { COM: "1" } },
-      { in: { HEAD: "1", DONE: "0" }, out: { COM: "0" } },
-      { in: { HEAD: "0", DONE: "1" }, out: { COM: "0" } },
-      { in: { HEAD: "0", DONE: "0" }, out: { COM: "0" } },
+  { in: { HEAD: "1", DONE: "0" }, out: { COM: "0" } },
+  { in: { HEAD: "0", DONE: "1" }, out: { COM: "0" } },
+  { in: { HEAD: "0", DONE: "0" }, out: { COM: "0" } },
     ],
     hint: "COM = HEAD AND DONE · Living Device.",
     reward: "Commit width lights Living Device",
   },
-{
+  {
     id: "sf.mill",
     title: "Miller multiplied Cgd",
     kind: "commission",
@@ -25314,14 +25314,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CM"],
     rows: [
       { in: { CGD: "1", GAIN: "1" }, out: { CM: "1" } },
-      { in: { CGD: "1", GAIN: "0" }, out: { CM: "0" } },
-      { in: { CGD: "0", GAIN: "1" }, out: { CM: "0" } },
-      { in: { CGD: "0", GAIN: "0" }, out: { CM: "0" } },
+  { in: { CGD: "1", GAIN: "0" }, out: { CM: "0" } },
+  { in: { CGD: "0", GAIN: "1" }, out: { CM: "0" } },
+  { in: { CGD: "0", GAIN: "0" }, out: { CM: "0" } },
     ],
     hint: "CM = CGD AND GAIN · Living Device.",
     reward: "Miller lights Living Device",
   },
-{
+  {
     id: "sf.slew",
     title: "Slew rate I over C",
     kind: "commission",
@@ -25343,14 +25343,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SR"],
     rows: [
       { in: { I: "1", C: "1" }, out: { SR: "1" } },
-      { in: { I: "1", C: "0" }, out: { SR: "0" } },
-      { in: { I: "0", C: "1" }, out: { SR: "0" } },
-      { in: { I: "0", C: "0" }, out: { SR: "0" } },
+  { in: { I: "1", C: "0" }, out: { SR: "0" } },
+  { in: { I: "0", C: "1" }, out: { SR: "0" } },
+  { in: { I: "0", C: "0" }, out: { SR: "0" } },
     ],
     hint: "SR = I AND C · Living Device.",
     reward: "Slew rate lights Living Device",
   },
-{
+  {
     id: "sf.ctle",
     title: "CTLE high-freq equalize",
     kind: "commission",
@@ -25372,14 +25372,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EQ"],
     rows: [
       { in: { HF: "1", CH: "1" }, out: { EQ: "1" } },
-      { in: { HF: "1", CH: "0" }, out: { EQ: "0" } },
-      { in: { HF: "0", CH: "1" }, out: { EQ: "0" } },
-      { in: { HF: "0", CH: "0" }, out: { EQ: "0" } },
+  { in: { HF: "1", CH: "0" }, out: { EQ: "0" } },
+  { in: { HF: "0", CH: "1" }, out: { EQ: "0" } },
+  { in: { HF: "0", CH: "0" }, out: { EQ: "0" } },
     ],
     hint: "EQ = HF AND CH · Living Device.",
     reward: "CTLE lights Living Device",
   },
-{
+  {
     id: "sf.ffe",
     title: "FFE pre-cursor TX shape",
     kind: "commission",
@@ -25401,14 +25401,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TX"],
     rows: [
       { in: { TAP: "1", PRE: "1" }, out: { TX: "1" } },
-      { in: { TAP: "1", PRE: "0" }, out: { TX: "0" } },
-      { in: { TAP: "0", PRE: "1" }, out: { TX: "0" } },
-      { in: { TAP: "0", PRE: "0" }, out: { TX: "0" } },
+  { in: { TAP: "1", PRE: "0" }, out: { TX: "0" } },
+  { in: { TAP: "0", PRE: "1" }, out: { TX: "0" } },
+  { in: { TAP: "0", PRE: "0" }, out: { TX: "0" } },
     ],
     hint: "TX = TAP AND PRE · Living Device.",
     reward: "FFE lights Living Device",
   },
-{
+  {
     id: "sf.dfe",
     title: "DFE prior-bit subtract",
     kind: "commission",
@@ -25430,14 +25430,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SUB"],
     rows: [
       { in: { PREV: "1", W: "1" }, out: { SUB: "1" } },
-      { in: { PREV: "1", W: "0" }, out: { SUB: "0" } },
-      { in: { PREV: "0", W: "1" }, out: { SUB: "0" } },
-      { in: { PREV: "0", W: "0" }, out: { SUB: "0" } },
+  { in: { PREV: "1", W: "0" }, out: { SUB: "0" } },
+  { in: { PREV: "0", W: "1" }, out: { SUB: "0" } },
+  { in: { PREV: "0", W: "0" }, out: { SUB: "0" } },
     ],
     hint: "SUB = PREV AND W · Living Device.",
     reward: "DFE lights Living Device",
   },
-{
+  {
     id: "sf.cdr",
     title: "CDR phase-detect lock",
     kind: "commission",
@@ -25459,14 +25459,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LOCK"],
     rows: [
       { in: { EDGE: "1", PD: "1" }, out: { LOCK: "1" } },
-      { in: { EDGE: "1", PD: "0" }, out: { LOCK: "0" } },
-      { in: { EDGE: "0", PD: "1" }, out: { LOCK: "0" } },
-      { in: { EDGE: "0", PD: "0" }, out: { LOCK: "0" } },
+  { in: { EDGE: "1", PD: "0" }, out: { LOCK: "0" } },
+  { in: { EDGE: "0", PD: "1" }, out: { LOCK: "0" } },
+  { in: { EDGE: "0", PD: "0" }, out: { LOCK: "0" } },
     ],
     hint: "LOCK = EDGE AND PD · Living Device.",
     reward: "CDR lock lights Living Device",
   },
-{
+  {
     id: "sf.termz",
     title: "Termination match Z0",
     kind: "commission",
@@ -25488,14 +25488,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MATCH"],
     rows: [
       { in: { Z0: "1", RT: "1" }, out: { MATCH: "1" } },
-      { in: { Z0: "1", RT: "0" }, out: { MATCH: "0" } },
-      { in: { Z0: "0", RT: "1" }, out: { MATCH: "0" } },
-      { in: { Z0: "0", RT: "0" }, out: { MATCH: "0" } },
+  { in: { Z0: "1", RT: "0" }, out: { MATCH: "0" } },
+  { in: { Z0: "0", RT: "1" }, out: { MATCH: "0" } },
+  { in: { Z0: "0", RT: "0" }, out: { MATCH: "0" } },
     ],
     hint: "MATCH = Z0 AND RT · Living Device.",
     reward: "Term Z lights Living Device",
   },
-{
+  {
     id: "sf.rcd",
     title: "RC delay product tau",
     kind: "commission",
@@ -25517,14 +25517,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAU"],
     rows: [
       { in: { R: "1", C: "1" }, out: { TAU: "1" } },
-      { in: { R: "1", C: "0" }, out: { TAU: "0" } },
-      { in: { R: "0", C: "1" }, out: { TAU: "0" } },
-      { in: { R: "0", C: "0" }, out: { TAU: "0" } },
+  { in: { R: "1", C: "0" }, out: { TAU: "0" } },
+  { in: { R: "0", C: "1" }, out: { TAU: "0" } },
+  { in: { R: "0", C: "0" }, out: { TAU: "0" } },
     ],
     hint: "TAU = R AND C · Living Device.",
     reward: "RC delay lights Living Device",
   },
-{
+  {
     id: "sf.esp",
     title: "Espresso ON/DC cover",
     kind: "commission",
@@ -25546,14 +25546,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["COV"],
     rows: [
       { in: { ON: "1", DC: "0" }, out: { COV: "1" } },
-      { in: { ON: "0", DC: "1" }, out: { COV: "1" } },
-      { in: { ON: "1", DC: "1" }, out: { COV: "1" } },
-      { in: { ON: "0", DC: "0" }, out: { COV: "0" } },
+  { in: { ON: "0", DC: "1" }, out: { COV: "1" } },
+  { in: { ON: "1", DC: "1" }, out: { COV: "1" } },
+  { in: { ON: "0", DC: "0" }, out: { COV: "0" } },
     ],
     hint: "COV = ON OR DC · Living Device.",
     reward: "Espresso lights Living Device",
   },
-{
+  {
     id: "sf.bdd",
     title: "BDD ordered-var node",
     kind: "commission",
@@ -25575,14 +25575,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["NODE"],
     rows: [
       { in: { VAR: "1", ORD: "1" }, out: { NODE: "1" } },
-      { in: { VAR: "1", ORD: "0" }, out: { NODE: "0" } },
-      { in: { VAR: "0", ORD: "1" }, out: { NODE: "0" } },
-      { in: { VAR: "0", ORD: "0" }, out: { NODE: "0" } },
+  { in: { VAR: "1", ORD: "0" }, out: { NODE: "0" } },
+  { in: { VAR: "0", ORD: "1" }, out: { NODE: "0" } },
+  { in: { VAR: "0", ORD: "0" }, out: { NODE: "0" } },
     ],
     hint: "NODE = VAR AND ORD · Living Device.",
     reward: "BDD lights Living Device",
   },
-{
+  {
     id: "sf.sop",
     title: "Sum-of-products OR",
     kind: "commission",
@@ -25604,14 +25604,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["F"],
     rows: [
       { in: { T1: "1", T2: "0" }, out: { F: "1" } },
-      { in: { T1: "0", T2: "1" }, out: { F: "1" } },
-      { in: { T1: "1", T2: "1" }, out: { F: "1" } },
-      { in: { T1: "0", T2: "0" }, out: { F: "0" } },
+  { in: { T1: "0", T2: "1" }, out: { F: "1" } },
+  { in: { T1: "1", T2: "1" }, out: { F: "1" } },
+  { in: { T1: "0", T2: "0" }, out: { F: "0" } },
     ],
     hint: "F = T1 OR T2 · Living Device.",
     reward: "SOP lights Living Device",
   },
-{
+  {
     id: "sf.pos",
     title: "Product-of-sums AND",
     kind: "commission",
@@ -25633,14 +25633,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["F"],
     rows: [
       { in: { C1: "1", C2: "1" }, out: { F: "1" } },
-      { in: { C1: "1", C2: "0" }, out: { F: "0" } },
-      { in: { C1: "0", C2: "1" }, out: { F: "0" } },
-      { in: { C1: "0", C2: "0" }, out: { F: "0" } },
+  { in: { C1: "1", C2: "0" }, out: { F: "0" } },
+  { in: { C1: "0", C2: "1" }, out: { F: "0" } },
+  { in: { C1: "0", C2: "0" }, out: { F: "0" } },
     ],
     hint: "F = C1 AND C2 · Living Device.",
     reward: "POS lights Living Device",
   },
-{
+  {
     id: "sf.dmx",
     title: "Demux selected path",
     kind: "commission",
@@ -25662,14 +25662,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { D: "1", SEL: "1" }, out: { Y: "1" } },
-      { in: { D: "1", SEL: "0" }, out: { Y: "0" } },
-      { in: { D: "0", SEL: "1" }, out: { Y: "0" } },
-      { in: { D: "0", SEL: "0" }, out: { Y: "0" } },
+  { in: { D: "1", SEL: "0" }, out: { Y: "0" } },
+  { in: { D: "0", SEL: "1" }, out: { Y: "0" } },
+  { in: { D: "0", SEL: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = D AND SEL · Living Device.",
     reward: "Demux lights Living Device",
   },
-{
+  {
     id: "sf.oh",
     title: "One-hot exclusive check",
     kind: "commission",
@@ -25691,14 +25691,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { A: "1", B: "0" }, out: { OK: "1" } },
-      { in: { A: "0", B: "1" }, out: { OK: "1" } },
-      { in: { A: "1", B: "1" }, out: { OK: "0" } },
-      { in: { A: "0", B: "0" }, out: { OK: "0" } },
+  { in: { A: "0", B: "1" }, out: { OK: "1" } },
+  { in: { A: "1", B: "1" }, out: { OK: "0" } },
+  { in: { A: "0", B: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = A XOR B · Living Device.",
     reward: "One-hot lights Living Device",
   },
-{
+  {
     id: "sf.gry",
     title: "Gray adjacent-bit code",
     kind: "commission",
@@ -25720,14 +25720,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["G"],
     rows: [
       { in: { B0: "0", B1: "0" }, out: { G: "0" } },
-      { in: { B0: "1", B1: "0" }, out: { G: "1" } },
-      { in: { B0: "0", B1: "1" }, out: { G: "1" } },
-      { in: { B0: "1", B1: "1" }, out: { G: "0" } },
+  { in: { B0: "1", B1: "0" }, out: { G: "1" } },
+  { in: { B0: "0", B1: "1" }, out: { G: "1" } },
+  { in: { B0: "1", B1: "1" }, out: { G: "0" } },
     ],
     hint: "G = B0 XOR B1 · Living Device.",
     reward: "Gray lights Living Device",
   },
-{
+  {
     id: "sf.ham",
     title: "Hamming parity check",
     kind: "commission",
@@ -25749,14 +25749,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CHK"],
     rows: [
       { in: { P: "0", D: "0" }, out: { CHK: "0" } },
-      { in: { P: "1", D: "0" }, out: { CHK: "1" } },
-      { in: { P: "0", D: "1" }, out: { CHK: "1" } },
-      { in: { P: "1", D: "1" }, out: { CHK: "0" } },
+  { in: { P: "1", D: "0" }, out: { CHK: "1" } },
+  { in: { P: "0", D: "1" }, out: { CHK: "1" } },
+  { in: { P: "1", D: "1" }, out: { CHK: "0" } },
     ],
     hint: "CHK = P XOR D · Living Device.",
     reward: "Hamming lights Living Device",
   },
-{
+  {
     id: "sf.flitq",
     title: "Flit queue enqueue",
     kind: "commission",
@@ -25778,14 +25778,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ENQ"],
     rows: [
       { in: { FLIT: "1", SPACE: "1" }, out: { ENQ: "1" } },
-      { in: { FLIT: "1", SPACE: "0" }, out: { ENQ: "0" } },
-      { in: { FLIT: "0", SPACE: "1" }, out: { ENQ: "0" } },
-      { in: { FLIT: "0", SPACE: "0" }, out: { ENQ: "0" } },
+  { in: { FLIT: "1", SPACE: "0" }, out: { ENQ: "0" } },
+  { in: { FLIT: "0", SPACE: "1" }, out: { ENQ: "0" } },
+  { in: { FLIT: "0", SPACE: "0" }, out: { ENQ: "0" } },
     ],
     hint: "ENQ = FLIT AND SPACE · Living Device.",
     reward: "Flit queue lights Living Device",
   },
-{
+  {
     id: "sf.sah",
     title: "SA hold through body",
     kind: "commission",
@@ -25807,14 +25807,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { GNT: "1", BODY: "1" }, out: { HOLD: "1" } },
-      { in: { GNT: "1", BODY: "0" }, out: { HOLD: "0" } },
-      { in: { GNT: "0", BODY: "1" }, out: { HOLD: "0" } },
-      { in: { GNT: "0", BODY: "0" }, out: { HOLD: "0" } },
+  { in: { GNT: "1", BODY: "0" }, out: { HOLD: "0" } },
+  { in: { GNT: "0", BODY: "1" }, out: { HOLD: "0" } },
+  { in: { GNT: "0", BODY: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = GNT AND BODY · Living Device.",
     reward: "SA hold lights Living Device",
   },
-{
+  {
     id: "sf.vah",
     title: "VA hold while keep",
     kind: "commission",
@@ -25836,14 +25836,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { ALLOC: "1", KEEP: "1" }, out: { HOLD: "1" } },
-      { in: { ALLOC: "1", KEEP: "0" }, out: { HOLD: "0" } },
-      { in: { ALLOC: "0", KEEP: "1" }, out: { HOLD: "0" } },
-      { in: { ALLOC: "0", KEEP: "0" }, out: { HOLD: "0" } },
+  { in: { ALLOC: "1", KEEP: "0" }, out: { HOLD: "0" } },
+  { in: { ALLOC: "0", KEEP: "1" }, out: { HOLD: "0" } },
+  { in: { ALLOC: "0", KEEP: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = ALLOC AND KEEP · Living Device.",
     reward: "VA hold lights Living Device",
   },
-{
+  {
     id: "sf.xbarg",
     title: "Crossbar port match",
     kind: "commission",
@@ -25865,14 +25865,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["XBAR"],
     rows: [
       { in: { IN: "1", OUT: "1" }, out: { XBAR: "1" } },
-      { in: { IN: "1", OUT: "0" }, out: { XBAR: "0" } },
-      { in: { IN: "0", OUT: "1" }, out: { XBAR: "0" } },
-      { in: { IN: "0", OUT: "0" }, out: { XBAR: "0" } },
+  { in: { IN: "1", OUT: "0" }, out: { XBAR: "0" } },
+  { in: { IN: "0", OUT: "1" }, out: { XBAR: "0" } },
+  { in: { IN: "0", OUT: "0" }, out: { XBAR: "0" } },
     ],
     hint: "XBAR = IN AND OUT · Living Device.",
     reward: "Crossbar lights Living Device",
   },
-{
+  {
     id: "sf.routet",
     title: "Route table hit port",
     kind: "commission",
@@ -25894,14 +25894,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PORT"],
     rows: [
       { in: { DST: "1", HIT: "1" }, out: { PORT: "1" } },
-      { in: { DST: "1", HIT: "0" }, out: { PORT: "0" } },
-      { in: { DST: "0", HIT: "1" }, out: { PORT: "0" } },
-      { in: { DST: "0", HIT: "0" }, out: { PORT: "0" } },
+  { in: { DST: "1", HIT: "0" }, out: { PORT: "0" } },
+  { in: { DST: "0", HIT: "1" }, out: { PORT: "0" } },
+  { in: { DST: "0", HIT: "0" }, out: { PORT: "0" } },
     ],
     hint: "PORT = DST AND HIT · Living Device.",
     reward: "Route table lights Living Device",
   },
-{
+  {
     id: "sf.inj",
     title: "Network inject ready",
     kind: "commission",
@@ -25923,14 +25923,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["INJ"],
     rows: [
       { in: { PKT: "1", READY: "1" }, out: { INJ: "1" } },
-      { in: { PKT: "1", READY: "0" }, out: { INJ: "0" } },
-      { in: { PKT: "0", READY: "1" }, out: { INJ: "0" } },
-      { in: { PKT: "0", READY: "0" }, out: { INJ: "0" } },
+  { in: { PKT: "1", READY: "0" }, out: { INJ: "0" } },
+  { in: { PKT: "0", READY: "1" }, out: { INJ: "0" } },
+  { in: { PKT: "0", READY: "0" }, out: { INJ: "0" } },
     ],
     hint: "INJ = PKT AND READY · Living Device.",
     reward: "Inject lights Living Device",
   },
-{
+  {
     id: "sf.ej",
     title: "Local tail eject",
     kind: "commission",
@@ -25952,14 +25952,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EJECT"],
     rows: [
       { in: { LOCAL: "1", TAIL: "1" }, out: { EJECT: "1" } },
-      { in: { LOCAL: "1", TAIL: "0" }, out: { EJECT: "0" } },
-      { in: { LOCAL: "0", TAIL: "1" }, out: { EJECT: "0" } },
-      { in: { LOCAL: "0", TAIL: "0" }, out: { EJECT: "0" } },
+  { in: { LOCAL: "1", TAIL: "0" }, out: { EJECT: "0" } },
+  { in: { LOCAL: "0", TAIL: "1" }, out: { EJECT: "0" } },
+  { in: { LOCAL: "0", TAIL: "0" }, out: { EJECT: "0" } },
     ],
     hint: "EJECT = LOCAL AND TAIL · Living Device.",
     reward: "Eject lights Living Device",
   },
-{
+  {
     id: "sf.ordr",
     title: "Reorder buffer release",
     kind: "commission",
@@ -25981,14 +25981,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["REL"],
     rows: [
       { in: { SEQ: "1", BUF: "1" }, out: { REL: "1" } },
-      { in: { SEQ: "1", BUF: "0" }, out: { REL: "0" } },
-      { in: { SEQ: "0", BUF: "1" }, out: { REL: "0" } },
-      { in: { SEQ: "0", BUF: "0" }, out: { REL: "0" } },
+  { in: { SEQ: "1", BUF: "0" }, out: { REL: "0" } },
+  { in: { SEQ: "0", BUF: "1" }, out: { REL: "0" } },
+  { in: { SEQ: "0", BUF: "0" }, out: { REL: "0" } },
     ],
     hint: "REL = SEQ AND BUF · Living Device.",
     reward: "Reorder lights Living Device",
   },
-{
+  {
     id: "sf.mesio",
     title: "MESI shared-to-owned store",
     kind: "commission",
@@ -26010,14 +26010,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OWN"],
     rows: [
       { in: { SHARED: "1", STORE: "1" }, out: { OWN: "1" } },
-      { in: { SHARED: "1", STORE: "0" }, out: { OWN: "0" } },
-      { in: { SHARED: "0", STORE: "1" }, out: { OWN: "0" } },
-      { in: { SHARED: "0", STORE: "0" }, out: { OWN: "0" } },
+  { in: { SHARED: "1", STORE: "0" }, out: { OWN: "0" } },
+  { in: { SHARED: "0", STORE: "1" }, out: { OWN: "0" } },
+  { in: { SHARED: "0", STORE: "0" }, out: { OWN: "0" } },
     ],
     hint: "OWN = SHARED AND STORE · Living Device.",
     reward: "MESI Owned lights Living Device",
   },
-{
+  {
     id: "sf.moesif",
     title: "MOESI forwarder snoop resp",
     kind: "commission",
@@ -26039,14 +26039,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RESP"],
     rows: [
       { in: { FWD: "1", REQ: "1" }, out: { RESP: "1" } },
-      { in: { FWD: "1", REQ: "0" }, out: { RESP: "0" } },
-      { in: { FWD: "0", REQ: "1" }, out: { RESP: "0" } },
-      { in: { FWD: "0", REQ: "0" }, out: { RESP: "0" } },
+  { in: { FWD: "1", REQ: "0" }, out: { RESP: "0" } },
+  { in: { FWD: "0", REQ: "1" }, out: { RESP: "0" } },
+  { in: { FWD: "0", REQ: "0" }, out: { RESP: "0" } },
     ],
     hint: "RESP = FWD AND REQ · Living Device.",
     reward: "MOESI Forward lights Living Device",
   },
-{
+  {
     id: "sf.setd",
     title: "Set-dueling policy pick",
     kind: "commission",
@@ -26068,14 +26068,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WIN"],
     rows: [
       { in: { A: "1", B: "0" }, out: { WIN: "1" } },
-      { in: { A: "0", B: "1" }, out: { WIN: "1" } },
-      { in: { A: "1", B: "1" }, out: { WIN: "1" } },
-      { in: { A: "0", B: "0" }, out: { WIN: "0" } },
+  { in: { A: "0", B: "1" }, out: { WIN: "1" } },
+  { in: { A: "1", B: "1" }, out: { WIN: "1" } },
+  { in: { A: "0", B: "0" }, out: { WIN: "0" } },
     ],
     hint: "WIN = A OR B · Living Device.",
     reward: "Set duel lights Living Device",
   },
-{
+  {
     id: "sf.hitum",
     title: "Hit-under-miss progress",
     kind: "commission",
@@ -26097,14 +26097,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PROG"],
     rows: [
       { in: { HIT: "1", MISS: "1" }, out: { PROG: "1" } },
-      { in: { HIT: "1", MISS: "0" }, out: { PROG: "0" } },
-      { in: { HIT: "0", MISS: "1" }, out: { PROG: "0" } },
-      { in: { HIT: "0", MISS: "0" }, out: { PROG: "0" } },
+  { in: { HIT: "1", MISS: "0" }, out: { PROG: "0" } },
+  { in: { HIT: "0", MISS: "1" }, out: { PROG: "0" } },
+  { in: { HIT: "0", MISS: "0" }, out: { PROG: "0" } },
     ],
     hint: "PROG = HIT AND MISS · Living Device.",
     reward: "Hit-under-miss lights Living Device",
   },
-{
+  {
     id: "sf.filld",
     title: "Fill last-beat done",
     kind: "commission",
@@ -26126,14 +26126,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DONE"],
     rows: [
       { in: { DATA: "1", LAST: "1" }, out: { DONE: "1" } },
-      { in: { DATA: "1", LAST: "0" }, out: { DONE: "0" } },
-      { in: { DATA: "0", LAST: "1" }, out: { DONE: "0" } },
-      { in: { DATA: "0", LAST: "0" }, out: { DONE: "0" } },
+  { in: { DATA: "1", LAST: "0" }, out: { DONE: "0" } },
+  { in: { DATA: "0", LAST: "1" }, out: { DONE: "0" } },
+  { in: { DATA: "0", LAST: "0" }, out: { DONE: "0" } },
     ],
     hint: "DONE = DATA AND LAST · Living Device.",
     reward: "Fill done lights Living Device",
   },
-{
+  {
     id: "sf.dinv",
     title: "Directory invalidate ack",
     kind: "commission",
@@ -26155,14 +26155,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ACK"],
     rows: [
       { in: { DIR: "1", INV: "1" }, out: { ACK: "1" } },
-      { in: { DIR: "1", INV: "0" }, out: { ACK: "0" } },
-      { in: { DIR: "0", INV: "1" }, out: { ACK: "0" } },
-      { in: { DIR: "0", INV: "0" }, out: { ACK: "0" } },
+  { in: { DIR: "1", INV: "0" }, out: { ACK: "0" } },
+  { in: { DIR: "0", INV: "1" }, out: { ACK: "0" } },
+  { in: { DIR: "0", INV: "0" }, out: { ACK: "0" } },
     ],
     hint: "ACK = DIR AND INV · Living Device.",
     reward: "Dir invalidate lights Living Device",
   },
-{
+  {
     id: "sf.prefn",
     title: "Confident next prefetch",
     kind: "commission",
@@ -26184,14 +26184,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ISS"],
     rows: [
       { in: { NEXT: "1", CONF: "1" }, out: { ISS: "1" } },
-      { in: { NEXT: "1", CONF: "0" }, out: { ISS: "0" } },
-      { in: { NEXT: "0", CONF: "1" }, out: { ISS: "0" } },
-      { in: { NEXT: "0", CONF: "0" }, out: { ISS: "0" } },
+  { in: { NEXT: "1", CONF: "0" }, out: { ISS: "0" } },
+  { in: { NEXT: "0", CONF: "1" }, out: { ISS: "0" } },
+  { in: { NEXT: "0", CONF: "0" }, out: { ISS: "0" } },
     ],
     hint: "ISS = NEXT AND CONF · Living Device.",
     reward: "Prefetch next lights Living Device",
   },
-{
+  {
     id: "sf.vicw",
     title: "Dirty victim writeback",
     kind: "commission",
@@ -26213,14 +26213,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WB"],
     rows: [
       { in: { DIRTY: "1", EVICT: "1" }, out: { WB: "1" } },
-      { in: { DIRTY: "1", EVICT: "0" }, out: { WB: "0" } },
-      { in: { DIRTY: "0", EVICT: "1" }, out: { WB: "0" } },
-      { in: { DIRTY: "0", EVICT: "0" }, out: { WB: "0" } },
+  { in: { DIRTY: "1", EVICT: "0" }, out: { WB: "0" } },
+  { in: { DIRTY: "0", EVICT: "1" }, out: { WB: "0" } },
+  { in: { DIRTY: "0", EVICT: "0" }, out: { WB: "0" } },
     ],
     hint: "WB = DIRTY AND EVICT · Living Device.",
     reward: "Victim writeback lights Living Device",
   },
-{
+  {
     id: "sf.cyc",
     title: "CYCLE counter tick",
     kind: "commission",
@@ -26242,14 +26242,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["INC"],
     rows: [
       { in: { EN: "1", CLK: "1" }, out: { INC: "1" } },
-      { in: { EN: "1", CLK: "0" }, out: { INC: "0" } },
-      { in: { EN: "0", CLK: "1" }, out: { INC: "0" } },
-      { in: { EN: "0", CLK: "0" }, out: { INC: "0" } },
+  { in: { EN: "1", CLK: "0" }, out: { INC: "0" } },
+  { in: { EN: "0", CLK: "1" }, out: { INC: "0" } },
+  { in: { EN: "0", CLK: "0" }, out: { INC: "0" } },
     ],
     hint: "INC = EN AND CLK · Living Device.",
     reward: "CYCLE lights Living Device",
   },
-{
+  {
     id: "sf.instr",
     title: "INSTRET retire count",
     kind: "commission",
@@ -26271,14 +26271,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["INC"],
     rows: [
       { in: { RET: "1", EN: "1" }, out: { INC: "1" } },
-      { in: { RET: "1", EN: "0" }, out: { INC: "0" } },
-      { in: { RET: "0", EN: "1" }, out: { INC: "0" } },
-      { in: { RET: "0", EN: "0" }, out: { INC: "0" } },
+  { in: { RET: "1", EN: "0" }, out: { INC: "0" } },
+  { in: { RET: "0", EN: "1" }, out: { INC: "0" } },
+  { in: { RET: "0", EN: "0" }, out: { INC: "0" } },
     ],
     hint: "INC = RET AND EN · Living Device.",
     reward: "INSTRET lights Living Device",
   },
-{
+  {
     id: "sf.timr",
     title: "TIME CSR mtime read",
     kind: "commission",
@@ -26300,14 +26300,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VAL"],
     rows: [
       { in: { MTIME: "1", RD: "1" }, out: { VAL: "1" } },
-      { in: { MTIME: "1", RD: "0" }, out: { VAL: "0" } },
-      { in: { MTIME: "0", RD: "1" }, out: { VAL: "0" } },
-      { in: { MTIME: "0", RD: "0" }, out: { VAL: "0" } },
+  { in: { MTIME: "1", RD: "0" }, out: { VAL: "0" } },
+  { in: { MTIME: "0", RD: "1" }, out: { VAL: "0" } },
+  { in: { MTIME: "0", RD: "0" }, out: { VAL: "0" } },
     ],
     hint: "VAL = MTIME AND RD · Living Device.",
     reward: "TIME lights Living Device",
   },
-{
+  {
     id: "sf.hpme",
     title: "HPM event count",
     kind: "commission",
@@ -26329,14 +26329,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CNT"],
     rows: [
       { in: { EVT: "1", EN: "1" }, out: { CNT: "1" } },
-      { in: { EVT: "1", EN: "0" }, out: { CNT: "0" } },
-      { in: { EVT: "0", EN: "1" }, out: { CNT: "0" } },
-      { in: { EVT: "0", EN: "0" }, out: { CNT: "0" } },
+  { in: { EVT: "1", EN: "0" }, out: { CNT: "0" } },
+  { in: { EVT: "0", EN: "1" }, out: { CNT: "0" } },
+  { in: { EVT: "0", EN: "0" }, out: { CNT: "0" } },
     ],
     hint: "CNT = EVT AND EN · Living Device.",
     reward: "HPM lights Living Device",
   },
-{
+  {
     id: "sf.mhpme",
     title: "MHPMEVENT select config",
     kind: "commission",
@@ -26358,14 +26358,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CFG"],
     rows: [
       { in: { SEL: "1", EVT: "1" }, out: { CFG: "1" } },
-      { in: { SEL: "1", EVT: "0" }, out: { CFG: "0" } },
-      { in: { SEL: "0", EVT: "1" }, out: { CFG: "0" } },
-      { in: { SEL: "0", EVT: "0" }, out: { CFG: "0" } },
+  { in: { SEL: "1", EVT: "0" }, out: { CFG: "0" } },
+  { in: { SEL: "0", EVT: "1" }, out: { CFG: "0" } },
+  { in: { SEL: "0", EVT: "0" }, out: { CFG: "0" } },
     ],
     hint: "CFG = SEL AND EVT · Living Device.",
     reward: "MHPMEVENT lights Living Device",
   },
-{
+  {
     id: "sf.sscof",
     title: "SSCOFPMF overflow IRQ",
     kind: "commission",
@@ -26387,14 +26387,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["IRQ"],
     rows: [
       { in: { OF: "1", IE: "1" }, out: { IRQ: "1" } },
-      { in: { OF: "1", IE: "0" }, out: { IRQ: "0" } },
-      { in: { OF: "0", IE: "1" }, out: { IRQ: "0" } },
-      { in: { OF: "0", IE: "0" }, out: { IRQ: "0" } },
+  { in: { OF: "1", IE: "0" }, out: { IRQ: "0" } },
+  { in: { OF: "0", IE: "1" }, out: { IRQ: "0" } },
+  { in: { OF: "0", IE: "0" }, out: { IRQ: "0" } },
     ],
     hint: "IRQ = OF AND IE · Living Device.",
     reward: "SSCOFPMF lights Living Device",
   },
-{
+  {
     id: "sf.stcmp",
     title: "STIMECMP timer compare",
     kind: "commission",
@@ -26416,14 +26416,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FIRE"],
     rows: [
       { in: { TIME: "1", CMP: "1" }, out: { FIRE: "1" } },
-      { in: { TIME: "1", CMP: "0" }, out: { FIRE: "0" } },
-      { in: { TIME: "0", CMP: "1" }, out: { FIRE: "0" } },
-      { in: { TIME: "0", CMP: "0" }, out: { FIRE: "0" } },
+  { in: { TIME: "1", CMP: "0" }, out: { FIRE: "0" } },
+  { in: { TIME: "0", CMP: "1" }, out: { FIRE: "0" } },
+  { in: { TIME: "0", CMP: "0" }, out: { FIRE: "0" } },
     ],
     hint: "FIRE = TIME AND CMP · Living Device.",
     reward: "STIMECMP lights Living Device",
   },
-{
+  {
     id: "sf.mtime",
     title: "mtime free-running advance",
     kind: "commission",
@@ -26445,14 +26445,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ADV"],
     rows: [
       { in: { TICK: "1", RUN: "1" }, out: { ADV: "1" } },
-      { in: { TICK: "1", RUN: "0" }, out: { ADV: "0" } },
-      { in: { TICK: "0", RUN: "1" }, out: { ADV: "0" } },
-      { in: { TICK: "0", RUN: "0" }, out: { ADV: "0" } },
+  { in: { TICK: "1", RUN: "0" }, out: { ADV: "0" } },
+  { in: { TICK: "0", RUN: "1" }, out: { ADV: "0" } },
+  { in: { TICK: "0", RUN: "0" }, out: { ADV: "0" } },
     ],
     hint: "ADV = TICK AND RUN · Living Device.",
     reward: "mtime lights Living Device",
   },
-{
+  {
     id: "sf.wall",
     title: "Wallace tree PP reduce",
     kind: "commission",
@@ -26474,14 +26474,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RED"],
     rows: [
       { in: { PP: "1", CSA: "1" }, out: { RED: "1" } },
-      { in: { PP: "1", CSA: "0" }, out: { RED: "0" } },
-      { in: { PP: "0", CSA: "1" }, out: { RED: "0" } },
-      { in: { PP: "0", CSA: "0" }, out: { RED: "0" } },
+  { in: { PP: "1", CSA: "0" }, out: { RED: "0" } },
+  { in: { PP: "0", CSA: "1" }, out: { RED: "0" } },
+  { in: { PP: "0", CSA: "0" }, out: { RED: "0" } },
     ],
     hint: "RED = PP AND CSA · Living Device.",
     reward: "Wallace lights Living Device",
   },
-{
+  {
     id: "sf.dadd",
     title: "Dadda dot-height thin",
     kind: "commission",
@@ -26503,14 +26503,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["THIN"],
     rows: [
       { in: { DOT: "1", MAX: "1" }, out: { THIN: "1" } },
-      { in: { DOT: "1", MAX: "0" }, out: { THIN: "0" } },
-      { in: { DOT: "0", MAX: "1" }, out: { THIN: "0" } },
-      { in: { DOT: "0", MAX: "0" }, out: { THIN: "0" } },
+  { in: { DOT: "1", MAX: "0" }, out: { THIN: "0" } },
+  { in: { DOT: "0", MAX: "1" }, out: { THIN: "0" } },
+  { in: { DOT: "0", MAX: "0" }, out: { THIN: "0" } },
     ],
     hint: "THIN = DOT AND MAX · Living Device.",
     reward: "Dadda lights Living Device",
   },
-{
+  {
     id: "sf.hc",
     title: "Han-Carlson hybrid prefix",
     kind: "commission",
@@ -26532,14 +26532,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["C"],
     rows: [
       { in: { G: "1", P: "0" }, out: { C: "1" } },
-      { in: { G: "0", P: "1" }, out: { C: "1" } },
-      { in: { G: "1", P: "1" }, out: { C: "1" } },
-      { in: { G: "0", P: "0" }, out: { C: "0" } },
+  { in: { G: "0", P: "1" }, out: { C: "1" } },
+  { in: { G: "1", P: "1" }, out: { C: "1" } },
+  { in: { G: "0", P: "0" }, out: { C: "0" } },
     ],
     hint: "C = G OR P · Living Device (Cin folded into P path).",
     reward: "Han-Carlson lights Living Device",
   },
-{
+  {
     id: "sf.csa42",
     title: "Carry-save 4:2 compressor",
     kind: "commission",
@@ -26561,14 +26561,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["S", "Cout"],
     rows: [
       { in: { A: "0", B: "0", Cin: "0" }, out: { S: "0", Cout: "0" } },
-      { in: { A: "1", B: "0", Cin: "0" }, out: { S: "1", Cout: "0" } },
-      { in: { A: "1", B: "1", Cin: "0" }, out: { S: "0", Cout: "1" } },
-      { in: { A: "1", B: "1", Cin: "1" }, out: { S: "1", Cout: "1" } },
+  { in: { A: "1", B: "0", Cin: "0" }, out: { S: "1", Cout: "0" } },
+  { in: { A: "1", B: "1", Cin: "0" }, out: { S: "0", Cout: "1" } },
+  { in: { A: "1", B: "1", Cin: "1" }, out: { S: "1", Cout: "1" } },
     ],
     hint: "S = A XOR B XOR Cin; Cout = majority-style · Living Device.",
     reward: "CSA 4:2 lights Living Device",
   },
-{
+  {
     id: "sf.booth4",
     title: "Booth radix-4 digit select",
     kind: "commission",
@@ -26590,14 +26590,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SEL"],
     rows: [
       { in: { Y: "0", Y2: "0" }, out: { SEL: "0" } },
-      { in: { Y: "1", Y2: "0" }, out: { SEL: "1" } },
-      { in: { Y: "0", Y2: "1" }, out: { SEL: "1" } },
-      { in: { Y: "1", Y2: "1" }, out: { SEL: "0" } },
+  { in: { Y: "1", Y2: "0" }, out: { SEL: "1" } },
+  { in: { Y: "0", Y2: "1" }, out: { SEL: "1" } },
+  { in: { Y: "1", Y2: "1" }, out: { SEL: "0" } },
     ],
     hint: "SEL = Y XOR Y2 · Living Device.",
     reward: "Booth radix-4 lights Living Device",
   },
-{
+  {
     id: "sf.arrm",
     title: "Array-mul bit product",
     kind: "commission",
@@ -26619,14 +26619,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PP"],
     rows: [
       { in: { AI: "1", BJ: "1" }, out: { PP: "1" } },
-      { in: { AI: "1", BJ: "0" }, out: { PP: "0" } },
-      { in: { AI: "0", BJ: "1" }, out: { PP: "0" } },
-      { in: { AI: "0", BJ: "0" }, out: { PP: "0" } },
+  { in: { AI: "1", BJ: "0" }, out: { PP: "0" } },
+  { in: { AI: "0", BJ: "1" }, out: { PP: "0" } },
+  { in: { AI: "0", BJ: "0" }, out: { PP: "0" } },
     ],
     hint: "PP = AI AND BJ · Living Device.",
     reward: "Array mul lights Living Device",
   },
-{
+  {
     id: "sf.rest",
     title: "Restoring-div trial quot",
     kind: "commission",
@@ -26648,14 +26648,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { R: "1", D: "1" }, out: { Q: "1" } },
-      { in: { R: "1", D: "0" }, out: { Q: "0" } },
-      { in: { R: "0", D: "1" }, out: { Q: "0" } },
-      { in: { R: "0", D: "0" }, out: { Q: "0" } },
+  { in: { R: "1", D: "0" }, out: { Q: "0" } },
+  { in: { R: "0", D: "1" }, out: { Q: "0" } },
+  { in: { R: "0", D: "0" }, out: { Q: "0" } },
     ],
     hint: "Q = R AND D · Living Device.",
     reward: "Restoring div lights Living Device",
   },
-{
+  {
     id: "sf.tzc",
     title: "Trailing-zero count arm",
     kind: "commission",
@@ -26677,14 +26677,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Z"],
     rows: [
       { in: { LSB0: "1", REST: "1" }, out: { Z: "1" } },
-      { in: { LSB0: "1", REST: "0" }, out: { Z: "0" } },
-      { in: { LSB0: "0", REST: "1" }, out: { Z: "0" } },
-      { in: { LSB0: "0", REST: "0" }, out: { Z: "0" } },
+  { in: { LSB0: "1", REST: "0" }, out: { Z: "0" } },
+  { in: { LSB0: "0", REST: "1" }, out: { Z: "0" } },
+  { in: { LSB0: "0", REST: "0" }, out: { Z: "0" } },
     ],
     hint: "Z = LSB0 AND REST · Living Device.",
     reward: "Trailing zero lights Living Device",
   },
-{
+  {
     id: "sf.sqsh",
     title: "Squash younger on mispredict",
     kind: "commission",
@@ -26706,14 +26706,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["KILL"],
     rows: [
       { in: { MISP: "1", YOUNG: "1" }, out: { KILL: "1" } },
-      { in: { MISP: "1", YOUNG: "0" }, out: { KILL: "0" } },
-      { in: { MISP: "0", YOUNG: "1" }, out: { KILL: "0" } },
-      { in: { MISP: "0", YOUNG: "0" }, out: { KILL: "0" } },
+  { in: { MISP: "1", YOUNG: "0" }, out: { KILL: "0" } },
+  { in: { MISP: "0", YOUNG: "1" }, out: { KILL: "0" } },
+  { in: { MISP: "0", YOUNG: "0" }, out: { KILL: "0" } },
     ],
     hint: "KILL = MISP AND YOUNG · Living Device.",
     reward: "Squash lights Living Device",
   },
-{
+  {
     id: "sf.renm",
     title: "Rename arch-to-phys map",
     kind: "commission",
@@ -26735,14 +26735,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PHYS"],
     rows: [
       { in: { ARCH: "1", FREE: "1" }, out: { PHYS: "1" } },
-      { in: { ARCH: "1", FREE: "0" }, out: { PHYS: "0" } },
-      { in: { ARCH: "0", FREE: "1" }, out: { PHYS: "0" } },
-      { in: { ARCH: "0", FREE: "0" }, out: { PHYS: "0" } },
+  { in: { ARCH: "1", FREE: "0" }, out: { PHYS: "0" } },
+  { in: { ARCH: "0", FREE: "1" }, out: { PHYS: "0" } },
+  { in: { ARCH: "0", FREE: "0" }, out: { PHYS: "0" } },
     ],
     hint: "PHYS = ARCH AND FREE · Living Device.",
     reward: "Rename map lights Living Device",
   },
-{
+  {
     id: "sf.robc",
     title: "ROB safe-head retire",
     kind: "commission",
@@ -26764,14 +26764,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RET"],
     rows: [
       { in: { HEAD: "1", SAFE: "1" }, out: { RET: "1" } },
-      { in: { HEAD: "1", SAFE: "0" }, out: { RET: "0" } },
-      { in: { HEAD: "0", SAFE: "1" }, out: { RET: "0" } },
-      { in: { HEAD: "0", SAFE: "0" }, out: { RET: "0" } },
+  { in: { HEAD: "1", SAFE: "0" }, out: { RET: "0" } },
+  { in: { HEAD: "0", SAFE: "1" }, out: { RET: "0" } },
+  { in: { HEAD: "0", SAFE: "0" }, out: { RET: "0" } },
     ],
     hint: "RET = HEAD AND SAFE · Living Device.",
     reward: "ROB commit lights Living Device",
   },
-{
+  {
     id: "sf.iqs",
     title: "IQ oldest-ready pick",
     kind: "commission",
@@ -26793,14 +26793,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PICK"],
     rows: [
       { in: { RDY: "1", OLDEST: "1" }, out: { PICK: "1" } },
-      { in: { RDY: "1", OLDEST: "0" }, out: { PICK: "0" } },
-      { in: { RDY: "0", OLDEST: "1" }, out: { PICK: "0" } },
-      { in: { RDY: "0", OLDEST: "0" }, out: { PICK: "0" } },
+  { in: { RDY: "1", OLDEST: "0" }, out: { PICK: "0" } },
+  { in: { RDY: "0", OLDEST: "1" }, out: { PICK: "0" } },
+  { in: { RDY: "0", OLDEST: "0" }, out: { PICK: "0" } },
     ],
     hint: "PICK = RDY AND OLDEST · Living Device.",
     reward: "IQ select lights Living Device",
   },
-{
+  {
     id: "sf.alu2",
     title: "Second ALU port overflow",
     kind: "commission",
@@ -26822,14 +26822,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["P2"],
     rows: [
       { in: { UOP: "1", P1BUSY: "1" }, out: { P2: "1" } },
-      { in: { UOP: "1", P1BUSY: "0" }, out: { P2: "0" } },
-      { in: { UOP: "0", P1BUSY: "1" }, out: { P2: "0" } },
-      { in: { UOP: "0", P1BUSY: "0" }, out: { P2: "0" } },
+  { in: { UOP: "1", P1BUSY: "0" }, out: { P2: "0" } },
+  { in: { UOP: "0", P1BUSY: "1" }, out: { P2: "0" } },
+  { in: { UOP: "0", P1BUSY: "0" }, out: { P2: "0" } },
     ],
     hint: "P2 = UOP AND P1BUSY · Living Device.",
     reward: "ALU port2 lights Living Device",
   },
-{
+  {
     id: "sf.mulp",
     title: "MUL pipe free issue",
     kind: "commission",
@@ -26851,14 +26851,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ISS"],
     rows: [
       { in: { MUL: "1", FREE: "1" }, out: { ISS: "1" } },
-      { in: { MUL: "1", FREE: "0" }, out: { ISS: "0" } },
-      { in: { MUL: "0", FREE: "1" }, out: { ISS: "0" } },
-      { in: { MUL: "0", FREE: "0" }, out: { ISS: "0" } },
+  { in: { MUL: "1", FREE: "0" }, out: { ISS: "0" } },
+  { in: { MUL: "0", FREE: "1" }, out: { ISS: "0" } },
+  { in: { MUL: "0", FREE: "0" }, out: { ISS: "0" } },
     ],
     hint: "ISS = MUL AND FREE · Living Device.",
     reward: "MUL port lights Living Device",
   },
-{
+  {
     id: "sf.divp",
     title: "DIV unit idle start",
     kind: "commission",
@@ -26880,14 +26880,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { DIV: "1", IDLE: "1" }, out: { GO: "1" } },
-      { in: { DIV: "1", IDLE: "0" }, out: { GO: "0" } },
-      { in: { DIV: "0", IDLE: "1" }, out: { GO: "0" } },
-      { in: { DIV: "0", IDLE: "0" }, out: { GO: "0" } },
+  { in: { DIV: "1", IDLE: "0" }, out: { GO: "0" } },
+  { in: { DIV: "0", IDLE: "1" }, out: { GO: "0" } },
+  { in: { DIV: "0", IDLE: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = DIV AND IDLE · Living Device.",
     reward: "DIV port lights Living Device",
   },
-{
+  {
     id: "sf.agen",
     title: "Address-generate EA form",
     kind: "commission",
@@ -26909,14 +26909,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EA"],
     rows: [
       { in: { BASE: "1", OFF: "1" }, out: { EA: "1" } },
-      { in: { BASE: "1", OFF: "0" }, out: { EA: "0" } },
-      { in: { BASE: "0", OFF: "1" }, out: { EA: "0" } },
-      { in: { BASE: "0", OFF: "0" }, out: { EA: "0" } },
+  { in: { BASE: "1", OFF: "0" }, out: { EA: "0" } },
+  { in: { BASE: "0", OFF: "1" }, out: { EA: "0" } },
+  { in: { BASE: "0", OFF: "0" }, out: { EA: "0" } },
     ],
     hint: "EA = BASE AND OFF · Living Device.",
     reward: "AGEN lights Living Device",
   },
-{
+  {
     id: "sf.vca",
     title: "VC free-slot allocate",
     kind: "commission",
@@ -26938,14 +26938,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VC"],
     rows: [
       { in: { REQ: "1", FREE: "1" }, out: { VC: "1" } },
-      { in: { REQ: "1", FREE: "0" }, out: { VC: "0" } },
-      { in: { REQ: "0", FREE: "1" }, out: { VC: "0" } },
-      { in: { REQ: "0", FREE: "0" }, out: { VC: "0" } },
+  { in: { REQ: "1", FREE: "0" }, out: { VC: "0" } },
+  { in: { REQ: "0", FREE: "1" }, out: { VC: "0" } },
+  { in: { REQ: "0", FREE: "0" }, out: { VC: "0" } },
     ],
     hint: "VC = REQ AND FREE · Living Device.",
     reward: "VC alloc lights Living Device",
   },
-{
+  {
     id: "sf.swa",
     title: "Switch outport grant",
     kind: "commission",
@@ -26967,14 +26967,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GRANT"],
     rows: [
       { in: { WIN: "1", OUTFREE: "1" }, out: { GRANT: "1" } },
-      { in: { WIN: "1", OUTFREE: "0" }, out: { GRANT: "0" } },
-      { in: { WIN: "0", OUTFREE: "1" }, out: { GRANT: "0" } },
-      { in: { WIN: "0", OUTFREE: "0" }, out: { GRANT: "0" } },
+  { in: { WIN: "1", OUTFREE: "0" }, out: { GRANT: "0" } },
+  { in: { WIN: "0", OUTFREE: "1" }, out: { GRANT: "0" } },
+  { in: { WIN: "0", OUTFREE: "0" }, out: { GRANT: "0" } },
     ],
     hint: "GRANT = WIN AND OUTFREE · Living Device.",
     reward: "SW alloc lights Living Device",
   },
-{
+  {
     id: "sf.xbac",
     title: "Crossbar matched transfer",
     kind: "commission",
@@ -26996,14 +26996,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["XFER"],
     rows: [
       { in: { IN: "1", MATCH: "1" }, out: { XFER: "1" } },
-      { in: { IN: "1", MATCH: "0" }, out: { XFER: "0" } },
-      { in: { IN: "0", MATCH: "1" }, out: { XFER: "0" } },
-      { in: { IN: "0", MATCH: "0" }, out: { XFER: "0" } },
+  { in: { IN: "1", MATCH: "0" }, out: { XFER: "0" } },
+  { in: { IN: "0", MATCH: "1" }, out: { XFER: "0" } },
+  { in: { IN: "0", MATCH: "0" }, out: { XFER: "0" } },
     ],
     hint: "XFER = IN AND MATCH · Living Device.",
     reward: "Xbar connect lights Living Device",
   },
-{
+  {
     id: "sf.headh",
     title: "Head flit route start",
     kind: "commission",
@@ -27025,14 +27025,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ROUTE"],
     rows: [
       { in: { HEAD: "1", VALID: "1" }, out: { ROUTE: "1" } },
-      { in: { HEAD: "1", VALID: "0" }, out: { ROUTE: "0" } },
-      { in: { HEAD: "0", VALID: "1" }, out: { ROUTE: "0" } },
-      { in: { HEAD: "0", VALID: "0" }, out: { ROUTE: "0" } },
+  { in: { HEAD: "1", VALID: "0" }, out: { ROUTE: "0" } },
+  { in: { HEAD: "0", VALID: "1" }, out: { ROUTE: "0" } },
+  { in: { HEAD: "0", VALID: "0" }, out: { ROUTE: "0" } },
     ],
     hint: "ROUTE = HEAD AND VALID · Living Device.",
     reward: "Head flit lights Living Device",
   },
-{
+  {
     id: "sf.bodyh",
     title: "Body flit held path",
     kind: "commission",
@@ -27054,14 +27054,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PASS"],
     rows: [
       { in: { BODY: "1", HOLD: "1" }, out: { PASS: "1" } },
-      { in: { BODY: "1", HOLD: "0" }, out: { PASS: "0" } },
-      { in: { BODY: "0", HOLD: "1" }, out: { PASS: "0" } },
-      { in: { BODY: "0", HOLD: "0" }, out: { PASS: "0" } },
+  { in: { BODY: "1", HOLD: "0" }, out: { PASS: "0" } },
+  { in: { BODY: "0", HOLD: "1" }, out: { PASS: "0" } },
+  { in: { BODY: "0", HOLD: "0" }, out: { PASS: "0" } },
     ],
     hint: "PASS = BODY AND HOLD · Living Device.",
     reward: "Body flit lights Living Device",
   },
-{
+  {
     id: "sf.tailh",
     title: "Tail flit resource free",
     kind: "commission",
@@ -27083,14 +27083,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FREE"],
     rows: [
       { in: { TAIL: "1", DONE: "1" }, out: { FREE: "1" } },
-      { in: { TAIL: "1", DONE: "0" }, out: { FREE: "0" } },
-      { in: { TAIL: "0", DONE: "1" }, out: { FREE: "0" } },
-      { in: { TAIL: "0", DONE: "0" }, out: { FREE: "0" } },
+  { in: { TAIL: "1", DONE: "0" }, out: { FREE: "0" } },
+  { in: { TAIL: "0", DONE: "1" }, out: { FREE: "0" } },
+  { in: { TAIL: "0", DONE: "0" }, out: { FREE: "0" } },
     ],
     hint: "FREE = TAIL AND DONE · Living Device.",
     reward: "Tail flit lights Living Device",
   },
-{
+  {
     id: "sf.credr",
     title: "Credit empty-slot return",
     kind: "commission",
@@ -27112,14 +27112,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CRED"],
     rows: [
       { in: { SLOT: "1", EMPTY: "1" }, out: { CRED: "1" } },
-      { in: { SLOT: "1", EMPTY: "0" }, out: { CRED: "0" } },
-      { in: { SLOT: "0", EMPTY: "1" }, out: { CRED: "0" } },
-      { in: { SLOT: "0", EMPTY: "0" }, out: { CRED: "0" } },
+  { in: { SLOT: "1", EMPTY: "0" }, out: { CRED: "0" } },
+  { in: { SLOT: "0", EMPTY: "1" }, out: { CRED: "0" } },
+  { in: { SLOT: "0", EMPTY: "0" }, out: { CRED: "0" } },
     ],
     hint: "CRED = SLOT AND EMPTY · Living Device.",
     reward: "Credit return lights Living Device",
   },
-{
+  {
     id: "sf.vcstl",
     title: "Starved VC steal idle",
     kind: "commission",
@@ -27141,14 +27141,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STEAL"],
     rows: [
       { in: { STARVE: "1", IDLE: "1" }, out: { STEAL: "1" } },
-      { in: { STARVE: "1", IDLE: "0" }, out: { STEAL: "0" } },
-      { in: { STARVE: "0", IDLE: "1" }, out: { STEAL: "0" } },
-      { in: { STARVE: "0", IDLE: "0" }, out: { STEAL: "0" } },
+  { in: { STARVE: "1", IDLE: "0" }, out: { STEAL: "0" } },
+  { in: { STARVE: "0", IDLE: "1" }, out: { STEAL: "0" } },
+  { in: { STARVE: "0", IDLE: "0" }, out: { STEAL: "0" } },
     ],
     hint: "STEAL = STARVE AND IDLE · Living Device.",
     reward: "VC steal lights Living Device",
   },
-{
+  {
     id: "sf.snpd",
     title: "Snoop owner data supply",
     kind: "commission",
@@ -27170,14 +27170,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DATA"],
     rows: [
       { in: { HIT: "1", OWNER: "1" }, out: { DATA: "1" } },
-      { in: { HIT: "1", OWNER: "0" }, out: { DATA: "0" } },
-      { in: { HIT: "0", OWNER: "1" }, out: { DATA: "0" } },
-      { in: { HIT: "0", OWNER: "0" }, out: { DATA: "0" } },
+  { in: { HIT: "1", OWNER: "0" }, out: { DATA: "0" } },
+  { in: { HIT: "0", OWNER: "1" }, out: { DATA: "0" } },
+  { in: { HIT: "0", OWNER: "0" }, out: { DATA: "0" } },
     ],
     hint: "DATA = HIT AND OWNER · Living Device.",
     reward: "Snoop data lights Living Device",
   },
-{
+  {
     id: "sf.invk",
     title: "Local invalidate ack",
     kind: "commission",
@@ -27199,14 +27199,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ACK"],
     rows: [
       { in: { INV: "1", LOCAL: "1" }, out: { ACK: "1" } },
-      { in: { INV: "1", LOCAL: "0" }, out: { ACK: "0" } },
-      { in: { INV: "0", LOCAL: "1" }, out: { ACK: "0" } },
-      { in: { INV: "0", LOCAL: "0" }, out: { ACK: "0" } },
+  { in: { INV: "1", LOCAL: "0" }, out: { ACK: "0" } },
+  { in: { INV: "0", LOCAL: "1" }, out: { ACK: "0" } },
+  { in: { INV: "0", LOCAL: "0" }, out: { ACK: "0" } },
     ],
     hint: "ACK = INV AND LOCAL · Living Device.",
     reward: "Inv ack lights Living Device",
   },
-{
+  {
     id: "sf.wbd",
     title: "Dirty eviction writeback",
     kind: "commission",
@@ -27228,14 +27228,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WB"],
     rows: [
       { in: { DIRTY: "1", EVICT: "1" }, out: { WB: "1" } },
-      { in: { DIRTY: "1", EVICT: "0" }, out: { WB: "0" } },
-      { in: { DIRTY: "0", EVICT: "1" }, out: { WB: "0" } },
-      { in: { DIRTY: "0", EVICT: "0" }, out: { WB: "0" } },
+  { in: { DIRTY: "1", EVICT: "0" }, out: { WB: "0" } },
+  { in: { DIRTY: "0", EVICT: "1" }, out: { WB: "0" } },
+  { in: { DIRTY: "0", EVICT: "0" }, out: { WB: "0" } },
     ],
     hint: "WB = DIRTY AND EVICT · Living Device.",
     reward: "WB data lights Living Device",
   },
-{
+  {
     id: "sf.filq",
     title: "Miss fill-queue enqueue",
     kind: "commission",
@@ -27257,14 +27257,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ENQ"],
     rows: [
       { in: { MISS: "1", SLOT: "1" }, out: { ENQ: "1" } },
-      { in: { MISS: "1", SLOT: "0" }, out: { ENQ: "0" } },
-      { in: { MISS: "0", SLOT: "1" }, out: { ENQ: "0" } },
-      { in: { MISS: "0", SLOT: "0" }, out: { ENQ: "0" } },
+  { in: { MISS: "1", SLOT: "0" }, out: { ENQ: "0" } },
+  { in: { MISS: "0", SLOT: "1" }, out: { ENQ: "0" } },
+  { in: { MISS: "0", SLOT: "0" }, out: { ENQ: "0" } },
     ],
     hint: "ENQ = MISS AND SLOT · Living Device.",
     reward: "Fill queue lights Living Device",
   },
-{
+  {
     id: "sf.l2h",
     title: "L2 valid-tag hit",
     kind: "commission",
@@ -27286,14 +27286,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { TAG: "1", VALID: "1" }, out: { HIT: "1" } },
-      { in: { TAG: "1", VALID: "0" }, out: { HIT: "0" } },
-      { in: { TAG: "0", VALID: "1" }, out: { HIT: "0" } },
-      { in: { TAG: "0", VALID: "0" }, out: { HIT: "0" } },
+  { in: { TAG: "1", VALID: "0" }, out: { HIT: "0" } },
+  { in: { TAG: "0", VALID: "1" }, out: { HIT: "0" } },
+  { in: { TAG: "0", VALID: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = TAG AND VALID · Living Device.",
     reward: "L2 hit lights Living Device",
   },
-{
+  {
     id: "sf.l2m",
     title: "L2 request miss",
     kind: "commission",
@@ -27315,14 +27315,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MISS"],
     rows: [
       { in: { REQ: "1", NOHIT: "1" }, out: { MISS: "1" } },
-      { in: { REQ: "1", NOHIT: "0" }, out: { MISS: "0" } },
-      { in: { REQ: "0", NOHIT: "1" }, out: { MISS: "0" } },
-      { in: { REQ: "0", NOHIT: "0" }, out: { MISS: "0" } },
+  { in: { REQ: "1", NOHIT: "0" }, out: { MISS: "0" } },
+  { in: { REQ: "0", NOHIT: "1" }, out: { MISS: "0" } },
+  { in: { REQ: "0", NOHIT: "0" }, out: { MISS: "0" } },
     ],
     hint: "MISS = REQ AND NOHIT · Living Device.",
     reward: "L2 miss lights Living Device",
   },
-{
+  {
     id: "sf.msha",
     title: "MSHR free-entry alloc",
     kind: "commission",
@@ -27344,14 +27344,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ALLOC"],
     rows: [
       { in: { MISS: "1", FREE: "1" }, out: { ALLOC: "1" } },
-      { in: { MISS: "1", FREE: "0" }, out: { ALLOC: "0" } },
-      { in: { MISS: "0", FREE: "1" }, out: { ALLOC: "0" } },
-      { in: { MISS: "0", FREE: "0" }, out: { ALLOC: "0" } },
+  { in: { MISS: "1", FREE: "0" }, out: { ALLOC: "0" } },
+  { in: { MISS: "0", FREE: "1" }, out: { ALLOC: "0" } },
+  { in: { MISS: "0", FREE: "0" }, out: { ALLOC: "0" } },
     ],
     hint: "ALLOC = MISS AND FREE · Living Device.",
     reward: "MSHR alloc lights Living Device",
   },
-{
+  {
     id: "sf.mfull",
     title: "MSHR full miss stall",
     kind: "commission",
@@ -27373,14 +27373,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { MISS: "1", FULL: "1" }, out: { STALL: "1" } },
-      { in: { MISS: "1", FULL: "0" }, out: { STALL: "0" } },
-      { in: { MISS: "0", FULL: "1" }, out: { STALL: "0" } },
-      { in: { MISS: "0", FULL: "0" }, out: { STALL: "0" } },
+  { in: { MISS: "1", FULL: "0" }, out: { STALL: "0" } },
+  { in: { MISS: "0", FULL: "1" }, out: { STALL: "0" } },
+  { in: { MISS: "0", FULL: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = MISS AND FULL · Living Device.",
     reward: "MSHR full lights Living Device",
   },
-{
+  {
     id: "sf.asidf",
     title: "ASID-matched TLB flush",
     kind: "commission",
@@ -27402,14 +27402,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FLUSH"],
     rows: [
       { in: { ASID: "1", MATCH: "1" }, out: { FLUSH: "1" } },
-      { in: { ASID: "1", MATCH: "0" }, out: { FLUSH: "0" } },
-      { in: { ASID: "0", MATCH: "1" }, out: { FLUSH: "0" } },
-      { in: { ASID: "0", MATCH: "0" }, out: { FLUSH: "0" } },
+  { in: { ASID: "1", MATCH: "0" }, out: { FLUSH: "0" } },
+  { in: { ASID: "0", MATCH: "1" }, out: { FLUSH: "0" } },
+  { in: { ASID: "0", MATCH: "0" }, out: { FLUSH: "0" } },
     ],
     hint: "FLUSH = ASID AND MATCH · Living Device.",
     reward: "ASID flush lights Living Device",
   },
-{
+  {
     id: "sf.tlbsf",
     title: "Local SFENCE TLB invalidate",
     kind: "commission",
@@ -27431,14 +27431,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["INV"],
     rows: [
       { in: { SFENCE: "1", LOCAL: "1" }, out: { INV: "1" } },
-      { in: { SFENCE: "1", LOCAL: "0" }, out: { INV: "0" } },
-      { in: { SFENCE: "0", LOCAL: "1" }, out: { INV: "0" } },
-      { in: { SFENCE: "0", LOCAL: "0" }, out: { INV: "0" } },
+  { in: { SFENCE: "1", LOCAL: "0" }, out: { INV: "0" } },
+  { in: { SFENCE: "0", LOCAL: "1" }, out: { INV: "0" } },
+  { in: { SFENCE: "0", LOCAL: "0" }, out: { INV: "0" } },
     ],
     hint: "INV = SFENCE AND LOCAL · Living Device.",
     reward: "TLB SFENCE lights Living Device",
   },
-{
+  {
     id: "sf.ecalu",
     title: "User ecall trap to S",
     kind: "commission",
@@ -27460,14 +27460,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TRAP"],
     rows: [
       { in: { ECALL: "1", UMODE: "1" }, out: { TRAP: "1" } },
-      { in: { ECALL: "1", UMODE: "0" }, out: { TRAP: "0" } },
-      { in: { ECALL: "0", UMODE: "1" }, out: { TRAP: "0" } },
-      { in: { ECALL: "0", UMODE: "0" }, out: { TRAP: "0" } },
+  { in: { ECALL: "1", UMODE: "0" }, out: { TRAP: "0" } },
+  { in: { ECALL: "0", UMODE: "1" }, out: { TRAP: "0" } },
+  { in: { ECALL: "0", UMODE: "0" }, out: { TRAP: "0" } },
     ],
     hint: "TRAP = ECALL AND UMODE · Living Device.",
     reward: "ECALL U lights Living Device",
   },
-{
+  {
     id: "sf.mretr",
     title: "MRET prior-mode restore",
     kind: "commission",
@@ -27489,14 +27489,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["REST"],
     rows: [
       { in: { MRET: "1", MMODE: "1" }, out: { REST: "1" } },
-      { in: { MRET: "1", MMODE: "0" }, out: { REST: "0" } },
-      { in: { MRET: "0", MMODE: "1" }, out: { REST: "0" } },
-      { in: { MRET: "0", MMODE: "0" }, out: { REST: "0" } },
+  { in: { MRET: "1", MMODE: "0" }, out: { REST: "0" } },
+  { in: { MRET: "0", MMODE: "1" }, out: { REST: "0" } },
+  { in: { MRET: "0", MMODE: "0" }, out: { REST: "0" } },
     ],
     hint: "REST = MRET AND MMODE · Living Device.",
     reward: "MRET restore lights Living Device",
   },
-{
+  {
     id: "sf.sretr",
     title: "SRET prior-mode restore",
     kind: "commission",
@@ -27518,14 +27518,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["REST"],
     rows: [
       { in: { SRET: "1", SMODE: "1" }, out: { REST: "1" } },
-      { in: { SRET: "1", SMODE: "0" }, out: { REST: "0" } },
-      { in: { SRET: "0", SMODE: "1" }, out: { REST: "0" } },
-      { in: { SRET: "0", SMODE: "0" }, out: { REST: "0" } },
+  { in: { SRET: "1", SMODE: "0" }, out: { REST: "0" } },
+  { in: { SRET: "0", SMODE: "1" }, out: { REST: "0" } },
+  { in: { SRET: "0", SMODE: "0" }, out: { REST: "0" } },
     ],
     hint: "REST = SRET AND SMODE · Living Device.",
     reward: "SRET restore lights Living Device",
   },
-{
+  {
     id: "sf.pmpr",
     title: "PMP load allow check",
     kind: "commission",
@@ -27547,14 +27547,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { LOAD: "1", ALLOW: "1" }, out: { OK: "1" } },
-      { in: { LOAD: "1", ALLOW: "0" }, out: { OK: "0" } },
-      { in: { LOAD: "0", ALLOW: "1" }, out: { OK: "0" } },
-      { in: { LOAD: "0", ALLOW: "0" }, out: { OK: "0" } },
+  { in: { LOAD: "1", ALLOW: "0" }, out: { OK: "0" } },
+  { in: { LOAD: "0", ALLOW: "1" }, out: { OK: "0" } },
+  { in: { LOAD: "0", ALLOW: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = LOAD AND ALLOW · Living Device.",
     reward: "PMP read lights Living Device",
   },
-{
+  {
     id: "sf.pmpw",
     title: "PMP store allow check",
     kind: "commission",
@@ -27576,14 +27576,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { STORE: "1", ALLOW: "1" }, out: { OK: "1" } },
-      { in: { STORE: "1", ALLOW: "0" }, out: { OK: "0" } },
-      { in: { STORE: "0", ALLOW: "1" }, out: { OK: "0" } },
-      { in: { STORE: "0", ALLOW: "0" }, out: { OK: "0" } },
+  { in: { STORE: "1", ALLOW: "0" }, out: { OK: "0" } },
+  { in: { STORE: "0", ALLOW: "1" }, out: { OK: "0" } },
+  { in: { STORE: "0", ALLOW: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = STORE AND ALLOW · Living Device.",
     reward: "PMP write lights Living Device",
   },
-{
+  {
     id: "sf.satpm",
     title: "SATP valid mode enable",
     kind: "commission",
@@ -27605,14 +27605,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VM"],
     rows: [
       { in: { MODE: "1", VALID: "1" }, out: { VM: "1" } },
-      { in: { MODE: "1", VALID: "0" }, out: { VM: "0" } },
-      { in: { MODE: "0", VALID: "1" }, out: { VM: "0" } },
-      { in: { MODE: "0", VALID: "0" }, out: { VM: "0" } },
+  { in: { MODE: "1", VALID: "0" }, out: { VM: "0" } },
+  { in: { MODE: "0", VALID: "1" }, out: { VM: "0" } },
+  { in: { MODE: "0", VALID: "0" }, out: { VM: "0" } },
     ],
     hint: "VM = MODE AND VALID · Living Device.",
     reward: "SATP mode lights Living Device",
   },
-{
+  {
     id: "sf.glitchf",
     title: "Wide-pulse glitch filter",
     kind: "commission",
@@ -27634,14 +27634,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PASS"],
     rows: [
       { in: { PULSE: "1", WIDE: "1" }, out: { PASS: "1" } },
-      { in: { PULSE: "1", WIDE: "0" }, out: { PASS: "0" } },
-      { in: { PULSE: "0", WIDE: "1" }, out: { PASS: "0" } },
-      { in: { PULSE: "0", WIDE: "0" }, out: { PASS: "0" } },
+  { in: { PULSE: "1", WIDE: "0" }, out: { PASS: "0" } },
+  { in: { PULSE: "0", WIDE: "1" }, out: { PASS: "0" } },
+  { in: { PULSE: "0", WIDE: "0" }, out: { PASS: "0" } },
     ],
     hint: "PASS = PULSE AND WIDE · Living Device.",
     reward: "Glitch filter lights Living Device",
   },
-{
+  {
     id: "sf.metas",
     title: "Async-edge metastability",
     kind: "commission",
@@ -27663,14 +27663,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["META"],
     rows: [
       { in: { ASYNC: "1", EDGE: "1" }, out: { META: "1" } },
-      { in: { ASYNC: "1", EDGE: "0" }, out: { META: "0" } },
-      { in: { ASYNC: "0", EDGE: "1" }, out: { META: "0" } },
-      { in: { ASYNC: "0", EDGE: "0" }, out: { META: "0" } },
+  { in: { ASYNC: "1", EDGE: "0" }, out: { META: "0" } },
+  { in: { ASYNC: "0", EDGE: "1" }, out: { META: "0" } },
+  { in: { ASYNC: "0", EDGE: "0" }, out: { META: "0" } },
     ],
     hint: "META = ASYNC AND EDGE · Living Device.",
     reward: "Metastability lights Living Device",
   },
-{
+  {
     id: "sf.drives",
     title: "Strong-over-weak drive",
     kind: "commission",
@@ -27692,14 +27692,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WIN"],
     rows: [
       { in: { STRONG: "1", WEAK: "1" }, out: { WIN: "1" } },
-      { in: { STRONG: "1", WEAK: "0" }, out: { WIN: "0" } },
-      { in: { STRONG: "0", WEAK: "1" }, out: { WIN: "0" } },
-      { in: { STRONG: "0", WEAK: "0" }, out: { WIN: "0" } },
+  { in: { STRONG: "1", WEAK: "0" }, out: { WIN: "0" } },
+  { in: { STRONG: "0", WEAK: "1" }, out: { WIN: "0" } },
+  { in: { STRONG: "0", WEAK: "0" }, out: { WIN: "0" } },
     ],
     hint: "WIN = STRONG AND WEAK · Living Device.",
     reward: "Drive strength lights Living Device",
   },
-{
+  {
     id: "sf.floatz",
     title: "Disabled driver float Z",
     kind: "commission",
@@ -27721,14 +27721,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Z"],
     rows: [
       { in: { EN: "1", OFF: "1" }, out: { Z: "1" } },
-      { in: { EN: "1", OFF: "0" }, out: { Z: "0" } },
-      { in: { EN: "0", OFF: "1" }, out: { Z: "0" } },
-      { in: { EN: "0", OFF: "0" }, out: { Z: "0" } },
+  { in: { EN: "1", OFF: "0" }, out: { Z: "0" } },
+  { in: { EN: "0", OFF: "1" }, out: { Z: "0" } },
+  { in: { EN: "0", OFF: "0" }, out: { Z: "0" } },
     ],
     hint: "Z = EN AND OFF · Living Device.",
     reward: "Float Z lights Living Device",
   },
-{
+  {
     id: "sf.pullw",
     title: "Pull sets floating bus",
     kind: "commission",
@@ -27750,14 +27750,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LEVEL"],
     rows: [
       { in: { ZBUS: "1", PULL: "1" }, out: { LEVEL: "1" } },
-      { in: { ZBUS: "1", PULL: "0" }, out: { LEVEL: "0" } },
-      { in: { ZBUS: "0", PULL: "1" }, out: { LEVEL: "0" } },
-      { in: { ZBUS: "0", PULL: "0" }, out: { LEVEL: "0" } },
+  { in: { ZBUS: "1", PULL: "0" }, out: { LEVEL: "0" } },
+  { in: { ZBUS: "0", PULL: "1" }, out: { LEVEL: "0" } },
+  { in: { ZBUS: "0", PULL: "0" }, out: { LEVEL: "0" } },
     ],
     hint: "LEVEL = ZBUS AND PULL · Living Device.",
     reward: "Pull weak lights Living Device",
   },
-{
+  {
     id: "sf.zprop",
     title: "Z propagates through pass",
     kind: "commission",
@@ -27779,14 +27779,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OUTZ"],
     rows: [
       { in: { INZ: "1", PASS: "1" }, out: { OUTZ: "1" } },
-      { in: { INZ: "1", PASS: "0" }, out: { OUTZ: "0" } },
-      { in: { INZ: "0", PASS: "1" }, out: { OUTZ: "0" } },
-      { in: { INZ: "0", PASS: "0" }, out: { OUTZ: "0" } },
+  { in: { INZ: "1", PASS: "0" }, out: { OUTZ: "0" } },
+  { in: { INZ: "0", PASS: "1" }, out: { OUTZ: "0" } },
+  { in: { INZ: "0", PASS: "0" }, out: { OUTZ: "0" } },
     ],
     hint: "OUTZ = INZ AND PASS · Living Device.",
     reward: "Z propagate lights Living Device",
   },
-{
+  {
     id: "sf.contn",
     title: "Opposing drives contend X",
     kind: "commission",
@@ -27808,14 +27808,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["X"],
     rows: [
       { in: { D0: "1", D1: "1" }, out: { X: "1" } },
-      { in: { D0: "1", D1: "0" }, out: { X: "0" } },
-      { in: { D0: "0", D1: "1" }, out: { X: "0" } },
-      { in: { D0: "0", D1: "0" }, out: { X: "0" } },
+  { in: { D0: "1", D1: "0" }, out: { X: "0" } },
+  { in: { D0: "0", D1: "1" }, out: { X: "0" } },
+  { in: { D0: "0", D1: "0" }, out: { X: "0" } },
     ],
     hint: "X = D0 AND D1 · Living Device.",
     reward: "Contention lights Living Device",
   },
-{
+  {
     id: "sf.stren",
     title: "Superior strength resolve",
     kind: "commission",
@@ -27837,14 +27837,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RES"],
     rows: [
       { in: { SUP: "1", INF: "1" }, out: { RES: "1" } },
-      { in: { SUP: "1", INF: "0" }, out: { RES: "0" } },
-      { in: { SUP: "0", INF: "1" }, out: { RES: "0" } },
-      { in: { SUP: "0", INF: "0" }, out: { RES: "0" } },
+  { in: { SUP: "1", INF: "0" }, out: { RES: "0" } },
+  { in: { SUP: "0", INF: "1" }, out: { RES: "0" } },
+  { in: { SUP: "0", INF: "0" }, out: { RES: "0" } },
     ],
     hint: "RES = SUP AND INF · Living Device.",
     reward: "Strength resolve lights Living Device",
   },
-{
+  {
     id: "sf.xyr",
     title: "XY dimension-order turn",
     kind: "commission",
@@ -27866,14 +27866,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { DX: "1", DONE: "1" }, out: { Y: "1" } },
-      { in: { DX: "1", DONE: "0" }, out: { Y: "0" } },
-      { in: { DX: "0", DONE: "1" }, out: { Y: "0" } },
-      { in: { DX: "0", DONE: "0" }, out: { Y: "0" } },
+  { in: { DX: "1", DONE: "0" }, out: { Y: "0" } },
+  { in: { DX: "0", DONE: "1" }, out: { Y: "0" } },
+  { in: { DX: "0", DONE: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = DX AND DONE · Living Device.",
     reward: "XY route lights Living Device",
   },
-{
+  {
     id: "sf.yxr",
     title: "YX dimension-order turn",
     kind: "commission",
@@ -27895,14 +27895,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["X"],
     rows: [
       { in: { DY: "1", DONE: "1" }, out: { X: "1" } },
-      { in: { DY: "1", DONE: "0" }, out: { X: "0" } },
-      { in: { DY: "0", DONE: "1" }, out: { X: "0" } },
-      { in: { DY: "0", DONE: "0" }, out: { X: "0" } },
+  { in: { DY: "1", DONE: "0" }, out: { X: "0" } },
+  { in: { DY: "0", DONE: "1" }, out: { X: "0" } },
+  { in: { DY: "0", DONE: "0" }, out: { X: "0" } },
     ],
     hint: "X = DY AND DONE · Living Device.",
     reward: "YX route lights Living Device",
   },
-{
+  {
     id: "sf.escp",
     title: "Blocked flow escape VC",
     kind: "commission",
@@ -27924,14 +27924,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["USE"],
     rows: [
       { in: { BLOCK: "1", ESC: "1" }, out: { USE: "1" } },
-      { in: { BLOCK: "1", ESC: "0" }, out: { USE: "0" } },
-      { in: { BLOCK: "0", ESC: "1" }, out: { USE: "0" } },
-      { in: { BLOCK: "0", ESC: "0" }, out: { USE: "0" } },
+  { in: { BLOCK: "1", ESC: "0" }, out: { USE: "0" } },
+  { in: { BLOCK: "0", ESC: "1" }, out: { USE: "0" } },
+  { in: { BLOCK: "0", ESC: "0" }, out: { USE: "0" } },
     ],
     hint: "USE = BLOCK AND ESC · Living Device.",
     reward: "Escape VC lights Living Device",
   },
-{
+  {
     id: "sf.date",
     title: "Ring dateline VC1 force",
     kind: "commission",
@@ -27953,14 +27953,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VC1"],
     rows: [
       { in: { CROSS: "1", RING: "1" }, out: { VC1: "1" } },
-      { in: { CROSS: "1", RING: "0" }, out: { VC1: "0" } },
-      { in: { CROSS: "0", RING: "1" }, out: { VC1: "0" } },
-      { in: { CROSS: "0", RING: "0" }, out: { VC1: "0" } },
+  { in: { CROSS: "1", RING: "0" }, out: { VC1: "0" } },
+  { in: { CROSS: "0", RING: "1" }, out: { VC1: "0" } },
+  { in: { CROSS: "0", RING: "0" }, out: { VC1: "0" } },
     ],
     hint: "VC1 = CROSS AND RING · Living Device.",
     reward: "Dateline lights Living Device",
   },
-{
+  {
     id: "sf.ucast",
     title: "Unicast dest match deliver",
     kind: "commission",
@@ -27982,14 +27982,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ONE"],
     rows: [
       { in: { DST: "1", MATCH: "1" }, out: { ONE: "1" } },
-      { in: { DST: "1", MATCH: "0" }, out: { ONE: "0" } },
-      { in: { DST: "0", MATCH: "1" }, out: { ONE: "0" } },
-      { in: { DST: "0", MATCH: "0" }, out: { ONE: "0" } },
+  { in: { DST: "1", MATCH: "0" }, out: { ONE: "0" } },
+  { in: { DST: "0", MATCH: "1" }, out: { ONE: "0" } },
+  { in: { DST: "0", MATCH: "0" }, out: { ONE: "0" } },
     ],
     hint: "ONE = DST AND MATCH · Living Device.",
     reward: "Unicast lights Living Device",
   },
-{
+  {
     id: "sf.barack",
     title: "All-arrive barrier ack",
     kind: "commission",
@@ -28011,14 +28011,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ACK"],
     rows: [
       { in: { ARRIVE: "1", ALL: "1" }, out: { ACK: "1" } },
-      { in: { ARRIVE: "1", ALL: "0" }, out: { ACK: "0" } },
-      { in: { ARRIVE: "0", ALL: "1" }, out: { ACK: "0" } },
-      { in: { ARRIVE: "0", ALL: "0" }, out: { ACK: "0" } },
+  { in: { ARRIVE: "1", ALL: "0" }, out: { ACK: "0" } },
+  { in: { ARRIVE: "0", ALL: "1" }, out: { ACK: "0" } },
+  { in: { ARRIVE: "0", ALL: "0" }, out: { ACK: "0" } },
     ],
     hint: "ACK = ARRIVE AND ALL · Living Device.",
     reward: "Barrier ack lights Living Device",
   },
-{
+  {
     id: "sf.wrap",
     title: "Torus edge wrap-around",
     kind: "commission",
@@ -28040,14 +28040,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WRAP"],
     rows: [
       { in: { EDGE: "1", TORUS: "1" }, out: { WRAP: "1" } },
-      { in: { EDGE: "1", TORUS: "0" }, out: { WRAP: "0" } },
-      { in: { EDGE: "0", TORUS: "1" }, out: { WRAP: "0" } },
-      { in: { EDGE: "0", TORUS: "0" }, out: { WRAP: "0" } },
+  { in: { EDGE: "1", TORUS: "0" }, out: { WRAP: "0" } },
+  { in: { EDGE: "0", TORUS: "1" }, out: { WRAP: "0" } },
+  { in: { EDGE: "0", TORUS: "0" }, out: { WRAP: "0" } },
     ],
     hint: "WRAP = EDGE AND TORUS · Living Device.",
     reward: "Wrap-around lights Living Device",
   },
-{
+  {
     id: "sf.pktg",
     title: "Aged starved packet prio",
     kind: "commission",
@@ -28069,14 +28069,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PRIO"],
     rows: [
       { in: { AGE: "1", STARVE: "1" }, out: { PRIO: "1" } },
-      { in: { AGE: "1", STARVE: "0" }, out: { PRIO: "0" } },
-      { in: { AGE: "0", STARVE: "1" }, out: { PRIO: "0" } },
-      { in: { AGE: "0", STARVE: "0" }, out: { PRIO: "0" } },
+  { in: { AGE: "1", STARVE: "0" }, out: { PRIO: "0" } },
+  { in: { AGE: "0", STARVE: "1" }, out: { PRIO: "0" } },
+  { in: { AGE: "0", STARVE: "0" }, out: { PRIO: "0" } },
     ],
     hint: "PRIO = AGE AND STARVE · Living Device.",
     reward: "Packet age lights Living Device",
   },
-{
+  {
     id: "sf.lsu2",
     title: "LSU free-port issue",
     kind: "commission",
@@ -28098,14 +28098,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ISS"],
     rows: [
       { in: { MEM: "1", FREE: "1" }, out: { ISS: "1" } },
-      { in: { MEM: "1", FREE: "0" }, out: { ISS: "0" } },
-      { in: { MEM: "0", FREE: "1" }, out: { ISS: "0" } },
-      { in: { MEM: "0", FREE: "0" }, out: { ISS: "0" } },
+  { in: { MEM: "1", FREE: "0" }, out: { ISS: "0" } },
+  { in: { MEM: "0", FREE: "1" }, out: { ISS: "0" } },
+  { in: { MEM: "0", FREE: "0" }, out: { ISS: "0" } },
     ],
     hint: "ISS = MEM AND FREE · Living Device.",
     reward: "LSU port lights Living Device",
   },
-{
+  {
     id: "sf.brp",
     title: "Branch free-port issue",
     kind: "commission",
@@ -28127,14 +28127,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ISS"],
     rows: [
       { in: { BR: "1", FREE: "1" }, out: { ISS: "1" } },
-      { in: { BR: "1", FREE: "0" }, out: { ISS: "0" } },
-      { in: { BR: "0", FREE: "1" }, out: { ISS: "0" } },
-      { in: { BR: "0", FREE: "0" }, out: { ISS: "0" } },
+  { in: { BR: "1", FREE: "0" }, out: { ISS: "0" } },
+  { in: { BR: "0", FREE: "1" }, out: { ISS: "0" } },
+  { in: { BR: "0", FREE: "0" }, out: { ISS: "0" } },
     ],
     hint: "ISS = BR AND FREE · Living Device.",
     reward: "BR port lights Living Device",
   },
-{
+  {
     id: "sf.dcp",
     title: "Dcache tag-hit port",
     kind: "commission",
@@ -28156,14 +28156,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { REQ: "1", TAG: "1" }, out: { HIT: "1" } },
-      { in: { REQ: "1", TAG: "0" }, out: { HIT: "0" } },
-      { in: { REQ: "0", TAG: "1" }, out: { HIT: "0" } },
-      { in: { REQ: "0", TAG: "0" }, out: { HIT: "0" } },
+  { in: { REQ: "1", TAG: "0" }, out: { HIT: "0" } },
+  { in: { REQ: "0", TAG: "1" }, out: { HIT: "0" } },
+  { in: { REQ: "0", TAG: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = REQ AND TAG · Living Device.",
     reward: "D$ port lights Living Device",
   },
-{
+  {
     id: "sf.icp",
     title: "Icache fetch-hit line",
     kind: "commission",
@@ -28185,14 +28185,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LINE"],
     rows: [
       { in: { FETCH: "1", HIT: "1" }, out: { LINE: "1" } },
-      { in: { FETCH: "1", HIT: "0" }, out: { LINE: "0" } },
-      { in: { FETCH: "0", HIT: "1" }, out: { LINE: "0" } },
-      { in: { FETCH: "0", HIT: "0" }, out: { LINE: "0" } },
+  { in: { FETCH: "1", HIT: "0" }, out: { LINE: "0" } },
+  { in: { FETCH: "0", HIT: "1" }, out: { LINE: "0" } },
+  { in: { FETCH: "0", HIT: "0" }, out: { LINE: "0" } },
     ],
     hint: "LINE = FETCH AND HIT · Living Device.",
     reward: "I$ port lights Living Device",
   },
-{
+  {
     id: "sf.fpup",
     title: "FPU free-port issue",
     kind: "commission",
@@ -28214,14 +28214,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ISS"],
     rows: [
       { in: { FP: "1", FREE: "1" }, out: { ISS: "1" } },
-      { in: { FP: "1", FREE: "0" }, out: { ISS: "0" } },
-      { in: { FP: "0", FREE: "1" }, out: { ISS: "0" } },
-      { in: { FP: "0", FREE: "0" }, out: { ISS: "0" } },
+  { in: { FP: "1", FREE: "0" }, out: { ISS: "0" } },
+  { in: { FP: "0", FREE: "1" }, out: { ISS: "0" } },
+  { in: { FP: "0", FREE: "0" }, out: { ISS: "0" } },
     ],
     hint: "ISS = FP AND FREE · Living Device.",
     reward: "FPU port lights Living Device",
   },
-{
+  {
     id: "sf.ldf",
     title: "Load store-match forward",
     kind: "commission",
@@ -28243,14 +28243,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FWD"],
     rows: [
       { in: { LOAD: "1", MATCH: "1" }, out: { FWD: "1" } },
-      { in: { LOAD: "1", MATCH: "0" }, out: { FWD: "0" } },
-      { in: { LOAD: "0", MATCH: "1" }, out: { FWD: "0" } },
-      { in: { LOAD: "0", MATCH: "0" }, out: { FWD: "0" } },
+  { in: { LOAD: "1", MATCH: "0" }, out: { FWD: "0" } },
+  { in: { LOAD: "0", MATCH: "1" }, out: { FWD: "0" } },
+  { in: { LOAD: "0", MATCH: "0" }, out: { FWD: "0" } },
     ],
     hint: "FWD = LOAD AND MATCH · Living Device.",
     reward: "Load forward lights Living Device",
   },
-{
+  {
     id: "sf.pfq",
     title: "Prefetch miss-queue enqueue",
     kind: "commission",
@@ -28272,14 +28272,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ENQ"],
     rows: [
       { in: { MISS: "1", SLOT: "1" }, out: { ENQ: "1" } },
-      { in: { MISS: "1", SLOT: "0" }, out: { ENQ: "0" } },
-      { in: { MISS: "0", SLOT: "1" }, out: { ENQ: "0" } },
-      { in: { MISS: "0", SLOT: "0" }, out: { ENQ: "0" } },
+  { in: { MISS: "1", SLOT: "0" }, out: { ENQ: "0" } },
+  { in: { MISS: "0", SLOT: "1" }, out: { ENQ: "0" } },
+  { in: { MISS: "0", SLOT: "0" }, out: { ENQ: "0" } },
     ],
     hint: "ENQ = MISS AND SLOT · Living Device.",
     reward: "Prefetch queue lights Living Device",
   },
-{
+  {
     id: "sf.stl2",
     title: "Same-addr STLF hit",
     kind: "commission",
@@ -28301,14 +28301,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { STORE: "1", SAME: "1" }, out: { HIT: "1" } },
-      { in: { STORE: "1", SAME: "0" }, out: { HIT: "0" } },
-      { in: { STORE: "0", SAME: "1" }, out: { HIT: "0" } },
-      { in: { STORE: "0", SAME: "0" }, out: { HIT: "0" } },
+  { in: { STORE: "1", SAME: "0" }, out: { HIT: "0" } },
+  { in: { STORE: "0", SAME: "1" }, out: { HIT: "0" } },
+  { in: { STORE: "0", SAME: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = STORE AND SAME · Living Device.",
     reward: "STLF hit lights Living Device",
   },
-{
+  {
     id: "sf.minr",
     title: "Shortest-path dest pick",
     kind: "commission",
@@ -28330,14 +28330,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PICK"],
     rows: [
       { in: { DST: "1", SHORT: "1" }, out: { PICK: "1" } },
-      { in: { DST: "1", SHORT: "0" }, out: { PICK: "0" } },
-      { in: { DST: "0", SHORT: "1" }, out: { PICK: "0" } },
-      { in: { DST: "0", SHORT: "0" }, out: { PICK: "0" } },
+  { in: { DST: "1", SHORT: "0" }, out: { PICK: "0" } },
+  { in: { DST: "0", SHORT: "1" }, out: { PICK: "0" } },
+  { in: { DST: "0", SHORT: "0" }, out: { PICK: "0" } },
     ],
     hint: "PICK = DST AND SHORT · Living Device.",
     reward: "Min route lights Living Device",
   },
-{
+  {
     id: "sf.holb",
     title: "Head-of-line tail stall",
     kind: "commission",
@@ -28359,14 +28359,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { HEAD: "1", BLOCK: "1" }, out: { STALL: "1" } },
-      { in: { HEAD: "1", BLOCK: "0" }, out: { STALL: "0" } },
-      { in: { HEAD: "0", BLOCK: "1" }, out: { STALL: "0" } },
-      { in: { HEAD: "0", BLOCK: "0" }, out: { STALL: "0" } },
+  { in: { HEAD: "1", BLOCK: "0" }, out: { STALL: "0" } },
+  { in: { HEAD: "0", BLOCK: "1" }, out: { STALL: "0" } },
+  { in: { HEAD: "0", BLOCK: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = HEAD AND BLOCK · Living Device.",
     reward: "HOL block lights Living Device",
   },
-{
+  {
     id: "sf.west",
     title: "Negative-dx west pick",
     kind: "commission",
@@ -28388,14 +28388,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["W"],
     rows: [
       { in: { DXNEG: "1", ROUTE: "1" }, out: { W: "1" } },
-      { in: { DXNEG: "1", ROUTE: "0" }, out: { W: "0" } },
-      { in: { DXNEG: "0", ROUTE: "1" }, out: { W: "0" } },
-      { in: { DXNEG: "0", ROUTE: "0" }, out: { W: "0" } },
+  { in: { DXNEG: "1", ROUTE: "0" }, out: { W: "0" } },
+  { in: { DXNEG: "0", ROUTE: "1" }, out: { W: "0" } },
+  { in: { DXNEG: "0", ROUTE: "0" }, out: { W: "0" } },
     ],
     hint: "W = DXNEG AND ROUTE · Living Device.",
     reward: "West turn lights Living Device",
   },
-{
+  {
     id: "sf.nrth",
     title: "Positive-dy north pick",
     kind: "commission",
@@ -28417,14 +28417,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["N"],
     rows: [
       { in: { DYPOS: "1", ROUTE: "1" }, out: { N: "1" } },
-      { in: { DYPOS: "1", ROUTE: "0" }, out: { N: "0" } },
-      { in: { DYPOS: "0", ROUTE: "1" }, out: { N: "0" } },
-      { in: { DYPOS: "0", ROUTE: "0" }, out: { N: "0" } },
+  { in: { DYPOS: "1", ROUTE: "0" }, out: { N: "0" } },
+  { in: { DYPOS: "0", ROUTE: "1" }, out: { N: "0" } },
+  { in: { DYPOS: "0", ROUTE: "0" }, out: { N: "0" } },
     ],
     hint: "N = DYPOS AND ROUTE · Living Device.",
     reward: "North turn lights Living Device",
   },
-{
+  {
     id: "sf.adpt",
     title: "Congestion alt detour",
     kind: "commission",
@@ -28446,14 +28446,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DET"],
     rows: [
       { in: { CONG: "1", ALT: "1" }, out: { DET: "1" } },
-      { in: { CONG: "1", ALT: "0" }, out: { DET: "0" } },
-      { in: { CONG: "0", ALT: "1" }, out: { DET: "0" } },
-      { in: { CONG: "0", ALT: "0" }, out: { DET: "0" } },
+  { in: { CONG: "1", ALT: "0" }, out: { DET: "0" } },
+  { in: { CONG: "0", ALT: "1" }, out: { DET: "0" } },
+  { in: { CONG: "0", ALT: "0" }, out: { DET: "0" } },
     ],
     hint: "DET = CONG AND ALT · Living Device.",
     reward: "Adaptive route lights Living Device",
   },
-{
+  {
     id: "sf.vali",
     title: "Valiant random intermediate",
     kind: "commission",
@@ -28475,14 +28475,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VIA"],
     rows: [
       { in: { RAND: "1", DST: "1" }, out: { VIA: "1" } },
-      { in: { RAND: "1", DST: "0" }, out: { VIA: "0" } },
-      { in: { RAND: "0", DST: "1" }, out: { VIA: "0" } },
-      { in: { RAND: "0", DST: "0" }, out: { VIA: "0" } },
+  { in: { RAND: "1", DST: "0" }, out: { VIA: "0" } },
+  { in: { RAND: "0", DST: "1" }, out: { VIA: "0" } },
+  { in: { RAND: "0", DST: "0" }, out: { VIA: "0" } },
     ],
     hint: "VIA = RAND AND DST · Living Device.",
     reward: "Valiant route lights Living Device",
   },
-{
+  {
     id: "sf.hopc",
     title: "Max hop-count drop",
     kind: "commission",
@@ -28504,14 +28504,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DROP"],
     rows: [
       { in: { HOP: "1", MAX: "1" }, out: { DROP: "1" } },
-      { in: { HOP: "1", MAX: "0" }, out: { DROP: "0" } },
-      { in: { HOP: "0", MAX: "1" }, out: { DROP: "0" } },
-      { in: { HOP: "0", MAX: "0" }, out: { DROP: "0" } },
+  { in: { HOP: "1", MAX: "0" }, out: { DROP: "0" } },
+  { in: { HOP: "0", MAX: "1" }, out: { DROP: "0" } },
+  { in: { HOP: "0", MAX: "0" }, out: { DROP: "0" } },
     ],
     hint: "DROP = HOP AND MAX · Living Device.",
     reward: "Hop count lights Living Device",
   },
-{
+  {
     id: "sf.turnc",
     title: "Allowed turn-pair pass",
     kind: "commission",
@@ -28533,14 +28533,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { FROM: "1", TO: "1" }, out: { OK: "1" } },
-      { in: { FROM: "1", TO: "0" }, out: { OK: "0" } },
-      { in: { FROM: "0", TO: "1" }, out: { OK: "0" } },
-      { in: { FROM: "0", TO: "0" }, out: { OK: "0" } },
+  { in: { FROM: "1", TO: "0" }, out: { OK: "0" } },
+  { in: { FROM: "0", TO: "1" }, out: { OK: "0" } },
+  { in: { FROM: "0", TO: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = FROM AND TO · Living Device.",
     reward: "Turn model lights Living Device",
   },
-{
+  {
     id: "sf.wfi",
     title: "WFI idle IRQ wake",
     kind: "commission",
@@ -28562,14 +28562,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WAKE"],
     rows: [
       { in: { IDLE: "1", IRQ: "1" }, out: { WAKE: "1" } },
-      { in: { IDLE: "1", IRQ: "0" }, out: { WAKE: "0" } },
-      { in: { IDLE: "0", IRQ: "1" }, out: { WAKE: "0" } },
-      { in: { IDLE: "0", IRQ: "0" }, out: { WAKE: "0" } },
+  { in: { IDLE: "1", IRQ: "0" }, out: { WAKE: "0" } },
+  { in: { IDLE: "0", IRQ: "1" }, out: { WAKE: "0" } },
+  { in: { IDLE: "0", IRQ: "0" }, out: { WAKE: "0" } },
     ],
     hint: "WAKE = IDLE AND IRQ · Living Device.",
     reward: "WFI wake lights Living Device",
   },
-{
+  {
     id: "sf.vmf",
     title: "VM fence translation sync",
     kind: "commission",
@@ -28591,14 +28591,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SYNC"],
     rows: [
       { in: { FENCE: "1", VM: "1" }, out: { SYNC: "1" } },
-      { in: { FENCE: "1", VM: "0" }, out: { SYNC: "0" } },
-      { in: { FENCE: "0", VM: "1" }, out: { SYNC: "0" } },
-      { in: { FENCE: "0", VM: "0" }, out: { SYNC: "0" } },
+  { in: { FENCE: "1", VM: "0" }, out: { SYNC: "0" } },
+  { in: { FENCE: "0", VM: "1" }, out: { SYNC: "0" } },
+  { in: { FENCE: "0", VM: "0" }, out: { SYNC: "0" } },
     ],
     hint: "SYNC = FENCE AND VM · Living Device.",
     reward: "VM fence lights Living Device",
   },
-{
+  {
     id: "sf.pmpx",
     title: "PMP execute allow check",
     kind: "commission",
@@ -28620,14 +28620,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { FETCH: "1", XOK: "1" }, out: { OK: "1" } },
-      { in: { FETCH: "1", XOK: "0" }, out: { OK: "0" } },
-      { in: { FETCH: "0", XOK: "1" }, out: { OK: "0" } },
-      { in: { FETCH: "0", XOK: "0" }, out: { OK: "0" } },
+  { in: { FETCH: "1", XOK: "0" }, out: { OK: "0" } },
+  { in: { FETCH: "0", XOK: "1" }, out: { OK: "0" } },
+  { in: { FETCH: "0", XOK: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = FETCH AND XOK · Living Device.",
     reward: "PMP exec lights Living Device",
   },
-{
+  {
     id: "sf.pmpc",
     title: "PMP CFG lock hold",
     kind: "commission",
@@ -28649,14 +28649,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { CFG: "1", LOCK: "1" }, out: { HOLD: "1" } },
-      { in: { CFG: "1", LOCK: "0" }, out: { HOLD: "0" } },
-      { in: { CFG: "0", LOCK: "1" }, out: { HOLD: "0" } },
-      { in: { CFG: "0", LOCK: "0" }, out: { HOLD: "0" } },
+  { in: { CFG: "1", LOCK: "0" }, out: { HOLD: "0" } },
+  { in: { CFG: "0", LOCK: "1" }, out: { HOLD: "0" } },
+  { in: { CFG: "0", LOCK: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = CFG AND LOCK · Living Device.",
     reward: "PMP cfg lock lights Living Device",
   },
-{
+  {
     id: "sf.henvc",
     title: "HENVCFG V-mode apply",
     kind: "commission",
@@ -28678,14 +28678,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["APPLY"],
     rows: [
       { in: { HENV: "1", V: "1" }, out: { APPLY: "1" } },
-      { in: { HENV: "1", V: "0" }, out: { APPLY: "0" } },
-      { in: { HENV: "0", V: "1" }, out: { APPLY: "0" } },
-      { in: { HENV: "0", V: "0" }, out: { APPLY: "0" } },
+  { in: { HENV: "1", V: "0" }, out: { APPLY: "0" } },
+  { in: { HENV: "0", V: "1" }, out: { APPLY: "0" } },
+  { in: { HENV: "0", V: "0" }, out: { APPLY: "0" } },
     ],
     hint: "APPLY = HENV AND V · Living Device.",
     reward: "HENVCFG lights Living Device",
   },
-{
+  {
     id: "sf.mtimeh",
     title: "mtime high-word carry",
     kind: "commission",
@@ -28707,14 +28707,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIGH"],
     rows: [
       { in: { LOW: "1", CARRY: "1" }, out: { HIGH: "1" } },
-      { in: { LOW: "1", CARRY: "0" }, out: { HIGH: "0" } },
-      { in: { LOW: "0", CARRY: "1" }, out: { HIGH: "0" } },
-      { in: { LOW: "0", CARRY: "0" }, out: { HIGH: "0" } },
+  { in: { LOW: "1", CARRY: "0" }, out: { HIGH: "0" } },
+  { in: { LOW: "0", CARRY: "1" }, out: { HIGH: "0" } },
+  { in: { LOW: "0", CARRY: "0" }, out: { HIGH: "0" } },
     ],
     hint: "HIGH = LOW AND CARRY · Living Device.",
     reward: "mtimeh lights Living Device",
   },
-{
+  {
     id: "sf.mstat",
     title: "MSTATUS MIE take pending",
     kind: "commission",
@@ -28736,14 +28736,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAKE"],
     rows: [
       { in: { MIE: "1", PEND: "1" }, out: { TAKE: "1" } },
-      { in: { MIE: "1", PEND: "0" }, out: { TAKE: "0" } },
-      { in: { MIE: "0", PEND: "1" }, out: { TAKE: "0" } },
-      { in: { MIE: "0", PEND: "0" }, out: { TAKE: "0" } },
+  { in: { MIE: "1", PEND: "0" }, out: { TAKE: "0" } },
+  { in: { MIE: "0", PEND: "1" }, out: { TAKE: "0" } },
+  { in: { MIE: "0", PEND: "0" }, out: { TAKE: "0" } },
     ],
     hint: "TAKE = MIE AND PEND · Living Device.",
     reward: "MSTATUS MIE lights Living Device",
   },
-{
+  {
     id: "sf.mepcr",
     title: "MEPC trap PC save",
     kind: "commission",
@@ -28765,14 +28765,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SAVE"],
     rows: [
       { in: { TRAP: "1", PC: "1" }, out: { SAVE: "1" } },
-      { in: { TRAP: "1", PC: "0" }, out: { SAVE: "0" } },
-      { in: { TRAP: "0", PC: "1" }, out: { SAVE: "0" } },
-      { in: { TRAP: "0", PC: "0" }, out: { SAVE: "0" } },
+  { in: { TRAP: "1", PC: "0" }, out: { SAVE: "0" } },
+  { in: { TRAP: "0", PC: "1" }, out: { SAVE: "0" } },
+  { in: { TRAP: "0", PC: "0" }, out: { SAVE: "0" } },
     ],
     hint: "SAVE = TRAP AND PC · Living Device.",
     reward: "MEPC save lights Living Device",
   },
-{
+  {
     id: "sf.llsc",
     title: "LL/SC reservation pair",
     kind: "commission",
@@ -28794,14 +28794,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PAIR"],
     rows: [
       { in: { LR: "1", SC: "1" }, out: { PAIR: "1" } },
-      { in: { LR: "1", SC: "0" }, out: { PAIR: "0" } },
-      { in: { LR: "0", SC: "1" }, out: { PAIR: "0" } },
-      { in: { LR: "0", SC: "0" }, out: { PAIR: "0" } },
+  { in: { LR: "1", SC: "0" }, out: { PAIR: "0" } },
+  { in: { LR: "0", SC: "1" }, out: { PAIR: "0" } },
+  { in: { LR: "0", SC: "0" }, out: { PAIR: "0" } },
     ],
     hint: "PAIR = LR AND SC · Living Device.",
     reward: "LL/SC pair lights Living Device",
   },
-{
+  {
     id: "sf.scfl",
     title: "SC reservation-lost fail",
     kind: "commission",
@@ -28823,14 +28823,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FAIL"],
     rows: [
       { in: { SC: "1", LOST: "1" }, out: { FAIL: "1" } },
-      { in: { SC: "1", LOST: "0" }, out: { FAIL: "0" } },
-      { in: { SC: "0", LOST: "1" }, out: { FAIL: "0" } },
-      { in: { SC: "0", LOST: "0" }, out: { FAIL: "0" } },
+  { in: { SC: "1", LOST: "0" }, out: { FAIL: "0" } },
+  { in: { SC: "0", LOST: "1" }, out: { FAIL: "0" } },
+  { in: { SC: "0", LOST: "0" }, out: { FAIL: "0" } },
     ],
     hint: "FAIL = SC AND LOST · Living Device.",
     reward: "SC fail lights Living Device",
   },
-{
+  {
     id: "sf.amoa",
     title: "AMO atomic add update",
     kind: "commission",
@@ -28852,14 +28852,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SUM"],
     rows: [
       { in: { AMO: "1", ADD: "1" }, out: { SUM: "1" } },
-      { in: { AMO: "1", ADD: "0" }, out: { SUM: "0" } },
-      { in: { AMO: "0", ADD: "1" }, out: { SUM: "0" } },
-      { in: { AMO: "0", ADD: "0" }, out: { SUM: "0" } },
+  { in: { AMO: "1", ADD: "0" }, out: { SUM: "0" } },
+  { in: { AMO: "0", ADD: "1" }, out: { SUM: "0" } },
+  { in: { AMO: "0", ADD: "0" }, out: { SUM: "0" } },
     ],
     hint: "SUM = AMO AND ADD · Living Device.",
     reward: "AMO add lights Living Device",
   },
-{
+  {
     id: "sf.amos",
     title: "AMO atomic swap old",
     kind: "commission",
@@ -28881,14 +28881,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OLD"],
     rows: [
       { in: { AMO: "1", SWAP: "1" }, out: { OLD: "1" } },
-      { in: { AMO: "1", SWAP: "0" }, out: { OLD: "0" } },
-      { in: { AMO: "0", SWAP: "1" }, out: { OLD: "0" } },
-      { in: { AMO: "0", SWAP: "0" }, out: { OLD: "0" } },
+  { in: { AMO: "1", SWAP: "0" }, out: { OLD: "0" } },
+  { in: { AMO: "0", SWAP: "1" }, out: { OLD: "0" } },
+  { in: { AMO: "0", SWAP: "0" }, out: { OLD: "0" } },
     ],
     hint: "OLD = AMO AND SWAP · Living Device.",
     reward: "AMO swap lights Living Device",
   },
-{
+  {
     id: "sf.excl",
     title: "LR exclusive monitor arm",
     kind: "commission",
@@ -28910,14 +28910,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MON"],
     rows: [
       { in: { LR: "1", ADDR: "1" }, out: { MON: "1" } },
-      { in: { LR: "1", ADDR: "0" }, out: { MON: "0" } },
-      { in: { LR: "0", ADDR: "1" }, out: { MON: "0" } },
-      { in: { LR: "0", ADDR: "0" }, out: { MON: "0" } },
+  { in: { LR: "1", ADDR: "0" }, out: { MON: "0" } },
+  { in: { LR: "0", ADDR: "1" }, out: { MON: "0" } },
+  { in: { LR: "0", ADDR: "0" }, out: { MON: "0" } },
     ],
     hint: "MON = LR AND ADDR · Living Device.",
     reward: "Exclusive mon lights Living Device",
   },
-{
+  {
     id: "sf.rawr",
     title: "Read-after-write hazard",
     kind: "commission",
@@ -28939,14 +28939,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HAZ"],
     rows: [
       { in: { WRITE: "1", READ: "1" }, out: { HAZ: "1" } },
-      { in: { WRITE: "1", READ: "0" }, out: { HAZ: "0" } },
-      { in: { WRITE: "0", READ: "1" }, out: { HAZ: "0" } },
-      { in: { WRITE: "0", READ: "0" }, out: { HAZ: "0" } },
+  { in: { WRITE: "1", READ: "0" }, out: { HAZ: "0" } },
+  { in: { WRITE: "0", READ: "1" }, out: { HAZ: "0" } },
+  { in: { WRITE: "0", READ: "0" }, out: { HAZ: "0" } },
     ],
     hint: "HAZ = WRITE AND READ · Living Device.",
     reward: "RAW hazard lights Living Device",
   },
-{
+  {
     id: "sf.warw",
     title: "Write-after-read hazard",
     kind: "commission",
@@ -28968,14 +28968,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HAZ"],
     rows: [
       { in: { READ: "1", WRITE: "1" }, out: { HAZ: "1" } },
-      { in: { READ: "1", WRITE: "0" }, out: { HAZ: "0" } },
-      { in: { READ: "0", WRITE: "1" }, out: { HAZ: "0" } },
-      { in: { READ: "0", WRITE: "0" }, out: { HAZ: "0" } },
+  { in: { READ: "1", WRITE: "0" }, out: { HAZ: "0" } },
+  { in: { READ: "0", WRITE: "1" }, out: { HAZ: "0" } },
+  { in: { READ: "0", WRITE: "0" }, out: { HAZ: "0" } },
     ],
     hint: "HAZ = READ AND WRITE · Living Device.",
     reward: "WAR hazard lights Living Device",
   },
-{
+  {
     id: "sf.waww",
     title: "Write-after-write hazard",
     kind: "commission",
@@ -28997,14 +28997,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HAZ"],
     rows: [
       { in: { W1: "1", W2: "1" }, out: { HAZ: "1" } },
-      { in: { W1: "1", W2: "0" }, out: { HAZ: "0" } },
-      { in: { W1: "0", W2: "1" }, out: { HAZ: "0" } },
-      { in: { W1: "0", W2: "0" }, out: { HAZ: "0" } },
+  { in: { W1: "1", W2: "0" }, out: { HAZ: "0" } },
+  { in: { W1: "0", W2: "1" }, out: { HAZ: "0" } },
+  { in: { W1: "0", W2: "0" }, out: { HAZ: "0" } },
     ],
     hint: "HAZ = W1 AND W2 · Living Device.",
     reward: "WAW hazard lights Living Device",
   },
-{
+  {
     id: "sf.cons",
     title: "Consensus term form",
     kind: "commission",
@@ -29026,14 +29026,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["C"],
     rows: [
       { in: { A: "1", B: "1" }, out: { C: "1" } },
-      { in: { A: "1", B: "0" }, out: { C: "0" } },
-      { in: { A: "0", B: "1" }, out: { C: "0" } },
-      { in: { A: "0", B: "0" }, out: { C: "0" } },
+  { in: { A: "1", B: "0" }, out: { C: "0" } },
+  { in: { A: "0", B: "1" }, out: { C: "0" } },
+  { in: { A: "0", B: "0" }, out: { C: "0" } },
     ],
     hint: "C = A AND B · Living Device.",
     reward: "Consensus lights Living Device",
   },
-{
+  {
     id: "sf.prim",
     title: "Prime maximal implicant",
     kind: "commission",
@@ -29055,14 +29055,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PRIME"],
     rows: [
       { in: { IMP: "1", MAX: "1" }, out: { PRIME: "1" } },
-      { in: { IMP: "1", MAX: "0" }, out: { PRIME: "0" } },
-      { in: { IMP: "0", MAX: "1" }, out: { PRIME: "0" } },
-      { in: { IMP: "0", MAX: "0" }, out: { PRIME: "0" } },
+  { in: { IMP: "1", MAX: "0" }, out: { PRIME: "0" } },
+  { in: { IMP: "0", MAX: "1" }, out: { PRIME: "0" } },
+  { in: { IMP: "0", MAX: "0" }, out: { PRIME: "0" } },
     ],
     hint: "PRIME = IMP AND MAX · Living Device.",
     reward: "Prime imp lights Living Device",
   },
-{
+  {
     id: "sf.ess",
     title: "Essential prime cover",
     kind: "commission",
@@ -29084,14 +29084,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ESS"],
     rows: [
       { in: { PRIME: "1", ONLY: "1" }, out: { ESS: "1" } },
-      { in: { PRIME: "1", ONLY: "0" }, out: { ESS: "0" } },
-      { in: { PRIME: "0", ONLY: "1" }, out: { ESS: "0" } },
-      { in: { PRIME: "0", ONLY: "0" }, out: { ESS: "0" } },
+  { in: { PRIME: "1", ONLY: "0" }, out: { ESS: "0" } },
+  { in: { PRIME: "0", ONLY: "1" }, out: { ESS: "0" } },
+  { in: { PRIME: "0", ONLY: "0" }, out: { ESS: "0" } },
     ],
     hint: "ESS = PRIME AND ONLY · Living Device.",
     reward: "Essential lights Living Device",
   },
-{
+  {
     id: "sf.petr",
     title: "Petrick product-of-sums",
     kind: "commission",
@@ -29113,14 +29113,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PROD"],
     rows: [
       { in: { COL: "1", ROW: "1" }, out: { PROD: "1" } },
-      { in: { COL: "1", ROW: "0" }, out: { PROD: "0" } },
-      { in: { COL: "0", ROW: "1" }, out: { PROD: "0" } },
-      { in: { COL: "0", ROW: "0" }, out: { PROD: "0" } },
+  { in: { COL: "1", ROW: "0" }, out: { PROD: "0" } },
+  { in: { COL: "0", ROW: "1" }, out: { PROD: "0" } },
+  { in: { COL: "0", ROW: "0" }, out: { PROD: "0" } },
     ],
     hint: "PROD = COL AND ROW · Living Device.",
     reward: "Petrick lights Living Device",
   },
-{
+  {
     id: "sf.cov2",
     title: "Minimal ON-set cover",
     kind: "commission",
@@ -29142,14 +29142,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["COVER"],
     rows: [
       { in: { ON: "1", MIN: "1" }, out: { COVER: "1" } },
-      { in: { ON: "1", MIN: "0" }, out: { COVER: "0" } },
-      { in: { ON: "0", MIN: "1" }, out: { COVER: "0" } },
-      { in: { ON: "0", MIN: "0" }, out: { COVER: "0" } },
+  { in: { ON: "1", MIN: "0" }, out: { COVER: "0" } },
+  { in: { ON: "0", MIN: "1" }, out: { COVER: "0" } },
+  { in: { ON: "0", MIN: "0" }, out: { COVER: "0" } },
     ],
     hint: "COVER = ON AND MIN · Living Device.",
     reward: "Cover min lights Living Device",
   },
-{
+  {
     id: "sf.impl",
     title: "Cube implies function",
     kind: "commission",
@@ -29171,14 +29171,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["IMP"],
     rows: [
       { in: { CUBE: "1", F: "1" }, out: { IMP: "1" } },
-      { in: { CUBE: "1", F: "0" }, out: { IMP: "0" } },
-      { in: { CUBE: "0", F: "1" }, out: { IMP: "0" } },
-      { in: { CUBE: "0", F: "0" }, out: { IMP: "0" } },
+  { in: { CUBE: "1", F: "0" }, out: { IMP: "0" } },
+  { in: { CUBE: "0", F: "1" }, out: { IMP: "0" } },
+  { in: { CUBE: "0", F: "0" }, out: { IMP: "0" } },
     ],
     hint: "IMP = CUBE AND F · Living Device.",
     reward: "Implicant lights Living Device",
   },
-{
+  {
     id: "sf.qexp",
     title: "Quine adjacent combine",
     kind: "commission",
@@ -29200,14 +29200,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["COMB"],
     rows: [
       { in: { M1: "1", M2: "1" }, out: { COMB: "1" } },
-      { in: { M1: "1", M2: "0" }, out: { COMB: "0" } },
-      { in: { M1: "0", M2: "1" }, out: { COMB: "0" } },
-      { in: { M1: "0", M2: "0" }, out: { COMB: "0" } },
+  { in: { M1: "1", M2: "0" }, out: { COMB: "0" } },
+  { in: { M1: "0", M2: "1" }, out: { COMB: "0" } },
+  { in: { M1: "0", M2: "0" }, out: { COMB: "0" } },
     ],
     hint: "COMB = M1 AND M2 · Living Device.",
     reward: "Quine expand lights Living Device",
   },
-{
+  {
     id: "sf.ucov",
     title: "Unate cover valid",
     kind: "commission",
@@ -29229,14 +29229,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { UNATE: "1", COVER: "1" }, out: { OK: "1" } },
-      { in: { UNATE: "1", COVER: "0" }, out: { OK: "0" } },
-      { in: { UNATE: "0", COVER: "1" }, out: { OK: "0" } },
-      { in: { UNATE: "0", COVER: "0" }, out: { OK: "0" } },
+  { in: { UNATE: "1", COVER: "0" }, out: { OK: "0" } },
+  { in: { UNATE: "0", COVER: "1" }, out: { OK: "0" } },
+  { in: { UNATE: "0", COVER: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = UNATE AND COVER · Living Device.",
     reward: "Unate cover lights Living Device",
   },
-{
+  {
     id: "sf.tsu",
     title: "Setup early-D meet",
     kind: "commission",
@@ -29258,14 +29258,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { D: "1", EARLY: "1" }, out: { OK: "1" } },
-      { in: { D: "1", EARLY: "0" }, out: { OK: "0" } },
-      { in: { D: "0", EARLY: "1" }, out: { OK: "0" } },
-      { in: { D: "0", EARLY: "0" }, out: { OK: "0" } },
+  { in: { D: "1", EARLY: "0" }, out: { OK: "0" } },
+  { in: { D: "0", EARLY: "1" }, out: { OK: "0" } },
+  { in: { D: "0", EARLY: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = D AND EARLY · Living Device.",
     reward: "Setup time lights Living Device",
   },
-{
+  {
     id: "sf.thld",
     title: "Hold late-D meet",
     kind: "commission",
@@ -29287,14 +29287,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { D: "1", LATE: "1" }, out: { OK: "1" } },
-      { in: { D: "1", LATE: "0" }, out: { OK: "0" } },
-      { in: { D: "0", LATE: "1" }, out: { OK: "0" } },
-      { in: { D: "0", LATE: "0" }, out: { OK: "0" } },
+  { in: { D: "1", LATE: "0" }, out: { OK: "0" } },
+  { in: { D: "0", LATE: "1" }, out: { OK: "0" } },
+  { in: { D: "0", LATE: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = D AND LATE · Living Device.",
     reward: "Hold time lights Living Device",
   },
-{
+  {
     id: "sf.tcq",
     title: "Clock-to-Q delay",
     kind: "commission",
@@ -29316,14 +29316,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CQ"],
     rows: [
       { in: { CLK: "1", Q: "1" }, out: { CQ: "1" } },
-      { in: { CLK: "1", Q: "0" }, out: { CQ: "0" } },
-      { in: { CLK: "0", Q: "1" }, out: { CQ: "0" } },
-      { in: { CLK: "0", Q: "0" }, out: { CQ: "0" } },
+  { in: { CLK: "1", Q: "0" }, out: { CQ: "0" } },
+  { in: { CLK: "0", Q: "1" }, out: { CQ: "0" } },
+  { in: { CLK: "0", Q: "0" }, out: { CQ: "0" } },
     ],
     hint: "CQ = CLK AND Q · Living Device.",
     reward: "Clk-to-Q lights Living Device",
   },
-{
+  {
     id: "sf.jitt",
     title: "Edge noise jitter",
     kind: "commission",
@@ -29345,14 +29345,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["JIT"],
     rows: [
       { in: { EDGE: "1", NOISE: "1" }, out: { JIT: "1" } },
-      { in: { EDGE: "1", NOISE: "0" }, out: { JIT: "0" } },
-      { in: { EDGE: "0", NOISE: "1" }, out: { JIT: "0" } },
-      { in: { EDGE: "0", NOISE: "0" }, out: { JIT: "0" } },
+  { in: { EDGE: "1", NOISE: "0" }, out: { JIT: "0" } },
+  { in: { EDGE: "0", NOISE: "1" }, out: { JIT: "0" } },
+  { in: { EDGE: "0", NOISE: "0" }, out: { JIT: "0" } },
     ],
     hint: "JIT = EDGE AND NOISE · Living Device.",
     reward: "Jitter lights Living Device",
   },
-{
+  {
     id: "sf.cdc",
     title: "Cross-domain sync need",
     kind: "commission",
@@ -29374,14 +29374,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SYNC"],
     rows: [
       { in: { SRC: "1", DST: "1" }, out: { SYNC: "1" } },
-      { in: { SRC: "1", DST: "0" }, out: { SYNC: "0" } },
-      { in: { SRC: "0", DST: "1" }, out: { SYNC: "0" } },
-      { in: { SRC: "0", DST: "0" }, out: { SYNC: "0" } },
+  { in: { SRC: "1", DST: "0" }, out: { SYNC: "0" } },
+  { in: { SRC: "0", DST: "1" }, out: { SYNC: "0" } },
+  { in: { SRC: "0", DST: "0" }, out: { SYNC: "0" } },
     ],
     hint: "SYNC = SRC AND DST · Living Device.",
     reward: "CDC sync lights Living Device",
   },
-{
+  {
     id: "sf.pw",
     title: "Minimum pulse width",
     kind: "commission",
@@ -29403,14 +29403,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { PULSE: "1", WIDE: "1" }, out: { OK: "1" } },
-      { in: { PULSE: "1", WIDE: "0" }, out: { OK: "0" } },
-      { in: { PULSE: "0", WIDE: "1" }, out: { OK: "0" } },
-      { in: { PULSE: "0", WIDE: "0" }, out: { OK: "0" } },
+  { in: { PULSE: "1", WIDE: "0" }, out: { OK: "0" } },
+  { in: { PULSE: "0", WIDE: "1" }, out: { OK: "0" } },
+  { in: { PULSE: "0", WIDE: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = PULSE AND WIDE · Living Device.",
     reward: "Pulse width lights Living Device",
   },
-{
+  {
     id: "sf.asyn",
     title: "Async input filter clean",
     kind: "commission",
@@ -29432,14 +29432,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CLEAN"],
     rows: [
       { in: { ASYNC: "1", FILT: "1" }, out: { CLEAN: "1" } },
-      { in: { ASYNC: "1", FILT: "0" }, out: { CLEAN: "0" } },
-      { in: { ASYNC: "0", FILT: "1" }, out: { CLEAN: "0" } },
-      { in: { ASYNC: "0", FILT: "0" }, out: { CLEAN: "0" } },
+  { in: { ASYNC: "1", FILT: "0" }, out: { CLEAN: "0" } },
+  { in: { ASYNC: "0", FILT: "1" }, out: { CLEAN: "0" } },
+  { in: { ASYNC: "0", FILT: "0" }, out: { CLEAN: "0" } },
     ],
     hint: "CLEAN = ASYNC AND FILT · Living Device.",
     reward: "Async filter lights Living Device",
   },
-{
+  {
     id: "sf.retim",
     title: "Retiming balance path",
     kind: "commission",
@@ -29461,14 +29461,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BAL"],
     rows: [
       { in: { LOGIC: "1", MOVE: "1" }, out: { BAL: "1" } },
-      { in: { LOGIC: "1", MOVE: "0" }, out: { BAL: "0" } },
-      { in: { LOGIC: "0", MOVE: "1" }, out: { BAL: "0" } },
-      { in: { LOGIC: "0", MOVE: "0" }, out: { BAL: "0" } },
+  { in: { LOGIC: "1", MOVE: "0" }, out: { BAL: "0" } },
+  { in: { LOGIC: "0", MOVE: "1" }, out: { BAL: "0" } },
+  { in: { LOGIC: "0", MOVE: "0" }, out: { BAL: "0" } },
     ],
     hint: "BAL = LOGIC AND MOVE · Living Device.",
     reward: "Retiming lights Living Device",
   },
-{
+  {
     id: "sf.sth",
     title: "Negative-dy south pick",
     kind: "commission",
@@ -29490,14 +29490,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["S"],
     rows: [
       { in: { DYNEG: "1", ROUTE: "1" }, out: { S: "1" } },
-      { in: { DYNEG: "1", ROUTE: "0" }, out: { S: "0" } },
-      { in: { DYNEG: "0", ROUTE: "1" }, out: { S: "0" } },
-      { in: { DYNEG: "0", ROUTE: "0" }, out: { S: "0" } },
+  { in: { DYNEG: "1", ROUTE: "0" }, out: { S: "0" } },
+  { in: { DYNEG: "0", ROUTE: "1" }, out: { S: "0" } },
+  { in: { DYNEG: "0", ROUTE: "0" }, out: { S: "0" } },
     ],
     hint: "S = DYNEG AND ROUTE · Living Device.",
     reward: "South turn lights Living Device",
   },
-{
+  {
     id: "sf.est",
     title: "Positive-dx east pick",
     kind: "commission",
@@ -29519,14 +29519,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["E"],
     rows: [
       { in: { DXPOS: "1", ROUTE: "1" }, out: { E: "1" } },
-      { in: { DXPOS: "1", ROUTE: "0" }, out: { E: "0" } },
-      { in: { DXPOS: "0", ROUTE: "1" }, out: { E: "0" } },
-      { in: { DXPOS: "0", ROUTE: "0" }, out: { E: "0" } },
+  { in: { DXPOS: "1", ROUTE: "0" }, out: { E: "0" } },
+  { in: { DXPOS: "0", ROUTE: "1" }, out: { E: "0" } },
+  { in: { DXPOS: "0", ROUTE: "0" }, out: { E: "0" } },
     ],
     hint: "E = DXPOS AND ROUTE · Living Device.",
     reward: "East turn lights Living Device",
   },
-{
+  {
     id: "sf.vcz",
     title: "VC0 class request",
     kind: "commission",
@@ -29548,14 +29548,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VC0"],
     rows: [
       { in: { REQ: "1", CLASS0: "1" }, out: { VC0: "1" } },
-      { in: { REQ: "1", CLASS0: "0" }, out: { VC0: "0" } },
-      { in: { REQ: "0", CLASS0: "1" }, out: { VC0: "0" } },
-      { in: { REQ: "0", CLASS0: "0" }, out: { VC0: "0" } },
+  { in: { REQ: "1", CLASS0: "0" }, out: { VC0: "0" } },
+  { in: { REQ: "0", CLASS0: "1" }, out: { VC0: "0" } },
+  { in: { REQ: "0", CLASS0: "0" }, out: { VC0: "0" } },
     ],
     hint: "VC0 = REQ AND CLASS0 · Living Device.",
     reward: "VC0 class lights Living Device",
   },
-{
+  {
     id: "sf.vco",
     title: "VC1 class request",
     kind: "commission",
@@ -29577,14 +29577,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VC1"],
     rows: [
       { in: { REQ: "1", CLASS1: "1" }, out: { VC1: "1" } },
-      { in: { REQ: "1", CLASS1: "0" }, out: { VC1: "0" } },
-      { in: { REQ: "0", CLASS1: "1" }, out: { VC1: "0" } },
-      { in: { REQ: "0", CLASS1: "0" }, out: { VC1: "0" } },
+  { in: { REQ: "1", CLASS1: "0" }, out: { VC1: "0" } },
+  { in: { REQ: "0", CLASS1: "1" }, out: { VC1: "0" } },
+  { in: { REQ: "0", CLASS1: "0" }, out: { VC1: "0" } },
     ],
     hint: "VC1 = REQ AND CLASS1 · Living Device.",
     reward: "VC1 class lights Living Device",
   },
-{
+  {
     id: "sf.cthru",
     title: "Cut-through head forward",
     kind: "commission",
@@ -29606,14 +29606,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FWD"],
     rows: [
       { in: { HEAD: "1", FREE: "1" }, out: { FWD: "1" } },
-      { in: { HEAD: "1", FREE: "0" }, out: { FWD: "0" } },
-      { in: { HEAD: "0", FREE: "1" }, out: { FWD: "0" } },
-      { in: { HEAD: "0", FREE: "0" }, out: { FWD: "0" } },
+  { in: { HEAD: "1", FREE: "0" }, out: { FWD: "0" } },
+  { in: { HEAD: "0", FREE: "1" }, out: { FWD: "0" } },
+  { in: { HEAD: "0", FREE: "0" }, out: { FWD: "0" } },
     ],
     hint: "FWD = HEAD AND FREE · Living Device.",
     reward: "Cut-through lights Living Device",
   },
-{
+  {
     id: "sf.ageq",
     title: "Oldest packet front",
     kind: "commission",
@@ -29635,14 +29635,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FRONT"],
     rows: [
       { in: { PKT: "1", OLD: "1" }, out: { FRONT: "1" } },
-      { in: { PKT: "1", OLD: "0" }, out: { FRONT: "0" } },
-      { in: { PKT: "0", OLD: "1" }, out: { FRONT: "0" } },
-      { in: { PKT: "0", OLD: "0" }, out: { FRONT: "0" } },
+  { in: { PKT: "1", OLD: "0" }, out: { FRONT: "0" } },
+  { in: { PKT: "0", OLD: "1" }, out: { FRONT: "0" } },
+  { in: { PKT: "0", OLD: "0" }, out: { FRONT: "0" } },
     ],
     hint: "FRONT = PKT AND OLD · Living Device.",
     reward: "Age queue lights Living Device",
   },
-{
+  {
     id: "sf.priq",
     title: "High-prio ready win",
     kind: "commission",
@@ -29664,14 +29664,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WIN"],
     rows: [
       { in: { HI: "1", READY: "1" }, out: { WIN: "1" } },
-      { in: { HI: "1", READY: "0" }, out: { WIN: "0" } },
-      { in: { HI: "0", READY: "1" }, out: { WIN: "0" } },
-      { in: { HI: "0", READY: "0" }, out: { WIN: "0" } },
+  { in: { HI: "1", READY: "0" }, out: { WIN: "0" } },
+  { in: { HI: "0", READY: "1" }, out: { WIN: "0" } },
+  { in: { HI: "0", READY: "0" }, out: { WIN: "0" } },
     ],
     hint: "WIN = HI AND READY · Living Device.",
     reward: "Prio queue lights Living Device",
   },
-{
+  {
     id: "sf.wh",
     title: "Wormhole flit pipeline",
     kind: "commission",
@@ -29693,14 +29693,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PIPE"],
     rows: [
       { in: { FLIT: "1", HOLD: "1" }, out: { PIPE: "1" } },
-      { in: { FLIT: "1", HOLD: "0" }, out: { PIPE: "0" } },
-      { in: { FLIT: "0", HOLD: "1" }, out: { PIPE: "0" } },
-      { in: { FLIT: "0", HOLD: "0" }, out: { PIPE: "0" } },
+  { in: { FLIT: "1", HOLD: "0" }, out: { PIPE: "0" } },
+  { in: { FLIT: "0", HOLD: "1" }, out: { PIPE: "0" } },
+  { in: { FLIT: "0", HOLD: "0" }, out: { PIPE: "0" } },
     ],
     hint: "PIPE = FLIT AND HOLD · Living Device.",
     reward: "Wormhole lights Living Device",
   },
-{
+  {
     id: "sf.ha",
     title: "Half-adder sum bit",
     kind: "commission",
@@ -29722,14 +29722,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["S"],
     rows: [
       { in: { A: "1", B: "0" }, out: { S: "1" } },
-      { in: { A: "0", B: "1" }, out: { S: "1" } },
-      { in: { A: "1", B: "1" }, out: { S: "0" } },
-      { in: { A: "0", B: "0" }, out: { S: "0" } },
+  { in: { A: "0", B: "1" }, out: { S: "1" } },
+  { in: { A: "1", B: "1" }, out: { S: "0" } },
+  { in: { A: "0", B: "0" }, out: { S: "0" } },
     ],
     hint: "S = A XOR B · Living Device.",
     reward: "Half adder lights Living Device",
   },
-{
+  {
     id: "sf.fa2",
     title: "Full-adder carry out",
     kind: "commission",
@@ -29751,14 +29751,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Cout"],
     rows: [
       { in: { A: "1", Cin: "1" }, out: { Cout: "1" } },
-      { in: { A: "1", Cin: "0" }, out: { Cout: "0" } },
-      { in: { A: "0", Cin: "1" }, out: { Cout: "0" } },
-      { in: { A: "0", Cin: "0" }, out: { Cout: "0" } },
+  { in: { A: "1", Cin: "0" }, out: { Cout: "0" } },
+  { in: { A: "0", Cin: "1" }, out: { Cout: "0" } },
+  { in: { A: "0", Cin: "0" }, out: { Cout: "0" } },
     ],
     hint: "Cout = A AND Cin · Living Device.",
     reward: "Full adder lights Living Device",
   },
-{
+  {
     id: "sf.rca",
     title: "Ripple-carry stage",
     kind: "commission",
@@ -29780,14 +29780,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Co"],
     rows: [
       { in: { Ci: "1", Gi: "1" }, out: { Co: "1" } },
-      { in: { Ci: "1", Gi: "0" }, out: { Co: "0" } },
-      { in: { Ci: "0", Gi: "1" }, out: { Co: "0" } },
-      { in: { Ci: "0", Gi: "0" }, out: { Co: "0" } },
+  { in: { Ci: "1", Gi: "0" }, out: { Co: "0" } },
+  { in: { Ci: "0", Gi: "1" }, out: { Co: "0" } },
+  { in: { Ci: "0", Gi: "0" }, out: { Co: "0" } },
     ],
     hint: "Co = Ci AND Gi · Living Device.",
     reward: "Ripple carry lights Living Device",
   },
-{
+  {
     id: "sf.cla2",
     title: "Look-ahead carry form",
     kind: "commission",
@@ -29809,14 +29809,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["C"],
     rows: [
       { in: { G: "1", P: "0" }, out: { C: "1" } },
-      { in: { G: "0", P: "1" }, out: { C: "1" } },
-      { in: { G: "1", P: "1" }, out: { C: "1" } },
-      { in: { G: "0", P: "0" }, out: { C: "0" } },
+  { in: { G: "0", P: "1" }, out: { C: "1" } },
+  { in: { G: "1", P: "1" }, out: { C: "1" } },
+  { in: { G: "0", P: "0" }, out: { C: "0" } },
     ],
     hint: "C = G OR P · Living Device (Cin folded into P path).",
     reward: "CLA carry lights Living Device",
   },
-{
+  {
     id: "sf.mux4",
     title: "4:1 selected data",
     kind: "commission",
@@ -29838,14 +29838,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { D: "1", SEL: "1" }, out: { Y: "1" } },
-      { in: { D: "1", SEL: "0" }, out: { Y: "0" } },
-      { in: { D: "0", SEL: "1" }, out: { Y: "0" } },
-      { in: { D: "0", SEL: "0" }, out: { Y: "0" } },
+  { in: { D: "1", SEL: "0" }, out: { Y: "0" } },
+  { in: { D: "0", SEL: "1" }, out: { Y: "0" } },
+  { in: { D: "0", SEL: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = D AND SEL · Living Device.",
     reward: "Mux4 lights Living Device",
   },
-{
+  {
     id: "sf.dec3",
     title: "Enabled decode line",
     kind: "commission",
@@ -29867,14 +29867,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { EN: "1", A: "1" }, out: { Y: "1" } },
-      { in: { EN: "1", A: "0" }, out: { Y: "0" } },
-      { in: { EN: "0", A: "1" }, out: { Y: "0" } },
-      { in: { EN: "0", A: "0" }, out: { Y: "0" } },
+  { in: { EN: "1", A: "0" }, out: { Y: "0" } },
+  { in: { EN: "0", A: "1" }, out: { Y: "0" } },
+  { in: { EN: "0", A: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = EN AND A · Living Device.",
     reward: "Decoder lights Living Device",
   },
-{
+  {
     id: "sf.enc4",
     title: "Priority encode highest",
     kind: "commission",
@@ -29896,14 +29896,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["A"],
     rows: [
       { in: { I: "1", HI: "1" }, out: { A: "1" } },
-      { in: { I: "1", HI: "0" }, out: { A: "0" } },
-      { in: { I: "0", HI: "1" }, out: { A: "0" } },
-      { in: { I: "0", HI: "0" }, out: { A: "0" } },
+  { in: { I: "1", HI: "0" }, out: { A: "0" } },
+  { in: { I: "0", HI: "1" }, out: { A: "0" } },
+  { in: { I: "0", HI: "0" }, out: { A: "0" } },
     ],
     hint: "A = I AND HI · Living Device.",
     reward: "Encoder lights Living Device",
   },
-{
+  {
     id: "sf.absv",
     title: "Absolute-value negate",
     kind: "commission",
@@ -29925,14 +29925,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ABS"],
     rows: [
       { in: { NEG: "1", X: "1" }, out: { ABS: "1" } },
-      { in: { NEG: "1", X: "0" }, out: { ABS: "0" } },
-      { in: { NEG: "0", X: "1" }, out: { ABS: "0" } },
-      { in: { NEG: "0", X: "0" }, out: { ABS: "0" } },
+  { in: { NEG: "1", X: "0" }, out: { ABS: "0" } },
+  { in: { NEG: "0", X: "1" }, out: { ABS: "0" } },
+  { in: { NEG: "0", X: "0" }, out: { ABS: "0" } },
     ],
     hint: "ABS = NEG AND X · Living Device.",
     reward: "Abs value lights Living Device",
   },
-{
+  {
     id: "sf.lsq",
     title: "LSQ free-slot enqueue",
     kind: "commission",
@@ -29954,14 +29954,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ENQ"],
     rows: [
       { in: { LD: "1", SLOT: "1" }, out: { ENQ: "1" } },
-      { in: { LD: "1", SLOT: "0" }, out: { ENQ: "0" } },
-      { in: { LD: "0", SLOT: "1" }, out: { ENQ: "0" } },
-      { in: { LD: "0", SLOT: "0" }, out: { ENQ: "0" } },
+  { in: { LD: "1", SLOT: "0" }, out: { ENQ: "0" } },
+  { in: { LD: "0", SLOT: "1" }, out: { ENQ: "0" } },
+  { in: { LD: "0", SLOT: "0" }, out: { ENQ: "0" } },
     ],
     hint: "ENQ = LD AND SLOT · Living Device.",
     reward: "LSQ enqueue lights Living Device",
   },
-{
+  {
     id: "sf.stq",
     title: "STQ free-slot enqueue",
     kind: "commission",
@@ -29983,14 +29983,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ENQ"],
     rows: [
       { in: { ST: "1", SLOT: "1" }, out: { ENQ: "1" } },
-      { in: { ST: "1", SLOT: "0" }, out: { ENQ: "0" } },
-      { in: { ST: "0", SLOT: "1" }, out: { ENQ: "0" } },
-      { in: { ST: "0", SLOT: "0" }, out: { ENQ: "0" } },
+  { in: { ST: "1", SLOT: "0" }, out: { ENQ: "0" } },
+  { in: { ST: "0", SLOT: "1" }, out: { ENQ: "0" } },
+  { in: { ST: "0", SLOT: "0" }, out: { ENQ: "0" } },
     ],
     hint: "ENQ = ST AND SLOT · Living Device.",
     reward: "STQ enqueue lights Living Device",
   },
-{
+  {
     id: "sf.iqf",
     title: "IQ full dispatch stall",
     kind: "commission",
@@ -30012,14 +30012,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { DISP: "1", FULL: "1" }, out: { STALL: "1" } },
-      { in: { DISP: "1", FULL: "0" }, out: { STALL: "0" } },
-      { in: { DISP: "0", FULL: "1" }, out: { STALL: "0" } },
-      { in: { DISP: "0", FULL: "0" }, out: { STALL: "0" } },
+  { in: { DISP: "1", FULL: "0" }, out: { STALL: "0" } },
+  { in: { DISP: "0", FULL: "1" }, out: { STALL: "0" } },
+  { in: { DISP: "0", FULL: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = DISP AND FULL · Living Device.",
     reward: "IQ full lights Living Device",
   },
-{
+  {
     id: "sf.robn",
     title: "ROB full dispatch stall",
     kind: "commission",
@@ -30041,14 +30041,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { DISP: "1", FULL: "1" }, out: { STALL: "1" } },
-      { in: { DISP: "1", FULL: "0" }, out: { STALL: "0" } },
-      { in: { DISP: "0", FULL: "1" }, out: { STALL: "0" } },
-      { in: { DISP: "0", FULL: "0" }, out: { STALL: "0" } },
+  { in: { DISP: "1", FULL: "0" }, out: { STALL: "0" } },
+  { in: { DISP: "0", FULL: "1" }, out: { STALL: "0" } },
+  { in: { DISP: "0", FULL: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = DISP AND FULL · Living Device.",
     reward: "ROB full lights Living Device",
   },
-{
+  {
     id: "sf.byp2",
     title: "Bypass producer feed",
     kind: "commission",
@@ -30070,14 +30070,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FWD"],
     rows: [
       { in: { PROD: "1", NEED: "1" }, out: { FWD: "1" } },
-      { in: { PROD: "1", NEED: "0" }, out: { FWD: "0" } },
-      { in: { PROD: "0", NEED: "1" }, out: { FWD: "0" } },
-      { in: { PROD: "0", NEED: "0" }, out: { FWD: "0" } },
+  { in: { PROD: "1", NEED: "0" }, out: { FWD: "0" } },
+  { in: { PROD: "0", NEED: "1" }, out: { FWD: "0" } },
+  { in: { PROD: "0", NEED: "0" }, out: { FWD: "0" } },
     ],
     hint: "FWD = PROD AND NEED · Living Device.",
     reward: "Bypass lights Living Device",
   },
-{
+  {
     id: "sf.kill2",
     title: "Kill younger on bad",
     kind: "commission",
@@ -30099,14 +30099,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["KILL"],
     rows: [
       { in: { BAD: "1", YOUNG: "1" }, out: { KILL: "1" } },
-      { in: { BAD: "1", YOUNG: "0" }, out: { KILL: "0" } },
-      { in: { BAD: "0", YOUNG: "1" }, out: { KILL: "0" } },
-      { in: { BAD: "0", YOUNG: "0" }, out: { KILL: "0" } },
+  { in: { BAD: "1", YOUNG: "0" }, out: { KILL: "0" } },
+  { in: { BAD: "0", YOUNG: "1" }, out: { KILL: "0" } },
+  { in: { BAD: "0", YOUNG: "0" }, out: { KILL: "0" } },
     ],
     hint: "KILL = BAD AND YOUNG · Living Device.",
     reward: "Kill younger lights Living Device",
   },
-{
+  {
     id: "sf.stal2",
     title: "Hazard pipe stall",
     kind: "commission",
@@ -30128,14 +30128,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { HAZ: "1", PIPE: "1" }, out: { STALL: "1" } },
-      { in: { HAZ: "1", PIPE: "0" }, out: { STALL: "0" } },
-      { in: { HAZ: "0", PIPE: "1" }, out: { STALL: "0" } },
-      { in: { HAZ: "0", PIPE: "0" }, out: { STALL: "0" } },
+  { in: { HAZ: "1", PIPE: "0" }, out: { STALL: "0" } },
+  { in: { HAZ: "0", PIPE: "1" }, out: { STALL: "0" } },
+  { in: { HAZ: "0", PIPE: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = HAZ AND PIPE · Living Device.",
     reward: "Pipe stall lights Living Device",
   },
-{
+  {
     id: "sf.flsh2",
     title: "Mispredict pipe flush",
     kind: "commission",
@@ -30157,14 +30157,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FLUSH"],
     rows: [
       { in: { MISP: "1", PIPE: "1" }, out: { FLUSH: "1" } },
-      { in: { MISP: "1", PIPE: "0" }, out: { FLUSH: "0" } },
-      { in: { MISP: "0", PIPE: "1" }, out: { FLUSH: "0" } },
-      { in: { MISP: "0", PIPE: "0" }, out: { FLUSH: "0" } },
+  { in: { MISP: "1", PIPE: "0" }, out: { FLUSH: "0" } },
+  { in: { MISP: "0", PIPE: "1" }, out: { FLUSH: "0" } },
+  { in: { MISP: "0", PIPE: "0" }, out: { FLUSH: "0" } },
     ],
     hint: "FLUSH = MISP AND PIPE · Living Device.",
     reward: "Pipe flush lights Living Device",
   },
-{
+  {
     id: "sf.bne2",
     title: "BNE take gate",
     kind: "commission",
@@ -30186,14 +30186,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAKE"],
     rows: [
       { in: { EQ_N: "1", EN: "1" }, out: { TAKE: "1" } },
-      { in: { EQ_N: "1", EN: "0" }, out: { TAKE: "0" } },
-      { in: { EQ_N: "0", EN: "1" }, out: { TAKE: "0" } },
-      { in: { EQ_N: "0", EN: "0" }, out: { TAKE: "0" } },
+  { in: { EQ_N: "1", EN: "0" }, out: { TAKE: "0" } },
+  { in: { EQ_N: "0", EN: "1" }, out: { TAKE: "0" } },
+  { in: { EQ_N: "0", EN: "0" }, out: { TAKE: "0" } },
     ],
     hint: "TAKE = EQ_N AND EN · Living Device.",
     reward: "BNE take lights Living Device",
   },
-{
+  {
     id: "sf.blt2",
     title: "BLT take gate",
     kind: "commission",
@@ -30215,14 +30215,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAKE"],
     rows: [
       { in: { LT: "1", EN: "1" }, out: { TAKE: "1" } },
-      { in: { LT: "1", EN: "0" }, out: { TAKE: "0" } },
-      { in: { LT: "0", EN: "1" }, out: { TAKE: "0" } },
-      { in: { LT: "0", EN: "0" }, out: { TAKE: "0" } },
+  { in: { LT: "1", EN: "0" }, out: { TAKE: "0" } },
+  { in: { LT: "0", EN: "1" }, out: { TAKE: "0" } },
+  { in: { LT: "0", EN: "0" }, out: { TAKE: "0" } },
     ],
     hint: "TAKE = LT AND EN · Living Device.",
     reward: "BLT take lights Living Device",
   },
-{
+  {
     id: "sf.aluctl",
     title: "ALU funct control",
     kind: "commission",
@@ -30244,14 +30244,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OP"],
     rows: [
       { in: { F3: "1", DEC: "1" }, out: { OP: "1" } },
-      { in: { F3: "1", DEC: "0" }, out: { OP: "0" } },
-      { in: { F3: "0", DEC: "1" }, out: { OP: "0" } },
-      { in: { F3: "0", DEC: "0" }, out: { OP: "0" } },
+  { in: { F3: "1", DEC: "0" }, out: { OP: "0" } },
+  { in: { F3: "0", DEC: "1" }, out: { OP: "0" } },
+  { in: { F3: "0", DEC: "0" }, out: { OP: "0" } },
     ],
     hint: "OP = F3 AND DEC · Living Device.",
     reward: "ALU control lights Living Device",
   },
-{
+  {
     id: "sf.jtar",
     title: "Jump target select",
     kind: "commission",
@@ -30273,14 +30273,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TGT"],
     rows: [
       { in: { J: "1", BASE: "1" }, out: { TGT: "1" } },
-      { in: { J: "1", BASE: "0" }, out: { TGT: "0" } },
-      { in: { J: "0", BASE: "1" }, out: { TGT: "0" } },
-      { in: { J: "0", BASE: "0" }, out: { TGT: "0" } },
+  { in: { J: "1", BASE: "0" }, out: { TGT: "0" } },
+  { in: { J: "0", BASE: "1" }, out: { TGT: "0" } },
+  { in: { J: "0", BASE: "0" }, out: { TGT: "0" } },
     ],
     hint: "TGT = J AND BASE · Living Device.",
     reward: "Jump target lights Living Device",
   },
-{
+  {
     id: "sf.ldsext",
     title: "Load sign-extend enable",
     kind: "commission",
@@ -30302,14 +30302,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SEXT"],
     rows: [
       { in: { LD: "1", SIGN: "1" }, out: { SEXT: "1" } },
-      { in: { LD: "1", SIGN: "0" }, out: { SEXT: "0" } },
-      { in: { LD: "0", SIGN: "1" }, out: { SEXT: "0" } },
-      { in: { LD: "0", SIGN: "0" }, out: { SEXT: "0" } },
+  { in: { LD: "1", SIGN: "0" }, out: { SEXT: "0" } },
+  { in: { LD: "0", SIGN: "1" }, out: { SEXT: "0" } },
+  { in: { LD: "0", SIGN: "0" }, out: { SEXT: "0" } },
     ],
     hint: "SEXT = LD AND SIGN · Living Device.",
     reward: "Load sext lights Living Device",
   },
-{
+  {
     id: "sf.stbe",
     title: "Store byte-enable",
     kind: "commission",
@@ -30331,14 +30331,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BE"],
     rows: [
       { in: { ST: "1", MASK: "1" }, out: { BE: "1" } },
-      { in: { ST: "1", MASK: "0" }, out: { BE: "0" } },
-      { in: { ST: "0", MASK: "1" }, out: { BE: "0" } },
-      { in: { ST: "0", MASK: "0" }, out: { BE: "0" } },
+  { in: { ST: "1", MASK: "0" }, out: { BE: "0" } },
+  { in: { ST: "0", MASK: "1" }, out: { BE: "0" } },
+  { in: { ST: "0", MASK: "0" }, out: { BE: "0" } },
     ],
     hint: "BE = ST AND MASK · Living Device.",
     reward: "Store BE lights Living Device",
   },
-{
+  {
     id: "sf.pchk",
     title: "Privilege access check",
     kind: "commission",
@@ -30360,14 +30360,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { PRIV: "1", EN: "1" }, out: { OK: "1" } },
-      { in: { PRIV: "1", EN: "0" }, out: { OK: "0" } },
-      { in: { PRIV: "0", EN: "1" }, out: { OK: "0" } },
-      { in: { PRIV: "0", EN: "0" }, out: { OK: "0" } },
+  { in: { PRIV: "1", EN: "0" }, out: { OK: "0" } },
+  { in: { PRIV: "0", EN: "1" }, out: { OK: "0" } },
+  { in: { PRIV: "0", EN: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = PRIV AND EN · Living Device.",
     reward: "Priv check lights Living Device",
   },
-{
+  {
     id: "sf.trapg",
     title: "Exception trap gate",
     kind: "commission",
@@ -30389,14 +30389,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TRAP"],
     rows: [
       { in: { EXC: "1", IE: "1" }, out: { TRAP: "1" } },
-      { in: { EXC: "1", IE: "0" }, out: { TRAP: "0" } },
-      { in: { EXC: "0", IE: "1" }, out: { TRAP: "0" } },
-      { in: { EXC: "0", IE: "0" }, out: { TRAP: "0" } },
+  { in: { EXC: "1", IE: "0" }, out: { TRAP: "0" } },
+  { in: { EXC: "0", IE: "1" }, out: { TRAP: "0" } },
+  { in: { EXC: "0", IE: "0" }, out: { TRAP: "0" } },
     ],
     hint: "TRAP = EXC AND IE · Living Device.",
     reward: "Trap gate lights Living Device",
   },
-{
+  {
     id: "sf.odor",
     title: "Open-drain wired-OR",
     kind: "commission",
@@ -30418,14 +30418,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BUS"],
     rows: [
       { in: { A_OD: "1", B_OD: "1" }, out: { BUS: "1" } },
-      { in: { A_OD: "1", B_OD: "0" }, out: { BUS: "1" } },
-      { in: { A_OD: "0", B_OD: "1" }, out: { BUS: "1" } },
-      { in: { A_OD: "0", B_OD: "0" }, out: { BUS: "0" } },
+  { in: { A_OD: "1", B_OD: "0" }, out: { BUS: "1" } },
+  { in: { A_OD: "0", B_OD: "1" }, out: { BUS: "1" } },
+  { in: { A_OD: "0", B_OD: "0" }, out: { BUS: "0" } },
     ],
     hint: "BUS = A_OD OR B_OD · Living Device.",
     reward: "Open-drain OR lights Living Device",
   },
-{
+  {
     id: "sf.wand",
     title: "Wired-AND net",
     kind: "commission",
@@ -30447,14 +30447,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["NET"],
     rows: [
       { in: { A: "1", B: "1" }, out: { NET: "1" } },
-      { in: { A: "1", B: "0" }, out: { NET: "0" } },
-      { in: { A: "0", B: "1" }, out: { NET: "0" } },
-      { in: { A: "0", B: "0" }, out: { NET: "0" } },
+  { in: { A: "1", B: "0" }, out: { NET: "0" } },
+  { in: { A: "0", B: "1" }, out: { NET: "0" } },
+  { in: { A: "0", B: "0" }, out: { NET: "0" } },
     ],
     hint: "NET = A AND B · Living Device.",
     reward: "Wired-AND lights Living Device",
   },
-{
+  {
     id: "sf.pup",
     title: "Pull-up float raise",
     kind: "commission",
@@ -30476,14 +30476,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HI"],
     rows: [
       { in: { FLOAT: "1", PU: "1" }, out: { HI: "1" } },
-      { in: { FLOAT: "1", PU: "0" }, out: { HI: "0" } },
-      { in: { FLOAT: "0", PU: "1" }, out: { HI: "0" } },
-      { in: { FLOAT: "0", PU: "0" }, out: { HI: "0" } },
+  { in: { FLOAT: "1", PU: "0" }, out: { HI: "0" } },
+  { in: { FLOAT: "0", PU: "1" }, out: { HI: "0" } },
+  { in: { FLOAT: "0", PU: "0" }, out: { HI: "0" } },
     ],
     hint: "HI = FLOAT AND PU · Living Device.",
     reward: "Pull-up lights Living Device",
   },
-{
+  {
     id: "sf.pdn",
     title: "Pull-down float sink",
     kind: "commission",
@@ -30505,14 +30505,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LO"],
     rows: [
       { in: { FLOAT: "1", PD: "1" }, out: { LO: "1" } },
-      { in: { FLOAT: "1", PD: "0" }, out: { LO: "0" } },
-      { in: { FLOAT: "0", PD: "1" }, out: { LO: "0" } },
-      { in: { FLOAT: "0", PD: "0" }, out: { LO: "0" } },
+  { in: { FLOAT: "1", PD: "0" }, out: { LO: "0" } },
+  { in: { FLOAT: "0", PD: "1" }, out: { LO: "0" } },
+  { in: { FLOAT: "0", PD: "0" }, out: { LO: "0" } },
     ],
     hint: "LO = FLOAT AND PD · Living Device.",
     reward: "Pull-down lights Living Device",
   },
-{
+  {
     id: "sf.hiz2",
     title: "Hi-Z driver disable",
     kind: "commission",
@@ -30534,14 +30534,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Z"],
     rows: [
       { in: { EN_N: "1", DRV: "1" }, out: { Z: "1" } },
-      { in: { EN_N: "1", DRV: "0" }, out: { Z: "0" } },
-      { in: { EN_N: "0", DRV: "1" }, out: { Z: "0" } },
-      { in: { EN_N: "0", DRV: "0" }, out: { Z: "0" } },
+  { in: { EN_N: "1", DRV: "0" }, out: { Z: "0" } },
+  { in: { EN_N: "0", DRV: "1" }, out: { Z: "0" } },
+  { in: { EN_N: "0", DRV: "0" }, out: { Z: "0" } },
     ],
     hint: "Z = EN_N AND DRV · Living Device.",
     reward: "Hi-Z disable lights Living Device",
   },
-{
+  {
     id: "sf.str0",
     title: "Strong-0 over weak-1",
     kind: "commission",
@@ -30563,14 +30563,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WIN"],
     rows: [
       { in: { S0: "1", W1: "1" }, out: { WIN: "1" } },
-      { in: { S0: "1", W1: "0" }, out: { WIN: "0" } },
-      { in: { S0: "0", W1: "1" }, out: { WIN: "0" } },
-      { in: { S0: "0", W1: "0" }, out: { WIN: "0" } },
+  { in: { S0: "1", W1: "0" }, out: { WIN: "0" } },
+  { in: { S0: "0", W1: "1" }, out: { WIN: "0" } },
+  { in: { S0: "0", W1: "0" }, out: { WIN: "0" } },
     ],
     hint: "WIN = S0 AND W1 · Living Device.",
     reward: "Strong-0 win lights Living Device",
   },
-{
+  {
     id: "sf.xdet",
     title: "Contention X detect",
     kind: "commission",
@@ -30592,14 +30592,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["X"],
     rows: [
       { in: { A: "1", B: "1" }, out: { X: "1" } },
-      { in: { A: "1", B: "0" }, out: { X: "0" } },
-      { in: { A: "0", B: "1" }, out: { X: "0" } },
-      { in: { A: "0", B: "0" }, out: { X: "0" } },
+  { in: { A: "1", B: "0" }, out: { X: "0" } },
+  { in: { A: "0", B: "1" }, out: { X: "0" } },
+  { in: { A: "0", B: "0" }, out: { X: "0" } },
     ],
     hint: "X = A AND B · Living Device.",
     reward: "X detect lights Living Device",
   },
-{
+  {
     id: "sf.keep2",
     title: "Bus keeper hold",
     kind: "commission",
@@ -30621,14 +30621,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["KEEP"],
     rows: [
       { in: { BUS: "1", HOLD: "1" }, out: { KEEP: "1" } },
-      { in: { BUS: "1", HOLD: "0" }, out: { KEEP: "0" } },
-      { in: { BUS: "0", HOLD: "1" }, out: { KEEP: "0" } },
-      { in: { BUS: "0", HOLD: "0" }, out: { KEEP: "0" } },
+  { in: { BUS: "1", HOLD: "0" }, out: { KEEP: "0" } },
+  { in: { BUS: "0", HOLD: "1" }, out: { KEEP: "0" } },
+  { in: { BUS: "0", HOLD: "0" }, out: { KEEP: "0" } },
     ],
     hint: "KEEP = BUS AND HOLD · Living Device.",
     reward: "Bus keeper lights Living Device",
   },
-{
+  {
     id: "sf.wbfill",
     title: "Write-buffer free fill",
     kind: "commission",
@@ -30650,14 +30650,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ENQ"],
     rows: [
       { in: { ST: "1", SLOT: "1" }, out: { ENQ: "1" } },
-      { in: { ST: "1", SLOT: "0" }, out: { ENQ: "0" } },
-      { in: { ST: "0", SLOT: "1" }, out: { ENQ: "0" } },
-      { in: { ST: "0", SLOT: "0" }, out: { ENQ: "0" } },
+  { in: { ST: "1", SLOT: "0" }, out: { ENQ: "0" } },
+  { in: { ST: "0", SLOT: "1" }, out: { ENQ: "0" } },
+  { in: { ST: "0", SLOT: "0" }, out: { ENQ: "0" } },
     ],
     hint: "ENQ = ST AND SLOT · Living Device.",
     reward: "WBUF fill lights Living Device",
   },
-{
+  {
     id: "sf.vicb",
     title: "Dirty victim writeback",
     kind: "commission",
@@ -30679,14 +30679,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WB"],
     rows: [
       { in: { EVICT: "1", DIRTY: "1" }, out: { WB: "1" } },
-      { in: { EVICT: "1", DIRTY: "0" }, out: { WB: "0" } },
-      { in: { EVICT: "0", DIRTY: "1" }, out: { WB: "0" } },
-      { in: { EVICT: "0", DIRTY: "0" }, out: { WB: "0" } },
+  { in: { EVICT: "1", DIRTY: "0" }, out: { WB: "0" } },
+  { in: { EVICT: "0", DIRTY: "1" }, out: { WB: "0" } },
+  { in: { EVICT: "0", DIRTY: "0" }, out: { WB: "0" } },
     ],
     hint: "WB = EVICT AND DIRTY · Living Device.",
     reward: "Victim writeback lights Living Device",
   },
-{
+  {
     id: "sf.dirinv",
     title: "Directory sharer invalidate",
     kind: "commission",
@@ -30708,14 +30708,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["INV"],
     rows: [
       { in: { GETM: "1", SHARER: "1" }, out: { INV: "1" } },
-      { in: { GETM: "1", SHARER: "0" }, out: { INV: "0" } },
-      { in: { GETM: "0", SHARER: "1" }, out: { INV: "0" } },
-      { in: { GETM: "0", SHARER: "0" }, out: { INV: "0" } },
+  { in: { GETM: "1", SHARER: "0" }, out: { INV: "0" } },
+  { in: { GETM: "0", SHARER: "1" }, out: { INV: "0" } },
+  { in: { GETM: "0", SHARER: "0" }, out: { INV: "0" } },
     ],
     hint: "INV = GETM AND SHARER · Living Device.",
     reward: "Directory invalidate lights Living Device",
   },
-{
+  {
     id: "sf.mesi2",
     title: "MESI snoop keep Shared",
     kind: "commission",
@@ -30737,14 +30737,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SHARE"],
     rows: [
       { in: { HIT: "1", SNOOP: "1" }, out: { SHARE: "1" } },
-      { in: { HIT: "1", SNOOP: "0" }, out: { SHARE: "0" } },
-      { in: { HIT: "0", SNOOP: "1" }, out: { SHARE: "0" } },
-      { in: { HIT: "0", SNOOP: "0" }, out: { SHARE: "0" } },
+  { in: { HIT: "1", SNOOP: "0" }, out: { SHARE: "0" } },
+  { in: { HIT: "0", SNOOP: "1" }, out: { SHARE: "0" } },
+  { in: { HIT: "0", SNOOP: "0" }, out: { SHARE: "0" } },
     ],
     hint: "SHARE = HIT AND SNOOP · Living Device.",
     reward: "MESI share lights Living Device",
   },
-{
+  {
     id: "sf.plru2",
     title: "PLRU full-set victim",
     kind: "commission",
@@ -30766,14 +30766,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VICTIM"],
     rows: [
       { in: { MISS: "1", FULL: "1" }, out: { VICTIM: "1" } },
-      { in: { MISS: "1", FULL: "0" }, out: { VICTIM: "0" } },
-      { in: { MISS: "0", FULL: "1" }, out: { VICTIM: "0" } },
-      { in: { MISS: "0", FULL: "0" }, out: { VICTIM: "0" } },
+  { in: { MISS: "1", FULL: "0" }, out: { VICTIM: "0" } },
+  { in: { MISS: "0", FULL: "1" }, out: { VICTIM: "0" } },
+  { in: { MISS: "0", FULL: "0" }, out: { VICTIM: "0" } },
     ],
     hint: "VICTIM = MISS AND FULL · Living Device.",
     reward: "PLRU victim lights Living Device",
   },
-{
+  {
     id: "sf.mshr2",
     title: "MSHR same-line merge",
     kind: "commission",
@@ -30795,14 +30795,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MERGE"],
     rows: [
       { in: { MISS: "1", SAME: "1" }, out: { MERGE: "1" } },
-      { in: { MISS: "1", SAME: "0" }, out: { MERGE: "0" } },
-      { in: { MISS: "0", SAME: "1" }, out: { MERGE: "0" } },
-      { in: { MISS: "0", SAME: "0" }, out: { MERGE: "0" } },
+  { in: { MISS: "1", SAME: "0" }, out: { MERGE: "0" } },
+  { in: { MISS: "0", SAME: "1" }, out: { MERGE: "0" } },
+  { in: { MISS: "0", SAME: "0" }, out: { MERGE: "0" } },
     ],
     hint: "MERGE = MISS AND SAME · Living Device.",
     reward: "MSHR merge lights Living Device",
   },
-{
+  {
     id: "sf.pref2",
     title: "Stride prefetch issue",
     kind: "commission",
@@ -30824,14 +30824,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ISSUE"],
     rows: [
       { in: { STRIDE: "1", TRAIN: "1" }, out: { ISSUE: "1" } },
-      { in: { STRIDE: "1", TRAIN: "0" }, out: { ISSUE: "0" } },
-      { in: { STRIDE: "0", TRAIN: "1" }, out: { ISSUE: "0" } },
-      { in: { STRIDE: "0", TRAIN: "0" }, out: { ISSUE: "0" } },
+  { in: { STRIDE: "1", TRAIN: "0" }, out: { ISSUE: "0" } },
+  { in: { STRIDE: "0", TRAIN: "1" }, out: { ISSUE: "0" } },
+  { in: { STRIDE: "0", TRAIN: "0" }, out: { ISSUE: "0" } },
     ],
     hint: "ISSUE = STRIDE AND TRAIN · Living Device.",
     reward: "Prefetch issue lights Living Device",
   },
-{
+  {
     id: "sf.tlb2",
     title: "TLB miss page walk",
     kind: "commission",
@@ -30853,14 +30853,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WALK"],
     rows: [
       { in: { LOOKUP: "1", MISS: "1" }, out: { WALK: "1" } },
-      { in: { LOOKUP: "1", MISS: "0" }, out: { WALK: "0" } },
-      { in: { LOOKUP: "0", MISS: "1" }, out: { WALK: "0" } },
-      { in: { LOOKUP: "0", MISS: "0" }, out: { WALK: "0" } },
+  { in: { LOOKUP: "1", MISS: "0" }, out: { WALK: "0" } },
+  { in: { LOOKUP: "0", MISS: "1" }, out: { WALK: "0" } },
+  { in: { LOOKUP: "0", MISS: "0" }, out: { WALK: "0" } },
     ],
     hint: "WALK = LOOKUP AND MISS · Living Device.",
     reward: "TLB miss walk lights Living Device",
   },
-{
+  {
     id: "sf.skid2",
     title: "Skid buffer hold",
     kind: "commission",
@@ -30882,14 +30882,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { VALID: "1", STALL: "1" }, out: { HOLD: "1" } },
-      { in: { VALID: "1", STALL: "0" }, out: { HOLD: "0" } },
-      { in: { VALID: "0", STALL: "1" }, out: { HOLD: "0" } },
-      { in: { VALID: "0", STALL: "0" }, out: { HOLD: "0" } },
+  { in: { VALID: "1", STALL: "0" }, out: { HOLD: "0" } },
+  { in: { VALID: "0", STALL: "1" }, out: { HOLD: "0" } },
+  { in: { VALID: "0", STALL: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = VALID AND STALL · Living Device.",
     reward: "Skid hold lights Living Device",
   },
-{
+  {
     id: "sf.crd2",
     title: "Credit forward go",
     kind: "commission",
@@ -30911,14 +30911,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { CRED: "1", REQ: "1" }, out: { GO: "1" } },
-      { in: { CRED: "1", REQ: "0" }, out: { GO: "0" } },
-      { in: { CRED: "0", REQ: "1" }, out: { GO: "0" } },
-      { in: { CRED: "0", REQ: "0" }, out: { GO: "0" } },
+  { in: { CRED: "1", REQ: "0" }, out: { GO: "0" } },
+  { in: { CRED: "0", REQ: "1" }, out: { GO: "0" } },
+  { in: { CRED: "0", REQ: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = CRED AND REQ · Living Device.",
     reward: "Credit go lights Living Device",
   },
-{
+  {
     id: "sf.rr2",
     title: "Round-robin turn grant",
     kind: "commission",
@@ -30940,14 +30940,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GRANT"],
     rows: [
       { in: { A: "1", TURN: "1" }, out: { GRANT: "1" } },
-      { in: { A: "1", TURN: "0" }, out: { GRANT: "0" } },
-      { in: { A: "0", TURN: "1" }, out: { GRANT: "0" } },
-      { in: { A: "0", TURN: "0" }, out: { GRANT: "0" } },
+  { in: { A: "1", TURN: "0" }, out: { GRANT: "0" } },
+  { in: { A: "0", TURN: "1" }, out: { GRANT: "0" } },
+  { in: { A: "0", TURN: "0" }, out: { GRANT: "0" } },
     ],
     hint: "GRANT = A AND TURN · Living Device.",
     reward: "RR grant lights Living Device",
   },
-{
+  {
     id: "sf.prio2",
     title: "High-priority grant win",
     kind: "commission",
@@ -30969,14 +30969,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WIN"],
     rows: [
       { in: { HI: "1", REQ: "1" }, out: { WIN: "1" } },
-      { in: { HI: "1", REQ: "0" }, out: { WIN: "0" } },
-      { in: { HI: "0", REQ: "1" }, out: { WIN: "0" } },
-      { in: { HI: "0", REQ: "0" }, out: { WIN: "0" } },
+  { in: { HI: "1", REQ: "0" }, out: { WIN: "0" } },
+  { in: { HI: "0", REQ: "1" }, out: { WIN: "0" } },
+  { in: { HI: "0", REQ: "0" }, out: { WIN: "0" } },
     ],
     hint: "WIN = HI AND REQ · Living Device.",
     reward: "Prio win lights Living Device",
   },
-{
+  {
     id: "sf.beat2",
     title: "Ready-valid beat fire",
     kind: "commission",
@@ -30998,14 +30998,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BEAT"],
     rows: [
       { in: { VALID: "1", READY: "1" }, out: { BEAT: "1" } },
-      { in: { VALID: "1", READY: "0" }, out: { BEAT: "0" } },
-      { in: { VALID: "0", READY: "1" }, out: { BEAT: "0" } },
-      { in: { VALID: "0", READY: "0" }, out: { BEAT: "0" } },
+  { in: { VALID: "1", READY: "0" }, out: { BEAT: "0" } },
+  { in: { VALID: "0", READY: "1" }, out: { BEAT: "0" } },
+  { in: { VALID: "0", READY: "0" }, out: { BEAT: "0" } },
     ],
     hint: "BEAT = VALID AND READY · Living Device.",
     reward: "Beat fire lights Living Device",
   },
-{
+  {
     id: "sf.stallv",
     title: "Valid not-ready stall",
     kind: "commission",
@@ -31027,14 +31027,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { VALID: "1", RDY_N: "1" }, out: { STALL: "1" } },
-      { in: { VALID: "1", RDY_N: "0" }, out: { STALL: "0" } },
-      { in: { VALID: "0", RDY_N: "1" }, out: { STALL: "0" } },
-      { in: { VALID: "0", RDY_N: "0" }, out: { STALL: "0" } },
+  { in: { VALID: "1", RDY_N: "0" }, out: { STALL: "0" } },
+  { in: { VALID: "0", RDY_N: "1" }, out: { STALL: "0" } },
+  { in: { VALID: "0", RDY_N: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = VALID AND RDY_N · Living Device.",
     reward: "Valid stall lights Living Device",
   },
-{
+  {
     id: "sf.flit2",
     title: "Head-body flit packet",
     kind: "commission",
@@ -31056,14 +31056,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PKT"],
     rows: [
       { in: { HEAD: "1", BODY: "1" }, out: { PKT: "1" } },
-      { in: { HEAD: "1", BODY: "0" }, out: { PKT: "0" } },
-      { in: { HEAD: "0", BODY: "1" }, out: { PKT: "0" } },
-      { in: { HEAD: "0", BODY: "0" }, out: { PKT: "0" } },
+  { in: { HEAD: "1", BODY: "0" }, out: { PKT: "0" } },
+  { in: { HEAD: "0", BODY: "1" }, out: { PKT: "0" } },
+  { in: { HEAD: "0", BODY: "0" }, out: { PKT: "0" } },
     ],
     hint: "PKT = HEAD AND BODY · Living Device.",
     reward: "Flit packet lights Living Device",
   },
-{
+  {
     id: "sf.qos2",
     title: "QoS ready pass",
     kind: "commission",
@@ -31085,14 +31085,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PASS"],
     rows: [
       { in: { QOS: "1", READY: "1" }, out: { PASS: "1" } },
-      { in: { QOS: "1", READY: "0" }, out: { PASS: "0" } },
-      { in: { QOS: "0", READY: "1" }, out: { PASS: "0" } },
-      { in: { QOS: "0", READY: "0" }, out: { PASS: "0" } },
+  { in: { QOS: "1", READY: "0" }, out: { PASS: "0" } },
+  { in: { QOS: "0", READY: "1" }, out: { PASS: "0" } },
+  { in: { QOS: "0", READY: "0" }, out: { PASS: "0" } },
     ],
     hint: "PASS = QOS AND READY · Living Device.",
     reward: "QoS pass lights Living Device",
   },
-{
+  {
     id: "sf.wake2",
     title: "Ready-tag wake match",
     kind: "commission",
@@ -31114,14 +31114,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WAKE"],
     rows: [
       { in: { RDY: "1", MATCH: "1" }, out: { WAKE: "1" } },
-      { in: { RDY: "1", MATCH: "0" }, out: { WAKE: "0" } },
-      { in: { RDY: "0", MATCH: "1" }, out: { WAKE: "0" } },
-      { in: { RDY: "0", MATCH: "0" }, out: { WAKE: "0" } },
+  { in: { RDY: "1", MATCH: "0" }, out: { WAKE: "0" } },
+  { in: { RDY: "0", MATCH: "1" }, out: { WAKE: "0" } },
+  { in: { RDY: "0", MATCH: "0" }, out: { WAKE: "0" } },
     ],
     hint: "WAKE = RDY AND MATCH · Living Device.",
     reward: "Wake match lights Living Device",
   },
-{
+  {
     id: "sf.ren2",
     title: "Rename free-phys map",
     kind: "commission",
@@ -31143,14 +31143,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MAP"],
     rows: [
       { in: { ARCH: "1", FREE: "1" }, out: { MAP: "1" } },
-      { in: { ARCH: "1", FREE: "0" }, out: { MAP: "0" } },
-      { in: { ARCH: "0", FREE: "1" }, out: { MAP: "0" } },
-      { in: { ARCH: "0", FREE: "0" }, out: { MAP: "0" } },
+  { in: { ARCH: "1", FREE: "0" }, out: { MAP: "0" } },
+  { in: { ARCH: "0", FREE: "1" }, out: { MAP: "0" } },
+  { in: { ARCH: "0", FREE: "0" }, out: { MAP: "0" } },
     ],
     hint: "MAP = ARCH AND FREE · Living Device.",
     reward: "Rename map lights Living Device",
   },
-{
+  {
     id: "sf.free2",
     title: "Retire freelist return",
     kind: "commission",
@@ -31172,14 +31172,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FREE"],
     rows: [
       { in: { RETIRE: "1", OLD: "1" }, out: { FREE: "1" } },
-      { in: { RETIRE: "1", OLD: "0" }, out: { FREE: "0" } },
-      { in: { RETIRE: "0", OLD: "1" }, out: { FREE: "0" } },
-      { in: { RETIRE: "0", OLD: "0" }, out: { FREE: "0" } },
+  { in: { RETIRE: "1", OLD: "0" }, out: { FREE: "0" } },
+  { in: { RETIRE: "0", OLD: "1" }, out: { FREE: "0" } },
+  { in: { RETIRE: "0", OLD: "0" }, out: { FREE: "0" } },
     ],
     hint: "FREE = RETIRE AND OLD · Living Device.",
     reward: "Freelist return lights Living Device",
   },
-{
+  {
     id: "sf.iss2",
     title: "Ready port issue",
     kind: "commission",
@@ -31201,14 +31201,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ISSUE"],
     rows: [
       { in: { RDY: "1", PORT: "1" }, out: { ISSUE: "1" } },
-      { in: { RDY: "1", PORT: "0" }, out: { ISSUE: "0" } },
-      { in: { RDY: "0", PORT: "1" }, out: { ISSUE: "0" } },
-      { in: { RDY: "0", PORT: "0" }, out: { ISSUE: "0" } },
+  { in: { RDY: "1", PORT: "0" }, out: { ISSUE: "0" } },
+  { in: { RDY: "0", PORT: "1" }, out: { ISSUE: "0" } },
+  { in: { RDY: "0", PORT: "0" }, out: { ISSUE: "0" } },
     ],
     hint: "ISSUE = RDY AND PORT · Living Device.",
     reward: "Issue select lights Living Device",
   },
-{
+  {
     id: "sf.cmmt2",
     title: "ROB head commit",
     kind: "commission",
@@ -31230,14 +31230,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["COMMIT"],
     rows: [
       { in: { HEAD: "1", DONE: "1" }, out: { COMMIT: "1" } },
-      { in: { HEAD: "1", DONE: "0" }, out: { COMMIT: "0" } },
-      { in: { HEAD: "0", DONE: "1" }, out: { COMMIT: "0" } },
-      { in: { HEAD: "0", DONE: "0" }, out: { COMMIT: "0" } },
+  { in: { HEAD: "1", DONE: "0" }, out: { COMMIT: "0" } },
+  { in: { HEAD: "0", DONE: "1" }, out: { COMMIT: "0" } },
+  { in: { HEAD: "0", DONE: "0" }, out: { COMMIT: "0" } },
     ],
     hint: "COMMIT = HEAD AND DONE · Living Device.",
     reward: "ROB commit lights Living Device",
   },
-{
+  {
     id: "sf.sqsh2",
     title: "Mispredict squash younger",
     kind: "commission",
@@ -31259,14 +31259,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SQUASH"],
     rows: [
       { in: { MISP: "1", YOUNG: "1" }, out: { SQUASH: "1" } },
-      { in: { MISP: "1", YOUNG: "0" }, out: { SQUASH: "0" } },
-      { in: { MISP: "0", YOUNG: "1" }, out: { SQUASH: "0" } },
-      { in: { MISP: "0", YOUNG: "0" }, out: { SQUASH: "0" } },
+  { in: { MISP: "1", YOUNG: "0" }, out: { SQUASH: "0" } },
+  { in: { MISP: "0", YOUNG: "1" }, out: { SQUASH: "0" } },
+  { in: { MISP: "0", YOUNG: "0" }, out: { SQUASH: "0" } },
     ],
     hint: "SQUASH = MISP AND YOUNG · Living Device.",
     reward: "Squash younger lights Living Device",
   },
-{
+  {
     id: "sf.raw2",
     title: "RAW producer hazard",
     kind: "commission",
@@ -31288,14 +31288,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HAZ"],
     rows: [
       { in: { USE: "1", PROD: "1" }, out: { HAZ: "1" } },
-      { in: { USE: "1", PROD: "0" }, out: { HAZ: "0" } },
-      { in: { USE: "0", PROD: "1" }, out: { HAZ: "0" } },
-      { in: { USE: "0", PROD: "0" }, out: { HAZ: "0" } },
+  { in: { USE: "1", PROD: "0" }, out: { HAZ: "0" } },
+  { in: { USE: "0", PROD: "1" }, out: { HAZ: "0" } },
+  { in: { USE: "0", PROD: "0" }, out: { HAZ: "0" } },
     ],
     hint: "HAZ = USE AND PROD · Living Device.",
     reward: "RAW hazard lights Living Device",
   },
-{
+  {
     id: "sf.btb2",
     title: "BTB hit target",
     kind: "commission",
@@ -31317,14 +31317,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TGT"],
     rows: [
       { in: { PC: "1", HIT: "1" }, out: { TGT: "1" } },
-      { in: { PC: "1", HIT: "0" }, out: { TGT: "0" } },
-      { in: { PC: "0", HIT: "1" }, out: { TGT: "0" } },
-      { in: { PC: "0", HIT: "0" }, out: { TGT: "0" } },
+  { in: { PC: "1", HIT: "0" }, out: { TGT: "0" } },
+  { in: { PC: "0", HIT: "1" }, out: { TGT: "0" } },
+  { in: { PC: "0", HIT: "0" }, out: { TGT: "0" } },
     ],
     hint: "TGT = PC AND HIT · Living Device.",
     reward: "BTB hit target lights Living Device",
   },
-{
+  {
     id: "sf.bge2",
     title: "BGE take gate",
     kind: "commission",
@@ -31346,14 +31346,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAKE"],
     rows: [
       { in: { GE: "1", EN: "1" }, out: { TAKE: "1" } },
-      { in: { GE: "1", EN: "0" }, out: { TAKE: "0" } },
-      { in: { GE: "0", EN: "1" }, out: { TAKE: "0" } },
-      { in: { GE: "0", EN: "0" }, out: { TAKE: "0" } },
+  { in: { GE: "1", EN: "0" }, out: { TAKE: "0" } },
+  { in: { GE: "0", EN: "1" }, out: { TAKE: "0" } },
+  { in: { GE: "0", EN: "0" }, out: { TAKE: "0" } },
     ],
     hint: "TAKE = GE AND EN · Living Device.",
     reward: "BGE take lights Living Device",
   },
-{
+  {
     id: "sf.bltu2",
     title: "BLTU take gate",
     kind: "commission",
@@ -31375,14 +31375,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAKE"],
     rows: [
       { in: { LTU: "1", EN: "1" }, out: { TAKE: "1" } },
-      { in: { LTU: "1", EN: "0" }, out: { TAKE: "0" } },
-      { in: { LTU: "0", EN: "1" }, out: { TAKE: "0" } },
-      { in: { LTU: "0", EN: "0" }, out: { TAKE: "0" } },
+  { in: { LTU: "1", EN: "0" }, out: { TAKE: "0" } },
+  { in: { LTU: "0", EN: "1" }, out: { TAKE: "0" } },
+  { in: { LTU: "0", EN: "0" }, out: { TAKE: "0" } },
     ],
     hint: "TAKE = LTU AND EN · Living Device.",
     reward: "BLTU take lights Living Device",
   },
-{
+  {
     id: "sf.slti2",
     title: "SLTI set-immediate",
     kind: "commission",
@@ -31404,14 +31404,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SET"],
     rows: [
       { in: { LT: "1", IMM: "1" }, out: { SET: "1" } },
-      { in: { LT: "1", IMM: "0" }, out: { SET: "0" } },
-      { in: { LT: "0", IMM: "1" }, out: { SET: "0" } },
-      { in: { LT: "0", IMM: "0" }, out: { SET: "0" } },
+  { in: { LT: "1", IMM: "0" }, out: { SET: "0" } },
+  { in: { LT: "0", IMM: "1" }, out: { SET: "0" } },
+  { in: { LT: "0", IMM: "0" }, out: { SET: "0" } },
     ],
     hint: "SET = LT AND IMM · Living Device.",
     reward: "SLTI set lights Living Device",
   },
-{
+  {
     id: "sf.andi2",
     title: "ANDI immediate mask",
     kind: "commission",
@@ -31433,14 +31433,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["AND"],
     rows: [
       { in: { RS1: "1", IMM: "1" }, out: { AND: "1" } },
-      { in: { RS1: "1", IMM: "0" }, out: { AND: "0" } },
-      { in: { RS1: "0", IMM: "1" }, out: { AND: "0" } },
-      { in: { RS1: "0", IMM: "0" }, out: { AND: "0" } },
+  { in: { RS1: "1", IMM: "0" }, out: { AND: "0" } },
+  { in: { RS1: "0", IMM: "1" }, out: { AND: "0" } },
+  { in: { RS1: "0", IMM: "0" }, out: { AND: "0" } },
     ],
     hint: "AND = RS1 AND IMM · Living Device.",
     reward: "ANDI mask lights Living Device",
   },
-{
+  {
     id: "sf.ori2",
     title: "ORI immediate set",
     kind: "commission",
@@ -31462,14 +31462,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OR"],
     rows: [
       { in: { RS1: "1", IMM: "1" }, out: { OR: "1" } },
-      { in: { RS1: "1", IMM: "0" }, out: { OR: "1" } },
-      { in: { RS1: "0", IMM: "1" }, out: { OR: "1" } },
-      { in: { RS1: "0", IMM: "0" }, out: { OR: "0" } },
+  { in: { RS1: "1", IMM: "0" }, out: { OR: "1" } },
+  { in: { RS1: "0", IMM: "1" }, out: { OR: "1" } },
+  { in: { RS1: "0", IMM: "0" }, out: { OR: "0" } },
     ],
     hint: "OR = RS1 OR IMM · Living Device.",
     reward: "ORI set lights Living Device",
   },
-{
+  {
     id: "sf.csrr2",
     title: "CSR read enable",
     kind: "commission",
@@ -31491,14 +31491,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RD"],
     rows: [
       { in: { CSR: "1", EN: "1" }, out: { RD: "1" } },
-      { in: { CSR: "1", EN: "0" }, out: { RD: "0" } },
-      { in: { CSR: "0", EN: "1" }, out: { RD: "0" } },
-      { in: { CSR: "0", EN: "0" }, out: { RD: "0" } },
+  { in: { CSR: "1", EN: "0" }, out: { RD: "0" } },
+  { in: { CSR: "0", EN: "1" }, out: { RD: "0" } },
+  { in: { CSR: "0", EN: "0" }, out: { RD: "0" } },
     ],
     hint: "RD = CSR AND EN · Living Device.",
     reward: "CSR read lights Living Device",
   },
-{
+  {
     id: "sf.csrw2",
     title: "CSR write update",
     kind: "commission",
@@ -31520,14 +31520,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["UPD"],
     rows: [
       { in: { WR: "1", EN: "1" }, out: { UPD: "1" } },
-      { in: { WR: "1", EN: "0" }, out: { UPD: "0" } },
-      { in: { WR: "0", EN: "1" }, out: { UPD: "0" } },
-      { in: { WR: "0", EN: "0" }, out: { UPD: "0" } },
+  { in: { WR: "1", EN: "0" }, out: { UPD: "0" } },
+  { in: { WR: "0", EN: "1" }, out: { UPD: "0" } },
+  { in: { WR: "0", EN: "0" }, out: { UPD: "0" } },
     ],
     hint: "UPD = WR AND EN · Living Device.",
     reward: "CSR write lights Living Device",
   },
-{
+  {
     id: "sf.fence2",
     title: "Fence memory order",
     kind: "commission",
@@ -31549,14 +31549,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ORDER"],
     rows: [
       { in: { PRED: "1", SUCC: "1" }, out: { ORDER: "1" } },
-      { in: { PRED: "1", SUCC: "0" }, out: { ORDER: "0" } },
-      { in: { PRED: "0", SUCC: "1" }, out: { ORDER: "0" } },
-      { in: { PRED: "0", SUCC: "0" }, out: { ORDER: "0" } },
+  { in: { PRED: "1", SUCC: "0" }, out: { ORDER: "0" } },
+  { in: { PRED: "0", SUCC: "1" }, out: { ORDER: "0" } },
+  { in: { PRED: "0", SUCC: "0" }, out: { ORDER: "0" } },
     ],
     hint: "ORDER = PRED AND SUCC · Living Device.",
     reward: "Fence order lights Living Device",
   },
-{
+  {
     id: "sf.retry2",
     title: "Nack pending retry",
     kind: "commission",
@@ -31578,14 +31578,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RETRY"],
     rows: [
       { in: { NACK: "1", PEND: "1" }, out: { RETRY: "1" } },
-      { in: { NACK: "1", PEND: "0" }, out: { RETRY: "0" } },
-      { in: { NACK: "0", PEND: "1" }, out: { RETRY: "0" } },
-      { in: { NACK: "0", PEND: "0" }, out: { RETRY: "0" } },
+  { in: { NACK: "1", PEND: "0" }, out: { RETRY: "0" } },
+  { in: { NACK: "0", PEND: "1" }, out: { RETRY: "0" } },
+  { in: { NACK: "0", PEND: "0" }, out: { RETRY: "0" } },
     ],
     hint: "RETRY = NACK AND PEND · Living Device.",
     reward: "Link retry lights Living Device",
   },
-{
+  {
     id: "sf.nack2",
     title: "Full-buffer nack",
     kind: "commission",
@@ -31607,14 +31607,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["NACK"],
     rows: [
       { in: { FULL: "1", REQ: "1" }, out: { NACK: "1" } },
-      { in: { FULL: "1", REQ: "0" }, out: { NACK: "0" } },
-      { in: { FULL: "0", REQ: "1" }, out: { NACK: "0" } },
-      { in: { FULL: "0", REQ: "0" }, out: { NACK: "0" } },
+  { in: { FULL: "1", REQ: "0" }, out: { NACK: "0" } },
+  { in: { FULL: "0", REQ: "1" }, out: { NACK: "0" } },
+  { in: { FULL: "0", REQ: "0" }, out: { NACK: "0" } },
     ],
     hint: "NACK = FULL AND REQ · Living Device.",
     reward: "Buffer nack lights Living Device",
   },
-{
+  {
     id: "sf.ack2",
     title: "Match response ack",
     kind: "commission",
@@ -31636,14 +31636,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ACK"],
     rows: [
       { in: { DONE: "1", MATCH: "1" }, out: { ACK: "1" } },
-      { in: { DONE: "1", MATCH: "0" }, out: { ACK: "0" } },
-      { in: { DONE: "0", MATCH: "1" }, out: { ACK: "0" } },
-      { in: { DONE: "0", MATCH: "0" }, out: { ACK: "0" } },
+  { in: { DONE: "1", MATCH: "0" }, out: { ACK: "0" } },
+  { in: { DONE: "0", MATCH: "1" }, out: { ACK: "0" } },
+  { in: { DONE: "0", MATCH: "0" }, out: { ACK: "0" } },
     ],
     hint: "ACK = DONE AND MATCH · Living Device.",
     reward: "Resp ack lights Living Device",
   },
-{
+  {
     id: "sf.tail2",
     title: "Last-beat tail flit",
     kind: "commission",
@@ -31665,14 +31665,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAIL"],
     rows: [
       { in: { LAST: "1", VALID: "1" }, out: { TAIL: "1" } },
-      { in: { LAST: "1", VALID: "0" }, out: { TAIL: "0" } },
-      { in: { LAST: "0", VALID: "1" }, out: { TAIL: "0" } },
-      { in: { LAST: "0", VALID: "0" }, out: { TAIL: "0" } },
+  { in: { LAST: "1", VALID: "0" }, out: { TAIL: "0" } },
+  { in: { LAST: "0", VALID: "1" }, out: { TAIL: "0" } },
+  { in: { LAST: "0", VALID: "0" }, out: { TAIL: "0" } },
     ],
     hint: "TAIL = LAST AND VALID · Living Device.",
     reward: "Tail flit lights Living Device",
   },
-{
+  {
     id: "sf.route2",
     title: "Dest port route",
     kind: "commission",
@@ -31694,14 +31694,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SEL"],
     rows: [
       { in: { DEST: "1", PORT: "1" }, out: { SEL: "1" } },
-      { in: { DEST: "1", PORT: "0" }, out: { SEL: "0" } },
-      { in: { DEST: "0", PORT: "1" }, out: { SEL: "0" } },
-      { in: { DEST: "0", PORT: "0" }, out: { SEL: "0" } },
+  { in: { DEST: "1", PORT: "0" }, out: { SEL: "0" } },
+  { in: { DEST: "0", PORT: "1" }, out: { SEL: "0" } },
+  { in: { DEST: "0", PORT: "0" }, out: { SEL: "0" } },
     ],
     hint: "SEL = DEST AND PORT · Living Device.",
     reward: "Route select lights Living Device",
   },
-{
+  {
     id: "sf.hop2",
     title: "Max-hop drop",
     kind: "commission",
@@ -31723,14 +31723,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DROP"],
     rows: [
       { in: { HOP: "1", MAX: "1" }, out: { DROP: "1" } },
-      { in: { HOP: "1", MAX: "0" }, out: { DROP: "0" } },
-      { in: { HOP: "0", MAX: "1" }, out: { DROP: "0" } },
-      { in: { HOP: "0", MAX: "0" }, out: { DROP: "0" } },
+  { in: { HOP: "1", MAX: "0" }, out: { DROP: "0" } },
+  { in: { HOP: "0", MAX: "1" }, out: { DROP: "0" } },
+  { in: { HOP: "0", MAX: "0" }, out: { DROP: "0" } },
     ],
     hint: "DROP = HOP AND MAX · Living Device.",
     reward: "Hop drop lights Living Device",
   },
-{
+  {
     id: "sf.turn2",
     title: "Allowed turn pair",
     kind: "commission",
@@ -31752,14 +31752,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { IN: "1", OUT: "1" }, out: { OK: "1" } },
-      { in: { IN: "1", OUT: "0" }, out: { OK: "0" } },
-      { in: { IN: "0", OUT: "1" }, out: { OK: "0" } },
-      { in: { IN: "0", OUT: "0" }, out: { OK: "0" } },
+  { in: { IN: "1", OUT: "0" }, out: { OK: "0" } },
+  { in: { IN: "0", OUT: "1" }, out: { OK: "0" } },
+  { in: { IN: "0", OUT: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = IN AND OUT · Living Device.",
     reward: "Turn legal lights Living Device",
   },
-{
+  {
     id: "sf.token2",
     title: "Token holder grant",
     kind: "commission",
@@ -31781,14 +31781,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GRANT"],
     rows: [
       { in: { TOKEN: "1", REQ: "1" }, out: { GRANT: "1" } },
-      { in: { TOKEN: "1", REQ: "0" }, out: { GRANT: "0" } },
-      { in: { TOKEN: "0", REQ: "1" }, out: { GRANT: "0" } },
-      { in: { TOKEN: "0", REQ: "0" }, out: { GRANT: "0" } },
+  { in: { TOKEN: "1", REQ: "0" }, out: { GRANT: "0" } },
+  { in: { TOKEN: "0", REQ: "1" }, out: { GRANT: "0" } },
+  { in: { TOKEN: "0", REQ: "0" }, out: { GRANT: "0" } },
     ],
     hint: "GRANT = TOKEN AND REQ · Living Device.",
     reward: "Token grant lights Living Device",
   },
-{
+  {
     id: "sf.waw2",
     title: "WAW same-addr order",
     kind: "commission",
@@ -31810,14 +31810,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HAZ"],
     rows: [
       { in: { W1: "1", W2: "1" }, out: { HAZ: "1" } },
-      { in: { W1: "1", W2: "0" }, out: { HAZ: "0" } },
-      { in: { W1: "0", W2: "1" }, out: { HAZ: "0" } },
-      { in: { W1: "0", W2: "0" }, out: { HAZ: "0" } },
+  { in: { W1: "1", W2: "0" }, out: { HAZ: "0" } },
+  { in: { W1: "0", W2: "1" }, out: { HAZ: "0" } },
+  { in: { W1: "0", W2: "0" }, out: { HAZ: "0" } },
     ],
     hint: "HAZ = W1 AND W2 · Living Device.",
     reward: "WAW hazard lights Living Device",
   },
-{
+  {
     id: "sf.war2",
     title: "WAR read-before-write",
     kind: "commission",
@@ -31839,14 +31839,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HAZ"],
     rows: [
       { in: { RD: "1", WR: "1" }, out: { HAZ: "1" } },
-      { in: { RD: "1", WR: "0" }, out: { HAZ: "0" } },
-      { in: { RD: "0", WR: "1" }, out: { HAZ: "0" } },
-      { in: { RD: "0", WR: "0" }, out: { HAZ: "0" } },
+  { in: { RD: "1", WR: "0" }, out: { HAZ: "0" } },
+  { in: { RD: "0", WR: "1" }, out: { HAZ: "0" } },
+  { in: { RD: "0", WR: "0" }, out: { HAZ: "0" } },
     ],
     hint: "HAZ = RD AND WR · Living Device.",
     reward: "WAR hazard lights Living Device",
   },
-{
+  {
     id: "sf.snoop2",
     title: "Snoop hit response",
     kind: "commission",
@@ -31868,14 +31868,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RESP"],
     rows: [
       { in: { BUS: "1", HIT: "1" }, out: { RESP: "1" } },
-      { in: { BUS: "1", HIT: "0" }, out: { RESP: "0" } },
-      { in: { BUS: "0", HIT: "1" }, out: { RESP: "0" } },
-      { in: { BUS: "0", HIT: "0" }, out: { RESP: "0" } },
+  { in: { BUS: "1", HIT: "0" }, out: { RESP: "0" } },
+  { in: { BUS: "0", HIT: "1" }, out: { RESP: "0" } },
+  { in: { BUS: "0", HIT: "0" }, out: { RESP: "0" } },
     ],
     hint: "RESP = BUS AND HIT · Living Device.",
     reward: "Snoop resp lights Living Device",
   },
-{
+  {
     id: "sf.incl3",
     title: "Inclusive L1-in-L2",
     kind: "commission",
@@ -31897,14 +31897,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { L1: "1", L2: "1" }, out: { OK: "1" } },
-      { in: { L1: "1", L2: "0" }, out: { OK: "0" } },
-      { in: { L1: "0", L2: "1" }, out: { OK: "0" } },
-      { in: { L1: "0", L2: "0" }, out: { OK: "0" } },
+  { in: { L1: "1", L2: "0" }, out: { OK: "0" } },
+  { in: { L1: "0", L2: "1" }, out: { OK: "0" } },
+  { in: { L1: "0", L2: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = L1 AND L2 · Living Device.",
     reward: "Inclusive hold lights Living Device",
   },
-{
+  {
     id: "sf.owner2",
     title: "MOESI dirty owner",
     kind: "commission",
@@ -31926,14 +31926,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OWN"],
     rows: [
       { in: { DIRTY: "1", SHARE: "1" }, out: { OWN: "1" } },
-      { in: { DIRTY: "1", SHARE: "0" }, out: { OWN: "0" } },
-      { in: { DIRTY: "0", SHARE: "1" }, out: { OWN: "0" } },
-      { in: { DIRTY: "0", SHARE: "0" }, out: { OWN: "0" } },
+  { in: { DIRTY: "1", SHARE: "0" }, out: { OWN: "0" } },
+  { in: { DIRTY: "0", SHARE: "1" }, out: { OWN: "0" } },
+  { in: { DIRTY: "0", SHARE: "0" }, out: { OWN: "0" } },
     ],
     hint: "OWN = DIRTY AND SHARE · Living Device.",
     reward: "MOESI owner lights Living Device",
   },
-{
+  {
     id: "sf.way2",
     title: "Free-way miss alloc",
     kind: "commission",
@@ -31955,14 +31955,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ALLOC"],
     rows: [
       { in: { MISS: "1", FREE: "1" }, out: { ALLOC: "1" } },
-      { in: { MISS: "1", FREE: "0" }, out: { ALLOC: "0" } },
-      { in: { MISS: "0", FREE: "1" }, out: { ALLOC: "0" } },
-      { in: { MISS: "0", FREE: "0" }, out: { ALLOC: "0" } },
+  { in: { MISS: "1", FREE: "0" }, out: { ALLOC: "0" } },
+  { in: { MISS: "0", FREE: "1" }, out: { ALLOC: "0" } },
+  { in: { MISS: "0", FREE: "0" }, out: { ALLOC: "0" } },
     ],
     hint: "ALLOC = MISS AND FREE · Living Device.",
     reward: "Way alloc lights Living Device",
   },
-{
+  {
     id: "sf.inv2",
     title: "Hit-line invalidate",
     kind: "commission",
@@ -31984,14 +31984,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["INV"],
     rows: [
       { in: { CMD: "1", HIT: "1" }, out: { INV: "1" } },
-      { in: { CMD: "1", HIT: "0" }, out: { INV: "0" } },
-      { in: { CMD: "0", HIT: "1" }, out: { INV: "0" } },
-      { in: { CMD: "0", HIT: "0" }, out: { INV: "0" } },
+  { in: { CMD: "1", HIT: "0" }, out: { INV: "0" } },
+  { in: { CMD: "0", HIT: "1" }, out: { INV: "0" } },
+  { in: { CMD: "0", HIT: "0" }, out: { INV: "0" } },
     ],
     hint: "INV = CMD AND HIT · Living Device.",
     reward: "Line invalidate lights Living Device",
   },
-{
+  {
     id: "sf.clean2",
     title: "Clean victim drop",
     kind: "commission",
@@ -32013,14 +32013,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DROP"],
     rows: [
       { in: { EVICT: "1", CLEAN: "1" }, out: { DROP: "1" } },
-      { in: { EVICT: "1", CLEAN: "0" }, out: { DROP: "0" } },
-      { in: { EVICT: "0", CLEAN: "1" }, out: { DROP: "0" } },
-      { in: { EVICT: "0", CLEAN: "0" }, out: { DROP: "0" } },
+  { in: { EVICT: "1", CLEAN: "0" }, out: { DROP: "0" } },
+  { in: { EVICT: "0", CLEAN: "1" }, out: { DROP: "0" } },
+  { in: { EVICT: "0", CLEAN: "0" }, out: { DROP: "0" } },
     ],
     hint: "DROP = EVICT AND CLEAN · Living Device.",
     reward: "Clean drop lights Living Device",
   },
-{
+  {
     id: "sf.slack2",
     title: "Positive timing slack",
     kind: "commission",
@@ -32042,14 +32042,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { REQ: "1", ARR: "1" }, out: { OK: "1" } },
-      { in: { REQ: "1", ARR: "0" }, out: { OK: "0" } },
-      { in: { REQ: "0", ARR: "1" }, out: { OK: "0" } },
-      { in: { REQ: "0", ARR: "0" }, out: { OK: "0" } },
+  { in: { REQ: "1", ARR: "0" }, out: { OK: "0" } },
+  { in: { REQ: "0", ARR: "1" }, out: { OK: "0" } },
+  { in: { REQ: "0", ARR: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = REQ AND ARR · Living Device.",
     reward: "Timing slack lights Living Device",
   },
-{
+  {
     id: "sf.skew2",
     title: "Clock edge skew",
     kind: "commission",
@@ -32071,14 +32071,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SKEW"],
     rows: [
       { in: { CLKA: "1", CLKB: "1" }, out: { SKEW: "1" } },
-      { in: { CLKA: "1", CLKB: "0" }, out: { SKEW: "0" } },
-      { in: { CLKA: "0", CLKB: "1" }, out: { SKEW: "0" } },
-      { in: { CLKA: "0", CLKB: "0" }, out: { SKEW: "0" } },
+  { in: { CLKA: "1", CLKB: "0" }, out: { SKEW: "0" } },
+  { in: { CLKA: "0", CLKB: "1" }, out: { SKEW: "0" } },
+  { in: { CLKA: "0", CLKB: "0" }, out: { SKEW: "0" } },
     ],
     hint: "SKEW = CLKA AND CLKB · Living Device.",
     reward: "Clock skew lights Living Device",
   },
-{
+  {
     id: "sf.mtbf2",
     title: "Metastability resolve",
     kind: "commission",
@@ -32100,14 +32100,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SAFE"],
     rows: [
       { in: { META: "1", RES: "1" }, out: { SAFE: "1" } },
-      { in: { META: "1", RES: "0" }, out: { SAFE: "0" } },
-      { in: { META: "0", RES: "1" }, out: { SAFE: "0" } },
-      { in: { META: "0", RES: "0" }, out: { SAFE: "0" } },
+  { in: { META: "1", RES: "0" }, out: { SAFE: "0" } },
+  { in: { META: "0", RES: "1" }, out: { SAFE: "0" } },
+  { in: { META: "0", RES: "0" }, out: { SAFE: "0" } },
     ],
     hint: "SAFE = META AND RES · Living Device.",
     reward: "MTBF resolve lights Living Device",
   },
-{
+  {
     id: "sf.sync2",
     title: "Async-to-clock sample",
     kind: "commission",
@@ -32129,14 +32129,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SYNC"],
     rows: [
       { in: { ASYNC: "1", CLK: "1" }, out: { SYNC: "1" } },
-      { in: { ASYNC: "1", CLK: "0" }, out: { SYNC: "0" } },
-      { in: { ASYNC: "0", CLK: "1" }, out: { SYNC: "0" } },
-      { in: { ASYNC: "0", CLK: "0" }, out: { SYNC: "0" } },
+  { in: { ASYNC: "1", CLK: "0" }, out: { SYNC: "0" } },
+  { in: { ASYNC: "0", CLK: "1" }, out: { SYNC: "0" } },
+  { in: { ASYNC: "0", CLK: "0" }, out: { SYNC: "0" } },
     ],
     hint: "SYNC = ASYNC AND CLK · Living Device.",
     reward: "Domain sync lights Living Device",
   },
-{
+  {
     id: "sf.latch2",
     title: "Level-sensitive latch",
     kind: "commission",
@@ -32158,14 +32158,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { D: "1", EN: "1" }, out: { Q: "1" } },
-      { in: { D: "1", EN: "0" }, out: { Q: "0" } },
-      { in: { D: "0", EN: "1" }, out: { Q: "0" } },
-      { in: { D: "0", EN: "0" }, out: { Q: "0" } },
+  { in: { D: "1", EN: "0" }, out: { Q: "0" } },
+  { in: { D: "0", EN: "1" }, out: { Q: "0" } },
+  { in: { D: "0", EN: "0" }, out: { Q: "0" } },
     ],
     hint: "Q = D AND EN · Living Device.",
     reward: "Level latch lights Living Device",
   },
-{
+  {
     id: "sf.recov2",
     title: "Async clear recovery",
     kind: "commission",
@@ -32187,14 +32187,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { CLR: "1", CLK: "1" }, out: { OK: "1" } },
-      { in: { CLR: "1", CLK: "0" }, out: { OK: "0" } },
-      { in: { CLR: "0", CLK: "1" }, out: { OK: "0" } },
-      { in: { CLR: "0", CLK: "0" }, out: { OK: "0" } },
+  { in: { CLR: "1", CLK: "0" }, out: { OK: "0" } },
+  { in: { CLR: "0", CLK: "1" }, out: { OK: "0" } },
+  { in: { CLR: "0", CLK: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = CLR AND CLK · Living Device.",
     reward: "Recovery time lights Living Device",
   },
-{
+  {
     id: "sf.duty2",
     title: "Clock duty balance",
     kind: "commission",
@@ -32216,14 +32216,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BAL"],
     rows: [
       { in: { HI: "1", LO: "1" }, out: { BAL: "1" } },
-      { in: { HI: "1", LO: "0" }, out: { BAL: "0" } },
-      { in: { HI: "0", LO: "1" }, out: { BAL: "0" } },
-      { in: { HI: "0", LO: "0" }, out: { BAL: "0" } },
+  { in: { HI: "1", LO: "0" }, out: { BAL: "0" } },
+  { in: { HI: "0", LO: "1" }, out: { BAL: "0" } },
+  { in: { HI: "0", LO: "0" }, out: { BAL: "0" } },
     ],
     hint: "BAL = HI AND LO · Living Device.",
     reward: "Duty balance lights Living Device",
   },
-{
+  {
     id: "sf.glitch2",
     title: "Wide-pulse glitch pass",
     kind: "commission",
@@ -32245,14 +32245,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PASS"],
     rows: [
       { in: { PULSE: "1", WIDE: "1" }, out: { PASS: "1" } },
-      { in: { PULSE: "1", WIDE: "0" }, out: { PASS: "0" } },
-      { in: { PULSE: "0", WIDE: "1" }, out: { PASS: "0" } },
-      { in: { PULSE: "0", WIDE: "0" }, out: { PASS: "0" } },
+  { in: { PULSE: "1", WIDE: "0" }, out: { PASS: "0" } },
+  { in: { PULSE: "0", WIDE: "1" }, out: { PASS: "0" } },
+  { in: { PULSE: "0", WIDE: "0" }, out: { PASS: "0" } },
     ],
     hint: "PASS = PULSE AND WIDE · Living Device.",
     reward: "Glitch filter lights Living Device",
   },
-{
+  {
     id: "sf.burst2",
     title: "Multi-beat burst start",
     kind: "commission",
@@ -32274,14 +32274,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BURST"],
     rows: [
       { in: { LEN: "1", GO: "1" }, out: { BURST: "1" } },
-      { in: { LEN: "1", GO: "0" }, out: { BURST: "0" } },
-      { in: { LEN: "0", GO: "1" }, out: { BURST: "0" } },
-      { in: { LEN: "0", GO: "0" }, out: { BURST: "0" } },
+  { in: { LEN: "1", GO: "0" }, out: { BURST: "0" } },
+  { in: { LEN: "0", GO: "1" }, out: { BURST: "0" } },
+  { in: { LEN: "0", GO: "0" }, out: { BURST: "0" } },
     ],
     hint: "BURST = LEN AND GO · Living Device.",
     reward: "Burst fire lights Living Device",
   },
-{
+  {
     id: "sf.id2",
     title: "Request-response ID match",
     kind: "commission",
@@ -32303,14 +32303,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MATCH"],
     rows: [
       { in: { REQ_ID: "1", RSP_ID: "1" }, out: { MATCH: "1" } },
-      { in: { REQ_ID: "1", RSP_ID: "0" }, out: { MATCH: "0" } },
-      { in: { REQ_ID: "0", RSP_ID: "1" }, out: { MATCH: "0" } },
-      { in: { REQ_ID: "0", RSP_ID: "0" }, out: { MATCH: "0" } },
+  { in: { REQ_ID: "1", RSP_ID: "0" }, out: { MATCH: "0" } },
+  { in: { REQ_ID: "0", RSP_ID: "1" }, out: { MATCH: "0" } },
+  { in: { REQ_ID: "0", RSP_ID: "0" }, out: { MATCH: "0" } },
     ],
     hint: "MATCH = REQ_ID AND RSP_ID · Living Device.",
     reward: "ID match lights Living Device",
   },
-{
+  {
     id: "sf.req2",
     title: "Valid address request",
     kind: "commission",
@@ -32332,14 +32332,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["REQ"],
     rows: [
       { in: { VALID: "1", ADDR: "1" }, out: { REQ: "1" } },
-      { in: { VALID: "1", ADDR: "0" }, out: { REQ: "0" } },
-      { in: { VALID: "0", ADDR: "1" }, out: { REQ: "0" } },
-      { in: { VALID: "0", ADDR: "0" }, out: { REQ: "0" } },
+  { in: { VALID: "1", ADDR: "0" }, out: { REQ: "0" } },
+  { in: { VALID: "0", ADDR: "1" }, out: { REQ: "0" } },
+  { in: { VALID: "0", ADDR: "0" }, out: { REQ: "0" } },
     ],
     hint: "REQ = VALID AND ADDR · Living Device.",
     reward: "Addr request lights Living Device",
   },
-{
+  {
     id: "sf.resp2",
     title: "Last-data response done",
     kind: "commission",
@@ -32361,14 +32361,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DONE"],
     rows: [
       { in: { DATA: "1", LAST: "1" }, out: { DONE: "1" } },
-      { in: { DATA: "1", LAST: "0" }, out: { DONE: "0" } },
-      { in: { DATA: "0", LAST: "1" }, out: { DONE: "0" } },
-      { in: { DATA: "0", LAST: "0" }, out: { DONE: "0" } },
+  { in: { DATA: "1", LAST: "0" }, out: { DONE: "0" } },
+  { in: { DATA: "0", LAST: "1" }, out: { DONE: "0" } },
+  { in: { DATA: "0", LAST: "0" }, out: { DONE: "0" } },
     ],
     hint: "DONE = DATA AND LAST · Living Device.",
     reward: "Resp done lights Living Device",
   },
-{
+  {
     id: "sf.lock2",
     title: "Exclusive bus lock hold",
     kind: "commission",
@@ -32390,14 +32390,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { LOCK: "1", OWN: "1" }, out: { HOLD: "1" } },
-      { in: { LOCK: "1", OWN: "0" }, out: { HOLD: "0" } },
-      { in: { LOCK: "0", OWN: "1" }, out: { HOLD: "0" } },
-      { in: { LOCK: "0", OWN: "0" }, out: { HOLD: "0" } },
+  { in: { LOCK: "1", OWN: "0" }, out: { HOLD: "0" } },
+  { in: { LOCK: "0", OWN: "1" }, out: { HOLD: "0" } },
+  { in: { LOCK: "0", OWN: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = LOCK AND OWN · Living Device.",
     reward: "Bus lock lights Living Device",
   },
-{
+  {
     id: "sf.split2",
     title: "Wide-beat lane split",
     kind: "commission",
@@ -32419,14 +32419,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PART"],
     rows: [
       { in: { WIDE: "1", EN: "1" }, out: { PART: "1" } },
-      { in: { WIDE: "1", EN: "0" }, out: { PART: "0" } },
-      { in: { WIDE: "0", EN: "1" }, out: { PART: "0" } },
-      { in: { WIDE: "0", EN: "0" }, out: { PART: "0" } },
+  { in: { WIDE: "1", EN: "0" }, out: { PART: "0" } },
+  { in: { WIDE: "0", EN: "1" }, out: { PART: "0" } },
+  { in: { WIDE: "0", EN: "0" }, out: { PART: "0" } },
     ],
     hint: "PART = WIDE AND EN · Living Device.",
     reward: "Width split lights Living Device",
   },
-{
+  {
     id: "sf.merge2",
     title: "Lane-to-wide merge",
     kind: "commission",
@@ -32448,14 +32448,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WIDE"],
     rows: [
       { in: { A: "1", B: "1" }, out: { WIDE: "1" } },
-      { in: { A: "1", B: "0" }, out: { WIDE: "0" } },
-      { in: { A: "0", B: "1" }, out: { WIDE: "0" } },
-      { in: { A: "0", B: "0" }, out: { WIDE: "0" } },
+  { in: { A: "1", B: "0" }, out: { WIDE: "0" } },
+  { in: { A: "0", B: "1" }, out: { WIDE: "0" } },
+  { in: { A: "0", B: "0" }, out: { WIDE: "0" } },
     ],
     hint: "WIDE = A AND B · Living Device.",
     reward: "Lane merge lights Living Device",
   },
-{
+  {
     id: "sf.fan2",
     title: "Source fanout enable",
     kind: "commission",
@@ -32477,14 +32477,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FAN"],
     rows: [
       { in: { SRC: "1", EN: "1" }, out: { FAN: "1" } },
-      { in: { SRC: "1", EN: "0" }, out: { FAN: "0" } },
-      { in: { SRC: "0", EN: "1" }, out: { FAN: "0" } },
-      { in: { SRC: "0", EN: "0" }, out: { FAN: "0" } },
+  { in: { SRC: "1", EN: "0" }, out: { FAN: "0" } },
+  { in: { SRC: "0", EN: "1" }, out: { FAN: "0" } },
+  { in: { SRC: "0", EN: "0" }, out: { FAN: "0" } },
     ],
     hint: "FAN = SRC AND EN · Living Device.",
     reward: "Fanout enable lights Living Device",
   },
-{
+  {
     id: "sf.xori2",
     title: "XORI immediate flip",
     kind: "commission",
@@ -32506,14 +32506,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["XOR"],
     rows: [
       { in: { RS1: "1", IMM: "1" }, out: { XOR: "0" } },
-      { in: { RS1: "1", IMM: "0" }, out: { XOR: "1" } },
-      { in: { RS1: "0", IMM: "1" }, out: { XOR: "1" } },
-      { in: { RS1: "0", IMM: "0" }, out: { XOR: "0" } },
+  { in: { RS1: "1", IMM: "0" }, out: { XOR: "1" } },
+  { in: { RS1: "0", IMM: "1" }, out: { XOR: "1" } },
+  { in: { RS1: "0", IMM: "0" }, out: { XOR: "0" } },
     ],
     hint: "XOR = RS1 XOR IMM · Living Device.",
     reward: "XORI flip lights Living Device",
   },
-{
+  {
     id: "sf.slli2",
     title: "SLLI left shift imm",
     kind: "commission",
@@ -32535,14 +32535,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OUT"],
     rows: [
       { in: { RS1: "1", SH: "1" }, out: { OUT: "1" } },
-      { in: { RS1: "1", SH: "0" }, out: { OUT: "0" } },
-      { in: { RS1: "0", SH: "1" }, out: { OUT: "0" } },
-      { in: { RS1: "0", SH: "0" }, out: { OUT: "0" } },
+  { in: { RS1: "1", SH: "0" }, out: { OUT: "0" } },
+  { in: { RS1: "0", SH: "1" }, out: { OUT: "0" } },
+  { in: { RS1: "0", SH: "0" }, out: { OUT: "0" } },
     ],
     hint: "OUT = RS1 AND SH · Living Device.",
     reward: "SLLI shift lights Living Device",
   },
-{
+  {
     id: "sf.srli2",
     title: "SRLI right shift imm",
     kind: "commission",
@@ -32564,14 +32564,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OUT"],
     rows: [
       { in: { RS1: "1", SH: "1" }, out: { OUT: "1" } },
-      { in: { RS1: "1", SH: "0" }, out: { OUT: "0" } },
-      { in: { RS1: "0", SH: "1" }, out: { OUT: "0" } },
-      { in: { RS1: "0", SH: "0" }, out: { OUT: "0" } },
+  { in: { RS1: "1", SH: "0" }, out: { OUT: "0" } },
+  { in: { RS1: "0", SH: "1" }, out: { OUT: "0" } },
+  { in: { RS1: "0", SH: "0" }, out: { OUT: "0" } },
     ],
     hint: "OUT = RS1 AND SH · Living Device.",
     reward: "SRLI shift lights Living Device",
   },
-{
+  {
     id: "sf.lui2",
     title: "LUI upper immediate",
     kind: "commission",
@@ -32593,14 +32593,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HI"],
     rows: [
       { in: { IMM: "1", EN: "1" }, out: { HI: "1" } },
-      { in: { IMM: "1", EN: "0" }, out: { HI: "0" } },
-      { in: { IMM: "0", EN: "1" }, out: { HI: "0" } },
-      { in: { IMM: "0", EN: "0" }, out: { HI: "0" } },
+  { in: { IMM: "1", EN: "0" }, out: { HI: "0" } },
+  { in: { IMM: "0", EN: "1" }, out: { HI: "0" } },
+  { in: { IMM: "0", EN: "0" }, out: { HI: "0" } },
     ],
     hint: "HI = IMM AND EN · Living Device.",
     reward: "LUI place lights Living Device",
   },
-{
+  {
     id: "sf.jalr2",
     title: "JALR base-plus-imm",
     kind: "commission",
@@ -32622,14 +32622,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TGT"],
     rows: [
       { in: { BASE: "1", IMM: "1" }, out: { TGT: "1" } },
-      { in: { BASE: "1", IMM: "0" }, out: { TGT: "0" } },
-      { in: { BASE: "0", IMM: "1" }, out: { TGT: "0" } },
-      { in: { BASE: "0", IMM: "0" }, out: { TGT: "0" } },
+  { in: { BASE: "1", IMM: "0" }, out: { TGT: "0" } },
+  { in: { BASE: "0", IMM: "1" }, out: { TGT: "0" } },
+  { in: { BASE: "0", IMM: "0" }, out: { TGT: "0" } },
     ],
     hint: "TGT = BASE AND IMM · Living Device.",
     reward: "JALR target lights Living Device",
   },
-{
+  {
     id: "sf.lb2",
     title: "LB byte load enable",
     kind: "commission",
@@ -32651,14 +32651,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BYTE"],
     rows: [
       { in: { MEM: "1", EN: "1" }, out: { BYTE: "1" } },
-      { in: { MEM: "1", EN: "0" }, out: { BYTE: "0" } },
-      { in: { MEM: "0", EN: "1" }, out: { BYTE: "0" } },
-      { in: { MEM: "0", EN: "0" }, out: { BYTE: "0" } },
+  { in: { MEM: "1", EN: "0" }, out: { BYTE: "0" } },
+  { in: { MEM: "0", EN: "1" }, out: { BYTE: "0" } },
+  { in: { MEM: "0", EN: "0" }, out: { BYTE: "0" } },
     ],
     hint: "BYTE = MEM AND EN · Living Device.",
     reward: "LB load lights Living Device",
   },
-{
+  {
     id: "sf.sw2",
     title: "SW word store enable",
     kind: "commission",
@@ -32680,14 +32680,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STORE"],
     rows: [
       { in: { DATA: "1", WE: "1" }, out: { STORE: "1" } },
-      { in: { DATA: "1", WE: "0" }, out: { STORE: "0" } },
-      { in: { DATA: "0", WE: "1" }, out: { STORE: "0" } },
-      { in: { DATA: "0", WE: "0" }, out: { STORE: "0" } },
+  { in: { DATA: "1", WE: "0" }, out: { STORE: "0" } },
+  { in: { DATA: "0", WE: "1" }, out: { STORE: "0" } },
+  { in: { DATA: "0", WE: "0" }, out: { STORE: "0" } },
     ],
     hint: "STORE = DATA AND WE · Living Device.",
     reward: "SW store lights Living Device",
   },
-{
+  {
     id: "sf.ebreak2",
     title: "EBREAK breakpoint trap",
     kind: "commission",
@@ -32709,14 +32709,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TRAP"],
     rows: [
       { in: { OPC: "1", EN: "1" }, out: { TRAP: "1" } },
-      { in: { OPC: "1", EN: "0" }, out: { TRAP: "0" } },
-      { in: { OPC: "0", EN: "1" }, out: { TRAP: "0" } },
-      { in: { OPC: "0", EN: "0" }, out: { TRAP: "0" } },
+  { in: { OPC: "1", EN: "0" }, out: { TRAP: "0" } },
+  { in: { OPC: "0", EN: "1" }, out: { TRAP: "0" } },
+  { in: { OPC: "0", EN: "0" }, out: { TRAP: "0" } },
     ],
     hint: "TRAP = OPC AND EN · Living Device.",
     reward: "EBREAK trap lights Living Device",
   },
-{
+  {
     id: "sf.dmorg2",
     title: "De Morgan NAND dual",
     kind: "commission",
@@ -32738,14 +32738,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A_N: "1", B_N: "1" }, out: { Y: "1" } },
-      { in: { A_N: "1", B_N: "0" }, out: { Y: "1" } },
-      { in: { A_N: "0", B_N: "1" }, out: { Y: "1" } },
-      { in: { A_N: "0", B_N: "0" }, out: { Y: "0" } },
+  { in: { A_N: "1", B_N: "0" }, out: { Y: "1" } },
+  { in: { A_N: "0", B_N: "1" }, out: { Y: "1" } },
+  { in: { A_N: "0", B_N: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = A_N OR B_N · Living Device.",
     reward: "De Morgan lights Living Device",
   },
-{
+  {
     id: "sf.absorp2",
     title: "Absorption collapse",
     kind: "commission",
@@ -32767,14 +32767,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "1", B: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0" }, out: { Y: "1" } },
-      { in: { A: "0", B: "1" }, out: { Y: "0" } },
-      { in: { A: "0", B: "0" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0" }, out: { Y: "1" } },
+  { in: { A: "0", B: "1" }, out: { Y: "0" } },
+  { in: { A: "0", B: "0" }, out: { Y: "0" } },
     ],
     hint: "Y follows A · Living Device.",
     reward: "Absorption lights Living Device",
   },
-{
+  {
     id: "sf.idem2",
     title: "Idempotent AND",
     kind: "commission",
@@ -32796,14 +32796,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "1", A2: "1" }, out: { Y: "1" } },
-      { in: { A: "1", A2: "0" }, out: { Y: "0" } },
-      { in: { A: "0", A2: "1" }, out: { Y: "0" } },
-      { in: { A: "0", A2: "0" }, out: { Y: "0" } },
+  { in: { A: "1", A2: "0" }, out: { Y: "0" } },
+  { in: { A: "0", A2: "1" }, out: { Y: "0" } },
+  { in: { A: "0", A2: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = A AND A2 · Living Device.",
     reward: "Idempotent lights Living Device",
   },
-{
+  {
     id: "sf.ident2",
     title: "AND identity one",
     kind: "commission",
@@ -32825,14 +32825,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "1", ONE: "1" }, out: { Y: "1" } },
-      { in: { A: "1", ONE: "0" }, out: { Y: "0" } },
-      { in: { A: "0", ONE: "1" }, out: { Y: "0" } },
-      { in: { A: "0", ONE: "0" }, out: { Y: "0" } },
+  { in: { A: "1", ONE: "0" }, out: { Y: "0" } },
+  { in: { A: "0", ONE: "1" }, out: { Y: "0" } },
+  { in: { A: "0", ONE: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = A AND ONE · Living Device.",
     reward: "Identity lights Living Device",
   },
-{
+  {
     id: "sf.annul2",
     title: "AND annihilator zero",
     kind: "commission",
@@ -32854,14 +32854,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "1", ZERO: "1" }, out: { Y: "1" } },
-      { in: { A: "1", ZERO: "0" }, out: { Y: "0" } },
-      { in: { A: "0", ZERO: "1" }, out: { Y: "0" } },
-      { in: { A: "0", ZERO: "0" }, out: { Y: "0" } },
+  { in: { A: "1", ZERO: "0" }, out: { Y: "0" } },
+  { in: { A: "0", ZERO: "1" }, out: { Y: "0" } },
+  { in: { A: "0", ZERO: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = A AND ZERO · Living Device.",
     reward: "Annihilator lights Living Device",
   },
-{
+  {
     id: "sf.dist2",
     title: "Distributive factor",
     kind: "commission",
@@ -32883,14 +32883,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "1", B: "1" }, out: { Y: "1" } },
-      { in: { A: "1", B: "0" }, out: { Y: "0" } },
-      { in: { A: "0", B: "1" }, out: { Y: "0" } },
-      { in: { A: "0", B: "0" }, out: { Y: "0" } },
+  { in: { A: "1", B: "0" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1" }, out: { Y: "0" } },
+  { in: { A: "0", B: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = A AND B · Living Device.",
     reward: "Distributive lights Living Device",
   },
-{
+  {
     id: "sf.compl2",
     title: "Complement to one",
     kind: "commission",
@@ -32912,14 +32912,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ONE"],
     rows: [
       { in: { A: "1", A_N: "1" }, out: { ONE: "1" } },
-      { in: { A: "1", A_N: "0" }, out: { ONE: "1" } },
-      { in: { A: "0", A_N: "1" }, out: { ONE: "1" } },
-      { in: { A: "0", A_N: "0" }, out: { ONE: "0" } },
+  { in: { A: "1", A_N: "0" }, out: { ONE: "1" } },
+  { in: { A: "0", A_N: "1" }, out: { ONE: "1" } },
+  { in: { A: "0", A_N: "0" }, out: { ONE: "0" } },
     ],
     hint: "ONE = A OR A_N · Living Device.",
     reward: "Complement lights Living Device",
   },
-{
+  {
     id: "sf.xorid2",
     title: "XOR identity zero",
     kind: "commission",
@@ -32941,14 +32941,246 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { A: "1", ZERO: "1" }, out: { Y: "0" } },
-      { in: { A: "1", ZERO: "0" }, out: { Y: "1" } },
-      { in: { A: "0", ZERO: "1" }, out: { Y: "1" } },
-      { in: { A: "0", ZERO: "0" }, out: { Y: "0" } },
+  { in: { A: "1", ZERO: "0" }, out: { Y: "1" } },
+  { in: { A: "0", ZERO: "1" }, out: { Y: "1" } },
+  { in: { A: "0", ZERO: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = A XOR ZERO · Living Device.",
     reward: "XOR identity lights Living Device",
   },
-{
+  {
+    id: "sf.sop2",
+    title: "SOP cover",
+    kind: "commission",
+    domainId: "boolean_algebra",
+    skillIds: ["g1.bool.cover", "g1.bool.and_or"],
+    scaffold: "living",
+    requirePrediction: true,
+    desire: "Either product term covering lights COVER on the Living Device.",
+    goal: "Law: COVER = TERM0 \u2228 TERM1 on Living Device.",
+    blueprint: {
+      prompt: "SOP: what don't-cares still free, why minterm still unions, and how prime still thins on Living Device?",
+      keyPhrases: ["cover-out", "term0", "term1", "or-join", "any-term", "sum-of-products", "on-set", "minterm"],
+      minPhrases: 3,
+    },
+    blurb: "Law: SOP cover \u2014 any product term covers on Living Device.",
+    relatedIds: ["sf.or-cover", "sf.cov3", "sf.prime2", "sf.pos2"],
+    seed: "sop2",
+    inputs: ["TERM0", "TERM1"],
+    outputs: ["COVER"],
+    rows: [
+      { in: { TERM0: "0", TERM1: "0" }, out: { COVER: "0" } },
+  { in: { TERM0: "1", TERM1: "0" }, out: { COVER: "1" } },
+  { in: { TERM0: "0", TERM1: "1" }, out: { COVER: "1" } },
+  { in: { TERM0: "1", TERM1: "1" }, out: { COVER: "1" } },
+    ],
+    hint: "COVER = TERM0 OR TERM1 \u00b7 Living Device.",
+    reward: "SOP cover lights the Living Device",
+  },
+  {
+    id: "sf.pos2",
+    title: "POS hold",
+    kind: "commission",
+    domainId: "boolean_algebra",
+    skillIds: ["g1.bool.pos", "g1.bool.and_or"],
+    scaffold: "living",
+    requirePrediction: true,
+    desire: "Both clauses holding light HOLD on the Living Device.",
+    goal: "Law: HOLD = CLAUSE0 \u2227 CLAUSE1 on Living Device.",
+    blueprint: {
+      prompt: "POS: what maxterms still dual, why clause still multiplies, and how dual SOP still mirrors on Living Device?",
+      keyPhrases: ["hold-out", "clause0", "clause1", "and-join", "all-clauses", "product-of-sums", "maxterm", "pos-form"],
+      minPhrases: 3,
+    },
+    blurb: "Law: POS hold \u2014 every sum clause must hold on Living Device.",
+    relatedIds: ["sf.sop2", "sf.dist3", "sf.or-cover", "sf.annul2"],
+    seed: "pos2",
+    inputs: ["CLAUSE0", "CLAUSE1"],
+    outputs: ["HOLD"],
+    rows: [
+      { in: { CLAUSE0: "0", CLAUSE1: "0" }, out: { HOLD: "0" } },
+  { in: { CLAUSE0: "1", CLAUSE1: "0" }, out: { HOLD: "0" } },
+  { in: { CLAUSE0: "0", CLAUSE1: "1" }, out: { HOLD: "0" } },
+  { in: { CLAUSE0: "1", CLAUSE1: "1" }, out: { HOLD: "1" } },
+    ],
+    hint: "HOLD = CLAUSE0 AND CLAUSE1 \u00b7 Living Device.",
+    reward: "POS hold lights the Living Device",
+  },
+  {
+    id: "sf.prime2",
+    title: "Essential prime",
+    kind: "commission",
+    domainId: "boolean_algebra",
+    skillIds: ["g1.bool.minimize", "g1.bool.cover"],
+    scaffold: "living",
+    requirePrediction: true,
+    desire: "A unique prime cover lights ESS on the Living Device.",
+    goal: "Law: ESS = PRIME \u2227 UNIQUE on Living Device.",
+    blueprint: {
+      prompt: "Prime: what non-essential still optional, why table still marks X, and how Quine still lists on Living Device?",
+      keyPhrases: ["ess-out", "prime-imp", "unique-cover", "essential", "implicant", "on-cover", "quine", "mccluskey"],
+      minPhrases: 3,
+    },
+    blurb: "Law: Essential prime \u2014 unique prime cover is essential on Living Device.",
+    relatedIds: ["sf.sop2", "sf.cov3", "sf.or-cover", "sf.prim"],
+    seed: "prime2",
+    inputs: ["PRIME", "UNIQUE"],
+    outputs: ["ESS"],
+    rows: [
+      { in: { PRIME: "0", UNIQUE: "0" }, out: { ESS: "0" } },
+  { in: { PRIME: "1", UNIQUE: "0" }, out: { ESS: "0" } },
+  { in: { PRIME: "0", UNIQUE: "1" }, out: { ESS: "0" } },
+  { in: { PRIME: "1", UNIQUE: "1" }, out: { ESS: "1" } },
+    ],
+    hint: "ESS = PRIME AND UNIQUE \u00b7 Living Device.",
+    reward: "Essential prime lights the Living Device",
+  },
+  {
+    id: "sf.cov3",
+    title: "Full cover",
+    kind: "commission",
+    domainId: "boolean_algebra",
+    skillIds: ["g1.bool.cover", "g1.bool.kmap"],
+    scaffold: "living",
+    requirePrediction: true,
+    desire: "On-set fully covered lights FULL on the Living Device.",
+    goal: "Law: FULL = ON \u2227 COVERED on Living Device.",
+    blueprint: {
+      prompt: "Cover: what off-set still ignores, why hole still fails, and how cost still counts terms on Living Device?",
+      keyPhrases: ["full-out", "on-flag", "covered-flag", "on-set", "complete", "no-hole", "minterm", "cost"],
+      minPhrases: 3,
+    },
+    blurb: "Law: Full cover \u2014 entire on-set is covered on Living Device.",
+    relatedIds: ["sf.sop2", "sf.prime2", "sf.or-cover", "sf.cov2"],
+    seed: "cov3",
+    inputs: ["ON", "COVERED"],
+    outputs: ["FULL"],
+    rows: [
+      { in: { ON: "0", COVERED: "0" }, out: { FULL: "0" } },
+  { in: { ON: "1", COVERED: "0" }, out: { FULL: "0" } },
+  { in: { ON: "0", COVERED: "1" }, out: { FULL: "0" } },
+  { in: { ON: "1", COVERED: "1" }, out: { FULL: "1" } },
+    ],
+    hint: "FULL = ON AND COVERED \u00b7 Living Device.",
+    reward: "Full cover lights the Living Device",
+  },
+  {
+    id: "sf.nand4",
+    title: "NAND both",
+    kind: "commission",
+    domainId: "boolean_algebra",
+    skillIds: ["g1.bool.nand", "g1.bool.and_or"],
+    scaffold: "living",
+    requirePrediction: true,
+    desire: "NAND of both inputs drives Y on the Living Device.",
+    goal: "Law: Y = \u00ac(A \u2227 B) on Living Device.",
+    blueprint: {
+      prompt: "NAND: what universal still builds all, why bubble still pushes, and how DeMorgan still rewrites on Living Device?",
+      keyPhrases: ["y-out", "in-a", "in-b", "nand", "not-and", "universal", "both-high", "sheffer"],
+      minPhrases: 3,
+    },
+    blurb: "Law: NAND both \u2014 low only when both high on Living Device.",
+    relatedIds: ["sf.nor4", "sf.compl3", "sf.dmorg2", "sf.or-cover"],
+    seed: "nand4",
+    inputs: ["A", "B"],
+    outputs: ["Y"],
+    rows: [
+      { in: { A: "0", B: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0" }, out: { Y: "1" } },
+  { in: { A: "0", B: "1" }, out: { Y: "1" } },
+  { in: { A: "1", B: "1" }, out: { Y: "0" } },
+    ],
+    hint: "Y = NOT (A AND B) \u00b7 Living Device.",
+    reward: "NAND both lights the Living Device",
+  },
+  {
+    id: "sf.nor4",
+    title: "NOR either",
+    kind: "commission",
+    domainId: "boolean_algebra",
+    skillIds: ["g1.bool.nor", "g1.bool.and_or"],
+    scaffold: "living",
+    requirePrediction: true,
+    desire: "NOR of either input drives Y on the Living Device.",
+    goal: "Law: Y = \u00ac(A \u2228 B) on Living Device.",
+    blueprint: {
+      prompt: "NOR: what universal still duals, why bubble still rises, and how AND-OR still flips on Living Device?",
+      keyPhrases: ["y-out", "in-a", "in-b", "nor", "not-or", "universal", "both-low", "peirce"],
+      minPhrases: 3,
+    },
+    blurb: "Law: NOR either \u2014 high only when both low on Living Device.",
+    relatedIds: ["sf.nand4", "sf.compl3", "sf.dmorg2", "sf.annul2"],
+    seed: "nor4",
+    inputs: ["A", "B"],
+    outputs: ["Y"],
+    rows: [
+      { in: { A: "0", B: "0" }, out: { Y: "1" } },
+  { in: { A: "1", B: "0" }, out: { Y: "0" } },
+  { in: { A: "0", B: "1" }, out: { Y: "0" } },
+  { in: { A: "1", B: "1" }, out: { Y: "0" } },
+    ],
+    hint: "Y = NOT (A OR B) \u00b7 Living Device.",
+    reward: "NOR either lights the Living Device",
+  },
+  {
+    id: "sf.dist3",
+    title: "Distribute expand",
+    kind: "commission",
+    domainId: "boolean_algebra",
+    skillIds: ["g1.bool.dist", "g1.bool.expand"],
+    scaffold: "living",
+    requirePrediction: true,
+    desire: "Distributed AND-over-OR lights EXP on the Living Device.",
+    goal: "Law: EXP witnesses A \u2227 (B \u2228 C) on Living Device.",
+    blueprint: {
+      prompt: "Dist: what factor still reverses, why SOP still expands, and how area still trades on Living Device?",
+      keyPhrases: ["exp-out", "in-a", "in-b", "in-c", "distribute", "expand", "and-over-or", "factor"],
+      minPhrases: 3,
+    },
+    blurb: "Law: Distribute expand \u2014 AND distributes over OR on Living Device.",
+    relatedIds: ["sf.sop2", "sf.dist2", "sf.pos2", "sf.or-cover"],
+    seed: "dist3",
+    inputs: ["A", "B"],
+    outputs: ["EXP"],
+    rows: [
+      { in: { A: "0", B: "0" }, out: { EXP: "0" } },
+  { in: { A: "1", B: "0" }, out: { EXP: "0" } },
+  { in: { A: "0", B: "1" }, out: { EXP: "0" } },
+  { in: { A: "1", B: "1" }, out: { EXP: "1" } },
+    ],
+    hint: "EXP witnesses A AND (B OR C) \u00b7 Living Device.",
+    reward: "Distribute expand lights the Living Device",
+  },
+  {
+    id: "sf.compl3",
+    title: "Complement push",
+    kind: "commission",
+    domainId: "boolean_algebra",
+    skillIds: ["g1.bool.demorgan", "g1.bool.complement"],
+    scaffold: "living",
+    requirePrediction: true,
+    desire: "DeMorgan push through AND lights PUSH on the Living Device.",
+    goal: "Law: PUSH = \u00acA \u2228 \u00acB on Living Device.",
+    blueprint: {
+      prompt: "Compl: what dual OR still holds, why bubble still drops, and how NAND still implements on Living Device?",
+      keyPhrases: ["push-out", "in-a", "in-b", "demorgan", "complement", "push-not", "not-and", "or-join"],
+      minPhrases: 3,
+    },
+    blurb: "Law: Complement push \u2014 NOT through AND becomes OR on Living Device.",
+    relatedIds: ["sf.dmorg2", "sf.nand4", "sf.nor4", "sf.compl2"],
+    seed: "compl3",
+    inputs: ["A", "B"],
+    outputs: ["PUSH"],
+    rows: [
+      { in: { A: "0", B: "0" }, out: { PUSH: "1" } },
+  { in: { A: "1", B: "0" }, out: { PUSH: "1" } },
+  { in: { A: "0", B: "1" }, out: { PUSH: "1" } },
+  { in: { A: "1", B: "1" }, out: { PUSH: "0" } },
+    ],
+    hint: "PUSH = NOT A OR NOT B \u00b7 Living Device.",
+    reward: "Complement push lights the Living Device",
+  },
+  {
     id: "sf.sat2",
     title: "Overflow saturate clip",
     kind: "commission",
@@ -32970,14 +33202,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SAT"],
     rows: [
       { in: { OVF: "1", SIGN: "1" }, out: { SAT: "1" } },
-      { in: { OVF: "1", SIGN: "0" }, out: { SAT: "0" } },
-      { in: { OVF: "0", SIGN: "1" }, out: { SAT: "0" } },
-      { in: { OVF: "0", SIGN: "0" }, out: { SAT: "0" } },
+  { in: { OVF: "1", SIGN: "0" }, out: { SAT: "0" } },
+  { in: { OVF: "0", SIGN: "1" }, out: { SAT: "0" } },
+  { in: { OVF: "0", SIGN: "0" }, out: { SAT: "0" } },
     ],
     hint: "SAT = OVF AND SIGN · Living Device.",
     reward: "Saturate clip lights Living Device",
   },
-{
+  {
     id: "sf.cmp2",
     title: "Enabled greater-than",
     kind: "commission",
@@ -32999,14 +33231,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GT"],
     rows: [
       { in: { A_GT: "1", EN: "1" }, out: { GT: "1" } },
-      { in: { A_GT: "1", EN: "0" }, out: { GT: "0" } },
-      { in: { A_GT: "0", EN: "1" }, out: { GT: "0" } },
-      { in: { A_GT: "0", EN: "0" }, out: { GT: "0" } },
+  { in: { A_GT: "1", EN: "0" }, out: { GT: "0" } },
+  { in: { A_GT: "0", EN: "1" }, out: { GT: "0" } },
+  { in: { A_GT: "0", EN: "0" }, out: { GT: "0" } },
     ],
     hint: "GT = A_GT AND EN · Living Device.",
     reward: "Compare GT lights Living Device",
   },
-{
+  {
     id: "sf.eq2",
     title: "Bitwise equality",
     kind: "commission",
@@ -33028,14 +33260,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EQ"],
     rows: [
       { in: { A: "1", B: "1" }, out: { EQ: "1" } },
-      { in: { A: "1", B: "0" }, out: { EQ: "0" } },
-      { in: { A: "0", B: "1" }, out: { EQ: "0" } },
-      { in: { A: "0", B: "0" }, out: { EQ: "1" } },
+  { in: { A: "1", B: "0" }, out: { EQ: "0" } },
+  { in: { A: "0", B: "1" }, out: { EQ: "0" } },
+  { in: { A: "0", B: "0" }, out: { EQ: "1" } },
     ],
     hint: "EQ = A XNOR B · Living Device.",
     reward: "Equality lights Living Device",
   },
-{
+  {
     id: "sf.neq2",
     title: "Bitwise inequality",
     kind: "commission",
@@ -33057,14 +33289,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["NE"],
     rows: [
       { in: { A: "1", B: "1" }, out: { NE: "0" } },
-      { in: { A: "1", B: "0" }, out: { NE: "1" } },
-      { in: { A: "0", B: "1" }, out: { NE: "1" } },
-      { in: { A: "0", B: "0" }, out: { NE: "0" } },
+  { in: { A: "1", B: "0" }, out: { NE: "1" } },
+  { in: { A: "0", B: "1" }, out: { NE: "1" } },
+  { in: { A: "0", B: "0" }, out: { NE: "0" } },
     ],
     hint: "NE = A XOR B · Living Device.",
     reward: "Inequality lights Living Device",
   },
-{
+  {
     id: "sf.min2",
     title: "Min path select",
     kind: "commission",
@@ -33086,14 +33318,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MIN"],
     rows: [
       { in: { A_LT: "1", SEL: "1" }, out: { MIN: "1" } },
-      { in: { A_LT: "1", SEL: "0" }, out: { MIN: "0" } },
-      { in: { A_LT: "0", SEL: "1" }, out: { MIN: "0" } },
-      { in: { A_LT: "0", SEL: "0" }, out: { MIN: "0" } },
+  { in: { A_LT: "1", SEL: "0" }, out: { MIN: "0" } },
+  { in: { A_LT: "0", SEL: "1" }, out: { MIN: "0" } },
+  { in: { A_LT: "0", SEL: "0" }, out: { MIN: "0" } },
     ],
     hint: "MIN = A_LT AND SEL · Living Device.",
     reward: "Min select lights Living Device",
   },
-{
+  {
     id: "sf.max2",
     title: "Max path select",
     kind: "commission",
@@ -33115,14 +33347,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MAX"],
     rows: [
       { in: { A_GT: "1", SEL: "1" }, out: { MAX: "1" } },
-      { in: { A_GT: "1", SEL: "0" }, out: { MAX: "0" } },
-      { in: { A_GT: "0", SEL: "1" }, out: { MAX: "0" } },
-      { in: { A_GT: "0", SEL: "0" }, out: { MAX: "0" } },
+  { in: { A_GT: "1", SEL: "0" }, out: { MAX: "0" } },
+  { in: { A_GT: "0", SEL: "1" }, out: { MAX: "0" } },
+  { in: { A_GT: "0", SEL: "0" }, out: { MAX: "0" } },
     ],
     hint: "MAX = A_GT AND SEL · Living Device.",
     reward: "Max select lights Living Device",
   },
-{
+  {
     id: "sf.clz2",
     title: "Leading-zero count arm",
     kind: "commission",
@@ -33144,14 +33376,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CLZ"],
     rows: [
       { in: { MSB0: "1", EN: "1" }, out: { CLZ: "1" } },
-      { in: { MSB0: "1", EN: "0" }, out: { CLZ: "0" } },
-      { in: { MSB0: "0", EN: "1" }, out: { CLZ: "0" } },
-      { in: { MSB0: "0", EN: "0" }, out: { CLZ: "0" } },
+  { in: { MSB0: "1", EN: "0" }, out: { CLZ: "0" } },
+  { in: { MSB0: "0", EN: "1" }, out: { CLZ: "0" } },
+  { in: { MSB0: "0", EN: "0" }, out: { CLZ: "0" } },
     ],
     hint: "CLZ = MSB0 AND EN · Living Device.",
     reward: "CLZ arm lights Living Device",
   },
-{
+  {
     id: "sf.rev2",
     title: "Bit-reverse enable",
     kind: "commission",
@@ -33173,14 +33405,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["REV"],
     rows: [
       { in: { IN: "1", EN: "1" }, out: { REV: "1" } },
-      { in: { IN: "1", EN: "0" }, out: { REV: "0" } },
-      { in: { IN: "0", EN: "1" }, out: { REV: "0" } },
-      { in: { IN: "0", EN: "0" }, out: { REV: "0" } },
+  { in: { IN: "1", EN: "0" }, out: { REV: "0" } },
+  { in: { IN: "0", EN: "1" }, out: { REV: "0" } },
+  { in: { IN: "0", EN: "0" }, out: { REV: "0" } },
     ],
     hint: "REV = IN AND EN · Living Device.",
     reward: "Bit reverse lights Living Device",
   },
-{
+  {
     id: "sf.nm2",
     title: "High noise margin",
     kind: "commission",
@@ -33202,14 +33434,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["NMH"],
     rows: [
       { in: { VOH: "1", VIH: "1" }, out: { NMH: "1" } },
-      { in: { VOH: "1", VIH: "0" }, out: { NMH: "0" } },
-      { in: { VOH: "0", VIH: "1" }, out: { NMH: "0" } },
-      { in: { VOH: "0", VIH: "0" }, out: { NMH: "0" } },
+  { in: { VOH: "1", VIH: "0" }, out: { NMH: "0" } },
+  { in: { VOH: "0", VIH: "1" }, out: { NMH: "0" } },
+  { in: { VOH: "0", VIH: "0" }, out: { NMH: "0" } },
     ],
     hint: "NMH = VOH AND VIH · Living Device.",
     reward: "Noise margin lights Living Device",
   },
-{
+  {
     id: "sf.vil2",
     title: "VIL valid low",
     kind: "commission",
@@ -33231,14 +33463,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LOW"],
     rows: [
       { in: { VIN: "1", LIM: "1" }, out: { LOW: "1" } },
-      { in: { VIN: "1", LIM: "0" }, out: { LOW: "0" } },
-      { in: { VIN: "0", LIM: "1" }, out: { LOW: "0" } },
-      { in: { VIN: "0", LIM: "0" }, out: { LOW: "0" } },
+  { in: { VIN: "1", LIM: "0" }, out: { LOW: "0" } },
+  { in: { VIN: "0", LIM: "1" }, out: { LOW: "0" } },
+  { in: { VIN: "0", LIM: "0" }, out: { LOW: "0" } },
     ],
     hint: "LOW = VIN AND LIM · Living Device.",
     reward: "VIL valid low lights Living Device",
   },
-{
+  {
     id: "sf.vih2",
     title: "VIH valid high",
     kind: "commission",
@@ -33260,14 +33492,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIGH"],
     rows: [
       { in: { VIN: "1", LIM: "1" }, out: { HIGH: "1" } },
-      { in: { VIN: "1", LIM: "0" }, out: { HIGH: "0" } },
-      { in: { VIN: "0", LIM: "1" }, out: { HIGH: "0" } },
-      { in: { VIN: "0", LIM: "0" }, out: { HIGH: "0" } },
+  { in: { VIN: "1", LIM: "0" }, out: { HIGH: "0" } },
+  { in: { VIN: "0", LIM: "1" }, out: { HIGH: "0" } },
+  { in: { VIN: "0", LIM: "0" }, out: { HIGH: "0" } },
     ],
     hint: "HIGH = VIN AND LIM · Living Device.",
     reward: "VIH valid high lights Living Device",
   },
-{
+  {
     id: "sf.vol2",
     title: "VOL under load",
     kind: "commission",
@@ -33289,14 +33521,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VOL"],
     rows: [
       { in: { OUT: "1", LOAD: "1" }, out: { VOL: "1" } },
-      { in: { OUT: "1", LOAD: "0" }, out: { VOL: "0" } },
-      { in: { OUT: "0", LOAD: "1" }, out: { VOL: "0" } },
-      { in: { OUT: "0", LOAD: "0" }, out: { VOL: "0" } },
+  { in: { OUT: "1", LOAD: "0" }, out: { VOL: "0" } },
+  { in: { OUT: "0", LOAD: "1" }, out: { VOL: "0" } },
+  { in: { OUT: "0", LOAD: "0" }, out: { VOL: "0" } },
     ],
     hint: "VOL = OUT AND LOAD · Living Device.",
     reward: "VOL under load lights Living Device",
   },
-{
+  {
     id: "sf.voh2",
     title: "VOH under load",
     kind: "commission",
@@ -33318,14 +33550,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VOH"],
     rows: [
       { in: { OUT: "1", LOAD: "1" }, out: { VOH: "1" } },
-      { in: { OUT: "1", LOAD: "0" }, out: { VOH: "0" } },
-      { in: { OUT: "0", LOAD: "1" }, out: { VOH: "0" } },
-      { in: { OUT: "0", LOAD: "0" }, out: { VOH: "0" } },
+  { in: { OUT: "1", LOAD: "0" }, out: { VOH: "0" } },
+  { in: { OUT: "0", LOAD: "1" }, out: { VOH: "0" } },
+  { in: { OUT: "0", LOAD: "0" }, out: { VOH: "0" } },
     ],
     hint: "VOH = OUT AND LOAD · Living Device.",
     reward: "VOH under load lights Living Device",
   },
-{
+  {
     id: "sf.fan3",
     title: "Fanout load budget",
     kind: "commission",
@@ -33347,14 +33579,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { DRV: "1", N: "1" }, out: { OK: "1" } },
-      { in: { DRV: "1", N: "0" }, out: { OK: "0" } },
-      { in: { DRV: "0", N: "1" }, out: { OK: "0" } },
-      { in: { DRV: "0", N: "0" }, out: { OK: "0" } },
+  { in: { DRV: "1", N: "0" }, out: { OK: "0" } },
+  { in: { DRV: "0", N: "1" }, out: { OK: "0" } },
+  { in: { DRV: "0", N: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = DRV AND N · Living Device.",
     reward: "Fanout budget lights Living Device",
   },
-{
+  {
     id: "sf.tau2",
     title: "RC delay product",
     kind: "commission",
@@ -33376,14 +33608,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAU"],
     rows: [
       { in: { R: "1", C: "1" }, out: { TAU: "1" } },
-      { in: { R: "1", C: "0" }, out: { TAU: "0" } },
-      { in: { R: "0", C: "1" }, out: { TAU: "0" } },
-      { in: { R: "0", C: "0" }, out: { TAU: "0" } },
+  { in: { R: "1", C: "0" }, out: { TAU: "0" } },
+  { in: { R: "0", C: "1" }, out: { TAU: "0" } },
+  { in: { R: "0", C: "0" }, out: { TAU: "0" } },
     ],
     hint: "TAU = R AND C · Living Device.",
     reward: "RC delay tau lights Living Device",
   },
-{
+  {
     id: "sf.slew2",
     title: "Edge slew budget",
     kind: "commission",
@@ -33405,14 +33637,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { EDGE: "1", FAST: "1" }, out: { OK: "1" } },
-      { in: { EDGE: "1", FAST: "0" }, out: { OK: "0" } },
-      { in: { EDGE: "0", FAST: "1" }, out: { OK: "0" } },
-      { in: { EDGE: "0", FAST: "0" }, out: { OK: "0" } },
+  { in: { EDGE: "1", FAST: "0" }, out: { OK: "0" } },
+  { in: { EDGE: "0", FAST: "1" }, out: { OK: "0" } },
+  { in: { EDGE: "0", FAST: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = EDGE AND FAST · Living Device.",
     reward: "Slew rate OK lights Living Device",
   },
-{
+  {
     id: "sf.age3",
     title: "Oldest-ready issue pick",
     kind: "commission",
@@ -33434,14 +33666,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PICK"],
     rows: [
       { in: { OLD: "1", RDY: "1" }, out: { PICK: "1" } },
-      { in: { OLD: "1", RDY: "0" }, out: { PICK: "0" } },
-      { in: { OLD: "0", RDY: "1" }, out: { PICK: "0" } },
-      { in: { OLD: "0", RDY: "0" }, out: { PICK: "0" } },
+  { in: { OLD: "1", RDY: "0" }, out: { PICK: "0" } },
+  { in: { OLD: "0", RDY: "1" }, out: { PICK: "0" } },
+  { in: { OLD: "0", RDY: "0" }, out: { PICK: "0" } },
     ],
     hint: "PICK = OLD AND RDY · Living Device.",
     reward: "Age order pick lights Living Device",
   },
-{
+  {
     id: "sf.wake3",
     title: "Tag broadcast wake",
     kind: "commission",
@@ -33463,14 +33695,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WAKE"],
     rows: [
       { in: { TAG: "1", BROAD: "1" }, out: { WAKE: "1" } },
-      { in: { TAG: "1", BROAD: "0" }, out: { WAKE: "0" } },
-      { in: { TAG: "0", BROAD: "1" }, out: { WAKE: "0" } },
-      { in: { TAG: "0", BROAD: "0" }, out: { WAKE: "0" } },
+  { in: { TAG: "1", BROAD: "0" }, out: { WAKE: "0" } },
+  { in: { TAG: "0", BROAD: "1" }, out: { WAKE: "0" } },
+  { in: { TAG: "0", BROAD: "0" }, out: { WAKE: "0" } },
     ],
     hint: "WAKE = TAG AND BROAD · Living Device.",
     reward: "Wake broadcast lights Living Device",
   },
-{
+  {
     id: "sf.rob3",
     title: "ROB head exception",
     kind: "commission",
@@ -33492,14 +33724,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TRAP"],
     rows: [
       { in: { HEAD: "1", EXC: "1" }, out: { TRAP: "1" } },
-      { in: { HEAD: "1", EXC: "0" }, out: { TRAP: "0" } },
-      { in: { HEAD: "0", EXC: "1" }, out: { TRAP: "0" } },
-      { in: { HEAD: "0", EXC: "0" }, out: { TRAP: "0" } },
+  { in: { HEAD: "1", EXC: "0" }, out: { TRAP: "0" } },
+  { in: { HEAD: "0", EXC: "1" }, out: { TRAP: "0" } },
+  { in: { HEAD: "0", EXC: "0" }, out: { TRAP: "0" } },
     ],
     hint: "TRAP = HEAD AND EXC · Living Device.",
     reward: "ROB exception lights Living Device",
   },
-{
+  {
     id: "sf.iq3",
     title: "IQ oldest-ready select",
     kind: "commission",
@@ -33521,14 +33753,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SEL"],
     rows: [
       { in: { RDY: "1", OLD: "1" }, out: { SEL: "1" } },
-      { in: { RDY: "1", OLD: "0" }, out: { SEL: "0" } },
-      { in: { RDY: "0", OLD: "1" }, out: { SEL: "0" } },
-      { in: { RDY: "0", OLD: "0" }, out: { SEL: "0" } },
+  { in: { RDY: "1", OLD: "0" }, out: { SEL: "0" } },
+  { in: { RDY: "0", OLD: "1" }, out: { SEL: "0" } },
+  { in: { RDY: "0", OLD: "0" }, out: { SEL: "0" } },
     ],
     hint: "SEL = RDY AND OLD · Living Device.",
     reward: "IQ select lights Living Device",
   },
-{
+  {
     id: "sf.fwd3",
     title: "Matching result forward",
     kind: "commission",
@@ -33550,14 +33782,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FWD"],
     rows: [
       { in: { MATCH: "1", VALID: "1" }, out: { FWD: "1" } },
-      { in: { MATCH: "1", VALID: "0" }, out: { FWD: "0" } },
-      { in: { MATCH: "0", VALID: "1" }, out: { FWD: "0" } },
-      { in: { MATCH: "0", VALID: "0" }, out: { FWD: "0" } },
+  { in: { MATCH: "1", VALID: "0" }, out: { FWD: "0" } },
+  { in: { MATCH: "0", VALID: "1" }, out: { FWD: "0" } },
+  { in: { MATCH: "0", VALID: "0" }, out: { FWD: "0" } },
     ],
     hint: "FWD = MATCH AND VALID · Living Device.",
     reward: "Forward mux lights Living Device",
   },
-{
+  {
     id: "sf.stall3",
     title: "Load-use interlock",
     kind: "commission",
@@ -33579,14 +33811,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { LOAD: "1", USE: "1" }, out: { STALL: "1" } },
-      { in: { LOAD: "1", USE: "0" }, out: { STALL: "0" } },
-      { in: { LOAD: "0", USE: "1" }, out: { STALL: "0" } },
-      { in: { LOAD: "0", USE: "0" }, out: { STALL: "0" } },
+  { in: { LOAD: "1", USE: "0" }, out: { STALL: "0" } },
+  { in: { LOAD: "0", USE: "1" }, out: { STALL: "0" } },
+  { in: { LOAD: "0", USE: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = LOAD AND USE · Living Device.",
     reward: "Load-use stall lights Living Device",
   },
-{
+  {
     id: "sf.flush3",
     title: "Wrong-path branch flush",
     kind: "commission",
@@ -33608,14 +33840,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FLUSH"],
     rows: [
       { in: { TAKE: "1", WRONG: "1" }, out: { FLUSH: "1" } },
-      { in: { TAKE: "1", WRONG: "0" }, out: { FLUSH: "0" } },
-      { in: { TAKE: "0", WRONG: "1" }, out: { FLUSH: "0" } },
-      { in: { TAKE: "0", WRONG: "0" }, out: { FLUSH: "0" } },
+  { in: { TAKE: "1", WRONG: "0" }, out: { FLUSH: "0" } },
+  { in: { TAKE: "0", WRONG: "1" }, out: { FLUSH: "0" } },
+  { in: { TAKE: "0", WRONG: "0" }, out: { FLUSH: "0" } },
     ],
     hint: "FLUSH = TAKE AND WRONG · Living Device.",
     reward: "Branch flush lights Living Device",
   },
-{
+  {
     id: "sf.pred3",
     title: "History-bias predict",
     kind: "commission",
@@ -33637,14 +33869,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAKE"],
     rows: [
       { in: { HIST: "1", BIAS: "1" }, out: { TAKE: "1" } },
-      { in: { HIST: "1", BIAS: "0" }, out: { TAKE: "0" } },
-      { in: { HIST: "0", BIAS: "1" }, out: { TAKE: "0" } },
-      { in: { HIST: "0", BIAS: "0" }, out: { TAKE: "0" } },
+  { in: { HIST: "1", BIAS: "0" }, out: { TAKE: "0" } },
+  { in: { HIST: "0", BIAS: "1" }, out: { TAKE: "0" } },
+  { in: { HIST: "0", BIAS: "0" }, out: { TAKE: "0" } },
     ],
     hint: "TAKE = HIST AND BIAS · Living Device.",
     reward: "Branch predict lights Living Device",
   },
-{
+  {
     id: "sf.cred2",
     title: "Credit return release",
     kind: "commission",
@@ -33666,14 +33898,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { RET: "1", FREE: "1" }, out: { GO: "1" } },
-      { in: { RET: "1", FREE: "0" }, out: { GO: "0" } },
-      { in: { RET: "0", FREE: "1" }, out: { GO: "0" } },
-      { in: { RET: "0", FREE: "0" }, out: { GO: "0" } },
+  { in: { RET: "1", FREE: "0" }, out: { GO: "0" } },
+  { in: { RET: "0", FREE: "1" }, out: { GO: "0" } },
+  { in: { RET: "0", FREE: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = RET AND FREE · Living Device.",
     reward: "Credit return lights Living Device",
   },
-{
+  {
     id: "sf.vc2",
     title: "Virtual-channel class pick",
     kind: "commission",
@@ -33695,14 +33927,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VC"],
     rows: [
       { in: { CLS: "1", REQ: "1" }, out: { VC: "1" } },
-      { in: { CLS: "1", REQ: "0" }, out: { VC: "0" } },
-      { in: { CLS: "0", REQ: "1" }, out: { VC: "0" } },
-      { in: { CLS: "0", REQ: "0" }, out: { VC: "0" } },
+  { in: { CLS: "1", REQ: "0" }, out: { VC: "0" } },
+  { in: { CLS: "0", REQ: "1" }, out: { VC: "0" } },
+  { in: { CLS: "0", REQ: "0" }, out: { VC: "0" } },
     ],
     hint: "VC = CLS AND REQ · Living Device.",
     reward: "VC class pick lights Living Device",
   },
-{
+  {
     id: "sf.rtry2",
     title: "Nack-pending retry",
     kind: "commission",
@@ -33724,14 +33956,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RETRY"],
     rows: [
       { in: { NACK: "1", PEND: "1" }, out: { RETRY: "1" } },
-      { in: { NACK: "1", PEND: "0" }, out: { RETRY: "0" } },
-      { in: { NACK: "0", PEND: "1" }, out: { RETRY: "0" } },
-      { in: { NACK: "0", PEND: "0" }, out: { RETRY: "0" } },
+  { in: { NACK: "1", PEND: "0" }, out: { RETRY: "0" } },
+  { in: { NACK: "0", PEND: "1" }, out: { RETRY: "0" } },
+  { in: { NACK: "0", PEND: "0" }, out: { RETRY: "0" } },
     ],
     hint: "RETRY = NACK AND PEND · Living Device.",
     reward: "Nack retry lights Living Device",
   },
-{
+  {
     id: "sf.tmo2",
     title: "Transaction wait timeout",
     kind: "commission",
@@ -33753,14 +33985,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TMO"],
     rows: [
       { in: { WAIT: "1", EXP: "1" }, out: { TMO: "1" } },
-      { in: { WAIT: "1", EXP: "0" }, out: { TMO: "0" } },
-      { in: { WAIT: "0", EXP: "1" }, out: { TMO: "0" } },
-      { in: { WAIT: "0", EXP: "0" }, out: { TMO: "0" } },
+  { in: { WAIT: "1", EXP: "0" }, out: { TMO: "0" } },
+  { in: { WAIT: "0", EXP: "1" }, out: { TMO: "0" } },
+  { in: { WAIT: "0", EXP: "0" }, out: { TMO: "0" } },
     ],
     hint: "TMO = WAIT AND EXP · Living Device.",
     reward: "Txn timeout lights Living Device",
   },
-{
+  {
     id: "sf.bpres2",
     title: "Full-buffer backpressure",
     kind: "commission",
@@ -33782,14 +34014,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { FULL: "1", VALID: "1" }, out: { HOLD: "1" } },
-      { in: { FULL: "1", VALID: "0" }, out: { HOLD: "0" } },
-      { in: { FULL: "0", VALID: "1" }, out: { HOLD: "0" } },
-      { in: { FULL: "0", VALID: "0" }, out: { HOLD: "0" } },
+  { in: { FULL: "1", VALID: "0" }, out: { HOLD: "0" } },
+  { in: { FULL: "0", VALID: "1" }, out: { HOLD: "0" } },
+  { in: { FULL: "0", VALID: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = FULL AND VALID · Living Device.",
     reward: "Backpressure hold lights Living Device",
   },
-{
+  {
     id: "sf.adec2",
     title: "Address decode device hit",
     kind: "commission",
@@ -33811,14 +34043,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DEV"],
     rows: [
       { in: { HIT: "1", SEL: "1" }, out: { DEV: "1" } },
-      { in: { HIT: "1", SEL: "0" }, out: { DEV: "0" } },
-      { in: { HIT: "0", SEL: "1" }, out: { DEV: "0" } },
-      { in: { HIT: "0", SEL: "0" }, out: { DEV: "0" } },
+  { in: { HIT: "1", SEL: "0" }, out: { DEV: "0" } },
+  { in: { HIT: "0", SEL: "1" }, out: { DEV: "0" } },
+  { in: { HIT: "0", SEL: "0" }, out: { DEV: "0" } },
     ],
     hint: "DEV = HIT AND SEL · Living Device.",
     reward: "Addr decode lights Living Device",
   },
-{
+  {
     id: "sf.arb2",
     title: "Masked request grant",
     kind: "commission",
@@ -33840,14 +34072,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GNT"],
     rows: [
       { in: { REQA: "1", MASK: "1" }, out: { GNT: "1" } },
-      { in: { REQA: "1", MASK: "0" }, out: { GNT: "0" } },
-      { in: { REQA: "0", MASK: "1" }, out: { GNT: "0" } },
-      { in: { REQA: "0", MASK: "0" }, out: { GNT: "0" } },
+  { in: { REQA: "1", MASK: "0" }, out: { GNT: "0" } },
+  { in: { REQA: "0", MASK: "1" }, out: { GNT: "0" } },
+  { in: { REQA: "0", MASK: "0" }, out: { GNT: "0" } },
     ],
     hint: "GNT = REQA AND MASK · Living Device.",
     reward: "Masked arbiter lights Living Device",
   },
-{
+  {
     id: "sf.skid3",
     title: "Stalled valid skid capture",
     kind: "commission",
@@ -33869,14 +34101,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CAP"],
     rows: [
       { in: { IN_V: "1", STALL: "1" }, out: { CAP: "1" } },
-      { in: { IN_V: "1", STALL: "0" }, out: { CAP: "0" } },
-      { in: { IN_V: "0", STALL: "1" }, out: { CAP: "0" } },
-      { in: { IN_V: "0", STALL: "0" }, out: { CAP: "0" } },
+  { in: { IN_V: "1", STALL: "0" }, out: { CAP: "0" } },
+  { in: { IN_V: "0", STALL: "1" }, out: { CAP: "0" } },
+  { in: { IN_V: "0", STALL: "0" }, out: { CAP: "0" } },
     ],
     hint: "CAP = IN_V AND STALL · Living Device.",
     reward: "Skid capture lights Living Device",
   },
-{
+  {
     id: "sf.tag2",
     title: "Tag-valid cache hit",
     kind: "commission",
@@ -33898,14 +34130,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { TAG: "1", V: "1" }, out: { HIT: "1" } },
-      { in: { TAG: "1", V: "0" }, out: { HIT: "0" } },
-      { in: { TAG: "0", V: "1" }, out: { HIT: "0" } },
-      { in: { TAG: "0", V: "0" }, out: { HIT: "0" } },
+  { in: { TAG: "1", V: "0" }, out: { HIT: "0" } },
+  { in: { TAG: "0", V: "1" }, out: { HIT: "0" } },
+  { in: { TAG: "0", V: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = TAG AND V · Living Device.",
     reward: "Tag valid hit lights Living Device",
   },
-{
+  {
     id: "sf.way3",
     title: "Any-way hit OR",
     kind: "commission",
@@ -33927,14 +34159,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WAY"],
     rows: [
       { in: { HIT0: "1", HIT1: "0" }, out: { WAY: "1" } },
-      { in: { HIT0: "0", HIT1: "1" }, out: { WAY: "1" } },
-      { in: { HIT0: "1", HIT1: "1" }, out: { WAY: "1" } },
-      { in: { HIT0: "0", HIT1: "0" }, out: { WAY: "0" } },
+  { in: { HIT0: "0", HIT1: "1" }, out: { WAY: "1" } },
+  { in: { HIT0: "1", HIT1: "1" }, out: { WAY: "1" } },
+  { in: { HIT0: "0", HIT1: "0" }, out: { WAY: "0" } },
     ],
     hint: "WAY = HIT0 OR HIT1 · Living Device.",
     reward: "Way OR hit lights Living Device",
   },
-{
+  {
     id: "sf.set2",
     title: "Set-index enable",
     kind: "commission",
@@ -33956,14 +34188,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SET"],
     rows: [
       { in: { IDX: "1", EN: "1" }, out: { SET: "1" } },
-      { in: { IDX: "1", EN: "0" }, out: { SET: "0" } },
-      { in: { IDX: "0", EN: "1" }, out: { SET: "0" } },
-      { in: { IDX: "0", EN: "0" }, out: { SET: "0" } },
+  { in: { IDX: "1", EN: "0" }, out: { SET: "0" } },
+  { in: { IDX: "0", EN: "1" }, out: { SET: "0" } },
+  { in: { IDX: "0", EN: "0" }, out: { SET: "0" } },
     ],
     hint: "SET = IDX AND EN · Living Device.",
     reward: "Set index enable lights Living Device",
   },
-{
+  {
     id: "sf.lru2",
     title: "LRU unused victim",
     kind: "commission",
@@ -33985,14 +34217,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["VICT"],
     rows: [
       { in: { COLD: "1", PICK: "1" }, out: { VICT: "1" } },
-      { in: { COLD: "1", PICK: "0" }, out: { VICT: "0" } },
-      { in: { COLD: "0", PICK: "1" }, out: { VICT: "0" } },
-      { in: { COLD: "0", PICK: "0" }, out: { VICT: "0" } },
+  { in: { COLD: "1", PICK: "0" }, out: { VICT: "0" } },
+  { in: { COLD: "0", PICK: "1" }, out: { VICT: "0" } },
+  { in: { COLD: "0", PICK: "0" }, out: { VICT: "0" } },
     ],
     hint: "VICT = COLD AND PICK · Living Device.",
     reward: "LRU victim lights Living Device",
   },
-{
+  {
     id: "sf.mesi3",
     title: "MESI owner-write Modified",
     kind: "commission",
@@ -34014,14 +34246,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["M"],
     rows: [
       { in: { OWN: "1", WR: "1" }, out: { M: "1" } },
-      { in: { OWN: "1", WR: "0" }, out: { M: "0" } },
-      { in: { OWN: "0", WR: "1" }, out: { M: "0" } },
-      { in: { OWN: "0", WR: "0" }, out: { M: "0" } },
+  { in: { OWN: "1", WR: "0" }, out: { M: "0" } },
+  { in: { OWN: "0", WR: "1" }, out: { M: "0" } },
+  { in: { OWN: "0", WR: "0" }, out: { M: "0" } },
     ],
     hint: "M = OWN AND WR · Living Device.",
     reward: "MESI modified lights Living Device",
   },
-{
+  {
     id: "sf.inv3",
     title: "Snoop-hit invalidate",
     kind: "commission",
@@ -34043,14 +34275,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["INV"],
     rows: [
       { in: { SNOOP: "1", HIT: "1" }, out: { INV: "1" } },
-      { in: { SNOOP: "1", HIT: "0" }, out: { INV: "0" } },
-      { in: { SNOOP: "0", HIT: "1" }, out: { INV: "0" } },
-      { in: { SNOOP: "0", HIT: "0" }, out: { INV: "0" } },
+  { in: { SNOOP: "1", HIT: "0" }, out: { INV: "0" } },
+  { in: { SNOOP: "0", HIT: "1" }, out: { INV: "0" } },
+  { in: { SNOOP: "0", HIT: "0" }, out: { INV: "0" } },
     ],
     hint: "INV = SNOOP AND HIT · Living Device.",
     reward: "Snoop invalidate lights Living Device",
   },
-{
+  {
     id: "sf.wb2",
     title: "Dirty eviction writeback",
     kind: "commission",
@@ -34072,14 +34304,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WB"],
     rows: [
       { in: { DIRTY: "1", EVICT: "1" }, out: { WB: "1" } },
-      { in: { DIRTY: "1", EVICT: "0" }, out: { WB: "0" } },
-      { in: { DIRTY: "0", EVICT: "1" }, out: { WB: "0" } },
-      { in: { DIRTY: "0", EVICT: "0" }, out: { WB: "0" } },
+  { in: { DIRTY: "1", EVICT: "0" }, out: { WB: "0" } },
+  { in: { DIRTY: "0", EVICT: "1" }, out: { WB: "0" } },
+  { in: { DIRTY: "0", EVICT: "0" }, out: { WB: "0" } },
     ],
     hint: "WB = DIRTY AND EVICT · Living Device.",
     reward: "Dirty writeback lights Living Device",
   },
-{
+  {
     id: "sf.fill2",
     title: "Miss data fill",
     kind: "commission",
@@ -34101,14 +34333,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FILL"],
     rows: [
       { in: { MISS: "1", DATA: "1" }, out: { FILL: "1" } },
-      { in: { MISS: "1", DATA: "0" }, out: { FILL: "0" } },
-      { in: { MISS: "0", DATA: "1" }, out: { FILL: "0" } },
-      { in: { MISS: "0", DATA: "0" }, out: { FILL: "0" } },
+  { in: { MISS: "1", DATA: "0" }, out: { FILL: "0" } },
+  { in: { MISS: "0", DATA: "1" }, out: { FILL: "0" } },
+  { in: { MISS: "0", DATA: "0" }, out: { FILL: "0" } },
     ],
     hint: "FILL = MISS AND DATA · Living Device.",
     reward: "Miss fill lights Living Device",
   },
-{
+  {
     id: "sf.pc2",
     title: "PC increment enable",
     kind: "commission",
@@ -34130,14 +34362,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["NPC"],
     rows: [
       { in: { INC: "1", EN: "1" }, out: { NPC: "1" } },
-      { in: { INC: "1", EN: "0" }, out: { NPC: "0" } },
-      { in: { INC: "0", EN: "1" }, out: { NPC: "0" } },
-      { in: { INC: "0", EN: "0" }, out: { NPC: "0" } },
+  { in: { INC: "1", EN: "0" }, out: { NPC: "0" } },
+  { in: { INC: "0", EN: "1" }, out: { NPC: "0" } },
+  { in: { INC: "0", EN: "0" }, out: { NPC: "0" } },
     ],
     hint: "NPC = INC AND EN · Living Device.",
     reward: "PC next lights Living Device",
   },
-{
+  {
     id: "sf.imm2",
     title: "Immediate select mux",
     kind: "commission",
@@ -34159,14 +34391,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["IMM"],
     rows: [
       { in: { ISEL: "1", IR: "1" }, out: { IMM: "1" } },
-      { in: { ISEL: "1", IR: "0" }, out: { IMM: "0" } },
-      { in: { ISEL: "0", IR: "1" }, out: { IMM: "0" } },
-      { in: { ISEL: "0", IR: "0" }, out: { IMM: "0" } },
+  { in: { ISEL: "1", IR: "0" }, out: { IMM: "0" } },
+  { in: { ISEL: "0", IR: "1" }, out: { IMM: "0" } },
+  { in: { ISEL: "0", IR: "0" }, out: { IMM: "0" } },
     ],
     hint: "IMM = ISEL AND IR · Living Device.",
     reward: "Imm mux lights Living Device",
   },
-{
+  {
     id: "sf.alu3",
     title: "ALU op enable",
     kind: "commission",
@@ -34188,14 +34420,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ALU"],
     rows: [
       { in: { OP: "1", EN: "1" }, out: { ALU: "1" } },
-      { in: { OP: "1", EN: "0" }, out: { ALU: "0" } },
-      { in: { OP: "0", EN: "1" }, out: { ALU: "0" } },
-      { in: { OP: "0", EN: "0" }, out: { ALU: "0" } },
+  { in: { OP: "1", EN: "0" }, out: { ALU: "0" } },
+  { in: { OP: "0", EN: "1" }, out: { ALU: "0" } },
+  { in: { OP: "0", EN: "0" }, out: { ALU: "0" } },
     ],
     hint: "ALU = OP AND EN · Living Device.",
     reward: "ALU enable lights Living Device",
   },
-{
+  {
     id: "sf.beq2",
     title: "Branch-equal take",
     kind: "commission",
@@ -34217,14 +34449,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAKE"],
     rows: [
       { in: { EQ: "1", BR: "1" }, out: { TAKE: "1" } },
-      { in: { EQ: "1", BR: "0" }, out: { TAKE: "0" } },
-      { in: { EQ: "0", BR: "1" }, out: { TAKE: "0" } },
-      { in: { EQ: "0", BR: "0" }, out: { TAKE: "0" } },
+  { in: { EQ: "1", BR: "0" }, out: { TAKE: "0" } },
+  { in: { EQ: "0", BR: "1" }, out: { TAKE: "0" } },
+  { in: { EQ: "0", BR: "0" }, out: { TAKE: "0" } },
     ],
     hint: "TAKE = EQ AND BR · Living Device.",
     reward: "Branch equal take lights Living Device",
   },
-{
+  {
     id: "sf.lw2",
     title: "Load data writeback",
     kind: "commission",
@@ -34246,14 +34478,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WB"],
     rows: [
       { in: { LOAD: "1", DATA: "1" }, out: { WB: "1" } },
-      { in: { LOAD: "1", DATA: "0" }, out: { WB: "0" } },
-      { in: { LOAD: "0", DATA: "1" }, out: { WB: "0" } },
-      { in: { LOAD: "0", DATA: "0" }, out: { WB: "0" } },
+  { in: { LOAD: "1", DATA: "0" }, out: { WB: "0" } },
+  { in: { LOAD: "0", DATA: "1" }, out: { WB: "0" } },
+  { in: { LOAD: "0", DATA: "0" }, out: { WB: "0" } },
     ],
     hint: "WB = LOAD AND DATA · Living Device.",
     reward: "Load writeback lights Living Device",
   },
-{
+  {
     id: "sf.sw3",
     title: "Store byte-enable write",
     kind: "commission",
@@ -34275,14 +34507,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WE"],
     rows: [
       { in: { STORE: "1", BE: "1" }, out: { WE: "1" } },
-      { in: { STORE: "1", BE: "0" }, out: { WE: "0" } },
-      { in: { STORE: "0", BE: "1" }, out: { WE: "0" } },
-      { in: { STORE: "0", BE: "0" }, out: { WE: "0" } },
+  { in: { STORE: "1", BE: "0" }, out: { WE: "0" } },
+  { in: { STORE: "0", BE: "1" }, out: { WE: "0" } },
+  { in: { STORE: "0", BE: "0" }, out: { WE: "0" } },
     ],
     hint: "WE = STORE AND BE · Living Device.",
     reward: "Store byte-enable lights Living Device",
   },
-{
+  {
     id: "sf.csr2",
     title: "CSR read enable",
     kind: "commission",
@@ -34304,14 +34536,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RDATA"],
     rows: [
       { in: { CSR: "1", REN: "1" }, out: { RDATA: "1" } },
-      { in: { CSR: "1", REN: "0" }, out: { RDATA: "0" } },
-      { in: { CSR: "0", REN: "1" }, out: { RDATA: "0" } },
-      { in: { CSR: "0", REN: "0" }, out: { RDATA: "0" } },
+  { in: { CSR: "1", REN: "0" }, out: { RDATA: "0" } },
+  { in: { CSR: "0", REN: "1" }, out: { RDATA: "0" } },
+  { in: { CSR: "0", REN: "0" }, out: { RDATA: "0" } },
     ],
     hint: "RDATA = CSR AND REN · Living Device.",
     reward: "CSR read lights Living Device",
   },
-{
+  {
     id: "sf.trap2",
     title: "Exception trap gate",
     kind: "commission",
@@ -34333,14 +34565,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TRAP"],
     rows: [
       { in: { EXC: "1", IE: "1" }, out: { TRAP: "1" } },
-      { in: { EXC: "1", IE: "0" }, out: { TRAP: "0" } },
-      { in: { EXC: "0", IE: "1" }, out: { TRAP: "0" } },
-      { in: { EXC: "0", IE: "0" }, out: { TRAP: "0" } },
+  { in: { EXC: "1", IE: "0" }, out: { TRAP: "0" } },
+  { in: { EXC: "0", IE: "1" }, out: { TRAP: "0" } },
+  { in: { EXC: "0", IE: "0" }, out: { TRAP: "0" } },
     ],
     hint: "TRAP = EXC AND IE · Living Device.",
     reward: "Trap gate lights Living Device",
   },
-{
+  {
     id: "sf.ras2",
     title: "RAS return pop",
     kind: "commission",
@@ -34362,14 +34594,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["POP"],
     rows: [
       { in: { RET: "1", DEPTH: "1" }, out: { POP: "1" } },
-      { in: { RET: "1", DEPTH: "0" }, out: { POP: "0" } },
-      { in: { RET: "0", DEPTH: "1" }, out: { POP: "0" } },
-      { in: { RET: "0", DEPTH: "0" }, out: { POP: "0" } },
+  { in: { RET: "1", DEPTH: "0" }, out: { POP: "0" } },
+  { in: { RET: "0", DEPTH: "1" }, out: { POP: "0" } },
+  { in: { RET: "0", DEPTH: "0" }, out: { POP: "0" } },
     ],
     hint: "POP = RET AND DEPTH · Living Device.",
     reward: "RAS return pop lights Living Device",
   },
-{
+  {
     id: "sf.btb3",
     title: "BTB hit-predict target",
     kind: "commission",
@@ -34391,14 +34623,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TGT"],
     rows: [
       { in: { HIT: "1", PRED: "1" }, out: { TGT: "1" } },
-      { in: { HIT: "1", PRED: "0" }, out: { TGT: "0" } },
-      { in: { HIT: "0", PRED: "1" }, out: { TGT: "0" } },
-      { in: { HIT: "0", PRED: "0" }, out: { TGT: "0" } },
+  { in: { HIT: "1", PRED: "0" }, out: { TGT: "0" } },
+  { in: { HIT: "0", PRED: "1" }, out: { TGT: "0" } },
+  { in: { HIT: "0", PRED: "0" }, out: { TGT: "0" } },
     ],
     hint: "TGT = HIT AND PRED · Living Device.",
     reward: "BTB target lights Living Device",
   },
-{
+  {
     id: "sf.ren3",
     title: "Rename allocate map",
     kind: "commission",
@@ -34420,14 +34652,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PHYS"],
     rows: [
       { in: { ARCH: "1", ALLOC: "1" }, out: { PHYS: "1" } },
-      { in: { ARCH: "1", ALLOC: "0" }, out: { PHYS: "0" } },
-      { in: { ARCH: "0", ALLOC: "1" }, out: { PHYS: "0" } },
-      { in: { ARCH: "0", ALLOC: "0" }, out: { PHYS: "0" } },
+  { in: { ARCH: "1", ALLOC: "0" }, out: { PHYS: "0" } },
+  { in: { ARCH: "0", ALLOC: "1" }, out: { PHYS: "0" } },
+  { in: { ARCH: "0", ALLOC: "0" }, out: { PHYS: "0" } },
     ],
     hint: "PHYS = ARCH AND ALLOC · Living Device.",
     reward: "Rename map lights Living Device",
   },
-{
+  {
     id: "sf.free3",
     title: "Freelist retire release",
     kind: "commission",
@@ -34449,14 +34681,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FREE"],
     rows: [
       { in: { RETIRE: "1", OLD: "1" }, out: { FREE: "1" } },
-      { in: { RETIRE: "1", OLD: "0" }, out: { FREE: "0" } },
-      { in: { RETIRE: "0", OLD: "1" }, out: { FREE: "0" } },
-      { in: { RETIRE: "0", OLD: "0" }, out: { FREE: "0" } },
+  { in: { RETIRE: "1", OLD: "0" }, out: { FREE: "0" } },
+  { in: { RETIRE: "0", OLD: "1" }, out: { FREE: "0" } },
+  { in: { RETIRE: "0", OLD: "0" }, out: { FREE: "0" } },
     ],
     hint: "FREE = RETIRE AND OLD · Living Device.",
     reward: "Freelist release lights Living Device",
   },
-{
+  {
     id: "sf.iss3",
     title: "Ready port issue",
     kind: "commission",
@@ -34478,14 +34710,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ISS"],
     rows: [
       { in: { RDY: "1", PORT: "1" }, out: { ISS: "1" } },
-      { in: { RDY: "1", PORT: "0" }, out: { ISS: "0" } },
-      { in: { RDY: "0", PORT: "1" }, out: { ISS: "0" } },
-      { in: { RDY: "0", PORT: "0" }, out: { ISS: "0" } },
+  { in: { RDY: "1", PORT: "0" }, out: { ISS: "0" } },
+  { in: { RDY: "0", PORT: "1" }, out: { ISS: "0" } },
+  { in: { RDY: "0", PORT: "0" }, out: { ISS: "0" } },
     ],
     hint: "ISS = RDY AND PORT · Living Device.",
     reward: "Issue port lights Living Device",
   },
-{
+  {
     id: "sf.kill3",
     title: "Mispredict kill younger",
     kind: "commission",
@@ -34507,14 +34739,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["KILL"],
     rows: [
       { in: { MISP: "1", YOUNG: "1" }, out: { KILL: "1" } },
-      { in: { MISP: "1", YOUNG: "0" }, out: { KILL: "0" } },
-      { in: { MISP: "0", YOUNG: "1" }, out: { KILL: "0" } },
-      { in: { MISP: "0", YOUNG: "0" }, out: { KILL: "0" } },
+  { in: { MISP: "1", YOUNG: "0" }, out: { KILL: "0" } },
+  { in: { MISP: "0", YOUNG: "1" }, out: { KILL: "0" } },
+  { in: { MISP: "0", YOUNG: "0" }, out: { KILL: "0" } },
     ],
     hint: "KILL = MISP AND YOUNG · Living Device.",
     reward: "Kill younger lights Living Device",
   },
-{
+  {
     id: "sf.cmmt3",
     title: "ROB head commit",
     kind: "commission",
@@ -34536,14 +34768,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CMT"],
     rows: [
       { in: { HEAD: "1", DONE: "1" }, out: { CMT: "1" } },
-      { in: { HEAD: "1", DONE: "0" }, out: { CMT: "0" } },
-      { in: { HEAD: "0", DONE: "1" }, out: { CMT: "0" } },
-      { in: { HEAD: "0", DONE: "0" }, out: { CMT: "0" } },
+  { in: { HEAD: "1", DONE: "0" }, out: { CMT: "0" } },
+  { in: { HEAD: "0", DONE: "1" }, out: { CMT: "0" } },
+  { in: { HEAD: "0", DONE: "0" }, out: { CMT: "0" } },
     ],
     hint: "CMT = HEAD AND DONE · Living Device.",
     reward: "ROB commit lights Living Device",
   },
-{
+  {
     id: "sf.sqsh3",
     title: "Trap squash tail",
     kind: "commission",
@@ -34565,14 +34797,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SQSH"],
     rows: [
       { in: { TRAP: "1", TAIL: "1" }, out: { SQSH: "1" } },
-      { in: { TRAP: "1", TAIL: "0" }, out: { SQSH: "0" } },
-      { in: { TRAP: "0", TAIL: "1" }, out: { SQSH: "0" } },
-      { in: { TRAP: "0", TAIL: "0" }, out: { SQSH: "0" } },
+  { in: { TRAP: "1", TAIL: "0" }, out: { SQSH: "0" } },
+  { in: { TRAP: "0", TAIL: "1" }, out: { SQSH: "0" } },
+  { in: { TRAP: "0", TAIL: "0" }, out: { SQSH: "0" } },
     ],
     hint: "SQSH = TRAP AND TAIL · Living Device.",
     reward: "Squash tail lights Living Device",
   },
-{
+  {
     id: "sf.flit3",
     title: "Head-or-body flit packet",
     kind: "commission",
@@ -34594,14 +34826,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PKT"],
     rows: [
       { in: { HEAD: "1", BODY: "0" }, out: { PKT: "1" } },
-      { in: { HEAD: "0", BODY: "1" }, out: { PKT: "1" } },
-      { in: { HEAD: "1", BODY: "1" }, out: { PKT: "1" } },
-      { in: { HEAD: "0", BODY: "0" }, out: { PKT: "0" } },
+  { in: { HEAD: "0", BODY: "1" }, out: { PKT: "1" } },
+  { in: { HEAD: "1", BODY: "1" }, out: { PKT: "1" } },
+  { in: { HEAD: "0", BODY: "0" }, out: { PKT: "0" } },
     ],
     hint: "PKT = HEAD OR BODY · Living Device.",
     reward: "Flit packet lights Living Device",
   },
-{
+  {
     id: "sf.qos3",
     title: "High-class QoS pass",
     kind: "commission",
@@ -34623,14 +34855,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PASS"],
     rows: [
       { in: { HI: "1", RDY: "1" }, out: { PASS: "1" } },
-      { in: { HI: "1", RDY: "0" }, out: { PASS: "0" } },
-      { in: { HI: "0", RDY: "1" }, out: { PASS: "0" } },
-      { in: { HI: "0", RDY: "0" }, out: { PASS: "0" } },
+  { in: { HI: "1", RDY: "0" }, out: { PASS: "0" } },
+  { in: { HI: "0", RDY: "1" }, out: { PASS: "0" } },
+  { in: { HI: "0", RDY: "0" }, out: { PASS: "0" } },
     ],
     hint: "PASS = HI AND RDY · Living Device.",
     reward: "QoS pass lights Living Device",
   },
-{
+  {
     id: "sf.token3",
     title: "Token holder grant",
     kind: "commission",
@@ -34652,14 +34884,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GNT"],
     rows: [
       { in: { HOLD: "1", REQ: "1" }, out: { GNT: "1" } },
-      { in: { HOLD: "1", REQ: "0" }, out: { GNT: "0" } },
-      { in: { HOLD: "0", REQ: "1" }, out: { GNT: "0" } },
-      { in: { HOLD: "0", REQ: "0" }, out: { GNT: "0" } },
+  { in: { HOLD: "1", REQ: "0" }, out: { GNT: "0" } },
+  { in: { HOLD: "0", REQ: "1" }, out: { GNT: "0" } },
+  { in: { HOLD: "0", REQ: "0" }, out: { GNT: "0" } },
     ],
     hint: "GNT = HOLD AND REQ · Living Device.",
     reward: "Token grant lights Living Device",
   },
-{
+  {
     id: "sf.route3",
     title: "Valid dest port route",
     kind: "commission",
@@ -34681,14 +34913,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PORT"],
     rows: [
       { in: { DEST: "1", VALID: "1" }, out: { PORT: "1" } },
-      { in: { DEST: "1", VALID: "0" }, out: { PORT: "0" } },
-      { in: { DEST: "0", VALID: "1" }, out: { PORT: "0" } },
-      { in: { DEST: "0", VALID: "0" }, out: { PORT: "0" } },
+  { in: { DEST: "1", VALID: "0" }, out: { PORT: "0" } },
+  { in: { DEST: "0", VALID: "1" }, out: { PORT: "0" } },
+  { in: { DEST: "0", VALID: "0" }, out: { PORT: "0" } },
     ],
     hint: "PORT = DEST AND VALID · Living Device.",
     reward: "Route port lights Living Device",
   },
-{
+  {
     id: "sf.hop3",
     title: "Over-max hop drop",
     kind: "commission",
@@ -34710,14 +34942,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DROP"],
     rows: [
       { in: { OVER: "1", VALID: "1" }, out: { DROP: "1" } },
-      { in: { OVER: "1", VALID: "0" }, out: { DROP: "0" } },
-      { in: { OVER: "0", VALID: "1" }, out: { DROP: "0" } },
-      { in: { OVER: "0", VALID: "0" }, out: { DROP: "0" } },
+  { in: { OVER: "1", VALID: "0" }, out: { DROP: "0" } },
+  { in: { OVER: "0", VALID: "1" }, out: { DROP: "0" } },
+  { in: { OVER: "0", VALID: "0" }, out: { DROP: "0" } },
     ],
     hint: "DROP = OVER AND VALID · Living Device.",
     reward: "Hop drop lights Living Device",
   },
-{
+  {
     id: "sf.turn3",
     title: "Allowed turn pair",
     kind: "commission",
@@ -34739,14 +34971,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { IN: "1", OUT: "1" }, out: { OK: "1" } },
-      { in: { IN: "1", OUT: "0" }, out: { OK: "0" } },
-      { in: { IN: "0", OUT: "1" }, out: { OK: "0" } },
-      { in: { IN: "0", OUT: "0" }, out: { OK: "0" } },
+  { in: { IN: "1", OUT: "0" }, out: { OK: "0" } },
+  { in: { IN: "0", OUT: "1" }, out: { OK: "0" } },
+  { in: { IN: "0", OUT: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = IN AND OUT · Living Device.",
     reward: "Turn allow lights Living Device",
   },
-{
+  {
     id: "sf.nack3",
     title: "Full-buffer request nack",
     kind: "commission",
@@ -34768,14 +35000,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["NACK"],
     rows: [
       { in: { FULL: "1", REQ: "1" }, out: { NACK: "1" } },
-      { in: { FULL: "1", REQ: "0" }, out: { NACK: "0" } },
-      { in: { FULL: "0", REQ: "1" }, out: { NACK: "0" } },
-      { in: { FULL: "0", REQ: "0" }, out: { NACK: "0" } },
+  { in: { FULL: "1", REQ: "0" }, out: { NACK: "0" } },
+  { in: { FULL: "0", REQ: "1" }, out: { NACK: "0" } },
+  { in: { FULL: "0", REQ: "0" }, out: { NACK: "0" } },
     ],
     hint: "NACK = FULL AND REQ · Living Device.",
     reward: "Full nack lights Living Device",
   },
-{
+  {
     id: "sf.ack3",
     title: "Matching last-beat ack",
     kind: "commission",
@@ -34797,14 +35029,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ACK"],
     rows: [
       { in: { MATCH: "1", LAST: "1" }, out: { ACK: "1" } },
-      { in: { MATCH: "1", LAST: "0" }, out: { ACK: "0" } },
-      { in: { MATCH: "0", LAST: "1" }, out: { ACK: "0" } },
-      { in: { MATCH: "0", LAST: "0" }, out: { ACK: "0" } },
+  { in: { MATCH: "1", LAST: "0" }, out: { ACK: "0" } },
+  { in: { MATCH: "0", LAST: "1" }, out: { ACK: "0" } },
+  { in: { MATCH: "0", LAST: "0" }, out: { ACK: "0" } },
     ],
     hint: "ACK = MATCH AND LAST · Living Device.",
     reward: "Match ack lights Living Device",
   },
-{
+  {
     id: "sf.hold2",
     title: "Hold-time data window",
     kind: "commission",
@@ -34826,14 +35058,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HOLD"],
     rows: [
       { in: { D: "1", CLK: "1" }, out: { HOLD: "1" } },
-      { in: { D: "1", CLK: "0" }, out: { HOLD: "0" } },
-      { in: { D: "0", CLK: "1" }, out: { HOLD: "0" } },
-      { in: { D: "0", CLK: "0" }, out: { HOLD: "0" } },
+  { in: { D: "1", CLK: "0" }, out: { HOLD: "0" } },
+  { in: { D: "0", CLK: "1" }, out: { HOLD: "0" } },
+  { in: { D: "0", CLK: "0" }, out: { HOLD: "0" } },
     ],
     hint: "HOLD = D AND CLK · Living Device.",
     reward: "Hold window lights Living Device",
   },
-{
+  {
     id: "sf.setup2",
     title: "Setup-time data window",
     kind: "commission",
@@ -34855,14 +35087,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SETUP"],
     rows: [
       { in: { D: "1", CLK: "1" }, out: { SETUP: "1" } },
-      { in: { D: "1", CLK: "0" }, out: { SETUP: "0" } },
-      { in: { D: "0", CLK: "1" }, out: { SETUP: "0" } },
-      { in: { D: "0", CLK: "0" }, out: { SETUP: "0" } },
+  { in: { D: "1", CLK: "0" }, out: { SETUP: "0" } },
+  { in: { D: "0", CLK: "1" }, out: { SETUP: "0" } },
+  { in: { D: "0", CLK: "0" }, out: { SETUP: "0" } },
     ],
     hint: "SETUP = D AND CLK · Living Device.",
     reward: "Setup window lights Living Device",
   },
-{
+  {
     id: "sf.jitter2",
     title: "Clock edge jitter",
     kind: "commission",
@@ -34884,14 +35116,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["JIT"],
     rows: [
       { in: { EDGE: "1", UNC: "1" }, out: { JIT: "1" } },
-      { in: { EDGE: "1", UNC: "0" }, out: { JIT: "0" } },
-      { in: { EDGE: "0", UNC: "1" }, out: { JIT: "0" } },
-      { in: { EDGE: "0", UNC: "0" }, out: { JIT: "0" } },
+  { in: { EDGE: "1", UNC: "0" }, out: { JIT: "0" } },
+  { in: { EDGE: "0", UNC: "1" }, out: { JIT: "0" } },
+  { in: { EDGE: "0", UNC: "0" }, out: { JIT: "0" } },
     ],
     hint: "JIT = EDGE AND UNC · Living Device.",
     reward: "Clock jitter lights Living Device",
   },
-{
+  {
     id: "sf.cdc2",
     title: "Clock-domain crossing",
     kind: "commission",
@@ -34913,14 +35145,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["XING"],
     rows: [
       { in: { SRC: "1", DST: "1" }, out: { XING: "1" } },
-      { in: { SRC: "1", DST: "0" }, out: { XING: "0" } },
-      { in: { SRC: "0", DST: "1" }, out: { XING: "0" } },
-      { in: { SRC: "0", DST: "0" }, out: { XING: "0" } },
+  { in: { SRC: "1", DST: "0" }, out: { XING: "0" } },
+  { in: { SRC: "0", DST: "1" }, out: { XING: "0" } },
+  { in: { SRC: "0", DST: "0" }, out: { XING: "0" } },
     ],
     hint: "XING = SRC AND DST · Living Device.",
     reward: "CDC crossing lights Living Device",
   },
-{
+  {
     id: "sf.meta2",
     title: "Async clock metastability",
     kind: "commission",
@@ -34942,14 +35174,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["META"],
     rows: [
       { in: { ASYNC: "1", CLK: "1" }, out: { META: "1" } },
-      { in: { ASYNC: "1", CLK: "0" }, out: { META: "0" } },
-      { in: { ASYNC: "0", CLK: "1" }, out: { META: "0" } },
-      { in: { ASYNC: "0", CLK: "0" }, out: { META: "0" } },
+  { in: { ASYNC: "1", CLK: "0" }, out: { META: "0" } },
+  { in: { ASYNC: "0", CLK: "1" }, out: { META: "0" } },
+  { in: { ASYNC: "0", CLK: "0" }, out: { META: "0" } },
     ],
     hint: "META = ASYNC AND CLK · Living Device.",
     reward: "Metastability risk lights Living Device",
   },
-{
+  {
     id: "sf.async2",
     title: "Enabled async reset clear",
     kind: "commission",
@@ -34971,14 +35203,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CLR"],
     rows: [
       { in: { RST: "1", EN: "1" }, out: { CLR: "1" } },
-      { in: { RST: "1", EN: "0" }, out: { CLR: "0" } },
-      { in: { RST: "0", EN: "1" }, out: { CLR: "0" } },
-      { in: { RST: "0", EN: "0" }, out: { CLR: "0" } },
+  { in: { RST: "1", EN: "0" }, out: { CLR: "0" } },
+  { in: { RST: "0", EN: "1" }, out: { CLR: "0" } },
+  { in: { RST: "0", EN: "0" }, out: { CLR: "0" } },
     ],
     hint: "CLR = RST AND EN · Living Device.",
     reward: "Async clear lights Living Device",
   },
-{
+  {
     id: "sf.pulse2",
     title: "Wide pulse stretch",
     kind: "commission",
@@ -35000,14 +35232,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PULSE"],
     rows: [
       { in: { IN: "1", WIDE: "1" }, out: { PULSE: "1" } },
-      { in: { IN: "1", WIDE: "0" }, out: { PULSE: "0" } },
-      { in: { IN: "0", WIDE: "1" }, out: { PULSE: "0" } },
-      { in: { IN: "0", WIDE: "0" }, out: { PULSE: "0" } },
+  { in: { IN: "1", WIDE: "0" }, out: { PULSE: "0" } },
+  { in: { IN: "0", WIDE: "1" }, out: { PULSE: "0" } },
+  { in: { IN: "0", WIDE: "0" }, out: { PULSE: "0" } },
     ],
     hint: "PULSE = IN AND WIDE · Living Device.",
     reward: "Pulse stretch lights Living Device",
   },
-{
+  {
     id: "sf.edge2",
     title: "Prior-low rise detect",
     kind: "commission",
@@ -35029,14 +35261,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["RISE"],
     rows: [
       { in: { WAS0: "1", NOW1: "1" }, out: { RISE: "1" } },
-      { in: { WAS0: "1", NOW1: "0" }, out: { RISE: "0" } },
-      { in: { WAS0: "0", NOW1: "1" }, out: { RISE: "0" } },
-      { in: { WAS0: "0", NOW1: "0" }, out: { RISE: "0" } },
+  { in: { WAS0: "1", NOW1: "0" }, out: { RISE: "0" } },
+  { in: { WAS0: "0", NOW1: "1" }, out: { RISE: "0" } },
+  { in: { WAS0: "0", NOW1: "0" }, out: { RISE: "0" } },
     ],
     hint: "RISE = WAS0 AND NOW1 · Living Device.",
     reward: "Rise detect lights Living Device",
   },
-{
+  {
     id: "sf.mshr3",
     title: "MSHR miss allocate",
     kind: "commission",
@@ -35058,14 +35290,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ALLOC"],
     rows: [
       { in: { MISS: "1", FREE: "1" }, out: { ALLOC: "1" } },
-      { in: { MISS: "1", FREE: "0" }, out: { ALLOC: "0" } },
-      { in: { MISS: "0", FREE: "1" }, out: { ALLOC: "0" } },
-      { in: { MISS: "0", FREE: "0" }, out: { ALLOC: "0" } },
+  { in: { MISS: "1", FREE: "0" }, out: { ALLOC: "0" } },
+  { in: { MISS: "0", FREE: "1" }, out: { ALLOC: "0" } },
+  { in: { MISS: "0", FREE: "0" }, out: { ALLOC: "0" } },
     ],
     hint: "ALLOC = MISS AND FREE · Living Device.",
     reward: "MSHR allocate lights Living Device",
   },
-{
+  {
     id: "sf.tlb3",
     title: "TLB VPN valid hit",
     kind: "commission",
@@ -35087,14 +35319,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { VPN: "1", V: "1" }, out: { HIT: "1" } },
-      { in: { VPN: "1", V: "0" }, out: { HIT: "0" } },
-      { in: { VPN: "0", V: "1" }, out: { HIT: "0" } },
-      { in: { VPN: "0", V: "0" }, out: { HIT: "0" } },
+  { in: { VPN: "1", V: "0" }, out: { HIT: "0" } },
+  { in: { VPN: "0", V: "1" }, out: { HIT: "0" } },
+  { in: { VPN: "0", V: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = VPN AND V · Living Device.",
     reward: "TLB hit lights Living Device",
   },
-{
+  {
     id: "sf.pref3",
     title: "Confident stride prefetch",
     kind: "commission",
@@ -35116,14 +35348,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["PREF"],
     rows: [
       { in: { STRIDE: "1", CONF: "1" }, out: { PREF: "1" } },
-      { in: { STRIDE: "1", CONF: "0" }, out: { PREF: "0" } },
-      { in: { STRIDE: "0", CONF: "1" }, out: { PREF: "0" } },
-      { in: { STRIDE: "0", CONF: "0" }, out: { PREF: "0" } },
+  { in: { STRIDE: "1", CONF: "0" }, out: { PREF: "0" } },
+  { in: { STRIDE: "0", CONF: "1" }, out: { PREF: "0" } },
+  { in: { STRIDE: "0", CONF: "0" }, out: { PREF: "0" } },
     ],
     hint: "PREF = STRIDE AND CONF · Living Device.",
     reward: "Prefetch issue lights Living Device",
   },
-{
+  {
     id: "sf.snoop3",
     title: "Bus probe tag hit",
     kind: "commission",
@@ -35145,14 +35377,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { BUS: "1", TAG: "1" }, out: { HIT: "1" } },
-      { in: { BUS: "1", TAG: "0" }, out: { HIT: "0" } },
-      { in: { BUS: "0", TAG: "1" }, out: { HIT: "0" } },
-      { in: { BUS: "0", TAG: "0" }, out: { HIT: "0" } },
+  { in: { BUS: "1", TAG: "0" }, out: { HIT: "0" } },
+  { in: { BUS: "0", TAG: "1" }, out: { HIT: "0" } },
+  { in: { BUS: "0", TAG: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = BUS AND TAG · Living Device.",
     reward: "Snoop tag hit lights Living Device",
   },
-{
+  {
     id: "sf.dirty2",
     title: "Write-hit dirty set",
     kind: "commission",
@@ -35174,14 +35406,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DIRTY"],
     rows: [
       { in: { WR: "1", HIT: "1" }, out: { DIRTY: "1" } },
-      { in: { WR: "1", HIT: "0" }, out: { DIRTY: "0" } },
-      { in: { WR: "0", HIT: "1" }, out: { DIRTY: "0" } },
-      { in: { WR: "0", HIT: "0" }, out: { DIRTY: "0" } },
+  { in: { WR: "1", HIT: "0" }, out: { DIRTY: "0" } },
+  { in: { WR: "0", HIT: "1" }, out: { DIRTY: "0" } },
+  { in: { WR: "0", HIT: "0" }, out: { DIRTY: "0" } },
     ],
     hint: "DIRTY = WR AND HIT · Living Device.",
     reward: "Dirty set lights Living Device",
   },
-{
+  {
     id: "sf.victim2",
     title: "Full-set victim evict",
     kind: "commission",
@@ -35203,14 +35435,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EVICT"],
     rows: [
       { in: { NEED: "1", FULL: "1" }, out: { EVICT: "1" } },
-      { in: { NEED: "1", FULL: "0" }, out: { EVICT: "0" } },
-      { in: { NEED: "0", FULL: "1" }, out: { EVICT: "0" } },
-      { in: { NEED: "0", FULL: "0" }, out: { EVICT: "0" } },
+  { in: { NEED: "1", FULL: "0" }, out: { EVICT: "0" } },
+  { in: { NEED: "0", FULL: "1" }, out: { EVICT: "0" } },
+  { in: { NEED: "0", FULL: "0" }, out: { EVICT: "0" } },
     ],
     hint: "EVICT = NEED AND FULL · Living Device.",
     reward: "Victim evict lights Living Device",
   },
-{
+  {
     id: "sf.line2",
     title: "Fill line install valid",
     kind: "commission",
@@ -35232,14 +35464,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["INST"],
     rows: [
       { in: { FILL: "1", V: "1" }, out: { INST: "1" } },
-      { in: { FILL: "1", V: "0" }, out: { INST: "0" } },
-      { in: { FILL: "0", V: "1" }, out: { INST: "0" } },
-      { in: { FILL: "0", V: "0" }, out: { INST: "0" } },
+  { in: { FILL: "1", V: "0" }, out: { INST: "0" } },
+  { in: { FILL: "0", V: "1" }, out: { INST: "0" } },
+  { in: { FILL: "0", V: "0" }, out: { INST: "0" } },
     ],
     hint: "INST = FILL AND V · Living Device.",
     reward: "Line install lights Living Device",
   },
-{
+  {
     id: "sf.excl2",
     title: "MESI exclusive clean owner",
     kind: "commission",
@@ -35261,14 +35493,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["E"],
     rows: [
       { in: { OWN: "1", CLEAN: "1" }, out: { E: "1" } },
-      { in: { OWN: "1", CLEAN: "0" }, out: { E: "0" } },
-      { in: { OWN: "0", CLEAN: "1" }, out: { E: "0" } },
-      { in: { OWN: "0", CLEAN: "0" }, out: { E: "0" } },
+  { in: { OWN: "1", CLEAN: "0" }, out: { E: "0" } },
+  { in: { OWN: "0", CLEAN: "1" }, out: { E: "0" } },
+  { in: { OWN: "0", CLEAN: "0" }, out: { E: "0" } },
     ],
     hint: "E = OWN AND CLEAN · Living Device.",
     reward: "MESI exclusive lights Living Device",
   },
-{
+  {
     id: "sf.reg2",
     title: "Register-file write enable",
     kind: "commission",
@@ -35290,14 +35522,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WR"],
     rows: [
       { in: { WE: "1", DATA: "1" }, out: { WR: "1" } },
-      { in: { WE: "1", DATA: "0" }, out: { WR: "0" } },
-      { in: { WE: "0", DATA: "1" }, out: { WR: "0" } },
-      { in: { WE: "0", DATA: "0" }, out: { WR: "0" } },
+  { in: { WE: "1", DATA: "0" }, out: { WR: "0" } },
+  { in: { WE: "0", DATA: "1" }, out: { WR: "0" } },
+  { in: { WE: "0", DATA: "0" }, out: { WR: "0" } },
     ],
     hint: "WR = WE AND DATA · Living Device.",
     reward: "Regfile write lights Living Device",
   },
-{
+  {
     id: "sf.dec2",
     title: "Valid opcode decode",
     kind: "commission",
@@ -35319,14 +35551,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CTRL"],
     rows: [
       { in: { OPC: "1", VALID: "1" }, out: { CTRL: "1" } },
-      { in: { OPC: "1", VALID: "0" }, out: { CTRL: "0" } },
-      { in: { OPC: "0", VALID: "1" }, out: { CTRL: "0" } },
-      { in: { OPC: "0", VALID: "0" }, out: { CTRL: "0" } },
+  { in: { OPC: "1", VALID: "0" }, out: { CTRL: "0" } },
+  { in: { OPC: "0", VALID: "1" }, out: { CTRL: "0" } },
+  { in: { OPC: "0", VALID: "0" }, out: { CTRL: "0" } },
     ],
     hint: "CTRL = OPC AND VALID · Living Device.",
     reward: "Decode enable lights Living Device",
   },
-{
+  {
     id: "sf.auipc2",
     title: "AUIPC PC-imm base",
     kind: "commission",
@@ -35348,14 +35580,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SUM"],
     rows: [
       { in: { PC: "1", IMM: "1" }, out: { SUM: "1" } },
-      { in: { PC: "1", IMM: "0" }, out: { SUM: "0" } },
-      { in: { PC: "0", IMM: "1" }, out: { SUM: "0" } },
-      { in: { PC: "0", IMM: "0" }, out: { SUM: "0" } },
+  { in: { PC: "1", IMM: "0" }, out: { SUM: "0" } },
+  { in: { PC: "0", IMM: "1" }, out: { SUM: "0" } },
+  { in: { PC: "0", IMM: "0" }, out: { SUM: "0" } },
     ],
     hint: "SUM = PC AND IMM · Living Device.",
     reward: "AUIPC sum lights Living Device",
   },
-{
+  {
     id: "sf.jal2",
     title: "Jump-and-link commit",
     kind: "commission",
@@ -35377,14 +35609,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["JAL"],
     rows: [
       { in: { LINK: "1", TGT: "1" }, out: { JAL: "1" } },
-      { in: { LINK: "1", TGT: "0" }, out: { JAL: "0" } },
-      { in: { LINK: "0", TGT: "1" }, out: { JAL: "0" } },
-      { in: { LINK: "0", TGT: "0" }, out: { JAL: "0" } },
+  { in: { LINK: "1", TGT: "0" }, out: { JAL: "0" } },
+  { in: { LINK: "0", TGT: "1" }, out: { JAL: "0" } },
+  { in: { LINK: "0", TGT: "0" }, out: { JAL: "0" } },
     ],
     hint: "JAL = LINK AND TGT · Living Device.",
     reward: "JAL link lights Living Device",
   },
-{
+  {
     id: "sf.bne3",
     title: "Branch not-equal take",
     kind: "commission",
@@ -35406,14 +35638,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TAKE"],
     rows: [
       { in: { NE: "1", BR: "1" }, out: { TAKE: "1" } },
-      { in: { NE: "1", BR: "0" }, out: { TAKE: "0" } },
-      { in: { NE: "0", BR: "1" }, out: { TAKE: "0" } },
-      { in: { NE: "0", BR: "0" }, out: { TAKE: "0" } },
+  { in: { NE: "1", BR: "0" }, out: { TAKE: "0" } },
+  { in: { NE: "0", BR: "1" }, out: { TAKE: "0" } },
+  { in: { NE: "0", BR: "0" }, out: { TAKE: "0" } },
     ],
     hint: "TAKE = NE AND BR · Living Device.",
     reward: "Branch not-equal lights Living Device",
   },
-{
+  {
     id: "sf.slt2",
     title: "Set-less-than enable",
     kind: "commission",
@@ -35435,14 +35667,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SET"],
     rows: [
       { in: { LT: "1", EN: "1" }, out: { SET: "1" } },
-      { in: { LT: "1", EN: "0" }, out: { SET: "0" } },
-      { in: { LT: "0", EN: "1" }, out: { SET: "0" } },
-      { in: { LT: "0", EN: "0" }, out: { SET: "0" } },
+  { in: { LT: "1", EN: "0" }, out: { SET: "0" } },
+  { in: { LT: "0", EN: "1" }, out: { SET: "0" } },
+  { in: { LT: "0", EN: "0" }, out: { SET: "0" } },
     ],
     hint: "SET = LT AND EN · Living Device.",
     reward: "Set-less-than lights Living Device",
   },
-{
+  {
     id: "sf.mul2",
     title: "Multiply op enable",
     kind: "commission",
@@ -35464,14 +35696,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MUL"],
     rows: [
       { in: { OP: "1", EN: "1" }, out: { MUL: "1" } },
-      { in: { OP: "1", EN: "0" }, out: { MUL: "0" } },
-      { in: { OP: "0", EN: "1" }, out: { MUL: "0" } },
-      { in: { OP: "0", EN: "0" }, out: { MUL: "0" } },
+  { in: { OP: "1", EN: "0" }, out: { MUL: "0" } },
+  { in: { OP: "0", EN: "1" }, out: { MUL: "0" } },
+  { in: { OP: "0", EN: "0" }, out: { MUL: "0" } },
     ],
     hint: "MUL = OP AND EN · Living Device.",
     reward: "Mul enable lights Living Device",
   },
-{
+  {
     id: "sf.abi2",
     title: "Call stack frame",
     kind: "commission",
@@ -35493,14 +35725,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FRAME"],
     rows: [
       { in: { CALL: "1", SP: "1" }, out: { FRAME: "1" } },
-      { in: { CALL: "1", SP: "0" }, out: { FRAME: "0" } },
-      { in: { CALL: "0", SP: "1" }, out: { FRAME: "0" } },
-      { in: { CALL: "0", SP: "0" }, out: { FRAME: "0" } },
+  { in: { CALL: "1", SP: "0" }, out: { FRAME: "0" } },
+  { in: { CALL: "0", SP: "1" }, out: { FRAME: "0" } },
+  { in: { CALL: "0", SP: "0" }, out: { FRAME: "0" } },
     ],
     hint: "FRAME = CALL AND SP · Living Device.",
     reward: "ABI frame lights Living Device",
   },
-{
+  {
     id: "sf.noise2",
     title: "Noise-margin safe band",
     kind: "commission",
@@ -35522,14 +35754,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SAFE"],
     rows: [
       { in: { VIN: "1", MARGIN: "1" }, out: { SAFE: "1" } },
-      { in: { VIN: "1", MARGIN: "0" }, out: { SAFE: "0" } },
-      { in: { VIN: "0", MARGIN: "1" }, out: { SAFE: "0" } },
-      { in: { VIN: "0", MARGIN: "0" }, out: { SAFE: "0" } },
+  { in: { VIN: "1", MARGIN: "0" }, out: { SAFE: "0" } },
+  { in: { VIN: "0", MARGIN: "1" }, out: { SAFE: "0" } },
+  { in: { VIN: "0", MARGIN: "0" }, out: { SAFE: "0" } },
     ],
     hint: "SAFE = VIN AND MARGIN · Living Device.",
     reward: "Noise margin safe lights Living Device",
   },
-{
+  {
     id: "sf.glitch3",
     title: "Hazard transition glitch",
     kind: "commission",
@@ -35551,14 +35783,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GLITCH"],
     rows: [
       { in: { HAZ: "1", TRANS: "1" }, out: { GLITCH: "1" } },
-      { in: { HAZ: "1", TRANS: "0" }, out: { GLITCH: "0" } },
-      { in: { HAZ: "0", TRANS: "1" }, out: { GLITCH: "0" } },
-      { in: { HAZ: "0", TRANS: "0" }, out: { GLITCH: "0" } },
+  { in: { HAZ: "1", TRANS: "0" }, out: { GLITCH: "0" } },
+  { in: { HAZ: "0", TRANS: "1" }, out: { GLITCH: "0" } },
+  { in: { HAZ: "0", TRANS: "0" }, out: { GLITCH: "0" } },
     ],
     hint: "GLITCH = HAZ AND TRANS · Living Device.",
     reward: "Hazard transition glitch lights Living Device",
   },
-{
+  {
     id: "sf.tri2",
     title: "Tri-state bus drive",
     kind: "commission",
@@ -35580,14 +35812,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BUS"],
     rows: [
       { in: { EN: "1", D: "1" }, out: { BUS: "1" } },
-      { in: { EN: "1", D: "0" }, out: { BUS: "0" } },
-      { in: { EN: "0", D: "1" }, out: { BUS: "0" } },
-      { in: { EN: "0", D: "0" }, out: { BUS: "0" } },
+  { in: { EN: "1", D: "0" }, out: { BUS: "0" } },
+  { in: { EN: "0", D: "1" }, out: { BUS: "0" } },
+  { in: { EN: "0", D: "0" }, out: { BUS: "0" } },
     ],
     hint: "BUS = EN AND D · Living Device.",
     reward: "Tri-state drive lights Living Device",
   },
-{
+  {
     id: "sf.od2",
     title: "Open-drain pull idle",
     kind: "commission",
@@ -35609,14 +35841,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WIRE"],
     rows: [
       { in: { PULL: "1", IDLE: "1" }, out: { WIRE: "1" } },
-      { in: { PULL: "1", IDLE: "0" }, out: { WIRE: "0" } },
-      { in: { PULL: "0", IDLE: "1" }, out: { WIRE: "0" } },
-      { in: { PULL: "0", IDLE: "0" }, out: { WIRE: "0" } },
+  { in: { PULL: "1", IDLE: "0" }, out: { WIRE: "0" } },
+  { in: { PULL: "0", IDLE: "1" }, out: { WIRE: "0" } },
+  { in: { PULL: "0", IDLE: "0" }, out: { WIRE: "0" } },
     ],
     hint: "WIRE = PULL AND IDLE · Living Device.",
     reward: "Open-drain wire lights Living Device",
   },
-{
+  {
     id: "sf.hyst2",
     title: "Hysteresis band switch",
     kind: "commission",
@@ -35638,14 +35870,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OUT"],
     rows: [
       { in: { IN: "1", BAND: "1" }, out: { OUT: "1" } },
-      { in: { IN: "1", BAND: "0" }, out: { OUT: "0" } },
-      { in: { IN: "0", BAND: "1" }, out: { OUT: "0" } },
-      { in: { IN: "0", BAND: "0" }, out: { OUT: "0" } },
+  { in: { IN: "1", BAND: "0" }, out: { OUT: "0" } },
+  { in: { IN: "0", BAND: "1" }, out: { OUT: "0" } },
+  { in: { IN: "0", BAND: "0" }, out: { OUT: "0" } },
     ],
     hint: "OUT = IN AND BAND · Living Device.",
     reward: "Hysteresis band lights Living Device",
   },
-{
+  {
     id: "sf.zdet2",
     title: "Floating Z detect",
     kind: "commission",
@@ -35667,14 +35899,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Z"],
     rows: [
       { in: { FLOAT: "1", SENSE: "1" }, out: { Z: "1" } },
-      { in: { FLOAT: "1", SENSE: "0" }, out: { Z: "0" } },
-      { in: { FLOAT: "0", SENSE: "1" }, out: { Z: "0" } },
-      { in: { FLOAT: "0", SENSE: "0" }, out: { Z: "0" } },
+  { in: { FLOAT: "1", SENSE: "0" }, out: { Z: "0" } },
+  { in: { FLOAT: "0", SENSE: "1" }, out: { Z: "0" } },
+  { in: { FLOAT: "0", SENSE: "0" }, out: { Z: "0" } },
     ],
     hint: "Z = FLOAT AND SENSE · Living Device.",
     reward: "Z detect lights Living Device",
   },
-{
+  {
     id: "sf.maj2",
     title: "Two-input majority pair",
     kind: "commission",
@@ -35696,14 +35928,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MAJ"],
     rows: [
       { in: { A: "1", B: "1" }, out: { MAJ: "1" } },
-      { in: { A: "1", B: "0" }, out: { MAJ: "0" } },
-      { in: { A: "0", B: "1" }, out: { MAJ: "0" } },
-      { in: { A: "0", B: "0" }, out: { MAJ: "0" } },
+  { in: { A: "1", B: "0" }, out: { MAJ: "0" } },
+  { in: { A: "0", B: "1" }, out: { MAJ: "0" } },
+  { in: { A: "0", B: "0" }, out: { MAJ: "0" } },
     ],
     hint: "MAJ = A AND B · Living Device.",
     reward: "Majority vote lights Living Device",
   },
-{
+  {
     id: "sf.schmitt2",
     title: "Schmitt slow-edge clean",
     kind: "commission",
@@ -35725,14 +35957,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CLEAN"],
     rows: [
       { in: { SLOW: "1", EN: "1" }, out: { CLEAN: "1" } },
-      { in: { SLOW: "1", EN: "0" }, out: { CLEAN: "0" } },
-      { in: { SLOW: "0", EN: "1" }, out: { CLEAN: "0" } },
-      { in: { SLOW: "0", EN: "0" }, out: { CLEAN: "0" } },
+  { in: { SLOW: "1", EN: "0" }, out: { CLEAN: "0" } },
+  { in: { SLOW: "0", EN: "1" }, out: { CLEAN: "0" } },
+  { in: { SLOW: "0", EN: "0" }, out: { CLEAN: "0" } },
     ],
     hint: "CLEAN = SLOW AND EN · Living Device.",
     reward: "Schmitt clean lights Living Device",
   },
-{
+  {
     id: "sf.beat3",
     title: "Ready-valid beat fire",
     kind: "commission",
@@ -35754,14 +35986,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FIRE"],
     rows: [
       { in: { VALID: "1", READY: "1" }, out: { FIRE: "1" } },
-      { in: { VALID: "1", READY: "0" }, out: { FIRE: "0" } },
-      { in: { VALID: "0", READY: "1" }, out: { FIRE: "0" } },
-      { in: { VALID: "0", READY: "0" }, out: { FIRE: "0" } },
+  { in: { VALID: "1", READY: "0" }, out: { FIRE: "0" } },
+  { in: { VALID: "0", READY: "1" }, out: { FIRE: "0" } },
+  { in: { VALID: "0", READY: "0" }, out: { FIRE: "0" } },
     ],
     hint: "FIRE = VALID AND READY · Living Device.",
     reward: "Ready-valid beat lights Living Device",
   },
-{
+  {
     id: "sf.burst3",
     title: "Length-start burst open",
     kind: "commission",
@@ -35783,14 +36015,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BURST"],
     rows: [
       { in: { LEN: "1", START: "1" }, out: { BURST: "1" } },
-      { in: { LEN: "1", START: "0" }, out: { BURST: "0" } },
-      { in: { LEN: "0", START: "1" }, out: { BURST: "0" } },
-      { in: { LEN: "0", START: "0" }, out: { BURST: "0" } },
+  { in: { LEN: "1", START: "0" }, out: { BURST: "0" } },
+  { in: { LEN: "0", START: "1" }, out: { BURST: "0" } },
+  { in: { LEN: "0", START: "0" }, out: { BURST: "0" } },
     ],
     hint: "BURST = LEN AND START · Living Device.",
     reward: "Burst start lights Living Device",
   },
-{
+  {
     id: "sf.id3",
     title: "Same-id response match",
     kind: "commission",
@@ -35812,14 +36044,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["MATCH"],
     rows: [
       { in: { SAME: "1", VALID: "1" }, out: { MATCH: "1" } },
-      { in: { SAME: "1", VALID: "0" }, out: { MATCH: "0" } },
-      { in: { SAME: "0", VALID: "1" }, out: { MATCH: "0" } },
-      { in: { SAME: "0", VALID: "0" }, out: { MATCH: "0" } },
+  { in: { SAME: "1", VALID: "0" }, out: { MATCH: "0" } },
+  { in: { SAME: "0", VALID: "1" }, out: { MATCH: "0" } },
+  { in: { SAME: "0", VALID: "0" }, out: { MATCH: "0" } },
     ],
     hint: "MATCH = SAME AND VALID · Living Device.",
     reward: "ID match lights Living Device",
   },
-{
+  {
     id: "sf.cred3",
     title: "Nonzero credit send",
     kind: "commission",
@@ -35841,14 +36073,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OK"],
     rows: [
       { in: { CNT: "1", SEND: "1" }, out: { OK: "1" } },
-      { in: { CNT: "1", SEND: "0" }, out: { OK: "0" } },
-      { in: { CNT: "0", SEND: "1" }, out: { OK: "0" } },
-      { in: { CNT: "0", SEND: "0" }, out: { OK: "0" } },
+  { in: { CNT: "1", SEND: "0" }, out: { OK: "0" } },
+  { in: { CNT: "0", SEND: "1" }, out: { OK: "0" } },
+  { in: { CNT: "0", SEND: "0" }, out: { OK: "0" } },
     ],
     hint: "OK = CNT AND SEND · Living Device.",
     reward: "Credit check lights Living Device",
   },
-{
+  {
     id: "sf.vc3",
     title: "Classed VC credit go",
     kind: "commission",
@@ -35870,14 +36102,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GO"],
     rows: [
       { in: { CLASS: "1", CRED: "1" }, out: { GO: "1" } },
-      { in: { CLASS: "1", CRED: "0" }, out: { GO: "0" } },
-      { in: { CLASS: "0", CRED: "1" }, out: { GO: "0" } },
-      { in: { CLASS: "0", CRED: "0" }, out: { GO: "0" } },
+  { in: { CLASS: "1", CRED: "0" }, out: { GO: "0" } },
+  { in: { CLASS: "0", CRED: "1" }, out: { GO: "0" } },
+  { in: { CLASS: "0", CRED: "0" }, out: { GO: "0" } },
     ],
     hint: "GO = CLASS AND CRED · Living Device.",
     reward: "VC credit go lights Living Device",
   },
-{
+  {
     id: "sf.lock3",
     title: "Owner bus lock hold",
     kind: "commission",
@@ -35899,14 +36131,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LOCK"],
     rows: [
       { in: { OWN: "1", HOLD: "1" }, out: { LOCK: "1" } },
-      { in: { OWN: "1", HOLD: "0" }, out: { LOCK: "0" } },
-      { in: { OWN: "0", HOLD: "1" }, out: { LOCK: "0" } },
-      { in: { OWN: "0", HOLD: "0" }, out: { LOCK: "0" } },
+  { in: { OWN: "1", HOLD: "0" }, out: { LOCK: "0" } },
+  { in: { OWN: "0", HOLD: "1" }, out: { LOCK: "0" } },
+  { in: { OWN: "0", HOLD: "0" }, out: { LOCK: "0" } },
     ],
     hint: "LOCK = OWN AND HOLD · Living Device.",
     reward: "Bus lock hold lights Living Device",
   },
-{
+  {
     id: "sf.split3",
     title: "Wide beat lane split",
     kind: "commission",
@@ -35928,14 +36160,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["LANE"],
     rows: [
       { in: { WIDE: "1", EN: "1" }, out: { LANE: "1" } },
-      { in: { WIDE: "1", EN: "0" }, out: { LANE: "0" } },
-      { in: { WIDE: "0", EN: "1" }, out: { LANE: "0" } },
-      { in: { WIDE: "0", EN: "0" }, out: { LANE: "0" } },
+  { in: { WIDE: "1", EN: "0" }, out: { LANE: "0" } },
+  { in: { WIDE: "0", EN: "1" }, out: { LANE: "0" } },
+  { in: { WIDE: "0", EN: "0" }, out: { LANE: "0" } },
     ],
     hint: "LANE = WIDE AND EN · Living Device.",
     reward: "Lane split lights Living Device",
   },
-{
+  {
     id: "sf.rdy3",
     title: "Active space ready",
     kind: "commission",
@@ -35957,14 +36189,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["READY"],
     rows: [
       { in: { SPACE: "1", ACTIVE: "1" }, out: { READY: "1" } },
-      { in: { SPACE: "1", ACTIVE: "0" }, out: { READY: "0" } },
-      { in: { SPACE: "0", ACTIVE: "1" }, out: { READY: "0" } },
-      { in: { SPACE: "0", ACTIVE: "0" }, out: { READY: "0" } },
+  { in: { SPACE: "1", ACTIVE: "0" }, out: { READY: "0" } },
+  { in: { SPACE: "0", ACTIVE: "1" }, out: { READY: "0" } },
+  { in: { SPACE: "0", ACTIVE: "0" }, out: { READY: "0" } },
     ],
     hint: "READY = SPACE AND ACTIVE · Living Device.",
     reward: "Downstream ready lights Living Device",
   },
-{
+  {
     id: "sf.cla3",
     title: "CLA generate-or-propagate",
     kind: "commission",
@@ -35986,14 +36218,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["C"],
     rows: [
       { in: { G: "1", P: "0" }, out: { C: "1" } },
-      { in: { G: "0", P: "1" }, out: { C: "1" } },
-      { in: { G: "1", P: "1" }, out: { C: "1" } },
-      { in: { G: "0", P: "0" }, out: { C: "0" } },
+  { in: { G: "0", P: "1" }, out: { C: "1" } },
+  { in: { G: "1", P: "1" }, out: { C: "1" } },
+  { in: { G: "0", P: "0" }, out: { C: "0" } },
     ],
     hint: "C = G OR P · Living Device.",
     reward: "CLA carry arm lights Living Device",
   },
-{
+  {
     id: "sf.rot2",
     title: "Rotate with shift amount",
     kind: "commission",
@@ -36015,14 +36247,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OUT"],
     rows: [
       { in: { IN: "1", SH: "1" }, out: { OUT: "1" } },
-      { in: { IN: "1", SH: "0" }, out: { OUT: "0" } },
-      { in: { IN: "0", SH: "1" }, out: { OUT: "0" } },
-      { in: { IN: "0", SH: "0" }, out: { OUT: "0" } },
+  { in: { IN: "1", SH: "0" }, out: { OUT: "0" } },
+  { in: { IN: "0", SH: "1" }, out: { OUT: "0" } },
+  { in: { IN: "0", SH: "0" }, out: { OUT: "0" } },
     ],
     hint: "OUT = IN AND SH · Living Device.",
     reward: "Rotate enable lights Living Device",
   },
-{
+  {
     id: "sf.pop3",
     title: "Popcount enabled bit",
     kind: "commission",
@@ -36044,14 +36276,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CNT"],
     rows: [
       { in: { BIT: "1", EN: "1" }, out: { CNT: "1" } },
-      { in: { BIT: "1", EN: "0" }, out: { CNT: "0" } },
-      { in: { BIT: "0", EN: "1" }, out: { CNT: "0" } },
-      { in: { BIT: "0", EN: "0" }, out: { CNT: "0" } },
+  { in: { BIT: "1", EN: "0" }, out: { CNT: "0" } },
+  { in: { BIT: "0", EN: "1" }, out: { CNT: "0" } },
+  { in: { BIT: "0", EN: "0" }, out: { CNT: "0" } },
     ],
     hint: "CNT = BIT AND EN · Living Device.",
     reward: "Popcount bit lights Living Device",
   },
-{
+  {
     id: "sf.bcd2",
     title: "Binary-to-BCD enable",
     kind: "commission",
@@ -36073,14 +36305,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BCD"],
     rows: [
       { in: { BIN: "1", EN: "1" }, out: { BCD: "1" } },
-      { in: { BIN: "1", EN: "0" }, out: { BCD: "0" } },
-      { in: { BIN: "0", EN: "1" }, out: { BCD: "0" } },
-      { in: { BIN: "0", EN: "0" }, out: { BCD: "0" } },
+  { in: { BIN: "1", EN: "0" }, out: { BCD: "0" } },
+  { in: { BIN: "0", EN: "1" }, out: { BCD: "0" } },
+  { in: { BIN: "0", EN: "0" }, out: { BCD: "0" } },
     ],
     hint: "BCD = BIN AND EN · Living Device.",
     reward: "BCD convert lights Living Device",
   },
-{
+  {
     id: "sf.crc2",
     title: "CRC poly data step",
     kind: "commission",
@@ -36102,14 +36334,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["CRC"],
     rows: [
       { in: { DATA: "1", POLY: "1" }, out: { CRC: "1" } },
-      { in: { DATA: "1", POLY: "0" }, out: { CRC: "0" } },
-      { in: { DATA: "0", POLY: "1" }, out: { CRC: "0" } },
-      { in: { DATA: "0", POLY: "0" }, out: { CRC: "0" } },
+  { in: { DATA: "1", POLY: "0" }, out: { CRC: "0" } },
+  { in: { DATA: "0", POLY: "1" }, out: { CRC: "0" } },
+  { in: { DATA: "0", POLY: "0" }, out: { CRC: "0" } },
     ],
     hint: "CRC = DATA AND POLY · Living Device.",
     reward: "CRC step lights Living Device",
   },
-{
+  {
     id: "sf.lut2",
     title: "Enabled LUT address read",
     kind: "commission",
@@ -36131,14 +36363,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DOUT"],
     rows: [
       { in: { ADDR: "1", EN: "1" }, out: { DOUT: "1" } },
-      { in: { ADDR: "1", EN: "0" }, out: { DOUT: "0" } },
-      { in: { ADDR: "0", EN: "1" }, out: { DOUT: "0" } },
-      { in: { ADDR: "0", EN: "0" }, out: { DOUT: "0" } },
+  { in: { ADDR: "1", EN: "0" }, out: { DOUT: "0" } },
+  { in: { ADDR: "0", EN: "1" }, out: { DOUT: "0" } },
+  { in: { ADDR: "0", EN: "0" }, out: { DOUT: "0" } },
     ],
     hint: "DOUT = ADDR AND EN · Living Device.",
     reward: "LUT read lights Living Device",
   },
-{
+  {
     id: "sf.cmp3",
     title: "Enabled greater-than",
     kind: "commission",
@@ -36160,14 +36392,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["GT"],
     rows: [
       { in: { AGT: "1", EN: "1" }, out: { GT: "1" } },
-      { in: { AGT: "1", EN: "0" }, out: { GT: "0" } },
-      { in: { AGT: "0", EN: "1" }, out: { GT: "0" } },
-      { in: { AGT: "0", EN: "0" }, out: { GT: "0" } },
+  { in: { AGT: "1", EN: "0" }, out: { GT: "0" } },
+  { in: { AGT: "0", EN: "1" }, out: { GT: "0" } },
+  { in: { AGT: "0", EN: "0" }, out: { GT: "0" } },
     ],
     hint: "GT = AGT AND EN · Living Device.",
     reward: "Compare GT lights Living Device",
   },
-{
+  {
     id: "sf.shl2",
     title: "Logical shift left",
     kind: "commission",
@@ -36189,14 +36421,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["OUT"],
     rows: [
       { in: { IN: "1", SH: "1" }, out: { OUT: "1" } },
-      { in: { IN: "1", SH: "0" }, out: { OUT: "0" } },
-      { in: { IN: "0", SH: "1" }, out: { OUT: "0" } },
-      { in: { IN: "0", SH: "0" }, out: { OUT: "0" } },
+  { in: { IN: "1", SH: "0" }, out: { OUT: "0" } },
+  { in: { IN: "0", SH: "1" }, out: { OUT: "0" } },
+  { in: { IN: "0", SH: "0" }, out: { OUT: "0" } },
     ],
     hint: "OUT = IN AND SH · Living Device.",
     reward: "Shift left lights Living Device",
   },
-{
+  {
     id: "sf.lsq2",
     title: "LSQ load allocate",
     kind: "commission",
@@ -36218,14 +36450,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ENT"],
     rows: [
       { in: { LD: "1", ADDR: "1" }, out: { ENT: "1" } },
-      { in: { LD: "1", ADDR: "0" }, out: { ENT: "0" } },
-      { in: { LD: "0", ADDR: "1" }, out: { ENT: "0" } },
-      { in: { LD: "0", ADDR: "0" }, out: { ENT: "0" } },
+  { in: { LD: "1", ADDR: "0" }, out: { ENT: "0" } },
+  { in: { LD: "0", ADDR: "1" }, out: { ENT: "0" } },
+  { in: { LD: "0", ADDR: "0" }, out: { ENT: "0" } },
     ],
     hint: "ENT = LD AND ADDR · Living Device.",
     reward: "LSQ allocate lights Living Device",
   },
-{
+  {
     id: "sf.stq2",
     title: "STQ store enqueue",
     kind: "commission",
@@ -36247,14 +36479,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Q"],
     rows: [
       { in: { ST: "1", DATA: "1" }, out: { Q: "1" } },
-      { in: { ST: "1", DATA: "0" }, out: { Q: "0" } },
-      { in: { ST: "0", DATA: "1" }, out: { Q: "0" } },
-      { in: { ST: "0", DATA: "0" }, out: { Q: "0" } },
+  { in: { ST: "1", DATA: "0" }, out: { Q: "0" } },
+  { in: { ST: "0", DATA: "1" }, out: { Q: "0" } },
+  { in: { ST: "0", DATA: "0" }, out: { Q: "0" } },
     ],
     hint: "Q = ST AND DATA · Living Device.",
     reward: "STQ enqueue lights Living Device",
   },
-{
+  {
     id: "sf.byp3",
     title: "Producer-need bypass",
     kind: "commission",
@@ -36276,14 +36508,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BYP"],
     rows: [
       { in: { PROD: "1", NEED: "1" }, out: { BYP: "1" } },
-      { in: { PROD: "1", NEED: "0" }, out: { BYP: "0" } },
-      { in: { PROD: "0", NEED: "1" }, out: { BYP: "0" } },
-      { in: { PROD: "0", NEED: "0" }, out: { BYP: "0" } },
+  { in: { PROD: "1", NEED: "0" }, out: { BYP: "0" } },
+  { in: { PROD: "0", NEED: "1" }, out: { BYP: "0" } },
+  { in: { PROD: "0", NEED: "0" }, out: { BYP: "0" } },
     ],
     hint: "BYP = PROD AND NEED · Living Device.",
     reward: "Bypass forward lights Living Device",
   },
-{
+  {
     id: "sf.raw3",
     title: "RAW write-read hazard",
     kind: "commission",
@@ -36305,14 +36537,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HAZ"],
     rows: [
       { in: { WR: "1", RD: "1" }, out: { HAZ: "1" } },
-      { in: { WR: "1", RD: "0" }, out: { HAZ: "0" } },
-      { in: { WR: "0", RD: "1" }, out: { HAZ: "0" } },
-      { in: { WR: "0", RD: "0" }, out: { HAZ: "0" } },
+  { in: { WR: "1", RD: "0" }, out: { HAZ: "0" } },
+  { in: { WR: "0", RD: "1" }, out: { HAZ: "0" } },
+  { in: { WR: "0", RD: "0" }, out: { HAZ: "0" } },
     ],
     hint: "HAZ = WR AND RD · Living Device.",
     reward: "RAW hazard lights Living Device",
   },
-{
+  {
     id: "sf.fwd2",
     title: "EX-or-MEM forward source",
     kind: "commission",
@@ -36334,14 +36566,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SEL"],
     rows: [
       { in: { EX: "1", MEM: "0" }, out: { SEL: "1" } },
-      { in: { EX: "0", MEM: "1" }, out: { SEL: "1" } },
-      { in: { EX: "1", MEM: "1" }, out: { SEL: "1" } },
-      { in: { EX: "0", MEM: "0" }, out: { SEL: "0" } },
+  { in: { EX: "0", MEM: "1" }, out: { SEL: "1" } },
+  { in: { EX: "1", MEM: "1" }, out: { SEL: "1" } },
+  { in: { EX: "0", MEM: "0" }, out: { SEL: "0" } },
     ],
     hint: "SEL = EX OR MEM · Living Device.",
     reward: "Forward select lights Living Device",
   },
-{
+  {
     id: "sf.rob2",
     title: "ROB slot allocate",
     kind: "commission",
@@ -36363,14 +36595,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SLOT"],
     rows: [
       { in: { ALLOC: "1", SPACE: "1" }, out: { SLOT: "1" } },
-      { in: { ALLOC: "1", SPACE: "0" }, out: { SLOT: "0" } },
-      { in: { ALLOC: "0", SPACE: "1" }, out: { SLOT: "0" } },
-      { in: { ALLOC: "0", SPACE: "0" }, out: { SLOT: "0" } },
+  { in: { ALLOC: "1", SPACE: "0" }, out: { SLOT: "0" } },
+  { in: { ALLOC: "0", SPACE: "1" }, out: { SLOT: "0" } },
+  { in: { ALLOC: "0", SPACE: "0" }, out: { SLOT: "0" } },
     ],
     hint: "SLOT = ALLOC AND SPACE · Living Device.",
     reward: "ROB allocate lights Living Device",
   },
-{
+  {
     id: "sf.iq2",
     title: "IQ dispatch enter",
     kind: "commission",
@@ -36392,14 +36624,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["IQ"],
     rows: [
       { in: { DISP: "1", ROOM: "1" }, out: { IQ: "1" } },
-      { in: { DISP: "1", ROOM: "0" }, out: { IQ: "0" } },
-      { in: { DISP: "0", ROOM: "1" }, out: { IQ: "0" } },
-      { in: { DISP: "0", ROOM: "0" }, out: { IQ: "0" } },
+  { in: { DISP: "1", ROOM: "0" }, out: { IQ: "0" } },
+  { in: { DISP: "0", ROOM: "1" }, out: { IQ: "0" } },
+  { in: { DISP: "0", ROOM: "0" }, out: { IQ: "0" } },
     ],
     hint: "IQ = DISP AND ROOM · Living Device.",
     reward: "IQ dispatch lights Living Device",
   },
-{
+  {
     id: "sf.wake4",
     title: "Done wakes waiter",
     kind: "commission",
@@ -36421,14 +36653,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WAKE"],
     rows: [
       { in: { DONE: "1", WAIT: "1" }, out: { WAKE: "1" } },
-      { in: { DONE: "1", WAIT: "0" }, out: { WAKE: "0" } },
-      { in: { DONE: "0", WAIT: "1" }, out: { WAKE: "0" } },
-      { in: { DONE: "0", WAIT: "0" }, out: { WAKE: "0" } },
+  { in: { DONE: "1", WAIT: "0" }, out: { WAKE: "0" } },
+  { in: { DONE: "0", WAIT: "1" }, out: { WAKE: "0" } },
+  { in: { DONE: "0", WAIT: "0" }, out: { WAKE: "0" } },
     ],
     hint: "WAKE = DONE AND WAIT · Living Device.",
     reward: "Wake waiting lights Living Device",
   },
-{
+  {
     id: "sf.merge3",
     title: "Dual-lane wide merge",
     kind: "commission",
@@ -36450,14 +36682,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WIDE"],
     rows: [
       { in: { L0: "1", L1: "1" }, out: { WIDE: "1" } },
-      { in: { L0: "1", L1: "0" }, out: { WIDE: "0" } },
-      { in: { L0: "0", L1: "1" }, out: { WIDE: "0" } },
-      { in: { L0: "0", L1: "0" }, out: { WIDE: "0" } },
+  { in: { L0: "1", L1: "0" }, out: { WIDE: "0" } },
+  { in: { L0: "0", L1: "1" }, out: { WIDE: "0" } },
+  { in: { L0: "0", L1: "0" }, out: { WIDE: "0" } },
     ],
     hint: "WIDE = L0 AND L1 · Living Device.",
     reward: "Lane merge lights Living Device",
   },
-{
+  {
     id: "sf.wide2",
     title: "Narrow pack to wide",
     kind: "commission",
@@ -36479,14 +36711,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WIDE"],
     rows: [
       { in: { NARROW: "1", PACK: "1" }, out: { WIDE: "1" } },
-      { in: { NARROW: "1", PACK: "0" }, out: { WIDE: "0" } },
-      { in: { NARROW: "0", PACK: "1" }, out: { WIDE: "0" } },
-      { in: { NARROW: "0", PACK: "0" }, out: { WIDE: "0" } },
+  { in: { NARROW: "1", PACK: "0" }, out: { WIDE: "0" } },
+  { in: { NARROW: "0", PACK: "1" }, out: { WIDE: "0" } },
+  { in: { NARROW: "0", PACK: "0" }, out: { WIDE: "0" } },
     ],
     hint: "WIDE = NARROW AND PACK · Living Device.",
     reward: "Width pack lights Living Device",
   },
-{
+  {
     id: "sf.req3",
     title: "Valid address request",
     kind: "commission",
@@ -36508,14 +36740,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["REQ"],
     rows: [
       { in: { ADDR: "1", VALID: "1" }, out: { REQ: "1" } },
-      { in: { ADDR: "1", VALID: "0" }, out: { REQ: "0" } },
-      { in: { ADDR: "0", VALID: "1" }, out: { REQ: "0" } },
-      { in: { ADDR: "0", VALID: "0" }, out: { REQ: "0" } },
+  { in: { ADDR: "1", VALID: "0" }, out: { REQ: "0" } },
+  { in: { ADDR: "0", VALID: "1" }, out: { REQ: "0" } },
+  { in: { ADDR: "0", VALID: "0" }, out: { REQ: "0" } },
     ],
     hint: "REQ = ADDR AND VALID · Living Device.",
     reward: "Address request lights Living Device",
   },
-{
+  {
     id: "sf.resp3",
     title: "Last-data response done",
     kind: "commission",
@@ -36537,14 +36769,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DONE"],
     rows: [
       { in: { DATA: "1", LAST: "1" }, out: { DONE: "1" } },
-      { in: { DATA: "1", LAST: "0" }, out: { DONE: "0" } },
-      { in: { DATA: "0", LAST: "1" }, out: { DONE: "0" } },
-      { in: { DATA: "0", LAST: "0" }, out: { DONE: "0" } },
+  { in: { DATA: "1", LAST: "0" }, out: { DONE: "0" } },
+  { in: { DATA: "0", LAST: "1" }, out: { DONE: "0" } },
+  { in: { DATA: "0", LAST: "0" }, out: { DONE: "0" } },
     ],
     hint: "DONE = DATA AND LAST · Living Device.",
     reward: "Response done lights Living Device",
   },
-{
+  {
     id: "sf.arb3",
     title: "Any-request arbiter busy",
     kind: "commission",
@@ -36566,14 +36798,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["BUSY"],
     rows: [
       { in: { REQA: "1", REQB: "0" }, out: { BUSY: "1" } },
-      { in: { REQA: "0", REQB: "1" }, out: { BUSY: "1" } },
-      { in: { REQA: "1", REQB: "1" }, out: { BUSY: "1" } },
-      { in: { REQA: "0", REQB: "0" }, out: { BUSY: "0" } },
+  { in: { REQA: "0", REQB: "1" }, out: { BUSY: "1" } },
+  { in: { REQA: "1", REQB: "1" }, out: { BUSY: "1" } },
+  { in: { REQA: "0", REQB: "0" }, out: { BUSY: "0" } },
     ],
     hint: "BUSY = REQA OR REQB · Living Device.",
     reward: "Arbiter busy lights Living Device",
   },
-{
+  {
     id: "sf.skid4",
     title: "Full-valid skid stall",
     kind: "commission",
@@ -36595,14 +36827,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["STALL"],
     rows: [
       { in: { FULL: "1", IN_V: "1" }, out: { STALL: "1" } },
-      { in: { FULL: "1", IN_V: "0" }, out: { STALL: "0" } },
-      { in: { FULL: "0", IN_V: "1" }, out: { STALL: "0" } },
-      { in: { FULL: "0", IN_V: "0" }, out: { STALL: "0" } },
+  { in: { FULL: "1", IN_V: "0" }, out: { STALL: "0" } },
+  { in: { FULL: "0", IN_V: "1" }, out: { STALL: "0" } },
+  { in: { FULL: "0", IN_V: "0" }, out: { STALL: "0" } },
     ],
     hint: "STALL = FULL AND IN_V · Living Device.",
     reward: "Skid stall lights Living Device",
   },
-{
+  {
     id: "sf.flit4",
     title: "Valid tail end-of-packet",
     kind: "commission",
@@ -36624,14 +36856,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["EOP"],
     rows: [
       { in: { TAIL: "1", VALID: "1" }, out: { EOP: "1" } },
-      { in: { TAIL: "1", VALID: "0" }, out: { EOP: "0" } },
-      { in: { TAIL: "0", VALID: "1" }, out: { EOP: "0" } },
-      { in: { TAIL: "0", VALID: "0" }, out: { EOP: "0" } },
+  { in: { TAIL: "1", VALID: "0" }, out: { EOP: "0" } },
+  { in: { TAIL: "0", VALID: "1" }, out: { EOP: "0" } },
+  { in: { TAIL: "0", VALID: "0" }, out: { EOP: "0" } },
     ],
     hint: "EOP = TAIL AND VALID · Living Device.",
     reward: "End-of-packet lights Living Device",
   },
-{
+  {
     id: "sf.qos4",
     title: "Weighted eligible win",
     kind: "commission",
@@ -36653,14 +36885,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["WIN"],
     rows: [
       { in: { WEIGHT: "1", ELIG: "1" }, out: { WIN: "1" } },
-      { in: { WEIGHT: "1", ELIG: "0" }, out: { WIN: "0" } },
-      { in: { WEIGHT: "0", ELIG: "1" }, out: { WIN: "0" } },
-      { in: { WEIGHT: "0", ELIG: "0" }, out: { WIN: "0" } },
+  { in: { WEIGHT: "1", ELIG: "0" }, out: { WIN: "0" } },
+  { in: { WEIGHT: "0", ELIG: "1" }, out: { WIN: "0" } },
+  { in: { WEIGHT: "0", ELIG: "0" }, out: { WIN: "0" } },
     ],
     hint: "WIN = WEIGHT AND ELIG · Living Device.",
     reward: "QoS weight win lights Living Device",
   },
-{
+  {
     id: "sf.div3",
     title: "Divide op enable",
     kind: "commission",
@@ -36682,14 +36914,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["DIV"],
     rows: [
       { in: { OP: "1", EN: "1" }, out: { DIV: "1" } },
-      { in: { OP: "1", EN: "0" }, out: { DIV: "0" } },
-      { in: { OP: "0", EN: "1" }, out: { DIV: "0" } },
-      { in: { OP: "0", EN: "0" }, out: { DIV: "0" } },
+  { in: { OP: "1", EN: "0" }, out: { DIV: "0" } },
+  { in: { OP: "0", EN: "1" }, out: { DIV: "0" } },
+  { in: { OP: "0", EN: "0" }, out: { DIV: "0" } },
     ],
     hint: "DIV = OP AND EN · Living Device.",
     reward: "Div enable lights Living Device",
   },
-{
+  {
     id: "sf.rem2",
     title: "Remainder op enable",
     kind: "commission",
@@ -36711,14 +36943,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["REM"],
     rows: [
       { in: { OP: "1", EN: "1" }, out: { REM: "1" } },
-      { in: { OP: "1", EN: "0" }, out: { REM: "0" } },
-      { in: { OP: "0", EN: "1" }, out: { REM: "0" } },
-      { in: { OP: "0", EN: "0" }, out: { REM: "0" } },
+  { in: { OP: "1", EN: "0" }, out: { REM: "0" } },
+  { in: { OP: "0", EN: "1" }, out: { REM: "0" } },
+  { in: { OP: "0", EN: "0" }, out: { REM: "0" } },
     ],
     hint: "REM = OP AND EN · Living Device.",
     reward: "Rem enable lights Living Device",
   },
-{
+  {
     id: "sf.fence3",
     title: "Pred-succ memory fence",
     kind: "commission",
@@ -36740,14 +36972,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["FENCE"],
     rows: [
       { in: { PRED: "1", SUCC: "1" }, out: { FENCE: "1" } },
-      { in: { PRED: "1", SUCC: "0" }, out: { FENCE: "0" } },
-      { in: { PRED: "0", SUCC: "1" }, out: { FENCE: "0" } },
-      { in: { PRED: "0", SUCC: "0" }, out: { FENCE: "0" } },
+  { in: { PRED: "1", SUCC: "0" }, out: { FENCE: "0" } },
+  { in: { PRED: "0", SUCC: "1" }, out: { FENCE: "0" } },
+  { in: { PRED: "0", SUCC: "0" }, out: { FENCE: "0" } },
     ],
     hint: "FENCE = PRED AND SUCC · Living Device.",
     reward: "Memory fence lights Living Device",
   },
-{
+  {
     id: "sf.ecall2",
     title: "System-call trap",
     kind: "commission",
@@ -36769,14 +37001,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["TRAP"],
     rows: [
       { in: { SYS: "1", EN: "1" }, out: { TRAP: "1" } },
-      { in: { SYS: "1", EN: "0" }, out: { TRAP: "0" } },
-      { in: { SYS: "0", EN: "1" }, out: { TRAP: "0" } },
-      { in: { SYS: "0", EN: "0" }, out: { TRAP: "0" } },
+  { in: { SYS: "1", EN: "0" }, out: { TRAP: "0" } },
+  { in: { SYS: "0", EN: "1" }, out: { TRAP: "0" } },
+  { in: { SYS: "0", EN: "0" }, out: { TRAP: "0" } },
     ],
     hint: "TRAP = SYS AND EN · Living Device.",
     reward: "ECALL trap lights Living Device",
   },
-{
+  {
     id: "sf.mux2",
     title: "Select steers data1",
     kind: "commission",
@@ -36798,14 +37030,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["Y"],
     rows: [
       { in: { SEL: "1", D1: "1" }, out: { Y: "1" } },
-      { in: { SEL: "1", D1: "0" }, out: { Y: "0" } },
-      { in: { SEL: "0", D1: "1" }, out: { Y: "0" } },
-      { in: { SEL: "0", D1: "0" }, out: { Y: "0" } },
+  { in: { SEL: "1", D1: "0" }, out: { Y: "0" } },
+  { in: { SEL: "0", D1: "1" }, out: { Y: "0" } },
+  { in: { SEL: "0", D1: "0" }, out: { Y: "0" } },
     ],
     hint: "Y = SEL AND D1 · Living Device.",
     reward: "Datapath mux lights Living Device",
   },
-{
+  {
     id: "sf.isa2",
     title: "Matching opcode hit",
     kind: "commission",
@@ -36827,14 +37059,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["HIT"],
     rows: [
       { in: { OPC: "1", MATCH: "1" }, out: { HIT: "1" } },
-      { in: { OPC: "1", MATCH: "0" }, out: { HIT: "0" } },
-      { in: { OPC: "0", MATCH: "1" }, out: { HIT: "0" } },
-      { in: { OPC: "0", MATCH: "0" }, out: { HIT: "0" } },
+  { in: { OPC: "1", MATCH: "0" }, out: { HIT: "0" } },
+  { in: { OPC: "0", MATCH: "1" }, out: { HIT: "0" } },
+  { in: { OPC: "0", MATCH: "0" }, out: { HIT: "0" } },
     ],
     hint: "HIT = OPC AND MATCH · Living Device.",
     reward: "ISA opcode hit lights Living Device",
   },
-{
+  {
     id: "sf.sub2",
     title: "Subtract op enable",
     kind: "commission",
@@ -36856,14 +37088,14 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["SUB"],
     rows: [
       { in: { OP: "1", EN: "1" }, out: { SUB: "1" } },
-      { in: { OP: "1", EN: "0" }, out: { SUB: "0" } },
-      { in: { OP: "0", EN: "1" }, out: { SUB: "0" } },
-      { in: { OP: "0", EN: "0" }, out: { SUB: "0" } },
+  { in: { OP: "1", EN: "0" }, out: { SUB: "0" } },
+  { in: { OP: "0", EN: "1" }, out: { SUB: "0" } },
+  { in: { OP: "0", EN: "0" }, out: { SUB: "0" } },
     ],
     hint: "SUB = OP AND EN · Living Device.",
     reward: "Sub enable lights Living Device",
   },
-{
+  {
     id: "sf.add3",
     title: "Add op enable",
     kind: "commission",
@@ -36885,9 +37117,9 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     outputs: ["ADD"],
     rows: [
       { in: { OP: "1", EN: "1" }, out: { ADD: "1" } },
-      { in: { OP: "1", EN: "0" }, out: { ADD: "0" } },
-      { in: { OP: "0", EN: "1" }, out: { ADD: "0" } },
-      { in: { OP: "0", EN: "0" }, out: { ADD: "0" } },
+  { in: { OP: "1", EN: "0" }, out: { ADD: "0" } },
+  { in: { OP: "0", EN: "1" }, out: { ADD: "0" } },
+  { in: { OP: "0", EN: "0" }, out: { ADD: "0" } },
     ],
     hint: "ADD = OP AND EN · Living Device.",
     reward: "Add enable lights Living Device",

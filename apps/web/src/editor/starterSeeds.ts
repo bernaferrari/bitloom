@@ -10823,6 +10823,101 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+  if (kind === "sop2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TERM0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TERM1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "COVER" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SOP cover — COVER=TERM0∨TERM1 any term covers · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pos2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CLAUSE0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLAUSE1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("POS hold — HOLD=CLAUSE0∧CLAUSE1 all clauses hold · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "prime2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PRIME" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "UNIQUE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ESS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Essential prime — ESS=PRIME∧UNIQUE unique prime is essential · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cov3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ON" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "COVERED" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FULL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Full cover — FULL=ON∧COVERED on-set fully covered · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "nand4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("NAND both — Y=¬(A∧B) NAND of both inputs · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-NAND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "nor4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("NOR either — Y=¬(A∨B) NOR of either input · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-NOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dist3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EXP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Distribute expand — EXP=A∧(B∨C) AND distributes over OR · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "compl3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PUSH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Complement push — PUSH=¬A∨¬B DeMorgan push through AND · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
 
   if (kind === "sat2") {
     placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OVF" });

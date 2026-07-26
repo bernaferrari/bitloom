@@ -12808,5 +12808,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.sop2") {
+    return {
+      title: "SOP any-term cover",
+      missionId,
+      goal: "COVER = TERM0 OR TERM1",
+      place: "Any term covers · Living Device",
+      truth: "Don't-cares still free · Living Device",
+      blurb: "Law: SOP cover — any product term covers on Living Device.",
+    };
+  }
+  if (missionId === "sf.pos2") {
+    return {
+      title: "POS all-clause hold",
+      missionId,
+      goal: "HOLD = CLAUSE0 AND CLAUSE1",
+      place: "All clauses hold · Living Device",
+      truth: "Maxterms still dual · Living Device",
+      blurb: "Law: POS hold — every sum clause must hold on Living Device.",
+    };
+  }
+  if (missionId === "sf.prime2") {
+    return {
+      title: "Essential unique prime",
+      missionId,
+      goal: "ESS = PRIME AND UNIQUE",
+      place: "Unique prime is essential · Living Device",
+      truth: "Non-essential still optional · Living Device",
+      blurb: "Law: Essential prime — unique prime cover is essential on Living Device.",
+    };
+  }
+  if (missionId === "sf.cov3") {
+    return {
+      title: "Full on-set cover",
+      missionId,
+      goal: "FULL = ON AND COVERED",
+      place: "On-set fully covered · Living Device",
+      truth: "Off-set still ignored · Living Device",
+      blurb: "Law: Full cover — entire on-set is covered on Living Device.",
+    };
+  }
+  if (missionId === "sf.nand4") {
+    return {
+      title: "NAND of both inputs",
+      missionId,
+      goal: "Y = NOT (A AND B)",
+      place: "NAND of both · Living Device",
+      truth: "Universal still builds all · Living Device",
+      blurb: "Law: NAND both — low only when both high on Living Device.",
+    };
+  }
+  if (missionId === "sf.nor4") {
+    return {
+      title: "NOR of either input",
+      missionId,
+      goal: "Y = NOT (A OR B)",
+      place: "NOR of either · Living Device",
+      truth: "Universal still dual · Living Device",
+      blurb: "Law: NOR either — high only when both low on Living Device.",
+    };
+  }
+  if (missionId === "sf.dist3") {
+    return {
+      title: "AND-over-OR distribute",
+      missionId,
+      goal: "EXP witnesses A AND (B OR C)",
+      place: "AND distributes over OR · Living Device",
+      truth: "Factor still reverses · Living Device",
+      blurb: "Law: Distribute expand — AND distributes over OR on Living Device.",
+    };
+  }
+  if (missionId === "sf.compl3") {
+    return {
+      title: "DeMorgan complement push",
+      missionId,
+      goal: "PUSH = NOT A OR NOT B",
+      place: "Complement pushes through AND · Living Device",
+      truth: "OR dual still holds · Living Device",
+      blurb: "Law: Complement push — NOT through AND becomes OR on Living Device.",
+    };
+  }
+
   return null;
 }

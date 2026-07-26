@@ -1388,7 +1388,15 @@ const PT: Record<string, string> = {
   "Datapath mux — Y=SEL∧D1 select steers data1 · Living Device": "Datapath mux — Y=SEL∧D1 select dirige data1 · Dispositivo Vivo",
   "ISA opcode hit — HIT=OPC∧MATCH matching opcode hits ISA · Living Device": "ISA opcode hit — HIT=OPC∧MATCH opcode casado da hit na ISA · Dispositivo Vivo",
   "Sub enable — SUB=OP∧EN enabled sub op subtracts · Living Device": "Sub enable — SUB=OP∧EN op sub habilitada subtrai · Dispositivo Vivo",
-  "Add enable — ADD=OP∧EN enabled add op adds · Living Device": "Add enable — ADD=OP∧EN op add habilitada soma · Dispositivo Vivo"
+  "Add enable — ADD=OP∧EN enabled add op adds · Living Device": "Add enable — ADD=OP∧EN op add habilitada soma · Dispositivo Vivo",
+  "SOP cover — COVER=TERM0∨TERM1 any term covers · Living Device": "SOP cover — COVER=TERM0∨TERM1 qualquer termo cobre · Dispositivo Vivo",
+  "POS hold — HOLD=CLAUSE0∧CLAUSE1 all clauses hold · Living Device": "POS hold — HOLD=CLAUSE0∧CLAUSE1 todas clausulas seguram · Dispositivo Vivo",
+  "Essential prime — ESS=PRIME∧UNIQUE unique prime is essential · Living Device": "Essential prime — ESS=PRIME∧UNIQUE primo unico e essencial · Dispositivo Vivo",
+  "Full cover — FULL=ON∧COVERED on-set fully covered · Living Device": "Full cover — FULL=ON∧COVERED on-set totalmente coberto · Dispositivo Vivo",
+  "NAND both — Y=¬(A∧B) NAND of both inputs · Living Device": "NAND both — Y=¬(A∧B) NAND dos dois inputs · Dispositivo Vivo",
+  "NOR either — Y=¬(A∨B) NOR of either input · Living Device": "NOR either — Y=¬(A∨B) NOR de qualquer input · Dispositivo Vivo",
+  "Distribute expand — EXP=A∧(B∨C) AND distributes over OR · Living Device": "Distribute expand — EXP=A∧(B∨C) AND distribui sobre OR · Dispositivo Vivo",
+  "Complement push — PUSH=¬A∨¬B DeMorgan push through AND · Living Device": "Complement push — PUSH=¬A∨¬B DeMorgan empurra pelo AND · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

@@ -1273,6 +1273,14 @@ const EN: Record<string, string> = {
   "sf.isa2": "Build matching opcode hit · Living Device",
   "sf.sub2": "Build subtract op enable · Living Device",
   "sf.add3": "Build add op enable · Living Device",
+  "sf.sop2": "Build SOP any-term cover · Living Device",
+  "sf.pos2": "Build POS all-clause hold · Living Device",
+  "sf.prime2": "Build essential unique prime · Living Device",
+  "sf.cov3": "Build full on-set cover · Living Device",
+  "sf.nand4": "Build NAND of both inputs · Living Device",
+  "sf.nor4": "Build NOR of either input · Living Device",
+  "sf.dist3": "Build AND-over-OR distribute · Living Device",
+  "sf.compl3": "Build DeMorgan complement push · Living Device",
 
 };
 
@@ -2548,6 +2556,14 @@ const PT: Record<string, string> = {
   "sf.isa2": "Monte hit de opcode casado · Dispositivo Vivo",
   "sf.sub2": "Monte enable de op subtract · Dispositivo Vivo",
   "sf.add3": "Monte enable de op add · Dispositivo Vivo",
+  "sf.sop2": "Monte cobertura SOP de qualquer termo · Dispositivo Vivo",
+  "sf.pos2": "Monte hold POS de todas as clausulas · Dispositivo Vivo",
+  "sf.prime2": "Monte primo essencial unico · Dispositivo Vivo",
+  "sf.cov3": "Monte cobertura total do on-set · Dispositivo Vivo",
+  "sf.nand4": "Monte NAND dos dois inputs · Dispositivo Vivo",
+  "sf.nor4": "Monte NOR de qualquer input · Dispositivo Vivo",
+  "sf.dist3": "Monte distribuicao AND-sobre-OR · Dispositivo Vivo",
+  "sf.compl3": "Monte push de complemento DeMorgan · Dispositivo Vivo",
 
 };
 
@@ -3840,6 +3856,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.isa2": "Matching opcode hit",
   "sf.sub2": "Subtract op enable",
   "sf.add3": "Add op enable",
+  "sf.sop2": "SOP any-term cover",
+  "sf.pos2": "POS all-clause hold",
+  "sf.prime2": "Essential unique prime",
+  "sf.cov3": "Full on-set cover",
+  "sf.nand4": "NAND of both inputs",
+  "sf.nor4": "NOR of either input",
+  "sf.dist3": "AND-over-OR distribute",
+  "sf.compl3": "DeMorgan complement push",
 
 };
 
@@ -5115,6 +5139,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.isa2": "Hit de opcode casado",
   "sf.sub2": "Enable de op subtract",
   "sf.add3": "Enable de op add",
+  "sf.sop2": "Cobertura SOP de qualquer termo",
+  "sf.pos2": "Hold POS de todas as clausulas",
+  "sf.prime2": "Primo essencial unico",
+  "sf.cov3": "Cobertura total do on-set",
+  "sf.nand4": "NAND dos dois inputs",
+  "sf.nor4": "NOR de qualquer input",
+  "sf.dist3": "Distribuicao AND-sobre-OR",
+  "sf.compl3": "Push de complemento DeMorgan",
 
 };
 

@@ -753,7 +753,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.div3": {"prompt": "Div: o que latency ainda multi-ciclos, por que by-zero ainda toma trap, e como rem ainda emparelha no Dispositivo Vivo?", "hint": "DIV = OP AND EN · Dispositivo Vivo."},
+  
+  "sf.sop2": {"prompt": "SOP: o que don't-cares ainda livres, por que minterm ainda une, e como prime ainda enxuga no Dispositivo Vivo?", "hint": "COVER = TERM0 OR TERM1 · Dispositivo Vivo."},
+  "sf.pos2": {"prompt": "POS: o que maxterms ainda duais, por que clausula ainda multiplica, e como dual SOP ainda espelha no Dispositivo Vivo?", "hint": "HOLD = CLAUSE0 AND CLAUSE1 · Dispositivo Vivo."},
+  "sf.prime2": {"prompt": "Prime: o que nao-essencial ainda opcional, por que tabela ainda marca X, e como Quine ainda lista no Dispositivo Vivo?", "hint": "ESS = PRIME AND UNIQUE · Dispositivo Vivo."},
+  "sf.cov3": {"prompt": "Cover: o que off-set ainda ignora, por que buraco ainda falha, e como cost ainda conta termos no Dispositivo Vivo?", "hint": "FULL = ON AND COVERED · Dispositivo Vivo."},
+  "sf.nand4": {"prompt": "NAND: o que universal ainda monta tudo, por que bubble ainda empurra, e como DeMorgan ainda reescreve no Dispositivo Vivo?", "hint": "Y = NOT (A AND B) · Dispositivo Vivo."},
+  "sf.nor4": {"prompt": "NOR: o que universal ainda dual, por que bubble ainda sobe, e como AND-OR ainda vira no Dispositivo Vivo?", "hint": "Y = NOT (A OR B) · Dispositivo Vivo."},
+  "sf.dist3": {"prompt": "Dist: o que fator ainda reverte, por que SOP ainda expande, e como area ainda troca no Dispositivo Vivo?", "hint": "EXP testemunha A AND (B OR C) · Dispositivo Vivo."},
+  "sf.compl3": {"prompt": "Compl: o que dual OR ainda vale, por que bubble ainda desce, e como NAND ainda implementa no Dispositivo Vivo?", "hint": "PUSH = NOT A OR NOT B · Dispositivo Vivo."},"sf.div3": {"prompt": "Div: o que latency ainda multi-ciclos, por que by-zero ainda toma trap, e como rem ainda emparelha no Dispositivo Vivo?", "hint": "DIV = OP AND EN · Dispositivo Vivo."},
   "sf.rem2": {"prompt": "Rem: o que sign ainda segue dividend, por que div ainda compartilha hardware, e como by-zero ainda toma trap no Dispositivo Vivo?", "hint": "REM = OP AND EN · Dispositivo Vivo."},
   "sf.fence3": {"prompt": "Fence: o que IO ainda separa, por que pipeline ainda drena, e como multi-hart ainda observa no Dispositivo Vivo?", "hint": "FENCE = PRED AND SUCC · Dispositivo Vivo."},
   "sf.ecall2": {"prompt": "ECALL: o que privilege ainda eleva, por que a0 ainda carrega cause, e como mret ainda retorna no Dispositivo Vivo?", "hint": "TRAP = SYS AND EN · Dispositivo Vivo."},

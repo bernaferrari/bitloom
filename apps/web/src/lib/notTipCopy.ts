@@ -2644,7 +2644,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.div3": {
+  
+  "sf.sop2": {
+    title: "Cobertura SOP de qualquer termo",
+    goal: "COVER = TERM0 OR TERM1",
+    place: "Qualquer termo cobre · Dispositivo Vivo",
+    truth: "Don't-cares ainda livres · Dispositivo Vivo",
+    blurb: "Lei: SOP cover — qualquer termo produto cobre no Dispositivo Vivo.",
+  },
+  "sf.pos2": {
+    title: "Hold POS de todas as clausulas",
+    goal: "HOLD = CLAUSE0 AND CLAUSE1",
+    place: "Todas as clausulas seguram · Dispositivo Vivo",
+    truth: "Maxterms ainda duais · Dispositivo Vivo",
+    blurb: "Lei: POS hold — toda clausula soma deve segurar no Dispositivo Vivo.",
+  },
+  "sf.prime2": {
+    title: "Primo essencial unico",
+    goal: "ESS = PRIME AND UNIQUE",
+    place: "Primo unico e essencial · Dispositivo Vivo",
+    truth: "Nao-essencial ainda opcional · Dispositivo Vivo",
+    blurb: "Lei: Essential prime — primo unico e essencial no Dispositivo Vivo.",
+  },
+  "sf.cov3": {
+    title: "Cobertura total do on-set",
+    goal: "FULL = ON AND COVERED",
+    place: "On-set totalmente coberto · Dispositivo Vivo",
+    truth: "Off-set ainda ignorado · Dispositivo Vivo",
+    blurb: "Lei: Full cover — on-set inteiro coberto no Dispositivo Vivo.",
+  },
+  "sf.nand4": {
+    title: "NAND dos dois inputs",
+    goal: "Y = NOT (A AND B)",
+    place: "NAND dos dois · Dispositivo Vivo",
+    truth: "Universal ainda monta tudo · Dispositivo Vivo",
+    blurb: "Lei: NAND both — baixo so quando ambos altos no Dispositivo Vivo.",
+  },
+  "sf.nor4": {
+    title: "NOR de qualquer input",
+    goal: "Y = NOT (A OR B)",
+    place: "NOR de qualquer · Dispositivo Vivo",
+    truth: "Universal ainda dual · Dispositivo Vivo",
+    blurb: "Lei: NOR either — alto so quando ambos baixos no Dispositivo Vivo.",
+  },
+  "sf.dist3": {
+    title: "Distribuicao AND-sobre-OR",
+    goal: "EXP testemunha A AND (B OR C)",
+    place: "AND distribui sobre OR · Dispositivo Vivo",
+    truth: "Fator ainda reverte · Dispositivo Vivo",
+    blurb: "Lei: Distribute expand — AND distribui sobre OR no Dispositivo Vivo.",
+  },
+  "sf.compl3": {
+    title: "Push de complemento DeMorgan",
+    goal: "PUSH = NOT A OR NOT B",
+    place: "Complemento empurra pelo AND · Dispositivo Vivo",
+    truth: "Dual OR ainda vale · Dispositivo Vivo",
+    blurb: "Lei: Complement push — NOT pelo AND vira OR no Dispositivo Vivo.",
+  },
+"sf.div3": {
     title: "Enable de op divide",
     goal: "DIV = OP AND EN",
     place: "Op div habilitada divide · Dispositivo Vivo",
