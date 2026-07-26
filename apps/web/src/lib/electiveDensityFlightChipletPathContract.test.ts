@@ -59,7 +59,8 @@ describe("elective density + flight/CDR/chiplet path depth", () => {
     const prefAt = dl.indexOf("const DOMAIN_LAB_PREFERENCE");
     const elecAt = dl.indexOf("const DOMAIN_SPECIALTY_ELECTIVES");
     const prefBlock = dl.slice(prefAt, elecAt);
-    const elecBlock = dl.slice(elecAt, elecAt + 16000);
+    const elecEnd = dl.indexOf("\nexport ", elecAt);
+    const elecBlock = dl.slice(elecAt, elecEnd > elecAt ? elecEnd : elecAt + 120000);
     for (const key of DOMAINS) {
       const ps = prefBlock.indexOf(`${key}:`);
       const plb = prefBlock.indexOf("[", ps);
