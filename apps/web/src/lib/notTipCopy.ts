@@ -2630,7 +2630,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.age3": {
+  
+  "sf.cred2": {
+    title: "Release de credit return",
+    goal: "GO = RET AND FREE",
+    place: "Credit free retornado habilita send · Dispositivo Vivo",
+    truth: "Counter ainda incrementa · Dispositivo Vivo",
+    blurb: "Lei: Credit return — credit free retornado habilita send no Dispositivo Vivo.",
+  },
+  "sf.vc2": {
+    title: "Pick de classe de VC",
+    goal: "VC = CLS AND REQ",
+    place: "Request classificado reivindica VC · Dispositivo Vivo",
+    truth: "Classe ainda isola · Dispositivo Vivo",
+    blurb: "Lei: VC class pick — request classificado reivindica VC no Dispositivo Vivo.",
+  },
+  "sf.rtry2": {
+    title: "Retry de nack pendente",
+    goal: "RETRY = NACK AND PEND",
+    place: "Nack em pendente gera retry · Dispositivo Vivo",
+    truth: "Scoreboard ainda segura · Dispositivo Vivo",
+    blurb: "Lei: Nack retry — nack em pendente gera retry no Dispositivo Vivo.",
+  },
+  "sf.tmo2": {
+    title: "Timeout de espera de txn",
+    goal: "TMO = WAIT AND EXP",
+    place: "Expiracao em espera dispara timeout · Dispositivo Vivo",
+    truth: "Watchdog ainda conta · Dispositivo Vivo",
+    blurb: "Lei: Txn timeout — expiracao em espera dispara timeout no Dispositivo Vivo.",
+  },
+  "sf.bpres2": {
+    title: "Backpressure de buffer cheio",
+    goal: "HOLD = FULL AND VALID",
+    place: "Valid em cheio segura beat · Dispositivo Vivo",
+    truth: "Ready ainda cai · Dispositivo Vivo",
+    blurb: "Lei: Backpressure hold — valid em cheio segura beat no Dispositivo Vivo.",
+  },
+  "sf.adec2": {
+    title: "Hit de decode de address",
+    goal: "DEV = HIT AND SEL",
+    place: "Hit select habilita device · Dispositivo Vivo",
+    truth: "Base ainda compara · Dispositivo Vivo",
+    blurb: "Lei: Addr decode — hit select habilita device no Dispositivo Vivo.",
+  },
+  "sf.arb2": {
+    title: "Grant de request mascarado",
+    goal: "GNT = REQA AND MASK",
+    place: "Request mascarado vence grant · Dispositivo Vivo",
+    truth: "Round-robin ainda rotaciona · Dispositivo Vivo",
+    blurb: "Lei: Masked arbiter — request mascarado vence grant no Dispositivo Vivo.",
+  },
+  "sf.skid3": {
+    title: "Capture de skid em stall",
+    goal: "CAP = IN_V AND STALL",
+    place: "Valid em stall captura skid · Dispositivo Vivo",
+    truth: "Bubble ainda esconde · Dispositivo Vivo",
+    blurb: "Lei: Skid capture — valid em stall captura skid no Dispositivo Vivo.",
+  },
+"sf.age3": {
     title: "Pick de issue oldest-ready",
     goal: "PICK = OLD AND RDY",
     place: "Oldest ready vence issue · Dispositivo Vivo",

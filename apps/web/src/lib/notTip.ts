@@ -11674,5 +11674,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.cred2") {
+    return {
+      title: "Credit return release",
+      missionId,
+      goal: "GO = RET AND FREE",
+      place: "Returned free credit enables send · Living Device",
+      truth: "Counter still increments · Living Device",
+      blurb: "Law: Credit return — returned free credit enables send on Living Device.",
+    };
+  }
+  if (missionId === "sf.vc2") {
+    return {
+      title: "Virtual-channel class pick",
+      missionId,
+      goal: "VC = CLS AND REQ",
+      place: "Classed request claims VC · Living Device",
+      truth: "Class still isolates · Living Device",
+      blurb: "Law: VC class pick — classed request claims VC on Living Device.",
+    };
+  }
+  if (missionId === "sf.rtry2") {
+    return {
+      title: "Nack-pending retry",
+      missionId,
+      goal: "RETRY = NACK AND PEND",
+      place: "Nack on pending issues retry · Living Device",
+      truth: "Scoreboard still holds · Living Device",
+      blurb: "Law: Nack retry — nack on pending issues retry on Living Device.",
+    };
+  }
+  if (missionId === "sf.tmo2") {
+    return {
+      title: "Transaction wait timeout",
+      missionId,
+      goal: "TMO = WAIT AND EXP",
+      place: "Waited expiry fires timeout · Living Device",
+      truth: "Watchdog still counts · Living Device",
+      blurb: "Law: Txn timeout — waited expiry fires timeout on Living Device.",
+    };
+  }
+  if (missionId === "sf.bpres2") {
+    return {
+      title: "Full-buffer backpressure",
+      missionId,
+      goal: "HOLD = FULL AND VALID",
+      place: "Full valid holds beat · Living Device",
+      truth: "Ready still drops · Living Device",
+      blurb: "Law: Backpressure hold — full valid holds beat on Living Device.",
+    };
+  }
+  if (missionId === "sf.adec2") {
+    return {
+      title: "Address decode device hit",
+      missionId,
+      goal: "DEV = HIT AND SEL",
+      place: "Hit select enables device · Living Device",
+      truth: "Base still compares · Living Device",
+      blurb: "Law: Addr decode — hit select enables device on Living Device.",
+    };
+  }
+  if (missionId === "sf.arb2") {
+    return {
+      title: "Masked request grant",
+      missionId,
+      goal: "GNT = REQA AND MASK",
+      place: "Masked request wins grant · Living Device",
+      truth: "Round-robin still rotates · Living Device",
+      blurb: "Law: Masked arbiter — masked request wins grant on Living Device.",
+    };
+  }
+  if (missionId === "sf.skid3") {
+    return {
+      title: "Stalled valid skid capture",
+      missionId,
+      goal: "CAP = IN_V AND STALL",
+      place: "Stalled valid captures skid · Living Device",
+      truth: "Bubble still hides · Living Device",
+      blurb: "Law: Skid capture — stalled valid captures skid on Living Device.",
+    };
+  }
+
   return null;
 }

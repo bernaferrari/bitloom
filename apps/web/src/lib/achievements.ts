@@ -1823,6 +1823,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.flush3":
     case "sf.pred3":
       return ["first_light", "both_agree"];
+
+    case "sf.cred2":
+    case "sf.vc2":
+    case "sf.rtry2":
+    case "sf.tmo2":
+    case "sf.bpres2":
+    case "sf.adec2":
+    case "sf.arb2":
+    case "sf.skid3":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

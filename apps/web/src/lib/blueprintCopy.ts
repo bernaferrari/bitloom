@@ -739,7 +739,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.age3": {"prompt": "Age pick: o que matrix ainda compara, por que fair ainda rotaciona, e como stall ainda segura no Dispositivo Vivo?", "hint": "PICK = OLD AND RDY · Dispositivo Vivo."},
+  
+  "sf.cred2": {"prompt": "Credit: o que counter ainda incrementa, por que stall ainda espera vazio, e como VC ainda rastreia no Dispositivo Vivo?", "hint": "GO = RET AND FREE · Dispositivo Vivo."},
+  "sf.vc2": {"prompt": "VC: o que classe ainda isola, por que deadlock ainda quebra, e como credit ainda e por VC no Dispositivo Vivo?", "hint": "VC = CLS AND REQ · Dispositivo Vivo."},
+  "sf.rtry2": {"prompt": "Retry: o que scoreboard ainda segura, por que timeout ainda limita, e como id ainda casa no Dispositivo Vivo?", "hint": "RETRY = NACK AND PEND · Dispositivo Vivo."},
+  "sf.tmo2": {"prompt": "Timeout: o que watchdog ainda conta, por que abort ainda limpa, e como retry ainda segue no Dispositivo Vivo?", "hint": "TMO = WAIT AND EXP · Dispositivo Vivo."},
+  "sf.bpres2": {"prompt": "Backpressure: o que ready ainda cai, por que skid ainda pega, e como credit ainda drena no Dispositivo Vivo?", "hint": "HOLD = FULL AND VALID · Dispositivo Vivo."},
+  "sf.adec2": {"prompt": "Decode: o que base ainda compara, por que hole ainda faz nack, e como map ainda direciona no Dispositivo Vivo?", "hint": "DEV = HIT AND SEL · Dispositivo Vivo."},
+  "sf.arb2": {"prompt": "Arbiter: o que round-robin ainda rotaciona, por que priority ainda sobrescreve, e como lock ainda segura no Dispositivo Vivo?", "hint": "GNT = REQA AND MASK · Dispositivo Vivo."},
+  "sf.skid3": {"prompt": "Skid: o que bubble ainda esconde, por que ready ainda fica alto um beat, e como data ainda segura no Dispositivo Vivo?", "hint": "CAP = IN_V AND STALL · Dispositivo Vivo."},"sf.age3": {"prompt": "Age pick: o que matrix ainda compara, por que fair ainda rotaciona, e como stall ainda segura no Dispositivo Vivo?", "hint": "PICK = OLD AND RDY · Dispositivo Vivo."},
   "sf.wake3": {"prompt": "Wake: o que CAM ainda casa, por que selective ainda filtra, e como IQ ainda arma no Dispositivo Vivo?", "hint": "WAKE = TAG AND BROAD · Dispositivo Vivo."},
   "sf.rob3": {"prompt": "ROB trap: o que younger ainda faz squash, por que cause ainda trava, e como freelist ainda restaura no Dispositivo Vivo?", "hint": "TRAP = HEAD AND EXC · Dispositivo Vivo."},
   "sf.iq3": {"prompt": "IQ select: o que port ainda liga, por que compacted ainda shift, e como wake ainda alimenta no Dispositivo Vivo?", "hint": "SEL = RDY AND OLD · Dispositivo Vivo."},

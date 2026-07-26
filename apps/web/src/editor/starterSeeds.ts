@@ -11114,6 +11114,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "cred2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RET" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FREE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Credit return — GO=RET∧FREE returned free credit enables send · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vc2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CLS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "VC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VC class pick — VC=CLS∧REQ classed request claims VC · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rtry2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NACK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PEND" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RETRY" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Nack retry — RETRY=NACK∧PEND nack on pending issues retry · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tmo2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WAIT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EXP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TMO" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Txn timeout — TMO=WAIT∧EXP waited expiry fires timeout · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "bpres2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FULL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Backpressure hold — HOLD=FULL∧VALID full valid holds beat · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "adec2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HIT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SEL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DEV" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Addr decode — DEV=HIT∧SEL hit select enables device · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "arb2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQA" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MASK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GNT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Masked arbiter — GNT=REQA∧MASK masked request wins grant · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "skid3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IN_V" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "STALL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Skid capture — CAP=IN_V∧STALL stalled valid captures skid · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

@@ -1161,6 +1161,14 @@ const EN: Record<string, string> = {
   "sf.stall3": "Build load-use interlock · Living Device",
   "sf.flush3": "Build wrong-path branch flush · Living Device",
   "sf.pred3": "Build history-bias predict · Living Device",
+  "sf.cred2": "Build credit return release · Living Device",
+  "sf.vc2": "Build virtual-channel class pick · Living Device",
+  "sf.rtry2": "Build nack-pending retry · Living Device",
+  "sf.tmo2": "Build transaction wait timeout · Living Device",
+  "sf.bpres2": "Build full-buffer backpressure · Living Device",
+  "sf.adec2": "Build address decode device hit · Living Device",
+  "sf.arb2": "Build masked request grant · Living Device",
+  "sf.skid3": "Build stalled valid skid capture · Living Device",
 
 };
 
@@ -2324,6 +2332,14 @@ const PT: Record<string, string> = {
   "sf.stall3": "Monte interlock load-use · Dispositivo Vivo",
   "sf.flush3": "Monte flush de branch wrong-path · Dispositivo Vivo",
   "sf.pred3": "Monte predict history-bias · Dispositivo Vivo",
+  "sf.cred2": "Monte release de credit return · Dispositivo Vivo",
+  "sf.vc2": "Monte pick de classe de VC · Dispositivo Vivo",
+  "sf.rtry2": "Monte retry de nack pendente · Dispositivo Vivo",
+  "sf.tmo2": "Monte timeout de espera de txn · Dispositivo Vivo",
+  "sf.bpres2": "Monte backpressure de buffer cheio · Dispositivo Vivo",
+  "sf.adec2": "Monte hit de decode de address · Dispositivo Vivo",
+  "sf.arb2": "Monte grant de request mascarado · Dispositivo Vivo",
+  "sf.skid3": "Monte capture de skid em stall · Dispositivo Vivo",
 
 };
 
@@ -3504,6 +3520,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.stall3": "Load-use interlock",
   "sf.flush3": "Wrong-path branch flush",
   "sf.pred3": "History-bias predict",
+  "sf.cred2": "Credit return release",
+  "sf.vc2": "Virtual-channel class pick",
+  "sf.rtry2": "Nack-pending retry",
+  "sf.tmo2": "Transaction wait timeout",
+  "sf.bpres2": "Full-buffer backpressure",
+  "sf.adec2": "Address decode device hit",
+  "sf.arb2": "Masked request grant",
+  "sf.skid3": "Stalled valid skid capture",
 
 };
 
@@ -4667,6 +4691,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.stall3": "Interlock load-use",
   "sf.flush3": "Flush de branch wrong-path",
   "sf.pred3": "Predict history-bias",
+  "sf.cred2": "Release de credit return",
+  "sf.vc2": "Pick de classe de VC",
+  "sf.rtry2": "Retry de nack pendente",
+  "sf.tmo2": "Timeout de espera de txn",
+  "sf.bpres2": "Backpressure de buffer cheio",
+  "sf.adec2": "Hit de decode de address",
+  "sf.arb2": "Grant de request mascarado",
+  "sf.skid3": "Capture de skid em stall",
 
 };
 

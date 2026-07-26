@@ -1276,7 +1276,15 @@ const PT: Record<string, string> = {
   "Forward mux — FWD=MATCH∧VALID matching valid result forwards · Living Device": "Forward mux — FWD=MATCH∧VALID result valid casado faz forward · Dispositivo Vivo",
   "Load-use stall — STALL=LOAD∧USE load-use forces stall · Living Device": "Load-use stall — STALL=LOAD∧USE load-use forca stall · Dispositivo Vivo",
   "Branch flush — FLUSH=TAKE∧WRONG mispredict take flushes · Living Device": "Branch flush — FLUSH=TAKE∧WRONG take de mispredict faz flush · Dispositivo Vivo",
-  "Branch predict — TAKE=HIST∧BIAS history and bias predict take · Living Device": "Branch predict — TAKE=HIST∧BIAS history e bias predizem take · Dispositivo Vivo"
+  "Branch predict — TAKE=HIST∧BIAS history and bias predict take · Living Device": "Branch predict — TAKE=HIST∧BIAS history e bias predizem take · Dispositivo Vivo",
+  "Credit return — GO=RET∧FREE returned free credit enables send · Living Device": "Credit return — GO=RET∧FREE credit free retornado habilita send · Dispositivo Vivo",
+  "VC class pick — VC=CLS∧REQ classed request claims VC · Living Device": "VC class pick — VC=CLS∧REQ request classificado reivindica VC · Dispositivo Vivo",
+  "Nack retry — RETRY=NACK∧PEND nack on pending issues retry · Living Device": "Nack retry — RETRY=NACK∧PEND nack em pendente gera retry · Dispositivo Vivo",
+  "Txn timeout — TMO=WAIT∧EXP waited expiry fires timeout · Living Device": "Txn timeout — TMO=WAIT∧EXP expiracao em espera dispara timeout · Dispositivo Vivo",
+  "Backpressure hold — HOLD=FULL∧VALID full valid holds beat · Living Device": "Backpressure hold — HOLD=FULL∧VALID valid em cheio segura beat · Dispositivo Vivo",
+  "Addr decode — DEV=HIT∧SEL hit select enables device · Living Device": "Addr decode — DEV=HIT∧SEL hit select habilita device · Dispositivo Vivo",
+  "Masked arbiter — GNT=REQA∧MASK masked request wins grant · Living Device": "Masked arbiter — GNT=REQA∧MASK request mascarado vence grant · Dispositivo Vivo",
+  "Skid capture — CAP=IN_V∧STALL stalled valid captures skid · Living Device": "Skid capture — CAP=IN_V∧STALL valid em stall captura skid · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
