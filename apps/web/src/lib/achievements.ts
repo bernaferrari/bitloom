@@ -1713,6 +1713,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.flit2":
     case "sf.qos2":
       return ["first_light", "both_agree"];
+
+    case "sf.wake2":
+    case "sf.ren2":
+    case "sf.free2":
+    case "sf.iss2":
+    case "sf.cmmt2":
+    case "sf.sqsh2":
+    case "sf.raw2":
+    case "sf.btb2":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

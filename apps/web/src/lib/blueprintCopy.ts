@@ -728,7 +728,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.skid2": {"prompt": "Skid: o que ready ainda desativa, por que bubble ainda absorve, e como dual-slot ainda cobre no Dispositivo Vivo?", "hint": "HOLD = VALID AND STALL · Dispositivo Vivo."},
+  
+  "sf.wake2": {"prompt": "Wake: o que IQ ainda arma, por que broadcast ainda espalha, e como selective ainda filtra no Dispositivo Vivo?", "hint": "WAKE = RDY AND MATCH · Dispositivo Vivo."},
+  "sf.ren2": {"prompt": "Rename: o que RAT ainda atualiza, por que WAW ainda dissolve, e como stall ainda espera no Dispositivo Vivo?", "hint": "MAP = ARCH AND FREE · Dispositivo Vivo."},
+  "sf.free2": {"prompt": "Freelist: o que squash ainda restaura, por que empty ainda trava rename, e como checkpoint ainda tira snapshot no Dispositivo Vivo?", "hint": "FREE = RETIRE AND OLD · Dispositivo Vivo."},
+  "sf.iss2": {"prompt": "Issue: o que age ainda desempata, por que porta ainda liga FU, e como back-to-back ainda encadeia no Dispositivo Vivo?", "hint": "ISSUE = RDY AND PORT · Dispositivo Vivo."},
+  "sf.cmmt2": {"prompt": "Commit: o que in-order ainda liga, por que exception ainda bloqueia, e como store ainda drena no Dispositivo Vivo?", "hint": "COMMIT = HEAD AND DONE · Dispositivo Vivo."},
+  "sf.sqsh2": {"prompt": "Squash: o que freelist ainda restaura, por que fetch ainda redireciona, e como ROB ainda faz rollback no Dispositivo Vivo?", "hint": "SQUASH = MISP AND YOUNG · Dispositivo Vivo."},
+  "sf.raw2": {"prompt": "RAW: o que bypass ainda cobre, por que stall ainda insere, e como rename ainda rastreia no Dispositivo Vivo?", "hint": "HAZ = USE AND PROD · Dispositivo Vivo."},
+  "sf.btb2": {"prompt": "BTB: o que miss ainda cai no fall-through, por que alias ainda confunde, e como update ainda instala no Dispositivo Vivo?", "hint": "TGT = PC AND HIT · Dispositivo Vivo."},"sf.skid2": {"prompt": "Skid: o que ready ainda desativa, por que bubble ainda absorve, e como dual-slot ainda cobre no Dispositivo Vivo?", "hint": "HOLD = VALID AND STALL · Dispositivo Vivo."},
   "sf.crd2": {"prompt": "Credit: o que return ainda libera, por que zero ainda bloqueia, e como VC ainda rastreia no Dispositivo Vivo?", "hint": "GO = CRED AND REQ · Dispositivo Vivo."},
   "sf.rr2": {"prompt": "RR: o que pointer ainda avanca, por que starve ainda termina, e como mask ainda rotaciona no Dispositivo Vivo?", "hint": "GRANT = A AND TURN · Dispositivo Vivo."},
   "sf.prio2": {"prompt": "Prio: o que baixa ainda espera, por que fixed ainda starve, e como aging ainda eleva no Dispositivo Vivo?", "hint": "WIN = HI AND REQ · Dispositivo Vivo."},

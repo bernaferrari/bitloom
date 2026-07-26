@@ -10783,5 +10783,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.wake2") {
+    return {
+      title: "Ready-tag wake match",
+      missionId,
+      goal: "WAKE = RDY AND MATCH",
+      place: "Ready tag wakes dependents · Living Device",
+      truth: "IQ still arms · Living Device",
+      blurb: "Law: Wake match — ready tag wakes dependents on Living Device.",
+    };
+  }
+  if (missionId === "sf.ren2") {
+    return {
+      title: "Rename free-phys map",
+      missionId,
+      goal: "MAP = ARCH AND FREE",
+      place: "Free phys maps arch reg · Living Device",
+      truth: "RAT still updates · Living Device",
+      blurb: "Law: Rename map — free phys maps arch reg on Living Device.",
+    };
+  }
+  if (missionId === "sf.free2") {
+    return {
+      title: "Retire freelist return",
+      missionId,
+      goal: "FREE = RETIRE AND OLD",
+      place: "Retire frees old phys · Living Device",
+      truth: "Squash still restores · Living Device",
+      blurb: "Law: Freelist return — retire frees old phys on Living Device.",
+    };
+  }
+  if (missionId === "sf.iss2") {
+    return {
+      title: "Ready port issue",
+      missionId,
+      goal: "ISSUE = RDY AND PORT",
+      place: "Ready op takes free port · Living Device",
+      truth: "Age still breaks ties · Living Device",
+      blurb: "Law: Issue select — ready op takes free port on Living Device.",
+    };
+  }
+  if (missionId === "sf.cmmt2") {
+    return {
+      title: "ROB head commit",
+      missionId,
+      goal: "COMMIT = HEAD AND DONE",
+      place: "ROB head commits when done · Living Device",
+      truth: "In-order still binds · Living Device",
+      blurb: "Law: ROB commit — ROB head commits when done on Living Device.",
+    };
+  }
+  if (missionId === "sf.sqsh2") {
+    return {
+      title: "Mispredict squash younger",
+      missionId,
+      goal: "SQUASH = MISP AND YOUNG",
+      place: "Mispredict squashes younger · Living Device",
+      truth: "Freelist still restores · Living Device",
+      blurb: "Law: Squash younger — mispredict squashes younger on Living Device.",
+    };
+  }
+  if (missionId === "sf.raw2") {
+    return {
+      title: "RAW producer hazard",
+      missionId,
+      goal: "HAZ = USE AND PROD",
+      place: "Consumer needs prior producer · Living Device",
+      truth: "Bypass still covers · Living Device",
+      blurb: "Law: RAW hazard — consumer needs prior producer on Living Device.",
+    };
+  }
+  if (missionId === "sf.btb2") {
+    return {
+      title: "BTB hit target",
+      missionId,
+      goal: "TGT = PC AND HIT",
+      place: "BTB hit supplies target · Living Device",
+      truth: "Miss still falls through · Living Device",
+      blurb: "Law: BTB hit target — BTB hit supplies target on Living Device.",
+    };
+  }
+
   return null;
 }

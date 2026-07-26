@@ -10047,6 +10047,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "wake2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RDY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MATCH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Wake match — WAKE=RDY∧MATCH ready tag wakes dependents · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ren2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ARCH" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FREE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Rename map — MAP=ARCH∧FREE free phys maps arch reg · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "free2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RETIRE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OLD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FREE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Freelist return — FREE=RETIRE∧OLD retire frees old phys · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "iss2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RDY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PORT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ISSUE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Issue select — ISSUE=RDY∧PORT ready op takes free port · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cmmt2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HEAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DONE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "COMMIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ROB commit — COMMIT=HEAD∧DONE ROB head commits when done · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sqsh2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "YOUNG" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SQUASH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Squash younger — SQUASH=MISP∧YOUNG mispredict squashes younger · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "raw2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "USE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PROD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HAZ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RAW hazard — HAZ=USE∧PROD consumer needs prior producer · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "btb2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TGT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BTB hit target — TGT=PC∧HIT BTB hit supplies target · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

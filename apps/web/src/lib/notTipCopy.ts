@@ -2619,7 +2619,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.skid2": {
+  
+  "sf.wake2": {
+    title: "Wake match de ready-tag",
+    goal: "WAKE = RDY AND MATCH",
+    place: "Tag ready acorda dependentes · Dispositivo Vivo",
+    truth: "IQ ainda arma · Dispositivo Vivo",
+    blurb: "Lei: Wake match — tag ready acorda dependentes no Dispositivo Vivo.",
+  },
+  "sf.ren2": {
+    title: "Map rename free-phys",
+    goal: "MAP = ARCH AND FREE",
+    place: "Phys livre mapeia reg arch · Dispositivo Vivo",
+    truth: "RAT ainda atualiza · Dispositivo Vivo",
+    blurb: "Lei: Rename map — phys livre mapeia reg arch no Dispositivo Vivo.",
+  },
+  "sf.free2": {
+    title: "Return freelist no retire",
+    goal: "FREE = RETIRE AND OLD",
+    place: "Retire libera phys antigo · Dispositivo Vivo",
+    truth: "Squash ainda restaura · Dispositivo Vivo",
+    blurb: "Lei: Freelist return — retire libera phys antigo no Dispositivo Vivo.",
+  },
+  "sf.iss2": {
+    title: "Issue de porta ready",
+    goal: "ISSUE = RDY AND PORT",
+    place: "Op ready toma porta livre · Dispositivo Vivo",
+    truth: "Age ainda desempata · Dispositivo Vivo",
+    blurb: "Lei: Issue select — op ready toma porta livre no Dispositivo Vivo.",
+  },
+  "sf.cmmt2": {
+    title: "Commit de head do ROB",
+    goal: "COMMIT = HEAD AND DONE",
+    place: "Head do ROB faz commit quando done · Dispositivo Vivo",
+    truth: "In-order ainda liga · Dispositivo Vivo",
+    blurb: "Lei: ROB commit — head do ROB faz commit quando done no Dispositivo Vivo.",
+  },
+  "sf.sqsh2": {
+    title: "Squash de mais jovens no mispredict",
+    goal: "SQUASH = MISP AND YOUNG",
+    place: "Mispredict faz squash de mais jovens · Dispositivo Vivo",
+    truth: "Freelist ainda restaura · Dispositivo Vivo",
+    blurb: "Lei: Squash younger — mispredict faz squash de mais jovens no Dispositivo Vivo.",
+  },
+  "sf.raw2": {
+    title: "Hazard RAW de producer",
+    goal: "HAZ = USE AND PROD",
+    place: "Consumidor precisa de producer previo · Dispositivo Vivo",
+    truth: "Bypass ainda cobre · Dispositivo Vivo",
+    blurb: "Lei: RAW hazard — consumidor precisa de producer previo no Dispositivo Vivo.",
+  },
+  "sf.btb2": {
+    title: "Target de hit BTB",
+    goal: "TGT = PC AND HIT",
+    place: "Hit BTB fornece target · Dispositivo Vivo",
+    truth: "Miss ainda cai no fall-through · Dispositivo Vivo",
+    blurb: "Lei: BTB hit target — hit BTB fornece target no Dispositivo Vivo.",
+  },
+"sf.skid2": {
     title: "Hold de skid buffer",
     goal: "HOLD = VALID AND STALL",
     place: "Skid segura beat aceito · Dispositivo Vivo",

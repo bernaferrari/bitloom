@@ -1188,7 +1188,15 @@ const PT: Record<string, string> = {
   "Beat fire — BEAT=VALID∧READY handshake transfers beat · Living Device": "Beat fire — BEAT=VALID∧READY handshake transfere beat · Dispositivo Vivo",
   "Valid stall — STALL=VALID∧RDY_N valid waits when not ready · Living Device": "Valid stall — STALL=VALID∧RDY_N valid espera quando not ready · Dispositivo Vivo",
   "Flit packet — PKT=HEAD∧BODY head+body form packet · Living Device": "Flit packet — PKT=HEAD∧BODY head+body formam packet · Dispositivo Vivo",
-  "QoS pass — PASS=QOS∧READY high QoS passes first · Living Device": "QoS pass — PASS=QOS∧READY alto QoS passa primeiro · Dispositivo Vivo"
+  "QoS pass — PASS=QOS∧READY high QoS passes first · Living Device": "QoS pass — PASS=QOS∧READY alto QoS passa primeiro · Dispositivo Vivo",
+  "Wake match — WAKE=RDY∧MATCH ready tag wakes dependents · Living Device": "Wake match — WAKE=RDY∧MATCH tag ready acorda dependentes · Dispositivo Vivo",
+  "Rename map — MAP=ARCH∧FREE free phys maps arch reg · Living Device": "Rename map — MAP=ARCH∧FREE phys livre mapeia reg arch · Dispositivo Vivo",
+  "Freelist return — FREE=RETIRE∧OLD retire frees old phys · Living Device": "Freelist return — FREE=RETIRE∧OLD retire libera phys antigo · Dispositivo Vivo",
+  "Issue select — ISSUE=RDY∧PORT ready op takes free port · Living Device": "Issue select — ISSUE=RDY∧PORT op ready toma porta livre · Dispositivo Vivo",
+  "ROB commit — COMMIT=HEAD∧DONE ROB head commits when done · Living Device": "ROB commit — COMMIT=HEAD∧DONE head do ROB faz commit quando done · Dispositivo Vivo",
+  "Squash younger — SQUASH=MISP∧YOUNG mispredict squashes younger · Living Device": "Squash younger — SQUASH=MISP∧YOUNG mispredict faz squash de mais jovens · Dispositivo Vivo",
+  "RAW hazard — HAZ=USE∧PROD consumer needs prior producer · Living Device": "RAW hazard — HAZ=USE∧PROD consumidor precisa de producer previo · Dispositivo Vivo",
+  "BTB hit target — TGT=PC∧HIT BTB hit supplies target · Living Device": "BTB hit target — TGT=PC∧HIT hit BTB fornece target · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

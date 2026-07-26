@@ -4095,7 +4095,11 @@ const PT: Record<string, string> = {
   "path.wbfill": "WBUF fill no Dispositivo Vivo: ST∧SLOT. Nomeie store entrando em slot livre do write-buffer.",
 
   "path.skid2": "Skid no Dispositivo Vivo: VALID∧STALL. Nomeie skid segurando beat aceito.",
-  "path.crd2": "Credit no Dispositivo Vivo: CRED∧REQ. Nomeie credit permitindo forward.",
+
+  "path.wake2": "Wake no Dispositivo Vivo: RDY∧MATCH. Nomeie tag ready acordando dependentes.",
+  "path.raw2": "RAW no Dispositivo Vivo: USE∧PROD. Nomeie consumidor precisando de producer previo.",
+  "path.onehot3": "One-hot no Dispositivo Vivo: STATE∧NEXT. Nomeie one-hot codificando estado exclusivo.",
+  "path.safe3": "Safe FSM no Dispositivo Vivo: ILLEGAL∧RESET. Nomeie estado ilegal recuperando para reset.",  "path.crd2": "Credit no Dispositivo Vivo: CRED∧REQ. Nomeie credit permitindo forward.",
   "path.rr2": "RR no Dispositivo Vivo: A∧TURN. Nomeie round-robin concedendo no turn.",
   "path.prio2": "Prio no Dispositivo Vivo: HI∧REQ. Nomeie alta prioridade vencendo grant.",
   "path.beat2": "Beat no Dispositivo Vivo: VALID∧READY. Nomeie handshake transferindo beat.",

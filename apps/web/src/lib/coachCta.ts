@@ -1073,6 +1073,14 @@ const EN: Record<string, string> = {
   "sf.stallv": "Build valid not-ready stall · Living Device",
   "sf.flit2": "Build head-body flit packet · Living Device",
   "sf.qos2": "Build QoS ready pass · Living Device",
+  "sf.wake2": "Build ready-tag wake match · Living Device",
+  "sf.ren2": "Build rename free-phys map · Living Device",
+  "sf.free2": "Build retire freelist return · Living Device",
+  "sf.iss2": "Build ready port issue · Living Device",
+  "sf.cmmt2": "Build ROB head commit · Living Device",
+  "sf.sqsh2": "Build mispredict squash younger · Living Device",
+  "sf.raw2": "Build RAW producer hazard · Living Device",
+  "sf.btb2": "Build BTB hit target · Living Device",
 
 };
 
@@ -2148,6 +2156,14 @@ const PT: Record<string, string> = {
   "sf.stallv": "Monte stall de valid not-ready · Dispositivo Vivo",
   "sf.flit2": "Monte packet flit head-body · Dispositivo Vivo",
   "sf.qos2": "Monte pass QoS ready · Dispositivo Vivo",
+  "sf.wake2": "Monte wake match de ready-tag · Dispositivo Vivo",
+  "sf.ren2": "Monte map rename free-phys · Dispositivo Vivo",
+  "sf.free2": "Monte return freelist no retire · Dispositivo Vivo",
+  "sf.iss2": "Monte issue de porta ready · Dispositivo Vivo",
+  "sf.cmmt2": "Monte commit de head do ROB · Dispositivo Vivo",
+  "sf.sqsh2": "Monte squash de mais jovens no mispredict · Dispositivo Vivo",
+  "sf.raw2": "Monte hazard RAW de producer · Dispositivo Vivo",
+  "sf.btb2": "Monte target de hit BTB · Dispositivo Vivo",
 
 };
 
@@ -3240,6 +3256,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.stallv": "Valid not-ready stall",
   "sf.flit2": "Head-body flit packet",
   "sf.qos2": "QoS ready pass",
+  "sf.wake2": "Ready-tag wake match",
+  "sf.ren2": "Rename free-phys map",
+  "sf.free2": "Retire freelist return",
+  "sf.iss2": "Ready port issue",
+  "sf.cmmt2": "ROB head commit",
+  "sf.sqsh2": "Mispredict squash younger",
+  "sf.raw2": "RAW producer hazard",
+  "sf.btb2": "BTB hit target",
 
 };
 
@@ -4315,6 +4339,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.stallv": "Stall de valid not-ready",
   "sf.flit2": "Packet flit head-body",
   "sf.qos2": "Pass QoS ready",
+  "sf.wake2": "Wake match de ready-tag",
+  "sf.ren2": "Map rename free-phys",
+  "sf.free2": "Return freelist no retire",
+  "sf.iss2": "Issue de porta ready",
+  "sf.cmmt2": "Commit de head do ROB",
+  "sf.sqsh2": "Squash de mais jovens no mispredict",
+  "sf.raw2": "Hazard RAW de producer",
+  "sf.btb2": "Target de hit BTB",
 
 };
 
