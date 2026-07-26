@@ -2583,7 +2583,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.nmh": {
+  
+  "sf.sstatus": {
+    title: "SSTATUS legivel",
+    goal: "VIEW = SIE AND READ",
+    place: "Status S-mode e legivel · Dispositivo Vivo",
+    truth: "SPIE ainda sombreia · Dispositivo Vivo",
+    blurb: "Lei: SSTATUS — status S-mode e legivel no Dispositivo Vivo.",
+  },
+  "sf.sie-g": {
+    title: "SIE habilitando IRQ pending",
+    goal: "TAKE = SIE AND PEND",
+    place: "Enable mais pending toma o IRQ · Dispositivo Vivo",
+    truth: "MIE global ainda gateia · Dispositivo Vivo",
+    blurb: "Lei: SIE — enable mais pending toma o IRQ no Dispositivo Vivo.",
+  },
+  "sf.sip-p": {
+    title: "Latch de SIP pending",
+    goal: "PEND = IRQ AND EN",
+    place: "IRQ habilitado latcha pending · Dispositivo Vivo",
+    truth: "Software ainda limpa · Dispositivo Vivo",
+    blurb: "Lei: SIP — IRQ habilitado latcha pending no Dispositivo Vivo.",
+  },
+  "sf.sedeleg": {
+    title: "Delegacao de exception para S",
+    goal: "TO_S = EXC AND DELEG",
+    place: "Exceptions delegadas vao para S · Dispositivo Vivo",
+    truth: "Page faults ainda caem em S · Dispositivo Vivo",
+    blurb: "Lei: SEDELEG — exceptions delegadas vao para S no Dispositivo Vivo.",
+  },
+  "sf.sideleg": {
+    title: "Delegacao de interrupt para S",
+    goal: "TO_S = IRQ AND DELEG",
+    place: "Interrupts delegados vao para S · Dispositivo Vivo",
+    truth: "Timer ainda cai em S · Dispositivo Vivo",
+    blurb: "Lei: SIDELEG — interrupts delegados vao para S no Dispositivo Vivo.",
+  },
+  "sf.sepc-w": {
+    title: "SEPC salvando PC do trap",
+    goal: "SAVE = TRAP AND PC",
+    place: "Trap salva o PC de retorno · Dispositivo Vivo",
+    truth: "SRET ainda restaura · Dispositivo Vivo",
+    blurb: "Lei: SEPC — trap salva o PC de retorno no Dispositivo Vivo.",
+  },
+  "sf.stval-c": {
+    title: "STVAL com endereco de fault",
+    goal: "BAD = FAULT AND ADDR",
+    place: "Endereco de fault e capturado · Dispositivo Vivo",
+    truth: "Alguns traps ainda zeram · Dispositivo Vivo",
+    blurb: "Lei: STVAL — endereco de fault e capturado no Dispositivo Vivo.",
+  },
+  "sf.pmpcfg": {
+    title: "Arm de regiao PMPCFG",
+    goal: "ARM = CFG AND LOCK",
+    place: "Config mais lock arma a regiao · Dispositivo Vivo",
+    truth: "Locked ainda fica sticky · Dispositivo Vivo",
+    blurb: "Lei: PMPCFG — config mais lock arma a regiao no Dispositivo Vivo.",
+  },
+"sf.nmh": {
     title: "Margem de ruido alta NMH",
     goal: "NMH = VOH AND VIH",
     place: "VOH e VIH definem margem alta de ruido · Dispositivo Vivo",

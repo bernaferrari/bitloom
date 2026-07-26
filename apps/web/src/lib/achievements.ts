@@ -1353,6 +1353,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.unity":
     case "sf.low-sw":
       return ["first_light", "both_agree"];
+
+    case "sf.sstatus":
+    case "sf.sie-g":
+    case "sf.sip-p":
+    case "sf.sedeleg":
+    case "sf.sideleg":
+    case "sf.sepc-w":
+    case "sf.stval-c":
+    case "sf.pmpcfg":
+      return ["core_runner", "both_agree"];
 default:
       return [];
   }

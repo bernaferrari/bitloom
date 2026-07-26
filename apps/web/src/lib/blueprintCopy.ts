@@ -692,7 +692,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.nmh": {"prompt": "NMH: o que NML ainda emparelha, por que unity-gain ainda limita, e como ruido ainda come margem no Dispositivo Vivo?", "hint": "NMH = VOH AND VIH · Dispositivo Vivo."},
+  
+  "sf.sstatus": {"prompt": "SSTATUS: o que SPIE ainda sombreia, por que U-mode ainda restringe, e como CSRRS ainda seta no Dispositivo Vivo?", "hint": "VIEW = SIE AND READ · Dispositivo Vivo."},
+  "sf.sie-g": {"prompt": "SIE: o que SIP ainda latcha, por que MIE global ainda gateia, e como SPIE ainda salva no Dispositivo Vivo?", "hint": "TAKE = SIE AND PEND · Dispositivo Vivo."},
+  "sf.sip-p": {"prompt": "SIP: o que software ainda limpa, por que sticky ainda segura, e como SIE ainda gateia o take no Dispositivo Vivo?", "hint": "PEND = IRQ AND EN · Dispositivo Vivo."},
+  "sf.sedeleg": {"prompt": "SEDELEG: o que medeleg ainda possui, por que page faults ainda caem em S, e como stvec ainda vetora no Dispositivo Vivo?", "hint": "TO_S = EXC AND DELEG · Dispositivo Vivo."},
+  "sf.sideleg": {"prompt": "SIDELEG: o que mideleg ainda possui, por que timer ainda cai em S, e como SIE ainda gateia no Dispositivo Vivo?", "hint": "TO_S = IRQ AND DELEG · Dispositivo Vivo."},
+  "sf.sepc-w": {"prompt": "SEPC: o que SRET ainda restaura, por que compressed ainda alinha, e como nested ainda sobrescreve no Dispositivo Vivo?", "hint": "SAVE = TRAP AND PC · Dispositivo Vivo."},
+  "sf.stval-c": {"prompt": "STVAL: o que scause ainda codifica, por que alguns traps ainda zeram, e como handlers ainda leem no Dispositivo Vivo?", "hint": "BAD = FAULT AND ADDR · Dispositivo Vivo."},
+  "sf.pmpcfg": {"prompt": "PMPCFG: o que TOR/NAPOT ainda codificam, por que locked ainda fica sticky, e como M-mode ainda bypassa no Dispositivo Vivo?", "hint": "ARM = CFG AND LOCK · Dispositivo Vivo."},"sf.nmh": {"prompt": "NMH: o que NML ainda emparelha, por que unity-gain ainda limita, e como ruido ainda come margem no Dispositivo Vivo?", "hint": "NMH = VOH AND VIH · Dispositivo Vivo."},
   "sf.nml": {"prompt": "NML: o que NMH ainda emparelha, por que ground bounce ainda come, e como regioes validas ainda encolhem no Dispositivo Vivo?", "hint": "NML = VIL AND VOL · Dispositivo Vivo."},
   "sf.restore": {"prompt": "Restore: o que nao-restaurador ainda passa, por que regeneracao ainda precisa de ganho, e como CMOS estatico ainda restaura no Dispositivo Vivo?", "hint": "RAIL = DEG AND GATE · Dispositivo Vivo."},
   "sf.regen": {"prompt": "Regenerate: o que |gain|>1 ainda significa, por que pontos de unity ainda limitam, e como ruido ainda e rejeitado no Dispositivo Vivo?", "hint": "SHARP = IN AND GAIN · Dispositivo Vivo."},

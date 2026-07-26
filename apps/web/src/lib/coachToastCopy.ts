@@ -900,7 +900,15 @@ const PT: Record<string, string> = {
   "Switching threshold — SWITCH=VIN∧MID Vin crosses midpoint · Living Device": "Switching threshold — SWITCH=VIN∧MID Vin cruza ponto medio · Dispositivo Vivo",
   "VTC — VOUT=VIN∧INV inverter transfer maps Vin · Living Device": "VTC — VOUT=VIN∧INV transferencia do inversor mapeia Vin · Dispositivo Vivo",
   "Unity gain — UG=SLOPE∧NEG1 unity-gain points bound noise · Living Device": "Unity gain — UG=SLOPE∧NEG1 pontos de unity limitam ruido · Dispositivo Vivo",
-  "Low swing — OK=SWING∧SENSE sensed low swing valid · Living Device": "Low swing — OK=SWING∧SENSE low-swing sensoriado valido · Dispositivo Vivo"
+  "Low swing — OK=SWING∧SENSE sensed low swing valid · Living Device": "Low swing — OK=SWING∧SENSE low-swing sensoriado valido · Dispositivo Vivo",
+  "SSTATUS — VIEW=SIE∧READ S-mode status readable · Living Device": "SSTATUS — VIEW=SIE∧READ status S-mode legivel · Dispositivo Vivo",
+  "SIE gate — TAKE=SIE∧PEND SIE enables pending IRQ · Living Device": "SIE gate — TAKE=SIE∧PEND SIE habilita IRQ pending · Dispositivo Vivo",
+  "SIP pending — PEND=IRQ∧EN pending bit latches · Living Device": "SIP pending — PEND=IRQ∧EN bit pending latcha · Dispositivo Vivo",
+  "SEDELEG — TO_S=EXC∧DELEG exception delegated to S · Living Device": "SEDELEG — TO_S=EXC∧DELEG exception delegada para S · Dispositivo Vivo",
+  "SIDELEG — TO_S=IRQ∧DELEG interrupt delegated to S · Living Device": "SIDELEG — TO_S=IRQ∧DELEG interrupt delegado para S · Dispositivo Vivo",
+  "SEPC write — SAVE=TRAP∧PC trap saves return PC · Living Device": "SEPC write — SAVE=TRAP∧PC trap salva PC de retorno · Dispositivo Vivo",
+  "STVAL capture — BAD=FAULT∧ADDR fault address captured · Living Device": "STVAL capture — BAD=FAULT∧ADDR endereco de fault capturado · Dispositivo Vivo",
+  "PMPCFG — ARM=CFG∧LOCK region config armed · Living Device": "PMPCFG — ARM=CFG∧LOCK config de regiao armada · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

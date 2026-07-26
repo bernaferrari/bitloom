@@ -7867,5 +7867,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.sstatus") {
+    return {
+      title: "SSTATUS readable view",
+      missionId,
+      goal: "VIEW = SIE AND READ",
+      place: "S-mode status is readable · Living Device",
+      truth: "SPIE still shadows · Living Device",
+      blurb: "Law: SSTATUS — S-mode status is readable on Living Device.",
+    };
+  }
+  if (missionId === "sf.sie-g") {
+    return {
+      title: "SIE enables pending IRQ",
+      missionId,
+      goal: "TAKE = SIE AND PEND",
+      place: "Enable plus pending takes the IRQ · Living Device",
+      truth: "Global MIE still gates · Living Device",
+      blurb: "Law: SIE — enable plus pending takes the IRQ on Living Device.",
+    };
+  }
+  if (missionId === "sf.sip-p") {
+    return {
+      title: "SIP pending latch",
+      missionId,
+      goal: "PEND = IRQ AND EN",
+      place: "Enabled IRQ latches pending · Living Device",
+      truth: "Software still clears · Living Device",
+      blurb: "Law: SIP — enabled IRQ latches pending on Living Device.",
+    };
+  }
+  if (missionId === "sf.sedeleg") {
+    return {
+      title: "Exception delegate to S",
+      missionId,
+      goal: "TO_S = EXC AND DELEG",
+      place: "Delegated exceptions go to S · Living Device",
+      truth: "Page faults still land in S · Living Device",
+      blurb: "Law: SEDELEG — delegated exceptions go to S on Living Device.",
+    };
+  }
+  if (missionId === "sf.sideleg") {
+    return {
+      title: "Interrupt delegate to S",
+      missionId,
+      goal: "TO_S = IRQ AND DELEG",
+      place: "Delegated interrupts go to S · Living Device",
+      truth: "Timer still lands in S · Living Device",
+      blurb: "Law: SIDELEG — delegated interrupts go to S on Living Device.",
+    };
+  }
+  if (missionId === "sf.sepc-w") {
+    return {
+      title: "SEPC saves trap PC",
+      missionId,
+      goal: "SAVE = TRAP AND PC",
+      place: "Trap saves the return PC · Living Device",
+      truth: "SRET still restores · Living Device",
+      blurb: "Law: SEPC — trap saves the return PC on Living Device.",
+    };
+  }
+  if (missionId === "sf.stval-c") {
+    return {
+      title: "STVAL fault address",
+      missionId,
+      goal: "BAD = FAULT AND ADDR",
+      place: "Fault address is captured · Living Device",
+      truth: "Some traps still zero · Living Device",
+      blurb: "Law: STVAL — fault address is captured on Living Device.",
+    };
+  }
+  if (missionId === "sf.pmpcfg") {
+    return {
+      title: "PMPCFG region arm",
+      missionId,
+      goal: "ARM = CFG AND LOCK",
+      place: "Config plus lock arms the region · Living Device",
+      truth: "Locked still sticky · Living Device",
+      blurb: "Law: PMPCFG — config plus lock arms the region on Living Device.",
+    };
+  }
+
   return null;
 }

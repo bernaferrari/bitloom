@@ -785,6 +785,14 @@ const EN: Record<string, string> = {
   "sf.vtc": "Build voltage transfer curve · Living Device",
   "sf.unity": "Build unity-gain noise bounds · Living Device",
   "sf.low-sw": "Build low-swing sensed valid · Living Device",
+  "sf.sstatus": "Build SSTATUS readable view · Living Device",
+  "sf.sie-g": "Build SIE enables pending IRQ · Living Device",
+  "sf.sip-p": "Build SIP pending latch · Living Device",
+  "sf.sedeleg": "Build exception delegate to S · Living Device",
+  "sf.sideleg": "Build interrupt delegate to S · Living Device",
+  "sf.sepc-w": "Build SEPC saves trap PC · Living Device",
+  "sf.stval-c": "Build STVAL fault address · Living Device",
+  "sf.pmpcfg": "Build PMPCFG region arm · Living Device",
 
 };
 
@@ -1572,6 +1580,14 @@ const PT: Record<string, string> = {
   "sf.vtc": "Monte curva de transferencia VTC · Dispositivo Vivo",
   "sf.unity": "Monte bounds de unity-gain para ruido · Dispositivo Vivo",
   "sf.low-sw": "Monte low-swing sensoriado valido · Dispositivo Vivo",
+  "sf.sstatus": "Monte SSTATUS legivel · Dispositivo Vivo",
+  "sf.sie-g": "Monte SIE habilitando IRQ pending · Dispositivo Vivo",
+  "sf.sip-p": "Monte latch de SIP pending · Dispositivo Vivo",
+  "sf.sedeleg": "Monte delegacao de exception para S · Dispositivo Vivo",
+  "sf.sideleg": "Monte delegacao de interrupt para S · Dispositivo Vivo",
+  "sf.sepc-w": "Monte SEPC salvando PC do trap · Dispositivo Vivo",
+  "sf.stval-c": "Monte STVAL com endereco de fault · Dispositivo Vivo",
+  "sf.pmpcfg": "Monte arm de regiao PMPCFG · Dispositivo Vivo",
 
 };
 
@@ -2376,6 +2392,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.vtc": "Voltage transfer curve",
   "sf.unity": "Unity-gain noise bounds",
   "sf.low-sw": "Low-swing sensed valid",
+  "sf.sstatus": "SSTATUS readable view",
+  "sf.sie-g": "SIE enables pending IRQ",
+  "sf.sip-p": "SIP pending latch",
+  "sf.sedeleg": "Exception delegate to S",
+  "sf.sideleg": "Interrupt delegate to S",
+  "sf.sepc-w": "SEPC saves trap PC",
+  "sf.stval-c": "STVAL fault address",
+  "sf.pmpcfg": "PMPCFG region arm",
 
 };
 
@@ -3163,6 +3187,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.vtc": "Curva de transferencia VTC",
   "sf.unity": "Bounds de unity-gain para ruido",
   "sf.low-sw": "Low-swing sensoriado valido",
+  "sf.sstatus": "SSTATUS legivel",
+  "sf.sie-g": "SIE habilitando IRQ pending",
+  "sf.sip-p": "Latch de SIP pending",
+  "sf.sedeleg": "Delegacao de exception para S",
+  "sf.sideleg": "Delegacao de interrupt para S",
+  "sf.sepc-w": "SEPC salvando PC do trap",
+  "sf.stval-c": "STVAL com endereco de fault",
+  "sf.pmpcfg": "Arm de regiao PMPCFG",
 
 };
 

@@ -6544,6 +6544,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "sstatus") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SIE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "READ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "VIEW" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SSTATUS — VIEW=SIE∧READ S-mode status readable · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sie-g") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SIE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PEND" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SIE gate — TAKE=SIE∧PEND SIE enables pending IRQ · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sip-p") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IRQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PEND" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SIP pending — PEND=IRQ∧EN pending bit latches · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sedeleg") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EXC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DELEG" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TO_S" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SEDELEG — TO_S=EXC∧DELEG exception delegated to S · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sideleg") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IRQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DELEG" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TO_S" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SIDELEG — TO_S=IRQ∧DELEG interrupt delegated to S · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sepc-w") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TRAP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SAVE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SEPC write — SAVE=TRAP∧PC trap saves return PC · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stval-c") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FAULT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ADDR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BAD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("STVAL capture — BAD=FAULT∧ADDR fault address captured · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pmpcfg") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CFG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOCK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ARM" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PMPCFG — ARM=CFG∧LOCK region config armed · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;
