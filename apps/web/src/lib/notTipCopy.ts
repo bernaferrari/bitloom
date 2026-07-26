@@ -2606,7 +2606,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.xyr": {
+  
+  "sf.lsu2": {
+    title: "Issue de porta livre LSU",
+    goal: "ISS = MEM AND FREE",
+    place: "Uop de mem emite para LSU livre · Dispositivo Vivo",
+    truth: "AGEN ainda alimenta · Dispositivo Vivo",
+    blurb: "Lei: LSU port — uop de mem emite para LSU livre no Dispositivo Vivo.",
+  },
+  "sf.brp": {
+    title: "Issue de porta livre de branch",
+    goal: "ISS = BR AND FREE",
+    place: "Branch emite para unidade BR livre · Dispositivo Vivo",
+    truth: "Predicao ainda e cedo · Dispositivo Vivo",
+    blurb: "Lei: BR port — branch emite para unidade BR livre no Dispositivo Vivo.",
+  },
+  "sf.dcp": {
+    title: "Porta dcache com tag hit",
+    goal: "HIT = REQ AND TAG",
+    place: "Pedido dcache com tag hit · Dispositivo Vivo",
+    truth: "Miss ainda preenche · Dispositivo Vivo",
+    blurb: "Lei: D$ port — pedido dcache com tag hit no Dispositivo Vivo.",
+  },
+  "sf.icp": {
+    title: "Linha icache com fetch hit",
+    goal: "LINE = FETCH AND HIT",
+    place: "Fetch hit icache devolve linha · Dispositivo Vivo",
+    truth: "Miss ainda trava fetch · Dispositivo Vivo",
+    blurb: "Lei: I$ port — fetch hit icache devolve linha no Dispositivo Vivo.",
+  },
+  "sf.fpup": {
+    title: "Issue de porta livre FPU",
+    goal: "ISS = FP AND FREE",
+    place: "Uop FP emite para FPU livre · Dispositivo Vivo",
+    truth: "Latencia ainda pipelina · Dispositivo Vivo",
+    blurb: "Lei: FPU port — uop FP emite para FPU livre no Dispositivo Vivo.",
+  },
+  "sf.ldf": {
+    title: "Forward de load com store casado",
+    goal: "FWD = LOAD AND MATCH",
+    place: "Load faz forward de store casado · Dispositivo Vivo",
+    truth: "Idade ainda ordena · Dispositivo Vivo",
+    blurb: "Lei: Load forward — load faz forward de store casado no Dispositivo Vivo.",
+  },
+  "sf.pfq": {
+    title: "Enqueue de fila de prefetch no miss",
+    goal: "ENQ = MISS AND SLOT",
+    place: "Miss enfileira slot livre de prefetch · Dispositivo Vivo",
+    truth: "Cheio ainda descarta · Dispositivo Vivo",
+    blurb: "Lei: Prefetch queue — miss enfileira slot livre de prefetch no Dispositivo Vivo.",
+  },
+  "sf.stl2": {
+    title: "Hit STLF de mesmo endereco",
+    goal: "HIT = STORE AND SAME",
+    place: "STLF no mesmo endereco · Dispositivo Vivo",
+    truth: "Tamanho ainda alinha · Dispositivo Vivo",
+    blurb: "Lei: STLF hit — store-to-load forward no mesmo endereco no Dispositivo Vivo.",
+  },
+"sf.xyr": {
     title: "Virada de ordem dimensional XY",
     goal: "Y = DX AND DONE",
     place: "Virada Y apos X pronto · Dispositivo Vivo",

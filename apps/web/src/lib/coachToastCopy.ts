@@ -1084,7 +1084,15 @@ const PT: Record<string, string> = {
   "Unicast — ONE=DST∧MATCH single dest match delivers · Living Device": "Unicast — ONE=DST∧MATCH match de dest unico entrega · Dispositivo Vivo",
   "Barrier ack — ACK=ARRIVE∧ALL all arrivals ack barrier · Living Device": "Barrier ack — ACK=ARRIVE∧ALL todos chegando ackam a barreira · Dispositivo Vivo",
   "Wrap-around — WRAP=EDGE∧TORUS torus edge wraps · Living Device": "Wrap-around — WRAP=EDGE∧TORUS borda torus faz wrap · Dispositivo Vivo",
-  "Packet age — PRIO=AGE∧STARVE aged starved packet gains prio · Living Device": "Packet age — PRIO=AGE∧STARVE pacote aged starving ganha prio · Dispositivo Vivo"
+  "Packet age — PRIO=AGE∧STARVE aged starved packet gains prio · Living Device": "Packet age — PRIO=AGE∧STARVE pacote aged starving ganha prio · Dispositivo Vivo",
+  "LSU port — ISS=MEM∧FREE mem uop issues to free LSU · Living Device": "LSU port — ISS=MEM∧FREE uop de mem emite para LSU livre · Dispositivo Vivo",
+  "BR port — ISS=BR∧FREE branch issues to free BR unit · Living Device": "BR port — ISS=BR∧FREE branch emite para unidade BR livre · Dispositivo Vivo",
+  "D$ port — HIT=REQ∧TAG dcache req with tag hit · Living Device": "D$ port — HIT=REQ∧TAG pedido dcache com tag hit · Dispositivo Vivo",
+  "I$ port — LINE=FETCH∧HIT icache fetch hit returns line · Living Device": "I$ port — LINE=FETCH∧HIT fetch hit icache devolve linha · Dispositivo Vivo",
+  "FPU port — ISS=FP∧FREE fp uop issues to free FPU · Living Device": "FPU port — ISS=FP∧FREE uop FP emite para FPU livre · Dispositivo Vivo",
+  "Load forward — FWD=LOAD∧MATCH load forwards from matching store · Living Device": "Load forward — FWD=LOAD∧MATCH load faz forward de store casado · Dispositivo Vivo",
+  "Prefetch queue — ENQ=MISS∧SLOT miss enqueues free prefetch slot · Living Device": "Prefetch queue — ENQ=MISS∧SLOT miss enfileira slot livre de prefetch · Dispositivo Vivo",
+  "STLF hit — HIT=STORE∧SAME store-to-load forward same addr · Living Device": "STLF hit — HIT=STORE∧SAME store-to-load forward no mesmo endereco · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

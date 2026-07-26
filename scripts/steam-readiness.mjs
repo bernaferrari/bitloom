@@ -1113,6 +1113,7 @@ try {
     "apps/web/src/lib/livingOrgAsidPmpTrapContract.test.ts",
     "apps/web/src/lib/livingAbsGlitchMetaDriveContract.test.ts",
     "apps/web/src/lib/livingIcXyEscapeDatelineContract.test.ts",
+    "apps/web/src/lib/livingMicroLsuBrCacheFwdContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

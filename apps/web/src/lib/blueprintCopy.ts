@@ -715,7 +715,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.xyr": {"prompt": "XY route: o que deadlock ainda evita, por que adaptativo ainda espera, e como torus ainda faz wrap no Dispositivo Vivo?", "hint": "Y = DX AND DONE · Dispositivo Vivo."},
+  
+  "sf.lsu2": {"prompt": "LSU port: o que AGEN ainda alimenta, por que store ainda enfileira, e como load ainda faz forward no Dispositivo Vivo?", "hint": "ISS = MEM AND FREE · Dispositivo Vivo."},
+  "sf.brp": {"prompt": "BR port: o que predicao ainda e cedo, por que resolve ainda e tarde, e como squash ainda mata no Dispositivo Vivo?", "hint": "ISS = BR AND FREE · Dispositivo Vivo."},
+  "sf.dcp": {"prompt": "D$ port: o que miss ainda preenche, por que bank ainda conflita, e como MSHR ainda rastreia no Dispositivo Vivo?", "hint": "HIT = REQ AND TAG · Dispositivo Vivo."},
+  "sf.icp": {"prompt": "I$ port: o que miss ainda trava fetch, por que pred ainda continua, e como linha ainda empacota no Dispositivo Vivo?", "hint": "LINE = FETCH AND HIT · Dispositivo Vivo."},
+  "sf.fpup": {"prompt": "FPU port: o que latencia ainda pipelina, por que rename ainda alarga, e como excecao ainda trapa no Dispositivo Vivo?", "hint": "ISS = FP AND FREE · Dispositivo Vivo."},
+  "sf.ldf": {"prompt": "Load forward: o que idade ainda ordena, por que parcial ainda trava, e como STLF ainda acerta no Dispositivo Vivo?", "hint": "FWD = LOAD AND MATCH · Dispositivo Vivo."},
+  "sf.pfq": {"prompt": "Prefetch queue: o que cheio ainda descarta, por que confianca ainda filtra, e como util ainda treina no Dispositivo Vivo?", "hint": "ENQ = MISS AND SLOT · Dispositivo Vivo."},
+  "sf.stl2": {"prompt": "STLF hit: o que tamanho ainda alinha, por que desconhecido ainda replaya, e como load ainda acorda no Dispositivo Vivo?", "hint": "HIT = STORE AND SAME · Dispositivo Vivo."},"sf.xyr": {"prompt": "XY route: o que deadlock ainda evita, por que adaptativo ainda espera, e como torus ainda faz wrap no Dispositivo Vivo?", "hint": "Y = DX AND DONE · Dispositivo Vivo."},
   "sf.yxr": {"prompt": "YX route: o que XY ainda dualiza, por que modelo de virada ainda importa, e como deadlock ainda difere no Dispositivo Vivo?", "hint": "X = DY AND DONE · Dispositivo Vivo."},
   "sf.escp": {"prompt": "Escape VC: o que deadlock ainda quebra, por que progressive ainda precisa, e como prioridade ainda classifica no Dispositivo Vivo?", "hint": "USE = BLOCK AND ESC · Dispositivo Vivo."},
   "sf.date": {"prompt": "Dateline: o que wrap ainda cruza, por que dois VCs ainda liberam, e como deadlock ainda morre no Dispositivo Vivo?", "hint": "VC1 = CROSS AND RING · Dispositivo Vivo."},

@@ -9730,5 +9730,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.lsu2") {
+    return {
+      title: "LSU free-port issue",
+      missionId,
+      goal: "ISS = MEM AND FREE",
+      place: "Mem uop issues to free LSU · Living Device",
+      truth: "AGEN still feeds · Living Device",
+      blurb: "Law: LSU port — mem uop issues to free LSU on Living Device.",
+    };
+  }
+  if (missionId === "sf.brp") {
+    return {
+      title: "Branch free-port issue",
+      missionId,
+      goal: "ISS = BR AND FREE",
+      place: "Branch issues to free BR unit · Living Device",
+      truth: "Predict still early · Living Device",
+      blurb: "Law: BR port — branch issues to free BR unit on Living Device.",
+    };
+  }
+  if (missionId === "sf.dcp") {
+    return {
+      title: "Dcache tag-hit port",
+      missionId,
+      goal: "HIT = REQ AND TAG",
+      place: "Dcache req with tag hit · Living Device",
+      truth: "Miss still fills · Living Device",
+      blurb: "Law: D$ port — dcache req with tag hit on Living Device.",
+    };
+  }
+  if (missionId === "sf.icp") {
+    return {
+      title: "Icache fetch-hit line",
+      missionId,
+      goal: "LINE = FETCH AND HIT",
+      place: "Icache fetch hit returns line · Living Device",
+      truth: "Miss still stalls fetch · Living Device",
+      blurb: "Law: I$ port — icache fetch hit returns line on Living Device.",
+    };
+  }
+  if (missionId === "sf.fpup") {
+    return {
+      title: "FPU free-port issue",
+      missionId,
+      goal: "ISS = FP AND FREE",
+      place: "FP uop issues to free FPU · Living Device",
+      truth: "Latency still pipelines · Living Device",
+      blurb: "Law: FPU port — fp uop issues to free FPU on Living Device.",
+    };
+  }
+  if (missionId === "sf.ldf") {
+    return {
+      title: "Load store-match forward",
+      missionId,
+      goal: "FWD = LOAD AND MATCH",
+      place: "Load forwards from matching store · Living Device",
+      truth: "Age still orders · Living Device",
+      blurb: "Law: Load forward — load forwards from matching store on Living Device.",
+    };
+  }
+  if (missionId === "sf.pfq") {
+    return {
+      title: "Prefetch miss-queue enqueue",
+      missionId,
+      goal: "ENQ = MISS AND SLOT",
+      place: "Miss enqueues free prefetch slot · Living Device",
+      truth: "Full still drops · Living Device",
+      blurb: "Law: Prefetch queue — miss enqueues free prefetch slot on Living Device.",
+    };
+  }
+  if (missionId === "sf.stl2") {
+    return {
+      title: "Same-addr STLF hit",
+      missionId,
+      goal: "HIT = STORE AND SAME",
+      place: "Store-to-load forward same addr · Living Device",
+      truth: "Size still aligns · Living Device",
+      blurb: "Law: STLF hit — store-to-load forward same addr on Living Device.",
+    };
+  }
+
   return null;
 }

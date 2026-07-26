@@ -4073,7 +4073,15 @@ const PT: Record<string, string> = {
   "path.glitchf": "Glitch filter no Dispositivo Vivo: PULSE∧WIDE. Nomeie so pulso largo passando.",
 
   "path.xyr": "XY route no Dispositivo Vivo: DX∧DONE. Nomeie virada Y apos X pronto.",
-  "path.escp": "Escape VC no Dispositivo Vivo: BLOCK∧ESC. Nomeie fluxo bloqueado usando escape.",  "path.metas": "Metastabilidade no Dispositivo Vivo: ASYNC∧EDGE. Nomeie async perto da borda metastabilizando.",
+
+  "path.lsu2": "LSU port no Dispositivo Vivo: MEM∧FREE. Nomeie uop de mem emitindo para LSU livre.",
+
+  "path.mealy2": "Mealy no Dispositivo Vivo: IN∧STATE. Nomeie saida dependendo de entrada e estado.",
+  "path.moore2": "Moore no Dispositivo Vivo: STATE∧VALID. Nomeie saida dependendo so do estado.",  "path.brp": "BR port no Dispositivo Vivo: BR∧FREE. Nomeie branch emitindo para unidade BR livre.",
+  "path.dcp": "D$ port no Dispositivo Vivo: REQ∧TAG. Nomeie pedido dcache com tag hit.",
+  "path.icp": "I$ port no Dispositivo Vivo: FETCH∧HIT. Nomeie fetch hit icache devolvendo linha.",
+  "path.ldf": "Load forward no Dispositivo Vivo: LOAD∧MATCH. Nomeie load fazendo forward de store casado.",
+  "path.stl2": "STLF hit no Dispositivo Vivo: STORE∧SAME. Nomeie store-to-load forward no mesmo endereco.",  "path.escp": "Escape VC no Dispositivo Vivo: BLOCK∧ESC. Nomeie fluxo bloqueado usando escape.",  "path.metas": "Metastabilidade no Dispositivo Vivo: ASYNC∧EDGE. Nomeie async perto da borda metastabilizando.",
   "path.drives": "Drive strength no Dispositivo Vivo: STRONG∧WEAK. Nomeie drive forte vencendo fraco.",
   "path.floatz": "Float Z no Dispositivo Vivo: EN∧OFF. Nomeie driver desligado flutuando Z.",
   "path.pullw": "Pull weak no Dispositivo Vivo: ZBUS∧PULL. Nomeie pull definindo nivel do barramento flutuante.",

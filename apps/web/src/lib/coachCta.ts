@@ -969,6 +969,14 @@ const EN: Record<string, string> = {
   "sf.barack": "Build all-arrive barrier ack · Living Device",
   "sf.wrap": "Build torus edge wrap-around · Living Device",
   "sf.pktg": "Build aged starved packet prio · Living Device",
+  "sf.lsu2": "Build LSU free-port issue · Living Device",
+  "sf.brp": "Build branch free-port issue · Living Device",
+  "sf.dcp": "Build dcache tag-hit port · Living Device",
+  "sf.icp": "Build icache fetch-hit line · Living Device",
+  "sf.fpup": "Build FPU free-port issue · Living Device",
+  "sf.ldf": "Build load store-match forward · Living Device",
+  "sf.pfq": "Build prefetch miss-queue enqueue · Living Device",
+  "sf.stl2": "Build same-addr STLF hit · Living Device",
 
 };
 
@@ -1940,6 +1948,14 @@ const PT: Record<string, string> = {
   "sf.barack": "Monte ack de barreira com todos chegando · Dispositivo Vivo",
   "sf.wrap": "Monte wrap-around de borda torus · Dispositivo Vivo",
   "sf.pktg": "Monte prio de pacote aged starving · Dispositivo Vivo",
+  "sf.lsu2": "Monte issue de porta livre LSU · Dispositivo Vivo",
+  "sf.brp": "Monte issue de porta livre de branch · Dispositivo Vivo",
+  "sf.dcp": "Monte porta dcache com tag hit · Dispositivo Vivo",
+  "sf.icp": "Monte linha icache com fetch hit · Dispositivo Vivo",
+  "sf.fpup": "Monte issue de porta livre FPU · Dispositivo Vivo",
+  "sf.ldf": "Monte forward de load com store casado · Dispositivo Vivo",
+  "sf.pfq": "Monte enqueue de fila de prefetch no miss · Dispositivo Vivo",
+  "sf.stl2": "Monte hit STLF de mesmo endereco · Dispositivo Vivo",
 
 };
 
@@ -2928,6 +2944,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.barack": "All-arrive barrier ack",
   "sf.wrap": "Torus edge wrap-around",
   "sf.pktg": "Aged starved packet prio",
+  "sf.lsu2": "LSU free-port issue",
+  "sf.brp": "Branch free-port issue",
+  "sf.dcp": "Dcache tag-hit port",
+  "sf.icp": "Icache fetch-hit line",
+  "sf.fpup": "FPU free-port issue",
+  "sf.ldf": "Load store-match forward",
+  "sf.pfq": "Prefetch miss-queue enqueue",
+  "sf.stl2": "Same-addr STLF hit",
 
 };
 
@@ -3899,6 +3923,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.barack": "Ack de barreira com todos chegando",
   "sf.wrap": "Wrap-around de borda torus",
   "sf.pktg": "Prio de pacote aged starving",
+  "sf.lsu2": "Issue de porta livre LSU",
+  "sf.brp": "Issue de porta livre de branch",
+  "sf.dcp": "Porta dcache com tag hit",
+  "sf.icp": "Linha icache com fetch hit",
+  "sf.fpup": "Issue de porta livre FPU",
+  "sf.ldf": "Forward de load com store casado",
+  "sf.pfq": "Enqueue de fila de prefetch no miss",
+  "sf.stl2": "Hit STLF de mesmo endereco",
 
 };
 
