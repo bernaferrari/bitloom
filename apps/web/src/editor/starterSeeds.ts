@@ -10629,6 +10629,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "xori2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RS1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IMM" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "XOR" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("XORI flip — XOR=RS1⊕IMM immediate XOR flips bits · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "slli2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RS1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OUT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SLLI shift — OUT=RS1∧SH left shift by immediate · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "srli2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "RS1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OUT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SRLI shift — OUT=RS1∧SH logical right shift by imm · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lui2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IMM" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HI" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LUI place — HI=IMM∧EN upper immediate places high · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "jalr2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BASE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IMM" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TGT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("JALR target — TGT=BASE∧IMM base+imm forms jump target · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lb2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MEM" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BYTE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LB load — BYTE=MEM∧EN enabled load takes low byte · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sw2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DATA" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STORE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SW store — STORE=DATA∧WE write-enable stores word · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ebreak2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OPC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TRAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("EBREAK trap — TRAP=OPC∧EN breakpoint opcode takes trap · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

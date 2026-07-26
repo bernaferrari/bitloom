@@ -1236,7 +1236,15 @@ const PT: Record<string, string> = {
   "Bus lock — HOLD=LOCK∧OWN lock owner holds bus · Living Device": "Bus lock — HOLD=LOCK∧OWN owner do lock segura o bus · Dispositivo Vivo",
   "Width split — PART=WIDE∧EN wide beat splits to lanes · Living Device": "Width split — PART=WIDE∧EN beat wide split em lanes · Dispositivo Vivo",
   "Lane merge — WIDE=A∧B both lanes form wide beat · Living Device": "Lane merge — WIDE=A∧B duas lanes formam beat wide · Dispositivo Vivo",
-  "Fanout enable — FAN=SRC∧EN source fans when enabled · Living Device": "Fanout enable — FAN=SRC∧EN source faz fan quando enabled · Dispositivo Vivo"
+  "Fanout enable — FAN=SRC∧EN source fans when enabled · Living Device": "Fanout enable — FAN=SRC∧EN source faz fan quando enabled · Dispositivo Vivo",
+  "XORI flip — XOR=RS1⊕IMM immediate XOR flips bits · Living Device": "XORI flip — XOR=RS1⊕IMM XOR immediate flipa bits · Dispositivo Vivo",
+  "SLLI shift — OUT=RS1∧SH left shift by immediate · Living Device": "SLLI shift — OUT=RS1∧SH shift left por immediate · Dispositivo Vivo",
+  "SRLI shift — OUT=RS1∧SH logical right shift by imm · Living Device": "SRLI shift — OUT=RS1∧SH shift right logico por imm · Dispositivo Vivo",
+  "LUI place — HI=IMM∧EN upper immediate places high · Living Device": "LUI place — HI=IMM∧EN upper immediate coloca high · Dispositivo Vivo",
+  "JALR target — TGT=BASE∧IMM base+imm forms jump target · Living Device": "JALR target — TGT=BASE∧IMM base+imm forma target de jump · Dispositivo Vivo",
+  "LB load — BYTE=MEM∧EN enabled load takes low byte · Living Device": "LB load — BYTE=MEM∧EN load enabled toma low byte · Dispositivo Vivo",
+  "SW store — STORE=DATA∧WE write-enable stores word · Living Device": "SW store — STORE=DATA∧WE write-enable armazena word · Dispositivo Vivo",
+  "EBREAK trap — TRAP=OPC∧EN breakpoint opcode takes trap · Living Device": "EBREAK trap — TRAP=OPC∧EN opcode breakpoint toma trap · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

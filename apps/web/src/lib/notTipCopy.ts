@@ -2625,7 +2625,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.burst2": {
+  
+  "sf.xori2": {
+    title: "Flip immediate XORI",
+    goal: "XOR = RS1 XOR IMM",
+    place: "XOR immediate flipa bits · Dispositivo Vivo",
+    truth: "Invert ainda alterna · Dispositivo Vivo",
+    blurb: "Lei: XORI flip — XOR immediate flipa bits no Dispositivo Vivo.",
+  },
+  "sf.slli2": {
+    title: "Shift left imm SLLI",
+    goal: "OUT = RS1 AND SH",
+    place: "Shift left por immediate · Dispositivo Vivo",
+    truth: "Zero ainda preenche low · Dispositivo Vivo",
+    blurb: "Lei: SLLI shift — shift left por immediate no Dispositivo Vivo.",
+  },
+  "sf.srli2": {
+    title: "Shift right imm SRLI",
+    goal: "OUT = RS1 AND SH",
+    place: "Shift right logico por imm · Dispositivo Vivo",
+    truth: "Zero ainda preenche high · Dispositivo Vivo",
+    blurb: "Lei: SRLI shift — shift right logico por imm no Dispositivo Vivo.",
+  },
+  "sf.lui2": {
+    title: "Upper immediate LUI",
+    goal: "HI = IMM AND EN",
+    place: "Upper immediate coloca high · Dispositivo Vivo",
+    truth: "Low ainda zera · Dispositivo Vivo",
+    blurb: "Lei: LUI place — upper immediate coloca high no Dispositivo Vivo.",
+  },
+  "sf.jalr2": {
+    title: "Base-plus-imm JALR",
+    goal: "TGT = BASE AND IMM",
+    place: "Base+imm forma target de jump · Dispositivo Vivo",
+    truth: "Link ainda salva PC+4 · Dispositivo Vivo",
+    blurb: "Lei: JALR target — base+imm forma target de jump no Dispositivo Vivo.",
+  },
+  "sf.lb2": {
+    title: "Enable de load byte LB",
+    goal: "BYTE = MEM AND EN",
+    place: "Load enabled toma low byte · Dispositivo Vivo",
+    truth: "Sign-extend ainda alarga · Dispositivo Vivo",
+    blurb: "Lei: LB load — load enabled toma low byte no Dispositivo Vivo.",
+  },
+  "sf.sw2": {
+    title: "Enable de store word SW",
+    goal: "STORE = DATA AND WE",
+    place: "Write-enable armazena word · Dispositivo Vivo",
+    truth: "Address ainda alinha · Dispositivo Vivo",
+    blurb: "Lei: SW store — write-enable armazena word no Dispositivo Vivo.",
+  },
+  "sf.ebreak2": {
+    title: "Trap breakpoint EBREAK",
+    goal: "TRAP = OPC AND EN",
+    place: "Opcode breakpoint toma trap · Dispositivo Vivo",
+    truth: "Cause ainda trava · Dispositivo Vivo",
+    blurb: "Lei: EBREAK trap — opcode breakpoint toma trap no Dispositivo Vivo.",
+  },
+"sf.burst2": {
     title: "Start de burst multi-beat",
     goal: "BURST = LEN AND GO",
     place: "Length+go inicia multi-beat · Dispositivo Vivo",

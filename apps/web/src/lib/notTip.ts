@@ -11269,5 +11269,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.xori2") {
+    return {
+      title: "XORI immediate flip",
+      missionId,
+      goal: "XOR = RS1 XOR IMM",
+      place: "Immediate XOR flips bits · Living Device",
+      truth: "Invert still toggles · Living Device",
+      blurb: "Law: XORI flip — immediate XOR flips bits on Living Device.",
+    };
+  }
+  if (missionId === "sf.slli2") {
+    return {
+      title: "SLLI left shift imm",
+      missionId,
+      goal: "OUT = RS1 AND SH",
+      place: "Left shift by immediate · Living Device",
+      truth: "Zero still fills low · Living Device",
+      blurb: "Law: SLLI shift — left shift by immediate on Living Device.",
+    };
+  }
+  if (missionId === "sf.srli2") {
+    return {
+      title: "SRLI right shift imm",
+      missionId,
+      goal: "OUT = RS1 AND SH",
+      place: "Logical right shift by imm · Living Device",
+      truth: "Zero still fills high · Living Device",
+      blurb: "Law: SRLI shift — logical right shift by imm on Living Device.",
+    };
+  }
+  if (missionId === "sf.lui2") {
+    return {
+      title: "LUI upper immediate",
+      missionId,
+      goal: "HI = IMM AND EN",
+      place: "Upper immediate places high · Living Device",
+      truth: "Low still zeros · Living Device",
+      blurb: "Law: LUI place — upper immediate places high on Living Device.",
+    };
+  }
+  if (missionId === "sf.jalr2") {
+    return {
+      title: "JALR base-plus-imm",
+      missionId,
+      goal: "TGT = BASE AND IMM",
+      place: "Base+imm forms jump target · Living Device",
+      truth: "Link still saves PC+4 · Living Device",
+      blurb: "Law: JALR target — base+imm forms jump target on Living Device.",
+    };
+  }
+  if (missionId === "sf.lb2") {
+    return {
+      title: "LB byte load enable",
+      missionId,
+      goal: "BYTE = MEM AND EN",
+      place: "Enabled load takes low byte · Living Device",
+      truth: "Sign-extend still widens · Living Device",
+      blurb: "Law: LB load — enabled load takes low byte on Living Device.",
+    };
+  }
+  if (missionId === "sf.sw2") {
+    return {
+      title: "SW word store enable",
+      missionId,
+      goal: "STORE = DATA AND WE",
+      place: "Write-enable stores word · Living Device",
+      truth: "Address still aligns · Living Device",
+      blurb: "Law: SW store — write-enable stores word on Living Device.",
+    };
+  }
+  if (missionId === "sf.ebreak2") {
+    return {
+      title: "EBREAK breakpoint trap",
+      missionId,
+      goal: "TRAP = OPC AND EN",
+      place: "Breakpoint opcode takes trap · Living Device",
+      truth: "Cause still latches · Living Device",
+      blurb: "Law: EBREAK trap — breakpoint opcode takes trap on Living Device.",
+    };
+  }
+
   return null;
 }

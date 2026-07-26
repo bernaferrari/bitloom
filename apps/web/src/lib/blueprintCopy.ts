@@ -734,7 +734,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.burst2": {"prompt": "Burst: o que beat ainda conta, por que early ainda termina, e como INCR ainda faz stride no Dispositivo Vivo?", "hint": "BURST = LEN AND GO · Dispositivo Vivo."},
+  
+  "sf.xori2": {"prompt": "XORI: o que invert ainda alterna, por que mask ainda seleciona, e como I-type ainda decodifica no Dispositivo Vivo?", "hint": "XOR = RS1 XOR IMM · Dispositivo Vivo."},
+  "sf.slli2": {"prompt": "SLLI: o que zero ainda preenche low, por que barrel ainda empilha, e como shamt ainda limita no Dispositivo Vivo?", "hint": "OUT = RS1 AND SH · Dispositivo Vivo."},
+  "sf.srli2": {"prompt": "SRLI: o que zero ainda preenche high, por que SRA ainda difere, e como unsigned ainda limpa no Dispositivo Vivo?", "hint": "OUT = RS1 AND SH · Dispositivo Vivo."},
+  "sf.lui2": {"prompt": "LUI: o que low ainda zera, por que AUIPC ainda soma PC, e como link ainda difere no Dispositivo Vivo?", "hint": "HI = IMM AND EN · Dispositivo Vivo."},
+  "sf.jalr2": {"prompt": "JALR: o que link ainda salva PC+4, por que align ainda limpa bit0, e como ret ainda usa x1 no Dispositivo Vivo?", "hint": "TGT = BASE AND IMM · Dispositivo Vivo."},
+  "sf.lb2": {"prompt": "LB: o que sign-extend ainda alarga, por que LBU ainda zera, e como align ainda seleciona no Dispositivo Vivo?", "hint": "BYTE = MEM AND EN · Dispositivo Vivo."},
+  "sf.sw2": {"prompt": "SW: o que address ainda alinha, por que SB ainda mascara, e como WBUF ainda drena no Dispositivo Vivo?", "hint": "STORE = DATA AND WE · Dispositivo Vivo."},
+  "sf.ebreak2": {"prompt": "EBREAK: o que cause ainda trava, por que debugger ainda para, e como ECALL ainda difere no Dispositivo Vivo?", "hint": "TRAP = OPC AND EN · Dispositivo Vivo."},"sf.burst2": {"prompt": "Burst: o que beat ainda conta, por que early ainda termina, e como INCR ainda faz stride no Dispositivo Vivo?", "hint": "BURST = LEN AND GO · Dispositivo Vivo."},
   "sf.id2": {"prompt": "ID match: o que reorder ainda bufferiza, por que out-of-order ainda retira, e como free ainda abre slots no Dispositivo Vivo?", "hint": "MATCH = REQ_ID AND RSP_ID · Dispositivo Vivo."},
   "sf.req2": {"prompt": "Request: o que decode ainda seleciona, por que protect ainda falha, e como ready ainda faz backpressure no Dispositivo Vivo?", "hint": "REQ = VALID AND ADDR · Dispositivo Vivo."},
   "sf.resp2": {"prompt": "Response: o que ERROR ainda marca, por que ID ainda casa, e como slave ainda dirige no Dispositivo Vivo?", "hint": "DONE = DATA AND LAST · Dispositivo Vivo."},

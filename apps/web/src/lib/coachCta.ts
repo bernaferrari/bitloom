@@ -1121,6 +1121,14 @@ const EN: Record<string, string> = {
   "sf.split2": "Build wide-beat lane split · Living Device",
   "sf.merge2": "Build lane-to-wide merge · Living Device",
   "sf.fan2": "Build source fanout enable · Living Device",
+  "sf.xori2": "Build XORI immediate flip · Living Device",
+  "sf.slli2": "Build SLLI left shift imm · Living Device",
+  "sf.srli2": "Build SRLI right shift imm · Living Device",
+  "sf.lui2": "Build LUI upper immediate · Living Device",
+  "sf.jalr2": "Build JALR base-plus-imm · Living Device",
+  "sf.lb2": "Build LB byte load enable · Living Device",
+  "sf.sw2": "Build SW word store enable · Living Device",
+  "sf.ebreak2": "Build EBREAK breakpoint trap · Living Device",
 
 };
 
@@ -2244,6 +2252,14 @@ const PT: Record<string, string> = {
   "sf.split2": "Monte split de lane de beat wide · Dispositivo Vivo",
   "sf.merge2": "Monte merge lane-to-wide · Dispositivo Vivo",
   "sf.fan2": "Monte enable de fanout de source · Dispositivo Vivo",
+  "sf.xori2": "Monte flip immediate XORI · Dispositivo Vivo",
+  "sf.slli2": "Monte shift left imm SLLI · Dispositivo Vivo",
+  "sf.srli2": "Monte shift right imm SRLI · Dispositivo Vivo",
+  "sf.lui2": "Monte upper immediate LUI · Dispositivo Vivo",
+  "sf.jalr2": "Monte base-plus-imm JALR · Dispositivo Vivo",
+  "sf.lb2": "Monte enable de load byte LB · Dispositivo Vivo",
+  "sf.sw2": "Monte enable de store word SW · Dispositivo Vivo",
+  "sf.ebreak2": "Monte trap breakpoint EBREAK · Dispositivo Vivo",
 
 };
 
@@ -3384,6 +3400,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.split2": "Wide-beat lane split",
   "sf.merge2": "Lane-to-wide merge",
   "sf.fan2": "Source fanout enable",
+  "sf.xori2": "XORI immediate flip",
+  "sf.slli2": "SLLI left shift imm",
+  "sf.srli2": "SRLI right shift imm",
+  "sf.lui2": "LUI upper immediate",
+  "sf.jalr2": "JALR base-plus-imm",
+  "sf.lb2": "LB byte load enable",
+  "sf.sw2": "SW word store enable",
+  "sf.ebreak2": "EBREAK breakpoint trap",
 
 };
 
@@ -4507,6 +4531,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.split2": "Split de lane de beat wide",
   "sf.merge2": "Merge lane-to-wide",
   "sf.fan2": "Enable de fanout de source",
+  "sf.xori2": "Flip immediate XORI",
+  "sf.slli2": "Shift left imm SLLI",
+  "sf.srli2": "Shift right imm SRLI",
+  "sf.lui2": "Upper immediate LUI",
+  "sf.jalr2": "Base-plus-imm JALR",
+  "sf.lb2": "Enable de load byte LB",
+  "sf.sw2": "Enable de store word SW",
+  "sf.ebreak2": "Trap breakpoint EBREAK",
 
 };
 
