@@ -741,7 +741,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.tag2": {"prompt": "Tag hit: o que compare ainda casa, por que invalid ainda erra, e como way ainda faz OR no Dispositivo Vivo?", "hint": "HIT = TAG AND V · Dispositivo Vivo."},
+  
+  "sf.pc2": {"prompt": "PC next: o que +4 ainda soma, por que branch ainda faz mux, e como stall ainda congela no Dispositivo Vivo?", "hint": "NPC = INC AND EN · Dispositivo Vivo."},
+  "sf.imm2": {"prompt": "Imm mux: o que I/S/B/U/J ainda reformam, por que sign ainda estende, e como ALU ainda usa no Dispositivo Vivo?", "hint": "IMM = ISEL AND IR · Dispositivo Vivo."},
+  "sf.alu3": {"prompt": "ALU: o que funct ainda decodifica, por que bypass ainda alimenta, e como flags ainda setam no Dispositivo Vivo?", "hint": "ALU = OP AND EN · Dispositivo Vivo."},
+  "sf.beq2": {"prompt": "BEQ: o que subtract ainda zera, por que PC ainda faz mux do target, e como predict ainda chuta no Dispositivo Vivo?", "hint": "TAKE = EQ AND BR · Dispositivo Vivo."},
+  "sf.lw2": {"prompt": "Load WB: o que align ainda shift, por que sign ainda estende, e como mem ainda stall no Dispositivo Vivo?", "hint": "WB = LOAD AND DATA · Dispositivo Vivo."},
+  "sf.sw3": {"prompt": "Store WE: o que size ainda mascara, por que align ainda falha, e como buffer ainda merge no Dispositivo Vivo?", "hint": "WE = STORE AND BE · Dispositivo Vivo."},
+  "sf.csr2": {"prompt": "CSR read: o que address ainda decodifica, por que privilege ainda faz gate, e como side-effect ainda dispara no Dispositivo Vivo?", "hint": "RDATA = CSR AND REN · Dispositivo Vivo."},
+  "sf.trap2": {"prompt": "Trap: o que cause ainda trava, por que vector ainda salta, e como IE ainda mascara no Dispositivo Vivo?", "hint": "TRAP = EXC AND IE · Dispositivo Vivo."},"sf.tag2": {"prompt": "Tag hit: o que compare ainda casa, por que invalid ainda erra, e como way ainda faz OR no Dispositivo Vivo?", "hint": "HIT = TAG AND V · Dispositivo Vivo."},
   "sf.way3": {"prompt": "Way OR: o que mux ainda escolhe data, por que multi-hit ainda falha, e como LRU ainda atualiza no Dispositivo Vivo?", "hint": "WAY = HIT0 OR HIT1 · Dispositivo Vivo."},
   "sf.set2": {"prompt": "Set index: o que bits ainda extraem, por que power ainda faz gate, e como bank ainda direciona no Dispositivo Vivo?", "hint": "SET = IDX AND EN · Dispositivo Vivo."},
   "sf.lru2": {"prompt": "LRU: o que age ainda atualiza, por que random ainda compete, e como PLRU ainda anda na arvore no Dispositivo Vivo?", "hint": "VICT = COLD AND PICK · Dispositivo Vivo."},

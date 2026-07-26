@@ -11836,5 +11836,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.pc2") {
+    return {
+      title: "PC increment enable",
+      missionId,
+      goal: "NPC = INC AND EN",
+      place: "Enabled increment advances PC · Living Device",
+      truth: "+4 still adds · Living Device",
+      blurb: "Law: PC next — enabled increment advances PC on Living Device.",
+    };
+  }
+  if (missionId === "sf.imm2") {
+    return {
+      title: "Immediate select mux",
+      missionId,
+      goal: "IMM = ISEL AND IR",
+      place: "Selected immediate from IR · Living Device",
+      truth: "I/S/B/U/J still reshape · Living Device",
+      blurb: "Law: Imm mux — selected immediate from IR on Living Device.",
+    };
+  }
+  if (missionId === "sf.alu3") {
+    return {
+      title: "ALU op enable",
+      missionId,
+      goal: "ALU = OP AND EN",
+      place: "Enabled op drives ALU · Living Device",
+      truth: "Funct still decodes · Living Device",
+      blurb: "Law: ALU enable — enabled op drives ALU on Living Device.",
+    };
+  }
+  if (missionId === "sf.beq2") {
+    return {
+      title: "Branch-equal take",
+      missionId,
+      goal: "TAKE = EQ AND BR",
+      place: "Equal branch takes · Living Device",
+      truth: "Subtract still zeros · Living Device",
+      blurb: "Law: Branch equal take — equal branch takes on Living Device.",
+    };
+  }
+  if (missionId === "sf.lw2") {
+    return {
+      title: "Load data writeback",
+      missionId,
+      goal: "WB = LOAD AND DATA",
+      place: "Load data writes back · Living Device",
+      truth: "Align still shifts · Living Device",
+      blurb: "Law: Load writeback — load data writes back on Living Device.",
+    };
+  }
+  if (missionId === "sf.sw3") {
+    return {
+      title: "Store byte-enable write",
+      missionId,
+      goal: "WE = STORE AND BE",
+      place: "Store with BE writes · Living Device",
+      truth: "Size still masks · Living Device",
+      blurb: "Law: Store byte-enable — store with BE writes on Living Device.",
+    };
+  }
+  if (missionId === "sf.csr2") {
+    return {
+      title: "CSR read enable",
+      missionId,
+      goal: "RDATA = CSR AND REN",
+      place: "Enabled CSR read returns · Living Device",
+      truth: "Address still decodes · Living Device",
+      blurb: "Law: CSR read — enabled CSR read returns on Living Device.",
+    };
+  }
+  if (missionId === "sf.trap2") {
+    return {
+      title: "Exception trap gate",
+      missionId,
+      goal: "TRAP = EXC AND IE",
+      place: "Enabled exception traps · Living Device",
+      truth: "Cause still latches · Living Device",
+      blurb: "Law: Trap gate — enabled exception traps on Living Device.",
+    };
+  }
+
   return null;
 }

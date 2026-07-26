@@ -1292,7 +1292,15 @@ const PT: Record<string, string> = {
   "MESI modified — M=OWN∧WR owner write enters M · Living Device": "MESI modified — M=OWN∧WR write de owner entra em M · Dispositivo Vivo",
   "Snoop invalidate — INV=SNOOP∧HIT snoop hit invalidates line · Living Device": "Snoop invalidate — INV=SNOOP∧HIT snoop hit invalida line · Dispositivo Vivo",
   "Dirty writeback — WB=DIRTY∧EVICT dirty eviction writes back · Living Device": "Dirty writeback — WB=DIRTY∧EVICT eviction dirty faz writeback · Dispositivo Vivo",
-  "Miss fill — FILL=MISS∧DATA miss with data fills line · Living Device": "Miss fill — FILL=MISS∧DATA miss com data preenche line · Dispositivo Vivo"
+  "Miss fill — FILL=MISS∧DATA miss with data fills line · Living Device": "Miss fill — FILL=MISS∧DATA miss com data preenche line · Dispositivo Vivo",
+  "PC next — NPC=INC∧EN enabled increment advances PC · Living Device": "PC next — NPC=INC∧EN incremento habilitado avanca PC · Dispositivo Vivo",
+  "Imm mux — IMM=ISEL∧IR selected immediate from IR · Living Device": "Imm mux — IMM=ISEL∧IR immediate selecionado vem do IR · Dispositivo Vivo",
+  "ALU enable — ALU=OP∧EN enabled op drives ALU · Living Device": "ALU enable — ALU=OP∧EN op habilitada dirige ALU · Dispositivo Vivo",
+  "Branch equal take — TAKE=EQ∧BR equal branch takes · Living Device": "Branch equal take — TAKE=EQ∧BR branch equal toma · Dispositivo Vivo",
+  "Load writeback — WB=LOAD∧DATA load data writes back · Living Device": "Load writeback — WB=LOAD∧DATA data de load faz writeback · Dispositivo Vivo",
+  "Store byte-enable — WE=STORE∧BE store with BE writes · Living Device": "Store byte-enable — WE=STORE∧BE store com BE escreve · Dispositivo Vivo",
+  "CSR read — RDATA=CSR∧REN enabled CSR read returns · Living Device": "CSR read — RDATA=CSR∧REN CSR read habilitado retorna · Dispositivo Vivo",
+  "Trap gate — TRAP=EXC∧IE enabled exception traps · Living Device": "Trap gate — TRAP=EXC∧IE exception habilitada toma trap · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

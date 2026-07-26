@@ -1177,6 +1177,14 @@ const EN: Record<string, string> = {
   "sf.inv3": "Build snoop-hit invalidate · Living Device",
   "sf.wb2": "Build dirty eviction writeback · Living Device",
   "sf.fill2": "Build miss data fill · Living Device",
+  "sf.pc2": "Build PC increment enable · Living Device",
+  "sf.imm2": "Build immediate select mux · Living Device",
+  "sf.alu3": "Build ALU op enable · Living Device",
+  "sf.beq2": "Build branch-equal take · Living Device",
+  "sf.lw2": "Build load data writeback · Living Device",
+  "sf.sw3": "Build store byte-enable write · Living Device",
+  "sf.csr2": "Build CSR read enable · Living Device",
+  "sf.trap2": "Build exception trap gate · Living Device",
 
 };
 
@@ -2356,6 +2364,14 @@ const PT: Record<string, string> = {
   "sf.inv3": "Monte invalidate de snoop-hit · Dispositivo Vivo",
   "sf.wb2": "Monte writeback de eviction dirty · Dispositivo Vivo",
   "sf.fill2": "Monte fill de miss com data · Dispositivo Vivo",
+  "sf.pc2": "Monte enable de incremento de PC · Dispositivo Vivo",
+  "sf.imm2": "Monte mux de select de immediate · Dispositivo Vivo",
+  "sf.alu3": "Monte enable de op de ALU · Dispositivo Vivo",
+  "sf.beq2": "Monte take de branch-equal · Dispositivo Vivo",
+  "sf.lw2": "Monte writeback de load data · Dispositivo Vivo",
+  "sf.sw3": "Monte write de store byte-enable · Dispositivo Vivo",
+  "sf.csr2": "Monte enable de CSR read · Dispositivo Vivo",
+  "sf.trap2": "Monte gate de trap de exception · Dispositivo Vivo",
 
 };
 
@@ -3552,6 +3568,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.inv3": "Snoop-hit invalidate",
   "sf.wb2": "Dirty eviction writeback",
   "sf.fill2": "Miss data fill",
+  "sf.pc2": "PC increment enable",
+  "sf.imm2": "Immediate select mux",
+  "sf.alu3": "ALU op enable",
+  "sf.beq2": "Branch-equal take",
+  "sf.lw2": "Load data writeback",
+  "sf.sw3": "Store byte-enable write",
+  "sf.csr2": "CSR read enable",
+  "sf.trap2": "Exception trap gate",
 
 };
 
@@ -4731,6 +4755,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.inv3": "Invalidate de snoop-hit",
   "sf.wb2": "Writeback de eviction dirty",
   "sf.fill2": "Fill de miss com data",
+  "sf.pc2": "Enable de incremento de PC",
+  "sf.imm2": "Mux de select de immediate",
+  "sf.alu3": "Enable de op de ALU",
+  "sf.beq2": "Take de branch-equal",
+  "sf.lw2": "Writeback de load data",
+  "sf.sw3": "Write de store byte-enable",
+  "sf.csr2": "Enable de CSR read",
+  "sf.trap2": "Gate de trap de exception",
 
 };
 

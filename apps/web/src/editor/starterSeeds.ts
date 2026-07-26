@@ -11308,6 +11308,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "pc2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "INC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "NPC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PC next — NPC=INC∧EN enabled increment advances PC · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "imm2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ISEL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "IMM" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Imm mux — IMM=ISEL∧IR selected immediate from IR · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "alu3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ALU" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ALU enable — ALU=OP∧EN enabled op drives ALU · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "beq2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Branch equal take — TAKE=EQ∧BR equal branch takes · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lw2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LOAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DATA" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WB" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Load writeback — WB=LOAD∧DATA load data writes back · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sw3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "STORE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Store byte-enable — WE=STORE∧BE store with BE writes · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "csr2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CSR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RDATA" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CSR read — RDATA=CSR∧REN enabled CSR read returns · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "trap2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EXC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TRAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Trap gate — TRAP=EXC∧IE enabled exception traps · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

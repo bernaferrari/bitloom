@@ -2632,7 +2632,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.tag2": {
+  
+  "sf.pc2": {
+    title: "Enable de incremento de PC",
+    goal: "NPC = INC AND EN",
+    place: "Incremento habilitado avanca PC · Dispositivo Vivo",
+    truth: "+4 ainda soma · Dispositivo Vivo",
+    blurb: "Lei: PC next — incremento habilitado avanca PC no Dispositivo Vivo.",
+  },
+  "sf.imm2": {
+    title: "Mux de select de immediate",
+    goal: "IMM = ISEL AND IR",
+    place: "Immediate selecionado vem do IR · Dispositivo Vivo",
+    truth: "I/S/B/U/J ainda reformam · Dispositivo Vivo",
+    blurb: "Lei: Imm mux — immediate selecionado vem do IR no Dispositivo Vivo.",
+  },
+  "sf.alu3": {
+    title: "Enable de op de ALU",
+    goal: "ALU = OP AND EN",
+    place: "Op habilitada dirige ALU · Dispositivo Vivo",
+    truth: "Funct ainda decodifica · Dispositivo Vivo",
+    blurb: "Lei: ALU enable — op habilitada dirige ALU no Dispositivo Vivo.",
+  },
+  "sf.beq2": {
+    title: "Take de branch-equal",
+    goal: "TAKE = EQ AND BR",
+    place: "Branch equal toma · Dispositivo Vivo",
+    truth: "Subtract ainda zera · Dispositivo Vivo",
+    blurb: "Lei: Branch equal take — branch equal toma no Dispositivo Vivo.",
+  },
+  "sf.lw2": {
+    title: "Writeback de load data",
+    goal: "WB = LOAD AND DATA",
+    place: "Data de load faz writeback · Dispositivo Vivo",
+    truth: "Align ainda shift · Dispositivo Vivo",
+    blurb: "Lei: Load writeback — data de load faz writeback no Dispositivo Vivo.",
+  },
+  "sf.sw3": {
+    title: "Write de store byte-enable",
+    goal: "WE = STORE AND BE",
+    place: "Store com BE escreve · Dispositivo Vivo",
+    truth: "Size ainda mascara · Dispositivo Vivo",
+    blurb: "Lei: Store byte-enable — store com BE escreve no Dispositivo Vivo.",
+  },
+  "sf.csr2": {
+    title: "Enable de CSR read",
+    goal: "RDATA = CSR AND REN",
+    place: "CSR read habilitado retorna · Dispositivo Vivo",
+    truth: "Address ainda decodifica · Dispositivo Vivo",
+    blurb: "Lei: CSR read — CSR read habilitado retorna no Dispositivo Vivo.",
+  },
+  "sf.trap2": {
+    title: "Gate de trap de exception",
+    goal: "TRAP = EXC AND IE",
+    place: "Exception habilitada toma trap · Dispositivo Vivo",
+    truth: "Cause ainda trava · Dispositivo Vivo",
+    blurb: "Lei: Trap gate — exception habilitada toma trap no Dispositivo Vivo.",
+  },
+"sf.tag2": {
     title: "Hit de tag valid",
     goal: "HIT = TAG AND V",
     place: "Tag valid casado da hit · Dispositivo Vivo",
