@@ -2601,7 +2601,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.sqsh": {
+  
+  "sf.vca": {
+    title: "Alocacao de VC livre",
+    goal: "VC = REQ AND FREE",
+    place: "Pedido vence VC livre · Dispositivo Vivo",
+    truth: "Credito ainda limita · Dispositivo Vivo",
+    blurb: "Lei: VC alloc — pedido vence VC livre no Dispositivo Vivo.",
+  },
+  "sf.swa": {
+    title: "Grant de outport do switch",
+    goal: "GRANT = WIN AND OUTFREE",
+    place: "Vencedor pega outport livre · Dispositivo Vivo",
+    truth: "SA ainda segura · Dispositivo Vivo",
+    blurb: "Lei: SW alloc — vencedor pega outport livre no Dispositivo Vivo.",
+  },
+  "sf.xbac": {
+    title: "Xfer casado do crossbar",
+    goal: "XFER = IN AND MATCH",
+    place: "Entrada casada cruza · Dispositivo Vivo",
+    truth: "Grant ainda precede · Dispositivo Vivo",
+    blurb: "Lei: Xbar connect — entrada casada cruza no Dispositivo Vivo.",
+  },
+  "sf.headh": {
+    title: "Start de rota do head flit",
+    goal: "ROUTE = HEAD AND VALID",
+    place: "Head flit inicia rota · Dispositivo Vivo",
+    truth: "VC ainda aloca · Dispositivo Vivo",
+    blurb: "Lei: Head flit — head flit inicia rota no Dispositivo Vivo.",
+  },
+  "sf.bodyh": {
+    title: "Path segurado do body flit",
+    goal: "PASS = BODY AND HOLD",
+    place: "Body segue caminho segurado · Dispositivo Vivo",
+    truth: "Head ainda trava · Dispositivo Vivo",
+    blurb: "Lei: Body flit — body segue caminho segurado no Dispositivo Vivo.",
+  },
+  "sf.tailh": {
+    title: "Free de recurso do tail flit",
+    goal: "FREE = TAIL AND DONE",
+    place: "Tail libera recursos · Dispositivo Vivo",
+    truth: "VC ainda retorna · Dispositivo Vivo",
+    blurb: "Lei: Tail flit — tail libera recursos no Dispositivo Vivo.",
+  },
+  "sf.credr": {
+    title: "Retorno de credito de slot vazio",
+    goal: "CRED = SLOT AND EMPTY",
+    place: "Slot vazio devolve credito · Dispositivo Vivo",
+    truth: "Inject ainda espera · Dispositivo Vivo",
+    blurb: "Lei: Credit return — slot vazio devolve credito no Dispositivo Vivo.",
+  },
+  "sf.vcstl": {
+    title: "Steal de VC idle por starve",
+    goal: "STEAL = STARVE AND IDLE",
+    place: "Fluxo starving rouba VC idle · Dispositivo Vivo",
+    truth: "Fairness ainda limita · Dispositivo Vivo",
+    blurb: "Lei: VC steal — fluxo starving rouba VC idle no Dispositivo Vivo.",
+  },
+"sf.sqsh": {
     title: "Kill de mais jovens no squash",
     goal: "KILL = MISP AND YOUNG",
     place: "Uops mais jovens morrem no mispredict · Dispositivo Vivo",

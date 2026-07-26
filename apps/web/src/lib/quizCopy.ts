@@ -4063,7 +4063,15 @@ const PT: Record<string, string> = {
   "path.wall": "Wallace no Dispositivo Vivo: PP∧CSA. Nomeie produtos parciais reduzindo na arvore.",
 
   "path.sqsh": "Squash no Dispositivo Vivo: MISP∧YOUNG. Nomeie uops mais jovens morrendo no mispredict.",
-  "path.renm": "Rename no Dispositivo Vivo: ARCH∧FREE. Nomeie arch mapeando para phys livre.",
+
+  "path.vca": "VC alloc no Dispositivo Vivo: REQ∧FREE. Nomeie pedido vencendo VC livre.",
+  "path.swa": "SW alloc no Dispositivo Vivo: WIN∧OUTFREE. Nomeie vencedor pegando outport livre.",
+  "path.xbac": "Xbar connect no Dispositivo Vivo: IN∧MATCH. Nomeie entrada casada cruzando.",
+  "path.headh": "Head flit no Dispositivo Vivo: HEAD∧VALID. Nomeie head flit iniciando rota.",
+  "path.bodyh": "Body flit no Dispositivo Vivo: BODY∧HOLD. Nomeie body seguindo caminho segurado.",
+  "path.tailh": "Tail flit no Dispositivo Vivo: TAIL∧DONE. Nomeie tail liberando recursos.",
+  "path.credr": "Credit return no Dispositivo Vivo: SLOT∧EMPTY. Nomeie slot vazio devolvendo credito.",
+  "path.vcstl": "VC steal no Dispositivo Vivo: STARVE∧IDLE. Nomeie fluxo starving roubando VC idle.",  "path.renm": "Rename no Dispositivo Vivo: ARCH∧FREE. Nomeie arch mapeando para phys livre.",
   "path.robc": "ROB commit no Dispositivo Vivo: HEAD∧SAFE. Nomeie head seguro se aposentando.",
   "path.iqs": "IQ select no Dispositivo Vivo: RDY∧OLDEST. Nomeie oldest ready vencendo.",
   "path.alu2": "ALU port2 no Dispositivo Vivo: UOP∧P1BUSY. Nomeie segunda ALU pegando overflow.",

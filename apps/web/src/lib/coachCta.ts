@@ -929,6 +929,14 @@ const EN: Record<string, string> = {
   "sf.mulp": "Build MUL free-pipe issue · Living Device",
   "sf.divp": "Build DIV idle start · Living Device",
   "sf.agen": "Build AGEN base+offset EA · Living Device",
+  "sf.vca": "Build VC free-slot allocate · Living Device",
+  "sf.swa": "Build switch outport grant · Living Device",
+  "sf.xbac": "Build crossbar matched xfer · Living Device",
+  "sf.headh": "Build head flit route start · Living Device",
+  "sf.bodyh": "Build body flit held path · Living Device",
+  "sf.tailh": "Build tail flit resource free · Living Device",
+  "sf.credr": "Build credit empty-slot return · Living Device",
+  "sf.vcstl": "Build starved VC steal idle · Living Device",
 
 };
 
@@ -1860,6 +1868,14 @@ const PT: Record<string, string> = {
   "sf.mulp": "Monte issue de pipe livre MUL · Dispositivo Vivo",
   "sf.divp": "Monte start idle de DIV · Dispositivo Vivo",
   "sf.agen": "Monte EA base+offset de AGEN · Dispositivo Vivo",
+  "sf.vca": "Monte alocacao de VC livre · Dispositivo Vivo",
+  "sf.swa": "Monte grant de outport do switch · Dispositivo Vivo",
+  "sf.xbac": "Monte xfer casado do crossbar · Dispositivo Vivo",
+  "sf.headh": "Monte start de rota do head flit · Dispositivo Vivo",
+  "sf.bodyh": "Monte caminho segurado do body flit · Dispositivo Vivo",
+  "sf.tailh": "Monte free de recurso do tail flit · Dispositivo Vivo",
+  "sf.credr": "Monte retorno de credito de slot vazio · Dispositivo Vivo",
+  "sf.vcstl": "Monte steal de VC idle por starve · Dispositivo Vivo",
 
 };
 
@@ -2808,6 +2824,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.mulp": "MUL free-pipe issue",
   "sf.divp": "DIV idle start",
   "sf.agen": "AGEN base+offset EA",
+  "sf.vca": "VC free-slot allocate",
+  "sf.swa": "Switch outport grant",
+  "sf.xbac": "Crossbar matched xfer",
+  "sf.headh": "Head flit route start",
+  "sf.bodyh": "Body flit held path",
+  "sf.tailh": "Tail flit resource free",
+  "sf.credr": "Credit empty-slot return",
+  "sf.vcstl": "Starved VC steal idle",
 
 };
 
@@ -3739,6 +3763,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.mulp": "Issue de pipe livre MUL",
   "sf.divp": "Start idle de DIV",
   "sf.agen": "EA base+offset de AGEN",
+  "sf.vca": "Alocacao de VC livre",
+  "sf.swa": "Grant de outport do switch",
+  "sf.xbac": "Xfer casado do crossbar",
+  "sf.headh": "Start de rota do head flit",
+  "sf.bodyh": "Path segurado do body flit",
+  "sf.tailh": "Free de recurso do tail flit",
+  "sf.credr": "Retorno de credito de slot vazio",
+  "sf.vcstl": "Steal de VC idle por starve",
 
 };
 

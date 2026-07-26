@@ -8301,6 +8301,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "vca") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FREE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "VC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VC alloc — VC=REQ∧FREE request wins free VC · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "swa") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OUTFREE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GRANT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SW alloc — GRANT=WIN∧OUTFREE winner takes free outport · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "xbac") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MATCH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "XFER" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Xbar connect — XFER=IN∧MATCH matched input crosses · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "headh") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HEAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ROUTE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Head flit — ROUTE=HEAD∧VALID head flit starts route · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "bodyh") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BODY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HOLD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PASS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Body flit — PASS=BODY∧HOLD body follows held path · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tailh") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TAIL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DONE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FREE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Tail flit — FREE=TAIL∧DONE tail frees held resources · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "credr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SLOT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EMPTY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CRED" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Credit return — CRED=SLOT∧EMPTY empty slot returns credit · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vcstl") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "STARVE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IDLE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STEAL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VC steal — STEAL=STARVE∧IDLE starved flow steals idle VC · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

@@ -710,7 +710,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.sqsh": {"prompt": "Squash: o que ROB ainda caminha, por que freelist ainda restaura, e como fetch ainda redireciona no Dispositivo Vivo?", "hint": "KILL = MISP AND YOUNG · Dispositivo Vivo."},
+  
+  "sf.vca": {"prompt": "VC alloc: o que credito ainda limita, por que escape ainda espera, e como body ainda segura no Dispositivo Vivo?", "hint": "VC = REQ AND FREE · Dispositivo Vivo."},
+  "sf.swa": {"prompt": "SW alloc: o que SA ainda segura, por que conflito ainda perde, e como xbar ainda espera no Dispositivo Vivo?", "hint": "GRANT = WIN AND OUTFREE · Dispositivo Vivo."},
+  "sf.xbac": {"prompt": "Xbar connect: o que grant ainda precede, por que body ainda monta, e como tail ainda libera no Dispositivo Vivo?", "hint": "XFER = IN AND MATCH · Dispositivo Vivo."},
+  "sf.headh": {"prompt": "Head flit: o que VC ainda aloca, por que SA ainda segue, e como body ainda segura no Dispositivo Vivo?", "hint": "ROUTE = HEAD AND VALID · Dispositivo Vivo."},
+  "sf.bodyh": {"prompt": "Body flit: o que head ainda trava, por que credito ainda gasta, e como tail ainda fecha no Dispositivo Vivo?", "hint": "PASS = BODY AND HOLD · Dispositivo Vivo."},
+  "sf.tailh": {"prompt": "Tail flit: o que VC ainda retorna, por que SA ainda cai, e como credito ainda sobe no Dispositivo Vivo?", "hint": "FREE = TAIL AND DONE · Dispositivo Vivo."},
+  "sf.credr": {"prompt": "Credit return: o que inject ainda espera, por que VC ainda starve, e como on/off ainda difere no Dispositivo Vivo?", "hint": "CRED = SLOT AND EMPTY · Dispositivo Vivo."},
+  "sf.vcstl": {"prompt": "VC steal: o que fairness ainda limita, por que escape ainda e preferido, e como HOL ainda alivia no Dispositivo Vivo?", "hint": "STEAL = STARVE AND IDLE · Dispositivo Vivo."},"sf.sqsh": {"prompt": "Squash: o que ROB ainda caminha, por que freelist ainda restaura, e como fetch ainda redireciona no Dispositivo Vivo?", "hint": "KILL = MISP AND YOUNG · Dispositivo Vivo."},
   "sf.renm": {"prompt": "Rename: o que RAT ainda atualiza, por que WAW ainda some, e como reclaim ainda espera no Dispositivo Vivo?", "hint": "PHYS = ARCH AND FREE · Dispositivo Vivo."},
   "sf.robc": {"prompt": "ROB commit: o que excecao ainda bloqueia, por que store ainda drena, e como freelist ainda recicla no Dispositivo Vivo?", "hint": "RET = HEAD AND SAFE · Dispositivo Vivo."},
   "sf.iqs": {"prompt": "IQ select: o que idade ainda classifica, por que porta ainda liga, e como wake ainda alimenta no Dispositivo Vivo?", "hint": "PICK = RDY AND OLDEST · Dispositivo Vivo."},

@@ -1044,7 +1044,15 @@ const PT: Record<string, string> = {
   "ALU port2 — P2=UOP∧P1BUSY second ALU takes overflow · Living Device": "ALU port2 — P2=UOP∧P1BUSY segunda ALU pega overflow · Dispositivo Vivo",
   "MUL port — ISS=MUL∧FREE mul issues to free pipe · Living Device": "MUL port — ISS=MUL∧FREE mul emite para pipe livre · Dispositivo Vivo",
   "DIV port — GO=DIV∧IDLE div starts when unit idle · Living Device": "DIV port — GO=DIV∧IDLE div comeca com unidade idle · Dispositivo Vivo",
-  "AGEN — EA=BASE∧OFF base plus offset forms EA · Living Device": "AGEN — EA=BASE∧OFF base mais offset forma EA · Dispositivo Vivo"
+  "AGEN — EA=BASE∧OFF base plus offset forms EA · Living Device": "AGEN — EA=BASE∧OFF base mais offset forma EA · Dispositivo Vivo",
+  "VC alloc — VC=REQ∧FREE request wins free VC · Living Device": "VC alloc — VC=REQ∧FREE pedido vence VC livre · Dispositivo Vivo",
+  "SW alloc — GRANT=WIN∧OUTFREE winner takes free outport · Living Device": "SW alloc — GRANT=WIN∧OUTFREE vencedor pega outport livre · Dispositivo Vivo",
+  "Xbar connect — XFER=IN∧MATCH matched input crosses · Living Device": "Xbar connect — XFER=IN∧MATCH entrada casada cruza · Dispositivo Vivo",
+  "Head flit — ROUTE=HEAD∧VALID head flit starts route · Living Device": "Head flit — ROUTE=HEAD∧VALID head flit inicia rota · Dispositivo Vivo",
+  "Body flit — PASS=BODY∧HOLD body follows held path · Living Device": "Body flit — PASS=BODY∧HOLD body segue caminho segurado · Dispositivo Vivo",
+  "Tail flit — FREE=TAIL∧DONE tail frees held resources · Living Device": "Tail flit — FREE=TAIL∧DONE tail libera recursos · Dispositivo Vivo",
+  "Credit return — CRED=SLOT∧EMPTY empty slot returns credit · Living Device": "Credit return — CRED=SLOT∧EMPTY slot vazio devolve credito · Dispositivo Vivo",
+  "VC steal — STEAL=STARVE∧IDLE starved flow steals idle VC · Living Device": "VC steal — STEAL=STARVE∧IDLE fluxo starving rouba VC idle · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

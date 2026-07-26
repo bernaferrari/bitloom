@@ -9325,5 +9325,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.vca") {
+    return {
+      title: "VC free-slot allocate",
+      missionId,
+      goal: "VC = REQ AND FREE",
+      place: "Request wins free VC · Living Device",
+      truth: "Credit still bounds · Living Device",
+      blurb: "Law: VC alloc — request wins free VC on Living Device.",
+    };
+  }
+  if (missionId === "sf.swa") {
+    return {
+      title: "Switch outport grant",
+      missionId,
+      goal: "GRANT = WIN AND OUTFREE",
+      place: "Winner takes free outport · Living Device",
+      truth: "SA still holds · Living Device",
+      blurb: "Law: SW alloc — winner takes free outport on Living Device.",
+    };
+  }
+  if (missionId === "sf.xbac") {
+    return {
+      title: "Crossbar matched xfer",
+      missionId,
+      goal: "XFER = IN AND MATCH",
+      place: "Matched input crosses · Living Device",
+      truth: "Grant still precedes · Living Device",
+      blurb: "Law: Xbar connect — matched input crosses on Living Device.",
+    };
+  }
+  if (missionId === "sf.headh") {
+    return {
+      title: "Head flit route start",
+      missionId,
+      goal: "ROUTE = HEAD AND VALID",
+      place: "Head flit starts route · Living Device",
+      truth: "VC still allocates · Living Device",
+      blurb: "Law: Head flit — head flit starts route on Living Device.",
+    };
+  }
+  if (missionId === "sf.bodyh") {
+    return {
+      title: "Body flit held path",
+      missionId,
+      goal: "PASS = BODY AND HOLD",
+      place: "Body follows held path · Living Device",
+      truth: "Head still locked · Living Device",
+      blurb: "Law: Body flit — body follows held path on Living Device.",
+    };
+  }
+  if (missionId === "sf.tailh") {
+    return {
+      title: "Tail flit resource free",
+      missionId,
+      goal: "FREE = TAIL AND DONE",
+      place: "Tail frees held resources · Living Device",
+      truth: "VC still returns · Living Device",
+      blurb: "Law: Tail flit — tail frees held resources on Living Device.",
+    };
+  }
+  if (missionId === "sf.credr") {
+    return {
+      title: "Credit empty-slot return",
+      missionId,
+      goal: "CRED = SLOT AND EMPTY",
+      place: "Empty slot returns credit · Living Device",
+      truth: "Inject still waits · Living Device",
+      blurb: "Law: Credit return — empty slot returns credit on Living Device.",
+    };
+  }
+  if (missionId === "sf.vcstl") {
+    return {
+      title: "Starved VC steal idle",
+      missionId,
+      goal: "STEAL = STARVE AND IDLE",
+      place: "Starved flow steals idle VC · Living Device",
+      truth: "Fairness still limits · Living Device",
+      blurb: "Law: VC steal — starved flow steals idle VC on Living Device.",
+    };
+  }
+
   return null;
 }
