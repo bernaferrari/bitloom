@@ -8110,5 +8110,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.tori") {
+    return {
+      title: "Torus wraparound hop",
+      missionId,
+      goal: "HOP = EDGE AND WRAP",
+      place: "Edge wraps to the far side · Living Device",
+      truth: "Diameter still halves · Living Device",
+      blurb: "Law: Torus wrap — edge wraps to the far side on Living Device.",
+    };
+  }
+  if (missionId === "sf.dline") {
+    return {
+      title: "Dateline escape VC",
+      missionId,
+      goal: "OK = CROSS AND VC1",
+      place: "Escape VC makes ring cross safe · Living Device",
+      truth: "Cycle still breaks · Living Device",
+      blurb: "Law: Dateline — escape VC makes ring cross safe on Living Device.",
+    };
+  }
+  if (missionId === "sf.obliv") {
+    return {
+      title: "Oblivious fixed path",
+      missionId,
+      goal: "PATH = SRC AND DST",
+      place: "Fixed path ignores load · Living Device",
+      truth: "Adaptive still differs · Living Device",
+      blurb: "Law: Oblivious — fixed path ignores load on Living Device.",
+    };
+  }
+  if (missionId === "sf.bpres") {
+    return {
+      title: "Backpressure stall",
+      missionId,
+      goal: "STALL = FULL AND REQ",
+      place: "Full downstream stalls the request · Living Device",
+      truth: "Credit still replaces · Living Device",
+      blurb: "Law: Backpressure — full downstream stalls the request on Living Device.",
+    };
+  }
+  if (missionId === "sf.arbr") {
+    return {
+      title: "Round-robin arbiter grant",
+      missionId,
+      goal: "GNT = R0 OR R1",
+      place: "Any requester can win a grant · Living Device",
+      truth: "Fairness still rotates · Living Device",
+      blurb: "Law: RR arbiter — any requester can win a grant on Living Device.",
+    };
+  }
+  if (missionId === "sf.arbf") {
+    return {
+      title: "Fixed-priority arbiter",
+      missionId,
+      goal: "GNT = HI OR LO",
+      place: "High or low can grant, high preferred · Living Device",
+      truth: "Low still starves · Living Device",
+      blurb: "Law: Fixed arbiter — high or low can grant, high preferred on Living Device.",
+    };
+  }
+  if (missionId === "sf.vchan") {
+    return {
+      title: "VC allocation grant",
+      missionId,
+      goal: "ALLOC = FREE AND REQ",
+      place: "Free VC grants the request · Living Device",
+      truth: "Head flit still holds · Living Device",
+      blurb: "Law: VC allocate — free VC grants the request on Living Device.",
+    };
+  }
+  if (missionId === "sf.sa-g") {
+    return {
+      title: "Switch allocation grant",
+      missionId,
+      goal: "SA = VA AND PORT",
+      place: "VA plus free port wins SA · Living Device",
+      truth: "Crossbar still steers · Living Device",
+      blurb: "Law: Switch alloc — VA plus free port wins SA on Living Device.",
+    };
+  }
+
   return null;
 }

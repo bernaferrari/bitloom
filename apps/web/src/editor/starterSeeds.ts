@@ -6837,6 +6837,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "tori") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EDGE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WRAP" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Torus wrap — HOP=EDGE∧WRAP edge wraps to far side · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dline") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CROSS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VC1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Dateline — OK=CROSS∧VC1 ring dateline uses escape VC · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "obliv") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SRC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PATH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Oblivious route — PATH=SRC∧DST fixed path ignores load · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "bpres") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FULL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Backpressure — STALL=FULL∧REQ full downstream stalls request · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "arbr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "R0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "R1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GNT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RR arbiter — GNT=R0∨R1 round-robin serves a requester · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "arbf") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HI" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LO" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GNT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Fixed arbiter — GNT=HI∨LO high wins over low · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vchan") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FREE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ALLOC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VC allocate — ALLOC=FREE∧REQ free VC grants request · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sa-g") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VA" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PORT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SA" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Switch alloc — SA=VA∧PORT VA plus free port wins SA · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

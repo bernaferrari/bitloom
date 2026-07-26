@@ -695,7 +695,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.ks": {"prompt": "Kogge-Stone: o que profundidade log ainda compra, por que fios ainda fan-out, e como GP ainda faz merge no Dispositivo Vivo?", "hint": "C = G OR P · Dispositivo Vivo (Cin dobrado no caminho de P)."},
+  
+  "sf.tori": {"prompt": "Torus: o que diametro ainda cai pela metade, por que wrap ainda aliasa, e como dateline ainda emparelha no Dispositivo Vivo?", "hint": "HOP = EDGE AND WRAP · Dispositivo Vivo."},
+  "sf.dline": {"prompt": "Dateline: o que ciclo ainda quebra, por que duas VCs ainda bastam, e como torus ainda precisa disso no Dispositivo Vivo?", "hint": "OK = CROSS AND VC1 · Dispositivo Vivo."},
+  "sf.obliv": {"prompt": "Oblivious: o que carga ainda ignora, por que adaptive ainda difere, e como liberdade de deadlock ainda se mantem no Dispositivo Vivo?", "hint": "PATH = SRC AND DST · Dispositivo Vivo."},
+  "sf.bpres": {"prompt": "Backpressure: o que credito ainda substitui, por que lossless ainda precisa, e como bolha ainda se forma no Dispositivo Vivo?", "hint": "STALL = FULL AND REQ · Dispositivo Vivo."},
+  "sf.arbr": {"prompt": "RR arbiter: o que fairness ainda rotaciona, por que starvation ainda morre, e como ponteiro ainda avanca no Dispositivo Vivo?", "hint": "GNT = R0 OR R1 · Dispositivo Vivo."},
+  "sf.arbf": {"prompt": "Fixed arbiter: o que QoS ainda enviesa, por que low ainda starva, e como mascara ainda codifica rank no Dispositivo Vivo?", "hint": "GNT = HI OR LO · Dispositivo Vivo."},
+  "sf.vchan": {"prompt": "VC alloc: o que head flit ainda segura, por que credito ainda rastreia, e como escape ainda reserva no Dispositivo Vivo?", "hint": "ALLOC = FREE AND REQ · Dispositivo Vivo."},
+  "sf.sa-g": {"prompt": "Switch alloc: o que crossbar ainda direciona, por que VA ainda precede, e como especulativo ainda raceia no Dispositivo Vivo?", "hint": "SA = VA AND PORT · Dispositivo Vivo."},"sf.ks": {"prompt": "Kogge-Stone: o que profundidade log ainda compra, por que fios ainda fan-out, e como GP ainda faz merge no Dispositivo Vivo?", "hint": "C = G OR P · Dispositivo Vivo (Cin dobrado no caminho de P)."},
   "sf.bk": {"prompt": "Brent-Kung: o que fio ainda economiza, por que profundidade ainda cresce, e como estagio final ainda densifica no Dispositivo Vivo?", "hint": "C = G OR P · Dispositivo Vivo (Cin dobrado no caminho de P)."},
   "sf.csa32": {"prompt": "CSA 3:2: o que Wallace ainda empilha, por que carry ainda espera, e como Dadda ainda afina no Dispositivo Vivo?", "hint": "S = A XOR B XOR Cin; Cout = majority · Dispositivo Vivo."},
   "sf.be": {"prompt": "Booth encode: o que recode ainda divide, por que sinal ainda estende, e como radix-4 ainda emparelha no Dispositivo Vivo?", "hint": "SEL = Y0 XOR Y1 · Dispositivo Vivo."},

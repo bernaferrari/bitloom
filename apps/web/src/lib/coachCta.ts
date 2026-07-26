@@ -809,6 +809,14 @@ const EN: Record<string, string> = {
   "sf.lzc": "Build leading-zero count arm · Living Device",
   "sf.satadd": "Build saturating add clamp · Living Device",
   "sf.ohmux": "Build one-hot mux select · Living Device",
+  "sf.tori": "Build torus wraparound hop · Living Device",
+  "sf.dline": "Build dateline escape VC · Living Device",
+  "sf.obliv": "Build oblivious fixed path · Living Device",
+  "sf.bpres": "Build backpressure stall · Living Device",
+  "sf.arbr": "Build round-robin arbiter grant · Living Device",
+  "sf.arbf": "Build fixed-priority arbiter · Living Device",
+  "sf.vchan": "Build VC allocation grant · Living Device",
+  "sf.sa-g": "Build switch allocation grant · Living Device",
 
 };
 
@@ -1620,6 +1628,14 @@ const PT: Record<string, string> = {
   "sf.lzc": "Monte braco de contagem leading-zero · Dispositivo Vivo",
   "sf.satadd": "Monte clamp de soma saturante · Dispositivo Vivo",
   "sf.ohmux": "Monte select de mux one-hot · Dispositivo Vivo",
+  "sf.tori": "Monte hop wraparound de torus · Dispositivo Vivo",
+  "sf.dline": "Monte VC de escape dateline · Dispositivo Vivo",
+  "sf.obliv": "Monte caminho fixo oblivious · Dispositivo Vivo",
+  "sf.bpres": "Monte stall de backpressure · Dispositivo Vivo",
+  "sf.arbr": "Monte grant de arbitro round-robin · Dispositivo Vivo",
+  "sf.arbf": "Monte arbitro de prioridade fixa · Dispositivo Vivo",
+  "sf.vchan": "Monte grant de alocacao de VC · Dispositivo Vivo",
+  "sf.sa-g": "Monte grant de switch allocation · Dispositivo Vivo",
 
 };
 
@@ -2448,6 +2464,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.lzc": "Leading-zero count arm",
   "sf.satadd": "Saturating add clamp",
   "sf.ohmux": "One-hot mux select",
+  "sf.tori": "Torus wraparound hop",
+  "sf.dline": "Dateline escape VC",
+  "sf.obliv": "Oblivious fixed path",
+  "sf.bpres": "Backpressure stall",
+  "sf.arbr": "Round-robin arbiter grant",
+  "sf.arbf": "Fixed-priority arbiter",
+  "sf.vchan": "VC allocation grant",
+  "sf.sa-g": "Switch allocation grant",
 
 };
 
@@ -3259,6 +3283,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.lzc": "Braco de contagem leading-zero",
   "sf.satadd": "Clamp de soma saturante",
   "sf.ohmux": "Select de mux one-hot",
+  "sf.tori": "Hop wraparound de torus",
+  "sf.dline": "VC de escape dateline",
+  "sf.obliv": "Caminho fixo oblivious",
+  "sf.bpres": "Stall de backpressure",
+  "sf.arbr": "Grant de arbitro round-robin",
+  "sf.arbf": "Arbitro de prioridade fixa",
+  "sf.vchan": "Grant de alocacao de VC",
+  "sf.sa-g": "Grant de switch allocation",
 
 };
 

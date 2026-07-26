@@ -1383,6 +1383,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.satadd":
     case "sf.ohmux":
       return ["first_light", "both_agree"];
+
+    case "sf.tori":
+    case "sf.dline":
+    case "sf.obliv":
+    case "sf.bpres":
+    case "sf.arbr":
+    case "sf.arbf":
+    case "sf.vchan":
+    case "sf.sa-g":
+      return ["path_walker", "both_agree"];
 default:
       return [];
   }

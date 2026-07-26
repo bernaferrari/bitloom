@@ -924,7 +924,15 @@ const PT: Record<string, string> = {
   "Popcount bit — N=A∨B ones contribute · Living Device": "Popcount bit — N=A∨B ones contribuem · Dispositivo Vivo",
   "Leading zero — Z=¬MSB∧REST zeros until first 1 · Living Device": "Leading zero — Z=¬MSB∧REST zeros ate o primeiro 1 · Dispositivo Vivo",
   "Saturate add — SAT=SUM∨OV clamp on overflow · Living Device": "Saturate add — SAT=SUM∨OV gruda no overflow · Dispositivo Vivo",
-  "One-hot mux — Y=OH∧D selected data · Living Device": "One-hot mux — Y=OH∧D dado selecionado · Dispositivo Vivo"
+  "One-hot mux — Y=OH∧D selected data · Living Device": "One-hot mux — Y=OH∧D dado selecionado · Dispositivo Vivo",
+  "Torus wrap — HOP=EDGE∧WRAP edge wraps to far side · Living Device": "Torus wrap — HOP=EDGE∧WRAP borda faz wrap para o outro lado · Dispositivo Vivo",
+  "Dateline — OK=CROSS∧VC1 ring dateline uses escape VC · Living Device": "Dateline — OK=CROSS∧VC1 anel dateline usa VC de escape · Dispositivo Vivo",
+  "Oblivious route — PATH=SRC∧DST fixed path ignores load · Living Device": "Oblivious route — PATH=SRC∧DST caminho fixo ignora carga · Dispositivo Vivo",
+  "Backpressure — STALL=FULL∧REQ full downstream stalls request · Living Device": "Backpressure — STALL=FULL∧REQ downstream cheio trava request · Dispositivo Vivo",
+  "RR arbiter — GNT=R0∨R1 round-robin serves a requester · Living Device": "RR arbiter — GNT=R0∨R1 round-robin atende um requester · Dispositivo Vivo",
+  "Fixed arbiter — GNT=HI∨LO high wins over low · Living Device": "Fixed arbiter — GNT=HI∨LO high vence over low · Dispositivo Vivo",
+  "VC allocate — ALLOC=FREE∧REQ free VC grants request · Living Device": "VC allocate — ALLOC=FREE∧REQ VC livre concede request · Dispositivo Vivo",
+  "Switch alloc — SA=VA∧PORT VA plus free port wins SA · Living Device": "Switch alloc — SA=VA∧PORT VA mais porta livre vence SA · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

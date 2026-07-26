@@ -2586,7 +2586,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.ks": {
+  
+  "sf.tori": {
+    title: "Hop wraparound de torus",
+    goal: "HOP = EDGE AND WRAP",
+    place: "Borda faz wrap para o outro lado · Dispositivo Vivo",
+    truth: "Diametro ainda cai pela metade · Dispositivo Vivo",
+    blurb: "Lei: torus wrap — borda faz wrap para o outro lado no Dispositivo Vivo.",
+  },
+  "sf.dline": {
+    title: "VC de escape dateline",
+    goal: "OK = CROSS AND VC1",
+    place: "VC de escape torna cruzamento de anel seguro · Dispositivo Vivo",
+    truth: "Ciclo ainda quebra · Dispositivo Vivo",
+    blurb: "Lei: dateline — VC de escape torna cruzamento de anel seguro no Dispositivo Vivo.",
+  },
+  "sf.obliv": {
+    title: "Caminho fixo oblivious",
+    goal: "PATH = SRC AND DST",
+    place: "Caminho fixo ignora carga · Dispositivo Vivo",
+    truth: "Adaptive ainda difere · Dispositivo Vivo",
+    blurb: "Lei: oblivious — caminho fixo ignora carga no Dispositivo Vivo.",
+  },
+  "sf.bpres": {
+    title: "Stall de backpressure",
+    goal: "STALL = FULL AND REQ",
+    place: "Downstream cheio trava o request · Dispositivo Vivo",
+    truth: "Credito ainda substitui · Dispositivo Vivo",
+    blurb: "Lei: backpressure — downstream cheio trava o request no Dispositivo Vivo.",
+  },
+  "sf.arbr": {
+    title: "Grant de arbitro round-robin",
+    goal: "GNT = R0 OR R1",
+    place: "Qualquer requester pode ganhar grant · Dispositivo Vivo",
+    truth: "Fairness ainda rotaciona · Dispositivo Vivo",
+    blurb: "Lei: RR arbiter — qualquer requester pode ganhar grant no Dispositivo Vivo.",
+  },
+  "sf.arbf": {
+    title: "Arbitro de prioridade fixa",
+    goal: "GNT = HI OR LO",
+    place: "High ou low podem grant; high preferido · Dispositivo Vivo",
+    truth: "Low ainda pode starvar · Dispositivo Vivo",
+    blurb: "Lei: fixed arbiter — high ou low podem grant; high preferido no Dispositivo Vivo.",
+  },
+  "sf.vchan": {
+    title: "Grant de alocacao de VC",
+    goal: "ALLOC = FREE AND REQ",
+    place: "VC livre concede o request · Dispositivo Vivo",
+    truth: "Head flit ainda segura · Dispositivo Vivo",
+    blurb: "Lei: VC allocate — VC livre concede o request no Dispositivo Vivo.",
+  },
+  "sf.sa-g": {
+    title: "Grant de switch allocation",
+    goal: "SA = VA AND PORT",
+    place: "VA mais porta livre vence SA · Dispositivo Vivo",
+    truth: "Crossbar ainda direciona · Dispositivo Vivo",
+    blurb: "Lei: switch alloc — VA mais porta livre vence SA no Dispositivo Vivo.",
+  },
+"sf.ks": {
     title: "Carry prefix Kogge-Stone",
     goal: "C = G OR P",
     place: "Prefix combine forma o proximo carry · Dispositivo Vivo",
