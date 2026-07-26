@@ -2602,7 +2602,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.vca": {
+  
+  "sf.snpd": {
+    title: "Supply de data do owner no snoop",
+    goal: "DATA = HIT AND OWNER",
+    place: "Owner fornece data de snoop · Dispositivo Vivo",
+    truth: "Shared ainda silencia · Dispositivo Vivo",
+    blurb: "Lei: Snoop data — owner fornece data de snoop no Dispositivo Vivo.",
+  },
+  "sf.invk": {
+    title: "Ack local de invalidate",
+    goal: "ACK = INV AND LOCAL",
+    place: "Linha local confirma invalidate · Dispositivo Vivo",
+    truth: "Directory ainda espera · Dispositivo Vivo",
+    blurb: "Lei: Inv ack — linha local confirma invalidate no Dispositivo Vivo.",
+  },
+  "sf.wbd": {
+    title: "Writeback de eviction dirty",
+    goal: "WB = DIRTY AND EVICT",
+    place: "Eviction dirty escreve de volta · Dispositivo Vivo",
+    truth: "Clean ainda pula · Dispositivo Vivo",
+    blurb: "Lei: WB data — eviction dirty escreve de volta no Dispositivo Vivo.",
+  },
+  "sf.filq": {
+    title: "Enqueue de fill-queue no miss",
+    goal: "ENQ = MISS AND SLOT",
+    place: "Miss enfileira slot livre de fill · Dispositivo Vivo",
+    truth: "Cheio ainda trava · Dispositivo Vivo",
+    blurb: "Lei: Fill queue — miss enfileira slot livre de fill no Dispositivo Vivo.",
+  },
+  "sf.l2h": {
+    title: "Hit de tag valido L2",
+    goal: "HIT = TAG AND VALID",
+    place: "Tag valido casado acerta L2 · Dispositivo Vivo",
+    truth: "L1 ainda reenche · Dispositivo Vivo",
+    blurb: "Lei: L2 hit — tag valido casado acerta L2 no Dispositivo Vivo.",
+  },
+  "sf.l2m": {
+    title: "Miss de pedido L2",
+    goal: "MISS = REQ AND NOHIT",
+    place: "Pedido sem hit e miss · Dispositivo Vivo",
+    truth: "MSHR ainda aloca · Dispositivo Vivo",
+    blurb: "Lei: L2 miss — pedido sem hit e miss no Dispositivo Vivo.",
+  },
+  "sf.msha": {
+    title: "Alloc de entrada livre MSHR",
+    goal: "ALLOC = MISS AND FREE",
+    place: "Miss pega MSHR livre · Dispositivo Vivo",
+    truth: "Coalesce ainda une · Dispositivo Vivo",
+    blurb: "Lei: MSHR alloc — miss pega MSHR livre no Dispositivo Vivo.",
+  },
+  "sf.mfull": {
+    title: "Stall de miss com MSHR cheio",
+    goal: "STALL = MISS AND FULL",
+    place: "MSHR cheio trava miss novo · Dispositivo Vivo",
+    truth: "Livre ainda desbloqueia · Dispositivo Vivo",
+    blurb: "Lei: MSHR full — MSHR cheio trava miss novo no Dispositivo Vivo.",
+  },
+"sf.vca": {
     title: "Alocacao de VC livre",
     goal: "VC = REQ AND FREE",
     place: "Pedido vence VC livre · Dispositivo Vivo",

@@ -937,6 +937,14 @@ const EN: Record<string, string> = {
   "sf.tailh": "Build tail flit resource free · Living Device",
   "sf.credr": "Build credit empty-slot return · Living Device",
   "sf.vcstl": "Build starved VC steal idle · Living Device",
+  "sf.snpd": "Build snoop owner data supply · Living Device",
+  "sf.invk": "Build local invalidate ack · Living Device",
+  "sf.wbd": "Build dirty eviction writeback · Living Device",
+  "sf.filq": "Build miss fill-queue enqueue · Living Device",
+  "sf.l2h": "Build L2 valid-tag hit · Living Device",
+  "sf.l2m": "Build L2 request miss · Living Device",
+  "sf.msha": "Build MSHR free-entry alloc · Living Device",
+  "sf.mfull": "Build MSHR full miss stall · Living Device",
 
 };
 
@@ -1876,6 +1884,14 @@ const PT: Record<string, string> = {
   "sf.tailh": "Monte free de recurso do tail flit · Dispositivo Vivo",
   "sf.credr": "Monte retorno de credito de slot vazio · Dispositivo Vivo",
   "sf.vcstl": "Monte steal de VC idle por starve · Dispositivo Vivo",
+  "sf.snpd": "Monte supply de data do owner no snoop · Dispositivo Vivo",
+  "sf.invk": "Monte ack local de invalidate · Dispositivo Vivo",
+  "sf.wbd": "Monte writeback de eviction dirty · Dispositivo Vivo",
+  "sf.filq": "Monte enqueue de fill-queue no miss · Dispositivo Vivo",
+  "sf.l2h": "Monte hit de tag valido L2 · Dispositivo Vivo",
+  "sf.l2m": "Monte miss de pedido L2 · Dispositivo Vivo",
+  "sf.msha": "Monte alloc de entrada livre MSHR · Dispositivo Vivo",
+  "sf.mfull": "Monte stall de miss com MSHR cheio · Dispositivo Vivo",
 
 };
 
@@ -2832,6 +2848,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.tailh": "Tail flit resource free",
   "sf.credr": "Credit empty-slot return",
   "sf.vcstl": "Starved VC steal idle",
+  "sf.snpd": "Snoop owner data supply",
+  "sf.invk": "Local invalidate ack",
+  "sf.wbd": "Dirty eviction writeback",
+  "sf.filq": "Miss fill-queue enqueue",
+  "sf.l2h": "L2 valid-tag hit",
+  "sf.l2m": "L2 request miss",
+  "sf.msha": "MSHR free-entry alloc",
+  "sf.mfull": "MSHR full miss stall",
 
 };
 
@@ -3771,6 +3795,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.tailh": "Free de recurso do tail flit",
   "sf.credr": "Retorno de credito de slot vazio",
   "sf.vcstl": "Steal de VC idle por starve",
+  "sf.snpd": "Supply de data do owner no snoop",
+  "sf.invk": "Ack local de invalidate",
+  "sf.wbd": "Writeback de eviction dirty",
+  "sf.filq": "Enqueue de fill-queue no miss",
+  "sf.l2h": "Hit de tag valido L2",
+  "sf.l2m": "Miss de pedido L2",
+  "sf.msha": "Alloc de entrada livre MSHR",
+  "sf.mfull": "Stall de miss com MSHR cheio",
 
 };
 

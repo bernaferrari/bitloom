@@ -4065,7 +4065,15 @@ const PT: Record<string, string> = {
   "path.sqsh": "Squash no Dispositivo Vivo: MISP∧YOUNG. Nomeie uops mais jovens morrendo no mispredict.",
 
   "path.vca": "VC alloc no Dispositivo Vivo: REQ∧FREE. Nomeie pedido vencendo VC livre.",
-  "path.swa": "SW alloc no Dispositivo Vivo: WIN∧OUTFREE. Nomeie vencedor pegando outport livre.",
+
+  "path.snpd": "Snoop data no Dispositivo Vivo: HIT∧OWNER. Nomeie owner fornecendo data de snoop.",
+  "path.invk": "Inv ack no Dispositivo Vivo: INV∧LOCAL. Nomeie linha local confirmando invalidate.",
+  "path.wbd": "WB data no Dispositivo Vivo: DIRTY∧EVICT. Nomeie eviction dirty escrevendo de volta.",
+  "path.filq": "Fill queue no Dispositivo Vivo: MISS∧SLOT. Nomeie miss enfileirando slot livre de fill.",
+  "path.l2h": "L2 hit no Dispositivo Vivo: TAG∧VALID. Nomeie tag valido casado acertando L2.",
+  "path.l2m": "L2 miss no Dispositivo Vivo: REQ∧NOHIT. Nomeie pedido sem hit sendo miss.",
+  "path.msha": "MSHR alloc no Dispositivo Vivo: MISS∧FREE. Nomeie miss pegando MSHR livre.",
+  "path.mfull": "MSHR full no Dispositivo Vivo: MISS∧FULL. Nomeie MSHR cheio travando miss novo.",  "path.swa": "SW alloc no Dispositivo Vivo: WIN∧OUTFREE. Nomeie vencedor pegando outport livre.",
   "path.xbac": "Xbar connect no Dispositivo Vivo: IN∧MATCH. Nomeie entrada casada cruzando.",
   "path.headh": "Head flit no Dispositivo Vivo: HEAD∧VALID. Nomeie head flit iniciando rota.",
   "path.bodyh": "Body flit no Dispositivo Vivo: BODY∧HOLD. Nomeie body seguindo caminho segurado.",

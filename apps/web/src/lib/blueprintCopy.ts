@@ -711,7 +711,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.vca": {"prompt": "VC alloc: o que credito ainda limita, por que escape ainda espera, e como body ainda segura no Dispositivo Vivo?", "hint": "VC = REQ AND FREE · Dispositivo Vivo."},
+  
+  "sf.snpd": {"prompt": "Snoop data: o que shared ainda silencia, por que dirty ainda escreve, e como directory ainda rastreia no Dispositivo Vivo?", "hint": "DATA = HIT AND OWNER · Dispositivo Vivo."},
+  "sf.invk": {"prompt": "Inv ack: o que directory ainda espera, por que silencioso ainda cai, e como shared ainda limpa no Dispositivo Vivo?", "hint": "ACK = INV AND LOCAL · Dispositivo Vivo."},
+  "sf.wbd": {"prompt": "WB data: o que clean ainda pula, por que victim ainda bufferiza, e como barramento ainda serializa no Dispositivo Vivo?", "hint": "WB = DIRTY AND EVICT · Dispositivo Vivo."},
+  "sf.filq": {"prompt": "Fill queue: o que cheio ainda trava, por que beat ainda preenche, e como MSHR ainda emparelha no Dispositivo Vivo?", "hint": "ENQ = MISS AND SLOT · Dispositivo Vivo."},
+  "sf.l2h": {"prompt": "L2 hit: o que L1 ainda reenche, por que inclusive ainda segura, e como way ainda escolhe no Dispositivo Vivo?", "hint": "HIT = TAG AND VALID · Dispositivo Vivo."},
+  "sf.l2m": {"prompt": "L2 miss: o que MSHR ainda aloca, por que memoria ainda busca, e como prefetch ainda corre no Dispositivo Vivo?", "hint": "MISS = REQ AND NOHIT · Dispositivo Vivo."},
+  "sf.msha": {"prompt": "MSHR alloc: o que coalesce ainda une, por que cheio ainda trava, e como fill ainda completa no Dispositivo Vivo?", "hint": "ALLOC = MISS AND FREE · Dispositivo Vivo."},
+  "sf.mfull": {"prompt": "MSHR full: o que livre ainda desbloqueia, por que estrutural ainda hazardeia, e como scoreboard ainda segura no Dispositivo Vivo?", "hint": "STALL = MISS AND FULL · Dispositivo Vivo."},"sf.vca": {"prompt": "VC alloc: o que credito ainda limita, por que escape ainda espera, e como body ainda segura no Dispositivo Vivo?", "hint": "VC = REQ AND FREE · Dispositivo Vivo."},
   "sf.swa": {"prompt": "SW alloc: o que SA ainda segura, por que conflito ainda perde, e como xbar ainda espera no Dispositivo Vivo?", "hint": "GRANT = WIN AND OUTFREE · Dispositivo Vivo."},
   "sf.xbac": {"prompt": "Xbar connect: o que grant ainda precede, por que body ainda monta, e como tail ainda libera no Dispositivo Vivo?", "hint": "XFER = IN AND MATCH · Dispositivo Vivo."},
   "sf.headh": {"prompt": "Head flit: o que VC ainda aloca, por que SA ainda segue, e como body ainda segura no Dispositivo Vivo?", "hint": "ROUTE = HEAD AND VALID · Dispositivo Vivo."},

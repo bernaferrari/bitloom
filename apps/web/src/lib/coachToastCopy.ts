@@ -1052,7 +1052,15 @@ const PT: Record<string, string> = {
   "Body flit — PASS=BODY∧HOLD body follows held path · Living Device": "Body flit — PASS=BODY∧HOLD body segue caminho segurado · Dispositivo Vivo",
   "Tail flit — FREE=TAIL∧DONE tail frees held resources · Living Device": "Tail flit — FREE=TAIL∧DONE tail libera recursos · Dispositivo Vivo",
   "Credit return — CRED=SLOT∧EMPTY empty slot returns credit · Living Device": "Credit return — CRED=SLOT∧EMPTY slot vazio devolve credito · Dispositivo Vivo",
-  "VC steal — STEAL=STARVE∧IDLE starved flow steals idle VC · Living Device": "VC steal — STEAL=STARVE∧IDLE fluxo starving rouba VC idle · Dispositivo Vivo"
+  "VC steal — STEAL=STARVE∧IDLE starved flow steals idle VC · Living Device": "VC steal — STEAL=STARVE∧IDLE fluxo starving rouba VC idle · Dispositivo Vivo",
+  "Snoop data — DATA=HIT∧OWNER owner supplies snoop data · Living Device": "Snoop data — DATA=HIT∧OWNER owner fornece data de snoop · Dispositivo Vivo",
+  "Inv ack — ACK=INV∧LOCAL local line acks invalidate · Living Device": "Inv ack — ACK=INV∧LOCAL linha local confirma invalidate · Dispositivo Vivo",
+  "WB data — WB=DIRTY∧EVICT dirty eviction writes back · Living Device": "WB data — WB=DIRTY∧EVICT eviction dirty escreve de volta · Dispositivo Vivo",
+  "Fill queue — ENQ=MISS∧SLOT miss enqueues free fill slot · Living Device": "Fill queue — ENQ=MISS∧SLOT miss enfileira slot livre de fill · Dispositivo Vivo",
+  "L2 hit — HIT=TAG∧VALID matching valid tag hits L2 · Living Device": "L2 hit — HIT=TAG∧VALID tag valido casado acerta L2 · Dispositivo Vivo",
+  "L2 miss — MISS=REQ∧NOHIT request with no hit is miss · Living Device": "L2 miss — MISS=REQ∧NOHIT pedido sem hit e miss · Dispositivo Vivo",
+  "MSHR alloc — ALLOC=MISS∧FREE miss takes free MSHR · Living Device": "MSHR alloc — ALLOC=MISS∧FREE miss pega MSHR livre · Dispositivo Vivo",
+  "MSHR full — STALL=MISS∧FULL full MSHR stalls new miss · Living Device": "MSHR full — STALL=MISS∧FULL MSHR cheio trava miss novo · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

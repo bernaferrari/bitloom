@@ -8398,6 +8398,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "snpd") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HIT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OWNER" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DATA" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Snoop data — DATA=HIT∧OWNER owner supplies snoop data · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "invk") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "INV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOCAL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ACK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Inv ack — ACK=INV∧LOCAL local line acks invalidate · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wbd") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DIRTY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EVICT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WB" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("WB data — WB=DIRTY∧EVICT dirty eviction writes back · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "filq") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SLOT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ENQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Fill queue — ENQ=MISS∧SLOT miss enqueues free fill slot · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "l2h") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TAG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("L2 hit — HIT=TAG∧VALID matching valid tag hits L2 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "l2m") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NOHIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MISS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("L2 miss — MISS=REQ∧NOHIT request with no hit is miss · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "msha") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FREE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ALLOC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MSHR alloc — ALLOC=MISS∧FREE miss takes free MSHR · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mfull") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FULL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MSHR full — STALL=MISS∧FULL full MSHR stalls new miss · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

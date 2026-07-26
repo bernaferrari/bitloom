@@ -9406,5 +9406,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.snpd") {
+    return {
+      title: "Snoop owner data supply",
+      missionId,
+      goal: "DATA = HIT AND OWNER",
+      place: "Owner supplies snoop data · Living Device",
+      truth: "Shared still silents · Living Device",
+      blurb: "Law: Snoop data — owner supplies snoop data on Living Device.",
+    };
+  }
+  if (missionId === "sf.invk") {
+    return {
+      title: "Local invalidate ack",
+      missionId,
+      goal: "ACK = INV AND LOCAL",
+      place: "Local line acks invalidate · Living Device",
+      truth: "Directory still waits · Living Device",
+      blurb: "Law: Inv ack — local line acks invalidate on Living Device.",
+    };
+  }
+  if (missionId === "sf.wbd") {
+    return {
+      title: "Dirty eviction writeback",
+      missionId,
+      goal: "WB = DIRTY AND EVICT",
+      place: "Dirty eviction writes back · Living Device",
+      truth: "Clean still skips · Living Device",
+      blurb: "Law: WB data — dirty eviction writes back on Living Device.",
+    };
+  }
+  if (missionId === "sf.filq") {
+    return {
+      title: "Miss fill-queue enqueue",
+      missionId,
+      goal: "ENQ = MISS AND SLOT",
+      place: "Miss enqueues free fill slot · Living Device",
+      truth: "Full still stalls · Living Device",
+      blurb: "Law: Fill queue — miss enqueues free fill slot on Living Device.",
+    };
+  }
+  if (missionId === "sf.l2h") {
+    return {
+      title: "L2 valid-tag hit",
+      missionId,
+      goal: "HIT = TAG AND VALID",
+      place: "Matching valid tag hits L2 · Living Device",
+      truth: "L1 still refills · Living Device",
+      blurb: "Law: L2 hit — matching valid tag hits L2 on Living Device.",
+    };
+  }
+  if (missionId === "sf.l2m") {
+    return {
+      title: "L2 request miss",
+      missionId,
+      goal: "MISS = REQ AND NOHIT",
+      place: "Request with no hit is miss · Living Device",
+      truth: "MSHR still allocates · Living Device",
+      blurb: "Law: L2 miss — request with no hit is miss on Living Device.",
+    };
+  }
+  if (missionId === "sf.msha") {
+    return {
+      title: "MSHR free-entry alloc",
+      missionId,
+      goal: "ALLOC = MISS AND FREE",
+      place: "Miss takes free MSHR · Living Device",
+      truth: "Coalesce still merges · Living Device",
+      blurb: "Law: MSHR alloc — miss takes free MSHR on Living Device.",
+    };
+  }
+  if (missionId === "sf.mfull") {
+    return {
+      title: "MSHR full miss stall",
+      missionId,
+      goal: "STALL = MISS AND FULL",
+      place: "Full MSHR stalls new miss · Living Device",
+      truth: "Free still unblocks · Living Device",
+      blurb: "Law: MSHR full — full MSHR stalls new miss on Living Device.",
+    };
+  }
+
   return null;
 }
