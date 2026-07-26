@@ -988,7 +988,15 @@ const PT: Record<string, string> = {
   "Select queue — ISS=RDY∧PORT ready plus free port issues · Living Device": "Select queue — ISS=RDY∧PORT ready mais porta livre emite · Dispositivo Vivo",
   "TAGE useful — KEEP=U∧HIT useful bit keeps entry · Living Device": "TAGE useful — KEEP=U∧HIT useful bit mantem entrada · Dispositivo Vivo",
   "BTB allocate — ALLOC=MISS∧TAKEN taken miss allocates · Living Device": "BTB allocate — ALLOC=MISS∧TAKEN miss taken aloca · Dispositivo Vivo",
-  "Commit width — COM=HEAD∧DONE head done commits · Living Device": "Commit width — COM=HEAD∧DONE head done faz commit · Dispositivo Vivo"
+  "Commit width — COM=HEAD∧DONE head done commits · Living Device": "Commit width — COM=HEAD∧DONE head done faz commit · Dispositivo Vivo",
+  "Miller — CM=CGD∧GAIN gain multiplies Cgd · Living Device": "Miller — CM=CGD∧GAIN ganho multiplica Cgd · Dispositivo Vivo",
+  "Slew rate — SR=I∧C current into C sets slew · Living Device": "Slew rate — SR=I∧C corrente em C define slew · Dispositivo Vivo",
+  "CTLE — EQ=HF∧CH high-freq boost equalizes channel · Living Device": "CTLE — EQ=HF∧CH boost high-freq equaliza canal · Dispositivo Vivo",
+  "FFE — TX=TAP∧PRE pre-cursor tap shapes TX · Living Device": "FFE — TX=TAP∧PRE tap pre-cursor molda TX · Dispositivo Vivo",
+  "DFE — SUB=PREV∧W prior bit weighted subtract · Living Device": "DFE — SUB=PREV∧W bit previo com peso subtraido · Dispositivo Vivo",
+  "CDR lock — LOCK=EDGE∧PD phase detect locks clock · Living Device": "CDR lock — LOCK=EDGE∧PD phase detect trava clock · Dispositivo Vivo",
+  "Term Z — MATCH=Z0∧RT termination matches Z0 · Living Device": "Term Z — MATCH=Z0∧RT terminacao casa com Z0 · Dispositivo Vivo",
+  "RC delay — TAU=R∧C product sets delay · Living Device": "RC delay — TAU=R∧C produto define atraso · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

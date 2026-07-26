@@ -1463,6 +1463,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.btba":
     case "sf.cmw":
       return ["path_walker", "both_agree"];
+
+    case "sf.mill":
+    case "sf.slew":
+    case "sf.ctle":
+    case "sf.ffe":
+    case "sf.dfe":
+    case "sf.cdr":
+    case "sf.termz":
+    case "sf.rcd":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

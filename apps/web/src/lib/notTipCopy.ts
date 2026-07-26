@@ -2594,7 +2594,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.meta": {
+  
+  "sf.mill": {
+    title: "Cgd multiplicado de Miller",
+    goal: "CM = CGD AND GAIN",
+    place: "Ganho multiplica Cgd · Dispositivo Vivo",
+    truth: "Polo ainda se divide · Dispositivo Vivo",
+    blurb: "Lei: Miller — ganho multiplica Cgd no Dispositivo Vivo.",
+  },
+  "sf.slew": {
+    title: "Slew rate I sobre C",
+    goal: "SR = I AND C",
+    place: "Corrente em C define o slew · Dispositivo Vivo",
+    truth: "Grande-sinal ainda limita · Dispositivo Vivo",
+    blurb: "Lei: slew — corrente em C define o slew no Dispositivo Vivo.",
+  },
+  "sf.ctle": {
+    title: "Equalize high-freq CTLE",
+    goal: "EQ = HF AND CH",
+    place: "Boost high-freq equaliza o canal · Dispositivo Vivo",
+    truth: "Peaking ainda troca · Dispositivo Vivo",
+    blurb: "Lei: CTLE — boost high-freq equaliza o canal no Dispositivo Vivo.",
+  },
+  "sf.ffe": {
+    title: "Shape TX pre-cursor FFE",
+    goal: "TX = TAP AND PRE",
+    place: "Tap pre-cursor molda o TX · Dispositivo Vivo",
+    truth: "Post-cursor ainda cancela · Dispositivo Vivo",
+    blurb: "Lei: FFE — tap pre-cursor molda o TX no Dispositivo Vivo.",
+  },
+  "sf.dfe": {
+    title: "Subtract de bit previo DFE",
+    goal: "SUB = PREV AND W",
+    place: "Bit previo com peso e subtraido · Dispositivo Vivo",
+    truth: "Erro ainda propaga · Dispositivo Vivo",
+    blurb: "Lei: DFE — bit previo com peso e subtraido no Dispositivo Vivo.",
+  },
+  "sf.cdr": {
+    title: "Lock phase-detect CDR",
+    goal: "LOCK = EDGE AND PD",
+    place: "Phase detect trava o clock · Dispositivo Vivo",
+    truth: "Bang-bang ainda bate · Dispositivo Vivo",
+    blurb: "Lei: CDR — phase detect trava o clock no Dispositivo Vivo.",
+  },
+  "sf.termz": {
+    title: "Match de terminacao Z0",
+    goal: "MATCH = Z0 AND RT",
+    place: "Terminacao casa com Z0 · Dispositivo Vivo",
+    truth: "Reflexao ainda ringa · Dispositivo Vivo",
+    blurb: "Lei: term Z — terminacao casa com Z0 no Dispositivo Vivo.",
+  },
+  "sf.rcd": {
+    title: "Produto tau de atraso RC",
+    goal: "TAU = R AND C",
+    place: "Produto R·C define o atraso · Dispositivo Vivo",
+    truth: "Elmore ainda soma · Dispositivo Vivo",
+    blurb: "Lei: RC delay — produto R·C define o atraso no Dispositivo Vivo.",
+  },
+"sf.meta": {
     title: "Seletor de tabela do meta-predictor",
     goal: "PICK = LOC OR GLB",
     place: "Chooser escolhe uma tabela · Dispositivo Vivo",

@@ -4049,7 +4049,15 @@ const PT: Record<string, string> = {
   "path.snp_f": "Snoop filter no Dispositivo Vivo: SNOOP∧FILTER. Nomeie filter passando snoop.",
 
   "path.strp": "Stride pref no Dispositivo Vivo: STRIDE∧HIT. Nomeie prefetch da proxima linha.",
-  "path.sbuf": "Stream buffer no Dispositivo Vivo: SEQ∧MISS. Nomeie fill de miss sequencial.",
+
+  "path.mill": "Miller no Dispositivo Vivo: CGD∧GAIN. Nomeie ganho multiplicando Cgd.",
+  "path.slew": "Slew no Dispositivo Vivo: I∧C. Nomeie corrente em C definindo slew.",
+  "path.ctle": "CTLE no Dispositivo Vivo: HF∧CH. Nomeie boost high-freq equalizando.",
+  "path.ffe": "FFE no Dispositivo Vivo: TAP∧PRE. Nomeie tap pre-cursor moldando TX.",
+  "path.dfe": "DFE no Dispositivo Vivo: PREV∧W. Nomeie bit previo com peso subtraido.",
+  "path.cdr": "CDR no Dispositivo Vivo: EDGE∧PD. Nomeie phase detect travando clock.",
+  "path.termz": "Term Z no Dispositivo Vivo: Z0∧RT. Nomeie terminacao casando com Z0.",
+  "path.rcd": "RC delay no Dispositivo Vivo: R∧C. Nomeie produto R·C definindo atraso.",  "path.sbuf": "Stream buffer no Dispositivo Vivo: SEQ∧MISS. Nomeie fill de miss sequencial.",
   "path.plru": "PLRU no Dispositivo Vivo: TREE∧MISS. Nomeie bits da arvore escolhendo victim.",
   "path.srrip": "SRRIP no Dispositivo Vivo: RRPV∧MAX. Nomeie victim de RRPV max.",
   "path.mshrc": "MSHR coalesce no Dispositivo Vivo: MISS∧SAME. Nomeie join da mesma linha.",

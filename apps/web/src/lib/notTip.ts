@@ -8758,5 +8758,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.mill") {
+    return {
+      title: "Miller multiplied Cgd",
+      missionId,
+      goal: "CM = CGD AND GAIN",
+      place: "Gain multiplies Cgd · Living Device",
+      truth: "Pole still splits · Living Device",
+      blurb: "Law: Miller — gain multiplies Cgd on Living Device.",
+    };
+  }
+  if (missionId === "sf.slew") {
+    return {
+      title: "Slew rate I over C",
+      missionId,
+      goal: "SR = I AND C",
+      place: "Current into C sets slew · Living Device",
+      truth: "Large-signal still limits · Living Device",
+      blurb: "Law: Slew — current into C sets slew on Living Device.",
+    };
+  }
+  if (missionId === "sf.ctle") {
+    return {
+      title: "CTLE high-freq equalize",
+      missionId,
+      goal: "EQ = HF AND CH",
+      place: "High-freq boost equalizes the channel · Living Device",
+      truth: "Peaking still trades · Living Device",
+      blurb: "Law: CTLE — high-freq boost equalizes the channel on Living Device.",
+    };
+  }
+  if (missionId === "sf.ffe") {
+    return {
+      title: "FFE pre-cursor TX shape",
+      missionId,
+      goal: "TX = TAP AND PRE",
+      place: "Pre-cursor tap shapes TX · Living Device",
+      truth: "Post-cursor still cancels · Living Device",
+      blurb: "Law: FFE — pre-cursor tap shapes TX on Living Device.",
+    };
+  }
+  if (missionId === "sf.dfe") {
+    return {
+      title: "DFE prior-bit subtract",
+      missionId,
+      goal: "SUB = PREV AND W",
+      place: "Prior bit weighted subtract · Living Device",
+      truth: "Error still propagates · Living Device",
+      blurb: "Law: DFE — prior bit weighted subtract on Living Device.",
+    };
+  }
+  if (missionId === "sf.cdr") {
+    return {
+      title: "CDR phase-detect lock",
+      missionId,
+      goal: "LOCK = EDGE AND PD",
+      place: "Phase detect locks the clock · Living Device",
+      truth: "Bang-bang still bangs · Living Device",
+      blurb: "Law: CDR — phase detect locks the clock on Living Device.",
+    };
+  }
+  if (missionId === "sf.termz") {
+    return {
+      title: "Termination match Z0",
+      missionId,
+      goal: "MATCH = Z0 AND RT",
+      place: "Termination matches Z0 · Living Device",
+      truth: "Reflection still rings · Living Device",
+      blurb: "Law: Term Z — termination matches Z0 on Living Device.",
+    };
+  }
+  if (missionId === "sf.rcd") {
+    return {
+      title: "RC delay product tau",
+      missionId,
+      goal: "TAU = R AND C",
+      place: "R·C product sets delay · Living Device",
+      truth: "Elmore still sums · Living Device",
+      blurb: "Law: RC delay — R·C product sets delay on Living Device.",
+    };
+  }
+
   return null;
 }

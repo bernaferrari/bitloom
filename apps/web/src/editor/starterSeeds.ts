@@ -7620,6 +7620,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "mill") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CGD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "GAIN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CM" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Miller — CM=CGD∧GAIN gain multiplies Cgd · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "slew") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "I" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "C" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SR" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Slew rate — SR=I∧C current into C sets slew · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ctle") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HF" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CTLE — EQ=HF∧CH high-freq boost equalizes channel · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ffe") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TAP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PRE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TX" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("FFE — TX=TAP∧PRE pre-cursor tap shapes TX · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dfe") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PREV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "W" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SUB" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("DFE — SUB=PREV∧W prior bit weighted subtract · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cdr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EDGE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LOCK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CDR lock — LOCK=EDGE∧PD phase detect locks clock · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "termz") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "Z0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MATCH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Term Z — MATCH=Z0∧RT termination matches Z0 · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rcd") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "R" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "C" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAU" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RC delay — TAU=R∧C product sets delay · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

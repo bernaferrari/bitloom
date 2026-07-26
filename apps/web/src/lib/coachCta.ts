@@ -873,6 +873,14 @@ const EN: Record<string, string> = {
   "sf.tageu": "Build TAGE useful-bit keep · Living Device",
   "sf.btba": "Build BTB allocate on taken miss · Living Device",
   "sf.cmw": "Build commit width head done · Living Device",
+  "sf.mill": "Build Miller multiplied Cgd · Living Device",
+  "sf.slew": "Build slew rate I over C · Living Device",
+  "sf.ctle": "Build CTLE high-freq equalize · Living Device",
+  "sf.ffe": "Build FFE pre-cursor TX shape · Living Device",
+  "sf.dfe": "Build DFE prior-bit subtract · Living Device",
+  "sf.cdr": "Build CDR phase-detect lock · Living Device",
+  "sf.termz": "Build termination match Z0 · Living Device",
+  "sf.rcd": "Build RC delay product tau · Living Device",
 
 };
 
@@ -1748,6 +1756,14 @@ const PT: Record<string, string> = {
   "sf.tageu": "Monte keep do useful-bit TAGE · Dispositivo Vivo",
   "sf.btba": "Monte allocate de BTB em miss taken · Dispositivo Vivo",
   "sf.cmw": "Monte commit width com head done · Dispositivo Vivo",
+  "sf.mill": "Monte Cgd multiplicado de Miller · Dispositivo Vivo",
+  "sf.slew": "Monte slew rate I sobre C · Dispositivo Vivo",
+  "sf.ctle": "Monte equalize high-freq CTLE · Dispositivo Vivo",
+  "sf.ffe": "Monte shape TX pre-cursor FFE · Dispositivo Vivo",
+  "sf.dfe": "Monte subtract de bit previo DFE · Dispositivo Vivo",
+  "sf.cdr": "Monte lock phase-detect CDR · Dispositivo Vivo",
+  "sf.termz": "Monte match de terminacao Z0 · Dispositivo Vivo",
+  "sf.rcd": "Monte produto tau de atraso RC · Dispositivo Vivo",
 
 };
 
@@ -2640,6 +2656,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.tageu": "TAGE useful-bit keep",
   "sf.btba": "BTB allocate on taken miss",
   "sf.cmw": "Commit width head done",
+  "sf.mill": "Miller multiplied Cgd",
+  "sf.slew": "Slew rate I over C",
+  "sf.ctle": "CTLE high-freq equalize",
+  "sf.ffe": "FFE pre-cursor TX shape",
+  "sf.dfe": "DFE prior-bit subtract",
+  "sf.cdr": "CDR phase-detect lock",
+  "sf.termz": "Termination match Z0",
+  "sf.rcd": "RC delay product tau",
 
 };
 
@@ -3515,6 +3539,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.tageu": "Keep do useful-bit TAGE",
   "sf.btba": "Allocate de BTB em miss taken",
   "sf.cmw": "Commit width com head done",
+  "sf.mill": "Cgd multiplicado de Miller",
+  "sf.slew": "Slew rate I sobre C",
+  "sf.ctle": "Equalize high-freq CTLE",
+  "sf.ffe": "Shape TX pre-cursor FFE",
+  "sf.dfe": "Subtract de bit previo DFE",
+  "sf.cdr": "Lock phase-detect CDR",
+  "sf.termz": "Match de terminacao Z0",
+  "sf.rcd": "Produto tau de atraso RC",
 
 };
 

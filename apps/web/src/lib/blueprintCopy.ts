@@ -703,7 +703,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.meta": {"prompt": "Meta predictor: o que histerese ainda gruda, por que hybrid ainda vence, e como update ainda treina no Dispositivo Vivo?", "hint": "PICK = LOC OR GLB · Dispositivo Vivo."},
+  
+  "sf.mill": {"prompt": "Miller: o que polo ainda se divide, por que bandwidth ainda cai, e como compensacao ainda posiciona no Dispositivo Vivo?", "hint": "CM = CGD AND GAIN · Dispositivo Vivo."},
+  "sf.slew": {"prompt": "Slew: o que grande-sinal ainda limita, por que borda ainda desacelera, e como FO4 ainda escala no Dispositivo Vivo?", "hint": "SR = I AND C · Dispositivo Vivo."},
+  "sf.ctle": {"prompt": "CTLE: o que peaking ainda troca, por que DC ainda atenua, e como FFE ainda emparelha no Dispositivo Vivo?", "hint": "EQ = HF AND CH · Dispositivo Vivo."},
+  "sf.ffe": {"prompt": "FFE: o que post-cursor ainda cancela, por que swing ainda encolhe, e como DFE ainda termina no Dispositivo Vivo?", "hint": "TX = TAP AND PRE · Dispositivo Vivo."},
+  "sf.dfe": {"prompt": "DFE: o que erro ainda propaga, por que especulativo ainda desenrola, e como CDR ainda amostra no Dispositivo Vivo?", "hint": "SUB = PREV AND W · Dispositivo Vivo."},
+  "sf.cdr": {"prompt": "CDR: o que bang-bang ainda bate, por que jitter ainda rastreia, e como lock ainda adquire no Dispositivo Vivo?", "hint": "LOCK = EDGE AND PD · Dispositivo Vivo."},
+  "sf.termz": {"prompt": "Term Z: o que reflexao ainda ringa, por que paralelo ainda divide, e como serie ainda amolece no Dispositivo Vivo?", "hint": "MATCH = Z0 AND RT · Dispositivo Vivo."},
+  "sf.rcd": {"prompt": "RC delay: o que Elmore ainda soma, por que distribuido ainda escada, e como repeater ainda corta no Dispositivo Vivo?", "hint": "TAU = R AND C · Dispositivo Vivo."},"sf.meta": {"prompt": "Meta predictor: o que histerese ainda gruda, por que hybrid ainda vence, e como update ainda treina no Dispositivo Vivo?", "hint": "PICK = LOC OR GLB · Dispositivo Vivo."},
   "sf.conf": {"prompt": "Confidence: o que override ainda trava, por que low ainda espera, e como threshold ainda afina no Dispositivo Vivo?", "hint": "USE = PRED AND HI · Dispositivo Vivo."},
   "sf.nlu": {"prompt": "NLU: o que macro ainda expande, por que width ainda limita, e como fuse ainda encolhe no Dispositivo Vivo?", "hint": "N = UOP AND DEC · Dispositivo Vivo."},
   "sf.awake": {"prompt": "Wakeup: o que CAM ainda varre, por que especulativo ainda envenena, e como select ainda segue no Dispositivo Vivo?", "hint": "RDY = TAG AND MATCH · Dispositivo Vivo."},
