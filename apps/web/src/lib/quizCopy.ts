@@ -4083,7 +4083,15 @@ const PT: Record<string, string> = {
   "path.tsu": "Setup no Dispositivo Vivo: D∧EARLY. Nomeie D estavel cedo cumprindo setup.",
 
   "path.sth": "South turn no Dispositivo Vivo: DYNEG∧ROUTE. Nomeie dy negativo escolhendo south.",
-  "path.est": "East turn no Dispositivo Vivo: DXPOS∧ROUTE. Nomeie dx positivo escolhendo east.",
+
+  "path.ha": "Half adder no Dispositivo Vivo: A⊕B. Nomeie bit de soma de A e B.",
+  "path.fa2": "Full adder no Dispositivo Vivo: A∧Cin. Nomeie carry quando A e Cin.",
+  "path.rca": "Ripple no Dispositivo Vivo: Ci∧Gi. Nomeie carry de estagio propagando.",
+  "path.cla2": "CLA no Dispositivo Vivo: G∨P. Nomeie carry look-ahead de G ou P.",
+  "path.mux4": "Mux4 no Dispositivo Vivo: D∧SEL. Nomeie data selecionada passando.",
+  "path.dec3": "Decoder no Dispositivo Vivo: EN∧A. Nomeie linha de endereco habilitada disparando.",
+  "path.enc4": "Encoder no Dispositivo Vivo: I∧HI. Nomeie entrada ativa mais alta codificando.",
+  "path.absv": "Abs no Dispositivo Vivo: NEG∧X. Nomeie negate quando o sinal esta setado.",  "path.est": "East turn no Dispositivo Vivo: DXPOS∧ROUTE. Nomeie dx positivo escolhendo east.",
   "path.vcz": "VC0 no Dispositivo Vivo: REQ∧CLASS0. Nomeie pedido classe-0 pegando VC0.",
   "path.vco": "VC1 no Dispositivo Vivo: REQ∧CLASS1. Nomeie pedido classe-1 pegando VC1.",
   "path.cthru": "Cut-through no Dispositivo Vivo: HEAD∧FREE. Nomeie head avancando antes do tail.",

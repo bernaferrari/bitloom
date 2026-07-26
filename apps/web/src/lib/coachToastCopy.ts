@@ -1140,7 +1140,15 @@ const PT: Record<string, string> = {
   "Cut-through — FWD=HEAD∧FREE head forwards before tail · Living Device": "Cut-through — FWD=HEAD∧FREE head avanca antes do tail · Dispositivo Vivo",
   "Age queue — FRONT=PKT∧OLD oldest packet to front · Living Device": "Age queue — FRONT=PKT∧OLD pacote mais antigo vai a frente · Dispositivo Vivo",
   "Prio queue — WIN=HI∧READY high-prio ready wins · Living Device": "Prio queue — WIN=HI∧READY high-prio ready vence · Dispositivo Vivo",
-  "Wormhole — PIPE=FLIT∧HOLD flits pipe while path held · Living Device": "Wormhole — PIPE=FLIT∧HOLD flits pipelinam com caminho segurado · Dispositivo Vivo"
+  "Wormhole — PIPE=FLIT∧HOLD flits pipe while path held · Living Device": "Wormhole — PIPE=FLIT∧HOLD flits pipelinam com caminho segurado · Dispositivo Vivo",
+  "Half adder — S=A⊕B sum bit from A and B · Living Device": "Half adder — S=A⊕B bit de soma de A e B · Dispositivo Vivo",
+  "Full adder — Cout=A∧Cin carry when A and Cin · Living Device": "Full adder — Cout=A∧Cin carry quando A e Cin · Dispositivo Vivo",
+  "Ripple carry — Co=Ci∧Gi stage carry ripples · Living Device": "Ripple carry — Co=Ci∧Gi carry de estagio propaga · Dispositivo Vivo",
+  "CLA carry — C=G∨P look-ahead carry from G or P · Living Device": "CLA carry — C=G∨P carry look-ahead de G ou P · Dispositivo Vivo",
+  "Mux4 — Y=D∧SEL selected data passes · Living Device": "Mux4 — Y=D∧SEL data selecionada passa · Dispositivo Vivo",
+  "Decoder — Y=EN∧A enabled address line fires · Living Device": "Decoder — Y=EN∧A linha de endereco habilitada dispara · Dispositivo Vivo",
+  "Encoder — A=I∧HI highest active input encodes · Living Device": "Encoder — A=I∧HI entrada ativa mais alta codifica · Dispositivo Vivo",
+  "Abs value — ABS=NEG∧X negate when sign set · Living Device": "Abs value — ABS=NEG∧X nega quando o sinal esta setado · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

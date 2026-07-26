@@ -9465,6 +9465,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "ha") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "S" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Half adder — S=A⊕B sum bit from A and B · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fa2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "Cin" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Cout" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Full adder — Cout=A∧Cin carry when A and Cin · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rca") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "Ci" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "Gi" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Co" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Ripple carry — Co=Ci∧Gi stage carry ripples · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cla2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "G" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "P" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "C" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CLA carry — C=G∨P look-ahead carry from G or P · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mux4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "D" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SEL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Mux4 — Y=D∧SEL selected data passes · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dec3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "A" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Decoder — Y=EN∧A enabled address line fires · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "enc4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "I" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HI" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "A" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Encoder — A=I∧HI highest active input encodes · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "absv") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NEG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "X" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ABS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Abs value — ABS=NEG∧X negate when sign set · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

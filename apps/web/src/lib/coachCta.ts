@@ -1025,6 +1025,14 @@ const EN: Record<string, string> = {
   "sf.ageq": "Build oldest packet front · Living Device",
   "sf.priq": "Build high-prio ready win · Living Device",
   "sf.wh": "Build wormhole flit pipeline · Living Device",
+  "sf.ha": "Build half-adder sum bit · Living Device",
+  "sf.fa2": "Build full-adder carry out · Living Device",
+  "sf.rca": "Build ripple-carry stage · Living Device",
+  "sf.cla2": "Build look-ahead carry form · Living Device",
+  "sf.mux4": "Build 4:1 selected data · Living Device",
+  "sf.dec3": "Build enabled decode line · Living Device",
+  "sf.enc4": "Build priority encode highest · Living Device",
+  "sf.absv": "Build absolute-value negate · Living Device",
 
 };
 
@@ -2052,6 +2060,14 @@ const PT: Record<string, string> = {
   "sf.ageq": "Monte frente do pacote mais antigo · Dispositivo Vivo",
   "sf.priq": "Monte vitoria de high-prio ready · Dispositivo Vivo",
   "sf.wh": "Monte pipeline de flit wormhole · Dispositivo Vivo",
+  "sf.ha": "Monte bit de soma half-adder · Dispositivo Vivo",
+  "sf.fa2": "Monte carry out full-adder · Dispositivo Vivo",
+  "sf.rca": "Monte estagio ripple-carry · Dispositivo Vivo",
+  "sf.cla2": "Monte forma de carry look-ahead · Dispositivo Vivo",
+  "sf.mux4": "Monte data selecionada 4:1 · Dispositivo Vivo",
+  "sf.dec3": "Monte linha de decode habilitada · Dispositivo Vivo",
+  "sf.enc4": "Monte encode de prioridade do mais alto · Dispositivo Vivo",
+  "sf.absv": "Monte negate de valor absoluto · Dispositivo Vivo",
 
 };
 
@@ -3096,6 +3112,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.ageq": "Oldest packet front",
   "sf.priq": "High-prio ready win",
   "sf.wh": "Wormhole flit pipeline",
+  "sf.ha": "Half-adder sum bit",
+  "sf.fa2": "Full-adder carry out",
+  "sf.rca": "Ripple-carry stage",
+  "sf.cla2": "Look-ahead carry form",
+  "sf.mux4": "4:1 selected data",
+  "sf.dec3": "Enabled decode line",
+  "sf.enc4": "Priority encode highest",
+  "sf.absv": "Absolute-value negate",
 
 };
 
@@ -4123,6 +4147,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.ageq": "Frente do pacote mais antigo",
   "sf.priq": "Vitoria de high-prio ready",
   "sf.wh": "Pipeline de flit wormhole",
+  "sf.ha": "Bit de soma half-adder",
+  "sf.fa2": "Carry out full-adder",
+  "sf.rca": "Estagio ripple-carry",
+  "sf.cla2": "Forma de carry look-ahead",
+  "sf.mux4": "Data selecionada 4:1",
+  "sf.dec3": "Linha de decode habilitada",
+  "sf.enc4": "Encode de prioridade do mais alto",
+  "sf.absv": "Negate de valor absoluto",
 
 };
 

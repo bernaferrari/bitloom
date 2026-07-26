@@ -1120,6 +1120,7 @@ try {
     "apps/web/src/lib/livingBoolConsPrimePetrickContract.test.ts",
     "apps/web/src/lib/livingSeqSetupHoldCdcContract.test.ts",
     "apps/web/src/lib/livingIcSouthEastVcWormContract.test.ts",
+    "apps/web/src/lib/livingCombHaClaMuxEncContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

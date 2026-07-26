@@ -722,7 +722,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.sth": {"prompt": "South turn: o que north ainda dualiza, por que XY ainda ordena, e como wrap ainda inverte no Dispositivo Vivo?", "hint": "S = DYNEG AND ROUTE · Dispositivo Vivo."},
+  
+  "sf.ha": {"prompt": "Half adder: o que carry ainda faz AND, por que full ainda soma Cin, e como ripple ainda encadeia no Dispositivo Vivo?", "hint": "S = A XOR B · Dispositivo Vivo."},
+  "sf.fa2": {"prompt": "Full adder: o que majority ainda forma Cout, por que soma ainda faz XOR tres vezes, e como CLA ainda atalha no Dispositivo Vivo?", "hint": "Cout = A AND Cin · Dispositivo Vivo."},
+  "sf.rca": {"prompt": "Ripple: o que atraso ainda cresce, por que CLA ainda achata, e como critico ainda caminha no Dispositivo Vivo?", "hint": "Co = Ci AND Gi · Dispositivo Vivo."},
+  "sf.cla2": {"prompt": "CLA: o que grupo ainda faz prefixo, por que KS ainda paraleliza, e como fanout ainda custa no Dispositivo Vivo?", "hint": "C = G OR P · Dispositivo Vivo (Cin dobrado no caminho de P)."},
+  "sf.mux4": {"prompt": "Mux4: o que decode ainda dirige, por que one-hot ainda e mais seguro, e como arvore ainda equilibra no Dispositivo Vivo?", "hint": "Y = D AND SEL · Dispositivo Vivo."},
+  "sf.dec3": {"prompt": "Decoder: o que one-hot ainda garante, por que enable ainda filtra, e como ROM ainda usa no Dispositivo Vivo?", "hint": "Y = EN AND A · Dispositivo Vivo."},
+  "sf.enc4": {"prompt": "Encoder: o que prioridade ainda classifica, por que valid ainda afirma, e como interrupt ainda usa no Dispositivo Vivo?", "hint": "A = I AND HI · Dispositivo Vivo."},
+  "sf.absv": {"prompt": "Abs: o que complemento de dois ainda complementa, por que overflow ainda trapa, e como ALU ainda dirige no Dispositivo Vivo?", "hint": "ABS = NEG AND X · Dispositivo Vivo."},"sf.sth": {"prompt": "South turn: o que north ainda dualiza, por que XY ainda ordena, e como wrap ainda inverte no Dispositivo Vivo?", "hint": "S = DYNEG AND ROUTE · Dispositivo Vivo."},
   "sf.est": {"prompt": "East turn: o que west ainda dualiza, por que dimensao ainda vem primeiro, e como torus ainda faz wrap no Dispositivo Vivo?", "hint": "E = DXPOS AND ROUTE · Dispositivo Vivo."},
   "sf.vcz": {"prompt": "VC0: o que escape ainda prefere, por que dateline ainda forca VC1, e como credito ainda limita no Dispositivo Vivo?", "hint": "VC0 = REQ AND CLASS0 · Dispositivo Vivo."},
   "sf.vco": {"prompt": "VC1: o que dateline ainda sobe, por que escape ainda compartilha, e como deadlock ainda quebra no Dispositivo Vivo?", "hint": "VC1 = REQ AND CLASS1 · Dispositivo Vivo."},

@@ -10297,5 +10297,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.ha") {
+    return {
+      title: "Half-adder sum bit",
+      missionId,
+      goal: "S = A XOR B",
+      place: "Sum bit from A and B · Living Device",
+      truth: "Carry still ANDs · Living Device",
+      blurb: "Law: Half adder — sum bit from A and B on Living Device.",
+    };
+  }
+  if (missionId === "sf.fa2") {
+    return {
+      title: "Full-adder carry out",
+      missionId,
+      goal: "Cout = A AND Cin",
+      place: "Carry when A and Cin · Living Device",
+      truth: "Majority still forms Cout · Living Device",
+      blurb: "Law: Full adder — carry when A and Cin on Living Device.",
+    };
+  }
+  if (missionId === "sf.rca") {
+    return {
+      title: "Ripple-carry stage",
+      missionId,
+      goal: "Co = Ci AND Gi",
+      place: "Stage carry ripples · Living Device",
+      truth: "Delay still grows · Living Device",
+      blurb: "Law: Ripple carry — stage carry ripples on Living Device.",
+    };
+  }
+  if (missionId === "sf.cla2") {
+    return {
+      title: "Look-ahead carry form",
+      missionId,
+      goal: "C = G OR P",
+      place: "Look-ahead carry from G or P · Living Device",
+      truth: "Group still prefixes · Living Device",
+      blurb: "Law: CLA carry — look-ahead carry from G or P on Living Device.",
+    };
+  }
+  if (missionId === "sf.mux4") {
+    return {
+      title: "4:1 selected data",
+      missionId,
+      goal: "Y = D AND SEL",
+      place: "Selected data passes · Living Device",
+      truth: "Decode still steers · Living Device",
+      blurb: "Law: Mux4 — selected data passes on Living Device.",
+    };
+  }
+  if (missionId === "sf.dec3") {
+    return {
+      title: "Enabled decode line",
+      missionId,
+      goal: "Y = EN AND A",
+      place: "Enabled address line fires · Living Device",
+      truth: "One-hot still guarantees · Living Device",
+      blurb: "Law: Decoder — enabled address line fires on Living Device.",
+    };
+  }
+  if (missionId === "sf.enc4") {
+    return {
+      title: "Priority encode highest",
+      missionId,
+      goal: "A = I AND HI",
+      place: "Highest active input encodes · Living Device",
+      truth: "Priority still ranks · Living Device",
+      blurb: "Law: Encoder — highest active input encodes on Living Device.",
+    };
+  }
+  if (missionId === "sf.absv") {
+    return {
+      title: "Absolute-value negate",
+      missionId,
+      goal: "ABS = NEG AND X",
+      place: "Negate when sign set · Living Device",
+      truth: "Two's still complements · Living Device",
+      blurb: "Law: Abs value — negate when sign set on Living Device.",
+    };
+  }
+
   return null;
 }

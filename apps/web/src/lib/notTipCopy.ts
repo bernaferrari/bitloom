@@ -2613,7 +2613,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.sth": {
+  
+  "sf.ha": {
+    title: "Bit de soma half-adder",
+    goal: "S = A XOR B",
+    place: "Bit de soma de A e B · Dispositivo Vivo",
+    truth: "Carry ainda faz AND · Dispositivo Vivo",
+    blurb: "Lei: Half adder — bit de soma de A e B no Dispositivo Vivo.",
+  },
+  "sf.fa2": {
+    title: "Carry out full-adder",
+    goal: "Cout = A AND Cin",
+    place: "Carry quando A e Cin · Dispositivo Vivo",
+    truth: "Majority ainda forma Cout · Dispositivo Vivo",
+    blurb: "Lei: Full adder — carry quando A e Cin no Dispositivo Vivo.",
+  },
+  "sf.rca": {
+    title: "Estagio ripple-carry",
+    goal: "Co = Ci AND Gi",
+    place: "Carry de estagio propaga · Dispositivo Vivo",
+    truth: "Atraso ainda cresce · Dispositivo Vivo",
+    blurb: "Lei: Ripple carry — carry de estagio propaga no Dispositivo Vivo.",
+  },
+  "sf.cla2": {
+    title: "Forma de carry look-ahead",
+    goal: "C = G OR P",
+    place: "Carry look-ahead de G ou P · Dispositivo Vivo",
+    truth: "Grupo ainda faz prefixo · Dispositivo Vivo",
+    blurb: "Lei: CLA carry — carry look-ahead de G ou P no Dispositivo Vivo.",
+  },
+  "sf.mux4": {
+    title: "Data selecionada 4:1",
+    goal: "Y = D AND SEL",
+    place: "Data selecionada passa · Dispositivo Vivo",
+    truth: "Decode ainda dirige · Dispositivo Vivo",
+    blurb: "Lei: Mux4 — data selecionada passa no Dispositivo Vivo.",
+  },
+  "sf.dec3": {
+    title: "Linha de decode habilitada",
+    goal: "Y = EN AND A",
+    place: "Linha de endereco habilitada dispara · Dispositivo Vivo",
+    truth: "One-hot ainda garante · Dispositivo Vivo",
+    blurb: "Lei: Decoder — linha de endereco habilitada dispara no Dispositivo Vivo.",
+  },
+  "sf.enc4": {
+    title: "Encode de prioridade do mais alto",
+    goal: "A = I AND HI",
+    place: "Entrada ativa mais alta codifica · Dispositivo Vivo",
+    truth: "Prioridade ainda classifica · Dispositivo Vivo",
+    blurb: "Lei: Encoder — entrada ativa mais alta codifica no Dispositivo Vivo.",
+  },
+  "sf.absv": {
+    title: "Negate de valor absoluto",
+    goal: "ABS = NEG AND X",
+    place: "Nega quando o sinal esta setado · Dispositivo Vivo",
+    truth: "Complemento de dois ainda complementa · Dispositivo Vivo",
+    blurb: "Lei: Abs value — nega quando o sinal esta setado no Dispositivo Vivo.",
+  },
+"sf.sth": {
     title: "Pick south por dy negativo",
     goal: "S = DYNEG AND ROUTE",
     place: "Dy negativo escolhe south · Dispositivo Vivo",
