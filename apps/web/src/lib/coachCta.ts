@@ -1281,6 +1281,14 @@ const EN: Record<string, string> = {
   "sf.nor4": "Build NOR of either input · Living Device",
   "sf.dist3": "Build AND-over-OR distribute · Living Device",
   "sf.compl3": "Build DeMorgan complement push · Living Device",
+  "sf.tag3": "Build tag-index match · Living Device",
+  "sf.way4": "Build valid way hit · Living Device",
+  "sf.set3": "Build enabled set select · Living Device",
+  "sf.lru3": "Build LRU victim pick · Living Device",
+  "sf.mesi4": "Build MESI shared probe · Living Device",
+  "sf.inv4": "Build snoop invalidate · Living Device",
+  "sf.wb3": "Build dirty writeback fire · Living Device",
+  "sf.fill3": "Build miss fill request · Living Device",
 
 };
 
@@ -2564,6 +2572,14 @@ const PT: Record<string, string> = {
   "sf.nor4": "Monte NOR de qualquer input · Dispositivo Vivo",
   "sf.dist3": "Monte distribuicao AND-sobre-OR · Dispositivo Vivo",
   "sf.compl3": "Monte push de complemento DeMorgan · Dispositivo Vivo",
+  "sf.tag3": "Monte match tag-indice · Dispositivo Vivo",
+  "sf.way4": "Monte hit de way valido · Dispositivo Vivo",
+  "sf.set3": "Monte select de set habilitado · Dispositivo Vivo",
+  "sf.lru3": "Monte escolha de vitima LRU · Dispositivo Vivo",
+  "sf.mesi4": "Monte probe MESI shared · Dispositivo Vivo",
+  "sf.inv4": "Monte invalidate de snoop · Dispositivo Vivo",
+  "sf.wb3": "Monte disparo de writeback sujo · Dispositivo Vivo",
+  "sf.fill3": "Monte pedido de fill em miss · Dispositivo Vivo",
 
 };
 
@@ -3864,6 +3880,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.nor4": "NOR of either input",
   "sf.dist3": "AND-over-OR distribute",
   "sf.compl3": "DeMorgan complement push",
+  "sf.tag3": "Tag-index match",
+  "sf.way4": "Valid way hit",
+  "sf.set3": "Enabled set select",
+  "sf.lru3": "LRU victim pick",
+  "sf.mesi4": "MESI shared probe",
+  "sf.inv4": "Snoop invalidate",
+  "sf.wb3": "Dirty writeback fire",
+  "sf.fill3": "Miss fill request",
 
 };
 
@@ -5147,6 +5171,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.nor4": "NOR de qualquer input",
   "sf.dist3": "Distribuicao AND-sobre-OR",
   "sf.compl3": "Push de complemento DeMorgan",
+  "sf.tag3": "Match tag-indice",
+  "sf.way4": "Hit de way valido",
+  "sf.set3": "Select de set habilitado",
+  "sf.lru3": "Escolha de vitima LRU",
+  "sf.mesi4": "Probe MESI shared",
+  "sf.inv4": "Invalidate de snoop",
+  "sf.wb3": "Disparo de writeback sujo",
+  "sf.fill3": "Pedido de fill em miss",
 
 };
 

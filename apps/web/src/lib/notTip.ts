@@ -12889,5 +12889,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.tag3") {
+    return {
+      title: "Tag-index match",
+      missionId,
+      goal: "MATCH = TAG \u2227 IDX",
+      place: "Tag compare match \u00b7 Living Device",
+      truth: "Hierarchy still deepens \u00b7 Living Device",
+      blurb: "Law: Tag match \u2014 tag with index matches line on Living Device.",
+    };
+  }
+  if (missionId === "sf.way4") {
+    return {
+      title: "Valid way hit",
+      missionId,
+      goal: "HIT = WAY \u2227 V",
+      place: "Way hit select \u00b7 Living Device",
+      truth: "Hierarchy still deepens \u00b7 Living Device",
+      blurb: "Law: Way hit \u2014 valid way select hits on Living Device.",
+    };
+  }
+  if (missionId === "sf.set3") {
+    return {
+      title: "Enabled set select",
+      missionId,
+      goal: "SEL = IDX \u2227 EN",
+      place: "Set index decode \u00b7 Living Device",
+      truth: "Hierarchy still deepens \u00b7 Living Device",
+      blurb: "Law: Set select \u2014 enabled index selects set on Living Device.",
+    };
+  }
+  if (missionId === "sf.lru3") {
+    return {
+      title: "LRU victim pick",
+      missionId,
+      goal: "PICK = LRU \u2227 NEED",
+      place: "LRU victim pick \u00b7 Living Device",
+      truth: "Hierarchy still deepens \u00b7 Living Device",
+      blurb: "Law: LRU pick \u2014 need picks LRU victim on Living Device.",
+    };
+  }
+  if (missionId === "sf.mesi4") {
+    return {
+      title: "MESI shared probe",
+      missionId,
+      goal: "S = PROBE \u2227 HIT",
+      place: "MESI shared probe \u00b7 Living Device",
+      truth: "Hierarchy still deepens \u00b7 Living Device",
+      blurb: "Law: MESI shared \u2014 probe hit enters S on Living Device.",
+    };
+  }
+  if (missionId === "sf.inv4") {
+    return {
+      title: "Snoop invalidate",
+      missionId,
+      goal: "INV = SNOOP \u2227 HIT",
+      place: "Snoop invalidate \u00b7 Living Device",
+      truth: "Hierarchy still deepens \u00b7 Living Device",
+      blurb: "Law: Snoop inval \u2014 snoop hit invalidates on Living Device.",
+    };
+  }
+  if (missionId === "sf.wb3") {
+    return {
+      title: "Dirty writeback fire",
+      missionId,
+      goal: "WB = DIRTY \u2227 EVICT",
+      place: "Dirty writeback fire \u00b7 Living Device",
+      truth: "Hierarchy still deepens \u00b7 Living Device",
+      blurb: "Law: Writeback fire \u2014 dirty evict writes back on Living Device.",
+    };
+  }
+  if (missionId === "sf.fill3") {
+    return {
+      title: "Miss fill request",
+      missionId,
+      goal: "REQ = MISS \u2227 EN",
+      place: "Miss fill request \u00b7 Living Device",
+      truth: "Hierarchy still deepens \u00b7 Living Device",
+      blurb: "Law: Fill request \u2014 enabled miss requests fill on Living Device.",
+    };
+  }
+
   return null;
 }

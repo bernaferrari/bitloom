@@ -1152,6 +1152,7 @@ try {
     "apps/web/src/lib/livingIcMergeReqArbSkidContract.test.ts",
     "apps/web/src/lib/livingOrgDivFenceEcallAddContract.test.ts",
     "apps/web/src/lib/livingBoolSopPosPrimeNandContract.test.ts",
+    "apps/web/src/lib/livingMemTagWayLruMesiContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

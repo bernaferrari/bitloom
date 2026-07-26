@@ -1973,6 +1973,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.dist3":
     case "sf.compl3":
       return ["first_light", "both_agree"];
+
+    case "sf.tag3":
+    case "sf.way4":
+    case "sf.set3":
+    case "sf.lru3":
+    case "sf.mesi4":
+    case "sf.inv4":
+    case "sf.wb3":
+    case "sf.fill3":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

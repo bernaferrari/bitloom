@@ -1125,7 +1125,16 @@ const KNOWN = [
   "sub2",
   "add3",
   "blank",
-, "sop2", "pos2", "prime2", "cov3", "nand4", "nor4", "dist3", "compl3"] as const;
+, "sop2", "pos2", "prime2", "cov3", "nand4", "nor4", "dist3", "compl3",
+  "tag3",
+  "way4",
+  "set3",
+  "lru3",
+  "mesi4",
+  "inv4",
+  "wb3",
+  "fill3",
+] as const;
 
 export type MissionStarterSeed = (typeof KNOWN)[number] | StarterSpec["seed"];
 

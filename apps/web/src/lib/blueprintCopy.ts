@@ -754,7 +754,16 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.sop2": {"prompt": "SOP: o que don't-cares ainda livres, por que minterm ainda une, e como prime ainda enxuga no Dispositivo Vivo?", "hint": "COVER = TERM0 OR TERM1 · Dispositivo Vivo."},
+  
+  "sf.tag3": {"prompt": "Tag: o que index ainda seleciona set, por que valid ainda faz gate, e como alias ainda colide no Dispositivo Vivo?", "hint": "MATCH = TAG AND IDX · Dispositivo Vivo."},
+  "sf.way4": {"prompt": "Way: o que OR ainda une ways, por que LRU ainda atualiza, e como conflito ainda erra no Dispositivo Vivo?", "hint": "HIT = WAY AND V · Dispositivo Vivo."},
+  "sf.set3": {"prompt": "Set: o que decoder ainda onehot, por que bank ainda divide, e como conflito ainda compartilha no Dispositivo Vivo?", "hint": "SEL = IDX AND EN · Dispositivo Vivo."},
+  "sf.lru3": {"prompt": "LRU: o que touch ainda envelhece, por que tree ainda aproxima, e como lock ainda protege no Dispositivo Vivo?", "hint": "PICK = LRU AND NEED · Dispositivo Vivo."},
+  "sf.mesi4": {"prompt": "Shared: o que getS ainda preenche, por que write ainda faz upgrade, e como silent ainda cai no Dispositivo Vivo?", "hint": "S = PROBE AND HIT · Dispositivo Vivo."},
+  "sf.inv4": {"prompt": "Inval: o que M ainda faz writeback, por que E ainda cai, e como directory ainda ack no Dispositivo Vivo?", "hint": "INV = SNOOP AND HIT · Dispositivo Vivo."},
+  "sf.wb3": {"prompt": "WB: o que buffer ainda drena, por que clean ainda pula, e como MSHR ainda rastreia no Dispositivo Vivo?", "hint": "WB = DIRTY AND EVICT · Dispositivo Vivo."},
+  "sf.fill3": {"prompt": "Fill: o que MSHR ainda aloca, por que critical-word ainda primeiro, e como prefetch ainda sugere no Dispositivo Vivo?", "hint": "REQ = MISS AND EN · Dispositivo Vivo."},
+"sf.sop2": {"prompt": "SOP: o que don't-cares ainda livres, por que minterm ainda une, e como prime ainda enxuga no Dispositivo Vivo?", "hint": "COVER = TERM0 OR TERM1 · Dispositivo Vivo."},
   "sf.pos2": {"prompt": "POS: o que maxterms ainda duais, por que clausula ainda multiplica, e como dual SOP ainda espelha no Dispositivo Vivo?", "hint": "HOLD = CLAUSE0 AND CLAUSE1 · Dispositivo Vivo."},
   "sf.prime2": {"prompt": "Prime: o que nao-essencial ainda opcional, por que tabela ainda marca X, e como Quine ainda lista no Dispositivo Vivo?", "hint": "ESS = PRIME AND UNIQUE · Dispositivo Vivo."},
   "sf.cov3": {"prompt": "Cover: o que off-set ainda ignora, por que buraco ainda falha, e como cost ainda conta termos no Dispositivo Vivo?", "hint": "FULL = ON AND COVERED · Dispositivo Vivo."},

@@ -11888,6 +11888,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+  if (kind === "tag3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TAG" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IDX" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MATCH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Tag match \u2014 MATCH=TAG\u2227IDX tag with index matches \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "way4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WAY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "V" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Way hit \u2014 HIT=WAY\u2227V valid way select hits \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "set3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IDX" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SEL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Set select \u2014 SEL=IDX\u2227EN enabled index selects set \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lru3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LRU" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NEED" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PICK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LRU pick \u2014 PICK=LRU\u2227NEED need picks LRU victim \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mesi4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PROBE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "S" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MESI shared \u2014 S=PROBE\u2227HIT probe hit enters S \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "inv4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SNOOP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "INV" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Snoop inval \u2014 INV=SNOOP\u2227HIT snoop hit invalidates \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wb3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DIRTY" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EVICT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WB" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Writeback fire \u2014 WB=DIRTY\u2227EVICT dirty evict writes back \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fill3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "REQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Fill request \u2014 REQ=MISS\u2227EN enabled miss requests fill \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
 
   if (kind === "reg2") {
     placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WE" });

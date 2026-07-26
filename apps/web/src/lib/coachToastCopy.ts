@@ -1396,7 +1396,15 @@ const PT: Record<string, string> = {
   "NAND both — Y=¬(A∧B) NAND of both inputs · Living Device": "NAND both — Y=¬(A∧B) NAND dos dois inputs · Dispositivo Vivo",
   "NOR either — Y=¬(A∨B) NOR of either input · Living Device": "NOR either — Y=¬(A∨B) NOR de qualquer input · Dispositivo Vivo",
   "Distribute expand — EXP=A∧(B∨C) AND distributes over OR · Living Device": "Distribute expand — EXP=A∧(B∨C) AND distribui sobre OR · Dispositivo Vivo",
-  "Complement push — PUSH=¬A∨¬B DeMorgan push through AND · Living Device": "Complement push — PUSH=¬A∨¬B DeMorgan empurra pelo AND · Dispositivo Vivo"
+  "Complement push — PUSH=¬A∨¬B DeMorgan push through AND · Living Device": "Complement push — PUSH=¬A∨¬B DeMorgan empurra pelo AND · Dispositivo Vivo",
+  "Tag match \\u2014 MATCH=TAG\\u2227IDX tag with index matches \\u00b7 Living Device": "Tag match — MATCH=TAG∧IDX tag com indice casa · Dispositivo Vivo",
+  "Way hit \\u2014 HIT=WAY\\u2227V valid way select hits \\u00b7 Living Device": "Way hit — HIT=WAY∧V way valido selecionado da hit · Dispositivo Vivo",
+  "Set select \\u2014 SEL=IDX\\u2227EN enabled index selects set \\u00b7 Living Device": "Set select — SEL=IDX∧EN indice habilitado seleciona set · Dispositivo Vivo",
+  "LRU pick \\u2014 PICK=LRU\\u2227NEED need picks LRU victim \\u00b7 Living Device": "LRU pick — PICK=LRU∧NEED need escolhe vitima LRU · Dispositivo Vivo",
+  "MESI shared \\u2014 S=PROBE\\u2227HIT probe hit enters S \\u00b7 Living Device": "MESI shared — S=PROBE∧HIT probe hit entra em S · Dispositivo Vivo",
+  "Snoop inval \\u2014 INV=SNOOP\\u2227HIT snoop hit invalidates \\u00b7 Living Device": "Snoop inval — INV=SNOOP∧HIT snoop hit invalida · Dispositivo Vivo",
+  "Writeback fire \\u2014 WB=DIRTY\\u2227EVICT dirty evict writes back \\u00b7 Living Device": "Writeback fire — WB=DIRTY∧EVICT evict sujo faz writeback · Dispositivo Vivo",
+  "Fill request \\u2014 REQ=MISS\\u2227EN enabled miss requests fill \\u00b7 Living Device": "Fill request — REQ=MISS∧EN miss habilitado pede fill · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
