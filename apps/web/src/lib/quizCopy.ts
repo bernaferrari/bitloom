@@ -4051,7 +4051,15 @@ const PT: Record<string, string> = {
   "path.strp": "Stride pref no Dispositivo Vivo: STRIDE∧HIT. Nomeie prefetch da proxima linha.",
 
   "path.mill": "Miller no Dispositivo Vivo: CGD∧GAIN. Nomeie ganho multiplicando Cgd.",
-  "path.slew": "Slew no Dispositivo Vivo: I∧C. Nomeie corrente em C definindo slew.",
+
+  "path.esp": "Espresso no Dispositivo Vivo: ON∨DC. Nomeie cover usando ON e don't-cares.",
+  "path.bdd": "BDD no Dispositivo Vivo: VAR∧ORD. Nomeie var ordenada montando no.",
+  "path.sop": "SOP no Dispositivo Vivo: T1∨T2. Nomeie soma de produtos.",
+  "path.pos": "POS no Dispositivo Vivo: C1∧C2. Nomeie produto de somas.",
+  "path.dmx": "Demux no Dispositivo Vivo: D∧SEL. Nomeie caminho selecionado recebendo dado.",
+  "path.oh": "One-hot no Dispositivo Vivo: A⊕B. Nomeie exatamente um hot.",
+  "path.gry": "Gray no Dispositivo Vivo: B0⊕B1. Nomeie codigos adjacentes diferindo em um.",
+  "path.ham": "Hamming no Dispositivo Vivo: P⊕D. Nomeie paridade checando dado.",  "path.slew": "Slew no Dispositivo Vivo: I∧C. Nomeie corrente em C definindo slew.",
   "path.ctle": "CTLE no Dispositivo Vivo: HF∧CH. Nomeie boost high-freq equalizando.",
   "path.ffe": "FFE no Dispositivo Vivo: TAP∧PRE. Nomeie tap pre-cursor moldando TX.",
   "path.dfe": "DFE no Dispositivo Vivo: PREV∧W. Nomeie bit previo com peso subtraido.",

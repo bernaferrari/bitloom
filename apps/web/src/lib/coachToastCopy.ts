@@ -996,7 +996,15 @@ const PT: Record<string, string> = {
   "DFE — SUB=PREV∧W prior bit weighted subtract · Living Device": "DFE — SUB=PREV∧W bit previo com peso subtraido · Dispositivo Vivo",
   "CDR lock — LOCK=EDGE∧PD phase detect locks clock · Living Device": "CDR lock — LOCK=EDGE∧PD phase detect trava clock · Dispositivo Vivo",
   "Term Z — MATCH=Z0∧RT termination matches Z0 · Living Device": "Term Z — MATCH=Z0∧RT terminacao casa com Z0 · Dispositivo Vivo",
-  "RC delay — TAU=R∧C product sets delay · Living Device": "RC delay — TAU=R∧C produto define atraso · Dispositivo Vivo"
+  "RC delay — TAU=R∧C product sets delay · Living Device": "RC delay — TAU=R∧C produto define atraso · Dispositivo Vivo",
+  "Espresso — COV=ON∨DC cover uses ON and don't-cares · Living Device": "Espresso — COV=ON∨DC cover usa ON e don't-cares · Dispositivo Vivo",
+  "BDD — NODE=VAR∧ORD ordered var builds node · Living Device": "BDD — NODE=VAR∧ORD var ordenada monta no · Dispositivo Vivo",
+  "SOP — F=T1∨T2 sum of products · Living Device": "SOP — F=T1∨T2 soma de produtos · Dispositivo Vivo",
+  "POS — F=C1∧C2 product of sums · Living Device": "POS — F=C1∧C2 produto de somas · Dispositivo Vivo",
+  "Demux — Y=D∧SEL selected path gets data · Living Device": "Demux — Y=D∧SEL caminho selecionado recebe dado · Dispositivo Vivo",
+  "One-hot — OK=A⊕B exactly one hot · Living Device": "One-hot — OK=A⊕B exatamente um hot · Dispositivo Vivo",
+  "Gray — G=B0⊕B1 adjacent codes differ by one · Living Device": "Gray — G=B0⊕B1 codigos adjacentes diferem em um · Dispositivo Vivo",
+  "Hamming — CHK=P⊕D parity checks data · Living Device": "Hamming — CHK=P⊕D paridade checa dado · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

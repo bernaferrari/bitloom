@@ -2595,7 +2595,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.mill": {
+  
+  "sf.esp": {
+    title: "Cover ON/DC Espresso",
+    goal: "COV = ON OR DC",
+    place: "Cover usa ON e don't-cares · Dispositivo Vivo",
+    truth: "Expand ainda cresce · Dispositivo Vivo",
+    blurb: "Lei: Espresso — cover usa ON e don't-cares no Dispositivo Vivo.",
+  },
+  "sf.bdd": {
+    title: "No BDD de var ordenada",
+    goal: "NODE = VAR AND ORD",
+    place: "Var ordenada monta um no · Dispositivo Vivo",
+    truth: "ROBDD ainda compartilha · Dispositivo Vivo",
+    blurb: "Lei: BDD — var ordenada monta um no no Dispositivo Vivo.",
+  },
+  "sf.sop": {
+    title: "OR de soma de produtos",
+    goal: "F = T1 OR T2",
+    place: "Soma de produtos · Dispositivo Vivo",
+    truth: "Minterm ainda lista · Dispositivo Vivo",
+    blurb: "Lei: SOP — soma de produtos no Dispositivo Vivo.",
+  },
+  "sf.pos": {
+    title: "AND de produto de somas",
+    goal: "F = C1 AND C2",
+    place: "Produto de somas · Dispositivo Vivo",
+    truth: "Maxterm ainda lista · Dispositivo Vivo",
+    blurb: "Lei: POS — produto de somas no Dispositivo Vivo.",
+  },
+  "sf.dmx": {
+    title: "Caminho selecionado do demux",
+    goal: "Y = D AND SEL",
+    place: "Caminho selecionado recebe o dado · Dispositivo Vivo",
+    truth: "Decoder ainda direciona · Dispositivo Vivo",
+    blurb: "Lei: demux — caminho selecionado recebe o dado no Dispositivo Vivo.",
+  },
+  "sf.oh": {
+    title: "Check exclusive one-hot",
+    goal: "OK = A XOR B",
+    place: "Exatamente um hot · Dispositivo Vivo",
+    truth: "Invalido ainda trapam · Dispositivo Vivo",
+    blurb: "Lei: one-hot — exatamente um hot no Dispositivo Vivo.",
+  },
+  "sf.gry": {
+    title: "Codigo Gray de bits adjacentes",
+    goal: "G = B0 XOR B1",
+    place: "Codigos adjacentes diferem em um · Dispositivo Vivo",
+    truth: "Glitch ainda morre · Dispositivo Vivo",
+    blurb: "Lei: Gray — codigos adjacentes diferem em um no Dispositivo Vivo.",
+  },
+  "sf.ham": {
+    title: "Check de paridade Hamming",
+    goal: "CHK = P XOR D",
+    place: "Paridade checa o dado · Dispositivo Vivo",
+    truth: "Sindrome ainda localiza · Dispositivo Vivo",
+    blurb: "Lei: Hamming — paridade checa o dado no Dispositivo Vivo.",
+  },
+"sf.mill": {
     title: "Cgd multiplicado de Miller",
     goal: "CM = CGD AND GAIN",
     place: "Ganho multiplica Cgd · Dispositivo Vivo",

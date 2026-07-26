@@ -881,6 +881,14 @@ const EN: Record<string, string> = {
   "sf.cdr": "Build CDR phase-detect lock · Living Device",
   "sf.termz": "Build termination match Z0 · Living Device",
   "sf.rcd": "Build RC delay product tau · Living Device",
+  "sf.esp": "Build Espresso ON/DC cover · Living Device",
+  "sf.bdd": "Build BDD ordered-var node · Living Device",
+  "sf.sop": "Build sum-of-products OR · Living Device",
+  "sf.pos": "Build product-of-sums AND · Living Device",
+  "sf.dmx": "Build demux selected path · Living Device",
+  "sf.oh": "Build one-hot exclusive check · Living Device",
+  "sf.gry": "Build Gray adjacent-bit code · Living Device",
+  "sf.ham": "Build Hamming parity check · Living Device",
 
 };
 
@@ -1764,6 +1772,14 @@ const PT: Record<string, string> = {
   "sf.cdr": "Monte lock phase-detect CDR · Dispositivo Vivo",
   "sf.termz": "Monte match de terminacao Z0 · Dispositivo Vivo",
   "sf.rcd": "Monte produto tau de atraso RC · Dispositivo Vivo",
+  "sf.esp": "Monte cover ON/DC Espresso · Dispositivo Vivo",
+  "sf.bdd": "Monte no BDD de var ordenada · Dispositivo Vivo",
+  "sf.sop": "Monte OR de soma de produtos · Dispositivo Vivo",
+  "sf.pos": "Monte AND de produto de somas · Dispositivo Vivo",
+  "sf.dmx": "Monte caminho selecionado do demux · Dispositivo Vivo",
+  "sf.oh": "Monte check exclusive one-hot · Dispositivo Vivo",
+  "sf.gry": "Monte codigo Gray de bits adjacentes · Dispositivo Vivo",
+  "sf.ham": "Monte check de paridade Hamming · Dispositivo Vivo",
 
 };
 
@@ -2664,6 +2680,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.cdr": "CDR phase-detect lock",
   "sf.termz": "Termination match Z0",
   "sf.rcd": "RC delay product tau",
+  "sf.esp": "Espresso ON/DC cover",
+  "sf.bdd": "BDD ordered-var node",
+  "sf.sop": "Sum-of-products OR",
+  "sf.pos": "Product-of-sums AND",
+  "sf.dmx": "Demux selected path",
+  "sf.oh": "One-hot exclusive check",
+  "sf.gry": "Gray adjacent-bit code",
+  "sf.ham": "Hamming parity check",
 
 };
 
@@ -3547,6 +3571,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.cdr": "Lock phase-detect CDR",
   "sf.termz": "Match de terminacao Z0",
   "sf.rcd": "Produto tau de atraso RC",
+  "sf.esp": "Cover ON/DC Espresso",
+  "sf.bdd": "No BDD de var ordenada",
+  "sf.sop": "OR de soma de produtos",
+  "sf.pos": "AND de produto de somas",
+  "sf.dmx": "Caminho selecionado do demux",
+  "sf.oh": "Check exclusive one-hot",
+  "sf.gry": "Codigo Gray de bits adjacentes",
+  "sf.ham": "Check de paridade Hamming",
 
 };
 

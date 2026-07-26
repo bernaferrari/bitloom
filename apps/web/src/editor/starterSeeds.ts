@@ -7717,6 +7717,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "esp") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ON" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DC" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "COV" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Espresso — COV=ON∨DC cover uses ON and don't-cares · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "bdd") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VAR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ORD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "NODE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BDD — NODE=VAR∧ORD ordered var builds node · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sop") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "T1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "T2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "F" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SOP — F=T1∨T2 sum of products · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pos") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "C1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "C2" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "F" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("POS — F=C1∧C2 product of sums · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dmx") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "D" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SEL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Demux — Y=D∧SEL selected path gets data · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "oh") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("One-hot — OK=A⊕B exactly one hot · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "gry") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "B0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "G" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Gray — G=B0⊕B1 adjacent codes differ by one · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ham") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "P" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "D" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CHK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Hamming — CHK=P⊕D parity checks data · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

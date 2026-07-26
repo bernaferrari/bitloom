@@ -8839,5 +8839,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.esp") {
+    return {
+      title: "Espresso ON/DC cover",
+      missionId,
+      goal: "COV = ON OR DC",
+      place: "Cover uses ON and don't-cares · Living Device",
+      truth: "Expand still grows · Living Device",
+      blurb: "Law: Espresso — cover uses ON and don't-cares on Living Device.",
+    };
+  }
+  if (missionId === "sf.bdd") {
+    return {
+      title: "BDD ordered-var node",
+      missionId,
+      goal: "NODE = VAR AND ORD",
+      place: "Ordered var builds a node · Living Device",
+      truth: "ROBDD still shares · Living Device",
+      blurb: "Law: BDD — ordered var builds a node on Living Device.",
+    };
+  }
+  if (missionId === "sf.sop") {
+    return {
+      title: "Sum-of-products OR",
+      missionId,
+      goal: "F = T1 OR T2",
+      place: "Sum of products · Living Device",
+      truth: "Minterm still lists · Living Device",
+      blurb: "Law: SOP — sum of products on Living Device.",
+    };
+  }
+  if (missionId === "sf.pos") {
+    return {
+      title: "Product-of-sums AND",
+      missionId,
+      goal: "F = C1 AND C2",
+      place: "Product of sums · Living Device",
+      truth: "Maxterm still lists · Living Device",
+      blurb: "Law: POS — product of sums on Living Device.",
+    };
+  }
+  if (missionId === "sf.dmx") {
+    return {
+      title: "Demux selected path",
+      missionId,
+      goal: "Y = D AND SEL",
+      place: "Selected path gets data · Living Device",
+      truth: "Decoder still steers · Living Device",
+      blurb: "Law: Demux — selected path gets data on Living Device.",
+    };
+  }
+  if (missionId === "sf.oh") {
+    return {
+      title: "One-hot exclusive check",
+      missionId,
+      goal: "OK = A XOR B",
+      place: "Exactly one hot · Living Device",
+      truth: "Invalid still traps · Living Device",
+      blurb: "Law: One-hot — exactly one hot on Living Device.",
+    };
+  }
+  if (missionId === "sf.gry") {
+    return {
+      title: "Gray adjacent-bit code",
+      missionId,
+      goal: "G = B0 XOR B1",
+      place: "Adjacent codes differ by one · Living Device",
+      truth: "Glitch still dies · Living Device",
+      blurb: "Law: Gray — adjacent codes differ by one on Living Device.",
+    };
+  }
+  if (missionId === "sf.ham") {
+    return {
+      title: "Hamming parity check",
+      missionId,
+      goal: "CHK = P XOR D",
+      place: "Parity checks data · Living Device",
+      truth: "Syndrome still locates · Living Device",
+      blurb: "Law: Hamming — parity checks data on Living Device.",
+    };
+  }
+
   return null;
 }

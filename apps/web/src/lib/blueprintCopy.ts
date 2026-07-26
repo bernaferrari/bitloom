@@ -704,7 +704,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.mill": {"prompt": "Miller: o que polo ainda se divide, por que bandwidth ainda cai, e como compensacao ainda posiciona no Dispositivo Vivo?", "hint": "CM = CGD AND GAIN · Dispositivo Vivo."},
+  
+  "sf.esp": {"prompt": "Espresso: o que expand ainda cresce, por que irredundant ainda poda, e como PLA ainda mapeia no Dispositivo Vivo?", "hint": "COV = ON OR DC · Dispositivo Vivo."},
+  "sf.bdd": {"prompt": "BDD: o que ROBDD ainda compartilha, por que ordem ainda explode, e como ITE ainda compoe no Dispositivo Vivo?", "hint": "NODE = VAR AND ORD · Dispositivo Vivo."},
+  "sf.sop": {"prompt": "SOP: o que minterm ainda lista, por que two-level ainda mapeia, e como POS ainda dualiza no Dispositivo Vivo?", "hint": "F = T1 OR T2 · Dispositivo Vivo."},
+  "sf.pos": {"prompt": "POS: o que maxterm ainda lista, por que CNF ainda SAT, e como SOP ainda dualiza no Dispositivo Vivo?", "hint": "F = C1 AND C2 · Dispositivo Vivo."},
+  "sf.dmx": {"prompt": "Demux: o que decoder ainda direciona, por que one-hot ainda espalha, e como mux ainda inverte no Dispositivo Vivo?", "hint": "Y = D AND SEL · Dispositivo Vivo."},
+  "sf.oh": {"prompt": "One-hot: o que invalido ainda trapam, por que thermometer ainda sobe, e como gray ainda vizinha no Dispositivo Vivo?", "hint": "OK = A XOR B · Dispositivo Vivo."},
+  "sf.gry": {"prompt": "Gray: o que glitch ainda morre, por que contadores ainda andam, e como convert ainda faz XOR no Dispositivo Vivo?", "hint": "G = B0 XOR B1 · Dispositivo Vivo."},
+  "sf.ham": {"prompt": "Hamming: o que sindrome ainda localiza, por que SECDED ainda estende, e como distancia ainda protege no Dispositivo Vivo?", "hint": "CHK = P XOR D · Dispositivo Vivo."},"sf.mill": {"prompt": "Miller: o que polo ainda se divide, por que bandwidth ainda cai, e como compensacao ainda posiciona no Dispositivo Vivo?", "hint": "CM = CGD AND GAIN · Dispositivo Vivo."},
   "sf.slew": {"prompt": "Slew: o que grande-sinal ainda limita, por que borda ainda desacelera, e como FO4 ainda escala no Dispositivo Vivo?", "hint": "SR = I AND C · Dispositivo Vivo."},
   "sf.ctle": {"prompt": "CTLE: o que peaking ainda troca, por que DC ainda atenua, e como FFE ainda emparelha no Dispositivo Vivo?", "hint": "EQ = HF AND CH · Dispositivo Vivo."},
   "sf.ffe": {"prompt": "FFE: o que post-cursor ainda cancela, por que swing ainda encolhe, e como DFE ainda termina no Dispositivo Vivo?", "hint": "TX = TAP AND PRE · Dispositivo Vivo."},

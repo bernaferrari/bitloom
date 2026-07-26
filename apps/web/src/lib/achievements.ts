@@ -1473,6 +1473,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.termz":
     case "sf.rcd":
       return ["first_light", "both_agree"];
+
+    case "sf.esp":
+    case "sf.bdd":
+    case "sf.sop":
+    case "sf.pos":
+    case "sf.dmx":
+    case "sf.oh":
+    case "sf.gry":
+    case "sf.ham":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

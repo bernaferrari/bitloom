@@ -1102,6 +1102,7 @@ try {
     "apps/web/src/lib/livingOrgMxrTwCounterContract.test.ts",
     "apps/web/src/lib/livingMicroMetaWakeCommitContract.test.ts",
     "apps/web/src/lib/livingAbsMillerEqCdrContract.test.ts",
+    "apps/web/src/lib/livingBoolEspressoBddCodeContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",
