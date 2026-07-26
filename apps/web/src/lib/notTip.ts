@@ -12160,5 +12160,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.mshr3") {
+    return {
+      title: "MSHR miss allocate",
+      missionId,
+      goal: "ALLOC = MISS AND FREE",
+      place: "Miss with free entry allocates · Living Device",
+      truth: "Merge still coalesces · Living Device",
+      blurb: "Law: MSHR allocate — miss with free entry allocates on Living Device.",
+    };
+  }
+  if (missionId === "sf.tlb3") {
+    return {
+      title: "TLB VPN valid hit",
+      missionId,
+      goal: "HIT = VPN AND V",
+      place: "Matching valid VPN hits · Living Device",
+      truth: "Walk still refills · Living Device",
+      blurb: "Law: TLB hit — matching valid VPN hits on Living Device.",
+    };
+  }
+  if (missionId === "sf.pref3") {
+    return {
+      title: "Confident stride prefetch",
+      missionId,
+      goal: "PREF = STRIDE AND CONF",
+      place: "Confident stride prefetches · Living Device",
+      truth: "Distance still leads · Living Device",
+      blurb: "Law: Prefetch issue — confident stride prefetches on Living Device.",
+    };
+  }
+  if (missionId === "sf.snoop3") {
+    return {
+      title: "Bus probe tag hit",
+      missionId,
+      goal: "HIT = BUS AND TAG",
+      place: "Bus probe tag hits · Living Device",
+      truth: "MESI still transitions · Living Device",
+      blurb: "Law: Snoop tag hit — bus probe tag hits on Living Device.",
+    };
+  }
+  if (missionId === "sf.dirty2") {
+    return {
+      title: "Write-hit dirty set",
+      missionId,
+      goal: "DIRTY = WR AND HIT",
+      place: "Write hit sets dirty · Living Device",
+      truth: "Writeback still drains · Living Device",
+      blurb: "Law: Dirty set — write hit sets dirty on Living Device.",
+    };
+  }
+  if (missionId === "sf.victim2") {
+    return {
+      title: "Full-set victim evict",
+      missionId,
+      goal: "EVICT = NEED AND FULL",
+      place: "Full set need evicts · Living Device",
+      truth: "LRU still picks · Living Device",
+      blurb: "Law: Victim evict — full set need evicts on Living Device.",
+    };
+  }
+  if (missionId === "sf.line2") {
+    return {
+      title: "Fill line install valid",
+      missionId,
+      goal: "INST = FILL AND V",
+      place: "Fill marks line valid · Living Device",
+      truth: "Tag still writes · Living Device",
+      blurb: "Law: Line install — fill marks line valid on Living Device.",
+    };
+  }
+  if (missionId === "sf.excl2") {
+    return {
+      title: "MESI exclusive clean owner",
+      missionId,
+      goal: "E = OWN AND CLEAN",
+      place: "Sole clean owner is E · Living Device",
+      truth: "Silent upgrade still writes · Living Device",
+      blurb: "Law: MESI exclusive — sole clean owner is E on Living Device.",
+    };
+  }
+
   return null;
 }

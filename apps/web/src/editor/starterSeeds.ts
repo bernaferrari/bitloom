@@ -11696,6 +11696,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "mshr3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MISS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FREE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ALLOC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MSHR allocate — ALLOC=MISS∧FREE miss with free entry allocates · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tlb3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VPN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "V" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TLB hit — HIT=VPN∧V matching valid VPN hits · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pref3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "STRIDE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CONF" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PREF" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Prefetch issue — PREF=STRIDE∧CONF confident stride prefetches · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "snoop3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BUS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TAG" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Snoop tag hit — HIT=BUS∧TAG bus probe tag hits · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "dirty2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DIRTY" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Dirty set — DIRTY=WR∧HIT write hit sets dirty · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "victim2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NEED" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FULL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EVICT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Victim evict — EVICT=NEED∧FULL full set need evicts · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "line2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FILL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "V" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "INST" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Line install — INST=FILL∧V fill marks line valid · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "excl2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OWN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLEAN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "E" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MESI exclusive — E=OWN∧CLEAN sole clean owner is E · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

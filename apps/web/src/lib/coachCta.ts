@@ -1209,6 +1209,14 @@ const EN: Record<string, string> = {
   "sf.async2": "Build enabled async reset clear · Living Device",
   "sf.pulse2": "Build wide pulse stretch · Living Device",
   "sf.edge2": "Build prior-low rise detect · Living Device",
+  "sf.mshr3": "Build MSHR miss allocate · Living Device",
+  "sf.tlb3": "Build TLB VPN valid hit · Living Device",
+  "sf.pref3": "Build confident stride prefetch · Living Device",
+  "sf.snoop3": "Build bus probe tag hit · Living Device",
+  "sf.dirty2": "Build write-hit dirty set · Living Device",
+  "sf.victim2": "Build full-set victim evict · Living Device",
+  "sf.line2": "Build fill line install valid · Living Device",
+  "sf.excl2": "Build MESI exclusive clean owner · Living Device",
 
 };
 
@@ -2420,6 +2428,14 @@ const PT: Record<string, string> = {
   "sf.async2": "Monte clear de reset async habilitado · Dispositivo Vivo",
   "sf.pulse2": "Monte stretch de pulse largo · Dispositivo Vivo",
   "sf.edge2": "Monte detect de rise prior-low · Dispositivo Vivo",
+  "sf.mshr3": "Monte allocate de miss do MSHR · Dispositivo Vivo",
+  "sf.tlb3": "Monte hit de VPN valid do TLB · Dispositivo Vivo",
+  "sf.pref3": "Monte prefetch de stride confiante · Dispositivo Vivo",
+  "sf.snoop3": "Monte hit de tag de probe de bus · Dispositivo Vivo",
+  "sf.dirty2": "Monte set dirty de write-hit · Dispositivo Vivo",
+  "sf.victim2": "Monte evict de victim em set cheio · Dispositivo Vivo",
+  "sf.line2": "Monte install valid de fill de line · Dispositivo Vivo",
+  "sf.excl2": "Monte exclusive clean owner MESI · Dispositivo Vivo",
 
 };
 
@@ -3648,6 +3664,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.async2": "Enabled async reset clear",
   "sf.pulse2": "Wide pulse stretch",
   "sf.edge2": "Prior-low rise detect",
+  "sf.mshr3": "MSHR miss allocate",
+  "sf.tlb3": "TLB VPN valid hit",
+  "sf.pref3": "Confident stride prefetch",
+  "sf.snoop3": "Bus probe tag hit",
+  "sf.dirty2": "Write-hit dirty set",
+  "sf.victim2": "Full-set victim evict",
+  "sf.line2": "Fill line install valid",
+  "sf.excl2": "MESI exclusive clean owner",
 
 };
 
@@ -4859,6 +4883,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.async2": "Clear de reset async habilitado",
   "sf.pulse2": "Stretch de pulse largo",
   "sf.edge2": "Detect de rise prior-low",
+  "sf.mshr3": "Allocate de miss do MSHR",
+  "sf.tlb3": "Hit de VPN valid do TLB",
+  "sf.pref3": "Prefetch de stride confiante",
+  "sf.snoop3": "Hit de tag de probe de bus",
+  "sf.dirty2": "Set dirty de write-hit",
+  "sf.victim2": "Evict de victim em set cheio",
+  "sf.line2": "Install valid de fill de line",
+  "sf.excl2": "Exclusive clean owner MESI",
 
 };
 

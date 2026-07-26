@@ -1324,7 +1324,15 @@ const PT: Record<string, string> = {
   "Metastability risk — META=ASYNC∧CLK async at clock risks meta · Living Device": "Metastability risk — META=ASYNC∧CLK async no clock arrisca meta · Dispositivo Vivo",
   "Async clear — CLR=RST∧EN enabled async reset clears · Living Device": "Async clear — CLR=RST∧EN reset async habilitado limpa · Dispositivo Vivo",
   "Pulse stretch — PULSE=IN∧WIDE wide input stretches pulse · Living Device": "Pulse stretch — PULSE=IN∧WIDE input largo estica pulse · Dispositivo Vivo",
-  "Rise detect — RISE=WAS0∧NOW1 prior-low current-high rises · Living Device": "Rise detect — RISE=WAS0∧NOW1 prior-low current-high sobe · Dispositivo Vivo"
+  "Rise detect — RISE=WAS0∧NOW1 prior-low current-high rises · Living Device": "Rise detect — RISE=WAS0∧NOW1 prior-low current-high sobe · Dispositivo Vivo",
+  "MSHR allocate — ALLOC=MISS∧FREE miss with free entry allocates · Living Device": "MSHR allocate — ALLOC=MISS∧FREE miss com entry free aloca · Dispositivo Vivo",
+  "TLB hit — HIT=VPN∧V matching valid VPN hits · Living Device": "TLB hit — HIT=VPN∧V VPN valid casado da hit · Dispositivo Vivo",
+  "Prefetch issue — PREF=STRIDE∧CONF confident stride prefetches · Living Device": "Prefetch issue — PREF=STRIDE∧CONF stride confiante faz prefetch · Dispositivo Vivo",
+  "Snoop tag hit — HIT=BUS∧TAG bus probe tag hits · Living Device": "Snoop tag hit — HIT=BUS∧TAG probe de bus com tag da hit · Dispositivo Vivo",
+  "Dirty set — DIRTY=WR∧HIT write hit sets dirty · Living Device": "Dirty set — DIRTY=WR∧HIT write hit seta dirty · Dispositivo Vivo",
+  "Victim evict — EVICT=NEED∧FULL full set need evicts · Living Device": "Victim evict — EVICT=NEED∧FULL need em set cheio faz evict · Dispositivo Vivo",
+  "Line install — INST=FILL∧V fill marks line valid · Living Device": "Line install — INST=FILL∧V fill marca line valid · Dispositivo Vivo",
+  "MESI exclusive — E=OWN∧CLEAN sole clean owner is E · Living Device": "MESI exclusive — E=OWN∧CLEAN unico owner clean e E · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

@@ -745,7 +745,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.hold2": {"prompt": "Hold: o que path ainda corre com clock, por que min-delay ainda preenche, e como scan ainda aperta no Dispositivo Vivo?", "hint": "HOLD = D AND CLK · Dispositivo Vivo."},
+  
+  "sf.mshr3": {"prompt": "MSHR: o que merge ainda coalesces, por que full ainda faz nack, e como fill ainda completa no Dispositivo Vivo?", "hint": "ALLOC = MISS AND FREE · Dispositivo Vivo."},
+  "sf.tlb3": {"prompt": "TLB: o que walk ainda refaz fill, por que ASID ainda isola, e como shootdown ainda invalida no Dispositivo Vivo?", "hint": "HIT = VPN AND V · Dispositivo Vivo."},
+  "sf.pref3": {"prompt": "Prefetch: o que distance ainda lidera, por que pollution ainda dói, e como throttle ainda recua no Dispositivo Vivo?", "hint": "PREF = STRIDE AND CONF · Dispositivo Vivo."},
+  "sf.snoop3": {"prompt": "Snoop: o que MESI ainda transita, por que filter ainda descarta, e como directory ainda direciona no Dispositivo Vivo?", "hint": "HIT = BUS AND TAG · Dispositivo Vivo."},
+  "sf.dirty2": {"prompt": "Dirty: o que writeback ainda drena, por que clean ainda pula, e como MESI ainda entra em M no Dispositivo Vivo?", "hint": "DIRTY = WR AND HIT · Dispositivo Vivo."},
+  "sf.victim2": {"prompt": "Victim: o que LRU ainda escolhe, por que dirty ainda faz writeback, e como lock ainda bloqueia no Dispositivo Vivo?", "hint": "EVICT = NEED AND FULL · Dispositivo Vivo."},
+  "sf.line2": {"prompt": "Install: o que tag ainda escreve, por que MSHR ainda libera, e como critical-word ainda vem primeiro no Dispositivo Vivo?", "hint": "INST = FILL AND V · Dispositivo Vivo."},
+  "sf.excl2": {"prompt": "Exclusive: o que silent upgrade ainda escreve, por que share ainda cai para S, e como getM ainda sobe no Dispositivo Vivo?", "hint": "E = OWN AND CLEAN · Dispositivo Vivo."},"sf.hold2": {"prompt": "Hold: o que path ainda corre com clock, por que min-delay ainda preenche, e como scan ainda aperta no Dispositivo Vivo?", "hint": "HOLD = D AND CLK · Dispositivo Vivo."},
   "sf.setup2": {"prompt": "Setup: o que max-path ainda rouba, por que multi-cycle ainda relaxa, e como skew ainda come no Dispositivo Vivo?", "hint": "SETUP = D AND CLK · Dispositivo Vivo."},
   "sf.jitter2": {"prompt": "Jitter: o que PLL ainda filtra, por que budget ainda encolhe, e como cycle-to-cycle ainda acumula no Dispositivo Vivo?", "hint": "JIT = EDGE AND UNC · Dispositivo Vivo."},
   "sf.cdc2": {"prompt": "CDC: o que synchronizer ainda encadeia, por que gray ainda codifica, e como pulse ainda estica no Dispositivo Vivo?", "hint": "XING = SRC AND DST · Dispositivo Vivo."},

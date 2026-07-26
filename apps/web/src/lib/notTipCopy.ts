@@ -2636,7 +2636,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.hold2": {
+  
+  "sf.mshr3": {
+    title: "Allocate de miss do MSHR",
+    goal: "ALLOC = MISS AND FREE",
+    place: "Miss com entry free aloca · Dispositivo Vivo",
+    truth: "Merge ainda coalesces · Dispositivo Vivo",
+    blurb: "Lei: MSHR allocate — miss com entry free aloca no Dispositivo Vivo.",
+  },
+  "sf.tlb3": {
+    title: "Hit de VPN valid do TLB",
+    goal: "HIT = VPN AND V",
+    place: "VPN valid casado da hit · Dispositivo Vivo",
+    truth: "Walk ainda refaz fill · Dispositivo Vivo",
+    blurb: "Lei: TLB hit — VPN valid casado da hit no Dispositivo Vivo.",
+  },
+  "sf.pref3": {
+    title: "Prefetch de stride confiante",
+    goal: "PREF = STRIDE AND CONF",
+    place: "Stride confiante faz prefetch · Dispositivo Vivo",
+    truth: "Distance ainda lidera · Dispositivo Vivo",
+    blurb: "Lei: Prefetch issue — stride confiante faz prefetch no Dispositivo Vivo.",
+  },
+  "sf.snoop3": {
+    title: "Hit de tag de probe de bus",
+    goal: "HIT = BUS AND TAG",
+    place: "Probe de bus com tag da hit · Dispositivo Vivo",
+    truth: "MESI ainda transita · Dispositivo Vivo",
+    blurb: "Lei: Snoop tag hit — probe de bus com tag da hit no Dispositivo Vivo.",
+  },
+  "sf.dirty2": {
+    title: "Set dirty de write-hit",
+    goal: "DIRTY = WR AND HIT",
+    place: "Write hit seta dirty · Dispositivo Vivo",
+    truth: "Writeback ainda drena · Dispositivo Vivo",
+    blurb: "Lei: Dirty set — write hit seta dirty no Dispositivo Vivo.",
+  },
+  "sf.victim2": {
+    title: "Evict de victim em set cheio",
+    goal: "EVICT = NEED AND FULL",
+    place: "Need em set cheio faz evict · Dispositivo Vivo",
+    truth: "LRU ainda escolhe · Dispositivo Vivo",
+    blurb: "Lei: Victim evict — need em set cheio faz evict no Dispositivo Vivo.",
+  },
+  "sf.line2": {
+    title: "Install valid de fill de line",
+    goal: "INST = FILL AND V",
+    place: "Fill marca line valid · Dispositivo Vivo",
+    truth: "Tag ainda escreve · Dispositivo Vivo",
+    blurb: "Lei: Line install — fill marca line valid no Dispositivo Vivo.",
+  },
+  "sf.excl2": {
+    title: "Exclusive clean owner MESI",
+    goal: "E = OWN AND CLEAN",
+    place: "Unico owner clean e E · Dispositivo Vivo",
+    truth: "Silent upgrade ainda escreve · Dispositivo Vivo",
+    blurb: "Lei: MESI exclusive — unico owner clean e E no Dispositivo Vivo.",
+  },
+"sf.hold2": {
     title: "Janela de hold-time",
     goal: "HOLD = D AND CLK",
     place: "Data segura atraves do edge de clock · Dispositivo Vivo",
