@@ -4067,7 +4067,15 @@ const PT: Record<string, string> = {
   "path.vca": "VC alloc no Dispositivo Vivo: REQ∧FREE. Nomeie pedido vencendo VC livre.",
 
   "path.snpd": "Snoop data no Dispositivo Vivo: HIT∧OWNER. Nomeie owner fornecendo data de snoop.",
-  "path.invk": "Inv ack no Dispositivo Vivo: INV∧LOCAL. Nomeie linha local confirmando invalidate.",
+
+  "path.asidf": "ASID flush no Dispositivo Vivo: ASID∧MATCH. Nomeie ASID casado fazendo flush da TLB.",
+  "path.tlbsf": "TLB SFENCE no Dispositivo Vivo: SFENCE∧LOCAL. Nomeie SFENCE local invalidando TLB.",
+  "path.ecalu": "ECALL U no Dispositivo Vivo: ECALL∧UMODE. Nomeie ecall de usuario trapando para S.",
+  "path.mretr": "MRET no Dispositivo Vivo: MRET∧MMODE. Nomeie mret restaurando modo previo.",
+  "path.sretr": "SRET no Dispositivo Vivo: SRET∧SMODE. Nomeie sret restaurando modo previo.",
+  "path.pmpr": "PMP read no Dispositivo Vivo: LOAD∧ALLOW. Nomeie PMP permitindo o load.",
+  "path.pmpw": "PMP write no Dispositivo Vivo: STORE∧ALLOW. Nomeie PMP permitindo o store.",
+  "path.satpm": "SATP mode no Dispositivo Vivo: MODE∧VALID. Nomeie modo valido habilitando VM.",  "path.invk": "Inv ack no Dispositivo Vivo: INV∧LOCAL. Nomeie linha local confirmando invalidate.",
   "path.wbd": "WB data no Dispositivo Vivo: DIRTY∧EVICT. Nomeie eviction dirty escrevendo de volta.",
   "path.filq": "Fill queue no Dispositivo Vivo: MISS∧SLOT. Nomeie miss enfileirando slot livre de fill.",
   "path.l2h": "L2 hit no Dispositivo Vivo: TAG∧VALID. Nomeie tag valido casado acertando L2.",

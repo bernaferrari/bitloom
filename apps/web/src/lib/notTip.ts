@@ -9487,5 +9487,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.asidf") {
+    return {
+      title: "ASID-matched TLB flush",
+      missionId,
+      goal: "FLUSH = ASID AND MATCH",
+      place: "Matching ASID flushes TLB · Living Device",
+      truth: "Global still survives · Living Device",
+      blurb: "Law: ASID flush — matching ASID flushes TLB on Living Device.",
+    };
+  }
+  if (missionId === "sf.tlbsf") {
+    return {
+      title: "Local SFENCE TLB invalidate",
+      missionId,
+      goal: "INV = SFENCE AND LOCAL",
+      place: "Local SFENCE invalidates TLB · Living Device",
+      truth: "ASID still filters · Living Device",
+      blurb: "Law: TLB SFENCE — local SFENCE invalidates TLB on Living Device.",
+    };
+  }
+  if (missionId === "sf.ecalu") {
+    return {
+      title: "User ecall trap to S",
+      missionId,
+      goal: "TRAP = ECALL AND UMODE",
+      place: "User ecall traps to S · Living Device",
+      truth: "sepc still captures · Living Device",
+      blurb: "Law: ECALL U — user ecall traps to S on Living Device.",
+    };
+  }
+  if (missionId === "sf.mretr") {
+    return {
+      title: "MRET prior-mode restore",
+      missionId,
+      goal: "REST = MRET AND MMODE",
+      place: "mret restores prior mode · Living Device",
+      truth: "mstatus still swaps · Living Device",
+      blurb: "Law: MRET restore — mret restores prior mode on Living Device.",
+    };
+  }
+  if (missionId === "sf.sretr") {
+    return {
+      title: "SRET prior-mode restore",
+      missionId,
+      goal: "REST = SRET AND SMODE",
+      place: "sret restores prior mode · Living Device",
+      truth: "sstatus still swaps · Living Device",
+      blurb: "Law: SRET restore — sret restores prior mode on Living Device.",
+    };
+  }
+  if (missionId === "sf.pmpr") {
+    return {
+      title: "PMP load allow check",
+      missionId,
+      goal: "OK = LOAD AND ALLOW",
+      place: "PMP allows the load · Living Device",
+      truth: "Fault still traps · Living Device",
+      blurb: "Law: PMP read — PMP allows the load on Living Device.",
+    };
+  }
+  if (missionId === "sf.pmpw") {
+    return {
+      title: "PMP store allow check",
+      missionId,
+      goal: "OK = STORE AND ALLOW",
+      place: "PMP allows the store · Living Device",
+      truth: "Fault still traps · Living Device",
+      blurb: "Law: PMP write — PMP allows the store on Living Device.",
+    };
+  }
+  if (missionId === "sf.satpm") {
+    return {
+      title: "SATP valid mode enable",
+      missionId,
+      goal: "VM = MODE AND VALID",
+      place: "Valid mode enables VM · Living Device",
+      truth: "Bare still disables · Living Device",
+      blurb: "Law: SATP mode — valid mode enables VM on Living Device.",
+    };
+  }
+
   return null;
 }

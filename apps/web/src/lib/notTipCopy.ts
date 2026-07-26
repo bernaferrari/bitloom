@@ -2603,7 +2603,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.snpd": {
+  
+  "sf.asidf": {
+    title: "Flush de TLB com ASID casado",
+    goal: "FLUSH = ASID AND MATCH",
+    place: "ASID casado faz flush da TLB · Dispositivo Vivo",
+    truth: "Global ainda sobrevive · Dispositivo Vivo",
+    blurb: "Lei: ASID flush — ASID casado faz flush da TLB no Dispositivo Vivo.",
+  },
+  "sf.tlbsf": {
+    title: "Invalidate local de TLB por SFENCE",
+    goal: "INV = SFENCE AND LOCAL",
+    place: "SFENCE local invalida TLB · Dispositivo Vivo",
+    truth: "ASID ainda filtra · Dispositivo Vivo",
+    blurb: "Lei: TLB SFENCE — SFENCE local invalida TLB no Dispositivo Vivo.",
+  },
+  "sf.ecalu": {
+    title: "Trap de ecall de usuario para S",
+    goal: "TRAP = ECALL AND UMODE",
+    place: "Ecall de usuario trapa para S · Dispositivo Vivo",
+    truth: "sepc ainda captura · Dispositivo Vivo",
+    blurb: "Lei: ECALL U — ecall de usuario trapa para S no Dispositivo Vivo.",
+  },
+  "sf.mretr": {
+    title: "Restore de modo previo no MRET",
+    goal: "REST = MRET AND MMODE",
+    place: "mret restaura modo previo · Dispositivo Vivo",
+    truth: "mstatus ainda troca · Dispositivo Vivo",
+    blurb: "Lei: MRET restore — mret restaura modo previo no Dispositivo Vivo.",
+  },
+  "sf.sretr": {
+    title: "Restore de modo previo no SRET",
+    goal: "REST = SRET AND SMODE",
+    place: "sret restaura modo previo · Dispositivo Vivo",
+    truth: "sstatus ainda troca · Dispositivo Vivo",
+    blurb: "Lei: SRET restore — sret restaura modo previo no Dispositivo Vivo.",
+  },
+  "sf.pmpr": {
+    title: "Check de allow de load PMP",
+    goal: "OK = LOAD AND ALLOW",
+    place: "PMP permite o load · Dispositivo Vivo",
+    truth: "Fault ainda trapa · Dispositivo Vivo",
+    blurb: "Lei: PMP read — PMP permite o load no Dispositivo Vivo.",
+  },
+  "sf.pmpw": {
+    title: "Check de allow de store PMP",
+    goal: "OK = STORE AND ALLOW",
+    place: "PMP permite o store · Dispositivo Vivo",
+    truth: "Fault ainda trapa · Dispositivo Vivo",
+    blurb: "Lei: PMP write — PMP permite o store no Dispositivo Vivo.",
+  },
+  "sf.satpm": {
+    title: "Enable de modo valido SATP",
+    goal: "VM = MODE AND VALID",
+    place: "Modo valido habilita VM · Dispositivo Vivo",
+    truth: "Bare ainda desliga · Dispositivo Vivo",
+    blurb: "Lei: SATP mode — modo valido habilita VM no Dispositivo Vivo.",
+  },
+"sf.snpd": {
     title: "Supply de data do owner no snoop",
     goal: "DATA = HIT AND OWNER",
     place: "Owner fornece data de snoop · Dispositivo Vivo",

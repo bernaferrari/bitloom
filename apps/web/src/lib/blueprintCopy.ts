@@ -712,7 +712,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.snpd": {"prompt": "Snoop data: o que shared ainda silencia, por que dirty ainda escreve, e como directory ainda rastreia no Dispositivo Vivo?", "hint": "DATA = HIT AND OWNER · Dispositivo Vivo."},
+  
+  "sf.asidf": {"prompt": "ASID flush: o que global ainda sobrevive, por que SFENCE ainda escopa, e como contexto ainda troca no Dispositivo Vivo?", "hint": "FLUSH = ASID AND MATCH · Dispositivo Vivo."},
+  "sf.tlbsf": {"prompt": "TLB SFENCE: o que ASID ainda filtra, por que remoto ainda precisa de IPI, e como page table ainda atualiza no Dispositivo Vivo?", "hint": "INV = SFENCE AND LOCAL · Dispositivo Vivo."},
+  "sf.ecalu": {"prompt": "ECALL U: o que sepc ainda captura, por que scause ainda codifica, e como sret ainda retorna no Dispositivo Vivo?", "hint": "TRAP = ECALL AND UMODE · Dispositivo Vivo."},
+  "sf.mretr": {"prompt": "MRET: o que mstatus ainda troca, por que mepc ainda salta, e como interrupt ainda rearma no Dispositivo Vivo?", "hint": "REST = MRET AND MMODE · Dispositivo Vivo."},
+  "sf.sretr": {"prompt": "SRET: o que sstatus ainda troca, por que sepc ainda salta, e como SPIE ainda rearma no Dispositivo Vivo?", "hint": "REST = SRET AND SMODE · Dispositivo Vivo."},
+  "sf.pmpr": {"prompt": "PMP read: o que fault ainda trapa, por que TOR ainda delimita, e como lock ainda congela no Dispositivo Vivo?", "hint": "OK = LOAD AND ALLOW · Dispositivo Vivo."},
+  "sf.pmpw": {"prompt": "PMP write: o que fault ainda trapa, por que XWR ainda codifica, e como M-mode ainda contorna no Dispositivo Vivo?", "hint": "OK = STORE AND ALLOW · Dispositivo Vivo."},
+  "sf.satpm": {"prompt": "SATP mode: o que bare ainda desliga, por que ASID ainda marca, e como root ainda caminha no Dispositivo Vivo?", "hint": "VM = MODE AND VALID · Dispositivo Vivo."},"sf.snpd": {"prompt": "Snoop data: o que shared ainda silencia, por que dirty ainda escreve, e como directory ainda rastreia no Dispositivo Vivo?", "hint": "DATA = HIT AND OWNER · Dispositivo Vivo."},
   "sf.invk": {"prompt": "Inv ack: o que directory ainda espera, por que silencioso ainda cai, e como shared ainda limpa no Dispositivo Vivo?", "hint": "ACK = INV AND LOCAL · Dispositivo Vivo."},
   "sf.wbd": {"prompt": "WB data: o que clean ainda pula, por que victim ainda bufferiza, e como barramento ainda serializa no Dispositivo Vivo?", "hint": "WB = DIRTY AND EVICT · Dispositivo Vivo."},
   "sf.filq": {"prompt": "Fill queue: o que cheio ainda trava, por que beat ainda preenche, e como MSHR ainda emparelha no Dispositivo Vivo?", "hint": "ENQ = MISS AND SLOT · Dispositivo Vivo."},

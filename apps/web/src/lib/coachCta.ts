@@ -945,6 +945,14 @@ const EN: Record<string, string> = {
   "sf.l2m": "Build L2 request miss · Living Device",
   "sf.msha": "Build MSHR free-entry alloc · Living Device",
   "sf.mfull": "Build MSHR full miss stall · Living Device",
+  "sf.asidf": "Build ASID-matched TLB flush · Living Device",
+  "sf.tlbsf": "Build local SFENCE TLB invalidate · Living Device",
+  "sf.ecalu": "Build user ecall trap to S · Living Device",
+  "sf.mretr": "Build MRET prior-mode restore · Living Device",
+  "sf.sretr": "Build SRET prior-mode restore · Living Device",
+  "sf.pmpr": "Build PMP load allow check · Living Device",
+  "sf.pmpw": "Build PMP store allow check · Living Device",
+  "sf.satpm": "Build SATP valid mode enable · Living Device",
 
 };
 
@@ -1892,6 +1900,14 @@ const PT: Record<string, string> = {
   "sf.l2m": "Monte miss de pedido L2 · Dispositivo Vivo",
   "sf.msha": "Monte alloc de entrada livre MSHR · Dispositivo Vivo",
   "sf.mfull": "Monte stall de miss com MSHR cheio · Dispositivo Vivo",
+  "sf.asidf": "Monte flush de TLB com ASID casado · Dispositivo Vivo",
+  "sf.tlbsf": "Monte invalidate local de TLB por SFENCE · Dispositivo Vivo",
+  "sf.ecalu": "Monte trap de ecall de usuario para S · Dispositivo Vivo",
+  "sf.mretr": "Monte restore de modo previo no MRET · Dispositivo Vivo",
+  "sf.sretr": "Monte restore de modo previo no SRET · Dispositivo Vivo",
+  "sf.pmpr": "Monte check de allow de load PMP · Dispositivo Vivo",
+  "sf.pmpw": "Monte check de allow de store PMP · Dispositivo Vivo",
+  "sf.satpm": "Monte enable de modo valido SATP · Dispositivo Vivo",
 
 };
 
@@ -2856,6 +2872,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.l2m": "L2 request miss",
   "sf.msha": "MSHR free-entry alloc",
   "sf.mfull": "MSHR full miss stall",
+  "sf.asidf": "ASID-matched TLB flush",
+  "sf.tlbsf": "Local SFENCE TLB invalidate",
+  "sf.ecalu": "User ecall trap to S",
+  "sf.mretr": "MRET prior-mode restore",
+  "sf.sretr": "SRET prior-mode restore",
+  "sf.pmpr": "PMP load allow check",
+  "sf.pmpw": "PMP store allow check",
+  "sf.satpm": "SATP valid mode enable",
 
 };
 
@@ -3803,6 +3827,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.l2m": "Miss de pedido L2",
   "sf.msha": "Alloc de entrada livre MSHR",
   "sf.mfull": "Stall de miss com MSHR cheio",
+  "sf.asidf": "Flush de TLB com ASID casado",
+  "sf.tlbsf": "Invalidate local de TLB por SFENCE",
+  "sf.ecalu": "Trap de ecall de usuario para S",
+  "sf.mretr": "Restore de modo previo no MRET",
+  "sf.sretr": "Restore de modo previo no SRET",
+  "sf.pmpr": "Check de allow de load PMP",
+  "sf.pmpw": "Check de allow de store PMP",
+  "sf.satpm": "Enable de modo valido SATP",
 
 };
 

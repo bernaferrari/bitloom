@@ -1060,7 +1060,15 @@ const PT: Record<string, string> = {
   "L2 hit — HIT=TAG∧VALID matching valid tag hits L2 · Living Device": "L2 hit — HIT=TAG∧VALID tag valido casado acerta L2 · Dispositivo Vivo",
   "L2 miss — MISS=REQ∧NOHIT request with no hit is miss · Living Device": "L2 miss — MISS=REQ∧NOHIT pedido sem hit e miss · Dispositivo Vivo",
   "MSHR alloc — ALLOC=MISS∧FREE miss takes free MSHR · Living Device": "MSHR alloc — ALLOC=MISS∧FREE miss pega MSHR livre · Dispositivo Vivo",
-  "MSHR full — STALL=MISS∧FULL full MSHR stalls new miss · Living Device": "MSHR full — STALL=MISS∧FULL MSHR cheio trava miss novo · Dispositivo Vivo"
+  "MSHR full — STALL=MISS∧FULL full MSHR stalls new miss · Living Device": "MSHR full — STALL=MISS∧FULL MSHR cheio trava miss novo · Dispositivo Vivo",
+  "ASID flush — FLUSH=ASID∧MATCH matching ASID flushes TLB · Living Device": "ASID flush — FLUSH=ASID∧MATCH ASID casado faz flush da TLB · Dispositivo Vivo",
+  "TLB SFENCE — INV=SFENCE∧LOCAL local SFENCE invalidates TLB · Living Device": "TLB SFENCE — INV=SFENCE∧LOCAL SFENCE local invalida TLB · Dispositivo Vivo",
+  "ECALL U — TRAP=ECALL∧UMODE user ecall traps to S · Living Device": "ECALL U — TRAP=ECALL∧UMODE ecall de usuario trapa para S · Dispositivo Vivo",
+  "MRET restore — REST=MRET∧MMODE mret restores prior mode · Living Device": "MRET restore — REST=MRET∧MMODE mret restaura modo previo · Dispositivo Vivo",
+  "SRET restore — REST=SRET∧SMODE sret restores prior mode · Living Device": "SRET restore — REST=SRET∧SMODE sret restaura modo previo · Dispositivo Vivo",
+  "PMP read — OK=LOAD∧ALLOW PMP allows the load · Living Device": "PMP read — OK=LOAD∧ALLOW PMP permite o load · Dispositivo Vivo",
+  "PMP write — OK=STORE∧ALLOW PMP allows the store · Living Device": "PMP write — OK=STORE∧ALLOW PMP permite o store · Dispositivo Vivo",
+  "SATP mode — VM=MODE∧VALID valid mode enables VM · Living Device": "SATP mode — VM=MODE∧VALID modo valido habilita VM · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

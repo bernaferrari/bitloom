@@ -8495,6 +8495,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "asidf") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ASID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MATCH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FLUSH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ASID flush — FLUSH=ASID∧MATCH matching ASID flushes TLB · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tlbsf") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SFENCE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOCAL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "INV" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("TLB SFENCE — INV=SFENCE∧LOCAL local SFENCE invalidates TLB · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ecalu") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ECALL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "UMODE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TRAP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ECALL U — TRAP=ECALL∧UMODE user ecall traps to S · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mretr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MRET" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MMODE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "REST" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("MRET restore — REST=MRET∧MMODE mret restores prior mode · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sretr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SRET" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SMODE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "REST" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SRET restore — REST=SRET∧SMODE sret restores prior mode · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pmpr") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LOAD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ALLOW" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PMP read — OK=LOAD∧ALLOW PMP allows the load · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pmpw") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "STORE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ALLOW" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PMP write — OK=STORE∧ALLOW PMP allows the store · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "satpm") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MODE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "VM" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SATP mode — VM=MODE∧VALID valid mode enables VM · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;
