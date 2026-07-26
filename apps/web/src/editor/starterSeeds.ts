@@ -12181,6 +12181,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+
+  if (kind === "lsq2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ADDR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ENT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LSQ allocate — ENT=LD∧ADDR load with address enters LSQ · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "stq2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "DATA" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Q" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("STQ enqueue — Q=ST∧DATA store with data queues · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "byp3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PROD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NEED" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BYP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Bypass forward — BYP=PROD∧NEED producer meets need bypasses · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "raw3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RD" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HAZ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("RAW hazard — HAZ=WR∧RD write-read same reg hazards · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "fwd2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EX" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MEM" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SEL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Forward select — SEL=EX∨MEM EX or MEM stage can forward · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-OR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rob2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ALLOC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SPACE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SLOT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ROB allocate — SLOT=ALLOC∧SPACE alloc with space takes slot · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "iq2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DISP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ROOM" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "IQ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("IQ dispatch — IQ=DISP∧ROOM dispatch with room enters IQ · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "wake4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DONE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WAIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Wake waiting — WAKE=DONE∧WAIT done result wakes waiter · Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

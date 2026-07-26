@@ -12565,5 +12565,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.lsq2") {
+    return {
+      title: "LSQ load allocate",
+      missionId,
+      goal: "ENT = LD AND ADDR",
+      place: "Load with address enters LSQ · Living Device",
+      truth: "Age still orders · Living Device",
+      blurb: "Law: LSQ allocate — load with address enters LSQ on Living Device.",
+    };
+  }
+  if (missionId === "sf.stq2") {
+    return {
+      title: "STQ store enqueue",
+      missionId,
+      goal: "Q = ST AND DATA",
+      place: "Store with data queues · Living Device",
+      truth: "Commit still drains · Living Device",
+      blurb: "Law: STQ enqueue — store with data queues on Living Device.",
+    };
+  }
+  if (missionId === "sf.byp3") {
+    return {
+      title: "Producer-need bypass",
+      missionId,
+      goal: "BYP = PROD AND NEED",
+      place: "Producer meets need bypasses · Living Device",
+      truth: "Priority still picks EX over MEM · Living Device",
+      blurb: "Law: Bypass forward — producer meets need bypasses on Living Device.",
+    };
+  }
+  if (missionId === "sf.raw3") {
+    return {
+      title: "RAW write-read hazard",
+      missionId,
+      goal: "HAZ = WR AND RD",
+      place: "Write-read same reg hazards · Living Device",
+      truth: "Scoreboard still tracks · Living Device",
+      blurb: "Law: RAW hazard — write-read same reg hazards on Living Device.",
+    };
+  }
+  if (missionId === "sf.fwd2") {
+    return {
+      title: "EX-or-MEM forward source",
+      missionId,
+      goal: "SEL = EX OR MEM",
+      place: "EX or MEM stage can forward · Living Device",
+      truth: "Priority still prefers younger · Living Device",
+      blurb: "Law: Forward select — EX or MEM stage can forward on Living Device.",
+    };
+  }
+  if (missionId === "sf.rob2") {
+    return {
+      title: "ROB slot allocate",
+      missionId,
+      goal: "SLOT = ALLOC AND SPACE",
+      place: "Alloc with space takes slot · Living Device",
+      truth: "In-order still commits · Living Device",
+      blurb: "Law: ROB allocate — alloc with space takes slot on Living Device.",
+    };
+  }
+  if (missionId === "sf.iq2") {
+    return {
+      title: "IQ dispatch enter",
+      missionId,
+      goal: "IQ = DISP AND ROOM",
+      place: "Dispatch with room enters IQ · Living Device",
+      truth: "Readiness still gates issue · Living Device",
+      blurb: "Law: IQ dispatch — dispatch with room enters IQ on Living Device.",
+    };
+  }
+  if (missionId === "sf.wake4") {
+    return {
+      title: "Done wakes waiter",
+      missionId,
+      goal: "WAKE = DONE AND WAIT",
+      place: "Done result wakes waiter · Living Device",
+      truth: "Tag still broadcasts · Living Device",
+      blurb: "Law: Wake waiting — done result wakes waiter on Living Device.",
+    };
+  }
+
   return null;
 }

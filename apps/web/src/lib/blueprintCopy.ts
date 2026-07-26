@@ -750,7 +750,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.cla3": {"prompt": "CLA: o que prefix ainda paraleliza, por que RCA ainda encadeia, e como PG ainda codifica bits no Dispositivo Vivo?", "hint": "C = G OR P · Dispositivo Vivo."},
+  
+  "sf.lsq2": {"prompt": "LSQ: o que age ainda ordena, por que store-forward ainda casa, e como speculative ainda faz squash no Dispositivo Vivo?", "hint": "ENT = LD AND ADDR · Dispositivo Vivo."},
+  "sf.stq2": {"prompt": "STQ: o que commit ainda drena, por que coalescing ainda merge, e como seniority ainda bloqueia loads younger no Dispositivo Vivo?", "hint": "Q = ST AND DATA · Dispositivo Vivo."},
+  "sf.byp3": {"prompt": "Bypass: o que priority ainda escolhe EX sobre MEM, por que load-use ainda stall, e como WAW ainda ignora no Dispositivo Vivo?", "hint": "BYP = PROD AND NEED · Dispositivo Vivo."},
+  "sf.raw3": {"prompt": "RAW: o que scoreboard ainda rastreia, por que rename ainda quebra deps falsas, e como stall ainda insere no Dispositivo Vivo?", "hint": "HAZ = WR AND RD · Dispositivo Vivo."},
+  "sf.fwd2": {"prompt": "Forward mux: o que priority ainda prefere younger, por que WB ainda e ultimo, e como match ainda faz gate no Dispositivo Vivo?", "hint": "SEL = EX OR MEM · Dispositivo Vivo."},
+  "sf.rob2": {"prompt": "ROB: o que in-order ainda faz commit, por que wrap ainda e ring, e como flush ainda libera em lote no Dispositivo Vivo?", "hint": "SLOT = ALLOC AND SPACE · Dispositivo Vivo."},
+  "sf.iq2": {"prompt": "IQ: o que readiness ainda faz gate de issue, por que compact ainda shift, e como port ainda liga FU no Dispositivo Vivo?", "hint": "IQ = DISP AND ROOM · Dispositivo Vivo."},
+  "sf.wake4": {"prompt": "Wake: o que tag ainda faz broadcast, por que selective ainda filtra, e como IQ ainda arma ready no Dispositivo Vivo?", "hint": "WAKE = DONE AND WAIT · Dispositivo Vivo."},"sf.cla3": {"prompt": "CLA: o que prefix ainda paraleliza, por que RCA ainda encadeia, e como PG ainda codifica bits no Dispositivo Vivo?", "hint": "C = G OR P · Dispositivo Vivo."},
   "sf.rot2": {"prompt": "Rotate: o que wrap ainda religa MSB, por que barrel ainda faz mux de stages, e como left/right ainda unifica no Dispositivo Vivo?", "hint": "OUT = IN AND SH · Dispositivo Vivo."},
   "sf.pop3": {"prompt": "Popcount: o que tree ainda soma, por que SWAR ainda paraleliza, e como parity ainda dobra no Dispositivo Vivo?", "hint": "CNT = BIT AND EN · Dispositivo Vivo."},
   "sf.bcd2": {"prompt": "BCD: o que double-dabble ainda shift, por que digit ainda corrige +3, e como pack ainda faz nibble no Dispositivo Vivo?", "hint": "BCD = BIN AND EN · Dispositivo Vivo."},

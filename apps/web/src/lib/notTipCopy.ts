@@ -2641,7 +2641,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.cla3": {
+  
+  "sf.lsq2": {
+    title: "Allocate de load no LSQ",
+    goal: "ENT = LD AND ADDR",
+    place: "Load com address entra no LSQ · Dispositivo Vivo",
+    truth: "Age ainda ordena · Dispositivo Vivo",
+    blurb: "Lei: LSQ allocate — load com address entra no LSQ no Dispositivo Vivo.",
+  },
+  "sf.stq2": {
+    title: "Enqueue de store no STQ",
+    goal: "Q = ST AND DATA",
+    place: "Store com data entra na fila · Dispositivo Vivo",
+    truth: "Commit ainda drena · Dispositivo Vivo",
+    blurb: "Lei: STQ enqueue — store com data entra na fila no Dispositivo Vivo.",
+  },
+  "sf.byp3": {
+    title: "Bypass producer-need",
+    goal: "BYP = PROD AND NEED",
+    place: "Producer que atende need faz bypass · Dispositivo Vivo",
+    truth: "Priority ainda prefere EX a MEM · Dispositivo Vivo",
+    blurb: "Lei: Bypass forward — producer que atende need faz bypass no Dispositivo Vivo.",
+  },
+  "sf.raw3": {
+    title: "Hazard RAW write-read",
+    goal: "HAZ = WR AND RD",
+    place: "Write-read do mesmo reg e hazard · Dispositivo Vivo",
+    truth: "Scoreboard ainda rastreia · Dispositivo Vivo",
+    blurb: "Lei: RAW hazard — write-read do mesmo reg e hazard no Dispositivo Vivo.",
+  },
+  "sf.fwd2": {
+    title: "Source forward EX-or-MEM",
+    goal: "SEL = EX OR MEM",
+    place: "Stage EX ou MEM pode fazer forward · Dispositivo Vivo",
+    truth: "Priority ainda prefere younger · Dispositivo Vivo",
+    blurb: "Lei: Forward select — stage EX ou MEM pode fazer forward no Dispositivo Vivo.",
+  },
+  "sf.rob2": {
+    title: "Allocate de slot do ROB",
+    goal: "SLOT = ALLOC AND SPACE",
+    place: "Alloc com space toma slot · Dispositivo Vivo",
+    truth: "In-order ainda faz commit · Dispositivo Vivo",
+    blurb: "Lei: ROB allocate — alloc com space toma slot no Dispositivo Vivo.",
+  },
+  "sf.iq2": {
+    title: "Enter de dispatch na IQ",
+    goal: "IQ = DISP AND ROOM",
+    place: "Dispatch com room entra na IQ · Dispositivo Vivo",
+    truth: "Readiness ainda faz gate de issue · Dispositivo Vivo",
+    blurb: "Lei: IQ dispatch — dispatch com room entra na IQ no Dispositivo Vivo.",
+  },
+  "sf.wake4": {
+    title: "Wake de waiter por done",
+    goal: "WAKE = DONE AND WAIT",
+    place: "Result done acorda waiter · Dispositivo Vivo",
+    truth: "Tag ainda faz broadcast · Dispositivo Vivo",
+    blurb: "Lei: Wake waiting — result done acorda waiter no Dispositivo Vivo.",
+  },
+"sf.cla3": {
     title: "CLA generate-or-propagate",
     goal: "C = G OR P",
     place: "Generate ou propagate arma carry · Dispositivo Vivo",

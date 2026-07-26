@@ -1249,6 +1249,14 @@ const EN: Record<string, string> = {
   "sf.lut2": "Build enabled LUT address read · Living Device",
   "sf.cmp3": "Build enabled greater-than · Living Device",
   "sf.shl2": "Build logical shift left · Living Device",
+  "sf.lsq2": "Build LSQ load allocate · Living Device",
+  "sf.stq2": "Build STQ store enqueue · Living Device",
+  "sf.byp3": "Build producer-need bypass · Living Device",
+  "sf.raw3": "Build RAW write-read hazard · Living Device",
+  "sf.fwd2": "Build EX-or-MEM forward source · Living Device",
+  "sf.rob2": "Build ROB slot allocate · Living Device",
+  "sf.iq2": "Build IQ dispatch enter · Living Device",
+  "sf.wake4": "Build done wakes waiter · Living Device",
 
 };
 
@@ -2500,6 +2508,14 @@ const PT: Record<string, string> = {
   "sf.lut2": "Monte read de address LUT enabled · Dispositivo Vivo",
   "sf.cmp3": "Monte greater-than enabled · Dispositivo Vivo",
   "sf.shl2": "Monte shift left logico · Dispositivo Vivo",
+  "sf.lsq2": "Monte allocate de load no LSQ · Dispositivo Vivo",
+  "sf.stq2": "Monte enqueue de store no STQ · Dispositivo Vivo",
+  "sf.byp3": "Monte bypass producer-need · Dispositivo Vivo",
+  "sf.raw3": "Monte hazard RAW write-read · Dispositivo Vivo",
+  "sf.fwd2": "Monte source forward EX-or-MEM · Dispositivo Vivo",
+  "sf.rob2": "Monte allocate de slot do ROB · Dispositivo Vivo",
+  "sf.iq2": "Monte enter de dispatch na IQ · Dispositivo Vivo",
+  "sf.wake4": "Monte wake de waiter por done · Dispositivo Vivo",
 
 };
 
@@ -3768,6 +3784,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.lut2": "Enabled LUT address read",
   "sf.cmp3": "Enabled greater-than",
   "sf.shl2": "Logical shift left",
+  "sf.lsq2": "LSQ load allocate",
+  "sf.stq2": "STQ store enqueue",
+  "sf.byp3": "Producer-need bypass",
+  "sf.raw3": "RAW write-read hazard",
+  "sf.fwd2": "EX-or-MEM forward source",
+  "sf.rob2": "ROB slot allocate",
+  "sf.iq2": "IQ dispatch enter",
+  "sf.wake4": "Done wakes waiter",
 
 };
 
@@ -5019,6 +5043,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.lut2": "Read de address LUT enabled",
   "sf.cmp3": "Greater-than enabled",
   "sf.shl2": "Shift left logico",
+  "sf.lsq2": "Allocate de load no LSQ",
+  "sf.stq2": "Enqueue de store no STQ",
+  "sf.byp3": "Bypass producer-need",
+  "sf.raw3": "Hazard RAW write-read",
+  "sf.fwd2": "Source forward EX-or-MEM",
+  "sf.rob2": "Allocate de slot do ROB",
+  "sf.iq2": "Enter de dispatch na IQ",
+  "sf.wake4": "Wake de waiter por done",
 
 };
 

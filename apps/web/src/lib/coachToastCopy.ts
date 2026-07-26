@@ -1364,7 +1364,15 @@ const PT: Record<string, string> = {
   "CRC step — CRC=DATA∧POLY data with poly updates CRC · Living Device": "CRC step — CRC=DATA∧POLY data com poly atualiza CRC · Dispositivo Vivo",
   "LUT read — DOUT=ADDR∧EN enabled address reads LUT · Living Device": "LUT read — DOUT=ADDR∧EN address enabled le LUT · Dispositivo Vivo",
   "Compare GT — GT=AGT∧EN enabled greater-than asserts · Living Device": "Compare GT — GT=AGT∧EN greater-than enabled afirma · Dispositivo Vivo",
-  "Shift left — OUT=IN∧SH input with amount shifts left · Living Device": "Shift left — OUT=IN∧SH input com amount faz shift left · Dispositivo Vivo"
+  "Shift left — OUT=IN∧SH input with amount shifts left · Living Device": "Shift left — OUT=IN∧SH input com amount faz shift left · Dispositivo Vivo",
+  "LSQ allocate — ENT=LD∧ADDR load with address enters LSQ · Living Device": "LSQ allocate — ENT=LD∧ADDR load com address entra no LSQ · Dispositivo Vivo",
+  "STQ enqueue — Q=ST∧DATA store with data queues · Living Device": "STQ enqueue — Q=ST∧DATA store com data entra na fila · Dispositivo Vivo",
+  "Bypass forward — BYP=PROD∧NEED producer meets need bypasses · Living Device": "Bypass forward — BYP=PROD∧NEED producer que atende need faz bypass · Dispositivo Vivo",
+  "RAW hazard — HAZ=WR∧RD write-read same reg hazards · Living Device": "RAW hazard — HAZ=WR∧RD write-read do mesmo reg e hazard · Dispositivo Vivo",
+  "Forward select — SEL=EX∨MEM EX or MEM stage can forward · Living Device": "Forward select — SEL=EX∨MEM stage EX ou MEM pode fazer forward · Dispositivo Vivo",
+  "ROB allocate — SLOT=ALLOC∧SPACE alloc with space takes slot · Living Device": "ROB allocate — SLOT=ALLOC∧SPACE alloc com space toma slot · Dispositivo Vivo",
+  "IQ dispatch — IQ=DISP∧ROOM dispatch with room enters IQ · Living Device": "IQ dispatch — IQ=DISP∧ROOM dispatch com room entra na IQ · Dispositivo Vivo",
+  "Wake waiting — WAKE=DONE∧WAIT done result wakes waiter · Living Device": "Wake waiting — WAKE=DONE∧WAIT result done acorda waiter · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
