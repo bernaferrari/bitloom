@@ -1373,6 +1373,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.tlb-w":
     case "sf.sf-m":
       return ["layer_walker", "both_agree"];
+
+    case "sf.ks":
+    case "sf.bk":
+    case "sf.csa32":
+    case "sf.be":
+    case "sf.popc":
+    case "sf.lzc":
+    case "sf.satadd":
+    case "sf.ohmux":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

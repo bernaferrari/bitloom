@@ -694,7 +694,15 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.snp-f": {"prompt": "Snoop filter: o que miss ainda descarta, por que directory ainda respalda, e como bandwidth ainda economiza no Dispositivo Vivo?", "hint": "PASS = SNOOP AND FILTER · Dispositivo Vivo."},
+  
+  "sf.ks": {"prompt": "Kogge-Stone: o que profundidade log ainda compra, por que fios ainda fan-out, e como GP ainda faz merge no Dispositivo Vivo?", "hint": "C = G OR P · Dispositivo Vivo (Cin dobrado no caminho de P)."},
+  "sf.bk": {"prompt": "Brent-Kung: o que fio ainda economiza, por que profundidade ainda cresce, e como estagio final ainda densifica no Dispositivo Vivo?", "hint": "C = G OR P · Dispositivo Vivo (Cin dobrado no caminho de P)."},
+  "sf.csa32": {"prompt": "CSA 3:2: o que Wallace ainda empilha, por que carry ainda espera, e como Dadda ainda afina no Dispositivo Vivo?", "hint": "S = A XOR B XOR Cin; Cout = majority · Dispositivo Vivo."},
+  "sf.be": {"prompt": "Booth encode: o que recode ainda divide, por que sinal ainda estende, e como radix-4 ainda emparelha no Dispositivo Vivo?", "hint": "SEL = Y0 XOR Y1 · Dispositivo Vivo."},
+  "sf.popc": {"prompt": "Popcount: o que arvore de somadores ainda dobra, por que SWAR ainda empacota, e como Hamming ainda mede no Dispositivo Vivo?", "hint": "N = A OR B · Dispositivo Vivo."},
+  "sf.lzc": {"prompt": "Leading zero: o que normalize ainda precisa, por que prioridade ainda varre, e como CLZ ainda alimenta FP no Dispositivo Vivo?", "hint": "Z = NOT MSB AND REST · Dispositivo Vivo."},
+  "sf.satadd": {"prompt": "Saturate add: o que DSP ainda satura, por que wrap ainda difere, e como signed ainda espelha no Dispositivo Vivo?", "hint": "SAT = SUM OR OV · Dispositivo Vivo."},
+  "sf.ohmux": {"prompt": "One-hot mux: o que decoder ainda alimenta, por que binario ainda custa, e como OR-tree ainda faz merge no Dispositivo Vivo?", "hint": "Y = OH AND D · Dispositivo Vivo."},"sf.snp-f": {"prompt": "Snoop filter: o que miss ainda descarta, por que directory ainda respalda, e como bandwidth ainda economiza no Dispositivo Vivo?", "hint": "PASS = SNOOP AND FILTER · Dispositivo Vivo."},
   "sf.incl-l2": {"prompt": "Inclusive L2: o que back-invalidate ainda forca, por que capacidade ainda duplica, e como snoop ainda simplifica no Dispositivo Vivo?", "hint": "HOLD = L1 AND L2 · Dispositivo Vivo."},
   "sf.excl-l2": {"prompt": "Exclusive L2: o que capacidade ainda cresce, por que victim ainda preenche, e como snoop ainda difere no Dispositivo Vivo?", "hint": "MOVE = L1 AND L2 · Dispositivo Vivo."},
   "sf.wna": {"prompt": "Write-no-allocate: o que streaming ainda prefere, por que allocate ainda custa, e como write-combine ainda emparelha no Dispositivo Vivo?", "hint": "BYPASS = MISS AND STORE · Dispositivo Vivo."},

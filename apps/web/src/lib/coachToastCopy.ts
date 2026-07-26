@@ -916,7 +916,15 @@ const PT: Record<string, string> = {
   "Victim cache — HOLD=EVICT∧DIRTY dirty victim held briefly · Living Device": "Victim cache — HOLD=EVICT∧DIRTY victim dirty seguro por pouco · Dispositivo Vivo",
   "Page walk — PTE=MISS∧WALK walk returns page PTE · Living Device": "Page walk — PTE=MISS∧WALK walk devolve PTE da pagina · Dispositivo Vivo",
   "TLB walk fill — HIT=MISS∧FILL miss walk fills TLB · Living Device": "TLB walk fill — HIT=MISS∧FILL miss walk preenche TLB · Dispositivo Vivo",
-  "Snoop filter miss — DROP=DIR∧SNOOP directory miss drops snoop · Living Device": "Snoop filter miss — DROP=DIR∧SNOOP miss de directory descarta snoop · Dispositivo Vivo"
+  "Snoop filter miss — DROP=DIR∧SNOOP directory miss drops snoop · Living Device": "Snoop filter miss — DROP=DIR∧SNOOP miss de directory descarta snoop · Dispositivo Vivo",
+  "Kogge-Stone — C=G∨(P∧Cin) prefix carry combine · Living Device": "Kogge-Stone — C=G∨(P∧Cin) prefix carry combine · Dispositivo Vivo",
+  "Brent-Kung — C=G∨(P∧Cin) sparse prefix carry · Living Device": "Brent-Kung — C=G∨(P∧Cin) prefix carry esparso · Dispositivo Vivo",
+  "CSA 3:2 — S=A⊕B⊕Cin Cout majority · Living Device": "CSA 3:2 — S=A⊕B⊕Cin Cout majority · Dispositivo Vivo",
+  "Booth encode — SEL=Y0⊕Y1 overlapping radix-2 digit · Living Device": "Booth encode — SEL=Y0⊕Y1 digito radix-2 sobreposto · Dispositivo Vivo",
+  "Popcount bit — N=A∨B ones contribute · Living Device": "Popcount bit — N=A∨B ones contribuem · Dispositivo Vivo",
+  "Leading zero — Z=¬MSB∧REST zeros until first 1 · Living Device": "Leading zero — Z=¬MSB∧REST zeros ate o primeiro 1 · Dispositivo Vivo",
+  "Saturate add — SAT=SUM∨OV clamp on overflow · Living Device": "Saturate add — SAT=SUM∨OV gruda no overflow · Dispositivo Vivo",
+  "One-hot mux — Y=OH∧D selected data · Living Device": "One-hot mux — Y=OH∧D dado selecionado · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

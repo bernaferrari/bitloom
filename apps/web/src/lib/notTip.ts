@@ -8029,5 +8029,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.ks") {
+    return {
+      title: "Kogge-Stone prefix carry",
+      missionId,
+      goal: "C = G OR P",
+      place: "Prefix combine makes the next carry · Living Device",
+      truth: "Log depth still buys · Living Device",
+      blurb: "Law: Kogge-Stone — prefix combine makes the next carry on Living Device.",
+    };
+  }
+  if (missionId === "sf.bk") {
+    return {
+      title: "Brent-Kung sparse prefix",
+      missionId,
+      goal: "C = G OR P",
+      place: "Sparse prefix still forms carry · Living Device",
+      truth: "Wire still saves · Living Device",
+      blurb: "Law: Brent-Kung — sparse prefix still forms carry on Living Device.",
+    };
+  }
+  if (missionId === "sf.csa32") {
+    return {
+      title: "Carry-save 3:2 compressor",
+      missionId,
+      goal: "S = A⊕B⊕Cin; Cout = maj",
+      place: "Three bits become sum and carry · Living Device",
+      truth: "Wallace still stacks · Living Device",
+      blurb: "Law: CSA 3:2 — three bits become sum and carry on Living Device.",
+    };
+  }
+  if (missionId === "sf.be") {
+    return {
+      title: "Booth radix-2 encode",
+      missionId,
+      goal: "SEL = Y0 XOR Y1",
+      place: "Differing bits select a nonzero digit · Living Device",
+      truth: "Recode still halves · Living Device",
+      blurb: "Law: Booth encode — differing bits select a nonzero digit on Living Device.",
+    };
+  }
+  if (missionId === "sf.popc") {
+    return {
+      title: "Popcount ones contribute",
+      missionId,
+      goal: "N = A OR B",
+      place: "Ones contribute into the count tree · Living Device",
+      truth: "Adder tree still folds · Living Device",
+      blurb: "Law: Popcount — ones contribute into the count tree on Living Device.",
+    };
+  }
+  if (missionId === "sf.lzc") {
+    return {
+      title: "Leading-zero count arm",
+      missionId,
+      goal: "Z = NOT MSB AND REST",
+      place: "Count arms while MSB is clear · Living Device",
+      truth: "Normalize still needs · Living Device",
+      blurb: "Law: Leading zero — count arms while MSB is clear on Living Device.",
+    };
+  }
+  if (missionId === "sf.satadd") {
+    return {
+      title: "Saturating add clamp",
+      missionId,
+      goal: "SAT = SUM OR OV",
+      place: "Overflow clamps to the rail · Living Device",
+      truth: "DSP still clamps · Living Device",
+      blurb: "Law: Saturate add — overflow clamps to the rail on Living Device.",
+    };
+  }
+  if (missionId === "sf.ohmux") {
+    return {
+      title: "One-hot mux select",
+      missionId,
+      goal: "Y = OH AND D",
+      place: "Hot select gates data · Living Device",
+      truth: "Decoder still feeds · Living Device",
+      blurb: "Law: One-hot mux — hot select gates data on Living Device.",
+    };
+  }
+
   return null;
 }

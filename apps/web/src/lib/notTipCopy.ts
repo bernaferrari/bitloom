@@ -2585,7 +2585,64 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.snp-f": {
+  
+  "sf.ks": {
+    title: "Carry prefix Kogge-Stone",
+    goal: "C = G OR P",
+    place: "Prefix combine forma o proximo carry · Dispositivo Vivo",
+    truth: "Profundidade log ainda compra · Dispositivo Vivo",
+    blurb: "Lei: Kogge-Stone — prefix combine forma o proximo carry no Dispositivo Vivo.",
+  },
+  "sf.bk": {
+    title: "Prefixo esparso Brent-Kung",
+    goal: "C = G OR P",
+    place: "Prefixo esparso ainda forma carry · Dispositivo Vivo",
+    truth: "Fio ainda economiza · Dispositivo Vivo",
+    blurb: "Lei: Brent-Kung — prefixo esparso ainda forma carry no Dispositivo Vivo.",
+  },
+  "sf.csa32": {
+    title: "Compressor carry-save 3:2",
+    goal: "S = A XOR B XOR Cin; Cout = maj",
+    place: "Tres bits viram soma e carry · Dispositivo Vivo",
+    truth: "Wallace ainda empilha · Dispositivo Vivo",
+    blurb: "Lei: CSA 3:2 — tres bits viram soma e carry no Dispositivo Vivo.",
+  },
+  "sf.be": {
+    title: "Encode Booth radix-2",
+    goal: "SEL = Y0 XOR Y1",
+    place: "Bits diferentes selecionam digito nao-zero · Dispositivo Vivo",
+    truth: "Recode ainda divide · Dispositivo Vivo",
+    blurb: "Lei: Booth encode — bits diferentes selecionam digito nao-zero no Dispositivo Vivo.",
+  },
+  "sf.popc": {
+    title: "Contribuicao de ones no popcount",
+    goal: "N = A OR B",
+    place: "Ones contribuem na arvore de contagem · Dispositivo Vivo",
+    truth: "Arvore de somadores ainda dobra · Dispositivo Vivo",
+    blurb: "Lei: popcount — ones contribuem na arvore de contagem no Dispositivo Vivo.",
+  },
+  "sf.lzc": {
+    title: "Braco de contagem leading-zero",
+    goal: "Z = NOT MSB AND REST",
+    place: "Contagem arma enquanto MSB esta em 0 · Dispositivo Vivo",
+    truth: "Normalize ainda precisa · Dispositivo Vivo",
+    blurb: "Lei: leading zero — contagem arma enquanto MSB esta em 0 no Dispositivo Vivo.",
+  },
+  "sf.satadd": {
+    title: "Clamp de soma saturante",
+    goal: "SAT = SUM OR OV",
+    place: "Overflow gruda no trilho · Dispositivo Vivo",
+    truth: "DSP ainda satura · Dispositivo Vivo",
+    blurb: "Lei: saturate add — overflow gruda no trilho no Dispositivo Vivo.",
+  },
+  "sf.ohmux": {
+    title: "Select de mux one-hot",
+    goal: "Y = OH AND D",
+    place: "Select quente porta o dado · Dispositivo Vivo",
+    truth: "Decoder ainda alimenta · Dispositivo Vivo",
+    blurb: "Lei: one-hot mux — select quente porta o dado no Dispositivo Vivo.",
+  },
+"sf.snp-f": {
     title: "Pass de snoop filter",
     goal: "PASS = SNOOP AND FILTER",
     place: "Filter com match passa o snoop · Dispositivo Vivo",

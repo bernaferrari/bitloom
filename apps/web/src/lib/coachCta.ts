@@ -801,6 +801,14 @@ const EN: Record<string, string> = {
   "sf.page-w": "Build page-table walk PTE · Living Device",
   "sf.tlb-w": "Build TLB miss walk fill · Living Device",
   "sf.sf-m": "Build snoop filter directory miss · Living Device",
+  "sf.ks": "Build Kogge-Stone prefix carry · Living Device",
+  "sf.bk": "Build Brent-Kung sparse prefix · Living Device",
+  "sf.csa32": "Build carry-save 3:2 compressor · Living Device",
+  "sf.be": "Build Booth radix-2 encode · Living Device",
+  "sf.popc": "Build popcount ones contribute · Living Device",
+  "sf.lzc": "Build leading-zero count arm · Living Device",
+  "sf.satadd": "Build saturating add clamp · Living Device",
+  "sf.ohmux": "Build one-hot mux select · Living Device",
 
 };
 
@@ -1604,6 +1612,14 @@ const PT: Record<string, string> = {
   "sf.page-w": "Monte walk de page-table ate PTE · Dispositivo Vivo",
   "sf.tlb-w": "Monte fill de TLB apos walk · Dispositivo Vivo",
   "sf.sf-m": "Monte miss de snoop filter no directory · Dispositivo Vivo",
+  "sf.ks": "Monte carry prefix Kogge-Stone · Dispositivo Vivo",
+  "sf.bk": "Monte prefixo esparso Brent-Kung · Dispositivo Vivo",
+  "sf.csa32": "Monte compressor carry-save 3:2 · Dispositivo Vivo",
+  "sf.be": "Monte encode Booth radix-2 · Dispositivo Vivo",
+  "sf.popc": "Monte contribuicao de ones no popcount · Dispositivo Vivo",
+  "sf.lzc": "Monte braco de contagem leading-zero · Dispositivo Vivo",
+  "sf.satadd": "Monte clamp de soma saturante · Dispositivo Vivo",
+  "sf.ohmux": "Monte select de mux one-hot · Dispositivo Vivo",
 
 };
 
@@ -2424,6 +2440,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.page-w": "Page-table walk PTE",
   "sf.tlb-w": "TLB miss walk fill",
   "sf.sf-m": "Snoop filter directory miss",
+  "sf.ks": "Kogge-Stone prefix carry",
+  "sf.bk": "Brent-Kung sparse prefix",
+  "sf.csa32": "Carry-save 3:2 compressor",
+  "sf.be": "Booth radix-2 encode",
+  "sf.popc": "Popcount ones contribute",
+  "sf.lzc": "Leading-zero count arm",
+  "sf.satadd": "Saturating add clamp",
+  "sf.ohmux": "One-hot mux select",
 
 };
 
@@ -3227,6 +3251,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.page-w": "Walk de page-table ate PTE",
   "sf.tlb-w": "Fill de TLB apos walk",
   "sf.sf-m": "Miss de snoop filter no directory",
+  "sf.ks": "Carry prefix Kogge-Stone",
+  "sf.bk": "Prefixo esparso Brent-Kung",
+  "sf.csa32": "Compressor carry-save 3:2",
+  "sf.be": "Encode Booth radix-2",
+  "sf.popc": "Contribuicao de ones no popcount",
+  "sf.lzc": "Braco de contagem leading-zero",
+  "sf.satadd": "Clamp de soma saturante",
+  "sf.ohmux": "Select de mux one-hot",
 
 };
 

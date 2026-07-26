@@ -4047,7 +4047,15 @@ const PT: Record<string, string> = {
   "path.nmh": "NMH no Dispositivo Vivo: VOH∧VIH. Nomeie margem alta de ruido.",
 
   "path.snp_f": "Snoop filter no Dispositivo Vivo: SNOOP∧FILTER. Nomeie filter passando snoop.",
-  "path.incl_l2": "Inclusive L2 no Dispositivo Vivo: L1∧L2. Nomeie L2 segurando toda linha de L1.",
+
+  "path.ks": "Kogge-Stone no Dispositivo Vivo: G∨P. Nomeie prefix carry combine.",
+  "path.bk": "Brent-Kung no Dispositivo Vivo: G∨P. Nomeie prefix carry esparso.",
+  "path.csa32": "CSA 3:2 no Dispositivo Vivo: A⊕B⊕Cin. Nomeie soma e carry out.",
+  "path.be": "Booth encode no Dispositivo Vivo: Y0⊕Y1. Nomeie digito radix sobreposto.",
+  "path.popc": "Popcount no Dispositivo Vivo: A∨B. Nomeie ones contribuindo na contagem.",
+  "path.lzc": "Leading zero no Dispositivo Vivo: ¬MSB∧REST. Nomeie zeros ate o primeiro 1.",
+  "path.satadd": "Saturate add no Dispositivo Vivo: SUM∨OV. Nomeie overflow grudando no trilho.",
+  "path.ohmux": "One-hot mux no Dispositivo Vivo: OH∧D. Nomeie select quente portando dado.",  "path.incl_l2": "Inclusive L2 no Dispositivo Vivo: L1∧L2. Nomeie L2 segurando toda linha de L1.",
   "path.excl_l2": "Exclusive L2 no Dispositivo Vivo: L1∧L2. Nomeie linha movendo entre niveis.",
   "path.wna": "Write-no-allocate no Dispositivo Vivo: MISS∧STORE. Nomeie store miss bypassando fill.",
   "path.vic_c": "Victim cache no Dispositivo Vivo: EVICT∧DIRTY. Nomeie eviction dirty segura por pouco.",
