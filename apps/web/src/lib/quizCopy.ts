@@ -4040,6 +4040,14 @@ const PT: Record<string, string> = {
 
   "path.mcause": "MCAUSE no Dispositivo Vivo: TRAP∧CODE. Nomeie cause latchando no trap.",  "path.misp_r": "Mispred resolve no Dispositivo Vivo: RESOLVE∧WRONG. Nomeie flush younger.",
 
+  "path.leff": "Esforco logico no Dispositivo Vivo: CIN∧COUT. Nomeie topologia moldando G.",
+  "path.geff": "Esforco eletrico no Dispositivo Vivo: FANOUT∧SIZE. Nomeie fanout sobre size.",
+  "path.beff": "Esforco de branching no Dispositivo Vivo: BRANCH∧OFF. Nomeie branching fora do caminho.",
+  "path.peff": "Esforco de caminho no Dispositivo Vivo: G∧H. Nomeie G vezes H virando F.",
+  "path.seff": "Esforco de stage no Dispositivo Vivo: F∧N. Nomeie esforco dividido por N stages.",
+  "path.tau": "Tau no Dispositivo Vivo: RC∧UNIT. Nomeie unidade de tempo de processo.",
+  "path.dibl": "DIBL no Dispositivo Vivo: SHORT∧VDS. Nomeie leak de canal curto subindo.",
+  "path.np_d": "NP domino no Dispositivo Vivo: EVAL∧PRE. Nomeie evaluate dual-rail.",
   "path.huge_p": "Huge page no Dispositivo Vivo: HUGE∧HIT. Nomeie uma PTE cobrindo muitas.",
   "path.pref_st": "Stream pref no Dispositivo Vivo: STREAM∧MISS. Nomeie prefetch da proxima line.",
   "path.wcomb": "Write combine no Dispositivo Vivo: STORE∧MERGE. Nomeie stores mergeando no buffer.",
