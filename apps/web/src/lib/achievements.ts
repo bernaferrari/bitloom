@@ -2013,6 +2013,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.kill4":
     case "sf.wb4":
       return ["first_light", "both_agree"];
+
+    case "sf.pc3":
+    case "sf.imm3":
+    case "sf.alu4":
+    case "sf.beq3":
+    case "sf.lw3":
+    case "sf.sw4":
+    case "sf.csr3":
+    case "sf.trap3":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

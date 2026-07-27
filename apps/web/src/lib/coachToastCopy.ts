@@ -1428,7 +1428,15 @@ const PT: Record<string, string> = {
   "Data hazard \\u2014 HAZ=WAW\\u2228RAW WAW or RAW asserts \\u00b7 Living Device": "Data hazard — HAZ=WAW∨RAW WAW ou RAW afirma · Dispositivo Vivo",
   "Forward select \\u2014 FWD=MATCH\\u2227EN enabled match forwards \\u00b7 Living Device": "Forward select — FWD=MATCH∧EN match habilitado faz forward · Dispositivo Vivo",
   "Younger kill \\u2014 KILL=FLUSH\\u2227YOUNG flush kills younger \\u00b7 Living Device": "Younger kill — KILL=FLUSH∧YOUNG flush mata younger · Dispositivo Vivo",
-  "WB grant \\u2014 GNT=READY\\u2227REQ ready request grants \\u00b7 Living Device": "WB grant — GNT=READY∧REQ request ready concede · Dispositivo Vivo"
+  "WB grant \\u2014 GNT=READY\\u2227REQ ready request grants \\u00b7 Living Device": "WB grant — GNT=READY∧REQ request ready concede · Dispositivo Vivo",
+  "PC plus four \\u2014 NPC=PC\\u2227EN enabled PC advances \\u00b7 Living Device": "PC plus four — NPC=PC∧EN PC habilitado avanca · Dispositivo Vivo",
+  "Imm mux \\u2014 IMM=SEL\\u2227RAW select with raw forms \\u00b7 Living Device": "Imm mux — IMM=SEL∧RAW select com raw forma · Dispositivo Vivo",
+  "ALU enable \\u2014 Y=OP\\u2227EN enabled op drives \\u00b7 Living Device": "ALU enable — Y=OP∧EN op habilitada dirige · Dispositivo Vivo",
+  "BEQ take \\u2014 TAKE=EQ\\u2227EN enabled equal takes \\u00b7 Living Device": "BEQ take — TAKE=EQ∧EN equal habilitado toma · Dispositivo Vivo",
+  "LW fire \\u2014 LOAD=MEM\\u2227EN enabled mem access loads \\u00b7 Living Device": "LW fire — LOAD=MEM∧EN acesso mem habilitado carrega · Dispositivo Vivo",
+  "SW fire \\u2014 STORE=MEM\\u2227EN enabled mem access stores \\u00b7 Living Device": "SW fire — STORE=MEM∧EN acesso mem habilitado grava · Dispositivo Vivo",
+  "CSR read \\u2014 RDATA=CSR\\u2227EN enabled CSR returns \\u00b7 Living Device": "CSR read — RDATA=CSR∧EN CSR habilitado retorna · Dispositivo Vivo",
+  "Trap vector \\u2014 VEC=EXC\\u2227EN enabled exception vectors \\u00b7 Living Device": "Trap vector — VEC=EXC∧EN exception habilitada vetora · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

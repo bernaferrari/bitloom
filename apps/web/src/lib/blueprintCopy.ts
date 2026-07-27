@@ -758,7 +758,16 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.pred2": {"prompt": "Predict: o que BTB ainda mira, por que mispredict ainda faz flush, e como history ainda treina no Dispositivo Vivo?", "hint": "TAKE = PRED AND VALID · Dispositivo Vivo."},
+  
+  "sf.pc3": {"prompt": "PC: o que branch ainda redireciona, por que jal ainda faz link, e como trap ainda vetora no Dispositivo Vivo?", "hint": "NPC = PC AND EN · Dispositivo Vivo."},
+  "sf.imm3": {"prompt": "Imm: o que U-type ainda desloca, por que B ainda empacota, e como decode ainda escolhe no Dispositivo Vivo?", "hint": "IMM = SEL AND RAW · Dispositivo Vivo."},
+  "sf.alu4": {"prompt": "ALU: o que funct ainda decodifica, por que flags ainda setam, e como bypass ainda alimenta no Dispositivo Vivo?", "hint": "Y = OP AND EN · Dispositivo Vivo."},
+  "sf.beq3": {"prompt": "BEQ: o que bne ainda inverte, por que delay ainda conta, e como predict ainda chuta no Dispositivo Vivo?", "hint": "TAKE = EQ AND EN · Dispositivo Vivo."},
+  "sf.lw3": {"prompt": "LW: o que align ainda toma trap, por que sign ainda estende, e como hazard ainda trava no Dispositivo Vivo?", "hint": "LOAD = MEM AND EN · Dispositivo Vivo."},
+  "sf.sw4": {"prompt": "SW: o que mask ainda em bytes, por que fence ainda ordena, e como buffer ainda drena no Dispositivo Vivo?", "hint": "STORE = MEM AND EN · Dispositivo Vivo."},
+  "sf.csr3": {"prompt": "CSR: o que write ainda tem side-effect, por que priv ainda faz gate, e como trap ainda troca no Dispositivo Vivo?", "hint": "RDATA = CSR AND EN · Dispositivo Vivo."},
+  "sf.trap3": {"prompt": "Trap: o que mepc ainda salva, por que mret ainda retorna, e como cause ainda codifica no Dispositivo Vivo?", "hint": "VEC = EXC AND EN · Dispositivo Vivo."},
+"sf.pred2": {"prompt": "Predict: o que BTB ainda mira, por que mispredict ainda faz flush, e como history ainda treina no Dispositivo Vivo?", "hint": "TAKE = PRED AND VALID · Dispositivo Vivo."},
   "sf.btb4": {"prompt": "BTB: o que target ainda redireciona, por que miss ainda segue, e como update ainda escreve no Dispositivo Vivo?", "hint": "HIT = TAG AND V · Dispositivo Vivo."},
   "sf.flush2": {"prompt": "Flush: o que younger ainda squash, por que PC ainda redireciona, e como RAS ainda restaura no Dispositivo Vivo?", "hint": "FLUSH = MISP AND EN · Dispositivo Vivo."},
   "sf.stall2": {"prompt": "Stall: o que forward ainda erra, por que bubble ainda insere, e como scoreboard ainda segura no Dispositivo Vivo?", "hint": "STALL = LOAD AND USE · Dispositivo Vivo."},

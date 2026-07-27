@@ -12955,6 +12955,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+  if (kind === "pc3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "NPC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("PC plus four \u2014 NPC=PC\u2227EN enabled PC advances \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "imm3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SEL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "RAW" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "IMM" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Imm mux \u2014 IMM=SEL\u2227RAW select with raw forms \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "alu4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ALU enable \u2014 Y=OP\u2227EN enabled op drives \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "beq3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "TAKE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("BEQ take \u2014 TAKE=EQ\u2227EN enabled equal takes \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lw3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MEM" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LOAD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("LW fire \u2014 LOAD=MEM\u2227EN enabled mem access loads \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sw4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "MEM" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STORE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SW fire \u2014 STORE=MEM\u2227EN enabled mem access stores \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "csr3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CSR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RDATA" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("CSR read \u2014 RDATA=CSR\u2227EN enabled CSR returns \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "trap3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EXC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "VEC" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Trap vector \u2014 VEC=EXC\u2227EN enabled exception vectors \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
   const setStatus = host.setStatus;

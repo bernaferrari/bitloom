@@ -13213,5 +13213,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.pc3") {
+    return {
+      title: "PC plus four",
+      missionId,
+      goal: "NPC = PC \u2227 EN",
+      place: "PC plus four \u00b7 Living Device",
+      truth: "ISA still executes · Living Device",
+      blurb: "Law: PC+4 \u2014 enabled PC advances next fetch on Living Device.",
+    };
+  }
+  if (missionId === "sf.imm3") {
+    return {
+      title: "Immediate mux pick",
+      missionId,
+      goal: "IMM = SEL \u2227 RAW",
+      place: "Immediate mux pick \u00b7 Living Device",
+      truth: "ISA still executes · Living Device",
+      blurb: "Law: Imm mux \u2014 select with raw forms immediate on Living Device.",
+    };
+  }
+  if (missionId === "sf.alu4") {
+    return {
+      title: "ALU op enable",
+      missionId,
+      goal: "Y = OP \u2227 EN",
+      place: "ALU op enable \u00b7 Living Device",
+      truth: "ISA still executes · Living Device",
+      blurb: "Law: ALU enable \u2014 enabled op drives result on Living Device.",
+    };
+  }
+  if (missionId === "sf.beq3") {
+    return {
+      title: "Branch equal take",
+      missionId,
+      goal: "TAKE = EQ \u2227 EN",
+      place: "Branch equal take \u00b7 Living Device",
+      truth: "ISA still executes · Living Device",
+      blurb: "Law: BEQ take \u2014 enabled equal takes branch on Living Device.",
+    };
+  }
+  if (missionId === "sf.lw3") {
+    return {
+      title: "Load word fire",
+      missionId,
+      goal: "LOAD = MEM \u2227 EN",
+      place: "Load word fire \u00b7 Living Device",
+      truth: "ISA still executes · Living Device",
+      blurb: "Law: LW fire \u2014 enabled mem access loads word on Living Device.",
+    };
+  }
+  if (missionId === "sf.sw4") {
+    return {
+      title: "Store word fire",
+      missionId,
+      goal: "STORE = MEM \u2227 EN",
+      place: "Store word fire \u00b7 Living Device",
+      truth: "ISA still executes · Living Device",
+      blurb: "Law: SW fire \u2014 enabled mem access stores word on Living Device.",
+    };
+  }
+  if (missionId === "sf.csr3") {
+    return {
+      title: "CSR read enable",
+      missionId,
+      goal: "RDATA = CSR \u2227 EN",
+      place: "CSR read enable \u00b7 Living Device",
+      truth: "ISA still executes · Living Device",
+      blurb: "Law: CSR read \u2014 enabled CSR returns data on Living Device.",
+    };
+  }
+  if (missionId === "sf.trap3") {
+    return {
+      title: "Trap vector take",
+      missionId,
+      goal: "VEC = EXC \u2227 EN",
+      place: "Trap vector take \u00b7 Living Device",
+      truth: "ISA still executes · Living Device",
+      blurb: "Law: Trap vector \u2014 enabled exception vectors on Living Device.",
+    };
+  }
+
   return null;
 }

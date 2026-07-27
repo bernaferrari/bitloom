@@ -1313,6 +1313,14 @@ const EN: Record<string, string> = {
   "sf.fwd4": "Build EX/MEM forward select · Living Device",
   "sf.kill4": "Build younger op kill · Living Device",
   "sf.wb4": "Build writeback port grant · Living Device",
+  "sf.pc3": "Build PC plus four · Living Device",
+  "sf.imm3": "Build immediate mux pick · Living Device",
+  "sf.alu4": "Build ALU op enable · Living Device",
+  "sf.beq3": "Build branch equal take · Living Device",
+  "sf.lw3": "Build load word fire · Living Device",
+  "sf.sw4": "Build store word fire · Living Device",
+  "sf.csr3": "Build CSR read enable · Living Device",
+  "sf.trap3": "Build trap vector take · Living Device",
 
 };
 
@@ -2628,6 +2636,14 @@ const PT: Record<string, string> = {
   "sf.fwd4": "Monte select de forward EX/MEM · Dispositivo Vivo",
   "sf.kill4": "Monte kill de op younger · Dispositivo Vivo",
   "sf.wb4": "Monte grant de porta writeback · Dispositivo Vivo",
+  "sf.pc3": "Monte PC mais quatro · Dispositivo Vivo",
+  "sf.imm3": "Monte pick de mux de immediate · Dispositivo Vivo",
+  "sf.alu4": "Monte enable de op da ALU · Dispositivo Vivo",
+  "sf.beq3": "Monte take de branch equal · Dispositivo Vivo",
+  "sf.lw3": "Monte disparo de load word · Dispositivo Vivo",
+  "sf.sw4": "Monte disparo de store word · Dispositivo Vivo",
+  "sf.csr3": "Monte enable de leitura CSR · Dispositivo Vivo",
+  "sf.trap3": "Monte take de vetor de trap · Dispositivo Vivo",
 
 };
 
@@ -3960,6 +3976,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.fwd4": "EX/MEM forward select",
   "sf.kill4": "Younger op kill",
   "sf.wb4": "Writeback port grant",
+  "sf.pc3": "PC plus four",
+  "sf.imm3": "Immediate mux pick",
+  "sf.alu4": "ALU op enable",
+  "sf.beq3": "Branch equal take",
+  "sf.lw3": "Load word fire",
+  "sf.sw4": "Store word fire",
+  "sf.csr3": "CSR read enable",
+  "sf.trap3": "Trap vector take",
 
 };
 
@@ -5275,6 +5299,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.fwd4": "Select de forward EX/MEM",
   "sf.kill4": "Kill de op younger",
   "sf.wb4": "Grant de porta writeback",
+  "sf.pc3": "PC mais quatro",
+  "sf.imm3": "Pick de mux de immediate",
+  "sf.alu4": "Enable de op da ALU",
+  "sf.beq3": "Take de branch equal",
+  "sf.lw3": "Disparo de load word",
+  "sf.sw4": "Disparo de store word",
+  "sf.csr3": "Enable de leitura CSR",
+  "sf.trap3": "Take de vetor de trap",
 
 };
 

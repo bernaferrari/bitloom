@@ -2649,7 +2649,71 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.pred2": {
+  
+  "sf.pc3": {
+    title: "PC mais quatro",
+    goal: "NPC = PC \u2227 EN",
+    place: "PC mais quatro · Dispositivo Vivo",
+    truth: "ISA ainda executa · Dispositivo Vivo",
+    blurb: "Lei: PC+4 — enabled PC advances next fetch on Dispositivo Vivo.",
+  },
+
+  "sf.imm3": {
+    title: "Pick de mux de immediate",
+    goal: "IMM = SEL \u2227 RAW",
+    place: "Pick de mux de immediate · Dispositivo Vivo",
+    truth: "ISA ainda executa · Dispositivo Vivo",
+    blurb: "Lei: Imm mux — select with raw forms immediate on Dispositivo Vivo.",
+  },
+
+  "sf.alu4": {
+    title: "Enable de op da ALU",
+    goal: "Y = OP \u2227 EN",
+    place: "Enable de op da ALU · Dispositivo Vivo",
+    truth: "ISA ainda executa · Dispositivo Vivo",
+    blurb: "Lei: ALU enable — enabled op drives result on Dispositivo Vivo.",
+  },
+
+  "sf.beq3": {
+    title: "Take de branch equal",
+    goal: "TAKE = EQ \u2227 EN",
+    place: "Take de branch equal · Dispositivo Vivo",
+    truth: "ISA ainda executa · Dispositivo Vivo",
+    blurb: "Lei: BEQ take — enabled equal takes branch on Dispositivo Vivo.",
+  },
+
+  "sf.lw3": {
+    title: "Disparo de load word",
+    goal: "LOAD = MEM \u2227 EN",
+    place: "Disparo de load word · Dispositivo Vivo",
+    truth: "ISA ainda executa · Dispositivo Vivo",
+    blurb: "Lei: LW fire — enabled mem access loads word on Dispositivo Vivo.",
+  },
+
+  "sf.sw4": {
+    title: "Disparo de store word",
+    goal: "STORE = MEM \u2227 EN",
+    place: "Disparo de store word · Dispositivo Vivo",
+    truth: "ISA ainda executa · Dispositivo Vivo",
+    blurb: "Lei: SW fire — enabled mem access stores word on Dispositivo Vivo.",
+  },
+
+  "sf.csr3": {
+    title: "Enable de leitura CSR",
+    goal: "RDATA = CSR \u2227 EN",
+    place: "Enable de leitura CSR · Dispositivo Vivo",
+    truth: "ISA ainda executa · Dispositivo Vivo",
+    blurb: "Lei: CSR read — enabled CSR returns data on Dispositivo Vivo.",
+  },
+
+  "sf.trap3": {
+    title: "Take de vetor de trap",
+    goal: "VEC = EXC \u2227 EN",
+    place: "Take de vetor de trap · Dispositivo Vivo",
+    truth: "ISA ainda executa · Dispositivo Vivo",
+    blurb: "Lei: Trap vector — enabled exception vectors on Dispositivo Vivo.",
+  },
+"sf.pred2": {
     title: "Take de predicao de branch",
     goal: "TAKE = PRED \u2227 VALID",
     place: "Take de predicao de branch · Dispositivo Vivo",
