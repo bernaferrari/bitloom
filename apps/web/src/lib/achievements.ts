@@ -2003,6 +2003,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.split4":
     case "sf.rdy2":
       return ["first_light", "both_agree"];
+
+    case "sf.pred2":
+    case "sf.btb4":
+    case "sf.flush2":
+    case "sf.stall2":
+    case "sf.haz2":
+    case "sf.fwd4":
+    case "sf.kill4":
+    case "sf.wb4":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

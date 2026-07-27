@@ -757,7 +757,16 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.beat4": {"prompt": "Beat: o que stall ainda segura, por que ambas bordas ainda precisam, e como credit ainda limita no Dispositivo Vivo?", "hint": "FIRE = VALID AND READY · Dispositivo Vivo."},
+  
+  "sf.pred2": {"prompt": "Predict: o que BTB ainda mira, por que mispredict ainda faz flush, e como history ainda treina no Dispositivo Vivo?", "hint": "TAKE = PRED AND VALID · Dispositivo Vivo."},
+  "sf.btb4": {"prompt": "BTB: o que target ainda redireciona, por que miss ainda segue, e como update ainda escreve no Dispositivo Vivo?", "hint": "HIT = TAG AND V · Dispositivo Vivo."},
+  "sf.flush2": {"prompt": "Flush: o que younger ainda squash, por que PC ainda redireciona, e como RAS ainda restaura no Dispositivo Vivo?", "hint": "FLUSH = MISP AND EN · Dispositivo Vivo."},
+  "sf.stall2": {"prompt": "Stall: o que forward ainda erra, por que bubble ainda insere, e como scoreboard ainda segura no Dispositivo Vivo?", "hint": "STALL = LOAD AND USE · Dispositivo Vivo."},
+  "sf.haz2": {"prompt": "Hazard: o que WAR ainda raro, por que rename ainda mata, e como issue ainda espera no Dispositivo Vivo?", "hint": "HAZ = WAW OR RAW · Dispositivo Vivo."},
+  "sf.fwd4": {"prompt": "Forward: o que MEM/WB ainda mais fundo, por que load ainda trava, e como prioridade ainda escolhe no Dispositivo Vivo?", "hint": "FWD = MATCH AND EN · Dispositivo Vivo."},
+  "sf.kill4": {"prompt": "Kill: o que older ainda faz commit, por que store ainda segura, e como IQ ainda libera no Dispositivo Vivo?", "hint": "KILL = FLUSH AND YOUNG · Dispositivo Vivo."},
+  "sf.wb4": {"prompt": "WB: o que commit ainda ordena, por que multi-port ainda faz arb, e como exception ainda bloqueia no Dispositivo Vivo?", "hint": "GNT = READY AND REQ · Dispositivo Vivo."},
+"sf.beat4": {"prompt": "Beat: o que stall ainda segura, por que ambas bordas ainda precisam, e como credit ainda limita no Dispositivo Vivo?", "hint": "FIRE = VALID AND READY · Dispositivo Vivo."},
   "sf.burst4": {"prompt": "Burst: o que LAST ainda termina, por que beat ainda conta, e como abort ainda mata no Dispositivo Vivo?", "hint": "START = LEN AND GO · Dispositivo Vivo."},
   "sf.id4": {"prompt": "ID: o que reorder ainda permite, por que tag ainda rastreia, e como scoreboard ainda libera no Dispositivo Vivo?", "hint": "DONE = SAME AND VALID · Dispositivo Vivo."},
   "sf.cred4": {"prompt": "Credit: o que return ainda libera, por que zero ainda bloqueia, e como init ainda prima no Dispositivo Vivo?", "hint": "SEND = CNT AND REQ · Dispositivo Vivo."},

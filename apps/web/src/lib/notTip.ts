@@ -13132,5 +13132,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.pred2") {
+    return {
+      title: "Branch predict take",
+      missionId,
+      goal: "TAKE = PRED \u2227 VALID",
+      place: "Branch predict take \u00b7 Living Device",
+      truth: "Pipe still moves · Living Device",
+      blurb: "Law: Predict take \u2014 valid prediction takes branch on Living Device.",
+    };
+  }
+  if (missionId === "sf.btb4") {
+    return {
+      title: "BTB target hit",
+      missionId,
+      goal: "HIT = TAG \u2227 V",
+      place: "BTB target hit \u00b7 Living Device",
+      truth: "Pipe still moves · Living Device",
+      blurb: "Law: BTB hit \u2014 valid tag match hits BTB on Living Device.",
+    };
+  }
+  if (missionId === "sf.flush2") {
+    return {
+      title: "Mispredict pipe flush",
+      missionId,
+      goal: "FLUSH = MISP \u2227 EN",
+      place: "Mispredict pipe flush \u00b7 Living Device",
+      truth: "Pipe still moves · Living Device",
+      blurb: "Law: Pipe flush \u2014 enabled mispredict flushes on Living Device.",
+    };
+  }
+  if (missionId === "sf.stall2") {
+    return {
+      title: "Load-use stall",
+      missionId,
+      goal: "STALL = LOAD \u2227 USE",
+      place: "Load-use stall \u00b7 Living Device",
+      truth: "Pipe still moves · Living Device",
+      blurb: "Law: Load-use stall \u2014 load with use stalls on Living Device.",
+    };
+  }
+  if (missionId === "sf.haz2") {
+    return {
+      title: "Data hazard detect",
+      missionId,
+      goal: "HAZ = WAW \u2228 RAW",
+      place: "Data hazard detect \u00b7 Living Device",
+      truth: "Pipe still moves · Living Device",
+      blurb: "Law: Data hazard \u2014 WAW or RAW asserts hazard on Living Device.",
+    };
+  }
+  if (missionId === "sf.fwd4") {
+    return {
+      title: "EX/MEM forward select",
+      missionId,
+      goal: "FWD = MATCH \u2227 EN",
+      place: "EX/MEM forward select \u00b7 Living Device",
+      truth: "Pipe still moves · Living Device",
+      blurb: "Law: Forward select \u2014 enabled match forwards on Living Device.",
+    };
+  }
+  if (missionId === "sf.kill4") {
+    return {
+      title: "Younger op kill",
+      missionId,
+      goal: "KILL = FLUSH \u2227 YOUNG",
+      place: "Younger op kill \u00b7 Living Device",
+      truth: "Pipe still moves · Living Device",
+      blurb: "Law: Younger kill \u2014 flush kills younger ops on Living Device.",
+    };
+  }
+  if (missionId === "sf.wb4") {
+    return {
+      title: "Writeback port grant",
+      missionId,
+      goal: "GNT = READY \u2227 REQ",
+      place: "Writeback port grant \u00b7 Living Device",
+      truth: "Pipe still moves · Living Device",
+      blurb: "Law: WB grant \u2014 ready request grants writeback on Living Device.",
+    };
+  }
+
   return null;
 }

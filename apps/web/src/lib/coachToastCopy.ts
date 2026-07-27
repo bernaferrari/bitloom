@@ -1420,7 +1420,15 @@ const PT: Record<string, string> = {
   "VC advance \\u2014 ADV=CLASS\\u2227CRED classed credit advances \\u00b7 Living Device": "VC advance — ADV=CLASS∧CRED credito classificado avanca · Dispositivo Vivo",
   "Bus lock \\u2014 HOLD=OWN\\u2227LOCK owner with lock holds \\u00b7 Living Device": "Bus lock — HOLD=OWN∧LOCK dono com lock segura · Dispositivo Vivo",
   "Lane split \\u2014 SPLIT=WIDE\\u2227EN enabled wide splits lanes \\u00b7 Living Device": "Lane split — SPLIT=WIDE∧EN wide habilitado divide lanes · Dispositivo Vivo",
-  "Active ready \\u2014 READY=SPACE\\u2227ACTIVE active with space is ready \\u00b7 Living Device": "Active ready — READY=SPACE∧ACTIVE ativo com espaco fica ready · Dispositivo Vivo"
+  "Active ready \\u2014 READY=SPACE\\u2227ACTIVE active with space is ready \\u00b7 Living Device": "Active ready — READY=SPACE∧ACTIVE ativo com espaco fica ready · Dispositivo Vivo",
+  "Predict take \\u2014 TAKE=PRED\\u2227VALID valid prediction takes \\u00b7 Living Device": "Predict take — TAKE=PRED∧VALID predicao valida toma · Dispositivo Vivo",
+  "BTB hit \\u2014 HIT=TAG\\u2227V valid tag match hits \\u00b7 Living Device": "BTB hit — HIT=TAG∧V tag valido casa e da hit · Dispositivo Vivo",
+  "Pipe flush \\u2014 FLUSH=MISP\\u2227EN enabled mispredict flushes \\u00b7 Living Device": "Pipe flush — FLUSH=MISP∧EN mispredict habilitado faz flush · Dispositivo Vivo",
+  "Load-use stall \\u2014 STALL=LOAD\\u2227USE load with use stalls \\u00b7 Living Device": "Load-use stall — STALL=LOAD∧USE load com use trava · Dispositivo Vivo",
+  "Data hazard \\u2014 HAZ=WAW\\u2228RAW WAW or RAW asserts \\u00b7 Living Device": "Data hazard — HAZ=WAW∨RAW WAW ou RAW afirma · Dispositivo Vivo",
+  "Forward select \\u2014 FWD=MATCH\\u2227EN enabled match forwards \\u00b7 Living Device": "Forward select — FWD=MATCH∧EN match habilitado faz forward · Dispositivo Vivo",
+  "Younger kill \\u2014 KILL=FLUSH\\u2227YOUNG flush kills younger \\u00b7 Living Device": "Younger kill — KILL=FLUSH∧YOUNG flush mata younger · Dispositivo Vivo",
+  "WB grant \\u2014 GNT=READY\\u2227REQ ready request grants \\u00b7 Living Device": "WB grant — GNT=READY∧REQ request ready concede · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

@@ -1155,6 +1155,7 @@ try {
     "apps/web/src/lib/livingMemTagWayLruMesiContract.test.ts",
     "apps/web/src/lib/livingFsmMooreMealyOnehotJkContract.test.ts",
     "apps/web/src/lib/livingIcBeatBurstCredLockContract.test.ts",
+    "apps/web/src/lib/livingMaPredFlushStallHazContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

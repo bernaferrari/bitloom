@@ -1305,6 +1305,14 @@ const EN: Record<string, string> = {
   "sf.lock4": "Build bus lock hold · Living Device",
   "sf.split4": "Build lane split enable · Living Device",
   "sf.rdy2": "Build active-space ready · Living Device",
+  "sf.pred2": "Build branch predict take · Living Device",
+  "sf.btb4": "Build BTB target hit · Living Device",
+  "sf.flush2": "Build mispredict pipe flush · Living Device",
+  "sf.stall2": "Build load-use stall · Living Device",
+  "sf.haz2": "Build data hazard detect · Living Device",
+  "sf.fwd4": "Build EX/MEM forward select · Living Device",
+  "sf.kill4": "Build younger op kill · Living Device",
+  "sf.wb4": "Build writeback port grant · Living Device",
 
 };
 
@@ -2612,6 +2620,14 @@ const PT: Record<string, string> = {
   "sf.lock4": "Monte hold de bus lock · Dispositivo Vivo",
   "sf.split4": "Monte enable de split de lanes · Dispositivo Vivo",
   "sf.rdy2": "Monte ready por espaco ativo · Dispositivo Vivo",
+  "sf.pred2": "Monte take de predicao de branch · Dispositivo Vivo",
+  "sf.btb4": "Monte hit de target BTB · Dispositivo Vivo",
+  "sf.flush2": "Monte flush de pipe por mispredict · Dispositivo Vivo",
+  "sf.stall2": "Monte stall load-use · Dispositivo Vivo",
+  "sf.haz2": "Monte detect de hazard de dados · Dispositivo Vivo",
+  "sf.fwd4": "Monte select de forward EX/MEM · Dispositivo Vivo",
+  "sf.kill4": "Monte kill de op younger · Dispositivo Vivo",
+  "sf.wb4": "Monte grant de porta writeback · Dispositivo Vivo",
 
 };
 
@@ -3936,6 +3952,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.lock4": "Bus lock hold",
   "sf.split4": "Lane split enable",
   "sf.rdy2": "Active-space ready",
+  "sf.pred2": "Branch predict take",
+  "sf.btb4": "BTB target hit",
+  "sf.flush2": "Mispredict pipe flush",
+  "sf.stall2": "Load-use stall",
+  "sf.haz2": "Data hazard detect",
+  "sf.fwd4": "EX/MEM forward select",
+  "sf.kill4": "Younger op kill",
+  "sf.wb4": "Writeback port grant",
 
 };
 
@@ -5243,6 +5267,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.lock4": "Hold de bus lock",
   "sf.split4": "Enable de split de lanes",
   "sf.rdy2": "Ready por espaco ativo",
+  "sf.pred2": "Take de predicao de branch",
+  "sf.btb4": "Hit de target BTB",
+  "sf.flush2": "Flush de pipe por mispredict",
+  "sf.stall2": "Stall load-use",
+  "sf.haz2": "Detect de hazard de dados",
+  "sf.fwd4": "Select de forward EX/MEM",
+  "sf.kill4": "Kill de op younger",
+  "sf.wb4": "Grant de porta writeback",
 
 };
 

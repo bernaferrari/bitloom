@@ -2648,7 +2648,71 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.beat4": {
+  
+  "sf.pred2": {
+    title: "Take de predicao de branch",
+    goal: "TAKE = PRED \u2227 VALID",
+    place: "Take de predicao de branch · Dispositivo Vivo",
+    truth: "Pipe ainda move · Dispositivo Vivo",
+    blurb: "Lei: Predict take — valid prediction takes branch on Dispositivo Vivo.",
+  },
+
+  "sf.btb4": {
+    title: "Hit de target BTB",
+    goal: "HIT = TAG \u2227 V",
+    place: "Hit de target BTB · Dispositivo Vivo",
+    truth: "Pipe ainda move · Dispositivo Vivo",
+    blurb: "Lei: BTB hit — valid tag match hits BTB on Dispositivo Vivo.",
+  },
+
+  "sf.flush2": {
+    title: "Flush de pipe por mispredict",
+    goal: "FLUSH = MISP \u2227 EN",
+    place: "Flush de pipe por mispredict · Dispositivo Vivo",
+    truth: "Pipe ainda move · Dispositivo Vivo",
+    blurb: "Lei: Pipe flush — enabled mispredict flushes on Dispositivo Vivo.",
+  },
+
+  "sf.stall2": {
+    title: "Stall load-use",
+    goal: "STALL = LOAD \u2227 USE",
+    place: "Stall load-use · Dispositivo Vivo",
+    truth: "Pipe ainda move · Dispositivo Vivo",
+    blurb: "Lei: Load-use stall — load with use stalls on Dispositivo Vivo.",
+  },
+
+  "sf.haz2": {
+    title: "Detect de hazard de dados",
+    goal: "HAZ = WAW \u2228 RAW",
+    place: "Detect de hazard de dados · Dispositivo Vivo",
+    truth: "Pipe ainda move · Dispositivo Vivo",
+    blurb: "Lei: Data hazard — WAW or RAW asserts hazard on Dispositivo Vivo.",
+  },
+
+  "sf.fwd4": {
+    title: "Select de forward EX/MEM",
+    goal: "FWD = MATCH \u2227 EN",
+    place: "Select de forward EX/MEM · Dispositivo Vivo",
+    truth: "Pipe ainda move · Dispositivo Vivo",
+    blurb: "Lei: Forward select — enabled match forwards on Dispositivo Vivo.",
+  },
+
+  "sf.kill4": {
+    title: "Kill de op younger",
+    goal: "KILL = FLUSH \u2227 YOUNG",
+    place: "Kill de op younger · Dispositivo Vivo",
+    truth: "Pipe ainda move · Dispositivo Vivo",
+    blurb: "Lei: Younger kill — flush kills younger ops on Dispositivo Vivo.",
+  },
+
+  "sf.wb4": {
+    title: "Grant de porta writeback",
+    goal: "GNT = READY \u2227 REQ",
+    place: "Grant de porta writeback · Dispositivo Vivo",
+    truth: "Pipe ainda move · Dispositivo Vivo",
+    blurb: "Lei: WB grant — ready request grants writeback on Dispositivo Vivo.",
+  },
+"sf.beat4": {
     title: "Disparo de beat ready-valid",
     goal: "FIRE = VALID \u2227 READY",
     place: "Disparo de beat ready-valid · Dispositivo Vivo",
