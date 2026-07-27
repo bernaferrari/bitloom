@@ -1412,7 +1412,15 @@ const PT: Record<string, string> = {
   "SR forbidden \\u2014 BAD=S\\u2227R both high illegal \\u00b7 Living Device": "SR forbidden — BAD=S∧R ambos altos ilegal · Dispositivo Vivo",
   "T enable \\u2014 EN=T\\u2227CLK T with clock enables toggle \\u00b7 Living Device": "T enable — EN=T∧CLK T com clock habilita toggle · Dispositivo Vivo",
   "Traffic walk \\u2014 WALK=BTN\\u2227GREEN button on green grants \\u00b7 Living Device": "Traffic walk — WALK=BTN∧GREEN botao no verde libera · Dispositivo Vivo",
-  "Mutex grant \\u2014 GNT=REQ\\u2227FREE request while free grants \\u00b7 Living Device": "Mutex grant — GNT=REQ∧FREE pedido com free concede · Dispositivo Vivo"
+  "Mutex grant \\u2014 GNT=REQ\\u2227FREE request while free grants \\u00b7 Living Device": "Mutex grant — GNT=REQ∧FREE pedido com free concede · Dispositivo Vivo",
+  "Beat fire \\u2014 FIRE=VALID\\u2227READY valid with ready transfers \\u00b7 Living Device": "Beat fire — FIRE=VALID∧READY valid com ready transfere · Dispositivo Vivo",
+  "Burst start \\u2014 START=LEN\\u2227GO length with go starts \\u00b7 Living Device": "Burst start — START=LEN∧GO comprimento com go inicia · Dispositivo Vivo",
+  "ID match \\u2014 DONE=SAME\\u2227VALID same ID with valid completes \\u00b7 Living Device": "ID match — DONE=SAME∧VALID mesmo ID com valid completa · Dispositivo Vivo",
+  "Credit send \\u2014 SEND=CNT\\u2227REQ credit with request allows \\u00b7 Living Device": "Credit send — SEND=CNT∧REQ credito com request permite · Dispositivo Vivo",
+  "VC advance \\u2014 ADV=CLASS\\u2227CRED classed credit advances \\u00b7 Living Device": "VC advance — ADV=CLASS∧CRED credito classificado avanca · Dispositivo Vivo",
+  "Bus lock \\u2014 HOLD=OWN\\u2227LOCK owner with lock holds \\u00b7 Living Device": "Bus lock — HOLD=OWN∧LOCK dono com lock segura · Dispositivo Vivo",
+  "Lane split \\u2014 SPLIT=WIDE\\u2227EN enabled wide splits lanes \\u00b7 Living Device": "Lane split — SPLIT=WIDE∧EN wide habilitado divide lanes · Dispositivo Vivo",
+  "Active ready \\u2014 READY=SPACE\\u2227ACTIVE active with space is ready \\u00b7 Living Device": "Active ready — READY=SPACE∧ACTIVE ativo com espaco fica ready · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

@@ -2647,7 +2647,71 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.moore2": {
+  
+  "sf.beat4": {
+    title: "Disparo de beat ready-valid",
+    goal: "FIRE = VALID \u2227 READY",
+    place: "Disparo de beat ready-valid · Dispositivo Vivo",
+    truth: "Link ainda flui · Dispositivo Vivo",
+    blurb: "Lei: Beat fire — valid with ready transfers one beat on Dispositivo Vivo.",
+  },
+
+  "sf.burst4": {
+    title: "Inicio de burst por comprimento",
+    goal: "START = LEN \u2227 GO",
+    place: "Inicio de burst por comprimento · Dispositivo Vivo",
+    truth: "Link ainda flui · Dispositivo Vivo",
+    blurb: "Lei: Burst start — length with go starts burst on Dispositivo Vivo.",
+  },
+
+  "sf.id4": {
+    title: "Complete por match de mesmo ID",
+    goal: "DONE = SAME \u2227 VALID",
+    place: "Complete por match de mesmo ID · Dispositivo Vivo",
+    truth: "Link ainda flui · Dispositivo Vivo",
+    blurb: "Lei: ID match — same ID with valid completes on Dispositivo Vivo.",
+  },
+
+  "sf.cred4": {
+    title: "Permissao de send por credito",
+    goal: "SEND = CNT \u2227 REQ",
+    place: "Permissao de send por credito · Dispositivo Vivo",
+    truth: "Link ainda flui · Dispositivo Vivo",
+    blurb: "Lei: Credit send — credit with request allows send on Dispositivo Vivo.",
+  },
+
+  "sf.vc4": {
+    title: "Avanco de credito de classe VC",
+    goal: "ADV = CLASS \u2227 CRED",
+    place: "Avanco de credito de classe VC · Dispositivo Vivo",
+    truth: "Link ainda flui · Dispositivo Vivo",
+    blurb: "Lei: VC advance — classed credit advances VC on Dispositivo Vivo.",
+  },
+
+  "sf.lock4": {
+    title: "Hold de bus lock",
+    goal: "HOLD = OWN \u2227 LOCK",
+    place: "Hold de bus lock · Dispositivo Vivo",
+    truth: "Link ainda flui · Dispositivo Vivo",
+    blurb: "Lei: Bus lock — owner with lock holds bus on Dispositivo Vivo.",
+  },
+
+  "sf.split4": {
+    title: "Enable de split de lanes",
+    goal: "SPLIT = WIDE \u2227 EN",
+    place: "Enable de split de lanes · Dispositivo Vivo",
+    truth: "Link ainda flui · Dispositivo Vivo",
+    blurb: "Lei: Lane split — enabled wide splits lanes on Dispositivo Vivo.",
+  },
+
+  "sf.rdy2": {
+    title: "Ready por espaco ativo",
+    goal: "READY = SPACE \u2227 ACTIVE",
+    place: "Ready por espaco ativo · Dispositivo Vivo",
+    truth: "Link ainda flui · Dispositivo Vivo",
+    blurb: "Lei: Active ready — active with space is ready on Dispositivo Vivo.",
+  },
+"sf.moore2": {
     title: "Lampada Moore de estado",
     goal: "OUT = S1 \u2227 S0",
     place: "Lampada Moore de estado · Dispositivo Vivo",

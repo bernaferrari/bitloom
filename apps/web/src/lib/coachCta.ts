@@ -1297,6 +1297,14 @@ const EN: Record<string, string> = {
   "sf.toggle2": "Build T enable gate · Living Device",
   "sf.traffic2": "Build traffic walk grant · Living Device",
   "sf.mutex2": "Build mutex single grant · Living Device",
+  "sf.beat4": "Build ready-valid beat fire · Living Device",
+  "sf.burst4": "Build burst length start · Living Device",
+  "sf.id4": "Build same-ID match complete · Living Device",
+  "sf.cred4": "Build credit send allow · Living Device",
+  "sf.vc4": "Build VC class credit advance · Living Device",
+  "sf.lock4": "Build bus lock hold · Living Device",
+  "sf.split4": "Build lane split enable · Living Device",
+  "sf.rdy2": "Build active-space ready · Living Device",
 
 };
 
@@ -2596,6 +2604,14 @@ const PT: Record<string, string> = {
   "sf.toggle2": "Monte gate de enable T · Dispositivo Vivo",
   "sf.traffic2": "Monte grant de walk no semaforo · Dispositivo Vivo",
   "sf.mutex2": "Monte grant unico de mutex · Dispositivo Vivo",
+  "sf.beat4": "Monte disparo de beat ready-valid · Dispositivo Vivo",
+  "sf.burst4": "Monte inicio de burst por comprimento · Dispositivo Vivo",
+  "sf.id4": "Monte complete por match de mesmo ID · Dispositivo Vivo",
+  "sf.cred4": "Monte permissao de send por credito · Dispositivo Vivo",
+  "sf.vc4": "Monte avanco de credito de classe VC · Dispositivo Vivo",
+  "sf.lock4": "Monte hold de bus lock · Dispositivo Vivo",
+  "sf.split4": "Monte enable de split de lanes · Dispositivo Vivo",
+  "sf.rdy2": "Monte ready por espaco ativo · Dispositivo Vivo",
 
 };
 
@@ -3912,6 +3928,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.toggle2": "T enable gate",
   "sf.traffic2": "Traffic walk grant",
   "sf.mutex2": "Mutex single grant",
+  "sf.beat4": "Ready-valid beat fire",
+  "sf.burst4": "Burst length start",
+  "sf.id4": "Same-ID match complete",
+  "sf.cred4": "Credit send allow",
+  "sf.vc4": "VC class credit advance",
+  "sf.lock4": "Bus lock hold",
+  "sf.split4": "Lane split enable",
+  "sf.rdy2": "Active-space ready",
 
 };
 
@@ -5211,6 +5235,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.toggle2": "Gate de enable T",
   "sf.traffic2": "Grant de walk no semaforo",
   "sf.mutex2": "Grant unico de mutex",
+  "sf.beat4": "Disparo de beat ready-valid",
+  "sf.burst4": "Inicio de burst por comprimento",
+  "sf.id4": "Complete por match de mesmo ID",
+  "sf.cred4": "Permissao de send por credito",
+  "sf.vc4": "Avanco de credito de classe VC",
+  "sf.lock4": "Hold de bus lock",
+  "sf.split4": "Enable de split de lanes",
+  "sf.rdy2": "Ready por espaco ativo",
 
 };
 

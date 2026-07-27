@@ -12664,6 +12664,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+  if (kind === "beat4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VALID" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "READY" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "FIRE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Beat fire \u2014 FIRE=VALID\u2227READY valid with ready transfers \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "burst4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LEN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "GO" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "START" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Burst start \u2014 START=LEN\u2227GO length with go starts \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "id4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SAME" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DONE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ID match \u2014 DONE=SAME\u2227VALID same ID with valid completes \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "cred4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CNT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SEND" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Credit send \u2014 SEND=CNT\u2227REQ credit with request allows \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "vc4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "CLASS" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CRED" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ADV" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("VC advance \u2014 ADV=CLASS\u2227CRED classed credit advances \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "lock4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OWN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LOCK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Bus lock \u2014 HOLD=OWN\u2227LOCK owner with lock holds \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "split4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "WIDE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SPLIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Lane split \u2014 SPLIT=WIDE\u2227EN enabled wide splits lanes \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "rdy2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SPACE" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ACTIVE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "READY" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Active ready \u2014 READY=SPACE\u2227ACTIVE active with space is ready \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
 
   if (kind === "div3") {
     placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OP" });

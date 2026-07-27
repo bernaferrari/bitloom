@@ -756,7 +756,16 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.moore2": {"prompt": "Moore: o que input ainda ignora, por que glitch ainda menor, e como decode ainda puro no Dispositivo Vivo?", "hint": "OUT = S1 AND S0 · Dispositivo Vivo."},
+  
+  "sf.beat4": {"prompt": "Beat: o que stall ainda segura, por que ambas bordas ainda precisam, e como credit ainda limita no Dispositivo Vivo?", "hint": "FIRE = VALID AND READY · Dispositivo Vivo."},
+  "sf.burst4": {"prompt": "Burst: o que LAST ainda termina, por que beat ainda conta, e como abort ainda mata no Dispositivo Vivo?", "hint": "START = LEN AND GO · Dispositivo Vivo."},
+  "sf.id4": {"prompt": "ID: o que reorder ainda permite, por que tag ainda rastreia, e como scoreboard ainda libera no Dispositivo Vivo?", "hint": "DONE = SAME AND VALID · Dispositivo Vivo."},
+  "sf.cred4": {"prompt": "Credit: o que return ainda libera, por que zero ainda bloqueia, e como init ainda prima no Dispositivo Vivo?", "hint": "SEND = CNT AND REQ · Dispositivo Vivo."},
+  "sf.vc4": {"prompt": "VC: o que classe ainda isola, por que credito ainda por-VC, e como escape ainda quebra deadlock no Dispositivo Vivo?", "hint": "ADV = CLASS AND CRED · Dispositivo Vivo."},
+  "sf.lock4": {"prompt": "Lock: o que release ainda libera, por que atomic ainda precisa, e como snoop ainda ve no Dispositivo Vivo?", "hint": "HOLD = OWN AND LOCK · Dispositivo Vivo."},
+  "sf.split4": {"prompt": "Split: o que pack ainda reverte, por que strobe ainda mascara, e como align ainda importa no Dispositivo Vivo?", "hint": "SPLIT = WIDE AND EN · Dispositivo Vivo."},
+  "sf.rdy2": {"prompt": "Ready: o que full ainda tira ready, por que idle ainda faz gate, e como skid ainda absorve no Dispositivo Vivo?", "hint": "READY = SPACE AND ACTIVE · Dispositivo Vivo."},
+"sf.moore2": {"prompt": "Moore: o que input ainda ignora, por que glitch ainda menor, e como decode ainda puro no Dispositivo Vivo?", "hint": "OUT = S1 AND S0 · Dispositivo Vivo."},
   "sf.mealy2": {"prompt": "Mealy: o que mesmo-ciclo ainda ganha, por que glitch ainda arrisca, e como sample ainda ajuda no Dispositivo Vivo?", "hint": "Z = S AND X · Dispositivo Vivo."},
   "sf.onehot2": {"prompt": "Onehot: o que multi-hot ainda toma trap, por que binary ainda denso, e como recovery ainda reseta no Dispositivo Vivo?", "hint": "OK = W0 XOR W1 · Dispositivo Vivo."},
   "sf.jk2": {"prompt": "JK: o que J=1 K=0 ainda seta, por que race ainda importa, e como edge ainda amostra no Dispositivo Vivo?", "hint": "T = J AND K · Dispositivo Vivo."},

@@ -13051,5 +13051,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.beat4") {
+    return {
+      title: "Ready-valid beat fire",
+      missionId,
+      goal: "FIRE = VALID \u2227 READY",
+      place: "Ready-valid beat fire \u00b7 Living Device",
+      truth: "Link still flows · Living Device",
+      blurb: "Law: Beat fire \u2014 valid with ready transfers one beat on Living Device.",
+    };
+  }
+  if (missionId === "sf.burst4") {
+    return {
+      title: "Burst length start",
+      missionId,
+      goal: "START = LEN \u2227 GO",
+      place: "Burst length start \u00b7 Living Device",
+      truth: "Link still flows · Living Device",
+      blurb: "Law: Burst start \u2014 length with go starts burst on Living Device.",
+    };
+  }
+  if (missionId === "sf.id4") {
+    return {
+      title: "Same-ID match complete",
+      missionId,
+      goal: "DONE = SAME \u2227 VALID",
+      place: "Same-ID match complete \u00b7 Living Device",
+      truth: "Link still flows · Living Device",
+      blurb: "Law: ID match \u2014 same ID with valid completes on Living Device.",
+    };
+  }
+  if (missionId === "sf.cred4") {
+    return {
+      title: "Credit send allow",
+      missionId,
+      goal: "SEND = CNT \u2227 REQ",
+      place: "Credit send allow \u00b7 Living Device",
+      truth: "Link still flows · Living Device",
+      blurb: "Law: Credit send \u2014 credit with request allows send on Living Device.",
+    };
+  }
+  if (missionId === "sf.vc4") {
+    return {
+      title: "VC class credit advance",
+      missionId,
+      goal: "ADV = CLASS \u2227 CRED",
+      place: "VC class credit advance \u00b7 Living Device",
+      truth: "Link still flows · Living Device",
+      blurb: "Law: VC advance \u2014 classed credit advances VC on Living Device.",
+    };
+  }
+  if (missionId === "sf.lock4") {
+    return {
+      title: "Bus lock hold",
+      missionId,
+      goal: "HOLD = OWN \u2227 LOCK",
+      place: "Bus lock hold \u00b7 Living Device",
+      truth: "Link still flows · Living Device",
+      blurb: "Law: Bus lock \u2014 owner with lock holds bus on Living Device.",
+    };
+  }
+  if (missionId === "sf.split4") {
+    return {
+      title: "Lane split enable",
+      missionId,
+      goal: "SPLIT = WIDE \u2227 EN",
+      place: "Lane split enable \u00b7 Living Device",
+      truth: "Link still flows · Living Device",
+      blurb: "Law: Lane split \u2014 enabled wide splits lanes on Living Device.",
+    };
+  }
+  if (missionId === "sf.rdy2") {
+    return {
+      title: "Active-space ready",
+      missionId,
+      goal: "READY = SPACE \u2227 ACTIVE",
+      place: "Active-space ready \u00b7 Living Device",
+      truth: "Link still flows · Living Device",
+      blurb: "Law: Active ready \u2014 active with space is ready on Living Device.",
+    };
+  }
+
   return null;
 }

@@ -1142,6 +1142,14 @@ const KNOWN = [
   "toggle2",
   "traffic2",
   "mutex2",
+  "beat4",
+  "burst4",
+  "id4",
+  "cred4",
+  "vc4",
+  "lock4",
+  "split4",
+  "rdy2",
 
 ] as const;
 
