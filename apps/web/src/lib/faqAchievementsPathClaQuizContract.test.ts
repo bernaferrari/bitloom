@@ -49,7 +49,14 @@ describe("achievements/pathChoice CMOS FAQ + CLA/De Morgan path quiz", () => {
         /Dispositivo Vivo/,
       );
     }
-    const wide = [...generatePathQuiz(13, 45), ...generatePathQuiz(51, 45)];
+    // Larger multi-seed sample: densify waves grow PATH_POOL; fundamentals must still
+    // surface under domain round-robin (not only via explicit bankId lookups).
+    const wide = [
+      ...generatePathQuiz(13, 60),
+      ...generatePathQuiz(51, 60),
+      ...generatePathQuiz(97, 60),
+      ...generatePathQuiz(149, 60),
+    ];
     const blob = wide.map((i) => `${i.bankId} ${i.prompt}`).join("\n");
     expect(blob).toMatch(/CLA|De Morgan|Karnaugh|branch|ripple|generate/i);
 
