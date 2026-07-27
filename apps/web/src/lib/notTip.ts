@@ -12970,5 +12970,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.moore2") {
+    return {
+      title: "Moore state lamp",
+      missionId,
+      goal: "OUT = S1 \u2227 S0",
+      place: "Moore state lamp \u00b7 Living Device",
+      truth: "State still remembers · Living Device",
+      blurb: "Law: Moore lamp \u2014 state-only output when both bits high on Living Device.",
+    };
+  }
+  if (missionId === "sf.mealy2") {
+    return {
+      title: "Mealy input gate",
+      missionId,
+      goal: "Z = S \u2227 X",
+      place: "Mealy input gate \u00b7 Living Device",
+      truth: "State still remembers · Living Device",
+      blurb: "Law: Mealy gate \u2014 state and input fire output on Living Device.",
+    };
+  }
+  if (missionId === "sf.onehot2") {
+    return {
+      title: "One-hot legal check",
+      missionId,
+      goal: "OK = W0 \u2295 W1",
+      place: "One-hot legal check \u00b7 Living Device",
+      truth: "State still remembers · Living Device",
+      blurb: "Law: One-hot OK \u2014 exclusive single hot is legal on Living Device.",
+    };
+  }
+  if (missionId === "sf.jk2") {
+    return {
+      title: "JK toggle arm",
+      missionId,
+      goal: "T = J \u2227 K",
+      place: "JK toggle arm \u00b7 Living Device",
+      truth: "State still remembers · Living Device",
+      blurb: "Law: JK toggle \u2014 both high arms toggle on Living Device.",
+    };
+  }
+  if (missionId === "sf.sr2") {
+    return {
+      title: "SR forbidden detect",
+      missionId,
+      goal: "BAD = S \u2227 R",
+      place: "SR forbidden both \u00b7 Living Device",
+      truth: "State still remembers · Living Device",
+      blurb: "Law: SR forbidden \u2014 both high is illegal on Living Device.",
+    };
+  }
+  if (missionId === "sf.toggle2") {
+    return {
+      title: "T enable gate",
+      missionId,
+      goal: "EN = T \u2227 CLK",
+      place: "T enable gate \u00b7 Living Device",
+      truth: "State still remembers · Living Device",
+      blurb: "Law: T enable \u2014 T with clock enables toggle on Living Device.",
+    };
+  }
+  if (missionId === "sf.traffic2") {
+    return {
+      title: "Traffic walk grant",
+      missionId,
+      goal: "WALK = BTN \u2227 GREEN",
+      place: "Traffic walk grant \u00b7 Living Device",
+      truth: "State still remembers · Living Device",
+      blurb: "Law: Traffic walk \u2014 button on green grants walk on Living Device.",
+    };
+  }
+  if (missionId === "sf.mutex2") {
+    return {
+      title: "Mutex single grant",
+      missionId,
+      goal: "GNT = REQ \u2227 FREE",
+      place: "Mutex single grant \u00b7 Living Device",
+      truth: "State still remembers · Living Device",
+      blurb: "Law: Mutex grant \u2014 request while free grants on Living Device.",
+    };
+  }
+
   return null;
 }

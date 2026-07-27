@@ -1983,6 +1983,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.wb3":
     case "sf.fill3":
       return ["first_light", "both_agree"];
+
+    case "sf.moore2":
+    case "sf.mealy2":
+    case "sf.onehot2":
+    case "sf.jk2":
+    case "sf.sr2":
+    case "sf.toggle2":
+    case "sf.traffic2":
+    case "sf.mutex2":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

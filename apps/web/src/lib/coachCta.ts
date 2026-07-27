@@ -1289,6 +1289,14 @@ const EN: Record<string, string> = {
   "sf.inv4": "Build snoop invalidate · Living Device",
   "sf.wb3": "Build dirty writeback fire · Living Device",
   "sf.fill3": "Build miss fill request · Living Device",
+  "sf.moore2": "Build Moore state lamp · Living Device",
+  "sf.mealy2": "Build Mealy input gate · Living Device",
+  "sf.onehot2": "Build one-hot legal check · Living Device",
+  "sf.jk2": "Build JK toggle arm · Living Device",
+  "sf.sr2": "Build SR forbidden detect · Living Device",
+  "sf.toggle2": "Build T enable gate · Living Device",
+  "sf.traffic2": "Build traffic walk grant · Living Device",
+  "sf.mutex2": "Build mutex single grant · Living Device",
 
 };
 
@@ -2580,6 +2588,14 @@ const PT: Record<string, string> = {
   "sf.inv4": "Monte invalidate de snoop · Dispositivo Vivo",
   "sf.wb3": "Monte disparo de writeback sujo · Dispositivo Vivo",
   "sf.fill3": "Monte pedido de fill em miss · Dispositivo Vivo",
+  "sf.moore2": "Monte lampada Moore de estado · Dispositivo Vivo",
+  "sf.mealy2": "Monte gate Mealy de input · Dispositivo Vivo",
+  "sf.onehot2": "Monte check legal one-hot · Dispositivo Vivo",
+  "sf.jk2": "Monte arm de toggle JK · Dispositivo Vivo",
+  "sf.sr2": "Monte detect de SR proibido · Dispositivo Vivo",
+  "sf.toggle2": "Monte gate de enable T · Dispositivo Vivo",
+  "sf.traffic2": "Monte grant de walk no semaforo · Dispositivo Vivo",
+  "sf.mutex2": "Monte grant unico de mutex · Dispositivo Vivo",
 
 };
 
@@ -3888,6 +3904,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.inv4": "Snoop invalidate",
   "sf.wb3": "Dirty writeback fire",
   "sf.fill3": "Miss fill request",
+  "sf.moore2": "Moore state lamp",
+  "sf.mealy2": "Mealy input gate",
+  "sf.onehot2": "One-hot legal check",
+  "sf.jk2": "JK toggle arm",
+  "sf.sr2": "SR forbidden detect",
+  "sf.toggle2": "T enable gate",
+  "sf.traffic2": "Traffic walk grant",
+  "sf.mutex2": "Mutex single grant",
 
 };
 
@@ -5179,6 +5203,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.inv4": "Invalidate de snoop",
   "sf.wb3": "Disparo de writeback sujo",
   "sf.fill3": "Pedido de fill em miss",
+  "sf.moore2": "Lampada Moore de estado",
+  "sf.mealy2": "Gate Mealy de input",
+  "sf.onehot2": "Check legal one-hot",
+  "sf.jk2": "Arm de toggle JK",
+  "sf.sr2": "Detect de SR proibido",
+  "sf.toggle2": "Gate de enable T",
+  "sf.traffic2": "Grant de walk no semaforo",
+  "sf.mutex2": "Grant unico de mutex",
 
 };
 

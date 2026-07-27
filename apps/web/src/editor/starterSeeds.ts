@@ -5277,6 +5277,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+  if (kind === "moore2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "S1" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "S0" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OUT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Moore lamp \u2014 OUT=S1\u2227S0 state-only output \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mealy2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "S" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "X" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Z" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Mealy gate \u2014 Z=S\u2227X state and input fire \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "onehot2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "W0" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "W1" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("One-hot OK \u2014 OK=W0\u2295W1 exclusive single hot legal \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-XOR");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "jk2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "J" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "K" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "T" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("JK toggle \u2014 T=J\u2227K both high arms toggle \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sr2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "S" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "R" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BAD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("SR forbidden \u2014 BAD=S\u2227R both high illegal \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "toggle2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "T" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("T enable \u2014 EN=T\u2227CLK T with clock enables toggle \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "traffic2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BTN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "GREEN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WALK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Traffic walk \u2014 WALK=BTN\u2227GREEN button on green grants \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "mutex2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "FREE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GNT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Mutex grant \u2014 GNT=REQ\u2227FREE request while free grants \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
 
   if (kind === "vipt-a") {
     placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VTAG" });

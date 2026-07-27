@@ -755,7 +755,16 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.tag3": {"prompt": "Tag: o que index ainda seleciona set, por que valid ainda faz gate, e como alias ainda colide no Dispositivo Vivo?", "hint": "MATCH = TAG AND IDX · Dispositivo Vivo."},
+  
+  "sf.moore2": {"prompt": "Moore: o que input ainda ignora, por que glitch ainda menor, e como decode ainda puro no Dispositivo Vivo?", "hint": "OUT = S1 AND S0 · Dispositivo Vivo."},
+  "sf.mealy2": {"prompt": "Mealy: o que mesmo-ciclo ainda ganha, por que glitch ainda arrisca, e como sample ainda ajuda no Dispositivo Vivo?", "hint": "Z = S AND X · Dispositivo Vivo."},
+  "sf.onehot2": {"prompt": "Onehot: o que multi-hot ainda toma trap, por que binary ainda denso, e como recovery ainda reseta no Dispositivo Vivo?", "hint": "OK = W0 XOR W1 · Dispositivo Vivo."},
+  "sf.jk2": {"prompt": "JK: o que J=1 K=0 ainda seta, por que race ainda importa, e como edge ainda amostra no Dispositivo Vivo?", "hint": "T = J AND K · Dispositivo Vivo."},
+  "sf.sr2": {"prompt": "SR: o que hold ainda mantem, por que ambos-altos ainda metaestavel, e como forma NAND ainda dual no Dispositivo Vivo?", "hint": "BAD = S AND R · Dispositivo Vivo."},
+  "sf.toggle2": {"prompt": "Toggle: o que T=0 ainda segura, por que XOR ainda next, e como register ainda quebra loop no Dispositivo Vivo?", "hint": "EN = T AND CLK · Dispositivo Vivo."},
+  "sf.traffic2": {"prompt": "Traffic: o que timer ainda sequencia, por que all-red ainda limpa, e como sensor ainda estende no Dispositivo Vivo?", "hint": "WALK = BTN AND GREEN · Dispositivo Vivo."},
+  "sf.mutex2": {"prompt": "Mutex: o que release ainda libera, por que dual-req ainda bloqueia, e como onehot ainda checa no Dispositivo Vivo?", "hint": "GNT = REQ AND FREE · Dispositivo Vivo."},
+"sf.tag3": {"prompt": "Tag: o que index ainda seleciona set, por que valid ainda faz gate, e como alias ainda colide no Dispositivo Vivo?", "hint": "MATCH = TAG AND IDX · Dispositivo Vivo."},
   "sf.way4": {"prompt": "Way: o que OR ainda une ways, por que LRU ainda atualiza, e como conflito ainda erra no Dispositivo Vivo?", "hint": "HIT = WAY AND V · Dispositivo Vivo."},
   "sf.set3": {"prompt": "Set: o que decoder ainda onehot, por que bank ainda divide, e como conflito ainda compartilha no Dispositivo Vivo?", "hint": "SEL = IDX AND EN · Dispositivo Vivo."},
   "sf.lru3": {"prompt": "LRU: o que touch ainda envelhece, por que tree ainda aproxima, e como lock ainda protege no Dispositivo Vivo?", "hint": "PICK = LRU AND NEED · Dispositivo Vivo."},

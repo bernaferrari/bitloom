@@ -1404,7 +1404,15 @@ const PT: Record<string, string> = {
   "MESI shared \\u2014 S=PROBE\\u2227HIT probe hit enters S \\u00b7 Living Device": "MESI shared — S=PROBE∧HIT probe hit entra em S · Dispositivo Vivo",
   "Snoop inval \\u2014 INV=SNOOP\\u2227HIT snoop hit invalidates \\u00b7 Living Device": "Snoop inval — INV=SNOOP∧HIT snoop hit invalida · Dispositivo Vivo",
   "Writeback fire \\u2014 WB=DIRTY\\u2227EVICT dirty evict writes back \\u00b7 Living Device": "Writeback fire — WB=DIRTY∧EVICT evict sujo faz writeback · Dispositivo Vivo",
-  "Fill request \\u2014 REQ=MISS\\u2227EN enabled miss requests fill \\u00b7 Living Device": "Fill request — REQ=MISS∧EN miss habilitado pede fill · Dispositivo Vivo"
+  "Fill request \\u2014 REQ=MISS\\u2227EN enabled miss requests fill \\u00b7 Living Device": "Fill request — REQ=MISS∧EN miss habilitado pede fill · Dispositivo Vivo",
+  "Moore lamp \\u2014 OUT=S1\\u2227S0 state-only output \\u00b7 Living Device": "Moore lamp — OUT=S1∧S0 saida so de estado · Dispositivo Vivo",
+  "Mealy gate \\u2014 Z=S\\u2227X state and input fire \\u00b7 Living Device": "Mealy gate — Z=S∧X estado e input disparam · Dispositivo Vivo",
+  "One-hot OK \\u2014 OK=W0\\u2295W1 exclusive single hot legal \\u00b7 Living Device": "One-hot OK — OK=W0⊕W1 um hot exclusivo e legal · Dispositivo Vivo",
+  "JK toggle \\u2014 T=J\\u2227K both high arms toggle \\u00b7 Living Device": "JK toggle — T=J∧K ambos altos armam toggle · Dispositivo Vivo",
+  "SR forbidden \\u2014 BAD=S\\u2227R both high illegal \\u00b7 Living Device": "SR forbidden — BAD=S∧R ambos altos ilegal · Dispositivo Vivo",
+  "T enable \\u2014 EN=T\\u2227CLK T with clock enables toggle \\u00b7 Living Device": "T enable — EN=T∧CLK T com clock habilita toggle · Dispositivo Vivo",
+  "Traffic walk \\u2014 WALK=BTN\\u2227GREEN button on green grants \\u00b7 Living Device": "Traffic walk — WALK=BTN∧GREEN botao no verde libera · Dispositivo Vivo",
+  "Mutex grant \\u2014 GNT=REQ\\u2227FREE request while free grants \\u00b7 Living Device": "Mutex grant — GNT=REQ∧FREE pedido com free concede · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

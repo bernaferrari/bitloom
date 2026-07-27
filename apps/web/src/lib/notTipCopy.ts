@@ -2646,7 +2646,71 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.tag3": {
+  
+  "sf.moore2": {
+    title: "Lampada Moore de estado",
+    goal: "OUT = S1 \u2227 S0",
+    place: "Lampada Moore de estado · Dispositivo Vivo",
+    truth: "Estado ainda lembra · Dispositivo Vivo",
+    blurb: "Lei: Moore lamp — state-only output when both bits high on Dispositivo Vivo.",
+  },
+
+  "sf.mealy2": {
+    title: "Gate Mealy de input",
+    goal: "Z = S \u2227 X",
+    place: "Gate Mealy de input · Dispositivo Vivo",
+    truth: "Estado ainda lembra · Dispositivo Vivo",
+    blurb: "Lei: Mealy gate — state and input fire output on Dispositivo Vivo.",
+  },
+
+  "sf.onehot2": {
+    title: "Check legal one-hot",
+    goal: "OK = W0 \u2295 W1",
+    place: "Check legal one-hot · Dispositivo Vivo",
+    truth: "Estado ainda lembra · Dispositivo Vivo",
+    blurb: "Lei: One-hot OK — exclusive single hot is legal on Dispositivo Vivo.",
+  },
+
+  "sf.jk2": {
+    title: "Arm de toggle JK",
+    goal: "T = J \u2227 K",
+    place: "Arm de toggle JK · Dispositivo Vivo",
+    truth: "Estado ainda lembra · Dispositivo Vivo",
+    blurb: "Lei: JK toggle — both high arms toggle on Dispositivo Vivo.",
+  },
+
+  "sf.sr2": {
+    title: "Detect de SR proibido",
+    goal: "BAD = S \u2227 R",
+    place: "Detect de SR proibido · Dispositivo Vivo",
+    truth: "Estado ainda lembra · Dispositivo Vivo",
+    blurb: "Lei: SR forbidden — both high is illegal on Dispositivo Vivo.",
+  },
+
+  "sf.toggle2": {
+    title: "Gate de enable T",
+    goal: "EN = T \u2227 CLK",
+    place: "Gate de enable T · Dispositivo Vivo",
+    truth: "Estado ainda lembra · Dispositivo Vivo",
+    blurb: "Lei: T enable — T with clock enables toggle on Dispositivo Vivo.",
+  },
+
+  "sf.traffic2": {
+    title: "Grant de walk no semaforo",
+    goal: "WALK = BTN \u2227 GREEN",
+    place: "Grant de walk no semaforo · Dispositivo Vivo",
+    truth: "Estado ainda lembra · Dispositivo Vivo",
+    blurb: "Lei: Traffic walk — button on green grants walk on Dispositivo Vivo.",
+  },
+
+  "sf.mutex2": {
+    title: "Grant unico de mutex",
+    goal: "GNT = REQ \u2227 FREE",
+    place: "Grant unico de mutex · Dispositivo Vivo",
+    truth: "Estado ainda lembra · Dispositivo Vivo",
+    blurb: "Lei: Mutex grant — request while free grants on Dispositivo Vivo.",
+  },
+"sf.tag3": {
     title: "Match tag-indice",
     goal: "MATCH = TAG \u2227 IDX",
     place: "Match tag-indice · Dispositivo Vivo",

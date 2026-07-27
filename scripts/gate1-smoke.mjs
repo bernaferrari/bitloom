@@ -792,6 +792,7 @@ const tests = [
   "src/lib/livingOrgDivFenceEcallAddContract.test.ts",
   "src/lib/livingBoolSopPosPrimeNandContract.test.ts",
   "src/lib/livingMemTagWayLruMesiContract.test.ts",
+  "src/lib/livingFsmMooreMealyOnehotJkContract.test.ts",
   "src/lib/microarchPathDepthContract.test.ts",
   "src/lib/oooPathStoreFaqContract.test.ts",
   "src/lib/ilpSimdAtomicPathFaqContract.test.ts",
