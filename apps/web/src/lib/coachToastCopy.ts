@@ -1436,7 +1436,15 @@ const PT: Record<string, string> = {
   "LW fire \\u2014 LOAD=MEM\\u2227EN enabled mem access loads \\u00b7 Living Device": "LW fire — LOAD=MEM∧EN acesso mem habilitado carrega · Dispositivo Vivo",
   "SW fire \\u2014 STORE=MEM\\u2227EN enabled mem access stores \\u00b7 Living Device": "SW fire — STORE=MEM∧EN acesso mem habilitado grava · Dispositivo Vivo",
   "CSR read \\u2014 RDATA=CSR\\u2227EN enabled CSR returns \\u00b7 Living Device": "CSR read — RDATA=CSR∧EN CSR habilitado retorna · Dispositivo Vivo",
-  "Trap vector \\u2014 VEC=EXC\\u2227EN enabled exception vectors \\u00b7 Living Device": "Trap vector — VEC=EXC∧EN exception habilitada vetora · Dispositivo Vivo"
+  "Trap vector \\u2014 VEC=EXC\\u2227EN enabled exception vectors \\u00b7 Living Device": "Trap vector — VEC=EXC∧EN exception habilitada vetora · Dispositivo Vivo",
+  "Setup slack \\u2014 OK=DATA\\u2227CLK data before clock meets setup \\u00b7 Living Device": "Setup slack — OK=DATA∧CLK data antes do clock cumpre setup · Dispositivo Vivo",
+  "Hold after edge \\u2014 HOLD=DATA\\u2227CLK data after edge meets hold \\u00b7 Living Device": "Hold after edge — HOLD=DATA∧CLK data apos borda cumpre hold · Dispositivo Vivo",
+  "Clock skew budget \\u2014 BUDGET=SKEW\\u2227SLACK skew within slack \\u00b7 Living Device": "Clock skew budget — BUDGET=SKEW∧SLACK skew dentro do slack · Dispositivo Vivo",
+  "Metastability resolve \\u2014 RES=META\\u2227WAIT wait through meta resolves \\u00b7 Living Device": "Metastability resolve — RES=META∧WAIT espera resolve meta · Dispositivo Vivo",
+  "Two-flop sync lock \\u2014 LOCK=D\\u2227CLK synced data locks domain \\u00b7 Living Device": "Two-flop sync lock — LOCK=D∧CLK data sincronizada trava dominio · Dispositivo Vivo",
+  "Async assert catch \\u2014 CATCH=ASYNC\\u2227EN enabled async caught \\u00b7 Living Device": "Async assert catch — CATCH=ASYNC∧EN async habilitado e capturado · Dispositivo Vivo",
+  "Rising edge pulse \\u2014 PULSE=D\\u2227PREV rise makes one-cycle pulse \\u00b7 Living Device": "Rising edge pulse — PULSE=D∧PREV subida gera pulso de um ciclo · Dispositivo Vivo",
+  "Level latch open \\u2014 Q=D\\u2227G open gate passes D \\u00b7 Living Device": "Level latch open — Q=D∧G gate aberta passa D · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

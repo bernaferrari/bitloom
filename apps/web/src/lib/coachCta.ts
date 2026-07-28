@@ -1321,6 +1321,14 @@ const EN: Record<string, string> = {
   "sf.sw4": "Build store word fire · Living Device",
   "sf.csr3": "Build CSR read enable · Living Device",
   "sf.trap3": "Build trap vector take · Living Device",
+  "sf.setup3": "Build setup slack ok · Living Device",
+  "sf.hold3": "Build hold after edge · Living Device",
+  "sf.skew3": "Build clock skew budget · Living Device",
+  "sf.meta3": "Build metastability resolve · Living Device",
+  "sf.sync3": "Build two-flop sync lock · Living Device",
+  "sf.async3": "Build async assert catch · Living Device",
+  "sf.edge3": "Build rising edge pulse · Living Device",
+  "sf.latch3": "Build level latch open · Living Device",
 
 };
 
@@ -2644,6 +2652,14 @@ const PT: Record<string, string> = {
   "sf.sw4": "Monte disparo de store word · Dispositivo Vivo",
   "sf.csr3": "Monte enable de leitura CSR · Dispositivo Vivo",
   "sf.trap3": "Monte take de vetor de trap · Dispositivo Vivo",
+  "sf.setup3": "Monte setup slack ok · Dispositivo Vivo",
+  "sf.hold3": "Monte hold apos borda · Dispositivo Vivo",
+  "sf.skew3": "Monte budget de skew de clock · Dispositivo Vivo",
+  "sf.meta3": "Monte resolve de metaestabilidade · Dispositivo Vivo",
+  "sf.sync3": "Monte lock de sync two-flop · Dispositivo Vivo",
+  "sf.async3": "Monte captura de assert async · Dispositivo Vivo",
+  "sf.edge3": "Monte pulso de borda de subida · Dispositivo Vivo",
+  "sf.latch3": "Monte latch de nivel aberto · Dispositivo Vivo",
 
 };
 
@@ -3984,6 +4000,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.sw4": "Store word fire",
   "sf.csr3": "CSR read enable",
   "sf.trap3": "Trap vector take",
+  "sf.setup3": "Setup slack ok",
+  "sf.hold3": "Hold after edge",
+  "sf.skew3": "Clock skew budget",
+  "sf.meta3": "Metastability resolve",
+  "sf.sync3": "Two-flop sync lock",
+  "sf.async3": "Async assert catch",
+  "sf.edge3": "Rising edge pulse",
+  "sf.latch3": "Level latch open",
 
 };
 
@@ -5307,6 +5331,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.sw4": "Disparo de store word",
   "sf.csr3": "Enable de leitura CSR",
   "sf.trap3": "Take de vetor de trap",
+  "sf.setup3": "Setup slack ok",
+  "sf.hold3": "Hold apos borda",
+  "sf.skew3": "Budget de skew de clock",
+  "sf.meta3": "Resolve de metaestabilidade",
+  "sf.sync3": "Lock de sync two-flop",
+  "sf.async3": "Captura de assert async",
+  "sf.edge3": "Pulso de borda de subida",
+  "sf.latch3": "Latch de nivel aberto",
 
 };
 

@@ -13294,5 +13294,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.setup3") {
+    return {
+      title: "Setup slack ok",
+      missionId,
+      goal: "OK = DATA \u2227 CLK",
+      place: "Setup slack ok \u00b7 Living Device",
+      truth: "Time still binds · Living Device",
+      blurb: "Law: Setup OK \u2014 data with clock edge meets setup on Living Device.",
+    };
+  }
+  if (missionId === "sf.hold3") {
+    return {
+      title: "Hold after edge",
+      missionId,
+      goal: "HOLD = DATA \u2227 CLK",
+      place: "Hold after edge \u00b7 Living Device",
+      truth: "Time still binds · Living Device",
+      blurb: "Law: Hold OK \u2014 data after edge meets hold on Living Device.",
+    };
+  }
+  if (missionId === "sf.skew3") {
+    return {
+      title: "Clock skew budget",
+      missionId,
+      goal: "BUDGET = SKEW \u2227 SLACK",
+      place: "Clock skew budget \u00b7 Living Device",
+      truth: "Time still binds · Living Device",
+      blurb: "Law: Skew budget \u2014 skew with slack stays in budget on Living Device.",
+    };
+  }
+  if (missionId === "sf.meta3") {
+    return {
+      title: "Metastability resolve",
+      missionId,
+      goal: "RES = META \u2227 WAIT",
+      place: "Metastability resolve \u00b7 Living Device",
+      truth: "Time still binds · Living Device",
+      blurb: "Law: Meta resolve \u2014 wait through metastability resolves on Living Device.",
+    };
+  }
+  if (missionId === "sf.sync3") {
+    return {
+      title: "Two-flop sync lock",
+      missionId,
+      goal: "LOCK = D \u2227 CLK",
+      place: "Two-flop sync lock \u00b7 Living Device",
+      truth: "Time still binds · Living Device",
+      blurb: "Law: Sync lock \u2014 data on local clock locks domain on Living Device.",
+    };
+  }
+  if (missionId === "sf.async3") {
+    return {
+      title: "Async assert catch",
+      missionId,
+      goal: "CATCH = ASYNC \u2227 EN",
+      place: "Async assert catch \u00b7 Living Device",
+      truth: "Time still binds · Living Device",
+      blurb: "Law: Async catch \u2014 enabled async assert is caught on Living Device.",
+    };
+  }
+  if (missionId === "sf.edge3") {
+    return {
+      title: "Rising edge pulse",
+      missionId,
+      goal: "PULSE = D \u2227 PREV",
+      place: "Rising edge pulse \u00b7 Living Device",
+      truth: "Time still binds · Living Device",
+      blurb: "Law: Rise pulse \u2014 D with PREV low pattern pulses on Living Device.",
+    };
+  }
+  if (missionId === "sf.latch3") {
+    return {
+      title: "Level latch open",
+      missionId,
+      goal: "Q = D \u2227 G",
+      place: "Level latch open \u00b7 Living Device",
+      truth: "Time still binds · Living Device",
+      blurb: "Law: Latch open \u2014 gate high passes D to Q on Living Device.",
+    };
+  }
+
   return null;
 }

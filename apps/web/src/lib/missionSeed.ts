@@ -1166,6 +1166,14 @@ const KNOWN = [
   "sw4",
   "csr3",
   "trap3",
+  "setup3",
+  "hold3",
+  "skew3",
+  "meta3",
+  "sync3",
+  "async3",
+  "edge3",
+  "latch3",
 
 ] as const;
 

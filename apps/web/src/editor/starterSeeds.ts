@@ -5265,6 +5265,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+  if (kind === "setup3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DATA" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Setup slack \u2014 OK=DATA\u2227CLK data before clock meets setup \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "hold3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DATA" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Hold after edge \u2014 HOLD=DATA\u2227CLK data after edge meets hold \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "skew3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SKEW" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SLACK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BUDGET" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Clock skew budget \u2014 BUDGET=SKEW\u2227SLACK skew within slack \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "meta3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "META" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WAIT" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RES" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Metastability resolve \u2014 RES=META\u2227WAIT wait through meta resolves \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "sync3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "D" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "LOCK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Two-flop sync lock \u2014 LOCK=D\u2227CLK synced data locks domain \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "async3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ASYNC" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CATCH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Async assert catch \u2014 CATCH=ASYNC\u2227EN enabled async caught \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "edge3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "D" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PREV" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PULSE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Rising edge pulse \u2014 PULSE=D\u2227PREV rise makes one-cycle pulse \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "latch3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "D" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "G" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Q" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Level latch open \u2014 Q=D\u2227G open gate passes D \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
   if (kind === "sync-rel") {
     placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ASYNC" });
     placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "CLK" });

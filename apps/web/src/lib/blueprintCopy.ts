@@ -759,7 +759,16 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.pc3": {"prompt": "PC: o que branch ainda redireciona, por que jal ainda faz link, e como trap ainda vetora no Dispositivo Vivo?", "hint": "NPC = PC AND EN · Dispositivo Vivo."},
+  
+  "sf.setup3": {"prompt": "Setup: o que data tarde ainda falha, por que path ainda atrasa, e como multicycle ainda relaxa no Dispositivo Vivo?", "hint": "OK = DATA AND CLK · Dispositivo Vivo."},
+  "sf.hold3": {"prompt": "Hold: o que data cedo ainda race, por que buffer ainda preenche, e como skew ainda come no Dispositivo Vivo?", "hint": "HOLD = DATA AND CLK · Dispositivo Vivo."},
+  "sf.skew3": {"prompt": "Skew: o que tree ainda balanceia, por que hold ainda aperta, e como useful ainda rouba no Dispositivo Vivo?", "hint": "BUDGET = SKEW AND SLACK · Dispositivo Vivo."},
+  "sf.meta3": {"prompt": "Meta: o que MTBF ainda sobe, por que two-ff ainda ajuda, e como pulse ainda estica no Dispositivo Vivo?", "hint": "RES = META AND WAIT · Dispositivo Vivo."},
+  "sf.sync3": {"prompt": "Sync: o que gray ainda codifica, por que pulse ainda precisa stretch, e como reset ainda sincroniza no Dispositivo Vivo?", "hint": "LOCK = D AND CLK · Dispositivo Vivo."},
+  "sf.async3": {"prompt": "Async: o que deassert ainda sincroniza, por que glitch ainda filtra, e como level ainda segura no Dispositivo Vivo?", "hint": "CATCH = ASYNC AND EN · Dispositivo Vivo."},
+  "sf.edge3": {"prompt": "Edge: o que fall ainda dualiza, por que stretch ainda alarga, e como debounce ainda filtra no Dispositivo Vivo?", "hint": "PULSE = D AND PREV · Dispositivo Vivo."},
+  "sf.latch3": {"prompt": "Latch: o que close ainda segura, por que edge ainda preferido, e como loop ainda arrisca no Dispositivo Vivo?", "hint": "Q = D AND G · Dispositivo Vivo."},
+"sf.pc3": {"prompt": "PC: o que branch ainda redireciona, por que jal ainda faz link, e como trap ainda vetora no Dispositivo Vivo?", "hint": "NPC = PC AND EN · Dispositivo Vivo."},
   "sf.imm3": {"prompt": "Imm: o que U-type ainda desloca, por que B ainda empacota, e como decode ainda escolhe no Dispositivo Vivo?", "hint": "IMM = SEL AND RAW · Dispositivo Vivo."},
   "sf.alu4": {"prompt": "ALU: o que funct ainda decodifica, por que flags ainda setam, e como bypass ainda alimenta no Dispositivo Vivo?", "hint": "Y = OP AND EN · Dispositivo Vivo."},
   "sf.beq3": {"prompt": "BEQ: o que bne ainda inverte, por que delay ainda conta, e como predict ainda chuta no Dispositivo Vivo?", "hint": "TAKE = EQ AND EN · Dispositivo Vivo."},

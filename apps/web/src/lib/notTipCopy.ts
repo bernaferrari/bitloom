@@ -2650,7 +2650,71 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.pc3": {
+  
+  "sf.setup3": {
+    title: "Setup slack ok",
+    goal: "OK = DATA \u2227 CLK",
+    place: "Setup slack ok · Dispositivo Vivo",
+    truth: "Tempo ainda amarra · Dispositivo Vivo",
+    blurb: "Lei: Setup OK — data with clock edge meets setup on Dispositivo Vivo.",
+  },
+
+  "sf.hold3": {
+    title: "Hold apos borda",
+    goal: "HOLD = DATA \u2227 CLK",
+    place: "Hold apos borda · Dispositivo Vivo",
+    truth: "Tempo ainda amarra · Dispositivo Vivo",
+    blurb: "Lei: Hold OK — data after edge meets hold on Dispositivo Vivo.",
+  },
+
+  "sf.skew3": {
+    title: "Budget de skew de clock",
+    goal: "BUDGET = SKEW \u2227 SLACK",
+    place: "Budget de skew de clock · Dispositivo Vivo",
+    truth: "Tempo ainda amarra · Dispositivo Vivo",
+    blurb: "Lei: Skew budget — skew with slack stays in budget on Dispositivo Vivo.",
+  },
+
+  "sf.meta3": {
+    title: "Resolve de metaestabilidade",
+    goal: "RES = META \u2227 WAIT",
+    place: "Resolve de metaestabilidade · Dispositivo Vivo",
+    truth: "Tempo ainda amarra · Dispositivo Vivo",
+    blurb: "Lei: Meta resolve — wait through metastability resolves on Dispositivo Vivo.",
+  },
+
+  "sf.sync3": {
+    title: "Lock de sync two-flop",
+    goal: "LOCK = D \u2227 CLK",
+    place: "Lock de sync two-flop · Dispositivo Vivo",
+    truth: "Tempo ainda amarra · Dispositivo Vivo",
+    blurb: "Lei: Sync lock — data on local clock locks domain on Dispositivo Vivo.",
+  },
+
+  "sf.async3": {
+    title: "Captura de assert async",
+    goal: "CATCH = ASYNC \u2227 EN",
+    place: "Captura de assert async · Dispositivo Vivo",
+    truth: "Tempo ainda amarra · Dispositivo Vivo",
+    blurb: "Lei: Async catch — enabled async assert is caught on Dispositivo Vivo.",
+  },
+
+  "sf.edge3": {
+    title: "Pulso de borda de subida",
+    goal: "PULSE = D \u2227 PREV",
+    place: "Pulso de borda de subida · Dispositivo Vivo",
+    truth: "Tempo ainda amarra · Dispositivo Vivo",
+    blurb: "Lei: Rise pulse — D with PREV low pattern pulses on Dispositivo Vivo.",
+  },
+
+  "sf.latch3": {
+    title: "Latch de nivel aberto",
+    goal: "Q = D \u2227 G",
+    place: "Latch de nivel aberto · Dispositivo Vivo",
+    truth: "Tempo ainda amarra · Dispositivo Vivo",
+    blurb: "Lei: Latch open — gate high passes D to Q on Dispositivo Vivo.",
+  },
+"sf.pc3": {
     title: "PC mais quatro",
     goal: "NPC = PC \u2227 EN",
     place: "PC mais quatro · Dispositivo Vivo",
