@@ -13537,5 +13537,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.token4") {
+    return {
+      title: "Token grant pass",
+      missionId,
+      goal: "PASS = TOKEN \u2227 REQ",
+      place: "Token grant pass \u00b7 Living Device",
+      truth: "Link still flows · Living Device",
+      blurb: "Law: Token pass \u2014 token with request grants pass on Living Device.",
+    };
+  }
+  if (missionId === "sf.route4") {
+    return {
+      title: "Route match hit",
+      missionId,
+      goal: "HIT = DST \u2227 MATCH",
+      place: "Route match hit \u00b7 Living Device",
+      truth: "Link still flows · Living Device",
+      blurb: "Law: Route hit \u2014 dest match hits route on Living Device.",
+    };
+  }
+  if (missionId === "sf.hop4") {
+    return {
+      title: "Hop count advance",
+      missionId,
+      goal: "ADV = HOP \u2227 EN",
+      place: "Hop count advance \u00b7 Living Device",
+      truth: "Link still flows · Living Device",
+      blurb: "Law: Hop advance \u2014 enabled hop advances count on Living Device.",
+    };
+  }
+  if (missionId === "sf.turn4") {
+    return {
+      title: "Turn model allow",
+      missionId,
+      goal: "ALLOW = TURN \u2227 LEGAL",
+      place: "Turn model allow \u00b7 Living Device",
+      truth: "Link still flows · Living Device",
+      blurb: "Law: Turn allow \u2014 legal turn is allowed on Living Device.",
+    };
+  }
+  if (missionId === "sf.nack4") {
+    return {
+      title: "NACK retry fire",
+      missionId,
+      goal: "RETRY = NACK \u2227 EN",
+      place: "NACK retry fire \u00b7 Living Device",
+      truth: "Link still flows · Living Device",
+      blurb: "Law: NACK retry \u2014 enabled NACK retries on Living Device.",
+    };
+  }
+  if (missionId === "sf.ack4") {
+    return {
+      title: "ACK complete beat",
+      missionId,
+      goal: "DONE = ACK \u2227 LAST",
+      place: "ACK complete beat \u00b7 Living Device",
+      truth: "Link still flows · Living Device",
+      blurb: "Law: ACK done \u2014 ACK with last completes on Living Device.",
+    };
+  }
+  if (missionId === "sf.skid5") {
+    return {
+      title: "Skid buffer stall",
+      missionId,
+      goal: "STALL = FULL \u2227 IN_V",
+      place: "Skid buffer stall \u00b7 Living Device",
+      truth: "Link still flows · Living Device",
+      blurb: "Law: Skid stall \u2014 full with valid stalls input on Living Device.",
+    };
+  }
+  if (missionId === "sf.flit5") {
+    return {
+      title: "End-of-packet flit",
+      missionId,
+      goal: "EOP = TAIL \u2227 VALID",
+      place: "End-of-packet flit \u00b7 Living Device",
+      truth: "Link still flows · Living Device",
+      blurb: "Law: EOP \u2014 valid tail ends packet on Living Device.",
+    };
+  }
+
   return null;
 }

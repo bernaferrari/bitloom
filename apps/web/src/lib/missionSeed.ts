@@ -1190,6 +1190,14 @@ const KNOWN = [
   "inv5",
   "wb5",
   "fill4",
+  "token4",
+  "route4",
+  "hop4",
+  "turn4",
+  "nack4",
+  "ack4",
+  "skid5",
+  "flit5",
 
 ] as const;
 

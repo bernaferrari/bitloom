@@ -1160,6 +1160,7 @@ try {
     "apps/web/src/lib/livingSeqSetupHoldSkewMetaContract.test.ts",
     "apps/web/src/lib/livingAbsNoiseGlitchTriOdContract.test.ts",
     "apps/web/src/lib/livingMemTagWayLruMesi2Contract.test.ts",
+    "apps/web/src/lib/livingIcTokenRouteHopTurnContract.test.ts",
     "apps/web/src/lib/microarchPathDepthContract.test.ts",
     "apps/web/src/lib/oooPathStoreFaqContract.test.ts",
     "apps/web/src/lib/ilpSimdAtomicPathFaqContract.test.ts",

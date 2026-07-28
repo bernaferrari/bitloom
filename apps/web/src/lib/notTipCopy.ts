@@ -2653,7 +2653,71 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.tag4": {
+  
+  "sf.token4": {
+    title: "Pass de grant por token",
+    goal: "PASS = TOKEN \u2227 REQ",
+    place: "Pass de grant por token · Dispositivo Vivo",
+    truth: "Link ainda flui · Dispositivo Vivo",
+    blurb: "Lei: Token pass — token with request grants pass on Dispositivo Vivo.",
+  },
+
+  "sf.route4": {
+    title: "Hit de match de rota",
+    goal: "HIT = DST \u2227 MATCH",
+    place: "Hit de match de rota · Dispositivo Vivo",
+    truth: "Link ainda flui · Dispositivo Vivo",
+    blurb: "Lei: Route hit — dest match hits route on Dispositivo Vivo.",
+  },
+
+  "sf.hop4": {
+    title: "Avanco de contagem de hop",
+    goal: "ADV = HOP \u2227 EN",
+    place: "Avanco de contagem de hop · Dispositivo Vivo",
+    truth: "Link ainda flui · Dispositivo Vivo",
+    blurb: "Lei: Hop advance — enabled hop advances count on Dispositivo Vivo.",
+  },
+
+  "sf.turn4": {
+    title: "Allow de modelo de curva",
+    goal: "ALLOW = TURN \u2227 LEGAL",
+    place: "Allow de modelo de curva · Dispositivo Vivo",
+    truth: "Link ainda flui · Dispositivo Vivo",
+    blurb: "Lei: Turn allow — legal turn is allowed on Dispositivo Vivo.",
+  },
+
+  "sf.nack4": {
+    title: "Disparo de retry NACK",
+    goal: "RETRY = NACK \u2227 EN",
+    place: "Disparo de retry NACK · Dispositivo Vivo",
+    truth: "Link ainda flui · Dispositivo Vivo",
+    blurb: "Lei: NACK retry — enabled NACK retries on Dispositivo Vivo.",
+  },
+
+  "sf.ack4": {
+    title: "Complete de beat por ACK",
+    goal: "DONE = ACK \u2227 LAST",
+    place: "Complete de beat por ACK · Dispositivo Vivo",
+    truth: "Link ainda flui · Dispositivo Vivo",
+    blurb: "Lei: ACK done — ACK with last completes on Dispositivo Vivo.",
+  },
+
+  "sf.skid5": {
+    title: "Stall de buffer skid",
+    goal: "STALL = FULL \u2227 IN_V",
+    place: "Stall de buffer skid · Dispositivo Vivo",
+    truth: "Link ainda flui · Dispositivo Vivo",
+    blurb: "Lei: Skid stall — full with valid stalls input on Dispositivo Vivo.",
+  },
+
+  "sf.flit5": {
+    title: "Flit de fim de pacote",
+    goal: "EOP = TAIL \u2227 VALID",
+    place: "Flit de fim de pacote · Dispositivo Vivo",
+    truth: "Link ainda flui · Dispositivo Vivo",
+    blurb: "Lei: EOP — valid tail ends packet on Dispositivo Vivo.",
+  },
+"sf.tag4": {
     title: "Match tag-indice",
     goal: "MATCH = TAG \u2227 IDX",
     place: "Match tag-indice · Dispositivo Vivo",

@@ -13148,6 +13148,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+  if (kind === "token4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TOKEN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "REQ" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PASS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Token grant pass \u2014 PASS=TOKEN\u2227REQ token with request passes \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "route4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DST" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MATCH" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HIT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Route match hit \u2014 HIT=DST\u2227MATCH destination match hits \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "hop4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HOP" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ADV" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Hop count advance \u2014 ADV=HOP\u2227EN enabled hop advances \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "turn4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TURN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LEGAL" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "ALLOW" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Turn model allow \u2014 ALLOW=TURN\u2227LEGAL legal turn allowed \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "nack4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "NACK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "RETRY" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("NACK retry fire \u2014 RETRY=NACK\u2227EN enabled NACK retries \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ack4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "ACK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "LAST" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DONE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("ACK complete beat \u2014 DONE=ACK\u2227LAST ACK on last completes \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "skid5") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FULL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IN_V" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "STALL" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Skid buffer stall \u2014 STALL=FULL\u2227IN_V full with valid stalls \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "flit5") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "TAIL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "VALID" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "EOP" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("End-of-packet flit \u2014 EOP=TAIL\u2227VALID valid tail ends packet \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
 
 
   if (kind === "div3") {

@@ -1345,6 +1345,14 @@ const EN: Record<string, string> = {
   "sf.inv5": "Build snoop invalidate · Living Device",
   "sf.wb5": "Build dirty writeback fire · Living Device",
   "sf.fill4": "Build miss fill request · Living Device",
+  "sf.token4": "Build token grant pass · Living Device",
+  "sf.route4": "Build route match hit · Living Device",
+  "sf.hop4": "Build hop count advance · Living Device",
+  "sf.turn4": "Build turn model allow · Living Device",
+  "sf.nack4": "Build NACK retry fire · Living Device",
+  "sf.ack4": "Build ACK complete beat · Living Device",
+  "sf.skid5": "Build skid buffer stall · Living Device",
+  "sf.flit5": "Build end-of-packet flit · Living Device",
 
 };
 
@@ -2692,6 +2700,14 @@ const PT: Record<string, string> = {
   "sf.inv5": "Monte invalidate de snoop · Dispositivo Vivo",
   "sf.wb5": "Monte disparo de writeback sujo · Dispositivo Vivo",
   "sf.fill4": "Monte pedido de fill em miss · Dispositivo Vivo",
+  "sf.token4": "Monte pass de grant por token · Dispositivo Vivo",
+  "sf.route4": "Monte hit de match de rota · Dispositivo Vivo",
+  "sf.hop4": "Monte avanco de contagem de hop · Dispositivo Vivo",
+  "sf.turn4": "Monte allow de modelo de curva · Dispositivo Vivo",
+  "sf.nack4": "Monte disparo de retry NACK · Dispositivo Vivo",
+  "sf.ack4": "Monte complete de beat por ACK · Dispositivo Vivo",
+  "sf.skid5": "Monte stall de buffer skid · Dispositivo Vivo",
+  "sf.flit5": "Monte flit de fim de pacote · Dispositivo Vivo",
 
 };
 
@@ -4056,6 +4072,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.inv5": "Snoop invalidate",
   "sf.wb5": "Dirty writeback fire",
   "sf.fill4": "Miss fill request",
+  "sf.token4": "Token grant pass",
+  "sf.route4": "Route match hit",
+  "sf.hop4": "Hop count advance",
+  "sf.turn4": "Turn model allow",
+  "sf.nack4": "NACK retry fire",
+  "sf.ack4": "ACK complete beat",
+  "sf.skid5": "Skid buffer stall",
+  "sf.flit5": "End-of-packet flit",
 
 };
 
@@ -5403,6 +5427,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.inv5": "Invalidate de snoop",
   "sf.wb5": "Disparo de writeback sujo",
   "sf.fill4": "Pedido de fill em miss",
+  "sf.token4": "Pass de grant por token",
+  "sf.route4": "Hit de match de rota",
+  "sf.hop4": "Avanco de contagem de hop",
+  "sf.turn4": "Allow de modelo de curva",
+  "sf.nack4": "Disparo de retry NACK",
+  "sf.ack4": "Complete de beat por ACK",
+  "sf.skid5": "Stall de buffer skid",
+  "sf.flit5": "Flit de fim de pacote",
 
 };
 

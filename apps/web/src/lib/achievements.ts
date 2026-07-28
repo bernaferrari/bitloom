@@ -2053,6 +2053,16 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.wb5":
     case "sf.fill4":
       return ["first_light", "both_agree"];
+
+    case "sf.token4":
+    case "sf.route4":
+    case "sf.hop4":
+    case "sf.turn4":
+    case "sf.nack4":
+    case "sf.ack4":
+    case "sf.skid5":
+    case "sf.flit5":
+      return ["first_light", "both_agree"];
 default:
       return [];
   }

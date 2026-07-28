@@ -1452,7 +1452,15 @@ const PT: Record<string, string> = {
   "Hysteresis band \\u2014 OUT=IN\\u2227BAND input past band switches \\u00b7 Living Device": "Hysteresis band — OUT=IN∧BAND input alem da banda comuta · Dispositivo Vivo",
   "Floating Z detect \\u2014 Z=FLOAT\\u2227SENSE floating sense detects Z \\u00b7 Living Device": "Floating Z detect — Z=FLOAT∧SENSE sense flutuante detecta Z · Dispositivo Vivo",
   "Majority vote \\u2014 MAJ=A\\u2227B two-of-three pair votes \\u00b7 Living Device": "Majority vote — MAJ=A∧B par dois-de-tres vota · Dispositivo Vivo",
-  "Schmitt clean \\u2014 CLEAN=SLOW\\u2227EN enabled slow edge cleans \\u00b7 Living Device": "Schmitt clean — CLEAN=SLOW∧EN borda lenta habilitada limpa · Dispositivo Vivo"
+  "Schmitt clean \\u2014 CLEAN=SLOW\\u2227EN enabled slow edge cleans \\u00b7 Living Device": "Schmitt clean — CLEAN=SLOW∧EN borda lenta habilitada limpa · Dispositivo Vivo",
+  "Token grant pass \\u2014 PASS=TOKEN\\u2227REQ token with request passes \\u00b7 Living Device": "Token grant pass — PASS=TOKEN∧REQ token com request passa · Dispositivo Vivo",
+  "Route match hit \\u2014 HIT=DST\\u2227MATCH destination match hits \\u00b7 Living Device": "Route match hit — HIT=DST∧MATCH destino casado da hit · Dispositivo Vivo",
+  "Hop count advance \\u2014 ADV=HOP\\u2227EN enabled hop advances \\u00b7 Living Device": "Hop count advance — ADV=HOP∧EN hop habilitado avanca · Dispositivo Vivo",
+  "Turn model allow \\u2014 ALLOW=TURN\\u2227LEGAL legal turn allowed \\u00b7 Living Device": "Turn model allow — ALLOW=TURN∧LEGAL curva legal permitida · Dispositivo Vivo",
+  "NACK retry fire \\u2014 RETRY=NACK\\u2227EN enabled NACK retries \\u00b7 Living Device": "NACK retry fire — RETRY=NACK∧EN NACK habilitado retenta · Dispositivo Vivo",
+  "ACK complete beat \\u2014 DONE=ACK\\u2227LAST ACK on last completes \\u00b7 Living Device": "ACK complete beat — DONE=ACK∧LAST ACK no last completa · Dispositivo Vivo",
+  "Skid buffer stall \\u2014 STALL=FULL\\u2227IN_V full with valid stalls \\u00b7 Living Device": "Skid buffer stall — STALL=FULL∧IN_V cheio com valid trava · Dispositivo Vivo",
+  "End-of-packet flit \\u2014 EOP=TAIL\\u2227VALID valid tail ends packet \\u00b7 Living Device": "End-of-packet flit — EOP=TAIL∧VALID tail valido termina pacote · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {
