@@ -763,7 +763,16 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.token4": {"prompt": "Token: o que empty ainda espera, por que ring ainda circula, e como prioridade ainda rouba no Dispositivo Vivo?", "hint": "PASS = TOKEN AND REQ · Dispositivo Vivo."},
+  
+  "sf.nmos2": {"prompt": "nMOS: o que source ainda aterra, por que high ainda fraco, e como stack ainda em serie no Dispositivo Vivo?", "hint": "PD = G AND EN · Dispositivo Vivo."},
+  "sf.pmos2": {"prompt": "pMOS: o que source ainda no rail, por que low ainda fraco, e como paralelo ainda faz OR no Dispositivo Vivo?", "hint": "PU = G AND EN · Dispositivo Vivo."},
+  "sf.pass2": {"prompt": "Pass: o que TG ainda restaura, por que bootstrap ainda ajuda, e como leakage ainda rouba no Dispositivo Vivo?", "hint": "Y = EN AND D · Dispositivo Vivo."},
+  "sf.ratio2": {"prompt": "Ratioed: o que sizing ainda define VOL, por que static ainda queima, e como CMOS ainda complementa no Dispositivo Vivo?", "hint": "OK = PD AND PU · Dispositivo Vivo."},
+  "sf.aoi2": {"prompt": "AOI: o que invert ainda termina, por que serie ainda faz AND, e como cell ainda empacota no Dispositivo Vivo?", "hint": "Y = AND AND OR · Dispositivo Vivo."},
+  "sf.oai2": {"prompt": "OAI: o que invert ainda termina, por que paralelo ainda faz OR, e como dual ainda espelha AOI no Dispositivo Vivo?", "hint": "Y = OR AND AND · Dispositivo Vivo."},
+  "sf.tg2": {"prompt": "TG: o que complemento ainda precisa, por que mux ainda prefere, e como body ainda amarra no Dispositivo Vivo?", "hint": "Y = EN AND D · Dispositivo Vivo."},
+  "sf.keeper2": {"prompt": "Keeper: o que release ainda retém, por que ratio ainda dimensiona, e como contencao ainda perde no Dispositivo Vivo?", "hint": "HOLD = DRV AND WEAK · Dispositivo Vivo."},
+"sf.token4": {"prompt": "Token: o que empty ainda espera, por que ring ainda circula, e como prioridade ainda rouba no Dispositivo Vivo?", "hint": "PASS = TOKEN AND REQ · Dispositivo Vivo."},
   "sf.route4": {"prompt": "Route: o que miss ainda dropa, por que adaptive ainda desvia, e como VC ainda isola no Dispositivo Vivo?", "hint": "HIT = DST AND MATCH · Dispositivo Vivo."},
   "sf.hop4": {"prompt": "Hop: o que TTL ainda morre, por que diametro ainda limita, e como atalho ainda ajuda no Dispositivo Vivo?", "hint": "ADV = HOP AND EN · Dispositivo Vivo."},
   "sf.turn4": {"prompt": "Turn: o que ilegal ainda bloqueia, por que escape ainda libera, e como adaptive ainda curva no Dispositivo Vivo?", "hint": "ALLOW = TURN AND LEGAL · Dispositivo Vivo."},

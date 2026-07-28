@@ -2654,7 +2654,71 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.token4": {
+  
+  "sf.nmos2": {
+    title: "nMOS pull-down ligado",
+    goal: "PD = G \u2227 EN",
+    place: "nMOS pull-down ligado · Dispositivo Vivo",
+    truth: "Silicio ainda comuta · Dispositivo Vivo",
+    blurb: "Lei: nMOS on — gate with enable pulls down on Dispositivo Vivo.",
+  },
+
+  "sf.pmos2": {
+    title: "pMOS pull-up ligado",
+    goal: "PU = G \u2227 EN",
+    place: "pMOS pull-up ligado · Dispositivo Vivo",
+    truth: "Silicio ainda comuta · Dispositivo Vivo",
+    blurb: "Lei: pMOS on — active gate with enable pulls up on Dispositivo Vivo.",
+  },
+
+  "sf.pass2": {
+    title: "Enable de pass transistor",
+    goal: "Y = EN \u2227 D",
+    place: "Enable de pass transistor · Dispositivo Vivo",
+    truth: "Silicio ainda comuta · Dispositivo Vivo",
+    blurb: "Lei: Pass enable — enable with data conducts on Dispositivo Vivo.",
+  },
+
+  "sf.ratio2": {
+    title: "Vitoria de luta ratioed",
+    goal: "OK = PD \u2227 PU",
+    place: "Vitoria de luta ratioed · Dispositivo Vivo",
+    truth: "Silicio ainda comuta · Dispositivo Vivo",
+    blurb: "Lei: Ratioed win — PD with PU load reaches valid low on Dispositivo Vivo.",
+  },
+
+  "sf.aoi2": {
+    title: "Enable de AOI complexo",
+    goal: "Y = AND \u2227 OR",
+    place: "Enable de AOI complexo · Dispositivo Vivo",
+    truth: "Silicio ainda comuta · Dispositivo Vivo",
+    blurb: "Lei: AOI enable — AND with OR path densifies on Dispositivo Vivo.",
+  },
+
+  "sf.oai2": {
+    title: "Enable de OAI complexo",
+    goal: "Y = OR \u2227 AND",
+    place: "Enable de OAI complexo · Dispositivo Vivo",
+    truth: "Silicio ainda comuta · Dispositivo Vivo",
+    blurb: "Lei: OAI enable — OR with AND path densifies on Dispositivo Vivo.",
+  },
+
+  "sf.tg2": {
+    title: "Pass de transmission gate",
+    goal: "Y = EN \u2227 D",
+    place: "Pass de transmission gate · Dispositivo Vivo",
+    truth: "Silicio ainda comuta · Dispositivo Vivo",
+    blurb: "Lei: TG pass — enable with data passes full levels on Dispositivo Vivo.",
+  },
+
+  "sf.keeper2": {
+    title: "Hold de keeper fraco",
+    goal: "HOLD = DRV \u2227 WEAK",
+    place: "Hold de keeper fraco · Dispositivo Vivo",
+    truth: "Silicio ainda comuta · Dispositivo Vivo",
+    blurb: "Lei: Keeper hold — drive with weak retain holds node on Dispositivo Vivo.",
+  },
+"sf.token4": {
     title: "Pass de grant por token",
     goal: "PASS = TOKEN \u2227 REQ",
     place: "Pass de grant por token · Dispositivo Vivo",

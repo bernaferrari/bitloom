@@ -6350,6 +6350,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+  if (kind === "nmos2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "G" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("nMOS pull-down on \u2014 PD=G\u2227EN gate with enable pulls down \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pmos2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "G" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "PU" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("pMOS pull-up on \u2014 PU=G\u2227EN active gate with enable pulls up \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "pass2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "D" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Pass transistor enable \u2014 Y=EN\u2227D enabled pass conducts \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "ratio2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PD" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PU" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OK" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Ratioed fight win \u2014 OK=PD\u2227PU pull-down beats weak pull-up \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "aoi2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "AND" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "OR" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("AOI complex enable \u2014 Y=AND\u2227OR complex CMOS density \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "oai2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "OR" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "AND" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("OAI complex enable \u2014 Y=OR\u2227AND complex CMOS density \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tg2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "D" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Y" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Transmission gate pass \u2014 Y=EN\u2227D enabled TG passes full levels \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "keeper2") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "DRV" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "WEAK" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "HOLD" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Weak keeper hold \u2014 HOLD=DRV\u2227WEAK strong drive with weak retain \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
 
   if (kind === "cskew") {
     placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "LAUNCH" });

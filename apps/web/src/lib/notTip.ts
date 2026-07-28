@@ -13618,5 +13618,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.nmos2") {
+    return {
+      title: "nMOS pull-down on",
+      missionId,
+      goal: "PD = G \u2227 EN",
+      place: "nMOS pull-down on \u00b7 Living Device",
+      truth: "Silicon still switches · Living Device",
+      blurb: "Law: nMOS on \u2014 gate with enable pulls down on Living Device.",
+    };
+  }
+  if (missionId === "sf.pmos2") {
+    return {
+      title: "pMOS pull-up on",
+      missionId,
+      goal: "PU = G \u2227 EN",
+      place: "pMOS pull-up on \u00b7 Living Device",
+      truth: "Silicon still switches · Living Device",
+      blurb: "Law: pMOS on \u2014 active gate with enable pulls up on Living Device.",
+    };
+  }
+  if (missionId === "sf.pass2") {
+    return {
+      title: "Pass transistor enable",
+      missionId,
+      goal: "Y = EN \u2227 D",
+      place: "Pass transistor enable \u00b7 Living Device",
+      truth: "Silicon still switches · Living Device",
+      blurb: "Law: Pass enable \u2014 enable with data conducts on Living Device.",
+    };
+  }
+  if (missionId === "sf.ratio2") {
+    return {
+      title: "Ratioed fight win",
+      missionId,
+      goal: "OK = PD \u2227 PU",
+      place: "Ratioed fight win \u00b7 Living Device",
+      truth: "Silicon still switches · Living Device",
+      blurb: "Law: Ratioed win \u2014 PD with PU load reaches valid low on Living Device.",
+    };
+  }
+  if (missionId === "sf.aoi2") {
+    return {
+      title: "AOI complex enable",
+      missionId,
+      goal: "Y = AND \u2227 OR",
+      place: "AOI complex enable \u00b7 Living Device",
+      truth: "Silicon still switches · Living Device",
+      blurb: "Law: AOI enable \u2014 AND with OR path densifies on Living Device.",
+    };
+  }
+  if (missionId === "sf.oai2") {
+    return {
+      title: "OAI complex enable",
+      missionId,
+      goal: "Y = OR \u2227 AND",
+      place: "OAI complex enable \u00b7 Living Device",
+      truth: "Silicon still switches · Living Device",
+      blurb: "Law: OAI enable \u2014 OR with AND path densifies on Living Device.",
+    };
+  }
+  if (missionId === "sf.tg2") {
+    return {
+      title: "Transmission gate pass",
+      missionId,
+      goal: "Y = EN \u2227 D",
+      place: "Transmission gate pass \u00b7 Living Device",
+      truth: "Silicon still switches · Living Device",
+      blurb: "Law: TG pass \u2014 enable with data passes full levels on Living Device.",
+    };
+  }
+  if (missionId === "sf.keeper2") {
+    return {
+      title: "Weak keeper hold",
+      missionId,
+      goal: "HOLD = DRV \u2227 WEAK",
+      place: "Weak keeper hold \u00b7 Living Device",
+      truth: "Silicon still switches · Living Device",
+      blurb: "Law: Keeper hold \u2014 drive with weak retain holds node on Living Device.",
+    };
+  }
+
   return null;
 }

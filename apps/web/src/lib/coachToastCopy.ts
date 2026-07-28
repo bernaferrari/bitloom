@@ -1460,7 +1460,15 @@ const PT: Record<string, string> = {
   "NACK retry fire \\u2014 RETRY=NACK\\u2227EN enabled NACK retries \\u00b7 Living Device": "NACK retry fire — RETRY=NACK∧EN NACK habilitado retenta · Dispositivo Vivo",
   "ACK complete beat \\u2014 DONE=ACK\\u2227LAST ACK on last completes \\u00b7 Living Device": "ACK complete beat — DONE=ACK∧LAST ACK no last completa · Dispositivo Vivo",
   "Skid buffer stall \\u2014 STALL=FULL\\u2227IN_V full with valid stalls \\u00b7 Living Device": "Skid buffer stall — STALL=FULL∧IN_V cheio com valid trava · Dispositivo Vivo",
-  "End-of-packet flit \\u2014 EOP=TAIL\\u2227VALID valid tail ends packet \\u00b7 Living Device": "End-of-packet flit — EOP=TAIL∧VALID tail valido termina pacote · Dispositivo Vivo"
+  "End-of-packet flit \\u2014 EOP=TAIL\\u2227VALID valid tail ends packet \\u00b7 Living Device": "End-of-packet flit — EOP=TAIL∧VALID tail valido termina pacote · Dispositivo Vivo",
+  "nMOS pull-down on \\u2014 PD=G\\u2227EN gate with enable pulls down \\u00b7 Living Device": "nMOS pull-down on — PD=G∧EN gate com enable puxa baixo · Dispositivo Vivo",
+  "pMOS pull-up on \\u2014 PU=G\\u2227EN active gate with enable pulls up \\u00b7 Living Device": "pMOS pull-up on — PU=G∧EN gate ativo com enable puxa alto · Dispositivo Vivo",
+  "Pass transistor enable \\u2014 Y=EN\\u2227D enabled pass conducts \\u00b7 Living Device": "Pass transistor enable — Y=EN∧D pass habilitado conduz · Dispositivo Vivo",
+  "Ratioed fight win \\u2014 OK=PD\\u2227PU pull-down beats weak pull-up \\u00b7 Living Device": "Ratioed fight win — OK=PD∧PU pull-down vence pull-up fraco · Dispositivo Vivo",
+  "AOI complex enable \\u2014 Y=AND\\u2227OR complex CMOS density \\u00b7 Living Device": "AOI complex enable — Y=AND∧OR densidade CMOS complexa · Dispositivo Vivo",
+  "OAI complex enable \\u2014 Y=OR\\u2227AND complex CMOS density \\u00b7 Living Device": "OAI complex enable — Y=OR∧AND densidade CMOS complexa · Dispositivo Vivo",
+  "Transmission gate pass \\u2014 Y=EN\\u2227D enabled TG passes full levels \\u00b7 Living Device": "Transmission gate pass — Y=EN∧D TG habilitado passa niveis cheios · Dispositivo Vivo",
+  "Weak keeper hold \\u2014 HOLD=DRV\\u2227WEAK strong drive with weak retain \\u00b7 Living Device": "Weak keeper hold — HOLD=DRV∧WEAK drive forte com retain fraco · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

@@ -1198,6 +1198,14 @@ const KNOWN = [
   "ack4",
   "skid5",
   "flit5",
+  "nmos2",
+  "pmos2",
+  "pass2",
+  "ratio2",
+  "aoi2",
+  "oai2",
+  "tg2",
+  "keeper2",
 
 ] as const;
 

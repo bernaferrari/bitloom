@@ -1353,6 +1353,14 @@ const EN: Record<string, string> = {
   "sf.ack4": "Build ACK complete beat · Living Device",
   "sf.skid5": "Build skid buffer stall · Living Device",
   "sf.flit5": "Build end-of-packet flit · Living Device",
+  "sf.nmos2": "Build nMOS pull-down on · Living Device",
+  "sf.pmos2": "Build pMOS pull-up on · Living Device",
+  "sf.pass2": "Build pass transistor enable · Living Device",
+  "sf.ratio2": "Build ratioed fight win · Living Device",
+  "sf.aoi2": "Build AOI complex enable · Living Device",
+  "sf.oai2": "Build OAI complex enable · Living Device",
+  "sf.tg2": "Build transmission gate pass · Living Device",
+  "sf.keeper2": "Build weak keeper hold · Living Device",
 
 };
 
@@ -2708,6 +2716,14 @@ const PT: Record<string, string> = {
   "sf.ack4": "Monte complete de beat por ACK · Dispositivo Vivo",
   "sf.skid5": "Monte stall de buffer skid · Dispositivo Vivo",
   "sf.flit5": "Monte flit de fim de pacote · Dispositivo Vivo",
+  "sf.nmos2": "Monte nMOS pull-down ligado · Dispositivo Vivo",
+  "sf.pmos2": "Monte pMOS pull-up ligado · Dispositivo Vivo",
+  "sf.pass2": "Monte enable de pass transistor · Dispositivo Vivo",
+  "sf.ratio2": "Monte vitoria de luta ratioed · Dispositivo Vivo",
+  "sf.aoi2": "Monte enable de AOI complexo · Dispositivo Vivo",
+  "sf.oai2": "Monte enable de OAI complexo · Dispositivo Vivo",
+  "sf.tg2": "Monte pass de transmission gate · Dispositivo Vivo",
+  "sf.keeper2": "Monte hold de keeper fraco · Dispositivo Vivo",
 
 };
 
@@ -4080,6 +4096,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.ack4": "ACK complete beat",
   "sf.skid5": "Skid buffer stall",
   "sf.flit5": "End-of-packet flit",
+  "sf.nmos2": "nMOS pull-down on",
+  "sf.pmos2": "pMOS pull-up on",
+  "sf.pass2": "Pass transistor enable",
+  "sf.ratio2": "Ratioed fight win",
+  "sf.aoi2": "AOI complex enable",
+  "sf.oai2": "OAI complex enable",
+  "sf.tg2": "Transmission gate pass",
+  "sf.keeper2": "Weak keeper hold",
 
 };
 
@@ -5435,6 +5459,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.ack4": "Complete de beat por ACK",
   "sf.skid5": "Stall de buffer skid",
   "sf.flit5": "Flit de fim de pacote",
+  "sf.nmos2": "nMOS pull-down ligado",
+  "sf.pmos2": "pMOS pull-up ligado",
+  "sf.pass2": "Enable de pass transistor",
+  "sf.ratio2": "Vitoria de luta ratioed",
+  "sf.aoi2": "Enable de AOI complexo",
+  "sf.oai2": "Enable de OAI complexo",
+  "sf.tg2": "Pass de transmission gate",
+  "sf.keeper2": "Hold de keeper fraco",
 
 };
 
