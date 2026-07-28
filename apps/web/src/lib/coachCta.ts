@@ -1337,6 +1337,14 @@ const EN: Record<string, string> = {
   "sf.zdet3": "Build floating Z detect · Living Device",
   "sf.maj4": "Build majority vote · Living Device",
   "sf.schmitt3": "Build Schmitt clean · Living Device",
+  "sf.tag4": "Build tag-index match · Living Device",
+  "sf.way5": "Build valid way hit · Living Device",
+  "sf.set4": "Build enabled set select · Living Device",
+  "sf.lru4": "Build LRU victim pick · Living Device",
+  "sf.mesi5": "Build MESI shared probe · Living Device",
+  "sf.inv5": "Build snoop invalidate · Living Device",
+  "sf.wb5": "Build dirty writeback fire · Living Device",
+  "sf.fill4": "Build miss fill request · Living Device",
 
 };
 
@@ -2676,6 +2684,14 @@ const PT: Record<string, string> = {
   "sf.zdet3": "Monte detect de Z flutuante · Dispositivo Vivo",
   "sf.maj4": "Monte voto de maioria · Dispositivo Vivo",
   "sf.schmitt3": "Monte limpeza Schmitt · Dispositivo Vivo",
+  "sf.tag4": "Monte match tag-indice · Dispositivo Vivo",
+  "sf.way5": "Monte hit de way valido · Dispositivo Vivo",
+  "sf.set4": "Monte select de set habilitado · Dispositivo Vivo",
+  "sf.lru4": "Monte escolha de vitima LRU · Dispositivo Vivo",
+  "sf.mesi5": "Monte probe MESI shared · Dispositivo Vivo",
+  "sf.inv5": "Monte invalidate de snoop · Dispositivo Vivo",
+  "sf.wb5": "Monte disparo de writeback sujo · Dispositivo Vivo",
+  "sf.fill4": "Monte pedido de fill em miss · Dispositivo Vivo",
 
 };
 
@@ -4032,6 +4048,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.zdet3": "Floating Z detect",
   "sf.maj4": "Majority vote",
   "sf.schmitt3": "Schmitt clean",
+  "sf.tag4": "Tag-index match",
+  "sf.way5": "Valid way hit",
+  "sf.set4": "Enabled set select",
+  "sf.lru4": "LRU victim pick",
+  "sf.mesi5": "MESI shared probe",
+  "sf.inv5": "Snoop invalidate",
+  "sf.wb5": "Dirty writeback fire",
+  "sf.fill4": "Miss fill request",
 
 };
 
@@ -5371,6 +5395,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.zdet3": "Detect de Z flutuante",
   "sf.maj4": "Voto de maioria",
   "sf.schmitt3": "Limpeza Schmitt",
+  "sf.tag4": "Match tag-indice",
+  "sf.way5": "Hit de way valido",
+  "sf.set4": "Select de set habilitado",
+  "sf.lru4": "Escolha de vitima LRU",
+  "sf.mesi5": "Probe MESI shared",
+  "sf.inv5": "Invalidate de snoop",
+  "sf.wb5": "Disparo de writeback sujo",
+  "sf.fill4": "Pedido de fill em miss",
 
 };
 

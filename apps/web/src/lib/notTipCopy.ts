@@ -2652,7 +2652,71 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.noise3": {
+  
+  "sf.tag4": {
+    title: "Match tag-indice",
+    goal: "MATCH = TAG \u2227 IDX",
+    place: "Match tag-indice · Dispositivo Vivo",
+    truth: "Hierarquia ainda aprofunda · Dispositivo Vivo",
+    blurb: "Lei: Tag match — tag with index matches line on Dispositivo Vivo.",
+  },
+
+  "sf.way5": {
+    title: "Hit de way valido",
+    goal: "HIT = WAY \u2227 V",
+    place: "Hit de way valido · Dispositivo Vivo",
+    truth: "Hierarquia ainda aprofunda · Dispositivo Vivo",
+    blurb: "Lei: Way hit — valid way select hits on Dispositivo Vivo.",
+  },
+
+  "sf.set4": {
+    title: "Select de set habilitado",
+    goal: "SEL = IDX \u2227 EN",
+    place: "Select de set habilitado · Dispositivo Vivo",
+    truth: "Hierarquia ainda aprofunda · Dispositivo Vivo",
+    blurb: "Lei: Set select — enabled index selects set on Dispositivo Vivo.",
+  },
+
+  "sf.lru4": {
+    title: "Escolha de vitima LRU",
+    goal: "PICK = LRU \u2227 NEED",
+    place: "Escolha de vitima LRU · Dispositivo Vivo",
+    truth: "Hierarquia ainda aprofunda · Dispositivo Vivo",
+    blurb: "Lei: LRU pick — need picks LRU victim on Dispositivo Vivo.",
+  },
+
+  "sf.mesi5": {
+    title: "Probe MESI shared",
+    goal: "S = PROBE \u2227 HIT",
+    place: "Probe MESI shared · Dispositivo Vivo",
+    truth: "Hierarquia ainda aprofunda · Dispositivo Vivo",
+    blurb: "Lei: MESI shared — probe hit enters S on Dispositivo Vivo.",
+  },
+
+  "sf.inv5": {
+    title: "Invalidate de snoop",
+    goal: "INV = SNOOP \u2227 HIT",
+    place: "Invalidate de snoop · Dispositivo Vivo",
+    truth: "Hierarquia ainda aprofunda · Dispositivo Vivo",
+    blurb: "Lei: Snoop inval — snoop hit invalidates on Dispositivo Vivo.",
+  },
+
+  "sf.wb5": {
+    title: "Disparo de writeback sujo",
+    goal: "WB = DIRTY \u2227 EVICT",
+    place: "Disparo de writeback sujo · Dispositivo Vivo",
+    truth: "Hierarquia ainda aprofunda · Dispositivo Vivo",
+    blurb: "Lei: Writeback fire — dirty evict writes back on Dispositivo Vivo.",
+  },
+
+  "sf.fill4": {
+    title: "Pedido de fill em miss",
+    goal: "REQ = MISS \u2227 EN",
+    place: "Pedido de fill em miss · Dispositivo Vivo",
+    truth: "Hierarquia ainda aprofunda · Dispositivo Vivo",
+    blurb: "Lei: Fill request — enabled miss requests fill on Dispositivo Vivo.",
+  },
+"sf.noise3": {
     title: "Noise margin seguro",
     goal: "SAFE = VIN \u2227 MARGIN",
     place: "Noise margin seguro · Dispositivo Vivo",

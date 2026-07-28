@@ -761,7 +761,16 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.noise3": {"prompt": "Noise: o que VIH ainda piso, por que VIL ainda teto, e como fanout ainda erode no Dispositivo Vivo?", "hint": "SAFE = VIN AND MARGIN · Dispositivo Vivo."},
+  
+  "sf.tag4": {"prompt": "Tag: o que index ainda seleciona set, por que valid ainda faz gate, e como alias ainda colide no Dispositivo Vivo?", "hint": "MATCH = TAG AND IDX · Dispositivo Vivo."},
+  "sf.way5": {"prompt": "Way: o que OR ainda une ways, por que LRU ainda atualiza, e como conflito ainda erra no Dispositivo Vivo?", "hint": "HIT = WAY AND V · Dispositivo Vivo."},
+  "sf.set4": {"prompt": "Set: o que decoder ainda onehot, por que bank ainda divide, e como conflito ainda compartilha no Dispositivo Vivo?", "hint": "SEL = IDX AND EN · Dispositivo Vivo."},
+  "sf.lru4": {"prompt": "LRU: o que touch ainda envelhece, por que tree ainda aproxima, e como lock ainda protege no Dispositivo Vivo?", "hint": "PICK = LRU AND NEED · Dispositivo Vivo."},
+  "sf.mesi5": {"prompt": "Shared: o que getS ainda preenche, por que write ainda faz upgrade, e como silent ainda cai no Dispositivo Vivo?", "hint": "S = PROBE AND HIT · Dispositivo Vivo."},
+  "sf.inv5": {"prompt": "Inval: o que M ainda faz writeback, por que E ainda cai, e como directory ainda ack no Dispositivo Vivo?", "hint": "INV = SNOOP AND HIT · Dispositivo Vivo."},
+  "sf.wb5": {"prompt": "WB: o que buffer ainda drena, por que clean ainda pula, e como MSHR ainda rastreia no Dispositivo Vivo?", "hint": "WB = DIRTY AND EVICT · Dispositivo Vivo."},
+  "sf.fill4": {"prompt": "Fill: o que MSHR ainda aloca, por que critical-word ainda primeiro, e como prefetch ainda sugere no Dispositivo Vivo?", "hint": "REQ = MISS AND EN · Dispositivo Vivo."},
+"sf.noise3": {"prompt": "Noise: o que VIH ainda piso, por que VIL ainda teto, e como fanout ainda erode no Dispositivo Vivo?", "hint": "SAFE = VIN AND MARGIN · Dispositivo Vivo."},
   "sf.glitch4": {"prompt": "Glitch: o que cover ainda mata, por que consensus ainda segura, e como delay ainda molda no Dispositivo Vivo?", "hint": "GLITCH = HAZ AND TRANS · Dispositivo Vivo."},
   "sf.tri3": {"prompt": "Tri: o que Z ainda flutua, por que contencao ainda luta, e como pull ainda defaulta no Dispositivo Vivo?", "hint": "BUS = EN AND D · Dispositivo Vivo."},
   "sf.od3": {"prompt": "OD: o que low ainda ganha, por que rise ainda lento, e como multi-drop ainda compartilha no Dispositivo Vivo?", "hint": "WIRE = PULL AND IDLE · Dispositivo Vivo."},
