@@ -1174,6 +1174,14 @@ const KNOWN = [
   "async3",
   "edge3",
   "latch3",
+  "noise3",
+  "glitch4",
+  "tri3",
+  "od3",
+  "hyst3",
+  "zdet3",
+  "maj4",
+  "schmitt3",
 
 ] as const;
 

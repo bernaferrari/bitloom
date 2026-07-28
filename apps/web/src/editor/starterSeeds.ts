@@ -12373,6 +12373,103 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     return;
   }
 
+  if (kind === "noise3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VIN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "MARGIN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "SAFE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Noise margin safe \u2014 SAFE=VIN\u2227MARGIN input inside margin stays safe \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "glitch4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "HAZ" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "TRANS" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "GLITCH" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Static hazard glitch \u2014 GLITCH=HAZ\u2227TRANS hazard during transition glitches \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "tri3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "EN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "D" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BUS" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Tri-state drive \u2014 BUS=EN\u2227D enabled data drives bus \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "od3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "PULL" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "IDLE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "WIRE" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Open-drain wire \u2014 WIRE=PULL\u2227IDLE pull-up with idle floats high \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "hyst3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "IN" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "BAND" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "OUT" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Hysteresis band \u2014 OUT=IN\u2227BAND input past band switches \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "zdet3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "FLOAT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "SENSE" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "Z" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Floating Z detect \u2014 Z=FLOAT\u2227SENSE floating sense detects Z \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "maj4") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "A" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "B" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MAJ" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Majority vote \u2014 MAJ=A\u2227B two-of-three pair votes \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+  if (kind === "schmitt3") {
+    placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SLOW" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "EN" });
+    placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "CLEAN" });
+    setSeededEmpty(true);
+    setStatus(coachToastCopy("Schmitt clean \u2014 CLEAN=SLOW\u2227EN enabled slow edge cleans \u00b7 Living Device", configuredLocale()));
+    host.armPlaceType?.("C-AND");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
+
+
 
   if (kind === "beat3") {
     placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "VALID" });

@@ -2651,7 +2651,71 @@ const PT: Record<string, TipFields> = {
   
   
   
-  "sf.setup3": {
+  
+  "sf.noise3": {
+    title: "Noise margin seguro",
+    goal: "SAFE = VIN \u2227 MARGIN",
+    place: "Noise margin seguro · Dispositivo Vivo",
+    truth: "Niveis ainda seguram · Dispositivo Vivo",
+    blurb: "Lei: Noise safe — input with margin stays valid on Dispositivo Vivo.",
+  },
+
+  "sf.glitch4": {
+    title: "Glitch de hazard estatico",
+    goal: "GLITCH = HAZ \u2227 TRANS",
+    place: "Glitch de hazard estatico · Dispositivo Vivo",
+    truth: "Niveis ainda seguram · Dispositivo Vivo",
+    blurb: "Lei: Hazard glitch — hazard with transition glitches on Dispositivo Vivo.",
+  },
+
+  "sf.tri3": {
+    title: "Drive tri-state",
+    goal: "BUS = EN \u2227 D",
+    place: "Drive tri-state · Dispositivo Vivo",
+    truth: "Niveis ainda seguram · Dispositivo Vivo",
+    blurb: "Lei: Tri-state drive — enable with data drives bus on Dispositivo Vivo.",
+  },
+
+  "sf.od3": {
+    title: "Fio open-drain",
+    goal: "WIRE = PULL \u2227 IDLE",
+    place: "Fio open-drain · Dispositivo Vivo",
+    truth: "Niveis ainda seguram · Dispositivo Vivo",
+    blurb: "Lei: Open-drain — pull-up with idle floats high on Dispositivo Vivo.",
+  },
+
+  "sf.hyst3": {
+    title: "Banda de histerese",
+    goal: "OUT = IN \u2227 BAND",
+    place: "Banda de histerese · Dispositivo Vivo",
+    truth: "Niveis ainda seguram · Dispositivo Vivo",
+    blurb: "Lei: Hysteresis — input with band switches cleanly on Dispositivo Vivo.",
+  },
+
+  "sf.zdet3": {
+    title: "Detect de Z flutuante",
+    goal: "Z = FLOAT \u2227 SENSE",
+    place: "Detect de Z flutuante · Dispositivo Vivo",
+    truth: "Niveis ainda seguram · Dispositivo Vivo",
+    blurb: "Lei: Z detect — floating sense detects Z on Dispositivo Vivo.",
+  },
+
+  "sf.maj4": {
+    title: "Voto de maioria",
+    goal: "MAJ = A \u2227 B",
+    place: "Voto de maioria · Dispositivo Vivo",
+    truth: "Niveis ainda seguram · Dispositivo Vivo",
+    blurb: "Lei: Majority — agreeing pair votes majority on Dispositivo Vivo.",
+  },
+
+  "sf.schmitt3": {
+    title: "Limpeza Schmitt",
+    goal: "CLEAN = SLOW \u2227 EN",
+    place: "Limpeza Schmitt · Dispositivo Vivo",
+    truth: "Niveis ainda seguram · Dispositivo Vivo",
+    blurb: "Lei: Schmitt clean — enabled slow edge cleans on Dispositivo Vivo.",
+  },
+"sf.setup3": {
     title: "Setup slack ok",
     goal: "OK = DATA \u2227 CLK",
     place: "Setup slack ok · Dispositivo Vivo",

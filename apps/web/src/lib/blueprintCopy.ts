@@ -760,7 +760,16 @@ const PT: Record<string, BlueprintCopy> = {
   
   
   
-  "sf.setup3": {"prompt": "Setup: o que data tarde ainda falha, por que path ainda atrasa, e como multicycle ainda relaxa no Dispositivo Vivo?", "hint": "OK = DATA AND CLK · Dispositivo Vivo."},
+  
+  "sf.noise3": {"prompt": "Noise: o que VIH ainda piso, por que VIL ainda teto, e como fanout ainda erode no Dispositivo Vivo?", "hint": "SAFE = VIN AND MARGIN · Dispositivo Vivo."},
+  "sf.glitch4": {"prompt": "Glitch: o que cover ainda mata, por que consensus ainda segura, e como delay ainda molda no Dispositivo Vivo?", "hint": "GLITCH = HAZ AND TRANS · Dispositivo Vivo."},
+  "sf.tri3": {"prompt": "Tri: o que Z ainda flutua, por que contencao ainda luta, e como pull ainda defaulta no Dispositivo Vivo?", "hint": "BUS = EN AND D · Dispositivo Vivo."},
+  "sf.od3": {"prompt": "OD: o que low ainda ganha, por que rise ainda lento, e como multi-drop ainda compartilha no Dispositivo Vivo?", "hint": "WIRE = PULL AND IDLE · Dispositivo Vivo."},
+  "sf.hyst3": {"prompt": "Hyst: o que ruido ainda ignora, por que limiares ainda separam, e como bordas lentas ainda limpam no Dispositivo Vivo?", "hint": "OUT = IN AND BAND · Dispositivo Vivo."},
+  "sf.zdet3": {"prompt": "Z: o que undriven ainda arrisca, por que pull ainda define, e como X ainda envenena no Dispositivo Vivo?", "hint": "Z = FLOAT AND SENSE · Dispositivo Vivo."},
+  "sf.maj4": {"prompt": "Maj: o que terceiro ainda desempata, por que TMR ainda mascara, e como glitch ainda filtra no Dispositivo Vivo?", "hint": "MAJ = A AND B · Dispositivo Vivo."},
+  "sf.schmitt3": {"prompt": "Schmitt: o que banda ainda separa, por que bounce ainda morre, e como RC ainda desacelera no Dispositivo Vivo?", "hint": "CLEAN = SLOW AND EN · Dispositivo Vivo."},
+"sf.setup3": {"prompt": "Setup: o que data tarde ainda falha, por que path ainda atrasa, e como multicycle ainda relaxa no Dispositivo Vivo?", "hint": "OK = DATA AND CLK · Dispositivo Vivo."},
   "sf.hold3": {"prompt": "Hold: o que data cedo ainda race, por que buffer ainda preenche, e como skew ainda come no Dispositivo Vivo?", "hint": "HOLD = DATA AND CLK · Dispositivo Vivo."},
   "sf.skew3": {"prompt": "Skew: o que tree ainda balanceia, por que hold ainda aperta, e como useful ainda rouba no Dispositivo Vivo?", "hint": "BUDGET = SKEW AND SLACK · Dispositivo Vivo."},
   "sf.meta3": {"prompt": "Meta: o que MTBF ainda sobe, por que two-ff ainda ajuda, e como pulse ainda estica no Dispositivo Vivo?", "hint": "RES = META AND WAIT · Dispositivo Vivo."},

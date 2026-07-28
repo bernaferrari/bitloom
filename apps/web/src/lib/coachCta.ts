@@ -1329,6 +1329,14 @@ const EN: Record<string, string> = {
   "sf.async3": "Build async assert catch · Living Device",
   "sf.edge3": "Build rising edge pulse · Living Device",
   "sf.latch3": "Build level latch open · Living Device",
+  "sf.noise3": "Build noise margin safe · Living Device",
+  "sf.glitch4": "Build static hazard glitch · Living Device",
+  "sf.tri3": "Build tri-state drive · Living Device",
+  "sf.od3": "Build open-drain wire · Living Device",
+  "sf.hyst3": "Build hysteresis band · Living Device",
+  "sf.zdet3": "Build floating Z detect · Living Device",
+  "sf.maj4": "Build majority vote · Living Device",
+  "sf.schmitt3": "Build Schmitt clean · Living Device",
 
 };
 
@@ -2660,6 +2668,14 @@ const PT: Record<string, string> = {
   "sf.async3": "Monte captura de assert async · Dispositivo Vivo",
   "sf.edge3": "Monte pulso de borda de subida · Dispositivo Vivo",
   "sf.latch3": "Monte latch de nivel aberto · Dispositivo Vivo",
+  "sf.noise3": "Monte noise margin seguro · Dispositivo Vivo",
+  "sf.glitch4": "Monte glitch de hazard estatico · Dispositivo Vivo",
+  "sf.tri3": "Monte drive tri-state · Dispositivo Vivo",
+  "sf.od3": "Monte fio open-drain · Dispositivo Vivo",
+  "sf.hyst3": "Monte banda de histerese · Dispositivo Vivo",
+  "sf.zdet3": "Monte detect de Z flutuante · Dispositivo Vivo",
+  "sf.maj4": "Monte voto de maioria · Dispositivo Vivo",
+  "sf.schmitt3": "Monte limpeza Schmitt · Dispositivo Vivo",
 
 };
 
@@ -4008,6 +4024,14 @@ const TITLE_EN: Record<string, string> = {
   "sf.async3": "Async assert catch",
   "sf.edge3": "Rising edge pulse",
   "sf.latch3": "Level latch open",
+  "sf.noise3": "Noise margin safe",
+  "sf.glitch4": "Static hazard glitch",
+  "sf.tri3": "Tri-state drive",
+  "sf.od3": "Open-drain wire",
+  "sf.hyst3": "Hysteresis band",
+  "sf.zdet3": "Floating Z detect",
+  "sf.maj4": "Majority vote",
+  "sf.schmitt3": "Schmitt clean",
 
 };
 
@@ -5339,6 +5363,14 @@ const TITLE_PT: Record<string, string> = {
   "sf.async3": "Captura de assert async",
   "sf.edge3": "Pulso de borda de subida",
   "sf.latch3": "Latch de nivel aberto",
+  "sf.noise3": "Noise margin seguro",
+  "sf.glitch4": "Glitch de hazard estatico",
+  "sf.tri3": "Drive tri-state",
+  "sf.od3": "Fio open-drain",
+  "sf.hyst3": "Banda de histerese",
+  "sf.zdet3": "Detect de Z flutuante",
+  "sf.maj4": "Voto de maioria",
+  "sf.schmitt3": "Limpeza Schmitt",
 
 };
 

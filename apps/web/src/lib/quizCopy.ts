@@ -4157,6 +4157,14 @@ const PT: Record<string, string> = {
   "path.hold2": "Hold no Dispositivo Vivo: D∧CLK. Nomeie data segura atraves do edge de clock.",
 
   "path.noise2": "Noise margin no Dispositivo Vivo: VIN∧MARGIN. Nomeie input dentro da margin ficando safe.",
+  "path.noise3": "Noise margin SAFE=VIN∧MARGIN no Dispositivo Vivo — nomeie quando o input permanece valido.",
+  "path.glitch4": "Hazard glitch GLITCH=HAZ∧TRANS no Dispositivo Vivo — nomeie hazard estatico na transicao.",
+  "path.tri3": "Tri-state BUS=EN∧D no Dispositivo Vivo — nomeie quando enable dirige o bus.",
+  "path.od3": "Open-drain WIRE=PULL∧IDLE no Dispositivo Vivo — nomeie pull-up idle flutuando alto.",
+  "path.hyst3": "Histerese OUT=IN∧BAND no Dispositivo Vivo — nomeie comutacao limpa por banda.",
+  "path.zdet3": "Detect Z Z=FLOAT∧SENSE no Dispositivo Vivo — nomeie sense flutuante undriven.",
+  "path.maj4": "Maioria MAJ=A∧B no Dispositivo Vivo — nomeie par concordante dois-de-tres.",
+  "path.schmitt3": "Schmitt CLEAN=SLOW∧EN no Dispositivo Vivo — nomeie limpeza de borda lenta.",
 
   "path.cla3": "CLA no Dispositivo Vivo: G∨P. Nomeie generate ou propagate armando carry.",
   "path.rot2": "Rotate no Dispositivo Vivo: IN∧SH. Nomeie input com shift rotacionando.",

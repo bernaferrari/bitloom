@@ -1444,7 +1444,15 @@ const PT: Record<string, string> = {
   "Two-flop sync lock \\u2014 LOCK=D\\u2227CLK synced data locks domain \\u00b7 Living Device": "Two-flop sync lock — LOCK=D∧CLK data sincronizada trava dominio · Dispositivo Vivo",
   "Async assert catch \\u2014 CATCH=ASYNC\\u2227EN enabled async caught \\u00b7 Living Device": "Async assert catch — CATCH=ASYNC∧EN async habilitado e capturado · Dispositivo Vivo",
   "Rising edge pulse \\u2014 PULSE=D\\u2227PREV rise makes one-cycle pulse \\u00b7 Living Device": "Rising edge pulse — PULSE=D∧PREV subida gera pulso de um ciclo · Dispositivo Vivo",
-  "Level latch open \\u2014 Q=D\\u2227G open gate passes D \\u00b7 Living Device": "Level latch open — Q=D∧G gate aberta passa D · Dispositivo Vivo"
+  "Level latch open \\u2014 Q=D\\u2227G open gate passes D \\u00b7 Living Device": "Level latch open — Q=D∧G gate aberta passa D · Dispositivo Vivo",
+  "Noise margin safe \\u2014 SAFE=VIN\\u2227MARGIN input inside margin stays safe \\u00b7 Living Device": "Noise margin safe — SAFE=VIN∧MARGIN input dentro da margem fica seguro · Dispositivo Vivo",
+  "Static hazard glitch \\u2014 GLITCH=HAZ\\u2227TRANS hazard during transition glitches \\u00b7 Living Device": "Static hazard glitch — GLITCH=HAZ∧TRANS hazard na transicao glitcha · Dispositivo Vivo",
+  "Tri-state drive \\u2014 BUS=EN\\u2227D enabled data drives bus \\u00b7 Living Device": "Tri-state drive — BUS=EN∧D data habilitada dirige o bus · Dispositivo Vivo",
+  "Open-drain wire \\u2014 WIRE=PULL\\u2227IDLE pull-up with idle floats high \\u00b7 Living Device": "Open-drain wire — WIRE=PULL∧IDLE pull-up com idle flutua alto · Dispositivo Vivo",
+  "Hysteresis band \\u2014 OUT=IN\\u2227BAND input past band switches \\u00b7 Living Device": "Hysteresis band — OUT=IN∧BAND input alem da banda comuta · Dispositivo Vivo",
+  "Floating Z detect \\u2014 Z=FLOAT\\u2227SENSE floating sense detects Z \\u00b7 Living Device": "Floating Z detect — Z=FLOAT∧SENSE sense flutuante detecta Z · Dispositivo Vivo",
+  "Majority vote \\u2014 MAJ=A\\u2227B two-of-three pair votes \\u00b7 Living Device": "Majority vote — MAJ=A∧B par dois-de-tres vota · Dispositivo Vivo",
+  "Schmitt clean \\u2014 CLEAN=SLOW\\u2227EN enabled slow edge cleans \\u00b7 Living Device": "Schmitt clean — CLEAN=SLOW∧EN borda lenta habilitada limpa · Dispositivo Vivo"
 };
 
 export function coachToastCopy(message: string | null | undefined, locale: LocaleId): string {

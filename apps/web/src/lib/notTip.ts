@@ -13375,5 +13375,86 @@ function notTipForMissionEn(
     };
   }
 
+  if (missionId === "sf.noise3") {
+    return {
+      title: "Noise margin safe",
+      missionId,
+      goal: "SAFE = VIN \u2227 MARGIN",
+      place: "Noise margin safe \u00b7 Living Device",
+      truth: "Levels still hold · Living Device",
+      blurb: "Law: Noise safe \u2014 input with margin stays valid on Living Device.",
+    };
+  }
+  if (missionId === "sf.glitch4") {
+    return {
+      title: "Static hazard glitch",
+      missionId,
+      goal: "GLITCH = HAZ \u2227 TRANS",
+      place: "Static hazard glitch \u00b7 Living Device",
+      truth: "Levels still hold · Living Device",
+      blurb: "Law: Hazard glitch \u2014 hazard with transition glitches on Living Device.",
+    };
+  }
+  if (missionId === "sf.tri3") {
+    return {
+      title: "Tri-state drive",
+      missionId,
+      goal: "BUS = EN \u2227 D",
+      place: "Tri-state drive \u00b7 Living Device",
+      truth: "Levels still hold · Living Device",
+      blurb: "Law: Tri-state drive \u2014 enable with data drives bus on Living Device.",
+    };
+  }
+  if (missionId === "sf.od3") {
+    return {
+      title: "Open-drain wire",
+      missionId,
+      goal: "WIRE = PULL \u2227 IDLE",
+      place: "Open-drain wire \u00b7 Living Device",
+      truth: "Levels still hold · Living Device",
+      blurb: "Law: Open-drain \u2014 pull-up with idle floats high on Living Device.",
+    };
+  }
+  if (missionId === "sf.hyst3") {
+    return {
+      title: "Hysteresis band",
+      missionId,
+      goal: "OUT = IN \u2227 BAND",
+      place: "Hysteresis band \u00b7 Living Device",
+      truth: "Levels still hold · Living Device",
+      blurb: "Law: Hysteresis \u2014 input with band switches cleanly on Living Device.",
+    };
+  }
+  if (missionId === "sf.zdet3") {
+    return {
+      title: "Floating Z detect",
+      missionId,
+      goal: "Z = FLOAT \u2227 SENSE",
+      place: "Floating Z detect \u00b7 Living Device",
+      truth: "Levels still hold · Living Device",
+      blurb: "Law: Z detect \u2014 floating sense detects Z on Living Device.",
+    };
+  }
+  if (missionId === "sf.maj4") {
+    return {
+      title: "Majority vote",
+      missionId,
+      goal: "MAJ = A \u2227 B",
+      place: "Majority vote \u00b7 Living Device",
+      truth: "Levels still hold · Living Device",
+      blurb: "Law: Majority \u2014 agreeing pair votes majority on Living Device.",
+    };
+  }
+  if (missionId === "sf.schmitt3") {
+    return {
+      title: "Schmitt clean",
+      missionId,
+      goal: "CLEAN = SLOW \u2227 EN",
+      place: "Schmitt clean \u00b7 Living Device",
+      truth: "Levels still hold · Living Device",
+      blurb: "Law: Schmitt clean \u2014 enabled slow edge cleans on Living Device.",
+    };
+  }
+
   return null;
 }
