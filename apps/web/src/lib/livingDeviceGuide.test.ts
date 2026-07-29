@@ -39,19 +39,37 @@ describe("livingDeviceGuide", () => {
     const starved = livingDeviceGuide({
       locale: "pt-BR",
       living: living({
-        profile: demandProfile(2),
-        emitters: baseEmitters.slice(0, 2),
+        profile: demandProfile(1),
+        emitters: baseEmitters.slice(0, 1),
         values,
         simRunning: true,
         cps: 10,
       }),
-      demandLevel: 2,
+      demandLevel: 1,
       simRunning: true,
       missionId: "sf.mux21",
       seen,
     });
     expect(starved?.kind).toBe("starved_fabric");
     seen.add(starved!.kind);
+
+    const chipStarve = livingDeviceGuide({
+      locale: "en",
+      living: living({
+        profile: demandProfile(3),
+        emitters: baseEmitters,
+        values,
+        simRunning: true,
+        cps: 60,
+        board: { emitters: 8, sealedChips: 0, moduleDefs: 0 },
+      }),
+      demandLevel: 3,
+      simRunning: true,
+      missionId: "sf.mux21",
+      seen,
+    });
+    expect(chipStarve?.kind).toBe("starved_chips");
+    seen.add(chipStarve!.kind);
 
     const flowing = livingDeviceGuide({
       locale: "en",

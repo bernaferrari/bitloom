@@ -9,6 +9,8 @@ export type LivingGuideKind =
   | "first_glow"
   | "raise_demand"
   | "starved_fabric"
+  | "starved_chips"
+  | "starved_depth"
   | "flowing_seal"
   | "stamp_inventory"
   | "idle_place";
@@ -38,6 +40,8 @@ const GUIDE_I18N: Record<LivingGuideKind, { goal: string; blurb: string }> = {
   first_glow: { goal: "living.coachFirstGlowGoal", blurb: "living.coachFirstGlowBlurb" },
   raise_demand: { goal: "living.demandRaise", blurb: "living.raiseDemandGuideBlurb" },
   starved_fabric: { goal: "living.coachStarvedGoal", blurb: "living.coachStarvedBlurb" },
+  starved_chips: { goal: "living.bottleneckChips", blurb: "living.coachStarvedBlurb" },
+  starved_depth: { goal: "living.bottleneckDepth", blurb: "living.coachStarvedBlurb" },
   flowing_seal: { goal: "living.coachFlowingGoal", blurb: "living.coachFlowingBlurb" },
   stamp_inventory: { goal: "living.stampGuideGoal", blurb: "living.stampGuideBlurb" },
   idle_place: { goal: "living.idleGuideGoal", blurb: "living.idleGuideBlurb" },
@@ -70,7 +74,7 @@ export function livingDeviceGuide(input: LivingGuideInput): LivingGuideTip | nul
     return { kind, ...c[kind] };
   };
 
-  // Priority: celebrate glow → seal when flowing → stamp inventory → starve → raise → idle
+  // Priority: celebrate glow → seal when flowing → stamp inventory → capacity starve → fabric starve → raise → idle
   if (living.litCount > 0 && demandLevel === 0 && !seen.has("first_glow")) {
     return take("first_glow");
   }
@@ -82,7 +86,16 @@ export function livingDeviceGuide(input: LivingGuideInput): LivingGuideTip | nul
     const stamp = take("stamp_inventory");
     if (stamp) return stamp;
   }
-  if (demandLevel >= 1 && !living.coverageMet) {
+  // Capacity teeth: Make Chip / depth before more lamps when that's the real bottleneck
+  if (demandLevel >= 2 && living.bottleneck === "chips" && !living.capacityOk) {
+    const tip = take("starved_chips");
+    if (tip) return tip;
+  }
+  if (demandLevel >= 3 && living.bottleneck === "depth" && !living.capacityOk) {
+    const tip = take("starved_depth");
+    if (tip) return tip;
+  }
+  if (demandLevel >= 1 && (!living.coverageMet || living.bottleneck === "emitters")) {
     return take("starved_fabric");
   }
   if (living.litCount > 0 && demandLevel === 0 && living.coverageMet) {

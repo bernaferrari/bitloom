@@ -905,6 +905,7 @@ export type MessageKey =
   | "mission.readiness"
   | "mission.distinctMastery"
   | "mission.distinctMasteryLine"
+  | "mission.distinctMasteryNext"
   | "mission.readinessSupport"
     | "cmos.push"
   | "cmos.minispec"
@@ -2625,6 +2626,7 @@ const en: Record<MessageKey, string> = {
   "mission.truthTable": "Law: truth table is the Living Device check contract. Truth table · Living Device check.",
   "mission.distinctMastery": "Distinct mastery · Living Device",
   "mission.distinctMasteryLine": "{done}/{total} unique mechanics cleared · not reskin electives",
+  "mission.distinctMasteryNext": "Next distinct · {id}",
   "mission.readiness": "Law: readiness is spine honesty, not a hard lock. Readiness · Living Device spine.",
   "mission.readinessSupport": "Law: readiness is spine honesty on Living Device. Support FAQ · readiness on Living Device.",
   "cmos.push": "Law: push opens CMOS depth under the block. Push toward CMOS · Living Device depth.",
@@ -4635,6 +4637,7 @@ const ptBR: Record<MessageKey, string> = {
   "cmos.minispec": "Lei: minispec é um subconjunto limitado nas lâmpadas. Subconjunto minispec · Dispositivo Vivo.",
   "mission.distinctMastery": "Maestria distinta · Dispositivo Vivo",
   "mission.distinctMasteryLine": "{done}/{total} mecânicas únicas concluídas · não eletivas reskin",
+  "mission.distinctMasteryNext": "Próxima distinta · {id}",
   "cmos.nmos": "Lei: nMOS é o caminho de pull-down para GND. nMOS pull-down · caminho GND do Dispositivo Vivo.",
   "path.certComplete": "Lei: cert completo libera caminhos mais profundos — motor de honestidade igual. Certificação completa · o Dispositivo Vivo liberou caminhos mais profundos.",
   "path.difficulty": "Lei: rígido trava Prever primeiro. Dificuldade do caminho · Dispositivo Vivo · rígido trava Prever primeiro.",

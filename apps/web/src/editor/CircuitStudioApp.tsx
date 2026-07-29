@@ -3769,7 +3769,7 @@ function toggleClock() {
       /* ignore */
     }
     if (desk?.isDesktop) {
-      setDesktopInfo((prev) => prev ?? { name: "circuit-studio-desktop", platform: "desktop" });
+      setDesktopInfo((prev) => prev ?? { name: "signal-foundry-desktop", platform: "desktop" });
     }
     const unmenu = desk?.onMenu((msg) => {
       if (msg.action === "open") void desktopOpenCircuit();

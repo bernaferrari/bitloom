@@ -29,7 +29,7 @@ import {
   unlockedCapsuleIds,
 } from "../lib/campaignPaths";
 import { currentStage, labBeatForCapsule } from "../lib/curriculumStages";
-import { distinctMasteryProgress } from "../lib/distinctLabs";
+import { distinctMasteryProgress, nextDistinctLab } from "../lib/distinctLabs";
 import {
   getPredictionLocked,
   getMissionCheck,
@@ -1047,6 +1047,13 @@ export function MissionPanel(props: {
                   .replace("{total}", String(prog.total));
               })()}
             </p>
+            <Show when={nextDistinctLab(props.completedIds ?? [], liveMission().id)}>
+              {(nid) => (
+                <p class="mt-1 text-[10px] text-sky-300/90" data-distinct-mastery-next>
+                  {t("mission.distinctMasteryNext", localeId()).replace("{id}", nid())}
+                </p>
+              )}
+            </Show>
             <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-black/40" aria-hidden="true">
               <div
                 class="h-full rounded-full bg-sky-500/80"
