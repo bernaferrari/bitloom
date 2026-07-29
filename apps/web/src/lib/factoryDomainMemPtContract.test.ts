@@ -15,6 +15,7 @@ describe("factory + domain.mem pt-BR", () => {
       reuse: 80,
       hierarchy: 80,
       clears: 80,
+      capacity: 0,
       label: "Foundry",
       blurb: "Modules ship between jobs. Spaghetti is a choice, not a fate.",
     };

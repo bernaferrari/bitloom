@@ -903,6 +903,8 @@ export type MessageKey =
     | "path.choose"
   | "mission.truthTable"
   | "mission.readiness"
+  | "mission.distinctMastery"
+  | "mission.distinctMasteryLine"
   | "mission.readinessSupport"
     | "cmos.push"
   | "cmos.minispec"
@@ -2621,6 +2623,8 @@ const en: Record<MessageKey, string> = {
   "chrome.activeFloor": "Law: active floor is hierarchy layer, not 3D Z. Active floor (spatial layer — Z reserved for 3D) · Living Device hierarchy.",
   "path.choose": "Law: path is depth, not a permanent wall. Choose your architecture path · Living Device stays.",
   "mission.truthTable": "Law: truth table is the Living Device check contract. Truth table · Living Device check.",
+  "mission.distinctMastery": "Distinct mastery · Living Device",
+  "mission.distinctMasteryLine": "{done}/{total} unique mechanics cleared · not reskin electives",
   "mission.readiness": "Law: readiness is spine honesty, not a hard lock. Readiness · Living Device spine.",
   "mission.readinessSupport": "Law: readiness is spine honesty on Living Device. Support FAQ · readiness on Living Device.",
   "cmos.push": "Law: push opens CMOS depth under the block. Push toward CMOS · Living Device depth.",
@@ -4629,8 +4633,8 @@ const ptBR: Record<MessageKey, string> = {
   "mission.readinessSupport": "Lei: prontidão é honestidade de eixo no Dispositivo Vivo. FAQ de Suporte · prontidão no Dispositivo Vivo.",
   "cmos.push": "Lei: empurrar abre profundidade CMOS sob o bloco. Empurre para CMOS · profundidade do Dispositivo Vivo.",
   "cmos.minispec": "Lei: minispec é um subconjunto limitado nas lâmpadas. Subconjunto minispec · Dispositivo Vivo.",
-  "cmos.stimulus": "Lei: dirija A, depois olhe Y e o caminho FET. Estímulo · dirija entrada A do Dispositivo Vivo.",
-  "cmos.pmos": "Lei: pMOS é o caminho de pull-up para VDD. pMOS pull-up · caminho VDD do Dispositivo Vivo.",
+  "mission.distinctMastery": "Maestria distinta · Dispositivo Vivo",
+  "mission.distinctMasteryLine": "{done}/{total} mecânicas únicas concluídas · não eletivas reskin",
   "cmos.nmos": "Lei: nMOS é o caminho de pull-down para GND. nMOS pull-down · caminho GND do Dispositivo Vivo.",
   "path.certComplete": "Lei: cert completo libera caminhos mais profundos — motor de honestidade igual. Certificação completa · o Dispositivo Vivo liberou caminhos mais profundos.",
   "path.difficulty": "Lei: rígido trava Prever primeiro. Dificuldade do caminho · Dispositivo Vivo · rígido trava Prever primeiro.",

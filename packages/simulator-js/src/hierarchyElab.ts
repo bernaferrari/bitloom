@@ -27,6 +27,7 @@ function defaultGateDelayPs(kind: GateKind): number {
     case "DECODER24":
     case "ADDER":
     case "ROM4":
+    case "RAM8":
       return 140;
     case "REGISTER":
     case "DFF":
@@ -425,6 +426,18 @@ export function netlistFromCircuit(
         { id: "y", dir: "out", ox: 56, oy: 22 },
       ],
     },
+    "C-RAM8": {
+      w: 72,
+      h: 56,
+      pins: [
+        { id: "a2", dir: "in", ox: 0, oy: 10 },
+        { id: "a1", dir: "in", ox: 0, oy: 20 },
+        { id: "a0", dir: "in", ox: 0, oy: 30 },
+        { id: "we", dir: "in", ox: 0, oy: 40 },
+        { id: "d", dir: "in", ox: 0, oy: 50 },
+        { id: "q", dir: "out", ox: 72, oy: 28 },
+      ],
+    },
   };
 
   for (const c of components) {
@@ -670,6 +683,15 @@ export function netlistFromCircuit(
         output: outNode,
         code: /^[01]{4}$/.test(code) ? code : "1010",
         delayPs: defaultGateDelayPs("ROM4"),
+      });
+    } else if (c.typeId === "C-RAM8") {
+      gates.push({
+        id: cid,
+        kind: "RAM8",
+        inputs: inNodes,
+        output: outNode,
+        code: "00000000",
+        delayPs: defaultGateDelayPs("RAM8"),
       });
     } else if (
       c.typeId === "C-DEMUX12" ||

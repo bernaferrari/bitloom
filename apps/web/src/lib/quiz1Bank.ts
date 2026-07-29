@@ -32537,13 +32537,28 @@ export function scoreQuizAnswer(
   answer: string,
 ): { ok: boolean; score: number; hits: string[] } {
   const text = answer.toLowerCase();
+  const tokens = text.split(/[^a-z0-9+¬⊕∧∨]+/i).filter(Boolean);
   const eligible = quizEligiblePhrases(item.keyPhrases);
   // Fall back to raw list only if the bank entry is entirely glue (should not ship).
   const pool = eligible.length > 0 ? eligible : item.keyPhrases;
-  const hits = pool.filter((p) => text.includes(p.toLowerCase()));
+  const hits = pool.filter((p) => {
+    const needle = p.toLowerCase().trim();
+    if (!needle) return false;
+    if (text.includes(needle)) return true;
+    // Stem match only for single-token phrases (avoid "a and b" matching token "a")
+    if (!/\s/.test(needle) && needle.length >= 5) {
+      const stem = needle.replace(/(ing|ed|es|s)$/i, "");
+      if (stem.length >= 4) {
+        return tokens.some((tok) => tok.length >= 4 && (tok.startsWith(stem) || stem.startsWith(tok)));
+      }
+    }
+    return false;
+  });
+  // Slightly stricter on short answers: need min phrases AND answer length floor
   const need = Math.min(item.minPhrases, pool.length);
+  const longEnough = text.replace(/\s+/g, " ").trim().length >= Math.max(12, need * 4);
   const score = pool.length ? hits.length / pool.length : 0;
-  return { ok: hits.length >= need, score, hits };
+  return { ok: hits.length >= need && longEnough, score, hits };
 }
 
 export type ExamResult = {

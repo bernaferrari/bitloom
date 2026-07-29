@@ -120,4 +120,25 @@ describe("M5 parts", () => {
     expect(eng.get("y0")).toBe("0");
     expect(eng.get("y1")).toBe("1");
   });
+
+  it("RAM8 writes and reads a cell", () => {
+    const nl = {
+      nodes: ["a2", "a1", "a0", "we", "d", "q"],
+      gates: [
+        { id: "i2", kind: "INPUT" as const, inputs: [] as string[], output: "a2", drive: "0" as const },
+        { id: "i1", kind: "INPUT" as const, inputs: [] as string[], output: "a1", drive: "0" as const },
+        { id: "i0", kind: "INPUT" as const, inputs: [] as string[], output: "a0", drive: "1" as const },
+        { id: "we", kind: "INPUT" as const, inputs: [] as string[], output: "we", drive: "1" as const },
+        { id: "d", kind: "INPUT" as const, inputs: [] as string[], output: "d", drive: "1" as const },
+        { id: "ram", kind: "RAM8" as const, inputs: ["a2", "a1", "a0", "we", "d"], output: "q", code: "00000000" },
+      ],
+    };
+    const eng = new JsEngine(nl);
+    eng.settle();
+    expect(eng.get("q")).toBe("1");
+    eng.setInput("we", "0");
+    eng.setInput("d", "0");
+    eng.settle();
+    expect(eng.get("q")).toBe("1");
+  });
 });

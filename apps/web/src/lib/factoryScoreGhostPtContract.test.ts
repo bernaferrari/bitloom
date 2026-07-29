@@ -9,6 +9,7 @@ const base: FactoryScore = {
   reuse: 1,
   hierarchy: 1,
   clears: 0,
+      capacity: 0,
   label: "Workbench",
   blurb: "Clear jobs. Make Chip what repeats. Beat your ghost.",
 };

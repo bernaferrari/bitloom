@@ -30,6 +30,21 @@ function noopClient(): SteamworksClient {
  */
 export function createSteamworksClient(): SteamworksClient {
   const appIdEnv = Number(process.env.STEAM_APP_ID || process.env.VITE_STEAM_APP_ID || 0);
+  const qaMock = process.env.STEAM_QA_MOCK === "1" || process.env.STEAM_QA_MOCK === "true";
+  // QA mock: pretend Steamworks is available without a native SDK (local unlocks only).
+  if (qaMock && Number.isFinite(appIdEnv) && appIdEnv > 0) {
+    const unlocked = new Set<string>();
+    return {
+      available: true,
+      init: (id: number) => id > 0,
+      unlock: async (apiName: string) => {
+        unlocked.add(apiName);
+        return true;
+      },
+      isUnlocked: async (apiName: string) => unlocked.has(apiName),
+      shutdown: () => unlocked.clear(),
+    };
+  }
   if (!Number.isFinite(appIdEnv) || appIdEnv <= 0) {
     return noopClient();
   }

@@ -30,6 +30,7 @@ describe("P0 catalog", () => {
       "C-ADDER",
       "C-ROM4",
       "C-PULL",
+      "C-RAM8",
     ]) {
       expect(getComponentDef(id), id).toBeTruthy();
     }

@@ -1872,7 +1872,7 @@ function playFailPulse() {
       ],
       sequential: ["C-REGISTER", "C-DFF", "C-TFF", "C-JKFF", "C-LATCH", "C-SR", "C-CLOCK"],
       wiring: ["C-VIA", "C-INPUT", "C-OUTPUT", "C-PROBE", "C-LABEL", "C-TRI", "C-PULL"],
-      memory: ["C-ROM4"],
+      memory: ["C-ROM4", "C-RAM8"],
       plexers: ["C-MUX2", "C-DEMUX12", "C-DECODER24"],
       arith: ["C-HALFADD", "C-ADDER"],
     };

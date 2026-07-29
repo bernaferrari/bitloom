@@ -428,6 +428,22 @@ export const P0_CATALOG: readonly ComponentDef[] = [
       { id: "y", name: "Y", direction: "out", offset: { x: 56, y: 22 } },
     ],
   },
+  {
+    typeId: "C-RAM8",
+    name: "RAM 8",
+    family: "memory",
+    width: 72,
+    height: 56,
+    description: "8×1 teaching RAM — A2..A0 address, WE write, D data, Q out",
+    pins: [
+      { id: "a2", name: "A2", direction: "in", offset: { x: 0, y: 10 } },
+      { id: "a1", name: "A1", direction: "in", offset: { x: 0, y: 20 } },
+      { id: "a0", name: "A0", direction: "in", offset: { x: 0, y: 30 } },
+      { id: "we", name: "WE", direction: "in", offset: { x: 0, y: 40 } },
+      { id: "d", name: "D", direction: "in", offset: { x: 0, y: 50 } },
+      { id: "q", name: "Q", direction: "out", offset: { x: 72, y: 28 } },
+    ],
+  },
 
   {
     typeId: "C-CONTRACT",

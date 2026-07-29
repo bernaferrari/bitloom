@@ -754,6 +754,7 @@ function checkSrLatch(
   components: YComponent[],
   wires: YWire[],
 ): MissionCheck {
+  const isDLatch = mission.id === "sf.d-latch";
   const missingInputs = mission.inputs.filter((l) => !labeled(components, "C-INPUT", l));
   const missingOutputs = mission.outputs.filter((l) => !findDriverOutput(components, l));
   if (missingInputs.length || missingOutputs.length) {
@@ -764,11 +765,16 @@ function checkSrLatch(
       rows: [],
       passed: 0,
       total: mission.rows.length,
-      message: "Label S, R inputs and Q output · Living Device",
+      message: isDLatch
+        ? "Label D, EN inputs and Q output · Living Device"
+        : "Label S, R inputs and Q output · Living Device",
     };
   }
+  const nativeLatch = components.some(
+    (c) => c.typeId === "C-LATCH" || c.typeId === "C-SR" || (isDLatch && c.typeId === "C-MUX2"),
+  );
   const nors = components.filter((c) => c.typeId === "C-NOR" || c.typeId === "C-NAND");
-  if (nors.length < 2) {
+  if (!nativeLatch && nors.length < 2) {
     return {
       ok: false,
       missingInputs: [],
@@ -776,7 +782,9 @@ function checkSrLatch(
       rows: [],
       passed: 0,
       total: mission.rows.length,
-      message: "Place two cross-coupled NOR (or NAND) gates for the latch · Living Device",
+      message: isDLatch
+        ? "Place C-LATCH (or MUX feedback / cross-coupled gates) · Living Device"
+        : "Place two cross-coupled NOR (or NAND) gates for the latch · Living Device",
     };
   }
   const inputIds = Object.fromEntries(
@@ -1404,11 +1412,12 @@ export function checkMission(
     }
   }
   if (mission.id === "sf.half-add") {
+    const native = components.some((c) => c.typeId === "C-HALFADD");
     const hasXor = components.some((c) => c.typeId === "C-XOR");
     const hasAnd =
       components.some((c) => c.typeId === "C-AND") ||
       (components.some((c) => c.typeId === "C-NAND") && components.some((c) => c.typeId === "C-NOT"));
-    if (!hasXor || !hasAnd) {
+    if (!native && (!hasXor || !hasAnd)) {
       return {
         ok: false,
         missingInputs: [],
@@ -1416,15 +1425,17 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "Half-adder needs XOR→Sum and AND→Carry (share A,B) · Living Device",
+        message: "Half-adder needs C-HALFADD or XOR→Sum and AND→Carry · Living Device",
       };
     }
   }
   if (mission.id === "sf.full-add") {
+    const native = components.some((c) => c.typeId === "C-ADDER");
     const xors = components.filter((c) => c.typeId === "C-XOR").length;
     const ands = components.filter((c) => c.typeId === "C-AND").length;
     const ors = components.filter((c) => c.typeId === "C-OR").length;
-    if (xors < 2 || ands < 2 || ors < 1) {
+    const halves = components.filter((c) => c.typeId === "C-HALFADD").length;
+    if (!native && halves < 2 && (xors < 2 || ands < 2 || ors < 1)) {
       return {
         ok: false,
         missingInputs: [],
@@ -1432,7 +1443,7 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "Full-adder needs 2×XOR, 2×AND, and OR (Sum = A⊕B⊕Cin, Cout = majority) · Living Device",
+        message: "Full-adder needs C-ADDER, 2×HALFADD, or 2×XOR+2×AND+OR · Living Device",
       };
     }
   }
@@ -1468,18 +1479,37 @@ export function checkMission(
     }
   }
   if (mission.id === "sf.dec24") {
-    const nots = components.filter((c) => c.typeId === "C-NOT").length;
-    const ands = components.filter((c) => c.typeId === "C-AND").length;
-    if (nots < 2 || ands < 4) {
-      return {
-        ok: false,
-        missingInputs: [],
-        missingOutputs: [],
-        rows: [],
-        passed: 0,
-        total: mission.rows.length,
-        message: "2-to-4 decoder needs 2×NOT + 4×AND (one-hot Y0..Y3) · Living Device",
-      };
+    if (!components.some((c) => c.typeId === "C-DECODER24")) {
+      const nots = components.filter((c) => c.typeId === "C-NOT").length;
+      const ands = components.filter((c) => c.typeId === "C-AND").length;
+      if (nots < 2 || ands < 4) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message: "2-to-4 decoder needs C-DECODER24 or 2×NOT + 4×AND · Living Device",
+        };
+      }
+    }
+  }
+  if (mission.id === "sf.demux12") {
+    if (!components.some((c) => c.typeId === "C-DEMUX12" || c.typeId === "C-MUX2")) {
+      const hasNot = components.some((c) => c.typeId === "C-NOT");
+      const ands = components.filter((c) => c.typeId === "C-AND").length;
+      if (!hasNot || ands < 2) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message: "1:2 demux needs C-DEMUX12 or NOT+2×AND · Living Device",
+        };
+      }
     }
   }
   if (mission.id === "sf.pri-enc") {

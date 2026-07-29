@@ -46,6 +46,7 @@ const PT_NAME: Record<string, string> = {
   "C-REGISTER_FILE": "Banco de registradores",
   "C-ROM256": "ROM 256",
   "C-ROM4": "ROM 4",
+  "C-RAM8": "RAM 8",
   "C-SR": "Latch SR",
   "C-TFF": "Flip-flop T",
 };
@@ -93,6 +94,7 @@ const PT_DESC: Record<string, string> = {
   "C-REGISTER_FILE": "Banco de registradores multi-slot",
   "C-ROM256": "Memória ROM de ensino (256)",
   "C-ROM4": "ROM/LUT de 4 entradas (1 bit)",
+  "C-RAM8": "RAM de ensino 8×1",
   "C-SR": "Latch SR (set/reset)",
   "C-TFF": "Flip-flop T (toggle)",
 };
@@ -140,6 +142,7 @@ const EN_DESC: Record<string, string> = {
   "C-REGISTER_FILE": "Register file on Living Device",
   "C-ROM256": "ROM / LUT on Living Device",
   "C-ROM4": "4-entry ROM/LUT on Living Device",
+  "C-RAM8": "8×1 RAM on Living Device",
   "C-SR": "SR latch on Living Device",
   "C-TFF": "T flip-flop on Living Device edge",
 };
@@ -187,6 +190,7 @@ const PT_DESC_LIVE: Record<string, string> = {
   "C-REGISTER_FILE": "Banco de registradores no Dispositivo Vivo",
   "C-ROM256": "ROM / LUT no Dispositivo Vivo",
   "C-ROM4": "ROM/LUT de 4 entradas no Dispositivo Vivo",
+  "C-RAM8": "RAM 8×1 no Dispositivo Vivo",
   "C-SR": "Latch SR no Dispositivo Vivo",
   "C-TFF": "Flip-flop T na borda do Dispositivo Vivo",
 };

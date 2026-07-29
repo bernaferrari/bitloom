@@ -183,6 +183,8 @@ export type FactoryScore = {
   reuse: number;
   hierarchy: number;
   clears: number;
+  /** Demand Dial readiness from sealed inventory (0..100). */
+  capacity: number;
   label: string;
   blurb: string;
 };
@@ -197,34 +199,43 @@ export function scoreFactory(state: FoundryFloorState): FactoryScore {
     ghosts.length === 0
       ? 0
       : ghosts.reduce((s, g) => s + g.delay, 0) / ghosts.length;
+  const moduleUses = state.modules.reduce((s, m) => s + m.uses, 0);
   const reuse =
     state.modules.length === 0
       ? 0
-      : Math.min(
-          100,
-          state.modules.reduce((s, m) => s + m.uses, 0) * 12 + state.modules.length * 8,
-        );
+      : Math.min(100, moduleUses * 12 + state.modules.length * 8);
   const hierarchy = Math.min(100, state.stats.folds * 15 + state.modules.length * 5);
   // lean boards score higher on area/delay axes
   const area = Math.max(0, Math.min(100, 100 - avgGates * 6));
   const delay = Math.max(0, Math.min(100, 100 - avgDelay * 10));
   const clears = Math.min(100, state.stats.clears * 3);
+  // Capacity axis: sealed defs + uses map to Demand Dial stamp fantasy
+  const capacity = Math.min(
+    100,
+    state.modules.length * 14 + moduleUses * 8 + state.stats.folds * 4,
+  );
   const total = Math.round(
-    area * 0.2 + delay * 0.15 + reuse * 0.3 + hierarchy * 0.25 + clears * 0.1,
+    area * 0.15 +
+      delay * 0.1 +
+      reuse * 0.28 +
+      hierarchy * 0.22 +
+      capacity * 0.15 +
+      clears * 0.1,
   );
   let label = "Workbench";
   let blurb = "Clear jobs. Make Chip what repeats. Beat your ghost on Living Device.";
   if (total >= 75) {
     label = "Foundry";
-    blurb = "Chips ship between jobs. Spaghetti is a choice, not a fate on Living Device.";
+    blurb =
+      "Chips ship between jobs. Demand Dial can climb because inventory has width on Living Device.";
   } else if (total >= 45) {
     label = "Pilot shop";
-    blurb = "You're sealing under pressure. Keep the chip inventory warm on Living Device.";
+    blurb = "You're sealing under pressure. Stamp copies so higher demand tiers can flow.";
   } else if (state.stats.spaghettiClears > state.stats.folds) {
     label = "Spaghetti lab";
     blurb = "It works — until width and timing walls arrive. Make Chip early on Living Device.";
   }
-  return { total, area, delay, reuse, hierarchy, clears, label, blurb };
+  return { total, area, delay, reuse, hierarchy, clears, capacity, label, blurb };
 }
 
 /**

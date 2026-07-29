@@ -28,8 +28,8 @@ import {
   loadCampaign,
   unlockedCapsuleIds,
 } from "../lib/campaignPaths";
-import { defaultUnlockedCapsuleIds } from "../lib/distinctLabs";
 import { currentStage, labBeatForCapsule } from "../lib/curriculumStages";
+import { distinctMasteryProgress } from "../lib/distinctLabs";
 import {
   getPredictionLocked,
   getMissionCheck,
@@ -1033,6 +1033,35 @@ export function MissionPanel(props: {
             >
               {t("mission.readinessSupport", localeId())}
             </button>
+          </div>
+        </Show>
+
+        <Show when={props.completedIds && !primaryCoachOwns()}>
+          <div class="mb-3 rounded-lg border border-border/60 px-2.5 py-2 text-[11px]" data-distinct-mastery>
+            <div class="font-600">{t("mission.distinctMastery", localeId())}</div>
+            <p class="mt-1 text-muted-foreground" data-distinct-mastery-line>
+              {(() => {
+                const prog = distinctMasteryProgress(props.completedIds ?? []);
+                return t("mission.distinctMasteryLine", localeId())
+                  .replace("{done}", String(prog.done))
+                  .replace("{total}", String(prog.total));
+              })()}
+            </p>
+            <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-black/40" aria-hidden="true">
+              <div
+                class="h-full rounded-full bg-sky-500/80"
+                style={{
+                  width: `${Math.min(
+                    100,
+                    Math.round(
+                      (distinctMasteryProgress(props.completedIds ?? []).done /
+                        Math.max(1, distinctMasteryProgress(props.completedIds ?? []).total)) *
+                        100,
+                    ),
+                  )}%`,
+                }}
+              />
+            </div>
           </div>
         </Show>
 

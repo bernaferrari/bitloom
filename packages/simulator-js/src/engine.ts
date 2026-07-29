@@ -43,7 +43,7 @@ function evalSimple(expr: string, env: Record<string, Logic>): Logic {
 }
 
 
-export type GateKind = "AND" | "OR" | "NOT" | "XOR" | "XNOR" | "NAND" | "NOR" | "MUX2" | "INPUT" | "OUTPUT" | "BUF" | "TRI" | "PULL" | "DEMUX12" | "DECODER24" | "HALFADD" | "ADDER" | "LED" | "PROBE" | "HEXDIG" | "SEVENSEG" | "BITBAR" | "SCOPE" | "ASSERT" | "LABEL" | "VIA" | "CLOCK" | "REGISTER" | "DFF" | "TFF" | "JKFF" | "LATCH" | "SR" | "ROM4" | "CODE";
+export type GateKind = "AND" | "OR" | "NOT" | "XOR" | "XNOR" | "NAND" | "NOR" | "MUX2" | "INPUT" | "OUTPUT" | "BUF" | "TRI" | "PULL" | "DEMUX12" | "DECODER24" | "HALFADD" | "ADDER" | "LED" | "PROBE" | "HEXDIG" | "SEVENSEG" | "BITBAR" | "SCOPE" | "ASSERT" | "LABEL" | "VIA" | "CLOCK" | "REGISTER" | "DFF" | "TFF" | "JKFF" | "LATCH" | "SR" | "ROM4" | "RAM8" | "CODE";
 
 export type Gate = {
   id: string;
@@ -159,7 +159,7 @@ export class JsEngine {
       for (const o of g.outputs ?? []) if (!this.values.has(o)) this.values.set(o, "X");
       for (const i of g.inputs) if (!this.values.has(i)) this.values.set(i, "X");
       // Sequential elements power up low — avoids X-poisoned feedback on first delta
-      if (isEdgeSeq(g.kind) || g.kind === "LATCH" || g.kind === "SR") this.values.set(g.output, "0");
+      if (isEdgeSeq(g.kind) || g.kind === "LATCH" || g.kind === "SR" || g.kind === "RAM8") this.values.set(g.output, "0");
       for (const o of g.outputs ?? []) {
         if (isEdgeSeq(g.kind)) this.values.set(o, "0");
       }
@@ -486,6 +486,26 @@ export class JsEngine {
         out = (bits[idx] as Logic) ?? "0";
         break;
       }
+      case "RAM8": {
+        // inputs: a2,a1,a0,we,d — storage in gate.code as 8-char 01 string
+        const bits = ((gate.code && /^[01]{8}$/.test(gate.code) ? gate.code : "00000000")).split("") as Logic[];
+        const a2 = gate.inputs[0] ? this.get(gate.inputs[0]) : "0";
+        const a1 = gate.inputs[1] ? this.get(gate.inputs[1]) : "0";
+        const a0 = gate.inputs[2] ? this.get(gate.inputs[2]) : "0";
+        const we = gate.inputs[3] ? this.get(gate.inputs[3]) : "0";
+        const d = gate.inputs[4] ? this.get(gate.inputs[4]) : "0";
+        if ([a2, a1, a0].some((v) => v !== "0" && v !== "1")) {
+          out = "X";
+          break;
+        }
+        const idx = (a2 === "1" ? 4 : 0) + (a1 === "1" ? 2 : 0) + (a0 === "1" ? 1 : 0);
+        if (we === "1" && (d === "0" || d === "1")) {
+          bits[idx] = d;
+          gate.code = bits.join("");
+        }
+        out = bits[idx] ?? "0";
+        break;
+      }
       case "LED":
       case "PROBE":
       case "HEXDIG":
@@ -799,6 +819,7 @@ export function defaultGateDelayPs(kind: GateKind): number {
     case "DECODER24":
     case "ADDER":
     case "ROM4":
+    case "RAM8":
       return 140;
     case "REGISTER":
     case "DFF":

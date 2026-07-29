@@ -14,7 +14,7 @@ export type DesktopBridge = {
   }) => Promise<void> | void;
   openFile?: (opts?: { accept?: string }) => Promise<{ name: string; data: string } | null>;
   onMenu?: (handler: (msg: DesktopMenuMessage) => void) => () => void;
-  getInfo?: () => Promise<{ version?: string; platform?: string; name?: string; userData?: string }>;
+  getInfo?: () => Promise<{ version?: string; platform?: string; name?: string; userData?: string; steamAvailable?: boolean }>;
   unlockAchievement?: (payload: { id: string; api: string }) => Promise<{ ok: boolean; file?: string; error?: string }>;
   reportCrash?: (payload: {
     message?: string;

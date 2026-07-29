@@ -23,6 +23,7 @@ describe("path pick + factory score name Living Device", () => {
       reuse: 1,
       hierarchy: 1,
       clears: 1,
+      capacity: 0,
       label: "Workbench",
       blurb: "Clear jobs. Make Chip what repeats. Beat your ghost on Living Device.",
     };
