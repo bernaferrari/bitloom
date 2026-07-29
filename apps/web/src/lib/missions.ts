@@ -6,7 +6,8 @@ import {
   type ChallengeCapsule,
   type ScaffoldLevel,
 } from "./foundryCurriculum";
-import { syncCampaignFromMissions } from "./campaignPaths";
+import { loadCampaign, syncCampaignFromMissions } from "./campaignPaths";
+import { nextMissionAfterClear } from "./nextMission";
 import { coreLabPassed } from "./coreLabGate";
 import {
   plaSopBodyOk,
@@ -170,15 +171,38 @@ export function saveMissionProgress(p: MissionProgress): void {
 export function markMissionComplete(id: string): MissionProgress {
   const prev = loadMissionProgress();
   const completed = prev.completed.includes(id) ? prev.completed : [...prev.completed, id];
-  const nextIdx = MISSIONS.findIndex((m) => m.id === id);
-  const next = MISSIONS[nextIdx + 1];
+  // Prefer Gate-1 / lab-path spine over raw SIGNAL_FOUNDRY array order.
+  let activeId = id;
+  try {
+    const camp = loadCampaign();
+    const merged = Array.from(new Set([...(camp.completed || []), ...completed]));
+    const next = nextMissionAfterClear({
+      completed: merged,
+      currentId: id,
+      unlockedIds: new Set(MISSIONS.map((m) => m.id)),
+      catalogIds: MISSIONS.map((m) => m.id),
+      pathId: camp.pathId,
+    });
+    if (next) activeId = next;
+    else {
+      const nextIdx = MISSIONS.findIndex((m) => m.id === id);
+      activeId = MISSIONS[nextIdx + 1]?.id ?? id;
+    }
+  } catch {
+    const nextIdx = MISSIONS.findIndex((m) => m.id === id);
+    activeId = MISSIONS[nextIdx + 1]?.id ?? id;
+  }
   const prog: MissionProgress = {
     completed,
-    activeId: next?.id ?? id,
+    activeId,
   };
   saveMissionProgress(prog);
   syncCampaignFromMissions(prog.completed, prog.activeId);
   return prog;
+}
+
+function isRegType(typeId: string): boolean {
+  return typeId === "C-REGISTER" || typeId === "C-DFF" || typeId === "C-TFF" || typeId === "C-JKFF";
 }
 
 function labeled(components: YComponent[], typeId: string, label: string) {
@@ -396,7 +420,7 @@ function checkRegisterHold(
         .join(" · "),
     };
   }
-  const hasReg = components.some((c) => c.typeId === "C-REGISTER");
+  const hasReg = components.some((c) => isRegType(c.typeId));
   if (!hasReg) {
     return {
       ok: false,
@@ -912,7 +936,7 @@ export function checkMission(
   }
   if (mission.id === "sf.reg-hold" || mission.id === "sf.fsm-toggle" || mission.id === "sf.shift-reg" || mission.id === "sf.counter2" || mission.id === "sf.seq-10" || mission.id === "sf.edge-rise" || mission.id === "sf.setup-live" || mission.id === "sf.jk-ff" || mission.id === "sf.ring3" || mission.id === "sf.mem-bit" || mission.id === "sf.counter4" || mission.id === "sf.regfile2" || mission.id === "sf.uart-shift" || mission.id === "sf.gray2") {
     if (mission.id === "sf.reg-hold") {
-      if (!components.some((c) => c.typeId === "C-REGISTER")) {
+      if (!components.some((c) => isRegType(c.typeId))) {
         return {
           ok: false,
           missingInputs: [],
@@ -925,7 +949,7 @@ export function checkMission(
       }
     }
     if (mission.id === "sf.shift-reg") {
-      if (components.filter((c) => c.typeId === "C-REGISTER").length < 2) {
+      if (components.filter((c) => isRegType(c.typeId)).length < 2) {
         return {
           ok: false,
           missingInputs: [],
@@ -939,7 +963,7 @@ export function checkMission(
     }
     if (mission.id === "sf.fsm-toggle") {
       const hasXor = components.some((c) => c.typeId === "C-XOR");
-      const hasReg = components.some((c) => c.typeId === "C-REGISTER");
+      const hasReg = components.some((c) => isRegType(c.typeId));
       if (!hasXor || !hasReg) {
         return {
           ok: false,
@@ -953,7 +977,7 @@ export function checkMission(
       }
     }
     if (mission.id === "sf.edge-rise") {
-      const hasReg = components.some((c) => c.typeId === "C-REGISTER");
+      const hasReg = components.some((c) => isRegType(c.typeId));
       const hasNot = components.some((c) => c.typeId === "C-NOT");
       const hasAnd = components.some((c) => c.typeId === "C-AND");
       if (!hasReg || !hasNot || !hasAnd) {
@@ -969,7 +993,7 @@ export function checkMission(
       }
     }
     if (mission.id === "sf.counter2") {
-      const regs = components.filter((c) => c.typeId === "C-REGISTER").length;
+      const regs = components.filter((c) => isRegType(c.typeId)).length;
       const hasNot = components.some((c) => c.typeId === "C-NOT");
       const hasXor = components.some((c) => c.typeId === "C-XOR");
       if (regs < 2 || !hasNot || !hasXor) {
@@ -985,7 +1009,7 @@ export function checkMission(
       }
     }
     if (mission.id === "sf.counter4") {
-      const regs = components.filter((c) => c.typeId === "C-REGISTER").length;
+      const regs = components.filter((c) => isRegType(c.typeId)).length;
       const hasNot = components.some((c) => c.typeId === "C-NOT");
       const hasXor = components.some((c) => c.typeId === "C-XOR");
       if (regs < 4 || !hasNot || !hasXor) {
@@ -1001,7 +1025,7 @@ export function checkMission(
       }
     }
     if (mission.id === "sf.jk-ff") {
-      const hasReg = components.some((c) => c.typeId === "C-REGISTER");
+      const hasReg = components.some((c) => isRegType(c.typeId));
       const nots = components.filter((c) => c.typeId === "C-NOT").length;
       const ands = components.filter((c) => c.typeId === "C-AND").length;
       const hasOr = components.some((c) => c.typeId === "C-OR");
@@ -1018,7 +1042,7 @@ export function checkMission(
       }
     }
     if (mission.id === "sf.seq-10") {
-      const hasReg = components.some((c) => c.typeId === "C-REGISTER");
+      const hasReg = components.some((c) => isRegType(c.typeId));
       const hasNot = components.some((c) => c.typeId === "C-NOT");
       const hasAnd = components.some((c) => c.typeId === "C-AND");
       if (!hasReg || !hasNot || !hasAnd) {
@@ -1034,7 +1058,7 @@ export function checkMission(
       }
     }
     if (mission.id === "sf.setup-live") {
-      if (!components.some((c) => c.typeId === "C-REGISTER")) {
+      if (!components.some((c) => isRegType(c.typeId))) {
         return {
           ok: false,
           missingInputs: [],
@@ -1047,7 +1071,7 @@ export function checkMission(
       }
     }
     if (mission.id === "sf.mem-bit") {
-      const hasReg = components.some((c) => c.typeId === "C-REGISTER");
+      const hasReg = components.some((c) => isRegType(c.typeId));
       const hasNot = components.some((c) => c.typeId === "C-NOT");
       const ands = components.filter((c) => c.typeId === "C-AND").length;
       const hasOr = components.some((c) => c.typeId === "C-OR");
@@ -1064,7 +1088,7 @@ export function checkMission(
       }
     }
     if (mission.id === "sf.ring3" || mission.id === "sf.uart-shift") {
-      const regs = components.filter((c) => c.typeId === "C-REGISTER").length;
+      const regs = components.filter((c) => isRegType(c.typeId)).length;
       if (regs < 3) {
         return {
           ok: false,
@@ -1081,7 +1105,7 @@ export function checkMission(
       }
     }
     if (mission.id === "sf.gray2") {
-      const regs = components.filter((c) => c.typeId === "C-REGISTER").length;
+      const regs = components.filter((c) => isRegType(c.typeId)).length;
       const hasNot = components.some((c) => c.typeId === "C-NOT");
       if (regs < 2 || !hasNot) {
         return {
@@ -1096,7 +1120,7 @@ export function checkMission(
       }
     }
     if (mission.id === "sf.regfile2") {
-      const regs = components.filter((c) => c.typeId === "C-REGISTER").length;
+      const regs = components.filter((c) => isRegType(c.typeId)).length;
       const hasMux = components.some((c) => c.typeId === "C-MUX2");
       const hasNot = components.some((c) => c.typeId === "C-NOT");
       const ands = components.filter((c) => c.typeId === "C-AND").length;
@@ -1208,7 +1232,7 @@ export function checkMission(
         };
       }
     } else if (mission.id === "sf.two-ff") {
-      const regs = components.filter((c) => c.typeId === "C-REGISTER");
+      const regs = components.filter((c) => isRegType(c.typeId));
       if (regs.length < 2) {
         return {
           ok: false,
@@ -1444,7 +1468,7 @@ export function checkMission(
 
   // Core lab: must pass Sum 1..3 (or any core program) in the RV32I mini runner
   if (mission.id === "sf.reg-w4") {
-    const regs = components.filter((c) => c.typeId === "C-REGISTER").length;
+    const regs = components.filter((c) => isRegType(c.typeId)).length;
     const muxes = components.filter((c) => c.typeId === "C-MUX2").length;
     if (regs < 4 || muxes < 3) {
       return {

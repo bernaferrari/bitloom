@@ -9,6 +9,7 @@ import {
   nextLabPathStep,
   teachingSpineComplete,
 } from "./curriculumStages";
+import { nextDistinctLab } from "./distinctLabs";
 
 /** Pure next-mission picker after a clear — keeps Gate-1 spine strict. */
 export function nextMissionAfterClear(opts: {
@@ -31,8 +32,10 @@ export function nextMissionAfterClear(opts: {
   }
   const lab = nextLabPathStep(list, opts.currentId);
   if (lab && opts.unlockedIds.has(lab) && !completed.has(lab)) return lab;
-  // Full teaching spine cleared — stop auto-chaining random electives (celebrate free build)
+  // Full teaching spine cleared — prefer distinct mastery track, then free build
   if (teachingSpineComplete(list) || highestClearedStageIndex(list) >= 6) {
+    const distinct = nextDistinctLab([...completed], opts.currentId);
+    if (distinct && opts.unlockedIds.has(distinct) && !completed.has(distinct)) return distinct;
     return undefined;
   }
   const idx = opts.catalogIds.indexOf(opts.currentId);

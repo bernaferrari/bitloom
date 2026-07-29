@@ -43,7 +43,7 @@ function evalSimple(expr: string, env: Record<string, Logic>): Logic {
 }
 
 
-export type GateKind = "AND" | "OR" | "NOT" | "XOR" | "XNOR" | "NAND" | "NOR" | "MUX2" | "INPUT" | "OUTPUT" | "BUF" | "LED" | "PROBE" | "HEXDIG" | "SEVENSEG" | "BITBAR" | "SCOPE" | "ASSERT" | "LABEL" | "VIA" | "CLOCK" | "REGISTER" | "CODE";
+export type GateKind = "AND" | "OR" | "NOT" | "XOR" | "XNOR" | "NAND" | "NOR" | "MUX2" | "INPUT" | "OUTPUT" | "BUF" | "TRI" | "PULL" | "DEMUX12" | "DECODER24" | "HALFADD" | "ADDER" | "LED" | "PROBE" | "HEXDIG" | "SEVENSEG" | "BITBAR" | "SCOPE" | "ASSERT" | "LABEL" | "VIA" | "CLOCK" | "REGISTER" | "DFF" | "TFF" | "JKFF" | "LATCH" | "SR" | "ROM4" | "CODE";
 
 export type Gate = {
   id: string;
@@ -92,6 +92,40 @@ export type StepResult = {
 
 export type TimedEvent = { timePs: number; gateId: string; value: Logic; node: string };
 
+function isEdgeSeq(kind: string): boolean {
+  return kind === "REGISTER" || kind === "DFF" || kind === "TFF" || kind === "JKFF";
+}
+
+function clkInput(gate: Gate): string | undefined {
+  if (gate.kind === "JKFF") return gate.inputs[2];
+  return gate.inputs[1];
+}
+
+function sampleEdgeNext(
+  gate: Gate,
+  get: (n: string) => Logic,
+  prevQ: Logic,
+): Logic {
+  const q = prevQ === "X" || prevQ === "Z" ? "0" : prevQ;
+  if (gate.kind === "TFF") {
+    const t = gate.inputs[0] ? get(gate.inputs[0]) : "0";
+    if (t === "1") return not1(q);
+    if (t === "0") return q;
+    return "X";
+  }
+  if (gate.kind === "JKFF") {
+    const j = gate.inputs[0] ? get(gate.inputs[0]) : "0";
+    const k = gate.inputs[1] ? get(gate.inputs[1]) : "0";
+    if (j === "0" && k === "0") return q;
+    if (j === "0" && k === "1") return "0";
+    if (j === "1" && k === "0") return "1";
+    if (j === "1" && k === "1") return not1(q);
+    return "X";
+  }
+  return gate.inputs[0] ? get(gate.inputs[0]) : "X";
+}
+
+
 const MAX_DELTA = 10_000;
 
 export class JsEngine {
@@ -109,6 +143,8 @@ export class JsEngine {
   private timePs = 0;
   private wheel: TimedEvent[] = [];
   private defaultDelayPs = 100;
+  /** Freeze edge flops during combo settle so next-state sees old Q. */
+  private holdRegisters = false;
 
   constructor(netlist: Netlist, opts?: { timed?: boolean; defaultDelayPs?: number }) {
     this.timed = !!opts?.timed;
@@ -123,7 +159,10 @@ export class JsEngine {
       for (const o of g.outputs ?? []) if (!this.values.has(o)) this.values.set(o, "X");
       for (const i of g.inputs) if (!this.values.has(i)) this.values.set(i, "X");
       // Sequential elements power up low — avoids X-poisoned feedback on first delta
-      if (g.kind === "REGISTER") this.values.set(g.output, "0");
+      if (isEdgeSeq(g.kind) || g.kind === "LATCH" || g.kind === "SR") this.values.set(g.output, "0");
+      for (const o of g.outputs ?? []) {
+        if (isEdgeSeq(g.kind)) this.values.set(o, "0");
+      }
     }
     this.netlist.gates.forEach((g, idx) => {
       for (const inp of g.inputs) {
@@ -294,7 +333,7 @@ export class JsEngine {
       deltas += 1;
     }
 
-    // 2) Combinational settle with registers frozen (hold Q) so D next-state uses old Q
+    // 2) Combinational settle with edge flops frozen (hold Q) so D next-state uses old Q
     this.holdRegisters = true;
     {
       let guard = 0;
@@ -304,14 +343,14 @@ export class JsEngine {
         let batchChanged = false;
         for (const idx of batch) {
           const g = this.netlist.gates[idx]!;
-          if (g.kind === "REGISTER") continue; // frozen
+          if (isEdgeSeq(g.kind)) continue; // frozen
           const ch = this.evalGate(idx);
           if (ch) {
             for (const node of ch) {
               changedAll.add(node);
               batchChanged = true;
               for (const gidx of this.fanout.get(node) ?? []) {
-                if (this.netlist.gates[gidx]?.kind !== "REGISTER") this.enqueue(gidx);
+                if (!isEdgeSeq(this.netlist.gates[gidx]?.kind ?? "AND")) this.enqueue(gidx);
               }
             }
           }
@@ -324,25 +363,24 @@ export class JsEngine {
     this.queue.length = 0;
     this.inQueue.clear();
 
-    // 3) Sample D on rising edges (non-blocking)
+    // 3) Sample next-state on rising edges (non-blocking)
     const samples = new Map<string, Logic>();
     let anyRise = false;
     for (let i = 0; i < this.netlist.gates.length; i++) {
       const g = this.netlist.gates[i]!;
-      if (g.kind !== "REGISTER") continue;
-      const clkN = g.inputs[1];
-      const dN = g.inputs[0];
+      if (!isEdgeSeq(g.kind)) continue;
+      const clkN = clkInput(g);
       const clk = clkN ? this.get(clkN) : "0";
       const prev = this.prevClk.get(g.id) ?? "0";
       if (prev === "0" && clk === "1") {
         anyRise = true;
-        samples.set(g.id, dN ? this.get(dN) : "X");
+        samples.set(g.id, sampleEdgeNext(g, (n) => this.get(n), this.values.get(g.output) ?? "0"));
       }
     }
     if (anyRise) {
       this.regSample = samples;
       for (let i = 0; i < this.netlist.gates.length; i++) {
-        if (this.netlist.gates[i]!.kind === "REGISTER") this.enqueue(i);
+        if (isEdgeSeq(this.netlist.gates[i]!.kind)) this.enqueue(i);
       }
     }
 
@@ -370,8 +408,8 @@ export class JsEngine {
     }
 
     for (const g of this.netlist.gates) {
-      if (g.kind !== "REGISTER") continue;
-      const clkN = g.inputs[1];
+      if (!isEdgeSeq(g.kind)) continue;
+      const clkN = clkInput(g);
       const clk = clkN ? this.get(clkN) : "0";
       if (clk === "0" || clk === "1") this.prevClk.set(g.id, clk);
     }
@@ -426,6 +464,28 @@ export class JsEngine {
       case "NOR":
         out = not1(gate.inputs.map((n) => this.get(n)).reduce((a, b) => or2(a, b)));
         break;
+      case "TRI": {
+        const a = gate.inputs[0] ? this.get(gate.inputs[0]) : "X";
+        const en = gate.inputs[1] ? this.get(gate.inputs[1]) : "0";
+        out = en === "1" ? a : en === "0" ? "Z" : "X";
+        break;
+      }
+      case "PULL":
+        // Weak resistor modeled as constant drive (alone fills Z; fights → X via resolve).
+        out = gate.drive === "0" ? "0" : "1";
+        break;
+      case "ROM4": {
+        const a1 = gate.inputs[0] ? this.get(gate.inputs[0]) : "0";
+        const a0 = gate.inputs[1] ? this.get(gate.inputs[1]) : "0";
+        if ((a1 !== "0" && a1 !== "1") || (a0 !== "0" && a0 !== "1")) {
+          out = "X";
+          break;
+        }
+        const idx = (a1 === "1" ? 2 : 0) + (a0 === "1" ? 1 : 0);
+        const bits = (gate.code && /^[01]{4}$/.test(gate.code) ? gate.code : "1010").split("");
+        out = (bits[idx] as Logic) ?? "0";
+        break;
+      }
       case "LED":
       case "PROBE":
       case "HEXDIG":
@@ -441,23 +501,51 @@ export class JsEngine {
         // level held by drive; host toggles via setInput-like API using drive field
         out = gate.drive ?? "0";
         break;
-      case "REGISTER": {
-        // Posedge FF, non-blocking: capture sampled D on 0→1 (see settle)
+      case "REGISTER":
+      case "DFF":
+      case "TFF":
+      case "JKFF": {
+        // Posedge FF, non-blocking: capture sampled next on 0→1 (see settle)
         const qNode = gate.output;
         const prevQ = this.values.get(qNode) ?? "0";
         if (this.holdRegisters) {
           out = prevQ === "X" || prevQ === "Z" ? "0" : prevQ;
           break;
         }
-        const dLive = gate.inputs[0] ? this.get(gate.inputs[0]) : "X";
-        const sampled = this.regSample?.get(gate.id);
-        const clk = gate.inputs[1] ? this.get(gate.inputs[1]) : "0";
+        const clk = clkInput(gate) ? this.get(clkInput(gate)!) : "0";
         const prevClk = this.prevClk.get(gate.id) ?? "0";
         const rise = prevClk === "0" && clk === "1";
-        const d = sampled !== undefined ? sampled : dLive;
+        const sampled = this.regSample?.get(gate.id);
+        const d =
+          sampled !== undefined
+            ? sampled
+            : sampleEdgeNext(gate, (n) => this.get(n), prevQ);
         out = rise ? d : prevQ === "X" || prevQ === "Z" ? "0" : prevQ;
         break;
       }
+      case "LATCH": {
+        const d = gate.inputs[0] ? this.get(gate.inputs[0]) : "X";
+        const en = gate.inputs[1] ? this.get(gate.inputs[1]) : "0";
+        const prevQ = this.values.get(gate.output) ?? "0";
+        if (en === "1") out = d;
+        else if (en === "0") out = prevQ === "X" || prevQ === "Z" ? "0" : prevQ;
+        else out = "X";
+        break;
+      }
+      case "SR": {
+        const s = gate.inputs[0] ? this.get(gate.inputs[0]) : "0";
+        const r = gate.inputs[1] ? this.get(gate.inputs[1]) : "0";
+        const prevQ = this.values.get(gate.output) ?? "0";
+        if (s === "1" && r === "1") out = "X";
+        else if (s === "1") out = "1";
+        else if (r === "1") out = "0";
+        else out = prevQ === "X" || prevQ === "Z" ? "0" : prevQ;
+        break;
+      }
+      case "DEMUX12":
+      case "DECODER24":
+      case "HALFADD":
+      case "ADDER":
       case "CODE": {
         // evaluated below with multi-output writeback
         break;
@@ -467,6 +555,15 @@ export class JsEngine {
     if (gate.kind === "CODE") {
       return this.evalCodeGate(gate);
     }
+    if (
+      gate.kind === "DEMUX12" ||
+      gate.kind === "DECODER24" ||
+      gate.kind === "HALFADD" ||
+      gate.kind === "ADDER"
+    ) {
+      return this.evalMultiOut(gate);
+    }
+
 
     const node = gate.output;
     let m = this.drives.get(node);
@@ -546,6 +643,79 @@ export class JsEngine {
     };
   }
 
+  private writeOutNodes(
+    gate: Gate,
+    pairs: { node: string; value: Logic }[],
+  ): string[] | null {
+    const changed: string[] = [];
+    pairs.forEach((p, i) => {
+      let dm = this.drives.get(p.node);
+      if (!dm) {
+        dm = new Map();
+        this.drives.set(p.node, dm);
+      }
+      dm.set(`${gate.id}:${i}`, p.value);
+      const resolved = resolveDrivers([...dm.values()]);
+      const prev = this.values.get(p.node);
+      this.values.set(p.node, resolved);
+      if (prev !== resolved) changed.push(p.node);
+    });
+    return changed.length ? changed : null;
+  }
+
+  private evalMultiOut(gate: Gate): string[] | null {
+    const g = (i: number) => (gate.inputs[i] ? this.get(gate.inputs[i]!) : "X");
+    const outs = gate.outputs?.length ? gate.outputs : [gate.output];
+    if (gate.kind === "DEMUX12") {
+      const d = g(0);
+      const s = g(1);
+      const y0 = s === "0" ? d : s === "1" ? "0" : "X";
+      const y1 = s === "1" ? d : s === "0" ? "0" : "X";
+      return this.writeOutNodes(gate, [
+        { node: outs[0]!, value: y0 },
+        { node: outs[1] ?? outs[0]!, value: y1 },
+      ]);
+    }
+    if (gate.kind === "DECODER24") {
+      const a = g(0);
+      const b = g(1);
+      if ((a !== "0" && a !== "1") || (b !== "0" && b !== "1")) {
+        return this.writeOutNodes(
+          gate,
+          outs.slice(0, 4).map((node) => ({ node, value: "X" as Logic })),
+        );
+      }
+      const idx = (a === "1" ? 2 : 0) + (b === "1" ? 1 : 0);
+      return this.writeOutNodes(
+        gate,
+        [0, 1, 2, 3].map((i) => ({
+          node: outs[i] ?? `${gate.id}.y${i}`,
+          value: (i === idx ? "1" : "0") as Logic,
+        })),
+      );
+    }
+    if (gate.kind === "HALFADD") {
+      const a = g(0);
+      const b = g(1);
+      return this.writeOutNodes(gate, [
+        { node: outs[0]!, value: xor2(a, b) },
+        { node: outs[1] ?? outs[0]!, value: and2(a, b) },
+      ]);
+    }
+    if (gate.kind === "ADDER") {
+      const a = g(0);
+      const b = g(1);
+      const cin = g(2);
+      const s = xor2(xor2(a, b), cin);
+      const cout = or2(and2(a, b), or2(and2(a, cin), and2(b, cin)));
+      return this.writeOutNodes(gate, [
+        { node: outs[0]!, value: s },
+        { node: outs[1] ?? outs[0]!, value: cout },
+      ]);
+    }
+    return null;
+  }
+
   private evalCodeGate(gate: Gate): string[] | null {
     const env: Record<string, Logic> = {};
     const names = gate.inNames ?? [];
@@ -610,19 +780,32 @@ export function demoAnd2(): Netlist {
 export function defaultGateDelayPs(kind: GateKind): number {
   switch (kind) {
     case "NOT":
+    case "BUF":
       return 80;
     case "NAND":
     case "NOR":
+    case "TRI":
       return 100;
     case "AND":
     case "OR":
+    case "PULL":
       return 120;
     case "XOR":
     case "XNOR":
+    case "HALFADD":
       return 160;
     case "MUX2":
+    case "DEMUX12":
+    case "DECODER24":
+    case "ADDER":
+    case "ROM4":
       return 140;
     case "REGISTER":
+    case "DFF":
+    case "TFF":
+    case "JKFF":
+    case "LATCH":
+    case "SR":
       return 50;
     default:
       return 0;

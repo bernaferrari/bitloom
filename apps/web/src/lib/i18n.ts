@@ -1869,6 +1869,12 @@ export type MessageKey =
   | "living.coachFlowingBlurb"
   | "living.coverage"
   | "living.coverageDetail"
+  | "living.capacityLabel"
+  | "living.capacityDetail"
+  | "living.bottleneckChips"
+  | "living.bottleneckDepth"
+  | "living.bottleneckThroughput"
+  | "living.bottleneckEmitters"
   | "living.matrixAria"
   | "living.emptySocket"
   | "living.lit"
@@ -1878,8 +1884,7 @@ export type MessageKey =
   | "status.chipName"
   | "toast.makeChipGoal"
   | "toast.makeChipBlurb"
-
-| "agent.logRejected";
+  | "agent.logRejected";
 
 const en: Record<MessageKey, string> = {
   "agent.logAccepted": "Accepted {n} parts + {w} wires (undoable).",
@@ -3288,6 +3293,12 @@ const en: Record<MessageKey, string> = {
   "living.matrixAria": "Living Device pixel matrix",
   "living.coverageDetail": "{have}/{need} emitters · Living Device coverage",
   "living.coverage": "Living Device fabric · emitters vs demand",
+  "living.capacityLabel": "Factory capacity · Living Device",
+  "living.capacityDetail": "{have}/{need} capacity · stamp chips to scale",
+  "living.bottleneckChips": "Law: starved on sealed width — Make Chip, then stamp copies so Demand Dial can flow.",
+  "living.bottleneckDepth": "Law: open a sealed chip (hierarchy depth) or stamp more instances to feed higher demand.",
+  "living.bottleneckThroughput": "Law: run sim so Living Device proves refresh under this demand tier.",
+  "living.bottleneckEmitters": "Law: wire more lamps/pixels or ease Demand Dial — empty sockets are optional pressure.",
   "home.loopFactory": "Law: factory is seal then stamp. Build → Living Device → demand → Make Chip → stamp → scale",
   "share.localOnlySteam": "Law: local data; Steam maps achievements when AppID is live. Local-only data · Living Device progress. Steam maps achievements via steam/achievements.map.json when AppID is live.",
   "share.structuralVhdl": "Law: structural VHDL is netlist export of fabric. Structural VHDL · Living Device netlist.",
@@ -5276,6 +5287,12 @@ const ptBR: Record<MessageKey, string> = {
   "living.matrixAria": "Matriz de pixels do Dispositivo Vivo",
   "living.coverageDetail": "{have}/{need} emissores · cobertura do Dispositivo Vivo",
   "living.coverage": "Tecido do Dispositivo Vivo · emissores vs demanda",
+  "living.capacityLabel": "Capacidade da fábrica · Dispositivo Vivo",
+  "living.capacityDetail": "{have}/{need} capacidade · carimbe chips para escalar",
+  "living.bottleneckChips": "Lei: faminto de largura selada — Make Chip, depois carimbe cópias para a Demanda fluir.",
+  "living.bottleneckDepth": "Lei: abra um chip selado (profundidade) ou carimbe mais instâncias para alimentar demanda alta.",
+  "living.bottleneckThroughput": "Lei: rode a sim para o Dispositivo Vivo provar refresh neste nível de demanda.",
+  "living.bottleneckEmitters": "Lei: ligue mais lâmpadas/pixels ou baixe a Demanda — soquetes vazios são pressão opcional.",
   "home.loopFactory": "Lei: fábrica é selar depois carimbar. Monte → Dispositivo Vivo → demanda → Make Chip → carimbe → escale",
   "share.localOnlySteam": "Lei: dados locais; Steam mapeia conquistas quando o AppID estiver ao vivo. Dados só locais · progresso do Dispositivo Vivo. Steam mapeia conquistas via steam/achievements.map.json quando o AppID estiver ao vivo.",
   "share.structuralVhdl": "Lei: VHDL estrutural é export de netlist do tecido. VHDL estrutural · netlist do Dispositivo Vivo.",

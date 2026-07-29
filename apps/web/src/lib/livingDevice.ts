@@ -2,9 +2,14 @@
  * Living Device — maps board emitters (LED / PIXEL / OUTPUT) onto the
  * Demand Dial grid so display pressure is visible and measurable.
  */
-import type { DemandProfile } from "./demandDial";
-import { demandMet, estimatePixelHz } from "./demandDial";
-
+import type { DemandBottleneck, DemandBoardFacts, DemandProfile } from "./demandDial";
+import {
+  capacityMet,
+  classifyDemandBottleneck,
+  demandMet,
+  estimateBoardCapacity,
+  estimatePixelHz,
+} from "./demandDial";
 export type LivingLogic = "0" | "1" | "X" | "Z" | string;
 
 export type LivingEmitter = {
@@ -40,6 +45,14 @@ export type LivingDeviceSnapshot = {
   /** Throughput-style score used with demandMet(). */
   measuredPixelHz: number;
   flowing: boolean;
+  /** Board-derived factory capacity units. */
+  capacity: number;
+  /** Capacity required by current demand tier. */
+  capacityNeed: number;
+  /** True when capacity covers the tier. */
+  capacityOk: boolean;
+  /** Coach bottleneck — never blocks mission clear. */
+  bottleneck: DemandBottleneck;
 };
 
 const EMITTER_TYPES = new Set(["C-LED", "C-PIXEL", "C-OUTPUT"]);
@@ -92,6 +105,7 @@ export function gridEdgeForDemand(profile: DemandProfile): number {
   return Math.max(1, Math.min(LIVING_GRID_CAP, profile.resolution));
 }
 
+
 export function sampleLivingDevice(args: {
   profile: DemandProfile;
   emitters: LivingEmitter[];
@@ -99,6 +113,8 @@ export function sampleLivingDevice(args: {
   /** Sim cycles/sec proxy from throughput HUD; 0 if idle. */
   cps?: number;
   simRunning?: boolean;
+  /** Optional factory facts for Demand Dial teeth (chips / depth). */
+  board?: DemandBoardFacts | null;
 }): LivingDeviceSnapshot {
   const profile = args.profile;
   const sorted = sortEmitters(args.emitters.filter((e) => isLivingEmitterType(e.typeId)));
@@ -124,6 +140,16 @@ export function sampleLivingDevice(args: {
   const coverage = Math.min(sorted.length, socketsNeeded);
   const coverageMet = sorted.length >= socketsNeeded;
 
+  const facts: DemandBoardFacts = {
+    emitters: sorted.length,
+    sealedChips: args.board?.sealedChips ?? 0,
+    moduleDefs: args.board?.moduleDefs ?? 0,
+    hierarchyDepth: args.board?.hierarchyDepth ?? 0,
+    gates: args.board?.gates ?? 0,
+  };
+  const capacity = estimateBoardCapacity(facts);
+  const capacityOk = capacityMet(profile, capacity);
+
   // Soft demand target: sockets × refresh (not full resolution²) so Act I stays fair.
   const targetPixelHz = Math.max(1, socketsNeeded * profile.refreshHz);
   const pixelsPerCycle = Math.max(1, coverage);
@@ -131,19 +157,27 @@ export function sampleLivingDevice(args: {
   let measuredPixelHz = 0;
   if (args.simRunning && cps > 0) {
     measuredPixelHz = estimatePixelHz(cps, pixelsPerCycle);
-  } else if (coverageMet) {
-    // Preview: fabric in place counts as meeting refresh until sim proves otherwise.
+  } else if (coverageMet && capacityOk) {
+    // Preview: fabric + capacity in place counts as meeting refresh until sim proves otherwise.
     measuredPixelHz = targetPixelHz;
   } else {
     measuredPixelHz = estimatePixelHz(profile.refreshHz, coverage);
   }
 
-  // Flowing: enough emitters for this tier. While sim runs, also require the soft target.
+  const pixelsOk = args.simRunning
+    ? demandMet({ ...profile, pixelHz: targetPixelHz }, measuredPixelHz)
+    : coverageMet;
+
+  // Flowing: enough emitters AND capacity for this tier. While sim runs, also require soft target.
   const glowing = !args.simRunning || litCount > 0 || cps > 0;
-  const flowing =
-    coverageMet &&
-    glowing &&
-    (args.simRunning ? measuredPixelHz + 1e-6 >= targetPixelHz : true);
+  const flowing = coverageMet && capacityOk && glowing && (args.simRunning ? pixelsOk : true);
+
+  const bottleneck = classifyDemandBottleneck({
+    profile,
+    capacity,
+    facts,
+    flowingPixels: pixelsOk,
+  });
 
   return {
     grid,
@@ -156,5 +190,9 @@ export function sampleLivingDevice(args: {
     coverageMet,
     measuredPixelHz,
     flowing,
+    capacity,
+    capacityNeed: profile.capacityNeed,
+    capacityOk,
+    bottleneck,
   };
 }

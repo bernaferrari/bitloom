@@ -14,6 +14,29 @@ describe("P0 catalog", () => {
     expect(and?.pins.filter((p) => p.direction === "in")).toHaveLength(2);
     expect(and?.pins.filter((p) => p.direction === "out")).toHaveLength(1);
   });
+
+  it("ships M5 sequential / plexers / arith parts", () => {
+    for (const id of [
+      "C-BUF",
+      "C-TRI",
+      "C-DFF",
+      "C-TFF",
+      "C-JKFF",
+      "C-LATCH",
+      "C-SR",
+      "C-DEMUX12",
+      "C-DECODER24",
+      "C-HALFADD",
+      "C-ADDER",
+      "C-ROM4",
+      "C-PULL",
+    ]) {
+      expect(getComponentDef(id), id).toBeTruthy();
+    }
+    expect(getComponentDef("C-DEMUX12")?.family).toBe("plexers");
+    expect(getComponentDef("C-DFF")?.family).toBe("sequential");
+    expect(getComponentDef("C-HALFADD")?.family).toBe("arith");
+  });
 });
 
 describe("debug instruments", () => {

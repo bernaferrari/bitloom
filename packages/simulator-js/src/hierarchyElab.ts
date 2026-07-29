@@ -8,19 +8,32 @@ function defaultCodeSource(): string {
 function defaultGateDelayPs(kind: GateKind): number {
   switch (kind) {
     case "NOT":
+    case "BUF":
       return 80;
     case "NAND":
     case "NOR":
+    case "TRI":
       return 100;
     case "AND":
     case "OR":
+    case "PULL":
       return 120;
     case "XOR":
     case "XNOR":
+    case "HALFADD":
       return 160;
     case "MUX2":
+    case "DEMUX12":
+    case "DECODER24":
+    case "ADDER":
+    case "ROM4":
       return 140;
     case "REGISTER":
+    case "DFF":
+    case "TFF":
+    case "JKFF":
+    case "LATCH":
+    case "SR":
       return 50;
     default:
       return 0;
@@ -296,6 +309,122 @@ export function netlistFromCircuit(
         { id: "q", dir: "out", ox: 56, oy: 20 },
       ],
     },
+    "C-BUF": {
+      w: 40,
+      h: 28,
+      pins: [
+        { id: "a", dir: "in", ox: 0, oy: 14 },
+        { id: "y", dir: "out", ox: 40, oy: 14 },
+      ],
+    },
+    "C-TRI": {
+      w: 48,
+      h: 40,
+      pins: [
+        { id: "a", dir: "in", ox: 0, oy: 12 },
+        { id: "en", dir: "in", ox: 0, oy: 28 },
+        { id: "y", dir: "out", ox: 48, oy: 20 },
+      ],
+    },
+    "C-PULL": { w: 36, h: 28, pins: [{ id: "y", dir: "out", ox: 36, oy: 14 }] },
+    "C-DEMUX12": {
+      w: 56,
+      h: 44,
+      pins: [
+        { id: "d", dir: "in", ox: 0, oy: 14 },
+        { id: "s", dir: "in", ox: 0, oy: 30 },
+        { id: "y0", dir: "out", ox: 56, oy: 14 },
+        { id: "y1", dir: "out", ox: 56, oy: 30 },
+      ],
+    },
+    "C-DECODER24": {
+      w: 64,
+      h: 56,
+      pins: [
+        { id: "a", dir: "in", ox: 0, oy: 16 },
+        { id: "b", dir: "in", ox: 0, oy: 40 },
+        { id: "y0", dir: "out", ox: 64, oy: 10 },
+        { id: "y1", dir: "out", ox: 64, oy: 22 },
+        { id: "y2", dir: "out", ox: 64, oy: 34 },
+        { id: "y3", dir: "out", ox: 64, oy: 46 },
+      ],
+    },
+    "C-HALFADD": {
+      w: 56,
+      h: 44,
+      pins: [
+        { id: "a", dir: "in", ox: 0, oy: 12 },
+        { id: "b", dir: "in", ox: 0, oy: 32 },
+        { id: "s", dir: "out", ox: 56, oy: 12 },
+        { id: "c", dir: "out", ox: 56, oy: 32 },
+      ],
+    },
+    "C-ADDER": {
+      w: 64,
+      h: 52,
+      pins: [
+        { id: "a", dir: "in", ox: 0, oy: 10 },
+        { id: "b", dir: "in", ox: 0, oy: 26 },
+        { id: "cin", dir: "in", ox: 0, oy: 42 },
+        { id: "s", dir: "out", ox: 64, oy: 18 },
+        { id: "cout", dir: "out", ox: 64, oy: 36 },
+      ],
+    },
+    "C-DFF": {
+      w: 56,
+      h: 40,
+      pins: [
+        { id: "d", dir: "in", ox: 0, oy: 12 },
+        { id: "clk", dir: "in", ox: 0, oy: 28 },
+        { id: "q", dir: "out", ox: 56, oy: 20 },
+      ],
+    },
+    "C-TFF": {
+      w: 56,
+      h: 40,
+      pins: [
+        { id: "t", dir: "in", ox: 0, oy: 12 },
+        { id: "clk", dir: "in", ox: 0, oy: 28 },
+        { id: "q", dir: "out", ox: 56, oy: 20 },
+      ],
+    },
+    "C-JKFF": {
+      w: 60,
+      h: 48,
+      pins: [
+        { id: "j", dir: "in", ox: 0, oy: 12 },
+        { id: "k", dir: "in", ox: 0, oy: 24 },
+        { id: "clk", dir: "in", ox: 0, oy: 36 },
+        { id: "q", dir: "out", ox: 60, oy: 24 },
+      ],
+    },
+    "C-LATCH": {
+      w: 56,
+      h: 40,
+      pins: [
+        { id: "d", dir: "in", ox: 0, oy: 12 },
+        { id: "en", dir: "in", ox: 0, oy: 28 },
+        { id: "q", dir: "out", ox: 56, oy: 20 },
+      ],
+    },
+    "C-SR": {
+      w: 56,
+      h: 40,
+      pins: [
+        { id: "s", dir: "in", ox: 0, oy: 12 },
+        { id: "r", dir: "in", ox: 0, oy: 28 },
+        { id: "q", dir: "out", ox: 56, oy: 20 },
+      ],
+    },
+    "C-ROM4": {
+      w: 56,
+      h: 44,
+      pins: [
+        { id: "a1", dir: "in", ox: 0, oy: 12 },
+        { id: "a0", dir: "in", ox: 0, oy: 32 },
+        { id: "y", dir: "out", ox: 56, oy: 22 },
+      ],
+    },
   };
 
   for (const c of components) {
@@ -464,8 +593,107 @@ export function netlistFromCircuit(
       gates.push({ id: cid, kind: "LABEL", inputs: inNodes, output: inNodes[0] ?? `${cid}.a` });
     } else if (c.typeId === "C-CLOCK") {
       gates.push({ id: cid, kind: "CLOCK", inputs: [], output: outNode, drive: "0" });
-    } else if (c.typeId === "C-REGISTER") {
-      gates.push({ id: cid, kind: "REGISTER", inputs: inNodes, output: outNode });
+    } else if (c.typeId === "C-REGISTER" || c.typeId === "C-DFF") {
+      gates.push({
+        id: cid,
+        kind: c.typeId === "C-DFF" ? "DFF" : "REGISTER",
+        inputs: inNodes,
+        output: outNode,
+        delayPs: defaultGateDelayPs(c.typeId === "C-DFF" ? "DFF" : "REGISTER"),
+      });
+    } else if (c.typeId === "C-BUF") {
+      gates.push({
+        id: cid,
+        kind: "BUF",
+        inputs: inNodes,
+        output: outNode,
+        delayPs: defaultGateDelayPs("BUF"),
+      });
+    } else if (c.typeId === "C-TRI") {
+      gates.push({
+        id: cid,
+        kind: "TRI",
+        inputs: inNodes,
+        output: outNode,
+        delayPs: defaultGateDelayPs("TRI"),
+      });
+    } else if (c.typeId === "C-PULL") {
+      const drive = String((c as { label?: string }).label || "up").toLowerCase().includes("down")
+        ? ("0" as const)
+        : ("1" as const);
+      gates.push({
+        id: cid,
+        kind: "PULL",
+        inputs: [],
+        output: outNode,
+        drive,
+        delayPs: defaultGateDelayPs("PULL"),
+      });
+    } else if (c.typeId === "C-TFF") {
+      gates.push({
+        id: cid,
+        kind: "TFF",
+        inputs: inNodes,
+        output: outNode,
+        delayPs: defaultGateDelayPs("TFF"),
+      });
+    } else if (c.typeId === "C-JKFF") {
+      gates.push({
+        id: cid,
+        kind: "JKFF",
+        inputs: inNodes,
+        output: outNode,
+        delayPs: defaultGateDelayPs("JKFF"),
+      });
+    } else if (c.typeId === "C-LATCH") {
+      gates.push({
+        id: cid,
+        kind: "LATCH",
+        inputs: inNodes,
+        output: outNode,
+        delayPs: defaultGateDelayPs("LATCH"),
+      });
+    } else if (c.typeId === "C-SR") {
+      gates.push({
+        id: cid,
+        kind: "SR",
+        inputs: inNodes,
+        output: outNode,
+        delayPs: defaultGateDelayPs("SR"),
+      });
+    } else if (c.typeId === "C-ROM4") {
+      const code = String((c as { label?: string; code?: string }).code || (c as { label?: string }).label || "1010");
+      gates.push({
+        id: cid,
+        kind: "ROM4",
+        inputs: inNodes,
+        output: outNode,
+        code: /^[01]{4}$/.test(code) ? code : "1010",
+        delayPs: defaultGateDelayPs("ROM4"),
+      });
+    } else if (
+      c.typeId === "C-DEMUX12" ||
+      c.typeId === "C-DECODER24" ||
+      c.typeId === "C-HALFADD" ||
+      c.typeId === "C-ADDER"
+    ) {
+      const kind =
+        c.typeId === "C-DEMUX12"
+          ? "DEMUX12"
+          : c.typeId === "C-DECODER24"
+            ? "DECODER24"
+            : c.typeId === "C-HALFADD"
+              ? "HALFADD"
+              : "ADDER";
+      const outNodes = layout.pins.filter((p) => p.dir === "out").map((p) => `${cid}.${p.id}`);
+      gates.push({
+        id: cid,
+        kind,
+        inputs: inNodes,
+        output: outNodes[0] ?? outNode,
+        outputs: outNodes,
+        delayPs: defaultGateDelayPs(kind),
+      });
     }
   }
 

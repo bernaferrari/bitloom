@@ -1006,15 +1006,34 @@ export function CircuitStudio(props: CircuitStudioProps) {
     }
     return out;
   });
-  const livingDevice = createMemo(() =>
-    sampleLivingDevice({
+  const livingDevice = createMemo(() => {
+    const comps = components();
+    const sealedChips = comps.filter((c) => c.typeId === "C-SUBCIRCUIT").length;
+    const gates = comps.filter(
+      (c) =>
+        !isLivingEmitterType(c.typeId) &&
+        c.typeId !== "C-INPUT" &&
+        c.typeId !== "C-OUTPUT" &&
+        c.typeId !== "C-NOTE" &&
+        c.typeId !== "C-LABEL" &&
+        c.typeId !== "C-CONTRACT" &&
+        c.typeId !== "C-SUBCIRCUIT",
+    ).length;
+    return sampleLivingDevice({
       profile: demand(),
       emitters: livingEmitters(),
       values: simValues() as Record<string, string>,
       cps: throughput()?.cps ?? 0,
       simRunning: simRunning(),
-    }),
-  );
+      board: {
+        emitters: livingEmitters().length,
+        sealedChips,
+        moduleDefs: foundryFloor().modules.length,
+        hierarchyDepth: moduleStack().length,
+        gates,
+      },
+    });
+  });
   const demandSatisfied = createMemo(() => livingDevice().flowing);
   const [livingGuideSeen, setLivingGuideSeen] = createSignal<Record<string, true>>({});
   const [livingGuideTip, setLivingGuideTip] = createSignal<{ goal: string; blurb: string; kind: LivingGuideKind } | null>(null);
@@ -1846,12 +1865,17 @@ function playFailPulse() {
         "C-NOR",
         "C-XOR",
         "C-XNOR",
+        "C-BUF",
         "C-MUX2",
+        "C-HALFADD",
+        "C-ADDER",
       ],
-      sequential: ["C-REGISTER", "C-CLOCK"],
-      wiring: ["C-VIA", "C-INPUT", "C-OUTPUT", "C-PROBE", "C-LABEL"],
-      memory: [],
-      plexers: ["C-MUX2"]};
+      sequential: ["C-REGISTER", "C-DFF", "C-TFF", "C-JKFF", "C-LATCH", "C-SR", "C-CLOCK"],
+      wiring: ["C-VIA", "C-INPUT", "C-OUTPUT", "C-PROBE", "C-LABEL", "C-TRI", "C-PULL"],
+      memory: ["C-ROM4"],
+      plexers: ["C-MUX2", "C-DEMUX12", "C-DECODER24"],
+      arith: ["C-HALFADD", "C-ADDER"],
+    };
     const browsing = !q;
     for (const id of order) {
       let items = map.get(id);
@@ -15619,6 +15643,29 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   .replace("{need}", String(livingDevice().socketsNeeded))}
               </span>
             </div>
+            <div class="cs-metrics-row" data-living-capacity-row>
+              <span>{t("living.capacityLabel", localeId())}</span>
+              <span
+                data-living-capacity
+                data-capacity-ok={livingDevice().capacityOk ? "1" : "0"}
+                data-bottleneck={livingDevice().bottleneck}
+              >
+                {t("living.capacityDetail", localeId())
+                  .replace("{have}", String(livingDevice().capacity))
+                  .replace("{need}", String(livingDevice().capacityNeed))}
+              </span>
+            </div>
+            <Show when={!livingDevice().flowing && livingDevice().bottleneck !== "none"}>
+              <p class="cs-living-device__blurb" data-living-bottleneck={livingDevice().bottleneck}>
+                {livingDevice().bottleneck === "chips"
+                  ? t("living.bottleneckChips", localeId())
+                  : livingDevice().bottleneck === "depth"
+                    ? t("living.bottleneckDepth", localeId())
+                    : livingDevice().bottleneck === "throughput"
+                      ? t("living.bottleneckThroughput", localeId())
+                      : t("living.bottleneckEmitters", localeId())}
+              </p>
+            </Show>
             <div class="cs-metrics-row">
               <span>{t("living.demandLabel", localeId())}</span>
               <span
