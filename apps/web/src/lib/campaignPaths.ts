@@ -11,6 +11,7 @@ import { ISA_FAMILIES } from "./isaLab";
 import { examPassed } from "./examGate";
 import { stageUnlockedCapsuleIds } from "./curriculumStages";
 
+
 /** Ordered certification capsule ids (must exist in SIGNAL_FOUNDRY). */
 export const CERTIFICATION_CAPSULE_IDS = [
   "sf.blink",
@@ -340,11 +341,9 @@ export function unlockedCapsuleIds(camp: CampaignProgress): Set<string> {
   const staged = stageUnlockedCapsuleIds(camp.completed, pathAllow);
   for (const id of staged) set.add(id);
 
-  // rv32i-sum remains available as "run" companion once structure stage is open / build stage
-  // (stage graph includes it in rv32i_build)
-
   return set;
 }
+
 
 export function needsPathChoice(camp: CampaignProgress): boolean {
   // After Gate-1 capsule spine is complete, player picks an architecture path.

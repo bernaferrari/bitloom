@@ -1,8 +1,10 @@
 import { app, BrowserWindow, ipcMain, shell } from "electron";
 import { appendFileSync, mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { createSteamworksClient, type SteamworksClient } from "./steamworks";
 
 const isDev = !app.isPackaged;
+let steamClient: SteamworksClient = createSteamworksClient();
 
 function crashLogPath(): string {
   const dir = join(app.getPath("userData"), "crashes");
@@ -44,26 +46,33 @@ app.whenReady().then(() => {
   ipcMain.handle("desktop:getInfo", () => ({
     platform: process.platform,
     version: app.getVersion(),
-    name: "circuit-studio-desktop",
+    name: "signal-foundry-desktop",
     userData: app.getPath("userData"),
+    steamAvailable: steamClient.available,
   }));
 
   ipcMain.handle(
     "desktop:unlockAchievement",
-    (_evt, payload: { id?: string; api?: string }) => {
+    async (_evt, payload: { id?: string; api?: string }) => {
       try {
         const dir = join(app.getPath("userData"), "steam");
         if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
         const file = join(dir, "achievements.jsonl");
+        const api = String(payload?.api ?? "");
+        let steamOk = false;
+        if (api && steamClient.available) {
+          steamOk = await steamClient.unlock(api);
+        }
         appendFileSync(
           file,
           JSON.stringify({
             id: payload?.id,
             api: payload?.api,
             at: Date.now(),
+            steamOk,
           }) + "\n",
         );
-        return { ok: true, file };
+        return { ok: true, file, steamOk };
       } catch (e) {
         return { ok: false, error: e instanceof Error ? e.message : String(e) };
       }

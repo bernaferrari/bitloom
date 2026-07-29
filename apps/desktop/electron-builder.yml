@@ -1,4 +1,4 @@
-appId: com.circuitstudio.app
+appId: com.signalfoundry.app
 productName: Signal Foundry
 copyright: Copyright © Signal Foundry contributors
 directories:
@@ -11,12 +11,22 @@ files:
 extraMetadata:
   main: dist-electron/main.js
 asar: true
+# Forward-compatible if a native Steamworks binding is added later.
+asarUnpack:
+  - "**/node_modules/steamworks.js/**"
+  - "**/node_modules/steamworks.js-*/**"
 mac:
   category: public.app-category.education
   target:
+    # Unpacked dir first — SteamPipe depot root
     - target: dir
       arch:
         - arm64
+        - x64
+    - target: dmg
+      arch:
+        - arm64
+        - x64
   identity: null
   icon: build/icon.png
 linux:
@@ -24,11 +34,17 @@ linux:
     - target: dir
       arch:
         - x64
+    - target: AppImage
+      arch:
+        - x64
   category: Education
   icon: build/icon.png
 win:
   target:
     - target: dir
+      arch:
+        - x64
+    - target: nsis
       arch:
         - x64
   icon: build/icon.png

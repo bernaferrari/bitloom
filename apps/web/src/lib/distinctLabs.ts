@@ -94,12 +94,51 @@ export const DISTINCT_LABS: readonly DistinctLab[] = [
   { id: "sf.gate1-boss", family: "gate", mechanic: "NAND boss", distinctBecause: "cert static+living boss" },
   { id: "sf.path-synth", family: "code", mechanic: "path synth", distinctBecause: "end-of-path transfer" },
   { id: "sf.shift2", family: "seq", mechanic: "shift boss", distinctBecause: "stage-1 boss" },
+  { id: "sf.two-ff", family: "seq", mechanic: "2-FF sync", distinctBecause: "async→sync lag one edge" },
+  { id: "sf.setup-hold", family: "timing", mechanic: "setup/hold desk", distinctBecause: "static timing transfer" },
+  { id: "sf.meta-sync", family: "timing", mechanic: "metastability sync", distinctBecause: "2-FF CDC intuition" },
+  { id: "sf.mutex-light", family: "fsm", mechanic: "mutex", distinctBecause: "mutual exclusion lamps" },
+  { id: "sf.regfile2", family: "memory", mechanic: "2-slot regfile", distinctBecause: "write-port decode" },
+  { id: "sf.fp-order", family: "arith", mechanic: "float order desk", distinctBecause: "IEEE compare transfer" },
+  { id: "sf.datapath1", family: "cpu", mechanic: "single-cycle map", distinctBecause: "datapath structure" },
+  { id: "sf.wb-mux", family: "cpu", mechanic: "writeback mux", distinctBecause: "WB path select" },
+  { id: "sf.rv-decode", family: "cpu", mechanic: "RV decode", distinctBecause: "opcode decode slice" },
+  { id: "sf.rv-explain", family: "cpu", mechanic: "RV explain", distinctBecause: "oral datapath transfer" },
+  { id: "sf.cpi-reflect", family: "pipe", mechanic: "CPI reflect", distinctBecause: "CPI equation transfer" },
+  { id: "sf.x86-micro", family: "cpu", mechanic: "x86 micro", distinctBecause: "path skin micro-op" },
+  { id: "sf.t-ff", family: "seq", mechanic: "T FF atom", distinctBecause: "toggle cell for counters" },
+  { id: "sf.d-latch", family: "seq", mechanic: "D latch", distinctBecause: "level-sensitive hold" },
+  { id: "sf.sipo2", family: "seq", mechanic: "SIPO shift", distinctBecause: "serial-in parallel-out" },
+  { id: "sf.por-sync", family: "seq", mechanic: "POR sync", distinctBecause: "reset release 2-FF" },
 ] as const;
+
+
+/** Default rail set: full unlocks minus archive electives. */
+export function defaultUnlockedCapsuleIds(
+  unlocked: ReadonlySet<string>,
+): Set<string> {
+  const out = new Set<string>();
+  for (const id of unlocked) {
+    if (!isArchiveLab(id)) out.add(id);
+  }
+  return out;
+}
 
 const DISTINCT_IDS = new Set(DISTINCT_LABS.map((l) => l.id));
 
 export function isDistinctLab(id: string | null | undefined): boolean {
   return !!id && DISTINCT_IDS.has(id);
+}
+
+/**
+ * Bulk elective / domain-vocabulary reskin — keep openable, hide from default rail.
+ * Cert spine + distinct mastery are never archive. Stage labPath ids must stay in DISTINCT_LABS.
+ */
+export function isArchiveLab(id: string | null | undefined): boolean {
+  if (!id) return false;
+  if (isDistinctLab(id)) return false;
+  if ((CERTIFICATION_CAPSULE_IDS as readonly string[]).includes(id)) return false;
+  return id.startsWith("sf.");
 }
 
 export function distinctLabById(id: string): DistinctLab | undefined {

@@ -4767,6 +4767,7 @@ export function currentStage(completed: string[]): CurriculumStage | null {
 /**
  * Post-cert capsules available under stage locks.
  * Path unlock lists are an allowlist; stages are the pace gate.
+ * Full set stays openable; MissionPanel uses defaultUnlocked() to hide archive noise.
  */
 export function stageUnlockedCapsuleIds(
   completed: string[],
@@ -4798,8 +4799,7 @@ export function stageUnlockedCapsuleIds(
   return out;
 }
 
-export 
-/** MIT lab-beat chunk sizes per post-cert stage (labPath index groups). */
+
 const STAGE_BEAT_SIZES: Record<string, number[]> = {
   boolean: [4, 3, 3],
   sequential: [4, 4, 4, 3],

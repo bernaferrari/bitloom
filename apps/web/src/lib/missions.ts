@@ -920,8 +920,24 @@ export function checkMission(
     }
   }
   // Sequential latch: stateful vectors on one engine
+  if (mission.id === "sf.d-latch") {
+    const hasLatch = components.some((c) => c.typeId === "C-LATCH" || isRegType(c.typeId));
+    const hasMux = components.some((c) => c.typeId === "C-MUX2");
+    if (!hasLatch && !hasMux) {
+      return {
+        ok: false,
+        missingInputs: [],
+        missingOutputs: [],
+        rows: [],
+        passed: 0,
+        total: mission.rows.length,
+        message: "D latch needs C-LATCH (or MUX+feedback) · Living Device",
+      };
+    }
+    return checkSrLatch(mission, components, wires);
+  }
   if (mission.id === "sf.sr-nor") {
-    if (components.filter((c) => c.typeId === "C-NOR").length < 2) {
+    if (components.filter((c) => c.typeId === "C-NOR").length < 2 && !components.some((c) => c.typeId === "C-SR")) {
       return {
         ok: false,
         missingInputs: [],
@@ -934,7 +950,7 @@ export function checkMission(
     }
     return checkSrLatch(mission, components, wires);
   }
-  if (mission.id === "sf.reg-hold" || mission.id === "sf.fsm-toggle" || mission.id === "sf.shift-reg" || mission.id === "sf.counter2" || mission.id === "sf.seq-10" || mission.id === "sf.edge-rise" || mission.id === "sf.setup-live" || mission.id === "sf.jk-ff" || mission.id === "sf.ring3" || mission.id === "sf.mem-bit" || mission.id === "sf.counter4" || mission.id === "sf.regfile2" || mission.id === "sf.uart-shift" || mission.id === "sf.gray2") {
+  if (mission.id === "sf.reg-hold" || mission.id === "sf.fsm-toggle" || mission.id === "sf.shift-reg" || mission.id === "sf.counter2" || mission.id === "sf.seq-10" || mission.id === "sf.edge-rise" || mission.id === "sf.setup-live" || mission.id === "sf.jk-ff" || mission.id === "sf.ring3" || mission.id === "sf.mem-bit" || mission.id === "sf.counter4" || mission.id === "sf.regfile2" || mission.id === "sf.uart-shift" || mission.id === "sf.gray2" || mission.id === "sf.two-ff" || mission.id === "sf.t-ff" || mission.id === "sf.por-sync" || mission.id === "sf.sipo2" || mission.id === "sf.piso2" || mission.id === "sf.clk-en" || mission.id === "sf.async-rst") {
     if (mission.id === "sf.reg-hold") {
       if (!components.some((c) => isRegType(c.typeId))) {
         return {
@@ -989,6 +1005,60 @@ export function checkMission(
           passed: 0,
           total: mission.rows.length,
           message: "Edge detect needs REGISTER (delay A) + NOT + AND so Y = A ∧ ¬prev · Living Device",
+        };
+      }
+    }
+    if (mission.id === "sf.two-ff" || mission.id === "sf.por-sync") {
+      if (components.filter((c) => isRegType(c.typeId)).length < 2) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message: "2-FF sync needs two REGISTERs in series on a shared CLK · Living Device",
+        };
+      }
+    }
+    if (mission.id === "sf.t-ff") {
+      const hasReg = components.some((c) => isRegType(c.typeId) || c.typeId === "C-TFF");
+      const hasXor = components.some((c) => c.typeId === "C-XOR" || c.typeId === "C-TFF");
+      if (!hasReg || !hasXor) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message: "T-FF needs REGISTER+XOR (D=T⊕Q) or a C-TFF part · Living Device",
+        };
+      }
+    }
+    if (mission.id === "sf.sipo2" || mission.id === "sf.piso2") {
+      if (components.filter((c) => isRegType(c.typeId)).length < 2) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message: "Shift chain needs ≥2 REGISTERs on a shared CLK · Living Device",
+        };
+      }
+    }
+    if (mission.id === "sf.clk-en" || mission.id === "sf.async-rst") {
+      if (!components.some((c) => isRegType(c.typeId))) {
+        return {
+          ok: false,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: mission.rows.length,
+          message: "Place a REGISTER and wire enable/reset path · Living Device",
         };
       }
     }
@@ -1138,7 +1208,7 @@ export function checkMission(
     }
     return checkRegisterHold(mission, components, wires);
   }
-  if (mission.id === "sf.mux21" || mission.id === "sf.alu-bit" || mission.id === "sf.rv-decode" || mission.id === "sf.alu-or" || mission.id === "sf.branch-pc" || mission.id === "sf.forward-mux" || mission.id === "sf.shift2") {
+  if (mission.id === "sf.mux21" || mission.id === "sf.alu-bit" || mission.id === "sf.rv-decode" || mission.id === "sf.alu-or" || mission.id === "sf.branch-pc" || mission.id === "sf.forward-mux" || mission.id === "sf.shift2" || mission.id === "sf.load-use-stall" || mission.id === "sf.ready-valid" || mission.id === "sf.tag-hit" || mission.id === "sf.or-cover" || mission.id === "sf.wb-mux" || mission.id === "sf.stall-tax" || mission.id === "sf.dec24" || mission.id === "sf.demux12") {
     if (mission.id === "sf.alu-bit") {
       const hasXor = components.some((c) => c.typeId === "C-XOR");
       const hasMux = components.some((c) => c.typeId === "C-MUX2");

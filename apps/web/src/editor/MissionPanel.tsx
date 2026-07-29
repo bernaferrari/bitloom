@@ -28,6 +28,7 @@ import {
   loadCampaign,
   unlockedCapsuleIds,
 } from "../lib/campaignPaths";
+import { defaultUnlockedCapsuleIds } from "../lib/distinctLabs";
 import { currentStage, labBeatForCapsule } from "../lib/curriculumStages";
 import {
   getPredictionLocked,
@@ -231,9 +232,21 @@ export function MissionPanel(props: {
     }
   });
 
+  const [labSearch, setLabSearch] = createSignal("");
   const missionList = createMemo(() => {
-    const unlocked = unlockedCapsuleIds(camp());
-    return MISSIONS.filter((m) => unlocked.has(m.id) || completed().has(m.id) || m.id === liveMission().id);
+    const q = labSearch().trim().toLowerCase();
+    // Full unlock when searching archive; default rail hides reskin electives.
+    const unlocked = q
+      ? unlockedCapsuleIds(camp())
+      : defaultUnlockedCapsuleIds(unlockedCapsuleIds(camp()));
+    const base = MISSIONS.filter(
+      (m) => unlocked.has(m.id) || completed().has(m.id) || m.id === liveMission().id,
+    );
+    if (!q) return base;
+    return base.filter((m) => {
+      const title = (m.title || "").toLowerCase();
+      return m.id.toLowerCase().includes(q) || title.includes(q);
+    });
   });
 
   return (
@@ -259,6 +272,17 @@ export function MissionPanel(props: {
             <div id="mission-panel-title" class="mt-1 text-[15px] font-semibold tracking-tight text-foreground">
               {copy().title}
             </div>
+            <label class="mt-2 block">
+              <span class="sr-only">Search labs</span>
+              <input
+                type="search"
+                class="cs-input w-full text-[12px]"
+                data-lab-search
+                placeholder="Search labs (archive)…"
+                value={labSearch()}
+                onInput={(e) => setLabSearch(e.currentTarget.value)}
+              />
+            </label>
             <Show
               when={labBeatForCapsule(
                 currentStage(Array.from(completed())),
