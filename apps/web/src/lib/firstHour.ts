@@ -121,12 +121,16 @@ export function recommendedPlaceType(
     }
     case "sf.dec24": {
       if (components.some((c) => c.typeId === "C-DECODER24")) return null;
-      if (countType(components, "C-NOT") >= 2 && countType(components, "C-AND") >= 4) return null;
-      return "C-DECODER24";
+      if (countType(components, "C-NOT") < 2) return "C-NOT";
+      if (countType(components, "C-AND") < 4) return "C-AND";
+      return null;
     }
     case "sf.demux12": {
       if (components.some((c) => c.typeId === "C-DEMUX12")) return null;
-      return "C-DEMUX12";
+      const hasNot = components.some((c) => c.typeId === "C-NOT");
+      if (!hasNot) return "C-NOT";
+      if (countType(components, "C-AND") < 2) return "C-AND";
+      return null;
     }
     case "sf.d-latch": {
       if (components.some((c) => c.typeId === "C-LATCH" || c.typeId === "C-MUX2")) return null;
@@ -241,11 +245,6 @@ export function recommendedPlaceType(
     case "sf.alu-bit": {
       if (countType(components, "C-XOR") < 1) return "C-XOR";
       if (countType(components, "C-MUX2") < 1) return "C-MUX2";
-      return null;
-    }
-    case "sf.dec24": {
-      if (countType(components, "C-NOT") < 2) return "C-NOT";
-      if (countType(components, "C-AND") < 4) return "C-AND";
       return null;
     }
     case "sf.traffic": {

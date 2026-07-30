@@ -1216,7 +1216,7 @@ export function checkMission(
     }
     return checkRegisterHold(mission, components, wires);
   }
-  if (mission.id === "sf.mux21" || mission.id === "sf.alu-bit" || mission.id === "sf.rv-decode" || mission.id === "sf.alu-or" || mission.id === "sf.branch-pc" || mission.id === "sf.forward-mux" || mission.id === "sf.shift2" || mission.id === "sf.load-use-stall" || mission.id === "sf.ready-valid" || mission.id === "sf.tag-hit" || mission.id === "sf.or-cover" || mission.id === "sf.wb-mux" || mission.id === "sf.stall-tax" || mission.id === "sf.dec24" || mission.id === "sf.demux12") {
+  if (mission.id === "sf.mux21" || mission.id === "sf.alu-bit" || mission.id === "sf.rv-decode" || mission.id === "sf.alu-or" || mission.id === "sf.branch-pc" || mission.id === "sf.forward-mux" || mission.id === "sf.shift2" || mission.id === "sf.load-use-stall" || mission.id === "sf.ready-valid" || mission.id === "sf.tag-hit" || mission.id === "sf.or-cover" || mission.id === "sf.wb-mux" || mission.id === "sf.stall-tax") {
     if (mission.id === "sf.alu-bit") {
       const hasXor = components.some((c) => c.typeId === "C-XOR");
       const hasMux = components.some((c) => c.typeId === "C-MUX2");

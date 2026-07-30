@@ -14538,7 +14538,7 @@ if (kind === "rv32i-core") {
     placeComponent(binding, "C-LED", { x: 720, y: 206 }, { label: "Q" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("T flip-flop — place REGISTER + XOR so D=T⊕Q, wire CLK · Living Device", configuredLocale()));
-    host.armPlaceType?.("C-REGISTER");
+    host.armPlaceType?.("C-TFF");
     queueMicrotask(() => fitCircuitToView());
     refresh();
     return;
@@ -14551,7 +14551,7 @@ if (kind === "rv32i-core") {
     placeComponent(binding, "C-LED", { x: 700, y: 206 }, { label: "Q" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("D latch — build gated latch (follow D while EN=1, hold when EN=0) · Living Device", configuredLocale()));
-    host.armPlaceType?.("C-NAND");
+    host.armPlaceType?.("C-LATCH");
     queueMicrotask(() => fitCircuitToView());
     refresh();
     return;
@@ -14683,7 +14683,7 @@ if (kind === "rv32i-core") {
     placeComponent(binding, "C-LED", { x: 640, y: 280 }, { label: "Y1" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("1:2 demux — route D to Y0/Y1 by S · Living Device", configuredLocale()));
-    host.armPlaceType?.("C-AND");
+    host.armPlaceType?.("C-DEMUX12");
     queueMicrotask(() => fitCircuitToView());
     refresh();
     return;
