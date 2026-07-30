@@ -25,6 +25,8 @@ describe("starved fabric guide is optional invitation", () => {
         coverageMet: false,
         flowing: false,
         emitterCount: 1,
+        capacityOk: true,
+        bottleneck: "emitters",
         starved: true,
       } as never,
       demandLevel: 2,

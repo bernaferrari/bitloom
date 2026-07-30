@@ -14886,8 +14886,14 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
 
                 <span class="cs-toast-budget">
                   {boardBudget().gates}g · {boardBudget().wires}n · τ≈{boardBudget().delay}
-                  <span class="opacity-70" data-foundry-score title={factoryScore().blurb}>
+                  <span
+                    class="opacity-70"
+                    data-foundry-score
+                    data-foundry-capacity={String(factoryScore().capacity)}
+                    title={`${factoryScore().blurb} · capacity ${factoryScore().capacity}`}
+                  >
                     · {factoryScore().label} {factoryScore().total}
+                    <span class="opacity-80"> · cap {factoryScore().capacity}</span>
                   </span>
                   <button
                     type="button"

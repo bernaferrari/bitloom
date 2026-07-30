@@ -105,16 +105,38 @@ export function recommendedPlaceType(
       return hasMux ? null : "C-MUX2";
     }
     case "sf.half-add": {
+      if (components.some((c) => c.typeId === "C-HALFADD")) return null;
       const hasXor = components.some((c) => c.typeId === "C-XOR");
       if (!hasXor) return "C-XOR";
       if (!hasAndFamily(components)) return "C-AND";
       return null;
     }
     case "sf.full-add": {
+      if (components.some((c) => c.typeId === "C-ADDER")) return null;
+      if (countType(components, "C-HALFADD") >= 2 && countType(components, "C-OR") >= 1) return null;
       if (countType(components, "C-XOR") < 2) return "C-XOR";
       if (countType(components, "C-AND") < 2) return "C-AND";
       if (countType(components, "C-OR") < 1) return "C-OR";
       return null;
+    }
+    case "sf.dec24": {
+      if (components.some((c) => c.typeId === "C-DECODER24")) return null;
+      if (countType(components, "C-NOT") >= 2 && countType(components, "C-AND") >= 4) return null;
+      return "C-DECODER24";
+    }
+    case "sf.demux12": {
+      if (components.some((c) => c.typeId === "C-DEMUX12")) return null;
+      return "C-DEMUX12";
+    }
+    case "sf.d-latch": {
+      if (components.some((c) => c.typeId === "C-LATCH" || c.typeId === "C-MUX2")) return null;
+      return "C-LATCH";
+    }
+    case "sf.t-ff": {
+      if (components.some((c) => c.typeId === "C-TFF")) return null;
+      if (components.some((c) => c.typeId === "C-REGISTER") && components.some((c) => c.typeId === "C-XOR"))
+        return null;
+      return "C-TFF";
     }
     case "sf.code-and":
       // CODE already on board — learner edits body, does not place another gate
