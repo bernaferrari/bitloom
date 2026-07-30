@@ -32541,12 +32541,14 @@ export function scoreQuizAnswer(
   const eligible = quizEligiblePhrases(item.keyPhrases);
   // Fall back to raw list only if the bank entry is entirely glue (should not ship).
   const pool = eligible.length > 0 ? eligible : item.keyPhrases;
+  const held = !!item.heldOut;
   const hits = pool.filter((p) => {
     const needle = p.toLowerCase().trim();
     if (!needle) return false;
     if (text.includes(needle)) return true;
-    // Stem match only for single-token phrases (avoid "a and b" matching token "a")
-    if (!/\s/.test(needle) && needle.length >= 5) {
+    // Practice only: stem match for single-token phrases (avoid "a and b" → token "a").
+    // Held-out / exam banks stay phrase-exact so keyword stems cannot freepass transfer.
+    if (!held && !/\s/.test(needle) && needle.length >= 5) {
       const stem = needle.replace(/(ing|ed|es|s)$/i, "");
       if (stem.length >= 4) {
         return tokens.some((tok) => tok.length >= 4 && (tok.startsWith(stem) || stem.startsWith(tok)));
@@ -32554,11 +32556,14 @@ export function scoreQuizAnswer(
     }
     return false;
   });
-  // Slightly stricter on short answers: need min phrases AND answer length floor
+  // Short-answer floor: practice is light; held-out needs a real written clause.
   const need = Math.min(item.minPhrases, pool.length);
-  const longEnough = text.replace(/\s+/g, " ").trim().length >= Math.max(12, need * 4);
+  const minLen = held ? Math.max(28, need * 10) : Math.max(12, need * 4);
+  const longEnough = text.replace(/\s+/g, " ").trim().length >= minLen;
   const score = pool.length ? hits.length / pool.length : 0;
-  return { ok: hits.length >= need && longEnough, score, hits };
+  // Held-out also needs ≥35% phrase coverage so two lucky tokens cannot clear a deep bank.
+  const coverageOk = !held || score >= 0.35 || hits.length >= Math.max(need + 1, Math.ceil(pool.length * 0.35));
+  return { ok: hits.length >= need && longEnough && coverageOk, score, hits };
 }
 
 export type ExamResult = {

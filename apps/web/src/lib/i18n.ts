@@ -305,6 +305,8 @@ export type MessageKey =
   | "quiz.retakeMastery"
   | "quiz.reasoning"
   | "quiz.heldoutNote"
+  | "quiz.autogradeNote"
+  | "quiz.autogradeNoteHeldout"
   | "quiz.pathUnlockNote"
   | "quiz.readinessDisclaimer"
   | "clear.nextMission"
@@ -3647,6 +3649,8 @@ const en: Record<MessageKey, string> = {
   "quiz.heldoutTitle": "Law: held-out review is offline on purpose on Living Device. Held-out review · Living Device offline on purpose.",
   "quiz.pathTitle": "Law: held-out path transfer is offline on purpose. Path transfer (held-out) · Living Device offline.",
   "quiz.heldoutNote": "Law: held-out never appears in missions; board offline here. Held-out items never appear in missions · Living Device offline on purpose here.",
+  "quiz.autogradeNote": "Law: auto-grade is keyword practice — not a proctored exam score. Auto-grade matches key phrases for practice feedback · Living Device labs remain the honesty path.",
+  "quiz.autogradeNoteHeldout": "Law: held-out auto-grade is a phrase rubric, not human grading. Phrase-rubric check only — write full clauses; stems alone do not clear transfer · Living Device offline on purpose.",
   "home.heldOutForm": "Held-out form · Living Device check",
   "quiz.delayedSpacing": "Law: ~12h after cert before held-out battery. MIT-style spacing: this held-out battery unlocks about 12 hours after Gate-1 certification, then stays available. Living Device labs stay open for rebuild. Support FAQ · exam.",
   "status.timedPathOn": "Law: timed path waits gate delayPs before settle. Timed path on — Living Device waits gate delayPs.",
@@ -5653,6 +5657,8 @@ const ptBR: Record<MessageKey, string> = {
   "quiz.heldoutTitle": "Lei: revisão de retenção (itens reservados) é offline de propósito no Dispositivo Vivo. Revisão de retenção · Dispositivo Vivo offline de propósito.",
   "quiz.pathTitle": "Lei: transferência de caminho held-out é offline de propósito. Transferência de caminho (held-out) · Dispositivo Vivo offline.",
   "quiz.heldoutNote": "Lei: reservados nunca aparecem em missões; placa offline aqui. Itens reservados nunca aparecem em missões · Dispositivo Vivo offline de propósito aqui.",
+  "quiz.autogradeNote": "Lei: auto-nota é prática por palavras-chave — não é nota de exame proctorado. A auto-nota casa frases-chave para feedback de prática · labs do Dispositivo Vivo continuam o caminho honesto.",
+  "quiz.autogradeNoteHeldout": "Lei: auto-nota de retenção é rubrica de frases, não correção humana. Só rubrica de frases — escreva cláusulas completas; radicais sozinhos não limpam transferência · Dispositivo Vivo offline de propósito.",
   "home.heldOutForm": "Formulário de retenção · checagem do Dispositivo Vivo",
   "quiz.delayedSpacing": "Lei: ~12h após a cert antes da bateria reservada. Espaçamento estilo MIT: esta bateria reservada destrava cerca de 12 horas após a certificação Gate-1 e depois fica disponível. Labs do Dispositivo Vivo ficam abertos para reconstruir. FAQ de Suporte · exame.",
   "status.timedPathOn": "Lei: caminho temporizado espera delayPs da porta antes de assentar. Caminho temporizado on — o Dispositivo Vivo espera delayPs da porta.",

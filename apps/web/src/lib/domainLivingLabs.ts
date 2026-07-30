@@ -1,5 +1,6 @@
 /** Weak-domain → Living Device lab handoff after exams. */
 import { SIGNAL_FOUNDRY, type ChallengeCapsule } from "./foundryCurriculum";
+import { isArchiveLab, isDistinctLab } from "./distinctLabs";
 
 /** Preferred living (or blueprint) labs when a domain shows weak on exam. */
 const DOMAIN_LAB_PREFERENCE: Record<string, string[]> = {
@@ -63,15 +64,24 @@ export function specialtyElectivesForWeakDomains(
   if (!domainIds?.length) return [];
   const out: DomainLabLink[] = [];
   const seen = new Set<string>();
-  const lim = Math.max(1, Math.min(24, limitPerDomain | 0));
+  const lim = Math.max(1, Math.min(6, limitPerDomain | 0));
   for (const d of domainIds) {
     const prefs = DOMAIN_SPECIALTY_ELECTIVES[d] ?? DOMAIN_LAB_PREFERENCE[d] ?? [];
+    // Prefer distinct mastery; archive reskins only fill if under limit.
+    const ranked = [
+      ...prefs.filter((id) => isDistinctLab(id)),
+      ...prefs.filter((id) => !isDistinctLab(id) && !isArchiveLab(id)),
+      ...prefs.filter((id) => isArchiveLab(id)),
+    ];
     let n = 0;
-    for (const id of prefs) {
+    for (const id of ranked) {
       if (n >= lim) break;
       if (seen.has(id)) continue;
       const cap = capsuleById(id);
       if (!cap) continue;
+      // Default handoff: skip pure archive unless nothing distinct exists yet
+      if (isArchiveLab(id) && n > 0) continue;
+      if (isArchiveLab(id) && ranked.some((x) => isDistinctLab(x) && !seen.has(x))) continue;
       seen.add(id);
       out.push(toLink(d, cap));
       n++;
@@ -104,10 +114,17 @@ export function livingLabsForWeakDomains(
       return true;
     };
     const prefCaps = prefs.map((id) => capsuleById(id)).filter(Boolean) as ChallengeCapsule[];
+    // Distinct living first, then other living — archive reskins last.
+    const rankLiving = (c: ChallengeCapsule) =>
+      isDistinctLab(c.id) ? 0 : isArchiveLab(c.id) ? 2 : 1;
     // In-domain living first (so computer_org is not stolen by microarchitecture prefs),
     // then cross-domain living prefs (e.g. memory_systems still hands off handshake rebuilds).
-    const livingInDomain = prefCaps.filter((c) => c.scaffold === "living" && c.domainId === d);
-    const livingCross = prefCaps.filter((c) => c.scaffold === "living" && c.domainId !== d);
+    const livingInDomain = prefCaps
+      .filter((c) => c.scaffold === "living" && c.domainId === d)
+      .sort((a, b) => rankLiving(a) - rankLiving(b));
+    const livingCross = prefCaps
+      .filter((c) => c.scaffold === "living" && c.domainId !== d)
+      .sort((a, b) => rankLiving(a) - rankLiving(b));
     const livingPrefs = [...livingInDomain, ...livingCross];
     const otherPrefs = prefCaps.filter((c) => c.scaffold !== "living" && c.scaffold !== "blueprint");
     const blueprintRank = (id: string) => {

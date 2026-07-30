@@ -368,6 +368,11 @@ return (
               ? t("exam.tipPracticeBlurb", localeId())
               : t("exam.tipExamBlurb", localeId())}
           </div>
+          <div class="mt-1 opacity-80" data-exam-autograde-note>
+            {mode() === "practice"
+              ? t("quiz.autogradeNote", localeId())
+              : t("quiz.autogradeNoteHeldout", localeId())}
+          </div>
           <button
             type="button"
             class="cs-btn cs-btn--xs mt-1.5 w-full"

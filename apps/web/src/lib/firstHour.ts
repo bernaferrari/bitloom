@@ -205,6 +205,9 @@ export function recommendedPlaceType(
     case "sf.ring3":
     case "sf.uart-shift":
       return countType(components, "C-REGISTER") >= 3 ? null : "C-REGISTER";
+    case "sf.sipo2":
+    case "sf.piso2":
+      return countType(components, "C-REGISTER") >= 2 ? null : "C-REGISTER";
     case "sf.mem-bit": {
       if (countType(components, "C-REGISTER") < 1) return "C-REGISTER";
       if (countType(components, "C-NOT") < 1) return "C-NOT";
