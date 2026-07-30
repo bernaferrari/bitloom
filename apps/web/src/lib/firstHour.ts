@@ -127,8 +127,14 @@ export function recommendedPlaceType(
     }
     case "sf.demux12": {
       if (components.some((c) => c.typeId === "C-DEMUX12")) return null;
-      const hasNot = components.some((c) => c.typeId === "C-NOT");
-      if (!hasNot) return "C-NOT";
+      if (
+        components.some((c) => c.typeId === "C-NOT") &&
+        countType(components, "C-AND") >= 2
+      )
+        return null;
+      if (!components.some((c) => c.typeId === "C-NOT") && countType(components, "C-AND") === 0)
+        return "C-DEMUX12";
+      if (!components.some((c) => c.typeId === "C-NOT")) return "C-NOT";
       if (countType(components, "C-AND") < 2) return "C-AND";
       return null;
     }
@@ -155,8 +161,11 @@ export function recommendedPlaceType(
     }
     case "sf.timing-delay":
       return countType(components, "C-NOT") >= 1 ? null : "C-NOT";
-    case "sf.sr-nor":
-      return countType(components, "C-NOR") >= 2 ? null : "C-NOR";
+    case "sf.sr-nor": {
+      if (components.some((c) => c.typeId === "C-SR")) return null;
+      if (countType(components, "C-NOR") >= 2) return null;
+      return "C-NOR";
+    }
     case "sf.alu-w4":
     case "sf.add-w4":
     case "sf.alu-w8":
@@ -253,6 +262,7 @@ export function recommendedPlaceType(
       return null;
     }
     case "sf.jk-ff": {
+      if (components.some((c) => c.typeId === "C-JKFF")) return null;
       if (countType(components, "C-REGISTER") < 1) return "C-REGISTER";
       if (countType(components, "C-NOT") < 2) return "C-NOT";
       if (countType(components, "C-AND") < 2) return "C-AND";

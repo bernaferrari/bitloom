@@ -383,4 +383,70 @@ describe("M5 sequential clear contracts", () => {
     expect(r.passed).toBe(m.rows.length);
   });
 
+
+  it("native C-JKFF clears sf.jk-ff multi-step", () => {
+    const m = missionById("sf.jk-ff")!;
+    // JKFF pins: j(0,12) k(0,24) clk(0,36) q(60,24)
+    const comps = [
+      { id: "j", typeId: "C-INPUT", x: 120, y: 160, label: "J" },
+      { id: "k", typeId: "C-INPUT", x: 120, y: 240, label: "K" },
+      { id: "clk", typeId: "C-INPUT", x: 120, y: 320, label: "CLK" },
+      { id: "ff", typeId: "C-JKFF", x: 320, y: 180 },
+      { id: "q", typeId: "C-LED", x: 520, y: 190, label: "Q" },
+    ] as never[];
+    const wires = [
+      { id: "w1", points: [{ x: 148, y: 174 }, { x: 240, y: 174 }, { x: 240, y: 192 }, { x: 320, y: 192 }] },
+      { id: "w2", points: [{ x: 148, y: 254 }, { x: 240, y: 254 }, { x: 240, y: 204 }, { x: 320, y: 204 }] },
+      { id: "w3", points: [{ x: 148, y: 334 }, { x: 240, y: 334 }, { x: 240, y: 216 }, { x: 320, y: 216 }] },
+      { id: "w4", points: [{ x: 380, y: 204 }, { x: 520, y: 204 }, { x: 520, y: 204 }] },
+    ] as never[];
+    const r = checkMission(m, comps, wires);
+    expect(r.ok, r.message).toBe(true);
+    expect(r.passed).toBe(m.rows.length);
+  });
+
+  it("native C-SR clears sf.sr-nor hold sequence", () => {
+    const m = missionById("sf.sr-nor")!;
+    // SR: s(0,12) r(0,28) q(56,20)
+    const comps = [
+      { id: "s", typeId: "C-INPUT", x: 140, y: 180, label: "S" },
+      { id: "r", typeId: "C-INPUT", x: 140, y: 280, label: "R" },
+      { id: "sr", typeId: "C-SR", x: 320, y: 196 },
+      { id: "q", typeId: "C-LED", x: 500, y: 196, label: "Q" },
+    ] as never[];
+    const wires = [
+      { id: "w1", points: [{ x: 168, y: 194 }, { x: 240, y: 194 }, { x: 240, y: 208 }, { x: 320, y: 208 }] },
+      { id: "w2", points: [{ x: 168, y: 294 }, { x: 240, y: 294 }, { x: 240, y: 224 }, { x: 320, y: 224 }] },
+      { id: "w3", points: [{ x: 376, y: 216 }, { x: 500, y: 216 }, { x: 500, y: 210 }] },
+    ] as never[];
+    const r = checkMission(m, comps, wires);
+    expect(r.ok, r.message).toBe(true);
+    expect(r.passed).toBe(m.rows.length);
+  });
+
+  it("native C-DECODER24 clears sf.dec24", () => {
+    const m = missionById("sf.dec24")!;
+    // DECODER24: a(0,16) b(0,40) y0(64,10) y1(64,22) y2(64,34) y3(64,46)
+    const comps = [
+      { id: "a", typeId: "C-INPUT", x: 120, y: 180, label: "A" },
+      { id: "b", typeId: "C-INPUT", x: 120, y: 300, label: "B" },
+      { id: "d", typeId: "C-DECODER24", x: 300, y: 180 },
+      { id: "y0", typeId: "C-LED", x: 500, y: 140, label: "Y0" },
+      { id: "y1", typeId: "C-LED", x: 500, y: 200, label: "Y1" },
+      { id: "y2", typeId: "C-LED", x: 500, y: 260, label: "Y2" },
+      { id: "y3", typeId: "C-LED", x: 500, y: 320, label: "Y3" },
+    ] as never[];
+    const wires = [
+      { id: "w1", points: [{ x: 148, y: 194 }, { x: 220, y: 194 }, { x: 220, y: 196 }, { x: 300, y: 196 }] },
+      { id: "w2", points: [{ x: 148, y: 314 }, { x: 220, y: 314 }, { x: 220, y: 220 }, { x: 300, y: 220 }] },
+      { id: "w3", points: [{ x: 364, y: 190 }, { x: 430, y: 190 }, { x: 430, y: 154 }, { x: 500, y: 154 }] },
+      { id: "w4", points: [{ x: 364, y: 202 }, { x: 430, y: 202 }, { x: 430, y: 214 }, { x: 500, y: 214 }] },
+      { id: "w5", points: [{ x: 364, y: 214 }, { x: 430, y: 214 }, { x: 430, y: 274 }, { x: 500, y: 274 }] },
+      { id: "w6", points: [{ x: 364, y: 226 }, { x: 430, y: 226 }, { x: 430, y: 334 }, { x: 500, y: 334 }] },
+    ] as never[];
+    const r = checkMission(m, comps, wires);
+    expect(r.ok, r.message).toBe(true);
+    expect(r.passed).toBe(m.rows.length);
+  });
+
 });

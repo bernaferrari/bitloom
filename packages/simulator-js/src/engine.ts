@@ -705,7 +705,8 @@ export class JsEngine {
           outs.slice(0, 4).map((node) => ({ node, value: "X" as Logic })),
         );
       }
-      const idx = (a === "1" ? 2 : 0) + (b === "1" ? 1 : 0);
+      // A is low bit, B is high bit: Y0=¬A¬B … Y3=A∧B
+      const idx = (a === "1" ? 1 : 0) + (b === "1" ? 2 : 0);
       return this.writeOutNodes(
         gate,
         [0, 1, 2, 3].map((i) => ({

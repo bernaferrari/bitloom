@@ -14293,7 +14293,7 @@ if (kind === "cmp-gt") {
     placeComponent(binding, "C-LED", { x: 620, y: 226 }, { label: "Y" });
     setSeededEmpty(true);
     setStatus(coachToastCopy("GT flag — place NOT+AND: Y = A AND NOT B · Living Device", configuredLocale()));
-    host.armPlaceType?.("C-NOT");
+    host.armPlaceType?.("C-NOR");
     queueMicrotask(() => fitCircuitToView());
     refresh();
     return;

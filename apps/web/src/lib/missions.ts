@@ -1103,20 +1103,24 @@ export function checkMission(
       }
     }
     if (mission.id === "sf.jk-ff") {
-      const hasReg = components.some((c) => isRegType(c.typeId));
-      const nots = components.filter((c) => c.typeId === "C-NOT").length;
-      const ands = components.filter((c) => c.typeId === "C-AND").length;
-      const hasOr = components.some((c) => c.typeId === "C-OR");
-      if (!hasReg || nots < 2 || ands < 2 || !hasOr) {
-        return {
-          ok: false,
-          missingInputs: [],
-          missingOutputs: [],
-          rows: [],
-          passed: 0,
-          total: mission.rows.length,
-          message: "JK needs REGISTER + 2×NOT + 2×AND + OR for D=(J∧¬Q)∨(¬K∧Q) · Living Device",
-        };
+      if (components.some((c) => c.typeId === "C-JKFF")) {
+        /* native JK cell */
+      } else {
+        const hasReg = components.some((c) => isRegType(c.typeId));
+        const nots = components.filter((c) => c.typeId === "C-NOT").length;
+        const ands = components.filter((c) => c.typeId === "C-AND").length;
+        const hasOr = components.some((c) => c.typeId === "C-OR");
+        if (!hasReg || nots < 2 || ands < 2 || !hasOr) {
+          return {
+            ok: false,
+            missingInputs: [],
+            missingOutputs: [],
+            rows: [],
+            passed: 0,
+            total: mission.rows.length,
+            message: "JK needs C-JKFF or REGISTER + 2×NOT + 2×AND + OR · Living Device",
+          };
+        }
       }
     }
     if (mission.id === "sf.seq-10") {
