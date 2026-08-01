@@ -30,6 +30,8 @@ describe("spine lamp seeds", () => {
       }
     }
     const missing: string[] = [];
+    // blank = intentional empty desk (blueprint oral) — no lamps required
+    seedKinds.delete("blank");
     for (const kind of [...seedKinds].sort()) {
       const b = block(kind);
       if (!b) {

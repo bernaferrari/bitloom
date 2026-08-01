@@ -25,4 +25,24 @@ describe("mission seed resolve", () => {
     expect(home).toMatch(/seedForMissionId\(x\.id\) \?\? "blank"/);
     expect(home).not.toMatch(/function seedForMissionId/);
   });
+
+  it("spine blueprint seeds prefer related living desk or empty board", () => {
+    // explicit blank → no starter
+    expect(seedForMissionId("sf.kmap2", "blank")).toBeUndefined();
+    expect(seedForMissionId("sf.path-synth", "blank")).toBeUndefined();
+    expect(seedForMissionId("sf.rv-explain", "blank")).toBeUndefined();
+    // related living desk
+    expect(seedForMissionId("sf.setup-hold", "setup-live")).toBe("setup-live");
+    expect(seedForMissionId("sf.meta-sync", "two-ff")).toBe("two-ff");
+    expect(seedForMissionId("sf.handshake", "ready-valid")).toBe("ready-valid");
+    expect(seedForMissionId("sf.cache-hit", "tag-hit")).toBe("tag-hit");
+    expect(seedForMissionId("sf.pipe-hazard", "load-use-stall")).toBe("load-use-stall");
+    expect(seedForMissionId("sf.cla-idea", "add-w4")).toBe("add-w4");
+    expect(seedForMissionId("sf.datapath1", "wb-mux")).toBe("wb-mux");
+    expect(seedForMissionId("sf.cpi-reflect", "stall-tax")).toBe("stall-tax");
+    // alias fallback when catalog omits
+    expect(seedForMissionId("sf.setup-hold")).toBe("setup-live");
+    expect(seedForMissionId("sf.rv32i-sum")).toBe("rv32i-core");
+    expect(seedForMissionId("sf.sipo2")).toBe("sipo");
+  });
 });

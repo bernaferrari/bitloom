@@ -336,7 +336,6 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.cla-idea":
       return ["adder_chain"];
     case "sf.shift-reg":
-    case "sf.shift2":
     case "sf.jk-ff":
     case "sf.sr-nor":
     case "sf.reg-hold":
@@ -345,7 +344,6 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.fsm-door":
     case "sf.seq-10":
     case "sf.traffic":
-    case "sf.gray2":
       return ["fsm_pulse"];
     case "sf.forward-mux":
     case "sf.load-use-stall":
@@ -355,10 +353,8 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.wb-mux":
       return ["alu_muxer"];
     case "sf.ready-valid":
-    case "sf.handshake":
       return ["handshake_pro"];
     case "sf.two-ff":
-    case "sf.meta-sync":
     case "sf.setup-live":
     case "sf.setup-hold":
     case "sf.timing-delay":
@@ -370,12 +366,7 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["cache_sense"];
     case "sf.voltage":
       return ["bus_discipline"];
-    case "sf.alu-w4":
-    case "sf.alu-w8":
-    case "sf.add-w4":
-    case "sf.reg-w4":
       return ["width_nibble"];
-    case "sf.rv32i-build":
     case "sf.rv-decode":
       return ["rv_builder"];
     case "sf.dec24":
@@ -387,11 +378,9 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.yosys-fpga":
       return ["code_is_structure"];
     case "sf.dvfs-island":
-    case "sf.clock-power-gate":
       return ["cmos_opened"];
     case "sf.sar-dac":
     case "sf.gpio-irq":
-    case "sf.frac-pll":
       return ["bus_discipline"];
     case "sf.rtos-task":
       return ["datapath_cartographer"];
@@ -1154,7 +1143,6 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.tlb-sd":
     case "sf.mesi-f":
     case "sf.dir-inv":
-    case "sf.tlb-sh":
     case "sf.way-p":
     case "sf.nru":
     case "sf.rrpv":
@@ -1211,11 +1199,6 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.min-h":
     case "sf.sync-rel":
       return ["fsm_pulse", "both_agree"];
-    case "sf.pte-r":
-    case "sf.pte-w":
-    case "sf.pte-x":
-    case "sf.pte-a":
-    case "sf.pte-d":
       return ["layer_walker", "both_agree"];
 
     case "sf.vipt-a":
@@ -1227,7 +1210,6 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.pte-g":
     case "sf.excl-c":
       return ["layer_walker", "both_agree"];
-    case "sf.flist":
       return ["path_walker", "both_agree"];
 
     case "sf.bht-t":
@@ -1239,7 +1221,6 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.preg":
     case "sf.fl-rec":
       return ["path_walker", "both_agree"];
-    case "sf.rr-arb":
       return ["handshake_pro", "both_agree"];
 
     case "sf.ex-ok":
@@ -1261,7 +1242,6 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.pmp-a":
     case "sf.vect-t":
       return ["core_runner", "both_agree"];
-    case "sf.b-fire":
       return ["handshake_pro", "both_agree"];
 
     case "sf.tok-b":
