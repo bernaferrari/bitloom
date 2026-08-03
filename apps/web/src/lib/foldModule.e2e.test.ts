@@ -1,6 +1,6 @@
 
 import { describe, expect, it, beforeEach } from "vitest";
-import { createCircuitDoc, placeComponent, addWire, listComponents } from "@circuit-studio/collab";
+import { createCircuitDoc, placeComponent, addWire, listComponents } from "@signal-foundry/collab";
 import { createAndSaveProject, loadProject } from "./projectStore";
 import { foldSelectionToModule } from "./foldModule";
 
@@ -32,7 +32,7 @@ describe("foldSelectionToModule e2e", () => {
       comps,
       // wires list from doc
       // @ts-expect-error listWires shape
-      (await import("@circuit-studio/collab")).listWires(doc),
+      (await import("@signal-foundry/collab")).listWires(doc),
       ids,
       parentId,
     );

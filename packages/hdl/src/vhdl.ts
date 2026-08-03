@@ -1,4 +1,4 @@
-import type { Netlist } from "@circuit-studio/simulator-js";
+import type { Netlist } from "@signal-foundry/simulator-js";
 
 /** Structural VHDL entity from a flat netlist (M6 slice). */
 export function netlistToVhdl(entityNameOrNetlist: string | Netlist, maybeNetlist?: Netlist): string {

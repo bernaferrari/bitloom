@@ -1593,6 +1593,7 @@ export type MessageKey =
     | "share.structuralPinView"
   | "share.editDefLive"
   | "share.logisimSecure"
+  | "share.logisimParityNote"
   | "share.importSupport"
   | "home.pathsUnlockBlurb"
   | "confirm.resetProgressApp"
@@ -1972,7 +1973,7 @@ const en: Record<MessageKey, string> = {
   "share.classOpaque": "Law: opaque boxes are preserved, not deleted. Opaque preserved · Living Device keeps the black box.",
   "share.classApproximated": "Law: approximated is best-effort, not exact. Approximated · Living Device best-effort.",
   "share.classEquivalent": "equivalent · Living Device behavior",
-  "share.classExact": "exact · Living Device parity",
+  "share.classExact": "exact · maps to a Living Device part",
   "share.warnTag": "WARN",
   "share.errTag": "ERR",
   "share.placeCount": "Law: place count is palette activity on fabric. Place {n} · Living Device palette.",
@@ -2140,7 +2141,7 @@ const en: Record<MessageKey, string> = {
   "quiz.practiceTitle": "Law: practice battery maps fails to rebuild. Practice battery · Living Device checks.",
   "quiz.focusing": "Law: focus domains, then rebuild on lamps. Focusing: {domains} · then Living Device labs.",
   "quiz.practiceWeakTitle": "Law: weak-domain practice, then Living Device rebuild. Practice · weak domains · Living Device rebuild next.",
-  "quiz.disclaimer": "Law: not official MIT questions — 6.1910-style mastery practice. Not official MIT exam questions — mastery practice aligned with public 6.1910-style topics. Living Device labs stay the honesty path. Support FAQ · MIT.",
+  "quiz.disclaimer": "Law: not official MIT questions — keyword/phrase auto-grade is practice feedback, not a human-proctored score. Not official MIT exam questions — mastery practice aligned with public 6.1910-style topics. Living Device labs stay the honesty path. Support FAQ · MIT.",
   "quiz.foundry": "Signal Foundry · Living Device",
   "quiz.closedTool": "Law: closed-tool is paper-style on purpose. Closed-tool: no sim, no forge, no AI. Paper-style reasoning. Living Device is offline on purpose.",
   "quiz.itemProgress": "Law: closed-tool item progress stays offline on purpose. Item {n} / {total} · {domain} · Living Device offline on purpose.",
@@ -3325,6 +3326,7 @@ const en: Record<MessageKey, string> = {
   "share.structuralPinView": "Law: structural pins are not sequential truth. Structural pin view · simulator owns real behavior for sequential / complex parts — Living Device lamps still decide.",
   "share.editDefLive": "Law: def edits update ports; sim still owns truth. Edit the def — inputs/outputs on the block update immediately. Wire them and run sim so Living Device lamps prove behavior.",
   "share.logisimSecure": "Law: unknown pieces preserved, never dropped silently. Secure parse with classification — unknown pieces are preserved, never dropped silently. Living Device import report stays navigable. Support FAQ · Logisim.",
+  "share.logisimParityNote": "Law: classified import shell — not full Logisim-evolution parity. Secure .circ shell classifies every object; weighted parity is incomplete on purpose · Living Device. Support FAQ · Logisim.",
   "share.importSupport": "Support FAQ · Logisim import on Living Device",
   "rail.allStagesClear": "Law: spine clear opens pipeline electives; machine still runs. All stages cleared — pipeline electives open · Living Device still runs the machine.",
   "a11y.skipMain": 'Skip to main content',
@@ -3983,7 +3985,7 @@ const ptBR: Record<MessageKey, string> = {
   "share.classOpaque": "Lei: caixas opacas são preservadas, não apagadas. Opaco preservado · o Dispositivo Vivo mantém a caixa-preta.",
   "share.classApproximated": "Lei: aproximado é melhor esforço, não exato. Aproximado · melhor esforço do Dispositivo Vivo.",
   "share.classEquivalent": "equivalente · comportamento do Dispositivo Vivo",
-  "share.classExact": "exato · paridade do Dispositivo Vivo",
+  "share.classExact": "exato · mapeia a uma peça do Dispositivo Vivo",
   "share.warnTag": "AVISO",
   "share.errTag": "ERRO",
   "share.placeCount": "Lei: contagem de colocação é atividade da paleta no tecido. Colocar {n} · paleta do Dispositivo Vivo.",
@@ -4150,7 +4152,7 @@ const ptBR: Record<MessageKey, string> = {
   "quiz.practiceTitle": "Lei: bateria de prática mapeia falhas para reconstruir. Bateria de prática · checagens do Dispositivo Vivo.",
   "quiz.focusing": "Lei: foque domínios, depois reconstrua nas lâmpadas. Foco: {domains} · depois labs do Dispositivo Vivo.",
   "quiz.practiceWeakTitle": "Lei: prática de domínios fracos, depois reconstruir no Dispositivo Vivo. Prática · domínios fracos · reconstruir no Dispositivo Vivo em seguida.",
-  "quiz.disclaimer": "Lei: não são questões oficiais MIT — prática de maestria estilo 6.1910. Não são questões oficiais de exame MIT — prática de maestria alinhada a tópicos públicos estilo 6.1910. Labs do Dispositivo Vivo continuam o caminho honesto. FAQ de Suporte · MIT.",
+  "quiz.disclaimer": "Lei: não são questões oficiais MIT — auto-nota por palavras/frases é feedback de prática, não nota de exame com fiscal humano. Não são questões oficiais de exame MIT — prática de maestria alinhada a tópicos públicos estilo 6.1910. Labs do Dispositivo Vivo continuam o caminho honesto. FAQ de Suporte · MIT.",
   "quiz.foundry": "Signal Foundry · Dispositivo Vivo",
   "quiz.closedTool": "Lei: ferramenta fechada é papel de propósito. Ferramenta fechada: sem simulação, sem forge, sem IA. Raciocínio estilo papel. O Dispositivo Vivo fica offline de propósito.",
   "quiz.itemProgress": "Lei: progresso de item de ferramenta fechada fica offline de propósito. Item {n} / {total} · {domain} · Dispositivo Vivo offline de propósito.",
@@ -5322,6 +5324,7 @@ const ptBR: Record<MessageKey, string> = {
   "share.structuralPinView": "Lei: pinos estruturais não são verdade sequencial. Vista de pinos estruturais · o simulador dona o comportamento real de peças sequenciais/complexas — lâmpadas do Dispositivo Vivo ainda decidem.",
   "share.editDefLive": "Lei: editar a def atualiza portas; o sim ainda dona a verdade. Edite a def — entradas/saídas no bloco atualizam na hora. Ligue e rode o sim para as lâmpadas do Dispositivo Vivo provarem o comportamento.",
   "share.logisimSecure": "Lei: peças desconhecidas preservadas, nunca dropadas em silêncio. Parse seguro com classificação — peças desconhecidas são preservadas, nunca dropadas em silêncio. Relatório de importação do Dispositivo Vivo fica navegável. FAQ de Suporte · Logisim.",
+  "share.logisimParityNote": "Lei: casca de importação classificada — não é paridade total com Logisim-evolution. A casca .circ classifica cada objeto; paridade ponderada fica incompleta de propósito · Dispositivo Vivo. FAQ de Suporte · Logisim.",
   "share.importSupport": "FAQ de Suporte · importação Logisim no Dispositivo Vivo",
   "rail.allStagesClear": "Lei: limpar o eixo abre eletivas de pipeline; a máquina ainda roda. Todos os estágios limpos — eletivas de pipeline abertas · o Dispositivo Vivo ainda roda a máquina.",
   "a11y.skipMain": "Ir para o conteúdo principal",

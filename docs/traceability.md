@@ -9,16 +9,16 @@ Generated from IMPLEMENTATION_MANIFEST.yaml.
 | FR-003 | CI entry script validate typecheck test build | E-001 | M0 | package.json#ci | done |
 | FR-004 | Manifest validates against JSON Schema | E-002 | M0 | scripts/validate-manifest.mjs | done |
 | FR-005 | Traceability ADR and dependency graph docs | E-002 | M0 | docs/* | done |
-| FR-010 | Stable product IDs and branded types | E-003 | M0 | @circuit-studio/core | done |
-| FR-011 | Schema version constants | E-003 | M0 | @circuit-studio/core | done |
-| FR-012 | Create empty project with default circuit | E-004 | M0 | @circuit-studio/project-model | done |
-| FR-013 | Validate project documents | E-004 | M0 | @circuit-studio/project-model | done |
-| FR-014 | Canonical JSON serialize parse round-trip | E-004 | M0 | @circuit-studio/project-model | done |
-| FR-020 | SolidJS Vite web app boots | E-005 | M0 | @circuit-studio/web | done |
-| FR-021 | Project shell shows name and circuit list | E-005 | M0 | @circuit-studio/web | done |
-| FR-022 | Empty loading error shell states | E-005 | M0 | @circuit-studio/web + @circuit-studio/ui | done |
-| FR-023 | Electron loads shared web UI | E-006 | M0 | @circuit-studio/desktop | done |
-| FR-024 | Desktop exposes no raw fs to renderer | E-006 | M0 | @circuit-studio/desktop preload | done |
+| FR-010 | Stable product IDs and branded types | E-003 | M0 | @signal-foundry/core | done |
+| FR-011 | Schema version constants | E-003 | M0 | @signal-foundry/core | done |
+| FR-012 | Create empty project with default circuit | E-004 | M0 | @signal-foundry/project-model | done |
+| FR-013 | Validate project documents | E-004 | M0 | @signal-foundry/project-model | done |
+| FR-014 | Canonical JSON serialize parse round-trip | E-004 | M0 | @signal-foundry/project-model | done |
+| FR-020 | SolidJS Vite web app boots | E-005 | M0 | @signal-foundry/web | done |
+| FR-021 | Project shell shows name and circuit list | E-005 | M0 | @signal-foundry/web | done |
+| FR-022 | Empty loading error shell states | E-005 | M0 | @signal-foundry/web + @signal-foundry/ui | done |
+| FR-023 | Electron loads shared web UI | E-006 | M0 | @signal-foundry/desktop | done |
+| FR-024 | Desktop exposes no raw fs to renderer | E-006 | M0 | @signal-foundry/desktop preload | done |
 | FR-030 | Yjs root and per-circuit subdocs | E-010 | M1 | — | todo |
 | FR-031 | Canvas2D retained scene graph | E-011 | M1 | — | todo |
 | FR-032 | Place wire select tools | E-012 | M1 | — | todo |

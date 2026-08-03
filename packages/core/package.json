@@ -1,5 +1,5 @@
 {
-  "name": "@circuit-studio/core",
+  "name": "@signal-foundry/core",
   "version": "0.1.0",
   "private": true,
   "type": "module",

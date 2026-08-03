@@ -2,7 +2,7 @@ import { needsSeedRescue, budgetCoachLine } from "./firstHour";
 import { noteMissionCheckFail, emptyStuck, stuckThreshold, blueprintMisses, steamApiName, pendingSteamUnlocks, queueSteamUnlock } from "./steamBridge";
 import { coreLabPassed, markCoreLabPass, resetCoreLabPass } from "./coreLabGate";
 import { describe, expect, it } from "vitest";
-import { layoutCodeBlock, parseCodeBlock } from "@circuit-studio/simulator-js";
+import { layoutCodeBlock, parseCodeBlock } from "@signal-foundry/simulator-js";
 import { glossaryTermsIn } from "./glossary";
 import { GATE1_SKILLS, SIGNAL_FOUNDRY, skillById } from "./foundryCurriculum";
 import {

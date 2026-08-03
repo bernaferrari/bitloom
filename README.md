@@ -30,7 +30,7 @@ MIT 6.1910–**aligned** Academy route is optional (Gate 1 readiness). See `docs
 | M5 Components P0+ | partial (gates/IO/clock/led/reg + truth vectors) |
 | M6 HDL | done (Starlark IR + VHDL structural) |
 | M7 AI agents | done (typed tools + proposal doc + permissions) |
-| M8 Logisim compat | done (secure XML shell + classification) |
+| M8 Logisim compat | done (secure XML shell + classification; **parity incomplete**) |
 | M9 Display Foundry / Steam polish | in progress |
 
 ## Locked stack
@@ -61,7 +61,7 @@ pnpm build:wasm     # optional WASM package
 ```text
 apps/web                 SolidJS product (Signal Foundry)
 apps/desktop             Electron + Steam shell
-packages/*               shared libraries (@circuit-studio/* scopes — rename deferred)
+packages/*               shared libraries (@signal-foundry/* scopes — rename deferred)
 crates/*                 Rust simulator + Starlark
 docs/                    Specs, ADRs, milestones, tickets
 ```
@@ -73,7 +73,7 @@ docs/                    Specs, ADRs, milestones, tickets
 - Play and engineering share one exact truth
 - Make Chip is the automation fantasy; demand creates bottlenecks
 - AI never edits raw project JSON / `.circ` under normal operation
-- Nothing disappears silently on Logisim import
+- Nothing disappears silently on Logisim import (classified shell — **not** full Logisim-evolution parity)
 - No dark-pattern engagement systems
 
 ## Steam + MIT quality bar (honest)

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { layoutSubcircuitBox, portsFromCircuitComponents } from "@circuit-studio/components";
+import { layoutSubcircuitBox, portsFromCircuitComponents } from "@signal-foundry/components";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const extras = readFileSync(

@@ -1,5 +1,5 @@
 {
-  "name": "@circuit-studio/logisim-compat",
+  "name": "@signal-foundry/logisim-compat",
   "version": "0.1.0",
   "private": true,
   "type": "module",

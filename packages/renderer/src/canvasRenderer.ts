@@ -1,4 +1,4 @@
-import type { Point } from "@circuit-studio/core";
+import type { Point } from "@signal-foundry/core";
 import type { Camera, LogicValue, RenderComponent, RenderPin, Scene } from "./types";
 import { createSceneGraph, type SceneGraph } from "./sceneGraph";
 

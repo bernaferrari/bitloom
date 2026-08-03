@@ -1,5 +1,5 @@
 {
-  "name": "@circuit-studio/hdl",
+  "name": "@signal-foundry/hdl",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -20,8 +20,8 @@
     "lint": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@circuit-studio/simulator-js": "workspace:*",
-    "@circuit-studio/starlark-wasm": "workspace:*"
+    "@signal-foundry/simulator-js": "workspace:*",
+    "@signal-foundry/starlark-wasm": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.3",

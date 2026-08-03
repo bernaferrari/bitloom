@@ -1,4 +1,4 @@
-import type { YComponent, YWire } from "@circuit-studio/collab";
+import type { YComponent, YWire } from "@signal-foundry/collab";
 
 export type Blueprint = {
   id: string;

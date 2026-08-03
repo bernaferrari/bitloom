@@ -7,7 +7,7 @@ import {
   runGeneratorProgram,
 } from "./starlark";
 import { netlistToVhdl } from "./vhdl";
-import { demoNotChain } from "@circuit-studio/simulator-js";
+import { demoNotChain } from "@signal-foundry/simulator-js";
 
 describe("starlark-rust generator", () => {
   it("evaluates inverter source via WASM", async () => {

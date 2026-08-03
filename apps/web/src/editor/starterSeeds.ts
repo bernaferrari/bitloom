@@ -2,9 +2,9 @@
  * Starter board seeds — extracted from CircuitStudio for maintainability.
  * Call with host bindings (place/addWire/fit/sim).
  */
-import type { CircuitBinding } from "@circuit-studio/collab";
-import { addWire, listComponents, placeComponent } from "@circuit-studio/collab";
-import { layoutCodeBlock, parseCodeBlock } from "@circuit-studio/simulator-js";
+import type { CircuitBinding } from "@signal-foundry/collab";
+import { addWire, listComponents, placeComponent } from "@signal-foundry/collab";
+import { layoutCodeBlock, parseCodeBlock } from "@signal-foundry/simulator-js";
 import { coachToastCopy } from "../lib/coachToastCopy";
 import { configuredLocale } from "../lib/i18n";
 

@@ -1,7 +1,7 @@
 import { t, configuredLocale, type LocaleId } from "../lib/i18n";
 import { componentCopy } from "../lib/componentCopy";
-import { getComponentDef } from "@circuit-studio/components";
-import type { YComponent } from "@circuit-studio/collab";
+import { getComponentDef } from "@signal-foundry/components";
+import type { YComponent } from "@signal-foundry/collab";
 
 /** Human label for probes and inspector — never expose raw cs_ ids. */
 export function componentDisplayName(

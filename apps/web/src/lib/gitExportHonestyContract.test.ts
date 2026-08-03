@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { t } from "./i18n";
-import { exportProjectFolder } from "@circuit-studio/project-model";
+import { exportProjectFolder } from "@signal-foundry/project-model";
 
 describe("Git folder export honesty (MIT + Steam local-first)", () => {
   it("exportProjectFolder emits circuit-project.json + circuits/", () => {

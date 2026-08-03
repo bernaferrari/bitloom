@@ -6,7 +6,7 @@ import type {
   ProjectSchemaVersion,
   Rotation,
   WireId,
-} from "@circuit-studio/core";
+} from "@signal-foundry/core";
 
 export type CircuitSummary = Readonly<{
   id: CircuitId;

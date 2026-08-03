@@ -1,4 +1,4 @@
-import type { Point } from "@circuit-studio/core";
+import type { Point } from "@signal-foundry/core";
 
 export type PinDirection = "in" | "out" | "inout";
 

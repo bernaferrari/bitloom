@@ -1,5 +1,5 @@
 {
-  "name": "@circuit-studio/ui",
+  "name": "@signal-foundry/ui",
   "version": "0.1.0",
   "private": true,
   "type": "module",

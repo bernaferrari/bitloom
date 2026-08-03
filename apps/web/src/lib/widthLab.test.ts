@@ -1,7 +1,7 @@
 
 import { describe, expect, it } from "vitest";
 import { checkMission, missionById } from "./missions";
-import { layoutCodeBlock, parseCodeBlock } from "@circuit-studio/simulator-js";
+import { layoutCodeBlock, parseCodeBlock } from "@signal-foundry/simulator-js";
 import {
   CURRICULUM_STAGES,
   firstLabPathStep,

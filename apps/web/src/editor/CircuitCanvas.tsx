@@ -26,24 +26,24 @@ import {
   type NamedVersion,
   type UndoStack,
   type YComponent,
-} from "@circuit-studio/collab";
-import { getComponentDef, listPalette } from "@circuit-studio/components";
+} from "@signal-foundry/collab";
+import { getComponentDef, listPalette } from "@signal-foundry/components";
 import {
   CanvasRenderer,
   createCamera,
   screenToWorld,
   snapToGrid,
   type Scene,
-} from "@circuit-studio/renderer";
-import type { CircuitId, Point } from "@circuit-studio/core";
-import { Button } from "@circuit-studio/ui";
+} from "@signal-foundry/renderer";
+import type { CircuitId, Point } from "@signal-foundry/core";
+import { Button } from "@signal-foundry/ui";
 import type { EditorTool } from "./tools";
 import {
   JsEngine,
   netlistFromCircuit,
   type Logic,
-} from "@circuit-studio/simulator-js";
-import { exportProjectFolder } from "@circuit-studio/project-model";
+} from "@signal-foundry/simulator-js";
+import { exportProjectFolder } from "@signal-foundry/project-model";
 import { loadProject } from "../lib/projectStore";
 
 const GRID = 10;

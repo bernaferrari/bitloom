@@ -1,7 +1,7 @@
 export type WaveSample = { t: number; values: Record<string, string | number> };
 import { For, Show } from "solid-js";
-import { Badge, Button, SectionLabel } from "@circuit-studio/ui";
-import type { Logic, NodeExplanation } from "@circuit-studio/simulator-js";
+import { Badge, Button, SectionLabel } from "@signal-foundry/ui";
+import type { Logic, NodeExplanation } from "@signal-foundry/simulator-js";
 import { t, configuredLocale } from "../lib/i18n";
 
 export type ProbeRow = { node: string; name: string; val: Logic };

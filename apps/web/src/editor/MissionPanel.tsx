@@ -3,7 +3,7 @@ import { missionCopy, scaffoldHintCopy } from "../lib/missionCopy";
 import { notTipForMission } from "../lib/notTip";
 import { blueprintCopy, blueprintKeyPhrases } from "../lib/blueprintCopy";
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
-import { Button } from "@circuit-studio/ui";
+import { Button } from "@signal-foundry/ui";
 import { hasPrimaryAssembleCoach } from "../lib/firstHour";
 import {
   MISSIONS,

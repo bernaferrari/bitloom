@@ -1,4 +1,4 @@
-import type { Point } from "@circuit-studio/core";
+import type { Point } from "@signal-foundry/core";
 import type { Camera } from "./types";
 
 export function createCamera(partial: Partial<Camera> = {}): Camera {

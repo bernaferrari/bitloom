@@ -3,9 +3,9 @@ import {
   placeComponent,
   type CircuitBinding,
   type YComponent,
-} from "@circuit-studio/collab";
-import { layoutSubcircuitBox, portsFromCircuitComponents } from "@circuit-studio/components";
-import type { Point } from "@circuit-studio/core";
+} from "@signal-foundry/collab";
+import { layoutSubcircuitBox, portsFromCircuitComponents } from "@signal-foundry/components";
+import type { Point } from "@signal-foundry/core";
 
 export type ChildPart = {
   id: string;

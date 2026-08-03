@@ -5,9 +5,9 @@ import {
   saveDocToIdb,
   type YComponent,
   type YWire,
-} from "@circuit-studio/collab";
+} from "@signal-foundry/collab";
 import { addCircuitToProject, loadProject, saveProject } from "./projectStore";
-import type { ProjectDocument } from "@circuit-studio/project-model";
+import type { ProjectDocument } from "@signal-foundry/project-model";
 import { createBlueprintFromSelection } from "./blueprints";
 
 export type FoldModuleResult = {
@@ -87,7 +87,7 @@ export async function foldSelectionToModule(
   const minX = Math.min(...selected.map((c) => c.x));
   const minY = Math.min(...selected.map((c) => c.y));
 
-  const { listComponents, listWires } = await import("@circuit-studio/collab");
+  const { listComponents, listWires } = await import("@signal-foundry/collab");
   const childComponents = listComponents(doc).map((c) => ({
     id: c.id as string,
     typeId: c.typeId,

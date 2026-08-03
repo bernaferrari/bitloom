@@ -1,5 +1,5 @@
 {
-  "name": "@circuit-studio/starlark-wasm",
+  "name": "@signal-foundry/starlark-wasm",
   "version": "0.1.0",
   "private": true,
   "type": "module",

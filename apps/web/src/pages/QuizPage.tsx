@@ -96,6 +96,11 @@ export function QuizPage() {
                   ? t("quiz.modeDelayedBlurb", localeId())
                   : t("quiz.modePracticeBlurb", localeId())}
             </div>
+            <div class="mt-1 opacity-80" data-quiz-autograde-note>
+              {mode() === "practice"
+                ? t("quiz.autogradeNote", localeId())
+                : t("quiz.autogradeNoteHeldout", localeId())}
+            </div>
             <Show when={mode() === "path"}>
               <div class="mt-1.5 font-650 text-violet-100/95 opacity-95" data-quiz-gate2-path-tip>
                 {t("mission.gate2PathTip", localeId())}

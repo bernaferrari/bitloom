@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { JsEngine, netlistFromCircuit } from "@circuit-studio/simulator-js";
+import { JsEngine, netlistFromCircuit } from "@signal-foundry/simulator-js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const elab = readFileSync(

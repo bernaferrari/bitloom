@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createCircuitId } from "@circuit-studio/core";
+import { createCircuitId } from "@signal-foundry/core";
 import {
   createCircuitDoc,
   ensureDefaultLayers,

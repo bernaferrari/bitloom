@@ -216,3 +216,23 @@ export function distinctFamilyCoverage(completed: readonly string[]): Record<Dis
   }
   return out;
 }
+
+/** Home / exam specialty picks: distinct mastery only (no archive reskin wall). */
+export function homeSpecialtyLabs(limit = 12): DistinctLab[] {
+  const out: DistinctLab[] = [];
+  const seen = new Set<string>();
+  for (const id of distinctMasteryPath()) {
+    if (seen.has(id)) continue;
+    const lab = distinctLabById(id);
+    if (!lab) continue;
+    seen.add(id);
+    out.push(lab);
+    if (out.length >= Math.max(1, Math.min(48, limit | 0))) break;
+  }
+  return out;
+}
+
+/** Filter mission ids to non-archive (distinct + cert). */
+export function filterDistinctMissionIds(ids: readonly string[]): string[] {
+  return ids.filter((id) => !isArchiveLab(id));
+}

@@ -1,5 +1,5 @@
-import { createCircuitId } from "@circuit-studio/core";
-import { createEmptyProject, type CircuitDocument, type ProjectDocument } from "@circuit-studio/project-model";
+import { createCircuitId } from "@signal-foundry/core";
+import { createEmptyProject, type CircuitDocument, type ProjectDocument } from "@signal-foundry/project-model";
 
 const STORAGE_KEY = "circuit-studio.m0.projects";
 

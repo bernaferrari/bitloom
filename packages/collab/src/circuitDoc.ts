@@ -7,7 +7,7 @@ import {
   type Point,
   type Rotation,
   type WireId,
-} from "@circuit-studio/core";
+} from "@signal-foundry/core";
 
 /** Named copper / logic floor (Shapez floors + PCB layers). */
 export type CircuitLayer = {

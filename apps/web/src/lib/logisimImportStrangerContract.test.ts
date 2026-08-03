@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseCircXml, sanitizeCircXml } from "@circuit-studio/logisim-compat";
+import { parseCircXml, sanitizeCircXml } from "@signal-foundry/logisim-compat";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const share = readFileSync(join(here, "../editor/ShareCard.tsx"), "utf8");

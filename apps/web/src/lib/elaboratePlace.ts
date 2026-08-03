@@ -2,7 +2,7 @@
  * BooleanNetwork → board placement + pin-aware multi-pin auto-route + net labels.
  */
 import type { BooleanNetwork } from "./implementationDepth";
-import { getComponentDef } from "@circuit-studio/components";
+import { getComponentDef } from "@signal-foundry/components";
 
 export type PlaceOp = {
   typeId: string;

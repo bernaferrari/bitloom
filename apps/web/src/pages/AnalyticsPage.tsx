@@ -1,7 +1,7 @@
 import { t, configuredLocale, type LocaleId } from "../lib/i18n";
 import { For, Show, createSignal, onMount } from "solid-js";
 import { A } from "@solidjs/router";
-import { Badge, Button, SectionLabel } from "@circuit-studio/ui";
+import { Badge, Button, SectionLabel } from "@signal-foundry/ui";
 import { clearAnalytics, summarize, type AnalyticsSummary } from "../lib/analytics";
 import { loadCrashes } from "../lib/telemetry";
 import { formatPlaytime, loadPlaytime } from "../lib/playtime";

@@ -1,5 +1,5 @@
 {
-  "name": "@circuit-studio/simulator-js",
+  "name": "@signal-foundry/simulator-js",
   "version": "0.1.0",
   "private": true,
   "type": "module",

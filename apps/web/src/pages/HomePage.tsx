@@ -12,7 +12,7 @@ import { steamHomeCta } from "../lib/steamStore";
 import { t, setLocale, configuredLocale, availableLocales, type LocaleId } from "../lib/i18n";
 import { supportFaqItems, gate2TransferCatalog } from "../lib/supportFaq";
 import { useNavigate } from "@solidjs/router";
-import { Button, StatePanel } from "@circuit-studio/ui";
+import { Button, StatePanel } from "@signal-foundry/ui";
 import { createAndSaveProject, listProjects } from "../lib/projectStore";
 import { track } from "../lib/analytics";
 import type { StarterSpec } from "../lib/starters";
@@ -32,6 +32,7 @@ import { scaleRungCopy, scaleMaturityCopy, scaleProgressLabelCopy } from "../lib
 import { STARTERS } from "../lib/starters";
 import { livingLabForMission } from "../lib/domainLivingLabs";
 import { seedForMissionId } from "../lib/missionSeed";
+import { distinctMasteryProgress, homeSpecialtyLabs, nextDistinctLab } from "../lib/distinctLabs";
 import { applyLocalBackup, collectLocalBackup, parseBackupJson } from "../lib/localBackup";
 import { resetLocalProgress, SOFTLOCK_STRANGER_TIP, SOFTLOCK_STRANGER_LAW } from "../lib/softlockRecovery";
 
@@ -642,6 +643,57 @@ export function HomePage() {
           <div class="mb-1 text-[10px] font-700 uppercase tracking-wide text-primary">{t("home.teachingSpine", localeId())}</div>
           <p class="mb-3 text-[12px] leading-snug text-muted-foreground">{t("home.climbLabs", localeId())}</p>
           <ol class="grid gap-1.5 sm:grid-cols-2">
+            
+            <div
+              class="mb-4 rounded-xl border border-sky-500/25 bg-sky-500/10 p-3"
+              data-home-distinct-mastery
+            >
+              <div class="text-[10px] font-700 uppercase tracking-wide text-sky-100/90">
+                {t("mission.distinctMastery", localeId())}
+              </div>
+              <p class="mt-0.5 text-[11px] leading-snug text-muted-foreground" data-home-distinct-line>
+                {(() => {
+                  const prog = distinctMasteryProgress(mergedHomeCompleted());
+                  return t("mission.distinctMasteryLine", localeId())
+                    .replace("{done}", String(prog.done))
+                    .replace("{total}", String(prog.total));
+                })()}
+              </p>
+              <Show when={nextDistinctLab(mergedHomeCompleted())}>
+                {(nid) => (
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--xs mt-2"
+                    data-home-distinct-next
+                    onClick={() => {
+                      const id = nid();
+                      const seed = seedForMissionId(id) ?? "blank";
+                      openLab(id, seed as never, id);
+                    }}
+                  >
+                    {t("mission.distinctMasteryNext", localeId()).replace("{id}", nid())}
+                  </button>
+                )}
+              </Show>
+              <div class="mt-2 flex flex-wrap gap-1">
+                <For each={homeSpecialtyLabs(8)}>
+                  {(lab) => (
+                    <button
+                      type="button"
+                      class="rounded border border-border/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground hover:border-sky-400/50 hover:text-foreground"
+                      data-home-specialty-lab={lab.id}
+                      onClick={() => {
+                        const seed = seedForMissionId(lab.id) ?? "blank";
+                        openLab(lab.id, seed as never, lab.id);
+                      }}
+                    >
+                      {lab.id.replace(/^sf\./, "")}
+                    </button>
+                  )}
+                </For>
+              </div>
+            </div>
+
             <For each={CURRICULUM_STAGES}>
               {(st) => {
                 const camp = loadCampaign();

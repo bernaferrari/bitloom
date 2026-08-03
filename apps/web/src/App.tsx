@@ -2,7 +2,7 @@ import { t, configuredLocale, type LocaleId } from "./lib/i18n";
 import type { RouteSectionProps } from "@solidjs/router";
 import { A, useNavigate, useLocation } from "@solidjs/router";
 import { createSignal, onCleanup, onMount, For, Show, ErrorBoundary } from "solid-js";
-import { Button, Kbd, cn } from "@circuit-studio/ui";
+import { Button, Kbd, cn } from "@signal-foundry/ui";
 import { track } from "./lib/analytics";
 import { initTheme } from "./lib/theme";
 import { installGlobalCrashHandlers, markLaunch, isOffline } from "./lib/telemetry";

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
-import { layoutCodeBlock, parseCodeBlock } from "@circuit-studio/simulator-js";
+import { layoutCodeBlock, parseCodeBlock } from "@signal-foundry/simulator-js";
 import {
   nextLabPathStep,
   stageClearEvent,

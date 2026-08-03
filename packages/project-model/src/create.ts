@@ -2,7 +2,7 @@ import {
   PROJECT_SCHEMA_VERSION,
   createCircuitId,
   createProjectId,
-} from "@circuit-studio/core";
+} from "@signal-foundry/core";
 import type { CircuitDocument, ProjectDocument } from "./types";
 
 export type CreateProjectOptions = Readonly<{

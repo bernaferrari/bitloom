@@ -1,10 +1,10 @@
 
 import { describe, expect, it } from "vitest";
-import { createCircuitDoc, listComponents, listWires } from "@circuit-studio/collab";
-import { createCircuitId } from "@circuit-studio/core";
+import { createCircuitDoc, listComponents, listWires } from "@signal-foundry/collab";
+import { createCircuitId } from "@signal-foundry/core";
 import { childHasIoPorts, promoteFoldPorts } from "./promoteFoldPorts";
-import { placeComponent } from "@circuit-studio/collab";
-import { JsEngine, netlistFromCircuit } from "@circuit-studio/simulator-js";
+import { placeComponent } from "@signal-foundry/collab";
+import { JsEngine, netlistFromCircuit } from "@signal-foundry/simulator-js";
 
 describe("promoteFoldPorts", () => {
   it("places labeled parent I/O and wires to subcircuit ports", () => {

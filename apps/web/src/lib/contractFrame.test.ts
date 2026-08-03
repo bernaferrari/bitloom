@@ -8,7 +8,7 @@ import {
   CONTRACT_TYPE,
   DEFAULT_FRAME_SIZE,
 } from "./contractFrame";
-import type { YComponent, YWire } from "@circuit-studio/collab";
+import type { YComponent, YWire } from "@signal-foundry/collab";
 
 function comp(p: Partial<YComponent> & { id: string; typeId: string; x: number; y: number }): YComponent {
   return p as YComponent;

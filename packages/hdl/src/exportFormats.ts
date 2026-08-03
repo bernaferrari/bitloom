@@ -1,4 +1,4 @@
-import type { Netlist } from "@circuit-studio/simulator-js";
+import type { Netlist } from "@signal-foundry/simulator-js";
 
 function sanitize(id: string): string {
   const s = id.replace(/[^A-Za-z0-9_]/g, "_");

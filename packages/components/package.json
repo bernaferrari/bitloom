@@ -1,5 +1,5 @@
 {
-  "name": "@circuit-studio/components",
+  "name": "@signal-foundry/components",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -20,7 +20,7 @@
     "lint": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@circuit-studio/core": "workspace:*"
+    "@signal-foundry/core": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.3",

@@ -64,7 +64,7 @@ import {
   type UndoStack,
   type YComponent,
   type YGroup,
-  type YThread} from "@circuit-studio/collab";
+  type YThread} from "@signal-foundry/collab";
 import {
   getComponentDef,
   getVariant,
@@ -73,7 +73,7 @@ import {
   listPaletteAll,
   layoutSubcircuitBox,
   portsFromCircuitComponents,
-  type ComponentDef} from "@circuit-studio/components";
+  type ComponentDef} from "@signal-foundry/components";
 import { type Guide,
   CanvasRenderer,
   cameraForBounds,
@@ -84,8 +84,8 @@ import { type Guide,
   screenToWorld,
   snapToGrid,
   worldToScreen,
-  zoomAt} from "@circuit-studio/renderer";
-import type { CircuitId, Point } from "@circuit-studio/core";
+  zoomAt} from "@signal-foundry/renderer";
+import type { CircuitId, Point } from "@signal-foundry/core";
 // Point may be re-exported via renderer types
 import {
   JsEngine,
@@ -94,8 +94,8 @@ import {
   layoutCodeBlock,
   parseCodeBlock,
   type Logic,
-  type Netlist} from "@circuit-studio/simulator-js";
-import { Button } from "@circuit-studio/ui";
+  type Netlist} from "@signal-foundry/simulator-js";
+import { Button } from "@signal-foundry/ui";
 import {
   modelBlueprintAnswer,
   scoreBlueprintAnswer, blueprintFailStatus, missionById,
@@ -402,7 +402,7 @@ import {
   type FocusPref,
 } from "../lib/focusMode";
 
-import { exportProjectFolder, type ProjectDocument } from "@circuit-studio/project-model";
+import { exportProjectFolder, type ProjectDocument } from "@signal-foundry/project-model";
 import {
   bindComponentNets,
   componentToCode,
@@ -420,7 +420,7 @@ import {
   exampleCounterFsm,
   architecturePackFromFsm,
   netlistToBluespec,
-  fsmToBluespec} from "@circuit-studio/hdl";
+  fsmToBluespec} from "@signal-foundry/hdl";
 import {
   RESEARCH_NODES,
   loadResearchProgress,
@@ -467,8 +467,8 @@ import {
   isUnlocked,
   type UnlockProgress} from "../lib/unlocks";
 import { CodeView } from "./CodeView";
-import { parseCircXml, type ImportReport } from "@circuit-studio/logisim-compat";
-import { AgentRuntime } from "@circuit-studio/agent-runtime";
+import { parseCircXml, type ImportReport } from "@signal-foundry/logisim-compat";
+import { AgentRuntime } from "@signal-foundry/agent-runtime";
 import { componentDisplayName, humanizeExplainText, humanizeNode, pinSignalName } from "./labels";
 
 const GRID = 10;

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { layoutCodeBlock, parseCodeBlock } from "@circuit-studio/simulator-js";
+import { layoutCodeBlock, parseCodeBlock } from "@signal-foundry/simulator-js";
 import { checkMission, missionById, buildScaffoldHint, MISSIONS } from "./missions";
 import { nextMissionAfterClear } from "./nextMission";
 import { recommendedPlaceType, scaffoldMissingTaughtGate } from "./firstHour";

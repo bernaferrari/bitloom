@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkMission, missionById, coachFirstFail } from "./missions";
-import type { YComponent, YWire } from "@circuit-studio/collab";
+import type { YComponent, YWire } from "@signal-foundry/collab";
 
 /** C-INPUT out (28,14), C-REGISTER/TFF d|t(0,12) clk(0,28) q(56,20), C-LED in (0,14) */
 

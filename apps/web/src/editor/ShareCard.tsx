@@ -1,6 +1,6 @@
 import { createSignal, For, Show } from "solid-js";
-import { Button, SectionLabel, Badge } from "@circuit-studio/ui";
-import type { ImportReport } from "@circuit-studio/logisim-compat";
+import { Button, SectionLabel, Badge } from "@signal-foundry/ui";
+import type { ImportReport } from "@signal-foundry/logisim-compat";
 import { t, configuredLocale } from "../lib/i18n";
 
 
@@ -194,6 +194,7 @@ export function ShareCard(props: {
           <SectionLabel class="mb-1.5">{t("share.logisim", locale())}</SectionLabel>
           <p class="mb-1.5 text-[11px] leading-snug text-muted-foreground" data-logisim-import-help>
             {t("share.logisimHelp", locale())}
+            <p class="mt-1 text-[10px] opacity-85" data-logisim-parity>{t("share.logisimParityNote", locale())}</p>
           </p>
           <button
             type="button"

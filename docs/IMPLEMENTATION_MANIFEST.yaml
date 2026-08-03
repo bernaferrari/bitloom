@@ -81,24 +81,24 @@ epics:
     title: Core identity and schema types
     milestone: M0
     requirements: [FR-010, FR-011]
-    packages: ["@circuit-studio/core"]
+    packages: ["@signal-foundry/core"]
   - id: E-004
     title: Deterministic project model codec
     milestone: M0
     requirements: [FR-012, FR-013, FR-014]
-    packages: ["@circuit-studio/project-model"]
+    packages: ["@signal-foundry/project-model"]
     depends_on: [E-003]
   - id: E-005
     title: Web application smoke shell
     milestone: M0
     requirements: [FR-020, FR-021, FR-022]
-    packages: ["@circuit-studio/web", "@circuit-studio/ui"]
+    packages: ["@signal-foundry/web", "@signal-foundry/ui"]
     depends_on: [E-004]
   - id: E-006
     title: Electron desktop smoke shell
     milestone: M0
     requirements: [FR-023, FR-024]
-    packages: ["@circuit-studio/desktop"]
+    packages: ["@signal-foundry/desktop"]
     depends_on: [E-005]
   - id: E-010
     title: Yjs project document

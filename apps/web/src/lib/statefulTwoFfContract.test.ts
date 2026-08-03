@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkMission, missionById, coachFirstFail } from "./missions";
-import type { YComponent, YWire } from "@circuit-studio/collab";
+import type { YComponent, YWire } from "@signal-foundry/collab";
 
 /**
  * Pin-accurate 2-FF synchronizer matching hierarchyElab layouts:

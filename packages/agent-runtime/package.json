@@ -1,5 +1,5 @@
 {
-  "name": "@circuit-studio/agent-runtime",
+  "name": "@signal-foundry/agent-runtime",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -20,8 +20,8 @@
     "lint": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@circuit-studio/collab": "workspace:*",
-    "@circuit-studio/core": "workspace:*"
+    "@signal-foundry/collab": "workspace:*",
+    "@signal-foundry/core": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.3",

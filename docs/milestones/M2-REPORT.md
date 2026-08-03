@@ -13,7 +13,7 @@
 
 ## Design notes
 
-- Browser default path uses `@circuit-studio/simulator-js` (same semantics as Rust) so editor works without blocking on WASM load.
+- Browser default path uses `@signal-foundry/simulator-js` (same semantics as Rust) so editor works without blocking on WASM load.
 - Rust/WASM available for native/CLI/worker parity next.
 - Sim state is transient — not written to Yjs.
 

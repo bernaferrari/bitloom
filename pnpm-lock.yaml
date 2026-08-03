@@ -32,7 +32,7 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@circuit-studio/web':
+      '@signal-foundry/web':
         specifier: workspace:*
         version: link:../web
     devDependencies:
@@ -57,40 +57,40 @@ importers:
 
   apps/web:
     dependencies:
-      '@circuit-studio/agent-runtime':
+      '@signal-foundry/agent-runtime':
         specifier: workspace:*
         version: link:../../packages/agent-runtime
-      '@circuit-studio/collab':
+      '@signal-foundry/collab':
         specifier: workspace:*
         version: link:../../packages/collab
-      '@circuit-studio/components':
+      '@signal-foundry/components':
         specifier: workspace:*
         version: link:../../packages/components
-      '@circuit-studio/core':
+      '@signal-foundry/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@circuit-studio/hdl':
+      '@signal-foundry/hdl':
         specifier: workspace:*
         version: link:../../packages/hdl
-      '@circuit-studio/logisim-compat':
+      '@signal-foundry/logisim-compat':
         specifier: workspace:*
         version: link:../../packages/logisim-compat
-      '@circuit-studio/project-model':
+      '@signal-foundry/project-model':
         specifier: workspace:*
         version: link:../../packages/project-model
-      '@circuit-studio/renderer':
+      '@signal-foundry/renderer':
         specifier: workspace:*
         version: link:../../packages/renderer
-      '@circuit-studio/simulator-js':
+      '@signal-foundry/simulator-js':
         specifier: workspace:*
         version: link:../../packages/simulator-js
-      '@circuit-studio/simulator-wasm':
+      '@signal-foundry/simulator-wasm':
         specifier: workspace:*
         version: link:../../packages/simulator-wasm
-      '@circuit-studio/starlark-wasm':
+      '@signal-foundry/starlark-wasm':
         specifier: workspace:*
         version: link:../../packages/starlark-wasm
-      '@circuit-studio/ui':
+      '@signal-foundry/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@solidjs/router':
@@ -127,10 +127,10 @@ importers:
 
   packages/agent-runtime:
     dependencies:
-      '@circuit-studio/collab':
+      '@signal-foundry/collab':
         specifier: workspace:*
         version: link:../collab
-      '@circuit-studio/core':
+      '@signal-foundry/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -143,10 +143,10 @@ importers:
 
   packages/collab:
     dependencies:
-      '@circuit-studio/core':
+      '@signal-foundry/core':
         specifier: workspace:*
         version: link:../core
-      '@circuit-studio/project-model':
+      '@signal-foundry/project-model':
         specifier: workspace:*
         version: link:../project-model
       lib0:
@@ -168,7 +168,7 @@ importers:
 
   packages/components:
     dependencies:
-      '@circuit-studio/core':
+      '@signal-foundry/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -190,10 +190,10 @@ importers:
 
   packages/hdl:
     dependencies:
-      '@circuit-studio/simulator-js':
+      '@signal-foundry/simulator-js':
         specifier: workspace:*
         version: link:../simulator-js
-      '@circuit-studio/starlark-wasm':
+      '@signal-foundry/starlark-wasm':
         specifier: workspace:*
         version: link:../starlark-wasm
     devDependencies:
@@ -215,7 +215,7 @@ importers:
 
   packages/project-model:
     dependencies:
-      '@circuit-studio/core':
+      '@signal-foundry/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -228,7 +228,7 @@ importers:
 
   packages/renderer:
     dependencies:
-      '@circuit-studio/core':
+      '@signal-foundry/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:

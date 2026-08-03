@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { P0_CATALOG } from "@circuit-studio/components";
+import { P0_CATALOG } from "@signal-foundry/components";
 import { componentCopy } from "./componentCopy";
 
 const here = dirname(fileURLToPath(import.meta.url));

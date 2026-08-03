@@ -4,7 +4,7 @@ import {
   type Result,
   err,
   ok,
-} from "@circuit-studio/core";
+} from "@signal-foundry/core";
 import type { ProjectDocument, ValidationIssue } from "./types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {

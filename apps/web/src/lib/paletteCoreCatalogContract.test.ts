@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { P0_CATALOG } from "@circuit-studio/components";
+import { P0_CATALOG } from "@signal-foundry/components";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");

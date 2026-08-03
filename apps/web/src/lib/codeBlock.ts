@@ -6,4 +6,4 @@ export {
   evalBitExpr,
   type CodeBlockModel,
   type CodePort,
-} from "@circuit-studio/simulator-js";
+} from "@signal-foundry/simulator-js";

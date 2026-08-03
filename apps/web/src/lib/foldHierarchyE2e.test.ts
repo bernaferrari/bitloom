@@ -6,11 +6,11 @@ import {
   listComponents,
   listWires,
   placeComponent,
-} from "@circuit-studio/collab";
+} from "@signal-foundry/collab";
 import { createAndSaveProject } from "./projectStore";
 import { foldSelectionToModule } from "./foldModule";
-import { JsEngine, netlistFromCircuit } from "@circuit-studio/simulator-js";
-import { layoutSubcircuitBox, portsFromCircuitComponents } from "@circuit-studio/components";
+import { JsEngine, netlistFromCircuit } from "@signal-foundry/simulator-js";
+import { layoutSubcircuitBox, portsFromCircuitComponents } from "@signal-foundry/components";
 
 describe("fold → hierarchy sim E2E", () => {
   beforeEach(() => {

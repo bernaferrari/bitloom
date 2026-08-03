@@ -1,5 +1,5 @@
 {
-  "name": "@circuit-studio/desktop",
+  "name": "@signal-foundry/desktop",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -16,7 +16,7 @@
     "pack:steam": "pnpm run pack:dir && node ./scripts/steam-pack-note.mjs"
   },
   "dependencies": {
-    "@circuit-studio/web": "workspace:*"
+    "@signal-foundry/web": "workspace:*"
   },
   "devDependencies": {
     "electron": "^36.3.1",

@@ -1,5 +1,5 @@
 {
-  "name": "@circuit-studio/collab",
+  "name": "@signal-foundry/collab",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -20,8 +20,8 @@
     "lint": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@circuit-studio/core": "workspace:*",
-    "@circuit-studio/project-model": "workspace:*",
+    "@signal-foundry/core": "workspace:*",
+    "@signal-foundry/project-model": "workspace:*",
     "yjs": "^13.6.27",
     "y-indexeddb": "^9.0.12",
     "lib0": "^0.2.99"

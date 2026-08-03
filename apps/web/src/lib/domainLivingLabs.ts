@@ -93,7 +93,26 @@ export function specialtyElectivesForWeakDomains(
 
 /** Full specialty elective mission ids for a domain (test/debug). */
 export function specialtyElectiveIdsForDomain(domainId: string): string[] {
-  return [...(DOMAIN_SPECIALTY_ELECTIVES[domainId] ?? [])];
+  const prefs = DOMAIN_SPECIALTY_ELECTIVES[domainId] ?? [];
+  // Distinct first, then non-archive, archive last — callers that dump full lists stay honest.
+  return [
+    ...prefs.filter((id) => isDistinctLab(id)),
+    ...prefs.filter((id) => !isDistinctLab(id) && !isArchiveLab(id)),
+    ...prefs.filter((id) => isArchiveLab(id)),
+  ];
+}
+
+/** Capped specialty handoff for Home/UI walls (distinct-first, default 6). */
+export function homeSpecialtyElectiveIdsForDomain(domainId: string, limit = 6): string[] {
+  const ranked = specialtyElectiveIdsForDomain(domainId);
+  const out: string[] = [];
+  for (const id of ranked) {
+    if (isArchiveLab(id) && out.length > 0) continue;
+    if (!capsuleById(id)) continue;
+    out.push(id);
+    if (out.length >= Math.max(1, Math.min(12, limit | 0))) break;
+  }
+  return out;
 }
 
 export function livingLabsForWeakDomains(

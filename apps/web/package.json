@@ -1,5 +1,5 @@
 {
-  "name": "@circuit-studio/web",
+  "name": "@signal-foundry/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -13,21 +13,21 @@
     "lint": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@circuit-studio/agent-runtime": "workspace:*",
-    "@circuit-studio/collab": "workspace:*",
-    "@circuit-studio/components": "workspace:*",
-    "@circuit-studio/core": "workspace:*",
-    "@circuit-studio/hdl": "workspace:*",
-    "@circuit-studio/logisim-compat": "workspace:*",
-    "@circuit-studio/project-model": "workspace:*",
-    "@circuit-studio/renderer": "workspace:*",
-    "@circuit-studio/simulator-js": "workspace:*",
-    "@circuit-studio/simulator-wasm": "workspace:*",
-    "@circuit-studio/ui": "workspace:*",
+    "@signal-foundry/agent-runtime": "workspace:*",
+    "@signal-foundry/collab": "workspace:*",
+    "@signal-foundry/components": "workspace:*",
+    "@signal-foundry/core": "workspace:*",
+    "@signal-foundry/hdl": "workspace:*",
+    "@signal-foundry/logisim-compat": "workspace:*",
+    "@signal-foundry/project-model": "workspace:*",
+    "@signal-foundry/renderer": "workspace:*",
+    "@signal-foundry/simulator-js": "workspace:*",
+    "@signal-foundry/simulator-wasm": "workspace:*",
+    "@signal-foundry/ui": "workspace:*",
     "@solidjs/router": "^0.15.3",
     "solid-js": "^1.9.7",
     "yjs": "^13.6.27",
-    "@circuit-studio/starlark-wasm": "workspace:*"
+    "@signal-foundry/starlark-wasm": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.2",

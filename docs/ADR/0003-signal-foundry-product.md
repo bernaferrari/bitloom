@@ -14,7 +14,7 @@ The monorepo shipped as “Circuit Studio” with teaching labels “Signal Foun
 
 **Signal Foundry** is the sole player-facing product name (EN + pt-BR brand string).
 
-- Package/npm scopes may remain `@circuit-studio/*` until a mechanical rename pass.
+- Package/npm scopes may remain `@signal-foundry/*` until a mechanical rename pass.
 - “Circuit Studio” is retired from UI, store copy, and Steam chrome.
 - “Circuit Foundry” is retired as a separate brand; readiness/exam chrome uses Signal Foundry.
 

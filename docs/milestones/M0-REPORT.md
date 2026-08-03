@@ -9,8 +9,8 @@
 |---|---|---|
 | E-001 | Repository bootstrap | pnpm workspace, apps/*, packages/* |
 | E-002 | Docs + manifest validation | `pnpm validate:manifest` OK |
-| E-003 | Core identity/schema | `@circuit-studio/core` tests 6/6 |
-| E-004 | Project codec | `@circuit-studio/project-model` tests 7/7 |
+| E-003 | Core identity/schema | `@signal-foundry/core` tests 6/6 |
+| E-004 | Project codec | `@signal-foundry/project-model` tests 7/7 |
 | E-005 | Web smoke shell | Browser: home + project shell |
 | E-006 | Electron smoke shell | preload/main contract tests 2/2; typecheck |
 

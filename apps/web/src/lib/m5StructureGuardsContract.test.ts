@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkMission, missionById } from "./missions";
-import type { YComponent } from "@circuit-studio/collab";
+import type { YComponent } from "@signal-foundry/collab";
 
 describe("M5 native structure guards", () => {
   it("half-add accepts C-HALFADD without freepass empty", () => {

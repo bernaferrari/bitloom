@@ -1,6 +1,6 @@
-import { JsEngine, netlistFromCircuit, type Logic } from "@circuit-studio/simulator-js";
+import { JsEngine, netlistFromCircuit, type Logic } from "@signal-foundry/simulator-js";
 import { t, type LocaleId } from "./i18n";
-import type { YComponent, YWire } from "@circuit-studio/collab";
+import type { YComponent, YWire } from "@signal-foundry/collab";
 import {
   SIGNAL_FOUNDRY,
   type ChallengeCapsule,

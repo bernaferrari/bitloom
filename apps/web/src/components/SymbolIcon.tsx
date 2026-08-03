@@ -1,4 +1,4 @@
-import { cn } from "@circuit-studio/ui";
+import { cn } from "@signal-foundry/ui";
 
 const paths: Record<string, string> = {
   "C-INPUT":

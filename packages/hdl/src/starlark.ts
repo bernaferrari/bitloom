@@ -2,7 +2,7 @@
  * Starlark generators for Circuit Studio.
  *
  * Evaluation runs the full Facebook starlark-rust interpreter compiled to WASM
- * (`@circuit-studio/starlark-wasm`). Programs call hermetic builtins:
+ * (`@signal-foundry/starlark-wasm`). Programs call hermetic builtins:
  * place/connect/comment/wire plus gate helpers (AND/OR/XOR/XNOR/NOT/input/output).
  */
 
@@ -13,7 +13,7 @@ import {
   type StarlarkCircuit,
   type StarlarkEvalResult,
   type StarlarkGenOp,
-} from "@circuit-studio/starlark-wasm";
+} from "@signal-foundry/starlark-wasm";
 
 export type GenOp =
   | { op: "place"; typeId: string; x: number; y: number; name?: string; id?: string; rotation?: number }
