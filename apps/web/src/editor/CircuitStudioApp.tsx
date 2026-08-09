@@ -16,6 +16,14 @@ import { MissionRailHost } from "./MissionRailHost";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
 import { centerCameraOnBounds, fitCameraToBounds } from "./workspace/camera";
+import {
+  beginMarqueeGesture,
+  beginMoveGesture,
+  beginPanGesture,
+  cameraForPanGesture,
+  updateMarqueeGesture,
+  type PointerGesture,
+} from "./gestures/state";
 import { applyStarterSeed as applyStarterSeedImpl, resetStarterSeedGuard } from "./starterSeeds";
 import { A } from "@solidjs/router";
 import {
@@ -578,11 +586,6 @@ export type CircuitStudioProps = {
   onSelectCircuit: (id: string) => void;
 };
 
-type DragState =
-  | { kind: "move"; ids: string[]; origin: Point; starts: Record<string, Point> }
-  | { kind: "marquee"; start: Point; current: Point; additive?: boolean }
-  | { kind: "pan"; sx: number; sy: number; cx: number; cy: number };
-
 export function CircuitStudio(props: CircuitStudioProps) {
   // Eager dev/QA hooks — onMount can lag behind first Test structure click in HMR
   try {
@@ -670,7 +673,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   >([]);
   const [canUndo, setCanUndo] = createSignal(false);
   const [canRedo, setCanRedo] = createSignal(false);
-  const [drag, setDrag] = createSignal<DragState | null>(null);
+  const [drag, setDrag] = createSignal<PointerGesture | null>(null);
   const [spaceDown, setSpaceDown] = createSignal(false);
   const [vhdlOpen, setVhdlOpen] = createSignal(false);
   const [vhdlText, setVhdlText] = createSignal("");
@@ -2124,8 +2127,8 @@ function playFailPulse() {
   }
 
   function snapMoveDelta(
-    ids: string[],
-    starts: Record<string, Point>,
+    ids: readonly string[],
+    starts: Readonly<Record<string, Point>>,
     origin: Point,
     world: Point,
     comps: YComponent[],
@@ -4115,15 +4118,13 @@ function toggleClock() {
 
     const d = drag();
     if (d?.kind === "pan") {
-      const cam = renderer.getCamera();
-      const dx = (e.clientX - d.sx) / cam.zoom;
-      const dy = (e.clientY - d.sy) / cam.zoom;
-      renderer.setCamera({ ...cam, x: d.cx - dx, y: d.cy - dy });
+      const next = cameraForPanGesture(d, { x: e.clientX, y: e.clientY });
+      if (next) renderer.setCamera(next);
       refresh();
       return;
     }
     if (d?.kind === "marquee") {
-      setDrag({ ...d, current: world });
+      setDrag(updateMarqueeGesture(d, world));
       refresh();
       return;
     }
@@ -4869,7 +4870,7 @@ function replaceSelectionType() {
 
     if (e.button === 1 || spaceDown() || tool() === "pan") {
       const cam = renderer.getCamera();
-      setDrag({ kind: "pan", sx: e.clientX, sy: e.clientY, cx: cam.x, cy: cam.y });
+      setDrag(beginPanGesture({ x: e.clientX, y: e.clientY }, cam));
       return;
     }
 
@@ -5077,7 +5078,7 @@ function replaceSelectionType() {
         const c = components().find((x) => x.id === id);
         if (c) starts[id] = { x: c.x, y: c.y };
       }
-      setDrag({ kind: "move", ids: [...ghit.memberIds], origin: worldRaw, starts });
+      setDrag(beginMoveGesture(ghit.memberIds, worldRaw, starts));
       setStatus(t("status.groupMove", localeId()).replace("{name}", ghit.name));
       return;
     }
@@ -5133,7 +5134,7 @@ function replaceSelectionType() {
         const c = components().find((x) => x.id === id);
         if (c) starts[id] = { x: c.x, y: c.y };
       }
-      setDrag({ kind: "move", ids: next, origin: worldRaw, starts });
+      setDrag(beginMoveGesture(next, worldRaw, starts));
       setStatus(comp ? componentDisplayName(comp) : t("status.selected", localeId()));
     } else if (whit) {
       if (!e.shiftKey) {
@@ -5151,7 +5152,7 @@ function replaceSelectionType() {
       return;
     } else {
       setSelectedIds([]);
-      setDrag({ kind: "marquee", start: worldRaw, current: worldRaw, additive: e.shiftKey });
+      setDrag(beginMarqueeGesture(worldRaw, e.shiftKey));
       setStatus(e.shiftKey ? t("status.shiftDragAdd", localeId()) : t("status.dragToSelect", localeId()));
     }
   }
