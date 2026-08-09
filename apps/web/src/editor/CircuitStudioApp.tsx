@@ -18,6 +18,7 @@ import { VersionHistoryPanel, type StudioCircuitDiff } from "./VersionHistoryPan
 import { LayersPanel } from "./LayersPanel";
 import { WhyPanel } from "./WhyPanel";
 import { ComponentCodePanel } from "./ComponentCodePanel";
+import { InspectorPropertiesPanel } from "./InspectorPropertiesPanel";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
 import { centerCameraOnBounds, fitCameraToBounds } from "./workspace/camera";
@@ -16976,432 +16977,110 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             }}
           />
         </Show>
-<Show when={inspectorTab() === "props"}>
-          <div class="cs-scroll min-h-0 flex-1 overflow-auto">
-            <Show
-              when={selectedOne()}
-              fallback={
-                <Show
-                  when={selectedIds().length > 1}
-                  fallback={
-                    <div class="space-y-0">
-                      <div class="cs-fig-section">
-                        <div class="cs-fig-section-title">{t("board.title", localeId())}</div>
-                        <div class="cs-fig-row">
-                          <span class="cs-fig-label">{t("board.parts", localeId())}</span>
-                          <span class="cs-fig-value tabular-nums">{components().length}</span>
-                        </div>
-                        <div class="cs-fig-row">
-                          <span class="cs-fig-label">{t("board.wires", localeId())}</span>
-                          <span class="cs-fig-value tabular-nums">{wireCount()}</span>
-                        </div>
-                      </div>
-                      <Show when={simRunning() && probeRows().length > 0}>
-                        <div class="cs-fig-section">
-                          <div class="cs-fig-section-title">{t("design.liveSignals", localeId())}</div>
-                          <For each={probeRows().slice(0, 10)}>
-                            {(row) => (
-                              <div class="cs-probe-row">
-                                <span class="truncate">{row.name}</span>
-                                <span class="cs-probe-val" data-v={String(row.val)}>{row.val}</span>
-                              </div>
-                            )}
-                          </For>
-                        </div>
-                      </Show>
-                      <div class="cs-insp-empty" data-design-empty>
-                        <div class="cs-insp-empty-title">{t("empty.noSelection", localeId())}</div>
-                        <p class="cs-insp-empty-body">
-                          {t("empty.designBody", localeId())}
-                        </p>
-                        <div class="mt-3 flex flex-col gap-1.5 px-3 pb-3">
-                          <button
-                            type="button"
-                            class="cs-btn cs-btn--sm w-full"
-                            data-design-support-faq
-                            onClick={() => {
-                              setSettingsSupportOpen(true);
-                              setSettingsOpen(true);
-                              setStatus(t("status.openSupportFaq", localeId()));
-                              queueMicrotask(() => {
-                                try {
-                                  document
-                                    .querySelector<HTMLElement>("[data-settings-support]")
-                                    ?.scrollIntoView({ block: "nearest" });
-                                  document
-                                    .querySelector<HTMLElement>('[data-support-faq="softlock"]')
-                                    ?.scrollIntoView({ block: "nearest" });
-                                } catch {
-                                  /* */
-                                }
-                              });
-                            }}
-                          >
-                            {t("empty.designSupport", localeId())}
-                          </button>
-                          <button
-                            type="button"
-                            class="cs-btn cs-btn--sm w-full"
-                            data-design-select-first
-                            disabled={components().length === 0}
-                            onClick={() => {
-                              const list = components();
-                              const prefer = ["C-NOT", "C-AND", "C-OR", "C-NAND", "C-NOR", "C-XOR", "C-CODE"];
-                              const c =
-                                list.find((x) => prefer.includes(x.typeId)) ?? list[0];
-                              if (!c) return;
-                              setSelectedIds([String(c.id)]);
-                              setStatus(t("status.selectedName", localeId()).replace("{name}", componentDisplayName(c)));
-                            }}
-                          >
-                            {components().length ? t("empty.selectFirst", localeId()) : t("empty.boardEmpty", localeId())}
-                          </button>
-                          <button
-                            type="button"
-                            class="cs-btn cs-btn--ghost cs-btn--sm w-full"
-                            data-design-open-quest
-                            onClick={() => {
-                              setInspectorTab("mission");
-                              setRightPanelOpen(true);
-                            }}
-                          >
-                            {t("rail.backToQuest", localeId())}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  }
-                >
-                  <div class="space-y-0">
-                    <div class="cs-fig-section">
-                      <div class="cs-fig-section-title">{t("rail.selection", localeId())}</div>
-                      <Show
-                        when={selectedIds().length === 1 && selectedOne()}
-                        fallback={
-                          <div class="cs-fig-row">
-                            <span class="cs-fig-label">{t("design.count", localeId())}</span>
-                            <span class="cs-fig-value tabular-nums">{selectedIds().length}</span>
-                          </div>
-                        }
-                      >
-                        {(c) => (
-                          <div class="cs-insp-identity">
-                            <div class="cs-insp-identity-name">{componentDisplayName(c())}</div>
-                            <div
-                              class="cs-insp-identity-meta"
-                              title={c().typeId}
-                              aria-label={t("insp.typeIdAria", localeId()).replace(
-                                "{name}",
-                                componentDisplayName(c()),
-                              ).replace("{id}", c().typeId.replace(/^C-/, ""))}
-                            >
-                              {c().typeId.replace(/^C-/, "")}
-                            </div>
-                          </div>
-                        )}
-                      </Show>
-                    </div>
-                    <div class="cs-fig-section">
-                      <div class="cs-fig-section-title">{t("insp.align", localeId())}</div>
-                      <div class="cs-fig-icons">
-                        <button type="button" class="cs-fig-icon" title={t("chrome.alignLeft", localeId())} onClick={() => alignSelection("left")}>L</button>
-                        <button type="button" class="cs-fig-icon" title={t("chrome.alignRight", localeId())} onClick={() => alignSelection("right")}>R</button>
-                        <button type="button" class="cs-fig-icon" title={t("chrome.alignTop", localeId())} onClick={() => alignSelection("top")}>T</button>
-                        <button type="button" class="cs-fig-icon" title={t("chrome.alignBottom", localeId())} onClick={() => alignSelection("bottom")}>B</button>
-                        <button type="button" class="cs-fig-icon" title={t("chrome.distH", localeId())} onClick={() => distributeSelection("h")}>H</button>
-                        <button type="button" class="cs-fig-icon" title={t("chrome.distV", localeId())} onClick={() => distributeSelection("v")}>V</button>
-                      </div>
-                    </div>
-                    <div class="cs-fig-section">
-                      <div class="cs-fig-section-title">{t("rail.arrange", localeId())}</div>
-                      <div class="cs-fig-icons">
-                        <button type="button" class="cs-fig-icon" title={t("sel.group", localeId())} onClick={() => groupSelection()}>G</button>
-                        <button type="button" class="cs-fig-icon" title={t("sel.ungroup", localeId())} onClick={() => ungroupSelection()}>U</button>
-                        <button type="button" class="cs-fig-icon" title={t("chrome.rotate90", localeId())} onClick={() => rotateSelection(90)}>↻</button>
-                        <button type="button" class="cs-fig-icon" title={t("chrome.snapGrid", localeId())} onClick={() => snapSelectionToGrid()}>#</button>
-                      </div>
-                    </div>
-                  </div>
-                </Show>
+        <Show when={inspectorTab() === "props"}>
+          <InspectorPropertiesPanel
+            locale={localeId()}
+            selected={selectedOne()}
+            selectedCount={selectedIds().length}
+            components={components()}
+            wireCount={wireCount()}
+            simRunning={simRunning()}
+            probes={probeRows()}
+            implementationLevel={implLevel()}
+            inputDrives={inputDrives()}
+            onOpenSupport={() => {
+              setSettingsSupportOpen(true);
+              setSettingsOpen(true);
+              setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>('[data-support-faq="softlock"]')?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+            onSelectComponent={(component) => {
+              setSelectedIds([String(component.id)]);
+              setStatus(t("status.selectedName", localeId()).replace("{name}", componentDisplayName(component)));
+            }}
+            onOpenQuest={() => {
+              setInspectorTab("mission");
+              setRightPanelOpen(true);
+            }}
+            onAlign={alignSelection}
+            onDistribute={distributeSelection}
+            onGroup={groupSelection}
+            onUngroup={ungroupSelection}
+            onRotate={rotateSelection}
+            onFlip={flipSelection}
+            onSnapToGrid={snapSelectionToGrid}
+            onBringToFront={() => {
+              if (!binding) return;
+              bringToFront(binding, selectedIds());
+              refresh();
+            }}
+            onSendToBack={() => {
+              if (!binding) return;
+              sendToBack(binding, selectedIds());
+              refresh();
+            }}
+            onLabelChange={(id, label) => {
+              if (!binding) return;
+              dispatchDocumentCommand({ type: "component.update", id, fields: { label } });
+              refresh();
+            }}
+            onVariantChange={(id, variant) => {
+              if (!binding) return;
+              dispatchDocumentCommand({ type: "component.update", id, fields: { variant } });
+              refresh();
+            }}
+            onMove={(id, position) => {
+              if (!binding) return;
+              dispatchDocumentCommand({ type: "component.move", id, position });
+              refresh();
+            }}
+            onImplementationLevelChange={(level) => {
+              setImplLevel(level);
+              if (level === "cmos") {
+                markCmosForgeOpened();
+                grantAchievement("cmos_opened");
               }
-            >
-              {(c) => {
-                const def = () => getComponentDef(c().typeId);
-                const variants = () => {
-                  const d = def() as { variants?: { id: string; name: string }[] } | undefined;
-                  const vs = d?.variants;
-                  return vs && vs.length > 1 ? vs : [];
-                };
-                return (
-                  <div class="space-y-0">
-                    <div class="cs-fig-section">
-                      <div class="flex items-center gap-2 px-3 pb-2 pt-3">
-                        <SymbolIcon typeId={c().typeId} class="size-10 bg-secondary/60" />
-                        <div class="min-w-0 flex-1">
-                          <div class="truncate text-[13px] font-semibold tracking-tight">{componentDisplayName(c())}</div>
-                          <div
-                            class="truncate font-mono text-[10px] text-muted-foreground"
-                            title={c().typeId}
-                            aria-label={t("insp.typeIdAria", localeId()).replace(
-                              "{name}",
-                              componentDisplayName(c()),
-                            ).replace("{id}", c().typeId.replace(/^C-/, ""))}
-                          >
-                            {c().typeId.replace(/^C-/, "")}
-                          </div>
-                        </div>
-                      </div>
-                      <div class="cs-fig-row">
-                        <span class="cs-fig-label">{t("design.name", localeId())}</span>
-                        <input
-                          class="cs-fig-input"
-                          value={c().label ?? ""}
-                          placeholder={t("design.namePlaceholder", localeId())}
-                          aria-label={t("props.componentLabel", localeId())}
-                          onInput={(ev) => {
-                            if (!binding) return;
-                            dispatchDocumentCommand({
-                              type: "component.update",
-                              id: c().id as ComponentId,
-                              fields: { label: ev.currentTarget.value },
-                            });
-                            refresh();
-                          }}
-                        />
-                      </div>
-                      <Show when={variants().length > 0}>
-                        <div class="cs-fig-row">
-                          <span class="cs-fig-label">{t("design.variant", localeId())}</span>
-                          <select
-                            class="cs-fig-input"
-                            value={c().variant}
-                            aria-label={t("props.variant", localeId())}
-                            onChange={(ev) => {
-                              if (!binding) return;
-                              dispatchDocumentCommand({
-                                type: "component.update",
-                                id: c().id as ComponentId,
-                                fields: { variant: ev.currentTarget.value },
-                              });
-                              refresh();
-                            }}
-                          >
-                            <For each={variants()}>{(v) => <option value={v.id}>{v.name}</option>}</For>
-                          </select>
-                        </div>
-                      </Show>
-                    <Show
-                      when={
-                        c().typeId === "C-NOT" ||
-                        c().typeId === "C-AND" ||
-                        c().typeId === "C-OR" ||
-                        c().typeId === "C-XOR" ||
-                        c().typeId === "C-NAND" ||
-                        c().typeId === "C-NOR" ||
-                        c().typeId === "C-CODE"
-                      }
-                    >
-                      <div class="cs-fig-section px-3 pb-3">
-                        <CmosForgePanel
-                          typeId={c().typeId}
-                          label={c().label}
-                          {...((c() as { code?: string }).code !== undefined
-                            ? { code: (c() as { code?: string }).code }
-                            : {})}
-                          level={implLevel()}
-                          onLevel={(lv) => {
-                            setImplLevel(lv);
-                            if (lv === "cmos") {
-                              markCmosForgeOpened();
-                              grantAchievement("cmos_opened");
-                            }
-                          }}
-                          onElaboratePlace={(k) => placeElaboratedNet(k)}
-                          onMinispecPlace={(src) => placeMinispecExample(src)}
-                          onCodeToCircuit={(src) => placeCodeToCircuit(src)}
-                          onAluBitPlace={() => placeAluBitNest()}
-                        />
-                      </div>
-                    </Show>
-                    </div>
-
-                    <div class="cs-fig-section">
-                      <div class="cs-fig-section-title">{t("insp.position", localeId())}</div>
-                      <div class="grid grid-cols-2 gap-2 px-3 pb-2">
-                        <label class="cs-fig-xy">
-                          <span>X</span>
-                          <input
-                            class="cs-fig-input"
-                            type="number"
-                            value={Math.round(c().x)}
-                            aria-label="X"
-                            onChange={(ev) => {
-                              if (!binding) return;
-                              const x = Number(ev.currentTarget.value);
-                              if (!Number.isFinite(x)) return;
-                              dispatchDocumentCommand({
-                                type: "component.move",
-                                id: c().id as ComponentId,
-                                position: { x, y: c().y },
-                              });
-                              refresh();
-                            }}
-                          />
-                        </label>
-                        <label class="cs-fig-xy">
-                          <span>Y</span>
-                          <input
-                            class="cs-fig-input"
-                            type="number"
-                            value={Math.round(c().y)}
-                            aria-label="Y"
-                            onChange={(ev) => {
-                              if (!binding) return;
-                              const y = Number(ev.currentTarget.value);
-                              if (!Number.isFinite(y)) return;
-                              dispatchDocumentCommand({
-                                type: "component.move",
-                                id: c().id as ComponentId,
-                                position: { x: c().x, y },
-                              });
-                              refresh();
-                            }}
-                          />
-                        </label>
-                      </div>
-                      <div class="cs-fig-row">
-                        <span class="cs-fig-label">{t("props.rotation", localeId())}</span>
-                        <span class="cs-fig-value tabular-nums">{c().rotation ?? 0}°</span>
-                      </div>
-                    </div>
-
-                    <div class="cs-fig-section">
-                      <div class="cs-fig-section-title">{t("rail.arrange", localeId())}</div>
-                      <div class="cs-fig-icons">
-                        <button type="button" class="cs-fig-icon" title={t("chrome.rotate90", localeId())} onClick={() => rotateSelection(90)}>↻</button>
-                        <button type="button" class="cs-fig-icon" title={t("chrome.rotateNeg90", localeId())} onClick={() => rotateSelection(-90)}>↺</button>
-                        <button type="button" class="cs-fig-icon" title={t("chrome.flipH", localeId())} onClick={() => flipSelection("h")}>↔</button>
-                        <button type="button" class="cs-fig-icon" title={t("chrome.flipV", localeId())} onClick={() => flipSelection("v")}>↕</button>
-                        <button type="button" class="cs-fig-icon" title={t("chrome.snapGrid", localeId())} onClick={() => snapSelectionToGrid()}>#</button>
-                        <button type="button" class="cs-fig-icon" title={t("sel.bringFront", localeId())} onClick={() => { if (binding) { bringToFront(binding, selectedIds()); refresh(); } }}>⬆</button>
-                        <button type="button" class="cs-fig-icon" title={t("sel.sendBack", localeId())} onClick={() => { if (binding) { sendToBack(binding, selectedIds()); refresh(); } }}>⬇</button>
-                      </div>
-                    </div>
-
-                    <div class="cs-fig-section">
-                      <div class="cs-fig-section-title">{t("insp.layer", localeId())}</div>
-                      <div class="cs-fig-row">
-                        <span class="cs-fig-label">{t("sel.lock", localeId())}</span>
-                        <button
-                          type="button"
-                          class={`cs-fig-toggle ${c().locked ? "on" : ""}`}
-                          aria-pressed={!!c().locked}
-                          onClick={() => {
-                            if (!binding) return;
-                            const locked = !c().locked;
-                            dispatchDocumentCommand({
-                              type: "component.update",
-                              id: c().id as ComponentId,
-                              fields: { locked },
-                            });
-                            refresh();
-                            setStatus(locked ? t("status.locked", localeId()) : t("status.unlocked", localeId()));
-                          }}
-                        >
-                          {c().locked ? t("common.on", localeId()) : t("common.off", localeId())}
-                        </button>
-                      </div>
-                      <Show when={c().typeId === "C-INPUT" || c().typeId === "C-BUTTON" || c().typeId === "C-SWITCH"}>
-                        <div class="cs-fig-row">
-                          <span class="cs-fig-label">{t("design.value", localeId())}</span>
-                          <button type="button" class="cs-fig-toggle on" onClick={() => toggleInputDrive(c().id)}>
-                            {(inputDrives()[c().id] ?? "0") === "0" ? "0 → 1" : "1 → 0"}
-                          </button>
-                        </div>
-                      </Show>
-                      <Show when={c().typeId === "C-CODE"}>
-                        <div class="cs-fig-section">
-                          <div class="cs-fig-section-title">{t("insp.function", localeId())}</div>
-                          <p class="mb-1.5 px-1 text-[10px] leading-snug text-muted-foreground">
-                            {t("share.editDefLive", localeId())}
-                          </p>
-                          <textarea
-                            class="cs-code-editor"
-                            spellcheck={false}
-                            rows={10}
-                            value={c().code || defaultCodeBlockSource()}
-                            onInput={(ev) => {
-                              if (!binding) return;
-                              const code = ev.currentTarget.value;
-                              const model = parseCodeBlock(code);
-                              dispatchDocumentCommand({
-                                type: "component.update",
-                                id: c().id as ComponentId,
-                                fields: { code, label: model.name || c().label || "block" },
-                              });
-                              refresh();
-                              queueMicrotask(() => runSim());
-                              setStatus(
-                                model.error
-                                  ? t("status.codeError", localeId()).replace("{msg}", String(model.error))
-                                  : t("status.codeIoSummary", localeId())
-                                      .replace("{name}", model.name)
-                                      .replace("{ins}", String(model.inputs.length))
-                                      .replace("{outs}", String(model.outputs.length)),
-                              );
-                            }}
-                          />
-                          <div class="mt-1.5 flex flex-wrap gap-1 px-0.5 text-[10px] text-muted-foreground">
-                            <For each={parseCodeBlock(c().code || defaultCodeBlockSource()).inputs}>
-                              {(p) => <span class="rounded bg-muted/50 px-1.5 py-0.5 font-mono">in {p.name}</span>}
-                            </For>
-                            <For each={parseCodeBlock(c().code || defaultCodeBlockSource()).outputs}>
-                              {(p) => <span class="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-primary">out {p.name}</span>}
-                            </For>
-                          </div>
-                        </div>
-                      </Show>
-
-                      <Show when={c().typeId === "C-SUBCIRCUIT" && c().refCircuitId}>
-                        <div class="cs-fig-row">
-                          <span class="cs-fig-label">{t("design.child", localeId())}</span>
-                          <button
-                            type="button"
-                            class="cs-fig-link"
-                            data-open-chip-guts
-                            onClick={() => {
-                              const stack = pushModuleParent(props.project.id, props.circuitId);
-                              setModuleStack(stack);
-                              props.onSelectCircuit(c().refCircuitId!);
-                              setStatus(
-                                t("status.openModule", localeId()).replace(
-                                  "{name}",
-                                  c().label || c().refCircuitId || "chip",
-                                ),
-                              );
-                            }}
-                          >
-                            {t("design.open", localeId())}
-                          </button>
-                        </div>
-                      </Show>
-                    </div>
-
-                    <div class="cs-fig-section">
-                      <div class="cs-fig-section-title">{t("insp.code", localeId())}</div>
-                      <button
-                        type="button"
-                        class="cs-fig-primary mx-3 mb-3 flex h-8 w-[calc(100%-1.5rem)] items-center justify-center rounded-lg bg-secondary text-[12px] font-medium hover:bg-accent"
-                        onClick={() => setInspectorTab("code")}
-                      >
-                        {t("rail.viewStructuralHdl", localeId())}
-                      </button>
-                    </div>
-                  </div>
-                );
-              }}
-            </Show>
-          </div>
+            }}
+            onElaboratePlace={placeElaboratedNet}
+            onMinispecPlace={placeMinispecExample}
+            onCodeToCircuit={placeCodeToCircuit}
+            onAluBitPlace={placeAluBitNest}
+            onLockChange={(id, locked) => {
+              if (!binding) return;
+              dispatchDocumentCommand({ type: "component.update", id, fields: { locked } });
+              refresh();
+              setStatus(locked ? t("status.locked", localeId()) : t("status.unlocked", localeId()));
+            }}
+            onToggleInput={toggleInputDrive}
+            onCodeChange={(id, code) => {
+              if (!binding) return;
+              const component = components().find((entry) => entry.id === id);
+              if (!component) return;
+              const model = parseCodeBlock(code);
+              dispatchDocumentCommand({
+                type: "component.update",
+                id,
+                fields: { code, label: model.name || component.label || "block" },
+              });
+              refresh();
+              queueMicrotask(() => runSim());
+              setStatus(
+                model.error
+                  ? t("status.codeError", localeId()).replace("{msg}", String(model.error))
+                  : t("status.codeIoSummary", localeId()).replace("{name}", model.name).replace("{ins}", String(model.inputs.length)).replace("{outs}", String(model.outputs.length)),
+              );
+            }}
+            onOpenSubcircuit={(component) => {
+              if (!component.refCircuitId) return;
+              setModuleStack(pushModuleParent(props.project.id, props.circuitId));
+              props.onSelectCircuit(component.refCircuitId);
+              setStatus(t("status.openModule", localeId()).replace("{name}", component.label || component.refCircuitId || "chip"));
+            }}
+            onOpenCode={() => setInspectorTab("code")}
+          />
         </Show>
 </aside>
       </Show>
