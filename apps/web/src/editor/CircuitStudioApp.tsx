@@ -31,6 +31,16 @@ import {
   type EditorCommand,
   type PlaceComponentCommand,
 } from "./document/commands";
+import {
+  appendWaveSample,
+  buildSignalPresentation,
+  evaluateAssertions,
+  summarizeSimulation,
+  timedWireFlow,
+  updateBreakpoints,
+  type SimStats,
+  type WaveSample,
+} from "./simulation/session";
 import { applyStarterSeed as applyStarterSeedImpl, resetStarterSeedGuard } from "./starterSeeds";
 import { A } from "@solidjs/router";
 import {
@@ -214,7 +224,6 @@ import { getDesktopBridge } from "../lib/desktop";
 import { themeResolved } from "../lib/theme";
 import { assistForScaffold, assistForPathDifficulty } from "../lib/scaffoldAssist";
 
-type WaveSample = { t: number; values: Record<string, Logic> };
 type LibComp = {
   id: string;
   typeId: string;
@@ -227,16 +236,6 @@ type LibComp = {
 };
 type CircuitLibEntry = { components: LibComp[]; wires: Array<{ id: string; points: number[] }> };
 type ProbeRow = { node: string; name: string; val: Logic };
-type SimStats = {
-  gateCount?: number;
-  nodeCount?: number;
-  high?: number;
-  low?: number;
-  unknown?: number;
-  floating?: number;
-  deltas?: number;
-  oscillation?: boolean;
-};
 type EditorTool = string;
 type StudioDiffPart = { id: string; typeId: string; label: string; x?: number; y?: number };
 type StudioDiffMoved = { id: string; typeId: string; from: { x: number; y: number }; to: { x: number; y: number } };
@@ -616,7 +615,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [wasmReady, setWasmReady] = createSignal(false);
   const [breakpoints, setBreakpoints] = createSignal<string[]>([]);
   const [breakArmed, setBreakArmed] = createSignal(false);
-  let prevBreakValues: Record<string, string> = {};
+  let prevBreakValues: Record<string, Logic> = {};
   let buttonHeldId: string | null = null;
 
   let canvasEl: HTMLCanvasElement | undefined;
@@ -3475,33 +3474,24 @@ function runSim() {
     const result = timedSim() ? eng.settleTimed() : eng.settle();
     lastEngine = eng;
     setSimTimePs(result.timePs ?? 0);
-    // map node delays to wire flow phase 0..1 by topological rank proxy
-    if (timedSim() && result.timePs && result.timePs > 0) {
-      const flow: Record<string, number> = {};
-      for (const [node, val] of Object.entries(result.values)) {
-        if (val === "1") flow[node] = Math.min(1, (result.timePs % 800) / 800);
-      }
-      setWireFlow(flow);
-    } else {
-      setWireFlow({});
-    }
+    setWireFlow(timedWireFlow(result.values, timedSim(), result.timePs));
     setSimValues(result.values);
+    const compsNow = listComponents(binding);
+    const presentation = buildSignalPresentation(
+      nl,
+      compsNow,
+      (component) => componentDisplayName(component),
+      (component, pin) => pinSignalName(component, pin),
+    );
+    setNodeByCompPin(presentation.nodeByCompPin);
+    setSignalNames(presentation.signalNames);
     // Living Device verification lamps (C-ASSERT expect-high)
     try {
-      const compsNow = listComponents(binding);
-      let failN = 0;
-      let assertN = 0;
-      for (const c of compsNow) {
-        if (c.typeId !== "C-ASSERT") continue;
-        assertN++;
-        const node = nodeByCompPin()[`${c.id}.a`] ?? nodeByCompPin()[`${c.id}.probe`];
-        const v = node ? String((result.values as Record<string, string>)[node] ?? "X") : "X";
-        if (v !== "1") failN++;
-      }
-      if (assertN > 0) {
-        if (failN > 0) {
+      const assertions = evaluateAssertions(compsNow, presentation.nodeByCompPin, result.values);
+      if (assertions.count > 0) {
+        if (assertions.failed > 0) {
           setStatus(
-            t("status.assertFail", localeId()).replace("{n}", String(failN)),
+            t("status.assertFail", localeId()).replace("{n}", String(assertions.failed)),
           );
         } else {
           // soft OK — mission fail toasts can overwrite on next Test
@@ -3526,112 +3516,27 @@ function runSim() {
     }
     pulseSpeakerFromValues(result.values as Record<string, string | number | undefined>);
     waveT += 1;
-    setWaveHistory((prev) => {
-      const next = [...prev, { t: waveT, values: { ...result.values } }];
-      return next.length > 96 ? next.slice(next.length - 96) : next;
-    });
+    setWaveHistory((previous) => appendWaveSample(previous, { t: waveT, values: result.values }));
     // Breakpoints: pause free-running clock when a watched node changes
-    const bps = breakpoints();
-    if (bps.length) {
-      let hit = false;
-      for (const n of bps) {
-        const cur = result.values[n];
-        if (cur !== undefined && prevBreakValues[n] !== undefined && prevBreakValues[n] !== cur) {
-          hit = true;
-        }
-        if (cur !== undefined) prevBreakValues[n] = cur;
+    const breakpointState = updateBreakpoints(breakpoints(), prevBreakValues, result.values);
+    prevBreakValues = breakpointState.previous;
+    setBreakArmed(breakpointState.armed);
+    if (breakpointState.hit) {
+      if (clockTimer) {
+        clearInterval(clockTimer);
+        clockTimer = undefined;
       }
-      if (hit) {
-        setBreakArmed(true);
-        if (clockTimer) {
-          clearInterval(clockTimer);
-          clockTimer = undefined;
-        }
-        setStatus(t("status.breakpoint", localeId()));
-      }
-    } else {
-      prevBreakValues = {};
-      setBreakArmed(false);
+      setStatus(t("status.breakpoint", localeId()));
     }
     setSimRunning(true);
-    {
-      const vals = Object.values((result.values ?? {}) as Record<string, string>);
-      let high = 0,
-        low = 0,
-        unknown = 0,
-        floating = 0;
-      for (const v of vals) {
-        if (v === "1") high++;
-        else if (v === "0") low++;
-        else if (v === "Z") floating++;
-        else unknown++;
-      }
-      setSimStats({
-        high,
-        low,
-        unknown,
-        floating,
-        deltas: result.deltas,
-        oscillation: result.oscillation,
-        nodeCount: vals.length});
-    }
+    const stats = summarizeSimulation(result.values, result);
+    setSimStats(stats);
     track({
       type: "sim_run",
       deltas: result.deltas,
       nodes: Object.keys(result.values ?? {}).length,
       oscillation: result.oscillation});
 
-    const comps = listComponents(binding);
-    const byId = new Map<string, YComponent>(comps.map((c) => [c.id as string, c]));
-    const map: Record<string, string> = {};
-    const names: Record<string, string> = {};
-
-    for (const g of nl.gates) {
-      const comp = byId.get(g.id);
-      if (g.kind === "INPUT" || g.kind === "CLOCK") {
-        map[`${g.id}.y`] = g.output;
-        names[g.output] = comp ? componentDisplayName(comp) : g.id;
-      } else if (g.kind === "OUTPUT" || g.kind === "LED" || g.kind === "PROBE" || g.kind === "ASSERT" || g.kind === "LABEL" || g.kind === "SCOPE") {
-        const n = g.inputs[0] ?? g.output;
-        map[`${g.id}.a`] = n;
-        map[`${g.id}.probe`] = g.output;
-        names[g.output] = comp ? componentDisplayName(comp) : g.id;
-        if (comp) names[n] = names[n] ?? pinSignalName(comp, "a");
-      } else if (g.kind === "NOT") {
-        if (g.inputs[0]) {
-          map[`${g.id}.a`] = g.inputs[0];
-          if (comp) names[g.inputs[0]] = names[g.inputs[0]] ?? pinSignalName(comp, "a");
-        }
-        map[`${g.id}.y`] = g.output;
-        if (comp) names[g.output] = pinSignalName(comp, "y");
-      } else if (g.kind === "REGISTER") {
-        if (g.inputs[0]) map[`${g.id}.d`] = g.inputs[0];
-        if (g.inputs[1]) map[`${g.id}.clk`] = g.inputs[1];
-        map[`${g.id}.q`] = g.output;
-        if (comp) names[g.output] = pinSignalName(comp, "q");
-      } else if (g.kind === "CODE") {
-        const inNames = g.inNames ?? [];
-        g.inputs.forEach((n, i) => {
-          const pn = inNames[i] ?? `i${i}`;
-          map[`${g.id}.${pn}`] = n;
-          if (comp) names[n] = names[n] ?? pinSignalName(comp, pn);
-        });
-        const outs = g.outputs ?? [g.output];
-        const outNames = g.outNames ?? [];
-        outs.forEach((n, i) => {
-          const pn = outNames[i] ?? `o${i}`;
-          map[`${g.id}.${pn}`] = n;
-          if (comp) names[n] = pinSignalName(comp, pn);
-        });
-      } else {
-        if (g.inputs[0]) map[`${g.id}.a`] = g.inputs[0];
-        if (g.inputs[1]) map[`${g.id}.b`] = g.inputs[1];
-        map[`${g.id}.y`] = g.output;
-        if (comp) names[g.output] = pinSignalName(comp, "y");
-      }
-    }
-    setNodeByCompPin(map);
-    setSignalNames(names);
     setSimNote(
       result.oscillation
         ? t("status.oscillationDeltas", localeId()).replace("{n}", String(result.deltas ?? 0))
@@ -3641,9 +3546,8 @@ function runSim() {
       setStatus(t("status.oscillation", localeId()));
     } else if (!collapse()) {
       // MIT four-state literacy: X≠Z — tip when fabric is not fully legal 0/1 (don't clobber fail toast).
-      const st = simStats();
-      const x = Number(st?.unknown ?? 0);
-      const z = Number(st?.floating ?? 0);
+      const x = stats.unknown;
+      const z = stats.floating;
       if (x + z > 0) {
         setStatus(
           t("status.xzUnsettled", localeId())
