@@ -1,4 +1,5 @@
 import type { EditorPoint } from "../selection/geometry";
+import type { ComponentId, WireId } from "@signal-foundry/core";
 
 export type PlaceComponentOptions = Readonly<{
   label?: string;
@@ -18,35 +19,90 @@ export type AddWireOptions = Readonly<{
   layerId?: string;
 }>;
 
-export type EditorCommand =
-  | Readonly<{ type: "component.place"; typeId: string; position: EditorPoint; options?: PlaceComponentOptions }>
-  | Readonly<{ type: "component.move"; id: string; position: EditorPoint; origin?: string }>
-  | Readonly<{ type: "component.delete"; id: string; origin?: string }>
-  | Readonly<{ type: "wire.add"; points: readonly EditorPoint[]; options?: AddWireOptions }>
-  | Readonly<{ type: "wire.delete"; id: string; origin?: string }>;
+export type PlaceComponentCommand = Readonly<{
+  type: "component.place";
+  typeId: string;
+  position: EditorPoint;
+  options?: PlaceComponentOptions;
+}>;
+export type MoveComponentCommand = Readonly<{
+  type: "component.move";
+  id: ComponentId;
+  position: EditorPoint;
+  origin?: string;
+}>;
+export type DeleteComponentCommand = Readonly<{ type: "component.delete"; id: ComponentId; origin?: string }>;
+export type AddWireCommand = Readonly<{ type: "wire.add"; points: readonly EditorPoint[]; options?: AddWireOptions }>;
+export type DeleteWireCommand = Readonly<{ type: "wire.delete"; id: WireId; origin?: string }>;
+export type AtomicEditorCommand =
+  | PlaceComponentCommand
+  | MoveComponentCommand
+  | DeleteComponentCommand
+  | AddWireCommand
+  | DeleteWireCommand;
+export type BatchEditorCommand = Readonly<{
+  type: "batch";
+  commands: readonly AtomicEditorCommand[];
+  origin?: string;
+}>;
+export type EditorCommand = AtomicEditorCommand | BatchEditorCommand;
 
 export type EditorCommandPorts = Readonly<{
-  placeComponent: (typeId: string, position: EditorPoint, options?: PlaceComponentOptions) => string;
-  moveComponent: (id: string, position: EditorPoint, origin?: string) => void;
-  deleteComponent: (id: string, origin?: string) => void;
-  addWire: (points: readonly EditorPoint[], options?: AddWireOptions) => string;
-  deleteWire: (id: string, origin?: string) => void;
+  placeComponent: (typeId: string, position: EditorPoint, options?: PlaceComponentOptions) => ComponentId;
+  moveComponent: (id: ComponentId, position: EditorPoint, origin?: string) => void;
+  deleteComponent: (id: ComponentId, origin?: string) => void;
+  addWire: (points: readonly EditorPoint[], options?: AddWireOptions) => WireId;
+  deleteWire: (id: WireId, origin?: string) => void;
+  transact: (origin: string, run: () => void) => void;
 }>;
 
-export function dispatchEditorCommand(command: EditorCommand, ports: EditorCommandPorts): string | null {
+export function dispatchEditorCommand(command: PlaceComponentCommand, ports: EditorCommandPorts): ComponentId;
+export function dispatchEditorCommand(command: AddWireCommand, ports: EditorCommandPorts): WireId;
+export function dispatchEditorCommand(
+  command: Exclude<EditorCommand, PlaceComponentCommand | AddWireCommand>,
+  ports: EditorCommandPorts,
+): void;
+export function dispatchEditorCommand(command: EditorCommand, ports: EditorCommandPorts): ComponentId | WireId | void;
+export function dispatchEditorCommand(
+  command: EditorCommand,
+  ports: EditorCommandPorts,
+): ComponentId | WireId | void {
   switch (command.type) {
     case "component.place":
       return ports.placeComponent(command.typeId, command.position, command.options);
     case "component.move":
       ports.moveComponent(command.id, command.position, command.origin);
-      return null;
+      return;
     case "component.delete":
       ports.deleteComponent(command.id, command.origin);
-      return null;
+      return;
     case "wire.add":
       return ports.addWire(command.points, command.options);
     case "wire.delete":
       ports.deleteWire(command.id, command.origin);
-      return null;
+      return;
+    case "batch":
+      ports.transact(command.origin ?? "local", () => {
+        for (const child of command.commands) dispatchAtomicEditorCommand(child, ports);
+      });
+      return;
+  }
+}
+
+function dispatchAtomicEditorCommand(
+  command: AtomicEditorCommand,
+  ports: EditorCommandPorts,
+): ComponentId | WireId | void {
+  switch (command.type) {
+    case "component.place":
+      return ports.placeComponent(command.typeId, command.position, command.options);
+    case "component.move":
+      return ports.moveComponent(command.id, command.position, command.origin);
+    case "component.delete":
+      return ports.deleteComponent(command.id, command.origin);
+    case "wire.add":
+      return ports.addWire(command.points, command.options);
+    case "wire.delete":
+      return ports.deleteWire(command.id, command.origin);
   }
 }

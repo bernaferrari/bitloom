@@ -24,7 +24,13 @@ import {
   updateMarqueeGesture,
   type PointerGesture,
 } from "./gestures/state";
-import { dispatchEditorCommand, type EditorCommand } from "./document/commands";
+import {
+  dispatchEditorCommand,
+  type AddWireCommand,
+  type AtomicEditorCommand,
+  type EditorCommand,
+  type PlaceComponentCommand,
+} from "./document/commands";
 import { applyStarterSeed as applyStarterSeedImpl, resetStarterSeedGuard } from "./starterSeeds";
 import { A } from "@solidjs/router";
 import {
@@ -623,14 +629,18 @@ export function CircuitStudio(props: CircuitStudioProps) {
   let unbindBroadcast: (() => void) | undefined;
   let clockTimer: ReturnType<typeof setInterval> | undefined;
 
-  function dispatchDocumentCommand(command: EditorCommand): string | null {
+  function dispatchDocumentCommand(command: PlaceComponentCommand): ComponentId | null;
+  function dispatchDocumentCommand(command: AddWireCommand): WireId | null;
+  function dispatchDocumentCommand(command: Exclude<EditorCommand, PlaceComponentCommand | AddWireCommand>): void;
+  function dispatchDocumentCommand(command: EditorCommand): ComponentId | WireId | null | void {
     if (!binding) return null;
     return dispatchEditorCommand(command, {
-      placeComponent: (typeId, position, options) => String(placeComponent(binding!, typeId, position, options)),
-      moveComponent: (id, position, origin) => moveComponent(binding!, id as ComponentId, position, origin),
-      deleteComponent: (id, origin) => deleteComponent(binding!, id as ComponentId, origin),
-      addWire: (points, options) => String(addWire(binding!, points, options)),
-      deleteWire: (id, origin) => deleteWire(binding!, id as never, origin),
+      placeComponent: (typeId, position, options) => placeComponent(binding!, typeId, position, options),
+      moveComponent: (id, position, origin) => moveComponent(binding!, id, position, origin),
+      deleteComponent: (id, origin) => deleteComponent(binding!, id, origin),
+      addWire: (points, options) => addWire(binding!, points, options),
+      deleteWire: (id, origin) => deleteWire(binding!, id, origin),
+      transact: (origin, run) => binding!.doc.transact(run, origin),
     });
   }
 
@@ -4144,15 +4154,19 @@ function toggleClock() {
       const comps = components();
       const { dx, dy, guides: g } = snapMoveDelta(d.ids, d.starts, d.origin, world, comps);
       setGuides(g);
+      const commands: AtomicEditorCommand[] = [];
       for (const id of d.ids) {
         const s = d.starts[id];
         if (!s) continue;
         if (comps.find((c) => c.id === id)?.locked) continue;
-        dispatchDocumentCommand({
+        commands.push({
           type: "component.move",
-          id,
+          id: id as ComponentId,
           position: snapToGrid({ x: s.x + dx, y: s.y + dy }, GRID),
         });
+      }
+      if (commands.length) {
+        dispatchDocumentCommand({ type: "batch", commands });
       }
       refresh();
       return;
@@ -5776,13 +5790,14 @@ function replaceSelectionType() {
           }
         }
       }
-      for (const id of toDelete) {
-        dispatchDocumentCommand({ type: "component.delete", id });
+      const deleteCommands: AtomicEditorCommand[] = [
+        ...toDelete.map((id) => ({ type: "component.delete" as const, id: id as ComponentId })),
+        ...[...wireIds].map((id) => ({ type: "wire.delete" as const, id: id as WireId })),
+      ];
+      if (deleteCommands.length) {
+        dispatchDocumentCommand({ type: "batch", commands: deleteCommands });
       }
-      for (const id of wireIds) {
-        dispatchDocumentCommand({ type: "wire.delete", id });
-        wn++;
-      }
+      wn = wireIds.size;
       setSelectedWireIds([]);
       setSelectedIds([]);
       refresh();
