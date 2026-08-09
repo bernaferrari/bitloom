@@ -215,6 +215,7 @@ import { MissionPanel } from "./MissionPanel";
 import { DebugPanel } from "./DebugPanel";
 import { TransferDialogs } from "./TransferDialogs";
 import { AgentProposalDialog } from "./AgentProposalDialog";
+import { StudioSettingsPanel } from "./StudioSettingsPanel";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { track } from "../lib/analytics";
 import { type Blueprint, listBlueprints, saveBlueprint, createBlueprintFromSelection, deleteBlueprint } from "../lib/blueprints";
@@ -9572,7 +9573,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { saveBlueprint(); setMoreOpen(false); }}>{t("menu.saveBlueprint", localeId())}</button>
                 <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" data-fold-module data-make-chip onClick={() => { void foldModule(); setMoreOpen(false); }}>{t("menu.foldModule", localeId())}</button>
                 <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { setLeftPanel("layers"); setMoreOpen(false); setStatus(t("menu.achievementsStatus", localeId())); }}>{t("menu.achievements", localeId())}</button>
-                <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { setSettingsOpen(true); setMoreOpen(false); }}>{t("menu.settings", localeId())}</button>
+                <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" data-menu-settings onClick={() => { setSettingsOpen(true); setMoreOpen(false); }}>{t("menu.settings", localeId())}</button>
                 <button
                   type="button"
                   role="menuitem"
@@ -9604,568 +9605,86 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               </div>
             </Show>
 
-      <Show when={settingsOpen()}>
-        <div
-          class="fixed inset-0 z-[70] grid place-items-center bg-black/70 p-4"
-          data-settings-panel
-          role="dialog"
-          aria-modal="true"
-          aria-label={t("settings.aria", localeId())}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setSettingsOpen(false);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setSettingsOpen(false);
-          }}
-        >
-          <div class="max-h-[85vh] w-full max-w-md overflow-auto rounded-2xl border border-border/80 bg-card p-4 shadow-2xl" role="document">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="text-[10px] font-700 uppercase tracking-wide text-muted-foreground">{t("settings.studio", localeId())}</div>
-                <h2 class="text-lg font-650 tracking-tight">{t("settings.title", localeId())}</h2>
-                <div class="mt-0.5 font-mono text-[10px] text-muted-foreground" data-app-version>
-                  Signal Foundry v0.1.0
-                  {desktopInfo()
-                    ? ` · ${desktopInfo()!.name ?? "desktop"} ${desktopInfo()!.version ?? ""} (${desktopInfo()!.platform ?? ""})`
-                    : t("settings.web", localeId())}
-                </div>
-              </div>
-              <button type="button" class="cs-btn cs-btn--sm" onClick={() => setSettingsOpen(false)} aria-label={t("settings.closeAria", localeId())}>{t("settings.close", localeId())}</button>
-            </div>
-            <div class="mt-3 rounded-xl border border-border/60 bg-black/20 p-3" data-keymap-card>
-              <div class="text-[10px] font-700 uppercase tracking-wide text-muted-foreground">{t("settings.keyboard", localeId())}</div>
-              <ul class="mt-2 space-y-1 font-mono text-[11px] text-foreground/90">
-                <li><span class="text-muted-foreground">V</span> {t("settings.keymap.move", localeId())} · <span class="text-muted-foreground">W</span> {t("settings.keymap.wire", localeId())} · <span class="text-muted-foreground">Q</span> {t("settings.keymap.placeLast", localeId())}</li>
-                <li><span class="text-muted-foreground">/</span> or <span class="text-muted-foreground">P</span> {t("settings.keymap.palette", localeId())}</li>
-                <li><span class="text-muted-foreground">R</span> {t("settings.keymap.run", localeId())} · <span class="text-muted-foreground">F8</span> {t("settings.keymap.freeze", localeId())}</li>
-                <li><span class="text-muted-foreground">⌘Z</span> {t("settings.keymap.undo", localeId())} · <span class="text-muted-foreground">⇧⌘Z</span> {t("settings.keymap.redo", localeId())} · <span class="text-muted-foreground">⌘Enter</span> {t("settings.keymap.test", localeId())}</li>
-                <li><span class="text-muted-foreground">Space</span> {t("settings.keymap.pan", localeId())} · <span class="text-muted-foreground">Esc</span> {t("settings.keymap.cancel", localeId())} · <span class="text-muted-foreground">?</span> {t("settings.keymap.thisHelp", localeId())}</li>
-                <li class="text-muted-foreground">{t("settings.keymap.controller", localeId())}</li>
-              </ul>
-            </div>
-            <div class="mt-3 rounded-xl border border-border/60 bg-black/20 p-3" data-studio-playtime>
-              <div class="text-[10px] font-700 uppercase tracking-wide text-muted-foreground">{t("settings.playtime", localeId())}</div>
-              <div class="mt-1 text-[12px] text-foreground/90" data-playtime-value>{formatPlaytime(playMs())}</div>
-              <p class="mt-1 text-[10px] text-muted-foreground">{t("settings.playtimeHint", localeId())}</p>
-            </div>
-            
-            
-            <details
-              class="mt-3 rounded-xl border border-border/60 bg-black/20 p-3"
-              data-settings-support
-              open={settingsSupportOpen() ? true : undefined}
-              onToggle={(e) => {
-                const el = e.currentTarget as HTMLDetailsElement;
-                setSettingsSupportOpen(el.open);
-              }}
-            >
-              <summary class="cursor-pointer list-none">
-                <div class="text-[10px] font-700 uppercase tracking-wide text-muted-foreground">{t("settings.support", localeId())}</div>
-                <p class="mt-1 text-[11px] leading-snug text-muted-foreground">{t("settings.supportBlurb", localeId())}</p>
-                <p class="mt-1 text-[10px] font-600 text-sky-200/90" data-settings-support-open-hint>
-                  {t("settings.supportOpen", localeId())}
-                </p>
-              </summary>
-              <ul class="mt-2 space-y-2" data-settings-support-list>
-                <For each={supportFaqItems(localeId())}>
-                  {(item) => (
-                    <li class="rounded-lg border border-border/50 bg-background/40 px-2.5 py-2" data-support-faq={item.id}>
-                      <div class="text-[11px] font-650 leading-snug" data-support-q>
-                        {item.q}
-                      </div>
-                      <div class="mt-0.5 text-[10px] leading-snug text-muted-foreground" data-support-a>
-                        {item.a}
-                      </div>
-                      <Show when={item.id === "mit"}>
-                        <details class="mt-2 rounded-md border border-sky-500/25 bg-sky-950/20 px-2 py-1.5" data-settings-support-gate2-catalog>
-                          <summary class="cursor-pointer list-none text-[10px] font-650 text-sky-200/95" data-settings-support-gate2-open>
-                            {t("support.gate2CatalogOpen", localeId())}
-                          </summary>
-                          <p class="mt-1 text-[10px] leading-snug text-muted-foreground" data-settings-support-gate2-blurb>
-                            {t("support.gate2CatalogBlurb", localeId())}
-                          </p>
-                          <p class="mt-1.5 text-[10px] leading-snug text-sky-100/85 whitespace-pre-wrap" data-settings-support-gate2-body>
-                            {gate2TransferCatalog(localeId())}
-                          </p>
-                        </details>
-                      </Show>
-                    </li>
-                  )}
-                </For>
-              </ul>
-            </details>
-
-            <div class="mt-3 rounded-xl border border-border/60 bg-black/20 p-3">
-              <div class="text-[10px] font-700 uppercase tracking-wide text-muted-foreground">
-                {t("settings.achievements", localeId())} {achievements().unlocked.length}/{ACHIEVEMENTS.length}
-              </div>
-              <ul class="mt-2 max-h-40 space-y-1 overflow-auto text-[11px]">
-                <For each={ACHIEVEMENTS}>
-                  {(a) => (
-                    <li class="flex items-center gap-1.5" classList={{ "opacity-40": !achievements().unlocked.includes(a.id) }}>
-                      <span class="w-4 text-center">{a.icon}</span>
-                      <span class="font-600">{achievementCopy(a.id, localeId(), a).title}</span>
-                    </li>
-                  )}
-                </For>
-              </ul>
-            </div>
-            <label class="mt-3 flex items-center gap-2 text-[12px]">
-              <input
-                type="checkbox"
-                data-settings-clean
-                checked={cleanMode()}
-                onChange={(e) => setCleanMode(e.currentTarget.checked)}
-              />
-              {t("settings.cleanMode", localeId())}
-            </label>
-            <label class="mt-2 flex items-center gap-2 text-[12px]">
-              <input
-                type="checkbox"
-                data-settings-perf
-                checked={perfMode()}
-                onChange={(e) => {
-                  const v = e.currentTarget.checked;
-                  setPerfMode(v);
-                  try { localStorage.setItem("circuit-studio.perf", v ? "1" : "0"); } catch { /* */ }
-                }}
-              />
-              {t("settings.perfMode", localeId())}
-            </label>
-            <label class="mt-2 flex items-center gap-2 text-[12px]">
-              <input
-                type="checkbox"
-                data-settings-stay-clear
-                checked={stayOnClear()}
-                onChange={(e) => {
-                  const v = e.currentTarget.checked;
-                  setStayOnClear(v);
-                  try { localStorage.setItem("circuit-studio.stayOnClear", v ? "1" : "0"); } catch { /* */ }
-                }}
-              />
-              {t("settings.stayOnClear", localeId())}
-            </label>
-            <div
-              class="mt-2 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1.5 text-[10px] leading-snug"
-              data-settings-studio-tip
-            >
-              <div class="font-650 opacity-90" data-settings-studio-tip-goal>
-                {t("settings.studioTipGoal", localeId())}
-              </div>
-              <div class="opacity-85" data-settings-studio-tip-blurb>
-                {t("settings.studioTipBlurb", localeId())}
-              </div>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs mt-1.5 w-full"
-                data-settings-studio-tip-support-faq
-                onClick={() => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    try {
-                      document
-                        .querySelector<HTMLElement>("[data-settings-support]")
-                        ?.scrollIntoView({ block: "nearest" });
-                      document
-                        .querySelector<HTMLElement>('[data-support-faq="deck"]')
-                        ?.scrollIntoView({ block: "nearest" });
-                    } catch {
-                      /* */
-                    }
-                  });
-                }}
-              >
-                {t("settings.studioTipSupport", localeId())}
-              </button>
-            </div>
-            <label class="mt-2 flex items-center gap-2 text-[12px]">
-              <input
-                type="checkbox"
-                data-settings-reduce-motion
-                checked={forceReduceMotion()}
-                onChange={(e) => {
-                  const v = e.currentTarget.checked;
-                  setForceReduceMotion(v);
-                  persistReduceMotion(v);
-                }}
-              />
-              {t("settings.reduceMotion", localeId())}
-            </label>
-            <label class="mt-2 flex items-center gap-2 text-[12px]">
-              <input
-                type="checkbox"
-                data-settings-mute
-                checked={muteSimSound()}
-                onChange={(e) => {
-                  const v = e.currentTarget.checked;
-                  setMuteSimSound(v);
-                  try { localStorage.setItem("circuit-studio.mute", v ? "1" : "0"); } catch { /* */ }
-                }}
-              />
-              {t("settings.mute", localeId())}
-            </label>
-            <label class="mt-2 flex items-center gap-2 text-[12px]">
-              <input
-                type="checkbox"
-                data-settings-deck
-                checked={deckMode()}
-                onChange={(e) => {
-                  const v = e.currentTarget.checked;
-                  setDeckMode(v);
-                  persistDeckMode(v);
-                }}
-              />
-              {t("settings.deck", localeId())}
-            </label>
-            <div
-              class="mt-2 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1.5 text-[10px] leading-snug"
-              data-settings-deck-tip
-            >
-              <div class="font-650 opacity-90" data-settings-deck-tip-goal>
-                {t("settings.deckTipGoal", localeId())}
-              </div>
-              <div class="opacity-85" data-settings-deck-tip-blurb>
-                {t("settings.deckTipBlurb", localeId())}
-              </div>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs mt-1.5 w-full"
-                data-settings-deck-tip-support-faq
-                onClick={() => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    try {
-                      document
-                        .querySelector<HTMLElement>("[data-settings-support]")
-                        ?.scrollIntoView({ block: "nearest" });
-                      document
-                        .querySelector<HTMLElement>('[data-support-faq="deck"]')
-                        ?.scrollIntoView({ block: "nearest" });
-                    } catch {
-                      /* */
-                    }
-                  });
-                }}
-              >
-                {t("settings.deckTipSupport", localeId())}
-              </button>
-            </div>
-            <p class="mt-2 text-[10px] leading-snug text-muted-foreground" data-cloud-disclaimer>
-              {t("settings.cloud", localeId())}
-            </p>
-            <div
-              class="mt-2 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1.5 text-[10px] leading-snug"
-              data-settings-backup-tip
-            >
-              <div class="font-650 opacity-90" data-settings-backup-tip-goal>
-                {t("settings.backupTipGoal", localeId())}
-              </div>
-              <div class="opacity-85" data-settings-backup-tip-blurb>
-                {t("settings.backupTipBlurb", localeId())}
-              </div>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs mt-1.5 w-full"
-                data-settings-backup-tip-support-faq
-                onClick={() => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    try {
-                      document
-                        .querySelector<HTMLElement>("[data-settings-support]")
-                        ?.scrollIntoView({ block: "nearest" });
-                      document
-                        .querySelector<HTMLElement>('[data-support-faq="crash"]')
-                        ?.scrollIntoView({ block: "nearest" });
-                    } catch {
-                      /* */
-                    }
-                  });
-                }}
-              >
-                {t("settings.backupTipSupport", localeId())}
-              </button>
-            </div>
-            <button
-              type="button"
-              class="cs-btn cs-btn--sm mt-2 w-full"
-              data-backup-export
-              onClick={() => {
-                try {
-                  const payload = collectLocalBackup(props.project);
-                  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-                  const a = document.createElement("a");
-                  a.href = URL.createObjectURL(blob);
-                  a.download = `circuit-studio-backup-${Date.now()}.json`;
-                  a.click();
-                  URL.revokeObjectURL(a.href);
-                  setStatus(t("settings.backupOk", localeId()));
-                } catch (err) {
-                  setStatus(t("settings.backupFail", localeId()));
-                }
-              }}
-            >
-              {t("settings.downloadBackup", localeId())}
-            </button>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm w-full"
-                    data-reset-progress
-                    onClick={() => {
-                      if (!confirm(t("confirm.resetCertShort", localeId()))) return;
-                      try {
-                        resetLocalProgress("progress");
-                      } catch {
-                        /* */
-                      }
-                      try {
-                        resetCoreLabPass();
-                      } catch {
-                        /* */
-                      }
-                      setCompletedMissions([]);
-                      setCampaignTick((n) => n + 1);
-                      setStatus(t("status.progressResetHome", localeId()));
-                      try {
-                        window.location.href = "/";
-                      } catch {
-                        /* */
-                      }
-                    }}
-                  >{t("status.resetProgressSoft", localeId())}</button>
-            <label class="cs-btn cs-btn--sm mt-2 w-full cursor-pointer text-center" data-backup-import>
-              {t("studio.restoreLocalBackup", localeId())}
-              <input
-                type="file"
-                accept="application/json,.json"
-                class="hidden"
-                onChange={async (e) => {
-                  const file = e.currentTarget.files?.[0];
-                  e.currentTarget.value = "";
-                  if (!file) return;
-                  try {
-                    const text = await file.text();
-                    const data = parseBackupJson(text);
-                    const r = applyLocalBackup(data);
-                    if (!r.ok) throw new Error(r.error || t("status.restoreFailed", localeId()));
-                    setStatus(t("status.backupRestored", localeId()));
-                    try {
-                      location.reload();
-                    } catch {
-                      /* */
-                    }
-                  } catch (err) {
-                    setStatus(t("status.restoreFailed", localeId()));
-                  }
-                }}
-              />
-            </label>
-            <div class="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3" data-settings-reset-progress data-settings-softlock>
-              <div class="text-[10px] font-700 uppercase tracking-wide text-amber-200/90">{t("settings.softlock", localeId())}</div>
-              <p class="mt-1 text-[11px] leading-snug text-muted-foreground">
-                {t("settings.softlockBlurb", localeId())}
-              </p>
-              <div
-                class="mt-2 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1.5 text-[10px] leading-snug"
-                data-settings-softlock-tip
-              >
-                <div class="font-650 opacity-90" data-settings-softlock-tip-goal>
-                  {t("settings.softlockTipGoal", localeId())}
-                </div>
-                <div class="opacity-85" data-settings-softlock-tip-blurb>
-                  {t("settings.softlockTipBlurb", localeId())}
-                </div>
-                <div class="opacity-80" data-settings-softlock-stranger-tip data-softlock-stranger-tip>
-                  {SOFTLOCK_STRANGER_TIP}
-                </div>
-                <div class="opacity-75" data-settings-softlock-stranger-law data-softlock-stranger-law>
-                  {SOFTLOCK_STRANGER_LAW}
-                </div>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--xs mt-1.5 w-full"
-                  data-settings-softlock-tip-support-faq
-                  onClick={() => {
-                    setSettingsSupportOpen(true);
-                    setSettingsOpen(true);
-                    setStatus(t("status.openSupportFaq", localeId()));
-                    queueMicrotask(() => {
-                      try {
-                        document
-                          .querySelector<HTMLElement>("[data-settings-support]")
-                          ?.scrollIntoView({ block: "nearest" });
-                        document
-                          .querySelector<HTMLElement>('[data-support-faq="softlock"]')
-                          ?.scrollIntoView({ block: "nearest" });
-                      } catch {
-                        /* */
-                      }
-                    });
-                  }}
-                >
-                  {t("settings.softlockTipSupport", localeId())}
-                </button>
-              </div>
-                            <button
-                type="button"
-                class="cs-btn cs-btn--sm mt-2 w-full"
-                data-settings-reset-btn
-                onClick={() => {
-                  const ok = window.confirm(t("confirm.resetCertDevice", localeId()));
-                  if (!ok) return;
-                  resetLocalProgress("progress");
-                  setStatus(t("status.progressResetQuest", localeId()));
-                  try {
-                    location.reload();
-                  } catch {
-                    /* */
-                  }
-                }}
-              >
-                {t("settings.softlockBtn", localeId())}
-              </button>
-              <button
-                type="button"
-                class="cs-btn cs-btn--sm mt-2 w-full"
-                data-settings-reset-prefs-btn
-                onClick={() => {
-                  const ok = window.confirm(t("confirm.resetCertAndPrefs", localeId()));
-                  if (!ok) return;
-                  resetLocalProgress("progress_and_prefs");
-                  setStatus(t("status.progressResetQuest", localeId()));
-                  try {
-                    location.reload();
-                  } catch {
-                    /* */
-                  }
-                }}
-              >
-                {t("settings.softlockPrefsBtn", localeId())}
-              </button>
-            </div>
-<div class="mt-3 rounded-xl border border-border/60 bg-black/20 p-3" data-settings-locale>
-              <div class="text-[10px] font-700 uppercase tracking-wide text-muted-foreground">{t("settings.language", localeId())}</div>
-              <select
-                class="mt-2 w-full rounded-md border border-border bg-background px-2 py-1.5 text-[12px]"
-                data-locale-select
-                value={localeId()}
-                onChange={(e) => {
-                  const id = e.currentTarget.value as LocaleId;
-                  setLocale(id);
-                  setLocaleId(id);
-                  setStatus(id === "pt-BR" ? t("status.languagePt", localeId()) : t("status.languageEn", localeId()));
-                }}
-              >
-                {availableLocales().map((l) => (
-                  <option value={l.id}>{l.label}</option>
-                ))}
-              </select>
-            </div>
-            <label class="mt-3 block text-[12px]">
-              <span class="text-muted-foreground">{t("settings.uiScale", localeId())}</span>
-              <select
-                class="mt-1 w-full rounded-lg border border-border bg-black/30 px-2 py-1.5 text-[12px]"
-                data-ui-scale-select
-                value={uiScale()}
-                onChange={(e) => {
-                  const v = e.currentTarget.value;
-                  if (v === "100" || v === "115" || v === "130" || v === "150") {
-                    setUiScale(v);
-                    persistUiScale(v);
-                  }
-                }}
-              >
-                <option value="100">100% — default</option>
-                <option value="115">115% — comfortable</option>
-                <option value="130">130% — Big Picture</option>
-                <option value="150">150% — couch / TV / arm length</option>
-              </select>
-              <p class="mt-1 text-[10px] leading-snug text-muted-foreground" data-ui-scale-tip>
-                {t("settings.uiScaleTip", localeId())}
-              </p>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs mt-1 w-full"
-                data-ui-scale-tip-support-faq
-                onClick={() => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    try {
-                      document
-                        .querySelector<HTMLElement>("[data-settings-support]")
-                        ?.scrollIntoView({ block: "nearest" });
-                      document
-                        .querySelector<HTMLElement>('[data-support-faq="deck"]')
-                        ?.scrollIntoView({ block: "nearest" });
-                    } catch {
-                      /* */
-                    }
-                  });
-                }}
-              >
-                {t("settings.uiScaleSupport", localeId())}
-              </button>
-            </label>
-            <p class="mt-3 text-[10px] leading-snug text-muted-foreground" data-privacy-note>
-              Crash notes stay on this device (local ring buffer). Desktop may write userData/crashes.jsonl — nothing is uploaded unless you share it.
-            </p>
-            <p class="mt-2 text-[10px] leading-snug text-muted-foreground" data-privacy-tip>
-              {t("settings.privacyTip", localeId())}
-            </p>
-            <button
-              type="button"
-              class="cs-btn cs-btn--xs mt-1 w-full"
-              data-privacy-tip-support-faq
-              onClick={() => {
-                setSettingsSupportOpen(true);
-                setSettingsOpen(true);
-                setStatus(t("status.openSupportFaq", localeId()));
-                queueMicrotask(() => {
-                  try {
-                    document
-                      .querySelector<HTMLElement>("[data-settings-support]")
-                      ?.scrollIntoView({ block: "nearest" });
-                    document
-                      .querySelector<HTMLElement>('[data-support-faq="softlock"]')
-                      ?.scrollIntoView({ block: "nearest" });
-                  } catch {
-                    /* */
-                  }
-                });
-              }}
-            >
-              {t("settings.privacySupport", localeId())}
-            </button>
-            <button
-              type="button"
-              class="cs-btn cs-btn--sm mt-3 w-full text-rose-100"
-              onClick={() => {
-                setSettingsSupportOpen(true);
-                queueMicrotask(() => {
-                  document
-                    .querySelector<HTMLElement>("[data-settings-support]")
-                    ?.scrollIntoView({ block: "nearest" });
-                });
-                resetAllProgress();
-                // leave settings open so FAQ remains after cancel; close only if wiped (confirm inside resetAllProgress cannot tell)
-              }}
-            >
-              {t("studio.resetProgress", localeId())}
-            </button>
-            <p class="mt-2 text-[10px] text-muted-foreground">
-              {t("share.localOnlySteam", localeId())}
-            </p>
-          </div>
-        </div>
-      </Show>
+      <StudioSettingsPanel
+        open={settingsOpen()}
+        locale={localeId()}
+        project={props.project}
+        desktopInfo={desktopInfo()}
+        playMs={playMs()}
+        supportOpen={settingsSupportOpen()}
+        unlockedAchievements={achievements().unlocked}
+        cleanMode={cleanMode()}
+        performanceMode={perfMode()}
+        stayOnClear={stayOnClear()}
+        reduceMotion={forceReduceMotion()}
+        muted={muteSimSound()}
+        deckMode={deckMode()}
+        uiScale={uiScale()}
+        onClose={() => setSettingsOpen(false)}
+        onSupportOpenChange={setSettingsSupportOpen}
+        onOpenSupport={(topic) => {
+          setSettingsSupportOpen(true);
+          setSettingsOpen(true);
+          setStatus(t("status.openSupportFaq", localeId()));
+          queueMicrotask(() => {
+            document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+            document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
+          });
+        }}
+        onCleanModeChange={setCleanMode}
+        onPerformanceModeChange={(enabled) => {
+          setPerfMode(enabled);
+          try { localStorage.setItem("circuit-studio.perf", enabled ? "1" : "0"); } catch { /* */ }
+        }}
+        onStayOnClearChange={(enabled) => {
+          setStayOnClear(enabled);
+          try { localStorage.setItem("circuit-studio.stayOnClear", enabled ? "1" : "0"); } catch { /* */ }
+        }}
+        onReduceMotionChange={(enabled) => {
+          setForceReduceMotion(enabled);
+          persistReduceMotion(enabled);
+        }}
+        onMutedChange={(enabled) => {
+          setMuteSimSound(enabled);
+          try { localStorage.setItem("circuit-studio.mute", enabled ? "1" : "0"); } catch { /* */ }
+        }}
+        onDeckModeChange={(enabled) => {
+          setDeckMode(enabled);
+          persistDeckMode(enabled);
+        }}
+        onUiScaleChange={(scale) => {
+          setUiScale(scale);
+          persistUiScale(scale);
+        }}
+        onLocaleChange={(id) => {
+          setLocale(id);
+          setLocaleId(id);
+          setStatus(id === "pt-BR" ? t("status.languagePt", id) : t("status.languageEn", id));
+        }}
+        onStatus={setStatus}
+        onResetCertification={() => {
+          if (!confirm(t("confirm.resetCertShort", localeId()))) return;
+          resetLocalProgress("progress");
+          resetCoreLabPass();
+          setCompletedMissions([]);
+          setCampaignTick((value) => value + 1);
+          setStatus(t("status.progressResetHome", localeId()));
+          window.location.href = "/";
+        }}
+        onResetProgress={() => {
+          if (!confirm(t("confirm.resetCertDevice", localeId()))) return;
+          resetLocalProgress("progress");
+          setStatus(t("status.progressResetQuest", localeId()));
+          location.reload();
+        }}
+        onResetProgressAndPrefs={() => {
+          if (!confirm(t("confirm.resetCertAndPrefs", localeId()))) return;
+          resetLocalProgress("progress_and_prefs");
+          setStatus(t("status.progressResetQuest", localeId()));
+          location.reload();
+        }}
+        onResetAll={resetAllProgress}
+      />
 
           </div>
 
