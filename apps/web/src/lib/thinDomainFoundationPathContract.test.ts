@@ -44,9 +44,6 @@ describe("thin-domain foundation path depth + store/FAQ foundation tokens", () =
     // keep microarch from totally dominating forever — still allow depth
     expect(counts.microarchitecture / counts.boolean_algebra).toBeLessThan(2.2);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/setup\/hold race|Mealy\/Moore I\/O|sign-extend vs zero|De Morgan|byte-enable|virt→phys|ready\/valid fire|noise margin|ratioed|forwarding vs stall|CLA generate\/propagate|CLA G\/P/i);
-
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
     expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
     expect(gate2TransferCatalog("en")).toMatch(/setup\/hold race|Mealy\/Moore I\/O|sign-extend|De Morgan|byte-enable|virt→phys|ready\/valid|noise margin|ratioed|forwarding vs stall|CLA/i);

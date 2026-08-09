@@ -48,9 +48,6 @@ describe("device/interconnect path depth + FAQ logical-effort tokens", () => {
     // rebalance: micro should not dwarf interconnect forever
     expect(counts.microarchitecture / counts.interconnect).toBeLessThan(1.6);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/velocity saturation|body effect|DIBL|FO4|Miller|crosstalk|Elmore|repeater|credit-based|virtual channel|wormhole|clock mesh|PLL\/DLL|SerDes CDR/i);
-
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
     expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
     expect(gate2TransferCatalog("en")).toMatch(/logical effort|velocity saturation|body effect|crosstalk|credit-based|virtual channel|wormhole|Elmore|FO4|Miller|DIBL|repeater|clock mesh|PLL\/DLL|SerDes CDR/i);

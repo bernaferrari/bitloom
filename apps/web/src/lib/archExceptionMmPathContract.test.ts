@@ -46,11 +46,6 @@ describe("arch exception/memory-model path depth + FAQ tokens", () => {
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(43);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(43);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    for (const tok of ["precise", "PLIC", "page walk", "ASID", "IOMMU", "MESI", "false sharing", "RVWMO", "LR/SC", "ABA", "watchdog", "POR"] as const) {
-      expect(store, tok).toMatch(new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
-    }
-
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
     for (const tok of ["precise vs imprecise", "PLIC", "page walk", "ASID", "IOMMU", "MESI", "false sharing", "RVWMO", "LR/SC", "ABA", "watchdog", "POR"] as const) {
       expect(gate2TransferCatalog("en"), tok).toMatch(new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));

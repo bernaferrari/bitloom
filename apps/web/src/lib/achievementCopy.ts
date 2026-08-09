@@ -65,7 +65,7 @@ function withAchievementLiving(
 export function achievementCopy(
   id: string | null | undefined,
   locale: LocaleId,
-  base: { title?: string; blurb?: string },
+  base: { title?: string | undefined; blurb?: string | undefined },
 ): { title: string; blurb: string } {
   const b = { title: base.title ?? id ?? "", blurb: base.blurb ?? "" };
   if (!id) return withAchievementLiving(b, locale);

@@ -29,7 +29,12 @@ import {
   unlockedCapsuleIds,
 } from "../lib/campaignPaths";
 import { currentStage, labBeatForCapsule } from "../lib/curriculumStages";
-import { distinctMasteryProgress, nextDistinctLab } from "../lib/distinctLabs";
+import {
+  defaultUnlockedCapsuleIds,
+  distinctMasteryProgress,
+  nextDistinctLab,
+} from "../lib/distinctLabs";
+import { missionTrackI18nKey, missionTrackOf } from "../lib/missionTrack";
 import {
   getPredictionLocked,
   getMissionCheck,
@@ -67,7 +72,6 @@ export function MissionPanel(props: {
 }) {
   const localeId = () => (props.locale ?? configuredLocale()) as LocaleId;
 
-  const [localeId] = createSignal<LocaleId>(configuredLocale());
   const [gateTick, setGateTick] = createSignal(0);
   onMount(() => {
     const bump = () => setGateTick((n) => n + 1);
@@ -273,12 +277,12 @@ export function MissionPanel(props: {
               {copy().title}
             </div>
             <label class="mt-2 block">
-              <span class="sr-only">Search labs</span>
+              <span class="sr-only">{t("mission.searchLabs", localeId())}</span>
               <input
                 type="search"
                 class="cs-input w-full text-[12px]"
                 data-lab-search
-                placeholder="Search labs (archive)…"
+                placeholder={t("mission.searchLabsPlaceholder", localeId())}
                 value={labSearch()}
                 onInput={(e) => setLabSearch(e.currentTarget.value)}
               />
@@ -1018,7 +1022,12 @@ export function MissionPanel(props: {
             <div class="font-600">{t("mission.readiness", localeId())}</div>
             <p class="mt-1 text-muted-foreground">
               {t("mission.skillsLine", localeId()).replace("{ready}", String(readiness()!.skillReady)).replace("{total}", String(readiness()!.skillTotal))}
-              {props.mastery ? ` · ${scaleProgressLabelCopy(inferScaleRung(props.mastery), localeId())}` : ""}
+              {props.mastery
+                ? ` · ${scaleProgressLabelCopy(
+                    inferScaleRung({ completedMissionIds: props.mastery.completedCapsules }),
+                    localeId(),
+                  )}`
+                : ""}
             </p>
             <p class="mt-1 text-[10px] text-muted-foreground/90">{t("readiness.disclaimer", localeId())}</p>
             <button

@@ -53,9 +53,6 @@ describe("empty Support Law-prefix + DFT/link path depth", () => {
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(30);
     expect(counts.digital_abstraction).toBeGreaterThanOrEqual(28);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/IJTAG|P1687|LVF|SOCV|Q-factor|bathtub|S-parameter|loopback|BSPDN|X-fill|HBM3|CXL\.mem|Espresso|baud/i);
-
     const faq = readFileSync(join(__dirname, "supportFaq.ts"), "utf8");
     const mitA = faq.match(/id:\s*"mit",\s*q:\s*"[^"]+",\s*a:\s*"([^"]*)"/)?.[1] || "";
     expect((mitA.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);

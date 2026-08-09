@@ -97,7 +97,7 @@ export function groupComponents(
     y: b.y,
     w: b.w,
     h: b.h,
-    label,
+    ...(label === undefined ? {} : { label }),
   };
 }
 
@@ -264,20 +264,37 @@ export function listPeers(awareness?: AwarenessLike | null): { id: string; name?
   const out: { id: string; name?: string; color?: string }[] = [];
   states.forEach((state, clientId) => {
     const s = state as { user?: { name?: string; color?: string }; name?: string; color?: string };
+    const name = s.user?.name ?? s.name;
+    const color = s.user?.color ?? s.color;
     out.push({
       id: String(clientId),
-      name: s.user?.name ?? s.name,
-      color: s.user?.color ?? s.color,
+      ...(name === undefined ? {} : { name }),
+      ...(color === undefined ? {} : { color }),
     });
   });
   return out;
 }
 
-function wireKey(w: YWire): string {
+type DiffComponent = {
+  id: string;
+  typeId: string;
+  x: number;
+  y: number;
+  rotation?: number;
+  label?: string;
+  variant?: string;
+  locked?: boolean;
+  refCircuitId?: string;
+};
+
+type DiffWire = { id: string; points: number[] };
+type DiffSnapshot = { components: DiffComponent[]; wires: DiffWire[] };
+
+function wireKey(w: DiffWire): string {
   return w.points.join(",");
 }
 
-function compSignature(c: YComponent): string {
+function compSignature(c: DiffComponent): string {
   return [
     c.typeId,
     c.x,
@@ -291,11 +308,15 @@ function compSignature(c: YComponent): string {
 }
 
 export function diffCircuits(
-  a: { components: YComponent[]; wires: YWire[] } | CircuitBinding,
-  b: { components: YComponent[]; wires: YWire[] } | CircuitBinding,
+  a: DiffSnapshot | CircuitBinding,
+  b: DiffSnapshot | CircuitBinding,
 ): CircuitDiff {
-  const left = "components" in a && Array.isArray(a.components) ? a : snapshotCircuit(a as CircuitBinding);
-  const right = "components" in b && Array.isArray(b.components) ? b : snapshotCircuit(b as CircuitBinding);
+  const left = ("components" in a && Array.isArray(a.components)
+    ? a
+    : snapshotCircuit(a as CircuitBinding)) as DiffSnapshot;
+  const right = ("components" in b && Array.isArray(b.components)
+    ? b
+    : snapshotCircuit(b as CircuitBinding)) as DiffSnapshot;
   const aComps = new Map(left.components.map((c) => [c.id as string, c]));
   const bComps = new Map(right.components.map((c) => [c.id as string, c]));
   const added: string[] = [];
@@ -330,8 +351,8 @@ export function diffCircuits(
 }
 
 export function diffProposalDraft(
-  base: { components: YComponent[]; wires: YWire[] } | CircuitBinding,
-  draft: { components: YComponent[]; wires: YWire[] } | CircuitBinding,
+  base: DiffSnapshot | CircuitBinding,
+  draft: DiffSnapshot | CircuitBinding,
 ): CircuitDiff {
   return diffCircuits(base, draft);
 }

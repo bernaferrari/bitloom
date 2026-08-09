@@ -612,7 +612,8 @@ export type ChallengeCapsule = {
 };
 
 /** Signal Foundry campaign capsules (Gate 1 vertical slice). */
-export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
+export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [];
+SIGNAL_FOUNDRY.push(
 {
     id: "sf.blink",
     title: "First light",
@@ -1306,7 +1307,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
       minPhrases: 4,
     },
     blurb: "Law: Width arc: the 1-bit ALU becomes a bus on Living Device.",
-    seed: "stall-tax",
+    seed: "alu-w4",
     difficulty: 4,
     relatedIds: ["sf.alu-or", "sf.shift2", "sf.add-w4"],
     inputs: ["A0", "A1", "A2", "A3", "B0", "B1", "B2", "B3", "OP"],
@@ -1760,7 +1761,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     },
     blurb: "Law: The sampler behind every UART RX — start with the chain on Living Device.",
     relatedIds: ["sf.meta-sync"],
-    seed: "two-ff",
+    seed: "uart-shift",
     difficulty: 3,
     inputs: ["SI", "CLK"],
     outputs: ["Q0", "Q1", "Q2"],
@@ -39469,7 +39470,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Trap vector lights the Living Device",
   },
 
-];
+);
 
 export function domainById(id: string): Domain | undefined {
   return DOMAINS.find((d) => d.id === id);

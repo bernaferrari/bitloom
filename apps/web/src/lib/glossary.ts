@@ -1234,7 +1234,8 @@ export function glossaryTermsIn(text: string): { term: string; def: string; exam
   const lower = text.toLowerCase();
   const hits: { term: string; def: string; example: string }[] = [];
   for (const [term, entry] of Object.entries(GLOSSARY)) {
-    if (lower.includes(term.toLowerCase())) hits.push({ term, def: entry.def, example: entry.example });
+    if (lower.includes(term.toLowerCase()))
+      hits.push({ term, def: entry.def, example: entry.example ?? "" });
   }
   return hits.slice(0, 4);
 }

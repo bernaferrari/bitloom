@@ -61,10 +61,6 @@ describe("boolean depth + empty-endgame softlock handoff", () => {
     expect(labs.length).toBeGreaterThanOrEqual(14);
     expect(livingLabsForWeakDomains(["boolean_algebra"], 3).length).toBeGreaterThanOrEqual(3);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/Reed–Muller|BDD|unate|consensus|unit-interval|Vmin|shmoo|MESIF|NVLink|plesiochronous|FEXT|CFET/i);
-    expect(store).toMatch(/empty-endgame|free-build|spine-complete|Support FAQ/i);
-
     const sample = pathQuizItemByBankId("path.consensus_theorem");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

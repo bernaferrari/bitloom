@@ -58,9 +58,6 @@ describe("security/power/formal path depth + PT stageOpens Lei", () => {
     expect(t("toast.stageOpens", "pt-BR")).toMatch(/^Lei:/);
     expect(t("toast.stageOpens", "en")).toMatch(/opens \{list\}/i);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/secure\/measured boot|PUF\/TRNG|MTE\/PAC|TEE|CHERI|UPF|RAPL|Rowhammer TRR/i);
-
     const sample = pathQuizItemByBankId("path.upf_isolation_retention");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

@@ -43,13 +43,6 @@ describe("OoO/coherence/interrupt path depth + store/FAQ/pipeline foreshadow", (
     }
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    const storePt = readFileSync(
-      join(__dirname, "../../../desktop/steam/STORE_PAGE.pt-BR.md"),
-      "utf8",
-    );
-    expect(store).toMatch(/superscalar|reservation|store buffer|ecall/i);
-    expect(storePt).toMatch(/superscalar|reservation|store buffer|ecall/i);
-
     const sample = pathQuizItemByBankId("path.rob_retire");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);

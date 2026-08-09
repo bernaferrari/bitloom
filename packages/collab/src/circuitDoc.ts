@@ -133,16 +133,16 @@ export function placeComponent(
   position: Point,
   options: {
     rotation?: Rotation;
-    label?: string;
+    label?: string | undefined;
     id?: ComponentId;
     origin?: string;
-    variant?: string;
+    variant?: string | undefined;
     locked?: boolean;
     groupId?: string;
-    refCircuitId?: string;
+    refCircuitId?: string | undefined;
     zIndex?: number;
-    code?: string;
-    layerId?: string;
+    code?: string | undefined;
+    layerId?: string | undefined;
   } = {},
 ): ComponentId {
   readBindingMaps(binding);
@@ -212,7 +212,13 @@ export function deleteComponent(binding: CircuitBinding, id: ComponentId, origin
 export function addWire(
   binding: CircuitBinding,
   points: readonly Point[],
-  options: { id?: WireId; origin?: string; bitWidth?: number; label?: string; layerId?: string } = {},
+  options: {
+    id?: WireId;
+    origin?: string;
+    bitWidth?: number | undefined;
+    label?: string | undefined;
+    layerId?: string | undefined;
+  } = {},
 ): WireId {
   readBindingMaps(binding);
   const id = options.id ?? (createWireId() as WireId);
@@ -246,10 +252,10 @@ function mapToComponent(m: YMapLike): YComponent {
     label: String(m.get("label") ?? ""),
     variant: String(m.get("variant") ?? "default"),
     locked: Boolean(m.get("locked") ?? false),
-    groupId: m.get("groupId") ? String(m.get("groupId")) : undefined,
-    refCircuitId: m.get("refCircuitId") ? String(m.get("refCircuitId")) : undefined,
+    ...(m.get("groupId") ? { groupId: String(m.get("groupId")) } : {}),
+    ...(m.get("refCircuitId") ? { refCircuitId: String(m.get("refCircuitId")) } : {}),
     zIndex: Number(m.get("zIndex") ?? 0),
-    code: m.get("code") != null ? String(m.get("code")) : undefined,
+    ...(m.get("code") != null ? { code: String(m.get("code")) } : {}),
     layerId: m.get("layerId") != null ? String(m.get("layerId")) : "L0",
   };
 }
@@ -273,8 +279,8 @@ export function listWires(binding: CircuitBinding): YWire[] {
     out.push({
       id: m.get("id") as WireId,
       points: [...points],
-      bitWidth: m.get("bitWidth") != null ? Number(m.get("bitWidth")) : undefined,
-      label: m.get("label") != null ? String(m.get("label")) : undefined,
+      ...(m.get("bitWidth") != null ? { bitWidth: Number(m.get("bitWidth")) } : {}),
+      ...(m.get("label") != null ? { label: String(m.get("label")) } : {}),
       layerId: m.get("layerId") != null ? String(m.get("layerId")) : "L0",
     });
   });
@@ -535,7 +541,7 @@ export function ensureDefaultLayers(binding: CircuitBinding, origin = "local"): 
         name: String(o.name ?? o.id ?? "Layer"),
         visible: o.visible !== false,
         locked: !!o.locked,
-        color: o.color ? String(o.color) : undefined,
+        ...(o.color ? { color: String(o.color) } : {}),
         z: o.z != null ? Number(o.z) : idx * LAYER_Z_SPACING,
       };
     });
@@ -623,7 +629,7 @@ export function addLayer(
     id: `L${n}`,
     name: name ?? `Floor ${n}`,
     visible: true,
-    color: ["#38bdf8", "#a78bfa", "#fbbf24", "#34d399", "#f472b6"][n % 5],
+    color: ["#38bdf8", "#a78bfa", "#fbbf24", "#34d399", "#f472b6"][n % 5]!,
     z: n * LAYER_Z_SPACING,
   };
   setLayers(binding, [...layers, layer], origin);

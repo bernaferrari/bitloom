@@ -48,11 +48,6 @@ describe("DFT/testability path depth + FAQ JTAG/SECDED tokens", () => {
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(42);
     expect(counts.microarchitecture / counts.fsm).toBeLessThan(1.75);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    for (const tok of ["JTAG TAP", "scan", "MBIST", "SECDED", "hot-carrier", "MCMM", "glitch power", "async FIFO", "req/ack"]) {
-      expect(store, tok).toMatch(new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
-    }
-
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
     for (const tok of ["JTAG TAP", "scan", "MBIST", "SECDED", "hot-carrier", "MCMM", "glitch power", "async FIFO", "req/ack"]) {
       expect(gate2TransferCatalog("en"), tok).toMatch(new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));

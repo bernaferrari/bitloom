@@ -19,12 +19,12 @@
     "@signal-foundry/web": "workspace:*"
   },
   "devDependencies": {
-    "electron": "^36.3.1",
+    "electron": "^43.3.0",
     "electron-builder": "^26.15.3",
-    "electron-vite": "^3.1.0",
-    "typescript": "^5.8.3",
-    "vite": "^6.3.5",
-    "vitest": "^3.1.4"
+    "electron-vite": "^5.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^7.3.6",
+    "vitest": "^4.1.10"
   },
   "description": "Signal Foundry desktop shell (Electron) — Steam/offline entry",
   "author": "Signal Foundry contributors"

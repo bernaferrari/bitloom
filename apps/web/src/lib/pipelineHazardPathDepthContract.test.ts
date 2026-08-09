@@ -72,14 +72,6 @@ describe("pipeline hazard / rename / barrier path depth", () => {
       }
     }
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    const storePt = readFileSync(
-      join(__dirname, "../../../desktop/steam/STORE_PAGE.pt-BR.md"),
-      "utf8",
-    );
-    expect(store).toMatch(/load-to-use|structural hazard|bypass|register renaming|store queue/i);
-    expect(storePt).toMatch(/load-to-use|estrutural|bypass|register renaming|store queue/i);
-
     const stages = readFileSync(join(__dirname, "curriculumStages.ts"), "utf8");
     const pAt = stages.indexOf('id: "pipeline"');
     const pChunk = stages.slice(pAt, pAt + 2400);

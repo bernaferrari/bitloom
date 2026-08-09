@@ -1,7 +1,7 @@
 /** Locale overlays for research tree + crystallize unlocks. */
 import type { LocaleId } from "./i18n";
 
-type NodeCopy = { title: string; blurb: string; unlocks?: string };
+type NodeCopy = { title: string; blurb: string; unlocks?: string | undefined };
 
 const RESEARCH_PT: Record<string, NodeCopy> = {
   bits: { title: "Bits", blurb: "Fios e níveis" },

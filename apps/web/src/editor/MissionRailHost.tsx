@@ -292,8 +292,10 @@ export function MissionRailHost(props: HostProps) {
             onNext={props.onNext}
             onSelect={props.onSelect}
             onReview={props.onReview}
-            onPathChosen={props.onPathChosen}
-            celebrateActive={props.celebrateActive}
+            {...(props.onPathChosen ? { onPathChosen: props.onPathChosen } : {})}
+            {...(props.celebrateActive !== undefined
+              ? { celebrateActive: props.celebrateActive }
+              : {})}
           />
         ),
         host,

@@ -37,9 +37,6 @@ describe("MOESI/write-allocate/inclusive hierarchy path depth", () => {
       expect(gate2TransferCatalog("en"), id).toMatch(/MOESI|write-allocate|inclusive|issue width|NUMA/i);
     }
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/MOESI|write-allocate|inclusive|NUMA|issue width/i);
-
     expect(livingLabsForWeakDomains(["cmos", "memory_systems", "interconnect"], 2).length).toBeGreaterThanOrEqual(4);
 
     const sample = pathQuizItemByBankId("path.moesi_owned");

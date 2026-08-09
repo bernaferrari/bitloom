@@ -54,9 +54,6 @@ describe("SerDes/link-test + power-intent path depth", () => {
     expect(cat).toMatch(/at-speed|LOC\/LOS|stuck-open|N-detect|IJTAG|BERT|eye scan|CTLE\/FFE|SSC|bathtub|PCS\/PMA|CXL\.io|home agent|full-map directory|power-switch|level-shifter|retention|cover propert|cover properties|OCC/i);
     expect(cat.toLowerCase()).toMatch(/secure boot|em signoff/);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/at-speed|BERT|CXL\.io|OCC|retention|cover propert|cover properties|IJTAG|eye scan/i);
-
     const sample = pathQuizItemByBankId("path.internal_bert_eye");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

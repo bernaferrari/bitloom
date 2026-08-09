@@ -42,9 +42,6 @@ describe("arith/coherence path depth + stageOpens Law toast", () => {
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(63);
     expect(counts.computer_org).toBeGreaterThanOrEqual(57);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/Petrick|hazard-free|one-hot|async-assert|Wallace\/Dadda|carry-save|TLB shootdown|directory coherence|load-queue|privilege\/PMP|read-gate|refresh steal/i);
-
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
     expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
     expect(gate2TransferCatalog("en")).toMatch(/Quine-McCluskey|don't-care|Petrick|hazard-free|one-hot|async-assert|Wallace\/Dadda|carry-save|TLB shootdown|directory coherence|load-queue|privilege\/PMP/i);

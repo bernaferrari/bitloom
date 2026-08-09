@@ -1225,13 +1225,13 @@ export function firstLightBridgeSegments(
   if (!inputs.length || !outputs.length || !nots.length) return null;
   const a =
     inputs.find((c) => (c.label || "").toUpperCase() === "A") ??
-    inputs.slice().sort((p, q) => p.x - q.x)[0];
+    inputs.slice().sort((p, q) => p.x - q.x)[0]!;
   const y =
     outputs.find((c) => (c.label || "").toUpperCase() === "Y") ??
-    outputs.slice().sort((p, q) => q.x - p.x)[0];
+    outputs.slice().sort((p, q) => q.x - p.x)[0]!;
   // prefer NOT between A and Y in x
   const midX = (a.x + y.x) / 2;
-  const n = nots.slice().sort((p, q) => Math.abs(p.x + 20 - midX) - Math.abs(q.x + 20 - midX))[0];
+  const n = nots.slice().sort((p, q) => Math.abs(p.x + 20 - midX) - Math.abs(q.x + 20 - midX))[0]!;
   const aOut = pinCenter(a, "out");
   const nIn = pinCenter(n, "in");
   const nOut = pinCenter(n, "out");
@@ -1271,14 +1271,14 @@ export function andBridgeSegments(
   if (inputs.length < 2 || !outputs.length || !ands.length) return null;
   const byLabel = (lab: string) =>
     inputs.find((c) => (c.label || "").toUpperCase() === lab);
-  const a = byLabel("A") ?? inputs.slice().sort((p, q) => p.y - q.y)[0];
+  const a = byLabel("A") ?? inputs.slice().sort((p, q) => p.y - q.y)[0]!;
   const b =
     byLabel("B") ??
-    inputs.filter((c) => c.id !== a.id).sort((p, q) => p.y - q.y)[0];
+    inputs.filter((c) => c.id !== a.id).sort((p, q) => p.y - q.y)[0]!;
   const y =
     outputs.find((c) => (c.label || "").toUpperCase() === "Y") ??
-    outputs.slice().sort((p, q) => q.x - p.x)[0];
-  const g = ands.slice().sort((p, q) => p.x - q.x)[0];
+    outputs.slice().sort((p, q) => q.x - p.x)[0]!;
+  const g = ands.slice().sort((p, q) => p.x - q.x)[0]!;
   const aOut = { x: a.x + 28, y: a.y + 14 };
   const bOut = { x: b.x + 28, y: b.y + 14 };
   const gA = { x: g.x + 0, y: g.y + 12 };
@@ -1322,16 +1322,16 @@ export function muxBridgeSegments(
   if (inputs.length < 3 || !outputs.length || !muxes.length) return null;
   const lab = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
   const sorted = inputs.slice().sort((p, q) => p.y - q.y);
-  const a = lab("A") ?? sorted[0];
-  const b = lab("B") ?? sorted.find((c) => c.id !== a.id) ?? sorted[1];
+  const a = lab("A") ?? sorted[0]!;
+  const b = lab("B") ?? sorted.find((c) => c.id !== a.id) ?? sorted[1]!;
   const s =
     lab("S") ??
     sorted.find((c) => c.id !== a.id && c.id !== b.id) ??
-    sorted[2];
+    sorted[2]!;
   const y =
     outputs.find((c) => (c.label || "").toUpperCase() === "Y") ??
-    outputs.slice().sort((p, q) => q.x - p.x)[0];
-  const m = muxes.slice().sort((p, q) => p.x - q.x)[0];
+    outputs.slice().sort((p, q) => q.x - p.x)[0]!;
+  const m = muxes.slice().sort((p, q) => p.x - q.x)[0]!;
   const outPin = (c: WireBridgeComp) => ({ x: c.x + 28, y: c.y + 14 });
   const mA = { x: m.x + 0, y: m.y + 10 };
   const mB = { x: m.x + 0, y: m.y + 22 };
@@ -1381,16 +1381,16 @@ export function halfAddBridgeSegments(
   const labI = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
   const labO = (L: string) => outputs.find((c) => (c.label || "").toUpperCase() === L);
   const sortedIn = inputs.slice().sort((p, q) => p.y - q.y);
-  const a = labI("A") ?? sortedIn[0];
-  const b = labI("B") ?? sortedIn.find((c) => c.id !== a.id) ?? sortedIn[1];
+  const a = labI("A") ?? sortedIn[0]!;
+  const b = labI("B") ?? sortedIn.find((c) => c.id !== a.id) ?? sortedIn[1]!;
   const sum =
     labO("SUM") ??
-    outputs.slice().sort((p, q) => p.y - q.y)[0];
+    outputs.slice().sort((p, q) => p.y - q.y)[0]!;
   const carry =
     labO("CARRY") ??
-    outputs.filter((c) => c.id !== sum.id).sort((p, q) => p.y - q.y)[0];
-  const xor = xors.slice().sort((p, q) => p.y - q.y)[0];
-  const and = ands.slice().sort((p, q) => p.y - q.y)[0];
+    outputs.filter((c) => c.id !== sum.id).sort((p, q) => p.y - q.y)[0]!;
+  const xor = xors.slice().sort((p, q) => p.y - q.y)[0]!;
+  const and = ands.slice().sort((p, q) => p.y - q.y)[0]!;
   const outPin = (c: WireBridgeComp) => ({ x: c.x + 28, y: c.y + 14 });
   // gate pins: A(0,12) B(0,28) Y(48,20) — XOR may be width 48
   const gInA = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 12 });
@@ -1425,12 +1425,12 @@ export function fullAdderTextbookPlan(
   const labI = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
   const labO = (L: string) => outputs.find((c) => (c.label || "").toUpperCase() === L);
   const sortedIn = inputs.slice().sort((p, q) => p.y - q.y);
-  const a = labI("A") ?? sortedIn[0];
-  const b = labI("B") ?? sortedIn[1];
-  const cin = labI("CIN") ?? sortedIn[2];
+  const a = labI("A") ?? sortedIn[0]!;
+  const b = labI("B") ?? sortedIn[1]!;
+  const cin = labI("CIN") ?? sortedIn[2]!;
   const sortedOut = outputs.slice().sort((p, q) => p.y - q.y);
-  const sum = labO("SUM") ?? sortedOut[0];
-  const cout = labO("COUT") ?? sortedOut[1];
+  const sum = labO("SUM") ?? sortedOut[0]!;
+  const cout = labO("COUT") ?? sortedOut[1]!;
 
   // Prefer existing gates if learner already placed enough; else textbook coords
   const xors = components.filter((c) => c.typeId === "C-XOR").slice().sort((p, q) => p.x - q.x || p.y - q.y);
@@ -1580,7 +1580,7 @@ export function cmpEqBridgeSegments(
   };
 }
 
-export type CodeComp = WireBridgeComp & { code?: string };
+export type CodeComp = WireBridgeComp & { code?: string | undefined };
 
 export function codeAndBodyOk(code: string | undefined | null): boolean {
   const body = String(code || "").toLowerCase();
@@ -1677,13 +1677,13 @@ export function fsmToggleBridgeSegments(
   if (inputs.length < 2 || !outputs.length || !xors.length || !regs.length) return null;
   const labI = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
   const sortedIn = inputs.slice().sort((p, q) => p.y - q.y);
-  const tIn = labI("T") ?? sortedIn[0];
-  const clk = labI("CLK") ?? sortedIn[sortedIn.length - 1];
+  const tIn = labI("T") ?? sortedIn[0]!;
+  const clk = labI("CLK") ?? sortedIn[sortedIn.length - 1]!;
   const qOut =
     outputs.find((c) => (c.label || "").toUpperCase() === "Q") ??
-    outputs.slice().sort((p, q) => q.x - p.x)[0];
-  const xor = xors.slice().sort((p, q) => p.x - q.x)[0];
-  const reg = regs.slice().sort((p, q) => p.x - q.x)[0];
+    outputs.slice().sort((p, q) => q.x - p.x)[0]!;
+  const xor = xors.slice().sort((p, q) => p.x - q.x)[0]!;
+  const reg = regs.slice().sort((p, q) => p.x - q.x)[0]!;
   const outP = (c: WireBridgeComp) => ({ x: c.x + 28, y: c.y + 14 });
   const xA = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 12 });
   const xB = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 28 });
@@ -1740,13 +1740,13 @@ export function shiftRegBridgeSegments(
   const labI = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
   const labO = (L: string) => outputs.find((c) => (c.label || "").toUpperCase() === L);
   const sortedIn = inputs.slice().sort((p, q) => p.y - q.y);
-  const d = labI("D") ?? sortedIn[0];
-  const clk = labI("CLK") ?? sortedIn[sortedIn.length - 1];
+  const d = labI("D") ?? sortedIn[0]!;
+  const clk = labI("CLK") ?? sortedIn[sortedIn.length - 1]!;
   const sortedOut = outputs.slice().sort((p, q) => p.y - q.y);
-  const q0 = labO("Q0") ?? sortedOut[0];
-  const q1 = labO("Q1") ?? sortedOut[1];
-  const r0 = regs[0];
-  const r1 = regs[1];
+  const q0 = labO("Q0") ?? sortedOut[0]!;
+  const q1 = labO("Q1") ?? sortedOut[1]!;
+  const r0 = regs[0]!;
+  const r1 = regs[1]!;
   const outP = (c: WireBridgeComp) => ({ x: c.x + 28, y: c.y + 14 });
   const rD = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 12 });
   const rClk = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 28 });
@@ -1798,12 +1798,12 @@ export function gate1BossNandBridgeSegments(
   if (inputs.length < 2 || !outputs.length || !nands.length) return null;
   const lab = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
   const sorted = inputs.slice().sort((p, q) => p.y - q.y);
-  const a = lab("A") ?? sorted[0];
-  const b = lab("B") ?? sorted.find((c) => c.id !== a.id) ?? sorted[1];
+  const a = lab("A") ?? sorted[0]!;
+  const b = lab("B") ?? sorted.find((c) => c.id !== a.id) ?? sorted[1]!;
   const y =
     outputs.find((c) => (c.label || "").toUpperCase() === "Y") ??
-    outputs.slice().sort((p, q) => q.x - p.x)[0];
-  const n = nands.slice().sort((p, q) => p.x - q.x)[0];
+    outputs.slice().sort((p, q) => q.x - p.x)[0]!;
+  const n = nands.slice().sort((p, q) => p.x - q.x)[0]!;
   const outP = (c: WireBridgeComp) => ({ x: c.x + 28, y: c.y + 14 });
   const gA = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 12 });
   const gB = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 28 });
@@ -1844,12 +1844,12 @@ export function regHoldBridgeSegments(
   if (inputs.length < 2 || !outputs.length || !regs.length) return null;
   const labI = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
   const sorted = inputs.slice().sort((p, q) => p.y - q.y);
-  const d = labI("D") ?? sorted[0];
-  const clk = labI("CLK") ?? sorted[sorted.length - 1];
+  const d = labI("D") ?? sorted[0]!;
+  const clk = labI("CLK") ?? sorted[sorted.length - 1]!;
   const q =
     outputs.find((c) => (c.label || "").toUpperCase() === "Q") ??
-    outputs.slice().sort((p, q) => q.x - p.x)[0];
-  const reg = regs.slice().sort((p, q) => p.x - q.x)[0];
+    outputs.slice().sort((p, q) => q.x - p.x)[0]!;
+  const reg = regs.slice().sort((p, q) => p.x - q.x)[0]!;
   const outP = (c: WireBridgeComp) => ({ x: c.x + 28, y: c.y + 14 });
   const rD = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 12 });
   const rClk = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 28 });
@@ -2937,12 +2937,12 @@ export function aluOrTextbookPlan(components: WireBridgeComp[]): {
   if (inputs.length < 3 || !outputs.length) return null;
   const labI = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
   const sorted = inputs.slice().sort((p, q) => p.y - q.y);
-  const a = labI("A") ?? sorted[0];
-  const b = labI("B") ?? sorted[1];
-  const op = labI("OP") ?? sorted[2];
+  const a = labI("A") ?? sorted[0]!;
+  const b = labI("B") ?? sorted[1]!;
+  const op = labI("OP") ?? sorted[2]!;
   const y =
     outputs.find((c) => (c.label || "").toUpperCase() === "Y") ??
-    outputs.slice().sort((p, q) => q.x - p.x)[0];
+    outputs.slice().sort((p, q) => q.x - p.x)[0]!;
 
   const xors = components.filter((c) => c.typeId === "C-XOR");
   const ors = components.filter((c) => c.typeId === "C-OR");
@@ -3004,7 +3004,7 @@ export function shift2TextbookPlan(components: WireBridgeComp[]): {
   places: { typeId: string; x: number; y: number; label?: string }[];
   wires: { x: number; y: number }[][];
   /** Optional I/O snaps so seed pins match wire endpoints. */
-  snaps: { id?: string; label?: string; typeId: string; x: number; y: number }[];
+  snaps: { id?: string | undefined; label?: string; typeId: string; x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
   const outputs = components.filter((c) => isLampOutputType(c.typeId));
@@ -3059,7 +3059,7 @@ export function needsCounter4Assemble(
 export function counter4TextbookPlan(components: WireBridgeComp[]): {
   places: { typeId: string; x: number; y: number; label?: string }[];
   wires: { x: number; y: number }[][];
-  snaps: { id?: string; x: number; y: number }[];
+  snaps: { id?: string | undefined; x: number; y: number }[];
 } | null {
   const clk = components.find(
     (c) => c.typeId === "C-INPUT" && ((c.label || "").toUpperCase() === "CLK" || !c.label),
@@ -3143,7 +3143,7 @@ export function needsRing3Assemble(
 export function ring3TextbookPlan(components: WireBridgeComp[]): {
   places: { typeId: string; x: number; y: number; label?: string }[];
   wires: { x: number; y: number }[][];
-  snaps: { id?: string; x: number; y: number }[];
+  snaps: { id?: string | undefined; x: number; y: number }[];
 } | null {
   const clk = components.find(
     (c) => c.typeId === "C-INPUT" && ((c.label || "").toUpperCase() === "CLK" || !c.label),
@@ -3208,7 +3208,7 @@ export function needsGray2Assemble(
 export function gray2TextbookPlan(components: WireBridgeComp[]): {
   places: { typeId: string; x: number; y: number; label?: string }[];
   wires: { x: number; y: number }[][];
-  snaps: { id?: string; x: number; y: number }[];
+  snaps: { id?: string | undefined; x: number; y: number }[];
 } | null {
   const clk = components.find((c) => c.typeId === "C-INPUT");
   const outs = components.filter((c) => isLampOutputType(c.typeId));
@@ -3256,7 +3256,7 @@ export function needsUartShiftAssemble(
 export function uartShiftTextbookPlan(components: WireBridgeComp[]): {
   places: { typeId: string; x: number; y: number; label?: string }[];
   wires: { x: number; y: number }[][];
-  snaps: { id?: string; x: number; y: number }[];
+  snaps: { id?: string | undefined; x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
   const outs = components.filter((c) => isLampOutputType(c.typeId));
@@ -3379,7 +3379,7 @@ export function needsRegW4Assemble(
 export function regW4TextbookPlan(components: WireBridgeComp[]): {
   places: { typeId: string; x: number; y: number; label?: string }[];
   wires: { x: number; y: number }[][];
-  snaps: { id?: string; x: number; y: number }[];
+  snaps: { id?: string | undefined; x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
   const outs = components.filter((c) => isLampOutputType(c.typeId));
@@ -3414,7 +3414,7 @@ export function needsBranchPcAssemble(
 export function branchPcTextbookPlan(components: WireBridgeComp[]): {
   places: { typeId: string; x: number; y: number; label?: string }[];
   wires: { x: number; y: number }[][];
-  snaps: { id?: string; x: number; y: number }[];
+  snaps: { id?: string | undefined; x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
   const outs = components.filter((c) => isLampOutputType(c.typeId));
@@ -3449,7 +3449,7 @@ export function needsRegfile2Assemble(
 export function regfile2TextbookPlan(components: WireBridgeComp[]): {
   places: { typeId: string; x: number; y: number; label?: string }[];
   wires: { x: number; y: number }[][];
-  snaps: { id?: string; x: number; y: number }[];
+  snaps: { id?: string | undefined; x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
   const outs = components.filter((c) => isLampOutputType(c.typeId));
@@ -3487,7 +3487,7 @@ export function needsRvDecodeAssemble(
 export function rvDecodeTextbookPlan(components: WireBridgeComp[]): {
   places: { typeId: string; x: number; y: number; label?: string }[];
   wires: { x: number; y: number }[][];
-  snaps: { id?: string; x: number; y: number }[];
+  snaps: { id?: string | undefined; x: number; y: number }[];
 } | null {
   const inputs = components.filter((c) => c.typeId === "C-INPUT");
   const outs = components.filter((c) => isLampOutputType(c.typeId));
@@ -3744,9 +3744,9 @@ export function budgetCoachLineParts(
   gates?: number;
   wires: number;
   delay: number;
-  maxGates?: number;
-  maxDelay?: number;
-  maxArea?: number;
+  maxGates?: number | undefined;
+  maxDelay?: number | undefined;
+  maxArea?: number | undefined;
   gatesOver?: boolean;
   delayOver?: boolean;
 } {

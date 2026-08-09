@@ -39,7 +39,7 @@ export function getDesktopBridge(): DesktopBridge | null {
   if (typeof window === "undefined") return null;
   const w = window as unknown as DesktopGlobal;
   const bridge = w.circuitStudioDesktop ?? w.electronAPI;
-  if (bridge) return { isDesktop: true, ...bridge };
+  if (bridge) return { ...bridge, isDesktop: true };
 
   return {
     isDesktop: false,
@@ -56,7 +56,10 @@ export function getDesktopBridge(): DesktopBridge | null {
       URL.revokeObjectURL(url);
     },
     async openFile({ accept } = {}) {
-      const { promise, resolve } = Promise.withResolvers<{ name: string; data: string } | null>();
+      let resolve!: (value: { name: string; data: string } | null) => void;
+      const promise = new Promise<{ name: string; data: string } | null>((done) => {
+        resolve = done;
+      });
       const input = document.createElement("input");
       input.type = "file";
       if (accept) input.accept = accept;

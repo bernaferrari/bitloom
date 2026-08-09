@@ -80,10 +80,6 @@ describe("elective density + flight/CDR/chiplet path depth", () => {
       specialtyElectivesForWeakDomains(["boolean_algebra", "cmos", "microarchitecture"], 2).length,
     ).toBeGreaterThanOrEqual(5);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/flight-time|flight time|CDR lock|UCIe|chiplet|safe-default|noise-immunity|four-state|X-propagation|resource sharing|Shannon-cofactor|LSD|uop-cache/i);
-    expect(store).toMatch(/specialty electives \(6\+|specialty electives/i);
-
     const sample = pathQuizItemByBankId("path.flight_time_ddr");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

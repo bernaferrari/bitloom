@@ -192,7 +192,7 @@ export function parseCircXml(xml: string, limits?: ParseLimits): ImportReport {
             typeId: mapped.typeId,
             x: loc.x,
             y: loc.y,
-            label,
+            ...(label === undefined ? {} : { label }),
             detail: `→ ${mapped.typeId}`,
           };
           items.push(item);
@@ -212,8 +212,7 @@ export function parseCircXml(xml: string, limits?: ParseLimits): ImportReport {
             name,
             classification: "unsupported",
             detail: "no independent Studio mapping yet",
-            x: loc?.x,
-            y: loc?.y,
+            ...(loc ? { x: loc.x, y: loc.y } : {}),
           });
           preservedUnknownXml.push(name);
         }

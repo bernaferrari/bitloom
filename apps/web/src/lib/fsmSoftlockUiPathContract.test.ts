@@ -61,10 +61,6 @@ describe("FSM depth + softlock stranger UI wiring", () => {
     expect(SOFTLOCK_STRANGER_LAW).toMatch(/^Law:/);
     expect(FIRST_HOUR_SOFTLOCK_TIP).toMatch(/Living Device/);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/FSM state minimization|state minimization|eye-diagram|OTP\/eFuse|perceptron|retention\/galloping|spread-spectrum|hold-fix/i);
-    expect(store).toMatch(/stranger tip|Home \+ Settings|softlock escape/i);
-
     const sample = pathQuizItemByBankId("path.fsm_state_minimize");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

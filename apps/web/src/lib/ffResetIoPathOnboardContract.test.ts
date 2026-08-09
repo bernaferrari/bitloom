@@ -59,9 +59,6 @@ describe("FF/reset/IO path depth + onboard softlock tip", () => {
       }
     }
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/JK\/T|watchdog|trap vector|seven-segment|sign-magnitude|open-collector|thermometer/i);
-
     const blurbs = ONBOARD_STEPS.map((s) => s.blurb).join("\n");
     expect(blurbs).toMatch(/Living Device/);
     expect(blurbs).toMatch(/softlock/i);

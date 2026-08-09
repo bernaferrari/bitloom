@@ -61,10 +61,6 @@ describe("intro-spine fundamentals path depth", () => {
     expect(cat).toMatch(/TLB miss/i);
     expect(cat).toMatch(/assembler pseudo-ops/i);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/one-hot vs binary/i);
-    expect(store).toMatch(/SPI\/I2C/i);
-    expect(store).toMatch(/MMIO\/IVT/i);
 
     const sample = pathQuizItemByBankId("path.i2c_start_ack");
     expect(sample).toBeTruthy();

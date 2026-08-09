@@ -12,7 +12,7 @@ const host = readFileSync(join(here, "../editor/MissionRailHost.tsx"), "utf8");
 describe("post-clear single Next owner", () => {
   it("dock defers Next/Review while center cleared toast is up", () => {
     expect(app).toMatch(/celebrateActive=\{!!clearedToast\(\)\}/);
-    expect(host).toMatch(/celebrateActive=\{props\.celebrateActive\}/);
+    expect(host).toMatch(/celebrateActive:\s*props\.celebrateActive/);
     expect(dock).toMatch(/celebrateActive\?:/);
     expect(dock).toMatch(/data-dock-clear-defer/);
     expect(dock).toMatch(/!props\.celebrateActive/);

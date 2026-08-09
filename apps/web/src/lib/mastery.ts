@@ -16,9 +16,9 @@ export type EvidenceEvent = {
   skillId: SkillId;
   dim: MasteryDim;
   at: string;
-  capsuleId?: string;
-  scaffold?: ScaffoldLevel;
-  note?: string;
+  capsuleId?: string | undefined;
+  scaffold?: ScaffoldLevel | undefined;
+  note?: string | undefined;
   /** 0–1 quality */
   score?: number;
 };
@@ -45,7 +45,7 @@ export type MasteryState = {
   evidence: EvidenceEvent[];
   skills: Record<string, SkillMastery>;
   completedCapsules: string[];
-  predictions: Record<string, { committed: boolean; correct?: boolean }>;
+  predictions: Record<string, { committed: boolean; correct?: boolean | undefined }>;
 };
 
 const KEY = "circuit-foundry.mastery.v1";

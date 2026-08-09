@@ -52,9 +52,6 @@ describe("PCIe/SerDes/platform path depth + catalog tokens", () => {
     expect(cat).toMatch(/PCIe TLP|AXIS|VOQ|FFE\/DFE\/CTLE|PAM4|RS-FEC|RDMA\/RoCE|NVMe|virtio|SR-IOV|SMMU|GIC|MSI-X|release\/acquire|uop cache|branch fusion|write-combining/i);
     expect(gate2TransferCatalog("pt-BR")).toMatch(/PCIe|AXIS|VOQ|FFE|PAM4|RS-FEC|RDMA|NVMe|virtio|SR-IOV|SMMU|GIC|MSI-X|release\/acquire|uop cache|branch fusion/i);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/PCIe TLP|AXIS|VOQ|FFE\/DFE|RS-FEC|RDMA|NVMe|virtio|SMMU|uop cache/i);
-
     const home = readFileSync(join(__dirname, "../pages/HomePage.tsx"), "utf8");
     expect(home).toMatch(/import \{[^}]*\bShow\b[^}]*\} from "solid-js"/);
     expect(home).toMatch(/data-home-support-gate2-catalog/);

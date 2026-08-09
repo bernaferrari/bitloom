@@ -32,10 +32,12 @@ export function DebugPanel(props: {
   explanation: NodeExplanation | null;
   breakpoints?: string[];
   breakArmed?: boolean;
-  watches?: string[];
-  [key: string]: unknown;
+  wave?: { t: number; values: Record<string, Logic> }[];
   onToggleWatch: (node: string) => void;
+  onToggleBreakpoint?: (node: string) => void;
   onInspect: (node: string) => void;
+  onClearWave?: () => void;
+  onRestoreWave?: (index: number) => void;
   onClose: () => void;
 }) {
   const locale = () => configuredLocale();
@@ -176,23 +178,23 @@ export function DebugPanel(props: {
                         <span class="text-foreground">{d.kind}</span>
                         <span>
                           {" "}
-                          · {t("debug.drive", locale())} {d.drive}
+                          · {t("debug.drive", locale())} {d.drive ?? d.contribution}
                         </span>
-                        <Show when={d.inputs.length > 0}>
-                          <span> ← {d.inputs.map((i) => i.value).join(", ")}</span>
+                        <Show when={(d.inputs ?? []).length > 0}>
+                          <span> ← {(d.inputs ?? []).map((i) => i.value).join(", ")}</span>
                         </Show>
                       </li>
                     )}
                   </For>
                 </ul>
               </Show>
-              <Show when={ex().fanoutGateIds.length > 0}>
+              <Show when={(ex().fanoutGateIds ?? []).length > 0}>
                 <p class="mt-1.5 font-mono text-[10px] text-muted-foreground">
                   {t("debug.fanout", locale())
-                    .replace("{n}", String(ex().fanoutGateIds.length))
+                    .replace("{n}", String((ex().fanoutGateIds ?? []).length))
                     .replace(
                       "{gates}",
-                      ex().fanoutGateIds.length === 1
+                      (ex().fanoutGateIds ?? []).length === 1
                         ? t("debug.gate", locale())
                         : t("debug.gates", locale()),
                     )}

@@ -18,7 +18,7 @@ export type LivingEmitter = {
   x: number;
   y: number;
   /** Optional pin/node key into sim values. */
-  nodeKey?: string;
+  nodeKey?: string | undefined;
 };
 
 export type LivingCell = {
@@ -88,7 +88,7 @@ export function resolveEmitterValue(
 
 export function isLitValue(v: LivingLogic | null | undefined): boolean {
   if (v == null) return false;
-  return v === "1" || v === 1 || v === "true" || v === true as unknown as string;
+  return v === "1" || v === "true";
 }
 
 export function socketsForDemand(profile: DemandProfile): number {

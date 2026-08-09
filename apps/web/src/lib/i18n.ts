@@ -5,7 +5,7 @@
 
 export type LocaleId = "en" | "pt-BR";
 
-export type MessageKey =
+type LegacyMessageKey =
   | "chrome.offlineDesktop"
   | "pause.keymapTitle"
   | "welcome.title"
@@ -1892,7 +1892,7 @@ export type MessageKey =
   | "toast.makeChipBlurb"
   | "agent.logRejected";
 
-const en: Record<MessageKey, string> = {
+const en = {
   "agent.logAccepted": "Accepted {n} parts + {w} wires (undoable).",
   "agent.logRejectedN": "Rejected {n} ghost parts.",
   "agent.logRejected": "Rejected.",
@@ -1900,6 +1900,8 @@ const en: Record<MessageKey, string> = {
   "common.close": "Close",
   "common.save": "Save",
   "common.next": "Next",
+  "mission.searchLabs": "Search labs",
+  "mission.searchLabsPlaceholder": "Search labs (archive)…",
   "chrome.mobileCode": "Code · Living Device",
   "insp.code": "Code · Living Device",
   "insp.function": "Function · Living Device",
@@ -3905,6 +3907,8 @@ const en: Record<MessageKey, string> = {
   "coach.rule.addStamp": "Law: Sum = A⊕B(+Cin) · Carry = majority. Build the bit, then stamp width — do not redraw every column. Prove one slice on Living Device first.",
 };
 
+export type MessageKey = keyof typeof en;
+
 const ptBR: Record<MessageKey, string> = {
   "agent.logAccepted": "Aceitou {n} partes + {w} fios (desfazível).",
   "agent.logRejectedN": "Rejeitou {n} partes ghost.",
@@ -3913,6 +3917,8 @@ const ptBR: Record<MessageKey, string> = {
   "common.close": "Fechar",
   "common.save": "Salvar",
   "common.next": "Próximo",
+  "mission.searchLabs": "Buscar laboratórios",
+  "mission.searchLabsPlaceholder": "Buscar laboratórios (arquivo)…",
   "chrome.mobileCode": "Código · Dispositivo Vivo",
   "insp.code": "Código · Dispositivo Vivo",
   "insp.function": "Função · Dispositivo Vivo",
@@ -5332,6 +5338,8 @@ const ptBR: Record<MessageKey, string> = {
   "project.studioFailed": "Studio falhou ao abrir · tente de novo ou FAQ de Suporte · Dispositivo Vivo",
   "project.retry": "Tentar de novo · Dispositivo Vivo",
   "cmos.implDepth": "Lei: profundidade de implementação é dentro do bloco. Profundidade · Dispositivo Vivo dentro do bloco.",
+  "cmos.stimulus": "Lei: aplique A e observe Y e o caminho dos FETs. Estimulo no Dispositivo Vivo.",
+  "cmos.pmos": "Lei: pMOS forma o caminho de pull-up para VDD no Dispositivo Vivo.",
   "cmos.samePartDetail": "Lei: CMOS é detalhe da mesma peça, não outro jogo. Mesma peça, detalhe escolhido no Dispositivo Vivo — não é outro jogo. CMOS está dentro do bloco.",
   "cmos.placeElaborated": "Lei: net elaborada ainda precisa de fio + Teste. Colocar net elaborada na placa do Dispositivo Vivo.",
   "dock.missionCleared": "Lei: limpar significa que a lei segurou nas lâmpadas. Missão limpa · o Dispositivo Vivo segurou a lei.",
@@ -5919,6 +5927,10 @@ const catalogs: Record<LocaleId, Record<MessageKey, string>> = {
   en,
   "pt-BR": ptBR,
 };
+
+export function messageKeys(locale: LocaleId): MessageKey[] {
+  return Object.keys(catalogs[locale]) as MessageKey[];
+}
 
 const LS_KEY = "circuit-studio.locale";
 

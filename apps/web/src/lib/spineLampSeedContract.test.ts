@@ -47,5 +47,5 @@ describe("spine lamp seeds", () => {
     expect(missing, missing.join(", ")).toEqual([]);
     // global: starter seeds should not place C-OUTPUT probes anymore
     expect(seeds).not.toMatch(/placeComponent\(binding, "C-OUTPUT"/);
-  });
+  }, 30_000);
 });

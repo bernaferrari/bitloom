@@ -5,6 +5,7 @@ import type { VizLens } from "./productLenses";
 const TITLE: Record<VizLens, MessageKey> = {
   logic_propagation: "lens.logic_propagation.title",
   teaching_electrons: "lens.teaching_electrons.title",
+  electron_flow: "lens.teaching_electrons.title",
   power: "lens.power.title",
   instruction_transaction: "lens.instruction_transaction.title",
   conventional_current: "lens.conventional_current.title",
@@ -14,6 +15,7 @@ const TITLE: Record<VizLens, MessageKey> = {
 const LEGEND: Record<VizLens, MessageKey> = {
   logic_propagation: "lens.logic_propagation.legend",
   teaching_electrons: "lens.teaching_electrons.legend",
+  electron_flow: "lens.teaching_electrons.legend",
   power: "lens.power.legend",
   instruction_transaction: "lens.instruction_transaction.legend",
   conventional_current: "lens.conventional_current.legend",

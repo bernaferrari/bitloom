@@ -8,8 +8,8 @@ export type Blueprint = {
     typeId: string;
     x: number;
     y: number;
-    label?: string;
-    variant?: string;
+    label?: string | undefined;
+    variant?: string | undefined;
     rotation?: number;
   }[];
   wires: { points: number[] }[];

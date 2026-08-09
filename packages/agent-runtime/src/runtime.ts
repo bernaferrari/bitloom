@@ -1,7 +1,12 @@
 import {
+  addWire,
   createCircuitDoc,
+  deleteComponent,
+  deleteWire,
   listComponents,
+  listWires,
   placeComponent,
+  snapshotCircuit,
   type CircuitBinding,
 } from "@signal-foundry/collab";
 import { createCircuitId } from "@signal-foundry/core";
@@ -57,6 +62,52 @@ export class AgentRuntime {
     this.role = role;
     this.permissions = ROLE_PERMS[role];
     this.proposal = createCircuitDoc(createCircuitId(), baseCircuitName);
+  }
+
+  exportDraft(): ReturnType<typeof snapshotCircuit> {
+    return snapshotCircuit(this.proposal);
+  }
+
+  acceptInto(
+    target: CircuitBinding,
+    options: { origin?: string } = {},
+  ): { placed: string[]; wires: string[] } {
+    const origin = options.origin ?? `agent:${this.role}:accept`;
+    const placed = listComponents(this.proposal).map((component) =>
+      String(
+        placeComponent(target, component.typeId, { x: component.x, y: component.y }, {
+          ...(component.label ? { label: component.label } : {}),
+          ...(component.variant ? { variant: component.variant } : {}),
+          origin,
+        }),
+      ),
+    );
+    const wires = listWires(this.proposal).map((wire) =>
+      String(
+        addWire(
+          target,
+          Array.from({ length: Math.floor(wire.points.length / 2) }, (_, index) => ({
+            x: wire.points[index * 2]!,
+            y: wire.points[index * 2 + 1]!,
+          })),
+          {
+          ...(wire.bitWidth === undefined ? {} : { bitWidth: wire.bitWidth }),
+          ...(wire.label === undefined ? {} : { label: wire.label }),
+          origin,
+          },
+        ),
+      ),
+    );
+    return { placed, wires };
+  }
+
+  reject(): void {
+    for (const component of listComponents(this.proposal)) {
+      deleteComponent(this.proposal, component.id, `agent:${this.role}:reject`);
+    }
+    for (const wire of listWires(this.proposal)) {
+      deleteWire(this.proposal, wire.id, `agent:${this.role}:reject`);
+    }
   }
 
   execute(raw: unknown): unknown {
@@ -118,10 +169,10 @@ export class AgentRuntime {
       case "describe_goal": {
         if (!this.permissions.canInspect) throw new Error("permission denied: inspect");
         this.goal = {
-          missionId: call.args.missionId,
-          goal: call.args.goal,
-          inputs: call.args.inputs,
-          outputs: call.args.outputs,
+          ...(call.args.missionId === undefined ? {} : { missionId: call.args.missionId }),
+          ...(call.args.goal === undefined ? {} : { goal: call.args.goal }),
+          ...(call.args.inputs === undefined ? {} : { inputs: call.args.inputs }),
+          ...(call.args.outputs === undefined ? {} : { outputs: call.args.outputs }),
         };
         return {
           ok: true,

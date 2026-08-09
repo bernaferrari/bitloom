@@ -24,10 +24,10 @@ export type FoldModuleResult = {
     typeId: string;
     x: number;
     y: number;
-    label?: string;
-    variant?: string;
-    refCircuitId?: string;
-    code?: string;
+    label?: string | undefined;
+    variant?: string | undefined;
+    refCircuitId?: string | undefined;
+    code?: string | undefined;
   }[];
   childWires: { id: string; points: number[] }[];
 };
@@ -60,7 +60,7 @@ export async function foldSelectionToModule(
   // addCircuitToProject activates the child — restore parent as active sheet.
   const fixed: ProjectDocument = {
     ...added.project,
-    activeCircuitId: parentCircuitId,
+    activeCircuitId: parentCircuitId as ProjectDocument["activeCircuitId"],
     updatedAt: new Date().toISOString(),
   };
   saveProject(fixed);

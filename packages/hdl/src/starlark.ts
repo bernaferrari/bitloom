@@ -42,9 +42,9 @@ function mapOp(op: StarlarkGenOp): GenOp {
       typeId: op.typeId,
       x: op.x,
       y: op.y,
-      name: op.name,
-      id: op.id,
-      rotation: op.rotation,
+      ...(op.name === undefined ? {} : { name: op.name }),
+      ...(op.id === undefined ? {} : { id: op.id }),
+      ...(op.rotation === undefined ? {} : { rotation: op.rotation }),
     };
   }
   if (op.op === "wire") {
@@ -106,7 +106,7 @@ export async function runGenerator(program: GeneratorProgram): Promise<Generator
             typeId: o.typeId,
             x: o.x,
             y: o.y,
-            label: o.name,
+            ...(o.name === undefined ? {} : { label: o.name }),
             rotation: o.rotation ?? 0,
           })),
         wires: ops
@@ -181,4 +181,3 @@ connect(y, "Y")
 `,
   };
 }
-

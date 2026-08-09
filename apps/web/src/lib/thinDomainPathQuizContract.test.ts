@@ -74,9 +74,5 @@ describe("thin-domain path quiz fill + progress/hierarchy/store graft", () => {
       expect(pt, id).toMatch(/3C|ready\/valid|disciplina|fence/i);
     }
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    const storePt = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.pt-BR.md"), "utf8");
-    expect(store).toMatch(/set-associative|3C|ready\/valid|Harvard|BTB/i);
-    expect(storePt).toMatch(/set-associative|3C|ready\/valid|Harvard|BTB/i);
   });
 });

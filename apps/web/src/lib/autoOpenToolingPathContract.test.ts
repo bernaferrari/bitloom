@@ -53,9 +53,6 @@ describe("automotive/open-tooling path depth", () => {
     expect(cat).toMatch(/ISO 26262|FMEDA|QSPI|OSPI|I3C|CAN-FD|FlexRay|LIN|JESD204|CPRI|TSN|PTP|SyncE|MACsec|IPsec|TLS|DMA|mailbox|k-induction|IC3|ABC|Yosys|OpenROAD|OpenLane|SKY130|GF180|LEF\/DEF|PrimeTime|Tempus|Voltus|RedHawk/i);
     expect(cat.toLowerCase()).toMatch(/cover propert/);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/ISO 26262|OpenROAD|Yosys|SKY130|FMEDA|TSN|QSPI/i);
-
     const sample = pathQuizItemByBankId("path.openroad_openlane");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

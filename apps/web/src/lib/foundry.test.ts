@@ -38,7 +38,6 @@ import { codeToCircuit, aluBitBlockNet } from "./codeToCircuit";
 import { certHoursTotal, pathHoursLabel, syllabusSummary, weeklySyllabusPlan } from "./syllabusHours";
 import { formatPlaytime } from "./playtime";
 import { highestClearedStageIndex, stageUnlockedCapsuleIds, CURRICULUM_STAGES, remainingRequiredInCurrentStage, stageClearEvent, capsuleLockedReason, capsuleTitle, spineProgressLine, nextLabPathStep, firstLabPathStep } from "./curriculumStages";
-import { unlockedCapsuleIds, defaultCampaign, CERTIFICATION_CAPSULE_IDS, nextCertificationId, certificationProgress } from "./campaignPaths";
 import { missingSkillPrereqs, relatedMissionLinks } from "./prereqs";
 import { markOnboardStep, onboardComplete, loadOnboard, dismissOnboard } from "./onboardingChecklist";
 import {
@@ -49,8 +48,10 @@ import {
   defaultCampaign,
   fullCertificationReady,
   needsPathChoice,
+  nextCertificationId,
   pathById,
   pathChallengeScore,
+  certificationProgress,
   unlockedCapsuleIds,
 } from "./campaignPaths";
 import {

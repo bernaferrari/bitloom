@@ -24,7 +24,7 @@ export type StepTrace = {
   pc: number;
   asm: string;
   cyclesAdded: number;
-  stall?: boolean;
+  stall?: boolean | undefined;
 };
 
 export type RunResult = {

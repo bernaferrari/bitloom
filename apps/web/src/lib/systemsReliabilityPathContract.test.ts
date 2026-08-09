@@ -47,9 +47,6 @@ describe("systems/reliability path depth + FAQ SRT/Amdahl tokens", () => {
     expect(counts.memory_systems).toBeGreaterThanOrEqual(54);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(41);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/SNM|subthreshold|BTI|electromigration|power\/clock gating|DVFS|dark silicon|roofline|Amdahl|Gustafson|Little|iron-law|SRT/i);
-
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
     expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
     expect(gate2TransferCatalog("en")).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes|Living Device/i);

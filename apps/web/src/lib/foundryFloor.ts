@@ -31,7 +31,7 @@ export type FoundryModule = {
   gates: number;
   createdAt: string;
   /** missions that contributed this module */
-  fromMissionId?: string;
+  fromMissionId?: string | undefined;
   uses: number;
 };
 
@@ -636,7 +636,10 @@ export const FOUNDRY_FLOOR_META_KEY = "foundryFloorId";
 
 export function isFoundryFloorCircuit(
   circuitId: string | null | undefined,
-  project: { circuits: { id: string; name: string }[]; metadata?: Record<string, string> } | null | undefined,
+  project: {
+    circuits: readonly { id: string; name: string }[];
+    metadata?: Readonly<Record<string, string>>;
+  } | null | undefined,
 ): boolean {
   if (!circuitId || !project) return false;
   const meta = project.metadata?.[FOUNDRY_FLOOR_META_KEY];
@@ -662,7 +665,7 @@ export function ensureFoundryFloorCircuit(
       [k: string]: unknown;
     } | null;
     saveProject: (p: never) => void;
-    addCircuitToProject: (projectId: string, name: string) => { project: { id: string; circuits: { id: string; name: string }[]; metadata?: Record<string, string> }; circuitId: string } | null;
+    addCircuitToProject: (projectId: string, name: string) => { project: { id: string; circuits: { id: string; name: string }[]; metadata?: Record<string, string>; activeCircuitId?: string | null }; circuitId: string } | null;
   },
 ): { circuitId: string; created: boolean } | null {
   const p = deps.loadProject(projectId);
@@ -791,8 +794,8 @@ export function translateFlatPoints(points: number[], dx: number, dy: number): n
   if (!dx && !dy) return points.slice();
   const out = points.slice();
   for (let i = 0; i + 1 < out.length; i += 2) {
-    out[i] += dx;
-    out[i + 1] += dy;
+    out[i] = (out[i] ?? 0) + dx;
+    out[i + 1] = (out[i + 1] ?? 0) + dy;
   }
   return out;
 }
@@ -819,7 +822,7 @@ export type WallBudgetMeter = {
     inventory: number;
     canStamp: boolean;
     blurb: string;
-  };
+  } | undefined;
 };
 
 /**
@@ -1001,8 +1004,8 @@ export function stampChainSegments(
   if (sorted.length < 2) return [];
   const segs: { x: number; y: number }[][] = [];
   for (let i = 0; i < sorted.length - 1; i++) {
-    const a = sorted[i];
-    const b = sorted[i + 1];
+    const a = sorted[i]!;
+    const b = sorted[i + 1]!;
     const from = { x: a.x + box.w, y: a.y + box.h / 2 };
     const to = { x: b.x, y: b.y + box.h / 2 };
     if (Math.abs(from.y - to.y) < 1) {
@@ -1024,8 +1027,8 @@ export function stampIoFanSegments(
 ): { x: number; y: number }[][] {
   const sorted = modules.slice().sort((a, b) => a.x - b.x || a.y - b.y);
   if (!sorted.length) return [];
-  const first = sorted[0];
-  const last = sorted[sorted.length - 1];
+  const first = sorted[0]!;
+  const last = sorted[sorted.length - 1]!;
   const segs: { x: number; y: number }[][] = [];
   const pinIn = (c: StampModulePos) => ({ x: c.x + 28, y: c.y + 14 });
   const pinOut = (c: StampModulePos) => ({ x: c.x + 0, y: c.y + 14 });

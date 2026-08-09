@@ -1,6 +1,9 @@
 /** Coach center CTA labels — en + pt-BR for Steam locales. */
 import type { LocaleId } from "./i18n";
 
+const DEFAULT_EN = "Open mission coach";
+const DEFAULT_PT = "Abrir orientador da missao";
+
 const EN: Record<string, string> = {
   "sf.stall-tax": "Build stall tax lamp · Living Device",
   "sf.wb-mux": "Build writeback mux · Living Device",

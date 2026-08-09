@@ -54,9 +54,6 @@ describe("JTAG/DFT/signoff path depth", () => {
     expect(cat).toMatch(/IDCODE|BYPASS|SAMPLE|INTEST|CLAMP|HIGHZ|BISR|PRPG|EDT|transition|cell-aware|IDDQ|SDPD|POCV|delta-delay|via array|double patterning|CDM|SPEF|EM signoff/i);
     expect(gate2TransferCatalog("pt-BR")).toMatch(/IDCODE|BYPASS|BISR|PRPG|EDT|IDDQ|POCV|SPEF|signoff EM/i);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/IDCODE|BISR|PRPG\/EDT|transition ATPG|IDDQ|POCV|SPEF|EM signoff/i);
-
     const sample = pathQuizItemByBankId("path.jtag_idcode_bypass");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

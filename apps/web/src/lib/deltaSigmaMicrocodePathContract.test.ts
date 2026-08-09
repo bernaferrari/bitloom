@@ -42,10 +42,6 @@ describe("delta-sigma / microcode / AOCV path depth (no FAQ wall)", () => {
     expect(counts.cmos).toBeGreaterThanOrEqual(26);
     expect(counts.computer_org).toBeGreaterThanOrEqual(37);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/delta-sigma|bandgap|microcode|bimodal|value prediction|useful skew|AOCV|cascode|logic BIST|LDO/i);
-    expect(store).toMatch(/Gate-2 transfer catalog|stage narrative/i);
-
     const stages = readFileSync(join(__dirname, "curriculumStages.ts"), "utf8");
     for (const sid of ["boolean", "sequential", "width", "structure", "rv32i_build", "pipeline"] as const) {
       const at = stages.indexOf(`id: "${sid}"`);

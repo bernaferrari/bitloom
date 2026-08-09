@@ -20,8 +20,8 @@ export type FanfarePlan = {
 const STREAK_KEY = "circuit-studio.clearStreak.v1";
 
 export function clearFanfarePlan(opts: {
-  underBudget?: boolean;
-  streak?: number;
+  underBudget?: boolean | undefined;
+  streak?: number | undefined;
 }): FanfarePlan {
   const streak = Math.max(0, opts.streak ?? 0);
   // Base major triad arpeggio (E4 C5 E5) — bright, short, non-annoying

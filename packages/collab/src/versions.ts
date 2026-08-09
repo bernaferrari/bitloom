@@ -9,9 +9,15 @@ export type NamedVersion = {
   /** Encoded Yjs update from empty → snapshot */
   update: number[];
   summary: { components: number; wires: number };
+  kind: "named" | "auto";
+  snapshot: ReturnType<typeof snapshotCircuit>;
 };
 
-export function captureVersion(binding: CircuitBinding, name: string): NamedVersion {
+export function captureVersion(
+  binding: CircuitBinding,
+  name: string,
+  kind: "named" | "auto" = "named",
+): NamedVersion {
   const snap = snapshotCircuit(binding);
   const update = Array.from(Y.encodeStateAsUpdate(binding.doc));
   return {
@@ -19,6 +25,8 @@ export function captureVersion(binding: CircuitBinding, name: string): NamedVers
     name,
     createdAt: new Date().toISOString(),
     update,
+    kind,
+    snapshot: snap,
     summary: {
       components: snap.components.length,
       wires: snap.wires.length,

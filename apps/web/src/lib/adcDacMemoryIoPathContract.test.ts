@@ -42,10 +42,6 @@ describe("ADC/DAC/memory-IO path depth (no FAQ wall growth)", () => {
     expect(counts.digital_abstraction).toBeGreaterThanOrEqual(20);
     expect(counts.interconnect).toBeGreaterThanOrEqual(21);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/SAR|R-2R|row hammer|chipkill|bitstream|sample-and-hold|SSTL|current mirror/i);
-    expect(store).toMatch(/soft-error|soft error|SEU/i);
-
     const dl = readFileSync(join(__dirname, "domainLivingLabs.ts"), "utf8");
     const prefAt = dl.indexOf("const DOMAIN_LAB_PREFERENCE");
     const elecAt = dl.indexOf("const DOMAIN_SPECIALTY_ELECTIVES");

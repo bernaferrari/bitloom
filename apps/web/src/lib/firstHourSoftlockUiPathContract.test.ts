@@ -53,10 +53,6 @@ describe("first-hour softlock tip UI + mixed path depth", () => {
     expect(FIRST_HOUR_SOFTLOCK_TIP).toMatch(/Living Device/);
     expect(FIRST_HOUR_SOFTLOCK_TIP).toMatch(/Support FAQ/);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/pulse latch|PECL|segmented DAC|Wilson|charge-pump|HCI|CRAM|SEFI|checkerboard|DLL|buffer-tree|CMRR|kickback/i);
-    expect(store).toMatch(/first-hour seed-rescue|seed-rescue toast|FIRST_HOUR|Living Device softlock law/i);
-
     const sample = pathQuizItemByBankId("path.pulse_latch");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

@@ -451,7 +451,7 @@ export class CanvasRenderer {
       ctx.fill();
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = colors.label ?? colors.componentStroke;
+      ctx.fillStyle = colors.text;
       ctx.font = "600 11px ui-sans-serif, system-ui, sans-serif";
       ctx.textBaseline = "top";
       const title = (c.label || "Contract").slice(0, 48);
@@ -1095,12 +1095,12 @@ export class CanvasRenderer {
       ctx.font = "600 9px IBM Plex Mono, monospace";
       ctx.fillStyle = colors.textMuted;
       for (const p of c.pins) {
-        const isIn = p.direction === "in";
+        const isIn = p.dir === "in";
         ctx.textAlign = isIn ? "left" : "right";
         ctx.fillText(
-          (p.name || p.id).slice(0, 6),
+          (p.name ?? p.id ?? "").slice(0, 6),
           isIn ? c.x + 8 : c.x + c.width - 8,
-          c.y + p.offset.y + 3,
+          p.y + 3,
         );
       }
     }

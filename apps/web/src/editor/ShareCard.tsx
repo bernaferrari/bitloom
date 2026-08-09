@@ -192,10 +192,10 @@ export function ShareCard(props: {
       <Show when={!!props.onImportCirc}>
         <div data-logisim-import>
           <SectionLabel class="mb-1.5">{t("share.logisim", locale())}</SectionLabel>
-          <p class="mb-1.5 text-[11px] leading-snug text-muted-foreground" data-logisim-import-help>
+          <div class="mb-1.5 text-[11px] leading-snug text-muted-foreground" data-logisim-import-help>
             {t("share.logisimHelp", locale())}
             <p class="mt-1 text-[10px] opacity-85" data-logisim-parity>{t("share.logisimParityNote", locale())}</p>
-          </p>
+          </div>
           <button
             type="button"
             class="cs-btn cs-btn--xs mb-1.5 w-full"

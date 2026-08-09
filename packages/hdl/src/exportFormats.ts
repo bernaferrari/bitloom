@@ -1,4 +1,5 @@
 import type { Netlist } from "@signal-foundry/simulator-js";
+import type { ComponentHdlInput } from "./componentView";
 
 function sanitize(id: string): string {
   const s = id.replace(/[^A-Za-z0-9_]/g, "_");
@@ -94,13 +95,12 @@ export function netlistToBlif(entityNameOrNetlist: string | Netlist, maybeNetlis
       if (g.inputs.length >= 2) {
         lines.push(`.names ${sanitize(g.inputs[0]!)} ${sanitize(g.inputs[1]!)} ${y}`, "10 1", "01 1");
       }
-    }
     } else if (g.kind === "XNOR") {
       // 2-input XNOR cover (equality)
       if (g.inputs.length >= 2) {
         lines.push(`.names ${sanitize(g.inputs[0]!)} ${sanitize(g.inputs[1]!)} ${y}`, "00 1", "11 1");
       }
- else if (g.kind === "BUF") {
+    } else if (g.kind === "BUF") {
       lines.push(`.names ${sanitize(g.inputs[0]!)} ${y}`, "1 1");
     }
   }
@@ -252,9 +252,25 @@ export function fsmToBluespec(fsm: FsmDef): string {
 export type BoundNet = { pin: string; node: string; compId: string };
 
 export function bindComponentNets(
+  component: ComponentHdlInput,
+  netlist?: Netlist | null,
+): ComponentHdlInput;
+export function bindComponentNets(
   components: Array<{ id: string; typeId: string; label?: string; x?: number; y?: number }>,
   netlist?: Netlist | null,
-): BoundNet[] {
+): BoundNet[];
+export function bindComponentNets(
+  components: ComponentHdlInput | Array<{ id: string; typeId: string; label?: string; x?: number; y?: number }>,
+  netlist?: Netlist | null,
+): ComponentHdlInput | BoundNet[] {
+  if (!Array.isArray(components)) {
+    const instanceId = String(components.instanceId ?? "");
+    const nets = bindComponentNets(
+      [{ id: instanceId, typeId: components.typeId ?? "", ...(components.label ? { label: components.label } : {}) }],
+      netlist,
+    ).filter((net) => net.compId === instanceId);
+    return { ...components, nets };
+  }
   if (!netlist) {
     return components.flatMap((c) => {
       if (c.typeId === "C-INPUT" || c.typeId === "C-CLOCK") {

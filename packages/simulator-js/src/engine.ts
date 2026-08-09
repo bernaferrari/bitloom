@@ -75,9 +75,11 @@ export type NodeExplanation = {
     gateId: string;
     kind: string;
     contribution: Logic;
+    drive?: Logic;
     /** Fan-in nets for causal walk (MIT Why). */
     inputs?: { node: string; value: Logic }[];
   }[];
+  fanoutGateIds?: string[];
 };
 
 
@@ -86,6 +88,7 @@ export type StepResult = {
   changed: string[];
   oscillation: boolean;
   values: Record<string, Logic>;
+  stats?: Record<string, number>;
   /** Simulation time advanced this step (ps), timed mode only. */
   timePs?: number;
 };
@@ -219,6 +222,7 @@ export class JsEngine {
         gateId: g.id,
         kind: g.kind,
         contribution,
+        drive: contribution,
         inputs: (g.inputs ?? []).map((n) => ({ node: n, value: this.get(n) })),
       });
     }
@@ -232,6 +236,7 @@ export class JsEngine {
             gateId,
             kind: g?.kind ?? "?",
             contribution,
+            drive: contribution,
             inputs: (g?.inputs ?? []).map((n) => ({ node: n, value: this.get(n) })),
           });
         }
@@ -298,7 +303,10 @@ export class JsEngine {
       }
     }
 
-    return { summary, value, node, drivers };
+    const fanoutGateIds = this.netlist.gates
+      .filter((gate) => gate.inputs.includes(node))
+      .map((gate) => gate.id);
+    return { summary, value, node, drivers, fanoutGateIds };
   }
 
   valuesObject(): Record<string, Logic> {

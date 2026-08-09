@@ -31,6 +31,7 @@ export function CmosForgePanel(props: {
   onCodeToCircuit?: (src: string) => void;
   onAluBitPlace?: () => void;
 }) {
+  const localeId = configuredLocale;
   const levels = () => levelsAvailableForType(props.typeId);
   const cell = createMemo(() => {
     if (props.typeId === "C-AND") return null; // show push path
@@ -38,7 +39,9 @@ export function CmosForgePanel(props: {
   });
   const [stimA, setStimA] = createSignal<"0" | "1">("0");
   const [stimB, setStimB] = createSignal<"0" | "1">("0");
-  const [exprKind, setExprKind] = createSignal<"not" | "and" | "or" | "nand" | "nor">("nand");
+  const [exprKind, setExprKind] = createSignal<
+    "not" | "and" | "or" | "nand" | "nor" | "xor" | "xnor"
+  >("nand");
   const [customFets, setCustomFets] = createSignal<Fet[] | null>(null);
 
   const activeCell = createMemo<CmosNetwork | null>(() => {
@@ -240,7 +243,7 @@ export function CmosForgePanel(props: {
                     ? { A: stimA(), B: stimB() }
                     : { A: stimA() }
                 }
-                fets={customFets() ?? undefined}
+                {...(customFets() ? { fets: customFets()! } : {})}
               />
             </div>
             <div class="mt-2 grid grid-cols-2 gap-2 text-[10px]">

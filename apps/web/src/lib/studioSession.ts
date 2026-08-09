@@ -5,6 +5,7 @@ export type StudioSession = {
   check: MissionCheck | null;
   completedIds: string[];
   predictionLocked: boolean;
+  prediction?: Record<string, "0" | "1">;
   blueprintMode: boolean;
   cmosForgeOpened: boolean;
   __id?: number;

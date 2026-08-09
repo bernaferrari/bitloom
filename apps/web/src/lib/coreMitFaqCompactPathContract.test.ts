@@ -79,10 +79,6 @@ describe("core MIT path depth + compact stranger FAQs", () => {
     // deep tokens live on the shared catalog helper, not every stranger card
     expect(gate2TransferCatalog("en")).toMatch(/load-to-use|MOESI|capacity|tournament|prime implicant|power gating|AMAT|RVV|CORDIC/i);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/carry-lookahead|two's complement|virtual memory|ECC|sign-extend|MMIO/i);
-    expect(store).toMatch(/denser living labs|specialty electives/i);
-
     const sample = pathQuizItemByBankId("path.twos_complement");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

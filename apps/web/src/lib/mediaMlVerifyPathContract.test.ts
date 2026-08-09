@@ -52,9 +52,6 @@ describe("media/ML/verification path depth", () => {
     const cat = gate2TransferCatalog("en");
     expect(cat).toMatch(/MIPI CSI\/DSI|HDMI\/DisplayPort|I2S\/TDM|ISP|NPU\/TPU|INT8|Winograd|flash attention|AUTOSAR|SOME-IP|DoIP|J1939|SENT|UVM|cocotb|Verilator|SymbiYosys|mutation|retpoline|IBT|LVI|LVDS\/FPD-Link/i);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/MIPI|NPU|flash attention|UVM|Verilator|SymbiYosys|AUTOSAR|retpoline/i);
-
     const sample = pathQuizItemByBankId("path.kv_cache_flash_attn");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

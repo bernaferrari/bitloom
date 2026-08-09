@@ -1,7 +1,7 @@
 /** Locale overlays for representation / sim mode chrome. */
 import type { LocaleId } from "./i18n";
 
-type Piece = { title: string; blurb?: string };
+type Piece = { title: string; blurb?: string | undefined };
 
 const REP_PT: Record<string, Piece> = {
   structured_native: {

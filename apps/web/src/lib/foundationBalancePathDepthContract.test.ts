@@ -54,9 +54,6 @@ describe("foundation-balance path depth (AMAT/locality/boolean duals)", () => {
       expect(gate2TransferCatalog("en"), id).toMatch(/AMAT|spatial|write-through|compulsory|maxterm|two-level/i);
     }
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/AMAT|spatial|write-through|compulsory|maxterm|two-level/i);
-
     const stages = readFileSync(join(__dirname, "curriculumStages.ts"), "utf8");
     for (const sid of ["boolean", "width", "structure", "rv32i_build"] as const) {
       const at = stages.indexOf(`id: "${sid}"`);

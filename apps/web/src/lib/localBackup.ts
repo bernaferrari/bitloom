@@ -42,11 +42,11 @@ export type LocalBackupV2 = {
   version: 2;
   local: Record<string, string | null>;
   /** @deprecated legacy top-level mirrors */
-  missions?: string | null;
-  campaign?: string | null;
-  achievements?: string | null;
-  mastery?: string | null;
-  project?: unknown;
+  missions?: string | null | undefined;
+  campaign?: string | null | undefined;
+  achievements?: string | null | undefined;
+  mastery?: string | null | undefined;
+  project?: unknown | undefined;
 };
 
 export function collectLocalBackup(project?: unknown): LocalBackupV2 {
@@ -101,10 +101,7 @@ export function applyLocalBackup(data: LocalBackupV2 | Record<string, unknown>):
       write("circuit-studio.missions.v1", d.missions);
       write("circuit-studio.campaign.v1", d.campaign);
       write("circuit-studio.achievements.v1", d.achievements);
-      write("circuit-foundry.mastery.v1",
-  "circuit-foundry.floor.v1",
-  "circuit-foundry.focusMode.v1",
-  "circuit-foundry.ownership.v1", d.mastery);
+      write("circuit-foundry.mastery.v1", d.mastery);
     }
     return { ok: true };
   } catch (e) {

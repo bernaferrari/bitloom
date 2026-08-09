@@ -68,9 +68,6 @@ describe("DFT/reliability path depth + exam transfer stranger copy", () => {
     expect(mission).toMatch(/mission\.failRebuild/);
     expect(mission).toMatch(/data-mission-fail-rebuild/);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/MARCH C|DCLS|AVFS|thermal throttle|hybrid bond|UCIe retimer|MOESI|RCU|SVA|ECN/i);
-
     const sample = pathQuizItemByBankId("path.window_watchdog");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

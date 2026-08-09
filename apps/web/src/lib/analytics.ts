@@ -11,8 +11,10 @@ export type AnalyticsEvent =
   | { type: "session_start" }
   | { type: "mission_complete"; missionId: string }
   | { type: "blueprint_save"; count: number }
+  | { type: "module_fold"; count: number }
   | { type: "version_save"; name: string }
-  | { type: "version_restore"; name: string };
+  | { type: "version_restore"; name: string }
+  | { type: "export"; kind: "svg" };
 
 export type StoredEvent = AnalyticsEvent & { t: number; id: string };
 

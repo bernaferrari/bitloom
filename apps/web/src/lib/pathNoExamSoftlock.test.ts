@@ -12,7 +12,6 @@ import {
   certificationComplete,
   readyForArchitecturePath,
 } from "./campaignPaths";
-import { readyForArchitecturePath } from "./campaignPaths";
 import { resetExamRecord, examPassed } from "./examGate";
 
 describe("path unlock without exam softlock", () => {

@@ -65,7 +65,7 @@ export type BooleanNetwork = {
   outputs: string[];
   gates: GateNode[];
   /** Optional expression for display. */
-  expr?: string;
+  expr?: string | undefined;
 };
 
 /** Standard openable cells. */

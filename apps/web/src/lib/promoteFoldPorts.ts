@@ -12,7 +12,7 @@ export type ChildPart = {
   typeId: string;
   x: number;
   y: number;
-  label?: string;
+  label?: string | undefined;
 };
 
 /**
@@ -27,7 +27,12 @@ export function promoteFoldPorts(
   opts?: { gap?: number },
 ): { portIds: string[]; wireCount: number } {
   const gap = opts?.gap ?? 72;
-  const ports = portsFromCircuitComponents(childComponents);
+  const ports = portsFromCircuitComponents(
+    childComponents.map((part) => ({
+      typeId: part.typeId,
+      ...(part.label !== undefined ? { label: part.label } : {}),
+    })),
+  );
   if (!ports.length) return { portIds: [], wireCount: 0 };
   const box = layoutSubcircuitBox(ports);
   const portIds: string[] = [];

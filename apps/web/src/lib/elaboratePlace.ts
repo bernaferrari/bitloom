@@ -14,7 +14,7 @@ export type PlaceOp = {
 export type WireOp = {
   points: { x: number; y: number }[];
   label?: string;
-  bitWidth?: number;
+  bitWidth?: number | undefined;
 };
 
 export type ElaboratePlacement = {

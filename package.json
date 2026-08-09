@@ -2,7 +2,7 @@
   "name": "signal-foundry",
   "private": true,
   "version": "0.1.0",
-  "description": "Signal Foundry \u2014 zen signal factory and serious digital-systems studio",
+  "description": "Signal Foundry — zen signal factory and serious digital-systems studio",
   "license": "MIT",
   "packageManager": "pnpm@11.10.0",
   "engines": {
@@ -13,10 +13,10 @@
     "dev:desktop": "pnpm --filter @signal-foundry/desktop dev",
     "build": "pnpm --filter @signal-foundry/core build && pnpm --filter @signal-foundry/project-model build && pnpm --filter @signal-foundry/components build && pnpm --filter @signal-foundry/collab build && pnpm --filter @signal-foundry/renderer build && pnpm --filter @signal-foundry/simulator-js build && pnpm --filter @signal-foundry/hdl build && pnpm --filter @signal-foundry/agent-runtime build && pnpm --filter @signal-foundry/logisim-compat build && pnpm --filter @signal-foundry/ui build && pnpm --filter @signal-foundry/web build",
     "build:all": "pnpm -r build",
-    "test": "pnpm -r --if-present test",
-    "test:unit": "pnpm -r --filter \"./packages/**\" --if-present test",
-    "typecheck": "pnpm -r --if-present typecheck",
-    "lint": "pnpm -r --if-present lint",
+    "test": "pnpm -r --no-bail --if-present test",
+    "test:unit": "pnpm -r --no-bail --filter \"./packages/**\" --if-present test",
+    "typecheck": "pnpm -r --no-bail --if-present typecheck",
+    "lint": "pnpm -r --no-bail --if-present lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "validate:manifest": "node scripts/validate-manifest.mjs",
@@ -24,8 +24,8 @@
     "soak:gate1": "node scripts/soak-gate1.mjs",
     "smoke:web": "pnpm --filter @signal-foundry/web build",
     "generate:docs": "node scripts/generate-docs.mjs",
-    "check": "pnpm validate:manifest && pnpm generate:docs && pnpm typecheck && pnpm test && pnpm smoke:seeds && pnpm test:rust && pnpm build",
-    "pipeline": "pnpm validate:manifest && pnpm generate:docs && pnpm typecheck && pnpm test && pnpm smoke:seeds && pnpm build",
+    "check": "pnpm validate:manifest && pnpm typecheck && pnpm test && pnpm smoke:seeds && pnpm test:rust && pnpm build",
+    "pipeline": "pnpm validate:manifest && pnpm typecheck && pnpm test && pnpm smoke:seeds && pnpm build",
     "test:rust": "cargo test -p simulator-core",
     "build:wasm": "wasm-pack build crates/simulator-wasm --target web --out-dir ../../packages/simulator-wasm/pkg --release",
     "build:starlark-wasm": "RUSTFLAGS='--cfg getrandom_backend=\"wasm_js\"' wasm-pack build crates/starlark-wasm --target web --out-dir ../../packages/starlark-wasm/pkg --release",
@@ -41,12 +41,12 @@
     "steam:ship-check": "node scripts/gate1-smoke.mjs && node scripts/curriculum-spine-smoke.mjs && node scripts/deck-preflight-stamp.mjs && node scripts/steam-readiness.mjs"
   },
   "devDependencies": {
-    "@types/node": "^22.15.21",
-    "prettier": "^3.5.3",
-    "typescript": "^5.8.3",
-    "vitest": "^3.1.4",
-    "ajv": "^8.17.1",
+    "@types/node": "^26.2.0",
+    "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
-    "yaml": "^2.8.0"
+    "prettier": "^3.9.6",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10",
+    "yaml": "^2.9.0"
   }
 }

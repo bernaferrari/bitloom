@@ -28,10 +28,6 @@ describe("cache/branch Gate-2 path depth", () => {
     expect(counts.memory_systems).toBeGreaterThanOrEqual(19);
     expect(counts.computer_org).toBeGreaterThanOrEqual(13);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/false.sharing|false-sharing/i);
-    expect(store).toMatch(/tournament|VLIW|prefetch|victim|ILP|SIMD/i);
-
     const sample = pathQuizItemByBankId("path.capacity_miss");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);

@@ -137,6 +137,7 @@ export function componentToStarlark(c: ComponentHdlInput): string {
 export function componentToCode(
   c: ComponentHdlInput,
   lang: ComponentCodeLang = "vhdl",
+  _position?: { x: number; y: number },
 ): string {
   if (lang === "verilog") return componentToVerilog(c);
   if (lang === "starlark") return componentToStarlark(c);

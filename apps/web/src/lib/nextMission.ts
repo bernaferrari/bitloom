@@ -18,7 +18,7 @@ export function nextMissionAfterClear(opts: {
   unlockedIds: Set<string>;
   catalogIds: string[];
   /** When cert is done, lab auto-next waits until the learner picks a path. */
-  pathId?: string | null;
+  pathId?: string | null | undefined;
 }): string | undefined {
   const completed = new Set(opts.completed);
   const list = [...completed];

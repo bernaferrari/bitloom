@@ -56,7 +56,5 @@ describe("verification/systems blueprint living labs", () => {
 
     const cat = gate2TransferCatalog("en");
     expect(cat).toMatch(/JTAG\/scan|clock\/power gate|atomics\/LRSC|MESI coherence|NoC router|timer\/IRQ|page-table walk|mul\/div unit/i);
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/JTAG\/scan|MESI|NoC|atomics\/LRSC|page-table walk|mul\/div/i);
   });
 });

@@ -83,7 +83,7 @@ export function parseCodeBlock(source: string): CodeBlockModel {
       outputs: [{ id: "y", name: "y", direction: "out" }],
       body: `y = ${text.trim() || "0"}`,
       source: text,
-      error: uniq.length ? undefined : "write a def or expression",
+      ...(uniq.length ? {} : { error: "write a def or expression" }),
     };
   }
 

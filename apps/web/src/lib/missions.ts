@@ -59,13 +59,13 @@ export type Mission = {
   hint?: string;
   seed?: string;
   /** Foundry extensions */
-  scaffold?: ScaffoldLevel;
-  requirePrediction?: boolean;
-  desire?: string;
+  scaffold: ScaffoldLevel;
+  requirePrediction: boolean;
+  desire: string;
   blueprint?: ChallengeCapsule["blueprint"];
-  skillIds?: string[];
-  domainId?: string;
-  kind?: string;
+  skillIds: string[];
+  domainId: string;
+  kind: string;
   /** Poly Bridge construction limits */
   budget?: ChallengeCapsule["budget"];
   difficulty?: 1 | 2 | 3 | 4 | 5;
@@ -85,22 +85,35 @@ export type MissionCheck = {
   rows: RowResult[];
   passed: number;
   total: number;
-  message?: string;
+  message?: string | undefined;
   /** Truth table alone would pass, but budget broke. */
-  budgetFail?: boolean;
+  budgetFail?: boolean | undefined;
   /** Measured construction costs */
-  cost?: { gates: number; area: number; delay: number };
+  cost?: { gates: number; area: number; delay: number } | undefined;
   /** First failing vector index (0-based) */
-  failRow?: number;
+  failRow?: number | undefined;
   /** Output labels that mismatched on first fail */
-  failOutputs?: string[];
+  failOutputs?: string[] | undefined;
   /** Human snapshot of first fail inputs */
-  failIn?: Record<string, string>;
+  failIn?: Record<string, string> | undefined;
 };
 export type MissionProgress = {
   completed: string[];
-  activeId?: string;
+  activeId?: string | undefined;
 };
+
+function emptyMissionCheck(mission: Mission): Pick<
+  MissionCheck,
+  "missingInputs" | "missingOutputs" | "rows" | "passed" | "total"
+> {
+  return {
+    missingInputs: [],
+    missingOutputs: [],
+    rows: [],
+    passed: 0,
+    total: mission.rows.length,
+  };
+}
 
 const STORAGE_KEY = "circuit-studio.missions.v1";
 
@@ -118,18 +131,19 @@ function capsuleToMission(c: ChallengeCapsule): Mission {
     inputs: c.inputs,
     outputs: c.outputs,
     rows: c.rows,
-    hint: c.hint,
-    seed: c.seed,
+    ...(c.hint !== undefined ? { hint: c.hint } : {}),
+    ...(c.seed !== undefined ? { seed: c.seed } : {}),
     scaffold,
     requirePrediction,
     desire: c.desire,
-    blueprint: c.blueprint,
+    ...(c.blueprint !== undefined ? { blueprint: c.blueprint } : {}),
     skillIds: c.skillIds,
     domainId: c.domainId,
     kind: c.kind,
-    budget: c.budget,
-    difficulty: c.difficulty,
-    relatedIds: c.relatedIds,  };
+    ...(c.budget !== undefined ? { budget: c.budget } : {}),
+    ...(c.difficulty !== undefined ? { difficulty: c.difficulty } : {}),
+    ...(c.relatedIds !== undefined ? { relatedIds: c.relatedIds } : {}),
+  };
 }
 
 export const MISSIONS: Mission[] = SIGNAL_FOUNDRY.map(capsuleToMission);
@@ -139,6 +153,7 @@ export function missionById(id: string | null | undefined) {
 }
 
 export function missionBySeed(seed: string | null | undefined) {
+  if (seed === "blank" || seed === "or") return undefined;
   return MISSIONS.find((m) => m.seed === seed);
 }
 
@@ -1313,19 +1328,6 @@ export function checkMission(
           message: "Cache tag hit needs AND (HIT = TAG_EQ ∧ VALID) · Living Device",
         };
       }
-    } else if (mission.id === "sf.two-ff") {
-      const regs = components.filter((c) => isRegType(c.typeId));
-      if (regs.length < 2) {
-        return {
-          ok: false,
-          missingInputs: [],
-          missingOutputs: [],
-          rows: [],
-          passed: 0,
-          total: mission.rows.length,
-          message: "Two-flop sync needs two REGISTERs in series (ASYNC→S1→SYNC) · Living Device",
-        };
-      }
     } else if (mission.id === "sf.or-cover") {
       if (!components.some((c) => c.typeId === "C-OR" || c.typeId === "C-NOR")) {
         return {
@@ -1583,7 +1585,7 @@ export function checkMission(
         passed: 0,
         total: mission.rows.length,
         message: "Reg-w4 needs 4×REGISTER + 3×MUX2 (2-bit select tree) · Living Device",
-        cost: measureConstructionCost(components, wires),
+        cost: measureConstructionCost(components),
       };
     }
     const labels = components.map((c) => String(c.label || "").toLowerCase());
@@ -1597,7 +1599,7 @@ export function checkMission(
         passed: 0,
         total: mission.rows.length,
         message: "Label the four registers r0..r3 (width arc storage) · Living Device",
-        cost: measureConstructionCost(components, wires),
+        cost: measureConstructionCost(components),
       };
     }
     // No golden free-pass — wire the decode/mux tree and prove vectors on the real netlist
@@ -1610,7 +1612,7 @@ export function checkMission(
         passed: 0,
         total: mission.rows.length,
         message: "Wire the RF: WE×SEL decode into each r*, hold path, MUX tree → Q (≥12 nets) · Living Device",
-        cost: measureConstructionCost(components, wires),
+        cost: measureConstructionCost(components),
       };
     }
     return checkRegisterHold(mission, components, wires);
@@ -1624,10 +1626,11 @@ export function checkMission(
     const missing = need.filter((n) => !labels.has(n));
     if (missing.length) {
       return {
+        ...emptyMissionCheck(mission),
         ok: false,
         // Honesty: labeled spine blocks + later Core lab — never claim a finished CPU core.
         message: `Place labeled spine blocks (not a finished core): missing ${missing.join(", ")}`,
-        cost: measureConstructionCost(components, wires),
+        cost: measureConstructionCost(components),
       };
     }
     // Datapath spine edges must be wired (not floating islands)
@@ -1645,17 +1648,19 @@ export function checkMission(
         .map(([a, b]) => `${a}→${b}`)
         .join(", ");
       return {
+        ...emptyMissionCheck(mission),
         ok: false,
         message: `Wire the datapath spine on Living Device (near block bodies): need ${show}`,
-        cost: measureConstructionCost(components, wires),
+        cost: measureConstructionCost(components),
       };
     }
     // Program proof: Core lab still required (scaffold ≠ silicon, but run is real)
     if (!coreLabPassed("sum3") && !coreLabPassed()) {
       return {
+        ...emptyMissionCheck(mission),
         ok: false,
         message: "Spine wired on Living Device — run Core lab · Sum 1..3 until x5=6 (assemble + run, not a paper core)",
-        cost: measureConstructionCost(components, wires),
+        cost: measureConstructionCost(components),
       };
     }
     // Sheet probe: A and Y must exist; prefer live sim, else proximity path via BUF
@@ -1667,9 +1672,10 @@ export function checkMission(
     );
     if (!hasA || !hasY) {
       return {
+        ...emptyMissionCheck(mission),
         ok: false,
         message: "Need labeled INPUT A and OUTPUT/LED Y for sheet probe · Living Device",
-        cost: measureConstructionCost(components, wires),
+        cost: measureConstructionCost(components),
       };
     }
     let ayOk = datapathBlocksConnected(components, wires, "A", "Y");
@@ -1717,16 +1723,18 @@ export function checkMission(
     }
     if (!ayOk) {
       return {
+        ...emptyMissionCheck(mission),
         ok: false,
         message: "Wire A through to Y (BUF/CODE) so the sheet can probe the board · Living Device",
-        cost: measureConstructionCost(components, wires),
+        cost: measureConstructionCost(components),
       };
     }
 
     return {
+      ...emptyMissionCheck(mission),
       ok: true,
       message: "Single-cycle RV datapath labeled + Core lab green · Living Device",
-      cost: measureConstructionCost(components, wires),
+      cost: measureConstructionCost(components),
     };
   }
 
@@ -2208,4 +2216,3 @@ export function coachFirstFail(check: MissionCheck, mission?: Mission | null, lo
   }
   return line;
 }
-

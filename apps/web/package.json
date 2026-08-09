@@ -23,19 +23,19 @@
     "@signal-foundry/renderer": "workspace:*",
     "@signal-foundry/simulator-js": "workspace:*",
     "@signal-foundry/simulator-wasm": "workspace:*",
+    "@signal-foundry/starlark-wasm": "workspace:*",
     "@signal-foundry/ui": "workspace:*",
-    "@solidjs/router": "^0.15.3",
-    "solid-js": "^1.9.7",
-    "yjs": "^13.6.27",
-    "@signal-foundry/starlark-wasm": "workspace:*"
+    "@solidjs/router": "^1.0.0",
+    "solid-js": "^1.9.14",
+    "yjs": "^13.6.32"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.2",
-    "jsdom": "^26.1.0",
-    "tailwindcss": "^4.3.2",
-    "typescript": "^5.8.3",
-    "vite": "^6.3.5",
-    "vite-plugin-solid": "^2.11.6",
-    "vitest": "^3.1.4"
+    "@tailwindcss/vite": "^4.3.3",
+    "jsdom": "^30.0.1",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.2.1",
+    "vite-plugin-solid": "^2.11.14",
+    "vitest": "^4.1.10"
   }
 }

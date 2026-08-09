@@ -10,14 +10,14 @@ const MAX_CRASHES = 20;
 export type CrashNote = {
   at: number;
   message: string;
-  stack?: string;
-  path?: string;
+  stack?: string | undefined;
+  path?: string | undefined;
   desktop?: boolean;
 };
 
 export type FirstRunState = {
   seenWelcome: boolean;
-  firstSeenAt?: number;
+  firstSeenAt?: number | undefined;
   launchCount: number;
 };
 

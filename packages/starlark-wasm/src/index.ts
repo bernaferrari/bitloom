@@ -48,8 +48,10 @@ async function loadWasmBytes(): Promise<ArrayBuffer | URL> {
   const wasmUrl = new URL("../pkg/starlark_wasm_bg.wasm", import.meta.url);
   // Node / vitest: read file bytes (fetch(file://) is not implemented in undici).
   if (typeof process !== "undefined" && process.versions?.node) {
-    const { readFile } = await import("node:fs/promises");
-    const { fileURLToPath } = await import("node:url");
+    const fsModule = "node:fs/promises";
+    const urlModule = "node:url";
+    const { readFile } = await import(/* @vite-ignore */ fsModule);
+    const { fileURLToPath } = await import(/* @vite-ignore */ urlModule);
     const buf = await readFile(fileURLToPath(wasmUrl));
     return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
   }
@@ -116,7 +118,7 @@ export function materializeCircuit(
 ): void {
   for (const c of circuit.components) {
     api.place(c.typeId, c.x, c.y, {
-      label: c.label,
+      ...(c.label === undefined ? {} : { label: c.label }),
       id: c.id,
     });
   }

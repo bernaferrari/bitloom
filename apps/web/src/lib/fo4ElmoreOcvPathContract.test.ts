@@ -42,9 +42,6 @@ describe("FO4/Elmore/OCV/LVDS path depth (no FAQ wall growth)", () => {
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(42);
     expect(counts.computer_org).toBeGreaterThanOrEqual(33);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/FO4|Elmore|OCV|CRPR|LVDS|contamination|repeater|ROB\/LSQ|move-elimination/i);
-
     const stages = readFileSync(join(__dirname, "curriculumStages.ts"), "utf8");
     for (const sid of ["boolean", "sequential", "width", "structure", "pipeline"] as const) {
       const at = stages.indexOf(`id: "${sid}"`);

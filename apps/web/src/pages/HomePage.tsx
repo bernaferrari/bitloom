@@ -65,7 +65,6 @@ export function HomePage() {
     }
   }
 
-  const localeId = () => configuredLocale() as LocaleId;
   const [playMs, setPlayMs] = createSignal(loadPlaytime().totalMs);
   onMount(() => {
     // Exam weak-domain rebuild → open Living Device lab project
@@ -1263,7 +1262,7 @@ export function HomePage() {
                       const order = ["gentle", "standard", "hardline"] as const;
                       const cur = camp.difficulty || pathDifficulty() || "standard";
                       const ix = order.indexOf(cur as (typeof order)[number]);
-                      const next = order[(ix + 1) % order.length];
+                      const next = order[(ix + 1) % order.length]!;
                       setCampaignDifficulty(next);
                       setPathDifficulty(next);
                       refresh();

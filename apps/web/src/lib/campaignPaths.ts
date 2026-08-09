@@ -145,15 +145,15 @@ export const ARCHITECTURE_PATHS: ArchitecturePath[] = [
 export type CampaignProgress = {
   /** Completed capsule ids (mirrors mission progress). */
   completed: string[];
-  activeId?: string;
+  activeId?: string | undefined;
   /** True once every certification capsule is done. */
   certificationComplete: boolean;
   /** Static Gate-1 floor (practice bank or boss capsule). */
   gate1StaticReady?: boolean;
-  pathId?: ArchitecturePathId;
-  difficulty?: PathDifficulty;
+  pathId?: ArchitecturePathId | undefined;
+  difficulty?: PathDifficulty | undefined;
   /** When the player chose path+difficulty. */
-  pathChosenAt?: number;
+  pathChosenAt?: number | undefined;
 };
 
 const KEY = "circuit-studio.campaign.v1";
@@ -182,7 +182,7 @@ export function fullCertificationReady(completed: string[]): boolean {
 export function certificationProgress(completed: string[]): {
   done: number;
   total: number;
-  nextId?: string;
+  nextId?: string | undefined;
   complete: boolean;
 } {
   const done = CERTIFICATION_CAPSULE_IDS.filter((id) => completed.includes(id)).length;

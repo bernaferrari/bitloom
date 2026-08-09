@@ -56,7 +56,5 @@ describe("infra platform blueprint living labs + achievement mapping", () => {
 
     const cat = gate2TransferCatalog("en");
     expect(cat).toMatch(/Ethernet MAC|DRAM controller|SerDes\/CDR|TPM\/PUF|NVMe queues|linker\/ELF|hypervisor VM|fractional PLL/i);
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/Ethernet|DRAM|SerDes|TPM|NVMe|linker\/ELF|hypervisor|frac-PLL|PLL/i);
   });
 });

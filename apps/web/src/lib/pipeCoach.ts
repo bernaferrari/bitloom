@@ -12,7 +12,7 @@ export type PipeStageSlot = {
   name: PipeStageName;
   inst: string;
   bubble?: boolean;
-  forwardFrom?: PipeStageName;
+  forwardFrom?: PipeStageName | undefined;
 };
 
 export type PipeCoachSnap = {
