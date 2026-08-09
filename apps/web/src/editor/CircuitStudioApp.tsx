@@ -14,6 +14,7 @@ import {
   ErrorBoundary} from "solid-js";
 import { MissionRailHost } from "./MissionRailHost";
 import { AssetPalettePanel } from "./AssetPalettePanel";
+import { VersionHistoryPanel, type StudioCircuitDiff } from "./VersionHistoryPanel";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
 import { centerCameraOnBounds, fitCameraToBounds } from "./workspace/camera";
@@ -241,17 +242,6 @@ type LibComp = {
 type CircuitLibEntry = { components: LibComp[]; wires: Array<{ id: string; points: number[] }> };
 type ProbeRow = { node: string; name: string; val: Logic };
 type EditorTool = string;
-type StudioDiffPart = { id: string; typeId: string; label: string; x?: number; y?: number };
-type StudioDiffMoved = { id: string; typeId: string; from: { x: number; y: number }; to: { x: number; y: number } };
-type StudioCircuitDiff = {
-  added: StudioDiffPart[];
-  removed: StudioDiffPart[];
-  moved: StudioDiffMoved[];
-  changed: string[];
-  wireAdded: string[];
-  wireRemoved: string[];
-  summary: string;
-};
 
 function copyTitleBlurb(meta?: { title?: string; blurb?: string } | null): { title?: string; blurb?: string } {
   const o: { title?: string; blurb?: string } = {};
@@ -9112,146 +9102,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           </div>
         </Show>
         <Show when={leftPanel() === "versions"}>
-          <div class="flex min-h-0 flex-1 flex-col" data-history-panel>
-            <div class="space-y-2 border-b border-border p-3">
-              <div class="text-[10px] font-700 uppercase tracking-wide text-muted-foreground">
-                {t("history.title", localeId())}
-              </div>
-              <p class="text-[11px] leading-snug text-muted-foreground" data-history-help>
-                {t("history.help", localeId())}
-              </p>
-              <p class="mb-2 text-[10px] leading-snug text-muted-foreground" data-history-tip>
-                {t("settings.historyTip", localeId())}
-              </p>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs w-full"
-                data-history-support-faq
-                onClick={() => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    try {
-                      document
-                        .querySelector<HTMLElement>("[data-settings-support]")
-                        ?.scrollIntoView({ block: "nearest" });
-                      document
-                        .querySelector<HTMLElement>('[data-support-faq="progress"]')
-                        ?.scrollIntoView({ block: "nearest" });
-                    } catch {
-                      /* */
-                    }
-                  });
-                }}
-              >
-                {t("history.supportFaq", localeId())}
-              </button>
-              <div class="flex gap-1.5">
-                <input
-                  class="h-8 min-w-0 flex-1 rounded-lg border border-border bg-black/20 px-2.5 text-[12px] outline-none placeholder:text-muted-foreground focus-visible:border-white/15"
-                  placeholder={t("versions.namePlaceholder", localeId())}
-                  value={versionName()}
-                  onInput={(e) => setVersionName(e.currentTarget.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") saveNamedVersion();
-                  }}
-                />
-                <Button size="sm" class="h-8 shrink-0" onClick={() => saveNamedVersion()}>
-                  {t("common.save", localeId())}
-                </Button>
-              </div>
-            </div>
-            <Show when={versionDiff()}>
-              {(d) => (
-                <div class="border-b border-violet-500/25 bg-violet-500/5 px-3 py-2 text-[12px]">
-                  <div class="text-[11px] font-medium uppercase tracking-wide text-violet-200/90">
-                    {t("chrome.overlayDiff", localeId())}
-                  </div>
-                  <div class="mt-0.5 font-medium tracking-tight">{d().summary}</div>
-                  <div class="mt-1 max-h-28 space-y-0.5 overflow-auto font-mono text-[10px] text-muted-foreground">
-                    <For each={d().added.slice(0, 8)}>
-                      {(c) => <div class="text-emerald-400/90">+ {componentCopy(c.typeId, localeId(), { name: c.typeId.replace(/^C-/, "") }).name || c.typeId.replace(/^C-/, "")}{c.label ? ` ${c.label}` : ""}</div>}
-                    </For>
-                    <For each={d().removed.slice(0, 8)}>
-                      {(c) => <div class="text-rose-400/90">− {componentCopy(c.typeId, localeId(), { name: c.typeId.replace(/^C-/, "") }).name || c.typeId.replace(/^C-/, "")}{c.label ? ` ${c.label}` : ""}</div>}
-                    </For>
-                    <For each={d().moved.slice(0, 8)}>
-                      {(c) => (
-                        <div>
-                          ↔ {componentCopy(c.typeId, localeId(), { name: c.typeId.replace(/^C-/, "") }).name || c.typeId.replace(/^C-/, "")}{" "}
-                          ({c.from.x},{c.from.y})→({c.to.x},{c.to.y})
-                        </div>
-                      )}
-                    </For>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="xs"
-                    class="mt-1"
-                    onClick={() => {
-                      setVersionDiff(null);
-                      setCompareVersionId(null);
-                    }}
-                  >
-                    {t("chrome.clearDiff", localeId())}
-                  </Button>
-                </div>
-              )}
-            </Show>
-            <div class="cs-scroll min-h-0 flex-1 overflow-auto p-2">
-              <Show
-                when={(versions() ?? []).length > 0}
-                fallback={
-                  <p class="px-1 py-8 text-center text-[12px] text-muted-foreground">{t("history.empty", localeId())}</p>
-                }
-              >
-                <ul class="flex flex-col gap-1">
-                  <For each={versions()}>
-                    {(ver) => (
-                      <li
-                        class="rounded-lg border border-border/80 bg-black/15 px-2.5 py-2 data-[active=true]:border-violet-400/40"
-                        data-active={compareVersionId() === ver.id ? "true" : undefined}
-                      >
-                        <div class="flex items-start justify-between gap-2">
-                          <div class="min-w-0">
-                            <div class="flex items-center gap-1.5">
-                              <div class="truncate text-[12px] font-medium tracking-tight">{ver.name}</div>
-                              <span class="shrink-0 rounded bg-white/[0.06] px-1 py-px text-[9px] uppercase tracking-wide text-muted-foreground">
-                                {t("versions.kindNamed", localeId())}
-                              </span>
-                            </div>
-                            <div class="text-[10px] text-muted-foreground">
-                              {new Date(ver.createdAt).toLocaleString()} ·{" "}
-                              {t("versions.partsWires", localeId())
-                                .replace("{parts}", String(ver.summary.components))
-                                .replace("{wires}", String(ver.summary.wires))}
-                            </div>
-                          </div>
-                          <div class="flex shrink-0 flex-col gap-1">
-                            <Button
-                              variant="ghost"
-                              size="xs"
-                              onClick={() => compareNamedVersion(ver)}
-                            >
-                              {t("rail.compare", localeId())}
-                            </Button>
-                            <Button
-                              variant="soft"
-                              size="xs"
-                              onClick={() => restoreNamedVersion(ver)}
-                            >
-                              {t("rail.restore", localeId())}
-                            </Button>
-                          </div>
-                        </div>
-                      </li>
-                    )}
-                  </For>
-                </ul>
-              </Show>
-            </div>
-          </div>
+          <VersionHistoryPanel
+            locale={localeId()}
+            name={versionName()}
+            versions={versions()}
+            diff={versionDiff()}
+            comparedVersionId={compareVersionId()}
+            onNameChange={setVersionName}
+            onSave={saveNamedVersion}
+            onOpenSupport={() => {
+              setSettingsSupportOpen(true);
+              setSettingsOpen(true);
+              setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>('[data-support-faq="progress"]')?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+            onClearDiff={() => {
+              setVersionDiff(null);
+              setCompareVersionId(null);
+            }}
+            onCompare={compareNamedVersion}
+            onRestore={restoreNamedVersion}
+          />
         </Show>
       </aside>
       </Show>
