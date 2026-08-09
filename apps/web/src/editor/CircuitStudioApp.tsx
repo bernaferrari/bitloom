@@ -20,6 +20,7 @@ import { WhyPanel } from "./WhyPanel";
 import { ComponentCodePanel } from "./ComponentCodePanel";
 import { InspectorPropertiesPanel } from "./InspectorPropertiesPanel";
 import { ArchitecturePanel, ResearchPanel } from "./ProductLabsPanels";
+import { MobileCodeSheet } from "./MobileCodeSheet";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
 import { centerCameraOnBounds, fitCameraToBounds } from "./workspace/camera";
@@ -16854,80 +16855,19 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
 
       
       {/* Mobile Code sheet — Design rail is hidden under 1100px */}
-      <Show when={mobileCodeOpen()}>
-        <div
-          class="fixed inset-0 z-[80] flex items-end justify-center bg-black/40 p-3 min-[1101px]:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t("props.componentCode", localeId())}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setMobileCodeOpen(false);
-          }}
-        >
-          <div class="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-border bg-sidebar shadow-2xl">
-            <div class="flex h-11 items-center justify-between border-b border-border px-3">
-              <div class="text-[13px] font-semibold tracking-tight">{t("chrome.componentCode", localeId())}</div>
-              <Button variant="ghost" size="xs" class="h-7 px-2" onClick={() => setMobileCodeOpen(false)}>
-                {t("common.close", localeId())}
-              </Button>
-            </div>
-            <div class="cs-scroll min-h-0 flex-1 space-y-2 overflow-auto p-3">
-              <Show
-                when={selectedOne()}
-                fallback={
-                  <div class="cs-insp-empty">
-                    <div class="cs-insp-empty-title">{t("empty.noPart", localeId())}</div>
-                    <p class="cs-insp-empty-body">{t("empty.noPartBody", localeId())}</p>
-                  </div>
-                }
-              >
-                {(c) => (
-                  <>
-                    <div class="text-[12px] font-medium">{componentDisplayName(c())}</div>
-                    <p class="text-[10px] text-muted-foreground">
-                      {t("rail.structuralPinStub", localeId())}
-                    </p>
-                    <div class="flex flex-wrap gap-1" role="tablist" aria-label={t("chrome.codeLang", localeId())}>
-                      {(
-                        [
-                          ["vhdl", "VHDL"],
-                          ["verilog", "Verilog"],
-                          ["starlark", "Starlark"],
-                        ] as const
-                      ).map(([id, label]) => (
-                        <button
-                          type="button"
-                          role="tab"
-                          class="cs-tab"
-                          aria-selected={codeLang() === id}
-                          onClick={() => setCodeLang(id)}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                    <CodeView
-                      code={selectedComponentCode()}
-                      lang={codeLang()}
-                      class="min-h-[10rem]"
-                      title={t("status.componentCodeSource", localeId()).replace("{name}", componentDisplayName(c())).replace("{lang}", codeLang())}
-                    />
-                    <Button
-                      size="xs"
-                      class="h-8"
-                      onClick={async () => {
-                        await navigator.clipboard.writeText(selectedComponentCode());
-                        setStatus(t("status.componentCodeCopied", localeId()));
-                      }}
-                    >{t("common.copy", localeId())}</Button>
-                  </>
-                )}
-              </Show>
-            </div>
-          </div>
-        </div>
-      </Show>
-
+      <MobileCodeSheet
+        open={mobileCodeOpen()}
+        locale={localeId()}
+        selected={selectedOne()}
+        language={codeLang()}
+        code={selectedComponentCode()}
+        onClose={() => setMobileCodeOpen(false)}
+        onLanguageChange={setCodeLang}
+        onCopy={async () => {
+          await navigator.clipboard.writeText(selectedComponentCode());
+          setStatus(t("status.componentCodeCopied", localeId()));
+        }}
+      />
       {/* Narrow-screen Code affordance when a part is selected */}
       <Show when={selectedOne()}>
         <button
