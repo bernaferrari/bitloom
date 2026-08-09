@@ -24,6 +24,7 @@ import {
   updateMarqueeGesture,
   type PointerGesture,
 } from "./gestures/state";
+import { dispatchEditorCommand, type EditorCommand } from "./document/commands";
 import { applyStarterSeed as applyStarterSeedImpl, resetStarterSeedGuard } from "./starterSeeds";
 import { A } from "@solidjs/router";
 import {
@@ -621,6 +622,17 @@ export function CircuitStudio(props: CircuitStudioProps) {
   let unbindPersist: (() => void) | undefined;
   let unbindBroadcast: (() => void) | undefined;
   let clockTimer: ReturnType<typeof setInterval> | undefined;
+
+  function dispatchDocumentCommand(command: EditorCommand): string | null {
+    if (!binding) return null;
+    return dispatchEditorCommand(command, {
+      placeComponent: (typeId, position, options) => String(placeComponent(binding!, typeId, position, options)),
+      moveComponent: (id, position, origin) => moveComponent(binding!, id as ComponentId, position, origin),
+      deleteComponent: (id, origin) => deleteComponent(binding!, id as ComponentId, origin),
+      addWire: (points, options) => String(addWire(binding!, points, options)),
+      deleteWire: (id, origin) => deleteWire(binding!, id as never, origin),
+    });
+  }
 
   const [tool, setTool] = createSignal<EditorTool>("select");
   const [placeType, setPlaceType] = createSignal("C-AND");
@@ -2378,7 +2390,7 @@ function playFailPulse() {
       return false;
     }
     const pts = orthogonalize(a, pt);
-    addWire(binding, pts, { layerId: activeLayerId() });
+    dispatchDocumentCommand({ type: "wire.add", points: pts, options: { layerId: activeLayerId() } });
     // success flash along new wire
     setWireFlash(pts);
     if (wireFlashTimer) window.clearTimeout(wireFlashTimer);
@@ -4136,11 +4148,11 @@ function toggleClock() {
         const s = d.starts[id];
         if (!s) continue;
         if (comps.find((c) => c.id === id)?.locked) continue;
-        moveComponent(
-          binding,
-          id as ComponentId,
-          snapToGrid({ x: s.x + dx, y: s.y + dy }, GRID),
-        );
+        dispatchDocumentCommand({
+          type: "component.move",
+          id,
+          position: snapToGrid({ x: s.x + dx, y: s.y + dy }, GRID),
+        });
       }
       refresh();
       return;
@@ -4927,9 +4939,13 @@ function replaceSelectionType() {
       }
       lastPlaceGestureAt = now;
       placeLockUntilUp = true;
-      const id = placeComponent(binding, placeType(), world, {
-        ...placeOpts,
-        layerId: activeLayerId()}) as string;
+      const id = dispatchDocumentCommand({
+        type: "component.place",
+        typeId: placeType(),
+        position: world,
+        options: { ...placeOpts, layerId: activeLayerId() },
+      });
+      if (!id) return;
       // sticky place: Shift keeps tool armed without selecting (rapid multi-place)
       if (e.shiftKey) {
         setSelectedIds([]);
@@ -5761,10 +5777,10 @@ function replaceSelectionType() {
         }
       }
       for (const id of toDelete) {
-        deleteComponent(binding, id as ComponentId);
+        dispatchDocumentCommand({ type: "component.delete", id });
       }
       for (const id of wireIds) {
-        deleteWire(binding, id as never);
+        dispatchDocumentCommand({ type: "wire.delete", id });
         wn++;
       }
       setSelectedWireIds([]);
