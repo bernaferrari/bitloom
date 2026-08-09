@@ -17,6 +17,7 @@ import { AssetPalettePanel } from "./AssetPalettePanel";
 import { VersionHistoryPanel, type StudioCircuitDiff } from "./VersionHistoryPanel";
 import { LayersPanel } from "./LayersPanel";
 import { WhyPanel } from "./WhyPanel";
+import { ComponentCodePanel } from "./ComponentCodePanel";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
 import { centerCameraOnBounds, fitCameraToBounds } from "./workspace/camera";
@@ -16934,206 +16935,47 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           />
         </Show>
         <Show when={inspectorTab() === "code"}>
-          <div class="cs-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-auto p-3">
-              <div class="cs-rep-mode" title={t("rep.honestyTitle", localeId())}>
-                <span class="cs-rep-mode-kicker">{t("rep.kicker", localeId())}</span>
-                <select
-                  class="cs-fig-input"
-                  value={repMode()}
-                  onChange={(e) => setRepMode(e.currentTarget.value as RepresentationMode)}
-                  aria-label={t("props.representation", localeId())}
-                >
-                  <For each={REPRESENTATION_MODES}>
-                    {(m) => (
-                      <option value={m.id}>
-                        {representationCopy(m.id, localeId(), m).title}
-                      </option>
-                    )}
-                  </For>
-                </select>
-                <p class="cs-rep-mode-blurb" data-rep-mode-blurb>
-                  {(() => {
-                    const m = REPRESENTATION_MODES.find((x) => x.id === repMode());
-                    return m ? representationCopy(m.id, localeId(), m).blurb : "";
-                  })()}
-                </p>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--xs mt-1.5 w-full"
-                  data-code-support-faq
-                  onClick={() => {
-                    setSettingsSupportOpen(true);
-                    setSettingsOpen(true);
-                    setStatus(t("status.openSupportFaq", localeId()));
-                    queueMicrotask(() => {
-                      try {
-                        document
-                          .querySelector<HTMLElement>("[data-settings-support]")
-                          ?.scrollIntoView({ block: "nearest" });
-                        document
-                          .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
-                          ?.scrollIntoView({ block: "nearest" });
-                      } catch {
-                        /* */
-                      }
-                    });
-                  }}
-                >
-                  {t("code.supportFaq", localeId())}
-                </button>
-              </div>
-
-            <Show
-              when={selectedOne()}
-              fallback={
-                <div class="rounded-md border border-border bg-background/40 p-3" data-code-empty>
-                  <div class="cs-panel-title">{t("chrome.componentCode", localeId())}</div>
-                  <p class="mt-1.5 text-[12px] leading-relaxed text-muted-foreground" data-props-empty-hdl>
-                    {t("status.propsEmptyHdl", localeId())}
-                  </p>
-                  <div class="mt-3 flex flex-col gap-1.5">
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm w-full"
-                      data-code-select-first
-                      disabled={components().length === 0}
-                      onClick={() => {
-                        const c = components()[0];
-                        if (!c) return;
-                        setSelectedIds([String(c.id)]);
-                        setStatus(t("status.codeComponent", localeId()).replace("{name}", componentDisplayName(c)));
-                      }}
-                    >
-                      {components().length ? t("empty.selectFirst", localeId()) : t("empty.boardEmpty", localeId())}
-                    </button>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm w-full"
-                      data-code-empty-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("empty.codeSupport", localeId())}
-                    </button>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--ghost cs-btn--sm w-full"
-                      data-code-open-share
-                      onClick={() => {
-                        setInspectorTab("share");
-                        setRightPanelOpen(true);
-                      }}
-                    >
-                      {t("rail.openShareExports", localeId())}
-                    </button>
-                  </div>
-                </div>
-              }
-            >
-              {(c) => (
-                <>
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
-                      <div class="truncate text-[13px] font-semibold tracking-tight">
-                        {componentDisplayName(c())}
-                      </div>
-                      <div class="font-mono text-[10px] text-muted-foreground">
-                        {c().typeId}
-                      </div>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="xs"
-                      class="h-7 shrink-0 px-2 text-[11px]"
-                      onClick={async () => {
-                        await navigator.clipboard.writeText(selectedComponentCode());
-                        setStatus(t("status.componentCodeCopied", localeId()));
-                      }}
-                    >{t("common.copy", localeId())}</Button>
-                  </div>
-                  <p class="text-[10px] leading-relaxed text-muted-foreground">
-                    {t("share.structuralPinView", localeId())}
-                  </p>
-                  <div class="flex flex-wrap gap-1" role="tablist" aria-label={t("chrome.codeLang", localeId())}>
-                    {(
-                      [
-                        ["vhdl", "VHDL"],
-                        ["verilog", "Verilog"],
-                        ["starlark", "Starlark"],
-                      ] as const
-                    ).map(([id, label]) => (
-                      <button
-                        type="button"
-                        role="tab"
-                        class="cs-tab"
-                        aria-selected={codeLang() === id}
-                        onClick={() => setCodeLang(id)}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                  <CodeView
-                    code={selectedComponentCode()}
-                    lang={codeLang()}
-                    class="min-h-[12rem] flex-1"
-                    title={t("status.componentCodeSource", localeId()).replace("{name}", componentDisplayName(c())).replace("{lang}", codeLang())}
-                  />
-                  <div class="flex flex-wrap gap-2">
-                    <Button
-                      variant="ghost"
-                      size="xs"
-                      class="h-7 px-2 text-[11px]"
-                      onClick={() => {
-                        // Full-circuit structural export (Share path) — always open the VHDL dialog
-                        // which holds the whole netlist; Verilog/BLIF still copy via their helpers.
-                        if (codeLang() === "verilog") exportVerilog();
-                        else if (codeLang() === "starlark") void exportStarlark();
-                        else exportVhdl();
-                      }}
-                    >
-                      {t("status.fullCircuitExport", localeId())}
-                    </Button>
-                    <Show when={codeLang() === "starlark"}>
-                      <Button
-                        variant="soft"
-                        size="xs"
-                        class="h-7 px-2 text-[11px]"
-                        onClick={() => void runStarlarkSource(exampleInverterProgram().source!, "inverter")}
-                      >
-                        {t("rail.runInverterStar", localeId())}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="xs"
-                        class="h-7 px-2 text-[11px]"
-                        onClick={() => void runStarlarkSource(exampleHalfAdderProgram().source!, "half_adder")}
-                      >
-                        {t("status.runStarlarkNamed", localeId()).replace("{name}", "half_adder.star")}
-                      </Button>
-                    </Show>
-                  </div>
-                </>
-              )}
-            </Show>
-          </div>
+          <ComponentCodePanel
+            locale={localeId()}
+            representationMode={repMode()}
+            selected={selectedOne()}
+            components={components()}
+            language={codeLang()}
+            code={selectedComponentCode()}
+            onRepresentationModeChange={setRepMode}
+            onOpenSupport={() => {
+              setSettingsSupportOpen(true);
+              setSettingsOpen(true);
+              setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>('[data-support-faq="testStructure"]')?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+            onSelectComponent={(component) => {
+              setSelectedIds([String(component.id)]);
+              setStatus(t("status.codeComponent", localeId()).replace("{name}", componentDisplayName(component)));
+            }}
+            onOpenShare={() => {
+              setInspectorTab("share");
+              setRightPanelOpen(true);
+            }}
+            onCopy={async () => {
+              await navigator.clipboard.writeText(selectedComponentCode());
+              setStatus(t("status.componentCodeCopied", localeId()));
+            }}
+            onLanguageChange={setCodeLang}
+            onExport={(language) => {
+              if (language === "verilog") exportVerilog();
+              else if (language === "starlark") void exportStarlark();
+              else exportVhdl();
+            }}
+            onRunStarlarkExample={(example) => {
+              const program = example === "inverter" ? exampleInverterProgram() : exampleHalfAdderProgram();
+              if (program.source) void runStarlarkSource(program.source, example);
+            }}
+          />
         </Show>
-
 <Show when={inspectorTab() === "props"}>
           <div class="cs-scroll min-h-0 flex-1 overflow-auto">
             <Show
