@@ -9,7 +9,9 @@ import {
   For,
   onCleanup,
   onMount,
-  Show, ErrorBoundary} from "solid-js";
+  Show,
+  untrack,
+  ErrorBoundary} from "solid-js";
 import { MissionRailHost } from "./MissionRailHost";
 import { applyStarterSeed as applyStarterSeedImpl, resetStarterSeedGuard } from "./starterSeeds";
 import { A } from "@solidjs/router";
@@ -1061,6 +1063,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [simMode, setSimMode] = createSignal<SimMode>("four_state");
   const [repMode, setRepMode] = createSignal<RepresentationMode>("structured_native");
   const [throughput, setThroughput] = createSignal<ThroughputSnapshot | null>(null);
+  const [foundryFloor, setFoundryFloor] = createSignal<FoundryFloorState>(loadFoundryFloor());
   /** Living Device demand dial — display-first factory pressure. */
   const [demandLevel, setDemandLevel] = createSignal<DemandLevel>(0);
   /** Once-per-session soft demand nudge after a clear (factory pressure, not FOMO). */
@@ -1117,7 +1120,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
       },
     });
   });
-  const demandSatisfied = createMemo(() => livingDevice().flowing);
+  const demandSatisfied = createMemo(() => livingDevice()?.flowing ?? false);
   const [livingGuideSeen, setLivingGuideSeen] = createSignal<Record<string, true>>({});
   const [livingGuideTip, setLivingGuideTip] = createSignal<{ goal: string; blurb: string; kind: LivingGuideKind } | null>(null);
   createEffect(() => {
@@ -1513,7 +1516,6 @@ const [timedSim, setTimedSim] = createSignal(false);
   const [blueprintStamp, setBlueprintStamp] = createSignal<Blueprint | null>(null);
   const [celebrate, setCelebrate] = createSignal(false);
   const [clearFanfareKind, setClearFanfareKind] = createSignal<FanfareKind>("clear");
-  const [foundryFloor, setFoundryFloor] = createSignal<FoundryFloorState>(loadFoundryFloor());
   const [focusPref, setFocusPref] = createSignal<FocusPref>(loadFocusPref());
   const [ghostToast, setGhostToast] = createSignal<string | null>(null);
   const factoryScore = createMemo(() => localizeFactoryScore(scoreFactory(foundryFloor()), localeId()));
@@ -4151,7 +4153,7 @@ function toggleClock() {
     drag();
     commentMode();
     flowAnim();
-    refresh();
+    untrack(refresh);
   });
 
   createEffect(() => {
@@ -8669,6 +8671,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
         </div>
       )}
     >
+      <h1 class="sr-only">{t("chrome.circuitStudio", localeId())}</h1>
     <div
       class="cs-studio h-full min-h-0"
       data-tool={tool()}
@@ -8684,6 +8687,10 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       data-panning={drag()?.kind === "pan" ? "true" : "false"}
       data-stamp-mode={armedFoundryMod() ? "1" : "0"}
       data-wire-mode={tool() === "wire" ? "1" : "0"}
+      data-component-count={String(components().length)}
+      data-wire-count={String(binding ? listWires(binding).length : 0)}
+      data-selection-count={String(selectedIds().length)}
+      data-sim-running={simRunning() ? "1" : "0"}
       onKeyDown={onKeyDown}
       onKeyUp={onKeyUp}
       onPointerDown={(e) => {
@@ -8809,7 +8816,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
         class="cs-panel cs-studio-left max-[900px]:hidden"
         aria-label={t("dock.assets", localeId())}
       >
-        <div class="flex h-11 items-center gap-1 px-2 pt-1">
+        <div class="flex h-11 items-center gap-1 px-2 pt-1" role="tablist">
           {(
             [
               ["assets", "rail.shapes"],
@@ -8820,6 +8827,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             <button
               type="button"
               class="cs-tab"
+              role="tab"
               aria-selected={leftPanel() === id}
               data-left-panel={id}
               onClick={() => setLeftPanel(id)}
@@ -15975,6 +15983,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
         aria-label={t("aria.designPanel", localeId())}
       >
         <div class="flex h-11 items-center gap-1 px-2 pt-1">
+          <div class="contents" role="tablist">
           {(
             (
               [
@@ -15991,6 +16000,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             <button
               type="button"
               class="cs-tab"
+              role="tab"
               aria-selected={inspectorTab() === id}
               data-inspector data-focus-clamp-tabs={isFocusInspectorTab("mission") ? "1" : "0"} focus-clamp-tabs-tab={id}
               onClick={() => setInspectorTab(id)}
@@ -15998,6 +16008,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               {t(labelKey, localeId())}
             </button>
           ))}
+          </div>
           <button
             type="button"
             class="cs-rail-btn size-8 shrink-0"

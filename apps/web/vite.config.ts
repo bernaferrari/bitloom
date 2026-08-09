@@ -10,12 +10,6 @@ export default defineConfig({
   resolve: {
     dedupe: ["solid-js", "solid-js/web", "solid-js/store"],
     alias: [
-      { find: "solid-js/web", replacement: resolve(rootDir, "node_modules/solid-js/web") },
-      { find: "solid-js/store", replacement: resolve(rootDir, "node_modules/solid-js/store") },
-      { find: "solid-js/html", replacement: resolve(rootDir, "node_modules/solid-js/html") },
-      { find: "solid-js/h", replacement: resolve(rootDir, "node_modules/solid-js/h") },
-      { find: "solid-js", replacement: resolve(rootDir, "node_modules/solid-js") },
-
       {
         find: "@signal-foundry/core",
         replacement: resolve(rootDir, "../../packages/core/src/index.ts"),

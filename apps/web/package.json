@@ -10,6 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
+    "test:rendered": "vitest run --config vitest.rendered.config.ts",
+    "test:e2e": "playwright test",
     "lint": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
@@ -30,6 +32,8 @@
     "yjs": "^13.6.32"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.12.1",
+    "@playwright/test": "^1.62.1",
     "@tailwindcss/vite": "^4.3.3",
     "jsdom": "^30.0.1",
     "tailwindcss": "^4.3.3",

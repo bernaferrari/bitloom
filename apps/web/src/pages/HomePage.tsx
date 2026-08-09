@@ -527,6 +527,7 @@ export function HomePage() {
                 <button
                   type="button"
                   class="cs-home-secondary"
+                  data-home-blank
                   aria-label={t("home.blank", localeId())} onClick={() => openLab(t("home.untitledProject", localeId()), "blank")}
                 >
                   {t("home.blank", localeId())}
