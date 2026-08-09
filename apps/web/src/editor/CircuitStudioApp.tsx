@@ -9456,8 +9456,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
 
       <div class="cs-studio-top pointer-events-none max-[700px]:left-3 max-[700px]:right-3 max-[700px]:translate-x-0 max-[700px]:max-w-none">
 
-        <div class="pointer-events-auto">
-<header class="cs-float flex h-11 items-center gap-1 px-1.5">
+        <div class="pointer-events-auto min-w-0 flex-1">
+<header class="cs-float flex h-11 w-full min-w-0 items-center gap-1 px-1.5">
           <A
             href="/"
             class="grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
@@ -9470,9 +9470,9 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             </svg>
           </A>
 
-          <div class="flex min-w-0 items-center gap-1">
+          <div class="flex min-w-0 shrink items-center gap-1">
             <select
-              class="h-8 max-w-[11rem] truncate rounded-lg border-0 bg-transparent px-2 text-[13px] font-semibold tracking-tight outline-none hover:bg-accent"
+              class="h-8 min-w-0 max-w-[11rem] truncate rounded-lg border-0 bg-transparent px-2 text-[13px] font-semibold tracking-tight outline-none hover:bg-accent"
               value={props.circuitId}
               onChange={(e) => {
                 const id = e.currentTarget.value;
@@ -9561,6 +9561,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             <button
               type="button"
               class="cs-rail-btn size-7"
+              data-new-circuit
               title={t("chrome.newCircuit", localeId())}
               aria-label={t("chrome.newCircuit", localeId())}
               onClick={() => {
@@ -9639,6 +9640,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             <button
               type="button"
               class="cs-rail-btn size-8"
+              data-more-menu
               title={t("menu.more", localeId())}
               aria-label={t("menu.more", localeId())}
               aria-expanded={moreOpen()}
@@ -18974,10 +18976,10 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
 
 <Show when={vhdlOpen()}>
         <div class="fixed inset-0 z-40 grid place-items-center bg-black/55 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && setVhdlOpen(false)}>
-          <div class="max-h-[min(80vh,720px)] w-[min(640px,100%)] overflow-auto rounded-xl border border-border bg-card p-4 text-card-foreground shadow-2xl" role="dialog" aria-label={t("props.vhdlExport", localeId())}>
+          <div class="max-h-[min(80vh,720px)] w-[min(640px,100%)] overflow-auto rounded-xl border border-border bg-card p-4 text-card-foreground shadow-2xl" role="dialog" aria-label={t("props.vhdlExport", localeId())} data-vhdl-dialog>
             <h2 class="text-base font-semibold tracking-tight">{t("share.structuralVhdl", localeId())}</h2>
             <p class="text-muted-foreground" style={{ "font-size": "0.88rem" }}>{t("share.generatedNetlist", localeId())}</p>
-            <pre class="overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-background/50 p-3 font-mono text-xs text-muted-foreground">{vhdlText()}</pre>
+            <pre class="overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-background/50 p-3 font-mono text-xs text-muted-foreground" data-vhdl-output>{vhdlText()}</pre>
             <div class="mt-3 flex justify-end gap-2">
               <Button variant="ghost" onClick={async () => { await navigator.clipboard.writeText(vhdlText()); setStatus(t("status.copied", localeId())); }}>{t("common.copy", localeId())}</Button>
               <Button onClick={() => setVhdlOpen(false)}>{t("common.close", localeId())}</Button>
