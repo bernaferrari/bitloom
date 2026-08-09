@@ -15,6 +15,7 @@ import {
 import { MissionRailHost } from "./MissionRailHost";
 import { AssetPalettePanel } from "./AssetPalettePanel";
 import { VersionHistoryPanel, type StudioCircuitDiff } from "./VersionHistoryPanel";
+import { LayersPanel } from "./LayersPanel";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
 import { centerCameraOnBounds, fitCameraToBounds } from "./workspace/camera";
@@ -8798,308 +8799,51 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           />
         </Show>
         <Show when={leftPanel() === "layers"}>
-          <div class="cs-scroll min-h-0 flex-1 overflow-auto p-2" data-layer-stack>
-            <div class="mb-1 px-1 text-[10px] font-700 uppercase tracking-wide text-muted-foreground">
-              {t("layers.title", localeId())}
-            </div>
-            <p class="mb-2 px-1 text-[11px] leading-snug text-muted-foreground" data-layer-help>
-              {t("layers.help", localeId())}
-            </p>
-            <p class="mb-2 px-1 text-[10px] leading-snug text-muted-foreground" data-layers-tip>
-              {t("layers.tip", localeId())}
-            </p>
-            <button
-              type="button"
-              class="cs-btn cs-btn--xs mb-2 w-full"
-              data-layers-tip-support-faq
-              onClick={() => {
-                setSettingsSupportOpen(true);
-                setSettingsOpen(true);
-                setStatus(t("status.openSupportFaq", localeId()));
-                queueMicrotask(() => {
-                  try {
-                    document
-                      .querySelector<HTMLElement>("[data-settings-support]")
-                      ?.scrollIntoView({ block: "nearest" });
-                    document
-                      .querySelector<HTMLElement>('[data-support-faq="hierarchy"]')
-                      ?.scrollIntoView({ block: "nearest" });
-                  } catch {
-                    /* */
-                  }
-                });
-              }}
-            >
-              {t("layers.tipSupport", localeId())}
-            </button>
-            <div class="mb-2 flex items-center gap-2 px-1">
-              <button
-                type="button"
-                class="cs-btn cs-btn--ghost h-7 flex-1 text-[11px]"
-                aria-pressed={ghostOtherLayers()}
-                onClick={() => {
-                  setGhostOtherLayers((v) => !v);
-                  refresh();
-                }}
-              >
-                {ghostOtherLayers() ? t("layers.ghost", localeId()) : t("layers.solo", localeId())}
-              </button>
-              <button
-                type="button"
-                class="cs-btn h-7 shrink-0 px-2 text-[11px]"
-                onClick={() => {
-                  if (!binding) return;
-                  const n = circuitLayers().length;
-                  const L = addLayer(
-                    binding,
-                    t("layers.floorName", localeId()).replace("{n}", String(n)),
-                  );
-                  selectLayer(L.id);
-                }}
-              >
-                {t("layers.addFloor", localeId())}
-              </button>
-            </div>
-            <ul class="flex flex-col gap-1">
-              <For each={[...circuitLayers()].reverse()}>
-                {(L) => {
-                  const count = () =>
-                    components().filter((c) => (c.layerId ?? "L0") === L.id).length;
-                  return (
-                    <li>
-                      <div
-                        class="flex items-center gap-1 rounded-xl border border-border/70 bg-black/20 p-1.5"
-                        classList={{
-                          "ring-1 ring-sky-400/40": activeLayerId() === L.id}}
-                        data-layer-id={L.id}
-                        data-layer-z={L.z ?? 0}
-                      >
-                        <button
-                          type="button"
-                          class="h-7 w-7 shrink-0 rounded-lg border border-border/80"
-                          title={L.visible === false ? t("layers.showFloor", localeId()) : t("layers.hideFloor", localeId())}
-                          style={{ "background": L.visible === false ? "transparent" : (L.color ?? "#38bdf8") }}
-                          onClick={() => {
-                            if (!binding) return;
-                            const next = circuitLayers().map((x) =>
-                              x.id === L.id ? { ...x, visible: x.visible === false } : x,
-                            );
-                            setLayers(binding, next);
-                            syncLayersFromDoc();
-                            refresh();
-                          }}
-                        />
-                        <button
-                          type="button"
-                          class="min-w-0 flex-1 rounded-lg px-2 py-1 text-left"
-                          onClick={() => selectLayer(L.id)}
-                        >
-                          <div class="truncate text-[12px] font-600 text-foreground">
-                          {(() => {
-                            const raw = String(L.name || L.id);
-                            const m = raw.match(/^(?:Floor|Layer)\s*(\d+)$/i);
-                            if (m) return t("layers.floorName", localeId()).replace("{n}", m[1]!);
-                            if (raw === "Layer" || raw === "Floor") return t("layers.floorName", localeId()).replace("{n}", "0");
-                            if (raw === "Logic") return t("layers.logic", localeId());
-                            if (raw === "Control") return t("layers.control", localeId());
-                            if (raw === "Power") return t("layers.power", localeId());
-                            return raw;
-                          })()}
-                        </div>
-                          <div class="font-mono text-[10px] text-muted-foreground">
-                            {L.id} · z={L.z ?? 0} · {count()} parts
-                          </div>
-                        </button>
-                        <Show when={activeLayerId() === L.id}>
-                          <span class="pr-1 text-[10px] font-700 uppercase tracking-wide text-sky-300">{t("layers.active", localeId())}</span>
-                        </Show>
-                      </div>
-                    </li>
-                  );
-                }}
-              </For>
-            </ul>
-            <div class="mt-3 border-t border-border/60 px-1 pt-3">
-              <div class="mb-1 text-[10px] font-700 uppercase tracking-wide text-muted-foreground">{t("layers.onFloor", localeId())}</div>
-              <Show
-                when={components().filter((c) => (c.layerId ?? "L0") === activeLayerId()).length > 0}
-                fallback={<p class="py-4 text-center text-[12px] text-muted-foreground">{t("layers.emptyFloor", localeId())}</p>}
-              >
-                <ul class="flex flex-col gap-0.5">
-                  <For each={components().filter((c) => (c.layerId ?? "L0") === activeLayerId())}>
-                    {(c) => (
-                      <li>
-                        <button
-                          type="button"
-                          class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] text-muted-foreground transition-colors hover:bg-white/[0.04] hover:text-foreground"
-                          onClick={() => {
-                            setSelectedIds([c.id]);
-                            setTool("select");
-                            setInspectorTab("props");
-                            setRightPanelOpen(true);
-                          }}
-                        >
-                          <SymbolIcon typeId={c.typeId} class="!size-7 !rounded-lg" />
-                          <span class="min-w-0 flex-1 truncate">{componentDisplayName(c)}</span>
-                        </button>
-                      </li>
-                    )}
-                  </For>
-                </ul>
-              </Show>
-            </div>
-            <p class="mt-3 px-1 text-[10px] leading-snug text-muted-foreground" data-layers-via-tip>
-              {t("layers.viaTipBefore", localeId())}{" "}
-              <span class="text-foreground">{t("layers.viaWord", localeId())}</span>{" "}
-              {t("layers.viaTipMid", localeId())}{" "}
-              <kbd class="rounded border border-border px-1">Alt</kbd>+
-              <kbd class="rounded border border-border px-1">[</kbd>/
-              <kbd class="rounded border border-border px-1">]</kbd>{" "}
-              {t("layers.viaTipKeys", localeId())}
-            </p>
-            <button
-              type="button"
-              class="cs-btn cs-btn--xs mt-1 w-full"
-              data-layers-via-tip-support-faq
-              onClick={() => {
-                setSettingsSupportOpen(true);
-                setSettingsOpen(true);
-                setStatus(t("status.openSupportFaq", localeId()));
-                queueMicrotask(() => {
-                  try {
-                    document
-                      .querySelector<HTMLElement>("[data-settings-support]")
-                      ?.scrollIntoView({ block: "nearest" });
-                    document
-                      .querySelector<HTMLElement>('[data-support-faq="hierarchy"]')
-                      ?.scrollIntoView({ block: "nearest" });
-                  } catch {
-                    /* */
-                  }
-                });
-              }}
-            >
-              {t("layers.viaTipSupport", localeId())}
-            </button>
-            <div class="mt-4 border-t border-border/60 px-1 pt-3" data-pocket-compose>
-              <div class="mb-1 text-[10px] font-700 uppercase tracking-wide text-muted-foreground" data-pocket-title>
-                {t("status.pocketModulesTitle", localeId())}
-              </div>
-              <div
-                class="mb-1 text-[9px] leading-snug text-muted-foreground"
-                data-pocket-frontier
-                data-pocket-owned={ownershipFrontierSnap().owned}
-                data-pocket-borrowed={ownershipFrontierSnap().borrowed}
-              >
-                {t("status.pocketFrontier", localeId())
-                  .replace("{owned}", String(ownershipFrontierSnap().owned))
-                  .replace("{total}", String(ownershipFrontierSnap().total))
-                  .replace("{borrowed}", String(ownershipFrontierSnap().borrowed))}
-              </div>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs mt-1 w-full"
-                data-pocket-support-faq
-                onClick={() => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    try {
-                      document
-                        .querySelector<HTMLElement>("[data-settings-support]")
-                        ?.scrollIntoView({ block: "nearest" });
-                      document
-                        .querySelector<HTMLElement>('[data-support-faq="hierarchy"]')
-                        ?.scrollIntoView({ block: "nearest" });
-                    } catch {
-                      /* */
-                    }
-                  });
-                }}
-              >
-                {t("status.pocketSupport", localeId())}
-              </button>
-              <div class="flex flex-col gap-1">
-                <For each={POCKET_MODULES}>
-                  {(m) => (
-                    <button
-                      type="button"
-                      class="flex w-full items-center justify-between rounded-lg border border-border/50 px-2 py-1.5 text-left text-[11px] hover:bg-muted/30"
-                      onClick={() => placePocketModule(m.id)}
-                      title={pocketModuleCopy(m.id, localeId(), m).blurb}
-                    >
-                      <span class="font-600">{pocketModuleCopy(m.id, localeId(), m).title}</span>
-                      <span class="font-mono text-[9px] text-muted-foreground">
-                        {moduleStateCopy(
-                          ownershipState().modules[m.id] ?? "borrowed",
-                          localeId(),
-                          { title: ownershipState().modules[m.id] ?? "borrowed" },
-                        ).title}
-                      </span>
-                    </button>
-                  )}
-                </For>
-              </div>
-              <button
-                type="button"
-                class="cs-btn cs-btn--sm mt-2 w-full"
-                onClick={() => placeCpuFactory("rv32i-single")}
-              >
-                {t("cta.nestRv32i", localeId())}
-              </button>
-              <div class="mt-3 border-t border-border/50 pt-2" data-achievement-gallery>
-                <div class="mb-1 text-[10px] font-700 uppercase tracking-wide text-muted-foreground">
-                  {t("settings.achievements", localeId())} {achievements().unlocked.length}/{ACHIEVEMENTS.length}
-                </div>
-                <p class="mb-1 text-[9px] leading-snug text-muted-foreground" data-achievements-tip>
-                  {t("settings.achievementsTip", localeId())}
-                </p>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--xs mb-1 w-full"
-                  data-achievements-support-faq
-                  onClick={() => {
-                    setSettingsSupportOpen(true);
-                    setSettingsOpen(true);
-                    setStatus(t("status.openSupportFaq", localeId()));
-                    queueMicrotask(() => {
-                      try {
-                        document
-                          .querySelector<HTMLElement>("[data-settings-support]")
-                          ?.scrollIntoView({ block: "nearest" });
-                        document
-                          .querySelector<HTMLElement>('[data-support-faq="achievements"]')
-                          ?.scrollIntoView({ block: "nearest" });
-                      } catch {
-                        /* */
-                      }
-                    });
-                  }}
-                >
-                  {t("settings.achievementsSupport", localeId())}
-                </button>
-                <ul class="flex max-h-36 flex-col gap-0.5 overflow-auto">
-                  <For each={ACHIEVEMENTS}>
-                    {(a) => (
-                      <li
-                        class="flex items-center gap-1.5 rounded px-1 py-0.5 text-[10px]"
-                        classList={{
-                          "text-foreground": achievements().unlocked.includes(a.id),
-                          "text-muted-foreground/50": !achievements().unlocked.includes(a.id)}}
-                      >
-                        <span class="w-4 text-center">{a.icon}</span>
-                        <span class="min-w-0 flex-1 truncate font-600">{achievementCopy(a.id, localeId(), a).title}</span>
-                        <Show when={achievements().unlocked.includes(a.id)}>
-                          <span class="text-[9px] text-emerald-400/90">✓</span>
-                        </Show>
-                      </li>
-                    )}
-                  </For>
-                </ul>
-              </div>
-            </div>
-          </div>
+          <LayersPanel
+            locale={localeId()}
+            layers={circuitLayers()}
+            activeLayerId={activeLayerId()}
+            components={components()}
+            ghostOtherLayers={ghostOtherLayers()}
+            ownership={ownershipState()}
+            ownershipFrontier={ownershipFrontierSnap()}
+            achievements={achievements()}
+            onOpenSupport={(topic) => {
+              setSettingsSupportOpen(true);
+              setSettingsOpen(true);
+              setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+            onGhostOtherLayersChange={(ghost) => {
+              setGhostOtherLayers(ghost);
+              refresh();
+            }}
+            onAddLayer={() => {
+              if (!binding) return;
+              const layer = addLayer(binding, t("layers.floorName", localeId()).replace("{n}", String(circuitLayers().length)));
+              selectLayer(layer.id);
+            }}
+            onToggleLayerVisibility={(layerId) => {
+              if (!binding) return;
+              setLayers(binding, circuitLayers().map((layer) =>
+                layer.id === layerId ? { ...layer, visible: layer.visible === false } : layer,
+              ));
+              syncLayersFromDoc();
+              refresh();
+            }}
+            onSelectLayer={selectLayer}
+            onSelectComponent={(componentId) => {
+              setSelectedIds([componentId]);
+              setTool("select");
+              setInspectorTab("props");
+              setRightPanelOpen(true);
+            }}
+            onPlacePocketModule={placePocketModule}
+            onPlaceCpuFactory={() => placeCpuFactory("rv32i-single")}
+          />
         </Show>
         <Show when={leftPanel() === "versions"}>
           <VersionHistoryPanel
