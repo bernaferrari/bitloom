@@ -108,7 +108,7 @@ import { type Guide,
   snapToGrid,
   worldToScreen,
   zoomAt} from "@signal-foundry/renderer";
-import type { CircuitId, ComponentId, Point, WireId } from "@signal-foundry/core";
+import { createComponentId, createWireId, type CircuitId, type ComponentId, type Point, type WireId } from "@signal-foundry/core";
 // Point may be re-exported via renderer types
 import {
   JsEngine,
@@ -4792,7 +4792,6 @@ function replaceSelectionType() {
       setStatus(t("status.clipboardEmpty", localeId()));
       return;
     }
-    const b = binding;
     const origin = cursorWorld();
     const baseX = inPlace
       ? Math.round((clip.originX ?? 0) / GRID) * GRID
@@ -4800,28 +4799,32 @@ function replaceSelectionType() {
     const baseY = inPlace
       ? Math.round((clip.originY ?? 0) / GRID) * GRID
       : Math.round(origin.y / GRID) * GRID;
-    const created: string[] = [];
+    const created: ComponentId[] = [];
+    const commands: AtomicEditorCommand[] = [];
     for (const item of clip.comps) {
-      const id = placeComponent(
-        b,
-        item.typeId,
-        { x: baseX + item.dx, y: baseY + item.dy },
-        {
+      const id = createComponentId();
+      commands.push({
+        type: "component.place",
+        typeId: item.typeId,
+        position: { x: baseX + item.dx, y: baseY + item.dy },
+        options: {
+          id,
           ...(item.label ? { label: item.label } : {}),
           ...(item.variant ? { variant: item.variant } : {}),
-          origin: "paste"},
-      ) as string;
-      if (item.rotation) setComponentFields(b, id as ComponentId, { rotation: item.rotation });
+          ...(item.rotation ? { rotation: item.rotation } : {}),
+        },
+      });
       created.push(id);
     }
     for (const w of clip.wires) {
       if (w.points.length < 2) continue;
-      addWire(
-        b,
-        w.points.map((p) => ({ x: baseX + p.dx, y: baseY + p.dy })),
-        { origin: "paste" },
-      );
+      commands.push({
+        type: "wire.add",
+        points: w.points.map((p) => ({ x: baseX + p.dx, y: baseY + p.dy })),
+        options: { id: createWireId() },
+      });
     }
+    dispatchDocumentCommand({ type: "batch", commands });
     setSelectedIds(created);
     refresh();
     setStatus(t("status.pastedInPlace", localeId()).replace("{n}", String(created.length)));

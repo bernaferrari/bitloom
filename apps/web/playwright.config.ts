@@ -7,6 +7,7 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: "http://127.0.0.1:4173",
+    permissions: ["clipboard-read", "clipboard-write"],
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },
@@ -20,6 +21,18 @@ export default defineConfig({
     {
       name: "chromium-1440x900",
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
+    },
+    {
+      name: "chromium-1024x768",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1024, height: 768 } },
+    },
+    {
+      name: "chromium-800x1280",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 800, height: 1280 } },
+    },
+    {
+      name: "chromium-1280x800",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
     },
   ],
 });

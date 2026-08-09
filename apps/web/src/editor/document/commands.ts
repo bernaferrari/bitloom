@@ -2,6 +2,8 @@ import type { EditorPoint } from "../selection/geometry";
 import type { ComponentId, WireId } from "@signal-foundry/core";
 
 export type PlaceComponentOptions = Readonly<{
+  id?: ComponentId;
+  rotation?: 0 | 90 | 180 | 270;
   label?: string;
   variant?: string;
   locked?: boolean;
@@ -13,6 +15,7 @@ export type PlaceComponentOptions = Readonly<{
 }>;
 
 export type AddWireOptions = Readonly<{
+  id?: WireId;
   origin?: string;
   bitWidth?: number;
   label?: string;

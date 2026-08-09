@@ -7,12 +7,12 @@ const sourceFile = parse(sourceText, { sourceType: "module", plugins: ["typescri
 
 // Ratchet existing migration debt. Lower a ceiling whenever direct calls move behind EditorCommand.
 const ceilings = new Map([
-  ["placeComponent", 77],
+  ["placeComponent", 76],
   ["moveComponent", 7],
   ["deleteComponent", 8],
-  ["addWire", 124],
+  ["addWire", 123],
   ["deleteWire", 6],
-  ["setComponentFields", 21],
+  ["setComponentFields", 20],
   ["setWireFields", 0],
 ]);
 const counts = new Map([...ceilings.keys()].map((name) => [name, 0]));

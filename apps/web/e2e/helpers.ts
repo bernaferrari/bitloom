@@ -1,0 +1,32 @@
+import { expect, type Locator, type Page } from "@playwright/test";
+
+export async function openBlankProject(page: Page, options: { reducedMotion?: boolean } = {}) {
+  await page.goto("/");
+  await page.evaluate(({ reducedMotion }) => {
+    localStorage.clear();
+    sessionStorage.clear();
+    if (reducedMotion) localStorage.setItem("circuit-studio.reduceMotion", "1");
+  }, options);
+  await page.reload();
+
+  const welcome = page.locator("[data-first-run]");
+  if (await welcome.isVisible()) await page.locator("[data-welcome-browse]").click();
+  await page.locator("[data-home-blank]").click();
+
+  const studio = page.locator("[data-component-count]");
+  const canvas = page.locator("canvas.circuit-canvas");
+  await expect(studio).toHaveAttribute("data-component-count", "0");
+  await expect(canvas).toBeVisible();
+  const keyboardTipDismiss = page.locator("[data-keyboard-tip-dismiss]");
+  if (await keyboardTipDismiss.isVisible()) await keyboardTipDismiss.click();
+  return { studio, canvas };
+}
+
+export async function placePart(page: Page, canvas: Locator, typeId: string, x: number, y: number) {
+  const studio = page.locator("[data-component-count]");
+  const before = Number(await studio.getAttribute("data-component-count"));
+  await page.locator(`[data-place-id="${typeId}"]`).click();
+  await canvas.click({ position: { x, y } });
+  await expect(studio).toHaveAttribute("data-component-count", String(before + 1));
+  await page.waitForTimeout(300);
+}
