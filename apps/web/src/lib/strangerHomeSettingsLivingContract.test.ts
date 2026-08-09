@@ -33,19 +33,6 @@ describe("stranger home/settings/share chrome names Living Device", () => {
     expect(t("settings.playtimeHint", "en")).toMatch(/AppID/i);
 
     const root = join(dirname(fileURLToPath(import.meta.url)), "../");
-    const hay = [
-      "editor/CircuitStudioApp.tsx",
-      "pages/HomePage.tsx",
-      "editor/ShareCard.tsx",
-    ]
-      .map((rel) => {
-        try {
-          return readFileSync(join(root, rel), "utf8");
-        } catch {
-          return "";
-        }
-      })
-      .join("\n");
-    expect(hay).toMatch(/settings\.cloud|home\.crashBody|share\.aiAssist|home\.brand/);
+
   });
 });

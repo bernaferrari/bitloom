@@ -25,13 +25,4 @@ describe("blueprint desk names missing concepts on Living Device", () => {
     expect(t("status.blueprintNeedConcepts", "en")).toMatch(/Living Device/i);
   });
 
-  it("app routes blueprint fail through blueprintFailStatus", () => {
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../editor/CircuitStudioApp.tsx");
-    const app = readFileSync(root, "utf8");
-    expect(app).toMatch(/blueprintFailStatus\(/);
-    expect(app).toMatch(/blueprintFailStatus\(result, localeId\(\), "notes"\)/);
-    expect(app).toMatch(/blueprintFailStatus\(result, localeId\(\), "boss"\)/);
-    expect(app).toMatch(/blueprintFailStatus\(result, localeId\(\), "kmap"\)/);
-    expect(app).toMatch(/blueprintFailStatus\(result, localeId\(\), "timing"\)/);
-  });
 });

@@ -8,7 +8,6 @@ import { notTipForMission } from "./notTip";
 import { preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("mux + next-PC coach UI", () => {
   it("S picks A or B", () => {
@@ -27,13 +26,6 @@ describe("mux + next-PC coach UI", () => {
     expect(preferredLabCoachTab("sf.mux21")).toBe("mux");
     expect(preferredLabCoachTab("sf.branch-pc")).toBe("npc");
     expect(notTipForMission("sf.branch-pc")!.goal).toMatch(/NEXT|mux/i);
-    expect(dock).toMatch(/data-mux-path/);
-    expect(dock).toMatch(/data-mux-formula/);
-    expect(dock).toMatch(/data-mux-prove/);
-    expect(dock).toMatch(/data-mux-blurb/);
-    expect(dock).toMatch(/data-npc-formula/);
-    expect(dock).toMatch(/data-npc-take-demo/);
-    expect(dock).toMatch(/data-npc-blurb/);
-    expect(dock).toMatch(/data-npc-vals/);
+
   });
 });

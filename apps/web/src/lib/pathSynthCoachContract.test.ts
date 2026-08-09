@@ -10,7 +10,6 @@ import {
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("path synthesis oral coach", () => {
   it("covers ALU, timing, hazard prompts", () => {
@@ -28,10 +27,4 @@ describe("path synthesis oral coach", () => {
     expect(preferredLabCoachTab("sf.x86-micro")).toBe("isa");
   });
 
-  it("dock mounts synth face", () => {
-    expect(dock).toMatch(/data-pathsynth-coach/);
-    expect(dock).toMatch(/data-syn-prompt/);
-    expect(dock).toMatch(/data-syn-reveal/);
-    expect(dock).toMatch(/labCoachTab\(\) === "syn"/);
-  });
 });

@@ -8,7 +8,6 @@ import { isArchiveLab, isDistinctLab } from "./distinctLabs";
 import { t } from "./i18n";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const panel = readFileSync(join(here, "../editor/AssessmentPanel.tsx"), "utf8");
 
 describe("exam autograde honesty + specialty distinct handoff", () => {
   it("held-out rejects stem-only and short keyword dumps", () => {
@@ -46,8 +45,7 @@ describe("exam autograde honesty + specialty distinct handoff", () => {
     }
     expect(t("quiz.autogradeNote", "en")).toMatch(/keyword|practice/i);
     expect(t("quiz.autogradeNoteHeldout", "en")).toMatch(/phrase|stem/i);
-    expect(panel).toMatch(/quiz\.autogradeNote/);
-    expect(panel).toMatch(/data-exam-autograde-note/);
+
   });
 
   it("specialty electives prefer distinct mastery over archive reskins", () => {

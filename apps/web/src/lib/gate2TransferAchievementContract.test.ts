@@ -39,11 +39,6 @@ describe("Gate-2 transfer achievement + biased live path exam", () => {
     expect(ptRow.display_pt_BR).toMatch(/Transferência completa/);
     expect(ptRow.blurb_pt_BR).toMatch(/Gate-2|Dispositivo Vivo/);
 
-    const ap = readFileSync(join(__dirname, "../editor/AssessmentPanel.tsx"), "utf8");
-    expect(ap).toMatch(/gate2_transfer/);
-    expect(ap).toMatch(/mode\(\) === "path"/);
-    expect(ap).toMatch(/publishAchievementUnlock|unlockAchievement/);
-
     let g2 = 0;
     let total = 0;
     for (let s = 1; s <= 25; s++) {

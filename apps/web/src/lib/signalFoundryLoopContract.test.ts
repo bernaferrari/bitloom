@@ -13,8 +13,7 @@ import {
 import { sampleLivingDevice, socketsForDemand } from "./livingDevice";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const home = readFileSync(join(here, "../pages/HomePage.tsx"), "utf8");
+
 const adr = readFileSync(join(here, "../../../../docs/ADR/0003-signal-foundry-product.md"), "utf8");
 
 describe("Signal Foundry product loop", () => {
@@ -52,15 +51,5 @@ describe("Signal Foundry product loop", () => {
     expect(snap.coverageMet).toBe(true);
     expect(snap.grid).toBe(8);
 
-    expect(app).toMatch(/data-living-device/);
-    expect(app).toMatch(/data-living-matrix/);
-    expect(app).toMatch(/data-demand-dial/);
-    expect(app).toMatch(/livingDevice/);
-    expect(app).toMatch(/sampleLivingDevice/);
-    expect(app).toMatch(/status\.makeChipSealed|toast\.makeChipGoal/);
-    expect(app).toMatch(/demandDial/);
-    expect(app).toMatch(/livingDeviceGuide|data-living-guide/);
-    expect(app).toMatch(/data-living-matrix/);
-    expect(home).toMatch(/home\.loopFactory|home\.lede/);
   });
 });

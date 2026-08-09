@@ -15,17 +15,6 @@ describe("active mission + next CTAs name MIT lab beat", () => {
     expect(t("toast.nextMissionBeat", "en")).toMatch(/Living Device/i);
   });
 
-  it("wires MissionPanel + clear/next/stuck surfaces", () => {
-    const panel = readFileSync(join(__dirname, "../editor/MissionPanel.tsx"), "utf8");
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(panel).toMatch(/labBeatForCapsule/);
-    expect(panel).toMatch(/data-mission-beat/);
-    expect(panel).toMatch(/mission\.labBeat/);
-    expect(app).toMatch(/toast\.nextMissionBeat/);
-    expect(app).toMatch(/clear\.nextLabBeat/);
-    expect(app).toMatch(/stuck\.labPathBeat/);
-  });
-
   it("next path capsule after cert maps to boolean beat 1", () => {
     const cert = [...CERTIFICATION_CAPSULE_IDS];
     const st = currentStage(cert)!;

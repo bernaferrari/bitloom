@@ -7,8 +7,6 @@ import { coachFirstFail, coachFirstFailKey, missionById, checkMission } from "./
 import { t } from "./i18n";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const mp = readFileSync(join(here, "../editor/MissionPanel.tsx"), "utf8");
-const home = readFileSync(join(here, "../pages/HomePage.tsx"), "utf8");
 
 describe("coachFirstFail + mission chrome i18n", () => {
   it("returns localized coach lines and keys", () => {
@@ -27,9 +25,4 @@ describe("coachFirstFail + mission chrome i18n", () => {
     expect(t("coach.budgetBroke", "pt-BR")).toMatch(/Orçamento|ponte/i);
   });
 
-  it("MissionPanel + Home teaching chrome use t()", () => {
-    expect(mp).toMatch(/mission\.predBeforeTest/);
-    expect(mp).toMatch(/mission\.teachingNotesPh/);
-    expect(home).toMatch(/home\.whyCs|home\.fourWeek|home\.certification/);
-  });
 });

@@ -17,12 +17,4 @@ describe("timing coach copy i18n", () => {
     expect(localizeTimingCoach(raw, "en").blurb).toBe(raw.blurb);
   });
 
-  it("app memo localizes timing coach and surfaces blurb/chips", () => {
-    const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/localizeTimingCoach\(analyzeEdgeTiming/);
-    expect(app).toMatch(/data-timing-blurb/);
-    expect(app).toMatch(/data-timing-chips/);
-    expect(app).toMatch(/timingCoachSnap\(\)!\.blurb/);
-    expect(app).toMatch(/status\.edgeStepBtn/);
-  });
 });

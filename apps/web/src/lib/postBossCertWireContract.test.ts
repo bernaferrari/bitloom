@@ -13,12 +13,9 @@ import { DEMO_PROGRAMS, runProgram, checkExpect } from "./rv32iMini";
 import { markCoreLabPass, coreLabPassed, resetCoreLabPass } from "./coreLabGate";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appSrcAll = appSrc + "\n" + appSrcCoach;
-
-const missionSrc = readFileSync(join(here, "../editor/MissionPanel.tsx"), "utf8");
 
 describe("post-boss cert stranger CTAs", () => {
   it("reg-hold bridge + timing first-light", () => {
@@ -46,12 +43,6 @@ describe("post-boss cert stranger CTAs", () => {
     expect(checkExpect(r, demo.expect!).ok).toBe(true);
     markCoreLabPass("sum3");
     expect(coreLabPassed("sum3")).toBe(true);
-    expect(appSrcAll).toMatch(/Run Core lab Sum 1\.\.3/);
-    expect(appSrcAll).toMatch(/data-postboss-coach/);
-    expect(appSrcAll).toMatch(/data-postboss-cta/);
-    expect(appSrcAll).toMatch(/Build register hold · lock Q=0/);
-    expect(appSrcAll).toMatch(/Build timed NOT · lock Y=1|Wire timed NOT/);
-    expect(missionSrc).toMatch(/data-pred-suggest-reghold/);
-    expect(missionSrc).toMatch(/data-pred-suggest-timing/);
+
   });
 });

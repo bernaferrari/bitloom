@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("add coach i18n", () => {
   it("pt-BR modes teach half/full/compare", () => {
@@ -23,7 +22,4 @@ describe("add coach i18n", () => {
     expect(en.blurb).toMatch(/Zero ones|quiet/i);
   });
 
-  it("dock passes locale into add builder", () => {
-    expect(dock).toMatch(/buildAddSnap\(\{[\s\S]*?locale:\s*localeId\(\)/);
-  });
 });

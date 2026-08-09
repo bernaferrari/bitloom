@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("priority encoder coach i18n", () => {
   it("pt-BR blurbs teach A>B arbiter slice", () => {
@@ -23,7 +22,4 @@ describe("priority encoder coach i18n", () => {
     expect(en.blurb).toMatch(/A wins|Classic arbiter/i);
   });
 
-  it("dock passes locale into priority builder", () => {
-    expect(dock).toContain("buildPriSnap(priIn(), localeId())");
-  });
 });

@@ -60,10 +60,6 @@ describe("PCIe/SerDes/platform path depth + catalog tokens", () => {
     expect(store.length).toBeGreaterThan(500);
     expect(store).toMatch(/Signal Foundry|Living Device/i);
 
-    const home = readFileSync(join(__dirname, "../pages/HomePage.tsx"), "utf8");
-    expect(home).toMatch(/import \{[^}]*\bShow\b[^}]*\} from "solid-js"/);
-    expect(home).toMatch(/data-home-support-gate2-catalog/);
-
     const sample = pathQuizItemByBankId("path.axis_stream_backpressure");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

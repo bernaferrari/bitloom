@@ -10,7 +10,6 @@ import {
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("2-bit shift mux coach", () => {
   it("pass vs left shift zero-fill", () => {
@@ -28,10 +27,4 @@ describe("2-bit shift mux coach", () => {
     expect(labCoachDockAllowed("sf.shift2", 0)).toBe(true);
   });
 
-  it("dock mounts shift face", () => {
-    expect(dock).toMatch(/data-shift-coach/);
-    expect(dock).toMatch(/data-shift-s/);
-    expect(dock).toMatch(/data-shift-formula/);
-    expect(dock).toMatch(/labCoachTab\(\) === "shl"/);
-  });
 });

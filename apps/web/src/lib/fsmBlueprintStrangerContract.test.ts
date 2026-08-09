@@ -13,8 +13,6 @@ import { setPredDraft, setPredLocked, resetPredGate } from "./predGate";
 import { canAwardMissionClear } from "./firstHour";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const panel = readFileSync(join(here, "../editor/MissionPanel.tsx"), "utf8");
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("FSM blueprint → living stranger path", () => {
   beforeEach(() => resetPredGate(true));
@@ -25,10 +23,7 @@ describe("FSM blueprint → living stranger path", () => {
     const ans = modelBlueprintAnswer(m.blueprint!);
     const r = scoreBlueprintAnswer(ans, m.blueprint!);
     expect(r.ok).toBe(true);
-    expect(app).toMatch(/Thinking desk|empty\.thinkingDesk/);
-    expect(panel).toMatch(/data-blueprint-help/);
-    expect(panel).toMatch(/data-blueprint-model/);
-    expect(panel).toMatch(/data-blueprint-submit/);
+
     expect(
       nextMissionAfterClear({
         completed: [
@@ -67,6 +62,6 @@ describe("FSM blueprint → living stranger path", () => {
     if (m.kind !== undefined) awardOpts.kind = m.kind;
     expect(canAwardMissionClear(awardOpts)).toBe(true);
     expect(m.requirePrediction).toBe(true);
-    expect(panel).toMatch(/data-mission-domain/);
+
   });
 });

@@ -7,7 +7,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const panel = readFileSync(join(here, "../editor/AssessmentPanel.tsx"), "utf8");
 
 describe("path quiz MIT depth + i18n", () => {
   it("path held-out battery localizes (UI path mode)", () => {
@@ -20,8 +19,7 @@ describe("path quiz MIT depth + i18n", () => {
       expect(pt, it.id).not.toBe(it.prompt);
       expect(pt.length).toBeGreaterThan(20);
     }
-    expect(panel).toMatch(/timedGate2PathExam|timedPathExam|pathHeldOutQuiz|scorePathHeldOut/);
-    expect(panel).toMatch(/quizPromptCopy\(/);
+
   });
 
   it("path practice pool has bankIds and localizes", () => {

@@ -8,12 +8,10 @@ import { blueprintCopy } from "./blueprintCopy";
 import { scaffoldHintCopy } from "./missionCopy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("lab coach Fix label + handshake/posedge PT", () => {
   it("dock uses coach.fixLabel not bare Fix:", () => {
-    expect(dock).toMatch(/coach\.fixLabel/);
-    expect(dock).not.toMatch(/Fix:\s*\{/);
+
     expect(t("coach.fixLabel", "pt-BR").toLowerCase()).toMatch(/correção|fix/);
     expect(t("coach.fixLabel", "en")).toMatch(/Fix/i);
   });

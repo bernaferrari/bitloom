@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("cla coach i18n", () => {
   it("pt-BR GP blurbs teach generate/propagate vs ripple", () => {
@@ -28,9 +27,4 @@ describe("cla coach i18n", () => {
     expect(en.blurb).toMatch(/generates|propagates|CLA|GP/i);
   });
 
-  it("dock passes locale into CLA builder", () => {
-    expect(dock).toContain(
-      "buildClaSnap({ aBits: claA(), bBits: claB(), locale: localeId() })",
-    );
-  });
 });

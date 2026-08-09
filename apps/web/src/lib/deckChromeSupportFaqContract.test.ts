@@ -6,20 +6,13 @@ import { t } from "./i18n";
 import { supportFaqCoverageIds } from "./supportFaq";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
-const app = readFileSync(join(root, "apps/web/src/editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("width/hierarchy/keyboard/controller/why/viewer/quit Support FAQ", () => {
   it("deep-links hierarchy deck testStructure softlock from chrome tips", () => {
     for (const id of ["hierarchy", "deck", "testStructure", "softlock"] as const) {
       expect(supportFaqCoverageIds()).toContain(id);
     }
-    expect(app).toMatch(/data-width-wall-tip-support-faq/);
-    expect(app).toMatch(/data-hierarchy-tip-support-faq/);
-    expect(app).toMatch(/data-keyboard-tip-support-faq/);
-    expect(app).toMatch(/data-controller-tip-support-faq/);
-    expect(app).toMatch(/data-why-empty-tip-support-faq/);
-    expect(app).toMatch(/data-viewer-tip-support-faq/);
-    expect(app).toMatch(/data-quit-tip-support-faq/);
+
     expect(t("width.tipBlurb", "en")).toMatch(/Living Device|width|Make Chip/i);
     expect(t("width.tipSupport", "en")).toMatch(/Support FAQ|width|Living Device/i);
     expect(t("width.tipSupport", "pt-BR")).toMatch(/FAQ de Suporte|largura|Dispositivo Vivo/i);

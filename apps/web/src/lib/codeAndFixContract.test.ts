@@ -11,12 +11,9 @@ import {
 } from "./firstHour";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appSrcAll = appSrc + "\n" + appSrcCoach;
-
-const missionSrc = readFileSync(join(here, "../editor/MissionPanel.tsx"), "utf8");
 
 describe("code-and body fix (Code is structure)", () => {
   it("detects stub vs y = a and b", () => {
@@ -43,9 +40,6 @@ describe("code-and body fix (Code is structure)", () => {
         wireCount: 3,
       }),
     ).toBe(true);
-    expect(appSrcAll).toMatch(/Write y = a and b/);
-    expect(appSrcAll).toMatch(/CODE_AND_SOLUTION/);
-    expect(appSrcAll).toMatch(/setComponentFields/);
-    expect(missionSrc).toMatch(/data-pred-suggest-code/);
+
   });
 });

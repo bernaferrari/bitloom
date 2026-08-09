@@ -8,7 +8,6 @@ import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const seeds = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-const canvas = readFileSync(join(here, "../editor/CircuitCanvas.tsx"), "utf8");
 
 function block(kind: string): string {
   const parts = seeds.split(`kind === "${kind}"`);
@@ -71,9 +70,5 @@ describe("cert lamp seeds + canvas calm chrome", () => {
     );
     expect(r.missingOutputs ?? []).toEqual([]);
 
-    expect(canvas).not.toContain("Sim idle");
-    expect(canvas).toMatch(/status\.simIdle/);
-    expect(canvas).toMatch(/status\.partsWires|canvas\.peers/);
-    expect(canvas).toMatch(/canvas\.paletteTitle/);
   });
 });

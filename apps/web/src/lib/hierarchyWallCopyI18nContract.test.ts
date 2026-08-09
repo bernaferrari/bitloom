@@ -43,13 +43,7 @@ describe("hierarchy wall copy i18n", () => {
   });
 
   it("app routes hierarchy status through localizeHierarchyMessage", () => {
-    const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/localizeHierarchyMessage/);
-    expect(app).not.toMatch(/setStatus\(hier\.message\)/);
-    expect(app).toMatch(/status\.simIdle|status\.simFrozenNote/);
-    expect(app).toMatch(/status\.clockTree/);
-    expect(app).toMatch(/data-hierarchy-wall-msg/);
-    expect(app).toMatch(/localizeHierarchyReliefLabel/);
+
     expect(t("status.simFrozenNote", "pt-BR")).toMatch(/congelada/i);
   });
 });

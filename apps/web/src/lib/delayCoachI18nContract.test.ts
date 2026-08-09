@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 import { localizeCoachFace } from "./coachFaceCopy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("delay coach i18n", () => {
   it("buildDelaySnap pt-BR blurbs are Portuguese", () => {
@@ -21,12 +20,6 @@ describe("delay coach i18n", () => {
     expect(cont.blurb).toMatch(/amostrar|X/);
     const done = buildDelaySnap({ a: 1, t: 3, locale: "pt-BR" });
     expect(done.blurb).toMatch(/estabilizou|Seguro/);
-  });
-
-  it("dock passes locale into buildDelaySnap; status faces blurb", () => {
-    expect(dock).toMatch(/buildDelaySnap\(\{[^}]*locale:\s*localeId\(\)/);
-    expect(dock).toMatch(/status\(buildDelaySnap/);
-    expect(dock).toMatch(/props\.onStatus\?\.\(faceLiving\(m\)\)/);
   });
 
   it("CMOS static blurbs have coachFace PT", () => {

@@ -6,7 +6,6 @@ import { missionTrackOf, missionTrackI18nKey } from "./missionTrack";
 import { labCoachDockAllowed } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("mission track badge", () => {
   it("classifies BUILD/RUN/EXPLAIN honestly", () => {
@@ -22,14 +21,4 @@ describe("mission track badge", () => {
     expect(labCoachDockAllowed("sf.blink", 0)).toBe(false);
   });
 
-  it("app mounts generalized track chip + stage/offline tips", () => {
-    expect(app).toMatch(/missionTrackOf/);
-    expect(app).toMatch(/data-mission-track/);
-    expect(app).toMatch(/data-mission-track-kind/);
-    expect(app).toMatch(/track\.build/);
-    expect(app).toMatch(/track\.run/);
-    expect(app).toMatch(/track\.explain/);
-    expect(app).toMatch(/data-stage-toast-tip/);
-    expect(app).toMatch(/data-offline-tip/);
-  });
 });

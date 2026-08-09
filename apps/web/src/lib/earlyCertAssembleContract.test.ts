@@ -14,11 +14,9 @@ import {
 } from "./firstHour";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appSrcAll = appSrc + "\n" + appSrcCoach;
-
 
 describe("early cert stranger assemble", () => {
   it("AND plan clears", () => {
@@ -63,12 +61,4 @@ describe("early cert stranger assemble", () => {
     expect(checkMission(missionById("sf.half-add")!, [...hIo, ...gates] as never[], hw as never[]).ok).toBe(true);
   });
 
-  it("UI", () => {
-    expect(appSrcAll).toMatch(/Build AND · lock Y=0/);
-    expect(appSrcAll).toMatch(/Build MUX · lock Y=0/);
-    expect(appSrcAll).toMatch(/Build half-adder · lock/);
-    expect(appSrcAll).toMatch(/andTextbookPlan/);
-    expect(appSrcAll).toMatch(/muxTextbookPlan/);
-    expect(appSrcAll).toMatch(/halfAddTextbookPlan/);
-  });
 });

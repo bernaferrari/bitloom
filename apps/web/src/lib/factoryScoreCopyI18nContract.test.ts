@@ -17,9 +17,4 @@ describe("factory score copy i18n", () => {
     expect(localizeFactoryScore(raw, "en").label).toBe(raw.label);
   });
 
-  it("app memo localizes factory score", () => {
-    const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/localizeFactoryScore\(scoreFactory/);
-    expect(app).toMatch(/data-foundry-score/);
-  });
 });

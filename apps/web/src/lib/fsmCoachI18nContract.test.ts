@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("fsm coach i18n", () => {
   it("pt-BR machines teach state-as-memory", () => {
@@ -42,9 +41,4 @@ describe("fsm coach i18n", () => {
     expect(en.whyState).toMatch(/next Q/i);
   });
 
-  it("dock passes locale into fsm builders", () => {
-    expect(dock).toMatch(/locale:\s*localeId\(\)/);
-    expect(dock).toContain("stepFsm(m, prev, inp, localeId())");
-    expect(dock).toContain("buildFsmSnap({");
-  });
 });

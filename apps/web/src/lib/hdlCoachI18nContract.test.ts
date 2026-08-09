@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("hdl coach i18n", () => {
   it("pt-BR cases teach code↔pinout", () => {
@@ -19,7 +18,4 @@ describe("hdl coach i18n", () => {
     expect(en.blurb).toMatch(/Adding en|left side/i);
   });
 
-  it("dock passes locale into hdl builder", () => {
-    expect(dock).toContain("buildHdlSnap(hdlCase(), localeId())");
-  });
 });

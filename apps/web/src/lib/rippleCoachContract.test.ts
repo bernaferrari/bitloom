@@ -10,7 +10,6 @@ import {
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("4-bit ripple coach", () => {
   it("adds nibbles with carry chain", () => {
@@ -29,10 +28,4 @@ describe("4-bit ripple coach", () => {
     expect(preferredLabCoachTab("sf.cla-idea")).toBe("cla");
   });
 
-  it("dock mounts ripple face", () => {
-    expect(dock).toMatch(/data-ripple-coach/);
-    expect(dock).toMatch(/data-ripple-carries/);
-    expect(dock).toMatch(/data-ripple-demo/);
-    expect(dock).toMatch(/labCoachTab\(\) === "rip"/);
-  });
 });

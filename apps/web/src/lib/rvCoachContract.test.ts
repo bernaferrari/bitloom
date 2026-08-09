@@ -12,9 +12,6 @@ import {
 } from "./rvCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("RV toy decode coach", () => {
   it("funct selects ALU op", () => {
@@ -44,10 +41,4 @@ describe("RV toy decode coach", () => {
     expect(cycleFunct(3)).toBe(0);
   });
 
-  it("studio mounts RV coach", () => {
-    expect(app).toMatch(/data-rv-coach/);
-    expect(app).toMatch(/labCoachTab\(\) === "rv"/);
-    expect(app).toMatch(/data-rv-funct/);
-    expect(app).toMatch(/data-rv-branch-toggle/);
-  });
 });

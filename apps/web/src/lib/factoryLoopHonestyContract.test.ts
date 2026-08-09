@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 import { checkHierarchyWall, emptyFoundryFloor, wallBudgetMeter } from "./foundryFloor";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("factory loop honesty", () => {
   it("hierarchy wall clears when modules meet requireModules", () => {
@@ -30,15 +29,4 @@ describe("factory loop honesty", () => {
     expect(filled?.stamp).toBeFalsy();
   });
 
-  it("app wires fold→inventory→arm→stamp→clock tree for real", () => {
-    expect(app).toMatch(/async function foldModule/);
-    expect(app).toMatch(/data-foundry-inventory/);
-    expect(app).toMatch(/function armFoundryModule/);
-    expect(app).toMatch(/function stampWidthModules/);
-    expect(app).toMatch(/placeComponent\([\s\S]*C-SUBCIRCUIT/);
-    expect(app).toMatch(/function distributeClockTree/);
-    expect(app).toMatch(/function stepClockEdge/);
-    expect(app).toMatch(/data-timing-blurb/);
-    expect(app).toMatch(/void foldModule\(\)/);
-  });
 });

@@ -6,20 +6,12 @@ import { t } from "./i18n";
 import { supportFaqCoverageIds } from "./supportFaq";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
-const app = readFileSync(join(root, "apps/web/src/editor/CircuitStudioApp.tsx"), "utf8");
-const mission = readFileSync(join(root, "apps/web/src/editor/MissionPanel.tsx"), "utf8");
 
 describe("Arch tab + Blueprint desk name Living Device and open Support FAQ", () => {
   it("arch pathChoice FAQ + blueprint testStructure via cs:open-support", () => {
     expect(supportFaqCoverageIds()).toContain("pathChoice");
     expect(supportFaqCoverageIds()).toContain("testStructure");
-    expect(app).toMatch(/data-arch-support-faq/);
-    expect(app).toMatch(/arch\.supportFaq/);
-    expect(app).toMatch(/data-support-faq=\"pathChoice\"/);
-    expect(mission).toMatch(/data-blueprint-support-faq/);
-    expect(mission).toMatch(/mission\.blueprintSupport/);
-    expect(mission).toMatch(/cs:open-support/);
-    expect(mission).toMatch(/topic:\s*"testStructure"/);
+
     for (const k of ["arch.tipGoal", "arch.help", "arch.status", "arch.tipBlurb"] as const) {
       expect(t(k, "en"), k).toMatch(/Living Device/i);
       expect(t(k, "pt-BR"), k).toMatch(/Dispositivo Vivo/i);

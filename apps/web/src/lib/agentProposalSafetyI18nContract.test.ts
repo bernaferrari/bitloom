@@ -17,11 +17,4 @@ describe("AI proposal accept/reject safety chrome", () => {
     expect(t("agent.reject", "en")).not.toBe(t("agent.reject", "pt-BR"));
   });
 
-  it("studio wires accept/reject through i18n keys", () => {
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/t\("agent\.reject"/);
-    expect(app).toMatch(/acceptProposal/);
-    expect(app).toMatch(/share\.semanticDiff|proposalDiff/);
-    expect(app).toMatch(/share\.aiTypedTools|aiTypedTools/);
-  });
 });

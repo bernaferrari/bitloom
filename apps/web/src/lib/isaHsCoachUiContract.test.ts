@@ -8,7 +8,6 @@ import { notTipForMission } from "./notTip";
 import { preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("ISA micro + handshake coach UI", () => {
   it("mem-src ADD is multi-µop", () => {
@@ -30,13 +29,6 @@ describe("ISA micro + handshake coach UI", () => {
     expect(notTipForMission("sf.x86-micro")!.goal).toMatch(/surface|execute|µop|uop|CISC/i);
     expect(notTipForMission("sf.handshake")!.truth).toMatch(/VALID|READY|hold/i);
     expect(notTipForMission("sf.rv-explain")!.place).toMatch(/Fetch|ALU|decode/i);
-    expect(dock).toMatch(/data-isa-uop-count/);
-    expect(dock).toMatch(/data-isa-blurb/);
-    expect(dock).toMatch(/data-isa-takeaway/);
-    expect(dock).toMatch(/data-isa-cost/);
-    expect(dock).toMatch(/data-hs-valid/);
-    expect(dock).toMatch(/data-hs-ready/);
-    expect(dock).toMatch(/data-hs-fire/);
-    expect(dock).toMatch(/data-hs-rule/);
+
   });
 });

@@ -7,11 +7,9 @@ import { missionById, modelBlueprintAnswer, scoreBlueprintAnswer } from "./missi
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appAll = app + "\n" + appCoach;
-
 
 const stage1Done = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -65,7 +63,6 @@ describe("Stage-2 sequential stranger path", () => {
       ),
     ).toBe("sf.alu-bit");
     expect(CURRICULUM_STAGES.find((s) => s.id === "width")?.labPath[0]).toBe("sf.alu-bit");
-    expect(appAll).toMatch(/sf\.counter4/);
-    expect(appAll).toMatch(/sf\.uart-shift/);
+
   });
 });

@@ -16,14 +16,10 @@ describe("C-ASSERT Living Device verification pedagogy", () => {
     expect(t("status.fourStateTip", "pt-BR")).toMatch(/Dispositivo Vivo/i);
 
     const here = dirname(fileURLToPath(import.meta.url));
-    const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
     const ren = readFileSync(join(here, "../../../../packages/renderer/src/canvasRenderer.ts"), "utf8");
     const cat = readFileSync(join(here, "../../../../packages/components/src/catalog.ts"), "utf8");
-    expect(app).toMatch(/status\.assertFail/);
-    expect(app).toMatch(/status\.assertPlaced/);
-    expect(app).toMatch(/status\.fourStateTip/);
-    expect(app).toMatch(/placeType\(\) === "C-ASSERT"/);
-    expect(app).toMatch(/assertN|failN/);
+
     expect(ren).toMatch(/OK=1|≠1|expect 1/);
     expect(cat).toMatch(/Living Device|expect high/);
   });

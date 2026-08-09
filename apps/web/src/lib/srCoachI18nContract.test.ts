@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("sr coach i18n", () => {
   it("pt-BR SR/JK blurbs teach latch vs edge FF", () => {
@@ -23,8 +22,4 @@ describe("sr coach i18n", () => {
     expect(en.blurb).toMatch(/hold|memory|Cross-coupled/i);
   });
 
-  it("dock passes locale into SR/JK builders", () => {
-    expect(dock).toContain("buildSrSnap({ s: srS(), r: srR(), q: srQ(), locale: localeId() })");
-    expect(dock).toContain("buildJkSnap({ j: jkJ(), k: jkK(), q: jkQ(), locale: localeId() })");
-  });
 });

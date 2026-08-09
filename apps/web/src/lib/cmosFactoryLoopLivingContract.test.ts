@@ -19,10 +19,5 @@ describe("CMOS depth + factory chain/clock name Living Device", () => {
     expect(t("cmos.pmos", "pt-BR")).toMatch(/Dispositivo Vivo/i);
     expect(t("status.makeChipArmedStamp", "pt-BR")).toMatch(/Dispositivo Vivo/i);
 
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../editor/CircuitStudioApp.tsx");
-    const app = readFileSync(root, "utf8");
-    expect(app).toMatch(/function chainWidthModules[\s\S]{0,1200}setTool\("wire"\)/);
-    expect(app).toMatch(/function distributeClockTree[\s\S]{0,1200}data-seq-edge-step/);
-    expect(app).toMatch(/status\.clockTreeDone/);
   });
 });

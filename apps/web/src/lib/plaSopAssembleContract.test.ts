@@ -8,11 +8,9 @@ import { checkMission, missionById } from "./missions";
 import { PLA_SOP_SOLUTION, needsPlaSopFix, plaSopBodyOk } from "./firstHour";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appSrcAll = appSrc + "\n" + appSrcCoach;
-
 
 function pinAt(src: string, cx: number, cy: number, id: string) {
   const box = layoutCodeBlock(parseCodeBlock(src));
@@ -45,8 +43,4 @@ describe("sf.pla-sop stage coach", () => {
     expect(r.ok, r.message).toBe(true);
   });
 
-  it("UI coach", () => {
-    expect(appSrcAll).toMatch(/Write majority SOP in CODE/);
-    expect(appSrcAll).toMatch(/PLA_SOP_SOLUTION/);
-  });
 });

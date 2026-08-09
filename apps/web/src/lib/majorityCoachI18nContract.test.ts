@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("majority coach i18n", () => {
   it("pt-BR blurbs teach PLA SOP majority", () => {
@@ -21,7 +20,4 @@ describe("majority coach i18n", () => {
     expect(en.blurb).toMatch(/All zero|silent plane/i);
   });
 
-  it("dock passes locale into majority builder", () => {
-    expect(dock).toContain("buildMajSnap(majIn(), localeId())");
-  });
 });

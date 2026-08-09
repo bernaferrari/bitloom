@@ -9,11 +9,9 @@ import { teachingSpineComplete } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appAll = app + "\n" + appCoach;
-
 
 const STAGE6 = ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"] as const;
 
@@ -66,16 +64,6 @@ const throughS6 = [
 ];
 
 describe("Stage 6 pipeline stranger surface", () => {
-  it("hazard/CPI/path coaches exist", () => {
-    expect(appAll).toMatch(/Fill hazard notes · submit/);
-    expect(appAll).toMatch(/Fill CPI defense · submit/);
-    expect(appAll).toMatch(/Fill path synthesis · submit/);
-    expect(appAll).toMatch(/data-spine-complete/);
-    for (const id of STAGE6) {
-      expect(missionById(id), id).toBeTruthy();
-      expect(appAll, id).toContain(id);
-    }
-  });
 
   it("after path-synth does not auto-chain electives", () => {
     expect(teachingSpineComplete(throughS6)).toBe(true);

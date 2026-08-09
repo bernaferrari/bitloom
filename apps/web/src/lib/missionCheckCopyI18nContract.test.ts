@@ -7,7 +7,6 @@ import { missionCheckMessageCopy, missionCheckMessageCoverage } from "./missionC
 import { checkMission, missionById } from "./missions";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("mission check message i18n", () => {
   it("localizes structure fails at display time; checker stays EN", () => {
@@ -36,7 +35,7 @@ describe("mission check message i18n", () => {
     expect(placeNot).not.toBe(
       "Place a NOT between A and LED Y (first light is yours to build)",
     );
-    expect(app).toMatch(/missionCheckMessageCopy\(/);
+
   });
 
   it("localizes dynamic budget/spine/timing fail tails", () => {

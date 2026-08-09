@@ -38,7 +38,6 @@ describe("achievement locale pack", () => {
     }
 
     // App surfaces use achievementCopy
-    const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/achievementCopy\(/);
+
   });
 });

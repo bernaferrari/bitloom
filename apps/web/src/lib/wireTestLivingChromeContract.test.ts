@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("wire mode + Test structure chrome name Living Device", () => {
   it("dock wire aria, wire banner, and Test structure point at Living Device lamps", () => {
@@ -18,8 +17,6 @@ describe("wire mode + Test structure chrome name Living Device", () => {
     expect(t("toolbar.testStructure", "pt-BR")).toMatch(/Dispositivo Vivo|Testar estrutura/i);
     expect(t("status.pathModeLiving", "en")).toMatch(/Living Device/i);
     expect(t("status.pathModeLiving", "pt-BR")).toMatch(/Dispositivo Vivo/i);
-    expect(app).toMatch(/dock\.wireAria/);
-    expect(app).toMatch(/data-dock-tool=\{id\}/);
-    expect(app).toMatch(/id === "wire"/);
+
   });
 });

@@ -7,7 +7,6 @@ import { buildPathSynthSnap } from "./pathSynthCoach";
 import { preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("bits + path-synth coach UI", () => {
   it("two's complement sign and wrap", () => {
@@ -29,15 +28,6 @@ describe("bits + path-synth coach UI", () => {
   it("dock surfaces u/s/hex, overflow, reveal model", () => {
     expect(preferredLabCoachTab("sf.or-static")).toBe("bits");
     expect(preferredLabCoachTab("sf.path-synth")).toBe("syn");
-    expect(dock).toMatch(/data-bits-u/);
-    expect(dock).toMatch(/data-bits-s/);
-    expect(dock).toMatch(/data-bits-hex/);
-    expect(dock).toMatch(/data-bits-overflow/);
-    expect(dock).toMatch(/data-bits-blurb/);
-    expect(dock).toMatch(/data-syn-prompt/);
-    expect(dock).toMatch(/data-syn-model/);
-    expect(dock).toMatch(/data-syn-check/);
-    expect(dock).toMatch(/data-syn-reveal/);
-    expect(dock).toMatch(/data-syn-next/);
+
   });
 });

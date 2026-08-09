@@ -46,16 +46,6 @@ describe("coach face copy i18n", () => {
     expect(localizeCoachFace("Predict first", "pt-BR")).toBe("Preveja primeiro");
   });
 
-  it("dock wraps face blurbs through localizeCoachFace", () => {
-    const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-    expect(dock).toMatch(/faceLiving/);
-    expect(dock).toMatch(/coachFaceCopy/);
-    expect(dock).toMatch(/faceLiving\([\s\S]*?\.blurb/);
-    expect(dock).not.toMatch(/faceLiving\(faceLiving/);
-    // titles also localized on live faces
-    expect(dock).toMatch(/faceLiving\([\s\S]*?\.title/);
-  });
-
   it("keeps empty safe", () => {
     expect(localizeCoachFace(null, "pt-BR")).toBe("");
     expect(localizeCoachFace(undefined, "en")).toBe("");

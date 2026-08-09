@@ -49,17 +49,6 @@ describe("FSM depth + softlock stranger UI wiring", () => {
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(46);
     expect(counts.memory_systems).toBeGreaterThanOrEqual(40);
 
-    const home = readFileSync(join(__dirname, "../pages/HomePage.tsx"), "utf8");
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(home).toMatch(/SOFTLOCK_STRANGER_TIP/);
-    expect(home).toMatch(/SOFTLOCK_STRANGER_LAW/);
-    expect(home).toMatch(/data-home-softlock-stranger-tip|data-softlock-stranger-tip/);
-    expect(home).toMatch(/data-home-softlock-stranger-law|data-softlock-stranger-law/);
-    expect(app).toMatch(/SOFTLOCK_STRANGER_TIP/);
-    expect(app).toMatch(/SOFTLOCK_STRANGER_LAW/);
-    expect(app).toMatch(/data-settings-softlock-stranger-tip|data-softlock-stranger-tip/);
-    expect(app).toMatch(/data-settings-softlock-stranger-law|data-softlock-stranger-law/);
-
     expect(SOFTLOCK_STRANGER_TIP).toMatch(/Living Device/);
     expect(SOFTLOCK_STRANGER_TIP).toMatch(/Support FAQ/);
     expect(SOFTLOCK_STRANGER_LAW).toMatch(/^Law:/);

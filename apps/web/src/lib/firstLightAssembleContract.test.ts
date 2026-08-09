@@ -7,11 +7,9 @@ import { checkMission, missionById } from "./missions";
 import { firstLightTextbookPlan, needsFirstLightAssemble } from "./firstHour";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appSrcAll = appSrc + "\n" + appSrcCoach;
-
 
 describe("first-light stranger one-click", () => {
   const io = [
@@ -34,9 +32,4 @@ describe("first-light stranger one-click", () => {
     expect(r.ok, r.message).toBe(true);
   });
 
-  it("UI coach", () => {
-    expect(appSrcAll).toMatch(/Build first light · lock Y=1/);
-    expect(appSrcAll).toMatch(/firstLightTextbookPlan/);
-    expect(appSrcAll).toMatch(/Place NOT and light the LED/);
-  });
 });

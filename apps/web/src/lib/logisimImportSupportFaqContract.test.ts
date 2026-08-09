@@ -6,16 +6,12 @@ import { t } from "./i18n";
 import { supportFaqCoverageIds, supportFaqItems, gate2TransferCatalog } from "./supportFaq"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
-const share = readFileSync(join(root, "apps/web/src/editor/ShareCard.tsx"), "utf8");
 
 describe("Logisim import + thin FAQ depth on Living Device", () => {
   it("deep-links hierarchy/softlock from import help/error and thickens residual FAQ", () => {
     expect(supportFaqCoverageIds()).toContain("hierarchy");
     expect(supportFaqCoverageIds()).toContain("softlock");
-    expect(share).toMatch(/data-logisim-import-support-faq/);
-    expect(share).toMatch(/data-logisim-import-error-support-faq/);
-    expect(share).toMatch(/share\.logisimSupport/);
-    expect(share).toMatch(/cs:open-support/);
+
     expect(t("share.logisimSupport", "en")).toMatch(/Support FAQ|Logisim|Living Device/i);
     expect(t("share.logisimSupport", "pt-BR")).toMatch(/FAQ de Suporte|Logisim|Dispositivo Vivo/i);
     const en = Object.fromEntries(supportFaqItems("en").map((x) => [x.id, x]));

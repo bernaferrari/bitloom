@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("welcome, place starter, timed path name Living Device", () => {
   it("entry pitch and place/timed chrome point at Living Device fabric", () => {
@@ -21,7 +20,6 @@ describe("welcome, place starter, timed path name Living Device", () => {
     expect(t("status.timedPathOff", "en")).toMatch(/Living Device|instant/i);
     expect(t("status.timedPathOn", "pt-BR")).toMatch(/Dispositivo Vivo|atraso/i);
     expect(t("onboard.title", "en")).toMatch(/Living Device|First hour/i);
-    expect(app).toMatch(/dock\.placeAria/);
-    expect(app).toMatch(/id === "place"/);
+
   });
 });

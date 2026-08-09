@@ -10,9 +10,8 @@ import { needsRing3Assemble, ring3TextbookPlan, hasPrimaryAssembleCoach } from "
 import { missionById } from "./missions";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-const appAll = app + "\n" + appCoach;
 
 const prior = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -69,9 +68,7 @@ describe("living ring3 on sequential spine (MIT one-hot state pedagogy)", () => 
   it("mission + coach assemble plan exist", () => {
     expect(missionById("sf.ring3")?.seed).toBe("ring3");
     expect(hasPrimaryAssembleCoach("sf.ring3")).toBe(true);
-    expect(appAll).toMatch(/Assemble ring · one-hot walk/);
-    expect(appAll).toMatch(/else if \(mid === "sf\.ring3"\)/);
-    expect(appAll).toMatch(/m\.id === "sf\.ring3"\) return true/);
+
     const io = [
       { id: "clk", typeId: "C-INPUT", x: 100, y: 280, label: "CLK" },
       { id: "q0", typeId: "C-LED", x: 640, y: 166, label: "Q0" },

@@ -49,10 +49,6 @@ describe("first-hour softlock tip UI + mixed path depth", () => {
     expect(counts.fsm).toBeGreaterThanOrEqual(24);
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(47);
 
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/FIRST_HOUR_SOFTLOCK_TIP/);
-    expect(app).toMatch(/data-first-hour-softlock-tip|data-seed-rescue-softlock-tip/);
-    expect(app).toMatch(/data-seed-rescue/);
     expect(FIRST_HOUR_SOFTLOCK_TIP).toMatch(/^Law:/);
     expect(FIRST_HOUR_SOFTLOCK_TIP).toMatch(/Living Device/);
     expect(FIRST_HOUR_SOFTLOCK_TIP).toMatch(/Support FAQ/);

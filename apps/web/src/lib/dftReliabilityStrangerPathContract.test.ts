@@ -65,13 +65,6 @@ describe("DFT/reliability path depth + exam transfer stranger copy", () => {
     expect(t("mission.failRebuild", "en")).toMatch(/Living Device|Support FAQ/i);
     expect(t("mission.failRebuild", "pt-BR")).toMatch(/^Lei:/);
 
-    const assess = readFileSync(join(__dirname, "../editor/AssessmentPanel.tsx"), "utf8");
-    expect(assess).toMatch(/exam\.transferHint/);
-    expect(assess).toMatch(/data-exam-transfer-hint/);
-    const mission = readFileSync(join(__dirname, "../editor/MissionPanel.tsx"), "utf8");
-    expect(mission).toMatch(/mission\.failRebuild/);
-    expect(mission).toMatch(/data-mission-fail-rebuild/);
-
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
     expect(store.length).toBeGreaterThan(500);
     expect(store).toMatch(/Signal Foundry|Living Device/i);

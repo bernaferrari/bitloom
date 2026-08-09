@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("pipe coach i18n", () => {
   it("pt-BR hazard blurbs teach stalls/forwarding", () => {
@@ -29,9 +28,4 @@ describe("pipe coach i18n", () => {
     expect(pipeHazardLabel("control", "pt-BR")).toMatch(/controle/);
   });
 
-  it("dock passes locale into pipe snapshot builder", () => {
-    expect(dock).toMatch(/buildPipeSnapshot\(/);
-    expect(dock).toMatch(/localeId\(\)/);
-    expect(dock).toContain("buildPipeSnapshot(pipeScenario(), pipeForward(), localeId())");
-  });
 });

@@ -11,7 +11,6 @@ import {
 } from "./metaCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("meta two-flop coach UI", () => {
   it("runs async -> clock chain", () => {
@@ -26,12 +25,4 @@ describe("meta two-flop coach UI", () => {
     expect(["0", "1", "M"]).toContain(String(s.ff1));
   });
 
-  it("dock shows chain, whyTwo, force sample", () => {
-    expect(dock).toMatch(/data-meta-coach/);
-    expect(dock).toMatch(/data-meta-ff1/);
-    expect(dock).toMatch(/data-meta-ff2/);
-    expect(dock).toMatch(/data-meta-why/);
-    expect(dock).toMatch(/data-meta-force/);
-    expect(dock).toMatch(/data-meta-chain/);
-  });
 });

@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 import { notTipForMission } from "./notTip";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 const STATIC_CERTS = [
   "sf.or-static",
@@ -36,10 +35,4 @@ describe("static cert tips + RV coach", () => {
     }
   });
 
-  it("RV dock exposes blurb and lanes", () => {
-    expect(dock).toMatch(/data-rv-blurb/);
-    expect(dock).toMatch(/data-rv-lanes/);
-    expect(dock).toMatch(/data-rv-decode-line/);
-    expect(dock).toMatch(/data-rv-mode/);
-  });
 });

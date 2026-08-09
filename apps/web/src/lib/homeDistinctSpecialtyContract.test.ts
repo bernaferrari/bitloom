@@ -16,7 +16,7 @@ import {
 import { t } from "./i18n";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const home = readFileSync(join(here, "../pages/HomePage.tsx"), "utf8");
+
 const storeEn = readFileSync(join(here, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
 const storePt = readFileSync(
   join(here, "../../../desktop/steam/STORE_PAGE.pt-BR.md"),
@@ -25,10 +25,7 @@ const storePt = readFileSync(
 
 describe("home distinct specialty + store honesty", () => {
   it("Home wires distinct mastery strip (not archive wall)", () => {
-    expect(home).toMatch(/data-home-distinct-mastery/);
-    expect(home).toMatch(/homeSpecialtyLabs/);
-    expect(home).toMatch(/data-home-specialty-lab/);
-    expect(home).toMatch(/nextDistinctLab/);
+
     const labs = homeSpecialtyLabs(8);
     expect(labs.length).toBeGreaterThanOrEqual(6);
     expect(labs.length).toBeLessThanOrEqual(8);

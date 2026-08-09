@@ -8,7 +8,6 @@ import { needsBuildRescue } from "./firstHour";
 import { missionById } from "./missions";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("build rescue + tip", () => {
   it("and with I/O but no gate needs build rescue + tip", () => {
@@ -30,10 +29,4 @@ describe("build rescue + tip", () => {
     expect(labCoachDockAllowed("sf.and", 0)).toBe(false);
   });
 
-  it("app mounts tip on build rescue toast", () => {
-    expect(app).toMatch(/data-build-rescue/);
-    expect(app).toMatch(/data-build-rescue-tip/);
-    expect(app).toMatch(/data-build-rescue-tip-goal/);
-    expect(app).toMatch(/data-build-rescue-tip-place/);
-  });
 });

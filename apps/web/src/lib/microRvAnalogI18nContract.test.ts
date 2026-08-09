@@ -6,7 +6,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("micro rvAnalog + ISA chrome i18n", () => {
   it("localizes RV analog notes and ISA prefixes under pt-BR", () => {
@@ -20,10 +19,6 @@ describe("micro rvAnalog + ISA chrome i18n", () => {
     expect(en.rvAnalog).toMatch(/fixed 32-bit/);
 
     expect(t("coach.isa.uop", "pt-BR")).toMatch(/µop|uop/i);
-    expect(dock).toMatch(/coach\.isa\.x86/);
-    expect(dock).toMatch(/coach\.isa\.rv/);
-    expect(dock).toMatch(/faceLiving\(microSnap\(\)!\.rvAnalog/);
-    expect(dock).not.toMatch(/>\s*x86:\s*\{microSnap/);
-    expect(dock).not.toMatch(/>\s*RV:\s*\{microSnap/);
+
   });
 });

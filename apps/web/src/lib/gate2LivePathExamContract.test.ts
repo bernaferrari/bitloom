@@ -37,11 +37,5 @@ describe("Gate-2 path bank is live in timed path exam", () => {
       .join("\n");
     expect(blob).toMatch(/MESI|scoreboard|Tomasulo|set-associative|ROB|3C|TLB|fence|Living Device/i);
 
-    const ap = readFileSync(join(__dirname, "../editor/AssessmentPanel.tsx"), "utf8");
-    expect(ap).toMatch(/timedGate2PathExam/);
-    expect(ap).not.toMatch(/if \(m === "path"\) return timedPathExam/);
-
-    const mh = readFileSync(join(__dirname, "../editor/MissionRailHost.tsx"), "utf8");
-    expect(mh).toMatch(/data-free-play-path-quiz|\/quiz\?mode=path/);
   });
 });

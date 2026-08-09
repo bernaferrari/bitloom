@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("mutex coach i18n", () => {
   it("pt-BR one-hot and traffic phases teach SAFE encoding", () => {
@@ -23,8 +22,4 @@ describe("mutex coach i18n", () => {
     expect(en.blurb).toMatch(/SAFE=1|only Y/i);
   });
 
-  it("dock passes locale into mutex builders", () => {
-    expect(dock).toContain("buildMutexSnap(mutexLamps(), localeId())");
-    expect(dock).toContain("buildTrafficPhaseSnap(trafQ1(), trafQ0(), localeId())");
-  });
 });

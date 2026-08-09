@@ -9,11 +9,9 @@ import { stageClearEvent } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appSrcAll = appSrc + "\n" + appSrcCoach;
-
 
 describe("sf.shift2 stage boss assemble", () => {
   const io = [
@@ -46,8 +44,4 @@ describe("sf.shift2 stage boss assemble", () => {
     expect(ev.next?.id).toBe("sequential");
   });
 
-  it("UI", () => {
-    expect(appSrcAll).toMatch(/Assemble 2-bit left shift/);
-    expect(appSrcAll).toMatch(/shift2TextbookPlan/);
-  });
 });

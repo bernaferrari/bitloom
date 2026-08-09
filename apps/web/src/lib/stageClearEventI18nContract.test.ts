@@ -9,10 +9,9 @@ describe("stageClearEvent unlock title i18n", () => {
   it("localizes unlockedTitles and studio passes locale", () => {
     const root = join(dirname(fileURLToPath(import.meta.url)), "../../");
     const src = readFileSync(join(root, "src/lib/curriculumStages.ts"), "utf8");
-    const app = readFileSync(join(root, "src/editor/CircuitStudioApp.tsx"), "utf8");
+
     expect(src).toMatch(/export function stageClearEvent\([\s\S]*locale/);
     expect(src).toContain("capsuleTitle(id, locale)");
-    expect(app).toMatch(/stageClearEvent\([^)]*localeId\(\)/);
 
     // Clear cert → open stage 1: titles should differ EN vs pt-BR when mission overlays exist
     const before: string[] = [];

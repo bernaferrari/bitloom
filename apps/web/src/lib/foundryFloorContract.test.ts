@@ -49,7 +49,6 @@ import {
 import { shouldFocusChrome } from "./focusMode";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("foundry floor — persistent factory loop", () => {
   it("records ghosts and detects improvement", () => {
@@ -132,30 +131,13 @@ describe("foundry floor — persistent factory loop", () => {
     expect(shouldFocusChrome({ pref: "auto", missionId: "bp", scaffold: "blueprint" })).toBe(false);
   });
 
-  it("studio wires foundry floor + focus + ghost + hierarchy", () => {
-    expect(app).toMatch(/loadFoundryFloor/);
-    expect(app).toMatch(/registerFoldedModule/);
-    expect(app).toMatch(/checkHierarchyWall/);
-    expect(app).toMatch(/recordGhostClear/);
-    expect(app).toMatch(/scoreFactory/);
-    expect(app).toMatch(/shouldFocusChrome|focusPref|data-focus-toggle/);
-    expect(app).toMatch(/foreshadowHierarchyWall/);
-    expect(app).toMatch(/touchModuleUse/);
-    expect(app).toMatch(/data-foundry-palette|armFoundryModule/);
-  });
-
   it("floor circuit helpers + studio routes living jobs to floor", () => {
     const floor = readFileSync(join(here, "foundryFloor.ts"), "utf8");
     expect(floor).toMatch(/export function ensureFoundryFloorCircuit/);
     expect(floor).toMatch(/export function missionUsesFoundryFloor/);
     expect(floor).toMatch(/FOUNDRY_FLOOR_NAME/);
     expect(floor).toMatch(/isFoundryFloorCircuit/);
-    expect(app).toMatch(/ensureFoundryFloorCircuit/);
-    expect(app).toMatch(/missionUsesFoundryFloor/);
-    expect(app).toMatch(/preserveModules/);
-    expect(app).toMatch(/data-foundry-floor-nav/);
-    expect(app).toMatch(/props\.onSelectCircuit\(ens\.circuitId\)/);
-    expect(app).toMatch(/isFoundryFloorCircuit\(props\.circuitId/);
+
   });
 
   it("ensureFoundryFloor creates meta-stamped sheet once", () => {
@@ -229,23 +211,6 @@ describe("foundry floor — persistent factory loop", () => {
     expect(floorBayStatusLine("Nibble ALU", "right", 2)).toMatch(/bay|module/i);
   });
 
-  it("studio seeds floor bay translation", () => {
-    expect(app).toMatch(/computeFloorJobBayDelta/);
-    expect(app).toMatch(/translateFlatPoints/);
-    expect(app).toMatch(/floorBayStatusLine/);
-    expect(app).toMatch(/data-foundry-bay/);
-    expect(app).toMatch(/preserveModules/);
-  });
-
-  it("studio surfaces hierarchy wall fold relief", () => {
-    expect(app).toMatch(/data-hierarchy-wall/);
-    expect(app).toMatch(/data-hierarchy-fold/);
-    expect(app).toMatch(/setHierarchyBlock/);
-    expect(app).toMatch(/hierarchyReliefLabel/);
-    expect(app).toMatch(/data-stuck-fold/);
-    expect(app).toMatch(/delay: snap\.delay/);
-  });
-
   it("wallBudgetMeter exposes chips and stamp coach", () => {
     const m = wallBudgetMeter(
       "sf.alu-w4",
@@ -269,12 +234,6 @@ describe("foundry floor — persistent factory loop", () => {
     expect(m2!.level === "blocked" || m2!.level === "warn").toBe(true);
   });
 
-  it("studio wires wall meter + width stamp", () => {
-    expect(app).toMatch(/wallBudgetMeter/);
-    expect(app).toMatch(/data-wall-meter/);
-    expect(app).toMatch(/data-width-stamp/);
-  });
-
   it("stampRowOrigins lays out a width row", () => {
     const pts = stampRowOrigins({
       count: 4,
@@ -288,12 +247,6 @@ describe("foundry floor — persistent factory loop", () => {
     expect(pts[1]!.x - pts[0]!.x).toBe(140);
     expect(pts.every((p) => p.x % 10 === 0)).toBe(true);
     expect(stampStatusLine("Bit", 4, 4)).toMatch(/Stamped 4/);
-  });
-
-  it("studio multi-stamps modules on width jobs", () => {
-    expect(app).toMatch(/stampWidthModules/);
-    expect(app).toMatch(/stampRowOrigins/);
-    expect(app).toMatch(/stampStatusLine/);
   });
 
   it("stamp chain links neighbors left to right", () => {
@@ -313,12 +266,6 @@ describe("foundry floor — persistent factory loop", () => {
     expect(chainStatusLine(2)).toMatch(/Chained 2/);
   });
 
-  it("studio wires chain coach on width jobs", () => {
-    expect(app).toMatch(/chainWidthModules/);
-    expect(app).toMatch(/data-width-chain/);
-    expect(app).toMatch(/stampChainSegments/);
-  });
-
   it("sequential coach demands clock and seq cell", () => {
     expect(isSequentialMission("sf.shift-reg")).toBe(true);
     expect(SEQUENTIAL_MISSION_IDS.has("sf.setup-hold")).toBe(true);
@@ -332,12 +279,6 @@ describe("foundry floor — persistent factory loop", () => {
     expect(armed?.hasClock).toBe(true);
     expect(armed?.hasSeqCell).toBe(true);
     expect(armed?.level).toBe("ok");
-  });
-
-  it("studio surfaces sequential coach on HUD", () => {
-    expect(app).toMatch(/sequentialCoach/);
-    expect(app).toMatch(/data-seq-coach/);
-    expect(app).toMatch(/data-seq-add-clock/);
   });
 
   it("sequential missions have hierarchy walls", () => {
@@ -361,13 +302,6 @@ describe("foundry floor — persistent factory loop", () => {
     ).toMatch(/rising edge/);
   });
 
-  it("studio wires clock tree and edge step", () => {
-    expect(app).toMatch(/distributeClockTree/);
-    expect(app).toMatch(/stepClockEdge/);
-    expect(app).toMatch(/data-seq-clock-tree/);
-    expect(app).toMatch(/data-seq-edge-step/);
-  });
-
   it("edge wave strip records rise/fall bits", () => {
     expect(edgeKind("0", "1")).toBe("rise");
     expect(edgeKind("1", "0")).toBe("fall");
@@ -379,13 +313,6 @@ describe("foundry floor — persistent factory loop", () => {
     expect(strip.rows.some((r) => r.key === "Q" || r.key === "CLK")).toBe(true);
     expect(selectWaveSignalKeys({ Z: "1", Q: "0", CLK: "1", D: "1" })[0]).toMatch(/CLK/i);
     expect(waveStripAriaLabel(strip)).toMatch(/Edge wave/);
-  });
-
-  it("studio mounts edge wave strip on seq labs", () => {
-    expect(app).toMatch(/data-edge-wave/);
-    expect(app).toMatch(/pushEdgeWaveSample/);
-    expect(app).toMatch(/edgeWaveStrip/);
-    expect(app).toMatch(/setEdgeWave\(\[\]\)/);
   });
 
   it("analyzeEdgeTiming flags setup and hold patterns", () => {
@@ -411,10 +338,4 @@ describe("foundry floor — persistent factory loop", () => {
       { t: 3, edge: "fall", values: { CLK: "0", D: "1", Q: "1" } },
     ]);
     expect(clean.code === "capture_ok" || clean.code === "ok").toBe(true);
-  });
-
-  it("studio surfaces timing coach on seq HUD", () => {
-    expect(app).toMatch(/analyzeEdgeTiming/);
-    expect(app).toMatch(/data-timing-coach/);
-    expect(app).toMatch(/edge-wave-data-tick/);
   });

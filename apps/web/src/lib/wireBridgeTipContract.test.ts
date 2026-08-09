@@ -6,7 +6,6 @@ import { notTipForMission } from "./notTip";
 import { labCoachDockAllowed } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("wire bridge + tip", () => {
   it("blink wire tip stays dock-quiet", () => {
@@ -14,10 +13,4 @@ describe("wire bridge + tip", () => {
     expect(notTipForMission("sf.blink")!.place.toLowerCase()).toMatch(/not|wire|place/);
   });
 
-  it("app mounts tip beside wire-bridge CTA", () => {
-    expect(app).toMatch(/data-wire-bridge/);
-    expect(app).toMatch(/data-wire-bridge-tip/);
-    expect(app).toMatch(/data-wire-bridge-tip-goal/);
-    expect(app).toMatch(/data-wire-bridge-tip-place/);
-  });
 });

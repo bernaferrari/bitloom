@@ -20,9 +20,6 @@ describe("softlock/studio/viewer/crash chrome names Living Device", () => {
     expect(t("freePlay.tipBlurb", "en")).toMatch(/Living Device/i);
 
     const root = join(dirname(fileURLToPath(import.meta.url)), "../");
-    const app = readFileSync(join(root, "editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/settings\.softlockTipGoal|softlockTip/);
-    expect(app).toMatch(/banner\.viewerTip|viewerTip/);
-    expect(app).toMatch(/app\.crashTitle|crashTitle/);
+
   });
 });

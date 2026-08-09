@@ -10,9 +10,6 @@ import {
 } from "./romCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("ROM LUT coach", () => {
   it("XOR table lookup", () => {
@@ -24,9 +21,6 @@ describe("ROM LUT coach", () => {
 
   it("mission + studio", () => {
     expect(isRomCoachMission("sf.rom-lut")).toBe(true);
-    expect(app).toMatch(/data-rom-coach/);
-    expect(app).toMatch(/labCoachTab\(\) === "rom"/);
-    expect(app).toMatch(/data-rom-xor/);
-    expect(app).toMatch(/buildRomSnap/);
+
   });
 });

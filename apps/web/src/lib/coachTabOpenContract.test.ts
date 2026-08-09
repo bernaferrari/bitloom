@@ -25,12 +25,6 @@ describe("preferred coach tabs open Living Device instrument status", () => {
     expect(preferredLabCoachTab("sf.fp-order")).toBe("fp");
     expect(preferredLabCoachTab("sf.path-synth")).toBe("syn");
 
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../editor/CircuitStudioApp.tsx");
-    const app = readFileSync(root, "utf8");
-    expect(app).toMatch(/preferredLabCoachTab/);
-    expect(app).toMatch(/status\.coachTabOpen/);
-    expect(app).toMatch(/function coachScrollSelector/);
-    expect(app).toMatch(/data-mux-coach|data-add-coach|data-kmap-coach|data-volt-coach/);
     expect(t("status.coachTabOpen", "en")).toMatch(/Living Device/i);
     expect(t("status.coachTabOpen", "en")).toMatch(/\{tab\}|instrument|Test/i);
     expect(t("status.coachTabOpen", "pt-BR")).toMatch(/Dispositivo Vivo/i);

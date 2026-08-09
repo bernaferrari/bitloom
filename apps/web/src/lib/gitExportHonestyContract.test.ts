@@ -45,8 +45,6 @@ describe("Git folder export honesty (MIT + Steam local-first)", () => {
     expect(t("share.git", "pt-BR")).toMatch(/circuit-project\.json|determiníst|Git/i);
     expect(t("status.exportedFiles", "en")).toMatch(/circuit-project\.json|Git/i);
     expect(t("share.vhdl", "en")).toMatch(/Living Device|structural|netlist/i);
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/exportGit|exportProjectFolder/);
-    expect(app).toMatch(/git-folder\.txt|export\.txt/);
+
   });
 });

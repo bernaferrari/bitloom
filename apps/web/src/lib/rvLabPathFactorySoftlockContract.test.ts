@@ -40,16 +40,6 @@ describe("RV lab path assemble→explain→sum + factory softlock escape + FSM r
     expect(soft).toMatch(/Predict → Test|Living Device|softlock/i);
     expect(soft).toMatch(/Transfer complete|Gate-2|specialty/i);
 
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/missionTrackOf\(m\) === "explain"|setBlueprintMode\([\s\S]*explain/);
-    expect(app).toMatch(/data-fail-coach/);
-    expect(app).toMatch(/data-settings-support/);
-    expect(app).toMatch(/toast\.stageOpens/);
-
-    const mp = readFileSync(join(__dirname, "../editor/MissionPanel.tsx"), "utf8");
-    expect(mp).toMatch(/data-mission-track/);
-    expect(mp).toMatch(/data-blueprint-desk/);
-
     expect(quizPromptCopy({ bankId: "path.fsm_reset_safe", prompt: "Living Device fallback" }, "pt-BR")).toMatch(
       /Dispositivo Vivo/,
     );

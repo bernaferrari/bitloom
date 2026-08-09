@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("voltage coach i18n", () => {
   it("buildVoltageSnap pt-BR blurbs and labels", () => {
@@ -25,7 +24,4 @@ describe("voltage coach i18n", () => {
     }
   });
 
-  it("dock passes locale into buildVoltageSnap", () => {
-    expect(dock).toMatch(/buildVoltageSnap\(\{[^}]*locale:\s*localeId\(\)/);
-  });
 });

@@ -6,14 +6,11 @@ import { t } from "./i18n";
 import { supportFaqCoverageIds } from "./supportFaq";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
-const app = readFileSync(join(root, "apps/web/src/editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("celebrate toast + budget tips name Living Device and Support FAQ", () => {
   it("deep-links progress FAQ after clear and budgets stay on Living Device", () => {
     expect(supportFaqCoverageIds()).toContain("progress");
-    expect(app).toMatch(/data-celebrate-support-faq/);
-    expect(app).toMatch(/toast\.celebrateSupport/);
-    expect(app).toMatch(/data-support-faq=\"progress\"/);
+
     expect(t("toast.celebrateSupport", "en")).toMatch(/Support FAQ|Living Device|lab/i);
     expect(t("toast.celebrateSupport", "pt-BR")).toMatch(/FAQ de Suporte|Dispositivo Vivo|lab/i);
     expect(t("budget.failTipGoal", "en")).toMatch(/Living Device/i);

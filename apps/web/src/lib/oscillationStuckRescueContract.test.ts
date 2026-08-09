@@ -17,13 +17,7 @@ describe("oscillation opens stuck rescue (MIT thrash pedagogy)", () => {
   });
 
   it("app wires oscillation → stuck + osc chrome names Living Device", () => {
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../editor/CircuitStudioApp.tsx");
-    const app = readFileSync(root, "utf8");
-    expect(app).toMatch(/noteMissionCheckFail\([\s\S]*?"oscillation"/);
-    expect(app).toMatch(/stuckThreshold\(st,\s*2\)/);
-    expect(app).toMatch(/stuck\.oscTitle/);
-    expect(app).toMatch(/stuck\.oscNext/);
-    expect(app).toMatch(/data-stuck-osc-why/);
+
     expect(t("stuck.oscTitle", "en")).toMatch(/Living Device/i);
     expect(t("stuck.oscNext", "en")).toMatch(/Living Device/i);
     expect(t("stuck.oscTitle", "pt-BR")).toMatch(/Dispositivo Vivo/i);

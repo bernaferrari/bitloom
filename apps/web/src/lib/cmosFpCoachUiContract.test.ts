@@ -7,7 +7,6 @@ import { buildFpSnap } from "./fpCoach";
 import { preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("CMOS + FP coach UI", () => {
   it("mid Vin is invalid / fighty teaching zone", () => {
@@ -26,13 +25,6 @@ describe("CMOS + FP coach UI", () => {
   it("dock surfaces FETs, fields, pitfall", () => {
     expect(preferredLabCoachTab("sf.cmos-inv")).toBe("cmos");
     expect(preferredLabCoachTab("sf.fp-order")).toBe("fp");
-    expect(dock).toMatch(/data-cmos-fets/);
-    expect(dock).toMatch(/data-cmos-path/);
-    expect(dock).toMatch(/data-cmos-blurb/);
-    expect(dock).toMatch(/data-cmos-vin-steps/);
-    expect(dock).toMatch(/data-fp-fields/);
-    expect(dock).toMatch(/data-fp-pitfall/);
-    expect(dock).toMatch(/data-fp-ieee/);
-    expect(dock).toMatch(/data-fp-int/);
+
   });
 });

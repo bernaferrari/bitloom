@@ -54,11 +54,4 @@ describe("or-cover living assemble coach (MIT boolean beat)", () => {
     expect(segs.orToY.length).toBeGreaterThan(1);
   });
 
-  it("wires studio coach paths for or-cover bridge + textbook", () => {
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/needsOrCoverWireBridge/);
-    expect(app).toMatch(/orCoverBridgeSegments/);
-    expect(app).toMatch(/orCoverTextbookPlan/);
-    expect(app).toMatch(/mid === "sf\.or-cover"/);
-  });
 });

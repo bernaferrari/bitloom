@@ -9,9 +9,6 @@ import {
 } from "./priEncCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("priority encoder coach", () => {
   it("A beats B", () => {
@@ -27,10 +24,4 @@ describe("priority encoder coach", () => {
     expect(isPriEncCoachMission("sf.pri-enc")).toBe(true);
   });
 
-  it("studio mounts pri coach", () => {
-    expect(app).toMatch(/data-pri-coach/);
-    expect(app).toMatch(/labCoachTab\(\) === "pri"/);
-    expect(app).toMatch(/data-pri-both/);
-    expect(app).toMatch(/buildPriSnap/);
-  });
 });

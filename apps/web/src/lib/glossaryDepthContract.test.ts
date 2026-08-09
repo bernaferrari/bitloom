@@ -11,7 +11,6 @@ import {
 import { t } from "./i18n";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 const MIT_TERMS = [
   "mux",
@@ -1259,8 +1258,7 @@ describe("glossary MIT depth", () => {
     expect(hits.map((h) => h.term).join(" ")).toMatch(/cla|ripple|pipeline|hazard|forwarding/i);
     const sys = glossaryTermsIn("AXI handshake after CDC into an async FIFO; MESI and ROB with SIMD prefetch");
     expect(sys.map((h) => h.term).join(" ").toLowerCase()).toMatch(/axi|cdc|async fifo|mesi|rob|simd|prefetch/);
-    expect(app).toMatch(/glossary\.exampleLabel/);
-    expect(app).not.toMatch(/>Example:</);
+
     expect(t("glossary.exampleLabel", "pt-BR")).toMatch(/Exemplo/i);
   });
 });

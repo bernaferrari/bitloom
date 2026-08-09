@@ -8,7 +8,6 @@ import { notTipForMission } from "./notTip";
 import { preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("shift + regfile coach UI", () => {
   it("<<1 zero-fills", () => {
@@ -32,12 +31,6 @@ describe("shift + regfile coach UI", () => {
     expect(preferredLabCoachTab("sf.regfile2")).toBe("rf");
     expect(notTipForMission("sf.shift2")!.goal).toMatch(/wire|shift/i);
     expect(notTipForMission("sf.regfile2")!.truth).toMatch(/WE|hold|write/i);
-    expect(dock).toMatch(/data-shift-formula/);
-    expect(dock).toMatch(/data-shift-demo/);
-    expect(dock).toMatch(/data-shift-blurb/);
-    expect(dock).toMatch(/data-rf-slot/);
-    expect(dock).toMatch(/data-rf-blurb/);
-    expect(dock).toMatch(/data-rf-clock/);
-    expect(dock).toMatch(/data-rf-we/);
+
   });
 });

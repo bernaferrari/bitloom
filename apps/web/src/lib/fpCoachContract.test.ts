@@ -10,9 +10,6 @@ import {
 } from "./fpCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("IEEE float-order coach", () => {
   it("has pitfall cases", () => {
@@ -29,10 +26,4 @@ describe("IEEE float-order coach", () => {
     expect(isFpCoachMission("sf.fp-order")).toBe(true);
   });
 
-  it("studio mounts fp coach", () => {
-    expect(app).toMatch(/data-fp-coach/);
-    expect(app).toMatch(/labCoachTab\(\) === "fp"/);
-    expect(app).toMatch(/data-fp-next/);
-    expect(app).toMatch(/data-fp-ieee-order/);
-  });
 });

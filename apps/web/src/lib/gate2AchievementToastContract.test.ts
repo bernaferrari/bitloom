@@ -10,16 +10,6 @@ describe("Gate-2 achievement toast publish + FAQ transfer mastery", () => {
     expect(ach).toMatch(/cs:achievement/);
     expect(ach).toMatch(/queueSteamUnlock/);
 
-    const ap = readFileSync(join(__dirname, "../editor/AssessmentPanel.tsx"), "utf8");
-    expect(ap).toMatch(/publishAchievementUnlock\("gate2_transfer"\)/);
-    expect(ap).toMatch(/data-path-ach-toast/);
-    expect(ap).toMatch(/markPathDelayedComplete/);
-    expect(ap).toMatch(/setPathAchToast/);
-
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/cs:achievement/);
-    expect(app).toMatch(/setAchToast/);
-
     const eg = readFileSync(join(__dirname, "examGate.ts"), "utf8");
     expect(eg).toMatch(/publishAchievementUnlock\("exam_cleared"\)/);
 

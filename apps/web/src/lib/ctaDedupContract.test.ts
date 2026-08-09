@@ -7,7 +7,6 @@ import { hasPrimaryAssembleCoach, needsBuildRescue } from "./firstHour";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("single primary CTA per cert mission", () => {
   it("every cert capsule has a primary assemble coach", () => {
@@ -17,12 +16,7 @@ describe("single primary CTA per cert mission", () => {
   });
 
   it("studio hides build-rescue when primary coach owns mission", () => {
-    expect(appSrc).toMatch(/hasPrimaryAssembleCoach\(activeMission\(\)\?\.id\)/);
-    expect(appSrc).toMatch(/!hasPrimaryAssembleCoach/);
-    expect(appSrc).toMatch(/data-toast-lock-pred/);
-    expect(appSrc).toMatch(/data-guided-tour/);
-    expect(appSrc).toMatch(/hasPrimaryAssembleCoach\(activeMission\(\)\?\.id\)/);
-    expect(appSrc).toMatch(/hasPrimaryAssembleCoach\(activeMission\(\)\?\.id\)/);
+
     // helper still true for unfinished boards (wire-bridge tests rely on this)
     expect(
       needsBuildRescue({

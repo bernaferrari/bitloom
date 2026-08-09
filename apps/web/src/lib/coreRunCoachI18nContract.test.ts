@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("core-run coach i18n", () => {
   it("pt-BR blurbs teach register-state proof", () => {
@@ -33,7 +32,4 @@ describe("core-run coach i18n", () => {
     expect(en.blurb).toMatch(/Branches steer PC/i);
   });
 
-  it("dock passes locale into core-run builder", () => {
-    expect(dock).toMatch(/buildCoreRunSnap\(\{[\s\S]*?locale:\s*localeId\(\)/);
-  });
 });

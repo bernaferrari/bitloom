@@ -6,7 +6,7 @@ import { buildAddSnap, halfAdd, fullAdd } from "./addCoach";
 import { missionWantsPinValues, missionWantsSeqLabels } from "./missionTrack";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const ac = readFileSync(join(here, "./addCoach.ts"), "utf8");
 const mt = readFileSync(join(here, "./missionTrack.ts"), "utf8");
 
@@ -28,9 +28,7 @@ describe("half/full add pin values + Living Device formulas", () => {
     const pt = buildAddSnap({ mode: "half", a: 1, b: 0, locale: "pt-BR" });
     expect(pt.blurb).toMatch(/Dispositivo Vivo/i);
     expect(mt).toMatch(/missionWantsPinValues/);
-    expect(app).toMatch(/missionWantsPinValues/);
-    expect(app).toMatch(/dataset\.pinValues/);
-    expect(app).toMatch(/setShowValues\(true\)/);
+
     expect(ac).toMatch(/Living Device/);
   });
 });

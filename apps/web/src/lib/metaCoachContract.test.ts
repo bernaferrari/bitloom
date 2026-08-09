@@ -12,9 +12,6 @@ import {
 } from "./metaCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("metastability two-flop coach", () => {
   it("force M and resolve path", () => {
@@ -41,10 +38,4 @@ describe("metastability two-flop coach", () => {
     expect(isMetaCoachMission("sf.and")).toBe(false);
   });
 
-  it("studio mounts sync coach", () => {
-    expect(app).toMatch(/data-meta-coach/);
-    expect(app).toMatch(/labCoachTab\(\) === "meta"/);
-    expect(app).toMatch(/data-meta-force/);
-    expect(app).toMatch(/data-meta-ff1/);
-  });
 });

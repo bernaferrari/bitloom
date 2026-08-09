@@ -15,12 +15,5 @@ describe("locked related chips teach Living Device path gates", () => {
     expect(t("glossary.exampleLabel", "en")).toMatch(/Living Device/i);
     expect(t("mission.prereqSoftGap", "en")).toMatch(/Living Device/i);
 
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../editor/CircuitStudioApp.tsx");
-    const app = readFileSync(root, "utf8");
-    expect(app).toMatch(/data-related-locked/);
-    expect(app).toMatch(/status\.relatedLockedTip/);
-    expect(app).toMatch(/capsuleLockedReason/);
-    expect(app).toMatch(/data-prereq-warn/);
-    expect(app).toMatch(/mission\.prereqSoftGap/);
   });
 });

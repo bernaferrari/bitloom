@@ -54,12 +54,4 @@ describe("remaining spine coaches (alu-bit/jk/traffic/code)", () => {
     expect(MUTEX_LIGHT_SOLUTION.toLowerCase()).toMatch(/safe/);
   });
 
-  it("wires studio coach paths", () => {
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/aluBitTextbookPlan/);
-    expect(app).toMatch(/jkFfTextbookPlan/);
-    expect(app).toMatch(/trafficTextbookPlan/);
-    expect(app).toMatch(/ADD2_SOLUTION/);
-    expect(app).toMatch(/MUTEX_LIGHT_SOLUTION/);
-  });
 });

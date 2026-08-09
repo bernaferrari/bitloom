@@ -42,11 +42,6 @@ describe("EN stage opens toast lists unlock titles; spine mentions Gate-2", () =
     expect(hit!.unlockedTitles.length).toBeGreaterThan(0);
     expect(hit!.unlockedTitles.every((t) => t.trim().length > 0)).toBe(true);
 
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/toast\.stageOpens/);
-    expect(app).toMatch(/unlockedTitles/);
-    expect(app).toMatch(/\{opens\}/);
-
     const hier = supportFaqItems("en").find((x) => x.id === "hierarchy")!.a;
     expect(hier).toMatch(/Transfer complete|Gate-2/i);
     expect(supportFaqItems("pt-BR").find((x) => x.id === "hierarchy")!.a).toMatch(

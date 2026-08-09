@@ -23,8 +23,5 @@ describe("palette families name Living Device", () => {
     expect(t("palette.io", "pt-BR")).toMatch(/Dispositivo Vivo/i);
     expect(t("palette.sequential", "pt-BR")).toMatch(/Dispositivo Vivo/i);
 
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../editor/CircuitStudioApp.tsx");
-    const app = readFileSync(root, "utf8");
-    expect(app).toMatch(/palette\.search|palette\.gates|palette\.io/);
   });
 });

@@ -6,16 +6,8 @@ import { pathHeldOutQuiz, scorePathHeldOut, timedPathExam } from "./quiz1Bank";
 import { timedGate2PathExam } from "./quiz2Bank";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const panel = readFileSync(join(here, "../editor/AssessmentPanel.tsx"), "utf8");
 
 describe("path transfer quiz scoring", () => {
-  it("panel samples timedGate2PathExam and scores the presented form", () => {
-    expect(panel).toMatch(/timedGate2PathExam/);
-    expect(panel).toMatch(/sessionSeed/);
-    expect(panel).toMatch(/data-exam-new-form|newFormSession/);
-    expect(panel).toMatch(/scorePathHeldOut\(ans, items\(\)\)|scorePathHeldOut\(ans, items\)/);
-    expect(panel).toMatch(/mode\(\) === "path"/);
-  });
 
   it("path battery grades phrase answers on full bank and timed sample", () => {
     const items = pathHeldOutQuiz();

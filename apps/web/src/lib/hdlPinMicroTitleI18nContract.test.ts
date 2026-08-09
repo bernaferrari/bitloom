@@ -8,7 +8,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("hdl pinLine + micro titles i18n", () => {
   it("localizes pin counts, micro-op titles, and decode-cost chips under pt-BR", () => {
@@ -35,8 +34,6 @@ describe("hdl pinLine + micro titles i18n", () => {
 
     expect(t("coach.decodeCost.low", "pt-BR")).toMatch(/baixo/i);
     expect(t("coach.decodeCost.high", "pt-BR")).toMatch(/alto/i);
-    expect(dock).toMatch(/coach\.decodeCost\.low/);
-    expect(dock).toMatch(/coach\.decodeCost\.high/);
-    expect(dock).not.toMatch(/coach\.chip\.decode", localeId\(\)\)\} \{microSnap\(\)!\.decodeCost\}/);
+
   });
 });

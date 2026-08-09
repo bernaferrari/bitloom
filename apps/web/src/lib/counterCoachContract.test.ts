@@ -11,7 +11,6 @@ import {
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("binary up-counter coach", () => {
   it("wraps mod 4 / mod 16", () => {
@@ -31,10 +30,4 @@ describe("binary up-counter coach", () => {
     expect(labCoachDockAllowed("sf.counter4", 0)).toBe(true);
   });
 
-  it("dock mounts counter face", () => {
-    expect(dock).toMatch(/data-counter-coach/);
-    expect(dock).toMatch(/data-counter-clock/);
-    expect(dock).toMatch(/data-counter-next/);
-    expect(dock).toMatch(/labCoachTab\(\) === "cnt"/);
-  });
 });

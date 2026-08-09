@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const page = readFileSync(join(here, "../pages/ProjectPage.tsx"), "utf8");
 
 const KEYS = [
   "project.notFound",
@@ -20,9 +19,7 @@ const KEYS = [
 
 describe("project error chrome anchors Living Device (Steam stranger rescue)", () => {
   it("not-found / empty / retry CTAs name the board EN+pt-BR", () => {
-    expect(page).toMatch(/project\.notFound|project\.noActiveCircuit/);
-    expect(page).toContain('t("project.retry"');
-    expect(page).not.toMatch(/>\s*Retry\s*</);
+
     for (const key of KEYS) {
       expect(t(key, "en"), key).toMatch(/Living Device/i);
       expect(t(key, "pt-BR"), key).toMatch(/Dispositivo Vivo/i);

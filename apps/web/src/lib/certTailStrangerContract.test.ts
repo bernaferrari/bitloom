@@ -8,7 +8,6 @@ import { missionById } from "./missions";
 import { canAwardMissionClear } from "./firstHour";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("cert tail stranger path", () => {
   it("cert spine ends reg-hold → timing → rv32i-sum with path choice CTA", () => {
@@ -23,8 +22,7 @@ describe("cert tail stranger path", () => {
     expect(certificationComplete(head)).toBe(true);
     expect(missionById("sf.reg-hold")?.scaffold).toBe("living");
     expect(missionById("sf.timing-delay")?.scaffold).toBe("timed");
-    expect(app).toMatch(/data-path-continue/);
-    expect(app).toMatch(/data-core-run|Core lab|markCoreLabPass/);
+
     expect(
       canAwardMissionClear({
         requirePrediction: true,

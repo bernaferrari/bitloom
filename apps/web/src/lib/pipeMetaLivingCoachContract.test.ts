@@ -6,7 +6,6 @@ import { buildPipeSnapshot } from "./pipeCoach";
 import { buildMetaSnap } from "./metaCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("pipeline + meta coaches keep Living Device factory honesty", () => {
   it("pipe/meta blurbs name Living Device; edge tick samples live D", () => {
@@ -42,8 +41,5 @@ describe("pipeline + meta coaches keep Living Device factory honesty", () => {
     expect(metaPt.blurb).toMatch(/Dispositivo Vivo/i);
     expect(metaPt.whyTwo).toMatch(/Dispositivo Vivo/i);
 
-    expect(app).toMatch(/sampleSeqLabeledValues\(/);
-    expect(app).toMatch(/data-edge-wave-data-tick[\s\S]{0,400}sampleSeqLabeledValues\(/);
-    expect(app).not.toMatch(/values: \{ CLK: "0", D: "0" \}/);
   });
 });

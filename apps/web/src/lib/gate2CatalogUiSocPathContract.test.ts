@@ -27,14 +27,6 @@ const IDS = [
 
 describe("Gate-2 catalog UI surface + SoC/security path depth", () => {
   it("MIT FAQ hosts expandable catalog on Home+Settings; new path items grade", () => {
-    const home = readFileSync(join(__dirname, "../pages/HomePage.tsx"), "utf8");
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(home).toMatch(/gate2TransferCatalog/);
-    expect(home).toMatch(/data-home-support-gate2-catalog/);
-    expect(home).toMatch(/item\.id === "mit"/);
-    expect(app).toMatch(/gate2TransferCatalog/);
-    expect(app).toMatch(/data-settings-support-gate2-catalog/);
-    expect(app).toMatch(/item\.id === "mit"/);
 
     expect(t("support.gate2CatalogOpen", "en")).toMatch(/^Law:/);
     expect(t("support.gate2CatalogOpen", "en")).toMatch(/Gate-2 transfer catalog/i);

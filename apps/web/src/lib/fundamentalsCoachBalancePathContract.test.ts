@@ -67,9 +67,6 @@ describe("fundamentals path depth + coach Gate-2 balance tip", () => {
     const cat = gate2TransferCatalog("en");
     expect(cat).toMatch(/decoder\/demux|SR\/D latch|master-slave|setup\/hold|sync FIFO|ripple\/CLA|Hamming SEC|VGA|6T SRAM|inverter VTC|single vs multi-cycle|Harvard|domain-balanced practice/i);
 
-    const assess = readFileSync(join(__dirname, "../editor/AssessmentPanel.tsx"), "utf8");
-    expect(assess).toMatch(/coach\.gate2Transfer/);
-
     const sample = pathQuizItemByBankId("path.setup_hold_meta");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

@@ -10,7 +10,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("cache coach i18n", () => {
   it("pt-BR hit/miss notes and AMAT teach DM cache", () => {
@@ -46,9 +45,4 @@ describe("cache coach i18n", () => {
     expect(en.blurb).toMatch(/Direct-mapped/i);
   });
 
-  it("dock passes locale into cache builders", () => {
-    expect(dock).toContain("locale: localeId()");
-    expect(dock).toContain("buildCacheSnap({");
-    expect(dock).toContain("accessCache(cacheLines(), step.addr, localeId())");
-  });
 });

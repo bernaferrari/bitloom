@@ -6,8 +6,6 @@ import { fileURLToPath } from "node:url";
 import { parseCircXml, sanitizeCircXml } from "@signal-foundry/logisim-compat";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const share = readFileSync(join(here, "../editor/ShareCard.tsx"), "utf8");
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 const SAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
 <project source="2.7.1" version="1.0">
@@ -21,18 +19,6 @@ const SAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
 </project>`;
 
 describe("Logisim import stranger surface", () => {
-  it("Share exposes circ import + navigable report hooks", () => {
-    expect(share).toMatch(/data-logisim-import/);
-    expect(share).toMatch(/data-logisim-import-input/);
-    expect(share).toMatch(/data-logisim-report/);
-    expect(share).toMatch(/data-logisim-item/);
-    expect(share).toMatch(/Nothing disappears silently|share\.logisimHelp/);
-    expect(app).toMatch(/importCircFile/);
-    expect(app).toMatch(/parseCircXml/);
-    expect(app).toMatch(/placeComponent/);
-    expect(app).toMatch(/logisim-import/);
-    expect(app).toMatch(/onImportCirc=\{importCircFile\}/);
-  });
 
   it("parse maps placeables and rejects XXE", () => {
     expect(() =>

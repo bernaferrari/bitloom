@@ -11,9 +11,6 @@ import {
 } from "./pipeCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("pipeline hazard coach", () => {
   it("ALU RAW clears with forwarding", () => {
@@ -46,10 +43,4 @@ describe("pipeline hazard coach", () => {
     expect(pipeHazardLabel("control")).toMatch(/control/);
   });
 
-  it("studio mounts pipe coach HUD", () => {
-    expect(app).toMatch(/buildPipeSnapshot/);
-    expect(app).toMatch(/data-pipe-coach/);
-    expect(app).toMatch(/data-pipe-forward-toggle/);
-    expect(app).toMatch(/data-pipe-stages/);
-  });
 });

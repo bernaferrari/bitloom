@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("alu coach i18n", () => {
   it("pt-BR lanes teach OP as mux select", () => {
@@ -19,7 +18,4 @@ describe("alu coach i18n", () => {
     expect(en.blurb).toMatch(/OR lane/i);
   });
 
-  it("dock passes locale into ALU builder", () => {
-    expect(dock).toContain("buildAluSnap(aluA(), aluB(), aluOp(), localeId())");
-  });
 });

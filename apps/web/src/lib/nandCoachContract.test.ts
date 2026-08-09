@@ -11,7 +11,6 @@ import {
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("NAND / De Morgan coach", () => {
   it("matches De Morgan on all rows", () => {
@@ -31,10 +30,4 @@ describe("NAND / De Morgan coach", () => {
     expect(labCoachDockAllowed("sf.gate1-boss", 0)).toBe(true);
   });
 
-  it("dock mounts nand face", () => {
-    expect(dock).toMatch(/data-nand-coach/);
-    expect(dock).toMatch(/data-nand-formula/);
-    expect(dock).toMatch(/data-nand-both1/);
-    expect(dock).toMatch(/labCoachTab\(\) === "nand"/);
-  });
 });

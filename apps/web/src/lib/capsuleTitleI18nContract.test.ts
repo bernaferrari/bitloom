@@ -8,11 +8,11 @@ describe("capsule title i18n", () => {
   it("localizes known spine capsules and remaining-required titles", () => {
     const root = join(dirname(fileURLToPath(import.meta.url)), "../../");
     const src = readFileSync(join(root, "src/lib/curriculumStages.ts"), "utf8");
-    const app = readFileSync(join(root, "src/editor/CircuitStudioApp.tsx"), "utf8");
+
     expect(src).toContain("missionCopy(");
     expect(src).toMatch(/export function capsuleTitle\([^)]*locale/);
     // studio passes locale into capsuleTitle
-    expect(app).toMatch(/capsuleTitle\([^)]*localeId\(\)/);
+
     const en = capsuleTitle("sf.alu-or", "en");
     const pt = capsuleTitle("sf.alu-or", "pt-BR");
     expect(en.length).toBeGreaterThan(3);

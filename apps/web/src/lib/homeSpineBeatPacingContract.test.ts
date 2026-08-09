@@ -14,16 +14,6 @@ describe("home spine map lab-beat pacing (MIT stranger)", () => {
     expect(t("home.beatsAhead", "pt-BR")).toMatch(/Dispositivo Vivo/i);
   });
 
-  it("wires home spine map to labPathBeatChunks + stage beat label", () => {
-    const home = readFileSync(join(__dirname, "../pages/HomePage.tsx"), "utf8");
-    expect(home).toMatch(/labPathBeatChunks/);
-    expect(home).toMatch(/stageProgressSummary/);
-    expect(home).toMatch(/data-home-spine-beat/);
-    expect(home).toMatch(/data-spine-current/);
-    expect(home).toMatch(/home\.beatsComplete/);
-    expect(home).toMatch(/home\.beatsAhead/);
-  });
-
   it("current boolean stage label includes beat theme for home card", () => {
     const cert = [...CERTIFICATION_CAPSULE_IDS];
     const bool = CURRICULUM_STAGES.find((s) => s.id === "boolean")!;

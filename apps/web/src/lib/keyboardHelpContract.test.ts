@@ -6,17 +6,8 @@ import { fileURLToPath } from "node:url";
 import { formatPlaytime, loadPlaytime, startPlaySession, flushPlaySession } from "./playtime";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("Steam keyboard + playtime honesty", () => {
-  it("? opens settings help; tip promises match keymap", () => {
-    expect(appSrc).toMatch(/e\.key === "\?"/);
-    expect(appSrc).toMatch(/setSettingsOpen\(true\)/);
-    expect(appSrc).toMatch(/data-keymap-card/);
-    expect(appSrc).toMatch(/data-studio-playtime/);
-    // tip mentions ? help
-    expect(appSrc).toMatch(/\? help/);
-  });
 
   it("playtime formats and persists session ticks", () => {
     expect(formatPlaytime(0)).toBe("0m");

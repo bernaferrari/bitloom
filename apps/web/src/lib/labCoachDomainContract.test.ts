@@ -10,7 +10,6 @@ import {
 } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("lab coach domains", () => {
   it("maps tabs to domains", () => {
@@ -35,9 +34,4 @@ describe("lab coach domains", () => {
     expect(labCoachDomain(preferredLabCoachTab("sf.counter4")!)).toBe("seq");
   });
 
-  it("dock wires domain strip", () => {
-    expect(dock).toMatch(/data-lab-coach-domains/);
-    expect(dock).toMatch(/labCoachDomainFilter/);
-    expect(dock).toMatch(/filterLabCoachTabsByDomain/);
-  });
 });

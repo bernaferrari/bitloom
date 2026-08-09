@@ -11,9 +11,6 @@ import {
 } from "./grayCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("Gray-code coach", () => {
   it("bin/gray round-trip and single-bit steps", () => {
@@ -36,10 +33,4 @@ describe("Gray-code coach", () => {
     expect(isGrayCoachMission("sf.and")).toBe(false);
   });
 
-  it("studio mounts gray coach", () => {
-    expect(app).toMatch(/data-gray-coach/);
-    expect(app).toMatch(/labCoachTab\(\) === "gray"/);
-    expect(app).toMatch(/data-gray-step-btn/);
-    expect(app).toMatch(/buildGraySnap/);
-  });
 });

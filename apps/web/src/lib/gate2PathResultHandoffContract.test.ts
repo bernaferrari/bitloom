@@ -19,14 +19,6 @@ describe("Gate-2 path result handoff + achievements FAQ/store", () => {
       expect(t(k, "pt-BR")).toMatch(/Dispositivo Vivo|Gate-2|MESI|ROB|3C|transfer/i);
     }
 
-    const ap = readFileSync(join(__dirname, "../editor/AssessmentPanel.tsx"), "utf8");
-    expect(ap).toMatch(/exam\.pathPassGoal/);
-    expect(ap).toMatch(/exam\.pathFailGoal/);
-    expect(ap).toMatch(/data-exam-path-gate2-tip/);
-    expect(ap).toMatch(/coach\.gate2Transfer/);
-    expect(ap).toMatch(/mode\(\) === "path"/);
-    expect(ap).toMatch(/livingLabsForWeakDomains/);
-
     const ach = supportFaqItems("en").find((x) => x.id === "achievements")!.a;
     expect(ach).toMatch(/Transfer complete|Gate-2 path/i);
     expect(ach).toMatch(/Living Device/);

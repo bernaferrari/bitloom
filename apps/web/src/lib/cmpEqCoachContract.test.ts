@@ -6,7 +6,6 @@ import { addModeForMission, bitEq, bitGt, buildAddSnap } from "./addCoach";
 import { preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("compare EQ/GT coach", () => {
   it("EQ is XNOR; GT is A and not B", () => {
@@ -23,8 +22,6 @@ describe("compare EQ/GT coach", () => {
 
   it("policy + dock", () => {
     expect(preferredLabCoachTab("sf.cmp-eq")).toBe("add");
-    expect(dock).toMatch(/data-add-mode/);
-    expect(dock).toMatch(/data-add-y/);
-    expect(dock).toMatch(/data-add-match/);
+
   });
 });

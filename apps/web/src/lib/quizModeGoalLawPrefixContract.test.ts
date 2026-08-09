@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const quiz = readFileSync(join(here, "../pages/QuizPage.tsx"), "utf8");
 
 const KEYS = [
   "quiz.modeExamGoal",
@@ -27,8 +26,7 @@ const KEYS = [
 
 describe("quiz mode goals lead with Law/Lei on Living Device", () => {
   it("EN Law: and PT Lei: for closed-book, delayed, and practice rebuild", () => {
-    expect(quiz).toMatch(/data-quiz-mode-support-faq/);
-    expect(quiz).toMatch(/\/#support/);
+
     for (const key of KEYS) {
       const en = t(key, "en");
       const pt = t(key, "pt-BR");

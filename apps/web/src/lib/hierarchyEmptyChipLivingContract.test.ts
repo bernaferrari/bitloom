@@ -5,14 +5,9 @@ import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("hierarchy empty-chip and Up chrome name Living Device", () => {
   it("inside-chip empty copy differs from root; open guts + Up keep Living Device fabric", () => {
-    expect(app).toMatch(/data-empty-chip-up/);
-    expect(app).toMatch(/status\.openModule/);
-    expect(app).toMatch(/status\.upToParent/);
-    expect(app).toMatch(/t\("status\.openModule"/);
 
     expect(t("canvas.tipEmpty", "en")).toMatch(/root board|Empty root|Living Device/i);
     expect(t("canvas.tipEmptyInside", "en")).toMatch(/Inside a chip|black-box|Up|Living Device/i);

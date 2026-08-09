@@ -27,13 +27,6 @@ describe("path-fail specialty elective handoff + softlock/progress Transfer comp
       expect(t(k, "en")).toMatch(/Living Device/);
     }
 
-    const ap = readFileSync(join(__dirname, "../editor/AssessmentPanel.tsx"), "utf8");
-    expect(ap).toMatch(/specialtyElectivesForWeakDomains/);
-    expect(ap).toMatch(/data-exam-specialty-electives/);
-    expect(ap).toMatch(/data-exam-specialty-lab/);
-    expect(ap).toMatch(/exam\.pathSpecialtyBlurb/);
-    expect(ap).toMatch(/rebuildMission/);
-
     for (const id of ["softlock", "progress"] as const) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
       const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;

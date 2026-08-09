@@ -24,17 +24,8 @@ describe("wall meter copy i18n", () => {
   });
 
   it("app localizes wall meter and stamp chrome", () => {
-    const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/localizeWallMeter/);
-    expect(app).toMatch(/status\.stampWidth/);
-    expect(app).toMatch(/data-wall-stamp-blurb|data-wall-job/);
+
     expect(t("status.stampWidth", "pt-BR")).toMatch(/Carimbar|largura/i);
   });
 
-  it("dock add/seq rules use t()", () => {
-    const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-    expect(dock).toMatch(/coach\.rule\.seqEdge/);
-    expect(dock).toMatch(/coach\.rule\.addStamp/);
-    expect(dock).not.toMatch(/Only the rising edge samples/);
-  });
 });

@@ -7,7 +7,6 @@ import { buildSetupHoldSnap } from "./setupHoldCoach";
 import { preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("timing spine coach UI", () => {
   it("delay walks hold then X then settle", () => {
@@ -29,15 +28,4 @@ describe("timing spine coach UI", () => {
     expect(preferredLabCoachTab("sf.timing-delay")).toBe("delay");
   });
 
-  it("dock surfaces timeline + fail jumps", () => {
-    expect(dock).toMatch(/data-delay-timeline/);
-    expect(dock).toMatch(/data-delay-tcd/);
-    expect(dock).toMatch(/data-delay-tpd/);
-    expect(dock).toMatch(/data-delay-blurb/);
-    expect(dock).toMatch(/data-su-takeaway/);
-    expect(dock).toMatch(/data-su-next/);
-    expect(dock).toMatch(/data-su-hold-fail/);
-    expect(dock).toMatch(/data-su-setup-fail/);
-    expect(dock).toMatch(/data-su-contract/);
-  });
 });

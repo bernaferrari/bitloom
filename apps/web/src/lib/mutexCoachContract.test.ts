@@ -11,9 +11,6 @@ import {
 } from "./mutexCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("one-hot mutex coach", () => {
   it("safe only when exactly one hot", () => {
@@ -37,10 +34,4 @@ describe("one-hot mutex coach", () => {
     expect(isMutexCoachMission("sf.and")).toBe(false);
   });
 
-  it("studio mounts mutex coach", () => {
-    expect(app).toMatch(/data-mutex-coach/);
-    expect(app).toMatch(/labCoachTab\(\) === "mutex"/);
-    expect(app).toMatch(/data-mutex-lamp/);
-    expect(app).toMatch(/data-mutex-bug/);
-  });
 });

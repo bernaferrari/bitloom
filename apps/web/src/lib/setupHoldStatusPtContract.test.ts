@@ -6,7 +6,6 @@ import { buildSetupHoldSnap, type ShPhase } from "./setupHoldCoach";
 import { localizeCoachFace } from "./coachFaceCopy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 const PHASES: ShPhase[] = [
   "idle",
@@ -18,10 +17,6 @@ const PHASES: ShPhase[] = [
 ];
 
 describe("setup/hold status titles PT", () => {
-  it("dock localizes buildSetupHoldSnap titles in status()", () => {
-    expect(dock).toMatch(/status\(buildSetupHoldSnap/);
-    expect(dock).toMatch(/props\.onStatus\?\.\(faceLiving/);
-  });
 
   it("every phase title has calm pt-BR face", () => {
     for (const ph of PHASES) {

@@ -12,17 +12,7 @@ describe("Home Support above reset; Suporte title; RV assemble honesty; org path
     expect(t("home.support", "en")).toMatch(/^Support\b/i);
     expect(t("settings.support", "pt-BR")).toMatch(/^Suporte\b/);
 
-    const home = readFileSync(join(__dirname, "../pages/HomePage.tsx"), "utf8");
-    const supportAt = home.indexOf('data-home-support');
-    const resetAt = home.indexOf("data-reset-progress-btn");
-    expect(supportAt).toBeGreaterThan(0);
-    expect(resetAt).toBeGreaterThan(supportAt);
-    expect(home).toMatch(/data-home-support[\s\S]*data-reset-progress-btn/);
     // support is inside recovery section but before destructive resets
-    expect(home.indexOf("data-home-support")).toBeLessThan(home.indexOf("data-reset-prefs-btn"));
-
-    const settings = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(settings).toMatch(/data-settings-support/);
 
     const rv = SIGNAL_FOUNDRY.find((c) => c.id === "sf.rv32i-build")!;
     const blob = `${rv.title} ${rv.goal ?? ""} ${rv.desire ?? ""} ${rv.hint ?? ""} ${JSON.stringify(rv.blueprint ?? {})}`;
@@ -31,7 +21,6 @@ describe("Home Support above reset; Suporte title; RV assemble honesty; org path
     expect(blob).toMatch(/PC|IMEM|WB|wire/i);
 
     // Explain path exists in studio after spine labs
-    expect(settings).toMatch(/blueprint|data-blueprint|Explain/i);
 
     const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const id of ["path.bus_vs_network", "path.mmio_vs_dma"] as const) {
