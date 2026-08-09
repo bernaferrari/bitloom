@@ -18,6 +18,20 @@ export type AddWireOptions = Readonly<{
   label?: string;
   layerId?: string;
 }>;
+export type ComponentFields = Readonly<{
+  typeId?: string;
+  x?: number;
+  y?: number;
+  rotation?: 0 | 90 | 180 | 270;
+  label?: string;
+  variant?: string;
+  locked?: boolean;
+  layerId?: string;
+  groupId?: string;
+  refCircuitId?: string;
+  zIndex?: number;
+  code?: string;
+}>;
 
 export type PlaceComponentCommand = Readonly<{
   type: "component.place";
@@ -32,12 +46,19 @@ export type MoveComponentCommand = Readonly<{
   origin?: string;
 }>;
 export type DeleteComponentCommand = Readonly<{ type: "component.delete"; id: ComponentId; origin?: string }>;
+export type UpdateComponentCommand = Readonly<{
+  type: "component.update";
+  id: ComponentId;
+  fields: ComponentFields;
+  origin?: string;
+}>;
 export type AddWireCommand = Readonly<{ type: "wire.add"; points: readonly EditorPoint[]; options?: AddWireOptions }>;
 export type DeleteWireCommand = Readonly<{ type: "wire.delete"; id: WireId; origin?: string }>;
 export type AtomicEditorCommand =
   | PlaceComponentCommand
   | MoveComponentCommand
   | DeleteComponentCommand
+  | UpdateComponentCommand
   | AddWireCommand
   | DeleteWireCommand;
 export type BatchEditorCommand = Readonly<{
@@ -51,6 +72,7 @@ export type EditorCommandPorts = Readonly<{
   placeComponent: (typeId: string, position: EditorPoint, options?: PlaceComponentOptions) => ComponentId;
   moveComponent: (id: ComponentId, position: EditorPoint, origin?: string) => void;
   deleteComponent: (id: ComponentId, origin?: string) => void;
+  updateComponent: (id: ComponentId, fields: ComponentFields, origin?: string) => void;
   addWire: (points: readonly EditorPoint[], options?: AddWireOptions) => WireId;
   deleteWire: (id: WireId, origin?: string) => void;
   transact: (origin: string, run: () => void) => void;
@@ -76,6 +98,9 @@ export function dispatchEditorCommand(
     case "component.delete":
       ports.deleteComponent(command.id, command.origin);
       return;
+    case "component.update":
+      ports.updateComponent(command.id, command.fields, command.origin);
+      return;
     case "wire.add":
       return ports.addWire(command.points, command.options);
     case "wire.delete":
@@ -100,6 +125,8 @@ function dispatchAtomicEditorCommand(
       return ports.moveComponent(command.id, command.position, command.origin);
     case "component.delete":
       return ports.deleteComponent(command.id, command.origin);
+    case "component.update":
+      return ports.updateComponent(command.id, command.fields, command.origin);
     case "wire.add":
       return ports.addWire(command.points, command.options);
     case "wire.delete":

@@ -638,6 +638,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
       placeComponent: (typeId, position, options) => placeComponent(binding!, typeId, position, options),
       moveComponent: (id, position, origin) => moveComponent(binding!, id, position, origin),
       deleteComponent: (id, origin) => deleteComponent(binding!, id, origin),
+      updateComponent: (id, fields, origin) => setComponentFields(binding!, id, fields, origin),
       addWire: (points, options) => addWire(binding!, points, options),
       deleteWire: (id, origin) => deleteWire(binding!, id, origin),
       transact: (origin, run) => binding!.doc.transact(run, origin),
@@ -4357,6 +4358,7 @@ function snapSelectionToGrid() {
       maxX = Math.max(maxX, c.x + w);
       maxY = Math.max(maxY, c.y + h);
     }
+    const commands: AtomicEditorCommand[] = [];
     for (const c of comps) {
       const { w, h } = componentSize(c);
       let x = c.x;
@@ -4380,11 +4382,16 @@ function snapSelectionToGrid() {
         else if (rot === 90) rot = 90;
         else if (rot === 270) rot = 270;
       }
-      moveComponent(b, c.id as ComponentId, { x, y });
+      commands.push({ type: "component.move", id: c.id as ComponentId, position: { x, y } });
       if (rot !== (c.rotation ?? 0)) {
-        setComponentFields(b, c.id as ComponentId, { rotation: rot as 0 | 90 | 180 | 270 });
+        commands.push({
+          type: "component.update",
+          id: c.id as ComponentId,
+          fields: { rotation: rot as 0 | 90 | 180 | 270 },
+        });
       }
     }
+    dispatchDocumentCommand({ type: "batch", commands });
     refresh();
     setStatus(t("status.flipped", localeId()).replace("{n}", String(comps.length)).replace("{axis}", axis));
   }
@@ -4406,6 +4413,7 @@ function snapSelectionToGrid() {
     }
     // rotate positions about selection center (Figma-like)
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const commands: AtomicEditorCommand[] = [];
     for (const c of comps) {
       const def = getComponentDef(c.typeId);
       const w = def?.width ?? 40;
@@ -4431,9 +4439,16 @@ function snapSelectionToGrid() {
       const y = Math.round((cy + ny - h / 2) / GRID) * GRID;
       const cur = (c.rotation ?? 0) as number;
       const next = (((cur + delta) % 360) + 360) % 360;
-      moveComponent(b, c.id as ComponentId, { x, y });
-      setComponentFields(b, c.id as ComponentId, { rotation: next as 0 | 90 | 180 | 270 });
+      commands.push(
+        { type: "component.move", id: c.id as ComponentId, position: { x, y } },
+        {
+          type: "component.update",
+          id: c.id as ComponentId,
+          fields: { rotation: next as 0 | 90 | 180 | 270 },
+        },
+      );
     }
+    dispatchDocumentCommand({ type: "batch", commands });
     refresh();
     setStatus(t("status.rotated", localeId()).replace("{n}", String(comps.length)).replace("{deg}", delta > 0 ? "+90" : "-90"));
   }
@@ -4473,9 +4488,14 @@ function groupSelection() {
       return;
     }
     const gid = `g_${Date.now().toString(36)}`;
-    for (const id of ids) {
-      setComponentFields(binding, id as ComponentId, { groupId: gid });
-    }
+    dispatchDocumentCommand({
+      type: "batch",
+      commands: ids.map((id) => ({
+        type: "component.update" as const,
+        id: id as ComponentId,
+        fields: { groupId: gid },
+      })),
+    });
     setSelectedGroupId(gid);
     refresh();
     setStatus(t("status.grouped", localeId()));
@@ -4487,14 +4507,16 @@ function groupSelection() {
     const ids = new Set(selectedIds());
     const comps = components();
     let n = 0;
+    const commands: AtomicEditorCommand[] = [];
     for (const c of comps) {
       if (!c.groupId) continue;
       if (gid && c.groupId === gid || ids.has(c.id)) {
         if (c.locked) continue;
-        setComponentFields(binding, c.id as ComponentId, { groupId: "" });
+        commands.push({ type: "component.update", id: c.id as ComponentId, fields: { groupId: "" } });
         n++;
       }
     }
+    if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
     setSelectedGroupId(null);
     refresh();
     setStatus(n ? t("status.ungroupedN", localeId()).replace("{n}", String(n)) : t("status.nothingSelect", localeId()));
@@ -4524,9 +4546,14 @@ function toggleLockSelection() {
     const b = binding;
     const comps = components();
     const locking = ids.some((id) => !comps.find((c) => c.id === id)?.locked);
-    for (const id of ids) {
-      setComponentFields(b, id as ComponentId, { locked: locking });
-    }
+    dispatchDocumentCommand({
+      type: "batch",
+      commands: ids.map((id) => ({
+        type: "component.update" as const,
+        id: id as ComponentId,
+        fields: { locked: locking },
+      })),
+    });
     refresh();
     setStatus(locking ? t("status.lockedN", localeId()).replace("{n}", String(ids.length)) : t("status.unlockedN", localeId()).replace("{n}", String(ids.length)));
   }
@@ -4588,15 +4615,17 @@ function selectAllComponents() {
       return;
     }
     let n = 0;
+    const commands: AtomicEditorCommand[] = [];
     for (const id of selectedIds()) {
       const c = components().find((x) => x.id === id);
       if (!c || c.locked) continue;
       const fields: { label?: string; variant?: string } = {};
       if (style.label !== undefined) fields.label = style.label;
       if (style.variant !== undefined) fields.variant = style.variant;
-      setComponentFields(binding, id as ComponentId, fields);
+      commands.push({ type: "component.update", id: id as ComponentId, fields });
       n++;
     }
+    if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
     refresh();
     setStatus(n ? t("status.styleAppliedN", localeId()).replace("{n}", String(n)) : t("status.nothingUpdated", localeId()));
   }
@@ -4617,15 +4646,19 @@ function replaceSelectionType() {
       return;
     }
     let n = 0;
+    const commands: AtomicEditorCommand[] = [];
     for (const id of ids) {
       const c = components().find((x) => x.id === id);
       if (!c || c.locked) continue;
       if (c.typeId === typeId) continue;
-      setComponentFields(b, id as ComponentId, {
-        typeId,
-        variant: "default"});
+      commands.push({
+        type: "component.update",
+        id: id as ComponentId,
+        fields: { typeId, variant: "default" },
+      });
       n++;
     }
+    if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
     setStatus(n ? t("status.replacedN", localeId()).replace("{n}", String(n)).replace("{name}", def.name) : t("status.nothingReplaced", localeId()));
     refresh();
   }
@@ -18578,7 +18611,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                           aria-label={t("props.componentLabel", localeId())}
                           onInput={(ev) => {
                             if (!binding) return;
-                            setComponentFields(binding, c().id as ComponentId, { label: ev.currentTarget.value });
+                            dispatchDocumentCommand({
+                              type: "component.update",
+                              id: c().id as ComponentId,
+                              fields: { label: ev.currentTarget.value },
+                            });
                             refresh();
                           }}
                         />
@@ -18592,7 +18629,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                             aria-label={t("props.variant", localeId())}
                             onChange={(ev) => {
                               if (!binding) return;
-                              setComponentFields(binding, c().id as ComponentId, { variant: ev.currentTarget.value });
+                              dispatchDocumentCommand({
+                                type: "component.update",
+                                id: c().id as ComponentId,
+                                fields: { variant: ev.currentTarget.value },
+                              });
                               refresh();
                             }}
                           >
@@ -18649,7 +18690,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                               if (!binding) return;
                               const x = Number(ev.currentTarget.value);
                               if (!Number.isFinite(x)) return;
-                              moveComponent(binding, c().id as ComponentId, { x, y: c().y });
+                              dispatchDocumentCommand({
+                                type: "component.move",
+                                id: c().id as ComponentId,
+                                position: { x, y: c().y },
+                              });
                               refresh();
                             }}
                           />
@@ -18665,7 +18710,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                               if (!binding) return;
                               const y = Number(ev.currentTarget.value);
                               if (!Number.isFinite(y)) return;
-                              moveComponent(binding, c().id as ComponentId, { x: c().x, y });
+                              dispatchDocumentCommand({
+                                type: "component.move",
+                                id: c().id as ComponentId,
+                                position: { x: c().x, y },
+                              });
                               refresh();
                             }}
                           />
@@ -18701,7 +18750,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                           onClick={() => {
                             if (!binding) return;
                             const locked = !c().locked;
-                            setComponentFields(binding, c().id as ComponentId, { locked });
+                            dispatchDocumentCommand({
+                              type: "component.update",
+                              id: c().id as ComponentId,
+                              fields: { locked },
+                            });
                             refresh();
                             setStatus(locked ? t("status.locked", localeId()) : t("status.unlocked", localeId()));
                           }}
@@ -18732,9 +18785,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                               if (!binding) return;
                               const code = ev.currentTarget.value;
                               const model = parseCodeBlock(code);
-                              setComponentFields(binding, c().id as ComponentId, {
-                                code,
-                                label: model.name || c().label || "block"});
+                              dispatchDocumentCommand({
+                                type: "component.update",
+                                id: c().id as ComponentId,
+                                fields: { code, label: model.name || c().label || "block" },
+                              });
                               refresh();
                               queueMicrotask(() => runSim());
                               setStatus(
