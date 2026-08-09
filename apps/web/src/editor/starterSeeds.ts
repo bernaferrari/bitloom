@@ -51,26 +51,6 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
   const setRightPanelOpen = host.setRightPanelOpen ?? ((_o: boolean) => {});
   const seedDemo = host.seedDemo ?? (() => setStatus(coachToastCopy("Unknown starter seed: {kind} — blank board · Living Device", configuredLocale()).replace("{kind}", String(kind))));
   // Prevent StrictMode double-seed of the same kind on an empty board only
-  if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
-  starterSeedAppliedKind = kind;
-  const setStatus = host.setStatus;
-  const setSeededEmpty = host.setSeededEmpty ?? (() => {});
-  const fitCircuitToView = host.fitCircuitToView;
-  const refresh = host.refresh;
-  const runSim = host.runSim;
-  const track = host.track ?? ((_e: { type: string; typeId?: string }) => {});
-  const setInspectorTab = host.setInspectorTab ?? ((_t: string) => {});
-  const setSelectedIds = host.setSelectedIds ?? ((_ids: string[]) => {});
-  const setRightPanelOpen = host.setRightPanelOpen ?? ((_o: boolean) => {});
-  const seedDemo =
-    host.seedDemo ??
-    (() =>
-      setStatus(
-        coachToastCopy(
-          "Unknown starter seed: {kind} — blank board · Living Device",
-          configuredLocale(),
-        ).replace("{kind}", String(kind)),
-      ));
 
   if (kind === "store-fwd") {
     placeComponent(binding, "C-INPUT", { x: 120, y: 140 }, { label: "ST_V" });

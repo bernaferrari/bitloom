@@ -1,12 +1,7 @@
 import {
-  addWire,
   createCircuitDoc,
-  deleteComponent,
-  deleteWire,
   listComponents,
-  listWires,
   placeComponent,
-  snapshotCircuit,
   type CircuitBinding,
 } from "@signal-foundry/collab";
 import { createCircuitId } from "@signal-foundry/core";
@@ -62,52 +57,6 @@ export class AgentRuntime {
     this.role = role;
     this.permissions = ROLE_PERMS[role];
     this.proposal = createCircuitDoc(createCircuitId(), baseCircuitName);
-  }
-
-  exportDraft(): ReturnType<typeof snapshotCircuit> {
-    return snapshotCircuit(this.proposal);
-  }
-
-  acceptInto(
-    target: CircuitBinding,
-    options: { origin?: string } = {},
-  ): { placed: string[]; wires: string[] } {
-    const origin = options.origin ?? `agent:${this.role}:accept`;
-    const placed = listComponents(this.proposal).map((component) =>
-      String(
-        placeComponent(target, component.typeId, { x: component.x, y: component.y }, {
-          ...(component.label ? { label: component.label } : {}),
-          ...(component.variant ? { variant: component.variant } : {}),
-          origin,
-        }),
-      ),
-    );
-    const wires = listWires(this.proposal).map((wire) =>
-      String(
-        addWire(
-          target,
-          Array.from({ length: Math.floor(wire.points.length / 2) }, (_, index) => ({
-            x: wire.points[index * 2]!,
-            y: wire.points[index * 2 + 1]!,
-          })),
-          {
-          ...(wire.bitWidth === undefined ? {} : { bitWidth: wire.bitWidth }),
-          ...(wire.label === undefined ? {} : { label: wire.label }),
-          origin,
-          },
-        ),
-      ),
-    );
-    return { placed, wires };
-  }
-
-  reject(): void {
-    for (const component of listComponents(this.proposal)) {
-      deleteComponent(this.proposal, component.id, `agent:${this.role}:reject`);
-    }
-    for (const wire of listWires(this.proposal)) {
-      deleteWire(this.proposal, wire.id, `agent:${this.role}:reject`);
-    }
   }
 
   execute(raw: unknown): unknown {

@@ -3,7 +3,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { codeToCircuit } from "./codeToCircuit";
-import { t } from "./i18n";
 
 describe("code-to-circuit blackbox status i18n", () => {
   it("studio localizes blackbox placement status", () => {

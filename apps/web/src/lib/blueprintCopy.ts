@@ -1,7 +1,7 @@
 /** Locale overlays for blueprint desk prompts (static MIT reviews). */
 import type { LocaleId } from "./i18n";
 
-export type BlueprintCopy = { prompt: string; hint?: string | undefined };
+export type BlueprintCopy = { prompt: string; hint?: string };
 
 const PT: Record<string, BlueprintCopy> = {
   "sf.stall-tax": {"prompt": "CPI ≈ 1 + fração de stall. EXTRA = LU OR BR — por quê?", "hint": "Impostos se somam."},

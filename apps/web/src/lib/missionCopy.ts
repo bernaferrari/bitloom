@@ -1,7 +1,7 @@
 /** Locale overlays for mission teaching copy (full foundry spine). */
 import type { LocaleId } from "./i18n";
 
-export type MissionCopy = { title: string; desire: string; goal: string; blurb: string; reward?: string | undefined };
+export type MissionCopy = { title: string; desire: string; goal: string; blurb: string; reward?: string };
 
 const PT: Record<string, MissionCopy> = {
   'sf.stall-tax': { title: 'Lâmpada de imposto de stall', desire: 'Cada hazard com bolha sobe o CPI — OR dos impostos no Dispositivo Vivo.', goal: 'EXTRA = LU ∨ BR', blurb: 'Imposto aditivo de hazard no Dispositivo Vivo.' },

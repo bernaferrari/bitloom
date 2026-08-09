@@ -38,7 +38,6 @@ export function flattenWirePoints(points: unknown): number[] {
   }
   return out;
 }
-
 function wiresForNetlist(wires: YWire[]): { id: string; points: number[] }[] {
   return wires.map((w) => ({
     id: w.id as string,
@@ -59,13 +58,13 @@ export type Mission = {
   hint?: string;
   seed?: string;
   /** Foundry extensions */
-  scaffold: ScaffoldLevel;
-  requirePrediction: boolean;
-  desire: string;
+  scaffold?: ScaffoldLevel;
+  requirePrediction?: boolean;
+  desire?: string;
   blueprint?: ChallengeCapsule["blueprint"];
-  skillIds: string[];
-  domainId: string;
-  kind: string;
+  skillIds?: string[];
+  domainId?: string;
+  kind?: string;
   /** Poly Bridge construction limits */
   budget?: ChallengeCapsule["budget"];
   difficulty?: 1 | 2 | 3 | 4 | 5;
@@ -85,35 +84,22 @@ export type MissionCheck = {
   rows: RowResult[];
   passed: number;
   total: number;
-  message?: string | undefined;
+  message?: string;
   /** Truth table alone would pass, but budget broke. */
-  budgetFail?: boolean | undefined;
+  budgetFail?: boolean;
   /** Measured construction costs */
-  cost?: { gates: number; area: number; delay: number } | undefined;
+  cost?: { gates: number; area: number; delay: number };
   /** First failing vector index (0-based) */
-  failRow?: number | undefined;
+  failRow?: number;
   /** Output labels that mismatched on first fail */
-  failOutputs?: string[] | undefined;
+  failOutputs?: string[];
   /** Human snapshot of first fail inputs */
-  failIn?: Record<string, string> | undefined;
+  failIn?: Record<string, string>;
 };
 export type MissionProgress = {
   completed: string[];
-  activeId?: string | undefined;
+  activeId?: string;
 };
-
-function emptyMissionCheck(mission: Mission): Pick<
-  MissionCheck,
-  "missingInputs" | "missingOutputs" | "rows" | "passed" | "total"
-> {
-  return {
-    missingInputs: [],
-    missingOutputs: [],
-    rows: [],
-    passed: 0,
-    total: mission.rows.length,
-  };
-}
 
 const STORAGE_KEY = "circuit-studio.missions.v1";
 
@@ -1631,7 +1617,7 @@ export function checkMission(
         passed: 0,
         total: mission.rows.length,
         message: "Reg-w4 needs 4×REGISTER + 3×MUX2 (2-bit select tree) · Living Device",
-        cost: measureConstructionCost(components),
+        cost: measureConstructionCost(components, wires),
       };
     }
     const labels = components.map((c) => String(c.label || "").toLowerCase());
@@ -1645,7 +1631,7 @@ export function checkMission(
         passed: 0,
         total: mission.rows.length,
         message: "Label the four registers r0..r3 (width arc storage) · Living Device",
-        cost: measureConstructionCost(components),
+        cost: measureConstructionCost(components, wires),
       };
     }
     // No golden free-pass — wire the decode/mux tree and prove vectors on the real netlist
@@ -1658,7 +1644,7 @@ export function checkMission(
         passed: 0,
         total: mission.rows.length,
         message: "Wire the RF: WE×SEL decode into each r*, hold path, MUX tree → Q (≥12 nets) · Living Device",
-        cost: measureConstructionCost(components),
+        cost: measureConstructionCost(components, wires),
       };
     }
     return checkRegisterHold(mission, components, wires);
@@ -1771,7 +1757,6 @@ export function checkMission(
     }
 
     return {
-      ...emptyMissionCheck(mission),
       ok: true,
       missingInputs: [],
       missingOutputs: [],
@@ -1779,7 +1764,7 @@ export function checkMission(
       passed: mission.rows.length,
       total: mission.rows.length,
       message: "Single-cycle RV datapath labeled + Core lab green · Living Device",
-      cost: measureConstructionCost(components),
+      cost: measureConstructionCost(components, wires),
     };
   }
 

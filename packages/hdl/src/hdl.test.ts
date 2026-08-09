@@ -38,7 +38,6 @@ for i in range(3):
     expect(ops.filter((o) => o.op === "place")).toHaveLength(3);
   }, 20_000);
 });
-
 describe("vhdl export", () => {
   it("emits entity with not assign", () => {
     const vhdl = netlistToVhdl("demo_not", demoNotChain());
@@ -66,24 +65,6 @@ describe("XNOR equality HDL", () => {
   });
 
   it("emits BLIF equality cover for 2-input XNOR", () => {
-    const blif = netlistToBlif("eq_xnor", nl as never);
-    expect(blif).toContain(".names a b y");
-    expect(blif).toContain("00 1");
-    expect(blif).toContain("11 1");
-  });
-});
-
-  it("emits both equality product terms in BLIF", () => {
-    const nl = {
-      nodes: ["a", "b", "y"],
-      gates: [
-        { id: "a", kind: "INPUT" as const, inputs: [], output: "a", drive: "0" as const },
-        { id: "b", kind: "INPUT" as const, inputs: [], output: "b", drive: "0" as const },
-        { id: "g", kind: "XNOR" as const, inputs: ["a", "b"], output: "y" },
-        { id: "y", kind: "OUTPUT" as const, inputs: ["y"], output: "y_out" },
-      ],
-    };
-
     const blif = netlistToBlif("eq_xnor", nl as never);
     expect(blif).toContain(".names a b y");
     expect(blif).toContain("00 1");

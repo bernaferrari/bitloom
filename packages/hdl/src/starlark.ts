@@ -56,7 +56,6 @@ function mapOp(op: StarlarkGenOp): GenOp {
   }
   return { op: "connect", from: op.from, to: op.to };
 }
-
 function validateOps(name: string, ops: GenOp[]): GenOp[] {
   for (const op of ops) {
     if (op.op === "place") {

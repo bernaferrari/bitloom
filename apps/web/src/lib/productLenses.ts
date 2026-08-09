@@ -4,6 +4,8 @@
  */
 import {
   type VizLens as BaseVizLens,
+  type RepresentationMode,
+  type SimMode,
   NORTH_STAR,
   PRODUCT_THESIS,
   REPRESENTATION_MODES,
@@ -12,6 +14,7 @@ import {
   BUILD_STAGES,
 } from "./productModel";
 
+export type { RepresentationMode, SimMode };
 export {
   NORTH_STAR,
   PRODUCT_THESIS,

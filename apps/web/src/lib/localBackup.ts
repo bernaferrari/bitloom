@@ -42,11 +42,11 @@ export type LocalBackupV2 = {
   version: 2;
   local: Record<string, string | null>;
   /** @deprecated legacy top-level mirrors */
-  missions?: string | null | undefined;
-  campaign?: string | null | undefined;
-  achievements?: string | null | undefined;
-  mastery?: string | null | undefined;
-  project?: unknown | undefined;
+  missions?: string | null;
+  campaign?: string | null;
+  achievements?: string | null;
+  mastery?: string | null;
+  project?: unknown;
 };
 
 export function collectLocalBackup(project?: unknown): LocalBackupV2 {

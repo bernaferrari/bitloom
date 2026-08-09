@@ -2,8 +2,8 @@ export type ThroughputSnapshot = {
   cps: number;
   activity: number;
   gateCount: number;
-  wireCount?: number | undefined;
-  toggles?: number | undefined;
+  wireCount?: number;
+  toggles?: number;
 };
 
 export function computeThroughput(args: {

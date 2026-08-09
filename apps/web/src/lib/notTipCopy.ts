@@ -9521,6 +9521,13 @@ const PT: Record<string, TipFields> = {
     truth: "Software usa IPI para shootdowns · Dispositivo Vivo",
     blurb: "Lei: IPI — cutuque outro hart no Dispositivo Vivo.",
   },
+  "sf.tlb-sh": {
+    title: "IPI de shootdown TLB",
+    goal: "IPI = SF AND REMOTE",
+    place: "Harts remotos dropam mapas velhos · Dispositivo Vivo",
+    truth: "Ack ainda espera antes de reuse · Dispositivo Vivo",
+    blurb: "Lei: shootdown TLB — harts remotos dropam mapas velhos no Dispositivo Vivo.",
+  },
   "sf.wdt": {
     title: "Reset bite de watchdog",
     goal: "RST = TMO AND EN",
@@ -9707,6 +9714,13 @@ const PT: Record<string, TipFields> = {
     truth: "mtvec vetora o handler · Dispositivo Vivo",
     blurb: "Lei: ECALL — trap deliberado no kernel no Dispositivo Vivo.",
   },
+  "sf.mtvec-b": {
+    title: "Select de base MTVEC",
+    goal: "TVEC = BASE AND TRAP",
+    place: "Onde traps pousam · Dispositivo Vivo",
+    truth: "Cause pode deslocar modo vetorado · Dispositivo Vivo",
+    blurb: "Lei: MTVEC — onde traps pousam no Dispositivo Vivo.",
+  },
   "sf.or-red": {
     title: "OR-reducao any",
     goal: "ANY = A0 OR A1",
@@ -9808,7 +9822,6 @@ function withNotTipLiving(tip: NotTip, locale: LocaleId): NotTip {
     truth: tip.truth.length > 40 ? stamp(tip.truth) : tip.truth,
   };
 }
-
 export function localizeNotTip(tip: NotTip, locale: LocaleId = "en"): NotTip {
   if (locale === "en") return withNotTipLiving(tip, locale);
   const o = PT[tip.missionId];

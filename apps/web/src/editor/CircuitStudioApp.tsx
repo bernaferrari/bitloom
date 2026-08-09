@@ -59,6 +59,7 @@ import {
   ungroup,
   applyVersionUpdate,
   type CircuitBinding,
+  type CircuitDiff,
   type CircuitLayer,
   type NamedVersion,
   type UndoStack,
@@ -97,7 +98,6 @@ import {
   parseCodeBlock,
   type Logic,
   type Netlist,
-  type CircuitPart,
   type NodeExplanation} from "@signal-foundry/simulator-js";
 import { Button } from "@signal-foundry/ui";
 import {
@@ -182,7 +182,7 @@ import { CmosForgePanel } from "./CmosForgePanel";
 import { CoreLabPanel } from "./CoreLabPanel";
 import { ShareCard } from "./ShareCard";
 import { MissionPanel } from "./MissionPanel";
-import { DebugPanel, type SimStats } from "./DebugPanel";
+import { DebugPanel } from "./DebugPanel";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { track } from "../lib/analytics";
 import { type Blueprint, listBlueprints, saveBlueprint, createBlueprintFromSelection, deleteBlueprint } from "../lib/blueprints";
@@ -289,9 +289,6 @@ import {
 import { achievementCopy } from "../lib/achievementCopy";
 import { formatPlaytime, flushPlaySession, loadPlaytime, startPlaySession } from "../lib/playtime";
 import { t, availableLocales, configuredLocale, setLocale, type LocaleId } from "../lib/i18n";
-import { getActiveMissionId } from "../lib/predGate";
-import { recordEvidence } from "../lib/mastery";
-import { researchNodeCopy, researchTrackCopy, unlockCopy } from "../lib/researchCopy";
 import { coachCtaLabel, gate1BossCtaLabel, coachTitleLabel } from "../lib/coachCta";
 import { missionCopy,
   scaffoldHintCopy
@@ -301,7 +298,7 @@ import { applyLocalBackup, collectLocalBackup, parseBackupJson } from "../lib/lo
 import { resetLocalProgress, SOFTLOCK_STRANGER_TIP, SOFTLOCK_STRANGER_LAW } from "../lib/softlockRecovery";
 import { defaultDeckMode, persistDeckMode, applyDeckMode } from "../lib/deckDetect";
 import { defaultMuteSimSound } from "../lib/muteDefault";
-import { applyUiScale, persistUiScale, readUiScale, type UiScaleId } from "../lib/uiScale";
+import { applyUiScale, persistUiScale, readUiScale } from "../lib/uiScale";
 import { applyReduceMotion, persistReduceMotion, readReduceMotion } from "../lib/reduceMotion";
 import { playClearFanfare, isUnderBudgetClear, bumpClearStreak, resetClearStreak, clearFanfareLabel, type FanfareKind } from "../lib/clearFanfare";
 import { defaultPerfMode } from "../lib/perfDefault";
@@ -1282,9 +1279,7 @@ const [timedSim, setTimedSim] = createSignal(false);
   });
   const predictionDraft = () => getPredictionDraft();
   const [predLockedUi, setPredictionLockedSig] = createSignal(getPredictionLocked());
-  const runMissionCheckRef: {
-    current: (() => MissionCheck | void | null | undefined) | null;
-  } = { current: null };
+  const runMissionCheckRef: { current: (() => unknown) | null } = { current: null };
   const setPredictionDraft = setPredDraft;
   const setPredictionLocked = (v: boolean) => {
     setPredLocked(v);
@@ -2034,11 +2029,13 @@ function playFailPulse() {
           id: String(w.id),
           points: w.points as number[]}));
         const nl = netlistFromCircuit(parts, ws, circuitLibrary());
-        const asParts: CircuitPart[] = parts.map((p) => {
-          const row: CircuitPart = { id: p.id, typeId: p.typeId, x: p.x, y: p.y };
-          if (p.label) row.label = p.label;
-          return row;
-        });
+        const asParts = parts.map((p) => ({
+          id: p.id,
+          typeId: p.typeId,
+          x: p.x,
+          y: p.y,
+          ...(p.label ? { label: p.label } : {}),
+        }));
         const nets = bindComponentNets(asParts, nl);
         const bound = nets.filter((n) => n.compId === String(c.id));
         if (bound.length) {
@@ -2290,10 +2287,8 @@ function playFailPulse() {
     if (c.typeId === "C-SUBCIRCUIT" && c.refCircuitId) {
       // Prefer live child doc ports when available from library cache
       const lib = circuitLibrary();
-      const child = lib[c.refCircuitId] as
-        | { components?: readonly { typeId: string; id: string; label?: string }[] }
-        | undefined;
-      if (child?.components) {
+      const child = lib[c.refCircuitId];
+      if (child) {
         const ports = portsFromCircuitComponents(
           child.components.map((x) => ({
             typeId: x.typeId,
@@ -2735,7 +2730,7 @@ function compsInRect(a: Point, b: Point): string[] {
 
     const failHighlightIds = (() => {
         const ck = missionCheck();
-        if (!ck || ck.ok || !ck.failOutputs?.length) return {};
+        if (!ck || ck.ok || !ck.failOutputs?.length) return undefined;
         // highlight outputs whose labels mismatch
         const ids: string[] = [];
         for (const c of comps) {

@@ -4,8 +4,8 @@ const KEY = "circuit-studio.exam.v1";
 export type ExamRecord = {
   passed: boolean;
   overall: number;
-  at?: number | undefined;
-  domainScores?: Record<string, number> | undefined;
+  at?: number;
+  domainScores?: Record<string, number>;
 };
 
 export function defaultExamRecord(): ExamRecord {

@@ -52,7 +52,6 @@ import {
   nextCertificationId,
   pathById,
   pathChallengeScore,
-  certificationProgress,
   unlockedCapsuleIds,
 } from "./campaignPaths";
 import {

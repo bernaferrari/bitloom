@@ -31,7 +31,7 @@ export type FoundryModule = {
   gates: number;
   createdAt: string;
   /** missions that contributed this module */
-  fromMissionId?: string | undefined;
+  fromMissionId?: string;
   uses: number;
 };
 
@@ -636,10 +636,7 @@ export const FOUNDRY_FLOOR_META_KEY = "foundryFloorId";
 
 export function isFoundryFloorCircuit(
   circuitId: string | null | undefined,
-  project: {
-    circuits: readonly { id: string; name: string }[];
-    metadata?: Readonly<Record<string, string>>;
-  } | null | undefined,
+  project: { circuits: { id: string; name: string }[]; metadata?: Record<string, string> } | null | undefined,
 ): boolean {
   if (!circuitId || !project) return false;
   const meta = project.metadata?.[FOUNDRY_FLOOR_META_KEY];
@@ -825,7 +822,7 @@ export type WallBudgetMeter = {
     inventory: number;
     canStamp: boolean;
     blurb: string;
-  } | undefined;
+  };
 };
 
 /**

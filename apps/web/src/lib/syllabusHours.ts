@@ -158,7 +158,7 @@ export function syllabusSummary(
   hoursDone: number;
   hoursLeft: number;
   nextHours: number;
-  nextId?: string | undefined;
+  nextId?: string;
   pathLabel: string;
   totalArcHours: number;
 } {

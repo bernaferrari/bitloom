@@ -37,7 +37,7 @@ export type DomainLabLink = {
   title: string;
   scaffold: string;
   /** Starter seed when present — blank/closed-tool desks omit. */
-  seed?: string | undefined;
+  seed?: string;
 };
 
 function capsuleById(id: string): ChallengeCapsule | undefined {

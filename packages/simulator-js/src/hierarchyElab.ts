@@ -153,10 +153,10 @@ export function netlistFromCircuit(
     typeId: string;
     x: number;
     y: number;
-    label?: string | undefined;
-    variant?: string | undefined;
-    refCircuitId?: string | undefined;
-    code?: string | undefined;
+    label?: string;
+    variant?: string;
+    refCircuitId?: string;
+    code?: string;
   }[],
   wires: readonly { id: string; points: number[] | { x: number; y: number }[] }[],
   lib?: CircuitBodyLib | Record<string, unknown>,

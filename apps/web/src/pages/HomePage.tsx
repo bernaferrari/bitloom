@@ -65,6 +65,7 @@ export function HomePage() {
     }
   }
 
+  const localeId = () => configuredLocale() as LocaleId;
   const [playMs, setPlayMs] = createSignal(loadPlaytime().totalMs);
   onMount(() => {
     // Exam weak-domain rebuild → open Living Device lab project

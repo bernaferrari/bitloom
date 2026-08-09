@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { messageKeys } from "./i18n";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const src = readFileSync(join(here, "i18n.ts"), "utf8");
+
+function catalogKeys(section: string): Set<string> {
+  const keys = new Set<string>();
+  const re = /"([^"]+)":\s*["']/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(section))) keys.add(m[1]!);
+  return keys;
+}
 
 function catalogStart(source: string, name: string): number {
   const hits = [`const ${name} =`, `const ${name}={`]

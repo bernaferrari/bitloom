@@ -24,7 +24,7 @@ export type CacheAccessResult = {
 
 export type CacheSnap = {
   lines: CacheLine[];
-  last?: { addr: number; hit: boolean; index: number; tag: number } | undefined;
+  last?: { addr: number; hit: boolean; index: number; tag: number };
   hits: number;
   misses: number;
   missRate: number;
@@ -102,7 +102,7 @@ export function accessCache(
 export function cacheStats(
   hits: number,
   misses: number,
-  opts?: { hitTime?: number; missPenalty?: number; locale?: LocaleId | undefined },
+  opts?: { hitTime?: number; missPenalty?: number; locale?: LocaleId },
 ): { missRate: number; amat: number; amatBlurb: string } {
   const pt = opts?.locale === "pt-BR";
   const h = Math.max(0, hits);
@@ -133,7 +133,7 @@ export function buildCacheSnap(opts: {
   hits: number;
   misses: number;
   last?: { addr: number; hit: boolean; index: number; tag: number };
-  locale?: LocaleId | undefined;
+  locale?: LocaleId;
 }): CacheSnap {
   const pt = opts.locale === "pt-BR";
   const statsOpts: { locale?: LocaleId } = {};

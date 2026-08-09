@@ -275,26 +275,11 @@ export function listPeers(awareness?: AwarenessLike | null): { id: string; name?
   return out;
 }
 
-type DiffComponent = {
-  id: string;
-  typeId: string;
-  x: number;
-  y: number;
-  rotation?: number;
-  label?: string;
-  variant?: string;
-  locked?: boolean;
-  refCircuitId?: string;
-};
-
-type DiffWire = { id: string; points: number[] };
-type DiffSnapshot = { components: DiffComponent[]; wires: DiffWire[] };
-
-function wireKey(w: DiffWire): string {
+function wireKey(w: YWire): string {
   return w.points.join(",");
 }
 
-function compSignature(c: DiffComponent): string {
+function compSignature(c: YComponent): string {
   return [
     c.typeId,
     c.x,
@@ -318,8 +303,8 @@ function asPlainCircuit(
 }
 
 export function diffCircuits(
-  a: DiffSnapshot | CircuitBinding,
-  b: DiffSnapshot | CircuitBinding,
+  a: { components: YComponent[]; wires: YWire[] } | CircuitBinding,
+  b: { components: YComponent[]; wires: YWire[] } | CircuitBinding,
 ): CircuitDiff {
   const left = asPlainCircuit(a);
   const right = asPlainCircuit(b);
@@ -357,8 +342,8 @@ export function diffCircuits(
 }
 
 export function diffProposalDraft(
-  base: DiffSnapshot | CircuitBinding,
-  draft: DiffSnapshot | CircuitBinding,
+  base: { components: YComponent[]; wires: YWire[] } | CircuitBinding,
+  draft: { components: YComponent[]; wires: YWire[] } | CircuitBinding,
 ): CircuitDiff {
   return diffCircuits(base, draft);
 }

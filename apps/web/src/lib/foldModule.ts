@@ -25,10 +25,10 @@ export type FoldModuleResult = {
     typeId: string;
     x: number;
     y: number;
-    label?: string | undefined;
-    variant?: string | undefined;
-    refCircuitId?: string | undefined;
-    code?: string | undefined;
+    label?: string;
+    variant?: string;
+    refCircuitId?: string;
+    code?: string;
   }[];
   childWires: { id: string; points: number[] }[];
 };

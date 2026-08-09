@@ -39470,7 +39470,7 @@ export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
     reward: "Trap vector lights the Living Device",
   },
 
-);
+];
 
 export function domainById(id: string): Domain | undefined {
   return DOMAINS.find((d) => d.id === id);

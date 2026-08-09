@@ -31,7 +31,6 @@ export function CmosForgePanel(props: {
   onCodeToCircuit?: (src: string) => void;
   onAluBitPlace?: () => void;
 }) {
-  const localeId = configuredLocale;
   const levels = () => levelsAvailableForType(props.typeId);
   const cell = createMemo(() => {
     if (props.typeId === "C-AND") return null; // show push path

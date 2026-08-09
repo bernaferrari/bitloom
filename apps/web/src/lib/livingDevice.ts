@@ -18,7 +18,7 @@ export type LivingEmitter = {
   x: number;
   y: number;
   /** Optional pin/node key into sim values. */
-  nodeKey?: string | undefined;
+  nodeKey?: string;
 };
 
 export type LivingCell = {

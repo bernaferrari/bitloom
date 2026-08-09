@@ -2,7 +2,7 @@
 import type { LocaleId } from "./i18n";
 import type { ArchitecturePathId, PathDifficulty } from "./campaignPaths";
 
-type PathCopy = { title: string; short?: string | undefined; blurb: string };
+type PathCopy = { title: string; short?: string; blurb: string };
 
 const PATH_PT: Record<string, PathCopy> = {
   logic_only: {

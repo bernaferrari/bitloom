@@ -1,4 +1,6 @@
 /** Resolve starter seed for a mission id when catalog omits seed. */
+import type { StarterSpec } from "./starters";
+
 /** Seeds implemented in editor/starterSeeds.ts (source of truth). */
 const KNOWN = [
   "add-w4", "add2", "alu-bit", "alu-or", "or-cover", "alu-w4",
@@ -204,11 +206,9 @@ const KNOWN = [
   "fill4", "token4", "route4", "hop4", "turn4", "nack4",
   "ack4", "skid5", "flit5", "nmos2", "pmos2", "pass2",
   "ratio2", "aoi2", "oai2", "tg2", "keeper2", "seed",
-] as const;
+];
 
 export type MissionStarterSeed = (typeof KNOWN)[number];
-
-type MissionStarterSeed = (typeof KNOWN)[number];
 
 /** Id suffix → starter seed when mission.seed is absent. */
 const ALIAS: Record<string, MissionStarterSeed> = {

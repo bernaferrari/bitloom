@@ -133,16 +133,16 @@ export function placeComponent(
   position: Point,
   options: {
     rotation?: Rotation;
-    label?: string | undefined;
+    label?: string;
     id?: ComponentId;
     origin?: string;
-    variant?: string | undefined;
+    variant?: string;
     locked?: boolean;
     groupId?: string;
-    refCircuitId?: string | undefined;
+    refCircuitId?: string;
     zIndex?: number;
-    code?: string | undefined;
-    layerId?: string | undefined;
+    code?: string;
+    layerId?: string;
   } = {},
 ): ComponentId {
   readBindingMaps(binding);
@@ -212,13 +212,7 @@ export function deleteComponent(binding: CircuitBinding, id: ComponentId, origin
 export function addWire(
   binding: CircuitBinding,
   points: readonly Point[],
-  options: {
-    id?: WireId;
-    origin?: string;
-    bitWidth?: number | undefined;
-    label?: string | undefined;
-    layerId?: string | undefined;
-  } = {},
+  options: { id?: WireId; origin?: string; bitWidth?: number; label?: string; layerId?: string } = {},
 ): WireId {
   readBindingMaps(binding);
   const id = options.id ?? (createWireId() as WireId);

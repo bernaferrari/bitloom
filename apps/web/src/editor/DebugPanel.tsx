@@ -34,10 +34,7 @@ export function DebugPanel(props: {
   breakArmed?: boolean;
   [key: string]: unknown;
   onToggleWatch: (node: string) => void;
-  onToggleBreakpoint?: (node: string) => void;
   onInspect: (node: string) => void;
-  onClearWave?: () => void;
-  onRestoreWave?: (index: number) => void;
   onClose: () => void;
 }) {
   const locale = () => configuredLocale();
