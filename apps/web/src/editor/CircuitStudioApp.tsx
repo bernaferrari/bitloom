@@ -214,6 +214,7 @@ import { ShareCard } from "./ShareCard";
 import { MissionPanel } from "./MissionPanel";
 import { DebugPanel } from "./DebugPanel";
 import { TransferDialogs } from "./TransferDialogs";
+import { AgentProposalDialog } from "./AgentProposalDialog";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { track } from "../lib/analytics";
 import { type Blueprint, listBlueprints, saveBlueprint, createBlueprintFromSelection, deleteBlueprint } from "../lib/blueprints";
@@ -18900,103 +18901,28 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
         }}
       />
 
-      <Show when={agentOpen() && missionAssist().aiEnabled}>
-        <div class="fixed inset-0 z-40 grid place-items-center bg-black/55 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && setAgentOpen(false)}>
-          <div class="max-h-[min(80vh,720px)] w-[min(640px,100%)] overflow-auto rounded-xl border border-border bg-card p-4 text-card-foreground shadow-2xl" role="dialog" aria-label={t("props.aiProposal", localeId())}>
-            <h2 class="text-base font-semibold tracking-tight">{t("share.aiAssist", localeId())}</h2>
-            <p class="text-muted-foreground" style={{ "font-size": "0.88rem" }}>
-              {t("share.aiTypedTools", localeId())}
-            </p>
-            
-            <button
-              type="button"
-              class="cs-btn cs-btn--xs mt-2 w-full"
-              data-agent-panel-support-faq
-              onClick={() => {
-                setSettingsSupportOpen(true);
-                setSettingsOpen(true);
-                setStatus(t("status.openSupportFaq", localeId()));
-                queueMicrotask(() => {
-                  try {
-                    document
-                      .querySelector<HTMLElement>("[data-settings-support]")
-                      ?.scrollIntoView({ block: "nearest" });
-                    document
-                      .querySelector<HTMLElement>('[data-support-faq="ai"]')
-                      ?.scrollIntoView({ block: "nearest" });
-                  } catch {
-                    /* */
-                  }
-                });
-              }}
-            >
-              {t("share.aiSupport", localeId())}
-            </button>
-<div class="mt-3 flex flex-wrap gap-2">
-              <Show when={missionAssist().aiEnabled}><Button variant="soft" onClick={() => runAgentBuilder()} data-share-draft-ai>{t("share.draftAnd", localeId())}</Button></Show>
-              <Show when={proposalStatus() === "draft"}>
-                <Button onClick={() => acceptProposal(false)}>{t("share.acceptAll", localeId())}</Button>
-                <Button variant="soft" onClick={() => acceptProposal(true)}>{t("share.acceptSelected", localeId())}</Button>
-                <Button variant="ghost" onClick={() => rejectProposal()}>{t("agent.reject", localeId())}</Button>
-              </Show>
-            </div>
-            <Show when={proposalDiff()}>
-              {(d) => (
-                <div class="mt-3 rounded-lg border border-violet-500/30 bg-violet-500/5 px-2.5 py-2 text-[12px]">
-                  <div class="text-[11px] font-medium uppercase tracking-wide text-violet-200/90">{t("share.semanticDiff", localeId())}</div>
-                  <div class="mt-0.5 font-medium tracking-tight">{d().summary}</div>
-                  <Show when={d().added.length}>
-                    <ul class="mt-1 flex flex-col gap-0.5 text-[11px] text-muted-foreground">
-                      <For each={d().added}>
-                        {(c) => (
-                          <li>
-                            + {componentCopy(c.typeId, localeId(), { name: c.typeId.replace(/^C-/, "") }).name || c.typeId.replace(/^C-/, "")}
-                            {c.label ? ` “${c.label}”` : ""} @ {c.x},{c.y}
-                          </li>
-                        )}
-                      </For>
-                    </ul>
-                  </Show>
-                </div>
-              )}
-            </Show>
-            <Show when={(proposalDraft()?.components.length ?? 0) > 0}>
-              <div class="mt-3 rounded-lg border border-sky-500/30 bg-sky-500/5 p-2">
-                <div class="mb-1 text-[11px] font-medium uppercase tracking-wide text-sky-200/90">{t("share.ghostParts", localeId())}</div>
-                <ul class="flex flex-col gap-0.5">
-                  <For each={proposalDraft()?.components ?? []}>
-                    {(p) => (
-                      <li class="font-mono text-[11px] text-muted-foreground">
-                        {componentCopy(p.typeId, localeId(), { name: p.typeId.replace(/^C-/, "") }).name || p.typeId.replace(/^C-/, "")} @ {p.x},{p.y}
-                        {p.label ? ` “${p.label}”` : ""}
-                      </li>
-                    )}
-                  </For>
-                </ul>
-                <Show when={(proposalDraft()?.wires.length ?? 0) > 0}>
-                  <div class="mt-1 text-[10px] text-sky-200/70">
-                    {t("agent.proposedWires", localeId()).replace("{n}", String(proposalDraft()!.wires.length))}
-                  </div>
-                </Show>
-              </div>
-            </Show>
-            <ul class="flex flex-col gap-1" style={{ "margin-top": "0.75rem" }}>
-              <For each={agentLog()} fallback={<li class="text-muted-foreground">{t("share.noRunsYet", localeId())}</li>}>
-                {(line) => (
-                  <li>
-                    <div class="grid w-full grid-cols-[28px_1fr] items-center gap-2 rounded-lg border border-border bg-background/30 px-2 py-1.5 text-left transition-colors hover:bg-muted/50 aria-pressed:border-primary/40 aria-pressed:bg-primary/10" style={{ cursor: "default", "grid-template-columns": "1fr" }}>
-                      <span class="block text-[13px] font-medium tracking-tight" style={{ "font-family": "var(--cs-mono)", "font-size": "0.78rem" }}>{line}</span>
-                    </div>
-                  </li>
-                )}
-              </For>
-            </ul>
-            <div class="mt-3 flex justify-end gap-2">
-              <Button variant="ghost" onClick={() => { rejectProposal(); setAgentOpen(false); }}>{t("common.close", localeId())}</Button>
-            </div>
-          </div>
-        </div>
-      </Show>
+      <AgentProposalDialog
+        open={agentOpen() && missionAssist().aiEnabled}
+        locale={localeId()}
+        status={proposalStatus()}
+        diff={proposalDiff()}
+        draft={proposalDraft()}
+        log={agentLog()}
+        onDismiss={() => setAgentOpen(false)}
+        onDraft={runAgentBuilder}
+        onAcceptAll={() => acceptProposal(false)}
+        onAcceptSelected={() => acceptProposal(true)}
+        onReject={rejectProposal}
+        onOpenSupport={() => {
+          setSettingsSupportOpen(true);
+          setSettingsOpen(true);
+          setStatus(t("status.openSupportFaq", localeId()));
+          queueMicrotask(() => {
+            document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+            document.querySelector<HTMLElement>('[data-support-faq="ai"]')?.scrollIntoView({ block: "nearest" });
+          });
+        }}
+      />
     </div>
     </ErrorBoundary>
   );
