@@ -12,9 +12,10 @@ test("creates a project, places and connects an inverter, then simulates", async
   await expect(studio).toHaveAttribute("data-component-count", "3");
 
   await page.locator('[data-dock-tool="wire"]').click();
-  await canvas.click({ position: { x: 287, y: 313 } });
+  await canvas.click({ position: { x: 322, y: 313 } });
   await canvas.click({ position: { x: 460, y: 313 } });
-  await canvas.click({ position: { x: 498, y: 313 } });
+  await expect(studio).toHaveAttribute("data-wire-count", "1");
+  await canvas.click({ position: { x: 514, y: 313 } });
   await canvas.click({ position: { x: 660, y: 313 } });
   await expect(studio).toHaveAttribute("data-wire-count", "2");
 

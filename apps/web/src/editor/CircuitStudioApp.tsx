@@ -13,6 +13,7 @@ import {
   untrack,
   ErrorBoundary} from "solid-js";
 import { MissionRailHost } from "./MissionRailHost";
+import { AssetPalettePanel } from "./AssetPalettePanel";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
 import { centerCameraOnBounds, fitCameraToBounds } from "./workspace/camera";
@@ -8774,144 +8775,38 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
         </div>
 
         <Show when={leftPanel() === "assets"}>
-          <div class="flex min-h-0 flex-1 flex-col">
-            <div class="px-2 py-2">
-              <input
-                class="cs-search"
-                placeholder={t("palette.search", localeId())}
-                aria-label={t("palette.search", localeId())}
-                data-palette-search
-                value={assetQuery()}
-                onInput={(e) => {
-                  setAssetQuery(e.currentTarget.value);
-                  setPaletteFocus(0);
-                }}
-                onKeyDown={(e) => {
-                  const items = flatPalette();
-                  if (!items.length) return;
-                  if (e.key === "ArrowDown") {
-                    e.preventDefault();
-                    setPaletteFocus((i) => Math.min(items.length - 1, i + 1));
-                  } else if (e.key === "ArrowUp") {
-                    e.preventDefault();
-                    setPaletteFocus((i) => Math.max(0, i - 1));
-                  } else if (e.key === "Enter") {
-                    e.preventDefault();
-                    const item = items[paletteFocus()] ?? items[0];
-                    if (!item) return;
-                    setPlaceType(item.typeId);
-                    setLastPlaceType(item.typeId);
-                    setTool("place");
-                    setCommentMode(false);
-                    setStatus(t("status.place", localeId()).replace("{name}", componentCopy(item.typeId, localeId(), item).name || item.name));
-                  }
-                }}
-              />
-              <p class="mt-1.5 text-[10px] leading-snug text-muted-foreground" data-palette-tip>
-                {t("palette.tip", localeId())}
-              </p>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs mt-1 w-full"
-                data-palette-support-faq
-                onClick={() => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    try {
-                      document
-                        .querySelector<HTMLElement>("[data-settings-support]")
-                        ?.scrollIntoView({ block: "nearest" });
-                      document
-                        .querySelector<HTMLElement>('[data-support-faq="softlock"]')
-                        ?.scrollIntoView({ block: "nearest" });
-                    } catch {
-                      /* */
-                    }
-                  });
-                }}
-              >
-                {t("palette.supportFaq", localeId())}
-              </button>
-              <Show when={!assetQuery().trim()}>
-                <p class="mt-1.5 px-0.5 text-[10px] leading-snug text-muted-foreground">
-                  {t("palette.basics", localeId())} · / {t("palette.fullCatalog", localeId())}
-                </p>
-              </Show>
-            </div>
-            <div class={`cs-scroll min-h-0 flex-1 overflow-auto px-2 pb-3 ${iconOnlyAssets() ? "cs-assets-icons" : ""}`}>
-              <Show
-                when={(paletteGroups() ?? []).length > 0}
-                fallback={
-                  <div class="cs-insp-empty py-10">
-                    <div class="cs-insp-empty-title">{t("empty.noShapes", localeId())}</div>
-                    <p class="cs-insp-empty-body">{t("empty.noShapesBody", localeId())}</p>
-                  </div>
-                }
-              >
-                <div class="flex flex-col px-0.5 pb-2">
-                  <For each={paletteGroups()}>
-                    {(group) => {
-                      const open = () => libCollapsed()[group.id] !== true;
-                      return (
-                      <div class="cs-lib-section">
-                        <button
-                          type="button"
-                          class="cs-lib-head"
-                          aria-expanded={open()}
-                          onClick={() =>
-                            setLibCollapsed((m) => ({ ...m, [group.id]: open() }))
-                          }
-                        >
-                          <span>{group.label}</span>
-                          <svg viewBox="0 0 24 24" class={`size-3.5 transition-transform ${open() ? "rotate-0" : "-rotate-90"}`} fill="none" stroke="currentColor" stroke-width="1.7">
-                            <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-                          </svg>
-                        </button>
-                        <Show when={open()}>
-                          <ul class="cs-lib-grid">
-                            <For each={group.items}>
-                              {(item) => {
-                                const flatIndex = () =>
-                                  flatPalette().findIndex((x) => x.typeId === item.typeId);
-                                return (
-                                <li>
-                                  <button
-                                    type="button"
-                                    title={componentCopy(item.typeId, localeId(), item).name}
-                                    aria-label={componentCopy(item.typeId, localeId(), item).name}
-                                    aria-pressed={placeType() === item.typeId && tool() === "place"}
-                                    data-focused={paletteFocus() === flatIndex() ? "true" : undefined}
-                                    data-place-id={item.typeId}
-                                    data-recommended={recommendedPlaceType(activeMission(), components()) === item.typeId ? "true" : undefined}
-                                    class="cs-asset data-[focused=true]:ring-1 data-[focused=true]:ring-primary/40 data-[recommended=true]:ring-2 data-[recommended=true]:ring-sky-400/70 data-[recommended=true]:bg-sky-500/10"
-                                    onClick={() => {
-                                      choosePlaceType(item.typeId);
-                                      setCommentMode(false);
-                                      setStatus(t("status.place", localeId()).replace("{name}", componentCopy(item.typeId, localeId(), item).name || item.name));
-                                    }}
-                                  >
-                                    <SymbolIcon typeId={item.typeId} title={componentCopy(item.typeId, localeId(), item).name} />
-                                    <span class="cs-asset-label w-full truncate text-[10px] font-medium tracking-tight text-muted-foreground">
-                                      {componentCopy(item.typeId, localeId(), item).name}
-                                    </span>
-                                  </button>
-                                </li>
-                              );}}
-                            </For>
-                          </ul>
-                        </Show>
-                      </div>
-                      );
-                    }}
-                  </For>
-                </div>
-              </Show>
-            </div>
-          </div>
+          <AssetPalettePanel
+            locale={localeId()}
+            query={assetQuery()}
+            focusIndex={paletteFocus()}
+            groups={paletteGroups()}
+            flatItems={flatPalette()}
+            collapsedGroups={libCollapsed()}
+            iconOnly={iconOnlyAssets()}
+            placeType={placeType()}
+            tool={tool()}
+            activeMission={activeMission()}
+            components={components()}
+            onQueryChange={(query) => {
+              setAssetQuery(query);
+              setPaletteFocus(0);
+            }}
+            onFocusChange={setPaletteFocus}
+            onGroupCollapsedChange={(groupId, collapsed) =>
+              setLibCollapsed((groups) => ({ ...groups, [groupId]: collapsed }))
+            }
+            onChoose={(item) => choosePlaceType(item.typeId)}
+            onOpenSupport={() => {
+              setSettingsSupportOpen(true);
+              setSettingsOpen(true);
+              setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>('[data-support-faq="softlock"]')?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+          />
         </Show>
-
         <Show when={leftPanel() === "layers"}>
           <div class="cs-scroll min-h-0 flex-1 overflow-auto p-2" data-layer-stack>
             <div class="mb-1 px-1 text-[10px] font-700 uppercase tracking-wide text-muted-foreground">
