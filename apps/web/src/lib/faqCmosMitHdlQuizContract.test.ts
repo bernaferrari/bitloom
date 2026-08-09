@@ -6,7 +6,7 @@ import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./q
 import { quizPromptCopy } from "./quizCopy";
 
 const HDL = ["path.kmap_cover", "path.pla_and_or", "path.mux_select"] as const;
-const FAQ_CMOS = ["mit", "factory", "emptyEndgame", "exam", "progress", "crash"] as const;
+const FAQ_CMOS = ["mit", "factory", "emptyEndgame", "exam", "progress", "crash", "softlock"] as const;
 
 describe("FAQ CMOS specialty depth + combinational HDL path quiz", () => {
   it("MIT/factory/exam/progress/crash name CMOS; HDL path items grade", () => {

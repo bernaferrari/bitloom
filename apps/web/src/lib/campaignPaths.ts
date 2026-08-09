@@ -187,12 +187,18 @@ export function certificationProgress(completed: string[]): {
 } {
   const done = CERTIFICATION_CAPSULE_IDS.filter((id) => completed.includes(id)).length;
   const nextId = CERTIFICATION_CAPSULE_IDS.find((id) => !completed.includes(id));
-  return {
+  const progress: {
+    done: number;
+    total: number;
+    nextId?: string;
+    complete: boolean;
+  } = {
     done,
     total: CERTIFICATION_CAPSULE_IDS.length,
-    nextId,
     complete: done >= CERTIFICATION_CAPSULE_IDS.length,
   };
+  if (nextId !== undefined) progress.nextId = nextId;
+  return progress;
 }
 
 /** Next incomplete Gate-1 cert capsule in spine order. */
@@ -227,18 +233,19 @@ export function loadCampaign(): CampaignProgress {
     if (!raw) return defaultCampaign();
     const p = JSON.parse(raw) as CampaignProgress;
     const completed = Array.isArray(p.completed) ? p.completed.map(String) : [];
-    return {
+    const next: CampaignProgress = {
       completed,
-      activeId: p.activeId,
       certificationComplete: !!p.certificationComplete || certificationComplete(completed),
       gate1StaticReady:
         !!p.gate1StaticReady ||
         completed.includes("sf.gate1-boss") ||
         completed.includes("sf.or-static"),
-      pathId: p.pathId,
-      difficulty: p.difficulty,
-      pathChosenAt: p.pathChosenAt,
     };
+    if (p.activeId !== undefined) next.activeId = p.activeId;
+    if (p.pathId !== undefined) next.pathId = p.pathId;
+    if (p.difficulty !== undefined) next.difficulty = p.difficulty;
+    if (p.pathChosenAt !== undefined) next.pathChosenAt = p.pathChosenAt;
+    return next;
   } catch {
     return defaultCampaign();
   }
@@ -266,8 +273,9 @@ export function syncCampaignFromMissions(completed: string[], activeId?: string)
   const next: CampaignProgress = {
     ...prev,
     completed: [...new Set([...prev.completed, ...completed])],
-    activeId: activeId ?? prev.activeId,
   };
+  const nextActive = activeId ?? prev.activeId;
+  if (nextActive !== undefined) next.activeId = nextActive;
   next.certificationComplete = certificationComplete(next.completed);
   saveCampaign(next);
   return next;

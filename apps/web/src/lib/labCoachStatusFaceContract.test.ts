@@ -20,6 +20,7 @@ describe("lab coach status face i18n", () => {
     const lits = [...dock.matchAll(/status\(\s*"([^"]+)"\s*\)/g)].map((m) => m[1]);
     expect(lits.length).toBeGreaterThan(10);
     for (const s of lits) {
+      if (!s) continue;
       const pt = localizeCoachFace(s, "pt-BR");
       expect(pt.length, s).toBeGreaterThan(0);
       // known EN faces should have PT maps when they are pedagogy strings

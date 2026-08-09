@@ -71,7 +71,9 @@ describe("memory/ISA path quiz + pathChoice/exam advanced graft + prefs", () => 
     for (const key of ["computer_org", "interconnect", "memory_systems", "cmos", "digital_abstraction"] as const) {
       const m = prefSrc.match(new RegExp(`${key}:\\s*\\[([^\\]]+)\\]`));
       expect(m, key).toBeTruthy();
-      const labs = (m![1].match(/sf\.[\w-]+/g) || []);
+      const group = m![1];
+      expect(group, key).toBeTruthy();
+      const labs = group!.match(/sf\.[\w-]+/g) || [];
       expect(labs.length, key).toBeGreaterThanOrEqual(6);
     }
     expect(prefSrc).toMatch(/computer_org:[\s\S]*?sf\.stall-tax/);

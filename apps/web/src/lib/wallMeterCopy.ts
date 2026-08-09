@@ -72,10 +72,12 @@ export function localizeWallMeter(
       : `Faça Make Chip de um bit-slice primeiro, depois carimbe ×${stamp.need} para a largura.`;
     stamp = { ...stamp, blurb: withWallLiving(blurb, locale) };
   }
-  return {
+  const next: WallBudgetMeter = {
     ...meter,
     jobTitle: localizeJobTitle(meter.jobTitle, locale),
     chips,
-    stamp,
   };
+  if (stamp) next.stamp = stamp;
+  else delete next.stamp;
+  return next;
 }

@@ -9,7 +9,8 @@ describe("Steam short description MIT + honesty", () => {
     const m = store.match(/## Short description[^\n]*\n([^\n]+)/);
     expect(m).toBeTruthy();
     const line = m![1];
-    expect(line.length).toBeLessThanOrEqual(300);
+    expect(line).toBeDefined();
+    expect(line!.length).toBeLessThanOrEqual(300);
     expect(line).toMatch(/Predict/i);
     expect(line).toMatch(/Make Chip|RISC/i);
     expect(line).toMatch(/optional|Demand/i);

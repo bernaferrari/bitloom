@@ -251,7 +251,7 @@ export type LabCoachDockProps = {
   missionId: string | null | undefined;
   completedCount?: number;
   /** Campaign path difficulty — gentle opens coach earlier. */
-  pathDifficulty?: "gentle" | "standard" | "hardline" | null;
+  pathDifficulty?: "gentle" | "standard" | "hardline" | null | undefined;
   onStatus?: (msg: string) => void;
   onApplyBoard?: () => void;
 };
@@ -2616,7 +2616,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                     ran: true,
                     locale: localeId(),
                   });
-                  status(s.takeaway + " · " + s.expectLine));
+                  status(s.takeaway + " · " + s.expectLine);
                 }}
               >{t("coach.runCore", localeId())}</button>
               <button

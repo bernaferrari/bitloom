@@ -20,7 +20,7 @@ describe("mission copy full spine i18n", () => {
       const base = missionById(id)!;
       const pt = missionCopy(id, "pt-BR", {
         title: base.title,
-        desire: base.desire,
+        ...(base.desire !== undefined ? { desire: base.desire } : {}),
         goal: base.goal,
         blurb: base.blurb,
       });

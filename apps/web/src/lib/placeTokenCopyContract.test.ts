@@ -28,7 +28,13 @@ describe("place what/labels tokens i18n", () => {
     const labels = [...app.matchAll(/placeLabelsCopy\((["'])([^"']+)\1/g)].map((m) => m[2]);
     const wc = new Set(placeWhatCoverage());
     const lc = new Set(placeLabelsCoverage());
-    for (const w of whats) expect(wc.has(w), w).toBe(true);
-    for (const l of labels) expect(lc.has(l), l).toBe(true);
+    for (const w of whats) {
+      if (!w) continue;
+      expect(wc.has(w), w).toBe(true);
+    }
+    for (const l of labels) {
+      if (!l) continue;
+      expect(lc.has(l), l).toBe(true);
+    }
   });
 });

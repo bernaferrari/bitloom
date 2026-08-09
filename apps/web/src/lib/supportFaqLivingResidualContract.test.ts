@@ -6,11 +6,21 @@ describe("Support FAQ residual answers name Living Device", () => {
     const en = Object.fromEntries(supportFaqItems("en").map((x) => [x.id, x]));
     const pt = Object.fromEntries(supportFaqItems("pt-BR").map((x) => [x.id, x]));
     for (const id of ["progress", "crash", "exam", "deck", "pathChoice", "emptyEndgame", "factory"] as const) {
-      expect(en[id].a, id).toMatch(/Living Device/i);
-      expect(pt[id].a, id).toMatch(/Dispositivo Vivo/i);
+      const enItem = en[id];
+      const ptItem = pt[id];
+      expect(enItem).toBeDefined();
+      expect(ptItem).toBeDefined();
+      expect(enItem!.a, id).toMatch(/Living Device/i);
+      expect(ptItem!.a, id).toMatch(/Dispositivo Vivo/i);
     }
-    expect(en.exam.a).toMatch(/labs stay open|readiness/i);
-    expect(en.deck.a).toMatch(/Make Chip|Demand|top-right/i);
-    expect(pt.progress.a).toMatch(/backup|eixo/i);
+    const enExam = en.exam;
+    const enDeck = en.deck;
+    const ptProgress = pt.progress;
+    expect(enExam).toBeDefined();
+    expect(enDeck).toBeDefined();
+    expect(ptProgress).toBeDefined();
+    expect(enExam!.a).toMatch(/labs stay open|readiness/i);
+    expect(enDeck!.a).toMatch(/Make Chip|Demand|top-right/i);
+    expect(ptProgress!.a).toMatch(/backup|eixo/i);
   });
 });

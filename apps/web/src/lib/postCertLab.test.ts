@@ -52,7 +52,6 @@ describe("post-cert boolean lab", () => {
       ...defaultCampaign(),
       completed,
       certificationComplete: true,
-      pathId: undefined,
     });
     expect(needsPathChoice(loadCampaign())).toBe(true);
     chooseArchitecturePath("riscv", "standard");

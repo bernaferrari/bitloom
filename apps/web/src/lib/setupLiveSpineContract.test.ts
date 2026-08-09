@@ -66,6 +66,7 @@ describe("living setup-live on sequential spine (MIT timing pedagogy)", () => {
     expect(hold.scaffold).toBe("blueprint");
 
     const weak = livingLabsForWeakDomains(["sequential_timing"])[0];
-    expect(weak.missionId).toMatch(/setup-live|edge-rise|reg-hold|two-ff|fsm|traffic/);
+    expect(weak).toBeDefined();
+    expect(weak!.missionId).toMatch(/setup-live|edge-rise|reg-hold|two-ff|fsm|traffic/);
   });
 });

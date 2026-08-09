@@ -25,8 +25,8 @@ describe("sf.reg-hold cert spine", () => {
   });
 
   it("structure clear with predict; next timing-delay", () => {
-    resetPredGate();
     const m = missionById("sf.reg-hold")!;
+    resetPredGate(m.requirePrediction === true);
     expect(recommendedPlaceType(m, [])).toBe("C-REGISTER");
     const comps = [
       { id: "d", typeId: "C-INPUT", x: 180, y: 200, label: "D" },
@@ -46,9 +46,9 @@ describe("sf.reg-hold cert spine", () => {
     setPredLocked(false);
     expect(
       canAwardMissionClear({
-        requirePrediction: m.requirePrediction,
-        scaffold: m.scaffold,
-        kind: m.kind,
+        ...(m.requirePrediction !== undefined ? { requirePrediction: m.requirePrediction } : {}),
+        ...(m.scaffold !== undefined ? { scaffold: m.scaffold } : {}),
+        ...(m.kind !== undefined ? { kind: m.kind } : {}),
         structureOk: true,
         predictionLocked: false,
       }),
@@ -56,9 +56,9 @@ describe("sf.reg-hold cert spine", () => {
     setPredLocked(true);
     expect(
       canAwardMissionClear({
-        requirePrediction: m.requirePrediction,
-        scaffold: m.scaffold,
-        kind: m.kind,
+        ...(m.requirePrediction !== undefined ? { requirePrediction: m.requirePrediction } : {}),
+        ...(m.scaffold !== undefined ? { scaffold: m.scaffold } : {}),
+        ...(m.kind !== undefined ? { kind: m.kind } : {}),
         structureOk: true,
         predictionLocked: true,
       }),

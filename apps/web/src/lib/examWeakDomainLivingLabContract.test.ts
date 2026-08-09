@@ -26,12 +26,16 @@ describe("exam weak domains hand off to Living Device labs", () => {
     for (const l of labs) {
       if (!byDom[l.domainId]) byDom[l.domainId] = l;
     }
-    expect(byDom.microarchitecture.missionId).toMatch(/^sf\./);
-    expect(byDom.microarchitecture.scaffold).toBe("living");
-    expect(SIGNAL_FOUNDRY.some((c) => c.id === byDom.microarchitecture.missionId)).toBe(true);
-    expect(byDom.boolean_algebra.missionId).toMatch(/or-cover|blink|and|mux|half|full/);
-    expect(byDom.cmos.missionId).toMatch(/cmos/);
-    expect(byDom.interconnect.missionId).toMatch(/ready-valid|handshake|valid-stall|arbiter/);
+    expect(byDom.microarchitecture).toBeDefined();
+    expect(byDom.microarchitecture!.missionId).toMatch(/^sf\./);
+    expect(byDom.microarchitecture!.scaffold).toBe("living");
+    expect(SIGNAL_FOUNDRY.some((c) => c.id === byDom.microarchitecture!.missionId)).toBe(true);
+    expect(byDom.boolean_algebra).toBeDefined();
+    expect(byDom.boolean_algebra!.missionId).toMatch(/or-cover|blink|and|mux|half|full/);
+    expect(byDom.cmos).toBeDefined();
+    expect(byDom.cmos!.missionId).toMatch(/cmos/);
+    expect(byDom.interconnect).toBeDefined();
+    expect(byDom.interconnect!.missionId).toMatch(/ready-valid|handshake|valid-stall|arbiter/);
 
     const alu = livingLabForMission("sf.alu-or");
     expect(alu?.scaffold).toBe("living");

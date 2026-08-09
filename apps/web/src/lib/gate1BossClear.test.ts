@@ -52,8 +52,8 @@ describe("sf.gate1-boss living contract", () => {
   });
 
   it("living needs prediction lock; static finale then next reg-hold", () => {
-    resetPredGate();
     const m = missionById("sf.gate1-boss")!;
+    resetPredGate(!!m.requirePrediction);
     const comps = [
       { id: "a", typeId: "C-INPUT", x: 180, y: 200, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 180, y: 300, label: "B" },
@@ -71,8 +71,8 @@ describe("sf.gate1-boss living contract", () => {
     expect(
       canAwardMissionClear({
         requirePrediction: true,
-        scaffold: m.scaffold,
-        kind: m.kind,
+        ...(m.scaffold !== undefined ? { scaffold: m.scaffold } : {}),
+        ...(m.kind !== undefined ? { kind: m.kind } : {}),
         structureOk: true,
         predictionLocked: false,
       }),
@@ -81,8 +81,8 @@ describe("sf.gate1-boss living contract", () => {
     expect(
       canAwardMissionClear({
         requirePrediction: true,
-        scaffold: m.scaffold,
-        kind: m.kind,
+        ...(m.scaffold !== undefined ? { scaffold: m.scaffold } : {}),
+        ...(m.kind !== undefined ? { kind: m.kind } : {}),
         structureOk: true,
         predictionLocked: true,
       }),

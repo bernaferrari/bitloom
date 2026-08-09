@@ -127,10 +127,10 @@ export type FanfarePlayOpts = {
 
 /** Play planned fanfare. Safe no-op when muted or AudioContext missing. */
 export function playClearFanfare(opts: FanfarePlayOpts = {}): FanfarePlan {
-  const plan = clearFanfarePlan({
-    underBudget: opts.underBudget,
-    streak: opts.streak,
-  });
+  const planOpts: { underBudget?: boolean; streak?: number } = {};
+  if (opts.underBudget !== undefined) planOpts.underBudget = opts.underBudget;
+  if (opts.streak !== undefined) planOpts.streak = opts.streak;
+  const plan = clearFanfarePlan(planOpts);
   try {
     opts.haptic?.(plan.haptic);
   } catch {

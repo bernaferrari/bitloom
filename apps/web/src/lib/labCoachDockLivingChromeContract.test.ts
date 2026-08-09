@@ -27,7 +27,7 @@ describe("lab coach dock CTAs anchor Living Device (Steam stranger chrome)", () 
       const pt = t(key, "pt-BR");
       expect(pt.length, key).toBeGreaterThan(3);
       // beat is the one intentional short PT step label (Passo)
-      if (key !== "coach.beat") {
+      if ((key as string) !== "coach.beat") {
         expect(pt, key).toMatch(/Dispositivo Vivo|Passo|Reiniciar|Limpar|Avaliar|DISPARAR|Alternar|Correção|Mais|Menos|Borda|segurar|Clock|core|Modo|Inverter/i);
       }
     }

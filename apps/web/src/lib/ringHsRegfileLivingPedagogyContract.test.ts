@@ -55,7 +55,7 @@ describe("ring token, VALID/READY, regfile SEL on Living Device", () => {
     ).toMatch(/Dispositivo Vivo/i);
 
     let slots = emptySlots(4);
-    slots = writeRegfile(slots, 2, 1);
+    slots = writeRegfile(slots, { sel: 2, we: 1, d: 1 }).slots;
     const snap = buildRegfileSnap({
       width: 4,
       sel: 2,

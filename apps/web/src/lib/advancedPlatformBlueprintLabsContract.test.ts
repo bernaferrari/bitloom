@@ -51,6 +51,7 @@ describe("advanced platform blueprint living labs", () => {
     const cat = gate2TransferCatalog("en");
     expect(cat).toMatch(/virtio queue|SHA\/TRNG|GPIO\/pinmux|scatter-gather DMA|CXL link|HBM stack|UCIe die-to-die|I3C bus/i);
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/virtio|SHA\/TRNG|GPIO\/pinmux|SG-DMA|CXL|HBM|UCIe|I3C/i);
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
   });
 });

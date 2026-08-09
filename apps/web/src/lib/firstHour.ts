@@ -1229,9 +1229,11 @@ export function firstLightBridgeSegments(
   const y =
     outputs.find((c) => (c.label || "").toUpperCase() === "Y") ??
     outputs.slice().sort((p, q) => q.x - p.x)[0];
+  if (!a || !y) return null;
   // prefer NOT between A and Y in x
   const midX = (a.x + y.x) / 2;
   const n = nots.slice().sort((p, q) => Math.abs(p.x + 20 - midX) - Math.abs(q.x + 20 - midX))[0];
+  if (!n) return null;
   const aOut = pinCenter(a, "out");
   const nIn = pinCenter(n, "in");
   const nOut = pinCenter(n, "out");
@@ -1274,11 +1276,12 @@ export function andBridgeSegments(
   const a = byLabel("A") ?? inputs.slice().sort((p, q) => p.y - q.y)[0];
   const b =
     byLabel("B") ??
-    inputs.filter((c) => c.id !== a.id).sort((p, q) => p.y - q.y)[0];
+    inputs.filter((c) => c.id !== a?.id).sort((p, q) => p.y - q.y)[0];
   const y =
     outputs.find((c) => (c.label || "").toUpperCase() === "Y") ??
     outputs.slice().sort((p, q) => q.x - p.x)[0];
   const g = ands.slice().sort((p, q) => p.x - q.x)[0];
+  if (!a || !b || !y || !g) return null;
   const aOut = { x: a.x + 28, y: a.y + 14 };
   const bOut = { x: b.x + 28, y: b.y + 14 };
   const gA = { x: g.x + 0, y: g.y + 12 };
@@ -1323,15 +1326,16 @@ export function muxBridgeSegments(
   const lab = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
   const sorted = inputs.slice().sort((p, q) => p.y - q.y);
   const a = lab("A") ?? sorted[0];
-  const b = lab("B") ?? sorted.find((c) => c.id !== a.id) ?? sorted[1];
+  const b = lab("B") ?? sorted.find((c) => c.id !== a?.id) ?? sorted[1];
   const s =
     lab("S") ??
-    sorted.find((c) => c.id !== a.id && c.id !== b.id) ??
+    sorted.find((c) => c.id !== a?.id && c.id !== b?.id) ??
     sorted[2];
   const y =
     outputs.find((c) => (c.label || "").toUpperCase() === "Y") ??
     outputs.slice().sort((p, q) => q.x - p.x)[0];
   const m = muxes.slice().sort((p, q) => p.x - q.x)[0];
+  if (!a || !b || !s || !y || !m) return null;
   const outPin = (c: WireBridgeComp) => ({ x: c.x + 28, y: c.y + 14 });
   const mA = { x: m.x + 0, y: m.y + 10 };
   const mB = { x: m.x + 0, y: m.y + 22 };
@@ -1382,15 +1386,16 @@ export function halfAddBridgeSegments(
   const labO = (L: string) => outputs.find((c) => (c.label || "").toUpperCase() === L);
   const sortedIn = inputs.slice().sort((p, q) => p.y - q.y);
   const a = labI("A") ?? sortedIn[0];
-  const b = labI("B") ?? sortedIn.find((c) => c.id !== a.id) ?? sortedIn[1];
+  const b = labI("B") ?? sortedIn.find((c) => c.id !== a?.id) ?? sortedIn[1];
   const sum =
     labO("SUM") ??
     outputs.slice().sort((p, q) => p.y - q.y)[0];
   const carry =
     labO("CARRY") ??
-    outputs.filter((c) => c.id !== sum.id).sort((p, q) => p.y - q.y)[0];
+    outputs.filter((c) => c.id !== sum?.id).sort((p, q) => p.y - q.y)[0];
   const xor = xors.slice().sort((p, q) => p.y - q.y)[0];
   const and = ands.slice().sort((p, q) => p.y - q.y)[0];
+  if (!a || !b || !sum || !carry || !xor || !and) return null;
   const outPin = (c: WireBridgeComp) => ({ x: c.x + 28, y: c.y + 14 });
   // gate pins: A(0,12) B(0,28) Y(48,20) — XOR may be width 48
   const gInA = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 12 });
@@ -1431,6 +1436,7 @@ export function fullAdderTextbookPlan(
   const sortedOut = outputs.slice().sort((p, q) => p.y - q.y);
   const sum = labO("SUM") ?? sortedOut[0];
   const cout = labO("COUT") ?? sortedOut[1];
+  if (!a || !b || !cin || !sum || !cout) return null;
 
   // Prefer existing gates if learner already placed enough; else textbook coords
   const xors = components.filter((c) => c.typeId === "C-XOR").slice().sort((p, q) => p.x - q.x || p.y - q.y);
@@ -1684,6 +1690,7 @@ export function fsmToggleBridgeSegments(
     outputs.slice().sort((p, q) => q.x - p.x)[0];
   const xor = xors.slice().sort((p, q) => p.x - q.x)[0];
   const reg = regs.slice().sort((p, q) => p.x - q.x)[0];
+  if (!tIn || !clk || !qOut || !xor || !reg) return null;
   const outP = (c: WireBridgeComp) => ({ x: c.x + 28, y: c.y + 14 });
   const xA = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 12 });
   const xB = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 28 });
@@ -1747,6 +1754,7 @@ export function shiftRegBridgeSegments(
   const q1 = labO("Q1") ?? sortedOut[1];
   const r0 = regs[0];
   const r1 = regs[1];
+  if (!d || !clk || !q0 || !q1 || !r0 || !r1) return null;
   const outP = (c: WireBridgeComp) => ({ x: c.x + 28, y: c.y + 14 });
   const rD = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 12 });
   const rClk = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 28 });
@@ -1799,11 +1807,12 @@ export function gate1BossNandBridgeSegments(
   const lab = (L: string) => inputs.find((c) => (c.label || "").toUpperCase() === L);
   const sorted = inputs.slice().sort((p, q) => p.y - q.y);
   const a = lab("A") ?? sorted[0];
-  const b = lab("B") ?? sorted.find((c) => c.id !== a.id) ?? sorted[1];
+  const b = lab("B") ?? sorted.find((c) => c.id !== a?.id) ?? sorted[1];
   const y =
     outputs.find((c) => (c.label || "").toUpperCase() === "Y") ??
     outputs.slice().sort((p, q) => q.x - p.x)[0];
   const n = nands.slice().sort((p, q) => p.x - q.x)[0];
+  if (!a || !b || !y || !n) return null;
   const outP = (c: WireBridgeComp) => ({ x: c.x + 28, y: c.y + 14 });
   const gA = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 12 });
   const gB = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 28 });
@@ -1850,6 +1859,7 @@ export function regHoldBridgeSegments(
     outputs.find((c) => (c.label || "").toUpperCase() === "Q") ??
     outputs.slice().sort((p, q) => q.x - p.x)[0];
   const reg = regs.slice().sort((p, q) => p.x - q.x)[0];
+  if (!d || !clk || !q || !reg) return null;
   const outP = (c: WireBridgeComp) => ({ x: c.x + 28, y: c.y + 14 });
   const rD = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 12 });
   const rClk = (g: WireBridgeComp) => ({ x: g.x + 0, y: g.y + 28 });
@@ -2943,6 +2953,7 @@ export function aluOrTextbookPlan(components: WireBridgeComp[]): {
   const y =
     outputs.find((c) => (c.label || "").toUpperCase() === "Y") ??
     outputs.slice().sort((p, q) => q.x - p.x)[0];
+  if (!a || !b || !op || !y) return null;
 
   const xors = components.filter((c) => c.typeId === "C-XOR");
   const ors = components.filter((c) => c.typeId === "C-OR");
@@ -3035,7 +3046,7 @@ export function shift2TextbookPlan(components: WireBridgeComp[]): {
     { id: lab(inputs, "S")?.id, label: "S", typeId: "C-INPUT", x: 100, y: 320 },
     { id: lab(outputs, "Y0")?.id, label: "Y0", typeId: "C-LED", x: 560, y: 156 },
     { id: lab(outputs, "Y1")?.id, label: "Y1", typeId: "C-LED", x: 560, y: 236 },
-  ].filter((s) => s.id);
+  ].filter((s): s is { id: string; label: string; typeId: string; x: number; y: number } => !!s.id);
 
   return { places, wires, snaps };
 }
@@ -3122,7 +3133,7 @@ export function counter4TextbookPlan(components: WireBridgeComp[]): {
     { id: labO("Q1")?.id, x: 560, y: 206 },
     { id: labO("Q2")?.id, x: 560, y: 306 },
     { id: labO("Q3")?.id, x: 560, y: 426 },
-  ].filter((s) => s.id);
+  ].filter((s): s is { id: string; x: number; y: number } => !!s.id);
 
   return { places, wires, snaps };
 }
@@ -3186,7 +3197,7 @@ export function ring3TextbookPlan(components: WireBridgeComp[]): {
     { id: labO("Q0")?.id, x: 640, y: 166 },
     { id: labO("Q1")?.id, x: 640, y: 266 },
     { id: labO("Q2")?.id, x: 640, y: 366 },
-  ].filter((s) => s.id);
+  ].filter((s): s is { id: string; x: number; y: number } => !!s.id);
 
   return { places, wires, snaps };
 }
@@ -3236,7 +3247,7 @@ export function gray2TextbookPlan(components: WireBridgeComp[]): {
     { id: clk.id, x: 100, y: 260 },
     { id: labO("Q0")?.id, x: 660, y: 166 },
     { id: labO("Q1")?.id, x: 660, y: 286 },
-  ].filter((s) => s.id);
+  ].filter((s): s is { id: string; x: number; y: number } => !!s.id);
   return { places, wires, snaps };
 }
 
@@ -3290,7 +3301,7 @@ export function uartShiftTextbookPlan(components: WireBridgeComp[]): {
     { id: labO("Q0")?.id, x: 280, y: 320 },
     { id: labO("Q1")?.id, x: 460, y: 320 },
     { id: labO("Q2")?.id, x: 640, y: 320 },
-  ].filter((s) => s.id);
+  ].filter((s): s is { id: string; x: number; y: number } => !!s.id);
   return { places, wires, snaps };
 }
 
@@ -3753,15 +3764,26 @@ export function budgetCoachLineParts(
   if (!limits) {
     return { kind: "free", gates: budget.gates, wires: budget.wires, delay: budget.delay };
   }
-  return {
+  const capped: {
+    kind: "free" | "capped";
+    gates?: number;
+    wires: number;
+    delay: number;
+    maxGates?: number;
+    maxDelay?: number;
+    maxArea?: number;
+    gatesOver?: boolean;
+    delayOver?: boolean;
+  } = {
     kind: "capped",
     gates: budget.gates,
     wires: budget.wires,
     delay: budget.delay,
-    maxGates: limits.maxGates,
-    maxDelay: limits.maxDelay,
-    maxArea: limits.maxArea,
     gatesOver: limits.maxGates != null ? budget.gates > limits.maxGates : false,
     delayOver: limits.maxDelay != null ? budget.delay > limits.maxDelay : false,
   };
+  if (limits.maxGates !== undefined) capped.maxGates = limits.maxGates;
+  if (limits.maxDelay !== undefined) capped.maxDelay = limits.maxDelay;
+  if (limits.maxArea !== undefined) capped.maxArea = limits.maxArea;
+  return capped;
 }

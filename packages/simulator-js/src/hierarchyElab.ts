@@ -161,7 +161,7 @@ export function netlistFromCircuit(
   wires: readonly { id: string; points: number[] | { x: number; y: number }[] }[],
   lib?: CircuitBodyLib | Record<string, unknown>,
   opts?: { prefix?: string; stack?: string[]; nested?: boolean },
-): Netlist {
+): ElabResult {
   const prefix = opts?.prefix ?? "";
   const stack = opts?.stack ?? [];
   const nested = opts?.nested === true;

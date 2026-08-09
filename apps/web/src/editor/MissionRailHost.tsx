@@ -35,7 +35,7 @@ type HostProps = {
   onReview: () => void;
   onPathChosen?: () => void;
   /** Center cleared toast owns Next CTAs. */
-  celebrateActive?: boolean;
+  celebrateActive: boolean;
   epoch: number;
   onOpenArch?: () => void;
 };
@@ -292,7 +292,7 @@ export function MissionRailHost(props: HostProps) {
             onNext={props.onNext}
             onSelect={props.onSelect}
             onReview={props.onReview}
-            onPathChosen={props.onPathChosen}
+            {...(props.onPathChosen !== undefined ? { onPathChosen: props.onPathChosen } : {})}
             celebrateActive={props.celebrateActive}
           />
         ),

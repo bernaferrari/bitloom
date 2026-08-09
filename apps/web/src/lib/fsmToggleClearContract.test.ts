@@ -26,7 +26,7 @@ describe("sf.fsm-toggle cert spine", () => {
   });
 
   it("XOR then REGISTER; structure clear; next shift-reg", () => {
-    resetPredGate();
+    resetPredGate(true);
     const m = missionById("sf.fsm-toggle")!;
     expect(recommendedPlaceType(m, [])).toBe("C-XOR");
     expect(recommendedPlaceType(m, [{ typeId: "C-XOR" }])).toBe("C-REGISTER");
@@ -49,25 +49,20 @@ describe("sf.fsm-toggle cert spine", () => {
     expect(structure.ok, structure.message).toBe(true);
     setPredDraft({ Q: "0" });
     setPredLocked(false);
-    expect(
-      canAwardMissionClear({
-        requirePrediction: m.requirePrediction,
-        scaffold: m.scaffold,
-        kind: m.kind,
-        structureOk: true,
-        predictionLocked: false,
-      }),
-    ).toBe(false);
+    const awardOpts: {
+      predictionLocked: boolean;
+      structureOk: boolean;
+      requirePrediction?: boolean;
+      scaffold?: string;
+      kind?: string;
+    } = { structureOk: true, predictionLocked: false };
+    if (m.requirePrediction !== undefined) awardOpts.requirePrediction = m.requirePrediction;
+    if (m.scaffold !== undefined) awardOpts.scaffold = m.scaffold;
+    if (m.kind !== undefined) awardOpts.kind = m.kind;
+    expect(canAwardMissionClear(awardOpts)).toBe(false);
     setPredLocked(true);
-    expect(
-      canAwardMissionClear({
-        requirePrediction: m.requirePrediction,
-        scaffold: m.scaffold,
-        kind: m.kind,
-        structureOk: true,
-        predictionLocked: true,
-      }),
-    ).toBe(true);
+    awardOpts.predictionLocked = true;
+    expect(canAwardMissionClear(awardOpts)).toBe(true);
     expect(
       nextMissionAfterClear({
         completed: [

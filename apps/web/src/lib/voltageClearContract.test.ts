@@ -27,9 +27,9 @@ describe("sf.voltage blueprint cert", () => {
     expect(strong.hits.length).toBeGreaterThanOrEqual(3);
     expect(
       canAwardMissionClear({
-        requirePrediction: m.requirePrediction,
-        scaffold: m.scaffold,
-        kind: m.kind,
+        ...(m.requirePrediction !== undefined ? { requirePrediction: m.requirePrediction } : {}),
+        ...(m.scaffold !== undefined ? { scaffold: m.scaffold } : {}),
+        ...(m.kind !== undefined ? { kind: m.kind } : {}),
         structureOk: true,
         predictionLocked: false,
       }),

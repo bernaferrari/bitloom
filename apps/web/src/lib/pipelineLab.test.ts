@@ -156,7 +156,7 @@ describe("pipeline lab path (spine capstone)", () => {
   });
 
   it("full spine stage chain boolean→…→pipeline", () => {
-    let done = [...CERTIFICATION_CAPSULE_IDS];
+    let done: string[] = [...CERTIFICATION_CAPSULE_IDS];
     const steps: string[] = [];
     const clears = [
       ["sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.rom-lut", "sf.cmp-gt", "sf.fp-order", "sf.shift2"],

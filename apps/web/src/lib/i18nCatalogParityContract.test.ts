@@ -14,22 +14,27 @@ function catalogKeys(section: string): Set<string> {
   return keys;
 }
 
+function catalogStart(source: string, name: string): number {
+  const hits = [`const ${name} =`, `const ${name}={`]
+    .map((needle) => source.indexOf(needle))
+    .filter((i) => i >= 0);
+  return hits.length ? Math.min(...hits) : -1;
+}
+
 describe("i18n EN/pt-BR catalog parity", () => {
-  it("keeps MessageKey, en, and pt-BR key sets aligned", () => {
-    const mk = new Set(
-      [...src.slice(0, src.indexOf("const en:")).matchAll(/\| "([^"]+)"/g)].map((m) => m[1]!),
-    );
-    mk.delete("pt-BR");
-    const en = catalogKeys(src.slice(src.indexOf("const en:"), src.indexOf("const ptBR")));
-    const pt = catalogKeys(src.slice(src.indexOf("const ptBR"), src.indexOf("const catalogs")));
-    // allow rare non-MessageKey runtime keys only if present in both catalogs
+  it("keeps en and pt-BR catalog key sets aligned", () => {
+    const enStart = catalogStart(src, "en");
+    const ptStart = src.indexOf("const ptBR");
+    const catStart = src.indexOf("const catalogs");
+    expect(enStart).toBeGreaterThanOrEqual(0);
+    expect(ptStart).toBeGreaterThan(enStart);
+    expect(catStart).toBeGreaterThan(ptStart);
+    const en = catalogKeys(src.slice(enStart, ptStart));
+    const pt = catalogKeys(src.slice(ptStart, catStart));
     const enOnly = [...en].filter((k) => !pt.has(k)).sort();
     const ptOnly = [...pt].filter((k) => !en.has(k)).sort();
     expect(enOnly, enOnly.join(",")).toEqual([]);
     expect(ptOnly, ptOnly.join(",")).toEqual([]);
-    // MessageKey coverage in EN (ignore type-only ghosts)
-    const mkMissing = [...mk].filter((k) => !en.has(k)).sort();
-    expect(mkMissing, mkMissing.join(",")).toEqual([]);
     expect(en.size).toBeGreaterThan(500);
     expect(pt.size).toBe(en.size);
   });

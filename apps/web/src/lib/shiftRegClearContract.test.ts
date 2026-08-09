@@ -25,8 +25,8 @@ describe("sf.shift-reg cert spine", () => {
   });
 
   it("two registers; structure clear; next gate1-boss", () => {
-    resetPredGate();
     const m = missionById("sf.shift-reg")!;
+    resetPredGate(m.requirePrediction === true);
     expect(recommendedPlaceType(m, [])).toBe("C-REGISTER");
     expect(recommendedPlaceType(m, [{ typeId: "C-REGISTER" }])).toBe("C-REGISTER");
     expect(
@@ -55,9 +55,9 @@ describe("sf.shift-reg cert spine", () => {
     setPredLocked(false);
     expect(
       canAwardMissionClear({
-        requirePrediction: m.requirePrediction,
-        scaffold: m.scaffold,
-        kind: m.kind,
+        ...(m.requirePrediction !== undefined ? { requirePrediction: m.requirePrediction } : {}),
+        ...(m.scaffold !== undefined ? { scaffold: m.scaffold } : {}),
+        ...(m.kind !== undefined ? { kind: m.kind } : {}),
         structureOk: true,
         predictionLocked: false,
       }),
@@ -65,9 +65,9 @@ describe("sf.shift-reg cert spine", () => {
     setPredLocked(true);
     expect(
       canAwardMissionClear({
-        requirePrediction: m.requirePrediction,
-        scaffold: m.scaffold,
-        kind: m.kind,
+        ...(m.requirePrediction !== undefined ? { requirePrediction: m.requirePrediction } : {}),
+        ...(m.scaffold !== undefined ? { scaffold: m.scaffold } : {}),
+        ...(m.kind !== undefined ? { kind: m.kind } : {}),
         structureOk: true,
         predictionLocked: true,
       }),

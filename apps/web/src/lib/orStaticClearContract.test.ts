@@ -29,9 +29,9 @@ describe("sf.or-static blueprint cert", () => {
     // static cert can award without prediction lock
     expect(
       canAwardMissionClear({
-        requirePrediction: m.requirePrediction,
-        scaffold: m.scaffold,
-        kind: m.kind,
+        ...(m.requirePrediction !== undefined ? { requirePrediction: m.requirePrediction } : {}),
+        ...(m.scaffold !== undefined ? { scaffold: m.scaffold } : {}),
+        ...(m.kind !== undefined ? { kind: m.kind } : {}),
         structureOk: true,
         predictionLocked: false,
       }),

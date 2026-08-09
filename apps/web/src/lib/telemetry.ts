@@ -27,11 +27,12 @@ export function loadFirstRun(): FirstRunState {
     const raw = localStorage.getItem(FIRST_KEY);
     if (!raw) return { seenWelcome: false, launchCount: 0 };
     const p = JSON.parse(raw) as FirstRunState;
-    return {
+    const next: FirstRunState = {
       seenWelcome: !!p.seenWelcome,
-      firstSeenAt: p.firstSeenAt,
       launchCount: Number(p.launchCount) || 0,
     };
+    if (p.firstSeenAt !== undefined) next.firstSeenAt = p.firstSeenAt;
+    return next;
   } catch {
     return { seenWelcome: false, launchCount: 0 };
   }
@@ -91,7 +92,9 @@ export function recordCrash(err: unknown, path?: string): void {
             .circuitStudioDesktop
         : undefined;
     const desktop = !!desktopBridge;
-    const note: CrashNote = { at: Date.now(), message: message.slice(0, 500), stack, path, desktop };
+    const note: CrashNote = { at: Date.now(), message: message.slice(0, 500), desktop };
+    if (stack !== undefined) note.stack = stack;
+    if (path !== undefined) note.path = path;
     if (typeof localStorage !== "undefined") {
       const prev = loadCrashes();
       const next = [note, ...prev].slice(0, MAX_CRASHES);

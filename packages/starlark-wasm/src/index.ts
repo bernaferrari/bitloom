@@ -115,10 +115,9 @@ export function materializeCircuit(
   },
 ): void {
   for (const c of circuit.components) {
-    api.place(c.typeId, c.x, c.y, {
-      label: c.label,
-      id: c.id,
-    });
+    const opts: { label?: string; id?: string } = { id: c.id };
+    if (c.label !== undefined) opts.label = c.label;
+    api.place(c.typeId, c.x, c.y, opts);
   }
   for (const w of circuit.wires) {
     const pts: { x: number; y: number }[] = [];

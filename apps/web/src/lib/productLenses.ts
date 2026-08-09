@@ -89,5 +89,3 @@ export function lensFlowDir(lens: VizLens): 1 | -1 {
   if (lens === "teaching_electrons" || (lens as string) === "electron_flow") return -1;
   return 1;
 }
-export type RepresentationMode = (typeof REPRESENTATION_MODES)[number]["id"] | string;
-export type SimMode = (typeof SIM_MODES)[number]["id"] | string;

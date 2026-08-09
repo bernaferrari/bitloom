@@ -37,7 +37,7 @@ describe("promoteFoldPorts", () => {
       x: c.x,
       y: c.y,
       label: c.label,
-      refCircuitId: c.refCircuitId,
+      ...(c.refCircuitId !== undefined ? { refCircuitId: c.refCircuitId } : {}),
     }));
     const parentWires = listWires(binding).map((w) => ({ id: w.id as string, points: w.points }));
     const lib = {

@@ -21,9 +21,14 @@ const HOME_KEYS = [
 
 describe("home chrome pt-BR catalog parity", () => {
   it("localizes home assessment chrome keys", () => {
-    const enStart = i18n.indexOf("const en:");
+    const enStartHits = ["const en =", "const en={"]
+      .map((needle) => i18n.indexOf(needle))
+      .filter((i) => i >= 0);
+    const enStart = enStartHits.length ? Math.min(...enStartHits) : -1;
     const ptStart = i18n.indexOf("const ptBR");
     const catStart = i18n.indexOf("const catalogs");
+    expect(enStart).toBeGreaterThanOrEqual(0);
+    expect(ptStart).toBeGreaterThan(enStart);
     const en = i18n.slice(enStart, ptStart);
     const pt = i18n.slice(ptStart, catStart);
     for (const key of HOME_KEYS) {

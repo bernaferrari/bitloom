@@ -34,13 +34,17 @@ describe("MTBF / IO / arith path depth + stuck Law prefix", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
-    expect(counts.sequential_timing).toBeGreaterThanOrEqual(16);
-    expect(counts.interconnect).toBeGreaterThanOrEqual(15);
-    expect(counts.combinational_hdl).toBeGreaterThanOrEqual(17);
-    expect(counts.boolean_algebra).toBeGreaterThanOrEqual(15);
-    expect(counts.computer_org).toBeGreaterThanOrEqual(28);
-    expect(counts.digital_abstraction).toBeGreaterThanOrEqual(13);
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
+    expect(counts.sequential_timing ?? 0).toBeGreaterThanOrEqual(16);
+    expect(counts.interconnect ?? 0).toBeGreaterThanOrEqual(15);
+    expect(counts.combinational_hdl ?? 0).toBeGreaterThanOrEqual(17);
+    expect(counts.boolean_algebra ?? 0).toBeGreaterThanOrEqual(15);
+    expect(counts.computer_org ?? 0).toBeGreaterThanOrEqual(28);
+    expect(counts.digital_abstraction ?? 0).toBeGreaterThanOrEqual(13);
 
         for (const id of ["mit", "softlock", "factory", "pathChoice"] as const) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;

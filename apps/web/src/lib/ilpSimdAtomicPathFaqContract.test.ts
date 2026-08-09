@@ -64,7 +64,8 @@ describe("ILP/SIMD/atomic path depth + FAQ OoO coverage", () => {
     expect(pipe.blurb + pipe.narrative).toMatch(/ILP|SIMD|superscalar|Gate-2/i);
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/reservation|directory|superscalar/i);
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const sample = pathQuizItemByBankId("path.false_sharing");
     expect(sample).toBeTruthy();

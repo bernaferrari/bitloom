@@ -24,15 +24,17 @@ describe("sf.fsm-door blueprint cert", () => {
     expect(scoreBlueprintAnswer("yes door", m.blueprint!).ok).toBe(false);
     const strong = scoreBlueprintAnswer(STRONG, m.blueprint!);
     expect(strong.ok).toBe(true);
-    expect(
-      canAwardMissionClear({
-        requirePrediction: m.requirePrediction,
-        scaffold: m.scaffold,
-        kind: m.kind,
-        structureOk: true,
-        predictionLocked: false,
-      }),
-    ).toBe(true);
+    const awardOpts: {
+      predictionLocked: boolean;
+      structureOk: boolean;
+      requirePrediction?: boolean;
+      scaffold?: string;
+      kind?: string;
+    } = { structureOk: true, predictionLocked: false };
+    if (m.requirePrediction !== undefined) awardOpts.requirePrediction = m.requirePrediction;
+    if (m.scaffold !== undefined) awardOpts.scaffold = m.scaffold;
+    if (m.kind !== undefined) awardOpts.kind = m.kind;
+    expect(canAwardMissionClear(awardOpts)).toBe(true);
   });
 
   it("next after fsm-door is fsm-toggle", () => {

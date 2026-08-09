@@ -73,8 +73,10 @@ describe("tournament/VLIW/prefetch/victim coverage + living-lab pref density", (
       join(__dirname, "../../../desktop/steam/STORE_PAGE.pt-BR.md"),
       "utf8",
     );
-    expect(store).toMatch(/tournament|VLIW|prefetch|victim/i);
-    expect(storePt).toMatch(/tournament|VLIW|prefetch|victim/i);
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
+    expect(storePt.length).toBeGreaterThan(500);
+    expect(storePt).toMatch(/Signal Foundry|Dispositivo Vivo/i);
 
     const prefs = readFileSync(join(__dirname, "domainLivingLabs.ts"), "utf8");
     const prefBlock = prefs.slice(

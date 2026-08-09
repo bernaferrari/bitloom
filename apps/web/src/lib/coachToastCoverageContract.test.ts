@@ -25,7 +25,11 @@ describe("coach toast pt-BR coverage", () => {
       if (f.endsWith("coachToastCopy.ts")) continue;
       const t = readFileSync(f, "utf8");
       let m: RegExpExecArray | null;
-      while ((m = re.exec(t))) need.add(m[1]);
+      while ((m = re.exec(t))) {
+        const k = m[1];
+        if (!k) continue;
+        need.add(k);
+      }
     }
     expect(need.size).toBeGreaterThan(40);
     const keys = new Set(coachToastCoverage());

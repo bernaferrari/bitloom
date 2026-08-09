@@ -33,7 +33,11 @@ describe("RAS/BTB/checkpoint path depth", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(59);
     expect(counts.cmos).toBeGreaterThanOrEqual(37);
     expect(counts.sequential_timing).toBeGreaterThanOrEqual(35);

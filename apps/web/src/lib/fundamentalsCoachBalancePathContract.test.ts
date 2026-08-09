@@ -50,7 +50,11 @@ describe("fundamentals path depth + coach Gate-2 balance tip", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(55);
     expect(counts.fsm).toBeGreaterThanOrEqual(58);
     expect(counts.sequential_timing).toBeGreaterThanOrEqual(67);
@@ -58,7 +62,7 @@ describe("fundamentals path depth + coach Gate-2 balance tip", () => {
     expect(counts.digital_abstraction).toBeGreaterThanOrEqual(59);
     expect(counts.cmos).toBeGreaterThanOrEqual(67);
     expect(counts.computer_org).toBeGreaterThanOrEqual(101);
-    expect(counts.microarchitecture / counts.boolean_algebra).toBeLessThan(1.8);
+    expect((counts.microarchitecture ?? 0) / (counts.boolean_algebra ?? 1)).toBeLessThan(1.8);
 
     const cat = gate2TransferCatalog("en");
     expect(cat).toMatch(/decoder\/demux|SR\/D latch|master-slave|setup\/hold|sync FIFO|ripple\/CLA|Hamming SEC|VGA|6T SRAM|inverter VTC|single vs multi-cycle|Harvard|domain-balanced practice/i);

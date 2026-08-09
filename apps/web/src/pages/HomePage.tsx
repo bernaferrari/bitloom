@@ -151,7 +151,6 @@ export function HomePage() {
     return readinessPercent(loadMastery());
   });
 
-  const [localeId, setLocaleId] = createSignal<LocaleId>(configuredLocale());
   const [homeSupportOpen, setHomeSupportOpen] = createSignal(false);
   onMount(() => {
     const sync = () => {
@@ -196,7 +195,7 @@ export function HomePage() {
       /* ignore */
     }
   }
-  function openLab(name: string, seed: StarterSpec["seed"], missionId?: string) {
+  function openLab(name: string, seed: StarterSpec["seed"] | string, missionId?: string) {
     setState("loading");
     setErrorMessage(undefined);
     try {
@@ -1263,7 +1262,7 @@ export function HomePage() {
                       const order = ["gentle", "standard", "hardline"] as const;
                       const cur = camp.difficulty || pathDifficulty() || "standard";
                       const ix = order.indexOf(cur as (typeof order)[number]);
-                      const next = order[(ix + 1) % order.length];
+                      const next = order[(ix + 1) % order.length] ?? "standard";
                       setCampaignDifficulty(next);
                       setPathDifficulty(next);
                       refresh();

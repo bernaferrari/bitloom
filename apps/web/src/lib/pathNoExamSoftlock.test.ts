@@ -12,7 +12,6 @@ import {
   certificationComplete,
   readyForArchitecturePath,
 } from "./campaignPaths";
-import { readyForArchitecturePath } from "./campaignPaths";
 import { resetExamRecord, examPassed } from "./examGate";
 
 describe("path unlock without exam softlock", () => {
@@ -29,7 +28,6 @@ describe("path unlock without exam softlock", () => {
       ...defaultCampaign(),
       completed,
       certificationComplete: true,
-      pathId: undefined,
     });
     expect(needsPathChoice(loadCampaign())).toBe(true);
     chooseArchitecturePath("riscv", "standard");

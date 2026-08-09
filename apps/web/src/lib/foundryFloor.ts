@@ -155,10 +155,10 @@ export function registerFoldedModule(
     ref: mod.ref,
     kind: mod.kind,
     gates: mod.gates,
-    fromMissionId: mod.fromMissionId,
     createdAt: new Date().toISOString(),
     uses: 0,
   };
+  if (mod.fromMissionId !== undefined) entry.fromMissionId = mod.fromMissionId;
   return {
     ...state,
     modules: [entry, ...state.modules].slice(0, 80),
@@ -662,7 +662,7 @@ export function ensureFoundryFloorCircuit(
       [k: string]: unknown;
     } | null;
     saveProject: (p: never) => void;
-    addCircuitToProject: (projectId: string, name: string) => { project: { id: string; circuits: { id: string; name: string }[]; metadata?: Record<string, string> }; circuitId: string } | null;
+    addCircuitToProject: (projectId: string, name: string) => { project: { id: string; circuits: { id: string; name: string }[]; metadata?: Record<string, string>; activeCircuitId?: string | null }; circuitId: string } | null;
   },
 ): { circuitId: string; created: boolean } | null {
   const p = deps.loadProject(projectId);
@@ -684,13 +684,13 @@ export function ensureFoundryFloorCircuit(
   const added = deps.addCircuitToProject(projectId, FOUNDRY_FLOOR_NAME);
   if (!added) return null;
   // restore previous active circuit — floor is persistent, not always focused
-  const prevActive = p.activeCircuitId;
-  const stamped = {
+  const prevActive = p.activeCircuitId ?? added.project.activeCircuitId;
+  const stamped: typeof added.project & { updatedAt: string; metadata: Record<string, string> } = {
     ...added.project,
-    activeCircuitId: prevActive ?? added.project.activeCircuitId,
     metadata: { ...(added.project.metadata || {}), [FOUNDRY_FLOOR_META_KEY]: added.circuitId },
     updatedAt: new Date().toISOString(),
   };
+  if (prevActive !== undefined) stamped.activeCircuitId = prevActive;
   deps.saveProject(stamped as never);
   return { circuitId: added.circuitId, created: true };
 }
@@ -791,8 +791,11 @@ export function translateFlatPoints(points: number[], dx: number, dy: number): n
   if (!dx && !dy) return points.slice();
   const out = points.slice();
   for (let i = 0; i + 1 < out.length; i += 2) {
-    out[i] += dx;
-    out[i + 1] += dy;
+    const x = out[i];
+    const y = out[i + 1];
+    if (x === undefined || y === undefined) continue;
+    out[i] = x + dx;
+    out[i + 1] = y + dy;
   }
   return out;
 }
@@ -905,13 +908,14 @@ export function wallBudgetMeter(
     };
   }
 
-  return {
+  const meter: WallBudgetMeter = {
     missionId,
     jobTitle: wall.jobTitle,
     chips,
     level,
-    stamp,
   };
+  if (stamp) meter.stamp = stamp;
+  return meter;
 }
 
 
@@ -1003,6 +1007,7 @@ export function stampChainSegments(
   for (let i = 0; i < sorted.length - 1; i++) {
     const a = sorted[i];
     const b = sorted[i + 1];
+    if (!a || !b) continue;
     const from = { x: a.x + box.w, y: a.y + box.h / 2 };
     const to = { x: b.x, y: b.y + box.h / 2 };
     if (Math.abs(from.y - to.y) < 1) {
@@ -1026,6 +1031,7 @@ export function stampIoFanSegments(
   if (!sorted.length) return [];
   const first = sorted[0];
   const last = sorted[sorted.length - 1];
+  if (!first || !last) return [];
   const segs: { x: number; y: number }[][] = [];
   const pinIn = (c: StampModulePos) => ({ x: c.x + 28, y: c.y + 14 });
   const pinOut = (c: StampModulePos) => ({ x: c.x + 0, y: c.y + 14 });

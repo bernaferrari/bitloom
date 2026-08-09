@@ -14,6 +14,7 @@ describe("scaleCopy pt-BR board loanword", () => {
       : src;
     for (const m of ptSection.matchAll(/: "([^"]*)"/g)) {
       const v = m[1];
+      if (!v) continue;
       if (/\bboard\b/i.test(v) && !/placa/i.test(v)) {
         throw new Error(`scaleCopy PT value has bare board: ${v}`);
       }

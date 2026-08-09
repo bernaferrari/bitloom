@@ -8,6 +8,7 @@ import {
 } from "@signal-foundry/collab";
 import { addCircuitToProject, loadProject, saveProject } from "./projectStore";
 import type { ProjectDocument } from "@signal-foundry/project-model";
+import type { CircuitId } from "@signal-foundry/core";
 import { createBlueprintFromSelection } from "./blueprints";
 
 export type FoldModuleResult = {
@@ -60,7 +61,7 @@ export async function foldSelectionToModule(
   // addCircuitToProject activates the child — restore parent as active sheet.
   const fixed: ProjectDocument = {
     ...added.project,
-    activeCircuitId: parentCircuitId,
+    activeCircuitId: parentCircuitId as CircuitId,
     updatedAt: new Date().toISOString(),
   };
   saveProject(fixed);
@@ -88,16 +89,19 @@ export async function foldSelectionToModule(
   const minY = Math.min(...selected.map((c) => c.y));
 
   const { listComponents, listWires } = await import("@signal-foundry/collab");
-  const childComponents = listComponents(doc).map((c) => ({
-    id: c.id as string,
-    typeId: c.typeId,
-    x: c.x,
-    y: c.y,
-    label: c.label,
-    variant: c.variant,
-    refCircuitId: c.refCircuitId,
-    code: c.code,
-  }));
+  const childComponents = listComponents(doc).map((c) => {
+    const item: FoldModuleResult["childComponents"][number] = {
+      id: c.id as string,
+      typeId: c.typeId,
+      x: c.x,
+      y: c.y,
+    };
+    if (c.label !== undefined) item.label = c.label;
+    if (c.variant !== undefined) item.variant = c.variant;
+    if (c.refCircuitId !== undefined) item.refCircuitId = c.refCircuitId;
+    if (c.code !== undefined) item.code = c.code;
+    return item;
+  });
   const childWires = listWires(doc).map((w) => ({
     id: w.id as string,
     points: [...w.points],

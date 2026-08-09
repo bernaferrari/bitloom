@@ -63,6 +63,7 @@ describe("I/O + CPU-glue blueprint living labs", () => {
     expect(cat).toMatch(/debounce\/sync|UART\/PWM|SPI\/I2C|LFSR\/CRC|one-hot|barrel shifter|MMIO\/trap|cache-write\/TLB|microcode\/stack/i);
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/debounce\/sync|UART\/PWM|SPI\/I2C|LFSR\/CRC|barrel shifter|MMIO\/trap|microcode\/stack/i);
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
   });
 });

@@ -94,13 +94,12 @@ export function netlistToBlif(entityNameOrNetlist: string | Netlist, maybeNetlis
       if (g.inputs.length >= 2) {
         lines.push(`.names ${sanitize(g.inputs[0]!)} ${sanitize(g.inputs[1]!)} ${y}`, "10 1", "01 1");
       }
-    }
     } else if (g.kind === "XNOR") {
       // 2-input XNOR cover (equality)
       if (g.inputs.length >= 2) {
         lines.push(`.names ${sanitize(g.inputs[0]!)} ${sanitize(g.inputs[1]!)} ${y}`, "00 1", "11 1");
       }
- else if (g.kind === "BUF") {
+    } else if (g.kind === "BUF") {
       lines.push(`.names ${sanitize(g.inputs[0]!)} ${y}`, "1 1");
     }
   }

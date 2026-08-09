@@ -47,7 +47,11 @@ describe("RAS store/FAQ tokens + foundation path refresh", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.sequential_timing).toBeGreaterThanOrEqual(36);
     expect(counts.fsm).toBeGreaterThanOrEqual(33);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(33);

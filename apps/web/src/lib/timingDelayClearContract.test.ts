@@ -26,8 +26,8 @@ describe("sf.timing-delay cert spine", () => {
   });
 
   it("timed settle passes; next rv32i-sum", () => {
-    resetPredGate();
     const m = missionById("sf.timing-delay")!;
+    resetPredGate(!!m.requirePrediction);
     expect(recommendedPlaceType(m, [])).toBe("C-NOT");
     const comps = [
       { id: "a", typeId: "C-INPUT", x: 200, y: 220, label: "A" },
@@ -45,9 +45,9 @@ describe("sf.timing-delay cert spine", () => {
     setPredLocked(false);
     expect(
       canAwardMissionClear({
-        requirePrediction: m.requirePrediction,
-        scaffold: m.scaffold,
-        kind: m.kind,
+        ...(m.requirePrediction !== undefined ? { requirePrediction: m.requirePrediction } : {}),
+        ...(m.scaffold !== undefined ? { scaffold: m.scaffold } : {}),
+        ...(m.kind !== undefined ? { kind: m.kind } : {}),
         structureOk: true,
         predictionLocked: false,
       }),
@@ -55,9 +55,9 @@ describe("sf.timing-delay cert spine", () => {
     setPredLocked(true);
     expect(
       canAwardMissionClear({
-        requirePrediction: m.requirePrediction,
-        scaffold: m.scaffold,
-        kind: m.kind,
+        ...(m.requirePrediction !== undefined ? { requirePrediction: m.requirePrediction } : {}),
+        ...(m.scaffold !== undefined ? { scaffold: m.scaffold } : {}),
+        ...(m.kind !== undefined ? { kind: m.kind } : {}),
         structureOk: true,
         predictionLocked: true,
       }),

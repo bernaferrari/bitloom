@@ -69,16 +69,21 @@ export function collectLocalBackup(project?: unknown): LocalBackupV2 {
       /* */
     }
   }
-  return {
+  const backup: LocalBackupV2 = {
     exportedAt: new Date().toISOString(),
     version: 2,
     local,
-    missions: local["circuit-studio.missions.v1"],
-    campaign: local["circuit-studio.campaign.v1"],
-    achievements: local["circuit-studio.achievements.v1"],
-    mastery: local["circuit-foundry.mastery.v1"],
-    project,
   };
+  const missions = local["circuit-studio.missions.v1"];
+  const campaign = local["circuit-studio.campaign.v1"];
+  const achievements = local["circuit-studio.achievements.v1"];
+  const mastery = local["circuit-foundry.mastery.v1"];
+  if (missions !== undefined) backup.missions = missions;
+  if (campaign !== undefined) backup.campaign = campaign;
+  if (achievements !== undefined) backup.achievements = achievements;
+  if (mastery !== undefined) backup.mastery = mastery;
+  if (project !== undefined) backup.project = project;
+  return backup;
 }
 
 export function applyLocalBackup(data: LocalBackupV2 | Record<string, unknown>): { ok: boolean; error?: string } {
@@ -101,10 +106,7 @@ export function applyLocalBackup(data: LocalBackupV2 | Record<string, unknown>):
       write("circuit-studio.missions.v1", d.missions);
       write("circuit-studio.campaign.v1", d.campaign);
       write("circuit-studio.achievements.v1", d.achievements);
-      write("circuit-foundry.mastery.v1",
-  "circuit-foundry.floor.v1",
-  "circuit-foundry.focusMode.v1",
-  "circuit-foundry.ownership.v1", d.mastery);
+      write("circuit-foundry.mastery.v1", d.mastery);
     }
     return { ok: true };
   } catch (e) {

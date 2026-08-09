@@ -47,7 +47,7 @@ describe("spine scaffold hints lead with the boolean/timing/arch law", () => {
       expect(pt, id).toMatch(/^Lei:/);
       expect(scaffoldHintCopy(id, "en", en), id).toMatch(/Living Device/);
       // no English Next-PC leak in PT
-      if (id === "sf.branch-pc") {
+      if ((id as string) === "sf.branch-pc") {
         expect(pt).not.toMatch(/Next-PC/i);
       }
     }

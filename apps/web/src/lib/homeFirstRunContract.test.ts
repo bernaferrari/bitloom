@@ -24,7 +24,9 @@ describe("stranger home / storefront honesty", () => {
     expect(configuredSteamAppId()).toBe(0);
     expect(steamStoreReady(0)).toBe(false);
     const cta = steamHomeCta();
-    expect(cta.mode === "pending" || cta.href == null || cta.ready === false || "label" in cta).toBe(true);
+    expect(
+      (cta as { mode?: string }).mode === "pending" || cta.href == null || cta.ready === false || "label" in cta,
+    ).toBe(true);
     if ("ready" in cta) expect(cta.ready).toBe(false);
   });
 

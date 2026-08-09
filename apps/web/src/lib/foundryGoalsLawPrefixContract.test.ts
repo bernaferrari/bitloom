@@ -5,7 +5,7 @@ import { join } from "node:path";
 describe("foundry capsule goals lead with Law: on Living Device", () => {
   it("every goal is Law-/Blueprint-/Edit-prefixed and instructional goals name Living Device", () => {
     const fc = readFileSync(join(__dirname, "foundryCurriculum.ts"), "utf8");
-    const goals = [...fc.matchAll(/goal:\s*"([^"]+)"/g)].map((m) => m[1]);
+    const goals = [...fc.matchAll(/goal:\s*"([^"]+)"/g)].flatMap((m) => (m[1] ? [m[1]] : []));
     expect(goals.length).toBeGreaterThan(50);
     for (const g of goals) {
       expect(

@@ -16,13 +16,14 @@ export function computeThroughput(args: {
   const sec = Math.max(0.001, args.wallMs / 1000);
   const cps = args.cycles / sec;
   const activity = Math.min(1, (args.toggles ?? 0) / Math.max(1, args.gateCount * 4));
-  return {
+  const snap: ThroughputSnapshot = {
     cps: Math.round(cps * 10) / 10,
     activity,
     gateCount: args.gateCount,
-    wireCount: args.wireCount,
-    toggles: args.toggles,
   };
+  if (args.wireCount !== undefined) snap.wireCount = args.wireCount;
+  if (args.toggles !== undefined) snap.toggles = args.toggles;
+  return snap;
 }
 
 export function formatRate(n: number): string {

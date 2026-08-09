@@ -115,11 +115,12 @@ export function placementFromNetwork(
       const from = pinWorld(src.typeId, src, outPin(src.typeId));
       const pin = inPin(g.typeId, pi);
       const to = pinWorld(g.typeId, op, pin);
-      wires.push({
+      const w: WireOp = {
         points: routeOrthogonal(from, to, i * 2 + pi),
         label: labelNet(inp),
-        bitWidth: bitWidth > 1 ? bitWidth : undefined,
-      });
+      };
+      if (bitWidth > 1) w.bitWidth = bitWidth;
+      wires.push(w);
     });
   });
 
@@ -140,11 +141,12 @@ export function placementFromNetwork(
       if (src) {
         const from = pinWorld(src.typeId, src, outPin(src.typeId));
         const to = pinWorld("C-OUTPUT", op, "a");
-        wires.push({
+        const w: WireOp = {
           points: routeOrthogonal(from, to, 20 + i),
           label: labelNet(outName),
-          bitWidth: bitWidth > 1 ? bitWidth : undefined,
-        });
+        };
+        if (bitWidth > 1) w.bitWidth = bitWidth;
+        wires.push(w);
       }
     }
   });
@@ -183,8 +185,9 @@ export function placementFromVectorNetwork(
         }),
         output: net1.outputs.includes(g.output) ? `${g.output}${b}` : `${g.output}_b${b}`,
       })),
-      expr: net1.expr ? `${net1.expr} // bit ${b}` : undefined,
     };
+    if (net1.expr) sliced.expr = `${net1.expr} // bit ${b}`;
+    else delete sliced.expr;
     const part = placementFromNetwork(sliced, { x: origin.x, y: origin.y + b * sliceH });
     for (const w of part.wires) {
       wires.push({

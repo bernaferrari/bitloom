@@ -32,15 +32,19 @@ describe("GALS/HBM/chiplet path depth (no FAQ wall growth)", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
-    expect(counts.interconnect).toBeGreaterThanOrEqual(29);
-    expect(counts.computer_org).toBeGreaterThanOrEqual(43);
-    expect(counts.memory_systems).toBeGreaterThanOrEqual(43);
-    expect(counts.microarchitecture).toBeGreaterThanOrEqual(49);
-    expect(counts.cmos).toBeGreaterThanOrEqual(31);
-    expect(counts.sequential_timing).toBeGreaterThanOrEqual(32);
-    expect(counts.boolean_algebra).toBeGreaterThanOrEqual(25);
-    expect(counts.fsm).toBeGreaterThanOrEqual(26);
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
+    expect(counts.interconnect ?? 0).toBeGreaterThanOrEqual(29);
+    expect(counts.computer_org ?? 0).toBeGreaterThanOrEqual(43);
+    expect(counts.memory_systems ?? 0).toBeGreaterThanOrEqual(43);
+    expect(counts.microarchitecture ?? 0).toBeGreaterThanOrEqual(49);
+    expect(counts.cmos ?? 0).toBeGreaterThanOrEqual(31);
+    expect(counts.sequential_timing ?? 0).toBeGreaterThanOrEqual(32);
+    expect(counts.boolean_algebra ?? 0).toBeGreaterThanOrEqual(25);
+    expect(counts.fsm ?? 0).toBeGreaterThanOrEqual(26);
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
     expect(store).toMatch(/GALS|mesochronous|DQS|ODT|ISI|CDR|PRBS|BER|HBM|CXL|UCIe|snoop filter|FFE|FinFET|GAA|bridging|async-FIFO|Gray/i);

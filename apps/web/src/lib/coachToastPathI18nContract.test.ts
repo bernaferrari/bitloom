@@ -10,6 +10,7 @@ describe("coachToast path loanword pt-BR", () => {
   it("does not keep bare path in PT toast values", () => {
     for (const m of toast.matchAll(/: "([^"]*)"/g)) {
       const v = m[1];
+      if (!v) continue;
       if (/\bpath\b/i.test(v) && !/caminho/i.test(v)) {
         // allow EN keys only on left side; values should be PT
         throw new Error(`coachToast value still has bare path: ${v}`);

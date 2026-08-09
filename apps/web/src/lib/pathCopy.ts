@@ -74,17 +74,19 @@ export function pathCopy(
 ): PathCopy {
   const b: PathCopy = {
     title: base.title ?? id ?? "",
-    short: base.short,
     blurb: withPathLivingBlurb(base.blurb ?? "", locale),
   };
+  if (base.short !== undefined) b.short = base.short;
   if (locale !== "pt-BR" || !id) return b;
   const o = PATH_PT[id];
   if (!o) return b;
-  return {
+  const next: PathCopy = {
     title: o.title || b.title,
-    short: o.short || b.short,
     blurb: withPathLivingBlurb(o.blurb || base.blurb || "", locale),
   };
+  const short = o.short || b.short;
+  if (short !== undefined) next.short = short;
+  return next;
 }
 
 

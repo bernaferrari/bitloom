@@ -34,11 +34,19 @@ export function representationCopy(
 ): Piece {
   if (locale !== "pt-BR") return base;
   const o = REP_PT[id];
-  return o ? { title: o.title || base.title, blurb: o.blurb || base.blurb } : base;
+  if (!o) return base;
+  const piece: Piece = { title: o.title || base.title };
+  const blurb = o.blurb || base.blurb;
+  if (blurb !== undefined) piece.blurb = blurb;
+  return piece;
 }
 
 export function simModeCopy(id: string, locale: LocaleId, base: Piece): Piece {
   if (locale !== "pt-BR") return base;
   const o = SIM_PT[id];
-  return o ? { title: o.title || base.title, blurb: o.blurb || base.blurb } : base;
+  if (!o) return base;
+  const piece: Piece = { title: o.title || base.title };
+  const blurb = o.blurb || base.blurb;
+  if (blurb !== undefined) piece.blurb = blurb;
+  return piece;
 }

@@ -35,7 +35,9 @@ describe("settings Support collapsed + blueprint desk + thin-domain path depth",
     const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     const counts: Record<string, number> = {};
     for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      counts[m[1]] = (counts[m[1]] || 0) + 1;
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
     }
     for (const d of ["cmos", "digital_abstraction", "interconnect", "combinational_hdl", "fsm"] as const) {
       expect(counts[d], d).toBeGreaterThanOrEqual(7);

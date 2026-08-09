@@ -192,9 +192,9 @@ export function parseCircXml(xml: string, limits?: ParseLimits): ImportReport {
             typeId: mapped.typeId,
             x: loc.x,
             y: loc.y,
-            label,
             detail: `→ ${mapped.typeId}`,
           };
+          if (label !== undefined) item.label = label;
           items.push(item);
           placeables.push(item);
         } else if (mapped) {
@@ -207,14 +207,17 @@ export function parseCircXml(xml: string, limits?: ParseLimits): ImportReport {
           });
           warnings.push(`${name}: mapped but missing loc`);
         } else {
-          items.push({
+          const item: ImportItem = {
             kind: "component",
             name,
             classification: "unsupported",
             detail: "no independent Studio mapping yet",
-            x: loc?.x,
-            y: loc?.y,
-          });
+          };
+          if (loc) {
+            item.x = loc.x;
+            item.y = loc.y;
+          }
+          items.push(item);
           preservedUnknownXml.push(name);
         }
       }

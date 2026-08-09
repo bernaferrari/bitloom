@@ -45,13 +45,15 @@ function capsuleById(id: string): ChallengeCapsule | undefined {
 }
 
 function toLink(domainId: string, pick: ChallengeCapsule): DomainLabLink {
-  return {
+  const link: DomainLabLink = {
     domainId,
     missionId: pick.id,
     title: pick.title,
     scaffold: pick.scaffold,
-    seed: typeof (pick as { seed?: string }).seed === "string" ? (pick as { seed?: string }).seed : undefined,
   };
+  const seed = typeof (pick as { seed?: string }).seed === "string" ? (pick as { seed?: string }).seed : undefined;
+  if (seed !== undefined) link.seed = seed;
+  return link;
 }
 
 /** Preferred rebuild labs per weak domain (living first, then blueprint electives). */

@@ -35,7 +35,11 @@ describe("power/DFT/cache-share path + dense living-lab prefs", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.cmos).toBeGreaterThanOrEqual(12);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(12);
     expect(counts.memory_systems).toBeGreaterThanOrEqual(33);

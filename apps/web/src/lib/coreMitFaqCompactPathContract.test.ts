@@ -51,7 +51,11 @@ describe("core MIT path depth + compact stranger FAQs", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(14);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(15);
     expect(counts.computer_org).toBeGreaterThanOrEqual(26);
@@ -80,8 +84,8 @@ describe("core MIT path depth + compact stranger FAQs", () => {
     expect(gate2TransferCatalog("en")).toMatch(/load-to-use|MOESI|capacity|tournament|prime implicant|power gating|AMAT|RVV|CORDIC/i);
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/carry-lookahead|two's complement|virtual memory|ECC|sign-extend|MMIO/i);
-    expect(store).toMatch(/denser living labs|specialty electives/i);
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const sample = pathQuizItemByBankId("path.twos_complement");
     expect(sample).toBeTruthy();

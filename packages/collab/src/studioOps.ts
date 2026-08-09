@@ -97,7 +97,7 @@ export function groupComponents(
     y: b.y,
     w: b.w,
     h: b.h,
-    label,
+    ...(label !== undefined ? { label } : {}),
   };
 }
 
@@ -264,10 +264,12 @@ export function listPeers(awareness?: AwarenessLike | null): { id: string; name?
   const out: { id: string; name?: string; color?: string }[] = [];
   states.forEach((state, clientId) => {
     const s = state as { user?: { name?: string; color?: string }; name?: string; color?: string };
+    const name = s.user?.name ?? s.name;
+    const color = s.user?.color ?? s.color;
     out.push({
       id: String(clientId),
-      name: s.user?.name ?? s.name,
-      color: s.user?.color ?? s.color,
+      ...(name ? { name } : {}),
+      ...(color ? { color } : {}),
     });
   });
   return out;
@@ -290,12 +292,22 @@ function compSignature(c: YComponent): string {
   ].join("|");
 }
 
+function asPlainCircuit(
+  x: { components: YComponent[]; wires: YWire[] } | CircuitBinding,
+): { components: YComponent[]; wires: YWire[] } {
+  const maybe = x as { components?: unknown; wires?: unknown };
+  if (Array.isArray(maybe.components) && Array.isArray(maybe.wires)) {
+    return { components: maybe.components as YComponent[], wires: maybe.wires as YWire[] };
+  }
+  return snapshotCircuit(x as CircuitBinding);
+}
+
 export function diffCircuits(
   a: { components: YComponent[]; wires: YWire[] } | CircuitBinding,
   b: { components: YComponent[]; wires: YWire[] } | CircuitBinding,
 ): CircuitDiff {
-  const left = "components" in a && Array.isArray(a.components) ? a : snapshotCircuit(a as CircuitBinding);
-  const right = "components" in b && Array.isArray(b.components) ? b : snapshotCircuit(b as CircuitBinding);
+  const left = asPlainCircuit(a);
+  const right = asPlainCircuit(b);
   const aComps = new Map(left.components.map((c) => [c.id as string, c]));
   const bComps = new Map(right.components.map((c) => [c.id as string, c]));
   const added: string[] = [];
@@ -354,9 +366,9 @@ export function bindYjsProvider(
   };
   doc.on("update", onDoc);
 
-  const onMsg = (ev: MessageEvent) => {
+  const onMsg = (ev: Event) => {
     if (destroyed) return;
-    const data = ev.data as { type?: string; update?: number[]; state?: number[] };
+    const data = (ev as MessageEvent).data as { type?: string; update?: number[]; state?: number[] };
     if (data?.type === "update" && data.update) {
       Y.applyUpdate(doc, new Uint8Array(data.update), "remote-bc");
     } else if (data?.type === "sync-request" && channel) {

@@ -8,7 +8,7 @@ import {
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
 function idsUpTo(stageId: string, includeStage = true): string[] {
-  const out = [...CERTIFICATION_CAPSULE_IDS];
+  const out: string[] = [...CERTIFICATION_CAPSULE_IDS];
   for (const st of CURRICULUM_STAGES) {
     if (st.id === "foundations") continue;
     if (st.id === stageId && !includeStage) break;
