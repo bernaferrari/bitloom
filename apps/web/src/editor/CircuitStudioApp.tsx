@@ -213,6 +213,7 @@ import { CoreLabPanel } from "./CoreLabPanel";
 import { ShareCard } from "./ShareCard";
 import { MissionPanel } from "./MissionPanel";
 import { DebugPanel } from "./DebugPanel";
+import { TransferDialogs } from "./TransferDialogs";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { track } from "../lib/analytics";
 import { type Blueprint, listBlueprints, saveBlueprint, createBlueprintFromSelection, deleteBlueprint } from "../lib/blueprints";
@@ -18878,81 +18879,26 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
         </button>
       </Show>
 
-<Show when={vhdlOpen()}>
-        <div class="fixed inset-0 z-40 grid place-items-center bg-black/55 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && setVhdlOpen(false)}>
-          <div class="max-h-[min(80vh,720px)] w-[min(640px,100%)] overflow-auto rounded-xl border border-border bg-card p-4 text-card-foreground shadow-2xl" role="dialog" aria-label={t("props.vhdlExport", localeId())} data-vhdl-dialog>
-            <h2 class="text-base font-semibold tracking-tight">{t("share.structuralVhdl", localeId())}</h2>
-            <p class="text-muted-foreground" style={{ "font-size": "0.88rem" }}>{t("share.generatedNetlist", localeId())}</p>
-            <pre class="overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-background/50 p-3 font-mono text-xs text-muted-foreground" data-vhdl-output>{vhdlText()}</pre>
-            <div class="mt-3 flex justify-end gap-2">
-              <Button variant="ghost" onClick={async () => { await navigator.clipboard.writeText(vhdlText()); setStatus(t("status.copied", localeId())); }}>{t("common.copy", localeId())}</Button>
-              <Button onClick={() => setVhdlOpen(false)}>{t("common.close", localeId())}</Button>
-            </div>
-          </div>
-        </div>
-      </Show>
-
-      <Show when={importOpen()}>
-        <div class="fixed inset-0 z-40 grid place-items-center bg-black/55 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && setImportOpen(false)}>
-          <div class="max-h-[min(80vh,720px)] w-[min(640px,100%)] overflow-auto rounded-xl border border-border bg-card p-4 text-card-foreground shadow-2xl" role="dialog" aria-label={t("props.logisimImport", localeId())}>
-            <h2 class="text-base font-semibold tracking-tight">{t("share.importLogisim", localeId())}</h2>
-            <p class="text-muted-foreground" style={{ "font-size": "0.88rem" }}>
-              {t("share.logisimSecure", localeId())}
-            </p>
-            <button
-              type="button"
-              class="cs-btn cs-btn--xs mt-2 w-full"
-              data-import-modal-support-faq
-              onClick={() => {
-                setSettingsSupportOpen(true);
-                setSettingsOpen(true);
-                setStatus(t("status.openSupportFaq", localeId()));
-                queueMicrotask(() => {
-                  try {
-                    document
-                      .querySelector<HTMLElement>("[data-settings-support]")
-                      ?.scrollIntoView({ block: "nearest" });
-                    document
-                      .querySelector<HTMLElement>('[data-support-faq="logisim"]')
-                      ?.scrollIntoView({ block: "nearest" });
-                  } catch {
-                    /* */
-                  }
-                });
-              }}
-            >
-              {t("share.importSupport", localeId())}
-            </button>
-            <input type="file" accept=".circ,.xml,text/xml" onChange={(e) => { const f = e.currentTarget.files?.[0]; if (f) onImportFile(f); }} />
-            <Show when={importReport()}>
-              {(r) => (
-                <div style={{ "margin-top": "0.85rem" }}>
-                  <div class="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums" style={{ "margin-bottom": "0.5rem" }}>
-                    {r().ok ? t("share.importOk", localeId()) : t("share.importBlocked", localeId())} · {r().profile} · {r().items.length} items
-                  </div>
-                  <ul class="flex flex-col gap-1">
-                    <For each={r().items.slice(0, 40)}>
-                      {(item) => (
-                        <li>
-                          <div class="grid w-full grid-cols-[28px_1fr] items-center gap-2 rounded-lg border border-border bg-background/30 px-2 py-1.5 text-left transition-colors hover:bg-muted/50 aria-pressed:border-primary/40 aria-pressed:bg-primary/10" style={{ cursor: "default", "grid-template-columns": "1fr" }}>
-                            <span>
-                              <span class="block text-[13px] font-medium tracking-tight">{item.kind}: {item.name}</span>
-                              <span class="font-mono text-[10px] text-muted-foreground">{item.classification}</span>
-                            </span>
-                          </div>
-                        </li>
-                      )}
-                    </For>
-                  </ul>
-                </div>
-              )}
-            </Show>
-            <div class="mt-3 flex justify-end gap-2">
-              <Button onClick={() => setImportOpen(false)}>{t("common.close", localeId())}</Button>
-            </div>
-          </div>
-        </div>
-      </Show>
+      <TransferDialogs
+        locale={localeId()}
+        vhdlOpen={vhdlOpen()}
+        vhdlText={vhdlText()}
+        importOpen={importOpen()}
+        importReport={importReport()}
+        onCloseVhdl={() => setVhdlOpen(false)}
+        onCloseImport={() => setImportOpen(false)}
+        onCopiedVhdl={() => setStatus(t("status.copied", localeId()))}
+        onImportFile={onImportFile}
+        onOpenImportSupport={() => {
+          setSettingsSupportOpen(true);
+          setSettingsOpen(true);
+          setStatus(t("status.openSupportFaq", localeId()));
+          queueMicrotask(() => {
+            document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+            document.querySelector<HTMLElement>('[data-support-faq="logisim"]')?.scrollIntoView({ block: "nearest" });
+          });
+        }}
+      />
 
       <Show when={agentOpen() && missionAssist().aiEnabled}>
         <div class="fixed inset-0 z-40 grid place-items-center bg-black/55 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && setAgentOpen(false)}>
