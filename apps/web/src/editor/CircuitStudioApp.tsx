@@ -13,6 +13,7 @@ import {
   untrack,
   ErrorBoundary} from "solid-js";
 import { MissionRailHost } from "./MissionRailHost";
+import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyStarterSeed as applyStarterSeedImpl, resetStarterSeedGuard } from "./starterSeeds";
 import { A } from "@solidjs/router";
 import {
@@ -2082,22 +2083,6 @@ function playFailPulse() {
     return { w, h };
   }
 
-  function selectionBoundsOf(ids: string[], comps: YComponent[]) {
-    if (!ids.length) return null;
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    for (const id of ids) {
-      const c = comps.find((x) => x.id === id);
-      if (!c) continue;
-      const { w, h } = componentSize(c);
-      minX = Math.min(minX, c.x);
-      minY = Math.min(minY, c.y);
-      maxX = Math.max(maxX, c.x + w);
-      maxY = Math.max(maxY, c.y + h);
-    }
-    if (!Number.isFinite(minX)) return null;
-    return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
-  }
-
   function computeGuides(movingIds: string[], comps: YComponent[]): Guide[] {
     const others = comps.filter((c) => !movingIds.includes(c.id));
     if (!others.length || !movingIds.length) return [];
@@ -2641,45 +2626,6 @@ function hitTestWire(world: Point, thresh = 7): string | null {
 
 
   
-  function wiresInRect(a: Point, b: Point): string[] {
-    const minX = Math.min(a.x, b.x);
-    const maxX = Math.max(a.x, b.x);
-    const minY = Math.min(a.y, b.y);
-    const maxY = Math.max(a.y, b.y);
-    const out: string[] = [];
-    for (const w of binding ? listWires(binding) : []) {
-      const pts = w.points;
-      let hit = false;
-      for (let i = 0; i + 1 < pts.length; i += 2) {
-        const x = pts[i]!;
-        const y = pts[i + 1]!;
-        if (x >= minX && x <= maxX && y >= minY && y <= maxY) {
-          hit = true;
-          break;
-        }
-      }
-      if (hit) out.push(w.id as string);
-    }
-    return out;
-  }
-
-function compsInRect(a: Point, b: Point): string[] {
-    const minX = Math.min(a.x, b.x);
-    const maxX = Math.max(a.x, b.x);
-    const minY = Math.min(a.y, b.y);
-    const maxY = Math.max(a.y, b.y);
-    return components()
-      .filter((c) => {
-        const def = getComponentDef(c.typeId);
-        const w = def?.width ?? 40;
-        const h = def?.height ?? 28;
-        const cx = c.x + w / 2;
-        const cy = c.y + h / 2;
-        return cx >= minX && cx <= maxX && cy >= minY && cy <= maxY;
-      })
-      .map((c) => c.id);
-  }
-
   function syncLayersFromDoc() {
     if (!binding) return;
     const layers = ensureDefaultLayers(binding);
@@ -2997,7 +2943,7 @@ function compsInRect(a: Point, b: Point): string[] {
     const g = guidesEnabled() ? guides() : [];
     if (g.length) scene.guides = g;
 
-    const sb = selectionBoundsOf(selectedIds(), comps);
+    const sb = selectionBoundsOf(selectedIds(), comps, componentSize);
     if (sb) scene.selectionBounds = sb;
     updateCtxToolbar(sb);
     if (renderer) setZoomLabel(formatZoom(renderer.getCamera().zoom));
@@ -5237,8 +5183,8 @@ function replaceSelectionType() {
     }
     const d = drag();
     if (d?.kind === "marquee") {
-      const ids = compsInRect(d.start, d.current);
-      const wids = wiresInRect(d.start, d.current);
+      const ids = componentIdsInRect(d.start, d.current, components(), componentSize);
+      const wids = wireIdsInRect(d.start, d.current, binding ? listWires(binding) : []);
       if (d.additive) {
         const merged = Array.from(new Set([...selectedIds(), ...ids]));
         const wmerged = Array.from(new Set([...selectedWireIds(), ...wids]));
@@ -5285,8 +5231,8 @@ function replaceSelectionType() {
     const ids = selectedIds();
     const comps = components();
     const bounds = ids.length
-      ? selectionBoundsOf(ids, comps)
-      : selectionBoundsOf(comps.map((c) => c.id as string), comps);
+      ? selectionBoundsOf(ids, comps, componentSize)
+      : selectionBoundsOf(comps.map((c) => c.id as string), comps, componentSize);
     if (!bounds) {
       setStatus(t("status.nothingTo", localeId()).replace("{action}", t("status.actionFrame", localeId())));
       return;
@@ -5314,10 +5260,11 @@ function replaceSelectionType() {
     const ids = selectedIds();
     const comps = components();
     const bounds = ids.length
-      ? selectionBoundsOf(ids, comps)
+      ? selectionBoundsOf(ids, comps, componentSize)
       : selectionBoundsOf(
           comps.map((c) => c.id as string),
           comps,
+          componentSize,
         );
     if (!bounds) {
       setStatus(t("status.nothingTo", localeId()).replace("{action}", t("status.actionCenter", localeId())));
