@@ -12,7 +12,7 @@
     "test": "vitest run",
     "test:rendered": "vitest run --config vitest.rendered.config.ts",
     "test:e2e": "playwright test",
-    "lint": "tsc -p tsconfig.json --noEmit"
+    "lint": "node scripts/check-editor-command-boundary.mjs && tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@signal-foundry/agent-runtime": "workspace:*",
@@ -33,6 +33,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.12.1",
+    "@babel/parser": "^8.0.4",
     "@playwright/test": "^1.62.1",
     "@tailwindcss/vite": "^4.3.3",
     "jsdom": "^30.0.1",
