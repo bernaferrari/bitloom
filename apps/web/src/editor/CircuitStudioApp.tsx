@@ -16,6 +16,7 @@ import { MissionRailHost } from "./MissionRailHost";
 import { AssetPalettePanel } from "./AssetPalettePanel";
 import { VersionHistoryPanel, type StudioCircuitDiff } from "./VersionHistoryPanel";
 import { LayersPanel } from "./LayersPanel";
+import { WhyPanel } from "./WhyPanel";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
 import { centerCameraOnBounds, fitCameraToBounds } from "./workspace/camera";
@@ -16872,324 +16873,66 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
         </Show>
 
         <Show when={inspectorTab() === "debug" && missionAssist().whyEnabled}>
-
-          <div class="cs-scroll min-h-0 flex-1 space-y-3 overflow-auto p-3" data-why-panel>
-            <div>
-              <div class="text-[10px] font-700 uppercase tracking-wide text-muted-foreground">
-                {t("why.title", localeId())}
-              </div>
-              <p class="mt-0.5 text-[11px] leading-snug text-muted-foreground">
-                {t("why.blurb", localeId())}
-              </p>
-            </div>
-            <button
-              type="button"
-              class="cs-btn cs-btn--sm w-full"
-              data-why-run-ask
-              onClick={() => {
-                // Prefer selection / failing outs via askWhy paths; else first useful probe.
-                // Keep engine explain (drivers + summary) — do not overwrite with a shallow card.
-                if (selectedOne() || missionCheck()?.failOutputs?.length || lastFailTrace()?.outs?.length) {
-                  if (missionCheck()?.failOutputs?.length || lastFailTrace()?.outs?.length) {
-                    askWhyOnFail();
-                  } else {
-                    askWhy();
-                  }
-                  return;
-                }
-                runSim();
-                queueMicrotask(() => {
-                  const rows = probeRows();
-                  const prefer =
-                    rows.find((r) => /Y$|\.y$|\.q$|out/i.test(r.name)) ??
-                    rows.find((r) => !/^A$|^B$|^CLK$/i.test(r.name)) ??
-                    rows[0];
-                  if (prefer) {
-                    try {
-                      inspectNode(prefer.node);
-                    } catch {
-                      askWhy();
-                    }
-                    setInspectorTab("debug");
-                    setRightPanelOpen(true);
-                  } else {
-                    askWhy();
-                  }
-                });
-              }}
-            >
-              {selectedOne() ? t("why.explainSelected", localeId()) : t("why.runExplain", localeId())}
-            </button>
-            <button
-              type="button"
-              class="cs-btn cs-btn--sm w-full"
-              data-why-support-faq
-              onClick={() => {
-                setSettingsSupportOpen(true);
-                setSettingsOpen(true);
-                setStatus(t("status.openSupportFaq", localeId()));
-                queueMicrotask(() => {
-                  try {
-                    document
-                      .querySelector<HTMLElement>("[data-settings-support]")
-                      ?.scrollIntoView({ block: "nearest" });
-                    document
-                      .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
-                      ?.scrollIntoView({ block: "nearest" });
-                  } catch {
-                    /* */
-                  }
-                });
-              }}
-            >
-              {t("why.supportFaq", localeId())}
-            </button>
-            <Show when={simStats()}>
-              {(s) => (
-                <>
-                <div class="grid grid-cols-4 gap-1" data-why-stats>
-                  <div class="rounded-lg bg-muted/35 px-1 py-1.5 text-center">
-                    <div class="font-mono text-[9px] text-muted-foreground">Δ</div>
-                    <div class="font-mono text-sm font-semibold tabular-nums">{s().deltas}</div>
-                  </div>
-                  <div class="rounded-lg bg-muted/35 px-1 py-1.5 text-center">
-                    <div class="font-mono text-[9px] text-muted-foreground">1</div>
-                    <div class="font-mono text-sm font-semibold tabular-nums">{s().high}</div>
-                  </div>
-                  <div class="rounded-lg bg-muted/35 px-1 py-1.5 text-center">
-                    <div class="font-mono text-[9px] text-muted-foreground">0</div>
-                    <div class="font-mono text-sm font-semibold tabular-nums">{s().low}</div>
-                  </div>
-                  <button
-                    type="button"
-                    class="rounded-lg bg-muted/35 px-1 py-1.5 text-center hover:bg-muted/55"
-                    data-sim-stat-x
-                    title={t("why.statXTip", localeId())}
-                    aria-label={t("why.statXTip", localeId())}
-                    onClick={() => {
-                      setStatus(t("why.statXTip", localeId()));
-                      const row = probeRows().find((r) => r.val === "X");
-                      if (row?.node) {
-                        inspectNode(row.node);
-                      } else {
-                        setInspectorTab("debug");
-                        setRightPanelOpen(true);
-                      }
-                    }}
-                  >
-                    <div class="font-mono text-[9px] text-muted-foreground">{t("why.statX", localeId())}</div>
-                    <div class="font-mono text-sm font-semibold tabular-nums" data-sim-stat-x-n>
-                      {s().unknown}
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    class="rounded-lg bg-muted/35 px-1 py-1.5 text-center hover:bg-muted/55"
-                    data-sim-stat-z
-                    title={t("why.statZTip", localeId())}
-                    aria-label={t("why.statZTip", localeId())}
-                    onClick={() => {
-                      setStatus(t("why.statZTip", localeId()));
-                      const row = probeRows().find((r) => r.val === "Z");
-                      if (row?.node) {
-                        inspectNode(row.node);
-                      } else {
-                        setInspectorTab("debug");
-                        setRightPanelOpen(true);
-                      }
-                    }}
-                  >
-                    <div class="font-mono text-[9px] text-muted-foreground">{t("why.statZ", localeId())}</div>
-                    <div class="font-mono text-sm font-semibold tabular-nums" data-sim-stat-z-n>
-                      {s().floating}
-                    </div>
-                  </button>
-                </div>
-                <Show when={(s().unknown ?? 0) + (s().floating ?? 0) > 0}>
-                  <p class="mt-1 text-[8px] leading-snug opacity-80" data-sim-xz-tip>
-                    {t("why.xzSplitTip", localeId())}
-                  </p>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--xs mt-1 w-full"
-                    data-sim-xz-tip-support-faq
-                    onClick={() => {
-                      setSettingsSupportOpen(true);
-                      setSettingsOpen(true);
-                      setStatus(t("status.openSupportFaq", localeId()));
-                      queueMicrotask(() => {
-                        try {
-                          document
-                            .querySelector<HTMLElement>("[data-settings-support]")
-                            ?.scrollIntoView({ block: "nearest" });
-                          document
-                            .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
-                            ?.scrollIntoView({ block: "nearest" });
-                        } catch {
-                          /* */
-                        }
-                      });
-                    }}
-                  >
-                    {t("why.xzTipSupport", localeId())}
-                  </button>
-                </Show>
-                </>
-              )}
-            </Show>
-            <ul class="space-y-0.5" data-why-probes>
-              <For
-                each={probeRows()}
-                fallback={
-                  <li class="rounded-lg border border-dashed border-border/60 px-2 py-2 text-[12px] text-muted-foreground" data-why-empty>
-                    {t("why.empty", localeId())}
-                    <span class="mt-1 block text-[10px] leading-snug opacity-90" data-why-empty-tip>
-                      {t("why.emptyTip", localeId())}
-                    </span>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs mt-1 w-full"
-                      data-why-empty-tip-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("why.emptySupport", localeId())}
-                    </button>
-                  </li>
-                }
-              >
-                {(row) => (
-                  <li class="cs-probe-row grid grid-cols-[1fr_auto] items-center gap-2">
-                    <button
-                      type="button"
-                      class="truncate text-left text-[12px] hover:text-primary"
-                      data-why-probe={row.name}
-                      onClick={() => {
-                        inspectNode(row.node);
-                        setInspectorTab("debug");
-                        setRightPanelOpen(true);
-                      }}
-                    >
-                      {row.name}
-                    </button>
-                    <span class="cs-probe-val font-mono" data-v={String(row.val)}>
-                      {row.val}
-                    </span>
-                  </li>
-                )}
-              </For>
-            </ul>
-            <Show
-              when={explanation()}
-              fallback={
-                <div
-                  class="rounded-xl border border-border/70 bg-muted/15 p-2.5 text-[12px] leading-relaxed text-muted-foreground"
-                  data-why-placeholder
-                >
-                  {t("why.placeholder", localeId())}
-                </div>
+          <WhyPanel
+            locale={localeId()}
+            hasSelection={!!selectedOne()}
+            stats={simStats()}
+            probes={probeRows()}
+            explanation={explanation()}
+            signalNames={signalNames()}
+            onRunExplain={() => {
+              if (selectedOne() || missionCheck()?.failOutputs?.length || lastFailTrace()?.outs?.length) {
+                if (missionCheck()?.failOutputs?.length || lastFailTrace()?.outs?.length) askWhyOnFail();
+                else askWhy();
+                return;
               }
-            >
-              {(ex) => (
-                <div
-                  class="rounded-xl border border-sky-500/30 bg-sky-500/10 p-2.5"
-                  data-why-explanation
-                >
-                  <div class="mb-1 text-[11px] font-700 uppercase tracking-wide text-sky-100/90">
-                    {t("why.thisValue", localeId())}
-                  </div>
-                  <p class="text-[12px] leading-relaxed text-sky-50/95">{ex().summary}</p>
-                  <Show
-                    when={
-                      Array.isArray(ex().drivers) && (ex().drivers?.length ?? 0) > 0
-                    }
-                  >
-                    <div class="mt-2 space-y-1.5" data-why-drivers>
-                      <div class="text-[10px] font-700 uppercase tracking-wide text-sky-100/80">
-                        {t("why.drivers", localeId())}
-                      </div>
-                      <For
-                        each={ex().drivers}
-                      >
-                        {(d) => (
-                          <div
-                            class="rounded-lg border border-sky-400/20 bg-sky-950/40 px-2 py-1.5"
-                            data-why-driver={d.gateId}
-                          >
-                            <button
-                              type="button"
-                              class="flex w-full items-center justify-between gap-2 text-left text-[11px] text-sky-50/95 hover:text-primary"
-                              data-why-driver-select={d.gateId}
-                              onClick={() => {
-                                try {
-                                  setSelectedIds([d.gateId]);
-                                } catch {
-                                  /* */
-                                }
-                                const fan = d.inputs?.find((x) => x.node)?.node;
-                                if (fan) inspectNode(fan);
-                                setStatus(
-                                  t("status.whyDriver", localeId())
-                                    .replace("{kind}", d.kind)
-                                    .replace("{val}", String(d.contribution)),
-                                );
-                              }}
-                            >
-                              <span class="font-650">
-                                {d.kind}
-                                <span class="ml-1 font-mono opacity-80">{d.contribution}</span>
-                              </span>
-                              <span class="text-[10px] opacity-70">{t("why.walkIn", localeId())}</span>
-                            </button>
-                            <Show when={(d.inputs?.length ?? 0) > 0}>
-                              <div class="mt-1 flex flex-wrap gap-1" data-why-driver-inputs>
-                                <For each={d.inputs ?? []}>
-                                  {(inp) => (
-                                    <button
-                                      type="button"
-                                      class="cs-chip cs-chip--xs"
-                                      data-why-driver-input={inp.node}
-                                      onClick={() => {
-                                        inspectNode(inp.node);
-                                        setInspectorTab("debug");
-                                        setRightPanelOpen(true);
-                                      }}
-                                    >
-                                      {(signalNames()[inp.node] ?? humanizeNode(inp.node)) +
-                                        "=" +
-                                        String(inp.value)}
-                                    </button>
-                                  )}
-                                </For>
-                              </div>
-                            </Show>
-                          </div>
-                        )}
-                      </For>
-                    </div>
-                  </Show>
-                </div>
-              )}
-            </Show>
-          </div>
+              runSim();
+              queueMicrotask(() => {
+                const rows = probeRows();
+                const preferred =
+                  rows.find((row) => /Y$|\.y$|\.q$|out/i.test(row.name)) ??
+                  rows.find((row) => !/^A$|^B$|^CLK$/i.test(row.name)) ??
+                  rows[0];
+                if (preferred) {
+                  try { inspectNode(preferred.node); } catch { askWhy(); }
+                  setInspectorTab("debug");
+                  setRightPanelOpen(true);
+                } else {
+                  askWhy();
+                }
+              });
+            }}
+            onOpenSupport={() => {
+              setSettingsSupportOpen(true);
+              setSettingsOpen(true);
+              setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>('[data-support-faq="testStructure"]')?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+            onInspectValue={(value) => {
+              setStatus(t(value === "X" ? "why.statXTip" : "why.statZTip", localeId()));
+              const row = probeRows().find((probe) => probe.val === value);
+              if (row?.node) inspectNode(row.node);
+              else {
+                setInspectorTab("debug");
+                setRightPanelOpen(true);
+              }
+            }}
+            onInspectNode={(node) => {
+              inspectNode(node);
+              setInspectorTab("debug");
+              setRightPanelOpen(true);
+            }}
+            onSelectDriver={(driver) => {
+              setSelectedIds([driver.gateId]);
+              const fan = driver.inputs?.find((input) => input.node)?.node;
+              if (fan) inspectNode(fan);
+              setStatus(t("status.whyDriver", localeId()).replace("{kind}", driver.kind).replace("{val}", String(driver.contribution)));
+            }}
+          />
         </Show>
-
-
         <Show when={inspectorTab() === "code"}>
           <div class="cs-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-auto p-3">
               <div class="cs-rep-mode" title={t("rep.honestyTitle", localeId())}>
