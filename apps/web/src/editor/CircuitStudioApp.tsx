@@ -20,8 +20,13 @@ import { WhyPanel } from "./WhyPanel";
 import { ComponentCodePanel } from "./ComponentCodePanel";
 import { InspectorPropertiesPanel } from "./InspectorPropertiesPanel";
 import { ArchitecturePanel, ResearchPanel } from "./ProductLabsPanels";
-import { MobileCodeSheet } from "./MobileCodeSheet";
+import { MobileCodeLauncher, MobileCodeSheet } from "./MobileCodeSheet";
 import { FirstSessionGuidance, FreePlayRail } from "./MissionPreludePanels";
+import { MissionGlossary, PathHandoff } from "./CurriculumContextPanels";
+import { CanvasToolDock } from "./CanvasToolDock";
+import { CanvasMissionOverlay } from "./CanvasMissionOverlay";
+import { MoreCommandMenu, SelectionToolbar } from "./EditorCommandMenus";
+import { CanvasMetricsHud } from "./CanvasMetricsHud";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
 import { centerCameraOnBounds, fitCameraToBounds } from "./workspace/camera";
@@ -9078,52 +9083,43 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 <circle cx="18" cy="12" r="1.4" />
               </svg>
             </button>
-            <Show when={moreOpen()}>
-              <div class="cs-float absolute right-0 top-[calc(100%+6px)] z-40 min-w-[12.5rem] p-1" role="menu">
-                <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { runSim(); setMoreOpen(false); }}>{t("menu.runSim", localeId())}</button>
-                <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { setMissionOpen(true); setMoreOpen(false); }}>{t("menu.mission", localeId())}</button>
-                <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { setInspectorTab("debug"); setRightPanelOpen(true); setMoreOpen(false); window.dispatchEvent(new CustomEvent("cs:open-debug")); }}>{t("menu.debugger", localeId())}</button>
-                <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { exportVhdl(); setMoreOpen(false); }}>{t("menu.exportVhdl", localeId())}</button>
-                <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { exportVerilog(); setMoreOpen(false); }}>{t("menu.copyVerilog", localeId())}</button>
-                <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { exportBlif(); setMoreOpen(false); }}>{t("menu.copyBlif", localeId())}</button>
-                <Show when={missionAssist().aiEnabled}>
-                <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" data-menu-ai-assist onClick={() => { runAgentBuilder(); setMoreOpen(false); }}>{t("menu.aiAssist", localeId())}</button>
-                </Show>
-                <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { saveBlueprint(); setMoreOpen(false); }}>{t("menu.saveBlueprint", localeId())}</button>
-                <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" data-fold-module data-make-chip onClick={() => { void foldModule(); setMoreOpen(false); }}>{t("menu.foldModule", localeId())}</button>
-                <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { setLeftPanel("layers"); setMoreOpen(false); setStatus(t("menu.achievementsStatus", localeId())); }}>{t("menu.achievements", localeId())}</button>
-                <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" data-menu-settings onClick={() => { setSettingsOpen(true); setMoreOpen(false); }}>{t("menu.settings", localeId())}</button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent"
-                  data-menu-support-faq
-                  onClick={() => {
-                    setSettingsSupportOpen(true);
-                    setSettingsOpen(true);
-                    setMoreOpen(false);
-                    setStatus(t("status.openSupportFaq", localeId()));
-                    queueMicrotask(() => {
-                      try {
-                        document
-                          .querySelector<HTMLElement>("[data-settings-support]")
-                          ?.scrollIntoView({ block: "nearest" });
-                        document
-                          .querySelector<HTMLElement>('[data-support-faq="softlock"]')
-                          ?.scrollIntoView({ block: "nearest" });
-                      } catch {
-                        /* */
-                      }
-                    });
-                  }}
-                >
-                  {t("menu.supportFaq", localeId())}
-                </button>
-                <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] text-rose-200/90 hover:bg-accent" onClick={() => { setSettingsSupportOpen(true); setSettingsOpen(true); setMoreOpen(false); setStatus(t("status.openSupportBeforeReset", localeId())); }} data-menu-reset-via-support>{t("menu.resetProgress", localeId())}</button>
-                <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={() => { saveVersion(); setMoreOpen(false); }}>{t("menu.checkpoint", localeId())}</button>
-              </div>
-            </Show>
-
+            <MoreCommandMenu
+              open={moreOpen()}
+              locale={localeId()}
+              aiEnabled={missionAssist().aiEnabled}
+              onCommand={(command) => {
+                setMoreOpen(false);
+                if (command === "run") runSim();
+                else if (command === "mission") setMissionOpen(true);
+                else if (command === "debug") {
+                  setInspectorTab("debug");
+                  setRightPanelOpen(true);
+                  window.dispatchEvent(new CustomEvent("cs:open-debug"));
+                } else if (command === "vhdl") exportVhdl();
+                else if (command === "verilog") exportVerilog();
+                else if (command === "blif") exportBlif();
+                else if (command === "ai") runAgentBuilder();
+                else if (command === "blueprint") saveBlueprint();
+                else if (command === "fold") void foldModule();
+                else if (command === "achievements") {
+                  setLeftPanel("layers");
+                  setStatus(t("menu.achievementsStatus", localeId()));
+                } else if (command === "settings") setSettingsOpen(true);
+                else if (command === "support") {
+                  setSettingsSupportOpen(true);
+                  setSettingsOpen(true);
+                  setStatus(t("status.openSupportFaq", localeId()));
+                  queueMicrotask(() => {
+                    document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                    document.querySelector<HTMLElement>('[data-support-faq="softlock"]')?.scrollIntoView({ block: "nearest" });
+                  });
+                } else if (command === "reset") {
+                  setSettingsSupportOpen(true);
+                  setSettingsOpen(true);
+                  setStatus(t("status.openSupportBeforeReset", localeId()));
+                } else if (command === "checkpoint") saveVersion();
+              }}
+            />
       <StudioSettingsPanel
         open={settingsOpen()}
         locale={localeId()}
@@ -14112,296 +14108,89 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             }}
           </For>
 
-          <Show when={(ctxPos() && selectedIds().length > 0 && !isEmpty()) && tool() === "select"}>
-            <div
-              class="cs-sel-toolbar absolute z-20 -translate-x-1/2"
-              style={{ left: ctxPos()!.left, top: ctxPos()!.top, transform: "translate(-50%, calc(-100% - 10px))" }}
-              role="toolbar"
-              aria-label={t("sel.actions", localeId())}
-            >
-              <button
-                type="button"
-                class="cs-sel-ico"
-                title={`${t("sel.duplicate", localeId())} (⌘D)`}
-                aria-label={t("sel.duplicate", localeId())}
-                onClick={() => {
-                  if (!binding) return;
-                  const comps = components().filter((c) => selectedIds().includes(c.id));
-                  const created: string[] = [];
-                  for (const c of comps) {
-                    const id = placeComponent(
-                      binding,
-                      c.typeId,
-                      { x: c.x + 20, y: c.y + 20 },
-                      c.label ? { label: c.label } : {},
-                    ) as string;
-                    created.push(id);
-                  }
-                  setSelectedIds(created);
-                  setStatus(t("sel.duplicated", localeId()));
-                  refresh();
-                }}
-              >
-                <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 16V5h11" stroke-linecap="round"/></svg>
-              </button>
-              <Show when={selectedOne()?.typeId === "C-INPUT" || selectedOne()?.typeId === "C-BUTTON" || selectedOne()?.typeId === "C-SWITCH"}>
-                <button type="button" class="cs-sel-ico" title={t("sel.flipBit", localeId())} aria-label={t("sel.flipBit", localeId())} onClick={() => toggleInputDrive(selectedOne()!.id)}>
-                  <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 7h10v4H7zM7 13h10v4H7z" stroke-linejoin="round"/></svg>
-                </button>
-              </Show>
-              <button
-                type="button"
-                class="cs-sel-ico cs-sel-danger"
-                title={`${t("dock.delete", localeId())} (⌫)`}
-                aria-label={t("dock.delete", localeId())}
-                onClick={() => {
-                  if (!binding) return;
-                  const compsNow = components();
-                  for (const id of selectedIds()) {
-                    if (compsNow.find((c) => c.id === id)?.locked) continue;
-                    deleteComponent(binding, id as ComponentId);
-                  }
-                  setSelectedIds([]);
-                  setSelectedGroupId(null);
-                  setStatus(t("status.deleted", localeId()));
-                  refresh();
-                }}
-              >
-                <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 7h14M10 7V5h4v2M8 7l1 12h6l1-12" stroke-linejoin="round"/></svg>
-              </button>
-              <div class="cs-sel-sep" aria-hidden="true" />
-              <button type="button" class="cs-sel-ico" title={t("chrome.rotate90", localeId())} aria-label={t("chrome.rotate", localeId())} onClick={() => rotateSelection(90)}>
-                <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 9V5h-4" stroke-linecap="round"/><path d="M4 12a8 8 0 0 1 14-5.3L20 5" stroke-linecap="round"/></svg>
-              </button>
-              <Show when={selectedIds().length > 1}>
-                <button type="button" class="cs-sel-ico" title={t("sel.group", localeId())} aria-label={t("sel.group", localeId())} onClick={() => doGroup()}>
-                  <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
-                </button>
-                <button type="button" class="cs-sel-ico" title={t("chrome.alignLeft", localeId())} aria-label={t("chrome.alignLeft", localeId())} onClick={() => alignSelection("left")}>
-                  <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4v16M8 8h10M8 12h7M8 16h10" stroke-linecap="round"/></svg>
-                </button>
-              </Show>
-              <button type="button" class="cs-sel-ico" title={t("sel.bringFront", localeId())} aria-label={t("chrome.bringFront", localeId())} onClick={() => { if (binding) { bringToFront(binding, selectedIds()); refresh(); } }}>
-                <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 19V5M6 11l6-6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
-            </div>
-          </Show>
-
-          {/* Figma-style floating tool dock */}
-          <div
-            class="cs-dock absolute bottom-5 left-1/2 z-20 -translate-x-1/2 max-[520px]:bottom-4 max-[520px]:scale-[0.92]"
-            role="toolbar"
-            aria-label={t("dock.tools", localeId())}
-          >
-            {(
-              [
-                ["select", "V", "dock.move", "M 7 7 H 17 V 17 H 7 Z M 12 5 V 9 M 12 15 V 19 M 5 12 H 9 M 15 12 H 19"],
-                ["place", "P", "dock.place", "M 8 6 H 16 V 8 H 18 V 16 H 16 V 18 H 8 V 16 H 6 V 8 H 8 Z"],
-                ["wire", "W", "dock.wire", "M 5 12 H 19 M 7 9 V 15 M 17 9 V 15"],
-                ["pan", "H", "dock.hand", "M 8 11 V 8 H 10 V 11 M 10 11 V 7 H 12 V 11 M 12 11 V 7.5 H 14 V 12 M 14 12 V 9 H 16 V 14 C 16 16 14.5 17.5 12.5 17.5 H 10 C 8 17.5 7 16 7 14 V 11 H 8"],
-              ] as const
-            ).map(([id, kbd, titleKey, d]) => (
-              <button
-                type="button"
-                data-dock-tool={id}
-                title={
-                  id === "wire"
-                    ? t("dock.wireAria", localeId())
-                    : id === "place"
-                      ? t("dock.placeAria", localeId())
-                      : `${t(titleKey, localeId())} (${kbd})`
-                }
-                aria-label={
-                  id === "wire"
-                    ? t("dock.wireAria", localeId())
-                    : id === "place"
-                      ? t("dock.placeAria", localeId())
-                      : t(titleKey, localeId())
-                }
-                aria-pressed={tool() === id && !commentMode()}
-                class="cs-rail-btn"
-                onClick={() => {
-                  setCommentMode(false);
-                  setTool(id);
-                }}
-              >
-                <svg viewBox="0 0 24 24" class="size-[16px]" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                  <path d={d} />
-                </svg>
-              </button>
-            ))}
-            <button
-              type="button"
-              title={`${t("dock.comment", localeId())} (C)`}
-              aria-label={t("dock.comment", localeId())}
-              aria-pressed={commentMode()}
-              class="cs-rail-btn"
-              onClick={() => {
-                const next = !commentMode();
-                setCommentMode(next);
-                setStatus(next ? t("dock.commentOn", localeId()) : t("dock.commentOff", localeId()));
-              }}
-            >
-              <svg viewBox="0 0 24 24" class="size-[16px]" fill="none" stroke="currentColor" stroke-width="1.7">
-                <path d="M6 7h12v8H9l-3 3V7z" stroke-linejoin="round" />
-              </svg>
-            </button>
-            <div class="cs-dock-sep" aria-hidden="true" />
-            <button
-              type="button"
-              data-dock-run
-              title={t("dock.runAria", localeId())}
-              aria-label={t("dock.runAria", localeId())}
-              data-dock-run-label={t("dock.run", localeId())}
-              class="cs-rail-btn text-primary"
-              onClick={() => runSim()}
-            >
-              <svg viewBox="0 0 24 24" class="size-[16px]" fill="currentColor">
-                <path d="M9 7.5v9l8-4.5-8-4.5z" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              title={t("chrome.timedPath", localeId())}
-              aria-label={t("chrome.timedPath", localeId())}
-              aria-pressed={timedSim()}
-              class="cs-rail-btn"
-              classList={{ "text-sky-300": timedSim() }}
-              onClick={() => {
-                setTimedSim((v) => {
-                  const next = !v;
-                  setStatus(next ? t("status.timedPathOn", localeId()) : t("status.timedPathOff", localeId()));
-                  return next;
-                });
-                queueMicrotask(() => runSim());
-              }}
-            >
-              <span class="font-mono text-[9px] font-700">{timedSim() ? "τ·" : "τ"}</span>
-            </button>
-            <button
-              type="button"
-              title={t("chrome.showValues", localeId())}
-              aria-label={t("chrome.showValues", localeId())}
-              aria-pressed={showValues()}
-              class="cs-rail-btn"
-              classList={{ "text-sky-300": showValues() }}
-              data-show-values-toggle
-              onClick={() => {
-                setShowValues((v) => {
-                  const next = !v;
-                  setStatus(next ? t("status.pinValuesOn", localeId()) : t("status.pinValuesHidden", localeId()));
-                  return next;
-                });
-                queueMicrotask(() => refresh());
-              }}
-            >
-              <span class="font-mono text-[9px] font-700">01</span>
-            </button>
-            <button
-              type="button"
-              title={t("chrome.debugger", localeId())}
-              aria-label={t("chrome.debugger", localeId())}
-              class="cs-rail-btn"
-              onClick={() => {
-                setInspectorTab("debug");
-                setRightPanelOpen(true);
-                setRightPanelOpen(true);
-                window.dispatchEvent(new CustomEvent("cs:open-debug"));
-              }}
-            >
-              <svg viewBox="0 0 24 24" class="size-[16px]" fill="none" stroke="currentColor" stroke-width="1.7">
-                <path d="M12 7v10M8 9h8M8 15h8M7 12h10" stroke-linecap="round" />
-                <circle cx="12" cy="12" r="8" />
-              </svg>
-            </button>
-            <div class="relative">
-              <button
-                type="button"
-                title={t("chrome.moreTools", localeId())}
-                aria-label={t("chrome.moreTools", localeId())}
-                aria-expanded={dockMoreOpen()}
-                class="cs-rail-btn"
-                onClick={() => setDockMoreOpen((v) => !v)}
-              >
-                <svg viewBox="0 0 24 24" class="size-[16px]" fill="none" stroke="currentColor" stroke-width="1.7">
-                  <path d="M12 5v14M5 12h14" stroke-linecap="round" />
-                </svg>
-              </button>
-              <Show when={dockMoreOpen()}>
-                <div
-                  class="cs-float absolute bottom-[calc(100%+8px)] left-1/2 z-30 min-w-[11rem] -translate-x-1/2 p-1"
-                  role="menu"
-                >
-                  <button
-                    type="button"
-                    role="menuitem"
-                    class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent"
-                    onClick={() => {
-                      setLeftPanelOpen(true);
-                      setDockMoreOpen(false);
-                    }}
-                  >
-                    {t("chrome.partsLibrary", localeId())}
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent"
-                    onClick={() => {
-                      setRightPanelOpen(true);
-                      setInspectorTab("props");
-                      setDockMoreOpen(false);
-                    }}
-                  >
-                    {t("rail.inspector", localeId())}
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent"
-                    onClick={() => {
-                      setIconOnlyAssets((v) => !v);
-                      setDockMoreOpen(false);
-                    }}
-                  >
-                    {t("rail.toggleIconParts", localeId())}
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent"
-                    onClick={() => {
-                      setShowGrid((v) => !v);
-                      refresh();
-                      setDockMoreOpen(false);
-                    }}
-                  >
-                    {t("rail.toggleGrid", localeId())}
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent"
-                    onClick={() => {
-                      fitSelection();
-                      setDockMoreOpen(false);
-                    }}
-                  >
-                    {t("rail.frameSelection", localeId())}
-                  </button>
-                </div>
-              </Show>
-            </div>
-          </div>
-
-          <div class="cs-pill absolute bottom-4 right-4 z-20 flex items-center gap-0 p-1" aria-label={t("chrome.canvasControls", localeId())}>
-            <Button variant="ghost" size="icon-sm" aria-label={t("chrome.zoomOut", localeId())} onClick={() => nudgeZoom(-1)}>−</Button>
-            <button type="button" class="min-w-12 px-1 text-center font-mono text-[11px] tabular-nums text-muted-foreground hover:text-foreground" onClick={() => resetZoom()} title={`${t("chrome.resetZoom", localeId())} (0)`}>
-              {zoomLabel()}
-            </button>
-            <Button variant="ghost" size="icon-sm" aria-label={t("chrome.zoomIn", localeId())} onClick={() => nudgeZoom(1)}>+</Button>
-          </div>
-
+          <SelectionToolbar
+            visible={!!ctxPos() && selectedIds().length > 0 && !isEmpty() && tool() === "select"}
+            locale={localeId()}
+            position={ctxPos()}
+            selectedCount={selectedIds().length}
+            inputSelected={["C-INPUT", "C-BUTTON", "C-SWITCH"].includes(selectedOne()?.typeId ?? "")}
+            onDuplicate={() => {
+              if (!binding) return;
+              const created = components().filter((component) => selectedIds().includes(component.id)).map((component) =>
+                String(placeComponent(binding!, component.typeId, { x: component.x + 20, y: component.y + 20 }, component.label ? { label: component.label } : {})),
+              );
+              setSelectedIds(created);
+              setStatus(t("sel.duplicated", localeId()));
+              refresh();
+            }}
+            onFlipInput={() => selectedOne() && toggleInputDrive(selectedOne()!.id)}
+            onDelete={() => {
+              if (!binding) return;
+              const current = components();
+              for (const id of selectedIds()) {
+                if (!current.find((component) => component.id === id)?.locked) deleteComponent(binding, id as ComponentId);
+              }
+              setSelectedIds([]);
+              setSelectedGroupId(null);
+              setStatus(t("status.deleted", localeId()));
+              refresh();
+            }}
+            onRotate={() => rotateSelection(90)}
+            onGroup={doGroup}
+            onAlignLeft={() => alignSelection("left")}
+            onBringFront={() => {
+              if (!binding) return;
+              bringToFront(binding, selectedIds());
+              refresh();
+            }}
+          />
+          <CanvasToolDock
+            locale={localeId()}
+            tool={tool()}
+            commentMode={commentMode()}
+            timedSimulation={timedSim()}
+            showValues={showValues()}
+            moreOpen={dockMoreOpen()}
+            zoomLabel={zoomLabel()}
+            onToolChange={(nextTool) => {
+              setCommentMode(false);
+              setTool(nextTool);
+            }}
+            onCommentModeChange={(enabled) => {
+              setCommentMode(enabled);
+              setStatus(enabled ? t("dock.commentOn", localeId()) : t("dock.commentOff", localeId()));
+            }}
+            onRun={runSim}
+            onTimedSimulationChange={(enabled) => {
+              setTimedSim(enabled);
+              setStatus(enabled ? t("status.timedPathOn", localeId()) : t("status.timedPathOff", localeId()));
+              queueMicrotask(() => runSim());
+            }}
+            onShowValuesChange={(enabled) => {
+              setShowValues(enabled);
+              setStatus(enabled ? t("status.pinValuesOn", localeId()) : t("status.pinValuesHidden", localeId()));
+              queueMicrotask(() => refresh());
+            }}
+            onOpenDebugger={() => {
+              setInspectorTab("debug");
+              setRightPanelOpen(true);
+              window.dispatchEvent(new CustomEvent("cs:open-debug"));
+            }}
+            onMoreOpenChange={setDockMoreOpen}
+            onOpenParts={() => setLeftPanelOpen(true)}
+            onOpenInspector={() => {
+              setRightPanelOpen(true);
+              setInspectorTab("props");
+            }}
+            onToggleIconParts={() => setIconOnlyAssets((value) => !value)}
+            onToggleGrid={() => {
+              setShowGrid((value) => !value);
+              refresh();
+            }}
+            onFrameSelection={fitSelection}
+            onZoom={nudgeZoom}
+            onResetZoom={resetZoom}
+          />
           <canvas
             ref={(el) => {
               canvasEl = el;
@@ -14419,242 +14208,46 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             onDblClick={onCanvasDblClick}
           />
 
-          <Show when={activeMission()}>
-            <div class="cs-mission-pin" style={{ top: "4.5rem", left: "50%", transform: "translateX(-50%)", position: "absolute", "z-index": "50" }}>
-              <span class="size-1.5 shrink-0 rounded-full bg-primary" />
-              <button
-                type="button"
-                class="min-w-0 text-left text-[12px] font-medium text-foreground hover:text-primary"
-                onClick={() => {
-                  setInspectorTab("mission");
-                  setRightPanelOpen(true);
-                }}
-                title={missionCopy(activeMission()!.id, localeId(), activeMission()!).goal}
-              >
-                <span class="block truncate">{missionCopy(activeMission()!.id, localeId(), activeMission()!).title}</span>
-                <span class="cs-mission-goal">{missionCopy(activeMission()!.id, localeId(), activeMission()!).goal}</span>
-              </button>
-              <Show when={completedMissions().includes(activeMission()!.id)}>
-                <span class="shrink-0 text-[11px] text-primary">{t("rail.cleared", localeId())}</span>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--sm h-6 shrink-0 px-2 text-[11px]"
-                  onClick={() => goNextMission()}
-                >
-                  {t("common.next", localeId())}
-                </button>
-              </Show>
-              <Show when={!completedMissions().includes(activeMission()!.id)}>
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  class="h-6 shrink-0 px-1.5 text-[11px]"
-                  data-test-structure
-                  data-pred-gate={getPredictionLocked() ? "1" : "0"}
-                  aria-keyshortcuts="t"
-                  onClick={() => {
-                    setInspectorTab("mission");
-                    setRightPanelOpen(true);
-                    (runMissionCheckRef.current ?? runMissionCheck)();
-                  }}
-                >
-                  {t("toolbar.testStructure", localeId())}
-                </Button>
-              </Show>
-            </div>
-            <Show
-              when={
-                activeMission()?.requirePrediction &&
-                !getPredictionLocked() &&
-                !missionCheck()?.ok &&
-                !completedMissions().includes(activeMission()!.id)
-              }
-            >
-              <div
-                class="cs-pill pointer-events-auto absolute left-1/2 z-[51] -translate-x-1/2 px-3 py-1.5 text-[11px] font-medium shadow-sm"
-                style={{ top: "7.25rem" }}
-                data-mission-coach
-              >
-                <span class="text-amber-100">{t("coach.stepPredict", localeId())}</span>
-                <span class="mx-1.5 opacity-40">→</span>
-                <span class="text-sky-100">{t("coach.stepToggle", localeId())}</span>
-                <span class="mx-1.5 opacity-40">→</span>
-                <span class="text-emerald-100">{t("coach.stepTest", localeId())}</span>
-              </div>
-            </Show>
-          </Show>
-
-
-          
-          
-          <div class="cs-lens-bar" role="toolbar" aria-label={t("lens.vizAria", localeId())}>
-            <span class="cs-lens-label">{t("lens.label", localeId())}</span>
-            <For each={VIZ_LENSES.filter((l) => l.stage === 1 || l.stage === 2)}>
-              {(L) => (
-                <button
-                  type="button"
-                  class="cs-lens-btn"
-                  title={lensLegend(L.id, localeId())}
-                  aria-pressed={vizLens() === L.id}
-                  onClick={() => {
-                    setVizLens(L.id);
-                    setStatus(t("status.lensLine", localeId()).replace("{title}", lensTitle(L.id, localeId())).replace("{legend}", lensLegend(L.id, localeId())));
-                  }}
-                >
-                  {lensTitle(L.id, localeId())}
-                </button>
-              )}
-            </For>
-            <button type="button" class="cs-lens-btn cs-why-btn" title={t("lens.whyTitle", localeId())} onClick={() => askWhy()}
-              data-ask-why
-            >
-              {t("lens.why", localeId())}
-            </button>
-          </div>
-
-          <div
-            class="cs-floor-chip pointer-events-auto absolute left-3 top-3 z-[19] flex items-center gap-1.5 rounded-full border border-border/80 bg-card/90 px-2.5 py-1 text-[11px] shadow-sm backdrop-blur"
-            data-active-floor={activeLayerId()}
-            data-active-floor-z={circuitLayers().find((l) => l.id === activeLayerId())?.z ?? 0}
-            title={t("chrome.activeFloor", localeId())}
-          >
-            <span
-              class="inline-block size-2.5 rounded-full"
-              style={{ background: circuitLayers().find((l) => l.id === activeLayerId())?.color ?? "#38bdf8" }}
-            />
-            <span class="font-600">{circuitLayers().find((l) => l.id === activeLayerId())?.name ?? "Logic"}</span>
-            <span class="font-mono text-[10px] text-muted-foreground">z={circuitLayers().find((l) => l.id === activeLayerId())?.z ?? 0}</span>
-          </div>
-
-          <Show
-            when={
-              coreCpiLive() ??
-              (() => {
-                const id = detectFactoryOnBoard(components().map((c) => String(c.label ?? "")));
-                const s = id ? scoreCpi(id) : null;
-                return s
-                  ? { cpi: s.cpi, ipc: s.ipc, stalls: s.hazards, title: s.title, stages: s.stages }
-                  : null;
-              })()
-            }
-          >
-            {(cpi) => (
-              <div
-                class="pointer-events-none absolute right-3 top-3 z-[19] rounded-xl border border-violet-500/30 bg-violet-500/10 px-3 py-1.5 text-[11px] shadow-sm backdrop-blur"
-                data-cpi-hud
-              >
-                <div class="text-[9px] font-700 uppercase tracking-wide text-violet-200/90">{t("rail.coreEfficiency", localeId())}</div>
-                <div class="font-mono text-[12px] font-700 text-foreground">
-                  CPI {cpi().cpi} · IPC {cpi().ipc}
-                </div>
-                <div class="text-[10px] text-muted-foreground">
-                  {"title" in cpi() && (cpi() as { title?: string }).title
-                    ? `${(cpi() as { title?: string }).title} · `
-                    : coachToastCopy("RV32I mini · ", localeId())}
-                  {coreCpiLive()
-                    ? `${coreCpiLive()!.stalls} stalls`
-                    : `${(cpi() as { stages?: number }).stages ?? "?"} stage`}
-                </div>
-              </div>
-            )}
-          </Show>
-
-          <Show when={!isEmpty()}>
-            <div
-              class="cs-budget-strip"
-              data-budget-strip
-              data-pass={
-                missionCheck() == null ? undefined : missionCheck()!.ok ? "true" : "false"
-              }
-              data-over={
-                (() => {
-                  const b = activeMission()?.budget;
-                  const c = boardBudget();
-                  if (!b) return "false";
-                  if (b.maxGates != null && c.gates > b.maxGates) return "true";
-                  if (b.maxArea != null && c.area > b.maxArea) return "true";
-                  if (b.maxDelay != null && c.delay > b.maxDelay) return "true";
-                  return "false";
-                })()
-              }
-              aria-label={t("chrome.budget", localeId())}
-            >
-              <span data-k><span>{t("hud.parts", localeId())}</span><strong>{boardBudget().parts}</strong></span>
-              <span class="cs-budget-sep" />
-              <span
-                data-k
-                data-over-val={
-                  activeMission()?.budget?.maxGates != null &&
-                  boardBudget().gates > (activeMission()!.budget!.maxGates as number)
-                    ? "true"
-                    : "false"
-                }
-              >
-                <span>{t("hud.gates", localeId())}</span>
-                <strong>
-                  {boardBudget().gates}
-                  <Show when={activeMission()?.budget?.maxGates != null}>
-                    <span class="opacity-60">/{activeMission()!.budget!.maxGates}</span>
-                  </Show>
-                </strong>
-              </span>
-              <span class="cs-budget-sep" />
-              <span data-k><span>{t("hud.nets", localeId())}</span><strong>{boardBudget().wires}</strong></span>
-              <span class="cs-budget-sep" />
-              <span
-                data-k
-                data-over-val={
-                  activeMission()?.budget?.maxArea != null &&
-                  boardBudget().area > (activeMission()!.budget!.maxArea as number)
-                    ? "true"
-                    : "false"
-                }
-              >
-                <span>{t("hud.area", localeId())}</span>
-                <strong>
-                  {boardBudget().area}
-                  <Show when={activeMission()?.budget?.maxArea != null}>
-                    <span class="opacity-60">/{activeMission()!.budget!.maxArea}</span>
-                  </Show>
-                </strong>
-              </span>
-              <span class="cs-budget-sep" />
-              <span
-                data-k
-                data-over-val={
-                  activeMission()?.budget?.maxDelay != null &&
-                  boardBudget().delay > (activeMission()!.budget!.maxDelay as number)
-                    ? "true"
-                    : "false"
-                }
-              >
-                <span>τ</span>
-                <strong>
-                  {timedSim() ? `${simTimePs()}ps` : `≈${boardBudget().delay}`}
-                  <Show when={!timedSim() && activeMission()?.budget?.maxDelay != null}>
-                    <span class="opacity-60">/{activeMission()!.budget!.maxDelay}</span>
-                  </Show>
-                </strong>
-              </span>
-              <Show when={missionCheck()}>
-                {(ck) => (
-                  <>
-                    <span class="cs-budget-sep" />
-                    <span data-k>
-                      <span>{t("mission.testLabel", localeId())}</span>
-                      <strong>
-                        {ck().ok
-                          ? t("mission.testPass", localeId())
-                          : ck().budgetFail
-                            ? t("mission.testBudget", localeId())
-                            : `${ck().passed}/${ck().total}`}
-                      </strong>
-                    </span>
-                  </>
-                )}
-              </Show>
-            </div>
-          </Show>
+          <CanvasMissionOverlay
+            locale={localeId()}
+            mission={activeMission()}
+            completed={!!activeMission() && completedMissions().includes(activeMission()!.id)}
+            predictionLocked={getPredictionLocked()}
+            checkPassed={!!missionCheck()?.ok}
+            vizLens={vizLens()}
+            activeLayerId={activeLayerId()}
+            layers={circuitLayers()}
+            onOpenMission={() => {
+              setInspectorTab("mission");
+              setRightPanelOpen(true);
+            }}
+            onNextMission={goNextMission}
+            onTestStructure={() => {
+              setInspectorTab("mission");
+              setRightPanelOpen(true);
+              (runMissionCheckRef.current ?? runMissionCheck)();
+            }}
+            onVizLensChange={(lens) => {
+              setVizLens(lens);
+              setStatus(t("status.lensLine", localeId()).replace("{title}", lensTitle(lens, localeId())).replace("{legend}", lensLegend(lens, localeId())));
+            }}
+            onAskWhy={askWhy}
+          />
+          <CanvasMetricsHud
+            locale={localeId()}
+            cpi={coreCpiLive() ?? (() => {
+              const factoryId = detectFactoryOnBoard(components().map((component) => String(component.label ?? "")));
+              const score = factoryId ? scoreCpi(factoryId) : null;
+              return score ? { cpi: score.cpi, ipc: score.ipc, stalls: score.hazards, title: score.title, stages: score.stages } : null;
+            })()}
+            liveCpi={!!coreCpiLive()}
+            budget={boardBudget()}
+            limits={activeMission()?.budget ?? null}
+            check={missionCheck()}
+            empty={isEmpty()}
+            timedSimulation={timedSim()}
+            simulationTimePs={simTimePs()}
+          />
 
 
           <div
@@ -15999,196 +15592,64 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 </Show>
               </div>
               </Show>
-<Show when={pathChoiceNeeded()}>
-                <div class="mb-2 rounded-lg border border-violet-500/30 bg-violet-500/10 px-2.5 py-2" data-path-handoff>
-                  <div class="text-[10px] font-700 uppercase tracking-wide text-violet-200/90">{t("path.archHeader", localeId())}</div>
-                  <p class="mt-0.5 text-[11px] text-muted-foreground">
-                    {t("exam.certDonePath", localeId())}{" "}
-                    {examPassed() ? t("exam.badgeOnFile", localeId()) : t("exam.boostHint", localeId())}
-                  </p>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--xs mt-1.5 w-full"
-                    data-path-handoff-support-faq
-                    onClick={() => {
-                      setSettingsSupportOpen(true);
-                      setSettingsOpen(true);
-                      setStatus(t("status.openSupportFaq", localeId()));
-                      queueMicrotask(() => {
-                        try {
-                          document
-                            .querySelector<HTMLElement>("[data-settings-support]")
-                            ?.scrollIntoView({ block: "nearest" });
-                          document
-                            .querySelector<HTMLElement>('[data-support-faq="pathChoice"]')
-                            ?.scrollIntoView({ block: "nearest" });
-                        } catch {
-                          /* */
-                        }
-                      });
-                    }}
-                  >
-                    {t("path.handoffSupport", localeId())}
-                  </button>
-                  <div class="mt-2 flex flex-col gap-1">
-                    <Show when={!examPassed()}>
-                      <button
-                        type="button"
-                        class="cs-btn cs-btn--sm w-full"
-                        data-optional-exam
-                        onClick={() => {
-                          window.location.href = "/quiz?mode=exam";
-                        }}
-                      >
-                        {t("exam.takeGate1", localeId())}
-                      </button>
-                    </Show>
-                                        <button
-                      type="button"
-                      class="cs-btn cs-btn--sm w-full"
-                      data-path-continue
-                      data-path-pick="logic_only"
-                      onClick={() => {
-                        chooseArchitecturePath("logic_only", "standard");
-                        setCampaignTick((n) => n + 1);
-                        try {
-                          grantAchievement("path_walker");
-                        } catch {
-                          /* */
-                        }
-                        try {
-                          const camp = loadCampaign();
-                          const st = currentStage(camp.completed || completedMissions());
-                          const first = st?.labPath?.[0] ?? "sf.alu-or";
-                          openMissionById(String(first), { forceSeed: true });
-                          setStatus(t("status.pathLogicCraft", localeId()));
-                        } catch (e) {
-                          setStatus(t("status.pathChosen", localeId()));
-                        }
-                        setInspectorTab("mission");
-                        setRightOpen(true);
-                      }}
-                    >
-                      {t("cta.continueBooleanRec", localeId())}
-                    </button>
-<For each={ARCHITECTURE_PATHS}>
-                        {(path) => (
-                          <button
-                            type="button"
-                            class="rounded-md border border-border/60 bg-black/20 px-2 py-1.5 text-left text-[11px] hover:bg-accent"
-                            data-path-pick={path.id}
-                            onClick={() => {
-                              chooseArchitecturePath(path.id, "standard");
-                              setCampaignTick((n) => n + 1);
-                              grantAchievement("path_walker");
-                              // First-hour: jump into Stage 1 lab path step 1
-                              try {
-                                const camp = loadCampaign();
-                                const st = currentStage(camp.completed || completedMissions());
-                                const first = st?.labPath?.[0];
-                                if (first) {
-                                  sessionStorage.setItem(
-                                    `cs:labHint:${props.project.id}`,
-                                    JSON.stringify({ stageId: st!.id, stepId: first, at: Date.now() }),
-                                  );
-                                  setLabHint({ stageId: st!.id, stepId: first });
-                                  openMissionById(String(first), { forceSeed: true });
-                                  setStatus(
-      t("status.pathLab", localeId())
-        .replace("{path}", pathCopy(path.id, localeId(), path).title)
-        .replace("{n}", String(st!.index))
-        .replace("{lab}", capsuleTitle(first, localeId())),
-    );
-                                } else {
-                                  setStatus(t("status.pathCapsules", localeId()).replace("{name}", pathCopy(path.id, localeId(), path).title));
-                                }
-                              } catch {
-                                setStatus(t("status.pathCapsules", localeId()).replace("{name}", pathCopy(path.id, localeId(), path).title));
-                              }
-                              setCheckEpoch((n) => n + 1);
-                            }}
-                          >
-                            <span class="font-600">{pathCopy(path.id, localeId(), path).title}</span>
-                            <span
-                              class="mt-0.5 block text-[10px] text-muted-foreground"
-                              data-path-hardness={path.hardness}
-                              aria-label={t("path.hardnessAria", localeId()).replace("{n}", String(path.hardness))}
-                            >
-                              {pathCopy(path.id, localeId(), path).short || path.short}
-                              {" · "}
-                              <span aria-hidden="true">★{path.hardness}</span>
-                            </span>
-                          </button>
-                        )}
-                      </For>
-                  </div>
-                </div>
-              </Show>
-                            <Show when={activeMission() && glossaryTermsIn((() => { const m = activeMission()!; const c = missionCopy(m.id, localeId(), m); return `${c.title} ${c.blurb} ${c.goal} ${c.desire || m.desire || ""} ${m.hint || ""}`; })()).length}>
-                <div class="mb-2 rounded-lg border border-sky-500/25 bg-sky-500/5 px-2.5 py-2" data-glossary-card>
-                  <div class="text-[10px] font-700 uppercase tracking-wide text-sky-200/90">{t("rail.labGlossary", localeId())}</div>
-                  <p class="mt-1 text-[9px] leading-snug text-sky-50/80" data-glossary-tip>
-                    {t("glossary.tip", localeId())}
-                  </p>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--xs mt-1 w-full"
-                    data-glossary-tip-support-faq
-                    onClick={() => {
-                      setSettingsSupportOpen(true);
-                      setSettingsOpen(true);
-                      setStatus(t("status.openSupportFaq", localeId()));
-                      queueMicrotask(() => {
-                        try {
-                          document
-                            .querySelector<HTMLElement>("[data-settings-support]")
-                            ?.scrollIntoView({ block: "nearest" });
-                          document
-                            .querySelector<HTMLElement>('[data-support-faq="mit"]')
-                            ?.scrollIntoView({ block: "nearest" });
-                        } catch {
-                          /* */
-                        }
-                      });
-                    }}
-                  >
-                    {t("glossary.tipSupport", localeId())}
-                  </button>
-                  <div class="mt-1.5 flex flex-wrap gap-1" data-glossary>
-                    {glossaryTermsIn((() => { const m = activeMission()!; const c = missionCopy(m.id, localeId(), m); return `${c.title} ${c.blurb} ${c.goal} ${c.desire || m.desire || ""} ${m.hint || ""}`; })()).map((g) => (
-                      <button
-                        type="button"
-                        class="cursor-help rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10px] text-sky-100"
-                        title={glossaryEntryCopy(g.term, localeId())?.def ?? g.def}
-                        data-glossary-term={g.term}
-                        aria-expanded={glossaryFocus()?.term === g.term}
-                        aria-controls="cs-glossary-example"
-                        onClick={() =>
-                          setGlossaryFocus((cur) => (cur?.term === g.term ? null : g))
-                        }
-                      >
-                        {g.term}
-                      </button>
-                    ))}
-                  </div>
-                  <Show when={glossaryFocus()}>
-                    <div
-                      id="cs-glossary-example"
-                      class="mt-1 rounded border border-sky-500/25 bg-sky-500/10 px-2 py-1.5 text-[10px] text-sky-50/95"
-                      data-glossary-example
-                      role="region"
-                      aria-label={t("props.glossaryExample", localeId())}
-                    >
-                      <div class="font-700 capitalize">{glossaryFocus()!.term}</div>
-                      <p class="mt-0.5 opacity-90">{glossaryFocus()!.def}</p>
-                      <p class="mt-1 text-sky-100/90">
-                        <span class="font-600">{t("glossary.exampleLabel", localeId())}</span> {glossaryFocus()!.example}
-                      </p>
-                    </div>
-                  </Show>
-                </div>
-              </Show>
-
+              <PathHandoff
+                visible={pathChoiceNeeded()}
+                locale={localeId()}
+                examPassed={examPassed()}
+                onOpenSupport={() => {
+                  setSettingsSupportOpen(true);
+                  setSettingsOpen(true);
+                  setStatus(t("status.openSupportFaq", localeId()));
+                  queueMicrotask(() => {
+                    document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                    document.querySelector<HTMLElement>('[data-support-faq="pathChoice"]')?.scrollIntoView({ block: "nearest" });
+                  });
+                }}
+                onTakeExam={() => { window.location.href = "/quiz?mode=exam"; }}
+                onChoosePath={(pathId) => {
+                  chooseArchitecturePath(pathId, "standard");
+                  setCampaignTick((value) => value + 1);
+                  grantAchievement("path_walker");
+                  try {
+                    const campaign = loadCampaign();
+                    const stage = currentStage(campaign.completed || completedMissions());
+                    const first = stage?.labPath?.[0] ?? "sf.alu-or";
+                    if (pathId !== "logic_only" && stage) {
+                      sessionStorage.setItem(`cs:labHint:${props.project.id}`, JSON.stringify({ stageId: stage.id, stepId: first, at: Date.now() }));
+                      setLabHint({ stageId: stage.id, stepId: first });
+                    }
+                    openMissionById(String(first), { forceSeed: true });
+                    const path = ARCHITECTURE_PATHS.find((entry) => entry.id === pathId);
+                    setStatus(pathId === "logic_only"
+                      ? t("status.pathLogicCraft", localeId())
+                      : t("status.pathLab", localeId()).replace("{path}", path ? pathCopy(path.id, localeId(), path).title : pathId).replace("{n}", String(stage?.index ?? 1)).replace("{lab}", capsuleTitle(first, localeId())));
+                  } catch {
+                    setStatus(t("status.pathChosen", localeId()));
+                  }
+                  setCheckEpoch((value) => value + 1);
+                  setInspectorTab("mission");
+                  setRightOpen(true);
+                }}
+              />
+              <MissionGlossary
+                locale={localeId()}
+                terms={activeMission() ? glossaryTermsIn((() => {
+                  const mission = activeMission()!;
+                  const copy = missionCopy(mission.id, localeId(), mission);
+                  return `${copy.title} ${copy.blurb} ${copy.goal} ${copy.desire || mission.desire || ""} ${mission.hint || ""}`;
+                })()) : []}
+                focused={glossaryFocus()}
+                onOpenSupport={() => {
+                  setSettingsSupportOpen(true);
+                  setSettingsOpen(true);
+                  setStatus(t("status.openSupportFaq", localeId()));
+                  queueMicrotask(() => {
+                    document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                    document.querySelector<HTMLElement>('[data-support-faq="mit"]')?.scrollIntoView({ block: "nearest" });
+                  });
+                }}
+                onToggleTerm={(term) => setGlossaryFocus((current) => current?.term === term.term ? null : term)}
+              />
               <MissionRailHost
                     celebrateActive={!!clearedToast()}
                 epoch={checkEpoch()}
@@ -16399,9 +15860,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             }}
           />
         </Show>
-<Show when={inspectorTab() === "share"}>
-          <div class="cs-scroll min-h-0 flex-1 overflow-auto p-3">
             <ShareCard
+              visible={inspectorTab() === "share"}
               projectName={props.project.name}
               circuitName={props.circuitName}
               partCount={components().length}
@@ -16415,8 +15875,6 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               onImportCirc={importCircFile}
               importReport={circImportReport()}
             />
-          </div>
-        </Show>
 
         <Show when={inspectorTab() === "debug" && missionAssist().whyEnabled}>
           <WhyPanel
@@ -16644,20 +16102,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           setStatus(t("status.componentCodeCopied", localeId()));
         }}
       />
-      {/* Narrow-screen Code affordance when a part is selected */}
-      <Show when={selectedOne()}>
-        <button
-          type="button"
-          data-testid="mobile-code"
-          class="fixed bottom-4 right-4 z-[70] rounded-full border border-border bg-sidebar px-3 py-2 text-[12px] font-medium shadow-lg min-[1101px]:hidden"
-          onClick={() => {
-            setInspectorTab("code");
-            setMobileCodeOpen(true);
-          }}
-        >
-          {t("chrome.mobileCode", localeId())}
-        </button>
-      </Show>
+      <MobileCodeLauncher visible={!!selectedOne()} locale={localeId()} onOpen={() => { setInspectorTab("code"); setMobileCodeOpen(true); }} />
 
       <TransferDialogs
         locale={localeId()}

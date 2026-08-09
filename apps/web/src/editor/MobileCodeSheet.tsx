@@ -46,3 +46,7 @@ export function MobileCodeSheet(props: MobileCodeSheetProps) {
     </Show>
   );
 }
+
+export function MobileCodeLauncher(props: { visible: boolean; locale: LocaleId; onOpen: () => void }) {
+  return <Show when={props.visible}><button type="button" data-testid="mobile-code" class="fixed bottom-4 right-4 z-[70] rounded-full border border-border bg-sidebar px-3 py-2 text-[12px] font-medium shadow-lg min-[1101px]:hidden" onClick={props.onOpen}>{t("chrome.mobileCode", props.locale)}</button></Show>;
+}

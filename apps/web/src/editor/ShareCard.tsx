@@ -39,6 +39,7 @@ function importClassSummary(items: { classification: string }[], locale: ReturnT
 }
 
 export function ShareCard(props: {
+  visible?: boolean;
   projectName: string;
   circuitName: string;
   partCount: number;
@@ -86,8 +87,8 @@ export function ShareCard(props: {
     }
   }
 
-  return (
-    <div class="space-y-3" data-share-card role="region" aria-label={t("share.panelAria", locale())}>
+  return <Show when={props.visible !== false}>
+    <div class="cs-scroll min-h-0 flex-1 space-y-3 overflow-auto p-3" data-share-card role="region" aria-label={t("share.panelAria", locale())}>
       <div class="rounded-xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-3">
         <div class="flex items-start justify-between gap-2">
           <div>
@@ -321,5 +322,5 @@ export function ShareCard(props: {
         </Button>
       </Show>
     </div>
-  );
+  </Show>;
 }
