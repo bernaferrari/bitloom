@@ -74,14 +74,56 @@ export function wireIdsInRect(
 
   return wires
     .filter((wire) => {
+      let previous: EditorPoint | undefined;
       for (let index = 0; index + 1 < wire.points.length; index += 2) {
         const x = wire.points[index];
         const y = wire.points[index + 1];
-        if (x !== undefined && y !== undefined && x >= minX && x <= maxX && y >= minY && y <= maxY) {
+        if (x === undefined || y === undefined || !Number.isFinite(x) || !Number.isFinite(y)) {
+          previous = undefined;
+          continue;
+        }
+        const point = { x, y };
+        if (pointInRect(point, minX, minY, maxX, maxY)) {
           return true;
         }
+        if (previous && segmentIntersectsRect(previous, point, minX, minY, maxX, maxY)) return true;
+        previous = point;
       }
       return false;
     })
     .map((wire) => wire.id);
+}
+
+function pointInRect(point: EditorPoint, minX: number, minY: number, maxX: number, maxY: number): boolean {
+  return point.x >= minX && point.x <= maxX && point.y >= minY && point.y <= maxY;
+}
+
+function segmentIntersectsRect(
+  start: EditorPoint,
+  end: EditorPoint,
+  minX: number,
+  minY: number,
+  maxX: number,
+  maxY: number,
+): boolean {
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const p = [-dx, dx, -dy, dy];
+  const q = [start.x - minX, maxX - start.x, start.y - minY, maxY - start.y];
+  let entry = 0;
+  let exit = 1;
+
+  for (let index = 0; index < p.length; index += 1) {
+    const edge = p[index]!;
+    const distance = q[index]!;
+    if (edge === 0) {
+      if (distance < 0) return false;
+      continue;
+    }
+    const ratio = distance / edge;
+    if (edge < 0) entry = Math.max(entry, ratio);
+    else exit = Math.min(exit, ratio);
+    if (entry > exit) return false;
+  }
+  return true;
 }

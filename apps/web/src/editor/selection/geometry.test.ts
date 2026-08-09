@@ -25,11 +25,28 @@ describe("selection geometry", () => {
     expect(componentIdsInRect({ x: 95, y: 70 }, { x: 75, y: 0 }, components, sizeOf)).toEqual(["b"]);
   });
 
-  it("selects a wire when one of its stored vertices is inside the rectangle", () => {
+  it("treats a zero-area marquee as an exact center or vertex hit", () => {
+    expect(componentIdsInRect({ x: 30, y: 30 }, { x: 30, y: 30 }, components, sizeOf)).toEqual(["a"]);
+    expect(wireIdsInRect({ x: 20, y: 20 }, { x: 20, y: 20 }, [
+      { id: "wire", points: [0, 0, 20, 20, 40, 0] },
+    ])).toEqual(["wire"]);
+  });
+
+  it("selects wires with a vertex or crossing segment inside the rectangle", () => {
     const wires = [
       { id: "inside", points: [0, 0, 20, 20, 40, 0] },
-      { id: "crossing-only", points: [0, 10, 40, 10] },
+      { id: "crossing", points: [0, 20, 40, 20] },
+      { id: "outside", points: [0, 10, 40, 10] },
     ];
-    expect(wireIdsInRect({ x: 15, y: 15 }, { x: 25, y: 25 }, wires)).toEqual(["inside"]);
+    expect(wireIdsInRect({ x: 15, y: 15 }, { x: 25, y: 25 }, wires)).toEqual(["inside", "crossing"]);
+  });
+
+  it("includes boundary touches and ignores incomplete or non-finite points", () => {
+    const wires = [
+      { id: "touch", points: [0, 0, 10, 10] },
+      { id: "odd", points: [20, 20, 30] },
+      { id: "invalid", points: [Number.NaN, 5, 20, 20] },
+    ];
+    expect(wireIdsInRect({ x: 10, y: 10 }, { x: 15, y: 15 }, wires)).toEqual(["touch"]);
   });
 });

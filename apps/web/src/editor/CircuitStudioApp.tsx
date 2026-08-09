@@ -14,6 +14,8 @@ import {
   ErrorBoundary} from "solid-js";
 import { MissionRailHost } from "./MissionRailHost";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
+import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
+import { centerCameraOnBounds, fitCameraToBounds } from "./workspace/camera";
 import { applyStarterSeed as applyStarterSeedImpl, resetStarterSeedGuard } from "./starterSeeds";
 import { A } from "@solidjs/router";
 import {
@@ -2613,11 +2615,8 @@ function hitTestWire(world: Point, thresh = 7): string | null {
       } else setStatus(t("status.noStacked", localeId()));
       return;
     }
-    const cur = selectedIds()[0];
-    let idx = cur ? hits.indexOf(cur) : -1;
-    if (idx < 0) idx = reverse ? 0 : -1;
-    idx = reverse ? (idx - 1 + hits.length) % hits.length : (idx + 1) % hits.length;
-    const id = hits[idx]!;
+    const id = cycleSelectionId(hits, selectedIds()[0], reverse)!;
+    const idx = hits.indexOf(id);
     setSelectedIds([id]);
     setSelectedGroupId(null);
     setStatus(t("status.cycle", localeId()).replace("{a}", String(idx + 1)).replace("{b}", String(hits.length)));
@@ -5185,9 +5184,14 @@ function replaceSelectionType() {
     if (d?.kind === "marquee") {
       const ids = componentIdsInRect(d.start, d.current, components(), componentSize);
       const wids = wireIdsInRect(d.start, d.current, binding ? listWires(binding) : []);
+      const nextSelection = applyMarqueeSelection(
+        { componentIds: selectedIds(), wireIds: selectedWireIds() },
+        { componentIds: ids, wireIds: wids },
+        d.additive === true,
+      );
       if (d.additive) {
-        const merged = Array.from(new Set([...selectedIds(), ...ids]));
-        const wmerged = Array.from(new Set([...selectedWireIds(), ...wids]));
+        const merged = [...nextSelection.componentIds];
+        const wmerged = [...nextSelection.wireIds];
         setSelectedIds(merged);
         setSelectedWireIds(wmerged);
         setStatus(
@@ -5198,8 +5202,8 @@ function replaceSelectionType() {
             : coachToastCopy("Selection cleared", localeId()),
         );
       } else {
-        setSelectedIds(ids);
-        setSelectedWireIds(wids);
+        setSelectedIds([...nextSelection.componentIds]);
+        setSelectedWireIds([...nextSelection.wireIds]);
         setStatus(
           ids.length || wids.length
             ? t("status.partsWires", localeId())
@@ -5238,19 +5242,14 @@ function replaceSelectionType() {
       return;
     }
     const rect = canvasEl.getBoundingClientRect();
-    const pad = 48;
-    const bw = Math.max(bounds.w, GRID * 4);
-    const bh = Math.max(bounds.h, GRID * 4);
-    const zx = (rect.width - pad * 2) / bw;
-    const zy = (rect.height - pad * 2) / bh;
-    const zoom = Math.min(4, Math.max(0.25, Math.min(zx, zy)));
-    const cx = bounds.x + bounds.w / 2;
-    const cy = bounds.y + bounds.h / 2;
-    renderer.setCamera({
-      x: cx - rect.width / (2 * zoom),
-      y: cy - rect.height / (2 * zoom),
-      zoom});
-    setZoomLabel(formatZoom(zoom));
+    const next = fitCameraToBounds(bounds, rect, {
+      padding: 48,
+      minimumSpan: GRID * 4,
+      minZoom: 0.25,
+      maxZoom: 4,
+    });
+    renderer.setCamera(next);
+    setZoomLabel(formatZoom(next.zoom));
     refresh();
     setStatus(ids.length ? t("status.framedSelection", localeId()) : t("status.framedAll", localeId()));
   }
@@ -5272,13 +5271,7 @@ function replaceSelectionType() {
     }
     const cam = renderer.getCamera();
     const rect = canvasEl.getBoundingClientRect();
-    const cx = bounds.x + bounds.w / 2;
-    const cy = bounds.y + bounds.h / 2;
-    // place world center at screen center keeping zoom
-    const next = createCamera({
-      x: cx - rect.width / (2 * cam.zoom),
-      y: cy - rect.height / (2 * cam.zoom),
-      zoom: cam.zoom});
+    const next = centerCameraOnBounds(bounds, rect, cam.zoom);
     renderer.setCamera(next);
     setZoomLabel(formatZoom(next.zoom));
     setStatus(t("status.centered", localeId()));
