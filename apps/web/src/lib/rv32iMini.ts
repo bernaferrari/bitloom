@@ -305,7 +305,9 @@ export function runProgram(
     lastLoadRd = op.kind === "lw" ? op.rd : null;
     cycles += cyclesAdded;
     instructions += 1;
-    trace.push({ pc, asm, cyclesAdded, stall: stalled || undefined });
+    const step: StepTrace = { pc, asm, cyclesAdded };
+    if (stalled) step.stall = true;
+    trace.push(step);
     pc = nextPc;
   }
 

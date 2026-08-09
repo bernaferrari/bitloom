@@ -105,11 +105,12 @@ export function buildPipeSnapshot(
   if (scenario === "alu_raw") {
     stages[4] = { name: "WB", inst: meta.producer };
     stages[3] = { name: "MEM", inst: meta.producer };
-    stages[2] = {
+    const ex: PipeStageSlot = {
       name: "EX",
       inst: meta.consumer,
-      forwardFrom: forwarding ? "MEM" : undefined,
     };
+    if (forwarding) ex.forwardFrom = "MEM";
+    stages[2] = ex;
     stages[1] = { name: "ID", inst: "and x9,x8,x7" };
     stages[0] = { name: "IF", inst: "or x10,x11,x12" };
     if (forwarding) {

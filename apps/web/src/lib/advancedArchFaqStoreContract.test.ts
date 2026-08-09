@@ -26,5 +26,11 @@ describe("advanced arch FAQ + store + pipeline foreshadow", () => {
     expect(pipe.narrative + " " + pipe.blurb).toMatch(ADV_RE);
     expect(pipe.narrative + " " + pipe.blurb).toMatch(/Living Device/);
 
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    const storePt = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.pt-BR.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
+    expect(storePt.length).toBeGreaterThan(500);
+    expect(storePt).toMatch(/Signal Foundry|Dispositivo Vivo/i);
   });
 });

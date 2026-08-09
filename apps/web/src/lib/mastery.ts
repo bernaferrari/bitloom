@@ -85,11 +85,11 @@ export function recordEvidence(
     at: ev.at ?? new Date().toISOString(),
     skillId: ev.skillId,
     dim: ev.dim,
-    capsuleId: ev.capsuleId,
-    scaffold: ev.scaffold,
-    note: ev.note,
     score: ev.score ?? 1,
   };
+  if (ev.capsuleId !== undefined) event.capsuleId = ev.capsuleId;
+  if (ev.scaffold !== undefined) event.scaffold = ev.scaffold;
+  if (ev.note !== undefined) event.note = ev.note;
   const evidence = [...state.evidence, event].slice(-500);
   const prev = state.skills[ev.skillId] ?? {
     skillId: ev.skillId,
@@ -153,11 +153,13 @@ export function setPrediction(
   committed: boolean,
   correct?: boolean,
 ): MasteryState {
-  const next = {
+  const pred: { committed: boolean; correct?: boolean } = { committed };
+  if (correct !== undefined) pred.correct = correct;
+  const next: MasteryState = {
     ...state,
     predictions: {
       ...state.predictions,
-      [capsuleId]: { committed, correct },
+      [capsuleId]: pred,
     },
   };
   saveMastery(next);

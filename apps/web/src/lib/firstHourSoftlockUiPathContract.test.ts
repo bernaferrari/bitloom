@@ -33,7 +33,11 @@ describe("first-hour softlock tip UI + mixed path depth", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.sequential_timing).toBeGreaterThanOrEqual(31);
     expect(counts.interconnect).toBeGreaterThanOrEqual(24);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(26);
@@ -52,6 +56,10 @@ describe("first-hour softlock tip UI + mixed path depth", () => {
     expect(FIRST_HOUR_SOFTLOCK_TIP).toMatch(/^Law:/);
     expect(FIRST_HOUR_SOFTLOCK_TIP).toMatch(/Living Device/);
     expect(FIRST_HOUR_SOFTLOCK_TIP).toMatch(/Support FAQ/);
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const sample = pathQuizItemByBankId("path.pulse_latch");
     expect(sample).toBeTruthy();

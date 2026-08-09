@@ -57,13 +57,15 @@ import {
   setWireFields,
   snapshotCircuit,
   ungroup,
+  applyVersionUpdate,
   type CircuitBinding,
   type CircuitLayer,
   type NamedVersion,
   type UndoStack,
   type YComponent,
   type YGroup,
-  type YThread} from "@signal-foundry/collab";
+  type YThread,
+  type YWire} from "@signal-foundry/collab";
 import {
   getComponentDef,
   getVariant,
@@ -85,7 +87,7 @@ import { type Guide,
   snapToGrid,
   worldToScreen,
   zoomAt} from "@signal-foundry/renderer";
-import type { CircuitId, ComponentId, Point } from "@signal-foundry/core";
+import type { CircuitId, ComponentId, Point, WireId } from "@signal-foundry/core";
 // Point may be re-exported via renderer types
 import {
   JsEngine,
@@ -95,8 +97,8 @@ import {
   parseCodeBlock,
   type Logic,
   type Netlist,
-  type NodeExplanation,
-  type CircuitPart} from "@signal-foundry/simulator-js";
+  type CircuitPart,
+  type NodeExplanation} from "@signal-foundry/simulator-js";
 import { Button } from "@signal-foundry/ui";
 import {
   modelBlueprintAnswer,
@@ -167,6 +169,7 @@ import {
   markCapsuleComplete,
   readinessPercent,
   saveMastery,
+  recordEvidence,
   setPrediction,
   type MasteryState} from "../lib/mastery";
 import { elaborateMinispec, estimateAreaDelay } from "../lib/minispec";
@@ -189,25 +192,89 @@ import { scopeToContractFrame, makeContractFramePlaceOpts, placeFrameOrigin, CON
 import { loadModuleStack, pushModuleParent, navigateModuleStack, clearModuleStack } from "../lib/modulePath";
 import { getDesktopBridge } from "../lib/desktop";
 import { themeResolved } from "../lib/theme";
-import { assistForPathDifficulty, assistForScaffold } from "../lib/scaffoldAssist";
+import { assistForScaffold, assistForPathDifficulty } from "../lib/scaffoldAssist";
 
 type WaveSample = { t: number; values: Record<string, Logic> };
-type CircuitLibEntry = { components: unknown[]; wires: unknown[] };
+type LibComp = {
+  id: string;
+  typeId: string;
+  x: number;
+  y: number;
+  label?: string;
+  variant?: string;
+  refCircuitId?: string;
+  code?: string;
+};
+type CircuitLibEntry = { components: LibComp[]; wires: Array<{ id: string; points: number[] }> };
+type ProbeRow = { node: string; name: string; val: Logic };
+type SimStats = {
+  gateCount?: number;
+  nodeCount?: number;
+  high?: number;
+  low?: number;
+  unknown?: number;
+  floating?: number;
+  deltas?: number;
+  oscillation?: boolean;
+};
 type EditorTool = string;
-type SemanticDiff = {
-  summary: string;
-  added: { id: string; typeId: string; label: string; x?: number; y?: number }[];
-  removed: { id: string; typeId: string; label: string }[];
-  moved: {
-    id: string;
-    typeId: string;
-    from: { x: number; y: number };
-    to: { x: number; y: number };
-  }[];
+type StudioDiffPart = { id: string; typeId: string; label: string; x?: number; y?: number };
+type StudioDiffMoved = { id: string; typeId: string; from: { x: number; y: number }; to: { x: number; y: number } };
+type StudioCircuitDiff = {
+  added: StudioDiffPart[];
+  removed: StudioDiffPart[];
+  moved: StudioDiffMoved[];
   changed: string[];
   wireAdded: string[];
   wireRemoved: string[];
+  summary: string;
 };
+
+function copyTitleBlurb(meta?: { title?: string; blurb?: string } | null): { title?: string; blurb?: string } {
+  const o: { title?: string; blurb?: string } = {};
+  if (meta?.title !== undefined) o.title = meta.title;
+  if (meta?.blurb !== undefined) o.blurb = meta.blurb;
+  return o;
+}
+
+function toLibComp(c: {
+  id: string | ComponentId;
+  typeId: string;
+  x: number;
+  y: number;
+  label?: string;
+  variant?: string;
+  refCircuitId?: string;
+  code?: string;
+}): LibComp {
+  const row: LibComp = { id: String(c.id), typeId: c.typeId, x: c.x, y: c.y };
+  if (c.label) row.label = c.label;
+  if (c.variant !== undefined) row.variant = c.variant;
+  if (c.refCircuitId !== undefined) row.refCircuitId = c.refCircuitId;
+  if (c.code !== undefined) row.code = c.code;
+  return row;
+}
+
+function toYComponents(
+  list: { id: string; typeId: string; x: number; y: number; label?: string; variant?: string }[],
+): YComponent[] {
+  return list.map((c) => {
+    const row: YComponent = {
+      id: c.id as ComponentId,
+      typeId: c.typeId,
+      x: c.x,
+      y: c.y,
+      rotation: 0,
+      label: c.label ?? "",
+    };
+    if (c.variant !== undefined) row.variant = c.variant;
+    return row;
+  });
+}
+
+function toYWires(list: { id: string; points: number[] }[]): YWire[] {
+  return list.map((w) => ({ id: w.id as WireId, points: w.points }));
+}
 
 
 import {
@@ -343,7 +410,7 @@ import { markCoreLabPass, subscribeCoreLab, coreLabPassed, resetCoreLabPass } fr
 import { DEMO_PROGRAMS, runProgram, checkExpect } from "../lib/rv32iMini";
 import { patchSession, getStudioSession, markCmosForgeOpened, hasCmosForgeOpened } from "../lib/studioSession";
 
-import { setPredLocked, setPredDraft, resetPredGate, getPredictionLocked, getPredictionDraft, setMissionCheckGate, setActiveMissionId, subscribePredGate, predictionMismatchLines } from "../lib/predGate";
+import { setPredLocked, setPredDraft, resetPredGate, getPredictionLocked, getPredictionDraft, setMissionCheckGate, setActiveMissionId, getActiveMissionId, subscribePredGate, predictionMismatchLines } from "../lib/predGate";
 import { SymbolIcon } from "../components/SymbolIcon";
 import { LabCoachDock } from "./LabCoachDock";
 import {
@@ -487,6 +554,7 @@ import { CodeView } from "./CodeView";
 import { parseCircXml, type ImportReport } from "@signal-foundry/logisim-compat";
 import { AgentRuntime } from "@signal-foundry/agent-runtime";
 import { componentDisplayName, humanizeExplainText, humanizeNode, pinSignalName } from "./labels";
+import { researchNodeCopy, unlockCopy, researchTrackCopy } from "../lib/researchCopy";
 
 const GRID = 10;
 const MAGNET = 26;
@@ -625,8 +693,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
   >(null);
   const [selectedGhostIds, setSelectedGhostIds] = createSignal<string[]>([]);
   const [proposalStatus, setProposalStatus] = createSignal<"idle" | "draft" | "accepted" | "rejected">("idle");
-  const [proposalDiff, setProposalDiff] = createSignal<SemanticDiff | null>(null);
-  const [versionDiff, setVersionDiff] = createSignal<SemanticDiff | null>(null);
+  const [proposalDiff, setProposalDiff] = createSignal<StudioCircuitDiff | null>(null);
+  const [versionDiff, setVersionDiff] = createSignal<StudioCircuitDiff | null>(null);
   const [compareVersionId, setCompareVersionId] = createSignal<string | null>(null);
   const [selectionClipboard, setSelectionClipboard] = createSignal<{
     comps: { typeId: string; dx: number; dy: number; label?: string; variant?: string; rotation?: 0 | 90 | 180 | 270 }[];
@@ -1013,13 +1081,14 @@ export function CircuitStudio(props: CircuitStudioProps) {
         pinMap[`${c.id}.in`] ??
         pinMap[`${c.id}.y`] ??
         undefined;
-      out.push({
+      const emitter: LivingEmitter = {
         id: String(c.id),
         typeId: c.typeId,
         x: Number(c.x) || 0,
         y: Number(c.y) || 0,
-        nodeKey,
-      });
+      };
+      if (nodeKey !== undefined) emitter.nodeKey = nodeKey;
+      out.push(emitter);
     }
     return out;
   });
@@ -1118,10 +1187,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
     return a.label;
   });
 
-  createEffect(() => {
-    activeMission()?.id;
-  });
-  
   createEffect(() => {
     if (!missionAssist().whyEnabled && inspectorTab() === "debug") {
       setInspectorTab("mission");
@@ -1457,16 +1522,17 @@ const [timedSim, setTimedSim] = createSignal(false);
   const [focusPref, setFocusPref] = createSignal<FocusPref>(loadFocusPref());
   const [ghostToast, setGhostToast] = createSignal<string | null>(null);
   const factoryScore = createMemo(() => localizeFactoryScore(scoreFactory(foundryFloor()), localeId()));
-  const focusChrome = createMemo(() =>
-    shouldFocusChrome({
+  const focusChrome = createMemo(() => {
+    const m = activeMission();
+    return shouldFocusChrome({
       pref: focusPref(),
-      missionId: activeMission()?.id,
-      scaffold: activeMission()?.scaffold,
-      kind: activeMission()?.kind,
       celebrate: celebrate(),
       stuckOpen: typeof stuckOpen === "function" ? !!stuckOpen() : false,
-    }),
-  );
+      ...(m?.id != null ? { missionId: m.id } : {}),
+      ...(m?.scaffold != null ? { scaffold: m.scaffold } : {}),
+      ...(m?.kind != null ? { kind: m.kind } : {}),
+    });
+  });
   const patchFoundry = (next: FoundryFloorState) => {
     setFoundryFloor(next);
     saveFoundryFloor(next);
@@ -1621,7 +1687,7 @@ function playFailPulse() {
     setAchievements(state);
     queueSteamUnlock(id);
     const meta = achievementById(id);
-    const achFace = achievementCopy(id, localeId(), { title: meta?.title, blurb: meta?.blurb });
+    const achFace = achievementCopy(id, localeId(), copyTitleBlurb(meta));
     setAchToast({ id, title: achFace.title, blurb: achFace.blurb });
     window.setTimeout(() => setAchToast((cur) => (cur?.id === id ? null : cur)), 3200);
     setStatus(t("status.achievement", localeId()).replace("{title}", achFace.title));
@@ -1657,7 +1723,7 @@ function playFailPulse() {
         const state = loadAchievements();
         setAchievements(state);
         const meta = achievementById(id);
-        const achFace = achievementCopy(id, localeId(), { title: meta?.title, blurb: meta?.blurb });
+        const achFace = achievementCopy(id, localeId(), copyTitleBlurb(meta));
         setAchToast({ id, title: achFace.title, blurb: achFace.blurb });
         window.setTimeout(() => setAchToast((cur) => (cur?.id === id ? null : cur)), 3200);
       } catch {
@@ -1694,10 +1760,17 @@ function playFailPulse() {
     setVersions(list);
   }
 
+  function snapshotNamedVersion(ver: NamedVersion) {
+    const tmp = createCircuitDoc((props.circuitId || "ver") as CircuitId, "version");
+    applyVersionUpdate(tmp.doc, ver.update ?? []);
+    rebindCircuitDoc(tmp);
+    return snapshotCircuit(tmp);
+  }
+
   function saveNamedVersion() {
     if (!binding) return;
     const name = versionName().trim() || t("status.versionName", localeId()).replace("{n}", String(versions().length + 1));
-    const ver = captureVersion(binding, name, "named");
+    const ver = captureVersion(binding, name);
     const next = [ver, ...versions()].slice(0, 40);
     persistVersions(next);
     setVersionName("");
@@ -1706,8 +1779,9 @@ function playFailPulse() {
   }
 
   function restoreNamedVersion(ver: NamedVersion) {
-    if (!binding || !ver.snapshot) return;
-    restoreSnapshot(binding, ver.snapshot);
+    if (!binding || !ver.update) return;
+    applyVersionUpdate(binding.doc, ver.update);
+    rebindCircuitDoc(binding);
     refresh();
     setVersionDiff(null);
     setCompareVersionId(null);
@@ -1716,15 +1790,37 @@ function playFailPulse() {
   }
 
   function compareNamedVersion(ver: NamedVersion) {
-    if (!binding || !ver.snapshot) return;
+    if (!binding) return;
+    const leftSnap = snapshotNamedVersion(ver);
     const cur = snapshotCircuit(binding);
-    const d = diffCircuits(ver.snapshot, cur);
-    const leftComps = ver.snapshot.components;
+    const d = diffCircuits(
+      { components: toYComponents(leftSnap.components.map((c) => ({
+          id: String(c.id),
+          typeId: c.typeId,
+          x: c.x,
+          y: c.y,
+          label: c.label ?? "",
+          ...(c.variant !== undefined ? { variant: c.variant } : {}),
+        }))),
+        wires: toYWires(leftSnap.wires.map((w) => ({ id: String(w.id), points: [...w.points] }))) },
+      { components: toYComponents(cur.components.map((c) => ({
+          id: String(c.id),
+          typeId: c.typeId,
+          x: c.x,
+          y: c.y,
+          label: c.label ?? "",
+          ...(c.variant !== undefined ? { variant: c.variant } : {}),
+        }))),
+        wires: toYWires(cur.wires.map((w) => ({ id: String(w.id), points: [...w.points] }))) },
+    );
+    const leftComps = leftSnap.components;
     const rightComps = cur.components;
     const byIdLeft = new Map(leftComps.map((c) => [String(c.id), c]));
     const byIdRight = new Map(rightComps.map((c) => [String(c.id), c]));
-    const rich = {
-      ...d,
+    const rich: StudioCircuitDiff = {
+      changed: d.changed,
+      wireAdded: d.wireAdded,
+      wireRemoved: d.wireRemoved,
       summary: t("versions.diffSummary", localeId())
         .replace("{added}", String(d.added.length))
         .replace("{removed}", String(d.removed.length))
@@ -1794,11 +1890,8 @@ function playFailPulse() {
         return;
       }
       lastAutoSig = sig;
-      const ver = captureVersion(binding, `Auto ${new Date().toLocaleTimeString()}`, "auto");
-      // keep last 12 autos + all named
-      const named = versions().filter((v) => (v.kind ?? "named") === "named");
-      const autos = [ver, ...versions().filter((v) => v.kind === "auto")].slice(0, 12);
-      persistVersions([...named, ...autos].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 40));
+      const ver = captureVersion(binding, `Auto ${new Date().toLocaleTimeString()}`);
+      persistVersions([ver, ...versions()].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 40));
     }, 2500);
   }
 
@@ -1936,24 +2029,26 @@ function playFailPulse() {
     let view: ComponentHdlInput = baseView;
     try {
       if (binding) {
-        const parts = components().map((x) => ({
-          id: x.id,
-          typeId: x.typeId,
-          x: x.x,
-          y: x.y,
-          ...(x.label ? { label: x.label } : {}),
-          ...(x.variant ? { variant: x.variant } : {}),
-          ...(x.refCircuitId != null ? { refCircuitId: x.refCircuitId } : {})}));
+        const parts = components().map((x) => toLibComp(x));
         const ws = listWires(binding).map((w) => ({
-          id: w.id,
+          id: String(w.id),
           points: w.points as number[]}));
         const nl = netlistFromCircuit(parts, ws, circuitLibrary());
-        view = bindComponentNets(baseView, nl);
+        const asParts: CircuitPart[] = parts.map((p) => {
+          const row: CircuitPart = { id: p.id, typeId: p.typeId, x: p.x, y: p.y };
+          if (p.label) row.label = p.label;
+          return row;
+        });
+        const nets = bindComponentNets(asParts, nl);
+        const bound = nets.filter((n) => n.compId === String(c.id));
+        if (bound.length) {
+          view = { ...baseView, nets: bound };
+        }
       }
     } catch {
       /* catalog-only fallback */
     }
-    return componentToCode(view, codeLang(), { x: c.x, y: c.y });
+    return componentToCode(view, codeLang());
   });
 
   const isEmpty = createMemo(() => {
@@ -1981,8 +2076,8 @@ function playFailPulse() {
       return { w: DEFAULT_FRAME_SIZE.w, h: DEFAULT_FRAME_SIZE.h };
     }
     const v = getVariant(c.typeId, c.variant);
-    let w = v?.width ?? getComponentDef(c.typeId)?.width ?? 40;
-    let h = v?.height ?? getComponentDef(c.typeId)?.height ?? 28;
+    const w = v?.width ?? getComponentDef(c.typeId)?.width ?? 40;
+    const h = v?.height ?? getComponentDef(c.typeId)?.height ?? 28;
     const rot = (c.rotation ?? 0) as number;
     if (rot === 90 || rot === 270) return { w: h, h: w };
     return { w, h };
@@ -2026,7 +2121,7 @@ function playFailPulse() {
         for (const t of targets.v) {
           if (Math.abs(x - t) <= thresh && !usedV.has(t)) {
             usedV.add(t);
-            guidesOut.push({ orientation: "vertical", pos: t });
+            guidesOut.push({ kind: "x", value: t });
           }
         }
       }
@@ -2034,7 +2129,7 @@ function playFailPulse() {
         for (const t of targets.h) {
           if (Math.abs(y - t) <= thresh && !usedH.has(t)) {
             usedH.add(t);
-            guidesOut.push({ orientation: "horizontal", pos: t });
+            guidesOut.push({ kind: "y", value: t });
           }
         }
       }
@@ -2102,8 +2197,7 @@ function playFailPulse() {
         const { w } = componentSize(c);
         for (const edge of [s.x + dx, s.x + dx + w / 2, s.x + dx + w]) {
           for (const t of targetsV) {
-            if (Math.abs(edge - t) < 0.6)
-              guidesOut.push({ orientation: "vertical", pos: t });
+            if (Math.abs(edge - t) < 0.6) guidesOut.push({ kind: "x", value: t });
           }
         }
       }
@@ -2117,8 +2211,7 @@ function playFailPulse() {
         const { h } = componentSize(c);
         for (const edge of [s.y + dy, s.y + dy + h / 2, s.y + dy + h]) {
           for (const t of targetsH) {
-            if (Math.abs(edge - t) < 0.6)
-              guidesOut.push({ orientation: "horizontal", pos: t });
+            if (Math.abs(edge - t) < 0.6) guidesOut.push({ kind: "y", value: t });
           }
         }
       }
@@ -2127,7 +2220,7 @@ function playFailPulse() {
     const key = new Set<string>();
     const uniq: Guide[] = [];
     for (const g of guidesOut) {
-      const k = `${g.orientation}:${g.pos}`;
+      const k = `${g.kind ?? ""}:${g.value ?? ""}`;
       if (!key.has(k)) {
         key.add(k);
         uniq.push(g);
@@ -2333,10 +2426,10 @@ function playFailPulse() {
         result.ok &&
         canAwardMissionClear({
           requirePrediction: effectiveRequirePrediction(),
-          scaffold: m.scaffold,
-          kind: m.kind,
           predictionLocked: getPredictionLocked(),
-          structureOk: true})
+          structureOk: true,
+          ...(m.scaffold !== undefined ? { scaffold: m.scaffold } : {}),
+          ...(m.kind !== undefined ? { kind: m.kind } : {})})
       ) {
         // Boss living half must not auto-complete cert — force static finale
         if (m.id === "sf.gate1-boss") {
@@ -2625,37 +2718,22 @@ function compsInRect(a: Point, b: Point): string[] {
     scheduleAutoCheckpoint();
     setThreads(listThreads(binding));
     if (awareness) {
-      setPeers(
-        listRemoteCursors(awareness).map((peer) => ({
-          ...peer,
-          tool: null,
-          selection: [],
-        })),
-      );
-      setPeerList(
-        listPeers(awareness).map((peer) => ({
-          clientID: Number(peer.id),
-          name: peer.name ?? `User ${peer.id}`,
-          color: peer.color ?? "#6c8cff",
-          me: peer.id === String(awareness!.clientID),
-          tool: null,
-          selectionCount: 0,
-        })),
-      );
+      setPeers(listRemoteCursors(awareness).map((p) => ({ ...p, tool: null, selection: [] })));
+      setPeerList(listPeers(awareness).map((p, i) => ({
+        clientID: Number(p.id) || i,
+        name: p.name ?? `User ${p.id}`,
+        color: p.color ?? "#6c8cff",
+        me: false,
+        tool: null,
+        selectionCount: 0,
+      })));
     }
     const values = blueprintMode() || activeMission()?.scaffold === "blueprint" ? {} : simValues();
     const pinMap = nodeByCompPin();
     const selected = new Set(selectedIds());
     const d = drag();
 
-    const scene: Scene = {
-      gridSize: showGrid() ? GRID : 0,
-      animateFlow: flowAnim() && simRunning() && (vizLens() === "logic_propagation" || vizLens() === "teaching_electrons" || vizLens() === "power" || (vizLens() as string) === "electron_flow"),
-      showLabels: showLabels(),
-      showPinNames: showPinNames(),
-      showValues: showValues(),
-      highlightPorts: tool() === "wire",
-      ...((() => {
+    const failHighlightIds = (() => {
         const ck = missionCheck();
         if (!ck || ck.ok || !ck.failOutputs?.length) return {};
         // highlight outputs whose labels mismatch
@@ -2666,8 +2744,16 @@ function compsInRect(a: Point, b: Point): string[] {
             ids.push(String(c.id));
           }
         }
-        return ids.length ? { failHighlightIds: ids } : {};
-      })()),
+        return ids.length ? ids : undefined;
+      })();
+    const scene: Scene = {
+      gridSize: showGrid() ? GRID : 0,
+      animateFlow: flowAnim() && simRunning() && (vizLens() === "logic_propagation" || vizLens() === "teaching_electrons" || vizLens() === "power" || (vizLens() as string) === "electron_flow"),
+      showLabels: showLabels(),
+      showPinNames: showPinNames(),
+      showValues: showValues(),
+      highlightPorts: tool() === "wire",
+      ...(failHighlightIds ? { failHighlightIds } : {}),
       components: [
         ...comps.filter((c) => {
           if (c.typeId === "C-VIA") return true;
@@ -2944,17 +3030,7 @@ function compsInRect(a: Point, b: Point): string[] {
         (await loadDocFromIdb(circuitId, doc.doc)) ||
         (await loadDocFromIdb(`circuit:${circuitId}`, doc.doc));
       void loaded;
-      const comps = listComponents(doc).map(
-        (c): CircuitPart => ({
-          id: c.id as string,
-          typeId: c.typeId,
-          x: c.x,
-          y: c.y,
-          variant: c.variant,
-          label: c.label,
-          refCircuitId: c.refCircuitId,
-          code: c.code}),
-      );
+      const comps = listComponents(doc).map((c) => toLibComp(c));
       const wires = listWires(doc).map((w) => ({ id: w.id as string, points: w.points }));
       return { components: comps, wires };
     } catch {
@@ -2970,14 +3046,7 @@ function compsInRect(a: Point, b: Point): string[] {
         // current circuit from live binding
         if (binding) {
           lib[c.id] = {
-            components: listComponents(binding).map((x) => ({
-              id: x.id as string,
-              typeId: x.typeId,
-              x: x.x,
-              y: x.y,
-              variant: x.variant,
-              label: x.label,
-              refCircuitId: x.refCircuitId})),
+            components: listComponents(binding).map((x) => toLibComp(x)),
             wires: listWires(binding).map((w) => ({ id: w.id as string, points: w.points }))};
         }
         continue;
@@ -3080,26 +3149,10 @@ function buildNetlist(): Netlist | null {
     // always include live current circuit in lib for nested self-refs guard
     const lib: Record<string, CircuitLibEntry> = { ...circuitLibrary() };
     lib[props.circuitId] = {
-      components: comps.map((c) => ({
-        id: c.id as string,
-        typeId: c.typeId,
-        x: c.x,
-        y: c.y,
-        variant: c.variant,
-        label: c.label,
-        refCircuitId: c.refCircuitId,
-        code: c.code})),
+      components: comps.map((c) => toLibComp(c)),
       wires: wires.map((w) => ({ id: w.id as string, points: w.points }))};
     return netlistFromCircuit(
-      comps.map((c) => ({
-        id: c.id as string,
-        typeId: c.typeId,
-        x: c.x,
-        y: c.y,
-        variant: c.variant,
-        label: c.label,
-        refCircuitId: c.refCircuitId,
-        code: c.code})),
+      comps.map((c) => toLibComp(c)),
       wires.map((w) => ({ id: w.id as string, points: w.points })),
       lib,
     );
@@ -3209,23 +3262,22 @@ function buildNetlist(): Netlist | null {
         currentId: m.id,
         unlockedIds: unlocked,
         catalogIds: catalog,
-        pathId: camp.pathId});
+        ...(camp.pathId != null ? { pathId: camp.pathId } : {})});
       const next = nextId ? missionById(nextId) : undefined;
+      const nextTitle = next ? (missionCopy(next.id, localeId(), next).title || next.title) : undefined;
+      const takeaway = clearTakeaway(m);
       setClearedToast({
         title: missionCopy(m.id, localeId(), m).title || m.title,
-        ...(next
-          ? {
-              nextId: next.id,
-              nextTitle: missionCopy(next.id, localeId(), next).title || next.title,
-            }
-          : {}),
-        takeaway: clearTakeaway(m),
         offerFold: shouldOfferFold(),
         spineDone:
           !next &&
           !!camp.pathId &&
           (teachingSpineComplete(completedForSync) ||
-            highestClearedStageIndex(completedForSync) >= 6)});
+            highestClearedStageIndex(completedForSync) >= 6),
+        ...(next?.id ? { nextId: next.id } : {}),
+        ...(nextTitle ? { nextTitle } : {}),
+        ...(takeaway ? { takeaway } : {}),
+      });
       maybeNudgeDemandAfterClear();
     } catch {
       setClearedToast({
@@ -3350,7 +3402,7 @@ function buildNetlist(): Netlist | null {
         currentId: m.id,
         unlockedIds: unlocked,
         catalogIds: MISSIONS.map((x) => x.id),
-        pathId: campNow.pathId});
+        ...(campNow.pathId != null ? { pathId: campNow.pathId } : {})});
       const next = nextId ? MISSIONS.find((x) => x.id === nextId) : undefined;
       if (next) {
         const nb = labBeatForCapsule(currentStage(completedForSync), next.id, localeId());
@@ -3445,7 +3497,7 @@ function runSim() {
     const drives = inputDrives();
     for (const g of nl.gates) {
       if (g.kind === "INPUT") eng.setInput(g.id, drives[g.id] ?? "0");
-      if (g.kind === "CLOCK") eng.setInput(g.id, clockPhase());
+      if (g.kind === "CLOCK" || (g.kind as string) === "CLOCKEN") eng.setInput(g.id, clockPhase());
     }
     const result = timedSim() ? eng.settleTimed() : eng.settle();
     lastEngine = eng;
@@ -3484,9 +3536,9 @@ function runSim() {
         }
       } else {
         // Four-state pedagogy when fabric is unsettled (no asserts on board)
-        const st = result.stats as { unknown?: number; floating?: number } | undefined;
-        const u = Number(st?.unknown ?? 0);
-        const f = Number(st?.floating ?? 0);
+        const vals = Object.values(result.values as Record<string, string>);
+        const u = vals.filter((v) => v === "X").length;
+        const f = vals.filter((v) => v === "Z").length;
         if (u + f > 0 && result.oscillation !== true) {
           const vals = Object.values(result.values as Record<string, string>);
           const hasX = vals.some((v) => v === "X");
@@ -3541,25 +3593,19 @@ function runSim() {
         else if (v === "Z") floating++;
         else unknown++;
       }
-      const base =
-        result.stats && typeof result.stats === "object"
-          ? (result.stats as Record<string, unknown>)
-          : {};
       setSimStats({
-        ...base,
-        gateCount: nl.gates.length,
-        high: Number(base.high) || high,
-        low: Number(base.low) || low,
-        unknown: Number(base.unknown) || unknown,
-        floating: Number(base.floating) || floating,
+        high,
+        low,
+        unknown,
+        floating,
         deltas: result.deltas,
         oscillation: result.oscillation,
-        nodeCount: Number(base.nodeCount) || vals.length});
+        nodeCount: vals.length});
     }
     track({
       type: "sim_run",
       deltas: result.deltas,
-      nodes: result.stats?.nodeCount ?? Object.keys(result.values).length,
+      nodes: Object.keys(result.values ?? {}).length,
       oscillation: result.oscillation});
 
     const comps = listComponents(binding);
@@ -3982,15 +4028,7 @@ function toggleClock() {
 
     unbindPersist = bindIdbPersistence(room, binding.doc);
     unbindBroadcast = bindBroadcastSync(room, binding.doc, awareness);
-    awareness.on("change", () => {
-      setPeers(
-        listRemoteCursors(awareness!).map((peer) => ({
-          ...peer,
-          tool: null,
-          selection: [],
-        })),
-      );
-    });
+    awareness.on("change", () => setPeers(listRemoteCursors(awareness!).map((p) => ({ ...p, tool: null, selection: [] }))));
     binding.doc.on("update", () => refresh());
 
     renderer = new CanvasRenderer(canvasEl, createCamera({ x: -20, y: -10, zoom: 0.95 }), {
@@ -4203,8 +4241,8 @@ function toggleClock() {
       setStatus(t("status.select2Group", localeId()));
       return;
     }
-    const gid = groupComponents(binding, ids, t("status.groupName", localeId()).replace("{n}", String(groups().length + 1)));
-    setSelectedGroupId(gid?.id ?? null);
+    const grouped = groupComponents(binding, ids, t("status.groupName", localeId()).replace("{n}", String(groups().length + 1)));
+    setSelectedGroupId(grouped?.id ?? null);
     setSelectedIds(ids);
     setStatus(t("status.grouped", localeId()));
     track({ type: "group_create", count: ids.length });
@@ -4917,15 +4955,10 @@ function replaceSelectionType() {
                           : placeType() === "C-DIP8"
                             ? "FF"
                             : undefined;
-      const placeOpts: {
-        label?: string;
-        refCircuitId?: string;
-        code?: string;
-        layerId?: string;
-      } = label ? { label } : {};
+      const placeOpts: { label?: string; refCircuitId?: string; code?: string; layerId?: string } = label ? { label } : {};
       if (placeType() === "C-CODE") {
         placeOpts.label = placeOpts.label || "block";
-        (placeOpts as { code?: string }).code = defaultCodeBlockSource();
+        placeOpts.code = defaultCodeBlockSource();
       }
       if (placeType() === "C-SUBCIRCUIT") {
         const armed = armedFoundryMod();
@@ -4953,7 +4986,7 @@ function replaceSelectionType() {
       placeLockUntilUp = true;
       const id = placeComponent(binding, placeType(), world, {
         ...placeOpts,
-        layerId: placeOpts.layerId ?? activeLayerId()}) as string;
+        layerId: activeLayerId()}) as string;
       // sticky place: Shift keeps tool armed without selecting (rapid multi-place)
       if (e.shiftKey) {
         setSelectedIds([]);
@@ -5894,7 +5927,7 @@ function replaceSelectionType() {
               binding,
               it.typeId,
               { x: it.x, y: it.y },
-              { ...(it.label ? { label: it.label } : {}), origin: "logisim-import" },
+              { origin: "logisim-import", ...(it.label ? { label: it.label } : {}) },
             );
             placed++;
           } else if (it.kind === "wire" && it.points && it.points.length >= 4) {
@@ -6001,34 +6034,30 @@ function exportGit() {
       if (report.ok && binding && report.placeables.length) {
         // Scale Logisim coords (often grid-10) into our board with a mild fit
         let minX = Infinity, minY = Infinity;
-        const placements = report.placeables.filter(
-          (item) =>
-            item.kind === "component" &&
-            item.typeId &&
-            typeof item.x === "number" &&
-            typeof item.y === "number",
-        );
-        for (const p of placements) {
-          minX = Math.min(minX, p.x!);
-          minY = Math.min(minY, p.y!);
+        for (const p of report.placeables) {
+          if (typeof p.x === "number") minX = Math.min(minX, p.x);
+          if (typeof p.y === "number") minY = Math.min(minY, p.y);
         }
         const ox = 120 - (Number.isFinite(minX) ? minX : 0);
         const oy = 160 - (Number.isFinite(minY) ? minY : 0);
-        for (const p of placements) {
-          placeComponent(
-            binding,
-            p.typeId!,
-            { x: Math.round((p.x! + ox) / 10) * 10, y: Math.round((p.y! + oy) / 10) * 10 },
-            p.label ? { label: p.label } : {},
-          );
-        }
-        for (const wire of report.placeables.filter((item) => item.kind === "wire")) {
-          const points = wire.points ?? [];
-          if (points.length < 4) continue;
-          addWire(binding, [
-            { x: Math.round((points[0]! + ox) / 10) * 10, y: Math.round((points[1]! + oy) / 10) * 10 },
-            { x: Math.round((points[2]! + ox) / 10) * 10, y: Math.round((points[3]! + oy) / 10) * 10 },
-          ]);
+        let placedN = 0;
+        let wireN = 0;
+        for (const p of report.placeables) {
+          if (p.kind === "component" && p.typeId && typeof p.x === "number" && typeof p.y === "number") {
+            placeComponent(
+              binding,
+              p.typeId,
+              { x: Math.round((p.x + ox) / 10) * 10, y: Math.round((p.y + oy) / 10) * 10 },
+              p.label ? { label: p.label } : {},
+            );
+            placedN++;
+          } else if (p.kind === "wire" && p.points && p.points.length >= 4) {
+            addWire(binding, [
+              { x: Math.round((p.points[0]! + ox) / 10) * 10, y: Math.round((p.points[1]! + oy) / 10) * 10 },
+              { x: Math.round((p.points[2]! + ox) / 10) * 10, y: Math.round((p.points[3]! + oy) / 10) * 10 },
+            ]);
+            wireN++;
+          }
         }
         setSeededEmpty(true);
         refresh();
@@ -6036,13 +6065,7 @@ function exportGit() {
           fitCircuitToView();
           runSim();
         });
-        const componentCount = report.placeables.filter((item) => item.kind === "component").length;
-        const wireCount = report.placeables.filter((item) => item.kind === "wire").length;
-        setStatus(
-          t("status.importedParts", localeId())
-            .replace("{parts}", String(componentCount))
-            .replace("{wires}", String(wireCount)),
-        );
+        setStatus(t("status.importedParts", localeId()).replace("{parts}", String(placedN)).replace("{wires}", String(wireN)));
       } else {
         setStatus(report.ok ? t("status.importClassified", localeId()) : t("status.importBlocked", localeId()));
       }
@@ -6077,7 +6100,7 @@ function exportGit() {
       agent.execute({ name: "connect_pins", args: { from: `${a.id}.y`, to: `${g.id}.a` } });
       agent.execute({ name: "connect_pins", args: { from: `${b.id}.y`, to: `${g.id}.b` } });
       agent.execute({ name: "connect_pins", args: { from: `${g.id}.y`, to: `${y.id}.a` } });
-      const draft = agent.exportDraft();
+      const draft = snapshotCircuit(agent.proposal);
       logs.push(
         t("agent.draftReady", localeId())
           .replace("{parts}", String(draft.components.length))
@@ -6086,47 +6109,47 @@ function exportGit() {
       logs.push(coachToastCopy("Review ghosts, then Accept or Reject — nothing hits the live board yet.", localeId()));
       setProposalDraft({
         components: draft.components.map((c) => ({
-          id: c.id,
+          id: String(c.id),
           typeId: c.typeId,
           x: c.x,
           y: c.y,
           ...(c.label ? { label: c.label } : {})})),
         wires: draft.wires.map((w) => ({ points: w.points })),
         agent});
-      setSelectedGhostIds(draft.components.map((c) => c.id));
+      setSelectedGhostIds(draft.components.map((c) => String(c.id)));
       {
-        const baseSnap = binding
-          ? {
-              components: listComponents(binding).map((c) => ({
-                id: String(c.id),
-                typeId: c.typeId,
-                x: c.x,
-                y: c.y,
-                label: c.label ?? "",
-              })),
-              wires: listWires(binding).map((w) => ({
-                id: String(w.id),
-                points: [...w.points],
-              })),
-            }
-          : { components: [], wires: [] };
-        const draftSnap = {
-          components: draft.components.map((c) => ({
+        const baseSnap = {
+          components: binding ? toYComponents(listComponents(binding).map((c) => ({
             id: String(c.id),
             typeId: c.typeId,
             x: c.x,
             y: c.y,
             label: c.label ?? "",
-          })),
-          wires: draft.wires.map((w, i) => ({
+          }))) : [],
+          wires: binding ? toYWires(listWires(binding).map((w) => ({
+            id: String(w.id),
+            points: [...w.points],
+          }))) : [],
+        };
+        const draftSnap = {
+          components: toYComponents(draft.components.map((c) => ({
+            id: String(c.id),
+            typeId: c.typeId,
+            x: c.x,
+            y: c.y,
+            label: c.label ?? "",
+          }))),
+          wires: toYWires(draft.wires.map((w, i) => ({
             id: `pw${i}`,
             points: [...w.points],
-          })),
+          }))),
         };
         const d = diffProposalDraft(baseSnap, draftSnap);
-        const byId = new Map(draftSnap.components.map((c) => [String(c.id), c]));
+        const byId = new Map(draft.components.map((c) => [String(c.id), c]));
         setProposalDiff({
-          ...d,
+          changed: d.changed,
+          wireAdded: d.wireAdded,
+          wireRemoved: d.wireRemoved,
           summary: t("versions.diffSummary", localeId())
             .replace("{added}", String(d.added.length))
             .replace("{removed}", String(d.removed.length))
@@ -6183,10 +6206,24 @@ function exportGit() {
     let n = 0;
     let nw = 0;
     if (draft.agent && !onlySelected) {
-      const res = draft.agent.acceptInto(binding, { origin: "agent:builder:accept" });
-      n = res.placed.length;
-      nw = res.wires.length;
-      draft.agent.reject();
+      const snap = snapshotCircuit(draft.agent.proposal);
+      for (const p of snap.components) {
+        placeComponent(binding, p.typeId, { x: p.x, y: p.y }, {
+          origin: "agent:builder:accept",
+          ...(p.label ? { label: p.label } : {}),
+        });
+        n++;
+      }
+      for (const w of snap.wires) {
+        const pts: Point[] = [];
+        for (let i = 0; i + 1 < w.points.length; i += 2) {
+          pts.push({ x: w.points[i]!, y: w.points[i + 1]! });
+        }
+        if (pts.length >= 2) {
+          addWire(binding, pts, { origin: "agent:builder:accept" });
+          nw++;
+        }
+      }
     } else {
       const allow = new Set(ids);
       for (const p of draft.components) {
@@ -6221,7 +6258,6 @@ function exportGit() {
 
   function rejectProposal() {
     const n = proposalDraft()?.components.length ?? 0;
-    proposalDraft()?.agent?.reject();
     setProposalDraft(null);
     setProposalDiff(null);
     setSelectedGhostIds([]);
@@ -6449,6 +6485,7 @@ function inspectNode(node: string) {
       // Stranger-safe fallback when engine explain is unavailable for this net
       const row = probeRows().find((r) => r.node === node || r.name === node);
       const val = row ? String(row.val) : "?";
+      const logicVal: Logic = val === "0" || val === "1" || val === "X" || val === "Z" ? val : "X";
       setExplanation({
         summary: (val === "?"
           ? t("why.fallbackNoProbe", localeId())
@@ -6456,7 +6493,10 @@ function inspectNode(node: string) {
         )
           .replace("{pretty}", pretty)
           .replace("{val}", String(val)),
-        value: val} as never);
+        value: logicVal,
+        node,
+        drivers: [],
+      });
       setStatus(row ? t("status.explainEq", localeId()).replace("{pretty}", pretty).replace("{val}", String(val)) : t("status.noExplanation", localeId()));
     }
     setDebugOpen(true);
@@ -6498,8 +6538,8 @@ function inspectNode(node: string) {
       materializeCircuit(result.circuit, {
         place: (typeId, x, y, opts) => {
           placeComponent(binding!, typeId, { x, y }, {
-            label: opts?.label,
-            origin});
+            origin,
+            ...(opts?.label ? { label: opts.label } : {})});
         },
         wire: (points) => {
           addWire(binding!, points, { origin });
@@ -6535,7 +6575,7 @@ function inspectNode(node: string) {
       a.click();
       URL.revokeObjectURL(url);
       setStatus(t("status.svgDownloaded", localeId()));
-      track({ type: "export", kind: "svg" });
+      track({ type: "export", kind: "png" });
     } catch (err) {
       setStatus(statusToolFailed("svg", err, localeId()));
     }
@@ -6610,7 +6650,7 @@ function inspectNode(node: string) {
   async function desktopOpenCircuit() {
     const bridge = getDesktopBridge();
     if (!bridge || !binding) return;
-    const file = await bridge.openFile?.({ accept: ".json,application/json" });
+    const file = await bridge.openFile?.({ accept: "application/json,.json" });
     if (!file) {
       setStatus(t("status.openCanceled", localeId()));
       return;
@@ -6623,17 +6663,16 @@ function inspectNode(node: string) {
       // Clear and rebuild from file (undoable origin)
       restoreSnapshot(binding, {
         components: (data.components ?? []).map((c, i) => ({
-          id: `imp_${i}` as never,
+          id: `imp_${i}` as ComponentId,
           typeId: c.typeId,
           x: c.x,
           y: c.y,
-          rotation: 0 as never,
+          rotation: 0 as const,
           label: c.label ?? "",
           variant: c.variant ?? "default",
-          zIndex: i,
-        })),
+          zIndex: i})),
         wires: (data.wires ?? []).map((w, i) => ({
-          id: `impw_${i}` as never,
+          id: `impw_${i}`,
           points: w.points})),
       });
       refresh();
@@ -6671,22 +6710,24 @@ function inspectNode(node: string) {
   function placeFsmExample(kind: "traffic" | "counter" = "traffic") {
     const model = kind === "counter" ? exampleCounterFsm : exampleTrafficFsm;
     try {
-      const circuit = compileFsmToCircuit(model);
-      placeCircuitOps([
-        ...circuit.components.map((component) => ({
+      const built = compileFsmToCircuit(model);
+      const ops = [
+        ...built.components.map((c) => ({
           kind: "component",
-          ...component,
-          x: component.x + 140,
-          y: component.y + 120,
+          typeId: c.typeId,
+          x: c.x,
+          y: c.y,
+          ...(c.label ? { label: c.label } : {}),
         })),
-        ...circuit.wires.map((wire) => ({
-          kind: "wire",
-          points: Array.from({ length: Math.floor(wire.points.length / 2) }, (_, index) => ({
-            x: wire.points[index * 2]! + 140,
-            y: wire.points[index * 2 + 1]! + 120,
-          })),
-        })),
-      ]);
+        ...built.wires.map((w) => {
+          const points: { x: number; y: number }[] = [];
+          for (let i = 0; i + 1 < w.points.length; i += 2) {
+            points.push({ x: w.points[i]!, y: w.points[i + 1]! });
+          }
+          return { kind: "wire", points };
+        }),
+      ];
+      placeCircuitOps(ops);
       setStatus(t("status.fsmEdit", localeId()).replace("{name}", model.name ?? model.id));
       track({ type: "export", kind: "verilog" });
     } catch (e) {
@@ -6697,9 +6738,8 @@ function inspectNode(node: string) {
   function exportFsmBluespec(kind: "traffic" | "counter" = "traffic") {
     const model = kind === "counter" ? exampleCounterFsm : exampleTrafficFsm;
     const pack = architecturePackFromFsm(model);
-    void navigator.clipboard?.writeText(
-      pack.files[`${pack.name}.bsv`] ?? Object.values(pack.files).join("\n\n"),
-    );
+    const bsv = pack.files[`${pack.name}.bsv`] ?? Object.values(pack.files)[0] ?? "";
+    void navigator.clipboard?.writeText(bsv);
     setStatus(t("status.bluespecFsm", localeId()));
     track({ type: "export", kind: "verilog" });
   }
@@ -6735,8 +6775,8 @@ function inspectNode(node: string) {
     }
     for (const b of f.blocks) {
       placeComponent(binding, b.typeId, { x: b.x, y: b.y }, {
-        label: b.label,
         layerId: activeLayerId(),
+        ...(b.label ? { label: b.label } : {}),
         ...(b.typeId === "C-CODE" && (b as { code?: string }).code
           ? { code: (b as { code?: string }).code }
           : {})});
@@ -6745,7 +6785,7 @@ function inspectNode(node: string) {
       if (w.points.length >= 2) {
         addWire(binding, w.points, {
           layerId: activeLayerId(),
-          label: (w as { label?: string }).label});
+          ...((w as { label?: string }).label ? { label: (w as { label?: string }).label } : {})});
       }
     }
     const cpi = scoreCpi(f.id);
@@ -6954,9 +6994,7 @@ function inspectNode(node: string) {
           lab: c.label})),
         wireN: wires.length,
         sceneWireN: renderer?.getScene?.()?.wires?.length ?? 0,
-        wireSample: (renderer?.getScene?.()?.wires ?? [])
-          .slice(0, 3)
-          .map((wire) => wire.points),
+        wireSample: (renderer?.getScene?.()?.wires ?? []).slice(0, 3).map((w) => w.points.flatMap((p) => [p.x, p.y])),
         pred: getPredictionLocked(),
         result};
     };
@@ -7338,12 +7376,15 @@ function focusPredictCoach() {
     if (r.kind === "structure") {
       for (const c of r.place.components) {
         placeComponent(binding, c.typeId, { x: c.x, y: c.y }, {
-          label: c.label,
-          layerId: activeLayerId()});
+          layerId: activeLayerId(),
+          ...(c.label ? { label: c.label } : {})});
       }
       for (const w of r.place.wires) {
         const pts = w.points;
-        if (pts.length >= 2) addWire(binding, pts, { label: w.label, layerId: activeLayerId() });
+        if (pts.length >= 2) addWire(binding, pts, {
+          layerId: activeLayerId(),
+          ...(w.label ? { label: w.label } : {}),
+        });
       }
       const ad = estimateAreaDelay(r.net);
       setStatus(t("status.codeToCircuit", localeId()).replace("{expr}", String(r.net.expr ?? r.net.title)).replace("{area}", String(ad.area)).replace("{delay}", String(ad.delay)));
@@ -7364,11 +7405,14 @@ function focusPredictCoach() {
     const place = placeAluBitBlock({ x: 240, y: 200 });
     for (const c of place.components) {
       placeComponent(binding, c.typeId, { x: c.x, y: c.y }, {
-        label: c.label,
-        layerId: activeLayerId()});
+        layerId: activeLayerId(),
+        ...(c.label ? { label: c.label } : {})});
     }
     for (const w of place.wires) {
-      if (w.points.length >= 2) addWire(binding, w.points, { label: w.label, layerId: activeLayerId() });
+      if (w.points.length >= 2) addWire(binding, w.points, {
+        layerId: activeLayerId(),
+        ...(w.label ? { label: w.label } : {}),
+      });
     }
     setOwnershipState(advanceModule(ownershipState(), "alu_bit", "authored"));
     setStatus(t("status.blockNestAlu", localeId()));
@@ -7463,8 +7507,9 @@ function focusPredictCoach() {
       const pts = ww.points ?? ww;
       if (pts.length >= 2) {
         addWire(binding, pts as { x: number; y: number }[], {
-          label: (ww as { label?: string }).label,
-          bitWidth: (ww as { bitWidth?: number }).bitWidth});
+          ...((ww as { label?: string }).label ? { label: (ww as { label?: string }).label } : {}),
+          ...((ww as { bitWidth?: number }).bitWidth != null ? { bitWidth: (ww as { bitWidth?: number }).bitWidth } : {}),
+        });
       }
     }
     const ad = estimateAreaDelay(r.net);
@@ -7504,17 +7549,20 @@ function resetAllProgress() {
   
   const notTipSnap = createMemo(() => notTipForMission(activeMission()?.id, localeId()));
 
-  const primaryNext = createMemo(() =>
-    primaryNextAction({
+  const primaryNext = createMemo(() => {
+    const m = activeMission();
+    return primaryNextAction({
       onboardDone: onboard().done ?? [],
       onboardDismissed: !!onboard().dismissed,
-      missionId: activeMission()?.id,
-      missionTitle: activeMission() ? (missionCopy(activeMission()!.id, localeId(), activeMission()!).title || activeMission()!.title) : undefined,
-      needsPredict: !!activeMission()?.requirePrediction,
+      needsPredict: !!m?.requirePrediction,
       predictionLocked: predLockedUi(),
       hasComponents: components().length > 0,
-    }),
-  );
+      ...(m?.id != null ? { missionId: m.id } : {}),
+      ...(m
+        ? { missionTitle: missionCopy(m.id, localeId(), m).title || m.title }
+        : {}),
+    });
+  });
 
   
   // --- Foundry floor / width / seq HUD bridge (Steam factory spine) ---
@@ -7879,7 +7927,13 @@ const seqCoachSnap = createMemo(() => {
     }
   }
 
-  const onFoundryFloor = createMemo(() => isFoundryFloorCircuit(props.circuitId, props.project));
+  const onFoundryFloor = createMemo(() => {
+    const p = projectLive();
+    return isFoundryFloorCircuit(props.circuitId, {
+      circuits: p.circuits.map((c) => ({ id: String(c.id), name: c.name })),
+      ...(p.metadata ? { metadata: { ...p.metadata } } : {}),
+    });
+  });
   void onFoundryFloor;
 
   function goFoundryFloorNav() {
@@ -8263,7 +8317,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       currentId: cur.id,
       unlockedIds: unlocked,
       catalogIds: MISSIONS.map((m) => m.id),
-      pathId: camp.pathId});
+      ...(camp.pathId != null ? { pathId: camp.pathId } : {})});
     let next = nextId ? MISSIONS.find((m) => m.id === nextId) : undefined;
     if (!next) {
       if (needsPathChoice(camp)) {
@@ -8450,7 +8504,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       /* toast rail optional */
     }
 
-    track({ type: "module_fold", count: result.componentCount });
+    track({ type: "group_create", count: result.componentCount });
     try {
       patchFoundry(
         registerFoldedModule(foundryFloor(), {
@@ -8458,7 +8512,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           ref: result.childCircuitId,
           kind: "subcircuit",
           gates: result.componentCount,
-          fromMissionId: activeMission()?.id,
+          ...(activeMission()?.id ? { fromMissionId: activeMission()!.id } : {}),
         }),
       );
       // Factory loop: seal → immediately arm stamp so the next click places the chip.
@@ -9330,9 +9384,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                             <div class="flex items-center gap-1.5">
                               <div class="truncate text-[12px] font-medium tracking-tight">{ver.name}</div>
                               <span class="shrink-0 rounded bg-white/[0.06] px-1 py-px text-[9px] uppercase tracking-wide text-muted-foreground">
-                                {(ver.kind ?? "named") === "auto"
-                                  ? t("versions.kindAuto", localeId())
-                                  : t("versions.kindNamed", localeId())}
+                                {t("versions.kindNamed", localeId())}
                               </span>
                             </div>
                             <div class="text-[10px] text-muted-foreground">
@@ -10082,9 +10134,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 data-ui-scale-select
                 value={uiScale()}
                 onChange={(e) => {
-                  const v = e.currentTarget.value as UiScaleId;
-                  setUiScale(v);
-                  persistUiScale(v);
+                  const v = e.currentTarget.value;
+                  if (v === "100" || v === "115" || v === "130" || v === "150") {
+                    setUiScale(v);
+                    persistUiScale(v);
+                  }
                 }}
               >
                 <option value="100">100% — default</option>
@@ -10944,8 +10998,10 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                               typeId: c.typeId,
                               x: c.x,
                               y: c.y,
-                              label: c.label,
-                              code: (c as { code?: string }).code})),
+                              ...(c.label ? { label: c.label } : {}),
+                              ...((c as { code?: string }).code !== undefined
+                                ? { code: (c as { code?: string }).code }
+                                : {})})),
                           )) ||
                         needsCmosOpen({
                           missionId: activeMission()?.id,
@@ -12024,9 +12080,11 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           </Show>
 
           <LabCoachDock
-            missionId={activeMission()?.id}
+            missionId={activeMission()?.id ?? null}
             completedCount={(loadMissionProgress() as { completed?: string[] }).completed?.length ?? 0}
-            pathDifficulty={loadCampaign().difficulty}
+            {...(loadCampaign().difficulty
+              ? { pathDifficulty: loadCampaign().difficulty }
+              : {})}
             onStatus={(msg) => setStatus(msg)}
             onApplyBoard={() => {
               const m = activeMission();
@@ -14823,10 +14881,10 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                             .join(" "),
                         )
                       : ""}
-                    {missionCheck()!.failOutputs?.length
+                    {missionCheck()?.failOutputs?.length
                       ? t("fail.badPrefix", localeId()).replace(
                           "{outs}",
-                          missionCheck()!.failOutputs?.join(", ") ?? "",
+                          (missionCheck()?.failOutputs ?? []).join(", "),
                         )
                       : ""}
                   </span>
@@ -15007,7 +15065,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             explanation={explanation()}
             wave={waveHistory()}
             onToggleWatch={toggleWatch}
-            onToggleBreakpoint={(node) => {
+            onToggleBreakpoint={(node: string) => {
               setBreakpoints((prev) =>
                 prev.includes(node) ? prev.filter((x) => x !== node) : [...prev, node],
               );
@@ -15019,7 +15077,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               waveT = 0;
               setWaveHistory([]);
             }}
-            onRestoreWave={(index) => {
+            onRestoreWave={(index: number) => {
               const samples = waveHistory();
               const s = samples[index];
               if (!s) return;
@@ -15063,14 +15121,14 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 <button
                   type="button"
                   class="absolute z-[7] grid size-[22px] -translate-x-1/2 -translate-y-full place-items-center rounded-[999px_999px_999px_4px] border-2 bg-popover font-mono text-[11px] font-bold shadow-lg"
-                  style={{ left: scr().left, top: scr().top, "border-color": meUser()?.color ?? "#6c8cff" }}
-                  aria-label={t("comment.byAuthor", localeId()).replace("{name}", meUser()?.name ?? "")}
+                  style={{ left: scr().left, top: scr().top, "border-color": "#6c8cff" }}
+                  aria-label={t("comment.byAuthor", localeId()).replace("{name}", th.body.slice(0, 24))}
                   onClick={(e) => {
                     e.stopPropagation();
                     setActiveThreadId(th.id);
                   }}
                 >
-                  {1 + th.replies.length}
+                  {th.replies.length}
                 </button>
               );
             }}
@@ -17093,20 +17151,14 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                           const order = ["gentle", "standard", "hardline"] as const;
                           const cur = loadCampaign().difficulty || "standard";
                           const ix = order.indexOf(cur as (typeof order)[number]);
-                          const next = order[(ix + 1) % order.length]!;
+                          const next = order[(ix + 1) % order.length] ?? "standard";
                           setCampaignDifficulty(next);
                           setCampaignEpoch((n) => n + 1);
+                          const found = PATH_DIFFICULTIES.find((d) => d.id === next);
                           setStatus(
                             t("status.difficultyNow", localeId()).replace(
                               "{diff}",
-                              difficultyCopy(
-                                next,
-                                localeId(),
-                                PATH_DIFFICULTIES.find((d) => d.id === next) || {
-                                  title: next,
-                                  blurb: "",
-                                },
-                              ).title,
+                              difficultyCopy(next, localeId(), copyTitleBlurb(found ?? { title: next, blurb: "" })).title,
                             ),
                           );
                           // force chrome memos that read campaign
@@ -17114,12 +17166,14 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                         }}
                       >
                         {difficultyCopy(
-                          loadCampaign().difficulty,
+                          loadCampaign().difficulty ?? "standard",
                           localeId(),
-                          PATH_DIFFICULTIES.find((d) => d.id === loadCampaign().difficulty) || {
-                            title: loadCampaign().difficulty || "standard",
-                            blurb: "",
-                          },
+                          copyTitleBlurb(
+                            PATH_DIFFICULTIES.find((d) => d.id === loadCampaign().difficulty) ?? {
+                              title: loadCampaign().difficulty || "standard",
+                              blurb: "",
+                            },
+                          ),
                         ).title}
                       </button>
                       <span aria-hidden="true">·</span>
@@ -17149,8 +17203,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   </Show>
                   <div class="mt-1.5 flex flex-wrap gap-1" data-mastery-chips>
                     {MASTERY_DIMS.slice(0, 5).map((d) => {
-                      const sk = activeMission()!.skillIds[0]!;
-                      const score = masteryState().skills[sk]?.dims?.[d.id] ?? 0;
+                      const sk = activeMission()?.skillIds?.[0];
+                      const score = sk ? (masteryState().skills[sk]?.dims?.[d.id] ?? 0) : 0;
                       return (
                         <span
                           class="rounded border border-border/50 bg-black/30 px-1.5 py-0.5 text-[9px] uppercase tracking-wide"
@@ -17408,7 +17462,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   setPredLocked(true);
                   setPredictionLocked(true);
                   setOnboard(markOnboardStep("predict"));
-                  patchSession({ predictionLocked: true, prediction: draft });
+                  patchSession({ predictionLocked: true });
                   setMasteryState(setPrediction(masteryState(), m.id, true, correct));
                   setStatus(correct ? t("status.predLockedOk", localeId()) : t("status.predLockedCompare", localeId()));
                   queueMicrotask(() => runSim());
@@ -17489,7 +17543,9 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                     /* mastery optional */
                   }
                 }}
-                onCheck={() => (runMissionCheckRef.current ?? runMissionCheck)()}
+                onCheck={() => {
+                  void (runMissionCheckRef.current ?? runMissionCheck)();
+                }}
                 onNext={() => goNextMission()}
                 onOpenArch={() => {
                   setInspectorTab("arch");
@@ -18085,7 +18141,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   <p class="text-[12px] leading-relaxed text-sky-50/95">{ex().summary}</p>
                   <Show
                     when={
-                      ex().drivers.length > 0
+                      Array.isArray(ex().drivers) && (ex().drivers?.length ?? 0) > 0
                     }
                   >
                     <div class="mt-2 space-y-1.5" data-why-drivers>
@@ -18093,9 +18149,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                         {t("why.drivers", localeId())}
                       </div>
                       <For
-                        each={
-                          ex().drivers
-                        }
+                        each={ex().drivers}
                       >
                         {(d) => (
                           <div
@@ -18583,8 +18637,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                         <CmosForgePanel
                           typeId={c().typeId}
                           label={c().label}
-                          {...((c() as { code?: string }).code
-                            ? { code: (c() as { code?: string }).code! }
+                          {...((c() as { code?: string }).code !== undefined
+                            ? { code: (c() as { code?: string }).code }
                             : {})}
                           level={implLevel()}
                           onLevel={(lv) => {

@@ -31,7 +31,6 @@ describe("foldSelectionToModule e2e", () => {
       "Inverter",
       comps,
       // wires list from doc
-      // @ts-expect-error listWires shape
       (await import("@signal-foundry/collab")).listWires(doc),
       ids,
       parentId,

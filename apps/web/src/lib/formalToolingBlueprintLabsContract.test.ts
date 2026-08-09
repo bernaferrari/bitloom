@@ -58,5 +58,8 @@ describe("formal/open-tooling blueprint labs + spine achievement coverage", () =
 
     const cat = gate2TransferCatalog("en");
     expect(cat).toMatch(/formal BMC|OpenROAD flow|DVFS island|SAR ADC\/DAC|RTOS tasks|Yosys FPGA flow|CAN-FD\/LIN|GPIO IRQ/i);
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
   });
 });

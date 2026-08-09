@@ -37,7 +37,11 @@ describe("DFT/testability path depth + FAQ JTAG/SECDED tokens", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.fsm).toBeGreaterThanOrEqual(43);
     expect(counts.memory_systems).toBeGreaterThanOrEqual(56);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(42);
@@ -46,7 +50,11 @@ describe("DFT/testability path depth + FAQ JTAG/SECDED tokens", () => {
     expect(counts.interconnect).toBeGreaterThanOrEqual(51);
     expect(counts.sequential_timing).toBeGreaterThanOrEqual(48);
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(42);
-    expect(counts.microarchitecture / counts.fsm).toBeLessThan(1.75);
+    expect((counts.microarchitecture ?? 0) / (counts.fsm ?? 1)).toBeLessThan(1.75);
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
     for (const tok of ["JTAG TAP", "scan", "MBIST", "SECDED", "hot-carrier", "MCMM", "glitch power", "async FIFO", "req/ack"]) {

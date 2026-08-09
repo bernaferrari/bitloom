@@ -169,16 +169,26 @@ export function syllabusSummary(
   const examLeft = completed.length >= CERTIFICATION_CAPSULE_IDS.length ? 0 : EXAM_HOURS;
   const pathH = pathId ? PATH_HOURS[pathId] ?? PATH_BASE_HOURS : PATH_BASE_HOURS;
   const hoursLeft = certLeft + examLeft + (pathId ? 0 : pathH * 0.5);
-  return {
+  const summary: {
+    certDone: number;
+    certTotal: number;
+    hoursDone: number;
+    hoursLeft: number;
+    nextHours: number;
+    nextId?: string;
+    pathLabel: string;
+    totalArcHours: number;
+  } = {
     certDone: done.length,
     certTotal: CERTIFICATION_CAPSULE_IDS.length,
     hoursDone: Math.round(hoursDone * 10) / 10,
     hoursLeft: Math.round(hoursLeft * 10) / 10,
     nextHours: nextId ? hoursForMission(nextId) : EXAM_HOURS,
-    nextId,
     pathLabel: pathHoursLabel(pathId, locale),
     totalArcHours: Math.round((certHoursTotal() + EXAM_HOURS + pathH) * 10) / 10,
   };
+  if (nextId !== undefined) summary.nextId = nextId;
+  return summary;
 }
 
 

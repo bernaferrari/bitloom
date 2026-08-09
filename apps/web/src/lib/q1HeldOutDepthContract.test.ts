@@ -125,7 +125,7 @@ describe("gate1 held-out depth", () => {
     const cov = new Set(quizPromptCoverageIds());
     for (const id of MUST) {
       expect(cov.has(id), id).toBe(true);
-      expect(quizPromptCopy({ id, domainId: "cmos", prompt: "x", keyPhrases: ["x"], minPhrases: 1 }, "pt-BR").length).toBeGreaterThan(8);
+      expect(quizPromptCopy({ id, prompt: "x" }, "pt-BR").length).toBeGreaterThan(8);
     }
   });
 });

@@ -44,6 +44,7 @@ import {
   ARCHITECTURE_PATHS,
   CERTIFICATION_CAPSULE_IDS,
   certificationComplete,
+  certificationProgress,
   chooseArchitecturePath,
   defaultCampaign,
   fullCertificationReady,

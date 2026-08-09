@@ -12,16 +12,30 @@ describe("stage specialty cross-links + branch-delay/hold path quiz + CMOS forge
   it("every stage narrative keeps Living Device electives coherent; CMOS structure clear does not freepass atom ach", () => {
     const by = Object.fromEntries(CURRICULUM_STAGES.map((s) => [s.id, s]));
     for (const sid of ["boolean", "sequential", "width", "structure", "rv32i_build", "pipeline"] as const) {
-      const text = by[sid].narrative + " " + by[sid].blurb;
+      const st = by[sid];
+      expect(st).toBeDefined();
+      const text = st!.narrative + " " + st!.blurb;
       expect(text, sid).toMatch(/Living Device/);
       expect(text, sid).toMatch(/elective|Elective|optional/i);
     }
-    expect(by.boolean.narrative).toMatch(/tri-state|open-drain|predict|Living Device/i);
-    expect(by.sequential.narrative + by.sequential.blurb).toMatch(/CMOS|hazard|predict|Living Device/i);
-    expect(by.width.narrative).toMatch(/hazard|Mealy|predict|Living Device/i);
-    expect(by.structure.narrative).toMatch(/predict|Mealy|hazard|Living Device/i);
-    expect(by.rv32i_build.narrative).toMatch(/CMOS|Mealy|tri-state|Living Device/i);
-    expect(by.pipeline.narrative).toMatch(/CMOS|Mealy|tri-state|Living Device/i);
+    const boolean = by.boolean;
+    const sequential = by.sequential;
+    const width = by.width;
+    const structure = by.structure;
+    const rv32i = by.rv32i_build;
+    const pipeline = by.pipeline;
+    expect(boolean).toBeDefined();
+    expect(sequential).toBeDefined();
+    expect(width).toBeDefined();
+    expect(structure).toBeDefined();
+    expect(rv32i).toBeDefined();
+    expect(pipeline).toBeDefined();
+    expect(boolean!.narrative).toMatch(/tri-state|open-drain|predict|Living Device/i);
+    expect(sequential!.narrative + sequential!.blurb).toMatch(/CMOS|hazard|predict|Living Device/i);
+    expect(width!.narrative).toMatch(/hazard|Mealy|predict|Living Device/i);
+    expect(structure!.narrative).toMatch(/predict|Mealy|hazard|Living Device/i);
+    expect(rv32i!.narrative).toMatch(/CMOS|Mealy|tri-state|Living Device/i);
+    expect(pipeline!.narrative).toMatch(/CMOS|Mealy|tri-state|Living Device/i);
 
     // CMOS atom mastery unlocks on forge open (inspect guts), not structure clear alone
     expect(achievementsForMission("sf.cmos-inv")).toEqual([]);

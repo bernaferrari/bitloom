@@ -69,16 +69,21 @@ export function collectLocalBackup(project?: unknown): LocalBackupV2 {
       /* */
     }
   }
-  return {
+  const backup: LocalBackupV2 = {
     exportedAt: new Date().toISOString(),
     version: 2,
     local,
-    missions: local["circuit-studio.missions.v1"],
-    campaign: local["circuit-studio.campaign.v1"],
-    achievements: local["circuit-studio.achievements.v1"],
-    mastery: local["circuit-foundry.mastery.v1"],
-    project,
   };
+  const missions = local["circuit-studio.missions.v1"];
+  const campaign = local["circuit-studio.campaign.v1"];
+  const achievements = local["circuit-studio.achievements.v1"];
+  const mastery = local["circuit-foundry.mastery.v1"];
+  if (missions !== undefined) backup.missions = missions;
+  if (campaign !== undefined) backup.campaign = campaign;
+  if (achievements !== undefined) backup.achievements = achievements;
+  if (mastery !== undefined) backup.mastery = mastery;
+  if (project !== undefined) backup.project = project;
+  return backup;
 }
 
 export function applyLocalBackup(data: LocalBackupV2 | Record<string, unknown>): { ok: boolean; error?: string } {

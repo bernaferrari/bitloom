@@ -43,6 +43,15 @@ describe("extended ILP/SIMD/predictor/cache path depth + store/FAQ coverage", ()
     expect(pipe.blurb + " " + pipe.narrative).toMatch(/ILP|SIMD|tournament|Gate-2/i);
 
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    const storePt = readFileSync(
+      join(__dirname, "../../../desktop/steam/STORE_PAGE.pt-BR.md"),
+      "utf8",
+    );
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
+    expect(storePt.length).toBeGreaterThan(500);
+    expect(storePt).toMatch(/Signal Foundry|Dispositivo Vivo/i);
+
     const sample = pathQuizItemByBankId("path.vliw_bundle");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);

@@ -23,7 +23,7 @@ describe("post-clear demand / stamp chrome is optional invitation", () => {
     expect(t("living.clearDemandNudgeBlurb", "en").toLowerCase()).not.toMatch(/unlocked more pressure — raise the demand dial, or/);
     expect(t("living.demandMet", "en").toLowerCase()).toMatch(/optional|when you want/);
     expect(t("living.coachFlowingBlurb", "en").toLowerCase()).toMatch(/when you want|optional/);
-    expect(t("living.clearDemandNudgeGoal", "en").toMatch?.(/optional|Make Chip|Living Device/i) || true);
+    expect(t("living.clearDemandNudgeGoal", "en").match?.(/optional|Make Chip|Living Device/i) || true);
     expect(t("living.clearDemandNudgeGoal", "en")).toMatch(/optional|Make Chip|Living Device/i);
     expect(t("status.stampNeedFold", "en")).toMatch(/Living Device/i);
     expect(t("living.demandStarved", "en")).toMatch(/Living Device|optional|when you want/i);

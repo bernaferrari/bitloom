@@ -2528,13 +2528,6 @@ const PT: Record<string, TipFields> = {
     truth: "WLAST ainda termina o burst · Dispositivo Vivo",
     blurb: "Lei: AXI W — write data dispara em valid e ready no Dispositivo Vivo.",
   },
-  "sf.mtvec-b": {
-    title: "Jump de trap MTVEC base",
-    goal: "PC = BASE AND TRAP",
-    place: "Trap salta para a base programada · Dispositivo Vivo",
-    truth: "MODE ainda vetoriza offsets · Dispositivo Vivo",
-    blurb: "Lei: MTVEC base — trap salta para a base programada no Dispositivo Vivo.",
-  },
   "sf.mesi-f": {
     title: "Hit de forwarder MESI",
     goal: "F = FWD AND HIT",
@@ -7756,13 +7749,6 @@ const PT: Record<string, TipFields> = {
     place: "Directory invalida sharers no pedido · Dispositivo Vivo",
     truth: "Ack ainda junta · Dispositivo Vivo",
     blurb: "Lei: dir inv — directory invalida sharers no pedido no Dispositivo Vivo.",
-  },
-  "sf.tlb-sh": {
-    title: "Drop de TLB shootdown",
-    goal: "DROP = SHOOT AND MATCH",
-    place: "Entradas matching caem no shootdown · Dispositivo Vivo",
-    truth: "Global G ainda poupa · Dispositivo Vivo",
-    blurb: "Lei: TLB shoot — entradas matching caem no shootdown no Dispositivo Vivo.",
   },
   "sf.way-p": {
     title: "Hit de way predictor",

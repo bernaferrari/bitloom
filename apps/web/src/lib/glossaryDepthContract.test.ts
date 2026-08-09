@@ -1246,11 +1246,13 @@ describe("glossary MIT depth", () => {
     for (const term of MIT_TERMS) {
       expect(cov.has(term) || cov.has(term.toLowerCase()), term).toBe(true);
       const en = GLOSSARY[term] ?? GLOSSARY[term.toLowerCase()];
-      expect(en?.def.length ?? 0, term).toBeGreaterThan(20);
+      expect(en, term).toBeTruthy();
+      expect(en!.def.length, term).toBeGreaterThan(20);
       const pt = glossaryEntryCopy(term, "pt-BR");
       expect(pt?.def, term).toBeTruthy();
       expect(pt!.def, term).not.toBe(en!.def);
-      expect(pt!.example.length, term).toBeGreaterThan(8);
+      expect(pt!.example, term).toBeTruthy();
+      expect(pt!.example!.length, term).toBeGreaterThan(8);
     }
     // mission text should surface CLA / pipeline chips when those words appear
     const hits = glossaryTermsIn("CLA shortens ripple; pipeline hazard needs forwarding");

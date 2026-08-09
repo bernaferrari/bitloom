@@ -40,6 +40,16 @@ export function resetStarterSeedGuard(): void {
 export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
   const binding = host.binding;
   if (!binding) return;
+  const setStatus = host.setStatus;
+  const setSeededEmpty = host.setSeededEmpty ?? (() => {});
+  const fitCircuitToView = host.fitCircuitToView;
+  const refresh = host.refresh;
+  const runSim = host.runSim;
+  const track = host.track ?? ((_e: { type: string; typeId?: string }) => {});
+  const setInspectorTab = host.setInspectorTab ?? ((_t: string) => {});
+  const setSelectedIds = host.setSelectedIds ?? ((_ids: string[]) => {});
+  const setRightPanelOpen = host.setRightPanelOpen ?? ((_o: boolean) => {});
+  const seedDemo = host.seedDemo ?? (() => setStatus(coachToastCopy("Unknown starter seed: {kind} — blank board · Living Device", configuredLocale()).replace("{kind}", String(kind))));
   // Prevent StrictMode double-seed of the same kind on an empty board only
   if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
   starterSeedAppliedKind = kind;
@@ -13557,6 +13567,9 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
   }
 
 
+  if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
+  starterSeedAppliedKind = kind;
+
   if (kind === "blank") {
     setStatus(coachToastCopy("Blank board · Living Device", configuredLocale()));
     return;
@@ -13814,7 +13827,9 @@ y7 = a7
       "OP",
     ];
     for (let i = 0; i < inLabs.length; i++) {
-      placeComponent(binding, "C-INPUT", { x: 60, y: 80 + i * 32 }, { label: inLabs[i]! });
+      const lab = inLabs[i];
+      if (!lab) continue;
+      placeComponent(binding, "C-INPUT", { x: 60, y: 80 + i * 32 }, { label: lab });
     }
     placeComponent(binding, "C-CODE", { x: cx, y: cy }, { label: "ALU8", code: src });
     for (let i = 0; i < 8; i++) {

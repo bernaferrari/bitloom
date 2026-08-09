@@ -37,7 +37,11 @@ describe("PCIe/SerDes/platform path depth + catalog tokens", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.interconnect).toBeGreaterThanOrEqual(64);
     expect(counts.computer_org).toBeGreaterThanOrEqual(83);
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(80);
@@ -46,11 +50,15 @@ describe("PCIe/SerDes/platform path depth + catalog tokens", () => {
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(46);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(48);
     // keep micro from totally dominating boolean forever
-    expect(counts.microarchitecture / counts.boolean_algebra).toBeLessThan(2.0);
+    expect((counts.microarchitecture ?? 0) / (counts.boolean_algebra ?? 1)).toBeLessThan(2.0);
 
     const cat = gate2TransferCatalog("en");
     expect(cat).toMatch(/PCIe TLP|AXIS|VOQ|FFE\/DFE\/CTLE|PAM4|RS-FEC|RDMA\/RoCE|NVMe|virtio|SR-IOV|SMMU|GIC|MSI-X|release\/acquire|uop cache|branch fusion|write-combining/i);
     expect(gate2TransferCatalog("pt-BR")).toMatch(/PCIe|AXIS|VOQ|FFE|PAM4|RS-FEC|RDMA|NVMe|virtio|SR-IOV|SMMU|GIC|MSI-X|release\/acquire|uop cache|branch fusion/i);
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const home = readFileSync(join(__dirname, "../pages/HomePage.tsx"), "utf8");
     expect(home).toMatch(/import \{[^}]*\bShow\b[^}]*\} from "solid-js"/);

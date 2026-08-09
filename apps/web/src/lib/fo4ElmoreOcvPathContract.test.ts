@@ -33,7 +33,11 @@ describe("FO4/Elmore/OCV/LVDS path depth (no FAQ wall growth)", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.cmos).toBeGreaterThanOrEqual(22);
     expect(counts.sequential_timing).toBeGreaterThanOrEqual(25);
     expect(counts.interconnect).toBeGreaterThanOrEqual(19);
@@ -41,6 +45,10 @@ describe("FO4/Elmore/OCV/LVDS path depth (no FAQ wall growth)", () => {
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(18);
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(42);
     expect(counts.computer_org).toBeGreaterThanOrEqual(33);
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const stages = readFileSync(join(__dirname, "curriculumStages.ts"), "utf8");
     for (const sid of ["boolean", "sequential", "width", "structure", "pipeline"] as const) {

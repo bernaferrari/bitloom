@@ -27,8 +27,8 @@ describe("mux21 cert spine contract", () => {
   });
 
   it("place → wire arm → structure → next half-add", () => {
-    resetPredGate();
     const m = missionById("sf.mux21")!;
+    resetPredGate(!!m.requirePrediction);
     expect(recommendedPlaceType(m, [])).toBe("C-MUX2");
     expect(wireMagnetPx("sf.mux21")).toBeGreaterThanOrEqual(40);
 
@@ -56,9 +56,9 @@ describe("mux21 cert spine contract", () => {
     if (structure.ok) {
       expect(
         canAwardMissionClear({
-          requirePrediction: m.requirePrediction,
-          scaffold: m.scaffold,
-          kind: m.kind,
+          ...(m.requirePrediction !== undefined ? { requirePrediction: m.requirePrediction } : {}),
+          ...(m.scaffold !== undefined ? { scaffold: m.scaffold } : {}),
+          ...(m.kind !== undefined ? { kind: m.kind } : {}),
           structureOk: true,
           predictionLocked: false,
         }),
@@ -66,9 +66,9 @@ describe("mux21 cert spine contract", () => {
       setPredLocked(true);
       expect(
         canAwardMissionClear({
-          requirePrediction: m.requirePrediction,
-          scaffold: m.scaffold,
-          kind: m.kind,
+          ...(m.requirePrediction !== undefined ? { requirePrediction: m.requirePrediction } : {}),
+          ...(m.scaffold !== undefined ? { scaffold: m.scaffold } : {}),
+          ...(m.kind !== undefined ? { kind: m.kind } : {}),
           structureOk: true,
           predictionLocked: true,
         }),

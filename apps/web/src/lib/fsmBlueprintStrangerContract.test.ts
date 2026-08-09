@@ -17,7 +17,7 @@ const panel = readFileSync(join(here, "../editor/MissionPanel.tsx"), "utf8");
 const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("FSM blueprint → living stranger path", () => {
-  beforeEach(() => resetPredGate());
+  beforeEach(() => resetPredGate(true));
 
   it("fsm-door blueprint model answer scores and unlocks toggle", () => {
     const m = missionById("sf.fsm-door")!;
@@ -55,15 +55,17 @@ describe("FSM blueprint → living stranger path", () => {
     const m = missionById("sf.fsm-toggle")!;
     setPredDraft({ Q: "0" });
     setPredLocked(true);
-    expect(
-      canAwardMissionClear({
-        requirePrediction: m.requirePrediction,
-        scaffold: m.scaffold,
-        kind: m.kind,
-        predictionLocked: true,
-        structureOk: true,
-      }),
-    ).toBe(true);
+    const awardOpts: {
+      predictionLocked: boolean;
+      structureOk: boolean;
+      requirePrediction?: boolean;
+      scaffold?: string;
+      kind?: string;
+    } = { structureOk: true, predictionLocked: true };
+    if (m.requirePrediction !== undefined) awardOpts.requirePrediction = m.requirePrediction;
+    if (m.scaffold !== undefined) awardOpts.scaffold = m.scaffold;
+    if (m.kind !== undefined) awardOpts.kind = m.kind;
+    expect(canAwardMissionClear(awardOpts)).toBe(true);
     expect(m.requirePrediction).toBe(true);
     expect(panel).toMatch(/data-mission-domain/);
   });

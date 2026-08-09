@@ -1098,7 +1098,7 @@ export class CanvasRenderer {
         const isIn = p.dir === "in";
         ctx.textAlign = isIn ? "left" : "right";
         ctx.fillText(
-          (p.name ?? p.id ?? "").slice(0, 6),
+          (p.name || p.id || "?").slice(0, 6),
           isIn ? c.x + 8 : c.x + c.width - 8,
           p.y + 3,
         );

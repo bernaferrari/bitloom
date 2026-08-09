@@ -2730,6 +2730,9 @@ const PT: Record<string, string> = {
 
 };
 
+const DEFAULT_EN = "Build · Living Device";
+const DEFAULT_PT = "Monte · Dispositivo Vivo";
+
 export function coachCtaLabel(missionId: string | null | undefined, locale: LocaleId = "en"): string {
   if (!missionId) return locale === "pt-BR" ? DEFAULT_PT : DEFAULT_EN;
   // aliases

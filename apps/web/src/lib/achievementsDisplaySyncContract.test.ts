@@ -9,7 +9,9 @@ const root = join(here, "../../../..");
 
 function parseCsv(text: string): Record<string, string>[] {
   const lines = text.trim().split(/\r?\n/);
-  const headers = lines[0].split(",");
+  const headerLine = lines[0];
+  if (!headerLine) return [];
+  const headers = headerLine.split(",");
   return lines.slice(1).map((line) => {
     const cols = line.split(",");
     const row: Record<string, string> = {};

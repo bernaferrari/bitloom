@@ -1569,7 +1569,15 @@ function withBlueprintLiving(copy: BlueprintCopy, locale: LocaleId): BlueprintCo
       );
     if (teach) prompt = locale === "pt-BR" ? `Lei: ${prompt}` : `Law: ${prompt}`;
   }
-  return { prompt, hint: hint || undefined };
+  const out: BlueprintCopy = { prompt };
+  if (hint) out.hint = hint;
+  return out;
+}
+
+function blueprintPiece(prompt: string, hint?: string): BlueprintCopy {
+  const b: BlueprintCopy = { prompt };
+  if (hint) b.hint = hint;
+  return b;
 }
 
 export function blueprintCopy(
@@ -1577,15 +1585,15 @@ export function blueprintCopy(
   locale: LocaleId,
   base?: { prompt?: string; hint?: string } | null,
 ): BlueprintCopy {
-  const b: BlueprintCopy = { prompt: base?.prompt ?? "", hint: base?.hint };
+  const b = blueprintPiece(base?.prompt ?? "", base?.hint);
   if (!id) return withBlueprintLiving(b, locale);
   if (locale === "pt-BR" && PT[id]) {
     const o = PT[id]!;
-    return withBlueprintLiving({ prompt: o.prompt || b.prompt, hint: o.hint || b.hint }, locale);
+    return withBlueprintLiving(blueprintPiece(o.prompt || b.prompt, o.hint || b.hint), locale);
   }
   // EN path: prefer base mission prompt
   if (base?.prompt) return withBlueprintLiving(b, locale);
-  if (PT[id]?.prompt) return withBlueprintLiving({ prompt: PT[id]!.prompt, hint: PT[id]!.hint }, locale);
+  if (PT[id]?.prompt) return withBlueprintLiving(blueprintPiece(PT[id]!.prompt, PT[id]!.hint), locale);
   return withBlueprintLiving(b, locale);
 }
 

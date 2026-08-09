@@ -42,7 +42,11 @@ describe("empty Support Law-prefix + DFT/link path depth", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.computer_org).toBeGreaterThanOrEqual(47);
     expect(counts.sequential_timing).toBeGreaterThanOrEqual(33);
     expect(counts.interconnect).toBeGreaterThanOrEqual(34);
@@ -52,6 +56,10 @@ describe("empty Support Law-prefix + DFT/link path depth", () => {
     expect(counts.fsm).toBeGreaterThanOrEqual(27);
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(30);
     expect(counts.digital_abstraction).toBeGreaterThanOrEqual(28);
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const faq = readFileSync(join(__dirname, "supportFaq.ts"), "utf8");
     const mitA = faq.match(/id:\s*"mit",\s*q:\s*"[^"]+",\s*a:\s*"([^"]*)"/)?.[1] || "";

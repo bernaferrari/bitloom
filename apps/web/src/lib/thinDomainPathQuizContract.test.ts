@@ -34,14 +34,16 @@ describe("thin-domain path quiz fill + progress/hierarchy/store graft", () => {
 
     const counts: Record<string, number> = {};
     for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      counts[m[1]] = (counts[m[1]] || 0) + 1;
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
     }
-    expect(counts.interconnect, "interconnect").toBeGreaterThanOrEqual(5);
-    expect(counts.cmos, "cmos").toBeGreaterThanOrEqual(5);
-    expect(counts.digital_abstraction, "digital_abstraction").toBeGreaterThanOrEqual(5);
-    expect(counts.fsm, "fsm").toBeGreaterThanOrEqual(6);
-    expect(counts.memory_systems, "memory_systems").toBeGreaterThanOrEqual(11);
-    expect(counts.combinational_hdl, "combinational_hdl").toBeGreaterThanOrEqual(6);
+    expect(counts.interconnect ?? 0, "interconnect").toBeGreaterThanOrEqual(5);
+    expect(counts.cmos ?? 0, "cmos").toBeGreaterThanOrEqual(5);
+    expect(counts.digital_abstraction ?? 0, "digital_abstraction").toBeGreaterThanOrEqual(5);
+    expect(counts.fsm ?? 0, "fsm").toBeGreaterThanOrEqual(6);
+    expect(counts.memory_systems ?? 0, "memory_systems").toBeGreaterThanOrEqual(11);
+    expect(counts.combinational_hdl ?? 0, "combinational_hdl").toBeGreaterThanOrEqual(6);
 
     const wide = [...generatePathQuiz(29, 70), ...generatePathQuiz(91, 70)];
     const blob = wide.map((i) => `${i.bankId} ${i.prompt}`).join("\n");
@@ -74,5 +76,11 @@ describe("thin-domain path quiz fill + progress/hierarchy/store graft", () => {
       expect(pt, id).toMatch(/3C|ready\/valid|disciplina|fence/i);
     }
 
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    const storePt = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.pt-BR.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
+    expect(storePt.length).toBeGreaterThan(500);
+    expect(storePt).toMatch(/Signal Foundry|Dispositivo Vivo/i);
   });
 });

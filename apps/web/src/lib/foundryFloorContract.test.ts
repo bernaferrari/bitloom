@@ -72,7 +72,7 @@ describe("foundry floor — persistent factory loop", () => {
         kind: "subcircuit",
         ref: `c${i}`,
         gates: 4,
-        originMissionId: "sf.and",
+        fromMissionId: "sf.and",
       });
     }
     s = touchModuleUse(s, "c0");
@@ -262,7 +262,7 @@ describe("foundry floor — persistent factory loop", () => {
       kind: "subcircuit",
       ref: "c1",
       gates: 4,
-      originMissionId: "sf.alu-bit",
+      fromMissionId: "sf.alu-bit",
     });
     const m2 = wallBudgetMeter("sf.alu-w4", { gates: 4, modules: 0, delay: 5, area: 10 }, floor);
     expect(m2!.stamp?.canStamp).toBe(true);
@@ -283,7 +283,9 @@ describe("foundry floor — persistent factory loop", () => {
       grid: 10,
     });
     expect(pts).toHaveLength(4);
-    expect(pts[1].x - pts[0].x).toBe(140);
+    expect(pts[0]).toBeDefined();
+    expect(pts[1]).toBeDefined();
+    expect(pts[1]!.x - pts[0]!.x).toBe(140);
     expect(pts.every((p) => p.x % 10 === 0)).toBe(true);
     expect(stampStatusLine("Bit", 4, 4)).toMatch(/Stamped 4/);
   });

@@ -117,33 +117,84 @@ function emptyMissionCheck(mission: Mission): Pick<
 
 const STORAGE_KEY = "circuit-studio.missions.v1";
 
+function assignDefined<T extends object>(target: T, patch: { [K in keyof T]?: T[K] | undefined }): T {
+  for (const key of Object.keys(patch) as (keyof T)[]) {
+    const v = patch[key];
+    if (v !== undefined) (target as Record<string, unknown>)[key as string] = v;
+  }
+  return target;
+}
+
+function compsForNetlist(components: YComponent[]) {
+  return components.map((c) => {
+    const item: {
+      id: string;
+      typeId: string;
+      x: number;
+      y: number;
+      label?: string;
+      code?: string;
+    } = {
+      id: c.id as string,
+      typeId: c.typeId,
+      x: c.x,
+      y: c.y,
+    };
+    if (c.label !== undefined) item.label = c.label;
+    if (c.code !== undefined) item.code = c.code;
+    return item;
+  });
+}
+
+function emptyCheck(
+  mission: Mission,
+  message: string,
+  extra?: { cost?: MissionCheck["cost"] },
+): MissionCheck {
+  const check: MissionCheck = {
+    ok: false,
+    missingInputs: [],
+    missingOutputs: [],
+    rows: [],
+    passed: 0,
+    total: mission.rows.length,
+    message,
+  };
+  if (extra?.cost !== undefined) check.cost = extra.cost;
+  return check;
+}
+
 function capsuleToMission(c: ChallengeCapsule): Mission {
   const scaffold = c.scaffold;
   const requirePrediction =
     c.requirePrediction ??
     (scaffold === "living" || scaffold === "predict" || scaffold === "timed");
-  return {
-    id: c.id,
-    title: c.title,
-    blurb: c.blurb,
-    goal: c.goal,
-    reward: c.reward,
-    inputs: c.inputs,
-    outputs: c.outputs,
-    rows: c.rows,
-    ...(c.hint !== undefined ? { hint: c.hint } : {}),
-    ...(c.seed !== undefined ? { seed: c.seed } : {}),
-    scaffold,
-    requirePrediction,
-    desire: c.desire,
-    ...(c.blueprint !== undefined ? { blueprint: c.blueprint } : {}),
-    skillIds: c.skillIds,
-    domainId: c.domainId,
-    kind: c.kind,
-    ...(c.budget !== undefined ? { budget: c.budget } : {}),
-    ...(c.difficulty !== undefined ? { difficulty: c.difficulty } : {}),
-    ...(c.relatedIds !== undefined ? { relatedIds: c.relatedIds } : {}),
-  };
+  return assignDefined(
+    {
+      id: c.id,
+      title: c.title,
+      blurb: c.blurb,
+      goal: c.goal,
+      reward: c.reward,
+      inputs: c.inputs,
+      outputs: c.outputs,
+      rows: c.rows,
+      scaffold,
+      requirePrediction,
+      desire: c.desire,
+      skillIds: c.skillIds,
+      domainId: c.domainId,
+      kind: c.kind,
+    } as Mission,
+    {
+      hint: c.hint,
+      seed: c.seed,
+      blueprint: c.blueprint,
+      budget: c.budget,
+      difficulty: c.difficulty,
+      relatedIds: c.relatedIds,
+    },
+  );
 }
 
 export const MISSIONS: Mission[] = SIGNAL_FOUNDRY.map(capsuleToMission);
@@ -153,22 +204,31 @@ export function missionById(id: string | null | undefined) {
 }
 
 export function missionBySeed(seed: string | null | undefined) {
-  if (seed === "blank" || seed === "or") return undefined;
+  if (!seed || seed === "blank" || seed === "or") return undefined;
   return MISSIONS.find((m) => m.seed === seed);
 }
 
+function defaultProgress(): MissionProgress {
+  const p: MissionProgress = { completed: [] };
+  const first = MISSIONS[0]?.id;
+  if (first !== undefined) p.activeId = first;
+  return p;
+}
+
 export function loadMissionProgress(): MissionProgress {
-  if (typeof localStorage === "undefined") return { completed: [], activeId: MISSIONS[0]?.id };
+  if (typeof localStorage === "undefined") return defaultProgress();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { completed: [], activeId: MISSIONS[0]?.id };
+    if (!raw) return defaultProgress();
     const parsed = JSON.parse(raw) as MissionProgress;
-    return {
+    const p: MissionProgress = {
       completed: Array.isArray(parsed.completed) ? parsed.completed.map(String) : [],
-      activeId: parsed.activeId ?? MISSIONS[0]?.id,
     };
+    const activeId = parsed.activeId ?? MISSIONS[0]?.id;
+    if (activeId !== undefined) p.activeId = activeId;
+    return p;
   } catch {
-    return { completed: [], activeId: MISSIONS[0]?.id };
+    return defaultProgress();
   }
 }
 
@@ -191,13 +251,20 @@ export function markMissionComplete(id: string): MissionProgress {
   try {
     const camp = loadCampaign();
     const merged = Array.from(new Set([...(camp.completed || []), ...completed]));
-    const next = nextMissionAfterClear({
+    const nextOpts: {
+      completed: string[];
+      currentId: string;
+      unlockedIds: Set<string>;
+      catalogIds: string[];
+      pathId?: string | null;
+    } = {
       completed: merged,
       currentId: id,
       unlockedIds: new Set(MISSIONS.map((m) => m.id)),
       catalogIds: MISSIONS.map((m) => m.id),
-      pathId: camp.pathId,
-    });
+    };
+    if (camp.pathId !== undefined) nextOpts.pathId = camp.pathId;
+    const next = nextMissionAfterClear(nextOpts);
     if (next) activeId = next;
     else {
       const nextIdx = MISSIONS.findIndex((m) => m.id === id);
@@ -380,7 +447,7 @@ export function blueprintModelPasses(
 }
 
 
-export function measureConstructionCost(components: YComponent[]): {
+export function measureConstructionCost(components: YComponent[], _wires?: YWire[]): {
   gates: number;
   area: number;
   delay: number;
@@ -538,14 +605,7 @@ function checkRegisterHold(
     mission.outputs.map((label) => [label, findDriverOutput(components, label)!.id]),
   );
   const nl = netlistFromCircuit(
-    components.map((c) => ({
-      id: c.id as string,
-      typeId: c.typeId,
-      x: c.x,
-      y: c.y,
-      label: c.label,
-      code: c.code,
-    })),
+    compsForNetlist(components),
     wiresForNetlist(wires),
   );
   const eng = new JsEngine(nl);
@@ -596,37 +656,37 @@ function checkRegisterHold(
   const cost = measureConstructionCost(components);
   const viol = budgetViolations(mission.budget, cost);
   if (allOk && viol.length) {
-    return {
-      ok: false,
+    return assignDefined(
+      {
+        ok: false,
+        missingInputs: [],
+        missingOutputs: [],
+        rows,
+        passed,
+        total: mission.rows.length,
+        budgetFail: true,
+        cost,
+        message: `Holds, but over budget — ${viol.join(" · ")}`,
+      } as MissionCheck,
+      { failRow, failOutputs, failIn },
+    );
+  }
+  return assignDefined(
+    {
+      ok: allOk,
       missingInputs: [],
       missingOutputs: [],
       rows,
       passed,
       total: mission.rows.length,
-      budgetFail: true,
       cost,
-      failRow,
-      failOutputs,
-      failIn,
-      message: `Holds, but over budget — ${viol.join(" · ")}`,
-    };
-  }
-  return {
-    ok: allOk,
-    missingInputs: [],
-    missingOutputs: [],
-    rows,
-    passed,
-    total: mission.rows.length,
-    cost,
-    failRow,
-    failOutputs,
-    failIn,
-    message: allOk
-      ? `State holds across ${mission.rows.length} steps · sequential is real`
-      : `${passed}/${mission.rows.length} hold steps pass — Q forgot when CLK fell` +
-        (failRow != null ? ` · step ${failRow + 1}` : ""),
-  };
+      message: allOk
+        ? `State holds across ${mission.rows.length} steps · sequential is real`
+        : `${passed}/${mission.rows.length} hold steps pass — Q forgot when CLK fell` +
+          (failRow != null ? ` · step ${failRow + 1}` : ""),
+    } as MissionCheck,
+    { failRow, failOutputs, failIn },
+  );
 }
 
 /** Timed inverter: after A flips, Y must still be old at t=0 then settle to NOT A. */
@@ -667,14 +727,7 @@ function checkTimedInverter(
     mission.outputs.map((label) => [label, findDriverOutput(components, label)!.id]),
   );
   const nl = netlistFromCircuit(
-    components.map((c) => ({
-      id: c.id as string,
-      typeId: c.typeId,
-      x: c.x,
-      y: c.y,
-      label: c.label,
-      code: c.code,
-    })),
+    compsForNetlist(components),
     wiresForNetlist(wires),
   );
   // Functional correctness first (untimed)
@@ -809,14 +862,7 @@ function checkSrLatch(
     mission.outputs.map((label) => [label, findDriverOutput(components, label)!.id]),
   );
   const nl = netlistFromCircuit(
-    components.map((c) => ({
-      id: c.id as string,
-      typeId: c.typeId,
-      x: c.x,
-      y: c.y,
-      label: c.label,
-      code: c.code,
-    })),
+    compsForNetlist(components),
     wiresForNetlist(wires),
   );
   const eng = new JsEngine(nl);
@@ -853,22 +899,22 @@ function checkSrLatch(
     }
   }
   const allOk = passed === mission.rows.length && mission.rows.length > 0;
-  return {
-    ok: allOk,
-    missingInputs: [],
-    missingOutputs: [],
-    rows,
-    passed,
-    total: mission.rows.length,
-    cost: measureConstructionCost(components),
-    failRow,
-    failOutputs,
-    failIn,
-    message: allOk
-      ? `Latch holds across ${mission.rows.length} steps · memory without a clock`
-      : `${passed}/${mission.rows.length} steps pass — check cross-coupling` +
-        (failRow != null ? ` · step ${failRow + 1}` : ""),
-  };
+  return assignDefined(
+    {
+      ok: allOk,
+      missingInputs: [],
+      missingOutputs: [],
+      rows,
+      passed,
+      total: mission.rows.length,
+      cost: measureConstructionCost(components),
+      message: allOk
+        ? `Latch holds across ${mission.rows.length} steps · memory without a clock`
+        : `${passed}/${mission.rows.length} steps pass — check cross-coupling` +
+          (failRow != null ? ` · step ${failRow + 1}` : ""),
+    } as MissionCheck,
+    { failRow, failOutputs, failIn },
+  );
 }
 
 
@@ -1625,13 +1671,11 @@ export function checkMission(
     const need = ["PC", "IMEM", "REGFILE", "ALU", "DMEM", "WB_MUX"];
     const missing = need.filter((n) => !labels.has(n));
     if (missing.length) {
-      return {
-        ...emptyMissionCheck(mission),
-        ok: false,
-        // Honesty: labeled spine blocks + later Core lab — never claim a finished CPU core.
-        message: `Place labeled spine blocks (not a finished core): missing ${missing.join(", ")}`,
-        cost: measureConstructionCost(components),
-      };
+      return emptyCheck(
+        mission,
+        `Place labeled spine blocks (not a finished core): missing ${missing.join(", ")}`,
+        { cost: measureConstructionCost(components, wires) },
+      );
     }
     // Datapath spine edges must be wired (not floating islands)
     const edges: [string, string][] = [
@@ -1647,21 +1691,19 @@ export function checkMission(
         .slice(0, 3)
         .map(([a, b]) => `${a}→${b}`)
         .join(", ");
-      return {
-        ...emptyMissionCheck(mission),
-        ok: false,
-        message: `Wire the datapath spine on Living Device (near block bodies): need ${show}`,
-        cost: measureConstructionCost(components),
-      };
+      return emptyCheck(
+        mission,
+        `Wire the datapath spine on Living Device (near block bodies): need ${show}`,
+        { cost: measureConstructionCost(components, wires) },
+      );
     }
     // Program proof: Core lab still required (scaffold ≠ silicon, but run is real)
     if (!coreLabPassed("sum3") && !coreLabPassed()) {
-      return {
-        ...emptyMissionCheck(mission),
-        ok: false,
-        message: "Spine wired on Living Device — run Core lab · Sum 1..3 until x5=6 (assemble + run, not a paper core)",
-        cost: measureConstructionCost(components),
-      };
+      return emptyCheck(
+        mission,
+        "Spine wired on Living Device — run Core lab · Sum 1..3 until x5=6 (assemble + run, not a paper core)",
+        { cost: measureConstructionCost(components, wires) },
+      );
     }
     // Sheet probe: A and Y must exist; prefer live sim, else proximity path via BUF
     const hasA = components.some((c) => c.typeId === "C-INPUT" && c.label === "A");
@@ -1671,12 +1713,11 @@ export function checkMission(
         c.label === "Y",
     );
     if (!hasA || !hasY) {
-      return {
-        ...emptyMissionCheck(mission),
-        ok: false,
-        message: "Need labeled INPUT A and OUTPUT/LED Y for sheet probe · Living Device",
-        cost: measureConstructionCost(components),
-      };
+      return emptyCheck(
+        mission,
+        "Need labeled INPUT A and OUTPUT/LED Y for sheet probe · Living Device",
+        { cost: measureConstructionCost(components, wires) },
+      );
     }
     let ayOk = datapathBlocksConnected(components, wires, "A", "Y");
     if (!ayOk) {
@@ -1722,17 +1763,21 @@ export function checkMission(
       }
     }
     if (!ayOk) {
-      return {
-        ...emptyMissionCheck(mission),
-        ok: false,
-        message: "Wire A through to Y (BUF/CODE) so the sheet can probe the board · Living Device",
-        cost: measureConstructionCost(components),
-      };
+      return emptyCheck(
+        mission,
+        "Wire A through to Y (BUF/CODE) so the sheet can probe the board · Living Device",
+        { cost: measureConstructionCost(components, wires) },
+      );
     }
 
     return {
       ...emptyMissionCheck(mission),
       ok: true,
+      missingInputs: [],
+      missingOutputs: [],
+      rows: [],
+      passed: mission.rows.length,
+      total: mission.rows.length,
       message: "Single-cycle RV datapath labeled + Core lab green · Living Device",
       cost: measureConstructionCost(components),
     };
@@ -1834,14 +1879,7 @@ export function checkMission(
   );
 
   const nl = netlistFromCircuit(
-    components.map((c) => ({
-      id: c.id as string,
-      typeId: c.typeId,
-      x: c.x,
-      y: c.y,
-      label: c.label,
-      code: c.code,
-    })),
+    compsForNetlist(components),
     wiresForNetlist(wires),
   );
 
@@ -1885,40 +1923,40 @@ export function checkMission(
   const cost = measureConstructionCost(components);
   const viol = budgetViolations(mission.budget, cost);
   if (allOk && viol.length) {
-    return {
-      ok: false,
-      missingInputs: [],
-      missingOutputs: [],
-      rows,
-      passed,
-      total: mission.rows.length,
-      budgetFail: true,
-      cost,
-      failRow,
-      failOutputs,
-      failIn,
-      message: `Structure works but over budget — ${viol.join(" · ")}. Trim the bridge.`,
-    };
+    return assignDefined(
+      {
+        ok: false,
+        missingInputs: [],
+        missingOutputs: [],
+        rows,
+        passed,
+        total: mission.rows.length,
+        budgetFail: true,
+        cost,
+        message: `Structure works but over budget — ${viol.join(" · ")}. Trim the bridge.`,
+      } as MissionCheck,
+      { failRow, failOutputs, failIn },
+    );
   }
   const failMsg =
     failRow != null
       ? ` · row ${failRow + 1} ${failOutputs?.map((o) => `${o}≠`).join(" ") ?? ""}`.trimEnd()
       : "";
-  return {
-    ok: allOk,
-    missingInputs: [],
-    missingOutputs: [],
-    rows,
-    passed,
-    total: mission.rows.length,
-    cost,
-    failRow,
-    failOutputs,
-    failIn,
-    message: allOk
-      ? `All ${mission.rows.length} vectors pass · structure holds`
-      : `${passed}/${mission.rows.length} vectors pass — bridge collapses${failMsg}`,
-  };
+  return assignDefined(
+    {
+      ok: allOk,
+      missingInputs: [],
+      missingOutputs: [],
+      rows,
+      passed,
+      total: mission.rows.length,
+      cost,
+      message: allOk
+        ? `All ${mission.rows.length} vectors pass · structure holds`
+        : `${passed}/${mission.rows.length} vectors pass — bridge collapses${failMsg}`,
+    } as MissionCheck,
+    { failRow, failOutputs, failIn },
+  );
 }
 
 

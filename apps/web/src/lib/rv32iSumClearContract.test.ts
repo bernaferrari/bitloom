@@ -61,7 +61,6 @@ describe("sf.rv32i-sum cert finale", () => {
       ...defaultCampaign(),
       completed,
       certificationComplete: true,
-      pathId: undefined as string | undefined,
     };
     expect(needsPathChoice(camp)).toBe(true);
   });

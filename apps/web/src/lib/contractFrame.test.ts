@@ -9,9 +9,10 @@ import {
   DEFAULT_FRAME_SIZE,
 } from "./contractFrame";
 import type { YComponent, YWire } from "@signal-foundry/collab";
+import type { ComponentId } from "@signal-foundry/core";
 
-function comp(p: Partial<YComponent> & { id: string; typeId: string; x: number; y: number }): YComponent {
-  return p as YComponent;
+function comp(p: Omit<Partial<YComponent>, "id"> & { id: string; typeId: string; x: number; y: number }): YComponent {
+  return { ...p, id: p.id as ComponentId } as YComponent;
 }
 
 describe("contract frames", () => {

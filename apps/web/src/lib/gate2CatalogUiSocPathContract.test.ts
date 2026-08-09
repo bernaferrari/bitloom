@@ -68,14 +68,18 @@ describe("Gate-2 catalog UI surface + SoC/security path depth", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
-    expect(counts.interconnect).toBeGreaterThanOrEqual(58);
-    expect(counts.computer_org).toBeGreaterThanOrEqual(79);
-    expect(counts.memory_systems).toBeGreaterThanOrEqual(65);
-    expect(counts.microarchitecture).toBeGreaterThanOrEqual(78);
-    expect(counts.sequential_timing).toBeGreaterThanOrEqual(54);
-    expect(counts.digital_abstraction).toBeGreaterThanOrEqual(49);
-    expect(counts.cmos).toBeGreaterThanOrEqual(54);
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
+    expect(counts.interconnect ?? 0).toBeGreaterThanOrEqual(58);
+    expect(counts.computer_org ?? 0).toBeGreaterThanOrEqual(79);
+    expect(counts.memory_systems ?? 0).toBeGreaterThanOrEqual(65);
+    expect(counts.microarchitecture ?? 0).toBeGreaterThanOrEqual(78);
+    expect(counts.sequential_timing ?? 0).toBeGreaterThanOrEqual(54);
+    expect(counts.digital_abstraction ?? 0).toBeGreaterThanOrEqual(49);
+    expect(counts.cmos ?? 0).toBeGreaterThanOrEqual(54);
 
     const sample = pathQuizItemByBankId("path.spectre_constant_time");
     expect(sample).toBeTruthy();

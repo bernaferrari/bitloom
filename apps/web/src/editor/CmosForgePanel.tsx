@@ -37,11 +37,10 @@ export function CmosForgePanel(props: {
     if (props.typeId === "C-AND") return null; // show push path
     return cmosCellForGate(props.typeId) ?? cmosCellById("cell.inv")!;
   });
+  const localeId = () => configuredLocale();
   const [stimA, setStimA] = createSignal<"0" | "1">("0");
   const [stimB, setStimB] = createSignal<"0" | "1">("0");
-  const [exprKind, setExprKind] = createSignal<
-    "not" | "and" | "or" | "nand" | "nor" | "xor" | "xnor"
-  >("nand");
+  const [exprKind, setExprKind] = createSignal<"not" | "and" | "or" | "nand" | "nor" | "xor" | "xnor">("nand");
   const [customFets, setCustomFets] = createSignal<Fet[] | null>(null);
 
   const activeCell = createMemo<CmosNetwork | null>(() => {
@@ -78,6 +77,8 @@ export function CmosForgePanel(props: {
     if (k === "and") return elaborateExpr({ kind: "and", a: "A", b: "B" });
     if (k === "or") return elaborateExpr({ kind: "or", a: "A", b: "B" });
     if (k === "nand") return elaborateExpr({ kind: "nand", a: "A", b: "B" });
+    if (k === "xor") return elaborateExpr({ kind: "xor", a: "A", b: "B" });
+    if (k === "xnor") return elaborateExpr({ kind: "xnor", a: "A", b: "B" });
     return elaborateExpr({ kind: "nor", a: "A", b: "B" });
   });
 

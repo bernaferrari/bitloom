@@ -4,10 +4,14 @@ import { DOMAINS, GATE1_SKILLS, SIGNAL_FOUNDRY } from "./foundryCurriculum";
 describe("microarchitecture domain taxonomy (MIT path honesty)", () => {
   it("pipeline/hazard/RV/x86/ALU path leave combinational_hdl; handshake→interconnect; cache→memory", () => {
     const byId = Object.fromEntries(DOMAINS.map((d) => [d.id, d]));
-    expect(byId.microarchitecture.blurb).toMatch(/Living Device|pipeline|hazard/i);
-    expect(byId.memory_systems.blurb).toMatch(/Living Device|cache|memory/i);
-    expect(byId.interconnect.blurb).toMatch(/Living Device|handshake|ready/i);
-    expect(byId.computer_org.blurb).toMatch(/Living Device|datapath|cycle/i);
+    expect(byId.microarchitecture).toBeDefined();
+    expect(byId.microarchitecture!.blurb).toMatch(/Living Device|pipeline|hazard/i);
+    expect(byId.memory_systems).toBeDefined();
+    expect(byId.memory_systems!.blurb).toMatch(/Living Device|cache|memory/i);
+    expect(byId.interconnect).toBeDefined();
+    expect(byId.interconnect!.blurb).toMatch(/Living Device|handshake|ready/i);
+    expect(byId.computer_org).toBeDefined();
+    expect(byId.computer_org!.blurb).toMatch(/Living Device|datapath|cycle/i);
 
     const caps = SIGNAL_FOUNDRY;
     const mustMicro = [

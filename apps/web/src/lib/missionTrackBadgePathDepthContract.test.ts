@@ -39,8 +39,12 @@ describe("mission track BUILD/RUN/EXPLAIN badge + HDL generate path item", () =>
       /Dispositivo Vivo/,
     );
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
-    expect(counts.combinational_hdl).toBeGreaterThanOrEqual(8);
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
+    expect(counts.combinational_hdl ?? 0).toBeGreaterThanOrEqual(8);
 
     const sample = pathQuizItemByBankId("path.generate_for_loop");
     expect(sample).toBeTruthy();

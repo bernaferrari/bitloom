@@ -33,7 +33,11 @@ describe("delta-sigma / microcode / AOCV path depth (no FAQ wall)", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(25);
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(21);
     expect(counts.digital_abstraction).toBeGreaterThanOrEqual(21);
@@ -41,6 +45,10 @@ describe("delta-sigma / microcode / AOCV path depth (no FAQ wall)", () => {
     expect(counts.sequential_timing).toBeGreaterThanOrEqual(28);
     expect(counts.cmos).toBeGreaterThanOrEqual(26);
     expect(counts.computer_org).toBeGreaterThanOrEqual(37);
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const stages = readFileSync(join(__dirname, "curriculumStages.ts"), "utf8");
     for (const sid of ["boolean", "sequential", "width", "structure", "rv32i_build", "pipeline"] as const) {

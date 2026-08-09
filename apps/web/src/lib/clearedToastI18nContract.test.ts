@@ -10,8 +10,8 @@ const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("cleared toast i18n", () => {
   it("localizes title, nextTitle, and takeaway via missionCopy", () => {
-    expect(app).toMatch(/setClearedToast\(\{[\s\S]*missionCopy\(\s*m\.id/);
-    expect(app).toMatch(/nextTitle:\s*missionCopy\(next\.id/);
+    expect(app).toMatch(/title:\s*missionCopy\(\s*m\.id/);
+    expect(app).toMatch(/nextTitle = next \? \(missionCopy\(\s*next\.id/);
     expect(app).toMatch(/const copy = missionCopy\(\s*m\.id/);
     expect(app).toMatch(/copy\.goal|copy\.desire/);
     // must not assign raw m.title into cleared toast object

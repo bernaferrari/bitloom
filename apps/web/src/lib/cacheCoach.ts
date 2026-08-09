@@ -136,7 +136,9 @@ export function buildCacheSnap(opts: {
   locale?: LocaleId | undefined;
 }): CacheSnap {
   const pt = opts.locale === "pt-BR";
-  const st = cacheStats(opts.hits, opts.misses, { locale: opts.locale });
+  const statsOpts: { locale?: LocaleId } = {};
+  if (opts.locale !== undefined) statsOpts.locale = opts.locale;
+  const st = cacheStats(opts.hits, opts.misses, statsOpts);
   let blurb = pt
     ? "Mapeamento direto: o índice escolhe a única linha; o compare de tag decide hit no Dispositivo Vivo."
     : "Direct-mapped: index picks the only line; tag compare decides hit on Living Device.";
@@ -149,9 +151,8 @@ export function buildCacheSnap(opts: {
         ? `Último addr ${opts.last.addr} → MISS @ linha ${opts.last.index} no Dispositivo Vivo (tag pedida ${opts.last.tag}).`
         : `Last addr ${opts.last.addr} → MISS @ line ${opts.last.index} on Living Device (wanted tag ${opts.last.tag}).`;
   }
-  return {
+  const snap: CacheSnap = {
     lines: opts.lines,
-    last: opts.last,
     hits: opts.hits,
     misses: opts.misses,
     missRate: st.missRate,
@@ -160,6 +161,8 @@ export function buildCacheSnap(opts: {
     blurb,
     title: pt ? "Cache DM · 4 linhas · hit/miss" : "DM cache · 4 lines · hit/miss",
   };
+  if (opts.last !== undefined) snap.last = opts.last;
+  return snap;
 }
 
 export function isCacheCoachMission(missionId: string | null | undefined): boolean {

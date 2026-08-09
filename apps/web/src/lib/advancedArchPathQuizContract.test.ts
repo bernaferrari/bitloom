@@ -18,7 +18,9 @@ describe("advanced post-cert architecture path quiz + residual stage/FAQ polish"
   it("scoreboard/Tomasulo/MESI/TLB/exception items grade; stages name tri-state; logisim names Mealy/open-drain", () => {
     const by = Object.fromEntries(CURRICULUM_STAGES.map((s) => [s.id, s]));
     for (const sid of ["boolean", "sequential", "width", "structure", "rv32i_build", "pipeline"] as const) {
-      const text = by[sid].narrative + " " + by[sid].blurb;
+      const stage = by[sid];
+      expect(stage).toBeDefined();
+      const text = stage!.narrative + " " + stage!.blurb;
       expect(text, sid).toMatch(/Living Device/);
       expect(text, sid).toMatch(/tri-state|open-drain|bus/i);
     }

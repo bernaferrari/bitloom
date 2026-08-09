@@ -7,14 +7,14 @@ import { t, configuredLocale } from "../lib/i18n";
 export type ProbeRow = { node: string; name: string; val: Logic };
 
 export type SimStats = {
-  gateCount: number;
-  nodeCount: number;
-  high: number;
-  low: number;
-  unknown: number;
-  floating: number;
-  deltas: number;
-  oscillation: boolean;
+  gateCount?: number;
+  nodeCount?: number;
+  high?: number;
+  low?: number;
+  unknown?: number;
+  floating?: number;
+  deltas?: number;
+  oscillation?: boolean;
 };
 
 function valClass(v: Logic) {
@@ -32,7 +32,7 @@ export function DebugPanel(props: {
   explanation: NodeExplanation | null;
   breakpoints?: string[];
   breakArmed?: boolean;
-  wave?: { t: number; values: Record<string, Logic> }[];
+  [key: string]: unknown;
   onToggleWatch: (node: string) => void;
   onToggleBreakpoint?: (node: string) => void;
   onInspect: (node: string) => void;
@@ -77,10 +77,10 @@ export function DebugPanel(props: {
             <div class="grid grid-cols-4 gap-1.5">
               {(
                 [
-                  ["Δ", String(s().deltas), t("debug.deltaCycles", locale())],
-                  ["1", String(s().high), t("debug.drivenHigh", locale())],
-                  ["0", String(s().low), t("debug.drivenLow", locale())],
-                  ["X/Z", String(s().unknown + s().floating), t("debug.unknownFloat", locale())],
+                  ["Δ", String(s().deltas ?? 0), t("debug.deltaCycles", locale())],
+                  ["1", String(s().high ?? 0), t("debug.drivenHigh", locale())],
+                  ["0", String(s().low ?? 0), t("debug.drivenLow", locale())],
+                  ["X/Z", String((s().unknown ?? 0) + (s().floating ?? 0)), t("debug.unknownFloat", locale())],
                 ] as const
               ).map(([k, v, title]) => (
                 <div
@@ -166,7 +166,10 @@ export function DebugPanel(props: {
         </div>
 
         <Show when={props.explanation}>
-          {(ex) => (
+          {(ex) => {
+            const fanouts = () =>
+              ((ex() as NodeExplanation & { fanoutGateIds?: string[] }).fanoutGateIds) ?? [];
+            return (
             <div class="rounded-xl border border-primary/20 bg-primary/5 p-2.5">
               <SectionLabel class="mb-1.5">{t("debug.whyValue", locale())}</SectionLabel>
               <p class="text-[12px] leading-relaxed text-foreground">{ex().summary}</p>
@@ -178,9 +181,9 @@ export function DebugPanel(props: {
                         <span class="text-foreground">{d.kind}</span>
                         <span>
                           {" "}
-                          · {t("debug.drive", locale())} {d.drive ?? d.contribution}
+                          · {t("debug.drive", locale())} {d.contribution}
                         </span>
-                        <Show when={(d.inputs ?? []).length > 0}>
+                        <Show when={(d.inputs?.length ?? 0) > 0}>
                           <span> ← {(d.inputs ?? []).map((i) => i.value).join(", ")}</span>
                         </Show>
                       </li>
@@ -188,20 +191,21 @@ export function DebugPanel(props: {
                   </For>
                 </ul>
               </Show>
-              <Show when={(ex().fanoutGateIds ?? []).length > 0}>
+              <Show when={fanouts().length > 0}>
                 <p class="mt-1.5 font-mono text-[10px] text-muted-foreground">
                   {t("debug.fanout", locale())
-                    .replace("{n}", String((ex().fanoutGateIds ?? []).length))
+                    .replace("{n}", String(fanouts().length))
                     .replace(
                       "{gates}",
-                      (ex().fanoutGateIds ?? []).length === 1
+                      fanouts().length === 1
                         ? t("debug.gate", locale())
                         : t("debug.gates", locale()),
                     )}
                 </p>
               </Show>
             </div>
-          )}
+            );
+          }}
         </Show>
       </div>
     </Show>

@@ -33,16 +33,24 @@ describe("thin-domain foundation path depth + store/FAQ foundation tokens", () =
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
-    expect(counts.boolean_algebra).toBeGreaterThanOrEqual(35);
-    expect(counts.fsm).toBeGreaterThanOrEqual(35);
-    expect(counts.combinational_hdl).toBeGreaterThanOrEqual(35);
-    expect(counts.digital_abstraction).toBeGreaterThanOrEqual(36);
-    expect(counts.sequential_timing).toBeGreaterThanOrEqual(38);
-    expect(counts.cmos).toBeGreaterThanOrEqual(39);
-    expect(counts.interconnect).toBeGreaterThanOrEqual(39);
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
+    expect(counts.boolean_algebra ?? 0).toBeGreaterThanOrEqual(35);
+    expect(counts.fsm ?? 0).toBeGreaterThanOrEqual(35);
+    expect(counts.combinational_hdl ?? 0).toBeGreaterThanOrEqual(35);
+    expect(counts.digital_abstraction ?? 0).toBeGreaterThanOrEqual(36);
+    expect(counts.sequential_timing ?? 0).toBeGreaterThanOrEqual(38);
+    expect(counts.cmos ?? 0).toBeGreaterThanOrEqual(39);
+    expect(counts.interconnect ?? 0).toBeGreaterThanOrEqual(39);
     // keep microarch from totally dominating forever — still allow depth
-    expect(counts.microarchitecture / counts.boolean_algebra).toBeLessThan(2.2);
+    expect((counts.microarchitecture ?? 0) / (counts.boolean_algebra ?? 1)).toBeLessThan(2.2);
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
     expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);

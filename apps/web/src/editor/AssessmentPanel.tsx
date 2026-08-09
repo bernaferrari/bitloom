@@ -182,8 +182,8 @@ export function AssessmentPanel(props: {
           if (fresh) {
             const meta = achievementById("gate2_transfer");
             const face = achievementCopy("gate2_transfer", localeId(), {
-              title: meta?.title,
-              blurb: meta?.blurb,
+              ...(meta?.title ? { title: meta.title } : {}),
+              ...(meta?.blurb ? { blurb: meta.blurb } : {}),
             });
             setPathAchToast({ title: face.title, blurb: face.blurb });
             window.setTimeout(() => setPathAchToast(null), 3600);

@@ -23,15 +23,11 @@ describe("domain halls + blueprint desks name Living Device", () => {
     expect(desks.length).toBeGreaterThan(5);
     for (const c of desks.slice(0, 12)) {
       expect(c.blueprint!.prompt, c.id).toMatch(/Living Device/i);
-      const bp = blueprintCopy(c.id, "en", {
-        prompt: c.blueprint!.prompt,
-        hint: c.blueprint!.hint,
-      });
+      const base: { prompt: string; hint?: string } = { prompt: c.blueprint!.prompt };
+      if (c.hint !== undefined) base.hint = c.hint;
+      const bp = blueprintCopy(c.id, "en", base);
       expect(`${bp.prompt} ${bp.hint ?? ""}`, c.id).toMatch(/Living Device/i);
-      const pt = blueprintCopy(c.id, "pt-BR", {
-        prompt: c.blueprint!.prompt,
-        hint: c.blueprint!.hint,
-      });
+      const pt = blueprintCopy(c.id, "pt-BR", base);
       // PT may tag hint trailer so exam prompts stay phrase-clean
       expect(`${pt.prompt} ${pt.hint ?? ""}`, c.id).toMatch(/Dispositivo Vivo/i);
     }

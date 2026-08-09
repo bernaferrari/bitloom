@@ -1691,23 +1691,26 @@ export function missionCopy(
           blurb = `${blurb.replace(/[.\s]+$/, "")} no Dispositivo Vivo.`;
       }
     }
-    return {
+    const ptCopy: MissionCopy = {
       title: o.title || b.title,
       desire,
       goal: o.goal || b.goal,
       blurb,
-      reward: (o as MissionCopy).reward || REWARD_PT[id] || b.reward,
     };
+    const reward = (o as MissionCopy).reward || REWARD_PT[id] || b.reward;
+    if (reward !== undefined) ptCopy.reward = reward;
+    return ptCopy;
   }
   const en = EN[id];
   if (!en) return b;
-  return {
+  const enCopy: MissionCopy = {
     title: b.title,
     desire: en.desire || b.desire,
     goal: b.goal,
     blurb: en.blurb || b.blurb,
-    reward: b.reward,
   };
+  if (b.reward !== undefined) enCopy.reward = b.reward;
+  return enCopy;
 }
 
 const HINT_PT: Record<string, string> = {

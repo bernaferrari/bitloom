@@ -49,9 +49,9 @@ describe("living OR-cover before K-map desk (MIT boolean pedagogy)", () => {
     const kmap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.kmap2")!;
     expect(kmap.relatedIds).toContain("sf.or-cover");
 
-    expect(livingLabsForWeakDomains(["boolean_algebra"])[0].missionId).toBe(
-      "sf.or-cover",
-    );
+    const firstLab = livingLabsForWeakDomains(["boolean_algebra"])[0];
+    expect(firstLab).toBeTruthy();
+    expect(firstLab!.missionId).toBe("sf.or-cover");
     expect(notTipForMission("sf.or-cover", "en")?.blurb).toMatch(/Living Device|K-map/i);
     expect(notTipForMission("sf.or-cover", "pt-BR")?.blurb).toMatch(/Dispositivo Vivo|K-map/i);
 

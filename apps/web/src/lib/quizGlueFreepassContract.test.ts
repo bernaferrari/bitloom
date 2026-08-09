@@ -16,6 +16,7 @@ describe("quiz glue freepass bar (MIT oral)", () => {
       prompt: "test",
       keyPhrases: ["or", "and", "majority", "sum-of-products", "a and b"],
       minPhrases: 2,
+      difficulty: 1,
     };
     expect(scoreQuizAnswer(item, GLUE).ok).toBe(false);
     expect(scoreQuizAnswer(item, "majority sum-of-products a and b").ok).toBe(true);

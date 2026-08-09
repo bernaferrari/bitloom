@@ -78,14 +78,17 @@ export function createBlueprintFromSelection(
     id: `bp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
     name: name.trim() || "Blueprint",
     createdAt: new Date().toISOString(),
-    components: selected.map((c) => ({
-      typeId: c.typeId,
-      x: c.x - minX,
-      y: c.y - minY,
-      label: c.label,
-      variant: c.variant,
-      rotation: c.rotation,
-    })),
+    components: selected.map((c) => {
+      const item: Blueprint["components"][number] = {
+        typeId: c.typeId,
+        x: c.x - minX,
+        y: c.y - minY,
+      };
+      if (c.label !== undefined) item.label = c.label;
+      if (c.variant !== undefined) item.variant = c.variant;
+      if (c.rotation !== undefined) item.rotation = c.rotation;
+      return item;
+    }),
     wires: keptWires.map((w) => ({
       points: w.points.map((v, i) => (i % 2 === 0 ? v - minX : v - minY)),
     })),

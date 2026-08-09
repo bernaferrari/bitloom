@@ -49,20 +49,29 @@ describe("vhdl export", () => {
 });
 
 describe("XNOR equality HDL", () => {
+  const nl = {
+    nodes: ["a", "b", "y"],
+    gates: [
+      { id: "a", kind: "INPUT" as const, inputs: [], output: "a", drive: "0" as const },
+      { id: "b", kind: "INPUT" as const, inputs: [], output: "b", drive: "0" as const },
+      { id: "g", kind: "XNOR" as const, inputs: ["a", "b"], output: "y" },
+      { id: "y", kind: "OUTPUT" as const, inputs: ["y"], output: "y_out" },
+    ],
+  };
+
   it("emits not(xor) for XNOR nets", () => {
-    const nl = {
-      nodes: ["a", "b", "y"],
-      gates: [
-        { id: "a", kind: "INPUT" as const, inputs: [], output: "a", drive: "0" as const },
-        { id: "b", kind: "INPUT" as const, inputs: [], output: "b", drive: "0" as const },
-        { id: "g", kind: "XNOR" as const, inputs: ["a", "b"], output: "y" },
-        { id: "y", kind: "OUTPUT" as const, inputs: ["y"], output: "y_out" },
-      ],
-    };
     const vhdl = netlistToVhdl("eq_xnor", nl as never);
     expect(vhdl.toLowerCase()).toMatch(/not|xnor|xor/);
     expect(vhdl).toMatch(/y/i);
   });
+
+  it("emits BLIF equality cover for 2-input XNOR", () => {
+    const blif = netlistToBlif("eq_xnor", nl as never);
+    expect(blif).toContain(".names a b y");
+    expect(blif).toContain("00 1");
+    expect(blif).toContain("11 1");
+  });
+});
 
   it("emits both equality product terms in BLIF", () => {
     const nl = {

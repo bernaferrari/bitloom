@@ -133,11 +133,11 @@ export function AnalyticsPage() {
             >
               <div class="mt-6 flex flex-wrap gap-2">
                 <Badge data-analytics-total>events {s.total}</Badge>
-                <Badge variant="default">last 7d {s.last7d}</Badge>
-                <Badge variant="default">sim runs {s.simRuns}</Badge>
-                <Badge variant="default">places {s.places}</Badge>
-                <Badge variant="default">wires {s.wires}</Badge>
-                <Badge variant="default">exports {s.exports}</Badge>
+                <Badge>last 7d {s.last7d}</Badge>
+                <Badge>sim runs {s.simRuns}</Badge>
+                <Badge>places {s.places}</Badge>
+                <Badge>wires {s.wires}</Badge>
+                <Badge>exports {s.exports}</Badge>
               </div>
               <div class="mt-6 grid gap-4 md:grid-cols-2">
                 <section class="rounded-xl border border-border bg-card p-3" data-analytics-places>

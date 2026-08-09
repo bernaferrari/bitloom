@@ -84,7 +84,8 @@ describe("living cache tag-hit on structure spine (MIT memory pedagogy)", () => 
     expect(isCacheCoachMission("sf.tag-hit")).toBe(true);
 
     const mem = livingLabsForWeakDomains(["memory_systems"])[0];
-    expect(mem.missionId).toMatch(/tag-hit|mem-bit|rom|cache/);
+    expect(mem).toBeDefined();
+    expect(mem!.missionId).toMatch(/tag-hit|mem-bit|rom|cache/);
 
     expect(notTipForMission("sf.tag-hit", "en")?.blurb).toMatch(/Living Device/i);
     expect(notTipForMission("sf.tag-hit", "pt-BR")?.blurb).toMatch(/Dispositivo Vivo/i);

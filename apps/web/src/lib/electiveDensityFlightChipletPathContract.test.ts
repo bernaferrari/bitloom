@@ -46,7 +46,11 @@ describe("elective density + flight/CDR/chiplet path depth", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.interconnect).toBeGreaterThanOrEqual(36);
     expect(counts.computer_org).toBeGreaterThanOrEqual(49);
     expect(counts.fsm).toBeGreaterThanOrEqual(29);
@@ -79,6 +83,10 @@ describe("elective density + flight/CDR/chiplet path depth", () => {
     expect(
       specialtyElectivesForWeakDomains(["boolean_algebra", "cmos", "microarchitecture"], 2).length,
     ).toBeGreaterThanOrEqual(5);
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const sample = pathQuizItemByBankId("path.flight_time_ddr");
     expect(sample).toBeTruthy();

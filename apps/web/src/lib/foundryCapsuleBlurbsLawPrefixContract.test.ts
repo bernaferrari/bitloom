@@ -5,7 +5,7 @@ import { join } from "node:path";
 describe("foundry capsule Living Device blurbs lead with Law:", () => {
   it("no instructional Living Device blurb lacks Law: prefix; hazard goals keep Law", () => {
     const fc = readFileSync(join(__dirname, "foundryCurriculum.ts"), "utf8");
-    const blurbs = [...fc.matchAll(/blurb:\s*"([^"]+)"/g)].map((m) => m[1]);
+    const blurbs = [...fc.matchAll(/blurb:\s*"([^"]+)"/g)].flatMap((m) => (m[1] ? [m[1]] : []));
     const living = blurbs.filter((b) => /Living Device/i.test(b));
     expect(living.length).toBeGreaterThan(80);
     for (const b of living) {

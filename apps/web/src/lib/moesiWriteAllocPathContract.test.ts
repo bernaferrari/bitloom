@@ -26,16 +26,24 @@ describe("MOESI/write-allocate/inclusive hierarchy path depth", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
-    expect(counts.memory_systems).toBeGreaterThanOrEqual(22);
-    expect(counts.microarchitecture).toBeGreaterThanOrEqual(26);
-    expect(counts.computer_org).toBeGreaterThanOrEqual(14);
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
+    expect(counts.memory_systems ?? 0).toBeGreaterThanOrEqual(22);
+    expect(counts.microarchitecture ?? 0).toBeGreaterThanOrEqual(26);
+    expect(counts.computer_org ?? 0).toBeGreaterThanOrEqual(14);
 
     for (const id of ["mit", "pathChoice", "emptyEndgame", "factory"] as const) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
       expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
       expect(gate2TransferCatalog("en"), id).toMatch(/MOESI|write-allocate|inclusive|issue width|NUMA/i);
     }
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     expect(livingLabsForWeakDomains(["cmos", "memory_systems", "interconnect"], 2).length).toBeGreaterThanOrEqual(4);
 

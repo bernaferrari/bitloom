@@ -37,15 +37,16 @@ export type GeneratorResult = {
 
 function mapOp(op: StarlarkGenOp): GenOp {
   if (op.op === "place") {
-    return {
+    const place: Extract<GenOp, { op: "place" }> = {
       op: "place",
       typeId: op.typeId,
       x: op.x,
       y: op.y,
-      ...(op.name === undefined ? {} : { name: op.name }),
-      ...(op.id === undefined ? {} : { id: op.id }),
-      ...(op.rotation === undefined ? {} : { rotation: op.rotation }),
     };
+    if (op.name !== undefined) place.name = op.name;
+    if (op.id !== undefined) place.id = op.id;
+    if (op.rotation !== undefined) place.rotation = op.rotation;
+    return place;
   }
   if (op.op === "wire") {
     return { op: "wire", points: op.points };
@@ -101,14 +102,17 @@ export async function runGenerator(program: GeneratorProgram): Promise<Generator
       circuit: {
         components: ops
           .filter((o): o is Extract<GenOp, { op: "place" }> => o.op === "place")
-          .map((o, i) => ({
-            id: o.id ?? `c${i + 1}`,
-            typeId: o.typeId,
-            x: o.x,
-            y: o.y,
-            ...(o.name === undefined ? {} : { label: o.name }),
-            rotation: o.rotation ?? 0,
-          })),
+          .map((o, i) => {
+            const component: StarlarkCircuit["components"][number] = {
+              id: o.id ?? `c${i + 1}`,
+              typeId: o.typeId,
+              x: o.x,
+              y: o.y,
+              rotation: o.rotation ?? 0,
+            };
+            if (o.name !== undefined) component.label = o.name;
+            return component;
+          }),
         wires: ops
           .filter((o): o is Extract<GenOp, { op: "wire" }> => o.op === "wire")
           .map((o, i) => ({ id: `w${i + 1}`, points: o.points })),

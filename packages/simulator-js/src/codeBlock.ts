@@ -77,14 +77,15 @@ export function parseCodeBlock(source: string): CodeBlockModel {
       .map((m) => m[1]!)
       .filter((n) => !["and", "or", "not", "true", "false", "return", "def", "if", "else"].includes(n.toLowerCase()));
     const uniq = [...new Set(free)].slice(0, 6);
-    return {
+    const model: CodeBlockModel = {
       name: "expr",
       inputs: uniq.map((n) => ({ id: slug(n, "in"), name: n, direction: "in" as const })),
       outputs: [{ id: "y", name: "y", direction: "out" }],
       body: `y = ${text.trim() || "0"}`,
       source: text,
-      ...(uniq.length ? {} : { error: "write a def or expression" }),
     };
+    if (!uniq.length) model.error = "write a def or expression";
+    return model;
   }
 
   const name = defMatch[1] || "block";

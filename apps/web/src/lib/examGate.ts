@@ -18,12 +18,13 @@ export function loadExamRecord(): ExamRecord {
     const raw = localStorage.getItem(KEY);
     if (!raw) return defaultExamRecord();
     const p = JSON.parse(raw) as ExamRecord;
-    return {
+    const rec: ExamRecord = {
       passed: !!p.passed,
       overall: Number(p.overall) || 0,
-      at: p.at,
-      domainScores: p.domainScores,
     };
+    if (p.at !== undefined) rec.at = p.at;
+    if (p.domainScores !== undefined) rec.domainScores = p.domainScores;
+    return rec;
   } catch {
     return defaultExamRecord();
   }
@@ -39,8 +40,8 @@ export function recordExamPass(overall: number, domainScores?: Record<string, nu
     passed: true,
     overall,
     at: Date.now(),
-    domainScores,
   };
+  if (domainScores !== undefined) r.domainScores = domainScores;
   saveExamRecord(r);
   void import("./achievements")
     .then((m) => {

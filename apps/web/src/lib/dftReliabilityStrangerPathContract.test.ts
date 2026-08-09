@@ -38,7 +38,11 @@ describe("DFT/reliability path depth + exam transfer stranger copy", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.memory_systems).toBeGreaterThanOrEqual(68);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(49);
     expect(counts.fsm).toBeGreaterThanOrEqual(48);
@@ -49,7 +53,7 @@ describe("DFT/reliability path depth + exam transfer stranger copy", () => {
     expect(counts.interconnect).toBeGreaterThanOrEqual(66);
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(81);
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(47);
-    expect(counts.microarchitecture / counts.boolean_algebra).toBeLessThan(2.0);
+    expect((counts.microarchitecture ?? 0) / (counts.boolean_algebra ?? 1)).toBeLessThan(2.0);
 
     const cat = gate2TransferCatalog("en");
     expect(cat).toMatch(/MARCH C|MISR|EXTEST|IEEE 1500|ADC BIST|DCLS|windowed watchdog|POR\/brownout|lost-clock|AVFS|thermal throttle|hybrid bond|UCIe retimer|MOESI Owned|RCU|SVA|VFIO|ECN/i);
@@ -67,6 +71,10 @@ describe("DFT/reliability path depth + exam transfer stranger copy", () => {
     const mission = readFileSync(join(__dirname, "../editor/MissionPanel.tsx"), "utf8");
     expect(mission).toMatch(/mission\.failRebuild/);
     expect(mission).toMatch(/data-mission-fail-rebuild/);
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const sample = pathQuizItemByBankId("path.window_watchdog");
     expect(sample).toBeTruthy();

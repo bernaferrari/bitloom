@@ -83,7 +83,11 @@ describe("FAQ catalog collapse + ISA/DSP/CDC path depth", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.computer_org).toBeGreaterThanOrEqual(76);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(47);
     expect(counts.sequential_timing).toBeGreaterThanOrEqual(52);

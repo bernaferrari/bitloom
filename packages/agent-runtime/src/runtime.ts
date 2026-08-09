@@ -168,12 +168,17 @@ export class AgentRuntime {
       }
       case "describe_goal": {
         if (!this.permissions.canInspect) throw new Error("permission denied: inspect");
-        this.goal = {
-          ...(call.args.missionId === undefined ? {} : { missionId: call.args.missionId }),
-          ...(call.args.goal === undefined ? {} : { goal: call.args.goal }),
-          ...(call.args.inputs === undefined ? {} : { inputs: call.args.inputs }),
-          ...(call.args.outputs === undefined ? {} : { outputs: call.args.outputs }),
-        };
+        const next: {
+          missionId?: string;
+          goal?: string;
+          inputs?: string[];
+          outputs?: string[];
+        } = {};
+        if (call.args.missionId !== undefined) next.missionId = call.args.missionId;
+        if (call.args.goal !== undefined) next.goal = call.args.goal;
+        if (call.args.inputs !== undefined) next.inputs = call.args.inputs;
+        if (call.args.outputs !== undefined) next.outputs = call.args.outputs;
+        this.goal = next;
         return {
           ok: true,
           goal: this.goal,

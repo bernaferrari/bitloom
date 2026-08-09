@@ -39,7 +39,11 @@ describe("building-block fundamentals path depth", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.fsm).toBeGreaterThanOrEqual(61);
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(59);
     expect(counts.digital_abstraction).toBeGreaterThanOrEqual(64);
@@ -50,8 +54,8 @@ describe("building-block fundamentals path depth", () => {
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(91);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(59);
     expect(counts.memory_systems).toBeGreaterThanOrEqual(74);
-    expect(counts.microarchitecture / counts.boolean_algebra).toBeLessThan(1.75);
-    expect(counts.computer_org / counts.boolean_algebra).toBeLessThanOrEqual(2.0);
+    expect((counts.microarchitecture ?? 0) / (counts.boolean_algebra ?? 1)).toBeLessThan(1.75);
+    expect((counts.computer_org ?? 0) / (counts.boolean_algebra ?? 1)).toBeLessThanOrEqual(2.0);
 
     const draw = generatePathQuiz(17, 6);
     expect(new Set(draw.map((i) => i.domainId)).size).toBeGreaterThanOrEqual(4);

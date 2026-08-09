@@ -44,7 +44,7 @@ describe("stage-4 structure stranger coaches", () => {
     const bp = branchPcTextbookPlan(bIo)!;
     const bComps = [...bIo, { id: "mx", typeId: "C-MUX2", x: 360, y: 200, label: "npc" }];
     const bWires = bp.wires.map((pts, i) => ({ id: `w${i}`, points: pts.flatMap((p) => [p.x, p.y]) }));
-    expect(checkMission(missionById("sf.branch-pc", "sf.mem-bit")!, bComps as never[], bWires as never[]).ok).toBe(true);
+    expect(checkMission(missionById("sf.branch-pc")!, bComps as never[], bWires as never[]).ok).toBe(true);
 
     const rIo = [
       { id: "d", typeId: "C-INPUT", x: 80, y: 120, label: "D" },
@@ -59,7 +59,7 @@ describe("stage-4 structure stranger coaches", () => {
       ...rp.places.map((p, i) => ({ id: `p${i}`, ...p })),
     ];
     const rWires = rp.wires.map((pts, i) => ({ id: `w${i}`, points: pts.flatMap((p) => [p.x, p.y]) }));
-    const r = checkMission(missionById("sf.regfile2", "sf.tag-hit")!, rComps as never[], rWires as never[]);
+    const r = checkMission(missionById("sf.regfile2")!, rComps as never[], rWires as never[]);
     expect(r.ok, r.message).toBe(true);
 
     const ev = stageClearEvent([...prior, "sf.tag-hit", "sf.cache-hit", "sf.ready-valid"], [...prior, "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake"])!;

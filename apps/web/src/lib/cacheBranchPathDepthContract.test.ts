@@ -23,10 +23,18 @@ describe("cache/branch Gate-2 path depth", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(24);
     expect(counts.memory_systems).toBeGreaterThanOrEqual(19);
     expect(counts.computer_org).toBeGreaterThanOrEqual(13);
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const sample = pathQuizItemByBankId("path.capacity_miss");
     expect(sample).toBeTruthy();

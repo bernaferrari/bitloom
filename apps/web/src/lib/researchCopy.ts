@@ -71,8 +71,8 @@ export function researchNodeCopy(
   const b: NodeCopy = {
     title: base.title ?? id ?? "",
     blurb: base.blurb ?? "",
-    unlocks: base.unlocks,
   };
+  if (base.unlocks !== undefined) b.unlocks = base.unlocks;
   if (locale !== "pt-BR" || !id) return b;
   const table = opts?.multi ? RESEARCH_MULTI_PT : RESEARCH_PT;
   // auto-detect multi by long blurb if arm/x86 multi
@@ -84,11 +84,13 @@ export function researchNodeCopy(
     o = RESEARCH_MULTI_PT[id];
   }
   if (!o) return b;
-  return {
+  const next: NodeCopy = {
     title: o.title || b.title,
     blurb: o.blurb || b.blurb,
-    unlocks: o.unlocks || b.unlocks,
   };
+  const unlocks = o.unlocks || b.unlocks;
+  if (unlocks !== undefined) next.unlocks = unlocks;
+  return next;
 }
 
 export function unlockCopy(

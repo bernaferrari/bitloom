@@ -15,7 +15,9 @@ describe("stage memory Gate-2 foreshadow + deck/language/ai FAQ graft", () => {
   it("stages foreshadow memory/abstraction transfer; stranger FAQs name Gate-2 depth", () => {
     const by = Object.fromEntries(CURRICULUM_STAGES.map((s) => [s.id, s]));
     for (const [sid, re] of Object.entries(STAGE_NEEDLE)) {
-      const text = by[sid].narrative + " " + by[sid].blurb;
+      const st = by[sid];
+      expect(st).toBeDefined();
+      const text = st!.narrative + " " + st!.blurb;
       expect(text, sid).toMatch(/Living Device/);
       expect(text, sid).toMatch(re);
     }

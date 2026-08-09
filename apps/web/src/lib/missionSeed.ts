@@ -208,6 +208,8 @@ const KNOWN = [
 
 export type MissionStarterSeed = (typeof KNOWN)[number];
 
+type MissionStarterSeed = (typeof KNOWN)[number];
+
 /** Id suffix → starter seed when mission.seed is absent. */
 const ALIAS: Record<string, MissionStarterSeed> = {
   "blink": "inverter",

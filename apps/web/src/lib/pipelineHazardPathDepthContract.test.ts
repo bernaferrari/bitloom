@@ -48,7 +48,11 @@ describe("pipeline hazard / rename / barrier path depth", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(31);
     expect(counts.computer_org).toBeGreaterThanOrEqual(16);
     expect(counts.memory_systems).toBeGreaterThanOrEqual(23);
@@ -71,6 +75,16 @@ describe("pipeline hazard / rename / barrier path depth", () => {
         expect(gate2TransferCatalog("en")).toMatch(/MOESI|write-allocate|NUMA/i);
       }
     }
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    const storePt = readFileSync(
+      join(__dirname, "../../../desktop/steam/STORE_PAGE.pt-BR.md"),
+      "utf8",
+    );
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
+    expect(storePt.length).toBeGreaterThan(500);
+    expect(storePt).toMatch(/Signal Foundry|Dispositivo Vivo/i);
 
     const stages = readFileSync(join(__dirname, "curriculumStages.ts"), "utf8");
     const pAt = stages.indexOf('id: "pipeline"');

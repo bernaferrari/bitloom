@@ -34,13 +34,21 @@ describe("arith/coherence path depth + stageOpens Law toast", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(40);
     expect(counts.fsm).toBeGreaterThanOrEqual(39);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(38);
     expect(counts.memory_systems).toBeGreaterThanOrEqual(51);
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(63);
     expect(counts.computer_org).toBeGreaterThanOrEqual(57);
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
     expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);

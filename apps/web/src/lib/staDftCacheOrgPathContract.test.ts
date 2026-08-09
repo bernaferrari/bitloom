@@ -33,7 +33,11 @@ describe("STA/DFT/cache-org/BTB path depth", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(12);
     expect(counts.sequential_timing).toBeGreaterThanOrEqual(13);
     expect(counts.memory_systems).toBeGreaterThanOrEqual(30);

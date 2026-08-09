@@ -24,7 +24,6 @@ describe("post-cert path choice", () => {
       ...defaultCampaign(),
       completed: [...CERTIFICATION_CAPSULE_IDS],
       certificationComplete: true,
-      pathId: undefined as string | undefined,
     };
     expect(certificationComplete(camp.completed)).toBe(true);
     expect(needsPathChoice(camp)).toBe(true);

@@ -12,14 +12,14 @@ describe("EN mission copy names Living Device on full foundry spine", () => {
       expect(m, id).toBeTruthy();
       const en = missionCopy(id, "en", {
         title: m!.title,
-        desire: m!.desire,
+        ...(m!.desire !== undefined ? { desire: m!.desire } : {}),
         goal: m!.goal,
         blurb: m!.blurb,
       });
       expect(en.desire + " " + en.blurb, id).toMatch(/Living Device/i);
       const pt = missionCopy(id, "pt-BR", {
         title: m!.title,
-        desire: m!.desire,
+        ...(m!.desire !== undefined ? { desire: m!.desire } : {}),
         goal: m!.goal,
         blurb: m!.blurb,
       });

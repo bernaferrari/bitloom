@@ -67,7 +67,7 @@ describe("cert finale", () => {
   it("needsPathChoice after full cert without exam", () => {
     const completed = [...CERTIFICATION_CAPSULE_IDS];
     expect(certificationComplete(completed)).toBe(true);
-    const camp = { ...defaultCampaign(), completed, certificationComplete: true, pathId: undefined };
+    const camp = { ...defaultCampaign(), completed, certificationComplete: true };
     expect(needsPathChoice(camp)).toBe(true);
     expect(needsPathChoice({ ...camp, pathId: "riscv" })).toBe(false);
   });

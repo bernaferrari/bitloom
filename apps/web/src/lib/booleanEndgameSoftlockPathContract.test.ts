@@ -34,7 +34,11 @@ describe("boolean depth + empty-endgame softlock handoff", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(29);
     expect(counts.digital_abstraction).toBeGreaterThanOrEqual(27);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(28);
@@ -60,6 +64,10 @@ describe("boolean depth + empty-endgame softlock handoff", () => {
     const labs = prefBlock.slice(lb, rb + 1).match(/sf\.[a-z0-9-]+/g) || [];
     expect(labs.length).toBeGreaterThanOrEqual(14);
     expect(livingLabsForWeakDomains(["boolean_algebra"], 3).length).toBeGreaterThanOrEqual(3);
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const sample = pathQuizItemByBankId("path.consensus_theorem");
     expect(sample).toBeTruthy();

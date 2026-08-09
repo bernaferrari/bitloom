@@ -36,7 +36,6 @@ describe("exam readiness vs freeplay (no softlocks)", () => {
       ...defaultCampaign(),
       completed: [...CERTIFICATION_CAPSULE_IDS],
       certificationComplete: true,
-      pathId: undefined as undefined,
     };
     expect(certificationComplete(camp.completed)).toBe(true);
     expect(needsPathChoice(camp)).toBe(true);

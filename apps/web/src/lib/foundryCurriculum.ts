@@ -612,8 +612,8 @@ export type ChallengeCapsule = {
 };
 
 /** Signal Foundry campaign capsules (Gate 1 vertical slice). */
-export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [];
-SIGNAL_FOUNDRY.push(
+// @ts-expect-error TS2590 — catalog union is too large for the checker
+export const SIGNAL_FOUNDRY: ChallengeCapsule[] = [
 {
     id: "sf.blink",
     title: "First light",

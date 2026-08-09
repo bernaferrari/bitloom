@@ -243,7 +243,7 @@ export function deleteWire(binding: CircuitBinding, id: WireId, origin = "local"
 }
 
 function mapToComponent(m: YMapLike): YComponent {
-  return {
+  const c: YComponent = {
     id: m.get("id") as ComponentId,
     typeId: String(m.get("typeId") ?? ""),
     x: Number(m.get("x") ?? 0),
@@ -252,12 +252,15 @@ function mapToComponent(m: YMapLike): YComponent {
     label: String(m.get("label") ?? ""),
     variant: String(m.get("variant") ?? "default"),
     locked: Boolean(m.get("locked") ?? false),
-    ...(m.get("groupId") ? { groupId: String(m.get("groupId")) } : {}),
-    ...(m.get("refCircuitId") ? { refCircuitId: String(m.get("refCircuitId")) } : {}),
     zIndex: Number(m.get("zIndex") ?? 0),
-    ...(m.get("code") != null ? { code: String(m.get("code")) } : {}),
     layerId: m.get("layerId") != null ? String(m.get("layerId")) : "L0",
   };
+  const groupId = m.get("groupId") ? String(m.get("groupId")) : undefined;
+  if (groupId !== undefined) c.groupId = groupId;
+  const refCircuitId = m.get("refCircuitId") ? String(m.get("refCircuitId")) : undefined;
+  if (refCircuitId !== undefined) c.refCircuitId = refCircuitId;
+  if (m.get("code") != null) c.code = String(m.get("code"));
+  return c;
 }
 
 export function listComponents(binding: CircuitBinding): YComponent[] {
@@ -276,13 +279,14 @@ export function listWires(binding: CircuitBinding): YWire[] {
   const out: YWire[] = [];
   binding.wires.forEach((m) => {
     const points = (m.get("points") as number[] | undefined) ?? [];
-    out.push({
+    const w: YWire = {
       id: m.get("id") as WireId,
       points: [...points],
-      ...(m.get("bitWidth") != null ? { bitWidth: Number(m.get("bitWidth")) } : {}),
-      ...(m.get("label") != null ? { label: String(m.get("label")) } : {}),
       layerId: m.get("layerId") != null ? String(m.get("layerId")) : "L0",
-    });
+    };
+    if (m.get("bitWidth") != null) w.bitWidth = Number(m.get("bitWidth"));
+    if (m.get("label") != null) w.label = String(m.get("label"));
+    out.push(w);
   });
   return out.sort((a, b) => (a.id as string).localeCompare(b.id as string));
 }
@@ -536,14 +540,15 @@ export function ensureDefaultLayers(binding: CircuitBinding, origin = "local"): 
     return raw.map((x) => {
       const o = x as CircuitLayer;
       const idx = Number(String(o.id ?? "L0").replace(/\D/g, "")) || 0;
-      return {
+      const layer: CircuitLayer = {
         id: String(o.id ?? "L0"),
         name: String(o.name ?? o.id ?? "Layer"),
         visible: o.visible !== false,
         locked: !!o.locked,
-        ...(o.color ? { color: String(o.color) } : {}),
         z: o.z != null ? Number(o.z) : idx * LAYER_Z_SPACING,
       };
+      if (o.color) layer.color = String(o.color);
+      return layer;
     });
   }
   const layers = DEFAULT_LAYERS.map((l) => ({ ...l }));
@@ -629,7 +634,7 @@ export function addLayer(
     id: `L${n}`,
     name: name ?? `Floor ${n}`,
     visible: true,
-    color: ["#38bdf8", "#a78bfa", "#fbbf24", "#34d399", "#f472b6"][n % 5]!,
+    color: ["#38bdf8", "#a78bfa", "#fbbf24", "#34d399", "#f472b6"][n % 5] ?? "#38bdf8",
     z: n * LAYER_Z_SPACING,
   };
   setLayers(binding, [...layers, layer], origin);

@@ -56,9 +56,9 @@ export function getDesktopBridge(): DesktopBridge | null {
       URL.revokeObjectURL(url);
     },
     async openFile({ accept } = {}) {
-      let resolve!: (value: { name: string; data: string } | null) => void;
-      const promise = new Promise<{ name: string; data: string } | null>((done) => {
-        resolve = done;
+      let resolve!: (v: { name: string; data: string } | null) => void;
+      const promise = new Promise<{ name: string; data: string } | null>((res) => {
+        resolve = res;
       });
       const input = document.createElement("input");
       input.type = "file";

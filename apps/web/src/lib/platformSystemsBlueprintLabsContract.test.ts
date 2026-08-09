@@ -54,5 +54,8 @@ describe("platform/systems blueprint living labs", () => {
 
     const cat = gate2TransferCatalog("en");
     expect(cat).toMatch(/VGA\/PS\/2|reset\/CDC|sync FIFO\/arbiter|ECC Hamming|hazard\/forward|DMA\/bus|PLL\/ADC|scoreboard\/CSR/i);
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
   });
 });

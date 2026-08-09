@@ -26,8 +26,8 @@ describe("half-add cert spine contract", () => {
   });
 
   it("XOR then AND place sequence and next is full-add", () => {
-    resetPredGate();
     const m = missionById("sf.half-add")!;
+    resetPredGate(!!m.requirePrediction);
     expect(recommendedPlaceType(m, [])).toBe("C-XOR");
     expect(recommendedPlaceType(m, [{ typeId: "C-XOR" }])).toBe("C-AND");
 
@@ -38,7 +38,7 @@ describe("half-add cert spine contract", () => {
       { id: "g", typeId: "C-AND", x: 360, y: 300, label: "" },
       { id: "s", typeId: "C-LED", x: 560, y: 194, label: "Sum" },
       { id: "c", typeId: "C-LED", x: 560, y: 294, label: "Carry" },
-    ] as never[];
+    ];
 
     // Wire arm only after AND exists (not on first XOR alone)
     expect(shouldArmWireAfterPlace(m, "C-XOR", comps.filter((c) => c.typeId !== "C-AND"))).toBe(false);
@@ -53,15 +53,15 @@ describe("half-add cert spine contract", () => {
       { id: "w6", points: [{ x: 408, y: 320 }, { x: 560, y: 308 }] },
     ] as never[];
 
-    const structure = checkMission(m, comps, wires);
+    const structure = checkMission(m, comps as never[], wires);
     expect(structure.ok, structure.message).toBe(true);
     setPredDraft({ Sum: "0", Carry: "0" });
     setPredLocked(false);
     expect(
       canAwardMissionClear({
-        requirePrediction: m.requirePrediction,
-        scaffold: m.scaffold,
-        kind: m.kind,
+        ...(m.requirePrediction !== undefined ? { requirePrediction: m.requirePrediction } : {}),
+        ...(m.scaffold !== undefined ? { scaffold: m.scaffold } : {}),
+        ...(m.kind !== undefined ? { kind: m.kind } : {}),
         structureOk: true,
         predictionLocked: false,
       }),
@@ -69,9 +69,9 @@ describe("half-add cert spine contract", () => {
     setPredLocked(true);
     expect(
       canAwardMissionClear({
-        requirePrediction: m.requirePrediction,
-        scaffold: m.scaffold,
-        kind: m.kind,
+        ...(m.requirePrediction !== undefined ? { requirePrediction: m.requirePrediction } : {}),
+        ...(m.scaffold !== undefined ? { scaffold: m.scaffold } : {}),
+        ...(m.kind !== undefined ? { kind: m.kind } : {}),
         structureOk: true,
         predictionLocked: true,
       }),

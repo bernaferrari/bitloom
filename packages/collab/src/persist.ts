@@ -1,3 +1,4 @@
+/// <reference lib="dom" />
 import * as Y from "yjs";
 
 const DB_NAME = "circuit-studio-yjs";

@@ -38,7 +38,11 @@ describe("security/power/formal path depth + PT stageOpens Lei", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.computer_org).toBeGreaterThanOrEqual(90);
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(48);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(50);
@@ -48,7 +52,7 @@ describe("security/power/formal path depth + PT stageOpens Lei", () => {
     expect(counts.memory_systems).toBeGreaterThanOrEqual(69);
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(82);
     expect(counts.fsm).toBeGreaterThanOrEqual(49);
-    expect(counts.microarchitecture / counts.boolean_algebra).toBeLessThan(2.0);
+    expect((counts.microarchitecture ?? 0) / (counts.boolean_algebra ?? 1)).toBeLessThan(2.0);
 
     const cat = gate2TransferCatalog("en");
     expect(cat).toMatch(/secure boot|PUF|TRNG|SPDM|MTE|PAC|BTI|CET|TEE|SEV|TDX|CHERI|BMC|SVA|LEC|UPF|AON|RAPL|FIVR|Rowhammer|ECN/i);
@@ -57,6 +61,10 @@ describe("security/power/formal path depth + PT stageOpens Lei", () => {
     expect(t("toast.stageOpens", "en")).toMatch(/^Law:/);
     expect(t("toast.stageOpens", "pt-BR")).toMatch(/^Lei:/);
     expect(t("toast.stageOpens", "en")).toMatch(/opens \{list\}/i);
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const sample = pathQuizItemByBankId("path.upf_isolation_retention");
     expect(sample).toBeTruthy();

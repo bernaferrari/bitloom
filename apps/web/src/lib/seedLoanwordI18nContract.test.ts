@@ -25,6 +25,7 @@ describe("seed loanword pt-BR framing", () => {
     // PT values (right-hand side) should not keep bare seed
     for (const m of toast.matchAll(/: "([^"]*)"/g)) {
       const v = m[1];
+      if (!v) continue;
       if (/\bseed\b/i.test(v)) {
         throw new Error(`coachToast PT value still has seed: ${v}`);
       }

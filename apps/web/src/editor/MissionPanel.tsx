@@ -29,11 +29,7 @@ import {
   unlockedCapsuleIds,
 } from "../lib/campaignPaths";
 import { currentStage, labBeatForCapsule } from "../lib/curriculumStages";
-import {
-  defaultUnlockedCapsuleIds,
-  distinctMasteryProgress,
-  nextDistinctLab,
-} from "../lib/distinctLabs";
+import { defaultUnlockedCapsuleIds, distinctMasteryProgress, nextDistinctLab } from "../lib/distinctLabs";
 import { missionTrackI18nKey, missionTrackOf } from "../lib/missionTrack";
 import {
   getPredictionLocked,
@@ -91,14 +87,15 @@ export function MissionPanel(props: {
     }
     return props.mission;
   };
-  const copy = createMemo(() =>
-    missionCopy(liveMission().id, localeId(), {
-      title: liveMission().title,
-      desire: liveMission().desire,
-      goal: liveMission().goal,
-      blurb: liveMission().blurb,
-    }),
-  );
+  const copy = createMemo(() => {
+    const m = liveMission();
+    return missionCopy(m.id, localeId(), {
+      title: m.title,
+      ...(m.desire ? { desire: m.desire } : {}),
+      goal: m.goal,
+      blurb: m.blurb,
+    });
+  });
   const completed = () =>
     new Set(
       getStudioSession().completedIds.length
@@ -282,7 +279,7 @@ export function MissionPanel(props: {
                 type="search"
                 class="cs-input w-full text-[12px]"
                 data-lab-search
-                placeholder={t("mission.searchLabsPlaceholder", localeId())}
+                placeholder={t("mission.searchLabsPh", localeId())}
                 value={labSearch()}
                 onInput={(e) => setLabSearch(e.currentTarget.value)}
               />

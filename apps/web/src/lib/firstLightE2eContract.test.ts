@@ -11,7 +11,7 @@ import { setPredLocked, setPredDraft, resetPredGate, getPredictionLocked } from 
 
 describe("first-light e2e contract", () => {
   it("place → wire arm → predict → structure clear", () => {
-    resetPredGate();
+    resetPredGate(true);
     const m = missionById("sf.blink")!;
     const io = [
       { typeId: "C-INPUT" },
@@ -49,26 +49,21 @@ describe("first-light e2e contract", () => {
     setPredLocked(false);
     const structure = checkMission(m, afterNot, wires);
     expect(structure.ok).toBe(true);
-    expect(
-      canAwardMissionClear({
-        requirePrediction: m.requirePrediction,
-        scaffold: m.scaffold,
-        kind: m.kind,
-        structureOk: structure.ok,
-        predictionLocked: getPredictionLocked(),
-      }),
-    ).toBe(false);
+    const awardOpts: {
+      predictionLocked: boolean;
+      structureOk: boolean;
+      requirePrediction?: boolean;
+      scaffold?: string;
+      kind?: string;
+    } = { structureOk: structure.ok, predictionLocked: getPredictionLocked() };
+    if (m.requirePrediction !== undefined) awardOpts.requirePrediction = m.requirePrediction;
+    if (m.scaffold !== undefined) awardOpts.scaffold = m.scaffold;
+    if (m.kind !== undefined) awardOpts.kind = m.kind;
+    expect(canAwardMissionClear(awardOpts)).toBe(false);
 
     setPredLocked(true);
     expect(getPredictionLocked()).toBe(true);
-    expect(
-      canAwardMissionClear({
-        requirePrediction: m.requirePrediction,
-        scaffold: m.scaffold,
-        kind: m.kind,
-        structureOk: structure.ok,
-        predictionLocked: true,
-      }),
-    ).toBe(true);
+    awardOpts.predictionLocked = true;
+    expect(canAwardMissionClear(awardOpts)).toBe(true);
   });
 });

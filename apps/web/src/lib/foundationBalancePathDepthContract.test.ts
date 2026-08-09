@@ -36,7 +36,11 @@ describe("foundation-balance path depth (AMAT/locality/boolean duals)", () => {
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
+    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(11);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(10);
     expect(counts.digital_abstraction).toBeGreaterThanOrEqual(10);
@@ -53,6 +57,10 @@ describe("foundation-balance path depth (AMAT/locality/boolean duals)", () => {
       expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
       expect(gate2TransferCatalog("en"), id).toMatch(/AMAT|spatial|write-through|compulsory|maxterm|two-level/i);
     }
+
+    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
+    expect(store.length).toBeGreaterThan(500);
+    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const stages = readFileSync(join(__dirname, "curriculumStages.ts"), "utf8");
     for (const sid of ["boolean", "width", "structure", "rv32i_build"] as const) {

@@ -14,8 +14,16 @@ function collectCoachStrings(): { blurbs: string[]; titles: string[] } {
   for (const name of readdirSync(here)) {
     if (!name.endsWith("Coach.ts")) continue;
     const src = readFileSync(join(here, name), "utf8");
-    for (const m of src.matchAll(/\bblurb:\s*"((?:\\.|[^"\\])*)"/g)) blurbs.push(m[1]);
-    for (const m of src.matchAll(/\btitle:\s*"((?:\\.|[^"\\])*)"/g)) titles.push(m[1]);
+    for (const m of src.matchAll(/\bblurb:\s*"((?:\\.|[^"\\])*)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      blurbs.push(d);
+    }
+    for (const m of src.matchAll(/\btitle:\s*"((?:\\.|[^"\\])*)"/g)) {
+      const d = m[1];
+      if (!d) continue;
+      titles.push(d);
+    }
   }
   return { blurbs: [...new Set(blurbs)], titles: [...new Set(titles)] };
 }
