@@ -21,6 +21,7 @@ import { ComponentCodePanel } from "./ComponentCodePanel";
 import { InspectorPropertiesPanel } from "./InspectorPropertiesPanel";
 import { ArchitecturePanel, ResearchPanel } from "./ProductLabsPanels";
 import { MobileCodeSheet } from "./MobileCodeSheet";
+import { FirstSessionGuidance, FreePlayRail } from "./MissionPreludePanels";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
 import { centerCameraOnBounds, fitCameraToBounds } from "./workspace/camera";
@@ -15002,285 +15003,60 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             <Show
               when={activeMission()}
               fallback={
-                <div class="flex h-full min-h-0 flex-col" data-free-play-rail="1">
-                  <div class="mb-1 text-[10px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
-                    {t("rail.freePlay", localeId())}
-                  </div>
-                  <div class="text-[15px] font-650 tracking-tight" data-free-play-title>
-                    {teachingSpineComplete(completedMissions()) ||
-                    highestClearedStageIndex(completedMissions()) >= 6
-                      ? coachToastCopy("Spine cleared — sandbox open", localeId())
-                      : coachToastCopy("Blank board", localeId())}
-                  </div>
-                  <p class="mt-2 text-[12px] leading-relaxed text-muted-foreground" data-free-play-blurb>
-                    {teachingSpineComplete(completedMissions()) ||
-                    highestClearedStageIndex(completedMissions()) >= 6
-                      ? coachToastCopy("Build machines freely, open electives, or re-run any lab. Mission rail is optional now.", localeId())
-                      : coachToastCopy("Build anything. When you want the MIT-style loop, start Gate-1 with First light.", localeId())}
-                  </p>
-                  <div
-                    class="mt-2 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1.5 text-[10px] leading-snug"
-                    data-free-play-tip
-                  >
-                    <div class="font-650 opacity-90" data-free-play-tip-goal>
-                      {t("rail.freePlayTip", localeId())}</div>
-                    <div class="opacity-85" data-free-play-tip-blurb>
-                      {t("freePlay.tipBlurb", localeId())}
-                    </div>
-                    <Show
-                      when={
-                        teachingSpineComplete(completedMissions()) ||
-                        highestClearedStageIndex(completedMissions()) >= 6
-                      }
-                    >
-                      <div class="mt-1 font-650 opacity-90" data-free-play-gate2-tip>
-                        {t("rail.gate2Tip", localeId())}
-                      </div>
-                      <div class="opacity-85" data-free-play-gate2-blurb>
-                        {t("rail.freePlayGate2", localeId())}
-                      </div>
-                      <div class="mt-0.5 opacity-85" data-free-play-gate2-elective>
-                        {t("living.gate2Elective", localeId())}
-                      </div>
-                    </Show>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs mt-1 w-full"
-                      data-free-play-tip-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="emptyEndgame"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("freePlay.tipSupport", localeId())}
-                    </button>
-                  </div>
-                  <Show
-                    when={
-                      teachingSpineComplete(completedMissions()) ||
-                      highestClearedStageIndex(completedMissions()) >= 6
-                    }
-                    fallback={
-                      <>
-                        <button
-                          type="button"
-                          class="cs-btn mt-4 w-full"
-                          data-free-play-start-cert
-                          onClick={() => {
-                            const m = MISSIONS.find((x) => x.id === "sf.blink");
-                            if (m) openMissionById(m.id, { forceSeed: true });
-                          }}
-                        >
-                          {t("rail.startFirstLight", localeId())}
-                        </button>
-                        <Show when={completedMissions().includes("sf.blink")}>
-                          <button
-                            type="button"
-                            class="cs-btn cs-btn--sm mt-2 w-full"
-                            data-free-play-browse
-                            onClick={() => {
-                              const m = MISSIONS.find((x) => x.id === "sf.and") || MISSIONS[0];
-                              if (m) openMissionById(m.id, { forceSeed: true });
-                            }}
-                          >
-                            {t("rail.continueBothAgree", localeId())}
-                          </button>
-                        </Show>
-                        <Show when={!completedMissions().includes("sf.blink")}>
-                          <p
-                            class="mt-3 text-[11px] leading-snug text-muted-foreground"
-                            data-free-play-hint
-                          >
-                            {t("studio.sandboxFirstLightHint", localeId())}
-                            before free-building machines.
-                          </p>
-                        </Show>
-                      </>
-                    }
-                  >
-                    <div
-                      class="mt-3 rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-2.5"
-                      data-free-play-sandbox
-                    >
-                      <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-emerald-200/90">
-                        {t("rail.spineComplete", localeId())}
-                      </div>
-                      <p class="mt-1 text-[11px] leading-snug text-muted-foreground">
-                        {t("share.sandboxMode", localeId())}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      class="cs-btn mt-3 w-full"
-                      data-free-play-elective
-                      onClick={() => {
-                        const m =
-                          MISSIONS.find((x) => x.id === "sf.ring3") ||
-                          MISSIONS.find((x) => x.id === "sf.meta-sync") ||
-                          MISSIONS.find((x) => !completedMissions().includes(x.id));
-                        if (m) openMissionById(m.id, { forceSeed: true });
-                      }}
-                    >
-                      {t("rail.openElectiveRing", localeId())}
-                    </button>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm mt-2 w-full"
-                      data-free-play-arch
-                      onClick={() => {
-                        setInspectorTab("arch");
-                        setRightPanelOpen(true);
-                        setStatus(t("arch.status", localeId()));
-                      }}
-                    >
-                      {t("arch.title", localeId())}
-                    </button>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm mt-2 w-full"
-                      data-free-play-tree
-                      onClick={() => {
-                        setInspectorTab("research");
-                        setRightPanelOpen(true);
-                        setStatus(t("research.status", localeId()));
-                      }}
-                    >
-                      {t("research.title", localeId())}
-                    </button>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm mt-2 w-full"
-                      data-free-play-replay
-                      onClick={() => {
-                        const m = MISSIONS.find((x) => x.id === "sf.blink");
-                        if (m) openMissionById(m.id, { forceSeed: true });
-                      }}
-                    >
-                      {t("rail.replayFirstLight", localeId())}
-                    </button>
-                    <p class="mt-3 text-[11px] leading-snug text-muted-foreground" data-free-play-hint>
-                      {t("studio.freePlayHint", localeId())}
-                    </p>
-                  </Show>
-                </div>
+                <FreePlayRail
+                  locale={localeId()}
+                  spineComplete={teachingSpineComplete(completedMissions()) || highestClearedStageIndex(completedMissions()) >= 6}
+                  firstLightComplete={completedMissions().includes("sf.blink")}
+                  onOpenSupport={() => {
+                    setSettingsSupportOpen(true);
+                    setSettingsOpen(true);
+                    setStatus(t("status.openSupportFaq", localeId()));
+                    queueMicrotask(() => {
+                      document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                      document.querySelector<HTMLElement>('[data-support-faq="emptyEndgame"]')?.scrollIntoView({ block: "nearest" });
+                    });
+                  }}
+                  onStartFirstLight={() => openMissionById("sf.blink", { forceSeed: true })}
+                  onContinueBasics={() => openMissionById(MISSIONS.find((mission) => mission.id === "sf.and")?.id ?? MISSIONS[0]!.id, { forceSeed: true })}
+                  onOpenElective={() => {
+                    const mission = MISSIONS.find((entry) => entry.id === "sf.ring3") ?? MISSIONS.find((entry) => entry.id === "sf.meta-sync") ?? MISSIONS.find((entry) => !completedMissions().includes(entry.id));
+                    if (mission) openMissionById(mission.id, { forceSeed: true });
+                  }}
+                  onOpenArchitecture={() => {
+                    setInspectorTab("arch");
+                    setRightPanelOpen(true);
+                    setStatus(t("arch.status", localeId()));
+                  }}
+                  onOpenResearch={() => {
+                    setInspectorTab("research");
+                    setRightPanelOpen(true);
+                    setStatus(t("research.status", localeId()));
+                  }}
+                  onReplayFirstLight={() => openMissionById("sf.blink", { forceSeed: true })}
+                />
               }
             >
               
-              <Show
-                when={
-                  tourStep() >= 0 &&
-                  tourStep() < 4 &&
-                  !onboardComplete(onboard()) &&
-                  !hasPrimaryAssembleCoach(activeMission()?.id)
-                }
-              >
-                <div class="mb-2 rounded-lg border border-sky-500/35 bg-sky-500/10 px-2.5 py-2" data-guided-tour>
-                  <div class="flex items-start justify-between gap-2">
-                    <div>
-                      <div class="text-[10px] font-700 uppercase tracking-wide text-sky-200">{t("rail.firstSession", localeId())}</div>
-                      <p class="mt-0.5 text-[12px] text-sky-50/95">
-                        {tourStep() === 0 && coachToastCopy("Mission rail holds your brief — predict Y before you test.", localeId())}
-                        {tourStep() === 1 && coachToastCopy("Place parts or use the seed skeleton on the Living Device board.", localeId())}
-                        {tourStep() === 2 && coachToastCopy("Hit Test structure — green rows mean the bridge holds.", localeId())}
-                        {tourStep() === 3 && coachToastCopy("Clear a Living Device beat, then Advance to the next capsule.", localeId())}
-                      </p>
-                    </div>
-                    <div class="flex shrink-0 flex-col gap-1">
-                      <button
-                        type="button"
-                        class="cs-btn cs-btn--sm"
-                        onClick={() => {
-                          const n = Math.min(4, tourStep() + 1);
-                          setTourStep(n);
-                          try { localStorage.setItem("circuit-studio.tour.v1", String(n)); } catch { /* */ }
-                        }}
-                      >
-                        {tourStep() >= 3 ? t("tour.done", localeId()) : t("tour.next", localeId())}
-                      </button>
-                      <button
-                        type="button"
-                        class="text-[10px] text-muted-foreground underline"
-                        onClick={() => {
-                          setTourStep(4);
-                          try { localStorage.setItem("circuit-studio.tour.v1", "4"); } catch { /* */ }
-                        }}
-                      >
-                        {t("tour.skip", localeId())}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </Show>
-
-              <Show when={!onboardComplete(onboard()) && !hasPrimaryAssembleCoach(activeMission()?.id)}>
-                <div class="mb-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-2" data-onboard-checklist>
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="text-[10px] font-700 uppercase tracking-wide text-emerald-200/90">{t("coach.firstHour", localeId())}</div>
-                    <button type="button" class="text-[10px] text-muted-foreground underline" onClick={() => setOnboard(dismissOnboard())}>{t("onboard.hide", localeId())}</button>
-                  </div>
-                  <ul class="mt-1.5 space-y-1">
-                    <For each={ONBOARD_STEPS}>
-                      {(st) => (
-                        <li class="flex items-start gap-1.5 text-[11px]" classList={{ "opacity-45": onboard().done.includes(st.id) }}>
-                          <span class="mt-0.5 w-3 shrink-0 text-center text-[10px]">{onboard().done.includes(st.id) ? "✓" : "·"}</span>
-                          <span>
-                            <span class="font-600">{onboardStepCopy(st.id, localeId(), st).title}</span>
-                            <span class="block text-[10px] text-muted-foreground">{onboardStepCopy(st.id, localeId(), st).blurb}</span>
-                          </span>
-                        </li>
-                      )}
-                    </For>
-                  </ul>
-                  <div
-                    class="mt-2 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-1 text-[10px] leading-snug"
-                    data-onboard-tip
-                  >
-                    <div class="font-650 opacity-90" data-onboard-tip-goal>
-                      {t("home.welcomeTipGoal", localeId())}
-                    </div>
-                    <div class="opacity-85" data-onboard-tip-blurb>
-                      {t("home.welcomeTipBlurb", localeId())}
-                    </div>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs mt-1 w-full"
-                      data-onboard-tip-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="softlock"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("onboard.tipSupport", localeId())}
-                    </button>
-                  </div>
-                </div>
-              </Show>
+              <FirstSessionGuidance
+                locale={localeId()}
+                visible={!onboardComplete(onboard()) && !hasPrimaryAssembleCoach(activeMission()?.id)}
+                tourStep={tourStep()}
+                onboard={onboard()}
+                onTourStepChange={(step) => {
+                  setTourStep(step);
+                  try { localStorage.setItem("circuit-studio.tour.v1", String(step)); } catch { /* */ }
+                }}
+                onDismissOnboarding={() => setOnboard(dismissOnboard())}
+                onOpenSupport={() => {
+                  setSettingsSupportOpen(true);
+                  setSettingsOpen(true);
+                  setStatus(t("status.openSupportFaq", localeId()));
+                  queueMicrotask(() => {
+                    document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                    document.querySelector<HTMLElement>('[data-support-faq="softlock"]')?.scrollIntoView({ block: "nearest" });
+                  });
+                }}
+              />
               <div class="mb-2 rounded-lg border border-primary/25 bg-primary/5 px-2.5 py-2" data-stage-spine>
                 <div class="flex items-center justify-between gap-2">
                   <div class="text-[10px] font-700 uppercase tracking-wide text-primary">
