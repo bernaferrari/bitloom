@@ -628,6 +628,11 @@ export function CircuitStudio(props: CircuitStudioProps) {
   let unbindPersist: (() => void) | undefined;
   let unbindBroadcast: (() => void) | undefined;
   let clockTimer: ReturnType<typeof setInterval> | undefined;
+  let placeGestureReadyTimer: ReturnType<typeof setTimeout> | undefined;
+  let documentRevisionValue = 0;
+  const [placeGestureReady, setPlaceGestureReady] = createSignal(true);
+  const [documentRevision, setDocumentRevision] = createSignal(0);
+  const [persistedRevision, setPersistedRevision] = createSignal(0);
 
   function dispatchDocumentCommand(command: PlaceComponentCommand): ComponentId | null;
   function dispatchDocumentCommand(command: AddWireCommand): WireId | null;
@@ -3994,10 +3999,17 @@ function toggleClock() {
       refresh();
     })();
 
-    unbindPersist = bindIdbPersistence(room, binding.doc);
+    const onDocumentUpdate = () => {
+      documentRevisionValue += 1;
+      setDocumentRevision(documentRevisionValue);
+      refresh();
+    };
+    binding.doc.on("update", onDocumentUpdate);
+    unbindPersist = bindIdbPersistence(room, binding.doc, () => {
+      setPersistedRevision(documentRevisionValue);
+    });
     unbindBroadcast = bindBroadcastSync(room, binding.doc, awareness);
     awareness.on("change", () => setPeers(listRemoteCursors(awareness!).map((p) => ({ ...p, tool: null, selection: [] }))));
-    binding.doc.on("update", () => refresh());
 
     renderer = new CanvasRenderer(canvasEl, createCamera({ x: -20, y: -10, zoom: 0.95 }), {
       components: [],
@@ -4101,6 +4113,8 @@ function toggleClock() {
       window.removeEventListener("cs:open-share", onShare);
       window.removeEventListener("cs:open-support", onOpenSupport);
       ro.disconnect();
+      binding?.doc.off("update", onDocumentUpdate);
+      if (placeGestureReadyTimer) clearTimeout(placeGestureReadyTimer);
       renderer?.stop();
       unbindPersist?.();
       unbindBroadcast?.();
@@ -4989,6 +5003,9 @@ function replaceSelectionType() {
       }
       lastPlaceGestureAt = now;
       placeLockUntilUp = true;
+      setPlaceGestureReady(false);
+      if (placeGestureReadyTimer) clearTimeout(placeGestureReadyTimer);
+      placeGestureReadyTimer = setTimeout(() => setPlaceGestureReady(true), 110);
       const id = dispatchDocumentCommand({
         type: "component.place",
         typeId: placeType(),
@@ -8699,6 +8716,10 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       data-wire-count={String(binding ? listWires(binding).length : 0)}
       data-selection-count={String(selectedIds().length)}
       data-sim-running={simRunning() ? "1" : "0"}
+      data-place-ready={placeGestureReady() ? "true" : "false"}
+      data-document-revision={String(documentRevision())}
+      data-persisted-revision={String(persistedRevision())}
+      data-document-persisted={persistedRevision() >= documentRevision() ? "true" : "false"}
       onKeyDown={onKeyDown}
       onKeyUp={onKeyUp}
       onPointerDown={(e) => {

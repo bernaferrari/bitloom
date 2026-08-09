@@ -58,12 +58,12 @@ export async function saveDocToIdb(docName: string, doc: Y.Doc): Promise<void> {
   }
 }
 
-export function bindIdbPersistence(docName: string, doc: Y.Doc): () => void {
+export function bindIdbPersistence(docName: string, doc: Y.Doc, onPersisted?: () => void): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const schedule = () => {
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
-      void saveDocToIdb(docName, doc);
+      void saveDocToIdb(docName, doc).then(() => onPersisted?.());
     }, 250);
   };
   doc.on("update", schedule);

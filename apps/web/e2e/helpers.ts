@@ -28,5 +28,10 @@ export async function placePart(page: Page, canvas: Locator, typeId: string, x: 
   await page.locator(`[data-place-id="${typeId}"]`).click();
   await canvas.click({ position: { x, y } });
   await expect(studio).toHaveAttribute("data-component-count", String(before + 1));
-  await page.waitForTimeout(300);
+  await expect(studio).toHaveAttribute("data-place-ready", "true");
+}
+
+export async function primaryShortcut(page: Page, key: string) {
+  const modifier = await page.evaluate(() => (/Mac|iPhone|iPad/.test(navigator.platform) ? "Meta" : "Control"));
+  await page.keyboard.press(`${modifier}+${key}`);
 }
