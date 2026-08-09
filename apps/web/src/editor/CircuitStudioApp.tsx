@@ -19,6 +19,7 @@ import { LayersPanel } from "./LayersPanel";
 import { WhyPanel } from "./WhyPanel";
 import { ComponentCodePanel } from "./ComponentCodePanel";
 import { InspectorPropertiesPanel } from "./InspectorPropertiesPanel";
+import { ArchitecturePanel, ResearchPanel } from "./ProductLabsPanels";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
 import { centerCameraOnBounds, fitCameraToBounds } from "./workspace/camera";
@@ -16558,303 +16559,69 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
         </Show>
 
         
-            <Show when={inspectorTab() === "research"}>
-              <div class="cs-scroll min-h-0 flex-1 overflow-auto p-3" data-research-panel>
-                <div class="cs-insp-empty-title mb-1">{t("research.title", localeId())}</div>
-                <p class="mb-3 text-[11px] leading-relaxed text-muted-foreground" data-research-help>
-                  {t("research.help", localeId())}
-                </p>
-                <p class="mb-2 text-[10px] leading-snug text-muted-foreground" data-research-tip>
-                  {t("research.tip", localeId())}
-                </p>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--xs mb-2 w-full"
-                  data-research-support-faq
-                  onClick={() => {
-                    setSettingsSupportOpen(true);
-                    setSettingsOpen(true);
-                    setStatus(t("status.openSupportFaq", localeId()));
-                    queueMicrotask(() => {
-                      try {
-                        document
-                          .querySelector<HTMLElement>("[data-settings-support]")
-                          ?.scrollIntoView({ block: "nearest" });
-                        document
-                          .querySelector<HTMLElement>('[data-support-faq="progress"]')
-                          ?.scrollIntoView({ block: "nearest" });
-                      } catch {
-                        /* */
-                      }
-                    });
-                  }}
-                >
-                  {t("research.supportFaq", localeId())}
-                </button>
-                <div class="flex flex-col gap-2">
-                  <div class="cs-fig-section-title">{t("research.crystallized", localeId())}</div>
-                <p class="mb-2 text-[11px] text-muted-foreground">{t("research.foldHint", localeId())}</p>
-                <div class="mb-3 flex flex-col gap-1.5">
-                  <For each={UNLOCKS}>
-                    {(u) => (
-                      <div class="cs-unlock-row" data-unlock={u.id} data-on={isUnlocked(u.id, unlockProg()) ? "1" : "0"}>
-                        <div>
-                          <div class="text-[12px] font-semibold">{unlockCopy(u.id, localeId(), u).title}</div>
-                          <div class="text-[11px] text-muted-foreground">{unlockCopy(u.id, localeId(), u).blurb}</div>
-                        </div>
-                        <Show when={!isUnlocked(u.id, unlockProg())} fallback={<span class="text-[10px] font-bold text-emerald-600">{t("research.earned", localeId())}</span>}>
-                          <Button size="xs" variant="soft" data-crystallize={u.id} onClick={() => crystallizeUnlock(u.id)}>{t("rail.crystallize", localeId())}</Button>
-                        </Show>
-                      </div>
-                    )}
-                  </For>
-                </div>
-                <div class="cs-fig-section-title">{t("rail.curriculumSpinePlain", localeId())}</div>
-                <For each={RESEARCH_NODES}>
-                    {(node) => {
-                      const done = () => isNodeResearched(node, researchProg());
-                      const locked = () =>
-                        !done() &&
-                        node.requires.some(
-                          (r) => !isNodeResearched(RESEARCH_NODES.find((n) => n.id === r) ?? node, researchProg()),
-                        );
-                      return (
-                        <div
-                          class="cs-research-node"
-                          data-research-node={node.id}
-                          data-done={done() ? "1" : "0"}
-                          data-locked={locked() ? "1" : "0"}
-                        >
-                          <div class="flex items-start justify-between gap-2">
-                            <div>
-                              <div class="text-[12px] font-semibold tracking-tight">{researchNodeCopy(node.id, localeId(), node).title}</div>
-                              <div class="mt-0.5 text-[11px] leading-snug text-muted-foreground">{researchNodeCopy(node.id, localeId(), node).blurb}</div>
-                              <div class="mt-1 text-[10px] uppercase tracking-wide text-muted-foreground">{researchTrackCopy(node.track, localeId())} · ⭐{node.cost}</div>
-                              <Show when={locked() && !done()}>
-                                <div
-                                  class="mt-1 rounded border border-amber-500/25 bg-amber-500/10 px-1.5 py-1 text-[9px] leading-snug"
-                                  data-research-lock-tip
-                                  data-research-lock-tip-node={node.id}
-                                >
-                                  <div class="font-650 opacity-90" data-research-lock-tip-goal>
-                                    {t("research.lockTipGoal", localeId())}
-                                  </div>
-                                  <div class="opacity-85" data-research-lock-tip-blurb>
-                                    {(node.requires || []).length ? (node.requires || []).join(" · ") + " · " : ""}{t("research.lockTipBlurb", localeId())}
-                                  </div>
-                                  <button
-                                    type="button"
-                                    class="cs-btn cs-btn--xs mt-1 w-full"
-                                    data-research-lock-support-faq
-                                    onClick={() => {
-                                      setSettingsSupportOpen(true);
-                                      setSettingsOpen(true);
-                                      setStatus(t("status.openSupportFaq", localeId()));
-                                      queueMicrotask(() => {
-                                        try {
-                                          document
-                                            .querySelector<HTMLElement>("[data-settings-support]")
-                                            ?.scrollIntoView({ block: "nearest" });
-                                          document
-                                            .querySelector<HTMLElement>('[data-support-faq="progress"]')
-                                            ?.scrollIntoView({ block: "nearest" });
-                                        } catch {
-                                          /* */
-                                        }
-                                      });
-                                    }}
-                                  >
-                                    {t("research.lockSupport", localeId())}
-                                  </button>
-                                </div>
-                              </Show>
-                            </div>
-                            <Show
-                              when={!done()}
-                              fallback={<span class="text-[10px] font-bold text-emerald-600">{t("research.on", localeId())}</span>}
-                            >
-                              <Button
-                                size="xs"
-                                variant="soft"
-                                data-research-do={node.id}
-                                disabled={locked()}
-                                title={
-                                  locked()
-                                    ? t("research.requiresTitle", localeId()).replace(
-                                        "{list}",
-                                        (node.requires || []).join(", ") || t("research.earlier", localeId()),
-                                      )
-                                    : undefined
-                                }
-                                onClick={() => doResearch(node.id)}
-                              >{t("research.do", localeId())}</Button>
-                            </Show>
-                          </div>
-                        </div>
-                      );
-                    }}
-                  </For>
-                </div>
-              </div>
-            </Show>
-
-            <Show when={inspectorTab() === "arch"}>
-              <div class="cs-scroll min-h-0 flex-1 overflow-auto p-3" data-arch-panel>
-                <div class="cs-insp-empty-title mb-1">{t("arch.title", localeId())}</div>
-                <p class="mb-3 text-[11px] leading-relaxed text-muted-foreground" data-arch-help>
-                  {t("arch.help", localeId())}
-                </p>
-                <div
-                  class="mb-3 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1.5 text-[10px] leading-snug"
-                  data-arch-tip
-                >
-                  <div class="font-650 opacity-90" data-arch-tip-goal>
-                    {t("arch.tipGoal", localeId())}
-                  </div>
-                  <div class="opacity-85" data-arch-tip-blurb>
-                    {t("arch.tipBlurb", localeId())}
-                  </div>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--xs mt-1.5 w-full"
-                    data-arch-support-faq
-                    onClick={() => {
-                      setSettingsSupportOpen(true);
-                      setSettingsOpen(true);
-                      setStatus(t("status.openSupportFaq", localeId()));
-                      queueMicrotask(() => {
-                        try {
-                          document
-                            .querySelector<HTMLElement>("[data-settings-support]")
-                            ?.scrollIntoView({ block: "nearest" });
-                          document
-                            .querySelector<HTMLElement>('[data-support-faq="pathChoice"]')
-                            ?.scrollIntoView({ block: "nearest" });
-                        } catch {
-                          /* */
-                        }
-                      });
-                    }}
-                  >
-                    {t("arch.supportFaq", localeId())}
-                  </button>
-                </div>
-                <div class="cs-fig-section-title">{t("arch.isaFamily", localeId())}</div>
-                <div class="mb-3 flex flex-wrap gap-1.5" data-arch-isa>
-                  <For each={["riscv","arm","x86","lc3","beta"] as const}>
-                    {(id) => (
-                      <button
-                        type="button"
-                        class="cs-lens-btn"
-                        data-arch-isa-id={id}
-                        aria-pressed={isaFamily() === id}
-                        onClick={() => {
-                          setIsaFamily(id);
-                          saveIsaFamily(id);
-                          setStatus(
-                            t("status.isa", localeId()).replace(
-                              "{id}",
-                              (() => {
-                                const fam = ISA_FAMILIES.find((i) => i.id === id);
-                                return fam
-                                  ? isaFamilyCopy(fam.id, localeId(), fam).title
-                                  : id;
-                              })(),
-                            ),
-                          );
-                        }}
-                      >
-                        {(() => {
-                          const fam = ISA_FAMILIES.find((i) => i.id === id);
-                          return fam
-                            ? isaFamilyCopy(fam.id, localeId(), fam).short || isaFamilyCopy(fam.id, localeId(), fam).title
-                            : id;
-                        })()}
-                      </button>
-                    )}
-                  </For>
-                </div>
-                <p class="mb-3 text-[11px] text-muted-foreground" data-arch-isa-blurb>
-                  {(() => {
-                    const fam = ISA_FAMILIES.find((i) => i.id === isaFamily());
-                    return fam ? isaFamilyCopy(fam.id, localeId(), fam).blurb : "";
-                  })()}
-                </p>
-
-                <div class="cs-fig-section-title">{t("rail.stateMachines", localeId())}</div>
-                <p class="mb-2 text-[11px] text-muted-foreground">
-                  {t("studio.fsmPhotoBlurb", localeId())}
-                </p>
-                <div class="mb-3 flex flex-col gap-1.5">
-                  <Button size="sm" variant="soft" data-arch-fsm-traffic onClick={() => placeFsmExample("traffic")}>
-                    {t("rail.placeTrafficFsm", localeId())}
-                  </Button>
-                  <Button size="sm" variant="ghost" data-arch-fsm-counter onClick={() => placeFsmExample("counter")}>
-                    {t("rail.placeCounterFsm", localeId())}
-                  </Button>
-                  <Button size="sm" variant="ghost" data-arch-fsm-bluespec onClick={() => exportFsmBluespec("traffic")}>
-                    {t("status.copyBluespecFsm", localeId())}
-                  </Button>
-                </div>
-
-                <div class="mb-3 rounded-xl border border-violet-500/25 bg-violet-500/5 p-2.5" data-arch-core-lab>
-                  <CoreLabPanel
-                    mode={isaFamily() === "riscv" ? "single" : "single"}
-                    onCpi={(cpi, ipc, stalls) => setCoreCpiLive({ cpi, ipc, stalls })}
-                    onPass={(pid) => {
-                      markCoreLabPass(pid);
-                      grantAchievement("core_runner");
-                      setStatus(t("status.coreLabPassPid", localeId()).replace("{pid}", pid));
-                      if (activeMission()?.id === "sf.rv32i-sum") {
-                        queueMicrotask(() => runMissionCheck());
-                      }
-                    }}
-                  />
-                </div>
-
-                <div class="cs-fig-section-title">{t("rail.cpuFactories", localeId())}</div>
-                <div class="mb-3 flex flex-col gap-1.5">
-                  <For each={CPU_FACTORIES.filter((f) => f.isaFamily === isaFamily())}>
-                    {(f) => (
-                      <button
-                        type="button"
-                        class="cs-factory-card"
-                        data-arch-factory={f.id}
-                        onClick={() => placeCpuFactory(f.id)}
-                      >
-                        <div class="text-[12px] font-semibold">{cpuFactoryCopy(f.id, localeId(), f).title}</div>
-                        <div class="text-[11px] text-muted-foreground">{cpuFactoryCopy(f.id, localeId(), f).blurb}</div>
-                      </button>
-                    )}
-                  </For>
-                </div>
-
-                <div class="cs-fig-section-title">{t("rail.hdlExport", localeId())}</div>
-                <div class="flex flex-col gap-1.5">
-                  <Button size="sm" variant="ghost" onClick={() => exportNetlistBluespec()}>
-                    {t("status.copyBluespecNetlist", localeId())}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => {
-                      try {
-                        const nl = buildNetlist();
-                        if (!nl) { setStatus(t("status.noNetlist", localeId())); return; }
-                        const src = netlistToVerilog(props.circuitName || "circuit", nl);
-                        void navigator.clipboard?.writeText(src);
-                        setStatus(t("status.verilogStructural", localeId()));
-                      } catch (e) {
-                        setStatus(t("status.verilogFailed", localeId()));
-                      }
-                    }}
-                  >
-                    {t("status.copyVerilogStructural", localeId())}
-                  </Button>
-                </div>
-              </div>
-            </Show>
-
+        <Show when={inspectorTab() === "research"}>
+          <ResearchPanel
+            locale={localeId()}
+            unlocks={unlockProg()}
+            research={researchProg()}
+            onOpenSupport={() => {
+              setSettingsSupportOpen(true);
+              setSettingsOpen(true);
+              setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>('[data-support-faq="progress"]')?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+            onCrystallize={crystallizeUnlock}
+            onResearch={doResearch}
+          />
+        </Show>
+        <Show when={inspectorTab() === "arch"}>
+          <ArchitecturePanel
+            locale={localeId()}
+            isaFamily={isaFamily()}
+            onOpenSupport={() => {
+              setSettingsSupportOpen(true);
+              setSettingsOpen(true);
+              setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>('[data-support-faq="pathChoice"]')?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+            onIsaFamilyChange={(familyId) => {
+              setIsaFamily(familyId);
+              saveIsaFamily(familyId);
+              const family = ISA_FAMILIES.find((entry) => entry.id === familyId);
+              setStatus(t("status.isa", localeId()).replace("{id}", family ? isaFamilyCopy(family.id, localeId(), family).title : familyId));
+            }}
+            onPlaceFsm={placeFsmExample}
+            onExportFsmBluespec={() => exportFsmBluespec("traffic")}
+            onCoreMetrics={(cpi, ipc, stalls) => setCoreCpiLive({ cpi, ipc, stalls })}
+            onCorePass={(programId) => {
+              markCoreLabPass(programId);
+              grantAchievement("core_runner");
+              setStatus(t("status.coreLabPassPid", localeId()).replace("{pid}", programId));
+              if (activeMission()?.id === "sf.rv32i-sum") queueMicrotask(() => runMissionCheck());
+            }}
+            onPlaceCpuFactory={placeCpuFactory}
+            onExportNetlistBluespec={exportNetlistBluespec}
+            onExportVerilog={() => {
+              try {
+                const netlist = buildNetlist();
+                if (!netlist) {
+                  setStatus(t("status.noNetlist", localeId()));
+                  return;
+                }
+                void navigator.clipboard?.writeText(netlistToVerilog(props.circuitName || "circuit", netlist));
+                setStatus(t("status.verilogStructural", localeId()));
+              } catch {
+                setStatus(t("status.verilogFailed", localeId()));
+              }
+            }}
+          />
+        </Show>
 <Show when={inspectorTab() === "share"}>
           <div class="cs-scroll min-h-0 flex-1 overflow-auto p-3">
             <ShareCard
