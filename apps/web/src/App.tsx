@@ -12,7 +12,7 @@ import { applyDeckMode, defaultDeckMode } from "./lib/deckDetect";
 import { CommandPalette } from "./components/CommandPalette";
 import { formatCommandShortcut, type CommandItem } from "./lib/commandPalette";
 import { shortcutForStudioCommand } from "./editor/keyboard/intents";
-import { INSERT_COMPONENT_EVENT } from "./editor/workspace/semanticCommands";
+import { EDIT_PROPERTIES_EVENT, ENTER_MODULE_EVENT, EXIT_MODULE_EVENT, INSERT_COMPONENT_EVENT, MAKE_CHIP_EVENT, OPEN_LAYERS_EVENT, STEP_CLOCK_EVENT, TOGGLE_SELECTED_INPUT_EVENT } from "./editor/workspace/semanticCommands";
 import { listPaletteAll } from "@signal-foundry/components";
 import { componentCopy } from "./lib/componentCopy";
 
@@ -74,12 +74,20 @@ export function App(props: RouteSectionProps) {
           id: `insert-${component.typeId.toLowerCase()}`,
           label: localeId() === "pt-BR" ? `Inserir ${copy.name}` : `Insert ${copy.name}`,
           category: "components" as const,
+          focusPolicy: "managed" as const,
           keywords: [component.typeId, component.family, component.name, component.description, copy.description],
           run: () => insertComponent(component.typeId),
         };
       });
 
     return [...navigationCommands, ...componentCommands,
+    { id: "edit-properties", label: t("cmd.editProperties", localeId()), category: "tools", keywords: ["rename", "label", "inspector"], focusPolicy: "managed", run: () => window.dispatchEvent(new CustomEvent(EDIT_PROPERTIES_EVENT)) },
+    { id: "make-chip", label: t("cmd.makeChip", localeId()), category: "tools", keywords: ["module", "hierarchy", "fold"], run: () => window.dispatchEvent(new CustomEvent(MAKE_CHIP_EVENT)) },
+    { id: "enter-module", label: t("cmd.enterModule", localeId()), category: "navigation", keywords: ["open", "hierarchy", "chip"], focusPolicy: "managed", run: () => window.dispatchEvent(new CustomEvent(ENTER_MODULE_EVENT)) },
+    { id: "exit-module", label: t("cmd.exitModule", localeId()), category: "navigation", keywords: ["up", "parent", "hierarchy"], focusPolicy: "managed", run: () => window.dispatchEvent(new CustomEvent(EXIT_MODULE_EVENT)) },
+    { id: "open-layers", label: t("cmd.openLayers", localeId()), category: "view", keywords: ["objects", "tree", "components"], focusPolicy: "managed", run: () => window.dispatchEvent(new CustomEvent(OPEN_LAYERS_EVENT)) },
+    { id: "toggle-input", label: t("cmd.toggleInput", localeId()), category: "simulation", keywords: ["switch", "drive", "bit"], run: () => window.dispatchEvent(new CustomEvent(TOGGLE_SELECTED_INPUT_EVENT)) },
+    { id: "step-clock", label: t("cmd.stepClock", localeId()), category: "simulation", keywords: ["tick", "edge", "sequential"], run: () => window.dispatchEvent(new CustomEvent(STEP_CLOCK_EVENT)) },
     {
       id: "palette-select",
       label: t("cmd.toolMove", localeId()),
@@ -137,12 +145,16 @@ export function App(props: RouteSectionProps) {
     commandReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setCmdOpen(true);
   };
-  const closeCommandPalette = () => {
+  const closeCommandPalette = (restoreFocus = true) => {
     if (!cmdOpen()) return;
     setCmdOpen(false);
     const target = commandReturnFocus;
     commandReturnFocus = null;
-    queueMicrotask(() => target?.focus({ preventScroll: true }));
+    if (!restoreFocus) return;
+    queueMicrotask(() => {
+      const active = document.activeElement;
+      if (!active || active === document.body || active.closest(".cs-command-palette")) target?.focus({ preventScroll: true });
+    });
   };
 
   onMount(() => {

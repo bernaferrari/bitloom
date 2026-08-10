@@ -6,6 +6,7 @@ export type CommandItem = Readonly<{
   category: CommandCategory;
   keywords?: readonly string[];
   shortcut?: readonly string[];
+  focusPolicy?: "restore" | "managed";
   run: () => void;
 }>;
 

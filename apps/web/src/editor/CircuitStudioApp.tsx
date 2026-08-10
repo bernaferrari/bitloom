@@ -70,9 +70,16 @@ import { alignSelectionCommands, distributeSelectionCommands, mirrorSelectionCom
 import { createCameraEffects } from "./workspace/effects";
 import {
   CONNECT_PINS_EVENT,
+  EDIT_PROPERTIES_EVENT,
+  ENTER_MODULE_EVENT,
+  EXIT_MODULE_EVENT,
   INSERT_COMPONENT_EVENT,
+  MAKE_CHIP_EVENT,
+  OPEN_LAYERS_EVENT,
   PLACE_COMPONENT_EVENT,
   resolveSemanticConnection,
+  STEP_CLOCK_EVENT,
+  TOGGLE_SELECTED_INPUT_EVENT,
   viewportPlacementPoint,
   type SemanticConnectRequest,
   type SemanticPlaceRequest,
@@ -294,7 +301,7 @@ import { AgentProposalDialog } from "./AgentProposalDialog";
 import { StudioSettingsPanel } from "./StudioSettingsPanel";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { track } from "../lib/analytics";
-import { type Blueprint, listBlueprints, saveBlueprint, createBlueprintFromSelection, deleteBlueprint } from "../lib/blueprints";
+import { buildBlueprintPlacement, type Blueprint, listBlueprints, saveBlueprint, createBlueprintFromSelection, deleteBlueprint } from "../lib/blueprints";
 import { foldSelectionToModule } from "../lib/foldModule";
 import { promoteFoldPorts, childHasIoPorts } from "../lib/promoteFoldPorts";
 import { scopeToContractFrame, makeContractFramePlaceOpts, placeFrameOrigin, CONTRACT_TYPE, DEFAULT_FRAME_SIZE } from "../lib/contractFrame";
@@ -647,6 +654,7 @@ export type CircuitStudioProps = {
   circuitId: string;
   circuitName: string;
   onSelectCircuit: (id: string) => void;
+  focusOnMount?: boolean;
 };
 
 export function CircuitStudio(props: CircuitStudioProps) {
@@ -916,6 +924,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     })(),
   );
   const [leftPanel, setLeftPanel] = createSignal<"assets" | "layers" | "versions">("assets");
+  const [treeFocusRequest, setTreeFocusRequest] = createSignal(0);
   const [versions, setVersions] = createSignal<NamedVersion[]>([]);
   const [versionName, setVersionName] = createSignal("");
   const [paletteFocus, setPaletteFocus] = createSignal(0);
@@ -2223,6 +2232,21 @@ function playFailPulse() {
     return resolveComponentSize(component);
   }
 
+  function observedComponentValues() {
+    const nodes = nodeByCompPin();
+    const values = simValues();
+    return components().map((component) => {
+      const geometry = geometryForComponent(component);
+      const pin = geometry.pins.find((candidate) => candidate.direction === "out")
+        ?? geometry.pins.find((candidate) => candidate.direction === "in");
+      const node = pin ? nodes[`${component.id}.${pin.id}`] : undefined;
+      const value = component.typeId === "C-INPUT"
+        ? inputDrives()[component.id] ?? "0"
+        : node ? values[node] ?? "X" : "X";
+      return { id: component.id, typeId: component.typeId, label: component.label ?? "", value };
+    });
+  }
+
   function updateCtxToolbar(bounds: { x: number; y: number; w: number; h: number } | null) {
     if (!renderer || !bounds) {
       setCtxPos(null);
@@ -2372,6 +2396,14 @@ function playFailPulse() {
       pinId: pin.id,
       width: pin.width,
     })));
+    const connected = (pin: { x: number; y: number }) => (binding ? listWires(binding) : []).some((wire) => {
+      if (wire.points.length < 4) return false;
+      const endpoints = [
+        { x: wire.points[0]!, y: wire.points[1]! },
+        { x: wire.points[wire.points.length - 2]!, y: wire.points[wire.points.length - 1]! },
+      ];
+      return endpoints.some((endpoint) => Math.hypot(endpoint.x - pin.x, endpoint.y - pin.y) <= 1);
+    });
     if (!wireOrigin) {
       const source = pins.find((pin) => pin.dir === "out" || pin.dir === "inout");
       if (!source) {
@@ -2381,15 +2413,22 @@ function playFailPulse() {
       wireOrigin = source;
       setWireActive(true);
       setWireDraft([{ x: source.x, y: source.y }]);
-      const target = pins.find((pin) => pin.compId !== source.compId && (pin.dir === "in" || pin.dir === "inout"));
+      const receivers = pins.filter((pin) => pin.compId !== source.compId && (pin.dir === "in" || pin.dir === "inout"));
+      const target = receivers.find((pin) => !connected(pin));
       if (target) finishWireTo(target);
-      else setStatus(t("wire.keyboardSelectTarget", localeId()));
+      else if (receivers.length) {
+        wireOrigin = null;
+        setWireActive(false);
+        setWireDraft(null);
+        setStatus(t("wire.keyboardNoFreeInput", localeId()));
+      } else setStatus(t("wire.keyboardSelectTarget", localeId()));
       refresh();
       return;
     }
-    const target = pins.find((pin) => pin.compId !== wireOrigin!.compId && (pin.dir === "in" || pin.dir === "inout"));
+    const receivers = pins.filter((pin) => pin.compId !== wireOrigin!.compId && (pin.dir === "in" || pin.dir === "inout"));
+    const target = receivers.find((pin) => !connected(pin));
     if (target) finishWireTo(target);
-    else setStatus(t("wire.keyboardTargetInput", localeId()));
+    else setStatus(t(receivers.length ? "wire.keyboardNoFreeInput" : "wire.keyboardTargetInput", localeId()));
     refresh();
   }
 
@@ -3543,6 +3582,7 @@ function toggleClock() {
 
   onMount(() => {
     if (!canvasEl) return;
+    if (props.focusOnMount) canvasEl.focus({ preventScroll: true });
     void loadWasmBackend().then((backend) => {
       if (backend.available) {
         simulationSessions.dispose();
@@ -3898,6 +3938,52 @@ function toggleClock() {
     const onOpenInspector = () => setRightPanelOpen(true);
     const onFrameSelection = () => fitSelection();
     const onToggleGrid = () => { setShowGrid((visible) => !visible); refresh(); };
+    const onOpenLayers = () => {
+      setLeftPanel("layers");
+      setLeftPanelOpen(true);
+      setTreeFocusRequest((request) => request + 1);
+    };
+    const onToggleSelectedInput = () => {
+      const component = selectedOne();
+      if (!component || !["C-INPUT", "C-BUTTON", "C-SWITCH"].includes(component.typeId)) {
+        setStatus(t("status.selectPartFirst", localeId()));
+        return;
+      }
+      toggleInputDrive(component.id);
+    };
+    const onStepClock = () => stepClockEdge();
+    const onEditProperties = () => {
+      if (!selectedOne()) {
+        setStatus(t("status.selectPartFirst", localeId()));
+        return;
+      }
+      setInspectorTab("props");
+      setRightPanelOpen(true);
+      setStatus(t("status.editProperties", localeId()));
+      queueMicrotask(() => document.querySelector<HTMLInputElement>("[data-props-label]")?.focus({ preventScroll: true }));
+    };
+    const onMakeChip = () => {
+      if (role() === "viewer") {
+        setStatus(t("banner.viewerStatus", localeId()));
+        return;
+      }
+      void foldModule();
+    };
+    const onEnterModule = () => {
+      const component = selectedOne();
+      if (!component || component.typeId !== "C-SUBCIRCUIT" || !component.refCircuitId) {
+        setStatus(t("status.selectModuleFirst", localeId()));
+        return;
+      }
+      enterModule(component);
+    };
+    const onExitModule = () => {
+      if (moduleStack().length === 0) {
+        setStatus(t("status.alreadyAtRoot", localeId()));
+        return;
+      }
+      leaveParentModule();
+    };
     const onOpenSupport = (ev: Event) => {
       const topic =
         ev instanceof CustomEvent && ev.detail && typeof ev.detail.topic === "string"
@@ -3945,6 +4031,13 @@ function toggleClock() {
     window.addEventListener("cs:open-inspector", onOpenInspector);
     window.addEventListener("cs:frame-selection", onFrameSelection);
     window.addEventListener("cs:toggle-grid", onToggleGrid);
+    window.addEventListener(EDIT_PROPERTIES_EVENT, onEditProperties);
+    window.addEventListener(MAKE_CHIP_EVENT, onMakeChip);
+    window.addEventListener(ENTER_MODULE_EVENT, onEnterModule);
+    window.addEventListener(EXIT_MODULE_EVENT, onExitModule);
+    window.addEventListener(OPEN_LAYERS_EVENT, onOpenLayers);
+    window.addEventListener(TOGGLE_SELECTED_INPUT_EVENT, onToggleSelectedInput);
+    window.addEventListener(STEP_CLOCK_EVENT, onStepClock);
     window.addEventListener("cs:open-support", onOpenSupport);
 
     onCleanup(() => {
@@ -3965,6 +4058,13 @@ function toggleClock() {
       window.removeEventListener("cs:open-inspector", onOpenInspector);
       window.removeEventListener("cs:frame-selection", onFrameSelection);
       window.removeEventListener("cs:toggle-grid", onToggleGrid);
+      window.removeEventListener(EDIT_PROPERTIES_EVENT, onEditProperties);
+      window.removeEventListener(MAKE_CHIP_EVENT, onMakeChip);
+      window.removeEventListener(ENTER_MODULE_EVENT, onEnterModule);
+      window.removeEventListener(EXIT_MODULE_EVENT, onExitModule);
+      window.removeEventListener(OPEN_LAYERS_EVENT, onOpenLayers);
+      window.removeEventListener(TOGGLE_SELECTED_INPUT_EVENT, onToggleSelectedInput);
+      window.removeEventListener(STEP_CLOCK_EVENT, onStepClock);
       window.removeEventListener("cs:open-support", onOpenSupport);
       ro.disconnect();
       binding?.doc.off("update", onDocumentUpdate);
@@ -5238,9 +5338,9 @@ function replaceSelectionType() {
         if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
         refresh(); setStatus(t("status.movedParts", localeId()).replace("{n}", String(commands.length)).replace("{step}", String(step))); return;
       }
-      case "tool.select": setTool("select"); return;
-      case "tool.wire": setTool("wire"); return;
-      case "tool.pan": setTool("pan"); return;
+      case "tool.select": setTool("select"); queueMicrotask(() => canvasEl?.focus({ preventScroll: true })); return;
+      case "tool.wire": setTool("wire"); queueMicrotask(() => canvasEl?.focus({ preventScroll: true })); return;
+      case "tool.pan": setTool("pan"); queueMicrotask(() => canvasEl?.focus({ preventScroll: true })); return;
       case "mission.test": (runMissionCheckRef.current ?? runMissionCheck)(); return;
       case "comment.open": setCommentMode(true); setStatus(t("dock.commentOn", localeId())); return;
     }
@@ -7747,6 +7847,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       listComponents(binding),
       listWires(binding),
       ids,
+      circuitLibrary(),
     );
     if (!bp) return;
     setBlueprints(listBlueprints());
@@ -7774,6 +7875,10 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
 
   async function foldModule() {
     if (!binding) return;
+    if (role() === "viewer") {
+      setStatus(t("banner.viewerStatus", localeId()));
+      return;
+    }
     const ids = selectedIds();
     if (ids.length === 0) {
       setStatus(t("status.selectPartsFold", localeId()));
@@ -7888,25 +7993,37 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
   function placeBlueprint(bp: Blueprint, at: { x: number; y: number }) {
     if (!binding) return;
     const origin = snapToGrid(at, GRID);
+    const placement = buildBlueprintPlacement(bp, origin);
     const created: string[] = [];
-    for (const c of bp.components) {
-      const opts: { label?: string; variant?: string } = {};
-      if (c.label) opts.label = c.label;
-      if (c.variant) opts.variant = c.variant;
+    for (const c of placement.components) {
+      const opts: Parameters<typeof placeComponent>[3] = { rotation: c.rotation };
+      if (c.label !== undefined) opts.label = c.label;
+      if (c.variant !== undefined) opts.variant = c.variant;
+      if (c.locked !== undefined) opts.locked = c.locked;
+      if (c.refCircuitId !== undefined) opts.refCircuitId = c.refCircuitId;
+      if (c.zIndex !== undefined) opts.zIndex = c.zIndex;
+      if (c.code !== undefined) opts.code = c.code;
+      if (c.layerId !== undefined) opts.layerId = c.layerId;
       const id = placeComponent(
         binding,
         c.typeId,
-        { x: origin.x + c.x, y: origin.y + c.y },
+        { x: c.x, y: c.y },
         opts,
       ) as string;
       created.push(id);
     }
-    for (const w of bp.wires) {
+    for (const w of placement.wires) {
       const pts: { x: number; y: number }[] = [];
       for (let i = 0; i + 1 < w.points.length; i += 2) {
-        pts.push({ x: origin.x + w.points[i]!, y: origin.y + w.points[i + 1]! });
+        pts.push({ x: w.points[i]!, y: w.points[i + 1]! });
       }
-      if (pts.length >= 2) addWire(binding, pts);
+      if (pts.length >= 2) {
+        const options: Parameters<typeof addWire>[2] = {};
+        if (w.bitWidth !== undefined) options.bitWidth = w.bitWidth;
+        if (w.label !== undefined) options.label = w.label;
+        if (w.layerId !== undefined) options.layerId = w.layerId;
+        addWire(binding, pts, options);
+      }
     }
     setSelectedIds(created);
     setBlueprintStamp(null);
@@ -8092,6 +8209,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       data-document-revision={String(documentRevision())}
       data-persisted-revision={String(persistedRevision())}
       data-document-persisted={persistedRevision() >= documentRevision() ? "true" : "false"}
+      data-observed-values={JSON.stringify(observedComponentValues())}
       onKeyDown={onKeyDown}
       onKeyUp={onKeyUp}
       onPointerDown={(e) => {
@@ -8265,6 +8383,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
         </Show>
         <Show when={leftPanel() === "layers"}>
           <LayersPanel
+            objectTreeFocusRequest={treeFocusRequest()}
             locale={localeId()}
             layers={circuitLayers()}
             activeLayerId={activeLayerId()}
@@ -8310,6 +8429,13 @@ onOpenSupport={openSettingsSupport}
                 refresh();
                 fitSelection();
               });
+            }}
+            onToggleComponent={(componentId) => {
+              setSelectedIds((current) => current.includes(componentId)
+                ? current.filter((id) => id !== componentId)
+                : [...current, componentId]);
+              setSelectedWireIds([]);
+              setTool("select");
             }}
             onSelectWire={(wireId) => {
               setSelectedIds([]);

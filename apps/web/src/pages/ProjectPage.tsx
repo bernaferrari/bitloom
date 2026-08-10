@@ -11,6 +11,12 @@ export function ProjectPage() {
   const localeId = () => configuredLocale() as LocaleId;
   const params = useParams<{ projectId: string }>();
   const [selectedCircuit, setSelectedCircuit] = createSignal<string | null>(null);
+  const [focusStudioOnMount, setFocusStudioOnMount] = createSignal(false);
+
+  const selectCircuit = (id: string) => {
+    setFocusStudioOnMount(true);
+    setSelectedCircuit(id);
+  };
 
   const project = createMemo<ProjectDocument | null>(() => {
     const id = params.projectId;
@@ -57,6 +63,7 @@ export function ProjectPage() {
       {(p) => (
         <Show
           when={activeCircuitId()}
+          keyed
           fallback={
             <div data-project-empty-tip>
               <StatePanel
@@ -94,9 +101,10 @@ export function ProjectPage() {
             >
               <CircuitStudio
                 project={p()}
-                circuitId={id()}
+                circuitId={id}
                 circuitName={activeCircuitName()}
-                onSelectCircuit={setSelectedCircuit}
+                onSelectCircuit={selectCircuit}
+                focusOnMount={focusStudioOnMount()}
               />
             </ErrorBoundary>
           )}

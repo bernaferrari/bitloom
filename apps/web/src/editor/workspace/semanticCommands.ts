@@ -3,6 +3,13 @@ import type { EditorPoint } from "../selection/geometry";
 export const PLACE_COMPONENT_EVENT = "circuit-studio:place-component";
 export const CONNECT_PINS_EVENT = "circuit-studio:connect-pins";
 export const INSERT_COMPONENT_EVENT = "circuit-studio:insert-component";
+export const EDIT_PROPERTIES_EVENT = "circuit-studio:edit-properties";
+export const MAKE_CHIP_EVENT = "circuit-studio:make-chip";
+export const ENTER_MODULE_EVENT = "circuit-studio:enter-module";
+export const EXIT_MODULE_EVENT = "circuit-studio:exit-module";
+export const OPEN_LAYERS_EVENT = "circuit-studio:open-layers";
+export const TOGGLE_SELECTED_INPUT_EVENT = "circuit-studio:toggle-selected-input";
+export const STEP_CLOCK_EVENT = "circuit-studio:step-clock";
 
 export type SemanticPlaceRequest = Readonly<{ typeId: string; position: EditorPoint }>;
 export type SemanticPinRef = Readonly<{ componentIndex: number; pinId: string }>;

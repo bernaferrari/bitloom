@@ -10,6 +10,7 @@ import { addCircuitToProject, loadProject, saveProject } from "./projectStore";
 import type { ProjectDocument } from "@signal-foundry/project-model";
 import type { CircuitId } from "@signal-foundry/core";
 import { createBlueprintFromSelection } from "./blueprints";
+import { toProjectCircuit } from "../editor/workspace/projectSnapshot";
 
 export type FoldModuleResult = {
   project: ProjectDocument;
@@ -29,8 +30,18 @@ export type FoldModuleResult = {
     variant?: string;
     refCircuitId?: string;
     code?: string;
+    rotation: number;
+    locked?: boolean;
+    zIndex?: number;
+    layerId?: string;
   }[];
-  childWires: { id: string; points: number[] }[];
+  childWires: {
+    id: string;
+    points: number[];
+    bitWidth?: number;
+    label?: string;
+    layerId?: string;
+  }[];
 };
 
 /**
@@ -49,7 +60,16 @@ export async function foldSelectionToModule(
   const selected = components.filter((c) => selectedIds.includes(c.id as string));
   if (!selected.length) return null;
 
-  const bp = createBlueprintFromSelection(name, components, wires, selectedIds);
+  const geometryLibrary = Object.fromEntries(Object.entries(loadProject(projectId)?.circuitDocuments ?? {}).map(
+    ([id, circuit]) => [id, {
+      components: circuit.components.map((component) => ({
+        id: component.id as string,
+        typeId: component.typeId,
+        ...(typeof component.properties.label === "string" ? { label: component.properties.label } : {}),
+      })),
+    }],
+  ));
+  const bp = createBlueprintFromSelection(name, components, wires, selectedIds, geometryLibrary);
   if (!bp) return null;
 
   const childName = (name.trim() || "Module").slice(0, 48);
@@ -68,9 +88,14 @@ export async function foldSelectionToModule(
 
   const doc = createCircuitDoc(childCircuitId as never, childName);
   for (const c of bp.components) {
-    const opts: { label?: string; variant?: string } = {};
-    if (c.label) opts.label = c.label;
-    if (c.variant) opts.variant = c.variant;
+    const opts: Parameters<typeof placeComponent>[3] = { rotation: c.rotation };
+    if (c.label !== undefined) opts.label = c.label;
+    if (c.variant !== undefined) opts.variant = c.variant;
+    if (c.locked !== undefined) opts.locked = c.locked;
+    if (c.refCircuitId !== undefined) opts.refCircuitId = c.refCircuitId;
+    if (c.zIndex !== undefined) opts.zIndex = c.zIndex;
+    if (c.code !== undefined) opts.code = c.code;
+    if (c.layerId !== undefined) opts.layerId = c.layerId;
     placeComponent(doc, c.typeId, { x: c.x, y: c.y }, opts);
   }
   for (const w of bp.wires) {
@@ -78,7 +103,13 @@ export async function foldSelectionToModule(
     for (let i = 0; i + 1 < w.points.length; i += 2) {
       pts.push({ x: w.points[i]!, y: w.points[i + 1]! });
     }
-    if (pts.length >= 2) addWire(doc, pts);
+    if (pts.length >= 2) {
+      const options: Parameters<typeof addWire>[2] = {};
+      if (w.bitWidth !== undefined) options.bitWidth = w.bitWidth;
+      if (w.label !== undefined) options.label = w.label;
+      if (w.layerId !== undefined) options.layerId = w.layerId;
+      addWire(doc, pts, options);
+    }
   }
 
   // Seed both key styles used by studio (room + library snapshot).
@@ -95,20 +126,45 @@ export async function foldSelectionToModule(
       typeId: c.typeId,
       x: c.x,
       y: c.y,
+      rotation: c.rotation,
     };
     if (c.label !== undefined) item.label = c.label;
     if (c.variant !== undefined) item.variant = c.variant;
     if (c.refCircuitId !== undefined) item.refCircuitId = c.refCircuitId;
     if (c.code !== undefined) item.code = c.code;
+    if (c.locked !== undefined) item.locked = c.locked;
+    if (c.zIndex !== undefined) item.zIndex = c.zIndex;
+    if (c.layerId !== undefined) item.layerId = c.layerId;
     return item;
   });
-  const childWires = listWires(doc).map((w) => ({
-    id: w.id as string,
-    points: [...w.points],
-  }));
+  const childWires = listWires(doc).map((w) => {
+    const item: FoldModuleResult["childWires"][number] = {
+      id: w.id as string,
+      points: [...w.points],
+    };
+    if (w.bitWidth !== undefined) item.bitWidth = w.bitWidth;
+    if (w.label !== undefined) item.label = w.label;
+    if (w.layerId !== undefined) item.layerId = w.layerId;
+    return item;
+  });
+
+  const finalProject: ProjectDocument = {
+    ...fixed,
+    updatedAt: new Date().toISOString(),
+    circuitDocuments: {
+      ...fixed.circuitDocuments,
+      [childCircuitId]: toProjectCircuit({
+        circuitId: childCircuitId,
+        name: childName,
+        components: listComponents(doc),
+        wires: listWires(doc),
+      }),
+    },
+  };
+  saveProject(finalProject);
 
   return {
-    project: fixed,
+    project: finalProject,
     childCircuitId,
     childName,
     origin: { x: minX, y: minY },

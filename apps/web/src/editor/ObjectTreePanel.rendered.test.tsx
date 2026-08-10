@@ -17,9 +17,12 @@ describe("ObjectTreePanel", () => {
     const first = placeComponent(binding, "C-AND", { x: 10, y: 20 }, { label: "Gate A" });
     const second = placeComponent(binding, "C-NOT", { x: 80, y: 20 }, { label: "Gate B" });
     const onSelect = vi.fn();
+    const onToggle = vi.fn();
     const [selectedIds, setSelectedIds] = createSignal<string[]>([]);
+    const [focusRequest, setFocusRequest] = createSignal(0);
     rendered = renderSolid(() => (
       <ObjectTreePanel
+        focusRequest={focusRequest()}
         locale="en"
         hierarchy={["Main", "Child"]}
         components={listComponents(binding)}
@@ -29,11 +32,14 @@ describe("ObjectTreePanel", () => {
         selectedIds={selectedIds()}
         selectedWireIds={[]}
         onSelectComponent={(id) => { setSelectedIds([id]); onSelect(id); }}
+        onToggleComponent={(id) => { setSelectedIds((current) => [...current, id]); onToggle(id); }}
         onSelectWire={vi.fn()}
       />
     ));
 
     const firstRow = rendered.container.querySelector(`[data-object-component="${first}"]`) as HTMLButtonElement;
+    setFocusRequest(1);
+    expect(document.activeElement).toBe(firstRow);
     firstRow.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
     expect(rendered.container.querySelector(`[data-object-pin="${first}.a"]`)).not.toBeNull();
     firstRow.focus();
@@ -47,6 +53,11 @@ describe("ObjectTreePanel", () => {
     expect(onSelect).toHaveBeenCalledWith(second);
     expect(rendered.container.querySelector(`[data-object-component="${second}"]`)?.getAttribute("aria-selected")).toBe("true");
     expect(rendered.container.querySelector("[data-object-tree-announcement]")?.textContent).toContain("Selected Gate B, NOT");
+    firstRow.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", shiftKey: true, bubbles: true }));
+    expect(onToggle).toHaveBeenCalledWith(first);
+    expect(rendered.container.querySelector(`[data-object-component="${first}"]`)?.getAttribute("aria-selected")).toBe("true");
+    expect(rendered.container.querySelector('[role="treegrid"]')?.getAttribute("aria-multiselectable")).toBe("true");
+    expect(rendered.container.querySelector("[data-object-tree-announcement]")?.textContent).toContain("Added Gate A to selection");
   });
 
   it("roves through document nets and announces keyboard selection", () => {

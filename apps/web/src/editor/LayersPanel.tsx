@@ -11,6 +11,7 @@ import { ObjectTreePanel } from "./ObjectTreePanel";
 type SupportTopic = "hierarchy" | "achievements";
 
 type LayersPanelProps = {
+  objectTreeFocusRequest: number;
   locale: LocaleId;
   layers: readonly CircuitLayer[];
   activeLayerId: string;
@@ -31,6 +32,7 @@ type LayersPanelProps = {
   onToggleLayerVisibility: (layerId: string) => void;
   onSelectLayer: (layerId: string) => void;
   onSelectComponent: (componentId: ComponentId) => void;
+  onToggleComponent: (componentId: ComponentId) => void;
   onSelectWire: (wireId: string) => void;
   onPlacePocketModule: (moduleId: string) => void;
   onPlaceCpuFactory: () => void;
@@ -82,6 +84,7 @@ export function LayersPanel(props: LayersPanelProps) {
         </For>
       </ul>
       <ObjectTreePanel
+        focusRequest={props.objectTreeFocusRequest}
         locale={props.locale}
         hierarchy={props.hierarchy}
         components={props.components}
@@ -91,6 +94,7 @@ export function LayersPanel(props: LayersPanelProps) {
         selectedIds={props.selectedIds}
         selectedWireIds={props.selectedWireIds}
         onSelectComponent={props.onSelectComponent}
+        onToggleComponent={props.onToggleComponent}
         onSelectWire={props.onSelectWire}
       />
       <details class="mt-3 border-t border-border/60 px-1 pt-2">

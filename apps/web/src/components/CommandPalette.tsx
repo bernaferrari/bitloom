@@ -12,7 +12,7 @@ type CommandPaletteProps = {
   locale: LocaleId;
   commands: readonly CommandItem[];
   isMac: boolean;
-  onClose: () => void;
+  onClose: (restoreFocus?: boolean) => void;
 };
 
 export function CommandPalette(props: CommandPaletteProps) {
@@ -36,7 +36,7 @@ export function CommandPalette(props: CommandPaletteProps) {
 
   const run = (command: CommandItem | undefined) => {
     if (!command) return;
-    props.onClose();
+    props.onClose(command.focusPolicy !== "managed");
     command.run();
   };
   const move = (delta: number) => {

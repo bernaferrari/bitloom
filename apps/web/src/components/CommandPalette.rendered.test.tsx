@@ -32,7 +32,18 @@ describe("CommandPalette", () => {
     expect(rendered.container.querySelector("[role=option]")?.textContent).toContain("Frame selection");
     input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     expect(commands[1]?.run).toHaveBeenCalledOnce();
-    expect(onClose).toHaveBeenCalledOnce();
+    expect(onClose).toHaveBeenCalledWith(true);
+  });
+
+  it("leaves focus restoration to commands with managed destinations", () => {
+    const onClose = vi.fn();
+    const managed: readonly CommandItem[] = [
+      { id: "tree", label: "Open object tree", category: "view", focusPolicy: "managed", run: vi.fn() },
+    ];
+    rendered = renderSolid(() => <CommandPalette open locale="en" commands={managed} isMac={false} onClose={onClose} />);
+    const input = rendered.container.querySelector("input") as HTMLInputElement;
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(onClose).toHaveBeenCalledWith(false);
   });
 
   it("wraps Arrow navigation and closes on Escape", () => {

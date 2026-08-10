@@ -6,6 +6,7 @@ import type { LocaleId } from "../lib/i18n";
 import { buildObjectTreeModel } from "./workspace/objectTreeModel";
 
 type ObjectTreePanelProps = {
+  focusRequest?: number;
   locale: LocaleId;
   hierarchy: readonly string[];
   components: readonly YComponent[];
@@ -15,6 +16,7 @@ type ObjectTreePanelProps = {
   selectedIds: readonly string[];
   selectedWireIds: readonly string[];
   onSelectComponent: (componentId: ComponentId) => void;
+  onToggleComponent?: (componentId: ComponentId) => void;
   onSelectWire: (wireId: string) => void;
 };
 
@@ -25,23 +27,54 @@ export function ObjectTreePanel(props: ObjectTreePanelProps) {
     input: "entrada", output: "saída", inout: "bidirecional", expand: "Expandir {name}", collapse: "Recolher {name}",
     selected: "Selecionado: {name}, {kind}, {pins} pinos conectados", netSelected: "Rede selecionada: {name}, valor {value}",
     expanded: "{name} expandido, {pins} pinos", collapsed: "{name} recolhido",
+    added: "{name} adicionado à seleção", removed: "{name} removido da seleção",
   } : {
     objects: "Circuit objects", columns: "Components, pins, nets, and hierarchy", name: "Name", kind: "Kind",
     net: "Net", value: "Value", hierarchy: "Hierarchy", module: "Module", nets: "Nets", unconnected: "Unconnected",
     input: "input", output: "output", inout: "bidirectional", expand: "Expand {name}", collapse: "Collapse {name}",
     selected: "Selected {name}, {kind}, {pins} connected pins", netSelected: "Selected net {name}, value {value}",
     expanded: "Expanded {name}, {pins} pins", collapsed: "Collapsed {name}",
+    added: "Added {name} to selection", removed: "Removed {name} from selection",
   };
   const model = createMemo(() => buildObjectTreeModel(props));
   const [expanded, setExpanded] = createSignal<ReadonlySet<string>>(new Set());
   const [announcement, setAnnouncement] = createSignal("");
   const [activeRow, setActiveRow] = createSignal("root");
   let section: HTMLElement | undefined;
+  let consumedFocusRequest = 0;
+  let treeOwnsFocus = false;
+
+  const rowForKey = (key: string) => {
+    if (key === "root") return section?.querySelector<HTMLElement>("[data-object-root]");
+    const [kind, id] = key.split(":", 2);
+    if (!id) return undefined;
+    const attribute = kind === "component" ? "data-object-component"
+      : kind === "pin" ? "data-object-pin" : "data-object-net";
+    return section?.querySelector<HTMLElement>(`[${attribute}="${id}"]`);
+  };
+
+  createEffect(() => {
+    const request = props.focusRequest ?? 0;
+    const firstComponent = model().components[0];
+    if (!firstComponent || request <= consumedFocusRequest) return;
+    const row = section?.querySelector<HTMLElement>(`[data-object-component="${firstComponent.id}"]`);
+    if (!row) return;
+    row.focus({ preventScroll: true });
+    consumedFocusRequest = request;
+  });
+
+  createEffect(() => {
+    model();
+    const key = activeRow();
+    if (!treeOwnsFocus || section?.contains(document.activeElement)) return;
+    rowForKey(key)?.focus({ preventScroll: true });
+  });
 
   createEffect(() => {
     const component = model().components.find((candidate) => props.selectedIds.includes(candidate.id));
     if (component) {
-      setActiveRow(`component:${component.id}`);
+      if (!treeOwnsFocus) setActiveRow(`component:${component.id}`);
+      if (props.selectedIds.length > 1) return;
       setAnnouncement(copy().selected
         .replace("{name}", component.name)
         .replace("{kind}", component.hierarchyRef ? copy().module : component.typeId.replace(/^C-/, ""))
@@ -85,13 +118,22 @@ export function ObjectTreePanel(props: ObjectTreePanelProps) {
   };
   const rowTabIndex = (key: string) => activeRow() === key ? 0 : -1;
   const direction = (value: "in" | "out" | "inout") => value === "in" ? copy().input : value === "out" ? copy().output : copy().inout;
-
-  return <section ref={section} class="cs-object-tree" aria-label={copy().objects} data-object-tree>
-    <div role="treegrid" aria-label={copy().columns}>
+  return <section
+    ref={section}
+    class="cs-object-tree"
+    aria-label={copy().objects}
+    data-object-tree
+    onFocusIn={() => { treeOwnsFocus = true; }}
+    onFocusOut={(event) => {
+      const next = event.relatedTarget;
+      if (next instanceof Node && !section?.contains(next)) treeOwnsFocus = false;
+    }}
+  >
+    <div role="treegrid" aria-label={copy().columns} aria-multiselectable="true">
       <div class="cs-object-tree__header" role="row">
         <span role="columnheader">{copy().name}</span><span role="columnheader">{copy().kind}</span><span role="columnheader">{copy().net}</span><span role="columnheader">{copy().value}</span>
       </div>
-      <div class="cs-object-tree__row cs-object-tree__root" role="row" aria-level="1" tabindex={rowTabIndex("root")} data-object-row onFocus={() => setActiveRow("root")} onKeyDown={moveFocus}>
+      <div class="cs-object-tree__row cs-object-tree__root" role="row" aria-level="1" tabindex={rowTabIndex("root")} data-object-row data-object-root onFocus={() => setActiveRow("root")} onKeyDown={moveFocus}>
         <span role="gridcell"><LucideGitBranch size={14} aria-hidden="true" />{model().hierarchy.join(" / ")}</span>
         <span role="gridcell">{copy().hierarchy}</span><span role="gridcell">-</span><span role="gridcell">-</span>
       </div>
@@ -110,7 +152,12 @@ export function ObjectTreePanel(props: ObjectTreePanelProps) {
               if (moveFocus(event)) return;
               if (event.key === "ArrowRight" && !isExpanded()) toggle(component.id);
               else if (event.key === "ArrowLeft" && isExpanded()) toggle(component.id);
-              else if (event.key === "Enter" || event.key === " ") props.onSelectComponent(component.id);
+              else if (event.key === "Enter" || event.key === " ") {
+                if (event.shiftKey && props.onToggleComponent) {
+                  setAnnouncement((isSelected() ? copy().removed : copy().added).replace("{name}", component.name));
+                  props.onToggleComponent(component.id);
+                } else props.onSelectComponent(component.id);
+              }
               else return;
               event.preventDefault();
               event.stopPropagation();

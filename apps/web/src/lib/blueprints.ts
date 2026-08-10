@@ -1,4 +1,9 @@
 import type { YComponent, YWire } from "@signal-foundry/collab";
+import type { Rotation } from "@signal-foundry/core";
+import {
+  componentWorldPins,
+  type GeometryCircuitLibrary,
+} from "../editor/document/componentGeometry";
 
 export type Blueprint = {
   id: string;
@@ -10,10 +15,53 @@ export type Blueprint = {
     y: number;
     label?: string;
     variant?: string;
-    rotation?: number;
+    rotation: Rotation;
+    locked?: boolean;
+    refCircuitId?: string;
+    zIndex?: number;
+    code?: string;
+    layerId?: string;
   }[];
-  wires: { points: number[] }[];
+  wires: {
+    points: number[];
+    bitWidth?: number;
+    label?: string;
+    layerId?: string;
+  }[];
 };
+
+type StoredBlueprint = Omit<Blueprint, "components"> & {
+  components: (Omit<Blueprint["components"][number], "rotation"> & { rotation?: number })[];
+};
+
+const normalizeRotation = (rotation: number | undefined): Rotation =>
+  rotation === 90 || rotation === 180 || rotation === 270 ? rotation : 0;
+
+export function normalizeBlueprint(blueprint: StoredBlueprint): Blueprint {
+  return {
+    ...blueprint,
+    components: blueprint.components.map((component) => ({
+      ...component,
+      rotation: normalizeRotation(component.rotation),
+    })),
+  };
+}
+
+export function buildBlueprintPlacement(blueprint: Blueprint, origin: { x: number; y: number }) {
+  return {
+    components: blueprint.components.map((component) => ({
+      ...component,
+      x: origin.x + component.x,
+      y: origin.y + component.y,
+    })),
+    wires: blueprint.wires.map((wire) => ({
+      ...wire,
+      points: wire.points.map((coordinate, index) =>
+        coordinate + (index % 2 === 0 ? origin.x : origin.y),
+      ),
+    })),
+  };
+}
 
 const KEY = "circuit-studio.blueprints.v1";
 
@@ -22,8 +70,8 @@ function readAll(): Blueprint[] {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw) as Blueprint[];
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed = JSON.parse(raw) as StoredBlueprint[];
+    return Array.isArray(parsed) ? parsed.map(normalizeBlueprint) : [];
   } catch {
     return [];
   }
@@ -53,25 +101,25 @@ export function createBlueprintFromSelection(
   components: YComponent[],
   wires: YWire[],
   selectedIds: string[],
+  library: GeometryCircuitLibrary = {},
 ): Blueprint | null {
   const selected = components.filter((c) => selectedIds.includes(c.id as string));
   if (!selected.length) return null;
 
   const minX = Math.min(...selected.map((c) => c.x));
   const minY = Math.min(...selected.map((c) => c.y));
-  const idSet = new Set(selected.map((c) => c.id as string));
+  const selectedPins = selected.flatMap((component) => componentWorldPins(component, library));
+  const endpointIsSelectedPin = (x: number, y: number) => selectedPins.some((pin) =>
+    Math.hypot(pin.x - x, pin.y - y) <= 1,
+  );
 
-  // keep wires whose endpoints fall near selected component boxes
+  // A folded wire is internal only when both of its endpoints terminate on
+  // authoritative pins owned by the selection. Body proximity is not connectivity.
   const keptWires = wires.filter((w) => {
     const pts = w.points;
     if (pts.length < 4) return false;
-    const endpoints = [
-      { x: pts[0]!, y: pts[1]! },
-      { x: pts[pts.length - 2]!, y: pts[pts.length - 1]! },
-    ];
-    return endpoints.every((p) =>
-      selected.some((c) => p.x >= c.x - 8 && p.x <= c.x + 64 && p.y >= c.y - 8 && p.y <= c.y + 56),
-    );
+    return endpointIsSelectedPin(pts[0]!, pts[1]!)
+      && endpointIsSelectedPin(pts[pts.length - 2]!, pts[pts.length - 1]!);
   });
 
   const bp: Blueprint = {
@@ -83,18 +131,27 @@ export function createBlueprintFromSelection(
         typeId: c.typeId,
         x: c.x - minX,
         y: c.y - minY,
+        rotation: c.rotation,
       };
       if (c.label !== undefined) item.label = c.label;
       if (c.variant !== undefined) item.variant = c.variant;
-      if (c.rotation !== undefined) item.rotation = c.rotation;
+      if (c.locked !== undefined) item.locked = c.locked;
+      if (c.refCircuitId !== undefined) item.refCircuitId = c.refCircuitId;
+      if (c.zIndex !== undefined) item.zIndex = c.zIndex;
+      if (c.code !== undefined) item.code = c.code;
+      if (c.layerId !== undefined) item.layerId = c.layerId;
       return item;
     }),
-    wires: keptWires.map((w) => ({
-      points: w.points.map((v, i) => (i % 2 === 0 ? v - minX : v - minY)),
-    })),
+    wires: keptWires.map((w) => {
+      const item: Blueprint["wires"][number] = {
+        points: w.points.map((v, i) => (i % 2 === 0 ? v - minX : v - minY)),
+      };
+      if (w.bitWidth !== undefined) item.bitWidth = w.bitWidth;
+      if (w.label !== undefined) item.label = w.label;
+      if (w.layerId !== undefined) item.layerId = w.layerId;
+      return item;
+    }),
   };
-  // silence unused in tree-shake edge
-  void idSet;
   saveBlueprint(bp);
   return bp;
 }
