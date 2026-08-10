@@ -6,6 +6,7 @@ import type { RoomAccessService } from "./membership.js";
 import { FixedWindowRateLimiter } from "./rateLimit.js";
 import type { ControlPlaneHandler } from "./controlPlane.js";
 import { sanitizeAwarenessStates } from "./awarenessPolicy.js";
+import { AuthorizationChangedCloseError } from "./errors.js";
 
 export const DEFAULT_MAX_PAYLOAD_BYTES = 512 * 1024;
 export const DEFAULT_MAX_MESSAGES_PER_MINUTE = 1_200;
@@ -18,6 +19,7 @@ export type CollaborationServerOptions = {
   maxMessagesPerMinute?: number;
   now?: () => number;
   onMessageHandled?: (session: CollaborationSession, update: Uint8Array) => void;
+  onAuthorizationChanged?: (session: CollaborationSession) => void;
   controlPlane?: ControlPlaneHandler;
 };
 
@@ -54,6 +56,10 @@ export function createCollaborationServer(options: CollaborationServerOptions): 
       if (update.byteLength > maxPayloadBytes) throw new Error("payload_too_large");
       const membership = await options.access.reauthorize(context);
       connection.readOnly = membership.role === "viewer";
+      if (membership.revision !== context.membershipRevision || membership.role !== context.role) {
+        options.onAuthorizationChanged?.(context);
+        throw new AuthorizationChangedCloseError();
+      }
     },
     async beforeHandleAwareness({ context, states, socketId }) {
       if (!context) return;

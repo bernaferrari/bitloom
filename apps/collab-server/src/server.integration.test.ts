@@ -90,14 +90,14 @@ describe("raw Hocuspocus authorization", () => {
     const directory = new MemoryMembershipDirectory();
     await directory.setMembership("room-a", "user-a", "editor");
     const access = new RoomAccessService(directory, SECRET);
-    let handled!: () => void;
-    const handledMessage = new Promise<void>((resolve) => { handled = resolve; });
+    let rejected!: () => void;
+    const rejectedMessage = new Promise<void>((resolve) => { rejected = resolve; });
     const server = createCollaborationServer({
       access,
       documents: { read: async () => null, write: async () => undefined },
       port: 0,
-      onMessageHandled(session) {
-        if (session.userId === "user-a") handled();
+      onAuthorizationChanged(session) {
+        if (session.userId === "user-a") rejected();
       },
     });
     servers.push(server);
@@ -109,13 +109,13 @@ describe("raw Hocuspocus authorization", () => {
 
     await directory.setMembership("room-a", "user-a", "viewer");
     editorDocument.getMap("circuit").set("forbidden", true);
-    await handledMessage;
+    await rejectedMessage;
 
     const authoritative = server.hocuspocus.documents.get("room-a");
     expect(authoritative?.getMap("circuit").has("forbidden")).toBe(false);
   });
 
-  it("rolls a viewer mirror back after a local mutation", async () => {
+  it("uses server scope to roll back a stale-role viewer after a local mutation", async () => {
     const directory = new MemoryMembershipDirectory();
     await directory.setMembership("room-a", "viewer-a", "viewer");
     const access = new RoomAccessService(directory, SECRET);
@@ -134,7 +134,7 @@ describe("raw Hocuspocus authorization", () => {
       token,
       document: new Y.Doc(),
       awareness: new LocalAwareness(),
-      writable: false,
+      writable: true,
       WebSocketPolyfill: WebSocket,
       onDocumentReplaced(document) {
         replaced = document;
@@ -147,12 +147,54 @@ describe("raw Hocuspocus authorization", () => {
         if (snapshot.remoteSynchronized) resolve();
       });
     });
+    expect(remote.awareness.getStates().size).toBe(1);
     const beforeMutation = remote.document;
     beforeMutation.getMap("circuit").set("forbidden", true);
     expect(remote.document).toBe(replaced);
     expect(remote.document).not.toBe(beforeMutation);
     expect(remote.document.getMap("circuit").has("forbidden")).toBe(false);
   });
+
+  it("resyncs a clean authoritative document after live editor demotion", async () => {
+    const directory = new MemoryMembershipDirectory();
+    await directory.setMembership("room-a", "user-a", "editor");
+    const access = new RoomAccessService(directory, SECRET);
+    const server = createCollaborationServer({
+      access,
+      documents: { read: async () => null, write: async () => undefined },
+      port: 0,
+    });
+    servers.push(server);
+    await server.listen();
+    let demotionStarted = false;
+    let rolledBack!: () => void;
+    const rollback = new Promise<void>((resolve) => { rolledBack = resolve; });
+    const remote = createRemoteCollaborationProvider({
+      roomId: "room-a",
+      url: `ws://127.0.0.1:${server.address.port}`,
+      token: await access.issueSessionCredential("room-a", "user-a", 60_000),
+      document: new Y.Doc(),
+      awareness: new LocalAwareness(),
+      writable: true,
+      WebSocketPolyfill: WebSocket,
+      onDocumentReplaced(document) {
+        if (demotionStarted && !document.getMap("circuit").has("forbidden")) rolledBack();
+      },
+    });
+    remoteProviders.push(remote);
+    await new Promise<void>((resolve) => {
+      remote.subscribe((snapshot) => {
+        if (snapshot.remoteSynchronized && snapshot.writable) resolve();
+      });
+    });
+    await directory.setMembership("room-a", "user-a", "viewer");
+    demotionStarted = true;
+    remote.document.getMap("circuit").set("forbidden", true);
+    await rollback;
+    expect(remote.getSnapshot()).toMatchObject({ writable: false, remoteSynchronized: true });
+    expect(remote.document.getMap("circuit").has("forbidden")).toBe(false);
+    expect(server.hocuspocus.documents.get("room-a")?.getMap("circuit").has("forbidden")).toBe(false);
+  }, 15_000);
 
   it("stamps awareness with authenticated identity and current role", async () => {
     const directory = new MemoryMembershipDirectory();

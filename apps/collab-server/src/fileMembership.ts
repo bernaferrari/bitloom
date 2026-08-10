@@ -1,35 +1,34 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import type { CollaborationRole } from "@signal-foundry/collab";
+import type { CollaborationRole, InviteClaims } from "@signal-foundry/collab";
 import type { MembershipDirectory, MembershipRecord } from "./membership.js";
 
-type PersistedMembershipState = {
-  version: 1;
-  memberships: MembershipRecord[];
-  revokedInviteIds: string[];
+type StoredInvite = {
+  inviteId: string;
+  roomId: string | null;
+  invitedByUserId: string | null;
+  role: "editor" | "viewer" | null;
+  issuedAt: number | null;
+  expiresAt: number | null;
+  status: "active" | "revoked" | "consumed";
 };
 
-const EMPTY_STATE: PersistedMembershipState = {
-  version: 1,
-  memberships: [],
-  revokedInviteIds: [],
+type PersistedMembershipState = {
+  version: 2;
+  memberships: MembershipRecord[];
+  invites: StoredInvite[];
 };
+
+const EMPTY_STATE: PersistedMembershipState = { version: 2, memberships: [], invites: [] };
 
 function isRole(value: unknown): value is CollaborationRole {
   return value === "owner" || value === "editor" || value === "viewer";
 }
 
-function parseState(value: unknown): PersistedMembershipState {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    throw new Error("membership_store_invalid");
-  }
-  const record = value as Record<string, unknown>;
-  if (record.version !== 1 || !Array.isArray(record.memberships)
-    || !Array.isArray(record.revokedInviteIds)) {
-    throw new Error("membership_store_invalid");
-  }
-  const memberships = record.memberships.map((membership) => {
+function parseMemberships(value: unknown): MembershipRecord[] {
+  if (!Array.isArray(value)) throw new Error("membership_store_invalid");
+  return value.map((membership) => {
     if (typeof membership !== "object" || membership === null || Array.isArray(membership)) {
       throw new Error("membership_store_invalid");
     }
@@ -41,19 +40,60 @@ function parseState(value: unknown): PersistedMembershipState {
     }
     return candidate as MembershipRecord;
   });
-  const revokedInviteIds = record.revokedInviteIds.map((inviteId) => {
-    if (typeof inviteId !== "string" || inviteId.length === 0) {
+}
+
+function parseState(value: unknown): PersistedMembershipState {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error("membership_store_invalid");
+  }
+  const record = value as Record<string, unknown>;
+  const memberships = parseMemberships(record.memberships);
+  if (record.version === 1 && Array.isArray(record.revokedInviteIds)) {
+    const invites = record.revokedInviteIds.map((inviteId): StoredInvite => {
+      if (typeof inviteId !== "string" || !inviteId) throw new Error("membership_store_invalid");
+      return {
+        inviteId,
+        roomId: null,
+        invitedByUserId: null,
+        role: null,
+        issuedAt: null,
+        expiresAt: null,
+        status: "revoked",
+      };
+    });
+    return { version: 2, memberships, invites };
+  }
+  if (record.version !== 2 || !Array.isArray(record.invites)) {
+    throw new Error("membership_store_invalid");
+  }
+  const invites = record.invites.map((invite): StoredInvite => {
+    if (typeof invite !== "object" || invite === null || Array.isArray(invite)) {
       throw new Error("membership_store_invalid");
     }
-    return inviteId;
+    const candidate = invite as Record<string, unknown>;
+    if (typeof candidate.inviteId !== "string"
+      || (candidate.roomId !== null && typeof candidate.roomId !== "string")
+      || (candidate.invitedByUserId !== null && typeof candidate.invitedByUserId !== "string")
+      || (candidate.role !== null && candidate.role !== "editor" && candidate.role !== "viewer")
+      || (candidate.issuedAt !== null && !Number.isSafeInteger(candidate.issuedAt))
+      || (candidate.expiresAt !== null && !Number.isSafeInteger(candidate.expiresAt))
+      || (candidate.status !== "active" && candidate.status !== "revoked" && candidate.status !== "consumed")) {
+      throw new Error("membership_store_invalid");
+    }
+    return candidate as StoredInvite;
   });
-  return { version: 1, memberships, revokedInviteIds };
+  return { version: 2, memberships, invites };
 }
+
+export type FileMembershipDirectoryOptions = { beforeCommit?: () => Promise<void> | void };
 
 export class FileMembershipDirectory implements MembershipDirectory {
   private queue: Promise<void> = Promise.resolve();
 
-  constructor(private readonly path: string) {}
+  constructor(
+    private readonly path: string,
+    private readonly options: FileMembershipDirectoryOptions = {},
+  ) {}
 
   private async readState(): Promise<PersistedMembershipState> {
     try {
@@ -65,6 +105,7 @@ export class FileMembershipDirectory implements MembershipDirectory {
   }
 
   private async writeState(state: PersistedMembershipState): Promise<void> {
+    await this.options.beforeCommit?.();
     await mkdir(dirname(this.path), { recursive: true });
     const temporary = `${this.path}.${process.pid}.${randomUUID()}.tmp`;
     await writeFile(temporary, `${JSON.stringify(state)}\n`, { mode: 0o600 });
@@ -90,27 +131,30 @@ export class FileMembershipDirectory implements MembershipDirectory {
     ) ?? null;
   }
 
-  async setMembership(
+  async setMembership(roomId: string, userId: string, role: CollaborationRole): Promise<MembershipRecord> {
+    return this.mutate((state) => this.upsertMembership(state, roomId, userId, role));
+  }
+
+  private upsertMembership(
+    state: PersistedMembershipState,
     roomId: string,
     userId: string,
     role: CollaborationRole,
-  ): Promise<MembershipRecord> {
-    return this.mutate((state) => {
-      const index = state.memberships.findIndex(
-        (membership) => membership.roomId === roomId && membership.userId === userId,
-      );
-      const previous = index >= 0 ? state.memberships[index] : undefined;
-      const membership: MembershipRecord = {
-        roomId,
-        userId,
-        role,
-        revokedAt: null,
-        revision: (previous?.revision ?? 0) + 1,
-      };
-      if (index >= 0) state.memberships[index] = membership;
-      else state.memberships.push(membership);
-      return membership;
-    });
+  ): MembershipRecord {
+    const index = state.memberships.findIndex(
+      (membership) => membership.roomId === roomId && membership.userId === userId,
+    );
+    const previous = index >= 0 ? state.memberships[index] : undefined;
+    const membership: MembershipRecord = {
+      roomId,
+      userId,
+      role,
+      revokedAt: null,
+      revision: (previous?.revision ?? 0) + 1,
+    };
+    if (index >= 0) state.memberships[index] = membership;
+    else state.memberships.push(membership);
+    return membership;
   }
 
   async revokeMembership(roomId: string, userId: string, revokedAt: number): Promise<void> {
@@ -130,22 +174,36 @@ export class FileMembershipDirectory implements MembershipDirectory {
     return (await this.readState()).memberships.filter((membership) => membership.roomId === roomId);
   }
 
-  async isInviteRevoked(inviteId: string): Promise<boolean> {
-    await this.queue;
-    return (await this.readState()).revokedInviteIds.includes(inviteId);
-  }
-
-  async revokeInvite(inviteId: string): Promise<void> {
+  async registerInvite(claims: InviteClaims): Promise<void> {
     await this.mutate((state) => {
-      if (!state.revokedInviteIds.includes(inviteId)) state.revokedInviteIds.push(inviteId);
+      if (state.invites.some((invite) => invite.inviteId === claims.inviteId)) {
+        throw new Error("invite_id_collision");
+      }
+      state.invites.push({ ...claims, status: "active" });
     });
   }
 
-  async consumeInvite(inviteId: string): Promise<boolean> {
+  async revokeInvite(roomId: string, inviteId: string): Promise<boolean> {
     return this.mutate((state) => {
-      if (state.revokedInviteIds.includes(inviteId)) return false;
-      state.revokedInviteIds.push(inviteId);
+      const invite = state.invites.find((candidate) => candidate.inviteId === inviteId);
+      if (!invite || invite.roomId !== roomId || invite.status !== "active") return false;
+      invite.status = "revoked";
       return true;
+    });
+  }
+
+  async consumeInviteAndSetMembership(
+    claims: InviteClaims,
+    userId: string,
+  ): Promise<MembershipRecord | null> {
+    return this.mutate((state) => {
+      const invite = state.invites.find((candidate) => candidate.inviteId === claims.inviteId);
+      if (!invite || invite.status !== "active" || invite.roomId !== claims.roomId
+        || invite.invitedByUserId !== claims.invitedByUserId || invite.role !== claims.role
+        || invite.expiresAt !== claims.expiresAt) return null;
+      const membership = this.upsertMembership(state, claims.roomId, userId, claims.role);
+      invite.status = "consumed";
+      return membership;
     });
   }
 }

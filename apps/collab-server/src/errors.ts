@@ -15,3 +15,13 @@ export class CollaborationAuthError extends Error {
     this.name = "CollaborationAuthError";
   }
 }
+
+export class AuthorizationChangedCloseError extends Error {
+  readonly code = 1012;
+  readonly reason = "authorization_changed";
+
+  constructor() {
+    super("authorization_changed");
+    this.name = "AuthorizationChangedCloseError";
+  }
+}

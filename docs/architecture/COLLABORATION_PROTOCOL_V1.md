@@ -12,7 +12,7 @@ Provider `remoteSynchronized` means a remote handshake completed. Local mode alw
 
 An invite is not an identity credential. Invite acceptance requires an independently authenticated user ID. V1 signs compact JSON claims with HMAC-SHA-256, validates their complete shape, and rejects expiry, tampering, room mismatch, revoked invites, and invites whose issuing owner has lost authority.
 
-The HTTP control plane is Bearer-only and uses a distinct identity-session secret and claim type. It never accepts a user ID from a request body. Browser origins use an explicit allowlist; wildcard or credentialed CORS is not enabled. JSON routes require exact `Content-Type` and `Content-Length`, enforce a 16 KiB body limit, and return the same generic body for authentication and authorization failures. Invite acceptance is one-time and the consumed ID is persisted atomically.
+The HTTP control plane is Bearer-only and uses a distinct identity-session secret and claim type. It never accepts a user ID from a request body. Identity IDs and display names are NFC-normalized and reject control characters. Browser origins use an explicit allowlist; wildcard or credentialed CORS is not enabled. JSON routes require exact `Content-Type` and `Content-Length`, enforce a 16 KiB body limit, and return the same generic body for authentication and authorization failures. Invite acceptance writes consumption and membership in one atomic commit. Issued invites retain their room and inviter, so an owner cannot revoke an invite from another room.
 
 The server issues a short-lived room session credential only after a live membership lookup. Role is deliberately absent from that credential. `onAuthenticate` and every inbound document message query current membership, so role changes and revocation take effect without waiting for token expiry. A viewer connection is marked read-only by Hocuspocus; a demoted connection is changed to read-only before its next message is handled.
 
@@ -38,7 +38,7 @@ The server sanitizes presence payloads, bounds their size and client IDs, and re
 ## Verified transport behavior
 
 - A live editor-to-viewer demotion rejects that same inbound raw update on the authoritative Y.Doc.
-- Viewer UI uses an isolated network document and a replaceable read-only mirror; a local mutation synchronously replaces the contaminated view from authoritative state.
+- Viewer UI uses an isolated network document and a replaceable read-only mirror; a local mutation synchronously replaces the contaminated view from authoritative state. A live role revision closes the old connection, re-authenticates, and replaces a demoted editor's contaminated document from a fresh authoritative sync.
 - Two independent providers converge, including concurrent offline/online edits after reconnect.
 - A compact binary checkpoint reloads after server restart.
 - Signed awareness identity reaches another provider without forwarding arbitrary client fields.

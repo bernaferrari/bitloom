@@ -1,11 +1,7 @@
 import { HocuspocusProvider } from "@hocuspocus/provider";
 import * as Y from "yjs";
 import type { LocalAwareness } from "./awareness";
-import type {
-  CollaborationProvider,
-  CollaborationProviderSnapshot,
-} from "./provider";
-import { createReadOnlyDocumentMirror, type ReadOnlyDocumentMirror } from "./readOnlyMirror";
+import type { CollaborationProvider, CollaborationProviderSnapshot } from "./provider";
 
 export type RemoteCollaborationProviderOptions = {
   roomId: string;
@@ -13,6 +9,7 @@ export type RemoteCollaborationProviderOptions = {
   token: string | (() => string) | (() => Promise<string>);
   document: Y.Doc;
   awareness: LocalAwareness;
+  /** Optimistic UI hint only. The authenticated server scope remains authoritative. */
   writable: boolean;
   onDocumentReplaced?: (document: Y.Doc) => void;
   WebSocketPolyfill?: unknown;
@@ -21,69 +18,147 @@ export type RemoteCollaborationProviderOptions = {
 export function createRemoteCollaborationProvider(
   options: RemoteCollaborationProviderOptions,
 ): CollaborationProvider {
-  const networkDocument = options.writable ? options.document : new Y.Doc();
-  let mirror: ReadOnlyDocumentMirror | null = null;
   let currentDocument = options.document;
+  let networkDocument = new Y.Doc();
+  let hocus: HocuspocusProvider;
+  let generation = 0;
+  let destroyed = false;
+  let actualWritable = false;
   const listeners = new Set<(snapshot: CollaborationProviderSnapshot) => void>();
   let snapshot: CollaborationProviderSnapshot = {
     kind: "remote",
     status: "connecting",
     remoteSynchronized: false,
-    writable: options.writable,
-    limitation: null,
+    writable: false,
+    limitation: options.writable ? "authorization-pending" : null,
   };
+
   const publish = (patch: Partial<CollaborationProviderSnapshot>) => {
     snapshot = { ...snapshot, ...patch };
     listeners.forEach((listener) => listener(snapshot));
   };
 
-  const provider = new HocuspocusProvider({
-    name: options.roomId,
-    url: options.url,
-    document: networkDocument,
-    token: options.token,
-    sessionAwareness: true,
-    ...(options.WebSocketPolyfill ? { WebSocketPolyfill: options.WebSocketPolyfill } : {}),
-    onStatus: ({ status }) => publish({
-      status: status === "connected" ? "connected" : status === "connecting" ? "connecting" : "disconnected",
-    }),
-    onAuthenticated: ({ scope }) => publish({ writable: scope === "read-write" }),
-    onAuthenticationFailed: () => publish({
-      status: "authentication-failed",
-      remoteSynchronized: false,
-      writable: false,
-    }),
-    onSynced: ({ state }) => publish({ remoteSynchronized: state }),
-    onDisconnect: () => publish({ status: "disconnected", remoteSynchronized: false }),
-    onAwarenessChange: ({ states }) => {
-      const seen = new Set<number>();
-      for (const state of states) {
-        seen.add(state.clientId);
-        options.awareness.applyRemote(state.clientId, state);
-      }
-      for (const clientId of options.awareness.getStates().keys()) {
-        if (clientId !== options.awareness.clientID && !seen.has(clientId)) {
-          options.awareness.applyRemote(clientId, null);
-        }
-      }
-    },
-  });
+  const replaceVisibleFromNetwork = () => {
+    const next = new Y.Doc();
+    Y.applyUpdate(next, Y.encodeStateAsUpdate(networkDocument), "network-authoritative");
+    currentDocument.off("update", onVisibleUpdate);
+    currentDocument = next;
+    currentDocument.on("update", onVisibleUpdate);
+    options.onDocumentReplaced?.(currentDocument);
+  };
+
+  function onVisibleUpdate(update: Uint8Array, origin: unknown) {
+    if (origin === "network-bridge") return;
+    if (!actualWritable) {
+      replaceVisibleFromNetwork();
+      return;
+    }
+    Y.applyUpdate(networkDocument, update, "ui-bridge");
+  }
+
+  const onNetworkUpdate = (update: Uint8Array, origin: unknown) => {
+    if (origin === "ui-bridge") return;
+    Y.applyUpdate(currentDocument, update, "network-bridge");
+  };
 
   const publishLocalAwareness = () => {
     const local = options.awareness.getLocalState();
     for (const [field, value] of Object.entries(local ?? {})) {
-      provider.setAwarenessField(field, value);
+      hocus?.setAwarenessField(field, value);
     }
   };
-  options.awareness.on("change", publishLocalAwareness);
-  publishLocalAwareness();
 
-  if (!options.writable) {
-    mirror = createReadOnlyDocumentMirror(networkDocument, (document) => {
-      currentDocument = document;
-      options.onDocumentReplaced?.(document);
+  const startNetworkProvider = () => {
+    const myGeneration = ++generation;
+    const provider = new HocuspocusProvider({
+      name: options.roomId,
+      url: options.url,
+      document: networkDocument,
+      token: options.token,
+      sessionAwareness: true,
+      ...(options.WebSocketPolyfill ? { WebSocketPolyfill: options.WebSocketPolyfill } : {}),
+      onStatus: ({ status }) => {
+        if (myGeneration !== generation) return;
+        publish({
+          status: status === "connected" ? "connected" : status === "connecting" ? "connecting" : "disconnected",
+        });
+      },
+      onAuthenticated: ({ scope }) => {
+        if (myGeneration !== generation) return;
+        const wasWritable = actualWritable;
+        actualWritable = scope === "read-write";
+        publish({ writable: actualWritable, limitation: actualWritable ? null : "server-read-only" });
+        if (actualWritable) {
+          Y.applyUpdate(networkDocument, Y.encodeStateAsUpdate(currentDocument), "ui-bridge");
+        } else if (wasWritable) {
+          resetNetworkForReadOnly();
+        }
+      },
+      onAuthenticationFailed: () => {
+        if (myGeneration !== generation) return;
+        actualWritable = false;
+        publish({
+          status: "authentication-failed",
+          remoteSynchronized: false,
+          writable: false,
+          limitation: "authentication-failed",
+        });
+      },
+      onSynced: ({ state }) => {
+        if (myGeneration !== generation) return;
+        if (state && !actualWritable) replaceVisibleFromNetwork();
+        publish({ remoteSynchronized: state });
+      },
+      onDisconnect: () => {
+        if (myGeneration !== generation) return;
+        publish({ status: "disconnected", remoteSynchronized: false });
+      },
+      onClose: ({ event }) => {
+        if (myGeneration !== generation || event.reason !== "authorization_changed") return;
+        actualWritable = false;
+        resetNetworkForReadOnly();
+      },
+      onAwarenessChange: ({ states }) => {
+        if (myGeneration !== generation) return;
+        const ownClientId = provider.awareness?.clientID;
+        const seen = new Set<number>();
+        for (const state of states) {
+          if (state.clientId === ownClientId) continue;
+          seen.add(state.clientId);
+          options.awareness.applyRemote(state.clientId, state);
+        }
+        for (const clientId of options.awareness.getStates().keys()) {
+          if (clientId !== options.awareness.clientID && !seen.has(clientId)) {
+            options.awareness.applyRemote(clientId, null);
+          }
+        }
+      },
     });
+    hocus = provider;
+    publishLocalAwareness();
+  };
+
+  function resetNetworkForReadOnly() {
+    if (destroyed) return;
+    const previous = hocus;
+    networkDocument.off("update", onNetworkUpdate);
+    networkDocument = new Y.Doc();
+    networkDocument.on("update", onNetworkUpdate);
+    actualWritable = false;
+    publish({
+      status: "connecting",
+      remoteSynchronized: false,
+      writable: false,
+      limitation: "server-read-only",
+    });
+    startNetworkProvider();
+    previous.destroy();
   }
+
+  currentDocument.on("update", onVisibleUpdate);
+  networkDocument.on("update", onNetworkUpdate);
+  options.awareness.on("change", publishLocalAwareness);
+  startNetworkProvider();
 
   return {
     get document() {
@@ -96,15 +171,18 @@ export function createRemoteCollaborationProvider(
       return () => listeners.delete(listener);
     },
     connect() {
-      void provider.configuration.websocketProvider.connect();
+      void hocus.configuration.websocketProvider.connect();
     },
     disconnect() {
-      provider.configuration.websocketProvider.disconnect();
+      hocus.configuration.websocketProvider.disconnect();
     },
     destroy() {
+      destroyed = true;
+      generation += 1;
       options.awareness.off("change", publishLocalAwareness);
-      mirror?.destroy();
-      provider.destroy();
+      currentDocument.off("update", onVisibleUpdate);
+      networkDocument.off("update", onNetworkUpdate);
+      hocus.destroy();
       listeners.clear();
     },
   };

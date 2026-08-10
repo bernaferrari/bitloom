@@ -11,6 +11,14 @@ export interface IdentityVerifier {
 
 export const MAX_IDENTITY_TTL_MS = 60 * 60 * 1_000;
 
+export function normalizeIdentityText(value: string): string {
+  const normalized = value.normalize("NFC").trim();
+  if (!normalized || normalized.length > 256 || /[\u0000-\u001f\u007f-\u009f]/u.test(normalized)) {
+    throw new CollaborationAuthError("credential_invalid");
+  }
+  return normalized;
+}
+
 export class SignedIdentityVerifier implements IdentityVerifier {
   constructor(
     private readonly secret: string,
@@ -19,14 +27,20 @@ export class SignedIdentityVerifier implements IdentityVerifier {
 
   async verify(credential: string): Promise<AuthenticatedIdentity> {
     const claims = verifyIdentityCredential(credential, this.secret, this.now());
-    return { userId: claims.userId, displayName: claims.displayName };
+    const userId = normalizeIdentityText(claims.userId);
+    const displayName = normalizeIdentityText(claims.displayName);
+    if (userId !== claims.userId || displayName !== claims.displayName) {
+      throw new CollaborationAuthError("credential_invalid");
+    }
+    return { userId, displayName };
   }
 
   issue(userId: string, displayName = userId, ttlMs = 15 * 60 * 1_000): string {
-    if (!userId || userId.length > 256 || !Number.isSafeInteger(ttlMs)
-      || !displayName || displayName.length > 256 || ttlMs <= 0 || ttlMs > MAX_IDENTITY_TTL_MS) {
+    if (!Number.isSafeInteger(ttlMs) || ttlMs <= 0 || ttlMs > MAX_IDENTITY_TTL_MS) {
       throw new CollaborationAuthError("credential_invalid");
     }
+    userId = normalizeIdentityText(userId);
+    displayName = normalizeIdentityText(displayName);
     const issuedAt = this.now();
     return createSignedToken({
       kind: "identity-session",

@@ -46,7 +46,7 @@ describe("RoomAccessService", () => {
 
     now = 6_000;
     const revoked = await access.issueInvite("room-a", "owner-a", "viewer", 100);
-    await directory.revokeInvite(revoked.claims.inviteId);
+    await directory.revokeInvite("room-a", revoked.claims.inviteId);
     await expectCode(access.acceptInvite(revoked.token, "user-b"), "invite_revoked");
   });
 
@@ -97,5 +97,21 @@ describe("RoomAccessService", () => {
     const access = new RoomAccessService(directory, SECRET, () => 20_000);
     await expectCode(access.revokeMember("room-a", "owner-a", "owner-a"), "permission_denied");
     expect(await directory.getMembership("room-a", "owner-a")).toMatchObject({ revokedAt: null });
+  });
+
+  it("does not let an owner revoke another room's invite", async () => {
+    const directory = new MemoryMembershipDirectory();
+    await directory.setMembership("room-a", "owner-a", "owner");
+    await directory.setMembership("room-b", "owner-b", "owner");
+    const access = new RoomAccessService(directory, SECRET, () => 20_000);
+    const invite = await access.issueInvite("room-b", "owner-b", "viewer", 1_000);
+    await expectCode(
+      access.revokeInvite("room-a", "owner-a", invite.claims.inviteId),
+      "permission_denied",
+    );
+    await expect(access.acceptInvite(invite.token, "user-b")).resolves.toMatchObject({
+      roomId: "room-b",
+      role: "viewer",
+    });
   });
 });

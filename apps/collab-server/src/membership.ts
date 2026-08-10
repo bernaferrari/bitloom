@@ -15,6 +15,7 @@ import {
 } from "./tokens.js";
 
 export type MembershipRecord = RoomMembership & { revision: number };
+export type InviteRecord = InviteClaims & { status: "active" | "revoked" | "consumed" };
 export const MAX_INVITE_TTL_MS = 24 * 60 * 60 * 1_000;
 export const MAX_SESSION_TTL_MS = 60 * 60 * 1_000;
 
@@ -29,14 +30,17 @@ export interface MembershipDirectory {
   setMembership(roomId: string, userId: string, role: CollaborationRole): Promise<MembershipRecord>;
   revokeMembership(roomId: string, userId: string, revokedAt: number): Promise<void>;
   listMemberships(roomId: string): Promise<MembershipRecord[]>;
-  isInviteRevoked(inviteId: string): Promise<boolean>;
-  revokeInvite(inviteId: string): Promise<void>;
-  consumeInvite(inviteId: string): Promise<boolean>;
+  registerInvite(claims: InviteClaims): Promise<void>;
+  revokeInvite(roomId: string, inviteId: string): Promise<boolean>;
+  consumeInviteAndSetMembership(
+    claims: InviteClaims,
+    userId: string,
+  ): Promise<MembershipRecord | null>;
 }
 
 export class MemoryMembershipDirectory implements MembershipDirectory {
   private readonly memberships = new Map<string, MembershipRecord>();
-  private readonly revokedInvites = new Set<string>();
+  private readonly invites = new Map<string, InviteRecord>();
 
   private key(roomId: string, userId: string): string {
     return `${roomId}\0${userId}`;
@@ -78,18 +82,38 @@ export class MemoryMembershipDirectory implements MembershipDirectory {
     return [...this.memberships.values()].filter((membership) => membership.roomId === roomId);
   }
 
-  async isInviteRevoked(inviteId: string): Promise<boolean> {
-    return this.revokedInvites.has(inviteId);
+  async registerInvite(claims: InviteClaims): Promise<void> {
+    if (this.invites.has(claims.inviteId)) throw new Error("invite_id_collision");
+    this.invites.set(claims.inviteId, { ...claims, status: "active" });
   }
 
-  async revokeInvite(inviteId: string): Promise<void> {
-    this.revokedInvites.add(inviteId);
-  }
-
-  async consumeInvite(inviteId: string): Promise<boolean> {
-    if (this.revokedInvites.has(inviteId)) return false;
-    this.revokedInvites.add(inviteId);
+  async revokeInvite(roomId: string, inviteId: string): Promise<boolean> {
+    const invite = this.invites.get(inviteId);
+    if (!invite || invite.roomId !== roomId || invite.status !== "active") return false;
+    this.invites.set(inviteId, { ...invite, status: "revoked" });
     return true;
+  }
+
+  async consumeInviteAndSetMembership(
+    claims: InviteClaims,
+    userId: string,
+  ): Promise<MembershipRecord | null> {
+    const invite = this.invites.get(claims.inviteId);
+    if (!invite || invite.status !== "active" || invite.roomId !== claims.roomId
+      || invite.invitedByUserId !== claims.invitedByUserId || invite.role !== claims.role
+      || invite.expiresAt !== claims.expiresAt) return null;
+    const key = this.key(claims.roomId, userId);
+    const previous = this.memberships.get(key);
+    const membership: MembershipRecord = {
+      roomId: claims.roomId,
+      userId,
+      role: claims.role,
+      revokedAt: null,
+      revision: (previous?.revision ?? 0) + 1,
+    };
+    this.memberships.set(key, membership);
+    this.invites.set(claims.inviteId, { ...invite, status: "consumed" });
+    return membership;
   }
 }
 
@@ -119,20 +143,17 @@ export class RoomAccessService {
       issuedAt,
       expiresAt: issuedAt + ttlMs,
     };
+    await this.directory.registerInvite(claims);
     return { token: createSignedToken(claims, this.secret), claims };
   }
 
   async acceptInvite(token: string, authenticatedUserId: string): Promise<MembershipRecord> {
     const claims = verifyInviteToken(token, this.secret, this.now());
-    if (await this.directory.isInviteRevoked(claims.inviteId)) {
-      throw new CollaborationAuthError("invite_revoked");
-    }
     const inviter = await this.requireLiveMembership(claims.roomId, claims.invitedByUserId);
     if (inviter.role !== "owner") throw new CollaborationAuthError("permission_denied");
-    if (!(await this.directory.consumeInvite(claims.inviteId))) {
-      throw new CollaborationAuthError("invite_revoked");
-    }
-    return this.directory.setMembership(claims.roomId, authenticatedUserId, claims.role);
+    const membership = await this.directory.consumeInviteAndSetMembership(claims, authenticatedUserId);
+    if (!membership) throw new CollaborationAuthError("invite_revoked");
+    return membership;
   }
 
   async issueSessionCredential(
@@ -185,7 +206,9 @@ export class RoomAccessService {
   async revokeInvite(roomId: string, actorUserId: string, inviteId: string): Promise<void> {
     const actor = await this.requireLiveMembership(roomId, actorUserId);
     if (actor.role !== "owner") throw new CollaborationAuthError("permission_denied");
-    await this.directory.revokeInvite(inviteId);
+    if (!(await this.directory.revokeInvite(roomId, inviteId))) {
+      throw new CollaborationAuthError("permission_denied");
+    }
   }
 
   async revokeMember(roomId: string, actorUserId: string, targetUserId: string): Promise<void> {
