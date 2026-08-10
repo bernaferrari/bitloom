@@ -70,8 +70,10 @@ import { alignSelectionCommands, distributeSelectionCommands, mirrorSelectionCom
 import { createCameraEffects } from "./workspace/effects";
 import {
   CONNECT_PINS_EVENT,
+  INSERT_COMPONENT_EVENT,
   PLACE_COMPONENT_EVENT,
   resolveSemanticConnection,
+  viewportPlacementPoint,
   type SemanticConnectRequest,
   type SemanticPlaceRequest,
 } from "./workspace/semanticCommands";
@@ -3591,6 +3593,45 @@ function toggleClock() {
       setSeededEmpty(true);
       refresh();
     };
+    const onInsertComponent = (event: Event) => {
+      if (!renderer || !canvasEl || !binding) return;
+      if (role() === "viewer") {
+        setStatus(t("banner.viewerStatus", localeId()));
+        return;
+      }
+      const typeId = (event as CustomEvent<{ typeId?: string }>).detail?.typeId;
+      const definition = typeId ? listPaletteAll().find((component) => component.typeId === typeId) : undefined;
+      if (!typeId || !definition) return;
+      const rect = canvasEl.getBoundingClientRect();
+      const screen = renderer.clientToScreen(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      const center = screenToWorld(renderer.getCamera(), screen);
+      const position = viewportPlacementPoint(
+        center,
+        { width: definition.width, height: definition.height },
+        listComponents(binding).map((component) => {
+          const size = componentSize(component);
+          return { x: component.x, y: component.y, width: size.w, height: size.h };
+        }),
+        GRID,
+      );
+      const id = dispatchDocumentCommand({ type: "component.place", typeId, position, options: { layerId: activeLayerId() } });
+      if (!id) return;
+      setRecentTypeIds((previous) => {
+        const next = [typeId, ...previous.filter((candidate) => candidate !== typeId)].slice(0, 12);
+        try { localStorage.setItem("cs.recentParts", JSON.stringify(next)); } catch { /* storage is optional */ }
+        return next;
+      });
+      setPlaceType(typeId);
+      setLastPlaceType(typeId);
+      setSelectedIds([id]);
+      setSelectedWireIds([]);
+      setTool("select");
+      setSeededEmpty(true);
+      setStatus(t("status.placeArmed", localeId()).replace("{name}", componentCopy(typeId, localeId(), { name: typeId.replace(/^C-/, "") }).name));
+      track({ type: "component_place", typeId });
+      refresh();
+      queueMicrotask(() => canvasEl?.focus({ preventScroll: true }));
+    };
     const onSemanticConnect = (event: Event) => {
       if (!binding) return;
       const request = (event as CustomEvent<SemanticConnectRequest>).detail;
@@ -3603,9 +3644,11 @@ function toggleClock() {
     };
     window.addEventListener(PLACE_COMPONENT_EVENT, onSemanticPlace);
     window.addEventListener(CONNECT_PINS_EVENT, onSemanticConnect);
+    window.addEventListener(INSERT_COMPONENT_EVENT, onInsertComponent);
     onCleanup(() => {
       window.removeEventListener(PLACE_COMPONENT_EVENT, onSemanticPlace);
       window.removeEventListener(CONNECT_PINS_EVENT, onSemanticConnect);
+      window.removeEventListener(INSERT_COMPONENT_EVENT, onInsertComponent);
     });
 
     void (async () => {

@@ -3,8 +3,8 @@ import { formatCommandShortcut, searchCommands, type CommandCategory, type Comma
 import type { LocaleId } from "../lib/i18n";
 
 const CATEGORY_LABELS: Record<LocaleId, Record<CommandCategory, string>> = {
-  en: { navigation: "Navigation", tools: "Tools", simulation: "Simulation", view: "View", export: "Export" },
-  "pt-BR": { navigation: "Navegação", tools: "Ferramentas", simulation: "Simulação", view: "Visualização", export: "Exportar" },
+  en: { navigation: "Navigation", components: "Components", tools: "Tools", simulation: "Simulation", view: "View", export: "Export" },
+  "pt-BR": { navigation: "Navegação", components: "Componentes", tools: "Ferramentas", simulation: "Simulação", view: "Visualização", export: "Exportar" },
 };
 
 type CommandPaletteProps = {

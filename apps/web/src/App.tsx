@@ -12,6 +12,9 @@ import { applyDeckMode, defaultDeckMode } from "./lib/deckDetect";
 import { CommandPalette } from "./components/CommandPalette";
 import { formatCommandShortcut, type CommandItem } from "./lib/commandPalette";
 import { shortcutForStudioCommand } from "./editor/keyboard/intents";
+import { INSERT_COMPONENT_EVENT } from "./editor/workspace/semanticCommands";
+import { listPaletteAll } from "@signal-foundry/components";
+import { componentCopy } from "./lib/componentCopy";
 
 const localeId = () => configuredLocale() as LocaleId;
 
@@ -41,7 +44,10 @@ export function App(props: RouteSectionProps) {
 
   const inStudio = () => location.pathname.startsWith("/project/");
 
-  const commands = (): CommandItem[] => [
+  const insertComponent = (typeId: string) => window.dispatchEvent(new CustomEvent(INSERT_COMPONENT_EVENT, { detail: { typeId } }));
+
+  const commands = (): CommandItem[] => {
+    const navigationCommands: CommandItem[] = [
     { id: "home", label: t("cmd.home", localeId()), category: "navigation", keywords: ["projects"], run: () => navigate("/") },
     {
       id: "new",
@@ -54,6 +60,26 @@ export function App(props: RouteSectionProps) {
       },
     },
     { id: "analytics", label: t("cmd.analytics", localeId()), category: "navigation", keywords: ["usage"], run: () => navigate("/analytics") },
+    ];
+    if (!inStudio()) return navigationCommands;
+
+    const priority = new Map(["C-INPUT", "C-NOT", "C-OUTPUT", "C-CLOCK", "C-DFF"].map((typeId, index) => [typeId, index]));
+    const uniqueCatalog = [...new Map(listPaletteAll().map((component) => [component.typeId, component])).values()];
+    const componentCommands: CommandItem[] = uniqueCatalog
+      .map((component, index) => ({ component, index }))
+      .sort((left, right) => (priority.get(left.component.typeId) ?? 100 + left.index) - (priority.get(right.component.typeId) ?? 100 + right.index))
+      .map(({ component }) => {
+        const copy = componentCopy(component.typeId, localeId(), component);
+        return {
+          id: `insert-${component.typeId.toLowerCase()}`,
+          label: localeId() === "pt-BR" ? `Inserir ${copy.name}` : `Insert ${copy.name}`,
+          category: "components" as const,
+          keywords: [component.typeId, component.family, component.name, component.description, copy.description],
+          run: () => insertComponent(component.typeId),
+        };
+      });
+
+    return [...navigationCommands, ...componentCommands,
     {
       id: "palette-select",
       label: t("cmd.toolMove", localeId()),
@@ -104,7 +130,8 @@ export function App(props: RouteSectionProps) {
     { id: "open-inspector", label: localeId() === "pt-BR" ? "Abrir inspetor" : "Open inspector", category: "view", keywords: ["properties", "right rail"], run: () => window.dispatchEvent(new CustomEvent("cs:open-inspector")) },
     { id: "frame-selection", label: localeId() === "pt-BR" ? "Enquadrar seleção" : "Frame selection", category: "view", keywords: ["zoom", "fit"], shortcut: shortcutForStudioCommand("frame-selection"), run: () => window.dispatchEvent(new CustomEvent("cs:frame-selection")) },
     { id: "toggle-grid", label: localeId() === "pt-BR" ? "Alternar grade" : "Toggle grid", category: "view", keywords: ["canvas", "dots"], shortcut: shortcutForStudioCommand("toggle-grid"), run: () => window.dispatchEvent(new CustomEvent("cs:toggle-grid")) },
-  ];
+    ];
+  };
 
   const openCommandPalette = () => {
     commandReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;

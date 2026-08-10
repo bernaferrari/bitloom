@@ -2,10 +2,48 @@ import type { EditorPoint } from "../selection/geometry";
 
 export const PLACE_COMPONENT_EVENT = "circuit-studio:place-component";
 export const CONNECT_PINS_EVENT = "circuit-studio:connect-pins";
+export const INSERT_COMPONENT_EVENT = "circuit-studio:insert-component";
 
 export type SemanticPlaceRequest = Readonly<{ typeId: string; position: EditorPoint }>;
 export type SemanticPinRef = Readonly<{ componentIndex: number; pinId: string }>;
 export type SemanticConnectRequest = Readonly<{ from: SemanticPinRef; to: SemanticPinRef }>;
+
+export type PlacementSize = Readonly<{ width: number; height: number }>;
+export type PlacementRect = EditorPoint & PlacementSize;
+
+export function viewportPlacementPoint(
+  center: EditorPoint,
+  size: PlacementSize,
+  occupied: readonly PlacementRect[],
+  grid = 20,
+): EditorPoint {
+  const snap = (value: number) => Math.round(value / grid) * grid;
+  const origin = { x: snap(center.x - size.width / 2), y: snap(center.y - size.height / 2) };
+  const clear = (point: EditorPoint) => occupied.every((other) =>
+    point.x + size.width + grid <= other.x
+    || point.x >= other.x + other.width + grid
+    || point.y + size.height + grid <= other.y
+    || point.y >= other.y + other.height + grid,
+  );
+  if (clear(origin)) return origin;
+  for (let ring = 1; ring <= 16; ring += 1) {
+    const radiusX = ring * (Math.max(size.width, ...occupied.map(({ width }) => width)) + grid);
+    const radiusY = ring * (Math.max(size.height, ...occupied.map(({ height }) => height)) + grid);
+    const candidates = [
+      { x: snap(origin.x - radiusX), y: origin.y },
+      { x: snap(origin.x + radiusX), y: origin.y },
+      { x: origin.x, y: snap(origin.y - radiusY) },
+      { x: origin.x, y: snap(origin.y + radiusY) },
+      { x: snap(origin.x - radiusX), y: snap(origin.y - radiusY) },
+      { x: snap(origin.x + radiusX), y: snap(origin.y - radiusY) },
+      { x: snap(origin.x - radiusX), y: snap(origin.y + radiusY) },
+      { x: snap(origin.x + radiusX), y: snap(origin.y + radiusY) },
+    ];
+    const candidate = candidates.find(clear);
+    if (candidate) return candidate;
+  }
+  return origin;
+}
 
 export function resolveSemanticConnection<T>(
   components: readonly T[],

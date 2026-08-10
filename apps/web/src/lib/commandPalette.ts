@@ -1,4 +1,4 @@
-export type CommandCategory = "navigation" | "tools" | "simulation" | "view" | "export";
+export type CommandCategory = "navigation" | "components" | "tools" | "simulation" | "view" | "export";
 
 export type CommandItem = Readonly<{
   id: string;

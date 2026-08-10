@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveSemanticConnection } from "./semanticCommands";
+import { resolveSemanticConnection, viewportPlacementPoint } from "./semanticCommands";
 
 describe("semantic canvas commands", () => {
   it("resolves stable component ordinals and named pins", () => {
@@ -33,5 +33,21 @@ describe("semantic canvas commands", () => {
         (component) => component.pins,
       ),
     ).toBeNull();
+  });
+
+  it("places at the snapped viewport center and finds the nearest free slot", () => {
+    expect(viewportPlacementPoint({ x: 100, y: 100 }, { width: 80, height: 40 }, [], 20)).toEqual({ x: 60, y: 80 });
+    expect(viewportPlacementPoint({ x: 100, y: 100 }, { width: 80, height: 40 }, [{ x: 60, y: 80, width: 80, height: 40 }], 20)).toEqual({ x: -40, y: 80 });
+  });
+
+  it("does not overlap wider occupied component bounds", () => {
+    const point = viewportPlacementPoint(
+      { x: 100, y: 100 },
+      { width: 160, height: 80 },
+      [{ x: 20, y: 60, width: 160, height: 80 }],
+      20,
+    );
+    expect(point).toEqual({ x: -160, y: 60 });
+    expect(point.x + 160 + 20).toBeLessThanOrEqual(20);
   });
 });
