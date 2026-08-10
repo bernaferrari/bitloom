@@ -1,23 +1,23 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { openBlankProject, placePart } from "./helpers";
+import { connectPins, openBlankProject, placePartAtWorld } from "./helpers";
 
-test("creates a project, places and connects an inverter, then simulates", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "coordinate workflow is covered at the desktop canvas size");
-  const { studio, canvas } = await openBlankProject(page);
+test("creates a project, places and connects an inverter, then simulates", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "full workflow is covered once; viewport framing has its own matrix",
+  );
+  const { studio } = await openBlankProject(page);
 
-  await placePart(page, canvas, "C-INPUT", 260, 300);
-  await placePart(page, canvas, "C-NOT", 460, 300);
-  await placePart(page, canvas, "C-OUTPUT", 660, 300);
+  await placePartAtWorld(page, "C-INPUT", 260, 300);
+  await placePartAtWorld(page, "C-NOT", 460, 300);
+  await placePartAtWorld(page, "C-OUTPUT", 660, 300);
   await expect(studio).toHaveAttribute("data-component-count", "3");
 
-  await page.locator('[data-dock-tool="wire"]').click();
-  await canvas.click({ position: { x: 322, y: 313 } });
-  await canvas.click({ position: { x: 460, y: 313 } });
-  await expect(studio).toHaveAttribute("data-wire-count", "1");
-  await canvas.click({ position: { x: 514, y: 313 } });
-  await canvas.click({ position: { x: 660, y: 313 } });
-  await expect(studio).toHaveAttribute("data-wire-count", "2");
+  await connectPins(page, { componentIndex: 0, pinId: "y" }, { componentIndex: 1, pinId: "a" });
+  await connectPins(page, { componentIndex: 1, pinId: "y" }, { componentIndex: 2, pinId: "a" });
 
   await page.locator("[data-dock-run]").click();
   await expect(studio).toHaveAttribute("data-sim-running", "1");

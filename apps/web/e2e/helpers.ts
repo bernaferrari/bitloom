@@ -31,7 +31,43 @@ export async function placePart(page: Page, canvas: Locator, typeId: string, x: 
   await expect(studio).toHaveAttribute("data-place-ready", "true");
 }
 
+export async function placePartAtWorld(page: Page, typeId: string, x: number, y: number) {
+  const studio = page.locator("[data-component-count]");
+  const before = Number(await studio.getAttribute("data-component-count"));
+  await page.evaluate(
+    ({ typeId, x, y }) => {
+      window.dispatchEvent(
+        new CustomEvent("circuit-studio:place-component", {
+          detail: { typeId, position: { x, y } },
+        }),
+      );
+    },
+    { typeId, x, y },
+  );
+  await expect(studio).toHaveAttribute("data-component-count", String(before + 1));
+}
+
+export async function connectPins(
+  page: Page,
+  from: { componentIndex: number; pinId: string },
+  to: { componentIndex: number; pinId: string },
+) {
+  const studio = page.locator("[data-wire-count]");
+  const before = Number(await studio.getAttribute("data-wire-count"));
+  await page.evaluate(
+    ({ from, to }) => {
+      window.dispatchEvent(
+        new CustomEvent("circuit-studio:connect-pins", { detail: { from, to } }),
+      );
+    },
+    { from, to },
+  );
+  await expect(studio).toHaveAttribute("data-wire-count", String(before + 1));
+}
+
 export async function primaryShortcut(page: Page, key: string) {
-  const modifier = await page.evaluate(() => (/Mac|iPhone|iPad/.test(navigator.platform) ? "Meta" : "Control"));
+  const modifier = await page.evaluate(() =>
+    /Mac|iPhone|iPad/.test(navigator.platform) ? "Meta" : "Control",
+  );
   await page.keyboard.press(`${modifier}+${key}`);
 }

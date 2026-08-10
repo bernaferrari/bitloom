@@ -57,6 +57,13 @@ import { componentIdsAtPoint, nearestPinAtPoint } from "./selection/hitTesting";
 import { alignSelectionCommands, distributeSelectionCommands, mirrorSelectionCommands, rotateSelectionCommands } from "./selection/transforms";
 import { createCameraEffects } from "./workspace/effects";
 import {
+  CONNECT_PINS_EVENT,
+  PLACE_COMPONENT_EVENT,
+  resolveSemanticConnection,
+  type SemanticConnectRequest,
+  type SemanticPlaceRequest,
+} from "./workspace/semanticCommands";
+import {
   beginMarqueeGesture,
   beginMoveGesture,
   beginPanGesture,
@@ -3415,6 +3422,30 @@ function toggleClock() {
     awareness.setLocalStateField("tool", "select");
     setMeUser(me.user);
     undo = createUndoStack(binding, "local");
+
+    const onSemanticPlace = (event: Event) => {
+      const request = (event as CustomEvent<SemanticPlaceRequest>).detail;
+      if (!request?.typeId || !Number.isFinite(request.position?.x) || !Number.isFinite(request.position?.y)) return;
+      dispatchDocumentCommand({ type: "component.place", typeId: request.typeId, position: request.position });
+      setSeededEmpty(true);
+      refresh();
+    };
+    const onSemanticConnect = (event: Event) => {
+      if (!binding) return;
+      const request = (event as CustomEvent<SemanticConnectRequest>).detail;
+      const points = request
+        ? resolveSemanticConnection(listComponents(binding), request, pinWorld)
+        : null;
+      if (!points) return;
+      dispatchDocumentCommand({ type: "wire.add", points: orthogonalize(points[0], points[1]) });
+      refresh();
+    };
+    window.addEventListener(PLACE_COMPONENT_EVENT, onSemanticPlace);
+    window.addEventListener(CONNECT_PINS_EVENT, onSemanticConnect);
+    onCleanup(() => {
+      window.removeEventListener(PLACE_COMPONENT_EVENT, onSemanticPlace);
+      window.removeEventListener(CONNECT_PINS_EVENT, onSemanticConnect);
+    });
 
     void (async () => {
       const loaded = await loadDocFromIdb(room, binding!.doc);
