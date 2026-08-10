@@ -4,6 +4,7 @@ import { openBlankProject, primaryShortcut } from "./helpers";
 const LARGE_COMPONENT_COUNT = 10_000;
 const HYDRATION_BUDGET_MS = 10_000;
 const MUTATION_P95_BUDGET_MS = 50;
+const VISIBLE_OBJECT_BUDGET = 2_020; // 2k document objects plus the fixed Living Device scaffold.
 
 function percentile(samples: number[], fraction: number): number {
   const sorted = [...samples].sort((a, b) => a - b);
@@ -47,6 +48,28 @@ test("keeps 10k-component hydration, mutation, undo, and tree navigation respons
   await expect(studio).toHaveAttribute("data-hydration-state", "ready", { timeout: HYDRATION_BUDGET_MS });
   await expect(studio).toHaveAttribute("data-component-count", String(LARGE_COMPONENT_COUNT));
   const hydrationMs = Date.now() - hydrationStart;
+
+  const framePerformance = await page.locator("canvas.circuit-canvas").evaluate(async (canvas) => {
+    const rect = canvas.getBoundingClientRect();
+    for (let index = 0; index < 120; index += 1) {
+      canvas.dispatchEvent(new WheelEvent("wheel", {
+        bubbles: true,
+        cancelable: true,
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2,
+        deltaY: index % 2 === 0 ? 24 : -24,
+      }));
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    }
+    return {
+      samples: Number(canvas.dataset.renderFrameSamples),
+      medianMs: Number(canvas.dataset.renderFrameMedianMs),
+      p95Ms: Number(canvas.dataset.renderFrameP95Ms),
+      maxMs: Number(canvas.dataset.renderFrameMaxMs),
+      jankRate: Number(canvas.dataset.renderFrameJankRate),
+      visibleObjects: Number(canvas.dataset.renderVisibleObjects),
+    };
+  });
 
   const mutationMs = await page.evaluate(async () => {
     const samples: number[] = [];
@@ -93,13 +116,18 @@ test("keeps 10k-component hydration, mutation, undo, and tree navigation respons
   const refreshProfile = await page.evaluate(() => (window as unknown as {
     __csRefreshProfile?: { readMs: number; stateMs: number; sceneMs: number; totalMs: number };
   }).__csRefreshProfile ?? null);
-  const measurements = { hydrationMs, mutationP95Ms, undoMs, treeNavigationMs, refreshProfile };
+  const measurements = { hydrationMs, framePerformance, mutationP95Ms, undoMs, treeNavigationMs, refreshProfile };
   console.log("large-circuit-performance", measurements);
   await testInfo.attach("large-circuit-performance.json", {
     body: JSON.stringify(measurements, null, 2),
     contentType: "application/json",
   });
   expect(hydrationMs).toBeLessThanOrEqual(HYDRATION_BUDGET_MS);
+  expect(framePerformance.samples).toBeGreaterThanOrEqual(100);
+  expect(framePerformance.visibleObjects).toBeLessThanOrEqual(VISIBLE_OBJECT_BUDGET);
+  expect(framePerformance.medianMs).toBeLessThanOrEqual(16.7);
+  expect(framePerformance.p95Ms).toBeLessThanOrEqual(25);
+  expect(framePerformance.jankRate).toBeLessThanOrEqual(0.01);
   expect(mutationP95Ms).toBeLessThanOrEqual(MUTATION_P95_BUDGET_MS);
   expect(undoMs).toBeLessThanOrEqual(MUTATION_P95_BUDGET_MS);
   expect(treeNavigationMs).toBeLessThanOrEqual(1_000);

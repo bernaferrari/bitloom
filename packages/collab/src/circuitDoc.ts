@@ -1,4 +1,5 @@
 import * as Y from "yjs";
+import { SYSTEM_TRANSACTION_ORIGIN } from "./transactionOrigins";
 import {
   createComponentId,
   createWireId,
@@ -537,7 +538,10 @@ export function mergeDocs(a: Y.Doc, b: Y.Doc): void {
 }
 
 
-export function ensureDefaultLayers(binding: CircuitBinding, origin = "local"): CircuitLayer[] {
+export function ensureDefaultLayers(
+  binding: CircuitBinding,
+  origin = SYSTEM_TRANSACTION_ORIGIN,
+): CircuitLayer[] {
   readBindingMaps(binding);
   const raw = binding.meta.get("layers");
   if (Array.isArray(raw) && raw.length > 0) {

@@ -98,7 +98,7 @@ Initial regression budgets:
 | Surface | Gate before Plan007 can claim scale |
 | --- | --- |
 | Packed simulator | Verified 1k/5k/10k mixed workloads; p95 no more than 25% above an accepted checked-in baseline on the same runner. |
-| Renderer | A checked-in world-space index must keep a 10k scene to at most 2k candidates with query p95 <=5 ms. Actual Canvas paint must still reach median <=16.7 ms, p95 <=25 ms, and <=1% frames over 33.3 ms before claiming the full frame budget. |
+| Renderer | A checked-in world-space index must keep a 10k scene to at most 2k document candidates with query p95 <=5 ms. Actual Canvas paint must reach median <=16.7 ms, p95 <=25 ms, and <=1% frames over 33.3 ms. |
 | Object tree | DOM row count stays at or below 200 while keyboard navigation addresses a 10k-object document. |
 | Editor mutation | Place, select, wire, undo, and ERC navigation p95 below 50 ms at 10k objects. |
 | Memory | Peak heap and retained heap are recorded for 1k/5k/10k; budget is set only after the first reproducible harness run. |
@@ -107,8 +107,10 @@ Initial regression budgets:
 The renderer now uses a conservative 256-world-unit grid index with stable draw ordering and 96px
 screen-space overscan. `pnpm benchmark:renderer` measures 500 warm queries at 1k, 5k, and 10k objects,
 fails above 2k returned candidates or a 5ms p95, and records runtime/platform metadata. On the M2 Max
-baseline it returned 196 candidates from the 10k scene at 0.018ms p95. Actual Canvas paint,
-remaining editor-interaction and heap budgets are explicitly **unmeasured**. The object tree now virtualizes
+baseline it returned 196 candidates from the 10k scene at 0.018ms p95. The production browser records
+120 Canvas draws from the 10k fixture at 8.7ms median, 10.0ms p95, 19.9ms max, and 0% frames over
+33.3ms while retaining 2,000 document objects plus 16 fixed Living Device scaffold objects. Remaining
+editor-interaction and heap budgets are explicitly **unmeasured**. The object tree now virtualizes
 its logical rows into an 18-row overscanned DOM window; a rendered 10k-component contract proves the
 DOM stays below 20 rows while `Home`, `End`, arrows, expansion, and roving focus address the full model.
 The existing 1,000-component advisory is a product policy threshold, not evidence of a measured limit.
@@ -119,7 +121,7 @@ same M2 Max baseline it records 5.49s fallback-to-Yjs hydration, 12.6ms placemen
 30k-row component/pin/net model. Document updates are frame-coalesced and non-document refreshes reuse
 the normalized model; the previously measured placement p95 was 642ms. The test fails above 10s
 hydration, 50ms placement/undo dispatch, 1s tree navigation, or 20 live tree DOM rows. Wire mutation,
-ERC navigation, actual Canvas frame p95/jank, post-refresh visual latency, and heap are still open gates.
+ERC navigation, post-refresh visual latency, and heap are still open gates.
 
 Route modules are loaded independently. The production build moved from a 5.72 MiB monolithic entry
 to 524 KiB of initial JavaScript (including module preloads), with 162 KiB CSS and a 3.30 MiB largest

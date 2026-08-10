@@ -760,6 +760,12 @@ export function CircuitStudio(props: CircuitStudioProps) {
     });
   };
 
+  function resetUndoForActiveBinding() {
+    undo?.destroy();
+    undo = binding ? createUndoStack(binding) : undefined;
+    refreshUndoFlags();
+  }
+
   const onDocumentUpdate = () => {
     documentRevisionValue += 1;
     setDocumentRevision(documentRevisionValue);
@@ -772,13 +778,12 @@ export function CircuitStudio(props: CircuitStudioProps) {
     binding.doc.off("update", onDocumentUpdate);
     unbindPersist?.();
     unbindPersist = undefined;
-    undo?.destroy();
     binding.doc = nextDocument;
     rebindCircuitDoc(binding);
+    resetUndoForActiveBinding();
     lastRefreshedDocumentRevision = -1;
     setComponentCount(binding.components.size);
     binding.doc.on("update", onDocumentUpdate);
-    undo = createUndoStack(binding, "local");
     const componentIds = new Set(listComponents(binding).map((component) => String(component.id)));
     const wireIds = new Set(listWires(binding).map((wire) => String(wire.id)));
     setSelectedIds((ids) => ids.filter((id) => componentIds.has(id)));
@@ -2050,6 +2055,7 @@ function playFailPulse() {
     if (!binding || !ver.update) return;
     applyVersionUpdate(binding.doc, ver.update);
     rebindCircuitDoc(binding);
+    resetUndoForActiveBinding();
     refresh();
     setVersionDiff(null);
     setCompareVersionId(null);
@@ -2708,7 +2714,7 @@ function playFailPulse() {
     const selected = new Set(selectedIds());
     const d = drag();
     const renderBounds = comps.length >= 1_000 && canvasEl
-      ? viewportWorldBounds(renderer.getCamera(), canvasEl.clientWidth || 1_440, canvasEl.clientHeight || 900, 160)
+      ? viewportWorldBounds(renderer.getCamera(), canvasEl.clientWidth || 1_440, canvasEl.clientHeight || 900, 96)
       : null;
     const intersectsRenderBounds = (x: number, y: number, width: number, height: number) => !renderBounds
       || (x <= renderBounds.x + renderBounds.width
@@ -3906,7 +3912,7 @@ function toggleClock() {
     awareness.setLocalStateField("user", me.user);
     awareness.setLocalStateField("tool", "select");
     setMeUser(me.user);
-    undo = createUndoStack(binding, "local");
+    resetUndoForActiveBinding();
     const injectedCollaborationIdentity = (window as unknown as {
       signalFoundryCollaborationIdentity?: {
         displayName: string;
@@ -7133,6 +7139,7 @@ function focusPredictCoach() {
     const activeBinding = binding;
     const result = await loadDocFromIdbResult(`circuit:${props.circuitId}`, activeBinding.doc);
     rebindCircuitDoc(activeBinding);
+    resetUndoForActiveBinding();
     lastRefreshedDocumentRevision = -1;
     const fallbackCircuit = loadProject(props.project.id)?.circuitDocuments[props.circuitId];
     const durableDocumentIsEmpty = listComponents(activeBinding).length === 0 && listWires(activeBinding).length === 0;

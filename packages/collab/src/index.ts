@@ -89,6 +89,7 @@ export {
   type RoomMembership,
 } from "./protocol";
 export { createUndoStack, type UndoStack } from "./undo";
+export { SYSTEM_TRANSACTION_ORIGIN, USER_TRANSACTION_ORIGIN } from "./transactionOrigins";
 export { captureVersion, applyVersionUpdate, type NamedVersion } from "./versions";
 export {
   bindYjsProvider,

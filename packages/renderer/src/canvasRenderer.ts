@@ -2,6 +2,7 @@ import type { Point } from "@signal-foundry/core";
 import type { Camera, LogicValue, RenderComponent, RenderPin, Scene } from "./types";
 import { createSceneGraph, type SceneGraph } from "./sceneGraph";
 import { SceneSpatialIndex, viewportWorldBounds } from "./spatialIndex";
+import { FramePerformanceWindow, type FramePerformanceSnapshot } from "./framePerformance";
 
 type ThemeName = "light" | "dark";
 
@@ -140,6 +141,7 @@ export class CanvasRenderer {
   private colors: ThemeColors = { ...DARK };
   private flowPhase = 0;
   private lastTs = 0;
+  private readonly framePerformance = new FramePerformanceWindow();
 
   constructor(canvas: HTMLCanvasElement, camera: Camera, scene: Scene) {
     const ctx = canvas.getContext("2d");
@@ -168,6 +170,10 @@ export class CanvasRenderer {
 
   getCamera(): Camera {
     return this.graph.camera;
+  }
+
+  getFramePerformance(): FramePerformanceSnapshot {
+    return this.framePerformance.snapshot();
   }
 
   setTheme(theme: "light" | "dark" | string): void {
@@ -214,6 +220,7 @@ export class CanvasRenderer {
   }
 
   private draw(): void {
+    const frameStarted = performance.now();
     const { ctx, canvas, graph, colors } = this;
     const { camera, scene, dpr } = graph;
     const w = canvas.width / dpr;
@@ -378,6 +385,13 @@ export class CanvasRenderer {
     }
 
     ctx.restore();
+    const frame = this.framePerformance.record(performance.now() - frameStarted);
+    this.canvas.dataset.renderFrameSamples = String(frame.samples);
+    this.canvas.dataset.renderFrameMedianMs = frame.medianMs.toFixed(3);
+    this.canvas.dataset.renderFrameP95Ms = frame.p95Ms.toFixed(3);
+    this.canvas.dataset.renderFrameMaxMs = frame.maxMs.toFixed(3);
+    this.canvas.dataset.renderFrameJankRate = frame.jankRate.toFixed(4);
+    this.canvas.dataset.renderVisibleObjects = String(visible.components.length + visible.wires.length);
   }
 
   private drawGrid(w: number, h: number, camera: Camera, grid: number): void {
