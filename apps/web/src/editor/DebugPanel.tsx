@@ -84,13 +84,14 @@ export function DebugPanel(props: {
           type="button"
           class="cs-btn cs-btn--xs min-h-8 h-auto w-full whitespace-normal py-1.5 leading-snug"
           data-debug-support-faq
+          aria-label={t("debug.supportFaq", locale())}
           onClick={() => {
             window.dispatchEvent(
               new CustomEvent("cs:open-support", { detail: { topic: "testStructure" } }),
             );
           }}
         >
-          {t("debug.supportFaq", locale())}
+          {t("debug.supportFaqShort", locale())}
         </button>
 
         <Show when={props.stats}>
