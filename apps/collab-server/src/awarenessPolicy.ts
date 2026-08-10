@@ -2,6 +2,16 @@ import type { CollaborationRole, CollaborationSession } from "@signal-foundry/co
 
 const MAX_AWARENESS_BYTES = 8 * 1024;
 const MAX_SELECTION_IDS = 100;
+const PEER_COLORS = ["#2563eb", "#0f766e", "#a21caf", "#b45309", "#be123c", "#4f46e5"] as const;
+
+export function peerColor(userId: string): string {
+  let hash = 2166136261;
+  for (const character of userId) {
+    hash ^= character.codePointAt(0) ?? 0;
+    hash = Math.imul(hash, 16777619);
+  }
+  return PEER_COLORS[(hash >>> 0) % PEER_COLORS.length]!;
+}
 
 function finiteNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= 1_000_000
@@ -40,7 +50,7 @@ export function sanitizeAwarenessStates(
       ? state.selection.slice(0, MAX_SELECTION_IDS).map((value) => shortString(value)).filter((value) => value !== null)
       : [];
     states.set(clientId, {
-      user: { id: session.userId, name: session.displayName, role },
+      user: { id: session.userId, name: session.displayName, role, color: peerColor(session.userId) },
       cursor: cursor ? { x: finiteNumber(cursor.x) ?? 0, y: finiteNumber(cursor.y) ?? 0 } : null,
       selection,
       viewport: viewport ? {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sanitizeAwarenessStates } from "./awarenessPolicy";
+import { peerColor, sanitizeAwarenessStates } from "./awarenessPolicy";
 
 const session = {
   roomId: "room-a",
@@ -23,13 +23,18 @@ describe("awareness policy", () => {
     }]]);
     sanitizeAwarenessStates(states, session, "viewer");
     expect(states.get(7)).toEqual({
-      user: { id: "user-a", name: "Ada", role: "viewer" },
+      user: { id: "user-a", name: "Ada", role: "viewer", color: peerColor("user-a") },
       cursor: { x: 12, y: 0 },
       selection: ["a", "b"],
       viewport: { x: 1, y: 2, zoom: 8 },
       softLock: null,
       tool: "wire",
     });
+  });
+
+  it("assigns a stable palette color from authenticated identity", () => {
+    expect(peerColor("user-a")).toBe(peerColor("user-a"));
+    expect(peerColor("user-a")).toMatch(/^#[0-9a-f]{6}$/);
   });
 
   it("rejects multi-client and oversized states", () => {

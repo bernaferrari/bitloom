@@ -30,6 +30,16 @@ export function markCollaborationRoom(document: Y.Doc, roomId: string): void {
   document.getMap(ROOM_MARKER_MAP).set("roomId", roomId);
 }
 
+export function clearCollaborationRoomMarker(document: Y.Doc): void {
+  document.getMap(ROOM_MARKER_MAP).delete("roomId");
+}
+
+export function seedCollaborationRoom(source: Y.Doc, target: Y.Doc, roomId: string): void {
+  Y.applyUpdate(target, Y.encodeStateAsUpdate(source), "ui-bridge");
+  markCollaborationRoom(target, roomId);
+  Y.applyUpdate(source, Y.encodeStateAsUpdate(target), "network-bridge");
+}
+
 export function createRemoteCollaborationProvider(
   options: RemoteCollaborationProviderOptions,
 ): CollaborationProvider {
@@ -90,13 +100,8 @@ export function createRemoteCollaborationProvider(
     } else if (options.hydrationIntent.kind === "resume-room") {
       Y.applyUpdate(networkDocument, Y.encodeStateAsUpdate(currentDocument), "ui-bridge");
     } else if (collaborationRoomMarker(networkDocument) === null) {
-      const seededDocument = new Y.Doc();
-      Y.applyUpdate(seededDocument, Y.encodeStateAsUpdate(currentDocument));
-      markCollaborationRoom(seededDocument, options.roomId);
-      const seededUpdate = Y.encodeStateAsUpdate(seededDocument);
-      Y.applyUpdate(networkDocument, seededUpdate, "ui-bridge");
-      Y.applyUpdate(currentDocument, seededUpdate, "network-bridge");
-      seededDocument.destroy();
+      // The room marker is written after the seed so an old cached marker cannot win a Y.Map clock race.
+      seedCollaborationRoom(currentDocument, networkDocument, options.roomId);
     } else {
       replaceVisibleFromNetwork();
     }
@@ -221,6 +226,7 @@ export function createRemoteCollaborationProvider(
     },
     disconnect() {
       hocus.configuration.websocketProvider.disconnect();
+      options.awareness.clearRemoteStates();
     },
     destroy() {
       destroyed = true;
@@ -229,6 +235,7 @@ export function createRemoteCollaborationProvider(
       currentDocument.off("update", onVisibleUpdate);
       networkDocument.off("update", onNetworkUpdate);
       hocus.destroy();
+      options.awareness.clearRemoteStates();
       listeners.clear();
     },
   };

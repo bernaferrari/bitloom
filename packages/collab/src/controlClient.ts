@@ -13,6 +13,12 @@ export type CollaborationControlClientOptions = {
   fetch?: typeof globalThis.fetch;
 };
 
+export type GuestIdentity = {
+  credential: string;
+  displayName: string;
+  expiresAt: number;
+};
+
 function isRole(value: unknown): value is CollaborationRole {
   return value === "owner" || value === "editor" || value === "viewer";
 }
@@ -45,6 +51,27 @@ export class CollaborationControlClient {
       throw new CollaborationControlError(502);
     }
     return value as Record<string, unknown>;
+  }
+
+  static async bootstrapGuest(
+    baseUrl: string,
+    displayName: string,
+    fetchImplementation: typeof globalThis.fetch = globalThis.fetch.bind(globalThis),
+  ): Promise<GuestIdentity> {
+    const response = await fetchImplementation(new URL("/v1/identity/guest", baseUrl), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ displayName }),
+    });
+    if (!response.ok) throw new CollaborationControlError(response.status);
+    const value: unknown = await response.json();
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+      throw new CollaborationControlError(502);
+    }
+    const candidate = value as Record<string, unknown>;
+    if (typeof candidate.credential !== "string" || typeof candidate.displayName !== "string"
+      || !Number.isSafeInteger(candidate.expiresAt)) throw new CollaborationControlError(502);
+    return candidate as GuestIdentity;
   }
 
   async openSession(roomId: string): Promise<{ token: string; role: CollaborationRole }> {
@@ -94,5 +121,10 @@ export class CollaborationControlClient {
     await this.post(
       `/v1/rooms/${encodeURIComponent(roomId)}/invites/${encodeURIComponent(inviteId)}/revoke`,
     );
+  }
+
+
+  async leaveRoom(roomId: string): Promise<void> {
+    await this.post(`/v1/rooms/${encodeURIComponent(roomId)}/leave`);
   }
 }

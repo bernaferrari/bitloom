@@ -68,6 +68,16 @@ export class LocalAwareness {
     this.emit();
   }
 
+  clearRemoteStates(): void {
+    let changed = false;
+    for (const clientID of this.states.keys()) {
+      if (clientID === this.clientID) continue;
+      this.states.delete(clientID);
+      changed = true;
+    }
+    if (changed) this.emit();
+  }
+
   on(event: "change", cb: () => void): void {
     if (event === "change") this.listeners.add(cb);
   }

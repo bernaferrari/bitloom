@@ -1,5 +1,12 @@
-import { LucideCopy, LucideLink, LucideRefreshCw, LucideUnlink, LucideUsers } from "lucide-solid";
-import { createSignal, Show } from "solid-js";
+import {
+  LucideCopy,
+  LucideLink,
+  LucideLogOut,
+  LucideRefreshCw,
+  LucideUnplug,
+  LucideUsers,
+} from "lucide-solid";
+import { createSignal, For, Show } from "solid-js";
 import type { CollaborationRole } from "@signal-foundry/collab";
 import { t, type LocaleId } from "../lib/i18n";
 import type { StudioCollaborationState } from "./collaboration/studioCollaborationController";
@@ -10,10 +17,12 @@ export type CollaborationPanelProps = {
   locale: LocaleId;
   state: StudioCollaborationState;
   defaultServerUrl?: string;
-  onCreateRoom: (serverUrl: string, identityCredential: string) => Promise<void>;
-  onJoinRoom: (serverUrl: string, identityCredential: string, inviteToken: string) => Promise<void>;
-  onReconnect: () => Promise<void> | void;
-  onDisconnect: () => void;
+  externalDisplayName?: string;
+  onCreateRoom: (serverUrl: string, displayName: string) => Promise<void>;
+  onJoinRoom: (serverUrl: string, displayName: string, inviteToken: string) => Promise<void>;
+  onReconnect: () => Promise<void>;
+  onWorkOffline: () => void;
+  onLeaveRoom: () => Promise<void>;
   onCreateInvite: (role: "editor" | "viewer") => Promise<{ token: string; inviteId: string }>;
   onRevokeInvite: (inviteId: string) => Promise<void>;
 };
@@ -40,19 +49,19 @@ function roleLabel(role: CollaborationRole, locale: LocaleId): string {
 
 export function CollaborationPanel(props: CollaborationPanelProps) {
   const [serverUrl, setServerUrl] = createSignal(props.defaultServerUrl ?? "http://localhost:1234");
-  const [identity, setIdentity] = createSignal("");
+  const [displayName, setDisplayName] = createSignal("");
   const [invite, setInvite] = createSignal("");
   const [generatedInvite, setGeneratedInvite] = createSignal<{ token: string; inviteId: string } | null>(null);
   const [busy, setBusy] = createSignal(false);
   const [formError, setFormError] = createSignal(false);
-  const connected = () => props.state.mode === "connected";
+  const hasRoom = () => props.state.roomId !== null;
+  const effectiveDisplayName = () => props.externalDisplayName ?? displayName();
 
   async function run(operation: () => Promise<void>) {
     setBusy(true);
     setFormError(false);
     try {
       await operation();
-      setIdentity("");
     } catch {
       setFormError(true);
     } finally {
@@ -77,38 +86,46 @@ export function CollaborationPanel(props: CollaborationPanelProps) {
       </span>
     </div>
 
-    <Show when={connected()} fallback={
+    <Show when={hasRoom()} fallback={
       <form class="space-y-2" onSubmit={(event) => event.preventDefault()}>
         <label class="block text-[12px] font-medium" for="collaboration-server">{t("collab.server", props.locale)}</label>
         <input id="collaboration-server" class="cs-input w-full" type="url" required value={serverUrl()} onInput={(event) => setServerUrl(event.currentTarget.value)} />
-        <label class="block text-[12px] font-medium" for="collaboration-identity">{t("collab.identity", props.locale)}</label>
-        <input id="collaboration-identity" class="cs-input w-full" type="password" autocomplete="off" required value={identity()} onInput={(event) => setIdentity(event.currentTarget.value)} />
-        <p class="text-[12px] text-muted-foreground">{t("collab.identityHint", props.locale)}</p>
-        <div class="flex gap-2">
-          <button type="button" class="cs-btn cs-btn--sm flex-1" disabled={busy() || !serverUrl() || !identity()} onClick={() => void run(() => props.onCreateRoom(serverUrl(), identity()))} data-collaboration-create>
-            <LucideLink size={15} aria-hidden="true" />{t("collab.create", props.locale)}
-          </button>
-          <button type="button" class="cs-btn cs-btn--sm" disabled={busy()} onClick={() => void props.onReconnect()} title={t("collab.reconnect", props.locale)} data-collaboration-reconnect>
-            <LucideRefreshCw size={15} aria-hidden="true" /><span class="sr-only">{t("collab.reconnect", props.locale)}</span>
-          </button>
-        </div>
+        <Show when={props.externalDisplayName} fallback={<>
+          <label class="block text-[12px] font-medium" for="collaboration-display-name">{t("collab.displayName", props.locale)}</label>
+          <input id="collaboration-display-name" class="cs-input w-full" autocomplete="name" required maxlength={80} value={displayName()} onInput={(event) => setDisplayName(event.currentTarget.value)} />
+          <p class="text-[12px] text-muted-foreground">{t("collab.guestHint", props.locale)}</p>
+        </>}>
+          <p class="text-[12px] text-muted-foreground" data-collaboration-signed-in>
+            {t("collab.signedInAs", props.locale).replace("{name}", props.externalDisplayName ?? "")}
+          </p>
+        </Show>
+        <button type="button" class="cs-btn cs-btn--sm w-full" disabled={busy() || !serverUrl() || !effectiveDisplayName()} onClick={() => void run(() => props.onCreateRoom(serverUrl(), effectiveDisplayName()))} data-collaboration-create>
+          <LucideLink size={15} aria-hidden="true" />{t("collab.create", props.locale)}
+        </button>
         <label class="block text-[12px] font-medium" for="collaboration-invite">{t("collab.inviteToken", props.locale)}</label>
         <textarea id="collaboration-invite" class="cs-input min-h-20 w-full resize-y" value={invite()} onInput={(event) => setInvite(event.currentTarget.value)} />
-        <button type="button" class="cs-btn cs-btn--sm w-full" disabled={busy() || !serverUrl() || !identity() || !invite()} onClick={() => void run(() => props.onJoinRoom(serverUrl(), identity(), invite()))} data-collaboration-join>
+        <button type="button" class="cs-btn cs-btn--sm w-full" disabled={busy() || !serverUrl() || !effectiveDisplayName() || !invite()} onClick={() => void run(() => props.onJoinRoom(serverUrl(), effectiveDisplayName(), invite()))} data-collaboration-join>
           {t("collab.join", props.locale)}
         </button>
-        <Show when={formError() || props.state.mode === "error"}>
-          <p class="text-[12px] text-destructive" role="alert" data-collaboration-error>{t("collab.error", props.locale)}</p>
-        </Show>
       </form>
     }>
       <div class="space-y-2 text-[12px]">
         <dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1">
           <dt class="text-muted-foreground">{t("collab.room", props.locale)}</dt><dd class="truncate font-mono" data-collaboration-room>{props.state.roomId}</dd>
           <dt class="text-muted-foreground">{t("collab.role", props.locale)}</dt><dd data-collaboration-role>{props.state.role ? roleLabel(props.state.role, props.locale) : ""}</dd>
-          <dt class="text-muted-foreground">{t("collab.presence", props.locale)}</dt><dd data-collaboration-presence>{props.state.peerCount + 1}</dd>
+          <dt class="text-muted-foreground">{t("collab.identityType", props.locale)}</dt><dd data-collaboration-identity-kind>{props.state.identityKind === "guest" ? t("collab.guest", props.locale) : t("collab.organization", props.locale)}</dd>
         </dl>
-        <Show when={props.state.role === "owner"}>
+        <div aria-label={t("collab.presence", props.locale)} data-collaboration-presence>
+          <div class="mb-1 text-muted-foreground">{t("collab.presenceCount", props.locale).replace("{count}", String(props.state.peerCount + 1))}</div>
+          <ul class="space-y-1" data-collaboration-peer-list>
+            <For each={props.state.peers}>{(peer) => <li class="flex min-h-8 items-center gap-2 rounded border border-border px-2">
+              <span class="size-3 shrink-0 rounded-full" style={{ "background-color": peer.color }} aria-hidden="true" />
+              <span class="min-w-0 flex-1 truncate">{peer.name}</span>
+              <span class="text-muted-foreground">{roleLabel(peer.role, props.locale)}</span>
+            </li>}</For>
+          </ul>
+        </div>
+        <Show when={props.state.role === "owner" && props.state.mode === "connected"}>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" class="cs-btn cs-btn--sm" disabled={busy()} onClick={() => void createInvite("editor")} data-collaboration-invite-editor>{t("collab.inviteEditor", props.locale)}</button>
             <button type="button" class="cs-btn cs-btn--sm" disabled={busy()} onClick={() => void createInvite("viewer")} data-collaboration-invite-viewer>{t("collab.inviteViewer", props.locale)}</button>
@@ -124,10 +141,30 @@ export function CollaborationPanel(props: CollaborationPanelProps) {
             setGeneratedInvite(null);
           })} data-collaboration-revoke-invite>{t("collab.revokeInvite", props.locale)}</button>
         </div>}</Show>
-        <button type="button" class="cs-btn cs-btn--sm w-full" onClick={props.onDisconnect} data-collaboration-disconnect>
-          <LucideUnlink size={15} aria-hidden="true" />{t("collab.disconnect", props.locale)}
-        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <Show when={props.state.mode === "connected"} fallback={<button type="button" class="cs-btn cs-btn--sm" disabled={busy()} onClick={() => void run(props.onReconnect)} data-collaboration-reconnect>
+            <LucideRefreshCw size={15} aria-hidden="true" />{t("collab.reconnect", props.locale)}
+          </button>}>
+            <button type="button" class="cs-btn cs-btn--sm" onClick={props.onWorkOffline} data-collaboration-work-offline>
+              <LucideUnplug size={15} aria-hidden="true" />{t("collab.workOffline", props.locale)}
+            </button>
+          </Show>
+          <Show when={props.state.mode === "error"}>
+            <button type="button" class="cs-btn cs-btn--sm" onClick={props.onWorkOffline} data-collaboration-error-offline>
+              <LucideUnplug size={15} aria-hidden="true" />{t("collab.workOffline", props.locale)}
+            </button>
+          </Show>
+          <button type="button" class="cs-btn cs-btn--sm" disabled={busy()} onClick={() => void run(props.onLeaveRoom)} data-collaboration-leave>
+            <LucideLogOut size={15} aria-hidden="true" />{t("collab.leave", props.locale)}
+          </button>
+        </div>
+        <Show when={props.state.identityKind === "guest"}>
+          <p class="text-[12px] text-muted-foreground">{t("collab.guestLimits", props.locale)}</p>
+        </Show>
       </div>
+    </Show>
+    <Show when={formError() || props.state.mode === "error"}>
+      <p class="text-[12px] text-destructive" role="alert" data-collaboration-error>{t("collab.error", props.locale)}</p>
     </Show>
   </section>;
 }

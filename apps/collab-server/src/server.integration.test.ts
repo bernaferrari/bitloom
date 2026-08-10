@@ -259,7 +259,7 @@ describe("raw Hocuspocus authorization", () => {
       arbitrary: "removed",
     });
     expect(await stamped).toEqual({
-      user: { id: "user-a", name: "Ada", role: "editor" },
+      user: { id: "user-a", name: "Ada", role: "editor", color: "#2563eb" },
       cursor: { x: 3, y: 4 },
       selection: [],
       viewport: null,

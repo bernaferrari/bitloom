@@ -16,13 +16,14 @@ afterEach(async () => {
   await Promise.all(directories.splice(0).map((directory) => rm(directory, { recursive: true })));
 });
 
-async function startRuntime(directory: string) {
+async function startRuntime(directory: string, allowGuestIdentity = true) {
   const config: CollaborationServerEnvironment = {
     port: 0,
     secret: ROOM_SECRET,
     identitySecret: IDENTITY_SECRET,
     dataDirectory: directory,
     allowedOrigins: [ORIGIN],
+    allowGuestIdentity,
     bootstrapRoomId: "room-a",
     bootstrapOwnerUserId: "owner-a",
   };
@@ -55,6 +56,50 @@ async function post(
 }
 
 describe("collaboration control plane", () => {
+  it("issues origin-bound, rate-limited guest identities only when enabled", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "signal-foundry-control-"));
+    directories.push(directory);
+    const runtime = await startRuntime(directory);
+    const response = await post(runtime.server, "/v1/identity/guest", null, { displayName: "  Ada  " });
+    expect(response.status).toBe(201);
+    const guest = await response.json() as { credential: string; displayName: string; expiresAt: number };
+    expect(guest).toMatchObject({ displayName: "Ada", expiresAt: expect.any(Number) });
+    await expect(runtime.identities.verify(guest.credential)).resolves.toMatchObject({
+      userId: expect.stringMatching(/^guest-/),
+      displayName: "Ada",
+    });
+
+    const crossOrigin = await post(
+      runtime.server,
+      "/v1/identity/guest",
+      null,
+      { displayName: "Mallory" },
+      "https://attacker.invalid",
+    );
+    expect(crossOrigin.status).toBe(403);
+    const noOrigin = await fetch(apiUrl(runtime.server, "/v1/identity/guest"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ displayName: "No origin" }),
+    });
+    expect(noOrigin.status).toBe(401);
+    for (let request = 1; request < 10; request += 1) {
+      expect((await post(runtime.server, "/v1/identity/guest", null, {
+        displayName: `Guest ${request}`,
+      })).status).toBe(201);
+    }
+    expect((await post(runtime.server, "/v1/identity/guest", null, {
+      displayName: "Rate limited",
+    })).status).toBe(401);
+
+    const disabledDirectory = await mkdtemp(join(tmpdir(), "signal-foundry-control-"));
+    directories.push(disabledDirectory);
+    const disabled = await startRuntime(disabledDirectory, false);
+    expect((await post(disabled.server, "/v1/identity/guest", null, {
+      displayName: "Unavailable",
+    })).status).toBe(401);
+  });
+
   it("creates a server-named room and durable owner membership from signed identity", async () => {
     const directory = await mkdtemp(join(tmpdir(), "signal-foundry-control-"));
     directories.push(directory);
@@ -132,6 +177,11 @@ describe("collaboration control plane", () => {
       inviteToken: revocable.token,
     });
     expect(revokedAccept.status).toBe(401);
+
+    const leave = await post(afterRestart.server, "/v1/rooms/room-a/leave", durableIdentity);
+    expect(leave.status).toBe(200);
+    const afterLeave = await post(afterRestart.server, "/v1/rooms/room-a/session", durableIdentity);
+    expect(afterLeave.status).toBe(401);
   });
 
   it("rejects unsigned identity, disallowed origins, and oversized JSON generically", async () => {

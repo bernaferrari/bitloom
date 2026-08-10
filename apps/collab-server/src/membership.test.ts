@@ -116,6 +116,19 @@ describe("RoomAccessService", () => {
     expect(await directory.getMembership("room-a", "owner-a")).toMatchObject({ revokedAt: null });
   });
 
+  it("lets members leave while preserving at least one owner", async () => {
+    const directory = new MemoryMembershipDirectory();
+    await directory.setMembership("room-a", "owner-a", "owner");
+    await directory.setMembership("room-a", "editor-a", "editor");
+    const access = new RoomAccessService(directory, SECRET, () => 20_000);
+    await access.leaveRoom("room-a", "editor-a");
+    await expectCode(access.getMembership("room-a", "editor-a"), "membership_revoked");
+    await expectCode(access.leaveRoom("room-a", "owner-a"), "permission_denied");
+    await directory.setMembership("room-a", "owner-b", "owner");
+    await access.leaveRoom("room-a", "owner-a");
+    await expectCode(access.getMembership("room-a", "owner-a"), "membership_revoked");
+  });
+
   it("does not let an owner revoke another room's invite", async () => {
     const directory = new MemoryMembershipDirectory();
     await directory.setMembership("room-a", "owner-a", "owner");

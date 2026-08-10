@@ -14,7 +14,11 @@ An invite is not an identity credential. Invite acceptance requires an independe
 
 The HTTP control plane is Bearer-only and uses a distinct identity-session secret and claim type. It never accepts a user ID from a request body. Identity IDs and display names are NFC-normalized and reject control characters. Browser origins use an explicit allowlist; wildcard or credentialed CORS is not enabled. JSON routes require exact `Content-Type` and `Content-Length`, enforce a 16 KiB body limit, and return the same generic body for authentication and authorization failures. Invite acceptance writes consumption and membership in one atomic commit. Issued invites retain their room and inviter, so an owner cannot revoke an invite from another room.
 
-The server issues a short-lived room session credential only after a live membership lookup. Role is deliberately absent from that credential. `onAuthenticate` and every inbound document message query current membership, so role changes and revocation take effect without waiting for token expiry. A viewer connection is marked read-only by Hocuspocus; a demoted connection is changed to read-only before its next message is handled.
+Deployments may explicitly enable the origin-checked `/v1/identity/guest` bootstrap with `COLLAB_ALLOW_GUEST_IDENTITY=true`. It creates a server-generated UUID and short-lived signed identity from a bounded display name, with a separate per-address rate limit. It is disabled by default and does not replace the injected `IdentityVerifier` boundary used by OIDC or another production identity system. Studio never exposes the administrative credential issuer.
+
+The server issues a short-lived room session credential only after a live membership lookup. Role is deliberately absent from that credential. The browser provider obtains tokens from a callback that reopens the authenticated session on reconnect and updates its visible role. `onAuthenticate` and every inbound document message query current membership, so role changes and revocation take effect without waiting for token expiry. A viewer connection is marked read-only by Hocuspocus; a demoted connection is changed to read-only before its next message is handled.
+
+Working offline retains the room profile, membership credential, room marker, and current document so authorized owner/editor edits can reconnect. Leaving is a distinct authenticated operation: the server revokes the membership, refuses to remove the final owner, and only then does Studio clear the remote profile, awareness, and room marker.
 
 ## Data lifecycle
 
@@ -31,9 +35,9 @@ V1 sets WebSocket `maxPayload` to 512 KiB and repeats that check before handling
 
 Hocuspocus 4.5 additionally limits unauthenticated buffering to 512 KiB, 32 messages, and one pending document per connection. Its absolute pre-authentication timeout prevents a client from extending that window with traffic.
 
-## Required next gates
+## Presence policy
 
-The server sanitizes presence payloads, bounds their size and client IDs, and replaces claimed user identity/name/role with values from the authenticated session and current membership. Awareness remains nonpersistent.
+The server sanitizes presence payloads, bounds their size and client IDs, and replaces claimed user identity/name/role/color with values derived from the authenticated session and current membership. The color uses a deterministic accessible peer palette. Awareness remains nonpersistent and remote states are cleared when a provider disconnects or rebinds.
 
 ## Verified transport behavior
 
@@ -43,8 +47,6 @@ The server sanitizes presence payloads, bounds their size and client IDs, and re
 - A compact binary checkpoint reloads after server restart.
 - Signed awareness identity reaches another provider without forwarding arbitrary client fields.
 
-## Required next gates
+## Deployment scope
 
-1. Integrate the remote provider and accessible room/share/presence UI in Studio without weakening the server boundary.
-2. Run the convergence, rollback, reconnect, and restart cases in independent Playwright browser contexts.
-3. Add production identity-verifier and storage adapters before multi-instance deployment; the signed verifier and atomic file stores are the single-node deployment profile.
+The signed verifier and atomic file stores are the single-node deployment profile. Multi-instance deployment still requires an external identity verifier plus shared transactional membership and document storage adapters.

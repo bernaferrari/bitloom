@@ -1,5 +1,6 @@
 import {
   CollaborationControlClient,
+  clearCollaborationRoomMarker,
   collaborationRoomMarker,
   createRemoteCollaborationProvider,
   bindBroadcastSync,
@@ -10,20 +11,32 @@ import {
 } from "@signal-foundry/collab";
 import type * as Y from "yjs";
 
+export type StudioCollaborationPeer = {
+  clientId: number;
+  userId: string;
+  name: string;
+  color: string;
+  role: CollaborationRole;
+};
+
 export type StudioCollaborationState = {
   mode: "local" | "connecting" | "connected" | "reconnecting" | "error";
   roomId: string | null;
   role: CollaborationRole | null;
   peerCount: number;
+  peers: StudioCollaborationPeer[];
+  identityKind: "guest" | "external" | null;
+  displayName: string | null;
   reason: string | null;
 };
 
 export type StudioCollaborationController = {
   installLocal(): void;
-  createRoom(serverUrl: string, identityCredential: string): Promise<void>;
-  joinRoom(serverUrl: string, identityCredential: string, inviteToken: string): Promise<void>;
+  createRoom(serverUrl: string, displayName: string): Promise<void>;
+  joinRoom(serverUrl: string, displayName: string, inviteToken: string): Promise<void>;
   reconnect(): Promise<void>;
-  disconnect(): void;
+  workOffline(): void;
+  leaveRoom(): Promise<void>;
   createInvite(role: "editor" | "viewer"): Promise<{ token: string; inviteId: string }>;
   revokeInvite(inviteId: string): Promise<void>;
   handleOffline(): void;
@@ -42,11 +55,22 @@ type ControllerOptions = {
   onState: (state: StudioCollaborationState) => void;
   onRole: (role: CollaborationRole) => void;
   onAwarenessChange: () => void;
+  getExternalIdentityCredential?: () => string | null | Promise<string | null>;
   localStorage?: Storage;
   sessionStorage?: Storage;
 };
 
-type StoredRoom = { baseUrl: string; roomId: string; role: CollaborationRole };
+type StoredRoom = {
+  baseUrl: string;
+  roomId: string;
+  role: CollaborationRole;
+  identityKind: "guest" | "external";
+  displayName: string;
+};
+
+function isRole(value: unknown): value is CollaborationRole {
+  return value === "owner" || value === "editor" || value === "viewer";
+}
 
 function parseStoredRoom(raw: string): StoredRoom {
   const value: unknown = JSON.parse(raw);
@@ -55,10 +79,14 @@ function parseStoredRoom(raw: string): StoredRoom {
   }
   const candidate = value as Record<string, unknown>;
   if (typeof candidate.baseUrl !== "string" || typeof candidate.roomId !== "string"
-    || (candidate.role !== "owner" && candidate.role !== "editor" && candidate.role !== "viewer")) {
-    throw new Error("collaboration_config_invalid");
-  }
-  return candidate as StoredRoom;
+    || !isRole(candidate.role)) throw new Error("collaboration_config_invalid");
+  return {
+    baseUrl: candidate.baseUrl,
+    roomId: candidate.roomId,
+    role: candidate.role,
+    identityKind: candidate.identityKind === "guest" ? "guest" : "external",
+    displayName: typeof candidate.displayName === "string" ? candidate.displayName : "",
+  };
 }
 
 function webSocketUrl(baseUrl: string): string {
@@ -70,6 +98,30 @@ function webSocketUrl(baseUrl: string): string {
   return url.toString();
 }
 
+function remotePeers(awareness: LocalAwareness): StudioCollaborationPeer[] {
+  const peers: StudioCollaborationPeer[] = [];
+  for (const [clientId, value] of awareness.getStates()) {
+    if (clientId === awareness.clientID) continue;
+    const user = value.user as Record<string, unknown> | undefined;
+    if (!user || typeof user.id !== "string" || typeof user.name !== "string"
+      || typeof user.color !== "string" || !isRole(user.role)) continue;
+    peers.push({ clientId, userId: user.id, name: user.name, color: user.color, role: user.role });
+  }
+  return peers.sort((a, b) => a.name.localeCompare(b.name) || a.clientId - b.clientId);
+}
+
+export function collaborationMutationAllowed(
+  roomId: string | null,
+  role: CollaborationRole | null,
+  mode: StudioCollaborationState["mode"],
+  providerWritable: boolean,
+  offlineAuthorized = false,
+): boolean {
+  if (!roomId) return true;
+  if (role === "viewer" || role === null || mode === "connecting") return false;
+  return mode === "connected" ? providerWritable : mode === "reconnecting" && offlineAuthorized;
+}
+
 export function createStudioCollaborationController(options: ControllerOptions): StudioCollaborationController {
   const durableStorage = options.localStorage ?? globalThis.localStorage;
   const credentialStorage = options.sessionStorage ?? globalThis.sessionStorage;
@@ -77,11 +129,16 @@ export function createStudioCollaborationController(options: ControllerOptions):
   let unsubscribeProvider: (() => void) | undefined;
   let stopLocal: (() => void) | undefined;
   let awarenessListening = false;
+  let authorizedRole: CollaborationRole | null = null;
+  let offlineAuthorized = false;
   let state: StudioCollaborationState = {
     mode: "local",
     roomId: null,
     role: null,
     peerCount: 0,
+    peers: [],
+    identityKind: null,
+    displayName: null,
     reason: null,
   };
 
@@ -90,9 +147,8 @@ export function createStudioCollaborationController(options: ControllerOptions):
     options.onState(state);
   };
   const onAwarenessChange = () => {
-    const peerCount = [...options.awareness.getStates().keys()]
-      .filter((clientId) => clientId !== options.awareness.clientID).length;
-    publish({ peerCount });
+    const peers = remotePeers(options.awareness);
+    publish({ peerCount: peers.length, peers });
     options.onAwarenessChange();
   };
 
@@ -104,7 +160,15 @@ export function createStudioCollaborationController(options: ControllerOptions):
     }
   }
 
-  const applySnapshot = (roomId: string, role: CollaborationRole, snapshot: CollaborationProviderSnapshot) => {
+  function updateAuthorizedRole(room: StoredRoom, role: CollaborationRole) {
+    authorizedRole = role;
+    room.role = role;
+    durableStorage.setItem(options.storageKey, JSON.stringify(room));
+    publish({ role });
+    options.onRole(role);
+  }
+
+  const applySnapshot = (room: StoredRoom, snapshot: CollaborationProviderSnapshot) => {
     const mode: StudioCollaborationState["mode"] = snapshot.status === "authentication-failed" || snapshot.status === "error"
       ? "error"
       : snapshot.remoteSynchronized
@@ -112,16 +176,13 @@ export function createStudioCollaborationController(options: ControllerOptions):
         : snapshot.status === "disconnected"
           ? "reconnecting"
           : "connecting";
-    publish({ mode, roomId, role, reason: snapshot.limitation });
-    options.onRole(role);
+    publish({ mode, roomId: room.roomId, role: authorizedRole, reason: snapshot.limitation });
   };
 
   async function connect(connection: {
-    baseUrl: string;
+    room: StoredRoom;
     identityCredential: string;
-    roomId: string;
     token: string;
-    role: CollaborationRole;
     intent: "create" | "join" | "resume";
   }) {
     provider?.destroy();
@@ -130,31 +191,51 @@ export function createStudioCollaborationController(options: ControllerOptions):
     unsubscribeProvider = undefined;
     stopLocal?.();
     stopLocal = undefined;
-    publish({ mode: "connecting", roomId: connection.roomId, role: connection.role, reason: null });
+    options.awareness.clearRemoteStates();
+    offlineAuthorized = false;
+    authorizedRole = connection.room.role;
+    publish({
+      mode: "connecting",
+      roomId: connection.room.roomId,
+      role: connection.room.role,
+      identityKind: connection.room.identityKind,
+      displayName: connection.room.displayName,
+      reason: null,
+    });
+    options.onRole(connection.room.role);
+    const client = new CollaborationControlClient({
+      baseUrl: connection.room.baseUrl,
+      identityCredential: () => credentialStorage.getItem(options.credentialKey) ?? connection.identityCredential,
+    });
+    let initialToken: string | null = connection.token;
+    const roomToken = async () => {
+      if (initialToken) {
+        const token = initialToken;
+        initialToken = null;
+        return token;
+      }
+      const session = await client.openSession(connection.room.roomId);
+      updateAuthorizedRole(connection.room, session.role);
+      return session.token;
+    };
     const hydrationIntent = connection.intent === "create"
       ? { kind: "create-room" as const }
       : connection.intent === "join"
         ? { kind: "join-room" as const }
-        : { kind: "resume-room" as const, cacheRoomId: connection.roomId };
+        : { kind: "resume-room" as const, cacheRoomId: connection.room.roomId };
     provider = createRemoteCollaborationProvider({
-      roomId: connection.roomId,
-      url: webSocketUrl(connection.baseUrl),
-      token: connection.token,
+      roomId: connection.room.roomId,
+      url: webSocketUrl(connection.room.baseUrl),
+      token: roomToken,
       document: options.getDocument(),
       awareness: options.awareness,
-      writable: connection.role !== "viewer",
+      writable: connection.room.role !== "viewer",
       hydrationIntent,
       onDocumentReplaced: options.replaceDocument,
     });
-    unsubscribeProvider = provider.subscribe((snapshot) => {
-      applySnapshot(connection.roomId, connection.role, snapshot);
-    });
-    applySnapshot(connection.roomId, connection.role, provider.getSnapshot());
-    durableStorage.setItem(options.storageKey, JSON.stringify({
-      baseUrl: connection.baseUrl,
-      roomId: connection.roomId,
-      role: connection.role,
-    } satisfies StoredRoom));
+    unsubscribeProvider = provider.subscribe((snapshot) => applySnapshot(connection.room, snapshot));
+    applySnapshot(connection.room, provider.getSnapshot());
+    durableStorage.setItem(options.storageKey, JSON.stringify(connection.room));
     credentialStorage.setItem(options.credentialKey, connection.identityCredential);
   }
 
@@ -170,38 +251,110 @@ export function createStudioCollaborationController(options: ControllerOptions):
     };
   }
 
-  return {
-    installLocal,
-    async createRoom(baseUrl, identityCredential) {
-      const room = await new CollaborationControlClient({ baseUrl, identityCredential }).createRoom();
-      await connect({ baseUrl, identityCredential, ...room, intent: "create" });
-    },
-    async joinRoom(baseUrl, identityCredential, inviteToken) {
-      const room = await new CollaborationControlClient({ baseUrl, identityCredential }).acceptInvite(inviteToken);
-      await connect({ baseUrl, identityCredential, ...room, intent: "join" });
-    },
-    async reconnect() {
-      const { client, room, identity } = controlClient();
-      const session = await client.openSession(room.roomId);
-      await connect({
-        baseUrl: room.baseUrl,
-        identityCredential: identity,
-        roomId: room.roomId,
-        ...session,
-        intent: collaborationRoomMarker(options.getDocument()) === room.roomId ? "resume" : "join",
-      });
-    },
-    disconnect() {
+  async function acquireIdentity(baseUrl: string, displayName: string): Promise<{
+    credential: string;
+    identityKind: "guest" | "external";
+    displayName: string;
+  }> {
+    const external = await options.getExternalIdentityCredential?.();
+    if (external) return { credential: external, identityKind: "external", displayName };
+    const guest = await CollaborationControlClient.bootstrapGuest(baseUrl, displayName);
+    return { credential: guest.credential, identityKind: "guest", displayName: guest.displayName };
+  }
+
+  async function resume() {
+    const { client, room, identity } = controlClient();
+    const session = await client.openSession(room.roomId);
+    room.role = session.role;
+    await connect({
+      room,
+      identityCredential: identity,
+      token: session.token,
+      intent: collaborationRoomMarker(options.getDocument()) === room.roomId ? "resume" : "join",
+    });
+  }
+
+  function returnToLocal(clearMembership: boolean) {
+    if (clearMembership) {
       provider?.destroy();
       provider = undefined;
       unsubscribeProvider?.();
       unsubscribeProvider = undefined;
+    } else {
+      provider?.disconnect();
+    }
+    options.awareness.clearRemoteStates();
+    if (clearMembership) {
       durableStorage.removeItem(options.storageKey);
       credentialStorage.removeItem(options.credentialKey);
-      state = { mode: "local", roomId: null, role: null, peerCount: 0, reason: null };
+      clearCollaborationRoomMarker(options.getDocument());
+      authorizedRole = null;
+      state = {
+        mode: "local",
+        roomId: null,
+        role: null,
+        peerCount: 0,
+        peers: [],
+        identityKind: null,
+        displayName: null,
+        reason: null,
+      };
       options.onState(state);
       options.onRole("owner");
-      installLocal();
+    } else {
+      offlineAuthorized = true;
+      publish({ mode: "reconnecting", peerCount: 0, peers: [], reason: "offline-mode" });
+    }
+    installLocal();
+  }
+
+  return {
+    installLocal,
+    async createRoom(baseUrl, displayName) {
+      const identity = await acquireIdentity(baseUrl, displayName);
+      const client = new CollaborationControlClient({ baseUrl, identityCredential: identity.credential });
+      const created = await client.createRoom();
+      await connect({
+        room: { baseUrl, roomId: created.roomId, role: created.role, ...identity },
+        identityCredential: identity.credential,
+        token: created.token,
+        intent: "create",
+      });
+    },
+    async joinRoom(baseUrl, displayName, inviteToken) {
+      const identity = await acquireIdentity(baseUrl, displayName);
+      const client = new CollaborationControlClient({ baseUrl, identityCredential: identity.credential });
+      const joined = await client.acceptInvite(inviteToken);
+      await connect({
+        room: { baseUrl, roomId: joined.roomId, role: joined.role, ...identity },
+        identityCredential: identity.credential,
+        token: joined.token,
+        intent: "join",
+      });
+    },
+    async reconnect() {
+      try {
+        if (provider && state.roomId) {
+          stopLocal?.();
+          stopLocal = undefined;
+          offlineAuthorized = false;
+          publish({ mode: "connecting", reason: null });
+          provider.connect();
+        } else {
+          await resume();
+        }
+      } catch (error) {
+        publish({ mode: "error", reason: "reconnect-failed" });
+        throw error;
+      }
+    },
+    workOffline() {
+      returnToLocal(false);
+    },
+    async leaveRoom() {
+      const { client, room } = controlClient();
+      await client.leaveRoom(room.roomId);
+      returnToLocal(true);
     },
     async createInvite(role) {
       const { client, room } = controlClient();
@@ -213,20 +366,28 @@ export function createStudioCollaborationController(options: ControllerOptions):
     },
     handleOffline() {
       if (!provider) return;
+      offlineAuthorized = true;
       provider.disconnect();
       publish({ mode: "reconnecting", reason: "offline" });
     },
     handleOnline() {
+      offlineAuthorized = false;
       provider?.connect();
     },
     canMutate() {
-      return state.mode !== "connecting"
-        && (state.mode !== "connected" || provider?.getSnapshot().writable === true);
+      return collaborationMutationAllowed(
+        state.roomId,
+        authorizedRole,
+        state.mode,
+        provider?.getSnapshot().writable === true,
+        offlineAuthorized,
+      );
     },
     destroy() {
       stopLocal?.();
       provider?.destroy();
       unsubscribeProvider?.();
+      options.awareness.clearRemoteStates();
       if (awarenessListening) options.awareness.off("change", onAwarenessChange);
       awarenessListening = false;
     },

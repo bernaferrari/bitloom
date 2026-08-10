@@ -310,6 +310,17 @@ export class RoomAccessService {
     await this.directory.revokeMembership(roomId, targetUserId, this.now());
   }
 
+  async leaveRoom(roomId: string, userId: string): Promise<void> {
+    const membership = await this.requireLiveMembership(roomId, userId);
+    if (membership.role === "owner") {
+      const owners = (await this.directory.listMemberships(roomId)).filter(
+        (candidate) => candidate.role === "owner" && candidate.revokedAt === null,
+      );
+      if (owners.length <= 1) throw new CollaborationAuthError("permission_denied");
+    }
+    await this.directory.revokeMembership(roomId, userId, this.now());
+  }
+
   private async requireLiveMembership(roomId: string, userId: string): Promise<MembershipRecord> {
     const membership = await this.directory.getMembership(roomId, userId);
     if (!membership) throw new CollaborationAuthError("membership_missing");

@@ -720,6 +720,9 @@ export function CircuitStudio(props: CircuitStudioProps) {
     roomId: null,
     role: null,
     peerCount: 0,
+    peers: [],
+    identityKind: null,
+    displayName: null,
     reason: null,
   });
 
@@ -3680,6 +3683,9 @@ function toggleClock() {
     awareness.setLocalStateField("tool", "select");
     setMeUser(me.user);
     undo = createUndoStack(binding, "local");
+    const injectedCollaborationIdentity = (window as unknown as {
+      signalFoundryCollaborationIdentity?: { credential: string; displayName: string };
+    }).signalFoundryCollaborationIdentity;
     collaborationController = createStudioCollaborationController({
       localRoomId: localCollaborationRoom,
       storageKey: collaborationStorageKey,
@@ -3690,6 +3696,7 @@ function toggleClock() {
       onState: setCollaborationState,
       onRole: setRole,
       onAwarenessChange: updatePeerPresence,
+      getExternalIdentityCredential: () => injectedCollaborationIdentity?.credential ?? null,
     });
 
     const onSemanticPlace = (event: Event) => {
@@ -10337,10 +10344,18 @@ onOpenSupport={openSettingsSupport}
               importReport={circImportReport()}
               collaboration={{
                 state: collaborationState(),
-                onCreateRoom: (serverUrl, identity) => collaborationController!.createRoom(serverUrl, identity),
-                onJoinRoom: (serverUrl, identity, invite) => collaborationController!.joinRoom(serverUrl, identity, invite),
+                ...((window as unknown as {
+                  signalFoundryCollaborationIdentity?: { displayName: string };
+                }).signalFoundryCollaborationIdentity?.displayName
+                  ? { externalDisplayName: (window as unknown as {
+                    signalFoundryCollaborationIdentity: { displayName: string };
+                  }).signalFoundryCollaborationIdentity.displayName }
+                  : {}),
+                onCreateRoom: (serverUrl, displayName) => collaborationController!.createRoom(serverUrl, displayName),
+                onJoinRoom: (serverUrl, displayName, invite) => collaborationController!.joinRoom(serverUrl, displayName, invite),
                 onReconnect: () => collaborationController!.reconnect(),
-                onDisconnect: () => collaborationController?.disconnect(),
+                onWorkOffline: () => collaborationController?.workOffline(),
+                onLeaveRoom: () => collaborationController!.leaveRoom(),
                 onCreateInvite: (inviteRole) => collaborationController!.createInvite(inviteRole),
                 onRevokeInvite: (inviteId) => collaborationController!.revokeInvite(inviteId),
               }}

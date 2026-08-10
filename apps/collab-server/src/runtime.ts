@@ -7,14 +7,19 @@ import type { CollaborationServerEnvironment } from "./config.js";
 import { createControlPlaneHandler } from "./controlPlane.js";
 import { SignedIdentityVerifier } from "./identity.js";
 
-export async function createServerRuntime(config: CollaborationServerEnvironment) {
+export type ServerRuntimeOptions = { now?: () => number; sessionTtlMs?: number };
+
+export async function createServerRuntime(
+  config: CollaborationServerEnvironment,
+  options: ServerRuntimeOptions = {},
+) {
   const memberships = new FileMembershipDirectory(join(config.dataDirectory, "memberships.json"));
   if (config.bootstrapRoomId && config.bootstrapOwnerUserId
     && !(await memberships.getMembership(config.bootstrapRoomId, config.bootstrapOwnerUserId))) {
     await memberships.setMembership(config.bootstrapRoomId, config.bootstrapOwnerUserId, "owner");
   }
-  const access = new RoomAccessService(memberships, config.secret);
-  const identities = new SignedIdentityVerifier(config.identitySecret);
+  const access = new RoomAccessService(memberships, config.secret, options.now);
+  const identities = new SignedIdentityVerifier(config.identitySecret, options.now);
   const server = createCollaborationServer({
     access,
     documents: new FileDocumentStore(join(config.dataDirectory, "documents")),
@@ -22,7 +27,9 @@ export async function createServerRuntime(config: CollaborationServerEnvironment
     controlPlane: createControlPlaneHandler({
       access,
       identities,
+      ...(config.allowGuestIdentity ? { guestIdentities: identities } : {}),
       allowedOrigins: config.allowedOrigins,
+      ...(options.sessionTtlMs ? { sessionTtlMs: options.sessionTtlMs } : {}),
     }),
   });
   return { server, memberships, access, identities };

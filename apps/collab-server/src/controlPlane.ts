@@ -1,7 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { CollaborationRole } from "@signal-foundry/collab";
-import type { IdentityVerifier } from "./identity.js";
+import type { GuestIdentityIssuer, IdentityVerifier } from "./identity.js";
 import type { RoomAccessService } from "./membership.js";
+import { FixedWindowRateLimiter } from "./rateLimit.js";
 
 export type ControlPlaneHandler = (
   request: IncomingMessage,
@@ -10,9 +11,12 @@ export type ControlPlaneHandler = (
 
 export type ControlPlaneOptions = {
   identities: IdentityVerifier;
+  guestIdentities?: GuestIdentityIssuer;
   access: RoomAccessService;
   allowedOrigins: readonly string[];
   maxBodyBytes?: number;
+  maxGuestIdentitiesPerMinute?: number;
+  sessionTtlMs?: number;
 };
 
 const ROOM_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
@@ -68,6 +72,8 @@ function bearerCredential(request: IncomingMessage): string | null {
 export function createControlPlaneHandler(options: ControlPlaneOptions): ControlPlaneHandler {
   const allowedOrigins = new Set(options.allowedOrigins);
   const maxBodyBytes = options.maxBodyBytes ?? 16 * 1024;
+  const guestLimiter = new FixedWindowRateLimiter(options.maxGuestIdentitiesPerMinute ?? 10, 60_000);
+  const sessionTtlMs = options.sessionTtlMs ?? 15 * 60 * 1_000;
 
   return async (request, response) => {
     const url = new URL(request.url ?? "/", "http://collaboration.invalid");
@@ -99,6 +105,19 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
     }
 
     try {
+      if (url.pathname === "/v1/identity/guest") {
+        if (!options.guestIdentities || !acceptedOrigin) throw new Error("guest_identity_disabled");
+        guestLimiter.consume(request.socket.remoteAddress ?? "unknown");
+        const body = await readJsonBody(request, Math.min(maxBodyBytes, 1_024));
+        if (typeof body.displayName !== "string") throw new Error("invalid_identity");
+        const guest = await options.guestIdentities.issueGuest(body.displayName);
+        sendJson(response, 201, {
+          credential: guest.credential,
+          displayName: guest.identity.displayName,
+          expiresAt: guest.expiresAt,
+        }, acceptedOrigin);
+        return true;
+      }
       const credential = bearerCredential(request);
       if (!credential) throw new Error("authentication_failed");
       const identity = await options.identities.verify(credential);
@@ -107,7 +126,7 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
         const token = await options.access.issueSessionCredential(
           room.roomId,
           identity.userId,
-          15 * 60 * 1_000,
+          sessionTtlMs,
           identity.displayName,
           room.initializationId,
         );
@@ -123,7 +142,7 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
         const token = await options.access.issueSessionCredential(
           roomId,
           identity.userId,
-          15 * 60 * 1_000,
+          sessionTtlMs,
           identity.displayName,
           initializationId,
         );
@@ -137,6 +156,14 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
         if (!ROOM_ID.test(roomId) || !ROOM_ID.test(inviteId)) throw new Error("invalid_invite");
         await options.access.revokeInvite(roomId, identity.userId, inviteId);
         sendJson(response, 200, { revoked: true }, acceptedOrigin);
+        return true;
+      }
+      const leaveRoomMatch = /^\/v1\/rooms\/([^/]+)\/leave$/.exec(url.pathname);
+      if (leaveRoomMatch) {
+        const roomId = decodeURIComponent(leaveRoomMatch[1]!);
+        if (!ROOM_ID.test(roomId)) throw new Error("invalid_room");
+        await options.access.leaveRoom(roomId, identity.userId);
+        sendJson(response, 200, { left: true }, acceptedOrigin);
         return true;
       }
       const inviteMatch = /^\/v1\/rooms\/([^/]+)\/invites$/.exec(url.pathname);
@@ -165,7 +192,7 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
         const token = await options.access.issueSessionCredential(
           membership.roomId,
           identity.userId,
-          15 * 60 * 1_000,
+          sessionTtlMs,
           identity.displayName,
         );
         sendJson(response, 200, { roomId: membership.roomId, role: membership.role, token }, acceptedOrigin);

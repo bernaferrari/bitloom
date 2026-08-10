@@ -15,5 +15,8 @@ describe("LocalAwareness", () => {
     const remotes = listRemoteCursors(a);
     expect(remotes).toHaveLength(1);
     expect(remotes[0]?.name).toBe("Bob");
+    a.clearRemoteStates();
+    expect(listRemoteCursors(a)).toHaveLength(0);
+    expect(a.getStates().has(a.clientID)).toBe(true);
   });
 });

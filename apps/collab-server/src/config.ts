@@ -6,6 +6,7 @@ export type CollaborationServerEnvironment = {
   identitySecret: string;
   dataDirectory: string;
   allowedOrigins: string[];
+  allowGuestIdentity: boolean;
   bootstrapRoomId: string | null;
   bootstrapOwnerUserId: string | null;
 };
@@ -38,6 +39,7 @@ export function readServerEnvironment(
       .split(",")
       .map((origin) => origin.trim())
       .filter(Boolean),
+    allowGuestIdentity: environment.COLLAB_ALLOW_GUEST_IDENTITY === "true",
     bootstrapRoomId,
     bootstrapOwnerUserId,
   };

@@ -55,4 +55,27 @@ describe("CollaborationControlClient", () => {
     });
     await expect(malformed.openSession("room-a")).rejects.toMatchObject({ status: 502 });
   });
+
+  it("bootstraps a guest without an authorization header and leaves through authenticated control", async () => {
+    const fetch = vi.fn(async (_input: URL | RequestInfo, init?: RequestInit) => new Response(
+      JSON.stringify(init?.headers && "Authorization" in (init.headers as Record<string, string>)
+        ? { left: true }
+        : { credential: "guest-token", displayName: "Ada", expiresAt: 123 }),
+      { status: init?.headers && "Authorization" in (init.headers as Record<string, string>) ? 200 : 201,
+        headers: { "Content-Type": "application/json" } },
+    ));
+    await expect(CollaborationControlClient.bootstrapGuest("https://collab.test", "Ada", fetch))
+      .resolves.toEqual({ credential: "guest-token", displayName: "Ada", expiresAt: 123 });
+    expect(fetch.mock.calls[0]?.[1]).toMatchObject({
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ displayName: "Ada" }),
+    });
+    const client = new CollaborationControlClient({
+      baseUrl: "https://collab.test",
+      identityCredential: "identity-token",
+      fetch,
+    });
+    await expect(client.leaveRoom("room-a")).resolves.toBeUndefined();
+    expect(fetch.mock.calls[1]?.[0]).toEqual(new URL("https://collab.test/v1/rooms/room-a/leave"));
+  });
 });

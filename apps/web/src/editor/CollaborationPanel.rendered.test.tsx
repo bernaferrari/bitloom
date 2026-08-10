@@ -10,42 +10,55 @@ afterEach(() => {
 });
 
 describe("CollaborationPanel", () => {
-  it("keeps local editing available while signed identity is unavailable", () => {
+  it("offers origin-bound guest bootstrap without exposing a credential field", () => {
     const create = vi.fn();
     rendered = renderSolid(() => <CollaborationPanel
       locale="en"
-      state={{ mode: "local", roomId: null, role: null, peerCount: 0, reason: null }}
+      state={{ mode: "local", roomId: null, role: null, peerCount: 0, peers: [], identityKind: null, displayName: null, reason: null }}
       onCreateRoom={create}
       onJoinRoom={vi.fn()}
       onReconnect={vi.fn()}
-      onDisconnect={vi.fn()}
+      onWorkOffline={vi.fn()}
+      onLeaveRoom={vi.fn()}
       onCreateInvite={vi.fn()}
       onRevokeInvite={vi.fn()}
     />);
     expect(rendered.container.querySelector("[data-collaboration-state=local]")?.textContent).toContain("Local only");
     expect((rendered.container.querySelector("[data-collaboration-create]") as HTMLButtonElement).disabled).toBe(true);
+    expect(rendered.container.querySelector("input[type=password]")).toBeNull();
   });
 
-  it("exposes owner room, presence, invite roles, and disconnect", async () => {
+  it("exposes owner room, peer identities, invite roles, and distinct offline and leave actions", async () => {
     const createInvite = vi.fn(async (role: "editor" | "viewer") => ({ token: `${role}-token`, inviteId: `${role}-id` }));
-    const disconnect = vi.fn();
+    const workOffline = vi.fn();
     rendered = renderSolid(() => <CollaborationPanel
       locale="en"
-      state={{ mode: "connected", roomId: "room-a", role: "owner", peerCount: 2, reason: null }}
+      state={{
+        mode: "connected",
+        roomId: "room-a",
+        role: "owner",
+        peerCount: 1,
+        peers: [{ clientId: 7, userId: "editor-a", name: "Ada", color: "#2563eb", role: "editor" }],
+        identityKind: "guest",
+        displayName: "Owner",
+        reason: null,
+      }}
       onCreateRoom={vi.fn()}
       onJoinRoom={vi.fn()}
       onReconnect={vi.fn()}
-      onDisconnect={disconnect}
+      onWorkOffline={workOffline}
+      onLeaveRoom={vi.fn()}
       onCreateInvite={createInvite}
       onRevokeInvite={vi.fn()}
     />);
-    expect(rendered.container.querySelector("[data-collaboration-presence]")?.textContent).toBe("3");
+    expect(rendered.container.querySelector("[data-collaboration-presence]")?.textContent).toContain("2 people here");
+    expect(rendered.container.querySelector("[data-collaboration-peer-list]")?.textContent).toContain("Ada");
     (rendered.container.querySelector("[data-collaboration-invite-viewer]") as HTMLButtonElement).click();
     await Promise.resolve();
     await Promise.resolve();
     expect(createInvite).toHaveBeenCalledWith("viewer");
     expect(rendered.container.querySelector("[data-collaboration-generated-invite]")?.textContent).toBe("viewer-token");
-    (rendered.container.querySelector("[data-collaboration-disconnect]") as HTMLButtonElement).click();
-    expect(disconnect).toHaveBeenCalledOnce();
+    (rendered.container.querySelector("[data-collaboration-work-offline]") as HTMLButtonElement).click();
+    expect(workOffline).toHaveBeenCalledOnce();
   });
 });
