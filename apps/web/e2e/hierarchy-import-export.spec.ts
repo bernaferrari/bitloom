@@ -11,7 +11,8 @@ test("enters and exits a referenced child circuit", async ({ page }) => {
   const rootId = await circuitSwitch.inputValue();
   await placePart(page, canvas, "C-NOT", 420, 300);
   await page.locator('[data-dock-tool="select"]').click();
-  await canvas.click({ position: { x: 447, y: 313 } });
+  await page.locator('[data-left-panel="layers"]').click();
+  await page.locator("[data-object-component]").first().click();
   await expect(studio).toHaveAttribute("data-selection-count", "1");
   await page.locator("[data-more-menu]").click();
   await page.locator("[data-make-chip]").click();
@@ -20,7 +21,12 @@ test("enters and exits a referenced child circuit", async ({ page }) => {
   expect(childId).toBeTruthy();
 
   await page.locator('[data-dock-tool="select"]').click();
-  await canvas.dblclick({ position: { x: 447, y: 313 } });
+  await page.locator('[data-left-panel="layers"]').click();
+  await page.locator("[data-object-component]").first().click();
+  await canvas.click({ button: "right", position: { x: 640, y: 420 } });
+  const contextMenu = page.getByRole("menu", { name: "Selection actions" });
+  await expect(contextMenu.getByRole("menuitem", { name: "Enter module" })).toBeVisible();
+  await contextMenu.getByRole("menuitem", { name: "Enter module" }).click();
   await expect(circuitSwitch).toHaveValue(childId!);
   await expect(page.locator("[data-module-breadcrumb]")).toBeVisible();
 

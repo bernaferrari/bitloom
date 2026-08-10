@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { alignmentGuides, snapMoveToAlignment } from "./alignment";
 import { connectedWireIds, growConnectedSelection, wireIdAtPoint } from "./connectivity";
-import { createSelectionClipboard, pasteSelectionCommands } from "./clipboard";
+import { createSelectionClipboard, pasteBaseForLocation, pasteSelectionCommands } from "./clipboard";
 import { componentIdsAtPoint, nearestPinAtPoint, screenPixelsToWorldDistance } from "./hitTesting";
 import {
   alignSelectionCommands,
@@ -65,6 +65,18 @@ describe("selection kernels", () => {
       "component.place",
       "wire.add",
     ]);
+    expect(pasteBaseForLocation(clipboard, {
+      inPlace: false,
+      lastPointer: null,
+      canvasCenter: { x: 217, y: 163 },
+      grid: 10,
+    })).toEqual({ x: 220, y: 160 });
+    expect(pasteBaseForLocation(clipboard, {
+      inPlace: false,
+      lastPointer: { x: 82, y: 49 },
+      canvasCenter: { x: 217, y: 163 },
+      grid: 10,
+    })).toEqual({ x: 80, y: 50 });
   });
 
   it("generates deterministic transform commands", () => {
@@ -80,7 +92,18 @@ describe("selection kernels", () => {
         (command) => command.type === "component.move" && command.position.x === 0,
       ),
     ).toBe(true);
-    expect(distributeSelectionCommands(components, "h")).toHaveLength(1);
+    expect(distributeSelectionCommands(components, "h", size)).toHaveLength(1);
+  });
+
+  it("distributes equal visual gaps for differently sized components", () => {
+    const components = [
+      { id: "a", x: 0, y: 0, w: 20 },
+      { id: "b", x: 35, y: 0, w: 40 },
+      { id: "c", x: 120, y: 0, w: 20 },
+    ];
+    expect(distributeSelectionCommands(components, "h", (component) => ({ w: component.w, h: 20 }))).toEqual([
+      { type: "component.move", id: "b", position: { x: 50, y: 0 } },
+    ]);
   });
 
   it("hit-tests topmost components and preferred pins", () => {

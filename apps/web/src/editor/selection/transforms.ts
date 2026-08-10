@@ -117,7 +117,7 @@ export function alignSelectionCommands<T extends TransformComponent>(
     },
     { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity },
   );
-  return components.map((component) => {
+  return components.filter((component) => !component.locked).map((component) => {
     const { w, h } = sizeOf(component);
     const position = { x: component.x, y: component.y };
     if (mode === "left") position.x = bounds.left;
@@ -133,18 +133,27 @@ export function alignSelectionCommands<T extends TransformComponent>(
 export function distributeSelectionCommands<T extends TransformComponent>(
   components: readonly T[],
   axis: "h" | "v",
+  sizeOf: (component: T) => ComponentSize,
 ): AtomicEditorCommand[] {
   const sorted = [...components].sort((a, b) => (axis === "h" ? a.x - b.x : a.y - b.y));
   if (sorted.length < 3) return [];
-  const first = sorted[0]!;
-  const last = sorted[sorted.length - 1]!;
-  const step = (axis === "h" ? last.x - first.x : last.y - first.y) / (sorted.length - 1);
-  return sorted.slice(1, -1).map((component, index) => ({
-    type: "component.move",
-    id: component.id as ComponentId,
-    position:
-      axis === "h"
-        ? { x: Math.round(first.x + step * (index + 1)), y: component.y }
-        : { x: component.x, y: Math.round(first.y + step * (index + 1)) },
-  }));
+  const start = axis === "h" ? sorted[0]!.x : sorted[0]!.y;
+  const last = sorted.at(-1)!;
+  const lastSize = sizeOf(last);
+  const end = (axis === "h" ? last.x + lastSize.w : last.y + lastSize.h);
+  const occupied = sorted.reduce((total, component) => {
+    const size = sizeOf(component);
+    return total + (axis === "h" ? size.w : size.h);
+  }, 0);
+  const gap = (end - start - occupied) / (sorted.length - 1);
+  let cursor = start;
+  return sorted.flatMap((component, index) => {
+    const size = sizeOf(component);
+    const position = axis === "h"
+      ? { x: Math.round(cursor), y: component.y }
+      : { x: component.x, y: Math.round(cursor) };
+    cursor += (axis === "h" ? size.w : size.h) + gap;
+    if (index === 0 || index === sorted.length - 1 || component.locked) return [];
+    return [{ type: "component.move" as const, id: component.id as ComponentId, position }];
+  });
 }

@@ -26,6 +26,24 @@ export type ClipboardComponent = Readonly<{
   rotation?: number;
 }>;
 
+export function pasteBaseForLocation(
+  clipboard: SelectionClipboard,
+  options: Readonly<{
+    inPlace: boolean;
+    lastPointer: EditorPoint | null;
+    canvasCenter: EditorPoint;
+    grid: number;
+  }>,
+): EditorPoint {
+  const point = options.inPlace
+    ? { x: clipboard.originX, y: clipboard.originY }
+    : options.lastPointer ?? options.canvasCenter;
+  return {
+    x: Math.round(point.x / options.grid) * options.grid,
+    y: Math.round(point.y / options.grid) * options.grid,
+  };
+}
+
 export function createSelectionClipboard(
   components: readonly ClipboardComponent[],
   wires: readonly SelectableWire[],

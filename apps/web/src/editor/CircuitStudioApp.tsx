@@ -36,7 +36,7 @@ import { FirstSessionGuidance, FreePlayRail } from "./MissionPreludePanels";
 import { MissionGlossary, PathHandoff } from "./CurriculumContextPanels";
 import { CanvasToolDock } from "./CanvasToolDock";
 import { CanvasMissionOverlay } from "./CanvasMissionOverlay";
-import { MoreCommandMenu, SelectionToolbar } from "./EditorCommandMenus";
+import { MoreCommandMenu, SelectionContextMenu, SelectionToolbar } from "./EditorCommandMenus";
 import { CanvasMetricsHud } from "./CanvasMetricsHud";
 import { StudioPauseOverlay } from "./StudioPauseOverlay";
 import { WorkspaceGuidance } from "./WorkspaceGuidance";
@@ -63,7 +63,7 @@ import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selectio
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
 import { alignmentGuides, snapMoveToAlignment } from "./selection/alignment";
 import { connectedWireIds, growConnectedSelection, wireIdAtPoint } from "./selection/connectivity";
-import { createSelectionClipboard, pasteSelectionCommands, type SelectionClipboard } from "./selection/clipboard";
+import { createSelectionClipboard, pasteBaseForLocation, pasteSelectionCommands, type SelectionClipboard } from "./selection/clipboard";
 import { componentIdsAtPoint, nearestPinAtPoint, screenPixelsToWorldDistance } from "./selection/hitTesting";
 import { alignSelectionCommands, distributeSelectionCommands, mirrorSelectionCommands, rotateSelectionCommands } from "./selection/transforms";
 import { createCameraEffects } from "./workspace/effects";
@@ -88,6 +88,7 @@ import {
   type AddWireCommand,
   type AtomicEditorCommand,
   type EditorCommand,
+  type EditorCommandPorts,
   type PlaceComponentCommand,
 } from "./document/commands";
 import {
@@ -684,24 +685,51 @@ export function CircuitStudio(props: CircuitStudioProps) {
   let clockTimer: ReturnType<typeof setInterval> | undefined;
   let placeGestureReadyTimer: ReturnType<typeof setTimeout> | undefined;
   let documentRevisionValue = 0;
+  let gestureCaptureTimeout: number | null = null;
   const [placeGestureReady, setPlaceGestureReady] = createSignal(true);
   const [documentRevision, setDocumentRevision] = createSignal(0);
   const [persistedRevision, setPersistedRevision] = createSignal(0);
+
+  function editorCommandPorts(): EditorCommandPorts | null {
+    if (!binding) return null;
+    const activeBinding = binding;
+    return {
+      placeComponent: (typeId, position, options) => placeComponent(activeBinding, typeId, position, options),
+      moveComponent: (id, position, origin) => moveComponent(activeBinding, id, position, origin),
+      deleteComponent: (id, origin) => deleteComponent(activeBinding, id, origin),
+      updateComponent: (id, fields, origin) => setComponentFields(activeBinding, id, fields, origin),
+      addWire: (points, options) => addWire(activeBinding, points, options),
+      deleteWire: (id, origin) => deleteWire(activeBinding, id, origin),
+      transact: (origin: string, run: () => void) => activeBinding.doc.transact(run, origin),
+    };
+  }
 
   function dispatchDocumentCommand(command: PlaceComponentCommand): ComponentId | null;
   function dispatchDocumentCommand(command: AddWireCommand): WireId | null;
   function dispatchDocumentCommand(command: Exclude<EditorCommand, PlaceComponentCommand | AddWireCommand>): void;
   function dispatchDocumentCommand(command: EditorCommand): ComponentId | WireId | null | void {
-    if (!binding) return null;
-    return dispatchUndoableEditorCommand(command, {
-        placeComponent: (typeId, position, options) => placeComponent(binding!, typeId, position, options),
-        moveComponent: (id, position, origin) => moveComponent(binding!, id, position, origin),
-        deleteComponent: (id, origin) => deleteComponent(binding!, id, origin),
-        updateComponent: (id, fields, origin) => setComponentFields(binding!, id, fields, origin),
-        addWire: (points, options) => addWire(binding!, points, options),
-        deleteWire: (id, origin) => deleteWire(binding!, id, origin),
-        transact: (origin, run) => binding!.doc.transact(run, origin),
-      }, undo?.undoManager ?? { stopCapturing() {} });
+    const ports = editorCommandPorts();
+    if (!ports) return null;
+    return dispatchUndoableEditorCommand(command, ports, undo?.undoManager ?? { stopCapturing() {} });
+  }
+
+  function dispatchGestureDocumentCommand(command: EditorCommand): void {
+    const ports = editorCommandPorts();
+    if (ports) dispatchEditorCommand(command, ports);
+  }
+
+  function beginGestureUndoCapture() {
+    if (!undo || gestureCaptureTimeout !== null) return;
+    undo.undoManager.stopCapturing();
+    gestureCaptureTimeout = undo.undoManager.captureTimeout;
+    undo.undoManager.captureTimeout = Number.MAX_SAFE_INTEGER;
+  }
+
+  function endGestureUndoCapture() {
+    if (!undo || gestureCaptureTimeout === null) return;
+    undo.undoManager.stopCapturing();
+    undo.undoManager.captureTimeout = gestureCaptureTimeout;
+    gestureCaptureTimeout = null;
   }
 
   function openSettingsSupport(topic = "softlock") {
@@ -741,6 +769,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [wires, setWires] = createSignal<YWire[]>([]);
   const [wireCount, setWireCount] = createSignal(0);
   const [cursorWorld, setCursorWorld] = createSignal<Point>({ x: 0, y: 0 });
+  const [lastPointerWorld, setLastPointerWorld] = createSignal<Point | null>(null);
   const [wireDraft, setWireDraft] = createSignal<Point[] | null>(null);
   const [wireActive, setWireActive] = createSignal(false);
   const [wireFlash, setWireFlash] = createSignal<Point[] | null>(null);
@@ -767,6 +796,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [canUndo, setCanUndo] = createSignal(false);
   const [canRedo, setCanRedo] = createSignal(false);
   const [drag, setDrag] = createSignal<PointerGesture | null>(null);
+  const [selectionMenu, setSelectionMenu] = createSignal<{ x: number; y: number } | null>(null);
   const [spaceDown, setSpaceDown] = createSignal(false);
   const [vhdlOpen, setVhdlOpen] = createSignal(false);
   const [vhdlText, setVhdlText] = createSignal("");
@@ -3860,6 +3890,7 @@ function toggleClock() {
     const screen = renderer.clientToScreen(e.clientX, e.clientY);
     const world = screenToWorld(renderer.getCamera(), screen);
     setCursorWorld(world);
+    setLastPointerWorld(world);
     awareness?.setLocalStateField("cursor", snapToGrid(world, GRID));
 
     const d = drag();
@@ -3890,7 +3921,7 @@ function toggleClock() {
         });
       }
       if (commands.length) {
-        dispatchDocumentCommand({ type: "batch", commands });
+        dispatchGestureDocumentCommand({ type: "batch", commands });
       }
       refresh();
       return;
@@ -3971,15 +4002,18 @@ function toggleClock() {
     }
   }
 
-function copySelection() {
-    setDupCascade(0);
-    const selected = components().filter((component) => selectedIds().includes(component.id));
-    const clipboard = createSelectionClipboard(
-      selected,
+  function clipboardForSelection(ids = selectedIds()): SelectionClipboard | null {
+    return createSelectionClipboard(
+      components().filter((component) => ids.includes(component.id)),
       binding ? listWires(binding) : [],
       selectionPinOwners(),
       GRID * 0.6,
     );
+  }
+
+function copySelection() {
+    setDupCascade(0);
+    const clipboard = clipboardForSelection();
     if (!clipboard) {
       setStatus(t("status.nothingTo", localeId()).replace("{action}", t("status.actionCopy", localeId())));
       return;
@@ -4294,52 +4328,65 @@ function replaceSelectionType() {
     setStatus(t("status.selectionCleared", localeId()));
   }
 
-  function duplicateSelection(inPlace = false) {
+  function deleteSelection() {
     if (!binding) return;
+    const selectedPartIds = selectedIds();
+    const compsNow = components();
+    const toDelete = selectedPartIds.filter((id) => !compsNow.find((component) => component.id === id)?.locked);
+    const lockedSkipped = selectedPartIds.length - toDelete.length;
+    const pinPoints = toDelete.flatMap((id) => {
+      const component = compsNow.find((candidate) => candidate.id === id);
+      return component ? pinWorld(component).map((point) => ({ x: point.x, y: point.y })) : [];
+    });
+    const wireIds = new Set(selectedWireIds());
+    for (const wire of listWires(binding)) {
+      const points = wire.points;
+      if (points.length < 4) continue;
+      const ends = [{ x: points[0]!, y: points[1]! }, { x: points[points.length - 2]!, y: points[points.length - 1]! }];
+      if (ends.some((end) => pinPoints.some((point) => Math.hypot(point.x - end.x, point.y - end.y) <= 3))) wireIds.add(wire.id as string);
+    }
+    const commands: AtomicEditorCommand[] = [
+      ...toDelete.map((id) => ({ type: "component.delete" as const, id: id as ComponentId })),
+      ...[...wireIds].map((id) => ({ type: "wire.delete" as const, id: id as WireId })),
+    ];
+    if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
+    setSelectedWireIds([]);
+    setSelectedIds([]);
+    refresh();
+    const parts = toDelete.length ? `${toDelete.length} part${toDelete.length === 1 ? "" : "s"}` : "";
+    const wires = wireIds.size ? `${wireIds.size} wire${wireIds.size === 1 ? "" : "s"}` : "";
+    const skipped = lockedSkipped ? `${lockedSkipped} locked skipped` : "";
+    setStatus([parts || wires ? t("status.deletedParts", localeId()).replace("{detail}", [parts, wires].filter(Boolean).join(" + ")) : "", skipped].filter(Boolean).join(" · ") || (selectedPartIds.length ? t("status.lockedNotDeleted", localeId()) : t("status.nothingDeleted", localeId())));
+  }
+
+  function duplicateSelection(inPlace = false, continuous = false): string[] {
+    if (!binding) return [];
     if (!selectedIds().length) {
       setStatus(t("status.nothingTo", localeId()).replace("{action}", t("status.actionDuplicate", localeId())));
-      return;
+      return [];
     }
-    // snapshot then paste offset from original top-left + GRID*2 (or in place)
-    copySelection();
-    const clip = selectionClipboard();
-    if (!clip || !clip.comps.length) return;
-    const b = binding;
+    const clip = clipboardForSelection();
+    if (!clip || !clip.comps.length) return [];
+    setSelectionClipboard(clip);
     const comps = selectedIds()
       .map((id) => components().find((c) => c.id === id))
       .filter((c): c is YComponent => !!c);
-    if (!comps.length) return;
+    if (!comps.length) return [];
     const minX = Math.min(...comps.map((c) => c.x));
     const minY = Math.min(...comps.map((c) => c.y));
     const n = inPlace ? 0 : dupCascade() + 1;
     if (!inPlace) setDupCascade(n);
     const baseX = inPlace ? minX : minX + GRID * 2 * n;
     const baseY = inPlace ? minY : minY + GRID * 2 * n;
-    const created: string[] = [];
-    for (const item of clip.comps) {
-      const id = placeComponent(
-        b,
-        item.typeId,
-        { x: baseX + item.dx, y: baseY + item.dy },
-        {
-          ...(item.label ? { label: item.label } : {}),
-          ...(item.variant ? { variant: item.variant } : {}),
-          origin: "duplicate"},
-      ) as string;
-      if (item.rotation) setComponentFields(b, id as ComponentId, { rotation: item.rotation });
-      created.push(id);
-    }
-    for (const w of clip.wires) {
-      if (w.points.length < 2) continue;
-      addWire(
-        b,
-        w.points.map((p) => ({ x: baseX + p.dx, y: baseY + p.dy })),
-        { origin: "duplicate" },
-      );
-    }
+    const paste = pasteSelectionCommands(clip, { x: baseX, y: baseY });
+    const command = { type: "batch" as const, origin: "local", commands: paste.commands };
+    if (continuous) dispatchGestureDocumentCommand(command);
+    else dispatchDocumentCommand(command);
+    const created = paste.componentIds.map(String);
     setSelectedIds(created);
     refresh();
     setStatus(t("status.duplicatedInPlace", localeId()).replace("{n}", String(created.length)));
+    return created;
   }
 
   function mirrorDuplicate(axis: "h" | "v" = "h") {
@@ -4394,10 +4441,17 @@ function replaceSelectionType() {
       setStatus(t("status.clipboardEmpty", localeId()));
       return;
     }
-    const cursor = cursorWorld();
-    const base = inPlace
-      ? { x: Math.round(clipboard.originX / GRID) * GRID, y: Math.round(clipboard.originY / GRID) * GRID }
-      : { x: Math.round(cursor.x / GRID) * GRID, y: Math.round(cursor.y / GRID) * GRID };
+    const rect = canvasEl?.getBoundingClientRect();
+    const centerScreen = renderer && rect
+      ? renderer.clientToScreen(rect.left + rect.width / 2, rect.top + rect.height / 2)
+      : { x: 0, y: 0 };
+    const centerWorld = renderer ? screenToWorld(renderer.getCamera(), centerScreen) : { x: 0, y: 0 };
+    const base = pasteBaseForLocation(clipboard, {
+      inPlace,
+      lastPointer: lastPointerWorld(),
+      canvasCenter: centerWorld,
+      grid: GRID,
+    });
     const paste = pasteSelectionCommands(clipboard, base);
     dispatchDocumentCommand({ type: "batch", commands: paste.commands });
     setSelectedIds(paste.componentIds);
@@ -4422,7 +4476,7 @@ function replaceSelectionType() {
       return;
     }
     const selected = components().filter((component) => selectedIds().includes(component.id));
-    dispatchDocumentCommand({ type: "batch", commands: distributeSelectionCommands(selected, axis) });
+    dispatchDocumentCommand({ type: "batch", commands: distributeSelectionCommands(selected, axis, componentSize) });
     refresh();
     setStatus(t("status.distributed", localeId()).replace("{n}", String(selected.length)).replace("{axis}", axis));
   }
@@ -4447,12 +4501,42 @@ function replaceSelectionType() {
     refresh();
   }
 
+  function onCanvasContextMenu(e: MouseEvent) {
+    if (!renderer || !binding) return;
+    e.preventDefault();
+    const screen = renderer.clientToScreen(e.clientX, e.clientY);
+    const world = screenToWorld(renderer.getCamera(), screen);
+    setCursorWorld(world);
+    setLastPointerWorld(world);
+    const hit = hitTest(world);
+    const wireHit = hit ? null : hitTestWire(world);
+    if (hit && !selectedIds().includes(hit)) {
+      setSelectedIds([hit]);
+      setSelectedWireIds([]);
+      setSelectedGroupId(null);
+    } else if (wireHit && !selectedWireIds().includes(wireHit)) {
+      setSelectedIds([]);
+      setSelectedWireIds([wireHit]);
+      setSelectedGroupId(null);
+    } else if (!hit && !wireHit && !selectedIds().length && !selectedWireIds().length) {
+      setSelectionMenu(null);
+      return;
+    }
+    setSelectionMenu({
+      x: Math.max(8, Math.min(e.clientX, window.innerWidth - 248)),
+      y: Math.max(8, Math.min(e.clientY, window.innerHeight - 360)),
+    });
+  }
+
   function onPointerDown(e: PointerEvent) {
     if (!renderer || !binding) return;
     canvasEl?.focus();
     const screen = renderer.clientToScreen(e.clientX, e.clientY);
     const worldRaw = screenToWorld(renderer.getCamera(), screen);
     const world = snapToGrid(worldRaw, GRID);
+    setCursorWorld(worldRaw);
+    setLastPointerWorld(worldRaw);
+    if (e.button === 2) return;
 
     const stamp = blueprintStamp();
     if (stamp && e.button === 0) {
@@ -4678,6 +4762,7 @@ function replaceSelectionType() {
         const c = components().find((x) => x.id === id);
         if (c) starts[id] = { x: c.x, y: c.y };
       }
+      beginGestureUndoCapture();
       setDrag(beginMoveGesture(ghit.memberIds, worldRaw, starts));
       setStatus(t("status.groupMove", localeId()).replace("{name}", ghit.name));
       return;
@@ -4695,7 +4780,9 @@ function replaceSelectionType() {
         ? selectedIds().includes(hit)
           ? selectedIds().filter((id) => id !== hit)
           : [...selectedIds(), hit]
-        : [hit];
+        : selectedIds().includes(hit)
+          ? selectedIds()
+          : [hit];
       setSelectedIds(next);
       if (!e.shiftKey && next.length === 1 && binding) {
         const sel = listComponents(binding).find((c) => c.id === hit);
@@ -4706,6 +4793,18 @@ function replaceSelectionType() {
       awareness?.setLocalStateField("selection", next);
       awareness?.setLocalStateField("softLock", hit);
       const comp = components().find((c) => c.id === hit);
+      if (e.altKey && e.button === 0) {
+        beginGestureUndoCapture();
+        const created = duplicateSelection(true, true);
+        const starts: Record<string, Point> = {};
+        for (const id of created) {
+          const duplicate = components().find((candidate) => candidate.id === id);
+          if (duplicate) starts[id] = { x: duplicate.x, y: duplicate.y };
+        }
+        setDrag(beginMoveGesture(created, worldRaw, starts));
+        setStatus(t("sel.duplicated", localeId()));
+        return;
+      }
       if (comp?.typeId === "C-INPUT") {
         if (comp.variant === "button") {
           // Momentary: press = 1
@@ -4734,6 +4833,7 @@ function replaceSelectionType() {
         const c = components().find((x) => x.id === id);
         if (c) starts[id] = { x: c.x, y: c.y };
       }
+      beginGestureUndoCapture();
       setDrag(beginMoveGesture(next, worldRaw, starts));
       setStatus(comp ? componentDisplayName(comp) : t("status.selected", localeId()));
     } else if (whit) {
@@ -4814,6 +4914,7 @@ function replaceSelectionType() {
         );
       }
     }
+    if (d?.kind === "move") endGestureUndoCapture();
     setGuides([]);
     setDrag(null);
   }
@@ -4964,35 +5065,7 @@ function replaceSelectionType() {
       case "selection.center": centerOnSelection(); return;
       case "zoom.reset": resetZoom(); setStatus(t("status.zoom100", localeId())); return;
       case "selection.cycle": cycleSelectionAtCursor(intent.reverse); return;
-      case "selection.delete": {
-        if (!binding) return;
-        const selectedPartIds = selectedIds();
-        const compsNow = components();
-        const toDelete = selectedPartIds.filter((id) => !compsNow.find((component) => component.id === id)?.locked);
-        const lockedSkipped = selectedPartIds.length - toDelete.length;
-        const pinPoints = toDelete.flatMap((id) => {
-          const component = compsNow.find((candidate) => candidate.id === id);
-          return component ? pinWorld(component).map((point) => ({ x: point.x, y: point.y })) : [];
-        });
-        const wireIds = new Set(selectedWireIds());
-        for (const wire of listWires(binding)) {
-          const points = wire.points;
-          if (points.length < 4) continue;
-          const ends = [{ x: points[0]!, y: points[1]! }, { x: points[points.length - 2]!, y: points[points.length - 1]! }];
-          if (ends.some((end) => pinPoints.some((point) => Math.hypot(point.x - end.x, point.y - end.y) <= 3))) wireIds.add(wire.id as string);
-        }
-        const commands: AtomicEditorCommand[] = [
-          ...toDelete.map((id) => ({ type: "component.delete" as const, id: id as ComponentId })),
-          ...[...wireIds].map((id) => ({ type: "wire.delete" as const, id: id as WireId })),
-        ];
-        if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
-        setSelectedWireIds([]); setSelectedIds([]); refresh();
-        const parts = toDelete.length ? `${toDelete.length} part${toDelete.length === 1 ? "" : "s"}` : "";
-        const wires = wireIds.size ? `${wireIds.size} wire${wireIds.size === 1 ? "" : "s"}` : "";
-        const skipped = lockedSkipped ? `${lockedSkipped} locked skipped` : "";
-        setStatus([parts || wires ? t("status.deletedParts", localeId()).replace("{detail}", [parts, wires].filter(Boolean).join(" + ")) : "", skipped].filter(Boolean).join(" · ") || (selectedPartIds.length ? t("status.lockedNotDeleted", localeId()) : t("status.nothingDeleted", localeId())));
-        return;
-      }
+      case "selection.delete": deleteSelection(); return;
       case "selection.nudge": {
         if (!binding || selectedIds().length === 0) return;
         const step = GRID * intent.multiplier;
@@ -7682,6 +7755,14 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
   }
 
 
+  function enterModule(component: YComponent) {
+    if (component.typeId !== "C-SUBCIRCUIT" || !component.refCircuitId) return;
+    const stack = pushModuleParent(props.project.id, props.circuitId);
+    setModuleStack(stack);
+    props.onSelectCircuit(component.refCircuitId);
+    setStatus(t("status.openModule", localeId()).replace("{name}", component.label || "child"));
+  }
+
   function onCanvasDblClick(e: MouseEvent) {
     if (!renderer || !binding) return;
     if (tool() !== "select" && tool() !== "pan") return;
@@ -7696,10 +7777,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       setRightPanelOpen(true);
       const comp = listComponents(binding).find((c) => c.id === hit);
       if (comp?.typeId === "C-SUBCIRCUIT" && comp.refCircuitId) {
-        const stack = pushModuleParent(props.project.id, props.circuitId);
-        setModuleStack(stack);
-        props.onSelectCircuit(comp.refCircuitId);
-        setStatus(t("status.openModule", localeId()).replace("{name}", comp.label || "child"));
+        enterModule(comp);
         return;
       }
       if (
@@ -7852,6 +7930,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       onKeyDown={onKeyDown}
       onKeyUp={onKeyUp}
       onPointerDown={(e) => {
+        if (!(e.target as HTMLElement | null)?.closest?.("[data-selection-context-menu]")) setSelectionMenu(null);
         // Keep Escape/pause and hotkeys working after canvas clicks (Deck + browser)
         const root = e.currentTarget as HTMLElement;
         if (document.activeElement !== root) {
@@ -9189,35 +9268,34 @@ onOpenSupport={openSettingsSupport}
             position={ctxPos()}
             selectedCount={selectedIds().length}
             inputSelected={["C-INPUT", "C-BUTTON", "C-SWITCH"].includes(selectedOne()?.typeId ?? "")}
-            onDuplicate={() => {
-              if (!binding) return;
-              const created = components().filter((component) => selectedIds().includes(component.id)).map((component) =>
-                String(placeComponent(binding!, component.typeId, { x: component.x + 20, y: component.y + 20 }, component.label ? { label: component.label } : {})),
-              );
-              setSelectedIds(created);
-              setStatus(t("sel.duplicated", localeId()));
-              refresh();
-            }}
+            onDuplicate={() => duplicateSelection()}
             onFlipInput={() => selectedOne() && toggleInputDrive(selectedOne()!.id)}
-            onDelete={() => {
-              if (!binding) return;
-              const current = components();
-              for (const id of selectedIds()) {
-                if (!current.find((component) => component.id === id)?.locked) deleteComponent(binding, id as ComponentId);
-              }
-              setSelectedIds([]);
-              setSelectedGroupId(null);
-              setStatus(t("status.deleted", localeId()));
-              refresh();
-            }}
+            onDelete={deleteSelection}
             onRotate={() => rotateSelection(90)}
-            onGroup={doGroup}
+            onGroup={groupSelection}
             onAlignLeft={() => alignSelection("left")}
             onBringFront={() => {
               if (!binding) return;
               bringToFront(binding, selectedIds());
               refresh();
             }}
+          />
+          <SelectionContextMenu
+            open={!!selectionMenu()}
+            locale={localeId()}
+            position={selectionMenu()}
+            selectedCount={selectedIds().length}
+            isMac={typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform)}
+            canEnterModule={selectedIds().length === 1 && selectedOne()?.typeId === "C-SUBCIRCUIT" && !!selectedOne()?.refCircuitId}
+            onClose={() => { setSelectionMenu(null); queueMicrotask(() => canvasEl?.focus({ preventScroll: true })); }}
+            onCopy={copySelection}
+            onCut={cutSelection}
+            onDuplicate={() => duplicateSelection()}
+            onDelete={deleteSelection}
+            onFrame={fitSelection}
+            onEnterModule={() => { const component = selectedOne(); if (component) enterModule(component); }}
+            onAlign={alignSelection}
+            onDistribute={distributeSelection}
           />
           <CanvasToolDock
             locale={localeId()}
@@ -9280,6 +9358,7 @@ onOpenSupport={openSettingsSupport}
             onPointerUp={onPointerUp}
             onPointerLeave={onPointerUp}
             onWheel={onWheel}
+            onContextMenu={onCanvasContextMenu}
             onDblClick={onCanvasDblClick}
           />
 

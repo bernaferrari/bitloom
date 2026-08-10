@@ -5,7 +5,7 @@ import { CanvasMetricsHud } from "./CanvasMetricsHud";
 import { CanvasMissionOverlay } from "./CanvasMissionOverlay";
 import { CanvasToolDock } from "./CanvasToolDock";
 import { MissionGlossary, PathHandoff } from "./CurriculumContextPanels";
-import { MoreCommandMenu, SelectionToolbar } from "./EditorCommandMenus";
+import { MoreCommandMenu, SelectionContextMenu, SelectionToolbar } from "./EditorCommandMenus";
 
 let rendered: RenderedSolid | undefined;
 afterEach(() => { rendered?.dispose(); rendered = undefined; });
@@ -27,6 +27,37 @@ describe("canvas chrome", () => {
     (rendered.container.querySelector(".cs-sel-danger") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-menu-settings]") as HTMLButtonElement).click();
     expect(onDelete).toHaveBeenCalledOnce(); expect(onCommand).toHaveBeenCalledWith("settings");
+  });
+
+  it("keyboard-navigates contextual selection actions", async () => {
+    const onFrame = vi.fn();
+    const onClose = vi.fn();
+    rendered = renderSolid(() => <SelectionContextMenu
+      open
+      locale="en"
+      position={{ x: 20, y: 30 }}
+      selectedCount={3}
+      isMac={false}
+      canEnterModule
+      onClose={onClose}
+      onCopy={vi.fn()}
+      onCut={vi.fn()}
+      onDuplicate={vi.fn()}
+      onDelete={vi.fn()}
+      onFrame={onFrame}
+      onEnterModule={vi.fn()}
+      onAlign={vi.fn()}
+      onDistribute={vi.fn()}
+    />);
+    await Promise.resolve();
+    const menu = rendered.container.querySelector("[role=menu]") as HTMLElement;
+    expect(document.activeElement?.textContent).toContain("Copy");
+    expect(menu.textContent).toContain("Ctrl+C");
+    for (let index = 0; index < 3; index += 1) menu.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    expect(document.activeElement?.textContent).toContain("Zoom to selection");
+    (document.activeElement as HTMLButtonElement).click();
+    expect(onFrame).toHaveBeenCalledOnce();
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it("routes curriculum path and glossary interactions", () => {

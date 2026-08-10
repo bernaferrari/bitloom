@@ -1,5 +1,18 @@
-import { Show } from "solid-js";
+import { createEffect, Show, type JSX } from "solid-js";
+import {
+  LucideAlignHorizontalSpaceBetween,
+  LucideAlignStartHorizontal,
+  LucideAlignStartVertical,
+  LucideAlignVerticalSpaceBetween,
+  LucideCopy,
+  LucideCopyPlus,
+  LucideLogIn,
+  LucideScan,
+  LucideScissors,
+  LucideTrash2,
+} from "lucide-solid";
 import { t, type LocaleId } from "../lib/i18n";
+import { formatCommandShortcut } from "../lib/commandPalette";
 
 type SelectionToolbarProps = {
   visible: boolean;
@@ -21,6 +34,78 @@ export function SelectionToolbar(props: SelectionToolbarProps) {
 }
 
 function Command(props: { title: string; label: string; danger?: boolean; onClick: () => void; children: string }) { return <button type="button" class={`cs-sel-ico ${props.danger ? "cs-sel-danger" : ""}`} title={props.title} aria-label={props.label} onClick={props.onClick}>{props.children}</button>; }
+
+export type SelectionContextMenuProps = {
+  open: boolean;
+  locale: LocaleId;
+  position: { x: number; y: number } | null;
+  selectedCount: number;
+  isMac: boolean;
+  canEnterModule: boolean;
+  onClose: () => void;
+  onCopy: () => void;
+  onCut: () => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+  onFrame: () => void;
+  onEnterModule: () => void;
+  onAlign: (edge: "left" | "top") => void;
+  onDistribute: (axis: "h" | "v") => void;
+};
+
+export function SelectionContextMenu(props: SelectionContextMenuProps) {
+  let menu: HTMLDivElement | undefined;
+  createEffect(() => {
+    if (props.open) queueMicrotask(() => menu?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true }));
+  });
+  const label = (en: string, pt: string) => props.locale === "pt-BR" ? pt : en;
+  const run = (action: () => void) => { action(); props.onClose(); };
+  return <Show when={props.open && props.position}>
+    <div
+      ref={menu}
+      class="cs-selection-menu"
+      style={{ left: `${props.position!.x}px`, top: `${props.position!.y}px` }}
+      role="menu"
+      aria-label={label("Selection actions", "Ações da seleção")}
+      data-selection-context-menu
+      onPointerDown={(event) => event.stopPropagation()}
+      onKeyDown={(event) => {
+        const items = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not([disabled])")];
+        const index = items.indexOf(document.activeElement as HTMLButtonElement);
+        if (event.key === "Escape") { event.preventDefault(); props.onClose(); }
+        else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          items[(index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
+        }
+      }}
+    >
+      <MenuItem icon={<LucideCopy size={15} />} label={label("Copy", "Copiar")} shortcut={formatCommandShortcut(["primary", "C"], props.isMac)} onClick={() => run(props.onCopy)} />
+      <MenuItem icon={<LucideScissors size={15} />} label={label("Cut", "Recortar")} shortcut={formatCommandShortcut(["primary", "X"], props.isMac)} onClick={() => run(props.onCut)} />
+      <MenuItem icon={<LucideCopyPlus size={15} />} label={label("Duplicate", "Duplicar")} shortcut={formatCommandShortcut(["primary", "D"], props.isMac)} onClick={() => run(props.onDuplicate)} />
+      <div class="cs-selection-menu-separator" role="separator" />
+      <MenuItem icon={<LucideScan size={15} />} label={label("Zoom to selection", "Zoom na seleção")} shortcut="F" onClick={() => run(props.onFrame)} />
+      <Show when={props.canEnterModule}><MenuItem icon={<LucideLogIn size={15} />} label={label("Enter module", "Entrar no módulo")} onClick={() => run(props.onEnterModule)} /></Show>
+      <Show when={props.selectedCount > 1}>
+        <MenuItem icon={<LucideAlignStartVertical size={15} />} label={label("Align left", "Alinhar à esquerda")} onClick={() => run(() => props.onAlign("left"))} />
+        <MenuItem icon={<LucideAlignStartHorizontal size={15} />} label={label("Align top", "Alinhar ao topo")} onClick={() => run(() => props.onAlign("top"))} />
+      </Show>
+      <Show when={props.selectedCount > 2}>
+        <MenuItem icon={<LucideAlignHorizontalSpaceBetween size={15} />} label={label("Distribute horizontally", "Distribuir horizontalmente")} onClick={() => run(() => props.onDistribute("h"))} />
+        <MenuItem icon={<LucideAlignVerticalSpaceBetween size={15} />} label={label("Distribute vertically", "Distribuir verticalmente")} onClick={() => run(() => props.onDistribute("v"))} />
+      </Show>
+      <div class="cs-selection-menu-separator" role="separator" />
+      <MenuItem danger icon={<LucideTrash2 size={15} />} label={label("Delete", "Apagar")} shortcut="⌫" onClick={() => run(props.onDelete)} />
+    </div>
+  </Show>;
+}
+
+function MenuItem(props: { icon: JSX.Element; label: string; shortcut?: string; danger?: boolean; onClick: () => void }) {
+  return <button type="button" class="cs-selection-menu-item" classList={{ "is-danger": props.danger }} role="menuitem" onClick={props.onClick}>
+    <span class="cs-selection-menu-icon" aria-hidden="true">{props.icon}</span>
+    <span>{props.label}</span>
+    <Show when={props.shortcut}><kbd>{props.shortcut}</kbd></Show>
+  </button>;
+}
 
 type MoreCommandMenuProps = {
   open: boolean;
