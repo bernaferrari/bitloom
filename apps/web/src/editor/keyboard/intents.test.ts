@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveKeyboardIntent, type KeyboardState, type KeyboardStroke } from "./intents";
+import { resolveKeyboardIntent, STUDIO_COMMAND_SHORTCUTS, type KeyboardState, type KeyboardStroke } from "./intents";
 
 const state: KeyboardState = {
   target: "other",
@@ -16,6 +16,20 @@ function stroke(key: string, overrides: Partial<KeyboardStroke> = {}): KeyboardS
 }
 
 describe("resolveKeyboardIntent", () => {
+  it.each([true, false])("keeps every displayed studio shortcut aligned with its command on isMac=%s", (isMac) => {
+    for (const binding of Object.values(STUDIO_COMMAND_SHORTCUTS)) {
+      const primary = binding.keys.includes("primary");
+      const key = binding.keys.find((part) => !["primary", "shift", "alt"].includes(part)) ?? "";
+      const resolved = resolveKeyboardIntent(stroke(key, {
+        metaKey: primary && isMac,
+        ctrlKey: primary && !isMac,
+        shiftKey: binding.keys.includes("shift"),
+        altKey: binding.keys.includes("alt"),
+      }), { ...state, ...binding.state });
+      expect(resolved).toEqual(binding.intent);
+    }
+  });
+
   it.each(["metaKey", "ctrlKey"] as const)("maps %s document shortcuts", (modifier) => {
     expect(resolveKeyboardIntent(stroke("z", { [modifier]: true }), state)).toEqual({ type: "history", redo: false });
     expect(resolveKeyboardIntent(stroke("Z", { [modifier]: true, shiftKey: true }), state)).toEqual({ type: "history", redo: true });

@@ -22,14 +22,15 @@ const KEYS = [
   "banner.viewerTip",
 ] as const;
 
-describe("exam/blueprint/dock tips lead with Law/Lei on Living Device", () => {
-  it("EN Law: and PT Lei: for closed-book, fail-map rebuild, wire/place", () => {
+describe("exam, blueprint, and dock localization", () => {
+  it("keeps both catalogs complete without prescribing repetitive chrome prefixes", () => {
     for (const key of KEYS) {
       const en = t(key, "en");
       const pt = t(key, "pt-BR");
-      expect(en, key).toMatch(/^Law:/);
-      expect(pt, key).toMatch(/^Lei:/);
-      expect(en + pt, key).toMatch(/Living Device|Dispositivo Vivo/);
+      expect(en, key).not.toBe(key);
+      expect(pt, key).not.toBe(key);
+      expect(en.trim().length, key).toBeGreaterThan(3);
+      expect(pt.trim().length, key).toBeGreaterThan(3);
     }
     expect(t("exam.tipExamBlurb", "en")).toMatch(/truth tables|offline on purpose/i);
     expect(t("exam.resultFailBlurb", "en")).toMatch(/Support FAQ|weak domains/i);

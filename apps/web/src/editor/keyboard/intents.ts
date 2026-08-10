@@ -63,6 +63,23 @@ export type KeyboardIntent =
 
 const NONE: KeyboardIntent = { type: "none" };
 
+export type StudioCommandShortcutId = "palette-select" | "palette-wire" | "frame-selection" | "toggle-grid";
+
+export const STUDIO_COMMAND_SHORTCUTS: Readonly<Record<StudioCommandShortcutId, Readonly<{
+  keys: readonly string[];
+  intent: KeyboardIntent;
+  state?: Partial<KeyboardState>;
+}>>> = {
+  "palette-select": { keys: ["V"], intent: { type: "tool.select" }, state: { selectionCount: 0 } },
+  "palette-wire": { keys: ["W"], intent: { type: "tool.wire" } },
+  "frame-selection": { keys: ["F"], intent: { type: "selection.fit", all: false } },
+  "toggle-grid": { keys: ["G"], intent: { type: "grid.toggle" } },
+};
+
+export function shortcutForStudioCommand(id: StudioCommandShortcutId): readonly string[] {
+  return STUDIO_COMMAND_SHORTCUTS[id].keys;
+}
+
 export function resolveKeyboardIntent(stroke: KeyboardStroke, state: KeyboardState): KeyboardIntent {
   const key = stroke.key;
   const lower = key.toLowerCase();

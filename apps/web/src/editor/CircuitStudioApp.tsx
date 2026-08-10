@@ -3748,6 +3748,10 @@ function toggleClock() {
       if (!simRunning()) runSim();
     };
     const onShare = () => { setRightPanelOpen(true); setInspectorTab("share"); };
+    const onOpenParts = () => { setLeftPanel("assets"); setLeftPanelOpen(true); };
+    const onOpenInspector = () => setRightPanelOpen(true);
+    const onFrameSelection = () => fitSelection();
+    const onToggleGrid = () => { setShowGrid((visible) => !visible); refresh(); };
     const onOpenSupport = (ev: Event) => {
       const topic =
         ev instanceof CustomEvent && ev.detail && typeof ev.detail.topic === "string"
@@ -3791,6 +3795,10 @@ function toggleClock() {
     window.addEventListener("cs:agent-panel", onAgent);
     window.addEventListener("cs:open-debug", onDebug);
     window.addEventListener("cs:open-share", onShare);
+    window.addEventListener("cs:open-parts", onOpenParts);
+    window.addEventListener("cs:open-inspector", onOpenInspector);
+    window.addEventListener("cs:frame-selection", onFrameSelection);
+    window.addEventListener("cs:toggle-grid", onToggleGrid);
     window.addEventListener("cs:open-support", onOpenSupport);
 
     onCleanup(() => {
@@ -3807,6 +3815,10 @@ function toggleClock() {
       window.removeEventListener("cs:agent-panel", onAgent);
       window.removeEventListener("cs:open-debug", onDebug);
       window.removeEventListener("cs:open-share", onShare);
+      window.removeEventListener("cs:open-parts", onOpenParts);
+      window.removeEventListener("cs:open-inspector", onOpenInspector);
+      window.removeEventListener("cs:frame-selection", onFrameSelection);
+      window.removeEventListener("cs:toggle-grid", onToggleGrid);
       window.removeEventListener("cs:open-support", onOpenSupport);
       ro.disconnect();
       binding?.doc.off("update", onDocumentUpdate);
