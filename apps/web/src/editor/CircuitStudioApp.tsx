@@ -38,6 +38,7 @@ import { LivingDevicePanel } from "./LivingDevicePanel";
 import { MissionClearedToast } from "./MissionClearedToast";
 import { BuildRescueToast } from "./BuildRescueToast";
 import { StuckHelpToast } from "./StuckHelpToast";
+import { resolveKeyboardIntent, type KeyboardTarget } from "./keyboard/intents";
 import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
@@ -656,15 +657,20 @@ export function CircuitStudio(props: CircuitStudioProps) {
   function dispatchDocumentCommand(command: Exclude<EditorCommand, PlaceComponentCommand | AddWireCommand>): void;
   function dispatchDocumentCommand(command: EditorCommand): ComponentId | WireId | null | void {
     if (!binding) return null;
-    return dispatchEditorCommand(command, {
-      placeComponent: (typeId, position, options) => placeComponent(binding!, typeId, position, options),
-      moveComponent: (id, position, origin) => moveComponent(binding!, id, position, origin),
-      deleteComponent: (id, origin) => deleteComponent(binding!, id, origin),
-      updateComponent: (id, fields, origin) => setComponentFields(binding!, id, fields, origin),
-      addWire: (points, options) => addWire(binding!, points, options),
-      deleteWire: (id, origin) => deleteWire(binding!, id, origin),
-      transact: (origin, run) => binding!.doc.transact(run, origin),
-    });
+    undo?.undoManager.stopCapturing();
+    try {
+      return dispatchEditorCommand(command, {
+        placeComponent: (typeId, position, options) => placeComponent(binding!, typeId, position, options),
+        moveComponent: (id, position, origin) => moveComponent(binding!, id, position, origin),
+        deleteComponent: (id, origin) => deleteComponent(binding!, id, origin),
+        updateComponent: (id, fields, origin) => setComponentFields(binding!, id, fields, origin),
+        addWire: (points, options) => addWire(binding!, points, options),
+        deleteWire: (id, origin) => deleteWire(binding!, id, origin),
+        transact: (origin, run) => binding!.doc.transact(run, origin),
+      });
+    } finally {
+      undo?.undoManager.stopCapturing();
+    }
   }
 
   const [tool, setTool] = createSignal<EditorTool>("select");
@@ -5331,528 +5337,166 @@ function replaceSelectionType() {
   }
 
   function onKeyDown(e: KeyboardEvent) {
-    if (e.key === "Escape") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if ((e.target as HTMLElement | null)?.isContentEditable) return;
-      if (pausedStudio()) {
-        setPausedStudio(false);
-        setQuitConfirm(false);
-        e.preventDefault();
-        return;
-      }
-      // let later Escape handler clear drafts/selection/menus first
-    }
-    if (pausedStudio()) {
-      // block studio hotkeys while paused
-      if (!(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
-        if (e.key !== "Escape") e.preventDefault();
-        return;
-      }
-    }
-    // ? help → settings keymap (Steam / Deck discoverability)
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && (e.key === "?" || (e.shiftKey && e.key === "/"))) {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if ((e.target as HTMLElement | null)?.isContentEditable) return;
-      e.preventDefault();
-      setSettingsSupportOpen(true);
-      setSettingsOpen(true);
-      setKeyboardTip(false);
-      try {
-        localStorage.setItem("circuit-studio.keyTip", "1");
-      } catch {
-        /* */
-      }
-      setStatus(t("status.keyboardHelp", localeId()));
-      return;
-    }
-    // palette-search-hotkey
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "i") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if ((e.target as HTMLElement | null)?.isContentEditable) return;
-      e.preventDefault();
-      invertSelection();
-      return;
-    }
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "l") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if ((e.target as HTMLElement | null)?.isContentEditable) return;
-      e.preventDefault();
-      toggleLockSelection();
-      return;
-    }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "g") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      if (e.shiftKey) ungroupSelection();
-      else groupSelection();
-      return;
-    }
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "n") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      renameSelectedWire();
-      return;
-    }
+    const element = e.target as HTMLElement | null;
+    const target: KeyboardTarget = e.target instanceof HTMLInputElement
+      ? "input"
+      : e.target instanceof HTMLTextAreaElement
+        ? "textarea"
+        : element?.isContentEditable
+          ? "contenteditable"
+          : "other";
+    const hasDraftOrSelection = !!(
+      wireDraft() || wireActive() || magnet() || blueprintStamp() || drag() ||
+      selectedIds().length || selectedWireIds().length || selectedGroupId() ||
+      tool() !== "select" || armedFoundryMod()
+    );
+    const intent = resolveKeyboardIntent(
+      {
+        key: e.key,
+        code: e.code,
+        metaKey: e.metaKey,
+        ctrlKey: e.ctrlKey,
+        altKey: e.altKey,
+        shiftKey: e.shiftKey,
+        repeat: e.repeat,
+      },
+      {
+        target,
+        paused: pausedStudio(),
+        settingsOpen: settingsOpen(),
+        moreOpen: moreOpen(),
+        commentMode: commentMode(),
+        hasDraftOrSelection,
+        selectionCount: selectedIds().length,
+      },
+    );
+    if (intent.type === "none") return;
+    e.preventDefault();
+    if (intent.type === "block") return;
 
-
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "q") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if ((e.target as HTMLElement | null)?.isContentEditable) return;
-      e.preventDefault();
-      const tId = lastPlaceType();
-      choosePlaceType(tId);
-      setCommentMode(false);
-      setBlueprintStamp(null);
-      setStatus(t("status.placeQ", localeId()).replace("{name}", componentCopy(tId, localeId(), { name: tId.replace(/^C-/, "") }).name || tId.replace(/^C-/, "")));
-      setStatus(t("status.place", localeId()).replace("{name}", componentCopy(tId, localeId(), { name: tId.replace(/^C-/, "") }).name || tId.replace(/^C-/, "")));
-      return;
-    }
-    if (
-      (e.key === "/" || e.key.toLowerCase() === "p") &&
-      !e.metaKey &&
-      !e.ctrlKey &&
-      !e.altKey
-    ) {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag !== "INPUT" && tag !== "TEXTAREA" && !(e.target as HTMLElement | null)?.isContentEditable) {
-        e.preventDefault();
-        setLeftPanel("assets");
-        queueMicrotask(() => {
-          const el = document.querySelector<HTMLInputElement>("[data-palette-search]");
-          el?.focus();
-          el?.select();
+    switch (intent.type) {
+      case "pause.resume": setPausedStudio(false); setQuitConfirm(false); return;
+      case "pause.open": setPausedStudio(true); return;
+      case "settings.close": setSettingsOpen(false); return;
+      case "menu.close": setMoreOpen(false); return;
+      case "comment.close": setCommentMode(false); setStatus(t("dock.commentOff", localeId())); return;
+      case "workspace.clear":
+        setWireDraft(null); setWirePreviewPts(null); setMagnet(null); setWireActive(false);
+        wireGesture = 0; wireOrigin = null; setBlueprintStamp(null); setTool("select"); setDrag(null);
+        setSelectedIds([]); setSelectedWireIds([]); setSelectedGroupId(null);
+        if (armedFoundryMod()) { setArmedFoundryMod(null); setStatus(t("chrome.stampModeCancel", localeId())); }
+        else setStatus(t("status.selectionCleared", localeId()));
+        return;
+      case "keyboard.help":
+        setSettingsSupportOpen(true); setSettingsOpen(true); setKeyboardTip(false);
+        try { localStorage.setItem("circuit-studio.keyTip", "1"); } catch { /* */ }
+        setStatus(t("status.keyboardHelp", localeId())); return;
+      case "selection.invert": invertSelection(); return;
+      case "selection.lock-toggle": toggleLockSelection(); return;
+      case "selection.group": intent.ungroup ? ungroupSelection() : groupSelection(); return;
+      case "wire.rename": renameSelectedWire(); return;
+      case "place.last": {
+        const typeId = lastPlaceType(); choosePlaceType(typeId); setCommentMode(false); setBlueprintStamp(null);
+        const name = componentCopy(typeId, localeId(), { name: typeId.replace(/^C-/, "") }).name || typeId.replace(/^C-/, "");
+        setStatus(t("status.place", localeId()).replace("{name}", name)); return;
+      }
+      case "palette.search":
+        setLeftPanel("assets"); queueMicrotask(() => { const input = document.querySelector<HTMLInputElement>("[data-palette-search]"); input?.focus(); input?.select(); }); return;
+      case "simulation.freeze": freezeSim(); return;
+      case "pan.space": setSpaceDown(true); return;
+      case "history": intent.redo ? undo?.redo() : undo?.undo(); refresh(); return;
+      case "zorder":
+        if (binding) {
+          if (intent.action === "front") bringToFront(binding, selectedIds());
+          else if (intent.action === "back") sendToBack(binding, selectedIds());
+          else if (intent.action === "forward") bringForward(binding, selectedIds());
+          else sendBackward(binding, selectedIds());
+        }
+        setStatus(t(intent.action === "front" ? "status.broughtFront" : intent.action === "back" ? "status.sentBack" : intent.action === "forward" ? "status.broughtForward" : "status.sentBackward", localeId()));
+        refresh(); return;
+      case "layer.cycle": {
+        const layers = circuitLayers();
+        const index = Math.max(0, layers.findIndex((layer) => layer.id === activeLayerId()));
+        const next = layers[Math.max(0, Math.min(layers.length - 1, index + intent.direction))];
+        if (next) selectLayer(next.id); return;
+      }
+      case "style.copy": copyComponentStyle(); return;
+      case "style.paste": pasteComponentStyle(); return;
+      case "selection.copy-text": void copySelectionText(); return;
+      case "selection.copy": copySelection(); return;
+      case "selection.cut": cutSelection(); return;
+      case "selection.rotate": rotateSelection(intent.degrees); return;
+      case "selection.align": alignSelection(intent.edge); return;
+      case "flow.toggle":
+        setFlowAnim((value) => { const next = !value; setStatus(next ? t("status.flowOn", localeId()) : t("status.flowOff", localeId())); return next; }); refresh(); return;
+      case "selection.fit": {
+        if (!intent.all) { fitSelection(); return; }
+        const previous = selectedIds(); setSelectedIds([]); fitSelection(); setSelectedIds(previous); return;
+      }
+      case "guides.toggle":
+        setGuidesEnabled((value) => { const next = !value; setStatus(next ? t("status.guidesOn", localeId()) : t("status.guidesOff", localeId())); return next; }); refresh(); return;
+      case "magnet.toggle":
+        setMagnetEnabled((value) => { const next = !value; setStatus(next ? t("status.magnetOn", localeId()) : t("status.magnetOff", localeId())); if (!next) setMagnet(null); return next; }); refresh(); return;
+      case "grid.toggle":
+        setShowGrid((value) => { const next = !value; setStatus(next ? t("status.gridOn", localeId()) : t("status.gridOff", localeId())); return next; }); refresh(); return;
+      case "selection.snap": snapSelectionToGrid(); return;
+      case "selection.flip": flipSelection(intent.axis); return;
+      case "selection.paste": pasteSelection(intent.inPlace); return;
+      case "selection.duplicate":
+        if (intent.mirror) mirrorDuplicate(intent.mirror); else duplicateSelection(intent.offset); return;
+      case "selection.all": intent.wires ? selectAllWires() : selectAllComponents(); return;
+      case "selection.same-type": selectSameType(); return;
+      case "selection.replace-type": replaceSelectionType(); return;
+      case "selection.center": centerOnSelection(); return;
+      case "zoom.reset": resetZoom(); setStatus(t("status.zoom100", localeId())); return;
+      case "selection.cycle": cycleSelectionAtCursor(intent.reverse); return;
+      case "selection.delete": {
+        if (!binding) return;
+        const selectedPartIds = selectedIds();
+        const compsNow = components();
+        const toDelete = selectedPartIds.filter((id) => !compsNow.find((component) => component.id === id)?.locked);
+        const lockedSkipped = selectedPartIds.length - toDelete.length;
+        const pinPoints = toDelete.flatMap((id) => {
+          const component = compsNow.find((candidate) => candidate.id === id);
+          return component ? pinWorld(component).map((point) => ({ x: point.x, y: point.y })) : [];
         });
-        return;
-      }
-    }
-        if (e.key === "F8") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      freezeSim();
-      return;
-    }
-    if (e.code === "Space") {
-      if (!(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
-        setSpaceDown(true);
-        e.preventDefault();
-      }
-    }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
-      e.preventDefault();
-      if (e.shiftKey) undo?.redo();
-      else undo?.undo();
-      refresh();
-      return;
-    }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "g") {
-      e.preventDefault();
-      if (e.shiftKey) doUngroup();
-      else doGroup();
-      return;
-    }
-    if ((e.metaKey || e.ctrlKey) && e.key === "]") {
-      e.preventDefault();
-      if (binding) { bringToFront(binding, selectedIds()); setStatus(t("status.broughtFront", localeId())); }
-      setStatus(t("status.broughtFront", localeId()));
-      refresh();
-      return;
-    }
-    if ((e.metaKey || e.ctrlKey) && e.key === "[") {
-      e.preventDefault();
-      if (binding) { sendToBack(binding, selectedIds()); setStatus(t("status.sentBackCmd", localeId())); }
-      setStatus(t("status.sentBack", localeId()));
-      refresh();
-      return;
-    }
-    // Alt+[ / Alt+] — cycle spatial floors (bare [ ] remains z-order)
-    if (e.altKey && !e.metaKey && !e.ctrlKey && (e.key === "[" || e.key === "]")) {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      const layers = circuitLayers();
-      if (layers.length) {
-        const idx = Math.max(0, layers.findIndex((l) => l.id === activeLayerId()));
-        const next =
-          e.key === "]"
-            ? layers[Math.min(layers.length - 1, idx + 1)]
-            : layers[Math.max(0, idx - 1)];
-        if (next) selectLayer(next.id);
-      }
-      return;
-    }
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key === "]") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      if (binding) bringForward(binding, selectedIds());
-      setStatus(t("status.broughtForward", localeId()));
-      refresh();
-      return;
-    }
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key === "[") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      if (binding) sendBackward(binding, selectedIds());
-      setStatus(t("status.sentBackward", localeId()));
-      refresh();
-      return;
-    }
-    if ((e.metaKey || e.ctrlKey) && e.altKey && e.key.toLowerCase() === "c") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      copyComponentStyle();
-      return;
-    }
-    if ((e.metaKey || e.ctrlKey) && e.altKey && e.key.toLowerCase() === "v") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      pasteComponentStyle();
-      return;
-    }
-    if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "c") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      void copySelectionText();
-      return;
-    }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "c" && !e.shiftKey) {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      copySelection();
-      return;
-    }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "x") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      cutSelection();
-      return;
-    }
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "r") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      rotateSelection(e.shiftKey ? -90 : 90);
-      return;
-    }
-    if (e.altKey && !e.metaKey && !e.ctrlKey && e.key.toLowerCase() === "a") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      alignSelection(e.shiftKey ? "right" : "left");
-      return;
-    }
-    if (e.altKey && !e.metaKey && !e.ctrlKey && e.key.toLowerCase() === "t") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      alignSelection(e.shiftKey ? "bottom" : "top");
-      return;
-    }
-
-    if ((e.metaKey || e.ctrlKey) && e.altKey && e.key.toLowerCase() === "f") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      setFlowAnim((v) => {
-        const next = !v;
-        setStatus(next ? t("status.flowOn", localeId()) : t("status.flowOff", localeId()));
-        return next;
-      });
-      refresh();
-      return;
-    }
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "f") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      if (e.shiftKey) {
-        // frame entire circuit
-        const prev = selectedIds();
-        setSelectedIds([]);
-        fitSelection();
-        setSelectedIds(prev);
-      } else {
-        fitSelection();
-      }
-      return;
-    }
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key === "\\") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      setGuidesEnabled((v) => {
-        const next = !v;
-        setStatus(next ? t("status.guidesOn", localeId()) : t("status.guidesOff", localeId()));
-        return next;
-      });
-      refresh();
-      return;
-    }
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "m") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      setMagnetEnabled((v) => {
-        const next = !v;
-        setStatus(next ? t("status.magnetOn", localeId()) : t("status.magnetOff", localeId()));
-        if (!next) setMagnet(null);
-        return next;
-      });
-      refresh();
-      return;
-    }
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "g") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      setShowGrid((v) => {
-        const next = !v;
-        setStatus(next ? t("status.gridOn", localeId()) : t("status.gridOff", localeId()));
-        return next;
-      });
-      refresh();
-      return;
-    }
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "n") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if ((e.target as HTMLElement | null)?.isContentEditable) return;
-      e.preventDefault();
-      setShowLabels((v) => {
-        const next = !v;
-        setStatus(next ? t("status.labelsOn", localeId()) : t("status.labelsOff", localeId()));
-        return next;
-      });
-      refresh();
-      return;
-    }
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key === ";" && selectedIds().length) {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      if (e.altKey || selectedIds().length === 0) snapAllToGrid();
-      else snapSelectionToGrid();
-      return;
-    }
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "h" && selectedIds().length) {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      flipSelection("h");
-      return;
-    }
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "v" && selectedIds().length) {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      flipSelection("v");
-      return;
-    }
-    if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "v") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      pasteSelection(true);
-      return;
-    }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "v" && !e.shiftKey) {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      pasteSelection(false);
-      return;
-    }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "d") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      if (e.shiftKey) mirrorDuplicate(e.altKey ? "v" : "h");
-      else if (e.altKey) duplicateSelection(true);
-      else duplicateSelection(false);
-      return;
-    }
-    if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "a") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      selectAllWires();
-      return;
-    }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "a" && !e.shiftKey) {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      if (e.shiftKey) {
-        clearSelection();
-        setStatus(t("status.deselectedAll", localeId()));
-      } else {
-        selectAllComponents();
-      }
-      return;
-    }
-    if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "t") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      selectSameType();
-      return;
-    }
-    if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "r") {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      e.preventDefault();
-      replaceSelectionType();
-      return;
-    }
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key === "." && !e.shiftKey) {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if ((e.target as HTMLElement | null)?.isContentEditable) return;
-      e.preventDefault();
-      centerOnSelection();
-      return;
-    }
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && (e.key === "0" || e.key === "1") && !e.shiftKey) {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if ((e.target as HTMLElement | null)?.isContentEditable) return;
-      e.preventDefault();
-      resetZoom();
-      setStatus(t("status.zoom100", localeId()));
-      return;
-    }
-    if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey) {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if ((e.target as HTMLElement | null)?.isContentEditable) return;
-      e.preventDefault();
-      cycleSelectionAtCursor(e.shiftKey);
-      return;
-    }
-    if (e.key === "Escape") {
-      if (settingsOpen()) {
-        setSettingsOpen(false);
-        e.preventDefault();
-        return;
-      }
-      if (moreOpen()) {
-        setMoreOpen(false);
-        e.preventDefault();
-        return;
-      }
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      const hadDraft = !!(wireDraft() || wireActive() || magnet() || blueprintStamp() || drag());
-      const hadSel = selectedIds().length > 0 || selectedWireIds().length > 0 || !!selectedGroupId();
-      setWireDraft(null);
-      setWirePreviewPts(null);
-      setMagnet(null);
-      setWireActive(false);
-      wireGesture = 0;
-      wireOrigin = null;
-      if (commentMode()) {
-        setCommentMode(false);
-        setStatus(t("dock.commentOff", localeId()));
-        return;
-      }
-      if (hadDraft || hadSel || tool() !== "select" || armedFoundryMod()) {
-        setBlueprintStamp(null);
-        setTool("select");
-        setDrag(null);
-        setSelectedIds([]);
-        setSelectedWireIds([]);
-        setSelectedGroupId(null);
-        if (armedFoundryMod()) {
-          setArmedFoundryMod(null);
-          setStatus(t("chrome.stampModeCancel", localeId()));
-        } else {
-          setStatus(t("status.selectionCleared", localeId()));
+        const wireIds = new Set(selectedWireIds());
+        for (const wire of listWires(binding)) {
+          const points = wire.points;
+          if (points.length < 4) continue;
+          const ends = [{ x: points[0]!, y: points[1]! }, { x: points[points.length - 2]!, y: points[points.length - 1]! }];
+          if (ends.some((end) => pinPoints.some((point) => Math.hypot(point.x - end.x, point.y - end.y) <= 3))) wireIds.add(wire.id as string);
         }
-        e.preventDefault();
-        return;
-      }
-      // Idle Escape → Steam-style pause
-      setPausedStudio(true);
-      e.preventDefault();
-      return;
-    }
-    if ((e.key === "Delete" || e.key === "Backspace") && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
-      if (!binding) return;
-      e.preventDefault();
-      const selectedPartIds = selectedIds();
-      const n = selectedPartIds.length;
-      const compsNow = components();
-      const toDelete = selectedPartIds.filter((id) => !compsNow.find((c) => c.id === id)?.locked);
-      const lockedSkipped = n - toDelete.length;
-      // remove wires attached to deleted component pins
-      const thresh = 3;
-      const pinPts: { x: number; y: number }[] = [];
-      for (const id of toDelete) {
-        const c = compsNow.find((x) => x.id === id);
-        if (!c) continue;
-        for (const p of pinWorld(c)) pinPts.push({ x: p.x, y: p.y });
-      }
-      let wn = 0;
-      const wireIds = new Set(selectedWireIds());
-      if (pinPts.length) {
-        for (const w of listWires(binding)) {
-          const pts = w.points;
-          if (pts.length < 4) continue;
-          const ends = [
-            { x: pts[0]!, y: pts[1]! },
-            { x: pts[pts.length - 2]!, y: pts[pts.length - 1]! },
-          ];
-          if (ends.some((e) => pinPts.some((p) => Math.hypot(p.x - e.x, p.y - e.y) <= thresh))) {
-            wireIds.add(w.id as string);
-          }
-        }
-      }
-      const deleteCommands: AtomicEditorCommand[] = [
-        ...toDelete.map((id) => ({ type: "component.delete" as const, id: id as ComponentId })),
-        ...[...wireIds].map((id) => ({ type: "wire.delete" as const, id: id as WireId })),
-      ];
-      if (deleteCommands.length) {
-        dispatchDocumentCommand({ type: "batch", commands: deleteCommands });
-      }
-      wn = wireIds.size;
-      setSelectedWireIds([]);
-      setSelectedIds([]);
-      refresh();
-      if (toDelete.length || wn || lockedSkipped) {
+        const commands: AtomicEditorCommand[] = [
+          ...toDelete.map((id) => ({ type: "component.delete" as const, id: id as ComponentId })),
+          ...[...wireIds].map((id) => ({ type: "wire.delete" as const, id: id as WireId })),
+        ];
+        if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
+        setSelectedWireIds([]); setSelectedIds([]); refresh();
         const parts = toDelete.length ? `${toDelete.length} part${toDelete.length === 1 ? "" : "s"}` : "";
-        const wires = wn ? `${wn} wire${wn === 1 ? "" : "s"}` : "";
+        const wires = wireIds.size ? `${wireIds.size} wire${wireIds.size === 1 ? "" : "s"}` : "";
         const skipped = lockedSkipped ? `${lockedSkipped} locked skipped` : "";
-        setStatus(
-          [parts || wires ? t("status.deletedParts", localeId()).replace("{detail}", [parts, wires].filter(Boolean).join(" + ")) : "", skipped]
-            .filter(Boolean)
-            .join(" · ") || t("status.nothingDeleted", localeId()),
-        );
-      } else if (n) {
-        setStatus(t("status.lockedNotDeleted", localeId()));
+        setStatus([parts || wires ? t("status.deletedParts", localeId()).replace("{detail}", [parts, wires].filter(Boolean).join(" + ")) : "", skipped].filter(Boolean).join(" · ") || (selectedPartIds.length ? t("status.lockedNotDeleted", localeId()) : t("status.nothingDeleted", localeId())));
+        return;
       }
-      return;
-    }
-    
-    // Arrow-key nudge selected components (a11y canvas editing)
-    if (
-      !e.metaKey &&
-      !e.ctrlKey &&
-      !(e.target instanceof HTMLInputElement) &&
-      !(e.target instanceof HTMLTextAreaElement) &&
-      (e.key === "ArrowLeft" ||
-        e.key === "ArrowRight" ||
-        e.key === "ArrowUp" ||
-        e.key === "ArrowDown")
-    ) {
-      if (!binding || selectedIds().length === 0) return;
-      e.preventDefault();
-      const step = e.shiftKey ? GRID * 10 : e.altKey ? GRID * 4 : GRID;
-      const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
-      const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
-      for (const id of selectedIds()) {
-        const c = components().find((x) => x.id === id);
-        if (!c || c.locked) continue;
-        const x = Math.round((c.x + dx) / GRID) * GRID;
-        const y = Math.round((c.y + dy) / GRID) * GRID;
-        moveComponent(binding, id as ComponentId, { x, y });
+      case "selection.nudge": {
+        if (!binding || selectedIds().length === 0) return;
+        const step = GRID * intent.multiplier;
+        const dx = intent.direction === "left" ? -step : intent.direction === "right" ? step : 0;
+        const dy = intent.direction === "up" ? -step : intent.direction === "down" ? step : 0;
+        const commands: AtomicEditorCommand[] = selectedIds().flatMap((id) => {
+          const component = components().find((candidate) => candidate.id === id);
+          if (!component || component.locked) return [];
+          return [{ type: "component.move" as const, id: id as ComponentId, position: { x: Math.round((component.x + dx) / GRID) * GRID, y: Math.round((component.y + dy) / GRID) * GRID } }];
+        });
+        if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
+        refresh(); setStatus(t("status.movedParts", localeId()).replace("{n}", String(commands.length)).replace("{step}", String(step))); return;
       }
-      refresh();
-      setStatus(
-        t("status.movedParts", localeId()).replace("{n}", String(selectedIds().length)).replace("{step}", String(step)),
-      );
-      return;
-    }
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && !(e.target instanceof HTMLInputElement)) {
-      if (e.key === "v" || e.key === "V") setTool("select");
-      if (e.key === "w" || e.key === "W") setTool("wire");
-      if (e.key === "p" || e.key === "P") setTool("place");
-      if (e.key === "h" || e.key === "H") setTool("pan");
-      if (e.key === "r" || e.key === "R") runSim();
-      if ((e.key === "t" || e.key === "T") && !e.metaKey && !e.ctrlKey && !e.altKey) {
-        if (!(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
-          e.preventDefault();
-          (runMissionCheckRef.current ?? runMissionCheck)();
-        }
-      }
-      if (e.key === "c" || e.key === "C") {
-        setCommentMode(true);
-        setStatus(t("dock.commentOn", localeId()));
-      }
+      case "tool.select": setTool("select"); return;
+      case "tool.wire": setTool("wire"); return;
+      case "tool.pan": setTool("pan"); return;
+      case "mission.test": (runMissionCheckRef.current ?? runMissionCheck)(); return;
+      case "comment.open": setCommentMode(true); setStatus(t("dock.commentOn", localeId())); return;
     }
   }
 
