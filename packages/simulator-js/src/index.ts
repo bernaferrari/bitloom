@@ -5,6 +5,7 @@ export * from "./contractV2";
 export * from "./packedState";
 export * from "./contractV2State";
 export * from "./v2Capabilities";
+export * from "./packedNetlistV2";
 export {
   JsEngine,
   demoAnd2,
