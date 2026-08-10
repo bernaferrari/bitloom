@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { alignmentGuides, snapMoveToAlignment } from "./alignment";
 import { connectedWireIds, growConnectedSelection, wireIdAtPoint } from "./connectivity";
 import { createSelectionClipboard, pasteSelectionCommands } from "./clipboard";
-import { componentIdsAtPoint, nearestPinAtPoint } from "./hitTesting";
+import { componentIdsAtPoint, nearestPinAtPoint, screenPixelsToWorldDistance } from "./hitTesting";
 import {
   alignSelectionCommands,
   distributeSelectionCommands,
@@ -106,5 +106,18 @@ describe("selection kernels", () => {
         "out",
       )?.pinId,
     ).toBe("y");
+    expect(
+      nearestPinAtPoint(
+        { x: 0, y: 0 },
+        [{ id: "gate", pins: [
+          { id: "near-input", x: 2, y: 0, dir: "in" },
+          { id: "far-output", x: 40, y: 0, dir: "out" },
+        ] }],
+        10,
+        "out",
+      )?.pinId,
+    ).toBe("near-input");
+    expect(screenPixelsToWorldDistance(28, 0.5)).toBe(56);
+    expect(screenPixelsToWorldDistance(28, 2)).toBe(14);
   });
 });

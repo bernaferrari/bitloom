@@ -64,7 +64,7 @@ import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
 import { alignmentGuides, snapMoveToAlignment } from "./selection/alignment";
 import { connectedWireIds, growConnectedSelection, wireIdAtPoint } from "./selection/connectivity";
 import { createSelectionClipboard, pasteSelectionCommands, type SelectionClipboard } from "./selection/clipboard";
-import { componentIdsAtPoint, nearestPinAtPoint } from "./selection/hitTesting";
+import { componentIdsAtPoint, nearestPinAtPoint, screenPixelsToWorldDistance } from "./selection/hitTesting";
 import { alignSelectionCommands, distributeSelectionCommands, mirrorSelectionCommands, rotateSelectionCommands } from "./selection/transforms";
 import { createCameraEffects } from "./workspace/effects";
 import {
@@ -2212,10 +2212,10 @@ function playFailPulse() {
 
   function nearestPin(
     world: Point,
-    maxDist = MAGNET,
+    maxDistPx = MAGNET,
     prefer?: "in" | "out",
   ): { compId: string; pinId: string; x: number; y: number; dir: string } | null {
-    const maximumDistance = Math.max(maxDist, 28 / (renderer?.getCamera().zoom ?? 1));
+    const maximumDistance = screenPixelsToWorldDistance(maxDistPx, renderer?.getCamera().zoom ?? 1);
     const owners = components()
       .filter((component) => component.typeId === "C-VIA" || (component.layerId ?? "L0") === activeLayerId())
       .map((component) => ({ id: component.id, pins: pinWorld(component) }));
@@ -2310,11 +2310,13 @@ function playFailPulse() {
   }
 
   function hitTest(world: Point): string | null {
-    return componentIdsAtPoint(world, hitComponents())[0] ?? null;
+    const padding = screenPixelsToWorldDistance(6, renderer?.getCamera().zoom ?? 1);
+    return componentIdsAtPoint(world, hitComponents(), padding)[0] ?? null;
   }
 
   function hitTestAll(world: Point): string[] {
-    return componentIdsAtPoint(world, hitComponents());
+    const padding = screenPixelsToWorldDistance(6, renderer?.getCamera().zoom ?? 1);
+    return componentIdsAtPoint(world, hitComponents(), padding);
   }
 
 
@@ -2353,7 +2355,8 @@ function playFailPulse() {
     refresh();
   }
 
-  function hitTestWire(world: Point, threshold = 7): string | null {
+  function hitTestWire(world: Point, thresholdPx = 7): string | null {
+    const threshold = screenPixelsToWorldDistance(thresholdPx, renderer?.getCamera().zoom ?? 1);
     return wireIdAtPoint(world, binding ? listWires(binding) : [], threshold);
   }
 
@@ -4749,7 +4752,7 @@ function replaceSelectionType() {
       if (wireOrigin) {
         const cur = cursorWorld();
         const moved = Math.hypot(cur.x - wireOrigin.x, cur.y - wireOrigin.y);
-        if (moved > 12) {
+        if (moved > screenPixelsToWorldDistance(12, renderer?.getCamera().zoom ?? 1)) {
           const snap = nearestPin(cur, wireMagnetPx(activeMission()?.id, MAGNET), "in") ?? nearestPin(cur, wireMagnetPx(activeMission()?.id, MAGNET));
           if (snap && Math.hypot(snap.x - wireOrigin.x, snap.y - wireOrigin.y) > 1) {
             finishWireTo(snap);

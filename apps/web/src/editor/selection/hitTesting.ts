@@ -9,6 +9,10 @@ export type HitComponent = Readonly<{
 export type HitPin = Readonly<{ id: string; x: number; y: number; dir: string }>;
 export type PinHitOwner = Readonly<{ id: string; pins: readonly HitPin[] }>;
 
+export function screenPixelsToWorldDistance(screenPixels: number, zoom: number): number {
+  return Math.max(0, screenPixels) / Math.max(0.05, zoom);
+}
+
 export function componentIdsAtPoint(
   point: EditorPoint,
   components: readonly HitComponent[],
@@ -32,24 +36,34 @@ export function nearestPinAtPoint(
   maximumDistance: number,
   prefer?: "in" | "out",
 ): { compId: string; pinId: string; x: number; y: number; dir: string } | null {
-  let best: { compId: string; pinId: string; x: number; y: number; dir: string } | null = null;
-  let bestScore = Infinity;
+  const candidates: Array<{
+    compId: string;
+    pinId: string;
+    x: number;
+    y: number;
+    dir: string;
+    distance: number;
+    preferred: boolean;
+  }> = [];
   for (const owner of owners) {
     for (const pin of owner.pins) {
       const distance = Math.hypot(pin.x - point.x, pin.y - point.y);
-      if (distance > maximumDistance && !prefer) continue;
+      if (distance > maximumDistance) continue;
       const preferred =
         prefer === "out"
           ? pin.dir === "out" || pin.dir === "inout"
           : prefer === "in"
             ? pin.dir === "in" || pin.dir === "inout"
             : false;
-      const score = distance - (preferred ? 8 : 0);
-      if (score < bestScore) {
-        bestScore = score;
-        best = { compId: owner.id, pinId: pin.id, x: pin.x, y: pin.y, dir: pin.dir };
-      }
+      candidates.push({ compId: owner.id, pinId: pin.id, x: pin.x, y: pin.y, dir: pin.dir, distance, preferred });
     }
   }
-  return best;
+  const pool = prefer && candidates.some((candidate) => candidate.preferred)
+    ? candidates.filter((candidate) => candidate.preferred)
+    : candidates;
+  pool.sort((left, right) => left.distance - right.distance);
+  const best = pool[0];
+  return best
+    ? { compId: best.compId, pinId: best.pinId, x: best.x, y: best.y, dir: best.dir }
+    : null;
 }
