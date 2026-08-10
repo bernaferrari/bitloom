@@ -36,6 +36,11 @@ function hasTool(tool: string): boolean {
 }
 
 describe("typed flat IR HDL fixture", () => {
+  it("has the required external HDL toolchain in CI", () => {
+    if (!process.env.CI) return;
+    for (const tool of ["iverilog", "ghdl", "yosys"]) expect(hasTool(tool), tool).toBe(true);
+  });
+
   it("is exhaustively equivalent to its scalar truth table", () => {
     for (const row of fixture.truthTable) {
       const engine = new JsEngine(fixture.netlist);

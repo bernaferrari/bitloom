@@ -242,6 +242,9 @@ importers:
 
   packages/hdl:
     dependencies:
+      '@signal-foundry/core':
+        specifier: workspace:*
+        version: link:../core
       '@signal-foundry/simulator-js':
         specifier: workspace:*
         version: link:../simulator-js

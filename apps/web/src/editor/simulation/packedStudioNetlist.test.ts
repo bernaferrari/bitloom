@@ -28,6 +28,10 @@ describe("packed Studio netlist", () => {
     expect(step.values[result.build.nodeByComponentPin["output.a"]!]?.bits.join("")).toBe("01011010");
     expect(result.build.componentByGate["main/g_1"]).toBe("not");
     expect(result.build.flat.sourceMap.gates["main/g_1"]).toMatchObject({ localId: "g_1" });
+    expect(result.build.ports).toEqual([
+      { id: "input", node: result.build.nodeByComponentPin["input.y"], direction: "input", width: 8 },
+      { id: "output", node: result.build.nodeByComponentPin["output.a"], direction: "output", width: 8 },
+    ]);
   });
 
   it("requires explicit adapters and exact wire widths", () => {

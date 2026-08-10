@@ -28,6 +28,16 @@ test("builds, simulates, edits, undoes, and reloads an exact-width packed bus", 
   await expect.poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-OUTPUT")?.value)
     .toBe("11111111");
 
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("cs:export-vhdl")));
+  const packedVhdl = page.locator("[data-vhdl-output]");
+  await expect(packedVhdl).toContainText("flat-packed-netlist-v2");
+  await expect(packedVhdl).toContainText("std_logic_vector(7 downto 0)");
+  await expect(packedVhdl).toContainText(/not net_/);
+  await page.locator("[data-vhdl-dialog]").getByRole("button", { name: "Close" }).click();
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("cs:export-verilog")));
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain("flat-packed-netlist-v2");
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain("input wire [7:0] port_input");
+
   const inputId = (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-INPUT")!.id;
   await page.locator('[data-left-panel="layers"]').click();
   await page.locator(`[data-object-component="${inputId}"]`).click();

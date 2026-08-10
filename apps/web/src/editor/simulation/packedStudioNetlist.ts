@@ -32,6 +32,7 @@ export type PackedStudioIssueCode =
 export type PackedStudioBuild = Readonly<{
   netlist: HierarchicalPackedNetlistV2;
   flat: FlatPackedNetlistV2;
+  ports: readonly Readonly<{ id: string; node: string; direction: "input" | "output"; width: number }>[];
   inputGateByComponent: Readonly<Record<string, string>>;
   componentByGate: Readonly<Record<string, string>>;
   nodeByComponentPin: Readonly<Record<string, string>>;
@@ -265,11 +266,33 @@ export function buildPackedStudioNetlist(
     modules: { main: module },
   });
   const flat = elaboratePackedNetlistV2(netlist);
+  const nodeByComponentPin = Object.fromEntries(
+    pins.map((pin) => [`${pin.componentId}.${pin.pinId}`, `main.${localNode(pin.componentId, pin.pinId)}`]),
+  );
+  const portNames = new Map<string, number>();
+  const ports = [...packedComponents]
+    .filter((component) => /^C-BUS(1|4|8)-(INPUT|OUTPUT)$/.test(component.typeId))
+    .sort((left, right) => left.x - right.x || left.y - right.y || String(left.id).localeCompare(String(right.id)))
+    .map((component) => {
+      const match = /^C-BUS(1|4|8)-(INPUT|OUTPUT)$/.exec(component.typeId)!;
+      const direction = match[2] === "INPUT" ? "input" as const : "output" as const;
+      const pinId = direction === "input" ? "y" : "a";
+      const base = component.label.trim() || direction;
+      const next = (portNames.get(base.toLowerCase()) ?? 0) + 1;
+      portNames.set(base.toLowerCase(), next);
+      return {
+        id: next === 1 ? base : `${base}_${next}`,
+        node: nodeByComponentPin[`${component.id}.${pinId}`]!,
+        direction,
+        width: Number(match[1]),
+      };
+    });
   return {
     ok: true,
     build: {
       netlist,
       flat,
+      ports,
       inputGateByComponent: Object.fromEntries(
         packedComponents
           .filter((component) => component.typeId.endsWith("-INPUT"))
@@ -280,9 +303,7 @@ export function buildPackedStudioNetlist(
           (component) => gateIdByComponent.get(String(component.id)) === gate.id,
         )!.id]),
       ),
-      nodeByComponentPin: Object.fromEntries(
-        pins.map((pin) => [`${pin.componentId}.${pin.pinId}`, `main.${localNode(pin.componentId, pin.pinId)}`]),
-      ),
+      nodeByComponentPin,
       wireNodeById: Object.fromEntries(
         wires.map((wire) => [String(wire.id), `main.${nodeByRoot.get(sets.find(wireKeys.get(String(wire.id))!))}`]),
       ),

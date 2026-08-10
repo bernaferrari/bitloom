@@ -611,8 +611,11 @@ import {
   netlistToBlif,
   netlistToVhdl,
   netlistToVerilog,
+  packedDesignToSystemVerilog,
+  packedDesignToVhdl,
   type ComponentCodeLang,
   type ComponentHdlInput,
+  type PackedHdlDesign,
   compileFsmToCircuit,
   exampleTrafficFsm,
   exampleCounterFsm,
@@ -5704,9 +5707,12 @@ function exportGit() {
   }
 
   function exportVhdl() {
-    const nl = buildNetlist();
-    if (!nl) return;
-    const text = netlistToVhdl(props.circuitName.replace(/\W+/g, "_") || "circuit", nl);
+    const name = props.circuitName.replace(/\W+/g, "_") || "circuit";
+    const packed = buildPackedHdlDesign(name);
+    if (packed === false) return;
+    const nl = packed ? null : buildNetlist();
+    if (!packed && !nl) return;
+    const text = packed ? packedDesignToVhdl(packed) : netlistToVhdl(name, nl!);
     setVhdlText(text);
     setVhdlOpen(true);
     setStatus(t("status.vhdlReady", localeId()));
@@ -5714,13 +5720,36 @@ function exportGit() {
   }
 
   function exportVerilog() {
-    const nl = buildNetlist();
-    if (!nl) return;
-    const text = netlistToVerilog(props.circuitName.replace(/\W+/g, "_") || "circuit", nl);
+    const name = props.circuitName.replace(/\W+/g, "_") || "circuit";
+    const packed = buildPackedHdlDesign(name);
+    if (packed === false) return;
+    const nl = packed ? null : buildNetlist();
+    if (!packed && !nl) return;
+    const text = packed ? packedDesignToSystemVerilog(packed) : netlistToVerilog(name, nl!);
     void navigator.clipboard.writeText(text).then(() => {
       setStatus(t("status.verilogCopied", localeId()));
       track({ type: "export", kind: "verilog" });
     });
+  }
+
+  function buildPackedHdlDesign(name: string): PackedHdlDesign | null | false {
+    if (!binding) return false;
+    const packed = buildPackedStudioNetlist(listComponents(binding), listWires(binding), circuitLibrary());
+    if (!packed) return null;
+    if (!packed.ok) {
+      const statusKey: Record<
+        PackedStudioIssueCode,
+        "status.packedMixed" | "status.packedUnsupported" | "status.packedWidth"
+      > = {
+        "mixed-simulation-models": "status.packedMixed",
+        "unsupported-packed-component": "status.packedUnsupported",
+        "wire-width-mismatch": "status.packedWidth",
+        "net-width-mismatch": "status.packedWidth",
+      };
+      setStatus(t(statusKey[packed.code], localeId()).replace("{detail}", packed.detail));
+      return false;
+    }
+    return { name, netlist: packed.build.flat, ports: packed.build.ports };
   }
 
   function onImportFile(file: File) {

@@ -17,6 +17,8 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Install HDL verification toolchain
+        run: sudo apt-get update && sudo apt-get install -y iverilog ghdl yosys
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - name: gate1-smoke

@@ -14,6 +14,12 @@ export {
 } from "./starlark";
 export { netlistToVhdl } from "./vhdl";
 export {
+  packedDesignToSystemVerilog,
+  packedDesignToVhdl,
+  type PackedHdlDesign,
+  type PackedHdlPort,
+} from "./packedHdl";
+export {
   componentToVhdl,
   componentToVerilog,
   componentToStarlark,
