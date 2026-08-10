@@ -35,6 +35,7 @@ import { CurriculumSpine } from "./CurriculumSpine";
 import { MissionReadinessCard, type SupportTopic } from "./MissionReadinessCard";
 import { CollapseFailureToast } from "./CollapseFailureToast";
 import { LivingDevicePanel } from "./LivingDevicePanel";
+import { MissionClearedToast } from "./MissionClearedToast";
 import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
@@ -8613,6 +8614,33 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
   return candidates[0]!;
 }
 
+  function runCoachAction() {
+    const activeBinding = binding;
+    if (!activeBinding) return;
+    runPostBossCoachAction({
+      actions: {
+        readComponents: () => listComponents(activeBinding),
+        readWires: () => listWires(activeBinding),
+        dispatch: dispatchDocumentCommand,
+      },
+      locale: localeId(),
+      getMission: activeMission,
+      getBossPhase: bossPhase,
+      getCompletedMissions: completedMissions,
+      setPredictionLocked,
+      setStatus,
+      setTool,
+      setImplementationLevel: setImplLevel,
+      setInspectorTab,
+      setRightOpen,
+      setRightPanelOpen,
+      setSelectedIds,
+      completeMission: completeMissionFoundry,
+      grantAchievement,
+      runMissionCheck: () => (runMissionCheckRef.current ?? runMissionCheck)(),
+    });
+  }
+
 
   return (
     <ErrorBoundary
@@ -10032,350 +10060,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                       type="button"
                       class="cs-btn cs-btn--sm w-full"
                       data-wire-bridge
-                      onClick={() => {
-                        if (!binding) return;
-                        const comps = listComponents(binding).map((c) => ({
-                          id: String(c.id),
-                          typeId: c.typeId,
-                          x: c.x,
-                          y: c.y,
-                          label: c.label}));
-                        const mid = activeMission()?.id;
-                        const m0 = activeMission();
-                        if (
-                          m0 &&
-                          (m0.scaffold === "blueprint" || m0.kind === "static_cert") &&
-                          m0.blueprint
-                        ) {
-                          setRightOpen(true);
-                          setInspectorTab("mission");
-                          queueMicrotask(() => {
-                            const ta = document.querySelector<HTMLTextAreaElement>(
-                              "[data-blueprint-answer]",
-                            );
-                            const fill = document.querySelector<HTMLElement>(
-                              "[data-blueprint-model]",
-                            );
-                            fill?.click();
-                            ta?.focus();
-                          });
-                          setStatus(t("status.questReviewSubmit", localeId()));
-                          return;
-                        }
-                        if (mid === "sf.and") {
-                          const segs = andBridgeSegments(comps);
-                          if (!segs) {
-                            setStatus(t("status.placeBetween", localeId()).replace("{what}", placeWhatCopy("AND", localeId())).replace("{a}", "A/B").replace("{b}", "Y"));
-                            return;
-                          }
-                          addWire(binding, segs.aToAnd);
-                          addWire(binding, segs.bToAnd);
-                          addWire(binding, segs.andToY);
-                          setTool("select");
-                          setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('Bridge wired A·B→AND→Y', localeId())));
-                        } else if (mid === "sf.or-cover") {
-                          const segs = orCoverBridgeSegments(comps);
-                          if (!segs) {
-                            setStatus(t("status.placeBetween", localeId()).replace("{what}", placeWhatCopy("OR", localeId())).replace("{a}", "A/B").replace("{b}", "Y"));
-                            return;
-                          }
-                          addWire(binding, segs.aToOr);
-                          addWire(binding, segs.bToOr);
-                          addWire(binding, segs.orToY);
-                          setTool("select");
-                          setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('Bridge wired A·B→OR→Y', localeId())));
-                        } else if (binarySpineSpec(mid)) {
-                          const segs = binarySpineBridgeSegments(mid, comps);
-                          const spec = binarySpineSpec(mid)!;
-                          if (!segs) {
-                            setStatus(t("status.placeBetween", localeId()).replace("{what}", placeWhatCopy(spec.gateType === "C-OR" ? "OR" : "AND", localeId())).replace("{a}", `${spec.aLabel}/${spec.bLabel}`).replace("{b}", spec.yLabel));
-                            return;
-                          }
-                          addWire(binding, segs.aToG);
-                          addWire(binding, segs.bToG);
-                          addWire(binding, segs.gToY);
-                          setTool("select");
-                          setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy(spec.gateType === "C-OR" ? "OR gate wired" : "AND gate wired", localeId())));
-                        } else if (mid === "sf.mux21") {
-                          const segs = muxBridgeSegments(comps);
-                          if (!segs) {
-                            setStatus(t("status.placeFirst", localeId()).replace("{what}", placeWhatCopy("2:1 MUX and I/O", localeId())));
-                            return;
-                          }
-                          addWire(binding, segs.aToM);
-                          addWire(binding, segs.bToM);
-                          addWire(binding, segs.sToM);
-                          addWire(binding, segs.mToY);
-                          setTool("select");
-                          setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('Bridge wired A/B/S→MUX→Y', localeId())));
-                        } else if (mid === "sf.half-add") {
-                          const segs = halfAddBridgeSegments(comps);
-                          if (!segs) {
-                            setStatus(t("status.placeFirst", localeId()).replace("{what}", placeWhatCopy("XOR and AND", localeId())));
-                            return;
-                          }
-                          addWire(binding, segs.aToXor);
-                          addWire(binding, segs.bToXor);
-                          addWire(binding, segs.aToAnd);
-                          addWire(binding, segs.bToAnd);
-                          addWire(binding, segs.xorToSum);
-                          addWire(binding, segs.andToCarry);
-                          setTool("select");
-                          setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('Bridge wired half-adder', localeId())));
-                        } else if (mid === "sf.full-add") {
-                          const plan = fullAdderTextbookPlan(comps);
-                          if (!plan) {
-                            setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy('A/B/Cin and Sum/Cout', localeId())));
-                            return;
-                          }
-                          for (const p of plan.places) {
-                            placeComponent(binding, p.typeId, { x: p.x, y: p.y });
-                          }
-                          // re-read after places for wire attach to real coords
-                          const comps2 = listComponents(binding).map((c) => ({
-                            id: String(c.id),
-                            typeId: c.typeId,
-                            x: c.x,
-                            y: c.y,
-                            label: c.label}));
-                          const plan2 = fullAdderTextbookPlan(comps2);
-                          if (!plan2) return;
-                          for (const w of plan2.wires) addWire(binding, w);
-                          setTool("select");
-                          setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('Textbook full-adder assembled', localeId())));
-                        } else if (mid === "sf.cmp-eq") {
-                          const segs = cmpEqBridgeSegments(comps);
-                          if (!segs) {
-                            setStatus(t("status.placeFirst", localeId()).replace("{what}", placeWhatCopy("XNOR (or XOR+NOT)", localeId())));
-                            return;
-                          }
-                          addWire(binding, segs.aToXor);
-                          addWire(binding, segs.bToXor);
-                          if (segs.xorToNot.length) addWire(binding, segs.xorToNot);
-                          addWire(binding, segs.notToY);
-                          setTool("select");
-                          setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy(segs.xorToNot.length ? 'XNOR wired A⊕B→NOT→Y' : 'XNOR gate wired A·B→Y', localeId())));
-                        } else if (mid === "sf.code-and") {
-                          const code = listComponents(binding).find((c) => c.typeId === "C-CODE");
-                          if (!code) {
-                            setStatus(t("status.placeCodeFirst", localeId()));
-                            return;
-                          }
-                          setComponentFields(binding, code.id as string, { code: CODE_AND_SOLUTION });
-                          setTool("select");
-                          setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('Code body set to y = a and b', localeId())));
-                          try {
-                            setOnboard(markOnboardStep("place_or_seed"));
-                          } catch {
-                            /* */
-                          }
-                        } else if (mid === "sf.fsm-toggle") {
-                          const segs = fsmToggleBridgeSegments(comps);
-                          if (!segs) {
-                            setStatus(t("status.placeFirst", localeId()).replace("{what}", placeWhatCopy("XOR and REGISTER", localeId())));
-                            return;
-                          }
-                          addWire(binding, segs.tToXor);
-                          addWire(binding, segs.qToXor);
-                          addWire(binding, segs.xorToD);
-                          addWire(binding, segs.clkToReg);
-                          addWire(binding, segs.qToOut);
-                          setTool("select");
-                          setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('T-FF wired D=T⊕Q', localeId())));
-                        } else if (mid === "sf.shift-reg") {
-                          const segs = shiftRegBridgeSegments(comps);
-                          if (!segs) {
-                            setStatus(t("status.placeFirst", localeId()).replace("{what}", placeWhatCopy("two REGISTERs", localeId())));
-                            return;
-                          }
-                          try {
-                            setComponentFields(binding, segs.r0Id, { label: "r0" });
-                            setComponentFields(binding, segs.r1Id, { label: "r1" });
-                          } catch {
-                            /* */
-                          }
-                          addWire(binding, segs.dToR0);
-                          addWire(binding, segs.clkToR0);
-                          addWire(binding, segs.clkToR1);
-                          addWire(binding, segs.r0ToR1);
-                          addWire(binding, segs.r0ToQ0);
-                          addWire(binding, segs.r1ToQ1);
-                          setTool("select");
-                          setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('Shift chain D→r0→r1 wired', localeId())));
-                        } else if (mid === "sf.reg-hold") {
-                          let comps2 = comps;
-                          if (!comps2.some((c) => c.typeId === "C-REGISTER")) {
-                            const dIn =
-                              comps2.find((c) => (c.label || "").toUpperCase() === "D") ||
-                              comps2.find((c) => c.typeId === "C-INPUT");
-                            const qOut =
-                              comps2.find((c) => (c.label || "").toUpperCase() === "Q") ||
-                              comps2.find((c) => c.typeId === "C-OUTPUT");
-                            if (dIn && qOut) {
-                              placeComponent(
-                                binding,
-                                "C-REGISTER",
-                                {
-                                  x: Math.round((dIn.x + qOut.x) / 2),
-                                  y: Math.round((dIn.y + qOut.y) / 2)},
-                                { label: "REG" },
-                              );
-                              comps2 = listComponents(binding).map((c) => ({
-                                id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
-                            }
-                          }
-                          const segs = regHoldBridgeSegments(comps2);
-                          if (!segs) {
-                            setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy('D, CLK, REGISTER, Q', localeId())));
-                            return;
-                          }
-                          addWire(binding, segs.dToReg);
-                          addWire(binding, segs.clkToReg);
-                          addWire(binding, segs.qToOut);
-                          setTool("select");
-                          setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('Register hold wired', localeId())));
-                        } else if (mid === "sf.timing-delay") {
-                          let comps2 = comps;
-                          if (!comps2.some((c) => c.typeId === "C-NOT")) {
-                            const plan = firstLightTextbookPlan(comps2);
-                            if (plan) {
-                              for (const p of plan.places) {
-                                placeComponent(binding, p.typeId, { x: p.x, y: p.y });
-                              }
-                              comps2 = listComponents(binding).map((c) => ({
-                                id: String(c.id), typeId: c.typeId, x: c.x, y: c.y, label: c.label}));
-                            }
-                          }
-                          const segs = firstLightBridgeSegments(comps2);
-                          if (!segs) {
-                            setStatus(t("status.needLabels", localeId()).replace("{labels}", placeLabelsCopy('A, NOT, Y', localeId())));
-                            return;
-                          }
-                          addWire(binding, segs.aToNot);
-                          addWire(binding, segs.notToY);
-                          setTool("select");
-                          setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('Timed inverter wired', localeId())));
-                        } else if (mid === "sf.rv32i-sum") {
-                          setInspectorTab("arch");
-                          setRightOpen(true);
-                          try {
-                            const demo = DEMO_PROGRAMS.find((d) => d.id === "sum3") ?? DEMO_PROGRAMS[0]!;
-                            const r = runProgram(demo.source, "single");
-                            const ck = demo.expect ? checkExpect(r, demo.expect) : { ok: true as const };
-                            if (ck.ok) {
-                              markCoreLabPass("sum3");
-                              try {
-                                grantAchievement("core_runner");
-                              } catch {
-                                /* */
-                              }
-                              setStatus(t("status.coreLabPassCpi", localeId()).replace("{x5}", String(r.regs[5])).replace("{cpi}", String(r.cpi)));
-                              {
-                                const m = activeMission();
-                                if (m && m.id === "sf.rv32i-sum" && !loadMissionProgress().completed.map(String).includes(m.id)) {
-                                  completeMissionFoundry(m);
-                                }
-                              }
-                            } else {
-                              setStatus(t("status.coreLabRunFailed", localeId()));
-                              return;
-                            }
-                          } catch (e) {
-                            setStatus(t("status.coreLabRunFailed", localeId()));
-                            return;
-                          }
-                        } else if (mid === "sf.gate1-boss") {
-                          if (typeof bossPhase === "function" && bossPhase() === "static") {
-                            setRightOpen(true);
-                            setInspectorTab("mission");
-                            setBlueprintMode(true);
-                            queueMicrotask(() => {
-                              document
-                                .querySelector<HTMLElement>("[data-blueprint-model]")
-                                ?.click();
-                              document
-                                .querySelector<HTMLTextAreaElement>("[data-blueprint-answer]")
-                                ?.focus();
-                            });
-                            setStatus(t("status.bossStaticNotes", localeId()));
-                            return;
-                          }
-                          const segs = gate1BossNandBridgeSegments(comps);
-                          if (!segs) {
-                            setStatus(t("status.placeFirst", localeId()).replace("{what}", placeWhatCopy("NAND (Y=NOT(A∧B))", localeId())));
-                            return;
-                          }
-                          addWire(binding, segs.aToN);
-                          addWire(binding, segs.bToN);
-                          addWire(binding, segs.nToY);
-                          setTool("select");
-                          setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('Boss living NAND wired', localeId())));
-                        } else if (mid === "sf.cmos-inv") {
-                          const compsNow = listComponents(binding).map((c) => ({
-                            id: String(c.id),
-                            typeId: c.typeId,
-                            x: c.x,
-                            y: c.y,
-                            label: c.label}));
-                          const wsNow = listWires(binding).map((w) => ({ points: w.points as number[] }));
-                          if (needsFirstLightWireBridge("sf.cmos-inv", compsNow, wsNow)) {
-                            const segs = firstLightBridgeSegments(compsNow);
-                            if (!segs) {
-                              setStatus(t("status.placeBetween", localeId()).replace("{what}", placeWhatCopy("NOT", localeId())).replace("{a}", "A").replace("{b}", "Y"));
-                              return;
-                            }
-                            addWire(binding, segs.aToNot);
-                            addWire(binding, segs.notToY);
-                            setStatus(t("status.inverterOpenCmos", localeId()));
-                          }
-                          const not = listComponents(binding).find((c) => c.typeId === "C-NOT");
-                          if (not) {
-                            setSelectedIds([not.id as string]);
-                            setInspectorTab("props");
-                            setRightPanelOpen(true);
-                            setImplLevel("cmos");
-                            markCmosForgeOpened();
-                            try {
-                              grantAchievement("cmos_opened");
-                            } catch {
-                              /* */
-                            }
-                            setTool("select");
-                            setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('CMOS depth open — pMOS up, nMOS down', localeId())));
-                          } else {
-                            setStatus(t("status.placeFirst", localeId()).replace("{what}", placeWhatCopy("NOT", localeId())));
-                            return;
-                          }
-                        } else {
-                          const segs = firstLightBridgeSegments(comps);
-                          if (!segs) {
-                            setStatus(t("status.placeBetween", localeId()).replace("{what}", placeWhatCopy("NOT", localeId())).replace("{a}", "A").replace("{b}", "Y"));
-                            return;
-                          }
-                          addWire(binding, segs.aToNot);
-                          addWire(binding, segs.notToY);
-                          setTool("select");
-                          setStatus(t("status.testing", localeId()).replace("{what}", placeWhatCopy('Bridge wired A→NOT→Y', localeId())));
-                        }
-                        try {
-                          setOnboard(markOnboardStep("place_or_seed"));
-                        } catch {
-                          /* */
-                        }
-                        queueMicrotask(() => {
-                          try {
-                            if (
-                              getPredictionLocked() ||
-                              predLockedUi() ||
-                              activeMission()?.id === "sf.rv32i-sum"
-                            ) {
-                              (runMissionCheckRef.current ?? runMissionCheck)();
-                            }
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
+                      onClick={runCoachAction}
                     >
                       {activeMission()?.id === "sf.and"
                         ? coachToastCopy("Wire A·B→AND→Y", localeId())
@@ -11101,259 +10786,64 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               }
             }}
           />
-<Show when={clearedToast()}>
-            <div
-              class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-16 z-50 flex justify-center"
-              data-mission-cleared-toast
-            >
-              <div class="cs-toast pointer-events-auto flex max-w-[min(400px,92vw)] flex-col gap-2" role="status">
-                <div>
-                  <span class="cs-toast-kicker">{t("clear.kicker", localeId())}</span>
-                  <span class="cs-toast-title">{clearedToast()!.title}</span>
-                  <span class="cs-toast-next">
-                    {clearedToast()!.nextTitle
-                      ? `${t("clear.nextUp", localeId())} ${clearedToast()!.nextTitle}`
-                      : pathChoiceNeeded()
-                        ? t("clear.certPickPath", localeId())
-                        : t("clear.reviewBoard", localeId())}
-                  </span>
-                  <Show when={!!clearedToast()!.takeaway}>
-                    <span class="mt-1 block text-[11px] leading-snug text-sky-100/90" data-clear-takeaway>
-                      <span class="font-700 text-sky-200/95">{t("clear.whyHolds", localeId())}</span>
-                      {clearedToast()!.takeaway}
-                    </span>
-                  </Show>
-                  <Show when={notTipSnap()}>
-                    <div
-                      class="mt-1 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-1 text-[9px] leading-snug"
-                      data-clear-tip
-                      data-clear-tip-mission={notTipSnap()!.missionId}
-                    >
-                      <div class="font-mono opacity-90" data-clear-tip-truth>
-                        {notTipSnap()!.truth}
-                      </div>
-                      <div class="opacity-80" data-clear-tip-blurb>
-                        {notTipSnap()!.blurb}
-                      </div>
-                      <button
-                        type="button"
-                        class="cs-btn cs-btn--xs mt-1 w-full"
-                        data-clear-tip-support-faq
-                        onClick={() => {
-                          setSettingsSupportOpen(true);
-                          setSettingsOpen(true);
-                          setStatus(t("status.openSupportFaq", localeId()));
-                          queueMicrotask(() => {
-                            try {
-                              document
-                                .querySelector<HTMLElement>("[data-settings-support]")
-                                ?.scrollIntoView({ block: "nearest" });
-                              document
-                                .querySelector<HTMLElement>('[data-support-faq="progress"]')
-                                ?.scrollIntoView({ block: "nearest" });
-                            } catch {
-                              /* */
-                            }
-                          });
-                        }}
-                      >
-                        {t("clear.tipSupport", localeId())}
-                      </button>
-                    </div>
-                  </Show>
-                </div>
-                <Show when={!!clearedToast()!.offerFold}>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm w-full"
-                    data-clear-fold-module
-                    data-make-chip
-                    data-fold-module-clear
-                    onClick={() => {
-                      // Select all foldable parts then fold
-                      if (!binding) return;
-                      const ids = listComponents(binding)
-                        .filter((c) => c.typeId !== CONTRACT_TYPE)
-                        .map((c) => c.id as string);
-                      setSelectedIds(ids);
-                      void foldModule().then(() => {
-                        setClearedToast((t) => (t ? { ...t, offerFold: false } : t));
-                      });
-                    }}
-                  >
-                    {t("clear.foldModule", localeId())}
-                    <span class="mt-0.5 block text-[10px] font-400 opacity-80">
-                      {t("clear.foldHint", localeId())}
-                    </span>
-                  </button>
-                </Show>
-                <Show when={!clearedToast()!.offerFold}>
-                  <div
-                    class="mt-1 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-1 text-[9px] leading-snug"
-                    data-clear-factory-tip
-                  >
-                    <div class="font-650 opacity-90" data-clear-factory-tip-goal>
-                      {t("living.makeChipTip", localeId())}
-                    </div>
-                    <div class="opacity-80" data-clear-factory-tip-blurb>
-                      {t("clear.foldHint", localeId())}
-                    </div>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs mt-1 w-full"
-                      data-clear-factory-tip-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="factory"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("clear.factoryTipSupport", localeId())}
-                    </button>
-                  </div>
-                </Show>
-                <Show
-                  when={
-                    !!clearedToast()!.nextId &&
-                    missionTrackOf(
-                      MISSIONS.find((x) => x.id === clearedToast()!.nextId) || {
-                        id: clearedToast()!.nextId!,
-                      },
-                    ) === "explain"
-                  }
-                >
-                  <div
-                    class="mt-1 rounded border border-sky-500/25 bg-sky-500/10 px-2 py-1 text-[9px] leading-snug"
-                    data-clear-explain-tip
-                  >
-                    <div class="font-650 opacity-90" data-clear-explain-tip-goal>
-                      {t("spine.nextExplainTip", localeId())}
-                    </div>
-                    <div class="opacity-80" data-clear-explain-tip-blurb>
-                      {t("clear.explainDeskBlurb", localeId())}
-                    </div>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs mt-1 w-full"
-                      data-clear-explain-tip-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="progress"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("clear.explainTipSupport", localeId())}
-                    </button>
-                  </div>
-                </Show>
-                <Show when={!!clearedToast()!.nextId}>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm w-full"
-                    data-next-mission
-                    data-next-mission-track={
-                      missionTrackOf(
-                        MISSIONS.find((x) => x.id === clearedToast()!.nextId) || {
-                          id: clearedToast()!.nextId!,
-                        },
-                      ) ?? "lab"
-                    }
-                    onClick={() => {
-                      const id = clearedToast()!.nextId;
-                      setClearedToast(null);
-                      if (id) {
-                        try {
-                          goNextMission();
-                        } catch {
-                          openMissionById(id, { forceSeed: true });
-                        }
-                      }
-                    }}
-                  >
-                    {clearAdvanceLabel(
-                      clearAdvanceLeft(),
-                      `${t("clear.nextMissionBtn", localeId())}${
-                        clearedToast()!.nextTitle ? ` · ${clearedToast()!.nextTitle}` : ""
-                      }`,
-                    )}
-                  </button>
-                </Show>
-                <Show when={!clearedToast()!.nextId && !!clearedToast()!.spineDone}>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm w-full"
-                    data-spine-complete
-                    onClick={() => {
-                      setClearedToast(null);
-                      setActiveMission(null);
-                      try {
-                        setActiveMissionId("");
-                      } catch {
-                        /* optional */
-                      }
-                      try {
-                        sessionStorage.removeItem(`cs:mission:${props.project.id}`);
-                        sessionStorage.setItem(`cs:seed:${props.project.id}`, "blank");
-                        sessionStorage.setItem(`cs:freePlay:${props.project.id}`, "1");
-                      } catch {
-                        /* private */
-                      }
-                      try {
-                        const prog = loadMissionProgress();
-                        saveMissionProgress({ ...prog, activeId: "" });
-                      } catch {
-                        /* ignore */
-                      }
-                      setBlueprintMode(false);
-                      setMissionCheck(null);
-                      setInspectorTab("mission");
-                      setRightPanelOpen(true);
-                      setStatus(
-                        t("status.spineComplete", localeId())
-                          + " · "
-                          + t("status.freePlay", localeId()),
-                      );
-                    }}
-                  >
-                    {t("rail.spineFree", localeId())}
-                  </button>
-                </Show>
-                <button
-                  type="button"
-                  class="w-full py-1 text-center text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-                  data-keep-reviewing
-                  data-review-circuit
-                  onClick={() => setClearedToast(null)}
-                >
-                  {t("clear.keepReviewing", localeId())}
-                </button>
-              </div>
-            </div>
-          </Show>
+<MissionClearedToast
+            locale={localeId()}
+            model={(() => {
+              const cleared = clearedToast();
+              if (!cleared) return null;
+              const nextMission = MISSIONS.find((mission) => mission.id === cleared.nextId) ?? (cleared.nextId ? { id: cleared.nextId } : null);
+              const nextTrack = nextMission ? missionTrackOf(nextMission) ?? "lab" : "lab";
+              return {
+                title: cleared.title,
+                nextTitle: cleared.nextTitle ?? null,
+                nextId: cleared.nextId ?? null,
+                nextTrack,
+                nextLabel: clearAdvanceLabel(clearAdvanceLeft(), `${t("clear.nextMissionBtn", localeId())}${cleared.nextTitle ? ` · ${cleared.nextTitle}` : ""}`),
+                takeaway: cleared.takeaway ?? null,
+                pathChoiceNeeded: pathChoiceNeeded(),
+                offerFold: !!cleared.offerFold,
+                spineDone: !!cleared.spineDone,
+                tip: notTipSnap(),
+              };
+            })()}
+            onOpenSupport={(topic) => {
+              setSettingsSupportOpen(true);
+              setSettingsOpen(true);
+              setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+            onFoldModule={() => {
+              if (!binding) return;
+              setSelectedIds(listComponents(binding).filter((component) => component.typeId !== CONTRACT_TYPE).map((component) => component.id as string));
+              void foldModule().then(() => setClearedToast((current) => current ? { ...current, offerFold: false } : current));
+            }}
+            onNextMission={() => {
+              const id = clearedToast()?.nextId;
+              setClearedToast(null);
+              if (!id) return;
+              try { goNextMission(); } catch { openMissionById(id, { forceSeed: true }); }
+            }}
+            onEnterFreePlay={() => {
+              setClearedToast(null);
+              setActiveMission(null);
+              try { setActiveMissionId(""); } catch { /* optional */ }
+              try {
+                sessionStorage.removeItem(`cs:mission:${props.project.id}`);
+                sessionStorage.setItem(`cs:seed:${props.project.id}`, "blank");
+                sessionStorage.setItem(`cs:freePlay:${props.project.id}`, "1");
+              } catch { /* private */ }
+              try { saveMissionProgress({ ...loadMissionProgress(), activeId: "" }); } catch { /* ignore */ }
+              setBlueprintMode(false);
+              setMissionCheck(null);
+              setInspectorTab("mission");
+              setRightPanelOpen(true);
+              setStatus(t("status.spineComplete", localeId()) + " · " + t("status.freePlay", localeId()));
+            }}
+            onKeepReviewing={() => setClearedToast(null)}
+          />
 
 <Show when={pathChoiceNeeded()}>
             <div
@@ -11577,31 +11067,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   class="cs-btn cs-btn--sm w-full"
                   data-wire-bridge
                   data-postboss-cta
-                  onClick={() => {
-                    if (!binding) return;
-                    runPostBossCoachAction({
-                      actions: {
-                        readComponents: () => listComponents(binding!),
-                        readWires: () => listWires(binding!),
-                        dispatch: dispatchDocumentCommand,
-                      },
-                      locale: localeId(),
-                      getMission: activeMission,
-                      getBossPhase: bossPhase,
-                      getCompletedMissions: completedMissions,
-                      setPredictionLocked,
-                      setStatus,
-                      setTool,
-                      setImplementationLevel: setImplLevel,
-                      setInspectorTab,
-                      setRightOpen,
-                      setRightPanelOpen,
-                      setSelectedIds,
-                      completeMission: completeMissionFoundry,
-                      grantAchievement,
-                      runMissionCheck: () => (runMissionCheckRef.current ?? runMissionCheck)(),
-                    });
-                  }}
+                  onClick={runCoachAction}
                 >
                   {activeMission()!.id === "sf.gate1-boss" ? gate1BossCtaLabel(typeof bossPhase === "function" ? bossPhase() : null, localeId()) : coachCtaLabel(activeMission()!.id, localeId())}</button>
               </div>
