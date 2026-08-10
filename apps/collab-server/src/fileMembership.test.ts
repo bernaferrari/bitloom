@@ -19,6 +19,23 @@ async function directoryPath() {
 }
 
 describe("FileMembershipDirectory", () => {
+  it("persists room initialization reservation atomically", async () => {
+    const path = await directoryPath();
+    const first = new FileMembershipDirectory(path);
+    expect(await first.createRoom("room-new", "owner-a", "init-a")).toMatchObject({ role: "owner" });
+    expect(await first.createRoom("room-new", "owner-b", "init-b")).toBeNull();
+    expect(await first.markRoomInitialized("room-new", "init-b")).toBe(false);
+    expect(await first.markRoomInitialized("room-new", "init-a")).toBe(true);
+
+    const restarted = new FileMembershipDirectory(path);
+    expect(await restarted.getRoom("room-new")).toEqual({
+      roomId: "room-new",
+      initializationId: "init-a",
+      initialized: true,
+    });
+    expect(await restarted.getMembership("room-new", "owner-a")).toMatchObject({ role: "owner" });
+  });
+
   it("retains membership revisions and room-bound invite revocation across restart", async () => {
     const path = await directoryPath();
     const first = new FileMembershipDirectory(path);

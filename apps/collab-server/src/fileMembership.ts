@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import type { CollaborationRole, InviteClaims } from "@signal-foundry/collab";
-import type { MembershipDirectory, MembershipRecord } from "./membership.js";
+import type { MembershipDirectory, MembershipRecord, RoomRecord } from "./membership.js";
 
 type StoredInvite = {
   inviteId: string;
@@ -15,12 +15,13 @@ type StoredInvite = {
 };
 
 type PersistedMembershipState = {
-  version: 2;
+  version: 3;
   memberships: MembershipRecord[];
   invites: StoredInvite[];
+  rooms: RoomRecord[];
 };
 
-const EMPTY_STATE: PersistedMembershipState = { version: 2, memberships: [], invites: [] };
+const EMPTY_STATE: PersistedMembershipState = { version: 3, memberships: [], invites: [], rooms: [] };
 
 function isRole(value: unknown): value is CollaborationRole {
   return value === "owner" || value === "editor" || value === "viewer";
@@ -61,9 +62,9 @@ function parseState(value: unknown): PersistedMembershipState {
         status: "revoked",
       };
     });
-    return { version: 2, memberships, invites };
+    return { version: 3, memberships, invites, rooms: [] };
   }
-  if (record.version !== 2 || !Array.isArray(record.invites)) {
+  if ((record.version !== 2 && record.version !== 3) || !Array.isArray(record.invites)) {
     throw new Error("membership_store_invalid");
   }
   const invites = record.invites.map((invite): StoredInvite => {
@@ -82,7 +83,18 @@ function parseState(value: unknown): PersistedMembershipState {
     }
     return candidate as StoredInvite;
   });
-  return { version: 2, memberships, invites };
+  const rooms = record.version === 2 ? [] : record.rooms;
+  if (!Array.isArray(rooms)) throw new Error("membership_store_invalid");
+  const parsedRooms = rooms.map((room): RoomRecord => {
+    if (typeof room !== "object" || room === null || Array.isArray(room)) {
+      throw new Error("membership_store_invalid");
+    }
+    const candidate = room as Record<string, unknown>;
+    if (typeof candidate.roomId !== "string" || typeof candidate.initializationId !== "string"
+      || typeof candidate.initialized !== "boolean") throw new Error("membership_store_invalid");
+    return candidate as RoomRecord;
+  });
+  return { version: 3, memberships, invites, rooms: parsedRooms };
 }
 
 export type FileMembershipDirectoryOptions = { beforeCommit?: () => Promise<void> | void };
@@ -122,6 +134,33 @@ export class FileMembershipDirectory implements MembershipDirectory {
     this.queue = next.catch(() => undefined);
     await next;
     return result;
+  }
+
+  async createRoom(
+    roomId: string,
+    ownerUserId: string,
+    initializationId: string,
+  ): Promise<MembershipRecord | null> {
+    return this.mutate((state) => {
+      if (state.rooms.some((room) => room.roomId === roomId)
+        || state.memberships.some((membership) => membership.roomId === roomId)) return null;
+      state.rooms.push({ roomId, initializationId, initialized: false });
+      return this.upsertMembership(state, roomId, ownerUserId, "owner");
+    });
+  }
+
+  async getRoom(roomId: string): Promise<RoomRecord | null> {
+    await this.queue;
+    return (await this.readState()).rooms.find((room) => room.roomId === roomId) ?? null;
+  }
+
+  async markRoomInitialized(roomId: string, initializationId: string): Promise<boolean> {
+    return this.mutate((state) => {
+      const room = state.rooms.find((candidate) => candidate.roomId === roomId);
+      if (!room || room.initializationId !== initializationId || room.initialized) return false;
+      room.initialized = true;
+      return true;
+    });
   }
 
   async getMembership(roomId: string, userId: string): Promise<MembershipRecord | null> {

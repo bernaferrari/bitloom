@@ -90,9 +90,13 @@ export function createRemoteCollaborationProvider(
     } else if (options.hydrationIntent.kind === "resume-room") {
       Y.applyUpdate(networkDocument, Y.encodeStateAsUpdate(currentDocument), "ui-bridge");
     } else if (collaborationRoomMarker(networkDocument) === null) {
-      markCollaborationRoom(networkDocument, options.roomId);
-      Y.applyUpdate(networkDocument, Y.encodeStateAsUpdate(currentDocument), "ui-bridge");
-      Y.applyUpdate(currentDocument, Y.encodeStateAsUpdate(networkDocument), "network-bridge");
+      const seededDocument = new Y.Doc();
+      Y.applyUpdate(seededDocument, Y.encodeStateAsUpdate(currentDocument));
+      markCollaborationRoom(seededDocument, options.roomId);
+      const seededUpdate = Y.encodeStateAsUpdate(seededDocument);
+      Y.applyUpdate(networkDocument, seededUpdate, "ui-bridge");
+      Y.applyUpdate(currentDocument, seededUpdate, "network-bridge");
+      seededDocument.destroy();
     } else {
       replaceVisibleFromNetwork();
     }

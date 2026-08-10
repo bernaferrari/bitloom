@@ -55,6 +55,24 @@ async function post(
 }
 
 describe("collaboration control plane", () => {
+  it("creates a server-named room and durable owner membership from signed identity", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "signal-foundry-control-"));
+    directories.push(directory);
+    const runtime = await startRuntime(directory);
+    const identity = runtime.identities.issue("new-owner", "New Owner");
+    const response = await post(runtime.server, "/v1/rooms", identity);
+    expect(response.status).toBe(201);
+    const created = await response.json() as { roomId: string; token: string; role: string };
+    expect(created).toMatchObject({ role: "owner" });
+    expect(created.roomId).toMatch(/^room-/);
+    expect(await runtime.memberships.getMembership(created.roomId, "new-owner"))
+      .toMatchObject({ role: "owner", revokedAt: null });
+    expect(await runtime.access.authenticate(created.token, created.roomId)).toMatchObject({
+      userId: "new-owner",
+      initializationId: expect.any(String),
+    });
+  });
+
   it("uses authenticated identity, one-time invites, and durable membership", async () => {
     const directory = await mkdtemp(join(tmpdir(), "signal-foundry-control-"));
     directories.push(directory);

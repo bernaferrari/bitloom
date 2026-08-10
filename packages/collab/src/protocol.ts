@@ -33,6 +33,10 @@ export type CollaborationSession = {
   membershipRevision: number;
   authenticatedAt: number;
   credentialExpiresAt: number;
+  /** Present only on the one-time credential returned while creating a room. */
+  initializationId?: string;
+  /** Assigned by the server to exactly one live initializer connection. */
+  initializationGranted?: boolean;
 };
 
 const CAPABILITIES: Record<CollaborationRole, readonly CollaborationCapability[]> = {

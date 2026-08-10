@@ -11,6 +11,7 @@ export type SessionCredentialClaims = {
   displayName: string;
   issuedAt: number;
   expiresAt: number;
+  initializationId?: string;
 };
 
 export type IdentityCredentialClaims = {
@@ -82,7 +83,8 @@ export function verifySessionCredential(
   if (!isRecord(value) || !hasCommonClaims(value, now)
     || value.kind !== "room-session"
     || !isNonEmptyString(value.credentialId) || !isNonEmptyString(value.userId)
-    || !isNonEmptyString(value.displayName)) {
+    || !isNonEmptyString(value.displayName)
+    || (value.initializationId !== undefined && !isNonEmptyString(value.initializationId))) {
     throw new CollaborationAuthError("credential_invalid");
   }
   if (now >= Number(value.expiresAt)) throw new CollaborationAuthError("credential_expired");

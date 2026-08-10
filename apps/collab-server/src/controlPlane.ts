@@ -102,6 +102,18 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
       const credential = bearerCredential(request);
       if (!credential) throw new Error("authentication_failed");
       const identity = await options.identities.verify(credential);
+      if (url.pathname === "/v1/rooms") {
+        const room = await options.access.createRoom(identity.userId);
+        const token = await options.access.issueSessionCredential(
+          room.roomId,
+          identity.userId,
+          15 * 60 * 1_000,
+          identity.displayName,
+          room.initializationId,
+        );
+        sendJson(response, 201, { roomId: room.roomId, token, role: "owner" }, acceptedOrigin);
+        return true;
+      }
       const sessionMatch = /^\/v1\/rooms\/([^/]+)\/session$/.exec(url.pathname);
       if (sessionMatch) {
         const roomId = decodeURIComponent(sessionMatch[1]!);

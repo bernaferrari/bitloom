@@ -55,6 +55,14 @@ export class CollaborationControlClient {
     return { token: value.token, role: value.role };
   }
 
+  async createRoom(): Promise<{ roomId: string; token: string; role: "owner" }> {
+    const value = await this.post("/v1/rooms");
+    if (typeof value.roomId !== "string" || typeof value.token !== "string" || value.role !== "owner") {
+      throw new CollaborationControlError(502);
+    }
+    return { roomId: value.roomId, token: value.token, role: "owner" };
+  }
+
   async createInvite(
     roomId: string,
     role: "editor" | "viewer",

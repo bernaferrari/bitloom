@@ -270,6 +270,67 @@ describe("raw Hocuspocus authorization", () => {
 });
 
 describe("remote convergence and durability", () => {
+  it("allows exactly one simultaneous creator to seed a reserved room", async () => {
+    const directory = new MemoryMembershipDirectory();
+    const access = new RoomAccessService(directory, SECRET);
+    const room = await access.createRoom("creator");
+    const token = await access.issueSessionCredential(
+      room.roomId,
+      "creator",
+      60_000,
+      "Creator",
+      room.initializationId,
+    );
+    const server = createCollaborationServer({
+      access,
+      documents: { read: async () => null, write: async () => undefined },
+      port: 0,
+    });
+    servers.push(server);
+    await server.listen();
+    const url = `ws://127.0.0.1:${server.address.port}`;
+    const firstDocument = new Y.Doc();
+    firstDocument.getMap("circuit").set("first", true);
+    const secondDocument = new Y.Doc();
+    secondDocument.getMap("circuit").set("second", true);
+    const first = createRemoteCollaborationProvider({
+      roomId: room.roomId,
+      url,
+      token,
+      document: firstDocument,
+      awareness: new LocalAwareness(),
+      writable: true,
+      hydrationIntent: { kind: "create-room" },
+      WebSocketPolyfill: WebSocket,
+    });
+    const second = createRemoteCollaborationProvider({
+      roomId: room.roomId,
+      url,
+      token,
+      document: secondDocument,
+      awareness: new LocalAwareness(),
+      writable: true,
+      hydrationIntent: { kind: "create-room" },
+      WebSocketPolyfill: WebSocket,
+    });
+    remoteProviders.push(first, second);
+    await Promise.all([waitForRemoteSynced(first), waitForRemoteSynced(second)]);
+    const authoritative = server.hocuspocus.documents.get(room.roomId)!;
+    await new Promise<void>((resolve) => {
+      const map = authoritative.getMap("circuit");
+      if (map.has("first") || map.has("second")) return resolve();
+      const observer = () => {
+        if (!map.has("first") && !map.has("second")) return;
+        map.unobserve(observer);
+        resolve();
+      };
+      map.observe(observer);
+    });
+    const state = authoritative.getMap("circuit").toJSON();
+    expect([state.first === true, state.second === true].filter(Boolean)).toHaveLength(1);
+    expect(await directory.getRoom(room.roomId)).toMatchObject({ initialized: true });
+  });
+
   it("keeps room hydration intent explicit across create, join, and resume", async () => {
     const directory = new MemoryMembershipDirectory();
     await directory.setMembership("room-a", "creator", "owner");

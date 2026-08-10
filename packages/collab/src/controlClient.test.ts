@@ -19,6 +19,27 @@ describe("CollaborationControlClient", () => {
     );
   });
 
+  it("creates a server-named room without sending user identity or room fields", async () => {
+    const fetch = vi.fn(async () => new Response(
+      JSON.stringify({ roomId: "room-generated", token: "room-token", role: "owner" }),
+      { status: 201, headers: { "Content-Type": "application/json" } },
+    ));
+    const client = new CollaborationControlClient({
+      baseUrl: "https://collab.test",
+      identityCredential: "identity-token",
+      fetch,
+    });
+    await expect(client.createRoom()).resolves.toEqual({
+      roomId: "room-generated",
+      token: "room-token",
+      role: "owner",
+    });
+    expect(fetch).toHaveBeenCalledWith(new URL("https://collab.test/v1/rooms"), {
+      method: "POST",
+      headers: { Authorization: "Bearer identity-token" },
+    });
+  });
+
   it("surfaces a constant typed rejection without trusting malformed JSON", async () => {
     const denied = new CollaborationControlClient({
       baseUrl: "https://collab.test",

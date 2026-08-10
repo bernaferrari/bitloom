@@ -14,6 +14,19 @@ async function expectCode(promise: Promise<unknown>, code: CollaborationAuthErro
 }
 
 describe("RoomAccessService", () => {
+  it("atomically creates a server-named room with one owner initializer", async () => {
+    const directory = new MemoryMembershipDirectory();
+    const access = new RoomAccessService(directory, SECRET);
+    const room = await access.createRoom("owner-a");
+    expect(room.roomId).toMatch(/^room-/);
+    expect(room.membership).toMatchObject({ userId: "owner-a", role: "owner" });
+    expect(await directory.getRoom(room.roomId)).toEqual({
+      roomId: room.roomId,
+      initializationId: room.initializationId,
+      initialized: false,
+    });
+  });
+
   it("accepts a short-lived invite only for an independently authenticated user", async () => {
     let now = 1_000;
     const directory = new MemoryMembershipDirectory();

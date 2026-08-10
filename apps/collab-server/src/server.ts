@@ -46,16 +46,21 @@ export function createCollaborationServer(options: CollaborationServerOptions): 
         return Promise.reject(null);
       }
     },
-    async onAuthenticate({ token, documentName, connectionConfig }) {
+    async onAuthenticate({ token, documentName, connectionConfig, socketId }) {
       const session = await options.access.authenticate(token, documentName);
-      connectionConfig.readOnly = !(await options.access.canWrite(session));
-      return session;
+      const initializationPending = await options.access.roomInitializationPending(session.roomId);
+      const initializationGranted = await options.access.claimRoomInitialization(session, socketId);
+      connectionConfig.readOnly = !(await options.access.canWrite(session))
+        || (initializationPending && !initializationGranted);
+      return { ...session, initializationGranted };
     },
     async beforeHandleMessage({ context, connection, socketId, update }) {
       limiter.consume(socketId);
       if (update.byteLength > maxPayloadBytes) throw new Error("payload_too_large");
       const membership = await options.access.reauthorize(context);
-      connection.readOnly = membership.role === "viewer";
+      connection.readOnly = membership.role === "viewer"
+        || ((await options.access.roomInitializationPending(context.roomId))
+          && !context.initializationGranted);
       if (membership.revision !== context.membershipRevision || membership.role !== context.role) {
         options.onAuthorizationChanged?.(context);
         throw new AuthorizationChangedCloseError();
@@ -71,10 +76,12 @@ export function createCollaborationServer(options: CollaborationServerOptions): 
       }
       sanitizeAwarenessStates(states, context, membership.role, clientIds);
     },
-    async afterHandleMessage({ context, update }) {
+    async afterHandleMessage({ context, update, socketId }) {
+      await options.access.completeRoomInitialization(context, socketId);
       options.onMessageHandled?.(context, update);
     },
     async onDisconnect({ socketId }) {
+      options.access.releaseInitialization(socketId);
       limiter.release(socketId);
       awarenessClientIds.delete(socketId);
     },

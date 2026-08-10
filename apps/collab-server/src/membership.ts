@@ -16,6 +16,7 @@ import {
 
 export type MembershipRecord = RoomMembership & { revision: number };
 export type InviteRecord = InviteClaims & { status: "active" | "revoked" | "consumed" };
+export type RoomRecord = { roomId: string; initializationId: string; initialized: boolean };
 export const MAX_INVITE_TTL_MS = 24 * 60 * 60 * 1_000;
 export const MAX_SESSION_TTL_MS = 60 * 60 * 1_000;
 
@@ -26,6 +27,9 @@ function requireBoundedTtl(ttlMs: number, maximum: number): void {
 }
 
 export interface MembershipDirectory {
+  createRoom(roomId: string, ownerUserId: string, initializationId: string): Promise<MembershipRecord | null>;
+  getRoom(roomId: string): Promise<RoomRecord | null>;
+  markRoomInitialized(roomId: string, initializationId: string): Promise<boolean>;
   getMembership(roomId: string, userId: string): Promise<MembershipRecord | null>;
   setMembership(roomId: string, userId: string, role: CollaborationRole): Promise<MembershipRecord>;
   revokeMembership(roomId: string, userId: string, revokedAt: number): Promise<void>;
@@ -41,6 +45,28 @@ export interface MembershipDirectory {
 export class MemoryMembershipDirectory implements MembershipDirectory {
   private readonly memberships = new Map<string, MembershipRecord>();
   private readonly invites = new Map<string, InviteRecord>();
+  private readonly rooms = new Map<string, RoomRecord>();
+
+  async createRoom(
+    roomId: string,
+    ownerUserId: string,
+    initializationId: string,
+  ): Promise<MembershipRecord | null> {
+    if (this.rooms.has(roomId) || (await this.listMemberships(roomId)).length > 0) return null;
+    this.rooms.set(roomId, { roomId, initializationId, initialized: false });
+    return this.setMembership(roomId, ownerUserId, "owner");
+  }
+
+  async getRoom(roomId: string): Promise<RoomRecord | null> {
+    return this.rooms.get(roomId) ?? null;
+  }
+
+  async markRoomInitialized(roomId: string, initializationId: string): Promise<boolean> {
+    const room = this.rooms.get(roomId);
+    if (!room || room.initializationId !== initializationId || room.initialized) return false;
+    this.rooms.set(roomId, { ...room, initialized: true });
+    return true;
+  }
 
   private key(roomId: string, userId: string): string {
     return `${roomId}\0${userId}`;
@@ -118,11 +144,57 @@ export class MemoryMembershipDirectory implements MembershipDirectory {
 }
 
 export class RoomAccessService {
+  private readonly initializingConnections = new Map<string, string>();
   constructor(
     private readonly directory: MembershipDirectory,
     private readonly secret: string,
     private readonly now: () => number = Date.now,
   ) {}
+
+  async createRoom(ownerUserId: string): Promise<{
+    roomId: string;
+    initializationId: string;
+    membership: MembershipRecord;
+  }> {
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const roomId = `room-${randomUUID()}`;
+      const initializationId = randomUUID();
+      const membership = await this.directory.createRoom(roomId, ownerUserId, initializationId);
+      if (membership) return { roomId, initializationId, membership };
+    }
+    throw new Error("room_id_collision");
+  }
+
+  async claimRoomInitialization(
+    session: CollaborationSession,
+    socketId: string,
+  ): Promise<boolean> {
+    if (!session.initializationId) return false;
+    const room = await this.directory.getRoom(session.roomId);
+    if (!room || room.initialized || room.initializationId !== session.initializationId) return false;
+    const current = this.initializingConnections.get(session.roomId);
+    if (current && current !== socketId) return false;
+    this.initializingConnections.set(session.roomId, socketId);
+    return true;
+  }
+
+  async roomInitializationPending(roomId: string): Promise<boolean> {
+    const room = await this.directory.getRoom(roomId);
+    return room !== null && !room.initialized;
+  }
+
+  async completeRoomInitialization(session: CollaborationSession, socketId: string): Promise<void> {
+    if (!session.initializationId || !session.initializationGranted
+      || this.initializingConnections.get(session.roomId) !== socketId) return;
+    await this.directory.markRoomInitialized(session.roomId, session.initializationId);
+    this.initializingConnections.delete(session.roomId);
+  }
+
+  releaseInitialization(socketId: string): void {
+    for (const [roomId, claimant] of this.initializingConnections) {
+      if (claimant === socketId) this.initializingConnections.delete(roomId);
+    }
+  }
 
   async issueInvite(
     roomId: string,
@@ -161,6 +233,7 @@ export class RoomAccessService {
     authenticatedUserId: string,
     ttlMs: number,
     displayName = authenticatedUserId,
+    initializationId?: string,
   ): Promise<string> {
     requireBoundedTtl(ttlMs, MAX_SESSION_TTL_MS);
     await this.requireLiveMembership(roomId, authenticatedUserId);
@@ -174,6 +247,7 @@ export class RoomAccessService {
       displayName,
       issuedAt,
       expiresAt: issuedAt + ttlMs,
+      ...(initializationId ? { initializationId } : {}),
     }, this.secret);
   }
 
@@ -189,6 +263,7 @@ export class RoomAccessService {
       membershipRevision: membership.revision,
       authenticatedAt: this.now(),
       credentialExpiresAt: claims.expiresAt,
+      ...(claims.initializationId ? { initializationId: claims.initializationId } : {}),
     };
   }
 
