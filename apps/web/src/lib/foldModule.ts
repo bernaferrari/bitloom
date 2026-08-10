@@ -30,6 +30,7 @@ export type FoldModuleResult = {
     variant?: string;
     refCircuitId?: string;
     code?: string;
+    inputValue?: string;
     rotation: number;
     locked?: boolean;
     zIndex?: number;
@@ -95,6 +96,7 @@ export async function foldSelectionToModule(
     if (c.refCircuitId !== undefined) opts.refCircuitId = c.refCircuitId;
     if (c.zIndex !== undefined) opts.zIndex = c.zIndex;
     if (c.code !== undefined) opts.code = c.code;
+    if (c.inputValue !== undefined) opts.inputValue = c.inputValue;
     if (c.layerId !== undefined) opts.layerId = c.layerId;
     placeComponent(doc, c.typeId, { x: c.x, y: c.y }, opts);
   }
@@ -132,6 +134,7 @@ export async function foldSelectionToModule(
     if (c.variant !== undefined) item.variant = c.variant;
     if (c.refCircuitId !== undefined) item.refCircuitId = c.refCircuitId;
     if (c.code !== undefined) item.code = c.code;
+    if (c.inputValue !== undefined) item.inputValue = c.inputValue;
     if (c.locked !== undefined) item.locked = c.locked;
     if (c.zIndex !== undefined) item.zIndex = c.zIndex;
     if (c.layerId !== undefined) item.layerId = c.layerId;

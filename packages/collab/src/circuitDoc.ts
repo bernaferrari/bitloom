@@ -63,6 +63,8 @@ export type YComponent = {
   zIndex?: number;
   /** Source for C-CODE function blocks. */
   code?: string;
+  /** Canonical MSB-first 0/1/X/Z source value for packed input components. */
+  inputValue?: string;
   /** Floor id — default L0 Logic */
   layerId?: string;
 };
@@ -142,6 +144,7 @@ export function placeComponent(
     refCircuitId?: string;
     zIndex?: number;
     code?: string;
+    inputValue?: string;
     layerId?: string;
   } = {},
 ): ComponentId {
@@ -171,6 +174,7 @@ export function placeComponent(
     if (options.groupId) m.set("groupId", options.groupId);
     if (options.refCircuitId) m.set("refCircuitId", options.refCircuitId);
     if (options.code != null) m.set("code", options.code);
+    if (options.inputValue != null) m.set("inputValue", options.inputValue);
     m.set("layerId", options.layerId ?? "L0");
     binding.components.set(id, m);
   }, origin);
@@ -254,6 +258,7 @@ function mapToComponent(m: YMapLike): YComponent {
   const refCircuitId = m.get("refCircuitId") ? String(m.get("refCircuitId")) : undefined;
   if (refCircuitId !== undefined) c.refCircuitId = refCircuitId;
   if (m.get("code") != null) c.code = String(m.get("code"));
+  if (m.get("inputValue") != null) c.inputValue = String(m.get("inputValue"));
   return c;
 }
 
@@ -315,6 +320,10 @@ export function setComponentFields(
     if (fields.code !== undefined) {
       if (fields.code != null) m.set("code", fields.code);
       else m.delete("code");
+    }
+    if (fields.inputValue !== undefined) {
+      if (fields.inputValue) m.set("inputValue", fields.inputValue);
+      else m.delete("inputValue");
     }
   }, origin);
 }
@@ -475,6 +484,7 @@ export function restoreSnapshot(
       if (c.groupId) m.set("groupId", c.groupId);
       if (c.refCircuitId) m.set("refCircuitId", c.refCircuitId);
       if (c.code != null) m.set("code", c.code);
+      if (c.inputValue != null) m.set("inputValue", c.inputValue);
       binding.components.set(id as string, m);
     }
     for (const w of snap.wires ?? []) {

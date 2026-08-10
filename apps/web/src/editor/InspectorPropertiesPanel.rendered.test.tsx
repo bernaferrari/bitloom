@@ -24,11 +24,11 @@ describe("InspectorPropertiesPanel", () => {
     rendered = renderSolid(() => (
       <InspectorPropertiesPanel
         locale="en" selected={component} selectedCount={1} components={[component]} wireCount={0} simRunning={false} probes={[]}
-        implementationLevel="gate" inputDrives={{ [component.id]: "0" }} onOpenSupport={vi.fn()} onSelectComponent={vi.fn()} onOpenQuest={vi.fn()}
+        implementationLevel="gate" inputDrives={{ [component.id]: "0" }} packedInputDrives={{}} onOpenSupport={vi.fn()} onSelectComponent={vi.fn()} onOpenQuest={vi.fn()}
         onAlign={vi.fn()} onDistribute={vi.fn()} onGroup={vi.fn()} onUngroup={vi.fn()} onRotate={vi.fn()} onFlip={vi.fn()} onSnapToGrid={vi.fn()}
         onBringToFront={vi.fn()} onSendToBack={vi.fn()} onLabelChange={onLabelChange} onVariantChange={vi.fn()} onMove={onMove}
         onImplementationLevelChange={vi.fn()} onElaboratePlace={vi.fn()} onMinispecPlace={vi.fn()} onCodeToCircuit={vi.fn()} onAluBitPlace={vi.fn()}
-        onLockChange={onLockChange} onToggleInput={onToggleInput} onCodeChange={vi.fn()} onOpenSubcircuit={vi.fn()} onOpenCode={onOpenCode}
+        onLockChange={onLockChange} onToggleInput={onToggleInput} onPackedInputChange={vi.fn()} onCodeChange={vi.fn()} onOpenSubcircuit={vi.fn()} onOpenCode={onOpenCode}
       />
     ));
 

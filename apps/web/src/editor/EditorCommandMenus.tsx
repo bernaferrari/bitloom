@@ -4,9 +4,12 @@ import {
   LucideAlignStartHorizontal,
   LucideAlignStartVertical,
   LucideAlignVerticalSpaceBetween,
+  LucideBringToFront,
   LucideCopy,
   LucideCopyPlus,
+  LucideGroup,
   LucideLogIn,
+  LucideRotateCw,
   LucideScan,
   LucideScissors,
   LucideTrash2,
@@ -30,10 +33,10 @@ type SelectionToolbarProps = {
 };
 
 export function SelectionToolbar(props: SelectionToolbarProps) {
-  return <Show when={props.visible && props.position}><div class="cs-sel-toolbar absolute z-20 -translate-x-1/2" style={{ left: props.position!.left, top: props.position!.top, transform: "translate(-50%, calc(-100% - 10px))" }} role="toolbar" aria-label={t("sel.actions", props.locale)}><Command title={`${t("sel.duplicate", props.locale)} (⌘D)`} label={t("sel.duplicate", props.locale)} onClick={props.onDuplicate}>⧉</Command><Show when={props.inputSelected}><Command title={t("sel.flipBit", props.locale)} label={t("sel.flipBit", props.locale)} onClick={props.onFlipInput}>01</Command></Show><Command title={`${t("dock.delete", props.locale)} (⌫)`} label={t("dock.delete", props.locale)} danger onClick={props.onDelete}>⌫</Command><div class="cs-sel-sep" aria-hidden="true" /><Command title={t("chrome.rotate90", props.locale)} label={t("chrome.rotate", props.locale)} onClick={props.onRotate}>↻</Command><Show when={props.selectedCount > 1}><Command title={t("sel.group", props.locale)} label={t("sel.group", props.locale)} onClick={props.onGroup}>G</Command><Command title={t("chrome.alignLeft", props.locale)} label={t("chrome.alignLeft", props.locale)} onClick={props.onAlignLeft}>L</Command></Show><Command title={t("sel.bringFront", props.locale)} label={t("chrome.bringFront", props.locale)} onClick={props.onBringFront}>↑</Command></div></Show>;
+  return <Show when={props.visible && props.position}><div class="cs-sel-toolbar absolute z-20 flex w-max items-center gap-0.5 rounded-md border border-border bg-panel p-1 shadow-lg" style={{ left: props.position!.left, top: props.position!.top, transform: "translate(-50%, calc(-100% - 10px))" }} role="toolbar" aria-label={t("sel.actions", props.locale)}><Command title={`${t("sel.duplicate", props.locale)} (⌘D)`} label={t("sel.duplicate", props.locale)} onClick={props.onDuplicate}><LucideCopyPlus size={15} /></Command><Show when={props.inputSelected}><Command title={t("sel.flipBit", props.locale)} label={t("sel.flipBit", props.locale)} onClick={props.onFlipInput}>01</Command></Show><Command title={`${t("dock.delete", props.locale)} (⌫)`} label={t("dock.delete", props.locale)} danger onClick={props.onDelete}><LucideTrash2 size={15} /></Command><div class="cs-sel-sep mx-0.5 h-5 w-px bg-border" aria-hidden="true" /><Command title={t("chrome.rotate90", props.locale)} label={t("chrome.rotate", props.locale)} onClick={props.onRotate}><LucideRotateCw size={15} /></Command><Show when={props.selectedCount > 1}><Command title={t("sel.group", props.locale)} label={t("sel.group", props.locale)} onClick={props.onGroup}><LucideGroup size={15} /></Command><Command title={t("chrome.alignLeft", props.locale)} label={t("chrome.alignLeft", props.locale)} onClick={props.onAlignLeft}><LucideAlignStartVertical size={15} /></Command></Show><Command title={t("sel.bringFront", props.locale)} label={t("chrome.bringFront", props.locale)} onClick={props.onBringFront}><LucideBringToFront size={15} /></Command></div></Show>;
 }
 
-function Command(props: { title: string; label: string; danger?: boolean; onClick: () => void; children: string }) { return <button type="button" class={`cs-sel-ico ${props.danger ? "cs-sel-danger" : ""}`} title={props.title} aria-label={props.label} onClick={props.onClick}>{props.children}</button>; }
+function Command(props: { title: string; label: string; danger?: boolean; onClick: () => void; children: JSX.Element }) { return <button type="button" class={`cs-sel-ico inline-flex size-8 shrink-0 items-center justify-center rounded-[4px] text-[12px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-1 ${props.danger ? "cs-sel-danger text-destructive hover:bg-destructive/10" : "text-muted-foreground hover:bg-hover hover:text-foreground"}`} title={props.title} aria-label={props.label} onClick={props.onClick}>{props.children}</button>; }
 
 export type SelectionContextMenuProps = {
   open: boolean;

@@ -1,5 +1,5 @@
 import type { YComponent } from "@signal-foundry/collab";
-import type { ComponentId } from "@signal-foundry/core";
+import { createPackedLogicValue, type ComponentId, type PackedLogicValue } from "@signal-foundry/core";
 import { getComponentDef } from "@signal-foundry/components";
 import type { Logic } from "@signal-foundry/simulator-js";
 import { For, Show } from "solid-js";
@@ -9,6 +9,7 @@ import type { ImplementationLevel } from "../lib/implementationDepth";
 import { defaultCodeBlockSource, parseCodeBlock } from "@signal-foundry/simulator-js";
 import { CmosForgePanel } from "./CmosForgePanel";
 import { componentDisplayName } from "./labels";
+import { PackedInputControl } from "./PackedInputControl";
 
 type ProbeRow = { node: string; name: string; val: Logic };
 type AlignDirection = "left" | "right" | "top" | "bottom";
@@ -24,6 +25,7 @@ type InspectorPropertiesPanelProps = {
   probes: readonly ProbeRow[];
   implementationLevel: ImplementationLevel;
   inputDrives: Readonly<Record<string, Logic>>;
+  packedInputDrives: Readonly<Record<string, PackedLogicValue>>;
   onOpenSupport: () => void;
   onSelectComponent: (component: YComponent) => void;
   onOpenQuest: () => void;
@@ -46,6 +48,7 @@ type InspectorPropertiesPanelProps = {
   onAluBitPlace: () => void;
   onLockChange: (id: ComponentId, locked: boolean) => void;
   onToggleInput: (id: ComponentId) => void;
+  onPackedInputChange: (id: ComponentId, value: PackedLogicValue) => void;
   onCodeChange: (id: ComponentId, code: string) => void;
   onOpenSubcircuit: (component: YComponent) => void;
   onOpenCode: () => void;
@@ -118,6 +121,14 @@ export function InspectorPropertiesPanel(props: InspectorPropertiesPanelProps) {
                 </div>
                 <Show when={INPUT_TYPES.has(selected().typeId)}>
                   <div class="cs-fig-row"><span class="cs-fig-label">{t("design.value", props.locale)}</span><button type="button" class="cs-fig-toggle on" data-props-toggle-input onClick={() => props.onToggleInput(selected().id)}>{(props.inputDrives[selected().id] ?? "0") === "0" ? "0 → 1" : "1 → 0"}</button></div>
+                </Show>
+                <Show when={/^C-BUS(1|4|8)-INPUT$/.test(selected().typeId)}>
+                  <PackedInputControl
+                    locale={props.locale}
+                    value={props.packedInputDrives[selected().id]
+                      ?? createPackedLogicValue(Array(Number(/^C-BUS(1|4|8)-/.exec(selected().typeId)?.[1] ?? 1)).fill("0"))}
+                    onChange={(value) => props.onPackedInputChange(selected().id, value)}
+                  />
                 </Show>
                 <Show when={selected().typeId === "C-CODE"}>
                   <div class="cs-fig-section">

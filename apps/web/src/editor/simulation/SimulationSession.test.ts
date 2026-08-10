@@ -94,7 +94,7 @@ describe("SimulationSession", () => {
     session.dispose();
   });
 
-  it("keeps a packed WASM session alive across input changes and revisions", () => {
+  it("keeps a packed WASM session alive across topology-stable input changes", () => {
     const manager = new PackedSimulationSessionManager();
     const netlist = {
       version: "packed-netlist-v2" as const,
@@ -109,13 +109,14 @@ describe("SimulationSession", () => {
         },
       },
     };
-    const config = { revision: 1, timed: false, netlist };
+    const config = { timed: false, netlist };
     const first = manager.session(config);
     expect(first.diagnostic()).toMatchObject({ backend: "wasm", limitations: ["explain"] });
     expect(first.run({ "main/input": { width: 4, bits: ["1", "0", "1", "0"] } }).values["main.y"]?.bits.join("")).toBe("0101");
     expect(manager.session(config)).toBe(first);
     expect(first.run({ "main/input": { width: 4, bits: ["0", "0", "1", "1"] } }).values["main.y"]?.bits.join("")).toBe("1100");
-    expect(manager.session({ ...config, revision: 2 })).not.toBe(first);
+    expect(manager.session(config)).toBe(first);
+    expect(manager.session({ ...config, defaultDelayPs: 200 })).not.toBe(first);
     manager.dispose();
   });
 });

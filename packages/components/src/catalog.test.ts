@@ -44,6 +44,9 @@ describe("P0 catalog", () => {
     expect(getComponentDef("C-BUS4-NOT")?.pins.map((pin) => pin.bitWidth)).toEqual([4, 4]);
     expect(getComponentDef("C-BUS8-SPLIT4")?.pins.map((pin) => pin.bitWidth)).toEqual([8, 4, 4]);
     expect(getComponentDef("C-BUS8-CONCAT4")?.pins.map((pin) => pin.bitWidth)).toEqual([4, 4, 8]);
+    expect(getComponentDef("C-BUS8-MUX")?.pins.map((pin) => pin.bitWidth)).toEqual([8, 8, 1, 8]);
+    expect(getComponentDef("C-BUS8-REGISTER")?.pins.map((pin) => pin.bitWidth)).toEqual([8, 1, 1, 8]);
+    expect(getComponentDef("C-BUS8-RAM16")?.pins.map((pin) => pin.bitWidth)).toEqual([4, 8, 1, 1, 8]);
   });
 });
 

@@ -9,8 +9,18 @@ import {
 } from "@signal-foundry/simulator-js";
 import { componentWorldPins, type GeometryCircuitLibrary } from "../document/componentGeometry";
 
-const PACKED_TYPE = /^C-BUS(4|8)-(INPUT|OUTPUT|NOT|AND|OR|XOR)$/;
+const PACKED_TYPE = /^C-BUS(1|4|8)-(INPUT|OUTPUT|NOT|AND|OR|XOR)$/;
 const PACKED_ADAPTERS = new Set(["C-BUS8-SPLIT4", "C-BUS8-CONCAT4"]);
+const PACKED_ADVANCED = new Set([
+  "C-BUS8-MUX",
+  "C-BUS8-ADD",
+  "C-BUS8-SUB",
+  "C-BUS8-EQ",
+  "C-BUS8-LT",
+  "C-BUS8-REGISTER",
+  "C-BUS8-COUNTER",
+  "C-BUS8-RAM16",
+]);
 const NON_SIMULATED = new Set(["C-NOTE", "C-CONTRACT"]);
 
 export type PackedStudioIssueCode =
@@ -72,7 +82,7 @@ function pointKey(x: number, y: number): string {
 }
 
 function isPacked(typeId: string): boolean {
-  return PACKED_TYPE.test(typeId) || PACKED_ADAPTERS.has(typeId);
+  return PACKED_TYPE.test(typeId) || PACKED_ADAPTERS.has(typeId) || PACKED_ADVANCED.has(typeId);
 }
 
 function packedGate(component: YComponent, id: string, node: (pinId: string) => string): PackedGateV2 | null {
@@ -99,6 +109,44 @@ function packedGate(component: YComponent, id: string, node: (pinId: string) => 
   }
   if (component.typeId === "C-BUS8-CONCAT4") {
     return { id, kind: "concat", inputs: [node("hi"), node("lo")], output: node("y") };
+  }
+  if (component.typeId === "C-BUS8-MUX") {
+    return { id, kind: "mux", whenZero: node("a"), whenOne: node("b"), select: node("s"), output: node("y") };
+  }
+  const binary = {
+    "C-BUS8-ADD": "add",
+    "C-BUS8-SUB": "sub",
+    "C-BUS8-EQ": "equal",
+    "C-BUS8-LT": "unsigned-less-than",
+  } as const;
+  if (component.typeId in binary) {
+    return {
+      id,
+      kind: "binary",
+      op: binary[component.typeId as keyof typeof binary],
+      left: node("a"),
+      right: node("b"),
+      output: node("y"),
+    };
+  }
+  if (component.typeId === "C-BUS8-REGISTER") {
+    return { id, kind: "register", data: node("d"), clock: node("clk"), reset: node("reset"), output: node("q") };
+  }
+  if (component.typeId === "C-BUS8-COUNTER") {
+    return { id, kind: "counter", clock: node("clk"), reset: node("reset"), enable: node("enable"), output: node("q") };
+  }
+  if (component.typeId === "C-BUS8-RAM16") {
+    return {
+      id,
+      kind: "ram",
+      address: node("address"),
+      writeData: node("writeData"),
+      writeEnable: node("writeEnable"),
+      clock: node("clk"),
+      readData: node("readData"),
+      addressWidth: 4,
+      dataWidth: 8,
+    };
   }
   return null;
 }

@@ -7,6 +7,8 @@ import {
   listComponents,
   mergeDocs,
   placeComponent,
+  restoreSnapshot,
+  setComponentFields,
   snapshotCircuit,
   worldPoint3,
 } from "./circuitDoc";
@@ -33,6 +35,16 @@ describe("Yjs circuit document", () => {
     mergeDocs(a.doc, b.doc);
     expect(listComponents(a).map((c) => c.typeId).sort()).toEqual(["C-AND", "C-OR"]);
     expect(listComponents(b).map((c) => c.typeId).sort()).toEqual(["C-AND", "C-OR"]);
+  });
+
+  it("persists packed input values through edits and snapshots", () => {
+    const binding = createCircuitDoc(createCircuitId(() => 0), "Main");
+    const componentId = placeComponent(binding, "C-BUS8-INPUT", { x: 0, y: 0 }, { inputValue: "10100101" });
+    expect(listComponents(binding)[0]?.inputValue).toBe("10100101");
+    setComponentFields(binding, componentId, { inputValue: "01011010" });
+    const snapshot = snapshotCircuit(binding);
+    restoreSnapshot(binding, snapshot);
+    expect(listComponents(binding)[0]?.inputValue).toBe("01011010");
   });
 });
 

@@ -64,4 +64,64 @@ describe("packed Studio netlist", () => {
     engine.setInput(result.build.inputGateByComponent.input!, { width: 8, bits: [..."11001010"] as never });
     expect(engine.settle().values[result.build.nodeByComponentPin["output.a"]!]?.bits.join("")).toBe("11001010");
   });
+
+  it("samples an 8-bit register on a packed control edge", () => {
+    const result = buildPackedStudioNetlist(
+      [
+        component("data", "C-BUS8-INPUT", 0, 0),
+        component("clock", "C-BUS1-INPUT", 0, 60),
+        component("reset", "C-BUS1-INPUT", 0, 120),
+        component("register", "C-BUS8-REGISTER", 150, 4),
+        component("output", "C-BUS8-OUTPUT", 300, 14),
+      ],
+      [
+        wire("data-wire", [72, 16, 150, 16], 8),
+        wire("clock-wire", [72, 76, 110, 76, 110, 34, 150, 34], 1),
+        wire("reset-wire", [72, 136, 120, 136, 120, 52, 150, 52], 1),
+        wire("output-wire", [238, 34, 270, 34, 270, 30, 300, 30], 8),
+      ],
+    );
+    expect(result?.ok).toBe(true);
+    if (!result?.ok) return;
+    const engine = new PackedEngineV2(result.build.flat);
+    const data = result.build.inputGateByComponent.data!;
+    const clock = result.build.inputGateByComponent.clock!;
+    const reset = result.build.inputGateByComponent.reset!;
+    engine.setInput(data, { width: 8, bits: [..."10100101"] as never });
+    engine.setInput(clock, { width: 1, bits: ["0"] });
+    engine.setInput(reset, { width: 1, bits: ["0"] });
+    expect(engine.settle().values[result.build.nodeByComponentPin["output.a"]!]?.bits.join("")).toBe("00000000");
+    engine.setInput(clock, { width: 1, bits: ["1"] });
+    expect(engine.settle().values[result.build.nodeByComponentPin["output.a"]!]?.bits.join("")).toBe("10100101");
+  });
+
+  it("emits every advanced Studio part as a strict V2 gate", () => {
+    const result = buildPackedStudioNetlist(
+      [
+        component("mux", "C-BUS8-MUX", 0, 0),
+        component("add", "C-BUS8-ADD", 200, 0),
+        component("sub", "C-BUS8-SUB", 400, 0),
+        component("equal", "C-BUS8-EQ", 600, 0),
+        component("less", "C-BUS8-LT", 800, 0),
+        component("register", "C-BUS8-REGISTER", 1_000, 0),
+        component("counter", "C-BUS8-COUNTER", 1_200, 0),
+        component("ram", "C-BUS8-RAM16", 1_400, 0),
+      ],
+      [],
+    );
+    expect(result?.ok).toBe(true);
+    if (!result?.ok) return;
+    expect(result.build.flat.gates.map((gate) =>
+      gate.kind === "binary" ? `${gate.kind}:${gate.op}` : gate.kind,
+    )).toEqual([
+      "mux",
+      "binary:add",
+      "binary:sub",
+      "binary:equal",
+      "binary:unsigned-less-than",
+      "register",
+      "counter",
+      "ram",
+    ]);
+  });
 });

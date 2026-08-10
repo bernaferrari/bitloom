@@ -11,6 +11,7 @@ export type SelectionClipboard = {
     label?: string;
     variant?: string;
     rotation?: 0 | 90 | 180 | 270;
+    inputValue?: string;
   }[];
   wires: { points: { dx: number; dy: number }[] }[];
   originX: number;
@@ -24,6 +25,7 @@ export type ClipboardComponent = Readonly<{
   label?: string;
   variant?: string;
   rotation?: number;
+  inputValue?: string;
 }>;
 
 export function pasteBaseForLocation(
@@ -76,6 +78,7 @@ export function createSelectionClipboard(
         ? { variant: component.variant }
         : {}),
       ...(component.rotation ? { rotation: component.rotation as 0 | 90 | 180 | 270 } : {}),
+      ...(component.inputValue ? { inputValue: component.inputValue } : {}),
     })),
     wires: clippedWires,
     originX,
@@ -100,6 +103,7 @@ export function pasteSelectionCommands(
         ...(item.label ? { label: item.label } : {}),
         ...(item.variant ? { variant: item.variant } : {}),
         ...(item.rotation ? { rotation: item.rotation } : {}),
+        ...(item.inputValue ? { inputValue: item.inputValue } : {}),
       },
     };
   });

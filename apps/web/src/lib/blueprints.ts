@@ -20,6 +20,7 @@ export type Blueprint = {
     refCircuitId?: string;
     zIndex?: number;
     code?: string;
+    inputValue?: string;
     layerId?: string;
   }[];
   wires: {
@@ -139,6 +140,7 @@ export function createBlueprintFromSelection(
       if (c.refCircuitId !== undefined) item.refCircuitId = c.refCircuitId;
       if (c.zIndex !== undefined) item.zIndex = c.zIndex;
       if (c.code !== undefined) item.code = c.code;
+      if (c.inputValue !== undefined) item.inputValue = c.inputValue;
       if (c.layerId !== undefined) item.layerId = c.layerId;
       return item;
     }),

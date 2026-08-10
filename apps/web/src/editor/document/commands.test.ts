@@ -221,4 +221,39 @@ describe("editor command dispatcher", () => {
     expect(listComponents(binding)).toHaveLength(0);
     undo.destroy();
   });
+
+  it("undoes a packed source value update independently", () => {
+    const binding = createCircuitDoc("packed-value-undo-test" as CircuitId, "Packed value undo");
+    const componentId = placeComponent(binding, "C-BUS8-INPUT", { x: 0, y: 0 }, {
+      inputValue: "10100101",
+    });
+    const undo = createUndoStack(binding);
+    const target: EditorCommandPorts = {
+      placeComponent: (typeId, position, options) => placeComponent(binding, typeId, position, options),
+      moveComponent: (id, position, origin) => moveComponent(binding, id, position, origin),
+      deleteComponent: (id, origin) => deleteComponent(binding, id, origin),
+      updateComponent: (id, fields, origin) => setComponentFields(binding, id, fields, origin),
+      addWire: (points, options) => addWire(binding, points, options),
+      updateWire: (id, fields, origin) => setWireFields(binding, id, {
+        ...fields,
+        ...(fields.points ? { points: fields.points.flatMap((point) => [point.x, point.y]) } : {}),
+      }, origin),
+      deleteWire: (id, origin) => deleteWire(binding, id, origin),
+      transact: (origin, run) => binding.doc.transact(run, origin),
+    };
+    const history = { stopCapturing: () => undo.undoManager.stopCapturing() };
+
+    dispatchUndoableEditorCommand({
+      type: "component.update",
+      id: componentId,
+      fields: { inputValue: "10100110" },
+    }, target, history);
+    expect(listComponents(binding)[0]?.inputValue).toBe("10100110");
+
+    undo.undo();
+    expect(listComponents(binding)[0]?.inputValue).toBe("10100101");
+    undo.redo();
+    expect(listComponents(binding)[0]?.inputValue).toBe("10100110");
+    undo.destroy();
+  });
 });

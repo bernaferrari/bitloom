@@ -224,6 +224,7 @@ import {
   type SimulationSession,
 } from "./simulation/SimulationSession";
 import { buildPackedStudioNetlist, type PackedStudioIssueCode } from "./simulation/packedStudioNetlist";
+import { parsePackedInputValue } from "./simulation/packedInputValue";
 import { Button } from "@signal-foundry/ui";
 import {
   modelBlueprintAnswer,
@@ -381,6 +382,12 @@ function toYComponents(
     if (c.variant !== undefined) row.variant = c.variant;
     return row;
   });
+}
+
+function packedInputValueFor(component: Pick<YComponent, "typeId" | "inputValue">): PackedLogicValue {
+  const width = Number(/^C-BUS(1|4|8)-/.exec(component.typeId)?.[1] ?? 1);
+  const parsed = parsePackedInputValue(component.inputValue ?? "0", width);
+  return parsed.ok ? parsed.value : createPackedLogicValue(Array(width).fill("0"));
 }
 
 function toYWires(list: { id: string; points: number[] }[]): YWire[] {
@@ -873,7 +880,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [signalNames, setSignalNames] = createSignal<Record<string, string>>({});
   const [simRunning, setSimRunning] = createSignal(false);
   const [inputDrives, setInputDrives] = createSignal<Record<string, Logic>>({});
-  const [packedInputDrives, setPackedInputDrives] = createSignal<Record<string, PackedLogicValue>>({});
   const [clockPhase, setClockPhase] = createSignal<Logic>("0");
   const [clockOn, setClockOn] = createSignal(false);
   const [simNote, setSimNote] = createSignal(t("status.simIdle", configuredLocale()));
@@ -2097,7 +2103,7 @@ function playFailPulse() {
   function circuitSignature(): string {
     if (!binding) return "";
     const comps = listComponents(binding)
-      .map((c) => `${c.id}:${c.typeId}:${c.x},${c.y}:${c.label}`)
+      .map((c) => `${c.id}:${c.typeId}:${c.x},${c.y}:${c.label}:${c.inputValue ?? ""}`)
       .sort()
       .join("|");
     const wires = listWires(binding)
@@ -2128,11 +2134,12 @@ function playFailPulse() {
   const flatPalette = createMemo(() => filteredPalette());
 
   const paletteGroups = createMemo(() => {
-    const order = ["io", "debug", "gates", "hdl", "sequential", "wiring", "memory", "plexers", "other"] as const;
+    const order = ["io", "debug", "gates", "arith", "hdl", "sequential", "wiring", "memory", "plexers", "other"] as const;
     const labels: Record<string, string> = {
       io: t("palette.io", localeId()),
       debug: t("palette.debug", localeId()),
       gates: t("palette.gates", localeId()),
+      arith: t("palette.arith", localeId()),
       hdl: t("palette.hdl", localeId()),
       sequential: t("palette.sequential", localeId()),
       wiring: t("palette.wiring", localeId()),
@@ -2165,6 +2172,8 @@ function playFailPulse() {
       io: [
         "C-INPUT",
         "C-OUTPUT",
+        "C-BUS1-INPUT",
+        "C-BUS1-OUTPUT",
         "C-BUS4-INPUT",
         "C-BUS4-OUTPUT",
         "C-BUS8-INPUT",
@@ -2200,11 +2209,11 @@ function playFailPulse() {
         "C-BUS8-NOT",
         "C-BUS8-AND",
       ],
-      sequential: ["C-REGISTER", "C-DFF", "C-TFF", "C-JKFF", "C-LATCH", "C-SR", "C-CLOCK"],
+      sequential: ["C-REGISTER", "C-BUS8-REGISTER", "C-BUS8-COUNTER", "C-DFF", "C-TFF", "C-JKFF", "C-LATCH", "C-SR", "C-CLOCK"],
       wiring: ["C-VIA", "C-INPUT", "C-OUTPUT", "C-BUS8-SPLIT4", "C-BUS8-CONCAT4", "C-PROBE", "C-LABEL", "C-TRI", "C-PULL"],
-      memory: ["C-ROM4", "C-RAM8"],
-      plexers: ["C-MUX2", "C-DEMUX12", "C-DECODER24"],
-      arith: ["C-HALFADD", "C-ADDER"],
+      memory: ["C-ROM4", "C-RAM8", "C-BUS8-RAM16"],
+      plexers: ["C-MUX2", "C-BUS8-MUX", "C-DEMUX12", "C-DECODER24"],
+      arith: ["C-HALFADD", "C-ADDER", "C-BUS8-ADD", "C-BUS8-SUB", "C-BUS8-EQ", "C-BUS8-LT"],
     };
     const browsing = !q;
     for (const id of order) {
@@ -2324,9 +2333,8 @@ function playFailPulse() {
       const pin = geometry.pins.find((candidate) => candidate.direction === "out")
         ?? geometry.pins.find((candidate) => candidate.direction === "in");
       const node = pin ? nodes[`${component.id}.${pin.id}`] : undefined;
-      const value = /^C-BUS(4|8)-INPUT$/.test(component.typeId)
-        ? packedInputDrives()[component.id]?.bits.join("")
-          ?? "0".repeat(Number(/^C-BUS(4|8)-/.exec(component.typeId)?.[1] ?? 1))
+      const value = /^C-BUS(1|4|8)-INPUT$/.test(component.typeId)
+        ? packedInputValueFor(component).bits.join("")
         : component.typeId === "C-INPUT"
         ? inputDrives()[component.id] ?? "0"
         : node && packedValues[node]
@@ -2342,7 +2350,9 @@ function playFailPulse() {
       return;
     }
     const topCenter = worldToScreen(renderer.getCamera(), { x: bounds.x + bounds.w / 2, y: bounds.y });
-    setCtxPos({ left: `${topCenter.x}px`, top: `${Math.max(10, topCenter.y - 52)}px` });
+    const canvasWidth = canvasEl?.clientWidth || 800;
+    const safeX = Math.max(132, Math.min(canvasWidth - 132, topCenter.x));
+    setCtxPos({ left: `${safeX}px`, top: `${Math.max(54, topCenter.y)}px` });
   }
 
   function geometryForComponent(component: YComponent) {
@@ -2720,8 +2730,7 @@ function playFailPulse() {
         const outNode = probePin ? pinMap[`${c.id}.${probePin.id}`] : undefined;
         let value = outNode ? values[outNode] : undefined;
         if (c.typeId.endsWith("-INPUT") && c.typeId.startsWith("C-BUS") && value == null) {
-          const width = Number(/^C-BUS(4|8)-/.exec(c.typeId)?.[1] ?? 1);
-          value = (packedInputDrives()[c.id as string] ?? createPackedLogicValue(Array(width).fill("0"))).bits.join("");
+          value = packedInputValueFor(c).bits.join("");
         } else if ((c.typeId === "C-INPUT" || c.typeId === "C-CLOCK") && (value == null || value === "X")) {
           value = (inputDrives()[c.id as string] as Logic | undefined) ?? "0";
         }
@@ -3451,13 +3460,10 @@ function runSim() {
       for (const component of compsNow) {
         const gate = packed.build.inputGateByComponent[String(component.id)];
         if (!gate) continue;
-        const width = Number(/^C-BUS(4|8)-/.exec(component.typeId)?.[1] ?? 1);
-        inputs[gate] = packedInputDrives()[String(component.id)]
-          ?? createPackedLogicValue(Array(width).fill("0"));
+        inputs[gate] = packedInputValueFor(component);
       }
       const session = packedSimulationSessions.session({
         netlist: packed.build.netlist,
-        revision: documentRevision(),
         timed: timedSim(),
         defaultDelayPs: 100,
       });
@@ -3678,11 +3684,10 @@ function toggleClock() {
 
   function toggleInputDrive(compId: string) {
     const packedComponent = components().find(
-      (component) => component.id === compId && /^C-BUS(4|8)-INPUT$/.test(component.typeId),
+      (component) => component.id === compId && /^C-BUS(1|4|8)-INPUT$/.test(component.typeId),
     );
     if (packedComponent) {
-      const width = Number(/^C-BUS(4|8)-/.exec(packedComponent.typeId)?.[1] ?? 1);
-      const current = packedInputDrives()[compId] ?? createPackedLogicValue(Array(width).fill("0"));
+      const current = packedInputValueFor(packedComponent);
       const nextBits = [...current.bits];
       for (let index = nextBits.length - 1; index >= 0; index--) {
         if (nextBits[index] === "0") {
@@ -3692,7 +3697,14 @@ function toggleClock() {
         nextBits[index] = "0";
       }
       const next = createPackedLogicValue(nextBits);
-      setPackedInputDrives({ ...packedInputDrives(), [compId]: next });
+      if (binding) {
+        dispatchDocumentCommand({
+          type: "component.update",
+          id: packedComponent.id,
+          fields: { inputValue: next.bits.join("") },
+        });
+        refresh();
+      }
       setStatus(t("status.packedInput", localeId())
         .replace("{name}", componentDisplayName(packedComponent))
         .replace("{value}", next.bits.join("")));
@@ -4167,7 +4179,7 @@ function toggleClock() {
     const onToggleSelectedInput = () => {
       const component = selectedOne();
       if (!component || (!["C-INPUT", "C-BUTTON", "C-SWITCH"].includes(component.typeId)
-        && !/^C-BUS(4|8)-INPUT$/.test(component.typeId))) {
+        && !/^C-BUS(1|4|8)-INPUT$/.test(component.typeId))) {
         setStatus(t("status.selectPartFirst", localeId()));
         return;
       }
@@ -5307,7 +5319,7 @@ function replaceSelectionType() {
           toggleInputDrive(hit);
           return;
         }
-      } else if (comp && /^C-BUS(4|8)-INPUT$/.test(comp.typeId) && e.detail >= 2) {
+      } else if (comp && /^C-BUS(1|4|8)-INPUT$/.test(comp.typeId) && e.detail >= 2) {
         toggleInputDrive(hit);
         return;
       } else if (comp && e.detail >= 2) {
@@ -8314,6 +8326,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       if (c.refCircuitId !== undefined) opts.refCircuitId = c.refCircuitId;
       if (c.zIndex !== undefined) opts.zIndex = c.zIndex;
       if (c.code !== undefined) opts.code = c.code;
+      if (c.inputValue !== undefined) opts.inputValue = c.inputValue;
       if (c.layerId !== undefined) opts.layerId = c.layerId;
       const id = placeComponent(
         binding,
@@ -8523,6 +8536,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       data-scaffold={missionAssist().id}
       aria-label={t("chrome.circuitStudio", localeId())}
       role="application"
+      tabIndex={0}
       data-panning={drag()?.kind === "pan" ? "true" : "false"}
       data-stamp-mode={armedFoundryMod() ? "1" : "0"}
       data-wire-mode={tool() === "wire" ? "1" : "0"}
@@ -9807,7 +9821,7 @@ onOpenSupport={openSettingsSupport}
             position={ctxPos()}
             selectedCount={selectedIds().length}
             inputSelected={["C-INPUT", "C-BUTTON", "C-SWITCH"].includes(selectedOne()?.typeId ?? "")
-              || /^C-BUS(4|8)-INPUT$/.test(selectedOne()?.typeId ?? "")}
+              || /^C-BUS(1|4|8)-INPUT$/.test(selectedOne()?.typeId ?? "")}
             onDuplicate={() => duplicateSelection()}
             onFlipInput={() => selectedOne() && toggleInputDrive(selectedOne()!.id)}
             onDelete={deleteSelection}
@@ -10626,6 +10640,11 @@ onOpenSupport={openSettingsSupport}
             probes={probeRows()}
             implementationLevel={implLevel()}
             inputDrives={inputDrives()}
+            packedInputDrives={Object.fromEntries(
+              components()
+                .filter((component) => /^C-BUS(1|4|8)-INPUT$/.test(component.typeId))
+                .map((component) => [String(component.id), packedInputValueFor(component)]),
+            )}
             onOpenSupport={() => {
               setSettingsSupportOpen(true);
               setSettingsOpen(true);
@@ -10693,6 +10712,17 @@ onOpenSupport={openSettingsSupport}
               setStatus(locked ? t("status.locked", localeId()) : t("status.unlocked", localeId()));
             }}
             onToggleInput={toggleInputDrive}
+            onPackedInputChange={(id, value) => {
+              if (!binding) return;
+              dispatchDocumentCommand({
+                type: "component.update",
+                id,
+                fields: { inputValue: value.bits.join("") },
+              });
+              refresh();
+              if (!simRunning()) setSimRunning(true);
+              queueMicrotask(() => runSim());
+            }}
             onCodeChange={(id, code) => {
               if (!binding) return;
               const component = components().find((entry) => entry.id === id);

@@ -156,7 +156,6 @@ export class SimulationSessionManager {
 
 export type PackedSimulationSessionConfig = Readonly<{
   netlist: HierarchicalPackedNetlistV2;
-  revision: number;
   timed: boolean;
   defaultDelayPs?: number;
 }>;
@@ -172,7 +171,7 @@ export class PackedSimulationSession {
 
   constructor(private readonly config: PackedSimulationSessionConfig) {
     const delay = config.defaultDelayPs ?? 100;
-    this.key = `${config.revision}:${config.timed ? 1 : 0}:${JSON.stringify(config.netlist)}`;
+    this.key = `${config.timed ? 1 : 0}:${delay}:${JSON.stringify(config.netlist)}`;
     if (config.timed) {
       const wasm = createPackedTimedWasmEngine(config.netlist, delay);
       this.timed = wasm ?? new PackedTimedEngineV2(elaboratePackedNetlistV2(config.netlist), delay);
@@ -220,7 +219,7 @@ export class PackedSimulationSessionManager {
   private current: PackedSimulationSession | null = null;
 
   session(config: PackedSimulationSessionConfig): PackedSimulationSession {
-    const key = `${config.revision}:${config.timed ? 1 : 0}:${JSON.stringify(config.netlist)}`;
+    const key = `${config.timed ? 1 : 0}:${config.defaultDelayPs ?? 100}:${JSON.stringify(config.netlist)}`;
     if (this.current?.key !== key) {
       this.current?.dispose();
       this.current = new PackedSimulationSession(config);

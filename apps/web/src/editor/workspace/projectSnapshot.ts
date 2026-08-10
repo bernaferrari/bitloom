@@ -27,6 +27,7 @@ export function toProjectCircuit(snapshot: LiveCircuitSnapshot): CircuitDocument
         ...(component.groupId ? { groupId: component.groupId } : {}),
         ...(component.refCircuitId ? { refCircuitId: component.refCircuitId } : {}),
         ...(component.code != null ? { code: component.code } : {}),
+        ...(component.inputValue != null ? { inputValue: component.inputValue } : {}),
       },
     })),
     wires: snapshot.wires.map((wire) => ({
@@ -62,6 +63,7 @@ export function fromProjectCircuit(circuit: CircuitDocument): LiveCircuitSnapsho
       ...(component.properties.groupId ? { groupId: String(component.properties.groupId) } : {}),
       ...(component.properties.refCircuitId ? { refCircuitId: String(component.properties.refCircuitId) } : {}),
       ...(component.properties.code != null ? { code: String(component.properties.code) } : {}),
+      ...(component.properties.inputValue != null ? { inputValue: String(component.properties.inputValue) } : {}),
     })),
     wires: circuit.wires.map((wire) => ({
       id: wire.id as WireId,

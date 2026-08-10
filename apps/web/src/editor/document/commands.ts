@@ -10,6 +10,7 @@ export type PlaceComponentOptions = Readonly<{
   groupId?: string;
   refCircuitId?: string;
   code?: string;
+  inputValue?: string;
   layerId?: string;
   origin?: string;
 }>;
@@ -40,6 +41,7 @@ export type ComponentFields = Readonly<{
   refCircuitId?: string;
   zIndex?: number;
   code?: string;
+  inputValue?: string;
 }>;
 
 export type PlaceComponentCommand = Readonly<{
