@@ -1,0 +1,106 @@
+import { expect, test } from "@playwright/test";
+import { openBlankProject, primaryShortcut } from "./helpers";
+
+const LARGE_COMPONENT_COUNT = 10_000;
+const HYDRATION_BUDGET_MS = 10_000;
+const MUTATION_P95_BUDGET_MS = 50;
+
+function percentile(samples: number[], fraction: number): number {
+  const sorted = [...samples].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * fraction))]!;
+}
+
+test("keeps 10k-component hydration, mutation, undo, and tree navigation responsive", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-1440x900", "scale timing is recorded on one stable viewport");
+  test.setTimeout(120_000);
+  const { studio } = await openBlankProject(page, { reducedMotion: true });
+
+  await page.evaluate((componentCount) => {
+    const alphabet = "0123456789abcdefghjkmnpqrstvwxyz";
+    const makeId = (input: number) => {
+      let value = input;
+      let encoded = "";
+      for (let index = 0; index < 26; index += 1) {
+        encoded = alphabet[value % alphabet.length] + encoded;
+        value = Math.floor(value / alphabet.length);
+      }
+      return `cs_${encoded}`;
+    };
+    const projects = JSON.parse(localStorage.getItem("circuit-studio.m0.projects") ?? "{}") as Record<string, {
+      activeCircuitId: string;
+      circuitDocuments: Record<string, { components: unknown[] }>;
+    }>;
+    const project = Object.values(projects)[0]!;
+    const circuit = project.circuitDocuments[project.activeCircuitId]!;
+    circuit.components = Array.from({ length: componentCount }, (_, index) => ({
+      id: makeId(index + 1),
+      typeId: "C-BUF",
+      position: { x: (index % 100) * 120, y: Math.floor(index / 100) * 80 },
+      rotation: 0,
+      properties: { label: `Buffer ${index + 1}` },
+    }));
+    localStorage.setItem("circuit-studio.m0.projects", JSON.stringify(projects));
+  }, LARGE_COMPONENT_COUNT);
+
+  const hydrationStart = Date.now();
+  await page.reload();
+  await expect(studio).toHaveAttribute("data-hydration-state", "ready", { timeout: HYDRATION_BUDGET_MS });
+  await expect(studio).toHaveAttribute("data-component-count", String(LARGE_COMPONENT_COUNT));
+  const hydrationMs = Date.now() - hydrationStart;
+
+  const mutationMs = await page.evaluate(async () => {
+    const samples: number[] = [];
+    for (let index = 0; index < 20; index += 1) {
+      const start = performance.now();
+      window.dispatchEvent(new CustomEvent("circuit-studio:place-component", {
+        detail: { typeId: "C-INPUT", position: { x: 12_500 + index * 80, y: 8_500 } },
+      }));
+      samples.push(performance.now() - start);
+      await Promise.resolve();
+    }
+    return samples;
+  });
+  await expect(studio).toHaveAttribute("data-component-count", String(LARGE_COMPONENT_COUNT + 20));
+  const mutationP95Ms = percentile(mutationMs, 0.95);
+
+  const undoButton = page.locator("[data-undo]:visible");
+  await expect(undoButton).toBeEnabled();
+  const undoMs = await undoButton.evaluate((element) => {
+    const start = performance.now();
+    (element as HTMLButtonElement).click();
+    return performance.now() - start;
+  });
+  await expect(studio).toHaveAttribute("data-component-count", String(LARGE_COMPONENT_COUNT + 19));
+
+  await primaryShortcut(page, "k");
+  const palette = page.getByRole("dialog", { name: "Command palette" });
+  await palette.getByRole("searchbox", { name: "Search commands" }).fill("open object tree");
+  await palette.getByRole("searchbox", { name: "Search commands" }).press("Enter");
+  const tree = page.locator("[data-object-tree]");
+  await expect(tree).toBeVisible();
+  const treeRows = tree.locator("[data-object-row]");
+  expect(await treeRows.count()).toBeLessThanOrEqual(20);
+  const treeNavigationStart = Date.now();
+  const firstComponent = tree.locator("[data-object-component]").first();
+  await expect(firstComponent).toBeFocused();
+  await firstComponent.press("Enter");
+  await expect(studio).toHaveAttribute("data-selection-count", "1");
+  await tree.locator("[data-object-root]").focus();
+  await page.keyboard.press("End");
+  await expect(tree.locator("[data-object-net]").last()).toBeFocused();
+  const treeNavigationMs = Date.now() - treeNavigationStart;
+
+  const refreshProfile = await page.evaluate(() => (window as unknown as {
+    __csRefreshProfile?: { readMs: number; stateMs: number; sceneMs: number; totalMs: number };
+  }).__csRefreshProfile ?? null);
+  const measurements = { hydrationMs, mutationP95Ms, undoMs, treeNavigationMs, refreshProfile };
+  console.log("large-circuit-performance", measurements);
+  await testInfo.attach("large-circuit-performance.json", {
+    body: JSON.stringify(measurements, null, 2),
+    contentType: "application/json",
+  });
+  expect(hydrationMs).toBeLessThanOrEqual(HYDRATION_BUDGET_MS);
+  expect(mutationP95Ms).toBeLessThanOrEqual(MUTATION_P95_BUDGET_MS);
+  expect(undoMs).toBeLessThanOrEqual(MUTATION_P95_BUDGET_MS);
+  expect(treeNavigationMs).toBeLessThanOrEqual(1_000);
+});

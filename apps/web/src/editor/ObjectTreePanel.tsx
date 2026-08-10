@@ -99,6 +99,7 @@ export function ObjectTreePanel(props: ObjectTreePanelProps) {
     }
     setActiveRow(row.key);
     rowForKey(row.key)?.focus({ preventScroll: true });
+    queueMicrotask(() => rowForKey(row.key)?.focus({ preventScroll: true }));
   };
 
   createEffect(() => {
@@ -193,7 +194,10 @@ export function ObjectTreePanel(props: ObjectTreePanelProps) {
         ref={viewport}
         class="cs-object-tree__viewport"
         style={{ height: `${TREE_VIEWPORT_HEIGHT}px` }}
-        onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
+        onScroll={(event) => {
+          setScrollTop(event.currentTarget.scrollTop);
+          if (treeOwnsFocus) queueMicrotask(() => rowForKey(activeRow())?.focus({ preventScroll: true }));
+        }}
       >
         <div class="cs-object-tree__virtual" style={{ height: `${rows().length * TREE_ROW_HEIGHT}px` }}>
           <For each={visibleRows()}>{({ row, index }) => {

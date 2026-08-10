@@ -107,10 +107,18 @@ The renderer now uses a conservative 256-world-unit grid index with stable draw 
 screen-space overscan. `pnpm benchmark:renderer` measures 500 warm queries at 1k, 5k, and 10k objects,
 fails above 2k returned candidates or a 5ms p95, and records runtime/platform metadata. On the M2 Max
 baseline it returned 196 candidates from the 10k scene at 0.018ms p95. Actual Canvas paint,
-editor-interaction and heap budgets remain explicitly **unmeasured**. The object tree now virtualizes
+remaining editor-interaction and heap budgets are explicitly **unmeasured**. The object tree now virtualizes
 its logical rows into an 18-row overscanned DOM window; a rendered 10k-component contract proves the
 DOM stays below 20 rows while `Home`, `End`, arrows, expansion, and roving focus address the full model.
 The existing 1,000-component advisory is a product policy threshold, not evidence of a measured limit.
+
+The production-browser 10k document gate is `apps/web/e2e/large-circuit-performance.spec.ts`. On the
+same M2 Max baseline it records 5.49s fallback-to-Yjs hydration, 12.6ms placement p95 across 20 commands,
+11.6ms undo dispatch, and 477ms pointer-free selection plus `End` navigation across the virtualized
+30k-row component/pin/net model. Document updates are frame-coalesced and non-document refreshes reuse
+the normalized model; the previously measured placement p95 was 642ms. The test fails above 10s
+hydration, 50ms placement/undo dispatch, 1s tree navigation, or 20 live tree DOM rows. Wire mutation,
+ERC navigation, actual Canvas frame p95/jank, post-refresh visual latency, and heap are still open gates.
 
 ## Delivery order
 

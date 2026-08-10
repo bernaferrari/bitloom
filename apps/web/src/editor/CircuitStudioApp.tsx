@@ -197,6 +197,7 @@ import { type Guide,
   sceneToSvg,
   screenToWorld,
   snapToGrid,
+  viewportWorldBounds,
   worldToScreen,
   zoomAt} from "@signal-foundry/renderer";
 import {
@@ -732,6 +733,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
   let placeGestureReadyTimer: ReturnType<typeof setTimeout> | undefined;
   let documentRevisionValue = 0;
   let gestureCaptureTimeout: number | null = null;
+  let documentRefreshRaf = 0;
+  let lastRefreshedDocumentRevision = -1;
   const [placeGestureReady, setPlaceGestureReady] = createSignal(true);
   const [documentRevision, setDocumentRevision] = createSignal(0);
   const [persistedRevision, setPersistedRevision] = createSignal(0);
@@ -749,10 +752,19 @@ export function CircuitStudio(props: CircuitStudioProps) {
     reason: null,
   });
 
+  const scheduleDocumentRefresh = () => {
+    if (documentRefreshRaf) return;
+    documentRefreshRaf = requestAnimationFrame(() => {
+      documentRefreshRaf = 0;
+      refresh();
+    });
+  };
+
   const onDocumentUpdate = () => {
     documentRevisionValue += 1;
     setDocumentRevision(documentRevisionValue);
-    refresh();
+    if (binding) setComponentCount(binding.components.size);
+    scheduleDocumentRefresh();
   };
 
   function replaceActiveCollaborationDocument(nextDocument: import("yjs").Doc) {
@@ -763,6 +775,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
     undo?.destroy();
     binding.doc = nextDocument;
     rebindCircuitDoc(binding);
+    lastRefreshedDocumentRevision = -1;
+    setComponentCount(binding.components.size);
     binding.doc.on("update", onDocumentUpdate);
     undo = createUndoStack(binding, "local");
     const componentIds = new Set(listComponents(binding).map((component) => String(component.id)));
@@ -860,7 +874,9 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [selectedWireIds, setSelectedWireIds] = createSignal<string[]>([]);
   const [hoverId, setHoverId] = createSignal<string | null>(null);
   const [components, setComponents] = createSignal<YComponent[]>([]);
+  const [componentCount, setComponentCount] = createSignal(0);
   const [wires, setWires] = createSignal<YWire[]>([]);
+  const readWires = wires;
   const [wireCount, setWireCount] = createSignal(0);
   const [cursorWorld, setCursorWorld] = createSignal<Point>({ x: 0, y: 0 });
   const [lastPointerWorld, setLastPointerWorld] = createSignal<Point | null>(null);
@@ -943,6 +959,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [guides, setGuides] = createSignal<Guide[]>([]);
   const [ctxPos, setCtxPos] = createSignal<{ left: string; top: string } | null>(null);
   const [groups, setGroups] = createSignal<YGroup[]>([]);
+  const readGroups = groups;
   const [threads, setThreads] = createSignal<YThread[]>([]);
   const [activeThreadId, setActiveThreadId] = createSignal<string | null>(null);
   const [commentDraft, setCommentDraft] = createSignal("");
@@ -2651,16 +2668,25 @@ function playFailPulse() {
   function refresh() {
     if (!binding || !renderer) return;
     try {
-    syncLayersFromDoc();
-    const comps = listComponents(binding);
-    const wires = listWires(binding);
-    const gs = listGroups(binding);
-    setComponents(comps);
-    setWires(wires);
-    setWireCount(wires.length);
-    setGroups(gs);
-    scheduleAutoCheckpoint();
-    setThreads(listThreads(binding));
+    const refreshStarted = performance.now();
+    const documentChanged = lastRefreshedDocumentRevision !== documentRevisionValue;
+    if (documentChanged) syncLayersFromDoc();
+    const cachedWires = readWires();
+    const cachedGroups = readGroups();
+    const comps = documentChanged ? listComponents(binding) : components();
+    const wires = documentChanged ? listWires(binding) : cachedWires;
+    const gs = documentChanged ? listGroups(binding) : cachedGroups;
+    const documentReadFinished = performance.now();
+    if (documentChanged) {
+      lastRefreshedDocumentRevision = documentRevisionValue;
+      setComponents(comps);
+      setComponentCount(comps.length);
+      setWires(wires);
+      setWireCount(wires.length);
+      setGroups(gs);
+      scheduleAutoCheckpoint();
+      setThreads(listThreads(binding));
+    }
     if (awareness) {
       setPeers(listRemoteCursors(awareness).map((p) => ({ ...p, tool: null, selection: [] })));
       setPeerList(listPeers(awareness).map((p, i) => ({
@@ -2681,6 +2707,34 @@ function playFailPulse() {
     const pinMap = nodeByCompPin();
     const selected = new Set(selectedIds());
     const d = drag();
+    const renderBounds = comps.length >= 1_000 && canvasEl
+      ? viewportWorldBounds(renderer.getCamera(), canvasEl.clientWidth || 1_440, canvasEl.clientHeight || 900, 160)
+      : null;
+    const intersectsRenderBounds = (x: number, y: number, width: number, height: number) => !renderBounds
+      || (x <= renderBounds.x + renderBounds.width
+        && x + width >= renderBounds.x
+        && y <= renderBounds.y + renderBounds.height
+        && y + height >= renderBounds.y);
+    const sceneComponents = renderBounds ? comps.filter((component) => {
+      const size = componentSize(component);
+      return intersectsRenderBounds(component.x, component.y, size.w, size.h);
+    }) : comps;
+    const sceneWires = renderBounds ? wires.filter((wire) => {
+      if (wire.points.length < 2) return false;
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      for (let index = 0; index + 1 < wire.points.length; index += 2) {
+        minX = Math.min(minX, wire.points[index]!);
+        minY = Math.min(minY, wire.points[index + 1]!);
+        maxX = Math.max(maxX, wire.points[index]!);
+        maxY = Math.max(maxY, wire.points[index + 1]!);
+      }
+      return intersectsRenderBounds(minX, minY, maxX - minX, maxY - minY);
+    }) : wires;
+    const sceneGroups = renderBounds ? gs.filter((group) =>
+      intersectsRenderBounds(group.x, group.y, group.w, group.h)) : gs;
 
     const failHighlightIds = (() => {
         const ck = missionCheck();
@@ -2695,6 +2749,7 @@ function playFailPulse() {
         }
         return ids.length ? ids : undefined;
       })();
+    const sceneBuildStarted = performance.now();
     const scene: Scene = {
       gridSize: showGrid() ? GRID : 0,
       animateFlow: flowAnim() && simRunning() && (vizLens() === "logic_propagation" || vizLens() === "teaching_electrons" || vizLens() === "power" || (vizLens() as string) === "electron_flow"),
@@ -2704,7 +2759,7 @@ function playFailPulse() {
       highlightPorts: tool() === "wire",
       ...(failHighlightIds ? { failHighlightIds } : {}),
       components: [
-        ...comps.filter((c) => {
+        ...sceneComponents.filter((c) => {
           if (c.typeId === "C-VIA") return true;
           const lid = c.layerId ?? "L0";
           const layer = circuitLayers().find((l) => l.id === lid);
@@ -2850,7 +2905,7 @@ function playFailPulse() {
             pins: []};
         }),
       ],
-      groups: gs.map((g) => ({
+      groups: sceneGroups.map((g) => ({
         id: g.id,
         name: g.name,
         x: g.x,
@@ -2858,7 +2913,7 @@ function playFailPulse() {
         w: g.w,
         h: g.h,
         selected: selectedGroupId() === g.id})),
-      wires: wires.filter((w) => {
+      wires: sceneWires.filter((w) => {
         const lid = (w as { layerId?: string }).layerId ?? "L0";
         const layer = circuitLayers().find((l) => l.id === lid);
         if (layer && layer.visible === false) return ghostOtherLayers();
@@ -2969,9 +3024,20 @@ function playFailPulse() {
     if (renderer) setZoomLabel(formatZoom(renderer.getCamera().zoom));
 
     renderer.setScene(scene);
+    const refreshFinished = performance.now();
     refreshUndoFlags();
     try {
-      (window as unknown as { __csSceneN?: number }).__csSceneN = scene.components.length;
+      const diagnostics = window as unknown as {
+        __csSceneN?: number;
+        __csRefreshProfile?: { readMs: number; stateMs: number; sceneMs: number; totalMs: number };
+      };
+      diagnostics.__csSceneN = scene.components.length;
+      diagnostics.__csRefreshProfile = {
+        readMs: documentReadFinished - refreshStarted,
+        stateMs: sceneBuildStarted - documentReadFinished,
+        sceneMs: refreshFinished - sceneBuildStarted,
+        totalMs: refreshFinished - refreshStarted,
+      };
     } catch {
       /* */
     }
@@ -3867,7 +3933,6 @@ function toggleClock() {
       if (!request?.typeId || !Number.isFinite(request.position?.x) || !Number.isFinite(request.position?.y)) return;
       dispatchDocumentCommand({ type: "component.place", typeId: request.typeId, position: request.position });
       setSeededEmpty(true);
-      refresh();
     };
     const onInsertComponent = (event: Event) => {
       if (!renderer || !canvasEl || !binding) return;
@@ -4348,6 +4413,7 @@ function toggleClock() {
       window.removeEventListener("cs:open-support", onOpenSupport);
       ro.disconnect();
       binding?.doc.off("update", onDocumentUpdate);
+      if (documentRefreshRaf) cancelAnimationFrame(documentRefreshRaf);
       if (placeGestureReadyTimer) clearTimeout(placeGestureReadyTimer);
       renderer?.stop();
       unbindPersist?.();
@@ -5564,7 +5630,7 @@ function replaceSelectionType() {
         setLeftPanel("assets"); queueMicrotask(() => { const input = document.querySelector<HTMLInputElement>("[data-palette-search]"); input?.focus(); input?.select(); }); return;
       case "simulation.freeze": freezeSim(); return;
       case "pan.space": setSpaceDown(true); return;
-      case "history": intent.redo ? undo?.redo() : undo?.undo(); refresh(); return;
+      case "history": intent.redo ? undo?.redo() : undo?.undo(); return;
       case "zorder":
         if (binding) {
           if (intent.action === "front") bringToFront(binding, selectedIds());
@@ -7067,6 +7133,7 @@ function focusPredictCoach() {
     const activeBinding = binding;
     const result = await loadDocFromIdbResult(`circuit:${props.circuitId}`, activeBinding.doc);
     rebindCircuitDoc(activeBinding);
+    lastRefreshedDocumentRevision = -1;
     const fallbackCircuit = loadProject(props.project.id)?.circuitDocuments[props.circuitId];
     const durableDocumentIsEmpty = listComponents(activeBinding).length === 0 && listWires(activeBinding).length === 0;
     if (
@@ -8580,7 +8647,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
         persisted={persistedRevision() >= documentRevision()}
         online={online()}
         readOnly={role() === "viewer"}
-        largeDocument={needsLargeDocumentAdvisory(components().length, wireCount())}
+        largeDocument={needsLargeDocumentAdvisory(componentCount(), wireCount())}
         performanceMode={perfMode()}
         onRetryPersistence={() => void retryCurrentDocumentPersistence()}
         onExportBackup={downloadCurrentWorkspaceBackup}
@@ -8608,7 +8675,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       data-panning={drag()?.kind === "pan" ? "true" : "false"}
       data-stamp-mode={armedFoundryMod() ? "1" : "0"}
       data-wire-mode={tool() === "wire" ? "1" : "0"}
-      data-component-count={String(components().length)}
+      data-component-count={String(componentCount())}
       data-wire-count={String(binding ? listWires(binding).length : 0)}
       data-component-ids={JSON.stringify(components().map(({ id }) => String(id)))}
       data-wire-ids={JSON.stringify((binding ? listWires(binding) : []).map(({ id }) => String(id)))}
@@ -8616,6 +8683,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       data-wire-preview-valid={wireConnectionPreview() ? String(wireConnectionPreview()!.valid) : ""}
       data-wire-preview-reason={wireConnectionPreview() ? connectionVerdictCopy(wireConnectionPreview()!) : ""}
       data-selection-count={String(selectedIds().length)}
+      data-undo-depth={String(undo?.undoManager.undoStack.length ?? 0)}
       data-sim-running={simRunning() ? "1" : "0"}
       data-simulation-backend={simulationDiagnostic().backend}
       data-simulation-limitations={simulationDiagnostic().limitations.join(",")}
@@ -8933,10 +9001,10 @@ onOpenSupport={openSettingsSupport}
           <div class="mx-1 hidden h-5 w-px bg-border sm:block" />
 
           <div class="hidden items-center gap-0.5 sm:flex">
-            <button type="button" class="cs-rail-btn size-8" data-undo title={`${t("chrome.undo", localeId())} (⌘Z)`} aria-label={t("chrome.undo", localeId())} disabled={!canUndo()} onClick={() => { undo?.undo(); refresh(); }}>
+            <button type="button" class="cs-rail-btn size-8" data-undo title={`${t("chrome.undo", localeId())} (⌘Z)`} aria-label={t("chrome.undo", localeId())} disabled={!canUndo()} onClick={() => { undo?.undo(); }}>
               <LucideUndo2 size={16} strokeWidth={1.8} aria-hidden="true" />
             </button>
-            <button type="button" class="cs-rail-btn size-8" data-redo title={`${t("chrome.redo", localeId())} (⌘⇧Z)`} aria-label={t("chrome.redo", localeId())} disabled={!canRedo()} onClick={() => { undo?.redo(); refresh(); }}>
+            <button type="button" class="cs-rail-btn size-8" data-redo title={`${t("chrome.redo", localeId())} (⌘⇧Z)`} aria-label={t("chrome.redo", localeId())} disabled={!canRedo()} onClick={() => { undo?.redo(); }}>
               <LucideRedo2 size={16} strokeWidth={1.8} aria-hidden="true" />
             </button>
           </div>
