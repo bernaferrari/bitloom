@@ -4,6 +4,7 @@ use std::collections::HashSet;
 use std::fmt;
 
 pub const PACKED_LOGIC_MAX_WIDTH: usize = 4096;
+pub const PACKED_RAM_MAX_ADDRESS_WIDTH: usize = 16;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct PackedLogic {
@@ -525,6 +526,240 @@ pub fn packed_shift(
     PackedLogic::new(bits).expect("validated width")
 }
 
+fn merge_values(values: &[PackedLogic]) -> Result<PackedLogic, PackedLogicError> {
+    let width = values
+        .first()
+        .ok_or(PackedLogicError("at least one state outcome is required"))?
+        .width;
+    if values.iter().any(|value| value.width != width) {
+        return Err(PackedLogicError("packed state width mismatch"));
+    }
+    PackedLogic::new(
+        (0..width)
+            .map(|index| {
+                let first = behavioral_bit(values[0].bits[index]);
+                if values
+                    .iter()
+                    .all(|value| behavioral_bit(value.bits[index]) == first)
+                {
+                    first
+                } else {
+                    Logic::X
+                }
+            })
+            .collect(),
+    )
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PackedRegisterState {
+    pub value: PackedLogic,
+    #[serde(with = "packed_bit")]
+    pub previous_clock: Logic,
+}
+
+pub fn create_packed_register_state(
+    width: usize,
+    initial: Option<PackedLogic>,
+) -> Result<PackedRegisterState, PackedLogicError> {
+    let value = initial.unwrap_or(PackedLogic::new(vec![Logic::Zero; width])?);
+    if value.width != width {
+        return Err(PackedLogicError("register initial width mismatch"));
+    }
+    Ok(PackedRegisterState {
+        value,
+        previous_clock: Logic::Zero,
+    })
+}
+
+fn sampled_register_value(
+    data: &PackedLogic,
+    synchronous_reset: Logic,
+) -> Result<PackedLogic, PackedLogicError> {
+    merge_values(
+        &possibilities(synchronous_reset)
+            .iter()
+            .map(|active| {
+                if *active {
+                    PackedLogic::new(vec![Logic::Zero; data.width]).expect("validated width")
+                } else {
+                    data.clone()
+                }
+            })
+            .collect::<Vec<_>>(),
+    )
+}
+
+pub fn step_packed_register(
+    state: &PackedRegisterState,
+    data: &PackedLogic,
+    clock: Logic,
+    synchronous_reset: Logic,
+) -> Result<PackedRegisterState, PackedLogicError> {
+    if data.width != state.value.width {
+        return Err(PackedLogicError("register data width mismatch"));
+    }
+    let mut edge_outcomes = Vec::new();
+    for &previous in possibilities(state.previous_clock) {
+        for &current in possibilities(clock) {
+            push_unique(&mut edge_outcomes, !previous && current);
+        }
+    }
+    let mut outcomes = Vec::new();
+    if edge_outcomes.contains(&false) {
+        outcomes.push(state.value.clone());
+    }
+    if edge_outcomes.contains(&true) {
+        outcomes.push(sampled_register_value(data, synchronous_reset)?);
+    }
+    Ok(PackedRegisterState {
+        value: merge_values(&outcomes)?,
+        previous_clock: behavioral_bit(clock),
+    })
+}
+
+pub fn step_packed_counter(
+    state: &PackedRegisterState,
+    clock: Logic,
+    synchronous_reset: Logic,
+    enable: Logic,
+) -> Result<PackedRegisterState, PackedLogicError> {
+    let mut one_bits = vec![Logic::Zero; state.value.width];
+    *one_bits.last_mut().expect("positive width") = Logic::One;
+    let incremented = packed_add(&state.value, &PackedLogic::new(one_bits)?)?;
+    let sampled = merge_values(
+        &possibilities(enable)
+            .iter()
+            .map(|active| {
+                if *active {
+                    incremented.clone()
+                } else {
+                    state.value.clone()
+                }
+            })
+            .collect::<Vec<_>>(),
+    )?;
+    step_packed_register(state, &sampled, clock, synchronous_reset)
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PackedRamState {
+    pub address_width: usize,
+    pub data_width: usize,
+    pub cells: Vec<PackedLogic>,
+}
+
+pub fn create_packed_ram_state(
+    address_width: usize,
+    data_width: usize,
+    initial: Option<Vec<PackedLogic>>,
+) -> Result<PackedRamState, PackedLogicError> {
+    if address_width == 0 || address_width > PACKED_RAM_MAX_ADDRESS_WIDTH {
+        return Err(PackedLogicError(
+            "RAM address width must be between 1 and 16",
+        ));
+    }
+    if data_width == 0 || data_width > PACKED_LOGIC_MAX_WIDTH {
+        return Err(PackedLogicError(
+            "RAM data width must be between 1 and 4096",
+        ));
+    }
+    let cell_count = 1usize << address_width;
+    let cells = initial.unwrap_or(
+        (0..cell_count)
+            .map(|_| PackedLogic::new(vec![Logic::Zero; data_width]).expect("validated width"))
+            .collect(),
+    );
+    if cells.len() != cell_count || cells.iter().any(|cell| cell.width != data_width) {
+        return Err(PackedLogicError(
+            "RAM initial contents do not match dimensions",
+        ));
+    }
+    let cells = cells
+        .into_iter()
+        .map(|cell| {
+            PackedLogic::new(cell.bits.into_iter().map(behavioral_bit).collect())
+                .expect("validated width")
+        })
+        .collect();
+    Ok(PackedRamState {
+        address_width,
+        data_width,
+        cells,
+    })
+}
+
+fn possible_addresses(address: &PackedLogic) -> Vec<usize> {
+    let mut addresses = vec![0];
+    for &bit in &address.bits {
+        addresses = addresses
+            .into_iter()
+            .flat_map(|prefix| {
+                possibilities(bit)
+                    .iter()
+                    .map(move |value| prefix * 2 + usize::from(*value))
+            })
+            .collect();
+    }
+    addresses
+}
+
+pub fn read_packed_ram(
+    state: &PackedRamState,
+    address: &PackedLogic,
+) -> Result<PackedLogic, PackedLogicError> {
+    if address.width != state.address_width {
+        return Err(PackedLogicError("RAM address width mismatch"));
+    }
+    merge_values(
+        &possible_addresses(address)
+            .iter()
+            .map(|index| state.cells[*index].clone())
+            .collect::<Vec<_>>(),
+    )
+}
+
+pub fn write_packed_ram(
+    state: &PackedRamState,
+    address: &PackedLogic,
+    write_enable: Logic,
+    data: &PackedLogic,
+) -> Result<PackedRamState, PackedLogicError> {
+    if address.width != state.address_width {
+        return Err(PackedLogicError("RAM address width mismatch"));
+    }
+    if data.width != state.data_width {
+        return Err(PackedLogicError("RAM data width mismatch"));
+    }
+    let addresses = possible_addresses(address);
+    let write_outcomes = possibilities(write_enable);
+    let normalized_data =
+        PackedLogic::new(data.bits.iter().copied().map(behavioral_bit).collect())?;
+    let cells = state
+        .cells
+        .iter()
+        .enumerate()
+        .map(|(index, cell)| {
+            let mut outcomes = Vec::new();
+            if write_outcomes.contains(&false) || !addresses.contains(&index) || addresses.len() > 1
+            {
+                outcomes.push(cell.clone());
+            }
+            if write_outcomes.contains(&true) && addresses.contains(&index) {
+                outcomes.push(normalized_data.clone());
+            }
+            merge_values(&outcomes)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(PackedRamState {
+        address_width: state.address_width,
+        data_width: state.data_width,
+        cells,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -700,5 +935,83 @@ mod tests {
             .bits,
             vec![Logic::X, Logic::One]
         );
+    }
+
+    #[test]
+    fn packed_register_merges_uncertain_edge_and_reset_outcomes() {
+        let initial = value(&[Logic::One, Logic::Zero, Logic::One]);
+        let state = create_packed_register_state(3, Some(initial)).unwrap();
+        let state = step_packed_register(
+            &state,
+            &value(&[Logic::One, Logic::One, Logic::Zero]),
+            Logic::X,
+            Logic::Zero,
+        )
+        .unwrap();
+        assert_eq!(state.value.bits, vec![Logic::One, Logic::X, Logic::X]);
+        let state = PackedRegisterState {
+            previous_clock: Logic::Zero,
+            ..state
+        };
+        let state = step_packed_register(
+            &state,
+            &value(&[Logic::Zero, Logic::One, Logic::Z]),
+            Logic::One,
+            Logic::X,
+        )
+        .unwrap();
+        assert_eq!(state.value.bits, vec![Logic::Zero, Logic::X, Logic::X]);
+    }
+
+    #[test]
+    fn packed_counter_increments_holds_resets_and_merges_unknown_enable() {
+        let state =
+            create_packed_register_state(3, Some(value(&[Logic::Zero, Logic::One, Logic::One])))
+                .unwrap();
+        let state = step_packed_counter(&state, Logic::One, Logic::Zero, Logic::One).unwrap();
+        assert_eq!(state.value.bits, vec![Logic::One, Logic::Zero, Logic::Zero]);
+        let state = step_packed_counter(&state, Logic::Zero, Logic::Zero, Logic::One).unwrap();
+        let state = step_packed_counter(&state, Logic::One, Logic::Zero, Logic::X).unwrap();
+        assert_eq!(state.value.bits, vec![Logic::One, Logic::Zero, Logic::X]);
+        let state = step_packed_counter(&state, Logic::Zero, Logic::Zero, Logic::One).unwrap();
+        let state = step_packed_counter(&state, Logic::One, Logic::One, Logic::One).unwrap();
+        assert_eq!(
+            state.value.bits,
+            vec![Logic::Zero, Logic::Zero, Logic::Zero]
+        );
+    }
+
+    #[test]
+    fn packed_ram_reads_consensus_and_taints_only_possible_writes() {
+        let state = create_packed_ram_state(
+            2,
+            3,
+            Some(vec![
+                value(&[Logic::One, Logic::Zero, Logic::One]),
+                value(&[Logic::One, Logic::Zero, Logic::Zero]),
+                value(&[Logic::Zero, Logic::One, Logic::Zero]),
+                value(&[Logic::Zero, Logic::One, Logic::One]),
+            ]),
+        )
+        .unwrap();
+        assert_eq!(
+            read_packed_ram(&state, &value(&[Logic::Zero, Logic::X]))
+                .unwrap()
+                .bits,
+            vec![Logic::One, Logic::Zero, Logic::X]
+        );
+        let written = write_packed_ram(
+            &state,
+            &value(&[Logic::Zero, Logic::X]),
+            Logic::One,
+            &value(&[Logic::One, Logic::One, Logic::One]),
+        )
+        .unwrap();
+        assert_eq!(
+            written.cells[0].bits,
+            vec![Logic::One, Logic::X, Logic::One]
+        );
+        assert_eq!(written.cells[1].bits, vec![Logic::One, Logic::X, Logic::X]);
+        assert_eq!(written.cells[2], state.cells[2]);
     }
 }
