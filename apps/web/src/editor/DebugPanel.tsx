@@ -1,11 +1,13 @@
-export type WaveSample = { t: number; values: Record<string, string | number> };
 import { For, Show } from "solid-js";
 import { Badge, Button, SectionLabel } from "@signal-foundry/ui";
-import type { Logic, NodeExplanation } from "@signal-foundry/simulator-js";
+import { LucideCircleDot, LucideStar } from "lucide-solid";
+import type { NodeExplanation } from "@signal-foundry/simulator-js";
 import type { SimulationDiagnostic } from "./simulation/SimulationSession";
+import type { WaveSample } from "./simulation/session";
 import { t, configuredLocale } from "../lib/i18n";
+import { WaveformPanel } from "./WaveformPanel";
 
-export type ProbeRow = { node: string; name: string; val: Logic };
+export type ProbeRow = { node: string; name: string; val: string };
 
 export type SimStats = {
   gateCount?: number;
@@ -18,7 +20,7 @@ export type SimStats = {
   oscillation?: boolean;
 };
 
-function valClass(v: Logic) {
+function valClass(v: string) {
   if (v === "1") return "font-semibold text-primary";
   if (v === "X") return "text-amber-400";
   if (v === "Z") return "text-sky-400";
@@ -34,9 +36,12 @@ export function DebugPanel(props: {
   simulationDiagnostic?: SimulationDiagnostic;
   breakpoints?: string[];
   breakArmed?: boolean;
-  [key: string]: unknown;
+  wave: readonly WaveSample[];
   onToggleWatch: (node: string) => void;
+  onToggleBreakpoint: (node: string) => void;
   onInspect: (node: string) => void;
+  onClearWave: () => void;
+  onExportVcd: () => void;
   onClose: () => void;
 }) {
   const locale = () => configuredLocale();
@@ -45,7 +50,7 @@ export function DebugPanel(props: {
 
   return (
     <Show when={props.open}>
-      <div class="absolute bottom-12 left-2.5 z-20 flex w-[min(340px,calc(100%-1.25rem))] flex-col gap-2.5 rounded-2xl border border-border/90 bg-popover/95 p-3 shadow-2xl backdrop-blur-xl" role="region" aria-labelledby="debug-panel-title">
+      <div class="absolute bottom-12 left-2.5 z-30 flex max-h-[min(78vh,720px)] w-[min(420px,calc(100%-1.25rem))] flex-col gap-2.5 overflow-y-auto rounded-lg border border-border/90 bg-popover/95 p-3 shadow-2xl backdrop-blur-xl" role="region" aria-labelledby="debug-panel-title">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <div id="debug-panel-title" class="text-[13px] font-semibold tracking-normal">{t("debug.title", locale())}</div>
@@ -77,7 +82,7 @@ export function DebugPanel(props: {
         </div>
         <button
           type="button"
-          class="cs-btn cs-btn--xs w-full"
+          class="cs-btn cs-btn--xs min-h-8 h-auto w-full whitespace-normal py-1.5 leading-snug"
           data-debug-support-faq
           onClick={() => {
             window.dispatchEvent(
@@ -118,6 +123,14 @@ export function DebugPanel(props: {
             {t("debug.oscillation", locale())}
           </div>
         </Show>
+
+        <WaveformPanel
+          locale={locale()}
+          wave={props.wave}
+          signals={props.probes.map(({ node, name }) => ({ node, name }))}
+          onClear={props.onClearWave}
+          onExportVcd={props.onExportVcd}
+        />
 
         <div>
           <SectionLabel class="mb-1.5">{t("debug.watchlist", locale())}</SectionLabel>
@@ -172,7 +185,17 @@ export function DebugPanel(props: {
                       aria-label={on() ? t("debug.unwatch", locale()) : t("debug.watch", locale())}
                       onClick={() => props.onToggleWatch(row.node)}
                     >
-                      {on() ? "★" : "☆"}
+                      <LucideStar size={14} fill={on() ? "currentColor" : "none"} aria-hidden="true" />
+                    </Button>
+                    <Button
+                      variant={props.breakpoints?.includes(row.node) ? "soft" : "ghost"}
+                      size="icon-xs"
+                      aria-label={props.breakpoints?.includes(row.node) ? t("debug.removeBreakpoint", locale()) : t("debug.addBreakpoint", locale())}
+                      aria-pressed={props.breakpoints?.includes(row.node)}
+                      data-debug-breakpoint={row.node}
+                      onClick={() => props.onToggleBreakpoint(row.node)}
+                    >
+                      <LucideCircleDot size={14} aria-hidden="true" />
                     </Button>
                   </li>
                 );
@@ -186,7 +209,7 @@ export function DebugPanel(props: {
             const fanouts = () =>
               ((ex() as NodeExplanation & { fanoutGateIds?: string[] }).fanoutGateIds) ?? [];
             return (
-            <div class="rounded-xl border border-primary/20 bg-primary/5 p-2.5">
+            <div class="rounded-lg border border-primary/20 bg-primary/5 p-2.5">
               <SectionLabel class="mb-1.5">{t("debug.whyValue", locale())}</SectionLabel>
               <p class="text-[12px] leading-relaxed text-foreground">{ex().summary}</p>
               <Show when={ex().drivers.length > 0}>

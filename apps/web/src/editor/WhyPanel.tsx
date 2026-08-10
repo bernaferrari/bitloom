@@ -1,10 +1,10 @@
-import type { Logic, NodeExplanation } from "@signal-foundry/simulator-js";
+import type { NodeExplanation } from "@signal-foundry/simulator-js";
 import { For, Show } from "solid-js";
 import { t, type LocaleId } from "../lib/i18n";
 import { humanizeNode } from "./labels";
 import type { SimStats } from "./simulation/session";
 
-type ProbeRow = { node: string; name: string; val: Logic };
+type ProbeRow = { node: string; name: string; val: string };
 
 type WhyPanelProps = {
   locale: LocaleId;

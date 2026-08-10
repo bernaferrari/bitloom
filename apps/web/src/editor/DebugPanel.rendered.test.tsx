@@ -17,10 +17,14 @@ describe("DebugPanel simulation diagnostic", () => {
         stats={null}
         probes={[]}
         watches={[]}
+        wave={[]}
         explanation={null}
         simulationDiagnostic={{ backend: "wasm", limitations: ["explain"] }}
         onToggleWatch={vi.fn()}
+        onToggleBreakpoint={vi.fn()}
         onInspect={vi.fn()}
+        onClearWave={vi.fn()}
+        onExportVcd={vi.fn()}
         onClose={vi.fn()}
       />
     ));

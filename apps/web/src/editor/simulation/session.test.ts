@@ -5,8 +5,10 @@ import {
   buildSignalPresentation,
   evaluateAssertions,
   summarizeSimulation,
+  summarizePackedSimulation,
   timedWireFlow,
   updateBreakpoints,
+  waveSamplesToVcd,
 } from "./session";
 
 describe("simulation session kernel", () => {
@@ -30,6 +32,20 @@ describe("simulation session kernel", () => {
     const second = appendWaveSample([first], { t: 2, values: { n: "1" } }, 1);
     expect(second).toEqual([{ t: 2, values: { n: "1" } }]);
     expect(first.values.n).toBe("0");
+  });
+
+  it("summarizes packed values per bit and exports standard VCD vectors", () => {
+    expect(summarizePackedSimulation({
+      bus: { width: 4, bits: ["1", "0", "X", "Z"] },
+    })).toMatchObject({ nodeCount: 1, high: 1, low: 1, unknown: 1, floating: 1 });
+    const vcd = waveSamplesToVcd([
+      { t: 0, values: { bus: "10XZ", ready: "0" } },
+      { t: 5, values: { bus: "0110", ready: "1" } },
+    ], { bus: "DATA[3:0]" });
+    expect(vcd).toContain("$var wire 4 ! DATA_3_0_ $end");
+    expect(vcd).toContain("b10xz !");
+    expect(vcd).toContain("#5");
+    expect(vcd).toContain("1\"");
   });
 
   it("detects watched transitions and resets without breakpoints", () => {

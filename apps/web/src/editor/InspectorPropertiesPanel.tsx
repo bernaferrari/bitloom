@@ -11,7 +11,7 @@ import { CmosForgePanel } from "./CmosForgePanel";
 import { componentDisplayName } from "./labels";
 import { PackedInputControl } from "./PackedInputControl";
 
-type ProbeRow = { node: string; name: string; val: Logic };
+type ProbeRow = { node: string; name: string; val: string };
 type AlignDirection = "left" | "right" | "top" | "bottom";
 type Axis = "h" | "v";
 

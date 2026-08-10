@@ -114,9 +114,11 @@ import {
   appendWaveSample,
   buildSignalPresentation,
   evaluateAssertions,
+  summarizePackedSimulation,
   summarizeSimulation,
   timedWireFlow,
   updateBreakpoints,
+  waveSamplesToVcd,
   type SimStats,
   type WaveSample,
 } from "./simulation/session";
@@ -339,7 +341,7 @@ type LibComp = {
   code?: string;
 };
 type CircuitLibEntry = { components: LibComp[]; wires: Array<{ id: string; points: number[] }> };
-type ProbeRow = { node: string; name: string; val: Logic };
+type ProbeRow = { node: string; name: string; val: string };
 type EditorTool = string;
 
 function copyTitleBlurb(meta?: { title?: string; blurb?: string } | null): { title?: string; blurb?: string } {
@@ -714,7 +716,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   });
   const [breakpoints, setBreakpoints] = createSignal<string[]>([]);
   const [breakArmed, setBreakArmed] = createSignal(false);
-  let prevBreakValues: Record<string, Logic> = {};
+  let prevBreakValues: Record<string, string> = {};
   let buttonHeldId: string | null = null;
 
   let canvasEl: HTMLCanvasElement | undefined;
@@ -1933,6 +1935,16 @@ function playFailPulse() {
   const simulationSessions = new SimulationSessionManager();
   const packedSimulationSessions = new PackedSimulationSessionManager();
   let lastEngine: SimulationSession | null = null;
+  let waveSessionKey = "";
+
+  function prepareWaveSession(key: string) {
+    if (key === waveSessionKey) return;
+    waveSessionKey = key;
+    waveT = 0;
+    prevBreakValues = {};
+    setBreakArmed(false);
+    setWaveHistory([]);
+  }
 
   const palette = createMemo(() => listPalette());
   const filteredPalette = createMemo(() => {
@@ -3470,7 +3482,11 @@ function runSim() {
         timed: timedSim(),
         defaultDelayPs: 100,
       });
+      prepareWaveSession(session.key);
       const result = session.run(inputs);
+      const packedValues = Object.fromEntries(
+        Object.entries(result.values).map(([node, value]) => [node, value.bits.join("")]),
+      );
       lastEngine = null;
       setSimulationDiagnostic(session.diagnostic());
       setSimTimePs("timePs" in result ? result.timePs : 0);
@@ -3478,9 +3494,28 @@ function runSim() {
       setSimValues({});
       setPackedSimValues({ ...result.values });
       setNodeByCompPin({ ...packed.build.nodeByComponentPin });
-      setSignalNames(Object.fromEntries(
-        Object.entries(packed.build.nodeByComponentPin).map(([pin, node]) => [node, pin]),
-      ));
+      const componentById = new Map(compsNow.map((component) => [String(component.id), component]));
+      const packedNames = Object.fromEntries(Object.entries(packed.build.nodeByComponentPin).map(([key, node]) => {
+        const separator = key.lastIndexOf(".");
+        const component = componentById.get(key.slice(0, separator));
+        const pin = key.slice(separator + 1);
+        return [node, component ? `${componentDisplayName(component)}.${pin}` : key];
+      }));
+      setSignalNames(packedNames);
+      const resultTime = "timePs" in result ? result.timePs : 0;
+      waveT = timedSim() && resultTime > waveT ? resultTime : waveT + 1;
+      setWaveHistory((previous) => appendWaveSample(previous, { t: waveT, values: packedValues }));
+      const breakpointState = updateBreakpoints(breakpoints(), prevBreakValues, packedValues);
+      prevBreakValues = breakpointState.previous;
+      setBreakArmed(breakpointState.armed);
+      if (breakpointState.hit) {
+        if (clockTimer) {
+          clearInterval(clockTimer);
+          clockTimer = undefined;
+        }
+        setStatus(t("status.breakpoint", localeId()));
+      }
+      setSimStats(summarizePackedSimulation(result.values, result));
       setSimRunning(true);
       refresh();
       return;
@@ -3504,6 +3539,7 @@ function runSim() {
         (gate) => gate.kind === "DFF" || gate.kind === "RAM8",
       ),
     });
+    prepareWaveSession(session.key);
     const result = session.run(sessionInputs);
     lastEngine = session;
     setSimulationDiagnostic(session.diagnostic());
@@ -6566,7 +6602,10 @@ function inspectNode(node: string) {
   }
 
   const probeRows = createMemo(() => {
-    const values = simValues();
+    const packed = packedSimValues();
+    const values: Record<string, string> = Object.keys(packed).length
+      ? Object.fromEntries(Object.entries(packed).map(([node, value]) => [node, value.bits.join("")]))
+      : simValues();
     const names = signalNames();
     const rows = Object.entries(values)
       .map(([node, val]) => ({
@@ -9810,9 +9849,16 @@ onOpenSupport={openSettingsSupport}
             wave={waveHistory()}
             onToggleWatch={toggleWatch}
             onToggleBreakpoint={(node: string) => {
-              setBreakpoints((prev) =>
-                prev.includes(node) ? prev.filter((x) => x !== node) : [...prev, node],
-              );
+              const removing = breakpoints().includes(node);
+              if (removing) {
+                const remaining = { ...prevBreakValues };
+                delete remaining[node];
+                prevBreakValues = remaining;
+              } else {
+                const current = packedSimValues()[node]?.bits.join("") ?? simValues()[node];
+                if (current !== undefined) prevBreakValues = { ...prevBreakValues, [node]: current };
+              }
+              setBreakpoints((prev) => removing ? prev.filter((entry) => entry !== node) : [...prev, node]);
               setBreakArmed(false);
             }}
             onInspect={inspectNode}
@@ -9821,15 +9867,15 @@ onOpenSupport={openSettingsSupport}
               waveT = 0;
               setWaveHistory([]);
             }}
-            onRestoreWave={(index: number) => {
-              const samples = waveHistory();
-              const s = samples[index];
-              if (!s) return;
-              setSimValues({ ...s.values });
-              setStatus(t("status.restoredSample", localeId()).replace("{t}", String(s.t)));
-              // trim future samples after restore (time-travel branch)
-              setWaveHistory(samples.slice(0, index + 1));
-              waveT = s.t;
+            onExportVcd={() => {
+              const text = waveSamplesToVcd(waveHistory(), signalNames());
+              const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+              const anchor = document.createElement("a");
+              anchor.href = url;
+              anchor.download = `${props.circuitName.replace(/\W+/g, "_") || "circuit"}.vcd`;
+              anchor.click();
+              URL.revokeObjectURL(url);
+              setStatus(t("status.vcdExported", localeId()));
             }}
           />
 
@@ -9845,7 +9891,7 @@ onOpenSupport={openSettingsSupport}
           />
 
           <SelectionToolbar
-            visible={!!ctxPos() && selectedIds().length > 0 && !isEmpty() && tool() === "select"}
+            visible={!debugOpen() && !!ctxPos() && selectedIds().length > 0 && !isEmpty() && tool() === "select"}
             locale={localeId()}
             position={ctxPos()}
             selectedCount={selectedIds().length}

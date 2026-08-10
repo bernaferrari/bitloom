@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { connectPins, openBlankProject, placePartAtWorld, primaryShortcut } from "./helpers";
 
 type Observed = { id: string; typeId: string; value: string };
@@ -50,11 +51,29 @@ test("builds, simulates, edits, undoes, and reloads an exact-width packed bus", 
   await expect.poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-OUTPUT")?.value)
     .toBe("01011010");
 
+  await page.locator("[data-dock-debug]").click();
+  await expect(page.locator("[data-waveform-panel]")).toContainText("0xA5");
+  const breakpoint = page.locator("[data-debug-breakpoint]").first();
+  await breakpoint.click();
+  await expect(breakpoint).toHaveAttribute("aria-pressed", "true");
+  const debugPanel = page.locator('[aria-labelledby="debug-panel-title"]');
+  await expect(debugPanel).toHaveScreenshot("packed-waveform-debugger.png", { animations: "disabled" });
+  const debugAccessibility = await new AxeBuilder({ page }).include('[aria-labelledby="debug-panel-title"]').analyze();
+  expect(debugAccessibility.violations.map(({ id }) => id)).toEqual([]);
+  const downloadEvent = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export VCD" }).click();
+  const download = await downloadEvent;
+  expect(download.suggestedFilename()).toBe("Main.vcd");
+  const vcdPath = await download.path();
+  expect(vcdPath && readFileSync(vcdPath, "utf8")).toContain("b10100101");
+
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("circuit-studio:toggle-selected-input")));
   await expect.poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-INPUT")?.value)
     .toBe("10100110");
   await expect.poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-OUTPUT")?.value)
     .toBe("01011001");
+  await expect(page.getByRole("status").filter({ hasText: "Breakpoint hit" })).toBeVisible();
+  await page.getByRole("button", { name: /Close.*Living Device/ }).click();
   const accessibility = await new AxeBuilder({ page }).include(".cs-studio").analyze();
   expect(accessibility.violations.map(({ id }) => id)).toEqual([]);
   await page.evaluate(() => (window as unknown as { __csFit?: (padding?: number) => void }).__csFit?.(96));
