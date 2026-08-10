@@ -39,6 +39,11 @@ describe("SimulationContractV1 differential vectors", () => {
     expect(() => parseContractDocument(invalid)).toThrow(/support status/);
   });
 
+  it("rejects multi-bit semantics from the scalar V1 contract", () => {
+    const invalid = { ...structuredClone(document), signalModel: "multi-bit-four-state" };
+    expect(() => parseContractDocument(invalid)).toThrow(/scalar four-state/);
+  });
+
   it("matches JS results to executable contract expectations", () => {
     for (const vector of document.vectors.filter((entry) => entry.support.js === "executable")) {
       const checkpoints = runContractTrace(vector);
@@ -84,17 +89,27 @@ describe("SimulationContractV1 differential vectors", () => {
       expect(rust[vector.id]?.checkpoints, `${vector.id}:checkpoint count`).toHaveLength(
         jsTrace.length,
       );
+      const settlementActions = vector.actions?.filter(
+        (action) => action.type === "settle" || action.type === "settleTimed",
+      );
       jsTrace.forEach((checkpoint, index) => {
         expect(rust[vector.id]?.checkpoints[index]?.oscillation).toBe(checkpoint.oscillation);
-        for (const node of Object.keys(
-          vector.actions?.filter(
-            (action) => action.type === "settle" || action.type === "settleTimed",
-          )[index]?.expect.values ?? {},
-        ))
+        for (const node of Object.keys(settlementActions?.[index]?.expect.values ?? {}))
           expect(
             rust[vector.id]?.checkpoints[index]?.values[node],
             `${vector.id}:${index}:${node}`,
           ).toBe(checkpoint.values[node]);
+        if (settlementActions?.[index]?.expect.transitions)
+          expect(
+            rust[vector.id]?.checkpoints[index]?.transitions?.map(({ timePs, node, value }) => ({
+              timePs,
+              node,
+              value,
+            })),
+            `${vector.id}:${index}:transitions`,
+          ).toEqual(
+            checkpoint.transitions?.map(({ timePs, node, value }) => ({ timePs, node, value })),
+          );
       });
     }
   }, 30_000);
@@ -109,6 +124,11 @@ function assertExpectation(
   if (expected.minimumDeltas)
     expect(result.deltas, label).toBeGreaterThanOrEqual(expected.minimumDeltas);
   if (expected.timePs !== undefined) expect(result.timePs, label).toBe(expected.timePs);
+  if (expected.transitions)
+    expect(
+      result.transitions?.map(({ timePs, node, value }) => ({ timePs, node, value })),
+      `${label}:transitions`,
+    ).toEqual(expected.transitions);
   for (const [node, value] of Object.entries(expected.values ?? {}))
     expect(result.values[node], `${label}:${node}`).toBe(value);
 }

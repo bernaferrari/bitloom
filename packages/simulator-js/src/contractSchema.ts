@@ -27,11 +27,13 @@ export type ContractExpectation = {
   oscillation: boolean;
   minimumDeltas?: number;
   timePs?: number;
+  transitions?: { timePs: number; node: string; value: Logic }[];
 };
 export type ContractAction =
   | { type: "settle"; expect: ContractExpectation }
   | { type: "settleTimed"; expect: ContractExpectation }
   | { type: "setInput"; gateId: string; value: Logic }
+  | { type: "scheduleInput"; gateId: string; value: Logic; timePs: number }
   | { type: "preload"; node: string; value: Logic };
 export type ContractVector = {
   id: string;
@@ -46,6 +48,7 @@ export type ContractVector = {
 };
 export type ContractDocument = {
   contract: "SimulationContractV1";
+  signalModel: "scalar-four-state";
   logicValues: Logic[];
   vectors: ContractVector[];
 };
@@ -55,6 +58,8 @@ export function parseContractDocument(input: unknown): ContractDocument {
   const document = input as Partial<ContractDocument>;
   if (document.contract !== "SimulationContractV1")
     throw new Error("unsupported simulation contract");
+  if (document.signalModel !== "scalar-four-state")
+    throw new Error("SimulationContractV1 supports scalar four-state signals only");
   if (!Array.isArray(document.vectors) || document.vectors.length === 0)
     throw new Error("contract vectors are required");
   const ids = new Set<string>();
@@ -99,6 +104,8 @@ export function runContractTrace(vector: ContractVector): StepResult[] {
   for (const action of vector.actions ?? [{ type: "settle" as const, expect: vector.expected }]) {
     if (action.type === "preload") engine.preloadNode(action.node, action.value);
     else if (action.type === "setInput") engine.setInput(action.gateId, action.value);
+    else if (action.type === "scheduleInput")
+      engine.scheduleInput(action.gateId, action.value, action.timePs);
     else checkpoints.push(action.type === "settleTimed" ? engine.settleTimed() : engine.settle());
   }
   return checkpoints;

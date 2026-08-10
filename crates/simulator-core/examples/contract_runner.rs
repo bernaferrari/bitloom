@@ -21,6 +21,21 @@ fn kind(value: &str) -> GateKind {
     }
 }
 
+fn step_json(result: &simulator_core::StepResult) -> Value {
+    json!({
+        "values": result.values,
+        "deltas": result.deltas,
+        "oscillation": result.oscillation,
+        "timePs": result.time_ps,
+        "transitions": result.transitions.iter().map(|transition| json!({
+            "timePs": transition.time_ps,
+            "gateId": transition.gate_id,
+            "node": transition.node,
+            "value": transition.value
+        })).collect::<Vec<_>>()
+    })
+}
+
 fn elaborate_hierarchy(ir: &Value) -> Value {
     fn visit(
         modules: &serde_json::Map<String, Value>,
@@ -104,6 +119,8 @@ fn main() {
     let path = env::args().nth(1).expect("contract vector path");
     let document: Value = serde_json::from_str(&fs::read_to_string(path).expect("read vectors"))
         .expect("parse vectors");
+    assert_eq!(document["contract"], "SimulationContractV1");
+    assert_eq!(document["signalModel"], "scalar-four-state");
     let mut results = serde_json::Map::new();
     for vector in document["vectors"].as_array().expect("vectors") {
         if vector["support"]["rust"] != "executable" {
@@ -162,9 +179,23 @@ fn main() {
                             .set_input(action["gateId"].as_str().expect("gate id"), value)
                             .expect("set input");
                     }
+                    "scheduleInput" => {
+                        let value = action["value"]
+                            .as_str()
+                            .and_then(|value| value.chars().next())
+                            .and_then(Logic::from_char)
+                            .expect("scheduled input value");
+                        engine
+                            .schedule_input(
+                                action["gateId"].as_str().expect("gate id"),
+                                value,
+                                action["timePs"].as_u64().expect("scheduled time"),
+                            )
+                            .expect("schedule input");
+                    }
                     "settle" => {
                         result = Some(engine.settle());
-                        checkpoints.push(result.as_ref().expect("settle result").clone());
+                        checkpoints.push(step_json(result.as_ref().expect("settle result")));
                     }
                     "settleTimed" => {
                         let default_delay_ps = vector
@@ -173,7 +204,7 @@ fn main() {
                             .and_then(Value::as_u64)
                             .unwrap_or(0);
                         result = Some(engine.settle_timed(default_delay_ps));
-                        checkpoints.push(result.as_ref().expect("timed settle result").clone());
+                        checkpoints.push(step_json(result.as_ref().expect("timed settle result")));
                     }
                     other => panic!("unsupported executable action {other}"),
                 }

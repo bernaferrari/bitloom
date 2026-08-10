@@ -1,5 +1,6 @@
 {
   "contract": "SimulationContractV1",
+  "signalModel": "scalar-four-state",
   "logicValues": ["0", "1", "X", "Z"],
   "vectors": [
     {
@@ -200,6 +201,56 @@
       "options": { "timed": true, "defaultDelayPs": 100 },
       "actions": [{ "type": "settleTimed", "expect": { "values": { "y": "1" }, "oscillation": false, "timePs": 200 } }],
       "expected": { "values": { "y": "1" }, "oscillation": false, "timePs": 200 },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "same-time-driver-resolution",
+      "category": "timing",
+      "netlist": {
+        "nodes": ["low", "high", "bus"],
+        "gates": [
+          { "id": "low_in", "kind": "INPUT", "inputs": [], "output": "low", "drive": "0" },
+          { "id": "high_in", "kind": "INPUT", "inputs": [], "output": "high", "drive": "1" },
+          { "id": "low_driver", "kind": "BUF", "inputs": ["low"], "output": "bus", "delayPs": 100 },
+          { "id": "high_driver", "kind": "BUF", "inputs": ["high"], "output": "bus", "delayPs": 100 }
+        ]
+      },
+      "options": { "timed": true, "defaultDelayPs": 100 },
+      "actions": [{ "type": "settleTimed", "expect": { "values": { "bus": "X" }, "oscillation": false, "timePs": 100, "transitions": [] } }],
+      "expected": { "values": { "bus": "X" }, "oscillation": false, "timePs": 100 },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "short-transport-pulse",
+      "category": "timing",
+      "netlist": {
+        "nodes": ["a", "y"],
+        "gates": [
+          { "id": "a_in", "kind": "INPUT", "inputs": [], "output": "a", "drive": "0" },
+          { "id": "buffer", "kind": "BUF", "inputs": ["a"], "output": "y", "delayPs": 100 }
+        ]
+      },
+      "options": { "timed": true, "defaultDelayPs": 100 },
+      "actions": [
+        { "type": "scheduleInput", "gateId": "a_in", "value": "1", "timePs": 10 },
+        { "type": "scheduleInput", "gateId": "a_in", "value": "0", "timePs": 20 },
+        {
+          "type": "settleTimed",
+          "expect": {
+            "values": { "a": "0", "y": "0" },
+            "oscillation": false,
+            "timePs": 120,
+            "transitions": [
+              { "timePs": 10, "node": "a", "value": "1" },
+              { "timePs": 20, "node": "a", "value": "0" },
+              { "timePs": 100, "node": "y", "value": "0" },
+              { "timePs": 110, "node": "y", "value": "1" },
+              { "timePs": 120, "node": "y", "value": "0" }
+            ]
+          }
+        }
+      ],
+      "expected": { "values": { "a": "0", "y": "0" }, "oscillation": false, "timePs": 120 },
       "support": { "js": "executable", "rust": "executable" }
     }
   ]
