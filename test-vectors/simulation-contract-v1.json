@@ -152,14 +152,24 @@
     {
       "id": "nested-port-elaboration",
       "category": "hierarchy",
-      "irVersion": "flat-netlist-v1",
-      "netlist": {
-        "nodes": ["top.a", "top.child.n", "top.y"],
-        "gates": [
-          { "id": "top/a", "kind": "INPUT", "inputs": [], "output": "top.a", "drive": "0" },
-          { "id": "top/child/not", "kind": "NOT", "inputs": ["top.a"], "output": "top.child.n" },
-          { "id": "top/y", "kind": "OUTPUT", "inputs": ["top.child.n"], "output": "top.y" }
-        ]
+      "hierarchicalIr": {
+        "version": "hierarchical-netlist-v1",
+        "top": "top",
+        "modules": {
+          "top": {
+            "nodes": ["a", "y"],
+            "gates": [{ "id": "a", "kind": "INPUT", "inputs": [], "output": "a", "drive": "0" }],
+            "instances": [{ "id": "child", "module": "inverter", "connections": { "A": "a", "Y": "y" } }]
+          },
+          "inverter": {
+            "nodes": ["a", "n", "y"],
+            "ports": { "A": "a", "Y": "y" },
+            "gates": [
+              { "id": "not", "kind": "NOT", "inputs": ["a"], "output": "n" },
+              { "id": "out", "kind": "BUF", "inputs": ["n"], "output": "y" }
+            ]
+          }
+        }
       },
       "actions": [{ "type": "settle", "expect": { "values": { "top.y": "1" }, "oscillation": false } }],
       "expected": { "values": { "top.y": "1" }, "oscillation": false },

@@ -1,5 +1,6 @@
 import { JsEngine, type Netlist, type StepResult } from "./engine";
 import type { Logic } from "./logic";
+import { elaborateHierarchicalNetlist, type HierarchicalNetlistV1 } from "./hierarchicalIr";
 
 export const CONTRACT_CATEGORIES = [
   "combinational",
@@ -36,7 +37,8 @@ export type ContractVector = {
   id: string;
   category: (typeof CONTRACT_CATEGORIES)[number];
   irVersion?: "flat-netlist-v1";
-  netlist: Netlist;
+  netlist?: Netlist;
+  hierarchicalIr?: HierarchicalNetlistV1;
   options?: { timed?: boolean; defaultDelayPs?: number };
   actions?: ContractAction[];
   expected: ContractExpectation;
@@ -62,12 +64,14 @@ export function parseContractDocument(input: unknown): ContractDocument {
     ids.add(vector.id);
     if (!CONTRACT_CATEGORIES.includes(vector.category))
       throw new Error(`invalid category: ${vector.category}`);
+    if (!vector.netlist && !vector.hierarchicalIr) throw new Error(`missing netlist: ${vector.id}`);
     if (
-      !vector.netlist ||
-      !Array.isArray(vector.netlist.nodes) ||
-      !Array.isArray(vector.netlist.gates)
+      vector.netlist &&
+      (!Array.isArray(vector.netlist.nodes) || !Array.isArray(vector.netlist.gates))
     )
-      throw new Error(`missing netlist: ${vector.id}`);
+      throw new Error(`invalid flat netlist: ${vector.id}`);
+    if (vector.hierarchicalIr && vector.hierarchicalIr.version !== "hierarchical-netlist-v1")
+      throw new Error(`invalid hierarchy IR: ${vector.id}`);
     if (
       !CONTRACT_SUPPORT.includes(vector.support.js) ||
       !CONTRACT_SUPPORT.includes(vector.support.rust)
@@ -87,7 +91,10 @@ export function runContractVector(vector: ContractVector): StepResult {
 }
 
 export function runContractTrace(vector: ContractVector): StepResult[] {
-  const engine = new JsEngine(vector.netlist, vector.options);
+  const netlist = vector.hierarchicalIr
+    ? elaborateHierarchicalNetlist(vector.hierarchicalIr)
+    : vector.netlist!;
+  const engine = new JsEngine(netlist, vector.options);
   const checkpoints: StepResult[] = [];
   for (const action of vector.actions ?? [{ type: "settle" as const, expect: vector.expected }]) {
     if (action.type === "preload") engine.preloadNode(action.node, action.value);
