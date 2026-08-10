@@ -2,19 +2,20 @@ import { describe, expect, it } from "vitest";
 import { PACKED_KERNEL_V2_CAPABILITIES, supportsSimulationV2 } from "./v2Capabilities";
 
 describe("SimulationContractV2 capability negotiation", () => {
-  it("accepts only the currently proven operator and state profiles", () => {
+  it("accepts the proven operator, state, and untimed hierarchical netlist profiles", () => {
     expect(supportsSimulationV2(PACKED_KERNEL_V2_CAPABILITIES, {
-      profiles: ["packed-operators-v1", "packed-state-v1"],
+      profiles: ["packed-operators-v1", "packed-state-v1", "packed-netlist-v1"],
       operations: ["and", "decoder", "resolve"],
       width: 4096,
       memoryBits: 1_048_576,
       provenance: true,
       sequential: true,
       memory: true,
+      hierarchy: true,
     })).toEqual({ supported: true, missing: [] });
   });
 
-  it("rejects unproven netlist, hierarchy, timing, and explanation capabilities", () => {
+  it("still rejects unproven timing and explanation capabilities", () => {
     expect(supportsSimulationV2(PACKED_KERNEL_V2_CAPABILITIES, {
       profiles: ["packed-netlist-v1"],
       width: 8,
@@ -23,7 +24,7 @@ describe("SimulationContractV2 capability negotiation", () => {
       explanation: true,
     })).toEqual({
       supported: false,
-      missing: ["profile:packed-netlist-v1", "timing:transport", "hierarchy", "explanation"],
+      missing: ["timing:transport", "explanation"],
     });
   });
 

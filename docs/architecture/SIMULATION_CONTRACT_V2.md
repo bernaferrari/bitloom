@@ -40,7 +40,7 @@ outcomes per affected cell and bit; it is never a silent no-op.
 | `packed-operators-v1` | 18 | Exact differential | Exact differential | Not routed |
 | `packed-state-v1` | 17 action checkpoints | Exact differential | Exact differential | Not routed |
 | `packed-netlist-v1` schema/elaboration | 1 hierarchy + 3 rejection vectors | Exact differential | Exact differential | Not routed |
-| Packed netlist execution | 0 | Untimed kernel; not accepted | Not implemented | Not routed |
+| `packed-netlist-v1` execution | 6 checkpoints across 2 traces | Exact differential | Exact differential | Not routed |
 | Packed timing | 0 | Not implemented | Not implemented | Not routed |
 
 `test-vectors/simulation-contract-v2-operators.json` covers bitwise gates, mux, decoder,
@@ -50,6 +50,9 @@ control, and conservative RAM traces with an expectation at every action.
 `test-vectors/simulation-contract-v2-netlist.json` proves strict canonical local IDs, exact instance
 connections and widths, discriminated named gate ports, stable flat IDs, and node/gate provenance.
 It does not execute the resulting netlist.
+`test-vectors/simulation-contract-v2-netlist-execution.json` covers atomic packed resolution,
+nonblocking registers, known and ambiguous RAM edges, input changes, and an executed nested module.
+Transport timing and causal explanation remain outside this profile.
 
 ## Capability negotiation
 

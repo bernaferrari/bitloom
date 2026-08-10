@@ -172,7 +172,7 @@ pub enum PackedGateV2 {
 }
 
 impl PackedGateV2 {
-    fn id(&self) -> &str {
+    pub(crate) fn id(&self) -> &str {
         match self {
             Self::Input { id, .. }
             | Self::Unary { id, .. }
@@ -823,6 +823,7 @@ pub fn elaborate_packed_netlist_v2(
     let mut gates = Vec::new();
     let mut gate_sources = BTreeMap::new();
     let mut node_sources: BTreeMap<String, Vec<PackedSourceRefV2>> = BTreeMap::new();
+    #[allow(clippy::too_many_arguments)]
     fn visit(
         module_name: &str,
         path: &str,

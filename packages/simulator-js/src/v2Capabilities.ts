@@ -37,12 +37,12 @@ export type SimulationV2Request = Readonly<{
 
 export const PACKED_KERNEL_V2_CAPABILITIES: SimulationV2Capabilities = Object.freeze({
   contract: "SimulationContractV2",
-  profiles: Object.freeze(["packed-operators-v1" as const, "packed-state-v1" as const]),
+  profiles: Object.freeze(["packed-operators-v1" as const, "packed-state-v1" as const, "packed-netlist-v1" as const]),
   operations: Object.freeze([...V2_PACKED_OPERATIONS]),
   maxWidth: PACKED_LOGIC_MAX_WIDTH,
   maxMemoryBits: PACKED_RAM_MAX_MEMORY_BITS,
   timing: "none",
-  hierarchy: false,
+  hierarchy: true,
   explanation: false,
   provenance: true,
   sequential: true,

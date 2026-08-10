@@ -397,6 +397,7 @@ fn push_unique(values: &mut Vec<bool>, value: bool) {
     }
 }
 
+#[allow(clippy::nonminimal_bool)]
 fn packed_arithmetic(
     left: &PackedLogic,
     right: &PackedLogic,
