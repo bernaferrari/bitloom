@@ -94,7 +94,7 @@ export function ShareCard(props: {
       <Show when={props.collaboration}>{(collaboration) =>
         <CollaborationPanel locale={locale()} {...collaboration()} />
       }</Show>
-      <div class="rounded-xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-3">
+      <div class="rounded-md border border-border bg-card p-3">
         <div class="flex items-start justify-between gap-2">
           <div>
             <div class="text-[15px] font-semibold tracking-normal">{props.projectName}</div>

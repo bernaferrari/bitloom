@@ -1,11 +1,13 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServerRuntime } from "../../collab-server/src/runtime";
 import type { CollaborationServerEnvironment } from "../../collab-server/src/config";
 import { openBlankProject, placePartAtWorld, primaryShortcut } from "./helpers";
+
+test.describe.configure({ mode: "serial" });
 
 const ORIGIN = "http://127.0.0.1:4173";
 let dataDirectory = "";
@@ -37,9 +39,16 @@ test.afterAll(async () => {
 
 async function injectIdentity(page: Page, credential: string, displayName: string) {
   await page.addInitScript(({ credential: token, displayName: name }) => {
+    sessionStorage.setItem("e2e:external-identity", token);
     (window as unknown as {
-      signalFoundryCollaborationIdentity: { credential: string; displayName: string };
-    }).signalFoundryCollaborationIdentity = { credential: token, displayName: name };
+      signalFoundryCollaborationIdentity: {
+        displayName: string;
+        getCredential: () => Promise<string>;
+      };
+    }).signalFoundryCollaborationIdentity = {
+      displayName: name,
+      getCredential: async () => sessionStorage.getItem("e2e:external-identity") ?? "",
+    };
   }, { credential, displayName });
 }
 
@@ -65,10 +74,11 @@ async function createIdentityContext(
   browser: Browser,
   userId: string,
   displayName: string,
+  ttlMs = 60 * 60 * 1_000,
 ): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({ baseURL: ORIGIN });
   const page = await context.newPage();
-  await injectIdentity(page, runtime.identities.issue(userId, displayName, 60 * 60 * 1_000), displayName);
+  await injectIdentity(page, runtime.identities.issue(userId, displayName, ttlMs), displayName);
   return { context, page };
 }
 
@@ -88,7 +98,7 @@ test("renews authorization, converges offline edits, and enforces room lifecycle
   await page.locator("[data-collaboration-invite-editor]").click();
   const editorInvite = await page.locator("[data-collaboration-generated-invite]").textContent();
   expect(editorInvite).toBeTruthy();
-  const editor = await createIdentityContext(browser, "editor", "Ada Editor");
+  const editor = await createIdentityContext(browser, "editor", "Ada Editor", 15 * 60 * 1_000);
   try {
     const { studio: editorStudio, canvas: editorCanvas } = await openBlankProject(editor.page);
     await placePartAtWorld(editor.page, "C-AND", 500, 400);
@@ -119,6 +129,9 @@ test("renews authorization, converges offline edits, and enforces room lifecycle
     // session and update both the visible role and local mutation policy.
     serverNow += 16 * 60 * 1_000;
     await runtime.memberships.setMembership(roomId!, "editor", "viewer");
+    await editor.page.evaluate((credential) => {
+      sessionStorage.setItem("e2e:external-identity", credential);
+    }, runtime.identities.issue("editor", "Ada Editor", 60 * 60 * 1_000));
     await editor.page.locator("[data-collaboration-work-offline]").click();
     await editor.page.locator("[data-collaboration-reconnect]").click();
     await expect(editor.page.locator("[data-collaboration-state=connected]")).toBeVisible();
@@ -179,7 +192,80 @@ test("guest collaboration panel is accessible and contained at every viewport", 
   expect(panel!.y).toBeGreaterThanOrEqual(0);
   expect(panel!.x + panel!.width).toBeLessThanOrEqual(viewport!.width);
   expect(panel!.y + panel!.height).toBeLessThanOrEqual(viewport!.height);
+  const styledButton = page.locator("[data-collaboration-panel] .cs-btn").filter({ has: page.locator("svg") }).first();
+  const buttonStyle = await styledButton.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      display: style.display,
+      alignItems: style.alignItems,
+      justifyContent: style.justifyContent,
+      gap: style.gap,
+      backgroundColor: style.backgroundColor,
+      height: element.getBoundingClientRect().height,
+    };
+  });
+  expect(["inline-flex", "flex"]).toContain(buttonStyle.display);
+  expect(buttonStyle).toMatchObject({
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "8px",
+  });
+  expect(buttonStyle.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+  expect(buttonStyle.height).toBeGreaterThanOrEqual(testInfo.project.name === "chromium-800x1280" ? 44 : 32);
+  await expect(page.locator("[data-collaboration-panel]")).toHaveScreenshot("collaboration-panel.png", {
+    animations: "disabled",
+    mask: [
+      page.locator("[data-collaboration-room]"),
+      page.getByLabel("Server", { exact: true }),
+    ],
+    maskColor: "#0c1118",
+  });
   await page.locator("[data-collaboration-panel]").screenshot({
     path: testInfo.outputPath(`collaboration-panel-${testInfo.project.name}.png`),
   });
+  if (testInfo.project.name === "chromium-1440x900") {
+    const firstDownload = page.waitForEvent("download");
+    await page.locator("[data-collaboration-export-recovery]").click();
+    const firstPath = await (await firstDownload).path();
+    expect(firstPath).not.toBeNull();
+    const firstRecovery = await readFile(firstPath!, "utf8");
+    expect(JSON.parse(firstRecovery)).toMatchObject({ version: 1, displayName: "Guest Designer" });
+
+    serverNow += 16 * 60 * 1_000;
+    await page.evaluate(() => sessionStorage.clear());
+    await page.reload();
+    await openCollaborationPanel(page);
+    await expect(page.locator("[data-collaboration-state=connected]")).toBeVisible();
+    await expect(page.locator("[data-collaboration-identity-kind]")).toHaveText("Guest");
+
+    const replay = await browserContextForRecovery(page, firstRecovery);
+    await expect(replay.locator("[data-collaboration-error]")).toBeVisible();
+    await replay.reload();
+    await openCollaborationPanel(replay);
+    await expect(replay.locator("[data-collaboration-state=local]")).toBeVisible();
+    await replay.context().close();
+
+    const currentDownload = page.waitForEvent("download");
+    await page.locator("[data-collaboration-export-recovery]").click();
+    const currentPath = await (await currentDownload).path();
+    const currentRecovery = await readFile(currentPath!, "utf8");
+    await page.locator("[data-collaboration-forget]").click();
+    await page.locator("[data-collaboration-confirm-forget]").click();
+    await expect(page.locator("[data-collaboration-state=local]")).toBeVisible();
+
+    const forgotten = await browserContextForRecovery(page, currentRecovery);
+    await expect(forgotten.locator("[data-collaboration-error]")).toBeVisible();
+    await forgotten.context().close();
+  }
 });
+
+async function browserContextForRecovery(sourcePage: Page, recovery: string): Promise<Page> {
+  const context = await sourcePage.context().browser()!.newContext({ baseURL: ORIGIN });
+  const page = await context.newPage();
+  await openBlankProject(page);
+  await openCollaborationPanel(page);
+  await page.getByText("Recover guest access", { exact: true }).click();
+  await page.getByLabel("Recovery key", { exact: true }).fill(recovery);
+  await page.locator("[data-collaboration-recover]").click();
+  return page;
+}

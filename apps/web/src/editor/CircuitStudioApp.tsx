@@ -3684,7 +3684,10 @@ function toggleClock() {
     setMeUser(me.user);
     undo = createUndoStack(binding, "local");
     const injectedCollaborationIdentity = (window as unknown as {
-      signalFoundryCollaborationIdentity?: { credential: string; displayName: string };
+      signalFoundryCollaborationIdentity?: {
+        displayName: string;
+        getCredential: () => string | Promise<string>;
+      };
     }).signalFoundryCollaborationIdentity;
     collaborationController = createStudioCollaborationController({
       localRoomId: localCollaborationRoom,
@@ -3696,7 +3699,9 @@ function toggleClock() {
       onState: setCollaborationState,
       onRole: setRole,
       onAwarenessChange: updatePeerPresence,
-      getExternalIdentityCredential: () => injectedCollaborationIdentity?.credential ?? null,
+      ...(injectedCollaborationIdentity
+        ? { getExternalIdentityCredential: () => injectedCollaborationIdentity.getCredential() }
+        : {}),
     });
 
     const onSemanticPlace = (event: Event) => {
@@ -3791,8 +3796,7 @@ function toggleClock() {
       const loaded = await hydrateActiveDocument();
       installPersistence();
       collaborationController?.installLocal();
-      if (localStorage.getItem(collaborationStorageKey)
-        && sessionStorage.getItem(collaborationCredentialKey)) {
+      if (localStorage.getItem(collaborationStorageKey)) {
         try {
           await collaborationController?.reconnect();
         } catch {
@@ -10345,7 +10349,10 @@ onOpenSupport={openSettingsSupport}
               collaboration={{
                 state: collaborationState(),
                 ...((window as unknown as {
-                  signalFoundryCollaborationIdentity?: { displayName: string };
+                  signalFoundryCollaborationIdentity?: {
+                    displayName: string;
+                    getCredential: () => string | Promise<string>;
+                  };
                 }).signalFoundryCollaborationIdentity?.displayName
                   ? { externalDisplayName: (window as unknown as {
                     signalFoundryCollaborationIdentity: { displayName: string };
@@ -10356,6 +10363,18 @@ onOpenSupport={openSettingsSupport}
                 onReconnect: () => collaborationController!.reconnect(),
                 onWorkOffline: () => collaborationController?.workOffline(),
                 onLeaveRoom: () => collaborationController!.leaveRoom(),
+                onExportGuestRecovery: () => {
+                  const payload = collaborationController!.exportGuestRecovery();
+                  const bridge = getDesktopBridge();
+                  if (!bridge?.saveFile) throw new Error("collaboration_recovery_export_unavailable");
+                  void bridge.saveFile({
+                    name: `signal-foundry-guest-recovery-${Date.now()}.json`,
+                    data: payload,
+                    mime: "application/json",
+                  });
+                },
+                onRecoverGuest: (payload) => collaborationController!.recoverGuest(payload),
+                onForgetGuest: () => collaborationController!.forgetGuest(),
                 onCreateInvite: (inviteRole) => collaborationController!.createInvite(inviteRole),
                 onRevokeInvite: (inviteId) => collaborationController!.revokeInvite(inviteId),
               }}

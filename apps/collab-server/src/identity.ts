@@ -9,10 +9,6 @@ export interface IdentityVerifier {
   verify(credential: string): Promise<AuthenticatedIdentity>;
 }
 
-export interface GuestIdentityIssuer {
-  issueGuest(displayName: string): Promise<{ credential: string; identity: AuthenticatedIdentity; expiresAt: number }>;
-}
-
 export const MAX_IDENTITY_TTL_MS = 60 * 60 * 1_000;
 
 export function normalizeIdentityText(value: string): string {
@@ -57,18 +53,4 @@ export class SignedIdentityVerifier implements IdentityVerifier {
     }, this.secret);
   }
 
-  async issueGuest(displayName: string): Promise<{
-    credential: string;
-    identity: AuthenticatedIdentity;
-    expiresAt: number;
-  }> {
-    displayName = normalizeIdentityText(displayName);
-    const userId = `guest-${randomUUID()}`;
-    const ttlMs = 60 * 60 * 1_000;
-    return {
-      credential: this.issue(userId, displayName, ttlMs),
-      identity: { userId, displayName },
-      expiresAt: this.now() + ttlMs,
-    };
-  }
 }

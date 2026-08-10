@@ -8,7 +8,13 @@ export type BadgeProps = JSX.HTMLAttributes<HTMLSpanElement> & {
 export function Badge(props: BadgeProps) {
   const [local, rest] = splitProps(props, ["variant", "class", "children"]);
   const className = () =>
-    ["cs-badge", local.variant === "live" ? "cs-badge--live" : "", local.class ?? ""]
+    [
+      "cs-badge",
+      local.variant === "live" ? "cs-badge--live" : "",
+      local.variant === "success" ? "cs-badge--success" : "",
+      local.variant === "warn" ? "cs-badge--warn" : "",
+      local.class ?? "",
+    ]
       .filter(Boolean)
       .join(" ");
   return (

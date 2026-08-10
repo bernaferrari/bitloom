@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { CollaborationRole } from "@signal-foundry/collab";
-import type { GuestIdentityIssuer, IdentityVerifier } from "./identity.js";
+import type { IdentityVerifier } from "./identity.js";
+import type { GuestCredentialPair, GuestIdentityIssuer } from "./guestIdentity.js";
 import type { RoomAccessService } from "./membership.js";
 import { FixedWindowRateLimiter } from "./rateLimit.js";
 
@@ -34,6 +35,21 @@ function sendJson(response: ServerResponse, status: number, value: unknown, orig
 
 function rejectRequest(response: ServerResponse, status: number, origin?: string): void {
   sendJson(response, status, { error: "request_rejected" }, origin);
+}
+
+function sendGuestCredential(
+  response: ServerResponse,
+  status: number,
+  guest: GuestCredentialPair,
+  origin: string,
+): void {
+  sendJson(response, status, {
+    credential: guest.credential,
+    displayName: guest.identity.displayName,
+    expiresAt: guest.expiresAt,
+    refreshCredential: guest.refreshCredential,
+    refreshExpiresAt: guest.refreshExpiresAt,
+  }, origin);
 }
 
 async function readJsonBody(
@@ -110,12 +126,25 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
         guestLimiter.consume(request.socket.remoteAddress ?? "unknown");
         const body = await readJsonBody(request, Math.min(maxBodyBytes, 1_024));
         if (typeof body.displayName !== "string") throw new Error("invalid_identity");
-        const guest = await options.guestIdentities.issueGuest(body.displayName);
-        sendJson(response, 201, {
-          credential: guest.credential,
-          displayName: guest.identity.displayName,
-          expiresAt: guest.expiresAt,
-        }, acceptedOrigin);
+        const guest = await options.guestIdentities.issueGuest(body.displayName, acceptedOrigin);
+        sendGuestCredential(response, 201, guest, acceptedOrigin);
+        return true;
+      }
+      if (url.pathname === "/v1/identity/guest/refresh") {
+        if (!options.guestIdentities || !acceptedOrigin) throw new Error("guest_identity_disabled");
+        guestLimiter.consume(request.socket.remoteAddress ?? "unknown");
+        const body = await readJsonBody(request, Math.min(maxBodyBytes, 1_024));
+        if (typeof body.refreshCredential !== "string") throw new Error("invalid_identity");
+        const guest = await options.guestIdentities.refreshGuest(body.refreshCredential, acceptedOrigin);
+        sendGuestCredential(response, 200, guest, acceptedOrigin);
+        return true;
+      }
+      if (url.pathname === "/v1/identity/guest/forget") {
+        if (!options.guestIdentities || !acceptedOrigin) throw new Error("guest_identity_disabled");
+        const body = await readJsonBody(request, Math.min(maxBodyBytes, 1_024));
+        if (typeof body.refreshCredential !== "string") throw new Error("invalid_identity");
+        await options.guestIdentities.forgetGuest(body.refreshCredential, acceptedOrigin);
+        sendJson(response, 200, { forgotten: true }, acceptedOrigin);
         return true;
       }
       const credential = bearerCredential(request);

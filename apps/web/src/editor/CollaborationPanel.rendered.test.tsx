@@ -20,6 +20,9 @@ describe("CollaborationPanel", () => {
       onReconnect={vi.fn()}
       onWorkOffline={vi.fn()}
       onLeaveRoom={vi.fn()}
+      onExportGuestRecovery={vi.fn()}
+      onRecoverGuest={vi.fn()}
+      onForgetGuest={vi.fn()}
       onCreateInvite={vi.fn()}
       onRevokeInvite={vi.fn()}
     />);
@@ -31,6 +34,8 @@ describe("CollaborationPanel", () => {
   it("exposes owner room, peer identities, invite roles, and distinct offline and leave actions", async () => {
     const createInvite = vi.fn(async (role: "editor" | "viewer") => ({ token: `${role}-token`, inviteId: `${role}-id` }));
     const workOffline = vi.fn();
+    const exportRecovery = vi.fn();
+    const forgetGuest = vi.fn(async () => undefined);
     rendered = renderSolid(() => <CollaborationPanel
       locale="en"
       state={{
@@ -48,6 +53,9 @@ describe("CollaborationPanel", () => {
       onReconnect={vi.fn()}
       onWorkOffline={workOffline}
       onLeaveRoom={vi.fn()}
+      onExportGuestRecovery={exportRecovery}
+      onRecoverGuest={vi.fn()}
+      onForgetGuest={forgetGuest}
       onCreateInvite={createInvite}
       onRevokeInvite={vi.fn()}
     />);
@@ -60,5 +68,12 @@ describe("CollaborationPanel", () => {
     expect(rendered.container.querySelector("[data-collaboration-generated-invite]")?.textContent).toBe("viewer-token");
     (rendered.container.querySelector("[data-collaboration-work-offline]") as HTMLButtonElement).click();
     expect(workOffline).toHaveBeenCalledOnce();
+    (rendered.container.querySelector("[data-collaboration-export-recovery]") as HTMLButtonElement).click();
+    expect(exportRecovery).toHaveBeenCalledOnce();
+    (rendered.container.querySelector("[data-collaboration-forget]") as HTMLButtonElement).click();
+    expect(rendered.container.querySelector("[data-collaboration-confirm-forget]")).not.toBeNull();
+    (rendered.container.querySelector("[data-collaboration-confirm-forget]") as HTMLButtonElement).click();
+    await Promise.resolve();
+    expect(forgetGuest).toHaveBeenCalledOnce();
   });
 });

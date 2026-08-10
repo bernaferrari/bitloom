@@ -6,6 +6,7 @@ import { createCollaborationServer } from "./server.js";
 import type { CollaborationServerEnvironment } from "./config.js";
 import { createControlPlaneHandler } from "./controlPlane.js";
 import { SignedIdentityVerifier } from "./identity.js";
+import { DurableGuestIdentityIssuer, FileGuestRefreshStore } from "./guestIdentity.js";
 
 export type ServerRuntimeOptions = { now?: () => number; sessionTtlMs?: number };
 
@@ -20,6 +21,13 @@ export async function createServerRuntime(
   }
   const access = new RoomAccessService(memberships, config.secret, options.now);
   const identities = new SignedIdentityVerifier(config.identitySecret, options.now);
+  const guestIdentities = config.allowGuestIdentity
+    ? new DurableGuestIdentityIssuer(
+      identities,
+      new FileGuestRefreshStore(join(config.dataDirectory, "guest-identities.json")),
+      options.now,
+    )
+    : undefined;
   const server = createCollaborationServer({
     access,
     documents: new FileDocumentStore(join(config.dataDirectory, "documents")),
@@ -27,7 +35,7 @@ export async function createServerRuntime(
     controlPlane: createControlPlaneHandler({
       access,
       identities,
-      ...(config.allowGuestIdentity ? { guestIdentities: identities } : {}),
+      ...(guestIdentities ? { guestIdentities } : {}),
       allowedOrigins: config.allowedOrigins,
       ...(options.sessionTtlMs ? { sessionTtlMs: options.sessionTtlMs } : {}),
     }),

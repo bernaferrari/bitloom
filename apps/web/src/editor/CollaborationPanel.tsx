@@ -1,10 +1,12 @@
 import {
   LucideCopy,
+  LucideDownload,
   LucideLink,
   LucideLogOut,
   LucideRefreshCw,
   LucideUnplug,
   LucideUsers,
+  LucideTrash2,
 } from "lucide-solid";
 import { createSignal, For, Show } from "solid-js";
 import type { CollaborationRole } from "@signal-foundry/collab";
@@ -23,6 +25,9 @@ export type CollaborationPanelProps = {
   onReconnect: () => Promise<void>;
   onWorkOffline: () => void;
   onLeaveRoom: () => Promise<void>;
+  onExportGuestRecovery: () => void;
+  onRecoverGuest: (payload: string) => Promise<void>;
+  onForgetGuest: () => Promise<void>;
   onCreateInvite: (role: "editor" | "viewer") => Promise<{ token: string; inviteId: string }>;
   onRevokeInvite: (inviteId: string) => Promise<void>;
 };
@@ -51,6 +56,8 @@ export function CollaborationPanel(props: CollaborationPanelProps) {
   const [serverUrl, setServerUrl] = createSignal(props.defaultServerUrl ?? "http://localhost:1234");
   const [displayName, setDisplayName] = createSignal("");
   const [invite, setInvite] = createSignal("");
+  const [recovery, setRecovery] = createSignal("");
+  const [confirmForget, setConfirmForget] = createSignal(false);
   const [generatedInvite, setGeneratedInvite] = createSignal<{ token: string; inviteId: string } | null>(null);
   const [busy, setBusy] = createSignal(false);
   const [formError, setFormError] = createSignal(false);
@@ -99,14 +106,22 @@ export function CollaborationPanel(props: CollaborationPanelProps) {
             {t("collab.signedInAs", props.locale).replace("{name}", props.externalDisplayName ?? "")}
           </p>
         </Show>
-        <button type="button" class="cs-btn cs-btn--sm w-full" disabled={busy() || !serverUrl() || !effectiveDisplayName()} onClick={() => void run(() => props.onCreateRoom(serverUrl(), effectiveDisplayName()))} data-collaboration-create>
+        <button type="button" class="cs-btn cs-btn--primary cs-btn--sm w-full" disabled={busy() || !serverUrl() || !effectiveDisplayName()} onClick={() => void run(() => props.onCreateRoom(serverUrl(), effectiveDisplayName()))} data-collaboration-create>
           <LucideLink size={15} aria-hidden="true" />{t("collab.create", props.locale)}
         </button>
         <label class="block text-[12px] font-medium" for="collaboration-invite">{t("collab.inviteToken", props.locale)}</label>
         <textarea id="collaboration-invite" class="cs-input min-h-20 w-full resize-y" value={invite()} onInput={(event) => setInvite(event.currentTarget.value)} />
-        <button type="button" class="cs-btn cs-btn--sm w-full" disabled={busy() || !serverUrl() || !effectiveDisplayName() || !invite()} onClick={() => void run(() => props.onJoinRoom(serverUrl(), effectiveDisplayName(), invite()))} data-collaboration-join>
+        <button type="button" class="cs-btn cs-btn--primary cs-btn--sm w-full" disabled={busy() || !serverUrl() || !effectiveDisplayName() || !invite()} onClick={() => void run(() => props.onJoinRoom(serverUrl(), effectiveDisplayName(), invite()))} data-collaboration-join>
           {t("collab.join", props.locale)}
         </button>
+        <details class="rounded-md border border-border p-2">
+          <summary class="cursor-pointer text-[12px] font-medium">{t("collab.recoverGuest", props.locale)}</summary>
+          <label class="mt-2 block text-[12px] font-medium" for="collaboration-recovery">{t("collab.recoveryKey", props.locale)}</label>
+          <textarea id="collaboration-recovery" class="cs-input mt-1 min-h-20 w-full resize-y font-mono" value={recovery()} onInput={(event) => setRecovery(event.currentTarget.value)} />
+          <button type="button" class="cs-btn cs-btn--sm mt-2 w-full" disabled={busy() || !recovery()} onClick={() => void run(() => props.onRecoverGuest(recovery()))} data-collaboration-recover>
+            {t("collab.recover", props.locale)}
+          </button>
+        </details>
       </form>
     }>
       <div class="space-y-2 text-[12px]">
@@ -160,6 +175,18 @@ export function CollaborationPanel(props: CollaborationPanelProps) {
         </div>
         <Show when={props.state.identityKind === "guest"}>
           <p class="text-[12px] text-muted-foreground">{t("collab.guestLimits", props.locale)}</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" class="cs-btn cs-btn--sm" onClick={props.onExportGuestRecovery} data-collaboration-export-recovery>
+              <LucideDownload size={15} aria-hidden="true" />{t("collab.exportRecovery", props.locale)}
+            </button>
+            <Show when={confirmForget()} fallback={<button type="button" class="cs-btn cs-btn--destructive cs-btn--sm" onClick={() => setConfirmForget(true)} data-collaboration-forget>
+              <LucideTrash2 size={15} aria-hidden="true" />{t("collab.forgetGuest", props.locale)}
+            </button>}>
+              <button type="button" class="cs-btn cs-btn--destructive cs-btn--sm" disabled={busy()} onClick={() => void run(props.onForgetGuest)} data-collaboration-confirm-forget>
+                {t("collab.confirmForget", props.locale)}
+              </button>
+            </Show>
+          </div>
         </Show>
       </div>
     </Show>

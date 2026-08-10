@@ -60,12 +60,24 @@ describe("CollaborationControlClient", () => {
     const fetch = vi.fn(async (_input: URL | RequestInfo, init?: RequestInit) => new Response(
       JSON.stringify(init?.headers && "Authorization" in (init.headers as Record<string, string>)
         ? { left: true }
-        : { credential: "guest-token", displayName: "Ada", expiresAt: 123 }),
+        : {
+          credential: "guest-token",
+          displayName: "Ada",
+          expiresAt: 123,
+          refreshCredential: "refresh-token",
+          refreshExpiresAt: 456,
+        }),
       { status: init?.headers && "Authorization" in (init.headers as Record<string, string>) ? 200 : 201,
         headers: { "Content-Type": "application/json" } },
     ));
     await expect(CollaborationControlClient.bootstrapGuest("https://collab.test", "Ada", fetch))
-      .resolves.toEqual({ credential: "guest-token", displayName: "Ada", expiresAt: 123 });
+      .resolves.toEqual({
+        credential: "guest-token",
+        displayName: "Ada",
+        expiresAt: 123,
+        refreshCredential: "refresh-token",
+        refreshExpiresAt: 456,
+      });
     expect(fetch.mock.calls[0]?.[1]).toMatchObject({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ displayName: "Ada" }),
@@ -77,5 +89,9 @@ describe("CollaborationControlClient", () => {
     });
     await expect(client.leaveRoom("room-a")).resolves.toBeUndefined();
     expect(fetch.mock.calls[1]?.[0]).toEqual(new URL("https://collab.test/v1/rooms/room-a/leave"));
+    await expect(CollaborationControlClient.refreshGuest("https://collab.test", "refresh-token", fetch))
+      .resolves.toMatchObject({ refreshCredential: "refresh-token" });
+    await expect(CollaborationControlClient.forgetGuest("https://collab.test", "refresh-token", fetch))
+      .resolves.toBeUndefined();
   });
 });

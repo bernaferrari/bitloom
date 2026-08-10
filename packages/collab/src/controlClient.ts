@@ -17,6 +17,8 @@ export type GuestIdentity = {
   credential: string;
   displayName: string;
   expiresAt: number;
+  refreshCredential: string;
+  refreshExpiresAt: number;
 };
 
 function isRole(value: unknown): value is CollaborationRole {
@@ -58,10 +60,50 @@ export class CollaborationControlClient {
     displayName: string,
     fetchImplementation: typeof globalThis.fetch = globalThis.fetch.bind(globalThis),
   ): Promise<GuestIdentity> {
-    const response = await fetchImplementation(new URL("/v1/identity/guest", baseUrl), {
+    return CollaborationControlClient.guestCredentialRequest(
+      baseUrl,
+      "/v1/identity/guest",
+      { displayName },
+      fetchImplementation,
+    );
+  }
+
+  static async refreshGuest(
+    baseUrl: string,
+    refreshCredential: string,
+    fetchImplementation: typeof globalThis.fetch = globalThis.fetch.bind(globalThis),
+  ): Promise<GuestIdentity> {
+    return CollaborationControlClient.guestCredentialRequest(
+      baseUrl,
+      "/v1/identity/guest/refresh",
+      { refreshCredential },
+      fetchImplementation,
+    );
+  }
+
+  static async forgetGuest(
+    baseUrl: string,
+    refreshCredential: string,
+    fetchImplementation: typeof globalThis.fetch = globalThis.fetch.bind(globalThis),
+  ): Promise<void> {
+    const response = await fetchImplementation(new URL("/v1/identity/guest/forget", baseUrl), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ displayName }),
+      body: JSON.stringify({ refreshCredential }),
+    });
+    if (!response.ok) throw new CollaborationControlError(response.status);
+  }
+
+  private static async guestCredentialRequest(
+    baseUrl: string,
+    path: string,
+    body: Record<string, unknown>,
+    fetchImplementation: typeof globalThis.fetch,
+  ): Promise<GuestIdentity> {
+    const response = await fetchImplementation(new URL(path, baseUrl), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
     });
     if (!response.ok) throw new CollaborationControlError(response.status);
     const value: unknown = await response.json();
@@ -70,7 +112,8 @@ export class CollaborationControlClient {
     }
     const candidate = value as Record<string, unknown>;
     if (typeof candidate.credential !== "string" || typeof candidate.displayName !== "string"
-      || !Number.isSafeInteger(candidate.expiresAt)) throw new CollaborationControlError(502);
+      || !Number.isSafeInteger(candidate.expiresAt) || typeof candidate.refreshCredential !== "string"
+      || !Number.isSafeInteger(candidate.refreshExpiresAt)) throw new CollaborationControlError(502);
     return candidate as GuestIdentity;
   }
 

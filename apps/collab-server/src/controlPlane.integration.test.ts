@@ -62,8 +62,17 @@ describe("collaboration control plane", () => {
     const runtime = await startRuntime(directory);
     const response = await post(runtime.server, "/v1/identity/guest", null, { displayName: "  Ada  " });
     expect(response.status).toBe(201);
-    const guest = await response.json() as { credential: string; displayName: string; expiresAt: number };
-    expect(guest).toMatchObject({ displayName: "Ada", expiresAt: expect.any(Number) });
+    const guest = await response.json() as {
+      credential: string;
+      displayName: string;
+      expiresAt: number;
+      refreshCredential: string;
+    };
+    expect(guest).toMatchObject({
+      displayName: "Ada",
+      expiresAt: expect.any(Number),
+      refreshCredential: expect.any(String),
+    });
     await expect(runtime.identities.verify(guest.credential)).resolves.toMatchObject({
       userId: expect.stringMatching(/^guest-/),
       displayName: "Ada",
@@ -83,12 +92,25 @@ describe("collaboration control plane", () => {
       body: JSON.stringify({ displayName: "No origin" }),
     });
     expect(noOrigin.status).toBe(401);
-    for (let request = 1; request < 10; request += 1) {
-      expect((await post(runtime.server, "/v1/identity/guest", null, {
+    const refreshed = await post(runtime.server, "/v1/identity/guest/refresh", null, {
+      refreshCredential: guest.refreshCredential,
+    });
+    expect(refreshed.status).toBe(200);
+    expect((await refreshed.json() as { refreshCredential: string }).refreshCredential)
+      .not.toBe(guest.refreshCredential);
+    expect((await post(runtime.server, "/v1/identity/guest/refresh", null, {
+      refreshCredential: guest.refreshCredential,
+    })).status).toBe(401);
+
+    const rateDirectory = await mkdtemp(join(tmpdir(), "signal-foundry-control-"));
+    directories.push(rateDirectory);
+    const rateRuntime = await startRuntime(rateDirectory);
+    for (let request = 0; request < 10; request += 1) {
+      expect((await post(rateRuntime.server, "/v1/identity/guest", null, {
         displayName: `Guest ${request}`,
       })).status).toBe(201);
     }
-    expect((await post(runtime.server, "/v1/identity/guest", null, {
+    expect((await post(rateRuntime.server, "/v1/identity/guest", null, {
       displayName: "Rate limited",
     })).status).toBe(401);
 

@@ -6,6 +6,7 @@ import { HomePage } from "./pages/HomePage";
 import { ProjectPage } from "./pages/ProjectPage";
 import { QuizPage } from "./pages/QuizPage";
 import { AnalyticsPage } from "./pages/AnalyticsPage";
+import "@signal-foundry/ui/styles.css";
 import "./index.css";
 
 const root = document.getElementById("root");

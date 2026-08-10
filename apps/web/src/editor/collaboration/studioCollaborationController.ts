@@ -37,6 +37,9 @@ export type StudioCollaborationController = {
   reconnect(): Promise<void>;
   workOffline(): void;
   leaveRoom(): Promise<void>;
+  exportGuestRecovery(): string;
+  recoverGuest(payload: string): Promise<void>;
+  forgetGuest(): Promise<void>;
   createInvite(role: "editor" | "viewer"): Promise<{ token: string; inviteId: string }>;
   revokeInvite(inviteId: string): Promise<void>;
   handleOffline(): void;
@@ -68,6 +71,15 @@ type StoredRoom = {
   displayName: string;
 };
 
+type StoredGuestSession = { credential: string; expiresAt: number };
+type GuestRecovery = {
+  version: 1;
+  baseUrl: string;
+  roomId: string;
+  displayName: string;
+  refreshCredential: string;
+};
+
 function isRole(value: unknown): value is CollaborationRole {
   return value === "owner" || value === "editor" || value === "viewer";
 }
@@ -80,6 +92,10 @@ function parseStoredRoom(raw: string): StoredRoom {
   const candidate = value as Record<string, unknown>;
   if (typeof candidate.baseUrl !== "string" || typeof candidate.roomId !== "string"
     || !isRole(candidate.role)) throw new Error("collaboration_config_invalid");
+  const baseUrl = new URL(candidate.baseUrl);
+  if ((baseUrl.protocol !== "http:" && baseUrl.protocol !== "https:") || !candidate.roomId) {
+    throw new Error("collaboration_config_invalid");
+  }
   return {
     baseUrl: candidate.baseUrl,
     roomId: candidate.roomId,
@@ -87,6 +103,25 @@ function parseStoredRoom(raw: string): StoredRoom {
     identityKind: candidate.identityKind === "guest" ? "guest" : "external",
     displayName: typeof candidate.displayName === "string" ? candidate.displayName : "",
   };
+}
+
+function parseGuestRecovery(raw: string): GuestRecovery {
+  const value: unknown = JSON.parse(raw);
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error("collaboration_recovery_invalid");
+  }
+  const candidate = value as Record<string, unknown>;
+  if (candidate.version !== 1 || typeof candidate.baseUrl !== "string"
+    || typeof candidate.roomId !== "string" || typeof candidate.displayName !== "string"
+    || typeof candidate.refreshCredential !== "string" || !candidate.roomId
+    || !candidate.displayName || !candidate.refreshCredential) {
+    throw new Error("collaboration_recovery_invalid");
+  }
+  const baseUrl = new URL(candidate.baseUrl);
+  if (baseUrl.protocol !== "http:" && baseUrl.protocol !== "https:") {
+    throw new Error("collaboration_recovery_invalid");
+  }
+  return candidate as GuestRecovery;
 }
 
 function webSocketUrl(baseUrl: string): string {
@@ -125,6 +160,7 @@ export function collaborationMutationAllowed(
 export function createStudioCollaborationController(options: ControllerOptions): StudioCollaborationController {
   const durableStorage = options.localStorage ?? globalThis.localStorage;
   const credentialStorage = options.sessionStorage ?? globalThis.sessionStorage;
+  const refreshKey = `${options.credentialKey}:refresh`;
   let provider: CollaborationProvider | undefined;
   let unsubscribeProvider: (() => void) | undefined;
   let stopLocal: (() => void) | undefined;
@@ -168,6 +204,50 @@ export function createStudioCollaborationController(options: ControllerOptions):
     options.onRole(role);
   }
 
+  function persistGuestIdentity(guest: {
+    credential: string;
+    expiresAt: number;
+    refreshCredential: string;
+  }) {
+    credentialStorage.setItem(options.credentialKey, JSON.stringify({
+      credential: guest.credential,
+      expiresAt: guest.expiresAt,
+    } satisfies StoredGuestSession));
+    durableStorage.setItem(refreshKey, guest.refreshCredential);
+  }
+
+  async function externalIdentityCredential(): Promise<string> {
+    const credential = await options.getExternalIdentityCredential?.();
+    if (!credential) throw new Error("collaboration_identity_unavailable");
+    return credential;
+  }
+
+  async function identityCredential(room: StoredRoom): Promise<string> {
+    if (room.identityKind === "external") return externalIdentityCredential();
+    const stored = credentialStorage.getItem(options.credentialKey);
+    if (stored) {
+      try {
+        const session = JSON.parse(stored) as Partial<StoredGuestSession>;
+        if (typeof session.credential === "string" && typeof session.expiresAt === "number"
+          && session.expiresAt - Date.now() > 30_000) return session.credential;
+      } catch {
+        // Refresh below from the durable rotating credential.
+      }
+    }
+    const refreshCredential = durableStorage.getItem(refreshKey);
+    if (!refreshCredential) throw new Error("collaboration_guest_recovery_unavailable");
+    const guest = await CollaborationControlClient.refreshGuest(room.baseUrl, refreshCredential);
+    persistGuestIdentity(guest);
+    return guest.credential;
+  }
+
+  function clientFor(room: StoredRoom): CollaborationControlClient {
+    return new CollaborationControlClient({
+      baseUrl: room.baseUrl,
+      identityCredential: () => identityCredential(room),
+    });
+  }
+
   const applySnapshot = (room: StoredRoom, snapshot: CollaborationProviderSnapshot) => {
     const mode: StudioCollaborationState["mode"] = snapshot.status === "authentication-failed" || snapshot.status === "error"
       ? "error"
@@ -181,7 +261,6 @@ export function createStudioCollaborationController(options: ControllerOptions):
 
   async function connect(connection: {
     room: StoredRoom;
-    identityCredential: string;
     token: string;
     intent: "create" | "join" | "resume";
   }) {
@@ -203,10 +282,7 @@ export function createStudioCollaborationController(options: ControllerOptions):
       reason: null,
     });
     options.onRole(connection.room.role);
-    const client = new CollaborationControlClient({
-      baseUrl: connection.room.baseUrl,
-      identityCredential: () => credentialStorage.getItem(options.credentialKey) ?? connection.identityCredential,
-    });
+    const client = clientFor(connection.room);
     let initialToken: string | null = connection.token;
     const roomToken = async () => {
       if (initialToken) {
@@ -236,19 +312,13 @@ export function createStudioCollaborationController(options: ControllerOptions):
     unsubscribeProvider = provider.subscribe((snapshot) => applySnapshot(connection.room, snapshot));
     applySnapshot(connection.room, provider.getSnapshot());
     durableStorage.setItem(options.storageKey, JSON.stringify(connection.room));
-    credentialStorage.setItem(options.credentialKey, connection.identityCredential);
   }
 
-  function controlClient(): { client: CollaborationControlClient; room: StoredRoom; identity: string } {
+  function controlClient(): { client: CollaborationControlClient; room: StoredRoom } {
     const raw = durableStorage.getItem(options.storageKey);
-    const identity = credentialStorage.getItem(options.credentialKey);
-    if (!raw || !identity) throw new Error("collaboration_identity_unavailable");
+    if (!raw) throw new Error("collaboration_identity_unavailable");
     const room = parseStoredRoom(raw);
-    return {
-      client: new CollaborationControlClient({ baseUrl: room.baseUrl, identityCredential: identity }),
-      room,
-      identity,
-    };
+    return { client: clientFor(room), room };
   }
 
   async function acquireIdentity(baseUrl: string, displayName: string): Promise<{
@@ -256,19 +326,21 @@ export function createStudioCollaborationController(options: ControllerOptions):
     identityKind: "guest" | "external";
     displayName: string;
   }> {
-    const external = await options.getExternalIdentityCredential?.();
-    if (external) return { credential: external, identityKind: "external", displayName };
+    if (options.getExternalIdentityCredential) {
+      const external = await externalIdentityCredential();
+      return { credential: external, identityKind: "external", displayName };
+    }
     const guest = await CollaborationControlClient.bootstrapGuest(baseUrl, displayName);
+    persistGuestIdentity(guest);
     return { credential: guest.credential, identityKind: "guest", displayName: guest.displayName };
   }
 
   async function resume() {
-    const { client, room, identity } = controlClient();
+    const { client, room } = controlClient();
     const session = await client.openSession(room.roomId);
     room.role = session.role;
     await connect({
       room,
-      identityCredential: identity,
       token: session.token,
       intent: collaborationRoomMarker(options.getDocument()) === room.roomId ? "resume" : "join",
     });
@@ -287,6 +359,7 @@ export function createStudioCollaborationController(options: ControllerOptions):
     if (clearMembership) {
       durableStorage.removeItem(options.storageKey);
       credentialStorage.removeItem(options.credentialKey);
+      durableStorage.removeItem(refreshKey);
       clearCollaborationRoomMarker(options.getDocument());
       authorizedRole = null;
       state = {
@@ -312,22 +385,47 @@ export function createStudioCollaborationController(options: ControllerOptions):
     installLocal,
     async createRoom(baseUrl, displayName) {
       const identity = await acquireIdentity(baseUrl, displayName);
-      const client = new CollaborationControlClient({ baseUrl, identityCredential: identity.credential });
+      const room: StoredRoom = {
+        baseUrl,
+        roomId: "pending",
+        role: "owner",
+        identityKind: identity.identityKind,
+        displayName: identity.displayName,
+      };
+      const client = new CollaborationControlClient({
+        baseUrl,
+        identityCredential: identity.identityKind === "external"
+          ? externalIdentityCredential
+          : () => identityCredential(room),
+      });
       const created = await client.createRoom();
+      room.roomId = created.roomId;
       await connect({
-        room: { baseUrl, roomId: created.roomId, role: created.role, ...identity },
-        identityCredential: identity.credential,
+        room,
         token: created.token,
         intent: "create",
       });
     },
     async joinRoom(baseUrl, displayName, inviteToken) {
       const identity = await acquireIdentity(baseUrl, displayName);
-      const client = new CollaborationControlClient({ baseUrl, identityCredential: identity.credential });
+      const pendingRoom: StoredRoom = {
+        baseUrl,
+        roomId: "pending",
+        role: "viewer",
+        identityKind: identity.identityKind,
+        displayName: identity.displayName,
+      };
+      const client = new CollaborationControlClient({
+        baseUrl,
+        identityCredential: identity.identityKind === "external"
+          ? externalIdentityCredential
+          : () => identityCredential(pendingRoom),
+      });
       const joined = await client.acceptInvite(inviteToken);
+      pendingRoom.roomId = joined.roomId;
+      pendingRoom.role = joined.role;
       await connect({
-        room: { baseUrl, roomId: joined.roomId, role: joined.role, ...identity },
-        identityCredential: identity.credential,
+        room: pendingRoom,
         token: joined.token,
         intent: "join",
       });
@@ -354,6 +452,61 @@ export function createStudioCollaborationController(options: ControllerOptions):
     async leaveRoom() {
       const { client, room } = controlClient();
       await client.leaveRoom(room.roomId);
+      if (room.identityKind === "guest") {
+        const refreshCredential = durableStorage.getItem(refreshKey);
+        if (refreshCredential) {
+          try { await CollaborationControlClient.forgetGuest(room.baseUrl, refreshCredential); } catch { /* membership is already revoked */ }
+        }
+      }
+      returnToLocal(true);
+    },
+    exportGuestRecovery() {
+      const raw = durableStorage.getItem(options.storageKey);
+      const refreshCredential = durableStorage.getItem(refreshKey);
+      if (!raw || !refreshCredential) throw new Error("collaboration_guest_recovery_unavailable");
+      const room = parseStoredRoom(raw);
+      if (room.identityKind !== "guest") throw new Error("collaboration_guest_recovery_unavailable");
+      return JSON.stringify({
+        version: 1,
+        baseUrl: room.baseUrl,
+        roomId: room.roomId,
+        displayName: room.displayName,
+        refreshCredential,
+      } satisfies GuestRecovery);
+    },
+    async recoverGuest(payload) {
+      const recovery = parseGuestRecovery(payload);
+      const room: StoredRoom = {
+        baseUrl: recovery.baseUrl,
+        roomId: recovery.roomId,
+        role: "viewer",
+        identityKind: "guest",
+        displayName: recovery.displayName,
+      };
+      const previousRoom = durableStorage.getItem(options.storageKey);
+      const previousRefresh = durableStorage.getItem(refreshKey);
+      const previousSession = credentialStorage.getItem(options.credentialKey);
+      durableStorage.setItem(options.storageKey, JSON.stringify(room));
+      durableStorage.setItem(refreshKey, recovery.refreshCredential);
+      credentialStorage.removeItem(options.credentialKey);
+      try {
+        await resume();
+      } catch (error) {
+        if (previousRoom === null) durableStorage.removeItem(options.storageKey);
+        else durableStorage.setItem(options.storageKey, previousRoom);
+        if (previousRefresh === null) durableStorage.removeItem(refreshKey);
+        else durableStorage.setItem(refreshKey, previousRefresh);
+        if (previousSession === null) credentialStorage.removeItem(options.credentialKey);
+        else credentialStorage.setItem(options.credentialKey, previousSession);
+        throw error;
+      }
+    },
+    async forgetGuest() {
+      const raw = durableStorage.getItem(options.storageKey);
+      const refreshCredential = durableStorage.getItem(refreshKey);
+      if (!raw || !refreshCredential) throw new Error("collaboration_guest_recovery_unavailable");
+      const room = parseStoredRoom(raw);
+      await CollaborationControlClient.forgetGuest(room.baseUrl, refreshCredential);
       returnToLocal(true);
     },
     async createInvite(role) {
