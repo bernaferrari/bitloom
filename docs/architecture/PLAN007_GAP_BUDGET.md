@@ -39,20 +39,25 @@ assignments. V1 occurs in 13 files and remains a supported compatibility fixture
 - Widths are integers from 1 through 4096 in V2. Ordinary connections require exact equality.
   Extension, truncation, concatenation, splitting, and slicing are explicit typed operations; engines
   never silently resize.
-- Resolution is independent per bit. `Z` is absent drive; opposing known drives resolve to `X`; a
-  sole known strong drive wins over `X`, preserving V1 behavior. Results carry per-bit contributing
-  driver IDs and contention classification.
+- Resolution is independent per bit and V2 has no implicit drive strengths. `Z` is absence; equal
+  known drives stay known; opposing known drives resolve to `X`; and any non-`Z` `X` contribution
+  resolves to `X`. The V1 known-over-`X` rule remains confined to V1 compatibility. Results carry
+  per-bit contributing driver IDs and contention classification.
 - Bitwise operators preserve width. Arithmetic wraps to the declared result width. Comparisons produce
-  width one. Unknown bits propagate unless the truth table proves a result. Shift amount uncertainty
-  produces `X`; shifts are logical unless the operation explicitly requests arithmetic right shift.
+  width one. `Z` is treated as unknown by ordinary logic and arithmetic; only resolution and explicit
+  tri-state operations preserve high impedance. Unknown bits propagate unless the truth table proves a
+  result. Shift amount uncertainty produces `X`; shifts are logical unless the operation explicitly
+  requests arithmetic right shift.
 - Mux selection containing `X`/`Z` may retain only result bits identical across every possible selected
   input; other bits become `X`. Decoder unknown input makes every output `X`.
 - Events use integer picoseconds and commit a complete packed value atomically. Same-timestamp drivers
   resolve as one batch. Transport pulses retain order; inertial behavior requires an explicit gate mode.
 - Sequential elements sample every packed input before any same-edge commit. Synchronous reset wins at
   the sampling edge; unknown reset or ambiguous clock transition yields `X` for affected state. State
-  width is invariant. RAM address, data, and control widths are explicit; unknown address/control never
-  selects an arbitrary cell.
+  width is invariant. RAM address, data, and control widths are explicit. An unknown read address returns
+  each bit only when every possible cell agrees, otherwise `X`. An unknown write address or control
+  merges every possible write/no-write outcome: only cells/bits whose possible outcomes differ become
+  `X`; it is never treated as a silent no-op.
 - Hierarchy elaboration preserves stable instance/port IDs, width, bit ordering, and source provenance.
   A hierarchy width mismatch is an elaboration error, not a simulator coercion.
 - Backends advertise contract version, gate/operation set, maximum width, timing, explanation,
@@ -91,7 +96,7 @@ Initial regression budgets:
 | Surface | Gate before Plan007 can claim scale |
 | --- | --- |
 | Packed simulator | Verified 1k/5k/10k mixed workloads; p95 no more than 25% above an accepted checked-in baseline on the same runner. |
-| Renderer | 60 Hz median frame at 1k visible objects; a 10k scene with at most 2k visible stays within 16.7 ms median through spatial culling. |
+| Renderer | At 1k visible objects, median <=16.7 ms, p95 <=25 ms, and <=1% frames exceed 33.3 ms; the same gates apply to a 10k scene with at most 2k visible through spatial culling. |
 | Object tree | DOM row count stays at or below 200 while keyboard navigation addresses a 10k-object document. |
 | Editor mutation | Place, select, wire, undo, and ERC navigation p95 below 50 ms at 10k objects. |
 | Memory | Peak heap and retained heap are recorded for 1k/5k/10k; budget is set only after the first reproducible harness run. |
