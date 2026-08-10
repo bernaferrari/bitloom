@@ -50,6 +50,29 @@ test("boots with reduced motion and records viewport accessibility", async ({ pa
   expect(Math.abs(canvasBounds.width - boardBounds.width)).toBeLessThanOrEqual(1);
   expect(Math.abs(canvasBounds.height - boardBounds.height)).toBeLessThanOrEqual(1);
 
+  const dock = page.locator("[data-canvas-tool-dock]");
+  const dockBounds = await dock.boundingBox();
+  if (!dockBounds) throw new Error("Canvas tool dock has no layout bounds");
+  expect(dockBounds.width).toBeGreaterThan(dockBounds.height * 6);
+  expect(dockBounds.x).toBeGreaterThanOrEqual(boardBounds.x);
+  expect(dockBounds.x + dockBounds.width).toBeLessThanOrEqual(boardBounds.x + boardBounds.width);
+  expect(dockBounds.y + dockBounds.height).toBeLessThanOrEqual(boardBounds.y + boardBounds.height);
+  const dockItems = await dock.locator(":scope > button, :scope > div.relative").evaluateAll((elements) =>
+    elements.map((element) => element.getBoundingClientRect().toJSON()),
+  );
+  for (let index = 1; index < dockItems.length; index += 1) {
+    expect(dockItems[index]!.left).toBeGreaterThanOrEqual(dockItems[index - 1]!.right);
+    expect(Math.abs(dockItems[index]!.top - dockItems[0]!.top)).toBeLessThanOrEqual(1);
+  }
+  const emptyStateBounds = await page.locator("[data-board-empty] button").boundingBox();
+  if (emptyStateBounds) {
+    const overlapsEmptyState = dockBounds.x < emptyStateBounds.x + emptyStateBounds.width
+      && dockBounds.x + dockBounds.width > emptyStateBounds.x
+      && dockBounds.y < emptyStateBounds.y + emptyStateBounds.height
+      && dockBounds.y + dockBounds.height > emptyStateBounds.y;
+    expect(overlapsEmptyState).toBe(false);
+  }
+
   if (viewport.width <= 1024) {
     await expect(studio).toHaveAttribute("data-compact-shell", "true");
     await expect(page.locator(".cs-studio-left, .cs-studio-right")).toHaveCount(0);

@@ -8218,15 +8218,6 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               setLibCollapsed((groups) => ({ ...groups, [groupId]: collapsed }))
             }
             onChoose={(item) => choosePlaceType(item.typeId)}
-            onOpenSupport={() => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>('[data-support-faq="softlock"]')?.scrollIntoView({ block: "nearest" });
-              });
-            }}
           />
         </Show>
         <Show when={leftPanel() === "layers"}>

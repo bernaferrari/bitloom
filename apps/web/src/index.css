@@ -202,8 +202,32 @@
   @apply rounded-lg border border-border/70 bg-popover/94 shadow-lg backdrop-blur-xl;
 }
 
+.cs-dock {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  min-height: 44px;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid color-mix(in oklch, var(--border) 78%, transparent);
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--popover) 94%, transparent);
+  box-shadow: 0 10px 30px oklch(0 0 0 / 24%), 0 1px 1px oklch(1 0 0 / 5%) inset;
+  backdrop-filter: blur(16px);
+  isolation: isolate;
+}
+
+.cs-dock-sep {
+  width: 1px;
+  height: 24px;
+  flex: 0 0 1px;
+  margin-inline: 2px;
+  background: var(--border);
+}
+
 .cs-rail-btn {
-  @apply relative grid size-9 place-items-center rounded-[10px] text-muted-foreground transition-colors;
+  @apply relative grid size-9 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors;
 }
 .cs-rail-btn:hover {
   @apply bg-muted/70 text-foreground;
@@ -214,13 +238,13 @@
 .cs-rail-btn[aria-pressed="true"]::after {
   content: "";
   position: absolute;
-  left: 4px;
-  top: 50%;
-  height: 14px;
-  width: 2px;
+  left: 50%;
+  bottom: 2px;
+  height: 2px;
+  width: 14px;
   border-radius: 99px;
   background: var(--primary);
-  transform: translateY(-50%);
+  transform: translateX(-50%);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -28,7 +28,6 @@ type AssetPalettePanelProps = {
   onFocusChange: (index: number) => void;
   onGroupCollapsedChange: (groupId: string, collapsed: boolean) => void;
   onChoose: (item: ComponentDef) => void;
-  onOpenSupport: () => void;
 };
 
 export function AssetPalettePanel(props: AssetPalettePanelProps) {
@@ -63,17 +62,6 @@ export function AssetPalettePanel(props: AssetPalettePanelProps) {
             }
           }}
         />
-        <p class="mt-1.5 text-[12px] leading-snug text-muted-foreground" data-palette-tip>
-          {t("palette.tip", props.locale)}
-        </p>
-        <button type="button" class="cs-btn cs-btn--xs mt-1 w-full" data-palette-support-faq onClick={props.onOpenSupport}>
-          {t("palette.supportFaq", props.locale)}
-        </button>
-        <Show when={!props.query.trim()}>
-          <p class="mt-1.5 px-0.5 text-[12px] leading-snug text-muted-foreground">
-            {t("palette.basics", props.locale)} · / {t("palette.fullCatalog", props.locale)}
-          </p>
-        </Show>
       </div>
       <div class={`cs-scroll min-h-0 flex-1 overflow-auto px-2 pb-3 ${props.iconOnly ? "cs-assets-icons" : ""}`}>
         <Show
