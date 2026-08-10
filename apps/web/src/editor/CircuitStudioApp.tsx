@@ -36,6 +36,8 @@ import { MissionReadinessCard, type SupportTopic } from "./MissionReadinessCard"
 import { CollapseFailureToast } from "./CollapseFailureToast";
 import { LivingDevicePanel } from "./LivingDevicePanel";
 import { MissionClearedToast } from "./MissionClearedToast";
+import { BuildRescueToast } from "./BuildRescueToast";
+import { StuckHelpToast } from "./StuckHelpToast";
 import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
@@ -9753,250 +9755,71 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             </div>
           </Show>
           
-            <Show
-              when={
-              !hasPrimaryAssembleCoach(activeMission()?.id) &&
-              needsBuildRescue({
-                mission: activeMission(),
-                components: components(),
-                predictionLocked: !!predLockedUi(),
-                failCount: stuckState().fails,
-                wireCount: wireCount(),
-                forgeOpened: hasCmosForgeOpened(),
-                implLevel: implLevel(),
-                blueprintComplete:
-                  typeof document !== "undefined" &&
-                  document.documentElement.dataset.blueprintComplete === activeMission()?.id,
-                completedIds: loadMissionProgress().completed.map(String),
-                coreLabOk: coreLabPassed("sum3")})
-            }
-            >
-              <div class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-24 z-40 flex justify-center" data-build-rescue>
-                <div class="cs-toast pointer-events-auto flex max-w-[min(400px,92vw)] flex-col gap-2" role="status">
-                  <div
-                    class="rounded border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[9px] leading-snug"
-                    data-build-rescue-softlock-tip
-                    data-first-hour-softlock-tip
-                  >
-                    {FIRST_HOUR_SOFTLOCK_TIP}
-                  </div>
-                  <div>
-                    <span class="cs-toast-kicker">{t("toast.buildNext", localeId())}</span>
-                    <Show
-                      when={
-                        activeMission()?.id === "sf.code-and" ||
-                        (!!components().some((c) => c.typeId === "C-CODE") &&
-                          !recommendedPlaceType(activeMission(), components()))
-                      }
-                      fallback={
-                        <Show
-                          when={(() => {
-                            const comps = components().map((c) => ({
-                              id: String(c.id),
-                              typeId: c.typeId,
-                              x: c.x,
-                              y: c.y,
-                              label: c.label}));
-                            const ws = Array.from({ length: wireCount() }, () => ({ points: [0, 0, 1, 1] }));
-                            return (
-                              needsFirstLightWireBridge(activeMission()?.id, comps, ws) ||
-                              needsAndWireBridge(activeMission()?.id, comps, ws) ||
-                        needsOrCoverWireBridge(activeMission()?.id, comps, ws) ||
-                              needsBinarySpineWireBridge(activeMission()?.id, comps, ws) ||
-                              needsMuxSpineWireBridge(activeMission()?.id, comps, ws)
-                            );
-                          })()}
-                          fallback={
-                            <>
-                              <span class="cs-toast-title">{t("toast.ioReady", localeId())}</span>
-                              <span class="cs-toast-next">
-                                {t("toast.gateArmed", localeId()).replace(
-                                  "{gate}",
-                                  recommendedPlaceType(activeMission(), components())?.replace(/^C-/, "") ?? t("toast.gateFallback", localeId()),
-                                )}
-                              </span>
-                            </>
-                          }
-                        >
-                          <span class="cs-toast-title">
-                            {activeMission()?.id === "sf.and"
-                              ? coachToastCopy("AND is ready — wire the bridge", localeId())
-                              : activeMission()?.id === "sf.mux21"
-                                ? coachToastCopy("MUX is ready — wire the lanes", localeId())
-                                : activeMission()?.id === "sf.half-add"
-                                  ? coachToastCopy("XOR+AND ready — wire sum & carry", localeId())
-                                  : activeMission()?.id === "sf.full-add"
-                                    ? coachToastCopy("Full adder — assemble the netlist", localeId())
-                                    : activeMission()?.id === "sf.cmp-eq"
-                                      ? coachToastCopy("XNOR ready — wire equality", localeId())
-                                      : activeMission()?.id === "sf.code-and"
-                                        ? coachToastCopy("Code block stub — write the AND", localeId())
-                                        : activeMission()?.id === "sf.cmos-inv"
-                                          ? coachToastCopy("Open the silicon under NOT", localeId())
-                                          : activeMission()?.id === "sf.fsm-toggle"
-                                            ? coachToastCopy("T-FF — XOR feedback into the register", localeId())
-                                            : activeMission()?.id === "sf.shift-reg"
-                                              ? coachToastCopy("Shift register — walk the bit", localeId())
-                                              : activeMission()?.id === "sf.gate1-boss"
-                                                ? typeof bossPhase === "function" && bossPhase() === "static"
-                                                  ? coachToastCopy("Boss static finale", localeId())
-                                                  : coachToastCopy("Boss living — NAND policy", localeId())
-                                                : activeMission()?.id === "sf.reg-hold"
-                                                  ? coachToastCopy("Register — capture and hold", localeId())
-                                                  : activeMission()?.id === "sf.timing-delay"
-                                                    ? coachToastCopy("Transport delay is real", localeId())
-                                                    : activeMission()?.id === "sf.rv32i-sum"
-                                                      ? coachToastCopy("Core lab — run the sum", localeId())
-                                                      : activeMission()?.scaffold === "blueprint" ||
-                                                          activeMission()?.kind === "static_cert"
-                                                        ? coachToastCopy("Static design review", localeId())
-                                                        : coachToastCopy("NOT is ready — wire the bridge", localeId())}
-                          </span>
-                          <span class="cs-toast-next">
-                            {activeMission()?.id === "sf.and"
-                              ? coachToastCopy("Connect A and B into AND, AND out to Y — or one click below.", localeId())
-                              : activeMission()?.id === "sf.mux21"
-                                ? coachToastCopy("Wire A, B, S into the mux and Y out — or one click below.", localeId())
-                                : activeMission()?.id === "sf.half-add"
-                                  ? coachToastCopy("Fan A/B into XOR→Sum and AND→Carry — or one click below.", localeId())
-                                  : activeMission()?.id === "sf.full-add"
-                                    ? coachToastCopy("Two half-adders + OR. Predict first, then assemble the textbook circuit.", localeId())
-                                    : activeMission()?.id === "sf.cmp-eq"
-                                      ? coachToastCopy("A,B → XOR → NOT → Y. Equal bits light Y.", localeId())
-                                      : activeMission()?.id === "sf.code-and"
-                                        ? coachToastCopy("Properties or one click: set body to y = a and b (I/O already wired).", localeId())
-                                        : activeMission()?.id === "sf.cmos-inv"
-                                          ? coachToastCopy("Place/wire NOT, then open CMOS depth (pMOS pull-up, nMOS pull-down).", localeId())
-                                          : activeMission()?.id === "sf.fsm-toggle"
-                                            ? coachToastCopy("D = T⊕Q into REGISTER, CLK on edge, Q out — or one click below.", localeId())
-                                            : activeMission()?.id === "sf.shift-reg"
-                                              ? coachToastCopy("Two registers: D→r0→r1, shared CLK, probe Q0/Q1 — or one click below.", localeId())
-                                              : activeMission()?.id === "sf.gate1-boss"
-                                                ? typeof bossPhase === "function" && bossPhase() === "static"
-                                                  ? coachToastCopy("Sim frozen — multi-domain static review in Mission.", localeId())
-                                                  : coachToastCopy("Y=NOT(A∧B): place/wire NAND, then static finale unlocks.", localeId())
-                                                : activeMission()?.id === "sf.reg-hold"
-                                                  ? coachToastCopy("D and CLK into REGISTER, Q out — holds between edges.", localeId())
-                                                  : activeMission()?.id === "sf.timing-delay"
-                                                    ? coachToastCopy("Wire NOT A→Y; Test measures delay before Y flips.", localeId())
-                                                    : activeMission()?.id === "sf.rv32i-sum"
-                                                      ? coachToastCopy("Arch → Core lab: Run Sum 1..3 until x5=6 (one click runs it).", localeId())
-                                                      : activeMission()?.scaffold === "blueprint" ||
-                                                          activeMission()?.kind === "static_cert"
-                                                        ? coachToastCopy("No live board — write the transfer answer in Mission (teaching notes available).", localeId())
-                                                        : coachToastCopy("Connect A→NOT→Y (pin to pin), or use Wire A→NOT→Y below.", localeId())}
-                          </span>
-                        </Show>
-                      }
-                    >
-                      <span class="cs-toast-title">{t("toast.editCodeStub", localeId())}</span>
-                      <span class="cs-toast-next">
-                        Select the Code block → Properties. Replace the stub body with the mission equation (e.g. majority AB+AC+BC or y = a and b), then lock prediction and Test.
-                      </span>
-                    </Show>
-                  </div>
-                  <Show
-                    when={
-                      !!activeMission()?.requirePrediction &&
-                      !predLockedUi() &&
-                      !getPredictionLocked() &&
-                      !hasPrimaryAssembleCoach(activeMission()?.id)
-                    }
-                  >
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm w-full"
-                      data-toast-lock-pred
-                      onClick={() => {
-                        setRightOpen(true);
-                        setInspectorTab("mission");
-                        queueMicrotask(() => {
-                          document.querySelector<HTMLElement>("[data-pred-coach]")?.scrollIntoView({
-                            block: "nearest",
-                            behavior: "smooth"});
-                          // Prefer locking focus on Y=0/1 controls
-                          document.querySelector<HTMLElement>("[data-pred-outputs] button, [data-pred-out] button")?.focus?.();
-                        });
-                        setStatus(t("status.questPickY", localeId()));
-                      }}
-                    >
-                      {t("cta.openQuestLock", localeId())}
-                    </button>
-                  </Show>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm w-full"
-                    data-build-rescue-arm
-                    onClick={() => {
-                      const m = activeMission();
-                      const rec = recommendedPlaceType(m, components());
-                      if (rec) {
-                        choosePlaceType(rec);
-                        setStatus(t("status.clickPlace", localeId()).replace("{name}", rec.replace(/^C-/, "")));
-                        return;
-                      }
-                      // CODE-edit missions: select the code block and open inspector
-                      if (!binding) return;
-                      const code = listComponents(binding).find((c) => c.typeId === "C-CODE");
-                      if (code) {
-                        setSelectedIds([code.id as string]);
-                        setInspectorTab("props");
-                        setRightPanelOpen(true);
-                        setTool("select");
-                        setStatus(t("status.editCodeBody", localeId()));
-                        refresh();
-                      }
-                    }}
-                  >
-                    {recommendedPlaceType(activeMission(), components())
-                      ? t("status.armPlacement", localeId()).replace(
-                          "{name}",
-                          recommendedPlaceType(activeMission(), components())!.replace(/^C-/, ""),
-                        )
-                      : coachToastCopy("Focus Code block", localeId())}
-                  </button>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm w-full"
-                    data-build-rescue-support-faq
-                    onClick={() => {
-                      setSettingsSupportOpen(true);
-                      setSettingsOpen(true);
-                      setStatus(t("status.openSupportFaq", localeId()));
-                      queueMicrotask(() => {
-                        try {
-                          document
-                            .querySelector<HTMLElement>("[data-settings-support]")
-                            ?.scrollIntoView({ block: "nearest" });
-                          document
-                            .querySelector<HTMLElement>('[data-support-faq="softlock"]')
-                            ?.scrollIntoView({ block: "nearest" });
-                        } catch {
-                          /* */
-                        }
-                      });
-                    }}
-                  >
-                    {t("coach.buildRescueSupport", localeId())}
-                  </button>
-                  <Show when={notTipSnap()}>
-                    <div
-                      class="rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[9px] leading-snug"
-                      data-build-rescue-tip
-                      data-build-rescue-tip-mission={notTipSnap()!.missionId}
-                    >
-                      <div class="font-650 opacity-90" data-build-rescue-tip-goal>
-                        {notTipSnap()!.goal}
-                      </div>
-                      <div class="opacity-85" data-build-rescue-tip-place>
-                        {notTipSnap()!.place}
-                      </div>
-                    </div>
-                  </Show>
-
-                </div>
-              </div>
-            </Show>
+            <BuildRescueToast
+              locale={localeId()}
+              visible={
+                !hasPrimaryAssembleCoach(activeMission()?.id) &&
+                needsBuildRescue({
+                  mission: activeMission(),
+                  components: components(),
+                  predictionLocked: !!predLockedUi(),
+                  failCount: stuckState().fails,
+                  wireCount: wireCount(),
+                  forgeOpened: hasCmosForgeOpened(),
+                  implLevel: implLevel(),
+                  blueprintComplete: typeof document !== "undefined" && document.documentElement.dataset.blueprintComplete === activeMission()?.id,
+                  completedIds: loadMissionProgress().completed.map(String),
+                  coreLabOk: coreLabPassed("sum3"),
+                })
+              }
+              missionId={activeMission()?.id ?? null}
+              codeMode={activeMission()?.id === "sf.code-and" || (components().some((component) => component.typeId === "C-CODE") && !recommendedPlaceType(activeMission(), components()))}
+              wireReady={(() => {
+                const comps = components().map((component) => ({ id: String(component.id), typeId: component.typeId, x: component.x, y: component.y, label: component.label }));
+                const wires = Array.from({ length: wireCount() }, () => ({ points: [0, 0, 1, 1] }));
+                return needsFirstLightWireBridge(activeMission()?.id, comps, wires) || needsAndWireBridge(activeMission()?.id, comps, wires) || needsOrCoverWireBridge(activeMission()?.id, comps, wires) || needsBinarySpineWireBridge(activeMission()?.id, comps, wires) || needsMuxSpineWireBridge(activeMission()?.id, comps, wires);
+              })()}
+              staticReview={activeMission()?.scaffold === "blueprint" || activeMission()?.kind === "static_cert"}
+              bossStatic={activeMission()?.id === "sf.gate1-boss" && bossPhase() === "static"}
+              recommendedType={recommendedPlaceType(activeMission(), components()) ?? null}
+              predictionRequired={!!activeMission()?.requirePrediction && !predLockedUi() && !getPredictionLocked() && !hasPrimaryAssembleCoach(activeMission()?.id)}
+              tip={notTipSnap()}
+              onOpenPrediction={() => {
+                setRightOpen(true);
+                setInspectorTab("mission");
+                queueMicrotask(() => {
+                  document.querySelector<HTMLElement>("[data-pred-coach]")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+                  document.querySelector<HTMLElement>("[data-pred-outputs] button, [data-pred-out] button")?.focus?.();
+                });
+                setStatus(t("status.questPickY", localeId()));
+              }}
+              onArmBuild={() => {
+                const recommended = recommendedPlaceType(activeMission(), components());
+                if (recommended) {
+                  choosePlaceType(recommended);
+                  setStatus(t("status.clickPlace", localeId()).replace("{name}", recommended.replace(/^C-/, "")));
+                  return;
+                }
+                if (!binding) return;
+                const code = listComponents(binding).find((component) => component.typeId === "C-CODE");
+                if (!code) return;
+                setSelectedIds([code.id as string]);
+                setInspectorTab("props");
+                setRightPanelOpen(true);
+                setTool("select");
+                setStatus(t("status.editCodeBody", localeId()));
+                refresh();
+              }}
+              onOpenSupport={() => {
+                setSettingsSupportOpen(true);
+                setSettingsOpen(true);
+                setStatus(t("status.openSupportFaq", localeId()));
+                queueMicrotask(() => {
+                  document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                  document.querySelector<HTMLElement>('[data-support-faq="softlock"]')?.scrollIntoView({ block: "nearest" });
+                });
+              }}
+            />
 
                   <Show
                     when={(() => {
@@ -11073,220 +10896,46 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               </div>
             </div>
           </Show>
-<Show when={stuckOpen() && activeMission()}>
-            <div class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-28 z-40 flex justify-center" data-stuck-help>
-              <div class="cs-toast pointer-events-auto flex max-w-[min(400px,92vw)] flex-col gap-2" role="status">
-                <div>
-                  <span class="cs-toast-kicker">{t("stuck.kicker", localeId())}</span>
-                  <span class="cs-toast-title">
-                    {stuckState().lastSig === "predict-first"
-                      ? t("stuck.predictTitle", localeId()).replace("{n}", String(stuckState().fails))
-                      : stuckState().lastSig === "oscillation"
-                        ? t("stuck.oscTitle", localeId()).replace("{n}", String(stuckState().fails))
-                        : t("stuck.failTitle", localeId()).replace("{n}", String(stuckState().fails))}
-                  </span>
-                  <span class="cs-toast-next">
-                    {stuckState().lastSig === "predict-first"
-                      ? t("stuck.predictNext", localeId())
-                      : stuckState().lastSig === "oscillation"
-                        ? t("stuck.oscNext", localeId())
-                        : t("stuck.failNext", localeId())}
-                  </span>
-                </div>
-                
-                  <Show when={notTipSnap()}>
-                    <div
-                      class="mt-1 rounded border border-sky-500/25 bg-sky-500/10 px-2 py-1 text-[10px] leading-snug"
-                      data-not-tip
-                      data-not-tip-mission={notTipSnap()!.missionId}
-                    >
-                      <div class="font-650 text-sky-50/95" data-not-tip-goal>
-                        {notTipSnap()!.goal}
-                      </div>
-                      <div class="opacity-90" data-not-tip-place>
-                        {notTipSnap()!.place}
-                      </div>
-                      <div class="font-mono text-[9px] opacity-80" data-not-tip-truth>
-                        {notTipSnap()!.truth}
-                      </div>
-                      <div class="mt-0.5 opacity-75" data-not-tip-blurb>
-                        {notTipSnap()!.blurb}
-                      </div>
-                      <button
-                        type="button"
-                        class="cs-btn cs-btn--xs mt-1 w-full"
-                        data-not-tip-support-faq
-                        onClick={() => {
-                          setSettingsSupportOpen(true);
-                          setSettingsOpen(true);
-                          setStatus(t("status.openSupportFaq", localeId()));
-                          queueMicrotask(() => {
-                            try {
-                              document
-                                .querySelector<HTMLElement>("[data-settings-support]")
-                                ?.scrollIntoView({ block: "nearest" });
-                              document
-                                .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
-                                ?.scrollIntoView({ block: "nearest" });
-                            } catch {
-                              /* */
-                            }
-                          });
-                        }}
-                      >
-                        {t("stuck.notTipSupport", localeId())}
-                      </button>
-                    </div>
-                  </Show>
-<div class="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm"
-                    data-stuck-reseed
-                    onClick={() => {
-                      restoreActiveMissionSeed();
-                      setStuckState(emptyStuck());
-                      setStuckOpen(false);
-                    }}
-                  >
-                    {t("stuck.restoreSeed", localeId())}
-                  </button>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm"
-                    data-stuck-quest
-                    onClick={() => {
-                      setInspectorTab("mission");
-                      setRightPanelOpen(true);
-                      setStuckOpen(false);
-                    }}
-                  >
-                    {t("stuck.openQuest", localeId())}
-                  </button>
-                  <Show when={stuckState().lastSig === "predict-first"}>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm cs-btn--primary"
-                      data-stuck-predict-lock
-                      onClick={() => {
-                        focusPredictCoach();
-                        setStuckOpen(false);
-                      }}
-                    >
-                      {t("fail.openQuestLock", localeId())}
-                    </button>
-                  </Show>
-                  <Show
-                    when={
-                      stuckState().lastSig !== "predict-first" &&
-                      (stuckState().lastSig === "oscillation" ||
-                        !!(
-                          missionCheck()?.failOutputs?.length ||
-                          lastFailTrace()?.outs?.length
-                        ))
-                    }
-                  >
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm"
-                      data-stuck-why
-                      data-stuck-osc-why={stuckState().lastSig === "oscillation" ? "1" : undefined}
-                      onClick={() => {
-                        if (stuckState().lastSig === "oscillation") {
-                          setInspectorTab("debug");
-                          setRightPanelOpen(true);
-                        } else {
-                          askWhyOnFail();
-                        }
-                        setStuckOpen(false);
-                      }}
-                    >
-                      {t("chrome.whyPanel", localeId())}
-                    </button>
-                  </Show>
-                  <Show when={clearNextLabId() || labHint()?.stepId}>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm"
-                      data-stuck-next
-                      onClick={() => {
-                        const id = clearNextLabId() || labHint()?.stepId;
-                        if (id) openMissionById(id, { forceSeed: true });
-                        setStuckOpen(false);
-                      }}
-                    >
-                      {(() => {
-                        const id = clearNextLabId() || labHint()?.stepId;
-                        const b = labBeatForCapsule(
-                          currentStage(completedMissions()),
-                          id,
-                          localeId(),
-                        );
-                        if (!b) return t("stuck.labPath", localeId());
-                        return t("stuck.labPathBeat", localeId())
-                          .replace("{beat}", String(b.beat))
-                          .replace("{beats}", String(b.beats))
-                          .replace("{theme}", b.theme ? ` · ${b.theme}` : "");
-                      })()}
-                    </button>
-                  </Show>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm"
-                    data-stuck-reset-progress
-                    onClick={() => {
-                      const ok = window.confirm(t("confirm.resetCertDevice", localeId()));
-                      if (!ok) return;
-                      resetLocalProgress("progress");
-                      setStuckState(emptyStuck());
-                      setStuckOpen(false);
-                      setStatus(t("status.progressResetQuest", localeId()));
-                      try {
-                        location.reload();
-                      } catch {
-                        /* */
-                      }
-                    }}
-                  >
-                    {t("stuck.resetProgress", localeId())}
-                  </button>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm"
-                    data-stuck-support-faq
-                    onClick={() => {
-                      setStuckOpen(false);
-                      setSettingsSupportOpen(true);
-                      setSettingsOpen(true);
-                      setStatus(t("status.openSupportFaq", localeId()));
-                      const topic = hierarchyBlock() ? "hierarchy" : "softlock";
-                      queueMicrotask(() => {
-                        try {
-                          document
-                            .querySelector<HTMLElement>("[data-settings-support]")
-                            ?.scrollIntoView({ block: "nearest" });
-                          document
-                            .querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)
-                            ?.scrollIntoView({ block: "nearest" });
-                        } catch {
-                          /* */
-                        }
-                      });
-                    }}
-                  >
-                    {t("stuck.supportFaq", localeId())}
-                  </button>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm"
-                    onClick={() => setStuckOpen(false)}
-                  >
-                    {t("stuck.dismiss", localeId())}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </Show>
+<StuckHelpToast
+            locale={localeId()}
+            visible={stuckOpen() && !!activeMission()}
+            failureCount={stuckState().fails}
+            signature={stuckState().lastSig}
+            tip={notTipSnap()}
+            whyAvailable={stuckState().lastSig === "oscillation" || !!(missionCheck()?.failOutputs?.length || lastFailTrace()?.outs?.length)}
+            nextLabLabel={(() => {
+              const id = clearNextLabId() || labHint()?.stepId;
+              if (!id) return null;
+              const beat = labBeatForCapsule(currentStage(completedMissions()), id, localeId());
+              return beat ? t("stuck.labPathBeat", localeId()).replace("{beat}", String(beat.beat)).replace("{beats}", String(beat.beats)).replace("{theme}", beat.theme ? ` · ${beat.theme}` : "") : t("stuck.labPath", localeId());
+            })()}
+            supportTopic={hierarchyBlock() ? "hierarchy" : "softlock"}
+            onRestoreSeed={() => { restoreActiveMissionSeed(); setStuckState(emptyStuck()); setStuckOpen(false); }}
+            onOpenQuest={() => { setInspectorTab("mission"); setRightPanelOpen(true); setStuckOpen(false); }}
+            onOpenPrediction={() => { focusPredictCoach(); setStuckOpen(false); }}
+            onOpenWhy={() => {
+              if (stuckState().lastSig === "oscillation") { setInspectorTab("debug"); setRightPanelOpen(true); } else askWhyOnFail();
+              setStuckOpen(false);
+            }}
+            onOpenNextLab={() => {
+              const id = clearNextLabId() || labHint()?.stepId;
+              if (id) openMissionById(id, { forceSeed: true });
+              setStuckOpen(false);
+            }}
+            onResetProgress={() => {
+              if (!window.confirm(t("confirm.resetCertDevice", localeId()))) return;
+              resetLocalProgress("progress"); setStuckState(emptyStuck()); setStuckOpen(false); setStatus(t("status.progressResetQuest", localeId()));
+              try { location.reload(); } catch { /* */ }
+            }}
+            onOpenSupport={(topic) => {
+              setStuckOpen(false); setSettingsSupportOpen(true); setSettingsOpen(true); setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+            onDismiss={() => setStuckOpen(false)}
+          />
           <StageCompletionToast
             visible={!!stageToast() && !clearedToast()}
             locale={localeId()}
