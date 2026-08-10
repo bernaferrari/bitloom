@@ -14,6 +14,13 @@ export {
 } from "./engine";
 
 export type { CircuitLibEntry, CircuitPart } from "./studioExtras";
+export { parseFlatNetlistV1, type FlatNetlistV1 } from "./flatNetlistIr";
+export {
+  elaborateHierarchicalNetlist,
+  type HierarchicalNetlistV1,
+  type HierarchicalModuleV1,
+  type HierarchicalInstanceV1,
+} from "./hierarchicalIr";
 export {
   defaultCodeBlockSource,
   parseCodeBlock,

@@ -1,0 +1,20 @@
+{
+  "version": "flat-netlist-v1",
+  "signalModel": "scalar-four-state",
+  "name": "equality",
+  "netlist": {
+    "nodes": ["a_net", "b_net", "equal_net", "output_net"],
+    "gates": [
+      { "id": "a", "kind": "INPUT", "inputs": [], "output": "a_net", "drive": "0" },
+      { "id": "b", "kind": "INPUT", "inputs": [], "output": "b_net", "drive": "0" },
+      { "id": "equal", "kind": "XNOR", "inputs": ["a_net", "b_net"], "output": "equal_net" },
+      { "id": "y", "kind": "OUTPUT", "inputs": ["equal_net"], "output": "output_net" }
+    ]
+  },
+  "truthTable": [
+    { "a": "0", "b": "0", "y": "1" },
+    { "a": "0", "b": "1", "y": "0" },
+    { "a": "1", "b": "0", "y": "0" },
+    { "a": "1", "b": "1", "y": "1" }
+  ]
+}
