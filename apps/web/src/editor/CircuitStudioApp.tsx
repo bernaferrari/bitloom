@@ -46,6 +46,11 @@ import { BoardCoachOverlays } from "./BoardCoachOverlays";
 import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
+import { alignmentGuides, snapMoveToAlignment } from "./selection/alignment";
+import { connectedWireIds, growConnectedSelection, wireIdAtPoint } from "./selection/connectivity";
+import { createSelectionClipboard, pasteSelectionCommands, type SelectionClipboard } from "./selection/clipboard";
+import { componentIdsAtPoint, nearestPinAtPoint } from "./selection/hitTesting";
+import { alignSelectionCommands, distributeSelectionCommands, mirrorSelectionCommands, rotateSelectionCommands } from "./selection/transforms";
 import { centerCameraOnBounds, fitCameraToBounds } from "./workspace/camera";
 import {
   beginMarqueeGesture,
@@ -63,6 +68,11 @@ import {
   type EditorCommand,
   type PlaceComponentCommand,
 } from "./document/commands";
+import {
+  componentGeometry as resolveComponentGeometry,
+  componentSize as resolveComponentSize,
+  componentWorldPins,
+} from "./document/componentGeometry";
 import {
   appendWaveSample,
   buildSignalPresentation,
@@ -752,12 +762,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [proposalDiff, setProposalDiff] = createSignal<StudioCircuitDiff | null>(null);
   const [versionDiff, setVersionDiff] = createSignal<StudioCircuitDiff | null>(null);
   const [compareVersionId, setCompareVersionId] = createSignal<string | null>(null);
-  const [selectionClipboard, setSelectionClipboard] = createSignal<{
-    comps: { typeId: string; dx: number; dy: number; label?: string; variant?: string; rotation?: 0 | 90 | 180 | 270 }[];
-    wires: { points: { dx: number; dy: number }[] }[];
-    originX: number;
-    originY: number;
-  } | null>(null);
+  const [selectionClipboard, setSelectionClipboard] = createSignal<SelectionClipboard | null>(null);
   const [agentLog, setAgentLog] = createSignal<string[]>([]);
   const [rail, setRail] = createSignal<"design" | "sim" | "ai" | "compat">("design");
   const [seededEmpty, setSeededEmpty] = createSignal(false);
@@ -2127,146 +2132,8 @@ function playFailPulse() {
   }
 
   
-  function componentSize(c: YComponent) {
-    if (c.typeId === "C-CONTRACT" || c.typeId === CONTRACT_TYPE) {
-      return { w: DEFAULT_FRAME_SIZE.w, h: DEFAULT_FRAME_SIZE.h };
-    }
-    const v = getVariant(c.typeId, c.variant);
-    const w = v?.width ?? getComponentDef(c.typeId)?.width ?? 40;
-    const h = v?.height ?? getComponentDef(c.typeId)?.height ?? 28;
-    const rot = (c.rotation ?? 0) as number;
-    if (rot === 90 || rot === 270) return { w: h, h: w };
-    return { w, h };
-  }
-
-  function computeGuides(movingIds: string[], comps: YComponent[]): Guide[] {
-    const others = comps.filter((c) => !movingIds.includes(c.id));
-    if (!others.length || !movingIds.length) return [];
-    const moving = comps.filter((c) => movingIds.includes(c.id));
-    const targets: { v: number[]; h: number[] } = { v: [], h: [] };
-    for (const c of others) {
-      const { w, h } = componentSize(c);
-      targets.v.push(c.x, c.x + w / 2, c.x + w);
-      targets.h.push(c.y, c.y + h / 2, c.y + h);
-    }
-    const thresh = 4;
-    const guidesOut: Guide[] = [];
-    const usedV = new Set<number>();
-    const usedH = new Set<number>();
-    for (const c of moving) {
-      const { w, h } = componentSize(c);
-      const xs = [c.x, c.x + w / 2, c.x + w];
-      const ys = [c.y, c.y + h / 2, c.y + h];
-      for (const x of xs) {
-        for (const t of targets.v) {
-          if (Math.abs(x - t) <= thresh && !usedV.has(t)) {
-            usedV.add(t);
-            guidesOut.push({ kind: "x", value: t });
-          }
-        }
-      }
-      for (const y of ys) {
-        for (const t of targets.h) {
-          if (Math.abs(y - t) <= thresh && !usedH.has(t)) {
-            usedH.add(t);
-            guidesOut.push({ kind: "y", value: t });
-          }
-        }
-      }
-    }
-    return guidesOut.slice(0, 6);
-  }
-
-  function snapMoveDelta(
-    ids: readonly string[],
-    starts: Readonly<Record<string, Point>>,
-    origin: Point,
-    world: Point,
-    comps: YComponent[],
-  ): { dx: number; dy: number; guides: Guide[] } {
-    let dx = world.x - origin.x;
-    let dy = world.y - origin.y;
-    // candidate positions after raw delta
-    const others = comps.filter((c) => !ids.includes(c.id));
-    const targetsV: number[] = [];
-    const targetsH: number[] = [];
-    for (const c of others) {
-      const { w, h } = componentSize(c);
-      targetsV.push(c.x, c.x + w / 2, c.x + w);
-      targetsH.push(c.y, c.y + h / 2, c.y + h);
-    }
-    const thresh = 5;
-    let bestDxAdj = 0;
-    let bestDyAdj = 0;
-    let bestAbsX = thresh + 1;
-    let bestAbsY = thresh + 1;
-    const guidesOut: Guide[] = [];
-    for (const id of ids) {
-      const s = starts[id];
-      const c = comps.find((x) => x.id === id);
-      if (!s || !c) continue;
-      const { w, h } = componentSize(c);
-      const nx = s.x + dx;
-      const ny = s.y + dy;
-      for (const edge of [nx, nx + w / 2, nx + w]) {
-        for (const t of targetsV) {
-          const d = t - edge;
-          if (Math.abs(d) < bestAbsX) {
-            bestAbsX = Math.abs(d);
-            bestDxAdj = d;
-          }
-        }
-      }
-      for (const edge of [ny, ny + h / 2, ny + h]) {
-        for (const t of targetsH) {
-          const d = t - edge;
-          if (Math.abs(d) < bestAbsY) {
-            bestAbsY = Math.abs(d);
-            bestDyAdj = d;
-          }
-        }
-      }
-    }
-    if (bestAbsX <= thresh) {
-      dx += bestDxAdj;
-      // guide at snapped target
-      for (const id of ids) {
-        const s = starts[id];
-        const c = comps.find((x) => x.id === id);
-        if (!s || !c) continue;
-        const { w } = componentSize(c);
-        for (const edge of [s.x + dx, s.x + dx + w / 2, s.x + dx + w]) {
-          for (const t of targetsV) {
-            if (Math.abs(edge - t) < 0.6) guidesOut.push({ kind: "x", value: t });
-          }
-        }
-      }
-    }
-    if (bestAbsY <= thresh) {
-      dy += bestDyAdj;
-      for (const id of ids) {
-        const s = starts[id];
-        const c = comps.find((x) => x.id === id);
-        if (!s || !c) continue;
-        const { h } = componentSize(c);
-        for (const edge of [s.y + dy, s.y + dy + h / 2, s.y + dy + h]) {
-          for (const t of targetsH) {
-            if (Math.abs(edge - t) < 0.6) guidesOut.push({ kind: "y", value: t });
-          }
-        }
-      }
-    }
-    // unique guides
-    const key = new Set<string>();
-    const uniq: Guide[] = [];
-    for (const g of guidesOut) {
-      const k = `${g.kind ?? ""}:${g.value ?? ""}`;
-      if (!key.has(k)) {
-        key.add(k);
-        uniq.push(g);
-      }
-    }
-    return { dx, dy, guides: uniq.slice(0, 4) };
+  function componentSize(component: YComponent) {
+    return resolveComponentSize(component);
   }
 
   function updateCtxToolbar(bounds: { x: number; y: number; w: number; h: number } | null) {
@@ -2274,102 +2141,17 @@ function playFailPulse() {
       setCtxPos(null);
       return;
     }
-    const cam = renderer.getCamera();
-    const topCenter = worldToScreen(cam, { x: bounds.x + bounds.w / 2, y: bounds.y });
+    const topCenter = worldToScreen(renderer.getCamera(), { x: bounds.x + bounds.w / 2, y: bounds.y });
     setCtxPos({ left: `${topCenter.x}px`, top: `${Math.max(10, topCenter.y - 52)}px` });
   }
 
-
-  function rotateOffset(ox: number, oy: number, w: number, h: number, rot: number) {
-    // rotate pin offset around component top-left box; swap extents for 90/270
-    if (rot === 90) return { x: h - oy, y: ox };
-    if (rot === 180) return { x: w - ox, y: h - oy };
-    if (rot === 270) return { x: oy, y: w - ox };
-    return { x: ox, y: oy };
+  function geometryForComponent(component: YComponent) {
+    return resolveComponentGeometry(component, circuitLibrary());
   }
 
-  function rotateDir(dir: string, rot: number): string {
-    if (dir !== "in" && dir !== "out") return dir;
-    // cosmetic only for magnets
-    return dir;
+  function pinWorld(component: YComponent) {
+    return componentWorldPins(component, circuitLibrary());
   }
-
-  function pinWorld(c: YComponent) {
-    const geom = geometryForComponent(c);
-    const rot = (c.rotation ?? 0) as number;
-    const baseW = geom.baseWidth ?? geom.width;
-    const baseH = geom.baseHeight ?? geom.height;
-    return geom.pins.map((p) => {
-      const off = rotateOffset(p.offset.x, p.offset.y, baseW, baseH, rot);
-      return {
-        id: p.id,
-        name: p.name,
-        dir: rotateDir(p.direction, rot),
-        x: c.x + off.x,
-        y: c.y + off.y};
-    });
-  }
-
-  function geometryForComponent(c: YComponent): {
-    width: number;
-    height: number;
-    baseWidth?: number;
-    baseHeight?: number;
-    pins: { id: string; name: string; direction: "in" | "out" | "inout"; offset: Point }[];
-  } {
-    if (c.typeId === "C-CODE") {
-      const model = parseCodeBlock(c.code || defaultCodeBlockSource());
-      const box = layoutCodeBlock(model);
-      return {
-        width: box.width,
-        height: box.height,
-        baseWidth: box.width,
-        baseHeight: box.height,
-        pins: box.pins};
-    }
-    if (c.typeId === "C-SUBCIRCUIT" && c.refCircuitId) {
-      // Prefer live child doc ports when available from library cache
-      const lib = circuitLibrary();
-      const child = lib[c.refCircuitId];
-      if (child) {
-        const ports = portsFromCircuitComponents(
-          child.components.map((x) => ({
-            typeId: x.typeId,
-            id: x.id,
-            ...(x.label ? { label: x.label } : {})})),
-        );
-        if (ports.length) {
-          const box = layoutSubcircuitBox(ports);
-          return {
-            width: box.width,
-            height: box.height,
-            pins: box.pins.map((p) => ({
-              id: p.id,
-              name: p.name,
-              direction: p.direction,
-              offset: p.offset}))};
-        }
-      }
-    }
-    const v = getVariant(c.typeId, c.variant);
-    const def = getComponentDef(c.typeId);
-    const pins = (v?.pins ?? def?.pins ?? []).map((p) => ({
-      id: p.id,
-      name: p.name,
-      direction: p.direction,
-      offset: p.offset}));
-    const bw = v?.width ?? def?.width ?? 40;
-    const bh = v?.height ?? def?.height ?? 28;
-    const rot = (c.rotation ?? 0) as number;
-    const swap = rot === 90 || rot === 270;
-    return {
-      width: swap ? bh : bw,
-      height: swap ? bw : bh,
-      baseWidth: bw,
-      baseHeight: bh,
-      pins};
-  }
-
 
 
   function nearestPin(
@@ -2377,45 +2159,14 @@ function playFailPulse() {
     maxDist = MAGNET,
     prefer?: "in" | "out",
   ): { compId: string; pinId: string; x: number; y: number; dir: string } | null {
-    const z = renderer?.getCamera().zoom ?? 1;
-    const maxW = Math.max(maxDist, 28 / z);
-    type Hit = { compId: string; pinId: string; x: number; y: number; dir: string };
-    let best: Hit | null = null;
-    let bestScore = Infinity;
-    const consider = (cId: string, p: { id: string; x: number; y: number; dir: string }, d: number) => {
-      if (d > maxW && !prefer) return;
-      // score: distance, with preference bonus
-      let score = d;
-      if (prefer === "out" && (p.dir === "out" || p.dir === "inout")) score -= 8;
-      if (prefer === "in" && (p.dir === "in" || p.dir === "inout")) score -= 8;
-      if (score < bestScore) {
-        bestScore = score;
-        best = { compId: cId, pinId: p.id, x: p.x, y: p.y, dir: p.dir };
-      }
-    };
-    const floor = activeLayerId();
-    for (const c of components()) {
-      // Vias punch all floors; other parts only snap on their floor (or active when unset).
-      const cl = c.typeId === "C-VIA" ? floor : (c.layerId ?? "L0");
-      if (c.typeId !== "C-VIA" && cl !== floor) continue;
-      for (const p of pinWorld(c)) {
-        const d = Math.hypot(p.x - world.x, p.y - world.y);
-        if (d <= maxW) consider(c.id, p, d);
-      }
-    }
-    if (best) return best;
-    // Body snap: nearest pin on hit component
+    const maximumDistance = Math.max(maxDist, 28 / (renderer?.getCamera().zoom ?? 1));
+    const owners = components()
+      .filter((component) => component.typeId === "C-VIA" || (component.layerId ?? "L0") === activeLayerId())
+      .map((component) => ({ id: component.id, pins: pinWorld(component) }));
+    const direct = nearestPinAtPoint(world, owners, maximumDistance, prefer);
+    if (direct) return direct;
     const hit = hitTest(world);
-    if (!hit) return null;
-    const c = components().find((x) => x.id === hit);
-    if (!c) return null;
-    best = null;
-    bestScore = Infinity;
-    for (const p of pinWorld(c)) {
-      const d = Math.hypot(p.x - world.x, p.y - world.y);
-      consider(c.id, p, d);
-    }
-    return best;
+    return hit ? nearestPinAtPoint(world, owners.filter((owner) => owner.id === hit), Infinity, prefer) : null;
   }
 
   function finishWireTo(snap: { compId: string; pinId: string; x: number; y: number }) {
@@ -2495,165 +2246,60 @@ function playFailPulse() {
   }
 
 
+  function hitComponents() {
+    return components().map((component) => {
+      const size = componentSize(component);
+      return { id: String(component.id), x: component.x, y: component.y, width: size.w, height: size.h };
+    });
+  }
+
   function hitTest(world: Point): string | null {
-    const comps = components();
-    const pad = 6;
-    for (let i = comps.length - 1; i >= 0; i--) {
-      const c = comps[i]!;
-      const def = getComponentDef(c.typeId);
-      const w = def?.width ?? 40;
-      const h = def?.height ?? 28;
-      if (
-        world.x >= c.x - pad &&
-        world.x <= c.x + w + pad &&
-        world.y >= c.y - pad &&
-        world.y <= c.y + h + pad
-      ) {
-        return c.id;
-      }
-    }
-    return null;
+    return componentIdsAtPoint(world, hitComponents())[0] ?? null;
   }
 
   function hitTestAll(world: Point): string[] {
-    const comps = components();
-    const pad = 6;
-    const hits: string[] = [];
-    for (let i = comps.length - 1; i >= 0; i--) {
-      const c = comps[i]!;
-      const { w, h } = componentSize(c);
-      if (
-        world.x >= c.x - pad &&
-        world.x <= c.x + w + pad &&
-        world.y >= c.y - pad &&
-        world.y <= c.y + h + pad
-      ) {
-        hits.push(c.id as string);
-      }
-    }
-    return hits;
+    return componentIdsAtPoint(world, hitComponents());
   }
 
-  
-  
+
+  function selectionPinOwners() {
+    return components().map((component) => ({
+      id: String(component.id),
+      pins: pinWorld(component).map(({ x, y }) => ({ x, y })),
+    }));
+  }
+
   function growSelection() {
-    const ids = new Set(selectedIds());
-    if (!ids.size && !selectedWireIds().length) {
+    if (!selectedIds().length && !selectedWireIds().length) {
       setStatus(t("status.selectPartsFirst", localeId()));
       return;
     }
-    const thresh = 10;
-    // pins of current selection
-    const pinPts: { x: number; y: number }[] = [];
-    for (const id of ids) {
-      const c = components().find((x) => x.id === id);
-      if (!c) continue;
-      for (const p of pinWorld(c)) pinPts.push({ x: p.x, y: p.y });
-    }
-    // endpoints of selected wires
-    for (const wid of selectedWireIds()) {
-      const w = (binding ? listWires(binding) : []).find((x) => x.id === wid);
-      if (!w || w.points.length < 4) continue;
-      pinPts.push({ x: w.points[0]!, y: w.points[1]! });
-      pinPts.push({
-        x: w.points[w.points.length - 2]!,
-        y: w.points[w.points.length - 1]!});
-    }
-    if (!pinPts.length) return;
-    // add wires touching those points
-    const wids = new Set(selectedWireIds());
-    for (const w of binding ? listWires(binding) : []) {
-      const pts = w.points;
-      if (pts.length < 4) continue;
-      const ends = [
-        { x: pts[0]!, y: pts[1]! },
-        { x: pts[pts.length - 2]!, y: pts[pts.length - 1]! },
-      ];
-      if (ends.some((e) => pinPts.some((p) => Math.hypot(p.x - e.x, p.y - e.y) <= thresh))) {
-        wids.add(w.id as string);
-        pinPts.push(...ends);
-      }
-    }
-    // add components whose pins touch expanded points
-    for (const c of components()) {
-      if (ids.has(c.id as string)) continue;
-      for (const p of pinWorld(c)) {
-        if (pinPts.some((q) => Math.hypot(p.x - q.x, p.y - q.y) <= thresh)) {
-          ids.add(c.id as string);
-          break;
-        }
-      }
-    }
-    setSelectedIds([...ids]);
-    setSelectedWireIds([...wids]);
-    setStatus(t("status.grewTo", localeId()).replace("{parts}", String(ids.size)).replace("{wires}", String(wids.size)));
+    const selection = growConnectedSelection(
+      selectedIds(),
+      selectedWireIds(),
+      selectionPinOwners(),
+      binding ? listWires(binding) : [],
+    );
+    setSelectedIds(selection.componentIds);
+    setSelectedWireIds(selection.wireIds);
+    setStatus(t("status.grewTo", localeId()).replace("{parts}", String(selection.componentIds.length)).replace("{wires}", String(selection.wireIds.length)));
     refresh();
   }
 
-function selectConnectedWires() {
-    const ids = selectedIds();
-    if (!ids.length) {
+  function selectConnectedWires() {
+    if (!selectedIds().length) {
       setStatus(t("status.selectPartFirst", localeId()));
       return;
     }
-    const thresh = 10;
-    const pinPts: { x: number; y: number }[] = [];
-    for (const id of ids) {
-      const c = components().find((x) => x.id === id);
-      if (!c) continue;
-      for (const p of pinWorld(c)) pinPts.push({ x: p.x, y: p.y });
-    }
-    if (!pinPts.length) return;
-    const hit: string[] = [];
-    for (const w of binding ? listWires(binding) : []) {
-      const pts = w.points;
-      if (pts.length < 4) continue;
-      const ends = [
-        { x: pts[0]!, y: pts[1]! },
-        { x: pts[pts.length - 2]!, y: pts[pts.length - 1]! },
-      ];
-      for (const e of ends) {
-        if (pinPts.some((p) => Math.hypot(p.x - e.x, p.y - e.y) <= thresh)) {
-          hit.push(w.id as string);
-          break;
-        }
-      }
-    }
-    setSelectedWireIds(hit);
-    setStatus(hit.length ? t("status.selectedConnectedWires", localeId()).replace("{n}", String(hit.length)) : t("status.nothingSelect", localeId()));
+    const ids = connectedWireIds(selectedIds(), selectionPinOwners(), binding ? listWires(binding) : []);
+    setSelectedWireIds(ids);
+    setStatus(ids.length ? t("status.selectedConnectedWires", localeId()).replace("{n}", String(ids.length)) : t("status.nothingSelect", localeId()));
     refresh();
   }
 
-function hitTestWire(world: Point, thresh = 7): string | null {
-    let best: string | null = null;
-    let bestD = thresh;
-    for (const w of (binding ? listWires(binding) : [])) {
-      const pts = w.points;
-      for (let i = 0; i + 3 < pts.length; i += 2) {
-        const ax = pts[i]!;
-        const ay = pts[i + 1]!;
-        const bx = pts[i + 2]!;
-        const by = pts[i + 3]!;
-        const dx = bx - ax;
-        const dy = by - ay;
-        const len2 = dx * dx + dy * dy;
-        let tt = 0;
-        if (len2 > 1e-6) {
-          tt = ((world.x - ax) * dx + (world.y - ay) * dy) / len2;
-          tt = Math.max(0, Math.min(1, tt));
-        }
-        const px = ax + tt * dx;
-        const py = ay + tt * dy;
-        const d = Math.hypot(world.x - px, world.y - py);
-        if (d < bestD) {
-          bestD = d;
-          best = w.id as string;
-        }
-      }
-    }
-    return best;
+  function hitTestWire(world: Point, threshold = 7): string | null {
+    return wireIdAtPoint(world, binding ? listWires(binding) : [], threshold);
   }
-
 
   function cycleSelectionAtCursor(reverse = false) {
     const world = cursorWorld();
@@ -4112,7 +3758,7 @@ function toggleClock() {
     }
     if (d?.kind === "move") {
       const comps = components();
-      const { dx, dy, guides: g } = snapMoveDelta(d.ids, d.starts, d.origin, world, comps);
+      const { dx, dy, guides: g } = snapMoveToAlignment(d.ids, d.starts, d.origin, world, comps, componentSize);
       setGuides(g);
       const commands: AtomicEditorCommand[] = [];
       for (const id of d.ids) {
@@ -4209,55 +3855,25 @@ function toggleClock() {
 
 function copySelection() {
     setDupCascade(0);
-    const ids = selectedIds();
-    if (!ids.length) {
+    const selected = components().filter((component) => selectedIds().includes(component.id));
+    const clipboard = createSelectionClipboard(
+      selected,
+      binding ? listWires(binding) : [],
+      selectionPinOwners(),
+      GRID * 0.6,
+    );
+    if (!clipboard) {
       setStatus(t("status.nothingTo", localeId()).replace("{action}", t("status.actionCopy", localeId())));
       return;
     }
-    const comps = ids
-      .map((id) => components().find((c) => c.id === id))
-      .filter((c): c is YComponent => !!c);
-    if (!comps.length) return;
-    const minX = Math.min(...comps.map((c) => c.x));
-    const minY = Math.min(...comps.map((c) => c.y));
-    const pinPts: { x: number; y: number }[] = [];
-    for (const c of comps) {
-      for (const p of pinWorld(c)) pinPts.push({ x: p.x, y: p.y });
-    }
-    const nearPin = (x: number, y: number) =>
-      pinPts.some((p) => Math.hypot(p.x - x, p.y - y) <= GRID * 0.6);
-    const wireClips: { points: { dx: number; dy: number }[] }[] = [];
-    if (!binding) return;
-    for (const w of listWires(binding)) {
-      const pts: { x: number; y: number }[] = [];
-      for (let i = 0; i + 1 < w.points.length; i += 2) {
-        pts.push({ x: w.points[i]!, y: w.points[i + 1]! });
-      }
-      if (pts.length < 2) continue;
-      const a = pts[0]!;
-      const b = pts[pts.length - 1]!;
-      if (!nearPin(a.x, a.y) || !nearPin(b.x, b.y)) continue;
-      wireClips.push({
-        points: pts.map((p) => ({ dx: p.x - minX, dy: p.y - minY }))});
-    }
-    setSelectionClipboard({
-      comps: comps.map((c) => ({
-        typeId: c.typeId,
-        dx: c.x - minX,
-        dy: c.y - minY,
-        ...(c.label ? { label: c.label } : {}),
-        ...(c.variant && c.variant !== "default" ? { variant: c.variant } : {}),
-        ...(c.rotation ? { rotation: c.rotation as 0 | 90 | 180 | 270 } : {})})),
-      wires: wireClips,
-      originX: minX,
-      originY: minY});
+    setSelectionClipboard(clipboard);
     setStatus(
-      t("status.partsCopied", localeId()).replace("{n}", String(comps.length)) +
-        (wireClips.length ? ` + ${wireClips.length} wire${wireClips.length === 1 ? "" : "s"}` : ""),
+      t("status.partsCopied", localeId()).replace("{n}", String(clipboard.comps.length)) +
+        (clipboard.wires.length ? ` + ${clipboard.wires.length} wire${clipboard.wires.length === 1 ? "" : "s"}` : ""),
     );
   }
 
-  
+
   function snapAllToGrid() {
     if (!binding) return;
     let n = 0;
@@ -4298,122 +3914,32 @@ function snapSelectionToGrid() {
   }
 
   function flipSelection(axis: "h" | "v") {
-    if (!binding) return;
-    const ids = selectedIds();
-    if (!ids.length) {
+    if (!selectedIds().length) {
       setStatus(t("status.selectFlip", localeId()));
       return;
     }
-    const b = binding;
-    const comps = ids
-      .map((id) => components().find((c) => c.id === id))
-      .filter((c): c is YComponent => !!c);
-    if (!comps.length) return;
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    for (const c of comps) {
-      const { w, h } = componentSize(c);
-      minX = Math.min(minX, c.x);
-      minY = Math.min(minY, c.y);
-      maxX = Math.max(maxX, c.x + w);
-      maxY = Math.max(maxY, c.y + h);
-    }
-    const commands: AtomicEditorCommand[] = [];
-    for (const c of comps) {
-      const { w, h } = componentSize(c);
-      let x = c.x;
-      let y = c.y;
-      if (axis === "h") {
-        // mirror across vertical midline
-        x = minX + maxX - (c.x + w);
-      } else {
-        y = minY + maxY - (c.y + h);
-      }
-      // map rotation: H flip swaps 90/270; V flip same with 0/180
-      let rot = (c.rotation ?? 0) as number;
-      if (axis === "h") {
-        if (rot === 90) rot = 270;
-        else if (rot === 270) rot = 90;
-        else if (rot === 0) rot = 0;
-        else if (rot === 180) rot = 180;
-      } else {
-        if (rot === 0) rot = 180;
-        else if (rot === 180) rot = 0;
-        else if (rot === 90) rot = 90;
-        else if (rot === 270) rot = 270;
-      }
-      commands.push({ type: "component.move", id: c.id as ComponentId, position: { x, y } });
-      if (rot !== (c.rotation ?? 0)) {
-        commands.push({
-          type: "component.update",
-          id: c.id as ComponentId,
-          fields: { rotation: rot as 0 | 90 | 180 | 270 },
-        });
-      }
-    }
-    dispatchDocumentCommand({ type: "batch", commands });
+    const selected = components().filter((component) => selectedIds().includes(component.id));
+    dispatchDocumentCommand({ type: "batch", commands: mirrorSelectionCommands(selected, axis, componentSize) });
     refresh();
-    setStatus(t("status.flipped", localeId()).replace("{n}", String(comps.length)).replace("{axis}", axis));
+    setStatus(t("status.flipped", localeId()).replace("{n}", String(selected.length)).replace("{axis}", axis));
   }
 
   function rotateSelection(delta: 90 | -90 = 90) {
-    if (!binding) return;
-    const ids = selectedIds();
-    if (!ids.length) {
+    if (!selectedIds().length) {
       setStatus(t("status.selectRotate", localeId()));
       return;
     }
-    const b = binding;
-    const comps = ids
-      .map((id) => components().find((x) => x.id === id))
-      .filter((c): c is NonNullable<typeof c> => !!c && !c.locked);
-    if (!comps.length) {
+    const selected = components().filter((component) => selectedIds().includes(component.id) && !component.locked);
+    if (!selected.length) {
       setStatus(t("status.selectionLocked", localeId()));
       return;
     }
-    // rotate positions about selection center (Figma-like)
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    const commands: AtomicEditorCommand[] = [];
-    for (const c of comps) {
-      const def = getComponentDef(c.typeId);
-      const w = def?.width ?? 40;
-      const h = def?.height ?? 28;
-      minX = Math.min(minX, c.x);
-      minY = Math.min(minY, c.y);
-      maxX = Math.max(maxX, c.x + w);
-      maxY = Math.max(maxY, c.y + h);
-    }
-    const cx = (minX + maxX) / 2;
-    const cy = (minY + maxY) / 2;
-    const sign = delta > 0 ? 1 : -1;
-    for (const c of comps) {
-      const def = getComponentDef(c.typeId);
-      const w = def?.width ?? 40;
-      const h = def?.height ?? 28;
-      const px = c.x + w / 2 - cx;
-      const py = c.y + h / 2 - cy;
-      // 90°: (x,y) -> (-y, x) or (y, -x)
-      const nx = sign > 0 ? -py : py;
-      const ny = sign > 0 ? px : -px;
-      const x = Math.round((cx + nx - w / 2) / GRID) * GRID;
-      const y = Math.round((cy + ny - h / 2) / GRID) * GRID;
-      const cur = (c.rotation ?? 0) as number;
-      const next = (((cur + delta) % 360) + 360) % 360;
-      commands.push(
-        { type: "component.move", id: c.id as ComponentId, position: { x, y } },
-        {
-          type: "component.update",
-          id: c.id as ComponentId,
-          fields: { rotation: next as 0 | 90 | 180 | 270 },
-        },
-      );
-    }
-    dispatchDocumentCommand({ type: "batch", commands });
+    dispatchDocumentCommand({ type: "batch", commands: rotateSelectionCommands(selected, delta, GRID, componentSize) });
     refresh();
-    setStatus(t("status.rotated", localeId()).replace("{n}", String(comps.length)).replace("{deg}", delta > 0 ? "+90" : "-90"));
+    setStatus(t("status.rotated", localeId()).replace("{n}", String(selected.length)).replace("{deg}", delta > 0 ? "+90" : "-90"));
   }
 
-  
-  
+
   function renameSelectedWire() {
     const wids = selectedWireIds();
     if (!wids.length) {
@@ -4745,114 +4271,42 @@ function replaceSelectionType() {
   }
 
   function pasteSelection(inPlace = false) {
-    if (!binding) return;
-    const clip = selectionClipboard();
-    if (!clip || !clip.comps.length) {
+    const clipboard = selectionClipboard();
+    if (!clipboard) {
       setStatus(t("status.clipboardEmpty", localeId()));
       return;
     }
-    const origin = cursorWorld();
-    const baseX = inPlace
-      ? Math.round((clip.originX ?? 0) / GRID) * GRID
-      : Math.round(origin.x / GRID) * GRID;
-    const baseY = inPlace
-      ? Math.round((clip.originY ?? 0) / GRID) * GRID
-      : Math.round(origin.y / GRID) * GRID;
-    const created: ComponentId[] = [];
-    const commands: AtomicEditorCommand[] = [];
-    for (const item of clip.comps) {
-      const id = createComponentId();
-      commands.push({
-        type: "component.place",
-        typeId: item.typeId,
-        position: { x: baseX + item.dx, y: baseY + item.dy },
-        options: {
-          id,
-          ...(item.label ? { label: item.label } : {}),
-          ...(item.variant ? { variant: item.variant } : {}),
-          ...(item.rotation ? { rotation: item.rotation } : {}),
-        },
-      });
-      created.push(id);
-    }
-    for (const w of clip.wires) {
-      if (w.points.length < 2) continue;
-      commands.push({
-        type: "wire.add",
-        points: w.points.map((p) => ({ x: baseX + p.dx, y: baseY + p.dy })),
-        options: { id: createWireId() },
-      });
-    }
-    dispatchDocumentCommand({ type: "batch", commands });
-    setSelectedIds(created);
+    const cursor = cursorWorld();
+    const base = inPlace
+      ? { x: Math.round(clipboard.originX / GRID) * GRID, y: Math.round(clipboard.originY / GRID) * GRID }
+      : { x: Math.round(cursor.x / GRID) * GRID, y: Math.round(cursor.y / GRID) * GRID };
+    const paste = pasteSelectionCommands(clipboard, base);
+    dispatchDocumentCommand({ type: "batch", commands: paste.commands });
+    setSelectedIds(paste.componentIds);
     refresh();
-    setStatus(t("status.pastedInPlace", localeId()).replace("{n}", String(created.length)));
+    setStatus(t("status.pastedInPlace", localeId()).replace("{n}", String(paste.componentIds.length)));
   }
 
   function alignSelection(mode: "left" | "right" | "top" | "bottom" | "hcenter" | "vcenter") {
-    if (!binding) return;
-    const b = binding;
-    const ids = selectedIds();
-    if (ids.length < 2) {
+    if (selectedIds().length < 2) {
       setStatus(t("status.select2Align", localeId()));
       return;
     }
-    const comps = ids
-      .map((id) => components().find((c) => c.id === id))
-      .filter((c): c is YComponent => !!c);
-    if (comps.length < 2) return;
-    const xs = comps.map((c) => c.x);
-    const ys = comps.map((c) => c.y);
-    const rights = comps.map((c) => c.x + (getComponentDef(c.typeId)?.width ?? 40));
-    const bottoms = comps.map((c) => c.y + (getComponentDef(c.typeId)?.height ?? 28));
-    const left = Math.min(...xs);
-    const right = Math.max(...rights);
-    const top = Math.min(...ys);
-    const bottom = Math.max(...bottoms);
-    const cx = (left + right) / 2;
-    const cy = (top + bottom) / 2;
-    for (const c of comps) {
-      const w = getComponentDef(c.typeId)?.width ?? 40;
-      const h = getComponentDef(c.typeId)?.height ?? 28;
-      let x = c.x;
-      let y = c.y;
-      if (mode === "left") x = left;
-      if (mode === "right") x = right - w;
-      if (mode === "top") y = top;
-      if (mode === "bottom") y = bottom - h;
-      if (mode === "hcenter") x = Math.round(cx - w / 2);
-      if (mode === "vcenter") y = Math.round(cy - h / 2);
-      moveComponent(b, c.id as ComponentId, { x, y });
-    }
+    const selected = components().filter((component) => selectedIds().includes(component.id));
+    dispatchDocumentCommand({ type: "batch", commands: alignSelectionCommands(selected, mode, componentSize) });
     refresh();
-    setStatus(t("status.aligned", localeId()).replace("{n}", String(comps.length)).replace("{mode}", mode));
+    setStatus(t("status.aligned", localeId()).replace("{n}", String(selected.length)).replace("{mode}", mode));
   }
 
   function distributeSelection(axis: "h" | "v") {
-    if (!binding) return;
-    const b = binding;
-    const ids = selectedIds();
-    if (ids.length < 3) {
+    if (selectedIds().length < 3) {
       setStatus(t("status.select3Dist", localeId()));
       return;
     }
-    const comps = ids
-      .map((id) => components().find((c) => c.id === id))
-      .filter((c): c is YComponent => !!c)
-      .sort((a, b) => (axis === "h" ? a.x - b.x : a.y - b.y));
-    if (comps.length < 3) return;
-    const first = comps[0]!;
-    const last = comps[comps.length - 1]!;
-    const span = axis === "h" ? last.x - first.x : last.y - first.y;
-    const step = span / (comps.length - 1);
-    comps.forEach((c, i) => {
-      if (i === 0 || i === comps.length - 1) return;
-      const x = axis === "h" ? Math.round(first.x + step * i) : c.x;
-      const y = axis === "v" ? Math.round(first.y + step * i) : c.y;
-      moveComponent(b, c.id as ComponentId, { x, y });
-    });
+    const selected = components().filter((component) => selectedIds().includes(component.id));
+    dispatchDocumentCommand({ type: "batch", commands: distributeSelectionCommands(selected, axis) });
     refresh();
-    setStatus(t("status.distributed", localeId()).replace("{n}", String(comps.length)).replace("{axis}", axis));
+    setStatus(t("status.distributed", localeId()).replace("{n}", String(selected.length)).replace("{axis}", axis));
   }
 
   function doUngroup() {

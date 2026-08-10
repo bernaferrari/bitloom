@@ -1,0 +1,150 @@
+import type { ComponentId } from "@signal-foundry/core";
+import type { AtomicEditorCommand } from "../document/commands";
+import type { ComponentSize } from "./geometry";
+
+export type TransformComponent = Readonly<{
+  id: string;
+  x: number;
+  y: number;
+  rotation?: number;
+  locked?: boolean;
+}>;
+
+export function mirrorSelectionCommands<T extends TransformComponent>(
+  components: readonly T[],
+  axis: "h" | "v",
+  sizeOf: (component: T) => ComponentSize,
+): AtomicEditorCommand[] {
+  if (!components.length) return [];
+  const bounds = components.reduce(
+    (value, component) => {
+      const { w, h } = sizeOf(component);
+      return {
+        minX: Math.min(value.minX, component.x),
+        minY: Math.min(value.minY, component.y),
+        maxX: Math.max(value.maxX, component.x + w),
+        maxY: Math.max(value.maxY, component.y + h),
+      };
+    },
+    { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity },
+  );
+  return components.flatMap((component) => {
+    const { w, h } = sizeOf(component);
+    const position =
+      axis === "h"
+        ? { x: bounds.minX + bounds.maxX - component.x - w, y: component.y }
+        : { x: component.x, y: bounds.minY + bounds.maxY - component.y - h };
+    const current = (component.rotation ?? 0) as 0 | 90 | 180 | 270;
+    const rotation =
+      axis === "h"
+        ? current === 90
+          ? 270
+          : current === 270
+            ? 90
+            : current
+        : current === 0
+          ? 180
+          : current === 180
+            ? 0
+            : current;
+    const commands: AtomicEditorCommand[] = [
+      { type: "component.move", id: component.id as ComponentId, position },
+    ];
+    if (rotation !== current)
+      commands.push({
+        type: "component.update",
+        id: component.id as ComponentId,
+        fields: { rotation },
+      });
+    return commands;
+  });
+}
+
+export function rotateSelectionCommands<T extends TransformComponent>(
+  components: readonly T[],
+  delta: 90 | -90,
+  grid: number,
+  sizeOf: (component: T) => ComponentSize,
+): AtomicEditorCommand[] {
+  if (!components.length) return [];
+  const bounds = components.reduce(
+    (value, component) => {
+      const { w, h } = sizeOf(component);
+      return {
+        minX: Math.min(value.minX, component.x),
+        minY: Math.min(value.minY, component.y),
+        maxX: Math.max(value.maxX, component.x + w),
+        maxY: Math.max(value.maxY, component.y + h),
+      };
+    },
+    { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity },
+  );
+  const center = { x: (bounds.minX + bounds.maxX) / 2, y: (bounds.minY + bounds.maxY) / 2 };
+  return components.flatMap((component) => {
+    const { w, h } = sizeOf(component);
+    const offset = { x: component.x + w / 2 - center.x, y: component.y + h / 2 - center.y };
+    const rotated = delta > 0 ? { x: -offset.y, y: offset.x } : { x: offset.y, y: -offset.x };
+    const position = {
+      x: Math.round((center.x + rotated.x - w / 2) / grid) * grid,
+      y: Math.round((center.y + rotated.y - h / 2) / grid) * grid,
+    };
+    const rotation = (((((component.rotation ?? 0) + delta) % 360) + 360) % 360) as
+      0 | 90 | 180 | 270;
+    return [
+      { type: "component.move", id: component.id as ComponentId, position },
+      { type: "component.update", id: component.id as ComponentId, fields: { rotation } },
+    ];
+  });
+}
+
+export type AlignmentMode = "left" | "right" | "top" | "bottom" | "hcenter" | "vcenter";
+
+export function alignSelectionCommands<T extends TransformComponent>(
+  components: readonly T[],
+  mode: AlignmentMode,
+  sizeOf: (component: T) => ComponentSize,
+): AtomicEditorCommand[] {
+  if (components.length < 2) return [];
+  const bounds = components.reduce(
+    (value, component) => {
+      const { w, h } = sizeOf(component);
+      return {
+        left: Math.min(value.left, component.x),
+        top: Math.min(value.top, component.y),
+        right: Math.max(value.right, component.x + w),
+        bottom: Math.max(value.bottom, component.y + h),
+      };
+    },
+    { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity },
+  );
+  return components.map((component) => {
+    const { w, h } = sizeOf(component);
+    const position = { x: component.x, y: component.y };
+    if (mode === "left") position.x = bounds.left;
+    if (mode === "right") position.x = bounds.right - w;
+    if (mode === "top") position.y = bounds.top;
+    if (mode === "bottom") position.y = bounds.bottom - h;
+    if (mode === "hcenter") position.x = Math.round((bounds.left + bounds.right - w) / 2);
+    if (mode === "vcenter") position.y = Math.round((bounds.top + bounds.bottom - h) / 2);
+    return { type: "component.move", id: component.id as ComponentId, position };
+  });
+}
+
+export function distributeSelectionCommands<T extends TransformComponent>(
+  components: readonly T[],
+  axis: "h" | "v",
+): AtomicEditorCommand[] {
+  const sorted = [...components].sort((a, b) => (axis === "h" ? a.x - b.x : a.y - b.y));
+  if (sorted.length < 3) return [];
+  const first = sorted[0]!;
+  const last = sorted[sorted.length - 1]!;
+  const step = (axis === "h" ? last.x - first.x : last.y - first.y) / (sorted.length - 1);
+  return sorted.slice(1, -1).map((component, index) => ({
+    type: "component.move",
+    id: component.id as ComponentId,
+    position:
+      axis === "h"
+        ? { x: Math.round(first.x + step * (index + 1)), y: component.y }
+        : { x: component.x, y: Math.round(first.y + step * (index + 1)) },
+  }));
+}

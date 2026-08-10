@@ -1,0 +1,110 @@
+import { describe, expect, it } from "vitest";
+import { alignmentGuides, snapMoveToAlignment } from "./alignment";
+import { connectedWireIds, growConnectedSelection, wireIdAtPoint } from "./connectivity";
+import { createSelectionClipboard, pasteSelectionCommands } from "./clipboard";
+import { componentIdsAtPoint, nearestPinAtPoint } from "./hitTesting";
+import {
+  alignSelectionCommands,
+  distributeSelectionCommands,
+  mirrorSelectionCommands,
+  rotateSelectionCommands,
+} from "./transforms";
+
+const size = () => ({ w: 20, h: 20 });
+
+describe("selection kernels", () => {
+  it("snaps movement and exposes alignment guides", () => {
+    const components = [
+      { id: "moving", x: 1, y: 0 },
+      { id: "target", x: 50, y: 0 },
+    ];
+    expect(alignmentGuides(["moving"], components, size)).toContainEqual({ kind: "y", value: 0 });
+    expect(
+      snapMoveToAlignment(
+        ["moving"],
+        { moving: { x: 1, y: 0 } },
+        { x: 0, y: 0 },
+        { x: 48, y: 0 },
+        components,
+        size,
+      ).dx,
+    ).toBe(49);
+  });
+
+  it("grows through wire endpoints and hit-tests segments", () => {
+    const owners = [
+      { id: "a", pins: [{ x: 0, y: 0 }] },
+      { id: "b", pins: [{ x: 100, y: 0 }] },
+    ];
+    const wires = [{ id: "wire", points: [0, 0, 100, 0] }];
+    expect(connectedWireIds(["a"], owners, wires)).toEqual(["wire"]);
+    expect(growConnectedSelection(["a"], [], owners, wires)).toEqual({
+      componentIds: ["a", "b"],
+      wireIds: ["wire"],
+    });
+    expect(wireIdAtPoint({ x: 50, y: 3 }, wires)).toBe("wire");
+  });
+
+  it("builds clipboard paste as one batch-ready command list", () => {
+    const clipboard = createSelectionClipboard(
+      [
+        { id: "a", typeId: "C-INPUT", x: 0, y: 0 },
+        { id: "b", typeId: "C-OUTPUT", x: 100, y: 0 },
+      ],
+      [{ id: "wire", points: [0, 0, 100, 0] }],
+      [
+        { id: "a", pins: [{ x: 0, y: 0 }] },
+        { id: "b", pins: [{ x: 100, y: 0 }] },
+      ],
+      1,
+    )!;
+    const paste = pasteSelectionCommands(clipboard, { x: 20, y: 40 });
+    expect(paste.componentIds).toHaveLength(2);
+    expect(paste.commands.map((command) => command.type)).toEqual([
+      "component.place",
+      "component.place",
+      "wire.add",
+    ]);
+  });
+
+  it("generates deterministic transform commands", () => {
+    const components = [
+      { id: "a", x: 0, y: 0, rotation: 0 },
+      { id: "b", x: 100, y: 40, rotation: 90 },
+      { id: "c", x: 40, y: 20, rotation: 0 },
+    ];
+    expect(mirrorSelectionCommands(components.slice(0, 2), "h", size)).toHaveLength(3);
+    expect(rotateSelectionCommands(components.slice(0, 2), 90, 10, size)).toHaveLength(4);
+    expect(
+      alignSelectionCommands(components, "left", size).every(
+        (command) => command.type === "component.move" && command.position.x === 0,
+      ),
+    ).toBe(true);
+    expect(distributeSelectionCommands(components, "h")).toHaveLength(1);
+  });
+
+  it("hit-tests topmost components and preferred pins", () => {
+    expect(
+      componentIdsAtPoint({ x: 5, y: 5 }, [
+        { id: "bottom", x: 0, y: 0, width: 20, height: 20 },
+        { id: "top", x: 0, y: 0, width: 20, height: 20 },
+      ]),
+    ).toEqual(["top", "bottom"]);
+    expect(
+      nearestPinAtPoint(
+        { x: 5, y: 0 },
+        [
+          {
+            id: "gate",
+            pins: [
+              { id: "a", x: 0, y: 0, dir: "in" },
+              { id: "y", x: 10, y: 0, dir: "out" },
+            ],
+          },
+        ],
+        20,
+        "out",
+      )?.pinId,
+    ).toBe("y");
+  });
+});
