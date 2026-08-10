@@ -2,6 +2,7 @@ import { createSignal, For, Show } from "solid-js";
 import { Button, SectionLabel, Badge } from "@signal-foundry/ui";
 import type { ImportReport } from "@signal-foundry/logisim-compat";
 import { t, configuredLocale } from "../lib/i18n";
+import { CollaborationPanel, type CollaborationPanelProps } from "./CollaborationPanel";
 
 
 function importClassLabel(c: string, locale: ReturnType<typeof configuredLocale>): string {
@@ -56,6 +57,7 @@ export function ShareCard(props: {
   /** Secure .circ parse → report (never silent drop). */
   onImportCirc?: (file: File) => Promise<ImportReport | null> | ImportReport | null;
   importReport?: ImportReport | null;
+  collaboration?: Omit<CollaborationPanelProps, "locale">;
 }) {
   const locale = () => configuredLocale();
   const [copied, setCopied] = createSignal<"link" | "remix" | null>(null);
@@ -89,6 +91,9 @@ export function ShareCard(props: {
 
   return <Show when={props.visible !== false}>
     <div class="cs-scroll min-h-0 flex-1 space-y-3 overflow-auto p-3" data-share-card role="region" aria-label={t("share.panelAria", locale())}>
+      <Show when={props.collaboration}>{(collaboration) =>
+        <CollaborationPanel locale={locale()} {...collaboration()} />
+      }</Show>
       <div class="rounded-xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-3">
         <div class="flex items-start justify-between gap-2">
           <div>

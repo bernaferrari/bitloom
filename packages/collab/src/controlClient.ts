@@ -21,7 +21,7 @@ export class CollaborationControlClient {
   private readonly fetch: typeof globalThis.fetch;
 
   constructor(private readonly options: CollaborationControlClientOptions) {
-    this.fetch = options.fetch ?? globalThis.fetch;
+    this.fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
   }
 
   private async credential(): Promise<string> {

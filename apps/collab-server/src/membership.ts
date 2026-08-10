@@ -183,6 +183,13 @@ export class RoomAccessService {
     return room !== null && !room.initialized;
   }
 
+  async pendingInitializationForOwner(roomId: string, userId: string): Promise<string | undefined> {
+    const membership = await this.requireLiveMembership(roomId, userId);
+    if (membership.role !== "owner") return undefined;
+    const room = await this.directory.getRoom(roomId);
+    return room && !room.initialized ? room.initializationId : undefined;
+  }
+
   async completeRoomInitialization(session: CollaborationSession, socketId: string): Promise<void> {
     if (!session.initializationId || !session.initializationGranted
       || this.initializingConnections.get(session.roomId) !== socketId) return;

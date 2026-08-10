@@ -25,6 +25,10 @@ describe("RoomAccessService", () => {
       initializationId: room.initializationId,
       initialized: false,
     });
+    expect(await access.pendingInitializationForOwner(room.roomId, "owner-a"))
+      .toBe(room.initializationId);
+    await directory.markRoomInitialized(room.roomId, room.initializationId);
+    expect(await access.pendingInitializationForOwner(room.roomId, "owner-a")).toBeUndefined();
   });
 
   it("accepts a short-lived invite only for an independently authenticated user", async () => {

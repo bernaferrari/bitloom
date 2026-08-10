@@ -6,6 +6,7 @@ import {
   LucideLoaderCircle,
   LucideRefreshCw,
   LucideWifiOff,
+  LucideUsers,
 } from "lucide-solid";
 import { Show } from "solid-js";
 import { t, type LocaleId } from "../lib/i18n";
@@ -25,6 +26,8 @@ type WorkspaceStateBarProps = {
   onRetryPersistence: () => void;
   onExportBackup: () => void;
   onEnablePerformanceMode: () => void;
+  remoteMode?: "local" | "connecting" | "connected" | "reconnecting" | "error";
+  remotePeerCount?: number;
 };
 
 export function WorkspaceStateBar(props: WorkspaceStateBarProps) {
@@ -63,6 +66,19 @@ export function WorkspaceStateBar(props: WorkspaceStateBarProps) {
         <button type="button" class="cs-workspace-state__action" onClick={props.onExportBackup} title={t("workspace.backup", props.locale)} data-workspace-backup>
           <LucideDownload size={15} aria-hidden="true" /><span>{t("workspace.backup", props.locale)}</span>
         </button>
+      </span>
+    </Show>
+    <Show when={props.remoteMode && props.remoteMode !== "local"}>
+      <span
+        class={`cs-workspace-state ${props.remoteMode === "error" ? "is-error" : props.remoteMode === "reconnecting" ? "is-warning" : "is-ok"}`}
+        role={props.remoteMode === "error" ? "alert" : "status"}
+        data-workspace-collaboration={props.remoteMode}
+      >
+        <LucideUsers size={15} aria-hidden="true" />
+        {t(props.remoteMode === "connected" ? "collab.state.connected" : props.remoteMode === "reconnecting" ? "collab.state.reconnecting" : props.remoteMode === "error" ? "collab.state.error" : "collab.state.connecting", props.locale)}
+        <Show when={props.remoteMode === "connected" && typeof props.remotePeerCount === "number"}>
+          <span class="font-mono">{(props.remotePeerCount ?? 0) + 1}</span>
+        </Show>
       </span>
     </Show>
     <Show when={props.readOnly}>

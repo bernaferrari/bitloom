@@ -125,7 +125,6 @@ import { A } from "@solidjs/router";
 import {
   addLayer,
   addWire,
-  bindBroadcastSync,
   bindIdbPersistence,
   bringForward,
   bringToFront,
@@ -296,6 +295,11 @@ import { placementFromNetwork, placementFromVectorNetwork } from "../lib/elabora
 import { CmosForgePanel } from "./CmosForgePanel";
 import { CoreLabPanel } from "./CoreLabPanel";
 import { ShareCard } from "./ShareCard";
+import type { StudioCollaborationState } from "./CollaborationPanel";
+import {
+  createStudioCollaborationController,
+  type StudioCollaborationController,
+} from "./collaboration/studioCollaborationController";
 import { MissionPanel } from "./MissionPanel";
 import { DebugPanel } from "./DebugPanel";
 import { TransferDialogs } from "./TransferDialogs";
@@ -699,7 +703,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
   let awareness: LocalAwareness | undefined;
   let undo: UndoStack | undefined;
   let unbindPersist: (() => void) | undefined;
-  let unbindBroadcast: (() => void) | undefined;
+  let collaborationController: StudioCollaborationController | undefined;
+  let installPersistenceForActiveDocument: (() => void) | undefined;
   let clockTimer: ReturnType<typeof setInterval> | undefined;
   let placeGestureReadyTimer: ReturnType<typeof setTimeout> | undefined;
   let documentRevisionValue = 0;
@@ -710,6 +715,50 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [hydrationState, setHydrationState] = createSignal<WorkspaceHydrationState>("loading");
   const [persistenceError, setPersistenceError] = createSignal<string | null>(null);
   const [retryingPersistence, setRetryingPersistence] = createSignal(false);
+  const [collaborationState, setCollaborationState] = createSignal<StudioCollaborationState>({
+    mode: "local",
+    roomId: null,
+    role: null,
+    peerCount: 0,
+    reason: null,
+  });
+
+  const onDocumentUpdate = () => {
+    documentRevisionValue += 1;
+    setDocumentRevision(documentRevisionValue);
+    refresh();
+  };
+
+  function replaceActiveCollaborationDocument(nextDocument: import("yjs").Doc) {
+    if (!binding || binding.doc === nextDocument) return;
+    binding.doc.off("update", onDocumentUpdate);
+    unbindPersist?.();
+    unbindPersist = undefined;
+    undo?.destroy();
+    binding.doc = nextDocument;
+    rebindCircuitDoc(binding);
+    binding.doc.on("update", onDocumentUpdate);
+    undo = createUndoStack(binding, "local");
+    const componentIds = new Set(listComponents(binding).map((component) => String(component.id)));
+    const wireIds = new Set(listWires(binding).map((wire) => String(wire.id)));
+    setSelectedIds((ids) => ids.filter((id) => componentIds.has(id)));
+    setSelectedWireIds((ids) => ids.filter((id) => wireIds.has(id)));
+    refresh();
+    installPersistenceForActiveDocument?.();
+  }
+
+  const localCollaborationRoom = `circuit:${props.circuitId}`;
+  const collaborationStorageKey = `cs.collaboration.${props.project.id}.${props.circuitId}`;
+  const collaborationCredentialKey = `${collaborationStorageKey}.identity`;
+
+  function updatePeerPresence() {
+    if (!awareness) return;
+    setPeers(listRemoteCursors(awareness).map((peer) => ({
+      ...peer,
+      tool: null,
+      selection: [],
+    })));
+  }
 
   createEffect(() => {
     if (!props.focusOnMount || hydrationState() === "loading") return;
@@ -725,7 +774,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
   function dispatchDocumentCommand(command: AddWireCommand): WireId | null;
   function dispatchDocumentCommand(command: Exclude<EditorCommand, PlaceComponentCommand | AddWireCommand>): void;
   function dispatchDocumentCommand(command: EditorCommand): ComponentId | WireId | null | void {
-    if (hydrationState() === "loading") return null;
+    if (hydrationState() === "loading"
+      || !collaborationController?.canMutate()) return null;
     const ports = editorCommandPorts();
     if (!ports) return null;
     return dispatchUndoableEditorCommand(command, ports, undo?.undoManager ?? { stopCapturing() {} });
@@ -3622,7 +3672,7 @@ function toggleClock() {
       if (msg.action === "save") void desktopSaveCircuit();
     });
     onCleanup(() => unmenu?.());
-    const room = `circuit:${props.circuitId}`;
+    const room = localCollaborationRoom;
     binding = createCircuitDoc(props.circuitId as CircuitId, props.circuitName);
     awareness = new LocalAwareness();
     const me = defaultAwarenessState();
@@ -3630,6 +3680,17 @@ function toggleClock() {
     awareness.setLocalStateField("tool", "select");
     setMeUser(me.user);
     undo = createUndoStack(binding, "local");
+    collaborationController = createStudioCollaborationController({
+      localRoomId: localCollaborationRoom,
+      storageKey: collaborationStorageKey,
+      credentialKey: collaborationCredentialKey,
+      awareness,
+      getDocument: () => binding!.doc,
+      replaceDocument: replaceActiveCollaborationDocument,
+      onState: setCollaborationState,
+      onRole: setRole,
+      onAwarenessChange: updatePeerPresence,
+    });
 
     const onSemanticPlace = (event: Event) => {
       const request = (event as CustomEvent<SemanticPlaceRequest>).detail;
@@ -3717,21 +3778,20 @@ function toggleClock() {
         setHydrationState("ready");
       }, (error) => setPersistenceError(error.message));
     };
-
-    const installRealtime = () => {
-      if (!binding || !awareness || unbindBroadcast) return;
-      unbindBroadcast = bindBroadcastSync(room, binding.doc, awareness);
-      awareness.on("change", () => setPeers(listRemoteCursors(awareness!).map((peer) => ({
-        ...peer,
-        tool: null,
-        selection: [],
-      }))));
-    };
+    installPersistenceForActiveDocument = installPersistence;
 
     void (async () => {
       const loaded = await hydrateActiveDocument();
       installPersistence();
-      installRealtime();
+      collaborationController?.installLocal();
+      if (localStorage.getItem(collaborationStorageKey)
+        && sessionStorage.getItem(collaborationCredentialKey)) {
+        try {
+          await collaborationController?.reconnect();
+        } catch {
+          setCollaborationState((state) => ({ ...state, mode: "error", reason: "reconnect-failed" }));
+        }
+      }
       if (loaded) {
         setPersistedRevision(documentRevisionValue);
       } else if (hydrationState() === "ready" && binding) {
@@ -3915,11 +3975,6 @@ function toggleClock() {
       refresh();
     })();
 
-    const onDocumentUpdate = () => {
-      documentRevisionValue += 1;
-      setDocumentRevision(documentRevisionValue);
-      refresh();
-    };
     binding.doc.on("update", onDocumentUpdate);
     renderer = new CanvasRenderer(canvasEl, createCamera({ x: -20, y: -10, zoom: 0.95 }), {
       components: [],
@@ -4039,9 +4094,16 @@ function toggleClock() {
     window.addEventListener("cs:import-logisim", onImp);
     window.addEventListener("cs:export-vhdl", onVhdl);
     window.addEventListener("cs:export-verilog", onVerilog);
-    const onOff = () => setOnline(false);
-    const onOn = () => setOnline(true);
+    const onOff = () => {
+      setOnline(false);
+      collaborationController?.handleOffline();
+    };
+    const onOn = () => {
+      setOnline(true);
+      collaborationController?.handleOnline();
+    };
     const onSettings = () => {
+      if (collaborationState().mode !== "local" && collaborationState().mode !== "error") return;
       const r = localStorage.getItem("cs.role");
       if (r === "owner" || r === "editor" || r === "viewer") setRole(r);
     };
@@ -4100,7 +4162,9 @@ function toggleClock() {
       if (placeGestureReadyTimer) clearTimeout(placeGestureReadyTimer);
       renderer?.stop();
       unbindPersist?.();
-      unbindBroadcast?.();
+      collaborationController?.destroy();
+      collaborationController = undefined;
+      installPersistenceForActiveDocument = undefined;
       undo?.destroy();
       simulationSessions.dispose();
       binding?.doc.destroy();
@@ -8298,11 +8362,13 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
         onRetryPersistence={() => void retryCurrentDocumentPersistence()}
         onExportBackup={downloadCurrentWorkspaceBackup}
         onEnablePerformanceMode={() => setPerfMode(true)}
+        remoteMode={collaborationState().mode}
+        remotePeerCount={collaborationState().peerCount}
       />
     <div
       class="cs-studio h-full min-h-0"
-      inert={hydrationState() === "loading"}
-      aria-busy={hydrationState() === "loading"}
+      inert={hydrationState() === "loading" || collaborationState().mode === "connecting"}
+      aria-busy={hydrationState() === "loading" || collaborationState().mode === "connecting"}
       data-hydration-state={hydrationState()}
       data-tool={tool()}
       data-blueprint={blueprintMode() || activeMission()?.scaffold === "blueprint" ? "true" : "false"}
@@ -10269,6 +10335,15 @@ onOpenSupport={openSettingsSupport}
               onCopyRemix={copyRemixJson}
               onImportCirc={importCircFile}
               importReport={circImportReport()}
+              collaboration={{
+                state: collaborationState(),
+                onCreateRoom: (serverUrl, identity) => collaborationController!.createRoom(serverUrl, identity),
+                onJoinRoom: (serverUrl, identity, invite) => collaborationController!.joinRoom(serverUrl, identity, invite),
+                onReconnect: () => collaborationController!.reconnect(),
+                onDisconnect: () => collaborationController?.disconnect(),
+                onCreateInvite: (inviteRole) => collaborationController!.createInvite(inviteRole),
+                onRevokeInvite: (inviteId) => collaborationController!.revokeInvite(inviteId),
+              }}
             />
 
         <Show when={inspectorTab() === "debug" && missionAssist().whyEnabled}>

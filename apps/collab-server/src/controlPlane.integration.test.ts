@@ -71,6 +71,12 @@ describe("collaboration control plane", () => {
       userId: "new-owner",
       initializationId: expect.any(String),
     });
+    const resumed = await post(runtime.server, `/v1/rooms/${created.roomId}/session`, identity);
+    expect(resumed.status).toBe(200);
+    const resumedToken = (await resumed.json() as { token: string }).token;
+    expect(await runtime.access.authenticate(resumedToken, created.roomId)).toMatchObject({
+      initializationId: expect.any(String),
+    });
   });
 
   it("uses authenticated identity, one-time invites, and durable membership", async () => {

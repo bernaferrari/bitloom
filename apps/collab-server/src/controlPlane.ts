@@ -119,11 +119,13 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
         const roomId = decodeURIComponent(sessionMatch[1]!);
         if (!ROOM_ID.test(roomId)) throw new Error("invalid_room");
         const membership = await options.access.getMembership(roomId, identity.userId);
+        const initializationId = await options.access.pendingInitializationForOwner(roomId, identity.userId);
         const token = await options.access.issueSessionCredential(
           roomId,
           identity.userId,
           15 * 60 * 1_000,
           identity.displayName,
+          initializationId,
         );
         sendJson(response, 200, { token, role: membership.role }, acceptedOrigin);
         return true;

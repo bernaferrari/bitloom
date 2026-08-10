@@ -20,9 +20,13 @@ test("creates a wire from the keyboard and persists its undoable net name", asyn
   await net.click();
   const originalPoints = await studio.getAttribute("data-selected-wire-points");
   const handle = page.locator("[data-wire-reroute-handle]").first();
-  const beforePan = await handle.boundingBox();
+  await expect(handle).toBeVisible();
+  let beforePan = await handle.boundingBox();
+  await expect.poll(async () => {
+    beforePan = await handle.boundingBox();
+    return beforePan !== null;
+  }).toBe(true);
   const canvasBox = await page.locator("canvas.circuit-canvas").boundingBox();
-  expect(beforePan).not.toBeNull();
   expect(canvasBox).not.toBeNull();
   await page.mouse.move(canvasBox!.x + canvasBox!.width / 2, canvasBox!.y + canvasBox!.height / 2);
   await page.mouse.down({ button: "middle" });
