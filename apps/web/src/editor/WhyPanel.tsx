@@ -24,8 +24,8 @@ export function WhyPanel(props: WhyPanelProps) {
   return (
     <div class="cs-scroll min-h-0 flex-1 space-y-3 overflow-auto p-3" data-why-panel>
       <div>
-        <div class="text-[10px] font-700 uppercase tracking-wide text-muted-foreground">{t("why.title", props.locale)}</div>
-        <p class="mt-0.5 text-[11px] leading-snug text-muted-foreground">{t("why.blurb", props.locale)}</p>
+        <div class="text-[12px] font-700 uppercase tracking-wide text-muted-foreground">{t("why.title", props.locale)}</div>
+        <p class="mt-0.5 text-[12px] leading-snug text-muted-foreground">{t("why.blurb", props.locale)}</p>
       </div>
       <button type="button" class="cs-btn cs-btn--sm w-full" data-why-run-ask onClick={props.onRunExplain}>
         {props.hasSelection ? t("why.explainSelected", props.locale) : t("why.runExplain", props.locale)}
@@ -39,16 +39,16 @@ export function WhyPanel(props: WhyPanelProps) {
               <Stat label="1" value={stats().high} />
               <Stat label="0" value={stats().low} />
               <button type="button" class="rounded-lg bg-muted/35 px-1 py-1.5 text-center hover:bg-muted/55" data-sim-stat-x title={t("why.statXTip", props.locale)} aria-label={t("why.statXTip", props.locale)} onClick={() => props.onInspectValue("X")}>
-                <div class="font-mono text-[9px] text-muted-foreground">{t("why.statX", props.locale)}</div>
+                <div class="font-mono text-[12px] text-muted-foreground">{t("why.statX", props.locale)}</div>
                 <div class="font-mono text-sm font-semibold tabular-nums" data-sim-stat-x-n>{stats().unknown}</div>
               </button>
               <button type="button" class="rounded-lg bg-muted/35 px-1 py-1.5 text-center hover:bg-muted/55" data-sim-stat-z title={t("why.statZTip", props.locale)} aria-label={t("why.statZTip", props.locale)} onClick={() => props.onInspectValue("Z")}>
-                <div class="font-mono text-[9px] text-muted-foreground">{t("why.statZ", props.locale)}</div>
+                <div class="font-mono text-[12px] text-muted-foreground">{t("why.statZ", props.locale)}</div>
                 <div class="font-mono text-sm font-semibold tabular-nums" data-sim-stat-z-n>{stats().floating}</div>
               </button>
             </div>
             <Show when={stats().unknown + stats().floating > 0}>
-              <p class="mt-1 text-[8px] leading-snug opacity-80" data-sim-xz-tip>{t("why.xzSplitTip", props.locale)}</p>
+              <p class="mt-1 text-[12px] leading-snug opacity-80" data-sim-xz-tip>{t("why.xzSplitTip", props.locale)}</p>
               <button type="button" class="cs-btn cs-btn--xs mt-1 w-full" data-sim-xz-tip-support-faq onClick={props.onOpenSupport}>{t("why.xzTipSupport", props.locale)}</button>
             </Show>
           </>
@@ -60,7 +60,7 @@ export function WhyPanel(props: WhyPanelProps) {
           fallback={
             <li class="rounded-lg border border-dashed border-border/60 px-2 py-2 text-[12px] text-muted-foreground" data-why-empty>
               {t("why.empty", props.locale)}
-              <span class="mt-1 block text-[10px] leading-snug opacity-90" data-why-empty-tip>{t("why.emptyTip", props.locale)}</span>
+              <span class="mt-1 block text-[12px] leading-snug opacity-90" data-why-empty-tip>{t("why.emptyTip", props.locale)}</span>
               <button type="button" class="cs-btn cs-btn--xs mt-1 w-full" data-why-empty-tip-support-faq onClick={props.onOpenSupport}>{t("why.emptySupport", props.locale)}</button>
             </li>
           }
@@ -79,17 +79,17 @@ export function WhyPanel(props: WhyPanelProps) {
       >
         {(explanation) => (
           <div class="rounded-xl border border-sky-500/30 bg-sky-500/10 p-2.5" data-why-explanation>
-            <div class="mb-1 text-[11px] font-700 uppercase tracking-wide text-sky-100/90">{t("why.thisValue", props.locale)}</div>
+            <div class="mb-1 text-[12px] font-700 uppercase tracking-wide text-sky-100/90">{t("why.thisValue", props.locale)}</div>
             <p class="text-[12px] leading-relaxed text-sky-50/95">{explanation().summary}</p>
             <Show when={explanation().drivers.length > 0}>
               <div class="mt-2 space-y-1.5" data-why-drivers>
-                <div class="text-[10px] font-700 uppercase tracking-wide text-sky-100/80">{t("why.drivers", props.locale)}</div>
+                <div class="text-[12px] font-700 uppercase tracking-wide text-sky-100/80">{t("why.drivers", props.locale)}</div>
                 <For each={explanation().drivers}>
                   {(driver) => (
                     <div class="rounded-lg border border-sky-400/20 bg-sky-950/40 px-2 py-1.5" data-why-driver={driver.gateId}>
-                      <button type="button" class="flex w-full items-center justify-between gap-2 text-left text-[11px] text-sky-50/95 hover:text-primary" data-why-driver-select={driver.gateId} onClick={() => props.onSelectDriver(driver)}>
+                      <button type="button" class="flex w-full items-center justify-between gap-2 text-left text-[12px] text-sky-50/95 hover:text-primary" data-why-driver-select={driver.gateId} onClick={() => props.onSelectDriver(driver)}>
                         <span class="font-650">{driver.kind}<span class="ml-1 font-mono opacity-80">{driver.contribution}</span></span>
-                        <span class="text-[10px] opacity-70">{t("why.walkIn", props.locale)}</span>
+                        <span class="text-[12px] opacity-70">{t("why.walkIn", props.locale)}</span>
                       </button>
                       <Show when={(driver.inputs?.length ?? 0) > 0}>
                         <div class="mt-1 flex flex-wrap gap-1" data-why-driver-inputs>
@@ -117,7 +117,7 @@ export function WhyPanel(props: WhyPanelProps) {
 function Stat(props: { label: string; value: number }) {
   return (
     <div class="rounded-lg bg-muted/35 px-1 py-1.5 text-center">
-      <div class="font-mono text-[9px] text-muted-foreground">{props.label}</div>
+      <div class="font-mono text-[12px] text-muted-foreground">{props.label}</div>
       <div class="font-mono text-sm font-semibold tabular-nums">{props.value}</div>
     </div>
   );

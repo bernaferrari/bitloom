@@ -79,8 +79,8 @@ export function InspectorPropertiesPanel(props: InspectorPropertiesPanelProps) {
                 <div class="flex items-center gap-2 px-3 pb-2 pt-3">
                   <SymbolIcon typeId={selected().typeId} class="size-10 bg-secondary/60" />
                   <div class="min-w-0 flex-1">
-                    <div class="truncate text-[13px] font-semibold tracking-tight">{componentDisplayName(selected())}</div>
-                    <div class="truncate font-mono text-[10px] text-muted-foreground" title={selected().typeId}>{selected().typeId.replace(/^C-/, "")}</div>
+                    <div class="truncate text-[13px] font-semibold tracking-normal">{componentDisplayName(selected())}</div>
+                    <div class="truncate font-mono text-[12px] text-muted-foreground" title={selected().typeId}>{selected().typeId.replace(/^C-/, "")}</div>
                   </div>
                 </div>
                 <div class="cs-fig-row">
@@ -122,9 +122,9 @@ export function InspectorPropertiesPanel(props: InspectorPropertiesPanelProps) {
                 <Show when={selected().typeId === "C-CODE"}>
                   <div class="cs-fig-section">
                     <div class="cs-fig-section-title">{t("insp.function", props.locale)}</div>
-                    <p class="mb-1.5 px-1 text-[10px] leading-snug text-muted-foreground">{t("share.editDefLive", props.locale)}</p>
+                    <p class="mb-1.5 px-1 text-[12px] leading-snug text-muted-foreground">{t("share.editDefLive", props.locale)}</p>
                     <textarea class="cs-code-editor" spellcheck={false} rows={10} value={code()} data-props-code onInput={(event) => props.onCodeChange(selected().id, event.currentTarget.value)} />
-                    <div class="mt-1.5 flex flex-wrap gap-1 px-0.5 text-[10px] text-muted-foreground">
+                    <div class="mt-1.5 flex flex-wrap gap-1 px-0.5 text-[12px] text-muted-foreground">
                       <For each={parseCodeBlock(code()).inputs}>{(port) => <span class="rounded bg-muted/50 px-1.5 py-0.5 font-mono">in {port.name}</span>}</For>
                       <For each={parseCodeBlock(code()).outputs}>{(port) => <span class="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-primary">out {port.name}</span>}</For>
                     </div>

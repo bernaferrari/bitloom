@@ -326,7 +326,7 @@ return (
       <div class="flex items-center justify-between gap-2">
         <div
           id="assessment-panel-title"
-          class="text-[10px] font-700 uppercase tracking-[0.08em] text-violet-200/90"
+          class="text-[12px] font-700 uppercase tracking-[0.08em] text-violet-200/90"
         >
           {mode() === "exam"
             ? t("quiz.examTitle", localeId())
@@ -339,7 +339,7 @@ return (
                   : t("quiz.practiceTitle", localeId())}
         </div>
         <div
-          class="font-mono text-[11px] text-muted-foreground"
+          class="font-mono text-[12px] text-muted-foreground"
           data-exam-timer
           role="timer"
           aria-live="polite"
@@ -348,13 +348,13 @@ return (
           {mmss()}
         </div>
       </div>
-      <p class="mt-1 text-[11px] leading-snug text-muted-foreground">
+      <p class="mt-1 text-[12px] leading-snug text-muted-foreground">
           {mode() === "practice"
             ? t("quiz.practiceBlurb", localeId())
             : t("quiz.closedTool", localeId())}
         </p>
         <div
-          class="mt-2 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1.5 text-[10px] leading-snug"
+          class="mt-2 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1.5 text-[12px] leading-snug"
           data-exam-tip
           data-exam-tip-mode={mode()}
         >
@@ -388,14 +388,14 @@ return (
         </div>
       <Show when={!!bootDraft && !examSummary()}>
         <div
-          class="mt-2 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1.5 text-[11px] text-sky-100/95"
+          class="mt-2 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1.5 text-[12px] text-sky-100/95"
           data-exam-draft-restored
         >
           {t("quiz.draftRestored", localeId())}
         </div>
       </Show>
       <Show when={mode() === "practice"}>
-        <label class="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground">
+        <label class="mt-2 flex items-center gap-2 text-[12px] text-muted-foreground">
           <input
             type="checkbox"
             checked={closedTool()}
@@ -412,7 +412,7 @@ return (
             {t("quiz.delayedSpacing", localeId())}
           </p>
           <div
-            class="mt-2 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1.5 text-[10px] leading-snug"
+            class="mt-2 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1.5 text-[12px] leading-snug"
             data-delayed-tip
           >
             <div class="font-650 opacity-90" data-delayed-tip-goal>
@@ -434,7 +434,7 @@ return (
               {t("exam.delayedSupport", localeId())}
             </button>
           </div>
-          <div class="mt-2 font-mono text-[11px] text-amber-100/90" data-delayed-countdown>
+          <div class="mt-2 font-mono text-[12px] text-amber-100/90" data-delayed-countdown>
             {delayedStatus() === "locked_no_cert"
               ? t("quiz.finishCertFirst", localeId())
               : t("quiz.delayedRemaining", localeId()).replace(
@@ -470,7 +470,7 @@ return (
                     .replace("{need}", (READINESS.examOverall * 100).toFixed(0))
                     .replace("{floor}", (READINESS.examDomainFloor * 100).toFixed(0))}
                   <Show when={s().domainFail.length}>
-                    <div class="mt-1 text-[11px] opacity-90" data-exam-weak-domains>
+                    <div class="mt-1 text-[12px] opacity-90" data-exam-weak-domains>
                       {t("quiz.weakDomains", localeId()).replace(
                         "{list}",
                         s().domainFail.map((d) => humanizeDomain(d, localeId())).join(" · "),
@@ -478,14 +478,14 @@ return (
                     </div>
                   </Show>
                   <Show when={s().pass}>
-                    <div class="mt-1 text-[11px] opacity-90">
+                    <div class="mt-1 text-[12px] opacity-90">
                       {t("quiz.readinessBadgeSaved", localeId())}
                     </div>
                   </Show>
                   <Show when={pathAchToast()}>
                   {(a) => (
                     <div
-                      class="mb-2 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-2 text-[11px] leading-snug"
+                      class="mb-2 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-2 text-[12px] leading-snug"
                       data-path-ach-toast
                       data-path-ach-toast-id="gate2_transfer"
                     >
@@ -499,7 +499,7 @@ return (
                   )}
                 </Show>
                 <div
-                    class="mt-2 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1.5 text-[10px] leading-snug"
+                    class="mt-2 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1.5 text-[12px] leading-snug"
                     data-exam-result-tip
                     data-exam-result-tip-pass={s().pass ? "1" : "0"}
                   >
@@ -536,7 +536,7 @@ return (
               )}
             </Show>
             <Show when={!examSummary() && loadExamRecord().passed}>
-              <div class="text-[11px] text-emerald-300/90">{t("quiz.priorPass", localeId())}</div>
+              <div class="text-[12px] text-emerald-300/90">{t("quiz.priorPass", localeId())}</div>
             </Show>
             <For each={results()}>
               {(r) => {
@@ -547,7 +547,7 @@ return (
                   .replace(/^hold\.q1\./, "")
                   .replace(/^prac\./, "");
                 return (
-                <div class="flex justify-between gap-2 font-mono text-[11px]" data-exam-row={r.id}>
+                <div class="flex justify-between gap-2 font-mono text-[12px]" data-exam-row={r.id}>
                   <span class="min-w-0 truncate" title={r.id}>
                     {dom ? `${dom} · ${short}` : short}
                   </span>
@@ -602,7 +602,7 @@ return (
               </a>
               <Show when={(examSummary()?.domainFail?.length ?? 0) > 0}>
                 <div class="flex flex-col gap-1.5" data-exam-living-labs>
-                  <div class="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                  <div class="text-[12px] uppercase tracking-[0.12em] text-muted-foreground">
                     {t("exam.rebuildLabsGoal", localeId())}
                   </div>
                   <For each={livingLabsForWeakDomains(examSummary()?.domainFail)}>
@@ -628,7 +628,7 @@ return (
                       </a>
                     )}
                   </For>
-                  <p class="text-[10px] leading-snug text-muted-foreground" data-exam-living-labs-blurb>
+                  <p class="text-[12px] leading-snug text-muted-foreground" data-exam-living-labs-blurb>
                     {mode() === "path" ? t("exam.pathLivingLabsBlurb", localeId()) : t("exam.rebuildLabsBlurb", localeId())}
                   </p>
                 </div>
@@ -636,11 +636,11 @@ return (
               
             <Show when={(examSummary()?.domainFail?.length ?? 0) > 0 && specialtyElectivesForWeakDomains(examSummary()?.domainFail).length > 0}>
               <div class="mt-2 space-y-1.5" data-exam-specialty-electives data-exam-specialty-path={mode() === "path" ? "1" : "0"}>
-                <div class="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                <div class="text-[12px] uppercase tracking-[0.12em] text-muted-foreground">
                   {t("exam.specialtyElectivesGoal", localeId())}
                 </div>
                 <Show when={mode() === "path"}>
-                  <p class="text-[10px] leading-snug text-muted-foreground" data-exam-path-specialty-blurb>
+                  <p class="text-[12px] leading-snug text-muted-foreground" data-exam-path-specialty-blurb>
                     {t("exam.pathSpecialtyBlurb", localeId())}
                   </p>
                 </Show>
@@ -668,7 +668,7 @@ return (
                 {t("assess.backHome", localeId())}
               </a>
             </div>
-            <p class="text-[11px] text-muted-foreground">
+            <p class="text-[12px] text-muted-foreground">
               {t("quiz.readinessDisclaimer", localeId())}{" "}
               {t("quiz.heldoutNote", localeId())}{" "}
               {t("quiz.pathUnlockNote", localeId())}
@@ -677,7 +677,7 @@ return (
           </Show>
         }
       >
-        <div class="mt-3 text-[11px] text-muted-foreground">
+        <div class="mt-3 text-[12px] text-muted-foreground">
           {t("quiz.itemProgress", localeId())
             .replace("{n}", String(idx() + 1))
             .replace("{total}", String(items().length))
@@ -732,11 +732,11 @@ export function VoltagePanel() {
 
   return (
     <div class="space-y-2 rounded-xl border border-sky-500/25 bg-sky-500/5 p-2.5" data-voltage-panel="1">
-      <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-sky-100/90">
+      <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-sky-100/90">
         {t("volt.gatehouse", localeId())}
       </div>
       <div
-        class="mt-1 mb-2 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1.5 text-[10px] leading-snug"
+        class="mt-1 mb-2 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1.5 text-[12px] leading-snug"
         data-voltage-tip
       >
         <div class="font-650 opacity-90" data-voltage-tip-goal>
@@ -761,7 +761,7 @@ export function VoltagePanel() {
       <div class="flex gap-2">
         <button
           type="button"
-          class="rounded-md border px-2 py-0.5 text-[10px]"
+          class="rounded-md border px-2 py-0.5 text-[12px]"
           classList={{ "bg-muted/50": specName() === "cmos" }}
           onClick={() => setSpecName("cmos")}
         >
@@ -769,14 +769,14 @@ export function VoltagePanel() {
         </button>
         <button
           type="button"
-          class="rounded-md border px-2 py-0.5 text-[10px]"
+          class="rounded-md border px-2 py-0.5 text-[12px]"
           classList={{ "bg-muted/50": specName() === "ttl" }}
           onClick={() => setSpecName("ttl")}
         >
           {t("volt.specTtlLike", localeId())}
         </button>
       </div>
-      <label class="block text-[11px] text-muted-foreground">
+      <label class="block text-[12px] text-muted-foreground">
         {t("volt.vinEq", localeId()).replace("{v}", v().toFixed(2))}
         <input
           class="mt-1 w-full"
@@ -801,7 +801,7 @@ export function VoltagePanel() {
         {" · "}
         Vout≈{vout().toFixed(2)}V
       </div>
-      <div class="text-[10px] text-muted-foreground">
+      <div class="text-[12px] text-muted-foreground">
         VOL≤{spec().volMax} · VIL≤{spec().vilMax} · VIH≥{spec().vihMin} · VOH≥{spec().vohMin}
       </div>
     </div>

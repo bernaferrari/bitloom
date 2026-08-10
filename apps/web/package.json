@@ -12,7 +12,7 @@
     "test": "vitest run",
     "test:rendered": "vitest run --config vitest.rendered.config.ts",
     "test:e2e": "playwright test",
-    "lint": "node scripts/check-editor-command-boundary.mjs && node scripts/check-ui-source-contracts.mjs && tsc -p tsconfig.json --noEmit"
+    "lint": "node scripts/check-editor-command-boundary.mjs && node scripts/check-ui-source-contracts.mjs && node scripts/check-editor-ui-quality.mjs && tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@signal-foundry/agent-runtime": "workspace:*",

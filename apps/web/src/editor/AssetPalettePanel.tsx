@@ -63,14 +63,14 @@ export function AssetPalettePanel(props: AssetPalettePanelProps) {
             }
           }}
         />
-        <p class="mt-1.5 text-[10px] leading-snug text-muted-foreground" data-palette-tip>
+        <p class="mt-1.5 text-[12px] leading-snug text-muted-foreground" data-palette-tip>
           {t("palette.tip", props.locale)}
         </p>
         <button type="button" class="cs-btn cs-btn--xs mt-1 w-full" data-palette-support-faq onClick={props.onOpenSupport}>
           {t("palette.supportFaq", props.locale)}
         </button>
         <Show when={!props.query.trim()}>
-          <p class="mt-1.5 px-0.5 text-[10px] leading-snug text-muted-foreground">
+          <p class="mt-1.5 px-0.5 text-[12px] leading-snug text-muted-foreground">
             {t("palette.basics", props.locale)} · / {t("palette.fullCatalog", props.locale)}
           </p>
         </Show>
@@ -121,7 +121,7 @@ export function AssetPalettePanel(props: AssetPalettePanelProps) {
                                   onClick={() => props.onChoose(item)}
                                 >
                                   <SymbolIcon typeId={item.typeId} title={copyFor(item).name} />
-                                  <span class="cs-asset-label w-full truncate text-[10px] font-medium tracking-tight text-muted-foreground">
+                                  <span class="cs-asset-label w-full truncate text-[12px] font-medium tracking-normal text-muted-foreground">
                                     {copyFor(item).name}
                                   </span>
                                 </button>

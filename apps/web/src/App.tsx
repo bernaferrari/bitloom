@@ -163,9 +163,9 @@ export function App(props: RouteSectionProps) {
                 <path d="M3 8h4l2-3 2 6 2-3" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
-            <span class="text-[13px] font-semibold tracking-tight">{t("app.brand", configuredLocale())}</span>
+            <span class="text-[13px] font-semibold tracking-normal">{t("app.brand", configuredLocale())}</span>
           <Show when={offline()}>
-            <span class="rounded-md border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-600 uppercase tracking-wide text-amber-100" data-offline>{t("banner.offline", localeId())}</span>
+            <span class="rounded-md border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[12px] font-600 uppercase tracking-wide text-amber-100" data-offline>{t("banner.offline", localeId())}</span>
           </Show>
           </A>
 
@@ -185,7 +185,7 @@ export function App(props: RouteSectionProps) {
           fallback={(err, reset) => (
             <div class="grid h-full place-items-center p-6" data-app-crash role="alert">
               <div class="max-w-md rounded-2xl border border-rose-500/40 bg-rose-500/10 p-5 shadow-xl">
-                <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-rose-200/90">{t("app.crashTitle", localeId())}</div>
+                <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-rose-200/90">{t("app.crashTitle", localeId())}</div>
                 <p class="mt-2 text-[13px] leading-relaxed text-rose-50/90">
                   {t("app.crashBody", localeId()).replace("{msg}", String(err instanceof Error ? err.message : err).slice(0, 180))}
                 </p>

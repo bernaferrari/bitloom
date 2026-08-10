@@ -26,7 +26,7 @@ export function StageCompletionToast(props: StageCompletionToastProps) {
           <div>
             <span class="cs-toast-kicker">{t("toast.stageKicker", props.locale)}</span>
             <span class="cs-toast-title">{props.title}</span>
-            <div class="mt-1 rounded border border-primary/20 bg-primary/5 px-2 py-1 text-[9px] leading-snug" data-stage-toast-tip>
+            <div class="mt-1 rounded border border-primary/20 bg-primary/5 px-2 py-1 text-[12px] leading-snug" data-stage-toast-tip>
               <div class="font-650 opacity-90" data-stage-toast-tip-goal>{t("toast.stageGateGoal", props.locale)}</div>
               <div class="opacity-85" data-stage-toast-tip-blurb>{t("toast.stageGateBlurb", props.locale)}</div>
               <button type="button" class="cs-btn cs-btn--xs mt-1 w-full" data-stage-toast-tip-support-faq onClick={props.onOpenProgressSupport}>
@@ -35,7 +35,7 @@ export function StageCompletionToast(props: StageCompletionToastProps) {
             </div>
             <Show when={props.unlocks.length > 0}>
               <div class="mt-1 flex flex-wrap gap-1" data-stage-toast-unlocks>
-                <span class="basis-full text-[9px] font-700 uppercase tracking-wide opacity-80">{t("toast.stageUnlocksLabel", props.locale)}</span>
+                <span class="basis-full text-[12px] font-700 uppercase tracking-wide opacity-80">{t("toast.stageUnlocksLabel", props.locale)}</span>
                 <For each={props.unlocks}>{(title) => <span class="cs-chip cs-chip--xs" data-stage-toast-unlock>{title}</span>}</For>
               </div>
             </Show>
@@ -43,7 +43,7 @@ export function StageCompletionToast(props: StageCompletionToastProps) {
           <Show when={props.nextMissionTitle}>
             <div class="flex w-full flex-col gap-1" data-stage-toast-go-wrap>
               <Show when={props.nextBeat}>{(beat) => (
-                <span class="text-center text-[9px] font-700 uppercase tracking-wide text-primary/90" data-stage-toast-beat data-stage-toast-beat-n={String(beat().beat)}>
+                <span class="text-center text-[12px] font-700 uppercase tracking-wide text-primary/90" data-stage-toast-beat data-stage-toast-beat-n={String(beat().beat)}>
                   {t("toast.stageStartBeat", props.locale)
                     .replace("{beat}", String(beat().beat))
                     .replace("{beats}", String(beat().beats))

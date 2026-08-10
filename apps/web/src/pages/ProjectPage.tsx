@@ -80,7 +80,7 @@ export function ProjectPage() {
                     {"\n"}
                     {(err as Error)?.stack ?? ""}
                   </pre>
-                  <p class="mt-3 font-sans text-[11px] leading-snug text-rose-50/85" data-studio-crash-tip>
+                  <p class="mt-3 font-sans text-[12px] leading-snug text-rose-50/85" data-studio-crash-tip>
                     {t("project.crashTip", localeId())}
                   </p>
                   <A href="/#support" class="cs-btn cs-btn--xs mt-2 inline-flex" data-project-crash-support-faq>

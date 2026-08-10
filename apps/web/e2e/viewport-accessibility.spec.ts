@@ -1,6 +1,37 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { openBlankProject } from "./helpers";
+
+async function computedFloors(root: Locator) {
+  return root.evaluate((container) => {
+    const visible = (element: HTMLElement) => {
+      const style = getComputedStyle(element);
+      const rect = element.getBoundingClientRect();
+      return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0;
+    };
+    const smallCopy = [...container.querySelectorAll<HTMLElement>("*")]
+      .filter((element) => visible(element) && [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()))
+      .filter((element) => Number.parseFloat(getComputedStyle(element).fontSize) < 12)
+      .map((element) => `${element.tagName}.${element.className}`);
+    const coarse = matchMedia("(pointer: coarse)").matches;
+    const smallTargets = coarse ? [...container.querySelectorAll<HTMLElement>('button,a[href],summary,[role="button"],[role="option"],[role="menuitem"]')]
+      .filter(visible)
+      .filter((element) => element.getBoundingClientRect().width < 44 || element.getBoundingClientRect().height < 44)
+      .map((element) => `${element.tagName}.${element.className}`) : [];
+    const smallInputs = coarse ? [...container.querySelectorAll<HTMLElement>('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea')]
+      .filter(visible)
+      .filter((element) => element.getBoundingClientRect().height < 44 || Number.parseFloat(getComputedStyle(element).fontSize) < 16)
+      .map((element) => `${element.tagName}.${element.className}`) : [];
+    return { smallCopy, smallTargets, smallInputs };
+  });
+}
+
+async function expectFloors(root: Locator) {
+  const result = await computedFloors(root);
+  expect(result.smallCopy).toEqual([]);
+  expect(result.smallTargets).toEqual([]);
+  expect(result.smallInputs).toEqual([]);
+}
 
 test("boots with reduced motion and records viewport accessibility", async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -64,6 +95,37 @@ test("boots with reduced motion and records viewport accessibility", async ({ pa
   expect(gridSpan.left).toBeGreaterThan(1);
   expect(gridSpan.right).toBeGreaterThan(1);
 
+  const typographyAndTouch = await studio.evaluate((root) => {
+    const visible = (element: HTMLElement) => {
+      const style = getComputedStyle(element);
+      const rect = element.getBoundingClientRect();
+      return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0;
+    };
+    const smallCopy = [...root.querySelectorAll<HTMLElement>("*")]
+      .filter((element) => visible(element) && [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()))
+      .filter((element) => Number.parseFloat(getComputedStyle(element).fontSize) < 12)
+      .slice(0, 10)
+      .map((element) => `${element.tagName}.${element.className}`);
+    const coarse = matchMedia("(pointer: coarse)").matches;
+    const smallTargets = coarse ? [...root.querySelectorAll<HTMLElement>('button,a[href],summary,[role="button"],[role="option"]')]
+      .filter(visible)
+      .filter((element) => {
+        const rect = element.getBoundingClientRect();
+        return rect.width < 44 || rect.height < 44;
+      })
+      .slice(0, 10)
+      .map((element) => `${element.tagName}.${element.className}`) : [];
+    const smallInputs = coarse ? [...root.querySelectorAll<HTMLElement>('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea')]
+      .filter(visible)
+      .filter((element) => element.getBoundingClientRect().height < 44 || Number.parseFloat(getComputedStyle(element).fontSize) < 16)
+      .slice(0, 10)
+      .map((element) => `${element.tagName}.${element.className}`) : [];
+    return { coarse, smallCopy, smallTargets, smallInputs };
+  });
+  expect(typographyAndTouch.smallCopy).toEqual([]);
+  expect(typographyAndTouch.smallTargets).toEqual([]);
+  expect(typographyAndTouch.smallInputs).toEqual([]);
+
   const accessibility = await new AxeBuilder({ page }).analyze();
   await testInfo.attach("axe-report", {
     body: Buffer.from(JSON.stringify(accessibility, null, 2)),
@@ -79,4 +141,40 @@ test("boots with reduced motion and records viewport accessibility", async ({ pa
     body: await page.screenshot({ fullPage: true }),
     contentType: "image/png",
   });
+
+  await page.locator("[data-more-menu]").click();
+  await page.locator("[data-menu-settings]").click();
+  const settings = page.locator("[data-settings-panel]");
+  await expect(settings).toBeVisible();
+  await expectFloors(settings);
+  await page.locator("[data-settings-close]").click();
+
+  await studio.focus();
+  const modifier = await page.evaluate(() => /Mac|iPhone|iPad/.test(navigator.platform) ? "Meta" : "Control");
+  await page.keyboard.press(`${modifier}+k`);
+  const commandPalette = page.getByRole("dialog", { name: "Command palette" });
+  await expect(commandPalette).toBeVisible();
+  await expectFloors(commandPalette);
+  await page.keyboard.press("Escape");
+
+  await page.locator("[data-dock-more]").click();
+  await page.getByRole("menuitem", { name: /Parts library/ }).click();
+  const leftPanel = page.locator(".cs-studio-left");
+  await expect(leftPanel).toBeVisible();
+  await expectFloors(leftPanel);
+  await page.locator('[data-left-panel="layers"]').click();
+  await expect(page.locator("[data-object-tree]")).toBeVisible();
+  await expectFloors(leftPanel);
+});
+
+test("home page has no rendered copy below 12px", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-1440x900", "home typography is stable across the studio viewport matrix");
+  await page.goto("/");
+  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await page.reload();
+  const welcome = page.locator("[data-first-run]");
+  if (await welcome.isVisible()) await page.locator("[data-welcome-browse]").click();
+  const home = page.locator("[data-home-page]");
+  await expect(home).toBeVisible();
+  await expectFloors(home);
 });

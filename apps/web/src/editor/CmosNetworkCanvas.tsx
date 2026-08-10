@@ -52,7 +52,7 @@ export function CmosNetworkCanvas(props: {
     <>
 
     <div class="space-y-1" data-cmos-network>
-      <p class="text-[10px] leading-snug text-muted-foreground" data-cmos-network-tip>
+      <p class="text-[12px] leading-snug text-muted-foreground" data-cmos-network-tip>
         {t("cmos.networkTip", localeId())}
       </p>
       <button

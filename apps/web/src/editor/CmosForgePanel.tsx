@@ -89,13 +89,13 @@ export function CmosForgePanel(props: {
   return (
     <div class="space-y-3" data-cmos-forge="1">
       <div>
-        <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+        <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
           {t("cmos.implDepth", localeId())}
         </div>
-        <p class="mt-0.5 text-[11px] leading-snug text-muted-foreground" data-cmos-forge-help>
+        <p class="mt-0.5 text-[12px] leading-snug text-muted-foreground" data-cmos-forge-help>
           {t("cmos.samePartDetail", localeId())}
         </p>
-        <p class="mt-1 text-[10px] leading-snug text-muted-foreground" data-cmos-forge-tip>
+        <p class="mt-1 text-[12px] leading-snug text-muted-foreground" data-cmos-forge-tip>
           {t("cmos.forgeTip", localeId())}
         </p>
         <button
@@ -115,7 +115,7 @@ export function CmosForgePanel(props: {
             {(l) => (
               <button
                 type="button"
-                class="rounded-lg border px-2 py-1 text-[10px] font-600"
+                class="rounded-lg border px-2 py-1 text-[12px] font-600"
                 data-cmos-level={l.id}
                 aria-pressed={props.level === l.id}
                 classList={{
@@ -133,7 +133,7 @@ export function CmosForgePanel(props: {
 
       <Show when={props.level === "boolean" || props.level === "gate"}>
         <div class="rounded-xl border border-border/70 bg-background/40 p-2.5">
-          <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+          <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
             {t("cmos.elaborate", localeId())}
           </div>
           <div class="mt-1.5 flex flex-wrap gap-1">
@@ -141,7 +141,7 @@ export function CmosForgePanel(props: {
               {(k) => (
                 <button
                   type="button"
-                  class="rounded-md border border-border/60 px-1.5 py-0.5 font-mono text-[10px]"
+                  class="rounded-md border border-border/60 px-1.5 py-0.5 font-mono text-[12px]"
                   data-cmos-expr={k}
                   classList={{ "bg-muted/60": exprKind() === k }}
                   onClick={() => setExprKind(k)}
@@ -155,12 +155,12 @@ export function CmosForgePanel(props: {
             {(e) => {
               const ad = () => estimateAreaDelay(e());
               return (
-              <div class="mt-2 font-mono text-[11px] text-foreground/90">
+              <div class="mt-2 font-mono text-[12px] text-foreground/90">
                 {e().expr}
                 <div class="mt-1 text-muted-foreground">
                   gates: {e().gates.map((g) => g.typeId.replace("C-", "")).join(" → ")}
                 </div>
-                <div class="mt-1 text-[10px] text-violet-200/80">
+                <div class="mt-1 text-[12px] text-violet-200/80">
                   area≈{ad().area} · delay≈{ad().delay} · n={ad().gateCount}
                 </div>
               </div>
@@ -168,12 +168,12 @@ export function CmosForgePanel(props: {
           </Show>
           <Show when={pushed()}>
             {(p) => (
-              <div class="mt-2 rounded-lg border border-violet-500/25 bg-violet-500/10 px-2 py-1.5 text-[11px]">
+              <div class="mt-2 rounded-lg border border-violet-500/25 bg-violet-500/10 px-2 py-1.5 text-[12px]">
                 <div class="font-600 text-violet-100/90">{t("cmos.push", configuredLocale())}</div>
                 <div class="mt-0.5 text-muted-foreground">
                   {p().net.gates.map((g) => g.typeId.replace("C-", "")).join(" + ")}
                 </div>
-                <For each={p().warnings}>{(w) => <div class="mt-0.5 text-[10px] text-amber-100/80">{w}</div>}</For>
+                <For each={p().warnings}>{(w) => <div class="mt-0.5 text-[12px] text-amber-100/80">{w}</div>}</For>
               </div>
             )}
           </Show>
@@ -207,12 +207,12 @@ export function CmosForgePanel(props: {
             </button>
           </Show>
           <div class="mt-2">
-            <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-muted-foreground">{t("cmos.minispec", configuredLocale())}</div>
+            <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">{t("cmos.minispec", configuredLocale())}</div>
             <For each={MINISPEC_EXAMPLES}>
               {(ex) => (
                 <button
                   type="button"
-                  class="mt-1 w-full rounded-lg border border-border/50 px-2 py-1 text-left font-mono text-[9px] text-muted-foreground hover:bg-muted/30"
+                  class="mt-1 w-full rounded-lg border border-border/50 px-2 py-1 text-left font-mono text-[12px] text-muted-foreground hover:bg-muted/30"
                   onClick={() => {
                     const r = elaborateMinispec(ex);
                     if (r && props.onMinispecPlace) props.onMinispecPlace(ex);
@@ -230,10 +230,10 @@ export function CmosForgePanel(props: {
         {(c) => (
           <div class="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-2.5" data-cmos-network>
             <div class="flex items-center justify-between gap-2">
-              <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-emerald-200/90">
+              <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-emerald-200/90">
                 CMOS Forge · {c().title}
               </div>
-              <span class="font-mono text-[10px] text-muted-foreground">{c().fetCount} FETs</span>
+              <span class="font-mono text-[12px] text-muted-foreground">{c().fetCount} FETs</span>
             </div>
             <div class="mt-2">
               <CmosNetworkCanvas
@@ -246,7 +246,7 @@ export function CmosForgePanel(props: {
                 {...(customFets() ? { fets: customFets()! } : {})}
               />
             </div>
-            <div class="mt-2 grid grid-cols-2 gap-2 text-[10px]">
+            <div class="mt-2 grid grid-cols-2 gap-2 text-[12px]">
               <div class="rounded-lg border border-sky-500/30 bg-sky-500/10 p-2">
                 <div class="font-700 text-sky-100/90">{t("cmos.pmos", configuredLocale())}</div>
                 <For each={c().fets.filter((f) => f.kind === "pmos")}>
@@ -270,7 +270,7 @@ export function CmosForgePanel(props: {
             </div>
 
             <div class="mt-2 flex flex-wrap items-center gap-2">
-              <span class="text-[10px] text-muted-foreground">{t("cmos.stimulus", configuredLocale())}</span>
+              <span class="text-[12px] text-muted-foreground">{t("cmos.stimulus", configuredLocale())}</span>
               <button type="button" class="cs-btn cs-btn--sm font-mono" data-cmos-stim-a onClick={() => setStimA(stimA() === "0" ? "1" : "0")}>
                 A={stimA()}
               </button>
@@ -285,7 +285,7 @@ export function CmosForgePanel(props: {
             <Show when={check()}>
               {(ch) => (
                 <div
-                  class="mt-2 rounded-lg px-2 py-1.5 text-[11px]"
+                  class="mt-2 rounded-lg px-2 py-1.5 text-[12px]"
                   classList={{
                     "border border-emerald-500/30 bg-emerald-500/10": ch().ok,
                     "border border-amber-500/30 bg-amber-500/10": !ch().ok,
@@ -297,7 +297,7 @@ export function CmosForgePanel(props: {
               )}
             </Show>
 
-            <ul class="mt-2 list-disc space-y-0.5 pl-4 text-[11px] text-muted-foreground">
+            <ul class="mt-2 list-disc space-y-0.5 pl-4 text-[12px] text-muted-foreground">
               <For each={c().notes}>{(n) => <li>{n}</li>}</For>
             </ul>
             <button
@@ -315,7 +315,7 @@ export function CmosForgePanel(props: {
                 <div class="mt-2 space-y-1 rounded-lg border border-border/50 p-2">
                   <For each={fets()}>
                     {(f, i) => (
-                      <div class="flex flex-wrap items-center gap-1 font-mono text-[10px]">
+                      <div class="flex flex-wrap items-center gap-1 font-mono text-[12px]">
                         <select
                           class="cs-fig-input max-w-[4.5rem]"
                           value={f.kind}
@@ -362,7 +362,7 @@ export function CmosForgePanel(props: {
                   </For>
                   <button
                     type="button"
-                    class="text-[10px] text-primary"
+                    class="text-[12px] text-primary"
                     onClick={() =>
                       setCustomFets([
                         ...(fets() ?? []),
@@ -379,8 +379,8 @@ export function CmosForgePanel(props: {
         )}
       </Show>
 
-      <div class="rounded-xl border border-border/60 bg-background/30 p-2.5 text-[11px]">
-        <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+      <div class="rounded-xl border border-border/60 bg-background/30 p-2.5 text-[12px]">
+        <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
           {t("cmos.singleStatic", localeId())}
         </div>
         <For each={["NOT", "NAND", "NOR", "AND", "OR", "XOR", "XNOR"] as const}>

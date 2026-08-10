@@ -17,14 +17,14 @@ export function CodeView(props: {
   return (
     <div class={`flex h-full min-h-0 flex-col bg-[#0d1118] text-[#d5dbe8] ${props.class ?? ""}`} role="region" aria-label={props.title ?? props.lang?.toUpperCase() ?? t("code.titleFallback", locale())}>
       <div class="flex h-9 items-center justify-between border-b border-white/5 px-3">
-        <div class="text-[11px] font-600 tracking-wide text-white/55">
+        <div class="text-[12px] font-600 tracking-wide text-white/55">
           {props.title ?? props.lang?.toUpperCase() ?? t("code.titleFallback", locale())}
         </div>
-        <div class="font-mono text-[10px] text-white/35">
+        <div class="font-mono text-[12px] text-white/35">
           {t("code.lines", locale()).replace("{n}", String(lines().length))}
         </div>
       </div>
-      <p class="m-0 border-b border-white/5 px-3 py-1.5 text-[10px] leading-snug text-white/45" data-code-tip>
+      <p class="m-0 border-b border-white/5 px-3 py-1.5 text-[12px] leading-snug text-white/45" data-code-tip>
         {t("code.tip", locale())}
       </p>
       <button

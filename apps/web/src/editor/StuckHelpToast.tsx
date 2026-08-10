@@ -35,10 +35,10 @@ export function StuckHelpToast(props: StuckHelpToastProps) {
             <span class="cs-toast-next">{predictive() ? t("stuck.predictNext", props.locale) : oscillating() ? t("stuck.oscNext", props.locale) : t("stuck.failNext", props.locale)}</span>
           </div>
           <Show when={props.tip}>{(tip) => (
-            <div class="mt-1 rounded border border-sky-500/25 bg-sky-500/10 px-2 py-1 text-[10px] leading-snug" data-not-tip data-not-tip-mission={tip().missionId}>
+            <div class="mt-1 rounded border border-sky-500/25 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug" data-not-tip data-not-tip-mission={tip().missionId}>
               <div class="font-650 text-sky-50/95" data-not-tip-goal>{tip().goal}</div>
               <div class="opacity-90" data-not-tip-place>{tip().place}</div>
-              <div class="font-mono text-[9px] opacity-80" data-not-tip-truth>{tip().truth}</div>
+              <div class="font-mono text-[12px] opacity-80" data-not-tip-truth>{tip().truth}</div>
               <div class="mt-0.5 opacity-75" data-not-tip-blurb>{tip().blurb}</div>
               <button type="button" class="cs-btn cs-btn--xs mt-1 w-full" data-not-tip-support-faq onClick={() => props.onOpenSupport("softlock")}>{t("stuck.notTipSupport", props.locale)}</button>
             </div>

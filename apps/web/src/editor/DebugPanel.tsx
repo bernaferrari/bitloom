@@ -48,18 +48,18 @@ export function DebugPanel(props: {
       <div class="absolute bottom-12 left-2.5 z-20 flex w-[min(340px,calc(100%-1.25rem))] flex-col gap-2.5 rounded-2xl border border-border/90 bg-popover/95 p-3 shadow-2xl backdrop-blur-xl" role="region" aria-labelledby="debug-panel-title">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <div id="debug-panel-title" class="text-[13px] font-semibold tracking-tight">{t("debug.title", locale())}</div>
+            <div id="debug-panel-title" class="text-[13px] font-semibold tracking-normal">{t("debug.title", locale())}</div>
             <Badge variant="live">{t("debug.whyBadge", locale())}</Badge>
           </div>
           <Button variant="ghost" size="xs" onClick={() => props.onClose()}>
             {t("debug.close", locale())}
           </Button>
         </div>
-        <p class="text-[10px] leading-snug text-muted-foreground" data-debug-tip>
+        <p class="text-[12px] leading-snug text-muted-foreground" data-debug-tip>
           {t("debug.tip", locale())}
         </p>
         <div
-          class="flex items-center justify-between gap-2 rounded-lg border border-border/80 bg-background/55 px-2 py-1.5 text-[10px]"
+          class="flex items-center justify-between gap-2 rounded-lg border border-border/80 bg-background/55 px-2 py-1.5 text-[12px]"
           data-simulation-diagnostic
         >
           <span class="text-muted-foreground">Simulation</span>
@@ -103,7 +103,7 @@ export function DebugPanel(props: {
                   class="rounded-lg border border-border/80 bg-background/55 px-1.5 py-1.5 text-center"
                   title={title}
                 >
-                  <div class="font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
+                  <div class="font-mono text-[12px] uppercase tracking-[0.12em] text-muted-foreground">
                     {k}
                   </div>
                   <div class="mt-0.5 font-mono text-sm font-semibold tabular-nums">{v}</div>
@@ -124,7 +124,7 @@ export function DebugPanel(props: {
           <Show
             when={watched().length > 0}
             fallback={
-              <p class="rounded-lg border border-dashed border-border/80 px-2.5 py-2 text-[11px] text-muted-foreground">
+              <p class="rounded-lg border border-dashed border-border/80 px-2.5 py-2 text-[12px] text-muted-foreground">
                 {t("debug.watchEmpty", locale())}
               </p>
             }
@@ -135,7 +135,7 @@ export function DebugPanel(props: {
                   <li>
                     <button
                       type="button"
-                      class="flex w-full items-center justify-between rounded-lg px-2 py-1.5 font-mono text-[11px] hover:bg-muted/55"
+                      class="flex w-full items-center justify-between rounded-lg px-2 py-1.5 font-mono text-[12px] hover:bg-muted/55"
                       onClick={() => props.onInspect(row.node)}
                     >
                       <span class="text-muted-foreground">{row.name}</span>
@@ -159,7 +159,7 @@ export function DebugPanel(props: {
                   <li class="flex items-center gap-1">
                     <button
                       type="button"
-                      class="flex min-w-0 flex-1 items-center justify-between rounded-lg px-2 py-1.5 font-mono text-[11px] hover:bg-muted/55"
+                      class="flex min-w-0 flex-1 items-center justify-between rounded-lg px-2 py-1.5 font-mono text-[12px] hover:bg-muted/55"
                       onClick={() => props.onInspect(row.node)}
                       title={t("debug.explainValue", locale())}
                     >
@@ -193,7 +193,7 @@ export function DebugPanel(props: {
                 <ul class="mt-2 space-y-1">
                   <For each={ex().drivers}>
                     {(d) => (
-                      <li class="rounded-lg border border-border/70 bg-background/40 px-2 py-1.5 font-mono text-[10px] text-muted-foreground">
+                      <li class="rounded-lg border border-border/70 bg-background/40 px-2 py-1.5 font-mono text-[12px] text-muted-foreground">
                         <span class="text-foreground">{d.kind}</span>
                         <span>
                           {" "}
@@ -208,7 +208,7 @@ export function DebugPanel(props: {
                 </ul>
               </Show>
               <Show when={fanouts().length > 0}>
-                <p class="mt-1.5 font-mono text-[10px] text-muted-foreground">
+                <p class="mt-1.5 font-mono text-[12px] text-muted-foreground">
                   {t("debug.fanout", locale())
                     .replace("{n}", String(fanouts().length))
                     .replace(

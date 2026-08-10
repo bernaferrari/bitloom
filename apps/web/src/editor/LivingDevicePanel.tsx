@@ -123,7 +123,7 @@ export function LivingDevicePanel(props: LivingDevicePanelProps) {
         <button type="button" class="cs-btn cs-btn--sm" data-demand-support-faq onClick={() => props.onOpenSupport("progress")}>{t("living.demandSupport", props.locale)}</button>
       </div>
       <Show when={props.demandLevel >= 5}>
-        <div class="mt-1 rounded border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[9px] leading-snug" data-demand-max-tip>
+        <div class="mt-1 rounded border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[12px] leading-snug" data-demand-max-tip>
           <div class="font-650 opacity-90" data-demand-max-tip-goal>{t("living.demandMaxHint", props.locale)}</div>
           <div class="opacity-85" data-demand-max-tip-blurb>{t("living.demandMaxMakeChip", props.locale)}</div>
         </div>

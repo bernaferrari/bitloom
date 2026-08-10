@@ -61,13 +61,13 @@ export function CoreLabPanel(props: {
 
   return (
     <div class="space-y-2" data-core-lab data-core-prog={progId()} data-core-mode={mode()}>
-      <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-violet-200/90">
+      <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-violet-200/90">
         {t("core.title", localeId())}
       </div>
-      <p class="text-[11px] leading-snug text-muted-foreground" data-core-help>
+      <p class="text-[12px] leading-snug text-muted-foreground" data-core-help>
         {t("core.help", localeId())}
       </p>
-      <p class="text-[10px] leading-snug text-violet-100/85" data-core-tip>
+      <p class="text-[12px] leading-snug text-violet-100/85" data-core-tip>
         {t("core.runTip", localeId())}
       </p>
       <button
@@ -87,7 +87,7 @@ export function CoreLabPanel(props: {
           {(d) => (
             <button
               type="button"
-              class="rounded-md border px-1.5 py-0.5 text-[10px]"
+              class="rounded-md border px-1.5 py-0.5 text-[12px]"
               data-core-prog-id={d.id}
               aria-pressed={progId() === d.id}
               classList={{
@@ -109,7 +109,7 @@ export function CoreLabPanel(props: {
       <div class="flex gap-1" data-core-modes>
         <button
           type="button"
-          class="rounded-md border px-2 py-0.5 text-[10px] font-600"
+          class="rounded-md border px-2 py-0.5 text-[12px] font-600"
           data-core-mode-single
           aria-pressed={mode() === "single"}
           classList={{
@@ -122,7 +122,7 @@ export function CoreLabPanel(props: {
         </button>
         <button
           type="button"
-          class="rounded-md border px-2 py-0.5 text-[10px] font-600"
+          class="rounded-md border px-2 py-0.5 text-[12px] font-600"
           data-core-mode-pipe5
           aria-pressed={mode() === "pipe5"}
           classList={{
@@ -135,7 +135,7 @@ export function CoreLabPanel(props: {
         </button>
       </div>
       <textarea
-        class="h-28 w-full resize-y rounded-lg border border-border bg-black/30 p-2 font-mono text-[10px] leading-relaxed outline-none focus-visible:border-violet-400/40"
+        class="h-28 w-full resize-y rounded-lg border border-border bg-black/30 p-2 font-mono text-[12px] leading-relaxed outline-none focus-visible:border-violet-400/40"
         spellcheck={false}
         aria-label={t("core.asmAria", localeId())}
         data-core-source
@@ -147,7 +147,7 @@ export function CoreLabPanel(props: {
       </button>
       <Show when={error()}>
         <div
-          class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-[11px] text-rose-100"
+          class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-[12px] text-rose-100"
           data-core-error
         >
           {error()}
@@ -155,7 +155,7 @@ export function CoreLabPanel(props: {
       </Show>
       <Show when={passMsg()}>
         <div
-          class="rounded-lg border px-2 py-1.5 font-mono text-[11px]"
+          class="rounded-lg border px-2 py-1.5 font-mono text-[12px]"
           classList={{
             "border-emerald-500/30 bg-emerald-500/10 text-emerald-100": passMsg()!.startsWith("PASS"),
             "border-amber-500/30 bg-amber-500/10 text-amber-50": !passMsg()!.startsWith("PASS"),
@@ -168,7 +168,7 @@ export function CoreLabPanel(props: {
       </Show>
       <Show when={result()}>
         {(r) => (
-          <div class="rounded-lg border border-border/60 bg-background/40 p-2 font-mono text-[10px]" data-core-trace>
+          <div class="rounded-lg border border-border/60 bg-background/40 p-2 font-mono text-[12px]" data-core-trace>
             <div data-core-cpi>
               {t("core.cyclesLine", localeId())
                 .replace("{cycles}", String(r().cycles))
@@ -186,7 +186,7 @@ export function CoreLabPanel(props: {
                 )}
               </For>
             </div>
-            <div class="mt-1 max-h-16 overflow-auto text-[9px] text-muted-foreground">
+            <div class="mt-1 max-h-16 overflow-auto text-[12px] text-muted-foreground">
               <For each={r().trace.slice(-8)}>
                 {(tr) => (
                   <div>

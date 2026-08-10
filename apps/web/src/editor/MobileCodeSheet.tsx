@@ -23,7 +23,7 @@ export function MobileCodeSheet(props: MobileCodeSheetProps) {
       <div class="fixed inset-0 z-[80] flex items-end justify-center bg-black/40 p-3 min-[1101px]:hidden" role="dialog" aria-modal="true" aria-label={t("props.componentCode", props.locale)} data-mobile-code-sheet onClick={(event) => event.target === event.currentTarget && props.onClose()}>
         <div class="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-border bg-sidebar shadow-2xl">
           <div class="flex h-11 items-center justify-between border-b border-border px-3">
-            <div class="text-[13px] font-semibold tracking-tight">{t("chrome.componentCode", props.locale)}</div>
+            <div class="text-[13px] font-semibold tracking-normal">{t("chrome.componentCode", props.locale)}</div>
             <Button variant="ghost" size="xs" class="h-7 px-2" data-mobile-code-close onClick={props.onClose}>{t("common.close", props.locale)}</Button>
           </div>
           <div class="cs-scroll min-h-0 flex-1 space-y-2 overflow-auto p-3">
@@ -31,7 +31,7 @@ export function MobileCodeSheet(props: MobileCodeSheetProps) {
               {(selected) => (
                 <>
                   <div class="text-[12px] font-medium">{componentDisplayName(selected())}</div>
-                  <p class="text-[10px] text-muted-foreground">{t("rail.structuralPinStub", props.locale)}</p>
+                  <p class="text-[12px] text-muted-foreground">{t("rail.structuralPinStub", props.locale)}</p>
                   <div class="flex flex-wrap gap-1" role="tablist" aria-label={t("chrome.codeLang", props.locale)}>
                     {([ ["vhdl", "VHDL"], ["verilog", "Verilog"], ["starlark", "Starlark"] ] as const).map(([id, label]) => <button type="button" role="tab" class="cs-tab" aria-selected={props.language === id} data-mobile-code-language={id} onClick={() => props.onLanguageChange(id)}>{label}</button>)}
                   </div>

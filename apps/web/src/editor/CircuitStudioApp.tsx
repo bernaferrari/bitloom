@@ -8005,7 +8005,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       fallback={(err, reset) => (
         <div class="grid h-full place-items-center p-6" data-studio-crash role="alert">
           <div class="max-w-md rounded-2xl border border-rose-500/40 bg-rose-500/10 p-5 shadow-xl">
-            <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-rose-200/90">{t("studio.crashTitle", localeId())}</div>
+            <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-rose-200/90">{t("studio.crashTitle", localeId())}</div>
             <p class="mt-2 text-[13px] leading-relaxed text-rose-50/90">
               {t("studio.crashBody", localeId()).replace("{msg}", String(err instanceof Error ? err.message : err).slice(0, 180))}
             </p>
@@ -8065,7 +8065,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     >
       <Show when={missionAssist().id !== "living" || missionAssist().probesOnly || !missionAssist().allowSim || timedSim()}>
         <div
-          class="z-[55] border-b px-3 py-1.5 text-center text-[11px]"
+          class="z-[55] border-b px-3 py-1.5 text-center text-[12px]"
           data-scaffold-banner={missionAssist().id}
           classList={{
             "border-violet-500/30 bg-violet-500/10 text-violet-100": missionAssist().id === "blueprint" || missionAssist().id === "timed",
@@ -8080,7 +8080,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             {missionAssist().whyEnabled ? "" : coachToastCopy(" · Why? disabled", localeId())}
           </span>
           <Show when={timedSim()}>
-            <span class="ml-2 font-mono text-[10px] opacity-80">t={simTimePs()}ps</span>
+            <span class="ml-2 font-mono text-[12px] opacity-80">t={simTimePs()}ps</span>
           </Show>
         </div>
       </Show>
@@ -8092,7 +8092,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           aria-label={t("banner.offlineAria", localeId())}
          data-offline-studio="true">
           {t("banner.offline", localeId())}
-          <span class="mt-0.5 block text-[10px] opacity-90" data-offline-tip>
+          <span class="mt-0.5 block text-[12px] opacity-90" data-offline-tip>
             {t("banner.offlineTip", localeId())}
           </span>
           <button
@@ -8137,7 +8137,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           data-viewer-banner
         >
           {t("banner.viewer", localeId())}
-          <span class="mt-0.5 block text-[10px] opacity-90" data-viewer-tip>
+          <span class="mt-0.5 block text-[12px] opacity-90" data-viewer-tip>
             {t("banner.viewerTip", localeId())}
           </span>
           <button
@@ -8331,7 +8331,7 @@ onOpenSupport={openSettingsSupport}
 
           <div class="flex min-w-0 shrink items-center gap-1">
             <select
-              class="h-8 min-w-0 max-w-[11rem] truncate rounded-lg border-0 bg-transparent px-2 text-[13px] font-semibold tracking-tight outline-none hover:bg-accent"
+              class="h-8 min-w-0 max-w-[11rem] truncate rounded-lg border-0 bg-transparent px-2 text-[13px] font-semibold tracking-normal outline-none hover:bg-accent"
               value={props.circuitId}
               onChange={(e) => {
                 const id = e.currentTarget.value;
@@ -8347,7 +8347,7 @@ onOpenSupport={openSettingsSupport}
             </select>
             <Show when={moduleStack().length > 0}>
               <div
-                class="ml-1 flex max-w-[14rem] items-center gap-0.5 overflow-hidden text-[11px] text-muted-foreground"
+                class="ml-1 flex max-w-[14rem] items-center gap-0.5 overflow-hidden text-[12px] text-muted-foreground"
                 data-module-breadcrumb
                 title={t("module.path", localeId())}
               >
@@ -8450,7 +8450,7 @@ onOpenSupport={openSettingsSupport}
 
           <div class="flex-1" />
 
-          <span class="mr-1 hidden max-w-[14rem] truncate text-[11px] text-muted-foreground md:inline" role="status" aria-live="polite">{status()}</span>
+          <span class="mr-1 hidden max-w-[14rem] truncate text-[12px] text-muted-foreground md:inline" role="status" aria-live="polite">{status()}</span>
 
                     <button
             type="button"
@@ -8924,7 +8924,7 @@ onOpenSupport={openSettingsSupport}
                     </button>
                     <Show when={notTipSnap()}>
                       <div
-                        class="mt-1 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[9px] leading-snug"
+                        class="mt-1 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug"
                         data-wire-bridge-tip
                         data-wire-bridge-tip-mission={notTipSnap()!.missionId}
                       >
@@ -9338,7 +9338,7 @@ onOpenSupport={openSettingsSupport}
 
           <Show when={blueprintStamp()}>
             <div
-              class="cs-pill pointer-events-none absolute bottom-14 left-1/2 z-10 -translate-x-1/2 px-3 py-1.5 text-[11px] font-medium text-primary"
+              class="cs-pill pointer-events-none absolute bottom-14 left-1/2 z-10 -translate-x-1/2 px-3 py-1.5 text-[12px] font-medium text-primary"
               data-blueprint-stamp-banner
             >
               {t("chrome.blueprintStampArm", localeId()).replace("{name}", blueprintStamp()!.name)}
@@ -9590,12 +9590,12 @@ onOpenSupport={openSettingsSupport}
           </Show>
 
 <Show when={tool() === "place" && !isEmpty()}>
-            <div class="cs-pill pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
+            <div class="cs-pill pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 px-3 py-1.5 text-[12px] font-medium text-muted-foreground">
               {t("coach.clickToPlace", localeId())}
             </div>
           </Show>
           <Show when={tool() === "wire"}>
-            <div class="cs-pill pointer-events-none absolute bottom-[4.75rem] left-1/2 z-10 -translate-x-1/2 px-3 py-1.5 text-[11px] font-medium text-foreground/85 shadow-sm">
+            <div class="cs-pill pointer-events-none absolute bottom-[4.75rem] left-1/2 z-10 -translate-x-1/2 px-3 py-1.5 text-[12px] font-medium text-foreground/85 shadow-sm">
               {wireActive() ? coachToastCopy("Select end pin", localeId()) : coachToastCopy("Wire: pin → pin", localeId())}
             </div>
           </Show>

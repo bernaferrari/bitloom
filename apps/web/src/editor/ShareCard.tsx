@@ -92,17 +92,17 @@ export function ShareCard(props: {
       <div class="rounded-xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-3">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <div class="text-[15px] font-semibold tracking-tight">{props.projectName}</div>
+            <div class="text-[15px] font-semibold tracking-normal">{props.projectName}</div>
             <div class="mt-0.5 text-[12px] text-muted-foreground">{props.circuitName}</div>
           </div>
           <Badge variant="live">{t("share.badge", locale())}</Badge>
         </div>
-        <p class="mt-3 font-mono text-[11px] leading-relaxed text-muted-foreground">{shareText()}</p>
-        <p class="mt-2 text-[11px] leading-snug text-muted-foreground" data-share-offline-hint>
+        <p class="mt-3 font-mono text-[12px] leading-relaxed text-muted-foreground">{shareText()}</p>
+        <p class="mt-2 text-[12px] leading-snug text-muted-foreground" data-share-offline-hint>
           {props.offlineHint ?? t("share.localFirst", locale())}
         </p>
         <div
-          class="mt-2 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1.5 text-[10px] leading-snug"
+          class="mt-2 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1.5 text-[12px] leading-snug"
           data-share-tip
         >
           <div class="font-650 opacity-90" data-share-tip-goal>
@@ -142,7 +142,7 @@ export function ShareCard(props: {
             }
           >
             <span>{t("share.copyCard", locale())}</span>
-            <span class="font-mono text-[10px] text-muted-foreground">
+            <span class="font-mono text-[12px] text-muted-foreground">
               {copied() === "link" ? t("share.copied", locale()) : t("share.fmtTxt", locale())}
             </span>
           </Button>
@@ -153,7 +153,7 @@ export function ShareCard(props: {
             onClick={() => copy("remix", props.onCopyRemix)}
           >
             <span>{t("share.copyRemix", locale())}</span>
-            <span class="font-mono text-[10px] text-muted-foreground">
+            <span class="font-mono text-[12px] text-muted-foreground">
               {copied() === "remix" ? t("share.copied", locale()) : t("share.fmtJson", locale())}
             </span>
           </Button>
@@ -193,9 +193,9 @@ export function ShareCard(props: {
       <Show when={!!props.onImportCirc}>
         <div data-logisim-import>
           <SectionLabel class="mb-1.5">{t("share.logisim", locale())}</SectionLabel>
-          <div class="mb-1.5 text-[11px] leading-snug text-muted-foreground" data-logisim-import-help>
+          <div class="mb-1.5 text-[12px] leading-snug text-muted-foreground" data-logisim-import-help>
             {t("share.logisimHelp", locale())}
-            <p class="mt-1 text-[10px] opacity-85" data-logisim-parity>{t("share.logisimParityNote", locale())}</p>
+            <p class="mt-1 text-[12px] opacity-85" data-logisim-parity>{t("share.logisimParityNote", locale())}</p>
           </div>
           <button
             type="button"
@@ -225,7 +225,7 @@ export function ShareCard(props: {
             />
           </label>
           <Show when={importErr()}>
-            <div class="mt-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-[11px] text-rose-100" data-logisim-import-error>
+            <div class="mt-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-[12px] text-rose-100" data-logisim-import-error>
               {importErr()}
               <button
                 type="button"
@@ -249,14 +249,14 @@ export function ShareCard(props: {
                 data-logisim-ok={r().ok ? "1" : "0"}
                 data-logisim-profile={r().profile}
               >
-                <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-muted-foreground" data-logisim-place-count={String(r().placeables?.length ?? 0)}>
+                <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground" data-logisim-place-count={String(r().placeables?.length ?? 0)}>
                   {t("share.importReport", locale())} · {r().profile} · {r().ok ? t("share.ok", locale()) : t("share.errors", locale())}
                   {r().placeables?.length
                     ? ` · ${t("share.placeCount", locale()).replace("{n}", String(r().placeables.length))}`
                     : ""}
                 </div>
                 <Show when={r().items.length}>
-                  <div class="text-[10px] text-muted-foreground" data-logisim-class-summary>
+                  <div class="text-[12px] text-muted-foreground" data-logisim-class-summary>
                     {t("share.classSummary", locale()).replace(
                       "{summary}",
                       importClassSummary(r().items, locale()),
@@ -266,7 +266,7 @@ export function ShareCard(props: {
                 <Show when={r().errors.length}>
                   <For each={r().errors}>
                     {(e) => (
-                      <div class="font-mono text-[10px] text-rose-200" data-logisim-error>
+                      <div class="font-mono text-[12px] text-rose-200" data-logisim-error>
                         {t("share.errTag", locale())} {e}
                       </div>
                     )}
@@ -275,7 +275,7 @@ export function ShareCard(props: {
                 <Show when={r().warnings.length}>
                   <For each={r().warnings}>
                     {(w) => (
-                      <div class="font-mono text-[10px] text-amber-100" data-logisim-warning>
+                      <div class="font-mono text-[12px] text-amber-100" data-logisim-warning>
                         {t("share.warnTag", locale())} {w}
                       </div>
                     )}
@@ -284,7 +284,7 @@ export function ShareCard(props: {
                 <For each={r().items}>
                   {(it) => (
                     <div
-                      class="flex justify-between gap-2 font-mono text-[10px] text-muted-foreground"
+                      class="flex justify-between gap-2 font-mono text-[12px] text-muted-foreground"
                       data-logisim-item
                       data-logisim-class={it.classification}
                     >

@@ -23,7 +23,7 @@ export function WorkspaceGuidance(props: WorkspaceGuidanceProps) {
     <>
       <Show when={props.desktopInfo}>{(info) => (
         <div
-          class="pointer-events-none absolute bottom-3 left-3 z-[20] rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-600 text-emerald-100/95 backdrop-blur"
+          class="pointer-events-none absolute bottom-3 left-3 z-[20] rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[12px] font-600 text-emerald-100/95 backdrop-blur"
           data-desktop-badge
           title={info().userData ? `Crashes → ${info().userData}/crashes` : coachToastCopy("Offline desktop", props.locale)}
         >
@@ -37,12 +37,12 @@ export function WorkspaceGuidance(props: WorkspaceGuidanceProps) {
           data-keyboard-tip-once="1"
           role="status"
         >
-          <div class="text-[10px] font-700 uppercase tracking-wide text-primary">{t("chrome.keyboardDeck", props.locale)}</div>
+          <div class="text-[12px] font-700 uppercase tracking-wide text-primary">{t("chrome.keyboardDeck", props.locale)}</div>
           <p class="mt-1 text-[12px] leading-snug text-foreground/90">
-            <span class="font-mono text-[11px]" data-key-glyphs>{t("chrome.keyboardKeys", props.locale)}</span>{" "}
+            <span class="font-mono text-[12px]" data-key-glyphs>{t("chrome.keyboardKeys", props.locale)}</span>{" "}
             {t("chrome.keyboardDeckLoop", props.locale)}
           </p>
-          <p class="mt-1 text-[10px] leading-snug text-muted-foreground" data-keyboard-tip-blurb>{t("chrome.keyboardTipBlurb", props.locale)}</p>
+          <p class="mt-1 text-[12px] leading-snug text-muted-foreground" data-keyboard-tip-blurb>{t("chrome.keyboardTipBlurb", props.locale)}</p>
           <TipActions
             supportLabel={t("chrome.keyboardTipSupport", props.locale)}
             onSupport={props.onOpenDeckSupport}
@@ -59,13 +59,13 @@ export function WorkspaceGuidance(props: WorkspaceGuidanceProps) {
           data-controller-tip-once="1"
           role="status"
         >
-          <div class="text-[10px] font-700 uppercase tracking-wide text-primary">{t("chrome.controller", props.locale)}</div>
+          <div class="text-[12px] font-700 uppercase tracking-wide text-primary">{t("chrome.controller", props.locale)}</div>
           <p class="mt-1 text-[12px] text-foreground/90">
             {t("chrome.controllerTipBody", props.locale)}{" "}
-            <span class="font-mono text-[11px]" data-deck-glyphs>{t("chrome.deckGlyphs", props.locale)}</span>
+            <span class="font-mono text-[12px]" data-deck-glyphs>{t("chrome.deckGlyphs", props.locale)}</span>
             . {t("chrome.steamInputMap", props.locale)}
           </p>
-          <p class="mt-1 text-[10px] leading-snug text-muted-foreground" data-controller-tip-blurb>{t("chrome.controllerTipBlurb", props.locale)}</p>
+          <p class="mt-1 text-[12px] leading-snug text-muted-foreground" data-controller-tip-blurb>{t("chrome.controllerTipBlurb", props.locale)}</p>
           <TipActions
             supportLabel={t("chrome.controllerTipSupport", props.locale)}
             onSupport={props.onOpenDeckSupport}
@@ -77,7 +77,7 @@ export function WorkspaceGuidance(props: WorkspaceGuidanceProps) {
       </Show>
       <Show when={props.gamepadHintVisible}>
         <div
-          class="pointer-events-none absolute bottom-3 left-1/2 z-30 -translate-x-1/2 rounded-full border border-border/70 bg-black/70 px-3 py-1 text-[11px] text-muted-foreground backdrop-blur"
+          class="pointer-events-none absolute bottom-3 left-1/2 z-30 -translate-x-1/2 rounded-full border border-border/70 bg-black/70 px-3 py-1 text-[12px] text-muted-foreground backdrop-blur"
           data-gamepad-hint
           role="status"
         >

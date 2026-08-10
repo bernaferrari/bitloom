@@ -26,7 +26,7 @@ export function BoardEmptyState(props: BoardEmptyStateProps) {
             fallback={
               <>
                 <h2
-                  class="text-[15px] font-semibold tracking-tight text-foreground"
+                  class="text-[15px] font-semibold tracking-normal text-foreground"
                   data-empty-board-title
                 >
                   {props.insideModule
@@ -75,7 +75,7 @@ export function BoardEmptyState(props: BoardEmptyStateProps) {
             }
           >
             <h2
-              class="text-[15px] font-semibold tracking-tight text-foreground"
+              class="text-[15px] font-semibold tracking-normal text-foreground"
               data-blueprint-empty-title
             >
               {t("empty.thinkingDesk", props.locale)}
@@ -86,7 +86,7 @@ export function BoardEmptyState(props: BoardEmptyStateProps) {
             >
               {t("empty.thinkingBody", props.locale)}
             </p>
-            <p class="mt-2 text-[10px] leading-snug text-muted-foreground" data-blueprint-empty-tip>
+            <p class="mt-2 text-[12px] leading-snug text-muted-foreground" data-blueprint-empty-tip>
               {t("blueprint.emptyTip", props.locale)}
             </p>
             <button

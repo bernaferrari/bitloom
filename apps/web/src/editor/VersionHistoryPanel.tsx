@@ -38,9 +38,9 @@ export function VersionHistoryPanel(props: VersionHistoryPanelProps) {
   return (
     <div class="flex min-h-0 flex-1 flex-col" data-history-panel>
       <div class="space-y-2 border-b border-border p-3">
-        <div class="text-[10px] font-700 uppercase tracking-wide text-muted-foreground">{t("history.title", props.locale)}</div>
-        <p class="text-[11px] leading-snug text-muted-foreground" data-history-help>{t("history.help", props.locale)}</p>
-        <p class="mb-2 text-[10px] leading-snug text-muted-foreground" data-history-tip>{t("settings.historyTip", props.locale)}</p>
+        <div class="text-[12px] font-700 uppercase tracking-wide text-muted-foreground">{t("history.title", props.locale)}</div>
+        <p class="text-[12px] leading-snug text-muted-foreground" data-history-help>{t("history.help", props.locale)}</p>
+        <p class="mb-2 text-[12px] leading-snug text-muted-foreground" data-history-tip>{t("settings.historyTip", props.locale)}</p>
         <button type="button" class="cs-btn cs-btn--xs w-full" data-history-support-faq onClick={props.onOpenSupport}>
           {t("history.supportFaq", props.locale)}
         </button>
@@ -58,9 +58,9 @@ export function VersionHistoryPanel(props: VersionHistoryPanelProps) {
       <Show when={props.diff}>
         {(diff) => (
           <div class="border-b border-violet-500/25 bg-violet-500/5 px-3 py-2 text-[12px]" data-version-diff>
-            <div class="text-[11px] font-medium uppercase tracking-wide text-violet-200/90">{t("chrome.overlayDiff", props.locale)}</div>
-            <div class="mt-0.5 font-medium tracking-tight">{diff().summary}</div>
-            <div class="mt-1 max-h-28 space-y-0.5 overflow-auto font-mono text-[10px] text-muted-foreground">
+            <div class="text-[12px] font-medium uppercase tracking-wide text-violet-200/90">{t("chrome.overlayDiff", props.locale)}</div>
+            <div class="mt-0.5 font-medium tracking-normal">{diff().summary}</div>
+            <div class="mt-1 max-h-28 space-y-0.5 overflow-auto font-mono text-[12px] text-muted-foreground">
               <For each={diff().added.slice(0, 8)}>{(part) => <div class="text-emerald-400/90">+ {componentName(part.typeId)}{part.label ? ` ${part.label}` : ""}</div>}</For>
               <For each={diff().removed.slice(0, 8)}>{(part) => <div class="text-rose-400/90">− {componentName(part.typeId)}{part.label ? ` ${part.label}` : ""}</div>}</For>
               <For each={diff().moved.slice(0, 8)}>{(part) => <div>↔ {componentName(part.typeId)} ({part.from.x},{part.from.y})→({part.to.x},{part.to.y})</div>}</For>
@@ -78,10 +78,10 @@ export function VersionHistoryPanel(props: VersionHistoryPanelProps) {
                   <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                       <div class="flex items-center gap-1.5">
-                        <div class="truncate text-[12px] font-medium tracking-tight">{version.name}</div>
-                        <span class="shrink-0 rounded bg-white/[0.06] px-1 py-px text-[9px] uppercase tracking-wide text-muted-foreground">{t("versions.kindNamed", props.locale)}</span>
+                        <div class="truncate text-[12px] font-medium tracking-normal">{version.name}</div>
+                        <span class="shrink-0 rounded bg-white/[0.06] px-1 py-px text-[12px] uppercase tracking-wide text-muted-foreground">{t("versions.kindNamed", props.locale)}</span>
                       </div>
-                      <div class="text-[10px] text-muted-foreground">
+                      <div class="text-[12px] text-muted-foreground">
                         {new Date(version.createdAt).toLocaleString()} · {t("versions.partsWires", props.locale).replace("{parts}", String(version.summary.components)).replace("{wires}", String(version.summary.wires))}
                       </div>
                     </div>

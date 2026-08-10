@@ -46,7 +46,7 @@ export function BoardCoachOverlays(props: BoardCoachOverlaysProps) {
                 {primary.label}
               </button>
               <div
-                class="max-w-[min(280px,90vw)] text-center text-[9px] leading-snug text-muted-foreground opacity-90"
+                class="max-w-[min(280px,90vw)] text-center text-[12px] leading-snug text-muted-foreground opacity-90"
                 data-primary-next-detail
               >
                 {primary.detail}
@@ -63,7 +63,7 @@ export function BoardCoachOverlays(props: BoardCoachOverlaysProps) {
             <Show when={props.tip} keyed>
               {(tip) => (
                 <div
-                  class="pointer-events-none absolute bottom-14 left-1/2 z-30 max-w-[min(300px,92vw)] -translate-x-1/2 text-center text-[9px] leading-snug text-muted-foreground"
+                  class="pointer-events-none absolute bottom-14 left-1/2 z-30 max-w-[min(300px,92vw)] -translate-x-1/2 text-center text-[12px] leading-snug text-muted-foreground"
                   data-not-tip-primary
                   data-not-tip-primary-mission={tip.missionId}
                 >
@@ -92,14 +92,14 @@ export function BoardCoachOverlays(props: BoardCoachOverlaysProps) {
       <Show when={props.hierarchy} keyed>
         {(hierarchy) => (
           <div
-            class="pointer-events-auto absolute left-3 top-14 z-30 max-w-xs rounded border border-amber-500/40 bg-background/95 p-2 text-[10px]"
+            class="pointer-events-auto absolute left-3 top-14 z-30 max-w-xs rounded border border-amber-500/40 bg-background/95 p-2 text-[12px]"
             data-hierarchy-wall
           >
             <div class="font-650">{hierarchy.label}</div>
             <div class="mt-0.5 opacity-90" data-hierarchy-wall-msg>
               {hierarchy.message}
             </div>
-            <div class="mt-0.5 text-[9px] opacity-80" data-hierarchy-wall-hint>
+            <div class="mt-0.5 text-[12px] opacity-80" data-hierarchy-wall-hint>
               {hierarchy.hint}
             </div>
             <button
@@ -122,7 +122,7 @@ export function BoardCoachOverlays(props: BoardCoachOverlaysProps) {
             <Show when={props.tip} keyed>
               {(tip) => (
                 <div
-                  class="mt-1 max-w-[220px] rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[9px] leading-snug"
+                  class="mt-1 max-w-[220px] rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[12px] leading-snug"
                   data-hierarchy-tip
                   data-hierarchy-tip-mission={tip.missionId}
                 >
@@ -166,14 +166,14 @@ export function BoardCoachOverlays(props: BoardCoachOverlaysProps) {
               }
             >
               <div
-                class="text-[11px] font-700 tracking-wide text-white"
+                class="text-[12px] font-700 tracking-wide text-white"
                 data-stamp-mode-goal={mode.kind === "stamp" ? "" : undefined}
                 data-wire-mode-goal={mode.kind === "wire" ? "" : undefined}
                 data-place-mode-goal={mode.kind === "place" ? "" : undefined}
               >
                 {mode.goal}
               </div>
-              <div class="mt-0.5 text-[10px] leading-snug text-white/90">{mode.blurb}</div>
+              <div class="mt-0.5 text-[12px] leading-snug text-white/90">{mode.blurb}</div>
               <div class="pointer-events-auto mt-1.5">
                 <button
                   type="button"
@@ -199,10 +199,10 @@ export function BoardCoachOverlays(props: BoardCoachOverlaysProps) {
             data-foundry-inventory-panel
             data-foundry-inventory
           >
-            <div class="mb-0.5 text-[10px] font-650 opacity-95" data-foundry-inv-title>
+            <div class="mb-0.5 text-[12px] font-650 opacity-95" data-foundry-inv-title>
               {inventory.title}
             </div>
-            <div class="mb-1 text-[10px] leading-snug opacity-75" data-foundry-inv-hint>
+            <div class="mb-1 text-[12px] leading-snug opacity-75" data-foundry-inv-hint>
               {inventory.hint}
             </div>
             <button

@@ -255,22 +255,22 @@ export function MissionPanel(props: {
       <div class="border-b border-border/70 px-3 py-3">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
-            <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+            <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
               {t("mission.signalFoundry", localeId())}
               <Show when={liveMission().scaffold === "living" ? t("mission.scaffoldLiving", localeId()) : liveMission().scaffold === "blueprint" ? t("mission.scaffoldBlueprint", localeId()) : liveMission().scaffold}>
-                <span class="ml-1.5 rounded bg-muted/60 px-1.5 py-0.5 font-mono text-[9px] normal-case tracking-normal">
+                <span class="ml-1.5 rounded bg-muted/60 px-1.5 py-0.5 font-mono text-[12px] normal-case tracking-normal">
                   {liveMission().scaffold === "living" ? t("mission.scaffoldLiving", localeId()) : liveMission().scaffold === "blueprint" ? t("mission.scaffoldBlueprint", localeId()) : liveMission().scaffold}
                 </span>
               </Show>
               <Show when={(certProg()?.done ?? 0) > 0}>
-                <span class="ml-1.5 font-mono text-[9px] text-muted-foreground" data-mission-cert-count>
+                <span class="ml-1.5 font-mono text-[12px] text-muted-foreground" data-mission-cert-count>
                   {t("mission.certCount", localeId())
                     .replace("{done}", String(certProg()?.done ?? 0))
                     .replace("{total}", String(certProg()?.total ?? CERTIFICATION_CAPSULE_IDS.length))}
                 </span>
               </Show>
             </div>
-            <div id="mission-panel-title" class="mt-1 text-[15px] font-semibold tracking-tight text-foreground">
+            <div id="mission-panel-title" class="mt-1 text-[15px] font-semibold tracking-normal text-foreground">
               {copy().title}
             </div>
             <label class="mt-2 block">
@@ -293,7 +293,7 @@ export function MissionPanel(props: {
             >
               {(b) => (
                 <p
-                  class="mt-0.5 text-[10px] font-700 uppercase tracking-wide text-primary/90"
+                  class="mt-0.5 text-[12px] font-700 uppercase tracking-wide text-primary/90"
                   data-mission-beat
                   data-mission-beat-n={String(b().beat)}
                 >
@@ -307,7 +307,7 @@ export function MissionPanel(props: {
             <Show when={missionTrackOf(liveMission())}>
               {(tr) => (
                 <p
-                  class="mt-0.5 text-[10px] font-700 uppercase tracking-wide text-emerald-200/90"
+                  class="mt-0.5 text-[12px] font-700 uppercase tracking-wide text-emerald-200/90"
                   data-mission-track
                   data-mission-track-kind={tr()}
                 >
@@ -316,13 +316,13 @@ export function MissionPanel(props: {
               )}
             </Show>
             <Show when={copy().goal}>
-              <p class="mt-0.5 font-mono text-[11px] text-primary/90" data-mission-goal>
+              <p class="mt-0.5 font-mono text-[12px] text-primary/90" data-mission-goal>
                 {copy().goal}
               </p>
             </Show>
           </div>
           <Show when={completed().has(liveMission().id)}>
-            <span class="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-700 text-emerald-400">{t("mission.done", localeId())}</span>
+            <span class="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[12px] font-700 text-emerald-400">{t("mission.done", localeId())}</span>
           </Show>
         </div>
         <Show when={copy().desire}>
@@ -333,7 +333,7 @@ export function MissionPanel(props: {
         </Show>
         <p class="mt-1.5 text-[12px] leading-snug text-muted-foreground">{copy().blurb}</p>
         <Show when={!!scaffoldHint()}>
-          <p class="mt-2 text-[11px] leading-snug text-sky-100/90" data-scaffold-hint>
+          <p class="mt-2 text-[12px] leading-snug text-sky-100/90" data-scaffold-hint>
             {scaffoldHintCopy(liveMission().id, localeId(), scaffoldHint())}
           </p>
           <button
@@ -357,7 +357,7 @@ export function MissionPanel(props: {
             class="mb-3 rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-2"
             data-pred-coach-lite
           >
-            <div class="text-[10px] font-700 uppercase tracking-wide text-amber-100/90">
+            <div class="text-[12px] font-700 uppercase tracking-wide text-amber-100/90">
               {t("mission.predictBefore", localeId())}
             </div>
             <p class="mt-1 text-[12px] text-muted-foreground">
@@ -385,10 +385,10 @@ export function MissionPanel(props: {
             role="region"
             aria-label={t("mission.predBeforeTest", localeId())}
           >
-            <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-amber-200/90">
+            <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-amber-200/90">
               {t("mission.predictBefore", localeId())}
             </div>
-            <p class="mt-1 text-[11px] leading-snug text-muted-foreground" data-pred-coach-blurb>
+            <p class="mt-1 text-[12px] leading-snug text-muted-foreground" data-pred-coach-blurb>
               {t("mission.predCommitVerify", localeId())}
             </p>
             <button
@@ -405,7 +405,7 @@ export function MissionPanel(props: {
             </button>
             <Show when={notTipForMission(liveMission().id, localeId())}>
               <div
-                class="mt-1.5 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[10px] leading-snug"
+                class="mt-1.5 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[12px] leading-snug"
                 data-pred-tip
                 data-pred-tip-mission={liveMission().id}
               >
@@ -418,10 +418,10 @@ export function MissionPanel(props: {
               </div>
             </Show>
             <div class="mt-2 rounded-lg border border-border/50 bg-background/40 px-2 py-1.5" data-pred-stimulus>
-              <div class="mb-1 text-[10px] font-600 uppercase tracking-wide text-muted-foreground">
+              <div class="mb-1 text-[12px] font-600 uppercase tracking-wide text-muted-foreground">
                 {t("mission.firstStimulus", localeId())}
               </div>
-              <div class="font-mono text-[11px] text-foreground/90">
+              <div class="font-mono text-[12px] text-foreground/90">
                 <For each={liveMission().inputs}>
                   {(k) => {
                     const v = liveMission().rows[0]?.in[k];
@@ -435,14 +435,14 @@ export function MissionPanel(props: {
               </div>
             </div>
             <div class="mt-2 space-y-1.5" data-pred-outputs>
-              <div class="text-[10px] font-600 uppercase tracking-wide text-muted-foreground">
+              <div class="text-[12px] font-600 uppercase tracking-wide text-muted-foreground">
                 {t("mission.yourOutputs", localeId())}
               </div>
               <Show when={liveMission().id === "sf.blink" && liveMission().outputs[0] === "Y"}>
                               <div class="mb-1 flex flex-wrap gap-1.5" data-pred-suggest>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[10px] text-primary"
+                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[12px] text-primary"
                                   data-pred-suggest-y1
                                   onClick={() => {
                                     const out = liveMission().outputs[0] ?? "Y";
@@ -453,7 +453,7 @@ export function MissionPanel(props: {
                                 </button>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[10px] text-muted-foreground"
+                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[12px] text-muted-foreground"
                                   data-pred-suggest-y0
                                   onClick={() => {
                                     const out = liveMission().outputs[0] ?? "Y";
@@ -468,7 +468,7 @@ export function MissionPanel(props: {
                               <div class="mb-1 flex flex-wrap gap-1.5" data-pred-suggest data-pred-suggest-and>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[10px] text-primary"
+                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[12px] text-primary"
                                   data-pred-suggest-y0
                                   onClick={() => {
                                     const out = liveMission().outputs[0] ?? "Y";
@@ -479,7 +479,7 @@ export function MissionPanel(props: {
                                 </button>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[10px] text-muted-foreground"
+                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[12px] text-muted-foreground"
                                   data-pred-suggest-y1
                                   onClick={() => {
                                     const out = liveMission().outputs[0] ?? "Y";
@@ -494,7 +494,7 @@ export function MissionPanel(props: {
                               <div class="mb-1 flex flex-wrap gap-1.5" data-pred-suggest data-pred-suggest-mux>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[10px] text-primary"
+                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[12px] text-primary"
                                   data-pred-suggest-y0
                                   onClick={() => {
                                     const out = liveMission().outputs[0] ?? "Y";
@@ -505,7 +505,7 @@ export function MissionPanel(props: {
                                 </button>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[10px] text-muted-foreground"
+                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[12px] text-muted-foreground"
                                   data-pred-suggest-y1
                                   onClick={() => {
                                     const out = liveMission().outputs[0] ?? "Y";
@@ -520,7 +520,7 @@ export function MissionPanel(props: {
                               <div class="mb-1 flex flex-wrap gap-1.5" data-pred-suggest data-pred-suggest-half>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[10px] text-primary"
+                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[12px] text-primary"
                                   data-pred-suggest-half-ok
                                   onClick={() => {
                                     setPred({ ...predLocal(), Sum: "0", Carry: "0" });
@@ -530,7 +530,7 @@ export function MissionPanel(props: {
                                 </button>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[10px] text-muted-foreground"
+                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[12px] text-muted-foreground"
                                   data-pred-suggest-half-bad
                                   onClick={() => {
                                     setPred({ ...predLocal(), Sum: "1", Carry: "1" });
@@ -544,7 +544,7 @@ export function MissionPanel(props: {
                               <div class="mb-1 flex flex-wrap gap-1.5" data-pred-suggest data-pred-suggest-full>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[10px] text-primary"
+                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[12px] text-primary"
                                   data-pred-suggest-full-ok
                                   onClick={() => {
                                     setPred({ ...predLocal(), Sum: "0", Cout: "0" });
@@ -554,7 +554,7 @@ export function MissionPanel(props: {
                                 </button>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[10px] text-muted-foreground"
+                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[12px] text-muted-foreground"
                                   data-pred-suggest-full-bad
                                   onClick={() => {
                                     setPred({ ...predLocal(), Sum: "1", Cout: "1" });
@@ -568,7 +568,7 @@ export function MissionPanel(props: {
                               <div class="mb-1 flex flex-wrap gap-1.5" data-pred-suggest data-pred-suggest-cmp>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[10px] text-primary"
+                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[12px] text-primary"
                                   data-pred-suggest-y1
                                   onClick={() => {
                                     const out = liveMission().outputs[0] ?? "Y";
@@ -579,7 +579,7 @@ export function MissionPanel(props: {
                                 </button>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[10px] text-muted-foreground"
+                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[12px] text-muted-foreground"
                                   data-pred-suggest-y0
                                   onClick={() => {
                                     const out = liveMission().outputs[0] ?? "Y";
@@ -594,7 +594,7 @@ export function MissionPanel(props: {
                               <div class="mb-1 flex flex-wrap gap-1.5" data-pred-suggest data-pred-suggest-boss>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[10px] text-primary"
+                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[12px] text-primary"
                                   data-pred-suggest-y1
                                   onClick={() => {
                                     const out = liveMission().outputs[0] ?? "Y";
@@ -605,7 +605,7 @@ export function MissionPanel(props: {
                                 </button>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[10px] text-muted-foreground"
+                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[12px] text-muted-foreground"
                                   data-pred-suggest-y0
                                   onClick={() => {
                                     const out = liveMission().outputs[0] ?? "Y";
@@ -620,7 +620,7 @@ export function MissionPanel(props: {
                               <div class="mb-1 flex flex-wrap gap-1.5" data-pred-suggest data-pred-suggest-cmos>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[10px] text-primary"
+                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[12px] text-primary"
                                   data-pred-suggest-y1
                                   onClick={() => {
                                     const out = liveMission().outputs[0] ?? "Y";
@@ -631,7 +631,7 @@ export function MissionPanel(props: {
                                 </button>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[10px] text-muted-foreground"
+                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[12px] text-muted-foreground"
                                   data-pred-suggest-y0
                                   onClick={() => {
                                     const out = liveMission().outputs[0] ?? "Y";
@@ -646,7 +646,7 @@ export function MissionPanel(props: {
                               <div class="mb-1 flex flex-wrap gap-1.5" data-pred-suggest data-pred-suggest-code>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[10px] text-primary"
+                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[12px] text-primary"
                                   data-pred-suggest-y0
                                   onClick={() => {
                                     const out = liveMission().outputs[0] ?? "Y";
@@ -657,7 +657,7 @@ export function MissionPanel(props: {
                                 </button>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[10px] text-muted-foreground"
+                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[12px] text-muted-foreground"
                                   data-pred-suggest-y1
                                   onClick={() => {
                                     const out = liveMission().outputs[0] ?? "Y";
@@ -672,7 +672,7 @@ export function MissionPanel(props: {
                               <div class="mb-1 flex flex-wrap gap-1.5" data-pred-suggest data-pred-suggest-reghold>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[10px] text-primary"
+                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[12px] text-primary"
                                   data-pred-suggest-y0
                                   onClick={() => setPred({ ...predLocal(), Q: "0" })}
                                 >
@@ -680,7 +680,7 @@ export function MissionPanel(props: {
                                 </button>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[10px] text-muted-foreground"
+                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[12px] text-muted-foreground"
                                   data-pred-suggest-y1
                                   onClick={() => setPred({ ...predLocal(), Q: "1" })}
                                 >
@@ -692,7 +692,7 @@ export function MissionPanel(props: {
                               <div class="mb-1 flex flex-wrap gap-1.5" data-pred-suggest data-pred-suggest-timing>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[10px] text-primary"
+                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[12px] text-primary"
                                   data-pred-suggest-y1
                                   onClick={() => setPred({ ...predLocal(), Y: "1" })}
                                 >
@@ -700,7 +700,7 @@ export function MissionPanel(props: {
                                 </button>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[10px] text-muted-foreground"
+                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[12px] text-muted-foreground"
                                   data-pred-suggest-y0
                                   onClick={() => setPred({ ...predLocal(), Y: "0" })}
                                 >
@@ -712,7 +712,7 @@ export function MissionPanel(props: {
                               <div class="mb-1 flex flex-wrap gap-1.5" data-pred-suggest data-pred-suggest-tff>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[10px] text-primary"
+                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[12px] text-primary"
                                   data-pred-suggest-y0
                                   onClick={() => {
                                     const out = liveMission().outputs[0] ?? "Q";
@@ -723,7 +723,7 @@ export function MissionPanel(props: {
                                 </button>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[10px] text-muted-foreground"
+                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[12px] text-muted-foreground"
                                   data-pred-suggest-y1
                                   onClick={() => {
                                     const out = liveMission().outputs[0] ?? "Q";
@@ -738,7 +738,7 @@ export function MissionPanel(props: {
                               <div class="mb-1 flex flex-wrap gap-1.5" data-pred-suggest data-pred-suggest-shift>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[10px] text-primary"
+                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[12px] text-primary"
                                   data-pred-suggest-shift-ok
                                   onClick={() => {
                                     setPred({ ...predLocal(), Q0: "0", Q1: "0" });
@@ -748,7 +748,7 @@ export function MissionPanel(props: {
                                 </button>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[10px] text-muted-foreground"
+                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[12px] text-muted-foreground"
                                   data-pred-suggest-shift-bad
                                   onClick={() => {
                                     setPred({ ...predLocal(), Q0: "1", Q1: "1" });
@@ -762,7 +762,7 @@ export function MissionPanel(props: {
                               <div class="mb-1 flex flex-wrap gap-1.5" data-pred-suggest data-pred-suggest-aluor>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[10px] text-primary"
+                                  class="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-mono text-[12px] text-primary"
                                   data-pred-suggest-y0
                                   onClick={() => setPred({ ...predLocal(), Y: "0" })}
                                 >
@@ -770,7 +770,7 @@ export function MissionPanel(props: {
                                 </button>
                                 <button
                                   type="button"
-                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[10px] text-muted-foreground"
+                                  class="rounded-md border border-border/70 px-2 py-1 font-mono text-[12px] text-muted-foreground"
                                   data-pred-suggest-y1
                                   onClick={() => setPred({ ...predLocal(), Y: "1" })}
                                 >
@@ -781,7 +781,7 @@ export function MissionPanel(props: {
               <div class="flex flex-wrap gap-2">
                 <For each={liveMission().outputs}>
                   {(out) => (
-                    <div class="flex items-center gap-1.5 text-[11px]" data-pred-out={out}>
+                    <div class="flex items-center gap-1.5 text-[12px]" data-pred-out={out}>
                       <span class="font-mono text-muted-foreground">{out}</span>
                       <div class="inline-flex overflow-hidden rounded-md border border-border">
                         <button
@@ -849,7 +849,7 @@ export function MissionPanel(props: {
               </button>
             </Show>
             <Show when={!canLockPrediction()}>
-              <p class="mt-1 text-[10px] text-amber-100/80" data-pred-need>
+              <p class="mt-1 text-[12px] text-amber-100/80" data-pred-need>
                 Pick 0/1 for every output ({liveMission().outputs.join(", ")}) before locking.
               </p>
             </Show>
@@ -858,10 +858,10 @@ export function MissionPanel(props: {
 
         <Show when={locked() && liveMission().requirePrediction && !isBlueprint()}>
           <div class="mb-3 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-2" data-pred-locked>
-            <div class="text-[10px] font-700 uppercase tracking-wide text-emerald-200/90">
+            <div class="text-[12px] font-700 uppercase tracking-wide text-emerald-200/90">
               {t("mission.predLocked", localeId())}
             </div>
-            <p class="mt-1 font-mono text-[11px] text-foreground/90">
+            <p class="mt-1 font-mono text-[12px] text-foreground/90">
               <For each={liveMission().outputs}>
                 {(k) => (
                   <span class="mr-2">
@@ -878,10 +878,10 @@ export function MissionPanel(props: {
 
         <Show when={isBlueprint()}>
           <div class="mb-3 rounded-xl border border-violet-500/30 bg-violet-500/10 p-2.5" data-blueprint-desk>
-            <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-violet-200/90">
+            <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-violet-200/90">
               {t("mission.blueprintDesk", localeId())}
             </div>
-            <p class="mt-1 text-[11px] leading-snug text-muted-foreground" data-blueprint-help>
+            <p class="mt-1 text-[12px] leading-snug text-muted-foreground" data-blueprint-help>
               {t("mission.blueprintHelp", localeId())}
             </p>
             <button
@@ -899,7 +899,7 @@ export function MissionPanel(props: {
             <Show when={blueprintCopy(liveMission().id, localeId(), liveMission().blueprint).prompt}>
               {(prompt) => (
                 <div class="mt-2 rounded-lg border border-violet-400/20 bg-black/20 p-2" data-blueprint-prompt>
-                  <div class="text-[9px] font-700 uppercase tracking-[0.08em] text-violet-200/70">
+                  <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-violet-200/70">
                     {t("mission.blueprintPromptLabel", localeId())}
                   </div>
                   <p class="mt-1 text-[12px] leading-snug text-foreground/90">{prompt()}</p>
@@ -916,7 +916,7 @@ export function MissionPanel(props: {
             </Show>
             <Show when={notTipForMission(liveMission().id, localeId())}>
               <div
-                class="mt-2 rounded border border-violet-500/25 bg-violet-500/10 px-2 py-1.5 text-[10px] leading-snug"
+                class="mt-2 rounded border border-violet-500/25 bg-violet-500/10 px-2 py-1.5 text-[12px] leading-snug"
                 data-blueprint-tip
                 data-blueprint-tip-mission={liveMission().id}
               >
@@ -957,7 +957,7 @@ export function MissionPanel(props: {
             </Button>
             <Show when={bpResult()}>
               <p
-                class="mt-2 text-[11px]"
+                class="mt-2 text-[12px]"
                 classList={{
                   "text-emerald-300": !!bpResult()?.ok,
                   "text-rose-300": !bpResult()?.ok,
@@ -979,7 +979,7 @@ export function MissionPanel(props: {
 
         <Show when={!!effectiveCheck()}>
           <div class="mb-3 rounded-lg border border-border/70 bg-muted/20 px-2.5 py-2" data-truth-progress>
-            <div class="flex items-center justify-between gap-2 text-[11px]">
+            <div class="flex items-center justify-between gap-2 text-[12px]">
               <span class="font-600">{t("mission.truthTable", localeId())}</span>
               <span class="font-mono text-muted-foreground">
                 {effectiveCheck()!.passed}/{effectiveCheck()!.total} · {pct()}%
@@ -987,12 +987,12 @@ export function MissionPanel(props: {
             </div>
             <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-background/50">
               <div
-                class="h-full rounded-full bg-emerald-500/80 transition-all"
+                class="h-full rounded-full bg-emerald-500/80 transition-[width]"
                 style={{ width: `${pct()}%` }}
               />
             </div>
             <Show when={!!failCoach()}>
-              <p class="mt-2 text-[11px] leading-snug text-amber-100/90" data-fail-coach>
+              <p class="mt-2 text-[12px] leading-snug text-amber-100/90" data-fail-coach>
                 {failCoach()}
               </p>
               <button
@@ -1008,14 +1008,14 @@ export function MissionPanel(props: {
                 {t("mission.failCoachSupport", localeId())}
               </button>
             </Show>
-            <p class="mt-1 text-[10px] leading-snug text-muted-foreground" data-mission-fail-rebuild>
+            <p class="mt-1 text-[12px] leading-snug text-muted-foreground" data-mission-fail-rebuild>
               {t("mission.failRebuild", localeId())}
             </p>
           </div>
         </Show>
 
         <Show when={readiness() && !primaryCoachOwns()}>
-          <div class="mb-3 rounded-lg border border-border/60 px-2.5 py-2 text-[11px]" data-readiness>
+          <div class="mb-3 rounded-lg border border-border/60 px-2.5 py-2 text-[12px]" data-readiness>
             <div class="font-600">{t("mission.readiness", localeId())}</div>
             <p class="mt-1 text-muted-foreground">
               {t("mission.skillsLine", localeId()).replace("{ready}", String(readiness()!.skillReady)).replace("{total}", String(readiness()!.skillTotal))}
@@ -1026,7 +1026,7 @@ export function MissionPanel(props: {
                   )}`
                 : ""}
             </p>
-            <p class="mt-1 text-[10px] text-muted-foreground/90">{t("readiness.disclaimer", localeId())}</p>
+            <p class="mt-1 text-[12px] text-muted-foreground/90">{t("readiness.disclaimer", localeId())}</p>
             <button
               type="button"
               class="cs-btn cs-btn--xs mt-1.5 w-full"
@@ -1043,7 +1043,7 @@ export function MissionPanel(props: {
         </Show>
 
         <Show when={props.completedIds && !primaryCoachOwns()}>
-          <div class="mb-3 rounded-lg border border-border/60 px-2.5 py-2 text-[11px]" data-distinct-mastery>
+          <div class="mb-3 rounded-lg border border-border/60 px-2.5 py-2 text-[12px]" data-distinct-mastery>
             <div class="font-600">{t("mission.distinctMastery", localeId())}</div>
             <p class="mt-1 text-muted-foreground" data-distinct-mastery-line>
               {(() => {
@@ -1055,7 +1055,7 @@ export function MissionPanel(props: {
             </p>
             <Show when={nextDistinctLab(props.completedIds ?? [], liveMission().id)}>
               {(nid) => (
-                <p class="mt-1 text-[10px] text-sky-300/90" data-distinct-mastery-next>
+                <p class="mt-1 text-[12px] text-sky-300/90" data-distinct-mastery-next>
                   {t("mission.distinctMasteryNext", localeId()).replace("{id}", nid())}
                 </p>
               )}
@@ -1079,7 +1079,7 @@ export function MissionPanel(props: {
         </Show>
 
         <Show when={frontier() && !primaryCoachOwns()}>
-          <div class="mb-3 rounded-lg border border-border/60 px-2.5 py-2 text-[11px]" data-ownership>
+          <div class="mb-3 rounded-lg border border-border/60 px-2.5 py-2 text-[12px]" data-ownership>
             <div class="font-600">{t("mission.ownership", localeId())}</div>
             <p class="mt-1 text-muted-foreground">
               {t("mission.ownedBorrowed", localeId()).replace("{owned}", String(frontier()!.owned)).replace("{total}", String(frontier()!.total)).replace("{borrowed}", String(frontier()!.borrowed))}
@@ -1104,7 +1104,7 @@ export function MissionPanel(props: {
         </Show>
 
         <div class="mt-2" data-capsule-list>
-          <div class="mb-1 text-[10px] font-700 uppercase tracking-wide text-muted-foreground">
+          <div class="mb-1 text-[12px] font-700 uppercase tracking-wide text-muted-foreground">
             {t("mission.capsules", localeId())}
           </div>
           <ul class="space-y-1">
@@ -1122,7 +1122,7 @@ export function MissionPanel(props: {
                     <span class="truncate font-medium">{missionCopy(m.id, localeId(), m).title}</span>
                     <span class="flex items-center gap-1">
                       <Show when={m.scaffold === "blueprint"}>
-                        <span class="text-[9px] text-violet-300">{t("mission.staticBadge", localeId())}</span>
+                        <span class="text-[12px] text-violet-300">{t("mission.staticBadge", localeId())}</span>
                       </Show>
                       <Show when={completed().has(m.id)}>
                         <span class="text-emerald-400">✓</span>

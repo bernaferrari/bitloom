@@ -19,7 +19,7 @@ export function SequentialCoachPanel(props: SequentialCoachPanelProps) {
   return (
     <Show when={props.visible}>
       <div
-        class="pointer-events-auto absolute bottom-14 left-3 z-30 rounded border border-border/50 bg-background/90 p-1.5 text-[9px]"
+        class="pointer-events-auto absolute bottom-14 left-3 z-30 rounded border border-border/50 bg-background/90 p-1.5 text-[12px]"
         data-seq-coach
       >
         <div class="font-650 mb-0.5" data-seq-coach-title>
@@ -61,7 +61,7 @@ export function SequentialCoachPanel(props: SequentialCoachPanelProps) {
           {t("status.edgeStepBtn", props.locale)}
         </button>
         <Show when={props.labelsRequired}>
-          <p class="mt-0.5 max-w-[16rem] text-[8px] leading-snug opacity-80" data-seq-edge-tip>
+          <p class="mt-0.5 max-w-[16rem] text-[12px] leading-snug opacity-80" data-seq-edge-tip>
             {t("status.edgeStepTip", props.locale)}
           </p>
           <button
@@ -89,7 +89,7 @@ export function SequentialCoachPanel(props: SequentialCoachPanelProps) {
             {(timing) => (
               <>
                 <div
-                  class="mt-0.5 max-w-[240px] text-[9px] leading-snug opacity-90"
+                  class="mt-0.5 max-w-[240px] text-[12px] leading-snug opacity-90"
                   data-timing-blurb
                 >
                   {timing().blurb}

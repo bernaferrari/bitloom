@@ -73,16 +73,16 @@ export function MissionDock(props: {
     const showPathHint = needsPathChoice(nextCamp);
     return (
       <div class="flex h-full min-h-0 flex-col px-3 py-4" data-mission-dock="cleared">
-        <div class="mb-2 text-[10px] font-700 uppercase tracking-[0.08em] text-emerald-400/90">
+        <div class="mb-2 text-[12px] font-700 uppercase tracking-[0.08em] text-emerald-400/90">
           {t("dock.missionCleared", localeId())}
         </div>
-        <div class="text-[15px] font-650 tracking-tight">{missionCopy(mission.id, localeId(), mission).title}</div>
+        <div class="text-[15px] font-650 tracking-normal">{missionCopy(mission.id, localeId(), mission).title}</div>
         <p class="mt-2 text-[12px] leading-relaxed text-muted-foreground">
           {showPathHint
             ? t("dock.certTrackDone", localeId())
             : t("dock.clearedWarm", localeId())}
         </p>
-        <p class="mt-2 text-[10px] leading-snug text-muted-foreground" data-dock-cleared-tip>
+        <p class="mt-2 text-[12px] leading-snug text-muted-foreground" data-dock-cleared-tip>
           {showPathHint
             ? t("dock.clearedPathTip", localeId())
             : t("dock.clearedTip", localeId())}
@@ -112,7 +112,7 @@ export function MissionDock(props: {
           </div>
         </Show>
         <Show when={!!props.celebrateActive}>
-          <p class="mt-4 text-[11px] text-muted-foreground" data-dock-clear-defer>
+          <p class="mt-4 text-[12px] text-muted-foreground" data-dock-clear-defer>
             {t("dock.centerToastNext", localeId())}
           </p>
         </Show>

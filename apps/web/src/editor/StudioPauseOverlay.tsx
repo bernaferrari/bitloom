@@ -24,7 +24,7 @@ export function StudioPauseOverlay(props: StudioPauseOverlayProps) {
         aria-label={t("pause.aria", props.locale)}
       >
         <div class="w-[min(360px,92vw)] rounded-2xl border border-border bg-card p-5 shadow-2xl">
-          <div class="text-[11px] font-700 uppercase tracking-wide text-primary">
+          <div class="text-[12px] font-700 uppercase tracking-wide text-primary">
             {t("pause.kicker", props.locale)}
           </div>
           <h2 class="mt-1 text-lg font-700">{t("pause.title", props.locale)}</h2>
@@ -33,7 +33,7 @@ export function StudioPauseOverlay(props: StudioPauseOverlayProps) {
             {props.deckMode ? t("pause.deck", props.locale) : ""}
           </p>
           <div
-            class="mt-2 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1.5 text-[10px] leading-snug"
+            class="mt-2 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1.5 text-[12px] leading-snug"
             data-pause-tip
           >
             <div class="font-650 opacity-90" data-pause-tip-goal>{t("pause.tipGoal", props.locale)}</div>
@@ -70,9 +70,9 @@ export function StudioPauseOverlay(props: StudioPauseOverlayProps) {
               when={!props.quitConfirm}
               fallback={
                 <div class="mt-1 flex flex-col gap-1" data-quit-home>
-                  <p class="text-[11px] text-muted-foreground">{t("cta.quitHomeConfirm", props.locale)}</p>
+                  <p class="text-[12px] text-muted-foreground">{t("cta.quitHomeConfirm", props.locale)}</p>
                   <div
-                    class="rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[9px] leading-snug"
+                    class="rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[12px] leading-snug"
                     data-quit-tip
                   >
                     <div class="font-650 opacity-90" data-quit-tip-goal>{t("quit.tipGoal", props.locale)}</div>

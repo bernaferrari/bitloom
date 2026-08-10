@@ -63,12 +63,12 @@ export function ComponentCodePanel(props: ComponentCodePanelProps) {
           <>
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <div class="truncate text-[13px] font-semibold tracking-tight">{componentDisplayName(selected())}</div>
-                <div class="font-mono text-[10px] text-muted-foreground">{selected().typeId}</div>
+                <div class="truncate text-[13px] font-semibold tracking-normal">{componentDisplayName(selected())}</div>
+                <div class="font-mono text-[12px] text-muted-foreground">{selected().typeId}</div>
               </div>
-              <Button variant="ghost" size="xs" class="h-7 shrink-0 px-2 text-[11px]" data-code-copy onClick={props.onCopy}>{t("common.copy", props.locale)}</Button>
+              <Button variant="ghost" size="xs" class="h-7 shrink-0 px-2 text-[12px]" data-code-copy onClick={props.onCopy}>{t("common.copy", props.locale)}</Button>
             </div>
-            <p class="text-[10px] leading-relaxed text-muted-foreground">{t("share.structuralPinView", props.locale)}</p>
+            <p class="text-[12px] leading-relaxed text-muted-foreground">{t("share.structuralPinView", props.locale)}</p>
             <div class="flex flex-wrap gap-1" role="tablist" aria-label={t("chrome.codeLang", props.locale)}>
               {([ ["vhdl", "VHDL"], ["verilog", "Verilog"], ["starlark", "Starlark"] ] as const).map(([id, label]) => (
                 <button type="button" role="tab" class="cs-tab" aria-selected={props.language === id} data-code-language={id} onClick={() => props.onLanguageChange(id)}>{label}</button>
@@ -76,10 +76,10 @@ export function ComponentCodePanel(props: ComponentCodePanelProps) {
             </div>
             <CodeView code={props.code} lang={props.language} class="min-h-[12rem] flex-1" title={t("status.componentCodeSource", props.locale).replace("{name}", componentDisplayName(selected())).replace("{lang}", props.language)} />
             <div class="flex flex-wrap gap-2">
-              <Button variant="ghost" size="xs" class="h-7 px-2 text-[11px]" data-code-export onClick={() => props.onExport(props.language)}>{t("status.fullCircuitExport", props.locale)}</Button>
+              <Button variant="ghost" size="xs" class="h-7 px-2 text-[12px]" data-code-export onClick={() => props.onExport(props.language)}>{t("status.fullCircuitExport", props.locale)}</Button>
               <Show when={props.language === "starlark"}>
-                <Button variant="soft" size="xs" class="h-7 px-2 text-[11px]" data-code-run-inverter onClick={() => props.onRunStarlarkExample("inverter")}>{t("rail.runInverterStar", props.locale)}</Button>
-                <Button variant="ghost" size="xs" class="h-7 px-2 text-[11px]" data-code-run-half-adder onClick={() => props.onRunStarlarkExample("half_adder")}>{t("status.runStarlarkNamed", props.locale).replace("{name}", "half_adder.star")}</Button>
+                <Button variant="soft" size="xs" class="h-7 px-2 text-[12px]" data-code-run-inverter onClick={() => props.onRunStarlarkExample("inverter")}>{t("rail.runInverterStar", props.locale)}</Button>
+                <Button variant="ghost" size="xs" class="h-7 px-2 text-[12px]" data-code-run-half-adder onClick={() => props.onRunStarlarkExample("half_adder")}>{t("status.runStarlarkNamed", props.locale).replace("{name}", "half_adder.star")}</Button>
               </Show>
             </div>
           </>

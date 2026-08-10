@@ -50,7 +50,7 @@ export function CanvasCollaborationOverlay(props: CanvasCollaborationOverlayProp
         {(thread) => (
           <button
             type="button"
-            class="absolute z-[7] grid size-[22px] -translate-x-1/2 -translate-y-full place-items-center rounded-[999px_999px_999px_4px] border-2 bg-popover font-mono text-[11px] font-bold shadow-lg"
+            class="absolute z-[7] grid size-[22px] -translate-x-1/2 -translate-y-full place-items-center rounded-[999px_999px_999px_4px] border-2 bg-popover font-mono text-[12px] font-bold shadow-lg"
             style={{ left: thread.left, top: thread.top, "border-color": "#6c8cff" }}
             aria-label={thread.label}
             onClick={(event) => {

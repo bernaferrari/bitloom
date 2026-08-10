@@ -53,20 +53,20 @@ export function MissionReadinessCard(props: MissionReadinessCardProps) {
   return (
     <Show when={props.visible}>
       <div class="mb-2 rounded-lg border border-border/60 bg-black/20 px-2.5 py-2" data-syllabus-hours>
-        <div class="text-[10px] font-700 uppercase tracking-wide text-muted-foreground">
+        <div class="text-[12px] font-700 uppercase tracking-wide text-muted-foreground">
           {t("syllabus.pace", props.locale)}
         </div>
-        <div class="mt-0.5 font-mono text-[11px] text-foreground/90">
+        <div class="mt-0.5 font-mono text-[12px] text-foreground/90">
           {t("syllabus.certLine", props.locale)
             .replace("{done}", String(props.model.certDone))
             .replace("{total}", String(props.model.certTotal))
             .replace("{doneH}", String(props.model.hoursDone))
             .replace("{leftH}", String(props.model.hoursLeft))}
         </div>
-        <div class="text-[10px] text-muted-foreground">
+        <div class="text-[12px] text-muted-foreground">
           {t("syllabus.thisBeat", props.locale).replace("{h}", String(props.model.currentHours))}
         </div>
-        <div class="mt-0.5 text-[10px] text-muted-foreground/90" data-path-hours>
+        <div class="mt-0.5 text-[12px] text-muted-foreground/90" data-path-hours>
           {t("syllabus.pathHours", props.locale)
             .replace("{label}", props.model.pathLabel)
             .replace("{h}", String(props.model.pathHours))}
@@ -74,7 +74,7 @@ export function MissionReadinessCard(props: MissionReadinessCardProps) {
             <span class="block">Path track ~{props.model.pathLabel}</span>
           </Show>
         </div>
-        <div class="mt-1 flex items-center justify-between gap-2 text-[10px]" data-exam-readiness>
+        <div class="mt-1 flex items-center justify-between gap-2 text-[12px]" data-exam-readiness>
           <span class="text-muted-foreground">{t("exam.readyLabel", props.locale)}</span>
           <span class="font-700 text-emerald-300/95">{props.model.readiness}%</span>
         </div>
@@ -87,7 +87,7 @@ export function MissionReadinessCard(props: MissionReadinessCardProps) {
 
         <Show when={props.model.track}>
           <div
-            class="mt-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-700 uppercase tracking-wide"
+            class="mt-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-700 uppercase tracking-wide"
             data-mission-track
             data-mission-track-kind={props.model.track!}
             classList={{
@@ -100,7 +100,7 @@ export function MissionReadinessCard(props: MissionReadinessCardProps) {
           </div>
         </Show>
         <Show when={props.model.difficulty}>
-          <div class="mt-1 inline-flex items-center gap-1 rounded-full border border-border/60 bg-black/25 px-2 py-0.5 text-[10px] font-600" data-mission-difficulty>
+          <div class="mt-1 inline-flex items-center gap-1 rounded-full border border-border/60 bg-black/25 px-2 py-0.5 text-[12px] font-600" data-mission-difficulty>
             {t("mission.difficultyLabel", props.locale)} {"★".repeat(props.model.difficulty!)}
             <span class="font-400 text-muted-foreground">{"☆".repeat(5 - props.model.difficulty!)}</span>
           </div>
@@ -108,12 +108,12 @@ export function MissionReadinessCard(props: MissionReadinessCardProps) {
         <Show when={props.model.failTrace}>
           {(trace) => (
             <div class="mt-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5" data-fail-wave>
-              <div class="text-[10px] font-700 uppercase tracking-wide text-rose-100/90">
+              <div class="text-[12px] font-700 uppercase tracking-wide text-rose-100/90">
                 {t("status.failingVectorRow", props.locale).replace("{n}", String(trace().row + 1))}
               </div>
               <div class="mt-1 flex flex-wrap gap-1" aria-label={t("props.inputWave", props.locale)}>
                 <For each={Object.entries(trace().inputs)}>{([key, value]) => (
-                  <span class="inline-flex items-center gap-1 rounded border border-border/50 bg-black/30 px-1.5 py-0.5 font-mono text-[10px]">
+                  <span class="inline-flex items-center gap-1 rounded border border-border/50 bg-black/30 px-1.5 py-0.5 font-mono text-[12px]">
                     <span class="text-muted-foreground">{key}</span>
                     <span classList={{ "text-emerald-300": value === "1", "text-rose-200": value === "0", "text-amber-200": value !== "0" && value !== "1" }}>{value}</span>
                     <span class="text-muted-foreground" aria-hidden="true">{value === "1" ? "▮" : "▯"}</span>
@@ -121,7 +121,7 @@ export function MissionReadinessCard(props: MissionReadinessCardProps) {
                 )}</For>
               </div>
               <Show when={trace().outputs.length}>
-                <p class="mt-1 text-[10px] text-rose-100/85">{t("status.mismatchedOuts", props.locale).replace("{outs}", trace().outputs.join(", "))}</p>
+                <p class="mt-1 text-[12px] text-rose-100/85">{t("status.mismatchedOuts", props.locale).replace("{outs}", trace().outputs.join(", "))}</p>
               </Show>
               <button type="button" class="cs-btn cs-btn--xs mt-1 w-full" data-fail-wave-support-faq onClick={() => props.onOpenSupport("testStructure")}>
                 {t("status.failWaveSupport", props.locale)}
@@ -130,7 +130,7 @@ export function MissionReadinessCard(props: MissionReadinessCardProps) {
           )}
         </Show>
         <Show when={props.model.prerequisites.length}>
-          <div class="mt-1.5 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[10px] text-amber-50/95" data-prereq-warn>
+          <div class="mt-1.5 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[12px] text-amber-50/95" data-prereq-warn>
             <span class="font-700">{t("mission.prereqSoftGap", props.locale)}</span>{" "}
             {props.model.prerequisites.join(" · ")}
             <span class="text-muted-foreground"> — {t("mission.prereqSoftGapHint", props.locale)}</span>
@@ -141,11 +141,11 @@ export function MissionReadinessCard(props: MissionReadinessCardProps) {
         </Show>
         <Show when={props.model.related.length}>
           <div class="mt-1.5 flex flex-wrap items-center gap-1" data-concept-graph>
-            <span class="text-[9px] font-700 uppercase tracking-wide text-muted-foreground">{t("rail.related", props.locale)}</span>
+            <span class="text-[12px] font-700 uppercase tracking-wide text-muted-foreground">{t("rail.related", props.locale)}</span>
             <For each={props.model.related}>{(related) => (
               <button
                 type="button"
-                class="rounded-full border border-border/60 bg-black/25 px-2 py-0.5 text-[10px] hover:border-primary/40"
+                class="rounded-full border border-border/60 bg-black/25 px-2 py-0.5 text-[12px] hover:border-primary/40"
                 classList={{ "opacity-45 cursor-not-allowed": !related.open }}
                 data-related-chip={related.id}
                 data-related-locked={related.open ? "0" : "1"}
@@ -157,7 +157,7 @@ export function MissionReadinessCard(props: MissionReadinessCardProps) {
               </button>
             )}</For>
             <Show when={props.model.related.some((related) => !related.open)}>
-              <span class="basis-full text-[9px] leading-snug text-amber-100/85" data-related-lock-tip>{t("related.lockTip", props.locale)}</span>
+              <span class="basis-full text-[12px] leading-snug text-amber-100/85" data-related-lock-tip>{t("related.lockTip", props.locale)}</span>
             </Show>
             <button type="button" class="cs-btn cs-btn--xs basis-full" data-related-support-faq onClick={() => props.onOpenSupport("progress")}>
               {t("mission.relatedSupport", props.locale)}
@@ -165,7 +165,7 @@ export function MissionReadinessCard(props: MissionReadinessCardProps) {
           </div>
         </Show>
         <Show when={props.model.sequentialTip}>
-          <div class="mt-1 rounded border border-amber-500/25 bg-amber-500/10 px-1.5 py-1 text-[10px] text-amber-100/95" data-seq-tip>
+          <div class="mt-1 rounded border border-amber-500/25 bg-amber-500/10 px-1.5 py-1 text-[12px] text-amber-100/95" data-seq-tip>
             {t("seq.tip", props.locale)}
             <button type="button" class="cs-btn cs-btn--xs mt-1 w-full" data-seq-tip-support-faq onClick={() => props.onOpenSupport("testStructure")}>
               {t("seq.tipSupport", props.locale)}
@@ -173,14 +173,14 @@ export function MissionReadinessCard(props: MissionReadinessCardProps) {
           </div>
         </Show>
         <Show when={props.model.gateReadiness !== null}>
-          <div class="mt-1 text-[9px] text-muted-foreground" data-gate1-readiness data-gate1-readiness-pct={props.model.gateReadiness!}>
+          <div class="mt-1 text-[12px] text-muted-foreground" data-gate1-readiness data-gate1-readiness-pct={props.model.gateReadiness!}>
             {t("status.gate1Readiness", props.locale).replace("{pct}", String(props.model.gateReadiness))}
           </div>
           <Show when={props.model.pathMode}>
             {(mode) => (
-              <div class="mt-0.5 flex flex-wrap items-center gap-1 font-mono text-[9px] text-muted-foreground" data-studio-path-mode data-studio-path-id={mode().id} data-studio-path-epoch={mode().epoch} data-studio-path-difficulty={mode().difficulty} data-studio-require-pred={mode().requirePrediction ? "1" : "0"}>
+              <div class="mt-0.5 flex flex-wrap items-center gap-1 font-mono text-[12px] text-muted-foreground" data-studio-path-mode data-studio-path-id={mode().id} data-studio-path-epoch={mode().epoch} data-studio-path-difficulty={mode().difficulty} data-studio-require-pred={mode().requirePrediction ? "1" : "0"}>
                 <span>{mode().title}</span><span aria-hidden="true">·</span>
-                <button type="button" class="rounded border border-border/60 px-1 py-0.5 text-[9px] hover:border-teal-500/50 hover:text-foreground" data-studio-difficulty-cycle title={t("status.cycleDifficultyTip", props.locale)} aria-label={t("status.cycleDifficultyTip", props.locale)} onClick={props.onCycleDifficulty}>{mode().difficultyTitle}</button>
+                <button type="button" class="rounded border border-border/60 px-1 py-0.5 text-[12px] hover:border-teal-500/50 hover:text-foreground" data-studio-difficulty-cycle title={t("status.cycleDifficultyTip", props.locale)} aria-label={t("status.cycleDifficultyTip", props.locale)} onClick={props.onCycleDifficulty}>{mode().difficultyTitle}</button>
                 <span aria-hidden="true">·</span>
                 <span>{mode().requirePrediction ? t("status.pathModePredictFirst", props.locale) : t("status.pathModeLiving", props.locale)}</span>
                 <Show when={mode().challengeScore !== null}>
@@ -192,7 +192,7 @@ export function MissionReadinessCard(props: MissionReadinessCardProps) {
           </Show>
           <div class="mt-1.5 flex flex-wrap gap-1" data-mastery-chips>
             <For each={props.model.mastery}>{(dimension) => (
-              <span class="rounded border border-border/50 bg-black/30 px-1.5 py-0.5 text-[9px] uppercase tracking-wide" classList={{ "text-emerald-300 border-emerald-500/40": dimension.score >= 0.6, "text-muted-foreground": dimension.score < 0.6 }} title={`${dimension.title}: ${dimension.blurb}`}>
+              <span class="rounded border border-border/50 bg-black/30 px-1.5 py-0.5 text-[12px] uppercase tracking-wide" classList={{ "text-emerald-300 border-emerald-500/40": dimension.score >= 0.6, "text-muted-foreground": dimension.score < 0.6 }} title={`${dimension.title}: ${dimension.blurb}`}>
                 {dimension.title.slice(0, 3)} {dimension.score >= 0.6 ? "●" : "○"}
               </span>
             )}</For>

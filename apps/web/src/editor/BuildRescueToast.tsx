@@ -49,7 +49,7 @@ export function BuildRescueToast(props: BuildRescueToastProps) {
     <Show when={props.visible}>
       <div class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-24 z-40 flex justify-center" data-build-rescue>
         <div class="cs-toast pointer-events-auto flex max-w-[min(400px,92vw)] flex-col gap-2" role="status">
-          <div class="rounded border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[9px] leading-snug" data-build-rescue-softlock-tip data-first-hour-softlock-tip>{FIRST_HOUR_SOFTLOCK_TIP}</div>
+          <div class="rounded border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[12px] leading-snug" data-build-rescue-softlock-tip data-first-hour-softlock-tip>{FIRST_HOUR_SOFTLOCK_TIP}</div>
           <div>
             <span class="cs-toast-kicker">{t("toast.buildNext", props.locale)}</span>
             <Show when={props.codeMode} fallback={
@@ -70,7 +70,7 @@ export function BuildRescueToast(props: BuildRescueToastProps) {
           </button>
           <button type="button" class="cs-btn cs-btn--sm w-full" data-build-rescue-support-faq onClick={props.onOpenSupport}>{t("coach.buildRescueSupport", props.locale)}</button>
           <Show when={props.tip}>{(tip) => (
-            <div class="rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[9px] leading-snug" data-build-rescue-tip data-build-rescue-tip-mission={tip().missionId}>
+            <div class="rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug" data-build-rescue-tip data-build-rescue-tip-mission={tip().missionId}>
               <div class="font-650 opacity-90" data-build-rescue-tip-goal>{tip().goal}</div>
               <div class="opacity-85" data-build-rescue-tip-place>{tip().place}</div>
             </div>

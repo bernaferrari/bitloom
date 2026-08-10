@@ -830,14 +830,14 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
       >
         <div class="rounded-lg border border-border/60 bg-background/90 p-1.5 shadow-lg backdrop-blur">
           <div class="mb-1 flex items-center justify-between gap-1" data-lab-coach-header>
-            <span class="text-[9px] font-650 opacity-90" data-lab-coach-title>
+            <span class="text-[12px] font-650 opacity-90" data-lab-coach-title>
               {t("coach.dockTitle", localeId())}
             </span>
-            <span class="text-[8px] opacity-60" data-lab-coach-hint>
+            <span class="text-[12px] opacity-60" data-lab-coach-hint>
               {t("coach.dockHint", localeId())}
             </span>
           </div>
-          <p class="mb-1 text-[8px] leading-snug opacity-75" data-lab-coach-tip>
+          <p class="mb-1 text-[12px] leading-snug opacity-75" data-lab-coach-tip>
             {t("coach.liveFaceTip", localeId())}
           </p>
           <button
@@ -934,7 +934,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
           </Show>
 
           <Show when={labCoachTab() === "pipe" && pipeSnap()}>
-            <div class="text-[9px] leading-snug" data-pipe-coach data-pipe-stages data-pipe-hazard={pipeSnap()!.hazard}>
+            <div class="text-[12px] leading-snug" data-pipe-coach data-pipe-stages data-pipe-hazard={pipeSnap()!.hazard}>
               <div class="mb-0.5 font-650">
                 {t("coach.sec.pipe", localeId())} · {faceLiving(pipeSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-pipe-cpi>
@@ -961,10 +961,10 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
               <p class="mb-0.5 opacity-80" data-pipe-blurb>
                 {faceLiving(pipeSnap()!.blurb)}
               </p>
-              <p class="mb-0.5 text-[8px] opacity-70" data-pipe-fix>
+              <p class="mb-0.5 text-[12px] opacity-70" data-pipe-fix>
                 {t("coach.fixLabel", localeId())}: {faceLiving(pipeSnap()!.fix)}
               </p>
-              <p class="mb-1 text-[8px] opacity-70" data-pipe-cpi-blurb>
+              <p class="mb-1 text-[12px] opacity-70" data-pipe-cpi-blurb>
                 {faceLiving(pipeSnap()!.cpiBlurb)}
               </p>
               <label class="mb-1 flex items-center gap-1" data-pipe-forward-label>
@@ -990,7 +990,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                     
           <Show when={labCoachTab() === "fsm" && fsmSnap()}>
             <div
-              class="text-[9px]"
+              class="text-[12px]"
               data-fsm-coach
               data-fsm-nodes
               data-fsm-machine={fsmSnap()!.machine}
@@ -1004,7 +1004,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   <span class="cs-chip cs-chip--xs ml-1" data-fsm-mealy>{t("coach.mealy", localeId())}</span>
                 </Show>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-0.5 font-mono text-[8px]" data-fsm-graph>
+              <div class="mb-0.5 flex flex-wrap gap-0.5 font-mono text-[12px]" data-fsm-graph>
                 <For each={fsmSnap()!.nodes}>
                   {(n) => (
                     <span
@@ -1018,17 +1018,17 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   )}
                 </For>
               </div>
-              <div class="mb-0.5 font-mono text-[8px]" data-fsm-state>
+              <div class="mb-0.5 font-mono text-[12px]" data-fsm-state>
                 {t("coach.chip.state", localeId())} {fsmSnap()!.stateId} · {t("coach.chip.in", localeId())} {fsmSnap()!.input}
               </div>
               <p class="mb-0.5 opacity-80" data-fsm-blurb>
                 {faceLiving(fsmSnap()!.blurb)}
               </p>
-              <p class="mb-1 text-[8px] text-sky-100/90" data-fsm-why>
+              <p class="mb-1 text-[12px] text-sky-100/90" data-fsm-why>
                 {faceLiving(fsmSnap()!.whyState)}
               </p>
               <Show when={fsmSnap()!.trace.length > 0}>
-                <div class="mb-1 font-mono text-[8px] opacity-70" data-fsm-trace>
+                <div class="mb-1 font-mono text-[12px] opacity-70" data-fsm-trace>
                   {fsmSnap()!.trace.slice(-4).join(" · ")}
                 </div>
               </Show>
@@ -1077,12 +1077,12 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "cache" && cacheSnap()}>
-            <div class="text-[9px]" data-cache-coach data-cache-lines>
+            <div class="text-[12px]" data-cache-coach data-cache-lines>
               <div class="mb-0.5 font-650">{t("coach.cache", localeId())}<span class="cs-chip cs-chip--xs ml-1" data-cache-rate>
                   {t("coach.chip.miss", localeId())} {(cacheSnap()!.missRate * 100).toFixed(0)}%
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-cache-stats>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-cache-stats>
                 <span class="cs-chip cs-chip--xs">{t("coach.chip.hit", localeId())} {cacheSnap()!.hits}</span>
                 <span class="cs-chip cs-chip--xs">{t("coach.chip.miss", localeId())} {cacheSnap()!.misses}</span>
                 <span class="cs-chip cs-chip--xs" data-cache-amat>
@@ -1090,12 +1090,12 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                 </span>
               </div>
               <Show when={cacheSnap()!.last}>
-                <div class="mb-0.5 font-mono text-[8px]" data-cache-last>
+                <div class="mb-0.5 font-mono text-[12px]" data-cache-last>
                   {t("coach.cache.last", localeId())} {t("coach.cache.addr", localeId())}={cacheSnap()!.last!.addr} {t("coach.cache.idx", localeId())}={cacheSnap()!.last!.index} {t("coach.cache.tag", localeId())}={cacheSnap()!.last!.tag}{" "}
                   <span data-cache-hitmiss>{cacheSnap()!.last!.hit ? faceLiving("HIT") : faceLiving("MISS")}</span>
                 </div>
               </Show>
-              <div class="mb-1 grid grid-cols-2 gap-0.5 font-mono text-[8px]" data-cache-line-table>
+              <div class="mb-1 grid grid-cols-2 gap-0.5 font-mono text-[12px]" data-cache-line-table>
                 <For each={cacheSnap()!.lines}>
                   {(ln) => (
                     <span class="cs-chip cs-chip--xs">
@@ -1127,14 +1127,14 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "bits" && bitsSnap()}>
-            <div class="text-[9px]" data-bits-coach data-bits-width={bitsSnap()!.width}>
+            <div class="text-[12px]" data-bits-coach data-bits-width={bitsSnap()!.width}>
               <div class="mb-0.5 font-650">
                 {faceLiving(bitsSnap()!.title || "Bits")}
                 <span class="cs-chip cs-chip--xs ml-1" data-bits-hex>
                   {bitsSnap()!.hex}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-bits-values>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-bits-values>
                 <span class="cs-chip cs-chip--xs" data-bits-u>
                   u={bitsSnap()!.unsigned}
                 </span>
@@ -1163,7 +1163,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
               <p class="mb-0.5 opacity-80" data-bits-blurb>
                 {faceLiving(bitsSnap()!.blurb)}
               </p>
-              <p class="mb-1 text-[8px] opacity-70" data-bits-overflow>
+              <p class="mb-1 text-[12px] opacity-70" data-bits-overflow>
                 {faceLiving(bitsSnap()!.overflowNote)}
               </p>
               <button
@@ -1183,7 +1183,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "kmap" && kmapSnap()}>
-            <div class="text-[9px]" data-kmap-coach>
+            <div class="text-[12px]" data-kmap-coach>
               <div class="mb-0.5 font-650">
                 {faceLiving(kmapSnap()!.title || "K-map")}
                 <span class="cs-chip cs-chip--xs ml-1" data-kmap-sop>
@@ -1195,7 +1195,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   </span>
                 </Show>
               </div>
-              <div class="mb-0.5 text-[8px] opacity-70" data-kmap-legend>{t("coach.abCellsGray", localeId())}</div>
+              <div class="mb-0.5 text-[12px] opacity-70" data-kmap-legend>{t("coach.abCellsGray", localeId())}</div>
               <div class="mb-1 grid grid-cols-4 gap-0.5" data-kmap-grid>
                 <For each={KMAP_LABELS}>
                   {(lab) => (
@@ -1206,14 +1206,14 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                       data-kmap-ab={lab.ab}
                       onClick={() => setKmapCells(toggleKCell(kmapCells(), lab.i))}
                     >
-                      <span class="block text-[7px] opacity-70">{lab.ab}</span>
+                      <span class="block text-[12px] opacity-70">{lab.ab}</span>
                       {kmapCells()[lab.i] ? "1" : "0"}
                     </button>
                   )}
                 </For>
               </div>
               <Show when={kmapSnap()!.groups.length > 0}>
-                <div class="mb-1 flex flex-wrap gap-1 text-[8px]" data-kmap-groups>
+                <div class="mb-1 flex flex-wrap gap-1 text-[12px]" data-kmap-groups>
                   <For each={kmapSnap()!.groups}>
                     {(g) => (
                       <span class="cs-chip cs-chip--xs" data-kmap-group={g.id}>
@@ -1243,14 +1243,14 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "cmos" && cmosSnap()}>
-            <div class="text-[9px]" data-cmos-coach data-cmos-path={faceLiving(cmosSnap()!.path)}>
+            <div class="text-[12px]" data-cmos-coach data-cmos-path={faceLiving(cmosSnap()!.path)}>
               <div class="mb-0.5 font-650">
                 {faceLiving(cmosSnap()!.title || "CMOS INV · levels")}
                 <span class="cs-chip cs-chip--xs ml-1" data-cmos-y>
                   Y={cmosSnap()!.yLogic}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-cmos-levels>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-cmos-levels>
                 <span class="cs-chip cs-chip--xs" data-cmos-vin>
                   Vin {cmosSnap()!.vinLabel}
                 </span>
@@ -1264,7 +1264,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   out:{cmosSnap()!.regionOut}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 text-[8px]" data-cmos-fets>
+              <div class="mb-0.5 flex flex-wrap gap-1 text-[12px]" data-cmos-fets>
                 <span class="cs-chip cs-chip--xs" data-cmos-pmos>
                   P {cmosSnap()!.pmosOn ? faceLiving("ON") : faceLiving("off")}
                 </span>
@@ -1301,7 +1301,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
               <p class="mb-1 opacity-80" data-cmos-blurb>
                 {faceLiving(cmosSnap()!.blurb)}
               </p>
-              <p class="mb-1 text-[8px] text-sky-100/90" data-cmos-rule>
+              <p class="mb-1 text-[12px] text-sky-100/90" data-cmos-rule>
                 {t("cmos.forgeTip", localeId())}
               </p>
               <button
@@ -1320,7 +1320,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
           
           
           <Show when={labCoachTab() === "rv" && rvSnap()}>
-            <div class="text-[9px]" data-rv-coach data-rv-mode={rvDecodeLane() ? "lanes" : "funct"}>
+            <div class="text-[12px]" data-rv-coach data-rv-mode={rvDecodeLane() ? "lanes" : "funct"}>
               <Show when={!!rvDecodeLane()}>
                 <div>
                   <div class="mb-0.5 font-650">
@@ -1335,7 +1335,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   <p class="mb-0.5 font-mono" data-rv-decode-line>
                     {faceLiving(rvDecodeLane()!.formula)}
                   </p>
-                  <div class="mb-1 flex flex-wrap gap-1 text-[8px]" data-rv-lanes>
+                  <div class="mb-1 flex flex-wrap gap-1 text-[12px]" data-rv-lanes>
                     <span
                       class={`cs-chip cs-chip--xs ${rvDecodeLane()!.s === 0 ? "cs-chip--on" : ""}`}
                       data-rv-lane={"xor"}
@@ -1379,7 +1379,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                     RV · {rvSnap()!.op}
                     <span class="cs-chip cs-chip--xs ml-1">funct={rvFunct()}</span>
                   </div>
-                  <p class="mb-0.5 font-mono text-[8px]" data-rv-decode-line>
+                  <p class="mb-0.5 font-mono text-[12px]" data-rv-decode-line>
                     {faceLiving(rvSnap()!.decodeLine)}
                   </p>
                   <p class="mb-1 opacity-80" data-rv-blurb>
@@ -1400,7 +1400,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                     />
                     branch
                   </label>
-                  <p class="mt-1 font-mono text-[8px] opacity-80" data-rv-pc-line>
+                  <p class="mt-1 font-mono text-[12px] opacity-80" data-rv-pc-line>
                     {faceLiving(rvSnap()!.pcLine)}
                   </p>
                 </div>
@@ -1410,14 +1410,14 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "hs" && hsSnap()}>
-            <div class="text-[9px]" data-hs-coach data-hs-beat data-hs-phase={hsSnap()!.phase}>
+            <div class="text-[12px]" data-hs-coach data-hs-beat data-hs-phase={hsSnap()!.phase}>
               <div class="mb-0.5 font-650">
                 Handshake · {hsSnap()!.phase.toUpperCase()}
                 <Show when={hsSnap()!.fire}>
                   <span class="cs-chip cs-chip--xs ml-1" data-hs-fire>{t("coach.fire", localeId())}</span>
                 </Show>
               </div>
-              <div class="mb-1 flex flex-wrap gap-1 font-mono text-[8px]" data-hs-pins>
+              <div class="mb-1 flex flex-wrap gap-1 font-mono text-[12px]" data-hs-pins>
                 <span
                   class={`cs-chip cs-chip--xs ${hsSnap()!.valid ? "cs-chip--on" : ""}`}
                   data-hs-valid
@@ -1437,12 +1437,12 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   {t("coach.chip.stall", localeId())} {hsSnap()!.stallBeats}
                 </span>
               </div>
-              <p class="mb-0.5 font-mono text-[8px] opacity-80" data-hs-rule>{t("coach.transferIff", localeId())}</p>
+              <p class="mb-0.5 font-mono text-[12px] opacity-80" data-hs-rule>{t("coach.transferIff", localeId())}</p>
               <p class="mb-1 opacity-80" data-hs-blurb>
                 {faceLiving(hsSnap()!.blurb)}
               </p>
               <Show when={!!hsSnap()!.lastNote}>
-                <p class="mb-1 text-[8px] text-sky-100/90" data-hs-note>
+                <p class="mb-1 text-[12px] text-sky-100/90" data-hs-note>
                   {faceLiving(hsSnap()!.lastNote)}
                 </p>
               </Show>
@@ -1506,7 +1506,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "gray" && graySnap()}>
-            <div class="text-[9px]" data-gray-coach data-gray-single={graySnap()!.singleBit ? "1" : "0"}>
+            <div class="text-[12px]" data-gray-coach data-gray-single={graySnap()!.singleBit ? "1" : "0"}>
               <div class="mb-0.5 font-650">
                 {faceLiving(graySnap()!.title || "Gray")}
                 <span class="cs-chip cs-chip--xs ml-1" data-gray-index>
@@ -1516,7 +1516,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   {graySnap()!.singleBit ? faceLiving("1-bit OK") : faceLiving("multi-bit!")}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-gray-bits>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-gray-bits>
                 <span class="cs-chip cs-chip--xs" data-gray-bin>
                   {t("coach.grayBin", localeId())} {graySnap()!.binBits}
                 </span>
@@ -1528,11 +1528,11 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                 </span>
               </div>
               <Show when={graySnap()!.flipped.length > 0}>
-                <div class="mb-0.5 text-[8px]" data-gray-flips>
+                <div class="mb-0.5 text-[12px]" data-gray-flips>
                   {t("coach.grayFlips", localeId()).replace("{bits}", graySnap()!.flipped.join(","))}
                 </div>
               </Show>
-              <div class="mb-1 flex flex-wrap gap-0.5 font-mono text-[8px]" data-gray-seq>
+              <div class="mb-1 flex flex-wrap gap-0.5 font-mono text-[12px]" data-gray-seq>
                 <For each={graySnap()!.sequence}>
                   {(row) => (
                     <span
@@ -1558,12 +1558,12 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "meta" && metaSnap()}>
-            <div class="text-[9px]" data-meta-coach data-meta-phase={metaSnap()!.phase}>
+            <div class="text-[12px]" data-meta-coach data-meta-phase={metaSnap()!.phase}>
               <div class="mb-0.5 font-650">{t("coach.twoFlopSync", localeId())}<span class="cs-chip cs-chip--xs ml-1" data-meta-phase-chip>
                   {metaPhaseLabel(metaSnap()!.phase, localeId())}
                 </span>
               </div>
-              <div class="mb-1 flex flex-wrap gap-1 font-mono text-[8px]" data-meta-chain>
+              <div class="mb-1 flex flex-wrap gap-1 font-mono text-[12px]" data-meta-chain>
                 <span class="cs-chip cs-chip--xs">async={metaSnap()!.asyncIn ? 1 : 0}</span>
                 <span class="cs-chip cs-chip--xs" data-meta-ff1>
                   FF1={metaSnap()!.ff1}
@@ -1578,10 +1578,10 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
               <p class="mb-0.5 opacity-80" data-meta-blurb>
                 {faceLiving(metaSnap()!.blurb)}
               </p>
-              <p class="mb-1 text-[8px] text-sky-100/90" data-meta-why>
+              <p class="mb-1 text-[12px] text-sky-100/90" data-meta-why>
                 {faceLiving(metaSnap()!.whyTwo)}
               </p>
-              <div class="mb-1 font-mono text-[8px] opacity-70" data-meta-stats>
+              <div class="mb-1 font-mono text-[12px] opacity-70" data-meta-stats>
                 {t("coach.chip.beats", localeId())} {metaSnap()!.beats} · {t("coach.chip.metaEvents", localeId())} {metaSnap()!.metaEvents}
               </div>
               <button
@@ -1607,7 +1607,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "maj" && majSnap()}>
-            <div class="text-[9px]" data-maj-coach data-maj-tt data-maj-y={majSnap()!.y}>
+            <div class="text-[12px]" data-maj-coach data-maj-tt data-maj-y={majSnap()!.y}>
               <div class="mb-0.5 font-650">
                 {faceLiving(majSnap()!.title || "Majority")}
                 <span class="cs-chip cs-chip--xs ml-1" data-maj-y-chip>
@@ -1617,7 +1617,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   {t("coach.chip.ones", localeId())} {majSnap()!.onesCount}
                 </span>
               </div>
-              <div class="mb-0.5 font-mono text-[8px]" data-maj-sop>
+              <div class="mb-0.5 font-mono text-[12px]" data-maj-sop>
                 {majSnap()!.sop || "AB+AC+BC"}
               </div>
               <div class="mb-0.5 flex flex-wrap gap-1" data-maj-terms>
@@ -1633,7 +1633,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   )}
                 </For>
               </div>
-              <div class="mb-1 grid grid-cols-4 gap-0.5 font-mono text-[8px]" data-maj-rows>
+              <div class="mb-1 grid grid-cols-4 gap-0.5 font-mono text-[12px]" data-maj-rows>
                 <For each={majSnap()!.rows}>
                   {(r) => (
                     <span
@@ -1648,7 +1648,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
               <p class="mb-0.5 opacity-80" data-maj-blurb>
                 {faceLiving(majSnap()!.blurb)}
               </p>
-              <p class="mb-1 text-[8px] opacity-70" data-maj-pla>
+              <p class="mb-1 text-[12px] opacity-70" data-maj-pla>
                 {faceLiving(majSnap()!.plaLine)}
               </p>
               <For each={["a", "b", "c"] as const}>
@@ -1671,7 +1671,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "delay" && delaySnap()}>
-            <div class="text-[9px]" data-delay-coach data-delay-phase={delaySnap()!.phase}>
+            <div class="text-[12px]" data-delay-coach data-delay-phase={delaySnap()!.phase}>
               <div class="mb-0.5 font-650">
                 {faceLiving(delaySnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-delay-y>
@@ -1681,7 +1681,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   {delaySnap()!.phase}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-delay-params>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-delay-params>
                 <span class="cs-chip cs-chip--xs">A={delaySnap()!.a}</span>
                 <span class="cs-chip cs-chip--xs" data-delay-t>
                   t={delaySnap()!.t}
@@ -1693,7 +1693,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   tpd={delaySnap()!.tpd}
                 </span>
               </div>
-              <div class="mb-1 flex flex-wrap gap-1 text-[8px]" data-delay-timeline>
+              <div class="mb-1 flex flex-wrap gap-1 text-[12px]" data-delay-timeline>
                 <For each={delaySnap()!.timeline}>
                   {(pt) => (
                     <span class="cs-chip cs-chip--xs" data-delay-mark={pt.label}>
@@ -1732,7 +1732,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "volt" && voltSnap()}>
-            <div class="text-[9px]" data-volt-coach data-volt-cls={voltSnap()!.cls}>
+            <div class="text-[12px]" data-volt-coach data-volt-cls={voltSnap()!.cls}>
               <div class="mb-0.5 font-650" data-volt-probe>
                 {faceLiving(voltSnap()!.title || "Levels")}
                 <span class="cs-chip cs-chip--xs ml-1" data-volt-family>
@@ -1742,7 +1742,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   {faceLiving(voltSnap()!.clsLabel)}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-volt-levels>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-volt-levels>
                 <span class="cs-chip cs-chip--xs">Vin={voltSnap()!.v.toFixed(2)}V</span>
                 <span class="cs-chip cs-chip--xs" data-volt-nml>
                   NML {voltSnap()!.nml}V
@@ -1805,14 +1805,14 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "cla" && claSnap()}>
-            <div class="text-[9px]" data-cla-coach>
+            <div class="text-[12px]" data-cla-coach>
               <div class="mb-0.5 font-650">
                 {faceLiving(claSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-cla-sum>
                   {t("coach.chip.sum", localeId())} {claSnap()!.sumValue}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-cla-depth>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-cla-depth>
                 <span class="cs-chip cs-chip--xs">{t("coach.chip.rippleHops", localeId())} {claSnap()!.rippleDepth}</span>
                 <span class="cs-chip cs-chip--xs" data-cla-cla-depth>
                   CLA depth ~{claSnap()!.claDepth}
@@ -1824,10 +1824,10 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   P={claSnap()!.groupP}
                 </span>
               </div>
-              <div class="mb-0.5 font-mono text-[8px]" data-cla-gp-line>
+              <div class="mb-0.5 font-mono text-[12px]" data-cla-gp-line>
                 {faceLiving(claSnap()!.gpLine)}
               </div>
-              <div class="mb-1 grid grid-cols-4 gap-0.5 font-mono text-[8px]" data-cla-bits>
+              <div class="mb-1 grid grid-cols-4 gap-0.5 font-mono text-[12px]" data-cla-bits>
                 <For each={claSnap()!.bits}>
                   {(b) => (
                     <span class="cs-chip cs-chip--xs" data-cla-bit={b.i}>
@@ -1874,7 +1874,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
           
           <Show when={labCoachTab() === "mutex" && mutexSnap()}>
             <div
-              class="text-[9px]"
+              class="text-[12px]"
               data-mutex-coach
               data-mutex-kind={mutexSnap()!.kind}
               data-mutex-safe={mutexSnap()!.safe}
@@ -1909,7 +1909,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                         )}
                       </For>
                     </div>
-                    <p class="mb-0.5 font-mono text-[8px]" data-mutex-bool>
+                    <p class="mb-0.5 font-mono text-[12px]" data-mutex-bool>
                       {faceLiving(mutexSnap()!.boolLine)}
                     </p>
                     <p class="mb-1 opacity-80" data-mutex-blurb>
@@ -1951,11 +1951,11 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                 <Show when={trafficSnap()}>
                   {(ts) => (
                     <>
-                      <div class="mb-0.5 font-mono text-[8px]" data-traffic-phase>
+                      <div class="mb-0.5 font-mono text-[12px]" data-traffic-phase>
                         {ts().phaseLabel} · Q={ts().q1}
                         {ts().q0}
                       </div>
-                      <p class="mb-0.5 font-mono text-[8px]" data-traffic-decode>
+                      <p class="mb-0.5 font-mono text-[12px]" data-traffic-decode>
                         {ts().decodeLine}
                       </p>
                     </>
@@ -1986,7 +1986,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "pri" && priSnap()}>
-            <div class="text-[9px]" data-pri-coach data-pri-code={faceLiving(priSnap()!.code)}>
+            <div class="text-[12px]" data-pri-coach data-pri-code={faceLiving(priSnap()!.code)}>
               <div class="mb-0.5 font-650">
                 {faceLiving(priSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-pri-y>
@@ -1996,7 +1996,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   V={priSnap()!.v}
                 </span>
               </div>
-              <div class="mb-1 grid grid-cols-2 gap-0.5 font-mono text-[8px]" data-pri-table>
+              <div class="mb-1 grid grid-cols-2 gap-0.5 font-mono text-[12px]" data-pri-table>
                 <For each={priSnap()!.table}>
                   {(r) => (
                     <span
@@ -2042,7 +2042,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
           
           
           <Show when={labCoachTab() === "sr" && srSnap()}>
-            <div class="text-[9px]" data-sr-coach data-sr-kind={srIsJk() ? "jk" : "sr"}>
+            <div class="text-[12px]" data-sr-coach data-sr-kind={srIsJk() ? "jk" : "sr"}>
               <Show
                 when={srIsJk() && jkSnap()}
                 fallback={
@@ -2061,14 +2061,14 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                             <span class="cs-chip cs-chip--xs ml-1" data-sr-illegal>{t("coach.illegal11", localeId())}</span>
                           </Show>
                         </div>
-                        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-sr-pins>
+                        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-sr-pins>
                           <span class="cs-chip cs-chip--xs">S={srS()}</span>
                           <span class="cs-chip cs-chip--xs">R={srR()}</span>
                           <span class="cs-chip cs-chip--xs" data-sr-qb>
                             Qb={String(snap().qb)}
                           </span>
                         </div>
-                        <p class="mb-0.5 font-mono text-[8px]" data-sr-nor>
+                        <p class="mb-0.5 font-mono text-[12px]" data-sr-nor>
                           {snap().norLine}
                         </p>
                         <p class="mb-1 opacity-80" data-sr-blurb>
@@ -2141,7 +2141,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                           Q+={snap().qNext}
                         </span>
                       </div>
-                      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-jk-pins>
+                      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-jk-pins>
                         <span class="cs-chip cs-chip--xs">J={jkJ()}</span>
                         <span class="cs-chip cs-chip--xs">K={jkK()}</span>
                         <span class="cs-chip cs-chip--xs" data-jk-d>
@@ -2196,21 +2196,21 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "rom" && romSnap()}>
-            <div class="text-[9px]" data-rom-coach data-rom-addr={romSnap()!.addr}>
+            <div class="text-[12px]" data-rom-coach data-rom-addr={romSnap()!.addr}>
               <div class="mb-0.5 font-650">
                 {faceLiving(romSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-rom-y>
                   Y={romSnap()!.y}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-rom-ab>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-rom-ab>
                 <span class="cs-chip cs-chip--xs">A={romSnap()!.a}</span>
                 <span class="cs-chip cs-chip--xs">B={romSnap()!.b}</span>
                 <span class="cs-chip cs-chip--xs" data-rom-addr-chip>
                   {t("coach.chip.addr", localeId())} {romSnap()!.addr}
                 </span>
               </div>
-              <div class="mb-1 grid grid-cols-4 gap-0.5 font-mono text-[8px]" data-rom-table>
+              <div class="mb-1 grid grid-cols-4 gap-0.5 font-mono text-[12px]" data-rom-table>
                 <For each={romSnap()!.rows}>
                   {(row) => (
                     <button
@@ -2262,7 +2262,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
           
           <Show when={labCoachTab() === "ring" && ringSnap()}>
             <div
-              class="text-[9px]"
+              class="text-[12px]"
               data-ring-coach
               data-ring-mode={ringSnap()!.mode}
               data-ring-onehot={ringSnap()!.oneHot ? "1" : "0"}
@@ -2276,7 +2276,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   {ringSnap()!.oneHot ? "one-hot" : `pop ${ringSnap()!.popcount}`}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-ring-bits>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-ring-bits>
                 <For each={ringSnap()!.q}>
                   {(b, i) => (
                     <span class="cs-chip cs-chip--xs" data-ring-q={i()}>
@@ -2285,7 +2285,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   )}
                 </For>
               </div>
-              <p class="mb-0.5 font-mono text-[8px]" data-ring-line>
+              <p class="mb-0.5 font-mono text-[12px]" data-ring-line>
                 {faceLiving(ringSnap()!.bitsLine)}
               </p>
               <p class="mb-1 opacity-80" data-ring-blurb>
@@ -2326,14 +2326,14 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "fp" && fpSnap()}>
-            <div class="text-[9px]" data-fp-coach data-fp-case={fpSnap()!.c.id}>
+            <div class="text-[12px]" data-fp-coach data-fp-case={fpSnap()!.c.id}>
               <div class="mb-0.5 font-650">
                 {faceLiving(fpSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-fp-label>
                   {faceLiving(fpSnap()!.c.label)}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-fp-values>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-fp-values>
                 <span class="cs-chip cs-chip--xs" data-fp-a>
                   A={fpSnap()!.c.a}
                 </span>
@@ -2341,7 +2341,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   B={fpSnap()!.c.b}
                 </span>
               </div>
-              <div class="mb-0.5 font-mono text-[8px]" data-fp-fields>
+              <div class="mb-0.5 font-mono text-[12px]" data-fp-fields>
                 A {t("coach.fp.sign", localeId())}{fpSnap()!.c.fieldsA.s} {t("coach.fp.exp", localeId())}{fpSnap()!.c.fieldsA.e} {t("coach.fp.frac", localeId())}{fpSnap()!.c.fieldsA.f}
                 {" · "}
                 B {t("coach.fp.sign", localeId())}{fpSnap()!.c.fieldsB.s} {t("coach.fp.exp", localeId())}{fpSnap()!.c.fieldsB.e} {t("coach.fp.frac", localeId())}{fpSnap()!.c.fieldsB.f}
@@ -2354,7 +2354,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
               <p class="mb-0.5 opacity-80" data-fp-blurb>
                 {faceLiving(fpSnap()!.c.blurb)}
               </p>
-              <p class="mb-1 text-[8px] text-amber-100/90" data-fp-pitfall>
+              <p class="mb-1 text-[12px] text-amber-100/90" data-fp-pitfall>
                 {faceLiving(fpSnap()!.pitfall)}
               </p>
               <button
@@ -2372,14 +2372,14 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "cpi" && cpiSnap()}>
-            <div class="text-[9px]" data-cpi-coach data-cpi-scenario={cpiSnap()!.scenario}>
+            <div class="text-[12px]" data-cpi-coach data-cpi-scenario={cpiSnap()!.scenario}>
               <div class="mb-0.5 font-650">
                 {t("coach.sec.cpi", localeId())} · {faceLiving(cpiSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-cpi-value>
                   {cpiSnap()!.cpi}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-cpi-stats>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-cpi-stats>
                 <span class="cs-chip cs-chip--xs" data-cpi-insts>
                   {t("coach.runInst", localeId())} {cpiSnap()!.instructions}
                 </span>
@@ -2390,13 +2390,13 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   {t("coach.runCyc", localeId())} {cpiSnap()!.totalCycles}
                 </span>
               </div>
-              <p class="mb-0.5 font-mono text-[8px]" data-cpi-formula>
+              <p class="mb-0.5 font-mono text-[12px]" data-cpi-formula>
                 {faceLiving(cpiSnap()!.formula)}
               </p>
               <p class="mb-0.5 opacity-80" data-cpi-blurb>
                 {faceLiving(cpiSnap()!.blurb)}
               </p>
-              <p class="mb-1 text-[8px] opacity-70" data-cpi-mitigation>
+              <p class="mb-1 text-[12px] opacity-70" data-cpi-mitigation>
                 {t("coach.fixLabel", localeId())}: {faceLiving(cpiSnap()!.mitigation)}
               </p>
               <button
@@ -2414,7 +2414,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "seq" && true}>
-            <div class="text-[9px]" data-seq-coach data-seq-d={seqD()} data-seq-q={seqQ()}>
+            <div class="text-[12px]" data-seq-coach data-seq-d={seqD()} data-seq-q={seqQ()}>
               <div class="mb-0.5 font-650">{t("coach.dFfEdge", localeId())}<span class="cs-chip cs-chip--xs ml-1" data-seq-d-chip>
                   D={seqD()}
                 </span>
@@ -2427,7 +2427,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   ? t("coach.seq.dMatchesQ", localeId())
                   : t("coach.seq.dDiffersQ", localeId())}
               </p>
-              <p class="mb-1 text-[8px] opacity-70" data-seq-rule>
+              <p class="mb-1 text-[12px] opacity-70" data-seq-rule>
                 {t("coach.rule.seqEdge", localeId())}
               </p>
               <button
@@ -2449,7 +2449,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
           </Show>
           
           <Show when={labCoachTab() === "nand" && nandSnap()}>
-            <div class="text-[9px]" data-nand-coach data-nand-match={nandSnap()!.match ? "1" : "0"}>
+            <div class="text-[12px]" data-nand-coach data-nand-match={nandSnap()!.match ? "1" : "0"}>
               <div class="mb-0.5 font-650">
                 {faceLiving(nandSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-nand-y>
@@ -2462,7 +2462,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
               <p class="mb-0.5 font-mono" data-nand-formula>
                 {faceLiving(nandSnap()!.formula)}
               </p>
-              <div class="mb-1 flex flex-wrap gap-1 font-mono text-[8px]" data-nand-vals>
+              <div class="mb-1 flex flex-wrap gap-1 font-mono text-[12px]" data-nand-vals>
                 <span class="cs-chip cs-chip--xs" data-nand-gate>
                   NOT(A AND B)={nandSnap()!.nand}
                 </span>
@@ -2504,7 +2504,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "syn" && synSnap()}>
-            <div class="text-[9px]" data-pathsynth-coach data-syn-id={synSnap()!.id}>
+            <div class="text-[12px]" data-pathsynth-coach data-syn-id={synSnap()!.id}>
               <div class="mb-0.5 font-650">
                 {t("coach.sec.pathSynth", localeId())} · {faceLiving(synSnap()!.title)}
               </div>
@@ -2516,11 +2516,11 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
               </p>
               <Show when={synReveal()}>
                 <div class="mb-1 rounded border border-border/40 bg-black/25 p-1" data-syn-model>
-                  <div class="mb-0.5 text-[8px] font-650 opacity-70">{t("coach.modelAnswer", localeId())}</div>
+                  <div class="mb-0.5 text-[12px] font-650 opacity-70">{t("coach.modelAnswer", localeId())}</div>
                   <p class="mb-1" data-syn-model-text>
                     {faceLiving(synSnap()!.model)}
                   </p>
-                  <ul class="list-inside list-disc text-[8px]" data-syn-check>
+                  <ul class="list-inside list-disc text-[12px]" data-syn-check>
                     <For each={synSnap()!.checklist}>{(c) => <li data-syn-check-item>{faceLiving(c)}</li>}</For>
                   </ul>
                 </div>
@@ -2557,8 +2557,8 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "run" && runSnap()}>
-            <div class="text-[9px]" data-corerun-coach data-run-demo={runSnap()!.demoId} data-run-armed={runArmed() ? "1" : "0"}>
-              <p class="mb-1 text-[8px] text-sky-100/90" data-run-rule>
+            <div class="text-[12px]" data-corerun-coach data-run-demo={runSnap()!.demoId} data-run-armed={runArmed() ? "1" : "0"}>
+              <p class="mb-1 text-[12px] text-sky-100/90" data-run-rule>
                 {t("core.runTip", localeId())}
               </p>
               <div class="mb-0.5 font-650">
@@ -2574,11 +2574,11 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   </span>
                 </Show>
               </div>
-              <pre class="mb-1 max-h-20 overflow-auto rounded bg-black/30 p-1 font-mono text-[8px] leading-snug" data-run-source>
+              <pre class="mb-1 max-h-20 overflow-auto rounded bg-black/30 p-1 font-mono text-[12px] leading-snug" data-run-source>
                 {runSnap()!.source}
               </pre>
               <Show when={runSnap()!.result}>
-                <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-run-stats>
+                <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-run-stats>
                   <span class="cs-chip cs-chip--xs" data-run-insts>
                     {t("coach.runInst", localeId())} {runSnap()!.result!.instructions}
                   </span>
@@ -2595,13 +2595,13 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   </Show>
                 </div>
               </Show>
-              <p class="mb-0.5 font-mono text-[8px]" data-run-expect-line>
+              <p class="mb-0.5 font-mono text-[12px]" data-run-expect-line>
                 {faceLiving(runSnap()!.expectLine)}
               </p>
               <p class="mb-0.5 opacity-80" data-run-blurb>
                 {faceLiving(runSnap()!.blurb)}
               </p>
-              <p class="mb-1 text-[8px] text-sky-100/90" data-run-takeaway>
+              <p class="mb-1 text-[12px] text-sky-100/90" data-run-takeaway>
                 {faceLiving(runSnap()!.takeaway)}
               </p>
               <button
@@ -2645,7 +2645,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "su" && suSnap()}>
-            <div class="text-[9px]" data-setuphold-coach data-su-phase={suSnap()!.phase}>
+            <div class="text-[12px]" data-setuphold-coach data-su-phase={suSnap()!.phase}>
               <div class="mb-0.5 font-650">
                 {t("coach.sec.setupHold", localeId())} · {faceLiving(suSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-su-flags>
@@ -2663,13 +2663,13 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   Q={suSnap()!.q}
                 </span>
               </div>
-              <p class="mb-0.5 font-mono text-[8px] opacity-80" data-su-contract>
+              <p class="mb-0.5 font-mono text-[12px] opacity-80" data-su-contract>
                 {faceLiving(suSnap()!.contract)}
               </p>
               <p class="mb-1 opacity-80" data-su-blurb>
                 {faceLiving(suSnap()!.blurb)}
               </p>
-              <p class="mb-1 text-[8px] opacity-70" data-su-takeaway>
+              <p class="mb-1 text-[12px] opacity-70" data-su-takeaway>
                 {faceLiving(suSnap()!.takeaway)}
               </p>
               <button
@@ -2705,7 +2705,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "dp" && dpSnap()}>
-            <div class="text-[9px]" data-datapath-coach data-dp-inst={dpSnap()!.inst}>
+            <div class="text-[12px]" data-datapath-coach data-dp-inst={dpSnap()!.inst}>
               <div class="mb-0.5 font-650">
                 {t("coach.sec.datapath", localeId())} · {faceLiving(dpSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1 font-mono" data-dp-asm>
@@ -2725,16 +2725,16 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   )}
                 </For>
               </div>
-              <p class="mb-0.5 font-mono text-[8px]" data-dp-path>
+              <p class="mb-0.5 font-mono text-[12px]" data-dp-path>
                 {faceLiving(dpSnap()!.pathLine)}
               </p>
-              <p class="mb-0.5 font-mono text-[8px] opacity-80" data-dp-ctrl>
+              <p class="mb-0.5 font-mono text-[12px] opacity-80" data-dp-ctrl>
                 {faceLiving(dpSnap()!.ctrlLine)}
               </p>
               <p class="mb-0.5 opacity-80" data-dp-blurb>
                 {faceLiving(dpSnap()!.blurb)}
               </p>
-              <p class="mb-1 text-[8px] text-sky-100/90" data-dp-takeaway>
+              <p class="mb-1 text-[12px] text-sky-100/90" data-dp-takeaway>
                 {faceLiving(dpSnap()!.takeaway)}
               </p>
               <button
@@ -2752,7 +2752,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "cnt" && cntSnap()}>
-            <div class="text-[9px]" data-counter-coach data-counter-width={cntSnap()!.width}>
+            <div class="text-[12px]" data-counter-coach data-counter-width={cntSnap()!.width}>
               <div class="mb-0.5 font-650">
                 {faceLiving(cntSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-counter-q>
@@ -2762,7 +2762,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   →{cntSnap()!.nextBits}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-0.5 font-mono text-[8px]" data-counter-bits>
+              <div class="mb-0.5 flex flex-wrap gap-0.5 font-mono text-[12px]" data-counter-bits>
                 <For each={cntSnap()!.bits.split("")}>
                   {(b, i) => (
                     <span class="cs-chip cs-chip--xs" data-counter-bit={i()}>
@@ -2771,7 +2771,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   )}
                 </For>
               </div>
-              <p class="mb-0.5 font-mono text-[8px]" data-counter-formula>
+              <p class="mb-0.5 font-mono text-[12px]" data-counter-formula>
                 {faceLiving(cntSnap()!.formula)}
               </p>
               <p class="mb-1 opacity-80" data-counter-blurb>
@@ -2812,7 +2812,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "edge" && edgeSnap()}>
-            <div class="text-[9px]" data-edge-coach data-edge-y={edgeSnap()!.y}>
+            <div class="text-[12px]" data-edge-coach data-edge-y={edgeSnap()!.y}>
               <div class="mb-0.5 font-650">
                 {faceLiving(edgeSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-edge-y-chip>
@@ -2822,7 +2822,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   {faceLiving(edgeSnap()!.lastOp)}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-edge-state>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-edge-state>
                 <span class="cs-chip cs-chip--xs" data-edge-a-chip>
                   A={edgeSnap()!.a}
                 </span>
@@ -2830,7 +2830,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   Q={edgeSnap()!.q}
                 </span>
               </div>
-              <p class="mb-0.5 font-mono text-[8px]" data-edge-formula>
+              <p class="mb-0.5 font-mono text-[12px]" data-edge-formula>
                 {faceLiving(edgeSnap()!.formula)}
               </p>
               <p class="mb-1 opacity-80" data-edge-blurb>
@@ -2881,7 +2881,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "rip" && ripSnap()}>
-            <div class="text-[9px]" data-ripple-coach data-ripple-demo data-ripple-depth={ripSnap()!.depth}>
+            <div class="text-[12px]" data-ripple-coach data-ripple-demo data-ripple-depth={ripSnap()!.depth}>
               <div class="mb-0.5 font-650">
                 {faceLiving(ripSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-ripple-sum>
@@ -2891,7 +2891,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   {t("coach.chip.depth", localeId())} {ripSnap()!.depth}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-ripple-carries>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-ripple-carries>
                 <For each={ripSnap()!.carries}>
                   {(c, i) => (
                     <span class="cs-chip cs-chip--xs" data-ripple-c={i()}>
@@ -2900,7 +2900,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   )}
                 </For>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-ripple-bits>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-ripple-bits>
                 <For each={ripSnap()!.bitSums}>
                   {(s, i) => (
                     <span class="cs-chip cs-chip--xs" data-ripple-s={i()}>
@@ -2945,14 +2945,14 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "hdl" && hdlSnap()}>
-            <div class="text-[9px]" data-hdl-coach data-hdl-case={hdlSnap()!.caseId}>
+            <div class="text-[12px]" data-hdl-coach data-hdl-case={hdlSnap()!.caseId}>
               <div class="mb-0.5 font-650">
                 {t("coach.sec.hdl", localeId())} · {faceLiving(hdlSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-hdl-pins>
                   {faceLiving(hdlSnap()!.pinLine)}
                 </span>
               </div>
-              <pre class="mb-1 max-h-24 overflow-auto rounded bg-black/30 p-1 font-mono text-[8px] leading-snug" data-hdl-source>
+              <pre class="mb-1 max-h-24 overflow-auto rounded bg-black/30 p-1 font-mono text-[12px] leading-snug" data-hdl-source>
                 {hdlSnap()!.source}
               </pre>
               <div class="mb-1 flex flex-wrap gap-1" data-hdl-port-list>
@@ -2974,7 +2974,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
               <p class="mb-0.5 opacity-80" data-hdl-blurb>
                 {faceLiving(hdlSnap()!.blurb)}
               </p>
-              <p class="mb-1 text-[8px] text-sky-100/90" data-hdl-takeaway>
+              <p class="mb-1 text-[12px] text-sky-100/90" data-hdl-takeaway>
                 {faceLiving(hdlSnap()!.takeaway)}
               </p>
               <button
@@ -2992,7 +2992,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "npc" && npcSnap()}>
-            <div class="text-[9px]" data-npc-coach data-npc-taken={npcSnap()!.taken ? "1" : "0"}>
+            <div class="text-[12px]" data-npc-coach data-npc-taken={npcSnap()!.taken ? "1" : "0"}>
               <div class="mb-0.5 font-650">
                 {faceLiving(npcSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-npc-next>
@@ -3002,10 +3002,10 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   {npcSnap()!.taken ? faceLiving("taken") : faceLiving("seq")}
                 </span>
               </div>
-              <p class="mb-0.5 font-mono text-[8px]" data-npc-formula>
+              <p class="mb-0.5 font-mono text-[12px]" data-npc-formula>
                 {faceLiving(npcSnap()!.formula)}
               </p>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-npc-vals>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-npc-vals>
                 <span class="cs-chip cs-chip--xs" data-npc-pc>
                   {t("coach.npc.pc", localeId())} 0x{npcSnap()!.pc.toString(16)}
                 </span>
@@ -3053,7 +3053,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "shl" && shiftSnap()}>
-            <div class="text-[9px]" data-shift-coach data-shift-s={shiftSnap()!.s}>
+            <div class="text-[12px]" data-shift-coach data-shift-s={shiftSnap()!.s}>
               <div class="mb-0.5 font-650">
                 {faceLiving(shiftSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-shift-y>
@@ -3063,7 +3063,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   {shiftSnap()!.s ? faceLiving("<<1") : faceLiving("pass")}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-shift-wires>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-shift-wires>
                 <span class="cs-chip cs-chip--xs" data-shift-in>
                   A={shiftSnap()!.a1}{shiftSnap()!.a0}
                 </span>
@@ -3071,7 +3071,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   Y={shiftSnap()!.y1}{shiftSnap()!.y0}
                 </span>
               </div>
-              <p class="mb-0.5 font-mono text-[8px]" data-shift-formula>
+              <p class="mb-0.5 font-mono text-[12px]" data-shift-formula>
                 {faceLiving(shiftSnap()!.formula)}
               </p>
               <p class="mb-1 opacity-80" data-shift-blurb>
@@ -3104,7 +3104,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "mem" && memSnap()}>
-            <div class="text-[9px]" data-mem-coach data-mem-we={memSnap()!.we}>
+            <div class="text-[12px]" data-mem-coach data-mem-we={memSnap()!.we}>
               <div class="mb-0.5 font-650">
                 {faceLiving(memSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-mem-q>
@@ -3117,7 +3117,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   {faceLiving(memSnap()!.lastOp)}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-mem-pins>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-mem-pins>
                 <span class="cs-chip cs-chip--xs" data-mem-we-chip>
                   WE={memSnap()!.we}
                 </span>
@@ -3125,7 +3125,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   Din={memSnap()!.din}
                 </span>
               </div>
-              <p class="mb-0.5 font-mono text-[8px]" data-mem-formula>
+              <p class="mb-0.5 font-mono text-[12px]" data-mem-formula>
                 {faceLiving(memSnap()!.formula)}
               </p>
               <p class="mb-1 opacity-80" data-mem-blurb>
@@ -3159,7 +3159,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "alu" && aluSnap()}>
-            <div class="text-[9px]" data-alu-coach data-alu-op={aluSnap()!.op}>
+            <div class="text-[12px]" data-alu-coach data-alu-op={aluSnap()!.op}>
               <div class="mb-0.5 font-650">
                 {faceLiving(aluSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-alu-op-name>
@@ -3174,7 +3174,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   </span>
                 </Show>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-alu-lanes>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-alu-lanes>
                 <For each={["XOR", "OR", "AND", "ADD"] as const}>
                   {(name, i) => (
                     <button
@@ -3188,7 +3188,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   )}
                 </For>
               </div>
-              <p class="mb-0.5 font-mono text-[8px]" data-alu-formula>
+              <p class="mb-0.5 font-mono text-[12px]" data-alu-formula>
                 {faceLiving(aluSnap()!.formula)}
               </p>
               <p class="mb-1 opacity-80" data-alu-blurb>
@@ -3211,7 +3211,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "rf" && rfSnap()}>
-            <div class="text-[9px]" data-rf-coach data-rf-width={rfSnap()!.width} data-rf-we={rfSnap()!.we}>
+            <div class="text-[12px]" data-rf-coach data-rf-width={rfSnap()!.width} data-rf-we={rfSnap()!.we}>
               <div class="mb-0.5 font-650">
                 {faceLiving(rfSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-rf-q>
@@ -3221,7 +3221,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   {faceLiving(rfSnap()!.lastOp)}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-rf-slots>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-rf-slots>
                 <For each={rfSnap()!.slots}>
                   {(bit, i) => (
                     <span
@@ -3233,7 +3233,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   )}
                 </For>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-rf-ports>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-rf-ports>
                 <span class="cs-chip cs-chip--xs" data-rf-sel-chip>
                   SEL={rfSnap()!.selBits}
                 </span>
@@ -3271,7 +3271,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
 
           
           <Show when={labCoachTab() === "mux" && muxSnap()}>
-            <div class="text-[9px]" data-mux-coach data-mux-s={muxSnap()!.s} data-mux-y={muxSnap()!.y}>
+            <div class="text-[12px]" data-mux-coach data-mux-s={muxSnap()!.s} data-mux-y={muxSnap()!.y}>
               <div class="mb-0.5 font-650">
                 {faceLiving(muxSnap()!.title)}
                 <span class="cs-chip cs-chip--xs ml-1" data-mux-y-chip>
@@ -3281,7 +3281,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   {muxSnap()!.s ? faceLiving("B path") : faceLiving("A path")}
                 </span>
               </div>
-              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[8px]" data-mux-pins>
+              <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-mux-pins>
                 <span class={`cs-chip cs-chip--xs ${!muxSnap()!.s ? "cs-chip--on" : ""}`} data-mux-lane-a>
                   A={muxSnap()!.a}
                 </span>
@@ -3292,7 +3292,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
                   S={muxSnap()!.s}
                 </span>
               </div>
-              <p class="mb-0.5 font-mono text-[8px]" data-mux-formula>
+              <p class="mb-0.5 font-mono text-[12px]" data-mux-formula>
                 {faceLiving(muxSnap()!.formula)}
               </p>
               <p class="mb-1 opacity-80" data-mux-blurb>
@@ -3316,8 +3316,8 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
           </Show>
           
           <Show when={labCoachTab() === "add" && addSnap()}>
-            <div class="text-[9px]" data-add-coach data-add-mode={addSnap()!.mode}>
-              <p class="mb-1 text-[8px] text-sky-100/90" data-add-rule>
+            <div class="text-[12px]" data-add-coach data-add-mode={addSnap()!.mode}>
+              <p class="mb-1 text-[12px] text-sky-100/90" data-add-rule>
                 {t("coach.rule.addStamp", localeId())}
               </p>
               <Show when={addSnap()!.mode === "eq" || addSnap()!.mode === "gt"}>
@@ -3382,7 +3382,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
           
           <Show when={labCoachTab() === "isa" && microSnap()}>
             <div
-              class="text-[9px] leading-snug"
+              class="text-[12px] leading-snug"
               data-isa-coach
               data-micro-coach
               data-isa-case={microSnap()!.caseId}
@@ -3423,7 +3423,7 @@ export function LabCoachDock(props: LabCoachDockProps): JSX.Element {
               <p class="mb-0.5 opacity-80" data-isa-blurb>
                 {faceLiving(microSnap()!.blurb)}
               </p>
-              <p class="mb-1 text-[8px] text-sky-100/90" data-isa-takeaway>
+              <p class="mb-1 text-[12px] text-sky-100/90" data-isa-takeaway>
                 {faceLiving(microSnap()!.takeaway)}
               </p>
               <button

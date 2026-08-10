@@ -13,11 +13,11 @@ function CrashLogPanel(props: { locale: LocaleId }) {
   onMount(() => setRows(loadCrashes()));
   return (
     <section class="mt-8 rounded-xl border border-border/70 bg-card/40 p-3" data-crash-log>
-      <div class="text-[10px] font-700 uppercase tracking-wide text-muted-foreground">{t("analytics.crashes", props.locale)}</div>
-      <p class="mt-1 text-[11px] text-muted-foreground">
+      <div class="text-[12px] font-700 uppercase tracking-wide text-muted-foreground">{t("analytics.crashes", props.locale)}</div>
+      <p class="mt-1 text-[12px] text-muted-foreground">
         {t("analytics.crashHint", props.locale)}
       </p>
-      <p class="mt-1 text-[10px] leading-snug text-muted-foreground" data-crash-log-tip>
+      <p class="mt-1 text-[12px] leading-snug text-muted-foreground" data-crash-log-tip>
         {t("analytics.crashLogTip", props.locale)}
       </p>
       <A href="/#support" class="cs-btn cs-btn--xs mt-1.5 inline-flex" data-crash-log-support-faq>
@@ -28,7 +28,7 @@ function CrashLogPanel(props: { locale: LocaleId }) {
         when={rows().length > 0}
         fallback={<div class="mt-2 text-[12px] text-muted-foreground">{t("analytics.noCrashes", props.locale)}</div>}
       >
-        <ul class="mt-2 max-h-40 space-y-1 overflow-auto font-mono text-[10px]">
+        <ul class="mt-2 max-h-40 space-y-1 overflow-auto font-mono text-[12px]">
           <For each={rows()}>
             {(c) => (
               <li class="rounded bg-black/20 px-2 py-1">
@@ -68,7 +68,7 @@ export function AnalyticsPage() {
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
             <SectionLabel>{t("analytics.studioLabel", localeId())}</SectionLabel>
-            <h1 id="analytics-page-title" class="mt-1 text-2xl font-650 tracking-tight">{t("analytics.heading", localeId())}</h1>
+            <h1 id="analytics-page-title" class="mt-1 text-2xl font-650 tracking-normal">{t("analytics.heading", localeId())}</h1>
             <p class="mt-1 text-sm text-muted-foreground">
               {t("analytics.sub", localeId())}
             </p>
@@ -181,7 +181,7 @@ export function AnalyticsPage() {
                       fallback={<li class="text-[12px] text-muted-foreground">{t("analytics.noActivity", localeId())}</li>}
                     >
                       {(ev) => (
-                        <li class="rounded-md border border-border/70 px-2 py-1.5 font-mono text-[11px] text-muted-foreground">
+                        <li class="rounded-md border border-border/70 px-2 py-1.5 font-mono text-[12px] text-muted-foreground">
                           <span class="text-foreground">{ev.type}</span>
                           <span class="mx-1.5 text-border">·</span>
                           {new Date(ev.t).toLocaleString()}

@@ -90,7 +90,7 @@ export function BoardProgressToasts(props: BoardProgressToastsProps) {
               <Show when={props.tip} keyed>
                 {(tip) => (
                   <div
-                    class="rounded border border-violet-500/25 bg-violet-500/10 px-2 py-1 text-[9px] leading-snug"
+                    class="rounded border border-violet-500/25 bg-violet-500/10 px-2 py-1 text-[12px] leading-snug"
                     data-ghost-tip
                     data-ghost-tip-mission={tip.missionId}
                   >
@@ -143,7 +143,7 @@ export function BoardProgressToasts(props: BoardProgressToastsProps) {
                   <Show when={props.tip} keyed>
                     {(tip) => (
                       <div
-                        class="mt-1 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-1 text-[9px] leading-snug"
+                        class="mt-1 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-1 text-[12px] leading-snug"
                         data-celebrate-tip
                         data-celebrate-tip-mission={tip.missionId}
                       >
@@ -205,7 +205,7 @@ export function BoardProgressToasts(props: BoardProgressToastsProps) {
               <Show when={props.tip} keyed>
                 {(tip) => (
                   <div
-                    class="rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[9px] leading-snug"
+                    class="rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug"
                     data-next-unlock-tip
                     data-next-unlock-tip-mission={tip.missionId}
                   >
@@ -246,7 +246,7 @@ export function BoardProgressToasts(props: BoardProgressToastsProps) {
                 <span class="cs-toast-next">{rescue.description}</span>
               </div>
               <div
-                class="rounded border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[9px] leading-snug"
+                class="rounded border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[12px] leading-snug"
                 data-seed-rescue-softlock-tip
                 data-first-hour-softlock-tip
               >
@@ -255,7 +255,7 @@ export function BoardProgressToasts(props: BoardProgressToastsProps) {
               <Show when={props.tip} keyed>
                 {(tip) => (
                   <div
-                    class="rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[9px] leading-snug"
+                    class="rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug"
                     data-seed-rescue-tip
                     data-seed-rescue-tip-mission={tip.missionId}
                   >

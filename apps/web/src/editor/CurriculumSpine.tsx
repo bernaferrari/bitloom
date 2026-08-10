@@ -46,11 +46,11 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
   return (
               <div class="mb-2 rounded-lg border border-primary/25 bg-primary/5 px-2.5 py-2" data-stage-spine>
                 <div class="flex items-center justify-between gap-2">
-                  <div class="text-[10px] font-700 uppercase tracking-wide text-primary">
+                  <div class="text-[12px] font-700 uppercase tracking-wide text-primary">
                     {showFullRailChrome() ? t("rail.curriculumSpine", localeId()) : t("rail.certPath", localeId())}
                   </div>
                   <div class="flex items-center gap-2">
-                    <div class="text-[10px] font-600 text-muted-foreground" data-spine-progress>
+                    <div class="text-[12px] font-600 text-muted-foreground" data-spine-progress>
                       {spineProgressLine(
                         completedMissions(),
                         syllabusSummary(completedMissions(), undefined, localeId()).certDone,
@@ -62,7 +62,7 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                     </div>
                     <button
                       type="button"
-                      class="text-[10px] text-muted-foreground underline"
+                      class="text-[12px] text-muted-foreground underline"
                       data-rail-chrome-toggle
                       onClick={() => setRailChromeMode(showFullRailChrome() ? "compact" : "full")}
                     >
@@ -71,7 +71,7 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                   </div>
                 </div>
                 <div
-                  class="mt-1.5 rounded border border-primary/20 bg-primary/5 px-2 py-1 text-[10px] leading-snug"
+                  class="mt-1.5 rounded border border-primary/20 bg-primary/5 px-2 py-1 text-[12px] leading-snug"
                   data-stage-spine-tip
                 >
                   <div class="font-650 opacity-90" data-stage-spine-tip-goal>
@@ -106,7 +106,7 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                   </button>
                 </div>
                 <Show when={!showFullRailChrome()}>
-                  <p class="mt-1 text-[11px] text-muted-foreground" data-rail-chrome-compact>
+                  <p class="mt-1 text-[12px] text-muted-foreground" data-rail-chrome-compact>
                     {t("rail.oneCapsule", localeId())}
                   </p>
                   <button
@@ -139,15 +139,15 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                 <Show when={certificationComplete(completedMissions())}>
                 <div class="mt-0.5 text-[12px] font-600">{(() => { const s = stageProgressSummary(completedMissions(), localeId()); const cur = s.current; return cur ? stageCopy(cur.id, localeId(), cur).title : s.label; })()}</div>
                 <Show when={stageProgressSummary(completedMissions(), localeId()).current}>
-                  <p class="mt-0.5 text-[10px] font-600 leading-snug text-primary/90" data-stage-beat-label>
+                  <p class="mt-0.5 text-[12px] font-600 leading-snug text-primary/90" data-stage-beat-label>
                     {stageProgressSummary(completedMissions(), localeId()).label}
                   </p>
                 </Show>
-                <p class="mt-0.5 text-[10px] text-muted-foreground leading-snug">
+                <p class="mt-0.5 text-[12px] text-muted-foreground leading-snug">
                   {stageProgressSummary(completedMissions(), localeId()).current ? stageCopy(stageProgressSummary(completedMissions(), localeId()).current!.id, localeId(), stageProgressSummary(completedMissions(), localeId()).current!).blurb : t("rail.allStagesClear", localeId())}
                 </p>
                 <Show when={stageProgressSummary(completedMissions(), localeId()).current ? stageCopy(stageProgressSummary(completedMissions(), localeId()).current!.id, localeId(), stageProgressSummary(completedMissions(), localeId()).current!).narrative : ""}>
-                  <p class="mt-1 rounded border border-primary/20 bg-black/20 px-2 py-1 text-[10px] leading-snug text-foreground/90" data-stage-narrative>
+                  <p class="mt-1 rounded border border-primary/20 bg-black/20 px-2 py-1 text-[12px] leading-snug text-foreground/90" data-stage-narrative>
                     {stageCopy(stageProgressSummary(completedMissions(), localeId()).current!.id, localeId(), stageProgressSummary(completedMissions(), localeId()).current!).narrative}
                   </p>
                 </Show>
@@ -178,32 +178,32 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                   </button>
                 </Show>
                 <Show when={stageProgressSummary(completedMissions(), localeId()).current?.id === "sequential"}>
-                  <p class="mt-1 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[10px] leading-snug text-amber-50/95" data-seq-lab-coach title={t("coach.seqTitle", localeId())}>
+                  <p class="mt-1 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[12px] leading-snug text-amber-50/95" data-seq-lab-coach title={t("coach.seqTitle", localeId())}>
                     {t("coach.seqBody", localeId())}
                   </p>
                 </Show>
                 <Show when={stageProgressSummary(completedMissions(), localeId()).current?.id === "boolean"}>
-                  <p class="mt-1 rounded border border-sky-500/25 bg-sky-500/10 px-2 py-1 text-[10px] leading-snug text-sky-50/95" data-bool-lab-coach title={t("coach.boolTitle", localeId())}>
+                  <p class="mt-1 rounded border border-sky-500/25 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug text-sky-50/95" data-bool-lab-coach title={t("coach.boolTitle", localeId())}>
                     {t("coach.boolBody", localeId())}
                   </p>
                 </Show>
                 <Show when={stageProgressSummary(completedMissions(), localeId()).current?.id === "width"}>
-                  <p class="mt-1 rounded border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[10px] leading-snug text-emerald-50/95" data-width-lab-coach title={t("coach.widthTitle", localeId())}>
+                  <p class="mt-1 rounded border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[12px] leading-snug text-emerald-50/95" data-width-lab-coach title={t("coach.widthTitle", localeId())}>
                     {t("coach.widthBody", localeId())}
                   </p>
                 </Show>
                 <Show when={stageProgressSummary(completedMissions(), localeId()).current?.id === "structure"}>
-                  <p class="mt-1 rounded border border-fuchsia-500/25 bg-fuchsia-500/10 px-2 py-1 text-[10px] leading-snug text-fuchsia-50/95" data-struct-lab-coach title={t("coach.structTitle", localeId())}>
+                  <p class="mt-1 rounded border border-fuchsia-500/25 bg-fuchsia-500/10 px-2 py-1 text-[12px] leading-snug text-fuchsia-50/95" data-struct-lab-coach title={t("coach.structTitle", localeId())}>
                     {t("coach.structBody", localeId())}
                   </p>
                 </Show>
                 <Show when={stageProgressSummary(completedMissions(), localeId()).current?.id === "rv32i_build"}>
-                  <p class="mt-1 rounded border border-orange-500/25 bg-orange-500/10 px-2 py-1 text-[10px] leading-snug text-orange-50/95" data-rv-lab-coach title={t("coach.rvTitle", localeId())}>
+                  <p class="mt-1 rounded border border-orange-500/25 bg-orange-500/10 px-2 py-1 text-[12px] leading-snug text-orange-50/95" data-rv-lab-coach title={t("coach.rvTitle", localeId())}>
                     {t("coach.rvBody", localeId())}
                   </p>
                 </Show>
                 <Show when={stageProgressSummary(completedMissions(), localeId()).current?.id === "pipeline"}>
-                  <p class="mt-1 rounded border border-rose-500/25 bg-rose-500/10 px-2 py-1 text-[10px] leading-snug text-rose-50/95" data-pipe-lab-coach title={t("coach.pipeTitle", localeId())}>
+                  <p class="mt-1 rounded border border-rose-500/25 bg-rose-500/10 px-2 py-1 text-[12px] leading-snug text-rose-50/95" data-pipe-lab-coach title={t("coach.pipeTitle", localeId())}>
                     {t("coach.pipeBody", localeId())}
                   </p>
                 </Show>
@@ -247,13 +247,13 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                 </Show>
                 <Show when={pathDelayedReady()}>
                   <div class="mt-1 rounded border border-violet-500/30 bg-violet-500/10 px-2 py-1.5" data-path-delayed>
-                    <p class="text-[10px] leading-snug text-violet-50/95">
+                    <p class="text-[12px] leading-snug text-violet-50/95">
                       {t("rail.pathDelayedReady", localeId())}
                     </p>
-                    <p class="mt-1 text-[10px] leading-snug text-violet-50/90" data-path-delayed-gate2-tip>
+                    <p class="mt-1 text-[12px] leading-snug text-violet-50/90" data-path-delayed-gate2-tip>
                       {t("coach.gate2Transfer", localeId())}
                     </p>
-                    <p class="mt-0.5 text-[9px] leading-snug text-violet-50/80" data-path-delayed-gate2-path>
+                    <p class="mt-0.5 text-[12px] leading-snug text-violet-50/80" data-path-delayed-gate2-path>
                       {t("mission.gate2PathTip", localeId())}
                     </p>
                     <button
@@ -299,8 +299,8 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                 </Show>
                 <Show when={remainingRequiredInCurrentStage(completedMissions(), localeId()).length}>
                   <div class="mt-1.5" data-stage-remaining>
-                    <div class="text-[10px] font-700 text-amber-100/90">{t("rail.stillRequired", localeId())}</div>
-                    <p class="mt-0.5 text-[9px] leading-snug text-amber-50/80" data-stage-required-tip>
+                    <div class="text-[12px] font-700 text-amber-100/90">{t("rail.stillRequired", localeId())}</div>
+                    <p class="mt-0.5 text-[12px] leading-snug text-amber-50/80" data-stage-required-tip>
                       {t("stage.requiredTip", localeId())}
                     </p>
                     <button
@@ -331,7 +331,7 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                       {remainingRequiredInCurrentStage(completedMissions(), localeId()).map((x) => (
                         <button
                           type="button"
-                          class="rounded-full border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[10px] font-600 text-amber-50 hover:border-amber-400/60"
+                          class="rounded-full border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[12px] font-600 text-amber-50 hover:border-amber-400/60"
                           data-stage-required-id={x.id}
                           data-stage-required-track={missionTrackOf(x) || undefined}
                           data-stage-required-beat={x.beat != null ? String(x.beat) : undefined}
@@ -348,7 +348,7 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                         >
                           <span class="block">{x.title}</span>
                           <Show when={x.beat != null}>
-                            <span class="block text-[8px] font-700 uppercase tracking-wide opacity-80" data-stage-required-beat-label>
+                            <span class="block text-[12px] font-700 uppercase tracking-wide opacity-80" data-stage-required-beat-label>
                               {t("rail.requiredBeat", localeId())
                                 .replace("{beat}", String(x.beat))
                                 .replace("{beats}", String(x.beats ?? ""))
@@ -362,8 +362,8 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                 </Show>
                 <Show when={(stageProgressSummary(completedMissions(), localeId()).current?.labPath?.length ?? 0) > 0}>
                   <div class="mt-1.5" data-stage-lab-path>
-                    <div class="text-[9px] font-700 uppercase tracking-wide text-muted-foreground">{t("rail.labPath", localeId())}</div>
-                    <p class="mt-0.5 text-[9px] leading-snug text-muted-foreground" data-stage-lab-path-tip>
+                    <div class="text-[12px] font-700 uppercase tracking-wide text-muted-foreground">{t("rail.labPath", localeId())}</div>
+                    <p class="mt-0.5 text-[12px] leading-snug text-muted-foreground" data-stage-lab-path-tip>
                       {t("spine.labPathTip", localeId())}
                     </p>
                     <button
@@ -408,7 +408,7 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                             data-lab-beat={chunk.beat}
                             data-lab-beat-done={beatDone ? "1" : "0"}
                           >
-                            <div class="mb-1 text-[9px] font-700 uppercase tracking-wide text-muted-foreground" data-lab-beat-label>
+                            <div class="mb-1 text-[12px] font-700 uppercase tracking-wide text-muted-foreground" data-lab-beat-label>
                               {t("rail.labBeat", localeId())
                                 .replace("{beat}", String(chunk.beat))
                                 .replace("{beats}", String(chunk.beats))
@@ -424,7 +424,7 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                                   <>
                                     <button
                                       type="button"
-                                      class="rounded-full border px-2 py-0.5 text-[10px] font-600"
+                                      class="rounded-full border px-2 py-0.5 text-[12px] font-600"
                                       classList={{
                                         "border-emerald-500/40 bg-emerald-500/10 text-emerald-100": done,
                                         "border-primary/50 bg-primary/15 text-primary": cur && !done,
@@ -437,7 +437,7 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                                       {capsuleTitle(id, localeId())}
                                     </button>
                                     <Show when={i < arr.length - 1}>
-                                      <span class="text-[10px] text-muted-foreground">→</span>
+                                      <span class="text-[12px] text-muted-foreground">→</span>
                                     </Show>
                                   </>
                                 );
@@ -448,7 +448,7 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                       })}
                     </div>
                     <Show when={stageProgressSummary(completedMissions(), localeId()).current?.bossId}>
-                      <div class="mt-1 text-[10px] text-muted-foreground">
+                      <div class="mt-1 text-[12px] text-muted-foreground">
                         {t("rail.labBoss", localeId())}{" "}
                         <button
                           type="button"
@@ -472,7 +472,7 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                         >
                           {(b) => (
                             <span
-                              class="text-[9px] font-700 uppercase tracking-wide text-sky-100/90"
+                              class="text-[12px] font-700 uppercase tracking-wide text-sky-100/90"
                               data-lab-hint-beat
                               data-lab-hint-beat-n={String(b().beat)}
                             >
@@ -484,13 +484,13 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                           )}
                         </Show>
                         <div class="flex items-center justify-between gap-2">
-                        <span class="text-[10px] text-sky-50/95">
+                        <span class="text-[12px] text-sky-50/95">
                           {t("rail.continueLab", localeId())}{" "}
                           <span class="font-700">{capsuleTitle(labHint()!.stepId, localeId())}</span>
                         </span>
                         <Show when={missionTrackOf(MISSIONS.find((x) => x.id === labHint()!.stepId) || { id: labHint()!.stepId })}>
                           <span
-                            class="rounded-full border border-violet-500/35 bg-violet-500/10 px-1.5 py-0.5 text-[9px] font-700 uppercase tracking-wide text-violet-100"
+                            class="rounded-full border border-violet-500/35 bg-violet-500/10 px-1.5 py-0.5 text-[12px] font-700 uppercase tracking-wide text-violet-100"
                             data-lab-hint-track
                             data-lab-hint-track-kind={missionTrackOf(MISSIONS.find((x) => x.id === labHint()!.stepId) || { id: labHint()!.stepId })!}
                           >
@@ -501,7 +501,7 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                                 : t("track.build", localeId())}
                           </span>
                         </Show>
-                        <span class="basis-full text-[9px] leading-snug text-sky-50/80" data-lab-hint-tip>
+                        <span class="basis-full text-[12px] leading-snug text-sky-50/80" data-lab-hint-tip>
                           {missionTrackOf(MISSIONS.find((x) => x.id === labHint()!.stepId) || { id: labHint()!.stepId }) === "explain"
                             ? t("spine.nextExplainTip", localeId())
                             : missionTrackOf(MISSIONS.find((x) => x.id === labHint()!.stepId) || { id: labHint()!.stepId }) === "run"
@@ -547,7 +547,7 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                 </Show>
                 </Show>
                 <Show when={!certificationComplete(completedMissions())}>
-                  <p class="mt-0.5 text-[10px] leading-snug text-muted-foreground">
+                  <p class="mt-0.5 text-[12px] leading-snug text-muted-foreground">
                     {t("rail.gate1First", localeId())}
                   </p>
                 </Show>
@@ -558,7 +558,7 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
                     const state = st.index <= cleared ? "done" : st.index === cur ? "now" : "locked";
                     return (
                       <span
-                        class="rounded-full border px-2 py-0.5 text-[9px] font-700 uppercase tracking-wide"
+                        class="rounded-full border px-2 py-0.5 text-[12px] font-700 uppercase tracking-wide"
                         classList={{
                           "border-emerald-500/40 bg-emerald-500/10 text-emerald-100": state === "done",
                           "border-primary/50 bg-primary/15 text-primary": state === "now",

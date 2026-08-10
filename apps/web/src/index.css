@@ -184,7 +184,7 @@
   @apply flex h-8 items-center gap-0.5 rounded-lg bg-muted/35 p-0.5;
 }
 .tab-row button {
-  @apply h-full flex-1 rounded-md px-2 text-[11px] font-medium text-muted-foreground transition-colors;
+  @apply h-full flex-1 rounded-md px-2 text-[12px] font-medium text-muted-foreground transition-colors;
 }
 .tab-row button[aria-selected="true"] {
   @apply bg-background text-foreground shadow-sm;
@@ -644,7 +644,7 @@ html, body, #root { height: 100%; }
 .cs-home-h1 {
   margin: 0;
   font-size: clamp(2.25rem, 4.4vw, 3.2rem);
-  font-weight: 650; line-height: 1.04; letter-spacing: -0.045em;
+  font-weight: 650; line-height: 1.04; letter-spacing: 0;
   color: var(--foreground); text-wrap: balance;
 }
 .cs-home-h1 em { font-style: normal; color: var(--primary); }
@@ -655,13 +655,13 @@ html, body, #root { height: 100%; }
 .cs-home-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.6rem; }
 .cs-home-primary {
   height: 2.75rem !important; padding: 0 1.25rem !important; border-radius: 999px !important;
-  font-size: .95rem !important; font-weight: 650 !important; letter-spacing: -0.015em;
+  font-size: .95rem !important; font-weight: 650 !important; letter-spacing: 0;
   border: none !important;
   box-shadow: 0 1px 0 oklch(1 0 0 / 18%) inset, 0 10px 24px color-mix(in oklab, var(--primary) 28%, transparent) !important;
 }
 .cs-home-secondary {
   height: 2.75rem; padding: 0 1.1rem; border-radius: 999px;
-  font-size: .95rem; font-weight: 600; letter-spacing: -0.015em;
+  font-size: .95rem; font-weight: 600; letter-spacing: 0;
   color: var(--foreground);
   background: color-mix(in oklab, var(--card) 88%, transparent);
   border: 1px solid color-mix(in oklab, var(--border) 90%, transparent);
@@ -726,15 +726,15 @@ html, body, #root { height: 100%; }
 }
 .cs-hs-key {
   height: 24px; border-radius: 8px; display: grid; place-items: center;
-  font-size: 11px; font-weight: 750; color: #e2e8f0; background: rgba(255,255,255,.08);
+  font-size: 12px; font-weight: 750; color: #e2e8f0; background: rgba(255,255,255,.08);
 }
 .cs-home-stage-caption {
   position: absolute; left: 1.1rem; bottom: .95rem; z-index: 3;
-  font-size: 11px; font-weight: 650; color: rgba(226,232,240,.72);
+  font-size: 12px; font-weight: 650; color: rgba(226,232,240,.72);
 }
 
 .cs-home-paths-head { margin-bottom: .85rem; }
-.cs-home-paths-head h2 { margin: 0; font-size: 1rem; font-weight: 650; letter-spacing: -.02em; }
+.cs-home-paths-head h2 { margin: 0; font-size: 1rem; font-weight: 650; letter-spacing: 0; }
 .cs-home-paths-head p { margin: .25rem 0 0; font-size: .875rem; color: var(--muted-foreground); }
 .cs-home-path-grid { display: grid; gap: .75rem; grid-template-columns: 1fr; }
 @media (min-width: 800px) { .cs-home-path-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
@@ -754,11 +754,11 @@ html, body, #root { height: 100%; }
   }
   .cs-home-path:hover .cs-home-path-go { opacity: 1; transform: none; }
 }
-.cs-home-path-kicker { font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-foreground); }
+.cs-home-path-kicker { font-size: 12px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-foreground); }
 .cs-home-path-teal .cs-home-path-kicker { color: oklch(0.5 0.1 175); }
 .cs-home-path-violet .cs-home-path-kicker { color: var(--primary); }
 .cs-home-path-sky .cs-home-path-kicker { color: oklch(0.5 0.1 230); }
-.cs-home-path-title { font-size: 1.05rem; font-weight: 650; letter-spacing: -.025em; line-height: 1.25; color: var(--foreground); }
+.cs-home-path-title { font-size: 1.05rem; font-weight: 650; letter-spacing: 0; line-height: 1.25; color: var(--foreground); }
 .cs-home-path-blurb { font-size: .875rem; line-height: 1.4; color: var(--muted-foreground); flex: 1; }
 .cs-home-path-go { margin-top: .35rem; font-size: .8rem; font-weight: 700; color: var(--primary); opacity: .85; }
 
@@ -774,8 +774,8 @@ html, body, #root { height: 100%; }
   background: color-mix(in oklab, var(--card) 88%, transparent);
 }
 .cs-home-recent-item:hover { border-color: color-mix(in oklab, var(--primary) 25%, var(--border)); background: var(--card); }
-.cs-home-recent-name { font-size:.8125rem; font-weight:600; letter-spacing:-.015em; max-width:14rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.cs-home-recent-meta { font-size:.7rem; font-weight:600; color: var(--muted-foreground); }
+.cs-home-recent-name { font-size:.8125rem; font-weight:600; letter-spacing: 0; max-width:14rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cs-home-recent-meta { font-size: .75rem; font-weight:600; color: var(--muted-foreground); }
 
 @media (max-width: 640px) {
   .cs-home-main { padding-top: 1.5rem; }
@@ -793,7 +793,7 @@ html, body, #root { height: 100%; }
   background: #0d1118;
   color: #d7deea;
   font-family: var(--font-mono, "IBM Plex Mono", ui-monospace, monospace);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
   padding: 0.65rem 0.75rem;
   tab-size: 2;
@@ -822,7 +822,7 @@ html, body, #root { height: 100%; }
   z-index: 30;
   padding: 0.25rem 0.75rem;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -849,7 +849,7 @@ html, body, #root { height: 100%; }
   background: color-mix(in oklab, var(--card) 88%, transparent);
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 28px rgba(0,0,0,.22);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.01em;
   color: var(--muted-foreground);
@@ -899,7 +899,7 @@ html, body, #root { height: 100%; }
   text-align: center;
 }
 .cs-toast-kicker {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -912,13 +912,13 @@ html, body, #root { height: 100%; }
 }
 .cs-toast-next {
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted-foreground);
 }
 .cs-toast-budget {
   margin-top: 6px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
+  font-size: 12px;
   color: color-mix(in oklab, #a7f3d0 80%, var(--muted-foreground));
 }
 @keyframes cs-toast-in {
@@ -1256,7 +1256,7 @@ html[data-focus-mode="1"] [data-foundry-score] {
 /* Status bar: calmer in focus — less visual weight */
 html[data-focus-mode="1"] [data-status-bar] {
   opacity: 0.82;
-  font-size: 11px;
+  font-size: 12px;
 }
 html[data-focus-mode="1"] [data-status-bar][data-status-priority="1"] {
   opacity: 1;
@@ -1673,6 +1673,24 @@ details[data-settings-support] > summary {
 
 @media (hover: hover) and (pointer: fine) {
   .cs-selection-menu-item:hover { background: var(--accent); }
+}
+
+@media (pointer: coarse) {
+  button,
+  a[href],
+  summary,
+  [role="button"],
+  [role="option"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    min-height: 44px;
+    font-size: 16px;
+  }
 }
 
 @media (max-width: 640px) {

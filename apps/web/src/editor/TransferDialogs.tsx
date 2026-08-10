@@ -35,7 +35,7 @@ export function TransferDialogs(props: TransferDialogsProps) {
             aria-label={t("props.vhdlExport", props.locale)}
             data-vhdl-dialog
           >
-            <h2 class="text-base font-semibold tracking-tight">{t("share.structuralVhdl", props.locale)}</h2>
+            <h2 class="text-base font-semibold tracking-normal">{t("share.structuralVhdl", props.locale)}</h2>
             <p class="text-muted-foreground" style={{ "font-size": "0.88rem" }}>
               {t("share.generatedNetlist", props.locale)}
             </p>
@@ -63,7 +63,7 @@ export function TransferDialogs(props: TransferDialogsProps) {
             role="dialog"
             aria-label={t("props.logisimImport", props.locale)}
           >
-            <h2 class="text-base font-semibold tracking-tight">{t("share.importLogisim", props.locale)}</h2>
+            <h2 class="text-base font-semibold tracking-normal">{t("share.importLogisim", props.locale)}</h2>
             <p class="text-muted-foreground" style={{ "font-size": "0.88rem" }}>
               {t("share.logisimSecure", props.locale)}
             </p>
@@ -86,7 +86,7 @@ export function TransferDialogs(props: TransferDialogsProps) {
             <Show when={props.importReport}>
               {(report) => (
                 <div class="mt-3.5">
-                  <div class="mb-2 inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
+                  <div class="mb-2 inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 px-2 py-0.5 font-mono text-[12px] text-muted-foreground tabular-nums">
                     {report().ok ? t("share.importOk", props.locale) : t("share.importBlocked", props.locale)} · {report().profile} · {report().items.length} items
                   </div>
                   <ul class="flex flex-col gap-1">
@@ -95,8 +95,8 @@ export function TransferDialogs(props: TransferDialogsProps) {
                         <li>
                           <div class="grid w-full grid-cols-1 items-center gap-2 rounded-lg border border-border bg-background/30 px-2 py-1.5 text-left transition-colors hover:bg-muted/50">
                             <span>
-                              <span class="block text-[13px] font-medium tracking-tight">{item.kind}: {item.name}</span>
-                              <span class="font-mono text-[10px] text-muted-foreground">{item.classification}</span>
+                              <span class="block text-[13px] font-medium tracking-normal">{item.kind}: {item.name}</span>
+                              <span class="font-mono text-[12px] text-muted-foreground">{item.classification}</span>
                             </span>
                           </div>
                         </li>

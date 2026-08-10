@@ -36,7 +36,7 @@ export function AgentProposalDialog(props: AgentProposalDialogProps) {
           role="dialog"
           aria-label={t("props.aiProposal", props.locale)}
         >
-          <h2 class="text-base font-semibold tracking-tight">{t("share.aiAssist", props.locale)}</h2>
+          <h2 class="text-base font-semibold tracking-normal">{t("share.aiAssist", props.locale)}</h2>
           <p class="text-muted-foreground" style={{ "font-size": "0.88rem" }}>
             {t("share.aiTypedTools", props.locale)}
           </p>
@@ -61,10 +61,10 @@ export function AgentProposalDialog(props: AgentProposalDialogProps) {
           <Show when={props.diff}>
             {(diff) => (
               <div class="mt-3 rounded-lg border border-violet-500/30 bg-violet-500/5 px-2.5 py-2 text-[12px]">
-                <div class="text-[11px] font-medium uppercase tracking-wide text-violet-200/90">{t("share.semanticDiff", props.locale)}</div>
-                <div class="mt-0.5 font-medium tracking-tight">{diff().summary}</div>
+                <div class="text-[12px] font-medium uppercase tracking-wide text-violet-200/90">{t("share.semanticDiff", props.locale)}</div>
+                <div class="mt-0.5 font-medium tracking-normal">{diff().summary}</div>
                 <Show when={diff().added.length}>
-                  <ul class="mt-1 flex flex-col gap-0.5 text-[11px] text-muted-foreground">
+                  <ul class="mt-1 flex flex-col gap-0.5 text-[12px] text-muted-foreground">
                     <For each={diff().added}>
                       {(part) => <li>+ {proposalPartName(part, props.locale)}{part.label ? ` “${part.label}”` : ""} @ {part.x},{part.y}</li>}
                     </For>
@@ -75,14 +75,14 @@ export function AgentProposalDialog(props: AgentProposalDialogProps) {
           </Show>
           <Show when={(props.draft?.components.length ?? 0) > 0}>
             <div class="mt-3 rounded-lg border border-sky-500/30 bg-sky-500/5 p-2">
-              <div class="mb-1 text-[11px] font-medium uppercase tracking-wide text-sky-200/90">{t("share.ghostParts", props.locale)}</div>
+              <div class="mb-1 text-[12px] font-medium uppercase tracking-wide text-sky-200/90">{t("share.ghostParts", props.locale)}</div>
               <ul class="flex flex-col gap-0.5">
                 <For each={props.draft?.components ?? []}>
-                  {(part) => <li class="font-mono text-[11px] text-muted-foreground">{proposalPartName(part, props.locale)} @ {part.x},{part.y}{part.label ? ` “${part.label}”` : ""}</li>}
+                  {(part) => <li class="font-mono text-[12px] text-muted-foreground">{proposalPartName(part, props.locale)} @ {part.x},{part.y}{part.label ? ` “${part.label}”` : ""}</li>}
                 </For>
               </ul>
               <Show when={(props.draft?.wires.length ?? 0) > 0}>
-                <div class="mt-1 text-[10px] text-sky-200/70">
+                <div class="mt-1 text-[12px] text-sky-200/70">
                   {t("agent.proposedWires", props.locale).replace("{n}", String(props.draft!.wires.length))}
                 </div>
               </Show>
@@ -93,7 +93,7 @@ export function AgentProposalDialog(props: AgentProposalDialogProps) {
               {(line) => (
                 <li>
                   <div class="grid w-full grid-cols-1 items-center gap-2 rounded-lg border border-border bg-background/30 px-2 py-1.5 text-left transition-colors hover:bg-muted/50">
-                    <span class="block font-mono text-[13px] font-medium tracking-tight">{line}</span>
+                    <span class="block font-mono text-[13px] font-medium tracking-normal">{line}</span>
                   </div>
                 </li>
               )}

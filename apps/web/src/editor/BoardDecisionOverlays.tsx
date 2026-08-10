@@ -37,7 +37,7 @@ export function BoardDecisionOverlays(props: BoardDecisionOverlaysProps) {
       <Show when={props.wall} keyed>
         {(wall) => (
           <div class="pointer-events-auto absolute bottom-14 right-3 z-30" data-wall-meter>
-            <div class="mb-0.5 text-[9px] font-650 opacity-90" data-wall-job>
+            <div class="mb-0.5 text-[12px] font-650 opacity-90" data-wall-job>
               {wall.jobTitle}
             </div>
             <div class="flex flex-wrap gap-1">
@@ -47,7 +47,7 @@ export function BoardDecisionOverlays(props: BoardDecisionOverlaysProps) {
             </div>
             <Show when={wall.stampBlurb}>
               <div
-                class="mt-0.5 max-w-[220px] text-[9px] leading-snug opacity-85"
+                class="mt-0.5 max-w-[220px] text-[12px] leading-snug opacity-85"
                 data-wall-stamp-blurb
               >
                 {wall.stampBlurb}
@@ -80,7 +80,7 @@ export function BoardDecisionOverlays(props: BoardDecisionOverlaysProps) {
             <Show when={props.tip} keyed>
               {(tip) => (
                 <div
-                  class="mt-1 max-w-[200px] rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[9px] leading-snug"
+                  class="mt-1 max-w-[200px] rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug"
                   data-width-wall-tip
                   data-width-wall-tip-mission={tip.missionId}
                 >
@@ -119,7 +119,7 @@ export function BoardDecisionOverlays(props: BoardDecisionOverlaysProps) {
                 <span class="cs-toast-title">{path.title}</span>
                 <span class="cs-toast-next">{path.description}</span>
                 <div
-                  class="mt-1 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-1 text-[9px] leading-snug"
+                  class="mt-1 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-1 text-[12px] leading-snug"
                   data-path-choice-tip
                 >
                   <div class="font-650 opacity-90" data-path-choice-tip-goal>

@@ -320,13 +320,13 @@ export function HomePage() {
     <Show when={welcomeOpen()}>
       <div class="fixed inset-0 z-[80] grid place-items-center bg-black/70 p-4" data-first-run role="dialog" aria-modal="true" aria-label={t("home.welcomeAria", localeId())}>
         <div class="max-w-md rounded-2xl border border-border/80 bg-card p-5 shadow-2xl">
-          <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-emerald-300/90">{t("home.brand", localeId())}</div>
-          <h2 class="mt-1 text-lg font-650 tracking-tight">{t("welcome.title", localeId())}</h2>
+          <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-emerald-300/90">{t("home.brand", localeId())}</div>
+          <h2 class="mt-1 text-lg font-650 tracking-normal">{t("welcome.title", localeId())}</h2>
           <p class="mt-2 text-[13px] leading-relaxed text-muted-foreground">
             {t("welcome.body", localeId())}
           </p>
           <div
-            class="mt-3 rounded border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] leading-snug"
+            class="mt-3 rounded border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1.5 text-[12px] leading-snug"
             data-welcome-tip
           >
             <div class="font-650 opacity-90" data-welcome-tip-goal>
@@ -394,11 +394,11 @@ export function HomePage() {
         data-home-crash
         role="status"
       >
-        <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-rose-200/90">{t("home.crashTitle", localeId())}</div>
+        <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-rose-200/90">{t("home.crashTitle", localeId())}</div>
         <p class="mt-1 text-[13px] leading-relaxed text-rose-50/90">
           {t("home.crashBody", localeId()).replace("{msg}", (crashNote()?.message ?? "").slice(0, 160))}
         </p>
-        <p class="mt-2 text-[11px] leading-snug text-rose-50/80" data-home-crash-tip>
+        <p class="mt-2 text-[12px] leading-snug text-rose-50/80" data-home-crash-tip>
           {t("home.crashTip", localeId())}
         </p>
         <button
@@ -450,7 +450,7 @@ export function HomePage() {
             <h1 class="cs-home-h1" data-home-hero id="home-page-title">
               {t("home.hero1", localeId())}
               <em>{t("home.hero2", localeId())}</em>
-              <span class="block text-[0.92em] font-650 tracking-tight text-muted-foreground">{t("home.hero3", localeId())}</span>
+              <span class="block text-[0.92em] font-650 tracking-normal text-muted-foreground">{t("home.hero3", localeId())}</span>
             </h1>
             <p class="cs-home-lede" data-home-lede>
               {t("home.lede", localeId())}
@@ -465,7 +465,7 @@ export function HomePage() {
               <li>{t("home.how3", localeId())}</li>
             </ol>
             <div
-              class="mb-4 max-w-xl rounded border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] leading-snug"
+              class="mb-4 max-w-xl rounded border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1.5 text-[12px] leading-snug"
               data-home-loop-tip
             >
               <div class="font-650 opacity-90" data-home-loop-tip-goal>
@@ -582,7 +582,7 @@ export function HomePage() {
               return (
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div class="text-[10px] font-700 uppercase tracking-wide text-primary" data-steam-brand>
+                <div class="text-[12px] font-700 uppercase tracking-wide text-primary" data-steam-brand>
                   {t("home.steamBrand", localeId())}
                 </div>
                 <p class="mt-1 text-[13px] text-foreground/90" data-steam-blurb>
@@ -620,19 +620,19 @@ export function HomePage() {
           </section>
         <section class="mb-6 grid gap-3 sm:grid-cols-3" data-store-features aria-label={t("home.whyCs", localeId())}>
           <div class="rounded-xl border border-border/70 bg-black/20 p-3">
-            <div class="text-[10px] font-700 uppercase tracking-wide text-primary">{t("home.feat1t", localeId())}</div>
+            <div class="text-[12px] font-700 uppercase tracking-wide text-primary">{t("home.feat1t", localeId())}</div>
             <p class="mt-1 text-[12px] text-muted-foreground leading-snug">
               {t("home.feat1b", localeId())}
             </p>
           </div>
           <div class="rounded-xl border border-border/70 bg-black/20 p-3">
-            <div class="text-[10px] font-700 uppercase tracking-wide text-primary">{t("home.feat2t", localeId())}</div>
+            <div class="text-[12px] font-700 uppercase tracking-wide text-primary">{t("home.feat2t", localeId())}</div>
             <p class="mt-1 text-[12px] text-muted-foreground leading-snug">
               {t("home.feat2b", localeId())}
             </p>
           </div>
           <div class="rounded-xl border border-border/70 bg-black/20 p-3">
-            <div class="text-[10px] font-700 uppercase tracking-wide text-primary">{t("home.feat3t", localeId())}</div>
+            <div class="text-[12px] font-700 uppercase tracking-wide text-primary">{t("home.feat3t", localeId())}</div>
             <p class="mt-1 text-[12px] text-muted-foreground leading-snug">
               {t("home.feat3b", localeId())}
             </p>
@@ -640,7 +640,7 @@ export function HomePage() {
         </section>
         
         <section class="mb-6 rounded-2xl border border-border/70 bg-black/20 p-4" data-home-spine-map aria-label={t("home.teachingSpine", localeId())}>
-          <div class="mb-1 text-[10px] font-700 uppercase tracking-wide text-primary">{t("home.teachingSpine", localeId())}</div>
+          <div class="mb-1 text-[12px] font-700 uppercase tracking-wide text-primary">{t("home.teachingSpine", localeId())}</div>
           <p class="mb-3 text-[12px] leading-snug text-muted-foreground">{t("home.climbLabs", localeId())}</p>
           <ol class="grid gap-1.5 sm:grid-cols-2">
             
@@ -648,10 +648,10 @@ export function HomePage() {
               class="mb-4 rounded-xl border border-sky-500/25 bg-sky-500/10 p-3"
               data-home-distinct-mastery
             >
-              <div class="text-[10px] font-700 uppercase tracking-wide text-sky-100/90">
+              <div class="text-[12px] font-700 uppercase tracking-wide text-sky-100/90">
                 {t("mission.distinctMastery", localeId())}
               </div>
-              <p class="mt-0.5 text-[11px] leading-snug text-muted-foreground" data-home-distinct-line>
+              <p class="mt-0.5 text-[12px] leading-snug text-muted-foreground" data-home-distinct-line>
                 {(() => {
                   const prog = distinctMasteryProgress(mergedHomeCompleted());
                   return t("mission.distinctMasteryLine", localeId())
@@ -680,7 +680,7 @@ export function HomePage() {
                   {(lab) => (
                     <button
                       type="button"
-                      class="rounded border border-border/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground hover:border-sky-400/50 hover:text-foreground"
+                      class="rounded border border-border/60 px-1.5 py-0.5 font-mono text-[12px] text-muted-foreground hover:border-sky-400/50 hover:text-foreground"
                       data-home-specialty-lab={lab.id}
                       onClick={() => {
                         const seed = seedForMissionId(lab.id) ?? "blank";
@@ -704,7 +704,7 @@ export function HomePage() {
                   camp.certificationComplete || certificationComplete(merged);
                 return (
                   <li
-                    class="flex items-start gap-2 rounded-lg border border-border/50 bg-background/40 px-2 py-1.5 text-[11px]"
+                    class="flex items-start gap-2 rounded-lg border border-border/50 bg-background/40 px-2 py-1.5 text-[12px]"
                     classList={{
                       "border-primary/45 bg-primary/5": unlocked && currentStage(merged)?.id === st.id,
                       "border-emerald-500/30 bg-emerald-500/5": unlocked && (currentStage(merged)?.index ?? 0) > st.index,
@@ -719,14 +719,14 @@ export function HomePage() {
                       <span class="font-650 text-foreground">
                         {stageCopy(st.id, localeId(), st).title}
                       </span>
-                      <span class="mt-0.5 block text-[10px] text-muted-foreground">
+                      <span class="mt-0.5 block text-[12px] text-muted-foreground">
                         {unlocked
                           ? stageCopy(st.id, localeId(), st).blurb
                           : t("home.unlocksAfterCert", localeId())}
                       </span>
                       <Show when={unlocked && st.labPath?.length}>
                         <span
-                          class="mt-0.5 block text-[10px] font-600 leading-snug text-primary/90"
+                          class="mt-0.5 block text-[12px] font-600 leading-snug text-primary/90"
                           data-home-spine-beat
                           data-home-spine-beat-stage={st.id}
                         >
@@ -775,10 +775,10 @@ export function HomePage() {
                 class="mt-3 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3"
                 data-home-still-required
               >
-                <div class="text-[10px] font-700 uppercase tracking-wide text-amber-100/90">
+                <div class="text-[12px] font-700 uppercase tracking-wide text-amber-100/90">
                   {t("rail.stillRequired", localeId())}
                 </div>
-                <p class="mt-0.5 text-[10px] leading-snug text-muted-foreground">
+                <p class="mt-0.5 text-[12px] leading-snug text-muted-foreground">
                   {t("stage.requiredTip", localeId())}
                 </p>
                 <div class="mt-2 flex flex-wrap gap-1.5">
@@ -786,7 +786,7 @@ export function HomePage() {
                     {(x) => (
                       <button
                         type="button"
-                        class="rounded-md border border-amber-500/40 bg-background/50 px-2 py-1 text-left text-[11px] text-foreground hover:border-amber-400/70"
+                        class="rounded-md border border-amber-500/40 bg-background/50 px-2 py-1 text-left text-[12px] text-foreground hover:border-amber-400/70"
                         data-home-still-required-chip={x.id}
                         data-still-required-chip
                         data-home-still-required-track={missionTrackOf(x) || undefined}
@@ -802,7 +802,7 @@ export function HomePage() {
                         <span class="block font-650">{x.title || x.id}</span>
                         <Show when={x.beat != null}>
                           <span
-                            class="mt-0.5 block text-[9px] font-700 uppercase tracking-wide text-primary/90"
+                            class="mt-0.5 block text-[12px] font-700 uppercase tracking-wide text-primary/90"
                             data-home-still-required-beat-label
                           >
                             {t("rail.requiredBeat", localeId())
@@ -814,7 +814,7 @@ export function HomePage() {
                         <Show when={missionTrackOf(x)}>
                           {(tr) => (
                             <span
-                              class="mt-0.5 block text-[9px] uppercase tracking-wide opacity-80"
+                              class="mt-0.5 block text-[12px] uppercase tracking-wide opacity-80"
                               data-home-still-required-track-label
                             >
                               {tr() === "run"
@@ -837,11 +837,11 @@ export function HomePage() {
 
         <section class="mb-6 rounded-2xl border border-border/70 bg-black/20 p-4" data-weekly-syllabus aria-label={t("home.fourWeek", localeId())}>
           <div class="mb-2 flex items-center justify-between gap-2">
-            <div class="text-[10px] font-700 uppercase tracking-wide text-primary">{t("home.syllabusTitle", localeId())}</div>
-            <div class="text-[10px] font-600 text-muted-foreground" data-playtime>{t("home.studioTime", localeId())} {formatPlaytime(playMs())}</div>
+            <div class="text-[12px] font-700 uppercase tracking-wide text-primary">{t("home.syllabusTitle", localeId())}</div>
+            <div class="text-[12px] font-600 text-muted-foreground" data-playtime>{t("home.studioTime", localeId())} {formatPlaytime(playMs())}</div>
           </div>
           <Show when={certificationComplete(mergedHomeCompleted()) || loadCampaign().certificationComplete}>
-            <div class="mb-2 rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-[11px]" data-home-spine>
+            <div class="mb-2 rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-[12px]" data-home-spine>
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span class="font-700 text-primary">{t("home.spineLabel", localeId())}</span>
@@ -894,7 +894,7 @@ export function HomePage() {
                   })()}
                 >
                   {(b) => (
-                    <span class="max-w-[14rem] text-right text-[9px] font-600 leading-snug text-primary/90" data-home-continue-beat>
+                    <span class="max-w-[14rem] text-right text-[12px] font-600 leading-snug text-primary/90" data-home-continue-beat>
                       {t("home.continueBeat", localeId())
                         .replace("{beat}", String(b().beat))
                         .replace("{beats}", String(b().beats))
@@ -925,11 +925,11 @@ export function HomePage() {
               <ol class="mt-3 grid gap-2 sm:grid-cols-2">
                 {weeklySyllabusPlan(mergedHomeCompleted(), localeId()).map((w) => (
                   <li class="rounded-xl border border-border/60 bg-card/40 px-3 py-2">
-                    <div class="text-[10px] font-700 text-muted-foreground">
+                    <div class="text-[12px] font-700 text-muted-foreground">
                       {weekCopy(w, localeId()).weekLabel} · ~{weekCopy(w, localeId()).hoursLabel}
                     </div>
                     <div class="text-[13px] font-600">{weekCopy(w, localeId()).title}</div>
-                    <p class="mt-0.5 text-[11px] text-muted-foreground leading-snug">{weekCopy(w, localeId()).focus}</p>
+                    <p class="mt-0.5 text-[12px] text-muted-foreground leading-snug">{weekCopy(w, localeId()).focus}</p>
                   </li>
                 ))}
               </ol>
@@ -949,7 +949,7 @@ export function HomePage() {
             }
             fallback={
               <div class="mb-5 rounded-2xl border border-border/60 bg-card/40 px-3 py-2.5" data-scale-ladder-teaser>
-                <div class="text-[10px] font-700 uppercase tracking-wide text-muted-foreground">
+                <div class="text-[12px] font-700 uppercase tracking-wide text-muted-foreground">
                   {t("home.scaleLadder", localeId())}
                 </div>
                 <p class="mt-0.5 text-[12px] text-muted-foreground">
@@ -959,7 +959,7 @@ export function HomePage() {
             }
           >
             <div class="mb-5 overflow-x-auto rounded-2xl border border-border/70 bg-card/40 p-3" data-scale-ladder>
-            <div class="mb-2 text-[10px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+            <div class="mb-2 text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
               {t("home.scaleLadder", localeId())}
             </div>
             <div class="flex min-w-max items-stretch gap-1.5">
@@ -971,11 +971,11 @@ export function HomePage() {
                     data-scale-maturity={scaleMaturityCopy(r.maturity, localeId())}
                     title={scaleRungCopy(r.id, localeId(), r).fantasy}
                   >
-                    <div class="font-mono text-[9px] text-muted-foreground">{scaleProgressLabelCopy(r, localeId())}</div>
-                    <div class="mt-0.5 text-[11px] font-650 leading-tight">{scaleRungCopy(r.id, localeId(), r).title}</div>
-                    <div class="mt-1 text-[9px] leading-snug text-muted-foreground">{scaleRungCopy(r.id, localeId(), r).efficiencyLabel}</div>
+                    <div class="font-mono text-[12px] text-muted-foreground">{scaleProgressLabelCopy(r, localeId())}</div>
+                    <div class="mt-0.5 text-[12px] font-650 leading-tight">{scaleRungCopy(r.id, localeId(), r).title}</div>
+                    <div class="mt-1 text-[12px] leading-snug text-muted-foreground">{scaleRungCopy(r.id, localeId(), r).efficiencyLabel}</div>
                     <div
-                      class="mt-1.5 text-[8px] font-700 uppercase tracking-wide"
+                      class="mt-1.5 text-[12px] font-700 uppercase tracking-wide"
                       classList={{
                         "text-emerald-400/90": r.maturity === "playable",
                         "text-amber-200/90": r.maturity === "partial",
@@ -994,13 +994,13 @@ export function HomePage() {
               data-board-foundry-teaser
               data-board-foundry-locked="1"
             >
-              <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+              <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
                 {t("home.boardFoundryTeaserTitle", localeId())}
               </div>
-              <p class="mt-1 text-[11px] leading-snug text-muted-foreground">
+              <p class="mt-1 text-[12px] leading-snug text-muted-foreground">
                 {t("home.boardFoundryTeaserBlurb", localeId())}
               </p>
-              <p class="mt-1 text-[10px] leading-snug text-amber-100/80" data-board-foundry-lock>
+              <p class="mt-1 text-[12px] leading-snug text-amber-100/80" data-board-foundry-lock>
                 {t("home.boardFoundryTeaserLock", localeId())}
               </p>
             </div>
@@ -1009,13 +1009,13 @@ export function HomePage() {
           <div class="mb-6 rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-amber-200/90">{t("home.certification", localeId())}</div>
-                <div class="mt-1 text-[15px] font-650 tracking-tight">{t("home.foundryBasics", localeId())}</div>
+                <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-amber-200/90">{t("home.certification", localeId())}</div>
+                <div class="mt-1 text-[15px] font-650 tracking-normal">{t("home.foundryBasics", localeId())}</div>
                 <p class="mt-1 max-w-lg text-[12px] leading-relaxed text-muted-foreground">
                   {t("home.certSpineBlurb", localeId())}
                 </p>
                 <Show when={true}>
-                  <p class="mt-2 font-mono text-[11px] text-muted-foreground">
+                  <p class="mt-2 font-mono text-[12px] text-muted-foreground">
                     {(() => {
                       const c = certificationProgress(mergedHomeCompleted());
                       return c.complete
@@ -1024,7 +1024,7 @@ export function HomePage() {
                     })()}
                   </p>
                   <p
-                    class="mt-0.5 font-mono text-[10px] text-muted-foreground"
+                    class="mt-0.5 font-mono text-[12px] text-muted-foreground"
                     data-home-gate1-readiness
                     data-home-gate1-readiness-pct={gate1HomeReadiness()}
                   >
@@ -1051,28 +1051,28 @@ export function HomePage() {
                   }
                 >
                   <div class="flex flex-col gap-2" data-home-assess>
-                    <a class="text-center text-[11px] text-primary hover:underline" href="/quiz?mode=practice" aria-label={t("home.practiceQuiz", localeId())} data-home-practice-quiz>
+                    <a class="text-center text-[12px] text-primary hover:underline" href="/quiz?mode=practice" aria-label={t("home.practiceQuiz", localeId())} data-home-practice-quiz>
                       {t("home.practiceQuiz", localeId())}
                     </a>
-                    <a class="text-center text-[11px] text-emerald-300/90 hover:underline" href="/quiz?mode=exam" aria-label={t("home.timedExam", localeId())} data-home-exam>
+                    <a class="text-center text-[12px] text-emerald-300/90 hover:underline" href="/quiz?mode=exam" aria-label={t("home.timedExam", localeId())} data-home-exam>
                       {examPassed() ? t("home.gate1ExamPassed", localeId()) : t("home.gate1Exam", localeId())}
                     </a>
                     <Show when={examPassed()}>
-                      <span class="text-center text-[10px] font-600 uppercase tracking-wide text-emerald-300/90" data-exam-badge>
+                      <span class="text-center text-[12px] font-600 uppercase tracking-wide text-emerald-300/90" data-exam-badge>
                         {t("home.examCleared", localeId())}
                       </span>
                     </Show>
-                    <p class="text-center text-[10px] leading-snug text-muted-foreground" data-home-exam-tip>
+                    <p class="text-center text-[12px] leading-snug text-muted-foreground" data-home-exam-tip>
                       {t("home.examTip", localeId())}
                     </p>
                     <p
-                      class="mt-1.5 text-center text-[10px] leading-snug text-violet-100/90"
+                      class="mt-1.5 text-center text-[12px] leading-snug text-violet-100/90"
                       data-home-gate2-after-cert
                     >
                       {t("home.gate2AfterCert", localeId())}
                     </p>
                     <a
-                      class="text-center text-[11px] text-violet-200/90 hover:underline"
+                      class="text-center text-[12px] text-violet-200/90 hover:underline"
                       href="/quiz?mode=path"
                       aria-label={t("rail.openPathQuiz", localeId())}
                       data-home-gate2-path-quiz
@@ -1102,17 +1102,17 @@ export function HomePage() {
                   </div>
                 </Show>
                 <a
-                  class="text-center text-[11px] text-amber-200/90 hover:underline"
+                  class="text-center text-[12px] text-amber-200/90 hover:underline"
                   href="/quiz?mode=delayed"
                   aria-label={t("home.delayedQuiz", localeId())}
                   data-home-delayed
                 >
                   {t("home.delayedRetrieval", localeId())}
-                  <span class="mt-0.5 block text-[10px] text-muted-foreground" data-home-delayed-status>
+                  <span class="mt-0.5 block text-[12px] text-muted-foreground" data-home-delayed-status>
                     {formatDelayedCountdown(Date.now(), localeId())}
                     {delayedStatusSuffix(Date.now(), localeId())}
                   </span>
-                  <span class="mt-0.5 block text-[10px] leading-snug text-muted-foreground" data-home-delayed-tip>
+                  <span class="mt-0.5 block text-[12px] leading-snug text-muted-foreground" data-home-delayed-tip>
                     {t("home.delayedTip", localeId())}
                   </span>
                   <button
@@ -1138,7 +1138,7 @@ export function HomePage() {
                 </a>
                 <Show when={pathDelayedReady()}>
                   <a
-                    class="text-center text-[11px] text-violet-200/90 hover:underline"
+                    class="text-center text-[12px] text-violet-200/90 hover:underline"
                     href="/quiz?mode=path"
                     aria-label={t("home.pathDelayed", localeId())}
                     data-home-path-delayed
@@ -1151,13 +1151,13 @@ export function HomePage() {
                     }}
                   >
                     {t("home.pathDelayed", localeId())}
-                    <span class="mt-0.5 block text-[10px] text-muted-foreground">
+                    <span class="mt-0.5 block text-[12px] text-muted-foreground">
                       {t("home.pathDelayedBlurb", localeId())}
                     </span>
-                    <span class="mt-0.5 block text-[10px] leading-snug text-muted-foreground" data-home-path-delayed-tip>
+                    <span class="mt-0.5 block text-[12px] leading-snug text-muted-foreground" data-home-path-delayed-tip>
                       {t("home.pathDelayedTip", localeId())}
                     </span>
-                    <span class="mt-0.5 block text-[10px] leading-snug text-violet-100/85" data-home-gate2-path-tip>
+                    <span class="mt-0.5 block text-[12px] leading-snug text-violet-100/85" data-home-gate2-path-tip>
                       {t("mission.gate2PathTip", localeId())}
                     </span>
                     <button
@@ -1189,7 +1189,7 @@ export function HomePage() {
                     certificationProgress(mergedHomeCompleted()).done >= 5
                   }
                 >
-                  <a class="text-center text-[11px] text-muted-foreground hover:underline" href="/quiz?mode=heldout" data-home-heldout>
+                  <a class="text-center text-[12px] text-muted-foreground hover:underline" href="/quiz?mode=heldout" data-home-heldout>
                     {t("home.heldOutForm", localeId())}
                   </a>
                 </Show>
@@ -1204,7 +1204,7 @@ export function HomePage() {
             }
             fallback={
               <div class="rounded-2xl border border-border/60 bg-card/40 px-4 py-3" data-paths-locked>
-                <div class="text-[10px] font-700 uppercase tracking-wide text-muted-foreground">
+                <div class="text-[12px] font-700 uppercase tracking-wide text-muted-foreground">
                   {t("home.architecturePaths", localeId())}
                 </div>
                 <p class="mt-1 text-[13px] leading-snug text-foreground/90">
@@ -1246,7 +1246,7 @@ export function HomePage() {
               );
               return (
                 <p
-                  class="mb-2 flex flex-wrap items-center gap-1 font-mono text-[10px] text-muted-foreground"
+                  class="mb-2 flex flex-wrap items-center gap-1 font-mono text-[12px] text-muted-foreground"
                   data-home-path-status
                   data-home-path-id={camp.pathId || ""}
                   data-home-path-difficulty={camp.difficulty || "standard"}
@@ -1255,7 +1255,7 @@ export function HomePage() {
                   <span aria-hidden="true">·</span>
                   <button
                     type="button"
-                    class="rounded border border-border/60 px-1 py-0.5 text-[10px] hover:border-teal-500/50 hover:text-foreground"
+                    class="rounded border border-border/60 px-1 py-0.5 text-[12px] hover:border-teal-500/50 hover:text-foreground"
                     data-home-difficulty-cycle
                     title={t("status.cycleDifficultyTip", localeId())}
                     aria-label={t("status.cycleDifficultyTip", localeId())}
@@ -1303,7 +1303,7 @@ export function HomePage() {
                   <button
                     type="button"
                     data-path-difficulty-pick={diff.id}
-                    class="rounded-md border px-2.5 py-1.5 text-left text-[11px] transition-colors"
+                    class="rounded-md border px-2.5 py-1.5 text-left text-[12px] transition-colors"
                     classList={{
                       "border-teal-500/70 bg-teal-500/15 text-foreground": on(),
                       "border-border bg-background/40 text-muted-foreground hover:border-teal-500/40": !on(),
@@ -1416,16 +1416,16 @@ export function HomePage() {
         </Show>
 
         <section class="cs-home-softlock mt-10 border-t border-border/50 pt-6" aria-label={t("home.recovery", localeId())} data-reset-progress>
-          <h2 class="text-sm font-650 tracking-tight text-muted-foreground">{t("home.backupTitle", localeId())}</h2>
+          <h2 class="text-sm font-650 tracking-normal text-muted-foreground">{t("home.backupTitle", localeId())}</h2>
           <p class="mt-1 max-w-xl text-[12px] text-muted-foreground">
             {t("home.backupBlurb", localeId())}</p>
-          <p class="mt-2 max-w-xl text-[11px] leading-snug text-muted-foreground" data-home-softlock-stranger-tip data-softlock-stranger-tip>
+          <p class="mt-2 max-w-xl text-[12px] leading-snug text-muted-foreground" data-home-softlock-stranger-tip data-softlock-stranger-tip>
             {SOFTLOCK_STRANGER_TIP}
           </p>
-          <p class="mt-1 max-w-xl text-[11px] leading-snug text-muted-foreground/90" data-home-softlock-stranger-law data-softlock-stranger-law>
+          <p class="mt-1 max-w-xl text-[12px] leading-snug text-muted-foreground/90" data-home-softlock-stranger-law data-softlock-stranger-law>
             {SOFTLOCK_STRANGER_LAW}
           </p>
-          <p class="mt-2 max-w-xl text-[11px] leading-snug text-muted-foreground" data-cloud-disclaimer data-home-cloud-disclaimer>
+          <p class="mt-2 max-w-xl text-[12px] leading-snug text-muted-foreground" data-cloud-disclaimer data-home-cloud-disclaimer>
             {t("settings.cloud", localeId())}
           </p>
           <div class="mt-3 flex flex-wrap gap-2" data-home-backup>
@@ -1504,9 +1504,9 @@ export function HomePage() {
           }}
         >
           <summary class="cursor-pointer list-none">
-            <h2 class="text-sm font-650 tracking-tight">{t("home.support", localeId())}</h2>
-            <p class="mt-1 text-[11px] leading-snug text-muted-foreground">{t("home.supportBlurb", localeId())}</p>
-            <p class="mt-1 text-[10px] font-600 text-sky-200/90" data-home-support-open-hint>
+            <h2 class="text-sm font-650 tracking-normal">{t("home.support", localeId())}</h2>
+            <p class="mt-1 text-[12px] leading-snug text-muted-foreground">{t("home.supportBlurb", localeId())}</p>
+            <p class="mt-1 text-[12px] font-600 text-sky-200/90" data-home-support-open-hint>
               {t("home.supportOpen", localeId())}
             </p>
           </summary>
@@ -1514,21 +1514,21 @@ export function HomePage() {
             <For each={supportFaqItems(localeId())}>
               {(item) => (
                 <li class="rounded-lg border border-border/50 bg-background/30 px-2.5 py-2" data-home-support-faq={item.id}>
-                  <div class="text-[11px] font-650 leading-snug" data-home-support-q>
+                  <div class="text-[12px] font-650 leading-snug" data-home-support-q>
                     {item.q}
                   </div>
-                  <div class="mt-0.5 text-[10px] leading-snug text-muted-foreground" data-home-support-a>
+                  <div class="mt-0.5 text-[12px] leading-snug text-muted-foreground" data-home-support-a>
                     {item.a}
                   </div>
                   <Show when={item.id === "mit"}>
                     <details class="mt-2 rounded-md border border-sky-500/25 bg-sky-950/20 px-2 py-1.5" data-home-support-gate2-catalog>
-                      <summary class="cursor-pointer list-none text-[10px] font-650 text-sky-200/95" data-home-support-gate2-open>
+                      <summary class="cursor-pointer list-none text-[12px] font-650 text-sky-200/95" data-home-support-gate2-open>
                         {t("support.gate2CatalogOpen", localeId())}
                       </summary>
-                      <p class="mt-1 text-[10px] leading-snug text-muted-foreground" data-home-support-gate2-blurb>
+                      <p class="mt-1 text-[12px] leading-snug text-muted-foreground" data-home-support-gate2-blurb>
                         {t("support.gate2CatalogBlurb", localeId())}
                       </p>
-                      <p class="mt-1.5 text-[10px] leading-snug text-sky-100/85 whitespace-pre-wrap" data-home-support-gate2-body>
+                      <p class="mt-1.5 text-[12px] leading-snug text-sky-100/85 whitespace-pre-wrap" data-home-support-gate2-body>
                         {gate2TransferCatalog(localeId())}
                       </p>
                     </details>
@@ -1595,8 +1595,8 @@ export function HomePage() {
           >
             {t("home.resetProgressAndPrefs", localeId())}
           </button>
-          <p class="mt-1 max-w-xl text-[11px] text-muted-foreground">{t("home.resetBlurb", localeId())}</p>
-          <p class="mt-1 max-w-xl text-[11px] text-muted-foreground">{t("home.resetPrefsBlurb", localeId())}</p>
+          <p class="mt-1 max-w-xl text-[12px] text-muted-foreground">{t("home.resetBlurb", localeId())}</p>
+          <p class="mt-1 max-w-xl text-[12px] text-muted-foreground">{t("home.resetPrefsBlurb", localeId())}</p>
         </section>
       </main>
     </div>
