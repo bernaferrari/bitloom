@@ -40,7 +40,7 @@ outcomes per affected cell and bit; it is never a silent no-op.
 | `packed-operators-v1` | 18 | Exact differential | Exact differential | Not routed |
 | `packed-state-v1` | 17 action checkpoints | Exact differential | Exact differential | Not routed |
 | `packed-netlist-v1` schema/elaboration | 1 hierarchy + 3 rejection vectors | Exact differential | Exact differential | Not routed |
-| Packed netlist execution | 0 | Not implemented | Not implemented | Not routed |
+| Packed netlist execution | 0 | Untimed kernel; not accepted | Not implemented | Not routed |
 | Packed timing | 0 | Not implemented | Not implemented | Not routed |
 
 `test-vectors/simulation-contract-v2-operators.json` covers bitwise gates, mux, decoder,
