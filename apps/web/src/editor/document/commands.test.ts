@@ -13,9 +13,11 @@ import {
   deleteComponent,
   deleteWire,
   listComponents,
+  listWires,
   moveComponent,
   placeComponent,
   setComponentFields,
+  setWireFields,
 } from "@signal-foundry/collab";
 
 function ports(): EditorCommandPorts {
@@ -25,6 +27,7 @@ function ports(): EditorCommandPorts {
     deleteComponent: vi.fn(),
     updateComponent: vi.fn(),
     addWire: vi.fn(() => "wire-1" as WireId),
+    updateWire: vi.fn(),
     deleteWire: vi.fn(),
     transact: vi.fn((_origin, run) => run()),
   };
@@ -81,10 +84,15 @@ describe("editor command dispatcher", () => {
       dispatchEditorCommand({ type: "wire.add", points, options: { bitWidth: 8 } }, target),
     ).toBe("wire-1");
     dispatchEditorCommand(
+      { type: "wire.update", id: "wire-1" as WireId, fields: { label: "data", bitWidth: 8 } },
+      target,
+    );
+    dispatchEditorCommand(
       { type: "wire.delete", id: "wire-1" as WireId, origin: "keyboard" },
       target,
     );
     expect(target.addWire).toHaveBeenCalledWith(points, { bitWidth: 8 });
+    expect(target.updateWire).toHaveBeenCalledWith("wire-1", { label: "data", bitWidth: 8 }, undefined);
     expect(target.deleteWire).toHaveBeenCalledWith("wire-1", "keyboard");
   });
 
@@ -117,6 +125,7 @@ describe("editor command dispatcher", () => {
       deleteComponent: (id, origin) => deleteComponent(binding, id, origin),
       updateComponent: (id, fields, origin) => setComponentFields(binding, id, fields, origin),
       addWire: (points, options) => addWire(binding, points, options),
+      updateWire: (id, fields, origin) => setWireFields(binding, id, { ...fields, ...(fields.points ? { points: fields.points.flatMap((point) => [point.x, point.y]) } : {}) }, origin),
       deleteWire: (id, origin) => deleteWire(binding, id, origin),
       transact: (origin, run) => binding.doc.transact(run, origin),
     };
@@ -149,6 +158,29 @@ describe("editor command dispatcher", () => {
     undo.destroy();
   });
 
+  it("undoes and redoes one segment reroute as one document change", () => {
+    const binding = createCircuitDoc("wire-reroute-test" as CircuitId, "Wire reroute");
+    const wireId = addWire(binding, [{ x: 0, y: 0 }, { x: 80, y: 0 }]);
+    const undo = createUndoStack(binding);
+    const target: EditorCommandPorts = {
+      ...ports(),
+      updateWire: (id, fields, origin) => setWireFields(binding, id, {
+        ...fields,
+        ...(fields.points ? { points: fields.points.flatMap((point) => [point.x, point.y]) } : {}),
+      }, origin),
+    };
+    const points = [{ x: 0, y: 0 }, { x: 0, y: 40 }, { x: 80, y: 40 }, { x: 80, y: 0 }];
+    dispatchUndoableEditorCommand({ type: "wire.update", id: wireId, fields: { points } }, target, {
+      stopCapturing: () => undo.undoManager.stopCapturing(),
+    });
+    expect(listWires(binding)[0]?.points).toEqual([0, 0, 0, 40, 80, 40, 80, 0]);
+    undo.undo();
+    expect(listWires(binding)[0]?.points).toEqual([0, 0, 80, 0]);
+    undo.redo();
+    expect(listWires(binding)[0]?.points).toEqual([0, 0, 0, 40, 80, 40, 80, 0]);
+    undo.destroy();
+  });
+
   it("keeps immediate placement and paste as separate undo items", () => {
     const binding = createCircuitDoc("capture-boundary-test" as CircuitId, "Capture boundary");
     const undo = createUndoStack(binding);
@@ -159,6 +191,7 @@ describe("editor command dispatcher", () => {
       deleteComponent: (id, origin) => deleteComponent(binding, id, origin),
       updateComponent: (id, fields, origin) => setComponentFields(binding, id, fields, origin),
       addWire: (points, options) => addWire(binding, points, options),
+      updateWire: (id, fields, origin) => setWireFields(binding, id, { ...fields, ...(fields.points ? { points: fields.points.flatMap((point) => [point.x, point.y]) } : {}) }, origin),
       deleteWire: (id, origin) => deleteWire(binding, id, origin),
       transact: (origin, run) => binding.doc.transact(run, origin),
     };

@@ -39,6 +39,7 @@ describe("LayersPanel", () => {
         values={{ n1: "1" }}
         hierarchy={["Main"]}
         selectedIds={[]}
+        selectedWireIds={[]}
         ghostOtherLayers={false}
         ownership={loadOwnership()}
         ownershipFrontier={{ owned: 0, borrowed: POCKET_MODULES.length, total: POCKET_MODULES.length }}
@@ -49,6 +50,7 @@ describe("LayersPanel", () => {
         onToggleLayerVisibility={onToggleLayerVisibility}
         onSelectLayer={onSelectLayer}
         onSelectComponent={onSelectComponent}
+        onSelectWire={vi.fn()}
         onPlacePocketModule={onPlacePocketModule}
         onPlaceCpuFactory={onPlaceCpuFactory}
       />

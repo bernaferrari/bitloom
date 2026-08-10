@@ -8,6 +8,7 @@ export type KeyboardState = Readonly<{
   commentMode: boolean;
   hasDraftOrSelection: boolean;
   selectionCount: number;
+  tool: "select" | "place" | "wire" | "pan" | "comment";
 }>;
 
 export type KeyboardStroke = Readonly<{
@@ -34,6 +35,7 @@ export type KeyboardIntent =
   | { type: "selection.lock-toggle" }
   | { type: "selection.group"; ungroup: boolean }
   | { type: "wire.rename" }
+  | { type: "wire.keyboard" }
   | { type: "place.last" }
   | { type: "palette.search" }
   | { type: "simulation.freeze" }
@@ -105,6 +107,7 @@ export function resolveKeyboardIntent(stroke: KeyboardStroke, state: KeyboardSta
   if (!command && !stroke.altKey && lower === "l") return { type: "selection.lock-toggle" };
   if (command && lower === "g") return { type: "selection.group", ungroup: stroke.shiftKey };
   if (!command && !stroke.altKey && lower === "n") return { type: "wire.rename" };
+  if (!command && !stroke.altKey && key === "Enter" && state.tool === "wire") return { type: "wire.keyboard" };
   if (!command && !stroke.altKey && lower === "q") return { type: "place.last" };
   if (!command && !stroke.altKey && (key === "/" || lower === "p")) return { type: "palette.search" };
   if (key === "F8") return { type: "simulation.freeze" };

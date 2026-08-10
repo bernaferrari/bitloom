@@ -35,6 +35,11 @@ export function toProjectCircuit(snapshot: LiveCircuitSnapshot): CircuitDocument
         if (index % 2 === 0) points.push({ x: coordinate, y: wire.points[index + 1] ?? 0 });
         return points;
       }, []),
+      properties: {
+        ...(wire.label ? { label: wire.label } : {}),
+        ...(wire.bitWidth ? { bitWidth: wire.bitWidth } : {}),
+        ...(wire.layerId ? { layerId: wire.layerId } : {}),
+      },
     })),
   };
 }
@@ -61,6 +66,9 @@ export function fromProjectCircuit(circuit: CircuitDocument): LiveCircuitSnapsho
     wires: circuit.wires.map((wire) => ({
       id: wire.id as WireId,
       points: wire.points.flatMap((point) => [point.x, point.y]),
+      ...(typeof wire.properties?.label === "string" ? { label: wire.properties.label } : {}),
+      ...(typeof wire.properties?.bitWidth === "number" ? { bitWidth: wire.properties.bitWidth } : {}),
+      ...(typeof wire.properties?.layerId === "string" ? { layerId: wire.properties.layerId } : {}),
     })),
   };
 }

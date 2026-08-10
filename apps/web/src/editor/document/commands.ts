@@ -21,6 +21,12 @@ export type AddWireOptions = Readonly<{
   label?: string;
   layerId?: string;
 }>;
+export type WireFields = Readonly<{
+  points?: readonly EditorPoint[];
+  bitWidth?: number | null;
+  label?: string;
+  layerId?: string;
+}>;
 export type ComponentFields = Readonly<{
   typeId?: string;
   x?: number;
@@ -65,12 +71,14 @@ export type AddWireCommand = Readonly<{
   options?: AddWireOptions;
 }>;
 export type DeleteWireCommand = Readonly<{ type: "wire.delete"; id: WireId; origin?: string }>;
+export type UpdateWireCommand = Readonly<{ type: "wire.update"; id: WireId; fields: WireFields; origin?: string }>;
 export type AtomicEditorCommand =
   | PlaceComponentCommand
   | MoveComponentCommand
   | DeleteComponentCommand
   | UpdateComponentCommand
   | AddWireCommand
+  | UpdateWireCommand
   | DeleteWireCommand;
 export type BatchEditorCommand = Readonly<{
   type: "batch";
@@ -89,6 +97,7 @@ export type EditorCommandPorts = Readonly<{
   deleteComponent: (id: ComponentId, origin?: string) => void;
   updateComponent: (id: ComponentId, fields: ComponentFields, origin?: string) => void;
   addWire: (points: readonly EditorPoint[], options?: AddWireOptions) => WireId;
+  updateWire: (id: WireId, fields: WireFields, origin?: string) => void;
   deleteWire: (id: WireId, origin?: string) => void;
   transact: (origin: string, run: () => void) => void;
 }>;
@@ -125,6 +134,9 @@ export function dispatchEditorCommand(
       return;
     case "wire.add":
       return ports.addWire(command.points, command.options);
+    case "wire.update":
+      ports.updateWire(command.id, command.fields, command.origin);
+      return;
     case "wire.delete":
       ports.deleteWire(command.id, command.origin);
       return;
@@ -184,6 +196,8 @@ function dispatchAtomicEditorCommand(
       return ports.updateComponent(command.id, command.fields, command.origin);
     case "wire.add":
       return ports.addWire(command.points, command.options);
+    case "wire.update":
+      return ports.updateWire(command.id, command.fields, command.origin);
     case "wire.delete":
       return ports.deleteWire(command.id, command.origin);
   }

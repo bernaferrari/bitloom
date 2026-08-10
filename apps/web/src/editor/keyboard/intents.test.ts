@@ -9,6 +9,7 @@ const state: KeyboardState = {
   commentMode: false,
   hasDraftOrSelection: false,
   selectionCount: 0,
+  tool: "select",
 };
 
 function stroke(key: string, overrides: Partial<KeyboardStroke> = {}): KeyboardStroke {
@@ -77,5 +78,6 @@ describe("resolveKeyboardIntent", () => {
     expect(resolveKeyboardIntent(stroke("ArrowUp", { shiftKey: true }), state)).toEqual({ type: "selection.nudge", direction: "up", multiplier: 10 });
     expect(resolveKeyboardIntent(stroke("?"), state)).toEqual({ type: "keyboard.help" });
     expect(resolveKeyboardIntent(stroke("p"), state)).toEqual({ type: "palette.search" });
+    expect(resolveKeyboardIntent(stroke("Enter"), { ...state, tool: "wire" })).toEqual({ type: "wire.keyboard" });
   });
 });

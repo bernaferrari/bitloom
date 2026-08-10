@@ -32,7 +32,7 @@ export type ComponentGeometry = {
   height: number;
   baseWidth?: number;
   baseHeight?: number;
-  pins: { id: string; name: string; direction: "in" | "out" | "inout"; offset: Point }[];
+  pins: { id: string; name: string; direction: "in" | "out" | "inout"; offset: Point; bitWidth?: number }[];
 };
 
 export function componentSize(component: GeometryComponent): { w: number; h: number } {
@@ -80,6 +80,7 @@ export function componentGeometry(
             name: pin.name,
             direction: pin.direction,
             offset: pin.offset,
+            ...("bitWidth" in pin && typeof pin.bitWidth === "number" ? { bitWidth: pin.bitWidth } : {}),
           })),
         };
       }
@@ -92,6 +93,7 @@ export function componentGeometry(
     name: pin.name,
     direction: pin.direction,
     offset: pin.offset,
+    ...(pin.bitWidth ? { bitWidth: pin.bitWidth } : {}),
   }));
   const baseWidth = variant?.width ?? definition?.width ?? 40;
   const baseHeight = variant?.height ?? definition?.height ?? 28;
@@ -126,6 +128,7 @@ export function componentWorldPins(
       id: pin.id,
       name: pin.name,
       dir: pin.direction,
+      width: pin.bitWidth ?? 1,
       x: component.x + offset.x,
       y: component.y + offset.y,
     };

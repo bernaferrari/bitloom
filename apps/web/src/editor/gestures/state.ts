@@ -3,6 +3,7 @@ import type { CameraState } from "../workspace/camera";
 
 export type PointerGesture =
   | Readonly<{ kind: "move"; ids: readonly string[]; origin: EditorPoint; starts: Readonly<Record<string, EditorPoint>> }>
+  | Readonly<{ kind: "wire-segment"; wireId: string; segmentIndex: number; points: readonly EditorPoint[] }>
   | Readonly<{ kind: "marquee"; start: EditorPoint; current: EditorPoint; additive: boolean }>
   | Readonly<{ kind: "pan"; screenStart: EditorPoint; cameraStart: CameraState }>;
 
@@ -16,6 +17,10 @@ export function beginMoveGesture(
 
 export function beginMarqueeGesture(start: EditorPoint, additive: boolean): PointerGesture {
   return { kind: "marquee", start, current: start, additive };
+}
+
+export function beginWireSegmentGesture(wireId: string, segmentIndex: number, points: readonly EditorPoint[]): PointerGesture {
+  return { kind: "wire-segment", wireId, segmentIndex, points: points.map((point) => ({ ...point })) };
 }
 
 export function updateMarqueeGesture(gesture: PointerGesture, current: EditorPoint): PointerGesture {

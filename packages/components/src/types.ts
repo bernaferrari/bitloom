@@ -6,6 +6,8 @@ export type PinDef = Readonly<{
   id: string;
   name: string;
   direction: PinDirection;
+  /** Number of scalar signals carried by this port. Defaults to one. */
+  bitWidth?: number;
   /** Offset from component origin in world units. */
   offset: Point;
 }>;

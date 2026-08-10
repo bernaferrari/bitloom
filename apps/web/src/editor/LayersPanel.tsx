@@ -20,6 +20,7 @@ type LayersPanelProps = {
   values: Readonly<Record<string, string>>;
   hierarchy: readonly string[];
   selectedIds: readonly string[];
+  selectedWireIds: readonly string[];
   ghostOtherLayers: boolean;
   ownership: OwnershipState;
   ownershipFrontier: { owned: number; borrowed: number; total: number };
@@ -30,6 +31,7 @@ type LayersPanelProps = {
   onToggleLayerVisibility: (layerId: string) => void;
   onSelectLayer: (layerId: string) => void;
   onSelectComponent: (componentId: ComponentId) => void;
+  onSelectWire: (wireId: string) => void;
   onPlacePocketModule: (moduleId: string) => void;
   onPlaceCpuFactory: () => void;
 };
@@ -80,13 +82,16 @@ export function LayersPanel(props: LayersPanelProps) {
         </For>
       </ul>
       <ObjectTreePanel
+        locale={props.locale}
         hierarchy={props.hierarchy}
         components={props.components}
         wires={props.wires}
         nodeByCompPin={props.nodeByCompPin}
         values={props.values}
         selectedIds={props.selectedIds}
+        selectedWireIds={props.selectedWireIds}
         onSelectComponent={props.onSelectComponent}
+        onSelectWire={props.onSelectWire}
       />
       <details class="mt-3 border-t border-border/60 px-1 pt-2">
         <summary class="min-h-9 cursor-pointer py-2 text-[12px] font-600 text-muted-foreground">{props.locale === "pt-BR" ? "Módulos e conquistas" : "Modules and achievements"}</summary>

@@ -597,7 +597,7 @@ export function setActiveLayerId(binding: CircuitBinding, id: string, origin = "
 export function setWireFields(
   binding: CircuitBinding,
   id: string,
-  fields: Partial<YWire>,
+  fields: Partial<Omit<YWire, "bitWidth">> & { bitWidth?: number | null },
   origin = "local",
 ): void {
   readBindingMaps(binding);

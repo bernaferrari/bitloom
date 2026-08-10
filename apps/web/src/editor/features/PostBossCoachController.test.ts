@@ -11,6 +11,7 @@ import {
   moveComponent,
   placeComponent,
   setComponentFields,
+  setWireFields,
 } from "@signal-foundry/collab";
 import { missionById, type Mission } from "../../lib/missions";
 import { dispatchEditorCommand, type EditorCommandPorts } from "../document/commands";
@@ -29,6 +30,7 @@ function harness(mission: Mission) {
     deleteComponent: (id, origin) => deleteComponent(binding, id, origin),
     updateComponent: (id, fields, origin) => setComponentFields(binding, id, fields, origin),
     addWire: (points, options) => addWire(binding, points, options),
+    updateWire: (id, fields, origin) => setWireFields(binding, id, { ...fields, ...(fields.points ? { points: fields.points.flatMap((point) => [point.x, point.y]) } : {}) }, origin),
     deleteWire: (id, origin) => deleteWire(binding, id, origin),
     transact,
   };

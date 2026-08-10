@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   beginMarqueeGesture,
   beginMoveGesture,
+  beginWireSegmentGesture,
   beginPanGesture,
   cameraForPanGesture,
   updateMarqueeGesture,
@@ -35,5 +36,12 @@ describe("pointer gesture state", () => {
       origin: { x: 3, y: 4 },
       starts: { a: { x: 1, y: 2 } },
     });
+  });
+
+  it("snapshots a wire segment reroute gesture", () => {
+    const points = [{ x: 0, y: 0 }, { x: 40, y: 0 }];
+    const gesture = beginWireSegmentGesture("wire", 0, points);
+    points[0]!.x = 99;
+    expect(gesture).toEqual({ kind: "wire-segment", wireId: "wire", segmentIndex: 0, points: [{ x: 0, y: 0 }, { x: 40, y: 0 }] });
   });
 });

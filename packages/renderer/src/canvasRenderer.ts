@@ -25,6 +25,8 @@ type ThemeColors = {
   pin0: string;
   pinX: string;
   preview: string;
+  previewValid: string;
+  previewInvalid: string;
   group: string;
   marquee: string;
   guide: string;
@@ -56,6 +58,8 @@ const DARK: ThemeColors = {
   pin0: "#64708a",
   pinX: "#f5c542",
   preview: "rgba(108, 140, 255, 0.45)",
+  previewValid: "oklch(0.75 0.14 165)",
+  previewInvalid: "oklch(0.70 0.18 25)",
   group: "rgba(108, 140, 255, 0.18)",
   marquee: "rgba(108, 140, 255, 0.15)",
   guide: "rgba(167, 139, 250, 0.75)",
@@ -87,6 +91,8 @@ const LIGHT: ThemeColors = {
   pin0: "#868e96",
   pinX: "#e67700",
   preview: "rgba(76, 110, 245, 0.4)",
+  previewValid: "oklch(0.50 0.13 165)",
+  previewInvalid: "oklch(0.52 0.19 25)",
   group: "rgba(76, 110, 245, 0.12)",
   marquee: "rgba(76, 110, 245, 0.12)",
   guide: "rgba(121, 80, 242, 0.7)",
@@ -255,7 +261,15 @@ export class CanvasRenderer {
     }
 
     if (scene.preview?.kind === "wire") {
-      this.drawWire(scene.preview.points, colors.preview, 2, false);
+      ctx.save();
+      if (scene.preview.valid === false) ctx.setLineDash([5 / camera.zoom, 4 / camera.zoom]);
+      this.drawWire(
+        scene.preview.points,
+        scene.preview.valid === true ? colors.previewValid : scene.preview.valid === false ? colors.previewInvalid : colors.preview,
+        2 / camera.zoom,
+        false,
+      );
+      ctx.restore();
     }
 
     for (const c of scene.components) {
@@ -295,6 +309,18 @@ export class CanvasRenderer {
       ctx.restore();
     }
 
+    for (const handle of scene.wireHandles ?? []) {
+      ctx.save();
+      ctx.fillStyle = colors.bg;
+      ctx.strokeStyle = colors.componentSel;
+      ctx.lineWidth = 1.5 / camera.zoom;
+      ctx.beginPath();
+      ctx.arc(handle.x, handle.y, 5 / camera.zoom, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
     if (scene.marquee) {
       const m = scene.marquee;
       ctx.save();
@@ -329,9 +355,9 @@ export class CanvasRenderer {
     if (scene.magnet) {
       ctx.save();
       ctx.strokeStyle = colors.pin1;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.5 / camera.zoom;
       ctx.beginPath();
-      ctx.arc(scene.magnet.x, scene.magnet.y, 7, 0, Math.PI * 2);
+      ctx.arc(scene.magnet.x, scene.magnet.y, 7 / camera.zoom, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
@@ -531,14 +557,15 @@ export class CanvasRenderer {
 
   private drawPin(p: RenderPin, highlight: boolean, showName: boolean, showValues = false): void {
     const { ctx, colors } = this;
-    const r = p.magnet ? 4.5 : highlight ? 3.6 : 3.1;
+    const zoom = this.graph.camera.zoom;
+    const r = (p.magnet ? 4.5 : highlight ? 3.6 : 3.1) / zoom;
     ctx.beginPath();
     ctx.fillStyle = pinColor(colors, p.value);
     ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
     ctx.fill();
     if (p.magnet || highlight) {
       ctx.strokeStyle = colors.componentHover;
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1 / zoom;
       ctx.stroke();
     }
     if (showValues && p.value != null && p.value !== "") {

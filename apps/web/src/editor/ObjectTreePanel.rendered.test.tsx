@@ -1,4 +1,4 @@
-import { createCircuitDoc, listComponents, placeComponent } from "@signal-foundry/collab";
+import { addWire, createCircuitDoc, listComponents, listWires, placeComponent } from "@signal-foundry/collab";
 import { createCircuitId } from "@signal-foundry/core";
 import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -20,13 +20,16 @@ describe("ObjectTreePanel", () => {
     const [selectedIds, setSelectedIds] = createSignal<string[]>([]);
     rendered = renderSolid(() => (
       <ObjectTreePanel
+        locale="en"
         hierarchy={["Main", "Child"]}
         components={listComponents(binding)}
         wires={[]}
         nodeByCompPin={{ [`${first}.a`]: "n1" }}
         values={{ n1: "1" }}
         selectedIds={selectedIds()}
+        selectedWireIds={[]}
         onSelectComponent={(id) => { setSelectedIds([id]); onSelect(id); }}
+        onSelectWire={vi.fn()}
       />
     ));
 
@@ -35,9 +38,56 @@ describe("ObjectTreePanel", () => {
     expect(rendered.container.querySelector(`[data-object-pin="${first}.a"]`)).not.toBeNull();
     firstRow.focus();
     firstRow.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    expect(document.activeElement?.getAttribute("data-object-pin")).toBe(`${first}.a`);
+    expect(rendered.container.querySelectorAll('[data-object-row][tabindex="0"]')).toHaveLength(1);
+    for (let index = 0; index < 3; index += 1)
+      document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
     expect(document.activeElement?.getAttribute("data-object-component")).toBe(second);
     document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     expect(onSelect).toHaveBeenCalledWith(second);
     expect(rendered.container.querySelector(`[data-object-component="${second}"]`)?.getAttribute("aria-selected")).toBe("true");
+    expect(rendered.container.querySelector("[data-object-tree-announcement]")?.textContent).toContain("Selected Gate B, NOT");
+  });
+
+  it("roves through document nets and announces keyboard selection", () => {
+    const binding = createCircuitDoc(createCircuitId());
+    placeComponent(binding, "C-INPUT", { x: 10, y: 20 });
+    const wireId = addWire(binding, [{ x: 38, y: 34 }, { x: 100, y: 34 }], { label: "data" });
+    const onSelectWire = vi.fn();
+    const [selectedWireIds, setSelectedWireIds] = createSignal<string[]>([]);
+    rendered = renderSolid(() => <ObjectTreePanel
+      locale="en" hierarchy={["Main"]} components={listComponents(binding)} wires={listWires(binding)}
+      nodeByCompPin={{}} values={{ [wireId]: "1" }} selectedIds={[]} selectedWireIds={selectedWireIds()}
+      onSelectComponent={vi.fn()} onSelectWire={(id) => { setSelectedWireIds([id]); onSelectWire(id); }}
+    />);
+    const root = rendered.container.querySelector("[data-object-row]") as HTMLElement;
+    root.focus();
+    root.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
+    expect(document.activeElement?.getAttribute("data-object-net-source")).toBe("wire");
+    expect(rendered.container.querySelectorAll('[data-object-row][tabindex="0"]')).toHaveLength(1);
+    expect(rendered.container.querySelectorAll('.cs-object-tree__toggle:not([tabindex="-1"])')).toHaveLength(0);
+    document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(onSelectWire).toHaveBeenCalledWith(wireId);
+    expect(rendered.container.querySelector("[data-object-tree-announcement]")?.textContent).toContain("Selected net data, value 1");
+  });
+
+  it("localizes structural labels and selection announcements", () => {
+    const binding = createCircuitDoc(createCircuitId());
+    const id = placeComponent(binding, "C-OUTPUT", { x: 10, y: 20 }, { label: "Saída" });
+    rendered = renderSolid(() => <ObjectTreePanel
+      locale="pt-BR"
+      hierarchy={["Principal"]}
+      components={listComponents(binding)}
+      wires={[]}
+      nodeByCompPin={{ [`${id}.a`]: "resultado" }}
+      values={{ resultado: "1" }}
+      selectedIds={[id]}
+      selectedWireIds={[]}
+      onSelectComponent={vi.fn()}
+      onSelectWire={vi.fn()}
+    />);
+    expect(rendered.container.querySelector("[data-object-tree]")?.getAttribute("aria-label")).toBe("Objetos do circuito");
+    expect(rendered.container.querySelector("[data-object-tree-announcement]")?.textContent).toContain("Selecionado: Saída");
+    expect(rendered.container.textContent).toContain("Redes");
   });
 });

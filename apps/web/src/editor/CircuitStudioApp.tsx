@@ -55,6 +55,7 @@ import { SequentialCoachPanel } from "./SequentialCoachPanel";
 import { BoardProgressToasts } from "./BoardProgressToasts";
 import { BoardCoachOverlays } from "./BoardCoachOverlays";
 import { BoardDecisionOverlays } from "./BoardDecisionOverlays";
+import { WireNameDialog } from "../components/WireNameDialog";
 import { PostBossCoachCard, postBossCoachStage, shouldShowPostBossCoach } from "./PostBossCoachCard";
 import { InspectorTabBar } from "./InspectorTabBar";
 import { CanvasCollaborationOverlay } from "./CanvasCollaborationOverlay";
@@ -78,10 +79,12 @@ import {
   beginMarqueeGesture,
   beginMoveGesture,
   beginPanGesture,
+  beginWireSegmentGesture,
   cameraForPanGesture,
   updateMarqueeGesture,
   type PointerGesture,
 } from "./gestures/state";
+import { rerouteOrthogonalSegment, validateConnection, wireSegmentHandles, type ConnectionVerdict } from "./wiring/connection";
 import {
   dispatchEditorCommand,
   dispatchUndoableEditorCommand,
@@ -91,6 +94,7 @@ import {
   type EditorCommandPorts,
   type PlaceComponentCommand,
 } from "./document/commands";
+import { createCollabCommandPorts } from "./document/collabCommandPorts";
 import {
   componentGeometry as resolveComponentGeometry,
   componentSize as resolveComponentSize,
@@ -150,7 +154,6 @@ import {
   setActiveLayerId,
   setComponentFields,
   setLayers,
-  setWireFields,
   snapshotCircuit,
   ungroup,
   applyVersionUpdate,
@@ -692,16 +695,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
 
   function editorCommandPorts(): EditorCommandPorts | null {
     if (!binding) return null;
-    const activeBinding = binding;
-    return {
-      placeComponent: (typeId, position, options) => placeComponent(activeBinding, typeId, position, options),
-      moveComponent: (id, position, origin) => moveComponent(activeBinding, id, position, origin),
-      deleteComponent: (id, origin) => deleteComponent(activeBinding, id, origin),
-      updateComponent: (id, fields, origin) => setComponentFields(activeBinding, id, fields, origin),
-      addWire: (points, options) => addWire(activeBinding, points, options),
-      deleteWire: (id, origin) => deleteWire(activeBinding, id, origin),
-      transact: (origin: string, run: () => void) => activeBinding.doc.transact(run, origin),
-    };
+    return createCollabCommandPorts(binding);
   }
 
   function dispatchDocumentCommand(command: PlaceComponentCommand): ComponentId | null;
@@ -776,10 +770,13 @@ export function CircuitStudio(props: CircuitStudioProps) {
   let wireFlashTimer = 0;
   /** Wire gesture — plain fields (not signals) so pointerdown is re-entrant safe */
   let wireGesture = 0;
-  let wireOrigin: { x: number; y: number; compId: string; pinId: string } | null = null;
+  let wireOrigin: { x: number; y: number; compId: string; pinId: string; dir: "in" | "out" | "inout"; width: number } | null = null;
   let lastPlaceGestureAt = 0;
   let placeLockUntilUp = false;
   const [wirePreviewPts, setWirePreviewPts] = createSignal<Point[] | null>(null);
+  const [wireConnectionPreview, setWireConnectionPreview] = createSignal<ConnectionVerdict | null>(null);
+  const [wireHintPosition, setWireHintPosition] = createSignal<Point | null>(null);
+  const [wireNameEditor, setWireNameEditor] = createSignal<{ wireId: string; initialName: string; returnFocus: HTMLElement | null } | null>(null);
   const [magnet, setMagnet] = createSignal<Point | null>(null);
   const [status, setStatus] = createSignal(t("status.ready", configuredLocale()));
   const [simValues, setSimValues] = createSignal<Record<string, Logic>>({});
@@ -829,6 +826,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [rail, setRail] = createSignal<"design" | "sim" | "ai" | "compat">("design");
   const [seededEmpty, setSeededEmpty] = createSignal(false);
   const [zoomLabel, setZoomLabel] = createSignal("100%");
+  const [cameraRevision, setCameraRevision] = createSignal(0);
   const [showGrid, setShowGrid] = createSignal(true);
   const [magnetEnabled, setMagnetEnabled] = createSignal(true);
   const [guidesEnabled, setGuidesEnabled] = createSignal(true);
@@ -1122,6 +1120,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
       }
       setWireDraft(null);
       setWirePreviewPts(null);
+      setWireConnectionPreview(null);
       setMagnet(null);
       setWireActive(false);
       setBlueprintStamp(null);
@@ -2244,18 +2243,32 @@ function playFailPulse() {
     world: Point,
     maxDistPx = MAGNET,
     prefer?: "in" | "out",
-  ): { compId: string; pinId: string; x: number; y: number; dir: string } | null {
+  ): { compId: string; pinId: string; x: number; y: number; dir: "in" | "out" | "inout"; width: number } | null {
     const maximumDistance = screenPixelsToWorldDistance(maxDistPx, renderer?.getCamera().zoom ?? 1);
     const owners = components()
       .filter((component) => component.typeId === "C-VIA" || (component.layerId ?? "L0") === activeLayerId())
       .map((component) => ({ id: component.id, pins: pinWorld(component) }));
     const direct = nearestPinAtPoint(world, owners, maximumDistance, prefer);
-    if (direct) return direct;
+    if (direct) {
+      return { ...direct, width: direct.width ?? 1 };
+    }
     const hit = hitTest(world);
-    return hit ? nearestPinAtPoint(world, owners.filter((owner) => owner.id === hit), Infinity, prefer) : null;
+    const fallback = hit ? nearestPinAtPoint(world, owners.filter((owner) => owner.id === hit), Infinity, prefer) : null;
+    if (!fallback) return null;
+    return { ...fallback, width: fallback.width ?? 1 };
   }
 
-  function finishWireTo(snap: { compId: string; pinId: string; x: number; y: number }) {
+  function connectionVerdictCopy(verdict: ConnectionVerdict): string {
+    if (verdict.valid) return t("wire.connectionValid", localeId()).replace("{width}", String(verdict.width));
+    if (verdict.code === "same-pin") return t("wire.samePin", localeId());
+    if (verdict.code === "no-driver") return t("wire.noDriver", localeId());
+    if (verdict.code === "multiple-drivers") return t("wire.multipleDrivers", localeId());
+    return t("wire.widthMismatch", localeId())
+      .replace("{sourceWidth}", String(verdict.params?.sourceWidth ?? verdict.width))
+      .replace("{targetWidth}", String(verdict.params?.targetWidth ?? verdict.width));
+  }
+
+  function finishWireTo(snap: { compId: string; pinId: string; x: number; y: number; dir: "in" | "out" | "inout"; width: number }) {
     if (!binding || !wireOrigin) {
       return false;
     }
@@ -2265,8 +2278,21 @@ function playFailPulse() {
       setStatus(t("status.pickDifferentPort", localeId()));
       return false;
     }
+    const verdict = validateConnection(
+      { componentId: wireOrigin.compId, pinId: wireOrigin.pinId, direction: wireOrigin.dir, width: wireOrigin.width },
+      { componentId: snap.compId, pinId: snap.pinId, direction: snap.dir, width: snap.width },
+    );
+    setWireConnectionPreview(verdict);
+    if (!verdict.valid) {
+      setStatus(connectionVerdictCopy(verdict));
+      return false;
+    }
     const pts = orthogonalize(a, pt);
-    dispatchDocumentCommand({ type: "wire.add", points: pts, options: { layerId: activeLayerId() } });
+    dispatchDocumentCommand({
+      type: "wire.add",
+      points: pts,
+      options: { layerId: activeLayerId(), ...(verdict.width > 1 ? { bitWidth: verdict.width } : {}) },
+    });
     // success flash along new wire
     setWireFlash(pts);
     if (wireFlashTimer) window.clearTimeout(wireFlashTimer);
@@ -2276,6 +2302,7 @@ function playFailPulse() {
     setWireActive(false);
     setWireDraft(null);
     setWirePreviewPts(null);
+    setWireConnectionPreview(null);
     setMagnet({ x: snap.x, y: snap.y });
     window.setTimeout(() => {
       if (!wireOrigin) setMagnet(null);
@@ -2329,6 +2356,39 @@ function playFailPulse() {
     });
     refresh();
     return true;
+  }
+
+  function createWireFromKeyboard() {
+    const selected = components().filter((component) => selectedIds().includes(component.id));
+    if (!selected.length) {
+      setStatus(t("wire.keyboardSelectEndpoints", localeId()));
+      return;
+    }
+    const pins = selected.flatMap((component) => pinWorld(component).map((pin) => ({
+      ...pin,
+      compId: component.id,
+      pinId: pin.id,
+      width: pin.width,
+    })));
+    if (!wireOrigin) {
+      const source = pins.find((pin) => pin.dir === "out" || pin.dir === "inout");
+      if (!source) {
+        setStatus(t("wire.keyboardNoOutput", localeId()));
+        return;
+      }
+      wireOrigin = source;
+      setWireActive(true);
+      setWireDraft([{ x: source.x, y: source.y }]);
+      const target = pins.find((pin) => pin.compId !== source.compId && (pin.dir === "in" || pin.dir === "inout"));
+      if (target) finishWireTo(target);
+      else setStatus(t("wire.keyboardSelectTarget", localeId()));
+      refresh();
+      return;
+    }
+    const target = pins.find((pin) => pin.compId !== wireOrigin!.compId && (pin.dir === "in" || pin.dir === "inout"));
+    if (target) finishWireTo(target);
+    else setStatus(t("wire.keyboardTargetInput", localeId()));
+    refresh();
   }
 
 
@@ -2708,7 +2768,12 @@ function playFailPulse() {
       else setMagnet(null);
       scene.preview = {
         kind: "wire",
-        points: cached && cached.length >= 2 ? cached : orthogonalize(draft[0]!, end)};
+        points: cached && cached.length >= 2 ? cached : orthogonalize(draft[0]!, end),
+        ...(wireConnectionPreview() ? {
+          valid: wireConnectionPreview()!.valid,
+          reason: connectionVerdictCopy(wireConnectionPreview()!),
+        } : {}),
+      };
     }
 
     if (d?.kind === "marquee") {
@@ -2734,6 +2799,13 @@ function playFailPulse() {
 
     const sb = selectionBoundsOf(selectedIds(), comps, componentSize);
     if (sb) scene.selectionBounds = sb;
+    const selectedWire = wires.find((wire) => selectedWireIds().includes(String(wire.id)));
+    if (selectedWire) {
+      const points: Point[] = [];
+      for (let index = 0; index + 1 < selectedWire.points.length; index += 2)
+        points.push({ x: selectedWire.points[index]!, y: selectedWire.points[index + 1]! });
+      scene.wireHandles = wireSegmentHandles(points);
+    }
     updateCtxToolbar(sb);
     if (renderer) setZoomLabel(formatZoom(renderer.getCamera().zoom));
 
@@ -3754,6 +3826,7 @@ function toggleClock() {
 
     const onResize = () => {
       renderer?.resize();
+      setCameraRevision((revision) => revision + 1);
       refresh();
     };
     window.addEventListener("resize", onResize);
@@ -3891,12 +3964,16 @@ function toggleClock() {
     const world = screenToWorld(renderer.getCamera(), screen);
     setCursorWorld(world);
     setLastPointerWorld(world);
+    setWireHintPosition(screen);
     awareness?.setLocalStateField("cursor", snapToGrid(world, GRID));
 
     const d = drag();
     if (d?.kind === "pan") {
       const next = cameraForPanGesture(d, { x: e.clientX, y: e.clientY });
-      if (next) renderer.setCamera(next);
+      if (next) {
+        renderer.setCamera(next);
+        setCameraRevision((revision) => revision + 1);
+      }
       refresh();
       return;
     }
@@ -3926,6 +4003,16 @@ function toggleClock() {
       refresh();
       return;
     }
+    if (d?.kind === "wire-segment") {
+      const points = rerouteOrthogonalSegment(d.points, d.segmentIndex, snapToGrid(world, GRID));
+      dispatchGestureDocumentCommand({
+        type: "wire.update",
+        id: d.wireId as WireId,
+        fields: { points },
+      });
+      refresh();
+      return;
+    }
 
     // Idle hover — magnet + rubber-band + hover (refresh paints)
     if (tool() === "wire" || tool() === "place") {
@@ -3935,13 +4022,19 @@ function toggleClock() {
       if (snap) {
         setMagnet({ x: snap.x, y: snap.y });
         if (tool() === "wire" && wireOrigin) {
+          const verdict = validateConnection(
+            { componentId: wireOrigin.compId, pinId: wireOrigin.pinId, direction: wireOrigin.dir, width: wireOrigin.width },
+            { componentId: snap.compId, pinId: snap.pinId, direction: snap.dir, width: snap.width },
+          );
+          setWireConnectionPreview(verdict);
           const dst = components().find((c) => c.id === snap.compId);
           const n = dst ? componentDisplayName(dst) : "port";
-          setStatus(t("status.snapPin", localeId()).replace("{dst}", `${n}.${snap.pinId.toUpperCase()}`));
+          setStatus(verdict.valid ? t("status.snapPin", localeId()).replace("{dst}", `${n}.${snap.pinId.toUpperCase()}`) : connectionVerdictCopy(verdict));
           setWirePreviewPts(orthogonalize({ x: wireOrigin.x, y: wireOrigin.y }, { x: snap.x, y: snap.y }));
         }
       } else {
         setMagnet(null);
+        setWireConnectionPreview(null);
         if (tool() === "wire" && wireOrigin) {
           setWirePreviewPts(orthogonalize({ x: wireOrigin.x, y: wireOrigin.y }, world));
         }
@@ -3949,6 +4042,7 @@ function toggleClock() {
     } else {
       setMagnet(null);
       setWirePreviewPts(null);
+      setWireConnectionPreview(null);
     }
     setHoverId(hitTest(world));
     if (hoverRaf) cancelAnimationFrame(hoverRaf);
@@ -4098,20 +4192,25 @@ function snapSelectionToGrid() {
       setStatus(t("status.selectWireName", localeId()));
       return;
     }
-    // Use first selected wire's driven node if available from sim values map
     const wid = wids[0]!;
-    const current = signalNames()[wid] ?? "";
-    const next = typeof window !== "undefined" ? window.prompt(t("prompt.wireName", localeId()), current) : null;
-    if (next === null) return;
-    const name = next.trim();
-    setSignalNames((prev) => {
-      const copy = { ...prev };
-      if (name) copy[wid] = name;
-      else delete copy[wid];
-      return copy;
-    });
-    setStatus(name ? t("status.namedWire", localeId()).replace("{name}", name) : t("status.wireNameCleared", localeId()));
-    refresh();
+    const current = listWires(binding!).find((wire) => String(wire.id) === wid)?.label ?? "";
+    setWireNameEditor({ wireId: wid, initialName: current, returnFocus: document.activeElement as HTMLElement | null });
+  }
+
+  function selectedWireHandleViews() {
+    cameraRevision();
+    if (!renderer) return [];
+    const wire = wires().find((candidate) => selectedWireIds().includes(String(candidate.id)));
+    if (!wire) return [];
+    const points: Point[] = [];
+    for (let index = 0; index + 1 < wire.points.length; index += 2)
+      points.push({ x: wire.points[index]!, y: wire.points[index + 1]! });
+    return wireSegmentHandles(points).map((handle) => ({
+      ...handle,
+      wireId: String(wire.id),
+      points,
+      screen: worldToScreen(renderer!.getCamera(), handle),
+    }));
   }
 
 function groupSelection() {
@@ -4708,7 +4807,7 @@ function replaceSelectionType() {
         setMagnet(null);
         return;
       }
-      const pt = { x: snap.x, y: snap.y, compId: snap.compId, pinId: snap.pinId };
+      const pt = { x: snap.x, y: snap.y, compId: snap.compId, pinId: snap.pinId, dir: snap.dir, width: snap.width };
       setMagnet({ x: snap.x, y: snap.y });
       if (!wireOrigin) {
         wireOrigin = pt;
@@ -4744,6 +4843,21 @@ function replaceSelectionType() {
       track({ type: "comment_add" });
       refresh();
       return;
+    }
+
+    const selectedWire = (binding ? listWires(binding) : []).find((wire) => selectedWireIds().includes(String(wire.id)));
+    if (tool() === "select" && selectedWire) {
+      const points: Point[] = [];
+      for (let index = 0; index + 1 < selectedWire.points.length; index += 2)
+        points.push({ x: selectedWire.points[index]!, y: selectedWire.points[index + 1]! });
+      const threshold = screenPixelsToWorldDistance(9, renderer.getCamera().zoom);
+      const handle = wireSegmentHandles(points).find((candidate) => Math.hypot(candidate.x - worldRaw.x, candidate.y - worldRaw.y) <= threshold);
+      if (handle) {
+        beginGestureUndoCapture();
+        setDrag(beginWireSegmentGesture(String(selectedWire.id), handle.segmentIndex, points));
+        setStatus(t("status.selected", localeId()));
+        return;
+      }
     }
 
     // group hit
@@ -4914,7 +5028,7 @@ function replaceSelectionType() {
         );
       }
     }
-    if (d?.kind === "move") endGestureUndoCapture();
+    if (d?.kind === "move" || d?.kind === "wire-segment") endGestureUndoCapture();
     setGuides([]);
     setDrag(null);
   }
@@ -4931,7 +5045,7 @@ function replaceSelectionType() {
       };
     },
     onZoom: setZoomLabel,
-    onRefresh: refresh,
+    onRefresh: () => { setCameraRevision((revision) => revision + 1); refresh(); },
     onStatus: (kind) => {
       const keys = {
         "empty-frame": ["status.nothingTo", "status.actionFrame"],
@@ -4983,6 +5097,7 @@ function replaceSelectionType() {
         commentMode: commentMode(),
         hasDraftOrSelection,
         selectionCount: selectedIds().length,
+        tool: (["select", "place", "wire", "pan", "comment"] as const).includes(tool() as "select") ? tool() as "select" | "place" | "wire" | "pan" | "comment" : "select",
       },
     );
     if (intent.type === "none") return;
@@ -5010,6 +5125,7 @@ function replaceSelectionType() {
       case "selection.lock-toggle": toggleLockSelection(); return;
       case "selection.group": intent.ungroup ? ungroupSelection() : groupSelection(); return;
       case "wire.rename": renameSelectedWire(); return;
+      case "wire.keyboard": createWireFromKeyboard(); return;
       case "place.last": {
         const typeId = lastPlaceType(); choosePlaceType(typeId); setCommentMode(false); setBlueprintStamp(null);
         const name = componentCopy(typeId, localeId(), { name: typeId.replace(/^C-/, "") }).name || typeId.replace(/^C-/, "");
@@ -6111,6 +6227,7 @@ function inspectNode(node: string) {
     const reduced = forceReduceMotion() || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       renderer.setCamera(target);
+      setCameraRevision((revision) => revision + 1);
       setZoomLabel(formatZoom(target.zoom));
       refresh();
       return;
@@ -6121,6 +6238,7 @@ function inspectNode(node: string) {
       const t = Math.min(1, (now - t0) / dur);
       const cam = lerpCamera(from, target, t);
       renderer!.setCamera(cam);
+      setCameraRevision((revision) => revision + 1);
       setZoomLabel(formatZoom(cam.zoom));
       refresh();
       if (t < 1) requestAnimationFrame(step);
@@ -6129,6 +6247,7 @@ function inspectNode(node: string) {
     } catch {
       try {
         renderer.setCamera(createCamera({ x: -20, y: -10, zoom: 0.95 }));
+        setCameraRevision((revision) => revision + 1);
         refresh();
       } catch {
         /* */
@@ -7918,6 +8037,9 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       data-wire-mode={tool() === "wire" ? "1" : "0"}
       data-component-count={String(components().length)}
       data-wire-count={String(binding ? listWires(binding).length : 0)}
+      data-selected-wire-points={JSON.stringify((binding ? listWires(binding) : []).find((wire) => selectedWireIds().includes(String(wire.id)))?.points ?? [])}
+      data-wire-preview-valid={wireConnectionPreview() ? String(wireConnectionPreview()!.valid) : ""}
+      data-wire-preview-reason={wireConnectionPreview() ? connectionVerdictCopy(wireConnectionPreview()!) : ""}
       data-selection-count={String(selectedIds().length)}
       data-sim-running={simRunning() ? "1" : "0"}
       data-simulation-backend={simulationDiagnostic().backend}
@@ -8117,6 +8239,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             nodeByCompPin={nodeByCompPin()}
             values={simValues()}
             selectedIds={selectedIds()}
+            selectedWireIds={selectedWireIds()}
             hierarchy={[
               projectLive().circuits[0]?.name ?? "Main",
               ...moduleStack().map((id) => projectLive().circuits.find((circuit) => circuit.id === id)?.name ?? id),
@@ -8153,6 +8276,12 @@ onOpenSupport={openSettingsSupport}
                 refresh();
                 fitSelection();
               });
+            }}
+            onSelectWire={(wireId) => {
+              setSelectedIds([]);
+              setSelectedWireIds([wireId]);
+              setTool("select");
+              queueMicrotask(() => refresh());
             }}
             onPlacePocketModule={placePocketModule}
             onPlaceCpuFactory={() => placeCpuFactory("rv32i-single")}
@@ -9297,6 +9426,18 @@ onOpenSupport={openSettingsSupport}
             onAlign={alignSelection}
             onDistribute={distributeSelection}
           />
+          <Show when={wireConnectionPreview()}>{(preview) =>
+            <div
+              class="cs-wire-hint"
+              classList={{ "is-valid": preview().valid, "is-invalid": !preview().valid }}
+              style={{ left: `${(wireHintPosition()?.x ?? 0) + 14}px`, top: `${(wireHintPosition()?.y ?? 0) + 14}px` }}
+              role="status"
+              aria-live="polite"
+              data-wire-connection-hint
+            >
+              {connectionVerdictCopy(preview())}
+            </div>
+          }</Show>
           <CanvasToolDock
             locale={localeId()}
             tool={tool()}
@@ -9361,6 +9502,40 @@ onOpenSupport={openSettingsSupport}
             onContextMenu={onCanvasContextMenu}
             onDblClick={onCanvasDblClick}
           />
+          <For each={selectedWireHandleViews()}>{(handle) =>
+            <button
+              type="button"
+              class="cs-wire-reroute-handle"
+              aria-label={t("wire.rerouteSegment", localeId()).replace("{n}", String(handle.segmentIndex + 1))}
+              data-wire-reroute-handle={handle.segmentIndex}
+              style={{ left: `${handle.screen.x}px`, top: `${handle.screen.y}px` }}
+              onPointerDown={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                beginGestureUndoCapture();
+                setDrag(beginWireSegmentGesture(handle.wireId, handle.segmentIndex, handle.points));
+                event.currentTarget.setPointerCapture(event.pointerId);
+              }}
+              onPointerMove={(event) => { if (drag()?.kind === "wire-segment") onPointerMove(event); }}
+              onPointerUp={() => onPointerUp()}
+              onPointerCancel={() => onPointerUp()}
+              onClick={() => setStatus(t("wire.rerouteSegment", localeId()).replace("{n}", String(handle.segmentIndex + 1)))}
+              onKeyDown={(event) => {
+                const start = handle.points[handle.segmentIndex];
+                const end = handle.points[handle.segmentIndex + 1];
+                if (!start || !end) return;
+                const horizontal = Math.abs(end.x - start.x) >= Math.abs(end.y - start.y);
+                const delta = event.shiftKey ? GRID * 5 : GRID;
+                const target = horizontal
+                  ? event.key === "ArrowUp" ? { x: handle.x, y: handle.y - delta } : event.key === "ArrowDown" ? { x: handle.x, y: handle.y + delta } : null
+                  : event.key === "ArrowLeft" ? { x: handle.x - delta, y: handle.y } : event.key === "ArrowRight" ? { x: handle.x + delta, y: handle.y } : null;
+                if (!target) return;
+                event.preventDefault();
+                dispatchDocumentCommand({ type: "wire.update", id: handle.wireId as WireId, fields: { points: rerouteOrthogonalSegment(handle.points, handle.segmentIndex, target) } });
+                refresh();
+              }}
+            />
+          }</For>
 
           <CanvasMissionOverlay
             locale={localeId()}
@@ -10121,6 +10296,27 @@ onOpenSupport={openSettingsSupport}
         }}
       />
       <MobileCodeLauncher visible={!!selectedOne()} locale={localeId()} onOpen={() => { setInspectorTab("code"); setMobileCodeOpen(true); }} />
+
+      <WireNameDialog
+        open={!!wireNameEditor()}
+        locale={localeId()}
+        initialName={wireNameEditor()?.initialName ?? ""}
+        onCancel={() => {
+          const returnFocus = wireNameEditor()?.returnFocus;
+          setWireNameEditor(null);
+          queueMicrotask(() => (returnFocus?.isConnected ? returnFocus : canvasEl)?.focus({ preventScroll: true }));
+        }}
+        onSave={(name) => {
+          const editor = wireNameEditor();
+          if (!editor) return;
+          dispatchDocumentCommand({ type: "wire.update", id: editor.wireId as WireId, fields: { label: name } });
+          const returnFocus = editor.returnFocus;
+          setWireNameEditor(null);
+          setStatus(name ? t("status.namedWire", localeId()).replace("{name}", name) : t("status.wireNameCleared", localeId()));
+          refresh();
+          queueMicrotask(() => (returnFocus?.isConnected ? returnFocus : canvasEl)?.focus({ preventScroll: true }));
+        }}
+      />
 
       <TransferDialogs
         locale={localeId()}

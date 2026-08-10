@@ -22,6 +22,9 @@ describe("project circuit snapshot fallback", () => {
       wires: [{
         id: "wire-1" as LiveCircuitSnapshot["wires"][number]["id"],
         points: [1, 2, 30, 40],
+        label: "result",
+        bitWidth: 4,
+        layerId: "L1",
       }],
     };
 

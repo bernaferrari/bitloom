@@ -19,6 +19,7 @@ const debtCeilings = new Map([
   ["CircuitStudioApp.tsx", { placeComponent: 27, moveComponent: 7, deleteComponent: 6, addWire: 65, deleteWire: 4, setComponentFields: 5, setWireFields: 0 }],
   ["CircuitCanvas.tsx", { placeComponent: 4, moveComponent: 0, deleteComponent: 0, addWire: 3, deleteWire: 0, setComponentFields: 0, setWireFields: 0 }],
   ["starterSeeds.ts", { placeComponent: 3790, moveComponent: 0, deleteComponent: 0, addWire: 28, deleteWire: 0, setComponentFields: 0, setWireFields: 0 }],
+  ["document/collabCommandPorts.ts", { placeComponent: 1, moveComponent: 1, deleteComponent: 1, addWire: 1, deleteWire: 1, setComponentFields: 1, setWireFields: 1 }],
 ]);
 
 async function sourceFiles(directory, prefix = "") {

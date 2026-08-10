@@ -478,6 +478,7 @@
 }
 .cs-object-tree__row {
   width: 100%;
+  min-height: 44px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -503,15 +504,19 @@
 .cs-object-tree__button.is-selected {
   box-shadow: inset 2px 0 var(--primary);
 }
-.cs-object-tree__button:focus-visible {
+.cs-object-tree__row:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 1px;
 }
 .cs-object-tree__toggle {
   display: grid;
-  width: 18px;
-  height: 24px;
-  flex: 0 0 18px;
+  width: 44px;
+  height: 44px;
+  margin-left: -13px;
+  flex: 0 0 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
   place-items: center;
 }
 .cs-object-tree__root {
@@ -1611,6 +1616,60 @@ details[data-settings-support] > summary {
 .cs-selection-menu-icon { display: grid; place-items: center; }
 .cs-selection-menu-item kbd { color: var(--muted-foreground); font-size: 12px; }
 .cs-selection-menu-separator { height: 1px; margin: 0.25rem; background: var(--border); }
+
+.cs-wire-hint {
+  position: absolute;
+  z-index: 24;
+  max-width: 15rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--popover);
+  padding: 0.375rem 0.5rem;
+  color: var(--popover-foreground);
+  font-size: 12px;
+  line-height: 1.35;
+  pointer-events: none;
+  box-shadow: 0 4px 16px oklch(0.08 0.01 255 / 0.24);
+}
+
+.cs-wire-hint.is-valid { border-color: var(--success); }
+.cs-wire-hint.is-invalid { border-color: var(--destructive); color: var(--destructive); }
+
+.cs-wire-name-dialog {
+  width: min(22rem, calc(100vw - 2rem));
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--popover);
+  padding: 1rem;
+  color: var(--popover-foreground);
+  box-shadow: 0 16px 48px oklch(0.08 0.01 255 / 0.36);
+}
+.cs-wire-name-dialog label { display: block; margin-bottom: 0.5rem; font-size: 14px; font-weight: 600; }
+.cs-wire-name-dialog input { width: 100%; min-height: 44px; border: 1px solid var(--input); border-radius: 5px; background: var(--background); padding: 0 0.75rem; color: var(--foreground); font-size: 16px; }
+.cs-wire-name-dialog input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.cs-wire-name-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+.cs-wire-name-actions button { min-width: 44px; min-height: 44px; border: 1px solid var(--border); border-radius: 5px; padding: 0 0.875rem; background: var(--secondary); color: var(--secondary-foreground); font-size: 14px; }
+.cs-wire-name-actions button.is-primary { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+
+.cs-wire-reroute-handle {
+  position: absolute;
+  z-index: 12;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+}
+.cs-wire-reroute-handle::after {
+  position: absolute;
+  inset: 17px;
+  border: 1.5px solid var(--primary);
+  border-radius: 50%;
+  background: var(--background);
+  content: "";
+}
+.cs-wire-reroute-handle:focus-visible { outline: 2px solid var(--ring); outline-offset: -6px; }
 
 @media (hover: hover) and (pointer: fine) {
   .cs-selection-menu-item:hover { background: var(--accent); }

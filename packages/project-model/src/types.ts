@@ -24,6 +24,7 @@ export type ComponentInstance = Readonly<{
 export type WireSegment = Readonly<{
   id: WireId;
   points: readonly Point[];
+  properties?: Readonly<Record<string, string | number | boolean>>;
 }>;
 
 /** Full circuit document (normalized). M0 keeps collections empty-capable. */
