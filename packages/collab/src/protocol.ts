@@ -1,0 +1,51 @@
+export const COLLABORATION_PROTOCOL_VERSION = 1 as const;
+
+export type CollaborationRole = "owner" | "editor" | "viewer";
+
+export type CollaborationCapability =
+  | "document:read"
+  | "document:write"
+  | "room:invite"
+  | "room:manage";
+
+export type RoomMembership = {
+  roomId: string;
+  userId: string;
+  role: CollaborationRole;
+  revokedAt: number | null;
+};
+
+export type InviteClaims = {
+  version: typeof COLLABORATION_PROTOCOL_VERSION;
+  inviteId: string;
+  roomId: string;
+  invitedByUserId: string;
+  role: Exclude<CollaborationRole, "owner">;
+  issuedAt: number;
+  expiresAt: number;
+};
+
+export type CollaborationSession = {
+  roomId: string;
+  userId: string;
+  role: CollaborationRole;
+  membershipRevision: number;
+  authenticatedAt: number;
+  credentialExpiresAt: number;
+};
+
+const CAPABILITIES: Record<CollaborationRole, readonly CollaborationCapability[]> = {
+  owner: ["document:read", "document:write", "room:invite", "room:manage"],
+  editor: ["document:read", "document:write"],
+  viewer: ["document:read"],
+};
+
+export function capabilitiesForRole(
+  role: CollaborationRole,
+): readonly CollaborationCapability[] {
+  return CAPABILITIES[role];
+}
+
+export function canMutateDocument(role: CollaborationRole): boolean {
+  return CAPABILITIES[role].includes("document:write");
+}

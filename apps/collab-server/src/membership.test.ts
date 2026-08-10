@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { CollaborationAuthError } from "./errors";
+import { MemoryMembershipDirectory, RoomAccessService } from "./membership";
+
+const SECRET = "test-secret-with-at-least-thirty-two-characters";
+
+async function expectCode(promise: Promise<unknown>, code: CollaborationAuthError["code"]): Promise<void> {
+  await expect(promise).rejects.toMatchObject({ code });
+}
+
+describe("RoomAccessService", () => {
+  it("accepts a short-lived invite only for an independently authenticated user", async () => {
+    let now = 1_000;
+    const directory = new MemoryMembershipDirectory();
+    await directory.setMembership("room-a", "owner-a", "owner");
+    const access = new RoomAccessService(directory, SECRET, () => now);
+    const invite = await access.issueInvite("room-a", "owner-a", "editor", 500);
+
+    const membership = await access.acceptInvite(invite.token, "user-b");
+    expect(membership).toMatchObject({ roomId: "room-a", userId: "user-b", role: "editor" });
+
+    const credential = await access.issueSessionCredential("room-a", "user-b", 100);
+    expect(await access.authenticate(credential, "room-a")).toMatchObject({
+      roomId: "room-a",
+      userId: "user-b",
+      role: "editor",
+    });
+    now = 1_100;
+    await expectCode(access.authenticate(credential, "room-a"), "credential_expired");
+  });
+
+  it("rejects expired and explicitly revoked invites", async () => {
+    let now = 5_000;
+    const directory = new MemoryMembershipDirectory();
+    await directory.setMembership("room-a", "owner-a", "owner");
+    const access = new RoomAccessService(directory, SECRET, () => now);
+    const expired = await access.issueInvite("room-a", "owner-a", "viewer", 10);
+    now += 10;
+    await expectCode(access.acceptInvite(expired.token, "user-b"), "invite_expired");
+
+    now = 6_000;
+    const revoked = await access.issueInvite("room-a", "owner-a", "viewer", 100);
+    await directory.revokeInvite(revoked.claims.inviteId);
+    await expectCode(access.acceptInvite(revoked.token, "user-b"), "invite_revoked");
+  });
+
+  it("rechecks current membership instead of trusting token role or connection context", async () => {
+    const directory = new MemoryMembershipDirectory();
+    await directory.setMembership("room-a", "user-a", "editor");
+    const access = new RoomAccessService(directory, SECRET, () => 10_000);
+    const credential = await access.issueSessionCredential("room-a", "user-a", 1_000);
+    const session = await access.authenticate(credential, "room-a");
+    expect(await access.canWrite(session)).toBe(true);
+
+    await directory.setMembership("room-a", "user-a", "viewer");
+    expect(await access.canWrite(session)).toBe(false);
+
+    await directory.revokeMembership("room-a", "user-a", 10_001);
+    await expectCode(access.reauthorize(session), "membership_revoked");
+  });
+
+  it("rejects cross-room credentials and invites whose owner lost authority", async () => {
+    const directory = new MemoryMembershipDirectory();
+    await directory.setMembership("room-a", "owner-a", "owner");
+    const access = new RoomAccessService(directory, SECRET, () => 20_000);
+    const credential = await access.issueSessionCredential("room-a", "owner-a", 1_000);
+    await expectCode(access.authenticate(credential, "room-b"), "room_mismatch");
+
+    const invite = await access.issueInvite("room-a", "owner-a", "editor", 1_000);
+    await directory.setMembership("room-a", "owner-a", "viewer");
+    await expectCode(access.acceptInvite(invite.token, "user-b"), "permission_denied");
+  });
+});

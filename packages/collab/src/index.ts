@@ -53,6 +53,23 @@ export {
   type SaveDocResult,
 } from "./persist";
 export { bindBroadcastSync } from "./broadcast";
+export {
+  createLocalCollaborationProvider,
+  type CollaborationProvider,
+  type CollaborationProviderSnapshot,
+  type CollaborationProviderStatus,
+  type LocalCollaborationProviderOptions,
+} from "./provider";
+export {
+  COLLABORATION_PROTOCOL_VERSION,
+  capabilitiesForRole,
+  canMutateDocument,
+  type CollaborationCapability,
+  type CollaborationRole,
+  type CollaborationSession,
+  type InviteClaims,
+  type RoomMembership,
+} from "./protocol";
 export { createUndoStack, type UndoStack } from "./undo";
 export { captureVersion, applyVersionUpdate, type NamedVersion } from "./versions";
 export {
