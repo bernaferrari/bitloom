@@ -102,6 +102,7 @@ Initial regression budgets:
 | Object tree | DOM row count stays at or below 200 while keyboard navigation addresses a 10k-object document. |
 | Editor mutation | Place, select, wire, undo, and ERC navigation p95 below 50 ms at 10k objects. |
 | Memory | Peak heap and retained heap are recorded for 1k/5k/10k; budget is set only after the first reproducible harness run. |
+| Startup bundle | Home must not preload the Studio route; initial JS <=600 KiB, every lazy JS chunk <=3.5 MiB, and CSS <=180 KiB. |
 
 The renderer now uses a conservative 256-world-unit grid index with stable draw ordering and 96px
 screen-space overscan. `pnpm benchmark:renderer` measures 500 warm queries at 1k, 5k, and 10k objects,
@@ -119,6 +120,11 @@ same M2 Max baseline it records 5.49s fallback-to-Yjs hydration, 12.6ms placemen
 the normalized model; the previously measured placement p95 was 642ms. The test fails above 10s
 hydration, 50ms placement/undo dispatch, 1s tree navigation, or 20 live tree DOM rows. Wire mutation,
 ERC navigation, actual Canvas frame p95/jank, post-refresh visual latency, and heap are still open gates.
+
+Route modules are loaded independently. The production build moved from a 5.72 MiB monolithic entry
+to 524 KiB of initial JavaScript (including module preloads), with 162 KiB CSS and a 3.30 MiB largest
+lazy Studio chunk. Every web build runs `check-bundle-budget.mjs`, and the lazy-route browser gate proves
+Home does not fetch `ProjectPage` while Home, Quiz, Analytics, and Studio all boot successfully.
 
 ## Delivery order
 
