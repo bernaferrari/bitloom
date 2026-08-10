@@ -12,6 +12,17 @@ import {
   Show,
   untrack,
   ErrorBoundary} from "solid-js";
+import {
+  LucideEllipsis,
+  LucideHouse,
+  LucidePause,
+  LucidePlus,
+  LucideRedo2,
+  LucideShare2,
+  LucideUndo2,
+  LucideVolume2,
+  LucideVolumeX,
+} from "lucide-solid";
 import { MissionRailHost } from "./MissionRailHost";
 import { AssetPalettePanel } from "./AssetPalettePanel";
 import { VersionHistoryPanel, type StudioCircuitDiff } from "./VersionHistoryPanel";
@@ -549,7 +560,6 @@ import {
   loadFocusPref,
   saveFocusPref,
   shouldFocusChrome,
-  shouldShowStatusInFocus,
   type FocusPref,
 } from "../lib/focusMode";
 
@@ -821,8 +831,31 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [codeLang, setCodeLang] = createSignal<ComponentCodeLang>("vhdl");
   /** Narrow screens hide the Design rail — open Code in a sheet instead. */
   const [mobileCodeOpen, setMobileCodeOpen] = createSignal(false);
-  const [leftPanelOpen, setLeftPanelOpen] = createSignal(true);
-  const [rightPanelOpen, setRightPanelOpen] = createSignal(true);
+  const [compactShell, setCompactShell] = createSignal(false);
+  const [leftPanelOpen, setLeftPanelOpenSignal] = createSignal(true);
+  const [rightPanelOpen, setRightPanelOpenSignal] = createSignal(false);
+  const setLeftPanelOpen = (open: boolean) => {
+    setLeftPanelOpenSignal(open);
+    if (open && compactShell()) setRightPanelOpenSignal(false);
+  };
+  const setRightPanelOpen = (open: boolean) => {
+    setRightPanelOpenSignal(open);
+    if (open && compactShell()) setLeftPanelOpenSignal(false);
+  };
+  onMount(() => {
+    const query = window.matchMedia("(max-width: 1024px)");
+    const syncShell = () => {
+      const compact = query.matches;
+      setCompactShell(compact);
+      if (compact) {
+        setLeftPanelOpenSignal(false);
+        setRightPanelOpenSignal(false);
+      }
+    };
+    syncShell();
+    query.addEventListener("change", syncShell);
+    onCleanup(() => query.removeEventListener("change", syncShell));
+  });
   const [iconOnlyAssets, setIconOnlyAssets] = createSignal(
     (() => {
       if (typeof localStorage === "undefined") return false;
@@ -7781,6 +7814,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       data-ui-scale={uiScale()}
       data-deck-mode={deckMode() ? "true" : "false"}
       data-reduce-motion={forceReduceMotion() ? "true" : "false"}
+      data-compact-shell={compactShell() ? "true" : "false"}
       data-scaffold={missionAssist().id}
       aria-label={t("chrome.circuitStudio", localeId())}
       role="application"
@@ -7920,7 +7954,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
 {/* Assets / Layers */}
       <Show when={leftPanelOpen()}>
       <aside
-        class="cs-panel cs-studio-left max-[900px]:hidden"
+        class="cs-panel cs-studio-left"
         aria-label={t("dock.assets", localeId())}
       >
         <div class="flex h-11 items-center gap-1 px-2 pt-1" role="tablist">
@@ -8055,10 +8089,7 @@ onOpenSupport={openSettingsSupport}
             aria-label={t("chrome.home", localeId())}
             title={t("chrome.home", localeId())}
           >
-            <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.7">
-              <rect x="4" y="4" width="16" height="16" rx="4" />
-              <path d="M9 15V9h2.2a2 2 0 0 1 0 4H9" stroke-linejoin="round" />
-            </svg>
+            <LucideHouse size={16} strokeWidth={1.8} aria-hidden="true" />
           </A>
 
           <div class="flex min-w-0 shrink items-center gap-1">
@@ -8165,9 +8196,7 @@ onOpenSupport={openSettingsSupport}
                 void refreshCircuitLibrary();
               }}
             >
-              <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.7">
-                <path d="M12 5v14M5 12h14" stroke-linecap="round" />
-              </svg>
+              <LucidePlus size={16} strokeWidth={1.8} aria-hidden="true" />
             </button>
           </div>
 
@@ -8175,10 +8204,10 @@ onOpenSupport={openSettingsSupport}
 
           <div class="hidden items-center gap-0.5 sm:flex">
             <button type="button" class="cs-rail-btn size-8" data-undo title={`${t("chrome.undo", localeId())} (⌘Z)`} aria-label={t("chrome.undo", localeId())} disabled={!canUndo()} onClick={() => { undo?.undo(); refresh(); }}>
-              <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 14 4 9l5-5" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 0 1 0 12h-2" stroke-linecap="round"/></svg>
+              <LucideUndo2 size={16} strokeWidth={1.8} aria-hidden="true" />
             </button>
             <button type="button" class="cs-rail-btn size-8" data-redo title={`${t("chrome.redo", localeId())} (⌘⇧Z)`} aria-label={t("chrome.redo", localeId())} disabled={!canRedo()} onClick={() => { undo?.redo(); refresh(); }}>
-              <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m15 14 5-5-5-5" stroke-linejoin="round"/><path d="M20 9H10a6 6 0 0 0 0 12h2" stroke-linecap="round"/></svg>
+              <LucideRedo2 size={16} strokeWidth={1.8} aria-hidden="true" />
             </button>
           </div>
 
@@ -8205,12 +8234,9 @@ onOpenSupport={openSettingsSupport}
               setStatus(v ? t("status.soundMuted", localeId()) : t("status.soundOn", localeId()));
             }}
           >
-            <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M4 10v4h3l4 3V7L7 10H4z" stroke-linejoin="round" />
-              <Show when={muteSimSound()} fallback={<path d="M15 9c1.2 1 1.8 2.2 1.8 3s-.6 2-1.8 3" stroke-linecap="round" />}>
-                <path d="M16 9l4 6M20 9l-4 6" stroke-linecap="round" />
-              </Show>
-            </svg>
+            <Show when={muteSimSound()} fallback={<LucideVolume2 size={16} strokeWidth={1.8} aria-hidden="true" />}>
+              <LucideVolumeX size={16} strokeWidth={1.8} aria-hidden="true" />
+            </Show>
           </button>
           <button
             type="button"
@@ -8220,10 +8246,7 @@ onOpenSupport={openSettingsSupport}
             data-studio-pause
             onClick={() => setPausedStudio(true)}
           >
-            <svg viewBox="0 0 24 24" class="size-3.5" fill="currentColor" aria-hidden="true">
-              <rect x="6" y="5" width="4" height="14" rx="1" />
-              <rect x="14" y="5" width="4" height="14" rx="1" />
-            </svg>
+            <LucidePause size={16} strokeWidth={1.8} aria-hidden="true" />
           </button>
           <ThemeToggle compact />
 
@@ -8237,11 +8260,7 @@ onOpenSupport={openSettingsSupport}
               aria-expanded={moreOpen()}
               onClick={() => setMoreOpen(!moreOpen())}
             >
-              <svg viewBox="0 0 24 24" class="size-4" fill="currentColor">
-                <circle cx="6" cy="12" r="1.4" />
-                <circle cx="12" cy="12" r="1.4" />
-                <circle cx="18" cy="12" r="1.4" />
-              </svg>
+              <LucideEllipsis size={16} strokeWidth={1.8} aria-hidden="true" />
             </button>
             <MoreCommandMenu
               open={moreOpen()}
@@ -8357,14 +8376,16 @@ onOpenSupport={openSettingsSupport}
 
           <button
             type="button"
-            class="cs-share-btn ml-0.5"
+            class="cs-rail-btn size-8 shrink-0"
+            aria-label={t("chrome.share", localeId())}
+            title={t("chrome.share", localeId())}
             onClick={() => {
               setRightPanelOpen(true);
               setInspectorTab("share");
             }}
             data-open-share
           >
-            {t("chrome.share", localeId())}
+            <LucideShare2 size={16} strokeWidth={1.8} aria-hidden="true" />
           </button>
         </header>
         </div>
@@ -8685,7 +8706,7 @@ onOpenSupport={openSettingsSupport}
           
           
           <BoardCoachOverlays
-            primary={primaryNext() ? {
+            primary={!isEmpty() && primaryNext() ? {
               verb: primaryNext()!.verb,
               label: localizePrimaryNextLabel(primaryNext()!.label, localeId()),
               detail: localizePrimaryNextDetail(primaryNext()!.detail, localeId()),
@@ -8793,15 +8814,6 @@ onOpenSupport={openSettingsSupport}
               }}
             >{t("status.foundryFloorBtn", localeId())}</button>
           </Show>
-          <Show when={shouldShowStatusInFocus(status())}>
-            <div
-              class="pointer-events-none absolute left-1/2 top-2 z-20 -translate-x-1/2 text-[10px] opacity-70"
-              data-status-bar
-            >
-              {status()}
-            </div>
-          </Show>
-
           <LabCoachDock
             missionId={activeMission()?.id ?? null}
             completedCount={(loadMissionProgress() as { completed?: string[] }).completed?.length ?? 0}
@@ -8996,7 +9008,7 @@ onOpenSupport={openSettingsSupport}
             desktopInfo={desktopInfo()}
             keyboardTipVisible={keyboardTip() && !gamepadConnected() && !pausedStudio() && !celebrate() && !clearedToast() && !hasPrimaryAssembleCoach(activeMission()?.id)}
             controllerTipVisible={gamepadConnected() && controllerTip() && !pausedStudio()}
-            gamepadHintVisible={(gamepadConnected() || deckMode() || controllerTip()) && !pausedStudio()}
+            gamepadHintVisible={(gamepadConnected() || deckMode()) && !pausedStudio()}
             gamepadConnected={gamepadConnected()}
             deckMode={deckMode()}
             controllerTip={controllerTip()}
@@ -9283,21 +9295,6 @@ onOpenSupport={openSettingsSupport}
             simulationTimePs={simTimePs()}
           />
 
-
-          <LivingDevicePanel
-            locale={localeId()}
-            demandLevel={demandLevel()}
-            demand={demand()}
-            device={livingDevice()}
-            simulationRunning={simRunning()}
-            demandSatisfied={demandSatisfied()}
-            guide={livingGuideTip()}
-            onRunSimulation={runSim}
-            onEaseDemand={() => setDemandLevel(easeDemand(demandLevel()).level as DemandLevel)}
-            onRaiseDemand={() => setDemandLevel(raiseDemand(demandLevel()).level as DemandLevel)}
-onOpenSupport={openSettingsSupport}
-          />
-
           <Show when={simRunning() && throughput()}>
             {(th) => (
               <div class="cs-metrics-hud">
@@ -9327,7 +9324,7 @@ onOpenSupport={openSettingsSupport}
       {/* Design panel */}
       <Show when={rightPanelOpen()}>
       <aside
-        class="cs-panel cs-studio-right max-[900px]:hidden"
+        class="cs-panel cs-studio-right"
         aria-label={t("aria.designPanel", localeId())}
       >
         <InspectorTabBar
@@ -9345,6 +9342,19 @@ onOpenSupport={openSettingsSupport}
 
         <Show when={inspectorTab() === "mission"}>
           <div class="cs-scroll min-h-0 flex-1 overflow-auto p-3">
+            <LivingDevicePanel
+              locale={localeId()}
+              demandLevel={demandLevel()}
+              demand={demand()}
+              device={livingDevice()}
+              simulationRunning={simRunning()}
+              demandSatisfied={demandSatisfied()}
+              guide={livingGuideTip()}
+              onRunSimulation={runSim}
+              onEaseDemand={() => setDemandLevel(easeDemand(demandLevel()).level as DemandLevel)}
+              onRaiseDemand={() => setDemandLevel(raiseDemand(demandLevel()).level as DemandLevel)}
+              onOpenSupport={openSettingsSupport}
+            />
             <Show
               when={activeMission()}
               fallback={

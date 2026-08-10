@@ -349,6 +349,8 @@ export class CanvasRenderer {
     const bottom = camera.y + h / camera.zoom;
     const startX = Math.floor(left / grid) * grid;
     const startY = Math.floor(top / grid) * grid;
+    ctx.scale(camera.zoom, camera.zoom);
+    ctx.translate(-camera.x, -camera.y);
     for (let x = startX; x <= right; x += grid) {
       const major = Math.round(x / grid) % 5 === 0;
       ctx.strokeStyle = major ? colors.gridMajor : colors.grid;

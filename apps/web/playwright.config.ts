@@ -30,7 +30,7 @@ export default defineConfig({
     },
     {
       name: "chromium-800x1280",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 800, height: 1280 } },
+      use: { ...devices["Desktop Chrome"], viewport: { width: 800, height: 1280 }, hasTouch: true },
     },
     {
       name: "chromium-1280x800",

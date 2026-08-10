@@ -28,6 +28,7 @@
     "@signal-foundry/starlark-wasm": "workspace:*",
     "@signal-foundry/ui": "workspace:*",
     "@solidjs/router": "^1.0.0",
+    "lucide-solid": "^1.30.0",
     "solid-js": "^1.9.14",
     "yjs": "^13.6.32"
   },

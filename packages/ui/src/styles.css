@@ -1,31 +1,31 @@
 :root {
   color-scheme: dark light;
-  --cs-bg: #0c0e12;
-  --cs-bg-elevated: #141820;
-  --cs-bg-soft: #1a1f2a;
-  --cs-border: #2a3140;
-  --cs-text: #e8ecf4;
-  --cs-text-muted: #8b95a8;
-  --cs-accent: #6c8cff;
-  --cs-accent-hover: #8aa4ff;
-  --cs-danger: #ff6b7a;
-  --cs-success: #3dd68c;
-  --cs-warning: #f5c542;
-  --cs-radius: 10px;
+  --cs-bg: oklch(0.145 0.012 255);
+  --cs-bg-elevated: oklch(0.185 0.014 255);
+  --cs-bg-soft: oklch(0.225 0.016 255);
+  --cs-border: oklch(0.34 0.018 255);
+  --cs-text: oklch(0.965 0.006 95);
+  --cs-text-muted: oklch(0.72 0.018 255);
+  --cs-accent: oklch(0.7 0.15 250);
+  --cs-accent-hover: oklch(0.76 0.13 250);
+  --cs-danger: oklch(0.68 0.18 25);
+  --cs-success: oklch(0.72 0.14 165);
+  --cs-warning: oklch(0.78 0.14 80);
+  --cs-radius: 8px;
   --cs-font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   --cs-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
-  --cs-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  --cs-shadow: 0 12px 40px oklch(0.05 0.01 255 / 35%);
 }
 
 @media (prefers-color-scheme: light) {
   :root {
-    --cs-bg: #f4f6fb;
-    --cs-bg-elevated: #ffffff;
-    --cs-bg-soft: #eef1f7;
-    --cs-border: #d5dbe8;
-    --cs-text: #12151c;
-    --cs-text-muted: #5c667a;
-    --cs-shadow: 0 12px 32px rgba(18, 21, 28, 0.08);
+    --cs-bg: oklch(0.975 0.006 255);
+    --cs-bg-elevated: oklch(0.995 0.002 255);
+    --cs-bg-soft: oklch(0.945 0.009 255);
+    --cs-border: oklch(0.86 0.018 255);
+    --cs-text: oklch(0.22 0.018 255);
+    --cs-text-muted: oklch(0.48 0.025 255);
+    --cs-shadow: 0 12px 32px oklch(0.22 0.02 255 / 8%);
   }
 }
 
@@ -64,7 +64,7 @@ input {
   color: #fff;
   font-weight: 600;
   cursor: pointer;
-  transition: background 120ms ease, transform 80ms ease;
+  transition: background-color 120ms ease-out, transform 80ms ease-out;
 }
 
 .cs-btn:hover {
@@ -128,7 +128,7 @@ input {
   background: color-mix(in srgb, #0f766e 12%, transparent);
 }
 .cs-section-label {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -146,6 +146,6 @@ input {
   border: 1px solid var(--cs-border);
   background: var(--cs-bg-soft);
   font-family: var(--cs-mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--cs-text-muted);
 }

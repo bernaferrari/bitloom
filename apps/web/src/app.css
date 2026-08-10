@@ -389,6 +389,14 @@
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
   pointer-events: auto;
 }
+.cs-studio-right .cs-living-device {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  margin: 0 0 0.75rem;
+  border-radius: 8px;
+  box-shadow: none;
+}
 .cs-living-device__head {
   display: flex;
   align-items: center;

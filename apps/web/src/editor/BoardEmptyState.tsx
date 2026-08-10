@@ -33,22 +33,14 @@ export function BoardEmptyState(props: BoardEmptyStateProps) {
                     ? t("empty.insideChip", props.locale)
                     : t("empty.newBoard", props.locale)}
                 </h2>
-                <p
-                  class="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground"
-                  data-empty-board-body
-                >
-                  {props.insideModule ? (
-                    t("empty.insideChipBlurb", props.locale)
-                  ) : (
-                    <>
-                      {t("empty.newBoardBody", props.locale)}{" "}
-                      <kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[10px]">
-                        W
-                      </kbd>{" "}
-                      {t("empty.newBoardWire", props.locale)}
-                    </>
-                  )}
-                </p>
+                <Show when={props.insideModule}>
+                  <p
+                    class="mt-1.5 text-[12px] leading-relaxed text-muted-foreground"
+                    data-empty-board-body
+                  >
+                    {t("empty.insideChipBlurb", props.locale)}
+                  </p>
+                </Show>
                 <Show
                   when={props.insideModule}
                   fallback={
@@ -69,14 +61,16 @@ export function BoardEmptyState(props: BoardEmptyStateProps) {
                     ← {t("module.up", props.locale)}
                   </Button>
                 </Show>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--xs mt-2 w-full"
-                  data-board-empty-support-faq
-                  onClick={() => props.onOpenSupport(props.insideModule ? "hierarchy" : "softlock")}
-                >
-                  {t("empty.boardSupport", props.locale)}
-                </button>
+                <Show when={props.insideModule}>
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--sm mt-2 w-full"
+                    data-board-empty-support-faq
+                    onClick={() => props.onOpenSupport("hierarchy")}
+                  >
+                    {t("empty.boardSupport", props.locale)}
+                  </button>
+                </Show>
               </>
             }
           >

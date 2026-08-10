@@ -58,60 +58,66 @@
 }
 
 :root {
-  --radius: 0.85rem;
+  --radius: 0.5rem;
   --background: oklch(0.975 0.006 260);
   --foreground: oklch(0.2 0.02 265);
   --card: oklch(0.995 0.002 260);
   --card-foreground: oklch(0.2 0.02 265);
   --popover: oklch(0.995 0.002 260);
   --popover-foreground: oklch(0.2 0.02 265);
-  --primary: oklch(0.48 0.17 292);
-  --primary-foreground: oklch(0.99 0.005 292);
+  --primary: oklch(0.52 0.16 250);
+  --primary-foreground: oklch(0.99 0.005 250);
   --secondary: oklch(0.955 0.008 260);
   --secondary-foreground: oklch(0.28 0.02 265);
   --muted: oklch(0.955 0.008 260);
   --muted-foreground: oklch(0.48 0.02 265);
-  --accent: oklch(0.955 0.012 292);
+  --accent: oklch(0.95 0.018 250);
   --accent-foreground: oklch(0.28 0.02 265);
   --destructive: oklch(0.58 0.2 25);
   --border: oklch(0.9 0.012 265);
   --input: oklch(0.93 0.01 265);
-  --ring: oklch(0.48 0.17 292);
+  --ring: oklch(0.52 0.16 250);
   --sidebar: oklch(0.995 0.002 260);
   --sidebar-foreground: oklch(0.2 0.02 265);
   --sidebar-border: oklch(0.91 0.01 265);
   --sidebar-accent: oklch(0.955 0.008 260);
   --sidebar-accent-foreground: oklch(0.28 0.02 265);
   --canvas: oklch(0.965 0.008 260);
+  --success: oklch(0.56 0.13 165);
+  --warning: oklch(0.66 0.14 80);
+  --info: oklch(0.56 0.13 230);
   --cs-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .dark {
-  --radius: 0.85rem;
-  --background: oklch(0.15 0.012 265);
+  --radius: 0.5rem;
+  --background: oklch(0.145 0.012 255);
   --foreground: oklch(0.97 0.005 95);
-  --card: oklch(0.19 0.014 265);
+  --card: oklch(0.185 0.014 255);
   --card-foreground: oklch(0.97 0.005 95);
-  --popover: oklch(0.2 0.014 265);
+  --popover: oklch(0.195 0.014 255);
   --popover-foreground: oklch(0.97 0.005 95);
-  --primary: oklch(0.72 0.14 292);
-  --primary-foreground: oklch(0.18 0.03 292);
+  --primary: oklch(0.72 0.14 250);
+  --primary-foreground: oklch(0.17 0.025 250);
   --secondary: oklch(0.24 0.014 265);
   --secondary-foreground: oklch(0.97 0.005 95);
   --muted: oklch(0.24 0.014 265);
-  --muted-foreground: oklch(0.7 0.02 265);
-  --accent: oklch(0.24 0.02 292);
+  --muted-foreground: oklch(0.73 0.018 255);
+  --accent: oklch(0.24 0.025 250);
   --accent-foreground: oklch(0.97 0.005 95);
   --destructive: oklch(0.68 0.18 25);
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 11%);
-  --ring: oklch(0.72 0.14 292);
+  --ring: oklch(0.72 0.14 250);
   --sidebar: oklch(0.17 0.012 265);
   --sidebar-foreground: oklch(0.97 0.005 95);
   --sidebar-border: oklch(1 0 0 / 8%);
   --sidebar-accent: oklch(0.24 0.014 265);
   --sidebar-accent-foreground: oklch(0.97 0.005 95);
-  --canvas: oklch(0.14 0.012 265);
+  --canvas: oklch(0.13 0.012 255);
+  --success: oklch(0.72 0.14 165);
+  --warning: oklch(0.78 0.14 80);
+  --info: oklch(0.72 0.12 230);
   --cs-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -127,7 +133,7 @@
   body {
     @apply bg-background text-foreground font-sans text-[13px] antialiased overflow-hidden;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
-    letter-spacing: -0.005em;
+    letter-spacing: 0;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -193,7 +199,7 @@
 
 /* Quiet floating chrome */
 .cs-float {
-  @apply rounded-xl border border-border/70 bg-popover/92 shadow-xl backdrop-blur-xl;
+  @apply rounded-lg border border-border/70 bg-popover/94 shadow-lg backdrop-blur-xl;
 }
 
 .cs-rail-btn {
@@ -231,8 +237,8 @@
 
 /* ===== Studio shell (Figma-like) ===== */
 .cs-studio {
-  --cs-left-w: 248px;
-  --cs-right-w: 300px;
+  --cs-left-w: 232px;
+  --cs-right-w: 280px;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -254,6 +260,10 @@
 }
 .cs-studio:focus { outline: none; }
 .cs-studio:focus-visible { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent); }
+
+.cs-studio :where(input, textarea, select) {
+  font-size: 16px;
+}
 
 .cs-studio-left {
   grid-column: 1;
@@ -295,16 +305,71 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  max-width: min(720px, calc(100% - 2rem));
+  width: min(720px, calc(100% - 2rem));
+  max-width: calc(100% - 2rem);
   pointer-events: none;
 }
 .cs-studio-top > * { pointer-events: auto; }
+
+.cs-lens-bar {
+  position: absolute;
+  top: 64px;
+  left: 12px;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 36px;
+  padding: 3px;
+  border: 1px solid color-mix(in oklab, var(--border) 78%, transparent);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--popover) 94%, transparent);
+  box-shadow: 0 8px 24px oklch(0.05 0.01 255 / 18%);
+  backdrop-filter: blur(12px);
+}
+.cs-lens-label {
+  padding: 0 6px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
+}
+.cs-lens-btn {
+  min-height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.cs-lens-btn:hover,
+.cs-lens-btn[aria-pressed="true"] {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.cs-lens-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.cs-studio:has(.cs-studio-left):has(.cs-studio-right) .cs-studio-top {
+  left: calc(var(--cs-left-w) + (100% - var(--cs-left-w) - var(--cs-right-w)) / 2);
+  width: min(720px, calc(100% - var(--cs-left-w) - var(--cs-right-w) - 24px));
+}
+.cs-studio:has(.cs-studio-left):not(:has(.cs-studio-right)) .cs-studio-top {
+  left: calc(var(--cs-left-w) + (100% - var(--cs-left-w)) / 2);
+  width: min(720px, calc(100% - var(--cs-left-w) - 24px));
+}
+.cs-studio:not(:has(.cs-studio-left)):has(.cs-studio-right) .cs-studio-top {
+  left: calc((100% - var(--cs-right-w)) / 2);
+  width: min(720px, calc(100% - var(--cs-right-w) - 24px));
+}
 
 .cs-panel {
   min-height: 0;
 }
 .cs-panel-title {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -353,7 +418,7 @@
   border: 0;
   background: transparent;
   color: var(--muted-foreground);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -374,14 +439,14 @@
   gap: 0.2rem;
   min-height: 3.1rem;
   padding: 0.45rem 0.5rem;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
   background: color-mix(in oklab, var(--background) 70%, transparent);
   color: var(--foreground);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   text-align: left;
-  transition: border-color 120ms ease, background-color 120ms ease, transform 120ms ease;
+  transition: border-color 120ms ease-out, background-color 120ms ease-out, transform 120ms ease-out;
 }
 .cs-asset:hover {
   border-color: color-mix(in oklab, var(--primary) 28%, var(--border));
@@ -400,11 +465,59 @@
 
 /* when left panel closed, collapse first column */
 .cs-studio:has(.cs-studio-left) { }
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .cs-studio {
     grid-template-columns: minmax(0, 1fr);
   }
-  .cs-studio-canvas { grid-column: 1; }
+  .cs-studio:has(.cs-studio-left):has(.cs-studio-right),
+  .cs-studio:has(.cs-studio-left):not(:has(.cs-studio-right)),
+  .cs-studio:not(:has(.cs-studio-left)):has(.cs-studio-right) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-studio-canvas {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .cs-studio-left,
+  .cs-studio-right {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 30;
+    width: min(320px, calc(100vw - 56px));
+    box-shadow: 0 18px 48px oklch(0.05 0.01 255 / 45%);
+  }
+  .cs-studio-left { left: 0; }
+  .cs-studio-right { right: 0; }
+  .cs-studio-top {
+    left: 50%;
+    width: min(680px, calc(100% - 1rem));
+  }
+  .cs-studio-top [role="status"] {
+    display: none;
+  }
+  .cs-lens-bar {
+    display: none;
+  }
+  .cs-studio:has(.cs-studio-left):has(.cs-studio-right) .cs-studio-top,
+  .cs-studio:has(.cs-studio-left):not(:has(.cs-studio-right)) .cs-studio-top,
+  .cs-studio:not(:has(.cs-studio-left)):has(.cs-studio-right) .cs-studio-top {
+    left: 50%;
+    width: min(680px, calc(100% - 1rem));
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cs-studio :where(button, [role="button"], a) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+  .cs-studio :where(.cs-rail-btn, .cs-tab) {
+    min-height: 36px;
+  }
 }
 
 /* App shell full height under router */
